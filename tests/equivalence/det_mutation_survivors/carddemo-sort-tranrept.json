@@ -24,16 +24,6 @@
    ]
   },
   {
-   "id": "983b484ad5",
-   "op": "LIT",
-   "file": "service/DfsortstService.java",
-   "line": 44,
-   "before": "private static final Sort.Collating COLLATING = Sort.Collating.ebcdic(\"EB\", CS);",
-   "after": "private static final Sort.Collating COLLATING = Sort.Collating.ebcdic(\"XB\", CS);",
-   "verdict": "unreachable",
-   "reason": "the alphabet's name appears only in a refusal message (a comparison the two collations decide differently); the case's keys agree under both collations."
-  },
-  {
    "id": "f89e024406",
    "op": "LIT",
    "line": 43,
@@ -45,6 +35,16 @@
     "constant-unused"
    ],
    "file": "service/DfsortstService.java"
+  },
+  {
+   "id": "983b484ad5",
+   "op": "LIT",
+   "file": "service/DfsortstService.java",
+   "line": 44,
+   "before": "private static final Sort.Collating COLLATING = Sort.Collating.ebcdic(\"EB\", CS);",
+   "after": "private static final Sort.Collating COLLATING = Sort.Collating.ebcdic(\"XB\", CS);",
+   "verdict": "unreachable",
+   "reason": "the alphabet's name appears only in a refusal message (a comparison the two collations decide differently); the case's keys agree under both collations."
   },
   {
    "id": "c50be100d5",
@@ -467,6 +467,18 @@
    "reason": "runProgram is the standalone entry; a batch case calls runBatch only (det_mutation SCOPE leaves runTask and runProgram in for compile coverage)."
   },
   {
+   "id": "0c5b9c3912",
+   "op": "DEL",
+   "line": 146,
+   "before": "resetPerform();",
+   "after": "/* resetPerform(); */",
+   "verdict": "unreachable",
+   "reason": "runProgram is the standalone entry; a batch case calls runBatch only (det_mutation SCOPE leaves runTask and runProgram in for compile coverage). Besides, DetProgram.perform restores performDepth in its finally, so the stack is already empty here.",
+   "tried": [
+    "sortin-empty"
+   ]
+  },
+  {
    "id": "0d7c85bfcf",
    "op": "CON",
    "file": "service/DfsortstService.java",
@@ -545,6 +557,18 @@
    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
    "verdict": "equivalent",
    "reason": "restores a process-wide compile option for the next run; the program has no binary item it computes in (only the zero RETURN-CODE)."
+  },
+  {
+   "id": "c0cb72846d",
+   "op": "CON",
+   "line": 237,
+   "before": "protected int paragraphCount() { return 3; }",
+   "after": "protected int paragraphCount() { return 4; }",
+   "verdict": "unreachable",
+   "reason": "paragraphCount() is read only by DetProgram.perform when a paragraph returns without being the PERFORM's THRU paragraph (`if (next >= paragraphCount()) throw new Goback()`). MAIN-PARA always ends in GOBACK (throws), and PERFORM READ-ALL / PERFORM WRITE-ALL each return at their own THRU paragraph, so the check is never reached.",
+   "tried": [
+    "no-entry-path"
+   ]
   },
   {
    "id": "a812494cd9",
@@ -765,26 +789,6 @@
    "after": "return 4;",
    "verdict": "equivalent",
    "reason": "return value of paragraph dispatch method in DFSORT lowered sort step"
-  },
-  {
-   "id": "0c5b9c3912",
-   "op": "DEL",
-   "file": "service/DfsortstService.java",
-   "line": 146,
-   "before": "resetPerform();",
-   "after": "/* resetPerform(); */",
-   "verdict": "unreachable",
-   "reason": "runProgram is the standalone entry; a batch case calls runBatch only (det_mutation SCOPE leaves runTask and runProgram in for compile coverage). Besides, DetProgram.perform restores performDepth in its finally, so the stack is already empty here."
-  },
-  {
-   "id": "c0cb72846d",
-   "op": "CON",
-   "file": "service/DfsortstService.java",
-   "line": 237,
-   "before": "protected int paragraphCount() { return 3; }",
-   "after": "protected int paragraphCount() { return 4; }",
-   "verdict": "unreachable",
-   "reason": "paragraphCount() is read only by DetProgram.perform when a paragraph returns without being the PERFORM's THRU paragraph (`if (next >= paragraphCount()) throw new Goback()`). MAIN-PARA always ends in GOBACK (throws), and PERFORM READ-ALL / PERFORM WRITE-ALL each return at their own THRU paragraph, so the check is never reached."
   }
  ]
 }

@@ -12,6 +12,32 @@
  "case": "carddemo-sort-combtran",
  "survivors": [
   {
+   "id": "176d1217ba",
+   "op": "LIT",
+   "file": "service/DfsortstService.java",
+   "line": 42,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "f89e024406",
+   "op": "LIT",
+   "file": "service/DfsortstService.java",
+   "line": 43,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused); its codepage string is only stored and compared (toString/equals/hashCode), never looked up as a charset",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "c50be100d5",
    "op": "LIT",
    "file": "service/DfsortstService.java",
@@ -112,12 +138,12 @@
    "reason": "f3_O_REC is populated via putRaw which copies the record directly; declared field length does not affect putRaw or sequential file write."
   },
   {
-   "id": "c76b484361",
+   "id": "3078f8613b",
    "op": "CON",
    "file": "service/DfsortstService.java",
    "line": 74,
    "before": "private final Field f11_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
-   "after": "private final Field f11_EIBTIME = Field.packed(s_DFHEIBLK, 1, 7, 0, true);",
+   "after": "private final Field f11_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 1, true);",
    "verdict": "unreachable",
    "reason": "an EIB field accessor: a batch step has no EIB and the program names none of them."
   },
@@ -132,22 +158,12 @@
    "reason": "an EIB field accessor: a batch step has no EIB and the program names none of them."
   },
   {
-   "id": "3078f8613b",
+   "id": "c76b484361",
    "op": "CON",
    "file": "service/DfsortstService.java",
    "line": 74,
    "before": "private final Field f11_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
-   "after": "private final Field f11_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 1, true);",
-   "verdict": "unreachable",
-   "reason": "an EIB field accessor: a batch step has no EIB and the program names none of them."
-  },
-  {
-   "id": "7144b20334",
-   "op": "CON",
-   "file": "service/DfsortstService.java",
-   "line": 75,
-   "before": "private final Field f12_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
-   "after": "private final Field f12_EIBDATE = Field.packed(s_DFHEIBLK, 5, 7, 0, true);",
+   "after": "private final Field f11_EIBTIME = Field.packed(s_DFHEIBLK, 1, 7, 0, true);",
    "verdict": "unreachable",
    "reason": "an EIB field accessor: a batch step has no EIB and the program names none of them."
   },
@@ -172,12 +188,12 @@
    "reason": "an EIB field accessor: a batch step has no EIB and the program names none of them."
   },
   {
-   "id": "62e86ac560",
+   "id": "7144b20334",
    "op": "CON",
    "file": "service/DfsortstService.java",
-   "line": 76,
-   "before": "private final Field f13_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
-   "after": "private final Field f13_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 9, 4, false);",
+   "line": 75,
+   "before": "private final Field f12_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+   "after": "private final Field f12_EIBDATE = Field.packed(s_DFHEIBLK, 5, 7, 0, true);",
    "verdict": "unreachable",
    "reason": "an EIB field accessor: a batch step has no EIB and the program names none of them."
   },
@@ -192,12 +208,12 @@
    "reason": "an EIB field accessor: a batch step has no EIB and the program names none of them."
   },
   {
-   "id": "65fad321a8",
+   "id": "62e86ac560",
    "op": "CON",
    "file": "service/DfsortstService.java",
-   "line": 77,
-   "before": "private final Field f14_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
-   "after": "private final Field f14_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);",
+   "line": 76,
+   "before": "private final Field f13_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
+   "after": "private final Field f13_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 9, 4, false);",
    "verdict": "unreachable",
    "reason": "an EIB field accessor: a batch step has no EIB and the program names none of them."
   },
@@ -208,6 +224,16 @@
    "line": 77,
    "before": "private final Field f14_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
    "after": "private final Field f14_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 8, 0, true);",
+   "verdict": "unreachable",
+   "reason": "an EIB field accessor: a batch step has no EIB and the program names none of them."
+  },
+  {
+   "id": "65fad321a8",
+   "op": "CON",
+   "file": "service/DfsortstService.java",
+   "line": 77,
+   "before": "private final Field f14_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+   "after": "private final Field f14_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);",
    "verdict": "unreachable",
    "reason": "an EIB field accessor: a batch step has no EIB and the program names none of them."
   },
@@ -252,22 +278,22 @@
    "reason": "an EIB field accessor: a batch step has no EIB and the program names none of them."
   },
   {
-   "id": "b7eec0e7d3",
-   "op": "CON",
-   "file": "service/DfsortstService.java",
-   "line": 79,
-   "before": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
-   "after": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);",
-   "verdict": "unreachable",
-   "reason": "an EIB field accessor: a batch step has no EIB and the program names none of them."
-  },
-  {
    "id": "877c3173ca",
    "op": "CON",
    "file": "service/DfsortstService.java",
    "line": 79,
    "before": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
    "after": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);",
+   "verdict": "unreachable",
+   "reason": "an EIB field accessor: a batch step has no EIB and the program names none of them."
+  },
+  {
+   "id": "b7eec0e7d3",
+   "op": "CON",
+   "file": "service/DfsortstService.java",
+   "line": 79,
+   "before": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);",
    "verdict": "unreachable",
    "reason": "an EIB field accessor: a batch step has no EIB and the program names none of them."
   },
@@ -292,22 +318,22 @@
    "reason": "the compiler's special register (SORT-RETURN / RETURN-CODE) starts as zoned zeros; the all-zero-bytes initial storage already matches."
   },
   {
-   "id": "b4e92c75e7",
-   "op": "LIT",
-   "file": "service/DfsortstService.java",
-   "line": 98,
-   "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
-   "after": "java.util.Map.entry(\"XAIN-PARA\", 0)",
-   "verdict": "unreachable",
-   "reason": "HANDLE CONDITION / label dispatch for EXEC CICS; the program has none, so condition() and paragraph() are dead."
-  },
-  {
    "id": "7becdac4d4",
    "op": "CON",
    "file": "service/DfsortstService.java",
    "line": 98,
    "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
    "after": "java.util.Map.entry(\"MAIN-PARA\", 1)",
+   "verdict": "unreachable",
+   "reason": "HANDLE CONDITION / label dispatch for EXEC CICS; the program has none, so condition() and paragraph() are dead."
+  },
+  {
+   "id": "b4e92c75e7",
+   "op": "LIT",
+   "file": "service/DfsortstService.java",
+   "line": 98,
+   "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
+   "after": "java.util.Map.entry(\"XAIN-PARA\", 0)",
    "verdict": "unreachable",
    "reason": "HANDLE CONDITION / label dispatch for EXEC CICS; the program has none, so condition() and paragraph() are dead."
   },
@@ -412,6 +438,18 @@
    "reason": "runProgram is the standalone entry; a batch case calls runBatch only (det_mutation SCOPE leaves runTask and runProgram in for compile coverage)."
   },
   {
+   "id": "0c5b9c3912",
+   "op": "DEL",
+   "line": 142,
+   "before": "resetPerform();",
+   "after": "/* resetPerform(); */",
+   "verdict": "unreachable",
+   "reason": "runProgram is the standalone entry; a batch case calls runBatch only (det_mutation SCOPE leaves runTask and runProgram in for compile coverage). Besides, DetProgram.perform restores performDepth in its finally, so the stack is already empty here.",
+   "tried": [
+    "sortin1-empty"
+   ]
+  },
+  {
    "id": "38ff0215d8",
    "op": "DEL",
    "file": "service/DfsortstService.java",
@@ -422,22 +460,22 @@
    "reason": "runProgram is the standalone entry; a batch case calls runBatch only (det_mutation SCOPE leaves runTask and runProgram in for compile coverage)."
   },
   {
-   "id": "fa6ae3abbe",
-   "op": "CON",
-   "file": "service/DfsortstService.java",
-   "line": 144,
-   "before": "perform(0, 0);",
-   "after": "perform(1, 0);",
-   "verdict": "unreachable",
-   "reason": "runProgram is the standalone entry; a batch case calls runBatch only (det_mutation SCOPE leaves runTask and runProgram in for compile coverage)."
-  },
-  {
    "id": "84f8275392",
    "op": "CON",
    "file": "service/DfsortstService.java",
    "line": 144,
    "before": "perform(0, 0);",
    "after": "perform(0, 1);",
+   "verdict": "unreachable",
+   "reason": "runProgram is the standalone entry; a batch case calls runBatch only (det_mutation SCOPE leaves runTask and runProgram in for compile coverage)."
+  },
+  {
+   "id": "fa6ae3abbe",
+   "op": "CON",
+   "file": "service/DfsortstService.java",
+   "line": 144,
+   "before": "perform(0, 0);",
+   "after": "perform(1, 0);",
    "verdict": "unreachable",
    "reason": "runProgram is the standalone entry; a batch case calls runBatch only (det_mutation SCOPE leaves runTask and runProgram in for compile coverage)."
   },
@@ -492,6 +530,18 @@
    "reason": "restores a process-wide compile option for the next run; the program has no binary item it computes in (only the zero RETURN-CODE)."
   },
   {
+   "id": "4ec7097c6e",
+   "op": "CON",
+   "line": 234,
+   "before": "protected int paragraphCount() { return 1; }",
+   "after": "protected int paragraphCount() { return 2; }",
+   "verdict": "unreachable",
+   "reason": "paragraphCount() is read only by DetProgram.perform when a paragraph returns without being the PERFORM's THRU paragraph (`if (next >= paragraphCount()) throw new Goback()`). The only paragraph, MAIN-PARA, always ends in GOBACK (throws), so the check is never reached.",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "a812494cd9",
    "op": "LIT",
    "file": "service/DfsortstService.java",
@@ -502,14 +552,14 @@
    "reason": "paragraph dispatch for out-of-range paragraph numbers; only paragraph 0 exists."
   },
   {
-   "id": "c7c9748039",
+   "id": "193ca94627",
    "op": "LIT",
    "file": "service/DfsortstService.java",
    "line": 247,
    "before": "sort_S_FILE = new Sort(\"S-FILE\", 350, false, CS, Sort.Collating.ebcdic(\"EB\", CS),",
-   "after": "sort_S_FILE = new Sort(\"X-FILE\", 350, false, CS, Sort.Collating.ebcdic(\"EB\", CS),",
+   "after": "sort_S_FILE = new Sort(\"S-FILE\", 350, false, CS, Sort.Collating.ebcdic(\"XB\", CS),",
    "verdict": "unreachable",
-   "reason": "the SD file's name appears only in a refusal message (equal keys, mixed lengths, a collation disagreement); the case produces none."
+   "reason": "the alphabet's name appears only in a refusal message (a comparison the two collations decide differently); the case's keys agree under both collations."
   },
   {
    "id": "bd2e4ac1e8",
@@ -522,14 +572,14 @@
    "reason": "the sort's record width only sizes the stored copy of each record (one byte more is read past the SD record buffer into unreferenced space)."
   },
   {
-   "id": "193ca94627",
+   "id": "c7c9748039",
    "op": "LIT",
    "file": "service/DfsortstService.java",
    "line": 247,
    "before": "sort_S_FILE = new Sort(\"S-FILE\", 350, false, CS, Sort.Collating.ebcdic(\"EB\", CS),",
-   "after": "sort_S_FILE = new Sort(\"S-FILE\", 350, false, CS, Sort.Collating.ebcdic(\"XB\", CS),",
+   "after": "sort_S_FILE = new Sort(\"X-FILE\", 350, false, CS, Sort.Collating.ebcdic(\"EB\", CS),",
    "verdict": "unreachable",
-   "reason": "the alphabet's name appears only in a refusal message (a comparison the two collations decide differently); the case's keys agree under both collations."
+   "reason": "the SD file's name appears only in a refusal message (equal keys, mixed lengths, a collation disagreement); the case produces none."
   },
   {
    "id": "a73c67716b",
@@ -710,52 +760,6 @@
    "after": "return 2;",
    "verdict": "equivalent",
    "reason": "preceded by GOBACK; return value is never reached unless GOBACK throws."
-  },
-  {
-   "id": "176d1217ba",
-   "op": "LIT",
-   "file": "service/DfsortstService.java",
-   "line": 42,
-   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
-   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
-   "verdict": "equivalent",
-   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
-   "tried": [
-    "constant-unused"
-   ]
-  },
-  {
-   "id": "f89e024406",
-   "op": "LIT",
-   "file": "service/DfsortstService.java",
-   "line": 43,
-   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
-   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
-   "verdict": "equivalent",
-   "reason": "PROFILE is declared and never read (constant-unused); its codepage string is only stored and compared (toString/equals/hashCode), never looked up as a charset",
-   "tried": [
-    "constant-unused"
-   ]
-  },
-  {
-   "id": "0c5b9c3912",
-   "op": "DEL",
-   "file": "service/DfsortstService.java",
-   "line": 142,
-   "before": "resetPerform();",
-   "after": "/* resetPerform(); */",
-   "verdict": "unreachable",
-   "reason": "runProgram is the standalone entry; a batch case calls runBatch only (det_mutation SCOPE leaves runTask and runProgram in for compile coverage). Besides, DetProgram.perform restores performDepth in its finally, so the stack is already empty here."
-  },
-  {
-   "id": "4ec7097c6e",
-   "op": "CON",
-   "file": "service/DfsortstService.java",
-   "line": 234,
-   "before": "protected int paragraphCount() { return 1; }",
-   "after": "protected int paragraphCount() { return 2; }",
-   "verdict": "unreachable",
-   "reason": "paragraphCount() is read only by DetProgram.perform when a paragraph returns without being the PERFORM's THRU paragraph (`if (next >= paragraphCount()) throw new Goback()`). The only paragraph, MAIN-PARA, always ends in GOBACK (throws), so the check is never reached."
   }
  ]
 }

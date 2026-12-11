@@ -4675,7 +4675,11 @@ def test_cics_task_plans_a_web_send_fault_as_the_stub_does(tmp_path):
                 .withFaults(java.util.List.of("WEB-SEND - 1 17 42"), null);
     }
 """
-    parts = ["{ CicsTask t = task();\n" + _x37_java(["x 1 - 2 - - - 0"]) + '\nSystem.out.println("events " + t.events().size()); }']
+    parts = [
+        "{ CicsTask t = task();\n"
+        + _x37_java(["x 1 - 2 - - - 0"])
+        + '\nSystem.out.println("events " + t.events().size()); }'
+    ]
     for steps, _why in _X9630_SEND_REFUSED:
         parts.append(
             "{ CicsTask t = task(); try {\n" + _x37_java(steps) + '\nSystem.out.println("not refused"); }'

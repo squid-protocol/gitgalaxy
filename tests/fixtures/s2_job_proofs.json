@@ -86,6 +86,11 @@
           "program": "DFSURGU0",
           "kind": "unpublished_output",
           "issue": "#10497"
+        },
+        "FTPJCLS": {
+          "program": "FTP",
+          "kind": "no_oracle",
+          "issue": "#10493"
         }
       },
       "assumed_jobs": {

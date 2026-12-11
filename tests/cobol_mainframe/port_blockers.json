@@ -2106,6 +2106,19 @@
       "refused_by_name": false,
       "new_class": false,
       "summary": "The REST trio's LINK HCM1BI01 COMMAREA(item) LENGTH(32500) over a 7280-byte item read 25076 bytes of adjacent storage in the GnuCOBOL stub (Java holds zeros), so the LINK event compare differed; the stub now reports the item size and the compare reads the item only (register X80). Still blocking the trio: HCM1BU01 is not in the corpus and the case data is not written."
+    },
+    {
+      "id": "P140",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "oracle-model",
+      "programs": [],
+      "issue": 10493,
+      "fixed_by": null,
+      "refused_by_name": true,
+      "new_class": false,
+      "summary": "CardDemo FTPJCLS (one PGM=FTP step: a PUT of a dataset to a remote server) cannot be a job case: the batch forge refuses the step by name (#10493), the harness has no FTP step, and no oracle runs the server, so there is no second side to compare. s2_job_proofs lists it in unprovable_jobs as no_oracle (#10497); the step is never counted equal for leaving the mainframe datasets unchanged."
     }
   ]
 }

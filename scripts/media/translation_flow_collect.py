@@ -102,8 +102,22 @@ def ladder(work: pathlib.Path, rows: list[dict]) -> None:
         level = 2 if level == 1 and r["proved"] else level
         level = 3 if level == 2 and net[0] >= net[1] else level
         level = 4 if level == 3 and net[2] >= net[3] else level
-        r.update(program=summary[r["case"]].get("program"), level=level, units=units,
+        case = json.loads((ROOT / "tests" / "equivalence" / r["case"] / "case.json").read_text(encoding="utf-8"))
+        r.update(program=summary[r["case"]].get("program"), program_source=case["program_source"], level=level, units=units,
                  paragraphs=[net[0], net[1]], branches=[net[2], net[3]], infeasible=len(taken), refuted=reached)  # fmt: skip
+
+
+def estate_programs(work: pathlib.Path) -> dict:
+    """The estate's COBOL programs (the .cbl files the scan read), and for each one no case runs, the port blocker
+    the repo records for it (tests/cobol_mainframe/port_blockers.json)."""
+    db = sqlite3.connect(f"file:{next((work / 'scan').glob('*_galaxy_master.db'))}?mode=ro", uri=True)
+    names = sorted({pathlib.PurePosixPath(n).stem.upper() for (n,) in db.execute("SELECT file_name FROM file_data")
+                    if ext_of(n) == ".cbl"})  # fmt: skip
+    db.close()
+    blockers = json.loads((ROOT / "tests" / "cobol_mainframe" / "port_blockers.json").read_text(encoding="utf-8"))
+    return {"estate_programs": names, "blockers": [
+        {k: b.get(k) for k in ("id", "programs", "issue", "summary")}
+        for b in blockers["blockers"] if b.get("estate") == CORPUS and not b.get("fixed_by")]}  # fmt: skip
 
 
 def skeleton_facts(project: pathlib.Path) -> dict:
@@ -241,13 +255,16 @@ def main() -> int:
                 rows[-1]["report"] = str(rep.relative_to(work))
                 rows[-1]["proof_done_at"] = round(rep.stat().st_mtime - t0, 1)  # on this stage's clock
         ladder(work, rows)
-        tl["stages"]["det"] = {"seconds": round(t1 - t0, 1), "exit": p.returncode, "jobs": args.jobs, "cases": rows,
+        tl["stages"]["det"] = {**estate_programs(work),"seconds": round(t1 - t0, 1), "exit": p.returncode, "jobs": args.jobs, "cases": rows,
                                **port_lines(work)}  # fmt: skip
         save()
         print(f"det: {len(rows)} cases in {t1 - t0:.1f}s, exit {p.returncode}", flush=True)
 
-    if "level" not in tl["stages"]["det"]["cases"][0]:  # (a det stage reused from before the ladder existed)
+    if (
+        "program_source" not in tl["stages"]["det"]["cases"][0] or "estate_programs" not in tl["stages"]["det"]
+    ):  # (a det stage reused from before the ladder existed)
         ladder(work, tl["stages"]["det"]["cases"])
+        tl["stages"]["det"].update(estate_programs(work))
         save()
     if "comment_lines" not in tl["stages"]["det"]:  # (a det stage reused from before the count existed)
         tl["stages"]["det"].update(port_lines(work))

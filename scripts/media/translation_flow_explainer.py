@@ -31,6 +31,7 @@ import colorsys
 import json
 import math
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -224,21 +225,47 @@ def load(path: pathlib.Path) -> dict:
     if any("level" not in r for r in rows):
         raise SystemExit("refusing to render: the det stage has no evidence levels (re-run the collector)")
     t_translate = scan["seconds"] + st["facts"]["seconds"] + st["skeleton"]["seconds"]  # where translate starts
-    ticks: dict[int, list[float]] = {1: [], 2: [], 3: [], 4: []}
+    # per PROGRAM, as the evidence report counts: a program stands at the level of its best case, reached when its
+    # first case reaches it; a case whose program is a fixture of its own (@case/...) is no program of the estate
+    estate = det["estate_programs"]
+    by: dict[str, list[tuple[dict, float]]] = {}
     for r, t in zip(rows, tr_ticks, strict=True):
-        if r["level"] >= 1:
-            ticks[1].append(t_translate + t)
-        for lv in (2, 3, 4):
-            if r["level"] >= lv:
-                ticks[lv].append(t_translate + r["proof_done_at"])
-    l4 = [r for r in rows if r["level"] >= 4]
+        if not r["program_source"].startswith("@case/"):
+            by.setdefault(pathlib.PurePosixPath(r["program_source"]).stem.upper(), []).append((r, t))
+    if set(by) - set(estate):
+        raise SystemExit(
+            f"refusing to render: cases for programs not in the estate scan: {sorted(set(by) - set(estate))}"
+        )
+    ticks: dict[int, list[float]] = {1: [], 2: [], 3: [], 4: []}
+    for cases in by.values():
+        for lv in (1, 2, 3, 4):
+            when = [t_translate + (t if lv == 1 else r["proof_done_at"]) for r, t in cases if r["level"] >= lv]
+            if when:
+                ticks[lv].append(min(when))
+    l4 = [p for p, cases in by.items() if max(r["level"] for r, _ in cases) >= 4]
+
+    def widest(p):  # the program's L4 case that counts the most branch outcomes: its paragraphs and paths
+        return max((r for r, _ in by[p] if r["level"] >= 4), key=lambda r: r["branches"][1])
+
+    no_case = sorted(set(estate) - set(by))
+    why = []
+    for b in det.get("blockers", []):
+        named = sorted(p for p in no_case if p.lower() in b["programs"])
+        if named:
+            refs = re.findall(r"#\d+", b["summary"] or "")
+            why.append((named, b["id"], refs[-1] if refs else f"#{b['issue']}"))
+    if sorted(p for named, _, _ in why for p in named) != no_case:
+        raise SystemExit(f"refusing to render: programs with no case and no recorded blocker: {no_case}")
     d["ladder"] = {
+        "programs": len(estate),
         "ticks": ticks,
         "counts": {lv: len(ts) for lv, ts in ticks.items()},
-        "l4_programs": len({r["program"] for r in l4}),
-        "l4_units": sum(r["units"] for r in l4),
-        "l4_paragraphs": sum(r["paragraphs"][1] for r in l4),
-        "l4_branches": sum(r["branches"][1] for r in l4),
+        "l4_programs": len(l4),
+        "l4_cases": sum(len(by[p]) for p in l4),
+        "l4_units": sum(r["units"] for p in l4 for r, _ in by[p]),
+        "l4_paragraphs": sum(widest(p)["paragraphs"][1] for p in l4),
+        "l4_branches": sum(widest(p)["branches"][1] for p in l4),
+        "no_case": why,
     }
     if d["proved"] != len(proof_ticks):
         raise SystemExit("refusing to render: a passing case has no proof time")
@@ -263,9 +290,9 @@ PILLS = {
     "jobol": (636, 208, 884, 328),
     "native": (1010, 208, 1258, 310),
 }
-LADDER = (528, 553, 1012, 673)  # the evidence ladder under the harness: L1-L4, the harness's own levels
+LADDER = (528, 546, 1012, 680)  # the evidence ladder under the harness: L1-L4, the harness's own levels
 LOOPS = {  # centre, radius
-    "harness": ((760, 466), 84),
+    "harness": ((760, 458), 82),
     "mutation": ((420, 560), 70),
     "model": ((1134, 470), 74),
 }
@@ -282,11 +309,11 @@ EDGES = [
     ),
     ("runtime", ((1100, 168), (1100, 196), (900, 200), (884, 236)), "linked into every port", (960, 176), "translate"),
     ("jobol", ((884, 262), (930, 262), (960, 262), (1010, 262)), "model (opt-in)", (900, 240), "model"),
-    ("jobol", ((760, 328), (760, 350), (760, 360), (760, 380)), "prove", (770, 348), "prove"),
+    ("jobol", ((760, 328), (760, 350), (760, 356), (760, 374)), "prove", (770, 344), "prove"),
     ("native", ((1134, 310), (1134, 340), (1134, 370), (1134, 396)), "", (0, 0), "model"),
-    ("model", ((1073, 512), (1000, 545), (900, 510), (846, 478)), "the same harness", (905, 530), "model"),
-    ("harness", ((681, 495), (620, 520), (540, 540), (492, 552)), "mutate the port", (556, 540), "mutation"),
-    ("mutation", ((469, 510), (540, 478), (620, 468), (677, 478)), "sharper scenarios", (488, 458), "mutation"),
+    ("model", ((1073, 512), (1000, 540), (900, 500), (844, 470)), "the same harness", (905, 524), "model"),
+    ("harness", ((683, 487), (620, 512), (540, 532), (492, 548)), "mutate the port", (566, 500), "mutation"),
+    ("mutation", ((469, 508), (540, 470), (620, 460), (679, 470)), "sharper scenarios", (488, 450), "mutation"),
 ]
 LOOP_STATIONS = {
     "harness": [
@@ -410,28 +437,32 @@ RUNGS = [
 
 
 def ladder_text(g, d, state, real):
-    """The harness's levels, L1-L4, each rung filling as its cases land on the run's clock; then what L4 ran."""
+    """The harness's levels, L1-L4, per program of the estate: each rung fills as programs reach it on the run's
+    clock; then what the L4 programs ran, and the programs no case runs with the blocker the repo records."""
     x0, y0, x1, y1 = LADDER
     on = state != "off"
-    txt(g, (x0 + 12, y0 + 8), "Evidence ladder", f_mb, INK if on else MUTED)
-    txt(g, (x0 + 152, y0 + 11), "cumulative · L5: the mutation loop", f_xs, MUTED)
     lad = d["ladder"]
+    n_prog = lad["programs"]
+    txt(g, (x0 + 12, y0 + 8), "Evidence ladder", f_mb, INK if on else MUTED)
+    txt(g, (x0 + 150, y0 + 11), f"per program · {n_prog} in the estate", f_xs, MUTED)
     for i, (lv, name) in enumerate(RUNGS):
         y = y0 + 38 + i * 16
         txt(g, (x0 + 12, y), f"L{lv}", f_sb, C["evidence"] if on else MUTED, "lm")
         txt(g, (x0 + 40, y), name, f_s, INK2 if on else MUTED, "lm")
-        bx0, bx1 = x0 + 232, x1 - 96
+        bx0, bx1 = x0 + 232, x1 - 70
         g.rounded_rectangle([bx0, y - 4, bx1, y + 4], 4, fill=LINE)
         n = sum(1 for t in lad["ticks"][lv] if t <= real) if on else 0
-        if n and (bx1 - bx0) * n / d["cases"] >= 10:
-            g.rounded_rectangle([bx0, y - 4, bx0 + (bx1 - bx0) * n / d["cases"], y + 4], 4, fill=C["evidence"])
+        if n and (bx1 - bx0) * n / n_prog >= 10:
+            g.rounded_rectangle([bx0, y - 4, bx0 + (bx1 - bx0) * n / n_prog, y + 4], 4, fill=C["evidence"])
         if on:
-            extra = f" · {lad['l4_programs']} prog." if lv == 4 and state == "done" else ""
-            txt(g, (bx1 + 8, y), f"{n}/{d['cases']}{extra}", f_sb, INK, "lm")
+            txt(g, (bx1 + 8, y), f"{n}/{n_prog}", f_sb, INK, "lm")
     if state == "done":
-        txt(g, (x0 + 12, y1 - 16),
-            f"at L4: {lad['l4_units']:,} scenarios, runs and calls · all {lad['l4_paragraphs']} paragraphs · "
+        txt(g, (x0 + 12, y0 + 106),
+            f"at L4: {lad['l4_cases']} cases · {lad['l4_units']:,} scenarios · all {lad['l4_paragraphs']} paragraphs · "
             f"all {lad['l4_branches']:,} branch paths", f_xs, INK2, "lm")  # fmt: skip
+        notes = [f"{', '.join(named)}: no case, source IBM rejects ({ref})" for named, _id, ref in lad["no_case"]]
+        for k, note in enumerate(notes[:1]):
+            txt(g, (x0 + 12, y0 + 122 + k * 15), note, f_xs, MUTED, "lm")
         secs = dict((s, r) for s, r, _, _ in d["stages"])["prove"]
         chip = dur(secs)
         tw = g.textlength(chip, font=f_sb)
@@ -526,7 +557,7 @@ def loop_text(g, d, key, state, real_in):
             txt(g, (cx, cy + 34), "byte for byte", f_xs, INK2, "mm")
     elif key == "mutation":
         txt(g, (cx, cy - 22), "Mutation", f_mb, INK if state != "off" else MUTED, "mm")
-        txt(g, (cx, cy - 4), "loop", f_mb, INK if state != "off" else MUTED, "mm")
+        txt(g, (cx, cy - 4), "loop · L5", f_mb, INK if state != "off" else MUTED, "mm")
         if state == "done":
             c = m["counts"]
             txt(g, (cx, cy + 16), f"{m['chosen']} of {m['mutants']} sampled", f_xs, INK2, "mm")
@@ -714,7 +745,7 @@ def clock_bar(g, d, real, total, active, speed, label):
     if done:
         left = f"{dur(total)} of machine time"
         mo = d["model"]
-        right = (f"{d['scan']['total']} files → {d['cases']} cases in Java, {d['proved']} equal, {d['ladder']['counts'][4]} at L4, mutation-tested"
+        right = (f"{d['scan']['total']} files → {d['cases']} cases in Java, {d['proved']} equal · {d['ladder']['counts'][4]} of {d['ladder']['programs']} programs at L4"
                  f"   ·   model rewrite: a recorded run ({mo['issue']})")  # fmt: skip
     elif active is None:
         left, right = "00:00", "the estate, as the engine sorts it"

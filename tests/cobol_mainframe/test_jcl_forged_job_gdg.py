@@ -53,18 +53,21 @@ REFUSED = {
     "delete-whole-group-then-plus-one-keeps-the-anchor": "deleting a whole group",
     "delete-whole-group-before-any-relative-reference-restarts-at-one": "deleting a whole group",
     "wraparound-after-9999-takes-generation-1": "wraparound",
+    "gdg-all-reads-newest-first-by-default": "GDG ALL",
+    "gdg-all-follows-a-fifo-catalog-entry": "GDG ALL",
+    "absolute-name-names-its-own-generation": "absolute name",
 }
 MESSAGES = {
     DEFERRED: "is not modelled",
     "deleting a whole group": "deletes a whole generation data group",
     "wraparound": "wraps past G9999V00",
+    "GDG ALL": "no generation number (GDG ALL)",
+    "absolute name": "by its absolute name GnnnnVnn",
 }
 NOT_DRIVEN_JOBS = {
     **dict.fromkeys(
         ("STPJOB", "STEP2JB", "STPLIM", "STPABN", "PRCSTP"), "GDGBIAS=STEP: the forge refuses the job by name"
     ),
-    "ALLJOB": "a DD naming the base with no generation (GDG ALL) is not a relative reference",
-    "ABSJOB": "an absolute GnnnnV00 name is resolved as a flat data set name",
 }
 NOT_DRIVEN_IDS = {"after-a-wraparound-zero-is-the-wrapped-generation": "wraparound"}
 
@@ -158,9 +161,9 @@ public final class Drive {
                             r.enter(job);
                             r.allocate(dds);
                             for (Dd d : dds) {
+                                Path p = r.path(d);  // a program opening the DD resolves it: a flat name too
                                 if (d.generation() != null) {
-                                    System.out.println(id + "|R|" + f[1] + "." + d.name() + "|"
-                                            + r.path(d).getFileName());
+                                    System.out.println(id + "|R|" + f[1] + "." + d.name() + "|" + p.getFileName());
                                 }
                             }
                             r.endStep(dds, f[2].equals("True"));

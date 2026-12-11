@@ -12,6 +12,7 @@ sys.path.insert(0, str(TESTS.parent))
 
 from _timing import assert_cpu_below  # noqa: E402
 
+from gitgalaxy.core.network_risk_sensor import NetworkRiskSensor  # noqa: E402
 from gitgalaxy.galaxyscope import extract_raw_imports  # noqa: E402
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS  # noqa: E402
 
@@ -98,6 +99,33 @@ NOT_LOADS = [
     'require File.expand_path("x", root)',
     'require File.expand_path("x", __FILE__)',
     'require __dir__ + "/sub/" + name',
+    # #10123: interpolated, so the path exists only at run time
+    'require "#{root}/x"',
+    'require "x/#{name}"',
+    'require "#{__dir__}/sub/#{name}"',
+    'require "#{File.dirname("a")}/x"',
+    'require "#$root/x"',
+    'require "#@root/x"',
+    'require_relative "#{name}"',
+    'require("#{root}/x")',
+    'Kernel.require "#{root}/x"',
+    'load "#{root}/x.rb"',
+    'autoload :C, "#{__dir__}/#{name}"',
+    # single quotes do not interpolate: the text names no file
+    "require '#{__dir__}/x'",
+    # #10123: the literal is only a part of the path
+    'require "sub/" + name',
+    'require("sub/" + name)',
+    'require "x" << name',
+    'require "x_%s" % name',
+    'require_relative "sub/" + name',
+    'load "x" + ".rb"',
+    'autoload :C, "sub/" + name',
+    "require %q(x) + name",
+    # #10123: a path held in a variable or built on the load path
+    "require path",
+    'require $LOAD_PATH[0] + "/x"',
+    'require File.join($LOAD_PATH.first, "x")',
 ]
 
 
@@ -121,6 +149,33 @@ def test_the_written_forms_still_read():
     assert tokens("include Foo::Bar") == {"Foo::Bar"}
 
 
+@pytest.mark.parametrize(
+    "source, token",
+    [
+        ('require "x#y"', "x#y"),
+        ('require "x" if a + b', "x"),
+        ('require "x" unless done', "x"),
+        ('$LOAD_PATH.unshift "lib"\nrequire "x"', "x"),
+    ],
+)
+def test_a_plain_literal_still_reads(source, token):
+    assert tokens(source) == {token}
+
+
+@pytest.mark.parametrize(
+    "statement, expected",
+    [
+        ('require "my/tool"', {("a/app.rb", "lib/my/tool.rb")}),
+        ('require "#{root}/tool"', set()),
+        ('require "my/" + tool', set()),
+    ],
+)
+def test_a_computed_path_draws_no_edge(statement, expected):
+    sources = {"a/app.rb": statement, "lib/my/tool.rb": "", "lib/my.rb": ""}
+    files = [{"path": path, "lang_id": "ruby", "raw_imports": tokens(text)} for path, text in sources.items()]
+    assert set(NetworkRiskSensor()._resolve_edges(files)) == expected
+
+
 def test_a_dir_path_is_never_an_external_package():
     (token,) = tokens('require File.join(__dir__, "x")')
     assert token.startswith(RUBY["local_import_prefixes"])
@@ -134,6 +189,8 @@ def test_a_dir_path_is_never_an_external_package():
         'autoload :T, "x"',
         'Object.autoload :T, "x"',
         'Mod::Inner.autoload(:T, "x")',
+        'Object.autoload :T, File.join(__dir__, "x")',
+        'Object.autoload(:T,\n  "x")',
     ],
 )
 def test_the_import_count_sees_the_load(source):

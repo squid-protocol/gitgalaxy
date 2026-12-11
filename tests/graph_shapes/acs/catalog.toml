@@ -1,0 +1,378 @@
+# ACS graph shapes (#10127). Every source here is ours. `status` is what the engine draws today.
+# A `script` is a unit named by its number or name; the `ACS_Execute` family runs one by that value.
+
+[[case]]
+id = "IMP-ACS-001"
+kind = "import"
+title = "#include \"lib.acs\""
+shape = "import:include"
+status = "supported"
+expect = ["main.acs -> lib.acs"]
+[case.files]
+"main.acs" = '''
+#include "lib.acs"
+'''
+"lib.acs" = '''
+function void helper(void)
+{
+}
+'''
+
+[[case]]
+id = "IMP-ACS-002"
+kind = "import"
+title = "#import \"lib.acs\""
+shape = "import:import"
+status = "supported"
+expect = ["main.acs -> lib.acs"]
+[case.files]
+"main.acs" = '''
+#import "lib.acs"
+'''
+"lib.acs" = '''
+function void helper(void)
+{
+}
+'''
+
+[[case]]
+id = "IMP-ACS-003"
+kind = "import"
+title = "include with a directory"
+shape = "import:include"
+status = "supported"
+expect = ["main.acs -> util/lib.acs"]
+[case.files]
+"main.acs" = '''
+#include "util/lib.acs"
+'''
+"util/lib.acs" = '''
+function void helper(void)
+{
+}
+'''
+
+[[case]]
+id = "IMP-ACS-004"
+kind = "import"
+title = "indented, upper-case include"
+shape = "import:include"
+status = "supported"
+expect = ["main.acs -> lib.acs"]
+[case.files]
+"main.acs" = '''
+   #INCLUDE "lib.acs"
+'''
+"lib.acs" = '''
+function void helper(void)
+{
+}
+'''
+
+[[case]]
+id = "IMP-ACS-005"
+kind = "import"
+title = "include without an extension"
+shape = "import:include"
+status = "supported"
+expect = ["main.acs -> lib.acs"]
+[case.files]
+"main.acs" = '''
+#include "lib"
+'''
+"lib.acs" = '''
+function void helper(void)
+{
+}
+'''
+
+[[case]]
+id = "IMP-ACS-006"
+kind = "import"
+title = "a commented include"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.acs" = '''
+// #include "lib.acs"
+/*
+#include "lib.acs"
+*/
+'''
+"lib.acs" = '''
+function void helper(void)
+{
+}
+'''
+
+[[case]]
+id = "IMP-ACS-007"
+kind = "import"
+title = "an include inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.acs" = '''
+script 1 (void)
+{
+    str s = "#include \"lib.acs\"";
+}
+'''
+"lib.acs" = '''
+function void helper(void)
+{
+}
+'''
+
+[[case]]
+id = "IMP-ACS-008"
+kind = "import"
+title = "a variable named include"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.acs" = '''
+script 1 (void)
+{
+    int include = 1;
+}
+'''
+"lib.acs" = '''
+function void helper(void)
+{
+}
+'''
+
+[[case]]
+id = "CALL-ACS-001"
+kind = "call"
+title = "a script calls a function in the same file"
+shape = "call:function+in-script"
+status = "supported"
+expect = ["main.acs:1 -> main.acs:helper"]
+[case.files]
+"main.acs" = '''
+function void helper(void)
+{
+}
+script 1 (void)
+{
+    helper();
+}
+'''
+
+[[case]]
+id = "CALL-ACS-002"
+kind = "call"
+title = "a function calls a function"
+shape = "call:function+in-function"
+status = "supported"
+expect = ["main.acs:top -> main.acs:helper"]
+[case.files]
+"main.acs" = '''
+function void helper(void)
+{
+}
+function void top(void)
+{
+    helper();
+}
+'''
+
+[[case]]
+id = "CALL-ACS-003"
+kind = "call"
+title = "a named script calls a function"
+shape = "call:function+in-script"
+status = "gap"
+issue = 10127
+expect = ["main.acs:Boot -> main.acs:helper"]
+observed = ["main.acs:ENTER -> main.acs:helper"]
+[case.files]
+"main.acs" = '''
+function void helper(void)
+{
+}
+script "Boot" ENTER
+{
+    helper();
+}
+'''
+
+[[case]]
+id = "CALL-ACS-004"
+kind = "call"
+title = "a call into an included file"
+shape = "call:function+in-script"
+status = "supported"
+expect = ["main.acs:1 -> lib.acs:helper"]
+[case.files]
+"main.acs" = '''
+#include "lib.acs"
+script 1 (void)
+{
+    helper();
+}
+'''
+"lib.acs" = '''
+function void helper(void)
+{
+}
+'''
+
+[[case]]
+id = "CALL-ACS-005"
+kind = "call"
+title = "a call as an argument"
+shape = "call:function+in-script"
+status = "supported"
+expect = ["main.acs:1 -> main.acs:two"]
+[case.files]
+"main.acs" = '''
+function int two(void)
+{
+    return 2;
+}
+script 1 (void)
+{
+    print(d: two());
+}
+'''
+
+[[case]]
+id = "CALL-ACS-006"
+kind = "call"
+title = "names differ only in case"
+shape = "call:function+in-script"
+status = "gap"
+issue = 10127
+expect = ["main.acs:1 -> main.acs:helper"]
+observed = []
+[case.files]
+"main.acs" = '''
+function void helper(void)
+{
+}
+script 1 (void)
+{
+    HELPER();
+}
+'''
+
+[[case]]
+id = "CALL-ACS-007"
+kind = "call"
+title = "ACS_Execute runs a numbered script"
+shape = "call:script-run+in-script"
+status = "out-of-contract"
+why = "docs/calls_out_rule_contract.md C1: dispatch by a value is a call to the dispatcher (`ACS_Execute`); the script it names is not recorded"
+expect = ["main.acs:1 -> main.acs:2"]
+observed = []
+[case.files]
+"main.acs" = '''
+script 2 (void)
+{
+}
+script 1 (void)
+{
+    ACS_Execute(2, 0);
+}
+'''
+
+[[case]]
+id = "CALL-ACS-008"
+kind = "call"
+title = "ACS_NamedExecute runs a named script"
+shape = "call:script-run+in-script"
+status = "out-of-contract"
+why = "docs/calls_out_rule_contract.md C1: dispatch by a value is a call to the dispatcher (`ACS_Execute`); the script it names is not recorded"
+expect = ["main.acs:1 -> main.acs:Boot"]
+observed = []
+[case.files]
+"main.acs" = '''
+script "Boot" (void)
+{
+}
+script 1 (void)
+{
+    ACS_NamedExecute("Boot", 0);
+}
+'''
+
+[[case]]
+id = "CALL-ACS-009"
+kind = "call"
+title = "ACS_ExecuteAlways runs a numbered script"
+shape = "call:script-run+in-script"
+status = "out-of-contract"
+why = "docs/calls_out_rule_contract.md C1: dispatch by a value is a call to the dispatcher (`ACS_Execute`); the script it names is not recorded"
+expect = ["main.acs:1 -> main.acs:2"]
+observed = []
+[case.files]
+"main.acs" = '''
+script 2 (void)
+{
+}
+script 1 (void)
+{
+    ACS_ExecuteAlways(2, 0);
+}
+'''
+
+[[case]]
+id = "CALL-ACS-010"
+kind = "call"
+title = "a commented call"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.acs" = '''
+function void helper(void)
+{
+}
+script 1 (void)
+{
+    // helper();
+    /* helper(); */
+}
+'''
+
+[[case]]
+id = "CALL-ACS-011"
+kind = "call"
+title = "a call inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.acs" = '''
+function void helper(void)
+{
+}
+script 1 (void)
+{
+    print(s: "helper()");
+}
+'''
+
+[[case]]
+id = "CALL-ACS-012"
+kind = "call"
+title = "a variable with a function's name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.acs" = '''
+function void helper(void)
+{
+}
+script 1 (void)
+{
+    int helper = 1;
+}
+'''

@@ -10349,6 +10349,10 @@ class StructuralExtractor:
             # #10128: in a lisp `'` is quote, `` ` `` quasiquote, and `//` / `/*` are identifier characters. The
             # C-like default below paired them as strings and comments, hiding `define`s and unbalancing parens.
             return literal_shields.shield_literals(code, lang_id)
+        # #10128: a language's own literal lexer runs first (perl regexes and strings of any length)
+        pre = self.languages.get(lang_id, {}).get("rules", {}).get("_brace_pre_shield")
+        if callable(pre):
+            code = pre(code)
 
         def fast_shield(m):
             text = m.group(0)

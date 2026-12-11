@@ -1,0 +1,335 @@
+# LiveCode graph shapes (#10127). Every source here is ours. `status` is what the engine draws today.
+
+[[case]]
+id = "IMP-LC-001"
+kind = "import"
+title = "start using a stack"
+shape = "import:start-using+quoted+stack"
+status = "supported"
+expect = ["main.livecodescript -> lib.livecodescript"]
+[case.files]
+"main.livecodescript" = '''
+script "main"
+start using stack "lib"
+'''
+"lib.livecodescript" = '''
+script "lib"
+command help
+end help
+'''
+
+[[case]]
+id = "IMP-LC-002"
+kind = "import"
+title = "start using without the word stack"
+shape = "import:start-using+quoted"
+status = "supported"
+expect = ["main.livecodescript -> lib.livecodescript"]
+[case.files]
+"main.livecodescript" = '''
+script "main"
+start using "lib"
+'''
+"lib.livecodescript" = '''
+script "lib"
+command help
+end help
+'''
+
+[[case]]
+id = "IMP-LC-003"
+kind = "import"
+title = "require"
+shape = "import:require+quoted"
+status = "supported"
+expect = ["main.livecodescript -> lib.livecodescript"]
+[case.files]
+"main.livecodescript" = '''
+script "main"
+require "lib"
+'''
+"lib.livecodescript" = '''
+script "lib"
+command help
+end help
+'''
+
+[[case]]
+id = "IMP-LC-004"
+kind = "import"
+title = "include a server script"
+shape = "import:include+quoted"
+status = "supported"
+expect = ["main.livecodescript -> lib.livecodescript"]
+[case.files]
+"main.livecodescript" = '''
+script "main"
+include "lib.livecodescript"
+'''
+"lib.livecodescript" = '''
+script "lib"
+command help
+end help
+'''
+
+[[case]]
+id = "IMP-LC-005"
+kind = "import"
+title = "use a library"
+shape = "import:use+unquoted"
+status = "supported"
+expect = ["main.livecodescript -> lib.livecodescript"]
+[case.files]
+"main.livecodescript" = '''
+script "main"
+use lib
+'''
+"lib.livecodescript" = '''
+script "lib"
+command help
+end help
+'''
+
+[[case]]
+id = "IMP-LC-006"
+kind = "import"
+title = "start using inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.livecodescript" = '''
+script "main"
+constant k = "start using stack lib"
+'''
+"lib.livecodescript" = '''
+script "lib"
+command help
+end help
+'''
+
+[[case]]
+id = "IMP-LC-007"
+kind = "import"
+title = "a commented require"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.livecodescript" = '''
+script "main"
+-- require "lib"
+// require "lib"
+# require "lib"
+/*
+require "lib"
+*/
+'''
+"lib.livecodescript" = '''
+script "lib"
+command help
+end help
+'''
+
+[[case]]
+id = "IMP-LC-008"
+kind = "import"
+title = "a handler whose name starts with use"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.livecodescript" = '''
+script "main"
+on useLib
+end useLib
+'''
+"lib.livecodescript" = '''
+script "lib"
+command help
+end help
+'''
+
+[[case]]
+id = "CALL-LC-001"
+kind = "call"
+title = "a command"
+shape = "call:command"
+status = "supported"
+expect = ["main.livecodescript:run -> main.livecodescript:help"]
+[case.files]
+"main.livecodescript" = '''
+script "main"
+on run
+   help
+end run
+command help
+end help
+'''
+
+[[case]]
+id = "CALL-LC-002"
+kind = "call"
+title = "a command with an argument"
+shape = "call:command"
+status = "supported"
+expect = ["main.livecodescript:run -> main.livecodescript:help"]
+[case.files]
+"main.livecodescript" = '''
+script "main"
+on run
+   help 1
+end run
+command help
+end help
+'''
+
+[[case]]
+id = "CALL-LC-003"
+kind = "call"
+title = "a command after then"
+shape = "call:command+after-then"
+status = "gap"
+issue = 10127
+expect = ["main.livecodescript:run -> main.livecodescript:help"]
+observed = []
+[case.files]
+"main.livecodescript" = '''
+script "main"
+on run
+   if true then help
+end run
+command help
+end help
+'''
+
+[[case]]
+id = "CALL-LC-004"
+kind = "call"
+title = "a function call"
+shape = "call:function"
+status = "gap"
+issue = 10127
+expect = ["main.livecodescript:run -> main.livecodescript:help"]
+observed = []
+[case.files]
+"main.livecodescript" = '''
+script "main"
+on run
+   get help()
+end run
+command help
+end help
+'''
+
+[[case]]
+id = "CALL-LC-005"
+kind = "call"
+title = "send by literal name"
+shape = "call:send+literal+to"
+status = "gap"
+issue = 10127
+expect = ["main.livecodescript:run -> main.livecodescript:help"]
+observed = []
+[case.files]
+"main.livecodescript" = '''
+script "main"
+on run
+   send "help" to me
+end run
+command help
+end help
+'''
+
+[[case]]
+id = "CALL-LC-006"
+kind = "call"
+title = "dispatch by literal name"
+shape = "call:dispatch+literal+to"
+status = "gap"
+issue = 10127
+expect = ["main.livecodescript:run -> main.livecodescript:help"]
+observed = []
+[case.files]
+"main.livecodescript" = '''
+script "main"
+on run
+   dispatch "help" to me
+end run
+command help
+end help
+'''
+
+[[case]]
+id = "CALL-LC-007"
+kind = "call"
+title = "call by literal name"
+shape = "call:call+literal"
+status = "gap"
+issue = 10127
+expect = ["main.livecodescript:run -> main.livecodescript:help"]
+observed = []
+[case.files]
+"main.livecodescript" = '''
+script "main"
+on run
+   call "help" of me
+end run
+command help
+end help
+'''
+
+[[case]]
+id = "CALL-LC-008"
+kind = "call"
+title = "a command name inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.livecodescript" = '''
+script "main"
+on run
+   put "help; help()" into t
+end run
+command help
+end help
+'''
+
+[[case]]
+id = "CALL-LC-009"
+kind = "call"
+title = "a commented command"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.livecodescript" = '''
+script "main"
+on run
+   -- help
+   # help()
+   /*
+   help
+   */
+end run
+command help
+end help
+'''
+
+[[case]]
+id = "CALL-LC-010"
+kind = "call"
+title = "a variable named like a command"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.livecodescript" = '''
+script "main"
+on run
+   put 1 into help
+end run
+command help
+end help
+'''

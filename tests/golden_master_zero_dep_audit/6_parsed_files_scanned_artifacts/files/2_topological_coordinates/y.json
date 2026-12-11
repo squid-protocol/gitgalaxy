@@ -3261,14 +3261,14 @@
       "perl/mojo/WebSocket.pm": -214.03
     },
     "perl/spamassassin": {
-      "perl/spamassassin/AsyncLoop.pm": 17.0,
-      "perl/spamassassin/Bayes.pm": 101.95,
-      "perl/spamassassin/HTML.pm": 70.38,
-      "perl/spamassassin/Makefile.PL": 89.16,
-      "perl/spamassassin/Message.pm": 194.46,
-      "perl/spamassassin/Parser.pm": 51.86,
-      "perl/spamassassin/PerMsgStatus.pm": 143.13,
-      "perl/spamassassin/SpamAssassin.pm": 71.52
+      "perl/spamassassin/AsyncLoop.pm": 17.07,
+      "perl/spamassassin/Bayes.pm": 101.93,
+      "perl/spamassassin/HTML.pm": 30.81,
+      "perl/spamassassin/Makefile.PL": 89.13,
+      "perl/spamassassin/Message.pm": 194.39,
+      "perl/spamassassin/Parser.pm": 117.76,
+      "perl/spamassassin/PerMsgStatus.pm": 91.42,
+      "perl/spamassassin/SpamAssassin.pm": 96.08
     },
     "php": {
       "php/SOURCES.md": 215.25

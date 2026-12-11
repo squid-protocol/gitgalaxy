@@ -68,7 +68,7 @@ def test_the_miner_registers_jcl_as_grammarless():
     assert {"batch", "bms", "clist", "csd", "db2_sql", "easytrieve", "hlasm", "jcl", "pli", "rexx"} | {
         "postgresql",
         "sqlite",
-    } | {"agc_assembly", "assembly", "yacc"} == (miner.GRAMMARLESS)
+    } | {"agc_assembly", "assembly", "yacc", "acs", "m4", "zscript", "abap", "livecode"} == (miner.GRAMMARLESS)
     suffixes, extract = miner.EXTRACTORS["jcl"]
     assert ".jcl" in suffixes
     assert [s.key for s in extract((JOB + "//S1       EXEC PGM=MAINPGM\n").encode())] == ["call:exec-pgm"]
@@ -646,3 +646,115 @@ def test_yacc_text_that_invokes_nothing_gets_no_key(text):
 def test_the_miner_registers_assembly_agc_and_yacc(lang, suffix, text, want):
     assert suffix in miner.EXTRACTORS[lang][0]
     assert _keys_and_lines(lang, text) == [want]
+
+
+@pytest.mark.parametrize(
+    ("lang", "text", "keys"),
+    [
+        ("acs", '#include "a.acs"\n#import "b.acs"\n', ["import:include", "import:import"]),
+        ("acs", "script 1 (void) { helper(); }\n", ["call:function+in-script"]),
+        ("acs", "function void a(void) { helper(); }\n", ["call:function+in-function"]),
+        ("acs", "script 1 (void) { ACS_Execute(2, 0); }\n", ["call:script-run+in-script"]),
+        ("zscript", '#include "zs/a.zs"\n', ["import:include"]),
+        ("zscript", "class A { void F() { Help(); } }", ["call:plain"]),
+        ("zscript", "class A { void F() { self.Help(); } }", ["call:self"]),
+        ("zscript", "class A { void F() { Super.Help(); } }", ["call:super"]),
+        ("zscript", "class A { void F() { other.Help(); } }", ["call:member"]),
+        ("zscript", "class A { States {\n Spawn: TNT1 A 1 A_Look; Loop; } }", ["call:state-action"]),
+        ("zscript", "class A { States {\n Spawn: TNT1 A 1 A_Chase(); Stop; } }", ["call:state-action+parenthesized"]),
+        ("m4", "include(`a.m4')\n", ["import:include+backtick"]),
+        ("m4", "m4_include([a.m4])\n", ["import:m4_include+bracket"]),
+        ("m4", "x sinclude(a.m4)\n", ["import:sinclude+mid-line+unquoted"]),
+        ("m4", "define(`a', `b')\nfoo(1)\n", ["call:macro"]),
+        ("m4", "AC_REQUIRE([FOO])\n", ["call:require"]),
+        ("m4", "indir(`foo')\n", ["call:indirect"]),
+        ("m4", "define(`foo', `x')\nfoo\n", ["call:bare"]),
+    ],
+)
+def test_each_acs_zscript_and_m4_form_gets_its_key(lang, text, keys):
+    assert _keys(miner.EXTRACTORS[lang][1](text.encode())) == keys
+
+
+@pytest.mark.parametrize(
+    ("lang", "text"),
+    [
+        ("acs", '// helper();\n/* a(); */\n"b()"\n'),
+        ("acs", "script 1 (void) { if (x) { while (y) {} } }\nfunction void a(void) {}\n"),
+        ("zscript", '// Help();\n/* Help(); */\nstring s = "Help()";\n'),
+        ("zscript", "class A { void Help() { if (x) {} return; } States { Spawn: TNT1 A -1; Wait; } }"),
+        ("m4", "dnl foo(1) include(`a.m4')\n# foo(1)\n"),
+        ("m4", "define(`foo', `x')\n"),
+    ],
+)
+def test_acs_zscript_and_m4_text_that_calls_nothing_gets_no_key(lang, text):
+    assert [k for k in _keys(miner.EXTRACTORS[lang][1](text.encode())) if k.startswith(("call:", "import:"))] == []
+
+
+@pytest.mark.parametrize(("lang", "suffix"), [("acs", ".acs"), ("zscript", ".zs"), ("m4", ".m4")])
+def test_the_miner_registers_acs_zscript_and_m4(lang, suffix):
+    assert suffix in miner.EXTRACTORS[lang][0]
+    assert lang in miner.GRAMMARLESS
+
+
+@pytest.mark.parametrize(
+    ("lang", "text", "keys"),
+    [
+        ("abap", "INCLUDE lib.\n", ["import:include"]),
+        ("abap", "include /ns/lib if found.\n", ["import:include+if-found+namespace"]),
+        ("abap", "TYPE-POOLS: abap, icon.\n", ["import:type-pools+chain", "import:type-pools+chain"]),
+        ("abap", "PERFORM help.\n", ["call:perform"]),
+        ("abap", "PERFORM: a, b.\n", ["call:perform+chain", "call:perform+chain"]),
+        ("abap", "PERFORM help IN PROGRAM other IF FOUND.\n", ["call:perform+in-program"]),
+        ("abap", "PERFORM help(other).\n", ["call:perform+external"]),
+        ("abap", "CALL FUNCTION 'HELP'.\n", ["call:call-function+literal"]),
+        ("abap", "CALL FUNCTION lv_name.\n", ["call:call-function+variable"]),
+        ("abap", "CALL TRANSACTION 'SE38'.\n", ["call:call-transaction+literal"]),
+        ("abap", "CALL METHOD obj->help.\n", ["call:call-method+instance"]),
+        ("abap", "CALL METHOD zcl=>help( ).\n", ["call:call-method+static"]),
+        ("abap", "obj->help( ).\n", ["call:method+instance"]),
+        ("abap", "me->help( ).\n", ["call:method+me"]),
+        ("abap", "super->help( ).\n", ["call:method+super"]),
+        ("abap", "zcl=>help( ).\n", ["call:method+static"]),
+        ("abap", "zcl=>get( )->help( ).\n", ["call:method+static", "call:method+chained+instance"]),
+        ("abap", "obj->zif_a~help( ).\n", ["call:method+instance+interface"]),
+        ("abap", "x = help( 1 ).\n", ["call:method+bare"]),
+        ("abap", "x = |a { help( ) } b|.\n", ["call:method+bare"]),
+        ("abap", "x = NEW zcl_a( ).\n", ["call:new"]),
+        ("livecode", 'start using stack "lib"\n', ["import:start-using+quoted+stack"]),
+        ("livecode", "start using stack (the folder)\n", ["import:start-using+expression+stack"]),
+        ("livecode", 'require "lib"\n', ["import:require+quoted"]),
+        ("livecode", 'include "a.lc"\n', ["import:include+quoted"]),
+        ("livecode", "use com.livecode.foreign\n", ["import:use+unquoted"]),
+        ("livecode", "   help 1\n", ["call:command"]),
+        ("livecode", "if x then help\n", ["call:command+after-then"]),
+        ("livecode", "get help()\n", ["call:function"]),
+        ("livecode", 'send "help" to me in 2 seconds\n', ["call:send+delayed+literal+to"]),
+        ("livecode", 'dispatch function "help" to stack s\n', ["call:dispatch+function+literal+to"]),
+        ("livecode", "call tName of me\n", ["call:call+variable"]),
+    ],
+)
+def test_each_abap_and_livecode_form_gets_its_key(lang, text, keys):
+    assert _keys(miner.EXTRACTORS[lang][1](text.encode())) == keys
+
+
+@pytest.mark.parametrize(
+    ("lang", "text"),
+    [
+        ("abap", "* PERFORM help.\n\" me->help( ).\n  x = 'help( )'. \" INCLUDE lib.\n"),
+        ("abap", "x = |help( ) { y }|.\nWRITE `PERFORM help.`.\nx = 'CALL FUNCTION f'.\n"),
+        ("abap", "INCLUDE TYPE ty.\nINCLUDE STRUCTURE st.\nPERFORM (lv_name).\n"),
+        ("abap", "x = lines( t ).\nDATA(y) = VALUE ty( a = 1 ).\nMETHODS help IMPORTING VALUE(a) TYPE i.\n"),
+        ("livecode", '-- help\n// help()\n# help\n/* help\nrequire "a" */\n'),
+        ("livecode", 'put "help(); use lib" into t\non help\nend help\nx = 1\n'),
+        ("livecode", "put a & \\\n   b into t\n"),
+        ("livecode", "begin bytecode\n   register tResult\nend bytecode\n"),
+    ],
+)
+def test_abap_and_livecode_text_that_calls_nothing_gets_no_key(lang, text):
+    assert [k for k in _keys(miner.EXTRACTORS[lang][1](text.encode())) if k.startswith(("call:", "import:"))] == []
+
+
+@pytest.mark.parametrize(("lang", "suffix"), [("abap", ".abap"), ("livecode", ".livecodescript")])
+def test_the_miner_registers_abap_and_livecode(lang, suffix):
+    assert suffix in miner.EXTRACTORS[lang][0]
+    assert lang in miner.GRAMMARLESS

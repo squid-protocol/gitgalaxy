@@ -270,10 +270,8 @@ id = "CALL-PL-009"
 kind = "call"
 title = "a call interpolated into a string"
 shape = "call:name+in-string+in-sub"
-status = "gap"
-issue = 10709
+status = "supported"
 expect = ["main.pl:run -> main.pl:helper"]
-observed = []
 [case.files]
 "main.pl" = "sub helper { return 1; }\nsub run {\n    return \"@{[ helper() ]}\";\n}\n"
 

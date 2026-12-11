@@ -874,3 +874,8 @@ that set. `nix` has no `planned_debt` rule.
 `tests/test_string_mask_fragile_debt_forms_9640.py` pins `fragile_debt` against the other literal forms (triple-quoted, raw, f-string, bytes, escaped quote, template, regex,
 verbatim, interpolated, text block, heredoc, long bracket) in 19 languages (marker inside counts 0), and a real comment after a string on the same line (counts at least 1).
 No engine change was needed: every form already counted 0.
+
+### ownership and spec_exposure across every string-masked language (#9640, 2026-12-10)
+
+`tests/test_string_mask_ownership_spec_9640.py` pins both families for every language in `STRING_MASKED_LANGS` that carries the rule (string probe counts 0, comment probe counts at least 1; 117 cases).
+No engine change was needed. Two stated exceptions read a string: perl `ownership` (pod `=head1 AUTHOR`, already in `READS_STRINGS_RULES`) and tcl `spec_exposure` (`[spec]` in a quoted word is command substitution, and a braced word is code or data). The unmasked set is the same seven languages as for the debt families, minus `easytrieve` (no such rule).

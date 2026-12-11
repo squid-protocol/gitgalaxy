@@ -78,6 +78,10 @@ def _merge_quirks(*tables: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any
 # literal opens a string or holds `--`, so every other `'` is plain text.
 _ADA_LITERAL_MASK_PATTERN = r"""("(?:""|[^"\n])*"|'"')"""
 
+# #9640: a zig multiline-string line (`\\` at line start or after a blank, to end of line) is data, so its `//` is not a
+# comment. Matched beside the shared shield, as the detector's own literal shield does (#6435).
+_ZIG_MULTILINE_LINE_PATTERN = r"(?:^|(?<=[ \t]))\\\\[^\n]*"
+
 # #10128: a perl `#` that is code, not a comment start. `$#a` / `$#{..}` / `$#$r` is an array's last index (`$$#` is
 # the process id, then a comment). A match, quote or substitution may use `#` as its delimiter, or hold one between
 # `!`, `|` or `,` delimiters (the comma forms need a `=~` / `!~` binding). Each body segment ends at its own
@@ -120,7 +124,22 @@ _NO_QUIRKS: dict[str, Any] = {}
 # #4392: `SOURCE-COMPUTER. ... WITH DEBUGGING MODE` turns column-7 `D` lines into code.
 # #9640: languages whose line-comment pass skips a line that starts inside a multi-line literal (heredoc, multi-line string)
 _MULTILINE_LITERAL_LANGS = frozenset(
-    {"shell", "perl", "ruby", "elixir", "julia", "r", "erlang", "hcl", "crystal", "nim", "tcl", "nix", "dockerfile"}
+    {
+        "shell",
+        "perl",
+        "ruby",
+        "elixir",
+        "julia",
+        "r",
+        "erlang",
+        "hcl",
+        "crystal",
+        "nim",
+        "tcl",
+        "nix",
+        "dockerfile",
+        "yaml",
+    }
 )
 _IN_LITERAL = (literal_shields.MASK_DELIM, literal_shields.MASK_STRING)
 
@@ -274,6 +293,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
         self._compile_c_family_matrices()
         self._compile_scripting_patterns()
         self.ADA_REGEX_MATRIX = self._compile_regex_matrix(literal_pattern=_ADA_LITERAL_MASK_PATTERN)
+        self.ZIG_LITERAL_MASK_PATTERN = f"{_ZIG_MULTILINE_LINE_PATTERN}|{self.LITERAL_MASK_PATTERN}"
 
         # #697: _strip_single_line_comments() used to hardcode `#|--|;|//`
         # regardless of what a given family's real delimiters are. #1193:
@@ -609,6 +629,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
         """
         pattern = self.SINGLE_LINE_DELIMITER_PATTERNS.get(lang_id) or re.compile(r"(?!)")
         carry_aware = lang_id in ("python", "micropython", "embedded_python", "ruby", "shell")
+        line_mask = self.ZIG_LITERAL_MASK_PATTERN if lang_id == "zig" else None
         out: list[str] = []
         carry_quote: str | None = None
 
@@ -723,7 +744,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
                 line = line[m.end() :]
                 carry_quote = None
 
-            masked_line, masked_literals = self._mask_line_literals(line)
+            masked_line, masked_literals = self._mask_line_literals(line, line_mask)
 
             if lang_id == "perl":
                 masked_line = _mask_perl_line_positional(masked_line, masked_literals)
@@ -1532,6 +1553,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
         """
         pattern = self.SINGLE_LINE_DELIMITER_PATTERNS.get(lang_id) or re.compile(r"(?!)")
         carry_aware = lang_id in ("python", "micropython", "embedded_python", "ruby", "shell")
+        line_mask = self.ZIG_LITERAL_MASK_PATTERN if lang_id == "zig" else None
         code, comments = [], []
         carry_quote: str | None = None
 
@@ -1680,7 +1702,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
                     continue
                 head, line, carry_quote = line[: m.end()], line[m.end() :], None
 
-            masked_line, masked_literals = self._mask_line_literals(line)
+            masked_line, masked_literals = self._mask_line_literals(line, line_mask)
 
             if mask_perl is not None:
                 masked_line = mask_perl(masked_line, masked_literals)

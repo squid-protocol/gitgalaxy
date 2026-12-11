@@ -79,10 +79,11 @@ not claimed that z/OS stops there.
 ## Not here
 
 * **HCP1BU01** (patient update): out of scope, `LGCMAREA` absent from the clone.
-* **REST wrapper success paths** (HCPRESTW, HCTRESTW, HCMRESTW): the three cases stop before any LINK or PUT of
-  `DFHWS-DATA` / `DFHRESPONSE`. A PUT of a DFH container other than `DFHREQUEST` / `DFH-BODY` / `DFH-DATA` is refused by
-  name (register X42), and the LINK targets HCP1BU01 and its siblings are not in the estate. Finishing them needs code or
-  an owner ruling (question o261); this page does not decide it.
+* **REST wrapper PUT paths** (HCPRESTW, HCTRESTW): GET and POST succeed against the seeded tables and both programs run
+  every paragraph, with 19 of 21 net branches (three arms stated infeasible, family R: the `IF` after the closing `RETURN`
+  and after `ASSIGN CHANNEL`). The two arms left in each follow the update LINK. HCPRESTW LINKs HCP1BU01, which cannot be
+  built (`LGCMAREA` above); HCTRESTW LINKs HCT1BU01, which the estate does not hold. Both stay L3 (#9631). HCMRESTW has
+  not had this slice.
 * L3 and L4 work (paragraph and branch coverage) for these programs is a later slice of #8121. HCT1PL01 gained PF3,
   PF12, CLEAR and MAPFAIL scenarios and now runs every paragraph; its one open branch (`EIBCALEN > 0`) is a harness
   limit (a `layout_only` COMMAREA cannot state an incoming COMMAREA), not an infeasible outcome. HCM1PL01's medication

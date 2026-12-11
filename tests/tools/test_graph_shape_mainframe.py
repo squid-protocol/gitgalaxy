@@ -68,7 +68,7 @@ def test_the_miner_registers_jcl_as_grammarless():
     assert {"batch", "bms", "clist", "csd", "db2_sql", "easytrieve", "hlasm", "jcl", "pli", "rexx"} | {
         "postgresql",
         "sqlite",
-    } == (miner.GRAMMARLESS)
+    } | {"agc_assembly", "assembly", "yacc"} == (miner.GRAMMARLESS)
     suffixes, extract = miner.EXTRACTORS["jcl"]
     assert ".jcl" in suffixes
     assert [s.key for s in extract((JOB + "//S1       EXEC PGM=MAINPGM\n").encode())] == ["call:exec-pgm"]
@@ -488,3 +488,161 @@ def test_postgresql_and_sqlite_lines_and_registration():
     assert [s.key for s in extract(b"CALL p();")] == ["call:call"]
     assert [(s.key, s.line) for s in mf.sqlite_shapes(b"\n.read a.sql\n")] == [("import:dot-read", 2)]
     assert [s.key for s in miner.EXTRACTORS["sqlite"][1](b".read a.sql\n")] == ["import:dot-read"]
+
+
+# ------------------------------------------------------------------------- x86 / ARM / ... assembly, AGC, yacc (#10127)
+
+
+@pytest.mark.parametrize(
+    "text, keys",
+    [
+        ('%include "a.inc"\n', ["import:percent-include"]),
+        ('  .include "a.s"\n', ["import:dot-include"]),
+        ('blob: .incbin "a.bin"\n', ["import:incbin"]),
+        ('incbin "a.bin"\n', ["import:incbin"]),
+        ("INCLUDE macros.inc\n", ["import:include+unquoted"]),
+        ("includelib kernel32.lib\n", ["import:includelib+unquoted"]),
+        ('#include "a.h"\n', ["import:hash-include"]),
+        ("# include <sys/a.h>\n", ["import:hash-include+angle"]),
+        ("    call helper\n", ["call:call"]),
+        ("L1: callq helper\n", ["call:call+suffix"]),
+        ("    call helper@PLT\n", ["call:call+plt"]),
+        ("    call near ptr helper\n", ["call:call+sized"]),
+        ("    call nz, helper\n", ["call:call+conditional"]),
+        ("    call *%eax\n", ["call:call+indirect"]),
+        ("    call rax\n", ["call:call+indirect"]),
+        ("    call dword ptr [ebx+4]\n", ["call:call+memory+sized"]),
+        ("    call 1f\n", ["call:call+local-label"]),
+        ("    call CNAME(memcpy)\n", ["call:call+wrapped"]),
+        ("    bl helper\n", ["call:bl"]),
+        ("    bleq helper\n", ["call:bl+conditional"]),
+        ("    bl.w helper\n", ["call:bl+suffix"]),
+        ("    blx r3\n", ["call:blx+indirect"]),
+        ("    blr x8\n", ["call:blr+indirect"]),
+        ("    jal helper\n", ["call:jal"]),
+        ("    jal ra, helper\n", ["call:jal+link-register"]),
+        ("    jalr t0\n", ["call:jalr+indirect"]),
+        ("    bal helper\n", ["call:bal"]),
+        ("    jsr helper ; comment\n", ["call:jsr"]),
+        ("    bsr.w helper\n", ["call:bsr+suffix"]),
+        ("    rcall helper\n", ["call:rcall"]),
+        ("    tail helper\n", ["call:tail"]),
+    ],
+)
+def test_assembly_forms(text, keys):
+    assert _keys(miner.assembly_shapes(text.encode())) == keys
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "; call helper\n",
+        "# call helper\n",
+        "// call helper\n",
+        '/* %include "a"\n   call helper */\n',
+        '    .ascii "call helper"\n',
+        "    jmp helper\n",
+        "    blt helper\n",
+        "    bls helper\n",
+        "    ble helper\n",
+        "    mov $helper, %eax\n",
+        "    bsr %eax, %ecx\n",  # x86 bit scan
+        "    bsr eax, ecx\n",
+        "calls: .long 0\n",
+        "    .globl call_me\n",
+        "include_b: dd 0\n",
+        "    ret\n",
+    ],
+)
+def test_assembly_text_that_invokes_nothing_gets_no_key(text):
+    assert _keys(miner.assembly_shapes(text.encode())) == []
+
+
+def test_assembly_lines_after_a_block_comment():
+    assert _keys_and_lines("assembly", "/* a\n b */\n\n    call f\n") == [("call:call", 4)]
+
+
+def _agc(*lines: str) -> bytes:
+    return "".join(f"{line}\n" for line in lines).encode()
+
+
+@pytest.mark.parametrize(
+    "source, keys",
+    [
+        (_agc("$LIB.agc  # a log section"), ["import:dollar-include"]),
+        (_agc("\t\tTC\tSUB"), ["call:tc"]),
+        (_agc("\t\tTCR\tSUB"), ["call:tcr"]),
+        (_agc("GO\t\tTC\tSUB"), ["call:tc+labelled"]),
+        (_agc(" +2\t\tTC\tSUB"), ["call:tc+labelled"]),
+        (_agc("\t\tTC\tSUB +1"), ["call:tc+offset"]),
+        (_agc("\t\tTC\tPOSTJUMP", "\t\tEBANK=\tX", "\t\tCADR\tSUB"), ["call:tc", "call:dispatch+cadr"]),
+        (_agc("\t\tCALL", "\t\t\tSUB"), ["call:interpretive-call"]),
+        (_agc("\t\tDLOAD\tCALL", "\t\t\tX", "\t\t\tSUB"), ["call:interpretive-call+paired"]),
+        (_agc("\t\tSTCALL\tX", "\t\t\tSUB"), ["call:stcall"]),
+    ],
+)
+def test_agc_forms(source, keys):
+    assert _keys(miner.agc_shapes(source)) == keys
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        _agc("# TC SUB", "# $LIB.agc"),
+        _agc("\t\tTC\tQ"),
+        _agc("\t\tTC\t+3"),
+        _agc("\t\tTCF\tSUB"),
+        _agc("\t\tBZF\tSUB"),
+        _agc("\t\tCA\tSUB"),
+        _agc("\t\tCOUNT*\t$$/SUB"),
+        _agc("\t\tCADR\tSUB"),  # an address word that follows no dispatch helper
+    ],
+)
+def test_agc_text_that_invokes_nothing_gets_no_key(source):
+    assert _keys(miner.agc_shapes(source)) == []
+
+
+@pytest.mark.parametrize(
+    "text, keys",
+    [
+        ('%{\n#include "a.h"\n%}\n', ["import:include"]),
+        ("  # include <a.h>\n", ["import:include+angle"]),
+        ("%%\nr: A { f(); }\n%%\n", ["call:action"]),
+        ("%{\nstatic void i(void) { f(); }\n%}\n%%\n%%\n", ["call:prologue"]),
+        ("%%\n%%\nint main(void) { return f(); }\n", ["call:epilogue"]),
+        ("%%\nr: A { p->f(); }\n%%\n", ["call:action+member"]),
+        ("%%\n[0-9]+ { f(1); }\n%%\n", ["call:action"]),
+    ],
+)
+def test_yacc_forms(text, keys):
+    assert _keys(miner.yacc_shapes(text.encode())) == keys
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '/* #include "a.h" */\n',
+        '// #include "a.h"\n',
+        '%{\nchar *s = "#include \\"a.h\\"";\n%}\n',
+        '%%\nr: A { puts_ = "f()"; /* g() */ }\n%%\n',
+        "%%\nr: A { if (x) { while (y) {} } return sizeof(int); }\n%%\n",
+        "%%\nr: f '(' g ')' ;\n%%\n",  # the grammar itself calls nothing
+        "%{\nint f(int);\n%}\n%%\n",  # a prototype
+        "%{\n#define M(a) { g(a); }\n%}\n%%\n",
+    ],
+)
+def test_yacc_text_that_invokes_nothing_gets_no_key(text):
+    assert _keys(miner.yacc_shapes(text.encode())) == []
+
+
+@pytest.mark.parametrize(
+    "lang, suffix, text, want",
+    [
+        ("assembly", ".S", "\n    bl helper\n", ("call:bl", 2)),
+        ("agc_assembly", ".agc", "\n\t\tTC\tSUB\n", ("call:tc", 2)),
+        ("yacc", ".l", "%%\n. { f(); }\n", ("call:action", 2)),
+    ],
+)
+def test_the_miner_registers_assembly_agc_and_yacc(lang, suffix, text, want):
+    assert suffix in miner.EXTRACTORS[lang][0]
+    assert _keys_and_lines(lang, text) == [want]

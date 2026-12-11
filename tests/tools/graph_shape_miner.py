@@ -40,6 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crucible_pins  # noqa: E402
 import graph_shape_mainframe as mainframe  # noqa: E402
 import graph_shapes  # noqa: E402
+from gitgalaxy.core.source_text import decode_bytes  # noqa: E402
 
 SKIP_DIRS = frozenset({".git", "node_modules", "venv", ".venv", "__pycache__", "site-packages", "build", "dist"})
 
@@ -6394,6 +6395,214 @@ def easytrieve_shapes(source: bytes) -> list[Shape]:
     return shapes
 
 
+# Assembly: a statement is read from the start of its line (after an optional `label:`), so a comment or a string
+# that merely mentions a mnemonic is never one, whatever the dialect's comment character is.
+_ASM_SUFFIXES = (".asm", ".s", ".S", ".inc", ".nasm", ".s64", ".masm", ".arm", ".a51")
+_ASM_SKIP = re.compile(r'("(?:\\.|[^"\\\n])*")|/\*.*?\*/|(?://|;)[^\n]*', re.S)
+_ASM_LABEL = r"^[ \t]*(?:[\w.$@?]+:[ \t]*)?"
+_ASM_INCLUDE = re.compile(
+    _ASM_LABEL + r"(?P<verb>#[ \t]*include|%include|\.include|\.incbin|(?i:includelib|include|incbin))"
+    r"(?![\w.])[ \t]*(?P<token>\"[^\"]*\"|'[^']*'|<[^>]*>|[\w$./\\-]+(?=[ \t]*(?:$|[;#@])))"
+)
+_ASM_INCLUDE_HEADS = {
+    "#include": "hash-include",
+    "%include": "percent-include",
+    ".include": "dot-include",
+    ".incbin": "incbin",
+    "incbin": "incbin",
+    "include": "include",
+    "includelib": "includelib",
+}
+# `bls`, `blt`, `ble`, `blo` are conditional branches (b + condition), so only the four-letter forms of those are `bl`.
+_ASM_ARM_CONDITIONS = "eq ne cs hs cc lo mi pl vs vc hi ls ge lt gt le al".split()
+_ASM_CALL = re.compile(
+    _ASM_LABEL + r"(?:(?P<x86>call)(?P<width>[lqw])?"
+    r"|(?P<cond>bl(?:" + "|".join(_ASM_ARM_CONDITIONS) + r"))"
+    r"|(?P<verb>blraaz|blrabz|blraa|blrab|blx|blr|bl|jalr|jal|bal|jsr|bsr|rcall|tail)(?P<size>\.[bwls])?)"
+    r"[ \t]+(?P<operand>[^ \t\n][^\n]*)",
+    re.I,
+)
+_ASM_Z80_CONDITION = re.compile(r"(?i)^(?:nz|z|nc|c|po|pe|p|m)[ \t]*,[ \t]*")
+_ASM_SIZE_WORD = re.compile(r"(?i)^(?:(?:near|far|short|word|dword|qword|ptr)[ \t]+)+")
+_ASM_REGISTER = re.compile(
+    r"(?i)^%?(?:[er]?(?:ax|bx|cx|dx|si|di|bp|sp)|r\d{1,2}[dwb]?|[xw]\d{1,2}|lr|ip|ra|t\d|\$\w+)$"
+)
+
+
+def assembly_shapes(source: bytes) -> list[Shape]:
+    """The call instructions (`call`, `bl`, `jal`, `jsr`, ...) and the include directives of the common dialects.
+    A jump is a transfer, not a call (docs/calls_out_rule_contract.md C4)."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    text = _ASM_SKIP.sub(lambda m: m.group(1) or "\n" * m.group(0).count("\n") or " ", decode_bytes(source))
+    shapes: list[Shape] = []
+    for here, line in enumerate(text.split("\n"), 1):
+        line = line.rstrip()
+        found = _ASM_INCLUDE.match(line)
+        if found:
+            verb = re.sub(r"[ \t]", "", found.group("verb").lower())
+            token = found.group("token")
+            features = {"angle"} if token[0] == "<" else set() if token[0] in "\"'" else {"unquoted"}
+            head = _ASM_INCLUDE_HEADS[verb]
+            shapes.append(Shape(_key("import", head, features), import_shape(token), here))
+            continue
+        found = _ASM_CALL.match(line)
+        if not found:
+            continue
+        operand = re.split(r"[ \t]*(?:#(?![\w(-])|@[ \t]|![ \t]|\|)", found.group("operand"))[0].strip()
+        verb = (found.group("x86") or found.group("cond") or found.group("verb")).lower()
+        features = set()
+        if found.group("width") or found.group("size"):
+            features.add("suffix")
+        if found.group("cond"):
+            verb, features = "bl", features | {"conditional"}
+        condition = _ASM_Z80_CONDITION.match(operand)
+        if verb == "call" and condition:
+            features.add("conditional")
+            operand = operand[condition.end() :]
+        sized = _ASM_SIZE_WORD.match(operand)
+        if sized:
+            features.add("sized")
+            operand = operand[sized.end() :]
+        # `bsr eax, ecx` is x86's bit scan; a call names one target. `jal ra, f` names its link register first.
+        if "," in operand and "(" not in operand and "[" not in operand:
+            first, _, rest = operand.partition(",")
+            if verb not in ("jal", "jalr", "bal") or not _ASM_REGISTER.match(first.strip()):
+                continue
+            features.add("link-register")
+            operand = rest.strip()
+        if not operand:
+            continue
+        callee = re.search(r"[A-Za-z_.][\w.$]*|\d+[fb]\b", operand.lstrip("*%"))
+        if operand[0] in "*([" or "(%" in operand or _ASM_REGISTER.match(operand) or verb.startswith(("blr", "jalr")):
+            features.add("memory" if "[" in operand or "(" in operand else "indirect")
+        elif re.match(r"\d+[fb]$|\.", operand):
+            features.add("local-label")
+        elif re.search(r"(?i)@plt\b|\(plt\)", operand):
+            features.add("plt")
+        elif re.match(r"[A-Za-z_]\w*\(", operand):
+            features.add("wrapped")  # `call CNAME(memcpy)`: a preprocessor macro spells the symbol
+            callee = re.search(r"(?<=\()[\w.$]+", operand) or callee
+        name = callee.group(0) if callee else operand
+        shapes.append(Shape(_key("call", verb, features), shape_family(line, name), here))
+    return shapes
+
+
+# The Apollo Guidance Computer: column 1 is the label, `#` opens a comment.
+_AGC_TARGET_WORDS = frozenset({"CADR", "2CADR", "FCADR", "2FCADR", "2BCADR", "GENADR", "ADRES"})
+_AGC_INCLUDE = re.compile(r"^\$([\w+\-./]+\.agc)\b")
+
+
+def agc_shapes(source: bytes) -> list[Shape]:
+    """`TC` / `TCR`, interpretive `CALL` / `STCALL`, the address word after a dispatch helper (`TC BANKCALL` /
+    `CADR X`), and `$FILE.agc`. `TCF`, `BZF` and `GOTO` are transfers; `TC Q` returns; `TC +2` is an offset."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    from gitgalaxy.standards.language_standards import agc_syntax
+
+    lines = decode_bytes(source).split("\n")
+    code: list[tuple[int, str, bool, list[str]]] = []  # (line number, text, labelled, tokens after the label)
+    shapes: list[Shape] = []
+    for here, raw in enumerate(lines, 1):
+        line = raw.split("#", 1)[0].rstrip()
+        included = _AGC_INCLUDE.match(line)
+        if included:
+            shapes.append(Shape(_key("import", "dollar-include", set()), import_shape(included.group(1)), here))
+            continue
+        tokens = line.split()
+        if not tokens:
+            continue
+        labelled = line[0] not in " \t"
+        tokens = tokens[1:] if labelled else tokens
+        if len(tokens) > 1 and re.match(r"[+-]\d+$", tokens[0]):
+            labelled, tokens = True, tokens[1:]  # ` +2  TC X`: a location offset in the label field
+        code.append((here, line, labelled, tokens))
+
+    def names(token: str) -> bool:
+        return token not in agc_syntax.RETURN_REGISTERS and not re.match(r"[+-]?\d+D?$", token)
+
+    def call(head: str, features: set[str], index: int, name: str) -> None:
+        here, line = code[index][0], code[index][1]
+        shapes.append(Shape(_key("call", head, features), shape_family(line, name), here))
+
+    for index, (_here, _line, labelled, tokens) in enumerate(code):
+        if not tokens:
+            continue
+        features = {"labelled"} if labelled else set()
+        op = tokens[0]
+        if op in ("TC", "TCR") and len(tokens) > 1 and names(tokens[1]):
+            if len(tokens) > 2 and re.match(r"[+-]\d+D?$", tokens[2]):
+                features.add("offset")
+            call(op.lower(), features, index, tokens[1])
+            if tokens[1] not in agc_syntax.DISPATCH_HELPERS:
+                continue
+            after = index + 1
+            while after < len(code) and code[after][3][:1] in (["EBANK="], ["SBANK="]):
+                after += 1
+            if after < len(code):
+                word = code[after][3]
+                if len(word) > 1 and word[0] in _AGC_TARGET_WORDS and names(word[1]):
+                    call("dispatch", {word[0].lower()}, after, word[1])
+        elif op == "STCALL" and index + 1 < len(code):
+            target = code[index + 1][3]
+            if len(target) == 1 and names(target[0]):
+                call("stcall", features, index + 1, target[0])
+        elif "CALL" in tokens[:2]:
+            # an interpretive pair (`DLOAD CALL`) takes its operands in order on the lines below
+            owed = len(agc_syntax.interpretive_operands(op) or ()) if tokens.index("CALL") else 0
+            after = index + 1 + owed
+            if after < len(code) and len(code[after][3]) == 1 and names(code[after][3][0]):
+                call("interpretive-call", features | ({"paired"} if owed else set()), after, code[after][3][0])
+    return sorted(shapes, key=lambda s: s.line)
+
+
+# Yacc and Lex: C inside braces and the prologue / epilogue; the grammar and the patterns are not calls.
+_YACC_SUFFIXES = (".y", ".yy", ".ypp", ".l", ".ll", ".lpp")
+_YACC_TOKEN = re.compile(r"""(/\*.*?\*/|//[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])+')|\\.""", re.S)
+_YACC_INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*(?:"([^"\n]+)"|<([^>\n]+)>)', re.M)
+_YACC_CALL = re.compile(
+    r"(?:(?P<member>->|\.)[ \t]*)?(?<![\w$@])(?P<name>[A-Za-z_]\w*)[ \t]*\(|(?P<brace>(?<!%)[{}])|^%%", re.M
+)
+_C_NOT_CALLS = frozenset("if for while switch return sizeof do else case defined typeof alignof __attribute__".split())
+
+
+def yacc_shapes(source: bytes) -> list[Shape]:
+    """`#include`, and the C calls written in actions, the `%{ %}` prologue and the epilogue (inside braces)."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    def blank(match: re.Match) -> str:
+        return "\n" * match.group(0).count("\n") or " "
+
+    text = decode_bytes(source).replace("\r", "")
+    kept = _YACC_TOKEN.sub(lambda m: blank(m) if m.group(1) else m.group(0), text)
+    shapes: list[Shape] = []
+    for found in _YACC_INCLUDE.finditer(kept):
+        features = {"angle"} if found.group(2) else set()
+        here = kept.count("\n", 0, found.start()) + 1
+        shapes.append(Shape(_key("import", "include", features), import_shape(found.group(1) or found.group(2)), here))
+    code = _YACC_TOKEN.sub(blank, text)
+    code = re.sub(r"^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", blank, code, flags=re.M)
+    lines = text.split("\n")
+    depth, section, counted, here = 0, 0, 0, 1
+    for found in _YACC_CALL.finditer(code):
+        here += code.count("\n", counted, found.start())
+        counted = found.start()
+        if found.group("brace"):
+            depth = max(depth + (1 if found.group("brace") == "{" else -1), 0)
+        elif found.group("name") is None:
+            section, depth = section + 1, 0
+        elif depth and found.group("name") not in _C_NOT_CALLS:
+            where = ("prologue", "action", "epilogue")[min(section, 2)]
+            features = {"member"} if found.group("member") else set()
+            shapes.append(
+                Shape(_key("call", where, features), shape_family(lines[here - 1], found.group("name")), here)
+            )
+    return sorted(shapes, key=lambda s: s.line)
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -6481,6 +6690,9 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     ),
     "clist": (_CLIST_SUFFIXES, clist_shapes),
     "easytrieve": (_EZT_SUFFIXES, easytrieve_shapes),
+    "assembly": (_ASM_SUFFIXES, assembly_shapes),
+    "agc_assembly": ((".agc",), agc_shapes),
+    "yacc": (_YACC_SUFFIXES, yacc_shapes),
 }
 # Read without a tree-sitter grammar (the pack has none for JCL, REXX, PL/I, HLASM, BMS or CSD, and its SQL one is not
 # Db2 SQL PL, nor PL/pgSQL bodies or the psql and sqlite3 client commands: graph_shape_mainframe.py reads them; batch, CLIST and Easytrieve are read line by line, so their keys do
@@ -6488,6 +6700,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
 # the tags.scm and head-token cross-checks and the recorded report skip these; their own tests test their keys.
 GRAMMARLESS = frozenset(
     {"batch", "bms", "clist", "csd", "db2_sql", "easytrieve", "hlasm", "jcl", "pli", "postgresql", "rexx", "sqlite"}
+    | {"agc_assembly", "assembly", "yacc"}
 )
 # Read by a grammar, but no pinned corpus holds a file of it (language-crucible's `data/dockerfile` is Go source): the
 # recorded report has no section for it, and any other language with no pinned file still fails the write.

@@ -2962,3 +2962,25 @@ class Gate
   end
 end
 """
+
+[[case]]
+id = "CALL-RB-208"
+kind = "call"
+title = "a call after a regex holding quotes and a `#` in a string"
+shape = "call:after-quote-in-regex"
+status = "supported"
+expect = ["app.rb:main -> gate.rb:helper"]
+[case.files]
+"app.rb" = """
+require_relative "gate"
+
+def main(x)
+  x =~ /^require ['"]formula['"]$/
+  log("issue#" + helper(x))
+end
+"""
+"gate.rb" = """
+def helper(x)
+  x
+end
+"""

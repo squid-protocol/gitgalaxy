@@ -376,18 +376,16 @@
   },
   "ruby": {
     "families": {
-      "fn:bare-name-call": 45,
-      "fn:engine-attributes-to-another-function": 2,
-      "fp:not-a-call-in-ts": 1,
-      "fp:outside-ts-function": 2
+      "fn:bare-name-call": 24,
+      "fp:not-a-call-in-ts": 1
     },
-    "fn": 47,
-    "fp": 3,
-    "matched_functions": 443,
+    "fn": 24,
+    "fp": 1,
+    "matched_functions": 444,
     "parse_failures": 0,
-    "precision_pct": 99.8,
-    "recall_pct": 96.3,
-    "tp": 1222
+    "precision_pct": 99.9,
+    "recall_pct": 98.1,
+    "tp": 1262
   },
   "rust": {
     "families": {

@@ -10,9 +10,13 @@ directory is compared with the LAST event. Each case is one of:
   * failing: BR14NOF names an absent DISP=OLD data set; IBM fails the allocation and runs no step (answer A1, ASSUMED
     for the flush of the later step), so the forged step must fail by name and never end RC=0.
 
+  * GENNOIN (no SYSUT1 DD, answer A2 assumes RC 12): the step is not run as a copy; it fails by name and leaves no data
+    set, so it never ends RC=0 with an invented SYSUT2.
+
+An abnormal-end DISP is checked on the forge's own Java in `test_jcl_forged_job_abend_disp_4891.py`.
+
 What this does not show: `cataloged` against `kept` (the forge keeps no catalog for a flat data set, so both are "on
-disk"), the events between the first and the last, or an abnormal-end DISP (no answer in the file codes one, asserted
-below).
+disk"), the events between the first and the last, or the RC 12 itself (the forge refuses the step instead).
 """
 
 from __future__ import annotations
@@ -97,3 +101,14 @@ def test_an_old_data_set_that_does_not_exist_fails_the_step_by_name(forged_run):
     assert status == "FAILED" and "DATA SET NOT FOUND" in why and "PRB.UTIL.MISSING" in why
     assert "S2" not in job["steps"]  # the later step is not run either
     assert run["datasets_by_job"]["strict"]["BR14NOF"] == {}
+
+
+@needs_spring
+def test_iebgener_without_a_sysut1_dd_is_refused_never_rc0(forged_run):
+    """GENNOIN: A2 (ASSUMED) says RC 12; the forge names the missing SYSUT1 and fails the step, writing nothing."""
+    _forge, run = forged_run
+    job = run["strict"]["GENNOIN"]
+    assert job["status"] == "FAILED"
+    status, why = job["steps"]["S1"]
+    assert status == "FAILED" and "SYSUT1 is not a dataset" in why
+    assert run["datasets_by_job"]["strict"]["GENNOIN"] == {}

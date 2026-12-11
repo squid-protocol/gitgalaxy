@@ -163,8 +163,21 @@ def _parser(lang):
     return tree_sitter_language_pack.get_parser(PARSER_LANG[lang])
 
 
+def _dereferenced(fn):
+    """The operand of a callee written ``(*p)`` / ``(**a->b)``, else ``fn`` itself (#10128: the engine reads these)."""
+    if fn is None or fn.type != "parenthesized_expression" or fn.named_child_count != 1:
+        return fn
+    inner = fn.named_children[0]
+    if inner.type != "pointer_expression" or not decode_bytes(inner.text).startswith("*"):
+        return fn
+    while inner is not None and inner.type == "pointer_expression":
+        inner = inner.child_by_field_name("argument")
+    return inner
+
+
 def callee_node(fn):
-    """The name node of a call's ``function`` node, or None for an expression (``(*p)(x)``, ``t[i](x)``)."""
+    """The name node of a call's ``function`` node, or None for an expression (``(a ? f : g)(x)``, ``t[i](x)``)."""
+    fn = _dereferenced(fn)
     while fn is not None:
         if fn.type in ("identifier", "field_identifier", "destructor_name"):
             return fn

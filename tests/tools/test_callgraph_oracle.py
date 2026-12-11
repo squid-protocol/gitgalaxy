@@ -89,6 +89,11 @@ def test_cpp_callees_templates_members_and_a_declaration_that_is_not_a_call():
     assert "lock" not in body.calls and body.presence("unique_lock") == "type"
 
 
+def test_a_call_through_a_dereferenced_pointer_is_named_by_its_pointer_10128():
+    body = body_of("void f(S *s, F *pp) { (*s->cb)(1); (**pp)(2); (flag ? a : b)(3); (*table[0])(4); }\n")
+    assert set(body.calls) == {"cb", "pp"}
+
+
 def test_an_ifdef_split_else_if_is_read_by_the_text_fallback():
     body = body_of(
         """void f(void)

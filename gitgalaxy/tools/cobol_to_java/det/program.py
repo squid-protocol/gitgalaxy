@@ -21,6 +21,7 @@ from gitgalaxy.core.aperture import DET_PORT_MARKER
 from gitgalaxy.tools.cobol_to_java.det import bll as B
 from gitgalaxy.tools.cobol_to_java.det import cics as C
 from gitgalaxy.tools.cobol_to_java.det import cics_filecontrol as FC
+from gitgalaxy.tools.cobol_to_java.det import comments as CM
 from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det import dli as DLI
 from gitgalaxy.tools.cobol_to_java.det import dyncall
@@ -1273,6 +1274,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
 
     structured = style == "structured" and structurable(proc)
     gen = G.Gen(prog, structured)
+    gen.comments = CM.read(program, engine)  # #10815
     if structured:
         gen.pruned_paras = _empty_structured_paras(proc)
     gen.zos_comp5 = L.COMP5_BIG.get()
@@ -1512,12 +1514,13 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     for i, p in enumerate(proc.paragraphs):
         gen.cur = i
         body = [x.replace("__PACKAGE__", package) for x in gen.paragraph(p, "        ")]
+        notes = "".join(f"    // {c}".rstrip() + "\n" for c in gen.comments.for_paragraph(p.line, p.name))  # #10815
         if structured:
             para_code.append(
-                f"    /** {p.name}. */\n    private void {gen.method(i)}() {{\n" + "\n".join(body) + "\n    }\n"
+                f"{notes}    /** {p.name}. */\n    private void {gen.method(i)}() {{\n" + "\n".join(body) + "\n    }\n"
             )
         else:
-            para_code.append(f"    /** {p.name}. */\n    private int p{i}() {{\n" + "\n".join(body) +
+            para_code.append(f"{notes}    /** {p.name}. */\n    private int p{i}() {{\n" + "\n".join(body) +
                              f"\n        return {i + 1};\n    }}\n")  # fmt: skip
 
     if gen.violations:  # a lifted item used through its bytes: translate again without lifting it
@@ -1562,6 +1565,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             comp_sqlca.append(name)
     gen.comp_sqlca = bool(comp_sqlca)
     field_lines, inits = [], []
+    field_notes: dict[str, list[str]] = {}  # #10815: a field's id -> the comments before its item
     lifted_decls: list[str] = []
     sync_methods = sync_code(gen, records, roots)
     for rec in records:
@@ -1574,6 +1578,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 continue
             name = gen.ids[id(it)]
             img = image[it.offset : it.offset + it.size]
+            lifted_decls += [f"    // {c}".rstrip() for c in gen.comments.for_item(it)]  # #10815
             if kind == "X":
                 lifted_decls.append(f"    private String {name};  // {it.name} PIC {it.pic}")
                 inits.append(f"        {name} = {G.jstr(img.decode('latin-1'))};")
@@ -1599,6 +1604,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 field_lines.append(f"        {fid} = {gen.factory(it, st, str(it.offset))};")
             except G.Untranslatable:
                 continue
+            if fid not in field_notes:
+                field_notes[fid] = gen.comments.for_item(it)
         for it in L.runtime_init(rec):
             fid = gen.ids.get(id(it))
             if fid:
@@ -1786,6 +1793,14 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         "    }",
         "",
     ]
+    field_decls = [  # #10815: each field with the programmer's comments before its item
+        d
+        for ln in dict.fromkeys(field_lines)
+        for d in [
+            *(f"    // {c}".rstrip() for c in field_notes.get(ln.split()[0], [])),
+            f"    private final Field {ln.strip()}",
+        ]
+    ]
     out = [
         # a comment only: it declares the file a deterministic port, which GitGalaxy's aperture admits to a scan
         f"{DET_PORT_MARKER} COBOL {prog.name} ({program.name}), translated by rule, statement for statement",
@@ -1834,6 +1849,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         "import java.util.List;",
         "import org.springframework.stereotype.Service;",
         "",
+        *[f"// {c}".rstrip() for c in gen.comments.header],  # #10815: the program's own header comments
         "/**",
         f" * {prog.name}: a deterministic port (gitgalaxy/tools/cobol_to_java/det). Storage is the program's own bytes;",
         " * each statement is the runtime's (cobolrt) rule for it; untranslated statements throw Hole.",
@@ -1857,7 +1873,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         *[f"    private final Storage {n} = new Storage(IMAGE_{n}.length);" for n, _ in storages],
         "",
         # each item declared and bound to its storage in one line, in record order (the storages are declared above)
-        *[f"    private final Field {ln.strip()}" for ln in dict.fromkeys(field_lines)],
+        *field_decls,  # #10815: each field with the comments before its item
         *lifted_decls,
         *sync_methods,
         "",

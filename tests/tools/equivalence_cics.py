@@ -4137,7 +4137,7 @@ class EquivalenceRunTest {{
                 try {{ COV_MARK_SCENARIO.invoke(null, scName); }} catch (Throwable ignored) {{}}
             }}
             // the fired-fault log is appended to: a --reuse copy of the baseline's out dir would log every fault twice
-            Files.deleteIfExists(out.resolve(scName + ".faults"));
+            Files.deleteIfExists(out.resolve(sc.get("name").asText() + ".faults"));
             // each task starts from the files as loaded, and what it leaves is compared (file updates)
 {chr(10).join(loads)}
 {db2_reset}

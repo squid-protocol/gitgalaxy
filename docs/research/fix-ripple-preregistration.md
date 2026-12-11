@@ -55,6 +55,7 @@ change-proneness effects. The tool must fail loudly if a verdict changes after a
 Keyword fix detection, HEAD-only graph, hunk-header attribution (renamed functions are dropped), test/doc/vendor removal is a choice
 (an explicit flag, default off, recorded next to every number), effects of 10-25% are small.
 
-H5: the tool has not been run on any real repository, so it has not reproduced the recorded H5 results or the table in #8955, and its
-rebuilt pair rules may differ from the study's. Size matching is on LOC only and drops pairs with no match. Only def B is computed (no
-any-commit control), and no confidence interval is put on an H5 lift.
+H5: the pair rules are rebuilt and may differ from the study's. Size matching is on LOC only and drops pairs with no match. Only def B
+is computed (no any-commit control), and no confidence interval is put on an H5 lift.
+
+The rerun on the four fresh C repositories at pinned commits, beside the recorded figures: [fix-ripple-results.md](fix-ripple-results.md).

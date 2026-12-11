@@ -33,7 +33,9 @@ Existing targets to copy from: `tests/java_targets/cbsa-inqcust/` (CICS, VSAM), 
    Keep IBM-exact behaviour, source defects included (make them explicit and say so in the README). A deviation
    needs an owner ruling, never a quiet "fix" (examples: GenApp's 1900 date is kept; boundary decode on invalid
    numbers is the one ruled deviation, #10822).
-5. **Prove.** Copy `W/<case>/port`, drop the generated service files you replace, lay the target over the copy:
+5. **Prove.** One command does the overlay below and prints the first failing run and field (brief:
+   `docs/java_like/cleanup_brief.md`): `python3 tests/tools/java_cleanup.py prove <case> --clean tests/java_targets/<case>/port --work W`
+   (it also logs iterations and the tokens / dollars you pass, #10922). By hand: copy `W/<case>/port`, drop the generated service files you replace, lay the target over the copy:
    `python3 tests/tools/equivalence.py run <case> --port <copy>`. Also the `-generated` sibling case if there is one.
    Iterate until every scenario passes; never edit the case or the harness to make it pass.
 6. **Measure** with `tests/tools/java_likeness_score.py` `code_markers` on the target's `port/` and on the det

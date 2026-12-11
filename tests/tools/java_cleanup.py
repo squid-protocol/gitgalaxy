@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""The LLM cleanup loop's one command (#10922, epic #10900): lay a cleaned Java port over a det port and prove it.
+
+    python tests/tools/java_cleanup.py prove CASE --clean DIR --work W [--tokens-in N --tokens-out N --usd X]
+    python tests/tools/java_cleanup.py summary --work W
+
+`prove` det-ports CASE into W once (the P2 Java-like profile: the cobolrt, the project files and the comparison),
+copies W/CASE/port, drops from the copy every det file a file of DIR replaces, lays DIR over it (DIR is laid out like
+a det port: `service/`, `account/` ... under the modernized package, as in tests/java_targets/<case>/port), runs
+`equivalence.py run CASE --port <copy>` and prints ONE verdict: `PROVED` with the run count, or `NOT PROVED` with the
+first failing run (the main run, a fault run, an entry run or a CICS scenario), its first differing field (COBOL value
+against the Java value) and the compile error when the Java does not build. The whole report stays in
+W/CASE/cleanup/proof/report.json. Never edit the case or the harness to make a proof pass.
+
+Every `prove` appends one row to W/cleanup_log.jsonl: the case, the iteration number, the seconds, the verdict, the
+first difference and the spend the caller states (`--tokens-in`, `--tokens-out`, `--usd`; nothing is estimated here).
+`summary` totals iterations, seconds, tokens and dollars per case: the feed for #10920's cost table.
+Brief for the agent doing the cleanup: docs/java_like/cleanup_brief.md."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+TOOLS = Path(__file__).resolve().parent
+PROFILE = ["--style", "structured", "--typed", "--groups", "--idiomatic"]
+LOG_NAME = "cleanup_log.jsonl"
+FIELDS_SHOWN = 4
+
+
+def replaced_by(clean: Path, det_port: Path) -> list[Path]:
+    """The det files DIR replaces: for each `X.java` of DIR, the det file at the same relative path, and the det
+    siblings of the same directory whose name starts with X (`Cbact01cService` also drops `Cbact01cServiceParas`)."""
+    gone: set[Path] = set()
+    for f in sorted(clean.rglob("*.java")):
+        rel = f.relative_to(clean)
+        d = det_port / rel.parent
+        if d.is_dir():
+            gone.update(p for p in d.glob(f"{f.stem}*.java") if p.is_file())
+    return sorted(gone)
+
+
+def lay_over(det_port: Path, clean: Path, dest: Path) -> list[str]:
+    """`dest` = a copy of the det port without the files DIR replaces, DIR laid over it; the dropped files' names."""
+    shutil.rmtree(dest, ignore_errors=True)
+    shutil.copytree(det_port, dest)
+    dropped = [str(p.relative_to(det_port)) for p in replaced_by(clean, det_port)]
+    for rel in dropped:
+        (dest / rel).unlink()
+    shutil.copytree(clean, dest, dirs_exist_ok=True)
+    return dropped
+
+
+def _field_line(x: dict[str, Any], where: str) -> dict[str, Any] | None:
+    fields = x.get("fields") or []
+    if x.get("missing"):
+        return {"where": where, "record": x.get("record", x.get("event")), "field": "(record)",
+                "cobol": "present" if x["missing"] == "java" else "missing",
+                "java": "missing" if x["missing"] == "java" else "present"}  # fmt: skip
+    if fields:
+        return {"where": where, "record": x.get("record", x.get("event")), "field": fields[0]["field"],
+                "cobol": fields[0]["cobol"], "java": fields[0]["java"], "more": len(fields) - 1}  # fmt: skip
+    if "cobol" in x and "java" in x:  # a CICS event with no field list
+        return {"where": where, "record": x.get("event"), "field": "(event)", "cobol": x["cobol"], "java": x["java"]}
+    return None
+
+
+def _run_difference(run: dict[str, Any], where: str) -> dict[str, Any] | None:
+    """The first differing field of one run's report (the batch shape: outputs / sysout / return code)."""
+    for dd, d in (run.get("outputs") or {}).items():
+        if isinstance(d, dict) and d.get("diffs"):
+            hit = _field_line(d["diffs"][0], f"{where}, {dd}")
+            if hit:
+                return hit
+        sysout = (d or {}).get("sysout") if isinstance(d, dict) else None
+        if sysout and sysout.get("diffs"):  # a CICS scenario's DISPLAY output
+            x = sysout["diffs"][0]
+            return {"where": f"{where}, {dd} DISPLAY", "record": x["line"], "field": "(line)",
+                    "cobol": x["cobol"], "java": x["java"]}  # fmt: skip
+    s = run.get("sysout") or {}
+    if s.get("compared") and s.get("diffs"):
+        x = s["diffs"][0]
+        return {
+            "where": f"{where}, SYSOUT",
+            "record": x["line"],
+            "field": "(line)",
+            "cobol": x["cobol"],
+            "java": x["java"],
+        }
+    rc, ab = run.get("return_code") or {}, run.get("abend") or {}
+    if ab.get("cobol") != ab.get("java"):
+        return {"where": where, "record": None, "field": "ABEND", "cobol": ab.get("cobol"), "java": ab.get("java")}
+    if rc and rc.get("cobol") != rc.get("java"):
+        return {
+            "where": where,
+            "record": None,
+            "field": "RETURN-CODE",
+            "cobol": rc.get("cobol"),
+            "java": rc.get("java"),
+        }
+    return None
+
+
+def first_difference(report: dict[str, Any]) -> dict[str, Any] | None:
+    """The first failing run of a report.json and its first differing field, or None. A batch report names the main
+    run, then each fault and entry run; a CICS report names each scenario (its key in `outputs`)."""
+    if report.get("java_failed"):
+        return {"where": "build", "record": None, "field": "(java build)", "cobol": "", "java": report.get("error", "")}
+    batch = "faults" in report or "entries" in report or "return_code" in report
+    if batch:
+        hit = _run_difference(report, "main run")
+        if hit:
+            return hit
+        for f in report.get("faults", []):
+            if not f.get("ok"):
+                return _run_difference(f, f"fault run {f['name']}") or {
+                    "where": f"fault run {f['name']}", "record": None, "field": "(run)",
+                    "cobol": "", "java": f.get("summary", "differs")}  # fmt: skip
+        for e in report.get("entries", []):
+            if not e.get("ok"):
+                return _run_difference(e, f"entry run {e['method']}()") or {
+                    "where": f"entry run {e['method']}()", "record": None, "field": "(run)",
+                    "cobol": "", "java": e.get("summary", "differs")}  # fmt: skip
+        return None
+    for name, o in (report.get("outputs") or {}).items():
+        if not isinstance(o, dict):
+            continue
+        if o.get("equal") != o.get("records") and o.get("diffs"):
+            hit = _field_line(o["diffs"][0], f"scenario {name}")
+            if hit:
+                return hit
+        hit = _run_difference({"outputs": {"": o}}, f"scenario {name}")
+        if hit:
+            return hit
+        for fname, f in (o.get("files") or {}).items():
+            if f.get("equal") != f.get("records") and f.get("diffs"):
+                hit = _field_line(f["diffs"][0], f"scenario {name}, {fname}")
+                if hit:
+                    return hit
+        if o.get("equal") != o.get("records"):
+            return {"where": f"scenario {name}", "record": None, "field": "(events)",
+                    "cobol": f"{o.get('records')} events", "java": f"{o.get('equal')} equal"}  # fmt: skip
+    return None
+
+
+def verdict_text(report: dict[str, Any]) -> str:
+    """The one verdict `prove` prints."""
+    if report.get("proven"):
+        return f"PROVED ({report.get('runs', 1)} run{'s' if report.get('runs', 1) != 1 else ''})"
+    d = first_difference(report)
+    if d is None:
+        return "NOT PROVED: " + str(report.get("error") or "the report names no difference (read report.json)")
+    unit = "line" if d["field"] == "(line)" else "record"
+    rec = f" {unit} {d['record']}" if d.get("record") is not None else ""
+    more = f" (+{d['more']} more fields)" if d.get("more") else ""
+    if d["where"] == "build":
+        return f"NOT PROVED: the Java does not build:\n{str(d['java'])[:1500]}"
+    field = "" if d["field"] == "(line)" else f", {d['field']}"
+    return f"NOT PROVED: {d['where']}{rec}{field}: COBOL `{d['cobol']}`, Java `{d['java']}`{more}"
+
+
+def read_log(work: Path) -> list[dict[str, Any]]:
+    f = work / LOG_NAME
+    if not f.is_file():
+        return []
+    return [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
+
+
+def append_log(work: Path, row: dict[str, Any]) -> None:
+    work.mkdir(parents=True, exist_ok=True)
+    with (work / LOG_NAME).open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row, sort_keys=True) + "\n")
+
+
+def summarize(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    for r in rows:
+        s = out.setdefault(r["case"], {"iterations": 0, "seconds": 0.0, "tokens_in": 0, "tokens_out": 0,
+                                       "usd": 0.0, "proved": False})  # fmt: skip
+        s["iterations"] += 1
+        s["seconds"] = round(s["seconds"] + (r.get("seconds") or 0), 1)
+        s["tokens_in"] += r.get("tokens_in") or 0
+        s["tokens_out"] += r.get("tokens_out") or 0
+        s["usd"] = round(s["usd"] + (r.get("usd") or 0), 4)
+        if r.get("proved") and not s["proved"]:
+            s["proved"] = True
+            s["iterations_to_proof"] = s["iterations"]
+    return out
+
+
+def _det_port(case: str, work: Path) -> Path:
+    port = work / case / "port"
+    if not (port / "service").is_dir():
+        cmd = [sys.executable, str(TOOLS / "det_port.py"), "run", case, "--work", str(work), *PROFILE]
+        subprocess.run(cmd, check=True)
+    if not port.is_dir():
+        raise SystemExit(f"{case}: det_port left no port at {port}")
+    return port
+
+
+def prove(args: argparse.Namespace) -> int:
+    work: Path = args.work
+    clean: Path = args.clean
+    if not clean.is_dir():
+        raise SystemExit(f"--clean {clean}: not a directory")
+    det = _det_port(args.case, work)
+    run_dir = work / args.case / "cleanup"
+    dropped = lay_over(det, clean, run_dir / "port")
+    keep = run_dir / "proof"
+    shutil.rmtree(keep, ignore_errors=True)
+    t0 = time.monotonic()
+    cmd = [sys.executable, str(TOOLS / "equivalence.py"), "run", args.case, "--port", str(run_dir / "port"),
+           "--keep", str(keep), "--faults", args.faults]  # fmt: skip
+    if args.first_difference:
+        cmd.append("--first-difference")
+    p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="backslashreplace")
+    seconds = round(time.monotonic() - t0, 1)
+    rf = keep / "report.json"
+    report = json.loads(rf.read_text(encoding="utf-8")) if rf.is_file() else {}
+    if not report:
+        report = {"proven": False, "error": (p.stdout + p.stderr).strip()[-1500:] or f"exit {p.returncode}"}
+    text = verdict_text(report)
+    proved = bool(report.get("proven"))
+    diff = None if proved else first_difference(report)
+    iteration = sum(1 for r in read_log(work) if r["case"] == args.case) + 1
+    append_log(work, {"case": args.case, "iteration": iteration, "seconds": seconds, "proved": proved,
+                      "first_difference": diff, "tokens_in": args.tokens_in, "tokens_out": args.tokens_out,
+                      "usd": args.usd, "note": args.note, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})  # fmt: skip
+    print(f"{args.case} iteration {iteration} ({seconds}s; replaced {len(dropped)} det file(s)): {text}")
+    print(f"report: {rf}")
+    return 0 if proved else 1
+
+
+def summary(args: argparse.Namespace) -> int:
+    for case, s in summarize(read_log(args.work)).items():
+        proof = f", proved at iteration {s['iterations_to_proof']}" if s["proved"] else ", not proved"
+        print(f"{case}: {s['iterations']} iterations, {s['seconds']}s, {s['tokens_in']} tokens in, "
+              f"{s['tokens_out']} out, ${s['usd']}{proof}")  # fmt: skip
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("prove")
+    p.add_argument("case")
+    p.add_argument(
+        "--clean", type=Path, required=True, help="the cleaned port (laid out like tests/java_targets/<case>/port)"
+    )
+    p.add_argument("--work", type=Path, required=True)
+    p.add_argument("--faults", default="all")
+    p.add_argument("--first-difference", action="store_true", help="stop at the first run that differs (faster loop)")
+    p.add_argument("--tokens-in", type=int, default=0)
+    p.add_argument("--tokens-out", type=int, default=0)
+    p.add_argument("--usd", type=float, default=0.0)
+    p.add_argument("--note", default="")
+    s = sub.add_parser("summary")
+    s.add_argument("--work", type=Path, required=True)
+    args = ap.parse_args(argv)
+    return prove(args) if args.cmd == "prove" else summary(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

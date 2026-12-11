@@ -18,7 +18,11 @@ Translator milestone and `docs/language_status/det_port_design.md`.
    (`tests/tools/java_spot.py`: proof plus a `VERDICT: BROKEN | BETTER | MIXED | WORSE | NO SIGNAL` line). Prove all
    313 cases only at milestones, then promote the stage into the Java-like profile (skill
    `.claude/skills/java-proto-loop/`).
-3. **Measure with one tool**, `tests/tools/java_likeness_score.py`: runtime calls, dispatch markers, byte-backed
+3. **Clean up a det port with a model, under the proof.** The brief for any agent is `docs/java_like/cleanup_brief.md`;
+   `tests/tools/java_cleanup.py prove CASE --clean DIR --work W` lays the cleaned files over the det port, proves the
+   case and prints one verdict (the first failing run and field), and logs iterations, tokens and dollars per program
+   (#10922).
+4. **Measure with one tool**, `tests/tools/java_likeness_score.py`: runtime calls, dispatch markers, byte-backed
    field share and method sizes per 100 code lines, plus file-archetype nativeness against real Java projects.
 
 ## The three targets (2026-12-11)
@@ -28,6 +32,7 @@ Translator milestone and `docs/language_status/det_port_design.md`.
 | CBSA INQCUST | CICS, VSAM, abend handler | 30/30 + 30 via the REST facade | 674 vs 980 | 19.7 vs 55.2 | 36% vs 64% | 0 vs 9% |
 | CardDemo READACCT (CBACT01C) | batch, 3 output files, COMP-3, assembler date routine | 16/16 (main + 15 fault runs) | 353 vs 747 | 13.6 vs 44.0 | 0% vs 61% | 0 vs 0 |
 | GenApp update-customer chain | CICS, Db2, LINK chain of 4 programs | 56/56 (4 cases, each also via the facade) | 747 vs 2,387 | 15.3 vs 30.4 | 0% vs 44% | 0 vs 11% |
+| CardDemo SORTTEST STEP05R (DFSORTST) | DFSORT include-and-sort utility step, no program logic | 2/2 (SORTOUT 20/20 records + `sortin-eof` fault run) | 148 vs 215 | 2.0 vs 26.1 | 0% vs 88% | 0 vs 0 |
 
 Target vs det port (P2 Java-like profile: `--style structured --typed --groups --idiomatic`), measured with
 `java_likeness_score.code_markers` after its fix in #10899. "Runtime calls" in a target are all at the boundary

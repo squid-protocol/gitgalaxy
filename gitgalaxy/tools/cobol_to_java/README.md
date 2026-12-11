@@ -14,6 +14,9 @@ for byte, in ASCII on Linux, with the COBOL compiled by GnuCOBOL. A statement th
 a named `Hole` or a refusal that cites the IBM manual. Every port ships with its evidence record, and a person
 approves every port.
 
+<p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/main/docs/media/translation-flow.gif"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/main/docs/media/translation-flow.gif" alt="Animation of one real run of the CICS to Java pipeline on the CardDemo estate: its kinds of file funnel into the GitGalaxy scan, then verified facts, the Spring Boot project and the Java runtime feed the deterministic Java, which keeps the COBOL as comments, a model rewrites one program into plain Java, and three loops turn: the equivalence harness with its evidence ladder, the rewrite loop and the mutation loop, with the run's real clock along the bottom"></a></p>
+<sub><strong>One estate, one real run.</strong> Every count comes from that run, and the bar is its real clock. The model rewrite is a recorded run from the levels-of-help experiment, and the mutation loop is shown off the clock, because its length is set by how many mutants you sample. How it is made: <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/media/README.md#one-estate-cics-to-java">docs/media</a>.</sub>
+
 [![CICS to Java: where we stand](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/language_status/progress.svg)](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/progress.md)
 
 **Current numbers** (the evidence ladder, the CICS commands modeled, the mutation kill rate, the crucibles and the

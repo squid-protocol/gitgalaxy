@@ -927,6 +927,26 @@ class NetworkRiskSensor:
         ]
         return hits[0] if len(hits) == 1 else None
 
+    def _within_include_roots(self, candidates: list[str], include_roots: tuple[str, ...], module: str) -> list[str]:
+        """#10128: narrow `candidates` by what an include root says about their module names.
+
+        Below the last directory named in `include_roots`, a file's path is its module name. A candidate there
+        whose name is exactly `module` wins; a one-segment `module` names no file nested deeper there. Files with
+        no such ancestor are left as they were."""
+        rooted: dict[str, str] = {}
+        for candidate in candidates:
+            parts = self._stem_path(candidate).split("/")
+            for i in range(len(parts) - 2, -1, -1):
+                if parts[i] in include_roots:
+                    rooted[candidate] = "/".join(parts[i + 1 :])
+                    break
+        exact = [c for c in candidates if rooted.get(c) == module]
+        if exact:
+            return exact
+        if "/" not in module:
+            return [c for c in candidates if "/" not in rooted.get(c, "")]
+        return candidates
+
     def _resolve_by_name(
         self,
         target_token: str,
@@ -1036,6 +1056,11 @@ class NetworkRiskSensor:
         if target_exts:
             ext_filtered = [c for c in candidates if posixpath.splitext(c)[1].lower() in target_exts]
             candidates = ext_filtered
+            if not candidates:
+                return None
+        include_roots = src_def.get("import_include_roots")
+        if include_roots:
+            candidates = self._within_include_roots(candidates, include_roots, match_cmp.strip("/"))
             if not candidates:
                 return None
         preferred_ext = src_def.get("import_preferred_ext")

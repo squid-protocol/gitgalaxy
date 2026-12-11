@@ -88872,261 +88872,795 @@
     "elixir/elixir_stdlib": {
       "elixir/elixir_stdlib/access.ex": {
         "all@740": [],
-        "all@744": [],
-        "all@748": [],
+        "all@744": [
+          "is_list",
+          "map"
+        ],
+        "all@748": [
+          "is_list"
+        ],
         "all@752": [],
         "all@756": [],
-        "all@763": [],
-        "at!@874": [],
-        "at!@878": [],
-        "at!@885": [],
+        "all@763": [
+          "reverse"
+        ],
+        "at!@874": [
+          "is_integer"
+        ],
+        "at!@878": [
+          "is_list",
+          "fetch"
+        ],
+        "at!@885": [
+          "is_list",
+          "get_and_update_at"
+        ],
         "at!@891": [],
-        "at@819": [],
-        "at@823": [],
-        "at@827": [],
+        "at@819": [
+          "is_integer"
+        ],
+        "at@823": [
+          "is_list"
+        ],
+        "at@827": [
+          "is_list",
+          "get_and_update_at"
+        ],
         "at@831": [],
-        "elem@686": [],
-        "fetch!@293": [],
+        "elem@686": [
+          "is_integer",
+          "is_tuple",
+          "element",
+          "setelement"
+        ],
+        "fetch!@293": [
+          "fetch"
+        ],
         "fetch@249": [],
-        "fetch@251": [],
-        "fetch@258": [],
-        "fetch@265": [],
-        "fetch@272": [],
+        "fetch@251": [
+          "raise_undefined_behaviour"
+        ],
+        "fetch@258": [
+          "is_map"
+        ],
+        "fetch@265": [
+          "is_list",
+          "is_atom",
+          "keyfind"
+        ],
+        "fetch@272": [
+          "is_list",
+          "inspect"
+        ],
         "fetch@277": [],
-        "filter@938": [],
-        "filter@942": [],
-        "filter@946": [],
+        "filter@938": [
+          "is_function"
+        ],
+        "filter@942": [
+          "is_list"
+        ],
+        "filter@946": [
+          "is_list",
+          "get_and_update_filter"
+        ],
         "filter@950": [],
-        "find@1220": [],
-        "find@1224": [],
-        "find@1228": [],
+        "find@1220": [
+          "is_function"
+        ],
+        "find@1224": [
+          "is_list"
+        ],
+        "find@1228": [
+          "is_list",
+          "get_and_update_find"
+        ],
         "find@1232": [],
         "get@320": [],
-        "get@326": [],
-        "get@338": [],
-        "get@345": [],
-        "get@352": [],
-        "get@363": [],
+        "get@326": [
+          "raise_undefined_behaviour"
+        ],
+        "get@338": [
+          "is_map"
+        ],
+        "get@345": [
+          "is_list",
+          "is_atom",
+          "keyfind"
+        ],
+        "get@352": [
+          "is_list",
+          "is_integer"
+        ],
+        "get@363": [
+          "is_list"
+        ],
         "get@371": [],
         "get_and_update@400": [],
-        "get_and_update@402": [],
-        "get_and_update@413": [],
-        "get_and_update@417": [],
-        "get_and_update@421": [],
-        "get_and_update@432": [],
+        "get_and_update@402": [
+          "raise_undefined_behaviour"
+        ],
+        "get_and_update@413": [
+          "is_map"
+        ],
+        "get_and_update@417": [
+          "is_list",
+          "is_atom"
+        ],
+        "get_and_update@421": [
+          "is_list",
+          "is_integer"
+        ],
+        "get_and_update@432": [
+          "is_list",
+          "inspect"
+        ],
         "get_and_update@437": [],
-        "get_and_update_at@835": [],
-        "get_and_update_at@842": [],
+        "get_and_update_at@835": [
+          "reverse"
+        ],
+        "get_and_update_at@842": [
+          "length"
+        ],
         "get_and_update_at@852": [],
-        "get_and_update_at@856": [],
+        "get_and_update_at@856": [
+          "reverse"
+        ],
         "get_and_update_filter@954": [],
-        "get_and_update_filter@968": [],
-        "get_and_update_find@1236": [],
-        "get_and_update_find@1240": [],
-        "get_and_update_slice@1148": [],
-        "get_and_update_slice@1153": [],
-        "get_and_update_slice@1176": [],
-        "key!@627": [],
-        "key@538": [],
-        "normalize_range@1138": [],
+        "get_and_update_filter@968": [
+          "reverse"
+        ],
+        "get_and_update_find@1236": [
+          "reverse"
+        ],
+        "get_and_update_find@1240": [
+          "reverse"
+        ],
+        "get_and_update_slice@1148": [
+          "reverse"
+        ],
+        "get_and_update_slice@1153": [
+          "rem"
+        ],
+        "get_and_update_slice@1176": [
+          "reverse"
+        ],
+        "key!@627": [
+          "fetch!",
+          "put",
+          "delete",
+          "is_probably_keyword"
+        ],
+        "key@538": [
+          "get",
+          "put",
+          "delete",
+          "is_probably_keyword"
+        ],
+        "normalize_range@1138": [
+          "length",
+          "max",
+          "new"
+        ],
         "normalize_range@1146": [],
-        "pop@468": [],
-        "pop@475": [],
-        "pop@479": [],
+        "pop@468": [
+          "raise_undefined_behaviour"
+        ],
+        "pop@475": [
+          "is_map"
+        ],
+        "pop@479": [
+          "is_list"
+        ],
         "pop@483": [],
         "slice@1022": [],
-        "slice@1031": [],
-        "slice@1037": [],
+        "slice@1031": [
+          "is_list",
+          "map"
+        ],
+        "slice@1037": [
+          "is_list",
+          "normalize_range",
+          "get_and_update_slice"
+        ],
         "slice@1047": [],
         "values@1090": [],
-        "values@1094": [],
-        "values@1098": [],
-        "values@1110": [],
-        "values@1114": [],
+        "values@1094": [
+          "map"
+        ],
+        "values@1098": [
+          "reduce",
+          "put",
+          "reverse"
+        ],
+        "values@1110": [
+          "values_keyword"
+        ],
+        "values@1114": [
+          "is_atom",
+          "values_keyword"
+        ],
         "values@1118": [],
-        "values_keyword@1122": [],
-        "values_keyword@1126": []
+        "values_keyword@1122": [
+          "map",
+          "is_atom"
+        ],
+        "values_keyword@1126": [
+          "reduce",
+          "is_atom",
+          "reverse"
+        ]
       },
       "elixir/elixir_stdlib/agent.ex": {
-        "__using__@212": [],
-        "cast@471": [],
+        "__using__@212": [
+          "has_attribute?",
+          "child_spec",
+          "escape"
+        ],
+        "cast@471": [
+          "is_function"
+        ],
         "cast@492": [],
         "child_spec@204": [],
-        "child_spec@222": [],
-        "get@344": [],
-        "get@356": [],
-        "get_and_update@385": [],
-        "get_and_update@397": [],
-        "start@309": [],
+        "child_spec@222": [
+          "escape"
+        ],
+        "get@344": [
+          "is_function",
+          "call"
+        ],
+        "get@356": [
+          "call"
+        ],
+        "get_and_update@385": [
+          "is_function",
+          "call"
+        ],
+        "get_and_update@397": [
+          "call"
+        ],
+        "start@309": [
+          "is_function"
+        ],
         "start@319": [],
-        "start_link@280": [],
+        "start_link@280": [
+          "is_function"
+        ],
         "start_link@292": [],
         "stop@515": [],
-        "update@426": [],
-        "update@447": []
+        "update@426": [
+          "is_function",
+          "call"
+        ],
+        "update@447": [
+          "call"
+        ]
       },
       "elixir/elixir_stdlib/agent_server.ex": {
-        "code_change@34": [],
-        "get_initial_call@43": [],
-        "get_initial_call@49": [],
-        "handle_call@15": [],
-        "handle_call@19": [],
-        "handle_call@26": [],
-        "handle_cast@30": [],
-        "init@10": [],
-        "initial_call@38": [],
-        "run@53": [],
-        "run@54": []
+        "code_change@34": [
+          "run"
+        ],
+        "get_initial_call@43": [
+          "is_function",
+          "info"
+        ],
+        "get_initial_call@49": [
+          "length"
+        ],
+        "handle_call@15": [
+          "run"
+        ],
+        "handle_call@19": [
+          "run"
+        ],
+        "handle_call@26": [
+          "run"
+        ],
+        "handle_cast@30": [
+          "run"
+        ],
+        "init@10": [
+          "initial_call",
+          "run"
+        ],
+        "initial_call@38": [
+          "put",
+          "get_initial_call"
+        ],
+        "run@53": [
+          "apply"
+        ],
+        "run@54": [
+          "apply"
+        ]
       },
       "elixir/elixir_stdlib/application.ex": {
-        "__using__@407": [],
-        "app_dir@1023": [],
+        "__using__@407": [
+          "stop"
+        ],
+        "app_dir@1023": [
+          "is_atom",
+          "lib_dir",
+          "is_list",
+          "chardata_to_string"
+        ],
         "app_dir@1050": [],
-        "app_dir@1052": [],
-        "app_dir@1056": [],
-        "compile_env!@610": [],
-        "compile_env!@636": [],
-        "compile_env@570": [],
-        "compile_env@595": [],
-        "delete_env@864": [],
-        "do_format_error@1095": [],
-        "do_format_error@1100": [],
-        "do_format_error@1106": [],
-        "do_format_error@1111": [],
-        "do_format_error@1115": [],
-        "do_format_error@1119": [],
+        "app_dir@1052": [
+          "is_atom",
+          "is_binary",
+          "join"
+        ],
+        "app_dir@1056": [
+          "is_atom",
+          "is_list",
+          "join"
+        ],
+        "compile_env!@610": [
+          "expand_literals"
+        ],
+        "compile_env!@636": [
+          "fetch_compile_env"
+        ],
+        "compile_env@570": [
+          "expand_literals"
+        ],
+        "compile_env@595": [
+          "fetch_compile_env"
+        ],
+        "delete_env@864": [
+          "is_atom",
+          "is_list",
+          "maybe_warn_on_app_env_key",
+          "unset_env"
+        ],
+        "do_format_error@1095": [
+          "format_exit"
+        ],
+        "do_format_error@1100": [
+          "format_mfa",
+          "format_exit"
+        ],
+        "do_format_error@1106": [
+          "format_exit"
+        ],
+        "do_format_error@1111": [
+          "format_mfa",
+          "inspect"
+        ],
+        "do_format_error@1115": [
+          "is_atom"
+        ],
+        "do_format_error@1119": [
+          "is_atom"
+        ],
         "do_format_error@1123": [],
-        "do_format_error@1127": [],
-        "do_format_error@1131": [],
+        "do_format_error@1127": [
+          "is_atom"
+        ],
+        "do_format_error@1131": [
+          "is_atom"
+        ],
         "do_format_error@1135": [],
         "do_format_error@1139": [],
         "do_format_error@1143": [],
         "do_format_error@1147": [],
         "do_format_error@1151": [],
-        "do_format_error@1155": [],
+        "do_format_error@1155": [
+          "format_exit"
+        ],
         "ensure_all_started@927": [],
-        "ensure_all_started@929": [],
-        "ensure_all_started@933": [],
-        "ensure_all_started@939": [],
-        "ensure_loaded@900": [],
-        "ensure_started@888": [],
-        "fetch_compile_env@648": [],
-        "fetch_compile_env@652": [],
-        "fetch_compile_env@655": [],
-        "fetch_env!@774": [],
-        "fetch_env@747": [],
-        "fetch_env_failed_reason@786": [],
-        "format_error@1083": [],
-        "get_all_env@522": [],
-        "get_application@511": [],
-        "get_env@724": [],
-        "load@983": [],
+        "ensure_all_started@929": [
+          "is_atom"
+        ],
+        "ensure_all_started@933": [
+          "is_atom",
+          "is_list"
+        ],
+        "ensure_all_started@939": [
+          "is_list",
+          "validate!"
+        ],
+        "ensure_loaded@900": [
+          "is_atom",
+          "load"
+        ],
+        "ensure_started@888": [
+          "is_atom"
+        ],
+        "fetch_compile_env@648": [
+          "is_atom"
+        ],
+        "fetch_compile_env@652": [
+          "is_atom"
+        ],
+        "fetch_compile_env@655": [
+          "traverse_env",
+          "fetch_env"
+        ],
+        "fetch_env!@774": [
+          "is_atom",
+          "fetch_env"
+        ],
+        "fetch_env@747": [
+          "is_atom",
+          "maybe_warn_on_app_env_key",
+          "get_env"
+        ],
+        "fetch_env_failed_reason@786": [
+          "get_key"
+        ],
+        "format_error@1083": [
+          "do_format_error",
+          "inspect"
+        ],
+        "get_all_env@522": [
+          "is_atom"
+        ],
+        "get_application@511": [
+          "is_atom"
+        ],
+        "get_env@724": [
+          "is_atom",
+          "maybe_warn_on_app_env_key"
+        ],
+        "load@983": [
+          "is_atom"
+        ],
         "loaded_applications@1073": [],
-        "maybe_warn_on_app_env_key@869": [],
-        "maybe_warn_on_app_env_key@873": [],
-        "put_all_env@854": [],
-        "put_env@822": [],
-        "spec@481": [],
-        "spec@496": [],
-        "start@959": [],
-        "started_applications@1064": [],
+        "maybe_warn_on_app_env_key@869": [
+          "is_atom"
+        ],
+        "maybe_warn_on_app_env_key@873": [
+          "warn_once"
+        ],
+        "put_all_env@854": [
+          "is_list",
+          "set_env"
+        ],
+        "put_env@822": [
+          "is_atom",
+          "is_list",
+          "maybe_warn_on_app_env_key",
+          "set_env"
+        ],
+        "spec@481": [
+          "is_atom",
+          "get_all_key",
+          "keydelete"
+        ],
+        "spec@496": [
+          "is_atom",
+          "get_key"
+        ],
+        "start@959": [
+          "is_atom"
+        ],
+        "started_applications@1064": [
+          "is_integer",
+          "which_applications"
+        ],
         "stop@412": [],
-        "stop@969": [],
+        "stop@969": [
+          "is_atom"
+        ],
         "traverse_env@665": [],
         "traverse_env@666": [],
-        "traverse_env@667": [],
-        "unload@994": []
+        "traverse_env@667": [
+          "fetch"
+        ],
+        "unload@994": [
+          "is_atom"
+        ]
       },
       "elixir/elixir_stdlib/atom.ex": {
-        "to_char_list@85": [],
-        "to_charlist@78": [],
-        "to_string@62": []
+        "to_char_list@85": [
+          "to_charlist"
+        ],
+        "to_charlist@78": [
+          "atom_to_list"
+        ],
+        "to_string@62": [
+          "atom_to_binary"
+        ]
       },
       "elixir/elixir_stdlib/base.ex": {
         "bad_character!@140": [],
-        "decode16!@419": [],
-        "decode16!@427": [],
-        "decode16@380": [],
-        "decode32!@1260": [],
-        "decode32@1214": [],
-        "decode64!@726": [],
-        "decode64@692": [],
-        "encode16@293": [],
-        "encode32@1057": [],
-        "encode64@566": [],
-        "hex_decode32!@1394": [],
-        "hex_decode32@1347": [],
-        "hex_encode32@1100": [],
-        "hex_valid32?@1433": [],
+        "decode16!@419": [
+          "is_binary",
+          "rem",
+          "byte_size",
+          "get",
+          "decode16upper!",
+          "decode16lower!",
+          "decode16mixed!"
+        ],
+        "decode16!@427": [
+          "is_binary"
+        ],
+        "decode16@380": [
+          "decode16!"
+        ],
+        "decode32!@1260": [
+          "is_binary",
+          "get",
+          "decode32upper!",
+          "decode32lower!",
+          "decode32mixed!"
+        ],
+        "decode32@1214": [
+          "decode32!"
+        ],
+        "decode64!@726": [
+          "is_binary",
+          "get",
+          "remove_ignored",
+          "decode64base!"
+        ],
+        "decode64@692": [
+          "is_binary",
+          "decode64!"
+        ],
+        "encode16@293": [
+          "is_binary",
+          "get",
+          "encode16upper",
+          "encode16lower"
+        ],
+        "encode32@1057": [
+          "is_binary",
+          "get",
+          "encode32upper",
+          "encode32lower"
+        ],
+        "encode64@566": [
+          "is_binary",
+          "get",
+          "encode64base"
+        ],
+        "hex_decode32!@1394": [
+          "is_binary",
+          "get",
+          "decode32hexupper!",
+          "decode32hexlower!",
+          "decode32hexmixed!"
+        ],
+        "hex_decode32@1347": [
+          "hex_decode32!"
+        ],
+        "hex_encode32@1100": [
+          "is_binary",
+          "get",
+          "encode32hexupper",
+          "encode32hexlower"
+        ],
+        "hex_valid32?@1433": [
+          "is_binary",
+          "get",
+          "validate32hexupper?",
+          "validate32hexlower?",
+          "validate32hexmixed?"
+        ],
         "remove_ignored@154": [],
-        "tail_word@224": [],
-        "tail_word@227": [],
-        "unquote@1119": [],
+        "tail_word@224": [
+          "bor"
+        ],
+        "tail_word@227": [
+          "to_unsafe_atom",
+          "band",
+          "hd",
+          "bsr",
+          "bxor",
+          "duplicate"
+        ],
+        "unquote@1119": [
+          "elem"
+        ],
         "unquote@1123": [],
-        "unquote@1137": [],
-        "unquote@1148": [],
-        "unquote@1158": [],
-        "unquote@1167": [],
+        "unquote@1137": [
+          "bsl",
+          "band",
+          "maybe_pad"
+        ],
+        "unquote@1148": [
+          "bsl",
+          "band",
+          "maybe_pad"
+        ],
+        "unquote@1158": [
+          "bsl",
+          "maybe_pad"
+        ],
+        "unquote@1167": [
+          "bsl",
+          "maybe_pad"
+        ],
         "unquote@1172": [],
-        "unquote@1461": [],
-        "unquote@1479": [],
-        "unquote@1487": [],
-        "unquote@1491": [],
+        "unquote@1461": [
+          "byte_size",
+          "band"
+        ],
+        "unquote@1479": [
+          "unpad_word32"
+        ],
+        "unquote@1487": [
+          "tail_word32"
+        ],
+        "unquote@1491": [
+          "length",
+          "bad_character!",
+          "elem"
+        ],
         "unquote@1501": [],
-        "unquote@1503": [],
-        "unquote@213": [],
-        "unquote@256": [],
-        "unquote@260": [],
+        "unquote@1503": [
+          "div",
+          "byte_size",
+          "unit",
+          "bsr"
+        ],
+        "unquote@213": [
+          "band",
+          "bor"
+        ],
+        "unquote@256": [
+          "band",
+          "bxor"
+        ],
+        "unquote@260": [
+          "duplicate",
+          "band",
+          "bxor"
+        ],
         "unquote@266": [],
-        "unquote@305": [],
+        "unquote@305": [
+          "elem"
+        ],
         "unquote@309": [],
         "unquote@326": [],
         "unquote@339": [],
         "unquote@343": [],
         "unquote@347": [],
         "unquote@488": [],
-        "unquote@491": [],
-        "unquote@495": [],
+        "unquote@491": [
+          "tail_word"
+        ],
+        "unquote@495": [
+          "length",
+          "bad_character!",
+          "elem"
+        ],
         "unquote@505": [],
         "unquote@522": [],
         "unquote@535": [],
         "unquote@542": [],
-        "unquote@598": [],
+        "unquote@598": [
+          "elem"
+        ],
         "unquote@602": [],
-        "unquote@616": [],
-        "unquote@627": [],
+        "unquote@616": [
+          "bsl",
+          "band",
+          "maybe_pad"
+        ],
+        "unquote@627": [
+          "bsl",
+          "maybe_pad"
+        ],
         "unquote@637": [],
-        "unquote@645": [],
-        "unquote@654": [],
+        "unquote@645": [
+          "bsl",
+          "band",
+          "maybe_pad"
+        ],
+        "unquote@654": [
+          "bsl",
+          "maybe_pad"
+        ],
         "unquote@662": [],
-        "unquote@869": [],
+        "unquote@869": [
+          "byte_size",
+          "band"
+        ],
         "unquote@880": [],
         "unquote@889": [],
-        "unquote@897": [],
-        "unquote@901": [],
-        "unquote@905": [],
+        "unquote@897": [
+          "tail_word64"
+        ],
+        "unquote@901": [
+          "unpad_word64"
+        ],
+        "unquote@905": [
+          "length",
+          "bad_character!",
+          "elem"
+        ],
         "unquote@915": [],
-        "unquote@917": [],
-        "url_decode64!@820": [],
-        "url_decode64@788": [],
-        "url_encode64@588": [],
-        "url_valid64?@854": [],
-        "valid16?@467": [],
-        "valid16?@475": [],
-        "valid32?@1299": [],
-        "valid64?@760": []
+        "unquote@917": [
+          "div",
+          "byte_size",
+          "unit",
+          "bsr"
+        ],
+        "url_decode64!@820": [
+          "is_binary",
+          "get",
+          "remove_ignored",
+          "decode64url!"
+        ],
+        "url_decode64@788": [
+          "is_binary",
+          "url_decode64!"
+        ],
+        "url_encode64@588": [
+          "is_binary",
+          "get",
+          "encode64url"
+        ],
+        "url_valid64?@854": [
+          "is_binary",
+          "get",
+          "remove_ignored",
+          "validate64url?"
+        ],
+        "valid16?@467": [
+          "is_binary",
+          "rem",
+          "byte_size",
+          "get",
+          "validate16upper?",
+          "validate16lower?",
+          "validate16mixed?"
+        ],
+        "valid16?@475": [
+          "is_binary"
+        ],
+        "valid32?@1299": [
+          "is_binary",
+          "get",
+          "validate32upper?",
+          "validate32lower?",
+          "validate32mixed?"
+        ],
+        "valid64?@760": [
+          "is_binary",
+          "get",
+          "remove_ignored",
+          "validate64base?"
+        ]
       },
       "elixir/elixir_stdlib/behaviour.ex": {
-        "__behaviour__@106": [],
-        "__behaviour__@110": [],
+        "__behaviour__@106": [
+          "behaviour_info"
+        ],
+        "__behaviour__@110": [
+          "fetch_docs",
+          "__behaviour__doc_value"
+        ],
         "__behaviour__doc_value@121": [],
         "__behaviour__doc_value@122": [],
         "__behaviour__doc_value@123": [],
-        "__using__@96": [],
-        "defcallback@26": [],
-        "defmacrocallback@34": [],
-        "do_callback@64": [],
-        "do_defcallback@54": [],
+        "__using__@96": [
+          "warn",
+          "__behaviour__",
+          "behaviour_info",
+          "fetch_docs",
+          "__behaviour__doc_value"
+        ],
+        "defcallback@26": [
+          "do_defcallback",
+          "split_spec"
+        ],
+        "defmacrocallback@34": [
+          "do_defcallback",
+          "split_spec",
+          "t"
+        ],
+        "do_callback@64": [
+          "ensure_not_default",
+          "foreach"
+        ],
+        "do_defcallback@54": [
+          "decompose_call",
+          "do_callback"
+        ],
         "ensure_not_default@89": [],
         "ensure_not_default@93": [],
         "split_spec@38": [],
@@ -89135,25 +89669,47 @@
         "split_spec@50": []
       },
       "elixir/elixir_stdlib/bitwise.ex": {
-        "__using__@30": [],
+        "__using__@30": [
+          "get"
+        ],
         "band@86": [],
         "bnot@64": [],
         "bor@122": [],
         "bsl@189": [],
         "bsr@243": [],
         "bxor@158": [],
-        "left@105": [],
-        "left@141": [],
-        "left@217": [],
-        "left@271": [],
-        "unquote@163": [],
-        "unquote@69": []
+        "left@105": [
+          "band"
+        ],
+        "left@141": [
+          "bor"
+        ],
+        "left@217": [
+          "bsl"
+        ],
+        "left@271": [
+          "bsr"
+        ],
+        "unquote@163": [
+          "bxor"
+        ],
+        "unquote@69": [
+          "bnot"
+        ]
       },
       "elixir/elixir_stdlib/calendar.ex": {
-        "am_pm@697": [],
-        "am_pm@701": [],
-        "apply_format@1037": [],
-        "apply_format@1041": [],
+        "am_pm@697": [
+          "apply_format"
+        ],
+        "am_pm@701": [
+          "apply_format"
+        ],
+        "apply_format@1037": [
+          "is_function"
+        ],
+        "apply_format@1041": [
+          "is_function"
+        ],
         "apply_format@1045": [],
         "compatible_calendars?@424": [],
         "compatible_calendars?@426": [],
@@ -89165,77 +89721,262 @@
         "default_width@711": [],
         "do_pad_leading@1032": [],
         "do_pad_leading@1034": [],
-        "format_modifiers@1004": [],
-        "format_modifiers@714": [],
-        "format_modifiers@719": [],
-        "format_modifiers@730": [],
-        "format_modifiers@741": [],
-        "format_modifiers@751": [],
+        "format_modifiers@1004": [
+          "next_grapheme"
+        ],
+        "format_modifiers@714": [
+          "parse",
+          "pad_leading_ascii"
+        ],
+        "format_modifiers@719": [
+          "day_of_week",
+          "apply_format",
+          "pad_leading",
+          "parse"
+        ],
+        "format_modifiers@730": [
+          "day_of_week",
+          "apply_format",
+          "pad_leading",
+          "parse"
+        ],
+        "format_modifiers@741": [
+          "apply_format",
+          "pad_leading",
+          "parse"
+        ],
+        "format_modifiers@751": [
+          "apply_format",
+          "pad_leading",
+          "parse"
+        ],
         "format_modifiers@761": [],
-        "format_modifiers@773": [],
-        "format_modifiers@783": [],
-        "format_modifiers@789": [],
-        "format_modifiers@802": [],
-        "format_modifiers@808": [],
-        "format_modifiers@816": [],
-        "format_modifiers@824": [],
-        "format_modifiers@830": [],
-        "format_modifiers@836": [],
-        "format_modifiers@847": [],
-        "format_modifiers@858": [],
-        "format_modifiers@866": [],
-        "format_modifiers@872": [],
+        "format_modifiers@773": [
+          "parse",
+          "pad_preferred"
+        ],
+        "format_modifiers@783": [
+          "to_string",
+          "pad_leading_ascii",
+          "parse"
+        ],
+        "format_modifiers@789": [
+          "to_string",
+          "pad_leading",
+          "binary_part",
+          "max",
+          "parse"
+        ],
+        "format_modifiers@802": [
+          "to_string",
+          "pad_leading_ascii",
+          "parse"
+        ],
+        "format_modifiers@808": [
+          "rem",
+          "to_string",
+          "pad_leading_ascii",
+          "parse"
+        ],
+        "format_modifiers@816": [
+          "day_of_year",
+          "to_string",
+          "pad_leading_ascii",
+          "parse"
+        ],
+        "format_modifiers@824": [
+          "to_string",
+          "pad_leading_ascii",
+          "parse"
+        ],
+        "format_modifiers@830": [
+          "to_string",
+          "pad_leading_ascii",
+          "parse"
+        ],
+        "format_modifiers@836": [
+          "am_pm",
+          "upcase",
+          "pad_leading",
+          "parse"
+        ],
+        "format_modifiers@847": [
+          "am_pm",
+          "downcase",
+          "pad_leading",
+          "parse"
+        ],
+        "format_modifiers@858": [
+          "quarter_of_year",
+          "to_string",
+          "pad_leading_ascii",
+          "parse"
+        ],
+        "format_modifiers@866": [
+          "to_string",
+          "pad_leading_ascii",
+          "parse"
+        ],
+        "format_modifiers@872": [
+          "day_of_week",
+          "to_string",
+          "pad_leading_ascii",
+          "parse"
+        ],
         "format_modifiers@880": [],
-        "format_modifiers@892": [],
+        "format_modifiers@892": [
+          "parse",
+          "pad_preferred"
+        ],
         "format_modifiers@902": [],
-        "format_modifiers@914": [],
-        "format_modifiers@924": [],
-        "format_modifiers@936": [],
-        "format_modifiers@948": [],
-        "format_modifiers@966": [],
-        "format_modifiers@976": [],
-        "format_modifiers@994": [],
-        "format_modifiers@999": [],
-        "get_time_zone_database@461": [],
-        "options@1049": [],
-        "pad_leading@1017": [],
-        "pad_leading@1021": [],
-        "pad_leading_ascii@1027": [],
+        "format_modifiers@914": [
+          "parse",
+          "pad_preferred"
+        ],
+        "format_modifiers@924": [
+          "rem",
+          "to_string",
+          "pad_leading_ascii",
+          "parse"
+        ],
+        "format_modifiers@936": [
+          "to_string",
+          "pad_leading_ascii",
+          "parse"
+        ],
+        "format_modifiers@948": [
+          "shift_zone!",
+          "diff",
+          "to_string",
+          "parse"
+        ],
+        "format_modifiers@966": [
+          "diff",
+          "to_string",
+          "parse"
+        ],
+        "format_modifiers@976": [
+          "abs",
+          "to_string",
+          "div",
+          "rem",
+          "pad_leading_ascii",
+          "parse"
+        ],
+        "format_modifiers@994": [
+          "parse"
+        ],
+        "format_modifiers@999": [
+          "get",
+          "pad_leading",
+          "parse"
+        ],
+        "get_time_zone_database@461": [
+          "fetch_env!"
+        ],
+        "options@1049": [
+          "elem",
+          "reduce",
+          "has_key?"
+        ],
+        "pad_leading@1017": [
+          "is_binary"
+        ],
+        "pad_leading@1021": [
+          "length",
+          "do_pad_leading"
+        ],
+        "pad_leading_ascii@1027": [
+          "byte_size",
+          "do_pad_leading"
+        ],
         "pad_preferred@1009": [],
-        "pad_preferred@1011": [],
-        "parse@652": [],
-        "parse@655": [],
+        "pad_preferred@1011": [
+          "iodata_to_binary",
+          "pad_leading"
+        ],
+        "parse@652": [
+          "reverse"
+        ],
+        "parse@655": [
+          "parse_modifiers"
+        ],
         "parse@658": [],
         "parse_modifiers@661": [],
         "parse_modifiers@665": [],
         "parse_modifiers@669": [],
         "parse_modifiers@673": [],
-        "parse_modifiers@684": [],
-        "parse_modifiers@689": [],
-        "parse_modifiers@693": [],
-        "put_time_zone_database@452": [],
-        "strftime@641": [],
+        "parse_modifiers@684": [
+          "default_pad"
+        ],
+        "parse_modifiers@689": [
+          "default_width"
+        ],
+        "parse_modifiers@693": [
+          "format_modifiers"
+        ],
+        "put_time_zone_database@452": [
+          "is_atom",
+          "put_env"
+        ],
+        "strftime@641": [
+          "is_map",
+          "is_binary",
+          "parse",
+          "options",
+          "iodata_to_binary"
+        ],
         "truncate@438": [],
-        "truncate@440": [],
+        "truncate@440": [
+          "min",
+          "div"
+        ],
         "truncate@445": []
       },
       "elixir/elixir_stdlib/calendar_date.ex": {
         "__duration__!@820": [],
-        "__duration__!@825": [],
-        "add@722": [],
-        "add@728": [],
-        "after?@625": [],
-        "before?@606": [],
+        "__duration__!@825": [
+          "each",
+          "struct!"
+        ],
+        "add@722": [
+          "shift_days"
+        ],
+        "add@728": [
+          "to_iso_days",
+          "from_iso_days"
+        ],
+        "after?@625": [
+          "compare"
+        ],
+        "before?@606": [
+          "compare"
+        ],
         "beginning_of_month@1141": [],
         "beginning_of_month@1143": [],
         "beginning_of_week@942": [],
-        "beginning_of_week@944": [],
-        "beginning_of_week@960": [],
+        "beginning_of_week@944": [
+          "date_to_iso_days",
+          "iso_days_to_day_of_week",
+          "date_from_iso_days"
+        ],
+        "beginning_of_week@960": [
+          "add"
+        ],
         "compare@559": [],
-        "compare@574": [],
-        "convert!@683": [],
+        "compare@574": [
+          "compatible_calendars?",
+          "to_iso_days"
+        ],
+        "convert!@683": [
+          "convert"
+        ],
         "convert@650": [],
-        "convert@654": [],
+        "convert@654": [
+          "compatible_calendars?",
+          "to_iso_days",
+          "from_iso_days"
+        ],
         "day_of_era@1120": [],
         "day_of_era@1122": [],
         "day_of_week@912": [],
@@ -89244,177 +89985,428 @@
         "day_of_year@1047": [],
         "days_in_month@240": [],
         "days_in_month@242": [],
-        "diff@754": [],
-        "diff@762": [],
+        "diff@754": [
+          "date_to_iso_days"
+        ],
+        "diff@762": [
+          "compatible_calendars?",
+          "to_iso_days"
+        ],
         "end_of_month@1162": [],
-        "end_of_month@1164": [],
-        "end_of_week@1013": [],
+        "end_of_month@1164": [
+          "days_in_month"
+        ],
+        "end_of_week@1013": [
+          "add"
+        ],
         "end_of_week@995": [],
-        "end_of_week@997": [],
-        "from_erl!@484": [],
+        "end_of_week@997": [
+          "date_to_iso_days",
+          "iso_days_to_day_of_week",
+          "date_from_iso_days"
+        ],
+        "from_erl!@484": [
+          "from_erl"
+        ],
         "from_erl@466": [],
-        "from_erl@468": [],
-        "from_gregorian_days@510": [],
-        "from_iso8601!@381": [],
-        "from_iso8601@360": [],
-        "from_iso_days@857": [],
+        "from_erl@468": [
+          "new",
+          "convert"
+        ],
+        "from_gregorian_days@510": [
+          "is_integer",
+          "from_iso_days"
+        ],
+        "from_iso8601!@381": [
+          "from_iso8601"
+        ],
+        "from_iso8601@360": [
+          "parse_date",
+          "convert"
+        ],
+        "from_iso_days@857": [
+          "date_from_iso_days"
+        ],
         "from_iso_days@862": [],
-        "inspect@1178": [],
+        "inspect@1178": [
+          "suffix"
+        ],
         "inspect@1183": [],
         "inspect@1187": [],
         "leap_year?@219": [],
         "leap_year?@221": [],
         "months_in_year@257": [],
         "months_in_year@259": [],
-        "new!@311": [],
+        "new!@311": [
+          "new"
+        ],
         "new@286": [],
         "quarter_of_year@1071": [],
         "quarter_of_year@1073": [],
-        "range@108": [],
+        "range@108": [
+          "to_iso_days",
+          "warn"
+        ],
         "range@126": [],
-        "range@149": [],
+        "range@149": [
+          "is_integer",
+          "to_iso_days"
+        ],
         "range@156": [],
         "range@166": [],
-        "shift@813": [],
+        "shift@813": [
+          "__duration__!"
+        ],
         "suffix@1191": [],
-        "suffix@1192": [],
-        "to_erl@445": [],
-        "to_gregorian_days@529": [],
+        "suffix@1192": [
+          "inspect"
+        ],
+        "to_erl@445": [
+          "convert!"
+        ],
+        "to_gregorian_days@529": [
+          "to_iso_days"
+        ],
         "to_iso8601@415": [],
-        "to_iso8601@417": [],
-        "to_iso8601@422": [],
-        "to_iso_days@849": [],
+        "to_iso8601@417": [
+          "date_to_string"
+        ],
+        "to_iso8601@422": [
+          "convert!"
+        ],
+        "to_iso_days@849": [
+          "date_to_iso_days"
+        ],
         "to_iso_days@853": [],
         "to_string@1172": [],
         "to_string@335": [],
         "to_string@337": [],
         "utc_today@188": [],
-        "utc_today@190": [],
-        "utc_today@195": [],
+        "utc_today@190": [
+          "from_unix",
+          "os_time"
+        ],
+        "utc_today@195": [
+          "utc_now"
+        ],
         "validate_duration_unit!@830": [],
         "validate_duration_unit!@835": [],
-        "validate_duration_unit!@839": [],
+        "validate_duration_unit!@839": [
+          "is_integer"
+        ],
         "validate_duration_unit!@843": [],
         "year_of_era@1096": [],
         "year_of_era@1098": []
       },
       "elixir/elixir_stdlib/calendar_date_range.ex": {
-        "count@78": [],
+        "count@78": [
+          "size"
+        ],
         "date_from_iso_days@161": [],
         "date_from_iso_days@166": [],
         "inspect@201": [],
         "inspect@205": [],
-        "inspect@210": [],
-        "member?@34": [],
+        "inspect@210": [
+          "put"
+        ],
+        "member?@34": [
+          "to_iso_days",
+          "rem"
+        ],
         "member?@55": [],
         "reduce@112": [],
-        "reduce@126": [],
+        "reduce@126": [
+          "put"
+        ],
         "reduce@136": [],
         "reduce@140": [],
-        "reduce@144": [],
+        "reduce@144": [
+          "date_from_iso_days"
+        ],
         "reduce@157": [],
         "size@173": [],
         "size@177": [],
-        "size@181": [],
-        "size@189": [],
-        "slice@101": [],
-        "slice@105": [],
-        "slice@82": [],
-        "slice@93": [],
-        "unquote@73": []
+        "size@181": [
+          "div"
+        ],
+        "size@189": [
+          "put"
+        ],
+        "slice@101": [
+          "date_from_iso_days"
+        ],
+        "slice@105": [
+          "date_from_iso_days"
+        ],
+        "slice@82": [
+          "size"
+        ],
+        "slice@93": [
+          "put"
+        ],
+        "unquote@73": [
+          "member?",
+          "put"
+        ]
       },
       "elixir/elixir_stdlib/calendar_duration.ex": {
-        "add@256": [],
-        "from_iso8601!@408": [],
-        "from_iso8601@386": [],
-        "multiply@314": [],
+        "add@256": [
+          "max"
+        ],
+        "from_iso8601!@408": [
+          "is_binary",
+          "from_iso8601"
+        ],
+        "from_iso8601@386": [
+          "is_binary",
+          "parse_duration",
+          "new!"
+        ],
+        "multiply@314": [
+          "is_integer"
+        ],
         "negate@341": [],
         "new!@208": [],
-        "new!@212": [],
+        "new!@212": [
+          "each",
+          "struct!"
+        ],
         "pair@601": [],
-        "pair@602": [],
+        "pair@602": [
+          "to_string"
+        ],
         "second_component@574": [],
         "second_component@578": [],
-        "second_component@582": [],
-        "second_component@586": [],
-        "subtract@286": [],
-        "to_iso8601@551": [],
+        "second_component@582": [
+          "to_string"
+        ],
+        "second_component@586": [
+          "div",
+          "abs",
+          "rem",
+          "to_string",
+          "microseconds_to_iodata"
+        ],
+        "subtract@286": [
+          "max"
+        ],
+        "to_iso8601@551": [
+          "to_iso8601_duration_date",
+          "to_iso8601_duration_time",
+          "iodata_to_binary"
+        ],
         "to_iso8601_duration_date@558": [],
-        "to_iso8601_duration_date@562": [],
+        "to_iso8601_duration_date@562": [
+          "pair"
+        ],
         "to_iso8601_duration_time@566": [],
-        "to_iso8601_duration_time@570": [],
-        "to_string@473": [],
-        "to_string_day@507": [],
-        "to_string_hour@511": [],
-        "to_string_minute@515": [],
-        "to_string_month@499": [],
+        "to_iso8601_duration_time@570": [
+          "pair",
+          "second_component"
+        ],
+        "to_string@473": [
+          "get",
+          "to_string_year",
+          "iodata_to_binary",
+          "reduce"
+        ],
+        "to_string_day@507": [
+          "to_string_hour",
+          "to_string_part"
+        ],
+        "to_string_hour@511": [
+          "to_string_minute",
+          "to_string_part"
+        ],
+        "to_string_minute@515": [
+          "to_string_second",
+          "to_string_part"
+        ],
+        "to_string_month@499": [
+          "to_string_week",
+          "to_string_part"
+        ],
         "to_string_part@489": [],
-        "to_string_part@492": [],
+        "to_string_part@492": [
+          "to_string",
+          "get"
+        ],
         "to_string_second@519": [],
-        "to_string_second@523": [],
-        "to_string_week@503": [],
-        "to_string_year@495": [],
-        "validate_unit!@217": [],
+        "to_string_second@523": [
+          "second_component",
+          "get"
+        ],
+        "to_string_week@503": [
+          "to_string_day",
+          "to_string_part"
+        ],
+        "to_string_year@495": [
+          "to_string_month",
+          "to_string_part"
+        ],
+        "validate_unit!@217": [
+          "is_integer"
+        ],
         "validate_unit!@222": [],
         "validate_unit!@227": [],
-        "validate_unit!@233": [],
+        "validate_unit!@233": [
+          "is_integer"
+        ],
         "validate_unit!@237": []
       },
       "elixir/elixir_stdlib/calendar_naive_datetime.ex": {
         "add@460": [],
-        "add@462": [],
-        "add@466": [],
-        "add@470": [],
-        "add@474": [],
-        "after?@1263": [],
-        "before?@1244": [],
-        "beginning_of_day@1386": [],
-        "compare@1212": [],
-        "convert!@1353": [],
+        "add@462": [
+          "is_integer"
+        ],
+        "add@466": [
+          "is_integer"
+        ],
+        "add@470": [
+          "is_integer"
+        ],
+        "add@474": [
+          "is_integer",
+          "w",
+          "max",
+          "time_unit_to_precision",
+          "to_iso_days",
+          "shift_time_unit",
+          "from_iso_days"
+        ],
+        "after?@1263": [
+          "compare"
+        ],
+        "before?@1244": [
+          "compare"
+        ],
+        "beginning_of_day@1386": [
+          "to_iso_days",
+          "from_iso_days"
+        ],
+        "compare@1212": [
+          "compatible_calendars?",
+          "to_iso_days"
+        ],
+        "convert!@1353": [
+          "convert"
+        ],
         "convert@1290": [],
         "convert@1294": [],
-        "convert@1321": [],
+        "convert@1321": [
+          "compatible_calendars?",
+          "to_iso_days",
+          "from_iso_days"
+        ],
         "diff@541": [],
-        "diff@543": [],
-        "diff@547": [],
-        "diff@551": [],
-        "diff@555": [],
-        "div_rem@1131": [],
-        "end_of_day@1413": [],
-        "from_erl!@1065": [],
+        "diff@543": [
+          "div"
+        ],
+        "diff@547": [
+          "div"
+        ],
+        "diff@551": [
+          "div"
+        ],
+        "diff@555": [
+          "compatible_calendars?",
+          "is_integer",
+          "w",
+          "to_iso_days",
+          "iso_days_to_unit",
+          "convert_time_unit"
+        ],
+        "div_rem@1131": [
+          "div"
+        ],
+        "end_of_day@1413": [
+          "to_iso_days",
+          "from_iso_days",
+          "div"
+        ],
+        "from_erl!@1065": [
+          "from_erl"
+        ],
         "from_erl@1035": [],
-        "from_erl@1037": [],
+        "from_erl@1037": [
+          "new",
+          "convert"
+        ],
         "from_gregorian_seconds@1091": [],
-        "from_gregorian_seconds@1093": [],
-        "from_gregorian_seconds@1112": [],
-        "from_iso8601!@901": [],
-        "from_iso8601@866": [],
+        "from_gregorian_seconds@1093": [
+          "is_integer",
+          "div_rem",
+          "date_from_iso_days"
+        ],
+        "from_gregorian_seconds@1112": [
+          "is_integer",
+          "gregorian_seconds_to_iso_days"
+        ],
+        "from_iso8601!@901": [
+          "from_iso8601"
+        ],
+        "from_iso8601@866": [
+          "parse_naive_datetime",
+          "convert"
+        ],
         "from_iso_days@1449": [],
-        "inspect@1483": [],
+        "inspect@1483": [
+          "suffix"
+        ],
         "local_now@188": [],
-        "local_now@190": [],
-        "local_now@196": [],
+        "local_now@190": [
+          "localtime",
+          "new"
+        ],
+        "local_now@196": [
+          "convert",
+          "s"
+        ],
         "new!@322": [],
-        "new!@333": [],
+        "new!@333": [
+          "new"
+        ],
         "new!@384": [],
-        "new!@386": [],
+        "new!@386": [
+          "new"
+        ],
         "new@257": [],
-        "new@259": [],
+        "new@259": [
+          "is_integer"
+        ],
         "new@264": [],
         "new@353": [],
         "new@355": [],
         "seconds_from_day_fraction@1429": [],
-        "seconds_from_day_fraction@1432": [],
-        "shift@619": [],
+        "seconds_from_day_fraction@1432": [
+          "div"
+        ],
+        "shift@619": [
+          "__duration__!"
+        ],
         "suffix@1506": [],
-        "suffix@1507": [],
+        "suffix@1507": [
+          "inspect"
+        ],
         "to_date@720": [],
-        "to_erl@1003": [],
-        "to_gregorian_seconds@1155": [],
+        "to_erl@1003": [
+          "convert!"
+        ],
+        "to_gregorian_seconds@1155": [
+          "seconds_from_day_fraction"
+        ],
         "to_iso8601@944": [],
-        "to_iso8601@946": [],
-        "to_iso8601@953": [],
-        "to_iso8601_iodata@960": [],
+        "to_iso8601@946": [
+          "to_iso8601_iodata",
+          "iodata_to_binary"
+        ],
+        "to_iso8601@953": [
+          "convert!"
+        ],
+        "to_iso8601_iodata@960": [
+          "date_to_iodata",
+          "time_to_iodata"
+        ],
         "to_iso_days@1436": [],
         "to_string@1466": [],
         "to_string@795": [],
@@ -89424,58 +90416,136 @@
         "utc_now@115": [],
         "utc_now@117": [],
         "utc_now@121": [],
-        "utc_now@145": []
+        "utc_now@145": [
+          "from_unix",
+          "os_time",
+          "convert!"
+        ]
       },
       "elixir/elixir_stdlib/calendar_time.ex": {
         "__duration__!@654": [],
-        "__duration__!@659": [],
+        "__duration__!@659": [
+          "each",
+          "struct!"
+        ],
         "add@565": [],
-        "add@567": [],
-        "add@571": [],
-        "add@575": [],
-        "after?@797": [],
-        "before?@778": [],
+        "add@567": [
+          "is_integer"
+        ],
+        "add@571": [
+          "is_integer"
+        ],
+        "add@575": [
+          "is_integer",
+          "w",
+          "max",
+          "time_unit_to_precision",
+          "shift_time_unit"
+        ],
+        "after?@797": [
+          "compare"
+        ],
+        "before?@778": [
+          "compare"
+        ],
         "compare@723": [],
-        "compare@752": [],
-        "convert!@875": [],
+        "compare@752": [
+          "to_day_fraction"
+        ],
+        "convert!@875": [
+          "convert"
+        ],
         "convert@821": [],
-        "convert@842": [],
+        "convert@842": [
+          "to_day_fraction"
+        ],
         "diff@924": [],
-        "diff@926": [],
-        "diff@930": [],
-        "diff@934": [],
-        "diff@958": [],
-        "from_erl!@438": [],
+        "diff@926": [
+          "div"
+        ],
+        "diff@930": [
+          "div"
+        ],
+        "diff@934": [
+          "convert_time_unit"
+        ],
+        "diff@958": [
+          "to_day_fraction",
+          "iso_days_to_unit"
+        ],
+        "from_erl!@438": [
+          "from_erl"
+        ],
         "from_erl@415": [],
-        "from_erl@417": [],
-        "from_iso8601!@320": [],
-        "from_iso8601@294": [],
-        "from_seconds_after_midnight@470": [],
-        "inspect@1018": [],
-        "new!@216": [],
+        "from_erl@417": [
+          "new",
+          "convert"
+        ],
+        "from_iso8601!@320": [
+          "from_iso8601"
+        ],
+        "from_iso8601@294": [
+          "parse_time",
+          "convert"
+        ],
+        "from_seconds_after_midnight@470": [
+          "is_integer",
+          "mod"
+        ],
+        "inspect@1018": [
+          "suffix"
+        ],
+        "new!@216": [
+          "new"
+        ],
         "new@162": [],
-        "new@164": [],
-        "new@168": [],
-        "shift@638": [],
+        "new@164": [
+          "is_integer"
+        ],
+        "new@168": [
+          "is_integer"
+        ],
+        "shift@638": [
+          "__duration__!"
+        ],
         "suffix@1031": [],
-        "suffix@1032": [],
+        "suffix@1032": [
+          "inspect"
+        ],
         "to_day_fraction@993": [],
-        "to_erl@389": [],
+        "to_erl@389": [
+          "convert!"
+        ],
         "to_iso8601@354": [],
-        "to_iso8601@356": [],
-        "to_iso8601@367": [],
-        "to_seconds_after_midnight@505": [],
+        "to_iso8601@356": [
+          "time_to_string"
+        ],
+        "to_iso8601@367": [
+          "convert!"
+        ],
+        "to_seconds_after_midnight@505": [
+          "to_day_fraction",
+          "iso_days_to_unit"
+        ],
         "to_string@1004": [],
         "to_string@245": [],
         "to_string@247": [],
         "truncate@987": [],
-        "utc_now@106": [],
+        "utc_now@106": [
+          "from_unix",
+          "os_time",
+          "convert!"
+        ],
         "utc_now@80": [],
-        "validate_duration_unit!@664": [],
+        "validate_duration_unit!@664": [
+          "is_integer"
+        ],
         "validate_duration_unit!@669": [],
         "validate_duration_unit!@674": [],
         "validate_duration_unit!@679": [],
-        "validate_duration_unit!@685": [],
+        "validate_duration_unit!@685": [
+          "is_integer"
+        ],
         "validate_duration_unit!@689": []
       },
       "elixir/elixir_stdlib/calendar_time_zone_database.ex": {
@@ -89485,26 +90555,101 @@
         "time_zone_periods_from_wall_datetime@97": []
       },
       "elixir/elixir_stdlib/code_fragment.ex": {
-        "adjust_position@923": [],
+        "adjust_position@923": [
+          "hd"
+        ],
         "adjust_position@928": [],
-        "adjust_position@933": [],
-        "alias_to_cursor_context@495": [],
-        "append_surround_lines@1077": [],
-        "arity_to_cursor_context@306": [],
-        "build_surround@879": [],
-        "call_to_cursor_context@316": [],
-        "check_identifier@426": [],
+        "adjust_position@933": [
+          "move_spaces",
+          "hd",
+          "strip_spaces"
+        ],
+        "alias_to_cursor_context@495": [
+          "strip_spaces",
+          "hd",
+          "nested_alias"
+        ],
+        "append_surround_lines@1077": [
+          "to_charlist",
+          "starts_with_dot?",
+          "ends_as_incomplete",
+          "length",
+          "reduce",
+          "reverse"
+        ],
+        "arity_to_cursor_context@306": [
+          "identifier_to_cursor_context"
+        ],
+        "build_surround@879": [
+          "enum_reverse_at",
+          "reverse",
+          "length"
+        ],
+        "call_to_cursor_context@316": [
+          "strip_spaces",
+          "identifier_to_cursor_context"
+        ],
+        "check_identifier@426": [
+          "rest_identifier"
+        ],
         "check_identifier@429": [],
         "closing?@401": [],
-        "closing?@403": [],
-        "closing?@405": [],
-        "closing_or_call_to_cursor_context@336": [],
-        "codepoint_cursor_context@267": [],
-        "container_cursor_to_quoted@1275": [],
+        "closing?@403": [
+          "hd"
+        ],
+        "closing?@405": [
+          "split_non_identifier",
+          "hd"
+        ],
+        "closing_or_call_to_cursor_context@336": [
+          "closing?",
+          "call_to_cursor_context"
+        ],
+        "codepoint_cursor_context@267": [
+          "strip_spaces",
+          "hd",
+          "unquoted_atom_or_expr",
+          "dot",
+          "call_to_cursor_context",
+          "arity_to_cursor_context",
+          "closing_or_call_to_cursor_context",
+          "identifier_to_cursor_context"
+        ],
+        "container_cursor_to_quoted@1275": [
+          "pop",
+          "get",
+          "take",
+          "tokenize",
+          "to_charlist",
+          "split_while",
+          "elem",
+          "maybe_missing_stab?",
+          "drop_while",
+          "reverse_tokens",
+          "tokens_to_quoted",
+          "put",
+          "reverse",
+          "drop_tokens",
+          "format_error"
+        ],
         "cursor_context@239": [],
-        "cursor_context@241": [],
-        "cursor_context@250": [],
-        "dot@534": [],
+        "cursor_context@241": [
+          "is_binary",
+          "is_list",
+          "last_line",
+          "reverse",
+          "codepoint_cursor_context",
+          "elem"
+        ],
+        "cursor_context@250": [
+          "is_list",
+          "to_charlist"
+        ],
+        "dot@534": [
+          "strip_spaces",
+          "identifier_to_cursor_context",
+          "is_list"
+        ],
         "drop_tokens@1351": [],
         "drop_tokens@1352": [],
         "drop_tokens@1353": [],
@@ -89534,16 +90679,44 @@
         "ends_as_incomplete@1025": [],
         "enum_reverse_at@976": [],
         "enum_reverse_at@977": [],
-        "identifier@422": [],
-        "identifier@423": [],
-        "identifier@424": [],
+        "identifier@422": [
+          "check_identifier"
+        ],
+        "identifier@423": [
+          "check_identifier"
+        ],
+        "identifier@424": [
+          "check_identifier"
+        ],
         "identifier_to_cursor_context@344": [],
         "identifier_to_cursor_context@345": [],
         "identifier_to_cursor_context@346": [],
         "identifier_to_cursor_context@347": [],
-        "identifier_to_cursor_context@349": [],
-        "last_line@979": [],
-        "last_line@988": [],
+        "identifier_to_cursor_context@349": [
+          "identifier",
+          "operator",
+          "alias_to_cursor_context",
+          "reverse",
+          "strip_spaces",
+          "hd",
+          "dot",
+          "closing?"
+        ],
+        "last_line@979": [
+          "is_binary",
+          "split",
+          "reverse",
+          "prepend_cursor_lines",
+          "to_charlist"
+        ],
+        "last_line@988": [
+          "is_list",
+          "replace",
+          "join",
+          "split",
+          "reverse",
+          "prepend_cursor_lines"
+        ],
         "lines@56": [],
         "lines@60": [],
         "lines@63": [],
@@ -89557,26 +90730,92 @@
         "maybe_missing_stab?@1383": [],
         "maybe_missing_stab?@1384": [],
         "maybe_missing_stab?@1385": [],
-        "maybe_operator@845": [],
+        "maybe_operator@845": [
+          "take_operator",
+          "codepoint_cursor_context",
+          "hd",
+          "take_while",
+          "build_surround",
+          "reverse",
+          "length"
+        ],
         "move_spaces@963": [],
         "move_spaces@964": [],
-        "nested_alias@510": [],
+        "nested_alias@510": [
+          "strip_spaces",
+          "identifier",
+          "alias_to_cursor_context",
+          "identifier_to_cursor_context"
+        ],
         "operator@570": [],
         "operator@575": [],
-        "operator@581": [],
-        "operator@591": [],
-        "operator@595": [],
-        "position_surround_context@748": [],
-        "prepend_cursor_lines@999": [],
-        "prepend_surround_lines@1066": [],
+        "operator@581": [
+          "strip_spaces",
+          "match?",
+          "hd"
+        ],
+        "operator@591": [
+          "hd"
+        ],
+        "operator@595": [
+          "tokenize",
+          "tl",
+          "strip_spaces",
+          "unary_op",
+          "binary_op",
+          "match?",
+          "hd",
+          "dot"
+        ],
+        "position_surround_context@748": [
+          "is_integer",
+          "string_reverse_at",
+          "adjust_position",
+          "take_identifier",
+          "maybe_operator",
+          "hd",
+          "strip_spaces",
+          "codepoint_cursor_context",
+          "build_surround"
+        ],
+        "prepend_cursor_lines@999": [
+          "ends_as_incomplete",
+          "to_charlist",
+          "starts_with_dot?",
+          "reverse"
+        ],
+        "prepend_surround_lines@1066": [
+          "ends_as_incomplete",
+          "to_charlist",
+          "starts_with_dot?",
+          "length",
+          "reverse"
+        ],
         "rest_identifier@431": [],
-        "rest_identifier@435": [],
+        "rest_identifier@435": [
+          "tokenize_identifier"
+        ],
         "rest_identifier@444": [],
-        "rest_identifier@450": [],
+        "rest_identifier@450": [
+          "hd",
+          "tokenize"
+        ],
         "rest_identifier@457": [],
-        "rest_identifier@461": [],
-        "rest_identifier@469": [],
-        "reverse_tokens@1338": [],
+        "rest_identifier@461": [
+          "hd",
+          "all?",
+          "tokenize_identifier"
+        ],
+        "rest_identifier@469": [
+          "tokenize_identifier"
+        ],
+        "reverse_tokens@1338": [
+          "map_reduce",
+          "terminator",
+          "length",
+          "to_charlist",
+          "reverse"
+        ],
         "split_at@1062": [],
         "split_at@1063": [],
         "split_at@1064": [],
@@ -89586,26 +90825,68 @@
         "starts_with_dot?@1010": [],
         "starts_with_dot?@1011": [],
         "string_reverse_at@966": [],
-        "string_reverse_at@968": [],
+        "string_reverse_at@968": [
+          "gc",
+          "is_integer",
+          "is_list",
+          "reverse"
+        ],
         "strip_spaces@300": [],
         "strip_spaces@301": [],
         "surround_context@726": [],
-        "surround_context@728": [],
-        "surround_context@744": [],
-        "surround_line@1028": [],
-        "surround_line@1035": [],
-        "surround_lines@1043": [],
+        "surround_context@728": [
+          "is_binary",
+          "is_list",
+          "surround_line",
+          "sum",
+          "position_surround_context",
+          "to_multiline_range"
+        ],
+        "surround_context@744": [
+          "to_charlist"
+        ],
+        "surround_line@1028": [
+          "is_binary",
+          "split",
+          "map",
+          "surround_lines"
+        ],
+        "surround_line@1035": [
+          "is_list",
+          "replace",
+          "join",
+          "split",
+          "surround_lines"
+        ],
+        "surround_lines@1043": [
+          "split_at",
+          "ends_as_incomplete",
+          "to_charlist",
+          "length",
+          "reverse",
+          "append_surround_lines",
+          "prepend_surround_lines"
+        ],
         "take_alias@906": [],
-        "take_alias@909": [],
+        "take_alias@909": [
+          "move_spaces"
+        ],
         "take_identifier@891": [],
         "take_identifier@894": [],
-        "take_identifier@897": [],
+        "take_identifier@897": [
+          "strip_spaces",
+          "take_alias"
+        ],
         "take_operator@918": [],
         "take_operator@919": [],
         "take_operator@920": [],
         "to_multiline_range@1089": [],
-        "to_multiline_range@1091": [],
-        "tokenize_identifier@473": [],
+        "to_multiline_range@1091": [
+          "reduce_while"
+        ],
+        "tokenize_identifier@473": [
+          "tokenize"
+        ],
         "unquoted_atom_or_expr@303": [],
         "unquoted_atom_or_expr@304": []
       }
@@ -89613,15 +90894,31 @@
     "elixir/elixir_tests": {
       "elixir/elixir_tests/agent_test.exs": {
         "identity@12": [],
-        "wait_until_dead@95": []
+        "wait_until_dead@95": [
+          "alive?"
+        ]
       },
       "elixir/elixir_tests/application_test.exs": {
-        "assert_deprecated@58": [],
-        "compile_env!@136": [],
-        "compile_env@125": [],
-        "normalize_app_dir@197": [],
-        "normalize_app_dir@201": [],
-        "trace@118": [],
+        "assert_deprecated@58": [
+          "capture_io"
+        ],
+        "compile_env!@136": [
+          "eval_quoted"
+        ],
+        "compile_env@125": [
+          "eval_quoted"
+        ],
+        "normalize_app_dir@197": [
+          "downcase",
+          "expand"
+        ],
+        "normalize_app_dir@201": [
+          "downcase"
+        ],
+        "trace@118": [
+          "send",
+          "self"
+        ],
         "trace@123": []
       }
     },
@@ -89629,312 +90926,1091 @@
       "elixir/phoenix_framework/channel.ex": {
         "__before_compile__@521": [],
         "__intercepts__@523": [],
-        "__on_definition__@564": [],
+        "__on_definition__@564": [
+          "is_binary",
+          "get_attribute",
+          "write"
+        ],
         "__on_definition__@575": [],
         "__socket__@515": [],
-        "__using__@485": [],
+        "__using__@485": [
+          "get",
+          "child_spec",
+          "start_link",
+          "__socket__"
+        ],
         "assert_joined!@733": [],
         "assert_joined!@737": [],
-        "broadcast!@602": [],
-        "broadcast@594": [],
-        "broadcast_from!@633": [],
-        "broadcast_from@623": [],
+        "broadcast!@602": [
+          "assert_joined!"
+        ],
+        "broadcast@594": [
+          "assert_joined!"
+        ],
+        "broadcast_from!@633": [
+          "assert_joined!"
+        ],
+        "broadcast_from@623": [
+          "assert_joined!"
+        ],
         "child_spec@500": [],
         "intercept@557": [],
-        "push@663": [],
-        "reply@709": [],
+        "push@663": [
+          "assert_joined!"
+        ],
+        "reply@709": [
+          "is_atom"
+        ],
         "reply@713": [],
-        "socket_ref@723": [],
+        "socket_ref@723": [
+          "is_nil"
+        ],
         "socket_ref@727": [],
         "start_link@509": []
       },
       "elixir/phoenix_framework/channel_server.ex": {
-        "broadcast!@193": [],
-        "broadcast@176": [],
-        "broadcast_from!@227": [],
-        "broadcast_from@210": [],
-        "channel_join@437": [],
-        "close@78": [],
-        "code_change@414": [],
+        "broadcast!@193": [
+          "is_binary"
+        ],
+        "broadcast@176": [
+          "is_binary"
+        ],
+        "broadcast_from!@227": [
+          "is_binary"
+        ],
+        "broadcast_from@210": [
+          "is_binary"
+        ],
+        "channel_join@437": [
+          "init_join"
+        ],
+        "close@78": [
+          "cast",
+          "monitor",
+          "exit"
+        ],
+        "code_change@414": [
+          "function_exported?"
+        ],
         "dispatch@166": [],
-        "fastlane@137": [],
+        "fastlane@137": [
+          "iodata_to_binary",
+          "error"
+        ],
         "handle_call@305": [],
-        "handle_call@310": [],
+        "handle_call@310": [
+          "handle_result"
+        ],
         "handle_cast@317": [],
-        "handle_cast@322": [],
-        "handle_in@550": [],
-        "handle_in@555": [],
-        "handle_in@560": [],
-        "handle_info@329": [],
-        "handle_info@353": [],
-        "handle_info@357": [],
-        "handle_info@369": [],
-        "handle_info@377": [],
+        "handle_cast@322": [
+          "handle_result"
+        ],
+        "handle_in@550": [
+          "handle_reply",
+          "put_in"
+        ],
+        "handle_in@555": [
+          "handle_reply",
+          "handle_result"
+        ],
+        "handle_in@560": [
+          "handle_result"
+        ],
+        "handle_info@329": [
+          "demonitor",
+          "put",
+          "self",
+          "merge",
+          "monotonic_time",
+          "channel_join",
+          "elem",
+          "execute",
+          "reply"
+        ],
+        "handle_info@353": [
+          "handle_in",
+          "put_in"
+        ],
+        "handle_info@357": [
+          "monotonic_time",
+          "put_in",
+          "execute",
+          "handle_in"
+        ],
+        "handle_info@369": [
+          "send"
+        ],
+        "handle_info@377": [
+          "handle_result"
+        ],
         "handle_info@389": [],
         "handle_info@393": [],
         "handle_info@397": [],
-        "handle_info@402": [],
-        "handle_reply@564": [],
-        "handle_reply@575": [],
+        "handle_info@402": [
+          "function_exported?",
+          "handle_result",
+          "warn_unexpected_msg"
+        ],
+        "handle_reply@564": [
+          "is_atom",
+          "reply"
+        ],
+        "handle_reply@575": [
+          "is_atom"
+        ],
         "handle_reply@579": [],
-        "handle_result@488": [],
+        "handle_result@488": [
+          "send_socket_close"
+        ],
         "handle_result@499": [],
         "handle_result@503": [],
-        "handle_result@508": [],
-        "handle_result@512": [],
+        "handle_result@508": [
+          "put_in"
+        ],
+        "handle_result@512": [
+          "put_in"
+        ],
         "handle_result@516": [],
         "handle_result@532": [],
-        "init@300": [],
-        "init_join@461": [],
-        "join@19": [],
-        "local_broadcast@244": [],
-        "local_broadcast_from@261": [],
-        "push@278": [],
-        "reply@290": [],
-        "send@104": [],
+        "init@300": [
+          "monitor"
+        ],
+        "init_join@461": [
+          "monitor",
+          "subscribe"
+        ],
+        "join@19": [
+          "merge",
+          "get",
+          "make_ref",
+          "self",
+          "send",
+          "monitor",
+          "demonitor",
+          "error",
+          "format_exit"
+        ],
+        "local_broadcast@244": [
+          "is_binary"
+        ],
+        "local_broadcast_from@261": [
+          "is_binary"
+        ],
+        "push@278": [
+          "is_binary",
+          "send"
+        ],
+        "reply@290": [
+          "is_binary",
+          "send"
+        ],
+        "send@104": [
+          "fastlane",
+          "put"
+        ],
         "send@132": [],
-        "send_socket_close@544": [],
-        "socket@68": [],
-        "terminate@423": [],
+        "send_socket_close@544": [
+          "send",
+          "self"
+        ],
+        "socket@68": [
+          "call"
+        ],
+        "terminate@423": [
+          "function_exported?"
+        ],
         "terminate@431": [],
-        "warn_unexpected_msg@596": []
+        "warn_unexpected_msg@596": [
+          "info",
+          "self",
+          "warning_msg"
+        ]
       },
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": {
-        "handle_call@34": [],
-        "handle_info@43": [],
+        "handle_call@34": [
+          "purge_modules"
+        ],
+        "handle_info@43": [
+          "pid",
+          "update_in",
+          "new",
+          "into"
+        ],
         "handle_info@62": [],
         "init@29": [],
-        "purge@24": [],
-        "purge_modules@66": [],
+        "purge@24": [
+          "call"
+        ],
+        "purge_modules@66": [
+          "purge",
+          "delete"
+        ],
         "start_link@9": [],
-        "started?@14": []
+        "started?@14": [
+          "whereis"
+        ]
       },
       "elixir/phoenix_framework/code_reloader_proxy.ex": {
         "diagnostic_to_chars@61": [],
-        "diagnostic_to_chars@65": [],
+        "diagnostic_to_chars@65": [
+          "is_binary"
+        ],
         "diagnostic_to_chars@69": [],
-        "diagnostics@11": [],
-        "handle_call@29": [],
-        "handle_cast@25": [],
-        "handle_info@33": [],
+        "diagnostics@11": [
+          "cast"
+        ],
+        "handle_call@29": [
+          "reverse"
+        ],
+        "handle_cast@25": [
+          "map",
+          "reverse"
+        ],
+        "handle_info@33": [
+          "put_chars",
+          "apply",
+          "send",
+          "group_leader"
+        ],
         "init@21": [],
         "position@73": [],
-        "position@74": [],
+        "position@74": [
+          "is_integer"
+        ],
         "position@75": [],
-        "put_chars@56": [],
+        "put_chars@56": [
+          "send",
+          "group_leader"
+        ],
         "start@7": [],
-        "stop@15": []
+        "stop@15": [
+          "call"
+        ]
       },
       "elixir/phoenix_framework/code_reloader_server.ex": {
         "all_waiting@227": [],
-        "can_symlink?@191": [],
-        "check_symlinks@13": [],
-        "default_reloadable_apps@174": [],
-        "file_md5@80": [],
-        "handle_call@111": [],
-        "handle_call@87": [],
-        "handle_cast@165": [],
+        "can_symlink?@191": [
+          "build_path",
+          "join",
+          "dirname",
+          "ln_s",
+          "rm_rf"
+        ],
+        "check_symlinks@13": [
+          "call"
+        ],
+        "default_reloadable_apps@174": [
+          "umbrella?",
+          "map",
+          "cached",
+          "config"
+        ],
+        "file_md5@80": [
+          "read",
+          "md5"
+        ],
+        "handle_call@111": [
+          "default_reloadable_apps",
+          "get",
+          "all_waiting",
+          "with_build_lock",
+          "started?",
+          "purge",
+          "warn_missing_mix_listener",
+          "load_backup",
+          "proxy_io",
+          "ensure_loaded",
+          "mix_compile",
+          "puts",
+          "format",
+          "timestamp",
+          "write_backup",
+          "iodata_to_binary",
+          "each",
+          "reply"
+        ],
+        "handle_call@87": [
+          "umbrella?",
+          "dir?",
+          "read_link",
+          "can_symlink?",
+          "rm_rf",
+          "build_structure",
+          "warning",
+          "os_symlink",
+          "type"
+        ],
+        "handle_cast@165": [
+          "send"
+        ],
         "handle_info@170": [],
-        "init@34": [],
-        "load_backup@209": [],
-        "maybe_compile_protocols@272": [],
+        "init@34": [
+          "mix_available?",
+          "config",
+          "build_path",
+          "config_files",
+          "starts_with?",
+          "file_md5",
+          "timestamp"
+        ],
+        "load_backup@209": [
+          "which",
+          "read_backup"
+        ],
+        "maybe_compile_protocols@272": [
+          "reenable",
+          "run"
+        ],
         "maybe_compile_protocols@283": [],
-        "maybe_purge_consolidated_modules@262": [],
+        "maybe_purge_consolidated_modules@262": [
+          "prepend_path",
+          "purge_modules"
+        ],
         "maybe_purge_consolidated_modules@282": [],
-        "mix_available?@76": [],
-        "mix_compile@286": [],
+        "mix_available?@76": [
+          "ensure_loaded?",
+          "whereis"
+        ],
+        "mix_compile@286": [
+          "config",
+          "consolidation_path",
+          "filter",
+          "stale?",
+          "file_md5",
+          "map",
+          "raise_if_config_files_changed",
+          "mix_compile_deps",
+          "cached",
+          "mix_compile_project",
+          "maybe_purge_consolidated_modules"
+        ],
         "mix_compile@330": [],
-        "mix_compile@397": [],
-        "mix_compile_deps@337": [],
+        "mix_compile@397": [
+          "compilers",
+          "reenable",
+          "build_structure",
+          "with_logger_app",
+          "run_compilers",
+          "diagnostics",
+          "group_leader",
+          "exit",
+          "maybe_compile_protocols"
+        ],
+        "mix_compile_deps@337": [
+          "in_dependency",
+          "mix_compile_unless_stale_config"
+        ],
         "mix_compile_project@353": [],
-        "mix_compile_project@355": [],
-        "mix_compile_unless_stale_config@369": [],
-        "normalize@497": [],
+        "mix_compile_project@355": [
+          "mix_compile_unless_stale_config"
+        ],
+        "mix_compile_unless_stale_config@369": [
+          "manifests",
+          "config",
+          "stale?",
+          "purge_modules",
+          "join",
+          "app_path",
+          "mix_compile"
+        ],
+        "normalize@497": [
+          "is_list",
+          "shell"
+        ],
         "os_symlink@182": [],
         "os_symlink@188": [],
-        "proxy_io@462": [],
-        "purge_module@457": [],
-        "purge_modules@444": [],
+        "proxy_io@462": [
+          "group_leader",
+          "start",
+          "self",
+          "stop",
+          "exit"
+        ],
+        "purge_module@457": [
+          "purge",
+          "delete"
+        ],
+        "purge_modules@444": [
+          "ls",
+          "split",
+          "to_atom",
+          "purge_module"
+        ],
         "raise_if_config_files_changed@381": [],
         "raise_if_config_files_changed@385": [],
-        "read_backup@215": [],
+        "read_backup@215": [
+          "is_list",
+          "read"
+        ],
         "read_backup@222": [],
-        "reload!@17": [],
-        "run_compiler@492": [],
+        "reload!@17": [
+          "call"
+        ],
+        "run_compiler@492": [
+          "normalize",
+          "run",
+          "reduce",
+          "pop_after_compiler"
+        ],
         "run_compilers@477": [],
-        "run_compilers@481": [],
+        "run_compilers@481": [
+          "run_compiler"
+        ],
         "start_link@9": [],
-        "sync@21": [],
-        "timestamp@442": [],
-        "warn_missing_mix_listener@236": [],
+        "sync@21": [
+          "whereis",
+          "monitor",
+          "cast",
+          "self"
+        ],
+        "timestamp@442": [
+          "system_time"
+        ],
+        "warn_missing_mix_listener@236": [
+          "get",
+          "warn"
+        ],
         "warn_missing_mix_listener@254": [],
         "with_build_lock@532": [],
         "with_build_lock@534": [],
-        "with_logger_app@518": [],
-        "write_backup@224": [],
+        "with_logger_app@518": [
+          "fetch!",
+          "get_env",
+          "configure"
+        ],
+        "write_backup@224": [
+          "write!"
+        ],
         "write_backup@225": []
       },
       "elixir/phoenix_framework/config.ex": {
-        "cache@47": [],
-        "clear_cache@79": [],
-        "config_change@125": [],
-        "fetch_config@95": [],
-        "from_env@89": [],
-        "handle_call@139": [],
-        "handle_call@144": [],
-        "init@132": [],
+        "cache@47": [
+          "lookup",
+          "info",
+          "insert"
+        ],
+        "clear_cache@79": [
+          "match_delete"
+        ],
+        "config_change@125": [
+          "lookup_element",
+          "call"
+        ],
+        "fetch_config@95": [
+          "fetch_env"
+        ],
+        "from_env@89": [
+          "fetch_config",
+          "merge"
+        ],
+        "handle_call@139": [
+          "insert"
+        ],
+        "handle_call@144": [
+          "update",
+          "clear_cache"
+        ],
+        "init@132": [
+          "new",
+          "update",
+          "insert",
+          "self"
+        ],
         "merge@107": [],
-        "merger@109": [],
-        "permanent@31": [],
-        "put@22": [],
-        "start_link@14": [],
-        "update@159": []
+        "merger@109": [
+          "keyword?",
+          "merge"
+        ],
+        "permanent@31": [
+          "lookup_element",
+          "call"
+        ],
+        "put@22": [
+          "insert"
+        ],
+        "start_link@14": [
+          "keys"
+        ],
+        "update@159": [
+          "select",
+          "map",
+          "each",
+          "insert",
+          "clear_cache"
+        ]
       },
       "elixir/phoenix_framework/controller_pipeline.ex": {
-        "__action_fallback__@39": [],
-        "__before_compile__@75": [],
-        "__catch__@144": [],
+        "__action_fallback__@39": [
+          "expand",
+          "validate_fallback",
+          "get_attribute"
+        ],
+        "__before_compile__@75": [
+          "get_attribute",
+          "compile",
+          "plug_init_mode",
+          "build_fallback",
+          "action",
+          "var!",
+          "__catch__",
+          "phoenix_controller_pipeline"
+        ],
+        "__catch__@144": [
+          "length"
+        ],
         "__catch__@155": [],
-        "__using__@5": [],
-        "action@30": [],
-        "action@93": [],
-        "build_fallback@121": [],
-        "build_fallback@125": [],
-        "build_fallback@134": [],
-        "call@20": [],
+        "__using__@5": [
+          "register_attribute",
+          "init",
+          "call",
+          "is_atom",
+          "merge_private",
+          "phoenix_controller_pipeline",
+          "action",
+          "apply"
+        ],
+        "action@30": [
+          "apply"
+        ],
+        "action@93": [
+          "var!",
+          "__catch__"
+        ],
+        "build_fallback@121": [
+          "var!"
+        ],
+        "build_fallback@125": [
+          "binding",
+          "var!"
+        ],
+        "build_fallback@134": [
+          "var!"
+        ],
+        "call@20": [
+          "is_atom",
+          "merge_private",
+          "phoenix_controller_pipeline"
+        ],
         "escape_guards@205": [],
         "escape_guards@209": [],
         "escape_guards@212": [],
-        "escape_guards@215": [],
+        "escape_guards@215": [
+          "map"
+        ],
         "escape_guards@218": [],
-        "expand_alias@200": [],
+        "expand_alias@200": [
+          "expand"
+        ],
         "expand_alias@203": [],
         "init@17": [],
-        "phoenix_controller_pipeline@109": [],
+        "phoenix_controller_pipeline@109": [
+          "var!"
+        ],
         "plug@162": [],
         "plug@164": [],
         "plug@166": [],
         "plug@172": [],
         "plug@174": [],
         "plug@176": [],
-        "plug@178": [],
-        "validate_fallback@51": []
+        "plug@178": [
+          "plug_init_mode",
+          "expand_alias",
+          "quoted_literal?",
+          "prewalk",
+          "escape_guards"
+        ],
+        "validate_fallback@51": [
+          "is_atom",
+          "to_charlist"
+        ]
       },
       "elixir/phoenix_framework/debug.ex": {
-        "channel_process?@87": [],
+        "channel_process?@87": [
+          "is_list",
+          "info",
+          "is_nil",
+          "keyfind",
+          "is_atom",
+          "is_binary"
+        ],
         "keyfind@44": [],
-        "list_channels@127": [],
-        "list_sockets@37": [],
-        "socket@161": [],
-        "socket_process?@77": [],
-        "socket_process_dict@51": []
+        "list_channels@127": [
+          "make_ref",
+          "alive?",
+          "socket_process?",
+          "send",
+          "self"
+        ],
+        "list_sockets@37": [
+          "list",
+          "socket_process_dict",
+          "is_nil",
+          "keyfind"
+        ],
+        "socket@161": [
+          "channel_process?"
+        ],
+        "socket_process?@77": [
+          "is_nil",
+          "socket_process_dict"
+        ],
+        "socket_process_dict@51": [
+          "is_list",
+          "info",
+          "is_nil",
+          "keyfind",
+          "is_atom",
+          "is_binary"
+        ]
       },
       "elixir/phoenix_framework/digester.ex": {
         "absolute_digested_url@314": [],
         "absolute_digested_url@317": [],
-        "absolute_digested_url@320": [],
-        "build_digest@144": [],
-        "clean@335": [],
-        "clean_all@356": [],
-        "compile@20": [],
-        "compiled_file?@157": [],
-        "compressed_extensions@165": [],
-        "digest_javascript_asset_references@260": [],
-        "digest_javascript_map_asset_references@268": [],
-        "digest_stylesheet_asset_references@244": [],
-        "digested_contents@230": [],
-        "digested_url@276": [],
-        "digested_url@283": [],
-        "files_to_clean@376": [],
-        "filter_files@40": [],
-        "fixup_sourcemap@60": [],
-        "fixup_sourcemaps@48": [],
-        "generate_digests@134": [],
-        "generate_latest@72": [],
-        "group_by_logical_path@393": [],
-        "load_compile_digests@82": [],
-        "load_manifest@87": [],
+        "absolute_digested_url@320": [
+          "dirname",
+          "join",
+          "basename"
+        ],
+        "build_digest@144": [
+          "manifest_join",
+          "now",
+          "encode64",
+          "hash"
+        ],
+        "clean@335": [
+          "now",
+          "exists?",
+          "load_manifest",
+          "files_to_clean",
+          "remove_files",
+          "write_manifest",
+          "drop"
+        ],
+        "clean_all@356": [
+          "exists?",
+          "load_manifest",
+          "group_by_logical_path",
+          "keys",
+          "map",
+          "remove_files",
+          "remove_compressed_files",
+          "remove_manifest"
+        ],
+        "compile@20": [
+          "exists?",
+          "mkdir_p!",
+          "filter_files",
+          "fixup_sourcemaps",
+          "generate_latest",
+          "load_compile_digests",
+          "map",
+          "save_manifest",
+          "async_stream",
+          "run"
+        ],
+        "compiled_file?@157": [
+          "match?",
+          "basename",
+          "extname",
+          "compressed_extensions"
+        ],
+        "compressed_extensions@165": [
+          "fetch_env!",
+          "flat_map",
+          "file_extensions"
+        ],
+        "digest_javascript_asset_references@260": [
+          "replace",
+          "digested_url"
+        ],
+        "digest_javascript_map_asset_references@268": [
+          "replace",
+          "digested_url"
+        ],
+        "digest_stylesheet_asset_references@244": [
+          "replace",
+          "run",
+          "digested_url"
+        ],
+        "digested_contents@230": [
+          "extname",
+          "digest_stylesheet_asset_references",
+          "digest_javascript_asset_references",
+          "digest_javascript_map_asset_references"
+        ],
+        "digested_url@276": [
+          "fetch",
+          "relative_digested_path"
+        ],
+        "digested_url@283": [
+          "parse",
+          "join",
+          "expand",
+          "relative_to_cwd",
+          "fetch",
+          "absolute_digested_url"
+        ],
+        "files_to_clean@376": [
+          "drop",
+          "values",
+          "group_by_logical_path",
+          "versions_to_clean"
+        ],
+        "filter_files@40": [
+          "join",
+          "wildcard",
+          "filter",
+          "dir?",
+          "compiled_file?",
+          "map"
+        ],
+        "fixup_sourcemap@60": [
+          "rootname",
+          "find"
+        ],
+        "fixup_sourcemaps@48": [
+          "is_list",
+          "map"
+        ],
+        "generate_digests@134": [
+          "new",
+          "manifest_join",
+          "build_digest"
+        ],
+        "generate_latest@72": [
+          "new",
+          "manifest_join"
+        ],
+        "group_by_logical_path@393": [
+          "group_by"
+        ],
+        "load_compile_digests@82": [
+          "load_manifest"
+        ],
+        "load_manifest@87": [
+          "join",
+          "exists?",
+          "read!",
+          "json_library",
+          "migrate_manifest"
+        ],
         "manifest_join@154": [],
-        "manifest_join@155": [],
-        "map_file@170": [],
-        "maybe_fixup_sourcemap@52": [],
+        "manifest_join@155": [
+          "join"
+        ],
+        "map_file@170": [
+          "stat!",
+          "read!",
+          "basename",
+          "rootname",
+          "extname",
+          "encode16",
+          "md5",
+          "relative_to",
+          "dirname"
+        ],
+        "maybe_fixup_sourcemap@52": [
+          "extname",
+          "fixup_sourcemap"
+        ],
         "migrate_manifest@100": [],
         "migrate_manifest@101": [],
-        "now@9": [],
+        "now@9": [
+          "datetime_to_gregorian_seconds",
+          "universal_time"
+        ],
         "relative_digested_path@305": [],
         "relative_digested_path@308": [],
         "relative_digested_path@311": [],
-        "remove_compressed_file@411": [],
-        "remove_compressed_files@407": [],
-        "remove_files@397": [],
-        "remove_manifest@130": [],
-        "save_manifest@103": [],
-        "versions_to_clean@384": [],
-        "write_manifest@115": [],
-        "write_to_disk@191": []
+        "remove_compressed_file@411": [
+          "compressed_extensions",
+          "map",
+          "join",
+          "each"
+        ],
+        "remove_compressed_files@407": [
+          "remove_compressed_file"
+        ],
+        "remove_files@397": [
+          "join",
+          "rm",
+          "remove_compressed_file"
+        ],
+        "remove_manifest@130": [
+          "rm",
+          "join"
+        ],
+        "save_manifest@103": [
+          "filter",
+          "exists?",
+          "join",
+          "new",
+          "merge",
+          "generate_digests",
+          "write_manifest"
+        ],
+        "versions_to_clean@384": [
+          "map",
+          "put",
+          "sort_by",
+          "with_index",
+          "filter"
+        ],
+        "write_manifest@115": [
+          "json_library",
+          "write!",
+          "join"
+        ],
+        "write_to_disk@191": [
+          "join",
+          "mkdir_p!",
+          "fetch_env!",
+          "each",
+          "write!"
+        ]
       },
       "elixir/phoenix_framework/digester_gzip.ex": {
-        "compress_file@7": [],
+        "compress_file@7": [
+          "extname",
+          "fetch_env!",
+          "gzip"
+        ],
         "file_extensions@15": []
       },
       "elixir/phoenix_framework/endpoint.ex": {
-        "__before_compile__@651": [],
-        "__force_ssl__@644": [],
-        "__sockets__@700": [],
-        "__using__@408": [],
-        "broadcast!@459": [],
-        "broadcast@455": [],
-        "broadcast_from!@451": [],
-        "broadcast_from@447": [],
-        "call@668": [],
+        "__before_compile__@651": [
+          "get_attribute",
+          "socket_paths",
+          "do_socket_dispatch",
+          "halt",
+          "escape",
+          "call",
+          "script_name",
+          "config",
+          "put_private",
+          "__catch__",
+          "socket_dispatch"
+        ],
+        "__force_ssl__@644": [
+          "put_new"
+        ],
+        "__sockets__@700": [
+          "escape"
+        ],
+        "__using__@408": [
+          "config",
+          "pubsub",
+          "plug",
+          "server"
+        ],
+        "broadcast!@459": [
+          "pubsub_server!"
+        ],
+        "broadcast@455": [
+          "pubsub_server!"
+        ],
+        "broadcast_from!@451": [
+          "pubsub_server!"
+        ],
+        "broadcast_from@447": [
+          "pubsub_server!"
+        ],
+        "call@668": [
+          "script_name",
+          "config",
+          "put_private",
+          "__catch__"
+        ],
         "child_spec@526": [],
-        "config@419": [],
-        "config@548": [],
+        "config@419": [
+          "var!",
+          "compile_env"
+        ],
+        "config@548": [
+          "lookup"
+        ],
         "config_change@558": [],
-        "do_socket_dispatch@658": [],
+        "do_socket_dispatch@658": [
+          "halt",
+          "escape"
+        ],
         "do_socket_dispatch@705": [],
-        "host@594": [],
+        "host@594": [
+          "persistent!"
+        ],
         "instrument@1125": [],
-        "local_broadcast@463": [],
-        "local_broadcast_from@467": [],
-        "maybe_validate_keys@828": [],
+        "local_broadcast@463": [
+          "pubsub_server!"
+        ],
+        "local_broadcast_from@467": [
+          "pubsub_server!"
+        ],
+        "maybe_validate_keys@828": [
+          "is_list",
+          "validate!"
+        ],
         "maybe_validate_keys@829": [],
-        "path@599": [],
-        "persistent!@562": [],
-        "plug@485": [],
-        "pubsub@437": [],
-        "pubsub_server!@471": [],
+        "path@599": [
+          "persistent!"
+        ],
+        "persistent!@562": [
+          "get"
+        ],
+        "plug@485": [
+          "plug_init_mode",
+          "register_attribute",
+          "__force_ssl__",
+          "var!"
+        ],
+        "pubsub@437": [
+          "subscribe",
+          "is_binary",
+          "pubsub_server!",
+          "unsubscribe",
+          "broadcast_from",
+          "broadcast_from!",
+          "broadcast",
+          "broadcast!",
+          "local_broadcast",
+          "local_broadcast_from",
+          "config",
+          "get_env"
+        ],
+        "pubsub_server!@471": [
+          "config",
+          "get_env"
+        ],
         "put_socket_opts@781": [],
-        "put_socket_opts@783": [],
-        "script_name@604": [],
-        "server?@1141": [],
-        "server@520": [],
-        "server_info@639": [],
-        "socket@1115": [],
-        "socket_dispatch@703": [],
-        "socket_path@799": [],
-        "socket_paths@709": [],
+        "put_socket_opts@783": [
+          "put",
+          "fetch",
+          "is_integer"
+        ],
+        "script_name@604": [
+          "persistent!"
+        ],
+        "server?@1141": [
+          "is_atom"
+        ],
+        "server@520": [
+          "child_spec",
+          "start_link",
+          "config",
+          "lookup",
+          "config_change",
+          "persistent!",
+          "get",
+          "path",
+          "static_path",
+          "split",
+          "elem",
+          "static_lookup",
+          "static_integrity",
+          "cache",
+          "server_info"
+        ],
+        "server_info@639": [
+          "config"
+        ],
+        "socket@1115": [
+          "expand"
+        ],
+        "socket_dispatch@703": [
+          "do_socket_dispatch"
+        ],
+        "socket_path@799": [
+          "fetch!",
+          "split",
+          "join",
+          "build_path_match",
+          "to_string",
+          "match?",
+          "var"
+        ],
+        "socket_paths@709": [
+          "get",
+          "maybe_validate_keys",
+          "put_socket_opts",
+          "load_config",
+          "socket_path"
+        ],
         "start_link@539": [],
-        "static_integrity@622": [],
-        "static_lookup@628": [],
-        "static_path@609": [],
-        "static_url@580": [],
-        "struct_url@589": [],
-        "subscribe@439": [],
-        "unsubscribe@443": [],
-        "url@572": []
+        "static_integrity@622": [
+          "elem",
+          "static_lookup"
+        ],
+        "static_lookup@628": [
+          "cache"
+        ],
+        "static_path@609": [
+          "persistent!",
+          "split",
+          "elem",
+          "static_lookup"
+        ],
+        "static_url@580": [
+          "persistent!"
+        ],
+        "struct_url@589": [
+          "persistent!"
+        ],
+        "subscribe@439": [
+          "is_binary",
+          "pubsub_server!"
+        ],
+        "unsubscribe@443": [
+          "pubsub_server!"
+        ],
+        "url@572": [
+          "persistent!"
+        ]
       },
       "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": {
-        "bound_address@124": [],
-        "child_spec@78": [],
-        "child_specs@52": [],
+        "bound_address@124": [
+          "get_addr"
+        ],
+        "child_spec@78": [
+          "ensure_all_started",
+          "make_ref",
+          "update_in"
+        ],
+        "child_specs@52": [
+          "fetch!",
+          "get_value",
+          "error",
+          "delete",
+          "port_to_integer",
+          "child_spec",
+          "unzip",
+          "get",
+          "put_new"
+        ],
         "info@119": [],
-        "make_ref@152": [],
-        "port_to_integer@137": [],
-        "port_to_integer@138": [],
-        "port_to_integer@139": [],
-        "server_info@141": [],
-        "start_link@98": []
+        "make_ref@152": [
+          "concat",
+          "to_string",
+          "upcase"
+        ],
+        "port_to_integer@137": [
+          "get_env"
+        ],
+        "port_to_integer@138": [
+          "is_binary",
+          "to_integer"
+        ],
+        "port_to_integer@139": [
+          "is_integer"
+        ],
+        "server_info@141": [
+          "make_ref",
+          "get_addr",
+          "message"
+        ],
+        "start_link@98": [
+          "apply",
+          "info",
+          "error"
+        ]
       }
     },
     "embedded_python/meow_turtle": {
@@ -143239,6 +145315,7 @@
           "then",
           "resolve",
           "reject",
+          "blessed",
           "can",
           "_defer"
         ],
@@ -143558,6 +145635,7 @@
           "sec_websocket_protocol",
           "undef",
           "defined",
+          "first",
           "res"
         ]
       }
@@ -143821,7 +145899,6 @@
           "untaint_var",
           "length",
           "is_utf8",
-          "UNIVERSAL",
           "can",
           "warn",
           "utf8_mode",

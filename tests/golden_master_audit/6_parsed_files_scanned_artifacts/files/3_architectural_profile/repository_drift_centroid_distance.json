@@ -1558,44 +1558,44 @@
       "elixir/SOURCES.md": 0.0
     },
     "elixir/elixir_stdlib": {
-      "elixir/elixir_stdlib/access.ex": 6.266,
+      "elixir/elixir_stdlib/access.ex": 6.245,
       "elixir/elixir_stdlib/agent.ex": 5.963,
-      "elixir/elixir_stdlib/agent_server.ex": 7.04,
-      "elixir/elixir_stdlib/application.ex": 6.528,
+      "elixir/elixir_stdlib/agent_server.ex": 6.988,
+      "elixir/elixir_stdlib/application.ex": 6.512,
       "elixir/elixir_stdlib/atom.ex": 6.609,
-      "elixir/elixir_stdlib/base.ex": 6.213,
+      "elixir/elixir_stdlib/base.ex": 6.202,
       "elixir/elixir_stdlib/behaviour.ex": 5.945,
       "elixir/elixir_stdlib/bitwise.ex": 5.981,
-      "elixir/elixir_stdlib/calendar.ex": 6.11,
-      "elixir/elixir_stdlib/calendar_date.ex": 6.484,
-      "elixir/elixir_stdlib/calendar_date_range.ex": 6.057,
-      "elixir/elixir_stdlib/calendar_duration.ex": 5.774,
-      "elixir/elixir_stdlib/calendar_naive_datetime.ex": 6.441,
+      "elixir/elixir_stdlib/calendar.ex": 6.077,
+      "elixir/elixir_stdlib/calendar_date.ex": 6.467,
+      "elixir/elixir_stdlib/calendar_date_range.ex": 6.018,
+      "elixir/elixir_stdlib/calendar_duration.ex": 5.757,
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": 6.428,
       "elixir/elixir_stdlib/calendar_time.ex": 6.604,
       "elixir/elixir_stdlib/calendar_time_zone_database.ex": 7.051,
-      "elixir/elixir_stdlib/code_fragment.ex": 6.359
+      "elixir/elixir_stdlib/code_fragment.ex": 6.322
     },
     "elixir/elixir_tests": {
       "elixir/elixir_tests/access_test.exs": 5.131,
       "elixir/elixir_tests/agent_test.exs": 7.648,
-      "elixir/elixir_tests/application_test.exs": 8.357,
+      "elixir/elixir_tests/application_test.exs": 8.332,
       "elixir/elixir_tests/atom_test.exs": 5.271
     },
     "elixir/phoenix_framework": {
       "elixir/phoenix_framework/LICENSE.md": 0.0,
       "elixir/phoenix_framework/channel.ex": 6.085,
-      "elixir/phoenix_framework/channel_server.ex": 6.649,
+      "elixir/phoenix_framework/channel_server.ex": 6.593,
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": 7.239,
-      "elixir/phoenix_framework/code_reloader_proxy.ex": 7.437,
-      "elixir/phoenix_framework/code_reloader_server.ex": 5.688,
-      "elixir/phoenix_framework/config.ex": 6.401,
-      "elixir/phoenix_framework/controller_pipeline.ex": 6.774,
-      "elixir/phoenix_framework/debug.ex": 6.394,
-      "elixir/phoenix_framework/digester.ex": 6.801,
+      "elixir/phoenix_framework/code_reloader_proxy.ex": 7.373,
+      "elixir/phoenix_framework/code_reloader_server.ex": 5.601,
+      "elixir/phoenix_framework/config.ex": 6.315,
+      "elixir/phoenix_framework/controller_pipeline.ex": 6.717,
+      "elixir/phoenix_framework/debug.ex": 6.322,
+      "elixir/phoenix_framework/digester.ex": 6.729,
       "elixir/phoenix_framework/digester_compressor.ex": 4.043,
-      "elixir/phoenix_framework/digester_gzip.ex": 6.315,
-      "elixir/phoenix_framework/endpoint.ex": 6.506,
-      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": 5.846
+      "elixir/phoenix_framework/digester_gzip.ex": 6.247,
+      "elixir/phoenix_framework/endpoint.ex": 6.465,
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": 5.764
     },
     "embedded_python": {
       "embedded_python/SOURCES.md": 0.0
@@ -3236,39 +3236,39 @@
     },
     "perl/ack3_tests": {
       "perl/ack3_tests/LICENSE.md": 0.0,
-      "perl/ack3_tests/file-permission.t": 6.854
+      "perl/ack3_tests/file-permission.t": 6.783
     },
     "perl/bugzilla": {
-      "perl/bugzilla/Auth.pm": 6.576,
-      "perl/bugzilla/Bug.pm": 6.924,
-      "perl/bugzilla/CGI.pm": 6.276,
+      "perl/bugzilla/Auth.pm": 6.586,
+      "perl/bugzilla/Bug.pm": 6.925,
+      "perl/bugzilla/CGI.pm": 6.284,
       "perl/bugzilla/DB.pm": 5.038,
-      "perl/bugzilla/Requirements.pm": 6.256
+      "perl/bugzilla/Requirements.pm": 6.262
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 7.169,
+      "perl/exiftool/ExifTool.pm": 7.17,
       "perl/exiftool/META.json": 1.997,
       "perl/exiftool/Makefile.PL": 1.683,
       "perl/exiftool/README": 0.0,
-      "perl/exiftool/RandomAccess.pm": 6.892,
-      "perl/exiftool/exiftool": 7.269
+      "perl/exiftool/RandomAccess.pm": 6.906,
+      "perl/exiftool/exiftool": 7.27
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 5.718,
-      "perl/mojo/Makefile.PL": 2.766,
+      "perl/mojo/Makefile.PL": 2.705,
       "perl/mojo/Promise.pm": 7.09,
       "perl/mojo/Template.pm": 8.552,
       "perl/mojo/WebSocket.pm": 6.971
     },
     "perl/spamassassin": {
-      "perl/spamassassin/AsyncLoop.pm": 8.179,
-      "perl/spamassassin/Bayes.pm": 4.544,
-      "perl/spamassassin/HTML.pm": 7.43,
-      "perl/spamassassin/Makefile.PL": 7.027,
-      "perl/spamassassin/Message.pm": 7.325,
-      "perl/spamassassin/Parser.pm": 6.36,
-      "perl/spamassassin/PerMsgStatus.pm": 7.118,
-      "perl/spamassassin/SpamAssassin.pm": 5.51
+      "perl/spamassassin/AsyncLoop.pm": 8.185,
+      "perl/spamassassin/Bayes.pm": 4.641,
+      "perl/spamassassin/HTML.pm": 7.435,
+      "perl/spamassassin/Makefile.PL": 7.048,
+      "perl/spamassassin/Message.pm": 7.329,
+      "perl/spamassassin/Parser.pm": 6.367,
+      "perl/spamassassin/PerMsgStatus.pm": 7.12,
+      "perl/spamassassin/SpamAssassin.pm": 5.513
     },
     "php": {
       "php/SOURCES.md": 0.0

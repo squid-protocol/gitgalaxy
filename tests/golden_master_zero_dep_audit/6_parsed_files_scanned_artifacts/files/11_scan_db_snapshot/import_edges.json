@@ -1700,8 +1700,51 @@
       ]
     },
     "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/access.ex": [
+        "fcall:elixir/elixir_stdlib/calendar_date_range.ex",
+        "fcall:elixir/phoenix_framework/config.ex",
+        "fcall:elixir/phoenix_framework/debug.ex"
+      ],
+      "elixir/elixir_stdlib/agent_server.ex": [
+        "fcall:elixir/phoenix_framework/config.ex",
+        "fcall:elixir/phoenix_framework/endpoint_cowboy2_adapter.ex"
+      ],
+      "elixir/elixir_stdlib/application.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/phoenix_framework/channel_server.ex"
+      ],
       "elixir/elixir_stdlib/base.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/elixir_stdlib/calendar_date_range.ex",
         "import:elixir/elixir_stdlib/bitwise.ex"
+      ],
+      "elixir/elixir_stdlib/calendar.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/elixir_stdlib/application.ex",
+        "fcall:elixir/elixir_stdlib/calendar_date.ex",
+        "fcall:elixir/elixir_stdlib/calendar_date_range.ex"
+      ],
+      "elixir/elixir_stdlib/calendar_date.ex": [
+        "fcall:elixir/elixir_stdlib/calendar.ex",
+        "fcall:elixir/elixir_stdlib/calendar_date_range.ex"
+      ],
+      "elixir/elixir_stdlib/calendar_date_range.ex": [
+        "fcall:elixir/phoenix_framework/config.ex"
+      ],
+      "elixir/elixir_stdlib/calendar_duration.ex": [
+        "fcall:elixir/elixir_stdlib/calendar_date_range.ex"
+      ],
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": [
+        "fcall:elixir/elixir_stdlib/calendar.ex",
+        "fcall:elixir/elixir_stdlib/calendar_date_range.ex"
+      ],
+      "elixir/elixir_stdlib/code_fragment.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/elixir_stdlib/application.ex",
+        "fcall:elixir/elixir_stdlib/atom.ex",
+        "fcall:elixir/elixir_stdlib/calendar_date_range.ex",
+        "fcall:elixir/phoenix_framework/channel_server.ex",
+        "fcall:elixir/phoenix_framework/config.ex"
       ]
     },
     "elixir/elixir_tests": {
@@ -1709,7 +1752,68 @@
         "import:elixir/elixir_stdlib/agent.ex"
       ],
       "elixir/elixir_tests/application_test.exs": [
+        "fcall:elixir/phoenix_framework/channel_server.ex",
         "import:elixir/elixir_stdlib/application.ex"
+      ]
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/channel_server.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/elixir_stdlib/agent.ex",
+        "fcall:elixir/phoenix_framework/config.ex",
+        "fcall:elixir/phoenix_framework/endpoint.ex",
+        "fcall:elixir/phoenix_framework/endpoint_cowboy2_adapter.ex"
+      ],
+      "elixir/phoenix_framework/code_reloader_proxy.ex": [
+        "fcall:elixir/elixir_stdlib/agent.ex",
+        "fcall:elixir/phoenix_framework/channel_server.ex"
+      ],
+      "elixir/phoenix_framework/code_reloader_server.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/elixir_stdlib/agent.ex",
+        "fcall:elixir/elixir_stdlib/agent_server.ex",
+        "fcall:elixir/elixir_stdlib/application.ex",
+        "fcall:elixir/elixir_stdlib/calendar_date_range.ex",
+        "fcall:elixir/phoenix_framework/channel_server.ex",
+        "fcall:elixir/phoenix_framework/code_reloader_mix_listener.ex",
+        "fcall:elixir/phoenix_framework/code_reloader_proxy.ex",
+        "fcall:elixir/phoenix_framework/endpoint.ex"
+      ],
+      "elixir/phoenix_framework/config.ex": [
+        "fcall:elixir/elixir_stdlib/application.ex",
+        "fcall:elixir/phoenix_framework/endpoint_cowboy2_adapter.ex"
+      ],
+      "elixir/phoenix_framework/controller_pipeline.ex": [
+        "fcall:elixir/elixir_stdlib/atom.ex",
+        "fcall:elixir/phoenix_framework/digester.ex"
+      ],
+      "elixir/phoenix_framework/debug.ex": [
+        "fcall:elixir/phoenix_framework/channel_server.ex",
+        "fcall:elixir/phoenix_framework/endpoint_cowboy2_adapter.ex"
+      ],
+      "elixir/phoenix_framework/digester.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/elixir_stdlib/agent_server.ex",
+        "fcall:elixir/elixir_stdlib/application.ex",
+        "fcall:elixir/elixir_stdlib/base.ex",
+        "fcall:elixir/elixir_stdlib/calendar.ex",
+        "fcall:elixir/phoenix_framework/channel_server.ex",
+        "fcall:elixir/phoenix_framework/config.ex",
+        "fcall:elixir/phoenix_framework/digester_gzip.ex"
+      ],
+      "elixir/phoenix_framework/digester_gzip.ex": [
+        "fcall:elixir/elixir_stdlib/application.ex"
+      ],
+      "elixir/phoenix_framework/endpoint.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/elixir_stdlib/application.ex",
+        "fcall:elixir/phoenix_framework/channel_server.ex",
+        "fcall:elixir/phoenix_framework/config.ex",
+        "fcall:elixir/phoenix_framework/controller_pipeline.ex"
+      ],
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/elixir_stdlib/application.ex"
       ]
     },
     "embedded_python/meow_turtle": {
@@ -3297,74 +3401,18 @@
         "import:ocaml/janestreet_base/blit.ml"
       ]
     },
-    "perl/ack3_tests": {
-      "perl/ack3_tests/file-permission.t": [
-        "import:hlasm/che4z_hlasm/output.hlasm",
-        "import:lua/redis/strict.lua",
-        "import:rust/tokio/lib.rs"
-      ]
-    },
-    "perl/bugzilla": {
-      "perl/bugzilla/Auth.pm": [
-        "import:lua/redis/strict.lua"
-      ],
-      "perl/bugzilla/Bug.pm": [
-        "import:lua/redis/strict.lua"
-      ],
-      "perl/bugzilla/CGI.pm": [
-        "import:lua/redis/strict.lua"
-      ],
-      "perl/bugzilla/Requirements.pm": [
-        "import:lua/redis/strict.lua"
-      ]
-    },
     "perl/exiftool": {
       "perl/exiftool/ExifTool.pm": [
-        "fcall:perl/exiftool/RandomAccess.pm",
-        "import:livecode/livecode/binary.lcb",
-        "import:lua/redis/strict.lua"
-      ],
-      "perl/exiftool/RandomAccess.pm": [
-        "import:lua/redis/strict.lua"
+        "fcall:perl/exiftool/RandomAccess.pm"
       ],
       "perl/exiftool/exiftool": [
-        "fcall:perl/exiftool/RandomAccess.pm",
-        "import:lua/redis/strict.lua"
-      ]
-    },
-    "perl/mojo": {
-      "perl/mojo/Makefile.PL": [
-        "import:lua/redis/strict.lua"
+        "fcall:perl/exiftool/RandomAccess.pm"
       ]
     },
     "perl/spamassassin": {
-      "perl/spamassassin/AsyncLoop.pm": [
-        "import:lua/redis/strict.lua"
-      ],
-      "perl/spamassassin/Bayes.pm": [
-        "import:lua/redis/strict.lua"
-      ],
-      "perl/spamassassin/HTML.pm": [
-        "import:lua/redis/strict.lua"
-      ],
-      "perl/spamassassin/Makefile.PL": [
-        "import:lua/redis/strict.lua",
-        "import:rust/tokio/lib.rs"
-      ],
-      "perl/spamassassin/Message.pm": [
-        "import:lua/redis/strict.lua"
-      ],
-      "perl/spamassassin/Parser.pm": [
-        "import:livecode/livecode/file.lcb",
-        "import:lua/redis/strict.lua"
-      ],
-      "perl/spamassassin/PerMsgStatus.pm": [
-        "import:lua/redis/strict.lua"
-      ],
       "perl/spamassassin/SpamAssassin.pm": [
         "fcall:perl/spamassassin/Bayes.pm",
-        "fcall:perl/spamassassin/Message.pm",
-        "import:lua/redis/strict.lua"
+        "fcall:perl/spamassassin/Message.pm"
       ]
     },
     "php/guzzle": {

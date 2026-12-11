@@ -826,7 +826,16 @@ class _Scanner:
         if s[i] != "/":
             return None
         j = self.prev_sig(i)
-        if self.value_before(i, _PERL_KW, spaced_cmd=False) or (j >= 0 and s[j] == "}"):
+        after_value = self.value_before(i, _PERL_KW, spaced_cmd=False) or (j >= 0 and s[j] == "}")
+        if not after_value and j >= 0 and s[j] == "\n" and s.startswith("//", i):
+            # #10753: `//` / `//=` leading a continuation line: judge by the last token on an earlier line
+            # (`split\n  //, $s` and `=~\n  //` stay regexes: a keyword or operator ends that token)
+            k = i - 1
+            while k >= 0 and s[k].isspace():
+                k -= 1
+            if k >= 0:
+                after_value = s[k] == "}" or self.value_before(k + 1, _PERL_KW, spaced_cmd=False)
+        if after_value:
             for op in ("//=", "//", "/="):  # defined-or, divide-assign: consumed whole so `//` is never read as a regex
                 if s.startswith(op, i):
                     return i + len(op)

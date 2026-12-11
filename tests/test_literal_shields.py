@@ -1120,3 +1120,30 @@ _PY_HOLE_COMPREHENSIONS = {
 def test_python_a_comprehension_in_an_f_string_hole_counts(lang: str, shape: str) -> None:
     code, expected = _PY_HOLE_COMPREHENSIONS[shape]
     assert _family_hits(lang, "comprehensions", "def f(d):\n    " + code) == expected
+
+
+# #10753: perl defined-or `//` / `//=` leading a continuation line is an operator, not an empty regex
+_PERL_DOR_CONT = {
+    "after hash subscript": "my $x = $h{a}\n  // 'd';\n",
+    "after variable": "my $x = $v\n  // 'd';\n",
+    "after paren": "my $x = f($v)\n  // 'd';\n",
+    "after method call": "my $x = $o->m()\n  // 'd';\n",
+    "after identifier-ish bareword value": "my $x = $o->name\n  // 'd';\n",
+    "assign-or after subscript": "$C{x}\n  //= new();\n",
+    "blank line between": "my $x = $v\n\n  // 'd';\n",
+}
+
+
+@pytest.mark.parametrize("shape", list(_PERL_DOR_CONT))
+def test_perl_defined_or_leading_a_continuation_line_stays_code(shape: str) -> None:
+    code = _PERL_DOR_CONT[shape]
+    mask = ls.literal_mask(code, "perl")
+    at = code.index("//")
+    assert mask is None or all(not mask[k] for k in range(at, at + 2)), shape
+
+
+@pytest.mark.parametrize("code", ["my @p = split\n  //, $s;\n", "if ($s =~\n  //) { 1 }\n"])
+def test_perl_regex_at_a_line_start_after_split_or_match_is_still_a_literal(code: str) -> None:
+    mask = ls.literal_mask(code, "perl")
+    at = code.index("//")
+    assert mask is not None and any(mask[k] for k in range(at, at + 2))

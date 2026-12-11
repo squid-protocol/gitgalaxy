@@ -48,7 +48,7 @@ statuses are read from the catalogs at render time.
 | [ocaml](#ocaml) | 341 | 5 | 41 | 0.0% | 0.0% | 79.2% | 20.8% | 13 | 87.4% | 0.0% | 0.0% | 12.6% |
 | [perl](#perl) | 9,173 | 50 | 389 | 16.9% | 2.6% | 18.9% | 61.4% | 147 | 34.2% | 0.0% | 2.4% | 63.4% |
 | [php](#php) | 54,645 | 26 | 86 | 80.0% | 0.0% | 2.8% | 17.2% | 18 | 97.4% | 0.0% | 1.3% | 1.3% |
-| [powershell](#powershell) | 1,020 | 47 | 279 | 77.0% | 0.0% | 3.1% | 19.9% | 57 | 23.2% | 0.0% | 45.9% | 30.9% |
+| [powershell](#powershell) | 1,020 | 47 | 279 | 77.2% | 0.0% | 3.1% | 19.7% | 57 | 23.2% | 0.0% | 45.9% | 30.9% |
 | [python](#python) | 108,806 | 336 | 158 | 98.2% | 0.0% | 0.0% | 1.8% | 256 | 87.3% | 0.0% | 0.0% | 12.7% |
 | [r](#r) | 438 | 13 | 22 | 0.0% | 0.0% | 80.4% | 19.6% | 15 | 55.4% | 0.0% | 3.6% | 41.1% |
 | [rexx](#rexx) | 121 | 13 | 13 | 56.7% | 18.4% | 24.9% | 0.0% | 2 | 0.0% | 0.0% | 100% | 0.0% |
@@ -847,10 +847,10 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 | `call:method+condition` | 450 | 15 | receiver-qualified-call |
 | `call:expression-method+assigned` | 184 | 15 | chained-call |
 | `call:verb-noun+multiline+piped` | 328 | 14 | other-call-shape |
-| `call:method+in-function` | 151 | 13 | receiver-qualified-call |
 | `call:verb-noun+in-if+multiline` | 118 | 13 | other-call-shape |
 | `call:static+condition` | 114 | 13 | bare-name-call |
 | `call:method+in-try` | 362 | 12 | receiver-qualified-call |
+| `call:dynamic+amp+in-if` | 86 | 12 | dynamic-call |
 
 Known gaps by uses:
 

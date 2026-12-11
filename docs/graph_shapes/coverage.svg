@@ -327,11 +327,11 @@
 <text class="seg" x="854.1" y="662.0">24.6%</text>
 <rect x="949.3" y="652.0" width="8.7" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 191 of 7,166 uses (2.7%), 15 shapes</title></rect>
 <text class="small" x="20" y="684">powershell</text>
-<rect x="130.0" y="672.0" width="308.3" height="14.0" rx="0" fill="#0aac23"><title>Supported: 56,607 of 73,525 uses (77.0%), 22 shapes</title></rect>
-<text class="seg" x="134.0" y="682.0">77.0%</text>
-<rect x="440.3" y="672.0" width="10.5" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 2,285 of 73,525 uses (3.1%), 5 shapes</title></rect>
-<rect x="452.8" y="672.0" width="78.2" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 14,633 of 73,525 uses (19.9%), 252 shapes</title></rect>
-<text class="small" x="456.8" y="682.0">19.9%</text>
+<rect x="130.0" y="672.0" width="309.1" height="14.0" rx="0" fill="#0aac23"><title>Supported: 56,758 of 73,525 uses (77.2%), 23 shapes</title></rect>
+<text class="seg" x="134.0" y="682.0">77.2%</text>
+<rect x="441.1" y="672.0" width="10.5" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 2,285 of 73,525 uses (3.1%), 5 shapes</title></rect>
+<rect x="453.6" y="672.0" width="77.4" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 14,482 of 73,525 uses (19.7%), 251 shapes</title></rect>
+<text class="small" x="457.6" y="682.0">19.7%</text>
 <rect x="557.0" y="672.0" width="91.5" height="14.0" rx="0" fill="#0aac23"><title>Supported: 100 of 431 uses (23.2%), 8 shapes</title></rect>
 <text class="seg" x="561.0" y="682.0">23.2%</text>
 <rect x="650.5" y="672.0" width="183.1" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 198 of 431 uses (45.9%), 5 shapes</title></rect>

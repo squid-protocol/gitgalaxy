@@ -70,7 +70,7 @@
 <rect x="309.3" y="174.8" width="9.2" height="107.2" rx="2" fill="#0aac23"><title>call:new+in-block+parenthesized: 19,493 uses in 10 repos (receiver-qualified-call); Supported; CALL-RB-059, CALL-RB-121, CALL-RB-123, CALL-RB-124, CALL-RB-125, CALL-RB-127</title></rect>
 <rect x="320.4" y="175.3" width="9.2" height="106.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+command+in-block+multiline: 18,456 uses in 6 repos (other-call-shape); Untested</title></rect>
 <rect x="331.6" y="176.1" width="9.2" height="105.9" rx="2" fill="#0aac23"><title>call:constant+no-parens: 17,154 uses in 15 repos (other-call-shape); Supported; CALL-RB-011, CALL-RB-151, CALL-RB-153, CALL-RB-154, CALL-RB-155, CALL-RB-157</title></rect>
-<rect x="342.8" y="176.3" width="9.2" height="105.7" rx="2" fill="#0aac23"><title>call:local+parenthesized: 16,919 uses in 14 repos (receiver-qualified-call); Supported; CALL-RB-006</title></rect>
+<rect x="342.8" y="176.3" width="9.2" height="105.7" rx="2" fill="#0aac23"><title>call:local+parenthesized: 16,919 uses in 14 repos (receiver-qualified-call); Supported; CALL-RB-006, CALL-RB-206</title></rect>
 <rect x="353.9" y="176.7" width="9.2" height="105.3" rx="2" fill="#0aac23"><title>call:name+no-parens+predicate: 16,305 uses in 9 repos (other-call-shape); Supported; CALL-RB-004</title></rect>
 <rect x="365.1" y="177.5" width="9.2" height="104.5" rx="2" fill="#0aac23"><title>call:name+block+command: 15,110 uses in 8 repos (other-call-shape); Supported; CALL-RB-028</title></rect>
 <rect x="376.2" y="177.8" width="9.2" height="104.2" rx="2" fill="#0aac23"><title>call:local+no-parens+predicate: 14,734 uses in 12 repos (other-call-shape); Supported; CALL-RB-052</title></rect>

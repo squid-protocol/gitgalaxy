@@ -50,7 +50,7 @@
 <rect x="142.1" y="166.0" width="9.2" height="116.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-block: 7,331 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="153.2" y="167.6" width="9.2" height="114.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-block+no-parens: 6,496 uses in 4 repos (other-call-shape); Untested</title></rect>
 <rect x="164.4" y="168.1" width="9.2" height="113.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:constant+in-block: 6,241 uses in 4 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="175.5" y="168.4" width="9.2" height="113.6" rx="2" fill="#0aac23"><title>call:method: 6,099 uses in 5 repos (receiver-qualified-call); Supported; CALL-CR-006, CALL-CR-034</title></rect>
+<rect x="175.5" y="168.4" width="9.2" height="113.6" rx="2" fill="#0aac23"><title>call:method: 6,099 uses in 5 repos (receiver-qualified-call); Supported; CALL-CR-006, CALL-CR-034, CALL-CR-035</title></rect>
 <rect x="186.7" y="172.9" width="9.2" height="109.1" rx="2" fill="#0aac23"><title>call:chained+no-parens: 4,323 uses in 4 repos (other-call-shape); Supported; CALL-CR-010</title></rect>
 <rect x="197.8" y="174.8" width="9.2" height="107.2" rx="2" fill="#0aac23"><title>call:name+multiline: 3,752 uses in 4 repos (other-call-shape); Supported; CALL-CR-009, CALL-CR-033</title></rect>
 <rect x="209.0" y="176.1" width="9.2" height="105.9" rx="2" fill="#0aac23"><title>call:ivar+no-parens: 3,398 uses in 4 repos (other-call-shape); Supported; CALL-CR-011</title></rect>

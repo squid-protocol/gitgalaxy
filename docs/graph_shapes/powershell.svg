@@ -23,12 +23,12 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 279 shapes, 73,525 uses. Supported 77.0%, partly 0.0%, known gap 3.1%, untested 19.9%</text>
-<rect x="64.0" y="104.0" width="684.8" height="16.0" rx="0" fill="#0aac23"><title>Supported: 56,607 of 73,525 uses (77.0%), 22 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">77.0%</text>
-<rect x="750.8" y="104.0" width="25.7" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 2,285 of 73,525 uses (3.1%), 5 shapes</title></rect>
-<rect x="778.5" y="104.0" width="175.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 14,633 of 73,525 uses (19.9%), 252 shapes</title></rect>
-<text class="small" x="782.5" y="116.0">19.9%</text>
+<text class="head" x="20" y="96">Calls: 279 shapes, 73,525 uses. Supported 77.2%, partly 0.0%, known gap 3.1%, untested 19.7%</text>
+<rect x="64.0" y="104.0" width="686.6" height="16.0" rx="0" fill="#0aac23"><title>Supported: 56,758 of 73,525 uses (77.2%), 23 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">77.2%</text>
+<rect x="752.6" y="104.0" width="25.7" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 2,285 of 73,525 uses (3.1%), 5 shapes</title></rect>
+<rect x="780.3" y="104.0" width="173.7" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 14,482 of 73,525 uses (19.7%), 251 shapes</title></rect>
+<text class="small" x="784.3" y="116.0">19.7%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="252.0" y2="252.0"/>
@@ -84,7 +84,7 @@
 <rect x="510.0" y="215.1" width="9.2" height="66.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression-method+in-script-block: 170 uses in 3 repos (bare-name-call); Untested</title></rect>
 <rect x="521.2" y="215.2" width="9.2" height="66.8" rx="2" fill="#0aac23"><title>call:name+in-function: 169 uses in 17 repos (other-call-shape); Supported; CALL-PS-012</title></rect>
 <rect x="532.3" y="215.2" width="9.2" height="66.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:verb-noun+in-subexpression: 168 uses in 11 repos (other-call-shape); Untested</title></rect>
-<rect x="543.5" y="216.6" width="9.2" height="65.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-function: 151 uses in 13 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="543.5" y="216.6" width="9.2" height="65.4" rx="2" fill="#0aac23"><title>call:method+in-function: 151 uses in 13 repos (receiver-qualified-call); Supported; CALL-PS-037</title></rect>
 <rect x="554.6" y="217.3" width="9.2" height="64.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-try+multiline: 143 uses in 2 repos (other-call-shape); Untested</title></rect>
 <rect x="565.8" y="219.1" width="9.2" height="62.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:constructor+in-script-block: 125 uses in 2 repos (other-call-shape); Untested</title></rect>
 <rect x="576.9" y="219.1" width="9.2" height="62.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:verb-noun+in-function+multiline: 125 uses in 8 repos (other-call-shape); Untested</title></rect>

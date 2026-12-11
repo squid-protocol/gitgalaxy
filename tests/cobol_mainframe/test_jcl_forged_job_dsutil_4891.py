@@ -117,6 +117,37 @@ def test_iebgener_without_a_sysut1_dd_is_refused_never_rc0(forged_run):
     assert run["datasets_by_job"]["strict"]["GENNOIN"] == {}
 
 
+@needs_spring
+@pytest.mark.slow(reason="compiles and runs the forged jobs under Spring Batch once")
+def test_a_sysut1_less_iebgener_with_a_named_sysut2_is_refused_whatever_its_disp(tmp_path):
+    """GENNOIN's SYSUT2 is SYSOUT. With a named SYSUT2 coded (NEW,CATLG,DELETE / NEW,CATLG,KEEP) IBM ends RC 12 (A2,
+    ASSUMED), which is not an abend: the normal DISP would leave an empty cataloged data set. The forge cannot say that
+    and refuses by name, leaving nothing on disk, for the abnormal DISP as for none."""
+    jcl = []
+    for name, disp in (("GENNOD", "(NEW,CATLG,DELETE)"), ("GENNOK", "(NEW,CATLG,KEEP)"), ("GENNOP", "(NEW,CATLG)")):
+        jcl += [
+            f"//{name:<8} JOB (ACCT),'NO SYSUT1',CLASS=A,MSGCLASS=A",
+            "//S1       EXEC PGM=IEBGENER",
+            "//SYSPRINT DD SYSOUT=A",
+            "//SYSIN    DD DUMMY",
+            f"//SYSUT2   DD DSN=PRB.UTIL.NS{name[-1]},DISP={disp},UNIT=SYSDA,SPACE=(TRK,1),",
+            "//            DCB=(RECFM=FB,LRECL=80)",
+        ]
+    (tmp_path / "estate" / "jcl").mkdir(parents=True)
+    (tmp_path / "estate" / "cbl").mkdir()
+    (tmp_path / "estate" / "jcl" / "NS.jcl").write_text("\n".join(jcl) + "\n", encoding="utf-8")
+    ir = load_galaxy_ir(scan_to_db(tmp_path / "estate", tmp_path / "scan"))
+    names = ["GENNOD", "GENNOK", "GENNOP"]
+    forge = efs.forge_estate(ir, tmp_path / "estate", "cbl", {"NS": "NS.jcl"}, utility_jobs=names)
+    run = efs.run_forged(forge, {}, tmp_path / "datasets", tmp_path / "build")
+    assert run is not None
+    for name in names:
+        job = run["strict"][name]
+        status, why = job["steps"]["S1"]
+        assert job["status"] == "FAILED" and status == "FAILED" and "SYSUT1 is not a dataset" in why, (name, job)
+        assert run["datasets_by_job"]["strict"][name] == {}, name
+
+
 # Per case: the step count of each prefix job and whether the tracked data set is then on disk, read off the answer's
 # JCL (the step that creates it, the steps that only read it, the step that deletes it).
 PREFIX_PRESENT = {

@@ -50,13 +50,6 @@
       "c/doom/d_main.c": 8,
       "c/doom/w_wad.c": 2
     },
-    "c/sqlite": {
-      "c/sqlite/lemon.c": 1
-    },
-    "cobol/gnucobol_internals": {
-      "cobol/gnucobol_internals/fileio.c": 0,
-      "cobol/gnucobol_internals/numeric.c": 0
-    },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/containerbackend.go": 1,
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": 0
@@ -123,7 +116,6 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": 7,
-      "objective-c/worldwideweb/HText.c": 6,
       "objective-c/worldwideweb/HyperManager.m": 5
     },
     "perl/bugzilla": {
@@ -169,8 +161,7 @@
       "r/dplyr_package/across.R": 0
     },
     "scheme/racket": {
-      "scheme/racket/eval.c": 1,
-      "scheme/racket/fun.c": 1
+      "scheme/racket/eval.c": 1
     },
     "yacc/freebsd": {
       "yacc/freebsd/config.y": 2,

@@ -6361,6 +6361,8 @@ class StructuralExtractor:
         self.raw_content_lines: list[str] = []
         # Java receiver typing (#3772): the current file's declared variable types
         self._file_declared_types: dict[str, str | None] | None = None
+        # `literal_shields` copies of the current file's segments, shared by the class pass and the scope filters
+        self._shielded_segments: dict[tuple[str, str], str] = {}
         # Pinned explicitly: LANGUAGE_DEFINITIONS (assigned to this same
         # attribute below, in the AUTO-HEAL branch) has no module-level
         # annotation, so mypy infers its instance-attribute type from that
@@ -6588,6 +6590,7 @@ class StructuralExtractor:
         before -- the positional pass then just finds no matches.
         """
         self.raw_content_lines = raw_content.splitlines() if raw_content else []
+        self._shielded_segments = {}
         # The positional comment passes call re/str methods on this stream directly
         # (outside the doc pass's try). A caller with a stubbed Prism hands in a
         # non-str; read that as "no positional surface", as "" already is.
@@ -6950,7 +6953,7 @@ class StructuralExtractor:
             if self.primary_lang_id in ("ruby", "crystal"):
                 # #10123: heredoc, multi-line string, `%` and regex text declares no class, mixin or method, and
                 # a line of it at column 0 closes no body
-                class_safe_stream = literal_shields.shield_literals(code_stream, self.primary_lang_id)
+                class_safe_stream = self._shielded_segment(code_stream, self.primary_lang_id)
                 class_matches = [m for m in class_matches if self._starts_in_code(m, class_safe_stream, code_stream)]
             else:
                 class_safe_stream = (
@@ -14681,6 +14684,13 @@ class StructuralExtractor:
                     pos = inner.start() + 1
         return kept
 
+    def _shielded_segment(self, code: str, lang_id: str) -> str:
+        """`literal_shields.shield_literals`, run once per file segment (`splice` resets the memo)."""
+        shielded = self._shielded_segments.get((lang_id, code))
+        if shielded is None:
+            shielded = self._shielded_segments[(lang_id, code)] = literal_shields.shield_literals(code, lang_id)
+        return shielded
+
     def _outside_literals_stream(self, seg_lang: str, rule_name: str, code: str, cache: dict[str, Any]) -> str:
         """The shielded copy `outside_literals` compares against, built once per file segment per
         variant and kept in the per-segment `cache` (the default opts every code-stream rule of a
@@ -14700,7 +14710,7 @@ class StructuralExtractor:
                 )
             elif seg_lang in LITERAL_SHIELD_LANGS:
                 # a language with its own verified literal spec (`core/literal_shields.py`, batch 1 2026-11-29)
-                literal = literal_shields.shield_literals(code, seg_lang)
+                literal = self._shielded_segment(code, seg_lang)
             else:
                 literal = self._build_indentation_safe_stream(code, seg_lang, keep_interpolations=True)
             cache["outside_literals:literal"] = literal

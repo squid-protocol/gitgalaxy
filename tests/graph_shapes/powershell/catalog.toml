@@ -1106,7 +1106,7 @@ class Box : Base {
 id = "CALL-PS-037"
 kind = "call"
 title = "keyword-named member call"
-shape = "call:method"
+shape = "call:method+in-function"
 status = "supported"
 expect = ["main.ps1:Run -> main.ps1:Process"]
 [case.files]

@@ -2916,7 +2916,7 @@ expect = []
 id = "CALL-RB-206"
 kind = "call"
 title = "keyword-named member calls"
-shape = "call:method"
+shape = "call:local+parenthesized"
 status = "supported"
 expect = ["app.rb:main -> gate.rb:try", "app.rb:main -> gate.rb:include"]
 [case.files]

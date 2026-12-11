@@ -108,8 +108,9 @@ def test_extended_lifting_and_reasons(tmp_path: Path) -> None:
             line.strip().startswith(java_decl_prefix.strip()) and cobol_name in line for line in res.java.splitlines()
         ), f"{cobol_name} should be declared as {java_decl_prefix}"
 
-    # Overlapped prefix & redefiner must NOT be lifted
-    assert "WS-PREFIX" not in reasons
+    # The redefiner is never lifted. The prefix it overlaps is: no word of the program names WS-SHORT-REDEF, so
+    # WS-BIG-REC is the one named view of those bytes (#10822)
+    assert "#10822" in reasons["WS-PREFIX"]
     assert "WS-REDEF-BYTES" not in reasons
 
     # Initial values decoded accurately for SIGN SEPARATE

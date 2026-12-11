@@ -4838,7 +4838,7 @@
       "typescript/assemblyscript/asconfig.json": 1.993,
       "typescript/assemblyscript/ast.ts": 7.8,
       "typescript/assemblyscript/builtins.ts": 7.921,
-      "typescript/assemblyscript/compiler.ts": 6.273,
+      "typescript/assemblyscript/compiler.ts": 6.274,
       "typescript/assemblyscript/package.json": 0.0,
       "typescript/assemblyscript/parser.ts": 5.742
     },
@@ -4873,7 +4873,7 @@
       "typescript/playwright/SECURITY.md": 0.0,
       "typescript/playwright/SUPPORT.md": 0.0,
       "typescript/playwright/api.ts": 6.273,
-      "typescript/playwright/bidiConnection.ts": 9.296,
+      "typescript/playwright/bidiConnection.ts": 9.266,
       "typescript/playwright/connection.ts": 9.159,
       "typescript/playwright/crConnection.ts": 7.329,
       "typescript/playwright/dispatcher.ts": 8.105,
@@ -4934,7 +4934,7 @@
     },
     "xml/powertoys": {
       "xml/powertoys/App.xaml.cs": 3.597,
-      "xml/powertoys/MainWindow.xaml.cs": 7.761
+      "xml/powertoys/MainWindow.xaml.cs": 7.566
     },
     "xml/springboot": {
       "xml/springboot/LICENSE.txt": 0.0

@@ -226,3 +226,23 @@ status = "supported"
 expect = []
 [case.files]
 "Main.kt" = "class Main {\n    fun helper() {}\n    val helperCount = 1\n    fun go() { val x = helperCount }\n}\n"
+
+[[case]]
+id = "CALL-KT-014"
+kind = "call"
+title = "unqualified call inside a lambda in a method"
+shape = "call:name+in-lambda"
+status = "supported"
+expect = ["Main.kt:go -> Main.kt:helper"]
+[case.files]
+"Main.kt" = "class Main {\n    fun helper() {}\n    fun go() {\n        val f = { helper() }\n        f()\n    }\n}\n"
+
+[[case]]
+id = "CALL-KT-015"
+kind = "call"
+title = "call through an instance inside a lambda in a method"
+shape = "call:selector+in-lambda"
+status = "supported"
+expect = ["Main.kt:go -> Main.kt:Main", "Main.kt:go -> Main.kt:helper"]
+[case.files]
+"Main.kt" = "class Main {\n    fun helper() {}\n    fun go() {\n        val m = Main()\n        val f = { m.helper() }\n        f()\n    }\n}\n"

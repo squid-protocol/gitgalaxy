@@ -66,6 +66,7 @@ WEB_SESSION_JAVA = """\
 
     private HttpRequest httpRequest;
     private boolean webSent;  // an ACTION(IMMEDIATE) response was sent
+    private boolean webSendDead;  // #9630: a planned IOERR 42 ended the connection's sends
     private boolean webSendFailed;  // #4941: the last WEB SEND ended in a condition (IBM: whether it was issued is not stated)
     private boolean webIssued;  // a WEB SEND was accepted (IMMEDIATE or EVENTUAL)
     private Object[] webHeld;  // #4941 (X37): the ACTION(EVENTUAL) response held for the end of the task (WEB-SEND's fields)
@@ -437,6 +438,18 @@ WEB_SESSION_JAVA = """\
         }
         if ((status == 204 || status == 205 || status == 304) && !body.isEmpty()) {
             c.add(new int[] {16, 72});
+        }
+        int[] planned = root().injected("WEB-SEND", "-");  // #9630 (X35 / X37): counted on every WEB SEND, as the stub
+        if (planned != null && !c.isEmpty()) {
+            throw refused("WEB SEND with more than one condition at once (a planned fault and the operands')");
+        }
+        if (r.webSendDead) {
+            throw refused("WEB SEND after a WEB SEND that failed on the connection (IBM INVREQ 89, not modelled)");
+        }
+        if (planned != null) {  // the socket failed: nothing is sent or held, and no send may follow
+            r.webSendFailed = true;
+            r.webSendDead = true;
+            return planned;
         }
         if (c.size() > 1) {
             throw refused("WEB SEND with more than one condition at once");

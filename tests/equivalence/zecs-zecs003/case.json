@@ -484,6 +484,20 @@
       "why": "#9630 (X35): type AA, and the other region's host is not resolved (NOTFND RESP2 20, IBM's): the open fails, nothing is conversed or closed"
     },
     {
+      "name": "fault-web-send-ioerr-adr",
+      "commarea": {
+        "CA-TYPE": "ADR",
+        "CA-URI-FIELD-01": "/resources"
+      },
+      "faults": [
+        {
+          "cmd": "WEB-SEND",
+          "resp": "IOERR"
+        }
+      ],
+      "why": "#9630 (X37): 1000's WEB SEND (NOHANDLE) answers IOERR RESP2 42, the socket error IBM lists: nothing is sent, and 2000 still replicates because 7000's DOCUMENT CREATE resets EIBRESP; a port that dropped that store would read the stale IOERR, skip the RETRIEVE and replicate nothing"
+    },
+    {
       "name": "doc-too-long",
       "commarea": {
         "CA-TYPE": "SDR",

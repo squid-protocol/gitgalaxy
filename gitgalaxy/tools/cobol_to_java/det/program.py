@@ -1739,7 +1739,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
 
     structured = style == "structured" and structurable(proc, records)
     gen = G.Gen(prog, structured)
-    gen.ports = ports_mod.for_gen(gen)  # #10906 (proto `ports`)
+    gen.ports = ports_mod.for_program()  # #10906 (proto `ports`)
     gen.comments = CM.read(program, engine)  # #10815
     if structured:
         gen.pruned_paras = _empty_structured_paras(proc)

@@ -10,7 +10,6 @@ enclosing method or loop), and is counted in `skipped`."""
 from __future__ import annotations
 
 import re
-from typing import Any
 
 # EXEC CICS verbs that become a port method: file control, and LINK (a LINK stays a real LINK behind the port: the
 # equivalence cases compare LINK events)
@@ -86,7 +85,7 @@ class Ports:
         return out
 
 
-def for_gen(gen: Any) -> Ports | None:
+def for_program() -> Ports | None:
     """The program's Ports under proto `ports`, else None (the switch is read once per translation)."""
     from gitgalaxy.tools.cobol_to_java.det.program import proto
 

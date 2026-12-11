@@ -6603,6 +6603,165 @@ def yacc_shapes(source: bytes) -> list[Shape]:
     return sorted(shapes, key=lambda s: s.line)
 
 
+# YAML and Markdown (#10127). Neither calls anything; both name other files. Read lexically, so the keys do not move
+# with a grammar, and a comment, block scalar, fence or code span is blanked before anything is read.
+_YAML_COMMENT = re.compile(r"""("(?:\\.|[^"\\])*"|'(?:''|[^'])*')|(?:(?<=\s)|^)#.*""")
+_YAML_LINE = re.compile(
+    r"^(?P<lead>[ \t]*(?:-[ \t]+)*)(?:(?P<key>[A-Za-z_][\w.-]*)[ \t]*:(?=\s|$))?[ \t]*(?P<value>.*)$"
+)
+_YAML_BLOCK = re.compile(r"(?:^|[:\-])[ \t]*[|>][0-9+-]*$")
+_YAML_VALUE_KEYS = frozenset({"uses", "image"})
+_YAML_TASK_KEYS = frozenset({"include_tasks", "import_tasks", "import_playbook", "include_vars"})
+_YAML_INCLUDE_KEYS = frozenset({"local", "file", "template", "remote", "component"})  # GitLab `include:` entries
+
+
+def _yaml_lines(source: bytes) -> list[tuple[int, int, str, str]]:
+    """(line number, column, key, value) for each line that holds YAML: no comments, no block scalar bodies."""
+    rows: list[tuple[int, int, str, str]] = []
+    block = None
+    for number, raw in enumerate(decode_bytes(source).replace("\r", "").split("\n"), 1):
+        if block is not None:
+            if not raw.strip() or len(raw) - len(raw.lstrip(" ")) > block:
+                continue
+            block = None
+        line = _YAML_COMMENT.sub(lambda m: m.group(1) or "", raw).rstrip()
+        found = _YAML_LINE.match(line)
+        if not line.strip() or found is None:
+            continue
+        lead = found.group("lead")
+        if _YAML_BLOCK.search(line):
+            block = len(lead) if found.group("key") else len(lead) - len(lead.lstrip(" "))
+        rows.append((number, len(lead), found.group("key") or "", found.group("value")))
+    return rows
+
+
+def yaml_shapes(source: bytes) -> list[Shape]:
+    """What a YAML file pulls in: `uses:` and `image:`, GitLab's top-level `include:`, Ansible's task and playbook
+    includes, and compose's `extends.file`."""
+    from import_graph_accuracy import import_shape
+
+    rows = _yaml_lines(source)
+    shapes: list[Shape] = []
+
+    def add(number: int, head: str, value: str, features: set[str]) -> None:
+        token = value.strip()
+        if token[:1] in "\"'":
+            features = features | {"quoted"}
+            token = token[1:].split(token[:1], 1)[0]
+        if not token or token[0] in "|>&*{[" or token.startswith("${{"):
+            return
+        if token.startswith("./"):
+            features = features | {"local"}
+        elif token.startswith("docker://"):
+            features = features | {"docker"}
+        shapes.append(Shape(_key("import", head, features), import_shape(token), number))
+
+    def values(number: int, head: str, value: str, features: set[str]) -> None:
+        flow = value.strip()
+        if flow.startswith("[") and flow.endswith("]"):
+            for item in flow[1:-1].split(","):
+                add(number, head, item, features | {"flow-list"})
+        else:
+            add(number, head, value, features)
+
+    for at, (number, column, key, value) in enumerate(rows):
+        name = key.rsplit(".", 1)[-1]  # `ansible.builtin.include_tasks`
+        children = []
+        for row in rows[at + 1 :]:
+            # a sequence under a key may sit at the key's own column
+            if row[1] < column or (row[1] == column and not (column == 0 and key == "include" and not row[2])):
+                break
+            children.append(row)
+        if name in _YAML_VALUE_KEYS:
+            if value:
+                values(number, name, value, set())
+            elif children and not children[0][2]:
+                add(children[0][0], name, children[0][3], {"next-line"})
+            elif name == "image":
+                for child in children:
+                    if child[2] == "name":
+                        add(child[0], name, child[3], {"mapping"})
+        elif name in _YAML_TASK_KEYS or (key == "include" and column and value.endswith((".yml", ".yaml"))):
+            head = name.replace("_", "-")
+            if value:
+                values(number, head, value.split(" ", 1)[0] if value[:1] not in "\"'[" else value, set())
+            for child in children:
+                if child[2] == "file" and not value:
+                    add(child[0], head, child[3], {"mapping"})
+        elif key == "include" and column == 0:
+            if value:
+                values(number, "include", value, set())
+            for child in children:
+                if not child[2]:
+                    values(child[0], "include", child[3], {"list"})
+                elif child[2] in _YAML_INCLUDE_KEYS:
+                    values(child[0], "include", child[3], {child[2] + "-key"})
+        elif key == "extends":
+            for child in children:
+                if child[2] == "file":
+                    add(child[0], "extends", child[3], {"mapping"})
+    return sorted(shapes, key=lambda s: s.line)
+
+
+_MD_FENCE = re.compile(r"^(?:[ \t]{0,3}>[ \t]?)*[ \t]*(`{3,}|~{3,})")
+_MD_HIDDEN = re.compile(r"<!--.*?(?:-->|\Z)|(?<!`)(`+)(?!`)[^\n]*?(?<!`)\1(?!`)", re.S)
+_MD_LINK = re.compile(
+    r"(?=(?:(?P<image>!\[)|(?<!!)\[)(?:[^\[\]\n]|\[[^\[\]\n]*\])*\]\([ \t]*"
+    r"(?P<target><[^<>\n]*>|[^()\s<>]+)(?P<title>[ \t]+(?:\"[^\"\n]*\"|'[^'\n]*'))?[ \t]*\))"
+)
+_MD_REFERENCE = re.compile(r"^ {0,3}\[(?!\^)[^\[\]\n]+\]:[ \t]*(?P<target><[^<>\n]*>|\S+)", re.M)
+_MD_WIKI = re.compile(r"\[\[(?P<target>[^\[\]|\n]+)(?P<alias>\|[^\[\]\n]*)?\]\](?!\()")
+_MD_HTML = re.compile(r"<[A-Za-z][^<>]*?\s(?P<attr>href|src)[ \t]*=[ \t]*([\"'])(?P<target>[^\"'<>\n]+)\2", re.I)
+_MD_ASCIIDOC = re.compile(r"^include::(?P<target>[^\[\n]+)\[", re.M)
+_MD_MDX = re.compile(r"^import[ \t]+(?:[\w*{}, \t]+[ \t]from[ \t]+)?([\"'])(?P<target>[^\"'\n]+)\1;?[ \t]*$", re.M)
+_MD_URL = re.compile(r"^(?:[A-Za-z][A-Za-z0-9+.-]*:|//|#)")
+
+
+def _md_source(source: bytes) -> str:
+    """The text with fenced blocks, HTML comments and code spans blanked."""
+    fence = ""
+    lines = []
+    for line in decode_bytes(source).replace("\r", "").split("\n"):
+        found = _MD_FENCE.match(line)
+        if fence:
+            if found and found.group(1).startswith(fence) and not line[found.end() :].strip():
+                fence = ""
+            line = ""
+        elif found:
+            fence, line = found.group(1), ""
+        lines.append(line)
+    return _MD_HIDDEN.sub(_blanked, "\n".join(lines))
+
+
+def markdown_shapes(source: bytes) -> list[Shape]:
+    """Links, images, reference definitions, wikilinks, HTML `href` / `src`, AsciiDoc includes and MDX imports that
+    name a file. A URL or a bare `#anchor` names none."""
+    from import_graph_accuracy import import_shape
+
+    text = _md_source(source)
+    found: list[tuple[int, str, str, set[str]]] = []
+    for link in _MD_LINK.finditer(text):
+        features = {"titled"} if link.group("title") else set()
+        found.append((link.start(), "image" if link.group("image") else "link", link.group("target"), features))
+    for pattern, head in ((_MD_REFERENCE, "reference"), (_MD_ASCIIDOC, "asciidoc-include"), (_MD_MDX, "mdx-import")):
+        found += [(m.start(), head, m.group("target"), set()) for m in pattern.finditer(text)]
+    for m in _MD_HTML.finditer(text):
+        found.append((m.start(), "html-" + m.group("attr").lower(), m.group("target"), set()))
+    for m in _MD_WIKI.finditer(text):
+        found.append((m.start(), "wikilink", m.group("target"), {"alias"} if m.group("alias") else set()))
+    shapes: list[Shape] = []
+    for offset, head, target, features in sorted(found, key=lambda f: f[0]):
+        if target.startswith("<"):
+            target, features = target[1:-1], features | {"angle"}
+        if _MD_URL.match(target):
+            continue
+        if "#" in target:
+            target, features = target.split("#", 1)[0], features | {"fragment"}
+        line = text.count("\n", 0, offset) + 1
+        shapes.append(Shape(_key("import", head, features), import_shape(target), line))
+    return shapes
+
+
 # ACS, ZScript and M4 (the pack has no grammar for any of them). ACS and ZScript share C's comments and literals.
 _CURLY_TOKEN = re.compile(r"""(/\*.*?\*/|//[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')""", re.S)
 _CURLY_INCLUDE = re.compile(r'^[ \t]*#[ \t]*(?P<verb>include|import)[ \t]+(?P<token>"[^"\n]+")', re.M | re.I)
@@ -7090,6 +7249,8 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "m4": ((".m4", ".at", ".ac"), m4_shapes),
     "abap": ((".abap",), abap_shapes),
     "livecode": ((".lc", ".livecodescript", ".lcb", ".livecode"), livecode_shapes),
+    "yaml": ((".yml", ".yaml"), yaml_shapes),
+    "markdown": ((".md", ".markdown", ".mdown", ".mkd", ".mdx", ".adoc", ".asciidoc"), markdown_shapes),
 }
 # Read without a tree-sitter grammar (the pack has none for JCL, REXX, PL/I, HLASM, BMS or CSD, and its SQL one is not
 # Db2 SQL PL, nor PL/pgSQL bodies or the psql and sqlite3 client commands: graph_shape_mainframe.py reads them; batch, CLIST and Easytrieve are read line by line, so their keys do
@@ -7098,6 +7259,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
 GRAMMARLESS = frozenset(
     {"batch", "bms", "clist", "csd", "db2_sql", "easytrieve", "hlasm", "jcl", "pli", "postgresql", "rexx", "sqlite"}
     | {"agc_assembly", "assembly", "yacc"}
+    | {"markdown", "yaml"}
     | {"acs", "m4", "zscript"}
     | {"abap", "livecode"}
 )

@@ -102,6 +102,8 @@ LANG_CODES = {
     "m4": "M4",
     "abap": "ABAP",
     "livecode": "LC",
+    "yaml": "YAML",
+    "markdown": "MD",
 }
 # #10722: a JCL step's program or procedure is a file-level edge in edge_data (core/invocation_resolver.py: kind
 # `exec`, and `call` for the programs a step reaches), not an fcall row. The JCL catalog pins those edges.

@@ -70953,6 +70953,7 @@
           "Array",
           "check_invalid_header_name",
           "each",
+          "check_invalid_header_content",
           "wrap"
         ],
         "[]?@87": [
@@ -70984,6 +70985,7 @@
           "Array",
           "check_invalid_header_name",
           "each",
+          "check_invalid_header_content",
           "unsafe_add"
         ],
         "cast@423": [],
@@ -179090,6 +179092,7 @@
           "on_cruby?",
           "c_extensions_loaded?",
           "each",
+          "try_load_c_extension",
           "on_jruby?",
           "java_extensions_loaded?",
           "require",
@@ -179436,9 +179439,10 @@
           "uuid",
           "extend",
           "include?",
+          "render",
+          "to_sym",
           "read",
           "new",
-          "render",
           "warn_about_broken_links",
           "any?",
           "join",
@@ -206393,7 +206397,9 @@
         ]
       },
       "shell/brew/brew.rb": {
-        "add_formula@217": [],
+        "add_formula@217": [
+          "formula_to_hash"
+        ],
         "changed?@431": [
           "present?"
         ],

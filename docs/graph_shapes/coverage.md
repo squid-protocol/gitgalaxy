@@ -40,7 +40,7 @@ statuses are read from the catalogs at render time.
 | [javascript](#javascript) | 168,711 | 325 | 650 | 82.6% | 0.0% | 0.0% | 16.7% | 183 | 60.7% | 0.0% | 0.0% | 39.3% |
 | [jcl](#jcl) | 2,702 | 23 | 9 | 96.9% | 0.0% | 0.0% | 3.1% | 2 | 100% | 0.0% | 0.0% | 0.0% |
 | [julia](#julia) | 78 | 5 | 76 | 0.0% | 0.0% | 11.5% | 88.5% | 17 | 21.6% | 0.0% | 33.3% | 45.0% |
-| [kotlin](#kotlin) | 73,990 | 22 | 284 | 39.9% | 0.0% | 2.0% | 58.1% | 3 | 10.3% | 89.7% | 0.0% | 0.0% |
+| [kotlin](#kotlin) | 73,990 | 22 | 284 | 59.3% | 0.0% | 2.0% | 38.7% | 3 | 10.3% | 89.7% | 0.0% | 0.0% |
 | [lua](#lua) | 293 | 17 | 54 | 57.8% | 0.0% | 8.4% | 33.8% | 7 | 35.6% | 23.6% | 0.7% | 40.1% |
 | [matlab](#matlab) | 10,772 | 36 | 15 | 98.7% | 0.0% | 1.2% | 0.0% | 4 | 94.0% | 0.0% | 0.0% | 6.0% |
 | [nim](#nim) | 4,480 | 3 | 12 | 0.0% | 0.0% | 99.6% | 0.4% | 53 | 91.6% | 0.0% | 1.4% | 6.9% |
@@ -58,7 +58,7 @@ statuses are read from the catalogs at render time.
 | [scheme](#scheme) | 530 | 12 | 12 | 41.7% | 22.3% | 20.1% | 15.8% | 20 | 93.7% | 0.0% | 0.0% | 6.3% |
 | [shell](#shell) | 10,471 | 260 | 335 | 84.0% | 0.0% | 3.0% | 13.0% | 97 | 21.0% | 0.0% | 0.0% | 79.0% |
 | [solidity](#solidity) | 707 | 6 | 62 | 39.9% | 54.1% | 4.8% | 1.1% | 14 | 82.9% | 15.1% | 0.0% | 2.0% |
-| [swift](#swift) | 23,998 | 27 | 184 | 47.7% | 0.0% | 1.1% | 51.2% | 4 | 99.7% | 0.0% | 0.0% | 0.3% |
+| [swift](#swift) | 23,998 | 27 | 184 | 61.8% | 0.0% | 1.1% | 37.1% | 4 | 99.7% | 0.0% | 0.0% | 0.3% |
 | [tcl](#tcl) | 1,452 | 7 | 330 | 75.9% | 1.0% | 6.9% | 14.9% | 35 | 90.0% | 0.0% | 2.6% | 7.4% |
 | [typescript](#typescript) | 157,693 | 168 | 1078 | 75.6% | 0.0% | 0.0% | 24.1% | 247 | 44.6% | 0.0% | 0.0% | 55.4% |
 | [zig](#zig) | 7,035 | 27 | 81 | 51.0% | 0.0% | 21.9% | 27.1% | 27 | 38.8% | 0.0% | 0.2% | 61.0% |
@@ -592,8 +592,6 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:name+in-lambda` | 158,495 | 19 | bare-name-call |
-| `call:selector+in-lambda` | 82,593 | 19 | receiver-qualified-call |
 | `call:new` | 44,566 | 19 | bare-name-call |
 | `call:chained+in-method` | 41,849 | 18 | chained-call |
 | `call:other+in-method` | 23,208 | 17 | receiver-qualified-call |
@@ -602,6 +600,8 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 | `call:name+in-lambda+multiline` | 10,956 | 17 | bare-name-call |
 | `call:name` | 43,619 | 16 | bare-name-call |
 | `call:name+in-lambda+multiline+trailing-lambda` | 12,056 | 16 | other-call-shape |
+| `call:other+in-lambda` | 6,054 | 16 | bare-name-call |
+| `call:selector+in-method+trailing-lambda` | 15,761 | 15 | other-call-shape |
 
 Known gaps by uses:
 
@@ -1121,7 +1121,6 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:name+in-lambda` | 61,834 | 21 | bare-name-call |
 | `call:name` | 37,545 | 20 | bare-name-call |
 | `call:selector+in-lambda` | 22,167 | 19 | receiver-qualified-call |
 | `call:implicit-member+in-method` | 8,382 | 17 | bare-name-call |
@@ -1131,6 +1130,7 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 | `call:selector+in-method+multiline+trailing-closure` | 2,638 | 16 | other-call-shape |
 | `call:selector` | 5,213 | 15 | receiver-qualified-call |
 | `call:selector+in-accessor` | 2,591 | 15 | receiver-qualified-call |
+| `call:selector+in-init` | 2,243 | 15 | receiver-qualified-call |
 
 Known gaps by uses:
 

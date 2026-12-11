@@ -28,9 +28,9 @@ GITGALAXY_DET_PROTO=<switches> python3 tests/tools/java_spot.py --root $S --labe
   cache key includes the engine hash, so stashed and current runs never mix.
 
 ## Diagnose before designing
-Wrap `program.structurable` (or the stage's gate) to print, per program, why it refuses -- see the diagnosis
-scripts kept in the scratch dir of 2026-12-11 (`diag3.py`: dispatcher reasons per program, each GO TO classed as
-return / skip / ends-the-task / loop). Count programs per reason; design for the biggest group.
+Run `python3 tests/tools/det_dispatch_reasons.py <case>...`: it wraps `program.structurable` and prints, per program,
+why it still dispatches (each GO TO classed as return / skip / ends-the-task / loop). Count programs per reason;
+design for the biggest group.
 
 ## Rules
 - **Soundness before shape.** Every lowering must match the dispatcher's semantics (`DetProgram.perform`: falling

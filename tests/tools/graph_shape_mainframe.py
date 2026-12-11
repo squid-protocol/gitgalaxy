@@ -1253,9 +1253,16 @@ def _sql_names_columns(tokens: list[_SqlToken], opening: int) -> bool:
     return False
 
 
-def _sql_shapes_of(tokens: list[_SqlToken]) -> list[_Shape]:
+def _sql_shapes_of(
+    tokens: list[_SqlToken],
+    outer: frozenset[str] = frozenset(),
+    builtins: frozenset[str] = frozenset(),
+    heads: frozenset[str] = frozenset(),
+    schemas: frozenset[str] = frozenset(),
+) -> list[_Shape]:
+    """The calls of one statement. A dialect adds the context of an enclosing body, its own built-ins and DDL heads."""
     shapes: list[_Shape] = []
-    context = _sql_context(tokens)
+    context = _sql_context(tokens) | outer
     verb = tokens[0].word
     if verb == "CONNECT" and len(tokens) > 2 and tokens[1].word == "TO":
         shapes.append(_Shape(_key("import", "connect", set()), "include", tokens[0].line))
@@ -1279,10 +1286,12 @@ def _sql_shapes_of(tokens: list[_SqlToken]) -> list[_Shape]:
         if after >= len(tokens) or tokens[after].text != "(":
             continue
         name, schema = parts[-1], parts[-2].text.upper() if len(parts) > 1 else ""
-        if schema in _SQL_SYSTEM_SCHEMAS or (len(parts) == 1 and name.word in _SQL_BUILTIN | _SQL_CLAUSE):
+        if schema in _SQL_SYSTEM_SCHEMAS | schemas or (
+            len(parts) == 1 and name.word in _SQL_BUILTIN | _SQL_CLAUSE | builtins
+        ):
             continue
         head = previous.word if previous else ""
-        if head in _SQL_HEADS or (previous is not None and previous.text == ")"):
+        if head in _SQL_HEADS | heads or (previous is not None and previous.text == ")"):
             continue  # a declared name, or the column list of a correlation name
         if (head == "ON" and verb in _SQL_ON_OBJECT and not context) or _sql_names_columns(tokens, after):
             continue
@@ -1294,3 +1303,156 @@ def _sql_shapes_of(tokens: list[_SqlToken]) -> list[_Shape]:
 def db2_sql_shapes(source: bytes) -> list[_Shape]:
     statements = _sql_statements(source.decode("utf-8", "replace"))
     return [shape for statement in statements for shape in _sql_shapes_of(statement)]
+
+
+# ------------------------------------------------------------------------------------------------ PostgreSQL, SQLite
+
+POSTGRESQL_SUFFIXES = (*SQL_SUFFIXES, ".psql", ".pgsql")
+# PostgreSQL manual, "Functions and Operators", "Data Types", "Index Types": no user-defined function before a `(`
+_PG_BUILTIN = frozenset(
+    """AGE ARRAY_APPEND ARRAY_LENGTH ARRAY_LOWER ARRAY_POSITION ARRAY_TO_STRING ARRAY_UPPER BIT BIGSERIAL BOOL BOOLEAN
+    BOOL_AND BOOL_OR BRIN BTREE BYTEA CBRT CHAR_LENGTH CLOCK_TIMESTAMP CONCAT_WS CONVERT_FROM CONVERT_TO CURRENT_SETTING
+    CURRVAL DATE_PART DATE_TRUNC ENCODE ENUM EVERY FILTER FORMAT GENERATE_SERIES GENERATE_SUBSCRIPTS GEN_RANDOM_UUID
+    GIN GIST INET INITCAP INT2 INT4 INT8 INTERVAL JSON JSONB JSONB_AGG JSONB_BUILD_ARRAY JSONB_BUILD_OBJECT JSONB_SET
+    JSON_AGG JSON_BUILD_ARRAY JSON_BUILD_OBJECT LASTVAL LOG MAKE_DATE MAKE_INTERVAL MD5 MODE NEXTVAL NOW NUM_NULLS
+    OCTET_LENGTH PG_ADVISORY_LOCK PG_ADVISORY_XACT_LOCK PG_NOTIFY PG_SLEEP PLAINTO_TSQUERY QUOTE_IDENT QUOTE_LITERAL
+    QUOTE_NULLABLE RANDOM REGEXP_MATCHES REVERSE ROW_TO_JSON SERIAL SETVAL SETWEIGHT SET_CONFIG SPGIST SPLIT_PART
+    STARTS_WITH STATEMENT_TIMESTAMP STRING_AGG STRING_TO_ARRAY STRPOS TEXT TIMESTAMPTZ TO_HEX TO_JSON TO_JSONB TO_TSQUERY
+    TO_TSVECTOR TS_RANK TXID_CURRENT UUID WIDTH_BUCKET""".split()
+)
+# the word before a name that makes `name (` a declaration, a DDL head or a prepared statement, not a function
+_PG_HEADS = frozenset("AGGREGATE COPY EXECUTE EXISTS OPERATOR PREPARE".split())
+_PG_INCLUDES = {"i": "i", "include": "include", "ir": "ir", "include_relative": "include-relative"}
+_SQLITE_DOT = frozenset({"read", "load", "import"})
+_DOLLAR_QUOTE = re.compile(r"\$(?:[A-Za-z_]\w*)?\$")
+_PG_CAST = re.compile(r"::\s*[A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*)?(?:\s*\([\d\s,]*\))?")
+_PG_TRANSACTION = re.compile(r"(?i)\bBEGIN(?=(?:\s+(?:TRANSACTION|WORK))?\s*;|\s+(?:ISOLATION|READ)\b)")
+
+
+def _sql_script(text: str, postgres: bool) -> tuple[str, list[str], list[tuple[int, str]]]:
+    """(the SQL, the dollar-quoted bodies, the client commands). Comments and `E'..'` strings are blanked and a body
+    becomes the string `'\\0N'`, every newline kept; a psql `\\x` or sqlite3 `.x` line is taken out as a command."""
+    out: list[str] = []
+    bodies: list[str] = []
+    commands: list[tuple[int, str]] = []
+    pos, line, size = 0, 1, len(text)
+    while pos < size:
+        char, start = text[pos], pos
+        margin = text.rfind("\n", 0, pos) + 1
+        command = (
+            char == "\\" and not text[margin:pos].strip() if postgres else char == "." and pos == margin
+        )  # sqlite3 reads a dot command only at the left margin
+        replacement = None
+        if command:
+            end = text.find("\n", pos)
+            pos = size if end < 0 else end
+            commands.append((line, text[start + 1 : pos].strip()))
+            replacement = ""
+        elif text.startswith("--", pos):
+            end = text.find("\n", pos)
+            pos = size if end < 0 else end
+            replacement = ""
+        elif text.startswith("/*", pos):
+            depth, pos = 1, pos + 2
+            while pos < size and depth:
+                if text.startswith("*/", pos):
+                    depth, pos = depth - 1, pos + 2
+                elif postgres and text.startswith("/*", pos):
+                    depth, pos = depth + 1, pos + 2
+                else:
+                    pos += 1
+            replacement = " "
+        elif char in "'\"":
+            escapes = postgres and char == "'" and re.search(r"(?:^|[^\w$])[Ee]$", text[max(0, pos - 2) : pos])
+            pos += 1
+            while pos < size:
+                if escapes and text[pos] == "\\":
+                    pos += 2
+                elif text[pos] != char:
+                    pos += 1
+                elif text[pos + 1 : pos + 2] == char:
+                    pos += 2
+                else:
+                    pos += 1
+                    break
+            if escapes:
+                replacement = "''"
+        elif postgres and char == "$" and (pos == 0 or not (text[pos - 1].isalnum() or text[pos - 1] == "_")):
+            quote = _DOLLAR_QUOTE.match(text, pos)
+            if quote:
+                end = text.find(quote.group(), quote.end())
+                bodies.append(text[quote.end() : size if end < 0 else end])
+                pos = size if end < 0 else end + len(quote.group())
+                replacement = f"'\0{len(bodies) - 1}'"
+            else:
+                pos += 1
+        else:
+            pos += 1
+        chunk = text[start:pos]
+        newlines = chunk.count("\n")
+        out.append(chunk if replacement is None else replacement + "\n" * newlines)
+        line += newlines
+    return "".join(out), bodies, commands
+
+
+def _pg_shapes(text: str, first: int, outer: frozenset[str]) -> list[_Shape]:
+    sql, bodies, commands = _sql_script(text, postgres=True)
+    sql = _PG_TRANSACTION.sub("     ", _PG_CAST.sub(lambda m: "\n" * m.group().count("\n"), sql))
+    shapes: list[_Shape] = []
+    for line, command in commands:
+        words = command.split()
+        if len(words) > 1 and words[0] in _PG_INCLUDES:
+            key = _key("import", f"psql-{_PG_INCLUDES[words[0]]}", set())
+            shapes.append(_Shape(key, "include", first + line))
+    for tokens in _sql_statements(sql):
+        words_ = [t.word for t in tokens]
+        own = frozenset(_sql_context(tokens)) | (frozenset({"in-do"}) if words_[0] == "DO" else frozenset())
+        if words_[:2] == ["CREATE", "EXTENSION"]:
+            shapes.append(_Shape(_key("import", "extension", set()), "include", first + tokens[0].line))
+            continue
+        for i, word in enumerate(words_[:-2]):
+            if word == "EXECUTE" and words_[i + 1] in ("FUNCTION", "PROCEDURE") and words_[0] == "CREATE":
+                parts, _ = _sql_name(tokens, i + 2)
+                if parts:
+                    key = _key("call", f"execute-{words_[i + 1].lower()}", _sql_features(parts, set(own)))
+                    shapes.append(_Shape(key, "plain-call", first + tokens[i].line))
+        performed = {t.line for i, t in enumerate(tokens[1:]) if tokens[i].word == "PERFORM"}
+        for shape in _sql_shapes_of(tokens, outer | own, _PG_BUILTIN, _PG_HEADS, frozenset({"PG_CATALOG"})):
+            if shape.key.startswith("import:"):
+                continue  # `CONNECT TO` is Db2's, PostgreSQL has no such statement
+            if shape.key.startswith("call:function") and shape.line in performed:
+                shape = shape._replace(key=shape.key.replace("call:function", "call:perform", 1))
+            shapes.append(shape._replace(line=first + shape.line))
+        if own:  # only a routine's or a DO block's body is code; any other dollar quote is a string
+            for token in tokens:
+                if token.kind == "str" and token.text.startswith("'\0"):
+                    shapes += _pg_shapes(bodies[int(token.text[2:-1])], first + token.line - 1, outer | own)
+    return shapes
+
+
+def postgresql_shapes(source: bytes) -> list[_Shape]:
+    """PostgreSQL scripts: `CALL`, functions in expressions and PL/pgSQL bodies, trigger `EXECUTE FUNCTION`,
+    `CREATE EXTENSION` and psql's `\\i` family. A body written as a plain `'..'` string is not read."""
+    return sorted(_pg_shapes(source.decode("utf-8", "replace"), 0, frozenset()), key=lambda s: s.line)
+
+
+def sqlite_shapes(source: bytes) -> list[_Shape]:
+    """SQLite scripts load files; they hold no call: SQLite has no stored routine, and `calls_out` is declared blind."""
+    sql, _, commands = _sql_script(source.decode("utf-8", "replace"), postgres=False)
+    shapes: list[_Shape] = []
+    for line, command in commands:
+        words = command.split()
+        if len(words) > 1 and words[0] in _SQLITE_DOT:
+            shapes.append(_Shape(_key("import", f"dot-{words[0]}", set()), "include", line))
+    for tokens in _sql_statements(sql):
+        for i, token in enumerate(tokens[:-1]):
+            following = tokens[i + 1]
+            if token.word == "ATTACH":
+                at = i + 2 if following.word == "DATABASE" else i + 1
+                if at < len(tokens) and tokens[at].text.strip("'\"").lower() not in ("", ":memory:"):
+                    features = {"database"} if at == i + 2 else set()
+                    shapes.append(_Shape(_key("import", "attach", features), "include", token.line))
+            elif token.word == "LOAD_EXTENSION" and following.text == "(":
+                if i + 2 < len(tokens) and tokens[i + 2].kind in ("str", "delim"):
+                    shapes.append(_Shape(_key("import", "load-extension", set()), "include", token.line))
+    return sorted(shapes, key=lambda s: s.line)

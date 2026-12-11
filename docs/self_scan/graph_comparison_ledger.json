@@ -3542,7 +3542,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3574,7 +3574,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3606,7 +3606,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 32,
       "last_seen_examples": [
         {
@@ -3670,7 +3670,7 @@
       "investigated_at": "2026-11-22",
       "investigated_by": "claude",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 15,
       "last_seen_examples": [
         {
@@ -3734,7 +3734,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -3774,7 +3774,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 118,
       "last_seen_examples": [
         {
@@ -3838,7 +3838,7 @@
       "investigated_at": "2026-12-10",
       "investigated_by": "claude (churn worker, #10128)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -3851,18 +3851,18 @@
         },
         {
           "file_path": "cpp/godot/editor_node.cpp",
-          "name": "EditorNode::_update_theme -> free_singleton",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 697
-          }
-        },
-        {
-          "file_path": "cpp/godot/editor_node.cpp",
           "name": "EditorNode::_update_theme -> create_singleton",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 698
+          }
+        },
+        {
+          "file_path": "cpp/godot/editor_node.cpp",
+          "name": "EditorNode::_update_theme -> free_singleton",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 697
           }
         },
         {
@@ -3902,7 +3902,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -3942,7 +3942,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3974,7 +3974,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4006,7 +4006,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 54,
       "last_seen_examples": [
         {
@@ -4043,10 +4043,10 @@
         },
         {
           "file_path": "cpp/godot/editor_node.cpp",
-          "name": "EditorNode::EditorNode -> has_system_menu",
+          "name": "EditorNode::EditorNode -> get_constant",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 8963
+            "tree_sitter": 8624
           }
         }
       ],
@@ -4070,7 +4070,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4102,7 +4102,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -4150,7 +4150,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -4198,7 +4198,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -4260,7 +4260,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4290,7 +4290,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4322,7 +4322,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4354,7 +4354,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4384,7 +4384,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -4422,7 +4422,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4454,8 +4454,8 @@
       "investigated_at": "2026-10-24T13:10:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
-      "last_seen_count": 34,
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
+      "last_seen_count": 29,
       "last_seen_examples": [
         {
           "file_path": "cpp/NVDA/storage.cpp",
@@ -4516,7 +4516,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -4562,16 +4562,18 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-10-24T08:00:00Z",
-      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "investigated_at": "2026-12-10",
+      "investigated_by": "claude (churn worker, #10128)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
-      "last_seen_count": 4,
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
+      "last_seen_count": 2,
       "last_seen_examples": [
         {
           "file_path": "cpp/NVDA/storage.cpp",
@@ -4588,77 +4590,31 @@
             "gitgalaxy": 425,
             "tree_sitter": null
           }
-        },
-        {
-          "file_path": "cpp/powertoys/FancyZones.cpp",
-          "name": "FancyZones -> m_draggingState",
-          "readings": {
-            "gitgalaxy": 75,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "cpp/powertoys/FancyZones.cpp",
-          "name": "FancyZones -> m_hinstance",
-          "readings": {
-            "gitgalaxy": 74,
-            "tree_sitter": null
-          }
         }
       ],
       "metric": "not-a-call-in-ts:field_initializer<field_initializer_list",
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "GitGalaxy wrong on the recorded examples. NVDA storage.cpp:313 `: parent(NULL), previous(NULL), next(NULL), firstChild(NULL)..` lists the constructor's own DATA MEMBERS, which the engine takes as callees (`parent`, `previous`, `next`, `isBlock`, `identifier`); initialising a member is not invoking a function of that name. The one genuine call in the sample is the base-class initializer `VBufStorage_fieldNode_t(0,isBlockArg)` (:373), a constructor call by C3 that tree-sitter files under field_initializer too; it is a minority of the shape and no credit is given, so the validated number does not rise. Engine gap: constructor-initializer list names are members unless they name a base class."
+      "verdict": "GitGalaxy right (re-read for #10128). Both occurrences are the base-class initializer `: VBufStorage_fieldNode_t(...)` (NVDA storage.cpp:373, :425), a constructor call by C3 that tree-sitter files under field_initializer. The data members the earlier reading found are no longer taken as callees."
     },
     "cpp/call/not-a-call-in-ts:function_declarator<declaration/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-12-04",
-      "investigated_by": "claude (churn worker, #3799)",
+      "investigated_at": "2026-12-10",
+      "investigated_by": "claude (churn worker, #10128)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
-      "last_seen_count": 27,
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
+      "last_seen_count": 4,
       "last_seen_examples": [
-        {
-          "file_path": "cpp/NVDA/storage.cpp",
-          "name": "VBufStorage_buffer_t::findNodeByAttributes -> s",
-          "readings": {
-            "gitgalaxy": 1001,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "cpp/NVDA/storage.cpp",
-          "name": "VBufStorage_buffer_t::getControlFieldNodeWithIdentifier -> identifier",
-          "readings": {
-            "gitgalaxy": 910,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "cpp/godot/editor_node.cpp",
-          "name": "EditorNode::disambiguate_filenames -> iset",
-          "readings": {
-            "gitgalaxy": 263,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "cpp/godot/editor_node.cpp",
-          "name": "EditorNode::get_class_icon -> key",
-          "readings": {
-            "gitgalaxy": 5865,
-            "tree_sitter": null
-          }
-        },
         {
           "file_path": "cpp/godot/node.cpp",
           "name": "Node::replace_by -> EXTRACT_PARAM_OR_FAIL",
@@ -4666,13 +4622,37 @@
             "gitgalaxy": 3204,
             "tree_sitter": null
           }
+        },
+        {
+          "file_path": "cpp/godot/node.cpp",
+          "name": "Node::reparent -> EXTRACT_PARAM_OR_FAIL",
+          "readings": {
+            "gitgalaxy": 2055,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "cpp/godot/node.cpp",
+          "name": "Node::add_child -> EXTRACT_PARAM_OR_FAIL",
+          "readings": {
+            "gitgalaxy": 1714,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "cpp/godot/node.cpp",
+          "name": "Node::set_editable_instance -> EXTRACT_PARAM_OR_FAIL",
+          "readings": {
+            "gitgalaxy": 2658,
+            "tree_sitter": null
+          }
         }
       ],
       "metric": "not-a-call-in-ts:function_declarator<declaration",
       "status": "validated",
-      "still_reproduces": false,
+      "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
+      "verdict": "GitGalaxy right (re-read for #10128). All 4 occurrences are `EXTRACT_PARAM_OR_FAIL(p_child, rp_child);` (godot node.cpp) on the line after `ERR_THREAD_GUARD`, a statement macro written without `;`. It is a macro call (object.h:1149); tree-sitter reads the two lines as one declaration and reports no call."
     },
     "cpp/call/not-a-call-in-ts:function_declarator<function_definition/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -4686,7 +4666,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -4732,7 +4712,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -4770,7 +4750,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4800,7 +4780,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -4846,7 +4826,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4868,30 +4848,24 @@
       "agreeing_tools": [
         "gitgalaxy"
       ],
-      "credit_tools": [],
+      "credit_tools": [
+        "gitgalaxy"
+      ],
       "dissenting_tools": [
         "tree_sitter"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-09-25T17:53:57Z",
-      "investigated_by": "claude (agent standing in for a reviewer, #3641)",
+      "investigated_at": "2026-12-10",
+      "investigated_by": "claude (churn worker, #10128)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
-      "last_seen_count": 2,
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
         {
-          "file_path": "cpp/mlir/flatbuffer_export.cc",
-          "name": "Translator::BuildBuffer -> buffer",
+          "file_path": "cpp/godot/node.cpp",
+          "name": "Node::add_to_group -> ERR_FAIL_COND_MSG",
           "readings": {
-            "gitgalaxy": 1298,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "cpp/mlir/flatbuffer_export.cc",
-          "name": "Translator::BuildCustomOperator -> export_buffer",
-          "readings": {
-            "gitgalaxy": 1738,
+            "gitgalaxy": 2459,
             "tree_sitter": null
           }
         }
@@ -4900,7 +4874,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "GitGalaxy wrong: `EditorProgress progress(...)` / `MutexLock lock(m)` -- the engine takes the declared VARIABLE as the callee; the constructor called is the type (C3). Engine defect #3644."
+      "verdict": "GitGalaxy right (re-read for #10128). The one occurrence is `ERR_FAIL_COND_MSG(...)` in godot Node::add_to_group, on the line after the statement macro `ERR_THREAD_GUARD`; tree-sitter reads the two lines as one declaration. The earlier defect (#3644, the declared variable taken as the callee) no longer reproduces."
     },
     "cpp/call/not-a-call-in-ts:operator_cast<qualified_identifier/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -4914,7 +4888,7 @@
       "investigated_at": "2026-10-24T14:33:04Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 24,
       "last_seen_examples": [
         {
@@ -4976,7 +4950,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -5016,9 +4990,17 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
-      "last_seen_count": 14,
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
+      "last_seen_count": 16,
       "last_seen_examples": [
+        {
+          "file_path": "cpp/mlir/flatbuffer_export.cc",
+          "name": "Translator::BuildBuffer -> ExportBuffer",
+          "readings": {
+            "gitgalaxy": 1298,
+            "tree_sitter": null
+          }
+        },
         {
           "file_path": "cpp/mlir/flatbuffer_export.cc",
           "name": "GetOpDescriptionForDebug -> raw_string_ostream",
@@ -5037,25 +5019,17 @@
         },
         {
           "file_path": "cpp/mlir/flatbuffer_export.cc",
+          "name": "Translator::BuildCustomOperator -> ExportBuffer",
+          "readings": {
+            "gitgalaxy": 1737,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "cpp/mlir/flatbuffer_export.cc",
           "name": "Translator::ExtractControlEdges -> IRRewriter",
           "readings": {
             "gitgalaxy": 4652,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "cpp/mlir/flatbuffer_export.cc",
-          "name": "MlirToFlatBufferTranslateFunction -> raw_svector_ostream",
-          "readings": {
-            "gitgalaxy": 4711,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "cpp/mlir/flatbuffer_export.cc",
-          "name": "GetOpsSummary -> raw_string_ostream",
-          "readings": {
-            "gitgalaxy": 364,
             "tree_sitter": null
           }
         }
@@ -5078,7 +5052,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -5140,7 +5114,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -5180,7 +5154,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -5226,7 +5200,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -5274,7 +5248,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -5336,7 +5310,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -5400,7 +5374,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -5456,7 +5430,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -5518,7 +5492,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -5574,8 +5548,8 @@
       "investigated_at": "2026-11-22",
       "investigated_by": "claude",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
-      "last_seen_count": 26,
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
+      "last_seen_count": 38,
       "last_seen_examples": [
         {
           "file_path": "cpp/godot/editor_node.cpp",
@@ -5595,14 +5569,6 @@
         },
         {
           "file_path": "cpp/godot/node.cpp",
-          "name": "Node::get_path_to -> _err_print_error",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "cpp/godot/node.cpp",
           "name": "Node::get_path_to -> _STR",
           "readings": {
             "gitgalaxy": null,
@@ -5611,7 +5577,15 @@
         },
         {
           "file_path": "cpp/godot/node.cpp",
-          "name": "Node::move_child -> _err_print_error",
+          "name": "Node::get_path_to -> _err_print_error",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "cpp/godot/node.cpp",
+          "name": "Node::replace_by -> unlikely",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -5636,7 +5610,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-11T01:11:59Z",
+      "last_reconciled_at": "2026-12-11T03:36:38Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -34942,8 +34916,8 @@
         "fn:receiver-qualified-call": 41,
         "fp:callee-from-macro-body": 1,
         "fp:nested-named-function": 3,
-        "fp:not-a-call-in-ts": 97,
-        "fp:outside-ts-function": 26
+        "fp:not-a-call-in-ts": 95,
+        "fp:outside-ts-function": 38
       },
       "crystal": {
         "fn:bare-name-call": 65,

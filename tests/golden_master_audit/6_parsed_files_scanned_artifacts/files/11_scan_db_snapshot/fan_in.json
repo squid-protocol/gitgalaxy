@@ -20555,7 +20555,7 @@
         "CreateFlexbufferVector@1901": 1,
         "CreateLocation@3687": 1,
         "CreateOpLocation@3783": 1,
-        "ExportBuffer@580": 1,
+        "ExportBuffer@580": 3,
         "GetData@592": 1,
         "GetOpDescriptionForDebug@309": 1,
         "GetOpsSummary@360": 1,

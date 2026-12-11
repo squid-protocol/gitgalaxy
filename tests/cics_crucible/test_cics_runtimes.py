@@ -3784,8 +3784,12 @@ def test_the_stub_web_open_converse_close(tmp_path):
     assert f"path={hx('/resources/zc01')}" in events[19] and "resp=0 resp2=0" in events[19]  # URIMAP: the peer's path
     assert events[15].endswith("WEB-CLOSE pgm= resp=0 resp2=0")
     assert events[16].endswith("WEB-CLOSE pgm= resp=19 resp2=27")
-    for failed, (r, r2) in zip(events[9:15] + [events[17]], [(16, 34), (16, 33), (22, 16), (22, 59), (16, 54), (19, 27), (19, 27)]):
-        assert failed.endswith(f"host=- method=- path=- query=- media=- body=0 resp={r} resp2={r2}"), failed  # nothing went out
+    for failed, (r, r2) in zip(
+        events[9:15] + [events[17]], [(16, 34), (16, 33), (22, 16), (22, 59), (16, 54), (19, 27), (19, 27)]
+    ):
+        assert failed.endswith(f"host=- method=- path=- query=- media=- body=0 resp={r} resp2={r2}"), (
+            failed
+        )  # nothing went out
     conv = events[5:9]
     assert "method=PUT" in conv[1] and "body=1" in conv[1] and "media=746578742F706C61696E" in conv[1]
     assert "query=636C6561723D2A" in conv[3] and "resp=22 resp2=57" in conv[3]

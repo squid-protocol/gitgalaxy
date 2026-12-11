@@ -13,7 +13,7 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE
 
-from .._shared_patterns import CALLS_OUT_UNSUPPORTED, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
 
 # An Elixir name: lowercase or `_` start, then word characters, with an optional `?` / `!` suffix.
 _FN = r"[a-z_][" + ID_CONTINUE + r"]*[?!]?"
@@ -34,6 +34,51 @@ _SIGIL_BLANK = "".join(
         ("'", "'", "(?!'')"),
     )
 )
+
+# #10700: the words that open a form or a declaration, never a function being called.
+_CALLS_OUT_KEYWORDS = frozenset(
+    {
+        "if", "unless", "case", "cond", "with", "for", "fn", "receive", "try", "quote", "unquote",
+        "unquote_splicing", "def", "defp", "defmacro", "defmacrop", "defguard", "defguardp", "defmodule",
+        "defstruct", "defimpl", "defprotocol", "defdelegate", "defexception", "defoverridable", "defcallback",
+        "import", "alias", "require", "use", "when", "and", "or", "not", "in", "do", "else", "end", "after",
+        "rescue", "catch", "super", "raise", "reraise", "throw",
+    }
+)  # fmt: skip
+
+# A bare name before `(` (not after `.`, `:`, `@`, `&` or a name character), or the name after `Mod.` / `var.`.
+# The `?` / `!` suffix belongs to the name. A pipe or capture (`&step/1`, `|> step`) has no `(` and draws nothing yet.
+CALLS_OUT_ELIXIR = re.compile(
+    r"(?<![" + ID_CONTINUE + r".:@&?!\x01])([a-z_][" + ID_CONTINUE + r"]*[?!]?)(?=\()"
+    r"|(?<=[" + ID_CONTINUE + r"]\.)([a-z_][" + ID_CONTINUE + r"]*[?!]?)(?=\()"
+)
+
+# `@spec` / `@callback` / `@type` ... name types, never calls: blank the attribute and its more-indented continuation
+# lines, keeping every line break.
+_TYPE_ATTR = re.compile(
+    r"^([ \t]*)@(?:spec|callback|macrocallback|type|typep|opaque)\b[^\n]*(?:\n(?:\1[ \t]+[^\n]*|[ \t]*))*", re.M
+)
+
+
+# A call on a variable (`mod.help(x)`, `socket.assigns.fun(x)`): the module is only known at run time, so the name
+# is marked with `\x01` and the call names no target. A module (`Helper.help(`) and `__MODULE__` start uppercase.
+_VARIABLE_RECEIVER = re.compile(
+    r"(?<!["
+    + ID_CONTINUE
+    + r".:@&])(?!__[A-Z])[a-z_]["
+    + ID_CONTINUE
+    + r"]*(?:\.[a-z_]["
+    + ID_CONTINUE
+    + r"]*)*\.(?=[a-z_])"
+)
+
+
+def _elixir_calls_out_rewrite(text: str) -> str:
+    """`_calls_out_rewrite`: blank a type attribute, so `@spec run(integer) :: :ok` calls nothing, and mark the
+    name called on a variable. Line breaks are kept."""
+    text = _TYPE_ATTR.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+    return _VARIABLE_RECEIVER.sub(lambda m: m.group(0) + "\x01", text)
+
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -66,8 +111,10 @@ DEFINITION: dict[str, Any] = {
     + r"|#[^\n]*"
     + r'|"(?:[^"\\]|\\[\s\S]){0,20000}"',
     "rules": {
-        # A call-graph extractor is not built yet (#6572 sibling): declare it unsupported rather than guess.
-        "calls_out": CALLS_OUT_UNSUPPORTED,
+        # #10700: a parenthesised call, bare or `Mod.fun(`; paren-less calls, captures and `apply` come later.
+        "calls_out": CALLS_OUT_ELIXIR,
+        "_calls_out_rewrite": _elixir_calls_out_rewrite,
+        "_calls_out_ignore": _CALLS_OUT_KEYWORDS,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # #8922: `->` counts once per arm line; the arrow of an `fn` line and of an `@spec` type is no arm-opener.
         "branch": re.compile(

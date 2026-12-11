@@ -509,6 +509,7 @@ docs/report/README.md	tests/tools/test_generated_branch.py
 docs/report/a/	tests/tools/test_generated_branch.py
 docs/report/a/report.md	tests/tools/test_generated_branch.py
 docs/research/doom-port-study.md	tests/tools/doom_speedrun
+docs/research/fix_ripple_manifest.json	tests/tools/test_fix_ripple_study.py
 docs/resource_family_contracts.md	gitgalaxy,tests/test_signal_contract_sheet.py
 docs/risk_documentation_contract.md	gitgalaxy
 docs/safety_rule_contract.md	gitgalaxy
@@ -581,6 +582,7 @@ family_oracle_readings.md	tests/tools/test_family_oracle.py,tests/tools/test_fam
 family_rosetta_consistency.md	tests/tools/test_family_rosetta_consistency.py
 feed.md	tests/tools/blocker_estate_feed.py
 file.md	tests/extraction
+fix_ripple_manifest.json	tests/tools/test_fix_ripple_study.py
 forged_utility_refusals.md	tests/tools/forged_utility_refusals.py
 fresh-1.md	tests/cobol_mainframe
 fresh_estate_trials.md	tests/tools/trial.py

@@ -879,3 +879,15 @@ No engine change was needed: every form already counted 0.
 
 `tests/test_string_mask_ownership_spec_9640.py` pins both families for every language in `STRING_MASKED_LANGS` that carries the rule (string probe counts 0, comment probe counts at least 1; 117 cases).
 No engine change was needed. Two stated exceptions read a string: perl `ownership` (pod `=head1 AUTHOR`, already in `READS_STRINGS_RULES`) and tcl `spec_exposure` (`[spec]` in a quoted word is command substitution, and a braced word is code or data). The unmasked set is the same seven languages as for the debt families, minus `easytrieve` (no such rule).
+
+### doc across every string-masked language (#9640, 2026-12-11)
+
+`doc` is the one comment-stream family still in `STRING_MASK_EXEMPT_FAMILIES` (its comment surface also carries python docstrings and other
+quoted doc forms). `tests/test_string_mask_doc_9640.py` measures it with a `@param x` tag written in a string literal and in a comment, and pins
+the result as a stated set. No engine change.
+
+- 12 languages count the tag inside a string: apex, c, cpp, dart, groovy, kotlin, objective-c, php, scala, solidity, typescript, yacc (the bare `@param` arm of their `doc` rule runs over the code stream).
+- The other `@param` languages (ada, assembly, css, db2_sql, fortran, haskell, matlab, postgresql, ruby, scheme, shell, sqlite, tcl) count 0 in a string and at least 1 in a comment.
+- 30 languages document through another form (a docstring, `description` key, label, block); a `@param` comment does not count there, so they are pinned apart.
+
+Masking `doc` is an owner decision: a doc rule that begins at a quote (python and julia docstrings, elixir `@doc "..."`) would need a `READS_STRINGS_RULES` entry each.

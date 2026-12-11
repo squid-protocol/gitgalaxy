@@ -542,7 +542,9 @@ CALLS_OUT_RUBY = re.compile(
     + _RUBY_INNER_COMMAND
     + r")"
     # #10123: `name=` only where `ruby_open_writers` marked an attribute write; no other source carries the mark
-    + r"(" + _RUBY_CALLEE + r"(?:=(?=\x01))?)",
+    + r"("
+    + _RUBY_CALLEE
+    + r"(?:=(?=\x01))?)",
     re.M,
 )
 

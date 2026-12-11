@@ -2096,3 +2096,71 @@ expect = []
 [case.files]
 "app.ts" = "const m = loader.require<Mod>('./m');\n"
 "m.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-127"
+kind = "call"
+title = "method on a call result"
+shape = "call:chained"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:make", "app.ts:main -> helpers.ts:go", "helpers.ts:make -> helpers.ts:Parser"]
+[case.files]
+"app.ts" = "import { make } from './helpers';\nexport function main(x: any) {\n  return make().go();\n}\n"
+"helpers.ts" = "export class Parser {\n  go(a?: any) {\n    return 1;\n  }\n}\nexport function make() {\n  return new Parser();\n}\n"
+
+[[case]]
+id = "CALL-TS-128"
+kind = "call"
+title = "method on a call result in a callback, a value passed by name"
+shape = "call:chained+in-callback+name-argument"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:make", "app.ts:main -> helpers.ts:go", "helpers.ts:make -> helpers.ts:Parser"]
+[case.files]
+"app.ts" = "import { make } from './helpers';\nexport function main(x: any) {\n  return x.map(() => make().go(x));\n}\n"
+"helpers.ts" = "export class Parser {\n  go(a?: any) {\n    return 1;\n  }\n}\nexport function make() {\n  return new Parser();\n}\n"
+
+[[case]]
+id = "CALL-TS-129"
+kind = "call"
+title = "field method with a function passed by name"
+shape = "call:dotted-attribute+name-argument"
+status = "supported"
+expect = ["app.ts:main -> base.ts:run"]
+[case.files]
+"app.ts" = "import { Base } from './base';\nimport { format } from './format';\nexport class A {\n  private b: Base;\n  main() {\n    return this.b.run(format);\n  }\n}\n"
+"base.ts" = "export class Base {\n  constructor() {}\n  run(f: any): number {\n    return 1;\n  }\n}\n"
+"format.ts" = "export function format(row: any) {\n  return row;\n}\n"
+
+[[case]]
+id = "CALL-TS-130"
+kind = "call"
+title = "bare call over several lines in a callback"
+shape = "call:name+in-callback+multiline"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:fetchRows"]
+[case.files]
+"app.ts" = "import { fetchRows } from './helpers';\nexport function main(x: any) {\n  return x.map(() => fetchRows(\n    1,\n    2,\n  ));\n}\n"
+"helpers.ts" = "export function fetchRows(a?: any, b?: any) {\n  return [];\n}\n"
+
+[[case]]
+id = "CALL-TS-131"
+kind = "call"
+title = "generic method on a call result in a callback"
+shape = "call:chained+in-callback+type-args"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:make", "app.ts:main -> helpers.ts:go", "helpers.ts:make -> helpers.ts:Parser"]
+[case.files]
+"app.ts" = "import { make } from './helpers';\nexport function main(x: any) {\n  return x.map(() => make().go<string>());\n}\n"
+"helpers.ts" = "export class Parser {\n  go(a?: any) {\n    return 1;\n  }\n}\nexport function make() {\n  return new Parser();\n}\n"
+
+[[case]]
+id = "CALL-TS-132"
+kind = "call"
+title = "module function over several lines, a function passed by name"
+shape = "call:attribute+multiline+name-argument"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:fetchRows"]
+[case.files]
+"app.ts" = "import * as h from './helpers';\nimport { format } from './format';\nexport function main(x: any) {\n  return h.fetchRows(\n    x,\n    format,\n  );\n}\n"
+"helpers.ts" = "export function fetchRows(a?: any, b?: any) {\n  return [];\n}\n"
+"format.ts" = "export function format(row: any) {\n  return row;\n}\n"

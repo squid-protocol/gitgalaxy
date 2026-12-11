@@ -2280,3 +2280,93 @@ expect = ["app.js -> src/u.js"]
 "package.json" = "{\"imports\": {\"#api\": \"./dist/u.js\"}}\n"
 "tsconfig.json" = "{\"compilerOptions\": {\"outDir\": \"dist\", \"rootDir\": \"src\"}}\n"
 "src/u.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-123"
+kind = "call"
+title = "namespace class static method inside a callback"
+shape = "call:dotted-attribute+in-callback"
+status = "supported"
+expect = ["app.js:main -> helpers.js:make"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return x.map(() => h.Client.make());\n}\n"
+"helpers.js" = "export class Client {\n  static make() {\n    return 1;\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-124"
+kind = "call"
+title = "bare call with arguments over several lines"
+shape = "call:name+multiline"
+status = "supported"
+expect = ["app.js:main -> helpers.js:fetchRows"]
+[case.files]
+"app.js" = "import { fetchRows } from './helpers';\nexport function main(x) {\n  return fetchRows(\n    0,\n    1,\n  );\n}\n"
+"helpers.js" = "export function fetchRows(a, b) {\n  return [];\n}\n"
+
+[[case]]
+id = "CALL-JS-125"
+kind = "call"
+title = "awaited module function in a callback, a function passed by name"
+shape = "call:attribute+await+in-callback+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:fetchRows"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nimport { format } from './format';\nexport function main(x) {\n  return x.map(async (row) => await h.fetchRows(row, format));\n}\n"
+"helpers.js" = "export function fetchRows(a, b) {\n  return [];\n}\n"
+"format.js" = "export function format(row) {\n  return row;\n}\n"
+
+[[case]]
+id = "CALL-JS-126"
+kind = "call"
+title = "module function with arguments over several lines"
+shape = "call:attribute+multiline"
+status = "supported"
+expect = ["app.js:main -> helpers.js:fetchRows"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return h.fetchRows(\n    0,\n    1,\n  );\n}\n"
+"helpers.js" = "export function fetchRows(a, b) {\n  return [];\n}\n"
+
+[[case]]
+id = "CALL-JS-127"
+kind = "call"
+title = "awaited bare call over several lines in a callback"
+shape = "call:name+await+in-callback+multiline"
+status = "supported"
+expect = ["app.js:main -> helpers.js:fetchRows"]
+[case.files]
+"app.js" = "import { fetchRows } from './helpers';\nexport function main(x) {\n  return x.map(async () => await fetchRows(\n    1,\n    2,\n  ));\n}\n"
+"helpers.js" = "export function fetchRows(a, b) {\n  return [];\n}\n"
+
+[[case]]
+id = "CALL-JS-128"
+kind = "call"
+title = "a callee with no name, a function passed by name"
+shape = "call:other+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:pick"]
+[case.files]
+"app.js" = "import { handlers, pick } from './helpers';\nimport { format } from './format';\nexport function main(x) {\n  return handlers[pick(x)](format);\n}\n"
+"helpers.js" = "export function load(a) {\n  return a;\n}\nexport function pick(a) {\n  return 'a';\n}\nexport const handlers = { a: load };\n"
+"format.js" = "export function format(row) {\n  return row;\n}\n"
+
+[[case]]
+id = "IMP-JS-088"
+kind = "import"
+title = "require of a builtin package beside a file of the same name"
+shape = "import:require+package"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const fs = require('fs');\n"
+"fs.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-089"
+kind = "import"
+title = "default import from a parent directory"
+shape = "import:static+default+parent"
+status = "supported"
+expect = ["src/app.js -> u.js"]
+[case.files]
+"src/app.js" = "import u from '../u';\n"
+"u.js" = "export default function run() {\n  return 1;\n}\n"

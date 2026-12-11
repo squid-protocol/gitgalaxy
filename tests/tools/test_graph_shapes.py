@@ -747,7 +747,8 @@ def test_mining_a_tree_reports_uncovered_shapes(tmp_path):
     (tmp_path / "venv" / "skipped.py").write_text("import skipped\n", encoding="utf-8")
     counts, families, examples = miner.mine([tmp_path], "python")
     assert counts == {"import:module": 1, "call:other": 1}
-    text = miner.report(counts, families, examples, miner.covered_ids("python"), uncovered_only=True)
+    covered = {"import:module": ["IMP-PY-001"]}  # fixed, so a new catalog case cannot cover `call:other` here
+    text = miner.report(counts, families, examples, covered, uncovered_only=True)
     assert "call:other" in text and "UNCOVERED" in text
     assert "import:module " not in text
     assert "2 shapes, 1 uncovered; 1 of 2 occurrences" in text

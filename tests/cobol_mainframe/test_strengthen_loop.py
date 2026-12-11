@@ -137,6 +137,7 @@ _FAULT_RESP = {
     "PUT-CONTAINER": ("CONTAINERERR", 18),
     "GET-CONTAINER": ("CONTAINERERR", 10),
     "WEB-OPEN": ("IOERR", 42),  # #9630 (X35): a stated peer's socket error
+    "WEB-SEND": ("IOERR", 42),  # #9630 (X37): the server send's socket error
 }  # #6271 (X71, X72)
 _NAMELESS = (
     "RETRIEVE",
@@ -154,6 +155,7 @@ _NAMELESS = (
     "GET-CONTAINER",
     "CALL-CEELOCT",
     "WEB-OPEN",
+    "WEB-SEND",
 )  # fault_lines names them "-"  # #5089 (X60): the one condition IBM lists for ENQ that a plan raises; no RESP2
 
 

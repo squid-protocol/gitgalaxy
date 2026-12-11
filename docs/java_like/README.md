@@ -37,8 +37,10 @@ harness drives both.
 
 ## What we learned
 
-**How far.** The project shell is close: the forge already scaffolds a Spring project. The method-level Java is
-weeks of mechanical, proven stages, not months. Domain design (names, where class boundaries go) is the far part.
+**How far.** The project shell is close: the forge already scaffolds a Spring project. Readable method-level Java
+is either weeks of mechanical det stages or, as the targets showed, an LLM cleanup pass over the proven port; domain
+design (names, where class boundaries go) is the cleanup pass's strength and det's weakness. This is why the plan
+below puts the LLM pass at the centre.
 
 **Control flow is not the main gap.** READACCT has no GO TO. On GenApp the `jumps` prototype removed the
 dispatcher without changing size or runtime-call density. The bulk of the gap is data representation (typed records
@@ -84,19 +86,31 @@ fixed in #10899. The det port's own `compute_readability` keeps its narrower reg
 What still holds the dispatcher (30 programs): HANDLE AID / PUSH-POP HANDLE (#10903); GO TO out of a nested
 PERFORM (COACTUPC, COCRDUPC, XFRFUN; #10902); ALTER, GO TO DEPENDING, recursive PERFORM (#10904).
 
-## The plan
+## The model, and the plan (owner, 2026-12-11)
 
-Epic #10900 holds the checklist; in short:
+**Ugly but right is the valuable part.** The det port is proven, deterministic and auditable: the comparator and the
+fallback. Readability comes from an **LLM cleanup pass, program by program, re-proved by the equivalence harness
+after every change**. Evidence: models alone fail the proof (blind rehearsal 12-09: det 28/28, model + scaffold
+1/12, bare model 0/12, #10581); Opus 5.5 cleaning up the det port with the harness reached proven, readable Java on
+3/3 programs (#10920, the table above). That comparison is confounded (model and conditions changed together);
+#10920 proposes a Sonnet/Opus × blind/cleanup 2×2 that also prices a program.
 
-1. **Data and control flow** (in flight): #10822 boundary decode, #10901 promote `jumps`, #10905 variants as Java
-   records, #10912 rewrite safe cobolrt call sites as plain Java (91.7% of 31,773 sites are safe, #10840).
-2. **Shape** (new mechanical stages): #10906 rules separated from I/O, #10907 domain records and status enums,
-   #10908 populate-then-WRITE as constructors and OCCURS as lists, #10909 the idiom library, #10910 one COMMAREA
-   binding helper, #10911 inline single-use paragraphs, #10913 det services as Spring components.
-3. **Control-flow tail**: #10902, #10903, #10904.
-4. **Throughout**: #10914 more targets (a BMS screen program, DL/I or MQ, a batch job with SORT / IDCAMS), #10916
-   classifier, #10917 a translate-only likeness ratchet (later).
-5. **Research**: #10915 model-assisted naming and class boundaries, kept only where the proof passes.
+So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #10900 holds the checklist:
+
+- **A. The cleanup kit (highest):** #10921 a must-not-change contract emitted with every port (entry points,
+  compared effects, byte-exact quirks, rulings); #10922 the cleanup brief and a one-command per-program proof with
+  readable failure output and token / dollar logging; #10923 an estate-level shared domain package and naming
+  glossary (the targets' biggest wins crossed program boundaries); #10920 the experiment.
+- **B. Det scaffold the LLM builds on:** #10822 boundary decode, #10905 variants as Java records, #10906 port
+  interfaces with adapters holding the exact commands, #10901 promote `jumps`, #10910 one COMMAREA helper, #10913
+  Spring components, #10912 provably free cobolrt rewrites.
+- **C. Cleanup-pass work** (det only if it falls out cheaply): #10907 domain records and enums, #10908
+  constructors and lists, #10909 house idioms, #10911 inlining, #10915 naming and class boundaries.
+- **D. Det control-flow tail (low):** #10902, #10903, #10904 — the cleanup pass can restructure these under the proof.
+- **E. Calibrate and measure:** #10914 more programs as cleanup-arm runs, #10916, #10917.
+
+**The safety rail is the tests.** A cleanup can change behaviour wherever a mutant survives and still "prove", so
+scenario and mutation strength (L5, #9630) are what this model rests on.
 
 ## Where things live
 

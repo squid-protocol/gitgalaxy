@@ -78,12 +78,17 @@ DEFINITION: dict[str, Any] = {
         "func_start": re.compile(r"^[ \t]*" + _ROUTINE + r"[ \t]+(" + _ROUTINE_NAME + r")(?=[ \t]*[*(\[=:{])", re.M),
         # class_start: a `type` section entry that declares an `object`, `enum`, `tuple`, `concept` or `distinct`
         # type, with or without the `type` keyword on the line (`ref object` / `ptr object` allowed). Group 1 is
-        # the name. A plain alias (`type A = int`) is not a class.
+        # the name. A plain alias (`type A = int`) is not a class. Group 2 is an object's parent (`object of T`, the
+        # last name of a dotted path), read in a lookahead on the same line, so a variant's `of` arm is never one.
         "class_start": re.compile(
             r"^[ \t]*(?:type[ \t]+)?("
             + _NAME
             + r")\*?[ \t]*(?:\[[^\]\n]{0,200}\])?[ \t]*(?:\{\.[^}\n]{0,100}\.\})?[ \t]*=[ \t]*"
-            r"(?:(?:ref|ptr)[ \t]+)?(?:object|enum|tuple|concept|distinct)\b",
+            r"(?:(?:ref|ptr)[ \t]+)?(?:object\b(?=(?:(?:[ \t]*\{\.[^}\n]{0,100}\.\})?[ \t]+of[ \t]+(?:"
+            + _NAME
+            + r"\.){0,20}("
+            + _NAME
+            + r"))?)|(?:enum|tuple|concept|distinct)\b)",
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---

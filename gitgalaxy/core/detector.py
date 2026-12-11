@@ -4694,10 +4694,22 @@ def _is_member_name(text: str, pos: int, lang: str) -> bool:
     for sep in _KEYWORD_MEMBER_SEPARATORS[lang]:
         if j >= len(sep) and text.startswith(sep, j - len(sep)):
             if sep == ".":
+                if lang == "crystal" and _is_metaclass_type(text, j - 1, pos):
+                    return False
                 dots = 3 if lang == "dart" else 2
                 return j < dots or text[j - dots : j] != "." * dots
             return sep != ":" or not text.startswith("::", j - 2)
     return False
+
+
+def _is_metaclass_type(text: str, dot: int, pos: int) -> bool:
+    """Whether crystal's `.class` at `pos` hangs off a constant, as in the type `Exception.class` (#10123)."""
+    if not text.startswith("class", pos) or text[pos + 5 : pos + 6].isalnum() or text[pos + 5 : pos + 6] == "_":
+        return False
+    start = dot
+    while start > 0 and (text[start - 1].isalnum() or text[start - 1] == "_"):
+        start -= 1
+    return text[start : start + 1].isupper()
 
 
 def _is_member_only_name(callee: str, own_ignore: frozenset[str], lang: str, fold: bool) -> bool:

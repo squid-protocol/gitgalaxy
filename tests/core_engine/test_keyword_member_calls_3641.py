@@ -254,3 +254,17 @@ def test_ruby_mixin_forms_keep_their_inheritance(line, calls):
     out = StructuralExtractor("ruby", LANGUAGE_DEFINITIONS).splice(code, "")
     unit = next(f for f in out["functions"] if f["name"] == "main")
     assert ("include" in unit["calls_out_to"]) is calls
+
+
+@pytest.mark.parametrize(
+    "body,calls",
+    [
+        ("  h = {} of Exception.class => Int32", []),
+        ("  x = uninitialized Foo::Bar.class", []),
+        ("  p.class", ["class"]),
+        ("  self.class.to_s", ["class", "to_s"]),
+    ],
+)
+def test_crystal_metaclass_type_is_not_a_call(body, calls):
+    """#10123: `Exception.class` names a type; `ex.class` and `self.class` call the method."""
+    assert sorted(_unit("crystal", body)["calls_out_to"]) == calls

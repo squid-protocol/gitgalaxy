@@ -5,19 +5,19 @@
  "case": "zecs-zecsnc",
  "entry": {
   "program": "ZECSNC",
-  "commit": "917c86b00eda213e010c0910266bb0ae6a2b94f8+uncommitted",
-  "date": "2026-12-10",
+  "commit": "168a4083b16bbb12ac1aa8c41721e54026336a6e+uncommitted",
+  "date": "2026-12-11",
   "mode": "fast+one-jvm",
   "seed": 0,
-  "mutants": 501,
+  "mutants": 466,
   "out_of_scope": 6,
-  "chosen": 501,
+  "chosen": 466,
   "coverage": "proven on 15 scenarios, covering 13/13 paragraphs and 10/10 branches",
   "counts": {
-   "killed": 237,
+   "killed": 227,
    "timeout": 3,
-   "survived": 242,
-   "stillborn": 19,
+   "survived": 219,
+   "stillborn": 17,
    "error": 0,
    "pending": 0
   },
@@ -45,7 +45,6 @@
    "1a32c1183a",
    "1b79632b6e",
    "1dd2d53d36",
-   "1f42eb2ce2",
    "1f82d03799",
    "207508e4b7",
    "20a5865ba6",
@@ -63,7 +62,6 @@
    "2d06b937f9",
    "2dbb1b17f8",
    "2e06847ac4",
-   "2e9f6abe18",
    "30f55ad49c",
    "330560fbc9",
    "332a76744e",
@@ -75,10 +73,8 @@
    "38da32039f",
    "39c6af8e3d",
    "3a0ddf662b",
-   "3a35d6e9cd",
    "3b9096da30",
    "3f44fa6483",
-   "408344064c",
    "4135bf24b2",
    "4162a6025f",
    "41b990444d",
@@ -108,7 +104,6 @@
    "5b16b9386a",
    "5b1be1eeb8",
    "5b82ed3921",
-   "5d0bed3409",
    "5d80b7fc94",
    "5e5a068f65",
    "620a043c72",
@@ -130,7 +125,6 @@
    "6fb2a842f4",
    "703ef73139",
    "707a57c68f",
-   "728a0eceb5",
    "783b41e54f",
    "7987b6bd5c",
    "79a2dfb17b",
@@ -167,7 +161,6 @@
    "98aabc0657",
    "999a1810a4",
    "9b2112f49b",
-   "9bdd4b3c06",
    "9db561f152",
    "9e9e044e42",
    "9ec2d5eae1",
@@ -175,7 +168,6 @@
    "9fdec3a44d",
    "a0094993b2",
    "a12d319f08",
-   "a197476f7b",
    "a275ea9dc1",
    "a2c7e76959",
    "a3dfa17672",
@@ -227,7 +219,6 @@
    "d51878708e",
    "d5a9b72f10",
    "d5f44f5485",
-   "d7a0db6860",
    "d88b4b521c",
    "d90e5b67d7",
    "d98de152c7",
@@ -244,7 +235,6 @@
    "ebe3a79410",
    "ec329814e5",
    "ec4ccffcd1",
-   "eff8327083",
    "f1e648ed14",
    "f204e29f7f",
    "f23623609a",
@@ -276,8 +266,6 @@
    "78c3be4d68",
    "7b9b90b7a4",
    "91d4008754",
-   "9df10f10a8",
-   "a9337deef1",
    "c55d9f5959",
    "c86b23a263",
    "df5b3e9613",
@@ -289,25 +277,9 @@
     "id": "ce055c149f",
     "op": "LIT",
     "file": "service/ZecsncService.java",
-    "line": 34,
+    "line": 35,
     "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
     "after": "public static final String COBOLRT_VERSION = \"X.1.0\";"
-   },
-   {
-    "id": "42c5ccb393",
-    "op": "CON",
-    "file": "service/ZecsncService.java",
-    "line": 35,
-    "before": "private static final int GOTO = 1 << 20;",
-    "after": "private static final int GOTO = 2 << 20;"
-   },
-   {
-    "id": "0eeeb7a07d",
-    "op": "CON",
-    "file": "service/ZecsncService.java",
-    "line": 35,
-    "before": "private static final int GOTO = 1 << 20;",
-    "after": "private static final int GOTO = 1 << 21;"
    },
    {
     "id": "f9c705d9f6",
@@ -1398,186 +1370,10 @@
     "after": "region.run(task, \"XECSNC\", this::runTask);"
    },
    {
-    "id": "b2e05c823b",
-    "op": "DEL",
-    "file": "service/ZecsncService.java",
-    "line": 330,
-    "before": "super(null, null, false, false);",
-    "after": "/* super(null, null, false, false); */"
-   },
-   {
-    "id": "c48a92481d",
-    "op": "CON",
-    "file": "service/ZecsncService.java",
-    "line": 335,
-    "before": "private int[] performThru = new int[64];",
-    "after": "private int[] performThru = new int[65];"
-   },
-   {
-    "id": "5f33f6ee51",
-    "op": "CON",
-    "file": "service/ZecsncService.java",
-    "line": 336,
-    "before": "private int performDepth = 0;",
-    "after": "private int performDepth = 1;"
-   },
-   {
-    "id": "88818b9290",
-    "op": "DEL",
-    "file": "service/ZecsncService.java",
-    "line": 344,
-    "before": "super(null, null, false, false);",
-    "after": "/* super(null, null, false, false); */"
-   },
-   {
-    "id": "b27466059a",
-    "op": "DEL",
-    "file": "service/ZecsncService.java",
-    "line": 355,
-    "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-    "after": "/* performThru = java.util.Arrays.copyOf(performThru, mine * 2); */"
-   },
-   {
-    "id": "15a95136c1",
-    "op": "AOR",
-    "file": "service/ZecsncService.java",
-    "line": 355,
-    "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-    "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);"
-   },
-   {
-    "id": "c1ebf07eb3",
-    "op": "CON",
-    "file": "service/ZecsncService.java",
-    "line": 355,
-    "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-    "after": "performThru = java.util.Arrays.copyOf(performThru, mine * 3);"
-   },
-   {
-    "id": "eece816a77",
-    "op": "AOR",
-    "file": "service/ZecsncService.java",
-    "line": 357,
-    "before": "performThru[performDepth++] = thru;",
-    "after": "performThru[performDepth--] = thru;"
-   },
-   {
-    "id": "b66c453944",
-    "op": "CON",
-    "file": "service/ZecsncService.java",
-    "line": 362,
-    "before": "boolean jumped = (next & GOTO) != 0;",
-    "after": "boolean jumped = (next & GOTO) != 1;"
-   },
-   {
-    "id": "cbd886f68d",
-    "op": "DEL",
-    "file": "service/ZecsncService.java",
-    "line": 366,
-    "before": "return;",
-    "after": "/* return; */"
-   },
-   {
-    "id": "45c92ff514",
-    "op": "AOR",
-    "file": "service/ZecsncService.java",
-    "line": 368,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine + 1; d >= 0; d--) {"
-   },
-   {
-    "id": "8902b389f0",
-    "op": "CON",
-    "file": "service/ZecsncService.java",
-    "line": 368,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 2; d >= 0; d--) {"
-   },
-   {
-    "id": "d03fcfe266",
-    "op": "ROR",
-    "file": "service/ZecsncService.java",
-    "line": 368,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 1; d > 0; d--) {"
-   },
-   {
-    "id": "8818aea800",
-    "op": "CON",
-    "file": "service/ZecsncService.java",
-    "line": 368,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 1; d >= 1; d--) {"
-   },
-   {
-    "id": "ca8d6a5d95",
-    "op": "AOR",
-    "file": "service/ZecsncService.java",
-    "line": 368,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 1; d >= 0; d++) {"
-   },
-   {
-    "id": "167d0a9ea4",
-    "op": "NEG",
-    "file": "service/ZecsncService.java",
-    "line": 369,
-    "before": "if (performThru[d] == i) {",
-    "after": "if (!(performThru[d] == i)) {"
-   },
-   {
-    "id": "1789b09e2e",
-    "op": "ROR",
-    "file": "service/ZecsncService.java",
-    "line": 369,
-    "before": "if (performThru[d] == i) {",
-    "after": "if (performThru[d] != i) {"
-   },
-   {
-    "id": "5301710ab0",
-    "op": "ROR",
-    "file": "service/ZecsncService.java",
-    "line": 374,
-    "before": "if (next >= 14) {",
-    "after": "if (next > 14) {"
-   },
-   {
-    "id": "920b6f2bc3",
-    "op": "CON",
-    "file": "service/ZecsncService.java",
-    "line": 374,
-    "before": "if (next >= 14) {",
-    "after": "if (next >= 15) {"
-   },
-   {
-    "id": "179da12f94",
-    "op": "NEG",
-    "file": "service/ZecsncService.java",
-    "line": 380,
-    "before": "if (e.depth != mine) {",
-    "after": "if (!(e.depth != mine)) {"
-   },
-   {
-    "id": "39bdb74f12",
-    "op": "ROR",
-    "file": "service/ZecsncService.java",
-    "line": 380,
-    "before": "if (e.depth != mine) {",
-    "after": "if (e.depth == mine) {"
-   },
-   {
-    "id": "b19ec33225",
-    "op": "DEL",
-    "file": "service/ZecsncService.java",
-    "line": 384,
-    "before": "performDepth = mine;",
-    "after": "/* performDepth = mine; */"
-   },
-   {
     "id": "8cb371ced0",
     "op": "LIT",
     "file": "service/ZecsncService.java",
-    "line": 404,
+    "line": 345,
     "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
     "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);"
    },
@@ -1585,7 +1381,7 @@
     "id": "fbe3284ff1",
     "op": "NEG",
     "file": "service/ZecsncService.java",
-    "line": 411,
+    "line": 352,
     "before": "if (true) return GOTO | 1;",
     "after": "if (!(true)) return GOTO | 1;"
    },
@@ -1593,7 +1389,7 @@
     "id": "5889002baf",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 411,
+    "line": 352,
     "before": "if (true) return GOTO | 1;",
     "after": "if (true) return GOTO | 2;"
    },
@@ -1601,7 +1397,7 @@
     "id": "b5dbc0e435",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 412,
+    "line": 353,
     "before": "return 1;",
     "after": "return 2;"
    },
@@ -1609,7 +1405,7 @@
     "id": "74a291e39f",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 424,
+    "line": 365,
     "before": "DetCics.putText(f5_APPLID, task.assignApplid(), CS);",
     "after": "/* DetCics.putText(f5_APPLID, task.assignApplid(), CS); */"
    },
@@ -1617,7 +1413,7 @@
     "id": "7c09188771",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 425,
+    "line": 366,
     "before": "DetCics.putText(f6_SYSID, task.assignSysid(), CS);",
     "after": "/* DetCics.putText(f6_SYSID, task.assignSysid(), CS); */"
    },
@@ -1625,7 +1421,7 @@
     "id": "41fbbe962a",
     "op": "NEG",
     "file": "service/ZecsncService.java",
-    "line": 444,
+    "line": 385,
     "before": "if (true) return GOTO | paragraph(exit1);",
     "after": "if (!(true)) return GOTO | paragraph(exit1);"
    },
@@ -1633,7 +1429,7 @@
     "id": "e2d01b817b",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 445,
+    "line": 386,
     "before": "return 3;",
     "after": "return 4;"
    },
@@ -1641,7 +1437,7 @@
     "id": "4795fc2074",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 454,
+    "line": 395,
     "before": "return 4;",
     "after": "return 5;"
    },
@@ -1649,7 +1445,7 @@
     "id": "5d8b0604cf",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 460,
+    "line": 401,
     "before": "f2_HL_R1 = 9L;",
     "after": "/* f2_HL_R1 = 9L; */"
    },
@@ -1657,7 +1453,7 @@
     "id": "ac0f3a05ee",
     "op": "BDM",
     "file": "service/ZecsncService.java",
-    "line": 462,
+    "line": 403,
     "before": "BigDecimal v2 = Cobol.subtract(Funcs.mod(Cobol.add(BigDecimal.valueOf(f2_HL_R1), DC_32768), D65536), DC_32768);",
     "after": "BigDecimal v2 = Cobol.add(Funcs.mod(Cobol.add(BigDecimal.valueOf(f2_HL_R1), DC_32768), D65536), DC_32768);"
    },
@@ -1665,7 +1461,7 @@
     "id": "ead13da1ca",
     "op": "BDM",
     "file": "service/ZecsncService.java",
-    "line": 462,
+    "line": 403,
     "before": "BigDecimal v2 = Cobol.subtract(Funcs.mod(Cobol.add(BigDecimal.valueOf(f2_HL_R1), DC_32768), D65536), DC_32768);",
     "after": "BigDecimal v2 = Cobol.subtract(Funcs.mod(Cobol.subtract(BigDecimal.valueOf(f2_HL_R1), DC_32768), D65536), DC_32768);"
    },
@@ -1673,7 +1469,7 @@
     "id": "c81d0eb43c",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 463,
+    "line": 404,
     "before": "f14_TC_LEN = Cobol.binary(v2, 4, true, false, true, CS);",
     "after": "/* f14_TC_LEN = Cobol.binary(v2, 4, true, false, true, CS); */"
    },
@@ -1681,7 +1477,7 @@
     "id": "1f79e9003e",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 463,
+    "line": 404,
     "before": "f14_TC_LEN = Cobol.binary(v2, 4, true, false, true, CS);",
     "after": "f14_TC_LEN = Cobol.binary(v2, 5, true, false, true, CS);"
    },
@@ -1689,7 +1485,7 @@
     "id": "03e97bd1c7",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 465,
+    "line": 406,
     "before": "CicsTask.Received received3 = task.receive(9, false);",
     "after": "CicsTask.Received received3 = task.receive(10, false);"
    },
@@ -1697,7 +1493,7 @@
     "id": "3736ac94b2",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 467,
+    "line": 408,
     "before": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(DetCics.resp(received3.resp())), false, CS);",
     "after": "/* Cobol.store(f84_EIBRESP, BigDecimal.valueOf(DetCics.resp(received3.resp())), false, CS); */"
    },
@@ -1705,7 +1501,7 @@
     "id": "51ec3233ae",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 468,
+    "line": 409,
     "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
     "after": "/* Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(0), false, CS); */"
    },
@@ -1713,7 +1509,7 @@
     "id": "c424d8c46b",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 468,
+    "line": 409,
     "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
     "after": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(1), false, CS);"
    },
@@ -1721,7 +1517,7 @@
     "id": "25dfdec7ea",
     "op": "NEG",
     "file": "service/ZecsncService.java",
-    "line": 477,
+    "line": 418,
     "before": "if (true) return GOTO | 5;",
     "after": "if (!(true)) return GOTO | 5;"
    },
@@ -1729,7 +1525,7 @@
     "id": "d1fb6a58ba",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 478,
+    "line": 419,
     "before": "return 5;",
     "after": "return 6;"
    },
@@ -1737,7 +1533,7 @@
     "id": "31e2f00677",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 485,
+    "line": 426,
     "before": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(counter4[0]), false, CS);",
     "after": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(counter4[1]), false, CS);"
    },
@@ -1745,7 +1541,7 @@
     "id": "4d35fb7db3",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 486,
+    "line": 427,
     "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(counter4[1]), false, CS);",
     "after": "/* Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(counter4[1]), false, CS); */"
    },
@@ -1753,7 +1549,7 @@
     "id": "57dee64896",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 496,
+    "line": 437,
     "before": "return 6;",
     "after": "return 7;"
    },
@@ -1761,7 +1557,7 @@
     "id": "2a6c14df5f",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 510,
+    "line": 451,
     "before": "Cobol.move(f11_Z_TRAN.ref(3, Integer.valueOf(2)), f9_Z_EXP.ref(3, Integer.valueOf(2)), CS);",
     "after": "Cobol.move(f11_Z_TRAN.ref(3, Integer.valueOf(3)), f9_Z_EXP.ref(3, Integer.valueOf(2)), CS);"
    },
@@ -1769,7 +1565,7 @@
     "id": "f65805488b",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 513,
+    "line": 454,
     "before": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(DetCics.resp(start5.resp())), false, CS);",
     "after": "/* Cobol.store(f84_EIBRESP, BigDecimal.valueOf(DetCics.resp(start5.resp())), false, CS); */"
    },
@@ -1777,7 +1573,7 @@
     "id": "443f86dc8a",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 514,
+    "line": 455,
     "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(start5.resp2()), false, CS);",
     "after": "/* Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(start5.resp2()), false, CS); */"
    },
@@ -1785,7 +1581,7 @@
     "id": "6e53937710",
     "op": "LIT",
     "file": "service/ZecsncService.java",
-    "line": 526,
+    "line": 467,
     "before": "String text6 = new String(DetCics.withinRecord(f21_TD_DATA, BigDecimal.valueOf(f20_TD_LEN).intValue(), \"SEND TEXT\"), CS);",
     "after": "String text6 = new String(DetCics.withinRecord(f21_TD_DATA, BigDecimal.valueOf(f20_TD_LEN).intValue(), \"XEND TEXT\"), CS);"
    },
@@ -1793,7 +1589,7 @@
     "id": "e4c58f04e7",
     "op": "LIT",
     "file": "service/ZecsncService.java",
-    "line": 527,
+    "line": 468,
     "before": "int[] planned7 = task.planned(\"SEND-TEXT\", \"-\");",
     "after": "int[] planned7 = task.planned(\"XEND-TEXT\", \"-\");"
    },
@@ -1801,7 +1597,7 @@
     "id": "9b84790cdc",
     "op": "LIT",
     "file": "service/ZecsncService.java",
-    "line": 527,
+    "line": 468,
     "before": "int[] planned7 = task.planned(\"SEND-TEXT\", \"-\");",
     "after": "int[] planned7 = task.planned(\"SEND-TEXT\", \"X\");"
    },
@@ -1809,7 +1605,7 @@
     "id": "18c4b54522",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 528,
+    "line": 469,
     "before": "if (planned7[0] == 0) task.sendText(text6.substring(0, Math.min(text6.length(), BigDecimal.valueOf(f20_TD_LEN).intValue())), BigDecimal.valueOf(f20_TD_LEN).intValue(), \"ERASE\");",
     "after": "if (planned7[1] == 0) task.sendText(text6.substring(0, Math.min(text6.length(), BigDecimal.valueOf(f20_TD_LEN).intValue())), BigDecimal.valueOf(f20_TD_LEN).intValue(), \"ERASE\");"
    },
@@ -1817,7 +1613,7 @@
     "id": "f285b12377",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 529,
+    "line": 470,
     "before": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(planned7[0]), false, CS);",
     "after": "/* Cobol.store(f84_EIBRESP, BigDecimal.valueOf(planned7[0]), false, CS); */"
    },
@@ -1825,7 +1621,7 @@
     "id": "29ffa46b57",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 529,
+    "line": 470,
     "before": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(planned7[0]), false, CS);",
     "after": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(planned7[1]), false, CS);"
    },
@@ -1833,7 +1629,7 @@
     "id": "63ea978efc",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 530,
+    "line": 471,
     "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(planned7[1]), false, CS);",
     "after": "/* Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(planned7[1]), false, CS); */"
    },
@@ -1841,7 +1637,7 @@
     "id": "2e05f41fe6",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 538,
+    "line": 479,
     "before": "task.returnTransid(null, null);",
     "after": "/* task.returnTransid(null, null); */"
    },
@@ -1849,7 +1645,7 @@
     "id": "0b732b7f9c",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 540,
+    "line": 481,
     "before": "return 10;",
     "after": "return 11;"
    },
@@ -1857,7 +1653,7 @@
     "id": "9d122e805a",
     "op": "BDM",
     "file": "service/ZecsncService.java",
-    "line": 548,
+    "line": 489,
     "before": "BigDecimal v8 = Cobol.subtract(Funcs.mod(Cobol.add(BigDecimal.valueOf(f2_HL_R1), DC_32768), D65536), DC_32768);",
     "after": "BigDecimal v8 = Cobol.add(Funcs.mod(Cobol.add(BigDecimal.valueOf(f2_HL_R1), DC_32768), D65536), DC_32768);"
    },
@@ -1865,7 +1661,7 @@
     "id": "af52fcf191",
     "op": "BDM",
     "file": "service/ZecsncService.java",
-    "line": 548,
+    "line": 489,
     "before": "BigDecimal v8 = Cobol.subtract(Funcs.mod(Cobol.add(BigDecimal.valueOf(f2_HL_R1), DC_32768), D65536), DC_32768);",
     "after": "BigDecimal v8 = Cobol.subtract(Funcs.mod(Cobol.subtract(BigDecimal.valueOf(f2_HL_R1), DC_32768), D65536), DC_32768);"
    },
@@ -1873,7 +1669,7 @@
     "id": "b1588a573e",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 549,
+    "line": 490,
     "before": "f20_TD_LEN = Cobol.binary(v8, 4, true, false, true, CS);",
     "after": "f20_TD_LEN = Cobol.binary(v8, 5, true, false, true, CS);"
    },
@@ -1881,7 +1677,7 @@
     "id": "da9ae99fc3",
     "op": "LIT",
     "file": "service/ZecsncService.java",
-    "line": 551,
+    "line": 492,
     "before": "String text9 = new String(DetCics.withinRecord(f37_MSG_0010, BigDecimal.valueOf(f20_TD_LEN).intValue(), \"SEND TEXT\"), CS);",
     "after": "String text9 = new String(DetCics.withinRecord(f37_MSG_0010, BigDecimal.valueOf(f20_TD_LEN).intValue(), \"XEND TEXT\"), CS);"
    },
@@ -1889,7 +1685,7 @@
     "id": "43cc9ef9b4",
     "op": "LIT",
     "file": "service/ZecsncService.java",
-    "line": 552,
+    "line": 493,
     "before": "int[] planned10 = task.planned(\"SEND-TEXT\", \"-\");",
     "after": "int[] planned10 = task.planned(\"XEND-TEXT\", \"-\");"
    },
@@ -1897,7 +1693,7 @@
     "id": "598d5484cc",
     "op": "LIT",
     "file": "service/ZecsncService.java",
-    "line": 552,
+    "line": 493,
     "before": "int[] planned10 = task.planned(\"SEND-TEXT\", \"-\");",
     "after": "int[] planned10 = task.planned(\"SEND-TEXT\", \"X\");"
    },
@@ -1905,7 +1701,7 @@
     "id": "88cfd1a08e",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 553,
+    "line": 494,
     "before": "if (planned10[0] == 0) task.sendText(text9.substring(0, Math.min(text9.length(), BigDecimal.valueOf(f20_TD_LEN).intValue())), BigDecimal.valueOf(f20_TD_LEN).intValue(), \"ERASE\");",
     "after": "if (planned10[1] == 0) task.sendText(text9.substring(0, Math.min(text9.length(), BigDecimal.valueOf(f20_TD_LEN).intValue())), BigDecimal.valueOf(f20_TD_LEN).intValue(), \"ERASE\");"
    },
@@ -1913,7 +1709,7 @@
     "id": "179315af18",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 554,
+    "line": 495,
     "before": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(planned10[0]), false, CS);",
     "after": "/* Cobol.store(f84_EIBRESP, BigDecimal.valueOf(planned10[0]), false, CS); */"
    },
@@ -1921,7 +1717,7 @@
     "id": "2bd3aa97d5",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 554,
+    "line": 495,
     "before": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(planned10[0]), false, CS);",
     "after": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(planned10[1]), false, CS);"
    },
@@ -1929,7 +1725,7 @@
     "id": "3e657ab07b",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 555,
+    "line": 496,
     "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(planned10[1]), false, CS);",
     "after": "/* Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(planned10[1]), false, CS); */"
    },
@@ -1937,7 +1733,7 @@
     "id": "f2663b9707",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 558,
+    "line": 499,
     "before": "return 11;",
     "after": "return 12;"
    },
@@ -1945,7 +1741,7 @@
     "id": "fe6f43bb8d",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 564,
+    "line": 505,
     "before": "Cobol.move(f41_MSG_0020.ref(1, Integer.valueOf(73)), f29_ER_DATA, CS);",
     "after": "Cobol.move(f41_MSG_0020.ref(1, Integer.valueOf(74)), f29_ER_DATA, CS);"
    },
@@ -1953,7 +1749,7 @@
     "id": "ec26800bc1",
     "op": "BDM",
     "file": "service/ZecsncService.java",
-    "line": 570,
+    "line": 511,
     "before": "BigDecimal v11 = Cobol.subtract(Funcs.mod(Cobol.add(BigDecimal.valueOf(f2_HL_R1), DC_32768), D65536), DC_32768);",
     "after": "BigDecimal v11 = Cobol.add(Funcs.mod(Cobol.add(BigDecimal.valueOf(f2_HL_R1), DC_32768), D65536), DC_32768);"
    },
@@ -1961,7 +1757,7 @@
     "id": "ba8a884f75",
     "op": "BDM",
     "file": "service/ZecsncService.java",
-    "line": 570,
+    "line": 511,
     "before": "BigDecimal v11 = Cobol.subtract(Funcs.mod(Cobol.add(BigDecimal.valueOf(f2_HL_R1), DC_32768), D65536), DC_32768);",
     "after": "BigDecimal v11 = Cobol.subtract(Funcs.mod(Cobol.subtract(BigDecimal.valueOf(f2_HL_R1), DC_32768), D65536), DC_32768);"
    },
@@ -1969,7 +1765,7 @@
     "id": "aba674c983",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 571,
+    "line": 512,
     "before": "f28_ER_LEN = Cobol.binary(v11, 4, true, false, true, CS);",
     "after": "f28_ER_LEN = Cobol.binary(v11, 5, true, false, true, CS);"
    },
@@ -1977,7 +1773,7 @@
     "id": "3727619c2e",
     "op": "LIT",
     "file": "service/ZecsncService.java",
-    "line": 573,
+    "line": 514,
     "before": "String text12 = new String(DetCics.withinRecord(f29_ER_DATA, BigDecimal.valueOf(f28_ER_LEN).intValue(), \"SEND TEXT\"), CS);",
     "after": "String text12 = new String(DetCics.withinRecord(f29_ER_DATA, BigDecimal.valueOf(f28_ER_LEN).intValue(), \"XEND TEXT\"), CS);"
    },
@@ -1985,7 +1781,7 @@
     "id": "136dfaa730",
     "op": "LIT",
     "file": "service/ZecsncService.java",
-    "line": 574,
+    "line": 515,
     "before": "int[] planned13 = task.planned(\"SEND-TEXT\", \"-\");",
     "after": "int[] planned13 = task.planned(\"XEND-TEXT\", \"-\");"
    },
@@ -1993,7 +1789,7 @@
     "id": "dce06a2171",
     "op": "LIT",
     "file": "service/ZecsncService.java",
-    "line": 574,
+    "line": 515,
     "before": "int[] planned13 = task.planned(\"SEND-TEXT\", \"-\");",
     "after": "int[] planned13 = task.planned(\"SEND-TEXT\", \"X\");"
    },
@@ -2001,7 +1797,7 @@
     "id": "8c92cd848a",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 575,
+    "line": 516,
     "before": "if (planned13[0] == 0) task.sendText(text12.substring(0, Math.min(text12.length(), BigDecimal.valueOf(f28_ER_LEN).intValue())), BigDecimal.valueOf(f28_ER_LEN).intValue(), \"ERASE\");",
     "after": "if (planned13[1] == 0) task.sendText(text12.substring(0, Math.min(text12.length(), BigDecimal.valueOf(f28_ER_LEN).intValue())), BigDecimal.valueOf(f28_ER_LEN).intValue(), \"ERASE\");"
    },
@@ -2009,7 +1805,7 @@
     "id": "d05354a0a3",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 576,
+    "line": 517,
     "before": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(planned13[0]), false, CS);",
     "after": "/* Cobol.store(f84_EIBRESP, BigDecimal.valueOf(planned13[0]), false, CS); */"
    },
@@ -2017,7 +1813,7 @@
     "id": "5da67a95a8",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 576,
+    "line": 517,
     "before": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(planned13[0]), false, CS);",
     "after": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(planned13[1]), false, CS);"
    },
@@ -2025,7 +1821,7 @@
     "id": "656030c165",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 577,
+    "line": 518,
     "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(planned13[1]), false, CS);",
     "after": "/* Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(planned13[1]), false, CS); */"
    },
@@ -2033,7 +1829,7 @@
     "id": "d9dbb8e5b0",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 580,
+    "line": 521,
     "before": "return 12;",
     "after": "return 13;"
    },
@@ -2041,7 +1837,7 @@
     "id": "06ae2c8dfc",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 586,
+    "line": 527,
     "before": "f13_BAS_REG = Cobol.binary(BigDecimal.valueOf(f3_HL_R14), 9, true, false, true, CS);",
     "after": "f13_BAS_REG = Cobol.binary(BigDecimal.valueOf(f3_HL_R14), 10, true, false, true, CS);"
    },
@@ -2049,7 +1845,7 @@
     "id": "c635bc85d0",
     "op": "BDM",
     "file": "service/ZecsncService.java",
-    "line": 599,
+    "line": 540,
     "before": "BigDecimal v14 = Cobol.subtract(Funcs.mod(Cobol.add(BigDecimal.valueOf(f2_HL_R1), DC_32768), D65536), DC_32768);",
     "after": "BigDecimal v14 = Cobol.add(Funcs.mod(Cobol.add(BigDecimal.valueOf(f2_HL_R1), DC_32768), D65536), DC_32768);"
    },
@@ -2057,7 +1853,7 @@
     "id": "0c13d4abe2",
     "op": "BDM",
     "file": "service/ZecsncService.java",
-    "line": 599,
+    "line": 540,
     "before": "BigDecimal v14 = Cobol.subtract(Funcs.mod(Cobol.add(BigDecimal.valueOf(f2_HL_R1), DC_32768), D65536), DC_32768);",
     "after": "BigDecimal v14 = Cobol.subtract(Funcs.mod(Cobol.subtract(BigDecimal.valueOf(f2_HL_R1), DC_32768), D65536), DC_32768);"
    },
@@ -2065,7 +1861,7 @@
     "id": "01a47b69f6",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 600,
+    "line": 541,
     "before": "f20_TD_LEN = Cobol.binary(v14, 4, true, false, true, CS);",
     "after": "f20_TD_LEN = Cobol.binary(v14, 5, true, false, true, CS);"
    },
@@ -2073,7 +1869,7 @@
     "id": "7c223cfbaf",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 602,
+    "line": 543,
     "before": "f19_WTO_LEN = Cobol.binary(BigDecimal.valueOf(f2_HL_R1), 9, true, false, true, CS);",
     "after": "f19_WTO_LEN = Cobol.binary(BigDecimal.valueOf(f2_HL_R1), 10, true, false, true, CS);"
    },
@@ -2081,7 +1877,7 @@
     "id": "7c23c5e9c0",
     "op": "LIT",
     "file": "service/ZecsncService.java",
-    "line": 604,
+    "line": 545,
     "before": "int resp15 = task.writeqTd(\"@tdq@\".strip(), new String(DetCics.padded(f21_TD_DATA, BigDecimal.valueOf(f20_TD_LEN).intValue(), \"WRITEQ TD\", CS), CS));",
     "after": "int resp15 = task.writeqTd(\"@tdq@\".strip(), new String(DetCics.padded(f21_TD_DATA, BigDecimal.valueOf(f20_TD_LEN).intValue(), \"XRITEQ TD\", CS), CS));"
    },
@@ -2089,7 +1885,7 @@
     "id": "7072855519",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 605,
+    "line": 546,
     "before": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(resp15), false, CS);",
     "after": "/* Cobol.store(f84_EIBRESP, BigDecimal.valueOf(resp15), false, CS); */"
    },
@@ -2097,7 +1893,7 @@
     "id": "130a1aff6a",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 606,
+    "line": 547,
     "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
     "after": "/* Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(0), false, CS); */"
    },
@@ -2105,7 +1901,7 @@
     "id": "ccdddfb2fc",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 606,
+    "line": 547,
     "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
     "after": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(1), false, CS);"
    },
@@ -2113,7 +1909,7 @@
     "id": "192965392b",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 610,
+    "line": 551,
     "before": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(wto16[0]), false, CS);",
     "after": "/* Cobol.store(f84_EIBRESP, BigDecimal.valueOf(wto16[0]), false, CS); */"
    },
@@ -2121,7 +1917,7 @@
     "id": "8b84b4ac7d",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 610,
+    "line": 551,
     "before": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(wto16[0]), false, CS);",
     "after": "Cobol.store(f84_EIBRESP, BigDecimal.valueOf(wto16[1]), false, CS);"
    },
@@ -2129,7 +1925,7 @@
     "id": "4253bdf732",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 611,
+    "line": 552,
     "before": "Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(wto16[1]), false, CS);",
     "after": "/* Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(wto16[1]), false, CS); */"
    },
@@ -2137,7 +1933,7 @@
     "id": "74c584a213",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 618,
+    "line": 559,
     "before": "f3_HL_R14 = Cobol.binary(BigDecimal.valueOf(f13_BAS_REG), 9, true, false, true, CS);",
     "after": "/* f3_HL_R14 = Cobol.binary(BigDecimal.valueOf(f13_BAS_REG), 9, true, false, true, CS); */"
    },
@@ -2145,7 +1941,7 @@
     "id": "274143b2d9",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 618,
+    "line": 559,
     "before": "f3_HL_R14 = Cobol.binary(BigDecimal.valueOf(f13_BAS_REG), 9, true, false, true, CS);",
     "after": "f3_HL_R14 = Cobol.binary(BigDecimal.valueOf(f13_BAS_REG), 10, true, false, true, CS);"
    },
@@ -2153,7 +1949,7 @@
     "id": "75ba1d09d6",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 621,
+    "line": 562,
     "before": "case 1: return GOTO | 6;",
     "after": "case 1: return GOTO | 7;"
    },
@@ -2161,7 +1957,7 @@
     "id": "cc4242a216",
     "op": "LIT",
     "file": "service/ZecsncService.java",
-    "line": 625,
+    "line": 566,
     "before": "String exit17 = task.abend(\"ASRA\".strip());",
     "after": "String exit17 = task.abend(\"XSRA\".strip());"
    },
@@ -2169,7 +1965,7 @@
     "id": "ea10ba8746",
     "op": "NEG",
     "file": "service/ZecsncService.java",
-    "line": 626,
+    "line": 567,
     "before": "if (exit17 == null) throw abended();",
     "after": "if (!(exit17 == null)) throw abended();"
    },
@@ -2177,7 +1973,7 @@
     "id": "c8e5e3a9c0",
     "op": "ROR",
     "file": "service/ZecsncService.java",
-    "line": 626,
+    "line": 567,
     "before": "if (exit17 == null) throw abended();",
     "after": "if (exit17 != null) throw abended();"
    },
@@ -2185,7 +1981,7 @@
     "id": "0782c0575d",
     "op": "NEG",
     "file": "service/ZecsncService.java",
-    "line": 627,
+    "line": 568,
     "before": "if (true) return GOTO | paragraph(exit17);",
     "after": "if (!(true)) return GOTO | paragraph(exit17);"
    },
@@ -2193,7 +1989,7 @@
     "id": "f6bcd06726",
     "op": "CON",
     "file": "service/ZecsncService.java",
-    "line": 628,
+    "line": 569,
     "before": "return 14;",
     "after": "return 15;"
    },
@@ -2209,7 +2005,7 @@
     "id": "c72e02a807",
     "op": "DEL",
     "file": "service/ZecsncService.java",
-    "line": 537,
+    "line": 478,
     "before": "caBack.run();",
     "after": "/* caBack.run(); */"
    },
@@ -2220,21 +2016,29 @@
     "line": 36,
     "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
     "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);"
+   },
+   {
+    "id": "d6c081cff7",
+    "op": "CON",
+    "file": "service/ZecsncService.java",
+    "line": 326,
+    "before": "protected int paragraphCount() { return 14; }",
+    "after": "protected int paragraphCount() { return 15; }"
    }
   ],
   "inputs": {
-   "port": "d1ea844dcd985488d912abaaa361d2d265f4c339d058726b7c83c25c9c9fd3a4",
-   "runtime": "1d2d3858a872adedc2e1e5ab645895005405cc11aea589365618c7cccfb3193c",
-   "generator": "f7a13883301027f1181a0c5e0d8a841a8cc2b811be80db0e5873e1d38c78b09b",
+   "port": "e1784943cd7fc499151c1251d628f57051b6ef0cc81f456368b7ea4b294cf86c",
+   "runtime": "4710c15dbd4b31e3ba20c9e78a26a3b41b3336c9a14cf16fb091d91ab0e3231f",
+   "generator": "e8ce7130a5fb3beb64d20ce0d680388f9b6ee2e2a484d4b81bc340fda245f5b9",
    "case": "2f222c79a22f5f27902ea829502b19436b7127914c0b35142bcc4bacc6c4c974",
    "corpus": "09feecf8028c77a136bbff56380f9babddf0b2e28fbb6a7ad7ba456273989ff6",
-   "harness": "699aa3d851d013cbaee839f7accced4e57fe92bdc435399259cc15b6c01c1f84",
-   "oracle": "9ccd5af218806507e868fae60e8654811b7e79466c5fcf6162985fc315f4f333",
+   "harness": "094e9561afde31b4cc45cb061cd7b9ea7debb1cecc927ebf0ce56dba8591d529",
+   "oracle": "582f7b04da936d72b5583ff862c708869da65f8f33b2c2c235f4736b1d93cfc7",
    "survivors": "83393918622f8c3c00858c1cba5510a585cff528003de9ec2145036877753854"
   },
   "components": {
    "generator": {
-    "generator:core": "6faf41e37cad552ce3e909276b27ac9f142994d43ade2f7f49aad75ff68d498f",
+    "generator:core": "4f7bbb22302cc1f83d280126fa68b136ac09ae09e8d535f47fa59266ef79b85d",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "3edf20de88fad0599e488086c0de3795e8eead15a834a98fa8e9f5eebfb4ffb4",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
@@ -2254,23 +2058,23 @@
     "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
     "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
     "generator:det/hlasm": "c7117c636ab25d2ccb7b4e2d7f23766ddacb9c9f7600c2fd6d894a49a60f4748",
-    "generator:det/layout": "aefca6727bf7d9daac0c10dd1e5dfee3c846ca66fa938505965be8043a7d1ec0",
+    "generator:det/layout": "23ee52bc2fab97cbc426e8c8b0704e803da7bf1725d0c6256b73155e76b29aaf",
     "generator:det/replace": "63b00b343ede85ea6ee431a521c5094d52bf03a347cd30bd56d30d821f0bae9c",
     "generator:det/source": "1d5fe79dcd2779dbb9d9d8ab8b79bc70645f7a355812d9a65b0642855b9071cc"
    },
    "harness": {
-    "harness:cics": "c7a70ce9e71f7a18968cbd5c2a37b9159271df4f4ca5f3187457660ba514f85e",
-    "harness:core": "46fd34b777436b58ee92ae3accc71d6ac1e71a50a17e2ec66b1f546e6d31c8dd"
+    "harness:cics": "90c0827454bb89ff91b79f954be33074b7c9e3219f16e44a59e744ac77b6f098",
+    "harness:core": "62a341106e926712dd8f10b40631051bbe4a5f90b28bdb2a3347054ad68b3de5"
    },
    "oracle": {
-    "oracle:cics-stub": "6f1a626b8bba7b49a83d6d0bccba000cef8e05e624f2bd4e25eab8bcb64f70d2",
+    "oracle:cics-stub": "0a8017ebc46a9bc7e101b22bda66d497c71f0bfea254ba2a5c7977d289b61f78",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
    }
   },
-  "every": "0002124267 000dc77936 014000874c 01a3216fae 01a47b69f6 02645759ea 029a6359dc 03e97bd1c7 040551dfd8 06ae2c8dfc 0782c0575d 07c6c26a20 0836001734 087a5b9973 08bc0939b4 0b51828481 0b732b7f9c 0c13d4abe2 0c5d5e2c6d 0cc02e4526 0d1e99b760 0de5115ad9 0ea9bf7847 0eb2ae146a 0eeeb7a07d 0ef7fdccdd 0faa7fe837 101bdd0f9e 102f547658 107cc16ef9 114a8c5153 130a1aff6a 132a057ddb 132cdedef4 136dfaa730 13a6798789 13fefb6355 14010c2ba8 14453e2285 1493a173b5 1568957415 15a95136c1 15bd5f8c4b 15f093e69e 164aa1a5ba 166afc46e8 167d0a9ea4 1789b09e2e 1792cb0b30 179315af18 179da12f94 18c4b54522 192965392b 19edc57f65 1a32c1183a 1a480e9cb6 1b79632b6e 1c507e24fe 1c884e1c91 1d12e2a24b 1dd2d53d36 1f42eb2ce2 1f79e9003e 1f82d03799 1ff4414ed1 202007c6f7 207508e4b7 20a5865ba6 21ab8ecd56 22bd8b4e6f 2320ddaf9e 240e276f3e 25dfdec7ea 274143b2d9 27882fbd69 27e84d5e63 292cd38cbe 29950d81f4 299d61bec2 29ffa46b57 2a25dd659c 2a6c14df5f 2aad4d2ad5 2b79540bd8 2ba93b7774 2bc7220f6e 2bcbba8df7 2bd3aa97d5 2c09162cd1 2cd578da16 2d06b937f9 2db5ed87e4 2dbb1b17f8 2e05f41fe6 2e06847ac4 2e9f6abe18 2f937b5cc2 2fde4a855b 3072dbd9f3 3073026cba 30f55ad49c 31e2f00677 330560fbc9 332a76744e 332fa6f7cc 351789ba41 352e6c3695 3682c36236 36af6c84b6 36f773b5eb 3727619c2e 3736ac94b2 37f0602825 3890a988dd 38d7669c02 38da32039f 39bdb74f12 39c6af8e3d 3a0ddf662b 3a35d6e9cd 3a66d71eef 3b9096da30 3c9c961def 3cfd8632d0 3dabd13bc3 3e657ab07b 3f288a2d87 3f44fa6483 3fac14ba52 3fd17b3848 408344064c 4135bf24b2 4162a6025f 41b990444d 41fbbe962a 4211e3dd3b 421a2fcd54 4253bdf732 42c5ccb393 42e8f4778f 43cc9ef9b4 443f86dc8a 44ad7c7661 45b1bcf637 45c92ff514 464c22824c 46cc024ce8 4795fc2074 47b5318b25 480375a479 4895546d4a 48d11d4f4a 48e5b0bf88 491e3a5681 4af637263d 4b1b7b73a5 4b2cecb295 4b3a0c8519 4cda485f4f 4cf2ccf094 4cf7326cd2 4d35fb7db3 4f9795687c 4fd967d2e1 515bf3e279 51757aba9d 51ec3233ae 51fcb7cd04 52723bdd25 52fd0914d2 5301710ab0 5319eae474 55a1120b5a 55d7b0e8e8 563be8bc5c 5650bb11de 5693475213 56e94f992d 57dee64896 5889002baf 590978875d 597b8ff8b2 598d5484cc 5a92044f82 5a983e1a0a 5b15557373 5b16b9386a 5b1be1eeb8 5b82ed3921 5d0bed3409 5d80b7fc94 5d81727521 5d8b0604cf 5da67a95a8 5e5a068f65 5eb52da396 5f33f6ee51 620a043c72 63ea978efc 656030c165 65cfa47d2e 6607d05852 665c978531 6686754969 66f20ccfee 67ed428c3a 67f4b0fbd3 692881337a 6942348900 69cc4491e1 6aa4607c2e 6b0e6c80b3 6b762d273f 6bf8bbf845 6c27b9995f 6cefd79964 6d00590597 6d1b2151e9 6db86e5a28 6ddf389935 6e0904ff10 6e53937710 6e5b42d4af 6f32bb312f 6fb2a842f4 703008bc3b 703ef73139 7072855519 707a57c68f 70ce7a7431 728a0eceb5 74251b70c2 74a291e39f 74b683c0e6 74c584a213 75ba1d09d6 783b41e54f 78c3be4d68 7971a0921b 7987b6bd5c 79a2dfb17b 79aeb27164 79d6bb74cc 7a002e7077 7a074ac708 7a70bf6f87 7a9be31d5e 7b38ccabbf 7b9b90b7a4 7c09188771 7c223cfbaf 7c23c5e9c0 7cc6232d18 7f6e3c1c79 7f701ac54e 801310e39a 80c56cb5ff 814802b3b6 817980566a 820ac58930 82e6c3d494 830a8ef686 834b23fd57 835c9be066 842d9fb9e5 84817a5700 8546570559 85a2cfa96c 860ae44767 86a2627f57 8818aea800 883dfac337 88818b9290 88ad478c6d 88cfd1a08e 88e67f0f21 8902b389f0 89b4f2dcc0 8af05d8178 8b84b4ac7d 8c92cd848a 8cb371ced0 8d3559a63e 8d440789b1 8d5b7dc241 8ee059eb2c 8f41b4e875 8ff633a215 90c7f05e15 91d4008754 920b6f2bc3 92774d1392 92b25d1a1f 935aeca53b 93d0861892 93d0cc8e60 95934f5720 96000ff1c1 97e6c8f6b0 98aabc0657 999a1810a4 9af282b3a5 9b2112f49b 9b84790cdc 9b8ca73370 9bdd4b3c06 9d122e805a 9d616b95e3 9db561f152 9dd468fc25 9df10f10a8 9e9e044e42 9ec2d5eae1 9ed3a9c668 9fdec3a44d a0094993b2 a0279a46c2 a12d319f08 a197476f7b a275ea9dc1 a2c7e76959 a3dfa17672 a3e11ba3ef a4afdb69f5 a63432a457 a893110bbb a8f8f9574c a9337deef1 a996ec0ce3 aa4a0c8a11 aafd9e4ae6 ab55ee2636 ab5dc178c7 aba674c983 abe36b1eb1 abff8e6202 ac0f3a05ee ac42bc65e8 aca2fb73ca acde3a7f20 ad6b4e62dd adb9fe7c2a af52fcf191 b0a622b730 b0d488f60d b1588a573e b19ec33225 b27466059a b2d2d2c187 b2e05c823b b3ff5800b3 b5dbc0e435 b66c453944 b6dca32aa0 b801314340 b81de69db1 b822deaa62 b933b1d991 ba28de4282 ba3caf4980 ba4b1b98e5 ba710b90ed ba8a884f75 ba9fe742b9 bb22e7c89f bb4c9a6bcf bb743c09b4 bd1cd15cf0 bda048390e be1cff8a56 bfaf3ff367 c0129fa4a0 c0275ffbe0 c08f12aa0f c09d6eee2f c0a343503f c13230e092 c1ebf07eb3 c2d97fa643 c3664e8e7f c36f5345b4 c424d8c46b c48a92481d c49310cbc5 c4c48f454d c55d9f5959 c635bc85d0 c72e02a807 c81d0eb43c c86b23a263 c8e5e3a9c0 c9249bf316 c9a3f7b1fe ca78302e51 ca8d6a5d95 cb4ea9305e cb6dc32863 cbb3857214 cbd886f68d cbf7d3404a cc4242a216 cc5636baf7 ccdddfb2fc cd51857558 ce055c149f ce2e0be46d cebe82090d cf2bab13e1 d03ecbc5fa d03fcfe266 d05354a0a3 d1fb6a58ba d251b08186 d2da55c31f d45db2263f d4a6e6dc4c d51878708e d5a9b72f10 d5f44f5485 d71e57ba22 d7a0db6860 d88b4b521c d90e5b67d7 d98de152c7 d9dbb8e5b0 d9edcfc92f da9ae99fc3 dc2ff9c789 dce06a2171 de9759d085 debfc85e87 def90b351d df5b3e9613 dfc227de91 e1023c63aa e2d01b817b e2e55545b2 e30a1b9fbd e35c59851c e3655781bf e3bb1dc548 e4bbb70bfe e4c099ba9c e4c58f04e7 e528ef7267 e55dc7a9ee e6cb135593 e78cadc109 ea10ba8746 ead13da1ca ebb181b167 ebe3a79410 ec26800bc1 ec329814e5 ec4ccffcd1 ec57401330 ed2ebba550 ed7e2b9c97 ee9c453fb0 eeb3f0cc9c eece816a77 eef761ada3 ef9317623a eff8327083 f0171c4ed1 f0f54ddbdd f1da2b6652 f1e648ed14 f204e29f7f f23623609a f2663b9707 f285b12377 f3d50e204f f55ec3efbb f58b1af2ce f5b2021c52 f65805488b f65aa8031e f6bcd06726 f6be96c9a5 f72eae9bd3 f7a9088687 f7bb99c81d f7dff66e88 f7ee635fef f8ae5fd04b f8ecd6f38e f8f565b772 f9b514d2ef f9c705d9f6 fa48743479 fa64574da1 fa80dce4bf fabf23ea79 fbe3284ff1 fcadff5cd8 fe353c2a4d fe6f43bb8d fe8f693d1c ff2380d5db ffa5f39264",
+  "every": "0002124267 000dc77936 014000874c 01a3216fae 01a47b69f6 02645759ea 029a6359dc 03e97bd1c7 040551dfd8 06ae2c8dfc 0782c0575d 07c6c26a20 0836001734 087a5b9973 08bc0939b4 0b51828481 0b732b7f9c 0c13d4abe2 0c5d5e2c6d 0cc02e4526 0d1e99b760 0de5115ad9 0ea9bf7847 0eb2ae146a 0ef7fdccdd 0faa7fe837 101bdd0f9e 102f547658 107cc16ef9 114a8c5153 130a1aff6a 132a057ddb 132cdedef4 136dfaa730 13a6798789 13fefb6355 14010c2ba8 14453e2285 1493a173b5 1568957415 15bd5f8c4b 15f093e69e 164aa1a5ba 166afc46e8 1792cb0b30 179315af18 18c4b54522 192965392b 19edc57f65 1a32c1183a 1a480e9cb6 1b79632b6e 1c507e24fe 1c884e1c91 1d12e2a24b 1dd2d53d36 1f79e9003e 1f82d03799 1ff4414ed1 202007c6f7 207508e4b7 20a5865ba6 21ab8ecd56 22bd8b4e6f 2320ddaf9e 240e276f3e 25dfdec7ea 274143b2d9 27882fbd69 27e84d5e63 292cd38cbe 29950d81f4 299d61bec2 29ffa46b57 2a25dd659c 2a6c14df5f 2aad4d2ad5 2b79540bd8 2ba93b7774 2bc7220f6e 2bcbba8df7 2bd3aa97d5 2c09162cd1 2cd578da16 2d06b937f9 2db5ed87e4 2dbb1b17f8 2e05f41fe6 2e06847ac4 2f937b5cc2 2fde4a855b 3072dbd9f3 3073026cba 30f55ad49c 31e2f00677 330560fbc9 332a76744e 332fa6f7cc 351789ba41 352e6c3695 3682c36236 36af6c84b6 36f773b5eb 3727619c2e 3736ac94b2 37f0602825 3890a988dd 38d7669c02 38da32039f 39c6af8e3d 3a0ddf662b 3a66d71eef 3b9096da30 3c9c961def 3cfd8632d0 3dabd13bc3 3e657ab07b 3f288a2d87 3f44fa6483 3fac14ba52 3fd17b3848 4135bf24b2 4162a6025f 41b990444d 41fbbe962a 4211e3dd3b 421a2fcd54 4253bdf732 42e8f4778f 43cc9ef9b4 443f86dc8a 44ad7c7661 45b1bcf637 464c22824c 46cc024ce8 4795fc2074 47b5318b25 480375a479 4895546d4a 48d11d4f4a 48e5b0bf88 491e3a5681 4af637263d 4b1b7b73a5 4b2cecb295 4b3a0c8519 4cda485f4f 4cf2ccf094 4cf7326cd2 4d35fb7db3 4f9795687c 4fd967d2e1 515bf3e279 51757aba9d 51ec3233ae 51fcb7cd04 52723bdd25 52fd0914d2 5319eae474 55a1120b5a 55d7b0e8e8 563be8bc5c 5650bb11de 5693475213 56e94f992d 57dee64896 5889002baf 590978875d 597b8ff8b2 598d5484cc 5a92044f82 5a983e1a0a 5b15557373 5b16b9386a 5b1be1eeb8 5b82ed3921 5d80b7fc94 5d81727521 5d8b0604cf 5da67a95a8 5e5a068f65 5eb52da396 620a043c72 63ea978efc 656030c165 65cfa47d2e 6607d05852 665c978531 6686754969 66f20ccfee 67ed428c3a 67f4b0fbd3 692881337a 6942348900 69cc4491e1 6aa4607c2e 6b0e6c80b3 6b762d273f 6bf8bbf845 6c27b9995f 6cefd79964 6d00590597 6d1b2151e9 6db86e5a28 6ddf389935 6e0904ff10 6e53937710 6e5b42d4af 6f32bb312f 6fb2a842f4 703008bc3b 703ef73139 7072855519 707a57c68f 70ce7a7431 74251b70c2 74a291e39f 74b683c0e6 74c584a213 75ba1d09d6 783b41e54f 78c3be4d68 7971a0921b 7987b6bd5c 79a2dfb17b 79aeb27164 79d6bb74cc 7a002e7077 7a074ac708 7a70bf6f87 7a9be31d5e 7b38ccabbf 7b9b90b7a4 7c09188771 7c223cfbaf 7c23c5e9c0 7cc6232d18 7f6e3c1c79 7f701ac54e 801310e39a 80c56cb5ff 814802b3b6 817980566a 820ac58930 82e6c3d494 830a8ef686 834b23fd57 835c9be066 842d9fb9e5 84817a5700 8546570559 85a2cfa96c 860ae44767 86a2627f57 883dfac337 88ad478c6d 88cfd1a08e 88e67f0f21 89b4f2dcc0 8af05d8178 8b84b4ac7d 8c92cd848a 8cb371ced0 8d3559a63e 8d440789b1 8d5b7dc241 8ee059eb2c 8f41b4e875 8ff633a215 90c7f05e15 91d4008754 92774d1392 92b25d1a1f 935aeca53b 93d0861892 93d0cc8e60 95934f5720 96000ff1c1 97e6c8f6b0 98aabc0657 999a1810a4 9af282b3a5 9b2112f49b 9b84790cdc 9b8ca73370 9d122e805a 9d616b95e3 9db561f152 9dd468fc25 9e9e044e42 9ec2d5eae1 9ed3a9c668 9fdec3a44d a0094993b2 a0279a46c2 a12d319f08 a275ea9dc1 a2c7e76959 a3dfa17672 a3e11ba3ef a4afdb69f5 a63432a457 a893110bbb a8f8f9574c a996ec0ce3 aa4a0c8a11 aafd9e4ae6 ab55ee2636 ab5dc178c7 aba674c983 abe36b1eb1 abff8e6202 ac0f3a05ee ac42bc65e8 aca2fb73ca acde3a7f20 ad6b4e62dd adb9fe7c2a af52fcf191 b0a622b730 b0d488f60d b1588a573e b2d2d2c187 b3ff5800b3 b5dbc0e435 b6dca32aa0 b801314340 b81de69db1 b822deaa62 b933b1d991 ba28de4282 ba3caf4980 ba4b1b98e5 ba710b90ed ba8a884f75 ba9fe742b9 bb22e7c89f bb4c9a6bcf bb743c09b4 bd1cd15cf0 bda048390e be1cff8a56 bfaf3ff367 c0129fa4a0 c0275ffbe0 c08f12aa0f c09d6eee2f c0a343503f c13230e092 c2d97fa643 c3664e8e7f c36f5345b4 c424d8c46b c49310cbc5 c4c48f454d c55d9f5959 c635bc85d0 c72e02a807 c81d0eb43c c86b23a263 c8e5e3a9c0 c9249bf316 c9a3f7b1fe ca78302e51 cb4ea9305e cb6dc32863 cbb3857214 cbf7d3404a cc4242a216 cc5636baf7 ccdddfb2fc cd51857558 ce055c149f ce2e0be46d cebe82090d cf2bab13e1 d03ecbc5fa d05354a0a3 d1fb6a58ba d251b08186 d2da55c31f d45db2263f d4a6e6dc4c d51878708e d5a9b72f10 d5f44f5485 d6c081cff7 d71e57ba22 d88b4b521c d90e5b67d7 d98de152c7 d9dbb8e5b0 d9edcfc92f da9ae99fc3 dc2ff9c789 dce06a2171 de9759d085 debfc85e87 def90b351d df5b3e9613 dfc227de91 e1023c63aa e2d01b817b e2e55545b2 e30a1b9fbd e35c59851c e3655781bf e3bb1dc548 e4bbb70bfe e4c099ba9c e4c58f04e7 e528ef7267 e55dc7a9ee e6cb135593 e78cadc109 ea10ba8746 ead13da1ca ebb181b167 ebe3a79410 ec26800bc1 ec329814e5 ec4ccffcd1 ec57401330 ed2ebba550 ed7e2b9c97 ee9c453fb0 eeb3f0cc9c eef761ada3 ef9317623a f0171c4ed1 f0f54ddbdd f1da2b6652 f1e648ed14 f204e29f7f f23623609a f2663b9707 f285b12377 f3d50e204f f55ec3efbb f58b1af2ce f5b2021c52 f65805488b f65aa8031e f6bcd06726 f6be96c9a5 f72eae9bd3 f7a9088687 f7bb99c81d f7dff66e88 f7ee635fef f8ae5fd04b f8ecd6f38e f8f565b772 f9b514d2ef f9c705d9f6 fa48743479 fa64574da1 fa80dce4bf fabf23ea79 fbe3284ff1 fcadff5cd8 fe353c2a4d fe6f43bb8d fe8f693d1c ff2380d5db ffa5f39264",
   "refreshed": {
-   "from": "2026-11-30",
+   "from": "2026-12-10",
    "survivors_rerun": 0,
    "fresh": 1,
    "stale": []

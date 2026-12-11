@@ -16536,10 +16536,7 @@
       ]
     },
     "ruby/selenium_ruby": {
-      "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": [
-        "selenium/devtools/v#@version",
-        "selenium/devtools/v#version"
-      ],
+      "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": [],
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": [
         "cookies",
         "credentials",

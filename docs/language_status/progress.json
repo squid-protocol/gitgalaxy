@@ -1,5 +1,5 @@
 {
- "commit": "d93627ce5",
+ "commit": "e909905be",
  "components": {
   "capabilities": {
    "groups": [
@@ -1126,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-11T06:06:18Z",
+  "as_of": "2026-12-11T06:11:06Z",
   "core": {
    "closed": 280,
    "open": 12,
@@ -1731,6 +1731,11 @@
        "issue": "#10497",
        "kind": "unpublished_output",
        "program": "DFSURGU0"
+      },
+      "FTPJCLS": {
+       "issue": "#10493",
+       "kind": "no_oracle",
+       "program": "FTP"
       }
      },
      "wired_jobs": [

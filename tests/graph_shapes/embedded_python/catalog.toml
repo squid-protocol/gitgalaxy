@@ -1,0 +1,590 @@
+# Embedded Python (MicroPython) graph shapes (#10127). Every source here is ours. A `.py` file is routed to
+# embedded_python by its content, so every file holds a marker import (`machine`, `utime`).
+
+[[case]]
+id = "IMP-EPY-001"
+kind = "import"
+title = "import a"
+shape = "import:module"
+status = "supported"
+expect = ["main.py -> sensor.py"]
+[case.files]
+"main.py" = '''
+import machine
+import sensor
+'''
+"sensor.py" = '''
+import machine
+
+def read():
+    return 1
+'''
+
+[[case]]
+id = "IMP-EPY-002"
+kind = "import"
+title = "import pkg.mod"
+shape = "import:module+dotted"
+status = "supported"
+expect = ["main.py -> drivers/led.py"]
+[case.files]
+"main.py" = '''
+import machine
+import drivers.led
+'''
+"drivers/__init__.py" = '''
+import machine
+'''
+"drivers/led.py" = '''
+import machine
+
+def blink():
+    return 1
+'''
+
+[[case]]
+id = "IMP-EPY-003"
+kind = "import"
+title = "import a as b"
+shape = "import:module+alias"
+status = "supported"
+expect = ["main.py -> sensor.py"]
+[case.files]
+"main.py" = '''
+import machine
+import sensor as s
+'''
+"sensor.py" = '''
+import machine
+
+def read():
+    return 1
+'''
+
+[[case]]
+id = "IMP-EPY-004"
+kind = "import"
+title = "import a, b"
+shape = "import:module+list"
+status = "supported"
+expect = ["main.py -> sensor.py"]
+[case.files]
+"main.py" = '''
+import machine, sensor
+'''
+"sensor.py" = '''
+import machine
+
+def read():
+    return 1
+'''
+
+[[case]]
+id = "IMP-EPY-005"
+kind = "import"
+title = "from a import name"
+shape = "import:from"
+status = "supported"
+expect = ["main.py -> sensor.py"]
+[case.files]
+"main.py" = '''
+import machine
+from sensor import read
+'''
+"sensor.py" = '''
+import machine
+
+def read():
+    return 1
+'''
+
+[[case]]
+id = "IMP-EPY-006"
+kind = "import"
+title = "from pkg import submodule"
+shape = "import:from"
+status = "supported"
+expect = ["main.py -> drivers/led.py"]
+[case.files]
+"main.py" = '''
+import machine
+from drivers import led
+'''
+"drivers/__init__.py" = '''
+import machine
+'''
+"drivers/led.py" = '''
+import machine
+
+def blink():
+    return 1
+'''
+
+[[case]]
+id = "IMP-EPY-007"
+kind = "import"
+title = "from .mod import name"
+shape = "import:from-relative"
+status = "supported"
+expect = ["drivers/panel.py -> drivers/led.py"]
+[case.files]
+"drivers/__init__.py" = '''
+import machine
+'''
+"drivers/panel.py" = '''
+import machine
+from .led import blink
+'''
+"drivers/led.py" = '''
+import machine
+
+def blink():
+    return 1
+'''
+
+[[case]]
+id = "IMP-EPY-008"
+kind = "import"
+title = "from . import submodule"
+shape = "import:from-relative+bare"
+status = "supported"
+expect = ["drivers/panel.py -> drivers/led.py"]
+[case.files]
+"drivers/__init__.py" = '''
+import machine
+'''
+"drivers/panel.py" = '''
+import machine
+from . import led
+'''
+"drivers/led.py" = '''
+import machine
+
+def blink():
+    return 1
+'''
+
+[[case]]
+id = "IMP-EPY-009"
+kind = "import"
+title = "from pkg import (a, b) over several lines"
+shape = "import:from+list+parenthesized"
+status = "supported"
+expect = ["main.py -> sensor.py"]
+[case.files]
+"main.py" = '''
+import machine
+from sensor import (
+    read,
+    scale,
+)
+'''
+"sensor.py" = '''
+import machine
+
+def read():
+    return 1
+
+def scale():
+    return 2
+'''
+
+[[case]]
+id = "IMP-EPY-010"
+kind = "import"
+title = "from a import *"
+shape = "import:from+star"
+status = "supported"
+expect = ["main.py -> sensor.py"]
+[case.files]
+"main.py" = '''
+import machine
+from sensor import *
+'''
+"sensor.py" = '''
+import machine
+
+def read():
+    return 1
+'''
+
+[[case]]
+id = "IMP-EPY-011"
+kind = "import"
+title = "function-local import"
+shape = "import:module+in-function"
+status = "supported"
+expect = ["main.py -> sensor.py"]
+[case.files]
+"main.py" = '''
+import machine
+
+def start():
+    import sensor
+'''
+"sensor.py" = '''
+import machine
+
+def read():
+    return 1
+'''
+
+[[case]]
+id = "IMP-EPY-012"
+kind = "import"
+title = "try / except ImportError import"
+shape = "import:module+in-try"
+status = "supported"
+expect = ["main.py -> sensor.py"]
+[case.files]
+"main.py" = '''
+import machine
+try:
+    import sensor
+except ImportError:
+    sensor = None
+'''
+"sensor.py" = '''
+import machine
+
+def read():
+    return 1
+'''
+
+[[case]]
+id = "IMP-EPY-013"
+kind = "import"
+title = "__import__ with a literal name"
+shape = "import:dynamic-dunder"
+status = "gap"
+issue = 10127
+why = "The embedded_python `_dependency_capture` has no `__import__` branch (python's has one)."
+expect = ["main.py -> sensor.py"]
+observed = []
+[case.files]
+"main.py" = '''
+import machine
+sensor = __import__("sensor")
+'''
+"sensor.py" = '''
+import machine
+
+def read():
+    return 1
+'''
+
+[[case]]
+id = "IMP-EPY-014"
+kind = "import"
+title = "import statement in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.py" = '''
+import machine
+# import sensor
+'''
+"sensor.py" = '''
+import machine
+
+def read():
+    return 1
+'''
+
+[[case]]
+id = "IMP-EPY-015"
+kind = "import"
+title = "import statement in a string literal"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.py" = '''
+import machine
+HELP = "import sensor"
+DOC = """
+from sensor import read
+"""
+'''
+"sensor.py" = '''
+import machine
+
+def read():
+    return 1
+'''
+
+[[case]]
+id = "IMP-EPY-016"
+kind = "import"
+title = "identifiers that start with import / from"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.py" = '''
+import machine
+important = 1
+from_sensor = important
+'''
+"sensor.py" = '''
+import machine
+
+def read():
+    return 1
+'''
+
+[[case]]
+id = "CALL-EPY-001"
+kind = "call"
+title = "bare call, same file"
+shape = "call:name"
+status = "supported"
+expect = ["main.py:run -> main.py:tick"]
+[case.files]
+"main.py" = '''
+import utime
+
+def tick():
+    return 1
+
+def run():
+    tick()
+'''
+
+[[case]]
+id = "CALL-EPY-002"
+kind = "call"
+title = "bare call of a from-imported function"
+shape = "call:name"
+status = "supported"
+expect = ["main.py:run -> sensor.py:read"]
+[case.files]
+"main.py" = '''
+import utime
+from sensor import read
+
+def run():
+    read()
+'''
+"sensor.py" = '''
+import machine
+
+def read():
+    return 1
+'''
+
+[[case]]
+id = "CALL-EPY-003"
+kind = "call"
+title = "module.function()"
+shape = "call:attribute"
+status = "supported"
+expect = ["main.py:run -> sensor.py:read"]
+[case.files]
+"main.py" = '''
+import utime
+import sensor
+
+def run():
+    sensor.read()
+'''
+"sensor.py" = '''
+import machine
+
+def read():
+    return 1
+'''
+
+[[case]]
+id = "CALL-EPY-004"
+kind = "call"
+title = "self.method()"
+shape = "call:self"
+status = "supported"
+expect = ["main.py:run -> main.py:load"]
+[case.files]
+"main.py" = '''
+import utime
+
+class Job:
+    def load(self):
+        return 1
+
+    def run(self):
+        return self.load()
+'''
+
+[[case]]
+id = "CALL-EPY-005"
+kind = "call"
+title = "super().method()"
+shape = "call:super"
+status = "supported"
+expect = ["main.py:run -> main.py:setup"]
+[case.files]
+"main.py" = '''
+import utime
+
+class Base:
+    def setup(self):
+        return 1
+
+class Led(Base):
+    def run(self):
+        return super().setup()
+'''
+
+[[case]]
+id = "CALL-EPY-006"
+kind = "call"
+title = "constructor call reaches __init__"
+shape = "call:name"
+status = "supported"
+expect = ["main.py:run -> main.py:__init__"]
+[case.files]
+"main.py" = '''
+import utime
+
+class Led:
+    def __init__(self):
+        self.on = False
+
+def run():
+    Led()
+'''
+
+[[case]]
+id = "CALL-EPY-007"
+kind = "call"
+title = "chained call on a call result"
+shape = "call:chained"
+status = "supported"
+expect = ["main.py:run -> main.py:bus"]
+[case.files]
+"main.py" = '''
+import utime
+
+def bus():
+    return None
+
+def run():
+    bus().scan()
+'''
+
+[[case]]
+id = "CALL-EPY-008"
+kind = "call"
+title = "bare decorator"
+shape = "decorator:name"
+status = "supported"
+expect = ["main.py:run -> main.py:timed [decorator]"]
+[case.files]
+"main.py" = '''
+import utime
+
+def timed(f):
+    return f
+
+@timed
+def run():
+    return 1
+'''
+
+[[case]]
+id = "CALL-EPY-009"
+kind = "call"
+title = "awaited call"
+shape = "call:name+await"
+status = "supported"
+expect = ["main.py:run -> main.py:poll"]
+[case.files]
+"main.py" = '''
+import utime
+import uasyncio
+
+async def poll():
+    return 1
+
+async def run():
+    await poll()
+'''
+
+[[case]]
+id = "CALL-EPY-010"
+kind = "call"
+title = "call with arguments over several lines"
+shape = "call:name+multiline"
+status = "supported"
+expect = ["main.py:run -> main.py:show"]
+[case.files]
+"main.py" = '''
+import utime
+
+def show(a, b):
+    return a
+
+def run():
+    show(
+        1,
+        2,
+    )
+'''
+
+[[case]]
+id = "CALL-EPY-011"
+kind = "call"
+title = "call spelled in a string literal"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.py" = '''
+import utime
+
+def tick():
+    return 1
+
+def run():
+    return "tick()"
+'''
+
+[[case]]
+id = "CALL-EPY-012"
+kind = "call"
+title = "call spelled in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.py" = '''
+import utime
+
+def tick():
+    return 1
+
+def run():
+    # tick()
+    return 0
+'''
+
+[[case]]
+id = "CALL-EPY-013"
+kind = "call"
+title = "a def line is not a call to the same-named function elsewhere"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.py" = '''
+import utime
+
+def read():
+    return 0
+'''
+"sensor.py" = '''
+import machine
+
+def read():
+    return 1
+'''

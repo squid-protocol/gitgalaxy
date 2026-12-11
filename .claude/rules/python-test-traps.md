@@ -202,3 +202,25 @@ paths:
   `ladder_refresh.py` (#10633). `ladder_gaps.py` and the generated evidence report lag main: run
   `evidence_report.py --deltas --live` (~3 min, background) before planning a ladder item, since an issue checklist can be
   stale (#10464).
+## Box, gate and test traps (2026-12, second batch)
+
+* **`assert_scales_linearly`:** size the `small` input to cost 50 ms of CPU or more, and size by input bytes, not a
+  structural count (indented nesting grows bytes with depth squared) (#10391, #10869).
+* **`GITGALAXY_TEST_TIMES` needs an existing parent directory,** or conftest raises `FileNotFoundError` (#10486).
+* **All of `tests/tools/` takes about 22 minutes:** run it with `tests/tools/box/bg-job.sh` and a timeout of at least
+  3600000 ms (#10486, #10551, #10732). `pr_gates --fast` after a `galaxyscope.py` change runs its affected-tests step for
+  about 24 minutes: background it too (#10595).
+* **The pre-review check runs `pr_gates --fast` with `/usr/bin/python3`, a short PATH and no `JAVA_HOME`:** if it is red
+  while your run is green, reproduce that way (`env -i`) before blaming your PR (#10510, #10566).
+* **`python -c` puts the cwd first on the import path:** run a control against an exported copy from inside that copy
+  (#10531).
+* **A search across `tests/` can print blind holdout cases:** exclude `tests/planted/*_holes.py` (#10535).
+* **The shepherd digest's "flake" label can be wrong:** read the assertion first (#10560).
+* **`_job` in `tests/tools/test_suite_shard_plan.py` truncates walls to whole minutes** (#10555).
+* **A `test_mvs38j_runner.py` socket failure never exits under plain pytest:** wrap the reproduction in `timeout` (#10688).
+* **No `tests/tools/*.py` file, tests included, may name the evidence record signature key:** sign a fixture through
+  `evidence.sign` (#10800).
+* **A made-up `*.md` name inside a test adds a row to `tests/tools/docs_read_by_tests.txt`:** give a decoy another suffix
+  (#10811).
+* **The pinned ruff flags ISC004** on a one-element list holding an implicitly concatenated f-string: parenthesise the
+  string (#10489).

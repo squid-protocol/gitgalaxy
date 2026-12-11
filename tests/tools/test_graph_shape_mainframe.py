@@ -68,7 +68,10 @@ def test_the_miner_registers_jcl_as_grammarless():
     assert {"batch", "bms", "clist", "csd", "db2_sql", "easytrieve", "hlasm", "jcl", "pli", "rexx"} | {
         "postgresql",
         "sqlite",
-    } | {"agc_assembly", "assembly", "yacc", "acs", "m4", "zscript", "abap", "livecode"} == (miner.GRAMMARLESS)
+    } | {"agc_assembly", "assembly", "yacc", "acs", "m4", "zscript", "abap", "livecode"} | {
+        "markdown",
+        "yaml",
+    } | {"hlo", "mlir"} == (miner.GRAMMARLESS)
     suffixes, extract = miner.EXTRACTORS["jcl"]
     assert ".jcl" in suffixes
     assert [s.key for s in extract((JOB + "//S1       EXEC PGM=MAINPGM\n").encode())] == ["call:exec-pgm"]

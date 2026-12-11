@@ -300,6 +300,33 @@ def test_the_refresh_proves_with_receipts_merges_stamps_and_publishes_them():
     assert "receipts" not in cpr["with"]["add-paths"]
 
 
+# a refresh command that writes a record or ledger the bot PR commits, with how many places in the workflow run it
+RECEIPT_WRITERS = {
+    r"\bevidence\.py refresh ": 2,  # the `records` and `db2-part` jobs
+    r"\bdet_mutation\.py refresh ": 1,
+    r"\bdet_coverage_ledger\.py update ": 1,
+}
+
+
+def test_the_refresh_opens_a_pr_for_claim_changes_only():
+    """#8033: no push runs it (#4825), every writer takes `--receipts`, and the bot PR commits no receipts."""
+    yaml = pytest.importorskip("yaml")
+    workflow = yaml.safe_load((WORKFLOWS / "evidence-refresh.yml").read_text(encoding="utf-8"))
+    assert set(workflow[True]) == {"schedule", "workflow_dispatch"}  # PyYAML reads the key `on` as True
+    lines = [
+        line.strip()
+        for job in workflow["jobs"].values()
+        for line in runs(job).replace("\\\n", " ").splitlines()
+        if not line.lstrip().startswith("#")
+    ]
+    for command, count in RECEIPT_WRITERS.items():
+        found = [line for line in lines if re.search(command, line)]
+        assert len(found) == count, (command, found)
+        assert all("--receipts" in line.split() for line in found), found
+    cpr = next(s for s in workflow["jobs"]["refresh"]["steps"] if s.get("id") == "cpr")
+    assert not [path for path in cpr["with"]["add-paths"].split() if "receipts" in path]
+
+
 def test_the_pages_job_fetches_the_receipts_first():
     pages = runs(jobs("evidence-pages.yml")["pages"])
     assert "  schedule:\n" in (WORKFLOWS / "evidence-pages.yml").read_text(encoding="utf-8")  # no push on a quiet night

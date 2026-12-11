@@ -152,3 +152,45 @@ def test_every_hole_of_a_string_is_read():
 )
 def test_a_literal_that_does_not_interpolate_stays_text(body):
     assert "held" not in _calls(body + "\nreal();")
+
+
+# --- paren-less calls after a modifier, with a nested block, or on a qualified method -----------------------------
+
+
+@pytest.mark.parametrize("word", ["if", "unless", "while", "until"])
+def test_a_paren_less_call_after_a_statement_modifier_is_read(word):
+    assert "blessed" in _calls(f"return 1 {word} blessed $x;")
+
+
+def test_a_paren_less_call_in_an_elsif_condition_is_read():
+    assert "blessed" in _calls("if ($a) { } elsif blessed $x { }")
+
+
+def test_a_block_argument_may_hold_hash_subscripts():
+    assert "first" in _calls("my $k = first { $seen{$_} } @list;")
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        ("$x->UNIVERSAL::can('m');", {"can"}),
+        ("$self->SUPER::new(%args);", {"new"}),
+        ("$self->Foo::Bar::build;", {"build"}),
+    ],
+)
+def test_a_qualified_method_records_its_last_segment(body, expected):
+    assert _calls(body) == expected
+
+
+@pytest.mark.parametrize(
+    "body",
+    ["return 1 if $x;", "return 1 if DEBUG;", "$x = 1 unless $y{if} || $z;", "$n++ while $n < MAX;"],
+)
+def test_a_condition_with_no_argument_after_the_word_is_no_call(body):
+    assert _calls(body) == set()
+
+
+@pytest.mark.parametrize("unit", ["if ", "first { $a{ ", "{ x{} ", "->A::", "unless f {{} "])
+def test_the_calls_rule_stays_linear(unit):
+    rule = LANGUAGE_DEFINITIONS["perl"]["rules"]["calls_out"]
+    assert_scales_linearly(lambda n: rule.findall(unit * n), 5_000, 20_000)

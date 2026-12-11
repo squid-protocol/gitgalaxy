@@ -3779,6 +3779,110 @@ def test_ggdli_names_what_a_gsam_isrt_may_not_pass(tmp_path):
     assert run.stdout.splitlines() == [*expected, "[AM]", "rc=0", *opens, "[AD]", "rc=0"], run.stdout + run.stderr
 
 
+# #10046: no EXEC DLI command reaches a GSAM PCB: both runtimes refuse by name, before its SEGMENTs are read. The PSB's
+# DB PCB is PCB(1) and still answers; the GSAM PCB is PCB(2).
+GSAM_EXEC_REFUSAL = "CBLTDLI: an EXEC DLI command on a GSAM PCB is not modelled"
+GSAM_EXEC_PSB = (
+    "DBPCB    PCB     TYPE=DB,DBDNAME=LVLDBD,PROCOPT=A,KEYLEN=10\n"
+    "         SENSEG  NAME=DEPT,PARENT=0\n         SENSEG  NAME=EMP,PARENT=DEPT\n"
+    "         SENSEG  NAME=SKILL,PARENT=EMP\n         SENSEG  NAME=PROJ,PARENT=DEPT\n"
+    "GSPCB    PCB     TYPE=GSAM,DBDNAME=G,PROCOPT=LS\n"
+    "         PSBGEN  LANG=COBOL,PSBNAME=GSNPSB,CMPAT=NO\n         END\n"
+)
+GSAM_EXEC_VERBS = ("GU", "GN", "GNP", "ISRT", "REPL", "DLET")
+
+GSAM_EXEC_MAIN = """
+import t.cobolrt.Field;
+import t.cobolrt.Storage;
+import t.cobolrt.dli.DetDli;
+
+public class Main {
+    static Field area(String s, int n) {
+        Storage st = new Storage(n);
+        byte[] b = s.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+        System.arraycopy(b, 0, st.bytes, 0, Math.min(n, b.length));
+        return Field.group(st, 0, n);
+    }
+
+    static void run(java.util.function.Supplier<String> command) {
+        try {
+            System.out.println("[" + command.get() + "]");
+        } catch (UnsupportedOperationException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public static void main(String[] a) {
+        DetDli.schedule("GSNPSB", true);
+        Field io = area("AAAAAAAA", 20);
+        Field seg = area("DEPT     ", 9);
+        for (String verb : new String[] { "GU", "GN", "GNP" }) {
+            run(() -> DetDli.get(verb, 2, io));
+            run(() -> DetDli.get(verb, 2, io, seg));
+            run(() -> DetDli.get(verb, 2, io, 20));
+            run(() -> DetDli.get(verb, 2, io, 20, seg));
+        }
+        run(() -> DetDli.execIsrt(2, io));
+        run(() -> DetDli.execIsrt(2, io, seg));
+        run(() -> DetDli.execIsrt(2, io, 20));
+        run(() -> DetDli.execIsrt(2, io, 20, seg));
+        for (String verb : new String[] { "REPL", "DLET" }) {
+            run(() -> DetDli.execChange(verb, 2, io, "DEPT"));
+            run(() -> DetDli.execChange(verb, 2, io, "DEPT", 20));
+        }
+        run(() -> DetDli.get("GU", 1, io));
+    }
+}
+"""
+
+
+@pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+def test_detdli_refuses_every_exec_dli_command_on_a_gsam_pcb_by_name(tmp_path):
+    """#10046: GU / GN / GNP, ISRT, REPL and DLET, with and without a SEGMENT and a SEGLENGTH, are refused alike (they
+    answered AM, or ISRT's SEGMENT was read as a record search argument). The DB PCB of the same PSB still answers."""
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    _stage(tmp_path / "dli", SEED, GSAM_EXEC_PSB)
+    src = tmp_path / "src"
+    for rel, text in P.runtime_files("t", batch=False).items():
+        if not rel.startswith(("cobolrt/cics/", "cobolrt/sql/")):
+            (src / "t" / rel).parent.mkdir(parents=True, exist_ok=True)
+            (src / "t" / rel).write_text(text)
+    (src / "Main.java").write_text(GSAM_EXEC_MAIN)
+    jdk = _jdk()
+    javac_run([str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(tmp_path / "classes"),  # noqa: S603
+               *map(str, src.rglob("*.java"))], check=True)  # fmt: skip
+    out = subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",  # noqa: S603
+                          f"-Dgitgalaxy.dli.dir={tmp_path / 'dli'}", "-cp", str(tmp_path / "classes"), "Main"],
+                         capture_output=True, check=True).stdout.decode("utf-8").splitlines()  # fmt: skip
+    assert out == [*[GSAM_EXEC_REFUSAL] * 20, "[  ]"]  # 12 gets, 4 ISRTs, 4 REPL / DLETs
+
+
+@E2E
+def test_ggdli_refuses_every_exec_dli_command_on_a_gsam_pcb_by_name(tmp_path):
+    """#10046, the C twin (GGDLIX), through the command stub's own entry points, with and without a SEGMENT."""
+    _stage(tmp_path / "dli", SEED, GSAM_EXEC_PSB)
+    shutil.copy(ei.STUB, tmp_path / "ggdli.c")
+    calls = [(verb, 2, seg) for verb in GSAM_EXEC_VERBS for seg in (False, True)] + [("GU", 1, False)]
+    cbl = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. P.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
+           "01  ST PIC XX.", "01  IOA PIC X(20).", "01  SPEC PIC X(18) VALUE 'DEPT'.", "01  V PIC X.",
+           "01  N PIC 99.", "PROCEDURE DIVISION.", "    ACCEPT N",
+           "    CALL 'GGDLISCHD' USING BY REFERENCE ST BY VALUE 1", "    EVALUATE N"]  # fmt: skip
+    for i, (verb, pcb, seg) in enumerate(calls, 1):
+        cbl += [f"    WHEN {i}", "        CALL 'GGDLIX' USING BY REFERENCE ST",
+                f"            BY CONTENT '{verb:<4}' BY VALUE {pcb}", "            BY REFERENCE IOA BY VALUE 20"]  # fmt: skip
+        if seg:
+            cbl += ["            BY REFERENCE SPEC V BY VALUE 0"]
+    cbl += ["    END-EVALUATE", "    DISPLAY '[' ST ']'", "    STOP RUN."]
+    (tmp_path / "P.cbl").write_text("".join(f"       {ln}\n" for ln in cbl), encoding="ascii")
+    runs = "; ".join(f"echo {i} | ./prog 2>&1; echo rc=$?" for i in range(1, len(calls) + 1))
+    script = f"cobc -x -std=ibm -o prog P.cbl ggdli.c && export GGDLI_DIR=/w/dli GGDLI_OUT=/w && {{ {runs}; }}"
+    run = subprocess.run(["docker", "run", "--rm", "-v", f"{tmp_path}:/w", "-w", "/w", IMAGE, "sh", "-c", script],  # noqa: S607
+                         capture_output=True, text=True, check=False)  # fmt: skip
+    refused = [GSAM_EXEC_REFUSAL, "rc=98"] * (len(calls) - 1)
+    assert run.stdout.splitlines() == [*refused, "[  ]", "rc=0"], run.stdout + run.stderr
+
+
 @E2E
 def test_a_path_isrt_with_an_area_shorter_than_its_segments_is_refused_by_the_java_runtime(tmp_path):
     # the C twin cannot see the area's size (register I5), so only the Java side refuses

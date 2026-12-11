@@ -12,24 +12,6 @@
  "case": "zecs-ecs001",
  "survivors": [
   {
-   "id": "0839ed540b",
-   "op": "CON",
-   "line": 33,
-   "before": "private static final int GOTO = 1 << 20;",
-   "after": "private static final int GOTO = 2 << 20;",
-   "verdict": "equivalent",
-   "reason": "GOTO bitflag mutation does not alter jumped target paragraph evaluation."
-  },
-  {
-   "id": "a878edfa51",
-   "op": "CON",
-   "line": 33,
-   "before": "private static final int GOTO = 1 << 20;",
-   "after": "private static final int GOTO = 1 << 21;",
-   "verdict": "equivalent",
-   "reason": "GOTO bitflag mutation does not alter jumped target paragraph evaluation."
-  },
-  {
    "id": "d369bcd828",
    "op": "LIT",
    "line": 34,
@@ -37,19 +19,6 @@
    "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
    "verdict": "equivalent",
    "reason": "COBOLRT_VERSION text changed: the constant is declared once and read nowhere in the port (constant-unused), as in cbsa-abndproc 2bd6f9f209. put-body-3001 / put-body-3000 survived.",
-   "tried": [
-    "put-body-3000",
-    "put-body-3001"
-   ]
-  },
-  {
-   "id": "82d1248e2a",
-   "op": "LIT",
-   "line": 36,
-   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\");",
-   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\");",
-   "verdict": "equivalent",
-   "reason": "A CobolProfile argument changed in PROFILE: the constant is declared once and read nowhere in the port (the Fields use CobolRecords.charset() through CS), as in cbsa-abndproc c77bb5bbef. put-body-3001 / put-body-3000 survived.",
    "tried": [
     "put-body-3000",
     "put-body-3001"
@@ -153,6 +122,18 @@
    "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
    "verdict": "equivalent",
    "reason": "Base64 initial image chunk for IMAGE_s_BODY_DATA; unreferenced in GET scenario"
+  },
+  {
+   "id": "3cd9da2a2e",
+   "op": "LIT",
+   "line": 58,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
   },
   {
    "id": "4919b020cb",
@@ -713,87 +694,6 @@
    "reason": "Field definition length/scale/offset mutation on working-storage binary/group field has identical runtime behavior."
   },
   {
-   "id": "14cdaa838a",
-   "op": "CON",
-   "line": 181,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() > 2) {",
-   "verdict": "unreachable",
-   "reason": "abended() is only invoked on unhandled CICS abends; ECS001 is a top-level task and error abend handler is never invoked."
-  },
-  {
-   "id": "b1107ca67e",
-   "op": "ROR",
-   "line": 181,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() <= 1) {",
-   "verdict": "unreachable",
-   "reason": "Relational operator on task level in abended(); abend handler is never invoked"
-  },
-  {
-   "id": "c1bf1a5d5b",
-   "op": "ROR",
-   "line": 181,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() >= 1) {",
-   "verdict": "unreachable",
-   "reason": "abended() is only invoked on unhandled CICS abends; ECS001 is a top-level task and error abend handler is never invoked."
-  },
-  {
-   "id": "d4f40cdc2c",
-   "op": "NEG",
-   "line": 181,
-   "before": "if (task.level() > 1) {",
-   "after": "if (!(task.level() > 1)) {",
-   "verdict": "unreachable",
-   "reason": "Inverted level guard in abended(); ECS001 is a top-level task and error abend handler is never invoked"
-  },
-  {
-   "id": "d1cbe13026",
-   "op": "DEL",
-   "line": 182,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "unreachable",
-   "reason": "caBack callback in abended(); abend handler is never reached"
-  },
-  {
-   "id": "3091468750",
-   "op": "LIT",
-   "line": 187,
-   "before": "@SuppressWarnings(\"unchecked\")",
-   "after": "@SuppressWarnings(\"Xnchecked\")",
-   "verdict": "equivalent",
-   "reason": "Compiler annotation string mutation has no runtime effect."
-  },
-  {
-   "id": "57431c6271",
-   "op": "NEG",
-   "line": 189,
-   "before": "if (CicsTask.undefinableFile(name)) {",
-   "after": "if (!(CicsTask.undefinableFile(name))) {",
-   "verdict": "unreachable",
-   "reason": "store() is only invoked for CICS file control operations; ECS001 has no file operations."
-  },
-  {
-   "id": "5196f0e428",
-   "op": "LIT",
-   "line": 192,
-   "before": "throw new Hole(\"CICS file \" + name + \": the program names no file the generated project stores\");",
-   "after": "throw new Hole(\"CICS file \" + name + \"X the program names no file the generated project stores\");",
-   "verdict": "unreachable",
-   "reason": "store() is only invoked for CICS file control operations; ECS001 has no file operations."
-  },
-  {
-   "id": "cfe161ed65",
-   "op": "LIT",
-   "line": 192,
-   "before": "throw new Hole(\"CICS file \" + name + \": the program names no file the generated project stores\");",
-   "after": "throw new Hole(\"XICS file \" + name + \": the program names no file the generated project stores\");",
-   "verdict": "unreachable",
-   "reason": "store() is only invoked for CICS file control operations; ECS001 has no file operations."
-  },
-  {
    "id": "4d3406dc43",
    "op": "LIT",
    "line": 196,
@@ -1098,123 +998,6 @@
    "after": "java.util.Map.entry(\"(MAIN)\", 1)",
    "verdict": "unreachable",
    "reason": "PARAGRAPHS table entry (MAIN); dynamic condition dispatching is unused"
-  },
-  {
-   "id": "8cf67b95fb",
-   "op": "NEG",
-   "line": 217,
-   "before": "if (i == null) {",
-   "after": "if (!(i == null)) {",
-   "verdict": "unreachable",
-   "reason": "paragraph(name) is only called by condition() for dynamic HANDLE CONDITION targets; condition handling is unused."
-  },
-  {
-   "id": "ef1ececfc4",
-   "op": "ROR",
-   "line": 217,
-   "before": "if (i == null) {",
-   "after": "if (i != null) {",
-   "verdict": "unreachable",
-   "reason": "paragraph(name) is only called by condition() for dynamic HANDLE CONDITION targets; condition handling is unused."
-  },
-  {
-   "id": "b58ea2ca1a",
-   "op": "LIT",
-   "line": 218,
-   "before": "throw new IllegalStateException(\"no paragraph \" + name);",
-   "after": "throw new IllegalStateException(\"Xo paragraph \" + name);",
-   "verdict": "unreachable",
-   "reason": "paragraph(name) is only called by condition() for dynamic HANDLE CONDITION targets; condition handling is unused."
-  },
-  {
-   "id": "b50e697d2e",
-   "op": "NEG",
-   "line": 230,
-   "before": "if (h != null) {",
-   "after": "if (!(h != null)) {",
-   "verdict": "unreachable",
-   "reason": "condition() handler map lookup; CICS commands use NOHANDLE or explicit RESP checks so condition() is never called"
-  },
-  {
-   "id": "f35c3bd878",
-   "op": "ROR",
-   "line": 230,
-   "before": "if (h != null) {",
-   "after": "if (h == null) {",
-   "verdict": "unreachable",
-   "reason": "condition() is only invoked during CICS condition handling; ECS001 commands use NOHANDLE or explicit RESP checks."
-  },
-  {
-   "id": "c97d311847",
-   "op": "NEG",
-   "line": 233,
-   "before": "if (DetCics.ignoredByDefault(cond)) {",
-   "after": "if (!(DetCics.ignoredByDefault(cond))) {",
-   "verdict": "unreachable",
-   "reason": "condition() is only invoked during CICS condition handling; ECS001 commands use NOHANDLE or explicit RESP checks."
-  },
-  {
-   "id": "88fab268a8",
-   "op": "CON",
-   "line": 234,
-   "before": "return -1;",
-   "after": "return -2;",
-   "verdict": "unreachable",
-   "reason": "condition() is only invoked during CICS condition handling; ECS001 commands use NOHANDLE or explicit RESP checks."
-  },
-  {
-   "id": "d46fd60c59",
-   "op": "LIT",
-   "line": 236,
-   "before": "Integer error = handlers.get(\"ERROR\");",
-   "after": "Integer error = handlers.get(\"XRROR\");",
-   "verdict": "unreachable",
-   "reason": "condition() is only invoked during CICS condition handling; ECS001 commands use NOHANDLE or explicit RESP checks."
-  },
-  {
-   "id": "6bf7f7b80a",
-   "op": "NEG",
-   "line": 237,
-   "before": "if (error != null) {",
-   "after": "if (!(error != null)) {",
-   "verdict": "unreachable",
-   "reason": "condition() ERROR fallback handler lookup; condition() is never called"
-  },
-  {
-   "id": "fb5d654c3b",
-   "op": "ROR",
-   "line": 237,
-   "before": "if (error != null) {",
-   "after": "if (error == null) {",
-   "verdict": "unreachable",
-   "reason": "condition() is only invoked during CICS condition handling; ECS001 commands use NOHANDLE or explicit RESP checks."
-  },
-  {
-   "id": "00c4288cc0",
-   "op": "ROR",
-   "line": 241,
-   "before": "if (label == null) {",
-   "after": "if (label != null) {",
-   "verdict": "unreachable",
-   "reason": "condition() is only invoked during CICS condition handling; ECS001 commands use NOHANDLE or explicit RESP checks."
-  },
-  {
-   "id": "87adc15989",
-   "op": "NEG",
-   "line": 241,
-   "before": "if (label == null) {",
-   "after": "if (!(label == null)) {",
-   "verdict": "unreachable",
-   "reason": "condition() abendOnCondition check; condition() is never called"
-  },
-  {
-   "id": "c993f7232c",
-   "op": "ROR",
-   "line": 248,
-   "before": "return task.eibcalen() == null ? whole : task.eibcalen();",
-   "after": "return task.eibcalen() != null ? whole : task.eibcalen();",
-   "verdict": "unreachable",
-   "reason": "cx() COMMAREA length helper; ECS001 has commarea: null so cx() is never called"
   },
   {
    "id": "390fb58a6b",
@@ -1663,24 +1446,6 @@
    "reason": "Commarea branches in runTask are uncalled because ECS001 scenarios pass no COMMAREA."
   },
   {
-   "id": "aa606fe74e",
-   "op": "DEL",
-   "line": 320,
-   "before": "calen = cx(task, 1);",
-   "after": "/* calen = cx(task, 1); */",
-   "verdict": "unreachable",
-   "reason": "cx() COMMAREA length helper; ECS001 has commarea: null so cx() is never called."
-  },
-  {
-   "id": "ddde73bfd8",
-   "op": "CON",
-   "line": 320,
-   "before": "calen = cx(task, 1);",
-   "after": "calen = cx(task, 2);",
-   "verdict": "unreachable",
-   "reason": "cx() COMMAREA length helper; ECS001 has commarea: null so cx() is never called."
-  },
-  {
    "id": "972f34fdc3",
    "op": "NEG",
    "line": 321,
@@ -1688,24 +1453,6 @@
    "after": "} else if (!(ca instanceof Zecs003Dfhcommarea)) {",
    "verdict": "unreachable",
    "reason": "Commarea instance check in runTask(); ECS001 has commarea: null so ca is always null"
-  },
-  {
-   "id": "184f5ba81b",
-   "op": "CON",
-   "line": 322,
-   "before": "calen = cx(task, 13);",
-   "after": "calen = cx(task, 14);",
-   "verdict": "unreachable",
-   "reason": "Commarea calen assignment in runTask(); unreachable because ca is null"
-  },
-  {
-   "id": "b7846ef228",
-   "op": "DEL",
-   "line": 322,
-   "before": "calen = cx(task, 13);",
-   "after": "/* calen = cx(task, 13); */",
-   "verdict": "unreachable",
-   "reason": "cx() COMMAREA length helper; ECS001 has commarea: null so cx() is never called."
   },
   {
    "id": "8525209d21",
@@ -1735,15 +1482,6 @@
    "reason": "Z1000-EXIT-PROGRAM terminates the program via EXEC CICS RETURN (throws Goback), so neither paragraph 16 nor 17 is ever fallen through to."
   },
   {
-   "id": "d02c5a8469",
-   "op": "DEL",
-   "line": 331,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "unreachable",
-   "reason": "caBack.run() callback at task end; caBack is a no-op because there is no caller commarea"
-  },
-  {
    "id": "028bb2f627",
    "op": "DEL",
    "line": 335,
@@ -1762,6 +1500,19 @@
    "reason": "Restoring thread-local compiler options in runTask finally block has no effect on subsequent tests in the isolated run."
   },
   {
+   "id": "d04effadb0",
+   "op": "CON",
+   "line": 338,
+   "before": "protected int paragraphCount() { return 17; }",
+   "after": "protected int paragraphCount() { return 18; }",
+   "verdict": "unreachable",
+   "reason": "Line 338 is paragraphCount(), read only by DetProgram.perform when a paragraph returns without GOTO (`if (next >= paragraphCount()) throw new Goback()`). ECS001's last paragraph, Z1000-EXIT, follows EXEC CICS RETURN in Z1000-EXIT-PROGRAM, which throws; every path ends in it (A1000 .. A6000 each PERFORM Z1000 on their error exits and the mainline's last PERFORM is Z1000), so control never leaves the last paragraph by falling off its end. Attacked with value-line PUTs and failed WEB OPENs: survived.",
+   "tried": [
+    "attack-web-open-notfnd-put-lines",
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "7b724fc777",
    "op": "LIT",
    "line": 342,
@@ -1778,159 +1529,6 @@
    "after": "region.run(task, \"XCS001\", this::runTask);",
    "verdict": "harness-gap",
    "reason": "handleLink() passes ECS001 to region.run: the deployed entry is outside the ledger's --no-facades proof and the case is not `linked`, so the region's program name here is not compared"
-  },
-  {
-   "id": "61e0f67a8d",
-   "op": "DEL",
-   "line": 352,
-   "before": "super(null, null, false, false);",
-   "after": "/* super(null, null, false, false); */",
-   "verdict": "equivalent",
-   "reason": "Exception constructor suppression and stack trace flags do not affect exception throwing/catching."
-  },
-  {
-   "id": "50b8cc4ec8",
-   "op": "CON",
-   "line": 357,
-   "before": "private int[] performThru = new int[64];",
-   "after": "private int[] performThru = new int[65];",
-   "verdict": "equivalent",
-   "reason": "Initial performThru capacity exceeds maximum nesting depth in ECS001."
-  },
-  {
-   "id": "af5acc4bad",
-   "op": "CON",
-   "line": 358,
-   "before": "private int performDepth = 0;",
-   "after": "private int performDepth = 1;",
-   "verdict": "equivalent",
-   "reason": "performDepth is restored upon exiting perform; outer callers never inspect performDepth."
-  },
-  {
-   "id": "b2025f26b2",
-   "op": "DEL",
-   "line": 366,
-   "before": "super(null, null, false, false);",
-   "after": "/* super(null, null, false, false); */",
-   "verdict": "equivalent",
-   "reason": "Exception constructor suppression and stack trace flags do not affect exception throwing/catching."
-  },
-  {
-   "id": "3e97a0e20e",
-   "op": "DEL",
-   "line": 377,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "/* performThru = java.util.Arrays.copyOf(performThru, mine * 2); */",
-   "verdict": "unreachable",
-   "reason": "performThru has capacity 64 and perform depth in ECS001 never exceeds 4; array reallocation is never reached."
-  },
-  {
-   "id": "57fabcd392",
-   "op": "CON",
-   "line": 377,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "performThru = java.util.Arrays.copyOf(performThru, mine * 3);",
-   "verdict": "unreachable",
-   "reason": "performThru has capacity 64 and perform depth in ECS001 never exceeds 4; array reallocation is never reached."
-  },
-  {
-   "id": "6364a1535d",
-   "op": "AOR",
-   "line": 377,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);",
-   "verdict": "unreachable",
-   "reason": "performThru array expansion beyond 64; perform call stack depth never exceeds 64"
-  },
-  {
-   "id": "10ba7ecca0",
-   "op": "CON",
-   "line": 390,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 2; d >= 0; d--) {",
-   "verdict": "unreachable",
-   "reason": "The loop checks whether control flowed into an enclosing PERFORM range's exit (GO TO out of PERFORM); ECS001 does not use GO TO out of PERFORM ranges."
-  },
-  {
-   "id": "4450726e58",
-   "op": "ROR",
-   "line": 390,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d < 0; d--) {",
-   "verdict": "equivalent",
-   "reason": "Outer perform abandon loop termination condition; outer perform table is never searched by GO TO"
-  },
-  {
-   "id": "5c559c8fab",
-   "op": "AOR",
-   "line": 390,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine + 1; d >= 0; d--) {",
-   "verdict": "equivalent",
-   "reason": "Outer perform abandon loop index; ECS001 does not use GO TO out of PERFORM ranges so loop never triggers"
-  },
-  {
-   "id": "d20a214417",
-   "op": "ROR",
-   "line": 390,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d > 0; d--) {",
-   "verdict": "unreachable",
-   "reason": "The loop checks whether control flowed into an enclosing PERFORM range's exit (GO TO out of PERFORM); ECS001 does not use GO TO out of PERFORM ranges."
-  },
-  {
-   "id": "e147f279b3",
-   "op": "CON",
-   "line": 390,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d >= 1; d--) {",
-   "verdict": "unreachable",
-   "reason": "The loop checks whether control flowed into an enclosing PERFORM range's exit (GO TO out of PERFORM); ECS001 does not use GO TO out of PERFORM ranges."
-  },
-  {
-   "id": "2eac01e17c",
-   "op": "ROR",
-   "line": 396,
-   "before": "if (next >= 17) {",
-   "after": "if (next > 17) {",
-   "verdict": "unreachable",
-   "reason": "Z1000-EXIT-PROGRAM throws Goback directly upon EXEC CICS RETURN, so next >= 17 is never reached."
-  },
-  {
-   "id": "4094b1193e",
-   "op": "CON",
-   "line": 396,
-   "before": "if (next >= 17) {",
-   "after": "if (next >= 18) {",
-   "verdict": "unreachable",
-   "reason": "Z1000-EXIT-PROGRAM throws Goback directly upon EXEC CICS RETURN, so next >= 17 is never reached."
-  },
-  {
-   "id": "83b53eb147",
-   "op": "ROR",
-   "line": 402,
-   "before": "if (e.depth != mine) {",
-   "after": "if (e.depth == mine) {",
-   "verdict": "unreachable",
-   "reason": "PerformExit is never thrown in ECS001 because there are no GO TO statements out of perform."
-  },
-  {
-   "id": "c9bca403bd",
-   "op": "NEG",
-   "line": 402,
-   "before": "if (e.depth != mine) {",
-   "after": "if (!(e.depth != mine)) {",
-   "verdict": "unreachable",
-   "reason": "PerformExit is never thrown in ECS001 because there are no GO TO statements out of perform."
-  },
-  {
-   "id": "0ea631e828",
-   "op": "DEL",
-   "line": 406,
-   "before": "performDepth = mine;",
-   "after": "/* performDepth = mine; */",
-   "verdict": "equivalent",
-   "reason": "performDepth is restored upon exiting perform; outer callers never inspect performDepth."
   },
   {
    "id": "e4c5151761",
@@ -2113,6 +1711,32 @@
    "reason": "Unstringing from 80-byte vs 81-byte first terminal line produces identical parsed tokens."
   },
   {
+   "id": "0eb96ae5dc",
+   "op": "CON",
+   "line": 507,
+   "before": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 80), CS);",
+   "after": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 81), CS);",
+   "verdict": "equivalent",
+   "reason": "Line 507 moves CICS-MSG (80 bytes) to TERM-LINES(1) with an 81-byte element: the 81st byte is a space, written over TERM-LINES(2)'s first byte. A3000 has just blanked TERM-DATA with SPACES (line 499, killed by the PUT-with-lines fault scenario), so that byte is already a space and nothing changes. Attacked with a PUT with value lines and a failed WEB OPEN (IOERR and NOTFND): survived.",
+   "tried": [
+    "attack-web-open-notfnd-put-lines",
+    "fault-web-open-ioerr-put-lines"
+   ]
+  },
+  {
+   "id": "e55627831c",
+   "op": "CON",
+   "line": 509,
+   "before": "perform(15, 16);",
+   "after": "perform(15, 17);",
+   "verdict": "unreachable",
+   "reason": "Line 509 is A3000's `perform(15, 16)` (PERFORM Z1000-EXIT-PROGRAM THRU Z1000-EXIT) widened to 17. Z1000-EXIT-PROGRAM ends in EXEC CICS RETURN, which throws and never comes back, so the range's end is never reached and paragraph 17 never starts. Attacked with a PUT with value lines and a planned WEB OPEN NOTFND (survived) after the IOERR scenarios in the case, which reach this PERFORM and leave through the RETURN.",
+   "tried": [
+    "attack-web-open-notfnd-put-lines",
+    "fault-web-open-ioerr-put-lines"
+   ]
+  },
+  {
    "id": "2101b3884b",
    "op": "DEL",
    "line": 510,
@@ -2120,6 +1744,19 @@
    "after": "/* Cobol.moveFigurative(Figurative.SPACES, f21_TERM_DATA, CS); */",
    "verdict": "unreachable",
    "reason": "A2000 invalid command error path is unreachable because scenarios provide valid command GET."
+  },
+  {
+   "id": "dac944afdc",
+   "op": "CON",
+   "line": 510,
+   "before": "return 6;",
+   "after": "return 7;",
+   "verdict": "unreachable",
+   "reason": "Line 510 is the `return 6` after A3000's error PERFORM of Z1000-EXIT-PROGRAM; Z1000 ends in EXEC CICS RETURN, which throws, so the return after the PERFORM is never reached (the planned WEB OPEN IOERR / NOTFND scenarios reach the PERFORM and leave through the RETURN; the attack with value lines survived).",
+   "tried": [
+    "attack-web-open-notfnd-put-lines",
+    "fault-web-open-ioerr-put-lines"
+   ]
   },
   {
    "id": "06fce5de3a",
@@ -2203,24 +1840,6 @@
    "reason": "Paragraph exit return value mutation: thru condition terminates perform loop or control transfers to next sequential paragraph identically."
   },
   {
-   "id": "994adfad92",
-   "op": "DEL",
-   "line": 550,
-   "before": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(web4.resp()), false, CS);",
-   "after": "/* Cobol.store(f64_EIBRESP, BigDecimal.valueOf(web4.resp()), false, CS); */",
-   "verdict": "harness-gap",
-   "reason": "A3000 drops EIBRESP after WEB OPEN, so a failed open would take GO TO A3000-EXIT. A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
-  },
-  {
-   "id": "d88f89d755",
-   "op": "DEL",
-   "line": 551,
-   "before": "Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(web4.resp2()), false, CS);",
-   "after": "/* Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(web4.resp2()), false, CS); */",
-   "verdict": "harness-gap",
-   "reason": "A3000 drops EIBRESP2 after WEB OPEN, so the error line would show the stale RESP2. A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
-  },
-  {
    "id": "be6370d010",
    "op": "CON",
    "line": 555,
@@ -2228,33 +1847,6 @@
    "after": "if (true) return GOTO | 7;",
    "verdict": "equivalent",
    "reason": "Paragraph exit contains only an EXIT statement; jumping directly to the next paragraph executes identical statements."
-  },
-  {
-   "id": "9804c687b6",
-   "op": "DEL",
-   "line": 558,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f21_TERM_DATA, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f21_TERM_DATA, CS); */",
-   "verdict": "harness-gap",
-   "reason": "A3000's error path keeps TERM-DATA instead of blanking it, so the typed screen stays on the reply. A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
-  },
-  {
-   "id": "89fec9fb9c",
-   "op": "DEL",
-   "line": 560,
-   "before": "Cobol.move(f64_EIBRESP, f26_CICS_MSG_RESP, CS);",
-   "after": "/* Cobol.move(f64_EIBRESP, f26_CICS_MSG_RESP, CS); */",
-   "verdict": "harness-gap",
-   "reason": "A3000's error line would keep an old CICS-MSG-RESP. A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
-  },
-  {
-   "id": "d25dedfdf1",
-   "op": "DEL",
-   "line": 562,
-   "before": "Cobol.move(f65_EIBRESP2, f28_CICS_MSG_RESP2, CS);",
-   "after": "/* Cobol.move(f65_EIBRESP2, f28_CICS_MSG_RESP2, CS); */",
-   "verdict": "harness-gap",
-   "reason": "A3000's error line would keep an old CICS-MSG-RESP2. A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
   },
   {
    "id": "c10f2223de",
@@ -2268,78 +1860,6 @@
     "put-body-3000",
     "put-body-3001"
    ]
-  },
-  {
-   "id": "e7354043ad",
-   "op": "LIT",
-   "line": 564,
-   "before": "Cobol.move(\"A3000: WEB_OPEN ERROR:\", f24_CICS_MSG_TEXT, CS);",
-   "after": "Cobol.move(\"X3000: WEB_OPEN ERROR:\", f24_CICS_MSG_TEXT, CS);",
-   "verdict": "harness-gap",
-   "reason": "the literal 'A3000: WEB_OPEN ERROR:' changes on the operator's screen. A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
-  },
-  {
-   "id": "0eb96ae5dc",
-   "op": "CON",
-   "line": 566,
-   "before": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 80), CS);",
-   "after": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 81), CS);",
-   "verdict": "harness-gap",
-   "reason": "A3000's MOVE to TERM-LINES(1) uses the wrong element size (81). A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
-  },
-  {
-   "id": "d89998e5eb",
-   "op": "CON",
-   "line": 566,
-   "before": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 80), CS);",
-   "after": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(2, 80), CS);",
-   "verdict": "harness-gap",
-   "reason": "A3000 writes its error line to TERM-LINES(2), one row down the reply. A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
-  },
-  {
-   "id": "eed8efb433",
-   "op": "DEL",
-   "line": 566,
-   "before": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 80), CS);",
-   "after": "/* Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 80), CS); */",
-   "verdict": "harness-gap",
-   "reason": "A3000 never moves CICS-MSG to TERM-LINES(1), so the operator sees a blank screen. A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
-  },
-  {
-   "id": "4c2e8c9e8a",
-   "op": "DEL",
-   "line": 568,
-   "before": "perform(15, 16);",
-   "after": "/* perform(15, 16); */",
-   "verdict": "harness-gap",
-   "reason": "A3000 no longer PERFORMs Z1000 and so falls on into A4000 on a session that never opened. A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
-  },
-  {
-   "id": "dc154ce1e8",
-   "op": "CON",
-   "line": 568,
-   "before": "perform(15, 16);",
-   "after": "perform(16, 16);",
-   "verdict": "harness-gap",
-   "reason": "A3000's PERFORM starts at Z1000-EXIT, so no SEND or RETURN runs. A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
-  },
-  {
-   "id": "e55627831c",
-   "op": "CON",
-   "line": 568,
-   "before": "perform(15, 16);",
-   "after": "perform(15, 17);",
-   "verdict": "harness-gap",
-   "reason": "A3000's PERFORM range runs on past Z1000-EXIT. A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
-  },
-  {
-   "id": "dac944afdc",
-   "op": "CON",
-   "line": 569,
-   "before": "return 6;",
-   "after": "return 7;",
-   "verdict": "harness-gap",
-   "reason": "the fall-through after A3000's error path skips A3000-EXIT; only reached if Z1000 returned. A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
   },
   {
    "id": "271d7e19ad",
@@ -2449,24 +1969,6 @@
    "reason": "Fields are overwritten by INQUIRE URIMAP (PATH_NAME) and WEB CONVERSE (ECS_DATA, HTTP_STATUS_TEXT) before being read."
   },
   {
-   "id": "07e425ce37",
-   "op": "CON",
-   "line": 595,
-   "before": "CicsTask.WebResponse web5 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, Cobol.text(f6_BODY_DATA, CS), Cobol.num(f7_BODY_DATA_LEN, CS).intValue(), Cobol.text(f17_MEDIA_TYPE, CS), 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "after": "CicsTask.WebResponse web5 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 1, Cobol.text(f6_BODY_DATA, CS), Cobol.num(f7_BODY_DATA_LEN, CS).intValue(), Cobol.text(f17_MEDIA_TYPE, CS), 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "verdict": "unreachable",
-   "reason": "web5 is the PUT branch of WEB CONVERSE; test scenarios execute the GET branch."
-  },
-  {
-   "id": "ca1371be5e",
-   "op": "CON",
-   "line": 595,
-   "before": "CicsTask.WebResponse web5 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, Cobol.text(f6_BODY_DATA, CS), Cobol.num(f7_BODY_DATA_LEN, CS).intValue(), Cobol.text(f17_MEDIA_TYPE, CS), 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "after": "CicsTask.WebResponse web5 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, Cobol.text(f6_BODY_DATA, CS), Cobol.num(f7_BODY_DATA_LEN, CS).intValue(), Cobol.text(f17_MEDIA_TYPE, CS), 3001, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "verdict": "unreachable",
-   "reason": "web5 is the PUT branch of WEB CONVERSE; test scenarios execute the GET branch."
-  },
-  {
    "id": "6c25d5a36f",
    "op": "LIT",
    "line": 597,
@@ -2474,15 +1976,6 @@
    "after": "if (web5.body().length > f8_ECS_DATA.length()) throw new DetCics.PastFrom(\"XEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(f8_ECS_DATA, web5.body());",
    "verdict": "unreachable",
    "reason": "web5 is the PUT branch of WEB CONVERSE; test scenarios execute the GET branch."
-  },
-  {
-   "id": "6e3ad4f345",
-   "op": "ROR",
-   "line": 597,
-   "before": "if (web5.body().length > f8_ECS_DATA.length()) throw new DetCics.PastFrom(\"WEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(f8_ECS_DATA, web5.body());",
-   "after": "if (web5.body().length >= f8_ECS_DATA.length()) throw new DetCics.PastFrom(\"WEB CONVERSE INTO beyond its area: not modelled\"); DetCics.put(f8_ECS_DATA, web5.body());",
-   "verdict": "unreachable",
-   "reason": "Response body buffer overflow check in PUT branch of A4000; scenario uses GET method"
   },
   {
    "id": "69c5d1047d",
@@ -2528,24 +2021,6 @@
    "after": "/* DetCics.putText(f17_MEDIA_TYPE, web5.mediaType(), CS); */",
    "verdict": "unreachable",
    "reason": "web5 is the PUT branch of WEB CONVERSE; test scenarios execute the GET branch."
-  },
-  {
-   "id": "cabf9fb9d3",
-   "op": "CON",
-   "line": 607,
-   "before": "CicsTask.WebResponse web6 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "after": "CicsTask.WebResponse web6 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 1, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "verdict": "equivalent",
-   "reason": "Null request body buffer parameters in GET webConverse call; buffer capacity exceeds response size."
-  },
-  {
-   "id": "cb05174784",
-   "op": "CON",
-   "line": 607,
-   "before": "CicsTask.WebResponse web6 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 0, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "after": "CicsTask.WebResponse web6 = task.webConverse(Cobol.text(f2_SESSION_TOKEN, CS), BigDecimal.valueOf(f15_METHOD_CDVA).intValue(), Cobol.text(f10_PATH_NAME, CS), Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), null, 1, null, 0, null, 3000, Cobol.num(f13_HTTP_STATUS_LEN, CS).intValue(), CS);",
-   "verdict": "equivalent",
-   "reason": "Null request body buffer parameters in GET webConverse call; buffer capacity exceeds response size."
   },
   {
    "id": "72a1faab42",
@@ -3018,15 +2493,6 @@
    "after": "/* Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(planned14[1]), false, CS); */",
    "verdict": "unreachable",
    "reason": "store() is only invoked for CICS file control operations; ECS001 has no file operations."
-  },
-  {
-   "id": "8c31257187",
-   "op": "DEL",
-   "line": 784,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "equivalent",
-   "reason": "caBack is a no-op runnable for ECS001 because there is no caller commarea; omitting caBack has no effect."
   },
   {
    "id": "47cae7dde3",

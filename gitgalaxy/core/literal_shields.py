@@ -826,7 +826,16 @@ class _Scanner:
         if s[i] != "/":
             return None
         j = self.prev_sig(i)
-        if self.value_before(i, _PERL_KW, spaced_cmd=False) or (j >= 0 and s[j] == "}"):
+        after_value = self.value_before(i, _PERL_KW, spaced_cmd=False) or (j >= 0 and s[j] == "}")
+        if not after_value and j >= 0 and s[j] == "\n" and s.startswith("//", i):
+            # #10753: `//` / `//=` leading a continuation line: judge by the last token on an earlier line
+            # (`split\n  //, $s` and `=~\n  //` stay regexes: a keyword or operator ends that token)
+            k = i - 1
+            while k >= 0 and s[k].isspace():
+                k -= 1
+            if k >= 0:
+                after_value = s[k] == "}" or self.value_before(k + 1, _PERL_KW, spaced_cmd=False)
+        if after_value:
             for op in ("//=", "//", "/="):  # defined-or, divide-assign: consumed whole so `//` is never read as a regex
                 if s.startswith(op, i):
                     return i + len(op)
@@ -1340,13 +1349,20 @@ class _Scanner:
         quoted word must close on its OWN line unless that line ends in a backslash continuation (`uplevel 1 "\\` + a
         code template, macports common.tcl); a quote that does not is data (`SELECT json_valid('" \\( "')` paired
         with a quote three lines down in batch 1) and stays code. At brace depth 0 Tcl parses `"..."` itself, so a
-        quoted word may span lines (up to 12)."""
+        quoted word may span lines (up to 12).
+
+        Two shapes inside braces are an `expr` expression, where Tcl's expression parser reads `"..."` as a string (#10754):
+        a quote right after an expression operator (`[permutation]=="x"`, `($a eq "x")`) opens one even mid-word, and a
+        string closed on its line may be followed by `)`, `,` or an operator (`"yes") || $y`). Both stay single-line."""
         s = self.s
-        if s[i] != '"' or (i and s[i - 1] not in " \t\n;{["):
+        if s[i] != '"':
+            return None
+        in_braces = bool(self._tcl_brace_depth(i))
+        if i and s[i - 1] not in " \t\n;{[" and not (in_braces and s[i - 1] in _TCL_EXPR_BEFORE):
             return None
         e = self.eol(i)
-        if self._tcl_brace_depth(i) and not s[i:e].rstrip("\r").endswith("\\"):
-            q = Q('"', '"', "\\", hole="[", multiline=False, after=" \t\r\n;]}")
+        if in_braces and not s[i:e].rstrip("\r").endswith("\\"):
+            q = Q('"', '"', "\\", hole="[", multiline=False, after=" \t\r\n;]}" + _TCL_EXPR_AFTER)
         else:
             q = Q('"', '"', "\\", hole="[", maxlines=12, after=" \t\r\n;]}")
         return self.read_quote(i, q, strict=True)
@@ -2230,6 +2246,9 @@ _ADA_RESERVED = frozenset(
      "tagged", "task", "terminate", "then", "type", "until", "use", "when", "while", "with", "xor"}
 )  # fmt: skip
 
+# tcl (#10754): inside braces a quote may follow an expression operator, and a one-line string may be followed by `)` / `,` / an operator
+_TCL_EXPR_BEFORE = "=!<>(,"
+_TCL_EXPR_AFTER = "),=!<>&|?:+-*/%"
 _SQL_PREFIX = re.compile(r"([Gg][Xx]|[Uu][Xx]|[Uu]&|[EeXxBbNnGg])'")
 
 # SQL: a `'..'` string escapes a quote by doubling it (`''`); a backslash is an ordinary character (standard SQL, sqlite,

@@ -1277,6 +1277,10 @@ def cpp_shapes(source: bytes) -> list[Shape]:
     return c_shapes(source, "cpp")
 
 
+def glsl_shapes(source: bytes) -> list[Shape]:
+    return c_shapes(source, "glsl")
+
+
 # ------------------------------------------------------------------------------------------------ objective-c
 
 _OBJC_FUNCTIONS = frozenset({"function_definition", "method_definition"})
@@ -6603,6 +6607,165 @@ def yacc_shapes(source: bytes) -> list[Shape]:
     return sorted(shapes, key=lambda s: s.line)
 
 
+# YAML and Markdown (#10127). Neither calls anything; both name other files. Read lexically, so the keys do not move
+# with a grammar, and a comment, block scalar, fence or code span is blanked before anything is read.
+_YAML_COMMENT = re.compile(r"""("(?:\\.|[^"\\])*"|'(?:''|[^'])*')|(?:(?<=\s)|^)#.*""")
+_YAML_LINE = re.compile(
+    r"^(?P<lead>[ \t]*(?:-[ \t]+)*)(?:(?P<key>[A-Za-z_][\w.-]*)[ \t]*:(?=\s|$))?[ \t]*(?P<value>.*)$"
+)
+_YAML_BLOCK = re.compile(r"(?:^|[:\-])[ \t]*[|>][0-9+-]*$")
+_YAML_VALUE_KEYS = frozenset({"uses", "image"})
+_YAML_TASK_KEYS = frozenset({"include_tasks", "import_tasks", "import_playbook", "include_vars"})
+_YAML_INCLUDE_KEYS = frozenset({"local", "file", "template", "remote", "component"})  # GitLab `include:` entries
+
+
+def _yaml_lines(source: bytes) -> list[tuple[int, int, str, str]]:
+    """(line number, column, key, value) for each line that holds YAML: no comments, no block scalar bodies."""
+    rows: list[tuple[int, int, str, str]] = []
+    block = None
+    for number, raw in enumerate(decode_bytes(source).replace("\r", "").split("\n"), 1):
+        if block is not None:
+            if not raw.strip() or len(raw) - len(raw.lstrip(" ")) > block:
+                continue
+            block = None
+        line = _YAML_COMMENT.sub(lambda m: m.group(1) or "", raw).rstrip()
+        found = _YAML_LINE.match(line)
+        if not line.strip() or found is None:
+            continue
+        lead = found.group("lead")
+        if _YAML_BLOCK.search(line):
+            block = len(lead) if found.group("key") else len(lead) - len(lead.lstrip(" "))
+        rows.append((number, len(lead), found.group("key") or "", found.group("value")))
+    return rows
+
+
+def yaml_shapes(source: bytes) -> list[Shape]:
+    """What a YAML file pulls in: `uses:` and `image:`, GitLab's top-level `include:`, Ansible's task and playbook
+    includes, and compose's `extends.file`."""
+    from import_graph_accuracy import import_shape
+
+    rows = _yaml_lines(source)
+    shapes: list[Shape] = []
+
+    def add(number: int, head: str, value: str, features: set[str]) -> None:
+        token = value.strip()
+        if token[:1] in "\"'":
+            features = features | {"quoted"}
+            token = token[1:].split(token[:1], 1)[0]
+        if not token or token[0] in "|>&*{[" or token.startswith("${{"):
+            return
+        if token.startswith("./"):
+            features = features | {"local"}
+        elif token.startswith("docker://"):
+            features = features | {"docker"}
+        shapes.append(Shape(_key("import", head, features), import_shape(token), number))
+
+    def values(number: int, head: str, value: str, features: set[str]) -> None:
+        flow = value.strip()
+        if flow.startswith("[") and flow.endswith("]"):
+            for item in flow[1:-1].split(","):
+                add(number, head, item, features | {"flow-list"})
+        else:
+            add(number, head, value, features)
+
+    for at, (number, column, key, value) in enumerate(rows):
+        name = key.rsplit(".", 1)[-1]  # `ansible.builtin.include_tasks`
+        children = []
+        for row in rows[at + 1 :]:
+            # a sequence under a key may sit at the key's own column
+            if row[1] < column or (row[1] == column and not (column == 0 and key == "include" and not row[2])):
+                break
+            children.append(row)
+        if name in _YAML_VALUE_KEYS:
+            if value:
+                values(number, name, value, set())
+            elif children and not children[0][2]:
+                add(children[0][0], name, children[0][3], {"next-line"})
+            elif name == "image":
+                for child in children:
+                    if child[2] == "name":
+                        add(child[0], name, child[3], {"mapping"})
+        elif name in _YAML_TASK_KEYS or (key == "include" and column and value.endswith((".yml", ".yaml"))):
+            head = name.replace("_", "-")
+            if value:
+                values(number, head, value.split(" ", 1)[0] if value[:1] not in "\"'[" else value, set())
+            for child in children:
+                if child[2] == "file" and not value:
+                    add(child[0], head, child[3], {"mapping"})
+        elif key == "include" and column == 0:
+            if value:
+                values(number, "include", value, set())
+            for child in children:
+                if not child[2]:
+                    values(child[0], "include", child[3], {"list"})
+                elif child[2] in _YAML_INCLUDE_KEYS:
+                    values(child[0], "include", child[3], {child[2] + "-key"})
+        elif key == "extends":
+            for child in children:
+                if child[2] == "file":
+                    add(child[0], "extends", child[3], {"mapping"})
+    return sorted(shapes, key=lambda s: s.line)
+
+
+_MD_FENCE = re.compile(r"^(?:[ \t]{0,3}>[ \t]?)*[ \t]*(`{3,}|~{3,})")
+_MD_HIDDEN = re.compile(r"<!--.*?(?:-->|\Z)|(?<!`)(`+)(?!`)[^\n]*?(?<!`)\1(?!`)", re.S)
+_MD_LINK = re.compile(
+    r"(?=(?:(?P<image>!\[)|(?<!!)\[)(?:[^\[\]\n]|\[[^\[\]\n]*\])*\]\([ \t]*"
+    r"(?P<target><[^<>\n]*>|[^()\s<>]+)(?P<title>[ \t]+(?:\"[^\"\n]*\"|'[^'\n]*'))?[ \t]*\))"
+)
+_MD_REFERENCE = re.compile(r"^ {0,3}\[(?!\^)[^\[\]\n]+\]:[ \t]*(?P<target><[^<>\n]*>|\S+)", re.M)
+_MD_WIKI = re.compile(r"\[\[(?P<target>[^\[\]|\n]+)(?P<alias>\|[^\[\]\n]*)?\]\](?!\()")
+_MD_HTML = re.compile(r"<[A-Za-z][^<>]*?\s(?P<attr>href|src)[ \t]*=[ \t]*([\"'])(?P<target>[^\"'<>\n]+)\2", re.I)
+_MD_ASCIIDOC = re.compile(r"^include::(?P<target>[^\[\n]+)\[", re.M)
+_MD_MDX = re.compile(r"^import[ \t]+(?:[\w*{}, \t]+[ \t]from[ \t]+)?([\"'])(?P<target>[^\"'\n]+)\1;?[ \t]*$", re.M)
+_MD_URL = re.compile(r"^(?:[A-Za-z][A-Za-z0-9+.-]*:|//|#)")
+
+
+def _md_source(source: bytes) -> str:
+    """The text with fenced blocks, HTML comments and code spans blanked."""
+    fence = ""
+    lines = []
+    for line in decode_bytes(source).replace("\r", "").split("\n"):
+        found = _MD_FENCE.match(line)
+        if fence:
+            if found and found.group(1).startswith(fence) and not line[found.end() :].strip():
+                fence = ""
+            line = ""
+        elif found:
+            fence, line = found.group(1), ""
+        lines.append(line)
+    return _MD_HIDDEN.sub(_blanked, "\n".join(lines))
+
+
+def markdown_shapes(source: bytes) -> list[Shape]:
+    """Links, images, reference definitions, wikilinks, HTML `href` / `src`, AsciiDoc includes and MDX imports that
+    name a file. A URL or a bare `#anchor` names none."""
+    from import_graph_accuracy import import_shape
+
+    text = _md_source(source)
+    found: list[tuple[int, str, str, set[str]]] = []
+    for link in _MD_LINK.finditer(text):
+        features = {"titled"} if link.group("title") else set()
+        found.append((link.start(), "image" if link.group("image") else "link", link.group("target"), features))
+    for pattern, head in ((_MD_REFERENCE, "reference"), (_MD_ASCIIDOC, "asciidoc-include"), (_MD_MDX, "mdx-import")):
+        found += [(m.start(), head, m.group("target"), set()) for m in pattern.finditer(text)]
+    for m in _MD_HTML.finditer(text):
+        found.append((m.start(), "html-" + m.group("attr").lower(), m.group("target"), set()))
+    for m in _MD_WIKI.finditer(text):
+        found.append((m.start(), "wikilink", m.group("target"), {"alias"} if m.group("alias") else set()))
+    shapes: list[Shape] = []
+    for offset, head, target, features in sorted(found, key=lambda f: f[0]):
+        if target.startswith("<"):
+            target, features = target[1:-1], features | {"angle"}
+        if _MD_URL.match(target):
+            continue
+        if "#" in target:
+            target, features = target.split("#", 1)[0], features | {"fragment"}
+        line = text.count("\n", 0, offset) + 1
+        shapes.append(Shape(_key("import", head, features), import_shape(target), line))
+    return shapes
+
+
 # ACS, ZScript and M4 (the pack has no grammar for any of them). ACS and ZScript share C's comments and literals.
 _CURLY_TOKEN = re.compile(r"""(/\*.*?\*/|//[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')""", re.S)
 _CURLY_INCLUDE = re.compile(r'^[ \t]*#[ \t]*(?P<verb>include|import)[ \t]+(?P<token>"[^"\n]+")', re.M | re.I)
@@ -6995,6 +7158,93 @@ def livecode_shapes(source: bytes) -> list[Shape]:
     return shapes
 
 
+# ---- HLO and MLIR (#10127) ----------------------------------------------------------------------
+# Compiler IR text, read lexically (GRAMMARLESS: the pack has no HLO grammar, and a key must not move with its MLIR one).
+# Neither loads a file, so there are calls only.
+_HLO_LEXICAL = re.compile(r'(?P<string>"(?:\\.|[^"\\\n])*")|//[^\n]*|/\*.*?\*/', re.S)
+_MLIR_LEXICAL = re.compile(r'(?P<string>"(?:\\.|[^"\\\n])*")|//[^\n]*')
+# The attributes that name a computation: one name, or a braced list of them.
+_HLO_ATTRIBUTE = re.compile(
+    r"(?<![\w.%-])(?P<attr>to_apply|calls|condition|body|true_computation|false_computation|branch_computations|"
+    r"called_computations|select|scatter)[ \t]*=[ \t]*(?:\{(?P<names>[^{}]*)\}|(?P<name>%?[A-Za-z_][\w.-]*))"
+)
+_HLO_TARGET = re.compile(r'(?<![\w.%-])(?P<attr>custom_call_target)[ \t]*=[ \t]*"(?P<name>[^"\n]*)"')
+_MLIR_SYMBOL = r'@(?:"[^"\n]*"|[\w$.-]+)'
+_MLIR_CALL = re.compile(
+    r"(?<![\w.$@%#!^-])(?P<op>(?:[A-Za-z_]\w*\.)?(?:call_indirect|call_opaque|call|invoke|launch_func|FunctionCall)"
+    r"|transform\.include)(?![\w.$-])(?:[ \t]+(?:fastcc|coldcc|ccc|tail|musttail|notail))*[ \t]+"
+    rf'(?P<target>{_MLIR_SYMBOL}(?:::{_MLIR_SYMBOL})*|%[\w$.#-]+|"[^"\n]*")'
+)
+# The generic form writes the op as a string and the callee as an attribute.
+_MLIR_GENERIC = re.compile(
+    r'(?<![\\\w])"(?P<op>(?:func|llvm|async)\.call)"[ \t]*\([^()\n]{0,400}\)[^\n]{0,400}?\bcallee[ \t]*=[ \t]*'
+    rf"(?P<target>{_MLIR_SYMBOL})"
+)
+
+
+def _ir_text(source: bytes, lexical: re.Pattern) -> tuple[str, str]:
+    """The source with its comments blanked, and with its strings blanked too; offsets hold in both."""
+    text = decode_bytes(source).replace("\r", "")
+    quoted = lexical.sub(lambda m: m.group(0) if m.group("string") else _blanked(m), text)
+    return quoted, lexical.sub(_blanked, text)
+
+
+def _ir_shapes(source: bytes, found: list[tuple[int, str, set[str], str]]) -> list[Shape]:
+    from call_graph_resolution import shape_family
+
+    lines = decode_bytes(source).replace("\r", "").split("\n")
+    shapes: list[Shape] = []
+    for at, head, features, name in sorted(found, key=lambda f: f[0]):
+        shapes.append(Shape(_key("call", head, features), shape_family(lines[at], name), at + 1))
+    return shapes
+
+
+def hlo_shapes(source: bytes) -> list[Shape]:
+    """The computation attributes (`to_apply=`, `calls=`, `condition=`, ...) and `custom_call_target="..."`."""
+    quoted, code = _ir_text(source, _HLO_LEXICAL)
+    found: list[tuple[int, str, set[str], str]] = []  # (line index, head, features, callee)
+    for use in _HLO_ATTRIBUTE.finditer(code):
+        head = use.group("attr").replace("_", "-")
+        group = "names" if use.group("names") is not None else "name"
+        for name in re.finditer(r"%?[A-Za-z_][\w.-]*", use.group(group)):
+            features = {"list"} if group == "names" else set()
+            if name.group(0).startswith("%"):
+                features.add("percent")
+            at = code.count("\n", 0, use.start(group) + name.start())
+            found.append((at, head, features, name.group(0).lstrip("%")))
+    for target in _HLO_TARGET.finditer(quoted):
+        if code[target.start("attr") : target.end("attr")].strip():  # not written inside a string
+            at = code.count("\n", 0, target.start())
+            found.append((at, "custom-call-target", {"string"}, target.group("name")))
+    return _ir_shapes(source, found)
+
+
+def mlir_shapes(source: bytes) -> list[Shape]:
+    """`call` and the dialect call ops (`func.call`, `llvm.call`, `gpu.launch_func`, ...), in the custom and the
+    generic form. `func.constant @f` takes a reference and is no call."""
+    quoted, code = _ir_text(source, _MLIR_LEXICAL)
+    found: list[tuple[int, str, set[str], str]] = []
+    for call in _MLIR_CALL.finditer(quoted):
+        if not code[call.start("op") : call.end("op")].strip():
+            continue  # written inside a string
+        target = call.group("target")
+        symbols = re.findall(_MLIR_SYMBOL, target) if target.startswith("@") else []
+        if symbols:
+            features = {"nested"} if len(symbols) > 1 else set()
+            if '"' in symbols[-1]:
+                features.add("quoted")
+            name = symbols[-1][1:].strip('"')
+        else:
+            features = {"indirect"} if target.startswith("%") else {"string"}
+            name = target.strip('"')
+        at = code.count("\n", 0, call.start("op"))
+        found.append((at, call.group("op").replace("_", "-"), features, name))
+    for call in _MLIR_GENERIC.finditer(quoted):
+        at = code.count("\n", 0, call.start())
+        found.append((at, call.group("op"), {"generic"}, call.group("target")[1:].strip('"')))
+    return _ir_shapes(source, found)
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -7090,7 +7340,16 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "m4": ((".m4", ".at", ".ac"), m4_shapes),
     "abap": ((".abap",), abap_shapes),
     "livecode": ((".lc", ".livecodescript", ".lcb", ".livecode"), livecode_shapes),
+    "yaml": ((".yml", ".yaml"), yaml_shapes),
+    "markdown": ((".md", ".markdown", ".mdown", ".mkd", ".mdx", ".adoc", ".asciidoc"), markdown_shapes),
+    "hlo": ((".hlo",), hlo_shapes),
+    "mlir": ((".mlir",), mlir_shapes),
+    "glsl": ((".glsl", ".vert", ".frag", ".geom", ".comp", ".fp", ".vp"), glsl_shapes),
+    "embedded_python": ((".py",), python_shapes),
 }
+# The engine routes a file to these by its content, not its suffix, which another language owns: a mine of a mixed pool
+# by suffix would count that language's files twice, so it takes them only when named.
+PROFILE_ROUTED = frozenset({"embedded_python"})
 # Read without a tree-sitter grammar (the pack has none for JCL, REXX, PL/I, HLASM, BMS or CSD, and its SQL one is not
 # Db2 SQL PL, nor PL/pgSQL bodies or the psql and sqlite3 client commands: graph_shape_mainframe.py reads them; batch, CLIST and Easytrieve are read line by line, so their keys do
 # not move with the pack), so
@@ -7098,12 +7357,15 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
 GRAMMARLESS = frozenset(
     {"batch", "bms", "clist", "csd", "db2_sql", "easytrieve", "hlasm", "jcl", "pli", "postgresql", "rexx", "sqlite"}
     | {"agc_assembly", "assembly", "yacc"}
+    | {"markdown", "yaml"}
     | {"acs", "m4", "zscript"}
     | {"abap", "livecode"}
+    | {"hlo", "mlir"}
 )
-# Read by a grammar, but no pinned corpus holds a file of it (language-crucible's `data/dockerfile` is Go source): the
-# recorded report has no section for it, and any other language with no pinned file still fails the write.
-UNPINNED = frozenset({"dockerfile"})
+# Read by a grammar, but no pinned corpus holds a file of it (language-crucible's `data/dockerfile` is Go source and it
+# has no `data/glsl`): the recorded report has no section for it, and any other language with no pinned file still fails
+# the write.
+UNPINNED = frozenset({"dockerfile", "glsl"})
 
 
 # ------------------------------------------------------------------------------------------------ tags.scm
@@ -7111,6 +7373,7 @@ UNPINNED = frozenset({"dockerfile"})
 # The pack's TypeScript query only adds to the JavaScript one. No query captures an import statement.
 TAGS_QUERIES = {
     "python": ("python",),
+    "embedded_python": ("python",),
     "javascript": ("javascript",),
     "typescript": ("javascript", "typescript"),
     "ruby": ("ruby",),
@@ -7139,7 +7402,7 @@ def tags_references(source: bytes, lang: str) -> list[Any]:
     import tree_sitter
     import tree_sitter_language_pack
 
-    root, grammar = _parse(source, lang)
+    root, grammar = _parse(source, _GRAMMARS.get(lang, lang))
     queries = [tree_sitter_language_pack.get_tags_query(name) for name in TAGS_QUERIES[lang]]
     if lang == "typescript" and "(call_expression" in queries[-1]:
         queries = queries[-1:]  # pack 1.28: self-contained, and the JavaScript one no longer compiles for TypeScript
@@ -7168,7 +7431,9 @@ def _skip_reason(node: Any, lang: str) -> str:
     """Why the extractor drops this reference on purpose, or UNSEEN."""
     # pack 1.28's queries capture superclasses as `reference.class`
     if node.type in ("class_heritage", "extends_clause", "superclass", "class_declaration") or (
-        lang == "python" and node.type == "argument_list" and node.parent.type == "class_definition"
+        lang in ("python", "embedded_python")
+        and node.type == "argument_list"
+        and node.parent.type == "class_definition"
     ):
         return "a superclass clause is not a call"
     if lang == "ruby":
@@ -7222,6 +7487,8 @@ def tags_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter[
 
 _HEAD_WORDS = {
     "python": frozenset({"import", "__import__", "import_module"}),
+    "embedded_python": frozenset({"import", "__import__", "import_module"}),
+    "glsl": frozenset({"#include"}),
     "javascript": frozenset({"import", "from", "require"}),
     "typescript": frozenset({"import", "from", "require"}),
     "ruby": _RB_LOADS | _RB_MIXINS,
@@ -7271,6 +7538,7 @@ _CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOAD
 
 
 _GRAMMARS = {
+    "embedded_python": "python",
     "shell": "bash",
     "objective-c": "objc",
     "css": "scss",
@@ -7622,7 +7890,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "an inline module loads no file"
     if lang == "rust" and word == "extern" and parent.type != "extern_crate_declaration":
         return "`extern` ABI or block loads no crate"
-    if lang in ("c", "cpp", "objective-c") and parent.type == "ERROR":
+    if lang in ("c", "cpp", "glsl", "objective-c") and parent.type == "ERROR":
         return "the grammar did not parse the directive (a syntax error in the file)"
     if lang == "php" and parent.type == "ERROR":
         return "the grammar did not parse the statement (a syntax error in the file)"
@@ -7634,7 +7902,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "a `using` statement or declaration disposes a resource, loads no file"
     if lang == "scheme":
         return _scheme_reason(word, node, ancestors)
-    if lang in ("php", "c", "cpp", "csharp", "objective-c", "erlang") or word not in _CALLED_WORDS:
+    if lang in ("php", "c", "cpp", "csharp", "glsl", "objective-c", "erlang") or word not in _CALLED_WORDS:
         return "UNSEEN"  # a PHP include is a keyword, never a call
     call = _call_of(node, ancestors)
     if call is None:

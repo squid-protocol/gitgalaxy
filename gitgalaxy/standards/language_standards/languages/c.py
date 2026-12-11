@@ -81,6 +81,8 @@ DEFINITION: dict[str, Any] = {
     # #5629: an ALL-CAPS `NAME(` before the body's `{` is a macro in the header (the defining macro of a
     # macro-defined unit, a parameter-list macro), not a call. A top-level helper flag, not a `rules` pattern.
     "calls_out_header_macros_are_not_calls": True,
+    # #10128: `(*fp)(x)` calls through a pointer (detector `_open_deref_calls`). A top-level helper flag.
+    "calls_out_deref_callees": True,
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
@@ -490,10 +492,12 @@ DEFINITION: dict[str, Any] = {
         # #2899: anchored to the call form -- bare names matched `"malloc failed"`
         # inside strings and `free` as an ordinary identifier (freefunc free).
         "memory_alloc": re.compile(
-            r"\b(malloc|calloc|realloc|free|aligned_alloc|mmap|alloca"
+            # #10763: requests only. Deallocators (free, kfree, vfree, devm_kfree,
+            # kmem_cache_free) release memory and are counted by `cleanup`.
+            r"\b(malloc|calloc|realloc|aligned_alloc|mmap|alloca"
             # #8016 kernel allocators
-            r"|kmalloc|kzalloc|kcalloc|krealloc|kfree|vmalloc|vzalloc|vfree"
-            r"|devm_k[a-z]*alloc|devm_kfree|kmem_cache_(?:alloc|zalloc|free))\s*\("
+            r"|kmalloc|kzalloc|kcalloc|krealloc|vmalloc|vzalloc"
+            r"|devm_k[a-z]*alloc|kmem_cache_(?:alloc|zalloc))\s*\("
         ),
         # 37. inline_asm (The Bare Metal)
         # GCC stacks its qualifiers (`asm volatile goto (`, `asm inline (`, `__asm__ __volatile__ (`).

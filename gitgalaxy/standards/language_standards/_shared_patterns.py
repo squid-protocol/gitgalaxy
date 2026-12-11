@@ -474,6 +474,22 @@ _RUBY_DO_AFTER = (
 _RUBY_LINE_GAP = r"(?:[ \t]{0,80}\n){1,16}[ \t]{0,200}"
 _RUBY_PROSE_WORD = r"[ \t]{1,8}(?!(?:if|unless|while|until|rescue|and|or|then|do|in)\b)[a-z]\w{0,63}(?![\w:(.\[?!=])"
 _RUBY_AFTER_DOT = _RUBY_LINE_GAP + r"(?=[a-z_])(?![a-z_]\w{0,63}[?!]?(?:" + _RUBY_PROSE_WORD + r"){2})"
+# #10128: a command call need not open its line: `x = f y`, `a; f y`, `{ f y }`, `each { |p| f p }`, `then f y`. Two
+# bare words there are never valid Ruby otherwise. `\x01` ends a marked attribute write (`a.x = f y`). The argument
+# starts are narrower than at a line start: `%` and `[` are out, so a block body `n % 2` or `h [0]` is no call.
+# `uninitialized` is Crystal's `x = uninitialized Int32`, not a call.
+_RUBY_INNER_COMMAND = (
+    # a `{` or `;` that delimits a `%w{...}` / `%q;...;` literal opens no statement
+    r"(?:(?<=[;{\x01])(?<!%[{;])(?<!%[wWiIqQxrs][{;])|(?<=(?<![=<>!~])=)"
+    + _RUBY_DO_AFTER
+    + r")[ \t]*(?!"
+    + _RUBY_KEYWORD
+    + r")(?!uninitialized[ \t])(?=[a-z_]["
+    + ID_CONTINUE
+    + r"]*!?[ \t]+(?!(?:if|unless|while|until|rescue|and|or|then|else|elsif|end|do|in)\b)(?:["
+    + ID_START
+    + r"0-9\"'@$]|:[\"A-Za-z_]))"
+)
 CALLS_OUT_RUBY = re.compile(
     r"(?:(?<=\.)(?<=["
     + ID_CONTINUE
@@ -521,9 +537,15 @@ CALLS_OUT_RUBY = re.compile(
     + ID_CONTINUE
     + r"]*[ \t]+do(?!["
     + ID_CONTINUE
-    + r"?!:])))"
+    + r"?!:]))"
+    # #10128: a command call with an argument, opening a statement inside a line
+    r"|"
+    + _RUBY_INNER_COMMAND
+    + r")"
     # #10123: `name=` only where `ruby_open_writers` marked an attribute write; no other source carries the mark
-    r"(" + _RUBY_CALLEE + r"(?:=(?=\x01))?)",
+    + r"("
+    + _RUBY_CALLEE
+    + r"(?:=(?=\x01))?)",
     re.M,
 )
 
@@ -680,7 +702,8 @@ _PERL_BUILTIN = (
 # upper-case file handle (`print OUT $x`) also opens an argument list.
 _PERL_ARG = (
     rf"(?:[$@\\\"']|%[{ID_START}$]|<<[\"'A-Z_~]|{_PERL_NAME}[ \t]*=>|q[qwx]?[{{(\[<]"
-    r"|\{[^{}\n]{0,200}\}[ \t]*[@$(,]|[A-Z][A-Z0-9_]*[ \t]+[$\"'@]"
+    # #10128: the block may hold one level of hash subscripts, `first { $seen{$_} } @l`.
+    r"|\{(?:[^{}\n]|\{[^{}\n]{0,100}\}){0,200}\}[ \t]*[@$(,]|[A-Z][A-Z0-9_]*[ \t]+[$\"'@]"
     # #6433: `open FH, ...` (a bareword handle then a comma) and `open my $fh, ...`.
     r"|[A-Z][A-Z0-9_]*[ \t]*,|my[ \t]+[$@%]"
     # #6433 slice 5: a digit-first argument, `plan 4;`, `skip 3, 'why';`, `fetch -1;`.
@@ -693,7 +716,8 @@ _PERL_NOT_CALL = rf"(?:map|grep|sort)(?![{ID_CONTINUE}])"
 # `y(a)(b)`, `"-" x ($n - 1)`. Operators, never calls (the `->` form is a method and stays).
 _PERL_OP_WORD = rf"(?:m|s|tr|y|x)(?![{ID_CONTINUE}])"
 CALLS_OUT_PERL = re.compile(
-    r"(?:(?<=->)(?:SUPER::)?"
+    # #10128: a qualified method, `->SUPER::new`, `->UNIVERSAL::can`, calls its last segment.
+    rf"(?:(?<=->)(?:{_PERL_NAME}::){{0,6}}"
     rf"|(?<![$@%{ID_CONTINUE}>-])(?!{_PERL_OP_WORD})(?={_PERL_NAME}[ \t]*\()"
     rf"|(?<![$@%&{ID_CONTINUE}>:-])(?={_PERL_BUILTIN})"
     rf"|(?<![$@%&{ID_CONTINUE}>:-])(?=(?:print|printf|say)(?![{ID_CONTINUE}])[ \t]+(?:[A-Z][A-Z0-9_]*|\{{[^{{}}\n]{{0,100}}\}})[ \t]+[a-z0-9$\"'@])"
@@ -704,7 +728,8 @@ CALLS_OUT_PERL = re.compile(
     rf"|(?:^[ \t]*|(?<==[ \t])|(?<=\()|(?<=\[)|(?<=!)|(?<=,[ \t])|(?<=&&[ \t])|(?<=\|\|[ \t])|(?<=return[ \t])"
     # #6433: after a block opener, a statement end, `?`, `.`, a file handle or a `{$fh}` block.
     r"|(?<=[{;?.][ \t])|(?<=[A-Z]{2}[ \t])|(?<=\}[ \t])"
-    rf"|(?<![$@%&{ID_CONTINUE}>:-])(?:or|and|xor|not)[ \t]+)"
+    # #10128: a statement modifier or condition opens one too, `return 1 if blessed $x;`.
+    rf"|(?<![$@%&{ID_CONTINUE}>:-])(?:or|and|xor|not|if|unless|while|until|elsif)[ \t]+)"
     rf"(?!{_PERL_KEYWORD})(?!{_PERL_NOT_CALL})(?={_PERL_NAME}[ \t]+{_PERL_ARG}))"
     rf"({_PERL_NAME})",
     re.M,
@@ -917,6 +942,39 @@ CALLS_OUT_FSHARP = re.compile(
     re.M,
 )
 
+# #10702: OCaml applies a function by juxtaposition (`f x`, `M.f ~l:x`), through `|>` and through `@@`. A callee is a
+# lowercase value name behind an optional module path (a capitalised name is a constructor: `Some x`); group 1 is its
+# last segment, so detector.py treats it like CALLS_OUT_C_STYLE. A head is where an expression starts: the line, `=`,
+# `(`, `[`, `;`, `,`, `->`, `<-`, `@@`, or a keyword that opens one. Every repetition is bounded.
+_ML_KEYWORDS = (
+    "and|as|assert|begin|class|constraint|do|done|downto|else|end|exception|external|for|fun|function|functor|if"
+    "|in|include|inherit|initializer|lazy|let|match|method|module|mutable|new|nonrec|object|of|open|or|private|rec"
+    "|sig|struct|then|to|try|type|val|virtual|when|while|with|mod|land|lor|lxor|lsl|lsr|asr"
+)
+_ML_NAME = rf"(?!(?:{_ML_KEYWORDS})(?![{ID_CONTINUE}']))(?!_(?![{ID_CONTINUE}']))[{SMALL}][{ID_CONTINUE}']{{0,127}}"
+_ML_QUAL = rf"(?:[{CAPITAL}][{ID_CONTINUE}']{{0,127}}\.){{0,8}}"
+_ML_END = rf"(?![{ID_CONTINUE}'.])"
+_ML_OP = r"!$%&*+\-./<=>?@^|~:"
+_ML_PIPE = rf"(?<![{_ML_OP}])\|>(?![{_ML_OP}])[ \t]*"
+_ML_HEAD = (
+    r"(?:(?:^|(?<=[(\[;,])|(?<=->)|(?<=<-)|(?<=@@)|(?<=(?<![<>!])=))[ \t]*"
+    r"|(?:(?<=\bin)|(?<=\bthen)|(?<=\belse)|(?<=\bbegin)|(?<=\bdo))[ \t]+)"
+)
+_ML_NOT_ARG = (
+    r"(?!(?:with|then|else|in|do|done|to|downto|and|or|of|as|mod|land|lor|lxor|lsl|lsr|asr|when|end|if|match|let"
+    r"|fun|function|try)(?![\w']))"
+)
+_ML_ARGUMENT = rf"""{_ML_NOT_ARG}(?:[{ID_CONTINUE}"'(~?`{{]|\[(?![@%])|!(?!=))"""
+# A type (`int list`) after `=` or `->` looks like an application.
+_ML_NOT_TYPE = rf"(?![{ID_CONTINUE}']+[ \t]+(?:list|option|array|ref|seq|lazy_t)(?![{ID_CONTINUE}'.]))"
+CALLS_OUT_OCAML = re.compile(
+    rf"(?=(?:{_ML_PIPE}|{_ML_HEAD})?{_ML_QUAL}({_ML_NAME}))"
+    rf"(?:{_ML_PIPE}{_ML_QUAL}{_ML_NAME}{_ML_END}"
+    rf"|{_ML_HEAD}{_ML_QUAL}{_ML_NOT_TYPE}{_ML_NAME}{_ML_END}[ \t]*@@(?![{_ML_OP}])"
+    rf"|{_ML_HEAD}{_ML_QUAL}{_ML_NOT_TYPE}{_ML_NAME}{_ML_END}[ \t]+(?={_ML_ARGUMENT}))",
+    re.M,
+)
+
 # The invocation patterns detector.py treats as the C-style family: group 1 is
 # the callee, the receiver chain before it is its qualifier (#3329), and a
 # capture on a nested `func_start` header is a declaration (#3360).
@@ -939,6 +997,7 @@ QUALIFIED_CALLS_OUT_PATTERNS = (
     CALLS_OUT_PYTHON,
     CALLS_OUT_LUA,
     CALLS_OUT_FSHARP,
+    CALLS_OUT_OCAML,
 )
 
 # Unsupported / AST-Required (Shell, Markup, Data, Config)

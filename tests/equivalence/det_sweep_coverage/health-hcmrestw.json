@@ -1,12 +1,12 @@
 {
  "format": "det-sweep-coverage/2",
- "scenarios": 9,
+ "scenarios": 11,
  "paragraphs": {
   "covered": 10,
   "live": 12
  },
  "branches": {
-  "covered": 13,
+  "covered": 15,
   "total": 26
  },
  "linked": {
@@ -58,25 +58,23 @@
    "319:false",
    "335:true",
    "335:false",
-   "350:true",
-   "367:false",
    "paragraph:PUT-RESPONSE-ROOT-DATA",
    "paragraph:WRITE-TSQ"
   ]
  },
  "inputs": {
-  "case": "6747f927c2a54d9538d45ed0e46e02d8ca043e96499750fdf611a07ce38cbf6c",
+  "case": "610809a49d0ecf3750714e1fb275962cca7ed8115e3c89f3fb6da3cdbb7807f0",
   "corpus": "f2ed5a9edac533aa068979a2ec46baf645bd4a289de5814884b6619364942134",
-  "harness": "0824d58bff26de9529bdc982bb853cc04254e6d4b4a2491dd6d13c500f1f78df",
-  "oracle": "9ccd5af218806507e868fae60e8654811b7e79466c5fcf6162985fc315f4f333",
+  "harness": "094e9561afde31b4cc45cb061cd7b9ea7debb1cecc927ebf0ce56dba8591d529",
+  "oracle": "107723770e3214bb8c8a9a33ef6f07b897d5cfd47e930b47d16ed5ed8db6cec2",
   "components": {
    "harness": {
-    "harness:cics": "6e9326ed562728b2227d358a72c51be21220b6b1170baa1ee566a90eb5f0afce",
-    "harness:core": "e36eb9f142addc09349b657fe4df92f63951aeaa052651689e3ff61ace37a580",
+    "harness:cics": "90c0827454bb89ff91b79f954be33074b7c9e3219f16e44a59e744ac77b6f098",
+    "harness:core": "62a341106e926712dd8f10b40631051bbe4a5f90b28bdb2a3347054ad68b3de5",
     "harness:db2": "95df4f1862b475bb5de6fbdccda16962f8ee09682add0314bf31ae1fb3645fc4"
    },
    "oracle": {
-    "oracle:cics-stub": "6f1a626b8bba7b49a83d6d0bccba000cef8e05e624f2bd4e25eab8bcb64f70d2",
+    "oracle:cics-stub": "0a8017ebc46a9bc7e101b22bda66d497c71f0bfea254ba2a5c7977d289b61f78",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:db2": "29ddb1c03f70d719795ec5b90fe42743545f6be4591ad6c8ba521b525d19ccd9",
     "oracle:image-db2": "f138cc0d724e5e2bb4ff947dcd4c1cfed39aa35bfd7dcb27ff18a4e20b2c6198",
@@ -84,5 +82,5 @@
    }
   }
  },
- "measured_at": "062c01fc0c2f8901e0dc5f2d7c57cff987dfeae4"
+ "measured_at": "8d4cb8712f17f61fde9e367bc80759c050657543"
 }

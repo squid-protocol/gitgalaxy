@@ -36,6 +36,18 @@
    ]
   },
   {
+   "id": "49b2b1cf19",
+   "op": "LIT",
+   "line": 48,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "Line 48 is the CobolProfile constant of the generated service (code page name IBM037 -> XBM037). The port settles it: PROFILE is declared and never read in the service or in cobolrt, and no harness or runtime file reads it by name; the record charset comes from CobolRecords.charset(). Same shape as the GETSCODE verdict (#10755) and the ZECSNC / ZECSPLT verdicts (#10816).",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "37c8c5576a",
    "op": "CON",
    "line": 125,
@@ -254,6 +266,18 @@
    "reason": "GetspndService.java line 174: the mutant compares calen with 1 instead of 0 in front of `task.linkArea() != null`; the guard's second operand task.linkArea() returns null for every task of this estate: no program in the corpus names COMMAREA, CSSTATUS issues LINK GETPOL and LINK GETSPND with no COMMAREA clause and the rest start by RUN TRANSID, so the && is false and calen is left as it was; the one side effect of the call, linkAreaTaken = true, is read only by linkAreaBack and lastLinkBytes, which need a LINK that passed an area",
    "tried": [
     "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "f8e9bc55de",
+   "op": "CON",
+   "line": 179,
+   "before": "protected int paragraphCount() { return 1; }",
+   "after": "protected int paragraphCount() { return 2; }",
+   "verdict": "equivalent",
+   "reason": "paragraphCount() is read only by DetProgram.perform, as `next >= paragraphCount()` on the value p0 returns. GETSPND has one paragraph, p0, which ends in EXEC CICS RETURN (an unconditional Goback throw), so its trailing `return 1` is dead; the only other exit is GOTO|to from a HANDLE CONDITION label, and the program has no HANDLE CONDITION, so condition() gives no target. next is therefore never 1 and 1 vs 2 never changes the comparison.",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {

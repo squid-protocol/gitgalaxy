@@ -2750,14 +2750,14 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   `cobolrt/job/Dsntiaul.java` write the same bytes and refuse the same inputs on authored rows
   (`test_dsntiaul_java_10497.py`, a JDBC stub).
 - **Executed (#10497):** the job case `carddemo-job-tranextr` (`equivalence_dsntiaul.py`) runs CardDemo TRANEXTR with the
-  model (over the Db2 CLP) and the Java twin (over JDBC) on the same Db2 LUW: the same LRECL and record bytes, 7 and 18
-  records. TRANEXTR is run and equal on both sides **on an assumption, not proven**: that compares our two
-  implementations with each other and does not remove the assumption below, so the step reports `assumed` (#10496), the
-  case exits 1, S2 records it ASSUMED (`assumed_jobs`) and credits no job.
+  model (over the Db2 CLP) and with the generated Spring job (every step, over JDBC) on the same Db2 LUW: the same
+  datasets and bytes, 7 and 18 records. TRANEXTR is run and equal on both sides **on an assumption, not proven**: that
+  compares our two implementations with each other and does not remove the assumption below, so the step reports
+  `assumed` (#10496), the case exits 1, S2 records it ASSUMED (`assumed_jobs`) and credits no job.
 - **Generated Java (#10497):** the batch forge lowers such a step (PARMS('SQL'), one in-stream SYSIN of SELECTs, SYSPUNCH
   DUMMY, one SYSRECnn per SELECT) to `JclSteps.dsntiaul`, which calls the twin and writes its records in the job's data
-  charset; every other shape stays a `db2-sql` hole (`test_batch_dsntiaul_10497.py`). The job case does not run the
-  generated job yet.
+  charset; every other shape stays a `db2-sql` hole (`test_batch_dsntiaul_10497.py`). The forge-spring harness gives
+  `JclSteps` the DataSource of the run.
 - **IBM.** Db2 13 for z/OS Application Programming and SQL Guide, "DSNTIAUL sample program": with PARMS('SQL') SYSIN holds
   complete statements ending with a semicolon, of which the first 72 columns are read; the number of SYSRECnn data sets
   (00..99) matches the number of SELECT statements; SYSPUNCH takes the LOAD control statements; a record is at most 32760

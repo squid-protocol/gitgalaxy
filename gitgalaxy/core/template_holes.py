@@ -1317,7 +1317,9 @@ def blank_literal_text(text: str, lang: str, record: _Record | None = None) -> s
             # `#` and `=begin` are comments; `$'`, `?"` and an unclosed `/` are not recorded
             if record and ch in "#=`":
                 record(i, skipped, _hole_spans(text, i + 1, skipped - 1) if ch == "`" else None)
-            out.append(text[i:skipped])
+            # #10128: `$'` or `?"` is no string opener, but the literal shield pairs its quote with a later one
+            quote_name = lang == "ruby" and ch in "$?" and text[i + 1 : i + 2] in ("'", '"', "`")
+            out.append(ch + "_" if quote_name else text[i:skipped])
             i = skipped
             continue
         if ch in "'\"`" and i >= dead_quotes.get(ch, 0):

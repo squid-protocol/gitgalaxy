@@ -112,11 +112,17 @@ def test_non_interpolating_forms_keep_no_hole(lang, body):
         'x = "open\nzz(1)\n',
         "x = /open\nzz(1)\n",
         '# <<-A "\nzz(1)\n# A "\n',
-        'x = ?"\nzz(1)\ny = ?"\n',
     ],
 )
 def test_non_literals_are_left_alone(lang, text):
     assert blank(text, lang) == text
+
+
+# `?"` is a character literal, not a string: only its quote is renamed (#10128), so the shield cannot pair it.
+@pytest.mark.parametrize(("lang", "quote"), [("ruby", "_"), ("crystal", '"')])
+def test_a_character_literal_quote_opens_no_string(lang, quote):
+    text = 'x = ?"\nzz(1)\ny = ?"\n'
+    assert blank(text, lang) == text.replace('"', quote)
 
 
 @pytest.mark.parametrize("lang", LANGS)

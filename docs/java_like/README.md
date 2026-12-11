@@ -1,5 +1,7 @@
 # Jobol to Java in 1 easy step: findings and plan
 
+[GitGalaxy](../../README.md) / [docs](../README.md) / **java_like**
+
 The det port proves that the translated Java behaves exactly like the mainframe program (313 cases). This page is about
 the other half: whether a Java team would want to read and keep that Java. It records what we measured, what we
 learned, and the plan. Milestone: **Jobol to Java in 1 Easy Step ✨** (#47); plan and checklist: epic #10900.

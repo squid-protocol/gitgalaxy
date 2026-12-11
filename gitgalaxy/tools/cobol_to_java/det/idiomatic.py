@@ -448,22 +448,50 @@ def _pascal(name: str) -> str:
     return "".join(p[:1].upper() + p[1:].lower() for p in parts) or "Record"
 
 
-def build_record_dtos(service: str, package: str, records: list[L.Item]) -> tuple[str, str] | None:
-    """Emit `<Service>Records.java` containing Java 17 `record` DTOs for `01` WORKING/LOCAL-STORAGE groups."""
-    record_decls: list[str] = []
+@dataclass(frozen=True)
+class RecordView:
+    """One `01` group as a Java record: its type name and, in order, each component's (name, Java type, item)."""
+
+    rec: L.Item
+    type_name: str
+    components: tuple[tuple[str, str, L.Item], ...]
+
+
+def _under_repeat_or_redefines(it: L.Item) -> bool:
+    """Whether the item or a group above it (below its 01) REDEFINES or repeats (OCCURS, a DEPENDING ON table)."""
+    cur: L.Item | None = it
+    while cur is not None and cur.parent is not None:
+        if cur.redefines or cur.occurs != 1 or cur.depending:
+            return True
+        cur = cur.parent
+    return False
+
+
+def record_views(records: list[L.Item]) -> list[RecordView]:
+    """The `01` groups `build_record_dtos` makes Java records of: WORKING / LOCAL-STORAGE groups, and LINKAGE groups
+    (a COMMAREA, a CALL's USING items). A LINKAGE record names only the fields with one place in its bytes -- none under
+    a REDEFINES or an OCCURS -- so it is a view a codec can write as well as read (companions.build_codec_class)."""
+    views: list[RecordView] = []
     seen_types: set[str] = set()
-    needs_bd = False
     for rec in records:
-        if rec.section not in ("WORKING-STORAGE", "LOCAL-STORAGE"):
+        if rec.section not in ("WORKING-STORAGE", "LOCAL-STORAGE", "LINKAGE"):
             continue
         if rec.redefines or rec.name in ("DFHAID", "DFHBMSCA", "DFHEIBLK", "DIB", "FILLER"):
             continue
         if not rec.children:
             continue
+        linkage = rec.section == "LINKAGE"
+        if linkage and (rec.occurs != 1 or any(it.depending for it in rec.walk())):
+            continue
         elems = [
             it
             for it in rec.walk()
-            if not it.children and it.pic and it.name != "FILLER" and not it.redefines and it.occurs <= 1
+            if not it.children
+            and it.pic
+            and it.name != "FILLER"
+            and not it.redefines
+            and it.occurs <= 1
+            and not (linkage and _under_repeat_or_redefines(it))
         ]
         if not elems or len(elems) > 30:
             continue
@@ -472,11 +500,8 @@ def build_record_dtos(service: str, package: str, records: list[L.Item]) -> tupl
             continue
         seen_types.add(type_name)
         comp_seen: set[str] = set()
-        comps: list[str] = []
+        comps: list[tuple[str, str, L.Item]] = []
         for it in elems:
-            jtype = _java_record_type(it)
-            if jtype == "BigDecimal":
-                needs_bd = True
             cname = G.legal_ident(G.camel(it.name), "f")
             if cname in comp_seen or cname in G.JAVA_RESERVED:
                 k = 2
@@ -484,9 +509,20 @@ def build_record_dtos(service: str, package: str, records: list[L.Item]) -> tupl
                     k += 1
                 cname = f"{cname}{k}"
             comp_seen.add(cname)
-            comps.append(f"{jtype} {cname}")
-        record_decls.append(f"    /** COBOL 01 {rec.name} ({rec.section}). */")
-        record_decls.append(f"    public record {type_name}(" + ", ".join(comps) + ") {}")
+            comps.append((cname, _java_record_type(it), it))
+        views.append(RecordView(rec, type_name, tuple(comps)))
+    return views
+
+
+def build_record_dtos(service: str, package: str, records: list[L.Item]) -> tuple[str, str] | None:
+    """Emit `<Service>Records.java` containing Java 17 `record` DTOs for the `01` groups of `record_views`."""
+    record_decls: list[str] = []
+    needs_bd = False
+    for view in record_views(records):
+        needs_bd = needs_bd or any(jtype == "BigDecimal" for _, jtype, _ in view.components)
+        comps = ", ".join(f"{jtype} {cname}" for cname, jtype, _ in view.components)
+        record_decls.append(f"    /** COBOL 01 {view.rec.name} ({view.rec.section}). */")
+        record_decls.append(f"    public record {view.type_name}({comps}) {{}}")
         record_decls.append("")
     if not record_decls:
         return None

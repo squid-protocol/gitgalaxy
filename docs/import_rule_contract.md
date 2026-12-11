@@ -227,6 +227,13 @@ kinds"). It applies to the graph `_dependency_capture` builds, not to this count
   command position; two crucible edges lost, recorded in the bless scope.
 - **go `import (…)` groups** count 1 (C2) — the same shape as rust's
   `use a::{b, c}`; the graph counts the specs.
+- **ruby computed paths** (#10123) — `require path`, `File.join(root, "x")`,
+  an interpolated (`"#{root}/x"`) or concatenated (`"x/" + name`) literal and a
+  single-quoted `'#{__dir__}/x'` record no module: the path exists only at run
+  time, and the written text would draw a guessed edge. `__dir__` and
+  `File.dirname(__FILE__)` around literals stay read. `$LOAD_PATH` changes do
+  not steer resolution (a literal `require` still resolves by name). The
+  `import` count is unchanged, and counts `Object.autoload` with a literal path.
 
 ## The 46-language audit
 

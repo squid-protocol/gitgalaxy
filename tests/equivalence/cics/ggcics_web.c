@@ -132,18 +132,32 @@ static void web_opened(gg_cics *c, char *token, int peer, int byurimap) {
     c->resp2 = 0;
 }
 
+/* #9630 (X35): a planned IOERR 42 / NOTFND 20 is the stated peer's connection failing: the open is not performed (no
+ * session, the SESSTOKEN left alone). With a condition the operands raise too: refused (two at once), as CicsTask. */
+static int web_planned(gg_cics *c, int planned, int fresp, int fresp2, int conds) {
+    if (!planned) return 0;
+    if (conds) refuse("WEB OPEN with more than one condition at once (a planned fault and the operands')");
+    c->resp = fresp;
+    c->resp2 = fresp2;
+    return 1;
+}
+
 /* WEB OPEN: GG-FLAGS URIMAP (the name in GG-NAME1) or HOST (GG-LEN HOSTLENGTH, GG-ITEM the SCHEME CVDA, GG-NUM the
  * PORTNUMBER when GG-FLAGS also names PORT). LENGERR 21, INVREQ 40 / 138; the SESSTOKEN written on NORMAL only. */
 static int web_open(gg_cics *c, char *token, char *host, int hostcap) {
     char flags[41], name[9], h[WEB_TXT];
-    int conds = 0, port, n = c->len;
+    int conds = 0, port, n = c->len, fresp = 0, fresp2 = 0, planned;
     const char *sch;
     web_load();
     trim(c->flags, 40, flags);
+    planned = injected("WEB-OPEN", "-", &fresp, &fresp2); /* counted on every WEB OPEN, as CicsTask */
     if (strncmp(flags, "URIMAP", 6) == 0) {
         trim(c->name1, 8, name);
-        for (int i = 0; i < web_npeers; i++)
-            if (strcmp(web_peers[i].urimap, name) == 0) { web_opened(c, token, i, 1); return 0; }
+        for (int i = 0; i < web_npeers; i++) {
+            if (strcmp(web_peers[i].urimap, name) != 0) continue;
+            if (!web_planned(c, planned, fresp, fresp2, 0)) web_opened(c, token, i, 1);
+            return 0;
+        }
         refuse("WEB OPEN of a peer the run does not state");
     }
     c->resp = NORMAL;
@@ -156,13 +170,14 @@ static int web_open(gg_cics *c, char *token, char *host, int hostcap) {
     if (strstr(flags, "PORT") && port > 65535) { c->resp = INVREQ; c->resp2 = 138; conds++; }
     else if (strstr(flags, "PORT") && port < 1) refuse("WEB OPEN PORTNUMBER below 1");
     if (conds > 1) refuse("WEB OPEN with more than one condition at once");
+    if (planned && conds) web_planned(c, planned, fresp, fresp2, conds);
     if (conds == 1) return 0;
     if (n >= WEB_TXT) refuse("WEB OPEN HOSTLENGTH beyond HOST");
     memcpy(h, host, (size_t)n);
     h[n] = '\0';
     for (int i = 0; i < web_npeers; i++) {
         if (strcmp(web_peers[i].scheme, sch) == 0 && web_same_host(web_peers[i].host, h) && web_peers[i].port == port) {
-            web_opened(c, token, i, 0);
+            if (!web_planned(c, planned, fresp, fresp2, 0)) web_opened(c, token, i, 0);
             return 0;
         }
     }

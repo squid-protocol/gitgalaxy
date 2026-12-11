@@ -3923,6 +3923,86 @@ def test_cics_task_web_open_converse_close_as_the_stub_does(tmp_path):
     assert refusals[-1] == "the HTTP peers are not stated (withHttpPeers): not modelled"
 
 
+# #9630 (X35): a planned WEB OPEN fault (IOERR 42 / NOTFND 20, nameless): the stated peer's connection fails, the open is
+# not performed; counted on every WEB OPEN, by URIMAP or HOST alike
+_X9630_FAULTS = ["WEB-OPEN - 1 17 42", "WEB-OPEN - 2 13 20"]
+_X9630_STEPS = ["open-u ZCCLIENT", "open-h zecs.example 12 - 1096", "open-u ZCCLIENT", "close 0"]
+_X9630_EXPECTED = ["open 17/42", "open 13/20", "open 0/0 GGWS0001", "close 0/0"]
+_X9630_REFUSED = [  # (steps, what both runtimes stop with) with the first open planned to fail
+    (["open-h zecs.example 0 - 1096"], "a planned fault and the operands'"),
+    (["open-h other.examp 11 - 1096"], "WEB OPEN of a peer the run does not state"),
+    (["open-u NOPE"], "WEB OPEN of a peer the run does not state"),
+]
+
+
+@needs_cc
+@needs_javac
+def test_a_planned_web_open_fault_fails_the_open_on_both_runtimes(tmp_path):
+    """#9630 (X35), IBM WEB OPEN Conditions: IOERR 42 (socket error) / NOTFND 20 (host not resolved) on a stated peer: the
+    RESP / RESP2 planned, no session, the event recorded with them; with an operand condition, or on a peer the run does not
+    state, refused as without a plan. The stub and CicsTask answer the same steps line for line."""
+    exe = _stub(tmp_path, _X35_MAIN)
+    cfg = tmp_path / "http.cfg"
+    _x35_cfg(cfg)
+    env = {**_stub_base_env(), "GGCICS_DIR": str(tmp_path), "GGCICS_OUT": str(tmp_path / "out"),
+           "GGCICS_HTTP": str(cfg)}  # fmt: skip
+    (tmp_path / "out").mkdir()
+    (tmp_path / "faults.cfg").write_text("".join(f"{ln}\n" for ln in _X9630_FAULTS), encoding="ascii")
+    out = subprocess.run([str(exe), *_X9630_STEPS], env=env, capture_output=True, text=True, check=True)  # noqa: S603
+    assert out.stdout.splitlines() == _X9630_EXPECTED
+    events = (tmp_path / "out" / "events.txt").read_text(encoding="latin-1").splitlines()
+    assert events[0].endswith("WEB-OPEN pgm= host=- scheme=- resp=17 resp2=42")
+    hx = "zecs.example".encode("latin-1").hex().upper()
+    assert events[1].endswith(f"WEB-OPEN pgm= host={hx} scheme=HTTP resp=13 resp2=20")
+    (tmp_path / "faults.cfg").write_text("WEB-OPEN - 1 17 42\n", encoding="ascii")
+    for steps, why in _X9630_REFUSED:
+        bad = subprocess.run([str(exe), *steps], env=env, capture_output=True, text=True, check=False)  # noqa: S603
+        assert bad.returncode == 98 and why in bad.stdout, (steps, bad.stdout)
+    peers = ", ".join(
+        f'new CicsTask.HttpPeer("{s}", "{h}", {p}, "{u}", "{up}", java.util.List.of())'
+        for s, h, p, u, up, _ in _X35_PEERS
+    )
+    plan = ", ".join(f'"{ln}"' for ln in _X9630_FAULTS)
+    refused = ", ".join("{" + ", ".join(f'"{x}"' for x in steps) + "}" for steps, _ in _X9630_REFUSED)
+    body = f"""
+        CicsTask t = new CicsTask("ZC01", "ENTER", null, null).withHttpPeers(java.util.List.of({peers}))
+                .withFaults(java.util.List.of({plan}), null);
+        {_x35_java_steps(_X9630_STEPS)}
+        for (java.util.Map<String, Object> e : t.events()) {{
+            System.out.println(e.get("event") + " [" + e.get("host") + "] " + e.get("scheme") + " " + e.get("resp") + "/"
+                    + e.get("resp2"));
+        }}
+        for (String[] steps : new String[][] {{{refused}}}) {{
+            CicsTask u = new CicsTask("ZC01", "ENTER", null, null).withHttpPeers(java.util.List.of({peers}))
+                    .withFaults(java.util.List.of("WEB-OPEN - 1 17 42"), null);
+            try {{
+                for (String st : steps) {{
+                    String[] w = st.split(" ");
+                    show(w[0].equals("open-u") ? u.webOpenUrimap(w[1]) : u.webOpenHost(String.format("%-12.12s", w[1]),
+                            Integer.parseInt(w[2]), 0, false, Integer.parseInt(w[4])), new java.util.ArrayList<>());
+                }}
+                System.out.println("not refused");
+            }} catch (UnsupportedOperationException e) {{
+                System.out.println(e.getMessage());
+            }}
+        }}
+    }}
+    static void show(CicsTask.WebOpened o, java.util.List<String> tokens) {{
+        if (o.resp() == 0) tokens.add(o.sesstoken());
+        System.out.println("open " + o.resp() + "/" + o.resp2() + (o.resp() == 0 ? " " + o.sesstoken() : ""));
+    }}
+    static void unused() {{"""
+    lines = _cics_task(tmp_path / "java", body).splitlines()
+    n = len(_X9630_EXPECTED)
+    assert lines[:n] == _X9630_EXPECTED
+    assert lines[n : n + 4] == ["WEB-OPEN [] null 17/42", "WEB-OPEN [zecs.example] HTTP 13/20",
+                                "WEB-OPEN [zecs.example] HTTP 0/0", "WEB-CLOSE [null] null 0/0"]  # fmt: skip
+    got = lines[n + 4 :]
+    assert len(got) == len(_X9630_REFUSED)
+    for line, (_steps, why) in zip(got, _X9630_REFUSED):
+        assert why in line and line.endswith(": not modelled"), (line, why)
+
+
 # ---- #7525 (register X38): WEB WRITE HTTPHEADER SESSTOKEN, the client form, on the stub and on CicsTask --------------------
 # one step a line: open-u NAME | wrt SESSION NAME VALUE NAMELENGTH VALUELENGTH | conv SESSION | close SESSION (9: a token never given)
 _X7525_STEPS = [

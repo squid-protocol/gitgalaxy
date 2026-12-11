@@ -21,7 +21,13 @@ the graph, so it is off by default and recorded in the results JSON next to ever
 Go and Java attribution: git's builtin `golang` / `java` diff drivers name the function, `LANGS` holds the per-language name rule (`--lang`,
 manifest `lang`).
 
-Not in this slice: Kotlin / C# attribution, the directory-matched null (H5), bug-introducing commits, the size-matched null.
+Distance (H5): pairs of functions changed together in one def-B commit (a commit naming more than `MAX_PAIR_FUNCS` functions is
+skipped), and the share within `MAX_HOPS` undirected call hops, against three nulls that replace one member of the pair with
+another fix-touched function: `repo` (any), `dir` (the replaced member's directory; its file for a same-file pair; the
+pre-registered null) and `dir_size` (`dir`, with LOC+1 within a factor of `SIZE_FACTOR`). Each null is the exact expectation
+over its candidates and both replaced sides, so there is no sampling.
+
+Not in this slice: Kotlin / C# attribution, bug-introducing commits.
 """
 
 from __future__ import annotations
@@ -49,6 +55,12 @@ SINCE = "2021-01-01"
 BOOTSTRAP = 500
 SEED = 8958
 DEFS = ("orig", "B", "D")
+MAX_HOPS = 2
+MAX_PAIR_FUNCS = 12
+MIN_PAIRS = 100
+H5_LIFT = 1.5
+SIZE_FACTOR = 2
+NULLS = ("repo", "dir", "dir_size")
 CONFIDENT_STEPS = ("class", "qualified", "typed", "file", "import", "unique", "proximate")
 NOISE_DIRS = frozenset(
     {"test", "tests", "doc", "docs", "vendor", "third_party", "thirdparty", "deps", "contrib", "examples", "fuzz"}
@@ -103,10 +115,11 @@ LANGS: dict[str, tuple[tuple[str, ...], dict[str, str], Callable[[str], str | No
 }
 
 
-def mine_touches(
-    repo: Path, since: str = SINCE, exts: tuple[str, ...] | None = None, lang: str = "c"
-) -> dict[str, dict[tuple[str, str], int]]:
-    """{definition: {(path, function name): number of distinct commits touching it}} for one language profile (`LANGS`)."""
+Commit = tuple[dict[str, bool], set[tuple[str, str]]]  # (fix flags, the (path, function name) keys its hunks name)
+
+
+def mine_commits(repo: Path, since: str = SINCE, exts: tuple[str, ...] | None = None, lang: str = "c") -> list[Commit]:
+    """One entry per non-merge commit for one language profile (`LANGS`)."""
     if lang not in LANGS:
         raise SystemExit(f"unknown lang {lang!r}: one of {sorted(LANGS)}")
     pathspecs, drivers, namer = LANGS[lang]
@@ -114,7 +127,7 @@ def mine_touches(
         attrs = Path(td) / "attributes"
         attrs.write_text("".join(f"{k} diff={v}\n" for k, v in drivers.items()), encoding="utf-8")
         out = _git_log(repo, since, exts or pathspecs, attrs)
-    touches: dict[str, dict[tuple[str, str], int]] = {d: {} for d in DEFS}
+    commits: list[Commit] = []
     for chunk in out.split("\x01")[1:]:
         head, _, body = chunk.partition("\n")
         flags = fix_flags(head.partition("\x02")[2])
@@ -128,11 +141,26 @@ def mine_touches(
                 name = namer(m.group(1)) if m else None
                 if name and path:
                     seen.add((path, name))
+        commits.append((flags, seen))
+    return commits
+
+
+def touches_of(commits: list[Commit]) -> dict[str, dict[tuple[str, str], int]]:
+    """{definition: {(path, function name): number of distinct commits touching it}}."""
+    touches: dict[str, dict[tuple[str, str], int]] = {d: {} for d in DEFS}
+    for flags, seen in commits:
         for d in DEFS:
             if flags[d]:
                 for key in seen:
                     touches[d][key] = touches[d].get(key, 0) + 1
     return touches
+
+
+def mine_touches(
+    repo: Path, since: str = SINCE, exts: tuple[str, ...] | None = None, lang: str = "c"
+) -> dict[str, dict[tuple[str, str], int]]:
+    """`touches_of(mine_commits(...))`."""
+    return touches_of(mine_commits(repo, since, exts, lang))
 
 
 def _git_log(repo: Path, since: str, exts: tuple[str, ...], attrs: Path) -> str:
@@ -158,7 +186,8 @@ def _git_log(repo: Path, since: str, exts: tuple[str, ...], attrs: Path) -> str:
 
 
 def load_graph(db: Path, strip: str = "") -> list[dict]:
-    """One dict per function: path, name, loc, cx, fan_in, fan_out (distinct resolved callers / callees, self-calls dropped)."""
+    """One dict per function: id, path, name, loc, cx, fan_in, fan_out (distinct resolved callers / callees, self-calls dropped)
+    and nbr (the ids on either end of those edges)."""
     con = sqlite3.connect(str(db))
     try:
         rows = con.execute(
@@ -174,11 +203,14 @@ def load_graph(db: Path, strip: str = "") -> list[dict]:
         con.close()
     fin: dict[int, int] = {}
     fout: dict[int, int] = {}
+    nbr: dict[int, set[int]] = {}
     for s, d in edges:
         if s == d:
             continue
         fout[s] = fout.get(s, 0) + 1
         fin[d] = fin.get(d, 0) + 1
+        nbr.setdefault(s, set()).add(d)
+        nbr.setdefault(d, set()).add(s)
     funcs = []
     for fid, path, name, loc, cx in rows:
         p = (path or "").replace("\\", "/")
@@ -186,6 +218,8 @@ def load_graph(db: Path, strip: str = "") -> list[dict]:
             p = p[len(strip) :].lstrip("/")
         funcs.append(
             {
+                "id": fid,
+                "nbr": nbr.get(fid, set()),
                 "path": p,
                 "name": name,
                 "loc": loc or 0,
@@ -207,6 +241,97 @@ def attach(funcs: list[dict], touches: dict[str, dict[tuple[str, str], int]]) ->
         for d in DEFS:
             f["t_" + d] = touches[d].get((f["path"], f["name"]), 0)
     return kept
+
+
+def co_change_pairs(funcs: list[dict], commits: list[Commit], d: str = "B") -> list[tuple[int, int]]:
+    """Index pairs into `funcs` (the `attach` output) of functions changed together in one commit of definition `d`. Each
+    unordered pair counts once per commit; a commit naming more than `MAX_PAIR_FUNCS` of these functions is skipped."""
+    index = {(f["path"], f["name"]): i for i, f in enumerate(funcs)}
+    pairs: list[tuple[int, int]] = []
+    for flags, keys in commits:
+        if not flags[d]:
+            continue
+        hit = sorted(index[k] for k in keys if k in index)
+        if len(hit) <= MAX_PAIR_FUNCS:
+            pairs.extend((a, b) for n, a in enumerate(hit) for b in hit[n + 1 :])
+    return pairs
+
+
+def _reach(start: int, adj: dict[int, set[int]]) -> set[int]:
+    """Function ids within `MAX_HOPS` undirected hops of `start`; any function may be the one in between."""
+    seen = frontier = {start}
+    for _ in range(MAX_HOPS):
+        frontier = {m for n in frontier for m in adj.get(n, ())} - seen
+        seen = seen | frontier
+    return seen
+
+
+def distance_nulls(funcs: list[dict], pairs: list[tuple[int, int]]) -> dict:
+    """Observed share of `pairs` within `MAX_HOPS` hops against each of `NULLS`. A pair's null probability is the mean, over the
+    sides that have a candidate, of the share of candidates within reach of the member that stays. A pair with no candidate on
+    either side is left out of that null, so `observed` and `null` are always over the same `pairs`. `funcs` is the `attach`
+    output: a function it dropped can still be the one in between (it is named in its neighbours' `nbr`)."""
+    adj: dict[int, set[int]] = {}
+    for f in funcs:
+        for m in f["nbr"]:
+            adj.setdefault(f["id"], set()).add(m)
+            adj.setdefault(m, set()).add(f["id"])
+    pool = [f for f in funcs if f["t_B"] > 0]
+    by_dir: dict[str, list[dict]] = {}
+    by_file: dict[str, list[dict]] = {}
+    for f in pool:
+        by_file.setdefault(f["path"], []).append(f)
+        by_dir.setdefault(os.path.dirname(f["path"]), []).append(f)
+    everywhere = {f["id"] for f in pool}
+    reaches: dict[int, set[int]] = {}
+    candidates: dict[tuple[int, bool], dict[str, set[int]]] = {}
+
+    def reach(fid: int) -> set[int]:
+        if fid not in reaches:
+            reaches[fid] = _reach(fid, adj)
+        return reaches[fid]
+
+    def replacements(gone: int, same_file: bool) -> dict[str, set[int]]:
+        if (gone, same_file) not in candidates:
+            path = funcs[gone]["path"]
+            near = by_file.get(path, []) if same_file else by_dir.get(os.path.dirname(path), [])
+            size = funcs[gone]["loc"] + 1
+            candidates[gone, same_file] = {
+                "repo": everywhere,
+                "dir": {f["id"] for f in near},
+                "dir_size": {
+                    f["id"] for f in near if f["loc"] + 1 <= SIZE_FACTOR * size and size <= SIZE_FACTOR * (f["loc"] + 1)
+                },
+            }
+        return candidates[gone, same_file]
+
+    total = {k: [0, 0.0, 0.0] for k in NULLS}  # pairs, observed, null
+    for a, b in pairs:
+        ends = (funcs[a]["id"], funcs[b]["id"])
+        hit = float(ends[1] in reach(ends[0]))
+        same_file = funcs[a]["path"] == funcs[b]["path"]
+        probs: dict[str, list[float]] = {k: [] for k in NULLS}
+        for kept, gone in ((a, b), (b, a)):
+            near_kept = reach(funcs[kept]["id"])
+            for kind, cands in replacements(gone, same_file).items():
+                own = [e for e in ends if e in cands]  # the pair's members are never their own replacement
+                n = len(cands) - len(own)
+                if n:
+                    probs[kind].append((len(cands & near_kept) - sum(e in near_kept for e in own)) / n)
+        for kind, ps in probs.items():
+            if ps:
+                total[kind][0] += 1
+                total[kind][1] += hit
+                total[kind][2] += sum(ps) / len(ps)
+    out: dict = {"pairs": len(pairs), "nulls": {}}
+    for kind, (n, obs, null) in total.items():
+        out["nulls"][kind] = {
+            "pairs": n,
+            "observed": round(obs / n, 4) if n else None,
+            "null": round(null / n, 4) if n else None,
+            "lift": round(obs / null, 2) if null > 0 else None,
+        }
+    return out
 
 
 def _solve(a: list[list[float]], b: list[float]) -> list[float]:
@@ -330,8 +455,9 @@ def repo_pairs(funcs: list[dict], d: str) -> dict[str, list[tuple[float, float]]
     return out
 
 
-def summarize(repos: dict[str, list[dict]]) -> dict:
-    """Per-repo and pooled lifts for each definition, plus H3 per repo. `repos` maps name to attached function dicts."""
+def summarize(repos: dict[str, list[dict]], commits: dict[str, list[Commit]] | None = None) -> dict:
+    """Per-repo and pooled lifts for each definition, plus H3 per repo. `repos` maps name to attached function dicts; `commits`
+    (name to `mine_commits` output) adds the H5 distance nulls."""
     rng = random.Random(SEED)
     res: dict = {"repos": {}, "pooled": {}}
     pooled: dict[str, dict[str, list[list[tuple[float, float]]]]] = {d: {} for d in DEFS}
@@ -369,6 +495,8 @@ def summarize(repos: dict[str, list[dict]]) -> dict:
             if len(active) > 5
             else None
         )
+        if commits is not None:
+            entry["h5"] = distance_nulls(funcs, co_change_pairs(funcs, commits[name]))
         res["repos"][name] = entry
     for d in DEFS:
         res["pooled"][d] = {}
@@ -413,7 +541,7 @@ def verdicts(res: dict) -> dict:
         and (e["lift"]["B"]["consumer"]["lift"] or 0) > (e["lift"]["B"]["producer"]["lift"] or 0)
     )
     life = pooled.get("lifecycle")
-    return {
+    out = {
         "H1": {
             "pooled": "pass" if h1_pooled else "fail",
             "repos_ci_excl_1": h1_repos,
@@ -424,6 +552,20 @@ def verdicts(res: dict) -> dict:
         "H3": {"positive_repos": h3_pos, "of": n, "verdict": "pass" if n and h3_pos * 2 > n else "fail"},
         "H4": {"pooled": "pass" if h4 else "fail", "consumer_gt_producer_repos": h4_repos, "of": n},
     }
+    if any("h5" in e for e in repos.values()):
+        out["H5"] = _h5_verdict(repos, "dir")
+        out["H5_size_matched"] = _h5_verdict(repos, "dir_size")  # secondary: not pre-registered
+    return out
+
+
+def _h5_verdict(repos: dict, kind: str) -> dict:
+    """Majority of the repositories with at least `MIN_PAIRS` matched pairs have lift >= `H5_LIFT` against null `kind`. A null
+    share of 0 with a pair observed within reach has no finite lift but is above any threshold."""
+    cells = [e["h5"]["nulls"][kind] for e in repos.values() if "h5" in e]
+    eligible = [c for c in cells if c["pairs"] >= MIN_PAIRS]
+    k = sum(1 for c in eligible if (c["lift"] >= H5_LIFT if c["lift"] is not None else c["observed"] > 0))
+    verdict = "no_data" if not eligible else "pass" if k * 2 > len(eligible) else "fail"
+    return {"repos_ge_1_5": k, "of": len(eligible), "verdict": verdict}
 
 
 def drop_noise_copy(repo: Path, dest: Path) -> list[str]:
@@ -473,8 +615,9 @@ def engine_sha() -> str:
 
 
 def cmd_analyze(a: argparse.Namespace) -> int:
-    funcs = attach(load_graph(Path(a.db), a.strip), mine_touches(Path(a.repo), a.since, lang=a.lang))
-    res = summarize({a.name: funcs})
+    commits = mine_commits(Path(a.repo), a.since, lang=a.lang)
+    funcs = attach(load_graph(Path(a.db), a.strip), touches_of(commits))
+    res = summarize({a.name: funcs}, {a.name: commits})
     res["config"] = {
         "since": a.since,
         "drop_noise": False,
@@ -493,6 +636,7 @@ def cmd_run(a: argparse.Namespace) -> int:
     manifest = json.loads(Path(a.manifest).read_text(encoding="utf-8"))
     scratch = Path(os.environ.get("TMPDIR", "/tmp")) / "gitgalaxy-scratch" / "claude" / "fix_ripple"
     repos: dict[str, list[dict]] = {}
+    commits: dict[str, list[Commit]] = {}
     cfg: dict = {
         "since": a.since,
         "drop_noise": a.drop_noise,
@@ -524,8 +668,9 @@ def cmd_run(a: argparse.Namespace) -> int:
             cfg["removed_dirs"] = sorted(set(cfg["removed_dirs"]) | set(drop_noise_copy(src, target)))
         db = scan(target, scratch / "scans" / name)
         strip = str(target).replace("\\", "/")
-        repos[name] = attach(load_graph(db, strip), mine_touches(src, a.since, lang=lang))
-    res = summarize(repos)
+        commits[name] = mine_commits(src, a.since, lang=lang)
+        repos[name] = attach(load_graph(db, strip), touches_of(commits[name]))
+    res = summarize(repos, commits)
     res["config"] = cfg
     Path(a.out).write_text(json.dumps(res, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(res["verdicts"], sort_keys=True))

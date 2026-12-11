@@ -3236,39 +3236,39 @@
     },
     "perl/ack3_tests": {
       "perl/ack3_tests/LICENSE.md": 0.0,
-      "perl/ack3_tests/file-permission.t": 6.854
+      "perl/ack3_tests/file-permission.t": 6.783
     },
     "perl/bugzilla": {
-      "perl/bugzilla/Auth.pm": 6.576,
-      "perl/bugzilla/Bug.pm": 6.924,
-      "perl/bugzilla/CGI.pm": 6.276,
+      "perl/bugzilla/Auth.pm": 6.586,
+      "perl/bugzilla/Bug.pm": 6.925,
+      "perl/bugzilla/CGI.pm": 6.284,
       "perl/bugzilla/DB.pm": 5.038,
-      "perl/bugzilla/Requirements.pm": 6.256
+      "perl/bugzilla/Requirements.pm": 6.262
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 7.169,
+      "perl/exiftool/ExifTool.pm": 7.17,
       "perl/exiftool/META.json": 1.997,
       "perl/exiftool/Makefile.PL": 1.683,
       "perl/exiftool/README": 0.0,
-      "perl/exiftool/RandomAccess.pm": 6.892,
-      "perl/exiftool/exiftool": 7.269
+      "perl/exiftool/RandomAccess.pm": 6.906,
+      "perl/exiftool/exiftool": 7.27
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 5.718,
-      "perl/mojo/Makefile.PL": 2.766,
+      "perl/mojo/Makefile.PL": 2.705,
       "perl/mojo/Promise.pm": 7.09,
       "perl/mojo/Template.pm": 8.552,
       "perl/mojo/WebSocket.pm": 6.971
     },
     "perl/spamassassin": {
-      "perl/spamassassin/AsyncLoop.pm": 8.179,
-      "perl/spamassassin/Bayes.pm": 4.544,
-      "perl/spamassassin/HTML.pm": 7.43,
-      "perl/spamassassin/Makefile.PL": 7.027,
-      "perl/spamassassin/Message.pm": 7.325,
-      "perl/spamassassin/Parser.pm": 6.36,
-      "perl/spamassassin/PerMsgStatus.pm": 7.118,
-      "perl/spamassassin/SpamAssassin.pm": 5.51
+      "perl/spamassassin/AsyncLoop.pm": 8.185,
+      "perl/spamassassin/Bayes.pm": 4.641,
+      "perl/spamassassin/HTML.pm": 7.435,
+      "perl/spamassassin/Makefile.PL": 7.048,
+      "perl/spamassassin/Message.pm": 7.329,
+      "perl/spamassassin/Parser.pm": 6.367,
+      "perl/spamassassin/PerMsgStatus.pm": 7.12,
+      "perl/spamassassin/SpamAssassin.pm": 5.513
     },
     "php": {
       "php/SOURCES.md": 0.0

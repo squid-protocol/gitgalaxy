@@ -141304,6 +141304,7 @@
           "then",
           "resolve",
           "reject",
+          "blessed",
           "can",
           "_defer"
         ],
@@ -141623,6 +141624,7 @@
           "sec_websocket_protocol",
           "undef",
           "defined",
+          "first",
           "res"
         ]
       }
@@ -141886,7 +141888,6 @@
           "untaint_var",
           "length",
           "is_utf8",
-          "UNIVERSAL",
           "can",
           "warn",
           "utf8_mode",

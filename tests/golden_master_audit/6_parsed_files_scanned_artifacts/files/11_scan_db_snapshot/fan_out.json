@@ -20480,7 +20480,7 @@
         "Variant::operator==@864": 1,
         "Variant::operator=@2653": 3,
         "Variant::recursive_hash@2809": 3,
-        "Variant::reference@1129": 3,
+        "Variant::reference@1129": 4,
         "Variant::register_types@3567": 0,
         "Variant::stringify@1597": 33,
         "Variant::to_json_string@1741": 0,

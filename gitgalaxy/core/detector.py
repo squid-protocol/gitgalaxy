@@ -1411,7 +1411,6 @@ _QUALIFIER_SEPARATORS = ("->", "::", "?.", ".")
 # Only one directly followed by `::` matches, so `operator<`, `operator<<` and a return type's `<...>` stay.
 _CPP_TEMPLATE_ARGS = r"<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>"
 _CPP_TEMPLATE_QUALIFIER = re.compile(_CPP_TEMPLATE_ARGS + r"(?=[ \t]*::)")
-_CPP_TEMPLATE_ARGS_RE = re.compile(_CPP_TEMPLATE_ARGS)
 # #3837: in java `->` only ever ends a lambda's parameters (`() -> toJson(gson, x)`),
 # so a call right after it is bare, not one on an `<expr>` receiver. Kotlin, Groovy
 # and Scala read `->` the same way, but no compiler reference measures them yet.
@@ -4408,6 +4407,18 @@ _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS: dict[str, frozenset[str]] = {
 # #5634: a rust macro invocation `name!(..)` is not a call of a function `name`. Its qualifier carries
 # this prefix (`!`, or `!std` for `std::println!`) so the resolver never links it to a fn of that name.
 _MACRO_QUALIFIER_PREFIX = "!"
+
+
+_BLOCK_OPENER_WORD = re.compile(r"\b(?:namespace|extern)\b")
+
+
+def _own_body_brace(block: str, brace: int) -> int:
+    """#10128: the first `{` from `brace` on that is not a same-line `namespace` / `extern` opener's (#3772)."""
+    start = 0
+    while brace >= 0 and "(" not in block[start:brace] and _BLOCK_OPENER_WORD.search(block, start, brace):
+        start = brace + 1
+        brace = block.find("{", start)
+    return brace
 
 
 def _mark_macro_qualifier(lang_id: str, text: str, callee_end: int, qualifier: str) -> str:
@@ -16108,6 +16119,8 @@ class StructuralExtractor:
                     if self.languages.get(self.primary_lang_id, {}).get("calls_out_declarator_constructs")
                     else -1
                 )
+                # #10128: the unit's own brace; `namespace n { T Box<T>::m(` opens before the header
+                own_brace = _own_body_brace(safe_block, body_start)
                 # #3644: a `Class::method` unit's own header and its recursion name
                 # the bare leaf, which the self-name filter below (qualified) never
                 # matches. Drop the leaf when it is unqualified or qualified by the
@@ -16209,10 +16222,12 @@ class StructuralExtractor:
                         and qualifier
                         and (
                             qualifier in own_qualifiers
-                            # #3772: the header `Foo<T>::m(` is qualified `Foo<T>`, the unit `Foo::m`
+                            # #3772: the header `Foo<T>::m(` reads as `<expr>`; #10128: past the body's `{`,
+                            # `<expr>` is a real receiver (`a[i]->m(`, `X::get().m(`), kept like an inline unit's
                             or (
                                 self.primary_lang_id == "cpp"
-                                and _CPP_TEMPLATE_ARGS_RE.sub("", qualifier) in own_qualifiers
+                                and qualifier == "<expr>"
+                                and not 0 <= own_brace < callee_pos
                             )
                         )
                     ):

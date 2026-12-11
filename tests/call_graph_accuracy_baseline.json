@@ -56,21 +56,20 @@
       "fn:bare-name-call": 15,
       "fn:bare-name-call+generic": 1,
       "fn:computed-callee-call": 2,
-      "fn:engine-attributes-to-another-function": 61,
-      "fn:receiver-qualified-call": 44,
-      "fn:receiver-qualified-call+generic": 1,
+      "fn:engine-attributes-to-another-function": 54,
+      "fn:receiver-qualified-call": 41,
       "fp:callee-from-macro-body": 1,
       "fp:nested-named-function": 3,
       "fp:not-a-call-in-ts": 97,
       "fp:outside-ts-function": 26
     },
-    "fn": 124,
+    "fn": 113,
     "fp": 127,
     "matched_functions": 1291,
     "parse_failures": 0,
     "precision_pct": 98.4,
-    "recall_pct": 98.4,
-    "tp": 7632
+    "recall_pct": 98.5,
+    "tp": 7643
   },
   "crystal": {
     "families": {
@@ -311,15 +310,15 @@
       "fn:engine-attributes-to-another-function": 12,
       "fn:receiver-qualified-call": 5,
       "fp:not-a-call-in-ts": 207,
-      "fp:outside-ts-function": 25
+      "fp:outside-ts-function": 23
     },
     "fn": 24,
-    "fp": 232,
+    "fp": 230,
     "matched_functions": 943,
     "parse_failures": 0,
     "precision_pct": 95.1,
     "recall_pct": 99.5,
-    "tp": 4500
+    "tp": 4502
   },
   "php": {
     "families": {

@@ -16521,7 +16521,12 @@
         "active_support/core_ext/array/extract_options"
       ],
       "ruby/rails/routing.rb": [
-        "ActiveSupport::Autoload"
+        "ActiveSupport::Autoload",
+        "action_dispatch/routing/mapper",
+        "action_dispatch/routing/polymorphic_routes",
+        "action_dispatch/routing/route_set",
+        "action_dispatch/routing/routes_proxy",
+        "action_dispatch/routing/url_for"
       ]
     },
     "ruby/rails_http_token_auth": {

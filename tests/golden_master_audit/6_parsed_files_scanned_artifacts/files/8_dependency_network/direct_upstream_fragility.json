@@ -4038,7 +4038,7 @@
       "ruby/rails/generator.rb": 12,
       "ruby/rails/inbound_emails_controller.rb": 0,
       "ruby/rails/metal.rb": 2,
-      "ruby/rails/routing.rb": 1
+      "ruby/rails/routing.rb": 6
     },
     "ruby/rails_http_token_auth": {
       "ruby/rails_http_token_auth/MIT-LICENSE": 0,

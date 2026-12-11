@@ -89,7 +89,8 @@ RESOLUTION RULES (the language's, never the engine's)
   ruby        require_relative exact; require under a load-path root (a lib/, test/
               or spec/ directory, or the repo root). `Kernel.require` / `Kernel.load`
               and `autoload`'s second argument count the same way (`load` only for a
-              path with its `.rb`). A path built from the file's own directory
+              path with its `.rb`). A one-argument `autoload :C` under `extend
+              ActiveSupport::Autoload` names the underscored namespace path. A path built from the file's own directory
               (`__dir__`, `__FILE__`: File.join, File.expand_path, `+`, `#{}`) with
               one literal is exact.
   rust        `mod a;` -> a.rs or a/mod.rs beside a mod.rs or crate root (lib/main/
@@ -1190,8 +1191,64 @@ def _ruby_own_dir_path(node: Any, src: bytes) -> str | None:
     return None
 
 
+_RUBY_AUTOLOAD_MODULES = ("ActiveSupport::Autoload", "ActiveSupport::Dependencies::Autoload")
+
+
+def _ruby_scope(node: Any, src: bytes) -> tuple[str, dict[str, str | None]] | None:
+    """(qualified namespace, innermost literal of each `autoload_under` / `autoload_at` block inside it) around
+    `node`; None at top level and where `self` is another object."""
+    names: list[str] = []
+    blocks: dict[str, str | None] = {}
+    rooted = False
+    while node.parent is not None:
+        node = node.parent
+        if node.type in ("module", "class") and not rooted:
+            name = _text(node.child_by_field_name("name"), src)
+            names.insert(0, name.removeprefix("::"))
+            rooted = name.startswith("::")
+        elif node.type == "singleton_class":
+            return None
+        elif node.type == "call" and node.child_by_field_name("block") is not None:
+            method = _text(node.child_by_field_name("method"), src)
+            if method.endswith(("_eval", "_exec")) or method == "new":
+                return None
+            if method in ("autoload_under", "autoload_at") and not names:
+                given = node.child_by_field_name("arguments")
+                value = _ruby_literal(given.named_children[0], src) if given and given.named_children else None
+                blocks.setdefault(method, value)
+    return ("::".join(names), blocks) if names else None
+
+
+def _ruby_underscore(name: str) -> str:
+    """ActiveSupport's `underscore`, without its configured acronyms."""
+    name = name.replace("::", "/").replace("-", "_")
+    return re.sub(r"(?<=[A-Z])(?=[A-Z][a-z])|(?<=[a-z0-9])(?=[A-Z])", "_", name).lower()
+
+
+def _ruby_autoload_path(call: Any, given: Any, src: bytes, extended: set[str]) -> str | None:
+    """The path a one-argument `autoload` requires under `extend ActiveSupport::Autoload`, else None."""
+    receiver = call.child_by_field_name("receiver")
+    scope = _ruby_scope(call, src)
+    if scope is None or scope[0] not in extended or (receiver is not None and _text(receiver, src) != "self"):
+        return None
+    namespace, blocks = scope
+    constant = given.type == "simple_symbol" and _text(given, src)[1:] or _ruby_literal(given, src)
+    if not constant or not constant[0].isupper() or None in blocks.values():
+        return None
+    if "autoload_at" in blocks:
+        return blocks["autoload_at"]
+    parts = [namespace, blocks.get("autoload_under"), constant]
+    return _ruby_underscore("::".join(p for p in parts if p))
+
+
+def _ruby_load_path(group: Group, spec: str) -> set[str]:
+    """The load path: a lib/ (or test/, spec/) directory, or the repo root."""
+    return {f for f in group.suffix(spec) if _RUBY_LOAD_ROOT.fullmatch(f[: -len(spec)].rstrip("/"))}
+
+
 def ruby_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
+    extended: set[str] = set()  # namespaces that did `extend ActiveSupport::Autoload` so far
     for n in _walk(_ts_tree("ruby", src)):
         if n.type != "call":
             continue
@@ -1200,6 +1257,20 @@ def ruby_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             continue
         fn = _text(method, src)
         receiver = n.child_by_field_name("receiver")
+        if fn == "extend" and receiver is None:
+            scope = _ruby_scope(n, src)
+            modules = {_text(a, src).removeprefix("::") for a in arguments.named_children}
+            if scope and (
+                modules.intersection(_RUBY_AUTOLOAD_MODULES)
+                or ("Autoload" in modules and scope[0].split("::")[0] == "ActiveSupport")
+            ):
+                extended.add(scope[0])
+            continue
+        if fn == "autoload" and len(arguments.named_children) == 1:
+            path = _ruby_autoload_path(n, arguments.named_children[0], src, extended)
+            if path and not path.startswith("/"):
+                out.append(_ruby_load_path(group, path if path.endswith(".rb") else path + ".rb"))
+            continue
         if fn == "autoload":  # Module#autoload(const, path): any receiver
             index = 1
         elif fn in ("require", "require_relative", "load"):
@@ -1221,8 +1292,8 @@ def ruby_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             spec += ".rb"
         if own is not None or fn == "require_relative":
             out.append(group.exact(posixpath.normpath(posixpath.join(posixpath.dirname(rel), spec))))
-        else:  # the load path: a lib/ (or test/, spec/) directory, or the repo root
-            out.append({f for f in group.suffix(spec) if _RUBY_LOAD_ROOT.fullmatch(f[: -len(spec)].rstrip("/"))})
+        else:
+            out.append(_ruby_load_path(group, spec))
     return out
 
 

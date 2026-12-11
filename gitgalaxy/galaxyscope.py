@@ -55,6 +55,7 @@ from gitgalaxy.core.network_risk_sensor import (
 )
 from gitgalaxy.core.prefetch import start_prefetch
 from gitgalaxy.core.prism import Prism, extract_mitigations
+from gitgalaxy.core.ruby_autoload import ruby_autoload_tokens
 from gitgalaxy.core.rust_modules import enclosing_modules, inline_module_spans, rescope_to_file
 from gitgalaxy.core.scheme_imports import scheme_declared_libraries, scheme_import_tokens
 from gitgalaxy.core.source_text import parse_source_encoding, read_source, resolve_declared_encoding
@@ -645,6 +646,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     if literal_lang:
         content, in_literal = import_view(content, literal_lang)
         matches = _code_matches(import_regex, content, in_literal)
+        if literal_lang == "ruby":  # #10123: `autoload :C` names no path; ActiveSupport derives it
+            tokens.update(ruby_autoload_tokens(content, in_literal))
     else:
         matches = import_regex.finditer(content)
     for match in matches:

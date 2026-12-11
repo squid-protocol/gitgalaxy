@@ -220,3 +220,143 @@ def test_drop_noise_is_a_copy_and_reports_what_it_removed(tmp_path: Path):
     assert removed == ["docs", "tests", "vendor"]
     assert (tmp_path / "copy" / "lib" / "f.c").exists() and not (tmp_path / "copy" / "tests").exists()
     assert (src / "tests" / "f.c").exists()  # the original is untouched
+
+
+def _graph(spec: list[tuple], edges: list[tuple[str, str]]) -> list[dict]:
+    """`spec` rows are (name, path, loc, fix touches); `edges` join names, once, in either direction."""
+    funcs = [
+        {"id": i, "name": n, "path": p, "loc": loc, "t_B": t, "nbr": set()} for i, (n, p, loc, t) in enumerate(spec)
+    ]
+    by = {f["name"]: f for f in funcs}
+    for a, b in edges:
+        by[a]["nbr"].add(by[b]["id"])
+        by[b]["nbr"].add(by[a]["id"])
+    return funcs
+
+
+def _share(funcs: list[dict], a: str, b: str) -> dict:
+    at = {f["name"]: i for i, f in enumerate(funcs)}
+    return frs.distance_nulls(funcs, [(at[a], at[b])])["nulls"]
+
+
+def test_two_hops_are_undirected_and_three_are_out():
+    chain = _graph([(n, "d/m.c", 9, 1) for n in "abcd"], [("a", "b"), ("c", "b"), ("c", "d")])
+    assert _share(chain, "a", "b")["repo"]["observed"] == 1.0
+    assert _share(chain, "a", "c")["repo"]["observed"] == 1.0  # shared callee b
+    assert _share(chain, "a", "d")["repo"]["observed"] == 0.0  # three hops
+
+
+def test_a_dropped_function_can_be_the_one_in_between():
+    funcs = _graph([(n, "d/m.c", 9, 1) for n in "axbz"], [("a", "x"), ("x", "b")])
+    kept = [funcs[0], funcs[2], funcs[3]]  # x is ambiguous and dropped by `attach`; its neighbours still name it
+    assert frs.distance_nulls(kept, [(0, 1)])["nulls"]["repo"]["observed"] == 1.0
+
+
+def test_three_nulls_by_hand():
+    funcs = _graph(
+        [
+            ("a", "d/1.c", 9, 1),
+            ("b", "d/2.c", 9, 1),
+            ("c", "d/3.c", 9, 1),  # called by a; same size
+            ("e", "d/4.c", 99, 1),  # called by a; ten times the size
+            ("f", "d/5.c", 9, 1),  # no edges; same size
+            ("never", "d/6.c", 9, 0),  # called by a but never in a fix: not a candidate
+            ("far", "q/7.c", 9, 1),  # another directory: only the repo-wide null sees it
+        ],
+        [("a", "b"), ("a", "c"), ("a", "e"), ("a", "never")],
+    )
+    got = _share(funcs, "a", "b")
+    # keep a, replace b: of c, e, f, far -> c and e within reach. Keep b, replace a: c and e are two hops from b.
+    assert got["repo"] == {"pairs": 1, "observed": 1.0, "null": 0.5, "lift": 2.0}
+    # same directory: c, e, f -> 2 of 3 on both sides
+    assert got["dir"] == {"pairs": 1, "observed": 1.0, "null": 0.6667, "lift": 1.5}
+    # same size too: c, f -> 1 of 2 on both sides
+    assert got["dir_size"] == {"pairs": 1, "observed": 1.0, "null": 0.5, "lift": 2.0}
+
+
+def test_the_replacement_comes_from_the_replaced_members_directory():
+    funcs = _graph(
+        [("a", "p/1.c", 9, 1), ("b", "q/2.c", 9, 1), ("near", "q/3.c", 9, 1), ("other", "p/4.c", 9, 1)],
+        [("a", "b"), ("a", "near")],
+    )
+    # keep a, replace b from q: near is within reach (1). Keep b, replace a from p: other is not (0).
+    assert _share(funcs, "a", "b")["dir"]["null"] == 0.5
+
+
+def test_a_same_file_pair_draws_from_that_file():
+    funcs = _graph(
+        [("a", "d/1.c", 9, 1), ("b", "d/1.c", 9, 1), ("same", "d/1.c", 9, 1), ("sibling", "d/2.c", 9, 1)],
+        [("a", "b"), ("a", "sibling")],
+    )
+    got = _share(funcs, "a", "b")["dir"]
+    assert (got["observed"], got["null"], got["lift"]) == (1.0, 0.0, None)  # `sibling` is not a candidate
+
+
+def test_a_pair_without_candidates_leaves_that_null_only():
+    funcs = _graph([("a", "p/1.c", 9, 1), ("b", "q/2.c", 9, 1), ("c", "r/3.c", 9, 1)], [("a", "b")])
+    got = _share(funcs, "a", "b")
+    assert got["repo"]["pairs"] == 1
+    assert got["dir"] == got["dir_size"] == {"pairs": 0, "observed": None, "null": None, "lift": None}
+
+
+@pytest.mark.parametrize(
+    ("loc", "matched"),
+    [(4, True), (3, False), (19, True), (20, False)],  # b has loc 9: loc + 1 must lie in [5, 20]
+)
+def test_size_window_edges(loc: int, matched: bool):
+    funcs = _graph([("a", "p/1.c", 9, 1), ("b", "q/2.c", 9, 1), ("c", "q/3.c", loc, 1)], [("a", "b")])
+    got = _share(funcs, "a", "b")
+    assert (got["dir"]["pairs"], got["dir_size"]["pairs"]) == (1, int(matched))
+
+
+def test_pair_selection():
+    funcs = [{"path": "m.c", "name": f"f{i}"} for i in range(14)]
+    keys = lambda *n: {("m.c", f"f{i}") for i in n}
+    fix, memory = {"orig": True, "B": True, "D": True}, {"orig": True, "B": False, "D": True}
+    commits = [
+        (fix, keys(1)),  # one function: no pair
+        (fix, keys(*range(13))),  # more than MAX_PAIR_FUNCS: skipped
+        (memory, keys(1, 2)),  # not a def-B fix
+        (fix, keys(1) | {("m.c", "gone"), ("n.c", "f2")}),  # unknown (or dropped as ambiguous) names
+        (fix, keys(3, 4)),
+        (fix, keys(3, 4)),  # counts once per commit
+    ]
+    assert frs.co_change_pairs(funcs, commits) == [(3, 4), (3, 4)]
+    assert len(frs.co_change_pairs(funcs, [(fix, keys(*range(12)))])) == 66  # the cap itself is kept
+
+
+@pytest.mark.parametrize(
+    ("lifts", "pairs", "want"),
+    [
+        ([1.5, 1.6, 1.0], [100, 100, 100], (2, 3, "pass")),
+        ([1.5, 1.49], [100, 100], (1, 2, "fail")),  # half is not a majority
+        ([9.0, 9.0, 1.0], [99, 99, 100], (0, 1, "fail")),  # under MIN_PAIRS: not counted
+        ([9.0], [99], (0, 0, "no_data")),
+        ([None], [100], (1, 1, "pass")),  # a null share of 0 with pairs observed within reach
+    ],
+)
+def test_h5_verdict(lifts: list, pairs: list[int], want: tuple):
+    repos = {
+        f"r{i}": {"h5": {"nulls": {"dir": {"pairs": n, "observed": 0.5, "lift": v}}}}
+        for i, (v, n) in enumerate(zip(lifts, pairs, strict=True))
+    }
+    got = frs._h5_verdict(repos, "dir")
+    assert (got["repos_ge_1_5"], got["of"], got["verdict"]) == want
+
+
+def test_a_co_change_reaches_the_summary(repo: Path, tmp_path: Path):
+    now = (repo / "m.c").read_text(encoding="utf-8")
+    (repo / "m.c").write_text(now.replace("b(x) + 2", "b(x) + 3").replace("return x;", "return -x;"), encoding="utf-8")
+    _git(repo, "commit", "-qam", "fix sign in a and b", "--date=2023-04-01T00:00:00")
+    db = _db(tmp_path / "g.db", [(1, "a", 2, 3), (2, "b", 1, 3), (3, "c", 1, 3)], [(1, 2, "unique")])
+    commits = frs.mine_commits(repo, since="2000-01-01")
+    funcs = frs.attach(frs.load_graph(db, "/scan"), frs.touches_of(commits))
+    res = frs.summarize({"r": funcs}, {"r": commits})
+    assert res["repos"]["r"]["h5"]["pairs"] == 1
+    assert res["repos"]["r"]["h5"]["nulls"]["repo"]["pairs"] == 0  # only a and b were fixed: nothing to swap in
+    assert (
+        res["verdicts"]["H5"]
+        == res["verdicts"]["H5_size_matched"]
+        == {"repos_ge_1_5": 0, "of": 0, "verdict": "no_data"}
+    )
+    assert "H5" not in frs.summarize({"r": funcs})["verdicts"]

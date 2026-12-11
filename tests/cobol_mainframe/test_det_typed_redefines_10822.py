@@ -204,3 +204,78 @@ def _write_named(d: Path, name: str, src: str) -> Path:
     f = d / f"{name}.cbl"
     f.write_text(src, encoding="utf-8")
     return f
+
+
+PAIR = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PAIR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-A.
+          05 WS-ID               PIC 9(5) VALUE 120.
+          05 WS-ID-X REDEFINES WS-ID PIC X(5).
+          05 WS-NAME             PIC X(4) VALUE "ABCD".
+          05 WS-NAME-N REDEFINES WS-NAME PIC 9(4).
+       01 WS-B.
+          05 WS-KEY              PIC X(3) VALUE "007".
+          05 WS-KEY-N REDEFINES WS-KEY PIC 9(3).
+          05 WS-SHORT            PIC X(4) VALUE "1234".
+          05 WS-SHORT-N REDEFINES WS-SHORT PIC X(2).
+       01 WS-OUT                 PIC -9(7).99.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           ADD 5 TO WS-ID
+           COMPUTE WS-OUT = WS-ID * 2
+           DISPLAY WS-OUT
+           IF WS-ID-X = "00125"
+              DISPLAY "MATCH"
+           END-IF
+           MOVE "ZZ" TO WS-NAME
+           DISPLAY WS-NAME "|" WS-KEY-N
+           MOVE "42" TO WS-KEY
+           DISPLAY WS-KEY "|" WS-SHORT
+           GOBACK.
+"""
+
+
+def test_an_elementary_redefines_pair_types_the_redefined_item(tmp_path: Path) -> None:
+    """`X(4)` and its `9(4)` view, both named: the redefined String is typed, the redefiner its synced alias; a `9(5)`
+    target (a sign or non-digit bytes would not round-trip a number, carddemo-acctupdate) and a pair of different sizes
+    stay bytes."""
+    p0, typed = _run(tmp_path, "PAIR", PAIR)
+    assert typed == p0
+    (tmp_path / "t").mkdir()
+    res = P.translate(_write_named(tmp_path / "t", "PAIR", PAIR), [], STUB, "com.example", project=tmp_path / "t",
+                      typed=True, groups=True, style="structured")  # fmt: skip
+    reasons = res.stats["lift_reasons"]
+    assert "WS-ID" not in reasons and "WS-ID-X" not in reasons  # a numeric target stays bytes
+    assert (
+        "WS-NAME" in reasons and "WS-NAME-N" not in reasons
+    )  # the redefined String is typed, its number view an alias
+    assert "WS-KEY" in reasons and "WS-KEY-N" not in reasons
+    assert "WS-SHORT-N" not in reasons  # a different size: not an alias pair
+
+
+def test_a_number_written_through_its_alias_reaches_the_string(tmp_path: Path) -> None:
+    """A write through the numeric view is unpacked into the typed String: the bytes read back the same."""
+    src = PAIR.replace('           MOVE "42" TO WS-KEY\n', "           MOVE 42 TO WS-KEY-N\n")
+    p0, typed = _run(tmp_path, "PAIR", src)
+    assert typed == p0
+    (tmp_path / "t").mkdir()
+    res = P.translate(_write_named(tmp_path / "t", "PAIR", src), [], STUB, "com.example", project=tmp_path / "t",
+                      typed=True, groups=True, style="structured")  # fmt: skip
+    assert "WS-KEY" in res.stats["lift_reasons"]
+
+
+def test_the_pair_alias_needs_a_used_set(tmp_path: Path) -> None:
+    from gitgalaxy.tools.cobol_to_java.det import layout as L
+    from gitgalaxy.tools.cobol_to_java.det.source import logical_lines
+
+    f = _write_named(tmp_path, "PAIR", PAIR)
+    lines = logical_lines(f.read_text(encoding="utf-8").splitlines(), "PAIR.cbl")
+    records = L.parse(lines)
+    for r in records:
+        L.layout(r)
+    rc = L.Item(1, "RETURN-CODE", "WORKING-STORAGE", pic="S9(4)", usage="BINARY")
+    L.layout(rc)
+    kinds = P.liftable_with_reasons(records, set(), rc)[0]
+    assert not {it.name for r in records for it in r.walk() if id(it) in kinds} & {"WS-KEY", "WS-NAME", "WS-KEY-N"}

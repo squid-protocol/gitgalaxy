@@ -610,7 +610,7 @@ def test_line_cov_instruments_service_and_records_hit_vs_unhit_lines(tmp_path: P
         encoding="utf-8",
     )
     cp_runner = f"{spring_jar}{os.pathsep}{runner_dir}"
-    subprocess.run([javac, "-g", "-cp", str(spring_jar), "-d", str(runner_dir),
+    subprocess.run([javac, "-encoding", "UTF-8", "-g", "-cp", str(spring_jar), "-d", str(runner_dir),
                     str(runner_dir / "EquivalenceLineCov.java"), str(runner_dir / "Driver.java")],
                    env=env, check=True)
 
@@ -631,10 +631,12 @@ def test_line_cov_instruments_service_and_records_hit_vs_unhit_lines(tmp_path: P
     )
     svc_classes = tmp_path / "svc_classes"
     svc_classes.mkdir()
-    subprocess.run([javac, "-g", "-d", str(svc_classes), str(svc_src / "DemoSvc.java")], env=env, check=True)
+    subprocess.run([javac, "-encoding", "UTF-8", "-g", "-d", str(svc_classes), str(svc_src / "DemoSvc.java")],
+                   env=env, check=True)
 
     report_path = tmp_path / "cov.json"
-    subprocess.run([java, "-cp", cp_runner, "Driver", str(svc_classes), str(report_path)], env=env, check=True)
+    subprocess.run([java, "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", cp_runner,
+                    "Driver", str(svc_classes), str(report_path)], env=env, check=True)
     data = json.loads(report_path.read_text(encoding="utf-8"))
     assert 5 in data["instrumented"]["DemoSvc.java"]
     assert 6 in data["instrumented"]["DemoSvc.java"]

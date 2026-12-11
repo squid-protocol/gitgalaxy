@@ -329,10 +329,8 @@ id = "CALL-JL-001"
 kind = "call"
 title = "call a function of the same file"
 shape = "call:name"
-status = "gap"
-issue = 10703
+status = "supported"
 expect = ["app.jl:main -> app.jl:helper"]
-observed = []
 [case.files]
 "app.jl" = '''
 helper(x) = x
@@ -347,10 +345,8 @@ id = "CALL-JL-002"
 kind = "call"
 title = "call a function of an included file"
 shape = "call:name"
-status = "gap"
-issue = 10703
+status = "supported"
 expect = ["app.jl:main -> util.jl:helper"]
-observed = []
 [case.files]
 "app.jl" = '''
 include("util.jl")
@@ -368,10 +364,8 @@ id = "CALL-JL-003"
 kind = "call"
 title = "call from a short-form definition"
 shape = "call:name"
-status = "gap"
-issue = 10703
+status = "supported"
 expect = ["app.jl:main -> app.jl:helper"]
-observed = []
 [case.files]
 "app.jl" = '''
 helper(x) = x
@@ -384,10 +378,8 @@ id = "CALL-JL-004"
 kind = "call"
 title = "module-qualified call"
 shape = "call:qualified"
-status = "gap"
-issue = 10703
+status = "supported"
 expect = ["app.jl:main -> util.jl:helper"]
-observed = []
 [case.files]
 "app.jl" = '''
 include("util.jl")
@@ -407,10 +399,8 @@ id = "CALL-JL-005"
 kind = "call"
 title = "broadcast call"
 shape = "call:name+broadcast"
-status = "gap"
-issue = 10703
+status = "supported"
 expect = ["app.jl:main -> app.jl:helper"]
-observed = []
 [case.files]
 "app.jl" = '''
 helper(x) = x
@@ -425,10 +415,8 @@ id = "CALL-JL-006"
 kind = "call"
 title = "call with a do block"
 shape = "call:name+do-block+multiline"
-status = "gap"
-issue = 10703
+status = "supported"
 expect = ["app.jl:main -> app.jl:apply_to"]
-observed = []
 [case.files]
 "app.jl" = '''
 apply_to(f, x) = f(x)
@@ -501,10 +489,8 @@ id = "CALL-JL-010"
 kind = "call"
 title = "call in a comprehension"
 shape = "call:name+in-comprehension"
-status = "gap"
-issue = 10703
+status = "supported"
 expect = ["app.jl:main -> app.jl:helper"]
-observed = []
 [case.files]
 "app.jl" = '''
 helper(x) = x
@@ -562,5 +548,40 @@ helper(x) = x
 function main()
     f = helper
     f
+end
+'''
+
+[[case]]
+id = "CALL-JL-019"
+kind = "call"
+title = "call inside an anonymous function"
+shape = "call:name+in-lambda"
+status = "supported"
+expect = ["app.jl:main -> app.jl:helper"]
+[case.files]
+"app.jl" = '''
+helper(x) = x
+
+function main(xs)
+    map(v -> helper(v), xs)
+end
+'''
+
+[[case]]
+id = "CALL-JL-020"
+kind = "call"
+title = "call whose arguments span lines"
+shape = "call:name+multiline"
+status = "supported"
+expect = ["app.jl:main -> app.jl:helper"]
+[case.files]
+"app.jl" = '''
+helper(x, y) = x
+
+function main()
+    helper(
+        1,
+        2,
+    )
 end
 '''

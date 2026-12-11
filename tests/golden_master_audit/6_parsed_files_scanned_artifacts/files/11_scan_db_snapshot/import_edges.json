@@ -2696,6 +2696,184 @@
         "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
       ]
     },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/abstractdataframe_io.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_show.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": [
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": [
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_unique.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_fastaggregates.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl",
+        "fcall:julia/dataframes_jl/other_index.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_show.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_sort.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_subset.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_unique.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_utils.jl"
+      ],
+      "julia/dataframes_jl/dataframe_dataframe.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl",
+        "fcall:julia/dataframes_jl/other_index.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/dataframe_insertion.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframerow_dataframerow.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/other_index.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl",
+        "fcall:julia/dataframes_jl/other_names.jl"
+      ],
+      "julia/dataframes_jl/dataframerow_show.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_io.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_show.jl",
+        "fcall:julia/dataframes_jl/dataframerow_dataframerow.jl"
+      ],
+      "julia/dataframes_jl/deprecated.jl": [
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/other_index.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_callprocessing.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl",
+        "fcall:julia/dataframes_jl/other_index.jl",
+        "fcall:julia/dataframes_jl/other_names.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_utils.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl",
+        "fcall:julia/dataframes_jl/other_names.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_show.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_io.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_show.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_callprocessing.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_complextransforms.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_fastaggregates.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_utils.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl"
+      ],
+      "julia/dataframes_jl/join_core.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl"
+      ],
+      "julia/dataframes_jl/join_inplace.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/join_core.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/other_broadcasting.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_unique.jl",
+        "fcall:julia/dataframes_jl/other_index.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/other_index.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_unique.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl"
+      ],
+      "julia/dataframes_jl/other_metadata.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/other_index.jl"
+      ],
+      "julia/dataframes_jl/other_precompile.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_subset.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_unique.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl",
+        "fcall:julia/dataframes_jl/join_inplace.jl"
+      ]
+    },
     "kotlin/retrofit_kotlin": {
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": [
         "fcall:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_DeserializationStrategyConverter.kt",

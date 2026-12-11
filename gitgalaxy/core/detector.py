@@ -13543,6 +13543,23 @@ class StructuralExtractor:
             if net_changes[k] <= 0:
                 define_lines.update(range(k, last + 1))
 
+        # #10703: a one-line definition (`f(x) = g(x)`) is recovered as its own unit below: its lines are the unit's,
+        # not `__global_context__`'s (the module would otherwise call what the definition calls).
+        if config.get("oneline_opener"):
+            oneline_head = re.compile(config["oneline_opener"], flags)
+            skip_to = 0
+            for k in range(len(safe_lines)):
+                if net_changes[k] > 0 or k < skip_to:
+                    continue
+                head_text = safe_lines[k]
+                if head_text.count("(") > head_text.count(")"):
+                    head_text = "".join(safe_lines[k : k + 40])
+                om = oneline_head.match(head_text)
+                if om:
+                    last = k + head_text.count("\n", 0, om.end())
+                    define_lines.update(range(k, last + 1))
+                    skip_to = last + 1
+
         block_join_sep = "" if lang_key == "matlab" else "\n"
         matlab_func_top = re.compile(r"^[ \t]*function\b") if lang_key == "matlab" else None
 

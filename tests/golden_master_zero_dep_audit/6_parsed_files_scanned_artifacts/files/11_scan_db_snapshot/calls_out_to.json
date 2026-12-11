@@ -122689,39 +122689,201 @@
     },
     "julia/dataframes_jl": {
       "julia/dataframes_jl/abstractdataframe_io.jl": {
-        "_show@179": [],
-        "_show@292": [],
-        "_show@446": [],
-        "_verify_kwargs_for_html@411": [],
+        "_show@179": [
+          "_check_consistency",
+          "names",
+          "eltype",
+          "eachcol",
+          "batch_compacttype",
+          "get",
+          "size",
+          "fill",
+          "nonmissingtype",
+          "something",
+          "tryparse",
+          "isempty",
+          "summary",
+          "ncol",
+          "nrow",
+          "throw",
+          "ArgumentError",
+          "string",
+          "pretty_table",
+          "Val",
+          "String",
+          "HtmlDecoration"
+        ],
+        "_show@292": [
+          "_check_consistency",
+          "names",
+          "eltype",
+          "eachcol",
+          "batch_compacttype",
+          "get",
+          "size",
+          "fill",
+          "nonmissingtype",
+          "something",
+          "tryparse",
+          "isempty",
+          "summary",
+          "ncol",
+          "nrow",
+          "throw",
+          "ArgumentError",
+          "string",
+          "pretty_table",
+          "String"
+        ],
+        "_show@446": [
+          "_check_consistency",
+          "IOBuffer",
+          "size",
+          "throw",
+          "ArgumentError",
+          "get",
+          "displaysize",
+          "min",
+          "getmaxwidths",
+          "searchsortedfirst",
+          "cumsum",
+          "_names",
+          "repeat",
+          "write",
+          "join",
+          "map",
+          "latex_escape",
+          "string",
+          "batch_compacttype",
+          "eltype",
+          "print",
+          "ismissing",
+          "strip",
+          "repr",
+          "MIME",
+          "sprint",
+          "showable",
+          "show"
+        ],
+        "_verify_kwargs_for_html@411": [
+          "haskey",
+          "throw",
+          "ArgumentError"
+        ],
         "escapedprint@541": [],
         "escapedprint@543": [],
         "escapedprint@545": [],
-        "getmaxwidths@39": [],
-        "html_escape@166": [],
-        "latex_char_escape@432": [],
-        "latex_escape@442": [],
-        "printtable@548": [],
-        "show@143": [],
+        "getmaxwidths@39": [
+          "size",
+          "ourstrwidth",
+          "batch_compacttype",
+          "eltype",
+          "eachcol",
+          "enumerate",
+          "pairs",
+          "isassigned",
+          "max",
+          "isempty",
+          "ndigits",
+          "maximum"
+        ],
+        "html_escape@166": [
+          "replace"
+        ],
+        "latex_char_escape@432": [
+          "string"
+        ],
+        "latex_escape@442": [
+          "replace"
+        ],
+        "printtable@548": [
+          "_check_consistency",
+          "size",
+          "eltype",
+          "eachcol",
+          "_names",
+          "print",
+          "string",
+          "ismissing",
+          "isnothing",
+          "repr",
+          "escapedprint",
+          "chomp"
+        ],
+        "show@143": [
+          "_verify_kwargs_for_html",
+          "_show"
+        ],
         "show@151": [],
         "show@153": [],
         "show@155": [],
         "show@157": [],
-        "show@395": [],
-        "show@402": [],
+        "show@395": [
+          "_verify_kwargs_for_html",
+          "parent",
+          "_show"
+        ],
+        "show@402": [
+          "_verify_kwargs_for_html",
+          "parent",
+          "_show"
+        ],
         "show@530": [],
         "show@532": [],
         "show@603": [],
         "show@606": []
       },
       "julia/dataframes_jl/abstractdataframe_iteration.jl": {
-        "IndexStyle@80": [],
+        "IndexStyle@80": [
+          "IndexLinear"
+        ],
         "IteratorEltype@135": [],
         "IteratorSize@143": [],
         "IteratorSize@244": [],
-        "_vcat@764": [],
-        "axes@261": [],
-        "eachcol@239": [],
-        "eachrow@75": [],
+        "_vcat@764": [
+          "isempty",
+          "DataFrame",
+          "map",
+          "unique",
+          "union",
+          "intersect",
+          "length",
+          "throw",
+          "ArgumentError",
+          "setdiff",
+          "filter!",
+          "enumerate",
+          "findall",
+          "join",
+          "Symbol",
+          "hasproperty",
+          "repeated",
+          "nrow",
+          "mapreduce",
+          "allocatecolumn",
+          "sum",
+          "copyto!",
+          "all",
+          "getfield",
+          "parent",
+          "_names",
+          "_copy_col_note_metadata!",
+          "findfirst",
+          "colmetadatakeys",
+          "colmetadata",
+          "isequal",
+          "colmetadata!"
+        ],
+        "axes@261": [
+          "OneTo",
+          "size"
+        ],
+        "eachcol@239": [
+          "DataFrameColumns"
+        ],
+        "eachrow@75": [
+          "DataFrameRows"
+        ],
         "eltype@140": [],
         "eltype@256": [],
         "findall@332": [],
@@ -122736,7 +122898,9 @@
         "getindex@265": [],
         "getindex@267": [],
         "getindex@269": [],
-        "getindex@83": [],
+        "getindex@83": [
+          "parent"
+        ],
         "getindex@84": [],
         "getindex@85": [],
         "getproperty@277": [],
@@ -122747,99 +122911,479 @@
         "haskey@315": [],
         "hasproperty@281": [],
         "hasproperty@283": [],
-        "hasproperty@93": [],
-        "hasproperty@94": [],
+        "hasproperty@93": [
+          "haskey",
+          "index",
+          "parent"
+        ],
+        "hasproperty@94": [
+          "haskey",
+          "index",
+          "parent"
+        ],
         "isequal@273": [],
-        "iterate@151": [],
+        "iterate@151": [
+          "parent",
+          "nrow",
+          "min",
+          "eachrow",
+          "view"
+        ],
         "iterate@23": [],
         "iterate@263": [],
-        "keys@295": [],
-        "lastindex@259": [],
-        "length@146": [],
-        "length@255": [],
-        "mapcols!@548": [],
-        "mapcols@463": [],
-        "names@336": [],
-        "names@337": [],
-        "ncol@242": [],
-        "ncol@78": [],
+        "keys@295": [
+          "propertynames"
+        ],
+        "lastindex@259": [
+          "length"
+        ],
+        "length@146": [
+          "nrow",
+          "parent",
+          "cld"
+        ],
+        "length@255": [
+          "size"
+        ],
+        "mapcols!@548": [
+          "All",
+          "ncol",
+          "_drop_all_nonnote_metadata!",
+          "Colon",
+          "repeated",
+          "Set",
+          "names",
+          "zip",
+          "eachcol",
+          "f",
+          "throw",
+          "ArgumentError",
+          "push!",
+          "collect",
+          "extrema",
+          "length",
+          "DimensionMismatch",
+          "enumerate",
+          "firstindex",
+          "_onebased_check_error",
+          "_columns"
+        ],
+        "mapcols@463": [
+          "All",
+          "Colon",
+          "repeated",
+          "Set",
+          "names",
+          "zip",
+          "eachcol",
+          "f",
+          "copy",
+          "throw",
+          "ArgumentError",
+          "push!",
+          "DataFrame",
+          "_names",
+          "_copy_all_note_metadata!"
+        ],
+        "names@336": [
+          "parent"
+        ],
+        "names@337": [
+          "parent"
+        ],
+        "ncol@242": [
+          "parent"
+        ],
+        "ncol@78": [
+          "parent"
+        ],
         "ndims@252": [],
         "ndims@253": [],
-        "nrow@241": [],
-        "nrow@77": [],
-        "pairs@311": [],
-        "parent@335": [],
-        "partition@129": [],
+        "nrow@241": [
+          "parent"
+        ],
+        "nrow@77": [
+          "parent"
+        ],
+        "pairs@311": [
+          "Pairs",
+          "keys"
+        ],
+        "parent@335": [
+          "getfield"
+        ],
+        "partition@129": [
+          "throw",
+          "ArgumentError",
+          "PartitionIterator",
+          "Int"
+        ],
         "propertynames@287": [],
-        "propertynames@97": [],
-        "reduce@694": [],
-        "reduce@752": [],
-        "show@339": [],
+        "propertynames@97": [
+          "parent"
+        ],
+        "reduce@694": [
+          "DataFrame",
+          "nrow",
+          "throw",
+          "ArgumentError",
+          "emptycolmetadata!",
+          "copy",
+          "append!",
+          "_vcat",
+          "ncol",
+          "_merge_matching_table_note_metadata!",
+          "length",
+          "columnindex",
+          "findfirst",
+          "allocatecolumn",
+          "eltype",
+          "firstindex",
+          "lastindex",
+          "zip",
+          "Ref",
+          "insertcols!"
+        ],
+        "reduce@752": [
+          "DataFrame"
+        ],
+        "show@339": [
+          "parent",
+          "_show"
+        ],
         "show@354": [],
         "show@365": [],
-        "show@376": [],
+        "show@376": [
+          "parent",
+          "_show"
+        ],
         "show@391": [],
         "show@402": [],
-        "size@245": [],
-        "size@247": [],
-        "size@81": [],
+        "size@245": [
+          "parent"
+        ],
+        "size@247": [
+          "throw",
+          "ArgumentError"
+        ],
+        "size@81": [
+          "parent"
+        ],
         "summary@188": [],
-        "summary@189": [],
+        "summary@189": [
+          "print"
+        ],
         "summary@20": [],
-        "summary@21": [],
-        "values@302": []
+        "summary@21": [
+          "print"
+        ],
+        "values@302": [
+          "collect"
+        ]
       },
       "julia/dataframes_jl/abstractdataframe_prettytables.jl": {
-        "_pretty_tables_general_formatter@15": [],
-        "_pretty_tables_highlighter_func@36": []
+        "_pretty_tables_general_formatter@15": [
+          "sprint",
+          "ismissing"
+        ],
+        "_pretty_tables_highlighter_func@36": [
+          "ismissing",
+          "rethrow"
+        ]
       },
       "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": {
-        "_pretty_tables_general_formatter@44": [],
-        "_pretty_tables_highlighter_func@11": []
+        "_pretty_tables_general_formatter@44": [
+          "sprint",
+          "ismissing"
+        ],
+        "_pretty_tables_highlighter_func@11": [
+          "ismissing",
+          "rethrow"
+        ]
       },
       "julia/dataframes_jl/abstractdataframe_reshape.jl": {
-        "IndexStyle@687": [],
-        "IndexStyle@737": [],
+        "IndexStyle@687": [
+          "IndexLinear"
+        ],
+        "IndexStyle@737": [
+          "IndexLinear"
+        ],
         "StackedVector@670": [],
-        "_stackview@199": [],
-        "_unstack@559": [],
+        "_stackview@199": [
+          "length",
+          "_names",
+          "throw",
+          "ArgumentError",
+          "push!",
+          "names",
+          "copyto!",
+          "similar",
+          "DataFrame",
+          "RepeatedVector",
+          "nrow",
+          "StackedVector",
+          "_copy_table_note_metadata!",
+          "colmetadatakeys",
+          "enumerate",
+          "_copy_col_note_metadata!"
+        ],
+        "_unstack@559": [
+          "find_group_row",
+          "length",
+          "groupcols",
+          "_names",
+          "any",
+          "throw",
+          "ArgumentError",
+          "fill!",
+          "similar",
+          "promote_type",
+          "eltype",
+          "enumerate",
+          "zip",
+          "falses",
+          "tuple",
+          "Symbol",
+          "renamecols",
+          "DataFrame",
+          "ncol",
+          "sortperm",
+          "intersect",
+          "hcat",
+          "nrow",
+          "_copy_table_note_metadata!"
+        ],
         "eltype@690": [],
         "eltype@740": [],
-        "find_group_row@541": [],
-        "getindex@673": [],
-        "getindex@731": [],
-        "length@689": [],
-        "length@739": [],
+        "find_group_row@541": [
+          "zeros",
+          "length",
+          "isempty"
+        ],
+        "getindex@673": [
+          "length",
+          "cumsum",
+          "searchsortedlast",
+          "error"
+        ],
+        "getindex@731": [
+          "length",
+          "parent",
+          "fld1",
+          "mod1"
+        ],
+        "length@689": [
+          "sum",
+          "map"
+        ],
+        "length@739": [
+          "parent"
+        ],
         "parent@729": [],
-        "permutedims@850": [],
-        "permutedims@893": [],
-        "permutedims@905": [],
-        "permutedims@911": [],
-        "reverse@741": [],
+        "permutedims@850": [
+          "ncol",
+          "throw",
+          "BoundsError",
+          "index",
+          "eltype",
+          "all",
+          "collect",
+          "string",
+          "ArgumentError",
+          "rethrow",
+          "Not",
+          "DataFrame",
+          "names",
+          "Matrix",
+          "rename!",
+          "table",
+          "hcat!",
+          "_copy_table_note_metadata!"
+        ],
+        "permutedims@893": [
+          "ncol",
+          "throw",
+          "BoundsError",
+          "index",
+          "_names"
+        ],
+        "permutedims@905": [
+          "DataFrame",
+          "Matrix",
+          "_copy_table_note_metadata!"
+        ],
+        "permutedims@911": [
+          "DataFrame",
+          "Matrix",
+          "_copy_table_note_metadata!"
+        ],
+        "reverse@741": [
+          "RepeatedVector",
+          "parent"
+        ],
         "similar@691": [],
-        "similar@742": [],
-        "size@688": [],
-        "size@738": [],
-        "stack@136": [],
+        "similar@742": [
+          "parent"
+        ],
+        "size@688": [
+          "length"
+        ],
+        "size@738": [
+          "length"
+        ],
+        "stack@136": [
+          "findall",
+          "eltype",
+          "eachcol",
+          "Not",
+          "Symbol",
+          "index",
+          "_stackview",
+          "length",
+          "_names",
+          "throw",
+          "ArgumentError",
+          "push!",
+          "PooledArray",
+          "names",
+          "similar",
+          "copyto!",
+          "DataFrame",
+          "repeat",
+          "nrow",
+          "vcat",
+          "_copy_table_note_metadata!",
+          "colmetadatakeys",
+          "enumerate",
+          "_copy_col_note_metadata!"
+        ],
         "transpose@745": [],
-        "unique@743": [],
-        "unstack@446": [],
-        "unstack@508": [],
-        "unstack@525": []
+        "unique@743": [
+          "parent"
+        ],
+        "unstack@446": [
+          "depwarn",
+          "names",
+          "index",
+          "only",
+          "unique!",
+          "hasproperty",
+          "groupby",
+          "check_aggregate",
+          "combine",
+          "find_group_row",
+          "sortperm",
+          "_unstack"
+        ],
+        "unstack@508": [
+          "depwarn",
+          "index",
+          "Not"
+        ],
+        "unstack@525": [
+          "depwarn"
+        ]
       },
       "julia/dataframes_jl/abstractdataframe_selectionfast.jl": {
-        "_fast_row_aggregate_collect@137": [],
-        "_length_skipmissing_fast@264": [],
-        "_max_missing@411": [],
-        "_mean_fast@284": [],
-        "_mean_skipmissing_fast@343": [],
-        "_min_missing@405": [],
-        "_minmax_row_fast@388": [],
-        "_minmax_row_fast_skipmissing@417": [],
-        "_populate_v!@130": [],
-        "_sum_fast@159": [],
-        "_sum_skipmissing_fast@219": [],
-        "default_table_transformation@98": [],
+        "_fast_row_aggregate_collect@137": [
+          "length",
+          "all",
+          "fun",
+          "_populate_v!"
+        ],
+        "_length_skipmissing_fast@264": [
+          "fill",
+          "length",
+          "eltype",
+          "ismissing"
+        ],
+        "_max_missing@411": [
+          "ismissing",
+          "max"
+        ],
+        "_mean_fast@284": [
+          "eltype",
+          "zero",
+          "throw",
+          "missings",
+          "length",
+          "fill!",
+          "allocatecolumn",
+          "enumerate"
+        ],
+        "_mean_skipmissing_fast@343": [
+          "nonmissingtype",
+          "eltype",
+          "isconcretetype",
+          "zero",
+          "throw",
+          "fill!",
+          "allocatecolumn",
+          "length",
+          "zeros",
+          "ifelse",
+          "ismissing"
+        ],
+        "_min_missing@405": [
+          "ismissing",
+          "min"
+        ],
+        "_minmax_row_fast@388": [
+          "mapreduce",
+          "allocatecolumn",
+          "length",
+          "fun"
+        ],
+        "_minmax_row_fast_skipmissing@417": [
+          "mapreduce",
+          "allocatecolumn",
+          "length",
+          "fun",
+          "any",
+          "throw",
+          "ArgumentError",
+          "disallowmissing"
+        ],
+        "_populate_v!@130": [
+          "copy"
+        ],
+        "_sum_fast@159": [
+          "eltype",
+          "zero",
+          "add_sum",
+          "throw",
+          "missings",
+          "length",
+          "fill!",
+          "allocatecolumn",
+          "enumerate"
+        ],
+        "_sum_skipmissing_fast@219": [
+          "zero",
+          "eltype",
+          "add_sum",
+          "throw",
+          "fill!",
+          "allocatecolumn",
+          "length",
+          "ifelse",
+          "ismissing"
+        ],
+        "default_table_transformation@98": [
+          "unique",
+          "eachcol",
+          "length",
+          "eltype",
+          "promote_typejoin",
+          "mapreduce",
+          "ncol",
+          "collect",
+          "isreadonly",
+          "_fast_row_aggregate_collect",
+          "fun",
+          "map",
+          "columntable"
+        ],
         "isreadonly@69": [],
         "isreadonly@70": [],
         "isreadonly@71": [],
@@ -122862,44 +123406,243 @@
         "isreadonly@88": [],
         "isreadonly@89": [],
         "table_transformation@147": [],
-        "table_transformation@150": [],
-        "table_transformation@209": [],
-        "table_transformation@255": [],
+        "table_transformation@150": [
+          "_sum_fast",
+          "map",
+          "eachcol",
+          "isnothing",
+          "default_table_transformation",
+          "isconcretetype",
+          "nonmissingtype",
+          "eltype",
+          "mapreduce",
+          "convert"
+        ],
+        "table_transformation@209": [
+          "ByRow",
+          "_sum_skipmissing_fast",
+          "map",
+          "eachcol",
+          "isnothing",
+          "default_table_transformation",
+          "isconcretetype",
+          "nonmissingtype",
+          "eltype",
+          "mapreduce",
+          "convert"
+        ],
+        "table_transformation@255": [
+          "ncol"
+        ],
         "table_transformation@257": [],
         "table_transformation@260": [],
         "table_transformation@272": [],
-        "table_transformation@275": [],
-        "table_transformation@333": [],
-        "table_transformation@432": [],
-        "table_transformation@436": [],
+        "table_transformation@275": [
+          "_mean_fast",
+          "map",
+          "eachcol",
+          "isnothing",
+          "default_table_transformation",
+          "isconcretetype",
+          "nonmissingtype",
+          "eltype",
+          "mapreduce",
+          "convert"
+        ],
+        "table_transformation@333": [
+          "ByRow",
+          "_mean_skipmissing_fast",
+          "map",
+          "eachcol",
+          "isnothing",
+          "default_table_transformation",
+          "isconcretetype",
+          "nonmissingtype",
+          "eltype",
+          "mapreduce",
+          "convert"
+        ],
+        "table_transformation@432": [
+          "reduce",
+          "map",
+          "eachcol"
+        ],
+        "table_transformation@436": [
+          "reduce",
+          "map",
+          "eachcol"
+        ],
         "table_transformation@54": []
       },
       "julia/dataframes_jl/abstractdataframe_show.jl": {
-        "Anonymous_Block_[Truncated]@147": [],
-        "_show@151": [],
-        "_show@288": [],
-        "_verify_kwargs_for_text@497": [],
-        "batch_compacttype@66": [],
-        "batch_compacttype@76": [],
-        "compacttype@94": [],
-        "ourshow@35": [],
+        "Anonymous_Block_[Truncated]@147": [
+          "pkgversion",
+          "_check_consistency",
+          "names",
+          "textwidth",
+          "max",
+          "eltype",
+          "eachcol",
+          "batch_compacttype",
+          "get",
+          "size",
+          "fill",
+          "zip",
+          "nonmissingtype",
+          "summary",
+          "ncol",
+          "nrow",
+          "throw",
+          "ArgumentError",
+          "string",
+          "pretty_table",
+          "Crayon",
+          "push!",
+          "_verify_kwargs_for_text",
+          "_show",
+          "show",
+          "haskey"
+        ],
+        "_show@151": [
+          "_check_consistency",
+          "names",
+          "textwidth",
+          "max",
+          "eltype",
+          "eachcol",
+          "batch_compacttype",
+          "get",
+          "size",
+          "fill",
+          "zip",
+          "nonmissingtype",
+          "summary",
+          "ncol",
+          "nrow",
+          "throw",
+          "ArgumentError",
+          "string",
+          "pretty_table",
+          "Crayon",
+          "push!",
+          "_verify_kwargs_for_text",
+          "show",
+          "haskey"
+        ],
+        "_show@288": [
+          "_check_consistency",
+          "names",
+          "textwidth",
+          "max",
+          "eltype",
+          "eachcol",
+          "batch_compacttype",
+          "get",
+          "size",
+          "fill",
+          "zip",
+          "nonmissingtype",
+          "push!",
+          "summary",
+          "ncol",
+          "nrow",
+          "throw",
+          "ArgumentError",
+          "string",
+          "pretty_table"
+        ],
+        "_verify_kwargs_for_text@497": [
+          "haskey",
+          "throw",
+          "ArgumentError"
+        ],
+        "batch_compacttype@66": [
+          "length",
+          "map",
+          "get!",
+          "compacttype"
+        ],
+        "batch_compacttype@76": [
+          "map",
+          "get!",
+          "compacttype"
+        ],
+        "compacttype@94": [
+          "max",
+          "string",
+          "textwidth",
+          "nonmissingtype",
+          "startswith",
+          "nameof",
+          "endswith",
+          "enumerate",
+          "first"
+        ],
+        "ourshow@35": [
+          "IOContext",
+          "get",
+          "sprint",
+          "escape_string",
+          "truncatestring",
+          "printstyled",
+          "print"
+        ],
         "ourshow@47": [],
         "ourshow@50": [],
         "ourshow@52": [],
-        "ourshow@55": [],
-        "ourstrwidth@10": [],
-        "show@466": [],
+        "ourshow@55": [
+          "repr",
+          "chomp",
+          "min",
+          "length",
+          "something",
+          "findfirst",
+          "lastindex",
+          "print",
+          "first"
+        ],
+        "ourstrwidth@10": [
+          "truncate",
+          "ourshow",
+          "IOContext",
+          "get",
+          "textwidth",
+          "String",
+          "take!"
+        ],
+        "show@466": [
+          "_verify_kwargs_for_text",
+          "_show"
+        ],
         "show@483": [],
         "summary@1": [],
-        "summary@3": [],
-        "truncatestring@16": []
+        "summary@3": [
+          "print"
+        ],
+        "truncatestring@16": [
+          "enumerate",
+          "textwidth",
+          "first"
+        ]
       },
       "julia/dataframes_jl/abstractdataframe_sort.jl": {
-        "DFPerm@112": [],
+        "DFPerm@112": [
+          "length",
+          "error",
+          "Tuple"
+        ],
         "DFPerm@119": [],
         "_getcol@73": [],
         "_getcol@74": [],
-        "_perform_uniqueness_checks@771": [],
+        "_perform_uniqueness_checks@771": [
+          "throw",
+          "ArgumentError",
+          "is_complex",
+          "index",
+          "_getcol",
+          "push!",
+          "allunique"
+        ],
         "_sortperm@613": [],
         "_sortperm@615": [],
         "col_ordering@122": [],
@@ -122907,7 +123650,9 @@
         "col_ordering@148": [],
         "col_ordering@149": [],
         "defalg@314": [],
-        "defalg@318": [],
+        "defalg@318": [
+          "isbitstype"
+        ],
         "defalg@328": [],
         "defalg@329": [],
         "defalg@331": [],
@@ -122918,335 +123663,1477 @@
         "is_complex@736": [],
         "is_complex@737": [],
         "is_complex@738": [],
-        "is_complex@740": [],
-        "is_complex@749": [],
-        "is_complex@754": [],
-        "issorted@409": [],
+        "is_complex@740": [
+          "any",
+          "throw",
+          "ArgumentError"
+        ],
+        "is_complex@749": [
+          "throw",
+          "ArgumentError"
+        ],
+        "is_complex@754": [
+          "haskey"
+        ],
+        "issorted@409": [
+          "All",
+          "only",
+          "index",
+          "_perform_uniqueness_checks",
+          "to_scalar",
+          "length",
+          "ordering"
+        ],
         "issorted@434": [],
         "lt@127": [],
-        "lt@129": [],
+        "lt@129": [
+          "length",
+          "unstable_lt",
+          "col_ordering",
+          "first",
+          "DFPerm",
+          "ord_tail",
+          "tail"
+        ],
         "ord_tail@123": [],
-        "ord_tail@125": [],
+        "ord_tail@125": [
+          "tail"
+        ],
         "order@70": [],
         "ordering@173": [],
-        "ordering@179": [],
+        "ordering@179": [
+          "length",
+          "size",
+          "throw",
+          "ArgumentError",
+          "DFPerm",
+          "ord",
+          "zip"
+        ],
         "ordering@195": [],
         "ordering@202": [],
-        "ordering@211": [],
-        "ordering@247": [],
-        "ordering@289": [],
+        "ordering@211": [
+          "length",
+          "ncol",
+          "depwarn",
+          "push!",
+          "index",
+          "_getcol",
+          "all",
+          "DFPerm"
+        ],
+        "ordering@247": [
+          "length",
+          "throw",
+          "ArgumentError",
+          "only",
+          "push!",
+          "index",
+          "_getcol",
+          "all",
+          "DFPerm"
+        ],
+        "ordering@289": [
+          "fill",
+          "length",
+          "size",
+          "to_array"
+        ],
         "ordering@303": [],
-        "ordering@79": [],
+        "ordering@79": [
+          "pairs",
+          "error",
+          "string",
+          "ord"
+        ],
         "ordering@94": [],
-        "sort!@702": [],
-        "sort!@722": [],
-        "sort@519": [],
-        "sortperm@596": [],
+        "sort!@702": [
+          "All",
+          "index",
+          "ordering",
+          "defalg",
+          "_perform_uniqueness_checks"
+        ],
+        "sort!@722": [
+          "permute!",
+          "_sortperm"
+        ],
+        "sort@519": [
+          "All",
+          "sortperm",
+          "view"
+        ],
+        "sortperm@596": [
+          "All",
+          "index",
+          "ordering",
+          "defalg",
+          "_perform_uniqueness_checks",
+          "_sortperm"
+        ],
         "to_array@290": [],
         "to_array@291": [],
-        "to_array@292": [],
-        "to_scalar@415": [],
+        "to_array@292": [
+          "fill"
+        ],
+        "to_scalar@415": [
+          "only"
+        ],
         "to_scalar@416": [],
-        "unstable_lt@151": []
+        "unstable_lt@151": [
+          "col_ordering",
+          "lt"
+        ]
       },
       "julia/dataframes_jl/abstractdataframe_subset.jl": {
-        "_and@1": [],
+        "_and@1": [
+          "throw",
+          "ArgumentError"
+        ],
         "_and@2": [],
         "_and@3": [],
-        "_and@5": [],
+        "_and@5": [
+          "findfirst",
+          "ismissing",
+          "throw",
+          "ArgumentError"
+        ],
         "_and_long@20": [],
-        "_and_long@22": [],
+        "_and_long@22": [
+          "ismissing",
+          "throw",
+          "ArgumentError"
+        ],
         "_and_long_missing@49": [],
         "_and_long_missing@50": [],
         "_and_long_missing@51": [],
-        "_and_long_missing@53": [],
-        "_and_missing@35": [],
+        "_and_long_missing@53": [
+          "throw",
+          "ArgumentError"
+        ],
+        "_and_missing@35": [
+          "throw",
+          "ArgumentError"
+        ],
         "_and_missing@36": [],
         "_and_missing@37": [],
         "_and_missing@38": [],
-        "_and_missing@40": [],
-        "_get_subset_conditions@109": [],
-        "_preprocess_subset_args@78": [],
+        "_and_missing@40": [
+          "findfirst",
+          "throw",
+          "ArgumentError"
+        ],
+        "_get_subset_conditions@109": [
+          "select",
+          "parent",
+          "ncol",
+          "length",
+          "eachcol",
+          "_and_long_missing",
+          "_and_long",
+          "_and_missing",
+          "_and",
+          "isempty",
+          "eltype",
+          "throw",
+          "ArgumentError"
+        ],
+        "_preprocess_subset_args@78": [
+          "map",
+          "broadcast_pair",
+          "parent",
+          "append!",
+          "names",
+          "push!",
+          "Symbol",
+          "first",
+          "last",
+          "assert_bool_vec",
+          "throw",
+          "ArgumentError",
+          "enumerate"
+        ],
         "assert_bool_vec@62": [],
-        "assert_bool_vec@64": [],
-        "subset!@472": [],
-        "subset!@480": [],
-        "subset@278": [],
-        "subset@290": []
+        "assert_bool_vec@64": [
+          "fun",
+          "throw",
+          "ArgumentError"
+        ],
+        "subset!@472": [
+          "_preprocess_subset_args",
+          "isempty",
+          "_get_subset_conditions",
+          "deleteat!"
+        ],
+        "subset!@480": [
+          "parent",
+          "_preprocess_subset_args",
+          "isempty",
+          "nrow",
+          "minimum",
+          "throw",
+          "ArgumentError",
+          "length",
+          "_get_subset_conditions",
+          "deleteat!",
+          "fill",
+          "sum",
+          "cumsum",
+          "eachindex"
+        ],
+        "subset@278": [
+          "_preprocess_subset_args",
+          "isempty",
+          "axes",
+          "_get_subset_conditions",
+          "view"
+        ],
+        "subset@290": [
+          "parent",
+          "_preprocess_subset_args",
+          "isempty",
+          "nrow",
+          "minimum",
+          "throw",
+          "ArgumentError",
+          "axes",
+          "_get_subset_conditions",
+          "view",
+          "length",
+          "fill",
+          "sum",
+          "cumsum",
+          "eachindex",
+          "GroupedDataFrame",
+          "groupcols",
+          "ReentrantLock"
+        ]
       },
       "julia/dataframes_jl/abstractdataframe_unique.jl": {
-        "allunique@203": [],
+        "allunique@203": [
+          "_try_select_no_copy",
+          "nrow",
+          "row_group_slots!",
+          "ntuple",
+          "ncol",
+          "Val"
+        ],
         "allunique@212": [],
-        "nonunique@156": [],
-        "nonunique@86": [],
+        "nonunique@156": [
+          "_try_select_no_copy",
+          "ncol",
+          "throw",
+          "ArgumentError"
+        ],
+        "nonunique@86": [
+          "throw",
+          "ArgumentError",
+          "nrow",
+          "fill",
+          "ntuple",
+          "ncol",
+          "refpool_and_array",
+          "first",
+          "last",
+          "any",
+          "row_group_slots!",
+          "Val"
+        ],
         "unique!@376": [],
         "unique!@378": [],
         "unique!@380": [],
-        "unique@295": [],
-        "unique@301": []
+        "unique@295": [
+          "nonunique",
+          "view"
+        ],
+        "unique@301": [
+          "nonunique",
+          "view"
+        ]
       },
       "julia/dataframes_jl/dataframe_dataframe.jl": {
-        "DataFrame@193": [],
-        "DataFrame@257": [],
-        "DataFrame@259": [],
-        "DataFrame@267": [],
-        "DataFrame@276": [],
-        "DataFrame@291": [],
-        "DataFrame@312": [],
-        "DataFrame@338": [],
+        "DataFrame@193": [
+          "length",
+          "new",
+          "Index",
+          "throw",
+          "DimensionMismatch",
+          "enumerate",
+          "_names",
+          "nthreads",
+          "eachindex",
+          "_preprocess_column",
+          "firstindex",
+          "_onebased_check_error",
+          "convert"
+        ],
+        "DataFrame@257": [
+          "copy"
+        ],
+        "DataFrame@259": [
+          "Symbol",
+          "Index"
+        ],
+        "DataFrame@267": [
+          "Symbol",
+          "Index"
+        ],
+        "DataFrame@276": [
+          "isempty",
+          "all",
+          "throw",
+          "ArgumentError",
+          "Symbol",
+          "Index"
+        ],
+        "DataFrame@291": [
+          "all",
+          "keys",
+          "collect",
+          "Symbol",
+          "throw",
+          "ArgumentError",
+          "Index",
+          "values",
+          "select!",
+          "sort!",
+          "propertynames",
+          "_copy_all_all_metadata!"
+        ],
+        "DataFrame@312": [
+          "isempty",
+          "Index",
+          "throw",
+          "ArgumentError",
+          "push!"
+        ],
+        "DataFrame@338": [
+          "eltype",
+          "rename!",
+          "collect",
+          "Index",
+          "convert"
+        ],
         "DataFrame@355": [],
         "DataFrame@359": [],
         "DataFrame@365": [],
-        "DataFrame@369": [],
-        "DataFrame@379": [],
+        "DataFrame@369": [
+          "throw",
+          "ArgumentError",
+          "gennames",
+          "length"
+        ],
+        "DataFrame@379": [
+          "getter"
+        ],
         "DataFrame@386": [],
-        "DataFrame@390": [],
+        "DataFrame@390": [
+          "throw",
+          "ArgumentError",
+          "gennames",
+          "size"
+        ],
         "DataFrame@402": [],
         "DataFrame@407": [],
         "DataFrame@412": [],
         "DataFrame@418": [],
-        "_check_consistency@482": [],
-        "_check_consistency@499": [],
-        "_columns@441": [],
-        "_deleteat!@899": [],
-        "_name2symbol@348": [],
+        "_check_consistency@482": [
+          "_columns",
+          "index",
+          "enumerate",
+          "firstindex",
+          "_onebased_check_error",
+          "length",
+          "corrupt_msg"
+        ],
+        "_check_consistency@499": [
+          "parent"
+        ],
+        "_columns@441": [
+          "getfield"
+        ],
+        "_deleteat!@899": [
+          "_columns",
+          "isempty",
+          "_drop_all_nonnote_metadata!",
+          "any",
+          "mightalias",
+          "copy",
+          "nrow",
+          "deleteat!",
+          "length",
+          "findall",
+          "corrupt_msg"
+        ],
+        "_name2symbol@348": [
+          "all",
+          "throw",
+          "ArgumentError",
+          "Symbol"
+        ],
         "_onebased_check_error@443": [],
         "_onebased_check_error@446": [],
-        "_preprocess_column@241": [],
-        "_replace_columns!@1447": [],
-        "_threaded_getindex@565": [],
-        "_try_select_no_copy@1559": [],
+        "_preprocess_column@241": [
+          "collect",
+          "copy",
+          "fill!",
+          "allocatecolumn",
+          "throw",
+          "ArgumentError"
+        ],
+        "_replace_columns!@1447": [
+          "ncol",
+          "nrow",
+          "copy!",
+          "_columns",
+          "_names",
+          "index",
+          "emptycolmetadata!",
+          "colmetadatakeys",
+          "hasproperty",
+          "colmetadata",
+          "colmetadata!",
+          "_drop_all_nonnote_metadata!"
+        ],
+        "_threaded_getindex@565": [
+          "length",
+          "nthreads",
+          "eachindex",
+          "DataFrame"
+        ],
+        "_try_select_no_copy@1559": [
+          "select"
+        ],
         "allcombinations@1468": [],
         "allcombinations@1471": [],
-        "allcombinations@1521": [],
-        "allowmissing!@1259": [],
-        "allowmissing!@1264": [],
-        "allowmissing!@1272": [],
+        "allcombinations@1521": [
+          "first",
+          "throw",
+          "ArgumentError",
+          "map",
+          "last",
+          "fill!",
+          "allocatecolumn",
+          "length",
+          "all",
+          "Int",
+          "prod",
+          "BigInt",
+          "DataFrame",
+          "zip",
+          "divrem",
+          "iszero",
+          "repeat",
+          "size"
+        ],
+        "allowmissing!@1259": [
+          "allowmissing"
+        ],
+        "allowmissing!@1264": [
+          "_drop_all_nonnote_metadata!"
+        ],
+        "allowmissing!@1272": [
+          "length",
+          "size",
+          "throw",
+          "BoundsError",
+          "enumerate",
+          "_drop_all_nonnote_metadata!"
+        ],
         "allowmissing!@1281": [],
         "allowmissing!@1284": [],
-        "copy@807": [],
+        "copy@807": [
+          "DataFrame",
+          "_columns",
+          "index",
+          "getfield",
+          "setfield!",
+          "map!",
+          "values"
+        ],
         "corrupt_msg@475": [],
-        "deleteat!@858": [],
-        "deleteat!@860": [],
-        "deleteat!@866": [],
-        "deleteat!@889": [],
+        "deleteat!@858": [
+          "empty!"
+        ],
+        "deleteat!@860": [
+          "throw",
+          "ArgumentError",
+          "size",
+          "BoundsError"
+        ],
+        "deleteat!@866": [
+          "isempty",
+          "_drop_all_nonnote_metadata!",
+          "size",
+          "throw",
+          "BoundsError",
+          "eltype",
+          "any",
+          "ArgumentError",
+          "all"
+        ],
+        "deleteat!@889": [
+          "length",
+          "size",
+          "throw",
+          "BoundsError"
+        ],
         "deleteat!@896": [],
-        "disallowmissing!@1304": [],
-        "disallowmissing!@1326": [],
-        "disallowmissing!@1335": [],
+        "disallowmissing!@1304": [
+          "eltype",
+          "disallowmissing",
+          "findfirst",
+          "only",
+          "names",
+          "throw",
+          "ArgumentError",
+          "rethrow",
+          "_drop_all_nonnote_metadata!"
+        ],
+        "disallowmissing!@1326": [
+          "_drop_all_nonnote_metadata!"
+        ],
+        "disallowmissing!@1335": [
+          "length",
+          "size",
+          "throw",
+          "BoundsError",
+          "enumerate",
+          "_drop_all_nonnote_metadata!"
+        ],
         "disallowmissing!@1344": [],
         "disallowmissing!@1347": [],
-        "empty!@1034": [],
-        "getindex@508": [],
-        "getindex@522": [],
-        "getindex@532": [],
+        "empty!@1034": [
+          "foreach",
+          "eachcol",
+          "_drop_all_nonnote_metadata!"
+        ],
+        "getindex@508": [
+          "_columns",
+          "axes",
+          "throw",
+          "BoundsError"
+        ],
+        "getindex@522": [
+          "index",
+          "axes",
+          "throw",
+          "BoundsError",
+          "_columns"
+        ],
+        "getindex@532": [
+          "index",
+          "axes",
+          "throw",
+          "BoundsError",
+          "_columns"
+        ],
         "getindex@540": [],
-        "getindex@544": [],
-        "getindex@550": [],
-        "getindex@558": [],
-        "getindex@581": [],
-        "getindex@607": [],
+        "getindex@544": [
+          "index",
+          "copy",
+          "_columns"
+        ],
+        "getindex@550": [
+          "_columns",
+          "axes",
+          "throw",
+          "BoundsError"
+        ],
+        "getindex@558": [
+          "index",
+          "_columns"
+        ],
+        "getindex@581": [
+          "axes",
+          "throw",
+          "BoundsError",
+          "index",
+          "_names",
+          "zip",
+          "Index",
+          "length",
+          "DataFrame",
+          "_columns",
+          "_findall",
+          "_threaded_getindex",
+          "_copy_all_note_metadata!"
+        ],
+        "getindex@607": [
+          "axes",
+          "throw",
+          "BoundsError",
+          "copy",
+          "index",
+          "ncol",
+          "DataFrame",
+          "_columns",
+          "_findall",
+          "_threaded_getindex",
+          "_copy_all_note_metadata!"
+        ],
         "getindex@625": [],
         "getindex@629": [],
         "getindex@633": [],
-        "hcat!@1198": [],
-        "hcat!@1214": [],
-        "hcat!@1221": [],
-        "hcat!@1229": [],
+        "hcat!@1198": [
+          "add_names",
+          "index",
+          "_drop_all_nonnote_metadata!",
+          "_keep_matching_table_note_metadata!",
+          "_copy_col_note_metadata!"
+        ],
+        "hcat!@1214": [
+          "depwarn",
+          "DataFrame"
+        ],
+        "hcat!@1221": [
+          "depwarn",
+          "DataFrame"
+        ],
+        "hcat!@1229": [
+          "_drop_all_nonnote_metadata!"
+        ],
         "hcat!@1234": [],
-        "index@430": [],
-        "insert_single_column!@643": [],
-        "insert_single_entry!@665": [],
-        "keepat!@1002": [],
-        "keepat!@1003": [],
-        "keepat!@973": [],
-        "keepat!@978": [],
-        "keepat!@997": [],
-        "nrow@467": [],
-        "pop!@1112": [],
-        "popat!@1184": [],
-        "popfirst!@1148": [],
-        "repeat!@1390": [],
-        "repeat!@1432": [],
-        "resize!@1067": [],
-        "setindex!@676": [],
-        "setindex!@695": [],
-        "setindex!@705": [],
-        "setindex!@724": [],
-        "setindex!@742": [],
-        "setindex!@759": [],
-        "setindex!@779": [],
+        "index@430": [
+          "getfield"
+        ],
+        "insert_single_column!@643": [
+          "ncol",
+          "nrow",
+          "length",
+          "throw",
+          "ArgumentError",
+          "collect",
+          "firstindex",
+          "_onebased_check_error",
+          "haskey",
+          "index",
+          "_columns",
+          "push!",
+          "Symbol",
+          "_drop_all_nonnote_metadata!"
+        ],
+        "insert_single_entry!@665": [
+          "haskey",
+          "index",
+          "_columns",
+          "_drop_all_nonnote_metadata!",
+          "throw",
+          "ArgumentError"
+        ],
+        "keepat!@1002": [
+          "deleteat!"
+        ],
+        "keepat!@1003": [
+          "deleteat!",
+          "Not"
+        ],
+        "keepat!@973": [
+          "_drop_all_nonnote_metadata!"
+        ],
+        "keepat!@978": [
+          "isempty",
+          "empty!",
+          "eltype",
+          "all",
+          "throw",
+          "ArgumentError",
+          "any",
+          "deleteat!",
+          "Not"
+        ],
+        "keepat!@997": [
+          "throw",
+          "ArgumentError",
+          "deleteat!",
+          "Not"
+        ],
+        "nrow@467": [
+          "ncol",
+          "length",
+          "_columns"
+        ],
+        "pop!@1112": [
+          "popat!",
+          "nrow"
+        ],
+        "popat!@1184": [
+          "throw",
+          "ArgumentError",
+          "NamedTuple",
+          "deleteat!"
+        ],
+        "popfirst!@1148": [
+          "popat!"
+        ],
+        "repeat!@1390": [
+          "throw",
+          "ArgumentError",
+          "_columns",
+          "enumerate",
+          "repeat",
+          "Int",
+          "firstindex",
+          "_onebased_check_error",
+          "_drop_all_nonnote_metadata!"
+        ],
+        "repeat!@1432": [
+          "throw",
+          "ArgumentError",
+          "_columns",
+          "enumerate",
+          "repeat",
+          "firstindex",
+          "_onebased_check_error",
+          "_drop_all_nonnote_metadata!"
+        ],
+        "resize!@1067": [
+          "ncol",
+          "throw",
+          "ArgumentError",
+          "foreach",
+          "eachcol",
+          "_drop_all_nonnote_metadata!"
+        ],
+        "setindex!@676": [
+          "insert_single_column!"
+        ],
+        "setindex!@695": [
+          "insert_single_entry!"
+        ],
+        "setindex!@705": [
+          "index",
+          "length",
+          "throw",
+          "DimensionMismatch",
+          "zip",
+          "_drop_all_nonnote_metadata!"
+        ],
+        "setindex!@724": [
+          "index",
+          "copy",
+          "_drop_all_nonnote_metadata!"
+        ],
+        "setindex!@742": [
+          "index",
+          "view",
+          "_names",
+          "throw",
+          "ArgumentError",
+          "enumerate",
+          "_drop_all_nonnote_metadata!"
+        ],
+        "setindex!@759": [
+          "index",
+          "view",
+          "_names",
+          "throw",
+          "ArgumentError",
+          "enumerate"
+        ],
+        "setindex!@779": [
+          "index",
+          "size",
+          "length",
+          "throw",
+          "DimensionMismatch",
+          "enumerate",
+          "view"
+        ],
         "setproperty!@683": [],
         "setproperty!@685": [],
         "setproperty!@687": [],
         "setproperty!@690": []
       },
       "julia/dataframes_jl/dataframe_insertion.jl": {
-        "_append_or_prepend!@239": [],
-        "_dfr_row_inserter!@846": [],
-        "_row_inserter!@752": [],
-        "_row_inserter!@909": [],
-        "append!@106": [],
+        "_append_or_prepend!@239": [
+          "throw",
+          "ArgumentError",
+          "_drop_all_nonnote_metadata!",
+          "ncol",
+          "pairs",
+          "eachcol",
+          "copy",
+          "_copy_col_note_metadata!",
+          "_names",
+          "symdiff",
+          "isempty",
+          "findall",
+          "join",
+          "setdiff",
+          "nrow",
+          "enumerate",
+          "hasproperty",
+          "eltype",
+          "promote_type",
+          "append!",
+          "prepend!",
+          "similar",
+          "firstindex",
+          "_onebased_check_error",
+          "copyto!",
+          "_columns",
+          "resize!",
+          "repeated",
+          "length",
+          "deleteat!",
+          "rethrow"
+        ],
+        "_dfr_row_inserter!@846": [
+          "throw",
+          "ArgumentError",
+          "join",
+          "nrow",
+          "parent",
+          "index",
+          "row",
+          "enumerate",
+          "_columns",
+          "length",
+          "pop!",
+          "popfirst!",
+          "deleteat!",
+          "_names",
+          "AssertionError",
+          "pushhelper!",
+          "pushfirsthelper!",
+          "inserthelper!",
+          "_drop_all_nonnote_metadata!",
+          "_row_inserter!"
+        ],
+        "_row_inserter!@752": [
+          "throw",
+          "ArgumentError",
+          "size",
+          "length",
+          "DimensionMismatch",
+          "enumerate",
+          "zip",
+          "_columns",
+          "eltype",
+          "promote_type",
+          "push!",
+          "pushfirst!",
+          "insert!",
+          "allocatecolumn",
+          "firstindex",
+          "_onebased_check_error",
+          "copyto!",
+          "pop!",
+          "popfirst!",
+          "deleteat!",
+          "rethrow",
+          "_drop_all_nonnote_metadata!"
+        ],
+        "_row_inserter!@909": [
+          "throw",
+          "ArgumentError",
+          "join",
+          "nrow",
+          "ncol",
+          "pairs",
+          "setproperty!",
+          "fill!",
+          "allocatecolumn",
+          "_drop_all_nonnote_metadata!",
+          "keytype",
+          "all",
+          "keys",
+          "Symbol",
+          "values",
+          "enumerate",
+          "_names",
+          "_columns",
+          "length",
+          "pop!",
+          "popfirst!",
+          "deleteat!",
+          "AssertionError",
+          "get",
+          "eltype",
+          "promote_type",
+          "push!",
+          "pushfirst!",
+          "insert!",
+          "rethrow",
+          "similar",
+          "firstindex",
+          "_onebased_check_error",
+          "copyto!",
+          "setdiff",
+          "any",
+          "zip",
+          "columnindex"
+        ],
+        "append!@106": [
+          "throw",
+          "ArgumentError",
+          "foldl",
+          "collect"
+        ],
         "append!@93": [],
-        "append!@97": [],
-        "insert!@739": [],
-        "insert!@829": [],
-        "insert!@899": [],
+        "append!@97": [
+          "throw",
+          "ArgumentError",
+          "DataFrame"
+        ],
+        "insert!@739": [
+          "throw",
+          "ArgumentError",
+          "nrow",
+          "_row_inserter!"
+        ],
+        "insert!@829": [
+          "throw",
+          "ArgumentError",
+          "nrow",
+          "_dfr_row_inserter!"
+        ],
+        "insert!@899": [
+          "throw",
+          "ArgumentError",
+          "nrow",
+          "_row_inserter!"
+        ],
         "inserthelper!@843": [],
         "prepend!@214": [],
-        "prepend!@218": [],
-        "prepend!@227": [],
-        "push!@1103": [],
-        "push!@538": [],
+        "prepend!@218": [
+          "throw",
+          "ArgumentError",
+          "DataFrame"
+        ],
+        "prepend!@227": [
+          "throw",
+          "ArgumentError",
+          "foldr",
+          "collect"
+        ],
+        "push!@1103": [
+          "throw",
+          "ArgumentError",
+          "count",
+          "length",
+          "foldl"
+        ],
+        "push!@538": [
+          "throw",
+          "ArgumentError",
+          "_row_inserter!"
+        ],
         "push!@819": [],
         "push!@887": [],
-        "pushfirst!@1120": [],
-        "pushfirst!@643": [],
+        "pushfirst!@1120": [
+          "throw",
+          "ArgumentError",
+          "count",
+          "length",
+          "foldr"
+        ],
+        "pushfirst!@643": [
+          "throw",
+          "ArgumentError",
+          "_row_inserter!"
+        ],
         "pushfirst!@824": [],
         "pushfirst!@893": [],
         "pushfirsthelper!@840": [],
         "pushhelper!@837": []
       },
       "julia/dataframes_jl/dataframerow_dataframerow.jl": {
-        "Array@410": [],
+        "Array@410": [
+          "Vector"
+        ],
         "Array@411": [],
-        "Base@458": [],
-        "Base@468": [],
-        "DataFrame@491": [],
-        "DataFrameRow@101": [],
+        "Base@458": [
+          "_equal_names",
+          "all",
+          "zip"
+        ],
+        "Base@468": [
+          "length",
+          "throw",
+          "ArgumentError",
+          "findfirst",
+          "_getnames",
+          "zip",
+          "ismissing"
+        ],
+        "DataFrame@491": [
+          "throw",
+          "ArgumentError",
+          "parentindices",
+          "parent"
+        ],
+        "DataFrameRow@101": [
+          "axes",
+          "throw",
+          "BoundsError",
+          "index",
+          "SubIndex",
+          "parent",
+          "parentcols",
+          "rows"
+        ],
         "DataFrameRow@113": [],
         "DataFrameRow@116": [],
-        "DataFrameRow@91": [],
+        "DataFrameRow@91": [
+          "axes",
+          "throw",
+          "BoundsError",
+          "SubIndex",
+          "index"
+        ],
         "DataFrameRow@98": [],
-        "IteratorEltype@400": [],
-        "NamedTuple@424": [],
-        "Vector@402": [],
+        "IteratorEltype@400": [
+          "EltypeUnknown"
+        ],
+        "NamedTuple@424": [
+          "Tuple",
+          "_names",
+          "ntuple",
+          "length",
+          "parentcols",
+          "index",
+          "_columns",
+          "parent",
+          "eltype"
+        ],
+        "Vector@402": [
+          "parent",
+          "reduce",
+          "eltype",
+          "parentcols",
+          "index"
+        ],
         "Vector@407": [],
-        "_names@280": [],
-        "axes@389": [],
+        "_names@280": [
+          "view",
+          "parent",
+          "parentcols",
+          "index"
+        ],
+        "axes@389": [
+          "OneTo",
+          "size"
+        ],
         "broadcastable@421": [],
-        "convert@443": [],
-        "copy@441": [],
+        "convert@443": [
+          "NamedTuple"
+        ],
+        "copy@441": [
+          "NamedTuple"
+        ],
         "firstindex@386": [],
         "get@417": [],
         "get@419": [],
         "getindex@207": [],
         "getindex@210": [],
         "getindex@212": [],
-        "getindex@215": [],
+        "getindex@215": [
+          "DataFrameRow",
+          "parent",
+          "row",
+          "parentcols",
+          "index",
+          "rownumber"
+        ],
         "getindex@225": [],
         "getproperty@302": [],
         "getproperty@303": [],
-        "hash@452": [],
+        "hash@452": [
+          "_nt_like_hash"
+        ],
         "haskey@282": [],
         "haskey@284": [],
-        "haskey@286": [],
-        "haskey@288": [],
-        "haskey@299": [],
-        "hasproperty@306": [],
-        "hasproperty@307": [],
-        "index@265": [],
+        "haskey@286": [
+          "size"
+        ],
+        "haskey@288": [
+          "hasproperty",
+          "parent",
+          "index",
+          "length",
+          "lazyremap!",
+          "checkbounds"
+        ],
+        "haskey@299": [
+          "Symbol"
+        ],
+        "hasproperty@306": [
+          "haskey",
+          "index"
+        ],
+        "hasproperty@307": [
+          "haskey",
+          "index"
+        ],
+        "index@265": [
+          "getfield"
+        ],
         "iterate@391": [],
-        "iterate@393": [],
-        "keys@413": [],
-        "lastindex@387": [],
-        "length@375": [],
-        "map@416": [],
-        "merge@445": [],
-        "merge@446": [],
-        "merge@447": [],
-        "merge@448": [],
-        "merge@449": [],
-        "merge@450": [],
-        "names@267": [],
-        "names@269": [],
+        "iterate@393": [
+          "length"
+        ],
+        "keys@413": [
+          "propertynames"
+        ],
+        "lastindex@387": [
+          "length"
+        ],
+        "length@375": [
+          "size"
+        ],
+        "map@416": [
+          "copy"
+        ],
+        "merge@445": [
+          "NamedTuple"
+        ],
+        "merge@446": [
+          "NamedTuple"
+        ],
+        "merge@447": [
+          "NamedTuple"
+        ],
+        "merge@448": [
+          "NamedTuple"
+        ],
+        "merge@449": [
+          "NamedTuple"
+        ],
+        "merge@450": [
+          "NamedTuple"
+        ],
+        "names@267": [
+          "index"
+        ],
+        "names@269": [
+          "_names",
+          "index",
+          "string"
+        ],
         "names@276": [],
-        "names@278": [],
+        "names@278": [
+          "filter!"
+        ],
         "ndims@383": [],
         "ndims@384": [],
-        "parent@196": [],
-        "parentindices@197": [],
-        "propertynames@310": [],
-        "row@119": [],
-        "rownumber@194": [],
-        "setindex!@228": [],
+        "parent@196": [
+          "getfield"
+        ],
+        "parentindices@197": [
+          "row",
+          "parentcols",
+          "index"
+        ],
+        "propertynames@310": [
+          "copy",
+          "_names"
+        ],
+        "row@119": [
+          "getfield"
+        ],
+        "rownumber@194": [
+          "getfield"
+        ],
+        "setindex!@228": [
+          "index",
+          "length",
+          "throw",
+          "DimensionMismatch",
+          "keytype",
+          "all",
+          "keys",
+          "Symbol",
+          "values",
+          "view",
+          "_names",
+          "ArgumentError",
+          "zip",
+          "findall",
+          "collect",
+          "pairs",
+          "_drop_all_nonnote_metadata!"
+        ],
         "setindex!@262": [],
         "setproperty!@304": [],
         "setproperty!@305": [],
-        "size@352": [],
+        "size@352": [
+          "length",
+          "index"
+        ],
         "size@353": [],
         "summary@199": [],
-        "summary@201": [],
+        "summary@201": [
+          "print"
+        ],
         "values@414": [],
         "view@203": [],
         "view@312": [],
-        "view@315": [],
+        "view@315": [
+          "DataFrameRow",
+          "parent",
+          "row",
+          "parentcols",
+          "index",
+          "rownumber"
+        ],
         "view@325": []
       },
       "julia/dataframes_jl/dataframerow_show.jl": {
-        "show@1": [],
+        "show@1": [
+          "_verify_kwargs_for_text",
+          "parentindices",
+          "_show",
+          "view",
+          "parent"
+        ],
         "show@16": [],
         "show@25": [],
-        "show@34": [],
-        "show@41": [],
-        "show@46": [],
-        "show@51": []
+        "show@34": [
+          "_verify_kwargs_for_html",
+          "parentindices",
+          "_show",
+          "view",
+          "parent"
+        ],
+        "show@41": [
+          "parentindices",
+          "_show",
+          "view",
+          "parent"
+        ],
+        "show@46": [
+          "parentindices",
+          "view",
+          "parent"
+        ],
+        "show@51": [
+          "parentindices",
+          "view",
+          "parent"
+        ]
       },
       "julia/dataframes_jl/groupeddataframe_callprocessing.jl": {
-        "do_call@103": [],
-        "do_call@110": [],
-        "do_call@117": [],
-        "do_call@125": [],
-        "do_call@132": [],
-        "do_call@143": [],
-        "do_call@86": [],
-        "do_call@96": [],
+        "do_call@103": [
+          "view",
+          "f"
+        ],
+        "do_call@110": [
+          "view",
+          "f"
+        ],
+        "do_call@117": [
+          "view",
+          "f"
+        ],
+        "do_call@125": [
+          "view",
+          "f",
+          "map"
+        ],
+        "do_call@132": [
+          "isempty",
+          "fun",
+          "NamedTuple",
+          "view",
+          "f",
+          "map"
+        ],
+        "do_call@143": [
+          "view",
+          "f",
+          "parent"
+        ],
+        "do_call@86": [
+          "fun",
+          "f"
+        ],
+        "do_call@96": [
+          "view",
+          "f"
+        ],
         "firstcoltype@6": [],
         "wrap@11": [],
         "wrap@12": [],
         "wrap@13": [],
         "wrap@14": [],
-        "wrap@15": [],
+        "wrap@15": [
+          "length",
+          "throw",
+          "DimensionMismatch"
+        ],
         "wrap@25": [],
         "wrap@27": [],
-        "wrap_row@48": [],
-        "wrap_row@49": [],
-        "wrap_row@51": [],
-        "wrap_row@52": [],
-        "wrap_row@54": [],
-        "wrap_row@56": [],
+        "wrap_row@48": [
+          "throw",
+          "ArgumentError"
+        ],
+        "wrap_row@49": [
+          "wrap"
+        ],
+        "wrap_row@51": [
+          "throw",
+          "ArgumentError"
+        ],
+        "wrap_row@52": [
+          "wrap"
+        ],
+        "wrap_row@54": [
+          "wrap"
+        ],
+        "wrap_row@56": [
+          "throw",
+          "ArgumentError"
+        ],
         "wrap_row@58": [],
         "wrap_row@60": [],
         "wrap_row@64": [],
         "wrap_row@67": [],
-        "wrap_row@71": [],
-        "wrap_row@73": [],
+        "wrap_row@71": [
+          "throw",
+          "ArgumentError"
+        ],
+        "wrap_row@73": [
+          "any",
+          "throw",
+          "ArgumentError"
+        ],
         "wrap_table@35": [],
         "wrap_table@37": [],
         "wrap_table@39": [],
         "wrap_table@42": [],
-        "wrap_table@45": [],
-        "wrap_table@46": []
+        "wrap_table@45": [
+          "wrap"
+        ],
+        "wrap_table@46": [
+          "throw",
+          "ArgumentError"
+        ]
       },
       "julia/dataframes_jl/groupeddataframe_complextransforms.jl": {
-        "_combine_multicol@8": [],
-        "_combine_rows_with_first!@244": [],
-        "_combine_rows_with_first_task!@126": [],
-        "_combine_tables_with_first!@357": [],
-        "_combine_with_first@24": [],
+        "_combine_multicol@8": [
+          "only",
+          "length",
+          "fillfirst!",
+          "_combine_with_first",
+          "wrap"
+        ],
+        "_combine_rows_with_first!@244": [
+          "length",
+          "fill_row!",
+          "isthreadsafe",
+          "max",
+          "cld",
+          "nthreads",
+          "partition",
+          "ReentrantLock",
+          "fill",
+          "enumerate",
+          "_combine_rows_with_first_task!",
+          "first",
+          "last",
+          "firstcoltype",
+          "wait",
+          "throw",
+          "fetch",
+          "copyto!"
+        ],
+        "_combine_rows_with_first_task!@126": [
+          "wrap_row",
+          "do_call",
+          "fill_row!",
+          "ntuple",
+          "length",
+          "eltype",
+          "promote_type",
+          "allocatecolumn",
+          "copyto!"
+        ],
+        "_combine_tables_with_first!@357": [
+          "length",
+          "_ncol",
+          "append_rows!",
+          "append_const!",
+          "_nrow",
+          "wrap_table",
+          "do_call",
+          "isempty",
+          "tuple",
+          "propertynames",
+          "eltype",
+          "eachcol",
+          "map",
+          "ntuple",
+          "allocatecolumn",
+          "promote_type",
+          "copyto!"
+        ],
+        "_combine_with_first@24": [
+          "length",
+          "eltype",
+          "eachcol",
+          "map",
+          "parent",
+          "parentcols",
+          "index",
+          "getcolumn",
+          "columnnames",
+          "wrap_row",
+          "firstcoltype",
+          "any",
+          "throw",
+          "ArgumentError"
+        ],
         "_get_col@335": [],
         "_get_col@336": [],
-        "_names_match@96": [],
-        "_ncol@4": [],
-        "_ncol@5": [],
-        "_ncol@6": [],
-        "_nrow@1": [],
+        "_names_match@96": [
+          "_getnames",
+          "length",
+          "zip"
+        ],
+        "_ncol@4": [
+          "ncol"
+        ],
+        "_ncol@5": [
+          "length"
+        ],
+        "_ncol@6": [
+          "length",
+          "columnnames"
+        ],
+        "_nrow@1": [
+          "nrow"
+        ],
         "_nrow@2": [],
-        "append_const!@415": [],
-        "append_rows!@338": [],
-        "do_append!@330": [],
-        "fill_row!@105": [],
-        "isthreadsafe@214": [],
+        "append_const!@415": [
+          "length",
+          "resize!"
+        ],
+        "append_rows!@338": [
+          "throw",
+          "ArgumentError",
+          "_get_col",
+          "eltype",
+          "promote_type"
+        ],
+        "do_append!@330": [
+          "append!"
+        ],
+        "fill_row!@105": [
+          "throw",
+          "ArgumentError",
+          "getcolumn",
+          "eltype",
+          "promote_type"
+        ],
+        "isthreadsafe@214": [
+          "any",
+          "eltype",
+          "nameof",
+          "parentmodule",
+          "levels"
+        ],
         "isthreadsafe@240": [],
         "isthreadsafe@242": []
       },
@@ -123276,435 +125163,1982 @@
         "check_aggregate@58": [],
         "check_aggregate@60": [],
         "check_aggregate@62": [],
-        "check_aggregate@64": [],
-        "copyto_widen!@138": [],
-        "groupreduce!@152": [],
-        "groupreduce!@178": [],
+        "check_aggregate@64": [
+          "Aggregate"
+        ],
+        "copyto_widen!@138": [
+          "eachindex",
+          "promote_type",
+          "allocatecolumn",
+          "length"
+        ],
+        "groupreduce!@152": [
+          "safepoint",
+          "condf",
+          "eltype",
+          "f",
+          "op"
+        ],
+        "groupreduce!@178": [
+          "length",
+          "zeros",
+          "nthreads",
+          "typemax",
+          "partition",
+          "eachindex",
+          "eltype",
+          "throw",
+          "ErrorException",
+          "initf",
+          "nonmissingtype",
+          "adjust",
+          "any",
+          "ArgumentError",
+          "nameof",
+          "parentmodule",
+          "copy",
+          "isconcretetype",
+          "copyto_widen!",
+          "allocatecolumn",
+          "first"
+        ],
         "groupreduce@230": [],
         "groupreduce@235": [],
-        "groupreduce_init@112": [],
-        "groupreduce_init@69": [],
+        "groupreduce_init@112": [
+          "isnothing",
+          "nonmissingtype",
+          "similar",
+          "length",
+          "nameof",
+          "parentmodule",
+          "isconcretetype",
+          "hasmethod",
+          "fill!",
+          "fillfirst!"
+        ],
+        "groupreduce_init@69": [
+          "promote_union",
+          "throw",
+          "ErrorException",
+          "nonmissingtype",
+          "isconcretetype",
+          "applicable",
+          "initf",
+          "op",
+          "float",
+          "adjust",
+          "allocatecolumn",
+          "length",
+          "fill!"
+        ],
         "isagg@292": []
       },
       "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": {
-        "Array@752": [],
+        "Array@752": [
+          "Vector"
+        ],
         "Array@753": [],
-        "Base@336": [],
-        "Base@700": [],
-        "Base@712": [],
-        "DataFrame@352": [],
-        "Dict@755": [],
-        "IndexStyle@572": [],
-        "IndexStyle@573": [],
-        "IndexStyle@775": [],
-        "IteratorEltype@666": [],
-        "NamedTuple@735": [],
+        "Base@336": [
+          "length",
+          "all",
+          "zip"
+        ],
+        "Base@700": [
+          "_equal_names",
+          "all",
+          "zip"
+        ],
+        "Base@712": [
+          "length",
+          "throw",
+          "ArgumentError",
+          "findfirst",
+          "_getnames",
+          "zip",
+          "ismissing"
+        ],
+        "DataFrame@352": [
+          "throw",
+          "ArgumentError",
+          "length",
+          "similar",
+          "parent",
+          "zip",
+          "copyto!",
+          "resize!",
+          "Not"
+        ],
+        "Dict@755": [
+          "pairs"
+        ],
+        "IndexStyle@572": [
+          "IndexLinear"
+        ],
+        "IndexStyle@573": [
+          "IndexLinear"
+        ],
+        "IndexStyle@775": [
+          "IndexLinear"
+        ],
+        "IteratorEltype@666": [
+          "EltypeUnknown"
+        ],
+        "NamedTuple@735": [
+          "Tuple",
+          "parent",
+          "N",
+          "_groupvalues",
+          "getfield"
+        ],
         "Vector@749": [],
         "Vector@750": [],
-        "_dict_to_tuple@819": [],
-        "_dict_to_tuple@827": [],
-        "_filter_helper_gdf@1218": [],
-        "_filter_helper_gdf_astable@1244": [],
+        "_dict_to_tuple@819": [
+          "length",
+          "throw",
+          "KeyError",
+          "ntuple",
+          "String"
+        ],
+        "_dict_to_tuple@827": [
+          "length",
+          "throw",
+          "KeyError",
+          "ntuple"
+        ],
+        "_filter_helper_gdf@1218": [
+          "map",
+          "view",
+          "length",
+          "throw",
+          "ArgumentError",
+          "f",
+          "mapper"
+        ],
+        "_filter_helper_gdf_astable@1244": [
+          "map",
+          "view",
+          "f",
+          "mapper"
+        ],
         "_groupvalues@524": [],
         "_groupvalues@528": [],
         "_groupvalues@530": [],
-        "_groupvar_idx@517": [],
-        "_names@350": [],
-        "axes@557": [],
-        "axes@653": [],
+        "_groupvar_idx@517": [
+          "findfirst",
+          "throw",
+          "ArgumentError"
+        ],
+        "_names@350": [
+          "parent"
+        ],
+        "axes@557": [
+          "OneTo",
+          "size"
+        ],
+        "axes@653": [
+          "OneTo",
+          "size"
+        ],
         "broadcastable@326": [],
         "broadcastable@757": [],
-        "convert@747": [],
-        "copy@745": [],
+        "convert@747": [
+          "NamedTuple"
+        ],
+        "copy@745": [
+          "NamedTuple"
+        ],
         "corrupt_msg@290": [],
-        "filter@1181": [],
-        "filter@1186": [],
-        "filter@1193": [],
-        "filter@1199": [],
-        "filter@1205": [],
-        "filter@1211": [],
-        "filter@1232": [],
+        "filter@1181": [
+          "f",
+          "DataFrame"
+        ],
+        "filter@1186": [
+          "_filter_helper_gdf",
+          "parent",
+          "DataFrame"
+        ],
+        "filter@1193": [
+          "index",
+          "parent",
+          "DataFrame"
+        ],
+        "filter@1199": [
+          "index",
+          "parent",
+          "DataFrame"
+        ],
+        "filter@1205": [
+          "index",
+          "parent",
+          "DataFrame"
+        ],
+        "filter@1211": [
+          "_filter_helper_gdf",
+          "parent",
+          "DataFrame"
+        ],
+        "filter@1232": [
+          "index",
+          "parent",
+          "select",
+          "ncol",
+          "throw",
+          "ArgumentError",
+          "_filter_helper_gdf_astable",
+          "columntable",
+          "DataFrame"
+        ],
         "first@559": [],
-        "first@560": [],
+        "first@560": [
+          "throw",
+          "ArgumentError"
+        ],
         "firstindex@554": [],
         "firstindex@650": [],
-        "genkeymap@276": [],
+        "genkeymap@276": [
+          "sizehint!",
+          "length",
+          "enumerate",
+          "getindex"
+        ],
         "get@1106": [],
         "getindex@577": [],
-        "getindex@581": [],
+        "getindex@581": [
+          "throw",
+          "ArgumentError",
+          "zeros",
+          "length",
+          "eachindex",
+          "GroupedDataFrame",
+          "copy",
+          "ReentrantLock"
+        ],
         "getindex@600": [],
         "getindex@669": [],
-        "getindex@672": [],
-        "getindex@680": [],
-        "getindex@789": [],
-        "getproperty@298": [],
-        "getproperty@682": [],
-        "getproperty@690": [],
-        "groupby@218": [],
-        "groupcols@498": [],
-        "groupindices@431": [],
+        "getindex@672": [
+          "_groupvalues",
+          "parent",
+          "getfield",
+          "throw",
+          "KeyError"
+        ],
+        "getindex@680": [
+          "Symbol"
+        ],
+        "getindex@789": [
+          "length",
+          "throw",
+          "ArgumentError",
+          "to_indices"
+        ],
+        "getproperty@298": [
+          "length",
+          "getfield",
+          "nrow",
+          "corrupt_msg",
+          "lock",
+          "compute_indices",
+          "genkeymap",
+          "ntuple",
+          "parent"
+        ],
+        "getproperty@682": [
+          "throw",
+          "ArgumentError"
+        ],
+        "getproperty@690": [
+          "Symbol"
+        ],
+        "groupby@218": [
+          "_check_consistency",
+          "any",
+          "isnothing",
+          "NamedTuple",
+          "throw",
+          "ArgumentError"
+        ],
+        "groupcols@498": [
+          "issubset",
+          "_names",
+          "parent",
+          "throw",
+          "ErrorException",
+          "copy"
+        ],
+        "groupindices@431": [
+          "replace"
+        ],
         "groupindices@432": [],
-        "hash@692": [],
+        "hash@692": [
+          "_nt_like_hash"
+        ],
         "haskey@1017": [],
-        "haskey@1020": [],
-        "haskey@1033": [],
-        "haskey@1041": [],
+        "haskey@1020": [
+          "parent",
+          "getfield",
+          "length",
+          "throw",
+          "BoundsError",
+          "ArgumentError"
+        ],
+        "haskey@1033": [
+          "length",
+          "throw",
+          "ArgumentError"
+        ],
+        "haskey@1041": [
+          "length",
+          "any",
+          "zip",
+          "throw",
+          "ArgumentError",
+          "Tuple"
+        ],
         "haskey@1049": [],
         "haskey@1052": [],
         "haskey@660": [],
-        "haskey@662": [],
-        "haskey@663": [],
-        "haskey@664": [],
+        "haskey@662": [
+          "parent"
+        ],
+        "haskey@663": [
+          "Symbol"
+        ],
+        "haskey@664": [
+          "length"
+        ],
         "in@1013": [],
-        "isequal@342": [],
-        "iterate@540": [],
+        "isequal@342": [
+          "length",
+          "all",
+          "zip"
+        ],
+        "iterate@540": [
+          "length",
+          "view"
+        ],
         "iterate@667": [],
-        "keys@1011": [],
-        "keys@574": [],
-        "keys@658": [],
+        "keys@1011": [
+          "GroupKeys"
+        ],
+        "keys@574": [
+          "OneTo",
+          "length"
+        ],
+        "keys@658": [
+          "propertynames"
+        ],
         "last@565": [],
-        "last@566": [],
+        "last@566": [
+          "throw",
+          "ArgumentError",
+          "max"
+        ],
         "lastindex@555": [],
-        "lastindex@651": [],
+        "lastindex@651": [
+          "length"
+        ],
         "length@538": [],
-        "length@642": [],
+        "length@642": [
+          "parent"
+        ],
         "map@1255": [],
-        "mapper@1220": [],
-        "mapper@1247": [],
-        "names@348": [],
-        "names@349": [],
-        "names@655": [],
+        "mapper@1220": [
+          "map",
+          "view"
+        ],
+        "mapper@1247": [
+          "map",
+          "view"
+        ],
+        "names@348": [
+          "parent"
+        ],
+        "names@349": [
+          "parent"
+        ],
+        "names@655": [
+          "string",
+          "parent"
+        ],
         "ndims@551": [],
         "ndims@552": [],
         "ndims@647": [],
         "ndims@648": [],
-        "parent@334": [],
-        "parent@641": [],
+        "parent@334": [
+          "getfield"
+        ],
+        "parent@641": [
+          "getfield"
+        ],
         "parent@772": [],
-        "propertynames@657": [],
+        "propertynames@657": [
+          "copy",
+          "parent"
+        ],
         "proprow@488": [],
-        "show@636": [],
-        "size@548": [],
+        "show@636": [
+          "print",
+          "NamedTuple"
+        ],
+        "size@548": [
+          "length"
+        ],
         "size@549": [],
-        "size@644": [],
+        "size@644": [
+          "length"
+        ],
         "size@645": [],
-        "size@774": [],
-        "to_index@804": [],
+        "size@774": [
+          "length",
+          "parent"
+        ],
+        "to_index@804": [
+          "parent",
+          "getfield",
+          "throw",
+          "ErrorException"
+        ],
         "to_index@810": [],
-        "to_index@812": [],
+        "to_index@812": [
+          "length",
+          "any",
+          "zip",
+          "throw",
+          "KeyError",
+          "Tuple"
+        ],
         "to_index@835": [],
-        "to_index@839": [],
+        "to_index@839": [
+          "isconcretetype",
+          "isempty",
+          "throw",
+          "ArgumentError"
+        ],
         "to_indices@800": [],
-        "to_indices@889": [],
-        "to_indices@898": [],
-        "to_indices@906": [],
+        "to_indices@889": [
+          "OneTo",
+          "length",
+          "Not"
+        ],
+        "to_indices@898": [
+          "length",
+          "throw",
+          "BoundsError",
+          "findall"
+        ],
+        "to_indices@906": [
+          "length",
+          "throw",
+          "BoundsError",
+          "findall"
+        ],
         "to_indices@916": [],
         "to_indices@919": [],
         "to_indices@922": [],
-        "valuecols@509": [],
-        "values@665": []
+        "valuecols@509": [
+          "issubset",
+          "_names",
+          "parent",
+          "throw",
+          "ErrorException",
+          "setdiff"
+        ],
+        "values@665": [
+          "Tuple",
+          "_groupvalues",
+          "parent",
+          "getfield"
+        ]
       },
       "julia/dataframes_jl/groupeddataframe_show.jl": {
         "show@115": [],
-        "show@129": [],
-        "show@154": [],
-        "show@189": [],
-        "show@197": [],
-        "show_[Truncated]@9": [],
-        "summary@1": []
+        "show@129": [
+          "_verify_kwargs_for_html",
+          "length",
+          "html_escape",
+          "join",
+          "string",
+          "groupcols",
+          "write",
+          "size",
+          "repr",
+          "MIME",
+          "first",
+          "_show",
+          "latex_escape",
+          "printtable"
+        ],
+        "show@154": [
+          "length",
+          "join",
+          "latex_escape",
+          "string",
+          "groupcols",
+          "write",
+          "size",
+          "repr",
+          "MIME",
+          "first",
+          "printtable"
+        ],
+        "show@189": [
+          "printtable"
+        ],
+        "show@197": [
+          "printtable"
+        ],
+        "show_[Truncated]@9": [
+          "_verify_kwargs_for_text",
+          "length",
+          "summary",
+          "size",
+          "string",
+          "repr",
+          "MIME",
+          "print",
+          "join",
+          "println",
+          "show",
+          "displaysize",
+          "max",
+          "_verify_kwargs_for_html",
+          "html_escape",
+          "groupcols",
+          "write",
+          "first",
+          "_show",
+          "latex_escape",
+          "printtable"
+        ],
+        "summary@1": [
+          "length",
+          "print",
+          "join",
+          "groupcols"
+        ]
       },
       "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": {
-        "_agg2idx_map_helper@200": [],
-        "_combine@669": [],
-        "_combine_prepare@26": [],
-        "_combine_prepare_norm@56": [],
-        "_combine_process_agg@224": [],
-        "_combine_process_callable@371": [],
-        "_combine_process_groupindices@257": [],
-        "_combine_process_noop@332": [],
-        "_combine_process_pair@611": [],
-        "_combine_process_pair_astable@512": [],
-        "_combine_process_pair_symbol@424": [],
-        "_combine_process_proprow@286": [],
-        "_dealias_dataframe!@871": [],
-        "combine@844": [],
+        "_agg2idx_map_helper@200": [
+          "fill",
+          "length",
+          "enumerate"
+        ],
+        "_combine@669": [
+          "isempty",
+          "nrow",
+          "parent",
+          "minimum",
+          "throw",
+          "ArgumentError",
+          "DataFrame",
+          "prepare_idx_keeprows"
+        ],
+        "_combine_prepare@26": [
+          "isempty",
+          "throw",
+          "ArgumentError",
+          "push!",
+          "append!",
+          "_combine_prepare_norm"
+        ],
+        "_combine_prepare_norm@56": [
+          "any",
+          "first",
+          "findfirst",
+          "throw",
+          "ArgumentError",
+          "normalize_selection",
+          "index",
+          "parent",
+          "make_pair_concrete",
+          "push!",
+          "_names",
+          "_combine",
+          "_copy_table_note_metadata!",
+          "ncol",
+          "length",
+          "enumerate",
+          "_copy_col_note_metadata!",
+          "groupcols",
+          "hasproperty",
+          "view",
+          "select",
+          "Not",
+          "intersect",
+          "hcat!",
+          "similar",
+          "nrow",
+          "GroupedDataFrame",
+          "copy",
+          "ReentrantLock",
+          "getfield",
+          "gen_groups"
+        ],
+        "_combine_process_agg@224": [
+          "isagg",
+          "last",
+          "first",
+          "check_aggregate",
+          "agg",
+          "haskey",
+          "throw",
+          "ArgumentError",
+          "TransformationResult",
+          "columnindex",
+          "push!",
+          "length"
+        ],
+        "_combine_process_callable@371": [
+          "only",
+          "length",
+          "cs_i",
+          "similar",
+          "_combine_multicol",
+          "fillfirst!",
+          "eachindex",
+          "haskey",
+          "throw",
+          "ArgumentError",
+          "TransformationResult",
+          "push!"
+        ],
+        "_combine_process_groupindices@257": [
+          "first",
+          "isempty",
+          "last",
+          "haskey",
+          "throw",
+          "ArgumentError",
+          "TransformationResult",
+          "push!",
+          "length"
+        ],
+        "_combine_process_noop@332": [
+          "first",
+          "last",
+          "length",
+          "throw",
+          "ArgumentError",
+          "haskey",
+          "TransformationResult",
+          "copy",
+          "only",
+          "push!"
+        ],
+        "_combine_process_pair@611": [
+          "columntable",
+          "select",
+          "ntuple",
+          "length",
+          "do_call",
+          "_combine_process_pair_symbol",
+          "_combine_process_pair_astable",
+          "throw",
+          "ArgumentError"
+        ],
+        "_combine_process_pair_astable@512": [
+          "only",
+          "_combine_with_first",
+          "wrap",
+          "length",
+          "isempty",
+          "keys",
+          "expand_res_astable",
+          "columntable",
+          "oldfun",
+          "_combine_multicol",
+          "fillfirst!",
+          "throw",
+          "ArgumentError",
+          "eachindex",
+          "haskey",
+          "TransformationResult",
+          "push!"
+        ],
+        "_combine_process_pair_symbol@424": [
+          "only",
+          "throw",
+          "ArgumentError",
+          "length",
+          "fillfirst!",
+          "_combine_with_first",
+          "wrap",
+          "columnindex",
+          "parent"
+        ],
+        "_combine_process_proprow@286": [
+          "first",
+          "isempty",
+          "last",
+          "getfield",
+          "zeros",
+          "length",
+          "popfirst!",
+          "sum"
+        ],
+        "_dealias_dataframe!@871": [
+          "enumerate",
+          "eachcol"
+        ],
+        "combine@844": [
+          "throw",
+          "ArgumentError"
+        ],
         "combine@854": [],
         "combine@861": [],
-        "expand_res_astable@494": [],
-        "fillfirst!@146": [],
-        "gen_groups@12": [],
-        "isspecialtransform@599": [],
-        "prepare_idx_keeprows@652": [],
-        "reorder_cols!@824": [],
-        "select!@929": [],
-        "select!@937": [],
-        "select@882": [],
-        "select@892": [],
-        "transform!@955": [],
-        "transform!@963": [],
-        "transform@906": [],
-        "transform@916": []
+        "expand_res_astable@494": [
+          "all",
+          "throw",
+          "ArgumentError",
+          "any",
+          "keys",
+          "foreach",
+          "Symbol"
+        ],
+        "fillfirst!@146": [
+          "getfield",
+          "eachindex",
+          "nrow",
+          "condf",
+          "length",
+          "throw",
+          "ArgumentError",
+          "fill"
+        ],
+        "gen_groups@12": [
+          "zeros",
+          "length"
+        ],
+        "isspecialtransform@599": [
+          "first",
+          "isempty",
+          "last"
+        ],
+        "prepare_idx_keeprows@652": [
+          "zip"
+        ],
+        "reorder_cols!@824": [
+          "similar",
+          "zip",
+          "length",
+          "TransformationResult"
+        ],
+        "select!@929": [
+          "throw",
+          "ArgumentError"
+        ],
+        "select!@937": [
+          "parent",
+          "select",
+          "_replace_columns!"
+        ],
+        "select@882": [
+          "throw",
+          "ArgumentError"
+        ],
+        "select@892": [
+          "_combine_prepare",
+          "map",
+          "broadcast_pair",
+          "parent",
+          "_dealias_dataframe!"
+        ],
+        "transform!@955": [
+          "throw",
+          "ArgumentError"
+        ],
+        "transform!@963": [
+          "parent",
+          "select",
+          "select!",
+          "propertynames",
+          "_replace_columns!"
+        ],
+        "transform@906": [
+          "throw",
+          "ArgumentError"
+        ],
+        "transform@916": [
+          "select",
+          "select!",
+          "parent",
+          "propertynames"
+        ]
       },
       "julia/dataframes_jl/groupeddataframe_utils.jl": {
         "IndexStyle@102": [],
-        "IndexStyle@124": [],
-        "IntegerRefpool@116": [],
-        "_reduce_or!@264": [],
+        "IndexStyle@124": [
+          "IndexLinear"
+        ],
+        "IntegerRefpool@116": [
+          "typemax"
+        ],
+        "_reduce_or!@264": [
+          "length",
+          "view",
+          "fetch"
+        ],
         "allunique@133": [],
         "axes@101": [],
-        "axes@123": [],
-        "compute_indices@476": [],
-        "getindex@103": [],
-        "getindex@125": [],
-        "hashrows@59": [],
-        "hashrows_col!@21": [],
-        "hashrows_col!@3": [],
+        "axes@123": [
+          "OneTo"
+        ],
+        "compute_indices@476": [
+          "zeros",
+          "length",
+          "copyto!",
+          "enumerate",
+          "popfirst!"
+        ],
+        "getindex@103": [
+          "checkbounds",
+          "eltype",
+          "Int"
+        ],
+        "getindex@125": [
+          "checkbounds",
+          "Int"
+        ],
+        "hashrows@59": [
+          "length",
+          "UInt",
+          "fill",
+          "enumerate",
+          "refpool",
+          "hashrows_col!"
+        ],
+        "hashrows_col!@21": [
+          "Int64",
+          "length",
+          "refarray",
+          "firstindex",
+          "eachindex",
+          "hash"
+        ],
+        "hashrows_col!@3": [
+          "eachindex",
+          "hash",
+          "length",
+          "ismissing"
+        ],
         "isequal_row@72": [],
         "isequal_row@74": [],
         "isequal_row@77": [],
         "isequal_row@79": [],
         "issorted@134": [],
-        "refpool_and_array@136": [],
-        "row_group_slots!@192": [],
-        "row_group_slots!@211": [],
-        "row_group_slots!_[Truncated]@283": [],
+        "refpool_and_array@136": [
+          "refpool",
+          "refarray",
+          "invrefpool",
+          "allunique",
+          "length",
+          "all",
+          "ismissing",
+          "isinteger",
+          "eltype",
+          "skipmissing",
+          "isempty",
+          "extrema",
+          "BigInt",
+          "typemin",
+          "typemax",
+          "Int64",
+          "Int",
+          "IntegerRefarray"
+        ],
+        "row_group_slots!@192": [
+          "refpool_and_array",
+          "first",
+          "last"
+        ],
+        "row_group_slots!@211": [
+          "length",
+          "hashrows",
+          "max",
+          "leading_zeros",
+          "zeros",
+          "eachindex",
+          "isequal_row"
+        ],
+        "row_group_slots!_[Truncated]@283": [
+          "all",
+          "length",
+          "map",
+          "eltype",
+          "something",
+          "findfirst",
+          "lastindex",
+          "prod",
+          "big",
+          "typemax",
+          "Int64",
+          "any",
+          "invoke",
+          "cumprod",
+          "collect",
+          "reverse",
+          "eachindex",
+          "setdiff",
+          "issorted",
+          "view",
+          "zip",
+          "nthreads",
+          "max",
+          "clamp",
+          "round",
+          "fill",
+          "split_to_chunks",
+          "firstindex",
+          "sortperm",
+          "invpermute!",
+          "sum",
+          "Int",
+          "_reduce_or!",
+          "zeros",
+          "copyto!",
+          "enumerate",
+          "popfirst!"
+        ],
         "size@100": [],
         "size@122": []
       },
       "julia/dataframes_jl/join_core.jl": {
-        "IndexStyle@27": [],
-        "OnCol@18": [],
+        "IndexStyle@27": [
+          "IndexLinear"
+        ],
+        "OnCol@18": [
+          "length",
+          "all",
+          "firstindex",
+          "lastindex"
+        ],
         "OnColRow@8": [],
-        "_innerjoin_dup@379": [],
-        "_innerjoin_dup_int@403": [],
-        "_innerjoin_postprocess@446": [],
-        "_innerjoin_postprocess_int@483": [],
-        "_innerjoin_sorted@218": [],
-        "_innerjoin_unsorted@278": [],
-        "_innerjoin_unsorted_int@329": [],
-        "_prehash@40": [],
-        "_semijoin_dup@706": [],
-        "_semijoin_dup_int@733": [],
-        "_semijoin_postprocess@761": [],
-        "_semijoin_postprocess_int@783": [],
-        "_semijoin_sorted@569": [],
-        "_semijoin_unsorted@609": [],
-        "_semijoin_unsorted_int@647": [],
+        "_innerjoin_dup@379": [
+          "length",
+          "get",
+          "_innerjoin_postprocess"
+        ],
+        "_innerjoin_dup_int@403": [
+          "length",
+          "Int",
+          "_innerjoin_postprocess_int"
+        ],
+        "_innerjoin_postprocess@446": [
+          "zeros",
+          "sizehint!",
+          "compute_join_indices!",
+          "enumerate",
+          "get",
+          "resize!"
+        ],
+        "_innerjoin_postprocess_int@483": [
+          "zeros",
+          "sizehint!",
+          "compute_join_indices!",
+          "enumerate",
+          "Int",
+          "resize!"
+        ],
+        "_innerjoin_sorted@218": [
+          "length",
+          "sizehint!",
+          "min",
+          "find_next_range",
+          "isequal",
+          "push!",
+          "checked_add",
+          "checked_mul",
+          "resize!",
+          "isless"
+        ],
+        "_innerjoin_unsorted@278": [
+          "length",
+          "sizehint!",
+          "min",
+          "typemax",
+          "_prehash",
+          "enumerate",
+          "haskey",
+          "_innerjoin_dup",
+          "get",
+          "push!"
+        ],
+        "_innerjoin_unsorted_int@329": [
+          "extrema_missing",
+          "BigInt",
+          "typemax",
+          "max",
+          "length",
+          "typemin",
+          "_innerjoin_unsorted",
+          "Int",
+          "zeros",
+          "enumerate",
+          "_innerjoin_dup_int",
+          "sizehint!",
+          "push!"
+        ],
+        "_prehash@40": [
+          "resize!",
+          "UInt",
+          "fill!",
+          "reverse",
+          "hash"
+        ],
+        "_semijoin_dup@706": [
+          "length",
+          "get",
+          "_semijoin_postprocess"
+        ],
+        "_semijoin_dup_int@733": [
+          "length",
+          "Int",
+          "_semijoin_postprocess_int"
+        ],
+        "_semijoin_postprocess@761": [
+          "zeros",
+          "compute_join_indices!",
+          "enumerate",
+          "get"
+        ],
+        "_semijoin_postprocess_int@783": [
+          "zeros",
+          "compute_join_indices!",
+          "enumerate",
+          "Int"
+        ],
+        "_semijoin_sorted@569": [
+          "length",
+          "find_next_range",
+          "isequal",
+          "isless"
+        ],
+        "_semijoin_unsorted@609": [
+          "length",
+          "_prehash",
+          "sizehint!",
+          "min",
+          "typemax",
+          "push!",
+          "enumerate",
+          "haskey",
+          "_semijoin_dup",
+          "get"
+        ],
+        "_semijoin_unsorted_int@647": [
+          "extrema_missing",
+          "BigInt",
+          "typemax",
+          "max",
+          "length",
+          "typemin",
+          "_semijoin_unsorted",
+          "Int",
+          "zeros",
+          "enumerate",
+          "_semijoin_dup_int"
+        ],
         "check_mapping_allowed@98": [],
-        "compute_join_indices!@430": [],
+        "compute_join_indices!@430": [
+          "cumsum!",
+          "enumerate",
+          "push!",
+          "length"
+        ],
         "extrema_missing@318": [],
-        "extrema_missing@320": [],
-        "find_inner_rows@527": [],
-        "find_next_range@206": [],
-        "find_semi_rows@814": [],
-        "getindex@31": [],
+        "extrema_missing@320": [
+          "extrema",
+          "skipmissing",
+          "nonmissingtype",
+          "S"
+        ],
+        "find_inner_rows@527": [
+          "preprocess_columns",
+          "isempty",
+          "issorted",
+          "_innerjoin_sorted",
+          "_innerjoin_unsorted_int",
+          "_innerjoin_unsorted",
+          "reverse",
+          "error"
+        ],
+        "find_next_range@206": [
+          "length",
+          "isequal"
+        ],
+        "find_semi_rows@814": [
+          "preprocess_columns",
+          "falses",
+          "length",
+          "isempty",
+          "issorted",
+          "_semijoin_sorted",
+          "_semijoin_unsorted_int",
+          "_semijoin_unsorted",
+          "error"
+        ],
+        "getindex@31": [
+          "checkbounds",
+          "OnColRow"
+        ],
         "hash@37": [],
         "isequal@56": [],
         "isequal@66": [],
-        "isless@71": [],
+        "isless@71": [
+          "isequal"
+        ],
         "isless@86": [],
-        "map2refs@107": [],
+        "map2refs@107": [
+          "refpool",
+          "firstindex",
+          "get",
+          "map_refarray",
+          "refarray",
+          "Val",
+          "Int"
+        ],
         "map_refarray@103": [],
-        "prepare_on_col@91": [],
+        "prepare_on_col@91": [
+          "throw",
+          "ArgumentError"
+        ],
         "prepare_on_col@92": [],
-        "prepare_on_col@93": [],
-        "preprocess_columns@123": [],
+        "prepare_on_col@93": [
+          "OnCol"
+        ],
+        "preprocess_columns@123": [
+          "length",
+          "collect",
+          "eachcol",
+          "eachindex",
+          "refarray",
+          "refpool",
+          "invrefpool",
+          "check_mapping_allowed",
+          "map2refs",
+          "zip",
+          "nonmissingtype",
+          "eltype",
+          "isconcretetype",
+          "prepare_on_col"
+        ],
         "size@29": []
       },
       "julia/dataframes_jl/join_inplace.jl": {
-        "_map_leftjoin_ixs@171": [],
-        "compose_joined_rcol!@184": [],
-        "leftjoin!@97": []
+        "_map_leftjoin_ixs@171": [
+          "zeros",
+          "zip",
+          "throw",
+          "ArgumentError"
+        ],
+        "compose_joined_rcol!@184": [
+          "length",
+          "enumerate"
+        ],
+        "leftjoin!@97": [
+          "_check_consistency",
+          "throw",
+          "ArgumentError",
+          "DataFrameJoiner",
+          "names",
+          "Not",
+          "isempty",
+          "intersect",
+          "join",
+          "find_inner_rows",
+          "_map_leftjoin_ixs",
+          "nrow",
+          "_drop_all_nonnote_metadata!",
+          "parent",
+          "compose_joined_rcol!",
+          "similar_missing",
+          "insertcols!",
+          "_copy_col_note_metadata!",
+          "ncol",
+          "PooledArray",
+          "RefArray",
+          "UInt32",
+          "hasproperty",
+          "Symbol"
+        ]
       },
       "julia/dataframes_jl/other_broadcasting.jl": {
         "BroadcastStyle@12": [],
         "BroadcastStyle@15": [],
         "BroadcastStyle@17": [],
-        "BroadcastStyle@19": [],
+        "BroadcastStyle@19": [
+          "DataFrameStyle"
+        ],
         "BroadcastStyle@21": [],
-        "_broadcast_unalias_helper@255": [],
-        "_copyto_helper!@211": [],
-        "axes@127": [],
-        "axes@135": [],
-        "broadcast_unalias@222": [],
+        "_broadcast_unalias_helper@255": [
+          "mightalias",
+          "SubDataFrame",
+          "copy",
+          "parent",
+          "index",
+          "rows",
+          "parentcols",
+          "unaliascopy"
+        ],
+        "_copyto_helper!@211": [
+          "axes",
+          "throw",
+          "DimensionMismatch",
+          "eachindex",
+          "CartesianIndex"
+        ],
+        "axes@127": [
+          "OneTo",
+          "nrow"
+        ],
+        "axes@135": [
+          "OneTo",
+          "length"
+        ],
+        "broadcast_unalias@222": [
+          "eachcol",
+          "unalias"
+        ],
         "broadcast_unalias@230": [],
-        "broadcast_unalias@232": [],
-        "broadcast_unalias@282": [],
+        "broadcast_unalias@232": [
+          "enumerate",
+          "eachcol",
+          "mightalias",
+          "SubDataFrame",
+          "copy",
+          "parent",
+          "index",
+          "rows",
+          "parentcols",
+          "unaliascopy"
+        ],
+        "broadcast_unalias@282": [
+          "size",
+          "throw",
+          "DimensionMismatch",
+          "axes",
+          "_broadcast_unalias_helper"
+        ],
         "broadcast_unalias@375": [],
         "broadcast_unalias@379": [],
         "broadcastable@8": [],
-        "copy@49": [],
-        "copyto!@194": [],
-        "copyto!@294": [],
-        "copyto!@318": [],
-        "copyto!@334": [],
-        "copyto!@382": [],
-        "copyto_widen!@24": [],
+        "copy@49": [
+          "length",
+          "axes",
+          "throw",
+          "DimensionMismatch",
+          "flatten",
+          "unique!",
+          "_names",
+          "setdiff",
+          "union",
+          "intersect",
+          "isempty",
+          "ArgumentError",
+          "join",
+          "DataFrame",
+          "getcolbc",
+          "CartesianIndex",
+          "similar",
+          "copyto_widen!",
+          "_merge_matching_table_note_metadata!",
+          "all",
+          "colmetadatakeys",
+          "_copy_col_note_metadata!",
+          "only",
+          "colmetadata",
+          "isequal",
+          "colmetadata!"
+        ],
+        "copyto!@194": [
+          "index",
+          "is_column_insertion_allowed",
+          "materialize",
+          "similar",
+          "nrow"
+        ],
+        "copyto!@294": [
+          "flatten",
+          "unique!",
+          "_names",
+          "length",
+          "push!",
+          "setdiff",
+          "union",
+          "intersect",
+          "isempty",
+          "throw",
+          "ArgumentError",
+          "join",
+          "preprocess",
+          "axes",
+          "_copyto_helper!",
+          "getcolbc",
+          "_drop_all_nonnote_metadata!",
+          "parent"
+        ],
+        "copyto!@318": [
+          "isflat",
+          "axes",
+          "fill!",
+          "convert"
+        ],
+        "copyto!@334": [
+          "flatten",
+          "unique!",
+          "_names",
+          "length",
+          "view",
+          "push!",
+          "setdiff",
+          "union",
+          "intersect",
+          "isempty",
+          "throw",
+          "ArgumentError",
+          "join",
+          "preprocess",
+          "axes",
+          "enumerate",
+          "getcolbc",
+          "create_bc_tmp",
+          "materialize",
+          "similar",
+          "nrow",
+          "CartesianIndex",
+          "copyto_widen!"
+        ],
+        "copyto!@382": [
+          "preprocess",
+          "eachindex"
+        ],
+        "copyto_widen!@24": [
+          "axes",
+          "CartesianIndex",
+          "promote_type",
+          "similar",
+          "length",
+          "copyto!"
+        ],
         "create_bc_tmp@331": [],
-        "dotgetproperty@186": [],
-        "dotview@156": [],
-        "dotview@171": [],
-        "getcolbc@41": [],
+        "dotgetproperty@186": [
+          "columnindex",
+          "throw",
+          "ArgumentError",
+          "LazyNewColDataFrame",
+          "Symbol"
+        ],
+        "dotview@156": [
+          "haskey",
+          "index",
+          "_drop_all_nonnote_metadata!",
+          "parent",
+          "view",
+          "throw",
+          "ArgumentError",
+          "LazyNewColDataFrame",
+          "Symbol"
+        ],
+        "dotview@171": [
+          "ColReplaceDataFrame",
+          "convert",
+          "index",
+          "columnindex",
+          "throw",
+          "ArgumentError",
+          "ncol",
+          "LazyNewColDataFrame",
+          "Symbol"
+        ],
+        "getcolbc@41": [
+          "map",
+          "extrude"
+        ],
         "getindex@3": [],
-        "maybeview@141": [],
-        "maybeview@146": [],
-        "maybeview@151": [],
+        "maybeview@141": [
+          "_drop_all_nonnote_metadata!",
+          "parent"
+        ],
+        "maybeview@146": [
+          "_drop_all_nonnote_metadata!",
+          "parent"
+        ],
+        "maybeview@151": [
+          "_drop_all_nonnote_metadata!",
+          "parent",
+          "view"
+        ],
         "ndims@128": [],
         "ndims@136": [],
         "setindex!@5": [],
         "view@4": []
       },
       "julia/dataframes_jl/other_index.jl": {
-        "Index@26": [],
+        "Index@26": [
+          "make_unique",
+          "zip"
+        ],
         "Index@32": [],
         "SubIndex@500": [],
-        "SubIndex@539": [],
-        "SubIndex@549": [],
+        "SubIndex@539": [
+          "last",
+          "first",
+          "OneTo",
+          "length",
+          "throw",
+          "BoundsError"
+        ],
+        "SubIndex@549": [
+          "length",
+          "zeros",
+          "enumerate",
+          "throw",
+          "BoundsError",
+          "ArgumentError"
+        ],
         "SubIndex@564": [],
         "SubIndex@567": [],
         "_getindex_cols@240": [],
-        "_getindex_cols@241": [],
+        "_getindex_cols@241": [
+          "findall",
+          "names"
+        ],
         "_getindex_cols@243": [],
-        "_levenshtein@299": [],
+        "_levenshtein@299": [
+          "collect",
+          "length",
+          "min"
+        ],
         "_names@37": [],
-        "_names@572": [],
-        "_norm_eq@341": [],
-        "add_names@454": [],
-        "copy@39": [],
-        "copy@502": [],
-        "delete!@143": [],
+        "_names@572": [
+          "view"
+        ],
+        "_norm_eq@341": [
+          "get",
+          "zip",
+          "throw",
+          "ArgumentError",
+          "AssertionError"
+        ],
+        "add_names@454": [
+          "copy",
+          "_names",
+          "Set",
+          "push!",
+          "length",
+          "join",
+          "repr",
+          "unique",
+          "throw",
+          "ArgumentError",
+          "Symbol"
+        ],
+        "copy@39": [
+          "Index"
+        ],
+        "copy@502": [
+          "Index",
+          "_names"
+        ],
+        "delete!@143": [
+          "deleteat!"
+        ],
         "delete!@153": [],
-        "delete!@161": [],
+        "delete!@161": [
+          "Symbol"
+        ],
         "empty!@163": [],
-        "fuzzymatch@323": [],
+        "fuzzymatch@323": [
+          "uppercase",
+          "string",
+          "_levenshtein",
+          "keys",
+          "sort!",
+          "count",
+          "max",
+          "searchsortedlast"
+        ],
         "getindex@183": [],
         "getindex@186": [],
-        "getindex@189": [],
-        "getindex@196": [],
-        "getindex@209": [],
+        "getindex@189": [
+          "length",
+          "throw",
+          "BoundsError",
+          "Int"
+        ],
+        "getindex@196": [
+          "isempty",
+          "extrema",
+          "throw",
+          "BoundsError",
+          "length",
+          "allunique",
+          "ArgumentError"
+        ],
+        "getindex@209": [
+          "isempty",
+          "extrema",
+          "throw",
+          "BoundsError",
+          "length",
+          "allunique",
+          "ArgumentError"
+        ],
         "getindex@222": [],
-        "getindex@224": [],
+        "getindex@224": [
+          "OneTo",
+          "length"
+        ],
         "getindex@225": [],
-        "getindex@228": [],
+        "getindex@228": [
+          "eltype",
+          "unique",
+          "setdiff"
+        ],
         "getindex@234": [],
         "getindex@236": [],
         "getindex@237": [],
-        "getindex@245": [],
-        "getindex@250": [],
+        "getindex@245": [
+          "isempty",
+          "operator",
+          "_getindex_cols",
+          "Ref"
+        ],
+        "getindex@250": [
+          "any",
+          "throw",
+          "ArgumentError"
+        ],
         "getindex@258": [],
-        "getindex@261": [],
-        "getindex@267": [],
+        "getindex@261": [
+          "length",
+          "throw",
+          "BoundsError",
+          "_findall"
+        ],
+        "getindex@267": [
+          "isempty",
+          "throw",
+          "ArgumentError",
+          "convert",
+          "all",
+          "Symbol"
+        ],
         "getindex@294": [],
-        "getindex@440": [],
-        "getindex@441": [],
-        "getindex@443": [],
+        "getindex@440": [
+          "lookupname"
+        ],
+        "getindex@441": [
+          "Symbol"
+        ],
+        "getindex@443": [
+          "allunique",
+          "throw",
+          "ArgumentError"
+        ],
         "getindex@590": [],
-        "getindex@591": [],
-        "getindex@593": [],
+        "getindex@591": [
+          "Symbol"
+        ],
+        "getindex@593": [
+          "allunique",
+          "throw",
+          "ArgumentError"
+        ],
         "haskey@114": [],
         "haskey@116": [],
-        "haskey@117": [],
-        "haskey@118": [],
+        "haskey@117": [
+          "Symbol"
+        ],
+        "haskey@118": [
+          "length"
+        ],
         "haskey@119": [],
         "haskey@574": [],
-        "haskey@577": [],
-        "haskey@585": [],
-        "haskey@586": [],
+        "haskey@577": [
+          "checkbounds"
+        ],
+        "haskey@585": [
+          "Symbol"
+        ],
+        "haskey@586": [
+          "length"
+        ],
         "haskey@587": [],
-        "insert!@169": [],
-        "insert!@181": [],
-        "isequal@40": [],
+        "insert!@169": [
+          "length",
+          "throw",
+          "BoundsError"
+        ],
+        "insert!@181": [
+          "Symbol"
+        ],
+        "isequal@40": [
+          "_names"
+        ],
         "length@33": [],
         "length@570": [],
-        "lookupname@421": [],
-        "merge!@129": [],
+        "lookupname@421": [
+          "get",
+          "normalized_match_test",
+          "fuzzymatch",
+          "isempty",
+          "throw",
+          "ArgumentError",
+          "join",
+          "string"
+        ],
+        "merge!@129": [
+          "add_names",
+          "length",
+          "append!"
+        ],
         "merge@140": [],
-        "names@34": [],
-        "names@571": [],
-        "normalized_match_test@371": [],
-        "parentcols@489": [],
+        "names@34": [
+          "string"
+        ],
+        "names@571": [
+          "string",
+          "_names"
+        ],
+        "normalized_match_test@371": [
+          "string",
+          "normalize",
+          "keys",
+          "_norm_eq",
+          "throw",
+          "ArgumentError"
+        ],
+        "parentcols@489": [
+          "OneTo",
+          "length"
+        ],
         "parentcols@490": [],
         "parentcols@504": [],
         "parentcols@506": [],
         "parentcols@508": [],
-        "parentcols@511": [],
+        "parentcols@511": [
+          "length",
+          "throw",
+          "ArgumentError"
+        ],
         "parentcols@522": [],
         "parentcols@525": [],
         "parentcols@528": [],
         "parentcols@531": [],
         "parentcols@534": [],
         "parentcols@537": [],
-        "push!@122": [],
-        "rename!@44": [],
+        "push!@122": [
+          "haskey",
+          "throw",
+          "ArgumentError",
+          "length"
+        ],
+        "rename!@44": [
+          "length",
+          "unique",
+          "nonunique",
+          "DataFrame",
+          "join",
+          "repr",
+          "throw",
+          "ArgumentError",
+          "DimensionMismatch",
+          "make_unique!",
+          "empty!",
+          "enumerate"
+        ],
         "rename!@599": [],
         "rename!@603": [],
         "rename!@607": [],
-        "rename!@65": [],
-        "summary@10": [],
-        "summary@6": []
+        "rename!@65": [
+          "copy",
+          "copy!",
+          "throw",
+          "ArgumentError",
+          "push!",
+          "length",
+          "haskey",
+          "pop!"
+        ],
+        "summary@10": [
+          "print"
+        ],
+        "summary@6": [
+          "length"
+        ]
       },
       "julia/dataframes_jl/other_metadata.jl": {
-        "_copy_all_all_metadata!@722": [],
-        "_copy_all_note_metadata!@704": [],
-        "_copy_col_note_metadata!@691": [],
-        "_copy_table_note_metadata!@677": [],
-        "_drop_all_nonnote_metadata!@755": [],
-        "_drop_table_nonnote_metadata!@745": [],
-        "_keep_matching_table_note_metadata!@808": [],
-        "_merge_matching_table_note_metadata!@773": [],
-        "colmetadata!@482": [],
-        "colmetadata!@500": [],
-        "colmetadata!@507": [],
-        "colmetadata@356": [],
-        "colmetadata@380": [],
-        "colmetadata@385": [],
-        "colmetadatakeys@421": [],
-        "colmetadatakeys@431": [],
+        "_copy_all_all_metadata!@722": [
+          "emptymetadata!",
+          "metadatasupport",
+          "metadatakeys",
+          "metadata",
+          "metadata!",
+          "emptycolmetadata!",
+          "colmetadatasupport",
+          "colmetadatakeys",
+          "hasproperty",
+          "colmetadata",
+          "colmetadata!"
+        ],
+        "_copy_all_note_metadata!@704": [
+          "_copy_table_note_metadata!",
+          "emptycolmetadata!",
+          "colmetadatasupport",
+          "colmetadatakeys",
+          "hasproperty",
+          "colmetadata",
+          "colmetadata!"
+        ],
+        "_copy_col_note_metadata!@691": [
+          "emptycolmetadata!",
+          "colmetadatasupport",
+          "colmetadatakeys",
+          "colmetadata",
+          "colmetadata!"
+        ],
+        "_copy_table_note_metadata!@677": [
+          "emptymetadata!",
+          "metadatasupport",
+          "metadatakeys",
+          "metadata",
+          "metadata!"
+        ],
+        "_drop_all_nonnote_metadata!@755": [
+          "getfield",
+          "_drop_table_nonnote_metadata!",
+          "colmetadatakeys",
+          "colmetadata",
+          "deletecolmetadata!",
+          "setfield!"
+        ],
+        "_drop_table_nonnote_metadata!@745": [
+          "getfield",
+          "metadatakeys",
+          "metadata",
+          "deletemetadata!"
+        ],
+        "_keep_matching_table_note_metadata!@808": [
+          "_drop_table_nonnote_metadata!",
+          "metadatakeys",
+          "metadata",
+          "isequal",
+          "deletemetadata!"
+        ],
+        "_merge_matching_table_note_metadata!@773": [
+          "emptymetadata!",
+          "firstindex",
+          "all",
+          "metadatakeys",
+          "metadata",
+          "isequal",
+          "metadata!"
+        ],
+        "colmetadata!@482": [
+          "index",
+          "getfield",
+          "setfield!",
+          "get!"
+        ],
+        "colmetadata!@500": [
+          "parent"
+        ],
+        "colmetadata!@507": [
+          "_names",
+          "index",
+          "throw",
+          "ArgumentError",
+          "parent",
+          "getfield",
+          "haskey"
+        ],
+        "colmetadata@356": [
+          "MetadataMissingDefault",
+          "index",
+          "getfield",
+          "names",
+          "throw",
+          "ArgumentError"
+        ],
+        "colmetadata@380": [
+          "MetadataMissingDefault"
+        ],
+        "colmetadata@385": [
+          "MetadataMissingDefault",
+          "_names",
+          "index",
+          "parent",
+          "colmetadatakeys",
+          "throw",
+          "ArgumentError"
+        ],
+        "colmetadatakeys@421": [
+          "index",
+          "getfield",
+          "haskey",
+          "keys"
+        ],
+        "colmetadatakeys@431": [
+          "getfield",
+          "_names",
+          "keys"
+        ],
         "colmetadatakeys@437": [],
         "colmetadatakeys@440": [],
-        "colmetadatakeys@443": [],
-        "colmetadatakeys@455": [],
+        "colmetadatakeys@443": [
+          "_names",
+          "index",
+          "parent",
+          "getfield",
+          "haskey",
+          "pairs"
+        ],
+        "colmetadatakeys@455": [
+          "parent",
+          "getfield",
+          "_names"
+        ],
         "colmetadatasupport@12": [],
         "colmetadatasupport@13": [],
         "colmetadatasupport@14": [],
         "colmetadatasupport@15": [],
-        "deletecolmetadata!@546": [],
-        "deletecolmetadata!@559": [],
-        "deletecolmetadata!@565": [],
-        "deletemetadata!@247": [],
-        "deletemetadata!@256": [],
-        "deletemetadata!@262": [],
-        "emptycolmetadata!@623": [],
-        "emptycolmetadata!@632": [],
-        "emptycolmetadata!@637": [],
-        "emptycolmetadata!@642": [],
-        "emptycolmetadata!@647": [],
+        "deletecolmetadata!@546": [
+          "index",
+          "getfield",
+          "haskey",
+          "delete!",
+          "isempty",
+          "setfield!"
+        ],
+        "deletecolmetadata!@559": [
+          "parent"
+        ],
+        "deletecolmetadata!@565": [
+          "_names",
+          "index",
+          "parent",
+          "colmetadatakeys",
+          "colmetadata"
+        ],
+        "deletemetadata!@247": [
+          "getfield",
+          "delete!",
+          "isempty",
+          "setfield!"
+        ],
+        "deletemetadata!@256": [
+          "parent"
+        ],
+        "deletemetadata!@262": [
+          "parent",
+          "metadatakeys",
+          "metadata"
+        ],
+        "emptycolmetadata!@623": [
+          "index",
+          "getfield",
+          "delete!",
+          "isempty",
+          "setfield!"
+        ],
+        "emptycolmetadata!@632": [
+          "setfield!"
+        ],
+        "emptycolmetadata!@637": [
+          "parent"
+        ],
+        "emptycolmetadata!@642": [
+          "parent"
+        ],
+        "emptycolmetadata!@647": [
+          "_names",
+          "index",
+          "parent",
+          "colmetadatakeys",
+          "colmetadata",
+          "deletecolmetadata!"
+        ],
         "emptycolmetadata!@659": [],
         "emptycolmetadata!@666": [],
-        "emptymetadata!@316": [],
-        "emptymetadata!@321": [],
-        "emptymetadata!@326": [],
-        "metadata!@189": [],
-        "metadata!@205": [],
-        "metadata!@211": [],
-        "metadata@101": [],
-        "metadata@114": [],
-        "metadata@118": [],
-        "metadatakeys@150": [],
+        "emptymetadata!@316": [
+          "setfield!"
+        ],
+        "emptymetadata!@321": [
+          "parent"
+        ],
+        "emptymetadata!@326": [
+          "parent",
+          "metadatakeys",
+          "metadata",
+          "deletemetadata!"
+        ],
+        "metadata!@189": [
+          "getfield",
+          "setfield!"
+        ],
+        "metadata!@205": [
+          "parent"
+        ],
+        "metadata!@211": [
+          "throw",
+          "ArgumentError",
+          "parent",
+          "getfield",
+          "haskey"
+        ],
+        "metadata@101": [
+          "MetadataMissingDefault",
+          "getfield",
+          "throw",
+          "ArgumentError"
+        ],
+        "metadata@114": [
+          "MetadataMissingDefault"
+        ],
+        "metadata@118": [
+          "MetadataMissingDefault",
+          "parent",
+          "metadatakeys",
+          "throw",
+          "ArgumentError"
+        ],
+        "metadatakeys@150": [
+          "getfield",
+          "keys"
+        ],
         "metadatakeys@158": [],
-        "metadatakeys@161": [],
+        "metadatakeys@161": [
+          "parent",
+          "getfield",
+          "pairs"
+        ],
         "metadatasupport@10": [],
         "metadatasupport@11": [],
         "metadatasupport@8": [],
         "metadatasupport@9": []
       },
       "julia/dataframes_jl/other_names.jl": {
-        "_equal_names@10": [],
-        "_getnames@3": [],
-        "_getnames@4": [],
-        "_getnames@5": [],
-        "_getnames@6": [],
-        "_getnames@7": []
+        "_equal_names@10": [
+          "_getnames",
+          "length",
+          "zip"
+        ],
+        "_getnames@3": [
+          "propertynames"
+        ],
+        "_getnames@4": [
+          "_names"
+        ],
+        "_getnames@5": [
+          "_names"
+        ],
+        "_getnames@6": [
+          "columnnames"
+        ],
+        "_getnames@7": [
+          "parent"
+        ]
       }
     },
     "kotlin/okhttp": {

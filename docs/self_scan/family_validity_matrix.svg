@@ -24,7 +24,7 @@
 <defs><rect id="c" width="11" height="11"/><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#0f1117" stroke-width="1.4"/></pattern><pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.8" fill="#aab2bd"/></pattern></defs>
 <rect class="surface" x="0" y="0" width="1084" height="1318"/>
 <text class="title" x="16" y="24">Keyword-family matrix (maintainers): every language against every family</text>
-<text class="subtitle" x="16" y="42">2,937 cells have a rule: 218 measured against a parser, 0 planted-construct test (SOP-004), 1,912 decoy test only, 807 not tested; 2,319 cells are N/A. Hover a cell for its card: every measurement we hold for it. Open this file directly (raw link), not through an image tag. The README figure is the summary of this.</text>
+<text class="subtitle" x="16" y="42">2,938 cells have a rule: 218 measured against a parser, 0 planted-construct test (SOP-004), 1,912 decoy test only, 808 not tested; 2,318 cells are N/A. Hover a cell for its card: every measurement we hold for it. Open this file directly (raw link), not through an image tag. The README figure is the summary of this.</text>
 <rect x="16" y="56" width="12" height="10" fill="#3b1d1d" stroke="#e5534b" stroke-width="1.2"/>
 <text class="legend" x="32" y="65">under 50%</text>
 <rect x="86" y="56" width="12" height="10" fill="#1f3b5c"/>
@@ -256,6 +256,7 @@
 <use href="#c" x="804" y="274" class="u"/>
 <use href="#c" x="816" y="274" class="u"/>
 <use href="#c" x="852" y="274" class="u"/>
+<use href="#c" x="864" y="274" class="u"/>
 <use href="#c" x="876" y="274" class="u"/>
 <use href="#c" x="888" y="274" class="u"/>
 <use href="#c" x="900" y="274" class="u"/>

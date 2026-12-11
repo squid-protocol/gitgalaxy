@@ -45,7 +45,7 @@ statuses are read from the catalogs at render time.
 | [matlab](#matlab) | 10,772 | 36 | 15 | 98.7% | 0.0% | 1.2% | 0.0% | 4 | 94.0% | 0.0% | 0.0% | 6.0% |
 | [nim](#nim) | 4,480 | 3 | 12 | 0.0% | 0.0% | 99.6% | 0.4% | 53 | 91.6% | 0.0% | 1.4% | 6.9% |
 | [objective-c](#objective-c) | 155,339 | 144 | 113 | 41.6% | 0.0% | 13.7% | 44.7% | 7 | 99.9% | 0.0% | 0.0% | 0.1% |
-| [ocaml](#ocaml) | 341 | 5 | 41 | 0.0% | 0.0% | 79.2% | 20.8% | 13 | 87.4% | 0.0% | 0.0% | 12.6% |
+| [ocaml](#ocaml) | 341 | 5 | 41 | 63.8% | 0.0% | 15.5% | 20.8% | 13 | 87.4% | 0.0% | 0.0% | 12.6% |
 | [perl](#perl) | 9,173 | 50 | 389 | 17.0% | 2.6% | 18.8% | 61.4% | 147 | 34.2% | 0.0% | 2.4% | 63.4% |
 | [php](#php) | 54,645 | 26 | 86 | 80.0% | 0.0% | 2.8% | 17.2% | 18 | 97.4% | 0.0% | 1.3% | 1.3% |
 | [powershell](#powershell) | 1,020 | 47 | 279 | 77.2% | 0.0% | 3.1% | 19.7% | 57 | 23.2% | 0.0% | 45.9% | 30.9% |
@@ -758,12 +758,7 @@ Known gaps by uses:
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:name` | 5,993 | 5 | Known gap | CALL-ML-001, CALL-ML-002, CALL-ML-004, CALL-ML-010 |
 | `call:qualified` | 2,084 | 5 | Known gap | CALL-ML-003 |
-| `call:name+in-lambda` | 1,283 | 5 | Known gap | CALL-ML-008 |
-| `call:name+labeled` | 1,247 | 2 | Known gap | CALL-ML-007 |
-| `call:pipe+forward` | 51 | 2 | Known gap | CALL-ML-005 |
-| `call:name+in-local-open` | 29 | 1 | Known gap | CALL-ML-009 |
 
 Catalog shapes not seen in the mined sources: 1.
 

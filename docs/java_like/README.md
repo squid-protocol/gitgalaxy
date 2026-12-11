@@ -18,7 +18,11 @@ Translator milestone and `docs/language_status/det_port_design.md`.
    (`tests/tools/java_spot.py`: proof plus a `VERDICT: BROKEN | BETTER | MIXED | WORSE | NO SIGNAL` line). Prove all
    313 cases only at milestones, then promote the stage into the Java-like profile (skill
    `.claude/skills/java-proto-loop/`).
-3. **Measure with one tool**, `tests/tools/java_likeness_score.py`: runtime calls, dispatch markers, byte-backed
+3. **Clean up a det port with a model, under the proof.** The brief for any agent is `docs/java_like/cleanup_brief.md`;
+   `tests/tools/java_cleanup.py prove CASE --clean DIR --work W` lays the cleaned files over the det port, proves the
+   case and prints one verdict (the first failing run and field), and logs iterations, tokens and dollars per program
+   (#10922).
+4. **Measure with one tool**, `tests/tools/java_likeness_score.py`: runtime calls, dispatch markers, byte-backed
    field share and method sizes per 100 code lines, plus file-archetype nativeness against real Java projects.
 
 ## The three targets (2026-12-11)

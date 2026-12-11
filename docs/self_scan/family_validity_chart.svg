@@ -22,19 +22,19 @@
 </style>
 <rect class="surface" x="0" y="0" width="1258" height="1576"/>
 <text class="title" x="16" y="24">Keyword families: how much is checked, and how well</text>
-<text class="subtitle" x="16" y="43">2,936 rules defined: 218 measured against a parser (19 languages), 0 planted test (SOP-004), 427 decoy test only (SOP-002), 2,291 untested or first-pass.</text>
+<text class="subtitle" x="16" y="43">2,937 rules defined: 218 measured against a parser (19 languages), 0 planted test (SOP-004), 427 decoy test only (SOP-002), 2,292 untested or first-pass.</text>
 <rect x="16.0" y="56" width="91.0" height="16" fill="#4f9be8"/>
 <rect x="16" y="80" width="9" height="9" fill="#4f9be8"/>
 <text class="legend" x="30" y="88">218 measured against a parser</text>
 <rect x="107.0" y="56" width="0.0" height="16" fill="#8fd694"/>
 <rect x="200" y="80" width="9" height="9" fill="#8fd694"/>
 <text class="legend" x="214" y="88">0 planted-construct test (SOP-004)</text>
-<rect x="107.0" y="56" width="178.3" height="16" fill="#8b949e"/>
+<rect x="107.0" y="56" width="178.2" height="16" fill="#8b949e"/>
 <rect x="412" y="80" width="9" height="9" fill="#8b949e"/>
 <text class="legend" x="426" y="88">427 spec-grade decoy test only (SOP-002)</text>
-<rect x="285.3" y="56" width="956.7" height="16" fill="#30363d"/>
+<rect x="285.2" y="56" width="956.8" height="16" fill="#30363d"/>
 <rect x="658" y="80" width="9" height="9" fill="#30363d"/>
-<text class="legend" x="672" y="88">2,291 not tested yet, or first-pass decoy only</text>
+<text class="legend" x="672" y="88">2,292 not tested yet, or first-pass decoy only</text>
 <text class="h" x="16" y="120">Score in %: blue = parser, light green = SOP-004 planted test. Grey = SOP-002 decoy test, % of checks passed</text>
 <text class="lang" transform="translate(228,192) rotate(-90)">python</text>
 <text class="lang" transform="translate(270,192) rotate(-90)">csharp</text>

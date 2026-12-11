@@ -23,12 +23,12 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 249 shapes, 133,328 uses. Supported 2.5%, partly 0.0%, known gap 32.6%, untested 65.0%</text>
-<rect x="64.0" y="104.0" width="20.0" height="16.0" rx="0" fill="#0aac23"><title>Supported: 3,292 of 133,328 uses (2.5%), 3 shapes</title></rect>
-<rect x="86.0" y="104.0" width="288.4" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 43,403 of 133,328 uses (32.6%), 12 shapes</title></rect>
-<text class="seg" x="90.0" y="116.0">32.6%</text>
-<rect x="376.4" y="104.0" width="577.6" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 86,633 of 133,328 uses (65.0%), 234 shapes</title></rect>
-<text class="small" x="380.4" y="116.0">65.0%</text>
+<text class="head" x="20" y="96">Calls: 249 shapes, 133,328 uses. Supported 32.7%, partly 0.0%, known gap 4.0%, untested 63.3%</text>
+<rect x="64.0" y="104.0" width="289.5" height="16.0" rx="0" fill="#0aac23"><title>Supported: 43,566 of 133,328 uses (32.7%), 11 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">32.7%</text>
+<rect x="355.5" y="104.0" width="33.9" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 5,364 of 133,328 uses (4.0%), 6 shapes</title></rect>
+<rect x="391.4" y="104.0" width="562.6" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 84,398 of 133,328 uses (63.3%), 232 shapes</title></rect>
+<text class="small" x="395.4" y="116.0">63.3%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="252.0" y2="252.0"/>
@@ -42,22 +42,22 @@
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">100,000</text>
 <rect x="64.0" y="144.9" width="9.2" height="137.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-test: 37,240 uses in 3 repos (bare-name-call); Untested</title></rect>
-<rect x="75.2" y="150.7" width="9.2" height="131.3" rx="2" fill="#f18a59"><title>call:name: 23,882 uses in 7 repos (bare-name-call); Known gap; CALL-EX-001, CALL-EX-004</title></rect>
+<rect x="75.2" y="150.7" width="9.2" height="131.3" rx="2" fill="#0aac23"><title>call:name: 23,882 uses in 7 repos (bare-name-call); Supported; CALL-EX-001, CALL-EX-004</title></rect>
 <rect x="86.3" y="159.2" width="9.2" height="122.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-test: 12,389 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="97.5" y="162.7" width="9.2" height="119.3" rx="2" fill="#f18a59"><title>call:remote: 9,494 uses in 6 repos (receiver-qualified-call); Known gap; CALL-EX-002, CALL-EX-003</title></rect>
+<rect x="97.5" y="162.7" width="9.2" height="119.3" rx="2" fill="#0aac23"><title>call:remote: 9,494 uses in 6 repos (receiver-qualified-call); Supported; CALL-EX-002, CALL-EX-003</title></rect>
 <rect x="108.6" y="164.1" width="9.2" height="117.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-test+multiline: 8,529 uses in 3 repos (other-call-shape); Untested</title></rect>
 <rect x="119.8" y="166.8" width="9.2" height="115.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-fn+in-test: 6,907 uses in 3 repos (other-call-shape); Untested</title></rect>
 <rect x="130.9" y="171.6" width="9.2" height="110.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-fn+in-test: 4,791 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="142.1" y="175.8" width="9.2" height="106.2" rx="2" fill="#f18a59"><title>call:name+in-guard: 3,466 uses in 5 repos (bare-name-call); Known gap; CALL-EX-013</title></rect>
 <rect x="153.2" y="181.7" width="9.2" height="100.3" rx="2" fill="#0aac23"><title>call:erlang: 2,199 uses in 4 repos (receiver-qualified-call); Supported; CALL-EX-016</title></rect>
 <rect x="164.4" y="185.8" width="9.2" height="96.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-fn+in-test+multiline: 1,612 uses in 2 repos (bare-name-call); Untested</title></rect>
-<rect x="175.5" y="185.8" width="9.2" height="96.2" rx="2" fill="#f18a59"><title>call:remote+in-pipe: 1,612 uses in 6 repos (receiver-qualified-call); Known gap; CALL-EX-005</title></rect>
-<rect x="186.7" y="185.9" width="9.2" height="96.1" rx="2" fill="#f18a59"><title>call:name+in-do-keyword: 1,599 uses in 4 repos (bare-name-call); Known gap; CALL-EX-012</title></rect>
-<rect x="197.8" y="187.2" width="9.2" height="94.8" rx="2" fill="#f18a59"><title>call:name+in-fn: 1,448 uses in 5 repos (bare-name-call); Known gap; CALL-EX-014</title></rect>
+<rect x="175.5" y="185.8" width="9.2" height="96.2" rx="2" fill="#0aac23"><title>call:remote+in-pipe: 1,612 uses in 6 repos (receiver-qualified-call); Supported; CALL-EX-005</title></rect>
+<rect x="186.7" y="185.9" width="9.2" height="96.1" rx="2" fill="#0aac23"><title>call:name+in-do-keyword: 1,599 uses in 4 repos (bare-name-call); Supported; CALL-EX-012</title></rect>
+<rect x="197.8" y="187.2" width="9.2" height="94.8" rx="2" fill="#0aac23"><title>call:name+in-fn: 1,448 uses in 5 repos (bare-name-call); Supported; CALL-EX-014</title></rect>
 <rect x="209.0" y="187.9" width="9.2" height="94.1" rx="2" fill="#f18a59"><title>call:name+in-interpolation: 1,365 uses in 5 repos (bare-name-call); Known gap; CALL-EX-015</title></rect>
 <rect x="220.1" y="189.6" width="9.2" height="92.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-pipe+in-test: 1,200 uses in 2 repos (bare-name-call); Untested</title></rect>
-<rect x="231.2" y="190.0" width="9.2" height="92.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-pipe: 1,167 uses in 4 repos (bare-name-call); Untested</title></rect>
-<rect x="242.4" y="191.1" width="9.2" height="90.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-fn: 1,068 uses in 5 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="231.2" y="190.0" width="9.2" height="92.0" rx="2" fill="#0aac23"><title>call:name+in-pipe: 1,167 uses in 4 repos (bare-name-call); Supported; CALL-EX-022</title></rect>
+<rect x="242.4" y="191.1" width="9.2" height="90.9" rx="2" fill="#0aac23"><title>call:remote+in-fn: 1,068 uses in 5 repos (receiver-qualified-call); Supported; CALL-EX-023</title></rect>
 <rect x="253.6" y="191.5" width="9.2" height="90.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+multiline: 1,037 uses in 4 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="264.7" y="197.0" width="9.2" height="85.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-pipe+in-test: 681 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="275.9" y="197.2" width="9.2" height="84.8" rx="2" fill="#0aac23"><title>call:anonymous: 670 uses in 5 repos (other-call-shape); Supported; CALL-EX-018</title></rect>
@@ -122,7 +122,7 @@
 <rect x="933.7" y="237.3" width="9.2" height="44.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-fn+in-quote: 31 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="944.9" y="237.7" width="9.2" height="44.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-guard+in-quote: 30 uses in 3 repos (bare-name-call); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
-<text class="small" x="64" y="298">Not drawn: 169 rarer shapes, 0.9% of uses (2 known gap, 167 untested).</text>
+<text class="small" x="64" y="298">Not drawn: 169 rarer shapes, 0.9% of uses (1 supported, 1 known gap, 167 untested).</text>
 <text class="head" x="20" y="332">Imports: 67 shapes, 1,538 uses. Supported 87.0%, partly 0.0%, known gap 3.3%, untested 9.8%</text>
 <rect x="64.0" y="340.0" width="774.0" height="16.0" rx="0" fill="#0aac23"><title>Supported: 1,338 of 1,538 uses (87.0%), 10 shapes</title></rect>
 <text class="seg" x="68.0" y="352.0">87.0%</text>

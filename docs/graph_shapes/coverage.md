@@ -29,7 +29,7 @@ statuses are read from the catalogs at render time.
 | [crystal](#crystal) | 2,533 | 5 | 83 | 51.7% | 0.0% | 0.0% | 48.3% | 11 | 94.2% | 0.0% | 5.4% | 0.3% |
 | [csharp](#csharp) | 55,205 | 33 | 124 | 80.6% | 0.0% | 0.0% | 19.4% | 5 | 100% | 0.0% | 0.0% | 0.0% |
 | [dart](#dart) | 32,692 | 7 | 144 | 46.2% | 15.2% | 0.4% | 38.2% | 38 | 36.3% | 53.8% | 0.8% | 9.0% |
-| [elixir](#elixir) | 812 | 7 | 249 | 2.5% | 0.0% | 32.6% | 65.0% | 67 | 87.0% | 0.0% | 3.3% | 9.8% |
+| [elixir](#elixir) | 812 | 7 | 249 | 32.7% | 0.0% | 4.0% | 63.3% | 67 | 87.0% | 0.0% | 3.3% | 9.8% |
 | [erlang](#erlang) | 320 | 6 | 70 | 1.2% | 0.0% | 80.0% | 18.8% | 6 | 100% | 0.0% | 0.0% | 0.0% |
 | [fortran](#fortran) | 2,782 | 17 | 114 | 56.7% | 12.4% | 0.0% | 29.7% | 50 | 58.8% | 0.0% | 9.1% | 32.1% |
 | [fsharp](#fsharp) | 91 | 8 | 30 | 48.3% | 0.0% | 33.2% | 18.5% | 4 | 77.2% | 0.0% | 0.0% | 22.8% |
@@ -279,31 +279,29 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:remote+in-fn` | 1,068 | 5 | receiver-qualified-call |
 | `call:name+multiline` | 469 | 5 | bare-name-call |
 | `call:remote+in-quote` | 313 | 5 | receiver-qualified-call |
-| `call:name+in-pipe` | 1,167 | 4 | bare-name-call |
 | `call:remote+multiline` | 1,037 | 4 | receiver-qualified-call |
 | `call:remote+in-do-keyword` | 495 | 4 | receiver-qualified-call |
 | `call:name+in-quote` | 384 | 4 | bare-name-call |
 | `call:remote+in-interpolation` | 267 | 4 | receiver-qualified-call |
 | `call:erlang+in-pipe` | 91 | 4 | receiver-qualified-call |
 | `call:chained+multiline` | 90 | 4 | chained-call |
+| `call:anonymous+in-do-keyword` | 68 | 4 | other-call-shape |
+| `call:name+in-do-keyword+in-quote` | 49 | 4 | bare-name-call |
 
 Known gaps by uses:
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:name` | 23,882 | 7 | Known gap | CALL-EX-001, CALL-EX-004 |
-| `call:remote` | 9,494 | 6 | Known gap | CALL-EX-002, CALL-EX-003 |
 | `call:name+in-guard` | 3,466 | 5 | Known gap | CALL-EX-013 |
-| `call:remote+in-pipe` | 1,612 | 6 | Known gap | CALL-EX-005 |
-| `call:name+in-do-keyword` | 1,599 | 4 | Known gap | CALL-EX-012 |
-| `call:name+in-fn` | 1,448 | 5 | Known gap | CALL-EX-014 |
 | `call:name+in-interpolation` | 1,365 | 5 | Known gap | CALL-EX-015 |
 | `call:capture` | 380 | 4 | Known gap | CALL-EX-007, CALL-EX-008 |
 | `call:delegate` | 109 | 4 | Known gap | CALL-EX-011 |
 | `call:apply` | 40 | 3 | Known gap | CALL-EX-010 |
+| `call:pipe-bare` | 4 | 1 | Known gap | CALL-EX-006 |
+| `import:alias+multi` | 45 | 3 | Known gap | IMP-EX-005 |
+| `import:alias+module-self` | 5 | 2 | Known gap | IMP-EX-010 |
 
 ## erlang
 

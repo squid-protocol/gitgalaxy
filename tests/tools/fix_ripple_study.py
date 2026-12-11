@@ -12,8 +12,9 @@ repositories and writes a results file; it changes no engine output and no score
 Method. Graph = `function_data` + resolved `fcall_data` rows of a galaxyscope scan (GITGALAXY_DISABLE_GIT_HISTORY=1 in the child only).
 Fixes = commit subjects matched by keyword (defs orig / B / D). Touches = git hunk-header function names mapped to `function_data` by
 (path, name); a name that is not unique in its file is dropped. Lift = observed / Poisson-predicted touches (size model on log(1+LOC),
-log(1+complexity)). Standard library only (the original used numpy and networkx; neither is a project dependency). Output is rounded and
-seeded, so a rerun at the same engine SHA and repository SHA is byte-identical.
+log(1+complexity)). Standard library only (the original used numpy and networkx; neither is a project dependency). Functions are sorted
+and the bootstrap seeded, so a rerun at the same engine SHA and repository SHA is byte-identical. Verdicts are decided on unrounded
+values; the results file is rounded.
 
 `--drop-noise` removes test / doc / vendored directories from a COPY before the scan (history is still read from the original). It changes
 the graph, so it is off by default and recorded in the results JSON next to every number.
@@ -228,6 +229,8 @@ def load_graph(db: Path, strip: str = "") -> list[dict]:
                 "fan_out": fout.get(fid, 0),
             }
         )
+    # scan row order varies between runs, and the seeded bootstrap draws by position
+    funcs.sort(key=lambda f: (f["path"], f["name"] or "", f["loc"], f["cx"]))
     return funcs
 
 
@@ -327,9 +330,9 @@ def distance_nulls(funcs: list[dict], pairs: list[tuple[int, int]]) -> dict:
     for kind, (n, obs, null) in total.items():
         out["nulls"][kind] = {
             "pairs": n,
-            "observed": round(obs / n, 4) if n else None,
-            "null": round(null / n, 4) if n else None,
-            "lift": round(obs / null, 2) if null > 0 else None,
+            "observed": obs / n if n else None,
+            "null": null / n if n else None,
+            "lift": obs / null if null > 0 else None,
         }
     return out
 
@@ -442,7 +445,7 @@ def _ci(strata: list[list[tuple[float, float]]], rng: random.Random) -> list[flo
                 pred += p
         vals.append(obs / pred if pred > 0 else 0.0)
     vals.sort()
-    return [round(vals[int(0.025 * BOOTSTRAP)], 2), round(vals[int(0.975 * BOOTSTRAP) - 1], 2)]
+    return [vals[int(0.025 * BOOTSTRAP)], vals[int(0.975 * BOOTSTRAP) - 1]]
 
 
 def repo_pairs(funcs: list[dict], d: str) -> dict[str, list[tuple[float, float]]]:
@@ -475,22 +478,15 @@ def summarize(repos: dict[str, list[dict]], commits: dict[str, list[Commit]] | N
                 if g == "all":
                     continue
                 lift = _lift(pairs)
-                entry["lift"][d][g] = {
-                    "n": len(pairs),
-                    "lift": None if lift is None else round(lift, 2),
-                    "ci": _ci([pairs], rng),
-                }
+                entry["lift"][d][g] = {"n": len(pairs), "lift": lift, "ci": _ci([pairs], rng)}
                 pooled[d].setdefault(g, []).append(pairs)
         active = [f for f in funcs if f["fan_out"] or f["fan_in"]]
         entry["h3_partial_spearman"] = (
-            round(
-                partial_spearman(
-                    [f["fan_out"] for f in active],
-                    [f["t_B"] for f in active],
-                    [f["loc"] for f in active],
-                    [f["cx"] for f in active],
-                ),
-                2,
+            partial_spearman(
+                [f["fan_out"] for f in active],
+                [f["t_B"] for f in active],
+                [f["loc"] for f in active],
+                [f["cx"] for f in active],
             )
             if len(active) > 5
             else None
@@ -504,13 +500,18 @@ def summarize(repos: dict[str, list[dict]], commits: dict[str, list[Commit]] | N
             strata = pooled[d][g]
             flat = [p for s in strata for p in s]
             lift = _lift(flat)
-            res["pooled"][d][g] = {
-                "n": len(flat),
-                "lift": None if lift is None else round(lift, 2),
-                "ci": _ci(strata, rng),
-            }
-    res["verdicts"] = verdicts(res)
-    return res
+            res["pooled"][d][g] = {"n": len(flat), "lift": lift, "ci": _ci(strata, rng)}
+    res["verdicts"] = verdicts(res)  # before rounding: 1.495 is not >= 1.5
+    return _rounded(res)
+
+
+def _rounded(value, places: int = 2):
+    """The output form of a results tree: lifts, CIs and correlations to 2 places, `observed` / `null` shares to 4."""
+    if isinstance(value, dict):
+        return {k: _rounded(v, 4 if k in ("observed", "null") else 2) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_rounded(v, places) for v in value]
+    return round(value, places) if isinstance(value, float) else value
 
 
 def _excl1(cell: dict | None) -> bool:
@@ -532,7 +533,14 @@ def verdicts(res: dict) -> dict:
     h1_repos = sum(1 for c in orch.values() if _excl1(c) and c["lift"] > 1)
     h3_pos = sum(1 for e in repos.values() if (e["h3_partial_spearman"] or 0) > 0)
     cons, prod = pooled.get("consumer"), pooled.get("producer")
-    h4 = bool(cons and prod and cons["lift"] and prod["lift"] and cons["ci"][0] > 1 and prod["ci"][1] < 1)
+    # pre-registered: consumer CI above 1 and producer CI below 1, or the two CIs do not overlap (consumer higher)
+    h4 = bool(
+        cons
+        and prod
+        and cons["lift"]
+        and prod["lift"]
+        and ((cons["ci"][0] > 1 and prod["ci"][1] < 1) or cons["ci"][0] > prod["ci"][1])
+    )
     h4_repos = sum(
         1
         for e in repos.values()
@@ -579,16 +587,19 @@ def drop_noise_copy(repo: Path, dest: Path) -> list[str]:
 
     if dest.exists():
         shutil.rmtree(dest)
-    shutil.copytree(repo, dest, ignore=ignore)
+    shutil.copytree(repo, dest, ignore=ignore, symlinks=True)  # a clone's link is never followed out of the tree
     return sorted(removed)
 
 
 def scan(path: Path, out: Path) -> Path:
-    env = dict(os.environ, GITGALAXY_DISABLE_GIT_HISTORY="1")  # child only: never process-wide
+    # child only, never process-wide. REPO_ROOT first and `-P` (no cwd on sys.path): the engine scanned is the one `engine_sha` names
+    env = dict(os.environ, GITGALAXY_DISABLE_GIT_HISTORY="1")
+    env["PYTHONPATH"] = os.pathsep.join(x for x in (str(REPO_ROOT), os.environ.get("PYTHONPATH")) if x)
     out.mkdir(parents=True, exist_ok=True)
     subprocess.run(
         [
             sys.executable,
+            "-P",
             "-c",
             "import sys; from gitgalaxy.galaxyscope import main; sys.exit(main())",
             str(path),
@@ -606,9 +617,13 @@ def scan(path: Path, out: Path) -> Path:
 
 
 def engine_sha() -> str:
+    """The last commit that changed the engine package, so a commit to this tool or its results does not change the output."""
     try:
         return subprocess.run(
-            ["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"], capture_output=True, check=True, text=True
+            ["git", "-C", str(REPO_ROOT), "log", "-1", "--format=%H", "--", "gitgalaxy"],
+            capture_output=True,
+            check=True,
+            text=True,
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"

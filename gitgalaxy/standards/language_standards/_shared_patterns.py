@@ -953,6 +953,21 @@ CALLS_OUT_OCAML = re.compile(
     re.M,
 )
 
+# #10704: Nim calls with `f(x)` and, without parentheses, as a command call `f x, y` / `m.f x` (an identifier, number,
+# string or char literal on the same line, after blanks). A reserved word is never a callee, and a word operator
+# (`and`, `in`, `of`, `as` ...) after a name is no argument, so `for i in xs`, `x and y`, `import util` and
+# `of Foo` draw nothing. The name must not follow a `'`, which would read `a'b` as a call.
+_NIM_RESERVED = (
+    "addr|and|as|asm|bind|block|break|case|cast|concept|const|continue|converter|defer|discard|distinct|div|do|elif"
+    "|else|end|enum|except|export|finally|for|from|func|if|import|in|include|interface|is|isnot|iterator|let|macro"
+    "|method|mixin|mod|nil|not|notin|object|of|or|out|proc|ptr|raise|ref|return|shl|shr|static|template|try|tuple"
+    "|type|using|var|when|while|xor|yield"
+)
+CALLS_OUT_NIM = re.compile(
+    rf"(?<![{ID_CONTINUE}'])(?!(?:{_NIM_RESERVED})(?![{ID_CONTINUE}]))([{ID_START}][{ID_CONTINUE}]*)"
+    rf"(?:[ \t]*\(|[ \t]+(?=(?!(?:{_NIM_RESERVED})(?![{ID_CONTINUE}]))[{ID_START}0-9\"'@]))"
+)
+
 # The invocation patterns detector.py treats as the C-style family: group 1 is
 # the callee, the receiver chain before it is its qualifier (#3329), and a
 # capture on a nested `func_start` header is a declaration (#3360).
@@ -974,6 +989,7 @@ QUALIFIED_CALLS_OUT_PATTERNS = (
     CALLS_OUT_GO,
     CALLS_OUT_PYTHON,
     CALLS_OUT_LUA,
+    CALLS_OUT_NIM,
     CALLS_OUT_FSHARP,
     CALLS_OUT_OCAML,
 )

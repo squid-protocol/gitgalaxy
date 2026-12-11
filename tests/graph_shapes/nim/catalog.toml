@@ -326,9 +326,7 @@ id = "CALL-NIM-001"
 kind = "call"
 title = "call a function by its name"
 shape = "call:name"
-status = "gap"
-issue = 10704
-observed = []
+status = "supported"
 expect = ["app.nim:app -> util.nim:twice"]
 [case.files]
 "app.nim" = '''
@@ -347,9 +345,7 @@ id = "CALL-NIM-002"
 kind = "call"
 title = "call a function by a command call"
 shape = "call:name+command"
-status = "gap"
-issue = 10704
-observed = []
+status = "supported"
 expect = ["app.nim:app -> util.nim:twice"]
 [case.files]
 "app.nim" = '''
@@ -368,9 +364,7 @@ id = "CALL-NIM-003"
 kind = "call"
 title = "call a function through its module"
 shape = "call:qualified"
-status = "gap"
-issue = 10704
-observed = []
+status = "supported"
 expect = ["app.nim:app -> util.nim:twice"]
 [case.files]
 "app.nim" = '''
@@ -389,9 +383,7 @@ id = "CALL-NIM-004"
 kind = "call"
 title = "call a function through its module by a command call"
 shape = "call:qualified+command"
-status = "gap"
-issue = 10704
-observed = []
+status = "supported"
 expect = ["app.nim:app -> util.nim:twice"]
 [case.files]
 "app.nim" = '''
@@ -410,9 +402,7 @@ id = "CALL-NIM-005"
 kind = "call"
 title = "call a function on the result of a call"
 shape = "call:qualified+chained"
-status = "gap"
-issue = 10704
-observed = []
+status = "supported"
 expect = ["app.nim:app -> util.nim:twice"]
 [case.files]
 "app.nim" = '''
@@ -431,9 +421,7 @@ id = "CALL-NIM-006"
 kind = "call"
 title = "call a function over several lines"
 shape = "call:name+multiline"
-status = "gap"
-issue = 10704
-observed = []
+status = "supported"
 expect = ["app.nim:app -> util.nim:twice"]
 [case.files]
 "app.nim" = '''
@@ -453,9 +441,7 @@ id = "CALL-NIM-007"
 kind = "call"
 title = "call a function by a command call over several lines"
 shape = "call:name+command+multiline"
-status = "gap"
-issue = 10704
-observed = []
+status = "supported"
 expect = ["app.nim:app -> util.nim:twice"]
 [case.files]
 "app.nim" = '''
@@ -475,9 +461,7 @@ id = "CALL-NIM-008"
 kind = "call"
 title = "call a function through its module over several lines"
 shape = "call:qualified+multiline"
-status = "gap"
-issue = 10704
-observed = []
+status = "supported"
 expect = ["app.nim:app -> util.nim:twice"]
 [case.files]
 "app.nim" = '''

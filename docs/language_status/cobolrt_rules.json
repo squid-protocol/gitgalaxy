@@ -123,7 +123,8 @@
     "ArithSpec.java",
     "StringSpec.java",
     "JsonGenerate.java",
-    "JsonParse.java"
+    "JsonParse.java",
+    "CobolDataException.java"
    ],
    "done": true,
    "about": "MOVE, arithmetic stores and intermediates, comparisons, class tests, DISPLAY, STRING / UNSTRING / INSPECT, the LINK COMMAREA.",
@@ -1470,6 +1471,25 @@
     "C5"
    ],
    "status": "MATCHED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-CBL-DATA-EXCEPTION",
+   "family": "CBL",
+   "title": "Java-like profile (#10822): a typed number decoded from bytes that hold no number of it is null, and a use of it is a data exception (S0C7); arithmetic's looser sign reading, not the class test, decides validity",
+   "methods": [
+    "decoded",
+    "valid"
+   ],
+   "site": "decoded",
+   "ibm": {
+    "doc": "zarch-pop",
+    "section": "Program-interruption conditions: data exception"
+   },
+   "ibm_note": "IBM raises the data exception when a decimal instruction meets an invalid digit or sign; the Java-like profile decodes a record's typed numbers where its bytes are written and raises only when the invalid value is used (owner ruling 2026-12-11), so the exact point of the abend is the runtime's choice and the rule stays ASSUMED. Not yet called by generated code: the boundary decode is not wired (#10822).",
+   "options": [],
+   "register": [],
+   "status": "ASSUMED",
    "calibration": "uncalibrated"
   },
   {

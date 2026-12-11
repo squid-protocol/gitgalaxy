@@ -8,10 +8,11 @@
      }}]}
 
 EVERY step of the corpus JCL runs, in JCL order, from the one deck (`// SET` symbols substituted). IEBGENER and IEFBR14
-are the job harness's own models (`equivalence_job._iebgener` / `_iefbr14`) and have no Java side. IKJEFT01 must run
-DSNTIAUL (`det/tso.py`): the oracle is the model `det/dsntiaul.py` over the Db2 CLP, the Java side
-`cobolrt/job/Dsntiaul.java` over JDBC, both on the same real Db2, compared DD by DD, LRECL and record bytes. With no
-JDK or no Db2 JDBC jar the step is `model_only`. The record bytes are ASSUMED (register F7: IBM states none), so the step
+are the job harness's own models (`equivalence_job._iebgener` / `_iefbr14`). IKJEFT01 must run DSNTIAUL (`det/tso.py`):
+the oracle is the model `det/dsntiaul.py` over the Db2 CLP. The Java side is the forge's generated Spring Batch job of
+the same JCL (every step, run by `equivalence_forged_spring.run_forged`; `JclSteps` gets a DataSource on the same real
+Db2), and every dataset either side leaves is compared byte for byte. With no JDK, no Db2 JDBC jar or no Spring jars the
+step is `model_only`. The record bytes are ASSUMED (register F7: IBM states none), so the step
 reports `assumed` (#10496) even when both sides are equal, and the job is never `proven`: `equivalence.py run` exits 1.
 
 A `BASE(+1)` DSN is taken as the first generation of an empty group. A step ends with condition code 0 here (anything the
@@ -25,6 +26,7 @@ import csv
 import io
 import os
 import re
+import shutil
 import subprocess
 import sys
 from collections.abc import Callable
@@ -34,10 +36,10 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import equivalence_db2 as db2  # noqa: E402
+import equivalence_forged_spring as spring  # noqa: E402
 import equivalence_gdg as gdg  # noqa: E402
 import equivalence_job as harness  # noqa: E402
 from equivalence_gdg import Unsupported  # noqa: E402
-from javac_server import javac as javac_run  # noqa: E402
 from javac_server import jdk_bin  # noqa: E402
 
 from gitgalaxy.core import job_flow  # noqa: E402
@@ -52,41 +54,8 @@ _SYSREC = re.compile(r"SYSREC[0-9]{2}")
 _SYMBOL = re.compile(r"&([A-Z@#$][A-Z0-9@#$]{0,7})\.?")
 _NEW_GENERATION = re.compile(r"\b(DSN(?:AME)?=)([^,\s()]+)\(\+1\)")
 _DESCRIBED = re.compile(r"^\s*(\d{3})\s+([A-Z][A-Z -]*?)\s{2,}(\d+)(?:\s*,\s*\d+)?\s", re.M)
-_RT = Path(__file__).resolve().parents[2] / "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Dsntiaul.java"
 JAR = Path.home() / ".m2" / "repository" / Path(*db2.JCC[0].split("."), db2.JCC[1], db2.JCC[2]) / "-".join(db2.JCC[1:])
 JAR = JAR.with_name(JAR.name + ".jar")
-
-_DRIVER = """package p.cobolrt.job;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
-public final class DsntiaulRun {
-    public static void main(String[] args) throws Exception {
-        Map<String, Boolean> dds = new LinkedHashMap<>();
-        for (int i = 3; i < args.length; i++) {
-            String[] dd = args[i].split("=", 2);
-            dds.put(dd[0], Boolean.valueOf(dd[1]));
-        }
-        try (Connection db = DriverManager.getConnection(System.getProperty("gitgalaxy.db2.url"),
-                System.getProperty("gitgalaxy.db2.user"), System.getProperty("gitgalaxy.db2.password"))) {
-            for (Map.Entry<String, Dsntiaul.Unload> e
-                    : Dsntiaul.run(args[0], Files.readString(Path.of(args[1])), db, dds).entrySet()) {
-                try (var out = Files.newOutputStream(Path.of(args[2], e.getKey()))) {
-                    for (byte[] record : e.getValue().records) {
-                        out.write(record);
-                    }
-                }
-                System.out.println(e.getKey() + " " + e.getValue().lrecl);
-            }
-        }
-    }
-}
-"""
 
 
 def check(job: dict[str, Any], step: dict[str, Any]) -> None:
@@ -241,45 +210,74 @@ def db2_query(stmt: str) -> tuple[list[dsntiaul.Column], list[list[str]]]:
     return described, list(csv.reader(io.StringIO(raw.decode("utf-8"), newline="")))
 
 
-def java_runner(work: Path, case: dict[str, Any]) -> Callable[[dict[str, Any]], dict[str, tuple[int, bytes]]] | None:
-    """Compile the Java twin and its driver; None with no JDK or no Db2 JDBC jar."""
-    bin_dir = jdk_bin()
-    if bin_dir is None or not JAR.is_file():
-        return None
-    src = work / "src" / "p" / "cobolrt" / "job"
-    src.mkdir(parents=True, exist_ok=True)
-    (src / "Dsntiaul.java").write_text(read_source(_RT).text.replace("__PACKAGE__", "p"), encoding="utf-8")
-    (src / "DsntiaulRun.java").write_text(_DRIVER, encoding="utf-8")
-    javac_run([str(bin_dir / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(work / "classes"),
-               str(src / "Dsntiaul.java"), str(src / "DsntiaulRun.java")], check=True)  # fmt: skip
+def _left(job_dir: Path) -> dict[str, bytes]:
+    """The datasets a Spring run left, by the model's names: a GDG base is a directory, its generations `BASE.GnnnnVnn`."""
+    out = {p.name: p.read_bytes() for p in job_dir.iterdir() if p.is_file()}
+    for base in (p for p in job_dir.iterdir() if p.is_dir()):
+        out.update({f"{base.name}.{g.name}": g.read_bytes() for g in base.iterdir()})
+    return out
 
-    def run(call: dict[str, Any]) -> dict[str, tuple[int, bytes]]:
-        out = work / call["step"]
-        out.mkdir(parents=True, exist_ok=True)
-        (out / "sysin").write_text(call["sysin"], encoding="utf-8")
-        argv = [str(bin_dir / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",
-                *db2.java_props(case).split(), "-cp", f"{work / 'classes'}{os.pathsep}{JAR}",
-                "p.cobolrt.job.DsntiaulRun", call["parms"], str(out / "sysin"), str(out),
-                *(f"{dd}={str(dummy).lower()}" for dd, dummy in call["dds"].items())]  # fmt: skip
-        proc = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", check=False, timeout=600)  # noqa: S603
-        if proc.returncode:
-            raise Refused(f"the Java step failed: {proc.stderr.strip()[:300]}")
-        written = (line.split() for line in proc.stdout.splitlines() if line.startswith("SYSREC"))
-        return {dd: (int(lrecl), (out / dd).read_bytes()) for dd, lrecl in written}
+
+def java_runner(
+    work: Path, case: dict[str, Any], jcl: Path, job: str, sources: dict[str, tuple[int, bytes]]
+) -> Callable[[], dict[str, bytes]] | None:
+    """The forge's generated Spring Batch job of this one JCL, run on the case's Db2 from the same source datasets;
+    None with no JDK, no Db2 JDBC jar or no Spring jars."""
+    if jdk_bin() is None or not JAR.is_file() or spring.classpath() is None:
+        return None
+    if not (shutil.which("javac") and shutil.which("java")):
+        return None
+
+    def run() -> dict[str, bytes]:
+        from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir, scan_to_db
+
+        estate = work / "estate"
+        (estate / "jcl").mkdir(parents=True, exist_ok=True)
+        (estate / "cbl").mkdir(exist_ok=True)  # DSNTIAUL is IBM's: the job has no program of the estate to stub
+        shutil.copyfile(jcl, estate / "jcl" / jcl.name)
+        seeds = {}
+        (work / "seeds" / "src").mkdir(parents=True, exist_ok=True)
+        for dsn, (reclen, held) in sources.items():
+            (work / "seeds" / "src" / dsn).write_bytes(held)
+            seeds[dsn] = {"lrecl": reclen, "chain_feed": {"case": "src", "dd": dsn}}
+        ir = load_galaxy_ir(scan_to_db(estate, work / "scan"))
+        # the JCL alone has no COBOL job, so the forge would only list this one (#10492): it is asked for by name
+        forge = spring.forge_estate(ir, estate, "cbl", {job: jcl.name}, utility_jobs=(job,))
+        shutil.rmtree(work / "datasets", ignore_errors=True)
+        shutil.rmtree(work / "build", ignore_errors=True)
+        jvm = (*db2.java_props(case).split(), "-Dgitgalaxy.data.charset=IBM037")  # the sources are EBCDIC
+        try:
+            ran = spring.run_forged(forge, {}, work / "datasets", work / "build", seeds,
+                                    outputs=work / "seeds", jvm=jvm, extra_jars=(JAR,))  # fmt: skip
+        except RuntimeError as e:
+            raise Refused(f"the generated job did not run: {str(e).strip()[-600:]}") from e
+        jobs = (ran or {}).get("strict", {})
+        if len(jobs) != 1:
+            raise Refused(f"the forge generated {len(jobs)} jobs for the JCL, not one")
+        ((name, result),) = jobs.items()
+        if failed := [f"{step}: {why}" for step, (_, why) in result["steps"].items() if why]:
+            raise Refused(f"the generated job failed at {failed[0][:300]}")
+        if result["status"] != "COMPLETED":
+            raise Refused(f"the generated job {name} ended {result['status']}")
+        (job_dir,) = (work / "datasets" / "strict").iterdir()
+        return _left(job_dir)
 
     return run
 
 
-def compare(call: dict[str, Any], java: dict[str, tuple[int, bytes]]) -> tuple[bool, dict[str, dict[str, int]]]:
-    """The model's data sets against the Java step's: names, LRECL and every record byte."""
-    outputs, ok = {}, set(java) == set(call["written"])
-    for dd, unload in call["written"].items():
-        lrecl, held = java.get(dd, (0, b""))
-        theirs = [held[i : i + lrecl] for i in range(0, len(held), lrecl)] if lrecl else []
-        equal = sum(a == b for a, b in zip(unload.records, theirs, strict=False)) if lrecl == unload.lrecl else 0
-        records = max(len(unload.records), len(theirs))
-        outputs[f"{call['step']}.{dd}"] = {"equal": equal, "records": records}
-        ok &= lrecl == unload.lrecl and held == b"".join(unload.records)
+def compare(
+    data: dict[str, tuple[int | None, bytes]], java: dict[str, bytes]
+) -> tuple[bool, dict[str, dict[str, int]]]:
+    """Every dataset the model leaves against every one the generated job leaves: the names and every byte."""
+    outputs, ok = {}, set(java) == set(data)
+    for dsn in sorted(set(data) | set(java)):
+        lrecl, held = data.get(dsn, (None, b""))
+        theirs = java.get(dsn, b"")
+        size = lrecl or max(len(held), len(theirs), 1)
+        ours, other = ([x[i : i + size] for i in range(0, len(x), size)] for x in (held, theirs))
+        equal = sum(a == b for a, b in zip(ours, other, strict=False))
+        outputs[dsn] = {"equal": equal, "records": max(len(ours), len(other))}
+        ok &= dsn in data and dsn in java and held == theirs
     return ok, outputs
 
 
@@ -303,7 +301,8 @@ def run(
     work = (work / f"step1-{name}").resolve()
     work.mkdir(parents=True, exist_ok=True)
     try:
-        steps = deck(read_source(corpus / spec["jcl"][prefix:]).text, job["job"])
+        jcl = corpus / spec["jcl"][prefix:]
+        steps = deck(read_source(jcl).text, job["job"])
         sources = {}
         for dsn, source in spec["sources"].items():
             held = (corpus / source["file"][prefix:]).read_bytes()
@@ -316,19 +315,15 @@ def run(
         db2.hold_lock()
         db2.create(case, corpus)
         db2.reset(case, corpus)
-        data, ran, calls = run_deck(steps, sources, db2_query)
+        data, ran, _ = run_deck(steps, sources, db2_query)
         outputs[name] = {dsn: held for dsn, (_, held) in data.items()}
         entry.update(ran=ran, assumed=[ASSUMED],
                      datasets={dsn: len(held) // lrecl for dsn, (lrecl, held) in data.items() if lrecl})  # fmt: skip
-        java = None if cobol_only else java_runner(work, case)
+        java = None if cobol_only else java_runner(work / "java", case, jcl, job["job"], sources)
         if java is None:
             entry.update(ok=True, **({"cobol_only": True} if cobol_only else {"model_only": True}))
             return True
-        ok, compared = True, {}
-        for call in calls:
-            same, per_dd = compare(call, java(call))
-            ok &= same
-            compared.update(per_dd)
+        ok, compared = compare(data, java())
         entry.update(ok=ok, outputs=compared)
         return ok
     except (Refused, Unsupported) as refusal:

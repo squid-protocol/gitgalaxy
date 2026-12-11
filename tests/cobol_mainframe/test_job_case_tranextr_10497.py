@@ -4,6 +4,7 @@ No Db2 and no corpus here: a JCL of the same shape, with names of our own, and a
 
 import json
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -183,28 +184,38 @@ def estate(tmp_path, monkeypatch):
     return run, step
 
 
-def _java(records, lrecl=4):
-    return lambda _work, _case: lambda _call: {"SYSREC00": (lrecl, records)}
+OURS = {"AB.CD.ONE": NEW, "AB.CD.ONE.BKUP.G0001V00": OLD}  # what the model leaves
+
+
+def _java(datasets):
+    return lambda *_a: lambda: datasets
 
 
 @pytest.mark.parametrize(
-    ("records", "lrecl", "ok", "equal"),
-    [(NEW, 4, True, 2), (NEW[:-1] + b"\x00", 4, False, 1), (NEW[:4], 4, False, 1), (NEW, 8, False, 0)],
+    ("theirs", "ok", "dsn", "equal"),
+    [
+        (OURS, True, "AB.CD.ONE", 2),
+        ({**OURS, "AB.CD.ONE": NEW[:-1] + b"\x00"}, False, "AB.CD.ONE", 1),
+        ({**OURS, "AB.CD.ONE": NEW[:4]}, False, "AB.CD.ONE", 1),
+        ({**OURS, "AB.CD.ONE.BKUP.G0001V00": OLD[::-1]}, False, "AB.CD.ONE.BKUP.G0001V00", 0),
+        ({"AB.CD.ONE": NEW}, False, "AB.CD.ONE.BKUP.G0001V00", 0),
+        ({**OURS, "AB.CD.MORE": b""}, False, "AB.CD.MORE", 0),
+    ],
 )
-def test_the_java_step_must_write_the_same_records(estate, monkeypatch, records, lrecl, ok, equal):
+def test_the_java_job_must_leave_the_same_datasets(estate, monkeypatch, theirs, ok, dsn, equal):
     run, _ = estate
-    monkeypatch.setattr(unload, "java_runner", _java(records, lrecl))
+    monkeypatch.setattr(unload, "java_runner", _java(theirs))
     got, entry, outputs = run()
     assert (got, entry["ok"]) == (ok, ok)
-    assert entry["outputs"]["STEP30.SYSREC00"]["equal"] == equal
-    assert outputs["u"] == {"AB.CD.ONE": NEW, "AB.CD.ONE.BKUP.G0001V00": OLD}
+    assert entry["outputs"][dsn]["equal"] == equal
+    assert outputs["u"] == OURS
     assert "model_only" not in entry
     assert entry["assumed"] == [unload.ASSUMED]  # equal or not, the bytes rest on register F7
 
 
 def test_without_the_java_side_the_step_is_never_proven(estate, monkeypatch):
     run, _ = estate
-    monkeypatch.setattr(unload, "java_runner", lambda _work, _case: None)
+    monkeypatch.setattr(unload, "java_runner", lambda *_a: None)
     assert run()[1]["model_only"] is True
     assert run(cobol_only=True)[1]["cobol_only"] is True
 
@@ -212,7 +223,7 @@ def test_without_the_java_side_the_step_is_never_proven(estate, monkeypatch):
 def test_an_equal_run_on_the_assumed_bytes_credits_no_job(estate, monkeypatch):
     """#10496: both sides equal, and S2 still records ASSUMED, not a proven job."""
     run, _ = estate
-    monkeypatch.setattr(unload, "java_runner", _java(NEW))
+    monkeypatch.setattr(unload, "java_runner", _java(OURS))
     ok, entry, _ = run()
     assert ok and entry["ok"]
     info = {"case": "c", "corpus": "est", "declared_jobs": ["MYJOB"], "steps": 1,
@@ -233,14 +244,25 @@ def test_a_refusal_stops_the_job_with_its_reason(estate):
 
 def test_no_jdk_or_no_db2_jar_gives_no_java_side(tmp_path, monkeypatch):
     monkeypatch.setattr(unload, "JAR", tmp_path / "absent.jar")
-    assert unload.java_runner(tmp_path, {"db2": {}}) is None
+    assert unload.java_runner(tmp_path, {"db2": {}}, tmp_path / "job.jcl", "MYJOB", {}) is None
 
 
-@pytest.mark.skipif(unload.jdk_bin() is None, reason="needs a JDK")
-def test_the_driver_compiles_and_a_failing_java_step_is_a_refusal(tmp_path, monkeypatch):
-    (jar := tmp_path / "empty.jar").write_bytes(b"")  # no Db2 driver on the classpath: the connection must fail
+def test_a_generation_the_job_leaves_takes_the_models_name(tmp_path):
+    (tmp_path / "A.B").mkdir()
+    (tmp_path / "A.B" / "G0001V00").write_bytes(b"g")
+    (tmp_path / "A.C").write_bytes(b"f")
+    assert unload._left(tmp_path) == {"A.B.G0001V00": b"g", "A.C": b"f"}
+
+
+@pytest.mark.skipif(
+    unload.jdk_bin() is None or unload.spring.classpath() is None, reason="needs a JDK and the Spring jars"
+)
+def test_the_generated_job_gets_a_datasource_and_its_failure_is_a_refusal(tmp_path, monkeypatch):
+    """The real forge, javac and Spring Batch over our own JCL. No Db2 driver on the classpath: the DSNTIAUL step
+    reaches the DataSource the harness injected and fails to connect."""
+    zipfile.ZipFile(jar := tmp_path / "empty.jar", "w").close()  # a jar with nothing in it
     monkeypatch.setattr(unload, "JAR", jar)
-    java = unload.java_runner(tmp_path, {"name": "u", "db2": {}})
-    call = {"step": "S", "parms": "SQL", "sysin": "SELECT 1;", "dds": {"SYSREC00": False}}
+    (jcl := tmp_path / "job.jcl").write_text(JCL)
+    java = unload.java_runner(tmp_path / "work", {"db2": {}}, jcl, "MYJOB", {"AB.CD.ONE": (4, OLD)})
     with pytest.raises(unload.Refused, match="No suitable driver"):
-        java(call)
+        java()

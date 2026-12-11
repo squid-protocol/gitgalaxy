@@ -100,6 +100,14 @@ public final class SpringDrive {
         launcher.afterPropertiesSet();
         DatasetResolver resolver = new DatasetResolver(a[0]);
         JclSteps steps = new JclSteps(resolver, Boolean.parseBoolean(a[1]));
+        String url = System.getProperty("gitgalaxy.db2.url");
+        for (java.lang.reflect.Field field : JclSteps.class.getDeclaredFields()) {
+            if (url != null && field.getName().equals("database")) {  // #10497: what a DSNTIAUL step connects to
+                field.setAccessible(true);
+                field.set(steps, new DriverManagerDataSource(url, System.getProperty("gitgalaxy.db2.user"),
+                        System.getProperty("gitgalaxy.db2.password")));
+            }
+        }
         for (int i = 2; i < a.length; i++) {
             Object cfg = Class.forName(a[i]).getDeclaredConstructor().newInstance();
             Method m = null;
@@ -404,12 +412,15 @@ def run_forged(
     seeds: dict | None = None,
     chain: Path | None = None,
     outputs: Path | None = None,
+    jvm: tuple[str, ...] = (),
+    extra_jars: tuple[Path, ...] = (),
 ) -> dict | None:
     """Compile the forge's generated sources and run every generated job, strict and skip-unimplemented.
 
     `rc_by_step[(job, jcl step)]` is the chain's return code for a program step (the stub service returns it).
     Returns {mode: {job: {"status", "exit", "steps": {name: (exit code, failure)}}}, "datasets": {mode: {file: {size,
-    sha256}}}} or None without Spring jars. `seeds` are the input datasets written before each run (`seed_datasets`, from `chain`'s generations where it has them)."""
+    sha256}}}} or None without Spring jars. `seeds` are the input datasets written before each run (`seed_datasets`, from `chain`'s generations where it has them). `jvm` are more JVM flags for the run (`gitgalaxy.db2.url` / `user` /
+    `password` give `JclSteps` its DataSource) and `extra_jars` more classpath (a JDBC driver)."""
     jars = classpath()
     if jars is None or not shutil.which("javac") or not shutil.which("java"):
         return None
@@ -446,7 +457,7 @@ def run_forged(
                 raise RuntimeError(f"{cls}: two steps ask for different return codes ({rcs[cls]}, {want})")
             (sd / f"{cls}.java").write_text(STUB.replace("{cls}", cls), "utf-8")
     (srcdir / "com/gitgalaxy/batch/SpringDrive.java").write_text(DRIVE.replace("{pkg}", PKG), "utf-8")
-    cp = ":".join(map(str, jars))
+    cp = ":".join(map(str, [*jars, *extra_jars]))
     classes = work / "classes"
     classes.mkdir()
     files = [str(p) for p in srcdir.rglob("*.java")]
@@ -468,7 +479,7 @@ def run_forged(
             seed_datasets(seeds or {}, ds, chain, outputs)
             seeded = _listing(ds)
             cmd = ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", *(f"-Dgg.rc.{c}={v}" for c, v in rcs.items()),
-                   "-cp", f"{classes}:{cp}", f"{PKG}.SpringDrive", str(ds), skip, config]  # fmt: skip
+                   *jvm, "-cp", f"{classes}:{cp}", f"{PKG}.SpringDrive", str(ds), skip, config]  # fmt: skip
             r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=300)
             if r.returncode:
                 raise RuntimeError(r.stderr[-4000:])

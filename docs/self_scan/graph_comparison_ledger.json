@@ -34824,9 +34824,8 @@
         "fp:outside-ts-function": 38
       },
       "crystal": {
-        "fn:bare-name-call": 65,
-        "fn:engine-attributes-to-another-function": 2,
-        "fn:in-ts-parse-error": 6,
+        "fn:bare-name-call": 1,
+        "fn:in-ts-parse-error": 4,
         "fn:keyword-read-as-call": 9,
         "fn:parameter-read-as-call": 1,
         "fn:ts-unit-runs-past-end": 7,
@@ -34954,7 +34953,6 @@
         "fn:engine-attributes-to-another-function": 3
       },
       "ruby": {
-        "fn:bare-name-call": 24,
         "fp:not-a-call-in-ts": 1
       },
       "rust": {

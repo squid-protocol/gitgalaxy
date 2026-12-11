@@ -3265,10 +3265,10 @@
       "perl/spamassassin/Bayes.pm": 1,
       "perl/spamassassin/HTML.pm": 180,
       "perl/spamassassin/Makefile.PL": 69,
-      "perl/spamassassin/Message.pm": 170,
-      "perl/spamassassin/Parser.pm": 181,
-      "perl/spamassassin/PerMsgStatus.pm": 334,
-      "perl/spamassassin/SpamAssassin.pm": 154
+      "perl/spamassassin/Message.pm": 172,
+      "perl/spamassassin/Parser.pm": 182,
+      "perl/spamassassin/PerMsgStatus.pm": 335,
+      "perl/spamassassin/SpamAssassin.pm": 156
     },
     "php": {
       "php/SOURCES.md": 0

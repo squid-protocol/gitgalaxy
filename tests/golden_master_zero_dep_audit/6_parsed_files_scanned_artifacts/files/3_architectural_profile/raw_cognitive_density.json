@@ -3263,12 +3263,12 @@
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": 1.038,
       "perl/spamassassin/Bayes.pm": 0.269,
-      "perl/spamassassin/HTML.pm": 1.1,
+      "perl/spamassassin/HTML.pm": 1.101,
       "perl/spamassassin/Makefile.PL": 0.646,
-      "perl/spamassassin/Message.pm": 1.464,
-      "perl/spamassassin/Parser.pm": 1.046,
-      "perl/spamassassin/PerMsgStatus.pm": 1.026,
-      "perl/spamassassin/SpamAssassin.pm": 0.764
+      "perl/spamassassin/Message.pm": 1.468,
+      "perl/spamassassin/Parser.pm": 1.047,
+      "perl/spamassassin/PerMsgStatus.pm": 1.029,
+      "perl/spamassassin/SpamAssassin.pm": 0.771
     },
     "php": {
       "php/SOURCES.md": 0.0

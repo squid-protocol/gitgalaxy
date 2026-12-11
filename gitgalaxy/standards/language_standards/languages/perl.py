@@ -307,15 +307,22 @@ DEFINITION: dict[str, Any] = {
     # #6572: a heredoc body (`<<'EOT'`, `<<EOT`, `<<"EOT"`, `<<~EOT`) is text, never code: its `use A::B;` lines are
     # no imports. This is the OPENER only (galaxyscope._blank_with_heredocs finds the terminator line, with no EOF
     # fallback, so a shift `$x << FOO` with no such line blanks nothing). Searching the terminator in the pattern
-    # made every unterminated opener rescan to EOF: quadratic (#7792). The opener must follow `=`, `(`, `,`, `.`,
-    # `print`, `return`, `say` or `eval` so a shift is not read.
+    # made every unterminated opener rescan to EOF: quadratic (#7792). The opener must start its line or follow an
+    # operator, a block opener, a statement end or an output / `return` / `die` word, so a shift after an operand
+    # is not read (#10128: a sub's value is often a bare `<<"END";` on its own line).
     "import_capture_heredoc": (
-        r"(?:[=(,.]|\b(?:print|return|say|eval))[ \t]*<<~?(?P<q>['\"]?)(?P<tag>[A-Za-z_]\w*)(?P=q)[^\n]*\n"
+        r"(?:(?m:^)|[=(,.>{;?:|&\[\\]|\b(?:print|printf|say)(?:[ \t]+(?:[A-Z_]+|\{?\$\w+\}?))?|\b(?:return|eval|die|warn))"
+        r"[ \t]*<<~?(?P<q>['\"]?)(?P<tag>[A-Za-z_]\w*)(?P=q)[^\n]{0,500}\n"
     ),
     # #3554: `use A::B` is A/B.pm under an @INC root; `::` is the module path separator.
     "import_path_separator": "::",
     # #3544: ...and a candidate must end in A/B even when it is the only B.pm.
     "import_path_mirrors_module_path": True,
+    # #10128: a bareword `use` / `require` loads a `.pm`, never the `.t` or `.pl` sharing its stem.
+    "import_target_extensions": [".pm"],
+    # #10128: the directories @INC holds. Below one, a file's path IS its module name: `CGI` is not
+    # `lib/Plack/Handler/CGI.pm`, and `HTTP::Server::PSGI` is the file at exactly that path.
+    "import_include_roots": ("lib", "perl5"),
     "rules": {
         # #8908: strings and regex literals are not code for these three rules (detector `perl_literals`).
         "_scope_filters": {"branch": "perl_literals", "decorators": "perl_literals", "bitwise_ops": "perl_literals"},

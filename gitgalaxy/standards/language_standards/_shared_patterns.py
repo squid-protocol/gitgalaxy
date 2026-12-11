@@ -680,7 +680,8 @@ _PERL_BUILTIN = (
 # upper-case file handle (`print OUT $x`) also opens an argument list.
 _PERL_ARG = (
     rf"(?:[$@\\\"']|%[{ID_START}$]|<<[\"'A-Z_~]|{_PERL_NAME}[ \t]*=>|q[qwx]?[{{(\[<]"
-    r"|\{[^{}\n]{0,200}\}[ \t]*[@$(,]|[A-Z][A-Z0-9_]*[ \t]+[$\"'@]"
+    # #10128: the block may hold one level of hash subscripts, `first { $seen{$_} } @l`.
+    r"|\{(?:[^{}\n]|\{[^{}\n]{0,100}\}){0,200}\}[ \t]*[@$(,]|[A-Z][A-Z0-9_]*[ \t]+[$\"'@]"
     # #6433: `open FH, ...` (a bareword handle then a comma) and `open my $fh, ...`.
     r"|[A-Z][A-Z0-9_]*[ \t]*,|my[ \t]+[$@%]"
     # #6433 slice 5: a digit-first argument, `plan 4;`, `skip 3, 'why';`, `fetch -1;`.
@@ -693,7 +694,8 @@ _PERL_NOT_CALL = rf"(?:map|grep|sort)(?![{ID_CONTINUE}])"
 # `y(a)(b)`, `"-" x ($n - 1)`. Operators, never calls (the `->` form is a method and stays).
 _PERL_OP_WORD = rf"(?:m|s|tr|y|x)(?![{ID_CONTINUE}])"
 CALLS_OUT_PERL = re.compile(
-    r"(?:(?<=->)(?:SUPER::)?"
+    # #10128: a qualified method, `->SUPER::new`, `->UNIVERSAL::can`, calls its last segment.
+    rf"(?:(?<=->)(?:{_PERL_NAME}::){{0,6}}"
     rf"|(?<![$@%{ID_CONTINUE}>-])(?!{_PERL_OP_WORD})(?={_PERL_NAME}[ \t]*\()"
     rf"|(?<![$@%&{ID_CONTINUE}>:-])(?={_PERL_BUILTIN})"
     rf"|(?<![$@%&{ID_CONTINUE}>:-])(?=(?:print|printf|say)(?![{ID_CONTINUE}])[ \t]+(?:[A-Z][A-Z0-9_]*|\{{[^{{}}\n]{{0,100}}\}})[ \t]+[a-z0-9$\"'@])"
@@ -704,7 +706,8 @@ CALLS_OUT_PERL = re.compile(
     rf"|(?:^[ \t]*|(?<==[ \t])|(?<=\()|(?<=\[)|(?<=!)|(?<=,[ \t])|(?<=&&[ \t])|(?<=\|\|[ \t])|(?<=return[ \t])"
     # #6433: after a block opener, a statement end, `?`, `.`, a file handle or a `{$fh}` block.
     r"|(?<=[{;?.][ \t])|(?<=[A-Z]{2}[ \t])|(?<=\}[ \t])"
-    rf"|(?<![$@%&{ID_CONTINUE}>:-])(?:or|and|xor|not)[ \t]+)"
+    # #10128: a statement modifier or condition opens one too, `return 1 if blessed $x;`.
+    rf"|(?<![$@%&{ID_CONTINUE}>:-])(?:or|and|xor|not|if|unless|while|until|elsif)[ \t]+)"
     rf"(?!{_PERL_KEYWORD})(?!{_PERL_NOT_CALL})(?={_PERL_NAME}[ \t]+{_PERL_ARG}))"
     rf"({_PERL_NAME})",
     re.M,

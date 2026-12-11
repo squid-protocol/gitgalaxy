@@ -6,7 +6,7 @@
 id = "CALL-PG-001"
 kind = "call"
 title = "CALL at the top level of a script"
-shape = "call:call+no-arguments"
+shape = "call:call"
 status = "supported"
 expect = ['a.pgsql:<module> -> b.pgsql:p2']
 [case.files]
@@ -23,7 +23,7 @@ AS $$ SELECT 1 $$;
 id = "CALL-PG-002"
 kind = "call"
 title = "schema-qualified CALL"
-shape = "call:call+no-arguments+qualified"
+shape = "call:call+qualified"
 status = "supported"
 expect = ['a.pgsql:<module> -> b.pgsql:p2']
 [case.files]
@@ -40,7 +40,7 @@ AS $$ SELECT 1 $$;
 id = "CALL-PG-003"
 kind = "call"
 title = "quoted-identifier CALL"
-shape = "call:call+delimited+no-arguments"
+shape = "call:call+delimited"
 status = "gap"
 issue = 10127
 observed = []
@@ -131,7 +131,7 @@ CREATE FUNCTION f2() RETURNS int LANGUAGE sql AS $$ SELECT 1 $$;
 id = "CALL-PG-008"
 kind = "call"
 title = "CALL inside a procedure body"
-shape = "call:call+in-procedure+no-arguments"
+shape = "call:call+in-procedure"
 status = "supported"
 expect = ['a.pgsql:p1 -> b.pgsql:p2']
 [case.files]
@@ -438,6 +438,7 @@ id = "IMP-PG-006"
 kind = "import"
 title = "CREATE EXTENSION of an extension that is not in the repository"
 shape = "import:extension"
+decoy = "name"
 status = "supported"
 expect = []
 [case.files]
@@ -445,7 +446,7 @@ expect = []
 CREATE EXTENSION pgcrypto;
 '''
 "b.pgsql" = '''
-CREATE TABLE t (a int);
+CREATE FUNCTION pgcrypto() RETURNS int LANGUAGE sql AS $$ SELECT 1 $$;
 '''
 
 [[case]]

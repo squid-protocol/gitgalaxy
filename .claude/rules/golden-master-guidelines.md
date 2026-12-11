@@ -39,3 +39,20 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
 * `crucible_check.py` on pristine HEAD can show ~11k differences when box load is above 6: compare against an
   unchanged-engine control before reading drift as yours (#6298). `doom_speedrun.py scan` reuses `<work>/scans/<engine-sha>`
   at the same HEAD: `rm -rf` it to rescan after an engine edit (#6298). A frozen-engine run must override `PYTHONPATH` (the preset one points at main) or it silently regenerates at main (#8340).
+* Format with the CI-pinned ruff, not the selfscan venv's: the venv's ruff (0.16) differs from CI's (0.17.6) and reformats
+  unrelated lines (`det_mutation.py`). Call `~/.cache/gitgalaxy/ruff-0.17.6/bin/ruff format <file>` directly
+  (`pr_gates.pinned_ruff_lint(env)` takes an env argument), and revert hunks outside your change (#10244, #10293, #10433).
+* `pr_gates --ratchets` fails `estate` and `fact-crosscheck` with a pin mismatch when the estate-crucible checkout trails
+  the pin: run `sync-pins.sh`, then `--only-ratchets estate fact-crosscheck` (#10244). `*_CRUCIBLE_PATH` can be empty in a
+  worker: export all three before `crucible_check.py` (#10263).
+* A new `job_flow` row kind moves both golden legs through GenApp's JCL even when `job_dds` and refusals do not: run
+  `crucible_check.py` before calling a parser change golden-neutral (#10196).
+* `det_port.py check` in a worktree can list ~120 ports for `DatasetResolver.java` drift unrelated to your change:
+  re-prove only the ports whose diff names a file you edited (#10371).
+* Long jobs: `bg-job.sh start NAME -- tests/tools/box/heavy-run.sh ...` needs the full path to `heavy-run.sh` (not on PATH,
+  exit 127, #10194). A `bg-job.sh wait` over 10 minutes is killed and takes a `( gate1; gate2 ) &` chain with it: start each
+  long gate with its own `bg-job.sh start` (#10782). `heavy-run.sh` has nproc/4 slots (1 on the 6-core box): a job can
+  queue 40+ minutes behind another worker's `pr_gates` or `proof_sweep`, so start it at once and do other work
+  (#10648, #10834). Foreground `heavy-run.sh pytest` of `test_det_dli.py` or a Java-probe file (`test_jcl_forged_dataflow_4891.py`)
+  passes 600 s: run `-k` subsets or a bg-job (#10239, #10260). `test_det_dli.py` E2E tests skip silently without
+  `EQUIVALENCE_E2E=1` and the `equivalence_env.py --shell` environment (#10250).

@@ -194,6 +194,9 @@ class _ClassInfoWithBounds(ClassInfo, total=False):
     qualified_name: str
     # #10123: Ruby modules the class `prepend`s, nearest first
     prepends: list[str]
+    # #10123: Ruby modules a concern's `included do` includes / prepends into the including class
+    concern_includes: list[str]
+    concern_prepends: list[str]
     # #10123: Ruby / Crystal `module` (or Crystal `lib`): a namespace, never constructed with `.new`
     is_module: bool
 
@@ -1944,6 +1947,36 @@ def _ruby_class_mixins(
                 frames.append((indent, False))
         pos = line_end + 1
     return _ruby_mixin_order(found, verbs)
+
+
+# #10123: the `ActiveSupport::Concern` blocks, whose statements act on the including class
+_RUBY_CONCERN_BLOCK = re.compile(r"^([ \t]*)(included|class_methods)[ \t]+do[ \t]*$", re.MULTILINE)
+
+
+def _ruby_concern_blocks(stream: str, name_start: int, body_end: int) -> list[tuple[str, int, int]]:
+    """#10123: (`included` | `class_methods`, header start, start of the closing `end` line) of each such block at a
+    module body's own indent. A block closes at the first `end` on its header's indent."""
+    head_end = stream.find("\n", name_start, body_end)
+    first = re.compile(r"[ \t\n]*").match(stream, head_end, body_end) if head_end >= 0 else None
+    if first is None:
+        return []
+    body_indent = first.end() - stream.rfind("\n", 0, first.end()) - 1
+    blocks: list[tuple[str, int, int]] = []
+    for m in _RUBY_CONCERN_BLOCK.finditer(stream, head_end, body_end):
+        if len(m.group(1)) != body_indent:
+            continue
+        pos = m.end() + 1
+        while pos < body_end:
+            nl = stream.find("\n", pos, body_end)
+            line_end = body_end if nl < 0 else nl
+            line = stream[pos:line_end]
+            code = line.lstrip()
+            if code and len(line) - len(code) <= body_indent:
+                if _RUBY_END.match(code):
+                    blocks.append((m.group(2), m.start(), pos))
+                break
+            pos = line_end + 1
+    return blocks
 
 
 def _ruby_column0_mixins(stream: str) -> list[tuple[int, str, str, list[str]]]:
@@ -7035,6 +7068,8 @@ class StructuralExtractor:
             )  # #10123
 
             class_body_spans: dict[int, tuple[int, int]] = {}
+            # #10123: (module, first line, end line) of each `class_methods do` block, whose defs are class-level
+            class_level: list[tuple[str, int, int]] = []
             define_spans = _c_directive_spans(code_stream) if self.primary_lang_id in ("c", "cpp") else []
             for i, match in enumerate(class_matches):
                 if define_spans and any(lo <= match.start() < hi for lo, hi in define_spans):
@@ -7171,6 +7206,16 @@ class StructuralExtractor:
                     )
                     if prepends:
                         classes[-1]["prepends"] = prepends
+                    for kind, lo, hi in _ruby_concern_blocks(class_safe_stream, start_idx, end_idx):
+                        if kind == "class_methods":
+                            class_level.append((name, _line_at(lo), _line_at(hi)))
+                            continue
+                        held = _ruby_class_mixins(class_safe_stream, lo, hi, ("include",))
+                        if held:
+                            classes[-1]["concern_includes"] = held + classes[-1].get("concern_includes", [])
+                        held = _ruby_class_mixins(class_safe_stream, lo, hi, ("prepend",))
+                        if held:
+                            classes[-1]["concern_prepends"] = held + classes[-1].get("concern_prepends", [])
                 elif self.primary_lang_id == "crystal":
                     classes[-1]["inheritance"] = _crystal_class_ancestors(
                         class_safe_stream, start_idx, match.end(), end_idx
@@ -7283,6 +7328,15 @@ class StructuralExtractor:
                     head = _RUBY_SINGLETON_HEAD.match(code_stream, int(func.get("start_idx", 0) or 0))
                     if head and head.group(1) not in (None, "self"):
                         host = head.group(1)  # `def Maker.x`: `self` is Maker, wherever it is written
+                    if host is None and innermost_cls is not None:
+                        host = next(
+                            (
+                                m.rsplit("::", 1)[-1]
+                                for m, lo, hi in class_level
+                                if m == innermost_cls["name"] and lo < func_line < hi
+                            ),
+                            None,
+                        )
                     if host is not None or head:
                         # a class-level method is marked with its class: only a `new` stands in for `Class.new`, and
                         # no bare call from an instance method reaches one

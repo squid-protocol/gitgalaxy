@@ -4635,6 +4635,61 @@ def test_the_stub_web_send(tmp_path):
     assert unstated.returncode == 98 and "HTTP request is not stated" in unstated.stdout
 
 
+_X9630_SEND_PLAN = "WEB-SEND - 1 17 42"
+_X9630_SEND_REFUSED = [
+    (["x 1 - 2 - - - 0", "y 1 - 2 - - - 0"], "WEB SEND after a WEB SEND that failed on the connection"),
+    (["x 1 - 99 - - - 0"], "WEB SEND with more than one condition at once (a planned fault and the operands')"),
+]
+
+
+@needs_cc
+def test_a_planned_web_send_fault_fails_the_send_on_both_runtimes(tmp_path):
+    """#9630 (X37), IBM WEB SEND (server) Conditions: IOERR 42 "Socket error." planned on a send: RESP / RESP2 as planned,
+    nothing recorded; a later send (IBM INVREQ 89) or an operand condition at once is refused. The stub and CicsTask agree."""
+    exe = _stub(tmp_path, _X37_MAIN)
+    req = tmp_path / "webreq.cfg"
+    req.write_text("R HTTP 7A656373 80 PUT 2F6B -\n", encoding="ascii")
+    (tmp_path / "faults.cfg").write_text(_X9630_SEND_PLAN + "\n", encoding="ascii")
+    out = tmp_path / "out"
+    out.mkdir()
+    env = {**_stub_base_env(), "GGCICS_DIR": str(tmp_path), "GGCICS_OUT": str(out), "GGCICS_WEBREQ": str(req)}
+    run = subprocess.run([str(exe), "x 1 - 2 - - - 0"], env=env, capture_output=True, text=True, check=True)  # noqa: S603
+    assert run.stdout.splitlines() == ["send 17/42"]
+    assert _x37_stub_events(out) == []
+    for steps, why in _X9630_SEND_REFUSED:
+        bad = subprocess.run([str(exe), *steps], env=env, capture_output=True, text=True, check=False)  # noqa: S603
+        assert bad.returncode == 98 and why in bad.stdout, (steps, bad.stdout)
+
+
+@needs_javac
+def test_cics_task_plans_a_web_send_fault_as_the_stub_does(tmp_path):
+    """#9630 (X37): CicsTask.webSend answers the planned IOERR 42 and refuses what the stub refuses."""
+    helpers = """
+    static void send(CicsTask t, String from, int n, String media, int action, int status, String stext, int sl, int conv) {
+        int[] r = t.webSend(from, n, media, action, status, stext, sl, conv);
+        System.out.println("send " + r[0] + "/" + r[1]);
+    }
+    static CicsTask task() {
+        return new CicsTask("ZC01", "ENTER", null, null).withHttpRequest(new CicsTask.HttpRequest("HTTP", "zecs", 80,
+                "PUT", "HTTP/1.1", "/k", "", java.util.List.of(), null, null))
+                .withFaults(java.util.List.of("WEB-SEND - 1 17 42"), null);
+    }
+"""
+    parts = ["{ CicsTask t = task();\n" + _x37_java(["x 1 - 2 - - - 0"]) + '\nSystem.out.println("events " + t.events().size()); }']
+    for steps, _why in _X9630_SEND_REFUSED:
+        parts.append(
+            "{ CicsTask t = task(); try {\n" + _x37_java(steps) + '\nSystem.out.println("not refused"); }'
+            " catch (UnsupportedOperationException e) { System.out.println(e.getMessage()); } }"
+        )
+    out = _cics_task(tmp_path, "\n".join(parts) + "\n    }\n" + helpers + "\n    static void unused() {")
+    lines = out.splitlines()
+    assert lines[:2] == ["send 17/42", "events 0"]
+    refusals = [ln for ln in lines[2:] if not ln.startswith("send ")]
+    assert len(refusals) == len(_X9630_SEND_REFUSED)
+    for got, (_steps, why) in zip(refusals, _X9630_SEND_REFUSED):
+        assert why in got, (got, why)
+
+
 _X37_BLOCK_MAIN = r"""
 #include <stdio.h>
 #include <string.h>

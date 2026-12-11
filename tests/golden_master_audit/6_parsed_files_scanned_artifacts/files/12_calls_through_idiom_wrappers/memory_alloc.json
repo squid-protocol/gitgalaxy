@@ -6,18 +6,6 @@
         "Wrapped Sites": 1
       }
     },
-    "c/sqlite": {
-      "c/sqlite/lemon.c": {
-        "Literal Sites": 2,
-        "Wrapped Sites": 1
-      }
-    },
-    "cobol/gnucobol_internals": {
-      "cobol/gnucobol_internals/numeric.c": {
-        "Literal Sites": 1,
-        "Wrapped Sites": 7
-      }
-    },
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": {
         "Literal Sites": 43,

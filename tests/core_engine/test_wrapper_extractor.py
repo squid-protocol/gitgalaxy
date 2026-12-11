@@ -96,7 +96,7 @@ def test_c_candidates_macros_and_the_literal_shield():
     assert xmalloc["aligned"], "the name is on line 2 after a return-type line"
     assert facts["calls"]["xmalloc"] == 1, "the string's `xmalloc(8)` is shielded"
     macros = {m["name"]: m for m in facts["macros"]}
-    assert macros["xfree"]["hits"] == ["memory_alloc"]
+    assert macros["xfree"]["hits"] == [], "a deallocator macro is no allocation alias (#10763)"
     assert macros["SAFE_FREE"]["called"] == ["xfree"]
     assert "NOT_ALLOC" not in macros, "no rule hit and no call: nothing a wrapper could be"
 

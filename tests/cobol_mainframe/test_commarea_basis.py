@@ -11,6 +11,8 @@ disagree with (CBSA BNK1UAC / UPDACC) or pass at an unknown width (GENAPP lg*vs0
 - it disagrees (length / field shape)           -> the declaration + a conflict per caller
 - its width is unknown                          -> the declaration + a conflict per caller
 - the declaration is opaque or a coarser view   -> caller_record (unchanged)
+- the declaration is one PIC X(n) and the        -> the declaration + a conflict: the program reads
+  caller's record is WIDER than n                   only its first n bytes (GenApp LGSTSQ)
 """
 
 import json
@@ -85,6 +87,15 @@ FILES = {
                               "                         DEPENDING ON EIBCALEN.\n"),
     "cbl/COPAQUE.cbl": _caller("COPAQUE", "OPAQUE", "       01  WS-O.\n           05 O-ID    PIC 9(4).\n"
                                "           05 O-NAME  PIC X(6).\n", "WS-O"),
+    # one PIC X(n) and a WIDER caller record whose data sits behind a prefix (GenApp LGSTSQ / CA-ERROR-MSG): the
+    # program reads B-DATA from byte 0, not the caller's W-DATA at byte 4
+    "cbl/BLOB.cbl": _callee("BLOB", "           05 B-DATA  PIC X(10).\n"),
+    "cbl/CBLOB.cbl": _caller("CBLOB", "BLOB", "       01  WS-W.\n           05 FILLER  PIC X(4) VALUE 'MSG='.\n"
+                             "           05 W-DATA  PIC X(10).\n", "WS-W"),
+    # one PIC X(n) and a caller record that fits inside it: a finer view, the callers define it
+    "cbl/ROOMY.cbl": _callee("ROOMY", "           05 R-DATA  PIC X(20).\n"),
+    "cbl/CROOMY.cbl": _caller("CROOMY", "ROOMY", "       01  WS-R.\n           05 R-ID    PIC 9(4).\n"
+                              "           05 R-NAME  PIC X(6).\n", "WS-R"),
 }  # fmt: skip
 
 
@@ -144,6 +155,19 @@ def test_an_opaque_declaration_leaves_the_callers_record(interfaces):
     assert _basis(interfaces, "OPAQUE") == ("caller_record", "WS-O", 10)
 
 
+def test_a_single_field_declaration_outranks_a_wider_caller_record(interfaces):
+    ca = interfaces["cbl/BLOB.cbl"]["commarea"]
+    assert (ca["basis"], ca["record"], ca["bytes"]) == ("dfhcommarea", "DFHCOMMAREA", 10)
+    assert [(f["name"], f["offset"], f["bytes"]) for f in ca["fields"]] == [("B-DATA", 0, 10)]
+    (alt,) = ca["alternatives"]
+    assert (alt["record"], alt["bytes"]) == ("WS-W", 14)
+    assert [m["kind"] for m in alt["mismatches"]] == ["length", "shape"]
+
+
+def test_a_single_field_declaration_leaves_a_caller_record_that_fits(interfaces):
+    assert _basis(interfaces, "ROOMY") == ("caller_record", "WS-R", 10)
+
+
 def test_the_java_and_the_worklist_carry_the_conflict(scanned, tmp_path):
     repo, db = scanned
     work = tmp_path / "estate"
@@ -161,6 +185,8 @@ def test_the_java_and_the_worklist_carry_the_conflict(scanned, tmp_path):
     assert "TODO" not in coarse.split("@RestController")[0]  # compatible: no conflict in the class doc
     ccoarse = (src / "service/CcoarseService.java").read_text(encoding="utf-8")
     assert "this site passes" not in ccoarse  # nor at the call site
+    blob = (src / "dto/contract/BlobDfhcommarea.java").read_text(encoding="utf-8")
+    assert "// B-DATA: PIC X(10), offset 0, 10 bytes" in blob and "W-DATA" not in blob  # what BLOB reads
     worklist = json.loads((java / "migration_worklist.json").read_text(encoding="utf-8"))
     kinds = {(i["category"], i["program"]) for i in worklist["items"] if i["file"].endswith("Controller.java")}
     assert ("commarea-mismatch", "cbl/CLASH.cbl") in kinds  # a conflict for a person to settle

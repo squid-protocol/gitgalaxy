@@ -3723,10 +3723,10 @@
         "Defensive Guards": 1,
         "Encapsulated Accessors": 5,
         "I/O & Config Routines": 3,
-        "Many-Argument Workhorses": 54,
+        "Many-Argument Workhorses": 55,
         "Parameter Forwarders": 5,
         "Stateful Encapsulated Methods": 21,
-        "Type Conversions": 7
+        "Type Conversions": 6
       },
       "cobol/gnucobol_internals/numeric.c": {
         "Compute Cores": 17,

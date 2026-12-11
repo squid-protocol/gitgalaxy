@@ -22,6 +22,9 @@ A venv without tree-sitter-language-pack gives a FALSE "not proven" -- `--check`
 
 - `gh pr list -R squid-protocol/gitgalaxy --state all --search "6072 PROGRAM"` and the issue's latest comments: is
   the program already lifted, or in an open PR? Then stop and report "premise false" -- no PR.
+- **Stay in your labelled estate** (#7497). The task's `[ladder:<estate>]` tag (`<estate>/<family>` for cics-crucible)
+  bounds the slice. If nothing is left to land there, stop and report why: no PR, and never move into another estate
+  or family (another slice may be working it; the next measure queues it).
 - The coverage you plan from must be today's: `det_sweep_coverage/<case>.json` `measured_at`, not the issue text
   (the issue's numbers are a snapshot).
 - Infeasible entries are one file per case (`tests/equivalence/infeasible_outcomes/<case>.json`): if another live
@@ -100,7 +103,7 @@ Known traps: `ladder_gaps.py` crashes on a paragraph entry from a copybook (`NAM
 ## 5. Refresh chain (after every edit AND after every `git merge origin/main`)
 
 `tests/tools/ladder_refresh.py CASE...` runs steps 1-3 below as one command and prints the before/after paragraph and
-net-branch table for the PR body (`--dry-run` lists the chain, `--work DIR`, `--skip-tests`; burned estates only; the
+net-branch table for the PR body (`--dry-run` lists the chain, `--work DIR`, `--help` shows how to leave out the pin tests; burned estates only; the
 ledger is updated only if every case proved). Its "before" column reads the working-tree ledger: take before numbers from `git show origin/main:tests/equivalence/det_sweep_coverage/<case>.json` (#6292). Run it again after every `git merge origin/main`. By hand, in order:
 1. `proof_sweep.py --det-only --cases CASE --faults all --work DIR`, then `det_coverage_ledger.py update DIR`
    (update takes a proof_sweep work dir, not a det_port run).

@@ -208,6 +208,18 @@ def render() -> str:
             doc = (doc + " " if doc else "") + f"#{c.issue}"
         planted = "yes" if c.planted else ""
         lines.append(f"| `{name}` | {c.phase} | `{c.kind}` | {c.status} | {planted} | {c.contract} | {doc} |")
+    ruled = [(n, c) for n, c in sorted(sc.CONTRACTS.items()) if c.rulings]
+    if ruled:
+        lines += [
+            "",
+            "## Owner rulings on edge cases",
+            "",
+            "Each ruling reads its row's sentence on a case the sentence leaves to judgment; none widens or "
+            "narrows it. A rule that counts against a ruling is a rule bug, filed like any other contradiction.",
+            "",
+        ]
+        for n, c in ruled:
+            lines += [f"- `{n}`:"] + [f"  - {r}" for r in c.rulings]
     score_stated = sum(1 for c in sc.SCORE_CONTRACTS.values() if c.status == "stated")
     lines += [
         "",

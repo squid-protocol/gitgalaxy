@@ -227,6 +227,12 @@ TRAPS: dict[str, dict[str, str]] = {
         "a one-line quoted word inside a proc body": 'proc f {} {\n  puts ⟦"if x"⟧\n}',
         "a multi-line quoted word at the top level": 'set m ⟦"a\n  if b"⟧\nputs 1',
         "a continued quoted word inside braces may span lines": 'proc t {c} {\n  uplevel 1 ⟦"\\\n    if {$c} { \\n\\\n    }"⟧\n}\nputs 1',
+        # #10754: a string inside a braced expression
+        "a string closed before a paren in a braced expression": 'if {($x eq ⟦"yes"⟧) || $y} { puts ⟦"hi"⟧ }',
+        "a quote right after == in a braced expression": 'if {[permutation]==⟦"inmemory_journal"⟧} { puts 1 }',
+        "an operator after a string in a braced expression": 'if {$a eq ⟦"x"⟧&&$b ne ⟦"y"⟧} { puts 1 }',
+        "a mid-word quote outside braces is still a character": 'puts a=="x"\nputs 1',
+        "braced data: a quote after = still pairs only on its line": 't {\n  a="b\n  c=d"\n}',
         "an escaped brace does not change the depth": 'puts ⟦"\\{"⟧\nset s ⟦"a\nb"⟧',
     },
     "yacc": {

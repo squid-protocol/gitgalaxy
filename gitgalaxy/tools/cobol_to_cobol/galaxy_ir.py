@@ -2891,9 +2891,15 @@ class GalaxyIR:
         if own is None:
             return None
         layout = self.record_layout(ef, own)
-        if layout["variable"] or not layout["bytes"] or len(layout["fields"]) < 2:
-            return None  # opaque (`PIC X OCCURS ... DEPENDING ON EIBCALEN`, one PIC X(n)): callers define it
+        if layout["variable"] or not layout["bytes"]:
+            return None  # opaque (`PIC X OCCURS ... DEPENDING ON EIBCALEN`): callers define it
         unusable, _, _, _, best, _ = options[0]
+        if len(layout["fields"]) < 2 and (unusable or best["bytes"] <= layout["bytes"]):
+            # one PIC X(n): a caller record inside its n bytes is a finer view of them, so the callers define it. A
+            # WIDER one is not: the program reads only its first n bytes, and the caller's fields need not line up
+            # with them (GenApp LGSTSQ reads COMMA-DATA X(90) from byte 0 of the 99-byte CA-ERROR-MSG its callers
+            # pass, whose CA-DATA starts at byte 9 behind a 'COMMAREA=' FILLER)
+            return None
         if not unusable and (not _layout_mismatches(best, layout) or _coarser_view(layout, best)):
             return None  # the callers pass what the program declares (or a finer view of it): keep theirs
 
@@ -2933,7 +2939,9 @@ class GalaxyIR:
         and every caller's record is an `alternative` carrying its `mismatches`
         (empty when its width is unknown) -- a conflict for a person to settle, not
         a choice made silently. A caller record that matches the declaration keeps
-        `caller_record` (same bytes, the caller's names). None when neither is known, with
+        `caller_record` (same bytes, the caller's names). A one-field fixed DFHCOMMAREA
+        (`PIC X(n)`) leaves the layout to a caller record of known width that fits in its n
+        bytes, and outranks one WIDER than n the same way. None when neither is known, with
         the reason in `commarea_gap`: a variable-length DFHCOMMAREA (`OCCURS ...
         DEPENDING ON EIBCALEN`) no caller pairs with, or no DFHCOMMAREA at all.
         `containers` -- every GET / PUT CONTAINER naming a resolved container:

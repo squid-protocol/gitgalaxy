@@ -65,7 +65,7 @@ def test_a_parm_string_that_spells_a_step_is_one_step():
 
 
 def test_the_miner_registers_jcl_as_grammarless():
-    assert {"batch", "bms", "csd", "db2_sql", "hlasm", "jcl", "pli", "rexx"} == miner.GRAMMARLESS
+    assert {"batch", "bms", "clist", "csd", "db2_sql", "easytrieve", "hlasm", "jcl", "pli", "rexx"} == miner.GRAMMARLESS
     suffixes, extract = miner.EXTRACTORS["jcl"]
     assert ".jcl" in suffixes
     assert [s.key for s in extract((JOB + "//S1       EXEC PGM=MAINPGM\n").encode())] == ["call:exec-pgm"]

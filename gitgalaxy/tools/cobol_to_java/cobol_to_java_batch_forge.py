@@ -2104,8 +2104,9 @@ import org.springframework.stereotype.Component;
  * DELETE, or NEW with no disposition, deletes it; PASS no later step catalogs is deleted. A step that abended applies
  * DISP's abnormal disposition instead, or the normal one when none is coded. The LIMIT is `define`d from
  * the estate's IDCAMS DEFINE GENERATIONDATAGROUP. What is not modelled is refused by name, never kept: a roll-in with
- * no single LIMIT, a deferred roll-in (KEEP / UNCATLG), deleting a group or any generation but its oldest, or an
- * existing generation after an abend.
+ * no single LIMIT, a deferred roll-in (KEEP / UNCATLG), deleting a group or any generation but its oldest, an
+ * existing generation after an abend, a DD naming a group with no number (GDG ALL) or a generation by its absolute
+ * name.
  */
 @Component
 public class DatasetResolver {
@@ -2233,6 +2234,10 @@ public class DatasetResolver {
         if (dd.dsn() == null) {
             return null;
         }
+        if (dd.generation() == null && !temporary(dd) && dd.dsn().indexOf('(') < 0
+                && !"DELETE".equals(dd.normalEnd())) {  // a delete of the group is refused at its end, by its own name
+            refuseUnnumbered(dd);
+        }
         Path base = temporary(dd) && job.get() != null ? ownTemporary(dd.dsn()) : root.resolve(dd.dsn());
         if (dd.generation() == null) {
             return base;
@@ -2251,6 +2256,29 @@ public class DatasetResolver {
             throw refused(dd, "(" + dd.generation() + ") wraps past G9999V00, which is not modelled");
         }
         return generation(base, Math.max(g, 1));
+    }
+
+    /** A name with no relative number that is a generation group (GDG ALL) or one of its generations by absolute
+     *  name (`base.GnnnnV00`) is not a flat data set: refused by name, not resolved as one (#4891). */
+    private void refuseUnnumbered(Dd dd) {
+        String dsn = dd.dsn();
+        if (isGroup(dsn)) {
+            throw refused(dd, "names a generation group with no generation number (GDG ALL), which is not modelled");
+        }
+        int dot = dsn.lastIndexOf('.');
+        if (dot > 0 && absoluteGeneration(dsn.substring(dot + 1)) && isGroup(dsn.substring(0, dot))) {
+            throw refused(dd, "names a generation by its absolute name GnnnnVnn, which is not modelled");
+        }
+    }
+
+    private boolean isGroup(String dsn) {
+        return groups.containsKey(dsn) || !numbers(root.resolve(dsn)).isEmpty();
+    }
+
+    private static boolean absoluteGeneration(String q) {
+        return q.length() == 8 && q.charAt(0) == 'G' && q.charAt(5) == 'V'
+                && q.chars().skip(1).limit(4).allMatch(Character::isDigit)
+                && q.chars().skip(6).allMatch(Character::isDigit);
     }
 
     private static Path generation(Path base, int number) {

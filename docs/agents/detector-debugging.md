@@ -59,3 +59,19 @@ few minutes this way, instead of hours of pure static reading):
   shift (#10057).
 - Suspected scan non-determinism: rerun with `GALAXYSCOPE_MAX_WORKERS=1` (serial extraction)
   before assuming a race (#2988).
+- A `keyword(?:..)*\Z` search rescans the line once per keyword: search only past the last disqualifying character
+  (#10480).
+- `literal_mask` treats yaml block scalars and Dockerfile `RUN` heredocs as code on purpose: a test sample must not expect
+  their `#` lines to disappear (#10874).
+- In cpp, the first `{` of a unit block can be a same-line `namespace` / `extern` opener, not the body: header/body tests
+  must skip it (#10805).
+- Ruby slicer fixtures must be indented as real Ruby: a nested class or a `def` at its parent's indent is attributed
+  differently, so a test can pass without reaching the code it names (#10599).
+- COBOL (`languages/cobol.py`): a new word class containing digits takes `WIDE_DIGITS` / `WIDE_HYPHENS`, or holds a
+  literal `\t` as a column prefix (`test_national_names.py`) (#10764). A stop list for operands names the real `END-`
+  verbs: `END-PROGRAM` is a legal paragraph name (#10756).
+- A new COBOL call edge also moves the independent truth readers (ground-truth ledger, fact cross-check, estate-crucible
+  gate) and needs the same edge in the answer key, not only the goldens (#10745, #10756).
+- A new `_name` helper key in a language's `rules` needs a `HELPER_KEYS` entry in `signal_contracts.py` and
+  `signal_contract_audit.py --render`; `audit_check.py` and `pr_gates.py` do not run that audit. `churn selfcheck` counts
+  the rendered `docs/signal_contracts.md` as hand-written, so a text edit costs two files of the cap (#10486, #10866).

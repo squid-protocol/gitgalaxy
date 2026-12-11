@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import contextlib
 import contextvars
+import os
 import re
 from collections import Counter
 from dataclasses import dataclass, field
@@ -939,6 +940,41 @@ def used_words(lines: list, records: list) -> set[str]:
     return words | {it.depending.upper() for r in records for it in r.walk() if it.depending}
 
 
+# Prototype switches (java-likeness spike, branch proto/java-like): GITGALAXY_DET_PROTO=variants[,...]. Read at each
+# translation so a survey / det_port run sets them by environment (workers inherit it). Not a profile option yet: a
+# switch that proves out is harvested into one.
+def proto(name: str) -> bool:
+    return name in {w.strip() for w in os.environ.get("GITGALAXY_DET_PROTO", "").split(",")}
+
+
+def record_variants(records: list, used: set[str] | None) -> dict[int, tuple[int, int]]:
+    """{id(record): (id(family target), view index)} (proto `variants`): a WORKING-STORAGE / LOCAL-STORAGE 01 record and
+    the 01 records REDEFINING it, two or more of them named by the procedure division, every named one a group. Their
+    items are typed per view; one view's typed fields are current at a time (gen: as<View>() / release<Family>())."""
+    if used is None or not proto("variants"):
+        return {}
+    dead = _dead_views(records, used)
+    by_name = {r.name: r for r in records if not r.redefines}
+    fams: dict[str, list] = {}
+    for r in records:
+        if r.redefines and r.redefines in by_name:
+            fams.setdefault(r.redefines, [by_name[r.redefines]]).append(r)
+    out: dict[int, tuple[int, int]] = {}
+    for views in fams.values():
+        named = [v for v in views if id(v) not in dead]
+        if (
+            len(named) < 2
+            or any(not v.children for v in named)
+            or views[0].section not in ("WORKING-STORAGE", "LOCAL-STORAGE")
+            or any(v.section != views[0].section for v in views)
+        ):
+            continue
+        for k, v in enumerate(views):
+            if id(v) not in dead:
+                out[id(v)] = (id(views[0]), k)
+    return out
+
+
 def liftable_with_reasons(
     records: list, excluded: set[str], rc: L.Item, used: set[str] | None = None
 ) -> tuple[dict[int, str], dict[int, str]]:
@@ -961,9 +997,12 @@ def liftable_with_reasons(
     # bytes [0, max_redef_end) of `rec`; items strictly past that span are provably disjoint (#4715).
     top_redef_end: dict[str, int] = {}
     redefiners: dict[str, list] = {}
+    variants = record_variants(records, used)  # proto: 01 views of one family, each typed (one current at a time)
     for r in records:
         if r.redefines:
             redefiners.setdefault(r.redefines, []).append(r)
+            if id(r) in variants:
+                continue  # (proto `variants`: a named view of a variant family does not block the other views)
             if used is not None and id(r) in dead:
                 continue  # (#10822: an unnamed redefining record does not block its target's items)
             if used is not None and _alias_view(r) and any(t.name == r.redefines and t.children for t in records):
@@ -983,7 +1022,9 @@ def liftable_with_reasons(
             # a redefiner record shares storage with its target: typed only when it is the one named view of those
             # bytes -- its target and every other record redefining it unnamed (#10822)
             others = [target_of.get(rec.redefines), *(r for r in redefiners[rec.redefines] if r is not rec)]
-            if (
+            if id(rec) in variants:
+                pass  # proto `variants`: every named view typed; gen keeps one current at a time
+            elif (
                 used is None
                 or id(rec) in dead
                 or any(o is not None and id(o) not in dead and not (rec.children and _alias_view(o)) for o in others)
@@ -1038,6 +1079,8 @@ def liftable_with_reasons(
                 continue
             aliased = bool(rec.redefines) or rec.name in redefiners or any(s < hi and lo < e for s, e, _v in spans)
             via = " (REDEFINES: every other view unnamed or a synced plain-item alias, #10822)" if aliased else ""
+            if id(rec) in variants:
+                via = " (proto variants: one 01 view of a REDEFINES family, current at a time)"
             if it.category in ("ALPHANUMERIC", "ALPHABETIC") and it.usage == "DISPLAY":
                 out[id(it)] = "X"
                 reasons[id(it)] = (
@@ -1053,7 +1096,9 @@ def liftable_with_reasons(
                 reasons[id(it)] = (
                     f"{rec.section} elementary unscaled {it.usage} fitting signed 64-bit, no overlap -> long{via}"
                 )
-            elif it.category == "NUMERIC" and it.usage in ("PACKED", "DISPLAY"):
+            elif it.category == "NUMERIC" and it.usage in ("PACKED", "DISPLAY") and id(rec) not in variants:
+                # (proto `variants`: a view switch unpacks bytes another view wrote -- maybe no number -- so a variant
+                # view's zoned / packed items stay byte storage until the #10822 boundary decode)
                 image = images.setdefault(id(rec), L.image(rec))
                 if L.decode_number(it, image[it.offset : it.offset + it.size]) is not None:
                     out[id(it)] = "NUM"  # (initial bytes that are no number of it: not lifted)
@@ -1464,6 +1509,17 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         used = used_words(lines, records)
         gen.lifted, lift_reasons_by_id = liftable_with_reasons(records, excluded | {"GG-SORT-RETURN"}, rc, used)
         gen.alias_of = redefines_aliases(records, used, gen.lifted)
+        gen.variant = record_variants(records, used)
+        gen.variant_views = {}
+        gen.variant_target = {id(r): r for r in records if any(f == id(r) for f, _k in gen.variant.values())}
+        for rec in records:
+            if id(rec) in gen.variant:
+                fam, k = gen.variant[id(rec)]
+                gen.variant_views.setdefault(fam, {})[k] = rec
+                st = _storage_name(roots[id(rec)])
+                for x in rec.walk():
+                    if id(x) in gen.lifted:  # a typed item's bytes, for a statement that uses them (family released)
+                        gen.variant_bytes[id(x)] = gen.factory(x, st, str(x.offset))
     gen.alphabets, gen.program_collating = alphabets(lines)
     _pcs_figuratives(records, gen)
     gen.copy_dirs = [program.parent, *copy_dirs, C.COPY]
@@ -1713,6 +1769,9 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     field_notes: dict[str, list[str]] = {}  # #10815: a field's id -> the comments before its item
     lifted_decls: list[str] = []
     sync_methods = sync_code(gen, records, roots)
+    view_decls, view_methods, view_inits = variant_code(gen, roots)
+    sync_methods += view_methods
+    inits += view_inits
     for rec in records:
         if not any(id(it) in gen.lifted for it in rec.walk()):
             continue
@@ -1735,6 +1794,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 ivalue = int.from_bytes(img, L.comp5_order() if it.usage == "COMP-5" else "big", signed=it.signed)
                 lifted_decls.append(f"    private long {name};  // {it.name} PIC {it.pic} {it.usage}")
                 inits.append(f"        {name} = {ivalue}L;")
+    lifted_decls += view_decls
     for rec in records:
         if id(rec) in gen.lifted:
             continue
@@ -2281,6 +2341,55 @@ def sync_code(gen: G.Gen, records: list, roots: dict) -> list[str]:
         out += [f"    /** {alias}'s bytes: the group it redefines (or is redefined by) packed first. */",
                 f"    private Field packed_{alias}() {{", f"        pack_{fid}();", f"        return {alias};", "    }", ""]  # fmt: skip
     return out
+
+
+def variant_code(gen: G.Gen, roots: dict) -> tuple[list[str], list[str], list[str]]:
+    """proto `variants`: per family some statement switched, its current-view field and methods (declarations, methods,
+    initialState lines). View k's typed fields are current while `<family>View == k`; -1: the bytes are. The target
+    view (0) is current at the start: its typed fields hold its VALUEs, as its bytes do."""
+    decls, methods, inits = [], [], []
+    for fam in sorted(gen.views_used, key=lambda f: gen.release_method(f)):
+        target = gen.variant_target[fam]
+        base = gen.release_method(fam)[len("release") :]
+        state = base[:1].lower() + base[1:] + "View"
+        views = gen.variant_views.get(fam, {})
+        packs, unpacks = {}, {}
+        for k, v in sorted(views.items()):
+            st = _storage_name(roots[id(v)])
+            pk, up = [], []
+            for x in v.walk():
+                kind = gen.lifted.get(id(x))
+                if kind is None:
+                    continue
+                name, f = gen.ids[id(x)], gen.factory(x, st, str(x.offset))
+                if kind == "X":
+                    pk.append(f"Cobol.putText({f}, {name}, CS);")
+                    up.append(f"{name} = Cobol.text({f}, CS);")
+                else:  # BIN (a variant view's NUM items stay byte storage: record_variants)
+                    pk.append(f"Cobol.putBinary({f}, {name});")
+                    up.append(f"{name} = Cobol.num({f}, CS).longValue();")
+            packs[k], unpacks[k] = pk, up
+        names = ", ".join(f"{k} {v.name}" for k, v in sorted(views.items()))
+        decls.append(
+            f"    private int {state};  // {target.name}'s REDEFINES views ({names}): whose typed fields are current; -1 its bytes"
+        )
+        inits.append(f"        {state} = 0;")
+        flush = gen.release_method(fam).replace("release", "flush", 1)
+        methods += [f"    /** {target.name}'s bytes, the current view's typed fields written into them. */",
+                    f"    private void {flush}() {{", f"        switch ({state}) {{"]  # fmt: skip
+        for k, pk in sorted(packs.items()):
+            if pk:
+                methods += [f"            case {k} -> {{", *[f"                {ln}" for ln in pk], "            }"]
+        methods += ["            default -> { }", "        }", "    }", "",
+                    f"    /** {target.name}'s bytes current (a statement uses them as bytes). */",
+                    f"    private void {gen.release_method(fam)}() {{", f"        {flush}();", f"        {state} = -1;",
+                    "    }", ""]  # fmt: skip
+        for k, v in sorted(views.items()):
+            methods += [f"    /** {target.name} seen as {v.name}: its typed fields current. */",
+                        f"    private void {gen.view_method(fam, k)}() {{", f"        if ({state} == {k}) {{",
+                        "            return;", "        }", f"        {flush}();",
+                        *[f"        {ln}" for ln in unpacks[k]], f"        {state} = {k};", "    }", ""]  # fmt: skip
+    return decls, methods, inits
 
 
 def _storage_name(rec: L.Item) -> str:

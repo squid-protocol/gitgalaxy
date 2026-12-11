@@ -257,6 +257,16 @@ class Gen:
         self.alias_group: dict[str, int] = {}
         self.alias_helpers: dict[str, str] = {}
         self.initialized: set[int] = set()  # #10822: synced groups an INITIALIZE wrote (their numbers are unpacked)
+        # proto `variants` (program.record_variants): id(01 view) -> (id(family target), view index); family -> {k: view}
+        self.variant: dict[int, tuple[int, int]] = {}
+        self.variant_views: dict[int, dict[int, L.Item]] = {}
+        self.variant_target: dict[int, L.Item] = {}
+        self.view_need: dict[int, dict[int, list[L.Item]]] = {}  # this statement's typed uses: family -> view -> items
+        self.view_release: dict[int, list[L.Item]] = {}  # this statement's byte uses of a variant family
+        self.variant_bytes: dict[int, str] = {}  # a variant view's typed item -> a Field over its bytes
+        self._live: dict[int, bool] = {}
+        self.views_used: set[int] = set()  # families some statement switched or released (their methods are emitted)
+        self.cond_views: dict[int, tuple[list, dict]] = {}  # an 88 method's own view needs, re-registered at each use
         self.touched: dict[int, bool] = {}  # this statement's synced groups -> written (else only read)
         self._reading = 0  # > 0 while an operand is only read
         self.java_root: Path | None = None  # the generated project's src/main/java
@@ -464,7 +474,7 @@ class Gen:
                 ):
                     self.sqlca_bytes = True  # #7646: the bytes are read: translate() holds the program big-endian
         packed = self.check_lift(it)
-        base = self.ids.get(id(it))
+        base = self.variant_bytes.get(id(it)) if id(it) in self.lifted else self.ids.get(id(it))
         if base is None:
             raise Untranslatable(f"{ref.name}: FILLER")
         out = f"\x00PACK:{base}\x00" if packed else base  # resolved by after_statement
@@ -1029,6 +1039,10 @@ class Gen:
         unpacks them after a write."""
         if not self.lifted:
             return False
+        fk = self._family_of(it)
+        if fk is not None:  # proto `variants`: bytes of a family whose views are typed -- the bytes made current first
+            self.view_release.setdefault(fk[0], []).append(it)  # (a typed item's own bytes too: field_expr's Field)
+            return False
         if id(it) in self.lifted:
             self.violate(it)
             return False
@@ -1082,6 +1096,8 @@ class Gen:
         A written group's typed numbers cannot be unpacked exactly (the bytes may be no number: MOVE SPACES), and a
         write that can transfer control before the unpack leaves the typed fields stale: both are violations --
         those items stay byte storage."""
+        if self.view_need or self.view_release:
+            lines = self.view_switches(s, lines, ind)
         if not self.touched:
             return lines
         compound = s.kind in self.COMPOUND
@@ -1127,6 +1143,55 @@ class Gen:
             out.append(f"{ind}unpack_{self.ids[id(grp)]}();")
         return out
 
+    LOOPS = frozenset({"PERFORM", "SEARCH"})
+
+    def view_switches(self, s: S.Stmt, lines: list[str], ind: str) -> list[str]:
+        """proto `variants`: before this statement, the one view of each variant family its own uses need made current
+        (as<View>()), or the family's bytes (release<Family>()) for a use of its bytes. Placed before the statement, the
+        switch holds whatever the statement does (a transfer included). A use these cannot serve keeps its items byte
+        storage (a lift violation): two views in one statement, a view and the bytes, or any in a loop's condition
+        (evaluated again after a body that may switch)."""
+        pre = []
+        for fam in sorted(set(self.view_need) | set(self.view_release), key=self.release_method):
+            ks = self.view_need.get(fam, {})
+            if s.kind in self.LOOPS:
+                # a loop's condition is evaluated again after a body that may switch views: the bytes it reads (or a
+                # typed item's) stay byte storage in every view -- no typed field shadows them, so no switch is due
+                used = [*self.view_release.get(fam, []), *(x for xs in ks.values() for x in xs)]
+                spans = [(x.offset, x.offset + x.size * max(x.occurs, 1)) for x in used]
+                for v in self.variant_views.get(fam, {}).values():
+                    for x in v.walk():
+                        lo, hi = x.offset, x.offset + x.size
+                        if id(x) in self.lifted and any(a < hi and lo < b for a, b in spans):
+                            self.violate(x)
+                continue
+            if (ks and fam in self.view_release) or len(ks) > 1:
+                for xs in ks.values():
+                    for x in xs:
+                        self.violate(x)
+                continue
+            self.views_used.add(fam)
+            if ks:
+                (k,) = ks
+                pre.append(f"{ind}{self.view_method(fam, k)}();")
+            else:
+                pre.append(f"{ind}{self.release_method(fam)}();")
+        if not pre:
+            return lines
+        out = list(lines)
+        at = 1 if out and out[0].lstrip().startswith("//") else 0
+        out[at:at] = pre
+        return out
+
+    def view_method(self, fam: int, k: int) -> str:
+        v = self.variant_views[fam][k]
+        n = self.ids[id(v)]
+        return "as" + n[:1].upper() + n[1:]
+
+    def release_method(self, fam: int) -> str:
+        n = self.ids.get(fam) or jname(self.variant_target[fam].name)
+        return "release" + n[:1].upper() + n[1:]
+
     def violate(self, it: L.Item) -> str:
         """Record a lifted item used through its bytes (the translation is repeated without lifting it)."""
         self.violations.add(it.name)
@@ -1141,8 +1206,27 @@ class Gen:
                 return None
             k = self.lifted.get(id(it))
             if k:
+                self.need_view(it)
                 return k, self.ids[id(it)], it
         return None
+
+    def _family_of(self, it: L.Item) -> tuple[int, int] | None:
+        """(family, view) of an item of a variant view whose family still holds a typed item, else None."""
+        fk = self.variant.get(id(it.record or it)) if self.variant else None
+        if fk is None:
+            return None
+        live = self._live.get(fk[0])
+        if live is None:
+            live = self._live[fk[0]] = any(
+                id(x) in self.lifted for v in self.variant_views.get(fk[0], {}).values() for x in v.walk()
+            )
+        return fk if live else None
+
+    def need_view(self, it: L.Item) -> None:
+        """proto `variants`: a typed item of a variant view used by this statement -- the view must be current."""
+        fk = self._family_of(it)
+        if fk is not None:
+            self.view_need.setdefault(fk[0], {}).setdefault(fk[1], []).append(it)
 
     def lift_text(self, e, n: int) -> str | None:
         """A literal / figurative as the n bytes an alphanumeric MOVE leaves (computed now), as a Java literal."""
@@ -1969,8 +2053,29 @@ class Gen:
         if subscripts:
             return self._cond_body(cn, subscripts)
         known = self.cond_methods.get(id(cn))
+        if known is not None and id(cn) in self.cond_views:
+            needs, rel = self.cond_views[id(cn)]
+            for it in needs:
+                self.need_view(it)
+            for f, xs in rel.items():
+                self.view_release.setdefault(f, []).extend(xs)
         if known is None:
-            body = self._cond_body(cn, subscripts)
+            outer_need, outer_rel = self.view_need, self.view_release
+            self.view_need, self.view_release = {}, {}
+            try:
+                body = self._cond_body(cn, subscripts)
+                mine = (
+                    [x for ks in self.view_need.values() for xs in ks.values() for x in xs],
+                    dict(self.view_release),
+                )
+            finally:
+                self.view_need, self.view_release = outer_need, outer_rel
+            if mine[0] or mine[1]:
+                self.cond_views[id(cn)] = mine
+                for it in mine[0]:
+                    self.need_view(it)
+                for f, xs in mine[1].items():
+                    self.view_release.setdefault(f, []).extend(xs)
             base = "is" + "".join(w[:1].upper() + w[1:] for w in [camel(cn.name)])
             name, k = base, 1
             paras = {self.method(i) for i in range(len(self.p.proc.paragraphs))} if self.structured else set()
@@ -2350,6 +2455,8 @@ class Gen:
     def statement(self, s: S.Stmt, ind: str) -> list[str]:
         self.stats["statements"] += 1
         outer, self.touched = self.touched, {}
+        outer_need, outer_rel = self.view_need, self.view_release
+        self.view_need, self.view_release = {}, {}
         # #10815: the programmer's comments before this statement (and its `*>` comment), above its Java
         notes = [f"{ind}// {c}".rstrip() for c in self.comments.for_statement(s.line, s.text)] if self.comments else []
         try:
@@ -2362,6 +2469,7 @@ class Gen:
             return [*notes, f"{ind}// {_comment(s.text)}", f"{ind}if (true) throw new Hole({jstr(why)});"]
         finally:
             self.touched = outer
+            self.view_need, self.view_release = outer_need, outer_rel
 
     def _statement(self, s: S.Stmt, ind: str) -> list[str]:
         k = s.kind

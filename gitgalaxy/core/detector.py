@@ -16179,9 +16179,7 @@ class StructuralExtractor:
         kept_super = False
         # #3641: the ignored names that are still calls when written as members (`p.catch(`)
         member_ignore = rules.get("_calls_out_ignore") or frozenset()
-        member_fold = (
-            self.languages.get(self._call_lang(), {}).get("identifier_case") == IDENTIFIER_CASE_INSENSITIVE
-        )
+        member_fold = self.languages.get(self._call_lang(), {}).get("identifier_case") == IDENTIFIER_CASE_INSENSITIVE
         member_kept: set[str] = set()
         # #5699: an Objective-C method header (`- (int)f:(int)a`) is no call match, so its first bare `f(` is a body call
         own_header_seen = self.primary_lang_id == "objective-c" and block.lstrip()[:1] in ("-", "+")

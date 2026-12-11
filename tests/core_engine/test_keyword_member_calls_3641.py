@@ -161,9 +161,7 @@ def test_not_a_member_10126(lang, body, word):
 
 
 # #10123: ruby, crystal, powershell
-@pytest.mark.parametrize(
-    "lang,sep", [(lang, sep) for lang in ("ruby", "crystal") for sep in (".", "&.", "::")]
-)
+@pytest.mark.parametrize("lang,sep", [(lang, sep) for lang in ("ruby", "crystal") for sep in (".", "&.", "::")])
 def test_every_ignored_word_is_a_call_as_a_member_10123(lang, sep):
     words = _ignored(lang)
     if sep == "::":
@@ -207,7 +205,7 @@ def test_member_forms_10123(lang, body, member):
         ("ruby", "  m(1...raise(x))", "raise"),
         ("ruby", "  m('p.try(x)') # p.try(x)", "try"),
         ("crystal", "  p.as(Int32)", "as"),
-        ("crystal", "  m(\"p.select(x)\") # p.select(x)", "select"),
+        ("crystal", '  m("p.select(x)") # p.select(x)', "select"),
         ("powershell", "  if ($x) { m }", "if"),
         ("powershell", "  If ($x) { m }", "If"),
         ("powershell", "  Process($x)", "Process"),

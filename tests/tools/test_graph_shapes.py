@@ -21,6 +21,8 @@ CALLLESS = {
     "dockerfile",
     "hcl",
     "html",
+    "markdown",
+    "yaml",
 }  # the engine reads no calls in these languages, so only imports have decoys
 TAGGED = [
     lang for lang in LANGS if lang in miner.TAGS_QUERIES
@@ -2859,3 +2861,50 @@ def test_the_miner_takes_a_directory_or_a_pinned_run_not_both(argv):
     with pytest.raises(SystemExit) as refused:
         miner.main(argv)
     assert refused.value.code == 2
+
+
+def _keys(lang, source):
+    return [s.key for s in miner.EXTRACTORS[lang][1](source)]
+
+
+@pytest.mark.parametrize(
+    ("source", "keys"),
+    [
+        (b"- uses: a/b@v1\n", ["import:uses"]),
+        (b"uses: './a.yml'\n", ["import:uses+local+quoted"]),
+        (b"- uses:\n    docker://a:1\n", ["import:uses+docker+next-line"]),
+        (b"image:\n  name: a:1\n", ["import:image+mapping"]),
+        (b"include: a.yml\n", ["import:include"]),
+        (b"include: [a.yml, 'b.yml']\n", ["import:include+flow-list", "import:include+flow-list+quoted"]),
+        (b"include:\n- a.yml\n- local: /b.yml\n", ["import:include+list", "import:include+local-key"]),
+        (b"- import_playbook: a.yml\n", ["import:import-playbook"]),
+        (b"- ansible.builtin.include_tasks:\n    file: a.yml\n", ["import:include-tasks+mapping"]),
+        (b"extends:\n  file: a.yml\n", ["import:extends+mapping"]),
+        (b"# uses: a\nrun: echo 'uses: b'\nrun: |\n  uses: c\n  image: d\n", []),
+        (b"image:\n  repository: a\nuses: ${{ matrix.x }}\n", []),
+        (b"strategy:\n  matrix:\n    include:\n      - os: a\n", []),
+    ],
+)
+def test_yaml_reader_keys(source, keys):
+    assert _keys("yaml", source) == keys
+
+
+@pytest.mark.parametrize(
+    ("source", "keys"),
+    [
+        (b"[a](b.md)\n", ["import:link"]),
+        (b"![a](b.png 'T')\n", ["import:image+titled"]),
+        (b"[![a](b.png)](c.md#d)\n", ["import:link+fragment", "import:image"]),
+        (b"[a](<b c.md>)\n", ["import:link+angle"]),
+        (b"[a]: b.md\n", ["import:reference"]),
+        (b"<img src='a.png'> <a href=\"b.md\">c</a>\n", ["import:html-src", "import:html-href"]),
+        (b"[[A]] [[B|c]]\n", ["import:wikilink", "import:wikilink+alias"]),
+        (b"include::a.adoc[]\n", ["import:asciidoc-include"]),
+        (b"import A from './a.mdx'\n", ["import:mdx-import"]),
+        (b"[a](https://x/b.md) [c](#d) [e](//f) [g](mailto:h@i)\n[^1]: note\n", []),
+        (b"`[a](b.md)` ``[c](d.md)``\n<!--\n[e](f.md)\n-->\n", []),
+        (b"> ~~~\n> [a](b.md)\n> ~~~\n````\n```\n[c](d.md)\n````\n", []),
+    ],
+)
+def test_markdown_reader_keys(source, keys):
+    assert _keys("markdown", source) == keys

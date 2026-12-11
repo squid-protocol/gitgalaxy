@@ -998,6 +998,19 @@
       "found_by": "review",
       "issue": 10727,
       "summary": "A job step that runs a procedure (EXEC name or EXEC PROC=name) was read into the job flow but drew no exec edge to the member holding that procedure, so a cataloged procedure had no caller in the dependency graph. The call-graph resolver now draws one edge per such step, not for a procedure the same job defines in-stream; the member is chosen by nearest path, not by JCLLIB order."
+    },
+    {
+      "id": "D059",
+      "estate": "cics-genapp",
+      "side": "engine",
+      "fields": [
+        "record fields"
+      ],
+      "language": "cobol",
+      "severity": "attribute",
+      "found_by": "Java conversion review (a hand-written Java target of the update-customer chain)",
+      "summary": "A one-field DFHCOMMAREA (PIC X(n)) let a WIDER caller record define the program's COMMAREA: GenApp's LGSTSQ declares COMMA-DATA X(90) at byte 0, but its contract DTO took the callers' 99-byte CA-ERROR-MSG, CA-DATA at byte 9. A one-field area now yields only to a caller record that fits in its n bytes; a wider one is a conflict, as D025's concrete areas are.",
+      "fixed_by": "#10924"
     }
   ],
   "fields": {

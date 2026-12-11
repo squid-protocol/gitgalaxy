@@ -35,9 +35,9 @@ public class LgstsqService {
         boolean numprocPfd = Cobol.swapNumprocPfd(false);
         try {
             CommareaBinding commarea = CommareaBinding.bind(task, image(), new CommareaBinding.Dto<>(
-                    LgstsqDfhcommarea.class, 99,
-                    (d, s) -> Cobol.move(d.getCaData() == null ? "" : d.getCaData(), Field.alphanumeric(s, 9, MESSAGE, false), CS),
-                    (d, s) -> d.setCaData(Cobol.text(Field.alphanumeric(s, 9, MESSAGE, false), CS))), CS);
+                    LgstsqDfhcommarea.class, MESSAGE,
+                    (d, s) -> Cobol.move(d.getCommaData() == null ? "" : d.getCommaData(), Field.alphanumeric(s, 0, MESSAGE, false), CS),
+                    (d, s) -> d.setCommaData(Cobol.text(Field.alphanumeric(s, 0, MESSAGE, false), CS))), CS);
             GenappTask cics = new GenappTask(task, CS, PROGRAM, commarea);
             try {
                 commarea.run(() -> log(task, cics, commarea));

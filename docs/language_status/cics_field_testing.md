@@ -78,7 +78,7 @@ counted in it (their fact counts are not recorded here).
 | 1 | zopeneditor-sample | public | 967 | 3 | 1 | 1 | 1 |
 | 2 | cics-banking-sample-application-cbsa | public | 3,674 | 43 | 2 | 1 | 0 |
 | 3 | aws-mainframe-modernization-carddemo | public | 4,880 | 28 | 8 | 4 | 1 |
-| 4 | cics-genapp | public | 2,294 | 11 | 4 | 1 | 0 |
+| 4 | cics-genapp | public | 2,294 | 11 | 5 | 1 | 0 |
 | 5 | zecs | public | 1,293 | 43 | 0 | 0 | 2 |
 | 6 | dsf | public | 2,149 | 4 | 7 | 1 | 0 |
 | 7 | dbb-mortgage-application | public | 1,207 | 5 | 5 | 2 | 0 |
@@ -151,6 +151,7 @@ counted in it (their fact counts are not recorded here).
 | D056 | review, after 8 | engine | fact | copybook paths | #8074 | A COPY member whose name carries a national character (@, # or $, valid in a PDS member name) was scanned but never linked: the engine's COPY capture stopped at the character (COPY FAKE@I. read as FAKE), so no COPY edge was drawn and the program refused whole with CopyUnresolved although the estate held the member. Found by probing 22 authored directory and member-name shapes against one real scan (the translator's own COPY parser already read these names). The capture now reads @, # and $ in a member name, for COPY and EXEC SQL INCLUDE; the other probed shapes (.inc, .txt and .bak members, INCLUDE or MACLIB directories) are not searched by the translator either and stay unclaimed. |
 | D057 | 9 | engine | fact | data moves | #8120 | A MOVE whose source operand is followed by a comma (MOVE DB2-MEDICATION-ID, TO CA-MEDICATION-ID OF CA-MEDICATIONS (ws-counter), HCIMDB01 L243) is missed by the engine's data-moves reader, while the same program's comma-free MOVEs with the same subscripted OF target are read. One draft-tier miss; the fix is not in this PR. |
 | D058 | review, after 9 | engine | fact | JCL job flow | #10727 | A job step that runs a procedure (EXEC name or EXEC PROC=name) was read into the job flow but drew no exec edge to the member holding that procedure, so a cataloged procedure had no caller in the dependency graph. The call-graph resolver now draws one edge per such step, not for a procedure the same job defines in-stream; the member is chosen by nearest path, not by JCLLIB order. |
+| D059 | 4 | engine | attribute | record fields | #10924 | A one-field DFHCOMMAREA (PIC X(n)) let a WIDER caller record define the program's COMMAREA: GenApp's LGSTSQ declares COMMA-DATA X(90) at byte 0, but its contract DTO took the callers' 99-byte CA-ERROR-MSG, CA-DATA at byte 9. A one-field area now yields only to a caller record that fits in its n bytes; a wider one is a conflict, as D025's concrete areas are. |
 
 Key errors (the census's findings against the answer key itself) are counted from each key's
 rulings, not logged by hand. The engine agreeing with a key is only as good as the key: a key

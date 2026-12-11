@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import contextlib
 import contextvars
+import os
 import re
 from collections import Counter
 from dataclasses import dataclass, field
@@ -315,23 +316,295 @@ def _terminal_goto_targets(proc: S.Procedure) -> set[str]:
     return out
 
 
-def structurable(proc: S.Procedure) -> bool:
+def perform_ranges(proc: S.Procedure) -> list[tuple[int, int]]:
+    """Every PERFORM's paragraph range (first, last), a SECTION's being its paragraphs."""
+    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
+    out: list[tuple[int, int]] = []
+    for p in proc.paragraphs:
+        for s in S.walk(p.body):
+            t = s.data.get("target") if s.kind == "PERFORM" else None
+            if t not in index:
+                continue
+            thru = s.data.get("thru") or t
+            if thru not in index:
+                continue
+            if proc.paragraphs[index[t]].section == t and s.data.get("thru") is None:
+                members = [i for i, q in enumerate(proc.paragraphs) if q.section == t]
+                out.append((min(members), max(members)))
+            else:
+                out.append((index[t], index[thru]))
+    return out
+
+
+def _empty_para(p) -> bool:
+    return all(s.kind in ("EXIT", "CONTINUE") and not (s.data.get("what") or []) for s in p.body)
+
+
+def exit_gotos(proc: S.Procedure, ranges: list[tuple[int, int]]) -> set[tuple[int, int]]:
+    """proto `jumps`: the GO TOs that are a return from their paragraph -- (from, to) where `to` follows `from` with
+    only empty paragraphs between, and every PERFORM range holding `from` reaches `to` (so no PERFORM ends between
+    them: control goes on at `to` either way)."""
+    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
+    out: set[tuple[int, int]] = set()
+    for i, p in enumerate(proc.paragraphs):
+        for s in S.walk(p.body):
+            if s.kind != "GOTO":
+                continue
+            t = s.data.get("targets") or []
+            if s.data.get("depending") is not None or len(t) != 1 or t[0] not in index:
+                continue
+            j = index[t[0]]
+            if j <= i or not all(_empty_para(proc.paragraphs[k]) for k in range(i + 1, j)):
+                continue
+            if all(b >= j for a, b in ranges if a <= i <= b):
+                out.add((i, j))
+    return out
+
+
+def skip_gotos(proc: S.Procedure, ranges: list[tuple[int, int]], returns: set[tuple[int, int]]) -> set[tuple[int, int]]:
+    """proto `jumps`: forward GO TOs past paragraphs that run otherwise -- (from, to), `to` after `from`, where every
+    PERFORM range holding `from` reaches `to` (CardDemo's `PERFORM X THRU X-EXIT` with a GO TO X-EXIT in X). Each
+    sequence of paragraph calls holding `from` skips to `to` (a labelled block: Gen.sequence)."""
+    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
+    out: set[tuple[int, int]] = set()
+    for i, p in enumerate(proc.paragraphs):
+        for s in S.walk(p.body):
+            if s.kind != "GOTO" or s.data.get("depending") is not None or len(s.data.get("targets") or []) != 1:
+                continue
+            j = index.get(s.data["targets"][0], -1)
+            if j > i and (i, j) not in returns and all(b >= j for a, b in ranges if a <= i <= b):
+                out.add((i, j))
+    return out
+
+
+def skips_nest(skips: set[tuple[int, int]], spans: list[tuple[int, int]]) -> bool:
+    """Whether, in every sequence `spans` of paragraph calls, the skips' blocks (from the first paragraph skipping to
+    a target up to that target) nest, and each target is in the sequence."""
+    for a, b in spans:
+        firsts: dict[int, int] = {}
+        for s, t in skips:
+            if a <= s <= b:
+                if t > b:
+                    return False
+                firsts[t] = min(firsts.get(t, s), s)
+        blocks = sorted(((s, t) for t, s in firsts.items()), key=lambda x: (x[0], -x[1]))
+        for k, (_s1, t1) in enumerate(blocks):
+            for s2, t2 in blocks[k + 1 :]:
+                if s2 < t1 < t2:
+                    return False
+    return True
+
+
+_TASK_ENDS = re.compile(r"(?is)^\s*EXEC\s+CICS\s+(RETURN|XCTL|ABEND)\b")
+_NO_RAISE = re.compile(r"(?is)\b(RESP|NOHANDLE)\b")  # a RETURN / XCTL that fails goes on (cics_program: rr[0] != 0)
+
+
+def ending_paths(proc: S.Procedure, ranges: list[tuple[int, int]], consts: dict[str, str]) -> dict[int, int]:
+    """proto `jumps`: each paragraph whose fall-through surely ends the task or program, with the last paragraph it
+    runs -- the path passes no PERFORM range's end (control could go back to a PERFORMer), and a GO TO into another
+    such path counts as an end (a fixpoint: LGTEST's NO-DATA -> ERROR-OUT -> ENDIT-STARTIT)."""
+    terminal = _terminal_goto_targets(proc)
+    ends = {b for _, b in ranges}
+    n = len(proc.paragraphs)
+    out: dict[int, int] = {}
+    while True:  # each pass from scratch, so a path is the shortest once its GO TOs count (names only grow)
+        names = terminal | {proc.paragraphs[j].name for j in out}
+        new: dict[int, int] = {}
+        for j in range(n):
+            k = j
+            while k < n and not _ends(proc.paragraphs[k].body, names, consts):
+                k = n if k in ends else k + 1
+            if k < n:
+                new[j] = k
+        if new == out:
+            return out
+        out = new
+
+
+def ending_gotos(proc: S.Procedure, paths: dict[int, int], returns: set[tuple[int, int]]) -> set[tuple[int, int]]:
+    """proto `jumps`: the GO TOs (from, to) into a path that ends the task (ending_paths), not already a return: the
+    GO TO calls the path's paragraphs and returns (control never comes back)."""
+    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
+    out: set[tuple[int, int]] = set()
+    for i, p in enumerate(proc.paragraphs):
+        for s in S.walk(p.body):
+            if s.kind != "GOTO" or s.data.get("depending") is not None or len(s.data.get("targets") or []) != 1:
+                continue
+            j = index.get(s.data["targets"][0], -1)
+            if j in paths and (i, j) not in returns:
+                out.add((i, j))
+    return out
+
+
+def _lists(stmts: list):
+    """Each statement with the list it is in and its place there, nested lists too."""
+    for k, s in enumerate(stmts):
+        yield stmts, k, s
+        for sub in (s.body, s.orelse, *(b for _, b in s.whens), *s.phrases.values()):
+            yield from _lists(sub)
+
+
+def constant_flags(proc: S.Procedure, records: list) -> dict[str, str]:
+    """proto `jumps`: the one-character flags that hold their VALUE wherever control goes on -- a standalone
+    `01 F PIC X VALUE 'c'` that nothing redefines, read only by IF / EVALUATE / DISPLAY / a MOVE's source, and set to
+    another literal only where the rest of its statement list surely ends the task (CBSA's WS-STORM-DRAIN)."""
+    redefined = {it.redefines for r in records for it in r.walk() if it.redefines}
+    out: dict[str, str] = {}
+    for r in records:
+        if r.parent is not None or r.children or r.name in redefined or r.redefines or r.level == 88:
+            continue
+        if (r.pic or "").upper() not in ("X", "X(1)") or len(r.values) != 1 or r.values[0][0] != "lit":
+            continue
+        out[r.name] = r.values[0][1]
+    if not out:
+        return out
+    for p in proc.paragraphs:
+        for lst, k, s in _lists(p.body):
+            for name in [n for n in out if re.search(rf"(?i)(?<![\w-]){re.escape(n)}(?![\w-])", s.text)]:
+                if s.kind in ("IF", "EVALUATE", "DISPLAY"):
+                    continue
+                if s.kind == "MOVE":
+                    to = [x.name for x in s.data.get("to") or []]
+                    if name not in to:
+                        continue
+                    lit = getattr(s.data.get("from"), "value", None)
+                    # (only the task ending counts: a CALLed program's GOBACK keeps its WORKING-STORAGE for the next CALL)
+                    if (
+                        to == [name]
+                        and isinstance(lit, str)
+                        and (lit == out[name] or _ends(lst[k + 1 :], set(), task_only=True))
+                    ):
+                        continue
+                out.pop(name)
+    return out
+
+
+def _decided(cond, consts: dict[str, str]) -> bool | None:
+    """An IF condition `F = 'c'` on a constant flag: its value, else None."""
+    if consts and type(cond).__name__ == "Rel" and cond.op == "=":
+        for a, b in ((cond.left, cond.right), (cond.right, cond.left)):
+            name, lit = getattr(a, "name", None), getattr(b, "value", None)
+            if (
+                name in consts
+                and isinstance(lit, str)
+                and not getattr(a, "subscripts", None)
+                and not getattr(a, "refmod", None)
+            ):
+                return consts[name] == lit
+    return None
+
+
+def _ends(stmts: list, terminal: set[str], consts: dict[str, str] | None = None, task_only: bool = False) -> bool:
+    """Whether every path through `stmts` ends the task or program (RETURN / XCTL / ABEND, GOBACK, STOP RUN, EXIT
+    PROGRAM, a GO TO a paragraph that ends in one); `consts` decide an IF on a constant flag; `task_only`: only
+    the task's end (EXEC CICS RETURN / XCTL / ABEND) counts."""
+    for s in stmts:
+        if s.kind == "IF":
+            d = _decided(s.data.get("cond"), consts or {})
+            if d is not None and _ends(s.body if d else s.orelse, terminal, consts, task_only):
+                return True
+        if not task_only and (
+            s.kind in ("GOBACK", "STOP") or (s.kind == "EXIT" and (s.data.get("what") or [])[:1] == ["PROGRAM"])
+        ):
+            return True
+        if s.kind == "EXEC" and _TASK_ENDS.match(s.text) and not _NO_RAISE.search(s.text):
+            return True
+        if s.kind == "GOTO" and s.data.get("depending") is None and (s.data.get("targets") or [None])[0] in terminal:
+            return True
+        if (
+            s.kind == "IF"
+            and s.orelse
+            and _ends(s.body, terminal, consts, task_only)
+            and _ends(s.orelse, terminal, consts, task_only)
+        ):
+            return True
+        if (
+            s.kind == "EVALUATE"
+            and any(c is None for c, _ in s.whens)
+            and all(_ends(b, terminal, consts, task_only) for _, b in s.whens)
+        ):
+            return True
+    return False
+
+
+_HANDLE_LABELS = re.compile(r"(?is)^\s*EXEC\s+CICS\s+HANDLE\s+(ABEND|CONDITION)\b(.*?)(END-EXEC|$)")
+
+
+def handle_exits(proc: S.Procedure, ranges: list[tuple[int, int]], records: list) -> dict[int, int] | None:
+    """proto `jumps`: the HANDLE ABEND / CONDITION labels, each with the last paragraph its fall-through runs before
+    the task surely ends -- None when a label's path might instead reach the end of a PERFORM (control would go back
+    into the PERFORMer, which a jump to the top cannot model) or the program has another HANDLE."""
+    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
+    terminal = _terminal_goto_targets(proc)
+    consts = constant_flags(proc, records)
+    ends = {b for _, b in ranges}
+    labels: set[int] = set()
+    for p in proc.paragraphs:
+        for s in S.walk(p.body):
+            if s.kind != "EXEC" or not re.search(r"(?is)\bHANDLE\b", s.text):
+                continue
+            m = _HANDLE_LABELS.match(s.text)
+            if not m:
+                return None  # HANDLE AID, ...
+            if m.group(1).upper() == "ABEND":
+                names = re.findall(r"(?i)\bLABEL\s*\(\s*([A-Z0-9-]+)\s*\)", m.group(2))
+            else:
+                names = re.findall(r"(?i)\b[A-Z0-9]+\s*\(\s*([A-Z0-9-]+)\s*\)", m.group(2))
+            for n in names:
+                if n.upper() not in index:
+                    return None
+                labels.add(index[n.upper()])
+    out: dict[int, int] = {}
+    for start in sorted(labels):
+        k = start
+        while k < len(proc.paragraphs):
+            if _ends(proc.paragraphs[k].body, terminal, consts):
+                break
+            if k in ends:
+                return None
+            k += 1
+        out[start] = min(k, len(proc.paragraphs) - 1)
+    return out
+
+
+def structurable(proc: S.Procedure, records: list | None = None) -> bool:
     """Whether paragraphs (and SECTIONs) can be plain methods called in order: no non-terminal GO TO (nor ALTER),
     no EXEC CICS HANDLE / SQL WHENEVER ... GO TO, no EXIT SECTION, and no cyclic PERFORM (C20 depth guard).
-    Terminal GO TOs to paragraphs ending in GOBACK / STOP RUN / EXIT PROGRAM are emitted as direct tail calls."""
+    Terminal GO TOs to paragraphs ending in GOBACK / STOP RUN / EXIT PROGRAM are emitted as direct tail calls.
+    proto `jumps` also takes GO TOs that are a return (exit_gotos) and HANDLE labels whose path ends the task
+    (handle_exits)."""
     if performs_cyclically(proc):
         return False
     terminal = _terminal_goto_targets(proc)
-    for p in proc.paragraphs:
+    jumps = proto("jumps")
+    ranges = perform_ranges(proc) if jumps else []
+    returns = exit_gotos(proc, ranges) if jumps else set()
+    paths = ending_paths(proc, ranges, constant_flags(proc, records or [])) if jumps else {}
+    endings = ending_gotos(proc, paths, returns) if jumps else set()
+    skips = skip_gotos(proc, ranges, returns | endings) if jumps else set()
+    if skips:
+        exits = handle_exits(proc, ranges, records or []) or {}
+        spans = [*ranges, (0, len(proc.paragraphs) - 1), *exits.items(), *((j, paths[j]) for _, j in endings)]
+        if not skips_nest(skips, spans):
+            return False
+    execs = " ".join(s.text for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "EXEC")
+    if jumps and re.search(r"(?is)\bHANDLE\b", execs) and handle_exits(proc, ranges, records or []) is None:
+        return False
+    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
+    for i, p in enumerate(proc.paragraphs):
         for s in S.walk(p.body):
             if s.kind == "GOTO":
                 t = s.data.get("targets") or []
+                if s.data.get("depending") is None and len(t) == 1 and (i, index.get(t[0], -1)) in returns | skips | endings:
+                    continue
                 if s.data.get("depending") is not None or len(t) != 1 or t[0] not in terminal:
                     return False
                 continue
             if s.kind in ("EXIT", "HOLE") and re.match(r"(?i)^\s*EXIT\s+SECTION\b", s.text):
                 return False
-            if s.kind == "EXEC" and re.search(r"(?is)\bHANDLE\b|\bWHENEVER\b.*\bGO\s*TO\b", s.text):
+            if s.kind == "EXEC" and re.search(r"(?is)\bWHENEVER\b.*\bGO\s*TO\b", s.text):
+                return False
+            if s.kind == "EXEC" and not jumps and re.search(r"(?is)\bHANDLE\b", s.text):
                 return False
             if s.kind == "ALTER" or (s.kind == "HOLE" and re.match(r"(?i)\s*ALTER\b", s.text)):
                 return False
@@ -895,6 +1168,41 @@ def _dead_views(records: list, used: set[str]) -> set[int]:
     return dead
 
 
+def _alias_view(v: L.Item) -> bool:
+    """A REDEFINES view that is one plain item (#10822): no children, no OCCURS -- an alias of the other view's bytes."""
+    return not v.children and v.occurs <= 1 and not v.depending
+
+
+def redefines_aliases(records: list, used: set[str], lifted: dict[int, str]) -> dict[int, L.Item]:
+    """{id(alias): group} (#10822): each named plain-item view of a REDEFINES whose group view holds typed items. A
+    statement using the alias uses the group's bytes: gen.check_lift syncs the group around it (pack before, unpack
+    after a write), as for a use of the group itself."""
+    dead = _dead_views(records, used)
+    out: dict[int, L.Item] = {}
+
+    def link(views: list) -> None:
+        groups = [g for g in views if g.children and any(id(x) in lifted for x in g.walk())]
+        if len(groups) != 1:
+            return
+        for v in views:
+            if v is not groups[0] and id(v) not in dead and _alias_view(v):
+                out[id(v)] = groups[0]
+
+    by_name = {r.name: r for r in records if not r.redefines}
+    families: dict[str, list] = {}
+    for r in records:
+        if r.redefines and r.redefines in by_name:
+            families.setdefault(r.redefines, [by_name[r.redefines]]).append(r)
+        for x in r.walk():
+            if x.redefines and x.parent is not None:
+                target = next((t for t in x.parent.children if t.name == x.redefines), None)
+                if target is not None:
+                    link([target, x])
+    for views in families.values():
+        link(views)
+    return out
+
+
 def used_words(lines: list, records: list) -> set[str]:
     """Every word of the procedure division (from its header on) and every OCCURS DEPENDING ON object: the names a
     program can reach an item by (#10822). A superset of its references -- a literal's word counts too -- so a view
@@ -902,6 +1210,41 @@ def used_words(lines: list, records: list) -> set[str]:
     start = next((i for i, ln in enumerate(lines) if "PROCEDURE DIVISION" in ln.text.upper()), len(lines))
     words = {w for ln in lines[start:] for w in re.findall(r"[A-Z0-9][A-Z0-9-]*", ln.text.upper())}
     return words | {it.depending.upper() for r in records for it in r.walk() if it.depending}
+
+
+# Prototype switches (java-likeness spike, branch proto/java-like): GITGALAXY_DET_PROTO=variants[,...]. Read at each
+# translation so a survey / det_port run sets them by environment (workers inherit it). Not a profile option yet: a
+# switch that proves out is harvested into one.
+def proto(name: str) -> bool:
+    return name in {w.strip() for w in os.environ.get("GITGALAXY_DET_PROTO", "").split(",")}
+
+
+def record_variants(records: list, used: set[str] | None) -> dict[int, tuple[int, int]]:
+    """{id(record): (id(family target), view index)} (proto `variants`): a WORKING-STORAGE / LOCAL-STORAGE 01 record and
+    the 01 records REDEFINING it, two or more of them named by the procedure division, every named one a group. Their
+    items are typed per view; one view's typed fields are current at a time (gen: as<View>() / release<Family>())."""
+    if used is None or not proto("variants"):
+        return {}
+    dead = _dead_views(records, used)
+    by_name = {r.name: r for r in records if not r.redefines}
+    fams: dict[str, list] = {}
+    for r in records:
+        if r.redefines and r.redefines in by_name:
+            fams.setdefault(r.redefines, [by_name[r.redefines]]).append(r)
+    out: dict[int, tuple[int, int]] = {}
+    for views in fams.values():
+        named = [v for v in views if id(v) not in dead]
+        if (
+            len(named) < 2
+            or any(not v.children for v in named)
+            or views[0].section not in ("WORKING-STORAGE", "LOCAL-STORAGE")
+            or any(v.section != views[0].section for v in views)
+        ):
+            continue
+        for k, v in enumerate(views):
+            if id(v) not in dead:
+                out[id(v)] = (id(views[0]), k)
+    return out
 
 
 def liftable_with_reasons(
@@ -914,7 +1257,9 @@ def liftable_with_reasons(
     Returns ``(kinds, reasons)`` both keyed by ``id(item)``; every lifted item carries a safety justification.
     `used` (#10822, the program's :func:`used_words`): a REDEFINES (below the 01 level) whose other views no word
     names stops blocking -- only the one named view of those bytes is typed; any use of a group holding them is
-    synced or a lift violation, as for any lifted item."""
+    synced or a lift violation, as for any lifted item. A named view that is one plain item (no children, no OCCURS)
+    does not block a group view of the same REDEFINES either: it is an alias of that group's bytes, and every use of
+    it is synced as a use of the group (:func:`redefines_aliases`, gen.check_lift)."""
     names = Counter(it.name for r in records for it in r.walk())
     dead = _dead_views(records, used) if used is not None else set()
     out: dict[int, str] = {}
@@ -924,11 +1269,16 @@ def liftable_with_reasons(
     # bytes [0, max_redef_end) of `rec`; items strictly past that span are provably disjoint (#4715).
     top_redef_end: dict[str, int] = {}
     redefiners: dict[str, list] = {}
+    variants = record_variants(records, used)  # proto: 01 views of one family, each typed (one current at a time)
     for r in records:
         if r.redefines:
             redefiners.setdefault(r.redefines, []).append(r)
+            if id(r) in variants:
+                continue  # (proto `variants`: a named view of a variant family does not block the other views)
             if used is not None and id(r) in dead:
                 continue  # (#10822: an unnamed redefining record does not block its target's items)
+            if used is not None and _alias_view(r) and any(t.name == r.redefines and t.children for t in records):
+                continue  # (#10822: a plain item redefining a group record is an alias of its bytes, synced)
             end = r.size * r.occurs
             if end > top_redef_end.get(r.redefines, 0):
                 top_redef_end[r.redefines] = end
@@ -944,17 +1294,29 @@ def liftable_with_reasons(
             # a redefiner record shares storage with its target: typed only when it is the one named view of those
             # bytes -- its target and every other record redefining it unnamed (#10822)
             others = [target_of.get(rec.redefines), *(r for r in redefiners[rec.redefines] if r is not rec)]
-            if used is None or id(rec) in dead or any(o is not None and id(o) not in dead for o in others):
+            if id(rec) in variants:
+                pass  # proto `variants`: every named view typed; gen keeps one current at a time
+            elif (
+                used is None
+                or id(rec) in dead
+                or any(o is not None and id(o) not in dead and not (rec.children and _alias_view(o)) for o in others)
+            ):
                 continue
         # each REDEFINES view's bytes, and the view: an item is blocked by a view over its bytes it is not inside,
         # unless no word names that view (#10822); without `used` every view blocks, the item's own included
         spans: list[tuple[int, int, int]] = []
+        view_item: dict[int, L.Item] = {}
+        pair: dict[int, int] = {}  # a view -> its REDEFINES (the redefined item's id)
         for x in rec.walk():
             if not x.redefines:
                 continue
             target = next((t for t in x.parent.children if t.name == x.redefines), None) if x.parent else None
             views = (x, target) if used is not None else (x,)
             spans.extend((v.offset, v.offset + v.size * v.occurs, id(v)) for v in views if v is not None)
+            for v in views:
+                if v is not None:
+                    view_item[id(v)] = v
+                    pair[id(v)] = id(target) if target is not None else id(x)
         if rec.name in top_redef_end:
             spans.append((0, top_redef_end[rec.name], 0))
         for it in rec.walk():
@@ -972,12 +1334,25 @@ def liftable_with_reasons(
             if any(id(x) in dead for x in chain):
                 continue  # an unnamed view's own items: nothing names them, and its bytes stay the other view's
             lo, hi = it.offset, it.offset + it.size
+            groups_of = {pair[id(c)] for c in chain if c.children and id(c) in pair}
             if any(
-                s < hi and lo < e and (used is None or (v not in mine and v not in dead)) for s, e, v in spans
-            ):  # overlapped by (or overlapping) a REDEFINES view still named
+                s < hi
+                and lo < e
+                and (
+                    used is None
+                    or (
+                        v not in mine
+                        and v not in dead
+                        and not (v in view_item and _alias_view(view_item[v]) and pair[v] in groups_of)
+                    )
+                )
+                for s, e, v in spans
+            ):  # overlapped by (or overlapping) a REDEFINES view still named, other than a plain-item alias
                 continue
             aliased = bool(rec.redefines) or rec.name in redefiners or any(s < hi and lo < e for s, e, _v in spans)
-            via = " (its other REDEFINES views unnamed, #10822)" if aliased else ""
+            via = " (REDEFINES: every other view unnamed or a synced plain-item alias, #10822)" if aliased else ""
+            if id(rec) in variants:
+                via = " (proto variants: one 01 view of a REDEFINES family, current at a time)"
             if it.category in ("ALPHANUMERIC", "ALPHABETIC") and it.usage == "DISPLAY":
                 out[id(it)] = "X"
                 reasons[id(it)] = (
@@ -993,7 +1368,9 @@ def liftable_with_reasons(
                 reasons[id(it)] = (
                     f"{rec.section} elementary unscaled {it.usage} fitting signed 64-bit, no overlap -> long{via}"
                 )
-            elif it.category == "NUMERIC" and it.usage in ("PACKED", "DISPLAY"):
+            elif it.category == "NUMERIC" and it.usage in ("PACKED", "DISPLAY") and id(rec) not in variants:
+                # (proto `variants`: a view switch unpacks bytes another view wrote -- maybe no number -- so a variant
+                # view's zoned / packed items stay byte storage until the #10822 boundary decode)
                 image = images.setdefault(id(rec), L.image(rec))
                 if L.decode_number(it, image[it.offset : it.offset + it.size]) is not None:
                     out[id(it)] = "NUM"  # (initial bytes that are no number of it: not lifted)
@@ -1355,11 +1732,19 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         r = roots[id(rec)]
         sizes[id(r)] = max(sizes.get(id(r), 0), rec.size * rec.occurs)
 
-    structured = style == "structured" and structurable(proc)
+    structured = style == "structured" and structurable(proc, records)
     gen = G.Gen(prog, structured)
     gen.comments = CM.read(program, engine)  # #10815
     if structured:
         gen.pruned_paras = _empty_structured_paras(proc)
+        if proto("jumps"):
+            ranges = perform_ranges(proc)
+            gen.exit_gotos = exit_gotos(proc, ranges)
+            gen.handle_exits = handle_exits(proc, ranges, records) or {}
+            gen.ending_paths = ending_paths(proc, ranges, constant_flags(proc, records))
+            endings = ending_gotos(proc, gen.ending_paths, gen.exit_gotos)
+            gen.ending_paths = {j: k for j, k in gen.ending_paths.items() if any(t == j for _, t in endings)}
+            gen.skips = skip_gotos(proc, ranges, gen.exit_gotos | endings)
     gen.zos_comp5 = L.COMP5_BIG.get()
     comp5_idle = COMP5_AUTO.get()  # the default switch acts only where a COMP-5 item is held (#7709)
     gen.siblings = siblings
@@ -1401,9 +1786,20 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     lift_reasons_by_id: dict[int, str] = {}
     if typed:
         gen.sync_groups = groups
-        gen.lifted, lift_reasons_by_id = liftable_with_reasons(
-            records, excluded | {"GG-SORT-RETURN"}, rc, used_words(lines, records)
-        )
+        used = used_words(lines, records)
+        gen.lifted, lift_reasons_by_id = liftable_with_reasons(records, excluded | {"GG-SORT-RETURN"}, rc, used)
+        gen.alias_of = redefines_aliases(records, used, gen.lifted)
+        gen.variant = record_variants(records, used)
+        gen.variant_views = {}
+        gen.variant_target = {id(r): r for r in records if any(f == id(r) for f, _k in gen.variant.values())}
+        for rec in records:
+            if id(rec) in gen.variant:
+                fam, k = gen.variant[id(rec)]
+                gen.variant_views.setdefault(fam, {})[k] = rec
+                st = _storage_name(roots[id(rec)])
+                for x in rec.walk():
+                    if id(x) in gen.lifted:  # a typed item's bytes, for a statement that uses them (family released)
+                        gen.variant_bytes[id(x)] = gen.factory(x, st, str(x.offset))
     gen.alphabets, gen.program_collating = alphabets(lines)
     _pcs_figuratives(records, gen)
     gen.copy_dirs = [program.parent, *copy_dirs, C.COPY]
@@ -1653,6 +2049,12 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     field_notes: dict[str, list[str]] = {}  # #10815: a field's id -> the comments before its item
     lifted_decls: list[str] = []
     sync_methods = sync_code(gen, records, roots)
+    view_decls, view_methods, view_inits = variant_code(gen, roots)
+    sync_methods += view_methods
+    inits += view_inits
+    if gen.skips:  # proto jumps: the GO TO a paragraph left with, for the call sequence to skip to (Gen.sequence)
+        lifted_decls.append("    private int goTo = -1;")
+        inits.append("        goTo = -1;")
     for rec in records:
         if not any(id(it) in gen.lifted for it in rec.walk()):
             continue
@@ -1675,6 +2077,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 ivalue = int.from_bytes(img, L.comp5_order() if it.usage == "COMP-5" else "big", signed=it.signed)
                 lifted_decls.append(f"    private long {name};  // {it.name} PIC {it.pic} {it.usage}")
                 inits.append(f"        {name} = {ivalue}L;")
+    lifted_decls += view_decls
     for rec in records:
         if id(rec) in gen.lifted:
             continue
@@ -2062,7 +2465,54 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             else [
                 "    /** The PROCEDURE DIVISION: its paragraphs in order (each falls into the next). */",
                 "    private void runAll() {",
-                *[f"        {gen.method(k)}();" for k in range(n_para) if k not in gen.pruned_paras],
+                *gen.sequence(0, n_para - 1, "        "),
+                "    }",
+                "",
+            ]
+            if not gen.handle_exits
+            else [
+                "    /** The PROCEDURE DIVISION: its paragraphs in order (each falls into the next); a HANDLE exit taken",
+                "     *  leaves them for the exit's paragraphs. */",
+                "    private void runAll() {",
+                "        try {",
+                *gen.sequence(0, n_para - 1, "            "),
+                "        } catch (Jump j) {",
+                "            runFrom(j.to);",
+                "        }",
+                "    }",
+                "",
+                "    /** A HANDLE exit: its paragraphs, up to the one that ends the task (each path through it does). */",
+                "    private void runFrom(int to) {",
+                "        while (true) {",
+                "            try {",
+                "                switch (to) {",
+                *[
+                    line
+                    for a, b in sorted(gen.handle_exits.items())
+                    for line in (
+                        f"                    case {a} -> {{",
+                        *gen.sequence(a, b, "                        "),
+                        "                    }",
+                    )
+                ],
+                '                    default -> throw new IllegalStateException("no HANDLE exit at paragraph " + to);',
+                "                }",
+                "                return;",
+                "            } catch (Jump j) {",
+                "                to = j.to;",
+                "            }",
+                "        }",
+                "    }",
+                "",
+                "    /** A HANDLE exit taken: control leaves for paragraph `to`. */",
+                "    private static final class Jump extends RuntimeException {",
+                "        private static final long serialVersionUID = 1L;",
+                "        final int to;",
+                "",
+                "        Jump(int to) {",
+                "            super(null, null, false, false);",
+                "            this.to = to;",
+                "        }",
                 "    }",
                 "",
             ]
@@ -2207,14 +2657,69 @@ def sync_code(gen: G.Gen, records: list, roots: dict) -> list[str]:
             elif kind == "BIN":
                 pack.append(f"        Cobol.putBinary({f}, {name});")  # its bytes as they are: no new value (#4749)
                 unpack.append(f"        {name} = Cobol.num({f}, CS).longValue();")
-            else:  # NUM: packed for a read; never unpacked (a written group's numbers stay byte storage)
+            else:  # NUM: packed for a read; unpacked only after an INITIALIZE (gen.after_statement, #10822): any other
+                # write of the group may leave its bytes no number, and such an item stays byte storage
                 pack.append(f"        Cobol.store({f}, {name}, false, CS);")
+                if gid in gen.initialized:
+                    unpack.append(f"        {name} = Cobol.num({f}, CS);")
         out += [f"    /** {g.name}'s bytes, its typed fields written into them first. */",
                 f"    private Field pack_{fid}() {{", *pack, f"        return {fid};", "    }", ""]  # fmt: skip
         if unpack:
             out += [f"    /** {g.name}'s typed fields, read back from its bytes (after a statement wrote them). */",
                     f"    private void unpack_{fid}() {{", *unpack, "    }", ""]  # fmt: skip
+    for alias, fid in sorted(gen.alias_helpers.items()):  # #10822: an alias read in a condition
+        out += [f"    /** {alias}'s bytes: the group it redefines (or is redefined by) packed first. */",
+                f"    private Field packed_{alias}() {{", f"        pack_{fid}();", f"        return {alias};", "    }", ""]  # fmt: skip
     return out
+
+
+def variant_code(gen: G.Gen, roots: dict) -> tuple[list[str], list[str], list[str]]:
+    """proto `variants`: per family some statement switched, its current-view field and methods (declarations, methods,
+    initialState lines). View k's typed fields are current while `<family>View == k`; -1: the bytes are. The target
+    view (0) is current at the start: its typed fields hold its VALUEs, as its bytes do."""
+    decls, methods, inits = [], [], []
+    for fam in sorted(gen.views_used, key=lambda f: gen.release_method(f)):
+        target = gen.variant_target[fam]
+        base = gen.release_method(fam)[len("release") :]
+        state = base[:1].lower() + base[1:] + "View"
+        views = gen.variant_views.get(fam, {})
+        packs, unpacks = {}, {}
+        for k, v in sorted(views.items()):
+            st = _storage_name(roots[id(v)])
+            pk, up = [], []
+            for x in v.walk():
+                kind = gen.lifted.get(id(x))
+                if kind is None:
+                    continue
+                name, f = gen.ids[id(x)], gen.factory(x, st, str(x.offset))
+                if kind == "X":
+                    pk.append(f"Cobol.putText({f}, {name}, CS);")
+                    up.append(f"{name} = Cobol.text({f}, CS);")
+                else:  # BIN (a variant view's NUM items stay byte storage: record_variants)
+                    pk.append(f"Cobol.putBinary({f}, {name});")
+                    up.append(f"{name} = Cobol.num({f}, CS).longValue();")
+            packs[k], unpacks[k] = pk, up
+        names = ", ".join(f"{k} {v.name}" for k, v in sorted(views.items()))
+        decls.append(
+            f"    private int {state};  // {target.name}'s REDEFINES views ({names}): whose typed fields are current; -1 its bytes"
+        )
+        inits.append(f"        {state} = 0;")
+        flush = gen.release_method(fam).replace("release", "flush", 1)
+        methods += [f"    /** {target.name}'s bytes, the current view's typed fields written into them. */",
+                    f"    private void {flush}() {{", f"        switch ({state}) {{"]  # fmt: skip
+        for k, pk in sorted(packs.items()):
+            if pk:
+                methods += [f"            case {k} -> {{", *[f"                {ln}" for ln in pk], "            }"]
+        methods += ["            default -> { }", "        }", "    }", "",
+                    f"    /** {target.name}'s bytes current (a statement uses them as bytes). */",
+                    f"    private void {gen.release_method(fam)}() {{", f"        {flush}();", f"        {state} = -1;",
+                    "    }", ""]  # fmt: skip
+        for k, v in sorted(views.items()):
+            methods += [f"    /** {target.name} seen as {v.name}: its typed fields current. */",
+                        f"    private void {gen.view_method(fam, k)}() {{", f"        if ({state} == {k}) {{",
+                        "            return;", "        }", f"        {flush}();",
+                        *[f"        {ln}" for ln in unpacks[k]], f"        {state} = {k};", "    }", ""]  # fmt: skip
+    return decls, methods, inits
 
 
 def _storage_name(rec: L.Item) -> str:

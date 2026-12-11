@@ -104,8 +104,9 @@ def translate_key(case: dict[str, Any], style: str, typed: bool, groups: bool) -
 
     h = hashlib.sha256()
     body = {k: v for k, v in case.items() if k not in NOT_TRANSLATED}
-    h.update(json.dumps([body, style, typed, groups, *([PROFILE] if PROFILE else [])], sort_keys=True,
-                        ensure_ascii=False).encode("utf-8"))  # fmt: skip
+    proto = os.environ.get("GITGALAXY_DET_PROTO", "")  # the prototype switches (det/program.proto) shape the port too
+    h.update(json.dumps([body, style, typed, groups, *([PROFILE] if PROFILE else []), *([proto] if proto else [])],
+                        sort_keys=True, ensure_ascii=False).encode("utf-8"))  # fmt: skip
     for f in _TOOL_FILES:
         h.update(f.encode() + b"\0" + (TOOLS / f).read_bytes() + b"\0")
     return h.hexdigest()

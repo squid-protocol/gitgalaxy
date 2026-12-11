@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from gitgalaxy.core.source_text import read_source  # noqa: E402
 from gitgalaxy.metrics import nativeness as N  # noqa: E402
 from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import scan_to_db  # noqa: E402
 
@@ -64,7 +65,7 @@ def code_markers(tree: Path) -> dict:
     loc = calls = dispatch = cobol_names = bytes_f = typed_f = 0
     sizes: list[int] = []
     for f in tree.rglob("*.java"):
-        lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
+        lines = read_source(f).text.splitlines()
         depth, cur = 0, None
         for ln in lines:
             s = ln.strip()

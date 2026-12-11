@@ -1277,6 +1277,10 @@ def cpp_shapes(source: bytes) -> list[Shape]:
     return c_shapes(source, "cpp")
 
 
+def glsl_shapes(source: bytes) -> list[Shape]:
+    return c_shapes(source, "glsl")
+
+
 # ------------------------------------------------------------------------------------------------ objective-c
 
 _OBJC_FUNCTIONS = frozenset({"function_definition", "method_definition"})
@@ -7340,7 +7344,12 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "markdown": ((".md", ".markdown", ".mdown", ".mkd", ".mdx", ".adoc", ".asciidoc"), markdown_shapes),
     "hlo": ((".hlo",), hlo_shapes),
     "mlir": ((".mlir",), mlir_shapes),
+    "glsl": ((".glsl", ".vert", ".frag", ".geom", ".comp", ".fp", ".vp"), glsl_shapes),
+    "embedded_python": ((".py",), python_shapes),
 }
+# The engine routes a file to these by its content, not its suffix, which another language owns: a mine of a mixed pool
+# by suffix would count that language's files twice, so it takes them only when named.
+PROFILE_ROUTED = frozenset({"embedded_python"})
 # Read without a tree-sitter grammar (the pack has none for JCL, REXX, PL/I, HLASM, BMS or CSD, and its SQL one is not
 # Db2 SQL PL, nor PL/pgSQL bodies or the psql and sqlite3 client commands: graph_shape_mainframe.py reads them; batch, CLIST and Easytrieve are read line by line, so their keys do
 # not move with the pack), so
@@ -7353,9 +7362,10 @@ GRAMMARLESS = frozenset(
     | {"abap", "livecode"}
     | {"hlo", "mlir"}
 )
-# Read by a grammar, but no pinned corpus holds a file of it (language-crucible's `data/dockerfile` is Go source): the
-# recorded report has no section for it, and any other language with no pinned file still fails the write.
-UNPINNED = frozenset({"dockerfile"})
+# Read by a grammar, but no pinned corpus holds a file of it (language-crucible's `data/dockerfile` is Go source and it
+# has no `data/glsl`): the recorded report has no section for it, and any other language with no pinned file still fails
+# the write.
+UNPINNED = frozenset({"dockerfile", "glsl"})
 
 
 # ------------------------------------------------------------------------------------------------ tags.scm
@@ -7363,6 +7373,7 @@ UNPINNED = frozenset({"dockerfile"})
 # The pack's TypeScript query only adds to the JavaScript one. No query captures an import statement.
 TAGS_QUERIES = {
     "python": ("python",),
+    "embedded_python": ("python",),
     "javascript": ("javascript",),
     "typescript": ("javascript", "typescript"),
     "ruby": ("ruby",),
@@ -7391,7 +7402,7 @@ def tags_references(source: bytes, lang: str) -> list[Any]:
     import tree_sitter
     import tree_sitter_language_pack
 
-    root, grammar = _parse(source, lang)
+    root, grammar = _parse(source, _GRAMMARS.get(lang, lang))
     queries = [tree_sitter_language_pack.get_tags_query(name) for name in TAGS_QUERIES[lang]]
     if lang == "typescript" and "(call_expression" in queries[-1]:
         queries = queries[-1:]  # pack 1.28: self-contained, and the JavaScript one no longer compiles for TypeScript
@@ -7420,7 +7431,9 @@ def _skip_reason(node: Any, lang: str) -> str:
     """Why the extractor drops this reference on purpose, or UNSEEN."""
     # pack 1.28's queries capture superclasses as `reference.class`
     if node.type in ("class_heritage", "extends_clause", "superclass", "class_declaration") or (
-        lang == "python" and node.type == "argument_list" and node.parent.type == "class_definition"
+        lang in ("python", "embedded_python")
+        and node.type == "argument_list"
+        and node.parent.type == "class_definition"
     ):
         return "a superclass clause is not a call"
     if lang == "ruby":
@@ -7474,6 +7487,8 @@ def tags_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter[
 
 _HEAD_WORDS = {
     "python": frozenset({"import", "__import__", "import_module"}),
+    "embedded_python": frozenset({"import", "__import__", "import_module"}),
+    "glsl": frozenset({"#include"}),
     "javascript": frozenset({"import", "from", "require"}),
     "typescript": frozenset({"import", "from", "require"}),
     "ruby": _RB_LOADS | _RB_MIXINS,
@@ -7523,6 +7538,7 @@ _CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOAD
 
 
 _GRAMMARS = {
+    "embedded_python": "python",
     "shell": "bash",
     "objective-c": "objc",
     "css": "scss",
@@ -7874,7 +7890,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "an inline module loads no file"
     if lang == "rust" and word == "extern" and parent.type != "extern_crate_declaration":
         return "`extern` ABI or block loads no crate"
-    if lang in ("c", "cpp", "objective-c") and parent.type == "ERROR":
+    if lang in ("c", "cpp", "glsl", "objective-c") and parent.type == "ERROR":
         return "the grammar did not parse the directive (a syntax error in the file)"
     if lang == "php" and parent.type == "ERROR":
         return "the grammar did not parse the statement (a syntax error in the file)"
@@ -7886,7 +7902,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "a `using` statement or declaration disposes a resource, loads no file"
     if lang == "scheme":
         return _scheme_reason(word, node, ancestors)
-    if lang in ("php", "c", "cpp", "csharp", "objective-c", "erlang") or word not in _CALLED_WORDS:
+    if lang in ("php", "c", "cpp", "csharp", "glsl", "objective-c", "erlang") or word not in _CALLED_WORDS:
         return "UNSEEN"  # a PHP include is a keyword, never a call
     call = _call_of(node, ancestors)
     if call is None:

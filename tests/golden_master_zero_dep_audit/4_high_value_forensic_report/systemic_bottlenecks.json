@@ -31,9 +31,9 @@
       },
       {
         "btw": 0.0,
-        "path": "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
+        "path": "lua/cosmopolitan/api.lua",
         "score": 0.001,
-        "state_mutation": 99.9803
+        "state_mutation": 99.6557
       }
     ],
     "fragile_dependency_chain": [
@@ -72,32 +72,32 @@
       {
         "doc": 100.0,
         "path": "jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl",
-        "pr": 11.26,
-        "score": 1126.0
+        "pr": 10.869,
+        "score": 1086.9
       },
       {
         "doc": 96.9697,
         "path": "python/fastapi/fastapi/applications.py",
-        "pr": 8.07,
-        "score": 782.545
+        "pr": 7.818,
+        "score": 758.109
+      },
+      {
+        "doc": 100.0,
+        "path": "elixir/elixir_stdlib/access.ex",
+        "pr": 5.332,
+        "score": 533.2
       },
       {
         "doc": 100.0,
         "path": "python/fastapi/fastapi/exceptions.py",
-        "pr": 5.42,
-        "score": 542.0
+        "pr": 5.251,
+        "score": 525.1
       },
       {
         "doc": 100.0,
         "path": "rust/tokio/lib.rs",
-        "pr": 4.692,
-        "score": 469.2
-      },
-      {
-        "doc": 100.0,
-        "path": "python/fastapi/fastapi/param_functions.py",
-        "pr": 4.488,
-        "score": 448.8
+        "pr": 4.519,
+        "score": 451.9
       }
     ]
   }

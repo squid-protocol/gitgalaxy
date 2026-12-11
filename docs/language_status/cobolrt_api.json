@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 154, "types_public": 117, "members": 1384, "members_public": 888, "members_internal": 496},
+  "summary": {"types": 154, "types_public": 117, "members": 1389, "members_public": 888, "members_internal": 501},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "generated", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -1170,11 +1170,16 @@
       {"id": "cobolrt.MoveSpec.sameZonedShape(Field,Field)", "kind": "method", "static": true, "returns": "boolean", "visibility": "internal", "evidence": []}
     ]},
     {"id": "cobolrt.RuleTelemetry", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/RuleTelemetry.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "internal", "evidence": ["harness", "runtime"], "members": [
+      {"id": "cobolrt.RuleTelemetry.RAN", "kind": "field", "static": true, "returns": "String", "visibility": "internal", "evidence": []},
       {"id": "cobolrt.RuleTelemetry.hit(String)", "kind": "method", "static": true, "returns": "void", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "cobolrt.RuleTelemetry.isEnabled()", "kind": "method", "static": true, "returns": "boolean", "visibility": "internal", "evidence": ["harness", "runtime"]},
+      {"id": "cobolrt.RuleTelemetry.ran()", "kind": "method", "static": true, "returns": "void", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "cobolrt.RuleTelemetry.reset()", "kind": "method", "static": true, "returns": "void", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.RuleTelemetry.siteSnapshot()", "kind": "method", "static": true, "returns": "Map<String, Map<String, Long>>", "visibility": "internal", "evidence": ["runtime"]},
+      {"id": "cobolrt.RuleTelemetry.sitesToJson()", "kind": "method", "static": true, "returns": "String", "visibility": "internal", "evidence": ["runtime"]},
       {"id": "cobolrt.RuleTelemetry.snapshot()", "kind": "method", "static": true, "returns": "Map<String, Long>", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "cobolrt.RuleTelemetry.swapEnabled(boolean)", "kind": "method", "static": true, "returns": "boolean", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.RuleTelemetry.swapSites(boolean)", "kind": "method", "static": true, "returns": "boolean", "visibility": "internal", "evidence": []},
       {"id": "cobolrt.RuleTelemetry.toJson()", "kind": "method", "static": true, "returns": "String", "visibility": "internal", "evidence": ["harness", "runtime"]}
     ]},
     {"id": "cobolrt.Sort", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/Sort.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "generated", "signature", "harness", "runtime"], "members": [

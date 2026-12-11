@@ -57,11 +57,12 @@ def _run_port(tmp: Path) -> tuple[dict[str, int], dict[str, dict[str, int]]]:
     classes = tmp / "classes"
     files = [str(p) for p in (tmp / "src").rglob("*.java")]
     comp = subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(classes), *files],  # noqa: S603, S607
-                          capture_output=True, text=True)  # fmt: skip
+                          capture_output=True, text=True, encoding="utf-8")  # fmt: skip
     assert comp.returncode == 0, comp.stderr
     rules, sites = tmp / "out" / "RUNTIME-RULES", tmp / "out" / "RUNTIME-RULE-SITES"
-    run = subprocess.run(["java", f"-Dcobolrt.telemetry.dump={rules}", f"-Dcobolrt.telemetry.sites.dump={sites}",  # noqa: S603, S607
-                          "-cp", str(classes), "ggtest.port.ToyService"], capture_output=True, text=True)  # fmt: skip
+    run = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
+                          f"-Dcobolrt.telemetry.dump={rules}", f"-Dcobolrt.telemetry.sites.dump={sites}",  # noqa: S603, S607
+                          "-cp", str(classes), "ggtest.port.ToyService"], capture_output=True, text=True, encoding="utf-8")  # fmt: skip
     assert run.returncode == 0, run.stderr
     return json.loads(rules.read_text()), json.loads(sites.read_text())
 

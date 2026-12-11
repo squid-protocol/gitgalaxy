@@ -55,6 +55,7 @@ def metrics(case_row: dict, java_dir: Path) -> dict:
         "typed_fields": sum(len(re.findall(r"^    private (?:String|long|BigDecimal) \w+;", t, re.M)) for t in texts),
         "byte_fields": sum(len(re.findall(r"^    private (?:final )?Field \w+", t, re.M)) for t in texts),
         "view_switches": sum(len(VIEW_CALL.findall(t)) for t in texts),
+        "dispatchers": sum("protected int run(int i)" in t for t in texts),  # paragraph-number dispatchers left
         "runtime_calls_per_100_loc": m.get("runtime_calls_per_100_loc"),
         "loc": m.get("loc"),
     }
@@ -117,6 +118,7 @@ def totals(cases: dict[str, dict]) -> dict:
         "loc": loc,
         "runtime_calls_per_100_loc": round(100 * calls / max(loc, 1), 2),
         "view_switches": sum(m["view_switches"] for m in cases.values()),
+        "dispatchers": sum(m.get("dispatchers") or 0 for m in cases.values()),
     }
 
 
@@ -133,10 +135,14 @@ def verdict(t: dict, b: dict | None) -> str:
     dt = t["typed_share"] - b["typed_share"]
     dl = t["loc"] / max(b["loc"], 1) - 1
     dc = t["runtime_calls_per_100_loc"] / max(b["runtime_calls_per_100_loc"], 0.01) - 1
-    what = f"typed share {b['typed_share']}->{t['typed_share']}, lines {dl:+.0%}, runtime calls/100 lines {dc:+.0%}"
-    if abs(dt) < 0.005 and abs(dl) < 0.01 and abs(dc) < 0.01:
+    dd = t.get("dispatchers", 0) - b.get("dispatchers", t.get("dispatchers", 0))  # (older rows: not counted)
+    what = (
+        f"typed share {b['typed_share']}->{t['typed_share']}, lines {dl:+.0%}, runtime calls/100 lines {dc:+.0%}, "
+        f"dispatchers {dd:+d}"
+    )
+    if abs(dt) < 0.005 and abs(dl) < 0.01 and abs(dc) < 0.01 and dd == 0:
         return "NO SIGNAL -- " + what
-    if dt >= 0 and dl <= LOC_SLACK and dc <= CALLS_SLACK:
+    if dt > -0.005 and dd <= 0 and dl <= LOC_SLACK and dc <= CALLS_SLACK:
         return "BETTER -- " + what
     if dt > 0:
         return "MIXED (typed up, paid in plumbing or bulk) -- " + what

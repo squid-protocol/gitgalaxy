@@ -155,6 +155,8 @@ class Gen:
         # structured: a program with no GO TO / HANDLE -- paragraphs are void methods called in order, no dispatcher
         self.structured = structured
         self.pruned_paras: set[int] = set()
+        self.exit_gotos: set[tuple[int, int]] = set()  # proto jumps: GO TOs that are a return (program.exit_gotos)
+        self.handle_exits: dict[int, int] = {}  # proto jumps: HANDLE label -> last paragraph before the task ends
         self.lines: list[str] = []
         self.stats: dict[str, Any] = {"statements": 0, "translated": 0, "holes": []}
         self.sentence: str | None = None  # the label of the NEXT SENTENCE block being generated
@@ -1030,6 +1032,8 @@ class Gen:
         """A transfer to a paragraph (a HANDLE exit): the dispatcher's GOTO; a structured program has no HANDLE."""
         if not self.structured:
             return f"return GOTO | {target};"
+        if self.handle_exits:  # proto jumps: to the top, which runs the exit (runFrom)
+            return f"throw new Jump({target});"
         return 'throw new IllegalStateException("a HANDLE exit in a program without HANDLE");'
 
     # ---- B3: lifted (typed) items -------------------------------------------------------------------------------
@@ -2510,6 +2514,8 @@ class Gen:
             if s.data["depending"] is None:
                 if len(t) != 1 or t[0] not in self.para_index:
                     raise Untranslatable(f"GO TO {t}")
+                if self.structured and (self.cur, self.para_index[t[0]]) in self.exit_gotos:
+                    return [c, f"{ind}if (true) return;"]
                 if self.structured:
                     return [c, f"{ind}if (true) {{ {self.method(self.para_index[t[0]])}(); return; }}"]
                 return [c, f"{ind}if (true) return GOTO | {self.para_index[t[0]]};"]

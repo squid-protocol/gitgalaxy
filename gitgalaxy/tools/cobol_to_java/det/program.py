@@ -316,23 +316,215 @@ def _terminal_goto_targets(proc: S.Procedure) -> set[str]:
     return out
 
 
-def structurable(proc: S.Procedure) -> bool:
+def perform_ranges(proc: S.Procedure) -> list[tuple[int, int]]:
+    """Every PERFORM's paragraph range (first, last), a SECTION's being its paragraphs."""
+    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
+    out: list[tuple[int, int]] = []
+    for p in proc.paragraphs:
+        for s in S.walk(p.body):
+            t = s.data.get("target") if s.kind == "PERFORM" else None
+            if t not in index:
+                continue
+            thru = s.data.get("thru") or t
+            if thru not in index:
+                continue
+            if proc.paragraphs[index[t]].section == t and s.data.get("thru") is None:
+                members = [i for i, q in enumerate(proc.paragraphs) if q.section == t]
+                out.append((min(members), max(members)))
+            else:
+                out.append((index[t], index[thru]))
+    return out
+
+
+def _empty_para(p) -> bool:
+    return all(s.kind in ("EXIT", "CONTINUE") and not (s.data.get("what") or []) for s in p.body)
+
+
+def exit_gotos(proc: S.Procedure, ranges: list[tuple[int, int]]) -> set[tuple[int, int]]:
+    """proto `jumps`: the GO TOs that are a return from their paragraph -- (from, to) where `to` follows `from` with
+    only empty paragraphs between, and every PERFORM range holding `from` reaches `to` (so no PERFORM ends between
+    them: control goes on at `to` either way)."""
+    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
+    out: set[tuple[int, int]] = set()
+    for i, p in enumerate(proc.paragraphs):
+        for s in S.walk(p.body):
+            if s.kind != "GOTO":
+                continue
+            t = s.data.get("targets") or []
+            if s.data.get("depending") is not None or len(t) != 1 or t[0] not in index:
+                continue
+            j = index[t[0]]
+            if j <= i or not all(_empty_para(proc.paragraphs[k]) for k in range(i + 1, j)):
+                continue
+            if all(b >= j for a, b in ranges if a <= i <= b):
+                out.add((i, j))
+    return out
+
+
+_TASK_ENDS = re.compile(r"(?is)^\s*EXEC\s+CICS\s+(RETURN|XCTL|ABEND)\b")
+
+
+def _lists(stmts: list):
+    """Each statement with the list it is in and its place there, nested lists too."""
+    for k, s in enumerate(stmts):
+        yield stmts, k, s
+        for sub in (s.body, s.orelse, *(b for _, b in s.whens), *s.phrases.values()):
+            yield from _lists(sub)
+
+
+def constant_flags(proc: S.Procedure, records: list) -> dict[str, str]:
+    """proto `jumps`: the one-character flags that hold their VALUE wherever control goes on -- a standalone
+    `01 F PIC X VALUE 'c'` that nothing redefines, read only by IF / EVALUATE / DISPLAY / a MOVE's source, and set to
+    another literal only where the rest of its statement list surely ends the task (CBSA's WS-STORM-DRAIN)."""
+    redefined = {it.redefines for r in records for it in r.walk() if it.redefines}
+    out: dict[str, str] = {}
+    for r in records:
+        if r.parent is not None or r.children or r.name in redefined or r.redefines or r.level == 88:
+            continue
+        if (r.pic or "").upper() not in ("X", "X(1)") or len(r.values) != 1 or r.values[0][0] != "lit":
+            continue
+        out[r.name] = r.values[0][1]
+    if not out:
+        return out
+    for p in proc.paragraphs:
+        for lst, k, s in _lists(p.body):
+            for name in [n for n in out if re.search(rf"(?i)(?<![\w-]){re.escape(n)}(?![\w-])", s.text)]:
+                if s.kind in ("IF", "EVALUATE", "DISPLAY"):
+                    continue
+                if s.kind == "MOVE":
+                    to = [x.name for x in s.data.get("to") or []]
+                    if name not in to:
+                        continue
+                    lit = getattr(s.data.get("from"), "value", None)
+                    # (only the task ending counts: a CALLed program's GOBACK keeps its WORKING-STORAGE for the next CALL)
+                    if (
+                        to == [name]
+                        and isinstance(lit, str)
+                        and (lit == out[name] or _ends(lst[k + 1 :], set(), task_only=True))
+                    ):
+                        continue
+                out.pop(name)
+    return out
+
+
+def _decided(cond, consts: dict[str, str]) -> bool | None:
+    """An IF condition `F = 'c'` on a constant flag: its value, else None."""
+    if consts and type(cond).__name__ == "Rel" and cond.op == "=":
+        for a, b in ((cond.left, cond.right), (cond.right, cond.left)):
+            name, lit = getattr(a, "name", None), getattr(b, "value", None)
+            if (
+                name in consts
+                and isinstance(lit, str)
+                and not getattr(a, "subscripts", None)
+                and not getattr(a, "refmod", None)
+            ):
+                return consts[name] == lit
+    return None
+
+
+def _ends(stmts: list, terminal: set[str], consts: dict[str, str] | None = None, task_only: bool = False) -> bool:
+    """Whether every path through `stmts` ends the task or program (RETURN / XCTL / ABEND, GOBACK, STOP RUN, EXIT
+    PROGRAM, a GO TO a paragraph that ends in one); `consts` decide an IF on a constant flag; `task_only`: only
+    the task's end (EXEC CICS RETURN / XCTL / ABEND) counts."""
+    for s in stmts:
+        if s.kind == "IF":
+            d = _decided(s.data.get("cond"), consts or {})
+            if d is not None and _ends(s.body if d else s.orelse, terminal, consts, task_only):
+                return True
+        if not task_only and (
+            s.kind in ("GOBACK", "STOP") or (s.kind == "EXIT" and (s.data.get("what") or [])[:1] == ["PROGRAM"])
+        ):
+            return True
+        if s.kind == "EXEC" and _TASK_ENDS.match(s.text):
+            return True
+        if s.kind == "GOTO" and s.data.get("depending") is None and (s.data.get("targets") or [None])[0] in terminal:
+            return True
+        if (
+            s.kind == "IF"
+            and s.orelse
+            and _ends(s.body, terminal, consts, task_only)
+            and _ends(s.orelse, terminal, consts, task_only)
+        ):
+            return True
+        if (
+            s.kind == "EVALUATE"
+            and any(c is None for c, _ in s.whens)
+            and all(_ends(b, terminal, consts, task_only) for _, b in s.whens)
+        ):
+            return True
+    return False
+
+
+_HANDLE_LABELS = re.compile(r"(?is)^\s*EXEC\s+CICS\s+HANDLE\s+(ABEND|CONDITION)\b(.*?)(END-EXEC|$)")
+
+
+def handle_exits(proc: S.Procedure, ranges: list[tuple[int, int]], records: list) -> dict[int, int] | None:
+    """proto `jumps`: the HANDLE ABEND / CONDITION labels, each with the last paragraph its fall-through runs before
+    the task surely ends -- None when a label's path might instead reach the end of a PERFORM (control would go back
+    into the PERFORMer, which a jump to the top cannot model) or the program has another HANDLE."""
+    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
+    terminal = _terminal_goto_targets(proc)
+    consts = constant_flags(proc, records)
+    ends = {b for _, b in ranges}
+    labels: set[int] = set()
+    for p in proc.paragraphs:
+        for s in S.walk(p.body):
+            if s.kind != "EXEC" or not re.search(r"(?is)\bHANDLE\b", s.text):
+                continue
+            m = _HANDLE_LABELS.match(s.text)
+            if not m:
+                return None  # HANDLE AID, ...
+            if m.group(1).upper() == "ABEND":
+                names = re.findall(r"(?i)\bLABEL\s*\(\s*([A-Z0-9-]+)\s*\)", m.group(2))
+            else:
+                names = re.findall(r"(?i)\b[A-Z0-9]+\s*\(\s*([A-Z0-9-]+)\s*\)", m.group(2))
+            for n in names:
+                if n.upper() not in index:
+                    return None
+                labels.add(index[n.upper()])
+    out: dict[int, int] = {}
+    for start in sorted(labels):
+        k = start
+        while k < len(proc.paragraphs):
+            if _ends(proc.paragraphs[k].body, terminal, consts):
+                break
+            if k in ends:
+                return None
+            k += 1
+        out[start] = min(k, len(proc.paragraphs) - 1)
+    return out
+
+
+def structurable(proc: S.Procedure, records: list | None = None) -> bool:
     """Whether paragraphs (and SECTIONs) can be plain methods called in order: no non-terminal GO TO (nor ALTER),
     no EXEC CICS HANDLE / SQL WHENEVER ... GO TO, no EXIT SECTION, and no cyclic PERFORM (C20 depth guard).
-    Terminal GO TOs to paragraphs ending in GOBACK / STOP RUN / EXIT PROGRAM are emitted as direct tail calls."""
+    Terminal GO TOs to paragraphs ending in GOBACK / STOP RUN / EXIT PROGRAM are emitted as direct tail calls.
+    proto `jumps` also takes GO TOs that are a return (exit_gotos) and HANDLE labels whose path ends the task
+    (handle_exits)."""
     if performs_cyclically(proc):
         return False
     terminal = _terminal_goto_targets(proc)
-    for p in proc.paragraphs:
+    jumps = proto("jumps")
+    ranges = perform_ranges(proc) if jumps else []
+    returns = exit_gotos(proc, ranges) if jumps else set()
+    execs = " ".join(s.text for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "EXEC")
+    if jumps and re.search(r"(?is)\bHANDLE\b", execs) and handle_exits(proc, ranges, records or []) is None:
+        return False
+    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
+    for i, p in enumerate(proc.paragraphs):
         for s in S.walk(p.body):
             if s.kind == "GOTO":
                 t = s.data.get("targets") or []
+                if s.data.get("depending") is None and len(t) == 1 and (i, index.get(t[0], -1)) in returns:
+                    continue
                 if s.data.get("depending") is not None or len(t) != 1 or t[0] not in terminal:
                     return False
                 continue
             if s.kind in ("EXIT", "HOLE") and re.match(r"(?i)^\s*EXIT\s+SECTION\b", s.text):
                 return False
-            if s.kind == "EXEC" and re.search(r"(?is)\bHANDLE\b|\bWHENEVER\b.*\bGO\s*TO\b", s.text):
+            if s.kind == "EXEC" and re.search(r"(?is)\bWHENEVER\b.*\bGO\s*TO\b", s.text):
+                return False
+            if s.kind == "EXEC" and not jumps and re.search(r"(?is)\bHANDLE\b", s.text):
                 return False
             if s.kind == "ALTER" or (s.kind == "HOLE" and re.match(r"(?i)\s*ALTER\b", s.text)):
                 return False
@@ -1460,11 +1652,15 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         r = roots[id(rec)]
         sizes[id(r)] = max(sizes.get(id(r), 0), rec.size * rec.occurs)
 
-    structured = style == "structured" and structurable(proc)
+    structured = style == "structured" and structurable(proc, records)
     gen = G.Gen(prog, structured)
     gen.comments = CM.read(program, engine)  # #10815
     if structured:
         gen.pruned_paras = _empty_structured_paras(proc)
+        if proto("jumps"):
+            ranges = perform_ranges(proc)
+            gen.exit_gotos = exit_gotos(proc, ranges)
+            gen.handle_exits = handle_exits(proc, ranges, records) or {}
     gen.zos_comp5 = L.COMP5_BIG.get()
     comp5_idle = COMP5_AUTO.get()  # the default switch acts only where a COMP-5 item is held (#7709)
     gen.siblings = siblings
@@ -2183,6 +2379,50 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 "    /** The PROCEDURE DIVISION: its paragraphs in order (each falls into the next). */",
                 "    private void runAll() {",
                 *[f"        {gen.method(k)}();" for k in range(n_para) if k not in gen.pruned_paras],
+                "    }",
+                "",
+            ]
+            if not gen.handle_exits
+            else [
+                "    /** The PROCEDURE DIVISION: its paragraphs in order (each falls into the next); a HANDLE exit taken",
+                "     *  leaves them for the exit's paragraphs. */",
+                "    private void runAll() {",
+                "        try {",
+                *[f"            {gen.method(k)}();" for k in range(n_para) if k not in gen.pruned_paras],
+                "        } catch (Jump j) {",
+                "            runFrom(j.to);",
+                "        }",
+                "    }",
+                "",
+                "    /** A HANDLE exit: its paragraphs, up to the one that ends the task (each path through it does). */",
+                "    private void runFrom(int to) {",
+                "        while (true) {",
+                "            try {",
+                "                switch (to) {",
+                *[
+                    f"                    case {a} -> {{ "
+                    + " ".join(f"{gen.method(k)}();" for k in range(a, b + 1) if k not in gen.pruned_paras)
+                    + " }"
+                    for a, b in sorted(gen.handle_exits.items())
+                ],
+                '                    default -> throw new IllegalStateException("no HANDLE exit at paragraph " + to);',
+                "                }",
+                "                return;",
+                "            } catch (Jump j) {",
+                "                to = j.to;",
+                "            }",
+                "        }",
+                "    }",
+                "",
+                "    /** A HANDLE exit taken: control leaves for paragraph `to`. */",
+                "    private static final class Jump extends RuntimeException {",
+                "        private static final long serialVersionUID = 1L;",
+                "        final int to;",
+                "",
+                "        Jump(int to) {",
+                "            super(null, null, false, false);",
+                "            this.to = to;",
+                "        }",
                 "    }",
                 "",
             ]

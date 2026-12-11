@@ -54,6 +54,18 @@
    ]
   },
   {
+   "id": "c885a122ca",
+   "op": "LIT",
+   "line": 43,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is a public static final CobolProfile constant declared on AbndprocService and never read by any method",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "02475cdb2b",
    "op": "LIT",
    "line": 44,
@@ -1104,6 +1116,18 @@
    "reason": "out_AbndprocDfhcommarea has no caller in the port: ABNDPROC is entered by LINK only (runTask / handleLink write the caller's DTO back through caBack -> fill_, never out_)"
   },
   {
+   "id": "8d3bac7809",
+   "op": "LIT",
+   "line": 243,
+   "before": "f25_DATA_STORE_TYPE = \" \";",
+   "after": "f25_DATA_STORE_TYPE = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f25_DATA_STORE_TYPE (DATA-STORE-TYPE) is only declared and space-initialized in initialState(), never read anywhere in AbndprocService",
+   "tried": [
+    "atk-abnd-probe"
+   ]
+  },
+  {
    "id": "b2014b79a6",
    "op": "DEL",
    "line": 243,
@@ -1113,6 +1137,126 @@
    "reason": "task.exactCommarea() is false for ABNDPROC's task (the LINK area is its full 681 bytes, calen == 681): caWhole is never called and this block is unreachable"
   },
   {
+   "id": "0bae8f7f15",
+   "op": "LIT",
+   "line": 247,
+   "before": "f37_WS_ORIG_DATE_DD_X = \"  \";",
+   "after": "f37_WS_ORIG_DATE_DD_X = \"X \";",
+   "verdict": "equivalent",
+   "reason": "f37_WS_ORIG_DATE_DD_X (WS-ORIG-DATE-DD-X) is only declared and space-initialized in initialState(), never read anywhere in AbndprocService",
+   "tried": [
+    "atk-abnd-probe"
+   ]
+  },
+  {
+   "id": "bf8d700fc0",
+   "op": "LIT",
+   "line": 248,
+   "before": "f39_WS_ORIG_DATE_MM_X = \"  \";",
+   "after": "f39_WS_ORIG_DATE_MM_X = \"X \";",
+   "verdict": "equivalent",
+   "reason": "f39_WS_ORIG_DATE_MM_X (WS-ORIG-DATE-MM-X) is only declared and space-initialized in initialState(), never read anywhere in AbndprocService",
+   "tried": [
+    "atk-abnd-probe"
+   ]
+  },
+  {
+   "id": "dc7704c519",
+   "op": "LIT",
+   "line": 249,
+   "before": "f41_WS_ORIG_DATE_YYYY_X = \"    \";",
+   "after": "f41_WS_ORIG_DATE_YYYY_X = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "f41_WS_ORIG_DATE_YYYY_X (WS-ORIG-DATE-YYYY-X) is only declared and space-initialized in initialState(), never read anywhere in AbndprocService",
+   "tried": [
+    "atk-abnd-probe"
+   ]
+  },
+  {
+   "id": "6a9584a687",
+   "op": "LIT",
+   "line": 250,
+   "before": "f43_WS_TEST_KEY = \"    \";",
+   "after": "f43_WS_TEST_KEY = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "f43_WS_TEST_KEY (WS-TEST-KEY) is only declared and space-initialized in initialState(), never read anywhere in AbndprocService",
+   "tried": [
+    "atk-abnd-probe"
+   ]
+  },
+  {
+   "id": "cfdab6acf4",
+   "op": "LIT",
+   "line": 252,
+   "before": "f46_WS_CUSTOMER_RANGE_TOP = \" \";",
+   "after": "f46_WS_CUSTOMER_RANGE_TOP = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f46_WS_CUSTOMER_RANGE_TOP (WS-CUSTOMER-RANGE-TOP) is only declared and space-initialized in initialState(), never read anywhere in AbndprocService",
+   "tried": [
+    "atk-abnd-probe"
+   ]
+  },
+  {
+   "id": "43966ae278",
+   "op": "LIT",
+   "line": 253,
+   "before": "f47_WS_CUSTOMER_RANGE_MIDDLE = \" \";",
+   "after": "f47_WS_CUSTOMER_RANGE_MIDDLE = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f47_WS_CUSTOMER_RANGE_MIDDLE (WS-CUSTOMER-RANGE-MIDDLE) is only declared and space-initialized in initialState(), never read anywhere in AbndprocService",
+   "tried": [
+    "atk-abnd-probe"
+   ]
+  },
+  {
+   "id": "e56b8e8e57",
+   "op": "LIT",
+   "line": 254,
+   "before": "f48_WS_CUSTOMER_RANGE_BOTTOM = \" \";",
+   "after": "f48_WS_CUSTOMER_RANGE_BOTTOM = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f48_WS_CUSTOMER_RANGE_BOTTOM (WS-CUSTOMER-RANGE-BOTTOM) is only declared and space-initialized in initialState(), never read anywhere in AbndprocService",
+   "tried": [
+    "atk-abnd-probe"
+   ]
+  },
+  {
+   "id": "d3ad438a3c",
+   "op": "LIT",
+   "line": 255,
+   "before": "f50_WS_SORT_DIV1 = \"  \";",
+   "after": "f50_WS_SORT_DIV1 = \"X \";",
+   "verdict": "equivalent",
+   "reason": "f50_WS_SORT_DIV1 (WS-SORT-DIV1) is only declared and space-initialized in initialState(), never read anywhere in AbndprocService",
+   "tried": [
+    "atk-abnd-probe"
+   ]
+  },
+  {
+   "id": "5d5ad6e637",
+   "op": "LIT",
+   "line": 256,
+   "before": "f51_WS_SORT_DIV2 = \"  \";",
+   "after": "f51_WS_SORT_DIV2 = \"X \";",
+   "verdict": "equivalent",
+   "reason": "f51_WS_SORT_DIV2 (WS-SORT-DIV2) is only declared and space-initialized in initialState(), never read anywhere in AbndprocService",
+   "tried": [
+    "atk-abnd-probe"
+   ]
+  },
+  {
+   "id": "95191d4c65",
+   "op": "LIT",
+   "line": 257,
+   "before": "f52_WS_SORT_DIV3 = \"  \";",
+   "after": "f52_WS_SORT_DIV3 = \"X \";",
+   "verdict": "equivalent",
+   "reason": "f52_WS_SORT_DIV3 (WS-SORT-DIV3) is only declared and space-initialized in initialState(), never read anywhere in AbndprocService",
+   "tried": [
+    "atk-abnd-probe"
+   ]
+  },
+  {
    "id": "664e26dedd",
    "op": "DEL",
    "line": 260,
@@ -1120,6 +1264,30 @@
    "after": "/* System.arraycopy(IMAGE_s_WS_CICS_WORK_AREA, 0, s_WS_CICS_WORK_AREA.bytes, 0, IMAGE_s_WS_CICS_WORK_AREA.length); */",
    "verdict": "equivalent",
    "reason": "WS-CICS-WORK-AREA's VALUE image: every item ABNDPROC reads from it (WS-CICS-RESP / RESP2) is written by the WRITE's RESP before it is read, so its initial bytes cannot show"
+  },
+  {
+   "id": "e9a70b6f03",
+   "op": "DEL",
+   "line": 260,
+   "before": "f56_PROCTRAN_RIDFLD = 0L;",
+   "after": "/* f56_PROCTRAN_RIDFLD = 0L; */",
+   "verdict": "equivalent",
+   "reason": "f56_PROCTRAN_RIDFLD is assigned 0L in initialState() and never read anywhere in AbndprocService",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "170d4b8f54",
+   "op": "LIT",
+   "line": 262,
+   "before": "f58_MY_ABEND_CODE = \"    \";",
+   "after": "f58_MY_ABEND_CODE = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "f58_MY_ABEND_CODE (MY-ABEND-CODE) is only declared and space-initialized in initialState(), never read anywhere in AbndprocService",
+   "tried": [
+    "atk-abnd-probe"
+   ]
   },
   {
    "id": "7359a0229a",

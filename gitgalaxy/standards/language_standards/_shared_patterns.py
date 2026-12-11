@@ -929,9 +929,7 @@ _ML_KEYWORDS = (
     "|in|include|inherit|initializer|lazy|let|match|method|module|mutable|new|nonrec|object|of|open|or|private|rec"
     "|sig|struct|then|to|try|type|val|virtual|when|while|with|mod|land|lor|lxor|lsl|lsr|asr"
 )
-_ML_NAME = (
-    rf"(?!(?:{_ML_KEYWORDS})(?![{ID_CONTINUE}']))(?!_(?![{ID_CONTINUE}']))[{SMALL}][{ID_CONTINUE}']{{0,127}}"
-)
+_ML_NAME = rf"(?!(?:{_ML_KEYWORDS})(?![{ID_CONTINUE}']))(?!_(?![{ID_CONTINUE}']))[{SMALL}][{ID_CONTINUE}']{{0,127}}"
 _ML_QUAL = rf"(?:[{CAPITAL}][{ID_CONTINUE}']{{0,127}}\.){{0,8}}"
 _ML_END = rf"(?![{ID_CONTINUE}'.])"
 _ML_OP = r"!$%&*+\-./<=>?@^|~:"

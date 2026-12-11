@@ -3019,12 +3019,22 @@ public class JclSteps {
                         Files.createDirectories(p.getParent() == null ? Path.of(".") : p.getParent());
                         Files.createFile(p);
                     }
+                    if (newWithoutDisposition(dd)) {  // #4891: created, then deleted at the step's normal end
+                        Files.deleteIfExists(p);
+                    }
                 } catch (IOException e) {
                     throw new UncheckedIOException(e);
                 }
             }
             return 0;
         });
+    }
+
+    /** z/OS MVS JCL Reference, DD DISP: a NEW data set with no normal-end disposition coded ends DELETE. A flat data
+     *  set only: a temporary and a generation are ended by the resolver's `endStep`. */
+    private static boolean newWithoutDisposition(Dd dd) {
+        return "NEW".equals(dd.status()) && dd.normalEnd() == null && dd.generation() == null
+                && dd.kind() == null && dd.dsn() != null && !dd.dsn().startsWith("&&");
     }
 
     /** IEBGENER / ICEGENER: copies SYSUT1 to SYSUT2. */
@@ -3088,6 +3098,9 @@ public class JclSteps {
                     } else {
                         Files.move(joined, out, StandardCopyOption.REPLACE_EXISTING);
                     }
+                }
+                if (newWithoutDisposition(target)) {  // #4891: the output is deleted again at the step's normal end
+                    Files.deleteIfExists(out);
                 }
             } catch (IOException e) {
                 throw new UncheckedIOException(e);

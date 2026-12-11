@@ -4,7 +4,7 @@
 
 Numbered syntactic shapes of imports and calls, each a tiny multi-file fixture with the edges it should produce
 (#3641 step 4). The accuracy tools measure rates on pinned repositories; this catalog pins behavior per shape, so a
-change that moves one shape fails by its ID. Python, JavaScript, TypeScript, Ruby, Go, Java, Rust, PHP, Scheme, C, C++, C#, Kotlin, Swift, Scala, Lua, Dart, Zig, Perl, shell, PowerShell, Objective-C, Solidity, Tcl, Fortran, Apex, Haskell, Elixir, Erlang, Julia, OCaml, F#, R, Groovy, Crystal, MATLAB, Ada, Nim, Makefile (`include` / `-include` / `sinclude`, and `$(call f)`, the only call the contract counts), HCL (imports only: its `module` source), COBOL, JCL, REXX, PL/I, HLASM, BMS and CICS CSD (imports only: `COPY` members and `PROGRAM(...)` resource attributes), HTML and CSS / SCSS / Less (imports only: `<script src>` / `<link href>` and `@import` / `@use` / `@forward`; the indented `.sass` syntax is not mined) and Db2 SQL are seeded. A language with no extractor or catalog yet (Nix, x86 assembly, ...) is a gap on #10127.
+change that moves one shape fails by its ID. Python, JavaScript, TypeScript, Ruby, Go, Java, Rust, PHP, Scheme, C, C++, C#, Kotlin, Swift, Scala, Lua, Dart, Zig, Perl, shell, PowerShell, Objective-C, Solidity, Tcl, Fortran, Apex, Haskell, Elixir, Erlang, Julia, OCaml, F#, R, Groovy, Crystal, MATLAB, Ada, Nim, Makefile (`include` / `-include` / `sinclude`, and `$(call f)`, the only call the contract counts), HCL (imports only: its `module` source), COBOL, JCL, REXX, PL/I, HLASM, BMS and CICS CSD (imports only: `COPY` members and `PROGRAM(...)` resource attributes), HTML and CSS / SCSS / Less (imports only: `<script src>` / `<link href>` and `@import` / `@use` / `@forward`; the indented `.sass` syntax is not mined) Db2 SQL, Dockerfile (imports only: `FROM`, `COPY --from=`, `RUN --mount=...from=`; a context `COPY` / `ADD` is out of contract) and Windows batch are seeded. A language with no extractor or catalog yet (Nix, x86 assembly, ...) is a gap on #10127.
 
 ```bash
 python tests/tools/graph_shapes.py python                  # the grid
@@ -89,7 +89,7 @@ receiver, ...). `test_the_recorded_report_leaves_no_token_unseen` fails the comm
 
 **Recorded run.** `--pinned` reads only tracked files of language-crucible and the `tests/import_graph_corpus.json`
 repos, and refuses a missing, off-pin or modified checkout (`IMPORT_GRAPH_CORPUS_PATH` overrides where the repos are;
-`import_graph_accuracy.py --fetch-only` fetches them). Record every seeded language with
+`import_graph_accuracy.py --fetch-only` fetches them). Record every seeded language that has source in a pin with
 `python tests/tools/graph_shape_miner.py --write docs/graph_shape_mining.md`
 ([the report](../../docs/graph_shape_mining.md), a snapshot: nothing in CI regenerates it).
 
@@ -98,6 +98,14 @@ repos, and refuses a missing, off-pin or modified checkout (`IMPORT_GRAPH_CORPUS
 `tests/tools/test_graph_shape_mainframe.py` tests every key. It is in `graph_shape_miner.GRAMMARLESS`, so the tags.scm
 and token checks and the recorded report skip it. A step's program or procedure is a file-level edge, so a JCL case
 lists `RUN.jcl -> A.cbl [exec]` rows from `edge_data` (`graph_shapes.INVOCATION_LANGS`).
+
+**No pinned source.** A language in `graph_shape_miner.UNPINNED` (Dockerfile) has no file in any pinned corpus, so the
+recorded report has no section for it. Mine a local directory instead: `--lang dockerfile --tags <dir>`.
+
+**Batch** needs no grammar: `batch_shapes` reads it line by line (in `GRAMMARLESS`). `call :label`
+is a call. A script run by name (`call x.bat`, `x.bat`, `start`, `cmd /c`) is the file dependency, listed as an
+`import`, as shell `source` is: the engine draws none of those today (`IMP-BAT-*` gaps). A label is a unit only when the
+same file calls it, so a case gives each label it needs a caller.
 
 ## Adding a language
 

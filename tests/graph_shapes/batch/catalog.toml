@@ -122,7 +122,7 @@ observed = ["main.bat:pong -> main.bat:ping"]
 [case.files]
 "main.bat" = '''
 :ping
-for %%i in (1 2) do call :pong %%i
+for %%i in (1 2) do call :pong
 exit /b 0
 :pong
 call :ping

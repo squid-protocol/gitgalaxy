@@ -6076,7 +6076,7 @@ def dockerfile_shapes(source: bytes) -> list[Shape]:
                 _dkr_reference(given, stages, features)
             else:
                 paths = [_text(c) for c in node.named_children if c.type == "path"]
-                if len(paths) < 2:  # an inline here-document: no file is read
+                if len(paths) < 2 or paths[0].startswith("<<"):  # an inline here-document: no file is read
                     continue
                 head = "copy-context" if node.type == "copy_instruction" else "add-context"
                 token = paths[0].lstrip('["').rstrip('",]')
@@ -6104,9 +6104,9 @@ def dockerfile_shapes(source: bytes) -> list[Shape]:
 
 def _dkr_reason(word: str, ancestors: list[Any]) -> str:
     """Why a Dockerfile keyword heads no import, or UNSEEN."""
-    if word == "RUN":
-        return "a RUN with no `--mount=...from=`: it reads no stage or image"
     parent = ancestors[-1]
+    if word == "RUN" and not any(n.type == "mount_param" and b"from=" in n.text for n, _ in _walk(parent)):
+        return "a RUN with no `--mount=...from=`: it reads no stage or image"
     if word in ("COPY", "ADD") and any(c.type == "heredoc_block" for c in parent.named_children):
         return "the source is an inline here-document: no file is read"
     return "UNSEEN"
@@ -6120,6 +6120,7 @@ _BAT_TEXT = re.compile(r"(?i)^(?:rem\b|::|echo\b)")
 _BAT_IF_FOR = re.compile(r"(?i)^(?:if|for)\b")
 _BAT_VERB = re.compile(r'(?i)(?<![\w.:%~\\/-])(call|start|cmd(?:\.exe)?[ \t]+/[ck])(?=[ \t"])')
 _BAT_SCRIPT = re.compile(r"(?i)\.(?:bat|cmd)$")
+_BAT_FOR_SET = re.compile(r"(?i)(\bin[ \t]*)\(([^()]*)\)(?=[ \t]*do\b)")  # a `for` set's parentheses hold no commands
 
 
 def _bat_segments(line: str) -> Iterator[tuple[str, bool, int]]:
@@ -6182,6 +6183,7 @@ def batch_shapes(source: bytes) -> list[Shape]:
             labelled = True
             continue
         depth = blocks
+        line = _BAT_FOR_SET.sub(r"\1 \2 ", line)
         for segment, chained, change in _bat_segments(line):
             depth = max(blocks + change, 0)
             command = segment.strip()
@@ -6189,12 +6191,18 @@ def batch_shapes(source: bytes) -> list[Shape]:
             if command.startswith("@"):
                 features.add("at-prefix")
                 command = command.lstrip("@ \t")
+            clause = re.match(r"(?i)^(else|do)\b[ \t]*", command)
+            if clause:
+                features.add("in-if" if clause.group(1).lower() == "else" else "in-for")
+                command = command[clause.end() :]
             if _BAT_TEXT.match(command):
                 continue
             guard = _BAT_IF_FOR.match(command)
             verb = _BAT_VERB.search(command) if guard else _BAT_VERB.match(command)
             if guard:
                 features.add("in-" + guard.group(0).lower())
+                if verb and re.search(r"(?i)\b(?:echo|rem)\b", re.sub(r'"[^"]*"', "", command[: verb.start()])):
+                    continue  # `if x echo call :a` prints the words
             if chained:
                 features.add("chained")
             if depth:
@@ -6330,9 +6338,12 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     ),
 }
 # Read without a tree-sitter grammar (the pack has none for JCL, REXX, PL/I, HLASM, BMS or CSD, and its SQL one is not
-# Db2 SQL PL:
-# graph_shape_mainframe.py reads them; batch is read line by line, so its keys do not move with the pack), so the tags.scm and head-token cross-checks and the recorded report skip it; its own test file tests its keys.
+# Db2 SQL PL: graph_shape_mainframe.py reads them; batch is read line by line, so its keys do not move with the pack), so
+# the tags.scm and head-token cross-checks and the recorded report skip these; their own tests test their keys.
 GRAMMARLESS = frozenset({"batch", "bms", "csd", "db2_sql", "hlasm", "jcl", "pli", "rexx"})
+# Read by a grammar, but no pinned corpus holds a file of it (language-crucible's `data/dockerfile` is Go source): the
+# recorded report has no section for it, and any other language with no pinned file still fails the write.
+UNPINNED = frozenset({"dockerfile"})
 
 
 # ------------------------------------------------------------------------------------------------ tags.scm
@@ -7133,7 +7144,7 @@ not whether the engine draws its edge.
 
 def write_report(target: Path) -> None:
     sections = [_REPORT_HEAD]
-    for lang in (x for x in EXTRACTORS if x not in GRAMMARLESS):  # their cross-checks parse with a grammar
+    for lang in (x for x in EXTRACTORS if x not in GRAMMARLESS | UNPINNED):  # parsed by a grammar, with pinned source
         corpora = pinned_corpora(lang)
         paths = [p for c in corpora for p in tracked_files(c, EXTRACTORS[lang][0])]
         if not paths:

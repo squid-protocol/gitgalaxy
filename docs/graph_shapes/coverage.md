@@ -58,7 +58,7 @@ statuses are read from the catalogs at render time.
 | [scheme](#scheme) | 530 | 12 | 12 | 41.7% | 22.3% | 20.1% | 15.8% | 20 | 93.7% | 0.0% | 0.0% | 6.3% |
 | [shell](#shell) | 10,471 | 260 | 335 | 84.0% | 0.0% | 3.0% | 13.0% | 97 | 21.0% | 0.0% | 0.0% | 79.0% |
 | [solidity](#solidity) | 707 | 6 | 62 | 39.9% | 54.1% | 4.8% | 1.1% | 14 | 82.9% | 15.1% | 0.0% | 2.0% |
-| [swift](#swift) | 23,998 | 27 | 184 | 61.8% | 0.0% | 1.1% | 37.1% | 4 | 99.7% | 0.0% | 0.0% | 0.3% |
+| [swift](#swift) | 23,998 | 27 | 184 | 72.3% | 0.0% | 1.5% | 26.2% | 4 | 99.7% | 0.0% | 0.0% | 0.3% |
 | [tcl](#tcl) | 1,452 | 7 | 330 | 75.9% | 1.0% | 6.9% | 14.9% | 35 | 90.0% | 0.0% | 2.6% | 7.4% |
 | [typescript](#typescript) | 157,693 | 168 | 1078 | 75.6% | 0.0% | 0.0% | 24.1% | 247 | 44.6% | 0.0% | 0.0% | 55.4% |
 | [zig](#zig) | 7,035 | 27 | 81 | 51.0% | 0.0% | 21.9% | 27.1% | 27 | 38.8% | 0.0% | 0.2% | 61.0% |
@@ -1122,21 +1122,22 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 | shape | uses | repos | family |
 |---|---:|---:|---|
 | `call:name` | 37,545 | 20 | bare-name-call |
-| `call:selector+in-lambda` | 22,167 | 19 | receiver-qualified-call |
-| `call:implicit-member+in-method` | 8,382 | 17 | bare-name-call |
 | `call:name+in-accessor` | 7,086 | 16 | bare-name-call |
-| `call:selector+in-method+multiline` | 3,634 | 16 | receiver-qualified-call |
-| `call:selector+in-method+trailing-closure` | 3,028 | 16 | other-call-shape |
 | `call:selector+in-method+multiline+trailing-closure` | 2,638 | 16 | other-call-shape |
 | `call:selector` | 5,213 | 15 | receiver-qualified-call |
 | `call:selector+in-accessor` | 2,591 | 15 | receiver-qualified-call |
-| `call:selector+in-init` | 2,243 | 15 | receiver-qualified-call |
+| `call:chained+in-lambda` | 3,564 | 14 | bare-name-call |
+| `call:name+multiline` | 2,132 | 14 | bare-name-call |
+| `call:name+in-method+multiline+trailing-closure` | 3,812 | 13 | other-call-shape |
+| `call:other` | 2,728 | 13 | bare-name-call |
+| `call:self+in-lambda` | 2,040 | 13 | self-receiver-call |
 
 Known gaps by uses:
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
 | `call:name+in-method+trailing-closure` | 4,170 | 13 | Known gap | CALL-SW-007 |
+| `call:implicit-member` | 1,904 | 14 | Known gap | CALL-SW-024 |
 | `call:super+in-method` | 519 | 15 | Known gap | CALL-SW-003 |
 
 ## tcl

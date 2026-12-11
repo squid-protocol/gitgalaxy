@@ -31,7 +31,10 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parent.parent
 sys.path.insert(0, str(TOOLS))
+sys.path.insert(0, str(REPO))
 from java_likeness_score import code_markers  # noqa: E402
+
+from gitgalaxy.core.source_text import read_source  # noqa: E402
 
 CASES_FILE = TOOLS / "java_spot_cases.txt"
 PROFILE = ["--style", "structured", "--typed", "--groups", "--idiomatic"]
@@ -45,7 +48,7 @@ def default_cases() -> list[str]:
 
 
 def metrics(case_row: dict, java_dir: Path) -> dict:
-    texts = [f.read_text(encoding="utf-8", errors="replace") for f in sorted(java_dir.rglob("*.java"))]
+    texts = [read_source(f).text for f in sorted(java_dir.rglob("*.java"))]
     m = code_markers(java_dir) if texts else {}
     return {
         "proved": case_row.get("proved"),

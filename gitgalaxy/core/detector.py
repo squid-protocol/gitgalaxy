@@ -3958,6 +3958,8 @@ def _skip_blanks_back(text: str, i: int) -> int:
     return i
 
 
+# #10128: `ERR_THREAD_GUARD`, a macro used as a statement of its own.
+_STATEMENT_MACRO_NAME = re.compile(r"[A-Z][A-Z0-9]*_[A-Z0-9_]*\Z")
 _HEADER_MACRO_NAME = re.compile(r"[A-Z][A-Z0-9_]*\Z")
 _HEADER_SCAN_MAX = 4000
 
@@ -4105,6 +4107,21 @@ def _declarator_is_function_declaration(text: str, name_end: int) -> bool:
     return bool(_PARAM_TWO_WORDS_RE.fullmatch(first) or _PARAM_TRAILING_MARK_RE.fullmatch(first))
 
 
+def _template_args_open(text: str, end: int, stop: str) -> int | None:
+    """Index of the `<` closing back to the `>` that ends at `end`, or None (bounded, aborts on a `stop` char)."""
+    depth, j = 0, end
+    while j > 0 and end - j < _DECLARATOR_MAX_SCAN:
+        ch = text[j - 1]
+        if ch in stop:
+            return None
+        depth += ch == ">"
+        depth -= ch == "<"
+        j -= 1
+        if depth == 0:
+            return j
+    return None
+
+
 def _declarator_type_callee(text: str, pos: int) -> tuple[str, int] | None:
     """#3644 (contract C3): is the `name(` at `pos` a C++ `Type var(args)` declaration?
 
@@ -4114,7 +4131,9 @@ def _declarator_type_callee(text: str, pos: int) -> tuple[str, int] | None:
     v(10)` -> `vector` -- and `("", -1)` when nothing is called: a built-in type
     (`int n(5)`) or a pointer/reference declarator (`Foo* p(q)`). The type must
     open a statement (after `;`, `{` or `}`, decl-specifiers allowed), so
-    `return f(x)` and `a = b(c)` are untouched. Every backward walk is bounded.
+    `return f(x)` and `a = b(c)` are untouched. #10128: the qualifier may be
+    templated or wrapped (`A<B>::C v(`), and a `SCREAMING_CASE` word alone on its
+    line is a statement macro, not a type. Every backward walk is bounded.
     """
     i = _skip_blanks_back(text, pos)
     if i == 0:
@@ -4128,29 +4147,29 @@ def _declarator_type_callee(text: str, pos: int) -> tuple[str, int] | None:
     if i == pos or text[max(i - 2, 0) : i] == "->":
         return None
     if i > 0 and text[i - 1] == ">":
-        depth, j = 0, i
-        while j > 0 and i - j < _DECLARATOR_MAX_SCAN:
-            ch = text[j - 1]
-            if ch in "();{}=\n":
-                return None
-            depth += ch == ">"
-            depth -= ch == "<"
-            j -= 1
-            if depth == 0:
-                break
-        if depth != 0:
+        j = _template_args_open(text, i, "();{}=\n")
+        if j is None:
             return None
         i = _skip_blanks_back(text, j)
     type_leaf, type_start = _ident_before(text, i)
     if not type_leaf or type_leaf in _DECLARATOR_NON_TYPES or type_leaf in _DECLARATOR_SPECIFIERS:
         return None
+    gap = text[type_start + len(type_leaf) : pos]
+    if "\n" in gap and not gap.strip() and _STATEMENT_MACRO_NAME.match(type_leaf):
+        return None
     k = type_start
     for _ in range(_QUALIFIER_MAX_SEGMENTS):
-        if k >= 2 and text[k - 2 : k] == "::":
-            word, k2 = _ident_before(text, k - 2)
-            k = k2 if word else k - 2
-        else:
+        j = _skip_blanks_back(text, k)
+        if j < 2 or text[j - 2 : j] != "::":
             break
+        j -= 2  # no blank before `::`: `return ::g && f()` has no qualifier
+        if j > 0 and text[j - 1] == ">":
+            opened = _template_args_open(text, j, "();{}=")  # template arguments may wrap
+            if opened is None:
+                break
+            j = _skip_blanks_back(text, opened)
+        word, start = _ident_before(text, j)
+        k = start if word else j
     k = _skip_blanks_back(text, k)
     for _ in range(4):
         word, start = _ident_before(text, k)
@@ -4517,8 +4536,10 @@ def _ctor_init_span(text: str) -> tuple[int, int] | None:
             if head.startswith("::", i):
                 i += 2
                 continue
-            end = i + 1
-            while end < len(head) and head[end] != "{":
+            end, parens = i + 1, 0
+            # #10128: a `{` inside parentheses (`Base({..}),`, a lambda) is part of an entry, not the body.
+            while end < len(head) and (parens > 0 or head[end] != "{"):
+                parens += (head[end] == "(") - (head[end] == ")")
                 end += 1
             return i + 1, end
         elif ch == ";" and depth == 0:

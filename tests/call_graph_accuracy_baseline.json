@@ -60,14 +60,14 @@
       "fn:receiver-qualified-call": 41,
       "fp:callee-from-macro-body": 1,
       "fp:nested-named-function": 3,
-      "fp:not-a-call-in-ts": 97,
-      "fp:outside-ts-function": 26
+      "fp:not-a-call-in-ts": 95,
+      "fp:outside-ts-function": 38
     },
     "fn": 113,
-    "fp": 127,
+    "fp": 137,
     "matched_functions": 1291,
     "parse_failures": 0,
-    "precision_pct": 98.4,
+    "precision_pct": 98.2,
     "recall_pct": 98.5,
     "tp": 7643
   },

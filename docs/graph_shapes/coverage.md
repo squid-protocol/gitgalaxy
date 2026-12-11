@@ -46,7 +46,7 @@ statuses are read from the catalogs at render time.
 | [nim](#nim) | 4,480 | 3 | 12 | 0.0% | 0.0% | 99.6% | 0.4% | 53 | 91.6% | 0.0% | 1.4% | 6.9% |
 | [objective-c](#objective-c) | 155,339 | 144 | 113 | 41.6% | 0.0% | 13.7% | 44.7% | 7 | 99.9% | 0.0% | 0.0% | 0.1% |
 | [ocaml](#ocaml) | 341 | 5 | 41 | 0.0% | 0.0% | 79.2% | 20.8% | 13 | 87.4% | 0.0% | 0.0% | 12.6% |
-| [perl](#perl) | 9,173 | 50 | 389 | 16.9% | 2.6% | 18.9% | 61.4% | 147 | 34.2% | 0.0% | 2.4% | 63.4% |
+| [perl](#perl) | 9,173 | 50 | 389 | 17.0% | 2.6% | 18.8% | 61.4% | 147 | 34.2% | 0.0% | 2.4% | 63.4% |
 | [php](#php) | 54,645 | 26 | 86 | 80.0% | 0.0% | 2.8% | 17.2% | 18 | 97.4% | 0.0% | 1.3% | 1.3% |
 | [powershell](#powershell) | 1,020 | 47 | 279 | 77.2% | 0.0% | 3.1% | 19.7% | 57 | 23.2% | 0.0% | 45.9% | 30.9% |
 | [python](#python) | 108,806 | 336 | 158 | 98.2% | 0.0% | 0.0% | 1.8% | 256 | 87.3% | 0.0% | 0.0% | 12.7% |
@@ -796,12 +796,12 @@ Known gaps by uses:
 | `call:amp+in-sub` | 14,414 | 14 | Partly supported | CALL-PL-005, CALL-PL-006 |
 | `call:bareword+in-sub` | 662 | 14 | Known gap | CALL-PL-003, CALL-PL-004 |
 | `call:super+in-sub` | 660 | 12 | Known gap | CALL-PL-018 |
-| `call:name+in-string+in-sub` | 501 | 4 | Known gap | CALL-PL-009 |
 | `call:indirect-object+in-sub` | 274 | 5 | Known gap | CALL-PL-014 |
 | `call:amp+goto+in-sub` | 118 | 7 | Known gap | CALL-PL-007 |
 | `call:sort-sub+in-sub` | 36 | 7 | Known gap | CALL-PL-010 |
 | `import:use+base+qw` | 433 | 7 | Known gap | IMP-PL-010 |
 | `import:require+string` | 355 | 5 | Known gap | IMP-PL-007 |
+| `import:use+parent+string-arg` | 198 | 6 | Known gap | IMP-PL-009 |
 
 ## php
 

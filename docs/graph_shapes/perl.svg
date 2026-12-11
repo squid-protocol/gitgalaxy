@@ -23,12 +23,12 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 389 shapes, 549,093 uses. Supported 16.9%, partly 2.6%, known gap 18.9%, untested 61.4%</text>
-<rect x="64.0" y="104.0" width="149.2" height="16.0" rx="0" fill="#0aac23"><title>Supported: 93,055 of 549,093 uses (16.9%), 8 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">16.9%</text>
-<rect x="215.2" y="104.0" width="21.4" height="16.0" rx="0" fill="#fbb315"><title>Partly supported: 14,414 of 549,093 uses (2.6%), 1 shapes</title></rect>
-<rect x="238.6" y="104.0" width="166.7" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 103,854 of 549,093 uses (18.9%), 7 shapes</title></rect>
-<text class="seg" x="242.6" y="116.0">18.9%</text>
+<text class="head" x="20" y="96">Calls: 389 shapes, 549,093 uses. Supported 17.0%, partly 2.6%, known gap 18.8%, untested 61.4%</text>
+<rect x="64.0" y="104.0" width="150.0" height="16.0" rx="0" fill="#0aac23"><title>Supported: 93,556 of 549,093 uses (17.0%), 9 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">17.0%</text>
+<rect x="216.0" y="104.0" width="21.4" height="16.0" rx="0" fill="#fbb315"><title>Partly supported: 14,414 of 549,093 uses (2.6%), 1 shapes</title></rect>
+<rect x="239.4" y="104.0" width="165.9" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 103,353 of 549,093 uses (18.8%), 6 shapes</title></rect>
+<text class="seg" x="243.4" y="116.0">18.8%</text>
 <rect x="407.3" y="104.0" width="0.5" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 865 of 549,093 uses (0.2%), 2 shapes</title></rect>
 <rect x="408.7" y="104.0" width="545.3" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 336,905 of 549,093 uses (61.4%), 371 shapes</title></rect>
 <text class="small" x="412.7" y="116.0">61.4%</text>
@@ -110,7 +110,7 @@
 <rect x="744.1" y="211.7" width="9.2" height="70.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-closure+in-sub: 650 uses in 14 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="755.3" y="213.5" width="9.2" height="68.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:amp-deref: 552 uses in 8 repos (bare-name-call); Untested</title></rect>
 <rect x="766.5" y="213.5" width="9.2" height="68.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression-method+no-parens: 551 uses in 12 repos (other-call-shape); Untested</title></rect>
-<rect x="777.6" y="214.5" width="9.2" height="67.5" rx="2" fill="#f18a59"><title>call:name+in-string+in-sub: 501 uses in 4 repos (bare-name-call); Known gap; CALL-PL-009</title></rect>
+<rect x="777.6" y="214.5" width="9.2" height="67.5" rx="2" fill="#0aac23"><title>call:name+in-string+in-sub: 501 uses in 4 repos (bare-name-call); Supported; CALL-PL-009</title></rect>
 <rect x="788.8" y="215.3" width="9.2" height="66.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-sub+multiline: 465 uses in 14 repos (scoped-call); Untested</title></rect>
 <rect x="799.9" y="217.6" width="9.2" height="64.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-eval+no-parens: 375 uses in 7 repos (other-call-shape); Untested</title></rect>
 <rect x="811.1" y="218.2" width="9.2" height="63.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:coderef+in-closure: 356 uses in 7 repos (receiver-qualified-call); Untested</title></rect>

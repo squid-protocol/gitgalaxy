@@ -346,6 +346,18 @@ def _referback_refusal(st: Step, earlier: list[Step]) -> str | None:
     return None
 
 
+def _abend_deletes_flat(d: dict) -> bool:
+    """#4891: a flat data set whose DISP codes DELETE for an abend (IBM: the abnormal disposition applies when the step
+    abends) is deleted by the step's end in the generated job; the step is wrapped so that end runs."""
+    return (
+        d.get("disp_abnormal") == "DELETE"
+        and bool(d.get("dsn"))
+        and not d.get("generation")
+        and d.get("kind") != "TEMP"
+        and not str(d["dsn"]).startswith("&&")
+    )
+
+
 class BatchForge:
     """Plans every JCL job: classified, and the application ones as Spring Batch jobs."""
 
@@ -1497,7 +1509,9 @@ class BatchForge:
         # #10086: a system-named one has no DSN in the facts (`_dds` names it): allocated, so created empty, too.
         # One that makes a generation, or deletes or uncatalogs one or a base, has its dispositions applied (a step that
         # is not run has none); reading an existing generation changes no catalog entry
-        gdg = not run.startswith("steps.utility(") and any(self._changes_catalog(d) for d in st.dds)
+        gdg = not run.startswith("steps.utility(") and any(
+            self._changes_catalog(d) or _abend_deletes_flat(d) for d in st.dds
+        )
         temp = any(
             d.get("dd")
             and (d.get("kind") == "TEMP" or (d.get("dsn") or "").startswith("&&") or d.get("dsn") in st.temp_refs)
@@ -2477,6 +2491,11 @@ public class DatasetResolver {
             }
         }
         for (Dd dd : dds) {
+            if (abended && job.get() != null && flatDd(dd) && "DELETE".equals(dd.abnormalEnd())) {
+                deleteFlat(dd);  // IBM: DISP's abnormal disposition applies when the step abends
+            }
+        }
+        for (Dd dd : dds) {
             String end = dd.endAfter(abended);
             if (temporary(dd) && ("DELETE".equals(end) || end == null
                     && ("NEW".equals(dd.status()) || modCreated.get().contains(base(dd))))) {
@@ -2486,6 +2505,23 @@ public class DatasetResolver {
                 }
             }
         }
+    }
+
+    /** A flat data set: a DD naming a dataset that is neither a temporary nor a generation. */
+    private static boolean flatDd(Dd dd) {
+        return dd.kind() == null && dd.dsn() != null && dd.generation() == null && !temporary(dd);
+    }
+
+    /** The abnormal-end DELETE of a flat data set. A member of a partitioned one deletes the whole data set in IBM, and
+     *  its other members are separate files here: refused by name, as is a name that is a generation group. */
+    private void deleteFlat(Dd dd) {
+        if (dd.dsn().indexOf('(') >= 0) {
+            throw refused(dd, "deletes a partitioned data set on abend by one member's name, which is not modelled");
+        }
+        if (!numbers(root.resolve(dd.dsn())).isEmpty()) {
+            throw refused(dd, "deletes a whole generation data group, which is not modelled");
+        }
+        delete(path(dd));
     }
 
     /** A temporary ends as the whole data set: a partitioned one's members are separate files here, and deleting it

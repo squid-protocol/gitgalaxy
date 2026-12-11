@@ -7,11 +7,12 @@ translator (branch proto/java-like); the full 313-case proof (det_port.py run --
     GITGALAXY_DET_PROTO=variants python tests/tools/java_spot.py --root DIR --label variants --against base
     python tests/tools/java_spot.py --root DIR --label x --translate-only CASE [CASE ...]
 
-Per run, DIR/<label>/: det_port's work (run/), each case's service Java (java/<case>/), metrics.json, and report.html
+Per run, DIR/<label>/: det_port's log, each case's service Java (java/<case>/), metrics.json, and report.html
 -- per case: proved / holes / typed and byte-backed fields / runtime calls (java_likeness_score.code_markers) / view
 switches, the change against --against's snapshot, and the Java side by side where it changed. The cases: the
 arguments, else tests/tools/java_spot_cases.txt. The profile: --style structured --typed --groups --idiomatic (P2);
-the prototype switches ride in the environment (GITGALAXY_DET_PROTO, det/program.proto)."""
+the prototype switches ride in the environment (GITGALAXY_DET_PROTO, det/program.proto). det_port's work directory,
+DIR/_work, is shared by every snapshot (the estates are generated once)."""
 
 from __future__ import annotations
 
@@ -63,7 +64,12 @@ def run(args: argparse.Namespace, cases: list[str]) -> Path:
     out = args.root / args.label
     if out.exists():
         shutil.rmtree(out)
-    work = out / "run"
+    # one det_port work directory for every snapshot: the estates are generated once (minutes); the cases' own
+    # directories are cleared so a snapshot never copies an earlier one's port
+    work = args.root / "_work"
+    for c in cases:
+        if (work / c).exists():
+            shutil.rmtree(work / c)
     cmd = [sys.executable, str(TOOLS / "det_port.py"), "run", *cases, "--work", str(work), "--jobs", str(args.jobs),
            *PROFILE, *(["--translate-only"] if args.translate_only else [])]  # fmt: skip
     t0 = time.time()
@@ -94,6 +100,47 @@ def _head() -> str:
 
 def _fmt(v) -> str:
     return "" if v is None else ("yes" if v is True else "NO" if v is False else str(v))
+
+
+def totals(cases: dict[str, dict]) -> dict:
+    """The sample as one row: proved count, typed share of fields, lines, runtime calls per 100 lines (line-weighted),
+    view switches."""
+    loc = sum(m.get("loc") or 0 for m in cases.values())
+    typed = sum(m["typed_fields"] for m in cases.values())
+    byts = sum(m["byte_fields"] for m in cases.values())
+    calls = sum((m.get("runtime_calls_per_100_loc") or 0) * (m.get("loc") or 0) / 100 for m in cases.values())
+    return {
+        "cases": len(cases),
+        "proved": sum(m.get("proved") is True for m in cases.values()),
+        "failed": sorted(c for c, m in cases.items() if m.get("proved") is False or m.get("error")),
+        "typed_share": round(typed / max(typed + byts, 1), 3),
+        "loc": loc,
+        "runtime_calls_per_100_loc": round(100 * calls / max(loc, 1), 2),
+        "view_switches": sum(m["view_switches"] for m in cases.values()),
+    }
+
+
+# The keep / pivot signal, fixed before any experiment reads it: correctness first, then Java-likeness. Java-like
+# means MORE typed fields WITHOUT paying for them in COBOL-runtime plumbing or bulk.
+LOC_SLACK, CALLS_SLACK = 0.10, 0.05
+
+
+def verdict(t: dict, b: dict | None) -> str:
+    if t["failed"]:
+        return f"BROKEN -- {len(t['failed'])} not proved: {', '.join(t['failed'])}"
+    if b is None:
+        return "baseline"
+    dt = t["typed_share"] - b["typed_share"]
+    dl = t["loc"] / max(b["loc"], 1) - 1
+    dc = t["runtime_calls_per_100_loc"] / max(b["runtime_calls_per_100_loc"], 0.01) - 1
+    what = f"typed share {b['typed_share']}->{t['typed_share']}, lines {dl:+.0%}, runtime calls/100 lines {dc:+.0%}"
+    if abs(dt) < 0.005 and abs(dl) < 0.01 and abs(dc) < 0.01:
+        return "NO SIGNAL -- " + what
+    if dt >= 0 and dl <= LOC_SLACK and dc <= CALLS_SLACK:
+        return "BETTER -- " + what
+    if dt > 0:
+        return "MIXED (typed up, paid in plumbing or bulk) -- " + what
+    return "WORSE -- " + what
 
 
 def report(out: Path, base: Path | None) -> str:
@@ -129,12 +176,20 @@ def report(out: Path, base: Path | None) -> str:
             if at != bt:
                 diffs.append(f"<h3 id='{c}'>{c} / {f}</h3>"
                              + hd.make_table(at, bt, str(base.name), str(out.name), context=True, numlines=3))  # fmt: skip
+    t = totals(cur["cases"])
+    b = totals({c: old["cases"][c] for c in cur["cases"] if c in old["cases"]}) if base else None
+    v = verdict(t, b)
+    lines.insert(1, f"VERDICT: {v}")
+    lines.insert(2, "  totals " + json.dumps(t) + (f"  (was {json.dumps(b)})" if b else ""))
+    with open(out.parent / "ledger.jsonl", "a", encoding="utf-8") as led:
+        led.write(json.dumps({"when": time.strftime("%Y-%m-%d %H:%M"), **cur["meta"],
+                              "against": old["meta"].get("label"), "verdict": v, "totals": t}) + "\n")  # fmt: skip
     style = ("body{font:13px system-ui;margin:16px} table{border-collapse:collapse} td,th{border:1px solid #ccc;"
              "padding:2px 6px} .moved{background:#ffe9a8} table.diff{font:12px monospace} .diff_add{background:#cfc}"
              ".diff_chg{background:#ffa} .diff_sub{background:#fcc}")  # fmt: skip
     page = (
         f"<!doctype html><meta charset=utf-8><title>Spot check {html.escape(out.name)}</title><style>{style}</style>"
-        f"<h1>{html.escape(lines[0])}</h1><table>{head}{''.join(rows)}</table>{''.join(diffs) or '<p>No Java changed.</p>'}"
+        f"<h1>{html.escape(lines[0])}</h1><h2>{html.escape(lines[1])}</h2><table>{head}{''.join(rows)}</table>{''.join(diffs) or '<p>No Java changed.</p>'}"
     )
     (out / "report.html").write_text(page, encoding="utf-8")
     return "\n".join([*lines, f"report: {out / 'report.html'}"])

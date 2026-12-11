@@ -46,7 +46,7 @@ _LANGS = ["objective-c", "c", "cpp"]
         ("void (*table[4])(int); go();", ["go"]),
         ("long n = (long)((int (*)(int))p)(3); go();", ["go"]),
         ("unsigned long (*fp)(void) = &f; fp();", ["fp"]),
-        ("go(*p); (*fp)(x);", ["go"]),
+        ("go(*p); (*fp)(x);", ["go", "fp"]),
         ("int (*cmp)(const void *, const void *) = NULL; qsort(a, n, s, cmp);", ["qsort"]),
         ("int x __attribute__((unused)) = 0; go();", ["go"]),
         ("int y __attribute__ ((aligned (8), packed)); go();", ["go"]),

@@ -102,6 +102,24 @@ MEND
 '''
 
 [[case]]
+id = "IMP-EZT-006"
+kind = "import"
+title = "a field that spells a macro"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.ezt" = '''
+JOB INPUT NULL
+  MSTFILE = 1
+'''
+"MSTFILE.mac" = '''
+MACRO 0
+ FILE PERSNL (150)
+MEND
+'''
+
+[[case]]
 id = "CALL-EZT-001"
 kind = "call"
 title = "PERFORM of a procedure"

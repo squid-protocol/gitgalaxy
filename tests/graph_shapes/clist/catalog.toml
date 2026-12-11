@@ -173,6 +173,23 @@ PROC 0
 [[case]]
 id = "IMP-CLST-010"
 kind = "import"
+title = "a variable that spells a member"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.clist" = '''
+PROC 0
+SET OTHER = &OTHER
+'''
+"OTHER.clist" = '''
+PROC 0
+  WRITE other
+'''
+
+[[case]]
+id = "IMP-CLST-011"
+kind = "import"
 title = "%name in a comment"
 decoy = "comment"
 status = "supported"
@@ -188,7 +205,7 @@ PROC 0
 '''
 
 [[case]]
-id = "IMP-CLST-011"
+id = "IMP-CLST-012"
 kind = "import"
 title = "%name in a quoted operand"
 decoy = "string"

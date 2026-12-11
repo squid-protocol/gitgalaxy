@@ -23,12 +23,12 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 650 shapes, 4,975,333 uses. Supported 76.2%, partly 0.0%, known gap 0.0%, untested 23.1%</text>
-<rect x="64.0" y="104.0" width="677.3" height="16.0" rx="0" fill="#0aac23"><title>Supported: 3,788,940 of 4,975,333 uses (76.2%), 38 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">76.2%</text>
-<rect x="743.3" y="104.0" width="4.7" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 37,358 of 4,975,333 uses (0.8%), 3 shapes</title></rect>
-<rect x="750.0" y="104.0" width="204.0" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 1,149,035 of 4,975,333 uses (23.1%), 609 shapes</title></rect>
-<text class="small" x="754.0" y="116.0">23.1%</text>
+<text class="head" x="20" y="96">Calls: 650 shapes, 4,975,333 uses. Supported 82.6%, partly 0.0%, known gap 0.0%, untested 16.7%</text>
+<rect x="64.0" y="104.0" width="734.5" height="16.0" rx="0" fill="#0aac23"><title>Supported: 4,108,212 of 4,975,333 uses (82.6%), 44 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">82.6%</text>
+<rect x="800.5" y="104.0" width="4.7" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 37,358 of 4,975,333 uses (0.8%), 3 shapes</title></rect>
+<rect x="807.2" y="104.0" width="146.8" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 829,763 of 4,975,333 uses (16.7%), 603 shapes</title></rect>
+<text class="small" x="811.2" y="116.0">16.7%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="257.0" y2="257.0"/>
@@ -54,17 +54,17 @@
 <rect x="153.2" y="153.1" width="9.2" height="128.9" rx="2" fill="#0aac23"><title>call:name+in-callback+multiline: 142,989 uses in 133 repos (bare-name-call); Supported; CALL-JS-039</title></rect>
 <rect x="164.4" y="154.5" width="9.2" height="127.5" rx="2" fill="#0aac23"><title>call:attribute+in-callback+name-argument: 125,321 uses in 240 repos (receiver-qualified-call); Supported; CALL-JS-042</title></rect>
 <rect x="175.5" y="155.0" width="9.2" height="127.0" rx="2" fill="#0aac23"><title>call:dotted-attribute: 120,538 uses in 234 repos (receiver-qualified-call); Supported; IMP-JS-053</title></rect>
-<rect x="186.7" y="155.2" width="9.2" height="126.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline: 118,308 uses in 203 repos (bare-name-call); Untested</title></rect>
+<rect x="186.7" y="155.2" width="9.2" height="126.8" rx="2" fill="#0aac23"><title>call:name+multiline: 118,308 uses in 203 repos (bare-name-call); Supported; CALL-JS-124</title></rect>
 <rect x="197.8" y="156.6" width="9.2" height="125.4" rx="2" fill="#0aac23"><title>new:name: 103,566 uses in 248 repos (constructor-call); Supported; CALL-JS-013, IMP-JS-055</title></rect>
 <rect x="209.0" y="156.9" width="9.2" height="125.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+name-argument: 101,341 uses in 220 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="220.1" y="158.2" width="9.2" height="123.8" rx="2" fill="#0aac23"><title>call:chained: 89,866 uses in 231 repos (chained-call); Supported; CALL-JS-015, CALL-JS-018</title></rect>
-<rect x="231.2" y="158.2" width="9.2" height="123.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:attribute+multiline: 89,218 uses in 236 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="231.2" y="158.2" width="9.2" height="123.8" rx="2" fill="#0aac23"><title>call:attribute+multiline: 89,218 uses in 236 repos (receiver-qualified-call); Supported; CALL-JS-126</title></rect>
 <rect x="242.4" y="159.9" width="9.2" height="122.1" rx="2" fill="#0aac23"><title>call:this: 76,688 uses in 154 repos (self-receiver-call); Supported; CALL-JS-009, CALL-JS-101, CALL-JS-104</title></rect>
 <rect x="253.6" y="161.4" width="9.2" height="120.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:this+name-argument: 66,726 uses in 152 repos (self-receiver-call); Untested</title></rect>
 <rect x="264.7" y="161.5" width="9.2" height="120.5" rx="2" fill="#0aac23"><title>call:attribute+in-callback+multiline: 66,370 uses in 175 repos (receiver-qualified-call); Supported; CALL-JS-044</title></rect>
 <rect x="275.9" y="161.8" width="9.2" height="120.2" rx="2" fill="#0aac23"><title>jsx:name: 64,304 uses in 28 repos (other-call-shape); Supported; CALL-JS-030, CALL-JS-079, CALL-JS-081, CALL-JS-082, CALL-JS-083, CALL-JS-084</title></rect>
 <rect x="287.0" y="162.6" width="9.2" height="119.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+await+in-callback: 59,603 uses in 65 repos (bare-name-call); Untested</title></rect>
-<rect x="298.1" y="163.4" width="9.2" height="118.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+in-callback: 55,328 uses in 176 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="298.1" y="163.4" width="9.2" height="118.6" rx="2" fill="#0aac23"><title>call:dotted-attribute+in-callback: 55,328 uses in 176 repos (receiver-qualified-call); Supported; CALL-JS-123</title></rect>
 <rect x="309.3" y="164.4" width="9.2" height="117.6" rx="2" fill="#0aac23"><title>call:name+multiline+name-argument: 50,712 uses in 153 repos (bare-name-call); Supported; CALL-JS-025</title></rect>
 <rect x="320.4" y="166.0" width="9.2" height="116.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:attribute+multiline+name-argument: 43,664 uses in 190 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="331.6" y="166.6" width="9.2" height="115.4" rx="2" fill="#0aac23"><title>new:name+in-callback: 41,203 uses in 154 repos (constructor-call); Supported; CALL-JS-047</title></rect>
@@ -77,11 +77,11 @@
 <rect x="409.7" y="170.2" width="9.2" height="111.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+name-argument: 29,610 uses in 175 repos (chained-call); Untested</title></rect>
 <rect x="420.8" y="170.3" width="9.2" height="111.7" rx="2" fill="#0aac23"><title>call:chained+in-callback+name-argument: 29,353 uses in 120 repos (chained-call); Supported; CALL-JS-045</title></rect>
 <rect x="431.9" y="170.5" width="9.2" height="111.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+multiline: 28,815 uses in 45 repos (bare-name-call); Untested</title></rect>
-<rect x="443.1" y="171.0" width="9.2" height="111.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+name-argument: 27,651 uses in 131 repos (bare-name-call); Untested</title></rect>
+<rect x="443.1" y="171.0" width="9.2" height="111.0" rx="2" fill="#0aac23"><title>call:other+name-argument: 27,651 uses in 131 repos (bare-name-call); Supported; CALL-JS-128</title></rect>
 <rect x="454.2" y="172.2" width="9.2" height="109.8" rx="2" fill="#0aac23"><title>call:attribute+await+in-callback: 24,753 uses in 73 repos (receiver-qualified-call); Supported; CALL-JS-046</title></rect>
 <rect x="465.4" y="172.7" width="9.2" height="109.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression-attribute+name-argument: 23,603 uses in 182 repos (bare-name-call); Untested</title></rect>
 <rect x="476.6" y="173.6" width="9.2" height="108.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+multiline: 21,777 uses in 192 repos (chained-call); Untested</title></rect>
-<rect x="487.7" y="173.8" width="9.2" height="108.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+await+in-callback+multiline: 21,370 uses in 31 repos (bare-name-call); Untested</title></rect>
+<rect x="487.7" y="173.8" width="9.2" height="108.2" rx="2" fill="#0aac23"><title>call:name+await+in-callback+multiline: 21,370 uses in 31 repos (bare-name-call); Supported; CALL-JS-127</title></rect>
 <rect x="498.9" y="174.7" width="9.2" height="107.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>new:other: 19,584 uses in 49 repos (other-call-shape); Untested</title></rect>
 <rect x="510.0" y="176.1" width="9.2" height="105.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+await+in-callback: 17,151 uses in 45 repos (chained-call); Untested</title></rect>
 <rect x="521.2" y="176.5" width="9.2" height="105.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+multiline: 16,639 uses in 150 repos (receiver-qualified-call); Untested</title></rect>
@@ -102,7 +102,7 @@
 <rect x="688.4" y="184.9" width="9.2" height="97.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>new:attribute+name-argument: 7,641 uses in 97 repos (constructor-call); Untested</title></rect>
 <rect x="699.6" y="185.1" width="9.2" height="96.9" rx="2" fill="#0aac23"><title>call:attribute+await: 7,500 uses in 99 repos (receiver-qualified-call); Supported; IMP-JS-072, IMP-JS-073</title></rect>
 <rect x="710.7" y="185.2" width="9.2" height="96.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:iife+name-argument: 7,450 uses in 100 repos (bare-name-call); Untested</title></rect>
-<rect x="721.9" y="185.3" width="9.2" height="96.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:attribute+await+in-callback+name-argument: 7,397 uses in 65 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="721.9" y="185.3" width="9.2" height="96.7" rx="2" fill="#0aac23"><title>call:attribute+await+in-callback+name-argument: 7,397 uses in 65 repos (receiver-qualified-call); Supported; CALL-JS-125</title></rect>
 <rect x="733.0" y="185.8" width="9.2" height="96.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:this+in-callback+name-argument: 7,024 uses in 97 repos (self-receiver-call); Untested</title></rect>
 <rect x="744.1" y="186.1" width="9.2" height="95.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:this+in-callback: 6,875 uses in 94 repos (self-receiver-call); Untested</title></rect>
 <rect x="755.3" y="186.3" width="9.2" height="95.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+await+in-callback: 6,736 uses in 39 repos (receiver-qualified-call); Untested</title></rect>
@@ -125,11 +125,11 @@
 <rect x="944.9" y="194.1" width="9.2" height="87.9" rx="2" fill="#0aac23"><title>tagged:name: 3,296 uses in 26 repos (bare-name-call); Supported; CALL-JS-019, CALL-JS-057, CALL-JS-105, CALL-JS-113</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">Not drawn: 570 rarer shapes, 2.5% of uses (8 supported, 2 out of contract, 560 untested).</text>
-<text class="head" x="20" y="332">Imports: 183 shapes, 308,673 uses. Supported 45.6%, partly 0.0%, known gap 0.0%, untested 54.4%</text>
-<rect x="64.0" y="340.0" width="404.8" height="16.0" rx="0" fill="#0aac23"><title>Supported: 140,779 of 308,673 uses (45.6%), 26 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">45.6%</text>
-<rect x="470.8" y="340.0" width="483.2" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 167,894 of 308,673 uses (54.4%), 157 shapes</title></rect>
-<text class="small" x="474.8" y="352.0">54.4%</text>
+<text class="head" x="20" y="332">Imports: 183 shapes, 308,673 uses. Supported 60.7%, partly 0.0%, known gap 0.0%, untested 39.3%</text>
+<rect x="64.0" y="340.0" width="539.4" height="16.0" rx="0" fill="#0aac23"><title>Supported: 187,335 of 308,673 uses (60.7%), 28 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">60.7%</text>
+<rect x="605.4" y="340.0" width="348.6" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 121,338 of 308,673 uses (39.3%), 155 shapes</title></rect>
+<text class="small" x="609.4" y="352.0">39.3%</text>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
 <text class="axis" x="60" y="461.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="440.0" y2="440.0"/>
@@ -143,13 +143,13 @@
 <line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
 <text class="axis" x="60" y="371.0" text-anchor="end">100,000</text>
 <rect x="64.0" y="373.7" width="9.2" height="84.3" rx="2" fill="#0aac23"><title>import:static+named+package: 48,469 uses in 109 repos (path-with-dirs); Supported; IMP-JS-030, IMP-JS-081, IMP-JS-082, IMP-JS-087</title></rect>
-<rect x="75.2" y="376.7" width="9.2" height="81.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+package: 32,910 uses in 186 repos (dynamic-import); Untested</title></rect>
+<rect x="75.2" y="376.7" width="9.2" height="81.3" rx="2" fill="#0aac23"><title>import:require+package: 32,910 uses in 186 repos (dynamic-import); Supported; IMP-JS-088</title></rect>
 <rect x="86.3" y="379.3" width="9.2" height="78.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:static+default+package: 23,612 uses in 104 repos (path-with-dirs); Untested</title></rect>
 <rect x="97.5" y="379.4" width="9.2" height="78.6" rx="2" fill="#0aac23"><title>import:require+relative: 23,149 uses in 111 repos (dynamic-import); Supported; IMP-JS-013, IMP-JS-016, IMP-JS-025, IMP-JS-042, IMP-JS-048, IMP-JS-086</title></rect>
 <rect x="108.6" y="380.2" width="9.2" height="77.8" rx="2" fill="#0aac23"><title>import:static+default+relative: 21,013 uses in 71 repos (relative-path); Supported; IMP-JS-001</title></rect>
 <rect x="119.8" y="380.7" width="9.2" height="77.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:static+alias+named+package: 19,722 uses in 40 repos (path-with-dirs); Untested</title></rect>
 <rect x="130.9" y="382.6" width="9.2" height="75.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+parent: 15,409 uses in 72 repos (dynamic-import); Untested</title></rect>
-<rect x="142.1" y="383.6" width="9.2" height="74.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:static+default+parent: 13,646 uses in 48 repos (relative-path); Untested</title></rect>
+<rect x="142.1" y="383.6" width="9.2" height="74.4" rx="2" fill="#0aac23"><title>import:static+default+parent: 13,646 uses in 48 repos (relative-path); Supported; IMP-JS-089</title></rect>
 <rect x="153.2" y="384.3" width="9.2" height="73.7" rx="2" fill="#0aac23"><title>import:reexport+alias+named+relative: 12,453 uses in 21 repos (relative-path); Supported; IMP-JS-010</title></rect>
 <rect x="164.4" y="384.4" width="9.2" height="73.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+member+package: 12,308 uses in 71 repos (dynamic-import); Untested</title></rect>
 <rect x="175.5" y="385.1" width="9.2" height="72.9" rx="2" fill="#0aac23"><title>import:static+named+parent: 11,204 uses in 45 repos (relative-path); Supported; IMP-JS-028</title></rect>

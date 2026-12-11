@@ -55,7 +55,7 @@
 <rect x="142.1" y="162.2" width="9.2" height="119.8" rx="2" fill="#0aac23"><title>call:name+command: 62,179 uses in 23 repos (other-call-shape); Supported; CALL-RB-002</title></rect>
 <rect x="153.2" y="163.1" width="9.2" height="118.9" rx="2" fill="#0aac23"><title>call:local+no-parens: 57,172 uses in 17 repos (other-call-shape); Supported; CALL-RB-007, CALL-RB-112, CALL-RB-142, CALL-RB-152, CALL-RB-198, CALL-RB-199, CALL-RB-200</title></rect>
 <rect x="164.4" y="164.7" width="9.2" height="117.3" rx="2" fill="#0aac23"><title>call:local+in-block+parenthesized: 49,150 uses in 16 repos (receiver-qualified-call); Supported; CALL-RB-064</title></rect>
-<rect x="175.5" y="166.3" width="9.2" height="115.7" rx="2" fill="#0aac23"><title>call:name+parenthesized: 42,499 uses in 18 repos (bare-name-call); Supported; CALL-RB-001, CALL-RB-018, CALL-RB-021, CALL-RB-034, CALL-RB-083, CALL-RB-084, CALL-RB-085, CALL-RB-086, CALL-RB-137, CALL-RB-149, CALL-RB-150, CALL-RB-166, CALL-RB-167, CALL-RB-168</title></rect>
+<rect x="175.5" y="166.3" width="9.2" height="115.7" rx="2" fill="#0aac23"><title>call:name+parenthesized: 42,499 uses in 18 repos (bare-name-call); Supported; CALL-RB-001, CALL-RB-018, CALL-RB-021, CALL-RB-034, CALL-RB-083, CALL-RB-084, CALL-RB-085, CALL-RB-086, CALL-RB-137, CALL-RB-149, CALL-RB-150, CALL-RB-166, CALL-RB-167, CALL-RB-168, CALL-RB-205</title></rect>
 <rect x="186.7" y="166.6" width="9.2" height="115.4" rx="2" fill="#0aac23"><title>call:chained+in-block+parenthesized: 41,270 uses in 11 repos (chained-call); Supported; CALL-RB-063</title></rect>
 <rect x="197.8" y="167.0" width="9.2" height="115.0" rx="2" fill="#0aac23"><title>call:constant+in-block+parenthesized: 39,809 uses in 14 repos (receiver-qualified-call); Supported; CALL-RB-048</title></rect>
 <rect x="209.0" y="167.1" width="9.2" height="114.9" rx="2" fill="#0aac23"><title>call:name+block+in-block+no-parens: 39,541 uses in 7 repos (other-call-shape); Supported; CALL-RB-060, CALL-RB-129, CALL-RB-132, CALL-RB-169, CALL-RB-173</title></rect>
@@ -127,12 +127,12 @@
 <rect x="944.9" y="195.7" width="9.2" height="86.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:constant+block+command: 2,823 uses in 5 repos (other-call-shape); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">Not drawn: 919 rarer shapes, 6.6% of uses (17 supported, 1 known gap, 2 out of contract, 899 untested).</text>
-<text class="head" x="20" y="332">Imports: 113 shapes, 24,532 uses. Supported 90.3%, partly 0.0%, known gap 0.0%, untested 9.5%</text>
-<rect x="64.0" y="340.0" width="803.8" height="16.0" rx="0" fill="#0aac23"><title>Supported: 22,162 of 24,532 uses (90.3%), 18 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">90.3%</text>
-<rect x="869.8" y="340.0" width="0.5" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 41 of 24,532 uses (0.2%), 1 shapes</title></rect>
-<rect x="871.3" y="340.0" width="82.7" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 2,329 of 24,532 uses (9.5%), 94 shapes</title></rect>
-<text class="small" x="875.3" y="352.0">9.5%</text>
+<text class="head" x="20" y="332">Imports: 113 shapes, 24,532 uses. Supported 91.6%, partly 0.0%, known gap 0.0%, untested 8.2%</text>
+<rect x="64.0" y="340.0" width="815.3" height="16.0" rx="0" fill="#0aac23"><title>Supported: 22,477 of 24,532 uses (91.6%), 19 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">91.6%</text>
+<rect x="881.3" y="340.0" width="0.5" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 41 of 24,532 uses (0.2%), 1 shapes</title></rect>
+<rect x="882.8" y="340.0" width="71.2" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 2,014 of 24,532 uses (8.2%), 93 shapes</title></rect>
+<text class="small" x="886.8" y="352.0">8.2%</text>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
 <text class="axis" x="60" y="461.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="435.5" y2="435.5"/>
@@ -152,9 +152,9 @@
 <rect x="130.9" y="392.9" width="9.2" height="65.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:extend+scoped: 786 uses in 6 repos (scoped-name); Untested</title></rect>
 <rect x="142.1" y="393.8" width="9.2" height="64.2" rx="2" fill="#0aac23"><title>import:require-relative+bare-name: 716 uses in 7 repos (bare-name); Supported; IMP-RB-001, IMP-RB-055, IMP-RB-056, IMP-RB-060</title></rect>
 <rect x="153.2" y="401.7" width="9.2" height="56.3" rx="2" fill="#0aac23"><title>import:extend: 319 uses in 6 repos (bare-name); Supported; IMP-RB-022</title></rect>
-<rect x="164.4" y="401.8" width="9.2" height="56.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:autoload+computed+in-block: 315 uses in 1 repos (no-token); Untested</title></rect>
+<rect x="164.4" y="401.8" width="9.2" height="56.2" rx="2" fill="#0aac23"><title>import:autoload+computed+in-block: 315 uses in 1 repos (no-token); Supported; IMP-RB-070</title></rect>
 <rect x="175.5" y="403.9" width="9.2" height="54.1" rx="2" fill="#0aac23"><title>import:require+computed: 255 uses in 5 repos (no-token); Supported; IMP-RB-017, IMP-RB-018, IMP-RB-036, IMP-RB-037, IMP-RB-038, IMP-RB-061, IMP-RB-063, IMP-RB-064, IMP-RB-065, IMP-RB-066</title></rect>
-<rect x="186.7" y="404.7" width="9.2" height="53.3" rx="2" fill="#0aac23"><title>import:autoload+computed: 235 uses in 1 repos (no-token); Supported; IMP-RB-034</title></rect>
+<rect x="186.7" y="404.7" width="9.2" height="53.3" rx="2" fill="#0aac23"><title>import:autoload+computed: 235 uses in 1 repos (no-token); Supported; IMP-RB-034, IMP-RB-068, IMP-RB-069</title></rect>
 <rect x="197.8" y="408.1" width="9.2" height="49.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+in-block+interpolated: 165 uses in 2 repos (no-token); Untested</title></rect>
 <rect x="209.0" y="408.3" width="9.2" height="49.7" rx="2" fill="#0aac23"><title>import:autoload+path: 162 uses in 3 repos (path-with-dirs); Supported; IMP-RB-031</title></rect>
 <rect x="220.1" y="408.7" width="9.2" height="49.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require-relative+in-block+path: 156 uses in 2 repos (path-with-dirs); Untested</title></rect>

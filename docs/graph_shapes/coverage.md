@@ -37,7 +37,7 @@ statuses are read from the catalogs at render time.
 | [groovy](#groovy) | 11,185 | 36 | 34 | 66.2% | 30.0% | 0.0% | 3.8% | 10 | 93.0% | 0.0% | 6.9% | 0.2% |
 | [haskell](#haskell) | 566 | 8 | 135 | 49.5% | 17.4% | 2.6% | 28.6% | 24 | 72.7% | 24.6% | 0.0% | 2.7% |
 | [java](#java) | 78,264 | 61 | 140 | 59.3% | 23.2% | 0.2% | 17.3% | 4 | 99.5% | 0.0% | 0.5% | 0.0% |
-| [javascript](#javascript) | 168,711 | 325 | 650 | 76.2% | 0.0% | 0.0% | 23.1% | 183 | 45.6% | 0.0% | 0.0% | 54.4% |
+| [javascript](#javascript) | 168,711 | 325 | 650 | 82.6% | 0.0% | 0.0% | 16.7% | 183 | 60.7% | 0.0% | 0.0% | 39.3% |
 | [jcl](#jcl) | 2,702 | 23 | 9 | 96.9% | 0.0% | 0.0% | 3.1% | 2 | 100% | 0.0% | 0.0% | 0.0% |
 | [julia](#julia) | 78 | 5 | 76 | 0.0% | 0.0% | 11.5% | 88.5% | 17 | 21.6% | 0.0% | 33.3% | 45.0% |
 | [kotlin](#kotlin) | 73,990 | 22 | 284 | 39.9% | 0.0% | 2.0% | 58.1% | 3 | 10.3% | 89.7% | 0.0% | 0.0% |
@@ -49,10 +49,10 @@ statuses are read from the catalogs at render time.
 | [perl](#perl) | 9,173 | 50 | 389 | 16.9% | 2.6% | 18.9% | 61.4% | 147 | 34.2% | 0.0% | 2.4% | 63.4% |
 | [php](#php) | 54,645 | 26 | 86 | 80.0% | 0.0% | 2.8% | 17.2% | 18 | 97.4% | 0.0% | 1.3% | 1.3% |
 | [powershell](#powershell) | 1,020 | 47 | 279 | 77.0% | 0.0% | 3.1% | 19.9% | 57 | 23.2% | 0.0% | 45.9% | 30.9% |
-| [python](#python) | 108,806 | 336 | 158 | 97.2% | 0.0% | 0.0% | 2.8% | 256 | 84.4% | 0.0% | 0.0% | 15.6% |
+| [python](#python) | 108,806 | 336 | 158 | 98.2% | 0.0% | 0.0% | 1.8% | 256 | 87.3% | 0.0% | 0.0% | 12.7% |
 | [r](#r) | 438 | 13 | 22 | 0.0% | 0.0% | 80.4% | 19.6% | 15 | 55.4% | 0.0% | 3.6% | 41.1% |
 | [rexx](#rexx) | 121 | 13 | 13 | 56.7% | 18.4% | 24.9% | 0.0% | 2 | 0.0% | 0.0% | 100% | 0.0% |
-| [ruby](#ruby) | 21,761 | 29 | 999 | 77.7% | 0.2% | 0.0% | 22.0% | 113 | 90.3% | 0.0% | 0.0% | 9.5% |
+| [ruby](#ruby) | 21,761 | 29 | 999 | 77.7% | 0.2% | 0.0% | 22.0% | 113 | 91.6% | 0.0% | 0.0% | 8.2% |
 | [rust](#rust) | 63,495 | 58 | 132 | 80.4% | 0.0% | 0.2% | 19.4% | 57 | 64.0% | 0.0% | 1.9% | 34.1% |
 | [scala](#scala) | 859 | 9 | 87 | 67.2% | 0.0% | 0.6% | 32.2% | 5 | 100% | 0.0% | 0.0% | 0.0% |
 | [scheme](#scheme) | 530 | 12 | 12 | 41.7% | 22.3% | 20.1% | 15.8% | 20 | 93.7% | 0.0% | 0.0% | 6.3% |
@@ -60,7 +60,7 @@ statuses are read from the catalogs at render time.
 | [solidity](#solidity) | 707 | 6 | 62 | 39.9% | 54.1% | 4.8% | 1.1% | 14 | 82.9% | 15.1% | 0.0% | 2.0% |
 | [swift](#swift) | 23,998 | 27 | 184 | 47.7% | 0.0% | 1.1% | 51.2% | 4 | 99.7% | 0.0% | 0.0% | 0.3% |
 | [tcl](#tcl) | 1,452 | 7 | 330 | 75.9% | 1.0% | 6.9% | 14.9% | 35 | 90.0% | 0.0% | 2.6% | 7.4% |
-| [typescript](#typescript) | 157,693 | 168 | 1078 | 65.5% | 0.0% | 0.0% | 34.2% | 247 | 44.6% | 0.0% | 0.0% | 55.4% |
+| [typescript](#typescript) | 157,693 | 168 | 1078 | 75.6% | 0.0% | 0.0% | 24.1% | 247 | 44.6% | 0.0% | 0.0% | 55.4% |
 | [zig](#zig) | 7,035 | 27 | 81 | 51.0% | 0.0% | 21.9% | 27.1% | 27 | 38.8% | 0.0% | 0.2% | 61.0% |
 
 ## ada
@@ -526,16 +526,16 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:attribute+multiline` | 89,218 | 236 | receiver-qualified-call |
 | `call:dotted-attribute+name-argument` | 101,341 | 220 | receiver-qualified-call |
-| `call:name+multiline` | 118,308 | 203 | bare-name-call |
 | `new:name+name-argument` | 32,577 | 198 | constructor-call |
 | `call:chained+multiline` | 21,777 | 192 | chained-call |
 | `call:attribute+multiline+name-argument` | 43,664 | 190 | receiver-qualified-call |
-| `import:require+package` | 32,910 | 186 | dynamic-import |
 | `call:expression-attribute+name-argument` | 23,603 | 182 | bare-name-call |
-| `call:dotted-attribute+in-callback` | 55,328 | 176 | receiver-qualified-call |
 | `call:chained+name-argument` | 29,610 | 175 | chained-call |
+| `call:dotted-attribute+in-callback+name-argument` | 30,073 | 154 | receiver-qualified-call |
+| `call:this+name-argument` | 66,726 | 152 | self-receiver-call |
+| `call:dotted-attribute+multiline` | 16,639 | 150 | receiver-qualified-call |
+| `call:chained+in-callback+multiline` | 31,957 | 129 | chained-call |
 
 ## jcl
 
@@ -877,16 +877,16 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:expression-attribute+multiline` | 30,494 | 202 | bare-name-call |
-| `call:other` | 14,436 | 193 | bare-name-call |
-| `call:attribute+spread` | 15,822 | 192 | receiver-qualified-call |
-| `call:dotted-attribute+in-comprehension` | 11,145 | 177 | receiver-qualified-call |
 | `import:module+in-if` | 3,290 | 159 | bare-name |
 | `call:expression-attribute+in-comprehension` | 2,807 | 158 | bare-name-call |
-| `call:chained+in-comprehension` | 3,025 | 155 | chained-call |
 | `call:dotted-attribute+spread` | 4,400 | 153 | self-receiver-call |
-| `import:from+dotted+list+parenthesized` | 21,681 | 150 | dotted-module |
 | `import:from+dotted+in-function` | 14,379 | 144 | dotted-module |
+| `call:self+spread` | 6,447 | 144 | self-receiver-call |
+| `call:super+spread` | 5,596 | 142 | chained-call |
+| `import:from-relative+list` | 8,943 | 141 | dotted-module |
+| `import:from+dotted+in-if` | 7,791 | 139 | dotted-module |
+| `call:self+in-comprehension` | 4,321 | 137 | self-receiver-call |
+| `import:from+in-function` | 3,483 | 134 | bare-name |
 
 ## r
 
@@ -1185,9 +1185,7 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:chained` | 53,880 | 92 | chained-call |
 | `new:name+name-argument` | 24,950 | 84 | constructor-call |
-| `call:dotted-attribute+name-argument` | 72,202 | 83 | self-receiver-call |
 | `call:chained+name-argument` | 11,933 | 81 | chained-call |
 | `call:chained+multiline` | 15,746 | 80 | chained-call |
 | `import:static+default+package` | 35,123 | 77 | bare-name |
@@ -1195,6 +1193,8 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 | `import:static+named+package+type` | 42,206 | 76 | path-with-dirs |
 | `new:name+in-callback` | 54,654 | 75 | constructor-call |
 | `call:name+multiline+name-argument` | 23,055 | 75 | bare-name-call |
+| `import:static+namespace+package` | 13,753 | 75 | bare-name |
+| `call:dotted-attribute+in-callback` | 89,003 | 71 | receiver-qualified-call |
 
 ## zig
 

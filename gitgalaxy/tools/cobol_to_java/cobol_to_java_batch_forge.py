@@ -3043,7 +3043,7 @@ public class JclSteps {
      *  the datasets. */
     public Tasklet iefbr14(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds) {
         return guarded(jcl, jobCond, cond, ifCond, () -> {
-            allocate(dds);
+            requireExisting(dds);
             for (Dd dd : dds) {
                 if (dd.dsn() == null) {  // DUMMY / SYSOUT: nothing is created or deleted
                     continue;
@@ -3068,7 +3068,7 @@ public class JclSteps {
     }
 
     /** Allocation comes before the step runs: one absent OLD / SHR data set fails the whole step (#4891). */
-    private void allocate(List<Dd> dds) {
+    private void requireExisting(List<Dd> dds) {
         for (Dd dd : dds) {
             if (absentExisting(dd)) {
                 throw new UnsupportedOperationException(dd.name() + " (DSN=" + dd.dsn() + ") is DISP=" + dd.status()
@@ -3121,7 +3121,7 @@ public class JclSteps {
     public Tasklet copy(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
             String inDd, String outDd) {
         return guarded(jcl, jobCond, cond, ifCond, () -> {
-            allocate(dds);
+            requireExisting(dds);
             List<Path> in = dds.stream()
                     .filter(d -> d.name().equals(inDd)  // UNBINDABLE stays in: path() refuses it by name
                             && (d.dsn() != null || "DUMMY".equals(d.kind()) || "UNBINDABLE".equals(d.kind())

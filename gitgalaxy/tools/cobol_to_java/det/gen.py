@@ -143,6 +143,7 @@ def _missing_item(name: str) -> str:
 
 class Gen:
     def __init__(self, prog: Program, structured: bool = False):
+        self.comments: Any = None  # #10815: comments.SourceComments of the main program (None: none carried)
         self.write_only_pointers: set[str] = set()  # program.write_only_pointers
         self.overlaid_pointers: set[str] = set()  # program.overlaid_pointers (#4771)
         self.pointer_views: set[str] = set()  # program.pointer_views (#4771)
@@ -2322,14 +2323,16 @@ class Gen:
     def statement(self, s: S.Stmt, ind: str) -> list[str]:
         self.stats["statements"] += 1
         outer, self.touched = self.touched, {}
+        # #10815: the programmer's comments before this statement (and its `*>` comment), above its Java
+        notes = [f"{ind}// {c}".rstrip() for c in self.comments.for_statement(s.line, s.text)] if self.comments else []
         try:
             code = self.after_statement(s, self._statement(s, ind), ind)
             self.stats["translated"] += 1
-            return code
+            return notes + code
         except Untranslatable as e:
             why = f"line {s.line}: {s.kind} {e}"
             self.stats["holes"].append(why)
-            return [f"{ind}// {_comment(s.text)}", f"{ind}if (true) throw new Hole({jstr(why)});"]
+            return [*notes, f"{ind}// {_comment(s.text)}", f"{ind}if (true) throw new Hole({jstr(why)});"]
         finally:
             self.touched = outer
 

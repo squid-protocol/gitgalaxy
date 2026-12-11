@@ -47,6 +47,8 @@ class Result:
     service: str  # the class name
     stats: dict
     extra: list[Result] = field(default_factory=list)  # #5106: the sibling programs' services this one CALLs
+    # the idiomatic passes' LINKAGE records with their COBOL layouts: the companions' typed entries (companions.py)
+    record_layouts: tuple[COMP.RecordLayout, ...] = ()
 
 
 IMAGE_PIECE = 400  # base64 characters per line of a storage image
@@ -498,13 +500,16 @@ class SqlcaBytesRead(Exception):
 
 
 def _attach_companions(res: Result, package: str) -> Result:
-    """Emit `<Service>Port` interface and `<Service>Codec` helper class as companion `Result` entries."""
-    port, updated_java = COMP.build_port_interface(res.service, package, res.java)
-    codec = COMP.build_codec_class(res.service, package)
+    """Emit the `<Service>Port` interface (the service implements it) and, when a Port entry takes a typed record, the
+    `RecordCodec` interface and the `<Service>Codec` implementing it for those records, as companion `Result`s."""
+    port, updated_java = COMP.build_port_interface(res.service, package, res.java, res.record_layouts)
+    link = COMP.link_entry(res.java, res.record_layouts)
+    codec = COMP.build_codec_class(res.service, package, (link[1],) if link else ())
+    files = [port] if codec is None else [port, COMP.build_record_codec_api(package), codec]
     res.java = updated_java
-    res.extra.append(Result(port.java, port.name, {"companion": port.kind, "for": res.service}))
-    res.extra.append(Result(codec.java, codec.name, {"companion": codec.kind, "for": res.service}))
-    res.stats["companions"] = [port.name, codec.name]
+    for f in files:
+        res.extra.append(Result(f.java, f.name, {"companion": f.kind, "for": res.service}))
+    res.stats["companions"] = [f.name for f in files]
     return res
 
 
@@ -2034,6 +2039,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     java = with_trunc(java, tmode, pfd, extend, gen.zos_comp5)
     if lilian:
         java = with_intdate_lilian(java)
+    record_layouts: tuple[COMP.RecordLayout, ...] = ()
     if idiomatic or telemetry_counts is not None:
         idiom_stats: dict[str, Any] = {"pruned_empty_paras": len(gen.pruned_paras)}
         if idiomatic:
@@ -2046,6 +2052,11 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 dto_name, dto_java = dto
                 siblings_out.append(Result(dto_java, dto_name, {"companion": "records", "for": service}))
                 idiom_stats["record_dtos"] = dto_name
+                record_layouts = tuple(
+                    lay
+                    for v in IDIOM.record_views(records)
+                    if v.rec.section == "LINKAGE" and (lay := COMP.record_layout(v.type_name, v.rec, v.components))
+                )
         if telemetry_counts is not None:
             java, rewrites = IDIOM.apply_exit_route(java, telemetry_counts)
             idiom_stats["exit_route_rewrites"] = len(rewrites)
@@ -2060,7 +2071,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                     lift_reasons[it.name] = lift_reasons_by_id[id(it)]
         if lift_reasons:
             stats["lift_reasons"] = dict(sorted(lift_reasons.items()))
-    return Result(java, service, stats, siblings_out)
+    return Result(java, service, stats, siblings_out, record_layouts)
 
 
 def _record_io(proc: S.Procedure, fd: G.FileDef, records: list) -> bool:

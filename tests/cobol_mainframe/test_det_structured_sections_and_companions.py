@@ -1,4 +1,4 @@
-"""Tests for structured SECTION translation and idiomatic Java companion artifacts (Port + Codec)."""
+"""Tests for structured SECTION translation and idiomatic Java companion artifacts (Port, RecordCodec, Codec)."""
 
 from __future__ import annotations
 
@@ -83,8 +83,9 @@ def test_structured_section_emits_named_methods_without_dispatcher(tmp_path: Pat
     assert "private int run(int i)" not in res.java
 
 
-def test_companions_emit_port_and_codec_and_compile(tmp_path: Path) -> None:
-    """emit_companions=True generates compilable <Service>Port interface and <Service>Codec class."""
+def test_companions_emit_port_and_compile(tmp_path: Path) -> None:
+    """emit_companions=True generates a compilable <Service>Port interface the service implements; a service whose
+    entries take no typed record gets no codec (no per-service copy of static helpers)."""
     src = tmp_path / "SECDEMO.cbl"
     src.write_text(SECTION_COBOL, encoding="utf-8")
     res = P.translate(
@@ -98,14 +99,13 @@ def test_companions_emit_port_and_codec_and_compile(tmp_path: Path) -> None:
         emit_companions=True,
     )
 
-    assert res.stats["companions"] == ["AccountServicePort", "AccountServiceCodec"]
+    assert res.stats["companions"] == ["AccountServicePort"]
     assert "implements AccountServicePort" in res.java
     by_name = {ex.service: ex for ex in res.extra}
     assert "AccountServicePort" in by_name
-    assert "AccountServiceCodec" in by_name
+    assert "AccountServiceCodec" not in by_name and "RecordCodec" not in by_name
     assert "public interface AccountServicePort {" in by_name["AccountServicePort"].java
     assert "int handleCall();" in by_name["AccountServicePort"].java
-    assert "public final class AccountServiceCodec {" in by_name["AccountServiceCodec"].java
 
     if shutil.which("javac") is None:
         pytest.skip("javac not installed")
@@ -183,3 +183,180 @@ def test_port_follows_extends_and_carries_wildcard_imports() -> None:
     joined = svc.replace("extends DetProgram {", "extends DetProgram implements Runnable {")
     _, both = C.build_port_interface("XService", "com.example", joined)
     assert "extends DetProgram implements XServicePort, Runnable {" in both
+
+
+LINKAGE_COBOL = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LNKDEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-COUNT             PIC S9(4) COMP VALUE 0.
+       LINKAGE SECTION.
+       01 DFHCOMMAREA.
+          05 CA-REQUEST-ID     PIC X(6).
+          05 CA-RETURN-CODE    PIC 9(2).
+          05 CA-AMOUNT         PIC S9(5)V99 COMP-3.
+          05 CA-COUNT          PIC S9(4) COMP.
+          05 CA-BALANCE        PIC S9(3)V9 SIGN LEADING SEPARATE.
+          05 CA-BODY           PIC X(10).
+          05 CA-BODY-NUM REDEFINES CA-BODY PIC 9(10).
+          05 CA-ITEMS OCCURS 2 TIMES.
+             10 CA-ITEM        PIC X(3).
+       PROCEDURE DIVISION.
+           ADD 1 TO WS-COUNT
+           GOBACK.
+"""
+
+
+def _linkage_layouts(tmp_path: Path):
+    from gitgalaxy.tools.cobol_to_java.det import companions as C
+    from gitgalaxy.tools.cobol_to_java.det import idiomatic as I
+    from gitgalaxy.tools.cobol_to_java.det import layout as L
+
+    src = tmp_path / "LNKDEMO.cbl"
+    src.write_text(LINKAGE_COBOL, encoding="utf-8")
+    records = L.records(src, [])
+    views = [v for v in I.record_views(records) if v.rec.section == "LINKAGE"]
+    return records, tuple(lay for v in views if (lay := C.record_layout(v.type_name, v.rec, v.components)))
+
+
+def test_linkage_record_names_only_fields_with_one_place() -> None:
+    """A LINKAGE record view leaves out a REDEFINES and an OCCURS table, so its codec writes what it reads; a COMP-5
+    field (its byte order is the program's profile) gives the record no codec."""
+    import tempfile
+
+    from gitgalaxy.tools.cobol_to_java.det import companions as C
+    from gitgalaxy.tools.cobol_to_java.det import idiomatic as I
+    from gitgalaxy.tools.cobol_to_java.det import layout as L
+
+    with tempfile.TemporaryDirectory() as d:
+        records, layouts = _linkage_layouts(Path(d))
+        (lay,) = layouts
+        assert [f.name for f in lay.fields] == [
+            "caRequestId",
+            "caReturnCode",
+            "caAmount",
+            "caCount",
+            "caBalance",
+            "caBody",
+        ]
+        assert [f.kind for f in lay.fields] == ["text", "zoned", "packed", "binary", "zoned-separate", "text"]
+        assert lay.length == 35
+        src = Path(d) / "C5.cbl"
+        src.write_text(LINKAGE_COBOL.replace("PIC S9(4) COMP.", "PIC S9(4) COMP-5."), encoding="utf-8")
+        (view,) = [v for v in I.record_views(L.records(src, [])) if v.rec.section == "LINKAGE"]
+        assert C.record_layout(view.type_name, view.rec, view.components) is None
+
+
+def test_typed_link_entry_round_trips_through_the_record_codec(tmp_path: Path) -> None:
+    """With a LINKAGE DFHCOMMAREA record and the byte-carrying handleLink, the Port gets a typed `default link(...)`
+    entry and the Codec a RecordCodec for the record: compiled with the generated CobolRecords and run, the record
+    round-trips and the program's writes to the COMMAREA come back decoded."""
+    from gitgalaxy.tools.cobol_to_java.cobol_to_java_repository_forge import COBOL_RECORDS_JAVA
+    from gitgalaxy.tools.cobol_to_java.det import companions as C
+    from gitgalaxy.tools.cobol_to_java.det import idiomatic as I
+
+    records, layouts = _linkage_layouts(tmp_path)
+    svc = (
+        "package com.example.service;\n\n"
+        "import com.example.dto.contract.*;\n\n"
+        "public class XService extends Base {\n"
+        "    public XDfhcommarea handleLink(XDfhcommarea request) {\n"
+        "        return request;\n"
+        "    }\n\n"
+        "    public XDfhcommarea handleLink(XDfhcommarea request, byte[] area) {\n"
+        "        area[6] = (byte) '4';  // the program: CA-RETURN-CODE = 42, CA-COUNT += 1\n"
+        "        area[7] = (byte) '2';\n"
+        "        area[13] += 1;\n"
+        "        return request;\n"
+        "    }\n"
+        "}\n"
+    )
+    port, updated = C.build_port_interface("XService", "com.example", svc, layouts)
+    assert "public class XService extends Base implements XServicePort {" in updated
+    assert updated.replace(" implements XServicePort", "") == svc  # the service body is untouched
+    assert "default XServiceRecords.Dfhcommarea link(XServiceRecords.Dfhcommarea commarea) {" in port.java
+    link = C.link_entry(updated, layouts)
+    assert link is not None and link[0] == "XDfhcommarea"
+    codec = C.build_codec_class("XService", "com.example", (link[1],))
+    assert codec is not None
+    assert "implements RecordCodec<XServiceRecords.Dfhcommarea>" in codec.java
+    assert C.build_codec_class("XService", "com.example", ()) is None
+    records_java = I.build_record_dtos("XService", "com.example", records)
+    assert records_java is not None
+    assert "public record Dfhcommarea(String caRequestId, BigDecimal caReturnCode" in records_java[1]
+
+    if shutil.which("javac") is None or shutil.which("java") is None:
+        pytest.skip("no JDK")
+    src_root = tmp_path / "src"
+    svc_dir = src_root / "com/example/service"
+    dto_dir = src_root / "com/example/dto/contract"
+    vsam_dir = src_root / "com/example/entity/vsam"
+    for d in (svc_dir, dto_dir, vsam_dir):
+        d.mkdir(parents=True, exist_ok=True)
+    files = {
+        svc_dir / "XService.java": updated,
+        svc_dir / "Base.java": "package com.example.service;\n\npublic class Base {}\n",
+        svc_dir / "XServicePort.java": port.java,
+        svc_dir / "XServiceCodec.java": codec.java,
+        svc_dir / "RecordCodec.java": C.build_record_codec_api("com.example").java,
+        svc_dir / "XServiceRecords.java": records_java[1],
+        dto_dir / "XDfhcommarea.java": "package com.example.dto.contract;\n\npublic class XDfhcommarea {}\n",
+        vsam_dir / "CobolRecords.java": COBOL_RECORDS_JAVA.replace("__PACKAGE__", "com.example.entity.vsam")
+        .replace("__POSITIVE__", "{ABCDEFGHI")
+        .replace("__NEGATIVE__", "}JKLMNOPQR")
+        .replace("__RECORD_CHARSET__", "ISO-8859-1")
+        .replace("__BIDI_LAYOUT__", "auto"),
+        svc_dir / "Probe.java": (
+            "package com.example.service;\n\n"
+            "import java.math.BigDecimal;\n\n"
+            "public class Probe {\n"
+            "    public static void main(String[] a) {\n"
+            '        XServiceRecords.Dfhcommarea in = new XServiceRecords.Dfhcommarea("REQ1", new BigDecimal("7"),\n'
+            '                new BigDecimal("-123.45"), 5L, new BigDecimal("-12.5"), "BODY");\n'
+            "        RecordCodec<XServiceRecords.Dfhcommarea> c = XServiceCodec.DFHCOMMAREA;\n"
+            '        System.out.println(c.length() + " " + c.decode(c.encode(in)));\n'
+            "        System.out.println(new XService().link(in));\n"
+            "    }\n"
+            "}\n"
+        ),
+    }
+    for path, text in files.items():
+        path.write_text(text, encoding="utf-8")
+    out_dir = tmp_path / "classes"
+    javac = subprocess.run(  # noqa: S603 -- javac over the generated files
+        ["javac", "-encoding", "UTF-8", "-d", str(out_dir), *map(str, files)],  # noqa: S607
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert javac.returncode == 0, f"javac failed:\n{javac.stderr}"
+    run = subprocess.run(  # noqa: S603 -- the probe just compiled
+        ["java", "-cp", str(out_dir), "com.example.service.Probe"],  # noqa: S607
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    )
+    assert run.stdout.splitlines() == [
+        "35 Dfhcommarea[caRequestId=REQ1  , caReturnCode=7, caAmount=-123.45, caCount=5, caBalance=-12.5, "
+        "caBody=BODY      ]",
+        "Dfhcommarea[caRequestId=REQ1  , caReturnCode=42, caAmount=-123.45, caCount=6, caBalance=-12.5, "
+        "caBody=BODY      ]",
+    ]
+
+
+def test_translate_records_linkage_and_leaves_the_body_alone(tmp_path: Path) -> None:
+    """translate(idiomatic, emit_companions): the LINKAGE DFHCOMMAREA becomes a record with its layout on the Result;
+    with no byte-carrying handleLink there is no typed entry, so only the Port is emitted; and the companions change
+    nothing in the service but its implements clause."""
+    src = tmp_path / "LNKDEMO.cbl"
+    src.write_text(LINKAGE_COBOL, encoding="utf-8")
+    kw = {"project": tmp_path, "style": "structured", "typed": True, "idiomatic": True}
+    plain = P.translate(src, [], STUB, "com.example", **kw)
+    res = P.translate(src, [], STUB, "com.example", emit_companions=True, **kw)
+    assert [r.type_name for r in res.record_layouts] == ["Dfhcommarea"]
+    records = next(ex for ex in res.extra if ex.service == "AccountServiceRecords")
+    assert "public record Dfhcommarea(" in records.java
+    assert res.stats["companions"] == ["AccountServicePort"]
+    assert res.java.replace(" implements AccountServicePort", "") == plain.java

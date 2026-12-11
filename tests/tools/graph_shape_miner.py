@@ -5995,6 +5995,262 @@ def _nim_reason(word: str, node: Any, ancestors: list[Any]) -> str:
     return "UNSEEN"
 
 
+# ------------------------------------------------------------------------------------------------ dockerfile
+
+# the engine's own file names (`exact_matches` of its dockerfile definition): an entry with no leading dot is a whole name
+_DKR_SUFFIXES = (
+    ".dockerfile",
+    ".containerfile",
+    "Dockerfile",
+    "Containerfile",
+    "Dockerfile.prod",
+    "Dockerfile.dev",
+    "Dockerfile.build",
+    "Dockerfile.test",
+    "Dockerfile.local",
+)
+_DKR_LOADS = frozenset({"FROM", "COPY", "ADD", "RUN"})  # the keyword leaf's type, whatever its case in the source
+
+
+def _dkr_features(node: Any, ancestors: list[Any]) -> set[str]:
+    features: set[str] = set()
+    if not _text(node.children[0]).isupper():
+        features.add("lower-case")
+    if b"\\\n" in node.text or b"\\\r\n" in node.text:
+        features.add("continuation")
+    if any(a.type == "onbuild_instruction" for a in ancestors):
+        features.add("in-onbuild")
+    return features
+
+
+def _dkr_reference(value: str, stages: set[str], features: set[str]) -> None:
+    """What `--from=` / `from=` names: an earlier stage, its index, or an image."""
+    if "$" in value:
+        features.add("variable")
+    elif value.isdigit():
+        features.add("index")
+    elif value.lower() in stages:
+        features.add("stage")
+    else:
+        features.add("image")
+
+
+def dockerfile_shapes(source: bytes) -> list[Shape]:
+    """`FROM`, `COPY --from=`, `RUN --mount=...from=` and the context files `COPY` / `ADD` read. Dockerfile has no calls."""
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "dockerfile")
+    shapes: list[Shape] = []
+    stages: set[str] = set()  # the `AS` names declared so far, in source order
+    for node, ancestors in sorted(_walk(root), key=lambda x: x[0].start_byte):
+        head, token, features = "", "", _dkr_features(node, ancestors) if node.child_count else set()
+        if node.type == "from_instruction":
+            spec = next((c for c in node.named_children if c.type == "image_spec"), None)
+            name = next((c for c in spec.named_children if c.type == "image_name"), None) if spec else None
+            if name is None:
+                continue
+            head, token = "from", _text(name)
+            if token == "scratch":
+                features.add("scratch")
+            elif token.lower() in stages:
+                features.add("stage")
+            if "$" in token:
+                features.add("variable")
+            elif "/" in token:
+                features.add("registry-path")
+            if any(c.type == "image_tag" for c in spec.named_children):
+                features.add("tag")
+            if any(c.type == "image_digest" for c in spec.named_children):
+                features.add("digest")
+            if any(c.type == "param" for c in node.named_children):
+                features.add("platform")
+            alias = next((c for c in node.named_children if c.type == "image_alias"), None)
+            if alias is not None:
+                features.add("named")
+                stages.add(_text(alias).lower())
+        elif node.type in ("copy_instruction", "add_instruction"):
+            params = [_text(c) for c in node.named_children if c.type == "param"]
+            given = next((p[len("--from=") :] for p in params if p.startswith("--from=")), None)
+            if given is not None:
+                head, token = "copy-from", given
+                _dkr_reference(given, stages, features)
+            else:
+                paths = [_text(c) for c in node.named_children if c.type == "path"]
+                if len(paths) < 2:  # an inline here-document: no file is read
+                    continue
+                head = "copy-context" if node.type == "copy_instruction" else "add-context"
+                token = paths[0].lstrip('["').rstrip('",]')
+                if paths[0].startswith("["):
+                    features.add("exec-form")
+                if "://" in token:
+                    features.add("url")
+                if "*" in token or "?" in token:
+                    features.add("wildcard")
+        elif node.type == "mount_param":
+            pairs = [_text(c) for c in node.named_children if c.type == "mount_param_param"]
+            given = next((p[len("from=") :] for p in pairs if p.startswith("from=")), None)
+            if given is None:
+                continue
+            instruction = ancestors[-1]
+            head, token, features = "run-mount-from", given, _dkr_features(instruction, ancestors[:-1])
+            _dkr_reference(given, stages, features)
+            node = instruction
+        else:
+            continue
+        line = node.start_point[0] + 1
+        shapes.append(Shape(_key("import", head, features), import_shape(token), line, anchor=_span(node)))
+    return shapes
+
+
+def _dkr_reason(word: str, ancestors: list[Any]) -> str:
+    """Why a Dockerfile keyword heads no import, or UNSEEN."""
+    if word == "RUN":
+        return "a RUN with no `--mount=...from=`: it reads no stage or image"
+    parent = ancestors[-1]
+    if word in ("COPY", "ADD") and any(c.type == "heredoc_block" for c in parent.named_children):
+        return "the source is an inline here-document: no file is read"
+    return "UNSEEN"
+
+
+# ------------------------------------------------------------------------------------------------ batch
+
+_BAT_SUFFIXES = (".bat", ".cmd", ".BAT", ".CMD")
+# text that is never run: `rem`, `::`, and the `echo` of one command segment (the segments are split first)
+_BAT_TEXT = re.compile(r"(?i)^(?:rem\b|::|echo\b)")
+_BAT_IF_FOR = re.compile(r"(?i)^(?:if|for)\b")
+_BAT_VERB = re.compile(r'(?i)(?<![\w.:%~\\/-])(call|start|cmd(?:\.exe)?[ \t]+/[ck])(?=[ \t"])')
+_BAT_SCRIPT = re.compile(r"(?i)\.(?:bat|cmd)$")
+
+
+def _bat_segments(line: str) -> Iterator[tuple[str, bool, int]]:
+    """(command text, it follows `&` / `|`, parentheses closed or opened before it) for one line. A quoted or `^`
+    escaped operator is text, and so is a parenthesis inside an `echo` or a `rem`."""
+    start, depth, quoted, chained, i = 0, 0, False, False, 0
+    while i < len(line):
+        char = line[i]
+        if char == '"':
+            quoted = not quoted
+        elif quoted:
+            pass
+        elif char == "^":
+            i += 1
+        else:
+            text = _BAT_TEXT.match(line[start:i].lstrip(" \t@"))
+            opens = char == "(" and not text and (not line[start:i].strip(" \t@") or line[i - 1] in " \t")
+            if char in "&|" or opens or (char == ")" and not text):
+                if line[start:i].strip():
+                    yield line[start:i], chained, depth
+                    chained = False
+                depth += 1 if char == "(" else -1 if char == ")" else 0
+                chained = chained or char in "&|"
+                start = i + 1
+        i += 1
+    if line[start:].strip():
+        yield line[start:], chained, depth
+
+
+def _bat_script(token: str, features: set[str]) -> str:
+    """The file token of an invocation without its quotes and `%~dp0`, adding what its spelling says."""
+    if token.startswith('"'):
+        features.add("quoted")
+        token = token.strip('"')
+    if token.lower().startswith("%~dp0"):
+        features.add("script-dir")
+        token = token[len("%~dp0") :]
+    if "%" in token or "!" in token:
+        features.add("variable")
+    if "\\" in token or "/" in token:
+        features.add("path")
+    return token
+
+
+def batch_shapes(source: bytes) -> list[Shape]:
+    """`call :label` (a call), and a script run by name: `call x.bat`, `x.bat`, `start x.bat`, `cmd /c x.bat` (the file
+    dependency). `goto` is a transfer, not a call (docs/calls_out_rule_contract.md C4). Read line by line."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    shapes: list[Shape] = []
+    text = re.sub(r"\^\r?\n", "\x00", source.decode("utf-8", "replace"))  # a `^` continuation, kept countable
+    number, blocks, labelled = 1, 0, False
+    for raw in text.split("\n"):
+        line, here = raw.rstrip("\r").replace("\x00", " "), number
+        number += 1 + raw.count("\x00")
+        if line.lstrip(" \t@").startswith("::") or re.match(r"(?i)[ \t@]*rem\b", line):
+            continue
+        if re.match(r"[ \t]*:[A-Za-z_]", line):
+            labelled = True
+            continue
+        depth = blocks
+        for segment, chained, change in _bat_segments(line):
+            depth = max(blocks + change, 0)
+            command = segment.strip()
+            features: set[str] = set()
+            if command.startswith("@"):
+                features.add("at-prefix")
+                command = command.lstrip("@ \t")
+            if _BAT_TEXT.match(command):
+                continue
+            guard = _BAT_IF_FOR.match(command)
+            verb = _BAT_VERB.search(command) if guard else _BAT_VERB.match(command)
+            if guard:
+                features.add("in-" + guard.group(0).lower())
+            if chained:
+                features.add("chained")
+            if depth:
+                features.add("in-block")
+            if "\x00" in raw:
+                features.add("continuation")
+            if verb is None:
+                bare = re.match(r'"[^"]*"|[^ \t"=<>]+', command)
+                if guard or bare is None or not _BAT_SCRIPT.search(bare.group(0).strip('"')):
+                    continue
+                token = _bat_script(bare.group(0), features)
+                shapes.append(Shape(_key("import", "run-script", features), import_shape(token), here))
+                continue
+            word = verb.group(1)
+            if word != word.lower():
+                features.add("upper-case")
+            rest = command[verb.end() :].strip()
+            if word.lower() != "call":  # `start` / `cmd /c` run a command line: only a named script is a file
+                found = re.search(r'(?i)(?:%~dp0)?[^ \t"]*\.(?:bat|cmd)(?=["\s]|$)', rest)
+                if found is None:
+                    continue
+                token = _bat_script(found.group(0), features)
+                head = "start-script" if word.lower() == "start" else "cmd-script"
+                shapes.append(Shape(_key("import", head, features), import_shape(token), here))
+                continue
+            target = re.match(r':?"[^"]*"|[^ \t<>]+', rest)
+            if target is None:
+                continue
+            if target.group(0).startswith(":"):
+                label = target.group(0)[1:]
+                if not label or label.lower() == "eof":
+                    continue
+                if "%" in label or "!" in label:
+                    features.add("variable")
+                if "." in label:
+                    features.add("dotted")
+                if "-" in label:
+                    features.add("hyphenated")
+                if not labelled:
+                    features.add("top-level")
+                if rest[target.end() :].strip():
+                    features.add("with-args")
+                shapes.append(Shape(_key("call", "label", features), shape_family(line, label), here))
+                continue
+            token = _bat_script(target.group(0), features)
+            name = token.replace("\\", "/").rsplit("/", 1)[-1]
+            suffix = _BAT_SCRIPT.search(name)
+            if suffix is None and "." in name and "variable" not in features:
+                continue  # `call mvn.exe`, `call x.vbs`: a program, no batch file
+            features.add(suffix.group(0)[1:].lower() if suffix else "no-extension")
+            shapes.append(Shape(_key("import", "call-script", features), import_shape(token), here))
+        opened = [c for _, _, c in _bat_segments(line + " x")]
+        blocks = max(blocks + (opened[-1] if opened else 0), 0)
+    return shapes
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -6040,6 +6296,8 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "css": (_CSS_SUFFIXES, css_shapes),
     "hcl": ((".tf", ".tfvars", ".hcl"), hcl_shapes),
     "makefile": (_MAKE_SUFFIXES, makefile_shapes),
+    "dockerfile": (_DKR_SUFFIXES, dockerfile_shapes),
+    "batch": (_BAT_SUFFIXES, batch_shapes),
     "cobol": ((".cbl", ".cob", ".cpy", ".CBL", ".COB", ".CPY"), cobol_shapes),
     "nim": ((".nim", ".nims", ".nimble"), nim_shapes),
     "jcl": (
@@ -6073,8 +6331,8 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
 }
 # Read without a tree-sitter grammar (the pack has none for JCL, REXX, PL/I, HLASM, BMS or CSD, and its SQL one is not
 # Db2 SQL PL:
-# graph_shape_mainframe.py reads them), so the tags.scm and head-token cross-checks and the recorded report skip it; its own test file tests its keys.
-GRAMMARLESS = frozenset({"bms", "csd", "db2_sql", "hlasm", "jcl", "pli", "rexx"})
+# graph_shape_mainframe.py reads them; batch is read line by line, so its keys do not move with the pack), so the tags.scm and head-token cross-checks and the recorded report skip it; its own test file tests its keys.
+GRAMMARLESS = frozenset({"batch", "bms", "csd", "db2_sql", "hlasm", "jcl", "pli", "rexx"})
 
 
 # ------------------------------------------------------------------------------------------------ tags.scm
@@ -6229,6 +6487,7 @@ _HEAD_WORDS = {
     "css": _CSS_LOADS,  # the at-keyword leaf
     "hcl": _HCL_LOADS,  # a `module` identifier; `@` is no HCL token
     "makefile": _MAKE_LOADS,  # `@` silences a recipe line, never a decorator
+    "dockerfile": _DKR_LOADS,  # the keyword leaves; `@` starts a digest, never a decorator
     "cobol": _COB_LOADS,  # raw words; `@` is no COBOL token
     "ada": _ADA_LOADS,  # `@` is no Ada token
     "nim": _NIM_LOADS,  # `@` is the sequence-literal prefix, never a decorator
@@ -6278,6 +6537,10 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
         if lang == "tcl":
             if node.type == "simple_word" and _text(node) in words and _tcl_runs(node, ancestors):
                 found.append((_text(node), node, ancestors))
+            continue
+        if lang == "dockerfile":  # the instruction's keyword leaf only
+            if not node.is_named and node.type in words:
+                found.append((node.type, node, ancestors))
             continue
         if lang in ("ocaml", "fsharp"):  # the keyword leaf only: `open` and `include` are reserved words, never names
             if not node.is_named and node.type in words:
@@ -6541,6 +6804,8 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return _hcl_reason(node, ancestors)
     if lang == "makefile":
         return _make_reason(node, ancestors)
+    if lang == "dockerfile":
+        return _dkr_reason(word, ancestors)
     if lang == "cobol":
         return _cob_reason(node)
     if lang == "nim":
@@ -6648,6 +6913,7 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
                     "nim",
                     "cobol",
                     "makefile",
+                    "dockerfile",
                 )  # `include` is a Ruby mixin word too
                 or word not in _CALLED_WORDS
                 or _call_of(node, ancestors) is not None

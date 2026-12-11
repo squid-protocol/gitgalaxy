@@ -1,0 +1,536 @@
+# Batch graph shapes (#10127). Every source here is ours. `status` is what the engine draws today.
+# A call is `call :label`; a script run by name is the file dependency (`import`). A label is a unit only when the
+# same file calls it, so most call cases have `:ping` and `:pong` call each other.
+
+[[case]]
+id = "CALL-BAT-001"
+kind = "call"
+title = "call of a label in the same file"
+shape = "call:label"
+status = "supported"
+expect = ["main.bat:ping -> main.bat:pong", "main.bat:pong -> main.bat:ping"]
+[case.files]
+"main.bat" = '''
+:ping
+call :pong
+exit /b 0
+:pong
+call :ping
+exit /b 0
+'''
+
+[[case]]
+id = "CALL-BAT-002"
+kind = "call"
+title = "call before any label"
+shape = "call:label+top-level"
+status = "gap"
+issue = 10127
+expect = ["main.bat:<module> -> main.bat:go"]
+observed = []
+[case.files]
+"main.bat" = '''
+@echo off
+call :go
+exit /b 0
+:go
+echo hi
+exit /b 0
+'''
+
+[[case]]
+id = "CALL-BAT-003"
+kind = "call"
+title = "upper case CALL"
+shape = "call:label+upper-case"
+status = "supported"
+expect = ["main.bat:ping -> main.bat:pong", "main.bat:pong -> main.bat:ping"]
+[case.files]
+"main.bat" = '''
+:ping
+CALL :PONG
+exit /b 0
+:pong
+call :ping
+exit /b 0
+'''
+
+[[case]]
+id = "CALL-BAT-004"
+kind = "call"
+title = "call with arguments"
+shape = "call:label+with-args"
+status = "supported"
+expect = ["main.bat:ping -> main.bat:pong", "main.bat:pong -> main.bat:ping"]
+[case.files]
+"main.bat" = '''
+:ping
+call :pong one "two three"
+exit /b 0
+:pong
+call :ping
+exit /b 0
+'''
+
+[[case]]
+id = "CALL-BAT-005"
+kind = "call"
+title = "call on its own line in a parenthesized block"
+shape = "call:label+in-block"
+status = "supported"
+expect = ["main.bat:ping -> main.bat:pong", "main.bat:pong -> main.bat:ping"]
+[case.files]
+"main.bat" = '''
+:ping
+if exist x (
+    call :pong
+)
+exit /b 0
+:pong
+call :ping
+exit /b 0
+'''
+
+[[case]]
+id = "CALL-BAT-006"
+kind = "call"
+title = "call in a one-line if"
+shape = "call:label+in-if"
+status = "gap"
+issue = 10127
+expect = ["main.bat:ping -> main.bat:pong", "main.bat:pong -> main.bat:ping"]
+observed = ["main.bat:pong -> main.bat:ping"]
+[case.files]
+"main.bat" = '''
+:ping
+if exist x call :pong
+exit /b 0
+:pong
+call :ping
+exit /b 0
+'''
+
+[[case]]
+id = "CALL-BAT-007"
+kind = "call"
+title = "call in a for loop"
+shape = "call:label+in-for"
+status = "gap"
+issue = 10127
+expect = ["main.bat:ping -> main.bat:pong", "main.bat:pong -> main.bat:ping"]
+observed = ["main.bat:pong -> main.bat:ping"]
+[case.files]
+"main.bat" = '''
+:ping
+for %%i in (1 2) do call :pong %%i
+exit /b 0
+:pong
+call :ping
+exit /b 0
+'''
+
+[[case]]
+id = "CALL-BAT-008"
+kind = "call"
+title = "call after && in a chain"
+shape = "call:label+chained"
+status = "gap"
+issue = 10127
+expect = ["main.bat:ping -> main.bat:pong", "main.bat:pong -> main.bat:ping"]
+observed = ["main.bat:pong -> main.bat:ping"]
+[case.files]
+"main.bat" = '''
+:ping
+echo go && call :pong
+exit /b 0
+:pong
+call :ping
+exit /b 0
+'''
+
+[[case]]
+id = "CALL-BAT-009"
+kind = "call"
+title = "call behind @"
+shape = "call:label+at-prefix"
+status = "gap"
+issue = 10127
+expect = ["main.bat:ping -> main.bat:pong", "main.bat:pong -> main.bat:ping"]
+observed = ["main.bat:pong -> main.bat:ping"]
+[case.files]
+"main.bat" = '''
+:ping
+@call :pong
+exit /b 0
+:pong
+call :ping
+exit /b 0
+'''
+
+[[case]]
+id = "CALL-BAT-010"
+kind = "call"
+title = "hyphenated label"
+shape = "call:label+hyphenated"
+status = "supported"
+expect = ["main.bat:ping -> main.bat:pong-two", "main.bat:pong-two -> main.bat:ping"]
+[case.files]
+"main.bat" = '''
+:ping
+call :pong-two
+exit /b 0
+:pong-two
+call :ping
+exit /b 0
+'''
+
+[[case]]
+id = "CALL-BAT-011"
+kind = "call"
+title = "dotted label"
+shape = "call:label+dotted"
+status = "gap"
+issue = 10127
+expect = ["main.bat:ping -> main.bat:pong.two", "main.bat:pong.two -> main.bat:ping"]
+observed = ["main.bat:pong.two -> main.bat:ping"]
+[case.files]
+"main.bat" = '''
+:ping
+call :pong.two
+exit /b 0
+:pong.two
+call :ping
+exit /b 0
+'''
+
+[[case]]
+id = "CALL-BAT-012"
+kind = "call"
+title = "call continued with a caret"
+shape = "call:label+continuation"
+status = "gap"
+issue = 10127
+expect = ["main.bat:ping -> main.bat:pong", "main.bat:pong -> main.bat:ping"]
+observed = []
+[case.files]
+"main.bat" = '''
+:ping
+call ^
+  :pong
+exit /b 0
+:pong
+call :ping
+exit /b 0
+'''
+
+[[case]]
+id = "CALL-BAT-013"
+kind = "call"
+title = "label held in a variable"
+shape = "call:label+variable"
+status = "out-of-contract"
+why = "the label is computed when the script runs: no static edge"
+expect = ["main.bat:ping -> main.bat:pong", "main.bat:pong -> main.bat:ping"]
+observed = []
+[case.files]
+"main.bat" = '''
+:ping
+set T=pong
+call :%T%
+exit /b 0
+:pong
+call :ping
+exit /b 0
+'''
+
+[[case]]
+id = "CALL-BAT-014"
+kind = "call"
+title = "a script on PATH spelled like another file's label"
+shape = "import:call-script+no-extension"
+status = "gap"
+issue = 10127
+expect = ["main.bat:ping -> main.bat:pang", "main.bat:pang -> main.bat:ping", "lib.bat:a -> lib.bat:helper", "lib.bat:helper -> lib.bat:a"]
+observed = ["main.bat:ping -> lib.bat:helper", "main.bat:ping -> main.bat:pang", "main.bat:pang -> main.bat:ping", "lib.bat:a -> lib.bat:helper", "lib.bat:helper -> lib.bat:a"]
+[case.files]
+"main.bat" = '''
+:ping
+call helper
+call :pang
+exit /b 0
+:pang
+call :ping
+exit /b 0
+'''
+"lib.bat" = '''
+:a
+call :helper
+exit /b 0
+:helper
+call :a
+exit /b 0
+'''
+
+[[case]]
+id = "CALL-BAT-015"
+kind = "call"
+title = "call in a comment"
+decoy = "comment"
+status = "supported"
+expect = ["main.bat:ping -> main.bat:pang", "main.bat:pang -> main.bat:ping", "main.bat:pang -> main.bat:pong"]
+[case.files]
+"main.bat" = '''
+:ping
+rem call :pong
+:: call :pong
+call :pang
+exit /b 0
+:pang
+call :ping
+call :pong
+exit /b 0
+:pong
+exit /b 0
+'''
+
+[[case]]
+id = "CALL-BAT-016"
+kind = "call"
+title = "call in echoed text"
+decoy = "string"
+status = "supported"
+expect = ["main.bat:ping -> main.bat:pang", "main.bat:pang -> main.bat:ping", "main.bat:pang -> main.bat:pong"]
+[case.files]
+"main.bat" = '''
+:ping
+echo call :pong
+call :pang
+exit /b 0
+:pang
+call :ping
+call :pong
+exit /b 0
+:pong
+exit /b 0
+'''
+
+[[case]]
+id = "CALL-BAT-017"
+kind = "call"
+title = "goto of a label that is also called"
+decoy = "name"
+status = "supported"
+expect = ["main.bat:ping -> main.bat:pang", "main.bat:pang -> main.bat:ping", "main.bat:pang -> main.bat:pong"]
+[case.files]
+"main.bat" = '''
+:ping
+goto :pong
+call :pang
+exit /b 0
+:pang
+call :ping
+call :pong
+exit /b 0
+:pong
+exit /b 0
+'''
+
+[[case]]
+id = "IMP-BAT-001"
+kind = "import"
+title = "call of a batch file"
+shape = "import:call-script+bat"
+status = "gap"
+issue = 10127
+expect = ["main.bat -> other.bat"]
+observed = []
+[case.files]
+"main.bat" = '''
+call other.bat
+'''
+"other.bat" = '''
+echo other
+'''
+
+[[case]]
+id = "IMP-BAT-002"
+kind = "import"
+title = "call of a cmd file"
+shape = "import:call-script+cmd"
+status = "gap"
+issue = 10127
+expect = ["main.bat -> other.cmd"]
+observed = []
+[case.files]
+"main.bat" = '''
+call other.cmd
+'''
+"other.cmd" = '''
+echo other
+'''
+
+[[case]]
+id = "IMP-BAT-003"
+kind = "import"
+title = "call without an extension"
+shape = "import:call-script+no-extension"
+status = "gap"
+issue = 10127
+expect = ["main.bat -> other.bat"]
+observed = []
+[case.files]
+"main.bat" = '''
+call other
+'''
+"other.bat" = '''
+echo other
+'''
+
+[[case]]
+id = "IMP-BAT-004"
+kind = "import"
+title = "call of a file beside the script"
+shape = "import:call-script+bat+quoted+script-dir"
+status = "gap"
+issue = 10127
+expect = ["main.bat -> other.bat"]
+observed = []
+[case.files]
+"main.bat" = '''
+call "%~dp0other.bat"
+'''
+"other.bat" = '''
+echo other
+'''
+
+[[case]]
+id = "IMP-BAT-005"
+kind = "import"
+title = "call of a file in a subdirectory"
+shape = "import:call-script+bat+path"
+status = "gap"
+issue = 10127
+expect = ["main.bat -> lib/other.bat"]
+observed = []
+[case.files]
+"main.bat" = '''
+call lib\other.bat
+'''
+"lib/other.bat" = '''
+echo other
+'''
+
+[[case]]
+id = "IMP-BAT-006"
+kind = "import"
+title = "batch file run by name"
+shape = "import:run-script"
+status = "gap"
+issue = 10127
+expect = ["main.bat -> other.bat"]
+observed = []
+[case.files]
+"main.bat" = '''
+other.bat
+'''
+"other.bat" = '''
+echo other
+'''
+
+[[case]]
+id = "IMP-BAT-007"
+kind = "import"
+title = "start of a batch file"
+shape = "import:start-script"
+status = "gap"
+issue = 10127
+expect = ["main.bat -> other.bat"]
+observed = []
+[case.files]
+"main.bat" = '''
+start "" /b other.bat
+'''
+"other.bat" = '''
+echo other
+'''
+
+[[case]]
+id = "IMP-BAT-008"
+kind = "import"
+title = "cmd /c of a batch file"
+shape = "import:cmd-script"
+status = "gap"
+issue = 10127
+expect = ["main.bat -> other.bat"]
+observed = []
+[case.files]
+"main.bat" = '''
+cmd /c other.bat
+'''
+"other.bat" = '''
+echo other
+'''
+
+[[case]]
+id = "IMP-BAT-009"
+kind = "import"
+title = "file name held in a variable"
+shape = "import:call-script+bat+variable"
+status = "out-of-contract"
+why = "the file name is computed when the script runs: no static edge"
+expect = ["main.bat -> other.bat"]
+observed = []
+[case.files]
+"main.bat" = '''
+set S=other
+call %S%.bat
+'''
+"other.bat" = '''
+echo other
+'''
+
+[[case]]
+id = "IMP-BAT-010"
+kind = "import"
+title = "call of a file in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.bat" = '''
+rem call other.bat
+:: call other.bat
+'''
+"other.bat" = '''
+echo other
+'''
+
+[[case]]
+id = "IMP-BAT-011"
+kind = "import"
+title = "call of a file in echoed text"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.bat" = '''
+echo call other.bat
+'''
+"other.bat" = '''
+echo other
+'''
+
+[[case]]
+id = "IMP-BAT-012"
+kind = "import"
+title = "file name stored in a variable"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.bat" = '''
+set NAME=other.bat
+'''
+"other.bat" = '''
+echo other
+'''

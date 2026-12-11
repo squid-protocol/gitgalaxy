@@ -203,3 +203,26 @@ def test_assert_and_doc_rulings_are_recorded_not_left_open():
     assert "N/A for `doc`" in text
     # The sentence itself never names assert: the ruling excludes it by omission.
     assert "assert" not in sc.CONTRACTS["panics_and_aborts"].contract.lower()
+
+
+# ==============================================================================
+# TEST 12: THE OWNER'S 2026-12-11 EDGE-CASE RULINGS ARE RECORDED AND RENDERED (#8863)
+# ==============================================================================
+@pytest.mark.parametrize(
+    ("name", "needle"),
+    [
+        ("io", "closing a file, socket or connection is not io"),
+        ("cleanup", "closing a file, socket or connection is cleanup"),
+        ("concurrency", "wg.Wait()"),
+        ("thread_sleeps", "is concurrency, not a sleep"),
+        ("thread_sleeps", "setTimeout"),
+        ("concurrency", "debounce"),
+        ("panics_and_aborts", "t.Fatal"),
+    ],
+)
+def test_2026_12_11_rulings_are_recorded(name, needle):
+    c = sc.CONTRACTS[name]
+    assert any(r.startswith("2026-12-11") and needle in r for r in c.rulings)
+    assert needle in (REPO_ROOT / "docs/signal_contracts.md").read_text(encoding="utf-8")
+    # A ruling reads the sentence; the sentence itself is unchanged (and still never names assert).
+    assert "assert" not in sc.CONTRACTS["panics_and_aborts"].contract.lower()

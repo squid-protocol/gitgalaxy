@@ -13,10 +13,10 @@
     "Generic / Templated Code": "5.3% (3279)",
     "I/O & Config Routines": "15.0% (9355)",
     "Interface Declarations": "15.3% (9512)",
-    "Many-Argument Workhorses": "6.6% (4107)",
+    "Many-Argument Workhorses": "6.6% (4108)",
     "Parameter Forwarders": "12.8% (7984)",
     "State Mutators": "9.0% (5599)",
     "Stateful Encapsulated Methods": "4.1% (2569)",
-    "Type Conversions": "3.2% (1986)"
+    "Type Conversions": "3.2% (1985)"
   }
 }

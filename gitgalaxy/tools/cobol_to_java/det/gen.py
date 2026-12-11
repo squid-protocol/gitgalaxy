@@ -157,6 +157,7 @@ class Gen:
         self.pruned_paras: set[int] = set()
         self.exit_gotos: set[tuple[int, int]] = set()  # proto jumps: GO TOs that are a return (program.exit_gotos)
         self.handle_exits: dict[int, int] = {}  # proto jumps: HANDLE label -> last paragraph before the task ends
+        self.skips: set[tuple[int, int]] = set()  # proto jumps: forward GO TOs past running paragraphs (skip_gotos)
         self.lines: list[str] = []
         self.stats: dict[str, Any] = {"statements": 0, "translated": 0, "holes": []}
         self.sentence: str | None = None  # the label of the NEXT SENTENCE block being generated
@@ -1026,7 +1027,37 @@ class Gen:
         skipped ones keep their methods)."""
         if not self.structured:
             return [f"{ind}perform({a}, {b});"]
-        return [f"{ind}{self.method(i)}();" for i in range(a, b + 1) if i not in self.pruned_paras]
+        return self.sequence(a, b, ind)
+
+    def sequence(self, a: int, b: int, ind: str) -> list[str]:
+        """Paragraphs a..b called in order (the empty ones not); proto jumps: a paragraph's GO TO past the ones after it
+        (skips) leaves it with `goTo` set, and the sequence breaks out of a block that ends before the target."""
+        calls = [i for i in range(a, b + 1) if i not in self.pruned_paras]
+        mine = sorted((s, t) for s, t in self.skips if a <= s <= b)
+        if not mine:
+            return [f"{ind}{self.method(i)}();" for i in calls]
+        firsts: dict[int, int] = {}
+        for s, t in mine:
+            firsts[t] = min(firsts.get(t, s), s)
+        out: list[str] = []
+        depth = 0
+        for i in range(a, b + 1):
+            if i in firsts:  # a block closes before its target
+                depth -= 1
+                out.append(f"{ind}{'    ' * depth}}}")
+            for t in sorted((t for t, s in firsts.items() if s == i), reverse=True):  # the outer (later) one first
+                out.append(f"{ind}{'    ' * depth}{self.skip_label(t)}: {{")
+                depth += 1
+            if i in calls:
+                out.append(f"{ind}{'    ' * depth}{self.method(i)}();")
+            for s, t in mine:
+                if s == i:
+                    out.append(f"{ind}{'    ' * depth}if (goTo == {t}) {{ goTo = -1; break {self.skip_label(t)}; }}")
+        return out
+
+    def skip_label(self, t: int) -> str:
+        m = self.method(t)
+        return "to" + m[:1].upper() + m[1:]
 
     def jump(self, target: str) -> str:
         """A transfer to a paragraph (a HANDLE exit): the dispatcher's GOTO; a structured program has no HANDLE."""
@@ -2516,6 +2547,8 @@ class Gen:
                     raise Untranslatable(f"GO TO {t}")
                 if self.structured and (self.cur, self.para_index[t[0]]) in self.exit_gotos:
                     return [c, f"{ind}if (true) return;"]
+                if self.structured and (self.cur, self.para_index[t[0]]) in self.skips:
+                    return [c, f"{ind}if (true) {{ goTo = {self.para_index[t[0]]}; return; }}"]
                 if self.structured:
                     return [c, f"{ind}if (true) {{ {self.method(self.para_index[t[0]])}(); return; }}"]
                 return [c, f"{ind}if (true) return GOTO | {self.para_index[t[0]]};"]

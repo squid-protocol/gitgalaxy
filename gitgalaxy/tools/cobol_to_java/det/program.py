@@ -361,6 +361,40 @@ def exit_gotos(proc: S.Procedure, ranges: list[tuple[int, int]]) -> set[tuple[in
     return out
 
 
+def skip_gotos(proc: S.Procedure, ranges: list[tuple[int, int]], returns: set[tuple[int, int]]) -> set[tuple[int, int]]:
+    """proto `jumps`: forward GO TOs past paragraphs that run otherwise -- (from, to), `to` after `from`, where every
+    PERFORM range holding `from` reaches `to` (CardDemo's `PERFORM X THRU X-EXIT` with a GO TO X-EXIT in X). Each
+    sequence of paragraph calls holding `from` skips to `to` (a labelled block: Gen.sequence)."""
+    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
+    out: set[tuple[int, int]] = set()
+    for i, p in enumerate(proc.paragraphs):
+        for s in S.walk(p.body):
+            if s.kind != "GOTO" or s.data.get("depending") is not None or len(s.data.get("targets") or []) != 1:
+                continue
+            j = index.get(s.data["targets"][0], -1)
+            if j > i and (i, j) not in returns and all(b >= j for a, b in ranges if a <= i <= b):
+                out.add((i, j))
+    return out
+
+
+def skips_nest(skips: set[tuple[int, int]], spans: list[tuple[int, int]]) -> bool:
+    """Whether, in every sequence `spans` of paragraph calls, the skips' blocks (from the first paragraph skipping to
+    a target up to that target) nest, and each target is in the sequence."""
+    for a, b in spans:
+        firsts: dict[int, int] = {}
+        for s, t in skips:
+            if a <= s <= b:
+                if t > b:
+                    return False
+                firsts[t] = min(firsts.get(t, s), s)
+        blocks = sorted(((s, t) for t, s in firsts.items()), key=lambda x: (x[0], -x[1]))
+        for k, (_s1, t1) in enumerate(blocks):
+            for s2, t2 in blocks[k + 1 :]:
+                if s2 < t1 < t2:
+                    return False
+    return True
+
+
 _TASK_ENDS = re.compile(r"(?is)^\s*EXEC\s+CICS\s+(RETURN|XCTL|ABEND)\b")
 
 
@@ -507,6 +541,11 @@ def structurable(proc: S.Procedure, records: list | None = None) -> bool:
     jumps = proto("jumps")
     ranges = perform_ranges(proc) if jumps else []
     returns = exit_gotos(proc, ranges) if jumps else set()
+    skips = skip_gotos(proc, ranges, returns) if jumps else set()
+    if skips:
+        exits = handle_exits(proc, ranges, records or []) or {}
+        if not skips_nest(skips, [*ranges, (0, len(proc.paragraphs) - 1), *exits.items()]):
+            return False
     execs = " ".join(s.text for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "EXEC")
     if jumps and re.search(r"(?is)\bHANDLE\b", execs) and handle_exits(proc, ranges, records or []) is None:
         return False
@@ -515,7 +554,7 @@ def structurable(proc: S.Procedure, records: list | None = None) -> bool:
         for s in S.walk(p.body):
             if s.kind == "GOTO":
                 t = s.data.get("targets") or []
-                if s.data.get("depending") is None and len(t) == 1 and (i, index.get(t[0], -1)) in returns:
+                if s.data.get("depending") is None and len(t) == 1 and (i, index.get(t[0], -1)) in returns | skips:
                     continue
                 if s.data.get("depending") is not None or len(t) != 1 or t[0] not in terminal:
                     return False
@@ -1661,6 +1700,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             ranges = perform_ranges(proc)
             gen.exit_gotos = exit_gotos(proc, ranges)
             gen.handle_exits = handle_exits(proc, ranges, records) or {}
+            gen.skips = skip_gotos(proc, ranges, gen.exit_gotos)
     gen.zos_comp5 = L.COMP5_BIG.get()
     comp5_idle = COMP5_AUTO.get()  # the default switch acts only where a COMP-5 item is held (#7709)
     gen.siblings = siblings
@@ -1968,6 +2008,9 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     view_decls, view_methods, view_inits = variant_code(gen, roots)
     sync_methods += view_methods
     inits += view_inits
+    if gen.skips:  # proto jumps: the GO TO a paragraph left with, for the call sequence to skip to (Gen.sequence)
+        lifted_decls.append("    private int goTo = -1;")
+        inits.append("        goTo = -1;")
     for rec in records:
         if not any(id(it) in gen.lifted for it in rec.walk()):
             continue
@@ -2378,7 +2421,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             else [
                 "    /** The PROCEDURE DIVISION: its paragraphs in order (each falls into the next). */",
                 "    private void runAll() {",
-                *[f"        {gen.method(k)}();" for k in range(n_para) if k not in gen.pruned_paras],
+                *gen.sequence(0, n_para - 1, "        "),
                 "    }",
                 "",
             ]
@@ -2388,7 +2431,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 "     *  leaves them for the exit's paragraphs. */",
                 "    private void runAll() {",
                 "        try {",
-                *[f"            {gen.method(k)}();" for k in range(n_para) if k not in gen.pruned_paras],
+                *gen.sequence(0, n_para - 1, "            "),
                 "        } catch (Jump j) {",
                 "            runFrom(j.to);",
                 "        }",
@@ -2400,10 +2443,13 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 "            try {",
                 "                switch (to) {",
                 *[
-                    f"                    case {a} -> {{ "
-                    + " ".join(f"{gen.method(k)}();" for k in range(a, b + 1) if k not in gen.pruned_paras)
-                    + " }"
+                    line
                     for a, b in sorted(gen.handle_exits.items())
+                    for line in (
+                        f"                    case {a} -> {{",
+                        *gen.sequence(a, b, "                        "),
+                        "                    }",
+                    )
                 ],
                 '                    default -> throw new IllegalStateException("no HANDLE exit at paragraph " + to);',
                 "                }",

@@ -475,3 +475,59 @@ def test_comment_after_a_same_line_quote_like_literal_still_counts(lang, src):
 def test_nix_marker_inside_a_multiline_string_is_not_a_comment(src):
     assert "TODO inner" not in _PRISM.split_streams(src, "nix")["comment_stream"]
     assert "TODO real" in _PRISM.split_streams(src + "# TODO real\n", "nix")["comment_stream"]
+
+
+# --- #9640: yaml multi-line scalars and zig `\\` multiline-string lines ----------------------------------------
+@pytest.mark.parametrize(
+    "src",
+    [
+        'k: "see\n  chapter # TODO inner\n  end"\n',
+        "k: 'it''s\n  # TODO inner\n  end'\n",
+        'k: "a \\"b\n\n  # TODO inner\n  end"\n',
+    ],
+)
+def test_yaml_marker_inside_a_multiline_scalar_is_not_a_comment(src):
+    assert _hits("yaml", "planned_debt", src) == 0
+    assert _hits("yaml", "planned_debt", src + "# TODO real\n") == 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        'k: "see\n  chapter\n  end" # TODO real\n',
+        "k: don't # TODO real\n",
+        "run: |\n  # TODO real\n",
+    ],
+)
+def test_yaml_comment_is_still_a_comment(src):
+    assert _hits("yaml", "planned_debt", src) == 1
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "    \\\\usage: see http://example.org TODO\n",
+        "    \\\\// TODO inner\n",
+        '    \\\\/// TODO "unpaired\n',
+        "    \\\\ it's // TODO inner\n",
+    ],
+)
+def test_zig_multiline_string_line_is_not_a_comment(line):
+    src = "const help =\n" + line + ";\n"
+    streams = _PRISM.split_streams(src, "zig")
+    assert line.strip() in streams["code_stream"]
+    assert streams["comment_stream"] == ""
+    assert _PRISM.split_positional_comment_stream(src, "zig").strip() == ""
+    assert _hits("zig", "planned_debt", src + "// TODO real\n") == 1
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        'const a = "a\\\\b"; // TODO real\n',
+        "const a = 1; // TODO real \\\\ not a string\n",
+    ],
+)
+def test_zig_backslashes_elsewhere_do_not_hide_a_comment(src):
+    assert _hits("zig", "planned_debt", src) == 1
+    assert "TODO real" in _PRISM.split_positional_comment_stream(src, "zig")

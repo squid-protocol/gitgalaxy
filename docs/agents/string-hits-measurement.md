@@ -891,3 +891,14 @@ the result as a stated set. No engine change.
 - 30 languages document through another form (a docstring, `description` key, label, block); a `@param` comment does not count there, so they are pinned apart.
 
 Masking `doc` is an owner decision: a doc rule that begins at a quote (python and julia docstrings, elixir `@doc "..."`) would need a `READS_STRINGS_RULES` entry each.
+
+### yaml multi-line scalars and zig `\\` lines (#9640, 2026-12-11)
+
+A `Prism.split_streams` probe (a comment marker inside a multiline string) found two more string-masked languages cutting string
+data as a comment; both are fixed in `prism.py` and pinned in `tests/test_string_mask_default.py`.
+
+- yaml: a quoted scalar spanning lines. `yaml` joins the multiline-literal comment cut.
+- zig: a `\\` multiline-string line holding `//` (a URL cut the code line). Prism now shields the line, as the detector already did (#6435).
+
+The positional comment stream (per-function comment hits) still has no multiline-literal cut for the languages that cut by literal mask;
+zig is covered there because its shield is per line.

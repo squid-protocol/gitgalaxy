@@ -3394,7 +3394,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "230de0d17f5a",
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": "5c8790d222a7",
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": "025a85ff433d",
-      "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": "52d24056cf7f",
+      "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": "4e0b3ecaf040",
       "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": "c9cd84ce9fbd",
       "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": "e982533fec31",
       "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": "949c440d914a",

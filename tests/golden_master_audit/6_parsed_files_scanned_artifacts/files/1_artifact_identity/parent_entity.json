@@ -77,6 +77,23 @@
       "javascript/threejs/BufferGeometry.js": "EventDispatcher",
       "javascript/threejs/GLTFLoader.js": "Loader, Interpolant, GLTFCubicSplineInterpolant"
     },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": "AbstractVector",
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": "AbstractVector",
+      "julia/dataframes_jl/abstractdataframe_sort.jl": "Ordering",
+      "julia/dataframes_jl/dataframe_dataframe.jl": "AbstractDataFrame",
+      "julia/dataframes_jl/groupeddataframe_callprocessing.jl": "FirstColCount",
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": "AbstractAggregate",
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": "AbstractVector",
+      "julia/dataframes_jl/groupeddataframe_utils.jl": "AbstractVector",
+      "julia/dataframes_jl/join_core.jl": "AbstractVector",
+      "julia/dataframes_jl/other_broadcasting.jl": "BroadcastStyle",
+      "julia/dataframes_jl/other_index.jl": "AbstractIndex"
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/asyncfutures.nim": "RootObj, FutureBase, Defect",
+      "nim/nim_stdlib/cgi.nim": "IOError"
+    },
     "python/airflow": {
       "python/airflow/dag.py": "AirflowException, Base",
       "python/airflow/s3.py": "AwsBaseHook",

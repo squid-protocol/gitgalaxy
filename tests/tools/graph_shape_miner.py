@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import posixpath
 import re
 import sys
 from collections import Counter, defaultdict
@@ -5272,6 +5273,343 @@ def _hcl_reason(node: Any, ancestors: list[Any]) -> str:
     return "UNSEEN"
 
 
+# ------------------------------------------------------------------------------------------------ makefile
+
+_MAKE_LOADS = frozenset({"include", "-include", "sinclude"})
+# GNU make's own names carry no suffix: an entry with no leading dot is a whole file name (`named_by`)
+_MAKE_SUFFIXES = (".mk", ".mak", ".make", "Makefile", "makefile", "GNUmakefile", "Kbuild", "Makeconf", "Makevars")
+_MAKE_CALL = re.compile(rb"(\$+)[({]call(?:[ \t]|\\\r?\n)+")
+_MAKE_CALL_PLACES = {  # the innermost construct around a `call` -> where it sits
+    "recipe_line": "in-recipe",
+    "variable_assignment": "in-variable",
+    "shell_assignment": "in-variable",
+    "define_directive": "in-define",
+    "prerequisites": "in-prerequisite",
+    "targets": "in-target",
+    "ifeq_directive": "in-condition",
+    "ifneq_directive": "in-condition",
+}
+
+
+def _make_directive(node: Any) -> bool:
+    """Whether blank space follows the keyword. The grammar also reads the rule `include:` as a directive."""
+    keyword = node.children[0]
+    return node.text[keyword.end_byte - node.start_byte :][:1] in (b" ", b"\t", b"\\")
+
+
+def _make_import(node: Any, ancestors: list[Any]) -> Shape | None:
+    """An `include` / `-include` / `sinclude` line. One shape per directive, spelled by its first path."""
+    paths = next((c for c in node.named_children if c.type == "list"), None)
+    if paths is None or not paths.named_children or not _make_directive(node):
+        return None
+    from import_graph_accuracy import import_shape
+
+    first = paths.named_children[0]
+    token = _text(first)
+    word = _text(node.children[0])
+    features: set[str] = set()
+    if word != "include":
+        features.add("sinclude" if word == "sinclude" else "optional")
+    if len(paths.named_children) > 1:
+        features.add("multiple")
+    if "$(" in token or "${" in token:
+        features.add("variable")
+    if "*" in token or "?" in token:
+        features.add("wildcard")
+    elif "." not in token.rsplit("/", 1)[-1] and first.type == "word":
+        features.add("no-extension")
+    if b"\\\n" in node.text or b"\\\r\n" in node.text:
+        features.add("continuation")
+    if node.start_point[1] > 0:
+        features.add("indented")
+    if any(a.type == "conditional" for a in ancestors):
+        features.add("in-conditional")
+    return Shape(_key("import", "include", features), import_shape(token), node.start_point[0] + 1, anchor=_span(node))
+
+
+def _make_calls(source: bytes, root: Any) -> list[Shape]:
+    """Every `$(call f,...)`. Found in the text, because the grammar keeps a `define` body as raw text and reads
+    `${call f,x}` as a variable; the tree then says where each one sits, and drops the ones a comment holds."""
+    from call_graph_resolution import shape_family
+
+    shapes: list[Shape] = []
+    lines = source.decode("utf-8", "replace").split("\n")
+    for match in _MAKE_CALL.finditer(source):
+        dollars = len(match.group(1))
+        if dollars % 2 == 0:  # `$$(call ...)` is a literal dollar: make calls nothing
+            continue
+        start = match.start() + dollars - 1
+        node = root.descendant_for_byte_range(start, start + 1)
+        features: set[str] = set()
+        place = ""
+        comment = False
+        while node is not None:
+            comment = comment or node.type == "comment"
+            place = place or _MAKE_CALL_PLACES.get(node.type, "")
+            if node.type == "function_call" and node.start_byte < start and len(node.children) > 1:
+                features.add("in-eval" if any(c.type == "eval" for c in node.children) else "nested")
+            node = node.parent
+        if comment:
+            continue
+        if place:
+            features.add(place)
+        if source[start + 1 : start + 2] == b"{":
+            features.add("braces")
+        if b"\n" in match.group():
+            features.add("continuation")
+        written = re.match(rb"[^,(){}$\s]*", source[match.end() :]).group()  # type: ignore[union-attr]
+        line = source.count(b"\n", 0, start) + 1
+        if source[match.end() + len(written) :].startswith(b"$"):
+            family = "dynamic-call"
+            features.add("computed-name")
+        elif written:
+            name = written.decode("utf-8", "replace")
+            family = shape_family(lines[line - 1], name)
+            if "." in name:
+                features.add("dotted-name")
+            elif not re.fullmatch(r"[\w-]+", name):
+                features.add("punctuated-name")
+        else:
+            continue
+        shapes.append(Shape(_key("call", "call", features), family, line, (start, match.end() + len(written))))
+    return shapes
+
+
+def makefile_shapes(source: bytes) -> list[Shape]:
+    root, _ = _parse(source, "make")
+    shapes = [
+        shape
+        for node, ancestors in _walk(root)
+        if node.type == "include_directive" and (shape := _make_import(node, ancestors)) is not None
+    ]
+    return sorted([*shapes, *_make_calls(source, root)], key=lambda s: (s.line, s.span or s.anchor or (0, 0)))
+
+
+def _make_reason(node: Any, ancestors: list[Any]) -> str:
+    """Why a Makefile `include` word heads no import, or UNSEEN."""
+    root = ancestors[0]
+    if node.type == "word" or root.text[node.end_byte - root.start_byte :][:1] == b":":
+        return "a name here: no file is included"
+    if not any(c.type == "list" for c in ancestors[-1].named_children):
+        return "no operand: no file is named"
+    return "UNSEEN"
+
+
+# ------------------------------------------------------------------------------------------------ html
+
+_HTML_LOADS = {"script": "src", "link": "href"}  # tag -> the attribute that names a file
+_HTML_SUFFIXES = (".html", ".htm", ".xhtml", ".cshtml", ".vue", ".svelte", ".astro", ".ejs")
+
+
+def _html_start_tag(node: Any, ancestors: list[Any]) -> bool:
+    """Whether a `tag_name` leaf opens a tag (an end tag names nothing)."""
+    return node.type == "tag_name" and ancestors[-1].type not in ("end_tag", "erroneous_end_tag")
+
+
+def _html_attributes(tag: Any) -> dict[str, tuple[str, str]]:
+    """lower-cased attribute name -> (its value, how the value is quoted), the first spelling winning."""
+    found: dict[str, tuple[str, str]] = {}
+    for attr in tag.named_children:
+        if attr.type != "attribute":
+            continue
+        name = _text(attr.named_children[0]).lower()
+        value, quoting = "", ""
+        if len(attr.named_children) > 1:
+            node = attr.named_children[-1]
+            value, quoting = _text(node), "unquoted"
+            if node.type == "quoted_attribute_value":
+                quoting = "single-quoted" if value.startswith("'") else ""
+                value = value[1:-1]
+        found.setdefault(name, (value, quoting))
+    return found
+
+
+def _html_kind(url: str) -> str:
+    """How a URL is spelled: the engine draws edges only for the forms that name a file of the repo."""
+    url = url.strip()
+    if any(mark in url for mark in ("{{", "{%", "<%", "<?", "${")) or url.startswith("@"):
+        return "template"
+    if url.startswith("//"):
+        return "protocol-relative"
+    if re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", url):
+        return "scheme"
+    if url.startswith("#"):
+        return "fragment-only"
+    if url.startswith("~/"):
+        return "app-rooted"
+    if url.startswith("/"):
+        return "rooted"
+    if url.split("#")[0].split("?")[0].endswith("/"):
+        return "directory"
+    if url.startswith("./"):
+        return "dot"
+    if url.startswith("../"):
+        return "parent"
+    return "relative"
+
+
+def html_shapes(source: bytes) -> list[Shape]:
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "html")
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        if node.child_count or not ancestors or not _html_start_tag(node, ancestors):
+            continue
+        head = _text(node).lower()
+        if head not in _HTML_LOADS:
+            continue
+        tag = ancestors[-1]
+        attributes = _html_attributes(tag)
+        url, quoting = attributes.get(_HTML_LOADS[head], ("", ""))
+        if not url.strip():
+            continue
+        kind = _html_kind(url)
+        features = {kind}
+        if quoting:
+            features.add(quoting)
+        if kind in ("relative", "dot", "parent", "rooted", "app-rooted"):
+            if "?" in url or "#" in url:
+                features.add("query")
+            if "%" in url:
+                features.add("escaped")
+            if "\\" in url:
+                features.add("backslash")
+        if _text(node) != head:
+            features.add("uppercase")
+        if head == "link" and attributes.get("rel", ("", ""))[0].strip().lower() != "stylesheet":
+            features.add("other-rel")
+        if tag.start_point[0] != tag.end_point[0]:
+            features.add("multiline")
+        shapes.append(
+            Shape(_key("import", head, features), import_shape(url), tag.start_point[0] + 1, anchor=_span(tag))
+        )
+    return shapes
+
+
+def _html_reason(word: str, ancestors: list[Any]) -> str:
+    """Why an HTML `script` / `link` start tag names no file, or UNSEEN."""
+    url, _ = _html_attributes(ancestors[-1]).get(_HTML_LOADS[word], ("", ""))
+    if url.strip():
+        return "UNSEEN"
+    if word == "script":
+        return "a script with no `src`: inline code"
+    return "a link with no `href`: nothing is named"
+
+
+# ------------------------------------------------------------------------------------------------ css
+
+_CSS_LOADS = frozenset({"@import", "@use", "@forward"})
+_CSS_STATEMENTS = ("import_statement", "use_statement", "forward_statement", "postcss_statement")
+# read with the SCSS grammar, which also reads plain CSS and Less loads; it cannot read the indented `.sass` syntax
+_CSS_SUFFIXES = (".css", ".scss", ".less", ".pcss")
+
+
+# Sass `with (...)` configuration: the scss grammar turns the whole `@use` / `@forward` statement into an ERROR, so it
+# is blanked (same length, newlines kept) before the parse. One level of nested parentheses (a map value).
+_CSS_WITH = re.compile(rb"(?<![\w-])with\s*\([^()]*(?:\([^()]*\)[^()]*)*\)")
+
+
+def _css_source(source: bytes) -> bytes:
+    return _CSS_WITH.sub(lambda m: re.sub(rb"[^\n]", b" ", m.group()), source)
+
+
+def _css_targets(statement: Any) -> list[tuple[str, Any, bool]]:
+    """(target, its node, whether it is a `url()`) for each file the statement names, in source order."""
+    found: list[tuple[str, Any, bool]] = []
+    stack = list(reversed(statement.children))
+    while stack:
+        node = stack.pop()
+        url = node.type == "call_expression" and _text(node).lower().startswith("url(")
+        if not url and node.type != "string_value":
+            stack.extend(reversed(node.children))
+            continue
+        if found:  # a further target only directly after a comma: anything else is a condition or `with` value
+            between = statement.text[
+                found[-1][1].end_byte - statement.start_byte : node.start_byte - statement.start_byte
+            ]
+            if between.strip() != b",":
+                break
+        text = _text(node)[4:-1].strip() if url else _text(node)
+        if text[:1] in ("'", '"'):
+            text = text[1:-1]
+        found.append((text, node, url))
+    return found
+
+
+def _css_kind(target: str) -> str:
+    """How a load target is spelled."""
+    if "#{" in target or "@{" in target:
+        return "interpolated"
+    if target.startswith("sass:"):
+        return "builtin"
+    if target.startswith("//") or re.match(r"[A-Za-z][A-Za-z0-9+.-]+:", target):
+        return "external"
+    if target.startswith(("~", "@")):
+        return "package"
+    if target.startswith("/"):
+        return "rooted"
+    if target.startswith(("./", "../")):
+        return "dot"
+    return "path" if "/" in target else "bare"
+
+
+def css_shapes(source: bytes) -> list[Shape]:
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(_css_source(source), "scss")
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        if node.type not in _CSS_STATEMENTS or not node.children:
+            continue
+        keyword = _text(node.children[0])
+        head = keyword.lower()
+        if head not in _CSS_LOADS:
+            continue
+        targets = _css_targets(node)
+        if not targets:
+            continue
+        shared: set[str] = set()
+        if keyword != head:
+            shared.add("uppercase")
+        if any(a.type == "block" for a in ancestors):
+            shared.add("nested")
+        if len(targets) > 1:
+            shared.add("list")
+        if node.text[len(keyword) : targets[0][1].start_byte - node.start_byte].strip().startswith(b"("):
+            shared.add("options")
+        tail = source[targets[-1][1].end_byte : node.end_byte].decode("utf-8", "replace").split("(")[0]
+        rest = tail.strip(" \t\r\n;")
+        if rest and head == "@import":
+            shared.add("conditions")
+        elif rest:
+            shared.update(w for w in ("as", "with", "show", "hide") if re.search(rf"(?<![\w-]){w}(?![\w-])", rest))
+        target, _node, url = targets[0]  # one shape per statement (one keyword): a list keys by its first
+        kind = _css_kind(target)
+        features = shared | {kind}
+        if url:
+            features.add("url")
+        if kind in ("dot", "path", "bare", "rooted"):
+            if posixpath.splitext(target.split("?")[0])[1].lower() in (*_CSS_SUFFIXES, ".sass"):
+                features.add("ext")
+            if posixpath.basename(target).startswith("_"):
+                features.add("partial")
+        shapes.append(
+            Shape(_key("import", head, features), import_shape(target), node.start_point[0] + 1, anchor=_span(node))
+        )
+    return shapes
+
+
+def _css_reason(ancestors: list[Any]) -> str:
+    """Why a stylesheet load keyword heads no import, or UNSEEN."""
+    statement = ancestors[-1]
+    if statement.type == "ERROR":
+        return "the grammar did not parse the statement: no target is named"
+    if statement.type in _CSS_STATEMENTS and not _css_targets(statement):
+        return "a load rule with no string or `url()`: nothing is named"
+    return "UNSEEN"
+
+
 # ------------------------------------------------------------------------------------------------ cobol
 # Read from the source, not tree-sitter: the grammar turns `EXEC SQL INCLUDE` into an ERROR and loses what follows.
 
@@ -5698,7 +6036,10 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "crystal": ((".cr",), crystal_shapes),
     "matlab": ((".m",), matlab_shapes),
     "ada": ((".adb", ".ads", ".ada"), ada_shapes),
+    "html": (_HTML_SUFFIXES, html_shapes),
+    "css": (_CSS_SUFFIXES, css_shapes),
     "hcl": ((".tf", ".tfvars", ".hcl"), hcl_shapes),
+    "makefile": (_MAKE_SUFFIXES, makefile_shapes),
     "cobol": ((".cbl", ".cob", ".cpy", ".CBL", ".COB", ".CPY"), cobol_shapes),
     "nim": ((".nim", ".nims", ".nimble"), nim_shapes),
     "jcl": (
@@ -5884,7 +6225,10 @@ _HEAD_WORDS = {
     "fsharp": _FS_HEAD_WORDS,  # the anonymous `open` leaf
     "r": _R_LOADS,  # `@` is a slot access, never a decorator
     "groovy": _GV_LOADS,  # `@Annotation` is no import
+    "html": frozenset(_HTML_LOADS),  # the start tag name; `@` is no HTML token
+    "css": _CSS_LOADS,  # the at-keyword leaf
     "hcl": _HCL_LOADS,  # a `module` identifier; `@` is no HCL token
+    "makefile": _MAKE_LOADS,  # `@` silences a recipe line, never a decorator
     "cobol": _COB_LOADS,  # raw words; `@` is no COBOL token
     "ada": _ADA_LOADS,  # `@` is no Ada token
     "nim": _NIM_LOADS,  # `@` is the sequence-literal prefix, never a decorator
@@ -5896,7 +6240,12 @@ _HEAD_WORDS = {
 _CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS | _LUA_LOADS
 
 
-_GRAMMARS = {"shell": "bash", "objective-c": "objc"}  # where the grammar's name is not the language's
+_GRAMMARS = {
+    "shell": "bash",
+    "objective-c": "objc",
+    "css": "scss",
+    "makefile": "make",
+}  # where the grammar's name is not the language's
 
 
 def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
@@ -5909,6 +6258,8 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
         source = _ftn_source(source)
     if lang == "haskell":
         source = _hs_source(source)
+    if lang == "css":
+        source = _css_source(source)
     root, _ = _parse(source, _GRAMMARS.get(lang, lang))
     words = _HEAD_WORDS[lang]
     found = []
@@ -5936,8 +6287,22 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             if not node.is_named and node.type in words:
                 found.append((node.type, node, ancestors))
             continue
+        if lang == "html":
+            word = _text(node).lower()
+            if word in words and _html_start_tag(node, ancestors):
+                found.append((word, node, ancestors))
+            continue
+        if lang == "css":  # the keyword leaf, or the `at_keyword` an upper-cased spelling reads as
+            word = _text(node).lower()
+            if word in words and (node.type == "at_keyword" or not node.is_named):
+                found.append((word, node, ancestors))
+            continue
         if lang == "hcl":  # the identifier that heads a block: `module` as an attribute or a traversal is no block
             if node.type == "identifier" and _text(node) in words and ancestors[-1].type == "block":
+                found.append((_text(node), node, ancestors))
+            continue
+        if lang == "makefile":  # the directive's leaf, or a name spelled like one
+            if (not node.is_named or node.type == "word") and _text(node) in words:
                 found.append((_text(node), node, ancestors))
             continue
         if lang == "ada":  # the keyword leaf only: `with` also heads an aspect, a type extension and a generic formal
@@ -6168,8 +6533,14 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return _gv_reason(word, node, ancestors)
     if lang == "ada":
         return _ada_reason(word, node, ancestors)
+    if lang == "html":
+        return _html_reason(word, ancestors)
+    if lang == "css":
+        return _css_reason(ancestors)
     if lang == "hcl":
         return _hcl_reason(node, ancestors)
+    if lang == "makefile":
+        return _make_reason(node, ancestors)
     if lang == "cobol":
         return _cob_reason(node)
     if lang == "nim":
@@ -6276,6 +6647,7 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
                     "fsharp",
                     "nim",
                     "cobol",
+                    "makefile",
                 )  # `include` is a Ruby mixin word too
                 or word not in _CALLED_WORDS
                 or _call_of(node, ancestors) is not None
@@ -6334,13 +6706,18 @@ def _pinned(name: str, checkout: Path, subdir: str, ref: str) -> Corpus:
     return Corpus(f"{name}@{ref}", checkout, subdir)
 
 
+def named_by(path: Path, suffixes: tuple[str, ...]) -> bool:
+    """Whether an extractor reads this file: by its suffix, or by its whole name (`Makefile`)."""
+    return path.suffix in suffixes or path.name in suffixes
+
+
 def tracked_files(corpus: Corpus, suffixes: tuple[str, ...]) -> list[Path]:
     """The committed source files of a pinned corpus: an untracked file is not part of the pin."""
     listed = crucible_pins.git(corpus.checkout, "ls-files", "-z", "--", corpus.subdir or ".", check=True).stdout
     found = []
     for name in sorted(listed.split("\0")):
         path = corpus.checkout / name
-        if path.suffix in suffixes and not SKIP_DIRS & set(Path(name).parts):
+        if named_by(path, suffixes) and not SKIP_DIRS & set(Path(name).parts):
             if path.is_file() and not path.is_symlink():
                 found.append(path)
     return found
@@ -6355,7 +6732,7 @@ def source_files(roots: list[Path], suffixes: tuple[str, ...]) -> Iterator[Path]
             yield root
             continue
         for path in sorted(root.rglob("*")):
-            if path.suffix in suffixes and path.is_file() and not SKIP_DIRS & set(path.relative_to(root).parts):
+            if named_by(path, suffixes) and path.is_file() and not SKIP_DIRS & set(path.relative_to(root).parts):
                 yield path
 
 

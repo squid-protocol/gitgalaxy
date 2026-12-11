@@ -7,7 +7,7 @@
     "CardDemo TRANEXTR (STEP10-STEP50): back up both transaction-type files, delete them, unload both Db2 tables with DSNTIAUL.",
     "The tables are the estate's DDL and load members on a real Db2 LUW; the shipped .PS files are the datasets the job starts with.",
     "ASSUMED: the DSNTIAUL record bytes (register F7), so the step reports `assumed` and the job is never proven (#10496). GDG (+1) is taken as the first generation of an empty group.",
-    "IEBGENER and IEFBR14 are the harness's models and have no Java side."
+    "The Java side is the generated Spring job of the whole JCL, on the same Db2; every dataset it leaves is compared with the model's."
   ],
   "steps": [
     {

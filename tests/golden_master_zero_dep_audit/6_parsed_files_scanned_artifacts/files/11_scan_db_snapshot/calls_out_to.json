@@ -67144,16 +67144,20 @@
         "Variant::operator Color@1980": [
           "reinterpret_cast",
           "Color",
-          "hex"
+          "String",
+          "hex",
+          "int"
         ],
         "Variant::operator Dictionary@2051": [
           "reinterpret_cast",
           "Dictionary"
         ],
         "Variant::operator IPAddress@2294": [
+          "Vector",
           "size",
           "IPAddress",
-          "get"
+          "get",
+          "String"
         ],
         "Variant::operator Math::int_alt_t@1493": [
           "_to_int"
@@ -67163,7 +67167,8 @@
         ],
         "Variant::operator NodePath@1992": [
           "reinterpret_cast",
-          "NodePath"
+          "NodePath",
+          "String"
         ],
         "Variant::operator Object *@2024": [
           "_get_obj"
@@ -67281,30 +67286,37 @@
           "Vector4i"
         ],
         "Variant::operator Vector@2219": [
+          "Array",
           "resize",
           "size"
         ],
         "Variant::operator Vector@2229": [
+          "Array",
           "size",
           "resize",
           "ptrw"
         ],
         "Variant::operator Vector@2247": [
+          "PackedVector3Array",
           "size",
           "resize",
           "ptrw",
           "ptr"
         ],
         "Variant::operator Vector@2266": [
+          "Array",
           "size",
           "resize",
           "ptrw"
         ],
         "Variant::operator Vector@2283": [
+          "PackedStringArray",
           "size",
           "resize"
         ],
-        "Variant::operator char32_t@1527": [],
+        "Variant::operator char32_t@1527": [
+          "uint32_t"
+        ],
         "Variant::operator double@1535": [
           "_to_float"
         ],
@@ -67418,12 +67430,40 @@
           "num_real",
           "reinterpret_cast",
           "String",
+          "Vector2",
+          "Vector2i",
+          "Rect2",
+          "Rect2i",
+          "Transform2D",
+          "Vector3",
+          "Vector3i",
+          "Vector4",
+          "Vector4i",
+          "Plane",
           "AABB",
+          "Quaternion",
+          "Basis",
+          "Transform3D",
+          "Projection",
+          "StringName",
+          "NodePath",
+          "Color",
           "ERR_FAIL_COND_V_MSG",
           "stringify_variant_clean",
           "push_back",
           "size",
           "stringify_vector",
+          "PackedVector2Array",
+          "PackedVector3Array",
+          "PackedColorArray",
+          "PackedVector4Array",
+          "PackedStringArray",
+          "PackedByteArray",
+          "PackedInt32Array",
+          "PackedInt64Array",
+          "PackedFloat32Array",
+          "PackedFloat64Array",
+          "Array",
           "_get_obj",
           "is_ref_counted",
           "get_instance",
@@ -67593,13 +67633,19 @@
         "is_num@391": [],
         "is_string@394": [],
         "operator BitField@478": [
-          "static_cast"
+          "static_cast",
+          "uint64_t"
         ],
         "operator T@476": [
-          "static_cast"
+          "static_cast",
+          "int64_t"
         ],
-        "operator TypedArray@480": [],
-        "operator TypedDictionary@482": [],
+        "operator TypedArray@480": [
+          "Array"
+        ],
+        "operator TypedDictionary@482": [
+          "Dictionary"
+        ],
         "operator!=@820": [],
         "operator()@897": [
           "compare"
@@ -142144,7 +142190,9 @@
           "header",
           "unshift",
           "join",
-          "splice"
+          "splice",
+          "parse_content_type",
+          "parse_body"
         ],
         "parse_body@850": [
           "exists",
@@ -142229,7 +142277,10 @@
           "push",
           "get_score_set",
           "grep",
-          "splice"
+          "splice",
+          "join",
+          "lint_warn",
+          "die"
         ],
         "cond_clause_can@617": [
           "warn",
@@ -142891,7 +142942,19 @@
         "rewrite_no_report_safe@1402": [
           "split",
           "get_pristine_header",
-          "splice"
+          "splice",
+          "pop",
+          "defined",
+          "exists",
+          "push",
+          "ucfirst",
+          "lc",
+          "_replace_tags",
+          "shift",
+          "_get_added_headers",
+          "join",
+          "_fixup_report_line_endings",
+          "get_pristine_body"
         ],
         "rewrite_report_safe@1225": [
           "get_pristine",

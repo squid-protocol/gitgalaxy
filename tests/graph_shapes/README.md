@@ -4,7 +4,7 @@
 
 Numbered syntactic shapes of imports and calls, each a tiny multi-file fixture with the edges it should produce
 (#3641 step 4). The accuracy tools measure rates on pinned repositories; this catalog pins behavior per shape, so a
-change that moves one shape fails by its ID. Python, JavaScript, TypeScript, Ruby, Go, Java, Rust, PHP, Scheme, C, C++, C#, Kotlin, Swift, Scala, Lua, Dart, Zig, Perl, shell, PowerShell, Objective-C, Solidity, Tcl, Fortran, Apex, Haskell, Elixir, Erlang, Julia, OCaml, F#, R, Groovy, Crystal, MATLAB, Ada, Nim, HCL (imports only: its `module` source), COBOL, JCL, REXX, PL/I, HLASM, BMS and CICS CSD (imports only: `COPY` members and `PROGRAM(...)` resource attributes) and Db2 SQL are seeded. A language with no extractor or catalog yet (Nix, x86 assembly, ...) is a gap on #10127.
+change that moves one shape fails by its ID. Python, JavaScript, TypeScript, Ruby, Go, Java, Rust, PHP, Scheme, C, C++, C#, Kotlin, Swift, Scala, Lua, Dart, Zig, Perl, shell, PowerShell, Objective-C, Solidity, Tcl, Fortran, Apex, Haskell, Elixir, Erlang, Julia, OCaml, F#, R, Groovy, Crystal, MATLAB, Ada, Nim, Makefile (`include` / `-include` / `sinclude`, and `$(call f)`, the only call the contract counts), HCL (imports only: its `module` source), COBOL, JCL, REXX, PL/I, HLASM, BMS and CICS CSD (imports only: `COPY` members and `PROGRAM(...)` resource attributes), HTML and CSS / SCSS / Less (imports only: `<script src>` / `<link href>` and `@import` / `@use` / `@forward`; the indented `.sass` syntax is not mined) and Db2 SQL are seeded. A language with no extractor or catalog yet (Nix, x86 assembly, ...) is a gap on #10127.
 
 ```bash
 python tests/tools/graph_shapes.py python                  # the grid

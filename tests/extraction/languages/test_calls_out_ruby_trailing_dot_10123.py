@@ -65,8 +65,7 @@ def test_crystal_block_shorthand(body, expected):
 
 def test_ruby_split_writes():
     assert _calls("ruby", "g.\n    title = 1") == {"title=": ["g"]}
-    # a compound write split at the dot records the reader only (open)
-    assert _calls("ruby", "g.\n    title += 1") == {"title": ["g"]}
+    assert _calls("ruby", "g.\n    title += 1") == {"title": ["g"], "title=": ["g"]}
 
 
 @pytest.mark.parametrize("lang", LANGS)

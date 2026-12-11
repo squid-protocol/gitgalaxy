@@ -1,6 +1,8 @@
 """fix_ripple_study (#8958): a synthetic repository with known fix commits and a known call graph. No corpus, no galaxyscope run."""
 
 import json
+import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -236,7 +238,7 @@ def _graph(spec: list[tuple], edges: list[tuple[str, str]]) -> list[dict]:
 
 def _share(funcs: list[dict], a: str, b: str) -> dict:
     at = {f["name"]: i for i, f in enumerate(funcs)}
-    return frs.distance_nulls(funcs, [(at[a], at[b])])["nulls"]
+    return frs._rounded(frs.distance_nulls(funcs, [(at[a], at[b])]))["nulls"]
 
 
 def test_two_hops_are_undirected_and_three_are_out():
@@ -360,3 +362,101 @@ def test_a_co_change_reaches_the_summary(repo: Path, tmp_path: Path):
         == {"repos_ge_1_5": 0, "of": 0, "verdict": "no_data"}
     )
     assert "H5" not in frs.summarize({"r": funcs})["verdicts"]
+
+
+def test_scan_row_order_does_not_change_the_results(tmp_path: Path):
+    rows = [(i, f"f{i}", 1 + i % 4, 5 + i) for i in range(1, 41)]
+    edges = [(i, j, "unique") for i in range(1, 6) for j in range(10, 20)]
+    touches = {d: {("m.c", f"f{i}"): i % 3 for i in range(1, 41)} for d in frs.DEFS}
+    # the same graph, its rows written in the opposite order under different ids
+    shuffled = [(100 - i, n, cx, loc) for i, n, cx, loc in reversed(rows)]
+    moved = [(100 - a, 100 - b, step) for a, b, step in reversed(edges)]
+    out = [
+        json.dumps(frs.summarize({"r": frs.attach(frs.load_graph(_db(tmp_path / n, f, e), "/scan"), touches)}))
+        for n, f, e in (("one.db", rows, edges), ("two.db", shuffled, moved))
+    ]
+    assert out[0] == out[1]
+
+
+def _cell(lift: float, lo: float, hi: float) -> dict:
+    return {"n": 9, "lift": lift, "ci": [lo, hi]}
+
+
+def _verdicts(h3: float = 0.0, **pooled: dict) -> dict:
+    repo = {"lift": {"B": {}}, "h3_partial_spearman": h3}
+    return frs.verdicts({"repos": {"r": repo}, "pooled": {"B": pooled}})
+
+
+def test_verdicts_are_decided_before_rounding():
+    assert _verdicts(h3=0.004)["H3"]["verdict"] == "pass"  # rounds to 0.0
+    assert _verdicts(orchestrator=_cell(1.2, 1.004, 1.4))["H1"]["pooled"] == "pass"  # CI low rounds to 1.0
+    repos = {"r": {"h5": {"nulls": {"dir": {"pairs": 100, "observed": 0.6, "lift": 1.496}}}}}
+    assert frs._h5_verdict(repos, "dir")["verdict"] == "fail"  # rounds to 1.5
+    assert frs._rounded({"h3_partial_spearman": 0.004, "ci": [1.004, 1.4], "null": 0.123456, "n": 3}) == {
+        "h3_partial_spearman": 0.0,
+        "ci": [1.0, 1.4],
+        "null": 0.1235,
+        "n": 3,
+    }
+
+
+@pytest.mark.parametrize(
+    ("consumer", "producer", "want"),
+    [
+        (_cell(1.1, 1.05, 1.2), _cell(0.8, 0.7, 0.9), "pass"),  # either side of 1
+        (_cell(1.5, 1.4, 1.6), _cell(1.2, 1.1, 1.3), "pass"),  # both above 1, CIs apart
+        (_cell(1.1, 1.05, 1.2), _cell(1.0, 0.9, 1.1), "fail"),  # overlap, producer not below 1
+        (_cell(0.7, 0.6, 0.8), _cell(1.4, 1.3, 1.5), "fail"),  # apart, the wrong way round
+    ],
+)
+def test_h4_either_clause_of_the_preregistered_rule(consumer: dict, producer: dict, want: str):
+    assert _verdicts(consumer=consumer, producer=producer)["H4"]["pooled"] == want
+
+
+def test_scan_runs_this_checkouts_engine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    seen: dict = {}
+
+    def fake_run(cmd, check, env):
+        seen.update(cmd=cmd, env=env)
+        (tmp_path / "x_galaxy_master.db").write_text("", encoding="utf-8")
+
+    monkeypatch.setenv("PYTHONPATH", "/other/checkout")
+    monkeypatch.delenv("GITGALAXY_DISABLE_GIT_HISTORY", raising=False)
+    monkeypatch.setattr(frs.subprocess, "run", fake_run)
+    frs.scan(tmp_path / "repo", tmp_path)
+    assert seen["cmd"][1] == "-P"
+    assert seen["env"]["PYTHONPATH"].split(os.pathsep) == [str(frs.REPO_ROOT), "/other/checkout"]
+    assert seen["env"]["GITGALAXY_DISABLE_GIT_HISTORY"] == "1"
+    assert os.environ["PYTHONPATH"] == "/other/checkout" and "GITGALAXY_DISABLE_GIT_HISTORY" not in os.environ
+
+
+def test_drop_noise_keeps_a_link_as_a_link(tmp_path: Path):
+    (tmp_path / "outside.c").write_text("int g(void){return 0;}\n", encoding="utf-8")
+    src = tmp_path / "src"
+    src.mkdir()
+    try:
+        (src / "out.c").symlink_to(tmp_path / "outside.c")
+        (src / "broken.c").symlink_to(tmp_path / "gone.c")
+    except OSError:
+        pytest.skip("symlinks not available")
+    frs.drop_noise_copy(src, tmp_path / "copy")
+    assert (tmp_path / "copy" / "out.c").is_symlink() and (tmp_path / "copy" / "broken.c").is_symlink()
+
+
+def test_the_fresh_set_is_pinned_and_licence_checked():
+    manifest = json.loads((frs.REPO_ROOT / "docs" / "research" / "fix_ripple_manifest.json").read_text("utf-8"))
+    fresh = [r for r in manifest["repos"] if r["set"] == "fresh"]
+    assert sorted(r["name"] for r in fresh) == ["git", "haproxy", "libgit2", "libuv"]
+    for r in fresh:
+        assert re.fullmatch(r"[0-9a-f]{40}", r["sha"] or ""), r["name"]
+        assert r["license"], r["name"]
+
+
+def test_a_shallow_clone_is_refused(repo: Path, tmp_path: Path):
+    frs.refuse_shallow("r", repo)
+    (repo / "m.c").write_text("int g(void){return 1;}\n", encoding="utf-8")
+    _git(repo, "add", "m.c")
+    _git(repo, "commit", "-q", "-m", "second")
+    _git(tmp_path, "clone", "-q", "--depth", "1", repo.as_uri(), "shallow")
+    with pytest.raises(SystemExit, match="shallow"):
+        frs.refuse_shallow("r", tmp_path / "shallow")

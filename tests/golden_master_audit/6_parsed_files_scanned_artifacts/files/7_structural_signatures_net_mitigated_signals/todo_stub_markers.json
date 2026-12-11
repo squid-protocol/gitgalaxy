@@ -5093,7 +5093,7 @@
       "zig/zig/Sema.zig": 124,
       "zig/zig/Type.zig": 10,
       "zig/zig/Zcu.zig": 7,
-      "zig/zig/main.zig": 8
+      "zig/zig/main.zig": 7
     },
     "zig/zig_std_linux_mips": {
       "zig/zig_std_linux_mips/mips.zig": 0

@@ -317,7 +317,11 @@ boxes, the tools are the labels on the arrows, and the loops turn.
    linked against the Java runtime (`cobolrt`) that ships with every port. The Java keeps the COBOL as comments: each
    statement above its Java, each paragraph's name as its method's Javadoc.
 3. **The equivalence harness.** Every case is run on both sides: the COBOL under GnuCOBOL with the CICS, Db2 and LE
-   models, and the port on the JVM. The outputs are compared byte for byte, and each program gets its evidence record.
+   models, and the port on the JVM. The outputs are compared byte for byte. The evidence ladder under it fills as each
+   proof lands: L1 translated whole, L2 equal on every scenario, L3 every live paragraph run, L4 every branch outcome
+   run (L3 and L4 net of the case's reviewed infeasible outcomes, taken out by `infeasible_outcomes.adjust` as
+   `proof_blockers.py` does). Its last line totals what the L4 cases ran: scenarios, runs and calls, paragraphs and
+   branch paths. L5, every surviving mutant accounted for, is the mutation loop.
 4. **The rewrite loop.** A model rewrites one deterministic port (READACCT) into plain Java under the same harness. This is a
    recorded run of experiment #10920 (its model, minutes, tokens and result), not re-run for the film.
 5. **The mutation loop.** The case's committed det-mutation ledger: mutants of the deterministic port are re-proved, the

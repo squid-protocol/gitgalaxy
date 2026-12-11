@@ -206,7 +206,7 @@ def load(path: pathlib.Path) -> dict:
             ("skeleton", st["skeleton"]["seconds"], 30, "cobol-to-java: the Spring Boot project"),
             ("translate", translate, 48, f"deterministic translator: {len(rows)} cases, by rule"),
             ("prove", prove_s, 84, f"equivalence harness: {len(rows)} cases, {det['jobs']} at a time"),
-            ("model", st["model"]["seconds"], 60, "a model rewrites one det port into plain Java"),
+            ("model", st["model"]["seconds"], 60, "a model rewrites one deterministic port into plain Java"),
             # off the clock: the loop runs as long as the sample asked of it
             (
                 "mutation",
@@ -218,6 +218,27 @@ def load(path: pathlib.Path) -> dict:
         ],
         "tr_ticks": tr_ticks,
         "proof_ticks": proof_ticks,
+    }
+    if any(r.get("refuted") for r in rows):
+        raise SystemExit("refusing to render: a proof reached an outcome stated infeasible (the claim is wrong)")
+    if any("level" not in r for r in rows):
+        raise SystemExit("refusing to render: the det stage has no evidence levels (re-run the collector)")
+    t_translate = scan["seconds"] + st["facts"]["seconds"] + st["skeleton"]["seconds"]  # where translate starts
+    ticks: dict[int, list[float]] = {1: [], 2: [], 3: [], 4: []}
+    for r, t in zip(rows, tr_ticks, strict=True):
+        if r["level"] >= 1:
+            ticks[1].append(t_translate + t)
+        for lv in (2, 3, 4):
+            if r["level"] >= lv:
+                ticks[lv].append(t_translate + r["proof_done_at"])
+    l4 = [r for r in rows if r["level"] >= 4]
+    d["ladder"] = {
+        "ticks": ticks,
+        "counts": {lv: len(ts) for lv, ts in ticks.items()},
+        "l4_programs": len({r["program"] for r in l4}),
+        "l4_units": sum(r["units"] for r in l4),
+        "l4_paragraphs": sum(r["paragraphs"][1] for r in l4),
+        "l4_branches": sum(r["branches"][1] for r in l4),
     }
     if d["proved"] != len(proof_ticks):
         raise SystemExit("refusing to render: a passing case has no proof time")
@@ -241,10 +262,10 @@ PILLS = {
     "runtime": (1036, 70, 1258, 168),
     "jobol": (636, 208, 884, 328),
     "native": (1010, 208, 1258, 310),
-    "evidence": (630, 598, 890, 668),
 }
+LADDER = (528, 553, 1012, 673)  # the evidence ladder under the harness: L1-L4, the harness's own levels
 LOOPS = {  # centre, radius
-    "harness": ((760, 478), 86),
+    "harness": ((760, 466), 84),
     "mutation": ((420, 560), 70),
     "model": ((1134, 470), 74),
 }
@@ -261,19 +282,17 @@ EDGES = [
     ),
     ("runtime", ((1100, 168), (1100, 196), (900, 200), (884, 236)), "linked into every port", (960, 176), "translate"),
     ("jobol", ((884, 262), (930, 262), (960, 262), (1010, 262)), "model (opt-in)", (900, 240), "model"),
-    ("jobol", ((760, 328), (760, 350), (760, 360), (760, 392)), "prove", (770, 356), "prove"),
-    ("harness", ((760, 564), (760, 575), (760, 585), (760, 598)), "", (0, 0), "prove"),
+    ("jobol", ((760, 328), (760, 350), (760, 360), (760, 380)), "prove", (770, 348), "prove"),
     ("native", ((1134, 310), (1134, 340), (1134, 370), (1134, 396)), "", (0, 0), "model"),
-    ("model", ((1073, 512), (1000, 545), (900, 520), (846, 488)), "the same harness", (905, 540), "model"),
-    ("harness", ((690, 530), (620, 590), (540, 600), (486, 590)), "mutate the port", (520, 612), "mutation"),
-    ("mutation", ((474, 515), (560, 500), (620, 498), (673, 494)), "sharper scenarios", (530, 512), "mutation"),
+    ("model", ((1073, 512), (1000, 545), (900, 510), (846, 478)), "the same harness", (905, 530), "model"),
+    ("harness", ((681, 495), (620, 520), (540, 540), (492, 552)), "mutate the port", (556, 540), "mutation"),
+    ("mutation", ((469, 510), (540, 478), (620, 468), (677, 478)), "sharper scenarios", (488, 458), "mutation"),
 ]
 LOOP_STATIONS = {
     "harness": [
         (90, "scenarios + injected faults"),
         (150, "COBOL · GnuCOBOL + CICS / Db2 / LE models"),
         (30, "Java · the port on the JVM + cobolrt"),
-        (270, "compare byte for byte"),
     ],
     "mutation": [(90, "mutate"), (270, "re-prove: killed or survived"), (180, "survivors reviewed")],
     "model": [(90, "rewrite"), (0, "compile"), (270, "prove"), (180, "fix")],
@@ -372,7 +391,52 @@ def static_layer(d, lit: dict[str, str]) -> Image.Image:
         out = LINE if state == "off" else (c if state == "on" else tint(c, 0.7))
         g.rounded_rectangle([x0 * k, y0 * k, x1 * k, y1 * k], 10 * k, fill=fill, outline=out,
                             width=(3 if state == "on" else 2) * k)  # fmt: skip
+    x0, y0, x1, y1 = LADDER
+    state = lit["ladder"]
+    c = C["evidence"]
+    g.rounded_rectangle([x0 * k, y0 * k, x1 * k, y1 * k], 10 * k,
+                        fill=PANEL if state == "off" else tint(c, 0.12),
+                        outline=LINE if state == "off" else (c if state == "on" else tint(c, 0.7)),
+                        width=(3 if state == "on" else 2) * k)  # fmt: skip
     return im.resize((W, H), Image.LANCZOS)
+
+
+RUNGS = [
+    (1, "translated whole, no hole"),
+    (2, "equal on every scenario"),
+    (3, "every live paragraph run"),
+    (4, "every branch outcome run"),
+]
+
+
+def ladder_text(g, d, state, real):
+    """The harness's levels, L1-L4, each rung filling as its cases land on the run's clock; then what L4 ran."""
+    x0, y0, x1, y1 = LADDER
+    on = state != "off"
+    txt(g, (x0 + 12, y0 + 8), "Evidence ladder", f_mb, INK if on else MUTED)
+    txt(g, (x0 + 152, y0 + 11), "cumulative · L5: the mutation loop", f_xs, MUTED)
+    lad = d["ladder"]
+    for i, (lv, name) in enumerate(RUNGS):
+        y = y0 + 38 + i * 16
+        txt(g, (x0 + 12, y), f"L{lv}", f_sb, C["evidence"] if on else MUTED, "lm")
+        txt(g, (x0 + 40, y), name, f_s, INK2 if on else MUTED, "lm")
+        bx0, bx1 = x0 + 232, x1 - 96
+        g.rounded_rectangle([bx0, y - 4, bx1, y + 4], 4, fill=LINE)
+        n = sum(1 for t in lad["ticks"][lv] if t <= real) if on else 0
+        if n and (bx1 - bx0) * n / d["cases"] >= 10:
+            g.rounded_rectangle([bx0, y - 4, bx0 + (bx1 - bx0) * n / d["cases"], y + 4], 4, fill=C["evidence"])
+        if on:
+            extra = f" · {lad['l4_programs']} prog." if lv == 4 and state == "done" else ""
+            txt(g, (bx1 + 8, y), f"{n}/{d['cases']}{extra}", f_sb, INK, "lm")
+    if state == "done":
+        txt(g, (x0 + 12, y1 - 16),
+            f"at L4: {lad['l4_units']:,} scenarios, runs and calls · all {lad['l4_paragraphs']} paragraphs · "
+            f"all {lad['l4_branches']:,} branch paths", f_xs, INK2, "lm")  # fmt: skip
+        secs = dict((s, r) for s, r, _, _ in d["stages"])["prove"]
+        chip = dur(secs)
+        tw = g.textlength(chip, font=f_sb)
+        g.rounded_rectangle([x1 - tw - 22, y0 + 9, x1 - 8, y0 + 27], 6, fill=tint(C["evidence"], 0.35))
+        g.text((x1 - 15, y0 + 18), chip, font=f_sb, fill=INK, anchor="rm")
 
 
 # --- text and live parts (1x, every frame) -------------------------------------------------------------------------
@@ -391,7 +455,6 @@ def pill_text(g, d, key, state, frac, real_in):
         "runtime": "Java runtime (cobolrt)",
         "jobol": "Jobol: deterministic Java",
         "native": "Plain Java",
-        "evidence": "Evidence record",
     }[key]
     n_tr = sum(1 for t in d["tr_ticks"] if t <= real_in) if key == "jobol" and state == "on" else d["cases"]
     lines = {
@@ -413,8 +476,6 @@ def pill_text(g, d, key, state, frac, real_in):
         ],
         "native": [f"{mo['model'].capitalize()} rewrote READACCT",
                    f"{mo['files_written']} classes · {mo['tokens'] // 1000}k tokens"],
-        "evidence": [f"{d['proved']}/{d['cases']} cases equal, every run",
-                     "levels L0–L5 per program"],
     }[key]  # fmt: skip
     ti = INK if state != "off" else MUTED
     txt(g, (x0 + 12, y0 + 10), title, f_mb, ti)
@@ -427,13 +488,12 @@ def pill_text(g, d, key, state, frac, real_in):
         "skeleton": "skeleton",
         "jobol": "translate",
         "native": "model",
-        "evidence": "prove",
     }
     if key in stage_of and state == "done":
         secs = dict((s, r) for s, r, _, _ in d["stages"])[stage_of[key]]
         chip = dur(secs)
         tw = g.textlength(chip, font=f_sb)
-        cy = y0 + 18 if key == "evidence" else y1 - 17  # (the evidence pill is short: its chip sits on the title row)
+        cy = y1 - 17
         g.rounded_rectangle([x1 - tw - 22, cy - 9, x1 - 8, cy + 9], 6, fill=tint(C[key], 0.35))
         g.text((x1 - 15, cy), chip, font=f_sb, fill=INK, anchor="rm")
 
@@ -458,11 +518,12 @@ def loop_text(g, d, key, state, real_in):
         txt(g, (x, y), lbl, f_xs, INK2 if state != "off" else MUTED, anchor)
     m, mo = d["mut"], d["model"]
     if key == "harness":
-        txt(g, (cx, cy - 26), "Equivalence", f_mb, INK if state != "off" else MUTED, "mm")
-        txt(g, (cx, cy - 8), "harness", f_mb, INK if state != "off" else MUTED, "mm")
+        txt(g, (cx, cy - 30), "Equivalence", f_mb, INK if state != "off" else MUTED, "mm")
+        txt(g, (cx, cy - 12), "harness", f_mb, INK if state != "off" else MUTED, "mm")
         if state != "off":
             n = sum(1 for t in d["proof_ticks"] if t <= real_in) if state == "on" else d["proved"]
-            txt(g, (cx, cy + 18), f"{n}/{d['cases']} equal", f_big, col, "mm")
+            txt(g, (cx, cy + 12), f"{n}/{d['cases']} equal", f_big, col, "mm")
+            txt(g, (cx, cy + 34), "byte for byte", f_xs, INK2, "mm")
     elif key == "mutation":
         txt(g, (cx, cy - 22), "Mutation", f_mb, INK if state != "off" else MUTED, "mm")
         txt(g, (cx, cy - 4), "loop", f_mb, INK if state != "off" else MUTED, "mm")
@@ -570,11 +631,11 @@ LIGHTS = {
     "facts": ["facts"],
     "skeleton": ["skeleton"],
     "translate": ["jobol", "translate", "runtime"],
-    "prove": ["harness", "evidence", "prove"],
+    "prove": ["harness", "ladder", "prove"],
     "model": ["native", "model"],
     "mutation": ["mutation"],
 }
-ALL_KEYS = list(PILLS) + list(LOOPS) + ORDER
+ALL_KEYS = [*PILLS, *LOOPS, *ORDER, "ladder"]
 
 
 def lit_state(done: int, active: str | None) -> dict[str, str]:
@@ -617,6 +678,7 @@ def render(d) -> list[Image.Image]:
         estate_text(g, d, appear)
         edge_labels(g, lit)
         real_in = real - starts.get(active, 0) if active else 0
+        ladder_text(g, d, lit["ladder"], real)
         for key in PILLS:
             pill_text(g, d, key, lit[key], frac, real_in)
         for key in LOOPS:
@@ -652,7 +714,7 @@ def clock_bar(g, d, real, total, active, speed, label):
     if done:
         left = f"{dur(total)} of machine time"
         mo = d["model"]
-        right = (f"{d['scan']['total']} files → {d['cases']} cases in Java, {d['proved']} equal, mutation-tested"
+        right = (f"{d['scan']['total']} files → {d['cases']} cases in Java, {d['proved']} equal, {d['ladder']['counts'][4]} at L4, mutation-tested"
                  f"   ·   model rewrite: a recorded run ({mo['issue']})")  # fmt: skip
     elif active is None:
         left, right = "00:00", "the estate, as the engine sorts it"

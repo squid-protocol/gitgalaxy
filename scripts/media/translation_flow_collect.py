@@ -29,6 +29,7 @@ import datetime as dt
 import json
 import os
 import pathlib
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -68,6 +69,41 @@ def port_lines(work: pathlib.Path) -> dict:
             total += 1
             comments += line.lstrip().startswith(("//", "/*", "*"))
     return {"service_java_lines": total, "comment_lines": comments}
+
+
+def ladder(work: pathlib.Path, rows: list[dict]) -> None:
+    """Each case's evidence level L1-L4 from this run's own proof, written into its row:
+    L1 translated whole (no hole), L2 equal on every scenario, L3 every live paragraph run, L4 every branch outcome
+    run -- both net of the case's reviewed infeasible outcomes (tests/equivalence/infeasible_outcomes/, taken out by
+    infeasible_outcomes.adjust, as proof_blockers does). Also the proof units the case ran (scenarios, runs or calls)."""
+    import infeasible_outcomes as io
+
+    stated = io.load()
+    summary = {x["case"]: x for x in json.loads((work / "summary.json").read_text(encoding="utf-8"))}
+    for r in rows:
+        proof = work / r["case"] / "proof"
+        cov_file = next((f for f in (proof / "coverage.json", proof / "cobol" / "coverage.json") if f.is_file()), None)
+        if cov_file is None:
+            raise SystemExit(f"{r['case']}: the proof wrote no coverage.json")
+        cov = json.loads(cov_file.read_text(encoding="utf-8"))
+        par, br = cov["paragraphs"], cov["branches"]
+        uncovered = [*br["uncovered"], *(io.PARAGRAPH_MARK + (u if isinstance(u, str) else u.get("name", ""))
+                                         for u in par["uncovered"])]  # fmt: skip
+        raw = (par["covered"], par["live"], br["covered"], br["total"])
+        net, taken, reached = io.adjust(r["case"], raw, uncovered, stated)
+        md = proof / "report.md"
+        m = re.search(r"proven on ([\d,]+) (\w+)", md.read_text(encoding="utf-8")) if md.is_file() else None
+        if m:
+            units = int(m.group(1).replace(",", ""))
+        else:  # a CALL case counts its calls
+            outs = json.loads((proof / "report.json").read_text(encoding="utf-8"))["outputs"]
+            units = sum(int(v.get("records", 0)) for v in outs.values() if isinstance(v, dict))
+        level = 1 if r["statements"] == r["translated_statements"] and not r["holes"] else 0
+        level = 2 if level == 1 and r["proved"] else level
+        level = 3 if level == 2 and net[0] >= net[1] else level
+        level = 4 if level == 3 and net[2] >= net[3] else level
+        r.update(program=summary[r["case"]].get("program"), level=level, units=units,
+                 paragraphs=[net[0], net[1]], branches=[net[2], net[3]], infeasible=len(taken), refuted=reached)  # fmt: skip
 
 
 def skeleton_facts(project: pathlib.Path) -> dict:
@@ -204,11 +240,15 @@ def main() -> int:
             if rep:
                 rows[-1]["report"] = str(rep.relative_to(work))
                 rows[-1]["proof_done_at"] = round(rep.stat().st_mtime - t0, 1)  # on this stage's clock
+        ladder(work, rows)
         tl["stages"]["det"] = {"seconds": round(t1 - t0, 1), "exit": p.returncode, "jobs": args.jobs, "cases": rows,
                                **port_lines(work)}  # fmt: skip
         save()
         print(f"det: {len(rows)} cases in {t1 - t0:.1f}s, exit {p.returncode}", flush=True)
 
+    if "level" not in tl["stages"]["det"]["cases"][0]:  # (a det stage reused from before the ladder existed)
+        ladder(work, tl["stages"]["det"]["cases"])
+        save()
     if "comment_lines" not in tl["stages"]["det"]:  # (a det stage reused from before the count existed)
         tl["stages"]["det"].update(port_lines(work))
         save()

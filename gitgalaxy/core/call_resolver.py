@@ -1599,7 +1599,7 @@ def _ancestry(parsed_files: list[dict[str, Any]]) -> _Parents:
                 parents.setdefault((group, "^" + own), {}).update(dict.fromkeys(pre))
             held = [cls.get(k, []) for k in ("concern_includes", "concern_prepends")]
             if any(held):
-                for into, mods in zip(hooks.setdefault((group, _key(name, lang)), ({}, {})), held):
+                for into, mods in zip(hooks.setdefault((group, _key(name, lang)), ({}, {})), held, strict=True):
                     into.update(dict.fromkeys(_key(m, lang) for m in mods))
     if hooks:
         _run_included_hooks(parents, hooks)

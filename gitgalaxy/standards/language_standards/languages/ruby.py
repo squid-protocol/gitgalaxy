@@ -47,6 +47,10 @@ _RB_DIR_PREFIX = (
     r"|" + _RB_OWN_DIR + r"[ \t]*\+[ \t]*['\"]/(?=" + _RB_PART + r"(?![ \t]*(?:\+|<<)))"
     r"|\"#\{[ \t]*" + _RB_OWN_DIR + r"[ \t]*\}/(?=" + _RB_PART + r"(?![ \t]*(?:\+|<<))))"
 )
+# #10123: a written path is read only when it IS the path. `#{`, `#$` or `#@` computes it at run time (a plain `#`
+# stays), and a `+` / `<<` / `%` after the closing quote makes the literal only a part of it.
+_RB_LITERAL_PATH = r"((?:[^'\"#]++|#(?![{$@]))++)"
+_RB_NOT_JOINED = r"(?![ \t]*+(?:\+|<<|%))"
 # #10123: `File.join` of the own directory and one or more literals, also inside a one-argument `File.expand_path`.
 # One group holds the whole literal list (`module_path_segments_group`: joined, `..` resolved). The lookahead
 # requires the list to be the rest of the join: a variable segment or `+` would make it only part of the path.
@@ -438,7 +442,11 @@ DEFINITION: dict[str, Any] = {
             + _RB_DIR_PREFIX
             + r"([^'\"\n#]{1,300})['\"]|"
             + _RB_LOAD_CALL
-            + r"(?:['\"]([^'\"]+)['\"]|%[qQwW]\W([^ \t\n\W]+)\W)|"
+            + r"(?:['\"]"
+            + _RB_LITERAL_PATH
+            + r"['\"]|%[qQwW]\W([^ \t\n\W]+)\W)"
+            + _RB_NOT_JOINED
+            + r"|"
             + _RB_MIXIN_CAPTURE
             + r"|"
             + _RB_LOAD_CALL

@@ -48,6 +48,8 @@ _NOT_CALLS = {
     "comparison": "a == helper y",
     "uninitialized": "x = uninitialized helper",
     "words_array": "x = %w{helper y}",
+    "spaced_words_array": "x = %w{ helper y }",
+    "semicolon_literal": "x = %q; helper y;",
     "string": 'x = "a; helper y"',
     "comment": "x = 1 # = helper y",
     "heredoc": "x = <<~TEXT\n    = helper y\n  TEXT",

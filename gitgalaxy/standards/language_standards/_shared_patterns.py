@@ -479,7 +479,8 @@ _RUBY_AFTER_DOT = _RUBY_LINE_GAP + r"(?=[a-z_])(?![a-z_]\w{0,63}[?!]?(?:" + _RUB
 # starts are narrower than at a line start: `%` and `[` are out, so a block body `n % 2` or `h [0]` is no call.
 # `uninitialized` is Crystal's `x = uninitialized Int32`, not a call.
 _RUBY_INNER_COMMAND = (
-    r"(?:(?<=[;{\x01])|(?<=(?<![=<>!~])=)"
+    # a `{` or `;` that delimits a `%w{...}` / `%q;...;` literal opens no statement
+    r"(?:(?<=[;{\x01])(?<!%[{;])(?<!%[wWiIqQxrs][{;])|(?<=(?<![=<>!~])=)"
     + _RUBY_DO_AFTER
     + r")[ \t]*(?!"
     + _RUBY_KEYWORD

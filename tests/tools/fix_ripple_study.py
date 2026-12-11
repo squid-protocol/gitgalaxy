@@ -647,6 +647,15 @@ def cmd_analyze(a: argparse.Namespace) -> int:
     return 0
 
 
+def refuse_shallow(name: str, src: Path) -> None:
+    """A shallow clone's boundary commits look parentless, so the fixes they hold are attributed to no function."""
+    out = subprocess.run(
+        ["git", "-C", str(src), "rev-parse", "--is-shallow-repository"], capture_output=True, check=True, text=True
+    ).stdout.strip()
+    if out != "false":
+        raise SystemExit(f"{name}: {src} is a shallow clone; the counts depend on the full history")
+
+
 def cmd_run(a: argparse.Namespace) -> int:
     manifest = json.loads(Path(a.manifest).read_text(encoding="utf-8"))
     scratch = Path(os.environ.get("TMPDIR", "/tmp")) / "gitgalaxy-scratch" / "claude" / "fix_ripple"
@@ -674,6 +683,7 @@ def cmd_run(a: argparse.Namespace) -> int:
         ).stdout.strip()
         if entry.get("sha") and entry["sha"] != head:
             raise SystemExit(f"{name}: HEAD {head} is not the pinned {entry['sha']}")
+        refuse_shallow(name, src)
         cfg["pins"][name] = head
         lang = entry.get("lang", "c")
         cfg["langs"][name] = lang

@@ -450,3 +450,13 @@ def test_the_fresh_set_is_pinned_and_licence_checked():
     for r in fresh:
         assert re.fullmatch(r"[0-9a-f]{40}", r["sha"] or ""), r["name"]
         assert r["license"], r["name"]
+
+
+def test_a_shallow_clone_is_refused(repo: Path, tmp_path: Path):
+    frs.refuse_shallow("r", repo)
+    (repo / "m.c").write_text("int g(void){return 1;}\n", encoding="utf-8")
+    _git(repo, "add", "m.c")
+    _git(repo, "commit", "-q", "-m", "second")
+    _git(tmp_path, "clone", "-q", "--depth", "1", repo.as_uri(), "shallow")
+    with pytest.raises(SystemExit, match="shallow"):
+        frs.refuse_shallow("r", tmp_path / "shallow")

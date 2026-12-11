@@ -1,5 +1,5 @@
 {
-  "note": "Slices 1-2: C, Go and Java repositories of the study (`lang` per entry, default c). The study's SHAs were in a scratch directory that no longer exists. The `fresh` set is pinned at each default branch's last first-parent commit at or before the study engine commit's date (981e9ec, 2026-11-22T00:02:52Z); `sha` is null elsewhere until pinned. Clone with `--shallow-since=2020-12-01`. Licence is checked per repository when it is pinned (docs/research/third-party-material-policy.md); nothing from these repositories is committed. Clone each into <corpora>/<name>, outside this repository.",
+  "note": "Slices 1-2: C, Go and Java repositories of the study (`lang` per entry, default c). The study's SHAs were in a scratch directory that no longer exists. The `fresh` set is pinned at each default branch's last first-parent commit at or before the study engine commit's date (981e9ec, 2026-11-22T00:02:52Z); `sha` is null elsewhere until pinned. Clone with full history (the tool refuses a shallow clone). Licence is checked per repository when it is pinned (docs/research/third-party-material-policy.md); nothing from these repositories is committed. Clone each into <corpora>/<name>, outside this repository.",
   "engine_sha_of_study": "981e9ec",
   "repos": [
     {

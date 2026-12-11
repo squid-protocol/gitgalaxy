@@ -572,7 +572,7 @@
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
       "c/sqlite/README.md": 0.0,
-      "c/sqlite/lemon.c": 6.275,
+      "c/sqlite/lemon.c": 6.276,
       "c/sqlite/parse.y": 8.938
     },
     "cobol": {
@@ -1172,8 +1172,8 @@
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0.0,
       "cobol/gnucobol_internals/codegen.c": 9.547,
-      "cobol/gnucobol_internals/fileio.c": 7.903,
-      "cobol/gnucobol_internals/numeric.c": 6.365,
+      "cobol/gnucobol_internals/fileio.c": 7.882,
+      "cobol/gnucobol_internals/numeric.c": 6.366,
       "cobol/gnucobol_internals/parser.y": 9.611,
       "cobol/gnucobol_internals/scanner.l": 8.413,
       "cobol/gnucobol_internals/syn_misc.at": 4.14
@@ -3189,7 +3189,7 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": 6.789,
-      "objective-c/worldwideweb/HText.c": 7.587,
+      "objective-c/worldwideweb/HText.c": 7.564,
       "objective-c/worldwideweb/HyperManager.m": 6.634,
       "objective-c/worldwideweb/HyperText.h": 8.12,
       "objective-c/worldwideweb/HyperText.m": 8.143,

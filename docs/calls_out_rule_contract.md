@@ -66,8 +66,9 @@ language: `throw` is one in C++, Java and JavaScript, but go's runtime `throw(".
 and haskell's are functions, so it sits in each keyword language's `_calls_out_ignore`, never in
 the global set (#3645). A contextual keyword is one only where it is read so: the `of` of `for (const x of (e))` and a type-position `readonly (A | B)[]` are no calls, while `of(x)` and `readonly(x)` are (javascript, typescript; #10128). A keyword written as a member name is a call:
 `p.catch(f)`, `module.if(x)`, `$q->unless(1)` (javascript, typescript, python's soft words, zig, php, perl; #3641;
-swift, groovy, lua's `.` and `:`, and the non-reserved words of dart, including its `..` cascade, and of scala; #10126). A
-word the language reserves even after the dot is not (`_NEVER_MEMBER_WORDS`). In javascript and typescript the
+swift, groovy, lua's `.` and `:`, and the non-reserved words of dart, including its `..` cascade, and of scala; #10126;
+ruby and crystal's `.`, `&.` and `::`, and powershell's `.` and `::` in any case, touching the name; #10123). A
+word the language reserves even after the dot is not (`_NEVER_MEMBER_WORDS`), nor is crystal's cast `x.as(T)`. In javascript and typescript the
 `#` of a private name belongs to that member access (`this.#if(a)` calls `if`, receiver `this`), and
 `in`, `instanceof` and the `of` of a `for (x of (y))` head are operators (`of(a)` elsewhere is a call).
 

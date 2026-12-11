@@ -236,7 +236,7 @@ def mine(pool: Path | None, crucible: Path | None, langs: list[str], jobs: int, 
     import tree_sitter_language_pack as pack
 
     roots = _roots(pool, crucible)
-    langs = langs or sorted(miner.EXTRACTORS)
+    langs = langs or sorted(set(miner.EXTRACTORS) - miner.PROFILE_ROUTED)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         roots_file = work / "roots.json"

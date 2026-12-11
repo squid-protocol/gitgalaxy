@@ -33,6 +33,7 @@ from gitgalaxy.core import (
     ruby_endless,
     template_holes,
 )
+from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
 from gitgalaxy.core.call_resolver import (
     BARE_CALL_SKIPS_METHODS,
     C_MACRO_NAMED_SHAPE,
@@ -1459,6 +1460,28 @@ _DECREMENT_OPERATOR_LANGS = frozenset(
 )
 
 _QUALIFIED_CALLS_OUT_SOURCES = frozenset(getattr(p, "pattern", p) for p in QUALIFIED_CALLS_OUT_PATTERNS)
+
+# #10128: `(*fp)(x)` and `(*tp->getattro)(v)` call through a dereferenced pointer. The `(` follows a statement or
+# expression opener; after a name, `*`, `&`, `>` or `,` it declares a function pointer (`void (*fp)(int)`), and so
+# does a parameter list that opens on a type.
+_DEREF_CALL_RE = re.compile(
+    r"(?:[;{}=(!?:|)+\-/%^\[]|&&|(?<![\w$])(?:co_return|return|else))[ \t\r\n]{0,200}"
+    r"(?P<open>\()[ \t\r\n]{0,8}\*{1,3}[ \t]{0,8}"
+    # the receivers of a member, each plain, called (`Py_TYPE(v)->`) or subscripted
+    r"(?:[A-Za-z_]\w{0,127}(?:\([^()\n]{0,100}\)|\[[^\[\]\n]{0,100}\])?[ \t]{0,8}(?:->|\.)[ \t]{0,8}){0,6}"
+    r"(?!this\b)(?P<name>[A-Za-z_]\w{0,127})[ \t\r\n]{0,8}(?P<close>\))"
+    r"(?=[ \t\r\n]{0,200}\((?![ \t\r\n]{0,8}(?:void[ \t]{0,8}\)|(?:const|struct|union|enum|unsigned|int|char|void)\b)))"
+)
+
+
+def _open_deref_calls(text: str) -> tuple[str, set[int]]:
+    """`text` with the parentheses of each `(*name)(` blanked, so it reads as `name (`, and the names' offsets."""
+    chars = list(text)
+    names: set[int] = set()
+    for m in _DEREF_CALL_RE.finditer(text):
+        chars[m.start("open")] = chars[m.start("close")] = " "
+        names.add(m.start("name"))
+    return ("".join(chars), names) if names else (text, names)
 
 
 def _rewrite_for_calls(rules: dict[str, Any], text: str) -> str:
@@ -16163,6 +16186,7 @@ class StructuralExtractor:
                 _CALLS_OUT_GLOBAL_IGNORE - _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS.get(self._call_lang(), frozenset())
             ) | (rules.get("_calls_out_ignore") or frozenset())
         member_kept: set[str] = set()
+        deref_names: set[int] = set()  # #10128: offsets of the names called as `(*name)(`
         # #5699: an Objective-C method header (`- (int)f:(int)a`) is no call match, so its first bare `f(` is a body call
         own_header_seen = self.primary_lang_id == "objective-c" and block.lstrip()[:1] in ("-", "+")
         arrow_header = self._call_lang() in _JS_MODULE_LANGS
@@ -16171,6 +16195,9 @@ class StructuralExtractor:
             safe_block = self._call_scan_shield(block)
             message_receivers = bool(self.languages.get(self.primary_lang_id, {}).get("calls_out_message_receivers"))
             if message_receivers or _is_qualified_calls_out(invocation_pattern):
+                # #10128: before the mask, which blanks the type that tells a declarator from a call
+                if self.languages.get(self.primary_lang_id, {}).get("calls_out_deref_callees"):
+                    safe_block, deref_names = _open_deref_calls(safe_block)
                 # #6454: the same mask as below; same length, so every position stays valid
                 masked_q = rules.get("_calls_out_masked_blocks")
                 if isinstance(masked_q, re.Pattern):
@@ -16338,6 +16365,8 @@ class StructuralExtractor:
                             marked = INIT_LIST_QUALIFIER
                     if conversion:
                         marked = CONVERSION_CALL_QUALIFIER
+                    if callee_pos in deref_names and not qualifier:
+                        marked = VARIABLE_QUALIFIER  # #10128: `(*fp)(` is whatever the pointer holds
                     if marked not in seen:
                         seen.append(marked)
                     if marked == "<expr>" and not is_send:

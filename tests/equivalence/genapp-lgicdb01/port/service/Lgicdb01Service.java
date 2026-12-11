@@ -507,11 +507,11 @@ public class Lgicdb01Service {
         if (d == null) {
             return;
         }
-        Cobol.move(d.getCaData() == null ? "" : d.getCaData(), Field.alphanumeric(s, base + 9, 90, false), CS);
+        Cobol.move(d.getCommaData() == null ? "" : d.getCommaData(), Field.alphanumeric(s, base + 0, 90, false), CS);
     }
 
     private void fill_LgstsqDfhcommarea(LgstsqDfhcommarea d, Storage s, int base) {
-        d.setCaData(Cobol.text(Field.alphanumeric(s, base + 9, 90, false), CS));
+        d.setCommaData(Cobol.text(Field.alphanumeric(s, base + 0, 90, false), CS));
     }
 
     private LgstsqDfhcommarea out_LgstsqDfhcommarea(Storage s, int base) {
@@ -698,10 +698,6 @@ public class Lgicdb01Service {
                 in_Lgicdb01Dfhcommarea(x, s_DFHCOMMAREA, 0);
                 caBack = () -> fill_Lgicdb01Dfhcommarea(x, s_DFHCOMMAREA, 0);
                 calen = cx(task, 32500);
-            } else if (ca instanceof LgstsqDfhcommarea x) {
-                in_LgstsqDfhcommarea(x, s_DFHCOMMAREA, 0);
-                caBack = () -> fill_LgstsqDfhcommarea(x, s_DFHCOMMAREA, 0);
-                calen = cx(task, 99);
             }
             s_DFHCOMMAREA.beyond = null;
             if (ca instanceof byte[] cb0) {
@@ -974,7 +970,7 @@ public class Lgicdb01Service {
         // MOVE WS-TIME TO EM-TIME
         Cobol.move(f10_WS_TIME, f15_EM_TIME, CS);
         // EXEC CICS LINK PROGRAM('LGSTSQ') COMMAREA(ERROR-MSG) LENGTH(LENGTH OF ERROR-MSG) END-EXEC
-        Storage cw8 = Cobol.commarea(f12_ERROR_MSG, 99);
+        Storage cw8 = Cobol.commarea(f12_ERROR_MSG, 90);
         LgstsqDfhcommarea ca7 = out_LgstsqDfhcommarea(cw8, 0);
         String lr6 = task.link("LGSTSQ".strip(), ca7, BigDecimal.valueOf(71).intValue(), cw8.bytes);
         if ("NORMAL".equals(lr6)) {

@@ -13,7 +13,7 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START, SMALL
 
-from .._shared_patterns import CALLS_OUT_UNSUPPORTED, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+from .._shared_patterns import CALLS_OUT_OCAML, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
 
 # A value name starts with a lowercase letter or `_` (a capital is a constructor or module); `'` may continue it.
 _VALUE = r"[" + SMALL + r"][" + ID_CONTINUE + r"']*"
@@ -45,12 +45,13 @@ DEFINITION: dict[str, Any] = {
     # OCaml module names are capitalized (`Cmdliner_cmd`) while files on disk are lowercase (`cmdliner_cmd.ml` + `.mli`).
     # A `.ml`/`.mli` pair is one module; prefer `.ml` when both exist. Dotted `open Mod.Sub` resolves `Mod`.
     "case_insensitive_imports": True,
+    "module_level_unit": True,
     "import_target_langs": frozenset({"ocaml"}),
     "import_preferred_ext": ".ml",
     "import_module_first_segment": True,
     "rules": {
-        # A call-graph extractor is not built yet (#6572 sibling): declare it unsupported rather than guess.
-        "calls_out": CALLS_OUT_UNSUPPORTED,
+        # #10702: application by juxtaposition, `|>` and `@@`.
+        "calls_out": CALLS_OUT_OCAML,
         # A keyword, `->` or `|` inside a string literal is not a decision.
         "_scope_filters": {"branch": "outside_literals"},
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---

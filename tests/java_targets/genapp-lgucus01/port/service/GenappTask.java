@@ -101,7 +101,7 @@ final class GenappTask {
         Storage area = new Storage(LOG_AREA);
         System.arraycopy(message, 0, area.bytes, 0, Math.min(message.length, LOG_AREA));
         LgstsqDfhcommarea dto = new LgstsqDfhcommarea();
-        dto.setCaData(Cobol.text(Field.alphanumeric(area, 9, QUOTED, false), cs));
+        dto.setCommaData(Cobol.text(Field.alphanumeric(area, 0, QUOTED, false), cs));  // COMMA-DATA: LGSTSQ's first 90 bytes
         link(ERROR_LOG, dto, length, area, a -> { });
     }
 

@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 154, "types_public": 117, "members": 1389, "members_public": 888, "members_internal": 501},
+  "summary": {"types": 155, "types_public": 117, "members": 1392, "members_public": 888, "members_internal": 504},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "generated", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -802,6 +802,7 @@
       {"id": "cobolrt.Cobol.compareText(String,String,Charset)", "kind": "method", "static": true, "returns": "int", "visibility": "public", "evidence": ["emitter"]},
       {"id": "cobolrt.Cobol.compareText(String,String,Charset,Sort.Collating)", "kind": "method", "static": true, "returns": "int", "visibility": "public", "evidence": ["emitter", "runtime"]},
       {"id": "cobolrt.Cobol.counterNum(Field,Charset)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "internal", "evidence": ["runtime"]},
+      {"id": "cobolrt.Cobol.decoded(Field,Charset)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.Cobol.displayText(Field,Charset)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter", "generated", "model-port", "harness"]},
       {"id": "cobolrt.Cobol.divide(BigDecimal,BigDecimal)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "generated", "model-port", "harness", "runtime"]},
       {"id": "cobolrt.Cobol.divide(BigDecimal,Dc)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "generated", "model-port", "harness", "runtime"]},
@@ -854,6 +855,7 @@
       {"id": "cobolrt.Cobol.swapZosComp5(boolean)", "kind": "method", "static": true, "returns": "boolean", "visibility": "public", "evidence": ["emitter", "generated", "harness", "runtime"]},
       {"id": "cobolrt.Cobol.text(Field,Charset)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "generated", "model-port", "harness", "runtime"]},
       {"id": "cobolrt.Cobol.unstring(Field,Field,Field,List,Charset,Into...)", "kind": "method", "static": true, "returns": "boolean", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "generated"]},
+      {"id": "cobolrt.Cobol.valid(BigDecimal,String)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "internal", "evidence": []},
       {"id": "cobolrt.Cobol.zoned(BigDecimal,int,int,boolean,boolean,Charset)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "generated", "model-port", "harness"]}
     ]},
     {"id": "cobolrt.Cobol.Clause", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/Cobol.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["emitter-dynamic", "generated", "model-port", "signature", "harness"], "members": [
@@ -894,6 +896,9 @@
       {"id": "cobolrt.Cobol.StringPart.delimited(String,String,Charset)", "kind": "method", "static": true, "returns": "cobolrt.Cobol.StringPart", "visibility": "public", "evidence": ["det-port", "generated", "model-port", "harness"]},
       {"id": "cobolrt.Cobol.StringPart.size(Field)", "kind": "method", "static": true, "returns": "cobolrt.Cobol.StringPart", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "generated", "model-port", "harness"]},
       {"id": "cobolrt.Cobol.StringPart.size(String,Charset)", "kind": "method", "static": true, "returns": "cobolrt.Cobol.StringPart", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "generated", "model-port", "harness"]}
+    ]},
+    {"id": "cobolrt.CobolDataException", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/CobolDataException.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": ["RuntimeException"], "visibility": "internal", "evidence": ["runtime"], "members": [
+      {"id": "cobolrt.CobolDataException.<init>(String)", "kind": "constructor", "visibility": "internal", "evidence": ["runtime"]}
     ]},
     {"id": "cobolrt.CobolProfile", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/CobolProfile.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "generated", "signature", "harness", "runtime"], "members": [
       {"id": "cobolrt.CobolProfile.<init>(TruncMode,NumprocMode,ArithMode,boolean,boolean,boolean,String)", "kind": "constructor", "visibility": "public", "evidence": ["det-port"]},

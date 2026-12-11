@@ -1,5 +1,7 @@
 # Target: CBSA INQCUST, written by hand
 
+[GitGalaxy](../../../README.md) / [tests](../../README.md) / [java_targets](../README.md) / **cbsa-inqcust**
+
 The Java we would like the translator to produce for INQCUST. It is proved against the same equivalence case as the
 rule-based port (`tests/equivalence/cbsa-inqcust`): 30 scenarios, and the same 30 again through the REST facade.
 
@@ -27,8 +29,10 @@ rule-based port (`tests/equivalence/cbsa-inqcust`): 30 scenarios, and the same 3
 
 ## Prove it
 
-Take a det port of the case (for its `cobolrt/` and the ABNDPROC files), drop `service/InqcustService*`, lay these
-files over it, then:
+1. Take a det port of the case (for its `cobolrt/` and the ABNDPROC files):
+   `python3 tests/tools/det_port.py run cbsa-inqcust --work W --style structured --typed --groups --idiomatic`.
+2. Copy `W/cbsa-inqcust/port` and drop `service/InqcustService*` from the copy.
+3. Lay `port/` from here over the copy, then run:
 
 ```
 python3 tests/tools/equivalence.py run cbsa-inqcust --port <that dir>

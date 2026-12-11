@@ -211,7 +211,9 @@ def test_goto_into_a_path_that_ends_the_task(tmp_path: Path, jumps: None) -> Non
 def test_ending_path_through_a_perform_end_is_refused(tmp_path: Path, jumps: None) -> None:
     """ERROR-OUT's GO TO back to WORK-PARA falls off WORK-PARA, the end of a PERFORM: no ending path (nor a skip),
     so the dispatcher stays."""
-    src = _cobol(WS, ENDING.replace("ADD 2 TO WS-X\n           GO TO ENDIT", "ADD 2 TO WS-X\n           GO TO WORK-PARA"))
+    src = _cobol(
+        WS, ENDING.replace("ADD 2 TO WS-X\n           GO TO ENDIT", "ADD 2 TO WS-X\n           GO TO WORK-PARA")
+    )
     assert "GO TO WORK-PARA" in src
     proc, records = _parsed(tmp_path, src)
     assert P.structurable(proc, records) is False

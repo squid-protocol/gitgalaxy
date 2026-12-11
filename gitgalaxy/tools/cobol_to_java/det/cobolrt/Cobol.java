@@ -1361,6 +1361,7 @@ public final class Cobol {
      * nibble below A; zoned: an overpunch that is no sign). Arithmetic reads any valid sign, so this is looser than the
      * class test. A use of the null raises {@link CobolDataException} ({@link #valid}).
      */
+    // [rule RT-CBL-DATA-EXCEPTION]
     public static BigDecimal decoded(Field f, Charset cs) {
         byte[] d = f.st.bytes;
         switch (f.kind) {

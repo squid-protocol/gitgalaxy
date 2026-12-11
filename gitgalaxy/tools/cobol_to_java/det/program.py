@@ -595,7 +595,11 @@ def structurable(proc: S.Procedure, records: list | None = None) -> bool:
         for s in S.walk(p.body):
             if s.kind == "GOTO":
                 t = s.data.get("targets") or []
-                if s.data.get("depending") is None and len(t) == 1 and (i, index.get(t[0], -1)) in returns | skips | endings:
+                if (
+                    s.data.get("depending") is None
+                    and len(t) == 1
+                    and (i, index.get(t[0], -1)) in returns | skips | endings
+                ):
                     continue
                 if s.data.get("depending") is not None or len(t) != 1 or t[0] not in terminal:
                     return False

@@ -1,5 +1,7 @@
 # Target: CardDemo READACCT (CBACT01C), written by hand
 
+[GitGalaxy](../../../README.md) / [tests](../../README.md) / [java_targets](../README.md) / **carddemo-readacct**
+
 The Java we would like the translator to produce for the batch job READACCT, step STEP05: CBACT01C reads the account
 master (a KSDS) in key order, lists each account on SYSOUT and writes three extracts. It is proved against the same
 equivalence case as the rule-based port (`tests/equivalence/carddemo-readacct`). The case has a main run (51
@@ -25,7 +27,7 @@ arithmetic needs the TRUNC / NUMPROC switches.
 
 ## Against the det port (P2, `GITGALAXY_DET_PROTO=variants,jumps`, proto/java-like-skips)
 
-Measured with `tests/tools/java_likeness_score.code_markers`, the same code as the INQCUST table. The det side is
+Measured with `code_markers` in `tests/tools/java_likeness_score.py`, the same code as the INQCUST table. The det side is
 the port's `service/Cbact01cService*.java`; the target side is all seven files.
 
 | | det port | target |

@@ -5,19 +5,19 @@
  "case": "asynccc-getaddr",
  "entry": {
   "program": "GETADDR",
-  "commit": "600dfbb8ab56d735a1598d493844e4942d70e49e+uncommitted",
-  "date": "2026-12-10",
+  "commit": "168a4083b16bbb12ac1aa8c41721e54026336a6e",
+  "date": "2026-12-11",
   "mode": "fast",
   "seed": 0,
-  "mutants": 223,
+  "mutants": 182,
   "out_of_scope": 6,
-  "chosen": 223,
+  "chosen": 182,
   "coverage": "proven on 6 scenarios, covering 1/1 paragraphs and 2/2 branches",
   "counts": {
-   "killed": 56,
+   "killed": 54,
    "timeout": 0,
-   "survived": 164,
-   "stillborn": 3,
+   "survived": 127,
+   "stillborn": 1,
    "error": 0,
    "pending": 0
   },
@@ -39,7 +39,6 @@
    "40e3fc5d32",
    "422a296445",
    "43665b4bc6",
-   "4c219a5c77",
    "4cad09a1f9",
    "4e5be946ca",
    "4efc91a7b7",
@@ -76,44 +75,25 @@
    "ddf55be7c1",
    "df3226d0b6",
    "efece980a7",
-   "f271c3f6e2",
-   "fdab4bf2a7"
+   "f271c3f6e2"
   ],
   "stillborn": [
-   "1e4bf235fa",
-   "c3a1e49191",
-   "fab55cddbd"
+   "c3a1e49191"
   ],
   "survived": [
    {
     "id": "fdcd7bf4e7",
     "op": "LIT",
     "file": "service/GetaddrService.java",
-    "line": 33,
+    "line": 48,
     "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
     "after": "public static final String COBOLRT_VERSION = \"X.1.0\";"
-   },
-   {
-    "id": "c2bd842b97",
-    "op": "CON",
-    "file": "service/GetaddrService.java",
-    "line": 34,
-    "before": "private static final int GOTO = 1 << 20;",
-    "after": "private static final int GOTO = 2 << 20;"
-   },
-   {
-    "id": "7f8687dcd6",
-    "op": "CON",
-    "file": "service/GetaddrService.java",
-    "line": 34,
-    "before": "private static final int GOTO = 1 << 20;",
-    "after": "private static final int GOTO = 1 << 21;"
    },
    {
     "id": "034dbd0154",
     "op": "LIT",
     "file": "service/GetaddrService.java",
-    "line": 35,
+    "line": 49,
     "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
     "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);"
    },
@@ -121,7 +101,7 @@
     "id": "8f5d986def",
     "op": "LIT",
     "file": "service/GetaddrService.java",
-    "line": 38,
+    "line": 52,
     "before": "\"ICAgIA==\"));",
     "after": "\"XCAgIA==\"));"
    },
@@ -129,7 +109,7 @@
     "id": "79c22e9884",
     "op": "LIT",
     "file": "service/GetaddrService.java",
-    "line": 40,
+    "line": 54,
     "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
     "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));"
    },
@@ -137,7 +117,7 @@
     "id": "e5d69bf3f2",
     "op": "LIT",
     "file": "service/GetaddrService.java",
-    "line": 42,
+    "line": 56,
     "before": "\"SU5QVVRDT05UQUlORVIgIEdFVEFERFJDT05UQUlORVJHRVRQT1NUQ09ERSAgICAg\"));",
     "after": "\"XU5QVVRDT05UQUlORVIgIEdFVEFERFJDT05UQUlORVJHRVRQT1NUQ09ERSAgICAg\"));"
    },
@@ -145,7 +125,7 @@
     "id": "3c7455d0b3",
     "op": "LIT",
     "file": "service/GetaddrService.java",
-    "line": 44,
+    "line": 58,
     "before": "\"R0VUQUREUiA=\"));",
     "after": "\"X0VUQUREUiA=\"));"
    },
@@ -153,7 +133,7 @@
     "id": "da4d77df00",
     "op": "LIT",
     "file": "service/GetaddrService.java",
-    "line": 46,
+    "line": 60,
     "before": "\"AAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
     "after": "\"XAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));"
    },
@@ -161,7 +141,7 @@
     "id": "401efeb623",
     "op": "LIT",
     "file": "service/GetaddrService.java",
-    "line": 48,
+    "line": 62,
     "before": "\"AAA=\"));",
     "after": "\"XAA=\"));"
    },
@@ -169,7 +149,7 @@
     "id": "25b38fc89c",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 57,
+    "line": 72,
     "before": "private final Field f4_CUSTOMER_ADDRESS = Field.alphanumeric(s_RETURN_DATA, 0, 80, false);",
     "after": "private final Field f4_CUSTOMER_ADDRESS = Field.alphanumeric(s_RETURN_DATA, 0, 81, false);"
    },
@@ -177,7 +157,7 @@
     "id": "60745c2cb2",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 59,
+    "line": 74,
     "before": "private final Field f15_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
     "after": "private final Field f15_EIBTIME = Field.packed(s_DFHEIBLK, 1, 7, 0, true);"
    },
@@ -185,7 +165,7 @@
     "id": "4b62cecc84",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 59,
+    "line": 74,
     "before": "private final Field f15_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
     "after": "private final Field f15_EIBTIME = Field.packed(s_DFHEIBLK, 0, 8, 0, true);"
    },
@@ -193,7 +173,7 @@
     "id": "35496d8f6b",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 59,
+    "line": 74,
     "before": "private final Field f15_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
     "after": "private final Field f15_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 1, true);"
    },
@@ -201,7 +181,7 @@
     "id": "f7c09e8056",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 60,
+    "line": 75,
     "before": "private final Field f16_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
     "after": "private final Field f16_EIBDATE = Field.packed(s_DFHEIBLK, 5, 7, 0, true);"
    },
@@ -209,7 +189,7 @@
     "id": "97debacb60",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 60,
+    "line": 75,
     "before": "private final Field f16_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
     "after": "private final Field f16_EIBDATE = Field.packed(s_DFHEIBLK, 4, 8, 0, true);"
    },
@@ -217,7 +197,7 @@
     "id": "64a39e5a56",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 60,
+    "line": 75,
     "before": "private final Field f16_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
     "after": "private final Field f16_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 1, true);"
    },
@@ -225,7 +205,7 @@
     "id": "6529570247",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 61,
+    "line": 76,
     "before": "private final Field f17_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
     "after": "private final Field f17_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 9, 4, false);"
    },
@@ -233,7 +213,7 @@
     "id": "53d01d1087",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 61,
+    "line": 76,
     "before": "private final Field f17_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
     "after": "private final Field f17_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 5, false);"
    },
@@ -241,7 +221,7 @@
     "id": "6a70d6133e",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 62,
+    "line": 77,
     "before": "private final Field f18_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
     "after": "private final Field f18_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);"
    },
@@ -249,7 +229,7 @@
     "id": "d6696d2a02",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 62,
+    "line": 77,
     "before": "private final Field f18_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
     "after": "private final Field f18_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 8, 0, true);"
    },
@@ -257,7 +237,7 @@
     "id": "1f4e31eb04",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 62,
+    "line": 77,
     "before": "private final Field f18_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
     "after": "private final Field f18_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 1, true);"
    },
@@ -265,7 +245,7 @@
     "id": "64229a2cae",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 63,
+    "line": 78,
     "before": "private final Field f19_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
     "after": "private final Field f19_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 17, 4, false);"
    },
@@ -273,7 +253,7 @@
     "id": "80c9b9b3a6",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 63,
+    "line": 78,
     "before": "private final Field f19_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
     "after": "private final Field f19_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 5, false);"
    },
@@ -281,7 +261,7 @@
     "id": "768e8d40dd",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 64,
+    "line": 79,
     "before": "private final Field f22_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
     "after": "private final Field f22_EIBCALEN = Field.binary(s_DFHEIBLK, 25, 4, 0, true, false);"
    },
@@ -289,7 +269,7 @@
     "id": "5e933b7bf8",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 64,
+    "line": 79,
     "before": "private final Field f22_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
     "after": "private final Field f22_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);"
    },
@@ -297,7 +277,7 @@
     "id": "47be9529af",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 64,
+    "line": 79,
     "before": "private final Field f22_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
     "after": "private final Field f22_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);"
    },
@@ -305,7 +285,7 @@
     "id": "e4c2cf1787",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 65,
+    "line": 80,
     "before": "private final Field f43_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
     "after": "private final Field f43_EIBRESP = Field.binary(s_DFHEIBLK, 77, 8, 0, true, false);"
    },
@@ -313,7 +293,7 @@
     "id": "24450db7f5",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 65,
+    "line": 80,
     "before": "private final Field f43_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
     "after": "private final Field f43_EIBRESP = Field.binary(s_DFHEIBLK, 76, 9, 0, true, false);"
    },
@@ -321,7 +301,7 @@
     "id": "caf5320376",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 65,
+    "line": 80,
     "before": "private final Field f43_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
     "after": "private final Field f43_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 1, true, false);"
    },
@@ -329,7 +309,7 @@
     "id": "599ff125e9",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 66,
+    "line": 81,
     "before": "private final Field f44_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
     "after": "private final Field f44_EIBRESP2 = Field.binary(s_DFHEIBLK, 81, 8, 0, true, false);"
    },
@@ -337,7 +317,7 @@
     "id": "3b27de4063",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 66,
+    "line": 81,
     "before": "private final Field f44_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
     "after": "private final Field f44_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 9, 0, true, false);"
    },
@@ -345,7 +325,7 @@
     "id": "69cc99150f",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 66,
+    "line": 81,
     "before": "private final Field f44_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
     "after": "private final Field f44_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 1, true, false);"
    },
@@ -353,7 +333,7 @@
     "id": "79a08a8dfe",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 67,
+    "line": 82,
     "before": "private final Field f46_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
     "after": "private final Field f46_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);"
    },
@@ -361,7 +341,7 @@
     "id": "56f4082506",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 67,
+    "line": 82,
     "before": "private final Field f46_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
     "after": "private final Field f46_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);"
    },
@@ -369,7 +349,7 @@
     "id": "6c44a3e9ce",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 67,
+    "line": 82,
     "before": "private final Field f46_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
     "after": "private final Field f46_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);"
    },
@@ -377,7 +357,7 @@
     "id": "6fcc30713d",
     "op": "LIT",
     "file": "service/GetaddrService.java",
-    "line": 88,
+    "line": 103,
     "before": "java.util.Map.entry(\"MAINLINE\", 0)",
     "after": "java.util.Map.entry(\"XAINLINE\", 0)"
    },
@@ -385,7 +365,7 @@
     "id": "4ff9c93240",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 88,
+    "line": 103,
     "before": "java.util.Map.entry(\"MAINLINE\", 0)",
     "after": "java.util.Map.entry(\"MAINLINE\", 1)"
    },
@@ -393,7 +373,7 @@
     "id": "fc8f404d35",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 107,
+    "line": 122,
     "before": "System.arraycopy(IMAGE_s_ACCOUNT_NUMBER_IN, 0, s_ACCOUNT_NUMBER_IN.bytes, 0, IMAGE_s_ACCOUNT_NUMBER_IN.length);",
     "after": "/* System.arraycopy(IMAGE_s_ACCOUNT_NUMBER_IN, 0, s_ACCOUNT_NUMBER_IN.bytes, 0, IMAGE_s_ACCOUNT_NUMBER_IN.length); */"
    },
@@ -401,7 +381,7 @@
     "id": "faa2e7f8f6",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 108,
+    "line": 123,
     "before": "System.arraycopy(IMAGE_s_RETURN_DATA, 0, s_RETURN_DATA.bytes, 0, IMAGE_s_RETURN_DATA.length);",
     "after": "/* System.arraycopy(IMAGE_s_RETURN_DATA, 0, s_RETURN_DATA.bytes, 0, IMAGE_s_RETURN_DATA.length); */"
    },
@@ -409,7 +389,7 @@
     "id": "ec0e012391",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 109,
+    "line": 124,
     "before": "System.arraycopy(IMAGE_s_CONTAINER_NAMES, 0, s_CONTAINER_NAMES.bytes, 0, IMAGE_s_CONTAINER_NAMES.length);",
     "after": "/* System.arraycopy(IMAGE_s_CONTAINER_NAMES, 0, s_CONTAINER_NAMES.bytes, 0, IMAGE_s_CONTAINER_NAMES.length); */"
    },
@@ -417,7 +397,7 @@
     "id": "2926d29b73",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 110,
+    "line": 125,
     "before": "System.arraycopy(IMAGE_s_PROG_NAMES, 0, s_PROG_NAMES.bytes, 0, IMAGE_s_PROG_NAMES.length);",
     "after": "/* System.arraycopy(IMAGE_s_PROG_NAMES, 0, s_PROG_NAMES.bytes, 0, IMAGE_s_PROG_NAMES.length); */"
    },
@@ -425,7 +405,7 @@
     "id": "af8109f56f",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 111,
+    "line": 126,
     "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
     "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */"
    },
@@ -433,7 +413,7 @@
     "id": "3fe089ec25",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 112,
+    "line": 127,
     "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
     "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */"
    },
@@ -441,7 +421,7 @@
     "id": "48a8a8d47f",
     "op": "LIT",
     "file": "service/GetaddrService.java",
-    "line": 116,
+    "line": 131,
     "before": "f11_GET_ADDR = \"GETADDR \";",
     "after": "f11_GET_ADDR = \"XETADDR \";"
    },
@@ -449,7 +429,7 @@
     "id": "1cc4d3fecb",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 117,
+    "line": 132,
     "before": "f12_COMMAND_RESP = 0L;",
     "after": "/* f12_COMMAND_RESP = 0L; */"
    },
@@ -457,63 +437,15 @@
     "id": "07fc8877d6",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 118,
+    "line": 133,
     "before": "f13_COMMAND_RESP2 = 0L;",
     "after": "/* f13_COMMAND_RESP2 = 0L; */"
-   },
-   {
-    "id": "c2147d4274",
-    "op": "DEL",
-    "file": "service/GetaddrService.java",
-    "line": 124,
-    "before": "initialState();",
-    "after": "/* initialState(); */"
-   },
-   {
-    "id": "43405a24db",
-    "op": "DEL",
-    "file": "service/GetaddrService.java",
-    "line": 125,
-    "before": "performDepth = 0;",
-    "after": "/* performDepth = 0; */"
-   },
-   {
-    "id": "414b98a96c",
-    "op": "CON",
-    "file": "service/GetaddrService.java",
-    "line": 125,
-    "before": "performDepth = 0;",
-    "after": "performDepth = 1;"
-   },
-   {
-    "id": "5c3ed245cd",
-    "op": "DEL",
-    "file": "service/GetaddrService.java",
-    "line": 127,
-    "before": "perform(0, 0);",
-    "after": "/* perform(0, 0); */"
-   },
-   {
-    "id": "d7a59dd86a",
-    "op": "CON",
-    "file": "service/GetaddrService.java",
-    "line": 127,
-    "before": "perform(0, 0);",
-    "after": "perform(1, 0);"
-   },
-   {
-    "id": "53f77f14b1",
-    "op": "CON",
-    "file": "service/GetaddrService.java",
-    "line": 127,
-    "before": "perform(0, 0);",
-    "after": "perform(0, 1);"
    },
    {
     "id": "eb3a62ee17",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 140,
+    "line": 155,
     "before": "caBack = () -> { };",
     "after": "/* caBack = () -> { }; */"
    },
@@ -521,7 +453,7 @@
     "id": "06ace7d744",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 141,
+    "line": 156,
     "before": "handlers.clear();",
     "after": "/* handlers.clear(); */"
    },
@@ -529,7 +461,7 @@
     "id": "0aa71909cf",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 142,
+    "line": 157,
     "before": "heldKey.clear();",
     "after": "/* heldKey.clear(); */"
    },
@@ -537,7 +469,7 @@
     "id": "ca981b63e6",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 144,
+    "line": 159,
     "before": "Cobol.move(task.transid(), f17_EIBTRNID, CS);",
     "after": "/* Cobol.move(task.transid(), f17_EIBTRNID, CS); */"
    },
@@ -545,7 +477,7 @@
     "id": "2a7f5fd908",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 146,
+    "line": 161,
     "before": "Cobol.store(f18_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
     "after": "/* Cobol.store(f18_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */"
    },
@@ -553,7 +485,7 @@
     "id": "9d7a3bf62d",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 148,
+    "line": 163,
     "before": "Cobol.store(f16_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "/* Cobol.store(f16_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS); */"
    },
@@ -561,7 +493,7 @@
     "id": "e8afdb3253",
     "op": "AOR",
     "file": "service/GetaddrService.java",
-    "line": 148,
+    "line": 163,
     "before": "Cobol.store(f16_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f16_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -569,7 +501,7 @@
     "id": "75130db322",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 148,
+    "line": 163,
     "before": "Cobol.store(f16_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f16_EIBDATE, BigDecimal.valueOf((now.getYear() - 1901) * 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -577,7 +509,7 @@
     "id": "99ed8aa2ff",
     "op": "AOR",
     "file": "service/GetaddrService.java",
-    "line": 148,
+    "line": 163,
     "before": "Cobol.store(f16_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f16_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -585,7 +517,7 @@
     "id": "b5a01ed562",
     "op": "AOR",
     "file": "service/GetaddrService.java",
-    "line": 148,
+    "line": 163,
     "before": "Cobol.store(f16_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f16_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);"
    },
@@ -593,7 +525,7 @@
     "id": "c1414a4a24",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 149,
+    "line": 164,
     "before": "Cobol.store(f15_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "/* Cobol.store(f15_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS); */"
    },
@@ -601,7 +533,7 @@
     "id": "a9b8d1f382",
     "op": "AOR",
     "file": "service/GetaddrService.java",
-    "line": 149,
+    "line": 164,
     "before": "Cobol.store(f15_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f15_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);"
    },
@@ -609,7 +541,7 @@
     "id": "219498aa4a",
     "op": "AOR",
     "file": "service/GetaddrService.java",
-    "line": 149,
+    "line": 164,
     "before": "Cobol.store(f15_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f15_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);"
    },
@@ -617,7 +549,7 @@
     "id": "9dad8fd5dc",
     "op": "AOR",
     "file": "service/GetaddrService.java",
-    "line": 149,
+    "line": 164,
     "before": "Cobol.store(f15_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f15_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);"
    },
@@ -625,7 +557,7 @@
     "id": "98c592934b",
     "op": "AOR",
     "file": "service/GetaddrService.java",
-    "line": 149,
+    "line": 164,
     "before": "Cobol.store(f15_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f15_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);"
    },
@@ -633,7 +565,7 @@
     "id": "3b919ec42d",
     "op": "ROR",
     "file": "service/GetaddrService.java",
-    "line": 150,
+    "line": 165,
     "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
     "after": "switch (task.aid() != null ? \"\" : task.aid()) {"
    },
@@ -641,7 +573,7 @@
     "id": "a363dcc2e7",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 154,
+    "line": 169,
     "before": "int calen = 0;",
     "after": "int calen = 1;"
    },
@@ -649,7 +581,7 @@
     "id": "1211fd7f67",
     "op": "NEG",
     "file": "service/GetaddrService.java",
-    "line": 155,
+    "line": 170,
     "before": "if (ca instanceof AsyncpntAccountNumberIn) {",
     "after": "if (!(ca instanceof AsyncpntAccountNumberIn)) {"
    },
@@ -657,7 +589,7 @@
     "id": "42aa8a68d5",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 156,
+    "line": 171,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "/* calen = DetCics.eibCalen(task, 4); */"
    },
@@ -665,7 +597,7 @@
     "id": "5447bca7a6",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 156,
+    "line": 171,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "calen = DetCics.eibCalen(task, 5);"
    },
@@ -673,7 +605,7 @@
     "id": "64a91d81b0",
     "op": "NEG",
     "file": "service/GetaddrService.java",
-    "line": 157,
+    "line": 172,
     "before": "} else if (ca instanceof AsyncpntCreditCheckResult) {",
     "after": "} else if (!(ca instanceof AsyncpntCreditCheckResult)) {"
    },
@@ -681,7 +613,7 @@
     "id": "97df24e993",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 158,
+    "line": 173,
     "before": "calen = DetCics.eibCalen(task, 3);",
     "after": "/* calen = DetCics.eibCalen(task, 3); */"
    },
@@ -689,7 +621,7 @@
     "id": "7536adc2c6",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 158,
+    "line": 173,
     "before": "calen = DetCics.eibCalen(task, 3);",
     "after": "calen = DetCics.eibCalen(task, 4);"
    },
@@ -697,7 +629,7 @@
     "id": "d849d4504d",
     "op": "NEG",
     "file": "service/GetaddrService.java",
-    "line": 159,
+    "line": 174,
     "before": "} else if (ca instanceof AsyncpntCustomerAddress) {",
     "after": "} else if (!(ca instanceof AsyncpntCustomerAddress)) {"
    },
@@ -705,7 +637,7 @@
     "id": "472e7fa1d0",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 160,
+    "line": 175,
     "before": "calen = DetCics.eibCalen(task, 80);",
     "after": "/* calen = DetCics.eibCalen(task, 80); */"
    },
@@ -713,7 +645,7 @@
     "id": "efaa287e5d",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 160,
+    "line": 175,
     "before": "calen = DetCics.eibCalen(task, 80);",
     "after": "calen = DetCics.eibCalen(task, 81);"
    },
@@ -721,7 +653,7 @@
     "id": "4bea7fa2fe",
     "op": "NEG",
     "file": "service/GetaddrService.java",
-    "line": 161,
+    "line": 176,
     "before": "} else if (ca instanceof AsyncpntCustomerImportance) {",
     "after": "} else if (!(ca instanceof AsyncpntCustomerImportance)) {"
    },
@@ -729,7 +661,7 @@
     "id": "f78dfe98f3",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 162,
+    "line": 177,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -737,7 +669,7 @@
     "id": "aa191ad81e",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 162,
+    "line": 177,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -745,7 +677,7 @@
     "id": "2b03b1cd0f",
     "op": "NEG",
     "file": "service/GetaddrService.java",
-    "line": 163,
+    "line": 178,
     "before": "} else if (ca instanceof AsyncpntCustomerName) {",
     "after": "} else if (!(ca instanceof AsyncpntCustomerName)) {"
    },
@@ -753,7 +685,7 @@
     "id": "5d53f3acfb",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 164,
+    "line": 179,
     "before": "calen = DetCics.eibCalen(task, 80);",
     "after": "/* calen = DetCics.eibCalen(task, 80); */"
    },
@@ -761,7 +693,7 @@
     "id": "acbe271082",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 164,
+    "line": 179,
     "before": "calen = DetCics.eibCalen(task, 80);",
     "after": "calen = DetCics.eibCalen(task, 81);"
    },
@@ -769,7 +701,7 @@
     "id": "60ed4ce55b",
     "op": "NEG",
     "file": "service/GetaddrService.java",
-    "line": 165,
+    "line": 180,
     "before": "} else if (ca instanceof AsyncpntCustomerPostcode) {",
     "after": "} else if (!(ca instanceof AsyncpntCustomerPostcode)) {"
    },
@@ -777,7 +709,7 @@
     "id": "14b3e45b9d",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 166,
+    "line": 181,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -785,7 +717,7 @@
     "id": "c77ae77ee8",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 166,
+    "line": 181,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -793,7 +725,7 @@
     "id": "0d541eac54",
     "op": "NEG",
     "file": "service/GetaddrService.java",
-    "line": 167,
+    "line": 182,
     "before": "} else if (ca instanceof AsyncpntReturnData) {",
     "after": "} else if (!(ca instanceof AsyncpntReturnData)) {"
    },
@@ -801,7 +733,7 @@
     "id": "4076a9395d",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 168,
+    "line": 183,
     "before": "calen = DetCics.eibCalen(task, 186);",
     "after": "/* calen = DetCics.eibCalen(task, 186); */"
    },
@@ -809,7 +741,7 @@
     "id": "10beb5bc26",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 168,
+    "line": 183,
     "before": "calen = DetCics.eibCalen(task, 186);",
     "after": "calen = DetCics.eibCalen(task, 187);"
    },
@@ -817,7 +749,7 @@
     "id": "bc873d709b",
     "op": "ROR",
     "file": "service/GetaddrService.java",
-    "line": 170,
+    "line": 185,
     "before": "if (calen == 0 && task.linkArea() != null) {",
     "after": "if (calen != 0 && task.linkArea() != null) {"
    },
@@ -825,7 +757,7 @@
     "id": "cc2f4b89f2",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 170,
+    "line": 185,
     "before": "if (calen == 0 && task.linkArea() != null) {",
     "after": "if (calen == 1 && task.linkArea() != null) {"
    },
@@ -833,7 +765,7 @@
     "id": "3e51ac48c3",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 171,
+    "line": 186,
     "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
     "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */"
    },
@@ -841,7 +773,7 @@
     "id": "1dced795b3",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 173,
+    "line": 188,
     "before": "Cobol.store(f22_EIBCALEN, BigDecimal.valueOf(calen), false, CS);",
     "after": "/* Cobol.store(f22_EIBCALEN, BigDecimal.valueOf(calen), false, CS); */"
    },
@@ -849,7 +781,7 @@
     "id": "e3628cb2e8",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 175,
+    "line": 190,
     "before": "perform(0, 0);",
     "after": "perform(0, 1);"
    },
@@ -857,7 +789,7 @@
     "id": "2e50d1b1e3",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 180,
+    "line": 195,
     "before": "caBack.run();",
     "after": "/* caBack.run(); */"
    },
@@ -865,7 +797,7 @@
     "id": "b157016df7",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 184,
+    "line": 199,
     "before": "Cobol.swapTruncBinary(truncBefore);",
     "after": "/* Cobol.swapTruncBinary(truncBefore); */"
    },
@@ -873,7 +805,7 @@
     "id": "32148ac145",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 185,
+    "line": 200,
     "before": "Cobol.swapNumprocPfd(pfdBefore);",
     "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
    },
@@ -881,255 +813,15 @@
     "id": "3888a06f00",
     "op": "LIT",
     "file": "service/GetaddrService.java",
-    "line": 190,
+    "line": 205,
     "before": "throw new UnsupportedOperationException(\"handleLink: the program has no task facade (a channel program); it runs as runTask\");",
     "after": "throw new UnsupportedOperationException(\"XandleLink: the program has no task facade (a channel program); it runs as runTask\");"
-   },
-   {
-    "id": "a89f92c09c",
-    "op": "DEL",
-    "file": "service/GetaddrService.java",
-    "line": 199,
-    "before": "super(null, null, false, false);",
-    "after": "/* super(null, null, false, false); */"
-   },
-   {
-    "id": "3f44e42436",
-    "op": "CON",
-    "file": "service/GetaddrService.java",
-    "line": 204,
-    "before": "private int[] performThru = new int[64];",
-    "after": "private int[] performThru = new int[65];"
-   },
-   {
-    "id": "673f41bb37",
-    "op": "CON",
-    "file": "service/GetaddrService.java",
-    "line": 205,
-    "before": "private int performDepth = 0;",
-    "after": "private int performDepth = 1;"
-   },
-   {
-    "id": "c4883d2904",
-    "op": "DEL",
-    "file": "service/GetaddrService.java",
-    "line": 213,
-    "before": "super(null, null, false, false);",
-    "after": "/* super(null, null, false, false); */"
-   },
-   {
-    "id": "63f1d3d453",
-    "op": "DEL",
-    "file": "service/GetaddrService.java",
-    "line": 224,
-    "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-    "after": "/* performThru = java.util.Arrays.copyOf(performThru, mine * 2); */"
-   },
-   {
-    "id": "8074adabc5",
-    "op": "AOR",
-    "file": "service/GetaddrService.java",
-    "line": 224,
-    "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-    "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);"
-   },
-   {
-    "id": "79c7b769f0",
-    "op": "CON",
-    "file": "service/GetaddrService.java",
-    "line": 224,
-    "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-    "after": "performThru = java.util.Arrays.copyOf(performThru, mine * 3);"
-   },
-   {
-    "id": "cad6e2ff8e",
-    "op": "AOR",
-    "file": "service/GetaddrService.java",
-    "line": 226,
-    "before": "performThru[performDepth++] = thru;",
-    "after": "performThru[performDepth--] = thru;"
-   },
-   {
-    "id": "d73bd7707e",
-    "op": "ROR",
-    "file": "service/GetaddrService.java",
-    "line": 231,
-    "before": "boolean jumped = (next & GOTO) != 0;",
-    "after": "boolean jumped = (next & GOTO) == 0;"
-   },
-   {
-    "id": "ee062bcd17",
-    "op": "CON",
-    "file": "service/GetaddrService.java",
-    "line": 231,
-    "before": "boolean jumped = (next & GOTO) != 0;",
-    "after": "boolean jumped = (next & GOTO) != 1;"
-   },
-   {
-    "id": "ea2c349879",
-    "op": "NEG",
-    "file": "service/GetaddrService.java",
-    "line": 233,
-    "before": "if (!jumped) {",
-    "after": "if (!(!jumped)) {"
-   },
-   {
-    "id": "7970378ddf",
-    "op": "NEG",
-    "file": "service/GetaddrService.java",
-    "line": 234,
-    "before": "if (i == thru) {",
-    "after": "if (!(i == thru)) {"
-   },
-   {
-    "id": "22d5ccd4d4",
-    "op": "ROR",
-    "file": "service/GetaddrService.java",
-    "line": 234,
-    "before": "if (i == thru) {",
-    "after": "if (i != thru) {"
-   },
-   {
-    "id": "2949a7b044",
-    "op": "DEL",
-    "file": "service/GetaddrService.java",
-    "line": 235,
-    "before": "return;",
-    "after": "/* return; */"
-   },
-   {
-    "id": "dc092d8375",
-    "op": "AOR",
-    "file": "service/GetaddrService.java",
-    "line": 237,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine + 1; d >= 0; d--) {"
-   },
-   {
-    "id": "97deae4276",
-    "op": "CON",
-    "file": "service/GetaddrService.java",
-    "line": 237,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 2; d >= 0; d--) {"
-   },
-   {
-    "id": "bfe6e4c5a1",
-    "op": "ROR",
-    "file": "service/GetaddrService.java",
-    "line": 237,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 1; d < 0; d--) {"
-   },
-   {
-    "id": "471aa1216d",
-    "op": "ROR",
-    "file": "service/GetaddrService.java",
-    "line": 237,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 1; d > 0; d--) {"
-   },
-   {
-    "id": "0cb629d1ac",
-    "op": "CON",
-    "file": "service/GetaddrService.java",
-    "line": 237,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 1; d >= 1; d--) {"
-   },
-   {
-    "id": "afa8687869",
-    "op": "AOR",
-    "file": "service/GetaddrService.java",
-    "line": 237,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 1; d >= 0; d++) {"
-   },
-   {
-    "id": "41d14ec1fb",
-    "op": "NEG",
-    "file": "service/GetaddrService.java",
-    "line": 238,
-    "before": "if (performThru[d] == i) {",
-    "after": "if (!(performThru[d] == i)) {"
-   },
-   {
-    "id": "8bd1c64156",
-    "op": "ROR",
-    "file": "service/GetaddrService.java",
-    "line": 238,
-    "before": "if (performThru[d] == i) {",
-    "after": "if (performThru[d] != i) {"
-   },
-   {
-    "id": "4538102267",
-    "op": "NEG",
-    "file": "service/GetaddrService.java",
-    "line": 243,
-    "before": "if (next >= 1) {",
-    "after": "if (!(next >= 1)) {"
-   },
-   {
-    "id": "64e47dfff6",
-    "op": "ROR",
-    "file": "service/GetaddrService.java",
-    "line": 243,
-    "before": "if (next >= 1) {",
-    "after": "if (next < 1) {"
-   },
-   {
-    "id": "cb5eb9bfe7",
-    "op": "ROR",
-    "file": "service/GetaddrService.java",
-    "line": 243,
-    "before": "if (next >= 1) {",
-    "after": "if (next > 1) {"
-   },
-   {
-    "id": "0ee9856195",
-    "op": "CON",
-    "file": "service/GetaddrService.java",
-    "line": 243,
-    "before": "if (next >= 1) {",
-    "after": "if (next >= 2) {"
-   },
-   {
-    "id": "ddcf98205f",
-    "op": "DEL",
-    "file": "service/GetaddrService.java",
-    "line": 246,
-    "before": "i = next;",
-    "after": "/* i = next; */"
-   },
-   {
-    "id": "5eea184811",
-    "op": "NEG",
-    "file": "service/GetaddrService.java",
-    "line": 249,
-    "before": "if (e.depth != mine) {",
-    "after": "if (!(e.depth != mine)) {"
-   },
-   {
-    "id": "9067e87df6",
-    "op": "ROR",
-    "file": "service/GetaddrService.java",
-    "line": 249,
-    "before": "if (e.depth != mine) {",
-    "after": "if (e.depth == mine) {"
-   },
-   {
-    "id": "1906403710",
-    "op": "DEL",
-    "file": "service/GetaddrService.java",
-    "line": 253,
-    "before": "performDepth = mine;",
-    "after": "/* performDepth = mine; */"
    },
    {
     "id": "0c1384daf6",
     "op": "LIT",
     "file": "service/GetaddrService.java",
-    "line": 260,
+    "line": 216,
     "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
     "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);"
    },
@@ -1137,7 +829,7 @@
     "id": "6425506c45",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 269,
+    "line": 226,
     "before": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont1.resp())), false, CS);",
     "after": "/* Cobol.store(f43_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont1.resp())), false, CS); */"
    },
@@ -1145,7 +837,7 @@
     "id": "196cfa0832",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 270,
+    "line": 227,
     "before": "Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(cont1.resp2()), false, CS);",
     "after": "/* Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(cont1.resp2()), false, CS); */"
    },
@@ -1153,7 +845,7 @@
     "id": "9449c938a1",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 271,
+    "line": 228,
     "before": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont1.resp())), 8, true, false, CS);",
     "after": "/* f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont1.resp())), 8, true, false, CS); */"
    },
@@ -1161,7 +853,7 @@
     "id": "69d9430ef5",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 271,
+    "line": 228,
     "before": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont1.resp())), 8, true, false, CS);",
     "after": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont1.resp())), 9, true, false, CS);"
    },
@@ -1169,7 +861,7 @@
     "id": "03f2e73f57",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 272,
+    "line": 229,
     "before": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont1.resp2()), 8, true, false, CS);",
     "after": "/* f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont1.resp2()), 8, true, false, CS); */"
    },
@@ -1177,7 +869,7 @@
     "id": "160bd7e789",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 272,
+    "line": 229,
     "before": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont1.resp2()), 8, true, false, CS);",
     "after": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont1.resp2()), 9, true, false, CS);"
    },
@@ -1185,7 +877,7 @@
     "id": "19a3d0f1db",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 287,
+    "line": 248,
     "before": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
     "after": "if (planned2[1] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");"
    },
@@ -1193,7 +885,7 @@
     "id": "9797b55416",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 287,
+    "line": 248,
     "before": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
     "after": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(6), null), \"DELAY out of range\");"
    },
@@ -1201,7 +893,7 @@
     "id": "63d0612da9",
     "op": "LIT",
     "file": "service/GetaddrService.java",
-    "line": 287,
+    "line": 248,
     "before": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
     "after": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"XELAY out of range\");"
    },
@@ -1209,7 +901,7 @@
     "id": "7cc04b44e6",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 288,
+    "line": 249,
     "before": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(planned2[0]), false, CS);",
     "after": "/* Cobol.store(f43_EIBRESP, BigDecimal.valueOf(planned2[0]), false, CS); */"
    },
@@ -1217,7 +909,7 @@
     "id": "cb13bfe54b",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 288,
+    "line": 249,
     "before": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(planned2[0]), false, CS);",
     "after": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(planned2[1]), false, CS);"
    },
@@ -1225,7 +917,7 @@
     "id": "a31755a54a",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 289,
+    "line": 250,
     "before": "Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(planned2[1]), false, CS);",
     "after": "/* Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(planned2[1]), false, CS); */"
    },
@@ -1233,7 +925,7 @@
     "id": "9dbc769aaf",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 290,
+    "line": 251,
     "before": "if (planned2[0] != 0) {",
     "after": "if (planned2[1] != 0) {"
    },
@@ -1241,7 +933,7 @@
     "id": "5179102502",
     "op": "NEG",
     "file": "service/GetaddrService.java",
-    "line": 292,
+    "line": 253,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (!(to >= 0)) return GOTO | to;"
    },
@@ -1249,7 +941,7 @@
     "id": "1ccee97f17",
     "op": "ROR",
     "file": "service/GetaddrService.java",
-    "line": 292,
+    "line": 253,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to < 0) return GOTO | to;"
    },
@@ -1257,7 +949,7 @@
     "id": "06ca052805",
     "op": "ROR",
     "file": "service/GetaddrService.java",
-    "line": 292,
+    "line": 253,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to > 0) return GOTO | to;"
    },
@@ -1265,7 +957,7 @@
     "id": "c4a6346438",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 292,
+    "line": 253,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to >= 1) return GOTO | to;"
    },
@@ -1273,7 +965,7 @@
     "id": "2dd59abb94",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 297,
+    "line": 259,
     "before": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont3.resp())), false, CS);",
     "after": "/* Cobol.store(f43_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont3.resp())), false, CS); */"
    },
@@ -1281,7 +973,7 @@
     "id": "6af9cad108",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 298,
+    "line": 260,
     "before": "Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(cont3.resp2()), false, CS);",
     "after": "/* Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(cont3.resp2()), false, CS); */"
    },
@@ -1289,7 +981,7 @@
     "id": "842dbc021a",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 299,
+    "line": 261,
     "before": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont3.resp())), 8, true, false, CS);",
     "after": "/* f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont3.resp())), 8, true, false, CS); */"
    },
@@ -1297,7 +989,7 @@
     "id": "9f8a81481e",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 299,
+    "line": 261,
     "before": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont3.resp())), 8, true, false, CS);",
     "after": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont3.resp())), 9, true, false, CS);"
    },
@@ -1305,7 +997,7 @@
     "id": "3da206b985",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 300,
+    "line": 262,
     "before": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont3.resp2()), 8, true, false, CS);",
     "after": "/* f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont3.resp2()), 8, true, false, CS); */"
    },
@@ -1313,7 +1005,7 @@
     "id": "9eeb5a278a",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 300,
+    "line": 262,
     "before": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont3.resp2()), 8, true, false, CS);",
     "after": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont3.resp2()), 9, true, false, CS);"
    },
@@ -1321,7 +1013,7 @@
     "id": "a754d9598f",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 304,
+    "line": 266,
     "before": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont5.resp())), false, CS);",
     "after": "/* Cobol.store(f43_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont5.resp())), false, CS); */"
    },
@@ -1329,7 +1021,7 @@
     "id": "3936c0ae0c",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 305,
+    "line": 267,
     "before": "Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(cont5.resp2()), false, CS);",
     "after": "/* Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(cont5.resp2()), false, CS); */"
    },
@@ -1337,7 +1029,7 @@
     "id": "bc76112150",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 306,
+    "line": 268,
     "before": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont5.resp())), 8, true, false, CS);",
     "after": "/* f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont5.resp())), 8, true, false, CS); */"
    },
@@ -1345,7 +1037,7 @@
     "id": "ae67945349",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 306,
+    "line": 268,
     "before": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont5.resp())), 8, true, false, CS);",
     "after": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont5.resp())), 9, true, false, CS);"
    },
@@ -1353,7 +1045,7 @@
     "id": "f5b7bf38d7",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 307,
+    "line": 269,
     "before": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont5.resp2()), 8, true, false, CS);",
     "after": "/* f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont5.resp2()), 8, true, false, CS); */"
    },
@@ -1361,7 +1053,7 @@
     "id": "72afafd7f8",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 307,
+    "line": 269,
     "before": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont5.resp2()), 8, true, false, CS);",
     "after": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont5.resp2()), 9, true, false, CS);"
    },
@@ -1369,7 +1061,7 @@
     "id": "edfa274fab",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 309,
+    "line": 272,
     "before": "caBack.run();",
     "after": "/* caBack.run(); */"
    },
@@ -1377,7 +1069,7 @@
     "id": "0d66dfeb36",
     "op": "DEL",
     "file": "service/GetaddrService.java",
-    "line": 310,
+    "line": 273,
     "before": "task.returnTransid(null, null);",
     "after": "/* task.returnTransid(null, null); */"
    },
@@ -1385,7 +1077,7 @@
     "id": "e0e5f32c95",
     "op": "NEG",
     "file": "service/GetaddrService.java",
-    "line": 311,
+    "line": 274,
     "before": "if (true) throw new Goback();",
     "after": "if (!(true)) throw new Goback();"
    },
@@ -1393,24 +1085,32 @@
     "id": "072b9cc0a1",
     "op": "CON",
     "file": "service/GetaddrService.java",
-    "line": 312,
+    "line": 275,
     "before": "return 1;",
     "after": "return 2;"
+   },
+   {
+    "id": "21b874720b",
+    "op": "CON",
+    "file": "service/GetaddrService.java",
+    "line": 210,
+    "before": "protected int paragraphCount() { return 1; }",
+    "after": "protected int paragraphCount() { return 2; }"
    }
   ],
   "inputs": {
-   "port": "8c5f9a13f57b75804dfd3376f4c5304f6d49ae0f3ac23eb3e0b153f3f0c8d4c5",
-   "runtime": "1d2d3858a872adedc2e1e5ab645895005405cc11aea589365618c7cccfb3193c",
-   "generator": "3d807e453d87c7059f86dbe98a7f97cadf5b25198ae42c30fc5b9b2a3bf1dbf1",
+   "port": "1b39f5a155c0f98ddabd3f61671412799658bd6480e45f9631fa171359fc46ca",
+   "runtime": "4710c15dbd4b31e3ba20c9e78a26a3b41b3336c9a14cf16fb091d91ab0e3231f",
+   "generator": "e8ce7130a5fb3beb64d20ce0d680388f9b6ee2e2a484d4b81bc340fda245f5b9",
    "case": "6fb4314eca6b855e5204a00619489bb732dab7caaf7e9080910114d4f8db813c",
    "corpus": "a98b9cfe46b5f45db9305f0a997047218e09c7c36422ec0849f6af7af5dd5353",
-   "harness": "c43e2d48d454158e48dc13c9b4cfe5a90065860a225031bd2cf919032bd331a9",
-   "oracle": "9ccd5af218806507e868fae60e8654811b7e79466c5fcf6162985fc315f4f333",
+   "harness": "094e9561afde31b4cc45cb061cd7b9ea7debb1cecc927ebf0ce56dba8591d529",
+   "oracle": "582f7b04da936d72b5583ff862c708869da65f8f33b2c2c235f4736b1d93cfc7",
    "survivors": "c23ba62dd26e85653d6f9cb6ad02772bc550a89a3144cd16f80e680bb2fd6735"
   },
   "components": {
    "generator": {
-    "generator:core": "b247ea0eb913a02d2069996647fb84d3d4a7ce5d55b00acd6b54c569d6fdc8d8",
+    "generator:core": "4f7bbb22302cc1f83d280126fa68b136ac09ae09e8d535f47fa59266ef79b85d",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "3edf20de88fad0599e488086c0de3795e8eead15a834a98fa8e9f5eebfb4ffb4",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
@@ -1430,20 +1130,26 @@
     "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
     "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
     "generator:det/hlasm": "c7117c636ab25d2ccb7b4e2d7f23766ddacb9c9f7600c2fd6d894a49a60f4748",
-    "generator:det/layout": "aefca6727bf7d9daac0c10dd1e5dfee3c846ca66fa938505965be8043a7d1ec0",
+    "generator:det/layout": "23ee52bc2fab97cbc426e8c8b0704e803da7bf1725d0c6256b73155e76b29aaf",
     "generator:det/replace": "63b00b343ede85ea6ee431a521c5094d52bf03a347cd30bd56d30d821f0bae9c",
     "generator:det/source": "1d5fe79dcd2779dbb9d9d8ab8b79bc70645f7a355812d9a65b0642855b9071cc"
    },
    "harness": {
-    "harness:cics": "2675073fa4d9d742a3146c6469f3e96e152fff0212910749e28e211bf90a4f9f",
-    "harness:core": "46fd34b777436b58ee92ae3accc71d6ac1e71a50a17e2ec66b1f546e6d31c8dd"
+    "harness:cics": "90c0827454bb89ff91b79f954be33074b7c9e3219f16e44a59e744ac77b6f098",
+    "harness:core": "62a341106e926712dd8f10b40631051bbe4a5f90b28bdb2a3347054ad68b3de5"
    },
    "oracle": {
-    "oracle:cics-stub": "6f1a626b8bba7b49a83d6d0bccba000cef8e05e624f2bd4e25eab8bcb64f70d2",
+    "oracle:cics-stub": "0a8017ebc46a9bc7e101b22bda66d497c71f0bfea254ba2a5c7977d289b61f78",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
    }
   },
-  "every": "034dbd0154 03f2e73f57 06ace7d744 06ca052805 071c445a2d 072b9cc0a1 07fc8877d6 08a049c22e 0aa71909cf 0c1384daf6 0c8c23f046 0cacef4a2d 0cb629d1ac 0d541eac54 0d66dfeb36 0ee9856195 10beb5bc26 1211fd7f67 14b3e45b9d 1604001f0a 160bd7e789 1906403710 196cfa0832 19a3d0f1db 1c53693680 1cc4d3fecb 1ccee97f17 1dced795b3 1e4bf235fa 1f4e31eb04 210b919aed 219498aa4a 22d5ccd4d4 24450db7f5 25b38fc89c 26005250fe 264ee03b27 2926d29b73 2949a7b044 2a7f5fd908 2b03b1cd0f 2c83475a1f 2dd59abb94 2e50d1b1e3 2fd219e4d7 30a30034bc 30e467f95f 32148ac145 35496d8f6b 3888a06f00 3936c0ae0c 3b27de4063 3b919ec42d 3c7455d0b3 3d018476fa 3da206b985 3e51ac48c3 3f44e42436 3fe089ec25 401efeb623 4076a9395d 40e3fc5d32 41d14ec1fb 422a296445 42aa8a68d5 43665b4bc6 4538102267 471aa1216d 472e7fa1d0 47be9529af 48a8a8d47f 4b62cecc84 4bea7fa2fe 4c219a5c77 4cad09a1f9 4e5be946ca 4efc91a7b7 4f333495b4 4ff9c93240 506888fde9 5179102502 53d01d1087 5447bca7a6 56f4082506 5794502c5a 5935697169 599ff125e9 5ad331a780 5d53f3acfb 5e49fde11b 5e933b7bf8 5eea184811 60745c2cb2 60ed4ce55b 63d0612da9 63f1d3d453 64229a2cae 6425506c45 64a39e5a56 64a91d81b0 64e47dfff6 64f8c54226 6529570247 673f41bb37 69cc99150f 69d9430ef5 6a70d6133e 6af9cad108 6c44a3e9ce 6c8a795270 6d0938181a 6fcc30713d 71d2d21f78 72afafd7f8 72baae77c4 72fd2caef8 75130db322 7536adc2c6 768e8d40dd 77df0911f1 7970378ddf 79a08a8dfe 79c22e9884 79c7b769f0 7cc04b44e6 7d442b32a8 7f8687dcd6 8074adabc5 80c9b9b3a6 82d19eaa13 842dbc021a 84af954d1c 8aa0f49a0a 8bd1c64156 8bf4d47fc6 8f5d986def 9067e87df6 9449c938a1 9797b55416 97deae4276 97debacb60 97df24e993 9872dfbf0f 98c592934b 99ed8aa2ff 9d7a3bf62d 9dad8fd5dc 9dbc769aaf 9eeb5a278a 9f8a81481e a1067377c4 a16fcae8b5 a2589cfb9a a31755a54a a363dcc2e7 a754d9598f a761a0ca4e a89f92c09c a9b8d1f382 aa191ad81e acbe271082 ae67945349 af8109f56f afa8687869 b157016df7 b26f623c48 b305541f7c b4aebffeae b5a01ed562 b7ac08a229 bc76112150 bc873d709b bfe6e4c5a1 c1414a4a24 c2bd842b97 c3a1e49191 c4883d2904 c4a6346438 c77ae77ee8 c868272525 ca981b63e6 cad6e2ff8e caf5320376 cb13bfe54b cb5eb9bfe7 cc2f4b89f2 d6696d2a02 d73bd7707e d7ac679cd2 d849d4504d da4d77df00 dc092d8375 dd4b8bc51b ddcf98205f ddf55be7c1 df3226d0b6 e0e5f32c95 e3628cb2e8 e4c2cf1787 e5d69bf3f2 e8afdb3253 ea2c349879 eb3a62ee17 ec0e012391 edfa274fab ee062bcd17 efaa287e5d efece980a7 f271c3f6e2 f5b7bf38d7 f78dfe98f3 f7c09e8056 faa2e7f8f6 fab55cddbd fc8f404d35 fdab4bf2a7 fdcd7bf4e7"
+  "every": "034dbd0154 03f2e73f57 06ace7d744 06ca052805 071c445a2d 072b9cc0a1 07fc8877d6 08a049c22e 0aa71909cf 0c1384daf6 0c8c23f046 0cacef4a2d 0d541eac54 0d66dfeb36 10beb5bc26 1211fd7f67 14b3e45b9d 1604001f0a 160bd7e789 196cfa0832 19a3d0f1db 1c53693680 1cc4d3fecb 1ccee97f17 1dced795b3 1f4e31eb04 210b919aed 219498aa4a 21b874720b 24450db7f5 25b38fc89c 26005250fe 264ee03b27 2926d29b73 2a7f5fd908 2b03b1cd0f 2c83475a1f 2dd59abb94 2e50d1b1e3 2fd219e4d7 30a30034bc 30e467f95f 32148ac145 35496d8f6b 3888a06f00 3936c0ae0c 3b27de4063 3b919ec42d 3c7455d0b3 3d018476fa 3da206b985 3e51ac48c3 3fe089ec25 401efeb623 4076a9395d 40e3fc5d32 422a296445 42aa8a68d5 43665b4bc6 472e7fa1d0 47be9529af 48a8a8d47f 4b62cecc84 4bea7fa2fe 4cad09a1f9 4e5be946ca 4efc91a7b7 4f333495b4 4ff9c93240 506888fde9 5179102502 53d01d1087 5447bca7a6 56f4082506 5794502c5a 5935697169 599ff125e9 5ad331a780 5d53f3acfb 5e49fde11b 5e933b7bf8 60745c2cb2 60ed4ce55b 63d0612da9 64229a2cae 6425506c45 64a39e5a56 64a91d81b0 64f8c54226 6529570247 69cc99150f 69d9430ef5 6a70d6133e 6af9cad108 6c44a3e9ce 6c8a795270 6d0938181a 6fcc30713d 71d2d21f78 72afafd7f8 72baae77c4 72fd2caef8 75130db322 7536adc2c6 768e8d40dd 77df0911f1 79a08a8dfe 79c22e9884 7cc04b44e6 7d442b32a8 80c9b9b3a6 82d19eaa13 842dbc021a 84af954d1c 8aa0f49a0a 8bf4d47fc6 8f5d986def 9449c938a1 9797b55416 97debacb60 97df24e993 9872dfbf0f 98c592934b 99ed8aa2ff 9d7a3bf62d 9dad8fd5dc 9dbc769aaf 9eeb5a278a 9f8a81481e a1067377c4 a16fcae8b5 a2589cfb9a a31755a54a a363dcc2e7 a754d9598f a761a0ca4e a9b8d1f382 aa191ad81e acbe271082 ae67945349 af8109f56f b157016df7 b26f623c48 b305541f7c b4aebffeae b5a01ed562 b7ac08a229 bc76112150 bc873d709b c1414a4a24 c3a1e49191 c4a6346438 c77ae77ee8 c868272525 ca981b63e6 caf5320376 cb13bfe54b cc2f4b89f2 d6696d2a02 d7ac679cd2 d849d4504d da4d77df00 dd4b8bc51b ddf55be7c1 df3226d0b6 e0e5f32c95 e3628cb2e8 e4c2cf1787 e5d69bf3f2 e8afdb3253 eb3a62ee17 ec0e012391 edfa274fab efaa287e5d efece980a7 f271c3f6e2 f5b7bf38d7 f78dfe98f3 f7c09e8056 faa2e7f8f6 fc8f404d35 fdcd7bf4e7",
+  "refreshed": {
+   "from": "2026-12-10",
+   "survivors_rerun": 0,
+   "fresh": 1,
+   "stale": []
+  }
  }
 }

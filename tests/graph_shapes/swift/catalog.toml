@@ -258,6 +258,16 @@ expect = []
 "Sources/Main.swift" = "class Main {\n    func helper() {}\n    let helperCount = 1\n    func go() { let x = helperCount }\n}\n"
 
 [[case]]
+id = "CALL-SW-017"
+kind = "call"
+title = "unqualified call inside a closure in a method"
+shape = "call:name+in-lambda"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Main.swift:helper"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func helper() {}\n    func go() {\n        let f = { helper() }\n        f()\n    }\n}\n"
+
+[[case]]
 id = "CALL-SW-018"
 kind = "call"
 title = "call through a receiver inside a closure"

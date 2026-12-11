@@ -240,7 +240,9 @@ WEB_SESSION_JAVA = """\
         if (c.size() > 1) {
             throw refused("WEB CONVERSE with more than one condition at once");
         }
-        if (c.size() == 1) {
+        if (c.size() == 1) {  // #9630: a failed converse is an event too (no request went out: only the condition shows)
+            event("WEB-CONVERSE", "host", "", "method", "", "path", "", "query", "", "mediatype", null, "body", null,
+                    "resp", c.get(0)[0], "resp2", c.get(0)[1]);
             return new WebResponse(c.get(0)[0], c.get(0)[1], null, -1, -1, null, null);
         }
         if (urimap != null) {

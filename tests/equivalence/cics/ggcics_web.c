@@ -266,7 +266,11 @@ int GGCWCNV(gg_cics *c, char *token, char *path, int pathcap, char *query, int q
         refuse("WEB CONVERSE length beyond its area");
 #undef WEB_COND
     if (conds > 1) refuse("WEB CONVERSE with more than one condition at once");
-    if (conds == 1) return 0;
+    if (conds == 1) {  /* #9630: a failed converse is an event too (nothing went out: only the condition shows), as CicsTask */
+        snprintf(ev, sizeof ev, "WEB-CONVERSE host=- method=- path=- query=- media=- body=0 resp=%d resp2=%d", c->resp, c->resp2);
+        event(ev, NULL, 0);
+        return 0;
+    }
     if (hasu) {  /* #7525: as CicsTask.webConverse: the session's own peer's URIMAP, with a path; PATH is not allowed with it */
         char um[9];
         trim(c->name1, 8, um);

@@ -1,7 +1,7 @@
 # OCaml import and call shapes (#10127). Every source here is ours.
 # The engine reads `open` / `include` of a module (the first path component that names a project file) and draws
-# no `#require` edge. It draws no OCaml call edges: its profile declares `calls_out` unsupported (no extractor yet).
-# So each call with a target is a gap, and the call decoys guard the extractor that has not been written.
+# no `#require` edge. Calls (#10702): `calls_out` takes application by juxtaposition, `|>` and `@@`; a call to a
+# module-qualified name with no `open` (CALL-ML-003) is the remaining gap. The call decoys guard the extractor.
 
 [[case]]
 id = "IMP-ML-001"
@@ -249,10 +249,8 @@ id = "CALL-ML-001"
 kind = "call"
 title = "call a function of the same file"
 shape = "call:name"
-status = "gap"
-issue = 10702
+status = "supported"
 expect = ["app.ml:main -> app.ml:helper"]
-observed = []
 [case.files]
 "app.ml" = '''
 let helper x = x
@@ -265,10 +263,8 @@ id = "CALL-ML-002"
 kind = "call"
 title = "call a function of an opened module"
 shape = "call:name"
-status = "gap"
-issue = 10702
+status = "supported"
 expect = ["app.ml:main -> util.ml:helper"]
-observed = []
 [case.files]
 "app.ml" = '''
 open Util
@@ -301,10 +297,8 @@ id = "CALL-ML-004"
 kind = "call"
 title = "call at top level"
 shape = "call:name"
-status = "gap"
-issue = 10702
+status = "supported"
 expect = ["app.ml:<module> -> app.ml:helper"]
-observed = []
 [case.files]
 "app.ml" = '''
 let helper x = x
@@ -317,10 +311,8 @@ id = "CALL-ML-005"
 kind = "call"
 title = "call through the forward pipe"
 shape = "call:pipe+forward"
-status = "gap"
-issue = 10702
+status = "supported"
 expect = ["app.ml:main -> app.ml:helper"]
-observed = []
 [case.files]
 "app.ml" = '''
 let helper x = x
@@ -333,10 +325,8 @@ id = "CALL-ML-006"
 kind = "call"
 title = "call through the application operator"
 shape = "call:pipe+backward"
-status = "gap"
-issue = 10702
+status = "supported"
 expect = ["app.ml:main -> app.ml:helper"]
-observed = []
 [case.files]
 "app.ml" = '''
 let helper x = x
@@ -349,10 +339,8 @@ id = "CALL-ML-007"
 kind = "call"
 title = "call with labelled arguments"
 shape = "call:name+labeled"
-status = "gap"
-issue = 10702
+status = "supported"
 expect = ["app.ml:main -> app.ml:helper"]
-observed = []
 [case.files]
 "app.ml" = '''
 let helper ~x = x
@@ -365,10 +353,8 @@ id = "CALL-ML-008"
 kind = "call"
 title = "call inside a lambda"
 shape = "call:name+in-lambda"
-status = "gap"
-issue = 10702
+status = "supported"
 expect = ["app.ml:main -> app.ml:helper"]
-observed = []
 [case.files]
 "app.ml" = '''
 let helper x = x
@@ -381,10 +367,8 @@ id = "CALL-ML-009"
 kind = "call"
 title = "call inside a local open"
 shape = "call:name+in-local-open"
-status = "gap"
-issue = 10702
+status = "supported"
 expect = ["app.ml:main -> util.ml:helper"]
-observed = []
 [case.files]
 "app.ml" = '''
 let main () = Util.(helper 1)
@@ -398,8 +382,8 @@ id = "CALL-ML-010"
 kind = "call"
 title = "recursive call"
 shape = "call:name"
-status = "gap"
-issue = 10702
+status = "out-of-contract"
+why = "docs/calls_out_rule_contract.md: recursion is dropped (calls_out_to never lists the function's own name)"
 expect = ["app.ml:loop -> app.ml:loop"]
 observed = []
 [case.files]

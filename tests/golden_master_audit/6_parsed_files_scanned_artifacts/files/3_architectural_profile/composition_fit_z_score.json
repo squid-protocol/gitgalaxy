@@ -2870,7 +2870,7 @@
       "lua/cosmopolitan/sort.lua": 0.168,
       "lua/cosmopolitan/strings.lua": 0.06,
       "lua/cosmopolitan/tpack.lua": 1.707,
-      "lua/cosmopolitan/tracegc.lua": 2.054
+      "lua/cosmopolitan/tracegc.lua": 2.034
     },
     "lua/darwin-xnu": {
       "lua/darwin-xnu/benchmark.lua": 0.449,
@@ -3202,34 +3202,34 @@
       "ocaml/janestreet_base/LICENSE.md": 0.0,
       "ocaml/janestreet_base/applicative.ml": 0.558,
       "ocaml/janestreet_base/applicative.mli": 0.0,
-      "ocaml/janestreet_base/applicative_intf.ml": 0.586,
+      "ocaml/janestreet_base/applicative_intf.ml": 0.532,
       "ocaml/janestreet_base/array.ml": 0.46,
       "ocaml/janestreet_base/array.mli": 0.0,
-      "ocaml/janestreet_base/array0.ml": -0.086,
+      "ocaml/janestreet_base/array0.ml": 0.024,
       "ocaml/janestreet_base/array0.mli": -0.302,
-      "ocaml/janestreet_base/array_intf.ml": 0.48,
+      "ocaml/janestreet_base/array_intf.ml": 0.396,
       "ocaml/janestreet_base/array_permute.ml": 1.97,
       "ocaml/janestreet_base/array_permute.mli": 0.0,
       "ocaml/janestreet_base/avltree.ml": 0.473,
       "ocaml/janestreet_base/avltree.mli": -0.311,
-      "ocaml/janestreet_base/backtrace.ml": 1.586,
+      "ocaml/janestreet_base/backtrace.ml": 1.722,
       "ocaml/janestreet_base/backtrace.mli": -0.006,
       "ocaml/janestreet_base/base.ml": 0.293,
       "ocaml/janestreet_base/binary_search.ml": -0.496,
       "ocaml/janestreet_base/binary_search.mli": -0.222,
-      "ocaml/janestreet_base/binary_searchable.ml": 0.079,
+      "ocaml/janestreet_base/binary_searchable.ml": 0.006,
       "ocaml/janestreet_base/binary_searchable.mli": 0.0,
-      "ocaml/janestreet_base/binary_searchable_intf.ml": -0.17,
-      "ocaml/janestreet_base/blit.ml": 0.09,
+      "ocaml/janestreet_base/binary_searchable_intf.ml": -0.211,
+      "ocaml/janestreet_base/blit.ml": 0.149,
       "ocaml/janestreet_base/blit.mli": 0.0,
-      "ocaml/janestreet_base/blit_intf.ml": 0.213,
+      "ocaml/janestreet_base/blit_intf.ml": 0.178,
       "ocaml/janestreet_base/bool.ml": -0.611,
       "ocaml/janestreet_base/bool.mli": -0.084,
       "ocaml/janestreet_base/bool0.ml": -0.131,
       "ocaml/janestreet_base/bool0.mli": 0.0,
-      "ocaml/janestreet_base/buffer.ml": -0.601,
+      "ocaml/janestreet_base/buffer.ml": -0.369,
       "ocaml/janestreet_base/buffer.mli": 0.0,
-      "ocaml/janestreet_base/buffer_intf.ml": 0.179
+      "ocaml/janestreet_base/buffer_intf.ml": 0.344
     },
     "perl": {
       "perl/SOURCES.md": 0.0
@@ -3301,7 +3301,7 @@
       "php/magento2/AbstractModel.php": 0.061,
       "php/magento2/Application.php": 1.582,
       "php/magento2/Http.php": -0.355,
-      "php/magento2/Interceptor.php": 1.502,
+      "php/magento2/Interceptor.php": 1.481,
       "php/magento2/LICENSE.txt": 0.0,
       "php/magento2/Mysql.php": -0.446,
       "php/magento2/ObjectManager.php": 0.754
@@ -4783,7 +4783,7 @@
       "tcl/macports_registry/receipt_flat.tcl": 0.582,
       "tcl/macports_registry/receipt_sqlite.tcl": 0.37,
       "tcl/macports_registry/registry.tcl": 1.646,
-      "tcl/macports_registry/registry_util.tcl": 2.385
+      "tcl/macports_registry/registry_util.tcl": 2.368
     },
     "tcl/sqlite": {
       "tcl/sqlite/LICENSE.md": 0.0,
@@ -4837,8 +4837,8 @@
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 0.0,
       "typescript/assemblyscript/ast.ts": 0.695,
-      "typescript/assemblyscript/builtins.ts": 0.971,
-      "typescript/assemblyscript/compiler.ts": 0.271,
+      "typescript/assemblyscript/builtins.ts": 0.953,
+      "typescript/assemblyscript/compiler.ts": 0.254,
       "typescript/assemblyscript/package.json": 0.0,
       "typescript/assemblyscript/parser.ts": 1.327
     },

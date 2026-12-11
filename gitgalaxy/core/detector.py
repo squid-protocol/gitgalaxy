@@ -1420,6 +1420,9 @@ _CPP_TEMPLATE_QUALIFIER = re.compile(_CPP_TEMPLATE_ARGS + r"(?=[ \t]*::)")
 # and Scala read `->` the same way, but no compiler reference measures them yet.
 _LAMBDA_ARROW_LANGS = frozenset({"java"})
 _QUALIFIER_SEPARATORS_NO_ARROW = tuple(s for s in _QUALIFIER_SEPARATORS if s != "->")
+# #10702: OCaml reads `->` as a match-arm / lambda arrow and `::` as list cons: only `Mod.f` is a qualifier.
+_DOT_ONLY_QUALIFIER_LANGS = frozenset({"ocaml"})
+_QUALIFIER_SEPARATORS_DOT_ONLY = (".",)
 _QUALIFIER_MAX_SEGMENTS = 4
 _RUBYISH = frozenset({"ruby", "crystal"})
 # #10123: the head of a singleton method (`def self.build`, `def Maker.build`): `self` there is the class, so a
@@ -1578,6 +1581,8 @@ def _message_receiver(chain: str | None) -> str:
 
 
 def _qualifier_separators(lang_id: str) -> tuple[str, ...]:
+    if lang_id in _DOT_ONLY_QUALIFIER_LANGS:
+        return _QUALIFIER_SEPARATORS_DOT_ONLY
     return _QUALIFIER_SEPARATORS_NO_ARROW if lang_id in _LAMBDA_ARROW_LANGS else _QUALIFIER_SEPARATORS
 
 

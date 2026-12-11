@@ -62,12 +62,12 @@ public class LgstsqService {
             String commaData = "";
             if (task.hasCommarea()) {
                 LgstsqDfhcommarea ca = task.commarea(LgstsqDfhcommarea.class);
-                commaData = ca == null ? "" : ca.getCaData();
+                commaData = ca == null ? "" : ca.getCommaData();
             }
             msg = pad(commaData, 90);
-            // MOVE EIBCALEN TO WS-RECV-LEN (null: the whole record, 99 bytes per the DTO)
+            // MOVE EIBCALEN TO WS-RECV-LEN (null: the whole record, 90 bytes per the DTO)
             Integer calen = task.eibcalen();
-            wsRecvLen = trunc4(calen == null ? 99 : calen);
+            wsRecvLen = trunc4(calen == null ? 90 : calen);
         } else {
             // MAINLINE: EXEC CICS RECEIVE INTO(WS-RECV) LENGTH(WS-RECV-LEN) RESP(WS-RESP) -- RESP never tested
             CicsTask.Received rcv = task.receive(wsRecvLen, false);

@@ -1472,3 +1472,71 @@ expect = []
 [case.files]
 "app.py" = "import importlib\n\nh = importlib.import_module(\"numpy\")\n\ndef main():\n    return h.fetch_rows()\n"
 "x/h.py" = "def fetch_rows():\n    return []\n"
+
+[[case]]
+id = "CALL-PY-094"
+kind = "call"
+title = "a callee with no name: a subscripted table and a call of a call result"
+shape = "call:other"
+status = "supported"
+expect = ["app.py:main -> helpers.py:pick", "app.py:main -> helpers.py:make"]
+[case.files]
+"app.py" = "from helpers import HANDLERS, make, pick\n\n\ndef main():\n    HANDLERS[pick()](1)\n    make()(2)\n"
+"helpers.py" = "def load(n=0):\n    return n\n\n\ndef pick():\n    return 'a'\n\n\ndef make():\n    return int\n\n\nHANDLERS = {'a': load}\n"
+
+[[case]]
+id = "IMP-PY-038"
+kind = "import"
+title = "parenthesized name list from a dotted module"
+shape = "import:from+dotted+list+parenthesized"
+status = "supported"
+expect = ["app.py -> pkg/mod.py"]
+[case.files]
+"app.py" = "from pkg.mod import (\n    load,\n    run,\n)\n"
+"pkg/__init__.py" = ""
+"pkg/mod.py" = "def load():\n    return 1\n\n\ndef run():\n    return 2\n"
+
+[[case]]
+id = "CALL-PY-095"
+kind = "call"
+title = "method on a call result inside a comprehension"
+shape = "call:chained+in-comprehension"
+status = "supported"
+expect = ["app.py:main -> helpers.py:make_client", "app.py:main -> helpers.py:fetch_rows", "helpers.py:make_client -> helpers.py:Client"]
+[case.files]
+"app.py" = "from helpers import make_client\n\n\ndef main(keys):\n    return [make_client(k).fetch_rows() for k in keys]\n"
+"helpers.py" = "class Client:\n    def fetch_rows(self, limit=0):\n        return []\n\n\ndef make_client(key):\n    return Client()\n"
+
+[[case]]
+id = "CALL-PY-096"
+kind = "call"
+title = "dotted module function inside a comprehension"
+shape = "call:dotted-attribute+in-comprehension"
+status = "supported"
+expect = ["app.py:main -> pkg/mod.py:fetch_rows"]
+[case.files]
+"app.py" = "import pkg.mod\n\n\ndef main(keys):\n    return [pkg.mod.fetch_rows(k) for k in keys]\n"
+"pkg/__init__.py" = ""
+"pkg/mod.py" = "def fetch_rows(*args, **kwargs):\n    return []\n"
+
+[[case]]
+id = "CALL-PY-097"
+kind = "call"
+title = "method on a subscript, arguments over several lines"
+shape = "call:expression-attribute+multiline"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "def main(clients):\n    return clients[0].fetch_rows(\n        1,\n    )\n"
+"helpers.py" = "class Client:\n    def fetch_rows(self, limit=0):\n        return []\n"
+
+[[case]]
+id = "CALL-PY-098"
+kind = "call"
+title = "module function with spread arguments"
+shape = "call:attribute+spread"
+status = "supported"
+expect = ["app.py:main -> helpers.py:fetch_rows"]
+[case.files]
+"app.py" = "import helpers\n\n\ndef main(args, kwargs):\n    return helpers.fetch_rows(*args, **kwargs)\n"
+"helpers.py" = "def fetch_rows(*args, **kwargs):\n    return []\n"

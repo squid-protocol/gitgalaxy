@@ -268,3 +268,15 @@ kind: the rest are messages, descriptions, file names and comparison values.
 * tcl: a script passed as a quoted word (`uplevel 1 "..."`, `eval "..."`) is a string by Tcl's syntax and is shielded, as shell
   `eval "..."` is. rexx: a command passed as an ARGUMENT (`call bpxwdyn 'free dd(x)'`) is shielded (3 hits on the corpus).
 * ada: Prism leaves some `--` comment lines in the code stream; the shield blanks them (correct, but the gap is Prism's).
+
+### tcl: strings inside braced expressions (#10754)
+
+Two shapes inside braces, both single-line: a quote right after an expression operator (`==`, `!=`, `<`, `>`, `(`, `,`) opens a
+string even mid-word, and a string closed on its line may be followed by `)`, `,` or an operator (`"yes") || $y`). The batch-1 data
+case (a `"` in braced SQL that pairs with a quote on a later line) stays code; the multi-line braced string stays a known limit.
+
+* Traps (`tests/test_literal_shields.py`): `($x eq "yes") || $y`, `[permutation]=="x"`, `"x"&&$b`, plus controls: a mid-word quote
+  outside braces and the batch-1 data case stay code.
+* `literal_shield_oracle.py --lang tcl`: 146 files, tree-sitter errors on 143; error-free files 100% agree, fp=0 fn=0 there.
+* Fresh hand read, seed 10754, 30 of 3853 literals (`literal_shield_sample.py --lang tcl --n 30 --seed 10754`): 30/30 right,
+  including `$outfile==""`, `$name ne "MacPorts"` and a `"John",` data string (shielded by the new `,` close).

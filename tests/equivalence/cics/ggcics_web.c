@@ -132,18 +132,32 @@ static void web_opened(gg_cics *c, char *token, int peer, int byurimap) {
     c->resp2 = 0;
 }
 
+/* #9630 (X35): a planned IOERR 42 / NOTFND 20 is the stated peer's connection failing: the open is not performed (no
+ * session, the SESSTOKEN left alone). With a condition the operands raise too: refused (two at once), as CicsTask. */
+static int web_planned(gg_cics *c, int planned, int fresp, int fresp2, int conds) {
+    if (!planned) return 0;
+    if (conds) refuse("WEB OPEN with more than one condition at once (a planned fault and the operands')");
+    c->resp = fresp;
+    c->resp2 = fresp2;
+    return 1;
+}
+
 /* WEB OPEN: GG-FLAGS URIMAP (the name in GG-NAME1) or HOST (GG-LEN HOSTLENGTH, GG-ITEM the SCHEME CVDA, GG-NUM the
  * PORTNUMBER when GG-FLAGS also names PORT). LENGERR 21, INVREQ 40 / 138; the SESSTOKEN written on NORMAL only. */
 static int web_open(gg_cics *c, char *token, char *host, int hostcap) {
     char flags[41], name[9], h[WEB_TXT];
-    int conds = 0, port, n = c->len;
+    int conds = 0, port, n = c->len, fresp = 0, fresp2 = 0, planned;
     const char *sch;
     web_load();
     trim(c->flags, 40, flags);
+    planned = injected("WEB-OPEN", "-", &fresp, &fresp2); /* counted on every WEB OPEN, as CicsTask */
     if (strncmp(flags, "URIMAP", 6) == 0) {
         trim(c->name1, 8, name);
-        for (int i = 0; i < web_npeers; i++)
-            if (strcmp(web_peers[i].urimap, name) == 0) { web_opened(c, token, i, 1); return 0; }
+        for (int i = 0; i < web_npeers; i++) {
+            if (strcmp(web_peers[i].urimap, name) != 0) continue;
+            if (!web_planned(c, planned, fresp, fresp2, 0)) web_opened(c, token, i, 1);
+            return 0;
+        }
         refuse("WEB OPEN of a peer the run does not state");
     }
     c->resp = NORMAL;
@@ -156,13 +170,14 @@ static int web_open(gg_cics *c, char *token, char *host, int hostcap) {
     if (strstr(flags, "PORT") && port > 65535) { c->resp = INVREQ; c->resp2 = 138; conds++; }
     else if (strstr(flags, "PORT") && port < 1) refuse("WEB OPEN PORTNUMBER below 1");
     if (conds > 1) refuse("WEB OPEN with more than one condition at once");
+    if (planned && conds) web_planned(c, planned, fresp, fresp2, conds);
     if (conds == 1) return 0;
     if (n >= WEB_TXT) refuse("WEB OPEN HOSTLENGTH beyond HOST");
     memcpy(h, host, (size_t)n);
     h[n] = '\0';
     for (int i = 0; i < web_npeers; i++) {
         if (strcmp(web_peers[i].scheme, sch) == 0 && web_same_host(web_peers[i].host, h) && web_peers[i].port == port) {
-            web_opened(c, token, i, 0);
+            if (!web_planned(c, planned, fresp, fresp2, 0)) web_opened(c, token, i, 0);
             return 0;
         }
     }
@@ -251,7 +266,11 @@ int GGCWCNV(gg_cics *c, char *token, char *path, int pathcap, char *query, int q
         refuse("WEB CONVERSE length beyond its area");
 #undef WEB_COND
     if (conds > 1) refuse("WEB CONVERSE with more than one condition at once");
-    if (conds == 1) return 0;
+    if (conds == 1) {  /* #9630: a failed converse is an event too (nothing went out: only the condition shows), as CicsTask */
+        snprintf(ev, sizeof ev, "WEB-CONVERSE host=- method=- path=- query=- media=- body=0 resp=%d resp2=%d", c->resp, c->resp2);
+        event(ev, NULL, 0);
+        return 0;
+    }
     if (hasu) {  /* #7525: as CicsTask.webConverse: the session's own peer's URIMAP, with a path; PATH is not allowed with it */
         char um[9];
         trim(c->name1, 8, um);
@@ -445,6 +464,7 @@ int GGCWPRS(gg_cics *c, char *url, int urlcap, char *scheme, int schemecap, char
  * ACTION (0: not given), GG-NUM STATUSCODE (-1: not given), GG-HOURS STATUSLEN (-1: not given), GG-MINS the conversion (0, 1
  * SRVCONVERT, 2 NOSRVCONVERT); GG-FLAGS names MEDIA STEXT given. Recorded as WEB-SEND. As CicsTask.webSend answers. */
 static int web_sent = 0;        /* an ACTION(IMMEDIATE) response was sent */
+static int web_send_dead = 0;   /* #9630: a planned IOERR 42 ended the connection's sends */
 static int web_send_failed = 0; /* #4941: the last WEB SEND ended in a condition */
 static int web_issued = 0;      /* a WEB SEND was accepted (IMMEDIATE or EVENTUAL) */
 /* #4941 (X37): the ACTION(EVENTUAL) response held for the end of the task (its WEB-SEND event line and body), the document an
@@ -465,7 +485,7 @@ static void web_flush(void) {
 static int web_send_body(gg_cics *c, const char *from, int fl, char *media, int mediacap, char *stext, int stextcap,
                          int ofdoc, int doc_i, int docstatus, int pre, int pre2) {
     char flags[41], mt[57], ev[WEB_TXT * 4 + 200], hx[2][WEB_TXT * 2 + 2];
-    int eventual, action = c->item, status = c->num, sl = c->hours, conv = c->mins, mtl = 0, conds = 0, hasm, hast, i;
+    int eventual, action = c->item, status = c->num, sl = c->hours, conv = c->mins, mtl = 0, conds = 0, hasm, hast, i, planned, fresp = 0, fresp2 = 0;
     trim(c->flags, 40, flags);
     hasm = strstr(flags, "MEDIA") != NULL;
     hast = strstr(flags, "STEXT") != NULL;
@@ -502,6 +522,16 @@ static int web_send_body(gg_cics *c, const char *from, int fl, char *media, int 
     if (action != 0 && action != 2 && action != 3) { c->resp = INVREQ; c->resp2 = 11; conds++; }
     if (ofdoc && docstatus != 0 && docstatus != 295 && docstatus != 296) { c->resp = INVREQ; c->resp2 = 143; conds++; }
     if ((status == 204 || status == 205 || status == 304) && fl > 0) { c->resp = INVREQ; c->resp2 = 72; conds++; }
+    planned = injected("WEB-SEND", "-", &fresp, &fresp2); /* #9630 (X35 / X37): counted on every WEB SEND, as CicsTask */
+    if (planned && conds) refuse("WEB SEND with more than one condition at once (a planned fault and the operands')");
+    if (web_send_dead) refuse("WEB SEND after a WEB SEND that failed on the connection (IBM INVREQ 89, not modelled)");
+    if (planned) { /* the socket failed: nothing is sent or held, and no send may follow */
+        c->resp = fresp;
+        c->resp2 = fresp2;
+        web_send_failed = 1;
+        web_send_dead = 1;
+        return 0;
+    }
     if (conds > 1) refuse("WEB SEND with more than one condition at once");
     if (conds == 1) { web_send_failed = 1; return 0; }
     eventual = action != 2; /* (an omitted ACTION is EVENTUAL for a send that is not chunked: IBM) */

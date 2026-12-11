@@ -21,7 +21,7 @@ not whether the engine draws its edge.
 
 Source: `language-crucible@v1.9.0`, `fastapi/fastapi@50113da16fec53b66b80d75e80a89296de4fa5a5`, `pallets/flask@d73fa1cdcbd8b1465c151db8924ba58b1dd14e35`, `encode/httpx@b5addb64f0161ff6bfe94c124ef76f6a1fba5254` (1565 files).
 
-150 shapes, 102 uncovered; 49115 of 50371 occurrences (97.5%) have a catalog entry.
+150 shapes, 96 uncovered; 49513 of 50371 occurrences (98.3%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
@@ -58,13 +58,13 @@ Source: `language-crucible@v1.9.0`, `fastapi/fastapi@50113da16fec53b66b80d75e80a
 | 96 | 96 | 0 | `call:name+spread` | bare-name-call | CALL-PY-019 |
 | 93 | 93 | 0 | `call:name+in-fstring` | bare-name-call | CALL-PY-015 |
 | 93 | 93 | 93 | `decorator:name+call` | bare-name-call | CALL-PY-036 |
-| 85 | 0 | 0 | `call:other` | bare-name-call | **UNCOVERED** |
+| 85 | 0 | 0 | `call:other` | bare-name-call | CALL-PY-094 |
 | 79 | 79 | 0 | `call:super` | chained-call | CALL-PY-010 |
-| 66 | 0 | 66 | `import:from+dotted+list+parenthesized` | dotted-module | **UNCOVERED** |
-| 65 | 65 | 0 | `call:chained+in-comprehension` | chained-call | **UNCOVERED** |
-| 61 | 61 | 0 | `call:dotted-attribute+in-comprehension` | receiver-qualified-call | **UNCOVERED** |
-| 61 | 61 | 0 | `call:expression-attribute+multiline` | bare-name-call | **UNCOVERED** |
-| 60 | 60 | 0 | `call:attribute+spread` | receiver-qualified-call | **UNCOVERED** |
+| 66 | 0 | 66 | `import:from+dotted+list+parenthesized` | dotted-module | IMP-PY-038 |
+| 65 | 65 | 0 | `call:chained+in-comprehension` | chained-call | CALL-PY-095 |
+| 61 | 61 | 0 | `call:dotted-attribute+in-comprehension` | receiver-qualified-call | CALL-PY-096 |
+| 61 | 61 | 0 | `call:expression-attribute+multiline` | bare-name-call | CALL-PY-097 |
+| 60 | 60 | 0 | `call:attribute+spread` | receiver-qualified-call | CALL-PY-098 |
 | 59 | 59 | 0 | `call:attribute+in-fstring` | receiver-qualified-call | CALL-PY-056 |
 | 50 | 0 | 50 | `import:from+dotted+in-if` | dotted-module | **UNCOVERED** |
 | 40 | 0 | 40 | `import:from+dotted+in-function` | dotted-module | **UNCOVERED** |
@@ -176,7 +176,11 @@ Source: `language-crucible@v1.9.0`, `fastapi/fastapi@50113da16fec53b66b80d75e80a
 | 1 | 0 | 1 | `import:module+alias+in-try` | bare-name | **UNCOVERED** |
 | 1 | 0 | 1 | `import:module+dotted+in-function` | dotted-module | **UNCOVERED** |
 
-tags.scm call references with no shape: 0.
+tags.scm call references with no shape: 1178.
+
+| count | node structure | why |
+|---:|---|---|
+| 1178 | `argument_list` | a superclass clause is not a call |
 
 Import and decorator tokens with no shape: 0.
 
@@ -184,82 +188,80 @@ Import and decorator tokens with no shape: 0.
 
 Source: `language-crucible@v1.9.0`, `expressjs/express@9a34acf03cb818ff3f8bc40e44176e277a25cbb9`, `axios/axios@aa54a5e1e0e50cd1a2561b854ae5490ff589d065` (418 files).
 
-222 shapes, 177 uncovered; 30071 of 36725 occurrences (81.9%) have a catalog entry.
+223 shapes, 168 uncovered; 32217 of 36100 occurrences (89.2%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
 | 3704 | 3704 | 0 | `call:attribute+in-callback` | receiver-qualified-call | CALL-JS-038 |
 | 3521 | 3521 | 0 | `call:name+in-callback+multiline` | bare-name-call | CALL-JS-039 |
 | 3286 | 3286 | 0 | `call:chained+in-callback` | bare-name-call | CALL-JS-040 |
-| 2711 | 2711 | 0 | `call:name+in-callback+name-argument` | bare-name-call | CALL-JS-021 |
-| 2614 | 2614 | 0 | `call:name+in-callback` | bare-name-call | CALL-JS-041 |
+| 2703 | 2703 | 0 | `call:name+in-callback+name-argument` | bare-name-call | CALL-JS-021 |
+| 2612 | 2612 | 0 | `call:name+in-callback` | bare-name-call | CALL-JS-041 |
 | 2160 | 2160 | 0 | `call:attribute+in-callback+name-argument` | receiver-qualified-call | CALL-JS-042 |
-| 1602 | 1602 | 0 | `call:attribute+name-argument` | receiver-qualified-call | CALL-JS-022, CALL-JS-058, CALL-JS-063, CALL-JS-064, CALL-JS-065, CALL-JS-073, CALL-JS-116, CALL-JS-117, CALL-JS-118, CALL-JS-119, CALL-JS-120 |
-| 1499 | 1499 | 0 | `call:name+name-argument` | bare-name-call | CALL-JS-043, CALL-JS-071, CALL-JS-072 |
-| 1379 | 1379 | 0 | `call:attribute` | receiver-qualified-call | IMP-JS-043, CALL-JS-005, CALL-JS-006, CALL-JS-012, CALL-JS-014, CALL-JS-028, CALL-JS-050, CALL-JS-100, CALL-JS-102, CALL-JS-103, IMP-JS-058 |
-| 1364 | 1364 | 0 | `call:attribute+in-callback+multiline` | receiver-qualified-call | CALL-JS-044 |
+| 1610 | 1610 | 0 | `call:attribute+name-argument` | receiver-qualified-call | CALL-JS-022, CALL-JS-058, CALL-JS-063, CALL-JS-064, CALL-JS-065, CALL-JS-073, CALL-JS-116, CALL-JS-117, CALL-JS-118, CALL-JS-119, CALL-JS-120 |
+| 1515 | 1515 | 0 | `call:name+name-argument` | bare-name-call | CALL-JS-043, CALL-JS-071, CALL-JS-072 |
+| 1362 | 1362 | 0 | `call:attribute` | receiver-qualified-call | IMP-JS-043, CALL-JS-005, CALL-JS-006, CALL-JS-012, CALL-JS-014, CALL-JS-028, CALL-JS-050, CALL-JS-100, CALL-JS-102, CALL-JS-103, IMP-JS-058, IMP-JS-070, IMP-JS-071, IMP-JS-079 |
+| 1361 | 1361 | 0 | `call:attribute+in-callback+multiline` | receiver-qualified-call | CALL-JS-044 |
 | 1089 | 1089 | 0 | `call:chained+in-callback+name-argument` | bare-name-call | CALL-JS-045 |
-| 718 | 718 | 0 | `call:name` | bare-name-call | CALL-JS-001, CALL-JS-002, CALL-JS-003, CALL-JS-004, CALL-JS-007, CALL-JS-008, CALL-JS-017, CALL-JS-026, CALL-JS-029, CALL-JS-078, CALL-JS-095, CALL-JS-096, CALL-JS-114, CALL-JS-115, IMP-JS-057, IMP-JS-063 |
+| 713 | 713 | 0 | `call:name` | bare-name-call | CALL-JS-001, CALL-JS-002, CALL-JS-003, CALL-JS-004, CALL-JS-007, CALL-JS-008, CALL-JS-017, CALL-JS-026, CALL-JS-029, CALL-JS-078, CALL-JS-095, CALL-JS-096, CALL-JS-114, CALL-JS-115, IMP-JS-057, IMP-JS-063 |
 | 615 | 615 | 0 | `call:attribute+await+in-callback` | receiver-qualified-call | CALL-JS-046 |
 | 513 | 513 | 0 | `new:name+in-callback` | constructor-call | CALL-JS-047 |
 | 500 | 500 | 0 | `call:attribute+await+in-callback+multiline` | receiver-qualified-call | CALL-JS-048 |
-| 457 | 457 | 0 | `new:name` | constructor-call | CALL-JS-013, IMP-JS-055 |
+| 455 | 455 | 0 | `new:name` | constructor-call | CALL-JS-013, IMP-JS-055 |
 | 411 | 411 | 0 | `call:name+await+in-callback+name-argument` | bare-name-call | CALL-JS-049 |
-| 376 | 376 | 0 | `call:dotted-attribute+in-callback` | receiver-qualified-call | **UNCOVERED** |
-| 373 | 373 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
-| 335 | 335 | 0 | `call:attribute+await+in-callback+name-argument` | receiver-qualified-call | **UNCOVERED** |
-| 331 | 0 | 0 | `call:other` | bare-name-call | IMP-JS-064 |
-| 321 | 321 | 0 | `call:attribute+multiline` | receiver-qualified-call | **UNCOVERED** |
-| 303 | 303 | 0 | `call:name+await+in-callback+multiline` | bare-name-call | **UNCOVERED** |
-| 300 | 0 | 0 | `call:other+name-argument` | other-call-shape | **UNCOVERED** |
-| 266 | 0 | 266 | `import:require+package` | dynamic-import | **UNCOVERED** |
-| 262 | 0 | 262 | `import:static+default+parent` | relative-path | **UNCOVERED** |
-| 253 | 253 | 0 | `call:dotted-attribute+name-argument` | receiver-qualified-call | **UNCOVERED** |
-| 236 | 236 | 0 | `call:name+multiline+name-argument` | bare-name-call | CALL-JS-025 |
+| 376 | 376 | 0 | `call:dotted-attribute+in-callback` | receiver-qualified-call | CALL-JS-123 |
+| 368 | 368 | 0 | `call:name+multiline` | bare-name-call | CALL-JS-124 |
+| 335 | 335 | 0 | `call:attribute+await+in-callback+name-argument` | receiver-qualified-call | CALL-JS-125 |
+| 320 | 320 | 0 | `call:attribute+multiline` | receiver-qualified-call | CALL-JS-126 |
+| 303 | 303 | 0 | `call:name+await+in-callback+multiline` | bare-name-call | CALL-JS-127 |
+| 266 | 0 | 266 | `import:require+package` | dynamic-import | IMP-JS-088 |
+| 262 | 0 | 262 | `import:static+default+parent` | relative-path | IMP-JS-089 |
+| 243 | 243 | 0 | `call:dotted-attribute+name-argument` | receiver-qualified-call | **UNCOVERED** |
+| 242 | 242 | 0 | `call:name+multiline+name-argument` | bare-name-call | CALL-JS-025 |
 | 224 | 224 | 0 | `call:name+await+in-callback` | bare-name-call | **UNCOVERED** |
-| 185 | 0 | 185 | `import:static+named+package` | bare-name | IMP-JS-030 |
+| 185 | 0 | 185 | `import:static+named+package` | bare-name | IMP-JS-030, IMP-JS-081, IMP-JS-082, IMP-JS-087 |
 | 173 | 173 | 0 | `call:attribute+in-callback+multiline+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 162 | 0 | 162 | `import:static+default+package` | bare-name | **UNCOVERED** |
 | 158 | 158 | 0 | `call:attribute+await+in-callback+in-template` | template-call | **UNCOVERED** |
 | 158 | 0 | 158 | `import:static+named+relative` | relative-path | IMP-JS-002, IMP-JS-023, IMP-JS-024, IMP-JS-026, IMP-JS-027, IMP-JS-049 |
 | 154 | 154 | 0 | `call:dotted-attribute+in-callback+name-argument` | receiver-qualified-call | **UNCOVERED** |
-| 150 | 150 | 0 | `call:chained` | chained-call | CALL-JS-015, CALL-JS-018 |
-| 139 | 139 | 0 | `call:dotted-attribute` | receiver-qualified-call | IMP-JS-053 |
+| 140 | 140 | 0 | `call:dotted-attribute` | receiver-qualified-call | IMP-JS-053 |
 | 137 | 0 | 137 | `import:reexport+alias+named+relative` | relative-path | IMP-JS-010 |
+| 130 | 130 | 0 | `call:chained` | chained-call | CALL-JS-015, CALL-JS-018 |
 | 126 | 126 | 0 | `call:this` | self-receiver-call | CALL-JS-009, CALL-JS-101, CALL-JS-104 |
 | 111 | 111 | 0 | `call:this+name-argument` | self-receiver-call | **UNCOVERED** |
 | 111 | 111 | 0 | `new:name+name-argument` | constructor-call | **UNCOVERED** |
 | 109 | 109 | 0 | `call:attribute+await+in-callback+multiline+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 108 | 0 | 108 | `import:require+parent` | dynamic-import | **UNCOVERED** |
 | 100 | 100 | 0 | `call:dotted-attribute+in-callback+multiline` | receiver-qualified-call | **UNCOVERED** |
-| 97 | 97 | 0 | `call:chained+name-argument` | chained-call | **UNCOVERED** |
 | 97 | 97 | 0 | `new:name+in-callback+name-argument` | constructor-call | **UNCOVERED** |
+| 97 | 97 | 0 | `new:name+multiline` | constructor-call | IMP-JS-056 |
 | 93 | 93 | 0 | `call:chained+in-callback+multiline` | chained-call | **UNCOVERED** |
-| 90 | 90 | 0 | `call:expression-attribute` | bare-name-call | **UNCOVERED** |
+| 89 | 89 | 0 | `call:expression-attribute` | bare-name-call | IMP-JS-078 |
 | 88 | 0 | 0 | `call:other+in-callback+multiline` | bare-name-call | **UNCOVERED** |
-| 87 | 87 | 0 | `new:name+multiline` | constructor-call | IMP-JS-056 |
-| 83 | 83 | 0 | `call:attribute+multiline+name-argument` | receiver-qualified-call | **UNCOVERED** |
+| 82 | 82 | 0 | `call:attribute+multiline+name-argument` | receiver-qualified-call | **UNCOVERED** |
+| 78 | 78 | 0 | `call:chained+name-argument` | chained-call | **UNCOVERED** |
+| 78 | 78 | 0 | `call:name+in-jsx+name-argument` | bare-name-call | **UNCOVERED** |
 | 77 | 77 | 0 | `call:attribute+in-callback+in-template` | template-call | **UNCOVERED** |
-| 75 | 75 | 0 | `call:attribute+await` | receiver-qualified-call | **UNCOVERED** |
+| 77 | 77 | 0 | `call:expression-attribute+name-argument` | bare-name-call | **UNCOVERED** |
+| 75 | 75 | 0 | `call:attribute+await` | receiver-qualified-call | IMP-JS-072, IMP-JS-073 |
 | 75 | 0 | 75 | `import:require+destructured+package` | dynamic-import | **UNCOVERED** |
-| 71 | 71 | 0 | `call:expression-attribute+name-argument` | bare-name-call | **UNCOVERED** |
 | 71 | 71 | 0 | `call:name+in-callback+multiline+name-argument` | bare-name-call | **UNCOVERED** |
-| 68 | 68 | 0 | `call:chained+multiline` | chained-call | **UNCOVERED** |
 | 63 | 63 | 0 | `call:chained+await+in-callback` | bare-name-call | **UNCOVERED** |
+| 62 | 62 | 0 | `call:chained+multiline` | chained-call | **UNCOVERED** |
 | 57 | 0 | 57 | `import:static+multiline+named+relative` | relative-path | IMP-JS-007 |
 | 57 | 0 | 57 | `import:static+named+parent` | relative-path | IMP-JS-028 |
 | 56 | 0 | 56 | `import:static+default+relative` | relative-path | IMP-JS-001 |
 | 55 | 55 | 0 | `call:dotted-attribute+await+in-callback` | receiver-qualified-call | **UNCOVERED** |
-| 55 | 0 | 0 | `call:other+multiline+name-argument` | other-call-shape | **UNCOVERED** |
 | 55 | 55 | 0 | `call:this+in-callback` | self-receiver-call | **UNCOVERED** |
+| 54 | 0 | 0 | `call:other` | bare-name-call | IMP-JS-064 |
 | 54 | 54 | 0 | `new:name+in-callback+multiline` | constructor-call | **UNCOVERED** |
 | 52 | 52 | 0 | `call:expression-attribute+in-callback+multiline` | bare-name-call | **UNCOVERED** |
-| 51 | 0 | 0 | `call:other+multiline` | bare-name-call | **UNCOVERED** |
 | 46 | 46 | 0 | `call:this+multiline` | self-receiver-call | **UNCOVERED** |
 | 45 | 45 | 0 | `call:expression-attribute+in-callback` | bare-name-call | **UNCOVERED** |
-| 39 | 39 | 0 | `call:name+in-jsx+name-argument` | bare-name-call | **UNCOVERED** |
+| 45 | 0 | 0 | `call:other+name-argument` | other-call-shape | CALL-JS-128 |
 | 37 | 37 | 0 | `new:name+await+in-callback+multiline` | constructor-call | **UNCOVERED** |
-| 36 | 0 | 36 | `import:require+relative` | dynamic-import | IMP-JS-013, IMP-JS-016, IMP-JS-025, IMP-JS-042, IMP-JS-048 |
+| 36 | 0 | 36 | `import:require+relative` | dynamic-import | IMP-JS-013, IMP-JS-016, IMP-JS-025, IMP-JS-042, IMP-JS-048, IMP-JS-086 |
 | 35 | 35 | 0 | `new:name+await+in-callback` | constructor-call | **UNCOVERED** |
 | 33 | 33 | 0 | `call:name+in-jsx` | bare-name-call | CALL-JS-031 |
 | 31 | 31 | 0 | `call:attribute+await+name-argument` | receiver-qualified-call | **UNCOVERED** |
@@ -270,91 +272,94 @@ Source: `language-crucible@v1.9.0`, `expressjs/express@9a34acf03cb818ff3f8bc40e4
 | 28 | 28 | 0 | `new:name+multiline+name-argument` | constructor-call | **UNCOVERED** |
 | 26 | 26 | 0 | `call:name+await` | bare-name-call | CALL-JS-023 |
 | 25 | 25 | 0 | `call:expression-attribute+in-callback+name-argument` | bare-name-call | **UNCOVERED** |
-| 22 | 22 | 0 | `call:name+in-callback+in-jsx+name-argument` | bare-name-call | **UNCOVERED** |
+| 24 | 24 | 0 | `call:name+in-callback+in-jsx+name-argument` | bare-name-call | **UNCOVERED** |
+| 22 | 22 | 0 | `call:attribute+in-jsx+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 22 | 0 | 22 | `import:require+bare-directory` | dynamic-import | **UNCOVERED** |
 | 22 | 0 | 0 | `jsx:name` | other-call-shape | CALL-JS-030, CALL-JS-079, CALL-JS-081, CALL-JS-082, CALL-JS-083, CALL-JS-084 |
 | 21 | 21 | 0 | `call:expression-attribute+multiline` | bare-name-call | **UNCOVERED** |
+| 21 | 21 | 0 | `call:name+in-jsx+multiline+name-argument` | bare-name-call | **UNCOVERED** |
 | 20 | 20 | 0 | `call:chained+await` | chained-call | **UNCOVERED** |
 | 20 | 0 | 0 | `call:iife` | bare-name-call | CALL-JS-027 |
 | 19 | 19 | 0 | `call:chained+in-callback+in-template` | template-call | **UNCOVERED** |
-| 19 | 19 | 0 | `call:dotted-attribute+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 19 | 19 | 0 | `new:attribute` | constructor-call | **UNCOVERED** |
 | 19 | 19 | 0 | `new:name+await+in-callback+name-argument` | constructor-call | **UNCOVERED** |
 | 19 | 19 | 0 | `new:name+in-callback+multiline+name-argument` | constructor-call | **UNCOVERED** |
 | 18 | 0 | 18 | `import:require+member+package` | dynamic-import | **UNCOVERED** |
+| 17 | 17 | 0 | `call:dotted-attribute+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 17 | 0 | 0 | `call:iife+multiline+name-argument` | other-call-shape | **UNCOVERED** |
 | 17 | 17 | 0 | `call:name+spread` | bare-name-call | CALL-JS-024 |
-| 17 | 0 | 0 | `call:other+in-jsx` | bare-name-call | **UNCOVERED** |
-| 16 | 0 | 0 | `call:other+in-jsx+name-argument` | bare-name-call | **UNCOVERED** |
+| 16 | 0 | 0 | `call:iife+name-argument` | other-call-shape | **UNCOVERED** |
 | 16 | 0 | 0 | `call:super+constructor` | bare-name-call | CALL-JS-011 |
 | 16 | 16 | 0 | `new:name+await+multiline` | constructor-call | **UNCOVERED** |
 | 15 | 15 | 0 | `call:dotted-attribute+await+in-callback+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 14 | 0 | 0 | `call:super+constructor+name-argument` | bare-name-call | **UNCOVERED** |
-| 13 | 13 | 0 | `call:dotted-attribute+multiline+name-argument` | receiver-qualified-call | **UNCOVERED** |
-| 12 | 12 | 0 | `call:attribute+in-jsx+name-argument` | receiver-qualified-call | **UNCOVERED** |
-| 12 | 0 | 0 | `call:iife+multiline+name-argument` | other-call-shape | **UNCOVERED** |
-| 12 | 12 | 0 | `call:name+in-jsx+multiline+name-argument` | bare-name-call | **UNCOVERED** |
 | 12 | 0 | 0 | `call:other+in-callback` | bare-name-call | **UNCOVERED** |
 | 12 | 0 | 0 | `call:other+in-callback+name-argument` | bare-name-call | **UNCOVERED** |
 | 11 | 11 | 0 | `call:dotted-attribute+await+in-callback+multiline` | receiver-qualified-call | **UNCOVERED** |
-| 11 | 0 | 0 | `call:iife+name-argument` | other-call-shape | **UNCOVERED** |
+| 11 | 0 | 0 | `call:other+multiline+name-argument` | other-call-shape | **UNCOVERED** |
 | 11 | 0 | 11 | `import:static+relative+side-effect` | relative-path | IMP-JS-006, IMP-JS-036, IMP-JS-037 |
 | 11 | 11 | 0 | `new:attribute+name-argument` | constructor-call | **UNCOVERED** |
 | 10 | 10 | 0 | `call:attribute+in-jsx` | receiver-qualified-call | **UNCOVERED** |
 | 10 | 10 | 0 | `call:attribute+spread` | receiver-qualified-call | **UNCOVERED** |
+| 10 | 10 | 0 | `call:dotted-attribute+multiline+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 10 | 0 | 10 | `import:require+member+relative` | dynamic-import | IMP-JS-015 |
 | 10 | 0 | 10 | `import:static+multiline+named+package` | path-with-dirs | **UNCOVERED** |
 | 9 | 9 | 0 | `call:attribute+in-template` | template-call | **UNCOVERED** |
+| 9 | 9 | 0 | `call:dotted-attribute+in-jsx+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 9 | 0 | 0 | `call:iife+in-callback` | bare-name-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:other+in-jsx` | bare-name-call | **UNCOVERED** |
 | 9 | 9 | 0 | `call:this+multiline+name-argument` | self-receiver-call | **UNCOVERED** |
 | 9 | 9 | 0 | `new:attribute+in-callback+multiline` | constructor-call | **UNCOVERED** |
 | 8 | 8 | 0 | `call:chained+await+in-callback+multiline` | chained-call | **UNCOVERED** |
+| 8 | 0 | 0 | `call:other+multiline` | bare-name-call | **UNCOVERED** |
 | 8 | 0 | 8 | `import:require+destructured+relative` | dynamic-import | IMP-JS-014 |
-| 8 | 8 | 0 | `new:other` | constructor-call | **UNCOVERED** |
-| 7 | 7 | 0 | `call:chained+multiline+name-argument` | callee-not-written | **UNCOVERED** |
+| 8 | 0 | 0 | `new:other` | constructor-call | **UNCOVERED** |
 | 7 | 7 | 0 | `call:dotted-attribute+await` | receiver-qualified-call | **UNCOVERED** |
-| 7 | 0 | 0 | `call:other+in-jsx+multiline` | bare-name-call | **UNCOVERED** |
 | 7 | 0 | 7 | `import:static+default+named+parent` | relative-path | **UNCOVERED** |
 | 6 | 6 | 0 | `call:name+in-template+name-argument` | template-call | **UNCOVERED** |
 | 6 | 6 | 0 | `call:super+name-argument` | self-receiver-call | **UNCOVERED** |
+| 5 | 5 | 0 | `call:attribute+in-jsx+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 5 | 5 | 0 | `call:chained+await+in-callback+name-argument` | chained-call | **UNCOVERED** |
-| 5 | 5 | 0 | `call:dotted-attribute+in-jsx+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 5 | 5 | 0 | `call:dotted-attribute+in-template` | template-call | **UNCOVERED** |
 | 5 | 5 | 0 | `call:name+await+multiline` | bare-name-call | **UNCOVERED** |
 | 5 | 0 | 5 | `import:static+alias+multiline+named+relative` | relative-path | **UNCOVERED** |
 | 5 | 0 | 5 | `import:static+multiline+named+parent` | relative-path | **UNCOVERED** |
+| 5 | 5 | 0 | `new:name+in-jsx` | constructor-call | **UNCOVERED** |
 | 4 | 4 | 0 | `call:chained+in-template` | template-call | **UNCOVERED** |
 | 4 | 4 | 0 | `call:expression-attribute+await+in-callback` | bare-name-call | **UNCOVERED** |
 | 4 | 4 | 0 | `call:name+in-callback+spread` | bare-name-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:name+in-jsx+multiline` | bare-name-call | **UNCOVERED** |
 | 4 | 0 | 4 | `import:dynamic+await+in-function+parent` | dynamic-import | **UNCOVERED** |
 | 4 | 0 | 4 | `import:require+member+parent` | dynamic-import | **UNCOVERED** |
 | 4 | 4 | 0 | `new:name+await+name-argument` | constructor-call | **UNCOVERED** |
-| 4 | 4 | 0 | `new:name+in-jsx` | constructor-call | **UNCOVERED** |
+| 3 | 3 | 0 | `call:attribute+in-jsx+multiline+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 3 | 3 | 0 | `call:attribute+in-template+name-argument` | template-call | **UNCOVERED** |
 | 3 | 3 | 0 | `call:dotted-attribute+in-callback+in-template` | template-call | **UNCOVERED** |
 | 3 | 3 | 0 | `call:expression-attribute+await+in-callback+multiline` | bare-name-call | **UNCOVERED** |
 | 3 | 3 | 0 | `call:expression-attribute+in-callback+in-template` | template-call | **UNCOVERED** |
-| 3 | 3 | 0 | `call:name+in-jsx+multiline` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:other+in-jsx+multiline+name-argument` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:other+in-jsx+name-argument` | bare-name-call | **UNCOVERED** |
 | 3 | 0 | 3 | `import:require+destructured+parent` | dynamic-import | **UNCOVERED** |
 | 3 | 0 | 3 | `import:static+alias+named+package` | bare-name | **UNCOVERED** |
 | 3 | 0 | 3 | `import:static+alias+named+relative` | relative-path | IMP-JS-003 |
 | 3 | 0 | 3 | `import:static+namespace+relative` | relative-path | IMP-JS-004 |
 | 3 | 3 | 0 | `new:attribute+await+in-callback+multiline` | constructor-call | **UNCOVERED** |
-| 3 | 3 | 0 | `new:other+in-callback` | constructor-call | **UNCOVERED** |
-| 3 | 3 | 0 | `new:other+name-argument` | other-call-shape | **UNCOVERED** |
+| 3 | 3 | 0 | `new:name+in-jsx+multiline` | constructor-call | **UNCOVERED** |
+| 3 | 0 | 0 | `new:other+in-callback` | constructor-call | **UNCOVERED** |
+| 3 | 0 | 0 | `new:other+name-argument` | other-call-shape | **UNCOVERED** |
+| 2 | 2 | 0 | `call:attribute+in-callback+in-jsx+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 2 | 2 | 0 | `call:attribute+in-callback+in-template+name-argument` | template-call | **UNCOVERED** |
-| 2 | 2 | 0 | `call:attribute+in-jsx+multiline+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 2 | 2 | 0 | `call:chained+await+multiline` | chained-call | **UNCOVERED** |
-| 2 | 2 | 0 | `call:chained+in-jsx` | chained-call | **UNCOVERED** |
 | 2 | 2 | 0 | `call:chained+in-jsx+multiline` | chained-call | **UNCOVERED** |
-| 2 | 2 | 0 | `call:chained+in-jsx+name-argument` | chained-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:chained+multiline+name-argument` | chained-call | **UNCOVERED** |
 | 2 | 2 | 0 | `call:dotted-attribute+await+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 2 | 2 | 0 | `call:dotted-attribute+in-callback+multiline+name-argument` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:dotted-attribute+in-jsx+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:dotted-attribute+in-jsx+multiline+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 2 | 2 | 0 | `call:dotted-attribute+spread` | receiver-qualified-call | **UNCOVERED** |
 | 2 | 2 | 0 | `call:expression-attribute+await+in-template` | template-call | **UNCOVERED** |
-| 2 | 2 | 0 | `call:expression-attribute+multiline+name-argument` | bare-name-call | **UNCOVERED** |
 | 2 | 2 | 0 | `call:name+await+in-callback+multiline+name-argument` | bare-name-call | **UNCOVERED** |
 | 2 | 2 | 0 | `call:name+await+in-template+name-argument` | template-call | **UNCOVERED** |
-| 2 | 0 | 0 | `call:other+in-jsx+multiline+name-argument` | other-call-shape | **UNCOVERED** |
 | 2 | 2 | 0 | `call:super+await` | self-receiver-call | **UNCOVERED** |
 | 2 | 2 | 0 | `call:this+in-callback+in-template` | template-call | **UNCOVERED** |
 | 2 | 2 | 0 | `call:this+in-callback+name-argument` | self-receiver-call | **UNCOVERED** |
@@ -362,24 +367,24 @@ Source: `language-crucible@v1.9.0`, `expressjs/express@9a34acf03cb818ff3f8bc40e4
 | 2 | 0 | 2 | `import:static+alias+multiline+named+parent` | relative-path | **UNCOVERED** |
 | 2 | 0 | 2 | `import:static+default+multiline+named+parent` | relative-path | **UNCOVERED** |
 | 2 | 0 | 2 | `import:static+default+named+package` | bare-name | **UNCOVERED** |
-| 2 | 2 | 0 | `new:name+in-jsx+multiline` | constructor-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:attribute+await+in-callback+in-template+name-argument` | template-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:attribute+in-callback+optional` | receiver-qualified-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:attribute+in-callback+spread` | receiver-qualified-call | **UNCOVERED** |
-| 1 | 1 | 0 | `call:attribute+in-jsx+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:chained+await+name-argument` | chained-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:chained+in-callback+multiline+name-argument` | chained-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:chained+in-callback+spread` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:chained+in-jsx` | receiver-qualified-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:chained+in-jsx+multiline+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:chained+spread` | chained-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:expression-attribute+await` | bare-name-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:expression-attribute+await+in-callback+name-argument` | bare-name-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:expression-attribute+in-callback+spread` | bare-name-call | **UNCOVERED** |
-| 1 | 1 | 0 | `call:expression-attribute+in-jsx` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:expression-attribute+in-jsx` | callee-not-written | **UNCOVERED** |
 | 1 | 1 | 0 | `call:expression-attribute+in-jsx+multiline` | receiver-qualified-call | **UNCOVERED** |
-| 1 | 1 | 0 | `call:expression-attribute+in-jsx+name-argument` | other-call-shape | **UNCOVERED** |
+| 1 | 1 | 0 | `call:expression-attribute+in-jsx+multiline+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:expression-attribute+in-template` | template-call | **UNCOVERED** |
-| 1 | 0 | 0 | `call:iife+in-jsx+name-argument` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:expression-attribute+multiline+name-argument` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:iife+in-jsx+multiline+name-argument` | other-call-shape | **UNCOVERED** |
 | 1 | 1 | 0 | `call:name+await+in-callback+in-template+name-argument` | template-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:name+in-callback+in-template+name-argument` | template-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:name+in-template` | template-call | CALL-JS-020 |
@@ -411,7 +416,11 @@ Source: `language-crucible@v1.9.0`, `expressjs/express@9a34acf03cb818ff3f8bc40e4
 | 1 | 1 | 0 | `new:this` | constructor-call | **UNCOVERED** |
 | 1 | 1 | 0 | `tagged:attribute+in-callback` | receiver-qualified-call | **UNCOVERED** |
 
-tags.scm call references with no shape: 0.
+tags.scm call references with no shape: 47.
+
+| count | node structure | why |
+|---:|---|---|
+| 47 | `class_heritage` | a superclass clause is not a call |
 
 Import and decorator tokens with no shape: 21.
 
@@ -425,14 +434,14 @@ Import and decorator tokens with no shape: 21.
 
 Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb32b0fe04628e` (551 files).
 
-315 shapes, 274 uncovered; 82395 of 95767 occurrences (86.0%) have a catalog entry.
+315 shapes, 265 uncovered; 87034 of 95767 occurrences (90.9%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
 | 20827 | 20827 | 0 | `call:name+name-argument` | bare-name-call | CALL-TS-032, CALL-TS-061, CALL-TS-062 |
 | 11399 | 11399 | 0 | `call:attribute+in-callback` | receiver-qualified-call | CALL-TS-033 |
 | 9224 | 9224 | 0 | `call:chained+in-callback` | chained-call | CALL-TS-034 |
-| 6372 | 6372 | 0 | `call:attribute` | receiver-qualified-call | CALL-TS-002, CALL-TS-008, CALL-TS-021, IMP-TS-042 |
+| 6372 | 6372 | 0 | `call:attribute` | receiver-qualified-call | CALL-TS-002, CALL-TS-008, CALL-TS-021, IMP-TS-042, IMP-TS-050, IMP-TS-051, IMP-TS-059 |
 | 6328 | 6328 | 0 | `call:attribute+name-argument` | receiver-qualified-call | CALL-TS-035, CALL-TS-047, CALL-TS-052, CALL-TS-053, CALL-TS-054, CALL-TS-055, CALL-TS-063, CALL-TS-114, CALL-TS-115, CALL-TS-116, CALL-TS-117, CALL-TS-120 |
 | 5598 | 5598 | 0 | `call:name+in-callback+name-argument` | bare-name-call | CALL-TS-036 |
 | 5128 | 5128 | 0 | `call:name` | bare-name-call | CALL-TS-001, CALL-TS-011, CALL-TS-012, CALL-TS-068, CALL-TS-091, CALL-TS-092, CALL-TS-093, CALL-TS-112, CALL-TS-113, CALL-TS-123, CALL-TS-126, IMP-TS-041 |
@@ -443,13 +452,13 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 935 | 935 | 0 | `call:attribute+multiline` | receiver-qualified-call | CALL-TS-041 |
 | 870 | 870 | 0 | `call:this+name-argument` | self-receiver-call | CALL-TS-042 |
 | 858 | 858 | 0 | `call:chained+in-callback+multiline` | chained-call | CALL-TS-043 |
-| 846 | 846 | 0 | `call:chained` | chained-call | **UNCOVERED** |
-| 810 | 810 | 0 | `call:chained+in-callback+name-argument` | chained-call | **UNCOVERED** |
-| 807 | 807 | 0 | `call:dotted-attribute+name-argument` | self-receiver-call | **UNCOVERED** |
-| 753 | 753 | 0 | `call:name+in-callback+multiline` | bare-name-call | **UNCOVERED** |
+| 846 | 846 | 0 | `call:chained` | chained-call | CALL-TS-127 |
+| 810 | 810 | 0 | `call:chained+in-callback+name-argument` | chained-call | CALL-TS-128 |
+| 807 | 807 | 0 | `call:dotted-attribute+name-argument` | self-receiver-call | CALL-TS-129 |
+| 753 | 753 | 0 | `call:name+in-callback+multiline` | bare-name-call | CALL-TS-130 |
 | 719 | 719 | 0 | `call:dotted-attribute` | self-receiver-call | CALL-TS-009, CALL-TS-010, IMP-TS-035 |
-| 645 | 645 | 0 | `call:chained+in-callback+type-args` | chained-call | **UNCOVERED** |
-| 587 | 587 | 0 | `call:attribute+multiline+name-argument` | receiver-qualified-call | **UNCOVERED** |
+| 645 | 645 | 0 | `call:chained+in-callback+type-args` | chained-call | CALL-TS-131 |
+| 587 | 587 | 0 | `call:attribute+multiline+name-argument` | receiver-qualified-call | CALL-TS-132 |
 | 548 | 548 | 0 | `call:name+in-callback+type-args` | bare-name-call | **UNCOVERED** |
 | 505 | 505 | 0 | `call:this+multiline+name-argument` | self-receiver-call | **UNCOVERED** |
 | 490 | 490 | 0 | `new:name` | constructor-call | IMP-TS-039 |
@@ -457,7 +466,7 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 472 | 472 | 0 | `new:name+in-callback` | constructor-call | **UNCOVERED** |
 | 454 | 454 | 0 | `call:dotted-attribute+in-callback` | receiver-qualified-call | **UNCOVERED** |
 | 407 | 407 | 0 | `call:this` | self-receiver-call | CALL-TS-022 |
-| 394 | 0 | 394 | `import:static+named+package` | bare-name | IMP-TS-019 |
+| 394 | 0 | 394 | `import:static+named+package` | bare-name | IMP-TS-019, IMP-TS-061, IMP-TS-062 |
 | 360 | 360 | 0 | `call:dotted-attribute+in-callback+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 339 | 339 | 0 | `new:name+name-argument` | constructor-call | **UNCOVERED** |
 | 318 | 0 | 318 | `import:static+named+relative` | relative-path | IMP-TS-001, IMP-TS-013, IMP-TS-014, IMP-TS-015, IMP-TS-016, IMP-TS-018, IMP-TS-037, IMP-TS-038 |
@@ -478,12 +487,12 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 113 | 113 | 0 | `call:expression-attribute+name-argument` | bare-name-call | **UNCOVERED** |
 | 107 | 0 | 107 | `import:static+namespace+parent` | relative-path | **UNCOVERED** |
 | 99 | 99 | 0 | `call:chained+name-argument` | chained-call | **UNCOVERED** |
-| 98 | 98 | 0 | `call:attribute+await` | receiver-qualified-call | **UNCOVERED** |
+| 98 | 98 | 0 | `call:attribute+await` | receiver-qualified-call | IMP-TS-052, IMP-TS-053 |
 | 93 | 93 | 0 | `call:name+await+in-callback` | bare-name-call | **UNCOVERED** |
 | 93 | 0 | 0 | `call:other+name-argument` | bare-name-call | **UNCOVERED** |
 | 93 | 0 | 0 | `call:super+constructor+name-argument` | bare-name-call | **UNCOVERED** |
 | 87 | 0 | 87 | `import:static+named+parent+type` | relative-path | **UNCOVERED** |
-| 83 | 83 | 0 | `call:expression-attribute` | bare-name-call | **UNCOVERED** |
+| 83 | 83 | 0 | `call:expression-attribute` | bare-name-call | IMP-TS-058 |
 | 80 | 80 | 0 | `call:name+in-template` | template-call | **UNCOVERED** |
 | 78 | 78 | 0 | `call:attribute+in-callback+multiline+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 78 | 0 | 0 | `jsx:name` | other-call-shape | CALL-TS-015, CALL-TS-069, CALL-TS-071, CALL-TS-072, CALL-TS-073, CALL-TS-074, CALL-TS-075 |
@@ -517,7 +526,7 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 34 | 34 | 0 | `call:attribute+await+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 34 | 34 | 0 | `call:name+await` | bare-name-call | **UNCOVERED** |
 | 33 | 33 | 0 | `call:expression-attribute+in-callback` | bare-name-call | **UNCOVERED** |
-| 32 | 32 | 0 | `new:attribute` | constructor-call | **UNCOVERED** |
+| 32 | 0 | 0 | `new:attribute` | constructor-call | **UNCOVERED** |
 | 32 | 32 | 0 | `new:name+in-callback+name-argument` | constructor-call | **UNCOVERED** |
 | 31 | 31 | 0 | `call:attribute+cast` | chained-call | CALL-TS-007 |
 | 31 | 0 | 31 | `import:reexport+relative+star` | relative-path | IMP-TS-008 |
@@ -527,7 +536,7 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 28 | 28 | 0 | `call:this+in-callback` | self-receiver-call | **UNCOVERED** |
 | 27 | 27 | 0 | `call:name+await+multiline` | bare-name-call | **UNCOVERED** |
 | 27 | 27 | 0 | `call:this+await+name-argument` | self-receiver-call | **UNCOVERED** |
-| 26 | 26 | 0 | `new:attribute+multiline` | constructor-call | **UNCOVERED** |
+| 26 | 0 | 0 | `new:attribute+multiline` | constructor-call | **UNCOVERED** |
 | 25 | 25 | 0 | `call:attribute+optional` | receiver-qualified-call | IMP-TS-034 |
 | 25 | 25 | 0 | `call:dotted-attribute+await+in-callback+name-argument` | self-receiver-call | **UNCOVERED** |
 | 25 | 25 | 0 | `call:this+in-callback+name-argument` | self-receiver-call | **UNCOVERED** |
@@ -556,26 +565,26 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 13 | 13 | 0 | `tagged:name+await` | bare-name-call | **UNCOVERED** |
 | 12 | 0 | 0 | `call:other+in-callback+name-argument` | bare-name-call | **UNCOVERED** |
 | 12 | 0 | 12 | `import:static+default+relative` | relative-path | IMP-TS-003 |
-| 12 | 12 | 0 | `new:attribute+in-callback` | constructor-call | **UNCOVERED** |
+| 12 | 0 | 0 | `new:attribute+in-callback` | constructor-call | **UNCOVERED** |
 | 11 | 11 | 0 | `call:expression-attribute+await+in-callback` | bare-name-call | **UNCOVERED** |
 | 11 | 11 | 0 | `call:name+await+in-callback+multiline` | bare-name-call | **UNCOVERED** |
 | 11 | 11 | 0 | `call:name+spread` | bare-name-call | **UNCOVERED** |
 | 11 | 0 | 11 | `decorator:name` | other-call-shape | CALL-TS-014 |
 | 10 | 10 | 0 | `call:attribute+in-callback+multiline+type-args` | receiver-qualified-call | **UNCOVERED** |
-| 10 | 10 | 0 | `call:attribute+type-args` | receiver-qualified-call | **UNCOVERED** |
+| 10 | 10 | 0 | `call:attribute+type-args` | receiver-qualified-call | IMP-TS-064 |
 | 10 | 0 | 0 | `call:other+spread` | bare-name-call | **UNCOVERED** |
 | 9 | 9 | 0 | `call:chained+await+in-callback+name-argument` | chained-call | **UNCOVERED** |
 | 9 | 9 | 0 | `call:dotted-attribute+await` | self-receiver-call | **UNCOVERED** |
 | 9 | 9 | 0 | `call:dotted-attribute+in-callback+type-args` | receiver-qualified-call | **UNCOVERED** |
 | 9 | 9 | 0 | `call:expression-attribute+in-callback+in-template` | template-call | **UNCOVERED** |
 | 9 | 0 | 0 | `call:iife` | bare-name-call | **UNCOVERED** |
-| 9 | 9 | 0 | `new:attribute+name-argument` | constructor-call | **UNCOVERED** |
+| 9 | 0 | 0 | `new:attribute+name-argument` | constructor-call | **UNCOVERED** |
 | 9 | 9 | 0 | `new:name+await` | constructor-call | **UNCOVERED** |
 | 8 | 8 | 0 | `call:dotted-attribute+non-null` | bare-name-call | **UNCOVERED** |
 | 8 | 8 | 0 | `call:name+in-callback+multiline+name-argument+type-args` | bare-name-call | **UNCOVERED** |
 | 8 | 8 | 0 | `call:this+await+multiline+name-argument` | self-receiver-call | **UNCOVERED** |
 | 8 | 0 | 8 | `import:static+alias+multiline+named+relative` | relative-path | **UNCOVERED** |
-| 8 | 8 | 0 | `new:other` | constructor-call | **UNCOVERED** |
+| 8 | 0 | 0 | `new:other` | constructor-call | **UNCOVERED** |
 | 7 | 7 | 0 | `call:attribute+in-callback+name-argument+non-null` | bare-name-call | **UNCOVERED** |
 | 7 | 7 | 0 | `call:attribute+in-callback+name-argument+optional` | receiver-qualified-call | **UNCOVERED** |
 | 7 | 7 | 0 | `call:attribute+in-jsx+multiline` | receiver-qualified-call | **UNCOVERED** |
@@ -584,7 +593,7 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 7 | 7 | 0 | `call:name+in-jsx+name-argument` | bare-name-call | **UNCOVERED** |
 | 7 | 0 | 7 | `import:reexport+namespace+relative` | relative-path | **UNCOVERED** |
 | 7 | 0 | 7 | `import:static+namespace+package+type` | path-with-dirs | **UNCOVERED** |
-| 7 | 7 | 0 | `new:other+name-argument` | constructor-call | **UNCOVERED** |
+| 7 | 0 | 0 | `new:other+name-argument` | constructor-call | **UNCOVERED** |
 | 6 | 6 | 0 | `call:attribute+cast+name-argument` | chained-call | **UNCOVERED** |
 | 6 | 6 | 0 | `call:attribute+in-callback+optional` | receiver-qualified-call | **UNCOVERED** |
 | 6 | 6 | 0 | `call:attribute+non-null` | bare-name-call | CALL-TS-005 |
@@ -617,7 +626,7 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 4 | 0 | 4 | `import:reexport+named+relative+type` | relative-path | IMP-TS-007 |
 | 4 | 0 | 4 | `import:static+multiline+named+relative+type` | relative-path | **UNCOVERED** |
 | 4 | 0 | 0 | `jsx:attribute` | other-call-shape | CALL-TS-070 |
-| 4 | 4 | 0 | `new:dotted-attribute+in-callback` | constructor-call | **UNCOVERED** |
+| 4 | 0 | 0 | `new:dotted-attribute+in-callback` | constructor-call | **UNCOVERED** |
 | 4 | 4 | 0 | `new:name+await+in-callback+multiline` | constructor-call | **UNCOVERED** |
 | 3 | 3 | 0 | `call:attribute+await+in-callback+in-template` | template-call | **UNCOVERED** |
 | 3 | 3 | 0 | `call:attribute+await+in-callback+in-template+name-argument` | template-call | **UNCOVERED** |
@@ -634,7 +643,7 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 3 | 3 | 0 | `call:name+in-jsx` | bare-name-call | **UNCOVERED** |
 | 3 | 3 | 0 | `call:this+await+in-callback+name-argument` | self-receiver-call | **UNCOVERED** |
 | 3 | 0 | 3 | `import:reexport+parent+star` | relative-path | **UNCOVERED** |
-| 3 | 3 | 0 | `new:attribute+in-callback+multiline` | constructor-call | **UNCOVERED** |
+| 3 | 0 | 0 | `new:attribute+in-callback+multiline` | constructor-call | **UNCOVERED** |
 | 3 | 3 | 0 | `new:name+in-callback+type-args` | constructor-call | **UNCOVERED** |
 | 2 | 2 | 0 | `call:attribute+await+in-callback+multiline+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 2 | 2 | 0 | `call:attribute+await+multiline+name-argument` | receiver-qualified-call | **UNCOVERED** |
@@ -732,9 +741,9 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 1 | 0 | 1 | `import:static+multiline+named+parent+type` | relative-path | **UNCOVERED** |
 | 1 | 0 | 1 | `import:static+parent+side-effect` | relative-path | **UNCOVERED** |
 | 1 | 0 | 1 | `import:type-query+package` | dynamic-import | **UNCOVERED** |
-| 1 | 1 | 0 | `new:attribute+in-callback+name-argument` | constructor-call | **UNCOVERED** |
-| 1 | 1 | 0 | `new:attribute+multiline+name-argument` | constructor-call | **UNCOVERED** |
-| 1 | 1 | 0 | `new:dotted-attribute` | constructor-call | **UNCOVERED** |
+| 1 | 0 | 0 | `new:attribute+in-callback+name-argument` | constructor-call | **UNCOVERED** |
+| 1 | 0 | 0 | `new:attribute+multiline+name-argument` | constructor-call | **UNCOVERED** |
+| 1 | 0 | 0 | `new:dotted-attribute` | constructor-call | **UNCOVERED** |
 | 1 | 1 | 0 | `new:name+await+type-args` | constructor-call | **UNCOVERED** |
 | 1 | 1 | 0 | `new:name+in-callback+in-jsx+name-argument` | constructor-call | **UNCOVERED** |
 | 1 | 1 | 0 | `new:name+in-callback+multiline+type-args` | constructor-call | **UNCOVERED** |
@@ -745,7 +754,11 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 1 | 1 | 0 | `new:name+spread` | constructor-call | **UNCOVERED** |
 | 1 | 1 | 0 | `tagged:name` | bare-name-call | CALL-TS-044, CALL-TS-102, CALL-TS-103, CALL-TS-111 |
 
-tags.scm call references with no shape: 0.
+tags.scm call references with no shape: 165.
+
+| count | node structure | why |
+|---:|---|---|
+| 165 | `extends_clause` | a superclass clause is not a call |
 
 Import and decorator tokens with no shape: 29.
 
@@ -760,7 +773,7 @@ Import and decorator tokens with no shape: 29.
 
 Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16b5095f5` (136 files).
 
-308 shapes, 245 uncovered; 12290 of 14937 occurrences (82.3%) have a catalog entry.
+308 shapes, 244 uncovered; 12291 of 14937 occurrences (82.3%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
@@ -778,9 +791,9 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 348 | 345 | 0 | `call:chained+in-block+no-parens` | other-call-shape | CALL-RB-050 |
 | 331 | 331 | 0 | `call:chained+in-block+multiline+parenthesized` | bare-name-call | CALL-RB-065 |
 | 309 | 309 | 0 | `call:name+command` | other-call-shape | CALL-RB-002 |
-| 265 | 256 | 0 | `call:name+parenthesized` | bare-name-call | CALL-RB-001, CALL-RB-018, CALL-RB-021, CALL-RB-034, CALL-RB-083, CALL-RB-084, CALL-RB-085, CALL-RB-086, CALL-RB-137, CALL-RB-149, CALL-RB-150, CALL-RB-166, CALL-RB-167, CALL-RB-168 |
+| 265 | 256 | 0 | `call:name+parenthesized` | bare-name-call | CALL-RB-001, CALL-RB-018, CALL-RB-021, CALL-RB-034, CALL-RB-083, CALL-RB-084, CALL-RB-085, CALL-RB-086, CALL-RB-137, CALL-RB-149, CALL-RB-150, CALL-RB-166, CALL-RB-167, CALL-RB-168, CALL-RB-205, CALL-RB-208 |
 | 249 | 249 | 0 | `call:name+command+in-block` | other-call-shape | CALL-RB-047 |
-| 239 | 238 | 0 | `call:local+no-parens` | other-call-shape | CALL-RB-007, CALL-RB-112, CALL-RB-142, CALL-RB-152 |
+| 239 | 238 | 0 | `call:local+no-parens` | other-call-shape | CALL-RB-007, CALL-RB-112, CALL-RB-142, CALL-RB-152, CALL-RB-198, CALL-RB-199, CALL-RB-200 |
 | 206 | 206 | 0 | `call:name+block+command` | other-call-shape | CALL-RB-028 |
 | 200 | 200 | 0 | `call:chained+in-block+multiline+no-parens` | other-call-shape | CALL-RB-066 |
 | 198 | 198 | 0 | `call:expression-attribute+in-block+no-parens` | other-call-shape | CALL-RB-067 |
@@ -788,14 +801,14 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 184 | 184 | 0 | `call:new+in-block+no-parens` | other-call-shape | CALL-RB-068, CALL-RB-122 |
 | 152 | 29 | 0 | `call:name+no-parens+predicate` | other-call-shape | CALL-RB-004 |
 | 149 | 149 | 0 | `call:constant+in-block+parenthesized` | receiver-qualified-call | CALL-RB-048 |
-| 141 | 141 | 0 | `call:local+parenthesized` | receiver-qualified-call | CALL-RB-006 |
+| 141 | 141 | 0 | `call:local+parenthesized` | receiver-qualified-call | CALL-RB-006, CALL-RB-206 |
 | 134 | 134 | 0 | `call:local+in-block+parenthesized+predicate` | receiver-qualified-call | **UNCOVERED** |
 | 121 | 121 | 121 | `import:require-relative+bare-name` | bare-name | IMP-RB-001, IMP-RB-055, IMP-RB-056, IMP-RB-060 |
 | 119 | 119 | 0 | `call:ivar+parenthesized` | receiver-qualified-call | **UNCOVERED** |
 | 115 | 115 | 115 | `import:require-relative+in-block+parent` | relative-path | **UNCOVERED** |
 | 112 | 112 | 112 | `import:require+path` | path-with-dirs | IMP-RB-007 |
 | 110 | 110 | 0 | `call:name+command+in-block+multiline` | other-call-shape | **UNCOVERED** |
-| 109 | 109 | 0 | `call:name+block+no-parens` | other-call-shape | CALL-RB-045, CALL-RB-076, CALL-RB-077, CALL-RB-170, CALL-RB-171, CALL-RB-172 |
+| 109 | 109 | 0 | `call:name+block+no-parens` | other-call-shape | CALL-RB-045, CALL-RB-190, CALL-RB-191, CALL-RB-076, CALL-RB-077, CALL-RB-170, CALL-RB-171, CALL-RB-172 |
 | 109 | 109 | 0 | `call:new+in-block+multiline+parenthesized` | receiver-qualified-call | **UNCOVERED** |
 | 107 | 107 | 0 | `call:ivar+in-block+parenthesized` | receiver-qualified-call | **UNCOVERED** |
 | 101 | 101 | 0 | `call:name+block+in-block+parenthesized` | bare-name-call | CALL-RB-130 |
@@ -829,7 +842,7 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 34 | 34 | 0 | `call:local+bang+parenthesized` | receiver-qualified-call | **UNCOVERED** |
 | 34 | 25 | 0 | `call:self+no-parens` | other-call-shape | CALL-RB-017, CALL-RB-022, CALL-RB-135, CALL-RB-158 |
 | 33 | 33 | 0 | `call:new+no-parens` | other-call-shape | CALL-RB-014, CALL-RB-043, CALL-RB-073, CALL-RB-074, CALL-RB-091, CALL-RB-092, CALL-RB-093, CALL-RB-094, CALL-RB-097, CALL-RB-098, CALL-RB-099, CALL-RB-141, CALL-RB-148, CALL-RB-156, CALL-RB-159, CALL-RB-160, CALL-RB-161, CALL-RB-162, CALL-RB-163, CALL-RB-164, CALL-RB-165 |
-| 33 | 33 | 0 | `call:writer` | callee-not-written | CALL-RB-032, CALL-RB-102, CALL-RB-103, CALL-RB-104, CALL-RB-105, CALL-RB-107, CALL-RB-113 |
+| 33 | 33 | 0 | `call:writer` | callee-not-written | CALL-RB-032, CALL-RB-102, CALL-RB-103, CALL-RB-104, CALL-RB-105, CALL-RB-107, CALL-RB-113, CALL-RB-196, CALL-RB-201 |
 | 32 | 32 | 0 | `call:expression-attribute+block+in-block+no-parens` | other-call-shape | **UNCOVERED** |
 | 32 | 32 | 0 | `call:new+command+in-block` | constructor-call | **UNCOVERED** |
 | 30 | 30 | 0 | `call:scoped+command+in-block` | other-call-shape | **UNCOVERED** |
@@ -929,7 +942,7 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 4 | 4 | 0 | `call:self+in-block+no-parens` | other-call-shape | **UNCOVERED** |
 | 4 | 0 | 0 | `call:super+in-block` | other-call-shape | **UNCOVERED** |
 | 4 | 0 | 0 | `call:super+parenthesized+spread` | bare-name-call | **UNCOVERED** |
-| 4 | 4 | 4 | `import:autoload+computed` | no-token | IMP-RB-034 |
+| 4 | 4 | 4 | `import:autoload+computed` | no-token | IMP-RB-034, IMP-RB-068, IMP-RB-069 |
 | 4 | 4 | 4 | `import:extend` | bare-name | IMP-RB-022 |
 | 3 | 3 | 0 | `call:chained+block+multiline+no-parens` | other-call-shape | **UNCOVERED** |
 | 3 | 3 | 0 | `call:chained+in-block+in-interpolation+no-parens` | other-call-shape | **UNCOVERED** |
@@ -1062,7 +1075,7 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 1 | 0 | 0 | `call:super+block-pass+parenthesized` | bare-name-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:super+command` | other-call-shape | **UNCOVERED** |
 | 1 | 0 | 0 | `call:super+in-block+parenthesized+spread` | bare-name-call | **UNCOVERED** |
-| 1 | 1 | 1 | `import:autoload+computed+in-block` | no-token | **UNCOVERED** |
+| 1 | 1 | 1 | `import:autoload+computed+in-block` | no-token | IMP-RB-070 |
 | 1 | 1 | 1 | `import:load+computed+in-method+parenthesized` | no-token | **UNCOVERED** |
 | 1 | 1 | 1 | `import:load+computed+parenthesized` | no-token | **UNCOVERED** |
 | 1 | 1 | 1 | `import:require+bare-name+in-if` | bare-name | **UNCOVERED** |
@@ -1073,11 +1086,12 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 1 | 1 | 1 | `import:require+in-if+path` | path-with-dirs | **UNCOVERED** |
 | 1 | 1 | 1 | `import:require-relative+in-if+parent` | relative-path | **UNCOVERED** |
 
-tags.scm call references with no shape: 244.
+tags.scm call references with no shape: 292.
 
 | count | node structure | why |
 |---:|---|---|
 | 185 | `call/identifier` | `raise` is not counted as a call |
+| 48 | `superclass` | a superclass clause is not a call |
 | 34 | `call/identifier` | `attr_reader` is not counted as a call |
 | 19 | `call/identifier` | `attr_accessor` is not counted as a call |
 | 3 | `call/identifier` | `attr_writer` is not counted as a call |
@@ -1180,109 +1194,110 @@ Source: `language-crucible@v1.9.0`, `google/gson@854c8255b625cf1e13c701a83ea9ccb
 | 5715 | 5715 | 0 | `call:name+in-method` | bare-name-call | CALL-JV-001, CALL-JV-015, CALL-JV-016, CALL-JV-017 |
 | 4716 | 4716 | 0 | `call:chained+in-method` | chained-call | CALL-JV-005 |
 | 2863 | 0 | 2863 | `import:decl` | dotted-module | IMP-JV-001, IMP-JV-005, IMP-JV-006, IMP-JV-007 |
-| 2764 | 0 | 0 | `call:new+in-method` | constructor-call | CALL-JV-006 |
+| 2764 | 2749 | 0 | `call:new+in-method` | constructor-call | CALL-JV-006 |
 | 622 | 622 | 0 | `call:selector+in-lambda` | receiver-qualified-call | **UNCOVERED** |
 | 618 | 618 | 0 | `call:other+in-method` | bare-name-call | **UNCOVERED** |
-| 297 | 0 | 0 | `call:new+in-method+type-args` | constructor-call | **UNCOVERED** |
+| 297 | 297 | 0 | `call:new+in-method+type-args` | constructor-call | **UNCOVERED** |
 | 259 | 0 | 259 | `import:decl+static` | dotted-module | IMP-JV-002 |
-| 230 | 0 | 0 | `call:new+anon-body+in-method+type-args` | constructor-call | **UNCOVERED** |
+| 230 | 230 | 0 | `call:new+anon-body+in-method+type-args` | constructor-call | **UNCOVERED** |
 | 176 | 176 | 0 | `call:chained+in-method+multiline` | bare-name-call | **UNCOVERED** |
 | 165 | 165 | 0 | `call:name+in-method+multiline` | bare-name-call | CALL-JV-014 |
 | 136 | 136 | 0 | `call:selector+in-method+multiline` | receiver-qualified-call | **UNCOVERED** |
-| 133 | 0 | 0 | `call:new+in-method+multiline` | constructor-call | **UNCOVERED** |
+| 133 | 133 | 0 | `call:new+in-method+multiline` | constructor-call | **UNCOVERED** |
 | 112 | 112 | 0 | `call:selector+in-ctor` | receiver-qualified-call | **UNCOVERED** |
-| 80 | 0 | 0 | `call:new+in-lambda` | constructor-call | **UNCOVERED** |
+| 80 | 80 | 0 | `call:new+in-lambda` | constructor-call | **UNCOVERED** |
 | 70 | 70 | 0 | `call:name+in-lambda` | bare-name-call | CALL-JV-010 |
 | 68 | 68 | 0 | `call:other+in-method+multiline` | bare-name-call | **UNCOVERED** |
 | 65 | 65 | 0 | `call:chained+in-field-init` | bare-name-call | **UNCOVERED** |
 | 64 | 64 | 0 | `call:selector+in-field-init` | receiver-qualified-call | **UNCOVERED** |
-| 60 | 0 | 0 | `call:new+in-field-init` | constructor-call | **UNCOVERED** |
-| 47 | 0 | 0 | `call:new+anon-body+in-field-init+type-args` | constructor-call | **UNCOVERED** |
+| 60 | 60 | 0 | `call:new+in-field-init` | constructor-call | **UNCOVERED** |
+| 47 | 47 | 0 | `call:new+anon-body+in-field-init+type-args` | constructor-call | **UNCOVERED** |
 | 44 | 0 | 0 | `call:this-ctor+in-ctor` | bare-name-call | CALL-JV-008 |
-| 43 | 0 | 0 | `call:new+in-field-init+type-args` | constructor-call | **UNCOVERED** |
+| 43 | 43 | 0 | `call:new+in-field-init+type-args` | constructor-call | **UNCOVERED** |
 | 42 | 0 | 0 | `call:super-ctor+in-ctor` | bare-name-call | CALL-JV-009 |
-| 41 | 0 | 0 | `call:new+anon-body+in-method` | constructor-call | **UNCOVERED** |
+| 41 | 41 | 0 | `call:new+anon-body+in-method` | constructor-call | **UNCOVERED** |
 | 38 | 38 | 0 | `call:chained+in-lambda` | chained-call | **UNCOVERED** |
 | 37 | 37 | 0 | `call:name+in-ctor` | bare-name-call | **UNCOVERED** |
-| 34 | 0 | 0 | `call:new+in-ctor` | constructor-call | **UNCOVERED** |
+| 34 | 34 | 0 | `call:new+in-ctor` | constructor-call | **UNCOVERED** |
 | 30 | 30 | 0 | `call:name+in-field-init` | bare-name-call | CALL-JV-012 |
 | 21 | 21 | 0 | `call:other+in-field-init` | bare-name-call | **UNCOVERED** |
-| 18 | 0 | 0 | `call:new+in-ctor+type-args` | constructor-call | **UNCOVERED** |
+| 18 | 18 | 0 | `call:new+in-ctor+type-args` | constructor-call | **UNCOVERED** |
 | 15 | 15 | 0 | `call:other+in-lambda` | chained-call | **UNCOVERED** |
 | 15 | 15 | 0 | `call:super+in-method` | self-receiver-call | CALL-JV-004 |
-| 13 | 0 | 0 | `call:new+anon-body+in-lambda+type-args` | constructor-call | **UNCOVERED** |
+| 13 | 13 | 0 | `call:new+anon-body+in-lambda+type-args` | constructor-call | **UNCOVERED** |
 | 11 | 11 | 0 | `call:selector+in-static-init` | receiver-qualified-call | **UNCOVERED** |
-| 10 | 0 | 0 | `call:new+anon-body+in-field-init` | constructor-call | **UNCOVERED** |
-| 10 | 0 | 0 | `call:new+in-method+multiline+type-args` | constructor-call | **UNCOVERED** |
+| 10 | 10 | 0 | `call:new+anon-body+in-field-init` | constructor-call | **UNCOVERED** |
+| 10 | 10 | 0 | `call:new+in-method+multiline+type-args` | constructor-call | **UNCOVERED** |
 | 9 | 9 | 0 | `call:chained+in-ctor` | chained-call | **UNCOVERED** |
 | 7 | 7 | 0 | `call:chained+in-field-init+multiline` | bare-name-call | **UNCOVERED** |
-| 7 | 0 | 0 | `call:new+in-ctor+multiline` | constructor-call | **UNCOVERED** |
+| 7 | 7 | 0 | `call:new+in-ctor+multiline` | constructor-call | **UNCOVERED** |
 | 7 | 7 | 0 | `call:selector+in-method+type-args` | bare-name-call | CALL-JV-013 |
-| 6 | 0 | 0 | `call:new+anon-body+type-args` | constructor-call | **UNCOVERED** |
+| 6 | 6 | 0 | `call:new+anon-body+type-args` | constructor-call | **UNCOVERED** |
 | 6 | 6 | 0 | `call:selector+in-lambda+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 6 | 6 | 0 | `call:this+in-method` | self-receiver-call | CALL-JV-003 |
-| 5 | 0 | 0 | `call:new+in-lambda+type-args` | constructor-call | **UNCOVERED** |
+| 5 | 5 | 0 | `call:new+in-lambda+type-args` | constructor-call | **UNCOVERED** |
 | 4 | 4 | 0 | `call:chained+in-static-init` | bare-name-call | **UNCOVERED** |
-| 4 | 0 | 0 | `call:new+anon-body` | constructor-call | **UNCOVERED** |
-| 4 | 0 | 0 | `call:new+in-lambda+multiline` | constructor-call | **UNCOVERED** |
-| 4 | 0 | 0 | `call:new+in-static-init` | constructor-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:new+anon-body` | constructor-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:new+in-lambda+multiline` | constructor-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:new+in-static-init` | constructor-call | **UNCOVERED** |
 | 4 | 4 | 0 | `call:other+in-field-init+multiline` | bare-name-call | **UNCOVERED** |
 | 4 | 4 | 0 | `call:selector+in-field-init+type-args` | bare-name-call | **UNCOVERED** |
 | 3 | 3 | 0 | `call:chained+in-lambda+multiline` | bare-name-call | **UNCOVERED** |
 | 3 | 3 | 0 | `call:name+in-lambda+multiline` | chained-call | **UNCOVERED** |
-| 3 | 0 | 0 | `call:new+anon-body+in-static-init` | constructor-call | **UNCOVERED** |
+| 3 | 3 | 0 | `call:new+anon-body+in-static-init` | constructor-call | **UNCOVERED** |
 | 3 | 3 | 0 | `call:selector+in-field-init+multiline` | receiver-qualified-call | **UNCOVERED** |
-| 2 | 0 | 0 | `call:new+anon-body+in-static-init+type-args` | constructor-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:new+anon-body+in-static-init+type-args` | constructor-call | **UNCOVERED** |
 | 2 | 2 | 0 | `call:other+in-ctor` | receiver-qualified-call | **UNCOVERED** |
 | 2 | 2 | 0 | `call:other+in-static-init` | receiver-qualified-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:name` | bare-name-call | **UNCOVERED** |
-| 1 | 0 | 0 | `call:new+anon-body+in-field-init+multiline+type-args` | constructor-call | **UNCOVERED** |
-| 1 | 0 | 0 | `call:new+anon-body+in-lambda` | constructor-call | **UNCOVERED** |
-| 1 | 0 | 0 | `call:new+in-ctor+multiline+type-args` | constructor-call | **UNCOVERED** |
-| 1 | 0 | 0 | `call:new+in-field-init+multiline` | constructor-call | **UNCOVERED** |
-| 1 | 0 | 0 | `call:new+in-static-init+type-args` | constructor-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:new+anon-body+in-field-init+multiline+type-args` | constructor-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:new+anon-body+in-lambda` | constructor-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:new+in-ctor+multiline+type-args` | constructor-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:new+in-field-init+multiline` | constructor-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:new+in-static-init+type-args` | constructor-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:selector+in-method+multiline+type-args` | bare-name-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:selector+in-static-init+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:this-ctor+in-ctor+multiline` | bare-name-call | **UNCOVERED** |
 
 tags.scm call references with no shape: 0.
 
-Import and decorator tokens with no shape: 3539.
+Import and decorator tokens with no shape: 3547.
 
 | count | node structure | why |
 |---:|---|---|
 | 2916 | `@/marker_annotation` | `@` as an operator |
 | 623 | `@/annotation` | `@` as an operator |
+| 8 | `@/annotation_type_declaration` | `@` as an operator |
 
 ## rust
 
 Source: `language-crucible@v1.9.0`, `serde-rs/json@afdf6fc67247dd7fa4fcde1381e6ecc6bcc7a30e`, `BurntSushi/ripgrep@6892bc2b7efe5909cbbeec8f757ed2c4c76b1d30` (222 files).
 
-82 shapes, 59 uncovered; 29234 of 34725 occurrences (84.2%) have a catalog entry.
+82 shapes, 59 uncovered; 29229 of 34725 occurrences (84.2%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
 | 7427 | 7427 | 0 | `call:selector+in-fn` | receiver-qualified-call | CALL-RS-008 |
 | 4795 | 4795 | 0 | `call:name+in-fn` | bare-name-call | CALL-RS-001, CALL-RS-002 |
 | 4756 | 4756 | 0 | `call:chained+in-fn` | chained-call | CALL-RS-009 |
-| 4719 | 0 | 0 | `call:scoped+in-fn` | scoped-call | CALL-RS-003, CALL-RS-004, CALL-RS-007 |
-| 4439 | 4439 | 0 | `call:macro+in-fn` | other-call-shape | CALL-RS-014 |
-| 1460 | 1460 | 0 | `call:self+in-fn` | self-receiver-call | CALL-RS-005 |
-| 1436 | 1430 | 0 | `call:other+in-fn` | bare-name-call | **UNCOVERED** |
-| 963 | 963 | 0 | `call:macro` | other-call-shape | **UNCOVERED** |
+| 4719 | 4719 | 0 | `call:scoped+in-fn` | scoped-call | CALL-RS-003, CALL-RS-004, CALL-RS-007 |
+| 4439 | 0 | 0 | `call:macro+in-fn` | other-call-shape | CALL-RS-014 |
+| 1455 | 1455 | 0 | `call:self+in-fn` | self-receiver-call | CALL-RS-005 |
+| 1441 | 1435 | 0 | `call:other+in-fn` | bare-name-call | **UNCOVERED** |
+| 963 | 0 | 0 | `call:macro` | other-call-shape | **UNCOVERED** |
 | 745 | 745 | 0 | `call:selector+in-closure` | receiver-qualified-call | **UNCOVERED** |
 | 483 | 483 | 0 | `call:name+in-fn+multiline` | bare-name-call | CALL-RS-012 |
 | 323 | 0 | 323 | `import:use` | scoped-name | IMP-RS-012 |
-| 241 | 0 | 0 | `call:scoped+in-fn+multiline` | scoped-call | **UNCOVERED** |
+| 241 | 241 | 0 | `call:scoped+in-fn+multiline` | scoped-call | **UNCOVERED** |
 | 220 | 220 | 0 | `call:chained+in-fn+multiline` | bare-name-call | **UNCOVERED** |
 | 211 | 0 | 211 | `import:use+list` | scoped-name | **UNCOVERED** |
 | 203 | 203 | 0 | `call:name+in-closure` | bare-name-call | CALL-RS-010 |
-| 191 | 0 | 0 | `call:scoped+in-closure` | scoped-call | **UNCOVERED** |
+| 191 | 191 | 0 | `call:scoped+in-closure` | scoped-call | **UNCOVERED** |
 | 181 | 181 | 0 | `call:chained+in-closure` | chained-call | **UNCOVERED** |
-| 171 | 171 | 0 | `call:selector+in-fn+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 171 | 0 | 0 | `call:self+in-fn+turbofish` | other-call-shape | **UNCOVERED** |
+| 170 | 170 | 0 | `call:selector+in-fn+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 170 | 0 | 170 | `import:mod` | bare-name | IMP-RS-001, IMP-RS-002, IMP-RS-011 |
-| 163 | 163 | 0 | `call:macro+in-closure` | other-call-shape | **UNCOVERED** |
+| 163 | 0 | 0 | `call:macro+in-closure` | other-call-shape | **UNCOVERED** |
 | 118 | 0 | 118 | `import:use+crate` | scoped-name | IMP-RS-004 |
 | 117 | 0 | 117 | `import:use+crate+list` | scoped-name | IMP-RS-005 |
 | 110 | 0 | 0 | `call:macro+in-fn+scoped` | other-call-shape | **UNCOVERED** |
@@ -1297,21 +1312,21 @@ Source: `language-crucible@v1.9.0`, `serde-rs/json@afdf6fc67247dd7fa4fcde1381e6e
 | 33 | 0 | 33 | `import:mod+pub` | bare-name | IMP-RS-003 |
 | 32 | 0 | 32 | `import:use+self+wildcard` | scoped-name | **UNCOVERED** |
 | 29 | 29 | 0 | `call:other+in-closure` | bare-name-call | **UNCOVERED** |
-| 23 | 0 | 0 | `call:self-type+in-fn` | self-receiver-call | CALL-RS-006 |
+| 23 | 23 | 0 | `call:self-type+in-fn` | self-receiver-call | CALL-RS-006 |
 | 21 | 0 | 21 | `import:use+super` | scoped-name | IMP-RS-010 |
-| 19 | 0 | 0 | `call:scoped+in-closure+multiline` | scoped-call | **UNCOVERED** |
+| 19 | 19 | 0 | `call:scoped+in-closure+multiline` | scoped-call | **UNCOVERED** |
 | 18 | 18 | 0 | `call:selector+in-closure+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 18 | 0 | 18 | `import:use+list+super` | scoped-name | **UNCOVERED** |
 | 17 | 0 | 17 | `import:use+crate+list+pub` | scoped-name | **UNCOVERED** |
 | 17 | 0 | 17 | `import:use+pub+wildcard` | scoped-name | **UNCOVERED** |
 | 16 | 0 | 16 | `import:use+crate+wildcard` | scoped-name | IMP-RS-006 |
-| 15 | 0 | 0 | `call:scoped+in-const` | scoped-call | **UNCOVERED** |
+| 15 | 15 | 0 | `call:scoped+in-const` | scoped-call | **UNCOVERED** |
 | 14 | 14 | 0 | `call:chained+await+in-fn` | bare-name-call | **UNCOVERED** |
 | 13 | 13 | 0 | `call:name+in-const` | bare-name-call | CALL-RS-015 |
 | 12 | 12 | 0 | `call:self+await+in-fn` | self-receiver-call | **UNCOVERED** |
 | 11 | 0 | 0 | `call:other+in-fn+turbofish` | other-call-shape | **UNCOVERED** |
 | 9 | 9 | 0 | `call:name+in-const+multiline` | bare-name-call | **UNCOVERED** |
-| 8 | 8 | 0 | `call:macro+in-const` | other-call-shape | **UNCOVERED** |
+| 8 | 0 | 0 | `call:macro+in-const` | other-call-shape | **UNCOVERED** |
 | 8 | 8 | 0 | `call:name+in-closure+multiline` | bare-name-call | **UNCOVERED** |
 | 7 | 0 | 7 | `import:extern-crate` | bare-name | IMP-RS-013 |
 | 7 | 0 | 7 | `import:use+alias+crate` | scoped-name | IMP-RS-007 |
@@ -1324,16 +1339,16 @@ Source: `language-crucible@v1.9.0`, `serde-rs/json@afdf6fc67247dd7fa4fcde1381e6e
 | 5 | 5 | 0 | `call:name+await+in-fn` | bare-name-call | CALL-RS-013 |
 | 5 | 0 | 5 | `import:use+alias` | scoped-name | **UNCOVERED** |
 | 5 | 0 | 5 | `import:use+pub+self` | scoped-name | **UNCOVERED** |
-| 4 | 0 | 0 | `call:scoped+await+in-fn` | scoped-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:scoped+await+in-fn` | scoped-call | **UNCOVERED** |
 | 4 | 0 | 0 | `call:selector+in-closure+turbofish` | other-call-shape | **UNCOVERED** |
 | 4 | 0 | 0 | `call:self+in-fn+multiline+turbofish` | other-call-shape | **UNCOVERED** |
 | 3 | 0 | 0 | `call:macro+in-closure+scoped` | other-call-shape | **UNCOVERED** |
+| 3 | 3 | 0 | `call:other+in-fn+multiline` | bare-name-call | **UNCOVERED** |
 | 3 | 3 | 0 | `call:selector+await+in-fn` | receiver-qualified-call | **UNCOVERED** |
 | 3 | 0 | 3 | `import:use+alias+pub` | scoped-name | **UNCOVERED** |
 | 3 | 0 | 3 | `import:use+self` | scoped-name | IMP-RS-009 |
 | 2 | 0 | 0 | `call:macro+scoped` | other-call-shape | **UNCOVERED** |
-| 2 | 2 | 0 | `call:other+in-fn+multiline` | bare-name-call | **UNCOVERED** |
-| 2 | 0 | 0 | `call:scoped+in-const+multiline` | scoped-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:scoped+in-const+multiline` | scoped-call | **UNCOVERED** |
 | 2 | 0 | 2 | `import:use+list+pub+self` | scoped-name | **UNCOVERED** |
 | 2 | 0 | 2 | `import:use+list+wildcard` | scoped-name | **UNCOVERED** |
 | 2 | 0 | 2 | `import:use+pub+super+wildcard` | scoped-name | **UNCOVERED** |
@@ -1363,109 +1378,112 @@ Import and decorator tokens with no shape: 196.
 
 Source: `language-crucible@v1.9.0`, `guzzle/guzzle@93939470950a9b11e2e84204166ef5e048c55fe4`, `composer/composer@3a5137b86c8cbc184815f8235e436ce54bef6cdc` (808 files).
 
-77 shapes, 56 uncovered; 65076 of 76882 occurrences (84.6%) have a catalog entry.
+77 shapes, 56 uncovered; 65050 of 76868 occurrences (84.6%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
 | 15031 | 15019 | 0 | `call:selector+in-method` | receiver-qualified-call | CALL-PHP-003 |
-| 9204 | 0 | 0 | `call:self+in-method` | self-receiver-call | CALL-PHP-005 |
+| 9204 | 9204 | 0 | `call:self+in-method` | self-receiver-call | CALL-PHP-005 |
 | 9147 | 9147 | 0 | `call:name+in-method` | bare-name-call | CALL-PHP-009 |
 | 8041 | 8030 | 0 | `call:this+in-method` | self-receiver-call | CALL-PHP-004 |
-| 7371 | 0 | 0 | `call:new+in-method` | constructor-call | CALL-PHP-002 |
+| 7371 | 7265 | 0 | `call:new+in-method` | constructor-call | CALL-PHP-002 |
 | 4213 | 0 | 4213 | `import:use` | scoped-name | IMP-PHP-001 |
-| 4035 | 0 | 0 | `call:scoped+in-method` | scoped-call | CALL-PHP-001 |
+| 4035 | 4035 | 0 | `call:scoped+in-method` | scoped-call | CALL-PHP-001 |
 | 3566 | 3561 | 0 | `call:chained+in-method` | bare-name-call | CALL-PHP-008 |
-| 2766 | 0 | 0 | `call:qualified+in-method` | bare-name-call | CALL-PHP-010 |
-| 2441 | 2441 | 0 | `call:name+in-fn` | bare-name-call | **UNCOVERED** |
-| 1796 | 0 | 0 | `call:new+in-method+qualified` | bare-name-call | **UNCOVERED** |
-| 1107 | 335 | 0 | `call:other+in-method` | other-call-shape | **UNCOVERED** |
+| 2766 | 2766 | 0 | `call:qualified+in-method` | bare-name-call | CALL-PHP-010 |
+| 2453 | 2453 | 0 | `call:name+in-fn` | bare-name-call | **UNCOVERED** |
+| 1796 | 1796 | 0 | `call:new+in-method+qualified` | bare-name-call | **UNCOVERED** |
+| 1107 | 338 | 0 | `call:other+in-method` | other-call-shape | **UNCOVERED** |
 | 863 | 861 | 0 | `call:selector+in-method+multiline` | receiver-qualified-call | **UNCOVERED** |
-| 795 | 795 | 0 | `call:name` | bare-name-call | CALL-PHP-012 |
+| 771 | 771 | 0 | `call:name` | bare-name-call | CALL-PHP-012 |
 | 704 | 700 | 0 | `call:selector+in-closure` | receiver-qualified-call | **UNCOVERED** |
-| 703 | 0 | 0 | `call:self+in-method+multiline` | self-receiver-call | **UNCOVERED** |
+| 703 | 703 | 0 | `call:self+in-method+multiline` | self-receiver-call | **UNCOVERED** |
 | 502 | 502 | 0 | `call:name+in-closure` | bare-name-call | CALL-PHP-011 |
-| 458 | 0 | 0 | `call:scoped+in-method+multiline` | scoped-call | **UNCOVERED** |
+| 458 | 458 | 0 | `call:scoped+in-method+multiline` | scoped-call | **UNCOVERED** |
 | 436 | 436 | 0 | `call:name+in-method+multiline` | bare-name-call | **UNCOVERED** |
 | 388 | 388 | 0 | `call:this+in-method+multiline` | self-receiver-call | **UNCOVERED** |
 | 360 | 0 | 360 | `import:require+concat` | path-with-dirs | **UNCOVERED** |
-| 270 | 0 | 0 | `call:self+in-closure` | self-receiver-call | **UNCOVERED** |
+| 270 | 270 | 0 | `call:self+in-closure` | self-receiver-call | **UNCOVERED** |
 | 258 | 258 | 0 | `call:chained+in-method+multiline` | bare-name-call | **UNCOVERED** |
-| 232 | 0 | 0 | `call:parent+in-method` | self-receiver-call | CALL-PHP-006 |
-| 211 | 0 | 0 | `call:new+in-closure` | constructor-call | **UNCOVERED** |
+| 232 | 231 | 0 | `call:parent+in-method` | self-receiver-call | CALL-PHP-006 |
+| 211 | 211 | 0 | `call:new+in-closure` | constructor-call | **UNCOVERED** |
 | 206 | 20 | 0 | `call:other+in-method+multiline` | other-call-shape | **UNCOVERED** |
-| 171 | 0 | 0 | `call:scoped+in-closure` | scoped-call | **UNCOVERED** |
+| 171 | 171 | 0 | `call:scoped+in-closure` | scoped-call | **UNCOVERED** |
 | 167 | 166 | 0 | `call:this+in-closure` | self-receiver-call | **UNCOVERED** |
-| 142 | 0 | 0 | `call:new+in-closure+qualified` | bare-name-call | **UNCOVERED** |
+| 142 | 142 | 0 | `call:new+in-closure+qualified` | bare-name-call | **UNCOVERED** |
 | 134 | 18 | 0 | `call:other+in-closure` | other-call-shape | **UNCOVERED** |
-| 118 | 0 | 0 | `call:qualified+in-closure` | bare-name-call | **UNCOVERED** |
+| 118 | 118 | 0 | `call:qualified+in-closure` | bare-name-call | **UNCOVERED** |
 | 98 | 98 | 0 | `call:chained+in-closure` | chained-call | **UNCOVERED** |
 | 96 | 96 | 0 | `call:name+in-fn+multiline` | bare-name-call | **UNCOVERED** |
-| 94 | 0 | 0 | `call:static+in-method` | self-receiver-call | **UNCOVERED** |
+| 94 | 94 | 0 | `call:static+in-method` | self-receiver-call | **UNCOVERED** |
 | 81 | 81 | 0 | `call:selector+in-fn` | receiver-qualified-call | **UNCOVERED** |
-| 71 | 0 | 0 | `call:qualified+in-method+multiline` | bare-name-call | **UNCOVERED** |
+| 71 | 71 | 0 | `call:qualified+in-method+multiline` | bare-name-call | **UNCOVERED** |
 | 68 | 0 | 68 | `import:use+alias` | scoped-name | IMP-PHP-002 |
 | 58 | 0 | 0 | `call:new+dynamic+in-method` | constructor-call | **UNCOVERED** |
 | 51 | 0 | 51 | `import:trait` | bare-name | IMP-PHP-011 |
 | 31 | 31 | 0 | `call:name+in-closure+multiline` | bare-name-call | **UNCOVERED** |
 | 27 | 27 | 0 | `call:selector` | receiver-qualified-call | **UNCOVERED** |
-| 24 | 0 | 0 | `call:qualified` | bare-name-call | **UNCOVERED** |
-| 24 | 0 | 0 | `call:scoped` | scoped-call | **UNCOVERED** |
+| 24 | 24 | 0 | `call:qualified` | bare-name-call | **UNCOVERED** |
+| 24 | 24 | 0 | `call:scoped` | scoped-call | **UNCOVERED** |
 | 24 | 24 | 0 | `call:selector+in-closure+multiline` | receiver-qualified-call | **UNCOVERED** |
-| 23 | 0 | 0 | `call:scoped+in-fn` | bare-name-call | **UNCOVERED** |
-| 22 | 0 | 0 | `call:new` | constructor-call | **UNCOVERED** |
+| 23 | 23 | 0 | `call:scoped+in-fn` | bare-name-call | **UNCOVERED** |
+| 22 | 22 | 0 | `call:new` | constructor-call | **UNCOVERED** |
 | 21 | 0 | 21 | `import:require-once+concat` | path-with-dirs | IMP-PHP-006 |
-| 20 | 0 | 0 | `call:new+in-fn` | constructor-call | **UNCOVERED** |
+| 20 | 20 | 0 | `call:new+in-fn` | constructor-call | **UNCOVERED** |
 | 19 | 19 | 0 | `call:name+multiline` | bare-name-call | CALL-PHP-013 |
 | 19 | 11 | 0 | `call:other+in-fn` | bare-name-call | **UNCOVERED** |
-| 19 | 0 | 0 | `call:self+in-closure+multiline` | self-receiver-call | **UNCOVERED** |
-| 17 | 0 | 0 | `call:static+in-closure` | self-receiver-call | **UNCOVERED** |
+| 19 | 19 | 0 | `call:self+in-closure+multiline` | self-receiver-call | **UNCOVERED** |
+| 17 | 17 | 0 | `call:static+in-closure` | self-receiver-call | **UNCOVERED** |
 | 16 | 16 | 0 | `call:chained` | bare-name-call | **UNCOVERED** |
 | 13 | 0 | 13 | `import:include+concat` | path-with-dirs | **UNCOVERED** |
 | 13 | 0 | 13 | `import:require+dynamic` | bare-name | **UNCOVERED** |
-| 12 | 0 | 0 | `call:new+qualified` | bare-name-call | **UNCOVERED** |
-| 10 | 0 | 0 | `call:qualified+in-fn` | bare-name-call | **UNCOVERED** |
+| 12 | 12 | 0 | `call:new+qualified` | bare-name-call | **UNCOVERED** |
+| 10 | 10 | 0 | `call:qualified+in-fn` | bare-name-call | **UNCOVERED** |
 | 9 | 9 | 0 | `call:chained+in-closure+multiline` | chained-call | **UNCOVERED** |
 | 9 | 1 | 0 | `call:other+in-closure+multiline` | other-call-shape | **UNCOVERED** |
-| 8 | 6 | 0 | `call:other` | bare-name-call | CALL-PHP-014 |
-| 8 | 0 | 0 | `call:parent+in-method+multiline` | self-receiver-call | **UNCOVERED** |
+| 8 | 8 | 0 | `call:parent+in-method+multiline` | self-receiver-call | **UNCOVERED** |
+| 6 | 6 | 0 | `call:other` | bare-name-call | CALL-PHP-014 |
 | 4 | 4 | 0 | `call:chained+in-fn` | chained-call | **UNCOVERED** |
-| 4 | 0 | 0 | `call:qualified+in-closure+multiline` | bare-name-call | **UNCOVERED** |
-| 4 | 0 | 0 | `call:scoped+in-closure+multiline` | scoped-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:qualified+in-closure+multiline` | bare-name-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:scoped+in-closure+multiline` | scoped-call | **UNCOVERED** |
 | 4 | 0 | 4 | `import:include+dynamic` | bare-name | **UNCOVERED** |
 | 3 | 3 | 0 | `call:chained+multiline` | bare-name-call | **UNCOVERED** |
-| 3 | 0 | 0 | `call:static+in-method+multiline` | self-receiver-call | **UNCOVERED** |
+| 3 | 3 | 0 | `call:static+in-method+multiline` | self-receiver-call | **UNCOVERED** |
 | 3 | 3 | 0 | `call:this+in-closure+multiline` | self-receiver-call | **UNCOVERED** |
 | 3 | 0 | 3 | `import:include-once+dynamic` | bare-name | **UNCOVERED** |
-| 2 | 0 | 0 | `call:new+in-fn+qualified` | bare-name-call | **UNCOVERED** |
-| 2 | 0 | 0 | `call:parent+in-closure` | self-receiver-call | **UNCOVERED** |
-| 2 | 0 | 0 | `call:selector+in-method+nullsafe` | self-receiver-call | CALL-PHP-007 |
+| 2 | 2 | 0 | `call:new+in-fn+qualified` | bare-name-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:parent+in-closure` | self-receiver-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:selector+in-method+nullsafe` | self-receiver-call | CALL-PHP-007 |
 | 2 | 2 | 0 | `call:selector+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 2 | 0 | 2 | `import:use+function` | scoped-name | IMP-PHP-004 |
-| 1 | 0 | 0 | `call:qualified+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:qualified+multiline` | bare-name-call | **UNCOVERED** |
 | 1 | 0 | 1 | `import:include` | path-with-dirs | IMP-PHP-007 |
 | 1 | 0 | 1 | `import:require-once+dynamic` | bare-name | IMP-PHP-010 |
 
-tags.scm call references with no shape: 0.
+tags.scm call references with no shape: 436.
 
-Import and decorator tokens with no shape: 948.
+| count | node structure | why |
+|---:|---|---|
+| 436 | `class_declaration` | a superclass clause is not a call |
+
+Import and decorator tokens with no shape: 936.
 
 | count | node structure | why |
 |---:|---|---|
 | 792 | `use/anonymous_function_use_clause` | a closure's `use (...)` binds variables, loads no file |
-| 155 | `@/error_suppression_expression` | `@` as an operator |
-| 1 | `use/ERROR` | the grammar did not parse the statement (a syntax error in the file) |
+| 144 | `@/error_suppression_expression` | `@` as an operator |
 
 ## c
 
 Source: `language-crucible@v1.9.0`, `redis/hiredis@058ebcdf36c5b05b759c613564fb958ec363c90f`, `libuv/libuv@9be264a4efa515dcb6ced36267dac7a03f308be3` (454 files).
 
-19 shapes, 11 uncovered; 45163 of 47174 occurrences (95.7%) have a catalog entry.
+19 shapes, 11 uncovered; 45163 of 47175 occurrences (95.7%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
 | 40390 | 0 | 0 | `call:name+in-fn` | bare-name-call | CALL-C-001, CALL-C-003, CALL-C-007 |
 | 1936 | 0 | 0 | `call:name+in-fn+multiline` | bare-name-call | CALL-C-002 |
-| 1827 | 0 | 0 | `call:name` | bare-name-call | **UNCOVERED** |
+| 1828 | 0 | 0 | `call:name` | bare-name-call | **UNCOVERED** |
 | 1491 | 0 | 1491 | `import:include-sys` | dotted-module | IMP-C-004, IMP-C-005, IMP-C-006 |
 | 1039 | 0 | 1039 | `import:include-local` | dotted-module | IMP-C-001, IMP-C-002, IMP-C-003, IMP-C-007 |
 | 170 | 0 | 0 | `call:selector+arrow+in-fn` | receiver-qualified-call | CALL-C-005 |
@@ -1655,103 +1673,103 @@ Import and decorator tokens with no shape: 0.
 
 Source: `language-crucible@v1.9.0`, `JamesNK/Newtonsoft.Json@52fa3aef1f2cadcd3a3f874251eddc98d3efbbaa`, `xunit/xunit@41e7bc69452e3beff96b96c6be77ae497f832e39` (2545 files).
 
-99 shapes, 84 uncovered; 87813 of 111403 occurrences (78.8%) have a catalog entry.
+99 shapes, 84 uncovered; 89394 of 113121 occurrences (79.0%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
-| 52846 | 0 | 0 | `call:selector+in-method` | receiver-qualified-call | CALL-CS-002 |
-| 12480 | 0 | 0 | `call:new+in-method` | constructor-call | CALL-CS-006 |
-| 9526 | 0 | 0 | `call:name+in-method` | bare-name-call | CALL-CS-001 |
-| 7747 | 0 | 0 | `call:selector+in-lambda` | receiver-qualified-call | **UNCOVERED** |
+| 53297 | 0 | 0 | `call:selector+in-method` | receiver-qualified-call | CALL-CS-002 |
+| 12481 | 0 | 0 | `call:new+in-method` | constructor-call | CALL-CS-006 |
+| 9917 | 0 | 0 | `call:name+in-method` | bare-name-call | CALL-CS-001 |
+| 7775 | 0 | 0 | `call:selector+in-lambda` | receiver-qualified-call | **UNCOVERED** |
 | 7070 | 0 | 7070 | `import:using` | dotted-module | IMP-CS-001 |
-| 3193 | 0 | 0 | `call:selector+in-method+multiline` | receiver-qualified-call | **UNCOVERED** |
-| 2408 | 0 | 0 | `call:other+in-method` | bare-name-call | **UNCOVERED** |
-| 2043 | 0 | 0 | `call:chained+in-method` | chained-call | CALL-CS-005 |
-| 1582 | 0 | 0 | `call:new+in-method+type-args` | constructor-call | **UNCOVERED** |
-| 967 | 0 | 0 | `call:selector+in-ctor` | receiver-qualified-call | **UNCOVERED** |
-| 756 | 0 | 0 | `call:new+in-lambda` | constructor-call | **UNCOVERED** |
-| 709 | 0 | 0 | `call:selector` | receiver-qualified-call | **UNCOVERED** |
-| 708 | 0 | 0 | `call:base+in-method` | self-receiver-call | CALL-CS-004 |
-| 700 | 0 | 0 | `call:other+in-lambda` | bare-name-call | **UNCOVERED** |
+| 3310 | 0 | 0 | `call:selector+in-method+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 2410 | 0 | 0 | `call:other+in-method` | bare-name-call | **UNCOVERED** |
+| 2049 | 0 | 0 | `call:chained+in-method` | chained-call | CALL-CS-005 |
+| 1594 | 0 | 0 | `call:new+in-method+type-args` | constructor-call | **UNCOVERED** |
+| 1268 | 0 | 0 | `call:this+in-method` | self-receiver-call | CALL-CS-003 |
+| 985 | 0 | 0 | `call:selector+in-ctor` | receiver-qualified-call | **UNCOVERED** |
+| 755 | 0 | 0 | `call:new+in-lambda` | constructor-call | **UNCOVERED** |
+| 711 | 0 | 0 | `call:base+in-method` | self-receiver-call | CALL-CS-004 |
+| 710 | 0 | 0 | `call:selector+in-local-fn` | receiver-qualified-call | **UNCOVERED** |
 | 689 | 0 | 689 | `import:using+alias` | dotted-module | IMP-CS-003 |
-| 685 | 0 | 0 | `call:selector+in-local-fn` | receiver-qualified-call | **UNCOVERED** |
-| 538 | 0 | 0 | `call:this+in-method` | self-receiver-call | CALL-CS-003 |
-| 486 | 0 | 0 | `call:name` | bare-name-call | **UNCOVERED** |
-| 460 | 0 | 0 | `call:name+in-lambda` | bare-name-call | CALL-CS-011 |
-| 450 | 0 | 0 | `call:name+in-accessor` | bare-name-call | **UNCOVERED** |
-| 430 | 0 | 0 | `call:name+in-ctor` | bare-name-call | CALL-CS-010 |
+| 655 | 0 | 0 | `call:other+in-lambda` | bare-name-call | **UNCOVERED** |
+| 655 | 0 | 0 | `call:selector` | receiver-qualified-call | **UNCOVERED** |
+| 451 | 0 | 0 | `call:name+in-accessor` | bare-name-call | **UNCOVERED** |
+| 440 | 0 | 0 | `call:name+in-lambda` | bare-name-call | CALL-CS-011 |
+| 432 | 0 | 0 | `call:name+in-ctor` | bare-name-call | CALL-CS-010 |
+| 413 | 0 | 0 | `call:new+in-method+multiline` | constructor-call | **UNCOVERED** |
 | 412 | 0 | 0 | `call:name+in-method+type-args` | bare-name-call | CALL-CS-009 |
-| 410 | 0 | 0 | `call:new+in-method+multiline` | constructor-call | **UNCOVERED** |
-| 396 | 0 | 0 | `call:new` | constructor-call | **UNCOVERED** |
-| 353 | 0 | 0 | `call:selector+in-method+nullsafe` | receiver-qualified-call | CALL-CS-008 |
-| 337 | 0 | 0 | `call:other` | bare-name-call | **UNCOVERED** |
-| 284 | 0 | 0 | `call:selector+in-accessor` | receiver-qualified-call | **UNCOVERED** |
-| 244 | 0 | 0 | `call:new+in-ctor` | constructor-call | **UNCOVERED** |
+| 409 | 0 | 0 | `call:name` | bare-name-call | **UNCOVERED** |
+| 397 | 0 | 0 | `call:new` | constructor-call | **UNCOVERED** |
+| 354 | 0 | 0 | `call:selector+in-method+nullsafe` | receiver-qualified-call | CALL-CS-008 |
+| 288 | 0 | 0 | `call:selector+in-accessor` | receiver-qualified-call | **UNCOVERED** |
+| 243 | 0 | 0 | `call:new+in-ctor` | constructor-call | **UNCOVERED** |
+| 239 | 0 | 0 | `call:other` | bare-name-call | **UNCOVERED** |
 | 197 | 0 | 0 | `call:selector+in-lambda+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 183 | 0 | 0 | `call:this+in-accessor` | self-receiver-call | **UNCOVERED** |
-| 161 | 0 | 0 | `call:name+in-method+multiline` | bare-name-call | CALL-CS-012 |
-| 151 | 0 | 0 | `call:new+in-accessor` | constructor-call | **UNCOVERED** |
+| 178 | 0 | 0 | `call:name+in-local-fn` | bare-name-call | **UNCOVERED** |
+| 177 | 0 | 0 | `call:name+in-method+multiline` | bare-name-call | CALL-CS-012 |
+| 167 | 0 | 0 | `call:this+in-local-fn` | self-receiver-call | **UNCOVERED** |
+| 154 | 0 | 0 | `call:new+in-accessor` | constructor-call | **UNCOVERED** |
 | 150 | 0 | 0 | `call:new+type-args` | constructor-call | **UNCOVERED** |
-| 133 | 0 | 0 | `call:chained+in-lambda` | chained-call | **UNCOVERED** |
+| 142 | 0 | 0 | `call:selector+in-local-fn+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 128 | 0 | 0 | `call:other+in-method+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 126 | 0 | 0 | `call:new+in-ctor+type-args` | constructor-call | **UNCOVERED** |
-| 118 | 0 | 0 | `call:selector+in-local-fn+multiline` | receiver-qualified-call | **UNCOVERED** |
-| 104 | 0 | 0 | `call:new+in-local-fn` | constructor-call | **UNCOVERED** |
-| 100 | 0 | 0 | `call:chained` | receiver-qualified-call | **UNCOVERED** |
-| 96 | 0 | 0 | `call:name+in-local-fn` | bare-name-call | **UNCOVERED** |
+| 113 | 0 | 0 | `call:chained+in-lambda` | chained-call | **UNCOVERED** |
+| 94 | 0 | 0 | `call:new+in-local-fn` | constructor-call | **UNCOVERED** |
 | 93 | 0 | 0 | `call:new+in-method+qualified` | constructor-call | CALL-CS-007 |
-| 57 | 0 | 0 | `call:new+in-lambda+type-args` | constructor-call | **UNCOVERED** |
-| 50 | 0 | 0 | `call:other+in-ctor` | receiver-qualified-call | **UNCOVERED** |
+| 86 | 0 | 0 | `call:chained` | receiver-qualified-call | **UNCOVERED** |
+| 56 | 0 | 0 | `call:new+in-lambda+type-args` | constructor-call | **UNCOVERED** |
+| 55 | 0 | 0 | `call:other+in-ctor` | receiver-qualified-call | **UNCOVERED** |
+| 44 | 0 | 0 | `call:this+in-method+multiline` | self-receiver-call | **UNCOVERED** |
 | 38 | 0 | 0 | `call:chained+in-method+multiline` | bare-name-call | **UNCOVERED** |
-| 38 | 0 | 0 | `call:this` | self-receiver-call | **UNCOVERED** |
 | 37 | 0 | 0 | `call:chained+in-ctor` | chained-call | **UNCOVERED** |
 | 33 | 0 | 0 | `call:selector+in-lambda+nullsafe` | receiver-qualified-call | **UNCOVERED** |
 | 31 | 0 | 0 | `call:name+in-ctor+multiline` | bare-name-call | **UNCOVERED** |
 | 30 | 0 | 0 | `call:selector+in-ctor+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 28 | 0 | 0 | `call:new+in-lambda+multiline` | constructor-call | **UNCOVERED** |
-| 28 | 0 | 0 | `call:other+in-local-fn` | receiver-qualified-call | **UNCOVERED** |
 | 27 | 0 | 0 | `call:new+in-method+multiline+type-args` | constructor-call | **UNCOVERED** |
-| 27 | 0 | 0 | `call:this+in-method+multiline` | self-receiver-call | **UNCOVERED** |
-| 26 | 0 | 0 | `call:this+in-local-fn` | self-receiver-call | **UNCOVERED** |
+| 25 | 0 | 0 | `call:other+in-local-fn` | receiver-qualified-call | **UNCOVERED** |
 | 24 | 0 | 0 | `call:other+in-accessor` | bare-name-call | **UNCOVERED** |
-| 22 | 0 | 0 | `call:chained+in-local-fn` | chained-call | **UNCOVERED** |
+| 23 | 0 | 0 | `call:chained+in-local-fn` | chained-call | **UNCOVERED** |
+| 22 | 0 | 0 | `call:this` | self-receiver-call | **UNCOVERED** |
 | 21 | 0 | 0 | `call:new+in-ctor+qualified` | constructor-call | **UNCOVERED** |
-| 20 | 0 | 0 | `call:selector+nullsafe` | receiver-qualified-call | **UNCOVERED** |
 | 19 | 0 | 0 | `call:new+in-accessor+type-args` | constructor-call | **UNCOVERED** |
 | 19 | 0 | 0 | `call:other+in-lambda+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 19 | 0 | 0 | `call:selector+nullsafe` | receiver-qualified-call | **UNCOVERED** |
 | 18 | 0 | 0 | `call:selector+in-method+multiline+nullsafe` | receiver-qualified-call | **UNCOVERED** |
-| 16 | 0 | 0 | `call:other+multiline` | bare-name-call | **UNCOVERED** |
 | 16 | 0 | 0 | `call:this+in-lambda` | self-receiver-call | **UNCOVERED** |
 | 14 | 0 | 0 | `call:this+in-ctor` | self-receiver-call | **UNCOVERED** |
-| 12 | 0 | 0 | `call:selector+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 11 | 0 | 0 | `call:other+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:selector+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 9 | 0 | 0 | `call:name+in-accessor+type-args` | bare-name-call | **UNCOVERED** |
-| 7 | 0 | 0 | `call:chained+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:name+in-local-fn+multiline` | bare-name-call | **UNCOVERED** |
 | 7 | 0 | 0 | `call:selector+in-accessor+nullsafe` | receiver-qualified-call | **UNCOVERED** |
-| 6 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
 | 6 | 0 | 0 | `call:new+in-accessor+qualified` | constructor-call | **UNCOVERED** |
 | 6 | 0 | 0 | `call:new+in-ctor+multiline` | constructor-call | **UNCOVERED** |
 | 5 | 0 | 0 | `call:chained+in-accessor` | chained-call | **UNCOVERED** |
 | 5 | 0 | 0 | `call:name+in-lambda+multiline` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
 | 5 | 0 | 0 | `call:new+in-local-fn+type-args` | constructor-call | **UNCOVERED** |
 | 4 | 0 | 0 | `call:name+in-method+multiline+type-args` | bare-name-call | **UNCOVERED** |
 | 4 | 0 | 0 | `call:selector+in-local-fn+nullsafe` | chained-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:this+in-local-fn+multiline` | self-receiver-call | **UNCOVERED** |
 | 4 | 0 | 4 | `import:using+static` | dotted-module | IMP-CS-002 |
 | 3 | 0 | 0 | `call:base+in-lambda` | self-receiver-call | **UNCOVERED** |
-| 3 | 0 | 0 | `call:name+in-local-fn+multiline` | bare-name-call | **UNCOVERED** |
 | 3 | 0 | 0 | `call:selector+in-ctor+nullsafe` | receiver-qualified-call | **UNCOVERED** |
 | 2 | 0 | 0 | `call:base+in-accessor` | self-receiver-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:chained+multiline` | bare-name-call | **UNCOVERED** |
 | 2 | 0 | 0 | `call:name+in-lambda+type-args` | bare-name-call | **UNCOVERED** |
 | 2 | 0 | 0 | `call:new+in-method+multiline+qualified` | constructor-call | **UNCOVERED** |
 | 2 | 0 | 0 | `call:new+multiline` | constructor-call | **UNCOVERED** |
 | 2 | 0 | 0 | `call:other+in-ctor+multiline` | receiver-qualified-call | **UNCOVERED** |
-| 2 | 0 | 0 | `call:this+in-local-fn+multiline` | self-receiver-call | **UNCOVERED** |
-| 2 | 0 | 0 | `call:this+multiline` | self-receiver-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:base+in-method+multiline` | self-receiver-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:chained+in-local-fn+multiline` | chained-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:name+in-ctor+type-args` | bare-name-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:name+in-local-fn+type-args` | bare-name-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:new+in-accessor+multiline` | constructor-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:new+in-accessor+multiline+type-args` | constructor-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:new+in-ctor+multiline+type-args` | constructor-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:new+in-local-fn+multiline` | constructor-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:new+in-local-fn+qualified` | constructor-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:other+in-accessor+multiline` | receiver-qualified-call | **UNCOVERED** |
@@ -1761,27 +1779,27 @@ Source: `language-crucible@v1.9.0`, `JamesNK/Newtonsoft.Json@52fa3aef1f2cadcd3a3
 
 tags.scm call references with no shape: 0.
 
-Import and decorator tokens with no shape: 800.
+Import and decorator tokens with no shape: 801.
 
 | count | node structure | why |
 |---:|---|---|
-| 390 | `using/local_declaration_statement` | a `using` statement or declaration disposes a resource, loads no file |
-| 370 | `using/using_statement` | a `using` statement or declaration disposes a resource, loads no file |
-| 40 | `using/ERROR` | the grammar did not parse the statement (a syntax error in the file) |
+| 424 | `using/local_declaration_statement` | a `using` statement or declaration disposes a resource, loads no file |
+| 376 | `using/using_statement` | a `using` statement or declaration disposes a resource, loads no file |
+| 1 | `using/ERROR` | the grammar did not parse the statement (a syntax error in the file) |
 
 ## kotlin
 
 Source: `language-crucible@v1.9.0`, `square/kotlinpoet@d43826762d8d1ea8781091499671dc03fd0b205a` (179 files).
 
-112 shapes, 104 uncovered; 9397 of 20683 occurrences (45.4%) have a catalog entry.
+113 shapes, 105 uncovered; 9396 of 20681 occurrences (45.4%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
 | 4785 | 0 | 0 | `call:chained+in-method` | bare-name-call | **UNCOVERED** |
-| 4278 | 0 | 0 | `call:selector+in-method` | receiver-qualified-call | CALL-KT-004, CALL-KT-005 |
+| 4277 | 0 | 0 | `call:selector+in-method` | receiver-qualified-call | CALL-KT-004, CALL-KT-005 |
 | 3226 | 0 | 0 | `call:name+in-method` | bare-name-call | CALL-KT-001, CALL-KT-006, CALL-KT-007 |
 | 1570 | 0 | 1570 | `import:import` | dotted-module | IMP-KT-001, IMP-KT-002, IMP-KT-005 |
-| 1201 | 0 | 0 | `call:chained+in-method+multiline` | bare-name-call | **UNCOVERED** |
+| 1200 | 0 | 0 | `call:chained+in-method+multiline` | bare-name-call | **UNCOVERED** |
 | 992 | 0 | 0 | `call:other+in-method` | bare-name-call | **UNCOVERED** |
 | 798 | 0 | 0 | `call:selector+in-lambda` | receiver-qualified-call | **UNCOVERED** |
 | 643 | 0 | 0 | `call:name+in-lambda` | bare-name-call | **UNCOVERED** |
@@ -1789,7 +1807,7 @@ Source: `language-crucible@v1.9.0`, `square/kotlinpoet@d43826762d8d1ea8781091499
 | 225 | 0 | 0 | `call:name+in-method+multiline+trailing-lambda` | other-call-shape | **UNCOVERED** |
 | 202 | 0 | 0 | `call:name` | bare-name-call | **UNCOVERED** |
 | 188 | 0 | 0 | `call:name+in-method+trailing-lambda` | other-call-shape | CALL-KT-008 |
-| 184 | 0 | 0 | `call:new+in-method` | bare-name-call | **UNCOVERED** |
+| 183 | 0 | 0 | `call:new+in-method` | bare-name-call | **UNCOVERED** |
 | 155 | 0 | 0 | `call:name+in-method+multiline` | bare-name-call | **UNCOVERED** |
 | 146 | 0 | 0 | `call:new` | bare-name-call | **UNCOVERED** |
 | 136 | 0 | 0 | `call:chained+in-method+type-args` | bare-name-call | **UNCOVERED** |
@@ -1876,6 +1894,7 @@ Source: `language-crucible@v1.9.0`, `square/kotlinpoet@d43826762d8d1ea8781091499
 | 1 | 0 | 0 | `call:new+in-ctor+multiline` | bare-name-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:other+in-lambda+multiline+nullsafe+trailing-lambda` | other-call-shape | **UNCOVERED** |
 | 1 | 0 | 0 | `call:other+in-lambda+multiline+trailing-lambda` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:other+in-method+multiline` | chained-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:other+in-method+nullsafe+trailing-lambda` | other-call-shape | **UNCOVERED** |
 | 1 | 0 | 0 | `call:other+in-method+type-args` | bare-name-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:other+nullsafe` | bare-name-call | **UNCOVERED** |
@@ -1903,74 +1922,74 @@ Import and decorator tokens with no shape: 1904.
 
 Source: `language-crucible@v1.9.0`, `apple/swift-argument-parser@bd10e57565e21be23b144f3770af7f2bfb068ecf`, `swiftlang/swift-package-manager@80c1fcb89babc8da56611dbb962c545662523b5e` (2111 files).
 
-152 shapes, 138 uncovered; 53512 of 111996 occurrences (47.8%) have a catalog entry.
+151 shapes, 137 uncovered; 53851 of 111990 occurrences (48.1%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
-| 19377 | 0 | 0 | `call:name+in-method` | bare-name-call | CALL-SW-001, CALL-SW-006 |
-| 15621 | 0 | 0 | `call:selector+in-method` | receiver-qualified-call | CALL-SW-004, CALL-SW-005 |
-| 11324 | 0 | 0 | `call:selector+in-lambda` | receiver-qualified-call | **UNCOVERED** |
-| 9064 | 0 | 0 | `call:implicit-member+in-method` | bare-name-call | **UNCOVERED** |
-| 8174 | 0 | 0 | `call:name+in-lambda` | bare-name-call | **UNCOVERED** |
+| 19427 | 0 | 0 | `call:name+in-method` | bare-name-call | CALL-SW-001, CALL-SW-006 |
+| 15979 | 0 | 0 | `call:selector+in-method` | receiver-qualified-call | CALL-SW-004, CALL-SW-005 |
+| 11699 | 0 | 0 | `call:selector+in-lambda` | receiver-qualified-call | **UNCOVERED** |
+| 8716 | 0 | 0 | `call:implicit-member+in-method` | bare-name-call | **UNCOVERED** |
+| 8191 | 0 | 0 | `call:name+in-lambda` | bare-name-call | **UNCOVERED** |
 | 6040 | 0 | 0 | `call:name+in-method+multiline` | bare-name-call | CALL-SW-008 |
 | 3982 | 0 | 3982 | `import:import` | bare-name | IMP-SW-001, IMP-SW-004 |
-| 3126 | 0 | 0 | `call:implicit-member+in-lambda` | bare-name-call | **UNCOVERED** |
-| 3003 | 0 | 0 | `call:selector+in-method+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 3008 | 0 | 0 | `call:selector+in-method+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 2777 | 0 | 0 | `call:implicit-member+in-lambda` | bare-name-call | **UNCOVERED** |
 | 2010 | 0 | 0 | `call:name+in-lambda+multiline` | bare-name-call | **UNCOVERED** |
-| 1685 | 0 | 0 | `call:selector+in-method+trailing-closure` | other-call-shape | **UNCOVERED** |
-| 1619 | 0 | 0 | `call:self+in-method` | self-receiver-call | CALL-SW-002 |
-| 1614 | 0 | 0 | `call:name+in-method+trailing-closure` | bare-name-call | CALL-SW-007 |
+| 1684 | 0 | 0 | `call:selector+in-method+trailing-closure` | other-call-shape | **UNCOVERED** |
+| 1638 | 0 | 0 | `call:self+in-method` | self-receiver-call | CALL-SW-002 |
+| 1612 | 0 | 0 | `call:name+in-method+trailing-closure` | bare-name-call | CALL-SW-007 |
 | 1465 | 0 | 0 | `call:implicit-member` | bare-name-call | **UNCOVERED** |
-| 1431 | 0 | 0 | `call:implicit-member+in-method+multiline` | bare-name-call | **UNCOVERED** |
-| 1422 | 0 | 0 | `call:selector+in-lambda+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 1425 | 0 | 0 | `call:selector+in-lambda+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 1423 | 0 | 0 | `call:implicit-member+in-method+multiline` | bare-name-call | **UNCOVERED** |
 | 1305 | 0 | 1305 | `import:import+kind` | dotted-module | IMP-SW-002 |
+| 1101 | 0 | 0 | `call:selector+in-init` | receiver-qualified-call | **UNCOVERED** |
 | 1097 | 0 | 0 | `call:chained+in-method` | chained-call | CALL-SW-010 |
-| 1094 | 0 | 0 | `call:selector+in-init` | receiver-qualified-call | **UNCOVERED** |
-| 1013 | 0 | 0 | `call:other+in-method` | chained-call | CALL-SW-013 |
 | 1005 | 0 | 0 | `call:selector+in-method+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 1003 | 0 | 0 | `call:name+in-init` | bare-name-call | CALL-SW-011 |
-| 954 | 0 | 0 | `call:selector+in-lambda+trailing-closure` | receiver-qualified-call | **UNCOVERED** |
+| 955 | 0 | 0 | `call:selector+in-lambda+trailing-closure` | receiver-qualified-call | **UNCOVERED** |
+| 927 | 0 | 0 | `call:other+in-method` | chained-call | CALL-SW-013 |
 | 858 | 0 | 0 | `call:name+in-method+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
-| 828 | 0 | 0 | `call:self+in-method+multiline` | self-receiver-call | **UNCOVERED** |
+| 832 | 0 | 0 | `call:self+in-method+multiline` | self-receiver-call | **UNCOVERED** |
 | 727 | 0 | 0 | `call:implicit-member+multiline` | bare-name-call | **UNCOVERED** |
-| 680 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
-| 654 | 0 | 0 | `call:implicit-member+in-init` | bare-name-call | **UNCOVERED** |
-| 638 | 0 | 0 | `call:name` | bare-name-call | **UNCOVERED** |
-| 554 | 0 | 0 | `call:selector+in-accessor` | receiver-qualified-call | **UNCOVERED** |
-| 550 | 0 | 0 | `call:name+in-lambda+trailing-closure` | bare-name-call | **UNCOVERED** |
-| 533 | 0 | 0 | `call:implicit-member+in-lambda+multiline` | bare-name-call | **UNCOVERED** |
+| 681 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
+| 649 | 0 | 0 | `call:name` | bare-name-call | **UNCOVERED** |
+| 647 | 0 | 0 | `call:implicit-member+in-init` | bare-name-call | **UNCOVERED** |
+| 580 | 0 | 0 | `call:selector+in-accessor` | receiver-qualified-call | **UNCOVERED** |
+| 552 | 0 | 0 | `call:name+in-lambda+trailing-closure` | bare-name-call | **UNCOVERED** |
+| 530 | 0 | 0 | `call:implicit-member+in-lambda+multiline` | bare-name-call | **UNCOVERED** |
 | 465 | 0 | 465 | `import:import+attribute` | bare-name | IMP-SW-003 |
-| 430 | 0 | 0 | `call:name+in-accessor` | bare-name-call | **UNCOVERED** |
+| 435 | 0 | 0 | `call:name+in-accessor` | bare-name-call | **UNCOVERED** |
 | 430 | 0 | 0 | `call:selector+in-lambda+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 396 | 0 | 0 | `call:self+in-init` | self-receiver-call | **UNCOVERED** |
-| 393 | 0 | 0 | `call:other+in-lambda` | bare-name-call | **UNCOVERED** |
 | 384 | 0 | 0 | `call:chained+in-lambda` | chained-call | **UNCOVERED** |
-| 367 | 0 | 0 | `call:self+in-lambda` | self-receiver-call | **UNCOVERED** |
+| 376 | 0 | 0 | `call:self+in-lambda` | self-receiver-call | **UNCOVERED** |
+| 338 | 0 | 0 | `call:other+in-lambda` | bare-name-call | **UNCOVERED** |
 | 246 | 0 | 0 | `call:selector+in-init+trailing-closure` | other-call-shape | **UNCOVERED** |
-| 221 | 0 | 0 | `call:implicit-member+in-accessor` | bare-name-call | **UNCOVERED** |
+| 211 | 0 | 0 | `call:implicit-member+in-accessor` | bare-name-call | **UNCOVERED** |
 | 189 | 0 | 0 | `call:chained+in-method+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 189 | 0 | 0 | `call:selector+in-method+nullsafe` | receiver-qualified-call | CALL-SW-009 |
-| 188 | 0 | 0 | `call:other+in-method+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
+| 187 | 0 | 0 | `call:other+in-method+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 184 | 0 | 0 | `call:self+in-init+multiline` | self-receiver-call | **UNCOVERED** |
 | 171 | 0 | 0 | `call:generic+in-method` | bare-name-call | CALL-SW-012 |
+| 165 | 0 | 0 | `call:selector` | receiver-qualified-call | **UNCOVERED** |
 | 164 | 0 | 0 | `call:name+in-lambda+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 164 | 0 | 0 | `call:selector+in-accessor+trailing-closure` | other-call-shape | **UNCOVERED** |
-| 162 | 0 | 0 | `call:selector` | receiver-qualified-call | **UNCOVERED** |
 | 152 | 0 | 0 | `call:chained+in-accessor` | bare-name-call | **UNCOVERED** |
 | 142 | 0 | 0 | `call:selector+in-init+multiline` | receiver-qualified-call | **UNCOVERED** |
-| 132 | 0 | 0 | `call:other+in-accessor` | other-call-shape | **UNCOVERED** |
-| 129 | 0 | 0 | `call:other+in-lambda+multiline+trailing-closure` | chained-call | **UNCOVERED** |
+| 127 | 0 | 0 | `call:other+in-lambda+multiline+trailing-closure` | chained-call | **UNCOVERED** |
 | 114 | 0 | 0 | `call:name+in-init+multiline` | bare-name-call | **UNCOVERED** |
 | 112 | 0 | 0 | `call:generic` | bare-name-call | **UNCOVERED** |
-| 112 | 0 | 0 | `call:other` | bare-name-call | **UNCOVERED** |
 | 112 | 0 | 0 | `call:other+in-method+trailing-closure` | other-call-shape | **UNCOVERED** |
-| 100 | 0 | 0 | `call:self+in-accessor` | self-receiver-call | **UNCOVERED** |
+| 109 | 0 | 0 | `call:self+in-accessor` | self-receiver-call | **UNCOVERED** |
+| 107 | 0 | 0 | `call:other` | bare-name-call | **UNCOVERED** |
+| 105 | 0 | 0 | `call:other+in-accessor` | other-call-shape | **UNCOVERED** |
 | 93 | 0 | 0 | `call:self+in-lambda+multiline` | self-receiver-call | **UNCOVERED** |
 | 81 | 0 | 0 | `call:other+in-init` | bare-name-call | **UNCOVERED** |
-| 80 | 0 | 0 | `call:chained+in-method+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 79 | 0 | 0 | `call:selector+in-lambda+nullsafe` | receiver-qualified-call | **UNCOVERED** |
-| 71 | 0 | 0 | `call:chained+in-lambda+trailing-closure` | other-call-shape | **UNCOVERED** |
+| 77 | 0 | 0 | `call:chained+in-method+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 71 | 0 | 0 | `call:other+in-lambda+trailing-closure` | other-call-shape | **UNCOVERED** |
+| 70 | 0 | 0 | `call:chained+in-lambda+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 67 | 0 | 0 | `call:implicit-member+in-init+multiline` | bare-name-call | **UNCOVERED** |
 | 67 | 0 | 0 | `call:selector+in-accessor+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 59 | 0 | 0 | `call:selector+in-init+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
@@ -1995,7 +2014,7 @@ Source: `language-crucible@v1.9.0`, `apple/swift-argument-parser@bd10e57565e21be
 | 20 | 0 | 0 | `call:chained+in-method+multiline` | bare-name-call | **UNCOVERED** |
 | 19 | 0 | 0 | `call:chained+in-lambda+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 18 | 0 | 0 | `call:chained+in-accessor+trailing-closure` | other-call-shape | **UNCOVERED** |
-| 17 | 0 | 0 | `call:other+in-method+multiline` | chained-call | **UNCOVERED** |
+| 16 | 0 | 0 | `call:other+in-method+multiline` | chained-call | **UNCOVERED** |
 | 16 | 0 | 0 | `call:super+in-method` | self-receiver-call | CALL-SW-003 |
 | 15 | 0 | 0 | `call:selector+in-accessor+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 14 | 0 | 0 | `call:chained+in-init+trailing-closure` | other-call-shape | **UNCOVERED** |
@@ -2004,20 +2023,20 @@ Source: `language-crucible@v1.9.0`, `apple/swift-argument-parser@bd10e57565e21be
 | 12 | 0 | 0 | `call:generic+in-init` | bare-name-call | **UNCOVERED** |
 | 12 | 0 | 0 | `call:other+in-accessor+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 12 | 0 | 0 | `call:selector+in-method+multiline+nullsafe+trailing-closure` | other-call-shape | **UNCOVERED** |
-| 11 | 0 | 0 | `call:name+in-accessor+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 11 | 0 | 0 | `call:selector+in-lambda+nullsafe+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 11 | 0 | 0 | `call:self+in-lambda+trailing-closure` | self-receiver-call | **UNCOVERED** |
 | 11 | 0 | 0 | `call:super+in-init+multiline` | self-receiver-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:name+in-accessor+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 9 | 0 | 0 | `call:chained+in-accessor+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 9 | 0 | 0 | `call:generic+in-accessor` | bare-name-call | **UNCOVERED** |
 | 9 | 0 | 0 | `call:generic+in-method+multiline` | bare-name-call | **UNCOVERED** |
 | 9 | 0 | 0 | `call:implicit-member+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 9 | 0 | 0 | `call:other+in-lambda+nullsafe` | chained-call | **UNCOVERED** |
+| 8 | 0 | 0 | `call:implicit-member+in-lambda+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 8 | 0 | 0 | `call:selector+in-accessor+nullsafe` | self-receiver-call | **UNCOVERED** |
 | 8 | 0 | 0 | `call:selector+in-lambda+multiline+nullsafe+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 7 | 0 | 0 | `call:chained+in-init+multiline` | chained-call | **UNCOVERED** |
 | 7 | 0 | 0 | `call:chained+in-init+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
-| 7 | 0 | 0 | `call:implicit-member+in-lambda+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 7 | 0 | 0 | `call:other+in-init+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 7 | 0 | 0 | `call:selector+in-init+multiline+nullsafe+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 7 | 0 | 0 | `call:selector+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
@@ -2028,21 +2047,20 @@ Source: `language-crucible@v1.9.0`, `apple/swift-argument-parser@bd10e57565e21be
 | 6 | 0 | 0 | `call:other+in-lambda+multiline` | chained-call | **UNCOVERED** |
 | 5 | 0 | 0 | `call:implicit-member+in-method+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 5 | 0 | 0 | `call:other+in-init+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
-| 5 | 0 | 0 | `call:self+in-accessor+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 5 | 0 | 0 | `call:self+in-accessor+trailing-closure` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:other+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 4 | 0 | 0 | `call:other+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 3 | 0 | 0 | `call:chained+in-accessor+multiline` | chained-call | **UNCOVERED** |
 | 3 | 0 | 0 | `call:chained+in-lambda+nullsafe+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 3 | 0 | 0 | `call:chained+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 3 | 0 | 0 | `call:implicit-member+in-method+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 3 | 0 | 0 | `call:other+in-accessor+multiline` | chained-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:self+in-accessor+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 2 | 0 | 0 | `call:chained+in-accessor+nullsafe` | bare-name-call | **UNCOVERED** |
 | 2 | 0 | 0 | `call:generic+in-init+multiline` | bare-name-call | **UNCOVERED** |
 | 2 | 0 | 0 | `call:generic+in-method+trailing-closure` | bare-name-call | **UNCOVERED** |
 | 2 | 0 | 0 | `call:name+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 2 | 0 | 0 | `call:other+in-accessor+nullsafe` | bare-name-call | **UNCOVERED** |
-| 2 | 0 | 0 | `call:other+in-method+nullsafe` | chained-call | **UNCOVERED** |
-| 2 | 0 | 0 | `call:other+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 2 | 0 | 0 | `call:selector+in-init+multiline+nullsafe` | receiver-qualified-call | **UNCOVERED** |
 | 2 | 0 | 0 | `call:self+in-init+multiline+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 2 | 0 | 0 | `call:self+in-lambda+multiline+nullsafe` | self-receiver-call | **UNCOVERED** |
@@ -2055,7 +2073,7 @@ Source: `language-crucible@v1.9.0`, `apple/swift-argument-parser@bd10e57565e21be
 | 1 | 0 | 0 | `call:name+in-init+trailing-closure` | bare-name-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:name+trailing-closure` | other-call-shape | **UNCOVERED** |
 | 1 | 0 | 0 | `call:other+in-init+nullsafe+trailing-closure` | other-call-shape | **UNCOVERED** |
-| 1 | 0 | 0 | `call:other+multiline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:other+in-method+nullsafe` | chained-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:self+in-accessor+multiline` | self-receiver-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:self+in-accessor+nullsafe` | self-receiver-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:self+in-lambda+nullsafe` | self-receiver-call | **UNCOVERED** |
@@ -2068,7 +2086,7 @@ Import and decorator tokens with no shape: 0.
 
 Source: `language-crucible@v1.9.0`, `circe/circe@4e8d5262f0f2c49589739edbcd0d80b8a6392a0a` (259 files).
 
-97 shapes, 82 uncovered; 7537 of 17040 occurrences (44.2%) have a catalog entry.
+97 shapes, 82 uncovered; 7558 of 17041 occurrences (44.4%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
@@ -2104,9 +2122,9 @@ Source: `language-crucible@v1.9.0`, `circe/circe@4e8d5262f0f2c49589739edbcd0d80b
 | 99 | 0 | 0 | `call:selector+in-lambda+trailing-block` | other-call-shape | **UNCOVERED** |
 | 87 | 0 | 0 | `call:selector+in-body+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 81 | 0 | 0 | `call:curried+in-body` | bare-name-call | **UNCOVERED** |
+| 79 | 0 | 0 | `call:name+in-method+type-args` | other-call-shape | CALL-SCA-007 |
 | 64 | 0 | 0 | `call:selector+in-given` | receiver-qualified-call | **UNCOVERED** |
 | 63 | 0 | 0 | `call:new+in-method+multiline` | constructor-call | **UNCOVERED** |
-| 58 | 0 | 0 | `call:name+in-method+type-args` | other-call-shape | CALL-SCA-007 |
 | 46 | 0 | 0 | `call:name+in-lambda+multiline` | bare-name-call | **UNCOVERED** |
 | 41 | 0 | 0 | `call:new+in-lambda+multiline` | constructor-call | **UNCOVERED** |
 | 40 | 0 | 0 | `call:selector+in-body+trailing-block` | other-call-shape | **UNCOVERED** |
@@ -2118,7 +2136,6 @@ Source: `language-crucible@v1.9.0`, `circe/circe@4e8d5262f0f2c49589739edbcd0d80b
 | 25 | 0 | 0 | `call:curried+in-lambda` | bare-name-call | **UNCOVERED** |
 | 23 | 0 | 0 | `call:chained+in-lambda+trailing-block` | other-call-shape | **UNCOVERED** |
 | 23 | 0 | 0 | `call:other+in-given` | bare-name-call | **UNCOVERED** |
-| 23 | 0 | 0 | `call:other+in-method+type-args` | bare-name-call | **UNCOVERED** |
 | 21 | 0 | 0 | `call:selector+in-lambda+type-args` | other-call-shape | **UNCOVERED** |
 | 20 | 0 | 0 | `call:name+in-body+multiline+type-args` | other-call-shape | **UNCOVERED** |
 | 18 | 0 | 0 | `call:chained+in-lambda+multiline` | callee-not-written | **UNCOVERED** |
@@ -2135,7 +2152,7 @@ Source: `language-crucible@v1.9.0`, `circe/circe@4e8d5262f0f2c49589739edbcd0d80b
 | 10 | 0 | 0 | `call:other+in-body+type-args` | bare-name-call | **UNCOVERED** |
 | 9 | 0 | 0 | `call:curried+in-method+multiline` | bare-name-call | **UNCOVERED** |
 | 9 | 0 | 0 | `call:new+in-body+multiline` | callee-not-written | **UNCOVERED** |
-| 8 | 0 | 0 | `call:other+in-method+trailing-block` | other-call-shape | **UNCOVERED** |
+| 9 | 0 | 0 | `call:other+in-method+trailing-block` | other-call-shape | **UNCOVERED** |
 | 7 | 0 | 0 | `call:curried+in-lambda+trailing-block` | other-call-shape | **UNCOVERED** |
 | 7 | 0 | 0 | `call:other+in-lambda+multiline` | bare-name-call | **UNCOVERED** |
 | 7 | 0 | 0 | `call:selector+in-given+multiline` | receiver-qualified-call | **UNCOVERED** |
@@ -2160,6 +2177,7 @@ Source: `language-crucible@v1.9.0`, `circe/circe@4e8d5262f0f2c49589739edbcd0d80b
 | 2 | 0 | 0 | `call:name+in-method+trailing-block+type-args` | other-call-shape | **UNCOVERED** |
 | 2 | 0 | 0 | `call:new` | other-call-shape | **UNCOVERED** |
 | 2 | 0 | 0 | `call:other+in-body+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:other+in-method+type-args` | other-call-shape | **UNCOVERED** |
 | 2 | 0 | 0 | `call:selector+in-body+multiline+type-args` | other-call-shape | **UNCOVERED** |
 | 2 | 0 | 0 | `call:selector+in-body+trailing-block+type-args` | other-call-shape | **UNCOVERED** |
 | 2 | 0 | 0 | `call:this+in-method+trailing-block` | other-call-shape | CALL-SCA-016 |
@@ -2394,68 +2412,70 @@ Import and decorator tokens with no shape: 2022.
 
 Source: `language-crucible@v1.9.0`, `zigtools/zls@0ea69abdd8f50d81989c00b6a3b9cf8ced7f9522` (127 files).
 
-65 shapes, 44 uncovered; 46459 of 55031 occurrences (84.4%) have a catalog entry.
+67 shapes, 46 uncovered; 47660 of 55033 occurrences (86.6%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
-| 31010 | 0 | 0 | `call:selector+in-function` | receiver-qualified-call | CALL-ZIG-002, CALL-ZIG-006, CALL-ZIG-007, CALL-ZIG-022 |
-| 4741 | 0 | 0 | `call:builtin+in-function` | bare-name-call | CALL-ZIG-021 |
-| 3209 | 0 | 0 | `call:name+in-function` | bare-name-call | CALL-ZIG-001, CALL-ZIG-003, CALL-ZIG-013, CALL-ZIG-014, CALL-ZIG-015 |
-| 3087 | 0 | 0 | `call:name` | bare-name-call | CALL-ZIG-017 |
-| 2507 | 0 | 0 | `call:selector+in-function+multiline` | receiver-qualified-call | **UNCOVERED** |
-| 2100 | 0 | 0 | `call:selector` | receiver-qualified-call | **UNCOVERED** |
-| 1255 | 0 | 0 | `call:selector+in-test` | receiver-qualified-call | CALL-ZIG-016 |
+| 32018 | 0 | 0 | `call:selector+in-function` | receiver-qualified-call | CALL-ZIG-002, CALL-ZIG-006, CALL-ZIG-007, CALL-ZIG-022 |
+| 4824 | 0 | 0 | `call:builtin+in-function` | bare-name-call | CALL-ZIG-021 |
+| 3319 | 0 | 0 | `call:name+in-function` | bare-name-call | CALL-ZIG-001, CALL-ZIG-003, CALL-ZIG-013, CALL-ZIG-014, CALL-ZIG-015 |
+| 2943 | 0 | 0 | `call:name` | bare-name-call | CALL-ZIG-017 |
+| 2574 | 0 | 0 | `call:selector+in-function+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 1239 | 0 | 0 | `call:selector+in-test` | receiver-qualified-call | CALL-ZIG-016 |
 | 1220 | 0 | 0 | `call:name+in-test+multiline` | bare-name-call | **UNCOVERED** |
-| 1082 | 0 | 0 | `call:chained+in-function` | chained-call | CALL-ZIG-008 |
-| 759 | 0 | 0 | `call:dot-literal+in-function` | bare-name-call | CALL-ZIG-009 |
-| 657 | 0 | 0 | `call:name+in-test` | bare-name-call | **UNCOVERED** |
-| 635 | 0 | 0 | `call:builtin` | bare-name-call | **UNCOVERED** |
+| 1097 | 0 | 0 | `call:chained+in-function` | chained-call | CALL-ZIG-008 |
+| 892 | 0 | 0 | `call:dot-literal+in-function` | bare-name-call | CALL-ZIG-009 |
+| 800 | 0 | 0 | `call:other+in-function` | receiver-qualified-call | **UNCOVERED** |
+| 643 | 0 | 0 | `call:name+in-test` | bare-name-call | **UNCOVERED** |
+| 552 | 0 | 0 | `call:builtin` | bare-name-call | **UNCOVERED** |
+| 466 | 0 | 0 | `call:selector` | receiver-qualified-call | **UNCOVERED** |
 | 322 | 0 | 322 | `import:import` | dotted-module | IMP-ZIG-001, IMP-ZIG-002, IMP-ZIG-003, IMP-ZIG-008 |
-| 296 | 0 | 0 | `call:name+in-function+multiline` | bare-name-call | CALL-ZIG-018 |
-| 251 | 0 | 0 | `call:self+in-function` | self-receiver-call | CALL-ZIG-005 |
-| 213 | 0 | 0 | `call:other+in-function` | chained-call | **UNCOVERED** |
-| 183 | 0 | 0 | `call:dot-literal` | bare-name-call | **UNCOVERED** |
+| 313 | 0 | 0 | `call:name+in-function+multiline` | bare-name-call | CALL-ZIG-018 |
+| 246 | 0 | 0 | `call:self+in-function` | self-receiver-call | CALL-ZIG-005 |
 | 131 | 0 | 131 | `import:import+member+sdk` | bare-name | **UNCOVERED** |
 | 131 | 0 | 131 | `import:import+sdk` | bare-name | IMP-ZIG-010 |
-| 119 | 0 | 0 | `call:selector+in-test+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 121 | 0 | 0 | `call:selector+in-test+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 111 | 0 | 0 | `call:other` | receiver-qualified-call | **UNCOVERED** |
 | 108 | 0 | 0 | `call:builtin+in-function+multiline` | bare-name-call | **UNCOVERED** |
 | 108 | 0 | 0 | `call:chained+in-test` | chained-call | **UNCOVERED** |
 | 104 | 0 | 0 | `call:dot-literal+in-test` | receiver-qualified-call | **UNCOVERED** |
-| 94 | 0 | 0 | `call:selector+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 85 | 0 | 85 | `import:import+module` | bare-name | IMP-ZIG-011 |
-| 66 | 0 | 66 | `import:import+member` | path-with-dirs | IMP-ZIG-004 |
+| 65 | 0 | 65 | `import:import+member` | path-with-dirs | IMP-ZIG-004 |
 | 63 | 0 | 0 | `call:selector+in-function+optional` | bare-name-call | CALL-ZIG-011 |
-| 57 | 0 | 0 | `call:dot-literal+in-function+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 58 | 0 | 0 | `call:dot-literal+in-function+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 49 | 0 | 0 | `call:selector+in-function+index` | bare-name-call | CALL-ZIG-012 |
-| 46 | 0 | 46 | `import:import+in-function+member` | path-with-dirs | **UNCOVERED** |
+| 47 | 0 | 47 | `import:import+in-function+member` | path-with-dirs | **UNCOVERED** |
 | 39 | 0 | 0 | `call:self+in-function+multiline` | self-receiver-call | **UNCOVERED** |
-| 34 | 0 | 0 | `call:import-member+in-function` | chained-call | CALL-ZIG-004 |
+| 35 | 0 | 0 | `call:import-member+in-function` | chained-call | CALL-ZIG-004 |
 | 33 | 0 | 0 | `call:builtin+in-test` | bare-name-call | **UNCOVERED** |
+| 30 | 0 | 0 | `call:other+in-test` | receiver-qualified-call | **UNCOVERED** |
 | 28 | 0 | 0 | `call:chained+in-function+multiline` | chained-call | **UNCOVERED** |
-| 25 | 0 | 0 | `call:chained` | chained-call | **UNCOVERED** |
-| 25 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
+| 26 | 0 | 0 | `call:dot-literal` | bare-name-call | **UNCOVERED** |
+| 22 | 0 | 0 | `call:selector+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 21 | 0 | 0 | `call:chained+in-function+index` | bare-name-call | **UNCOVERED** |
 | 15 | 0 | 0 | `call:chained+in-function+optional` | receiver-qualified-call | **UNCOVERED** |
 | 15 | 0 | 15 | `import:import+in-test+member+sdk` | bare-name | **UNCOVERED** |
 | 14 | 0 | 0 | `call:import-member+in-test` | receiver-qualified-call | **UNCOVERED** |
 | 13 | 0 | 13 | `import:import+member+module` | bare-name | **UNCOVERED** |
 | 9 | 0 | 0 | `call:selector+deref+in-function` | bare-name-call | CALL-ZIG-010 |
-| 7 | 0 | 0 | `call:dot-literal+multiline` | bare-name-call | **UNCOVERED** |
+| 8 | 0 | 0 | `call:chained` | chained-call | **UNCOVERED** |
+| 8 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
 | 6 | 0 | 0 | `call:builtin+multiline` | bare-name-call | **UNCOVERED** |
 | 6 | 0 | 0 | `call:other+in-function+optional` | bare-name-call | **UNCOVERED** |
 | 6 | 0 | 0 | `call:selector+in-function+index+optional` | bare-name-call | **UNCOVERED** |
-| 5 | 0 | 0 | `call:other` | chained-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:other+in-function+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 5 | 0 | 0 | `call:selector+in-function+index+multiline` | bare-name-call | **UNCOVERED** |
 | 5 | 0 | 5 | `import:import+in-function` | path-with-dirs | IMP-ZIG-006 |
+| 4 | 0 | 0 | `call:dot-literal+multiline` | bare-name-call | **UNCOVERED** |
 | 4 | 0 | 0 | `call:selector+deref+in-function+optional` | bare-name-call | **UNCOVERED** |
 | 4 | 0 | 0 | `call:selector+in-function+multiline+optional` | bare-name-call | **UNCOVERED** |
 | 4 | 0 | 4 | `import:import+in-function+member+sdk` | bare-name | **UNCOVERED** |
-| 3 | 0 | 0 | `call:import-member` | chained-call | **UNCOVERED** |
 | 3 | 0 | 0 | `call:import-member+in-function+multiline` | chained-call | **UNCOVERED** |
 | 2 | 0 | 0 | `call:at-call+in-function` | other-call-shape | CALL-ZIG-020 |
+| 2 | 0 | 0 | `call:import-member` | chained-call | **UNCOVERED** |
 | 2 | 0 | 2 | `import:import+member+sdk+usingnamespace` | bare-name | **UNCOVERED** |
 | 2 | 0 | 2 | `import:import+member+zon` | dotted-module | IMP-ZIG-009 |
-| 1 | 0 | 0 | `call:at-call` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:at-call` | bare-name-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:chained+deref+in-function` | chained-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:chained+multiline` | chained-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:dot-literal+in-test+multiline` | receiver-qualified-call | **UNCOVERED** |
@@ -2472,11 +2492,11 @@ Import and decorator tokens with no shape: 0.
 
 Source: `language-crucible@v1.9.0`, `libwww-perl/HTTP-Message@e16da326d0dbb56162837233f8e8b0e1e55d2309`, `plack/Plack@9599edbbdcdb4aa913ba00bc4db71cb027fa9c25` (287 files).
 
-204 shapes, 182 uncovered; 6220 of 14078 occurrences (44.2%) have a catalog entry.
+204 shapes, 182 uncovered; 6223 of 14081 occurrences (44.2%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
-| 1431 | 0 | 0 | `call:name+in-sub` | bare-name-call | CALL-PL-001 |
+| 1434 | 0 | 0 | `call:name+in-sub` | bare-name-call | CALL-PL-001 |
 | 1102 | 0 | 0 | `call:self-method+in-sub` | receiver-qualified-call | CALL-PL-015 |
 | 977 | 0 | 0 | `call:name` | bare-name-call | CALL-PL-011 |
 | 792 | 0 | 792 | `import:use+qualified` | scoped-name | IMP-PL-002 |
@@ -2757,7 +2777,7 @@ Import and decorator tokens with no shape: 43.
 
 Source: `language-crucible@v1.9.0`, `Bash-it/bash-it@4725d29db8c0ac8c21df47664b28539f3b8fce94`, `bats-core/bats-core@5b61d8f22b46abf001e218cdd63f2938c356fa93`, `ohmybash/oh-my-bash@4d86087c31b867a30ddaaea270804839b0988e74`, `tfutils/tfenv@de6ce2e809c155cbc5e2cfeb3b1bef151244e045` (1167 files).
 
-210 shapes, 178 uncovered; 20149 of 22508 occurrences (89.5%) have a catalog entry.
+210 shapes, 178 uncovered; 20149 of 22505 occurrences (89.5%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
@@ -2844,8 +2864,6 @@ Source: `language-crucible@v1.9.0`, `Bash-it/bash-it@4725d29db8c0ac8c21df47664b2
 | 6 | 0 | 0 | `call:name+in-list+multiline` | other-call-shape | **UNCOVERED** |
 | 6 | 0 | 0 | `call:name+in-subshell+multiline` | other-call-shape | **UNCOVERED** |
 | 6 | 0 | 0 | `call:path+in-backtick` | other-call-shape | **UNCOVERED** |
-| 5 | 0 | 0 | `call:dynamic+assignment-prefix+in-function` | dynamic-call | **UNCOVERED** |
-| 5 | 0 | 0 | `call:dynamic+assignment-prefix+in-if` | dynamic-call | **UNCOVERED** |
 | 5 | 0 | 0 | `call:dynamic+condition+multiline` | dynamic-call | **UNCOVERED** |
 | 5 | 0 | 0 | `call:dynamic+in-backtick` | dynamic-call | **UNCOVERED** |
 | 5 | 0 | 0 | `call:dynamic+in-if+multiline` | dynamic-call | **UNCOVERED** |
@@ -2857,6 +2875,7 @@ Source: `language-crucible@v1.9.0`, `Bash-it/bash-it@4725d29db8c0ac8c21df47664b2
 | 5 | 0 | 5 | `import:source+in-function+quoted+variable-prefix` | path-with-dirs | **UNCOVERED** |
 | 5 | 0 | 5 | `import:source+in-if+variable-prefix` | path-with-dirs | **UNCOVERED** |
 | 5 | 0 | 5 | `import:source+variable-prefix` | path-with-dirs | IMP-SH-006 |
+| 4 | 0 | 0 | `call:dynamic+assignment-prefix+in-function` | dynamic-call | **UNCOVERED** |
 | 4 | 0 | 0 | `call:dynamic+assignment-prefix+in-substitution+multiline` | dynamic-call | **UNCOVERED** |
 | 4 | 0 | 0 | `call:dynamic+in-list+multiline` | dynamic-call | **UNCOVERED** |
 | 4 | 0 | 0 | `call:eval-word+in-substitution` | other-call-shape | **UNCOVERED** |
@@ -2873,6 +2892,7 @@ Source: `language-crucible@v1.9.0`, `Bash-it/bash-it@4725d29db8c0ac8c21df47664b2
 | 4 | 0 | 4 | `import:source+parent` | relative-path | IMP-SH-008 |
 | 3 | 0 | 0 | `call:dotted` | other-call-shape | **UNCOVERED** |
 | 3 | 0 | 0 | `call:dynamic+assignment-prefix` | dynamic-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:dynamic+assignment-prefix+in-if` | dynamic-call | **UNCOVERED** |
 | 3 | 0 | 0 | `call:eval-string` | other-call-shape | **UNCOVERED** |
 | 3 | 0 | 0 | `call:eval-word+in-string-substitution` | other-call-shape | **UNCOVERED** |
 | 3 | 0 | 0 | `call:namespaced+condition` | other-call-shape | **UNCOVERED** |
@@ -3061,41 +3081,41 @@ Import and decorator tokens with no shape: 0.
 
 Source: `language-crucible@v1.9.0`, `pester/Pester@98e56d65da1642a7158992b50ded240c42a3ac18` (378 files).
 
-232 shapes, 194 uncovered; 22776 of 27667 occurrences (82.3%) have a catalog entry.
+232 shapes, 193 uncovered; 23072 of 27682 occurrences (83.3%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
-| 4744 | 0 | 0 | `call:verb-noun+piped` | other-call-shape | CALL-PS-002 |
-| 3988 | 0 | 0 | `call:name+in-script-block+multiline` | other-call-shape | CALL-PS-014 |
-| 2761 | 0 | 0 | `call:verb-noun+assigned` | other-call-shape | CALL-PS-003 |
-| 2291 | 0 | 0 | `call:verb-noun+in-if` | other-call-shape | CALL-PS-004 |
-| 1688 | 0 | 0 | `call:name+piped` | other-call-shape | CALL-PS-031 |
+| 4742 | 0 | 0 | `call:verb-noun+piped` | other-call-shape | CALL-PS-002 |
+| 4049 | 0 | 0 | `call:name+in-script-block+multiline` | other-call-shape | CALL-PS-014 |
+| 2765 | 0 | 0 | `call:verb-noun+assigned` | other-call-shape | CALL-PS-003 |
+| 2293 | 0 | 0 | `call:verb-noun+in-if` | other-call-shape | CALL-PS-004 |
+| 1689 | 0 | 0 | `call:name+piped` | other-call-shape | CALL-PS-031 |
 | 1434 | 0 | 0 | `call:verb-noun+in-script-block` | other-call-shape | CALL-PS-008 |
+| 959 | 0 | 0 | `call:name+in-script-block` | other-call-shape | CALL-PS-032 |
 | 957 | 0 | 0 | `call:verb-noun+in-function` | other-call-shape | CALL-PS-001, CALL-PS-011, CALL-PS-015 |
-| 953 | 0 | 0 | `call:name+in-script-block` | other-call-shape | CALL-PS-032 |
-| 644 | 0 | 0 | `call:verb-noun+in-try` | other-call-shape | CALL-PS-007 |
+| 645 | 0 | 0 | `call:verb-noun+in-try` | other-call-shape | CALL-PS-007 |
 | 578 | 0 | 0 | `call:verb-noun+condition` | other-call-shape | CALL-PS-005 |
-| 545 | 0 | 0 | `call:verb-noun` | other-call-shape | CALL-PS-010 |
+| 544 | 0 | 0 | `call:verb-noun` | other-call-shape | CALL-PS-010 |
 | 426 | 0 | 0 | `call:static+assigned` | bare-name-call | CALL-PS-022 |
 | 385 | 0 | 0 | `call:method+assigned` | receiver-qualified-call | CALL-PS-023 |
-| 379 | 0 | 0 | `call:name+multiline` | other-call-shape | **UNCOVERED** |
-| 298 | 0 | 0 | `call:verb-noun+assigned+multiline` | other-call-shape | **UNCOVERED** |
+| 326 | 0 | 0 | `call:name+multiline` | other-call-shape | **UNCOVERED** |
+| 296 | 0 | 0 | `call:verb-noun+assigned+multiline` | other-call-shape | **UNCOVERED** |
 | 295 | 0 | 0 | `call:method+in-if` | receiver-qualified-call | **UNCOVERED** |
 | 272 | 0 | 0 | `call:verb-noun+in-script-block+multiline` | other-call-shape | **UNCOVERED** |
 | 267 | 0 | 0 | `call:verb-noun+in-loop` | other-call-shape | CALL-PS-006 |
 | 250 | 0 | 0 | `call:verb-noun+in-string` | other-call-shape | CALL-PS-009 |
 | 243 | 0 | 0 | `call:method+condition` | receiver-qualified-call | **UNCOVERED** |
-| 225 | 0 | 0 | `call:method+in-function` | receiver-qualified-call | **UNCOVERED** |
+| 225 | 0 | 0 | `call:method+in-function` | receiver-qualified-call | CALL-PS-037 |
 | 186 | 0 | 0 | `call:dynamic+amp+assigned` | dynamic-call | CALL-PS-021 |
-| 177 | 0 | 0 | `call:name+assigned` | other-call-shape | **UNCOVERED** |
+| 178 | 0 | 0 | `call:name+assigned` | other-call-shape | **UNCOVERED** |
 | 161 | 0 | 0 | `call:member-method+assigned` | receiver-qualified-call | CALL-PS-033 |
 | 153 | 0 | 0 | `call:constructor+assigned` | other-call-shape | CALL-PS-025 |
 | 137 | 0 | 0 | `call:new-object+assigned` | other-call-shape | CALL-PS-026 |
 | 130 | 0 | 0 | `call:dynamic+amp+in-if` | dynamic-call | **UNCOVERED** |
+| 129 | 0 | 0 | `call:verb-noun+multiline+piped` | other-call-shape | **UNCOVERED** |
 | 127 | 0 | 0 | `call:dynamic+amp+piped` | dynamic-call | **UNCOVERED** |
-| 127 | 0 | 0 | `call:verb-noun+multiline+piped` | other-call-shape | **UNCOVERED** |
 | 126 | 0 | 0 | `call:method+in-loop` | receiver-qualified-call | **UNCOVERED** |
-| 100 | 0 | 0 | `call:name+in-if` | other-call-shape | **UNCOVERED** |
+| 97 | 0 | 0 | `call:name+in-if` | other-call-shape | **UNCOVERED** |
 | 96 | 0 | 0 | `call:name+in-try` | other-call-shape | **UNCOVERED** |
 | 95 | 0 | 0 | `call:verb-noun+in-switch` | other-call-shape | **UNCOVERED** |
 | 92 | 0 | 0 | `call:static+condition` | bare-name-call | **UNCOVERED** |
@@ -3104,13 +3124,13 @@ Source: `language-crucible@v1.9.0`, `pester/Pester@98e56d65da1642a7158992b50ded2
 | 80 | 0 | 0 | `call:method+in-try` | receiver-qualified-call | **UNCOVERED** |
 | 79 | 0 | 0 | `call:static+in-string` | bare-name-call | **UNCOVERED** |
 | 77 | 0 | 77 | `import:import-module+script-dir` | path-with-dirs | IMP-PS-001, IMP-PS-015 |
-| 73 | 0 | 0 | `call:name` | other-call-shape | **UNCOVERED** |
+| 72 | 0 | 0 | `call:name` | other-call-shape | **UNCOVERED** |
 | 69 | 0 | 0 | `call:dynamic+amp+in-script-block` | dynamic-call | **UNCOVERED** |
 | 65 | 0 | 0 | `call:verb-noun+in-if+multiline` | other-call-shape | **UNCOVERED** |
 | 62 | 0 | 0 | `call:chained-method+assigned` | chained-call | CALL-PS-034 |
 | 58 | 0 | 0 | `call:static+in-switch` | bare-name-call | **UNCOVERED** |
+| 57 | 0 | 0 | `call:name+in-if+multiline` | other-call-shape | **UNCOVERED** |
 | 56 | 0 | 0 | `call:method+in-method` | receiver-qualified-call | **UNCOVERED** |
-| 56 | 0 | 0 | `call:name+in-if+multiline` | other-call-shape | **UNCOVERED** |
 | 56 | 0 | 0 | `call:static+in-script-block` | bare-name-call | **UNCOVERED** |
 | 52 | 0 | 0 | `call:name+condition` | other-call-shape | **UNCOVERED** |
 | 49 | 0 | 0 | `call:member-method+in-if` | receiver-qualified-call | **UNCOVERED** |
@@ -3122,7 +3142,7 @@ Source: `language-crucible@v1.9.0`, `pester/Pester@98e56d65da1642a7158992b50ded2
 | 36 | 0 | 0 | `call:verb-noun+multiline` | other-call-shape | **UNCOVERED** |
 | 35 | 0 | 0 | `call:method+in-switch` | receiver-qualified-call | **UNCOVERED** |
 | 34 | 0 | 0 | `call:member-method+condition` | receiver-qualified-call | **UNCOVERED** |
-| 34 | 0 | 0 | `call:name+in-function` | other-call-shape | CALL-PS-012 |
+| 33 | 0 | 0 | `call:name+in-function` | other-call-shape | CALL-PS-012 |
 | 33 | 0 | 0 | `call:verb-noun+in-subexpression` | other-call-shape | **UNCOVERED** |
 | 30 | 0 | 0 | `call:member-method+in-loop` | receiver-qualified-call | **UNCOVERED** |
 | 29 | 0 | 0 | `call:verb-noun+in-try+multiline` | other-call-shape | **UNCOVERED** |
@@ -3161,7 +3181,6 @@ Source: `language-crucible@v1.9.0`, `pester/Pester@98e56d65da1642a7158992b50ded2
 | 9 | 0 | 0 | `call:new-object+assigned+multiline` | bare-name-call | **UNCOVERED** |
 | 8 | 0 | 0 | `call:chained-method+assigned+multiline` | bare-name-call | **UNCOVERED** |
 | 8 | 0 | 0 | `call:expression-method+condition` | bare-name-call | **UNCOVERED** |
-| 8 | 0 | 0 | `call:name+multiline+piped` | other-call-shape | **UNCOVERED** |
 | 7 | 0 | 0 | `call:chained-method+in-script-block` | chained-call | **UNCOVERED** |
 | 7 | 0 | 0 | `call:chained-method+in-string` | chained-call | **UNCOVERED** |
 | 7 | 0 | 0 | `call:constructor+in-switch` | other-call-shape | **UNCOVERED** |
@@ -3173,6 +3192,7 @@ Source: `language-crucible@v1.9.0`, `pester/Pester@98e56d65da1642a7158992b50ded2
 | 7 | 0 | 0 | `call:method+assigned+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 7 | 0 | 0 | `call:module-qualified+assigned` | other-call-shape | **UNCOVERED** |
 | 7 | 0 | 0 | `call:name+in-loop+multiline` | other-call-shape | **UNCOVERED** |
+| 7 | 0 | 0 | `call:name+multiline+piped` | other-call-shape | **UNCOVERED** |
 | 7 | 0 | 0 | `call:verb-noun+in-loop+multiline` | other-call-shape | **UNCOVERED** |
 | 6 | 0 | 0 | `call:expression-method+in-script-block` | chained-call | **UNCOVERED** |
 | 6 | 0 | 6 | `import:import-module+in-script-block+quoted+script-dir` | path-with-dirs | IMP-PS-003 |
@@ -3331,7 +3351,7 @@ Source: `language-crucible@v1.9.0`, `tcltk/tcllib@a0f8da869ea3f8dc0dee583d18316e
 | 1325 | 0 | 0 | `call:qualified+in-proc` | other-call-shape | CALL-TCL-013 |
 | 1006 | 0 | 0 | `call:command+in-proc+in-quotes+in-substitution` | other-call-shape | CALL-TCL-005 |
 | 947 | 0 | 0 | `call:qualified+in-proc+in-substitution` | other-call-shape | **UNCOVERED** |
-| 808 | 0 | 806 | `import:package-require` | scoped-name | IMP-TCL-001, IMP-TCL-004, IMP-TCL-007 |
+| 808 | 0 | 808 | `import:package-require` | scoped-name | IMP-TCL-001, IMP-TCL-004, IMP-TCL-007 |
 | 799 | 0 | 0 | `call:qualified+absolute+in-proc` | other-call-shape | CALL-TCL-014 |
 | 700 | 0 | 0 | `call:qualified+absolute+in-proc+in-substitution` | other-call-shape | **UNCOVERED** |
 | 655 | 0 | 0 | `call:my+in-proc+in-substitution` | other-call-shape | **UNCOVERED** |
@@ -3391,8 +3411,8 @@ Source: `language-crucible@v1.9.0`, `tcltk/tcllib@a0f8da869ea3f8dc0dee583d18316e
 | 44 | 0 | 0 | `call:expand+in-proc` | dynamic-call | CALL-TCL-019 |
 | 39 | 0 | 0 | `call:object-method+in-proc+in-quotes+in-substitution` | other-call-shape | **UNCOVERED** |
 | 39 | 0 | 0 | `call:qualified+in-proc+multiline` | other-call-shape | **UNCOVERED** |
-| 38 | 0 | 35 | `import:package-require+in-catch+in-expr+in-proc+in-switch` | bare-name | **UNCOVERED** |
-| 38 | 0 | 35 | `import:source+file-join` | dotted-module | IMP-TCL-010 |
+| 38 | 0 | 31 | `import:package-require+in-catch+in-expr+in-proc+in-switch` | bare-name | **UNCOVERED** |
+| 38 | 0 | 36 | `import:source+file-join` | dotted-module | IMP-TCL-010 |
 | 35 | 0 | 0 | `call:qualified+in-proc+one-line-body` | other-call-shape | **UNCOVERED** |
 | 34 | 0 | 0 | `call:my+in-proc+in-substitution+in-switch` | other-call-shape | **UNCOVERED** |
 | 33 | 0 | 0 | `call:command+in-catch+in-expr+one-line-body` | other-call-shape | **UNCOVERED** |
@@ -3498,7 +3518,7 @@ Source: `language-crucible@v1.9.0`, `tcltk/tcllib@a0f8da869ea3f8dc0dee583d18316e
 | 5 | 0 | 0 | `call:qualified+in-catch+in-proc+in-substitution` | other-call-shape | **UNCOVERED** |
 | 5 | 0 | 0 | `call:qualified+in-expr+in-substitution` | other-call-shape | **UNCOVERED** |
 | 5 | 0 | 0 | `call:qualified+in-quotes+in-substitution` | other-call-shape | **UNCOVERED** |
-| 5 | 0 | 4 | `import:source+interpolated` | dotted-module | IMP-TCL-011 |
+| 5 | 0 | 5 | `import:source+interpolated` | dotted-module | IMP-TCL-011 |
 | 4 | 0 | 0 | `call:absolute+in-catch+in-expr+in-proc` | other-call-shape | **UNCOVERED** |
 | 4 | 0 | 0 | `call:absolute+in-catch+in-proc+in-substitution` | other-call-shape | **UNCOVERED** |
 | 4 | 0 | 0 | `call:absolute+in-proc+in-switch` | other-call-shape | **UNCOVERED** |
@@ -3536,7 +3556,7 @@ Source: `language-crucible@v1.9.0`, `tcltk/tcllib@a0f8da869ea3f8dc0dee583d18316e
 | 3 | 0 | 0 | `call:variable+in-proc+in-switch+one-line-body` | dynamic-call | **UNCOVERED** |
 | 3 | 0 | 3 | `import:package-require+in-proc+version` | bare-name | **UNCOVERED** |
 | 3 | 0 | 3 | `import:source+file-join+in-catch+in-expr+in-proc+in-switch` | dotted-module | **UNCOVERED** |
-| 3 | 0 | 3 | `import:source+file-join+in-proc` | dotted-module | **UNCOVERED** |
+| 3 | 0 | 2 | `import:source+file-join+in-proc` | dotted-module | **UNCOVERED** |
 | 3 | 0 | 3 | `import:source+literal` | path-with-dirs | IMP-TCL-008, IMP-TCL-009 |
 | 2 | 0 | 0 | `call:absolute+in-catch+in-expr+in-proc+in-substitution` | other-call-shape | **UNCOVERED** |
 | 2 | 0 | 0 | `call:absolute+in-catch+in-proc+in-quotes+in-substitution` | other-call-shape | **UNCOVERED** |
@@ -3635,69 +3655,70 @@ Source: `language-crucible@v1.9.0`, `tcltk/tcllib@a0f8da869ea3f8dc0dee583d18316e
 
 tags.scm call references with no shape: 0.
 
-Import and decorator tokens with no shape: 92.
+Import and decorator tokens with no shape: 87.
 
 | count | node structure | why |
 |---:|---|---|
 | 37 | `require/word_list` | inside a braced word of a command that may read it as data |
 | 14 | `source/command` | the operand is an expression: no file or module is named |
-| 13 | `source/command` | inside a braced word of a command that may read it as data |
-| 8 | `require/word_list` | the operand is an expression: no file or module is named |
-| 5 | `require/word_list` | on a comment line the grammar misreads as code |
+| 11 | `source/command` | inside a braced word of a command that may read it as data |
+| 6 | `require/word_list` | the operand is an expression: no file or module is named |
+| 5 | `require/word_list` | inside a region the grammar could not parse |
 | 4 | `load/command` | inside a braced word of a command that may read it as data |
-| 3 | `require/word_list` | inside a region the grammar could not parse |
+| 4 | `source/command` | inside a region the grammar could not parse |
 | 2 | `load/command` | the operand is an expression: no file or module is named |
 | 2 | `source/command` | a braced block follows: a switch arm or a list key, no file is named |
-| 2 | `source/command` | inside a region the grammar could not parse |
 | 2 | `source/command` | no operand: nothing is named |
 
 ## fortran
 
 Source: `language-crucible@v1.9.0`, `fortran-lang/fpm@68971cf22f2fba2bf59f87389d47aedfda28b5eb` (262 files).
 
-104 shapes, 78 uncovered; 6898 of 10168 occurrences (67.8%) have a catalog entry.
+107 shapes, 81 uncovered; 6460 of 10169 occurrences (63.5%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
-| 1714 | 0 | 0 | `call:subroutine+in-subroutine` | bare-name-call | CALL-FTN-002, CALL-FTN-007, CALL-FTN-009, CALL-FTN-010 |
-| 1689 | 0 | 0 | `call:subroutine+in-if+in-subroutine` | bare-name-call | CALL-FTN-005 |
-| 1055 | 0 | 0 | `call:function+in-subroutine` | bare-name-call | CALL-FTN-011, CALL-FTN-014 |
-| 986 | 0 | 0 | `call:member-reference+in-if+in-subroutine` | bare-name-call | **UNCOVERED** |
-| 849 | 0 | 0 | `call:function+in-if+in-subroutine` | bare-name-call | CALL-FTN-013 |
-| 518 | 0 | 518 | `import:use+only` | bare-name | IMP-FTN-004 |
-| 343 | 0 | 0 | `call:subroutine+in-if+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
+| 1694 | 0 | 0 | `call:subroutine+in-subroutine` | bare-name-call | CALL-FTN-002, CALL-FTN-007, CALL-FTN-009, CALL-FTN-010 |
+| 1529 | 0 | 0 | `call:subroutine+in-if+in-subroutine` | bare-name-call | CALL-FTN-005 |
+| 1043 | 0 | 0 | `call:function+in-subroutine` | bare-name-call | CALL-FTN-011, CALL-FTN-014 |
+| 886 | 0 | 0 | `call:member-reference+in-if+in-program` | bare-name-call | **UNCOVERED** |
+| 712 | 0 | 0 | `call:function+in-if+in-subroutine` | bare-name-call | CALL-FTN-013 |
+| 521 | 0 | 521 | `import:use+only` | bare-name | IMP-FTN-004 |
 | 289 | 0 | 0 | `call:member-reference+in-if` | bare-name-call | **UNCOVERED** |
+| 264 | 0 | 0 | `call:subroutine+in-if+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
 | 237 | 0 | 0 | `call:function+in-function+in-if` | bare-name-call | **UNCOVERED** |
 | 237 | 0 | 0 | `call:type-bound+in-subroutine` | bare-name-call | **UNCOVERED** |
-| 189 | 0 | 0 | `call:member-reference+in-subroutine` | bare-name-call | CALL-FTN-019 |
+| 198 | 0 | 0 | `call:subroutine+in-if+in-program` | bare-name-call | **UNCOVERED** |
 | 183 | 0 | 0 | `call:function+in-function` | bare-name-call | CALL-FTN-015 |
-| 173 | 0 | 0 | `call:subroutine+in-subroutine+multiline` | bare-name-call | CALL-FTN-006, CALL-FTN-020 |
+| 168 | 0 | 0 | `call:subroutine+in-subroutine+multiline` | bare-name-call | CALL-FTN-006, CALL-FTN-020 |
+| 161 | 0 | 0 | `call:function+in-if+in-program` | bare-name-call | **UNCOVERED** |
+| 142 | 0 | 0 | `call:member-reference+in-program` | bare-name-call | **UNCOVERED** |
+| 104 | 0 | 0 | `call:member-reference+in-if+in-subroutine` | bare-name-call | **UNCOVERED** |
 | 98 | 0 | 98 | `import:use+in-program+only` | bare-name | **UNCOVERED** |
+| 97 | 0 | 0 | `call:subroutine+in-program` | bare-name-call | CALL-FTN-001 |
 | 92 | 0 | 0 | `call:subroutine+in-function` | bare-name-call | CALL-FTN-003 |
 | 82 | 0 | 0 | `call:function+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
-| 79 | 0 | 0 | `call:subroutine+in-program` | bare-name-call | CALL-FTN-001 |
+| 81 | 0 | 0 | `call:function+in-program` | bare-name-call | CALL-FTN-012 |
+| 79 | 0 | 0 | `call:subroutine+in-if+in-program+multiline` | bare-name-call | **UNCOVERED** |
 | 77 | 0 | 0 | `call:subroutine+in-function+in-if` | bare-name-call | **UNCOVERED** |
 | 73 | 0 | 0 | `call:subroutine+in-subroutine+no-args` | other-call-shape | CALL-FTN-004 |
-| 68 | 0 | 0 | `call:function+in-program` | bare-name-call | CALL-FTN-012 |
 | 65 | 0 | 0 | `call:subroutine+in-if+in-subroutine+no-args` | other-call-shape | **UNCOVERED** |
-| 65 | 0 | 65 | `import:use+in-subroutine` | bare-name | IMP-FTN-003, IMP-FTN-019 |
+| 63 | 0 | 63 | `import:use+in-subroutine` | bare-name | IMP-FTN-003, IMP-FTN-019 |
 | 58 | 0 | 0 | `call:type-bound+in-if+in-subroutine` | bare-name-call | **UNCOVERED** |
 | 57 | 0 | 0 | `call:subroutine+in-if` | bare-name-call | **UNCOVERED** |
-| 45 | 0 | 45 | `import:use` | bare-name | IMP-FTN-002, IMP-FTN-011, IMP-FTN-012 |
+| 49 | 0 | 0 | `call:member-reference+in-subroutine` | bare-name-call | CALL-FTN-019 |
+| 46 | 0 | 46 | `import:use` | bare-name | IMP-FTN-002, IMP-FTN-011, IMP-FTN-012 |
 | 41 | 0 | 0 | `call:type-bound+chained+in-subroutine` | bare-name-call | **UNCOVERED** |
 | 39 | 0 | 0 | `call:subroutine` | bare-name-call | **UNCOVERED** |
-| 39 | 0 | 0 | `call:subroutine+in-if+in-program` | bare-name-call | **UNCOVERED** |
 | 38 | 0 | 0 | `call:function` | bare-name-call | **UNCOVERED** |
 | 38 | 0 | 38 | `import:use+in-program` | bare-name | IMP-FTN-001 |
 | 33 | 0 | 0 | `call:member-reference+chained+in-if+in-subroutine` | bare-name-call | **UNCOVERED** |
 | 30 | 0 | 0 | `call:subroutine+in-function+multiline` | bare-name-call | **UNCOVERED** |
-| 30 | 0 | 30 | `import:use+in-subroutine+only` | bare-name | **UNCOVERED** |
-| 29 | 0 | 16 | `import:#include+in-subroutine` | dotted-module | **UNCOVERED** |
 | 28 | 0 | 0 | `call:function+in-if` | bare-name-call | **UNCOVERED** |
 | 28 | 0 | 0 | `call:subroutine+in-function+in-if+multiline` | bare-name-call | **UNCOVERED** |
 | 28 | 0 | 0 | `call:type-bound+chained+in-if+in-subroutine` | bare-name-call | **UNCOVERED** |
+| 27 | 0 | 27 | `import:use+in-subroutine+only` | bare-name | **UNCOVERED** |
 | 26 | 0 | 0 | `import:#include+in-function+in-if` | dotted-module | **UNCOVERED** |
-| 24 | 0 | 0 | `call:function+in-if+in-program` | bare-name-call | **UNCOVERED** |
 | 22 | 0 | 0 | `call:member-reference+in-function+in-if` | bare-name-call | **UNCOVERED** |
 | 22 | 0 | 22 | `import:use+only+operator` | bare-name | IMP-FTN-007 |
 | 19 | 0 | 0 | `call:type-bound+element-receiver+in-if+in-subroutine` | bare-name-call | **UNCOVERED** |
@@ -3705,43 +3726,44 @@ Source: `language-crucible@v1.9.0`, `fortran-lang/fpm@68971cf22f2fba2bf59f87389d
 | 18 | 0 | 0 | `call:member-reference` | bare-name-call | **UNCOVERED** |
 | 18 | 0 | 0 | `call:type-bound+in-function+multiline` | bare-name-call | **UNCOVERED** |
 | 17 | 0 | 0 | `call:subroutine+in-program+no-args` | bare-name-call | **UNCOVERED** |
+| 17 | 0 | 14 | `import:#include+in-subroutine` | dotted-module | **UNCOVERED** |
 | 15 | 0 | 0 | `call:member-reference+element-receiver+in-if+in-subroutine` | bare-name-call | **UNCOVERED** |
 | 14 | 0 | 0 | `call:member-reference+element-receiver+in-subroutine` | bare-name-call | **UNCOVERED** |
 | 14 | 0 | 14 | `import:use+only+rename` | bare-name | IMP-FTN-005 |
-| 12 | 0 | 0 | `call:function+in-if+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
 | 12 | 0 | 0 | `call:member-reference+in-if+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
 | 12 | 0 | 0 | `call:type-bound+element-receiver+in-subroutine` | bare-name-call | **UNCOVERED** |
 | 12 | 0 | 0 | `call:type-bound+in-program` | bare-name-call | **UNCOVERED** |
 | 11 | 0 | 0 | `call:type-bound+in-subroutine+no-args` | bare-name-call | CALL-FTN-016 |
+| 11 | 0 | 1 | `import:#include+in-program` | dotted-module | **UNCOVERED** |
 | 11 | 0 | 11 | `import:use+double-colon+intrinsic+only+rename` | bare-name | **UNCOVERED** |
+| 10 | 0 | 0 | `call:function+in-if+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
 | 10 | 0 | 0 | `call:subroutine+multiline` | bare-name-call | **UNCOVERED** |
 | 9 | 0 | 0 | `call:member-reference+in-function` | bare-name-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:subroutine+in-program+multiline` | bare-name-call | **UNCOVERED** |
 | 9 | 0 | 9 | `import:submodule` | bare-name | IMP-FTN-017 |
 | 8 | 0 | 0 | `call:member-reference+chained+in-subroutine` | bare-name-call | **UNCOVERED** |
 | 8 | 0 | 0 | `call:type-bound+in-function` | bare-name-call | **UNCOVERED** |
 | 8 | 0 | 8 | `import:use+double-colon+intrinsic+only` | bare-name | **UNCOVERED** |
 | 6 | 0 | 0 | `call:type-bound+chained+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
-| 6 | 0 | 0 | `import:#include+in-if+in-subroutine` | dotted-module | **UNCOVERED** |
+| 6 | 0 | 6 | `import:#include` | dotted-module | IMP-FTN-015 |
+| 6 | 0 | 0 | `import:#include+in-if+in-program` | dotted-module | **UNCOVERED** |
 | 6 | 0 | 6 | `import:use+double-colon+in-program+intrinsic+only` | bare-name | **UNCOVERED** |
 | 5 | 0 | 0 | `call:function+multiline` | other-call-shape | **UNCOVERED** |
 | 5 | 0 | 0 | `call:member-reference+chained+in-function` | bare-name-call | **UNCOVERED** |
 | 4 | 0 | 0 | `call:constructor+in-function+in-if` | bare-name-call | **UNCOVERED** |
-| 4 | 0 | 0 | `call:member-reference+in-if+in-program` | bare-name-call | **UNCOVERED** |
 | 4 | 0 | 4 | `import:use+in-function+only` | bare-name | **UNCOVERED** |
 | 3 | 0 | 0 | `call:member-reference+chained+in-function+in-if` | bare-name-call | **UNCOVERED** |
 | 3 | 0 | 0 | `call:member-reference+element-receiver+in-function` | bare-name-call | **UNCOVERED** |
 | 3 | 0 | 0 | `call:subroutine+in-if+multiline` | bare-name-call | **UNCOVERED** |
 | 3 | 0 | 0 | `call:type-bound+in-if+in-subroutine+no-args` | bare-name-call | **UNCOVERED** |
-| 3 | 0 | 3 | `import:#include` | dotted-module | IMP-FTN-015 |
 | 3 | 0 | 3 | `import:submodule+nested-parent` | bare-name | IMP-FTN-018 |
 | 3 | 0 | 3 | `import:use+in-program+only+operator` | bare-name | **UNCOVERED** |
 | 2 | 0 | 0 | `call:constructor+in-if+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
 | 2 | 0 | 0 | `call:constructor+in-subroutine` | bare-name-call | CALL-FTN-026 |
+| 2 | 0 | 0 | `call:function+in-if+in-program+multiline` | bare-name-call | **UNCOVERED** |
 | 2 | 0 | 0 | `call:function+in-module-procedure` | bare-name-call | **UNCOVERED** |
 | 2 | 0 | 0 | `call:member-reference+in-function+multiline` | other-call-shape | **UNCOVERED** |
-| 2 | 0 | 0 | `call:member-reference+in-program` | bare-name-call | **UNCOVERED** |
 | 2 | 0 | 0 | `call:member-reference+in-subroutine+multiline` | bare-name-call | **UNCOVERED** |
-| 2 | 0 | 0 | `call:subroutine+in-program+multiline` | bare-name-call | **UNCOVERED** |
 | 2 | 0 | 2 | `import:use+double-colon+in-program+intrinsic+only+rename` | bare-name | **UNCOVERED** |
 | 1 | 0 | 0 | `call:constructor` | bare-name-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:constructor+in-function` | bare-name-call | **UNCOVERED** |
@@ -3766,14 +3788,13 @@ Source: `language-crucible@v1.9.0`, `fortran-lang/fpm@68971cf22f2fba2bf59f87389d
 
 tags.scm call references with no shape: 0.
 
-Import and decorator tokens with no shape: 192.
+Import and decorator tokens with no shape: 138.
 
 | count | node structure | why |
 |---:|---|---|
-| 172 | `use/ERROR` | inside a region the grammar could not parse |
+| 123 | `use/ERROR` | inside a region the grammar could not parse |
 | 12 | `submodule/end_submodule_statement` | `end submodule` closes a unit, loads nothing |
-| 5 | `#include/ERROR` | inside a region the grammar could not parse |
-| 3 | `use/block_label_start_expression` | inside a region the grammar could not parse |
+| 3 | `#include/ERROR` | inside a region the grammar could not parse |
 
 ## apex
 
@@ -3815,11 +3836,7 @@ Source: `language-crucible@v1.9.0` (16 files).
 | 1 | 1 | 0 | `call:new+in-static-init` | constructor-call | CALL-APX-030 |
 | 1 | 0 | 0 | `call:new+type-args` | bare-name-call | **UNCOVERED** |
 
-tags.scm call references with no shape: 47.
-
-| count | node structure | why |
-|---:|---|---|
-| 47 | `local_variable_declaration` | a declared variable's type is not a call |
+tags.scm call references with no shape: 0.
 
 Import and decorator tokens with no shape: 0.
 
@@ -3964,7 +3981,7 @@ Source: `language-crucible@v1.9.0`, `elixir-plug/plug@0d5b5eacb93b6de8f89454452c
 | 168 | 168 | 0 | `call:name+in-do-keyword` | bare-name-call | CALL-EX-012 |
 | 160 | 160 | 0 | `call:name+in-interpolation` | bare-name-call | CALL-EX-015 |
 | 108 | 108 | 0 | `call:remote+in-fn+in-test` | receiver-qualified-call | **UNCOVERED** |
-| 100 | 100 | 0 | `call:variable-module` | receiver-qualified-call | CALL-EX-017 |
+| 100 | 80 | 0 | `call:variable-module` | receiver-qualified-call | CALL-EX-017 |
 | 83 | 83 | 0 | `call:remote+in-fn` | receiver-qualified-call | **UNCOVERED** |
 | 72 | 72 | 0 | `call:remote+in-pipe+in-test` | receiver-qualified-call | **UNCOVERED** |
 | 71 | 71 | 0 | `call:name+in-quote` | bare-name-call | **UNCOVERED** |
@@ -3979,7 +3996,7 @@ Source: `language-crucible@v1.9.0`, `elixir-plug/plug@0d5b5eacb93b6de8f89454452c
 | 40 | 0 | 40 | `import:use+opts` | dotted-module | IMP-EX-009 |
 | 37 | 37 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
 | 28 | 0 | 28 | `import:alias` | dotted-module | IMP-EX-001 |
-| 27 | 12 | 0 | `call:capture` | other-call-shape | CALL-EX-007, CALL-EX-008 |
+| 27 | 0 | 0 | `call:capture` | other-call-shape | CALL-EX-007, CALL-EX-008 |
 | 25 | 25 | 0 | `call:remote+in-interpolation` | receiver-qualified-call | **UNCOVERED** |
 | 23 | 23 | 0 | `call:erlang+in-test` | receiver-qualified-call | **UNCOVERED** |
 | 22 | 22 | 0 | `call:name+in-fn+in-guard` | bare-name-call | **UNCOVERED** |
@@ -4003,7 +4020,7 @@ Source: `language-crucible@v1.9.0`, `elixir-plug/plug@0d5b5eacb93b6de8f89454452c
 | 7 | 7 | 0 | `call:remote+in-quote+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 7 | 7 | 0 | `call:variable-module+in-pipe` | receiver-qualified-call | **UNCOVERED** |
 | 6 | 0 | 0 | `call:anonymous+in-pipe` | other-call-shape | **UNCOVERED** |
-| 6 | 4 | 0 | `call:capture+in-test` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:capture+in-test` | other-call-shape | **UNCOVERED** |
 | 6 | 6 | 0 | `call:erlang+in-fn` | receiver-qualified-call | **UNCOVERED** |
 | 6 | 6 | 0 | `call:name+in-pipe+in-test+multiline` | bare-name-call | **UNCOVERED** |
 | 6 | 6 | 0 | `call:pipe-bare+in-test` | callee-not-written | **UNCOVERED** |
@@ -4048,8 +4065,8 @@ Source: `language-crucible@v1.9.0`, `elixir-plug/plug@0d5b5eacb93b6de8f89454452c
 | 1 | 0 | 0 | `call:anonymous+in-pipe+in-test` | other-call-shape | **UNCOVERED** |
 | 1 | 1 | 0 | `call:apply+in-fn` | bare-name-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:apply+in-quote` | bare-name-call | **UNCOVERED** |
-| 1 | 1 | 0 | `call:capture+in-fn` | other-call-shape | **UNCOVERED** |
-| 1 | 1 | 0 | `call:capture+in-interpolation` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:capture+in-fn` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:capture+in-interpolation` | other-call-shape | **UNCOVERED** |
 | 1 | 1 | 0 | `call:delegate+in-test` | other-call-shape | **UNCOVERED** |
 | 1 | 1 | 0 | `call:erlang+in-quote+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 1 | 1 | 0 | `call:name+in-attribute+in-interpolation` | bare-name-call | **UNCOVERED** |
@@ -4080,14 +4097,13 @@ Source: `language-crucible@v1.9.0`, `elixir-plug/plug@0d5b5eacb93b6de8f89454452c
 | 1 | 0 | 1 | `import:use+in-function+in-quote+opts` | dotted-module | **UNCOVERED** |
 | 1 | 0 | 1 | `import:use+multiline+opts` | dotted-module | **UNCOVERED** |
 
-tags.scm call references with no shape: 9378.
+tags.scm call references with no shape: 8334.
 
 | count | node structure | why |
 |---:|---|---|
 | 3870 | `call` | a directive, definer or special form, not a call |
 | 1926 | `call` | the head a definition declares |
 | 1517 | `call` | a typespec, not code |
-| 1044 | `call` | a field read on a value (no parentheses) |
 | 1011 | `call` | a module attribute, not a call |
 | 10 | `call` | a bitstring type specifier |
 
@@ -4441,27 +4457,27 @@ Import and decorator tokens with no shape: 5.
 
 Source: `language-crucible@v1.9.0`, `spockframework/spock@ce7e8afa895210d0b06103223f10d963a83f7a08` (940 files).
 
-33 shapes, 19 uncovered; 15777 of 17118 occurrences (92.2%) have a catalog entry.
+33 shapes, 19 uncovered; 15752 of 17094 occurrences (92.1%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
-| 4051 | 0 | 0 | `call:method` | receiver-qualified-call | CALL-GV-003, CALL-GV-005, CALL-GV-015 |
-| 3004 | 0 | 0 | `call:name` | bare-name-call | CALL-GV-001, CALL-GV-008 |
+| 4057 | 0 | 0 | `call:method` | receiver-qualified-call | CALL-GV-003, CALL-GV-005, CALL-GV-015 |
+| 2975 | 0 | 0 | `call:name` | bare-name-call | CALL-GV-001, CALL-GV-008 |
 | 2351 | 0 | 2351 | `import:import` | dotted-module | IMP-GV-001, IMP-GV-005 |
-| 2002 | 0 | 0 | `call:name+in-closure` | bare-name-call | CALL-GV-007 |
+| 1997 | 0 | 0 | `call:name+in-closure` | bare-name-call | CALL-GV-007 |
 | 1493 | 0 | 0 | `call:method+in-closure` | receiver-qualified-call | CALL-GV-006 |
-| 1074 | 0 | 0 | `call:constructor` | constructor-call | CALL-GV-004 |
+| 1079 | 0 | 0 | `call:constructor` | constructor-call | CALL-GV-004 |
 | 696 | 0 | 0 | `call:method+dotted` | receiver-qualified-call | CALL-GV-009 |
-| 579 | 0 | 0 | `call:method+chained` | chained-call | CALL-GV-010 |
+| 578 | 0 | 0 | `call:method+chained` | chained-call | CALL-GV-010 |
 | 412 | 0 | 0 | `call:method+dotted+in-closure` | receiver-qualified-call | **UNCOVERED** |
 | 357 | 0 | 0 | `call:method+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 236 | 0 | 236 | `import:import+star` | dotted-module | IMP-GV-004 |
-| 131 | 0 | 0 | `call:constructor+in-closure` | constructor-call | **UNCOVERED** |
+| 132 | 0 | 0 | `call:constructor+in-closure` | constructor-call | **UNCOVERED** |
 | 120 | 0 | 120 | `import:import+static` | dotted-module | IMP-GV-002 |
 | 103 | 0 | 0 | `call:method+chained+in-closure` | chained-call | **UNCOVERED** |
 | 93 | 0 | 0 | `call:method+chained+this` | chained-call | **UNCOVERED** |
 | 85 | 0 | 0 | `call:method+this` | self-receiver-call | CALL-GV-002 |
-| 71 | 0 | 0 | `call:name+multiline` | bare-name-call | CALL-GV-011 |
+| 70 | 0 | 0 | `call:name+multiline` | bare-name-call | CALL-GV-011 |
 | 48 | 0 | 0 | `call:name+in-closure+multiline` | bare-name-call | **UNCOVERED** |
 | 37 | 0 | 0 | `call:method+chained+dotted` | chained-call | **UNCOVERED** |
 | 32 | 0 | 0 | `call:method+in-closure+multiline` | receiver-qualified-call | **UNCOVERED** |
@@ -4497,7 +4513,7 @@ Import and decorator tokens with no shape: 2743.
 
 Source: `language-crucible@v1.9.0`, `crystal-ameba/ameba@7df23dba2fa90663ad22be7b5c66dc7ec52bc5b1` (392 files).
 
-76 shapes, 56 uncovered; 9485 of 20778 occurrences (45.6%) have a catalog entry.
+76 shapes, 54 uncovered; 9698 of 20778 occurrences (46.7%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
@@ -4509,9 +4525,9 @@ Source: `language-crucible@v1.9.0`, `crystal-ameba/ameba@7df23dba2fa90663ad22be7
 | 1219 | 0 | 0 | `call:method+in-block` | receiver-qualified-call | **UNCOVERED** |
 | 1209 | 0 | 0 | `call:name` | bare-name-call | CALL-CR-001, CALL-CR-002, CALL-CR-015, CALL-CR-017, CALL-CR-020 |
 | 593 | 0 | 0 | `call:chained+in-block+no-parens` | other-call-shape | **UNCOVERED** |
-| 560 | 0 | 0 | `call:method` | receiver-qualified-call | CALL-CR-006 |
+| 560 | 0 | 0 | `call:method` | receiver-qualified-call | CALL-CR-006, CALL-CR-034, CALL-CR-035 |
 | 478 | 0 | 0 | `call:new+in-block` | receiver-qualified-call | **UNCOVERED** |
-| 355 | 0 | 0 | `call:name+multiline` | other-call-shape | CALL-CR-009 |
+| 355 | 0 | 0 | `call:name+multiline` | other-call-shape | CALL-CR-009, CALL-CR-033 |
 | 340 | 0 | 0 | `call:new+in-block+no-parens` | other-call-shape | **UNCOVERED** |
 | 313 | 0 | 0 | `call:chained+no-parens` | other-call-shape | CALL-CR-010 |
 | 271 | 0 | 0 | `call:constant+in-block` | receiver-qualified-call | **UNCOVERED** |
@@ -4520,7 +4536,7 @@ Source: `language-crucible@v1.9.0`, `crystal-ameba/ameba@7df23dba2fa90663ad22be7
 | 171 | 0 | 0 | `call:name+multiline+no-parens` | other-call-shape | **UNCOVERED** |
 | 165 | 0 | 0 | `call:ivar+no-parens` | other-call-shape | CALL-CR-011 |
 | 138 | 0 | 0 | `call:new+in-block+scoped` | receiver-qualified-call | **UNCOVERED** |
-| 121 | 0 | 0 | `call:name+no-parens` | other-call-shape | **UNCOVERED** |
+| 121 | 0 | 0 | `call:name+no-parens` | other-call-shape | CALL-CR-030, CALL-CR-031 |
 | 112 | 0 | 0 | `call:new+scoped` | receiver-qualified-call | CALL-CR-013 |
 | 107 | 0 | 0 | `call:ivar` | receiver-qualified-call | **UNCOVERED** |
 | 105 | 0 | 0 | `call:method+in-block+multiline+no-parens` | other-call-shape | **UNCOVERED** |
@@ -4529,7 +4545,7 @@ Source: `language-crucible@v1.9.0`, `crystal-ameba/ameba@7df23dba2fa90663ad22be7
 | 96 | 0 | 0 | `call:new` | receiver-qualified-call | CALL-CR-005 |
 | 96 | 0 | 96 | `import:include+scoped` | scoped-name | IMP-CR-010, IMP-CR-016 |
 | 94 | 0 | 0 | `call:constant` | receiver-qualified-call | **UNCOVERED** |
-| 92 | 0 | 0 | `call:method+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 92 | 0 | 0 | `call:method+multiline+no-parens` | other-call-shape | CALL-CR-032 |
 | 91 | 0 | 0 | `call:chained+in-block+multiline` | callee-not-written | **UNCOVERED** |
 | 73 | 0 | 0 | `call:constant+no-parens` | other-call-shape | CALL-CR-004 |
 | 66 | 0 | 0 | `call:method+in-block+multiline` | receiver-qualified-call | **UNCOVERED** |
@@ -4597,9 +4613,9 @@ Source: `language-crucible@v1.9.0`, `petercorke/robotics-toolbox-matlab@06fddf52
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
 | 21040 | 0 | 0 | `call:name` | bare-name-call | CALL-MAT-001, CALL-MAT-002, CALL-MAT-009 |
-| 4339 | 0 | 0 | `call:method` | receiver-qualified-call | CALL-MAT-003 |
+| 4338 | 0 | 0 | `call:method` | receiver-qualified-call | CALL-MAT-003 |
 | 444 | 0 | 0 | `call:name+multiline` | bare-name-call | CALL-MAT-007 |
-| 390 | 0 | 0 | `call:method+dotted` | receiver-qualified-call | CALL-MAT-004 |
+| 391 | 0 | 0 | `call:method+dotted` | receiver-qualified-call | CALL-MAT-004 |
 | 104 | 0 | 0 | `call:name+in-lambda` | bare-name-call | CALL-MAT-006 |
 | 100 | 0 | 0 | `call:method+chained` | chained-call | CALL-MAT-005 |
 | 61 | 0 | 0 | `call:superclass` | bare-name-call | CALL-MAT-008 |
@@ -4655,6 +4671,75 @@ Import and decorator tokens with no shape: 9932.
 | 12 | `with/raise_expression` | a generic formal or other `with` form: no unit is loaded |
 | 6 | `with/formal_package_declaration` | a generic formal or other `with` form: no unit is loaded |
 
+## html
+
+Source: `language-crucible@v1.9.0`, `mdn/learning-area@21973263ba859ff3477919087b488157f9d618a6` (208 files).
+
+17 shapes, 0 uncovered; 243 of 243 occurrences (100.0%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 65 | 0 | 65 | `import:link+relative` | dotted-module | IMP-HTML-002 |
+| 60 | 0 | 60 | `import:script+relative` | dotted-module | IMP-HTML-001, IMP-HTML-020, IMP-HTML-024, IMP-HTML-025 |
+| 24 | 0 | 24 | `import:link+parent` | relative-path | IMP-HTML-026 |
+| 22 | 0 | 22 | `import:script+parent` | relative-path | IMP-HTML-004 |
+| 15 | 0 | 15 | `import:script+rooted` | path-with-dirs | IMP-HTML-005, IMP-HTML-006 |
+| 11 | 0 | 11 | `import:link+scheme` | path-with-dirs | IMP-HTML-029 |
+| 9 | 0 | 9 | `import:script+scheme` | path-with-dirs | IMP-HTML-016 |
+| 7 | 0 | 7 | `import:link+other-rel+relative` | dotted-module | IMP-HTML-015 |
+| 6 | 0 | 6 | `import:script+template` | path-with-dirs | IMP-HTML-018 |
+| 5 | 0 | 5 | `import:link+other-rel+rooted` | path-with-dirs | IMP-HTML-028 |
+| 5 | 0 | 5 | `import:link+rooted` | path-with-dirs | IMP-HTML-027 |
+| 4 | 0 | 4 | `import:link+multiline+scheme` | path-with-dirs | IMP-HTML-031 |
+| 4 | 0 | 4 | `import:link+other-rel+template` | path-with-dirs | IMP-HTML-033 |
+| 2 | 0 | 2 | `import:link+scheme+single-quoted` | path-with-dirs | IMP-HTML-030 |
+| 2 | 0 | 2 | `import:link+template` | path-with-dirs | IMP-HTML-032 |
+| 1 | 0 | 1 | `import:script+dot` | relative-path | IMP-HTML-003 |
+| 1 | 0 | 1 | `import:script+multiline+parent` | relative-path | IMP-HTML-034 |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 94.
+
+| count | node structure | why |
+|---:|---|---|
+| 91 | `script/start_tag` | a script with no `src`: inline code |
+| 3 | `link/self_closing_tag` | a link with no `href`: nothing is named |
+
+## css
+
+Source: `language-crucible@v1.9.0`, `twbs/bootstrap@c9a2cbf109604d0c4e9b293b487d1d255b50ffa6` (204 files).
+
+17 shapes, 0 uncovered; 532 of 532 occurrences (100.0%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 183 | 0 | 183 | `import:@use+as+dot` | relative-path | IMP-CSS-031 |
+| 98 | 0 | 98 | `import:@use+as+path` | path-with-dirs | IMP-CSS-032 |
+| 96 | 0 | 96 | `import:@forward+bare` | bare-name | IMP-CSS-018 |
+| 59 | 0 | 59 | `import:@use+as+bare` | bare-name | IMP-CSS-016 |
+| 45 | 0 | 45 | `import:@use+builtin` | bare-name | IMP-CSS-025 |
+| 17 | 0 | 17 | `import:@use+bare` | bare-name | IMP-CSS-015, IMP-CSS-023 |
+| 6 | 0 | 6 | `import:@use+package` | path-with-dirs | IMP-CSS-036 |
+| 5 | 0 | 5 | `import:@forward+path` | path-with-dirs | IMP-CSS-035 |
+| 5 | 0 | 5 | `import:@import+external` | path-with-dirs | IMP-CSS-039 |
+| 4 | 0 | 4 | `import:@use+as+dot+with` | relative-path | IMP-CSS-034 |
+| 3 | 0 | 3 | `import:@import+conditions+dot+ext` | relative-path | IMP-CSS-038 |
+| 3 | 0 | 3 | `import:@use+bare+with` | bare-name | IMP-CSS-017 |
+| 3 | 0 | 3 | `import:@use+dot+with` | relative-path | IMP-CSS-033 |
+| 2 | 0 | 2 | `import:@import+bare` | bare-name | IMP-CSS-012, IMP-CSS-014 |
+| 1 | 0 | 1 | `import:@forward+bare+show` | bare-name | IMP-CSS-019 |
+| 1 | 0 | 1 | `import:@import+dot` | relative-path | IMP-CSS-037 |
+| 1 | 0 | 1 | `import:@use+path` | path-with-dirs | IMP-CSS-024 |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 3.
+
+| count | node structure | why |
+|---:|---|---|
+| 3 | `@use/ERROR` | the grammar did not parse the statement: no target is named |
+
 ## hcl
 
 Source: `language-crucible@v1.9.0`, `terraform-aws-modules/terraform-aws-eks@91b8a8d944e3cf169483108acd12d5b1e47856f7` (120 files).
@@ -4671,6 +4756,27 @@ tags.scm call references with no shape: 0.
 
 Import and decorator tokens with no shape: 0.
 
+## makefile
+
+Source: `language-crucible@v1.9.0`, `hathach/tinyusb@9adcc9304f92321432676690a86f895f832700e4` (400 files).
+
+8 shapes, 0 uncovered; 219 of 219 occurrences (100.0%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 101 | 0 | 101 | `import:include` | relative-path | IMP-MK-001, IMP-MK-002, IMP-MK-003, IMP-MK-010 |
+| 90 | 0 | 90 | `import:include+variable` | path-with-dirs | IMP-MK-007 |
+| 12 | 0 | 0 | `call:call+in-recipe` | other-call-shape | CALL-MK-001 |
+| 5 | 0 | 5 | `import:include+in-conditional+variable` | path-with-dirs | IMP-MK-019 |
+| 4 | 0 | 0 | `call:call+in-variable` | other-call-shape | CALL-MK-002 |
+| 4 | 0 | 4 | `import:include+in-conditional+indented+variable` | path-with-dirs | IMP-MK-020 |
+| 2 | 0 | 0 | `call:call+in-variable+nested` | other-call-shape | CALL-MK-016 |
+| 1 | 0 | 1 | `import:include+optional+variable` | dotted-module | IMP-MK-021 |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 0.
+
 ## cobol
 
 Source: `language-crucible@v1.9.0` (580 files).
@@ -4682,18 +4788,18 @@ Source: `language-crucible@v1.9.0` (580 files).
 | 7077 | 0 | 0 | `call:perform` | other-call-shape | CALL-COBOL-005 |
 | 3553 | 0 | 0 | `call:go-to` | other-call-shape | CALL-COBOL-013 |
 | 1495 | 0 | 0 | `call:perform+times` | other-call-shape | CALL-COBOL-007 |
-| 867 | 0 | 0 | `call:perform+thru` | other-call-shape | CALL-COBOL-006 |
+| 867 | 0 | 0 | `call:perform+thru` | other-call-shape | CALL-COBOL-006, CALL-COBOL-040 |
 | 396 | 0 | 396 | `import:copy` | bare-name | IMP-COBOL-001, IMP-COBOL-006 |
-| 186 | 0 | 0 | `call:call+literal+using` | other-call-shape | CALL-COBOL-002 |
+| 186 | 0 | 0 | `call:call+literal+using` | other-call-shape | CALL-COBOL-002, CALL-COBOL-045 |
 | 137 | 0 | 0 | `call:cics-link+identifier` | other-call-shape | CALL-COBOL-018 |
-| 98 | 0 | 0 | `call:cics-link+literal` | other-call-shape | CALL-COBOL-016 |
+| 98 | 0 | 0 | `call:cics-link+literal` | other-call-shape | CALL-COBOL-016, CALL-COBOL-032, CALL-COBOL-034 |
 | 59 | 0 | 59 | `import:copy+replacing` | bare-name | IMP-COBOL-004 |
 | 56 | 0 | 56 | `import:include` | bare-name | IMP-COBOL-007 |
 | 53 | 0 | 0 | `call:perform+varying` | other-call-shape | CALL-COBOL-009 |
 | 37 | 0 | 0 | `call:perform+until` | other-call-shape | CALL-COBOL-008 |
 | 26 | 0 | 0 | `call:call+identifier+using` | other-call-shape | CALL-COBOL-019 |
 | 24 | 0 | 0 | `call:cics-xctl+identifier` | callee-not-written | CALL-COBOL-026 |
-| 23 | 0 | 0 | `call:call+literal` | other-call-shape | CALL-COBOL-001 |
+| 23 | 0 | 0 | `call:call+literal` | other-call-shape | CALL-COBOL-001, CALL-COBOL-030, CALL-COBOL-031, CALL-COBOL-046 |
 | 12 | 0 | 0 | `call:call+literal+on-exception+using` | other-call-shape | CALL-COBOL-020 |
 | 8 | 0 | 0 | `call:perform+thru+times` | other-call-shape | CALL-COBOL-022 |
 | 8 | 0 | 8 | `import:copy+literal` | bare-name | IMP-COBOL-002 |
@@ -4703,7 +4809,7 @@ Source: `language-crucible@v1.9.0` (580 files).
 | 4 | 0 | 0 | `call:perform+thru+until` | other-call-shape | CALL-COBOL-023 |
 | 3 | 0 | 0 | `call:call+identifier` | other-call-shape | CALL-COBOL-004 |
 | 3 | 0 | 0 | `call:sort-procedure+output` | other-call-shape | CALL-COBOL-012 |
-| 2 | 0 | 0 | `call:cics-xctl+literal` | callee-not-written | CALL-COBOL-017 |
+| 2 | 0 | 0 | `call:cics-xctl+literal` | callee-not-written | CALL-COBOL-017, CALL-COBOL-033 |
 | 2 | 0 | 0 | `call:perform+thru+varying` | other-call-shape | CALL-COBOL-024 |
 | 2 | 0 | 0 | `call:sort-procedure+output+thru` | other-call-shape | CALL-COBOL-025 |
 
@@ -4771,3 +4877,99 @@ Import and decorator tokens with no shape: 5.
 | count | node structure | why |
 |---:|---|---|
 | 5 | `import/ERROR` | the grammar did not parse the statement: no module is named |
+
+## embedded_python
+
+Source: `language-crucible@v1.9.0`, `adafruit/Adafruit_CircuitPython_BLE@11bf2f7b3eb278e094121954d39cc1f8e58d7d12`, `peterhinch/micropython-async@8e8d07ab07a5a74674d1102bf6c793467c117552` (154 files).
+
+79 shapes, 62 uncovered; 4871 of 6058 occurrences (80.4%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 2419 | 2419 | 0 | `call:name` | bare-name-call | CALL-EPY-001, CALL-EPY-002, CALL-EPY-006 |
+| 1625 | 1625 | 0 | `call:attribute` | receiver-qualified-call | CALL-EPY-003 |
+| 371 | 371 | 0 | `call:attribute+await` | receiver-qualified-call | **UNCOVERED** |
+| 273 | 273 | 0 | `call:dotted-attribute` | self-receiver-call | **UNCOVERED** |
+| 267 | 267 | 0 | `call:self` | self-receiver-call | CALL-EPY-004 |
+| 224 | 0 | 224 | `import:module` | bare-name | IMP-EPY-001 |
+| 94 | 94 | 0 | `call:expression-attribute` | bare-name-call | **UNCOVERED** |
+| 70 | 0 | 70 | `import:from` | bare-name | IMP-EPY-005, IMP-EPY-006 |
+| 60 | 60 | 0 | `call:name+await` | bare-name-call | CALL-EPY-009 |
+| 59 | 0 | 59 | `import:from+dotted` | dotted-module | **UNCOVERED** |
+| 43 | 43 | 0 | `call:name+multiline` | bare-name-call | CALL-EPY-010 |
+| 40 | 40 | 0 | `call:super` | chained-call | CALL-EPY-005 |
+| 36 | 36 | 0 | `call:chained` | chained-call | CALL-EPY-007 |
+| 34 | 34 | 0 | `call:dotted-attribute+await` | self-receiver-call | **UNCOVERED** |
+| 31 | 31 | 0 | `call:self+await` | self-receiver-call | **UNCOVERED** |
+| 31 | 0 | 31 | `decorator:name` | other-call-shape | CALL-EPY-008 |
+| 29 | 0 | 29 | `import:from+list` | bare-name | **UNCOVERED** |
+| 16 | 0 | 16 | `import:from-relative+bare` | relative-path | IMP-EPY-008 |
+| 15 | 15 | 0 | `call:name+in-comprehension` | bare-name-call | **UNCOVERED** |
+| 15 | 0 | 15 | `import:from+dotted+in-if` | dotted-module | **UNCOVERED** |
+| 14 | 14 | 0 | `call:attribute+in-fstring` | receiver-qualified-call | **UNCOVERED** |
+| 14 | 0 | 14 | `import:module+in-try` | bare-name | IMP-EPY-012 |
+| 13 | 0 | 13 | `import:from+in-try+list` | bare-name | **UNCOVERED** |
+| 12 | 0 | 12 | `import:from+in-if` | bare-name | **UNCOVERED** |
+| 12 | 0 | 12 | `import:from-relative` | dotted-module | IMP-EPY-007 |
+| 11 | 11 | 0 | `call:name+in-fstring` | bare-name-call | **UNCOVERED** |
+| 10 | 10 | 0 | `call:attribute+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 10 | 10 | 0 | `call:dotted-attribute+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 10 | 10 | 0 | `call:self+spread` | self-receiver-call | **UNCOVERED** |
+| 10 | 10 | 0 | `call:super+multiline` | chained-call | **UNCOVERED** |
+| 10 | 0 | 10 | `import:module+alias+dotted` | dotted-module | **UNCOVERED** |
+| 9 | 9 | 0 | `call:name+spread` | bare-name-call | **UNCOVERED** |
+| 9 | 0 | 9 | `import:from-relative+star` | dotted-module | **UNCOVERED** |
+| 8 | 8 | 0 | `call:attribute+in-comprehension` | receiver-qualified-call | **UNCOVERED** |
+| 8 | 8 | 0 | `call:expression-attribute+await` | bare-name-call | **UNCOVERED** |
+| 8 | 0 | 0 | `call:other` | bare-name-call | **UNCOVERED** |
+| 8 | 0 | 8 | `import:from-parent` | dotted-module | **UNCOVERED** |
+| 7 | 7 | 0 | `call:expression-attribute+multiline` | bare-name-call | **UNCOVERED** |
+| 7 | 7 | 0 | `call:super+spread` | chained-call | **UNCOVERED** |
+| 7 | 0 | 7 | `import:from+in-try` | bare-name | **UNCOVERED** |
+| 7 | 0 | 7 | `import:from-relative+bare+list` | relative-path | **UNCOVERED** |
+| 7 | 0 | 7 | `import:from-relative+list` | dotted-module | **UNCOVERED** |
+| 6 | 6 | 0 | `call:attribute+spread` | receiver-qualified-call | **UNCOVERED** |
+| 6 | 6 | 0 | `call:expression-attribute+spread` | bare-name-call | **UNCOVERED** |
+| 6 | 0 | 6 | `import:module+alias+dotted+in-try` | dotted-module | **UNCOVERED** |
+| 6 | 0 | 6 | `import:module+in-function` | bare-name | IMP-EPY-011 |
+| 5 | 5 | 0 | `call:name+in-default` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 5 | `import:from+in-if+list` | bare-name | **UNCOVERED** |
+| 5 | 0 | 5 | `import:from-parent+dotted` | dotted-module | **UNCOVERED** |
+| 4 | 4 | 0 | `call:chained+await` | chained-call | **UNCOVERED** |
+| 4 | 0 | 4 | `decorator:attribute` | other-call-shape | **UNCOVERED** |
+| 3 | 3 | 0 | `call:super+await` | chained-call | **UNCOVERED** |
+| 3 | 3 | 3 | `decorator:attribute+call` | receiver-qualified-call | **UNCOVERED** |
+| 3 | 3 | 3 | `import:dynamic-dunder` | dynamic-import | IMP-EPY-013 |
+| 3 | 0 | 3 | `import:from-parent+bare` | relative-path | **UNCOVERED** |
+| 3 | 0 | 3 | `import:from-parent+list` | dotted-module | **UNCOVERED** |
+| 3 | 0 | 3 | `import:module+alias` | bare-name | IMP-EPY-003 |
+| 3 | 0 | 3 | `import:module+in-if` | bare-name | **UNCOVERED** |
+| 2 | 2 | 0 | `call:attribute+await+spread` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:self+in-comprehension` | self-receiver-call | **UNCOVERED** |
+| 2 | 0 | 2 | `import:from+dotted+in-try` | dotted-module | **UNCOVERED** |
+| 2 | 0 | 2 | `import:from+in-function` | bare-name | **UNCOVERED** |
+| 2 | 0 | 2 | `import:from-relative+in-function` | dotted-module | **UNCOVERED** |
+| 2 | 0 | 2 | `import:module+list` | bare-name | IMP-EPY-004 |
+| 1 | 1 | 0 | `call:attribute+await+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:chained+in-comprehension` | chained-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:name+in-comprehension+in-fstring` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:other+in-comprehension` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:other+spread` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:self+await+spread` | self-receiver-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:self+multiline` | self-receiver-call | **UNCOVERED** |
+| 1 | 0 | 1 | `import:from+alias+list` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:from+dotted+list` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:from+dotted+list+parenthesized` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:from-parent+dotted+list` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:from-relative+bare+list+parenthesized` | relative-path | **UNCOVERED** |
+| 1 | 0 | 1 | `import:from-relative+in-try+list` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:module+alias+in-if` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:module+dotted+in-try` | dotted-module | **UNCOVERED** |
+
+tags.scm call references with no shape: 66.
+
+| count | node structure | why |
+|---:|---|---|
+| 66 | `argument_list` | a superclass clause is not a call |
+
+Import and decorator tokens with no shape: 0.

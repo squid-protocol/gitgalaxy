@@ -333,7 +333,10 @@ def test_check_fails_on_an_edited_report(tmp_path, monkeypatch):
     assert er.main(["--check"]) == 1
 
 
-def test_measure_reads_commands_and_facts(tmp_path):
+def test_measure_reads_commands_and_facts(tmp_path, monkeypatch):
+    # the made-up program has no case: skip fingerprinting every committed one (15 s alone on a CI runner)
+    monkeypatch.setattr(er, "record_status", dict)
+    monkeypatch.setattr(er.pb, "_ledger", dict)  # no coverage entries, so no case is fingerprinted
     pytest.importorskip("tree_sitter_language_pack")  # the det translator's EXEC parser keys the commands
     code = ["PROCEDURE DIVISION.", "    EXEC CICS ASKTIME ABSTIME(WS-T) END-EXEC.",
             "    MOVE EIBTASKN TO WS-N.", "    EXEC CICS RETURN END-EXEC."]  # fmt: skip
@@ -793,7 +796,7 @@ def survey_estate(tmp_path, monkeypatch, stored, now):
         survey["translator"] = {"sha256": stored, "files": 3}
     monkeypatch.setattr(er, "OUT", tmp_path / "out")
     monkeypatch.setattr(er, "record_status", dict)
-    monkeypatch.setattr(er, "det_coverage", dict)
+    monkeypatch.setattr(er.pb, "_ledger", dict)  # no coverage entries, so no case is fingerprinted
     # zecs is in no ledger, and these tests are about the translator's currency: the ledger readers answer "no entry"
     # at once instead of re-reading and re-fingerprinting the real ledger for every program of every build (#5162)
     import proof_blockers as pb

@@ -1200,10 +1200,10 @@
       "perl/spamassassin/AsyncLoop.pm": 267,
       "perl/spamassassin/HTML.pm": 478,
       "perl/spamassassin/Makefile.PL": 179,
-      "perl/spamassassin/Message.pm": 448,
-      "perl/spamassassin/Parser.pm": 517,
-      "perl/spamassassin/PerMsgStatus.pm": 930,
-      "perl/spamassassin/SpamAssassin.pm": 418
+      "perl/spamassassin/Message.pm": 454,
+      "perl/spamassassin/Parser.pm": 520,
+      "perl/spamassassin/PerMsgStatus.pm": 933,
+      "perl/spamassassin/SpamAssassin.pm": 424
     },
     "php/guzzle": {
       "php/guzzle/Client.php": 189,
@@ -1564,7 +1564,7 @@
     },
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 10,
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 19,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 28,
       "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": 15
     },
     "ruby/rails": {
@@ -1664,7 +1664,7 @@
       "shell/brew/brew": 90,
       "shell/brew/brew.rb": 219,
       "shell/brew/cask.rb": 39,
-      "shell/brew/download_strategy.rb": 359,
+      "shell/brew/download_strategy.rb": 363,
       "shell/brew/formula.rb": 29
     },
     "shell/curl": {

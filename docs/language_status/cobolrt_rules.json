@@ -117,16 +117,22 @@
    "title": "statements and data movement",
    "files": [
     "Cobol.java",
+    "DetProgram.java",
     "MoveSpec.java",
     "CompareSpec.java",
     "ArithSpec.java",
     "StringSpec.java",
     "JsonGenerate.java",
-    "JsonParse.java"
+    "JsonParse.java",
+    "CobolDataException.java"
    ],
    "done": true,
    "about": "MOVE, arithmetic stores and intermediates, comparisons, class tests, DISPLAY, STRING / UNSTRING / INSPECT, the LINK COMMAREA.",
    "plumbing": [
+    "paragraphCount",
+    "run",
+    "perform",
+    "resetPerform",
     "cmpSlices",
     "decimalComma",
     "group",
@@ -463,6 +469,11 @@
     "hit",
     "snapshot",
     "toJson",
+    "ran",
+    "callSite",
+    "swapSites",
+    "siteSnapshot",
+    "sitesToJson",
     "defaults",
     "zosDefaults",
     "current",
@@ -585,6 +596,17 @@
     "main",
     "describe"
    ]
+  },
+  {
+   "id": "DSNT",
+   "prefix": "DSNT",
+   "title": "DSNTIAUL unload step (job harness)",
+   "files": [
+    "job/Dsntiaul.java"
+   ],
+   "done": true,
+   "about": "IBM's DSNTIAUL with PARMS('SQL') (each SELECT of SYSIN unloaded to SYSREC00, SYSREC01, ...) as a second implementation of det/dsntiaul.py, checked against the model by tests/cobol_mainframe/test_dsntiaul_java_10497.py. Not wired into the job harness or the batch forge yet (#10497).",
+   "plumbing": []
   }
  ],
  "rules": [
@@ -1449,6 +1471,25 @@
     "C5"
    ],
    "status": "MATCHED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-CBL-DATA-EXCEPTION",
+   "family": "CBL",
+   "title": "Java-like profile (#10822): a typed number decoded from bytes that hold no number of it is null, and a use of it is a data exception (S0C7); arithmetic's looser sign reading, not the class test, decides validity",
+   "methods": [
+    "decoded",
+    "valid"
+   ],
+   "site": "decoded",
+   "ibm": {
+    "doc": "zarch-pop",
+    "section": "Program-interruption conditions: data exception"
+   },
+   "ibm_note": "IBM raises the data exception when a decimal instruction meets an invalid digit or sign; the Java-like profile decodes a record's typed numbers where its bytes are written and raises only when the invalid value is used (owner ruling 2026-12-11), so the exact point of the abend is the runtime's choice and the rule stays ASSUMED. Not yet called by generated code: the boundary decode is not wired (#10822).",
+   "options": [],
+   "register": [],
+   "status": "ASSUMED",
    "calibration": "uncalibrated"
   },
   {
@@ -4291,7 +4332,7 @@
   {
    "id": "RT-DLI-GSAM",
    "family": "DLI",
-   "title": "A GSAM PCB in load mode: ISRT appends one record of the DBD's length to the output file, any other function is AM, and the PCB mask's segment level is blank; an ISRT with a record search argument (RSA), with more arguments than an I/O area and an RSA, with an I/O area shorter than the record, or an OPEN or CLSE call is refused",
+   "title": "A GSAM PCB in load mode: ISRT appends one record of the DBD's length to the output file, any other CALL function is AM, and the PCB mask's segment level is blank; an ISRT with a record search argument (RSA), with more arguments than an I/O area and an RSA, with an I/O area shorter than the record, or an OPEN or CLSE call is refused, as is every EXEC DLI command on the PCB",
    "methods": [
     "gsamCall"
    ],
@@ -5036,6 +5077,45 @@
     "F6"
    ],
    "status": "MATCHED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-DSNT-SYSIN",
+   "title": "SYSIN read as SELECT statements ending in a semicolon, columns 1-72; any other statement or a comment is refused by name",
+   "methods": [
+    "statements",
+    "trimBlanks"
+   ],
+   "ibm": {
+    "doc": "db2-app",
+    "section": "DSNTIAUL sample program"
+   },
+   "status": "MATCHED",
+   "family": "DSNT",
+   "options": [],
+   "register": [
+    "F7"
+   ],
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-DSNT-RECORD",
+   "title": "Each SELECT unloaded to its SYSRECnn: fixed CHAR(n) NOT NULL columns as their cp037 bytes back to back (the record bytes are assumed)",
+   "methods": [
+    "run",
+    "unload",
+    "field"
+   ],
+   "ibm": {
+    "doc": "db2-app",
+    "section": "DSNTIAUL sample program"
+   },
+   "status": "ASSUMED",
+   "family": "DSNT",
+   "options": [],
+   "register": [
+    "F7"
+   ],
    "calibration": "uncalibrated"
   }
  ]

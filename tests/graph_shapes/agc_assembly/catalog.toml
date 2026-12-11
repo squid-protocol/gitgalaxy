@@ -1,0 +1,313 @@
+# Graph shapes for Apollo Guidance Computer assembly (#10127). Our own fixtures; `expect` is what yaYUL
+# assembles, `observed` what the engine draws today. `TCF` is a transfer, `TC Q` a return.
+# Run: python tests/tools/graph_shapes.py agc_assembly
+
+[[case]]
+id = 'IMP-AGC-001'
+kind = 'import'
+title = '$ include of a log section'
+shape = 'import:dollar-include'
+status = 'gap'
+issue = 10127
+expect = ['MAIN.agc -> LIB.agc']
+observed = []
+[case.files]
+"MAIN.agc" = '''
+# The assembly's file list.
+$LIB.agc
+'''
+"LIB.agc" = '''
+SUB		CA	ZERO
+		TC	Q
+'''
+
+[[case]]
+id = 'IMP-AGC-002'
+kind = 'import'
+title = 'an include named in a COUNT* tag'
+decoy = 'string'
+status = 'supported'
+expect = []
+[case.files]
+"main.agc" = '''
+		COUNT*	$$/LIB
+START		CA	ZERO
+		TC	Q
+'''
+"LIB.agc" = '''
+SUB		CA	ZERO
+		TC	Q
+'''
+
+[[case]]
+id = 'IMP-AGC-003'
+kind = 'import'
+title = 'an include in a comment'
+decoy = 'comment'
+status = 'supported'
+expect = []
+[case.files]
+"main.agc" = '''
+# $LIB.agc
+START		CA	ZERO
+		TC	Q
+'''
+"LIB.agc" = '''
+SUB		CA	ZERO
+		TC	Q
+'''
+
+[[case]]
+id = 'IMP-AGC-004'
+kind = 'import'
+title = 'a label named like the file'
+decoy = 'name'
+status = 'supported'
+expect = []
+[case.files]
+"main.agc" = '''
+START		CA	ZERO
+		CA	LIB
+		TC	Q
+LIB		OCT	1
+'''
+"LIB.agc" = '''
+SUB		CA	ZERO
+		TC	Q
+'''
+
+[[case]]
+id = 'CALL-AGC-001'
+kind = 'call'
+title = 'TC to a routine in another file'
+shape = 'call:tc'
+status = 'supported'
+expect = ['main.agc:START -> lib.agc:SUB']
+[case.files]
+"main.agc" = '''
+START		CA	ZERO
+		TC	SUB
+		TC	Q
+'''
+"lib.agc" = '''
+SUB		CA	ZERO
+		TC	Q
+'''
+
+[[case]]
+id = 'CALL-AGC-002'
+kind = 'call'
+title = 'TCR'
+shape = 'call:tcr'
+status = 'supported'
+expect = ['main.agc:START -> lib.agc:SUB']
+[case.files]
+"main.agc" = '''
+START		CA	ZERO
+		TCR	SUB
+		TC	Q
+'''
+"lib.agc" = '''
+SUB		CA	ZERO
+		TC	Q
+'''
+
+[[case]]
+id = 'CALL-AGC-003'
+kind = 'call'
+title = 'TC with an offset'
+shape = 'call:tc+offset'
+status = 'supported'
+expect = ['main.agc:START -> lib.agc:SUB']
+[case.files]
+"main.agc" = '''
+START		CA	ZERO
+		TC	SUB +1
+		TC	Q
+'''
+"lib.agc" = '''
+SUB		CA	ZERO
+		TC	Q
+'''
+
+[[case]]
+id = 'CALL-AGC-004'
+kind = 'call'
+title = 'TC BANKCALL with the target in a CADR'
+shape = 'call:dispatch+cadr'
+status = 'supported'
+expect = ['main.agc:START -> bank.agc:BANKCALL', 'main.agc:START -> lib.agc:SUB']
+[case.files]
+"main.agc" = '''
+START		CA	ZERO
+		TC	BANKCALL
+		CADR	SUB
+		TC	Q
+'''
+"lib.agc" = '''
+SUB		CA	ZERO
+		TC	Q
+'''
+"bank.agc" = '''
+BANKCALL	CA	ZERO
+		TC	Q
+'''
+
+[[case]]
+id = 'CALL-AGC-005'
+kind = 'call'
+title = 'interpretive CALL'
+shape = 'call:interpretive-call'
+status = 'supported'
+expect = ['main.agc:START -> lib.agc:SUB']
+[case.files]
+"main.agc" = '''
+START		CA	ZERO
+		TC	INTPRET
+		CALL
+			SUB
+		EXIT
+		TC	Q
+'''
+"lib.agc" = '''
+SUB		CA	ZERO
+		TC	Q
+'''
+
+[[case]]
+id = 'CALL-AGC-006'
+kind = 'call'
+title = 'interpretive STCALL'
+shape = 'call:stcall'
+status = 'supported'
+expect = ['main.agc:START -> lib.agc:SUB']
+[case.files]
+"main.agc" = '''
+START		CA	ZERO
+		TC	INTPRET
+		STCALL	TEMP
+			SUB
+		EXIT
+		TC	Q
+'''
+"lib.agc" = '''
+SUB		CA	ZERO
+		TC	Q
+'''
+
+[[case]]
+id = 'CALL-AGC-007'
+kind = 'call'
+title = 'TC on a labelled line'
+shape = 'call:tc+labelled'
+status = 'supported'
+expect = ['main.agc:START -> lib.agc:SUB']
+[case.files]
+"main.agc" = '''
+START		TC	SUB
+		TC	Q
+'''
+"lib.agc" = '''
+SUB		CA	ZERO
+		TC	Q
+'''
+
+[[case]]
+id = 'CALL-AGC-008'
+kind = 'call'
+title = 'TC BANKCALL with the target in a 2CADR'
+shape = 'call:dispatch+2cadr'
+status = 'supported'
+expect = ['main.agc:START -> bank.agc:BANKCALL', 'main.agc:START -> lib.agc:SUB']
+[case.files]
+"main.agc" = '''
+START		CA	ZERO
+		TC	BANKCALL
+		2CADR	SUB
+		TC	Q
+'''
+"lib.agc" = '''
+SUB		CA	ZERO
+		TC	Q
+'''
+"bank.agc" = '''
+BANKCALL	CA	ZERO
+		TC	Q
+'''
+
+[[case]]
+id = 'CALL-AGC-009'
+kind = 'call'
+title = 'interpretive CALL paired with a load'
+shape = 'call:interpretive-call+paired'
+status = 'supported'
+expect = ['main.agc:START -> lib.agc:SUB']
+[case.files]
+"main.agc" = '''
+START		CA	ZERO
+		TC	INTPRET
+		DLOAD	CALL
+			ZERO
+			SUB
+		EXIT
+		TC	Q
+'''
+"lib.agc" = '''
+SUB		CA	ZERO
+		TC	Q
+'''
+
+[[case]]
+id = 'CALL-AGC-010'
+kind = 'call'
+title = 'a COUNT* tag naming the routine'
+decoy = 'string'
+status = 'supported'
+expect = []
+[case.files]
+"main.agc" = '''
+		COUNT*	$$/SUB
+START		CA	ZERO
+		TC	Q
+'''
+"lib.agc" = '''
+SUB		CA	ZERO
+		TC	Q
+'''
+
+[[case]]
+id = 'CALL-AGC-011'
+kind = 'call'
+title = 'a TC in a comment'
+decoy = 'comment'
+status = 'supported'
+expect = []
+[case.files]
+"main.agc" = '''
+START		CA	ZERO
+		CA	ZERO	# TC SUB
+		TC	Q
+'''
+"lib.agc" = '''
+SUB		CA	ZERO
+		TC	Q
+'''
+
+[[case]]
+id = 'CALL-AGC-012'
+kind = 'call'
+title = 'a data reference naming the routine'
+decoy = 'name'
+status = 'supported'
+expect = []
+[case.files]
+"main.agc" = '''
+START		CA	ZERO
+		CA	SUB
+		TS	SUB
+		TC	Q
+'''
+"lib.agc" = '''
+SUB		CA	ZERO
+		TC	Q
+'''

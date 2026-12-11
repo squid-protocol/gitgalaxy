@@ -1,6 +1,7 @@
 """#10123: which mixin statements a Ruby / Crystal class reads (those inside a body-level conditional), which
 definitions a bare call from an instance method can reach (never a `def self.x`), and `prepend` order."""
 
+import math
 import sys
 from pathlib import Path
 
@@ -100,8 +101,10 @@ def test_a_prepended_module_without_the_method_falls_back_to_the_class():
 
 
 def test_nested_conditionals_scale_linearly():
-    def run(n: int) -> None:
+    # Nesting is read from indentation, so n levels are about n*n/2 bytes (#10867): the unit of work is the input byte.
+    def run(size: int) -> None:
+        n = math.isqrt(2 * size)
         code = "class App\n" + "".join(f"{' ' * (i + 1)}if a\n" for i in range(n)) + "include A\n" + "end\n" * (n + 1)
         StructuralExtractor("ruby", LANGUAGE_DEFINITIONS).splice(code, "")
 
-    assert_scales_linearly(run, 100, 800)
+    assert_scales_linearly(run, 60_000, 480_000, repeats=3)

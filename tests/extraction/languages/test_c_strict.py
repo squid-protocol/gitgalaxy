@@ -348,7 +348,7 @@ def test_c_intentional_double_classification_sweep():
     Ambiguity sweep finding: several C constructs legitimately fire two
     signatures representing different perspectives on the same underlying
     action -- intentional, not false collisions:
-    - `free(p)` -> cleanup (resource release) + memory_alloc (deallocation)
+    - `free(p)` -> cleanup only (#10763: a deallocator is not an allocation request)
     - `mmap(...)` -> memory_alloc + ipc_rpc_bridges (mmap is both a raw
       allocation and a common shared-memory/IPC primitive)
     - `socket(...)` -> io + ipc_rpc_bridges
@@ -369,7 +369,7 @@ def test_c_intentional_double_classification_sweep():
     """
     free_call = "free(p);"
     assert C_RULES["cleanup"].search(free_call)
-    assert C_RULES["memory_alloc"].search(free_call)
+    assert not C_RULES["memory_alloc"].search(free_call)
 
     mmap_call = "mmap(NULL, len, PROT_READ, 0, fd, 0);"
     assert C_RULES["memory_alloc"].search(mmap_call)

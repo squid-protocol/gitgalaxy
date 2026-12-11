@@ -198,6 +198,65 @@ def test_a_step_runs_its_program_through_a_proc_the_tso_monitor_and_an_ims_regio
     assert sorted(s2.unprovable_jobs("est", jobs)) == ["DIRECT", "IMSJ", "PROCJ", "TSOJ"]
 
 
+CARDDEMO = "aws-mainframe-modernization-carddemo"
+UNLOAD = {"program": "DFSURGU0", "kind": "unpublished_output", "issue": "#10497"}
+
+
+def test_every_way_of_running_the_hd_unload_is_listed_and_nothing_near_it(tmp_path):
+    region = "EXEC PGM=DFSRRC00,PARM="
+    jcl = {
+        "region": f"//REGION JOB\n//S1 {region}(ULU,DFSURGU0,ZZDBD)\n",
+        "proc": f"//PROCJ JOB\n//P PROC\n//S1 {region}(ULU,DFSURGU0,ZZDBD)\n// PEND\n//GO EXEC P\n",
+        "reload": f"//RELOAD JOB\n//S1 {region}(ULU,DFSURGL0,ZZDBD)\n",
+        "bmp": f"//BMPJ JOB\n//S1 {region}'BMP,OTHER,PSB'\n",
+    }
+    for name, text in jcl.items():
+        (tmp_path / f"{name}.jcl").write_text(text, encoding="utf-8")
+    jobs = job_class.measure_estate(tmp_path, CARDDEMO).jobs
+    assert s2.unprovable_jobs(CARDDEMO, jobs) == {"PROCJ": UNLOAD, "REGION": UNLOAD}
+    assert s2.unprovable_jobs("other", jobs) == {}
+    assert s2.unprovable_jobs(CARDDEMO, [_job("B", [("DFSURGU0",)], cls="build")]) == {}
+    with pytest.raises(FileNotFoundError):  # the estate has a blocking program, so it must be measured
+        s2.measure_unprovable(tmp_path / "nowhere", {CARDDEMO})
+
+
+TRANSFER = {"program": "FTP", "kind": "no_oracle", "issue": "#10493"}
+
+
+def test_every_way_of_running_batch_ftp_is_listed_and_nothing_near_it(tmp_path):
+    jcl = {
+        "direct": "//DIRECT JOB\n//S1 EXEC PGM=FTP\n//SYSIN DD *\nQUIT\n/*\n",
+        "lower": "//LOWER JOB\n//S1 EXEC PGM=ftp\n",
+        "proc": "//PROCJ JOB\n//P PROC\n//S1 EXEC PGM=FTP\n// PEND\n//GO EXEC P\n",
+        "later": "//LATER JOB\n//S1 EXEC PGM=IDCAMS\n//S2 EXEC PGM=FTP\n",
+        "tftp": "//TFTPJ JOB\n//S1 EXEC PGM=TFTP\n",
+        "longer": "//LONGER JOB\n//S1 EXEC PGM=FTPX\n",
+        "sftp": "//SFTPJ JOB\n//S1 EXEC PGM=BPXBATCH,PARM='SH sftp -b cmds host'\n",
+    }
+    for name, text in jcl.items():
+        (tmp_path / f"{name}.jcl").write_text(text, encoding="utf-8")
+    jobs = job_class.measure_estate(tmp_path, CARDDEMO).jobs
+    assert s2.unprovable_jobs(CARDDEMO, jobs) == dict.fromkeys(["DIRECT", "LATER", "LOWER", "PROCJ"], TRANSFER)
+    assert s2.unprovable_jobs("other", jobs) == {}
+    assert s2.unprovable_jobs(CARDDEMO, [_job("B", [("FTP",)], cls="build")]) == {}
+
+
+def test_every_carddemo_operating_job_is_proven_unprovable_or_assumed():
+    census = json.loads((TOOLS.parent / "fixtures" / "job_class.json").read_text(encoding="utf-8"))
+    operating = set(census["estates"][CARDDEMO]["operating_jobs"])
+    parts = [set(s2.load()[CARDDEMO]), set(s2.load_unprovable()[CARDDEMO]), set(s2.load_assumed()[CARDDEMO])]
+    assert [sorted(operating - set().union(*parts)), sum(len(p & operating) for p in parts)] == [[], len(operating)]
+    assert s2.load_unprovable()[CARDDEMO]["FTPJCLS"] == TRANSFER
+
+
+@pytest.mark.parametrize("kind", sorted(s2.KIND_LABEL))
+def test_the_report_labels_every_kind_that_can_block(kind):
+    classes = {"counts": {"operating": 1}, "operating_keys": {"a.jcl#0": "K"}}
+    why = {"program": "P", "kind": kind, "issue": "#1"}
+    sy = pr.system_ladder(1, [], classes=classes, wired_keys=["a.jcl#0"], unprovable={"K": why})
+    assert s2.KIND_LABEL[kind] in "\n".join(pr._system_ladder_lines({"est": {"system": sy}}, "src"))
+
+
 def test_a_missing_corpus_is_an_error_not_an_empty_list(one_exclusion, tmp_path):
     with pytest.raises(FileNotFoundError):
         s2.measure_unprovable(tmp_path, {"est"})
@@ -223,6 +282,7 @@ def test_the_committed_record_lists_the_carddemo_program_reads():
     assert {"CBEXPORT", "CBIMPORT"} <= set(blocked)
     assert not proven & set(blocked)
     assert blocked["CBEXPORT"] == {"program": "cbexport.cbl", "kind": "source_defect", "issue": "#5866"}
+    assert blocked["DBPAUTP0"] == UNLOAD
 
 
 def test_the_report_names_an_unprovable_job_and_keeps_it_in_the_bar():
@@ -234,3 +294,54 @@ def test_the_report_names_an_unprovable_job_and_keeps_it_in_the_bar():
     plain = pr.system_ladder(1, [], classes=classes, wired_keys=["a.jcl#0"])
     assert "unprovable" not in plain
     assert "no job case can prove" not in "\n".join(pr._system_ladder_lines({"est": {"system": plain}}, "src"))
+
+
+def _row(case, jobs=(), proven=(), estate="est"):
+    return {"case": case, "corpus": estate, "declared_jobs": [*jobs, *proven], "passed": False,
+            "assumed_jobs": list(jobs), "proven_jobs": list(proven)}  # fmt: skip
+
+
+F9 = {"register": "F9", "issue": "#9"}
+
+
+def test_an_assumed_job_is_listed_with_its_cases_and_never_proven(monkeypatch):
+    monkeypatch.setattr(s2, "ASSUMED_BLOCKERS", {("est", "J"): F9, ("two", "K"): F9})
+    # a clean run of the same job in another case does not lift the assumption
+    results = [_row("a", jobs=["J"]), _row("b", proven=["J", "OK"]), _row("c", jobs=["J"])]
+    est = s2.build_payload(results, commit="x")["estates"]["est"]
+    assert est["proven_jobs"] == ["OK"]
+    assert est["assumed_jobs"] == {"J": {"cases": ["a", "c"], **F9}}
+    only = s2.build_payload([_row("k", jobs=["K"], estate="two")], commit="x")["estates"]["two"]
+    assert only == {"proven_jobs": [], "passing_cases": [], "assumed_jobs": {"K": {"cases": ["k"], **F9}}}
+
+
+def test_an_assumed_job_outside_the_census_or_unprovable_is_not_listed(monkeypatch):
+    monkeypatch.setattr(s2, "ASSUMED_BLOCKERS", {})
+    results = [_row("a", jobs=["J-FORGED", "K"], proven=["OK"])]
+    payload = s2.build_payload(results, {"est": {"K", "OK"}}, commit="x", unprovable={"est": {"K": EXCLUDED}})
+    assert "assumed_jobs" not in payload["estates"]["est"]
+
+
+def test_an_assumed_job_with_no_stated_blocker_is_an_error(monkeypatch):
+    monkeypatch.setattr(s2, "ASSUMED_BLOCKERS", {("other", "J"): F9})
+    with pytest.raises(ValueError, match="ASSUMED_BLOCKERS"):
+        s2.build_payload([_row("a", jobs=["J"])], commit="x")
+
+
+def test_the_committed_record_lists_the_carddemo_assumed_jobs(tmp_path):
+    estate = "aws-mainframe-modernization-carddemo"
+    assumed = s2.load_assumed()[estate]
+    registers = {job: why["register"] for job, why in assumed.items()}
+    assert registers == {"PRTCATBL": "F4", "TRANEXTR": "F7", "TRANIDX": "F4"}
+    assert not set(assumed) & set(s2.load()[estate])
+    assert s2.load_assumed(tmp_path / "missing.json") == {}
+
+
+def test_the_report_names_an_assumed_job_and_keeps_it_in_the_bar():
+    classes = {"counts": {"operating": 1}, "operating_keys": {"a.jcl#0": "K"}}
+    sy = pr.system_ladder(1, [], classes=classes, wired_keys=["a.jcl#0"], assumed={"K": {"cases": ["c"], **F9}})
+    assert sy["of"] == 1 and sy["levels"]["S1"] == 1
+    assert "`est` K (register F9, #9)" in "\n".join(pr._system_ladder_lines({"est": {"system": sy}}, "src"))
+    plain = pr.system_ladder(1, [], classes=classes, wired_keys=["a.jcl#0"])
+    assert "assumed" not in plain
+    assert "only on an assumption" not in "\n".join(pr._system_ladder_lines({"est": {"system": plain}}, "src"))

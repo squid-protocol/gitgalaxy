@@ -312,10 +312,8 @@ id = "CALL-EX-001"
 kind = "call"
 title = "a local function call"
 shape = "call:name"
-status = "gap"
-issue = 10700
+status = "supported"
 expect = ["app.ex:run -> app.ex:step"]
-observed = []
 [case.files]
 "app.ex" = '''
 defmodule App do
@@ -332,10 +330,8 @@ id = "CALL-EX-002"
 kind = "call"
 title = "a remote call on a module"
 shape = "call:remote"
-status = "gap"
-issue = 10700
+status = "supported"
 expect = ["app.ex:run -> helper.ex:help"]
-observed = []
 [case.files]
 "app.ex" = '''
 defmodule App do
@@ -355,10 +351,8 @@ id = "CALL-EX-003"
 kind = "call"
 title = "a remote call through an alias"
 shape = "call:remote"
-status = "gap"
-issue = 10700
+status = "supported"
 expect = ["app.ex:run -> my_app/user.ex:help"]
-observed = []
 [case.files]
 "app.ex" = '''
 defmodule App do
@@ -380,10 +374,8 @@ id = "CALL-EX-004"
 kind = "call"
 title = "an imported function called bare"
 shape = "call:name"
-status = "gap"
-issue = 10700
+status = "supported"
 expect = ["app.ex:run -> helper.ex:help"]
-observed = []
 [case.files]
 "app.ex" = '''
 defmodule App do
@@ -405,10 +397,8 @@ id = "CALL-EX-005"
 kind = "call"
 title = "a remote call in a pipeline"
 shape = "call:remote+in-pipe"
-status = "gap"
-issue = 10700
+status = "supported"
 expect = ["app.ex:run -> helper.ex:help"]
-observed = []
 [case.files]
 "app.ex" = '''
 defmodule App do
@@ -491,10 +481,8 @@ id = "CALL-EX-009"
 kind = "call"
 title = "a call through __MODULE__"
 shape = "call:self-module"
-status = "gap"
-issue = 10700
+status = "supported"
 expect = ["app.ex:run -> app.ex:step"]
-observed = []
 [case.files]
 "app.ex" = '''
 defmodule App do
@@ -555,10 +543,8 @@ id = "CALL-EX-012"
 kind = "call"
 title = "a call in a one-line do: body"
 shape = "call:name+in-do-keyword"
-status = "gap"
-issue = 10700
+status = "supported"
 expect = ["app.ex:run -> app.ex:step"]
-observed = []
 [case.files]
 "app.ex" = '''
 defmodule App do
@@ -590,10 +576,8 @@ id = "CALL-EX-014"
 kind = "call"
 title = "a call inside an anonymous function"
 shape = "call:name+in-fn"
-status = "gap"
-issue = 10700
+status = "supported"
 expect = ["app.ex:run -> app.ex:step"]
-observed = []
 [case.files]
 "app.ex" = '''
 defmodule App do
@@ -737,6 +721,65 @@ defmodule App do
     x.step
   end
 
+  defp step(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-022"
+kind = "call"
+title = "a pipe into a local call with parentheses"
+shape = "call:name+in-pipe"
+status = "supported"
+expect = ["app.ex:run -> app.ex:step"]
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    x |> step()
+  end
+
+  defp step(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-023"
+kind = "call"
+title = "a remote call inside an anonymous function"
+shape = "call:remote+in-fn"
+status = "supported"
+expect = ["app.ex:run -> helper.ex:help"]
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    Enum.map(x, fn y -> Helper.help(y) end)
+  end
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-024"
+kind = "call"
+title = "a function named in a @spec"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    x
+  end
+
+  @spec step(integer()) ::
+          integer()
   defp step(x), do: x
 end
 '''

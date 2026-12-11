@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import posixpath
 import re
 import sys
 from collections import Counter, defaultdict
@@ -39,6 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crucible_pins  # noqa: E402
 import graph_shape_mainframe as mainframe  # noqa: E402
 import graph_shapes  # noqa: E402
+from gitgalaxy.core.source_text import decode_bytes  # noqa: E402
 
 SKIP_DIRS = frozenset({".git", "node_modules", "venv", ".venv", "__pycache__", "site-packages", "build", "dist"})
 
@@ -1275,6 +1277,10 @@ def cpp_shapes(source: bytes) -> list[Shape]:
     return c_shapes(source, "cpp")
 
 
+def glsl_shapes(source: bytes) -> list[Shape]:
+    return c_shapes(source, "glsl")
+
+
 # ------------------------------------------------------------------------------------------------ objective-c
 
 _OBJC_FUNCTIONS = frozenset({"function_definition", "method_definition"})
@@ -1970,18 +1976,27 @@ def dart_shapes(source: bytes) -> list[Shape]:
 _ZIG_LOADS = frozenset({"@import", "@cInclude"})
 _ZIG_LOAD_WRAPPERS = _ZIG_LOADS | {"@cImport"}  # the import contract owns these: no call shape
 _ZIG_SDK = frozenset({"std", "builtin", "root"})
-_ZIG_SUFFIX_OPS = {".*": "deref", ".?": "optional"}
+_ZIG_SUFFIX_OPS = {
+    "dereference_expression": "deref",
+    "null_coercion_expression": "optional",
+    "index_expression": "index",
+}
+_ZIG_CALLS = ("call_expression", "builtin_function")  # a builtin is its own node type, not a call
 
 
 def _zig_context(ancestors: list[Any]) -> set[str]:
     for depth in range(len(ancestors) - 1, -1, -1):
         node = ancestors[depth]
-        if node.type == "TestDecl":
+        if node.type == "test_declaration":
             return {"in-test"}
-        in_body = depth + 1 < len(ancestors) and ancestors[depth + 1].type == "Block"
-        if node.type == "Decl" and in_body and any(c.type == "FnProto" for c in node.children):
+        in_body = depth + 1 < len(ancestors) and ancestors[depth + 1].type == "block"
+        if node.type == "function_declaration" and in_body:
             return {"in-function"}
     return set()
+
+
+def _zig_arguments(node: Any) -> Any:
+    return next((c for c in node.children if c.type == "arguments"), None) if node is not None else None
 
 
 def _zig_literal(arguments: Any) -> str | None:
@@ -1994,11 +2009,9 @@ def _zig_literal(arguments: Any) -> str | None:
 
 def _zig_import(node: Any, ancestors: list[Any]) -> tuple[str, str, Any] | None:
     """(shape key, the module token, the argument list) of `@import("x")` / `@cInclude("x.h")`, or None."""
-    siblings = ancestors[-1].children
-    at = next(i for i, c in enumerate(siblings) if c == node)
-    arguments = siblings[at + 1] if at + 1 < len(siblings) else None
+    arguments = _zig_arguments(ancestors[-1])
     token = _zig_literal(arguments)
-    if token is None or arguments is None:
+    if token is None:
         return None
     features = _zig_context(ancestors)
     word = _text(node)[1:]
@@ -2009,61 +2022,75 @@ def _zig_import(node: Any, ancestors: list[Any]) -> tuple[str, str, Any] | None:
             features.add("zon")
         elif not token.endswith(".zig"):
             features.add("module")
-        if at + 2 < len(siblings) and siblings[at + 2].type == "FieldOrFnCall":
+        if len(ancestors) > 1 and ancestors[-2].type == "field_expression":
             features.add("member")
-        if any(c.type == "usingnamespace" for a in ancestors for c in a.children):
+        if any(a.type == "using_namespace_declaration" for a in ancestors):
             features.add("usingnamespace")
     return _key("import", word.lower(), features), token, arguments
 
 
-def _zig_call(node: Any, ancestors: list[Any]) -> tuple[str, str, Any] | None:
-    """(shape key, the called name, the call's first node) of a `FnCallArguments`: Zig has no call node."""
-    parent = ancestors[-1]
-    features = _zig_context(ancestors)
-    if node.start_point[0] != node.end_point[0]:
-        features.add("multiline")
-    if parent.type == "FieldOrFnCall":
-        suffix, member = ancestors[-2], parent
-    else:
-        suffix, member = parent, node
-    siblings = suffix.children
-    at = next(i for i, c in enumerate(siblings) if c == member)
-    before = [c for c in siblings[:at] if c.type != "async"]
-    if len(before) < len(siblings[:at]):
-        features.add("async")
-    name = ""
-    if member is not node:
-        identifier = next((c for c in member.named_children if c.type == "IDENTIFIER"), None)
-        name = _text(identifier)
-        features |= {_ZIG_SUFFIX_OPS.get(_text(c), "index") for c in before if c.type == "SuffixOp"}
-        calls = [
-            i
-            for i, c in enumerate(before)
-            if c.type == "FnCallArguments" or any(g.type == "FnCallArguments" for g in c.children)
-        ]
-        if calls:
-            loaded = calls == [1] and _text(before[0]) == "@import"
-            head = "import-member" if loaded else "chained"
-        elif not before or before[0].type != "IDENTIFIER":
-            head = "dot-literal" if before and before[0].type == "." else "other"
-        elif len(before) == 1 and _text(before[0]) == "self":
-            head = "self"
+def _zig_receiver(function: Any) -> tuple[str, set[str]]:
+    """(head, suffix features) of a `a.b.f` callee, from what stands left of `f`."""
+    features: set[str] = set()
+    calls: list[Any] = []
+    receiver = function.child_by_field_name("object")
+    node = receiver
+    while node is not None:
+        if node.type in _ZIG_SUFFIX_OPS:
+            features.add(_ZIG_SUFFIX_OPS[node.type])
+            node = node.named_children[0] if node.named_children else None
+        elif node.type == "field_expression":
+            node = node.child_by_field_name("object")
+            if node is None:
+                return ("chained" if calls else "dot-literal"), features
+        elif node.type == "call_expression":
+            calls.append(node)
+            node = node.child_by_field_name("function")
         else:
-            head = "selector"
-    elif before and before[-1].type == "BUILTINIDENTIFIER":
-        name = _text(before[-1])
+            break
+    if node is not None and node.type == "builtin_function":
+        calls.append(node)
+    if calls:
+        loaded = len(calls) == 1 and calls[0].type == "builtin_function" and _text(calls[0]).startswith("@import")
+        return ("import-member" if loaded else "chained"), features
+    if receiver is None:
+        return "dot-literal", features
+    if node is None or node.type != "identifier":
+        return "other", features
+    return ("self" if node == receiver and _text(node) == "self" else "selector"), features
+
+
+def _zig_call(node: Any, ancestors: list[Any]) -> tuple[str, str, tuple[int, int]] | None:
+    """(shape key, the called name, the call's byte span) of a call or a builtin call."""
+    arguments = _zig_arguments(node)
+    if arguments is None:
+        return None
+    features = _zig_context(ancestors)
+    if arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    outer = node
+    if ancestors and ancestors[-1].type == "async_expression":
+        features.add("async")
+        outer = ancestors[-1]
+    name = ""
+    head = "other"
+    if node.type == "builtin_function":
+        name = _text(node.named_children[0])
         if name in _ZIG_LOAD_WRAPPERS:
             return None
         head = "at-call" if name == "@call" else "builtin"
-        if head == "at-call" and len(node.named_children) > 1:
-            name = _text(node.named_children[1]).rsplit(".", 1)[-1]
+        if head == "at-call" and len(arguments.named_children) > 1:
+            name = _text(arguments.named_children[1]).rsplit(".", 1)[-1]
         name = name.lstrip("@")
-    elif before and before[-1].type == "IDENTIFIER":
-        name = _text(before[-1])
-        head = "dot-literal" if len(before) > 1 and before[-2].type == "." else "name"
     else:
-        head = "other"
-    return _key("call", head, features), name, suffix
+        function = node.child_by_field_name("function")
+        if function is not None and function.type == "identifier":
+            name, head = _text(function), "name"
+        elif function is not None and function.type == "field_expression":
+            name = _text(function.child_by_field_name("member"))
+            head, suffixes = _zig_receiver(function)
+            features |= suffixes
+    return _key("call", head, features), name, (outer.start_byte, node.end_byte)
 
 
 def zig_shapes(source: bytes) -> list[Shape]:
@@ -2075,16 +2102,17 @@ def zig_shapes(source: bytes) -> list[Shape]:
     found: list[Shape] = []
     for node, ancestors in _walk(root):
         line = node.start_point[0] + 1
-        if node.type == "BUILTINIDENTIFIER" and _text(node) in _ZIG_LOADS:
+        if node.type == "builtin_identifier" and _text(node) in _ZIG_LOADS:
             load = _zig_import(node, ancestors)
             if load is not None:
                 anchor = (node.start_byte, load[2].end_byte)
                 found.append(Shape(load[0], import_shape(load[1]), line, anchor=anchor))
-        elif node.type == "FnCallArguments" and len(ancestors) > 1:
+        elif node.type in _ZIG_CALLS:
             call = _zig_call(node, ancestors)
             if call is not None:
-                span = (call[2].start_byte, node.end_byte)
-                found.append(Shape(call[0], shape_family(lines[node.start_point[0]], call[1]), line, span))
+                arguments = _zig_arguments(node)
+                line = arguments.start_point[0] + 1
+                found.append(Shape(call[0], shape_family(lines[line - 1], call[1]), line, call[2]))
     return found
 
 
@@ -5250,10 +5278,366 @@ def _hcl_reason(node: Any, ancestors: list[Any]) -> str:
     return "UNSEEN"
 
 
+# ------------------------------------------------------------------------------------------------ makefile
+
+_MAKE_LOADS = frozenset({"include", "-include", "sinclude"})
+# GNU make's own names carry no suffix: an entry with no leading dot is a whole file name (`named_by`)
+_MAKE_SUFFIXES = (".mk", ".mak", ".make", "Makefile", "makefile", "GNUmakefile", "Kbuild", "Makeconf", "Makevars")
+_MAKE_CALL = re.compile(rb"(\$+)[({]call(?:[ \t]|\\\r?\n)+")
+_MAKE_CALL_PLACES = {  # the innermost construct around a `call` -> where it sits
+    "recipe_line": "in-recipe",
+    "variable_assignment": "in-variable",
+    "shell_assignment": "in-variable",
+    "define_directive": "in-define",
+    "prerequisites": "in-prerequisite",
+    "targets": "in-target",
+    "ifeq_directive": "in-condition",
+    "ifneq_directive": "in-condition",
+}
+
+
+def _make_directive(node: Any) -> bool:
+    """Whether blank space follows the keyword. The grammar also reads the rule `include:` as a directive."""
+    keyword = node.children[0]
+    return node.text[keyword.end_byte - node.start_byte :][:1] in (b" ", b"\t", b"\\")
+
+
+def _make_import(node: Any, ancestors: list[Any]) -> Shape | None:
+    """An `include` / `-include` / `sinclude` line. One shape per directive, spelled by its first path."""
+    paths = next((c for c in node.named_children if c.type == "list"), None)
+    if paths is None or not paths.named_children or not _make_directive(node):
+        return None
+    from import_graph_accuracy import import_shape
+
+    first = paths.named_children[0]
+    token = _text(first)
+    word = _text(node.children[0])
+    features: set[str] = set()
+    if word != "include":
+        features.add("sinclude" if word == "sinclude" else "optional")
+    if len(paths.named_children) > 1:
+        features.add("multiple")
+    if "$(" in token or "${" in token:
+        features.add("variable")
+    if "*" in token or "?" in token:
+        features.add("wildcard")
+    elif "." not in token.rsplit("/", 1)[-1] and first.type == "word":
+        features.add("no-extension")
+    if b"\\\n" in node.text or b"\\\r\n" in node.text:
+        features.add("continuation")
+    if node.start_point[1] > 0:
+        features.add("indented")
+    if any(a.type == "conditional" for a in ancestors):
+        features.add("in-conditional")
+    return Shape(_key("import", "include", features), import_shape(token), node.start_point[0] + 1, anchor=_span(node))
+
+
+def _make_calls(source: bytes, root: Any) -> list[Shape]:
+    """Every `$(call f,...)`. Found in the text, because the grammar keeps a `define` body as raw text and reads
+    `${call f,x}` as a variable; the tree then says where each one sits, and drops the ones a comment holds."""
+    from call_graph_resolution import shape_family
+
+    shapes: list[Shape] = []
+    lines = source.decode("utf-8", "replace").split("\n")
+    for match in _MAKE_CALL.finditer(source):
+        dollars = len(match.group(1))
+        if dollars % 2 == 0:  # `$$(call ...)` is a literal dollar: make calls nothing
+            continue
+        start = match.start() + dollars - 1
+        node = root.descendant_for_byte_range(start, start + 1)
+        features: set[str] = set()
+        place = ""
+        comment = False
+        while node is not None:
+            comment = comment or node.type == "comment"
+            place = place or _MAKE_CALL_PLACES.get(node.type, "")
+            if node.type == "function_call" and node.start_byte < start and len(node.children) > 1:
+                features.add("in-eval" if any(c.type == "eval" for c in node.children) else "nested")
+            node = node.parent
+        if comment:
+            continue
+        if place:
+            features.add(place)
+        if source[start + 1 : start + 2] == b"{":
+            features.add("braces")
+        if b"\n" in match.group():
+            features.add("continuation")
+        written = re.match(rb"[^,(){}$\s]*", source[match.end() :]).group()  # type: ignore[union-attr]
+        line = source.count(b"\n", 0, start) + 1
+        if source[match.end() + len(written) :].startswith(b"$"):
+            family = "dynamic-call"
+            features.add("computed-name")
+        elif written:
+            name = written.decode("utf-8", "replace")
+            family = shape_family(lines[line - 1], name)
+            if "." in name:
+                features.add("dotted-name")
+            elif not re.fullmatch(r"[\w-]+", name):
+                features.add("punctuated-name")
+        else:
+            continue
+        shapes.append(Shape(_key("call", "call", features), family, line, (start, match.end() + len(written))))
+    return shapes
+
+
+def makefile_shapes(source: bytes) -> list[Shape]:
+    root, _ = _parse(source, "make")
+    shapes = [
+        shape
+        for node, ancestors in _walk(root)
+        if node.type == "include_directive" and (shape := _make_import(node, ancestors)) is not None
+    ]
+    return sorted([*shapes, *_make_calls(source, root)], key=lambda s: (s.line, s.span or s.anchor or (0, 0)))
+
+
+def _make_reason(node: Any, ancestors: list[Any]) -> str:
+    """Why a Makefile `include` word heads no import, or UNSEEN."""
+    root = ancestors[0]
+    if node.type == "word" or root.text[node.end_byte - root.start_byte :][:1] == b":":
+        return "a name here: no file is included"
+    if not any(c.type == "list" for c in ancestors[-1].named_children):
+        return "no operand: no file is named"
+    return "UNSEEN"
+
+
+# ------------------------------------------------------------------------------------------------ html
+
+_HTML_LOADS = {"script": "src", "link": "href"}  # tag -> the attribute that names a file
+_HTML_SUFFIXES = (".html", ".htm", ".xhtml", ".cshtml", ".vue", ".svelte", ".astro", ".ejs")
+
+
+def _html_start_tag(node: Any, ancestors: list[Any]) -> bool:
+    """Whether a `tag_name` leaf opens a tag (an end tag names nothing)."""
+    return node.type == "tag_name" and ancestors[-1].type not in ("end_tag", "erroneous_end_tag")
+
+
+def _html_attributes(tag: Any) -> dict[str, tuple[str, str]]:
+    """lower-cased attribute name -> (its value, how the value is quoted), the first spelling winning."""
+    found: dict[str, tuple[str, str]] = {}
+    for attr in tag.named_children:
+        if attr.type != "attribute":
+            continue
+        name = _text(attr.named_children[0]).lower()
+        value, quoting = "", ""
+        if len(attr.named_children) > 1:
+            node = attr.named_children[-1]
+            value, quoting = _text(node), "unquoted"
+            if node.type == "quoted_attribute_value":
+                quoting = "single-quoted" if value.startswith("'") else ""
+                value = value[1:-1]
+        found.setdefault(name, (value, quoting))
+    return found
+
+
+def _html_kind(url: str) -> str:
+    """How a URL is spelled: the engine draws edges only for the forms that name a file of the repo."""
+    url = url.strip()
+    if any(mark in url for mark in ("{{", "{%", "<%", "<?", "${")) or url.startswith("@"):
+        return "template"
+    if url.startswith("//"):
+        return "protocol-relative"
+    if re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", url):
+        return "scheme"
+    if url.startswith("#"):
+        return "fragment-only"
+    if url.startswith("~/"):
+        return "app-rooted"
+    if url.startswith("/"):
+        return "rooted"
+    if url.split("#")[0].split("?")[0].endswith("/"):
+        return "directory"
+    if url.startswith("./"):
+        return "dot"
+    if url.startswith("../"):
+        return "parent"
+    return "relative"
+
+
+def html_shapes(source: bytes) -> list[Shape]:
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "html")
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        if node.child_count or not ancestors or not _html_start_tag(node, ancestors):
+            continue
+        head = _text(node).lower()
+        if head not in _HTML_LOADS:
+            continue
+        tag = ancestors[-1]
+        attributes = _html_attributes(tag)
+        url, quoting = attributes.get(_HTML_LOADS[head], ("", ""))
+        if not url.strip():
+            continue
+        kind = _html_kind(url)
+        features = {kind}
+        if quoting:
+            features.add(quoting)
+        if kind in ("relative", "dot", "parent", "rooted", "app-rooted"):
+            if "?" in url or "#" in url:
+                features.add("query")
+            if "%" in url:
+                features.add("escaped")
+            if "\\" in url:
+                features.add("backslash")
+        if _text(node) != head:
+            features.add("uppercase")
+        if head == "link" and attributes.get("rel", ("", ""))[0].strip().lower() != "stylesheet":
+            features.add("other-rel")
+        if tag.start_point[0] != tag.end_point[0]:
+            features.add("multiline")
+        shapes.append(
+            Shape(_key("import", head, features), import_shape(url), tag.start_point[0] + 1, anchor=_span(tag))
+        )
+    return shapes
+
+
+def _html_reason(word: str, ancestors: list[Any]) -> str:
+    """Why an HTML `script` / `link` start tag names no file, or UNSEEN."""
+    url, _ = _html_attributes(ancestors[-1]).get(_HTML_LOADS[word], ("", ""))
+    if url.strip():
+        return "UNSEEN"
+    if word == "script":
+        return "a script with no `src`: inline code"
+    return "a link with no `href`: nothing is named"
+
+
+# ------------------------------------------------------------------------------------------------ css
+
+_CSS_LOADS = frozenset({"@import", "@use", "@forward"})
+_CSS_STATEMENTS = ("import_statement", "use_statement", "forward_statement", "postcss_statement")
+# read with the SCSS grammar, which also reads plain CSS and Less loads; it cannot read the indented `.sass` syntax
+_CSS_SUFFIXES = (".css", ".scss", ".less", ".pcss")
+
+
+# Sass `with (...)` configuration: the scss grammar turns the whole `@use` / `@forward` statement into an ERROR, so it
+# is blanked (same length, newlines kept) before the parse. One level of nested parentheses (a map value).
+_CSS_WITH = re.compile(rb"(?<![\w-])with\s*\([^()]*(?:\([^()]*\)[^()]*)*\)")
+
+
+def _css_source(source: bytes) -> bytes:
+    return _CSS_WITH.sub(lambda m: re.sub(rb"[^\n]", b" ", m.group()), source)
+
+
+def _css_targets(statement: Any) -> list[tuple[str, Any, bool]]:
+    """(target, its node, whether it is a `url()`) for each file the statement names, in source order."""
+    found: list[tuple[str, Any, bool]] = []
+    stack = list(reversed(statement.children))
+    while stack:
+        node = stack.pop()
+        url = node.type == "call_expression" and _text(node).lower().startswith("url(")
+        if not url and node.type != "string_value":
+            stack.extend(reversed(node.children))
+            continue
+        if found:  # a further target only directly after a comma: anything else is a condition or `with` value
+            between = statement.text[
+                found[-1][1].end_byte - statement.start_byte : node.start_byte - statement.start_byte
+            ]
+            if between.strip() != b",":
+                break
+        text = _text(node)[4:-1].strip() if url else _text(node)
+        if text[:1] in ("'", '"'):
+            text = text[1:-1]
+        found.append((text, node, url))
+    return found
+
+
+def _css_kind(target: str) -> str:
+    """How a load target is spelled."""
+    if "#{" in target or "@{" in target:
+        return "interpolated"
+    if target.startswith("sass:"):
+        return "builtin"
+    if target.startswith("//") or re.match(r"[A-Za-z][A-Za-z0-9+.-]+:", target):
+        return "external"
+    if target.startswith(("~", "@")):
+        return "package"
+    if target.startswith("/"):
+        return "rooted"
+    if target.startswith(("./", "../")):
+        return "dot"
+    return "path" if "/" in target else "bare"
+
+
+def css_shapes(source: bytes) -> list[Shape]:
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(_css_source(source), "scss")
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        if node.type not in _CSS_STATEMENTS or not node.children:
+            continue
+        keyword = _text(node.children[0])
+        head = keyword.lower()
+        if head not in _CSS_LOADS:
+            continue
+        targets = _css_targets(node)
+        if not targets:
+            continue
+        shared: set[str] = set()
+        if keyword != head:
+            shared.add("uppercase")
+        if any(a.type == "block" for a in ancestors):
+            shared.add("nested")
+        if len(targets) > 1:
+            shared.add("list")
+        if node.text[len(keyword) : targets[0][1].start_byte - node.start_byte].strip().startswith(b"("):
+            shared.add("options")
+        tail = source[targets[-1][1].end_byte : node.end_byte].decode("utf-8", "replace").split("(")[0]
+        rest = tail.strip(" \t\r\n;")
+        if rest and head == "@import":
+            shared.add("conditions")
+        elif rest:
+            shared.update(w for w in ("as", "with", "show", "hide") if re.search(rf"(?<![\w-]){w}(?![\w-])", rest))
+        target, _node, url = targets[0]  # one shape per statement (one keyword): a list keys by its first
+        kind = _css_kind(target)
+        features = shared | {kind}
+        if url:
+            features.add("url")
+        if kind in ("dot", "path", "bare", "rooted"):
+            if posixpath.splitext(target.split("?")[0])[1].lower() in (*_CSS_SUFFIXES, ".sass"):
+                features.add("ext")
+            if posixpath.basename(target).startswith("_"):
+                features.add("partial")
+        shapes.append(
+            Shape(_key("import", head, features), import_shape(target), node.start_point[0] + 1, anchor=_span(node))
+        )
+    return shapes
+
+
+def _css_reason(ancestors: list[Any]) -> str:
+    """Why a stylesheet load keyword heads no import, or UNSEEN."""
+    statement = ancestors[-1]
+    if statement.type == "ERROR":
+        return "the grammar did not parse the statement: no target is named"
+    if statement.type in _CSS_STATEMENTS and not _css_targets(statement):
+        return "a load rule with no string or `url()`: nothing is named"
+    return "UNSEEN"
+
+
 # ------------------------------------------------------------------------------------------------ cobol
 # Read from the source, not tree-sitter: the grammar turns `EXEC SQL INCLUDE` into an ERROR and loses what follows.
 
-_COB_LOADS = frozenset({"copy", "include"})  # `COPY` and `EXEC SQL INCLUDE`
+_COB_LOADS = frozenset({"copy", "include", "-inc"})  # `COPY`, `EXEC SQL INCLUDE`, `++INCLUDE` and `-INC`
+# #10726: the library-manager directives, and what may stand before each on its line: CA Panvalet's `++INCLUDE` in
+# column 1 or the code area, CA Librarian's `-INC` never with the `-` in column 7 (a continuation line)
+_COB_DIRECTIVES = {"++INCLUDE": "panvalet", "-INC": "librarian"}
+_COB_BEFORE_DIRECTIVE = {
+    "++INCLUDE": re.compile(rb"(?:.{6}[ \t])?[ \t]*"),
+    "-INC": re.compile(rb"(?:.{6} [ \t]*|.{0,6}\t[ \t]*)?"),
+}
+# written left of column 8, where fixed format otherwise reads a sequence number
+_COB_LEFT_DIRECTIVE = re.compile(rb"(?i)(?:[ \t]*\+\+include|-inc)(?=\s)")
+
+
+def _cob_directive(source: bytes, start: int, word: str) -> bool:
+    """Whether the upper-cased `word` at byte `start` stands where a library-manager directive does."""
+    if word not in _COB_DIRECTIVES:
+        return False
+    begin = source.rfind(b"\n", 0, start) + 1
+    return _COB_BEFORE_DIRECTIVE[word].fullmatch(source[begin:start]) is not None
+
+
 _COB_NOT_A_PARAGRAPH = frozenset({"UNTIL", "VARYING", "WITH", "TEST", "FOREVER"})  # what opens an inline PERFORM
 # a statement in the sequence area is only free format
 _COB_FREE = re.compile(
@@ -5285,7 +5669,7 @@ def _cob_tokens(source: bytes) -> list[_CobTok]:
         base, offset = offset, offset + len(line)
         body = line.rstrip(b"\r\n")
         first, last, indicator = 0, len(body), b" "
-        if not free:
+        if not free and not _COB_LEFT_DIRECTIVE.match(body):
             tab = body[:7].find(b"\t")
             if tab >= 0:
                 first = tab + 1
@@ -5438,6 +5822,11 @@ def cobol_shapes(source: bytes) -> list[Shape]:
                     features.add(_cob_word(tokens, j).lower())
             load("copy", name, features, start, tokens[i + 1].end)
             i += 1
+        elif _cob_directive(source, start, word):
+            name = _cob_name(tokens, i + 1)
+            if name is not None and source.count(b"\n", start, tokens[i + 1].start) == 0:
+                load(_COB_DIRECTIVES[word], name, set(), start, tokens[i + 1].end)
+                i += 1
         elif word == "EXEC":
             end = next((j for j in range(i + 1, len(tokens)) if _cob_word(tokens, j) == "END-EXEC"), len(tokens) - 1)
             system, verb = _cob_word(tokens, i + 1), _cob_word(tokens, i + 2)
@@ -5475,9 +5864,9 @@ def cobol_shapes(source: bytes) -> list[Shape]:
 
 
 def _cob_head_tokens(source: bytes) -> list[tuple[str, Any, list[Any]]]:
-    """Every COPY and INCLUDE word in the raw text, wherever it stands: independent of the reader above."""
+    """Every COPY, INCLUDE and -INC word in the raw text, wherever it stands: independent of the reader above."""
     found = []
-    for match in re.finditer(rb"(?i)(?<![\w$#@-])(copy|include)(?![\w$#@-])", source):
+    for match in re.finditer(rb"(?i)(?<![\w$#@-])(copy|include|-inc)(?![\w$#@-])", source):
         node = SimpleNamespace(start_byte=match.start(), end_byte=match.end(), source=source)
         found.append((match.group().decode().lower(), node, [SimpleNamespace(type="text")]))
     return found
@@ -5494,7 +5883,15 @@ def _cob_reason(node: Any) -> str:
         return "inside a literal"
     if len(before) >= 72 and _COB_FREE.search(source) is None:
         return "in the identification area, columns 73 and on"
-    if not any(t.start >= node.end_byte and t.kind in ("word", "lit") for t in _cob_tokens(source)):
+    word = source[node.start_byte : node.end_byte].upper()
+    directive = b"-INC" if word == b"-INC" else b"++INCLUDE" if before.endswith(b"++") else b""
+    end = len(source)
+    if directive:
+        if not _cob_directive(source, node.end_byte - len(directive), directive.decode()):
+            return "not where a library-manager directive stands"
+        line_end = source.find(b"\n", node.end_byte)
+        end = len(source) if line_end < 0 else line_end
+    if not any(node.end_byte <= t.start < end and t.kind in ("word", "lit") for t in _cob_tokens(source)):
         return "no operand: no member is named"
     return "UNSEEN"
 
@@ -5603,6 +6000,1251 @@ def _nim_reason(word: str, node: Any, ancestors: list[Any]) -> str:
     return "UNSEEN"
 
 
+# ------------------------------------------------------------------------------------------------ dockerfile
+
+# the engine's own file names (`exact_matches` of its dockerfile definition): an entry with no leading dot is a whole name
+_DKR_SUFFIXES = (
+    ".dockerfile",
+    ".containerfile",
+    "Dockerfile",
+    "Containerfile",
+    "Dockerfile.prod",
+    "Dockerfile.dev",
+    "Dockerfile.build",
+    "Dockerfile.test",
+    "Dockerfile.local",
+)
+_DKR_LOADS = frozenset({"FROM", "COPY", "ADD", "RUN"})  # the keyword leaf's type, whatever its case in the source
+
+
+def _dkr_features(node: Any, ancestors: list[Any]) -> set[str]:
+    features: set[str] = set()
+    if not _text(node.children[0]).isupper():
+        features.add("lower-case")
+    if b"\\\n" in node.text or b"\\\r\n" in node.text:
+        features.add("continuation")
+    if any(a.type == "onbuild_instruction" for a in ancestors):
+        features.add("in-onbuild")
+    return features
+
+
+def _dkr_reference(value: str, stages: set[str], features: set[str]) -> None:
+    """What `--from=` / `from=` names: an earlier stage, its index, or an image."""
+    if "$" in value:
+        features.add("variable")
+    elif value.isdigit():
+        features.add("index")
+    elif value.lower() in stages:
+        features.add("stage")
+    else:
+        features.add("image")
+
+
+def dockerfile_shapes(source: bytes) -> list[Shape]:
+    """`FROM`, `COPY --from=`, `RUN --mount=...from=` and the context files `COPY` / `ADD` read. Dockerfile has no calls."""
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "dockerfile")
+    shapes: list[Shape] = []
+    stages: set[str] = set()  # the `AS` names declared so far, in source order
+    for node, ancestors in sorted(_walk(root), key=lambda x: x[0].start_byte):
+        head, token, features = "", "", _dkr_features(node, ancestors) if node.child_count else set()
+        if node.type == "from_instruction":
+            spec = next((c for c in node.named_children if c.type == "image_spec"), None)
+            name = next((c for c in spec.named_children if c.type == "image_name"), None) if spec else None
+            if name is None:
+                continue
+            head, token = "from", _text(name)
+            if token == "scratch":
+                features.add("scratch")
+            elif token.lower() in stages:
+                features.add("stage")
+            if "$" in token:
+                features.add("variable")
+            elif "/" in token:
+                features.add("registry-path")
+            if any(c.type == "image_tag" for c in spec.named_children):
+                features.add("tag")
+            if any(c.type == "image_digest" for c in spec.named_children):
+                features.add("digest")
+            if any(c.type == "param" for c in node.named_children):
+                features.add("platform")
+            alias = next((c for c in node.named_children if c.type == "image_alias"), None)
+            if alias is not None:
+                features.add("named")
+                stages.add(_text(alias).lower())
+        elif node.type in ("copy_instruction", "add_instruction"):
+            params = [_text(c) for c in node.named_children if c.type == "param"]
+            given = next((p[len("--from=") :] for p in params if p.startswith("--from=")), None)
+            if given is not None:
+                head, token = "copy-from", given
+                _dkr_reference(given, stages, features)
+            else:
+                paths = [_text(c) for c in node.named_children if c.type == "path"]
+                if len(paths) < 2 or paths[0].startswith("<<"):  # an inline here-document: no file is read
+                    continue
+                head = "copy-context" if node.type == "copy_instruction" else "add-context"
+                token = paths[0].lstrip('["').rstrip('",]')
+                if paths[0].startswith("["):
+                    features.add("exec-form")
+                if "://" in token:
+                    features.add("url")
+                if "*" in token or "?" in token:
+                    features.add("wildcard")
+        elif node.type == "mount_param":
+            pairs = [_text(c) for c in node.named_children if c.type == "mount_param_param"]
+            given = next((p[len("from=") :] for p in pairs if p.startswith("from=")), None)
+            if given is None:
+                continue
+            instruction = ancestors[-1]
+            head, token, features = "run-mount-from", given, _dkr_features(instruction, ancestors[:-1])
+            _dkr_reference(given, stages, features)
+            node = instruction
+        else:
+            continue
+        line = node.start_point[0] + 1
+        shapes.append(Shape(_key("import", head, features), import_shape(token), line, anchor=_span(node)))
+    return shapes
+
+
+def _dkr_reason(word: str, ancestors: list[Any]) -> str:
+    """Why a Dockerfile keyword heads no import, or UNSEEN."""
+    parent = ancestors[-1]
+    if word == "RUN" and not any(n.type == "mount_param" and b"from=" in n.text for n, _ in _walk(parent)):
+        return "a RUN with no `--mount=...from=`: it reads no stage or image"
+    if word in ("COPY", "ADD") and any(c.type == "heredoc_block" for c in parent.named_children):
+        return "the source is an inline here-document: no file is read"
+    return "UNSEEN"
+
+
+# ------------------------------------------------------------------------------------------------ batch
+
+_BAT_SUFFIXES = (".bat", ".cmd", ".BAT", ".CMD")
+# text that is never run: `rem`, `::`, and the `echo` of one command segment (the segments are split first)
+_BAT_TEXT = re.compile(r"(?i)^(?:rem\b|::|echo\b)")
+_BAT_IF_FOR = re.compile(r"(?i)^(?:if|for)\b")
+_BAT_VERB = re.compile(r'(?i)(?<![\w.:%~\\/-])(call|start|cmd(?:\.exe)?[ \t]+/[ck])(?=[ \t"])')
+_BAT_SCRIPT = re.compile(r"(?i)\.(?:bat|cmd)$")
+_BAT_FOR_SET = re.compile(r"(?i)(\bin[ \t]*)\(([^()]*)\)(?=[ \t]*do\b)")  # a `for` set's parentheses hold no commands
+
+
+def _bat_segments(line: str) -> Iterator[tuple[str, bool, int]]:
+    """(command text, it follows `&` / `|`, parentheses closed or opened before it) for one line. A quoted or `^`
+    escaped operator is text, and so is a parenthesis inside an `echo` or a `rem`."""
+    start, depth, quoted, chained, i = 0, 0, False, False, 0
+    while i < len(line):
+        char = line[i]
+        if char == '"':
+            quoted = not quoted
+        elif quoted:
+            pass
+        elif char == "^":
+            i += 1
+        else:
+            text = _BAT_TEXT.match(line[start:i].lstrip(" \t@"))
+            opens = char == "(" and not text and (not line[start:i].strip(" \t@") or line[i - 1] in " \t")
+            if char in "&|" or opens or (char == ")" and not text):
+                if line[start:i].strip():
+                    yield line[start:i], chained, depth
+                    chained = False
+                depth += 1 if char == "(" else -1 if char == ")" else 0
+                chained = chained or char in "&|"
+                start = i + 1
+        i += 1
+    if line[start:].strip():
+        yield line[start:], chained, depth
+
+
+def _bat_script(token: str, features: set[str]) -> str:
+    """The file token of an invocation without its quotes and `%~dp0`, adding what its spelling says."""
+    if token.startswith('"'):
+        features.add("quoted")
+        token = token.strip('"')
+    if token.lower().startswith("%~dp0"):
+        features.add("script-dir")
+        token = token[len("%~dp0") :]
+    if "%" in token or "!" in token:
+        features.add("variable")
+    if "\\" in token or "/" in token:
+        features.add("path")
+    return token
+
+
+def batch_shapes(source: bytes) -> list[Shape]:
+    """`call :label` (a call), and a script run by name: `call x.bat`, `x.bat`, `start x.bat`, `cmd /c x.bat` (the file
+    dependency). `goto` is a transfer, not a call (docs/calls_out_rule_contract.md C4). Read line by line."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    shapes: list[Shape] = []
+    text = re.sub(r"\^\r?\n", "\x00", source.decode("utf-8", "replace"))  # a `^` continuation, kept countable
+    number, blocks, labelled = 1, 0, False
+    for raw in text.split("\n"):
+        line, here = raw.rstrip("\r").replace("\x00", " "), number
+        number += 1 + raw.count("\x00")
+        if line.lstrip(" \t@").startswith("::") or re.match(r"(?i)[ \t@]*rem\b", line):
+            continue
+        if re.match(r"[ \t]*:[A-Za-z_]", line):
+            labelled = True
+            continue
+        depth = blocks
+        line = _BAT_FOR_SET.sub(r"\1 \2 ", line)
+        for segment, chained, change in _bat_segments(line):
+            depth = max(blocks + change, 0)
+            command = segment.strip()
+            features: set[str] = set()
+            if command.startswith("@"):
+                features.add("at-prefix")
+                command = command.lstrip("@ \t")
+            clause = re.match(r"(?i)^(else|do)\b[ \t]*", command)
+            if clause:
+                features.add("in-if" if clause.group(1).lower() == "else" else "in-for")
+                command = command[clause.end() :]
+            if _BAT_TEXT.match(command):
+                continue
+            guard = _BAT_IF_FOR.match(command)
+            verb = _BAT_VERB.search(command) if guard else _BAT_VERB.match(command)
+            if guard:
+                features.add("in-" + guard.group(0).lower())
+                if verb and re.search(r"(?i)\b(?:echo|rem)\b", re.sub(r'"[^"]*"', "", command[: verb.start()])):
+                    continue  # `if x echo call :a` prints the words
+            if chained:
+                features.add("chained")
+            if depth:
+                features.add("in-block")
+            if "\x00" in raw:
+                features.add("continuation")
+            if verb is None:
+                bare = re.match(r'"[^"]*"|[^ \t"=<>]+', command)
+                if guard or bare is None or not _BAT_SCRIPT.search(bare.group(0).strip('"')):
+                    continue
+                token = _bat_script(bare.group(0), features)
+                shapes.append(Shape(_key("import", "run-script", features), import_shape(token), here))
+                continue
+            word = verb.group(1)
+            if word != word.lower():
+                features.add("upper-case")
+            rest = command[verb.end() :].strip()
+            if word.lower() != "call":  # `start` / `cmd /c` run a command line: only a named script is a file
+                found = re.search(r'(?i)(?:%~dp0)?[^ \t"]*\.(?:bat|cmd)(?=["\s]|$)', rest)
+                if found is None:
+                    continue
+                token = _bat_script(found.group(0), features)
+                head = "start-script" if word.lower() == "start" else "cmd-script"
+                shapes.append(Shape(_key("import", head, features), import_shape(token), here))
+                continue
+            target = re.match(r':?"[^"]*"|[^ \t<>]+', rest)
+            if target is None:
+                continue
+            if target.group(0).startswith(":"):
+                label = target.group(0)[1:]
+                if not label or label.lower() == "eof":
+                    continue
+                if "%" in label or "!" in label:
+                    features.add("variable")
+                if "." in label:
+                    features.add("dotted")
+                if "-" in label:
+                    features.add("hyphenated")
+                if not labelled:
+                    features.add("top-level")
+                if rest[target.end() :].strip():
+                    features.add("with-args")
+                shapes.append(Shape(_key("call", "label", features), shape_family(line, label), here))
+                continue
+            token = _bat_script(target.group(0), features)
+            name = token.replace("\\", "/").rsplit("/", 1)[-1]
+            suffix = _BAT_SCRIPT.search(name)
+            if suffix is None and "." in name and "variable" not in features:
+                continue  # `call mvn.exe`, `call x.vbs`: a program, no batch file
+            features.add(suffix.group(0)[1:].lower() if suffix else "no-extension")
+            shapes.append(Shape(_key("import", "call-script", features), import_shape(token), here))
+        opened = [c for _, _, c in _bat_segments(line + " x")]
+        blocks = max(blocks + (opened[-1] if opened else 0), 0)
+    return shapes
+
+
+# CLIST and Easytrieve have no grammar; both are read line by line. The engine's `.mac` is Easytrieve only on evidence
+# (#4975), so the miner leaves it out rather than count an assembler's `%` directives.
+_CLIST_SUFFIXES = (".clist", ".CLIST")
+_EZT_SUFFIXES = (".ezt", ".ezp", ".EZT", ".EZP")
+_CLIST_LABEL = re.compile(r"^[ \t]*[A-Za-z@#$_][\w@#$]*[ \t]*:[ \t]*")
+_CLIST_CLAUSE = re.compile(r"(?i)(?<![\w@#$&%])(THEN|ELSE|OTHERWISE|WHEN[ \t]*\([^()]*\))(?![\w@#$])")
+_CLIST_PERCENT = re.compile(r"(?<![\w@#$&%])%(&?[A-Za-z@#$_][\w@#$]*)")
+_CLIST_EXEC = re.compile(r"(?i)^(EXEC|EX)[ \t]+('[^']*'|[^ \t]+)")
+_CLIST_SYSCALL = re.compile(r"(?i)^SYSCALL[ \t]+([A-Za-z@#$_][\w@#$]*)")
+_CLIST_STR = re.compile(r"(?i)&STR\((?:[^()]|\([^()]*\))*\)")
+
+
+def _joined_lines(text: str, comments: bool) -> Iterator[tuple[int, str, bool]]:
+    """(first line number, logical line, it was continued): a trailing `+` or `-` joins the next line. With
+    `comments`, `/* ... */` is removed first; an unclosed one runs to the end of its line, and on through a
+    continuation."""
+    held, start, continued, in_comment = "", 0, False, False
+    for number, raw in enumerate(text.split("\n"), 1):
+        line = raw.rstrip()
+        mark = line[-1:] if line[-1:] in ("+", "-") else ""
+        body = line[: len(line) - len(mark)]
+        if comments:
+            if in_comment:
+                _, closed, body = body.partition("*/")
+                in_comment = not closed
+            body = re.sub(r"/\*.*?\*/", " ", body)
+            body, opened, _ = body.partition("/*")
+            in_comment = in_comment or (bool(opened) and bool(mark))
+        start = start or number
+        held += body
+        if mark:
+            continued = True
+            continue
+        yield start, held, continued
+        held, start, continued = "", 0, False
+    if held:
+        yield start, held, continued
+
+
+def clist_shapes(source: bytes) -> list[Shape]:
+    """`SYSCALL name` (a sub-procedure call), and another member run by name: `%name`, `EXEC` / `EX` (the file
+    dependency). `GOTO` is a transfer, not a call; `WRITE` text and quoted operands are text."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    shapes: list[Shape] = []
+    for here, line, continued in _joined_lines(source.decode("utf-8", "replace"), comments=True):
+        label = _CLIST_LABEL.match(line)
+        parts = _CLIST_CLAUSE.split(line[label.end() :] if label else line)
+        for index in range(0, len(parts), 2):
+            command = parts[index].strip()
+            clause = parts[index - 1].upper() if index else ""
+            features: set[str] = set()
+            if clause:
+                features.add("in-if" if clause in ("THEN", "ELSE") else "in-select")
+            if label and not clause:
+                features.add("labelled")
+            if continued:
+                features.add("continuation")
+            if re.match(r"(?i)(?:WRITE|WRITENR)(?![\w@#$])", command):
+                continue
+            verb = re.match(r"[A-Za-z]+", command)
+            if verb and verb.group(0) != verb.group(0).upper():
+                features.add("lower-case")
+            called = _CLIST_SYSCALL.match(command)
+            if called:
+                if command[called.end() :].strip():
+                    features.add("with-args")
+                shapes.append(Shape(_key("call", "syscall", features), shape_family(line, called.group(1)), here))
+                continue
+            run = _CLIST_EXEC.match(command)
+            if run:
+                token = run.group(2)
+                if token.startswith("'"):
+                    features.add("quoted")
+                    token = token.strip("'")
+                if "&" in token:
+                    features.add("variable")
+                if "(" in token:
+                    features.add("member")
+                if run.group(1).upper() == "EX":
+                    features.add("abbreviated")
+                shapes.append(Shape(_key("import", "exec", features), import_shape(token), here))
+                continue
+            code = _CLIST_STR.sub(" ", re.sub(r"'[^']*'", "''", command))
+            for found in _CLIST_PERCENT.finditer(code):
+                name = found.group(1)
+                extra = set(features)
+                if name.startswith("&"):
+                    extra.add("variable")
+                if found.start():
+                    extra.add("operand")  # `ISPEXEC SELECT CMD(%name)`: not at the head of its statement
+                else:
+                    if name != name.upper():
+                        extra.add("lower-case")
+                    if code[found.end() :].strip():
+                        extra.add("with-args")
+                shapes.append(Shape(_key("import", "run-member", extra), import_shape(name), here))
+    return shapes
+
+
+def easytrieve_shapes(source: bytes) -> list[Shape]:
+    """`PERFORM proc` and `CALL program` (calls), `%name` (a macro member, the file dependency). A line that opens with
+    `*` is a comment; a period ends a statement; `EXEC SQL` holds SQL, no Easytrieve call."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    shapes: list[Shape] = []
+    for here, line, continued in _joined_lines(source.decode("utf-8", "replace"), comments=False):
+        if line.lstrip().startswith("*"):
+            continue
+        code = re.sub(r"'[^']*'", "''", line)
+        for statement in re.split(r"\.(?=[ \t]|$)", code):
+            statement = statement.strip()
+            if re.match(r"(?i)SQL\b|EXEC[ \t]+SQL\b", statement):
+                break  # the rest of the line is SQL
+            for found in re.finditer(r"(?i)(?<![\w%-])(?:(PERFORM|CALL)[ \t]+|(%))([A-Za-z@#$][\w@#$-]*)", statement):
+                verb, percent, name = found.groups()
+                features: set[str] = {"continuation"} if continued else set()
+                if (verb or name) != (verb or name).upper():
+                    features.add("lower-case")
+                rest = statement[found.end() :].strip()
+                if percent:
+                    if rest:
+                        features.add("with-args")
+                    shapes.append(Shape(_key("import", "macro", features), import_shape(name), here))
+                    continue
+                if verb.upper() == "CALL" and re.match(r"(?i)USING\b", rest):
+                    features.add("using")
+                if "-" in name:
+                    features.add("hyphenated")
+                shapes.append(Shape(_key("call", verb.lower(), features), shape_family(line, name), here))
+    return shapes
+
+
+# Assembly: a statement is read from the start of its line (after an optional `label:`), so a comment or a string
+# that merely mentions a mnemonic is never one, whatever the dialect's comment character is.
+_ASM_SUFFIXES = (".asm", ".s", ".S", ".inc", ".nasm", ".s64", ".masm", ".arm", ".a51")
+_ASM_SKIP = re.compile(r'("(?:\\.|[^"\\\n])*")|/\*.*?\*/|(?://|;)[^\n]*', re.S)
+_ASM_LABEL = r"^[ \t]*(?:[\w.$@?]+:[ \t]*)?"
+_ASM_INCLUDE = re.compile(
+    _ASM_LABEL + r"(?P<verb>#[ \t]*include|%include|\.include|\.incbin|(?i:includelib|include|incbin))"
+    r"(?![\w.])[ \t]*(?P<token>\"[^\"]*\"|'[^']*'|<[^>]*>|[\w$./\\-]+(?=[ \t]*(?:$|[;#@])))"
+)
+_ASM_INCLUDE_HEADS = {
+    "#include": "hash-include",
+    "%include": "percent-include",
+    ".include": "dot-include",
+    ".incbin": "incbin",
+    "incbin": "incbin",
+    "include": "include",
+    "includelib": "includelib",
+}
+# `bls`, `blt`, `ble`, `blo` are conditional branches (b + condition), so only the four-letter forms of those are `bl`.
+_ASM_ARM_CONDITIONS = "eq ne cs hs cc lo mi pl vs vc hi ls ge lt gt le al".split()
+_ASM_CALL = re.compile(
+    _ASM_LABEL + r"(?:(?P<x86>call)(?P<width>[lqw])?"
+    r"|(?P<cond>bl(?:" + "|".join(_ASM_ARM_CONDITIONS) + r"))"
+    r"|(?P<verb>blraaz|blrabz|blraa|blrab|blx|blr|bl|jalr|jal|bal|jsr|bsr|rcall|tail)(?P<size>\.[bwls])?)"
+    r"[ \t]+(?P<operand>[^ \t\n][^\n]*)",
+    re.I,
+)
+_ASM_Z80_CONDITION = re.compile(r"(?i)^(?:nz|z|nc|c|po|pe|p|m)[ \t]*,[ \t]*")
+_ASM_SIZE_WORD = re.compile(r"(?i)^(?:(?:near|far|short|word|dword|qword|ptr)[ \t]+)+")
+_ASM_REGISTER = re.compile(
+    r"(?i)^%?(?:[er]?(?:ax|bx|cx|dx|si|di|bp|sp)|r\d{1,2}[dwb]?|[xw]\d{1,2}|lr|ip|ra|t\d|\$\w+)$"
+)
+
+
+def assembly_shapes(source: bytes) -> list[Shape]:
+    """The call instructions (`call`, `bl`, `jal`, `jsr`, ...) and the include directives of the common dialects.
+    A jump is a transfer, not a call (docs/calls_out_rule_contract.md C4)."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    text = _ASM_SKIP.sub(lambda m: m.group(1) or "\n" * m.group(0).count("\n") or " ", decode_bytes(source))
+    shapes: list[Shape] = []
+    for here, line in enumerate(text.split("\n"), 1):
+        line = line.rstrip()
+        found = _ASM_INCLUDE.match(line)
+        if found:
+            verb = re.sub(r"[ \t]", "", found.group("verb").lower())
+            token = found.group("token")
+            features = {"angle"} if token[0] == "<" else set() if token[0] in "\"'" else {"unquoted"}
+            head = _ASM_INCLUDE_HEADS[verb]
+            shapes.append(Shape(_key("import", head, features), import_shape(token), here))
+            continue
+        found = _ASM_CALL.match(line)
+        if not found:
+            continue
+        operand = re.split(r"[ \t]*(?:#(?![\w(-])|@[ \t]|![ \t]|\|)", found.group("operand"))[0].strip()
+        verb = (found.group("x86") or found.group("cond") or found.group("verb")).lower()
+        features = set()
+        if found.group("width") or found.group("size"):
+            features.add("suffix")
+        if found.group("cond"):
+            verb, features = "bl", features | {"conditional"}
+        condition = _ASM_Z80_CONDITION.match(operand)
+        if verb == "call" and condition:
+            features.add("conditional")
+            operand = operand[condition.end() :]
+        sized = _ASM_SIZE_WORD.match(operand)
+        if sized:
+            features.add("sized")
+            operand = operand[sized.end() :]
+        # `bsr eax, ecx` is x86's bit scan; a call names one target. `jal ra, f` names its link register first.
+        if "," in operand and "(" not in operand and "[" not in operand:
+            first, _, rest = operand.partition(",")
+            if verb not in ("jal", "jalr", "bal") or not _ASM_REGISTER.match(first.strip()):
+                continue
+            features.add("link-register")
+            operand = rest.strip()
+        if not operand:
+            continue
+        callee = re.search(r"[A-Za-z_.][\w.$]*|\d+[fb]\b", operand.lstrip("*%"))
+        if operand[0] in "*([" or "(%" in operand or _ASM_REGISTER.match(operand) or verb.startswith(("blr", "jalr")):
+            features.add("memory" if "[" in operand or "(" in operand else "indirect")
+        elif re.match(r"\d+[fb]$|\.", operand):
+            features.add("local-label")
+        elif re.search(r"(?i)@plt\b|\(plt\)", operand):
+            features.add("plt")
+        elif re.match(r"[A-Za-z_]\w*\(", operand):
+            features.add("wrapped")  # `call CNAME(memcpy)`: a preprocessor macro spells the symbol
+            callee = re.search(r"(?<=\()[\w.$]+", operand) or callee
+        name = callee.group(0) if callee else operand
+        shapes.append(Shape(_key("call", verb, features), shape_family(line, name), here))
+    return shapes
+
+
+# The Apollo Guidance Computer: column 1 is the label, `#` opens a comment.
+_AGC_TARGET_WORDS = frozenset({"CADR", "2CADR", "FCADR", "2FCADR", "2BCADR", "GENADR", "ADRES"})
+_AGC_INCLUDE = re.compile(r"^\$([\w+\-./]+\.agc)\b")
+
+
+def agc_shapes(source: bytes) -> list[Shape]:
+    """`TC` / `TCR`, interpretive `CALL` / `STCALL`, the address word after a dispatch helper (`TC BANKCALL` /
+    `CADR X`), and `$FILE.agc`. `TCF`, `BZF` and `GOTO` are transfers; `TC Q` returns; `TC +2` is an offset."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    from gitgalaxy.standards.language_standards import agc_syntax
+
+    lines = decode_bytes(source).split("\n")
+    code: list[tuple[int, str, bool, list[str]]] = []  # (line number, text, labelled, tokens after the label)
+    shapes: list[Shape] = []
+    for here, raw in enumerate(lines, 1):
+        line = raw.split("#", 1)[0].rstrip()
+        included = _AGC_INCLUDE.match(line)
+        if included:
+            shapes.append(Shape(_key("import", "dollar-include", set()), import_shape(included.group(1)), here))
+            continue
+        tokens = line.split()
+        if not tokens:
+            continue
+        labelled = line[0] not in " \t"
+        tokens = tokens[1:] if labelled else tokens
+        if len(tokens) > 1 and re.match(r"[+-]\d+$", tokens[0]):
+            labelled, tokens = True, tokens[1:]  # ` +2  TC X`: a location offset in the label field
+        code.append((here, line, labelled, tokens))
+
+    def names(token: str) -> bool:
+        return token not in agc_syntax.RETURN_REGISTERS and not re.match(r"[+-]?\d+D?$", token)
+
+    def call(head: str, features: set[str], index: int, name: str) -> None:
+        here, line = code[index][0], code[index][1]
+        shapes.append(Shape(_key("call", head, features), shape_family(line, name), here))
+
+    for index, (_here, _line, labelled, tokens) in enumerate(code):
+        if not tokens:
+            continue
+        features = {"labelled"} if labelled else set()
+        op = tokens[0]
+        if op in ("TC", "TCR") and len(tokens) > 1 and names(tokens[1]):
+            if len(tokens) > 2 and re.match(r"[+-]\d+D?$", tokens[2]):
+                features.add("offset")
+            call(op.lower(), features, index, tokens[1])
+            if tokens[1] not in agc_syntax.DISPATCH_HELPERS:
+                continue
+            after = index + 1
+            while after < len(code) and code[after][3][:1] in (["EBANK="], ["SBANK="]):
+                after += 1
+            if after < len(code):
+                word = code[after][3]
+                if len(word) > 1 and word[0] in _AGC_TARGET_WORDS and names(word[1]):
+                    call("dispatch", {word[0].lower()}, after, word[1])
+        elif op == "STCALL" and index + 1 < len(code):
+            target = code[index + 1][3]
+            if len(target) == 1 and names(target[0]):
+                call("stcall", features, index + 1, target[0])
+        elif "CALL" in tokens[:2]:
+            # an interpretive pair (`DLOAD CALL`) takes its operands in order on the lines below
+            owed = len(agc_syntax.interpretive_operands(op) or ()) if tokens.index("CALL") else 0
+            after = index + 1 + owed
+            if after < len(code) and len(code[after][3]) == 1 and names(code[after][3][0]):
+                call("interpretive-call", features | ({"paired"} if owed else set()), after, code[after][3][0])
+    return sorted(shapes, key=lambda s: s.line)
+
+
+# Yacc and Lex: C inside braces and the prologue / epilogue; the grammar and the patterns are not calls.
+_YACC_SUFFIXES = (".y", ".yy", ".ypp", ".l", ".ll", ".lpp")
+_YACC_TOKEN = re.compile(r"""(/\*.*?\*/|//[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])+')|\\.""", re.S)
+_YACC_INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*(?:"([^"\n]+)"|<([^>\n]+)>)', re.M)
+_YACC_CALL = re.compile(
+    r"(?:(?P<member>->|\.)[ \t]*)?(?<![\w$@])(?P<name>[A-Za-z_]\w*)[ \t]*\(|(?P<brace>(?<!%)[{}])|^%%", re.M
+)
+_C_NOT_CALLS = frozenset("if for while switch return sizeof do else case defined typeof alignof __attribute__".split())
+
+
+def yacc_shapes(source: bytes) -> list[Shape]:
+    """`#include`, and the C calls written in actions, the `%{ %}` prologue and the epilogue (inside braces)."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    def blank(match: re.Match) -> str:
+        return "\n" * match.group(0).count("\n") or " "
+
+    text = decode_bytes(source).replace("\r", "")
+    kept = _YACC_TOKEN.sub(lambda m: blank(m) if m.group(1) else m.group(0), text)
+    shapes: list[Shape] = []
+    for found in _YACC_INCLUDE.finditer(kept):
+        features = {"angle"} if found.group(2) else set()
+        here = kept.count("\n", 0, found.start()) + 1
+        shapes.append(Shape(_key("import", "include", features), import_shape(found.group(1) or found.group(2)), here))
+    code = _YACC_TOKEN.sub(blank, text)
+    code = re.sub(r"^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", blank, code, flags=re.M)
+    lines = text.split("\n")
+    depth, section, counted, here = 0, 0, 0, 1
+    for found in _YACC_CALL.finditer(code):
+        here += code.count("\n", counted, found.start())
+        counted = found.start()
+        if found.group("brace"):
+            depth = max(depth + (1 if found.group("brace") == "{" else -1), 0)
+        elif found.group("name") is None:
+            section, depth = section + 1, 0
+        elif depth and found.group("name") not in _C_NOT_CALLS:
+            where = ("prologue", "action", "epilogue")[min(section, 2)]
+            features = {"member"} if found.group("member") else set()
+            shapes.append(
+                Shape(_key("call", where, features), shape_family(lines[here - 1], found.group("name")), here)
+            )
+    return sorted(shapes, key=lambda s: s.line)
+
+
+# YAML and Markdown (#10127). Neither calls anything; both name other files. Read lexically, so the keys do not move
+# with a grammar, and a comment, block scalar, fence or code span is blanked before anything is read.
+_YAML_COMMENT = re.compile(r"""("(?:\\.|[^"\\])*"|'(?:''|[^'])*')|(?:(?<=\s)|^)#.*""")
+_YAML_LINE = re.compile(
+    r"^(?P<lead>[ \t]*(?:-[ \t]+)*)(?:(?P<key>[A-Za-z_][\w.-]*)[ \t]*:(?=\s|$))?[ \t]*(?P<value>.*)$"
+)
+_YAML_BLOCK = re.compile(r"(?:^|[:\-])[ \t]*[|>][0-9+-]*$")
+_YAML_VALUE_KEYS = frozenset({"uses", "image"})
+_YAML_TASK_KEYS = frozenset({"include_tasks", "import_tasks", "import_playbook", "include_vars"})
+_YAML_INCLUDE_KEYS = frozenset({"local", "file", "template", "remote", "component"})  # GitLab `include:` entries
+
+
+def _yaml_lines(source: bytes) -> list[tuple[int, int, str, str]]:
+    """(line number, column, key, value) for each line that holds YAML: no comments, no block scalar bodies."""
+    rows: list[tuple[int, int, str, str]] = []
+    block = None
+    for number, raw in enumerate(decode_bytes(source).replace("\r", "").split("\n"), 1):
+        if block is not None:
+            if not raw.strip() or len(raw) - len(raw.lstrip(" ")) > block:
+                continue
+            block = None
+        line = _YAML_COMMENT.sub(lambda m: m.group(1) or "", raw).rstrip()
+        found = _YAML_LINE.match(line)
+        if not line.strip() or found is None:
+            continue
+        lead = found.group("lead")
+        if _YAML_BLOCK.search(line):
+            block = len(lead) if found.group("key") else len(lead) - len(lead.lstrip(" "))
+        rows.append((number, len(lead), found.group("key") or "", found.group("value")))
+    return rows
+
+
+def yaml_shapes(source: bytes) -> list[Shape]:
+    """What a YAML file pulls in: `uses:` and `image:`, GitLab's top-level `include:`, Ansible's task and playbook
+    includes, and compose's `extends.file`."""
+    from import_graph_accuracy import import_shape
+
+    rows = _yaml_lines(source)
+    shapes: list[Shape] = []
+
+    def add(number: int, head: str, value: str, features: set[str]) -> None:
+        token = value.strip()
+        if token[:1] in "\"'":
+            features = features | {"quoted"}
+            token = token[1:].split(token[:1], 1)[0]
+        if not token or token[0] in "|>&*{[" or token.startswith("${{"):
+            return
+        if token.startswith("./"):
+            features = features | {"local"}
+        elif token.startswith("docker://"):
+            features = features | {"docker"}
+        shapes.append(Shape(_key("import", head, features), import_shape(token), number))
+
+    def values(number: int, head: str, value: str, features: set[str]) -> None:
+        flow = value.strip()
+        if flow.startswith("[") and flow.endswith("]"):
+            for item in flow[1:-1].split(","):
+                add(number, head, item, features | {"flow-list"})
+        else:
+            add(number, head, value, features)
+
+    for at, (number, column, key, value) in enumerate(rows):
+        name = key.rsplit(".", 1)[-1]  # `ansible.builtin.include_tasks`
+        children = []
+        for row in rows[at + 1 :]:
+            # a sequence under a key may sit at the key's own column
+            if row[1] < column or (row[1] == column and not (column == 0 and key == "include" and not row[2])):
+                break
+            children.append(row)
+        if name in _YAML_VALUE_KEYS:
+            if value:
+                values(number, name, value, set())
+            elif children and not children[0][2]:
+                add(children[0][0], name, children[0][3], {"next-line"})
+            elif name == "image":
+                for child in children:
+                    if child[2] == "name":
+                        add(child[0], name, child[3], {"mapping"})
+        elif name in _YAML_TASK_KEYS or (key == "include" and column and value.endswith((".yml", ".yaml"))):
+            head = name.replace("_", "-")
+            if value:
+                values(number, head, value.split(" ", 1)[0] if value[:1] not in "\"'[" else value, set())
+            for child in children:
+                if child[2] == "file" and not value:
+                    add(child[0], head, child[3], {"mapping"})
+        elif key == "include" and column == 0:
+            if value:
+                values(number, "include", value, set())
+            for child in children:
+                if not child[2]:
+                    values(child[0], "include", child[3], {"list"})
+                elif child[2] in _YAML_INCLUDE_KEYS:
+                    values(child[0], "include", child[3], {child[2] + "-key"})
+        elif key == "extends":
+            for child in children:
+                if child[2] == "file":
+                    add(child[0], "extends", child[3], {"mapping"})
+    return sorted(shapes, key=lambda s: s.line)
+
+
+_MD_FENCE = re.compile(r"^(?:[ \t]{0,3}>[ \t]?)*[ \t]*(`{3,}|~{3,})")
+_MD_HIDDEN = re.compile(r"<!--.*?(?:-->|\Z)|(?<!`)(`+)(?!`)[^\n]*?(?<!`)\1(?!`)", re.S)
+_MD_LINK = re.compile(
+    r"(?=(?:(?P<image>!\[)|(?<!!)\[)(?:[^\[\]\n]|\[[^\[\]\n]*\])*\]\([ \t]*"
+    r"(?P<target><[^<>\n]*>|[^()\s<>]+)(?P<title>[ \t]+(?:\"[^\"\n]*\"|'[^'\n]*'))?[ \t]*\))"
+)
+_MD_REFERENCE = re.compile(r"^ {0,3}\[(?!\^)[^\[\]\n]+\]:[ \t]*(?P<target><[^<>\n]*>|\S+)", re.M)
+_MD_WIKI = re.compile(r"\[\[(?P<target>[^\[\]|\n]+)(?P<alias>\|[^\[\]\n]*)?\]\](?!\()")
+_MD_HTML = re.compile(r"<[A-Za-z][^<>]*?\s(?P<attr>href|src)[ \t]*=[ \t]*([\"'])(?P<target>[^\"'<>\n]+)\2", re.I)
+_MD_ASCIIDOC = re.compile(r"^include::(?P<target>[^\[\n]+)\[", re.M)
+_MD_MDX = re.compile(r"^import[ \t]+(?:[\w*{}, \t]+[ \t]from[ \t]+)?([\"'])(?P<target>[^\"'\n]+)\1;?[ \t]*$", re.M)
+_MD_URL = re.compile(r"^(?:[A-Za-z][A-Za-z0-9+.-]*:|//|#)")
+
+
+def _md_source(source: bytes) -> str:
+    """The text with fenced blocks, HTML comments and code spans blanked."""
+    fence = ""
+    lines = []
+    for line in decode_bytes(source).replace("\r", "").split("\n"):
+        found = _MD_FENCE.match(line)
+        if fence:
+            if found and found.group(1).startswith(fence) and not line[found.end() :].strip():
+                fence = ""
+            line = ""
+        elif found:
+            fence, line = found.group(1), ""
+        lines.append(line)
+    return _MD_HIDDEN.sub(_blanked, "\n".join(lines))
+
+
+def markdown_shapes(source: bytes) -> list[Shape]:
+    """Links, images, reference definitions, wikilinks, HTML `href` / `src`, AsciiDoc includes and MDX imports that
+    name a file. A URL or a bare `#anchor` names none."""
+    from import_graph_accuracy import import_shape
+
+    text = _md_source(source)
+    found: list[tuple[int, str, str, set[str]]] = []
+    for link in _MD_LINK.finditer(text):
+        features = {"titled"} if link.group("title") else set()
+        found.append((link.start(), "image" if link.group("image") else "link", link.group("target"), features))
+    for pattern, head in ((_MD_REFERENCE, "reference"), (_MD_ASCIIDOC, "asciidoc-include"), (_MD_MDX, "mdx-import")):
+        found += [(m.start(), head, m.group("target"), set()) for m in pattern.finditer(text)]
+    for m in _MD_HTML.finditer(text):
+        found.append((m.start(), "html-" + m.group("attr").lower(), m.group("target"), set()))
+    for m in _MD_WIKI.finditer(text):
+        found.append((m.start(), "wikilink", m.group("target"), {"alias"} if m.group("alias") else set()))
+    shapes: list[Shape] = []
+    for offset, head, target, features in sorted(found, key=lambda f: f[0]):
+        if target.startswith("<"):
+            target, features = target[1:-1], features | {"angle"}
+        if _MD_URL.match(target):
+            continue
+        if "#" in target:
+            target, features = target.split("#", 1)[0], features | {"fragment"}
+        line = text.count("\n", 0, offset) + 1
+        shapes.append(Shape(_key("import", head, features), import_shape(target), line))
+    return shapes
+
+
+# ACS, ZScript and M4 (the pack has no grammar for any of them). ACS and ZScript share C's comments and literals.
+_CURLY_TOKEN = re.compile(r"""(/\*.*?\*/|//[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')""", re.S)
+_CURLY_INCLUDE = re.compile(r'^[ \t]*#[ \t]*(?P<verb>include|import)[ \t]+(?P<token>"[^"\n]+")', re.M | re.I)
+
+
+def _blanked(match: re.Match) -> str:
+    """A comment or literal as blanks of the same length, so offsets and line numbers hold."""
+    return re.sub(r"[^\n]", " ", match.group(0))
+
+
+def _curly_source(source: bytes) -> tuple[str, str, list[Shape]]:
+    """The text without comments, the same text without literals either, and its `#include` / `#import` shapes."""
+    from import_graph_accuracy import import_shape
+
+    text = decode_bytes(source).replace("\r", "")
+    kept = _CURLY_TOKEN.sub(lambda m: _blanked(m) if m.group(1) else m.group(0), text)
+    shapes = [
+        Shape(
+            _key("import", found.group("verb").lower(), set()),
+            import_shape(found.group("token")),
+            kept.count("\n", 0, found.start()) + 1,
+        )
+        for found in _CURLY_INCLUDE.finditer(kept)
+    ]
+    return text, _CURLY_TOKEN.sub(_blanked, text), shapes
+
+
+_ACS_CALL = re.compile(
+    r"(?P<brace>[{}])|(?P<header>(?<![\w])(?:script|function)(?![\w]))|(?<![\w])(?P<name>[A-Za-z_]\w*)[ \t]*\(", re.I
+)
+_ACS_NOT_CALLS = frozenset("if while until for switch return script function".split())
+_ACS_SCRIPT_RUN = re.compile(r"(?i)acs_(?:named)?(?:locked)?(?:execute|suspend|terminate)\w*$")
+
+
+def acs_shapes(source: bytes) -> list[Shape]:
+    """`#include` / `#import`, and the calls inside `script` and `function` bodies. The `ACS_Execute` family runs a
+    script by number or name, so it has its own key."""
+    from call_graph_resolution import shape_family
+
+    text, code, shapes = _curly_source(source)
+    lines = text.split("\n")
+    depth, unit, pending, counted, here = 0, "", "", 0, 1
+    for found in _ACS_CALL.finditer(code):
+        here += code.count("\n", counted, found.start())
+        counted = found.start()
+        if found.group("brace"):
+            if found.group("brace") == "{":
+                unit = unit or pending
+                depth += 1
+            else:
+                depth = max(depth - 1, 0)
+                unit = unit if depth else ""
+                pending = pending if depth else ""
+        elif found.group("header"):
+            if not depth:
+                pending = found.group("header").lower()
+        elif depth and found.group("name").lower() not in _ACS_NOT_CALLS:
+            name = found.group("name")
+            head = "script-run" if _ACS_SCRIPT_RUN.match(name) else "function"
+            features = {f"in-{unit}"} if unit else set()
+            shapes.append(Shape(_key("call", head, features), shape_family(lines[here - 1], name), here))
+    return sorted(shapes, key=lambda s: s.line)
+
+
+_ZS_CALL = re.compile(
+    r"(?P<brace>[{}])|(?P<states>(?<![\w.])states(?![\w]))"
+    r"|(?:(?P<receiver>[A-Za-z_]\w*|\)|\])[ \t]*(?P<dot>\.)[ \t]*)?(?<![\w])(?P<name>[A-Za-z_]\w*)[ \t]*\(",
+    re.I,
+)
+# A state line: sprite, frames, duration, flags, then the action: `PISG A 4 Bright A_FirePistol;`
+_ZS_STATE_ACTION = re.compile(
+    r"^[ \t]*(?:[A-Za-z_][\w.]*:[ \t]*)?(?:\"[^\"\n]{4}\"|[A-Z0-9_#\-]{4})[ \t]+(?:\"[^\"\n]*\"|[A-Z\[\]\\^#]+)[ \t]+"
+    r"(?:-?\d+|random[ \t]*\([^)\n]*\))[ \t]+"
+    r"(?:(?:bright|fast|slow|nodelay|canraise|(?:light|offset)[ \t]*\([^)\n]*\))[ \t]+)*"
+    r"(?P<action>[A-Za-z_]\w*)(?P<paren>[ \t]*\()?",
+    re.M | re.I,
+)
+_ZS_NOT_CALLS = frozenset("if while until for foreach switch return new states light offset random".split())
+# `void Name(`, `override int Name(`, `Array<int> Name(`: a type before the name makes it a declaration.
+_ZS_DECLARATION = re.compile(
+    r"(?:^|[{};])[ \t]*(?:(?!(?:return|else|case|do)\b)[A-Za-z_][\w.]*(?:\([^()\n]*\))?(?:<[^;(){}\n]*>)?"
+    r"(?:[ \t]*,[ \t]*|[ \t]+))+$",
+    re.I,
+)
+
+
+def zscript_shapes(source: bytes) -> list[Shape]:
+    """`#include`, the calls inside class bodies, and the action a state line runs (with or without parentheses).
+    ZScript names are case-insensitive."""
+    from call_graph_resolution import shape_family
+
+    text, code, shapes = _curly_source(source)
+    lines = text.split("\n")
+    actions = {
+        m.start("action"): m
+        for m in _ZS_STATE_ACTION.finditer(text)
+        if m.group("action").lower() not in ("loop", "stop", "wait", "fail", "goto")
+        and code[m.start("action")] != " "  # not in a comment
+    }
+    depth, states_depth, states_next, counted, here = 0, 0, False, 0, 1
+    found_calls: list[tuple[int, str, set[str], str]] = []  # (offset, head, features, name)
+    for found in _ZS_CALL.finditer(code):
+        if found.group("brace"):
+            if found.group("brace") == "{":
+                depth += 1
+                if states_next:
+                    states_depth, states_next = depth, False
+            else:
+                states_depth = 0 if depth == states_depth else states_depth
+                depth = max(depth - 1, 0)
+            continue
+        if found.group("states"):
+            states_next = True
+            continue
+        name, at = found.group("name"), found.start("name")
+        if not depth or at in actions or name.lower() in _ZS_NOT_CALLS:
+            continue
+        receiver = (found.group("receiver") or "").lower()
+        if not found.group("dot") and _ZS_DECLARATION.search(code[code.rfind("\n", 0, at) + 1 : at]):
+            continue
+        if not found.group("dot"):
+            head = "plain"
+        elif receiver in ("self", "invoker", "super"):
+            head = "super" if receiver == "super" else "self"
+        else:
+            head = "chained" if receiver in (")", "]") else "member"
+        found_calls.append((at, head, {"in-state"} if states_depth else set(), name))
+    for at, match in actions.items():
+        found_calls.append((at, "state-action", {"parenthesized"} if match.group("paren") else set(), match["action"]))
+    for at, head, features, name in sorted(found_calls):
+        here += code.count("\n", counted, at)
+        counted = at
+        shapes.append(Shape(_key("call", head, features), shape_family(lines[here - 1], name), here))
+    return sorted(shapes, key=lambda s: s.line)
+
+
+# M4: `dnl` and `#` comment to the end of the line; `[...]` and `` `...' `` quote.
+_M4_COMMENT = re.compile(r"(?<![\w$])(?:dnl\b|#)[^\n]*")
+_M4_INCLUDE = re.compile(
+    r"(?<![\w$])(?P<verb>(?:m4_)?s?include)\([ \t]*(?P<quote>[\[`]*)(?P<token>[^\s\]`'\")]+)['\]]*[ \t]*\)"
+)
+_M4_DEFINERS = r"(?:m4_)?(?:push)?define|AC_DEFUN(?:_ONCE)?|AU_DEFUN|m4_defun"
+_M4_DEFINITION = re.compile(r"(?<![\w$])(?:" + _M4_DEFINERS + r")\([ \t]*[\[`]*([A-Za-z_]\w*)")
+_M4_NOT_CALLS = re.compile(
+    r"(?:" + _M4_DEFINERS + r"|(?:m4_)?(?:popdef|undefine|ifelse|ifdef|if|case|cond|s?include)|dnl)$"
+)
+_M4_CALL = re.compile(r"(?<![\w$])(?P<name>[A-Za-z_]\w*)\(")
+_M4_DISPATCH = {"AC_REQUIRE": "require", "m4_require": "require", "indir": "indirect", "m4_indir": "indirect"}
+
+
+def m4_shapes(source: bytes) -> list[Shape]:
+    """The include macros, `name(...)` macro calls, `AC_REQUIRE` / `indir` dispatch by name, and a macro this file
+    defines invoked without parentheses (any other bare word is output text)."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    text = decode_bytes(source).replace("\r", "")
+    code = _M4_COMMENT.sub(_blanked, text)
+    lines = text.split("\n")
+    found_shapes: list[tuple[int, str, str, set[str], str]] = []  # (offset, kind, head, features, name or token)
+    for found in _M4_INCLUDE.finditer(code):
+        quote = found.group("quote")
+        features = {"bracket"} if quote.startswith("[") else {"backtick"} if quote else {"unquoted"}
+        if code[code.rfind("\n", 0, found.start()) + 1 : found.start()].strip():
+            features.add("mid-line")
+        found_shapes.append((found.start(), "import", found.group("verb"), features, found.group("token")))
+    for found in _M4_CALL.finditer(code):
+        name = found.group("name")
+        if name in _M4_DISPATCH:
+            target = re.compile(r"[ \t]*[\[`]*([A-Za-z_]\w*)['\]]*[ \t]*[,)]").match(code, found.end())
+            if target:
+                found_shapes.append((found.start(), "call", _M4_DISPATCH[name], set(), target.group(1)))
+        elif not _M4_NOT_CALLS.match(name):
+            found_shapes.append((found.start(), "call", "macro", set(), name))
+    defined = {m.group(1) for m in _M4_DEFINITION.finditer(code)}
+    if defined:
+        bare = r"(?<![\w$\[`])(?:" + "|".join(sorted(map(re.escape, defined))) + r")(?![\w('\]])"
+        found_shapes += [(m.start(), "call", "bare", set(), m.group(0)) for m in re.finditer(bare, code)]
+    shapes: list[Shape] = []
+    for at, kind, head, features, name in sorted(found_shapes, key=lambda f: f[0]):
+        here = code.count("\n", 0, at) + 1
+        family = import_shape(name) if kind == "import" else shape_family(lines[here - 1], name)
+        shapes.append(Shape(_key(kind, head, features), family, here))
+    return shapes
+
+
+# ---- ABAP and LiveCode (#10127) ----------------------------------------------------------------
+# Read lexically (GRAMMARLESS): no grammar is pinned for either.
+_ABAP_LEXICAL = re.compile(
+    r"""(?P<comment>^\*[^\n]*|"[^\n]*)|(?P<template>\|(?:\\.|\{[^{}\n]*\}|[^|\\{}\n])*\|)|(?P<string>'[^'\n]*'|`[^`\n]*`)""",
+    re.M,
+)
+_ABAP_STATEMENT = r"(?:^|(?<=\.))[ \t]*"
+_ABAP_INCLUDE = re.compile(
+    _ABAP_STATEMENT + r"(?P<verb>INCLUDE|TYPE-POOLS)(?![\w-])[ \t]*(?P<chain>:)?\s*(?P<body>[^.]*)\.", re.I | re.M
+)
+_ABAP_PERFORM = re.compile(_ABAP_STATEMENT + r"PERFORM(?![\w-])[ \t]*(?P<chain>:)?\s*(?P<body>[^.]*)\.", re.I | re.M)
+_ABAP_CALL = re.compile(r"(?<![\w-])CALL\s+(?P<verb>FUNCTION|METHOD|TRANSACTION)\s+(?P<target>'[^'\n]*'|[^\s.]+)", re.I)
+_ABAP_MEMBER = re.compile(r"(?P<recv>[\w/]+|\))(?P<arrow>->|=>)(?P<name>(?:[\w/]+~)?[\w/]+)\((?=[\s)])")
+_ABAP_BARE = re.compile(r"(?<![\w/>~\-<])(?P<name>[A-Za-z_/][\w/]*)\((?=[\s)])")
+_ABAP_NEW = re.compile(r"(?<![\w-])NEW\s+(?P<name>[A-Za-z_/][\w/]*)\(", re.I)
+# An operator, aggregate or built-in function written like a call, and the words whose operand is a type.
+_ABAP_NOT_METHODS = frozenset(
+    "abs ceil floor frac sign trunc lines strlen xstrlen numofchar condense concat_lines_of shift_left shift_right "
+    "substring substring_after substring_before replace to_upper to_lower to_mixed from_mixed contains matches "
+    "match find count sum avg min max nmin nmax boolc boolx xsdbool line_exists line_index value conv new cast ref "
+    "cond switch corresponding exact reduce filter data field-symbol and or not coalesce".split()
+)
+_ABAP_TYPED = re.compile(r"(?i)(?<![\w-])(?:VALUE|CONV|NEW|CAST|REF|COND|SWITCH|CORRESPONDING|EXACT|REDUCE|FILTER)\s+$")
+
+
+def _abap_blank(match: re.Match) -> str:
+    """Comments and literals as blanks; the expressions inside a `|...{ }...|` template stay code."""
+    if not match.group("template"):
+        return _blanked(match)
+    kept = list(_blanked(match))
+    for inner in re.finditer(r"\{([^{}\n]*)\}", match.group(0)):
+        kept[inner.start(1) : inner.end(1)] = inner.group(1)
+    return "".join(kept)
+
+
+def abap_shapes(source: bytes) -> list[Shape]:
+    """`INCLUDE` / `TYPE-POOLS`, `PERFORM`, the `CALL` statements, `->` / `=>` / bare method calls and `NEW`."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    text = decode_bytes(source).replace("\r", "")
+    code = _ABAP_LEXICAL.sub(_abap_blank, text)
+    lines = text.split("\n")
+    # The statements that read a literal name need it back: same offsets, comments still blank.
+    quoted = _ABAP_LEXICAL.sub(lambda m: m.group(0) if m.group("string") else _abap_blank(m), text)
+    found: list[tuple[int, str, str, set[str], str]] = []  # (offset, kind, head, features, name or token)
+    for statement in _ABAP_INCLUDE.finditer(code):
+        verb = statement.group("verb").lower()
+        for part in re.finditer(r"[^,]+", statement.group("body")):
+            words = part.group(0).split()
+            if not words or (verb == "include" and words[0].upper() in ("TYPE", "STRUCTURE")):
+                continue
+            features = {"chain"} if statement.group("chain") else set()
+            if words[0].startswith("/"):
+                features.add("namespace")
+            if [w.upper() for w in words[1:3]] == ["IF", "FOUND"]:
+                features.add("if-found")
+            found.append((statement.start("body") + part.start(), "import", verb, features, words[0]))
+    for statement in _ABAP_PERFORM.finditer(code):
+        for part in re.finditer(r"[^,]+", statement.group("body")):
+            form = re.match(r"\s*([A-Za-z_/][\w/]*)(\()?", part.group(0))
+            if not form:
+                continue  # `PERFORM (name)`: the source writes no callee
+            features = {"chain"} if statement.group("chain") else set()
+            if form.group(2):
+                features.add("external")
+            if re.search(r"(?i)\bIN\s+PROGRAM\b", part.group(0)):
+                features.add("in-program")
+            found.append(
+                (statement.start("body") + part.start() + form.start(1), "call", "perform", features, form.group(1))
+            )
+    for call in _ABAP_CALL.finditer(quoted):
+        if not code[call.start() : call.start() + 4].strip():
+            continue  # written inside a literal
+        verb, target = call.group("verb").lower(), call.group("target")
+        if verb == "method":
+            features = {"static"} if "=>" in target else {"instance"} if "->" in target else {"bare"}
+            name = re.split(r"->|=>|~", target)[-1].split("(")[0]
+        else:
+            features = {"literal"} if target.startswith("'") else {"variable"}
+            name = target.strip("'")
+        if re.fullmatch(r"[\w/]+", name):
+            found.append((call.start(), "call", f"call-{verb}", features, name))
+    for call in _ABAP_MEMBER.finditer(code):
+        if re.search(r"(?i)\bCALL\s+METHOD\s+$", code[: call.start()][-40:]):
+            continue
+        features = {"static"} if call.group("arrow") == "=>" else {"instance"}
+        if call.group("recv").lower() in ("me", "super"):
+            features = {call.group("recv").lower()}
+        elif call.group("recv") == ")":
+            features.add("chained")
+        if "~" in call.group("name"):
+            features.add("interface")
+        found.append((call.start("name"), "call", "method", features, call.group("name").split("~")[-1]))
+    for call in _ABAP_BARE.finditer(code):
+        name = call.group("name")
+        before = code[code.rfind("\n", 0, call.start()) + 1 : call.start()]
+        if name.lower() in _ABAP_NOT_METHODS or _ABAP_TYPED.search(before):
+            continue
+        if re.search(r"(?i)\b(?:METHODS|METHOD|FORM|FUNCTION|MODULE|PERFORM)\s+$", before):
+            continue
+        found.append((call.start(), "call", "method", {"bare"}, name))
+    for made in _ABAP_NEW.finditer(code):
+        found.append((made.start(), "call", "new", set(), made.group("name")))
+    shapes: list[Shape] = []
+    for at, kind, head, features, name in sorted(found, key=lambda f: f[0]):
+        here = code.count("\n", 0, at) + 1
+        family = import_shape(name) if kind == "import" else shape_family(lines[here - 1], name)
+        shapes.append(Shape(_key(kind, head, features), family, here))
+    return shapes
+
+
+_LIVECODE_LEXICAL = re.compile(r'(?P<string>"[^"\n]*")|/\*.*?\*/|(?:--|//|#)[^\n]*', re.S)
+_LIVECODE_LINE_COMMENT = re.compile(r'(?P<string>"[^"\n]*")|/\*(?s:.*?)\*/|(?:--|//|#)[^\n]*')
+_LIVECODE_IMPORT = re.compile(
+    r"""^[ \t]*(?P<verb>start[ \t]+using|require|include|use)[ \t]+(?:(?P<what>stack|behavior)[ \t]+)?"""
+    r"""(?P<token>"[^"\n]+"|[^"\s]+)""",
+    re.I | re.M,
+)
+_LIVECODE_COMMAND = re.compile(
+    r"(?:^|(?P<sep>;)|\b(?P<branch>then|else)\b)[ \t]*(?P<name>[A-Za-z_][\w-]*)"
+    r"(?![\w.(\[:-])(?![ \t]*(?:=|\())",
+    re.I | re.M,
+)
+_LIVECODE_FUNCTION = re.compile(r"(?<![\w.$-])(?P<name>[A-Za-z_]\w*)[ \t]*(?<![ \t])\(")
+_LIVECODE_DISPATCH = re.compile(
+    r"(?:^|;|\b(?:then|else)\b)[ \t]*(?P<verb>send|dispatch|call)[ \t]+(?P<function>function[ \t]+)?"
+    r'(?P<target>"[^"\n]*"|[A-Za-z_]\w*)(?P<rest>[^\n]*)',
+    re.I | re.M,
+)
+_LIVECODE_BYTECODE = re.compile(r"(?ims)^[ \t]*(?:begin[ \t]+)?bytecode[ \t]*$.*?^[ \t]*end[ \t]+bytecode\b")
+_LIVECODE_DECLARED = re.compile(r"(?i)\b(?:on|command|function|getprop|setprop|handler|before|after|end)[ \t]+$")
+# Control words, declarations and the engine's own commands and functions: written like a call, never one of ours.
+_LIVECODE_WORDS = frozenset(
+    "on end if then else repeat switch case break default try catch finally throw exit next pass return returns "
+    "local global constant variable property metadata module library widget script handler foreign public private "
+    "command function getprop setprop before after begin unsafe use require include start stop send dispatch call "
+    "put set get add subtract multiply divide answer ask go open close read write seek create delete clone copy cut "
+    "paste move show hide lock unlock wait do value sort filter replace split combine convert post load unload "
+    "launch kill export import print play beep click type drag focus select find mark unmark reset save revert "
+    "quit enable disable insert remove push pop log it me the there not and or is of in into to with for from by "
+    "while until times each format abs round trunc random min max sum average length offset itemoffset lineoffset "
+    "wordoffset keys extents matchtext matchchunk replacetext param params paramcount environment platform result "
+    "shell merge date time seconds milliseconds ticks char chartonum numtochar toupper tolower upper lower "
+    "md5digest base64encode base64decode urlencode urldecode exists numtobyte bytetonum numtocodepoint "
+    "codepointtonum binaryencode binarydecode textencode textdecode files folders specialfolderpath uuid "
+    "queryregistry compress decompress encrypt decrypt reverse accept syntax bytecode".split()
+)
+
+
+def livecode_shapes(source: bytes) -> list[Shape]:
+    """`start using` / `require` / `include` / `use`, commands at the start of a statement, `name(...)` functions
+    and `send` / `dispatch` / `call` by name."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    text = decode_bytes(source).replace("\r", "")
+    lines = text.split("\n")
+    quoted = _LIVECODE_LINE_COMMENT.sub(lambda m: m.group(0) if m.group("string") else _blanked(m), text)
+    code = _LIVECODE_LEXICAL.sub(_blanked, quoted)
+    code = _LIVECODE_BYTECODE.sub(_blanked, code)  # LCB assembler lines are opcodes, not commands
+    found: list[tuple[int, str, str, set[str], str]] = []  # (offset, kind, head, features, name or token)
+    for load in _LIVECODE_IMPORT.finditer(quoted):
+        if not code[load.start("verb") : load.end("verb")].strip():
+            continue  # written inside a block comment or a literal
+        token = load.group("token")
+        features = {"quoted"} if token.startswith('"') else {"expression"} if token.startswith("(") else {"unquoted"}
+        if load.group("what"):
+            features.add(load.group("what").lower())
+        verb = "-".join(load.group("verb").lower().split())
+        found.append((load.start("verb"), "import", verb, features, token.strip('"')))
+    for call in _LIVECODE_COMMAND.finditer(code):
+        name = call.group("name")
+        line_start = code.rfind("\n", 0, call.start("name")) + 1
+        if name.lower() in _LIVECODE_WORDS or code[:line_start].rstrip().endswith("\\"):
+            continue
+        features = {"after-then"} if call.group("branch") else {"after-semicolon"} if call.group("sep") else set()
+        found.append((call.start("name"), "call", "command", features, name))
+    for call in _LIVECODE_FUNCTION.finditer(code):
+        name = call.group("name")
+        line_start = code.rfind("\n", 0, call.start()) + 1
+        if name.lower() in _LIVECODE_WORDS or _LIVECODE_DECLARED.search(code[line_start : call.start()]):
+            continue
+        found.append((call.start(), "call", "function", set(), name))
+    for sent in _LIVECODE_DISPATCH.finditer(quoted):
+        if not code[sent.start("verb") : sent.end("verb")].strip():
+            continue
+        target, rest = sent.group("target"), sent.group("rest")
+        features = {"literal"} if target.startswith('"') else {"variable"}
+        if sent.group("function"):
+            features.add("function")
+        if re.search(r"(?i)\bto[ \t]", rest):
+            features.add("to")
+        if re.search(r"(?i)\bin[ \t]+\S+[ \t]+(?:seconds?|secs?|milliseconds?|ticks?)\b", rest):
+            features.add("delayed")
+        name = (target.strip('"').split() or [""])[0]
+        if name:
+            found.append((sent.start("verb"), "call", sent.group("verb").lower(), features, name))
+    shapes: list[Shape] = []
+    for at, kind, head, features, name in sorted(found, key=lambda f: f[0]):
+        here = code.count("\n", 0, at) + 1
+        family = import_shape(name) if kind == "import" else shape_family(lines[here - 1], name)
+        shapes.append(Shape(_key(kind, head, features), family, here))
+    return shapes
+
+
+# ---- HLO and MLIR (#10127) ----------------------------------------------------------------------
+# Compiler IR text, read lexically (GRAMMARLESS: the pack has no HLO grammar, and a key must not move with its MLIR one).
+# Neither loads a file, so there are calls only.
+_HLO_LEXICAL = re.compile(r'(?P<string>"(?:\\.|[^"\\\n])*")|//[^\n]*|/\*.*?\*/', re.S)
+_MLIR_LEXICAL = re.compile(r'(?P<string>"(?:\\.|[^"\\\n])*")|//[^\n]*')
+# The attributes that name a computation: one name, or a braced list of them.
+_HLO_ATTRIBUTE = re.compile(
+    r"(?<![\w.%-])(?P<attr>to_apply|calls|condition|body|true_computation|false_computation|branch_computations|"
+    r"called_computations|select|scatter)[ \t]*=[ \t]*(?:\{(?P<names>[^{}]*)\}|(?P<name>%?[A-Za-z_][\w.-]*))"
+)
+_HLO_TARGET = re.compile(r'(?<![\w.%-])(?P<attr>custom_call_target)[ \t]*=[ \t]*"(?P<name>[^"\n]*)"')
+_MLIR_SYMBOL = r'@(?:"[^"\n]*"|[\w$.-]+)'
+_MLIR_CALL = re.compile(
+    r"(?<![\w.$@%#!^-])(?P<op>(?:[A-Za-z_]\w*\.)?(?:call_indirect|call_opaque|call|invoke|launch_func|FunctionCall)"
+    r"|transform\.include)(?![\w.$-])(?:[ \t]+(?:fastcc|coldcc|ccc|tail|musttail|notail))*[ \t]+"
+    rf'(?P<target>{_MLIR_SYMBOL}(?:::{_MLIR_SYMBOL})*|%[\w$.#-]+|"[^"\n]*")'
+)
+# The generic form writes the op as a string and the callee as an attribute.
+_MLIR_GENERIC = re.compile(
+    r'(?<![\\\w])"(?P<op>(?:func|llvm|async)\.call)"[ \t]*\([^()\n]{0,400}\)[^\n]{0,400}?\bcallee[ \t]*=[ \t]*'
+    rf"(?P<target>{_MLIR_SYMBOL})"
+)
+
+
+def _ir_text(source: bytes, lexical: re.Pattern) -> tuple[str, str]:
+    """The source with its comments blanked, and with its strings blanked too; offsets hold in both."""
+    text = decode_bytes(source).replace("\r", "")
+    quoted = lexical.sub(lambda m: m.group(0) if m.group("string") else _blanked(m), text)
+    return quoted, lexical.sub(_blanked, text)
+
+
+def _ir_shapes(source: bytes, found: list[tuple[int, str, set[str], str]]) -> list[Shape]:
+    from call_graph_resolution import shape_family
+
+    lines = decode_bytes(source).replace("\r", "").split("\n")
+    shapes: list[Shape] = []
+    for at, head, features, name in sorted(found, key=lambda f: f[0]):
+        shapes.append(Shape(_key("call", head, features), shape_family(lines[at], name), at + 1))
+    return shapes
+
+
+def hlo_shapes(source: bytes) -> list[Shape]:
+    """The computation attributes (`to_apply=`, `calls=`, `condition=`, ...) and `custom_call_target="..."`."""
+    quoted, code = _ir_text(source, _HLO_LEXICAL)
+    found: list[tuple[int, str, set[str], str]] = []  # (line index, head, features, callee)
+    for use in _HLO_ATTRIBUTE.finditer(code):
+        head = use.group("attr").replace("_", "-")
+        group = "names" if use.group("names") is not None else "name"
+        for name in re.finditer(r"%?[A-Za-z_][\w.-]*", use.group(group)):
+            features = {"list"} if group == "names" else set()
+            if name.group(0).startswith("%"):
+                features.add("percent")
+            at = code.count("\n", 0, use.start(group) + name.start())
+            found.append((at, head, features, name.group(0).lstrip("%")))
+    for target in _HLO_TARGET.finditer(quoted):
+        if code[target.start("attr") : target.end("attr")].strip():  # not written inside a string
+            at = code.count("\n", 0, target.start())
+            found.append((at, "custom-call-target", {"string"}, target.group("name")))
+    return _ir_shapes(source, found)
+
+
+def mlir_shapes(source: bytes) -> list[Shape]:
+    """`call` and the dialect call ops (`func.call`, `llvm.call`, `gpu.launch_func`, ...), in the custom and the
+    generic form. `func.constant @f` takes a reference and is no call."""
+    quoted, code = _ir_text(source, _MLIR_LEXICAL)
+    found: list[tuple[int, str, set[str], str]] = []
+    for call in _MLIR_CALL.finditer(quoted):
+        if not code[call.start("op") : call.end("op")].strip():
+            continue  # written inside a string
+        target = call.group("target")
+        symbols = re.findall(_MLIR_SYMBOL, target) if target.startswith("@") else []
+        if symbols:
+            features = {"nested"} if len(symbols) > 1 else set()
+            if '"' in symbols[-1]:
+                features.add("quoted")
+            name = symbols[-1][1:].strip('"')
+        else:
+            features = {"indirect"} if target.startswith("%") else {"string"}
+            name = target.strip('"')
+        at = code.count("\n", 0, call.start("op"))
+        found.append((at, call.group("op").replace("_", "-"), features, name))
+    for call in _MLIR_GENERIC.finditer(quoted):
+        at = code.count("\n", 0, call.start())
+        found.append((at, call.group("op"), {"generic"}, call.group("target")[1:].strip('"')))
+    return _ir_shapes(source, found)
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -5644,17 +7286,86 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "crystal": ((".cr",), crystal_shapes),
     "matlab": ((".m",), matlab_shapes),
     "ada": ((".adb", ".ads", ".ada"), ada_shapes),
+    "html": (_HTML_SUFFIXES, html_shapes),
+    "css": (_CSS_SUFFIXES, css_shapes),
     "hcl": ((".tf", ".tfvars", ".hcl"), hcl_shapes),
+    "makefile": (_MAKE_SUFFIXES, makefile_shapes),
+    "dockerfile": (_DKR_SUFFIXES, dockerfile_shapes),
+    "batch": (_BAT_SUFFIXES, batch_shapes),
     "cobol": ((".cbl", ".cob", ".cpy", ".CBL", ".COB", ".CPY"), cobol_shapes),
     "nim": ((".nim", ".nims", ".nimble"), nim_shapes),
     "jcl": (
         mainframe.JCL_SUFFIXES,
         lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.jcl_shapes(source)],
     ),
+    "rexx": (
+        mainframe.REXX_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.rexx_shapes(source)],
+    ),
+    "pli": (
+        mainframe.PLI_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.pli_shapes(source)],
+    ),
+    "hlasm": (
+        mainframe.HLASM_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.hlasm_shapes(source)],
+    ),
+    "bms": (
+        mainframe.BMS_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.bms_shapes(source)],
+    ),
+    "csd": (
+        mainframe.CSD_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.csd_shapes(source)],
+    ),
+    "db2_sql": (
+        mainframe.SQL_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.db2_sql_shapes(source)],
+    ),
+    "postgresql": (
+        mainframe.POSTGRESQL_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.postgresql_shapes(source)],
+    ),
+    "sqlite": (
+        mainframe.SQL_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.sqlite_shapes(source)],
+    ),
+    "clist": (_CLIST_SUFFIXES, clist_shapes),
+    "easytrieve": (_EZT_SUFFIXES, easytrieve_shapes),
+    "assembly": (_ASM_SUFFIXES, assembly_shapes),
+    "agc_assembly": ((".agc",), agc_shapes),
+    "yacc": (_YACC_SUFFIXES, yacc_shapes),
+    "acs": ((".acs",), acs_shapes),
+    "zscript": ((".zs",), zscript_shapes),
+    "m4": ((".m4", ".at", ".ac"), m4_shapes),
+    "abap": ((".abap",), abap_shapes),
+    "livecode": ((".lc", ".livecodescript", ".lcb", ".livecode"), livecode_shapes),
+    "yaml": ((".yml", ".yaml"), yaml_shapes),
+    "markdown": ((".md", ".markdown", ".mdown", ".mkd", ".mdx", ".adoc", ".asciidoc"), markdown_shapes),
+    "hlo": ((".hlo",), hlo_shapes),
+    "mlir": ((".mlir",), mlir_shapes),
+    "glsl": ((".glsl", ".vert", ".frag", ".geom", ".comp", ".fp", ".vp"), glsl_shapes),
+    "embedded_python": ((".py",), python_shapes),
 }
-# Read without a tree-sitter grammar (the pack has none for JCL: graph_shape_mainframe.py reads it lexically), so the
-# tags.scm and head-token cross-checks and the recorded report skip it; its own test file tests its keys.
-GRAMMARLESS = frozenset({"jcl"})
+# The engine routes a file to these by its content, not its suffix, which another language owns: a mine of a mixed pool
+# by suffix would count that language's files twice, so it takes them only when named.
+PROFILE_ROUTED = frozenset({"embedded_python"})
+# Read without a tree-sitter grammar (the pack has none for JCL, REXX, PL/I, HLASM, BMS or CSD, and its SQL one is not
+# Db2 SQL PL, nor PL/pgSQL bodies or the psql and sqlite3 client commands: graph_shape_mainframe.py reads them; batch, CLIST and Easytrieve are read line by line, so their keys do
+# not move with the pack), so
+# the tags.scm and head-token cross-checks and the recorded report skip these; their own tests test their keys.
+GRAMMARLESS = frozenset(
+    {"batch", "bms", "clist", "csd", "db2_sql", "easytrieve", "hlasm", "jcl", "pli", "postgresql", "rexx", "sqlite"}
+    | {"agc_assembly", "assembly", "yacc"}
+    | {"markdown", "yaml"}
+    | {"acs", "m4", "zscript"}
+    | {"abap", "livecode"}
+    | {"hlo", "mlir"}
+)
+# Read by a grammar, but no pinned corpus holds a file of it (language-crucible's `data/dockerfile` is Go source and it
+# has no `data/glsl`): the recorded report has no section for it, and any other language with no pinned file still fails
+# the write.
+UNPINNED = frozenset({"dockerfile", "glsl"})
 
 
 # ------------------------------------------------------------------------------------------------ tags.scm
@@ -5662,6 +7373,7 @@ GRAMMARLESS = frozenset({"jcl"})
 # The pack's TypeScript query only adds to the JavaScript one. No query captures an import statement.
 TAGS_QUERIES = {
     "python": ("python",),
+    "embedded_python": ("python",),
     "javascript": ("javascript",),
     "typescript": ("javascript", "typescript"),
     "ruby": ("ruby",),
@@ -5690,8 +7402,11 @@ def tags_references(source: bytes, lang: str) -> list[Any]:
     import tree_sitter
     import tree_sitter_language_pack
 
-    root, grammar = _parse(source, lang)
-    text = "\n".join(tree_sitter_language_pack.get_tags_query(name) for name in TAGS_QUERIES[lang])
+    root, grammar = _parse(source, _GRAMMARS.get(lang, lang))
+    queries = [tree_sitter_language_pack.get_tags_query(name) for name in TAGS_QUERIES[lang]]
+    if lang == "typescript" and "(call_expression" in queries[-1]:
+        queries = queries[-1:]  # pack 1.28: self-contained, and the JavaScript one no longer compiles for TypeScript
+    text = "\n".join(queries)
     found: dict[tuple[int, int], Any] = {}
     for _, captures in tree_sitter.QueryCursor(_compiled_query(grammar, text)).matches(root):
         for capture in _TAGS_CALLS:
@@ -5714,6 +7429,13 @@ def _tags_key(node: Any) -> str:
 
 def _skip_reason(node: Any, lang: str) -> str:
     """Why the extractor drops this reference on purpose, or UNSEEN."""
+    # pack 1.28's queries capture superclasses as `reference.class`
+    if node.type in ("class_heritage", "extends_clause", "superclass", "class_declaration") or (
+        lang in ("python", "embedded_python")
+        and node.type == "argument_list"
+        and node.parent.type == "class_definition"
+    ):
+        return "a superclass clause is not a call"
     if lang == "ruby":
         name = _text(node.child_by_field_name("method"))
         if name in _RB_KEYWORDS:
@@ -5765,6 +7487,8 @@ def tags_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter[
 
 _HEAD_WORDS = {
     "python": frozenset({"import", "__import__", "import_module"}),
+    "embedded_python": frozenset({"import", "__import__", "import_module"}),
+    "glsl": frozenset({"#include"}),
     "javascript": frozenset({"import", "from", "require"}),
     "typescript": frozenset({"import", "from", "require"}),
     "ruby": _RB_LOADS | _RB_MIXINS,
@@ -5797,7 +7521,11 @@ _HEAD_WORDS = {
     "fsharp": _FS_HEAD_WORDS,  # the anonymous `open` leaf
     "r": _R_LOADS,  # `@` is a slot access, never a decorator
     "groovy": _GV_LOADS,  # `@Annotation` is no import
+    "html": frozenset(_HTML_LOADS),  # the start tag name; `@` is no HTML token
+    "css": _CSS_LOADS,  # the at-keyword leaf
     "hcl": _HCL_LOADS,  # a `module` identifier; `@` is no HCL token
+    "makefile": _MAKE_LOADS,  # `@` silences a recipe line, never a decorator
+    "dockerfile": _DKR_LOADS,  # the keyword leaves; `@` starts a digest, never a decorator
     "cobol": _COB_LOADS,  # raw words; `@` is no COBOL token
     "ada": _ADA_LOADS,  # `@` is no Ada token
     "nim": _NIM_LOADS,  # `@` is the sequence-literal prefix, never a decorator
@@ -5809,7 +7537,13 @@ _HEAD_WORDS = {
 _CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS | _LUA_LOADS
 
 
-_GRAMMARS = {"shell": "bash", "objective-c": "objc"}  # where the grammar's name is not the language's
+_GRAMMARS = {
+    "embedded_python": "python",
+    "shell": "bash",
+    "objective-c": "objc",
+    "css": "scss",
+    "makefile": "make",
+}  # where the grammar's name is not the language's
 
 
 def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
@@ -5822,6 +7556,8 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
         source = _ftn_source(source)
     if lang == "haskell":
         source = _hs_source(source)
+    if lang == "css":
+        source = _css_source(source)
     root, _ = _parse(source, _GRAMMARS.get(lang, lang))
     words = _HEAD_WORDS[lang]
     found = []
@@ -5841,6 +7577,10 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             if node.type == "simple_word" and _text(node) in words and _tcl_runs(node, ancestors):
                 found.append((_text(node), node, ancestors))
             continue
+        if lang == "dockerfile":  # the instruction's keyword leaf only
+            if not node.is_named and node.type in words:
+                found.append((node.type, node, ancestors))
+            continue
         if lang in ("ocaml", "fsharp"):  # the keyword leaf only: `open` and `include` are reserved words, never names
             if not node.is_named and node.type in words:
                 found.append((node.type, node, ancestors))
@@ -5849,8 +7589,22 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             if not node.is_named and node.type in words:
                 found.append((node.type, node, ancestors))
             continue
+        if lang == "html":
+            word = _text(node).lower()
+            if word in words and _html_start_tag(node, ancestors):
+                found.append((word, node, ancestors))
+            continue
+        if lang == "css":  # the keyword leaf, or the `at_keyword` an upper-cased spelling reads as
+            word = _text(node).lower()
+            if word in words and (node.type == "at_keyword" or not node.is_named):
+                found.append((word, node, ancestors))
+            continue
         if lang == "hcl":  # the identifier that heads a block: `module` as an attribute or a traversal is no block
             if node.type == "identifier" and _text(node) in words and ancestors[-1].type == "block":
+                found.append((_text(node), node, ancestors))
+            continue
+        if lang == "makefile":  # the directive's leaf, or a name spelled like one
+            if (not node.is_named or node.type == "word") and _text(node) in words:
                 found.append((_text(node), node, ancestors))
             continue
         if lang == "ada":  # the keyword leaf only: `with` also heads an aspect, a type extension and a generic formal
@@ -5882,13 +7636,13 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             if word in words:
                 found.append((word, node, ancestors))
             continue
+        if lang == "zig":  # a builtin's name is the head word, never a decorator
+            if node.type == "builtin_identifier" and _text(node) in words:
+                found.append((_text(node), node, ancestors))
+            continue
         if node.is_named and node.type not in ("identifier", "import", "symbol"):
             continue  # a comment, a string's content, a property name
         word = _text(node) if node.is_named else node.type
-        if lang == "zig":  # the `@` leaf of a builtin: the builtin's name is the head word, never a decorator
-            if word == "@" and _text(ancestors[-1]) in words:
-                found.append((_text(ancestors[-1]), node, ancestors))
-            continue
         if word == "@" and lang not in (
             "ruby",
             "swift",
@@ -6081,8 +7835,16 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return _gv_reason(word, node, ancestors)
     if lang == "ada":
         return _ada_reason(word, node, ancestors)
+    if lang == "html":
+        return _html_reason(word, ancestors)
+    if lang == "css":
+        return _css_reason(ancestors)
     if lang == "hcl":
         return _hcl_reason(node, ancestors)
+    if lang == "makefile":
+        return _make_reason(node, ancestors)
+    if lang == "dockerfile":
+        return _dkr_reason(word, ancestors)
     if lang == "cobol":
         return _cob_reason(node)
     if lang == "nim":
@@ -6100,9 +7862,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
             return "no operand: no file is named"
         return "the operand is an expression: no file is named" if _shell_target(after[0]) is None else "UNSEEN"
     if lang == "zig":
-        siblings = ancestors[-2].children
-        at = next(i for i, c in enumerate(siblings) if c == parent)
-        if _zig_literal(siblings[at + 1] if at + 1 < len(siblings) else None) is None:
+        if _zig_literal(_zig_arguments(parent)) is None:
             return "the argument is not one string literal: no module is named"
         return "UNSEEN"
     if lang == "perl":
@@ -6130,7 +7890,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "an inline module loads no file"
     if lang == "rust" and word == "extern" and parent.type != "extern_crate_declaration":
         return "`extern` ABI or block loads no crate"
-    if lang in ("c", "cpp", "objective-c") and parent.type == "ERROR":
+    if lang in ("c", "cpp", "glsl", "objective-c") and parent.type == "ERROR":
         return "the grammar did not parse the directive (a syntax error in the file)"
     if lang == "php" and parent.type == "ERROR":
         return "the grammar did not parse the statement (a syntax error in the file)"
@@ -6142,7 +7902,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "a `using` statement or declaration disposes a resource, loads no file"
     if lang == "scheme":
         return _scheme_reason(word, node, ancestors)
-    if lang in ("php", "c", "cpp", "csharp", "objective-c", "erlang") or word not in _CALLED_WORDS:
+    if lang in ("php", "c", "cpp", "csharp", "glsl", "objective-c", "erlang") or word not in _CALLED_WORDS:
         return "UNSEEN"  # a PHP include is a keyword, never a call
     call = _call_of(node, ancestors)
     if call is None:
@@ -6191,6 +7951,8 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
                     "fsharp",
                     "nim",
                     "cobol",
+                    "makefile",
+                    "dockerfile",
                 )  # `include` is a Ruby mixin word too
                 or word not in _CALLED_WORDS
                 or _call_of(node, ancestors) is not None
@@ -6249,13 +8011,18 @@ def _pinned(name: str, checkout: Path, subdir: str, ref: str) -> Corpus:
     return Corpus(f"{name}@{ref}", checkout, subdir)
 
 
+def named_by(path: Path, suffixes: tuple[str, ...]) -> bool:
+    """Whether an extractor reads this file: by its suffix, or by its whole name (`Makefile`)."""
+    return path.suffix in suffixes or path.name in suffixes
+
+
 def tracked_files(corpus: Corpus, suffixes: tuple[str, ...]) -> list[Path]:
     """The committed source files of a pinned corpus: an untracked file is not part of the pin."""
     listed = crucible_pins.git(corpus.checkout, "ls-files", "-z", "--", corpus.subdir or ".", check=True).stdout
     found = []
     for name in sorted(listed.split("\0")):
         path = corpus.checkout / name
-        if path.suffix in suffixes and not SKIP_DIRS & set(Path(name).parts):
+        if named_by(path, suffixes) and not SKIP_DIRS & set(Path(name).parts):
             if path.is_file() and not path.is_symlink():
                 found.append(path)
     return found
@@ -6270,7 +8037,7 @@ def source_files(roots: list[Path], suffixes: tuple[str, ...]) -> Iterator[Path]
             yield root
             continue
         for path in sorted(root.rglob("*")):
-            if path.suffix in suffixes and path.is_file() and not SKIP_DIRS & set(path.relative_to(root).parts):
+            if named_by(path, suffixes) and path.is_file() and not SKIP_DIRS & set(path.relative_to(root).parts):
                 yield path
 
 
@@ -6405,7 +8172,7 @@ not whether the engine draws its edge.
 
 def write_report(target: Path) -> None:
     sections = [_REPORT_HEAD]
-    for lang in (x for x in EXTRACTORS if x not in GRAMMARLESS):  # their cross-checks parse with a grammar
+    for lang in (x for x in EXTRACTORS if x not in GRAMMARLESS | UNPINNED):  # parsed by a grammar, with pinned source
         corpora = pinned_corpora(lang)
         paths = [p for c in corpora for p in tracked_files(c, EXTRACTORS[lang][0])]
         if not paths:

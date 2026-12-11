@@ -1,0 +1,30 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "health-hctrestw",
+  "entries": [
+    {
+      "unit": "MAINLINE",
+      "line": 94,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is false only if a NORMAL RETURN went on in the program; a NORMAL RETURN ends it. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT."
+    },
+    {
+      "unit": "MAINLINE",
+      "line": 94,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "R",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is true only if RETURN fails. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT."
+    },
+    {
+      "unit": "INITIALISE-TEST",
+      "line": 114,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "R",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after EXEC CICS ASSIGN CHANNEL is true only if ASSIGN fails. ASSIGN CHANNEL returns the current channel name or blanks and names no condition: the only condition of ASSIGN is INVREQ, whose RESP2 causes are BMS, BDI, ATI, terminal / facility, BTS and DPL-restricted options, none of them CHANNEL (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-assign)."
+    }
+  ]
+}

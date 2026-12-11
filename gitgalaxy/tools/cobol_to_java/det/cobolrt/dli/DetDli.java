@@ -659,7 +659,7 @@ public final class DetDli {
     // [rule RT-DLI-EXEC-GET]
     public static String get(String verb, int pcbNum, Field into, int seglen, Field... ssas) {
         Pcb p = execPcb(pcbNum);
-        int longest = 0; // a GSAM PCB has no segment (db -1): only a negative length is short, the call answers AM
+        int longest = 0;
         if (ssas.length > 0) {
             String[] st = new String[1];
             Ssa[] s = parseSsas(p.db, ssas, st);
@@ -688,7 +688,11 @@ public final class DetDli {
         if (pcbNum - ioPcbs < 1 || pcbNum - ioPcbs > PCBS.size()) {
             throw refuse("a PCB number the scheduled PSB does not have");
         }
-        return PCBS.get(pcbNum - ioPcbs - 1);
+        Pcb p = PCBS.get(pcbNum - ioPcbs - 1);
+        if (p.gsam) { // #10046: GSAM's model is the CALL's (register I5); no command on it is modelled
+            throw refuse("an EXEC DLI command on a GSAM PCB");
+        }
+        return p;
     }
 
     private static String execCall(String fn, Pcb p, Field io, Field... ssas) {

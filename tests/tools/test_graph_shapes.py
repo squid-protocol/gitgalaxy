@@ -9,13 +9,23 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import graph_shape_coverage as gsc  # noqa: E402
 import graph_shape_miner as miner  # noqa: E402
 import graph_shapes as gs  # noqa: E402
 
 LANGS = sorted(gs.LANG_CODES)
 # Read by a tree-sitter grammar: the head-token cross-checks parse with it (JCL is lexical, tested in its own file).
 PARSED = [x for x in LANGS if x not in miner.GRAMMARLESS]
-CALLLESS = {"hcl"}  # the engine reads no calls in these languages, so only imports have decoys
+RECORDED = [x for x in PARSED if x not in miner.UNPINNED]  # the languages the committed mining report has a section for
+CALLLESS = {
+    "css",
+    "dockerfile",
+    "hcl",
+    "html",
+    "markdown",
+    "yaml",
+}  # the engine reads no calls in these languages, so only imports have decoys
+IMPORTLESS = {"hlo", "mlir"}  # self-contained IR text that loads no file, so only calls have decoys
 TAGGED = [
     lang for lang in LANGS if lang in miner.TAGS_QUERIES
 ]  # Scheme has no tags.scm; C's tags.scm names definitions only
@@ -54,7 +64,7 @@ def test_shape(lang, case, edges):
 @pytest.mark.parametrize("lang", LANGS)
 def test_every_decoy_kind_guards_both_edge_kinds(lang):
     guarded = {(c["kind"], c["decoy"]) for c in CATALOGS[lang] if c.get("decoy")}
-    kinds = ("import",) if lang in CALLLESS else tuple(gs.KINDS)
+    kinds = ("import",) if lang in CALLLESS else ("call",) if lang in IMPORTLESS else tuple(gs.KINDS)
     assert guarded == {(kind, decoy) for kind in kinds for decoy in gs.DECOYS}
 
 
@@ -408,6 +418,52 @@ def test_c_keys_cover_includes_and_every_call_head():
     assert not any(name in key for key in keys for name in ("hidden", "sizeof", "run"))
 
 
+def test_glsl_keys_cover_includes_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'#version 450\n#include <a.glsl>\n#include "b.glsl"\n#define M(x) hidden(x)\n'
+        b"void main() {\n  f(1.0); v.length(); a = float[2](1.0, 2.0); run(\n    1);\n}\n"
+    )
+    keys = [s.key for s in miner.glsl_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:name+in-fn",
+            "call:name+in-fn+multiline",
+            "call:other+in-fn",
+            "call:selector+dot+in-fn",
+            "import:include-local",
+            "import:include-sys",
+        ]
+    )
+
+
+def test_every_embedded_python_fixture_file_is_routed_to_embedded_python():
+    """The suffix is python's: a fixture without a content marker would silently test the python profile."""
+    from gitgalaxy.standards.language_lens import LanguageDetector
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    detector = LanguageDetector(LANGUAGE_DEFINITIONS, {})
+    routed = {
+        (case["id"], name): detector.focus(name, text)[0]
+        for case in CATALOGS["embedded_python"]
+        for name, text in case["files"].items()
+    }
+    assert {where: lang for where, lang in routed.items() if lang != "embedded_python"} == {}
+
+
+def test_the_pool_mine_leaves_profile_routed_languages_out(tmp_path, monkeypatch):
+    """By suffix, embedded_python would take every `.py` file of the pool and count it a second time."""
+    pytest.importorskip("tree_sitter_language_pack")
+    empty = {"files": 0, "repos": 0, "shapes": {}, "errors": 0, "crashed": 0}
+    mined = []
+    monkeypatch.setattr(gsc, "_mine_isolated", lambda lang, roots, work: mined.append(lang) or empty)
+    gsc.mine(None, None, [], 1, tmp_path / "all.json", "n")
+    assert "python" in mined and sorted(mined) == sorted(set(miner.EXTRACTORS) - miner.PROFILE_ROUTED)
+    mined.clear()
+    gsc.mine(None, None, ["embedded_python"], 1, tmp_path / "one.json", "n")
+    assert mined == ["embedded_python"]
+
+
 def test_csharp_keys_cover_imports_and_every_call_head():
     pytest.importorskip("tree_sitter_language_pack")
     source = (
@@ -747,7 +803,8 @@ def test_mining_a_tree_reports_uncovered_shapes(tmp_path):
     (tmp_path / "venv" / "skipped.py").write_text("import skipped\n", encoding="utf-8")
     counts, families, examples = miner.mine([tmp_path], "python")
     assert counts == {"import:module": 1, "call:other": 1}
-    text = miner.report(counts, families, examples, miner.covered_ids("python"), uncovered_only=True)
+    covered = {"import:module": ["IMP-PY-001"]}  # fixed, so a new catalog case cannot cover `call:other` here
+    text = miner.report(counts, families, examples, covered, uncovered_only=True)
     assert "call:other" in text and "UNCOVERED" in text
     assert "import:module " not in text
     assert "2 shapes, 1 uncovered; 1 of 2 occurrences" in text
@@ -1742,6 +1799,61 @@ def test_hcl_text_that_only_looks_like_a_module_call_has_no_shape():
     assert _hcl_keys(source) == []
 
 
+def _page_keys(extract, source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(extract(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_html_script_and_link_urls_have_their_own_shapes():
+    source = (
+        b'<script src="a.js"></script>\n<script src="./b.js?v=1"></script>\n<script src=\'/c.js\'></script>\n'
+        b'<SCRIPT SRC=d.js></SCRIPT>\n<script src="https://x.io/e.js"></script>\n<script src="{{ s }}/f.js"></script>\n'
+        b'<link rel="stylesheet" href="../g.css">\n<link rel="icon" href="~/h.svg">\n<link rel=stylesheet\n href="//x.io/i.css">\n'
+    )
+    assert _page_keys(miner.html_shapes, source) == [
+        "import:script+relative",
+        "import:script+dot+query",
+        "import:script+rooted+single-quoted",
+        "import:script+relative+unquoted+uppercase",
+        "import:script+scheme",
+        "import:script+template",
+        "import:link+parent",
+        "import:link+app-rooted+other-rel",
+        "import:link+multiline+protocol-relative",
+    ]
+
+
+def test_html_text_that_only_looks_like_a_load_has_no_shape():
+    source = (
+        b'<!-- <script src="a.js"></script> -->\n<script>var s = \'<link href="b.css">\';</script>\n'
+        b'<a href="c.js">c</a>\n<img src="d.png">\n<script data-src="e.js"></script>\n<link rel="x">\n<script src=""></script>\n'
+    )
+    assert _page_keys(miner.html_shapes, source) == []
+
+
+def test_stylesheet_load_forms_have_their_own_shapes():
+    source = (
+        b'@import "a.css", "b";\n@import url(c.css) screen;\n@IMPORT "./d";\n@import (reference) "e.less";\n'
+        b'@use "sass:math";\n@use "../f" as g;\n@use "_h" with ($i: 1);\n@forward "j/k" show l;\n.m { @import "~n/o"; }\n'
+    )
+    assert _page_keys(miner.css_shapes, source) == [
+        "import:@import+bare+ext+list",
+        "import:@import+bare+conditions+ext+url",
+        "import:@import+dot+uppercase",
+        "import:@import+bare+ext+options",
+        "import:@use+builtin",
+        "import:@use+as+dot",
+        "import:@use+bare+partial+with",
+        "import:@forward+path+show",
+        "import:@import+nested+package",
+    ]
+
+
+def test_stylesheet_text_that_only_looks_like_a_load_has_no_shape():
+    source = b'// @use "a";\n/* @import "b"; */\n.c { content: "@use \'d\';"; }\n@include e;\n@use-x "f";\n'
+    assert _page_keys(miner.css_shapes, source) == []
+
+
 def _cob_keys(source):
     return [s.key for s in miner.cobol_shapes(source)]
 
@@ -1756,7 +1868,21 @@ def test_cobol_load_forms_have_their_own_shapes():
         "import:copy",
         "import:include",
         "import:include+literal",
+        "import:panvalet",
+        "import:panvalet",
+        "import:librarian",
+        "import:librarian",
     ]
+
+
+def test_cobol_library_directives_are_read_only_where_they_stand():
+    """#10726: `-` in column 7 continues a line, and a directive's member stands on its own line."""
+    assert _cob_keys(b"000100 ++INCLUDE A.\n\t-INC B\n    ++include C\n") == [
+        "import:panvalet",
+        "import:librarian",
+        "import:panvalet",
+    ]
+    assert _cob_keys(b"      -INC A\n       COMPUTE X = Y -INC Z.\n-INC\n       MOVE 1 TO X.\n++INCLUDE\n") == []
 
 
 def test_cobol_call_forms_have_their_own_shapes():
@@ -1916,7 +2042,214 @@ def test_crystal_load_words_that_load_nothing_have_no_import_shape():
     assert [k for k in _crystal_keys(source) if k.startswith("import:")] == []
 
 
+def test_makefile_include_forms_have_their_own_shapes():
+    source = (
+        b"include a.mk\n-include b.mk\nsinclude c.mk\ninclude d.mk e.mk\ninclude $(top)/f.mk\ninclude mk/*.mk\n"
+        b"include Rules\n  include g.mk\nifdef X\ninclude h.mk\nendif\ninclude \\\n    i.mk \\\n    j.mk\n"
+    )
+    assert _page_keys(miner.makefile_shapes, source) == [
+        "import:include",
+        "import:include+optional",
+        "import:include+sinclude",
+        "import:include+multiple",
+        "import:include+variable",
+        "import:include+wildcard",
+        "import:include+no-extension",
+        "import:include+indented",
+        "import:include+in-conditional",
+        "import:include+continuation+multiple",
+    ]
+
+
+def test_makefile_calls_are_keyed_by_where_they_stand_and_how_they_are_written():
+    source = (
+        b"a:\n\t$(call f,1)\nb = $(call g)\n$(call h)\n$(eval $(call i,x))\ndefine j\n$(call k)\nendef\n"
+        b"l:\n\t$(foreach x,y,$(call m,$(x)))\n\t${call n}\n\t$(call o.p)\n\t$(call q_$(r))\n\t$(call \\\n\t\ts)\n"
+        b"t: $(call u)\nifeq ($(call v),1)\nendif\n"
+    )
+    assert _page_keys(miner.makefile_shapes, source) == [
+        "call:call+in-recipe",
+        "call:call+in-variable",
+        "call:call",
+        "call:call+in-eval",
+        "call:call+in-define",
+        "call:call+in-recipe+nested",
+        "call:call+braces+in-recipe",
+        "call:call+dotted-name+in-recipe",
+        "call:call+computed-name+in-recipe",
+        "call:call+continuation+in-recipe",
+        "call:call+in-prerequisite",
+        "call:call+in-condition",
+    ]
+
+
+def test_makefile_text_that_only_looks_like_an_include_or_a_call_has_no_shape():
+    source = (
+        b"# include a.mk\n# $(call b)\nincluded := c.mk\nX = include d.mk\ninclude:\n\techo $$(call e)\n"
+        b"f:\n# $(call g)\n\t$(callers) $(subst call,h,i) call j\n"
+    )
+    assert _page_keys(miner.makefile_shapes, source) == []
+
+
+def test_dockerfile_load_forms_have_their_own_shapes():
+    source = (
+        b"FROM a\nFROM r.io/b:1 AS build\nfrom build\nFROM --platform=linux/amd64 c@sha256:0\nFROM \\\n  d\n"
+        b"FROM $E\nFROM scratch\nONBUILD COPY --from=build /a /b\nCOPY --from=0 /a /b\nCOPY --from=f:1 /a /b\n"
+        b'COPY g.sh /b\nCOPY ["h", "/b"]\nADD https://x.io/i.tgz /b\nADD *.jar /b\n'
+        b"RUN --mount=type=bind,from=build,target=/m ls\n"
+    )
+    assert _page_keys(miner.dockerfile_shapes, source) == [
+        "import:from",
+        "import:from+named+registry-path+tag",
+        "import:from+lower-case+stage",
+        "import:from+digest+platform",
+        "import:from+continuation",
+        "import:from+variable",
+        "import:from+scratch",
+        "import:copy-from+in-onbuild+stage",
+        "import:copy-from+index",
+        "import:copy-from+image",
+        "import:copy-context",
+        "import:copy-context+exec-form",
+        "import:add-context+url",
+        "import:add-context+wildcard",
+        "import:run-mount-from+stage",
+    ]
+
+
+def test_dockerfile_text_that_only_looks_like_a_load_has_no_shape():
+    source = (
+        b'# FROM a\nENV FROM=b\nRUN echo "COPY --from=c"\nRUN --mount=type=cache,target=/m ls\nCOPY <<EOF /x\nhi\nEOF\n'
+    )
+    assert _page_keys(miner.dockerfile_shapes, source) == []
+
+
+def _bat_keys(source):
+    return [shape.key for shape in miner.batch_shapes(source)]
+
+
+def test_batch_calls_are_keyed_by_where_they_stand_and_how_they_are_written():
+    source = (
+        b"call :a\n:main\nCALL :a x\nif x call :b-c\nfor %%i in (1 2) do call :d.e\necho . && call :a\n@call :a\n"
+        b"if x (\n  call :a\n) else call :a\ncall ^\n  :a\ncall :%T%\n"
+    )
+    assert _bat_keys(source) == [
+        "call:label+top-level",
+        "call:label+upper-case+with-args",
+        "call:label+hyphenated+in-if",
+        "call:label+dotted+in-for",
+        "call:label+chained",
+        "call:label+at-prefix",
+        "call:label+in-block",
+        "call:label+in-if",
+        "call:label+continuation",
+        "call:label+variable",
+    ]
+
+
+def test_batch_script_runs_are_file_dependencies():
+    source = (
+        b'call a.bat\ncall b.cmd x\ncall c\ncall "%~dp0d.bat"\ncall e\\f.bat\ng.bat\nstart "" /b h.bat\n'
+        b"cmd /c i.bat\ncall %J%.bat\n"
+    )
+    assert _bat_keys(source) == [
+        "import:call-script+bat",
+        "import:call-script+cmd",
+        "import:call-script+no-extension",
+        "import:call-script+bat+quoted+script-dir",
+        "import:call-script+bat+path",
+        "import:run-script",
+        "import:start-script",
+        "import:cmd-script",
+        "import:call-script+bat+variable",
+    ]
+
+
+def test_batch_text_that_only_looks_like_a_call_has_no_shape():
+    source = (
+        b"rem call :a\n:: call b.bat\n@REM call :c\necho call :d\necho (call e.bat)\nif x echo call :f\n"
+        b'goto :g\ncall :eof\ncall mvn.exe\nset H=i.bat\nset "J=call :k"\nstart "" notepad\n'
+    )
+    assert _bat_keys(source) == []
+
+
+def _clist_keys(source):
+    return [shape.key for shape in miner.clist_shapes(source)]
+
+
+def _ezt_keys(source):
+    return [shape.key for shape in miner.easytrieve_shapes(source)]
+
+
+def test_clist_shapes_are_keyed_by_where_they_stand_and_how_they_are_written():
+    source = (
+        b"SYSCALL a\nsyscall b x\nIF &X = 1 THEN SYSCALL c\n  ELSE SYSCALL d\nWHEN (&X = 1) SYSCALL e\n"
+        b"L1: SYSCALL f\nSYSCALL +\n  g\n%H\n%i p\n%&J\nCMD(%K)\nEXEC 'U.CLIST(L)'\nEX CLIST(&M)\n"
+        b"SET &A = 1 /* a note */\n"
+    )
+    assert _clist_keys(source) == [
+        "call:syscall",
+        "call:syscall+lower-case+with-args",
+        "call:syscall+in-if",
+        "call:syscall+in-if",
+        "call:syscall+in-select",
+        "call:syscall+labelled",
+        "call:syscall+continuation",
+        "import:run-member",
+        "import:run-member+lower-case+with-args",
+        "import:run-member+variable",
+        "import:run-member+operand",
+        "import:exec+member+quoted",
+        "import:exec+abbreviated+member+variable",
+    ]
+
+
+def test_clist_text_that_only_looks_like_a_call_has_no_shape():
+    source = (
+        b"/* SYSCALL a */\n/* %B */ SET &A = 1\n/* open to the end of the line SYSCALL c\n"
+        b"/* continued +\n SYSCALL d */\nWRITE SYSCALL e\nWRITENR %F\nSETMSG MSG('%G')\nGOTO H\n"
+        b"SET &A = &STR(%I)\nSET &B = 100%\n"
+    )
+    assert _clist_keys(source) == []
+
+
+def test_easytrieve_shapes_are_performs_calls_and_macros():
+    source = (
+        b"  PERFORM CALC-PAY\n  perform a\nPERFORM +\n  B\n  CALL SUBPGM\n  CALL SUBPGM USING (A)\n"
+        b"%MAC\n%mac P1 P2.\n  IF X EQ 1. PERFORM C. END-IF\n"
+    )
+    assert _ezt_keys(source) == [
+        "call:perform+hyphenated",
+        "call:perform+lower-case",
+        "call:perform+continuation",
+        "call:call",
+        "call:call+using",
+        "import:macro",
+        "import:macro+lower-case+with-args",
+        "call:perform",
+    ]
+
+
+def test_easytrieve_comments_literals_and_sql_have_no_shape():
+    source = (
+        b"* PERFORM A\n  * %B\n  DISPLAY 'PERFORM C %D'\n  SQL SELECT CALL X\n  EXEC SQL CALL Y\n  CALC-PAY = 1\n"
+        b"  END-PERFORM\n"
+    )
+    assert _ezt_keys(source) == []
+
+
+def test_files_named_without_a_suffix_are_found_by_name(tmp_path):
+    for name in ("Makefile", "GNUmakefile", "Kbuild", "a.mk", "Makefile.bak", "notes.txt"):
+        (tmp_path / name).write_bytes(b"include x.mk\n")
+    suffixes = miner.EXTRACTORS["makefile"][0]
+    found = sorted(path.name for path in tmp_path.iterdir() if miner.named_by(path, suffixes))
+    assert found == ["GNUmakefile", "Kbuild", "Makefile", "a.mk"]
+
+
 CALL_FIXTURES = {
+    "makefile": b"a:\n\t$(call f,1)\n",
+    "html": b'<script src="a.js"></script>\n',  # no calls: a load stands in
+    "css": b'@use "a";\n',
     "hcl": b'module "a" {\n  source = "./a"\n}\n',  # no calls: the source of a module block stands in
     "cobol": b"       CALL 'a'.\n",
     "nim": b"proc r() =\n  a(1)\n  b.c(2)\n  d 3\n  g(1).h(2)\n  i(\n    5)\n",
@@ -1984,6 +2317,8 @@ CALL_FIXTURES = {
     "java": b"class P {\n  void f() {\n    g();\n    a.b();\n    a.b().c();\n    this.g();\n    new G(1);\n    run(\n      1);\n  }\n}\n",
     "go": b"package p\nfunc f() {\n\tg()\n\ta.b()\n\ta.b().c()\n\tgo g()\n\tdefer a.b()\n\tfunc() { g() }()\n\th[0](1)\n\trun(\n\t\t1,\n\t)\n}\n",
 }
+# MicroPython is read by the python grammar and its queries, so it is checked on the same source.
+CALL_FIXTURES["embedded_python"] = CALL_FIXTURES["python"]
 
 
 def _paths(tmp_path, lang, sources):
@@ -2042,10 +2377,28 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "dockerfile": (
+        b"FROM a\nFROM b:1 AS build\nfrom build\nONBUILD COPY --from=build /a /b\nCOPY --from=0 /a /b\n"
+        b"COPY g.sh /b\nADD i.tgz /b\nRUN --mount=type=bind,from=build,target=/m ls\n# FROM j\n"
+    ),
+    "makefile": (
+        b"include a.mk\n-include b.mk\nsinclude c.mk\ninclude d.mk e.mk\ninclude $(top)/f.mk\ninclude Rules\n"
+        b"  include g.mk\nifdef X\ninclude h.mk\nendif\n# include i.mk\nincluded := j\n"
+    ),
+    "html": (
+        b'<script src="a.js"></script>\n<script src="./b.js"></script>\n<script src="../c.js"></script>\n'
+        b'<SCRIPT SRC="/d.js"></SCRIPT>\n<link rel="stylesheet" href="e.css">\n<link rel="icon" href="f.svg" />\n'
+        b'<link rel=stylesheet href=g.css>\n<script\n type="module"\n src="h.js"></script>\n'
+    ),
+    "css": (
+        b'@import "a";\n@import url(b.css);\n@import "c", "d";\n@IMPORT "e";\n@use "f";\n@use "g" as h;\n'
+        b'@forward "i";\n@media print {\n  @import "j";\n}\n'
+    ),
     "cobol": (
         b"       COPY A.\n       COPY 'B'.\n       COPY C OF L.\n       COPY D IN L SUPPRESS.\n"
         b"       COPY E REPLACING ==:P:== BY ==Q==.\n       01 F PIC X. COPY F.\n"
         b"       EXEC SQL INCLUDE G END-EXEC.\n       EXEC SQL\n           INCLUDE 'H'\n       END-EXEC.\n"
+        b"++INCLUDE I\n       ++INCLUDE J.\n-INC K\n       -INC L\n"
     ),
     "hcl": (
         b'module "a" {\n  source = "./a"\n}\nmodule "b" {\n  source = "../b"\n}\nmodule "c" {\n  source = "."\n}\n'
@@ -2210,6 +2563,11 @@ HEAD_FIXTURES = {
         b'import (\n\t"g"\n\th "i"\n)\nimport (\n)\n'
     ),
 }
+HEAD_FIXTURES["embedded_python"] = HEAD_FIXTURES["python"]
+HEAD_FIXTURES["glsl"] = (
+    b'#include <a.glsl>\n#include "b.glsl"\n#include "c/d.glsl"\n#include <e/f.glsl>\n'
+    b'#include MAC\n#include "g.glsl"\n#include <h.glsl>\nvoid main() {}\n#include "i.glsl"\n'
+)
 
 
 @pytest.mark.parametrize("lang", PARSED)
@@ -2248,6 +2606,19 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
 @pytest.mark.parametrize(
     ("lang", "source", "structure", "reason"),
     [
+        ("makefile", b"include:\n", "include/ERROR", "a name here: no file is included"),
+        (
+            "dockerfile",
+            b"RUN ls\n",
+            "RUN/run_instruction",
+            "a RUN with no `--mount=...from=`: it reads no stage or image",
+        ),
+        (
+            "dockerfile",
+            b"COPY <<EOF /x\nhi\nEOF\n",
+            "COPY/copy_instruction",
+            "the source is an inline here-document: no file is read",
+        ),
         ("python", b"x = a @ b\n", "@/binary_operator", "`@` as an operator"),
         ("python", b"x = import_module\n", "import_module/assignment", "`import_module` is named, not called"),
         ("javascript", b"x = import.meta.url;\n", "import/meta_property", "`import.meta` loads no module"),
@@ -2272,7 +2643,7 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
         (
             "zig",
             b"const m = @import(name);\n",
-            "@import/BUILTINIDENTIFIER",
+            "@import/builtin_function",
             "the argument is not one string literal: no module is named",
         ),
         ("lua", b"local x = require\n", "require/expression_list", "`require` is named, not called"),
@@ -2353,6 +2724,9 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "in the identification area, columns 73 and on",
         ),
         ("cobol", b"       COPY\n      * end\n", "copy/text", "no operand: no member is named"),
+        ("cobol", b"-INC\n       MOVE 1 TO X.\n", "-inc/text", "no operand: no member is named"),
+        ("cobol", b"++INCLUDE\n       MOVE 1 TO X.\n", "include/text", "no operand: no member is named"),
+        ("cobol", b"      -INC A\n", "-inc/text", "not where a library-manager directive stands"),
         ("matlab", b"import\n", "import/command", "no operand: no class or package is named"),
         ("crystal", b"require = 1\n", "require/ERROR", "`require` is a name here, not a statement"),
         ("groovy", b"def load = 1\n", "load/unit", "`load` loads a file only as a statement with a literal path"),
@@ -2452,6 +2826,9 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"./e.ps1 -x\nImport-ModuleHelper f\n",
         ),
         ("erlang", b'%% -include("a").\nf(import) -> {include, behaviour, "-include_lib(b)", include_row()}.\n'),
+        ("html", b'<!-- <script src="a.js"></script> -->\n<p title="<script src=b>">x</p>\n<a href="c">d</a>\n'),
+        ("dockerfile", b'# FROM a\nENV FROM=b\nLABEL x="COPY --from=c"\nARG ADD\n'),
+        ("css", b'// @use "a";\n/* @import "b"; */\n.c { content: "@use \'d\';"; }\n@include e;\n'),
         ("hcl", b'# module "a" {\n#   source = "./a"\n# }\ns = "module"\nmodulex = 1\n'),
         ("nim", b'# import a\n#[ include b ]#\nlet s = "from c import d"\nlet importer = 1\nexport e\n'),
         ("ada", b'-- with A;\npackage P is\n  S : constant String := "with B;";\n  Without : Integer;\nend P;\n'),
@@ -2509,16 +2886,16 @@ def test_a_pinned_corpus_must_be_present_on_its_pin_and_unmodified(tmp_path):
 def test_the_written_report_names_pins_and_no_paths(tmp_path, monkeypatch):
     pytest.importorskip("tree_sitter_language_pack")
     repo = tmp_path / "corpus"
-    names = {lang: "secret_name" + miner.EXTRACTORS[lang][0][0] for lang in PARSED}
+    names = {lang: "secret_name" + miner.EXTRACTORS[lang][0][0] for lang in RECORDED}
     head = _repo(repo, {name: CALL_FIXTURES[lang].decode() for lang, name in names.items()})
     monkeypatch.setattr(miner, "pinned_corpora", lambda lang: [miner._pinned("c", repo, "", head)])
     target = tmp_path / "report.md"
     assert miner.main(["--write", str(target)]) == 0
     text = target.read_text(encoding="utf-8")
-    assert all(f"## {lang}" in text for lang in PARSED)
+    assert all(f"## {lang}" in text for lang in RECORDED)
     assert f"`c@{head}` (1 files)" in text
     assert "| count | tags.scm | tokens | shape |" in text
-    assert text.count("Import and decorator tokens with no shape: 0.") == len(PARSED)
+    assert text.count("Import and decorator tokens with no shape: 0.") == len(RECORDED)
     assert str(tmp_path) not in text and "secret_name" not in text
 
 
@@ -2526,7 +2903,7 @@ def test_the_recorded_report_leaves_no_token_unseen():
     """The second check (#10127): every import and decorator token in the committed report has a shape or a reason."""
     text = (Path(__file__).resolve().parents[2] / "docs" / "graph_shape_mining.md").read_text(encoding="utf-8")
     sections = text.split("\n## ")[1:]
-    assert sorted(s.split("\n", 1)[0] for s in sections) == sorted(PARSED)
+    assert sorted(s.split("\n", 1)[0] for s in sections) == sorted(RECORDED)
     for section in sections:
         lang = section.split("\n", 1)[0]
         assert "Import and decorator tokens with no shape: " in section, lang
@@ -2539,3 +2916,93 @@ def test_the_miner_takes_a_directory_or_a_pinned_run_not_both(argv):
     with pytest.raises(SystemExit) as refused:
         miner.main(argv)
     assert refused.value.code == 2
+
+
+def _keys(lang, source):
+    return [s.key for s in miner.EXTRACTORS[lang][1](source)]
+
+
+@pytest.mark.parametrize(
+    ("source", "keys"),
+    [
+        (b"- uses: a/b@v1\n", ["import:uses"]),
+        (b"uses: './a.yml'\n", ["import:uses+local+quoted"]),
+        (b"- uses:\n    docker://a:1\n", ["import:uses+docker+next-line"]),
+        (b"image:\n  name: a:1\n", ["import:image+mapping"]),
+        (b"include: a.yml\n", ["import:include"]),
+        (b"include: [a.yml, 'b.yml']\n", ["import:include+flow-list", "import:include+flow-list+quoted"]),
+        (b"include:\n- a.yml\n- local: /b.yml\n", ["import:include+list", "import:include+local-key"]),
+        (b"- import_playbook: a.yml\n", ["import:import-playbook"]),
+        (b"- ansible.builtin.include_tasks:\n    file: a.yml\n", ["import:include-tasks+mapping"]),
+        (b"extends:\n  file: a.yml\n", ["import:extends+mapping"]),
+        (b"# uses: a\nrun: echo 'uses: b'\nrun: |\n  uses: c\n  image: d\n", []),
+        (b"image:\n  repository: a\nuses: ${{ matrix.x }}\n", []),
+        (b"strategy:\n  matrix:\n    include:\n      - os: a\n", []),
+    ],
+)
+def test_yaml_reader_keys(source, keys):
+    assert _keys("yaml", source) == keys
+
+
+@pytest.mark.parametrize(
+    ("source", "keys"),
+    [
+        (b"[a](b.md)\n", ["import:link"]),
+        (b"![a](b.png 'T')\n", ["import:image+titled"]),
+        (b"[![a](b.png)](c.md#d)\n", ["import:link+fragment", "import:image"]),
+        (b"[a](<b c.md>)\n", ["import:link+angle"]),
+        (b"[a]: b.md\n", ["import:reference"]),
+        (b"<img src='a.png'> <a href=\"b.md\">c</a>\n", ["import:html-src", "import:html-href"]),
+        (b"[[A]] [[B|c]]\n", ["import:wikilink", "import:wikilink+alias"]),
+        (b"include::a.adoc[]\n", ["import:asciidoc-include"]),
+        (b"import A from './a.mdx'\n", ["import:mdx-import"]),
+        (b"[a](https://x/b.md) [c](#d) [e](//f) [g](mailto:h@i)\n[^1]: note\n", []),
+        (b"`[a](b.md)` ``[c](d.md)``\n<!--\n[e](f.md)\n-->\n", []),
+        (b"> ~~~\n> [a](b.md)\n> ~~~\n````\n```\n[c](d.md)\n````\n", []),
+    ],
+)
+def test_markdown_reader_keys(source, keys):
+    assert _keys("markdown", source) == keys
+
+
+@pytest.mark.parametrize(
+    ("source", "keys"),
+    [
+        (b"r = f32[] call(a), to_apply=%f\n", ["call:to-apply+percent"]),
+        (b"r = f32[] fusion(a), kind=kLoop, calls=f.2\n", ["call:calls"]),
+        (b"r = f32[] async-start(a), calls={%f}\n", ["call:calls+list+percent"]),
+        (b"w = f32[] while(a), condition=%c, body=%b\n", ["call:condition+percent", "call:body+percent"]),
+        (b"true_computation=y, false_computation=n\n", ["call:true-computation", "call:false-computation"]),
+        (b"branch_computations={a,\n  b}\n", ["call:branch-computations+list", "call:branch-computations+list"]),
+        (b"called_computations={a}\n", ["call:called-computations+list"]),
+        (b"select=%s, scatter=%t\n", ["call:select+percent", "call:scatter+percent"]),
+        (b'custom_call_target="Sharding"\n', ["call:custom-call-target+string"]),
+        (b'// to_apply=f\n/* calls=f */\nmetadata={op_name="to_apply=f custom_call_target=1"}\n', []),
+        (b"dimensions={0}, kind=kLoop, scatter_dims={1}, calls_x=f\n", []),
+    ],
+)
+def test_hlo_reader_keys(source, keys):
+    assert _keys("hlo", source) == keys
+
+
+@pytest.mark.parametrize(
+    ("source", "keys"),
+    [
+        (b"func.call @f() : () -> ()\n%0 = call @f() : () -> i32\n", ["call:func.call", "call:call"]),
+        (b"llvm.call fastcc @f()\nllvm.invoke @f() to ^a unwind ^b\n", ["call:llvm.call", "call:llvm.invoke"]),
+        (b"%0 = async.call @f()\nspirv.FunctionCall @f()\n", ["call:async.call", "call:spirv.FunctionCall"]),
+        (b'func.call @m::@f()\nfunc.call @"a b"()\n', ["call:func.call+nested", "call:func.call+quoted"]),
+        (b"gpu.launch_func @k::@f blocks in (%a)\n", ["call:gpu.launch-func+nested"]),
+        (b"transform.include @f failures(propagate) ()\n", ["call:transform.include"]),
+        (b'"func.call"(%a) {callee = @f} : (i32) -> ()\n', ["call:func.call+generic"]),
+        (
+            b"call_indirect %f() : () -> ()\nllvm.call %p()\n",
+            ["call:call-indirect+indirect", "call:llvm.call+indirect"],
+        ),
+        (b'emitc.call_opaque "f"()\n', ["call:emitc.call-opaque+string"]),
+        (b'// call @f\n{note = "call @f \\"func.call\\"() {callee = @f}"}\n', []),
+        (b"func.func @call() {\n%call = func.constant @f : () -> ()\n^call:\n#call @f\n!call @f\n", []),
+    ],
+)
+def test_mlir_reader_keys(source, keys):
+    assert _keys("mlir", source) == keys

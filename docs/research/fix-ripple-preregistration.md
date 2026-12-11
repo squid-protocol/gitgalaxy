@@ -26,7 +26,22 @@ score, and its results are associations, never a risk claim.
 | H2 | lifecycle-named (free/close/destroy/...) with fan-in >= 8 have lift > 1 under def B | pooled CI excludes 1 in a majority of repositories. Withdrawn after wave 1 (a churn effect); not rerun by default |
 | H3 | fan-out partial Spearman (controls LOC, complexity) with touches > 0 | positive in a majority of repositories |
 | H4 | consumer-ish lift > producer-ish lift under def B | consumer CI above 1 and producer CI below 1, or non-overlapping |
-| H5 | co-changed pairs within 2 hops >= 1.5x a directory-matched null | in a majority of repositories (not implemented in slice 1) |
+| H5 | co-changed pairs within 2 hops >= 1.5x a directory-matched null | in a majority of repositories (rules for the tool's version: below) |
+
+## H5 as the tool computes it (added 2026-12-11, after pre-registration)
+
+The study's script is lost, so these rules are rebuilt from its description (#8958, #8955). The hypothesis and its pass rule are unchanged.
+
+* **Pairs:** functions changed together in one def-B commit, each pair once per commit; a commit naming more than 12 functions is skipped.
+* **Distance:** at most 2 call hops, ignoring direction.
+* **Nulls:** one member of the pair is replaced by another fix-touched (def B) function: `repo` from anywhere (wave 1), `dir` from the
+  replaced member's directory, or its file for a same-file pair (the pre-registered null), `dir_size` the same with LOC+1 within a factor
+  of 2. Each is the exact share over all candidates and both sides. Observed and null shares cover the same pairs, so each null reports its own.
+* **Verdict:** repositories with at least 100 matched pairs count. `H5` reads `dir`; `H5_size_matched` reads `dir_size` and is secondary,
+  not pre-registered.
+
+**Correction to the graph definition above:** the tool keeps the resolver's confident steps (`class`, `qualified`, `typed`, `file`,
+`import`, `unique`, `proximate`; `CONFIDENT_STEPS`), not `scoped` or `unique`.
 
 ## Results recorded before the tool existed (the regression fixture)
 
@@ -39,3 +54,8 @@ change-proneness effects. The tool must fail loudly if a verdict changes after a
 
 Keyword fix detection, HEAD-only graph, hunk-header attribution (renamed functions are dropped), test/doc/vendor removal is a choice
 (an explicit flag, default off, recorded next to every number), effects of 10-25% are small.
+
+H5: the pair rules are rebuilt and may differ from the study's. Size matching is on LOC only and drops pairs with no match. Only def B
+is computed (no any-commit control), and no confidence interval is put on an H5 lift.
+
+The rerun on the four fresh C repositories at pinned commits, beside the recorded figures: [fix-ripple-results.md](fix-ripple-results.md).

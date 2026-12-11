@@ -44,7 +44,7 @@
    "program_source": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl"
   }
  ],
- "notes": "The example-health-apis patient REST wrapper HCPRESTW, started with a channel (no COMMAREA): GET CONTAINER DFHHTTPMETHOD picks GET, PUT or POST, and the DFHWS-URIMAPPATH, DFHWS-URI-QUERY, DFHWS-URI-RESID and DFHWS-DATA containers carry the request. The scenarios are the abend paths, a GET (found and not found) through HCP1BI01 and a POST through HCP1BA01 against the seeded Db2 tables; the PUT path past its body check stays open: its update program HCP1BU01 LINKs LGUCDB01, which the estate does not hold (#9631). Derived from IBM's example-health-apis (github.com/ibm/example-health-apis, Apache-2.0; (C) Copyright IBM Corp. 2011, 2014): LICENSE here is the corpus's own, NOTICE names the source and what was derived. DISPLAY output is not compared (sysout false): the Java side of a CICS run of an estate with no batch package writes it to stdout, not to the task's .sysout file (P128).",
+ "notes": "The example-health-apis patient REST wrapper HCPRESTW, started with a channel (no COMMAREA): GET CONTAINER DFHHTTPMETHOD picks GET, PUT or POST, and the DFHWS-URIMAPPATH, DFHWS-URI-QUERY, DFHWS-URI-RESID and DFHWS-DATA containers carry the request. The scenarios are the abend paths, a GET (found and not found) through HCP1BI01 and a POST through HCP1BA01 against the seeded Db2 tables; the PUT path past its body check stays open: its update program HCP1BU01 COPYs LGCMAREA, a member the estate does not publish, so it cannot be built (#9631). Derived from IBM's example-health-apis (github.com/ibm/example-health-apis, Apache-2.0; (C) Copyright IBM Corp. 2011, 2014): LICENSE here is the corpus's own, NOTICE names the source and what was derived. DISPLAY output is not compared (sysout false): the Java side of a CICS run of an estate with no batch package writes it to stdout, not to the task's .sysout file (P128).",
  "scenarios": [
   {
    "name": "unsupported-method",
@@ -190,6 +190,99 @@
     }
    },
    "why": "POST with a DFHWS-DATA body: LINK HCP1BA01 adds the PATIENT and USER rows, DFHRESPONSE is PUT, then WRITE-TSQ"
+  },
+  {
+   "name": "get-no-urimappath",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "GET     "
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000001"
+     }
+    }
+   },
+   "why": "GET without DFHWS-URIMAPPATH: GET CONTAINER is not NORMAL, GET-RESID displays the failure and goes on"
+  },
+  {
+   "name": "get-with-query",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "GET     "
+     },
+     "DFHWS-URIMAPPATH": {
+      "text": "hcp/patient/*patient"
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000001"
+     },
+     "DFHWS-URI-QUERY": {
+      "text": "verbose=1"
+     }
+    }
+   },
+   "why": "GET with a DFHWS-URI-QUERY container: GET-RESID reads it NORMAL and displays it"
+  },
+  {
+   "name": "get-response-containererr",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "GET     "
+     },
+     "DFHWS-URIMAPPATH": {
+      "text": "hcp/patient/*patient"
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000001"
+     }
+    }
+   },
+   "why": "the PUT CONTAINER of DFHWS-DATA answers CONTAINERERR RESP2 18 (X17): PUT-RESPONSE-ROOT-DATA takes GENERIC-ABEND",
+   "faults": [
+    {
+     "cmd": "PUT-CONTAINER",
+     "resp": "CONTAINERERR",
+     "resp2": 18
+    }
+   ]
+  },
+  {
+   "name": "post-response-containererr",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "POST    "
+     },
+     "DFHWS-URIMAPPATH": {
+      "text": "hcp/patient/*patient"
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000007"
+     },
+     "DFHWS-DATA": {
+      "text": "00000000077234567890Grace               Hopper              1906-12-097 Navy Yard              VA1 2BC 07700900007         grace@example.org                       "
+     }
+    }
+   },
+   "why": "the PUT CONTAINER of DFHRESPONSE answers CONTAINERERR RESP2 18 (X17): POST-DATA ABENDs POSA",
+   "faults": [
+    {
+     "cmd": "PUT-CONTAINER",
+     "resp": "CONTAINERERR",
+     "resp2": 18
+    }
+   ]
   }
  ],
  "sysout": false,

@@ -102,6 +102,38 @@ fix leaves the mechanism tested in the forms real code uses most.
   and after.
 - Tick the line on the issue when the PR merges. If the fix also clears a shape on #10128's ledger list, tick it there.
 
+## Catalog case and miner traps
+
+**Writing a case** (run `tests/tools/test_graph_shapes.py` after editing; the grid script does not check all of these):
+
+- `shape` must be a key the miner reports for that case's own files; an identifier passed as an argument adds
+  `+name-argument`, so use literals when the shape does not name it (#10499, #10559, #10833).
+- A new catalog needs a string, comment and name decoy for each edge kind (#10870).
+- The case must give the engine something to draw: a REXX call sits inside a labelled routine (a main-level decoy
+  passes vacuously, #10750); a Batch label needs a caller to count as a unit (#10827); a Haskell caller needs a
+  signature with an arrow or `IO` (#10579); a C-family `.h` needs a `.c` file too, or no include edge is drawn (#10857).
+- SQL call labels drop the schema (`CALL S1.P2` is labelled `b.sql:P2`) (#10790).
+- On a loaded box, narrow `test_shape` with `-k "not test_shape or <CODE>"`: the all-language run can pass 20 minutes
+  (#10839).
+
+**Adding or changing an extractor** (`tests/tools/graph_shape_miner.py`):
+
+- Check the language's `tags.scm` has `reference.call` before adding it to `TAGS_QUERIES` (#10344).
+- A new miner language needs `CALL_FIXTURES` and `HEAD_FIXTURES` entries in `test_graph_shapes.py`, even with no
+  `tags.scm`; a grammar-read language with no file in the pinned corpora also needs an `UNPINNED` entry, or `--write`
+  raises (#10530, #10544, #10827).
+- `_CALLED_WORDS` is shared across languages (a colliding load keyword needs a `token_check` exemption), and
+  `token_check` treats `@` as a decorator head and pairs a head word only through `_call_of`: add a new language in
+  both places, or rows show UNSEEN (#10544, #10600).
+- Elixir's `tags.scm` `@ignore` patterns do not apply to a raw query run: name special forms and definers in
+  `_skip_reason` (#10586).
+- Do not mine COBOL with the tree-sitter `cobol` grammar: `EXEC SQL INCLUDE` becomes an ERROR and later statements are
+  lost (#10720).
+- Grammars: Fortran reads fixed-form comments and column-6 continuations as code (rewrite first, keeping byte offsets,
+  #10544); PowerShell loses following lines on a bare forward-slash path (#10490); Tcl parses braced data and `switch`
+  patterns as commands and swallows the command after `;` (#10537); Erlang keeps `-ifdef` / `-endif` as siblings of the
+  forms between them (#10589); `scss` turns `@use "x" with (...)` into an ERROR (blank the block, same length, #10808).
+
 ## Filing
 
 - A new gap goes onto the open issue for its mechanism, as one checklist line, and its catalog case gets that issue

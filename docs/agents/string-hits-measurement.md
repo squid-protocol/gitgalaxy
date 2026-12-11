@@ -874,3 +874,38 @@ that set. `nix` has no `planned_debt` rule.
 `tests/test_string_mask_fragile_debt_forms_9640.py` pins `fragile_debt` against the other literal forms (triple-quoted, raw, f-string, bytes, escaped quote, template, regex,
 verbatim, interpolated, text block, heredoc, long bracket) in 19 languages (marker inside counts 0), and a real comment after a string on the same line (counts at least 1).
 No engine change was needed: every form already counted 0.
+
+### ownership and spec_exposure across every string-masked language (#9640, 2026-12-10)
+
+`tests/test_string_mask_ownership_spec_9640.py` pins both families for every language in `STRING_MASKED_LANGS` that carries the rule (string probe counts 0, comment probe counts at least 1; 117 cases).
+No engine change was needed. Two stated exceptions read a string: perl `ownership` (pod `=head1 AUTHOR`, already in `READS_STRINGS_RULES`) and tcl `spec_exposure` (`[spec]` in a quoted word is command substitution, and a braced word is code or data). The unmasked set is the same seven languages as for the debt families, minus `easytrieve` (no such rule).
+
+### doc across every string-masked language (#9640, 2026-12-11)
+
+`doc` is the one comment-stream family still in `STRING_MASK_EXEMPT_FAMILIES` (its comment surface also carries python docstrings and other
+quoted doc forms). `tests/test_string_mask_doc_9640.py` measures it with a `@param x` tag written in a string literal and in a comment, and pins
+the result as a stated set. No engine change.
+
+- 12 languages count the tag inside a string: apex, c, cpp, dart, groovy, kotlin, objective-c, php, scala, solidity, typescript, yacc (the bare `@param` arm of their `doc` rule runs over the code stream).
+- The other `@param` languages (ada, assembly, css, db2_sql, fortran, haskell, matlab, postgresql, ruby, scheme, shell, sqlite, tcl) count 0 in a string and at least 1 in a comment.
+- 30 languages document through another form (a docstring, `description` key, label, block); a `@param` comment does not count there, so they are pinned apart.
+
+Masking `doc` is an owner decision: a doc rule that begins at a quote (python and julia docstrings, elixir `@doc "..."`) would need a `READS_STRINGS_RULES` entry each.
+
+### yaml multi-line scalars and zig `\\` lines (#9640, 2026-12-11)
+
+A `Prism.split_streams` probe (a comment marker inside a multiline string) found two more string-masked languages cutting string
+data as a comment; both are fixed in `prism.py` and pinned in `tests/test_string_mask_default.py`.
+
+- yaml: a quoted scalar spanning lines. `yaml` joins the multiline-literal comment cut.
+- zig: a `\\` multiline-string line holding `//` (a URL cut the code line). Prism now shields the line, as the detector already did (#6435).
+
+The positional comment stream (per-function comment hits) still has no multiline-literal cut for the languages that cut by literal mask;
+zig is covered there because its shield is per line.
+
+### fragile_debt on a multi-line string (#9640, 2026-12-11)
+
+`tests/test_string_mask_fragile_debt_multiline_9640.py` pins `fragile_debt` for a marker on its own line inside a string that spans lines
+(triple quote, backtick, plain quote, C raw string, Lua `[[ ]]`, SQL `'`): 35 string-masked languages, each probe counting 0 on the default engine and at least 1 under
+`unmasked_engine()`. No engine change was needed. Seven masked languages have no valid probe and are stated: acs and zscript declare their quotes one-line in
+`literal_shields.py`, css / haskell / pli / yacc have no string that spans a raw newline, and embedded_python counts 0 either way. A PostgreSQL `$$` body is not masked (it holds code with real comments).

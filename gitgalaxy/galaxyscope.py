@@ -18,6 +18,7 @@ import importlib.util
 import logging
 import multiprocessing
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -40,7 +41,7 @@ from gitgalaxy.core.detector import HAS_TIKTOKEN, _compiled_rules
 from gitgalaxy.core.function_graph import attach_function_metrics, function_metrics
 from gitgalaxy.core.generated_fastlane import clean_directive_table_scan
 from gitgalaxy.core.guidestar_lens import GuideStarLens
-from gitgalaxy.core.invocation_resolver import resolve_invocations, resolve_transactions
+from gitgalaxy.core.invocation_resolver import resolve_invocations, resolve_transactions, unit_call_sites
 from gitgalaxy.core.mainframe_boundary import extract_boundary
 from gitgalaxy.core.matlab_packages import blank_matlab_for_imports
 from gitgalaxy.core.network_risk_sensor import (
@@ -54,6 +55,7 @@ from gitgalaxy.core.network_risk_sensor import (
 )
 from gitgalaxy.core.prefetch import start_prefetch
 from gitgalaxy.core.prism import Prism, extract_mitigations
+from gitgalaxy.core.ruby_autoload import ruby_autoload_tokens
 from gitgalaxy.core.rust_modules import enclosing_modules, inline_module_spans, rescope_to_file
 from gitgalaxy.core.scheme_imports import scheme_declared_libraries, scheme_import_tokens
 from gitgalaxy.core.source_text import parse_source_encoding, read_source, resolve_declared_encoding
@@ -597,6 +599,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     `imports_skip_string_literals` (Python) a match that starts inside a string
     literal is text, not an import (IMP-PY-025). `imports_skip_literal_text` (Ruby, Crystal; the value is the
     language) does the same for a keyword in a string, heredoc, `%` literal or regex, on the RAW source (#10123).
+    `module_path_segments_group` (Ruby `File.join`) holds a list of quoted segments of one local path.
     """
     # #3641: a Scheme load form holds several targets, wrapped and spelled as lists,
     # so its forms are read whole instead of one capture per form.
@@ -631,6 +634,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     local_group = lang_def.get("local_module_capture_group")
     path_group = lang_def.get("module_path_capture_group")  # one group, or a tuple of them (#10126)
     path_groups = path_group if isinstance(path_group, tuple) else (path_group,) if path_group else ()
+    segments_group = lang_def.get("module_path_segments_group")
     # #4544: Rust `mod tests { use super::*; }` -- a `self::`/`super::` path inside an
     # inline module is rewritten relative to the file (core/rust_modules.py).
     inline_spans = inline_module_spans(content) if lang_def.get("inline_module_scopes") else []
@@ -642,6 +646,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     if literal_lang:
         content, in_literal = import_view(content, literal_lang)
         matches = _code_matches(import_regex, content, in_literal)
+        if literal_lang == "ruby":  # #10123: `autoload :C` names no path; ActiveSupport derives it
+            tokens.update(ruby_autoload_tokens(content, in_literal))
     else:
         matches = import_regex.finditer(content)
     for match in matches:
@@ -654,6 +660,13 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
             module_path = named.strip().replace("\\", "/")
             if module_path and not module_path.startswith("/"):
                 tokens.add(module_path if module_path.startswith(("./", "../")) else "./" + module_path)
+            continue
+        if segments_group and match.group(segments_group):
+            # Not `posixpath.join` on the raw parts: Ruby's `File.join` does not restart at a leading `/`.
+            parts = (p.strip("/") for p in re.findall(r"""['"]([^'"]*)['"]""", match.group(segments_group)))
+            joined = posixpath.normpath("/".join(p for p in parts if p) or ".")
+            if joined not in (".", "..") and not joined.endswith("/.."):  # a directory, not a file
+                tokens.add(joined if joined.startswith("../") else "./" + joined)
             continue
         if local_group and match.group(local_group):
             tokens.add("./" + match.group(local_group).strip())
@@ -2500,11 +2513,6 @@ class Orchestrator:
             # cross-file calls.
             import_edges = self.network_sensor.resolve_import_edges(self.parsed_files)
             self._resolve_function_calls()
-            # #3200/#3201: the mainframe call graph (COBOL CALL, CICS LINK/XCTL, JCL
-            # EXEC PGM=). Since #3237 its resolved edges enter the dependency graph
-            # like #3333's function calls -- see invocation_resolver.py's header.
-            self.invocation_ambiguities = []
-            self.call_sites, self.invocation_edges = resolve_invocations(self.parsed_files, self.invocation_ambiguities)
             self.parsed_files, network_macro = self.network_sensor.build_dependency_graph(
                 self.parsed_files, confident_file_pairs(self.fcall_sites), import_edges, self.invocation_edges
             )
@@ -3444,6 +3452,13 @@ class Orchestrator:
         # #3330: function-level PageRank / fan-in / fan-out / upstream from the
         # confident links, hung on each function for the recorders. New columns
         # only -- no file-level metric or risk score reads them.
+        # #3200/#3201: the mainframe call graph (COBOL CALL, CICS LINK/XCTL, JCL
+        # EXEC PGM=). Since #3237 its resolved edges enter the dependency graph
+        # like #3333's function calls -- see invocation_resolver.py's header.
+        # #10724: after `resolve_calls`, so a LINK/XCTL row never moves its rates.
+        self.invocation_ambiguities = []
+        self.call_sites, self.invocation_edges = resolve_invocations(self.parsed_files, self.invocation_ambiguities)
+        self.fcall_sites += unit_call_sites(self.parsed_files, self.call_sites, self.fcall_sites)
         t_graph = time.time()
         attach_function_metrics(self.parsed_files, function_metrics(self.parsed_files, self.fcall_sites))
         logger.debug(f"⏱️ EXECUTION_TIME [Function Graph Metrics]: {time.time() - t_graph:.2f}s")
@@ -4706,9 +4721,6 @@ class Orchestrator:
             # imports, then calls, then metrics over both -- as a full scan does).
             import_edges = self.network_sensor.resolve_import_edges(self.parsed_files)
             self._resolve_function_calls()
-            # #3200/#3201, #3237: same resolution in delta mode, into the same graph.
-            self.invocation_ambiguities = []
-            self.call_sites, self.invocation_edges = resolve_invocations(self.parsed_files, self.invocation_ambiguities)
             self.parsed_files, network_macro = self.network_sensor.build_dependency_graph(
                 self.parsed_files, confident_file_pairs(self.fcall_sites), import_edges, self.invocation_edges
             )

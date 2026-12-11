@@ -1,0 +1,10 @@
+{
+  "kind": "job",
+  "job": "LOADPADB",
+  "steps": [
+    {
+      "case": "carddemo-paudblod"
+    }
+  ],
+  "notes": "#10497: CardDemo job LOADPADB (app/app-authorization-ims-db2-mq/jcl/LOADPADB.JCL), its program step STEP01 (PAUDBLOD, a BMP that loads DBPAUTP0) run as the step case carddemo-paudblod. The step case commits no port (det sweep): the harness translates it with the det translator for the job's Java side. INFILE1 and INFILE2 are not shipped with CardDemo: the step case generates them from the program's record layouts. COMP-5 byte order is a declared difference, as in the step case. DL/I is the harness stub (register family I), not IMS. Assumption: the JCL wiring is this file, not a read job (register F4)."
+}

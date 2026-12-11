@@ -1200,10 +1200,10 @@
       "perl/spamassassin/AsyncLoop.pm": "88 instances",
       "perl/spamassassin/HTML.pm": "149 instances",
       "perl/spamassassin/Makefile.PL": "55 instances",
-      "perl/spamassassin/Message.pm": "139 instances",
-      "perl/spamassassin/Parser.pm": "168 instances",
-      "perl/spamassassin/PerMsgStatus.pm": "298 instances",
-      "perl/spamassassin/SpamAssassin.pm": "132 instances"
+      "perl/spamassassin/Message.pm": "141 instances",
+      "perl/spamassassin/Parser.pm": "169 instances",
+      "perl/spamassassin/PerMsgStatus.pm": "299 instances",
+      "perl/spamassassin/SpamAssassin.pm": "134 instances"
     },
     "php/guzzle": {
       "php/guzzle/Client.php": "57 instances",
@@ -1564,7 +1564,7 @@
     },
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": "3 instances",
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "6 instances",
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "9 instances",
       "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": "5 instances"
     },
     "ruby/rails": {
@@ -1664,7 +1664,7 @@
       "shell/brew/brew": "27 instances",
       "shell/brew/brew.rb": "65 instances",
       "shell/brew/cask.rb": "11 instances",
-      "shell/brew/download_strategy.rb": "104 instances",
+      "shell/brew/download_strategy.rb": "106 instances",
       "shell/brew/formula.rb": "6 instances"
     },
     "shell/curl": {

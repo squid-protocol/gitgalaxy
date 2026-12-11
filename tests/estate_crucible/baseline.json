@@ -171,7 +171,7 @@
    "pass": 330,
    "fail": 0,
    "missing": 1,
-   "phantom": 0,
+   "phantom": 2,
    "unscored": 0
   },
   "call_sites": {
@@ -308,7 +308,7 @@
    "unscored": 0
   },
   "file_edges": {
-   "pass": 67,
+   "pass": 73,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
@@ -351,6 +351,8 @@
   "data_moves|apps/INVT/cobol/INVTRLD.cbl|ADD WS-BUMP -> RELOAD @33": "phantom",
   "data_moves|apps/INVT/cobol/INVTRLD.cbl|ADD WS-BUMP -> SERVICE @33": "phantom",
   "data_moves|apps/INVT/cobol/INVTRLD.cbl|ADD WS-BUMP -> STK-AREA @33": "phantom",
+  "edges|apps/ACCT/cobol/ACCTPOST.cbl|ACCTPOST.calls_out_to 1000-EXIT": "phantom",
+  "edges|apps/ACCT/cobol/ACCTPOST.cbl|ACCTPOST.calls_out_to 2000-EXIT": "phantom",
   "edges|apps/HKEP/cobol/HKEPWALK.cbl|1000-SCAN -perform-> 1000-SCAN @31": "missing",
   "jcl_dds|apps/AIXA/jcl/AIXARU2.jcl|UR9191.UXRWR @58": "missing",
   "jcl_dds|apps/AIXA/jcl/AIXARU2.jcl|UX9090.UXOUT @51": "missing",
@@ -377,5 +379,5 @@
   "sql_statements|apps/CUST/cobol/CUSTDBIO.cbl|CALL @38 procedure PRODPROC.CUSTBAL": "unscored",
   "sql_statements|apps/CUST/cobol/CUSTDBIO.cbl|CALL @42 procedure CUSTAUDT": "unscored"
  },
- "checks_total": 4548
+ "checks_total": 4556
 }

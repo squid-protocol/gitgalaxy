@@ -20,6 +20,11 @@ on:
       - "tests/cics_crucible/ports/*/*/evidence.json"
       - "tests/tools/evidence.py"
       - ".github/workflows/evidence-pages.yml"
+  # #8033: a night whose records only moved fingerprints changes no record on main (they are receipts on `generated`),
+  # so no push would re-render the dates and digests the pages print: render nightly too, after the 03:17 refresh. Not
+  # `workflow_run`: Main Watch subscribes to this workflow and would loop.
+  schedule:
+    - cron: "43 8 * * *"
   workflow_dispatch:
 
 permissions:
@@ -61,6 +66,8 @@ jobs:
           GITGALAXY_LICENSE_KEY: COMMUNITY_FREE_TIER
         run: |
           cd main
+          # #8033: a re-proof that moved only fingerprints and times is a receipt on `generated`, not a record change
+          python tests/tools/generated_branch.py fetch tests/equivalence/evidence_receipts.json
           PYTHONPATH="$PWD" python tests/tools/evidence.py render
 
       # #4925: only main may write `generated`. A workflow_dispatch from any other ref lays the rendered pages into a

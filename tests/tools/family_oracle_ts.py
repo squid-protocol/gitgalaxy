@@ -575,6 +575,51 @@ def _matches(full: str, patterns: tuple[str, ...]) -> str | None:
     return None
 
 
+_JS_REGEX_RECEIVER_METHODS = frozenset({"test", "exec"})
+_REGEX_ARG_METHODS = frozenset({"match", "matchAll"})
+_JAVA_BARE_REGEX_METHODS = frozenset({"replaceAll", "replaceFirst", "split"})
+
+
+def _is_regexp_expr(node) -> bool:
+    """A regex literal, or `RegExp(...)` / `new RegExp(...)` (#10881)."""
+    if node is None:
+        return False
+    if node.type == "regex":
+        return True
+    if node.type == "parenthesized_expression":
+        return any(_is_regexp_expr(c) for c in node.children if c.is_named)
+    if node.type in ("new_expression", "call_expression"):
+        callee = node.child_by_field_name("constructor" if node.type == "new_expression" else "function")
+        return _text(callee) == "RegExp"
+    return False
+
+
+def _bare_regex_call_ok(spec: Spec, node, hit: str) -> bool:
+    """A bare method name (`test`, `match`, `split`) is a regex site only when the receiver or an argument shows a regex (#10881).
+
+    `db.exec(sql)`, `QUnit.test(...)`, `t.match("a", "b")` and `clients.matchAll()` share the names but evaluate no regular expression.
+    JavaScript/TypeScript: `.test` / `.exec` need a regex receiver; `.match` / `.matchAll` need a regex argument. Java: `split`,
+    `replaceAll`, `replaceFirst` need a string-literal or `Pattern` first argument (`List.replaceAll(lambda)` is not one).
+    """
+    if spec.ts_name in ("javascript", "typescript"):
+        if hit not in _JS_REGEX_RECEIVER_METHODS and hit not in _REGEX_ARG_METHODS:
+            return True
+        fn = node.child_by_field_name("function")
+        if fn is None or fn.type != "member_expression":
+            return False  # a bare `test(...)` / `match(...)` call has no receiver
+        args = node.child_by_field_name("arguments")
+        if hit in _JS_REGEX_RECEIVER_METHODS:
+            return _is_regexp_expr(fn.child_by_field_name("object"))
+        return args is not None and any(_is_regexp_expr(a) for a in args.children if a.is_named)
+    if spec.ts_name == "java" and hit in _JAVA_BARE_REGEX_METHODS:
+        args = node.child_by_field_name("arguments")
+        first = next((a for a in args.children if a.is_named), None) if args is not None else None
+        if first is None:
+            return False
+        return first.type == "string_literal" or _text(first).startswith("Pattern.")
+    return True
+
+
 def _assigned_name(node) -> tuple[str, list[int]]:
     """`const f = () => {}`, `exports.f = function () {}`, `{ f: () => {} }`: the name a function expression is bound to, and the lines to key it by."""
     p = node.parent
@@ -619,8 +664,13 @@ def _params(spec: Spec, node) -> int:
     return n
 
 
+def _own_attributes(node) -> list:
+    """Rust, pack 1.28: attributes and doc comments are the item's own `attributes` child, no longer its siblings."""
+    return [a for c in node.children if c.type == "attributes" for a in c.named_children]
+
+
 def _decorators(node, go: bool = False) -> list[str]:
-    out: list[str] = []
+    out: list[str] = [_text(a).split("(")[0] for a in _own_attributes(node) if a.type == "attribute_item"]
     for c in node.children:
         if c.type == "modifiers":  # Java: annotations sit inside the modifiers
             out.extend(_text(m).split("(")[0] for m in c.children if m.type in ("marker_annotation", "annotation"))
@@ -695,6 +745,8 @@ def _documented(spec: Spec, node) -> bool:
             or (node.parent.type == "assignment_expression" and node.parent.child_by_field_name("right") == node)
         ):
             node = node.parent
+    if any("comment" in a.type and _text(a).startswith(("///", "/**")) for a in _own_attributes(node)):
+        return True
     prev = node.prev_named_sibling
     while prev is not None and prev.type in ("attribute_item", "decorator"):
         prev = prev.prev_named_sibling
@@ -769,7 +821,7 @@ class TreeSitterOracle:
                 op = _text(node.child_by_field_name("operator"))
                 if op in ("&&", "||", "and", "or"):
                     add("short_circuit", op)
-                if op in ("<<", ">>", "^", "&^", "&", "|"):
+                if op in ("<<", ">>", ">>>", "^", "&^", "&", "|"):
                     add("bitwise", op)
             elif t == "unary_expression" and _text(node.child_by_field_name("operator")) in (
                 "~",
@@ -779,6 +831,7 @@ class TreeSitterOracle:
             elif "assignment" in t and _text(node.child_by_field_name("operator")) in (
                 "<<=",
                 ">>=",
+                ">>>=",
                 "^=",
                 "&=",
                 "|=",
@@ -796,6 +849,8 @@ class TreeSitterOracle:
                 for key, pats in spec.calls.items():
                     hit = _matches(full, pats)
                     if hit and not (key == "print" and hit in _STREAM_PRINTS and not _to_console(node)):
+                        if key == "regex" and not _bare_regex_call_ok(spec, node, hit):
+                            continue
                         add(key, hit)
                 if t == "macro_invocation" and spec.ts_name == "rust":
                     # #9340: a macro's argument list is an opaque token tree to the grammar, but `assert_ok!(TcpListener::bind(..))`

@@ -54,6 +54,22 @@ def proof_order(names: list[str]) -> list[str]:
 
 
 PROOF_TIMEOUT = 3600  # seconds per case
+
+# `run --idiomatic [--telemetry FILE] [--emit-companions]`: the #10728 idiomatic passes on every port of the run, the
+# exit route gated per program by FILE's cobolrt RuleTelemetry ({PROGRAM-ID: {rule: hits}}, a program absent: no
+# rewrite), and the #10696 Port / Codec companions. Empty: the defaults.
+PROFILE: dict[str, Any] = {}
+
+
+def profile_kwargs(program: str) -> dict[str, Any]:
+    """det.program.translate keyword arguments PROFILE adds for `program` (its PROGRAM-ID)."""
+    out: dict[str, Any] = {"emit_companions": True} if PROFILE.get("emit_companions") else {}
+    if not PROFILE.get("idiomatic"):
+        return out
+    counts = (PROFILE.get("telemetry") or {}).get(program.upper())
+    return {**out, "idiomatic": True, **({"telemetry_counts": counts} if counts is not None else {})}
+
+
 PKG_DIR = PKG.replace(".", "/")
 
 
@@ -88,7 +104,9 @@ def translate_key(case: dict[str, Any], style: str, typed: bool, groups: bool) -
 
     h = hashlib.sha256()
     body = {k: v for k, v in case.items() if k not in NOT_TRANSLATED}
-    h.update(json.dumps([body, style, typed, groups], sort_keys=True, ensure_ascii=False).encode("utf-8"))
+    proto = os.environ.get("GITGALAXY_DET_PROTO", "")  # the prototype switches (det/program.proto) shape the port too
+    h.update(json.dumps([body, style, typed, groups, *([PROFILE] if PROFILE else []), *([proto] if proto else [])],
+                        sort_keys=True, ensure_ascii=False).encode("utf-8"))  # fmt: skip
     for f in _TOOL_FILES:
         h.update(f.encode() + b"\0" + (TOOLS / f).read_bytes() + b"\0")
     return h.hexdigest()
@@ -150,7 +168,8 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
         # case.json `strict_copy` (#4486): refuse a SYSLIB collision instead of taking the first library's member
         r = P.translate(program_file(case, corpus), dirs, stub, PKG, P.estate_files(project), project, style, typed,
                         groups, effective_options(case).layers, strict_copy=bool(case.get("strict_copy")),
-                        layouts=engine_layouts(project, corpus, case["program_source"]))  # fmt: skip
+                        layouts=engine_layouts(project, corpus, case["program_source"]),
+                        **profile_kwargs(case["program"]))  # fmt: skip
     except Exception as e:
         out.update({"translated": False, "error": f"{type(e).__name__}: {e}"})
         return out
@@ -160,6 +179,8 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
     write_paragraph_methods(port / "service" / f"{r.service}.java", r.stats.get("paragraph_methods"))
     for x in r.extra:  # #5106: the sibling programs of the same source the program CALLs, each its own service
         (port / "service" / f"{x.service}.java").write_text(x.java, encoding="utf-8")
+        if x.stats.get("companion"):  # an idiomatic pass's record DTOs: a file of the port, no program
+            continue
         write_paragraph_methods(port / "service" / f"{x.service}.java", x.stats.get("paragraph_methods"))
         r.stats["statements"] += x.stats["statements"]
         r.stats["translated"] += x.stats["translated"]
@@ -172,12 +193,16 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
             x = P.translate(program_file(case, corpus, extra["program_source"]), dirs, x_stub, PKG, P.estate_files(project), project,
                             style, typed, groups, effective_options(case, program=extra["program"]).layers,
                             strict_copy=bool(case.get("strict_copy")),
-                            layouts=engine_layouts(project, corpus, extra["program_source"]))  # fmt: skip
+                            layouts=engine_layouts(project, corpus, extra["program_source"]),
+                            **profile_kwargs(extra["program"]))  # fmt: skip
         except Exception as e:
             out.update({"translated": False, "error": f"{extra['program']}: {type(e).__name__}: {e}"})
             return out
         (port / "service" / f"{x.service}.java").write_text(x.java, encoding="utf-8")
         write_paragraph_methods(port / "service" / f"{x.service}.java", x.stats.get("paragraph_methods"))
+        for c in getattr(x, "extra", []):
+            if c.stats.get("companion"):
+                (port / "service" / f"{c.service}.java").write_text(c.java, encoding="utf-8")
         r.stats["statements"] += x.stats["statements"]
         r.stats["translated"] += x.stats["translated"]
         r.stats["holes"] += x.stats["holes"]
@@ -510,6 +535,12 @@ def main() -> int:
     r.add_argument("--style", choices=("dispatch", "structured"), default="dispatch",
                    help="structured: paragraphs as named methods called directly where the program has no GO TO / "
                         "HANDLE (else dispatch)")  # fmt: skip
+    r.add_argument("--idiomatic", action="store_true", help="the #10728 idiomatic passes (local promotion, leaf "
+                   "parameters, record DTOs; the exit route only with --telemetry)")  # fmt: skip
+    r.add_argument("--telemetry", type=Path, help="with --idiomatic: JSON {PROGRAM-ID: {rule: hits}} of cobolrt "
+                   "RuleTelemetry, the exit route's evidence per program")  # fmt: skip
+    r.add_argument("--emit-companions", action="store_true", help="the #10696 Port interface and Codec class beside "
+                   "each service")  # fmt: skip
     c = sub.add_parser("check", help="which ports change against a base (a git ref, or an earlier work directory)")
     c.add_argument("cases", nargs="*", help="default: every case")
     c.add_argument("--work", type=Path, required=True)
@@ -524,6 +555,12 @@ def main() -> int:
     import equivalence as eq
     import mainframe_corpus as mc
 
+    if args.emit_companions:
+        PROFILE["emit_companions"] = True
+    if args.idiomatic:
+        PROFILE.update({"idiomatic": True})
+        if args.telemetry:
+            PROFILE["telemetry"] = json.loads(args.telemetry.read_text(encoding="utf-8"))
     names = list(args.cases)
     if args.all_proven:
         names += sorted(p.parent.name for p in eq.CASES.glob("carddemo-*/case.json") if (p.parent / "port").is_dir())

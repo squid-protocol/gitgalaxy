@@ -31,18 +31,16 @@
     "repos": "libuv/libuv, redis/hiredis"
   },
   "cpp": {
-    "engine_edges": 171,
-    "families": {
-      "fp:target-not-imported/bare-name": 1
-    },
+    "engine_edges": 170,
+    "families": {},
     "files": 73,
     "fn": 0,
-    "fp": 1,
-    "hub_overlap_at_10": 0.9,
+    "fp": 0,
+    "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
-    "hub_spearman": 0.841,
+    "hub_spearman": 1.0,
     "imports": 171,
-    "precision_pct": 99.4,
+    "precision_pct": 100.0,
     "recall_pct": 100.0,
     "repos": "fmtlib/fmt"
   },
@@ -408,21 +406,17 @@
     "repos": "dbuenzli/cmdliner"
   },
   "perl": {
-    "engine_edges": 395,
-    "families": {
-      "fn:truth-names-several-files/scoped-name": 3,
-      "fp:target-not-imported/bare-name": 4,
-      "fp:target-not-imported/scoped-name": 1
-    },
+    "engine_edges": 389,
+    "families": {},
     "files": 269,
-    "fn": 3,
-    "fp": 5,
-    "hub_overlap_at_10": 0.95,
+    "fn": 0,
+    "fp": 0,
+    "hub_overlap_at_10": 1.0,
     "hub_repos": 2,
-    "hub_spearman": 0.991,
-    "imports": 397,
-    "precision_pct": 98.7,
-    "recall_pct": 99.2,
+    "hub_spearman": 1.0,
+    "imports": 393,
+    "precision_pct": 100.0,
+    "recall_pct": 100.0,
     "repos": "libwww-perl/HTTP-Message, plack/Plack"
   },
   "php": {
@@ -626,19 +620,17 @@
     "repos": "tcltk/tcllib"
   },
   "typescript": {
-    "engine_edges": 959,
-    "families": {
-      "fn:capture-missed/no-token": 2
-    },
+    "engine_edges": 961,
+    "families": {},
     "files": 514,
-    "fn": 2,
+    "fn": 0,
     "fp": 0,
     "hub_overlap_at_10": 1.0,
     "hub_repos": 1,
     "hub_spearman": 1.0,
     "imports": 1011,
     "precision_pct": 100.0,
-    "recall_pct": 99.8,
+    "recall_pct": 100.0,
     "repos": "colinhacks/zod"
   },
   "zig": {

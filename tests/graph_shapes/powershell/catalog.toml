@@ -1101,3 +1101,43 @@ class Box : Base {
     }
 }
 """
+
+[[case]]
+id = "CALL-PS-037"
+kind = "call"
+title = "keyword-named member call"
+shape = "call:method+in-function"
+status = "supported"
+expect = ["main.ps1:Run -> main.ps1:Process"]
+[case.files]
+"main.ps1" = """
+class Gate {
+    [int] Process() {
+        return 1
+    }
+}
+function Run($g) {
+    $g.Process()
+}
+"""
+
+[[case]]
+id = "CALL-PS-038"
+kind = "call"
+title = "a bare process block beside a method of the same name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+class Gate {
+    [int] Process() {
+        return 1
+    }
+}
+function Run($g) {
+    process {
+        $g
+    }
+}
+"""

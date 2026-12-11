@@ -61,11 +61,14 @@ from typing import Any, NamedTuple
 
 from gitgalaxy.core import overload_types
 from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
+from gitgalaxy.core.invocation_resolver import entry_point_programs
 from gitgalaxy.core.java_arg_types import choose as java_choose
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 # #6266: the qualifier the detector gives a C++ constructor's bare initializer-list entry (`: Base(a)`, `: type(t)`)
 INIT_LIST_QUALIFIER = "<init>"
+# #10128: the qualifier of a C++ `operator T()` call written in an expression.
+CONVERSION_CALL_QUALIFIER = "<conv>"
 # #8161 (X4): the `def_shape` of a C/C++ `static` free function (internal linkage: its own translation unit only)
 C_STATIC_SHAPE = "static"
 # #9327: the `def_shape` of a C/C++ unit written `MACRO(arg) {` where the repo `#define` pastes `arg` into the symbol
@@ -1114,6 +1117,7 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
     definitions.
     """
     index: dict[tuple[str, str], _Bucket] = {}
+    entries: list[tuple[tuple[str, str], _Definition]] = []  # #10729: COBOL ENTRY names, added last
     for f in parsed_files:
         path = f.get("path", "")
         lang = str(f.get("lang_id", "")).lower()
@@ -1121,6 +1125,11 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
         dir_, stem = _dirname(path), _stem(path)
         parts = _parts(dir_)
         pkg = _package_dir(dir_, lang)
+        for entry, cls in entry_point_programs(f):
+            name = str(cls.get("name") or "")
+            start = int(cls.get("start_line", 0) or 0)
+            definition = _Definition(path, dir_, parts, stem, name, start, None, "class", pkg=pkg)
+            entries.append(((group, _key(entry, lang)), definition))
         for func in f.get("functions", []) or []:
             if func.get("is_synthetic_slice"):
                 continue
@@ -1216,6 +1225,12 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
                     if key:
                         d = _Definition(path, dir_, parts, stem, name, 0, None, "class", pkg=pkg)
                         index.setdefault((group, key), _Bucket()).add(d)
+    # #10729: `ENTRY 'X'` is a second key into its program, and only for a name nothing else defines, so it
+    # never shadows a paragraph or a PROGRAM-ID. A PERFORM cannot leave its program, so what is left is a CALL.
+    taken = {slot for slot, _alias in entries if slot in index}
+    for slot, alias in entries:
+        if slot not in taken:
+            index.setdefault(slot, _Bucket()).add(alias)
     return index
 
 
@@ -1563,6 +1578,8 @@ _Parents = dict[tuple[str, str], dict[str, None]]
 def _ancestry(parsed_files: list[dict[str, Any]]) -> _Parents:
     """(link group, class key) -> the names it inherits from, directly, in the order the class rows record them."""
     parents: _Parents = {}
+    # #10123: (link group, module) -> what its `included do` (0) includes and (1) prepends into the including class
+    hooks: dict[tuple[str, str], tuple[dict[str, None], dict[str, None]]] = {}
     for f in parsed_files:
         lang = str(f.get("lang_id", "")).lower()
         group = _group(lang)
@@ -1579,7 +1596,54 @@ def _ancestry(parsed_files: list[dict[str, Any]]) -> _Parents:
             pre = [_key(m, lang) for m in cls.get("prepends", []) or []]
             if pre:
                 parents.setdefault((group, "^" + _key(name, lang)), {}).update(dict.fromkeys(pre))
+                parents.setdefault((group, "^" + own), {}).update(dict.fromkeys(pre))
+            held = [cls.get(k, []) for k in ("concern_includes", "concern_prepends")]
+            if any(held):
+                for into, mods in zip(hooks.setdefault((group, _key(name, lang)), ({}, {})), held, strict=True):
+                    into.update(dict.fromkeys(_key(m, lang) for m in mods))
+    if hooks:
+        _run_included_hooks(parents, hooks)
     return parents
+
+
+def _run_included_hooks(
+    parents: _Parents, hooks: dict[tuple[str, str], tuple[dict[str, None], dict[str, None]]]
+) -> None:
+    """#10123: run each `ActiveSupport::Concern` `included do` on the classes that include the module. What it
+    includes is searched before the concern, as Ruby orders it, and a concern it includes runs its own block too.
+    `prepend`ing the concern runs no block. The concern's own methods reach the same modules (its `+` row), since
+    they run on the including class."""
+
+    def run(group: str, module: str, seen: set[str]) -> tuple[dict[str, None], dict[str, None]]:
+        mixed: dict[str, None] = {}
+        prepended: dict[str, None] = {}
+        includes, prepends = hooks.get((group, module), ({}, {}))
+        prepended.update(prepends)
+        for inner in includes:
+            if inner not in seen:
+                seen.add(inner)
+                deeper, pre = run(group, inner, seen)
+                mixed.update(deeper)
+                prepended.update(pre)
+                mixed[inner] = None
+        return mixed, prepended
+
+    for (group, key), row in list(parents.items()):
+        if key.startswith("^"):
+            continue
+        before = parents.get((group, "^" + key), {})
+        ordered: dict[str, None] = {}
+        for parent in row:
+            if parent not in before:
+                mixed, prepended = run(group, parent, {parent})
+                ordered.update(mixed)
+                if prepended:
+                    parents.setdefault((group, "^" + key), {}).update(prepended)
+            ordered[parent] = None
+        parents[(group, key)] = ordered
+    for group, module in hooks:
+        mixed, prepended = run(group, module, {module})
+        parents[(group, "+" + module)] = {**prepended, **mixed}
 
 
 def _expand_super_ctor(
@@ -3619,7 +3683,13 @@ def resolve_calls(
                 else []
             )
             # #10123: a top-level `include M` (the detector's `@mixins` fact) is searched after the unit's own class
-            for mixed in str((func.get("calls_out_receiver_types") or {}).get("@mixins") or "").split():
+            wrapped = [
+                name
+                for mod in str((func.get("calls_out_receiver_types") or {}).get("@mixins") or "").split()
+                for name in (*parents.get((group, "+" + _key(mod, lang)), ()), mod)
+            ]
+            # and the modules a concern's `included do` adds to whatever class runs the concern's own methods
+            for mixed in [*(parents.get((group, "+" + lineage[0]), {}) if lineage else ()), *wrapped]:
                 lineage = [*lineage, *(c for c in _lineage(mixed, group, lang, parents) if c not in lineage)]
             decorator_map = func.get("decorated_by_qualifiers") or {}
             reference_map = func.get("references_qualifiers") or {}
@@ -3895,6 +3965,12 @@ def resolve_calls(
                                     else (_nearest_of(ext_defs, _caller.parts) or min(ext_defs, key=lambda d: d.path))
                                 )
                                 return "typed", pick_ext, q
+                    if q == CONVERSION_CALL_QUALIFIER:
+                        # #10128: `operator T()` calls the caller's own class's (or a base's) `operator T` unit,
+                        # never the class `T`, its constructor or another class's operator
+                        ops = index.get((_group, _key("operator " + _callee, _lang)))
+                        st, d = _resolve_one(ops, _caller, _lineage, None, cache)
+                        return (st, d, q) if st in ("class", "receiver") else ("none", None, q)
                     st, d = _resolve_one(_bucket, _caller, _lineage, q, cache, _typed, _typed_scope)
                     return st, d, q
 

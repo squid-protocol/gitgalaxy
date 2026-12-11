@@ -120,6 +120,34 @@ def test_each_bound_dd_is_the_answers_and_each_unbound_one_is_named(case, config
             assert refs == want.get("output", []), key
 
 
+# The answer file refuses a SYSOUT class it cannot name (`SYSOUT=*` with no MSGCLASS, `SYSOUT=(,)`) and does not say which
+# class wins when a DD and its OUTPUT statement both code one. The forged job resolves no class: it carries each as
+# written and spools the DD all the same (the class never reaches `DatasetResolver`), so it makes no claim to refuse.
+_CLASSLESS = {
+    "NOMSG": (["//NOMSG JOB (A),'X',CLASS=A", "//A EXEC PGM=RPT", "//P DD SYSOUT=*"], ("*", None)),
+    "BLANK": (["//BLANK JOB (A),'X',MSGCLASS=H", "//A EXEC PGM=RPT", "//P DD SYSOUT=(,),OUTPUT=*.O1", "//O1 OUTPUT CLASS=B"],
+              (None, "*.O1")),
+    "BOTH": (["//BOTH JOB (A),'X',MSGCLASS=H", "//A EXEC PGM=RPT", "//P DD SYSOUT=A,OUTPUT=*.O1", "//O1 OUTPUT CLASS=B"],
+             ("A", "*.O1")),
+}  # fmt: skip
+
+
+def test_a_sysout_class_the_answers_do_not_name_is_carried_as_written_and_never_resolved(tmp_path):
+    for job, (lines, _) in _CLASSLESS.items():
+        proc._write(tmp_path / f"repo/jcl/{job}.jcl", lines)
+    ir = load_galaxy_ir(scan_to_db(tmp_path / "repo", tmp_path / "scan"))
+    skeletons = {"RPT": {"program": {"program_ids": ["RPT"], "file": "cbl/RPT.cbl"},
+                         "sections": {"dataset_lineage": {"facts": [{"dd_name": "P", "modes": ["OUTPUT"]}]}}}}  # fmt: skip
+    sections = {"job_steps": {"facts": ir.job_steps()}, "job_dds": {"facts": ir.job_dds()}}
+    forge = slice1.forge_mod.BatchForge(skeletons, {"sections": sections}, "com.gitgalaxy", slice1.load_target(None))
+    (batch,) = [group for key, group in forge.sources().items() if key[1] == "batch"]
+    for job in forge.applications:
+        cls, ref = _CLASSLESS[job.job][1]
+        want = f'Dd.spool("P", {json.dumps(cls) if cls else "null"}, {json.dumps(ref) if ref else "null"})'
+        assert want in batch[job.cls], job.job
+    assert {j.job for j in forge.applications} == set(_CLASSLESS)
+
+
 def test_a_dummy_creates_nothing(configs):
     assert "PAY.REAL" not in configs["DUMJOB"]
 
@@ -540,7 +568,7 @@ public class ProbeJobConfig {
                 List.of(first, dd("SYSUT2", "&&NEWMOD", "NEW", "PASS")),
                 List.of(second, dd("SYSUT2", "&&NEWMOD", "MOD", "PASS")),
                 List.of(first, dd("SYSUT2", "MOD.LIB(ONE)", "MOD", null)),  // a new member
-                List.of(first, dd("SYSUT2", "OLD.OUT", "NEW", null)),
+                List.of(first, dd("SYSUT2", "OLD.OUT", "NEW", "CATLG")),  // kept: a NEW with no disposition ends DELETE, and the OLD steps below need it
                 List.of(second, dd("SYSUT2", "OLD.OUT", "OLD", null)),
                 List.of(second, dd("SYSUT2", "OLD.OUT", "SHR", null)));
         Tasklet append = (contribution, chunk) -> {

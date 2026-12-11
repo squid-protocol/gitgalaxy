@@ -112,6 +112,103 @@ _CALL_PATTERNS: list[dict[str, Any]] = [
 ]
 
 
+# #10821: which governing rules a site's operand kinds can trigger at all. Telemetry is per program, so without this
+# a quirk on one zoned field keeps every MOVE of the program on cobolrt, alphanumeric ones included.
+_FIELD_DECL_RE = re.compile(r"\bField\s+([A-Za-z_]\w*)\s*=\s*Field\.(\w+)\s*\(")
+_INLINE_FIELD_RE = re.compile(r"^\s*Field\.(\w+)\s*\(")
+_IDENT_RE = re.compile(r"\b[A-Za-z_]\w*\b")
+_DET_FIELD_RE = re.compile(r"^f\d+_\w+$")  # det's field naming: an unresolved one is a field of unknown kind
+_KINDS = {"alphanumeric": "alnum", "group": "group", "zoned": "zoned", "packed": "packed", "binary": "binary",
+          "numericEdited": "edited", "hfp": "float"}  # fmt: skip
+_NUMERIC = {"zoned", "packed", "binary", "edited", "float"}
+_STRING_RE = re.compile(r'"(?:[^"\\]|\\.)*"')
+
+
+def field_kinds(source_text: str) -> dict[str, str]:
+    """Field name -> operand kind for every `Field NAME = Field.kind(...)` declaration of a translated file."""
+    return {m.group(1): _KINDS.get(m.group(2), "unknown") for m in _FIELD_DECL_RE.finditer(source_text)}
+
+
+def _call_args(call: str, name: str) -> list[str]:
+    """The top-level arguments of the first `name(` call on the line (strings and nesting respected)."""
+    i = call.find(name + "(")
+    if i < 0:
+        return []
+    args, depth, cur, j, quote = [], 0, [], i + len(name) + 1, None
+    while j < len(call):
+        ch = call[j]
+        if quote:
+            cur.append(ch)
+            if ch == "\\" and j + 1 < len(call):
+                cur.append(call[j + 1])
+                j += 1
+            elif ch == quote:
+                quote = None
+        elif ch in "\"'":
+            quote = ch
+            cur.append(ch)
+        elif ch in "([{":
+            depth += 1
+            cur.append(ch)
+        elif ch in ")]}":
+            if depth == 0:
+                args.append("".join(cur).strip())
+                return args
+            depth -= 1
+            cur.append(ch)
+        elif ch == "," and depth == 0:
+            args.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+        j += 1
+    return []  # unbalanced: the call continues on another line
+
+
+def operand_kind(expr: str, kinds: dict[str, str]) -> str:
+    """'value' (a Java String / BigDecimal / figurative, no field read), a field kind, or 'unknown'."""
+    if expr in kinds:
+        return kinds[expr]
+    m = _INLINE_FIELD_RE.match(expr)
+    if m:
+        return _KINDS.get(m.group(1), "unknown")
+    idents = set(_IDENT_RE.findall(_STRING_RE.sub('""', expr)))
+    if "Field" in idents or "Cobol" in idents or any(i in kinds or _DET_FIELD_RE.match(i) for i in idents):
+        return "unknown"  # reads a field some other way (a ref-mod, a nested runtime call): assume anything
+    return "value"
+
+
+def applicable_rules(site: dict[str, Any], kinds: dict[str, str]) -> tuple[list[str], dict[str, str]]:
+    """The governing rules the site's operands can trigger, and the rest with the reason each cannot."""
+    rules = list(site["governing_rules"])
+    cat = site["category"]
+    if cat == "move":
+        args = _call_args(site["call"], "Cobol.move")
+        if len(args) < 2:
+            return rules, {}
+        src, dst = operand_kind(args[0], kinds), operand_kind(args[1], kinds)
+        zoned_src = src in ("zoned", "unknown")
+        ok = {
+            "RT-NUM-ZONED-OVERPUNCH": zoned_src or dst in ("zoned", "unknown"),
+            "RT-NUM-TRUNC-BINARY": dst in _NUMERIC or dst == "unknown",
+            "RT-CBL-MOVE-NONDIGIT": zoned_src,
+        }
+        why = f"MOVE {src} -> {dst}"
+    elif cat in ("compare", "numeric_store_or_arith"):
+        name = "Cobol.compare" if cat == "compare" else re.search(r"Cobol\.(\w+)\s*\(", site["call"]).group(0)[:-1]
+        args = _call_args(site["call"], name.strip())
+        if not args:
+            return rules, {}
+        ops = [operand_kind(a, kinds) for a in args]
+        zoned = any(k in ("zoned", "unknown") for k in ops)
+        ok = {"RT-NUM-NONDIGIT-COMPARE": zoned, "RT-NUM-NONDIGIT-ARITHMETIC": zoned, "RT-NUM-NONDIGIT-GET-SIGN": zoned}
+        why = "no zoned operand (" + ", ".join(k for k in ops if k != "value") + ")"
+    else:
+        return rules, {}
+    keep = [r for r in rules if ok.get(r, True)]
+    return keep, {r: why for r in rules if not ok.get(r, True)}
+
+
 def load_catalogue(path: Path = RULES_PATH) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -203,32 +300,55 @@ def _analyze_program(
     program: str | None,
     source_text: str,
     source_name: str,
+    site_counts: dict[str, dict[str, int]] | None = None,
 ) -> dict[str, Any]:
+    """`site_counts` (#10821, RuleTelemetry's per-call-site dump, {"File.java:line": {rule: hits}}): judge each call
+    by the hits at that call. Without it, by the program's hits (a rule that fired anywhere counts everywhere).
+
+    With `site_counts` a call is safe only on evidence: none of its rules fired anywhere in the program, or it ran
+    (RuleTelemetry.RAN, or any hit at it) and none fired at it. A call with no record of running whose rule fired
+    elsewhere is `unobserved`: neither safe nor kept, the proven inputs never reached it."""
     sites = scan_source_sites(source_text, source_name=source_name)
+    file_name = Path(source_name).name
+    kinds = field_kinds(source_text)
     total_obs = sum(int(v) for v in counts.values() if int(v) > 0)
     suggestions: list[dict[str, Any]] = []
     kept: list[dict[str, Any]] = []
+    unobserved: list[dict[str, Any]] = []
     for site in sites:
-        rule_counts = {r: int(counts.get(r, 0)) for r in site["governing_rules"]}
+        rules, not_applicable = applicable_rules(site, kinds)
+        at = site_counts.get(f"{file_name}:{site['line']}", {}) if site_counts is not None else counts
+        rule_counts = {r: int(at.get(r, 0)) for r in rules}
         fired = {r: c for r, c in rule_counts.items() if c > 0}
+        ran = site_counts is None or any(int(v) > 0 for v in at.values())
+        fired_elsewhere = sorted(r for r in rules if int(counts.get(r, 0)) > 0)
         entry = {
             **site,
             "evidence": {
                 "rule_counts": rule_counts,
+                **({"not_applicable": not_applicable} if not_applicable else {}),
+                "granularity": "site" if site_counts is not None else "program",
                 "total_telemetry_hits": total_obs,
                 "summary": (
-                    f"0 quirk hits across {', '.join(site['governing_rules'])} ({total_obs} total telemetry hits)"
+                    f"0 quirk hits {'at this call' if site_counts is not None else 'in the program'} across "
+                    f"{', '.join(rules) or 'no applicable rule'} ({total_obs} total telemetry hits)"
                     if not fired
                     else "fired: " + ", ".join(f"{r}={c}" for r, c in sorted(fired.items()))
                 ),
             },
         }
-        if not fired:
-            entry["status"] = "safe_to_simplify"
-            suggestions.append(entry)
-        else:
+        if fired:
             entry["status"] = "keep_runtime"
             kept.append(entry)
+        elif not ran and fired_elsewhere:
+            entry["status"] = "unobserved"
+            entry["evidence"]["summary"] = (
+                f"no record this call ran on the proven inputs; {', '.join(fired_elsewhere)} fired elsewhere in the program"
+            )
+            unobserved.append(entry)
+        else:
+            entry["status"] = "safe_to_simplify"
+            suggestions.append(entry)
 
     return {
         "name": program or Path(source_name).stem,
@@ -238,6 +358,7 @@ def _analyze_program(
         "keep_sites": len(kept),
         "suggestions": suggestions,
         "kept": kept,
+        **({"unobserved_sites": len(unobserved), "unobserved": unobserved} if site_counts is not None else {}),
     }
 
 
@@ -248,6 +369,7 @@ def build_report(
     program: str | None = None,
     source_path: Path | None = None,
     source_text: str | None = None,
+    site_counts: dict[str, dict[str, int]] | None = None,
 ) -> dict[str, Any]:
     cat = catalogue if catalogue is not None else load_catalogue()
     rules_by_id = {r["id"]: r for r in cat.get("rules", [])}
@@ -333,6 +455,7 @@ def build_report(
             program=program,
             source_text=source_text,
             source_name=source_name,
+            site_counts=site_counts,
         )
 
     return report
@@ -392,7 +515,9 @@ def render_markdown(report: dict[str, Any]) -> str:
             f"- **Source:** `{prog['source']}`",
             (
                 f"- **Scanned `cobolrt` call sites:** {prog['total_sites']} "
-                f"({prog['safe_sites']} safe to simplify, {prog['keep_sites']} keep `cobolrt`)"
+                f"({prog['safe_sites']} safe to simplify, {prog['keep_sites']} keep `cobolrt`"
+                + (f", {prog['unobserved_sites']} unobserved" if "unobserved_sites" in prog else "")
+                + ")"
             ),
             "",
             "### Suggested Simplifications",
@@ -425,6 +550,11 @@ def render_markdown(report: dict[str, Any]) -> str:
                 lines.append(f"| {k['line']} | `{k['method']}` | `{k['category']}` | {k['evidence']['summary']} |")
         else:
             lines.append("- None.")
+        if prog.get("unobserved"):  # #10821: a sites run, and these calls never ran on the proven inputs
+            lines += ["", "### Call Sites Not Observed (no verdict: the proven inputs never ran them)", "",
+                      "| Line | Method | Category | Evidence |", "|---:|---|---|---|"]  # fmt: skip
+            for k in prog["unobserved"]:
+                lines.append(f"| {k['line']} | `{k['method']}` | `{k['category']}` | {k['evidence']['summary']} |")
 
     lines.append("")
     return "\n".join(lines)
@@ -441,12 +571,19 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Optional translated *Service.java for per-program call-site suggestions",
     )
+    ap.add_argument(
+        "--sites",
+        type=Path,
+        default=None,
+        help="#10821: per-call-site telemetry (runtime_rule_sites.json); judge each call by its own hits",
+    )
     ap.add_argument("--program", type=str, default=None, help="Optional COBOL program name (defaults to --source stem)")
     ap.add_argument("--format", choices=("json", "md"), default="md")
     ap.add_argument("--output", type=Path, default=None, help="Optional output file path (defaults to stdout)")
     args = ap.parse_args(argv)
     counts = json.loads(args.telemetry_json.read_text(encoding="utf-8"))
-    report = build_report(counts, program=args.program, source_path=args.source)
+    site_counts = json.loads(args.sites.read_text(encoding="utf-8")) if args.sites is not None else None
+    report = build_report(counts, program=args.program, source_path=args.source, site_counts=site_counts)
     rendered = json.dumps(report, indent=2) + "\n" if args.format == "json" else render_markdown(report)
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -18,6 +18,7 @@ from .._shared_patterns import (
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
+    ruby_blank_lambda_params,
     ruby_blank_loop_do,
 )
 
@@ -46,7 +47,8 @@ def crystal_blank_generic_args(text: str) -> str:
     """Crystal's `_calls_out_rewrite` (#10123): same-length blanking of a generic receiver's `(...)` type arguments, the
     name moved to the end so it still touches the `.` or `::` after it."""
     text = _GENERIC_RECEIVER.sub(lambda m: " " * (len(m.group(0)) - len(m.group(1))) + m.group(1), text)
-    return ruby_blank_loop_do(text)  # #10123: `while a && b do`, the header's own `do`
+    # #10123: `while a && b do`, the header's own `do`; `-> a, b {`, a lambda's parameter
+    return ruby_blank_lambda_params(ruby_blank_loop_do(text))
 
 
 # A method name: an identifier with an optional `=` / `?` / `!`, or an operator method (`def [](i)`, `def <=>(o)`).
@@ -83,6 +85,13 @@ DEFINITION: dict[str, Any] = {
     "imports_skip_literal_text": "crystal",
     "import_capture_raw": True,
     "rules": {
+        # #10123: these families are exempt from the default string mask; a `def` or `class` written in a heredoc,
+        # a string or a `%` literal declares nothing
+        "_scope_filters": {
+            "func_start": "outside_literals",
+            "class_start": "outside_literals",
+            "args": "outside_literals",
+        },
         "calls_out": CALLS_OUT_RUBY,
         "_calls_out_rewrite": crystal_blank_generic_args,  # #10123: `Box(Int32).new` is a type, no call
         # Crystal keywords the shared ruby pattern's own keyword list lacks: never calls.

@@ -26,6 +26,10 @@ _ID = r"[\w@#$§£]"
 _L = r"(?<![\w@#$§£%])"
 _R = r"(?![\w@#$§£])"
 
+# #10726: `++INCLUDE member` (CA Panvalet) and `-INC member` (CA Librarian) stand in for %INCLUDE. `-INC` is read in
+# column 1 only: outside the source margins, so it is never a subtraction.
+_LIBRARY_DIRECTIVE = r"^(?:[ \t]*\+\+INCLUDE|-INC)"
+
 # Condition names an ON statement can install a handler for (Language Reference,
 # "Conditions"), with their documented abbreviations. The file conditions and
 # CONDITION(name) always carry a parenthesised reference, which the rules require --
@@ -447,8 +451,9 @@ DEFINITION: dict[str, Any] = {
         # `%INCLUDE name;`, `%INCLUDE ddname(member);`, `%INCLUDE 'file';` -- and the
         # precompiler's `EXEC SQL INCLUDE`. One statement is one hit.
         "import": re.compile(
-            r"%[ \t]*X?INCLUDE" + _R + r"|\bEXEC[ \t\r\n]+SQL[ \t\r\n]+INCLUDE\b",
-            re.I,
+            r"%[ \t]*X?INCLUDE" + _R + r"|\bEXEC[ \t\r\n]+SQL[ \t\r\n]+INCLUDE\b"
+            r"|" + _LIBRARY_DIRECTIVE + r"(?=[ \t]+" + _ID + r")",
+            re.I | re.M,
         ),
         # _dependency_capture: the included member. `ddname(member)` and `(member)` bind
         # the member, not the DD name; a quoted path binds the path; `SQLCA`/`SQLDA` from
@@ -460,8 +465,9 @@ DEFINITION: dict[str, Any] = {
             r"(?:" + _ID + r"{1,8}[ \t]*\([ \t]*(" + _ID + r"{1,64})[ \t]*\)"
             r"|\([ \t]*(" + _ID + r"{1,64})[ \t]*\)"
             r"|['\"]([^'\"\n]{1,200})['\"]"
-            r"|(" + _ID + r"{1,64}))",
-            re.I,
+            r"|(" + _ID + r"{1,64}))"
+            r"|" + _LIBRARY_DIRECTIVE + r"[ \t]+(" + _ID + r"{1,64})",
+            re.I | re.M,
         ),
         # ownership (#2882): an author/maintainer tag inside a /* */ or // comment -- the
         # C family's rule, since PL/I shares its comment syntax.

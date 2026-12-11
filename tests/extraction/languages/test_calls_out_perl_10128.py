@@ -101,3 +101,96 @@ def test_the_pre_shield_keeps_length_and_line_breaks():
 @pytest.mark.parametrize("unit", ["m{", "m!", "s{a}", "/x ", "split /", "<<A\n", "q(", "\\/", "=a\n"])
 def test_unclosed_and_repeated_openers_stay_linear(unit):
     assert_scales_linearly(lambda n: _perl_calls_out_pre_shield(unit * n), 20_000, 80_000)
+
+
+# --- interpolation holes: `@{[ f() ]}` and `${\ f() }` are code inside a literal ---------------------------------
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        r'warn "a(1) @{[$self->held]} b(2)";',
+        r'warn "a(1) ${\ held()} b(2)";',
+        r"$s = qq{a(1) @{[ held() ]} b(2)};",
+        r"$s = qq(a(1) @{[ held() ]} b(2));",
+        r'$s = qq"a(1) @{[ held() ]} b(2)";',
+        r"$s = qx{a(1) @{[ held() ]} b(2)};",
+        r"$s = `a(1) @{[ held() ]} b(2)`;",
+        r"s/x/a(1) @{[ held() ]} b(2)/g;",
+        r"$x =~ m{@{[ held() ]}b(2)};",
+        "print <<EOT;\na(1) @{[ held() ]} b(2)\nEOT",
+        'print <<~"EOT";\n  a(1) @{[ held() ]} b(2)\n  EOT',
+        'warn "a(1)\n@{[ held() ]}\nb(2)";',
+        r'warn "\\@{[ held() ]}";',  # an escaped backslash, then a real hole
+    ],
+)
+def test_a_call_in_an_interpolation_hole_is_kept(body):
+    calls = _calls(body + "\nreal();")
+    assert {"held", "real"} <= calls
+    assert not {"a", "b", "EOT"} & calls
+
+
+def test_every_hole_of_a_string_is_read():
+    body = 'warn "@{[ one({ k => two() }) ]}:@{[ $o->three ]}-${\\ four()}";'
+    assert {"one", "two", "three", "four"} <= _calls(body)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        r"$s = '@{[ held() ]}';",
+        r"$s = q{@{[ held() ]}};",
+        r"@s = qw(@{[ held() ]});",
+        r"tr'@{[ held() ]}'x';",
+        r"$x =~ m'@{[ held() ]}';",
+        "print <<'EOT';\n@{[ held() ]}\nEOT",
+        r'warn "\@{[ held() ]}";',
+        r'warn "\${\ held() }";',
+        r'warn "@{[ held() ";',  # no closer: nothing is a hole
+        r'# warn "@{[ held() ]}";',
+    ],
+)
+def test_a_literal_that_does_not_interpolate_stays_text(body):
+    assert "held" not in _calls(body + "\nreal();")
+
+
+# --- paren-less calls after a modifier, with a nested block, or on a qualified method -----------------------------
+
+
+@pytest.mark.parametrize("word", ["if", "unless", "while", "until"])
+def test_a_paren_less_call_after_a_statement_modifier_is_read(word):
+    assert "blessed" in _calls(f"return 1 {word} blessed $x;")
+
+
+def test_a_paren_less_call_in_an_elsif_condition_is_read():
+    assert "blessed" in _calls("if ($a) { } elsif blessed $x { }")
+
+
+def test_a_block_argument_may_hold_hash_subscripts():
+    assert "first" in _calls("my $k = first { $seen{$_} } @list;")
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        ("$x->UNIVERSAL::can('m');", {"can"}),
+        ("$self->SUPER::new(%args);", {"new"}),
+        ("$self->Foo::Bar::build;", {"build"}),
+    ],
+)
+def test_a_qualified_method_records_its_last_segment(body, expected):
+    assert _calls(body) == expected
+
+
+@pytest.mark.parametrize(
+    "body",
+    ["return 1 if $x;", "return 1 if DEBUG;", "$x = 1 unless $y{if} || $z;", "$n++ while $n < MAX;"],
+)
+def test_a_condition_with_no_argument_after_the_word_is_no_call(body):
+    assert _calls(body) == set()
+
+
+@pytest.mark.parametrize("unit", ["if ", "first { $a{ ", "{ x{} ", "->A::", "unless f {{} "])
+def test_the_calls_rule_stays_linear(unit):
+    rule = LANGUAGE_DEFINITIONS["perl"]["rules"]["calls_out"]
+    assert_scales_linearly(lambda n: rule.findall(unit * n), 5_000, 20_000)

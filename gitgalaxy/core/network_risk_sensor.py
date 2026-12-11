@@ -43,6 +43,7 @@ from gitgalaxy.core.matlab_packages import MatlabPackages
 from gitgalaxy.core.package_self_reference import (
     Package,
     export_targets,
+    import_targets,
     owning_package,
     split_specifier,
     workspace_packages,
@@ -760,8 +761,12 @@ class NetworkRiskSensor:
         # A JS/TS bare specifier names a package; only an aliased or multi-
         # segment one that mirrors a real file path is local (see the flag).
         if src_def.get("bare_import_names_package") and not is_relative and not target_token.startswith("/"):
+            # #10124: an alias the manifest maps only to other packages is not a local file of the same name.
+            if target_token.startswith("#") and self._is_external_alias(target_token, curr_path):
+                return self._resolve_tsconfig(target_token, curr_path, resolution_map, src_lang, file_facts)
             return (
                 self._resolve_tsconfig(target_token, curr_path, resolution_map, src_lang, file_facts)
+                or self._resolve_subpath_import(target_token, curr_path)
                 or self._resolve_self_reference(target_token, curr_path)
                 or self._resolve_workspace_sibling(target_token, curr_path)
                 or self._resolve_path_mirror(target_token, resolution_map, src_lang, file_facts)
@@ -922,6 +927,26 @@ class NetworkRiskSensor:
         ]
         return hits[0] if len(hits) == 1 else None
 
+    def _within_include_roots(self, candidates: list[str], include_roots: tuple[str, ...], module: str) -> list[str]:
+        """#10128: narrow `candidates` by what an include root says about their module names.
+
+        Below the last directory named in `include_roots`, a file's path is its module name. A candidate there
+        whose name is exactly `module` wins; a one-segment `module` names no file nested deeper there. Files with
+        no such ancestor are left as they were."""
+        rooted: dict[str, str] = {}
+        for candidate in candidates:
+            parts = self._stem_path(candidate).split("/")
+            for i in range(len(parts) - 2, -1, -1):
+                if parts[i] in include_roots:
+                    rooted[candidate] = "/".join(parts[i + 1 :])
+                    break
+        exact = [c for c in candidates if rooted.get(c) == module]
+        if exact:
+            return exact
+        if "/" not in module:
+            return [c for c in candidates if "/" not in rooted.get(c, "")]
+        return candidates
+
     def _resolve_by_name(
         self,
         target_token: str,
@@ -1031,6 +1056,11 @@ class NetworkRiskSensor:
         if target_exts:
             ext_filtered = [c for c in candidates if posixpath.splitext(c)[1].lower() in target_exts]
             candidates = ext_filtered
+            if not candidates:
+                return None
+        include_roots = src_def.get("import_include_roots")
+        if include_roots:
+            candidates = self._within_include_roots(candidates, include_roots, match_cmp.strip("/"))
             if not candidates:
                 return None
         preferred_ext = src_def.get("import_preferred_ext")
@@ -1289,6 +1319,11 @@ class NetworkRiskSensor:
             return exact
         if directory:
             return self._resolve_directory(base, curr_path, resolution_map, src_lang, file_facts)
+        # #10128: `#include <ostream>` beside an `ostream.h` names the file `ostream`, never that header.
+        if not posixpath.splitext(base)[1] and LANGUAGE_DEFINITIONS.get(src_lang or "", {}).get(
+            "include_names_file_literally"
+        ):
+            return None
         # A token WITH an extension names that file: `<poll.h>` is never poll.c.
         # The one exception is the ESM spelling of a TypeScript source (#3552).
         ext = posixpath.splitext(base)[1].lower()
@@ -1435,6 +1470,33 @@ class NetworkRiskSensor:
                 return hit
         return None
 
+    def _subpath_targets(self, specifier: str, curr_path: str) -> tuple[str, list[str]] | None:
+        """#10124: (package dir, targets) the nearest package.json's `imports` declares for a `#alias`."""
+        if self.root is None or not specifier.startswith("#"):
+            return None
+        pkg = owning_package(self.root, posixpath.dirname(curr_path.replace("\\", "/")), self._packages)
+        if pkg is None:
+            return None
+        targets = import_targets(pkg, specifier)
+        return None if targets is None else (pkg.dir, targets)
+
+    def _is_external_alias(self, specifier: str, curr_path: str) -> bool:
+        """#10124: `specifier` is a declared `#alias` none of whose targets is a file of its package."""
+        declared = self._subpath_targets(specifier, curr_path)
+        return declared is not None and not any(t.startswith("./") for t in declared[1])
+
+    def _resolve_subpath_import(self, specifier: str, curr_path: str) -> str | None:
+        """#10124: `from "#utils"` -> the file the package's own `imports` map declares for it."""
+        declared = self._subpath_targets(specifier, curr_path)
+        if declared is None:
+            return None
+        package_dir, targets = declared
+        for target in targets:
+            hit = self._declared_file(package_dir, target)
+            if hit is not None and hit != curr_path:
+                return hit
+        return None
+
     def _resolve_workspace_sibling(self, specifier: str, curr_path: str) -> str | None:
         """#4254: `from "@scope/other"` in a monorepo workspace -> the sibling package's declared entry."""
         if self.root is None:
@@ -1495,11 +1557,21 @@ class NetworkRiskSensor:
 
     def _declared_file(self, package_dir: str, target: str) -> str | None:
         """The scanned file a package.json target (`./src/index.ts`, `./v4/index.js`) names:
-        exactly that file, its emitted-spelling source (`.js` -> `.ts`), or, for an
-        extensionless / directory target, the file with a source extension or an `index`."""
+        that file, else, when it is build output (`./dist/x.js`), the source it is emitted from."""
         if not target.startswith("./") or ".." in target.split("/"):
             return None
         rel = posixpath.normpath(posixpath.join(package_dir, target))
+        hit = self._scanned_spelling(rel)
+        if hit is not None or self.root is None:
+            return hit
+        if self._tsconfig is None:
+            self._tsconfig = TsConfigPaths(self.root)
+        source = self._tsconfig.source_path(package_dir, rel)
+        return None if source is None else self._scanned_spelling(source)
+
+    def _scanned_spelling(self, rel: str) -> str | None:
+        """The scanned file the path `rel` names: exactly that file, its emitted-spelling source (`.js` -> `.ts`),
+        or, for an extensionless / directory path, the file with a source extension or an `index`."""
         stem, ext = posixpath.splitext(rel)
         exact = self._by_norm_path.get(rel)
         if exact is not None:

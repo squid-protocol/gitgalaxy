@@ -12,7 +12,9 @@ jobs:
   # The release gate on evidence (owner 2026-11-05, 7 days chosen 2026-12-06; was #4703's `evidence_report.py --check
   # --live` at the tag, which no commit could pass while translator PRs land during the 2-3 h refresh): the newest
   # evidence refresh in the tag's history merged at most 7 days before it, and the commit it measured is in that
-  # history. The job summary names that commit; the release note cites it. The limit lives in release_evidence_gate.py.
+  # history. #8033: a full refresh that needed nothing on main merges no PR; the `refreshed` stamp it writes in the
+  # receipts file on `generated` (the gate reads it itself) counts too, under the same two rules.
+  # The job summary names the measured commit; the release note cites it. The limit lives in release_evidence_gate.py.
   evidence-report-current:
     name: Evidence refresh is recent
     runs-on: ubuntu-latest

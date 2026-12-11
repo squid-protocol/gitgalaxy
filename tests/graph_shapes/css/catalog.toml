@@ -1,0 +1,604 @@
+# Stylesheet import shapes (#10127): CSS / Less `@import` and SCSS `@import` / `@use` / `@forward` (#10126). The
+# engine reads no calls in stylesheets. Every source here is ours. `status` is what the engine draws today, checked
+# by graph_shapes.py; a gap names its `observed` edges. The indented `.sass` syntax is not mined (the grammar
+# cannot read it).
+
+[[case]]
+id = "IMP-CSS-001"
+kind = "import"
+title = "@import a string"
+shape = "import:@import+bare+ext"
+status = "supported"
+expect = ["css/main.css -> css/base.css"]
+[case.files]
+"css/main.css" = '''
+@import "base.css";
+'''
+"css/base.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-CSS-002"
+kind = "import"
+title = "@import url() quoted"
+shape = "import:@import+bare+ext+url"
+status = "supported"
+expect = ["css/main.css -> css/base.css"]
+[case.files]
+"css/main.css" = '''
+@import url("base.css");
+'''
+"css/base.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-CSS-003"
+kind = "import"
+title = "@import url() unquoted, with a media query"
+shape = "import:@import+bare+conditions+ext+url"
+status = "supported"
+expect = ["css/main.css -> css/base.css"]
+[case.files]
+"css/main.css" = '''
+@import url(base.css) screen;
+'''
+"css/base.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-CSS-004"
+kind = "import"
+title = "@import with a ./ target"
+shape = "import:@import+dot+ext"
+status = "supported"
+expect = ["css/main.css -> css/base.css"]
+[case.files]
+"css/main.css" = '''
+@import "./base.css";
+'''
+"css/base.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-CSS-005"
+kind = "import"
+title = "@import a root-absolute target"
+shape = "import:@import+ext+rooted"
+status = "supported"
+expect = ["css/main.css -> css/base.css"]
+[case.files]
+"css/main.css" = '''
+@import "/css/base.css";
+'''
+"css/base.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-CSS-006"
+kind = "import"
+title = "a comma list"
+shape = "import:@import+bare+ext+list"
+status = "supported"
+expect = ["css/main.css -> css/a.css", "css/main.css -> css/b.css"]
+[case.files]
+"css/main.css" = '''
+@import "a.css", "b.css";
+'''
+"css/a.css" = '''
+a { color: red; }
+'''
+"css/b.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-CSS-007"
+kind = "import"
+title = "a cascade layer after the target"
+shape = "import:@import+bare+conditions+ext"
+status = "supported"
+expect = ["css/main.css -> css/base.css"]
+[case.files]
+"css/main.css" = '''
+@import "base.css" layer(base);
+'''
+"css/base.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-CSS-008"
+kind = "import"
+title = "an upper-case keyword"
+shape = "import:@import+bare+ext+uppercase"
+status = "supported"
+expect = ["css/main.css -> css/base.css"]
+[case.files]
+"css/main.css" = '''
+@IMPORT "base.css";
+'''
+"css/base.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-CSS-009"
+kind = "import"
+title = "@import inside a media block"
+shape = "import:@import+bare+ext+nested"
+status = "supported"
+expect = ["css/main.css -> css/base.css"]
+[case.files]
+"css/main.css" = '''
+@media print {
+  @import "base.css";
+}
+'''
+"css/base.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-CSS-010"
+kind = "import"
+title = "a web-font URL with a comma and a local namesake"
+shape = "import:@import+external+url"
+status = "supported"
+expect = []
+[case.files]
+"css/main.css" = '''
+@import url(https://fonts.example.com/css?family=A,B);
+'''
+"css/B" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-CSS-011"
+kind = "import"
+title = "a Less import with options"
+shape = "import:@import+bare+ext+options"
+status = "supported"
+expect = ["css/main.less -> css/mix.less"]
+[case.files]
+"css/main.less" = '''
+@import (reference) "mix.less";
+'''
+"css/mix.less" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-CSS-012"
+kind = "import"
+title = "a Less import without extension"
+shape = "import:@import+bare"
+status = "supported"
+expect = ["css/main.less -> css/mix.less"]
+[case.files]
+"css/main.less" = '''
+@import "mix";
+'''
+"css/mix.less" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-CSS-013"
+kind = "import"
+title = "a package target with a local namesake"
+shape = "import:@import+package"
+status = "supported"
+expect = []
+[case.files]
+"css/main.scss" = '''
+@import "~bootstrap/scss/bootstrap";
+'''
+"css/bootstrap.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-014"
+kind = "import"
+title = "Sass @import of a partial"
+shape = "import:@import+bare"
+status = "supported"
+expect = ["css/main.scss -> css/_vars.scss"]
+[case.files]
+"css/main.scss" = '''
+@import "vars";
+'''
+"css/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-015"
+kind = "import"
+title = "Sass @use of a partial"
+shape = "import:@use+bare"
+status = "supported"
+expect = ["css/main.scss -> css/_vars.scss"]
+[case.files]
+"css/main.scss" = '''
+@use "vars";
+'''
+"css/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-016"
+kind = "import"
+title = "Sass @use as a namespace"
+shape = "import:@use+as+bare"
+status = "supported"
+expect = ["css/main.scss -> css/_vars.scss"]
+[case.files]
+"css/main.scss" = '''
+@use "vars" as v;
+'''
+"css/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-017"
+kind = "import"
+title = "Sass @use with a configuration"
+shape = "import:@use+bare+with"
+status = "supported"
+expect = ["css/main.scss -> css/_vars.scss"]
+[case.files]
+"css/main.scss" = '''
+@use "vars" with ($a: "other");
+'''
+"css/_vars.scss" = '''
+$a: 1;
+'''
+"css/other.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-018"
+kind = "import"
+title = "Sass @forward"
+shape = "import:@forward+bare"
+status = "supported"
+expect = ["css/main.scss -> css/_vars.scss"]
+[case.files]
+"css/main.scss" = '''
+@forward "vars";
+'''
+"css/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-019"
+kind = "import"
+title = "Sass @forward show"
+shape = "import:@forward+bare+show"
+status = "supported"
+expect = ["css/main.scss -> css/_vars.scss"]
+[case.files]
+"css/main.scss" = '''
+@forward "vars" show a;
+'''
+"css/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-020"
+kind = "import"
+title = "Sass @forward hide"
+shape = "import:@forward+bare+hide"
+status = "supported"
+expect = ["css/main.scss -> css/_vars.scss"]
+[case.files]
+"css/main.scss" = '''
+@forward "vars" hide a;
+'''
+"css/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-021"
+kind = "import"
+title = "a target spelling the partial's underscore"
+shape = "import:@use+bare+partial"
+status = "supported"
+expect = ["css/main.scss -> css/_vars.scss"]
+[case.files]
+"css/main.scss" = '''
+@use "_vars";
+'''
+"css/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-022"
+kind = "import"
+title = "a parent path"
+shape = "import:@use+dot"
+status = "supported"
+expect = ["css/main.scss -> shared/_vars.scss"]
+[case.files]
+"css/main.scss" = '''
+@use "../shared/vars";
+'''
+"shared/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-023"
+kind = "import"
+title = "a directory loads its index"
+shape = "import:@use+bare"
+status = "supported"
+expect = ["css/main.scss -> css/theme/_index.scss"]
+[case.files]
+"css/main.scss" = '''
+@use "theme";
+'''
+"css/theme/_index.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-024"
+kind = "import"
+title = "a load-path target with one matching tail"
+shape = "import:@use+path"
+status = "supported"
+expect = ["css/main.scss -> lib/base/_vars.scss"]
+[case.files]
+"css/main.scss" = '''
+@use "base/vars";
+'''
+"lib/base/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-025"
+kind = "import"
+title = "a built-in module with a local namesake"
+shape = "import:@use+builtin"
+status = "supported"
+expect = []
+[case.files]
+"css/main.scss" = '''
+@use "sass:math";
+'''
+"css/_math.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-026"
+kind = "import"
+title = "an interpolated target"
+shape = "import:@import+interpolated"
+status = "supported"
+expect = []
+[case.files]
+"css/main.scss" = '''
+@import "#{$dir}/vars";
+'''
+"css/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-027"
+kind = "import"
+title = "a nested Sass @import"
+shape = "import:@import+bare+nested"
+status = "supported"
+expect = ["css/main.scss -> css/_vars.scss"]
+[case.files]
+"css/main.scss" = '''
+.a {
+  @import "vars";
+}
+'''
+"css/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-028"
+kind = "import"
+title = "a load rule inside comments"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"css/main.scss" = '''
+// @use "vars";
+/* @import "vars"; */
+'''
+"css/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-029"
+kind = "import"
+title = "a load rule inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"css/main.scss" = '''
+a::after {
+  content: "@use 'vars';";
+}
+'''
+"css/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-030"
+kind = "import"
+title = "other at-rules and look-alike names"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"css/main.scss" = '''
+@include vars;
+@use-x "vars";
+.import { x: "vars"; }
+'''
+"css/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-031"
+kind = "import"
+title = "@use a ./ target as a namespace"
+shape = "import:@use+as+dot"
+status = "supported"
+expect = ["css/main.scss -> css/_vars.scss"]
+[case.files]
+"css/main.scss" = '''
+@use "./vars" as v;
+'''
+"css/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-032"
+kind = "import"
+title = "@use a load-path target as a namespace"
+shape = "import:@use+as+path"
+status = "supported"
+expect = ["css/main.scss -> lib/base/_vars.scss"]
+[case.files]
+"css/main.scss" = '''
+@use "base/vars" as v;
+'''
+"lib/base/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-033"
+kind = "import"
+title = "@use a ../ target with a configuration"
+shape = "import:@use+dot+with"
+status = "supported"
+expect = ["css/main.scss -> shared/_vars.scss"]
+[case.files]
+"css/main.scss" = '''
+@use "../shared/vars" with ($a: 2);
+'''
+"shared/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-034"
+kind = "import"
+title = "@use configured and namespaced"
+shape = "import:@use+as+dot+with"
+status = "supported"
+expect = ["css/main.scss -> shared/_vars.scss"]
+[case.files]
+"css/main.scss" = '''
+@use "../shared/vars" as v with ($a: 2);
+'''
+"shared/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-035"
+kind = "import"
+title = "@forward a load-path target"
+shape = "import:@forward+path"
+status = "supported"
+expect = ["css/main.scss -> lib/base/_vars.scss"]
+[case.files]
+"css/main.scss" = '''
+@forward "base/vars";
+'''
+"lib/base/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-036"
+kind = "import"
+title = "@use a scoped package with a local namesake"
+shape = "import:@use+package"
+status = "supported"
+expect = []
+[case.files]
+"css/main.scss" = '''
+@use "@material/button";
+'''
+"css/_button.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-037"
+kind = "import"
+title = "@import a ./ target without an extension"
+shape = "import:@import+dot"
+status = "supported"
+expect = ["css/main.scss -> css/_vars.scss"]
+[case.files]
+"css/main.scss" = '''
+@import "./vars";
+'''
+"css/_vars.scss" = '''
+$a: 1;
+'''
+
+[[case]]
+id = "IMP-CSS-038"
+kind = "import"
+title = "a ./ @import with a media query"
+shape = "import:@import+conditions+dot+ext"
+status = "supported"
+expect = ["css/main.css -> css/base.css"]
+[case.files]
+"css/main.css" = '''
+@import "./base.css" print;
+'''
+"css/base.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-CSS-039"
+kind = "import"
+title = "a scheme URL written as a string"
+shape = "import:@import+external"
+status = "supported"
+expect = []
+[case.files]
+"css/main.css" = '''
+@import "https://cdn.example.com/base.css";
+'''
+"css/base.css" = '''
+a { color: red; }
+'''

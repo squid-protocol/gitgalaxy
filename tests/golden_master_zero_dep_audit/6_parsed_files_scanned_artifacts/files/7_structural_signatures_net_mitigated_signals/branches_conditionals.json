@@ -3246,7 +3246,7 @@
       "perl/bugzilla/Requirements.pm": 84
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 2230,
+      "perl/exiftool/ExifTool.pm": 2231,
       "perl/exiftool/META.json": 0,
       "perl/exiftool/Makefile.PL": 5,
       "perl/exiftool/README": 0,
@@ -4021,7 +4021,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 4,
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 11,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 26,
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 0,

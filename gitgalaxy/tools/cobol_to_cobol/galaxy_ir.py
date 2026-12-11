@@ -2891,9 +2891,15 @@ class GalaxyIR:
         if own is None:
             return None
         layout = self.record_layout(ef, own)
-        if layout["variable"] or not layout["bytes"] or len(layout["fields"]) < 2:
-            return None  # opaque (`PIC X OCCURS ... DEPENDING ON EIBCALEN`, one PIC X(n)): callers define it
+        if layout["variable"] or not layout["bytes"]:
+            return None  # opaque (`PIC X OCCURS ... DEPENDING ON EIBCALEN`): callers define it
         unusable, _, _, _, best, _ = options[0]
+        if len(layout["fields"]) < 2 and (unusable or best["bytes"] <= layout["bytes"]):
+            # one PIC X(n): a caller record inside its n bytes is a finer view of them, so the callers define it. A
+            # WIDER one is not: the program reads only its first n bytes, and the caller's fields need not line up
+            # with them (GenApp LGSTSQ reads COMMA-DATA X(90) from byte 0 of the 99-byte CA-ERROR-MSG its callers
+            # pass, whose CA-DATA starts at byte 9 behind a 'COMMAREA=' FILLER)
+            return None
         if not unusable and (not _layout_mismatches(best, layout) or _coarser_view(layout, best)):
             return None  # the callers pass what the program declares (or a finer view of it): keep theirs
 
@@ -2933,7 +2939,9 @@ class GalaxyIR:
         and every caller's record is an `alternative` carrying its `mismatches`
         (empty when its width is unknown) -- a conflict for a person to settle, not
         a choice made silently. A caller record that matches the declaration keeps
-        `caller_record` (same bytes, the caller's names). None when neither is known, with
+        `caller_record` (same bytes, the caller's names). A one-field fixed DFHCOMMAREA
+        (`PIC X(n)`) leaves the layout to a caller record of known width that fits in its n
+        bytes, and outranks one WIDER than n the same way. None when neither is known, with
         the reason in `commarea_gap`: a variable-length DFHCOMMAREA (`OCCURS ...
         DEPENDING ON EIBCALEN`) no caller pairs with, or no DFHCOMMAREA at all.
         `containers` -- every GET / PUT CONTAINER naming a resolved container:
@@ -5348,6 +5356,35 @@ class GalaxyIR:
             for job_key, job, rows in self._jobs_of(f):  # noqa: B007 -- row() reads job_key
                 first = len(out)
                 mine = by_step(rows, None)
+                # #10086: OUTPUT=*.NAME (this step's OUTPUT statement, else the job's) / *.STEP.NAME must name one
+                named = {((r.step_name or "").upper() or None, (r.name or "").upper())
+                         for r in rows if r.kind == "OUTPUT" and r.name and not r.in_proc}  # fmt: skip
+
+                def job_stream(over_rows: list, exec_step: str | None, named: set = named) -> list:
+                    """#10086: a `//PROCSTEP.DD` override sits in the calling job stream, so its OUTPUT=*.NAME reaches
+                    the calling EXEC step's OUTPUT statement or the job's, not the procedure's."""
+                    for d_ in over_rows:
+                        if d_.get("kind") == "SYSOUT" and d_.get("output_refs"):
+                            none = [x for x in d_["output_refs"]
+                                    if not _output_named(x, (exec_step or "").upper(), named)]  # fmt: skip
+                            if none:
+                                d_["output_unresolved"] = none
+                    return over_rows
+
+                def proc_outputs(d_rows: list, src: list, pjf: list) -> None:
+                    """#10086: a procedure's sysout DD reaches only an OUTPUT statement of the procedure that precedes
+                    it (JCL Reference, DD OUTPUT "Location in the JCL"), never the calling job's. Applies to a DD of
+                    a simple call and of every level of a nested one (`pjf` holds the procedure's rows)."""
+                    for d_, r in zip(d_rows, src, strict=True):
+                        if r.kind == "SYSOUT" and r.output_refs:
+                            here = {(o.name or "").upper() for o in pjf if o.kind == "OUTPUT" and o.name
+                                    and (o.in_proc or "").upper() == (r.in_proc or "").upper()
+                                    and o.line < r.line}  # fmt: skip
+                            none = [x for x in r.output_refs if x.startswith("*.") and x.count(".") == 1
+                                    and x[2:].upper() not in here]  # fmt: skip
+                            if none:
+                                d_["output_unresolved"] = none
+
                 for st in (r for r in rows if r.kind == "STEP" and not r.in_proc):
                     if st.proc:
                         where, inner = self._proc_steps(f, st.proc, rows)
@@ -5358,9 +5395,14 @@ class GalaxyIR:
                                     lf_rows = rows if lf is f else lf.job_flow
                                     own = by_step(lf_rows, ps.in_proc).get(id(ps), [])
                                     at = (st.step_name, ps.step_name, st.step_ordinal)
+                                    own_rows = [row(lf, job.name, *at, r, values, True) for r in own]
+                                    proc_outputs(own_rows, own, lf_rows)
                                     out += overlaid(
-                                        [row(lf, job.name, *at, r, values, True) for r in own],
-                                        [row(sf, job.name, *at, r, None, bool(r.in_proc)) for r in over],
+                                        own_rows,
+                                        job_stream(
+                                            [row(sf, job.name, *at, r, None, bool(r.in_proc)) for r in over],
+                                            st.step_name,
+                                        ),
                                     )
                                 continue
                         pf = self.files.get(where or "")
@@ -5373,28 +5415,17 @@ class GalaxyIR:
                             mine_ps = [r for r in over if (r.step_name or "").upper() == (ps.step_name or "").upper()]
                             rows_ = [row(pf, job.name, st.step_name, ps.step_name, st.step_ordinal, r, values)
                                      for r in theirs.get(id(ps), [])]  # fmt: skip
-                            # #10086: a procedure's sysout DD reaches only an OUTPUT statement of the procedure that
-                            # precedes it (JCL Reference, DD OUTPUT "Location in the JCL"), never the calling job's
-                            pjf = rows if pf is f else pf.job_flow
-                            for d_, r in zip(rows_, theirs.get(id(ps), []), strict=True):
-                                if r.kind == "SYSOUT" and r.output_refs:
-                                    here = {(o.name or "").upper() for o in pjf if o.kind == "OUTPUT" and o.name
-                                            and (o.in_proc or "").upper() == (r.in_proc or "").upper()
-                                            and o.line < r.line}  # fmt: skip
-                                    none = [x for x in r.output_refs if x.startswith("*.") and x.count(".") == 1
-                                            and x[2:].upper() not in here]  # fmt: skip
-                                    if none:
-                                        d_["output_unresolved"] = none
+                            proc_outputs(rows_, theirs.get(id(ps), []), rows if pf is f else pf.job_flow)
                             out += overlaid(
                                 rows_,
-                                [row(f, job.name, st.step_name, ps.step_name, st.step_ordinal, r) for r in mine_ps],
+                                job_stream(
+                                    [row(f, job.name, st.step_name, ps.step_name, st.step_ordinal, r) for r in mine_ps],
+                                    st.step_name,
+                                ),
                             )
                         continue
                     out += [row(f, job.name, st.step_name, None, st.step_ordinal, r)
                             for r in mine.get(id(st), []) if r.kind != "DD_DISP"]  # fmt: skip
-                # #10086: OUTPUT=*.NAME (this step's OUTPUT statement, else the job's) / *.STEP.NAME must name one
-                named = {((r.step_name or "").upper() or None, (r.name or "").upper())
-                         for r in rows if r.kind == "OUTPUT" and r.name and not r.in_proc}  # fmt: skip
                 for d in out[first:]:
                     if d.get("kind") == "SYSOUT" and d.get("proc_step") is None and d.get("output_refs"):
                         none = [x for x in d["output_refs"] if not _output_named(x, (d["step"] or "").upper(), named)]

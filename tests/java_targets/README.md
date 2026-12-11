@@ -1,0 +1,15 @@
+# Java-like targets, written by hand
+
+[GitGalaxy](../../README.md) / [tests](../README.md) / **java_targets**
+
+Each folder holds the Java we would like the deterministic translator (`gitgalaxy/tools/cobol_to_java/det/`) to
+produce for one equivalence case: domain records and plain rules with no `cobolrt`, and bytes only at the boundary
+(COMMAREA, files, CICS, Db2). They are the goal for the Java-likeness work (#10822), not shipped code: no build
+compiles them. Each one was proved against the same equivalence case as the rule-based port, and its README says how
+to prove it again (lay its `port/` over a det port of the case, then run `tests/tools/equivalence.py`).
+
+| Folder | Case | Proof |
+|---|---|---|
+| [`cbsa-inqcust/`](cbsa-inqcust/README.md) | CBSA INQCUST, a CICS customer inquiry | 30/30 scenarios, and 30/30 through the REST facade |
+| [`carddemo-readacct/`](carddemo-readacct/README.md) | CardDemo READACCT (CBACT01C), a batch account extract | 16/16 runs (main run and 15 fault runs) |
+| [`genapp-lgucus01/`](genapp-lgucus01/README.md) | GenApp update customer: LGUCUS01, LGUCDB01, LGUCVS01, LGSTSQ | 56/56 scenarios over four cases, and 56/56 through the facade |

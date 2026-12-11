@@ -1,11 +1,12 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "d11767e54",
+  "commit": "8bacadcfb",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
         "ACCTFILE",
         "CARDFILE",
+        "CBPAUP0J",
         "COMBTRAN",
         "CREASTMT",
         "CUSTFILE",
@@ -16,6 +17,8 @@
         "INTCALC",
         "INTRDRJ1",
         "INTRDRJ2",
+        "LOADPADB",
+        "MNTTRDB2",
         "POSTTRAN",
         "READACCT",
         "READCARD",
@@ -29,11 +32,14 @@
         "TRANFILE",
         "TRANREPT",
         "TRANTYPE",
+        "UNLDGSAM",
+        "UNLDPADB",
         "XREFFILE"
       ],
       "passing_cases": [
         "carddemo-job-acctfile",
         "carddemo-job-cardfile",
+        "carddemo-job-cbpaup0j",
         "carddemo-job-creastmt",
         "carddemo-job-creastmt-forged",
         "carddemo-job-creastmt-padded",
@@ -45,6 +51,8 @@
         "carddemo-job-intcalc-combtran-gdg",
         "carddemo-job-intrdrj1",
         "carddemo-job-intrdrj2",
+        "carddemo-job-loadpadb",
+        "carddemo-job-mnttrdb2",
         "carddemo-job-posttran-intcalc",
         "carddemo-job-posttran-intcalc-forged",
         "carddemo-job-posttran-tranidx-onekey",
@@ -59,6 +67,8 @@
         "carddemo-job-tranfile",
         "carddemo-job-tranrept",
         "carddemo-job-trantype",
+        "carddemo-job-unldgsam",
+        "carddemo-job-unldpadb",
         "carddemo-job-xreffile"
       ],
       "unprovable_jobs": {
@@ -71,6 +81,39 @@
           "program": "cbimport.cbl",
           "kind": "source_defect",
           "issue": "#5866"
+        },
+        "DBPAUTP0": {
+          "program": "DFSURGU0",
+          "kind": "unpublished_output",
+          "issue": "#10497"
+        },
+        "FTPJCLS": {
+          "program": "FTP",
+          "kind": "no_oracle",
+          "issue": "#10493"
+        }
+      },
+      "assumed_jobs": {
+        "PRTCATBL": {
+          "cases": [
+            "carddemo-job-prtcatbl"
+          ],
+          "register": "F4",
+          "issue": "#4890"
+        },
+        "TRANEXTR": {
+          "cases": [
+            "carddemo-job-tranextr"
+          ],
+          "register": "F7",
+          "issue": "#10497"
+        },
+        "TRANIDX": {
+          "cases": [
+            "carddemo-nightly"
+          ],
+          "register": "F4",
+          "issue": "#10496"
         }
       }
     }
@@ -105,6 +148,23 @@
       "passed": true,
       "proven_jobs": [
         "CARDFILE"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-cbpaup0j",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "CBPAUP0J"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "CBPAUP0J"
       ],
       "failed_jobs": [],
       "not_reached": [],
@@ -330,6 +390,40 @@
       ]
     },
     {
+      "case": "carddemo-job-loadpadb",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "LOADPADB"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "LOADPADB"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-mnttrdb2",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "MNTTRDB2"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "MNTTRDB2"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
       "case": "carddemo-job-posttran-intcalc",
       "corpus": "aws-mainframe-modernization-carddemo",
       "declared_jobs": [
@@ -553,6 +647,24 @@
       "stopped": []
     },
     {
+      "case": "carddemo-job-tranextr",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "TRANEXTR"
+      ],
+      "steps": 1,
+      "steps_passed": 0,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "TRANEXTR"
+      ],
+      "proven_jobs": [],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
       "case": "carddemo-job-tranfile",
       "corpus": "aws-mainframe-modernization-carddemo",
       "declared_jobs": [
@@ -598,6 +710,40 @@
       "passed": true,
       "proven_jobs": [
         "TRANTYPE"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-unldgsam",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "UNLDGSAM"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "UNLDGSAM"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-unldpadb",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "UNLDPADB"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "UNLDPADB"
       ],
       "failed_jobs": [],
       "not_reached": [],

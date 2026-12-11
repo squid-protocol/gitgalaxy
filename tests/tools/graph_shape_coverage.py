@@ -32,10 +32,12 @@ scan. See .claude/skills/graph-shape-gaps/SKILL.md.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import math
 import os
 import re
+import signal
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Iterator
@@ -85,39 +87,66 @@ def _norm(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
+def _by_name(path: Path) -> str:
+    """Sort key: bare `sorted()` over paths ignores case on Windows only, so the order would differ by platform."""
+    return path.name
+
+
 def _roots(pool: Path | None, crucible: Path | None) -> list[tuple[Path, str]]:
     """(directory, repository label) for every repository to mine. A crucible repository the pool also holds (same
     name once case and punctuation are dropped) is left out, so it is not counted twice."""
     roots: list[tuple[Path, str]] = []
     seen: set[str] = set()
     if pool is not None:
-        for top in sorted(p for p in pool.iterdir() if p.is_dir() and not p.is_symlink()):
+        for top in sorted((p for p in pool.iterdir() if p.is_dir() and not p.is_symlink()), key=_by_name):
             if top.name.startswith(("corpus_", "npm_top", "pypi_top")):
-                subs = sorted(p for p in top.iterdir() if p.is_dir() and not p.is_symlink())
+                subs = sorted((p for p in top.iterdir() if p.is_dir() and not p.is_symlink()), key=_by_name)
                 roots += [(p, f"{top.name}/{p.name}") for p in subs]
                 seen |= {_norm(p.name) for p in subs}
             else:
                 roots.append((top, top.name))
                 seen.add(_norm(top.name))
     if crucible is not None:
-        for lang_dir in sorted(p for p in (crucible / "data").iterdir() if p.is_dir()):
-            for repo in sorted(p for p in lang_dir.iterdir() if p.is_dir()):
+        for lang_dir in sorted((p for p in (crucible / "data").iterdir() if p.is_dir()), key=_by_name):
+            for repo in sorted((p for p in lang_dir.iterdir() if p.is_dir()), key=_by_name):
                 if _norm(repo.name) not in seen:
                     roots.append((repo, f"language-crucible/{lang_dir.name}/{repo.name}"))
     return roots
 
 
 def _files(root: Path, suffixes: tuple[str, ...], skip: frozenset[str]) -> Iterator[Path]:
+    import graph_shape_miner as miner
+
     for here, dirs, names in os.walk(root):
         dirs[:] = sorted(d for d in dirs if d not in skip)
         for name in sorted(names):
             path = Path(here, name)
-            if path.suffix in suffixes and not path.is_symlink():
+            if miner.named_by(path, suffixes) and not path.is_symlink():
                 yield path
 
 
 class _SlowFileError(Exception):
     """The extractor took longer than FILE_SECONDS on one file."""
+
+
+@contextlib.contextmanager
+def _file_limit() -> Iterator[None]:
+    """Raise _SlowFileError in the block after FILE_SECONDS, and put the previous handler back. Windows has no
+    SIGALRM: there the block runs unbounded."""
+    if not hasattr(signal, "SIGALRM"):
+        yield
+        return
+
+    def _too_slow(*_: object) -> None:
+        raise _SlowFileError
+
+    old = signal.signal(signal.SIGALRM, _too_slow)
+    signal.setitimer(signal.ITIMER_REAL, FILE_SECONDS)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old)
 
 
 def mine_language(
@@ -134,12 +163,6 @@ def mine_language(
     repos: dict[str, set[str]] = defaultdict(set)
     files = errors = skipped = slow = 0
     mark = marker.open("w", encoding="utf-8") if marker else None
-    import signal
-
-    def _too_slow(*_: object) -> None:
-        raise _SlowFileError
-
-    signal.signal(signal.SIGALRM, _too_slow)
     for root, label in roots:
         for path in _files(root, suffixes, miner.SKIP_DIRS):
             if str(path) in skip:
@@ -153,11 +176,8 @@ def mine_language(
                     mark.write(str(path))
                     mark.truncate()
                     mark.flush()
-                signal.setitimer(signal.ITIMER_REAL, FILE_SECONDS)
-                try:
+                with _file_limit():
                     shapes = extract(path.read_bytes())
-                finally:
-                    signal.setitimer(signal.ITIMER_REAL, 0)
             except _SlowFileError:  # 2026-12-09: one bundled Next.js file held JavaScript for over half an hour
                 slow += 1
                 continue
@@ -216,7 +236,7 @@ def mine(pool: Path | None, crucible: Path | None, langs: list[str], jobs: int, 
     import tree_sitter_language_pack as pack
 
     roots = _roots(pool, crucible)
-    langs = langs or sorted(miner.EXTRACTORS)
+    langs = langs or sorted(set(miner.EXTRACTORS) - miner.PROFILE_ROUTED)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         roots_file = work / "roots.json"

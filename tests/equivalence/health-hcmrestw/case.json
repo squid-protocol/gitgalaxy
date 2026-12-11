@@ -32,7 +32,7 @@
    "program_source": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl"
   }
  ],
- "notes": "The example-health-apis medication REST wrapper HCMRESTW, started with a channel (no COMMAREA): GET CONTAINER DFHHTTPMETHOD picks GET, PUT or POST, and the DFHWS-URIMAPPATH, DFHWS-URI-QUERY, DFHWS-URI-RESID and DFHWS-DATA containers carry the request. The scenarios are the abend paths and a GET of a patient without a medication (one with a medication row is listed in bounds_refused, never proven) through HCM1BI01 / HCIMDB01 against the seeded Db2 tables; the POST and PUT paths past their body check stay open: HCM1BA01 and HCM1BU01 are not in the estate (#9631). Derived from IBM's example-health-apis (github.com/ibm/example-health-apis, Apache-2.0; (C) Copyright IBM Corp. 2011, 2014): LICENSE here is the corpus's own, NOTICE names the source and what was derived. DISPLAY output is not compared (sysout false): the Java side of a CICS run of an estate with no batch package writes it to stdout, not to the task's .sysout file (P128).",
+ "notes": "The example-health-apis medication REST wrapper HCMRESTW, started with a channel (no COMMAREA): GET CONTAINER DFHHTTPMETHOD picks GET, PUT or POST, and the DFHWS-URIMAPPATH, DFHWS-URI-QUERY, DFHWS-URI-RESID and DFHWS-DATA containers carry the request. The scenarios are the abend paths and a GET of a patient without a medication (one with a medication row is listed in bounds_refused, never proven) through HCM1BI01 / HCIMDB01 against the seeded Db2 tables; a POST or PUT with a body reads subscript 0 of the medications table before it LINKs HCM1BA01 / HCM1BU01 (neither is in the estate), so it is listed in bounds_refused, never proven (#9631). Derived from IBM's example-health-apis (github.com/ibm/example-health-apis, Apache-2.0; (C) Copyright IBM Corp. 2011, 2014): LICENSE here is the corpus's own, NOTICE names the source and what was derived. DISPLAY output is not compared (sysout false): the Java side of a CICS run of an estate with no batch package writes it to stdout, not to the task's .sysout file (P128).",
  "scenarios": [
   {
    "name": "unsupported-method",
@@ -156,6 +156,88 @@
     }
    },
    "why": "GET of patient 1, no MEDICATION row: CA-NUM-MEDICATIONS stays 0, the loop is skipped, the response is still written"
+  },
+  {
+   "name": "get-no-urimappath",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "GET     "
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000001"
+     }
+    }
+   },
+   "why": "GET without DFHWS-URIMAPPATH: GET CONTAINER is not NORMAL, GET-RESID displays the failure and goes on"
+  },
+  {
+   "name": "get-with-query",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "GET     "
+     },
+     "DFHWS-URIMAPPATH": {
+      "text": "hcm/medication/*medication"
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000001"
+     },
+     "DFHWS-URI-QUERY": {
+      "text": "verbose=1"
+     }
+    }
+   },
+   "why": "GET with a DFHWS-URI-QUERY container: GET-RESID reads it NORMAL and displays it"
+  },
+  {
+   "name": "post-with-data",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "POST    "
+     },
+     "DFHWS-URIMAPPATH": {
+      "text": "hcm/medication/*medication"
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000001"
+     },
+     "DFHWS-DATA": {
+      "text": "0000000001"
+     }
+    }
+   },
+   "why": "POST with DFHWS-DATA: the body check passes, then medication-id(ws-counter) is subscript 0 of OCCURS 50; refused by name (bounds_refused), never proven"
+  },
+  {
+   "name": "put-with-data",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "PUT     "
+     },
+     "DFHWS-URIMAPPATH": {
+      "text": "hcm/medication/*medication"
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000001"
+     },
+     "DFHWS-DATA": {
+      "text": "0000000001"
+     }
+    }
+   },
+   "why": "PUT with DFHWS-DATA: the body check passes, then medication-id(ws-counter) is subscript 0 of OCCURS 50; refused by name (bounds_refused), never proven"
   }
  ],
  "sysout": false,
@@ -170,6 +252,8 @@
   ]
  },
  "bounds_refused": {
-  "get-found": "patient 3 has one MEDICATION row: HCIMDB01's LOAD-COMMAREA stores entry 1 while the caller's CA-NUM-MEDICATIONS is 0 (HCMRESTW passes HCM1BI01 a working-storage area with the ODO count at 0, line 177, and no input sets it), a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8); refused by name, never proven"
+  "get-found": "patient 3 has one MEDICATION row: HCIMDB01's LOAD-COMMAREA stores entry 1 while the caller's CA-NUM-MEDICATIONS is 0 (HCMRESTW passes HCM1BI01 a working-storage area with the ODO count at 0, line 177, and no input sets it), a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8); refused by name, never proven",
+  "post-with-data": "POST with a body: GET-REQUEST-ROOT-DATA succeeds, then POST-DATA moves medication-id(ws-counter) with WS-COUNTER at its VALUE +0 (only GET-DATA changes it, and a task runs one method), subscript 0 of `medications OCCURS 50`, which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8); refused by name, never proven",
+  "put-with-data": "PUT with a body: GET-REQUEST-ROOT-DATA succeeds, then PUT-DATA moves medication-id(ws-counter) with WS-COUNTER at its VALUE +0 (only GET-DATA changes it, and a task runs one method), subscript 0 of `medications OCCURS 50`, which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8); refused by name, never proven"
  }
 }

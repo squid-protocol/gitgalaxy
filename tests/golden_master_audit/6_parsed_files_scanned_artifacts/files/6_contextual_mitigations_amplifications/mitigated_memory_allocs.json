@@ -50,13 +50,6 @@
       "c/doom/d_main.c": "2 instances",
       "c/doom/w_wad.c": "3 instances"
     },
-    "c/sqlite": {
-      "c/sqlite/lemon.c": "1 instances"
-    },
-    "cobol/gnucobol_internals": {
-      "cobol/gnucobol_internals/fileio.c": "1 instances",
-      "cobol/gnucobol_internals/numeric.c": "1 instances"
-    },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/containerbackend.go": "4 instances",
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": "1 instances"
@@ -123,7 +116,6 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": "1 instances",
-      "objective-c/worldwideweb/HText.c": "3 instances",
       "objective-c/worldwideweb/HyperManager.m": "1 instances"
     },
     "perl/bugzilla": {
@@ -169,8 +161,7 @@
       "r/dplyr_package/across.R": "1 instances"
     },
     "scheme/racket": {
-      "scheme/racket/eval.c": "3 instances",
-      "scheme/racket/fun.c": "1 instances"
+      "scheme/racket/eval.c": "1 instances"
     },
     "yacc/freebsd": {
       "yacc/freebsd/config.y": "14 instances",

@@ -1,5 +1,5 @@
 {
- "commit": "929158cf0",
+ "commit": "db06222ac",
  "components": {
   "capabilities": {
    "groups": [
@@ -1126,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-10T22:34:50Z",
+  "as_of": "2026-12-11T00:04:32Z",
   "core": {
    "closed": 280,
    "open": 12,
@@ -1484,7 +1484,7 @@
    },
    "cobol": {
     "closed": 159,
-    "total": 168
+    "total": 169
    }
   },
   "window_days": 7

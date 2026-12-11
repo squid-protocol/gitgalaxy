@@ -4,7 +4,6 @@ camelCase item nothing names (the dispatch style already dropped its f<n>_ ones)
 from __future__ import annotations
 
 import re
-import shutil
 from pathlib import Path
 
 import pytest
@@ -166,9 +165,10 @@ INIT = """       IDENTIFICATION DIVISION.
 
 def _run(tmp_path: Path, name: str, src: str) -> tuple[str, str]:
     """The program's output translated by rule (P0) and under the typed profile: both must agree."""
-    if shutil.which("javac") is None:
-        pytest.skip("javac not installed")
-    from tests.cobol_mainframe.test_det_programs import _java_run
+    from tests.cobol_mainframe.test_det_programs import _java, _java_run
+
+    if _java() is None:  # javac on PATH is not enough: the helper compiles with JDK_17 / JAVA_HOME (#10948)
+        pytest.skip("needs a JDK 17 (JAVA_HOME / JDK_17)")
 
     (tmp_path / "p0").mkdir()
     (tmp_path / "typed").mkdir()

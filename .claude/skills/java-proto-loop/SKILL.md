@@ -1,6 +1,6 @@
 ---
 name: java-proto-loop
-description: Prototype a "more Java, less jobol" translator stage behind GITGALAXY_DET_PROTO and get a keep / pivot signal in minutes with tests/tools/java_spot.py (a VERDICT line per run), prove all 313 cases only at milestones, then promote the stage into the Java-like profile. Use when working an issue of milestone Java People Want to Read (#47) that changes the shape of the det Java (control flow, typed data, records, idioms, ports), or when the owner asks for an experiment on the Java side.
+description: Prototype a "more Java, less jobol" translator stage behind GITGALAXY_DET_PROTO and get a keep / pivot signal in minutes with tests/tools/java_spot.py (a VERDICT line per run), prove all 313 cases only at milestones, then promote the stage into the Java-like profile. Use when working an issue of milestone Jobol to Java in 1 Easy Step (#47) that changes the shape of the det Java (control flow, typed data, records, idioms, ports), or when the owner asks for an experiment on the Java side.
 ---
 
 Big steps, spot-checked on small samples, fully proved at milestones, harvested into normal PRs. Background and

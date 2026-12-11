@@ -1,6 +1,6 @@
 ---
 name: java-target
-description: Write a hand-written, proven Java-like target for a translated COBOL program -- the Java we want the det translator to reach -- prove it on the program's equivalence case, measure it against the det port, and map each piece to a translator stage. Use when the owner says "make another proof / target", "what should <program> look like in Java", "how far is the translator from readable Java", or picks the next program for milestone Java People Want to Read (#47, epic #10900).
+description: Write a hand-written, proven Java-like target for a translated COBOL program -- the Java we want the det translator to reach -- prove it on the program's equivalence case, measure it against the det port, and map each piece to a translator stage. Use when the owner says "make another proof / target", "what should <program> look like in Java", "how far is the translator from readable Java", or picks the next program for milestone Jobol to Java in 1 Easy Step (#47, epic #10900).
 ---
 
 This is also the **LLM cleanup pass** of the plan (owner 2026-12-11, epic #10900): the det port is ugly but right, and a

@@ -1,8 +1,8 @@
-# Java people want to read: findings and plan
+# Jobol to Java in 1 easy step: findings and plan
 
 The det port proves that the translated Java behaves exactly like the mainframe program (313 cases). This page is about
 the other half: whether a Java team would want to read and keep that Java. It records what we measured, what we
-learned, and the plan. Milestone: **Java People Want to Read 📖** (#47); plan and checklist: epic #10900.
+learned, and the plan. Milestone: **Jobol to Java in 1 Easy Step ✨** (#47); plan and checklist: epic #10900.
 
 Started 2026-12-10/11. Earlier readability work (structured / typed / groups / idiomatic styles, #4715) is in the
 Translator milestone and `docs/language_status/det_port_design.md`.

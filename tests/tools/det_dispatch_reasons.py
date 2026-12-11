@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Why each det port still needs the paragraph dispatcher (milestone Java People Want to Read, #10900).
+"""Why each det port still needs the paragraph dispatcher (milestone Jobol to Java in 1 Easy Step, #10900).
 
 Runs `det_port.py run --translate-only` in the Java-like profile and, for every program the structured style refuses
 (`det/program.structurable`), prints its reasons, one line per program:

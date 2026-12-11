@@ -1,7 +1,7 @@
 export const meta = {
   name: 'java-targets',
   description: 'Write, prove and measure hand-written Java-like targets for several equivalence cases in parallel, then re-prove each independently',
-  whenToUse: 'Milestone Java People Want to Read (#47): the owner asks for more targets / proofs of what the Java should look like. args: [{case: "carddemo-coactupc", notes: "optional focus"}, ...]',
+  whenToUse: 'Milestone Jobol to Java in 1 Easy Step (#47): the owner asks for more targets / proofs of what the Java should look like. args: [{case: "carddemo-coactupc", notes: "optional focus"}, ...]',
   phases: [
     { title: 'Build', detail: 'one agent per case: det port, target, proof, measure, README stage map, pushed branch' },
     { title: 'Re-prove', detail: 'an independent agent re-runs the proof and the score from the pushed branch' },

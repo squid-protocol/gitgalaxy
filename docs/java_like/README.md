@@ -131,3 +131,16 @@ scenario and mutation strength (L5, #9630) are what this model rests on.
 - Spot loop: `tests/tools/java_spot.py`, cases `tests/tools/java_spot_cases.txt`.
 - Score: `tests/tools/java_likeness_score.py`.
 - Skills: `.claude/skills/java-target/`, `.claude/skills/java-proto-loop/`; workflow `.claude/workflows/java-targets.js`.
+
+## The must-not-change contract (#10921)
+
+`det_port.py run --emit-contract` writes, per translated program, `port/contract/<Service>.json` and `.md`: what an LLM
+cleanup (#10920) must keep. Built by `det/contract.py` from the service class and the COBOL source:
+
+- **entry points**: the service's public method signatures (`runTask`, `handleLink`, `runBatch`, ...);
+- **records**: the LINKAGE records the idiomatic passes made, with their COBOL offsets and lengths;
+- **effects**, each with its COBOL line: EXEC CICS commands with every option (and which options the cases compare),
+  EXEC SQL statements with their host variables, FILE-CONTROL files, DISPLAY (SYSOUT).
+
+Not yet in it (remaining slices of #10921): byte-exact quirks with their COBOL line, owner rulings, SQL host-variable
+widths.

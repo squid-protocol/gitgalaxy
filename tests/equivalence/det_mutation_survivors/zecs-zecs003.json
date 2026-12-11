@@ -3603,22 +3603,17 @@
    "reason": "3100-EXIT return statement; perform(7, 8) exits immediately when i == thru."
   },
   {
-   "id": "fdcca5bdbb",
-   "op": "DEL",
-   "line": 930,
-   "before": "Cobol.store(f155_EIBRESP, BigDecimal.valueOf(web16.resp()), false, CS);",
-   "after": "/* Cobol.store(f155_EIBRESP, BigDecimal.valueOf(web16.resp()), false, CS); */",
-   "verdict": "harness-gap",
-   "reason": "7100 drops EIBRESP after WEB OPEN, so a failed open (now statable: fault-web-open-ioerr, X35 #9630) leaves the parse's NORMAL and 7200 issues WEB CONVERSE on a dead session. That converse fails NOTOPEN 27 and neither runtime records a failed WEB CONVERSE as an event (both record a failed WEB OPEN and WEB CLOSE); EIBRESP 19 then skips 7300, so nothing else differs. Kill needs a failed-converse event on both runtimes"
-  },
-  {
    "id": "faadf5feb0",
    "op": "DEL",
    "line": 931,
    "before": "Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(web16.resp2()), false, CS);",
    "after": "/* Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(web16.resp2()), false, CS); */",
-   "verdict": "harness-gap",
-   "reason": "7100 drops EIBRESP2 after WEB OPEN; ZECS003 never reads EIBRESP2, and after a failed open (fault-web-open-ioerr, X35 #9630) the next command overwrites it. The harness compares no EIB at the end of the task, so the stale RESP2 is not observed; judge it once the failed-converse event lands, then attack it before any equivalent verdict"
+   "verdict": "equivalent",
+   "reason": "ZECS003 reads EIBRESP2 nowhere (FE-RESP2 / KE-RESP2 are declared and never moved to; the only EIBRESP2 text is in two FILLER literals), and 7100's failed open (fault-web-open-ioerr: IOERR 42; fault-web-open-notfnd-active-active: NOTFND 20, X35 #9630) skips 7200 and 7300 through the EIBRESP test, so no command takes the stale RESP2 as input; the task ends at 8000's WEB SEND NOHANDLE, which overwrites EIB, and the harness events (every command's own RESP/RESP2, now including the failed converse) do not carry the program's EIB. Two inputs (IOERR 42 on type AS and NOTFND 20 on type AA) did not separate the mutant on the COBOL oracle.",
+   "tried": [
+    "try-open-ioerr-active-standby",
+    "try-open-notfnd-aa"
+   ]
   },
   {
    "id": "96f37daaa6",

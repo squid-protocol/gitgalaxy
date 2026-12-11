@@ -3769,7 +3769,9 @@ def test_the_stub_web_open_converse_close(tmp_path):
     out = subprocess.run([str(exe), *_X35_STEPS], env=env, capture_output=True, text=True, check=True)  # noqa: S603
     assert out.stdout.splitlines() == _X35_EXPECTED
     events = (tmp_path / "out" / "events.txt").read_text(encoding="latin-1").splitlines()
-    assert [e.split()[1] for e in events] == ["WEB-OPEN"] * 5 + ["WEB-CONVERSE"] * 4 + ["WEB-CLOSE"] * 2 + [
+    # #9630: a converse that fails on what the program gave is an event too (the six, then the one on a closed session)
+    assert [e.split()[1] for e in events] == ["WEB-OPEN"] * 5 + ["WEB-CONVERSE"] * 10 + ["WEB-CLOSE"] * 2 + [
+        "WEB-CONVERSE",
         "WEB-OPEN",
         "WEB-CONVERSE",
     ]
@@ -3779,9 +3781,15 @@ def test_the_stub_web_open_converse_close(tmp_path):
     assert events[2].endswith("host=- scheme=HTTP resp=22 resp2=21")  # HOSTLENGTH 0: no host
     assert events[3].endswith(f"host={hx('zecs.example')} scheme=HTTP resp=16 resp2=138")
     assert events[4].endswith(f"host={hx('zecs.example')} scheme=- resp=16 resp2=40")  # a scheme that is neither
-    assert f"path={hx('/resources/zc01')}" in events[12] and "resp=0 resp2=0" in events[12]  # URIMAP: the peer's path
-    assert events[9].endswith("WEB-CLOSE pgm= resp=0 resp2=0")
-    assert events[10].endswith("WEB-CLOSE pgm= resp=19 resp2=27")
+    assert f"path={hx('/resources/zc01')}" in events[19] and "resp=0 resp2=0" in events[19]  # URIMAP: the peer's path
+    assert events[15].endswith("WEB-CLOSE pgm= resp=0 resp2=0")
+    assert events[16].endswith("WEB-CLOSE pgm= resp=19 resp2=27")
+    for failed, (r, r2) in zip(
+        events[9:15] + [events[17]], [(16, 34), (16, 33), (22, 16), (22, 59), (16, 54), (19, 27), (19, 27)]
+    ):
+        assert failed.endswith(f"host=- method=- path=- query=- media=- body=0 resp={r} resp2={r2}"), (
+            failed
+        )  # nothing went out
     conv = events[5:9]
     assert "method=PUT" in conv[1] and "body=1" in conv[1] and "media=746578742F706C61696E" in conv[1]
     assert "query=636C6561723D2A" in conv[3] and "resp=22 resp2=57" in conv[3]
@@ -3902,7 +3910,7 @@ def test_cics_task_web_open_converse_close_as_the_stub_does(tmp_path):
     n = len(_X35_EXPECTED)
     assert lines[:n] == _X35_EXPECTED
     # #4767: each connection opened and closed is recorded too (WEB-OPEN host and scheme as the connection names them)
-    assert lines[n:n + 13] == [
+    assert lines[n:n + 20] == [
         "WEB-OPEN zecs.example null null [null] null null 0/0 HTTP",
         "WEB-OPEN ZECS.EXAMPLE null null [null] null null 0/0 HTTP",
         "WEB-OPEN  null null [null] null null 22/21 HTTP",
@@ -3912,11 +3920,13 @@ def test_cics_task_web_open_converse_close_as_the_stub_does(tmp_path):
         "WEB-CONVERSE zecs.example PUT /resources/zc01/k1 [] text/plain stored-data 0/0 null",
         "WEB-CONVERSE zecs.example GET /resources/zc01/k1 [] null null 0/0 null",
         "WEB-CONVERSE zecs.example DELETE /deplicate/k2 [clear=*] null null 22/57 null",
+        *[f"WEB-CONVERSE    [] null null {rr} null" for rr in ("16/34", "16/33", "22/16", "22/59", "16/54", "19/27")],  # #9630: failed, nothing sent
         "WEB-CLOSE null null null [null] null null 0/0 null",
         "WEB-CLOSE null null null [null] null null 19/27 null",
+        "WEB-CONVERSE    [] null null 19/27 null",
         "WEB-OPEN zecs.example null null [null] null null 0/0 HTTP",
         "WEB-CONVERSE zecs.example GET /resources/zc01 [] null null 0/0 null"]  # fmt: skip
-    refusals = [ln for ln in lines[n + 13 :] if not ln.startswith(("open ", "conv "))]
+    refusals = [ln for ln in lines[n + 20 :] if not ln.startswith(("open ", "conv "))]
     assert len(refusals) == len(_X35_REFUSED) + 1
     for got, (_steps, why) in zip(refusals, _X35_REFUSED):
         assert why in got and got.endswith(": not modelled"), (got, why)

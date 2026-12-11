@@ -124,6 +124,8 @@ No module-level optional-import fallbacks (`try: import yaml` / `except ImportEr
   `test_port_blockers.py` fails on an invalid ledger or stale page, #5051).
 - Skills: `porting-loop`; `det-port` (after a translator change run `det_port.py check --work DIR`, re-prove exactly the
   ports it lists). Full text (tiers, cross-verify, oracle register, #5057 render rule, epic #3445): `docs/agents/mainframe.md`.
+- Jobol to Java in 1 easy step (milestone #47, epic #10900, findings `docs/java_like/README.md`): skills `java-target`
+  (a hand-written proven target per program) and `java-proto-loop` (prototype stages behind `GITGALAXY_DET_PROTO`).
 
 ## Testing conventions
 

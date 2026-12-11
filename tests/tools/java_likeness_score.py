@@ -37,7 +37,15 @@ from gitgalaxy.core.source_text import read_source  # noqa: E402
 from gitgalaxy.metrics import nativeness as N  # noqa: E402
 from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import scan_to_db  # noqa: E402
 
-RUNTIME_CALL = re.compile(r"\b(Cobol|Field|Zoned|Packed|Binary|Dc|DetProgram|DetCics|CobolFiles|Cics\w*)\.\w+\(")
+COBOLRT = ROOT / "gitgalaxy" / "tools" / "cobol_to_java" / "det" / "cobolrt"
+TYPE_DECL = re.compile(r"\b(?:class|record|enum|interface)\s+([A-Z]\w*)")
+# Runtime helpers a det port calls that are not cobolrt classes: the generated entity codec helper, the call facade's
+# reference type, and the CICS task API.
+RUNTIME_EXTRA = ("CobolRecords", "CobolRef", "Packed", "Binary", "CobolFiles")
+STATIC_CALL = re.compile(r"\b([A-Z]\w*)\.\w+\(")
+CONSTANT_DECL = re.compile(r"\bstatic\s+final\s+[\w<>\[\], ?]+?\s+([A-Z][A-Z0-9_]*)\s*[=;]")
+ENUM_HEAD = re.compile(r"\benum\s+\w+[^{]*\{")
+ENUM_CONSTANT = re.compile(r"^\s*([A-Z][A-Z0-9_]*)\s*(?:\(|,|;|\{|$)")
 DISPATCH = re.compile(r"\b(perform|run)\(int\b|case \d+ ->|\bp\d+\(\)")
 COBOL_NAME = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+){2,}\b")  # WS_CUST_REC_ID-style identifiers
 METHOD = re.compile(
@@ -61,20 +69,65 @@ def stage(src: Path, dest: Path, exclude: list[str]) -> int:
     return n
 
 
+def runtime_types() -> set[str]:
+    """Every type cobolrt declares (top-level and nested: `StringPart`, `Clause`, `Into` are called unqualified), plus
+    the det port's other runtime helpers and the CICS task API (`Cics*`, matched by prefix)."""
+    names = set(RUNTIME_EXTRA)
+    for f in COBOLRT.rglob("*.java"):
+        names.update(TYPE_DECL.findall(read_source(f).text))
+    return names
+
+
+def _declared(texts: list[str]) -> tuple[set[str], set[str]]:
+    """The types a tree declares itself, and its constant names (static final fields and enum constants): Java's own
+    UPPER_SNAKE names, not COBOL residue."""
+    types: set[str] = set()
+    constants: set[str] = set()
+    for text in texts:
+        types.update(TYPE_DECL.findall(text))
+        constants.update(CONSTANT_DECL.findall(text))
+        for m in ENUM_HEAD.finditer(text):  # enum constants: from the brace to the first `;` or closing brace
+            body = re.sub(r"(?s)/\*.*?\*/|//[^\n]*|@\w+(?:\([^()]*\))?", " ", text[m.end() :])
+            depth, end = 0, len(body)
+            for i, ch in enumerate(body):
+                if ch in "({":
+                    depth += 1
+                elif ch in ")}":
+                    if depth == 0:
+                        end = i
+                        break
+                    depth -= 1
+                elif ch == ";" and depth == 0:
+                    end = i
+                    break
+            for part in re.sub(r"\([^()]*\)", "", body[:end]).split(","):
+                c = ENUM_CONSTANT.match(part.strip().split("{")[0] + " ")
+                if c:
+                    constants.add(c.group(1))
+    return types, constants
+
+
 def code_markers(tree: Path) -> dict:
+    """COBOL residue per 100 code lines. A runtime call is a static call on a cobolrt type (or another det runtime
+    helper) that the tree does not declare itself -- a target's own `Result` record is not cobolrt's `Result`; a
+    COBOL-style name is an UPPER_SNAKE identifier with 3+ parts that is not one of the tree's constants."""
     loc = calls = dispatch = cobol_names = bytes_f = typed_f = 0
     sizes: list[int] = []
-    for f in tree.rglob("*.java"):
-        lines = read_source(f).text.splitlines()
+    files = [f for f in sorted(tree.rglob("*.java")) if "/cobolrt/" not in f"/{f.relative_to(tree).as_posix()}"]
+    texts = [read_source(f).text for f in files]
+    own_types, constants = _declared(texts)
+    runtime = runtime_types() - own_types
+    for text in texts:
+        lines = text.splitlines()
         depth, cur = 0, None
         for ln in lines:
             s = ln.strip()
             if not s or s.startswith(("//", "*", "/*", "import ", "package ")):
                 continue
             loc += 1
-            calls += len(RUNTIME_CALL.findall(ln))
+            calls += sum(t in runtime or (t.startswith("Cics") and t not in own_types) for t in STATIC_CALL.findall(ln))
             dispatch += len(DISPATCH.findall(ln))
-            cobol_names += len(COBOL_NAME.findall(ln))
+            cobol_names += sum(n not in constants for n in COBOL_NAME.findall(ln))
             bytes_f += bool(BYTES_FIELD.search(ln))
             typed_f += bool(TYPED_FIELD.search(ln))
             if cur is None and METHOD.match(ln):

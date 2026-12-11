@@ -4312,7 +4312,7 @@
   {
    "id": "RT-DLI-GSAM",
    "family": "DLI",
-   "title": "A GSAM PCB in load mode: ISRT appends one record of the DBD's length to the output file, any other function is AM, and the PCB mask's segment level is blank; an ISRT with a record search argument (RSA), with more arguments than an I/O area and an RSA, with an I/O area shorter than the record, or an OPEN or CLSE call is refused",
+   "title": "A GSAM PCB in load mode: ISRT appends one record of the DBD's length to the output file, any other CALL function is AM, and the PCB mask's segment level is blank; an ISRT with a record search argument (RSA), with more arguments than an I/O area and an RSA, with an I/O area shorter than the record, or an OPEN or CLSE call is refused, as is every EXEC DLI command on the PCB",
    "methods": [
     "gsamCall"
    ],

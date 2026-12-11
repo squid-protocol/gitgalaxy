@@ -14,6 +14,7 @@ one-shot measurement at a named, frozen system.
     python tests/tools/trial.py preview <estate-id> --estate-path P --work W [--json F]   # rehearsal, no ledger
     python tests/tools/trial.py sync  <trial-id> --project W/java_h2     # (alias: attempt) import port_log.jsonl
     python tests/tools/trial.py record <trial-id> --summary run_summary.json --run B --fix PROG=cause:SHA --at ISO  # #8322
+    python tests/tools/trial.py record <trial-id> --summary run_summary_<leg>_<n>.json --leg L --sample N --at ISO  # #10651: book a registered leg sample
     python tests/tools/trial.py close <trial-id> [--cause PROG=cause ...] [--withdrawn REASON]
     python tests/tools/trial.py preview <estate-id> ... --page F         # also write the estate's page (#4493)
     python tests/tools/trial.py verify <trial-id> [--no-oracle]          # re-check the frozen system, read-only (#8322)
@@ -114,7 +115,7 @@ HARNESS_PATHS = ("tests/tools/equivalence.py", "tests/tools/equivalence_common.p
                  # #8119: the resource legs a CICS, Db2, IMS or MQ proof runs through, and the shared runners
                  "tests/tools/equivalence_db2.py", "tests/tools/equivalence_sql.py", "tests/tools/equivalence_ims.py",
                  "tests/tools/equivalence_mq.py", "tests/tools/equivalence_mvs.py",
-                 "tests/tools/equivalence_binary64.py", "tests/tools/equivalence_gdg.py", "tests/tools/equivalence_idcams_java.py", "tests/tools/equivalence_job.py", "tests/tools/equivalence_intrdr.py",
+                 "tests/tools/equivalence_binary64.py", "tests/tools/equivalence_gdg.py", "tests/tools/equivalence_idcams_java.py", "tests/tools/equivalence_job.py", "tests/tools/equivalence_dsntiaul.py", "tests/tools/equivalence_intrdr.py",
                  "tests/tools/equivalence_oracle.py", "tests/tools/equivalence_env.py",
                  # the C stubs each leg links: fault runs, CEE3ABD, DISPLAY (#4056), LE services, CICS, Db2, DL/I, MQI
                  "tests/equivalence/faults", "tests/equivalence/le", "tests/equivalence/cics",
@@ -225,6 +226,72 @@ def validate_legs(t: dict[str, Any]) -> list[str]:
                 isinstance(v, list) and len(v) == 2 and all(isinstance(x, int) for x in v) and 0 <= v[0] <= v[1] <= over
             ):
                 errors.append(f"leg forecast {name} is [low, high] programs with 0 <= low <= high <= {over}")
+    return errors
+
+
+_LEG_STATES = ("proven", "not-proven", "not-judged", "flagged", "no-port", "unknown-oracle")
+
+
+def book_leg_run(t: dict[str, Any], leg: str, sample: int, run: dict[str, Any], at: str) -> bool:
+    """#10651: book one registered leg's sample (a `run --leg` summary's measuring run) under `leg_results`, beside
+    and never inside the programs' attempts (those are the det port's). Attempt 1 is the measurement: nothing is
+    fixed or retried, and a booked sample is never rewritten. Pure; True if it changed the trial."""
+    if t.get("closed"):
+        raise SystemExit(f"{t['id']} is closed")
+    registered_leg(t, leg, sample)
+    if sorted(run["programs"]) != sorted(t["programs"]):
+        raise SystemExit(f"the run and the trial disagree on the eligible programs: "
+                         f"{sorted(set(run['programs']) ^ set(t['programs']))}")  # fmt: skip
+    keep = ("state", "oracle", "cause", "reason", "scope", "holes")
+    booked = {"at": at, "counts": dict(run["counts"]),
+              "programs": {k: {f: r[f] for f in keep if f in r} for k, r in sorted(run["programs"].items())}}  # fmt: skip
+    slot = t.setdefault("leg_results", {}).setdefault(leg, {})
+    old = slot.get(str(sample))
+    if old is not None and {**old, "at": at} != booked:
+        raise SystemExit(f"{t['id']} {leg} sample {sample}: a booked sample is never rewritten")
+    slot[str(sample)] = old or booked
+    return old is None
+
+
+def leg_results_rows(t: dict[str, Any]) -> list[str]:
+    """The legs side by side, one row per leg and sample, and the spread of proven across a leg's samples.
+    not-judged and no-port are columns of their own, never folded into not-proven. Pure."""
+    over = len(t["eligible"])
+    rows = ["## Results per leg and sample (attempt 1 of each program)", "",
+            "| leg | sample | proven | not-proven | not-judged | no-port | other |", "|---|---|---|---|---|---|---|"]  # fmt: skip
+    for leg in t["system"]["legs"]:
+        samples = (t.get("leg_results") or {}).get(leg, {})
+        for n in sorted(samples, key=int):
+            c = samples[n]["counts"]
+            other = sum(c.get(k, 0) for k in ("flagged", "unknown-oracle"))
+            rows.append(f"| {leg} | {n} | {c['proven']} of {over} | {c['not-proven']} | {c['not-judged']} | "
+                        f"{c['no-port']} | {other} |")  # fmt: skip
+        if samples:
+            p = [samples[n]["counts"]["proven"] for n in samples]
+            rows.append(f"| **{leg}** | spread over {len(p)} of {t['system']['legs'][leg]['samples']} | "
+                        f"{min(p)}-{max(p)} of {over} | | | | |")  # fmt: skip
+    return [*rows, ""]
+
+
+def _validate_leg_results(t: dict[str, Any]) -> list[str]:
+    res = t.get("leg_results")
+    if res is None:
+        return []
+    legs = t.get("system", {}).get("legs") or {}
+    if not isinstance(res, dict):
+        return ["leg_results is an object of leg -> sample -> booked run"]
+    errors: list[str] = []
+    for leg, samples in res.items():
+        if leg not in legs or not isinstance(samples, dict):
+            errors.append(f"leg_results: {leg} is not a registered leg")
+            continue
+        for n, r in samples.items():
+            if not (n.isdigit() and 1 <= int(n) <= legs[leg]["samples"]):
+                errors.append(f"leg_results {leg}: sample {n} is not one of the {legs[leg]['samples']} registered")
+            elif sorted(r.get("programs", {})) != sorted(t.get("eligible", [])):
+                errors.append(f"leg_results {leg} sample {n}: must hold exactly the eligible programs")
+            elif any(p.get("state") not in _LEG_STATES for p in r["programs"].values()):
+                errors.append(f"leg_results {leg} sample {n}: every state is one of {_LEG_STATES}")
     return errors
 
 
@@ -634,7 +701,7 @@ _SYSTEM_KEYS = ("engine_commit", "engine_version", "porting_rules_hash", "ticket
 
 
 def _validate_trial(ledger: dict[str, Any], t: dict[str, Any]) -> list[str]:
-    errors = _validate_harness(t) + validate_legs(t)
+    errors = _validate_harness(t) + validate_legs(t) + _validate_leg_results(t)
     estate = _estate(ledger, t.get("estate", ""))
     if estate is None:
         errors.append(f"unknown estate {t.get('estate')}")
@@ -806,6 +873,7 @@ def cmd_start(opts: argparse.Namespace) -> int:
     excludes = _parse_pairs(opts.exclude, "--exclude")
     figures = parse_forecast(opts.forecast)  # refused before any scan: no forecast, no trial
     legs = build_legs(opts.leg, opts.model, opts.model_version, opts.max_tokens) if opts.leg else None
+    leg_figures: dict[str, list[int]] = {}
     if legs:
         leg_figures = parse_leg_forecast(opts.leg_forecast, legs)  # refused before any scan, like --forecast
         model_legs = [v for v in legs.values() if v["model"]]
@@ -1056,6 +1124,18 @@ def cmd_record(opts: argparse.Namespace) -> int:
                           check=False).returncode != 0 or full == frozen:  # fmt: skip
             raise SystemExit(f"{prog}: fix {sha} is not a commit after the frozen engine")
         fixes[prog] = (cause, full)
+    if opts.leg:  # #10651: a registered leg's sample, booked beside the attempts and never as one
+        if fixes or summary_doc.get("leg") != opts.leg or summary_doc.get("sample") != opts.sample:
+            raise SystemExit(f"--leg {opts.leg} --sample {opts.sample} books a `run --leg` summary of that leg and "
+                             "sample, with no --fix (a leg's attempt 1 is the measurement)")  # fmt: skip
+        book_leg_run(trial, opts.leg, opts.sample, summary_doc["runs"][opts.run], opts.at)
+        problems = validate(ledger)
+        if problems:
+            raise SystemExit("the ledger would be invalid:\n  " + "\n  ".join(problems))
+        save(ledger, opts.ledger)
+        refresh_outputs(ledger, opts.ledger)
+        print(f"  booked {opts.leg} sample {opts.sample}: {trial['leg_results'][opts.leg][str(opts.sample)]['counts']}")
+        return 0
     changed = record_run(trial, summary_doc["runs"][opts.run], fixes, opts.at)
     problems = validate(ledger)
     if problems:
@@ -1334,6 +1414,8 @@ def trial_page(
                     *[f"| {n} | {v['translator']} | {v['prompt'] or '-'} | {v['model_version'] or '-'} | "
                       f"{v['max_tokens'] or '-'} | {v['samples']} | {'yes' if v['streams'] else 'no'} | "
                       f"{fl[n][0]}-{fl[n][1]} of {trial['forecast']['over']} |" for n, v in legs.items()], ""]  # fmt: skip
+        if trial.get("leg_results"):
+            out[i + 2 + len(legs) + 2 : i + 2 + len(legs) + 2] = leg_results_rows(trial)
     out += [
         f"- {st}: {counts.get(st, 0)}" for st in ("proven", "differs", "couldn't run", "not attempted", "withdrawn")
     ]
@@ -1521,6 +1603,55 @@ def _esc(text: str) -> str:
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
 
+_LEG_COLORS = {"proven": "#2a78d6", "not-proven": "#e34948", "not-judged": "#eda100", "no-port": "#9a9a95",
+               "other": "#b3d0f2"}  # fmt: skip
+
+
+def _leg_panel(ledger: dict[str, Any], y0: int, width: int) -> tuple[list[str], int]:
+    """#10651: the registered legs side by side, one bar per leg sample (programs by state) and the spread of proven
+    across samples. not-judged and no-port are segments of their own. Empty when no trial booked a leg sample."""
+    booked = [t for t in ledger["trials"] if t.get("leg_results")]
+    if not booked:
+        return [], 0
+    p = [f'<text x="16" y="{y0}" class="h">Comparison legs: programs by state at attempt 1, one bar per sample '
+         "(not-judged and no-port apart from not-proven)</text>"]  # fmt: skip
+    lx = 16
+    for k in _LEG_COLORS:
+        p.append(f'<rect x="{lx}" y="{y0 + 10}" width="12" height="8" rx="2" fill="{_LEG_COLORS[k]}"/>')
+        p.append(f'<text x="{lx + 16}" y="{y0 + 18}" class="l">{k}</text>')
+        lx += 30 + 6 * len(k)
+    bar_x, bar_w = 260, width - 460
+    y = y0 + 36
+    for t in booked:
+        over = len(t["eligible"]) or 1
+        for leg in t["system"]["legs"]:
+            samples = t["leg_results"].get(leg, {})
+            for n in sorted(samples, key=int):
+                c = samples[n]["counts"]
+                seg = {**{k: c.get(k, 0) for k in ("proven", "not-proven", "not-judged", "no-port")},
+                       "other": c.get("flagged", 0) + c.get("unknown-oracle", 0)}  # fmt: skip
+                p.append(f'<text x="{bar_x - 8}" y="{y + 12}" class="l" text-anchor="end">'
+                         f"{_esc(t['id'])} {_esc(leg)} sample {n}</text>")  # fmt: skip
+                x = float(bar_x)
+                for k, v in seg.items():
+                    if v:
+                        w = bar_w * v / over
+                        p.append(f'<rect x="{x:.1f}" y="{y}" width="{max(w - 1, 1):.1f}" height="16" rx="2" '
+                                 f'fill="{_LEG_COLORS[k]}"><title>{_esc(leg)} sample {n}: {v} {k}</title></rect>')  # fmt: skip
+                        x += w
+                p.append(
+                    f'<text x="{bar_x + bar_w + 8}" y="{y + 12}" class="a">{seg["proven"]} of {over} proven</text>'
+                )
+                y += 22
+            if samples:
+                pr = [samples[n]["counts"]["proven"] for n in samples]
+                p.append(f'<text x="{bar_x - 8}" y="{y + 10}" class="a" text-anchor="end">{_esc(leg)}: spread '
+                         f"{min(pr)}-{max(pr)} of {over} over {len(pr)} of {t['system']['legs'][leg]['samples']} "
+                         "samples</text>")  # fmt: skip
+                y += 24
+    return p, y - y0 + 24
+
+
 def render_svg(ledger: dict[str, Any]) -> str:
     s = summary(ledger)
     estates = list(dict.fromkeys(t["estate"] for t in ledger["trials"]))
@@ -1532,7 +1663,9 @@ def render_svg(ledger: dict[str, Any]) -> str:
     top, plot_h = 96, 180
     fixes = fixes_per_estate(ledger)
     fix_rows = max(len(fixes), 1)
-    panel2 = top + plot_h + 110
+    leg_y = top + plot_h + 110
+    leg_els, leg_h = _leg_panel(ledger, leg_y, width)
+    panel2 = leg_y + leg_h
     height = panel2 + 40 + fix_rows * 26 + 40 + 16 * (len(CAVEATS) + 1)
     peak = max([sum(v.values()) for _, f in facets for v in f["bins"].values()] + [1])
     step = max(1, -(-peak // 4))
@@ -1582,6 +1715,7 @@ def render_svg(ledger: dict[str, Any]) -> str:
                  "proven at attempt</text>")  # fmt: skip
         p.append(f'<text x="{x0 + 6.5 * col_w}" y="{top + plot_h + 30}" class="a" text-anchor="middle">'
                  "not proven, by cause</text>")  # fmt: skip
+    p += leg_els
     p.append(f'<text x="16" y="{panel2}" class="h">Failed attempts per estate: fixes on our side (by cause) vs the '
              "model's retries</text>")  # fmt: skip
     lx = 16
@@ -1875,6 +2009,47 @@ def _verdict_count(project: Path, key: str) -> int:
                and e.get("event") in ("proven", "proof-failed"))  # fmt: skip
 
 
+def model_leg_flags(model: str, api_key_env: str, prompt: str, max_tokens: int, streams: bool = True) -> list[str]:
+    """The port_runner flags of a model leg's propose call: one builder for `run` and `rehearse` (#10651). Pure."""
+    return ["--model", model, "--api-key-env", api_key_env, "--prompt", prompt, "--max-tokens", str(max_tokens),
+            "--stream" if streams else "--no-stream"]  # fmt: skip
+
+
+def require_model_key(plan: list[tuple[str, int]], api_key_env: str) -> None:
+    """Refuse before any call when a planned leg is a model leg and the key variable is unset (shared by `run
+    --all-legs` and `rehearse`: a missing key must not leave the det leg run and the model legs not)."""
+    import os
+
+    if any(LEGS[leg][0] != "det" for leg, _n in plan) and not os.environ.get(api_key_env):
+        raise SystemExit(f"the model legs need ${api_key_env} (a key and spend only the owner grants)")
+
+
+def run_plan(t: dict[str, Any]) -> list[tuple[str, int]]:
+    """[(leg, sample)] for every registered leg and each of its registered samples, in registration order. Pure."""
+    legs = t["system"].get("legs")
+    if not legs:
+        raise SystemExit(f"{t['id']} registered no legs: it runs its one backend, not --all-legs")
+    return [(name, n) for name, spec in legs.items() for n in range(1, spec["samples"] + 1)]
+
+
+def cmd_run_all_legs(opts: argparse.Namespace) -> int:
+    """`run --all-legs` (#10651): every registered leg and sample through `cmd_run --leg`, so the same refusals and
+    resumability apply. The key is checked once up front: a missing key must not leave the det leg run and the model
+    legs not."""
+    import copy
+
+    t = _trial(load(opts.ledger), opts.trial)
+    plan = run_plan(t)
+    require_model_key(plan, opts.api_key_env)
+    for leg, n in plan:
+        sub = copy.copy(opts)
+        sub.all_legs, sub.leg, sub.sample = False, leg, n
+        print(f"== leg {leg} sample {n} of {t['system']['legs'][leg]['samples']}")
+        if rc := cmd_run(sub):
+            return rc
+    return 0
+
+
 def cmd_run(opts: argparse.Namespace) -> int:
     """The det translator's first attempt per eligible program, at the FROZEN engine, then proved under Run A
     (the frozen harness) and Run B (the harness at HEAD), each on its own copy of the project so no log holds
@@ -1884,6 +2059,8 @@ def cmd_run(opts: argparse.Namespace) -> int:
 
     from gitgalaxy.tools.cobol_to_java import port_runner
 
+    if getattr(opts, "all_legs", False):
+        return cmd_run_all_legs(opts)
     ledger = load(opts.ledger)
     t = _trial(ledger, opts.trial)
     work = opts.work.resolve()
@@ -1937,8 +2114,9 @@ def cmd_run(opts: argparse.Namespace) -> int:
         if backend == "det":
             argv += ["--source-root", str(estate)]
         elif spec is not None:
-            argv += ["--model", spec["model"], "--api-key-env", opts.api_key_env, "--prompt", spec["prompt"],
-                     "--max-tokens", str(spec["max_tokens"])]  # fmt: skip
+            argv += model_leg_flags(
+                spec["model"], opts.api_key_env, spec["prompt"], spec["max_tokens"], spec["streams"]
+            )
         else:
             argv += ["--model", t["system"]["model"], "--api-key-env", opts.api_key_env]
         proc = subprocess.run(argv, capture_output=True, text=True, check=False, cwd=tree, env=_frozen_env(tree))  # noqa: S603
@@ -2008,8 +2186,7 @@ def cmd_rehearse(opts: argparse.Namespace) -> int:
     from gitgalaxy.tools.cobol_to_java import port_runner
 
     plan = rehearse_plan([x for x in opts.legs.split(",") if x], opts.samples)
-    if any(LEGS[leg][0] != "det" for leg, _n in plan) and not os.environ.get(opts.api_key_env):
-        raise SystemExit(f"the model legs need ${opts.api_key_env} (a key and spend only the owner grants)")
+    require_model_key(plan, opts.api_key_env)
     work, estate, repo = opts.work.resolve(), opts.estate_path.resolve(), opts.repo.resolve()
     decl = work / "declaration.json"
     if not decl.exists():
@@ -2040,8 +2217,7 @@ def cmd_rehearse(opts: argparse.Namespace) -> int:
             argv = [sys.executable, "-m", "gitgalaxy.tools.cobol_to_java.port_runner", "run", str(proj), "--ticket",
                     key, "--backend", backend, "--source-root", str(estate)]  # fmt: skip
             if backend != "det":
-                argv += ["--model", opts.model, "--api-key-env", opts.api_key_env, "--prompt", prompt,
-                         "--max-tokens", str(opts.max_tokens)]  # fmt: skip
+                argv += model_leg_flags(opts.model, opts.api_key_env, prompt, opts.max_tokens)
             proc = subprocess.run(argv, capture_output=True, text=True, check=False, cwd=repo, env=env)  # noqa: S603
             print(f"[{leg} {n}] {(proc.stdout or proc.stderr).strip().splitlines()[-1:] or [key]}")
         for key in eligible:  # 2. prove with the harness at this checkout
@@ -2125,6 +2301,8 @@ def main(argv: list[str] | None = None) -> int:
         "--fix", action="append", help="PROGRAM=cause:SHA, the commit that fixed a program run B did not prove"
     )
     rc.add_argument("--at", required=True, help="when the run was made (ISO 8601)")
+    rc.add_argument("--leg", choices=sorted(LEGS), help="book a registered leg's `run --leg` summary (#10651)")
+    rc.add_argument("--sample", type=int, default=1, help="which registered sample of --leg")
     cl = sub.add_parser("close", help="end a trial: a program not proven gets its cause")
     cl.add_argument("trial")
     cl.add_argument("--cause", action="append", help=f"PROGRAM=cause ({'|'.join(CAUSES)})")
@@ -2142,7 +2320,8 @@ def main(argv: list[str] | None = None) -> int:
     rh.add_argument("--program", action="append", help="only this program (repeatable)")
     rh.add_argument("--model", default="claude-sonnet-5-5")
     rh.add_argument("--api-key-env", default="ANTHROPIC_API_KEY", help="the NAME of the variable holding the key")
-    rh.add_argument("--max-tokens", type=int, default=32000)
+    rh.add_argument("--max-tokens", type=int, default=MODEL_LEG_MIN_TOKENS,
+                    help="a model leg's output cap (streamed; both 12-09 cut-offs stopped at 32000)")  # fmt: skip
     rp = sub.add_parser("report")
     rp.add_argument("--write", action="store_true")
     sub.add_parser("check")
@@ -2167,6 +2346,8 @@ def main(argv: list[str] | None = None) -> int:
     rn.add_argument("--backend", choices=("det", "anthropic"), default="det",
                     help="det (default) or the registered model leg, det-then-model: needs the key and spend")  # fmt: skip
     rn.add_argument("--leg", choices=sorted(LEGS), help="run a leg the trial registered (#10651); replaces --backend")
+    rn.add_argument("--all-legs", action="store_true",
+                    help="run every leg and sample the trial registered (#10651), det then the model legs")  # fmt: skip
     rn.add_argument("--sample", type=int, default=1, help="which registered sample of the leg (1..samples)")
     rn.add_argument("--api-key-env", default="ANTHROPIC_API_KEY", help="the NAME of the variable holding the key")
     raw = list(sys.argv[1:] if argv is None else argv)

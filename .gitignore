@@ -124,6 +124,7 @@ museum_2/
 # tri_comparison_ledger.py's own docstring) -- committed and hand-edited like the baselines
 # above, not disposable scan output.
 !docs/language_sheets/rosetta_snapshot.json
+!docs/graph_shapes/pool_counts.json
 !docs/self_scan/tri_comparison_ledger.json
 # ...and its call/import twin (#3641, docs/self_scan/graph_comparison_README.md): same module,
 # same hand-edited verdicts, merged by `call_graph_accuracy.py --ledger`.
@@ -207,6 +208,8 @@ docs/language_status/evidence_report/*
 !tests/equivalence/det_sweep_coverage/*.json
 # #8033: the coverage ledger's receipts live on the `generated` branch (fetched by readers), never on main
 tests/equivalence/det_sweep_receipts.json
+# ...and the det mutation ledgers' receipts, the same way
+tests/equivalence/det_mutation_receipts.json
 !tests/equivalence/infeasible_outcomes/*.json
 !tests/cics_crucible/ports/*/*/evidence.json
 !tests/cics_crucible/fixture/**/*.json
@@ -302,6 +305,9 @@ docs/gitgalaxy_architecture_brief.md
 docs/language_status/progress_issues_cache.json
 # alignment audit 2026-11-29: the tests/ root data sheet (tests/tools/baselines_register.py)
 docs/agents/baselines-register.md
+# the graph-shape coverage pages (tests/tools/graph_shape_coverage.py); pool_counts.json, their source, stays committed
+docs/graph_shapes/*.md
+docs/graph_shapes/*.svg
 
 # #4980: fetched by equivalence_db2.fetch_odbc_cli() into the Docker build context; never committed
 tests/equivalence/linuxx64_odbc_cli.tar.gz

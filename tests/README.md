@@ -20,6 +20,7 @@ off `LANGUAGE_DEFINITIONS` in `gitgalaxy/standards/language_standards/` and are 
 | [`tools_recorders/`](tools_recorders/README.md) | The output layer: recorders, code generators and the master-DB tables |
 | [`cobol_mainframe/`](cobol_mainframe/README.md) | The mainframe readers and the COBOL-to-Java pipeline; its answer keys are in [`answer_key/`](cobol_mainframe/answer_key/README.md) |
 | [`equivalence/`](equivalence) | The proof cases, one folder each; the CardDemo job-flow case has [its own page](equivalence/jcl/carddemo/README.md) |
+| [`java_targets/`](java_targets/README.md) | Hand-written Java-like targets for the translator (#10822), each proved against its equivalence case |
 | [`graph_shapes/`](graph_shapes/README.md) | Numbered import and call shapes, each a small fixture with the edges it should produce |
 | [`doom_rosetta/`](doom_rosetta/README.md) | The manifest and pytest gate for the zero-drift check over pinned DOOM ports |
 | [`tools/`](tools) | The repository's own tooling (audit gates, baselines, comparison harnesses) |

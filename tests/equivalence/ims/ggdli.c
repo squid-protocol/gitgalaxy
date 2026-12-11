@@ -1448,6 +1448,7 @@ int GGDLIX(P dibstat, P verb, P pcbnum, P io, P seglen, P s1, P v1, P l1, P s2, 
     if (bmp && num < 1) refuse("an EXEC DLI database command on PCB(1), the I/O PCB");
     if (num < 1 || num > npcb) refuse("a PCB number the scheduled PSB does not have");
     Pcb *p = &pcbs[num - 1];
+    if (p->gsam) refuse("an EXEC DLI command on a GSAM PCB"); /* #10046 */
     char fn[5];
     memcpy(fn, verb, 4);
     fn[4] = 0;

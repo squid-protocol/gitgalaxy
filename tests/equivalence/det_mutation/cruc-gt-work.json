@@ -5,8 +5,8 @@
  "case": "cruc-gt-work",
  "entry": {
   "program": "GTWORK",
-  "commit": "b4d1da613e5c5805dc5610a58d406af8d46a9267+uncommitted",
-  "date": "2026-12-06",
+  "commit": "917c86b00eda213e010c0910266bb0ae6a2b94f8+uncommitted",
+  "date": "2026-12-10",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 256,
@@ -111,14 +111,6 @@
     "line": 36,
     "before": "private static final int GOTO = 1 << 20;",
     "after": "private static final int GOTO = 1 << 21;"
-   },
-   {
-    "id": "f53310c517",
-    "op": "LIT",
-    "file": "service/GtworkService.java",
-    "line": 37,
-    "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\");",
-    "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\");"
    },
    {
     "id": "09e06ceb31",
@@ -1639,21 +1631,29 @@
     "line": 352,
     "before": "return 1;",
     "after": "return 2;"
+   },
+   {
+    "id": "516a87f803",
+    "op": "LIT",
+    "file": "service/GtworkService.java",
+    "line": 37,
+    "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+    "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);"
    }
   ],
   "inputs": {
-   "port": "4565de76f3fba0d9fa218961424adab1d9fb56d2e16c61e32200078a144c6c77",
-   "runtime": "93eb14da61459fbcbad46b0fa55aa7760d1c12185a0084cc7e1a85cd4a775424",
-   "generator": "d4861ef35cee83549c228cff2965ae748a6e98bed51ed25056503358efc41770",
+   "port": "84bb476e632edaa2d048e5279dfe80ad5a229e0ef9de502d7c80ed3d23f3e9b7",
+   "runtime": "1d2d3858a872adedc2e1e5ab645895005405cc11aea589365618c7cccfb3193c",
+   "generator": "f7a13883301027f1181a0c5e0d8a841a8cc2b811be80db0e5873e1d38c78b09b",
    "case": "a611d569428079dc3c9248028580417d415bbc7b0f256d0faf3cead17d52838c",
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
-   "harness": "9afe172d55506d40751bbb98d0bd952e2431c1aaf5fa4c68cef3186f2532073f",
-   "oracle": "9debbd5ce5d60c89dc2ecf9b365780884e96696da3c5d34c19401563d96646db",
+   "harness": "699aa3d851d013cbaee839f7accced4e57fe92bdc435399259cc15b6c01c1f84",
+   "oracle": "9ccd5af218806507e868fae60e8654811b7e79466c5fcf6162985fc315f4f333",
    "survivors": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "components": {
    "generator": {
-    "generator:core": "342303f3d1dd9ebb414226ecdf61d58cdf463c227c680e8780924f85b0c49e2d",
+    "generator:core": "6faf41e37cad552ce3e909276b27ac9f142994d43ade2f7f49aad75ff68d498f",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "3edf20de88fad0599e488086c0de3795e8eead15a834a98fa8e9f5eebfb4ffb4",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
@@ -1673,20 +1673,26 @@
     "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
     "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
     "generator:det/hlasm": "c7117c636ab25d2ccb7b4e2d7f23766ddacb9c9f7600c2fd6d894a49a60f4748",
-    "generator:det/layout": "df5eb9282474c285598602f753469270b4dccf210fb020532c88f093ecf082de",
+    "generator:det/layout": "aefca6727bf7d9daac0c10dd1e5dfee3c846ca66fa938505965be8043a7d1ec0",
     "generator:det/replace": "63b00b343ede85ea6ee431a521c5094d52bf03a347cd30bd56d30d821f0bae9c",
     "generator:det/source": "1d5fe79dcd2779dbb9d9d8ab8b79bc70645f7a355812d9a65b0642855b9071cc"
    },
    "harness": {
-    "harness:cics": "46eb5b5aab25ac55866bc607f7c03a05d86348d6cd94aab6be63708da95d6052",
-    "harness:core": "10f260350d74bbe5161b643a15343061c21800f57b1bcade32b71ae71f6ae678"
+    "harness:cics": "c7a70ce9e71f7a18968cbd5c2a37b9159271df4f4ca5f3187457660ba514f85e",
+    "harness:core": "46fd34b777436b58ee92ae3accc71d6ac1e71a50a17e2ec66b1f546e6d31c8dd"
    },
    "oracle": {
-    "oracle:cics-stub": "1e3d3fd454ee2b3ae6cd0cffd0d9c3829a1711b99c1872395b0a477fba00f9cd",
+    "oracle:cics-stub": "6f1a626b8bba7b49a83d6d0bccba000cef8e05e624f2bd4e25eab8bcb64f70d2",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
    }
   },
-  "every": "00579484bb 007b074d05 00e60009d2 014fbd7628 02aa6ba113 02aaadaf5b 0303a5ab4a 043a85fb19 04d9210054 052867208e 05bdcdb958 05c6c26508 05e8004207 09e06ceb31 0b3d53d3ca 0cb9ecc294 0cd3e872ac 0d50a60788 0d6112fdda 0f670948ef 0fd6679e84 10f8c2f57f 113b2081e8 116179e18f 13a69eef11 142cbc1cfe 166254049b 19089676ea 191a201988 1a162fa95c 1a981ba65e 1aedea86e8 1d2ec80bac 1dc450e28f 1e42f8b6dd 201746f362 202494ba90 214b6b5fc1 23d4f768d3 2467e58470 26645a1fc6 272e2ffd91 2b0442be89 2bcd73bef0 2f9d02426e 2fa02180bd 308dbce7a1 30ecc535f4 32ef6daad7 3335711582 3338366bc2 34a392c7db 3763e02534 379930590f 379e10f695 37a48046d9 37e359a675 386d480b51 3964692de1 39e17576bb 3b4ac00538 3d453584c2 3e95f6f827 3fe6190e44 41911e3af7 425df9e7e2 42fc23877a 452c7f2d6d 4642dd6741 465b297a06 469e9b91f2 4b00c3b885 4b9c80e285 4c2dac2426 4d3ea7706a 4e22ff60c9 4ffb004e8c 50191a595d 518be93bb6 52f8bde29c 536effcc52 543c2d0ac6 55055e4a41 56dd925e0a 5778ad8a4f 5954180ab8 59eeddc69a 5a06fd20bc 5cf696e768 5fe751a65b 60db1af958 61bce9743d 62c1596ea9 63460c85b3 6406050ecf 642b0785a2 648821a293 6583b432a7 66318bd4eb 66beef3c38 67a78e1aef 68b3d8a801 69c1e4a299 69ca9bca2b 6c5a312acc 6c67601ae6 6d7bc5859e 6e1d11f529 6f72017433 6fc01da4cf 72089d99f3 73cb74297b 7498f44f62 7636d5e252 76db167a70 773038677a 773aa39f8c 779287b93f 78848d4a3b 7a04960cb5 7a398700b3 7a834dc61a 7b3bfef3f7 7e5ad30766 80bfe560a0 80c30c7888 81c422ee27 83dccdb93d 8419f655e5 850b395687 85c0b580a6 86387a6ff4 87dbb6908b 897e210b03 89d5128874 8b16e9a7c4 8c7837c887 8da489644f 8e6cdbc1bf 8f3447b455 9073b733ee 91384092c9 91f2693460 9401920827 948c1ebc3f 94d81d4ed6 95b237ffe8 96548591eb 96c0cfbc4b 9843e4e85f 986f0be8ef 994f5f43af 9dc47cb091 9df3a99d19 9ec841cb78 9f44e982fe 9fdb9cd258 a020da531d a04e885bfb a10b4c7b94 a1c947c610 a2a3d160a3 a2eb6a4c7b a582cbc15b a5a06bc721 a7ab5176fd a7b82bb120 a83bed7bb0 aa6663d74f aadca00601 aaf30cd808 ace3a13f34 aced300ed2 ad41171de2 ae2af67a8d af99062d68 b3176c0380 b62f3c869a b6ec896f7d b7a6728774 b7ecc7b791 b8f164ef2b b987c58b3f baf588b9c8 bd31b03c66 bd6ce7e79f bdbd0cf5da bf64223f7a bff2f01acd c18f55225f c24357f0f7 c30b811373 c6cd91b4a7 c73316a108 c73f0126bf c7a530f8d9 c934feedbd c99faadf09 cac521c8b9 cc3712ddce cddf76e198 ce27f67d04 ce9aca67c5 cf972deb85 d041d71818 d34425e642 d3526dd0ea d3cca83717 d44ae2f481 d61c5c62af d675182297 d833b2a0fc d90deeb50f d9699a0d06 da7c17bcbe da80264acb da8224643c db5da3f577 dca85b53c7 dcadba180b dd29f9f25a de837872f3 e0b9976515 e16640e408 e1fd1c172a e2d3f52424 e3ac19dd10 e4506c2ce9 e621f73ae2 e7ecbff007 e81e9b5b14 e9b1b8a935 eaa0319ccd ebbd1354b0 ebd4f45b55 ecfa5ac4d8 edbe46fb40 edc1d0fcb9 edf5967d9f ee81969825 eef6493594 f0e650febc f1ec72b6a8 f27ca7b7e2 f282150d64 f3c90344b7 f489e58053 f4a82fdaf2 f53310c517 f8d7c99d27 f9f875d50e fa109e366a fb3b7652fe fe21ddee09 ff70287460 fffabfbf26"
+  "every": "00579484bb 007b074d05 00e60009d2 014fbd7628 02aa6ba113 02aaadaf5b 0303a5ab4a 043a85fb19 04d9210054 052867208e 05bdcdb958 05c6c26508 05e8004207 09e06ceb31 0b3d53d3ca 0cb9ecc294 0cd3e872ac 0d50a60788 0d6112fdda 0f670948ef 0fd6679e84 10f8c2f57f 113b2081e8 116179e18f 13a69eef11 142cbc1cfe 166254049b 19089676ea 191a201988 1a162fa95c 1a981ba65e 1aedea86e8 1d2ec80bac 1dc450e28f 1e42f8b6dd 201746f362 202494ba90 214b6b5fc1 23d4f768d3 2467e58470 26645a1fc6 272e2ffd91 2b0442be89 2bcd73bef0 2f9d02426e 2fa02180bd 308dbce7a1 30ecc535f4 32ef6daad7 3335711582 3338366bc2 34a392c7db 3763e02534 379930590f 379e10f695 37a48046d9 37e359a675 386d480b51 3964692de1 39e17576bb 3b4ac00538 3d453584c2 3e95f6f827 3fe6190e44 41911e3af7 425df9e7e2 42fc23877a 452c7f2d6d 4642dd6741 465b297a06 469e9b91f2 4b00c3b885 4b9c80e285 4c2dac2426 4d3ea7706a 4e22ff60c9 4ffb004e8c 50191a595d 516a87f803 518be93bb6 52f8bde29c 536effcc52 543c2d0ac6 55055e4a41 56dd925e0a 5778ad8a4f 5954180ab8 59eeddc69a 5a06fd20bc 5cf696e768 5fe751a65b 60db1af958 61bce9743d 62c1596ea9 63460c85b3 6406050ecf 642b0785a2 648821a293 6583b432a7 66318bd4eb 66beef3c38 67a78e1aef 68b3d8a801 69c1e4a299 69ca9bca2b 6c5a312acc 6c67601ae6 6d7bc5859e 6e1d11f529 6f72017433 6fc01da4cf 72089d99f3 73cb74297b 7498f44f62 7636d5e252 76db167a70 773038677a 773aa39f8c 779287b93f 78848d4a3b 7a04960cb5 7a398700b3 7a834dc61a 7b3bfef3f7 7e5ad30766 80bfe560a0 80c30c7888 81c422ee27 83dccdb93d 8419f655e5 850b395687 85c0b580a6 86387a6ff4 87dbb6908b 897e210b03 89d5128874 8b16e9a7c4 8c7837c887 8da489644f 8e6cdbc1bf 8f3447b455 9073b733ee 91384092c9 91f2693460 9401920827 948c1ebc3f 94d81d4ed6 95b237ffe8 96548591eb 96c0cfbc4b 9843e4e85f 986f0be8ef 994f5f43af 9dc47cb091 9df3a99d19 9ec841cb78 9f44e982fe 9fdb9cd258 a020da531d a04e885bfb a10b4c7b94 a1c947c610 a2a3d160a3 a2eb6a4c7b a582cbc15b a5a06bc721 a7ab5176fd a7b82bb120 a83bed7bb0 aa6663d74f aadca00601 aaf30cd808 ace3a13f34 aced300ed2 ad41171de2 ae2af67a8d af99062d68 b3176c0380 b62f3c869a b6ec896f7d b7a6728774 b7ecc7b791 b8f164ef2b b987c58b3f baf588b9c8 bd31b03c66 bd6ce7e79f bdbd0cf5da bf64223f7a bff2f01acd c18f55225f c24357f0f7 c30b811373 c6cd91b4a7 c73316a108 c73f0126bf c7a530f8d9 c934feedbd c99faadf09 cac521c8b9 cc3712ddce cddf76e198 ce27f67d04 ce9aca67c5 cf972deb85 d041d71818 d34425e642 d3526dd0ea d3cca83717 d44ae2f481 d61c5c62af d675182297 d833b2a0fc d90deeb50f d9699a0d06 da7c17bcbe da80264acb da8224643c db5da3f577 dca85b53c7 dcadba180b dd29f9f25a de837872f3 e0b9976515 e16640e408 e1fd1c172a e2d3f52424 e3ac19dd10 e4506c2ce9 e621f73ae2 e7ecbff007 e81e9b5b14 e9b1b8a935 eaa0319ccd ebbd1354b0 ebd4f45b55 ecfa5ac4d8 edbe46fb40 edc1d0fcb9 edf5967d9f ee81969825 eef6493594 f0e650febc f1ec72b6a8 f27ca7b7e2 f282150d64 f3c90344b7 f489e58053 f4a82fdaf2 f8d7c99d27 f9f875d50e fa109e366a fb3b7652fe fe21ddee09 ff70287460 fffabfbf26",
+  "refreshed": {
+   "from": "2026-12-06",
+   "survivors_rerun": 0,
+   "fresh": 1,
+   "stale": []
+  }
  }
 }

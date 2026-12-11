@@ -11,11 +11,11 @@
       "Compute Cores Files": 103,
       "Data / Markup / Trivial": 818,
       "Declarative / Non-Code": 827,
-      "Encapsulated Accessors Files": 95,
+      "Encapsulated Accessors Files": 96,
       "Generic / Templated Code Files": 87,
       "Interface Declarations Files": 458,
       "Large Core Modules": 467,
-      "Large Core Modules (2)": 363,
+      "Large Core Modules (2)": 362,
       "Large Core Modules (3)": 425,
       "Many-Argument Workhorses Files": 130,
       "Parameter Forwarders Files": 210,
@@ -25,7 +25,7 @@
     "repo_composition_archetype": "Unvalidated",
     "repo_composition_z": 0.0,
     "total_files": 4650,
-    "total_loc": 1190041,
+    "total_loc": 1189976,
     "verified_files": 4214,
     "volatility_index": 0.0
   }

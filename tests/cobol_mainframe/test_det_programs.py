@@ -1985,6 +1985,7 @@ def _java_run(
     trunc_opt: bool = False,
     arith_extend: bool = False,
     numproc_pfd: bool = False,
+    style: str = "dispatch",
 ) -> str:
     """The det port's output; `trunc_std` runs it under TRUNC(STD) (Cobol.setTruncBinary, #4684), `trunc_opt` under
     TRUNC(OPT) (STD with Cobol.setTruncOpt's stop, #4706), else TRUNC(BIN) as `cobc -std=ibm` alone; `arith_extend`
@@ -1998,7 +1999,7 @@ def _java_run(
     project.mkdir()
     cls = (unit or name).title()
     r = P.translate(work / f"{name}.cbl", [], f"public class {cls}Service {{\n}}\n", PKG, None, project,
-                    typed=typed, groups=groups, unit=unit, zos_comp5=False)  # fmt: skip
+                    typed=typed, groups=groups, unit=unit, zos_comp5=False, style=style)  # fmt: skip
     assert not r.stats["holes"], r.stats["holes"]
     rt_classes = _runtime_classes(False, "ISO-8859-1")
     srcdir = work / "java"
@@ -2349,8 +2350,8 @@ def test_typed_lifts_only_what_every_use_allows(tmp_path):
     for decl in ("private String flag;", "private String src;", "private long cnt;", "private long wrap;",
                  "private BigDecimal amt;", "private BigDecimal pamt;", "private String gcopy;"):  # fmt: skip
         assert decl in r.java, decl
-    for name in ("name", "g2", "g1", "outn"):
-        assert _byte_storage(r.java, name), name
+    for name in ("name", "g2", "g1", "outn"):  # bytes; or, named nowhere in the class, its Field dropped (#10822)
+        assert _byte_storage(r.java, name) or not re.search(rf"\b{name}\b", r.java), name
 
 
 def test_a_noninteger_literal_moved_to_an_alphanumeric_item_is_refused(tmp_path):
@@ -2923,8 +2924,8 @@ def test_structured_digit_first_names_write_legal_java_identifiers(tmp_path, typ
             "01 CLASS PIC X(03) VALUE 'abc'.",
             "01 123-N PIC 9(3) VALUE 0.",
         ],
-        ["MOVE 'yyyyyyyy' TO 50702-KEY.", "MOVE 5 TO 123-N."],
-    )
+        ["MOVE 'yyyyyyyy' TO 50702-KEY.", "MOVE 5 TO 123-N.", "DISPLAY 50702-MESSAGE."],
+    )  # (#10822: the structured style drops a Field nothing names, so the program names each item it checks)
     (tmp_path / "DIGFIRST.cbl").write_text(src)
     (tmp_path / "project").mkdir()
     r = P.translate(tmp_path / "DIGFIRST.cbl", [], "public class DigfirstService {\n}\n", PKG, None,

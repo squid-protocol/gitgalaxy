@@ -30,6 +30,30 @@
    "reason": "GOTO is OR-ed into a paragraph's return only by a GO TO; GETCOMPY has none (p0 returns 1, p1 always throws Goback), so no GOTO bit is ever set or tested differently"
   },
   {
+   "id": "d9b9c726e7",
+   "op": "LIT",
+   "line": 40,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is a public static final constant declared on GetcompyService and never read by any method",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "3d5eba62dd",
+   "op": "LIT",
+   "line": 42,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.OPT, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.OPT, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is a public static final CobolProfile constant declared on GetcompyService and never read by any method",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "54cd8d7fa9",
    "op": "LIT",
    "line": 42,
@@ -625,6 +649,32 @@
    "reason": "GETCOMPY's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), and never references RETURN-CODE; neither image can show (DFHEIBLK and GG-RETURN-CODE are not compared)"
   },
   {
+   "id": "8bc6861653",
+   "op": "CON",
+   "line": 168,
+   "before": "calen = DetCics.eibCalen(task, 40);",
+   "after": "calen = DetCics.eibCalen(task, 41);",
+   "verdict": "equivalent",
+   "reason": "GETCOMPY never reads f12_EIBCALEN, and changing the fallback length from 40 to 41 leaves calen < s_DFHCOMMAREA.bytes.length (40) identically false",
+   "tried": [
+    "atk-dto-xyz",
+    "atk-short-10"
+   ]
+  },
+  {
+   "id": "6ab1ef1261",
+   "op": "DEL",
+   "line": 189,
+   "before": "caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); };",
+   "after": "/* caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); }; */",
+   "verdict": "equivalent",
+   "reason": "When calen < 40, GETCOMPY unconditionally MOVEs 40 bytes into COMPANY-NAME and throws PastFrom before EXEC CICS RETURN, so this caBack lambda is never invoked and the finally block already calls DetCics.restoreCommarea",
+   "tried": [
+    "atk-dto-xyz",
+    "atk-short-10"
+   ]
+  },
+  {
    "id": "90c5adcddd",
    "op": "DEL",
    "line": 191,
@@ -803,6 +853,19 @@
    "after": "calen = cx(task, 41);",
    "verdict": "equivalent",
    "reason": "cx() answers the scenario's stated EIBCALEN when it has one; the default only reaches EIBCALEN (never read by the program) or a cut at the record's width plus one that the program's MOVE still fits"
+  },
+  {
+   "id": "3d950144f8",
+   "op": "DEL",
+   "line": 209,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "unreachable",
+   "reason": "GETCOMPY always exits through EXEC CICS RETURN in its sole paragraph (setting task.ended() true), so the post-perform if (!task.ended()) branch is never entered",
+   "tried": [
+    "atk-dto-xyz",
+    "atk-short-10"
+   ]
   },
   {
    "id": "02134c5f29",

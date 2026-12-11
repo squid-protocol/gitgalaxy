@@ -83,6 +83,12 @@ def test_704_false_is_stated_undefined_by_ibm_and_netted_but_named():
         ("health-hcmrestw", 187, "true"),
         ("health-hcmrestw", 335, "true"),
         ("health-hcmrestw", 335, "false"),
+        # 2026-10-29 bounds ruling: POST/PUT read subscript 0, so nothing past it is defined; WRITE-TSQ (paragraph) too (#9631)
+        ("health-hcmrestw", 249, "true"),
+        ("health-hcmrestw", 249, "false"),
+        ("health-hcmrestw", 299, "true"),
+        ("health-hcmrestw", 299, "false"),
+        ("health-hcmrestw", 319, "false"),
         ("zecs-zecs001", 704, "false"),
     }
     # taken out of the bar while uncovered; a proof that reaches it refutes it

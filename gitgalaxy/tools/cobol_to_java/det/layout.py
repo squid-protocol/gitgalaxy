@@ -66,6 +66,8 @@ class Item:
     conditions: list = field(default_factory=list)  # its 88s
     parent: Item | None = None
     line: int = 0
+    src_file: str = ""  # #10815: the source file and its 1-based line that declare the item (`line` is the expanded
+    src_line: int = 0  # program's line, one numbering over the program and its COPY members)
     storage_alias: str | None = None  # #4767: the storage name of a repeated 01 FILLER (nothing can name it)
     # computed
     offset: int = 0  # within its 01 record
@@ -300,7 +302,8 @@ def parse(lines: list[Line]) -> list[Item]:
         raise LayoutError(why)
     comma = decimal_comma(lines)  # #4462: DECIMAL-POINT IS COMMA (a VALUE's `1000,00`, an edited PICTURE's `,`)
     lines = comma_literals(narrowed(lines))  # #4272: a wide character in a `*>` comment / a PROCEDURE DIVISION literal
-    text, rows = as_fixed_rows(_data_only(lines))
+    data = _data_only(lines)
+    text, rows = as_fixed_rows(data)
     # the PROCEDURE DIVISION is not needed (and EXEC blocks there are not this grammar's): stop before it
     m = re.search(r"^ {7}\s*PROCEDURE\s+DIVISION\b", text, re.I | re.M)
     head = text[: m.start()] if m else text
@@ -336,6 +339,9 @@ def parse(lines: list[Line]) -> list[Item]:
     def records_append(node, section, fd):
         it = _item(node, src, section or "?", fd)
         it.line = line_of(node)
+        r = node.start_point[0]
+        if r < len(rows):  # #10815: where the item is written (a member's item: the member and its own line)
+            it.src_file, it.src_line = data[rows[r]].file, data[rows[r]].line
         if it.level == 88:
             if stack:
                 stack[-1].conditions.append(it)
@@ -676,8 +682,8 @@ def encode_number(it: Item, value: Decimal) -> bytes:
 
 
 def decode_number(it: Item, data: bytes) -> Decimal | None:
-    """A zoned (sign overpunched, not separate) or packed item's value from its bytes; None when they are not a
-    valid number of the item (VALUE SPACES on a numeric item, low-values)."""
+    """A zoned (overpunched or sign-separate), packed, or binary item's value from its bytes; None when they are not
+    a valid number of the item (VALUE SPACES on a numeric item, low-values)."""
     scale = Decimal(10) ** it.scale
     if it.usage == "PACKED":
         h = data.hex().upper()
@@ -686,11 +692,24 @@ def decode_number(it: Item, data: bytes) -> Decimal | None:
             return None
         v = Decimal(int(digits)) / scale
         return -v if sign == "D" else v
-    if it.usage != "DISPLAY" or it.sign_separate:
+    if it.usage in ("BINARY", "COMP-5"):
+        if not data:
+            return None
+        order = comp5_order() if it.usage == "COMP-5" else "big"
+        return Decimal(int.from_bytes(data, order, signed=it.signed)) / scale
+    if it.usage != "DISPLAY":
         return None
     s = data.decode("latin-1")
     if not s:
         return None
+    if it.sign_separate:
+        if len(s) < 2:
+            return None
+        sign_ch, digits_s = (s[0], s[1:]) if it.sign_leading else (s[-1], s[:-1])
+        if sign_ch not in ("+", "-") or not digits_s.isdigit():
+            return None
+        v = Decimal(int(digits_s)) / scale
+        return -v if sign_ch == "-" else v
     negative = False
     at = 0 if it.sign_leading else len(s) - 1
     ch = s[at]

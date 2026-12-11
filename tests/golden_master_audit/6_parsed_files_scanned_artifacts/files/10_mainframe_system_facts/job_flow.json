@@ -7003,7 +7003,7 @@
         },
         {
           "DD": "RESDEFS",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 55,
           "Step": "EYU9XDBT"
         }
@@ -8650,7 +8650,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 19,
           "Step": "INPUT"
         }
@@ -8670,7 +8670,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 20,
           "Step": "INPUT"
         },
@@ -8683,7 +8683,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 42,
           "Step": "INPUT"
         },
@@ -8696,7 +8696,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 64,
           "Step": "INPUT"
         },
@@ -8709,7 +8709,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 86,
           "Step": "INPUT"
         }
@@ -8729,7 +8729,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 19,
           "Step": "INPUT"
         }
@@ -8749,7 +8749,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 21,
           "Step": "INPUT"
         },
@@ -8762,7 +8762,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 43,
           "Step": "INPUT"
         },
@@ -8775,7 +8775,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 65,
           "Step": "INPUT"
         },
@@ -8788,7 +8788,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 87,
           "Step": "INPUT"
         },
@@ -8801,7 +8801,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 109,
           "Step": "INPUT"
         }
@@ -8821,7 +8821,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 19,
           "Step": "INPUT"
         }
@@ -8841,7 +8841,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 20,
           "Step": "INPUT"
         },
@@ -8854,7 +8854,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 42,
           "Step": "INPUT"
         },
@@ -8867,7 +8867,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 64,
           "Step": "INPUT"
         },
@@ -8880,7 +8880,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 86,
           "Step": "INPUT"
         }
@@ -8900,7 +8900,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 19,
           "Step": "INPUT"
         }
@@ -8920,7 +8920,7 @@
         },
         {
           "DD": "SYSUT1",
-          "Kind": "DD_STAR",
+          "Kind": "INSTREAM",
           "Line": 19,
           "Step": "INPUT"
         }

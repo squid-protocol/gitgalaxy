@@ -163,6 +163,9 @@ class SignalContract:
     doc: str | None = None  # repo-relative path to docs/<signal>_rule_contract.md
     issue: int | None = None  # the gitgalaxy issue that asked for the contract
     planted: bool = False  # keyword-rosetta SPEC plants a known count of it
+    # Owner rulings on edge cases the sentence leaves to judgment, each "YYYY-MM-DD: ruling". They read the sentence;
+    # they never widen or narrow it. Rendered in docs/signal_contracts.md and echoed in how_to_add_a_language.md.
+    rulings: tuple[str, ...] = ()
 
     @property
     def unit(self) -> str:
@@ -288,6 +291,9 @@ _ROWS = [
         doc="docs/io_rule_contract.md",
         issue=2841,
         planted=True,
+        rulings=(
+            "2026-12-11 (#8863): closing a file, socket or connection is not io -- it moves no data; it is cleanup's hit.",
+        ),
     ),
     _c(
         "api",
@@ -346,6 +352,14 @@ _ROWS = [
         status="declared",
         doc="docs/resource_family_contracts.md",
         issue=8862,
+        rulings=(
+            (
+                "2026-12-11 (#8863): waiting on other work with no time limit (Go wg.Wait(), a thread join, await) is concurrency, "
+                "not thread_sleeps."
+            ),
+            "2026-12-11 (#8863): a timer call (setTimeout, setInterval) is both concurrency and thread_sleeps -- a deliberate dual.",
+            "2026-12-11 (#8863): a debounce or throttle wrapper is not a site on the line that wraps; the delay happens later.",
+        ),
     ),
     _c(
         "ui_framework",
@@ -579,6 +593,13 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            (
+                "2026-12-11 (#8863): a test framework's fatal call that stops the running test (Go t.Fatal, t.Fatalf, t.FailNow, "
+                "b.Fatal) is a fatal-error call and a site; a check that stops only when it fails is not (the 2026-11-24 "
+                "ruling on checks stands)."
+            ),
+        ),
     ),
     _c(
         "thread_sleeps",
@@ -588,6 +609,17 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            (
+                "2026-12-11 (#8863): waiting on other work with no time limit (Go wg.Wait(), a thread join, await) is concurrency, "
+                "not a sleep: every example the sentence names is timed."
+            ),
+            "2026-12-11 (#8863): a timer call (setTimeout, setInterval) is both thread_sleeps and concurrency -- a deliberate dual.",
+            (
+                "2026-12-11 (#8863): a debounce or throttle wrapper is not a site on the line that wraps; the delay is not at its "
+                "invocation."
+            ),
+        ),
     ),
     _c(
         "bitwise_ops",
@@ -625,6 +657,7 @@ _ROWS = [
         doc="docs/cleanup_rule_contract.md",
         issue=2888,
         planted=True,
+        rulings=("2026-12-11 (#8863): closing a file, socket or connection is cleanup, never io.",),
     ),
     _c(
         "encapsulation",
@@ -879,6 +912,7 @@ HELPER_KEYS: dict[str, str] = {
     "_hyphenated_words": "True -- the language's words run through hyphens (COBOL); detector.py drops every rule match glued to a hyphenated word on either side (_glued_to_hyphen_word), so a keyword inside a name (WRITE-LINE, END-IF) is not counted",
     "_calls_out_masked_blocks": "regex of embedded blocks of another language that hold no call of this one (COBOL `EXEC ... END-EXEC`: `EXEC SQL CALL proc` is a DB2 stored procedure, #4304); detector.py blanks every match, line breaks kept, before calls_out scans the block; a named group `mask` blanks only that span (rust `matches!(x, PATTERN)`, #6454)",
     "_calls_out_pre_shield": "callable str -> str -- run by detector.py before the literal shield on the calls_out scan, for a rewrite that must still see the literals (Haskell backtick operators become a plain operator, so a head after one counts, #6454)",
+    "_brace_pre_shield": "callable str -> str, same length and line breaks -- run by detector.py before the generic literal shields on the brace stream that unit slicing counts, for literals those shields cannot pair (Perl regexes and quoted strings of any length, #10128)",
     "_calls_out_rewrite": "callable str -> str, same length -- for a context a regex cannot carry (balanced braces / parens): blanks text that names no call and may turn a line break into the command position of a hidden body (tcl `switch` arms, scheme `let` bindings, #5909); detector.py applies it to the block before calls_out scans it",
     "_calls_out_file_pass": "callable (code, units) -> None -- for a callee only the whole segment names (HLASM `LINK EPLOC=field` through an in-file `DC CL8'name'`, #7063): detector.py runs it after the per-unit scans and it appends to each unit's calls_out_to / calls_out_qualifiers",
     "_calls_out_scan": "callable str -> list[str] -- for a language whose calls no regex can read (AGC interpretive code names its call target on a later operand line, #9969); detector.py hands it the shielded unit block in place of the invocation regex and records the names it returns as calls_out_to",

@@ -3769,7 +3769,9 @@ def test_the_stub_web_open_converse_close(tmp_path):
     out = subprocess.run([str(exe), *_X35_STEPS], env=env, capture_output=True, text=True, check=True)  # noqa: S603
     assert out.stdout.splitlines() == _X35_EXPECTED
     events = (tmp_path / "out" / "events.txt").read_text(encoding="latin-1").splitlines()
-    assert [e.split()[1] for e in events] == ["WEB-OPEN"] * 5 + ["WEB-CONVERSE"] * 4 + ["WEB-CLOSE"] * 2 + [
+    # #9630: a converse that fails on what the program gave is an event too (the six, then the one on a closed session)
+    assert [e.split()[1] for e in events] == ["WEB-OPEN"] * 5 + ["WEB-CONVERSE"] * 10 + ["WEB-CLOSE"] * 2 + [
+        "WEB-CONVERSE",
         "WEB-OPEN",
         "WEB-CONVERSE",
     ]
@@ -3779,9 +3781,15 @@ def test_the_stub_web_open_converse_close(tmp_path):
     assert events[2].endswith("host=- scheme=HTTP resp=22 resp2=21")  # HOSTLENGTH 0: no host
     assert events[3].endswith(f"host={hx('zecs.example')} scheme=HTTP resp=16 resp2=138")
     assert events[4].endswith(f"host={hx('zecs.example')} scheme=- resp=16 resp2=40")  # a scheme that is neither
-    assert f"path={hx('/resources/zc01')}" in events[12] and "resp=0 resp2=0" in events[12]  # URIMAP: the peer's path
-    assert events[9].endswith("WEB-CLOSE pgm= resp=0 resp2=0")
-    assert events[10].endswith("WEB-CLOSE pgm= resp=19 resp2=27")
+    assert f"path={hx('/resources/zc01')}" in events[19] and "resp=0 resp2=0" in events[19]  # URIMAP: the peer's path
+    assert events[15].endswith("WEB-CLOSE pgm= resp=0 resp2=0")
+    assert events[16].endswith("WEB-CLOSE pgm= resp=19 resp2=27")
+    for failed, (r, r2) in zip(
+        events[9:15] + [events[17]], [(16, 34), (16, 33), (22, 16), (22, 59), (16, 54), (19, 27), (19, 27)]
+    ):
+        assert failed.endswith(f"host=- method=- path=- query=- media=- body=0 resp={r} resp2={r2}"), (
+            failed
+        )  # nothing went out
     conv = events[5:9]
     assert "method=PUT" in conv[1] and "body=1" in conv[1] and "media=746578742F706C61696E" in conv[1]
     assert "query=636C6561723D2A" in conv[3] and "resp=22 resp2=57" in conv[3]
@@ -3902,7 +3910,7 @@ def test_cics_task_web_open_converse_close_as_the_stub_does(tmp_path):
     n = len(_X35_EXPECTED)
     assert lines[:n] == _X35_EXPECTED
     # #4767: each connection opened and closed is recorded too (WEB-OPEN host and scheme as the connection names them)
-    assert lines[n:n + 13] == [
+    assert lines[n:n + 20] == [
         "WEB-OPEN zecs.example null null [null] null null 0/0 HTTP",
         "WEB-OPEN ZECS.EXAMPLE null null [null] null null 0/0 HTTP",
         "WEB-OPEN  null null [null] null null 22/21 HTTP",
@@ -3912,15 +3920,97 @@ def test_cics_task_web_open_converse_close_as_the_stub_does(tmp_path):
         "WEB-CONVERSE zecs.example PUT /resources/zc01/k1 [] text/plain stored-data 0/0 null",
         "WEB-CONVERSE zecs.example GET /resources/zc01/k1 [] null null 0/0 null",
         "WEB-CONVERSE zecs.example DELETE /deplicate/k2 [clear=*] null null 22/57 null",
+        *[f"WEB-CONVERSE    [] null null {rr} null" for rr in ("16/34", "16/33", "22/16", "22/59", "16/54", "19/27")],  # #9630: failed, nothing sent
         "WEB-CLOSE null null null [null] null null 0/0 null",
         "WEB-CLOSE null null null [null] null null 19/27 null",
+        "WEB-CONVERSE    [] null null 19/27 null",
         "WEB-OPEN zecs.example null null [null] null null 0/0 HTTP",
         "WEB-CONVERSE zecs.example GET /resources/zc01 [] null null 0/0 null"]  # fmt: skip
-    refusals = [ln for ln in lines[n + 13 :] if not ln.startswith(("open ", "conv "))]
+    refusals = [ln for ln in lines[n + 20 :] if not ln.startswith(("open ", "conv "))]
     assert len(refusals) == len(_X35_REFUSED) + 1
     for got, (_steps, why) in zip(refusals, _X35_REFUSED):
         assert why in got and got.endswith(": not modelled"), (got, why)
     assert refusals[-1] == "the HTTP peers are not stated (withHttpPeers): not modelled"
+
+
+# #9630 (X35): a planned WEB OPEN fault (IOERR 42 / NOTFND 20, nameless): the stated peer's connection fails, the open is
+# not performed; counted on every WEB OPEN, by URIMAP or HOST alike
+_X9630_FAULTS = ["WEB-OPEN - 1 17 42", "WEB-OPEN - 2 13 20"]
+_X9630_STEPS = ["open-u ZCCLIENT", "open-h zecs.example 12 - 1096", "open-u ZCCLIENT", "close 0"]
+_X9630_EXPECTED = ["open 17/42", "open 13/20", "open 0/0 GGWS0001", "close 0/0"]
+_X9630_REFUSED = [  # (steps, what both runtimes stop with) with the first open planned to fail
+    (["open-h zecs.example 0 - 1096"], "a planned fault and the operands'"),
+    (["open-h other.examp 11 - 1096"], "WEB OPEN of a peer the run does not state"),
+    (["open-u NOPE"], "WEB OPEN of a peer the run does not state"),
+]
+
+
+@needs_cc
+@needs_javac
+def test_a_planned_web_open_fault_fails_the_open_on_both_runtimes(tmp_path):
+    """#9630 (X35), IBM WEB OPEN Conditions: IOERR 42 (socket error) / NOTFND 20 (host not resolved) on a stated peer: the
+    RESP / RESP2 planned, no session, the event recorded with them; with an operand condition, or on a peer the run does not
+    state, refused as without a plan. The stub and CicsTask answer the same steps line for line."""
+    exe = _stub(tmp_path, _X35_MAIN)
+    cfg = tmp_path / "http.cfg"
+    _x35_cfg(cfg)
+    env = {**_stub_base_env(), "GGCICS_DIR": str(tmp_path), "GGCICS_OUT": str(tmp_path / "out"),
+           "GGCICS_HTTP": str(cfg)}  # fmt: skip
+    (tmp_path / "out").mkdir()
+    (tmp_path / "faults.cfg").write_text("".join(f"{ln}\n" for ln in _X9630_FAULTS), encoding="ascii")
+    out = subprocess.run([str(exe), *_X9630_STEPS], env=env, capture_output=True, text=True, check=True)  # noqa: S603
+    assert out.stdout.splitlines() == _X9630_EXPECTED
+    events = (tmp_path / "out" / "events.txt").read_text(encoding="latin-1").splitlines()
+    assert events[0].endswith("WEB-OPEN pgm= host=- scheme=- resp=17 resp2=42")
+    hx = "zecs.example".encode("latin-1").hex().upper()
+    assert events[1].endswith(f"WEB-OPEN pgm= host={hx} scheme=HTTP resp=13 resp2=20")
+    (tmp_path / "faults.cfg").write_text("WEB-OPEN - 1 17 42\n", encoding="ascii")
+    for steps, why in _X9630_REFUSED:
+        bad = subprocess.run([str(exe), *steps], env=env, capture_output=True, text=True, check=False)  # noqa: S603
+        assert bad.returncode == 98 and why in bad.stdout, (steps, bad.stdout)
+    peers = ", ".join(
+        f'new CicsTask.HttpPeer("{s}", "{h}", {p}, "{u}", "{up}", java.util.List.of())'
+        for s, h, p, u, up, _ in _X35_PEERS
+    )
+    plan = ", ".join(f'"{ln}"' for ln in _X9630_FAULTS)
+    refused = ", ".join("{" + ", ".join(f'"{x}"' for x in steps) + "}" for steps, _ in _X9630_REFUSED)
+    body = f"""
+        CicsTask t = new CicsTask("ZC01", "ENTER", null, null).withHttpPeers(java.util.List.of({peers}))
+                .withFaults(java.util.List.of({plan}), null);
+        {_x35_java_steps(_X9630_STEPS)}
+        for (java.util.Map<String, Object> e : t.events()) {{
+            System.out.println(e.get("event") + " [" + e.get("host") + "] " + e.get("scheme") + " " + e.get("resp") + "/"
+                    + e.get("resp2"));
+        }}
+        for (String[] steps : new String[][] {{{refused}}}) {{
+            CicsTask u = new CicsTask("ZC01", "ENTER", null, null).withHttpPeers(java.util.List.of({peers}))
+                    .withFaults(java.util.List.of("WEB-OPEN - 1 17 42"), null);
+            try {{
+                for (String st : steps) {{
+                    String[] w = st.split(" ");
+                    show(w[0].equals("open-u") ? u.webOpenUrimap(w[1]) : u.webOpenHost(String.format("%-12.12s", w[1]),
+                            Integer.parseInt(w[2]), 0, false, Integer.parseInt(w[4])), new java.util.ArrayList<>());
+                }}
+                System.out.println("not refused");
+            }} catch (UnsupportedOperationException e) {{
+                System.out.println(e.getMessage());
+            }}
+        }}
+    }}
+    static void show(CicsTask.WebOpened o, java.util.List<String> tokens) {{
+        if (o.resp() == 0) tokens.add(o.sesstoken());
+        System.out.println("open " + o.resp() + "/" + o.resp2() + (o.resp() == 0 ? " " + o.sesstoken() : ""));
+    }}
+    static void unused() {{"""
+    lines = _cics_task(tmp_path / "java", body).splitlines()
+    n = len(_X9630_EXPECTED)
+    assert lines[:n] == _X9630_EXPECTED
+    assert lines[n : n + 4] == ["WEB-OPEN [] null 17/42", "WEB-OPEN [zecs.example] HTTP 13/20",
+                                "WEB-OPEN [zecs.example] HTTP 0/0", "WEB-CLOSE [null] null 0/0"]  # fmt: skip
+    got = lines[n + 4 :]
+    assert len(got) == len(_X9630_REFUSED)
+    for line, (_steps, why) in zip(got, _X9630_REFUSED):
+        assert why in line and line.endswith(": not modelled"), (line, why)
 
 
 # ---- #7525 (register X38): WEB WRITE HTTPHEADER SESSTOKEN, the client form, on the stub and on CicsTask --------------------
@@ -4553,6 +4643,65 @@ def test_the_stub_web_send(tmp_path):
     env = {**_stub_base_env(), "GGCICS_DIR": str(tmp_path), "GGCICS_OUT": str(tmp_path / "out0")}
     unstated = subprocess.run([str(exe), "x 1 - 2 - - - 0"], env=env, capture_output=True, text=True, check=False)  # noqa: S603
     assert unstated.returncode == 98 and "HTTP request is not stated" in unstated.stdout
+
+
+_X9630_SEND_PLAN = "WEB-SEND - 1 17 42"
+_X9630_SEND_REFUSED = [
+    (["x 1 - 2 - - - 0", "y 1 - 2 - - - 0"], "WEB SEND after a WEB SEND that failed on the connection"),
+    (["x 1 - 99 - - - 0"], "WEB SEND with more than one condition at once (a planned fault and the operands')"),
+]
+
+
+@needs_cc
+def test_a_planned_web_send_fault_fails_the_send_on_both_runtimes(tmp_path):
+    """#9630 (X37), IBM WEB SEND (server) Conditions: IOERR 42 "Socket error." planned on a send: RESP / RESP2 as planned,
+    nothing recorded; a later send (IBM INVREQ 89) or an operand condition at once is refused. The stub and CicsTask agree."""
+    exe = _stub(tmp_path, _X37_MAIN)
+    req = tmp_path / "webreq.cfg"
+    req.write_text("R HTTP 7A656373 80 PUT 2F6B -\n", encoding="ascii")
+    (tmp_path / "faults.cfg").write_text(_X9630_SEND_PLAN + "\n", encoding="ascii")
+    out = tmp_path / "out"
+    out.mkdir()
+    env = {**_stub_base_env(), "GGCICS_DIR": str(tmp_path), "GGCICS_OUT": str(out), "GGCICS_WEBREQ": str(req)}
+    run = subprocess.run([str(exe), "x 1 - 2 - - - 0"], env=env, capture_output=True, text=True, check=True)  # noqa: S603
+    assert run.stdout.splitlines() == ["send 17/42"]
+    assert _x37_stub_events(out) == []
+    for steps, why in _X9630_SEND_REFUSED:
+        bad = subprocess.run([str(exe), *steps], env=env, capture_output=True, text=True, check=False)  # noqa: S603
+        assert bad.returncode == 98 and why in bad.stdout, (steps, bad.stdout)
+
+
+@needs_javac
+def test_cics_task_plans_a_web_send_fault_as_the_stub_does(tmp_path):
+    """#9630 (X37): CicsTask.webSend answers the planned IOERR 42 and refuses what the stub refuses."""
+    helpers = """
+    static void send(CicsTask t, String from, int n, String media, int action, int status, String stext, int sl, int conv) {
+        int[] r = t.webSend(from, n, media, action, status, stext, sl, conv);
+        System.out.println("send " + r[0] + "/" + r[1]);
+    }
+    static CicsTask task() {
+        return new CicsTask("ZC01", "ENTER", null, null).withHttpRequest(new CicsTask.HttpRequest("HTTP", "zecs", 80,
+                "PUT", "HTTP/1.1", "/k", "", java.util.List.of(), null, null))
+                .withFaults(java.util.List.of("WEB-SEND - 1 17 42"), null);
+    }
+"""
+    parts = [
+        "{ CicsTask t = task();\n"
+        + _x37_java(["x 1 - 2 - - - 0"])
+        + '\nSystem.out.println("events " + t.events().size()); }'
+    ]
+    for steps, _why in _X9630_SEND_REFUSED:
+        parts.append(
+            "{ CicsTask t = task(); try {\n" + _x37_java(steps) + '\nSystem.out.println("not refused"); }'
+            " catch (UnsupportedOperationException e) { System.out.println(e.getMessage()); } }"
+        )
+    out = _cics_task(tmp_path, "\n".join(parts) + "\n    }\n" + helpers + "\n    static void unused() {")
+    lines = out.splitlines()
+    assert lines[:2] == ["send 17/42", "events 0"]
+    refusals = [ln for ln in lines[2:] if not ln.startswith("send ")]
+    assert len(refusals) == len(_X9630_SEND_REFUSED)
+    for got, (_steps, why) in zip(refusals, _X9630_SEND_REFUSED):
+        assert why in got, (got, why)
 
 
 _X37_BLOCK_MAIN = r"""

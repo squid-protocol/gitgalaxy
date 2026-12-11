@@ -146,6 +146,8 @@ DEFINITION: dict[str, Any] = {
     # #5639: `calls_out` groups are (C callee, receiver chain, selector); the detector keeps the receiver as the
     # send's qualifier (`self`, `super`, `obj.view`; a nested or call receiver is `<expr>`).
     "calls_out_message_receivers": True,
+    # #10128: `(*fp)(x)` calls through a pointer (detector `_open_deref_calls`). A top-level helper flag.
+    "calls_out_deref_callees": True,
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
@@ -189,7 +191,8 @@ DEFINITION: dict[str, Any] = {
         ),
         "_calls_out_rewrite": _rewrite_objc_literal_receivers,  # #10128: `[@{...} sel]`
         "_calls_out_masked_blocks": _NON_CALL_WORDS,  # #10128: block types, later selector keywords, annotations
-        "_calls_out_ignore": frozenset({"throw"}),  # #3645: `throw` is a keyword here; #10128: `[X self]` is a send
+        # #3645: `throw` is a keyword here; #10128: inline assembly calls nothing, and `[X self]` is a send
+        "_calls_out_ignore": frozenset({"throw", "asm", "__asm__", "__asm", "_asm", "volatile", "__volatile__"}),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: Decisions that split flow. Includes Obj-C specific @try/@catch blocks.
         # BUG FIX: @try/@catch/@finally were inside the shared \b(...)\b

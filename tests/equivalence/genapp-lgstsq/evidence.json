@@ -7,7 +7,7 @@
   "paths": [
    "tests/equivalence/genapp-lgstsq/port/service/LgstsqService.java"
   ],
-  "sha256": "54210858bb751cfb5d0a171204b8681ece8512396c6a25fa55b84cfa1911e67c",
+  "sha256": "ed437b108980ee1865c4f40341ab4c3e2967c170cb5a96f98c2bd2a6d2861d20",
   "entry_points": [
    "handleLink",
    "runTask"
@@ -19,14 +19,14 @@
     "tests/equivalence/genapp-lgstsq/port/**"
    ],
    "files": 1,
-   "sha256": "54210858bb751cfb5d0a171204b8681ece8512396c6a25fa55b84cfa1911e67c"
+   "sha256": "ed437b108980ee1865c4f40341ab4c3e2967c170cb5a96f98c2bd2a6d2861d20"
   },
   "case": {
    "paths": [
     "tests/equivalence/genapp-lgstsq/**"
    ],
    "files": 1,
-   "sha256": "18added0a3c362283d9ca7e54e9220fd644537142bb03f55bbb6255ffb3937b5"
+   "sha256": "624e5039a12775934cfe794079e2cc7eca90cc85d023f59bbac84add9d29093a"
   },
   "harness": {
    "paths": [
@@ -59,10 +59,10 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "9afe172d55506d40751bbb98d0bd952e2431c1aaf5fa4c68cef3186f2532073f",
+   "sha256": "094e9561afde31b4cc45cb061cd7b9ea7debb1cecc927ebf0ce56dba8591d529",
    "components": {
-    "harness:cics": "46eb5b5aab25ac55866bc607f7c03a05d86348d6cd94aab6be63708da95d6052",
-    "harness:core": "10f260350d74bbe5161b643a15343061c21800f57b1bcade32b71ae71f6ae678"
+    "harness:cics": "90c0827454bb89ff91b79f954be33074b7c9e3219f16e44a59e744ac77b6f098",
+    "harness:core": "62a341106e926712dd8f10b40631051bbe4a5f90b28bdb2a3347054ad68b3de5"
    }
   },
   "oracle": {
@@ -78,9 +78,9 @@
     "tests/equivalence/ims/ggdli.c"
    ],
    "files": 60,
-   "sha256": "9debbd5ce5d60c89dc2ecf9b365780884e96696da3c5d34c19401563d96646db",
+   "sha256": "582f7b04da936d72b5583ff862c708869da65f8f33b2c2c235f4736b1d93cfc7",
    "components": {
-    "oracle:cics-stub": "1e3d3fd454ee2b3ae6cd0cffd0d9c3829a1711b99c1872395b0a477fba00f9cd",
+    "oracle:cics-stub": "0a8017ebc46a9bc7e101b22bda66d497c71f0bfea254ba2a5c7977d289b61f78",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
    }
@@ -89,10 +89,10 @@
    "paths": [
     "gitgalaxy/tools/cobol_to_java/**"
    ],
-   "files": 154,
-   "sha256": "d4861ef35cee83549c228cff2965ae748a6e98bed51ed25056503358efc41770",
+   "files": 161,
+   "sha256": "e8ce7130a5fb3beb64d20ce0d680388f9b6ee2e2a484d4b81bc340fda245f5b9",
    "components": {
-    "generator:core": "342303f3d1dd9ebb414226ecdf61d58cdf463c227c680e8780924f85b0c49e2d",
+    "generator:core": "4f7bbb22302cc1f83d280126fa68b136ac09ae09e8d535f47fa59266ef79b85d",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "3edf20de88fad0599e488086c0de3795e8eead15a834a98fa8e9f5eebfb4ffb4",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
@@ -112,7 +112,7 @@
     "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
     "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
     "generator:det/hlasm": "c7117c636ab25d2ccb7b4e2d7f23766ddacb9c9f7600c2fd6d894a49a60f4748",
-    "generator:det/layout": "df5eb9282474c285598602f753469270b4dccf210fb020532c88f093ecf082de",
+    "generator:det/layout": "23ee52bc2fab97cbc426e8c8b0704e803da7bf1725d0c6256b73155e76b29aaf",
     "generator:det/replace": "63b00b343ede85ea6ee431a521c5094d52bf03a347cd30bd56d30d821f0bae9c",
     "generator:det/source": "1d5fe79dcd2779dbb9d9d8ab8b79bc70645f7a355812d9a65b0642855b9071cc"
    }
@@ -203,10 +203,14 @@
    },
    "runtime_sha256": "95d95b29ee402f9e60e387bd556e5076af66d0bd4c4f549241f603b4f4c3cc89"
   },
-  "digest": "3a7af5cc953bb9d8797b36d09684e0cd8acd79e07cb6e5a19b0f374a0ab8fac4"
+  "rules": {
+   "path": "docs/language_status/cobolrt_rules.json",
+   "sha256": "a493c9ce5aef12189e031ed06654710c43e04ff1aa47ba4459a1e610ab889c58"
+  },
+  "digest": "23818f2b0fcaf6be401e3049ab2c25ce0e58d76a896c2917ea6ef5ce4f435bb2"
  },
  "proof": {
-  "at": "2026-12-09T01:39:19Z",
+  "at": "2026-12-11T16:26:18Z",
   "verdict": "proven",
   "runs": 8,
   "fault_runs": 0,
@@ -315,8 +319,8 @@
    "failed": [],
    "error": null
   },
-  "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
-  "inputs_digest": "3a7af5cc953bb9d8797b36d09684e0cd8acd79e07cb6e5a19b0f374a0ab8fac4"
+  "harness_commit": "63adefc0378b2588734329c89f2136938a984f61",
+  "inputs_digest": "23818f2b0fcaf6be401e3049ab2c25ce0e58d76a896c2917ea6ef5ce4f435bb2"
  },
  "coverage": {
   "paragraphs": {
@@ -346,7 +350,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "3a7af5cc953bb9d8797b36d09684e0cd8acd79e07cb6e5a19b0f374a0ab8fac4"
+  "inputs_digest": "23818f2b0fcaf6be401e3049ab2c25ce0e58d76a896c2917ea6ef5ce4f435bb2"
  },
  "reach": {
   "entry_points": [
@@ -380,7 +384,7 @@
    "ported_unproven": 0
   },
   "generated_compared": true,
-  "port_sha256": "54210858bb751cfb5d0a171204b8681ece8512396c6a25fa55b84cfa1911e67c"
+  "port_sha256": "ed437b108980ee1865c4f40341ab4c3e2967c170cb5a96f98c2bd2a6d2861d20"
  },
  "mutation": {
   "commit": "7c6a756d18e89e8fa13f32c215e240c6c44383cf",
@@ -444,7 +448,7 @@
   "compiler_options": null,
   "image": {
    "name": "gitgalaxy-gnucobol:3",
-   "id": "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+   "id": "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
    "base": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
    "matches_pin": true,
    "mismatches": []
@@ -500,7 +504,7 @@
    },
    {
     "path": "tests/equivalence/cics/ggcics_program.c",
-    "sha256": "e786a0f3912706316175f0835ea06fae5bee1a4ffb36e707b42b90a4dd4c0135"
+    "sha256": "f0b62c0729fb861b503e1f048bebbe9908fe6f522bb403e94d25246f9ef67f4f"
    },
    {
     "path": "tests/equivalence/cics/ggcics_setforms.c",
@@ -536,7 +540,7 @@
    },
    {
     "path": "tests/equivalence/cics/ggcics_web.c",
-    "sha256": "d00207de2643687b07c9987f3b98200c70ae18eb2baef2b9db1ce0d0dbbe19a1"
+    "sha256": "12ba787d6b08144473495a5688cd1d1929777146ed4ef9c14c277485bc41047e"
    },
    {
     "path": "tests/equivalence/db2/SQLCA.cpy",
@@ -644,7 +648,7 @@
    },
    {
     "path": "tests/equivalence/ims/ggdli.c",
-    "sha256": "cd14ec576955e329ca95c68e9d076b32a3fe2505df21fd8615521b9e2289b70f"
+    "sha256": "7577e0a3e2686a3c72ff73daf0bb4421d221318963c36662e94a915a2806080c"
    },
    {
     "path": "tests/equivalence/le/ceedays.c",
@@ -703,11 +707,11 @@
   "porting_rules_sha256": null,
   "proposed_at": "2026-10-20T13:46:16+00:00",
   "generator_version": null,
-  "edited_after": "WRITEQ LENGTH past WRITE-MSG's 95 bytes: the model padded with spaces and wrote on; it threw PastFrom while the oracle refused it (register X6, #4607), and pads again now X6 is modelled as ASSUMED (#5252). The WRITEQ TS item is written in the region page (IBM037), not the record charset (#5252: the first TS data LGAPVS01's LINK compares). Needed because LGAPVS01's proof runs this port as its LINKed LGSTSQ (#4188). The rest is the model's answer",
+  "edited_after": "WRITEQ LENGTH past WRITE-MSG's 95 bytes: the model padded with spaces and wrote on; it threw PastFrom while the oracle refused it (register X6, #4607), and pads again now X6 is modelled as ASSUMED (#5252). The WRITEQ TS item is written in the region page (IBM037), not the record charset (#5252: the first TS data LGAPVS01's LINK compares). Needed because LGAPVS01's proof runs this port as its LINKed LGSTSQ (#4188). The rest is the model's answer. The LGSTSQ COMMAREA DTO's field is COMMA-DATA (getCommaData / setCommaData) since the generator describes LGSTSQ's own 90-byte DFHCOMMAREA, not the callers' 99-byte CA-ERROR-MSG, whose CA-DATA sat at offset 9: a rename only, the port already treated the field as LGSTSQ's first 90 bytes",
   "provenance_file": {
    "path": "tests/equivalence/genapp-lgstsq/port/provenance.json",
    "format": "porting-loop-provenance/1",
-   "sha256": "bbd594fd97a6fc89df9a5278ff695f9a1c3674b0e67bf52e51bf6196f891753b"
+   "sha256": "be9a79fe805929bc69d17cdb765609539a59f3bcc4be16f668d8f14f510d8b1d"
   }
  },
  "approvals": []

@@ -54,7 +54,7 @@ an alternate index over an RRDS, an alternate index over a REUSE cluster (REUSE 
 accepted and change nothing here), INDEXED without KEYS, no
 RECORDSIZE, a key outside the shortest record, DELETE of an entry list, a password or quoted string, `SET LASTCC`, a
 value over 16, REPRO FROMKEY / TOKEY / SKIP / COUNT / REPLACE / REUSE and the other parameters, REPRO of variable-length
-records, of zero records (a DUMMY input is one), onto a non-empty KSDS, or between two datasets of different record length, a SYSOUT DD (no spool),
+records, of zero records (a DUMMY input is one), onto a non-empty KSDS, or between two datasets of different record length, a SYSOUT DD (its record format and length are JES's, not modelled),
 a DD that is not a dataset of the step or whose cluster was deleted in the step, and DISP=MOD on an output.
 
 One refusal can be lifted by a caller that states it (`run(..., assume={"IDC1646I"})`, #10496, owner 2026-12-08), and
@@ -207,7 +207,7 @@ class Dummy:
 
 @dataclass(frozen=True)
 class Sysout:
-    """A DD of the step coded SYSOUT=: no dataset (the spool is not modelled)."""
+    """A DD of the step coded SYSOUT=: no dataset (a spool file's record format and length come from JES, which is not modelled)."""
 
 
 @dataclass
@@ -659,7 +659,9 @@ class _Step:
             if name in self.no_dataset:
                 dd = self.no_dataset[name]
                 if isinstance(dd, Sysout):
-                    raise Refused(f"REPRO {kind}({name}) is a SYSOUT DD (the spool is not modelled)")
+                    raise Refused(
+                        f"REPRO {kind}({name}) is a SYSOUT DD (a spool file's record format and length come from JES, which is not modelled)"
+                    )
                 if side == "IN":
                     raise Refused(
                         f"REPRO {kind}({name}) is a DUMMY DD: the IDCAMS REPRO of zero records "

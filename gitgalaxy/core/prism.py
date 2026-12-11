@@ -77,6 +77,43 @@ def _merge_quirks(*tables: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any
 # line, `""` is a quote) and the character literal `'"'` can hide what a stripper looks for: no other character
 # literal opens a string or holds `--`, so every other `'` is plain text.
 _ADA_LITERAL_MASK_PATTERN = r"""("(?:""|[^"\n])*"|'"')"""
+
+# #9640: a zig multiline-string line (`\\` at line start or after a blank, to end of line) is data, so its `//` is not a
+# comment. Matched beside the shared shield, as the detector's own literal shield does (#6435).
+_ZIG_MULTILINE_LINE_PATTERN = r"(?:^|(?<=[ \t]))\\\\[^\n]*"
+
+# #10128: a perl `#` that is code, not a comment start. `$#a` / `$#{..}` / `$#$r` is an array's last index (`$$#` is
+# the process id, then a comment). A match, quote or substitution may use `#` as its delimiter, or hold one between
+# `!`, `|` or `,` delimiters (the comma forms need a `=~` / `!~` binding). Each body segment ends at its own
+# delimiter, so matching stays linear.
+_PERL_BODY = r"(?:[^{0}\\\n]|\\.)*{0}"
+# Not a variable, method, hash key or the tail of a word before the operator's name.
+_PERL_NO_OPERATOR_BEFORE = r"(?<![\w$@%&*:#>\-])"
+_PERL_ONE_PART = "(?:m|q|qq|qw|qx|qr)"
+_PERL_HASH_CODE_PATTERN = re.compile(
+    "|".join(
+        [r"(?<!\$)\$#(?=[\w{$:+\-])"]
+        + [
+            r"(?<=[=!]~)[ \t]*" + names + r"[ \t]*," + _PERL_BODY.format(",") * parts
+            for names, parts in (("(?:m|qr)", 1), ("(?:s|tr|y)", 2))
+        ]
+        + [
+            _PERL_NO_OPERATOR_BEFORE + names + d + _PERL_BODY.format(d) * parts
+            for d in ("#", "!", "\\|")
+            for names, parts in ((_PERL_ONE_PART, 1), ("(?:s|tr|y)", 2))
+        ]
+        + [
+            _PERL_NO_OPERATOR_BEFORE
+            + _PERL_ONE_PART
+            + re.escape(o)
+            + r"(?:[^\\\n"
+            + re.escape(c)
+            + r"]|\\.)*"
+            + re.escape(c)
+            for o, c in (("[", "]"), ("(", ")"), ("<", ">"))
+        ]
+    )
+)
 _ADA_QUIRKS: dict[str, dict[str, Any]] = {"ada": {"pattern": "_ada_comment_pattern"}}
 
 LANGUAGE_QUIRKS: dict[str, dict[str, Any]] = _merge_quirks(
@@ -87,7 +124,22 @@ _NO_QUIRKS: dict[str, Any] = {}
 # #4392: `SOURCE-COMPUTER. ... WITH DEBUGGING MODE` turns column-7 `D` lines into code.
 # #9640: languages whose line-comment pass skips a line that starts inside a multi-line literal (heredoc, multi-line string)
 _MULTILINE_LITERAL_LANGS = frozenset(
-    {"shell", "perl", "ruby", "elixir", "julia", "r", "erlang", "hcl", "crystal", "nim", "tcl", "nix", "dockerfile"}
+    {
+        "shell",
+        "perl",
+        "ruby",
+        "elixir",
+        "julia",
+        "r",
+        "erlang",
+        "hcl",
+        "crystal",
+        "nim",
+        "tcl",
+        "nix",
+        "dockerfile",
+        "yaml",
+    }
 )
 _IN_LITERAL = (literal_shields.MASK_DELIM, literal_shields.MASK_STRING)
 
@@ -241,6 +293,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
         self._compile_c_family_matrices()
         self._compile_scripting_patterns()
         self.ADA_REGEX_MATRIX = self._compile_regex_matrix(literal_pattern=_ADA_LITERAL_MASK_PATTERN)
+        self.ZIG_LITERAL_MASK_PATTERN = f"{_ZIG_MULTILINE_LINE_PATTERN}|{self.LITERAL_MASK_PATTERN}"
 
         # #697: _strip_single_line_comments() used to hardcode `#|--|;|//`
         # regardless of what a given family's real delimiters are. #1193:
@@ -576,6 +629,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
         """
         pattern = self.SINGLE_LINE_DELIMITER_PATTERNS.get(lang_id) or re.compile(r"(?!)")
         carry_aware = lang_id in ("python", "micropython", "embedded_python", "ruby", "shell")
+        line_mask = self.ZIG_LITERAL_MASK_PATTERN if lang_id == "zig" else None
         out: list[str] = []
         carry_quote: str | None = None
 
@@ -678,7 +732,23 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
             return "".join(parts)
 
         normalized_text = text.replace("\r\n", "\n").replace("\r", "\n")
+        # #9640: the same literal mask as `_strip_single_line_comments`, so heredoc / multi-line string text is no
+        # comment here either.
+        lit_mask = (
+            literal_shields.literal_mask(normalized_text, lang_id) if lang_id in _MULTILINE_LITERAL_LANGS else None
+        )
+        next_off = 0
         for line in normalized_text.split("\n"):
+            line_off, next_off = next_off, next_off + len(line) + 1
+            if (
+                lit_mask is not None
+                and carry_quote is None
+                and line
+                and self._mask_decides_line(lit_mask, line_off, line, quotes_in_literals=lang_id == "ruby")
+            ):
+                cut = self._mask_comment_cut(lit_mask, line_off, line)
+                out.append(line[cut:] if cut >= 0 else "")
+                continue
             if carry_quote is not None:
                 close_pattern = self.CARRY_QUOTE_CLOSE_PATTERNS[carry_quote]
                 m = close_pattern.match(line)
@@ -690,10 +760,11 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
                 line = line[m.end() :]
                 carry_quote = None
 
-            masked_line, masked_literals = self._mask_line_literals(line)
+            masked_line, masked_literals = self._mask_line_literals(line, line_mask)
 
             if lang_id == "perl":
                 masked_line = _mask_perl_line_positional(masked_line, masked_literals)
+                masked_line = self._mask_perl_hash_code(masked_line, masked_literals)
 
             if pattern.search(masked_line):
                 parts = pattern.split(masked_line, 1)
@@ -1498,6 +1569,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
         """
         pattern = self.SINGLE_LINE_DELIMITER_PATTERNS.get(lang_id) or re.compile(r"(?!)")
         carry_aware = lang_id in ("python", "micropython", "embedded_python", "ruby", "shell")
+        line_mask = self.ZIG_LITERAL_MASK_PATTERN if lang_id == "zig" else None
         code, comments = [], []
         carry_quote: str | None = None
 
@@ -1619,15 +1691,14 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
                 lit_mask is not None
                 and carry_quote is None
                 and line
-                and self._mask_decides_line(lit_mask, line_off, line)
+                and self._mask_decides_line(lit_mask, line_off, line, quotes_in_literals=lang_id == "ruby")
             ):
                 # The mask decides the whole line (an unquoted heredoc body has `${x}` interpolation spans
                 # classed as code, so the literal is not a clean prefix): the first comment-class character
                 # is the real comment start, and no comment-class character means the line is all data.
                 # The legacy quote-carry below must not see such a line: a `"` inside the data would open a
                 # bogus carry and run the enclosing function to end of file.
-                span = lit_mask[line_off : line_off + len(line)]
-                cut = span.index(literal_shields.MASK_COMMENT) if literal_shields.MASK_COMMENT in span else -1
+                cut = self._mask_comment_cut(lit_mask, line_off, line)
                 if cut < 0:
                     code.append(line)
                 else:
@@ -1646,10 +1717,11 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
                     continue
                 head, line, carry_quote = line[: m.end()], line[m.end() :], None
 
-            masked_line, masked_literals = self._mask_line_literals(line)
+            masked_line, masked_literals = self._mask_line_literals(line, line_mask)
 
             if mask_perl is not None:
                 masked_line = mask_perl(masked_line, masked_literals)
+                masked_line = self._mask_perl_hash_code(masked_line, masked_literals)
 
             if pattern.search(masked_line):
                 parts = pattern.split(masked_line, 1)
@@ -1679,14 +1751,30 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
         return "\n".join(code), "\n".join(comments)
 
     @staticmethod
-    def _mask_decides_line(lit_mask: bytearray, line_off: int, line: str) -> bool:
-        """True when the literal mask must cut this line: it starts inside a literal, or a literal on the line holds a `#` the legacy per-line search would read as a comment (`%w[a # TODO]`, `~s(a # TODO)`, #9640)."""
+    def _mask_decides_line(lit_mask: bytearray, line_off: int, line: str, quotes_in_literals: bool = False) -> bool:
+        """True when the literal mask must cut this line: it starts inside a literal, or a literal on the line holds a `#` the legacy per-line search would read as a comment (`%w[a # TODO]`, `~s(a # TODO)`, #9640).
+        With `quotes_in_literals` (Ruby, #10128) also when a quote is no string delimiter: inside a regex, %-literal, `?'` or another string, or the `$'` global. The per-line quote reading would open a false string there and cut a later `#` inside a real one."""
         span = lit_mask[line_off : line_off + len(line)]
         if span[0] in _IN_LITERAL:
+            return True
+        if quotes_in_literals and any(
+            c in "\"'`"
+            and (
+                span[i] == literal_shields.MASK_STRING
+                or (span[i] == literal_shields.MASK_CODE and line[i - 1 : i] == "$")
+            )
+            for i, c in enumerate(line)
+        ):
             return True
         if "#" not in line:
             return False
         return any(line[i] == "#" and span[i] in _IN_LITERAL for i in range(len(line)))
+
+    @staticmethod
+    def _mask_comment_cut(lit_mask: bytearray, line_off: int, line: str) -> int:
+        """Index in `line` of the first comment-class character of the literal mask, or -1 when the line has none."""
+        span = lit_mask[line_off : line_off + len(line)]
+        return span.find(literal_shields.MASK_COMMENT)
 
     def _mask_line_literals(self, line: str, pattern: str | None = None) -> tuple[str, list[str]]:
         """Replaces each string/char literal on a single line with a `__MASK_N__` placeholder, returning the masked line and the literals in match order. `pattern` overrides the default LITERAL_MASK_PATTERN (e.g. #259's ABAP mask, which must not treat `"` as a quote)."""
@@ -1697,6 +1785,15 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
             return f"__MASK_{len(masked_literals) - 1}__"
 
         return re.sub(pattern or self.LITERAL_MASK_PATTERN, shield_callback, line), masked_literals
+
+    def _mask_perl_hash_code(self, masked: str, masked_literals: list[str]) -> str:
+        """Shields a perl `#` that is code (`$#a`, `m,a#b,`) so the line-comment split does not cut there (#10128)."""
+
+        def shield_callback(m: re.Match) -> str:
+            masked_literals.append(m.group(0))
+            return f"__MASK_{len(masked_literals) - 1}__"
+
+        return _PERL_HASH_CODE_PATTERN.sub(shield_callback, masked)
 
     def _restore_masked_literals(self, masked: str, masked_literals: list[str]) -> str:
         """Reverses _mask_line_literals, substituting each `__MASK_N__` placeholder back for its original literal text."""

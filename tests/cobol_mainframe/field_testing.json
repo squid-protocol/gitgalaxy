@@ -984,6 +984,33 @@
       "found_by": "ground-truth ledger on the example-health-apis burn (#8120)",
       "issue": 8120,
       "summary": "A MOVE whose source operand is followed by a comma (MOVE DB2-MEDICATION-ID, TO CA-MEDICATION-ID OF CA-MEDICATIONS (ws-counter), HCIMDB01 L243) is missed by the engine's data-moves reader, while the same program's comma-free MOVEs with the same subscripted OF target are read. One draft-tier miss; the fix is not in this PR."
+    },
+    {
+      "id": "D058",
+      "estate": null,
+      "after_round": 9,
+      "side": "engine",
+      "fields": [
+        "JCL job flow"
+      ],
+      "language": "jcl",
+      "severity": "fact",
+      "found_by": "review",
+      "issue": 10727,
+      "summary": "A job step that runs a procedure (EXEC name or EXEC PROC=name) was read into the job flow but drew no exec edge to the member holding that procedure, so a cataloged procedure had no caller in the dependency graph. The call-graph resolver now draws one edge per such step, not for a procedure the same job defines in-stream; the member is chosen by nearest path, not by JCLLIB order."
+    },
+    {
+      "id": "D059",
+      "estate": "cics-genapp",
+      "side": "engine",
+      "fields": [
+        "record fields"
+      ],
+      "language": "cobol",
+      "severity": "attribute",
+      "found_by": "Java conversion review (a hand-written Java target of the update-customer chain)",
+      "summary": "A one-field DFHCOMMAREA (PIC X(n)) let a WIDER caller record define the program's COMMAREA: GenApp's LGSTSQ declares COMMA-DATA X(90) at byte 0, but its contract DTO took the callers' 99-byte CA-ERROR-MSG, CA-DATA at byte 9. A one-field area now yields only to a caller record that fits in its n bytes; a wider one is a conflict, as D025's concrete areas are.",
+      "fixed_by": "#10924"
     }
   ],
   "fields": {

@@ -175,3 +175,52 @@ paths:
 * **Golden-master JSON parts show as binary in `git diff`:** parse the JSON to inspect drift (#10214). A shared
   on-disk cache read by pytest-xdist workers needs more than a per-key lock: pruning can remove a globbed path
   before use (#10231).
+
+## Mainframe forge, det and ladder traps (from the churn lessons inbox)
+* **CodeQL `py/side-effect-in-assert`** flags `.pop()` or any mutating call inside an `assert`, and no local gate catches
+  it: assign the result first, then assert (#10196).
+* **A filter on `in_proc` also drops the steps `expand_flow_rows` splices in** (they keep `in_proc`): test a JCL flow rule on
+  an expanded job as well as a plain one (#10175). `resolve_dataflow` groups DD rows by step+ddname, so steps sharing a
+  stepname fall into one group and `len(group) > 1` is not a concatenation test: run a new rule over the burned corpora
+  before and after (#10207). `BatchForge._deck` keys on `proc_step`: a job-level override of the same DD must drop the proc's
+  deck or both concatenate (#10226).
+* **Forge-emitted Java records are parsed as text with a fixed argument count** (`equivalence_forged_job.py`, tests): add a
+  chained method, never a constructor argument (#10193).
+* **DLICMD's `W-Q` is `PIC 99`:** DL/I fixture calls past Q99 print Q00 onward, so number expected lines modulo 100 (#10179).
+* **The Java port does not raise on `STOP RUN` with RC 16:** assert the oracle's rc and accept empty port output or an
+  exception (#10367). Generated COBOL/JCL past column 72 loses its tail silently (#10367).
+* **A new Java method in `DetDli.java`** must be listed under a rule's `methods` in `cobolrt_rules.json` or
+  `test_the_catalogue_matches_the_runtime` fails (#10321).
+* **Check a "Not done" note in `docs/language_status/register/*.md` against the code path** before building a fix (#10222).
+* **`det_mutation.py run` rewrites the ledger** even when its output says a stated claim is wrong: `git checkout` the ledger
+  first; the default `--sample 150` is not comparable to a ledger that judged every mutant (run 9630). `refresh` leaves
+  old-generator stated entries in the survivors file: prune with `write_survivors` and renew `inputs.survivors` with
+  `survivors_sha` (#10834). Run `survivor_attack.py auto-state CASE --work DIR` before hand-writing a triage file and drop
+  stale survivor ids (#10777); `survivor_attack.py facts` ends with an "N need try" count that includes already-stated
+  survivors, so read `attempts.json` for the ids you care about (#10433).
+* **`equivalence.py run CASE` has no port:** "0/N events equal" is not a regression; judge with `det_port.py run` or
+  `ladder_refresh.py` (#10633). `ladder_gaps.py` and the generated evidence report lag main: run
+  `evidence_report.py --deltas --live` (~3 min, background) before planning a ladder item, since an issue checklist can be
+  stale (#10464).
+## Box, gate and test traps (2026-12, second batch)
+
+* **`assert_scales_linearly`:** size the `small` input to cost 50 ms of CPU or more, and size by input bytes, not a
+  structural count (indented nesting grows bytes with depth squared) (#10391, #10869).
+* **`GITGALAXY_TEST_TIMES` needs an existing parent directory,** or conftest raises `FileNotFoundError` (#10486).
+* **All of `tests/tools/` takes about 22 minutes:** run it with `tests/tools/box/bg-job.sh` and a timeout of at least
+  3600000 ms (#10486, #10551, #10732). `pr_gates --fast` after a `galaxyscope.py` change runs its affected-tests step for
+  about 24 minutes: background it too (#10595).
+* **The pre-review check runs `pr_gates --fast` with `/usr/bin/python3`, a short PATH and no `JAVA_HOME`:** if it is red
+  while your run is green, reproduce that way (`env -i`) before blaming your PR (#10510, #10566).
+* **`python -c` puts the cwd first on the import path:** run a control against an exported copy from inside that copy
+  (#10531).
+* **A search across `tests/` can print blind holdout cases:** exclude `tests/planted/*_holes.py` (#10535).
+* **The shepherd digest's "flake" label can be wrong:** read the assertion first (#10560).
+* **`_job` in `tests/tools/test_suite_shard_plan.py` truncates walls to whole minutes** (#10555).
+* **A `test_mvs38j_runner.py` socket failure never exits under plain pytest:** wrap the reproduction in `timeout` (#10688).
+* **No `tests/tools/*.py` file, tests included, may name the evidence record signature key:** sign a fixture through
+  `evidence.sign` (#10800).
+* **A made-up `*.md` name inside a test adds a row to `tests/tools/docs_read_by_tests.txt`:** give a decoy another suffix
+  (#10811).
+* **The pinned ruff flags ISC004** on a one-element list holding an implicitly concatenated f-string: parenthesise the
+  string (#10489).

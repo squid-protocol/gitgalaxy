@@ -5,6 +5,9 @@
 nearest config at or above the importer (and the relative `extends` chain behind it) and returns the scan-relative
 paths the specifier may name; the import resolver decides which of them is a scanned file.
 
+It also reads `outDir` / `rootDir` of a package's own tsconfig.json, so a package.json target that names build output
+(`./dist/x.js`) can be read as the source it is emitted from. Only a declared pair: neither directory is inferred.
+
 Not read: `extends` of a package, project `references`, `include` / `exclude`, `rootDirs`, `${configDir}`.
 """
 
@@ -22,6 +25,8 @@ _MAX_EXTENDS = 8  # configs read per `extends` chain, which also ends a cycle
 _MAX_TARGETS = 24  # substitutions tried per specifier
 # The keys of the compiler's own file format.
 _EXTENDS, _OPTIONS, _BASE_URL, _PATHS = "extends", "compilerOptions", "baseUrl", "paths"
+_OUT_DIR, _ROOT_DIR = "outDir", "rootDir"
+_BUILD_CONFIG = "tsconfig.json"
 
 # A config is JSON with comments and trailing commas. A string is matched first and kept, so `"@lib/*"` opens no
 # comment; an unterminated comment or string runs to the end, so no position is rescanned.
@@ -37,14 +42,16 @@ def parse_jsonc(text: str) -> Any:
 
 
 class _Mapping:
-    """The effective `baseUrl` and `paths` of one config, as scan-relative directories."""
+    """The effective `baseUrl`, `paths`, `outDir` and `rootDir` of one config, as scan-relative directories."""
 
-    __slots__ = ("base_url", "paths", "paths_dir")
+    __slots__ = ("base_url", "out_dir", "paths", "paths_dir", "root_dir")
 
     def __init__(self) -> None:
         self.base_url: str | None = None
         self.paths: dict[str, Any] | None = None
         self.paths_dir = ""
+        self.out_dir: str | None = None
+        self.root_dir: str | None = None
 
 
 def _inside(directory: str, target: str) -> str | None:
@@ -88,6 +95,10 @@ def _load(root: str, config: str, seen: set[str]) -> _Mapping:
             mapping.base_url = inherited.base_url
         if inherited.paths is not None:
             mapping.paths, mapping.paths_dir = inherited.paths, inherited.paths_dir
+        if inherited.out_dir is not None:
+            mapping.out_dir = inherited.out_dir
+        if inherited.root_dir is not None:
+            mapping.root_dir = inherited.root_dir
     options = data.get(_OPTIONS)
     if isinstance(options, dict):
         base_url = options.get(_BASE_URL)
@@ -96,6 +107,11 @@ def _load(root: str, config: str, seen: set[str]) -> _Mapping:
         paths = options.get(_PATHS)
         if isinstance(paths, dict):
             mapping.paths, mapping.paths_dir = paths, here
+        out_dir, root_dir = options.get(_OUT_DIR), options.get(_ROOT_DIR)
+        if isinstance(out_dir, str):
+            mapping.out_dir = _inside(here, out_dir)
+        if isinstance(root_dir, str):
+            mapping.root_dir = _inside(here, root_dir)
     return mapping
 
 
@@ -132,6 +148,7 @@ class TsConfigPaths:
     def __init__(self, root: str) -> None:
         self.root = root
         self._nearest: dict[tuple[str, tuple[str, ...]], _Mapping | None] = {}
+        self._builds: dict[str, _Mapping] = {}
 
     def _mapping(self, directory: str, names: tuple[str, ...]) -> _Mapping | None:
         walked: list[str] = []
@@ -171,3 +188,13 @@ class TsConfigPaths:
         else:
             return []
         return [path for target in targets if (path := _inside(directory, target))]
+
+    def source_path(self, package_dir: str, built: str) -> str | None:
+        """The path under `rootDir` that `<package_dir>/tsconfig.json` emits to `built`, a path under its `outDir`;
+        None when the config declares no such pair or `built` is not build output."""
+        if package_dir not in self._builds:
+            self._builds[package_dir] = _load(self.root, posixpath.join(package_dir, _BUILD_CONFIG), set())
+        build = self._builds[package_dir]
+        if not build.out_dir or build.root_dir is None or not built.startswith(build.out_dir + "/"):
+            return None
+        return posixpath.join(build.root_dir, built[len(build.out_dir) + 1 :])

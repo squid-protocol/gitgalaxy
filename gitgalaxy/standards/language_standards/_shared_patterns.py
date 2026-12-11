@@ -319,20 +319,30 @@ CALLS_OUT_C_STYLE_NO_ANNOTATION = re.compile(rf"(?<!@)\b([{ID_START}][{ID_CONTIN
 #
 # #6266: the list may be empty, `DLList_Reverse<>(&head)` (every template argument deduced, eternity): `<>` then `(`.
 # `a <> (b)` is no C++/TypeScript/C# comparison, and the list still opens right after the name.
+#
+# #10128: the list may wrap after a comma (`isa<ConstantOp,\n VariableOp>(op)`), at either level; the
+# lookbehinds keep that line break disjoint from every other element. A C++ list may also be followed by
+# an empty brace pair, `std::hash<T>{}(x)`: the temporary is built and called. A wrapped list is long
+# (one dialect per line), so the list bound is 600 elements; it stays linear, one element per first char.
 _GENERIC_ARG_CHAR = r"[^<>()\n;{}=|!?\"']"
 _GENERIC_OPERAND = r"(?:decltype|sizeof|alignof|noexcept)[ \t]*\(" + _GENERIC_ARG_CHAR + r"{0,100}\)"
 _GENERIC_FNPTR = r"\([ \t]*[^<>()\n;{}=|!?\"'*&]{0,100}[*&][ \t]*\)[ \t]*\(" + _GENERIC_ARG_CHAR + r"{0,200}\)"
+_GENERIC_WRAP = r"(?:(?<=,)|(?<=,[ \t])|(?<=,\r))\n"
 CALLS_OUT_C_STYLE_GENERIC = re.compile(
     rf"\b([{ID_START}][{ID_CONTINUE}]*)"
     r"(?:<(?:"
     + _GENERIC_ARG_CHAR
-    + r"|<"
+    + r"|"
+    + _GENERIC_WRAP
+    + r"|<(?:"
     + _GENERIC_ARG_CHAR
-    + r"{0,200}>|"
+    + r"|"
+    + _GENERIC_WRAP
+    + r"){0,200}>|"
     + _GENERIC_FNPTR
     + r"|"
     + _GENERIC_OPERAND
-    + r"){0,200}>[ \t]*)?"
+    + r"){0,600}>(?:\{\})?[ \t]*)?"
     r"\s*\("
 )
 
@@ -422,9 +432,11 @@ CALLS_OUT_DART = re.compile(
 #     and not a modifier (`value if cond`) -- no `?` suffix there, so a ternary
 #     `ready ? a : b` is not a call;
 #   - #3641 (CALL-RB-045 / 060): is a bare name given only a block (`run do`,
-#     `wrap { }`), which a local variable cannot take. Statement position only:
-#     before `{` that is a line start or `; { = ( | &` (so `-> x {`, `%w{`,
-#     `\u{` and `of {` are out, as are the macros `{%` / `{{`); before `do` a
+#     `wrap { }`), which a local variable cannot take. Statement or argument
+#     position only: before `{` that is a line start, `; { = ( | & , [ << =>`,
+#     or a word, `?` or `:` followed by a blank (`puts wrap { }`, #10123: braces
+#     bind to the nearest name) -- so `-> x {`, `%w{`, `\u{` and `of {` are out,
+#     as are the macros `{%` / `{{`; before `do` a
 #     line start, `;`, `{` or an assignment `=` (so `while x do` is out). `loop`,
 #     `previous_def` and `sig` are not counted this way.
 # A bare word with no dot, paren, argument or block (`foo`) is never matched: without
@@ -441,15 +453,58 @@ _RUBY_CALLEE = rf"[{ID_START}][{ID_CONTINUE}]*(?:[?!](?![=~:]))?"
 # Crystal's `previous_def`, a `super`, and Sorbet's `sig`, which types the NEXT method from a
 # class body; counted, it was charged to an endless `def x = y` above it, whose span runs on).
 _RUBY_NOT_A_BLOCK_CALL = r"(?!(?:loop|previous_def|sig)(?![" + ID_CONTINUE + r"?!]))"
+# #10123 (CALL-RB-060): more places a bare `name do` opens a call on one line, beyond a line start, `;`, `{`, `(`, `&&`,
+# `||` and `=`: after a statement word (`then`, `do`, `else`, `begin`, `ensure`, `and`, `or`, `not`; whole word, a blank
+# follows, not a method or variable `x.do`), and after the closing `|x|` of a block's parameters, which the match
+# consumes (`do |x| wrap do`). The words are single lookbehinds: Python takes no alternation of unequal widths.
+_RUBY_NOT_WORD_START = r"(?<![" + ID_CONTINUE + r".:@$])"
+_RUBY_DO_AFTER = (
+    "".join(
+        r"|(?<=" + _RUBY_NOT_WORD_START + w + r")(?=[ \t])"
+        for w in ("then", "do", "else", "begin", "ensure", "and", "or", "not")
+    )
+    + r"|(?:"
+    + _RUBY_NOT_WORD_START
+    + r"do|\{)[ \t]*\|[^|\n]{0,100}\|"
+)
+# `&.name` after a space, line break, `(` or `,` is Crystal's block shorthand (`map(&.name)`) or a leading safe-nav.
+# #10123: a call split from its receiver by a line-ending dot (`g.` / `hello`, `g&.` / `hello`). The gap is the line
+# break, blank or shielded-comment lines and the next indentation. Crystal heredocs and `<<~'TAG'` bodies are still read
+# as code, so a name followed by two more bare words (prose after a full stop, never valid Ruby) is refused.
+_RUBY_LINE_GAP = r"(?:[ \t]{0,80}\n){1,16}[ \t]{0,200}"
+_RUBY_PROSE_WORD = r"[ \t]{1,8}(?!(?:if|unless|while|until|rescue|and|or|then|do|in)\b)[a-z]\w{0,63}(?![\w:(.\[?!=])"
+_RUBY_AFTER_DOT = _RUBY_LINE_GAP + r"(?=[a-z_])(?![a-z_]\w{0,63}[?!]?(?:" + _RUBY_PROSE_WORD + r"){2})"
+# #10128: a command call need not open its line: `x = f y`, `a; f y`, `{ f y }`, `each { |p| f p }`, `then f y`. Two
+# bare words there are never valid Ruby otherwise. `\x01` ends a marked attribute write (`a.x = f y`). The argument
+# starts are narrower than at a line start: `%` and `[` are out, so a block body `n % 2` or `h [0]` is no call.
+# `uninitialized` is Crystal's `x = uninitialized Int32`, not a call.
+_RUBY_INNER_COMMAND = (
+    # a `{` or `;` that delimits a `%w{...}` / `%q;...;` literal opens no statement
+    r"(?:(?<=[;{\x01])(?<!%[{;])(?<!%[wWiIqQxrs][{;])|(?<=(?<![=<>!~])=)"
+    + _RUBY_DO_AFTER
+    + r")[ \t]*(?!"
+    + _RUBY_KEYWORD
+    + r")(?!uninitialized[ \t])(?=[a-z_]["
+    + ID_CONTINUE
+    + r"]*!?[ \t]+(?!(?:if|unless|while|until|rescue|and|or|then|else|elsif|end|do|in)\b)(?:["
+    + ID_START
+    + r"0-9\"'@$]|:[\"A-Za-z_]))"
+)
 CALLS_OUT_RUBY = re.compile(
     r"(?:(?<=\.)(?<=["
     + ID_CONTINUE
     + r")\]}?!\"'`]\.)|(?<=&\.)(?<=["
     + ID_CONTINUE
-    + r")\]}?!\"'`]&\.)|(?<=[ \t\n]\.)|(?<=\A\.)|(?<=::)(?<=["
+    + r")\]}?!\"'`]&\.)|(?<=[ \t\n]\.)|(?<=[ \t\n(,]&\.)|(?<=\A\.)|(?<=::)(?<=["
     + ID_CONTINUE
     + r"]::)(?=[a-z_])"
-    r"|(?<![@$.:])\b(?!"
+    r"|(?<=\.)(?:(?<=["
+    + ID_CONTINUE
+    + r")\]}?!\"'`]\.)|(?<=["
+    + ID_CONTINUE
+    + r")\]}?!\"'`]&\.))"
+    + _RUBY_AFTER_DOT
+    + r"|(?<![@$.:])\b(?!"
     + _RUBY_KEYWORD
     + r")(?="
     + _RUBY_CALLEE
@@ -463,14 +518,18 @@ CALLS_OUT_RUBY = re.compile(
     # #10123: a bare `new` (no parens, no arguments): in a singleton method it constructs the class
     r"|(?<![@$.:|" + ID_CONTINUE + r"])(?=new(?![" + ID_CONTINUE + r"?!:=]|[ \t]*=(?![=~>])))"
     # #3641: a bare name given only a block
-    r"|(?:^|(?<=[;{=(|&]))[ \t]*(?!"
+    r"|(?:^|(?<=[;{=(|&,\[])|(?<=<<)|(?<==>)|(?<=["
+    + ID_CONTINUE
+    + r"?!:])(?=[ \t]))[ \t]*(?!"
     + _RUBY_KEYWORD
     + r")"
     + _RUBY_NOT_A_BLOCK_CALL
     + r"(?=[a-z_]["
     + ID_CONTINUE
     + r"]*[ \t]*\{(?![%{]))"
-    r"|(?:^|(?<=[;{])|(?<=(?<![=<>!~])=))[ \t]*(?!"
+    r"|(?:^|(?<=[;{(])|(?<=&&)|(?<=\|\|)|(?<=(?<![=<>!~])=)"
+    + _RUBY_DO_AFTER
+    + r")[ \t]*(?!"
     + _RUBY_KEYWORD
     + r")"
     + _RUBY_NOT_A_BLOCK_CALL
@@ -478,21 +537,60 @@ CALLS_OUT_RUBY = re.compile(
     + ID_CONTINUE
     + r"]*[ \t]+do(?!["
     + ID_CONTINUE
-    + r"?!:])))"
+    + r"?!:]))"
+    # #10128: a command call with an argument, opening a statement inside a line
+    r"|"
+    + _RUBY_INNER_COMMAND
+    + r")"
     # #10123: `name=` only where `ruby_open_writers` marked an attribute write; no other source carries the mark
-    r"(" + _RUBY_CALLEE + r"(?:=(?=\x01))?)",
+    + r"("
+    + _RUBY_CALLEE
+    + r"(?:=(?=\x01))?)",
     re.M,
 )
 
 # #10123: `recv.name = v` calls `name=`; `recv.name ||= v` (and `+=` ...) calls `name`, then `name=`.
 _RUBY_ATTR = rf"[{ID_START}][{ID_CONTINUE}]*"
-_RUBY_PLAIN_WRITE = re.compile(rf"(?<!\.)\.({_RUBY_ATTR})([ \t]*)=(?![=~>\x01])")
+_RUBY_PLAIN_WRITE = re.compile(rf"(?<!\.)\.((?:{_RUBY_LINE_GAP})?)({_RUBY_ATTR})([ \t]*)=(?![=~>\x01])")
 # The compound form repeats the receiver, so only a plain chain (`a`, `@a`, `self`, `a.b`, `A::B.c`) is taken.
+_RUBY_COMPOUND_OP = r"[ \t]*(?:\|\||&&|\*\*|<<|>>|[-+*/%|&^])="
 _RUBY_COMPOUND_WRITE = re.compile(
     rf"(?<![{ID_CONTINUE}@$.:)\]}}])"
-    rf"((?:@@?|\$)?{_RUBY_ATTR}(?:(?:&?\.|::){_RUBY_ATTR})*?)(&?\.)({_RUBY_ATTR})"
-    r"[ \t]*(?:\|\||&&|\*\*|<<|>>|[-+*/%|&^])="
+    rf"((?:@@?|\$)?{_RUBY_ATTR}(?:(?:&?\.|::){_RUBY_ATTR})*?)(&?\.)((?:{_RUBY_LINE_GAP})?)({_RUBY_ATTR})"
+    + _RUBY_COMPOUND_OP
 )
+# Any other receiver (`f(1).a`, `x[0].a`, a leading-dot line) cannot be repeated: the writer gets an anonymous `()`.
+_RUBY_COMPLEX_COMPOUND = re.compile(rf"(?<!\.)(&?\.)((?:{_RUBY_LINE_GAP})?)({_RUBY_ATTR})" + _RUBY_COMPOUND_OP)
+
+# #10123: writes with no `=` of their own after the name: `a.x, *b.y = ...`, `rescue => a.x`, `for a.x in`.
+# One target: an optional `(` / splat, a name, then member, index and argument trailers, each opened by its own character.
+_RUBY_TARGET = (
+    rf"(?:\([ \t]{{0,8}}){{0,3}}\*?(?:::)?(?:@@?|\$)?{_RUBY_ATTR}"
+    rf"(?:(?:&?\.|::){_RUBY_ATTR}[?!]?|\[[^\[\]\n]{{0,80}}\]|\([^()\n]{{0,80}}\)){{0,12}}"
+    r"(?:[ \t]{0,8}\)){0,3}"
+)
+_RUBY_NEXT_TARGET = rf"[ \t]{{0,40}},[ \t]{{0,40}}{_RUBY_TARGET}"
+# A multiple assignment opens a statement: a line, or after `;`, `{ |x|`, `then`, `do |x|` or `else`.
+_RUBY_MULTI_WRITE = re.compile(
+    rf"((?:^|;|\{{|(?<![{ID_CONTINUE}.:])(?:then|do|else)(?![{ID_CONTINUE}?!:]))"
+    r"(?:[ \t]{0,40}\|[^|\n]{0,100}\|)?[ \t]{0,200})"
+    rf"({_RUBY_TARGET}(?=[ \t]{{0,40}},)(?:{_RUBY_NEXT_TARGET}){{0,16}}(?:[ \t]{{0,40}},)?)"
+    r"(?=[ \t]{0,40}=(?![=~>]))",
+    re.M,
+)
+_RUBY_FOR_WRITE = re.compile(
+    rf"(^[ \t]{{0,200}}for[ \t]{{1,8}})({_RUBY_TARGET}(?:{_RUBY_NEXT_TARGET}){{0,16}})"
+    rf"(?=[ \t]{{1,8}}in(?![{ID_CONTINUE}]))",
+    re.M,
+)
+_RUBY_RESCUE_WRITE = re.compile(
+    rf"(^[ \t]{{0,200}}rescue(?![{ID_CONTINUE}?!:])[^\n;]{{0,200}}?=>[ \t]{{0,40}})({_RUBY_TARGET})"
+    rf"(?=[ \t]{{0,40}}(?:;|$|then(?![{ID_CONTINUE}])))",
+    re.M,
+)
+_RUBY_TARGET_ONE = re.compile(_RUBY_TARGET)
+# The target's own name, when it is a member (`a.b`, not `a[0]`, `a` or `a.b?`).
+_RUBY_TARGET_MEMBER = re.compile(rf"\.(?:{_RUBY_LINE_GAP})?{_RUBY_ATTR}(?=(?:[ \t]{{0,8}}\)){{0,3}}\Z)")
 # `def self.name = expr` is an endless method's head, not a write.
 _RUBY_DEF_HEAD = re.compile(rf"(?<![{ID_CONTINUE}])def[ \t]+{_RUBY_ATTR}$")
 
@@ -503,6 +601,32 @@ _RUBY_DEFINE_METHOD_SELF = re.compile(
     r"\A[ \t]*(?:self\.)?define(?:_singleton)?_method(?=[ \t]*(?:\([ \t]*)?"
     rf"(?::{_RUBY_ATTR}[?!=]?|:?([\"'])[^\"'\n]{{0,200}}\1)[ \t]*(?:\)[ \t]*)?(?:\{{|do\b))"
 )
+
+
+# #10123: a loop header's own `do` (`while a && b do`) is optional syntax, not a block: blank it so the condition's
+# last operand is not read as `name do` after `&&`, `||`, `and`, `or` or `not`.
+_RUBY_LOOP_HEAD_DO = re.compile(
+    r"^([ \t]*(?:while|until|for)(?![" + ID_CONTINUE + r"?!:])[^\n]{0,300}?[ \t])do(?![" + ID_CONTINUE + r"?!:])", re.M
+)
+
+
+def ruby_blank_loop_do(text: str) -> str:
+    """Same-length blanking of the `do` that ends a `while` / `until` / `for` header line."""
+    return _RUBY_LOOP_HEAD_DO.sub(lambda m: m.group(1) + "  ", text)
+
+
+# #10123: a paren-less stabby lambda's last parameter sits before its body's `{` (`-> a, b {`) and is no call.
+# one earlier parameter, with any default. The default starts on a non-name character: the name and the rest must not
+# be able to split the same text two ways, or the repeat below backtracks exponentially.
+_RUBY_LAMBDA_PARAM = rf"[*&]{{0,2}}{_RUBY_ATTR}(?:[^,{{}}()\n;{ID_CONTINUE}][^,{{}}()\n;]{{0,60}})?,[ \t]*"
+_RUBY_LAMBDA_LAST = re.compile(
+    rf"(->[ \t]*(?![({{ \t])(?:{_RUBY_LAMBDA_PARAM}){{0,20}}[*&]{{0,2}})({_RUBY_ATTR})(?=[ \t]*\{{)"
+)
+
+
+def ruby_blank_lambda_params(text: str) -> str:
+    """Same-length blanking of the parameter a paren-less `->` puts right before its `{`."""
+    return _RUBY_LAMBDA_LAST.sub(lambda m: m.group(1) + " " * len(m.group(2)), text)
 
 
 def ruby_open_writers(text: str) -> str:
@@ -517,10 +641,26 @@ def ruby_open_writers(text: str) -> str:
         line_start = text.rfind("\n", 0, m.start()) + 1
         if _RUBY_DEF_HEAD.search(text, max(line_start, m.start() - 120), m.start()):
             return m.group(0)
-        return f".{m.group(1)}=\x01{m.group(2)}"
+        return f".{m.group(1)}{m.group(2)}=\x01{m.group(3)}"
+
+    def mark(target: re.Match[str]) -> str:
+        member = _RUBY_TARGET_MEMBER.search(target[0])
+        return target[0] if member is None else f"{target[0][: member.end()]}=\x01{target[0][member.end() :]}"
+
+    def targets(m: re.Match[str]) -> str:
+        # A line after `,`, `(`, `[` or `\` continues an argument list: its last `=` is that argument's own.
+        if not m[1].startswith((";", "{", "then", "do", "else")):
+            before = text[max(0, m.start() - 200) : m.start()].rstrip()
+            if before.endswith((",", "(", "[", "\\")):
+                return m[0]
+        return m[1] + _RUBY_TARGET_ONE.sub(mark, m[2])
 
     text = _RUBY_DEFINE_METHOD_SELF.sub("", text)
-    text = _RUBY_COMPOUND_WRITE.sub(lambda m: f"{m[1]}{m[2]}{m[3]};{m[1]}{m[2]}{m[3]}=\x01", text)
+    text = ruby_blank_lambda_params(ruby_blank_loop_do(text))
+    for writes in (_RUBY_MULTI_WRITE, _RUBY_FOR_WRITE, _RUBY_RESCUE_WRITE):
+        text = writes.sub(targets, text)
+    text = _RUBY_COMPOUND_WRITE.sub(lambda m: f"{m[1]}{m[2]}{m[3]}{m[4]};{m[1]}{m[2]}{m[4]}=\x01", text)
+    text = _RUBY_COMPLEX_COMPOUND.sub(lambda m: f"{m[1]}{m[2]}{m[3]};().{m[3]}=\x01", text)
     return _RUBY_PLAIN_WRITE.sub(plain, text)
 
 
@@ -562,7 +702,8 @@ _PERL_BUILTIN = (
 # upper-case file handle (`print OUT $x`) also opens an argument list.
 _PERL_ARG = (
     rf"(?:[$@\\\"']|%[{ID_START}$]|<<[\"'A-Z_~]|{_PERL_NAME}[ \t]*=>|q[qwx]?[{{(\[<]"
-    r"|\{[^{}\n]{0,200}\}[ \t]*[@$(,]|[A-Z][A-Z0-9_]*[ \t]+[$\"'@]"
+    # #10128: the block may hold one level of hash subscripts, `first { $seen{$_} } @l`.
+    r"|\{(?:[^{}\n]|\{[^{}\n]{0,100}\}){0,200}\}[ \t]*[@$(,]|[A-Z][A-Z0-9_]*[ \t]+[$\"'@]"
     # #6433: `open FH, ...` (a bareword handle then a comma) and `open my $fh, ...`.
     r"|[A-Z][A-Z0-9_]*[ \t]*,|my[ \t]+[$@%]"
     # #6433 slice 5: a digit-first argument, `plan 4;`, `skip 3, 'why';`, `fetch -1;`.
@@ -575,7 +716,8 @@ _PERL_NOT_CALL = rf"(?:map|grep|sort)(?![{ID_CONTINUE}])"
 # `y(a)(b)`, `"-" x ($n - 1)`. Operators, never calls (the `->` form is a method and stays).
 _PERL_OP_WORD = rf"(?:m|s|tr|y|x)(?![{ID_CONTINUE}])"
 CALLS_OUT_PERL = re.compile(
-    r"(?:(?<=->)(?:SUPER::)?"
+    # #10128: a qualified method, `->SUPER::new`, `->UNIVERSAL::can`, calls its last segment.
+    rf"(?:(?<=->)(?:{_PERL_NAME}::){{0,6}}"
     rf"|(?<![$@%{ID_CONTINUE}>-])(?!{_PERL_OP_WORD})(?={_PERL_NAME}[ \t]*\()"
     rf"|(?<![$@%&{ID_CONTINUE}>:-])(?={_PERL_BUILTIN})"
     rf"|(?<![$@%&{ID_CONTINUE}>:-])(?=(?:print|printf|say)(?![{ID_CONTINUE}])[ \t]+(?:[A-Z][A-Z0-9_]*|\{{[^{{}}\n]{{0,100}}\}})[ \t]+[a-z0-9$\"'@])"
@@ -586,7 +728,8 @@ CALLS_OUT_PERL = re.compile(
     rf"|(?:^[ \t]*|(?<==[ \t])|(?<=\()|(?<=\[)|(?<=!)|(?<=,[ \t])|(?<=&&[ \t])|(?<=\|\|[ \t])|(?<=return[ \t])"
     # #6433: after a block opener, a statement end, `?`, `.`, a file handle or a `{$fh}` block.
     r"|(?<=[{;?.][ \t])|(?<=[A-Z]{2}[ \t])|(?<=\}[ \t])"
-    rf"|(?<![$@%&{ID_CONTINUE}>:-])(?:or|and|xor|not)[ \t]+)"
+    # #10128: a statement modifier or condition opens one too, `return 1 if blessed $x;`.
+    rf"|(?<![$@%&{ID_CONTINUE}>:-])(?:or|and|xor|not|if|unless|while|until|elsif)[ \t]+)"
     rf"(?!{_PERL_KEYWORD})(?!{_PERL_NOT_CALL})(?={_PERL_NAME}[ \t]+{_PERL_ARG}))"
     rf"({_PERL_NAME})",
     re.M,
@@ -799,6 +942,39 @@ CALLS_OUT_FSHARP = re.compile(
     re.M,
 )
 
+# #10702: OCaml applies a function by juxtaposition (`f x`, `M.f ~l:x`), through `|>` and through `@@`. A callee is a
+# lowercase value name behind an optional module path (a capitalised name is a constructor: `Some x`); group 1 is its
+# last segment, so detector.py treats it like CALLS_OUT_C_STYLE. A head is where an expression starts: the line, `=`,
+# `(`, `[`, `;`, `,`, `->`, `<-`, `@@`, or a keyword that opens one. Every repetition is bounded.
+_ML_KEYWORDS = (
+    "and|as|assert|begin|class|constraint|do|done|downto|else|end|exception|external|for|fun|function|functor|if"
+    "|in|include|inherit|initializer|lazy|let|match|method|module|mutable|new|nonrec|object|of|open|or|private|rec"
+    "|sig|struct|then|to|try|type|val|virtual|when|while|with|mod|land|lor|lxor|lsl|lsr|asr"
+)
+_ML_NAME = rf"(?!(?:{_ML_KEYWORDS})(?![{ID_CONTINUE}']))(?!_(?![{ID_CONTINUE}']))[{SMALL}][{ID_CONTINUE}']{{0,127}}"
+_ML_QUAL = rf"(?:[{CAPITAL}][{ID_CONTINUE}']{{0,127}}\.){{0,8}}"
+_ML_END = rf"(?![{ID_CONTINUE}'.])"
+_ML_OP = r"!$%&*+\-./<=>?@^|~:"
+_ML_PIPE = rf"(?<![{_ML_OP}])\|>(?![{_ML_OP}])[ \t]*"
+_ML_HEAD = (
+    r"(?:(?:^|(?<=[(\[;,])|(?<=->)|(?<=<-)|(?<=@@)|(?<=(?<![<>!])=))[ \t]*"
+    r"|(?:(?<=\bin)|(?<=\bthen)|(?<=\belse)|(?<=\bbegin)|(?<=\bdo))[ \t]+)"
+)
+_ML_NOT_ARG = (
+    r"(?!(?:with|then|else|in|do|done|to|downto|and|or|of|as|mod|land|lor|lxor|lsl|lsr|asr|when|end|if|match|let"
+    r"|fun|function|try)(?![\w']))"
+)
+_ML_ARGUMENT = rf"""{_ML_NOT_ARG}(?:[{ID_CONTINUE}"'(~?`{{]|\[(?![@%])|!(?!=))"""
+# A type (`int list`) after `=` or `->` looks like an application.
+_ML_NOT_TYPE = rf"(?![{ID_CONTINUE}']+[ \t]+(?:list|option|array|ref|seq|lazy_t)(?![{ID_CONTINUE}'.]))"
+CALLS_OUT_OCAML = re.compile(
+    rf"(?=(?:{_ML_PIPE}|{_ML_HEAD})?{_ML_QUAL}({_ML_NAME}))"
+    rf"(?:{_ML_PIPE}{_ML_QUAL}{_ML_NAME}{_ML_END}"
+    rf"|{_ML_HEAD}{_ML_QUAL}{_ML_NOT_TYPE}{_ML_NAME}{_ML_END}[ \t]*@@(?![{_ML_OP}])"
+    rf"|{_ML_HEAD}{_ML_QUAL}{_ML_NOT_TYPE}{_ML_NAME}{_ML_END}[ \t]+(?={_ML_ARGUMENT}))",
+    re.M,
+)
+
 # The invocation patterns detector.py treats as the C-style family: group 1 is
 # the callee, the receiver chain before it is its qualifier (#3329), and a
 # capture on a nested `func_start` header is a declaration (#3360).
@@ -821,6 +997,7 @@ QUALIFIED_CALLS_OUT_PATTERNS = (
     CALLS_OUT_PYTHON,
     CALLS_OUT_LUA,
     CALLS_OUT_FSHARP,
+    CALLS_OUT_OCAML,
 )
 
 # Unsupported / AST-Required (Shell, Markup, Data, Config)
@@ -957,3 +1134,8 @@ def _c_macro_func_start(name_open: str) -> str:
 # the same shape without a group, for a rule whose generic branch would otherwise name the macro itself (C++).
 C_MACRO_FUNC_START_SOURCE = _c_macro_func_start("(")
 C_MACRO_FUNC_START_GUARD = _c_macro_func_start("(?:")
+
+# Rust raw string r"..." / r#"..."# / br"..." / cr#"..."# (any hash count): no escapes, so a `"` or `\` inside is text
+# and a `//` or `{` inside is not code. Try it before the plain string alternative, or the wrong quotes pair up and the
+# braces inside leak into the slicer (#10128, #10791). Shared by the Prism and the detector's two literal shields.
+RUST_RAW_STRING_PATTERN = r'(?<![\w#])[bc]?r(?P<hashes>#*)"(?:(?!"(?P=hashes))(?s:.)){0,100000}"(?P=hashes)'

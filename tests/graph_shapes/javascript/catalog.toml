@@ -2038,3 +2038,335 @@ expect = []
 [case.files]
 "app.js" = "const s = \"new Worker(new URL('./worker', import.meta.url))\";\n"
 "worker.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-063"
+kind = "import"
+title = "importScripts with several arguments"
+shape = "call:name"
+status = "supported"
+expect = ["app.js -> worker.js", "app.js -> other.js"]
+[case.files]
+"app.js" = "importScripts('./worker', \"./other\");\n"
+"worker.js" = "export function run() {\n  return 1;\n}\n"
+"other.js" = "export function other() {\n  return 2;\n}\n"
+
+[[case]]
+id = "IMP-JS-064"
+kind = "import"
+title = "createRequire(...)('./x') called immediately"
+shape = "call:other"
+status = "supported"
+expect = ["app.js -> worker.js"]
+[case.files]
+"app.js" = "const x = createRequire(import.meta.url)('./worker');\n"
+"worker.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-065"
+kind = "import"
+title = "createRequire(...) call inside a string"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const s = \"createRequire(u)('./worker')\";\n"
+"worker.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-070"
+kind = "import"
+title = "jest.requireActual in a test"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.js -> m.js"]
+[case.files]
+"app.js" = "jest.requireActual('./m');\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-071"
+kind = "import"
+title = "jest.requireMock"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.js -> m.js"]
+[case.files]
+"app.js" = "const m = jest.requireMock(\"./m\");\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-072"
+kind = "import"
+title = "vi.importActual, awaited"
+shape = "call:attribute+await"
+status = "supported"
+expect = ["app.js -> m.js"]
+[case.files]
+"app.js" = "const m = await vi.importActual('./m');\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-073"
+kind = "import"
+title = "vi.importMock with a comment before the specifier"
+shape = "call:attribute+await"
+status = "supported"
+expect = ["app.js -> m.js"]
+[case.files]
+"app.js" = "await vi.importMock(/* why */ './m');\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-074"
+kind = "import"
+title = "jest.mock only names the path"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "jest.mock('./m');\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-075"
+kind = "import"
+title = "user member jest.requireActual"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "helpers.jest.requireActual('./m');\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-076"
+kind = "import"
+title = "jest.requireActual inside a string"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const s = \"jest.requireActual('./m')\";\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-077"
+kind = "import"
+title = "import.meta.resolve names a path"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const u = import.meta.resolve('./m');\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-078"
+kind = "import"
+title = "import.meta.glob is a pattern"
+shape = "call:expression-attribute"
+status = "out-of-contract"
+why = "a glob names a set of files the engine does not expand for JS / TS: a sibling gap of #10124, no edge is drawn"
+expect = ["app.js -> m.js"]
+observed = []
+[case.files]
+"app.js" = "const all = import.meta.glob('./m*.js');\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-079"
+kind = "import"
+title = "require.context is a pattern"
+shape = "call:attribute"
+status = "out-of-contract"
+why = "a directory pattern, not a file: a sibling gap of #10124, no edge is drawn"
+expect = ["app.js -> m.js"]
+observed = []
+[case.files]
+"app.js" = "const all = require.context('./dir', true);\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-080"
+kind = "import"
+title = "JSDoc import type in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "/** @type {import('./m').T} */\nlet z;\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-081"
+kind = "import"
+title = "package.json imports alias"
+shape = "import:static+named+package"
+status = "supported"
+expect = ["app.js -> src/helpers/u.js"]
+[case.files]
+"app.js" = "import { run } from '#utils';\n"
+"package.json" = "{\"imports\": {\"#utils\": \"./src/helpers/u.js\"}}\n"
+"src/helpers/u.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-082"
+kind = "import"
+title = "package.json imports pattern"
+shape = "import:static+named+package"
+status = "supported"
+expect = ["app.js -> src/lib/a.js"]
+[case.files]
+"app.js" = "import { run } from '#in/a';\n"
+"package.json" = "{\"imports\": {\"#in/*\": \"./src/lib/*.js\"}}\n"
+"src/lib/a.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-083"
+kind = "import"
+title = "imports alias of another package is not a local file"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import pad from '#pad';\n"
+"package.json" = "{\"imports\": {\"#pad\": \"left-pad\"}}\n"
+"pad.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-084"
+kind = "import"
+title = "spaced member named require is not a load"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "loader . require('./u');\n"
+"u.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-085"
+kind = "import"
+title = "wrapped member named require is not a load"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "loader.\n  require('./u');\n"
+"u.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-086"
+kind = "import"
+title = "module.require wrapped before the dot"
+shape = "import:require+relative"
+status = "supported"
+expect = ["app.js -> u.js", "app.js -> v.js"]
+[case.files]
+"app.js" = "const v = require('./v');\nconst u = module\n  .require('./u');\n"
+"u.js" = "export function run() {\n  return 1;\n}\n"
+"v.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-087"
+kind = "import"
+title = "package.json imports target in the build output"
+shape = "import:static+named+package"
+status = "supported"
+expect = ["app.js -> src/u.js"]
+[case.files]
+"app.js" = "import { run } from '#api';\n"
+"package.json" = "{\"imports\": {\"#api\": \"./dist/u.js\"}}\n"
+"tsconfig.json" = "{\"compilerOptions\": {\"outDir\": \"dist\", \"rootDir\": \"src\"}}\n"
+"src/u.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-123"
+kind = "call"
+title = "namespace class static method inside a callback"
+shape = "call:dotted-attribute+in-callback"
+status = "supported"
+expect = ["app.js:main -> helpers.js:make"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return x.map(() => h.Client.make());\n}\n"
+"helpers.js" = "export class Client {\n  static make() {\n    return 1;\n  }\n}\n"
+
+[[case]]
+id = "CALL-JS-124"
+kind = "call"
+title = "bare call with arguments over several lines"
+shape = "call:name+multiline"
+status = "supported"
+expect = ["app.js:main -> helpers.js:fetchRows"]
+[case.files]
+"app.js" = "import { fetchRows } from './helpers';\nexport function main(x) {\n  return fetchRows(\n    0,\n    1,\n  );\n}\n"
+"helpers.js" = "export function fetchRows(a, b) {\n  return [];\n}\n"
+
+[[case]]
+id = "CALL-JS-125"
+kind = "call"
+title = "awaited module function in a callback, a function passed by name"
+shape = "call:attribute+await+in-callback+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:fetchRows"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nimport { format } from './format';\nexport function main(x) {\n  return x.map(async (row) => await h.fetchRows(row, format));\n}\n"
+"helpers.js" = "export function fetchRows(a, b) {\n  return [];\n}\n"
+"format.js" = "export function format(row) {\n  return row;\n}\n"
+
+[[case]]
+id = "CALL-JS-126"
+kind = "call"
+title = "module function with arguments over several lines"
+shape = "call:attribute+multiline"
+status = "supported"
+expect = ["app.js:main -> helpers.js:fetchRows"]
+[case.files]
+"app.js" = "import * as h from './helpers';\nexport function main(x) {\n  return h.fetchRows(\n    0,\n    1,\n  );\n}\n"
+"helpers.js" = "export function fetchRows(a, b) {\n  return [];\n}\n"
+
+[[case]]
+id = "CALL-JS-127"
+kind = "call"
+title = "awaited bare call over several lines in a callback"
+shape = "call:name+await+in-callback+multiline"
+status = "supported"
+expect = ["app.js:main -> helpers.js:fetchRows"]
+[case.files]
+"app.js" = "import { fetchRows } from './helpers';\nexport function main(x) {\n  return x.map(async () => await fetchRows(\n    1,\n    2,\n  ));\n}\n"
+"helpers.js" = "export function fetchRows(a, b) {\n  return [];\n}\n"
+
+[[case]]
+id = "CALL-JS-128"
+kind = "call"
+title = "a callee with no name, a function passed by name"
+shape = "call:other+name-argument"
+status = "supported"
+expect = ["app.js:main -> helpers.js:pick"]
+[case.files]
+"app.js" = "import { handlers, pick } from './helpers';\nimport { format } from './format';\nexport function main(x) {\n  return handlers[pick(x)](format);\n}\n"
+"helpers.js" = "export function load(a) {\n  return a;\n}\nexport function pick(a) {\n  return 'a';\n}\nexport const handlers = { a: load };\n"
+"format.js" = "export function format(row) {\n  return row;\n}\n"
+
+[[case]]
+id = "IMP-JS-088"
+kind = "import"
+title = "require of a builtin package beside a file of the same name"
+shape = "import:require+package"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const fs = require('fs');\n"
+"fs.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-089"
+kind = "import"
+title = "default import from a parent directory"
+shape = "import:static+default+parent"
+status = "supported"
+expect = ["src/app.js -> u.js"]
+[case.files]
+"src/app.js" = "import u from '../u';\n"
+"u.js" = "export default function run() {\n  return 1;\n}\n"

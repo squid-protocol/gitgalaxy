@@ -453,6 +453,51 @@
       "why": "DELETE of ZC01KEY, by name, answers IOERR (NOHANDLE, not looked at): the key record stays"
     },
     {
+      "name": "fault-web-open-ioerr",
+      "commarea": {
+        "CA-TYPE": "SDR",
+        "CA-URI-FIELD-01": "/resources"
+      },
+      "faults": [
+        {
+          "cmd": "WEB-OPEN",
+          "resp": "IOERR"
+        }
+      ],
+      "why": "#9630 (X35): 7100's WEB OPEN to the other region (type AS) answers IOERR RESP2 42, the socket error IBM lists: no session, so 2000-REPLICATE's two later EIBRESP tests are false and no WEB CONVERSE or WEB CLOSE is issued; a port that lost the open's EIBRESP would converse on a session never opened"
+    },
+    {
+      "name": "fault-web-open-notfnd-active-active",
+      "commarea": {
+        "CA-TYPE": "SDR",
+        "CA-URI-FIELD-01": "/resources"
+      },
+      "doctemplates": {
+        "ZC01DC": "type: AA\r%http://zecs-b.example.com:8080\r%"
+      },
+      "faults": [
+        {
+          "cmd": "WEB-OPEN",
+          "resp": "NOTFND"
+        }
+      ],
+      "why": "#9630 (X35): type AA, and the other region's host is not resolved (NOTFND RESP2 20, IBM's): the open fails, nothing is conversed or closed"
+    },
+    {
+      "name": "fault-web-send-ioerr-adr",
+      "commarea": {
+        "CA-TYPE": "ADR",
+        "CA-URI-FIELD-01": "/resources"
+      },
+      "faults": [
+        {
+          "cmd": "WEB-SEND",
+          "resp": "IOERR"
+        }
+      ],
+      "why": "#9630 (X37): 1000's WEB SEND (NOHANDLE) answers IOERR RESP2 42, the socket error IBM lists: nothing is sent, and 2000 still replicates because 7000's DOCUMENT CREATE resets EIBRESP; a port that dropped that store would read the stale IOERR, skip the RETRIEVE and replicate nothing"
+    },
+    {
       "name": "doc-too-long",
       "commarea": {
         "CA-TYPE": "SDR",
@@ -587,6 +632,55 @@
       "name": "no-commarea",
       "commarea": null,
       "why": "#7954 slice 24: no COMMAREA passed (EIBCALEN 0)"
+    },
+    {
+      "name": "typed-len13",
+      "commarea": {
+        "CA-TYPE": "SDR",
+        "CA-URI-FIELD-01": "/resources"
+      },
+      "commarea_length": 13,
+      "why": "#9630: the caller states EIBCALEN 13, the whole record, on a typed COMMAREA: the task's EIBCALEN is stated (not the typed default), the exact-length guard (calen < 13) is not taken, and the program runs the 13-byte record whole; a port that lost EIBCALEN would give the program a zero-length area"
+    },
+    {
+      "name": "dto-raw-long-type",
+      "commarea": {
+        "CA-TYPE": "SDR",
+        "CA-URI-FIELD-01": "/resources"
+      },
+      "dto_entry": true,
+      "dto_raw": {
+        "CA-TYPE": "SDRXYZ"
+      },
+      "why": "#9630: DTO text longer than the record's PICTURE (dto_raw): the COBOL side runs the record cut to its PICTURE; the program never changes the area, so the typed write-back is what puts the DTO back to the area's text, and a port that skips a fill_ setter or the write-back leaves the uncut text"
+    },
+    {
+      "name": "dto-raw-long-uri",
+      "commarea": {
+        "CA-TYPE": "SDR",
+        "CA-URI-FIELD-01": "/resources"
+      },
+      "dto_entry": true,
+      "dto_raw": {
+        "CA-URI-FIELD-01": "/resources-and-more"
+      },
+      "why": "#9630: DTO URI longer than the record's PICTURE (dto_raw): the COBOL side runs the record cut to its PICTURE; the program never changes the area, so the typed write-back is what puts the DTO back to the area's text, and a port that skips a fill_ setter or the write-back leaves the uncut text"
+    },
+    {
+      "name": "entry-only-sdr",
+      "aid": "DFHENTER",
+      "commarea": null,
+      "commarea_hex": "5344522f7265736f7572636573",
+      "entry_only": true,
+      "why": "the byte[] COMMAREA entry alone, no link area: the generated entry copy is what fills DFHCOMMAREA"
+    },
+    {
+      "name": "entry-only-adr-long",
+      "aid": "DFHENTER",
+      "commarea": null,
+      "commarea_hex": "4144522f7265736f75726365735441494c",
+      "entry_only": true,
+      "why": "a 17-byte byte[] entry: the copy bound and EIBCALEN beyond the 13-byte record"
     }
   ],
   "notes": "zECS's expiration clean-up task for one instance (ZECS003, started by the ZX## transaction, here ZC01: EIBTRNID(3:2) names the instance's files ZC01FILE and ZC01KEY, its URIMAP ZC01R and its document template ZC01DC). Its COMMAREA is CA-TYPE ('ADR' or 'SDR') and CA-URI-FIELD-01 ('/resources' or '/replicate'). The region's facts are stated on both sides: the document template ZC01DC as the document holds it (\"doctemplates\", oracle_assumptions.md X33, APPENDCRLF applied: 'type: <AA|AS|A1>' CR LF, the other region's URL, CR LF; zECS's own template is ZC##DC.txt), the URIMAP definitions (\"urimaps\", X32), the other region's HTTP server (\"http_peers\", X35) and the inbound request the WEB SEND answers (\"http_request\", X37). The files ZC01FILE / ZC01KEY are named by the program at run time and defined by zECS's IDCAMS jobs (ZECSFILE.idcams, ZECSKEY.idcams) with install placeholders in their names: \"install_symbols\" states the instance (ID 01) and each dataset's \"runtime_file\" states its IDCAMS key and record size (the seed files are written for this case: zcempty.bin, zcfile-expired.bin, zcfile-fresh.bin, zckey.bin hold fixed 32700- / 512-byte records, ZF-ABS counted from the case's clock). The twelve first scenarios browse an empty ZC01FILE (READ GTEQ NOTFND); three more state records, so 3100-DELETE (DELETE GENERIC of ZC01FILE, DELETE of ZC01KEY) runs. Not reached (refused by name): a template with no URL (type A1: WEB PARSE with URLLENGTH 0, X36, IBM leaves the condition open). EIBFN is not read on a path a scenario takes (the FILE-ERROR text only names it). Derived from zECS (github.com/walmartlabs/zECS, Apache-2.0): LICENSE here is the corpus's own, NOTICE names the source and what was derived.",

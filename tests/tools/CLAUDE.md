@@ -68,7 +68,7 @@ document their commands in the module docstring: read the first 20 lines before 
 tests/tools/box/heavy-run.sh python tests/tools/pr_gates.py --fast       # lint, audits, gen-docs, derived (no goldens)
 tests/tools/box/heavy-run.sh python tests/tools/pr_gates.py --ratchets   # every ratchet, with the update command per failure
 tests/tools/box/golden-lock.sh python tests/tools/crucible_check.py --update --yes   # golden bless, after a real-scan proof
-python -m pytest -q tests/tools/test_<tool>.py                            # one tool's tests; all of tests/tools is ~2 min
+python -m pytest -q tests/tools/test_<tool>.py                            # one tool's tests; all of tests/tools is ~22 min (bg-job)
 python tests/tools/box/box_status.py                                      # can the box take a heavy run now?
 ```
 
@@ -92,6 +92,16 @@ Use the project venv's python (`$PY` in `.claude/agents/gitgalaxy-pr-worker.md`)
 - Untested, read from the `suite_select_plan.py` docstring: a scan run in a child process may not show in the per-test
   coverage map, so a change to an engine module outside `core` / `standards` may not select a gate that scans that way
   (#9954).
+- keyword-rosetta: its `tools/rebless.py` refuses the javascript and java manifests (no round-trip), so edit those two as
+  text. `rosetta_audit.py` takes `--corpus` and has no `--ci`; run `verify_language.py` without `--report` to see only
+  mismatches (keyword-rosetta#193).
+- `redos_recheck.py --all` runs out of its time budget before most patterns: to compare verdicts, call `judge()` on just
+  the subset (#10558).
+- `port_blockers.json` takes one entry per issue (`test_port_blockers.py`): extend the existing summary (#10749).
+- `graph_shape_coverage.py mine --lang X` replaces the file-wide `about` block of `docs/graph_shapes/pool_counts.json` with
+  that run's local roots: mine with `--out <scratch>` and copy only that language's entry (#10750, #10761).
+- A workflow Main Watch subscribes to may not use a `workflow_run` trigger (`test_main_watch.py`); use a schedule (#10800).
+- A history study on a shallow clone silently loses changes (boundary commits look parentless): use full clones (#10865).
 
 ## Deeper docs
 

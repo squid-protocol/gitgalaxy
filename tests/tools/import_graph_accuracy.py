@@ -89,7 +89,8 @@ RESOLUTION RULES (the language's, never the engine's)
   ruby        require_relative exact; require under a load-path root (a lib/, test/
               or spec/ directory, or the repo root). `Kernel.require` / `Kernel.load`
               and `autoload`'s second argument count the same way (`load` only for a
-              path with its `.rb`). A path built from the file's own directory
+              path with its `.rb`). A one-argument `autoload :C` under `extend
+              ActiveSupport::Autoload` names the underscored namespace path. A path built from the file's own directory
               (`__dir__`, `__FILE__`: File.join, File.expand_path, `+`, `#{}`) with
               one literal is exact.
   rust        `mod a;` -> a.rs or a/mod.rs beside a mod.rs or crate root (lib/main/
@@ -104,7 +105,8 @@ RESOLUTION RULES (the language's, never the engine's)
               what that module's own `use`s of the name and globs mean (re-exports,
               two hops). `extern crate x` -> x's lib root. A `[[bin]] path` is a crate
               root like src/main.rs (ripgrep's crates/core/main.rs).
-  perl        `use A::B` / `require A::B` -> a file ending in A/B.pm.
+  perl        `use A::B` / `require A::B` -> a file ending in A/B.pm; below a lib/ (or perl5/) directory a
+              file's path is its module name, so the exact one wins and `use B` names no lib/A/B.pm.
   objective-c the C rule (`#import` is `#include` once); `@import Module;` is a
               framework module, external. `<Fw/X.h>` with no such path in the repo, where Fw is a
               framework the repo builds (a `Fw.xcodeproj`, a `Fw.podspec`, a podspec's
@@ -730,13 +732,89 @@ def _declared_export(pkg: dict, pkg_dir: str, tail: str, group: Group) -> set[st
             if key.endswith("*") and sub.startswith(key[:-1]) and "*" not in key[:-1]:
                 leaves = [t.replace("*", sub[len(key) - 1 :]) for t in _exports_leaves(value)]
                 break
+    return _declared_targets(leaves, pkg_dir, group)
+
+
+def _declared_targets(leaves: list[str], pkg_dir: str, group: Group) -> set[str] | None:
+    """The scanned file of the first package.json target that names one: the file itself, its TypeScript source, or the
+    source a build output is emitted from (`outDir` -> `rootDir`)."""
     for target in leaves:
         base = posixpath.normpath(posixpath.join(pkg_dir, target))
-        stem, ext = posixpath.splitext(base)
-        found = {c for c in [base, *(stem + e for e in (".ts", ".tsx", ".mts", ".cts"))] if c in group.files}
-        if found:
-            return found
+        for path in (base, _built_source(base, pkg_dir, group)):
+            if path is None:
+                continue
+            stem = posixpath.splitext(path)[0]
+            found = {c for c in [path, *(stem + e for e in (".ts", ".tsx", ".mts", ".cts"))] if c in group.files}
+            if found:
+                return found
     return None
+
+
+def _build_dirs(cfg: str, group: Group, depth: int = 0) -> dict[str, str]:
+    """`outDir` / `rootDir` of one tsconfig as group-relative directories, inherited through relative `extends`."""
+    try:
+        data = _json_with_comments(read_source(group.root / cfg).text) if group.root is not None else None  # type: ignore[operator]
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    cfg_dir = posixpath.dirname(cfg)
+    out: dict[str, str] = {}
+    parent = data.get("extends")
+    if depth < 4 and isinstance(parent, str) and parent.startswith("."):
+        name = parent if parent.endswith(".json") else parent + ".json"
+        out = _build_dirs(posixpath.normpath(posixpath.join(cfg_dir, name)), group, depth + 1)
+    options = data.get("compilerOptions")
+    for key in ("outDir", "rootDir"):
+        value = options.get(key) if isinstance(options, dict) else None
+        if isinstance(value, str):
+            out[key] = posixpath.normpath(posixpath.join(cfg_dir, value))
+    return out
+
+
+def _built_source(path: str, pkg_dir: str, group: Group) -> str | None:
+    """The path under `rootDir` that the package's tsconfig.json emits to `path`, or None."""
+    dirs = _build_dirs(posixpath.join(pkg_dir, "tsconfig.json"), group)
+    out, root = dirs.get("outDir"), dirs.get("rootDir")
+    if out is None or root is None or not path.startswith(out + "/"):
+        return None
+    return posixpath.normpath(posixpath.join(root, path[len(out) + 1 :]))
+
+
+def _subpath_import(spec: str, rel: str, group: Group) -> set[str] | None:
+    """#10124: a `#alias` the nearest package.json's `imports` map declares (an exact key beats a pattern, the longest
+    prefix wins). None when no key matches or no target is a scanned file of the package."""
+    if group.root is None or not spec.startswith("#"):
+        return None
+    here = posixpath.dirname(rel)
+    while True:
+        if (group.root / here / "package.json").is_file():
+            try:
+                pkg = json.loads(read_source(group.root / here / "package.json").text)
+            except (OSError, ValueError):
+                return None
+            break
+        if not here:
+            return None
+        here = posixpath.dirname(here)
+    imports = pkg.get("imports") if isinstance(pkg, dict) else None
+    if not isinstance(imports, dict):
+        return None
+    leaves = _exports_leaves(imports[spec]) if spec in imports and "*" not in spec else []
+    if not leaves:
+        best = -1
+        for key, value in imports.items():
+            head, star, tail = key.partition("*")
+            if (
+                star
+                and len(head) > best
+                and len(spec) >= len(head) + len(tail)
+                and spec.startswith(head)
+                and spec.endswith(tail)
+            ):
+                best, capture = len(head), spec[len(head) : len(spec) - len(tail)]
+                leaves = [t.replace("*", capture) for t in _exports_leaves(value)]
+    return _declared_targets([t for t in leaves if t.startswith("./")], here, group)
 
 
 def _workspace_sibling(spec: str, group: Group) -> set[str] | None:
@@ -893,6 +971,7 @@ def js_imports(lang: str) -> Callable[[bytes, str, Group], list[set[str]]]:
         if not spec.startswith(("./", "../")):
             return (
                 _tsconfig_alias(spec, rel, group)
+                or _subpath_import(spec, rel, group)
                 or _self_reference(spec, rel, group)
                 or _workspace_sibling(spec, group)
             )  # else not scored
@@ -1038,13 +1117,9 @@ def php_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
 def zig_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
     for n in _walk(_ts_tree("zig", src)):
-        if n.type == "BUILTINIDENTIFIER" and _text(n, src) == "@import" and n.parent is not None:
-            args = next((c for c in n.parent.children if c.type == "FnCallArguments"), None)
-            s = (
-                next((c for c in _walk(args) if c.type in ("STRINGLITERALSINGLE", "STRINGLITERAL")), None)
-                if args
-                else None
-            )
+        if n.type == "builtin_identifier" and _text(n, src) == "@import" and n.parent is not None:
+            args = next((c for c in n.parent.children if c.type == "arguments"), None)
+            s = next((c for c in _walk(args) if c.type == "string"), None) if args else None
             spec = _string_value(s, src) if s is not None else None
             if spec and spec.endswith((".zig", ".zon")):
                 out.append(group.exact(posixpath.join(posixpath.dirname(rel), spec)))
@@ -1067,7 +1142,7 @@ def _ruby_literal(node: Any, src: bytes) -> str | None:
 
 
 def _ruby_own_dir_path(node: Any, src: bytes) -> str | None:
-    """The path, relative to the file's own directory, an expression builds from it and ONE literal."""
+    """The path, relative to the file's own directory, an expression builds from it and literals."""
 
     def own_dir(part: Any) -> bool:
         return part is not None and "".join(_text(part, src).split()) in _RUBY_OWN_DIR
@@ -1091,11 +1166,23 @@ def _ruby_own_dir_path(node: Any, src: bytes) -> str | None:
     if receiver is None or method is None or arguments is None or _text(receiver, src) not in ("File", "::File"):
         return None
     given = arguments.named_children
+    if _text(method, src) == "join":  # #10123: any number of literals after the own directory
+        if len(given) >= 2 and own_dir(given[0]):
+            rest = given[1:]
+        elif len(given) >= 3 and _text(given[0], src) == "__FILE__" and _ruby_literal(given[1], src) in ("..", "../"):
+            rest = given[2:]
+        else:
+            return None
+        parts = [_ruby_literal(p, src) for p in rest]
+        if not all(parts):
+            return None
+        joined = posixpath.normpath("/".join(p.strip("/") for p in parts if p and p.strip("/")) or ".")
+        return None if joined in (".", "..") or joined.endswith("/..") else joined
+    if _text(method, src) == "expand_path" and given and given[0].type == "call":  # expand_path(File.join(..))
+        inner = given[0].child_by_field_name("method")
+        return _ruby_own_dir_path(given[0], src) if inner is not None and _text(inner, src) == "join" else None
     if len(given) != 2:
         return None
-    if _text(method, src) == "join" and own_dir(given[0]):
-        part = _ruby_literal(given[1], src)
-        return part.removeprefix("/") if part else None
     if _text(method, src) == "expand_path":
         part = _ruby_literal(given[0], src)
         if part and own_dir(given[1]):
@@ -1105,8 +1192,64 @@ def _ruby_own_dir_path(node: Any, src: bytes) -> str | None:
     return None
 
 
+_RUBY_AUTOLOAD_MODULES = ("ActiveSupport::Autoload", "ActiveSupport::Dependencies::Autoload")
+
+
+def _ruby_scope(node: Any, src: bytes) -> tuple[str, dict[str, str | None]] | None:
+    """(qualified namespace, innermost literal of each `autoload_under` / `autoload_at` block inside it) around
+    `node`; None at top level and where `self` is another object."""
+    names: list[str] = []
+    blocks: dict[str, str | None] = {}
+    rooted = False
+    while node.parent is not None:
+        node = node.parent
+        if node.type in ("module", "class") and not rooted:
+            name = _text(node.child_by_field_name("name"), src)
+            names.insert(0, name.removeprefix("::"))
+            rooted = name.startswith("::")
+        elif node.type == "singleton_class":
+            return None
+        elif node.type == "call" and node.child_by_field_name("block") is not None:
+            method = _text(node.child_by_field_name("method"), src)
+            if method.endswith(("_eval", "_exec")) or method == "new":
+                return None
+            if method in ("autoload_under", "autoload_at") and not names:
+                given = node.child_by_field_name("arguments")
+                value = _ruby_literal(given.named_children[0], src) if given and given.named_children else None
+                blocks.setdefault(method, value)
+    return ("::".join(names), blocks) if names else None
+
+
+def _ruby_underscore(name: str) -> str:
+    """ActiveSupport's `underscore`, without its configured acronyms."""
+    name = name.replace("::", "/").replace("-", "_")
+    return re.sub(r"(?<=[A-Z])(?=[A-Z][a-z])|(?<=[a-z0-9])(?=[A-Z])", "_", name).lower()
+
+
+def _ruby_autoload_path(call: Any, given: Any, src: bytes, extended: set[str]) -> str | None:
+    """The path a one-argument `autoload` requires under `extend ActiveSupport::Autoload`, else None."""
+    receiver = call.child_by_field_name("receiver")
+    scope = _ruby_scope(call, src)
+    if scope is None or scope[0] not in extended or (receiver is not None and _text(receiver, src) != "self"):
+        return None
+    namespace, blocks = scope
+    constant = given.type == "simple_symbol" and _text(given, src)[1:] or _ruby_literal(given, src)
+    if not constant or not constant[0].isupper() or None in blocks.values():
+        return None
+    if "autoload_at" in blocks:
+        return blocks["autoload_at"]
+    parts = [namespace, blocks.get("autoload_under"), constant]
+    return _ruby_underscore("::".join(p for p in parts if p))
+
+
+def _ruby_load_path(group: Group, spec: str) -> set[str]:
+    """The load path: a lib/ (or test/, spec/) directory, or the repo root."""
+    return {f for f in group.suffix(spec) if _RUBY_LOAD_ROOT.fullmatch(f[: -len(spec)].rstrip("/"))}
+
+
 def ruby_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
+    extended: set[str] = set()  # namespaces that did `extend ActiveSupport::Autoload` so far
     for n in _walk(_ts_tree("ruby", src)):
         if n.type != "call":
             continue
@@ -1115,6 +1258,20 @@ def ruby_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             continue
         fn = _text(method, src)
         receiver = n.child_by_field_name("receiver")
+        if fn == "extend" and receiver is None:
+            scope = _ruby_scope(n, src)
+            modules = {_text(a, src).removeprefix("::") for a in arguments.named_children}
+            if scope and (
+                modules.intersection(_RUBY_AUTOLOAD_MODULES)
+                or ("Autoload" in modules and scope[0].split("::")[0] == "ActiveSupport")
+            ):
+                extended.add(scope[0])
+            continue
+        if fn == "autoload" and len(arguments.named_children) == 1:
+            path = _ruby_autoload_path(n, arguments.named_children[0], src, extended)
+            if path and not path.startswith("/"):
+                out.append(_ruby_load_path(group, path if path.endswith(".rb") else path + ".rb"))
+            continue
         if fn == "autoload":  # Module#autoload(const, path): any receiver
             index = 1
         elif fn in ("require", "require_relative", "load"):
@@ -1136,8 +1293,8 @@ def ruby_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             spec += ".rb"
         if own is not None or fn == "require_relative":
             out.append(group.exact(posixpath.normpath(posixpath.join(posixpath.dirname(rel), spec))))
-        else:  # the load path: a lib/ (or test/, spec/) directory, or the repo root
-            out.append({f for f in group.suffix(spec) if _RUBY_LOAD_ROOT.fullmatch(f[: -len(spec)].rstrip("/"))})
+        else:
+            out.append(_ruby_load_path(group, spec))
     return out
 
 
@@ -1339,14 +1496,14 @@ def _rust_items(rel: str, group: Group, src: bytes | None = None) -> dict[str, A
     stack: list[tuple[Any, list[str]]] = [(_ts_tree("rust", src), [])]
     while stack:
         node, inline = stack.pop()
-        attr_path = None
         for c in node.children:
-            if c.type == "attribute_item":
-                a = next((x for x in c.named_children if x.type == "attribute"), None)
+            # #10791: grammar 1.28 holds an item's attributes in its own `attributes` child.
+            attr_path = None
+            for deco in (x for y in c.children if y.type == "attributes" for x in y.named_children):
+                a = next((x for x in deco.named_children if x.type == "attribute"), None)
                 if a is not None and a.children and _text(a.children[0], src) == "path":
                     lit = next((x for x in a.children if x.type == "string_literal"), None)
                     attr_path = _string_value(lit, src) if lit is not None else None
-                continue
             if c.type == "mod_item":
                 ident = next((x for x in c.children if x.type == "identifier"), None)
                 body = next((x for x in c.children if x.type == "declaration_list"), None)
@@ -1355,7 +1512,7 @@ def _rust_items(rel: str, group: Group, src: bytes | None = None) -> dict[str, A
                 elif ident is not None:
                     out["mods"].append((inline, _text(ident, src), attr_path))
             elif c.type == "use_declaration":
-                arg = [x for x in c.named_children if x.type != "visibility_modifier"]
+                arg = [x for x in c.named_children if x.type not in ("visibility_modifier", "attributes")]
                 for p in _rust_use_paths(arg[0], src) if arg else []:
                     out["uses"].append((inline, p))
             elif c.type == "extern_crate_declaration":
@@ -1364,7 +1521,6 @@ def _rust_items(rel: str, group: Group, src: bytes | None = None) -> dict[str, A
                     out["externs"].append(_text(ident, src))
             elif c.type not in ("line_comment", "block_comment"):
                 stack.append((c, inline))
-            attr_path = None
     return out
 
 
@@ -1447,6 +1603,19 @@ def rust_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     return out
 
 
+def _perl_module(group: Group, module: str) -> set[str]:
+    """The files perl's @INC search can mean by `module` (`A/B.pm`)."""
+    hits = group.suffix(module)
+    # the path below the nearest include root; "" for a file under none, whose layout says nothing
+    below = {
+        h: re.split(r"(?:^|/)(?:lib|perl5)/", h)[-1] if re.search(r"(?:^|/)(?:lib|perl5)/", h) else "" for h in hits
+    }
+    exact = {h for h in hits if below[h] == module}
+    if exact:
+        return exact
+    return hits if "/" in module else {h for h in hits if "/" not in below[h]}
+
+
 def perl_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
     for n in _walk(_ts_tree("perl", src)):
@@ -1454,12 +1623,12 @@ def perl_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             pkg = next((c for c in n.children if c.type == "package"), None)
             name = _text(pkg, src) if pkg is not None else ""
             if name[:1].isupper():  # lower-case names are pragmas (strict, warnings, lib)
-                out.append(group.suffix(name.replace("::", "/") + ".pm"))
+                out.append(_perl_module(group, name.replace("::", "/") + ".pm"))
         elif n.type == "require_expression":
             bare = next((c for c in n.children if c.type == "bareword"), None)
             lit = next((c for c in n.children if c.type == "string_literal"), None)
             if bare is not None:
-                out.append(group.suffix(_text(bare, src).replace("::", "/") + ".pm"))
+                out.append(_perl_module(group, _text(bare, src).replace("::", "/") + ".pm"))
             elif lit is not None and (spec := _string_value(lit, src)):
                 out.append(group.suffix(spec))
     return out

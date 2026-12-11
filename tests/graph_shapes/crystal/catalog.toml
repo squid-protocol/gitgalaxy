@@ -163,7 +163,7 @@ kind = "import"
 title = "include a scoped module"
 shape = "import:include+scoped"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["app.cr -> m.cr"]
 observed = []
 [case.files]
@@ -201,7 +201,7 @@ kind = "import"
 title = "extend a scoped module"
 shape = "import:extend+scoped"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["app.cr -> m.cr"]
 observed = []
 [case.files]
@@ -221,7 +221,7 @@ kind = "import"
 title = "include a scoped module declared by nesting"
 shape = "import:include+scoped"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["app.cr -> m.cr"]
 observed = []
 [case.files]
@@ -688,3 +688,120 @@ def f
   g2
 end
 '''
+
+[[case]]
+id = "CALL-CR-022"
+kind = "call"
+title = "bare name taking a block after a block's closing |x|"
+shape = "call:name+in-block+multiline+no-parens"
+status = "supported"
+expect = ["app.cr:main -> helpers.cr:wrap"]
+[case.files]
+"app.cr" = "require \"./helpers\"\n\ndef main(xs)\n  xs.each do |x| wrap do\n    x\n  end\n  end\nend\n"
+"helpers.cr" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-CR-030"
+kind = "call"
+title = "brace block on a command's argument"
+shape = "call:name+no-parens"
+status = "supported"
+expect = ["app.cr:main -> helpers.cr:wrap"]
+[case.files]
+"app.cr" = "require \"./helpers\"\n\ndef main(xs)\n  puts wrap { 1 }\nend\n"
+"helpers.cr" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-CR-031"
+kind = "call"
+title = "brace block on a later argument, after a comma"
+shape = "call:name+no-parens"
+status = "supported"
+expect = ["app.cr:main -> helpers.cr:wrap"]
+[case.files]
+"app.cr" = "require \"./helpers\"\n\ndef main(xs)\n  puts xs, wrap { 1 }\nend\n"
+"helpers.cr" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-CR-032"
+kind = "call"
+title = "receiver call with the dot ending the line"
+shape = "call:method+multiline+no-parens"
+status = "supported"
+expect = ["app.cr:main -> greeter.cr:hello"]
+[case.files]
+"app.cr" = "require \"./greeter\"\n\ndef main(g)\n  g.\n    hello\nend\n"
+"greeter.cr" = "class Greeter\n  def hello\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-CR-033"
+kind = "call"
+title = "safe-navigation call with the dot ending the line"
+shape = "call:name+multiline"
+status = "supported"
+expect = ["app.cr:main -> greeter.cr:hello"]
+[case.files]
+"app.cr" = "require \"./greeter\"\n\ndef main(g)\n  g&.\n    hello\nend\n"
+"greeter.cr" = "class Greeter\n  def hello\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-CR-034"
+kind = "call"
+title = "block shorthand in parentheses"
+shape = "call:method"
+status = "supported"
+expect = ["app.cr:main -> greeter.cr:hello"]
+[case.files]
+"app.cr" = "require \"./greeter\"\n\ndef main(xs)\n  xs.map(&.hello)\nend\n"
+"greeter.cr" = "class Greeter\n  def hello\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-CR-035"
+kind = "call"
+title = "keyword-named member calls"
+shape = "call:method"
+status = "supported"
+expect = ["app.cr:main -> gate.cr:try", "app.cr:main -> gate.cr:include"]
+[case.files]
+"app.cr" = """
+require "./gate"
+
+def main(g)
+  g.try(1)
+  g&.include(2)
+end
+"""
+"gate.cr" = """
+class Gate
+  def try(x)
+    x
+  end
+
+  def include(x)
+    x
+  end
+end
+"""
+
+[[case]]
+id = "CALL-CR-036"
+kind = "call"
+title = "a bare keyword beside a method of the same name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.cr" = """
+require "./gate"
+
+def main(x)
+  raise(x) if x
+end
+"""
+"gate.cr" = """
+class Gate
+  def raise(x)
+    x
+  end
+end
+"""

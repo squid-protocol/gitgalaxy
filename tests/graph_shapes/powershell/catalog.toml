@@ -137,7 +137,7 @@ kind = "import"
 title = "Dot-sourcing a Join-Path target"
 shape = "import:dot-source+in-try+join-path+quoted"
 status = "gap"
-issue = 10127
+issue = 10716
 observed = []
 expect = ["main.ps1 -> lib.ps1"]
 [case.files]
@@ -160,7 +160,7 @@ kind = "import"
 title = "Import-Module of a Join-Path target"
 shape = "import:import-module+join-path+quoted"
 status = "gap"
-issue = 10127
+issue = 10716
 observed = []
 expect = ["main.ps1 -> lib.psm1"]
 [case.files]
@@ -179,7 +179,7 @@ kind = "import"
 title = "Import-Module -Name"
 shape = "import:import-module+in-if+name+named-parameter"
 status = "gap"
-issue = 10127
+issue = 10715
 observed = []
 expect = ["main.ps1 -> lib.psm1"]
 [case.files]
@@ -253,7 +253,7 @@ kind = "import"
 title = "ipmo, the built-in alias of Import-Module"
 shape = "import:ipmo+script-dir"
 status = "gap"
-issue = 10127
+issue = 10715
 observed = []
 expect = ["main.ps1 -> lib.psm1"]
 [case.files]
@@ -289,7 +289,7 @@ kind = "import"
 title = "#Requires -Modules names a module the script needs"
 shape = "import:requires"
 status = "gap"
-issue = 10127
+issue = 10715
 observed = []
 expect = ["main.ps1 -> lib.psm1"]
 [case.files]
@@ -325,7 +325,7 @@ kind = "import"
 title = "using namespace names a .NET namespace, no file"
 shape = "import:using-namespace+name"
 status = "gap"
-issue = 10127
+issue = 10718
 observed = ["main.ps1 -> Text.psm1"]
 expect = []
 [case.files]
@@ -580,7 +580,7 @@ kind = "call"
 title = "A script-level command"
 shape = "call:verb-noun"
 status = "gap"
-issue = 10127
+issue = 10708
 observed = []
 expect = ["main.ps1:<module> -> main.ps1:Get-Thing"]
 [case.files]
@@ -691,7 +691,7 @@ kind = "call"
 title = "A module-qualified command"
 shape = "call:module-qualified+in-function"
 status = "gap"
-issue = 10127
+issue = 10714
 observed = []
 expect = ["main.ps1:Start-Main -> lib.psm1:Get-Thing"]
 [case.files]
@@ -730,7 +730,7 @@ kind = "call"
 title = "The call operator on a quoted name"
 shape = "call:name+amp+in-function+quoted"
 status = "gap"
-issue = 10127
+issue = 10714
 observed = []
 expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
 [case.files]
@@ -749,7 +749,7 @@ kind = "call"
 title = "Dot-invoking a function"
 shape = "call:name+dot+in-function"
 status = "gap"
-issue = 10127
+issue = 10714
 observed = []
 expect = ["main.ps1:Start-Main -> main.ps1:Get-Thing"]
 [case.files]
@@ -870,7 +870,7 @@ kind = "call"
 title = "::new() runs the class constructor"
 shape = "call:constructor+assigned"
 status = "gap"
-issue = 10127
+issue = 10710
 observed = []
 expect = ["main.ps1:Start-Main -> main.ps1:Box"]
 [case.files]
@@ -890,7 +890,7 @@ kind = "call"
 title = "New-Object runs the class constructor"
 shape = "call:new-object+assigned"
 status = "gap"
-issue = 10127
+issue = 10710
 observed = []
 expect = ["main.ps1:Start-Main -> main.ps1:Box"]
 [case.files]
@@ -1084,7 +1084,7 @@ kind = "call"
 title = "A constructor chaining to its base constructor"
 shape = "call:base-ctor"
 status = "gap"
-issue = 10127
+issue = 10707
 observed = []
 expect = ["main.ps1:Box -> main.ps1:Base"]
 [case.files]
@@ -1098,6 +1098,46 @@ class Base {
 }
 class Box : Base {
     Box() : base(1) {
+    }
+}
+"""
+
+[[case]]
+id = "CALL-PS-037"
+kind = "call"
+title = "keyword-named member call"
+shape = "call:method+in-function"
+status = "supported"
+expect = ["main.ps1:Run -> main.ps1:Process"]
+[case.files]
+"main.ps1" = """
+class Gate {
+    [int] Process() {
+        return 1
+    }
+}
+function Run($g) {
+    $g.Process()
+}
+"""
+
+[[case]]
+id = "CALL-PS-038"
+kind = "call"
+title = "a bare process block beside a method of the same name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+class Gate {
+    [int] Process() {
+        return 1
+    }
+}
+function Run($g) {
+    process {
+        $g
     }
 }
 """

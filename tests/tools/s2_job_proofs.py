@@ -15,6 +15,15 @@ census are recorded in `cases` for traceability but never inflate `proven_jobs`.
 A step that ran on an ASSUMED behaviour (`assumed` in its report entry, #10496) proves nothing: its job is listed in
 `assumed_jobs` and credited by no case, no later job of that case is credited by it, and the case's verdict is ASSUMED.
 
+An operating job with a step that runs a program the L ladder excludes (`ladder_exclusions.EXCLUSIONS`: a source IBM
+rejects, ...) can never be proven. It is listed in the estate's `unprovable_jobs` with the blocking issue (#10497).
+So is one with a step that runs an IBM program whose output layout IBM does not publish (`UNPUBLISHED_OUTPUT`): a model
+of it would be a guess, and a step run on an assumption credits nothing (#10496). And so is one with a step no oracle can
+run (`NO_ORACLE_STEP`: a file transfer to a remote server).
+
+An operating job whose case runs only on an assumption is listed in the estate's `assumed_jobs` with its cases and the
+register entry it rests on (`ASSUMED_BLOCKERS`, #10497): not proven, and not a job nobody has worked.
+
     python tests/tools/s2_job_proofs.py [--corpora DIR] [--case NAME ...] [--write]
 """
 
@@ -35,11 +44,44 @@ sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(REPO))
 
 import equivalence_gdg  # noqa: E402  (each step's JCL job, as the job runner names it)
+import job_class  # noqa: E402
+import ladder_exclusions  # noqa: E402
 
 JOB_CASES = REPO / "tests" / "equivalence" / "jobs"
 CASES_DIR = REPO / "tests" / "equivalence"
 RECORD = REPO / "tests" / "fixtures" / "s2_job_proofs.json"
 FORMAT = "s2-job-proofs/1"
+
+# (estate, program) -> why no job running it can be proven. Not a ladder exclusion: no L-ladder program is involved.
+# DFSURGU0 (HD unload): IMS Database Utilities says each segment's prefix is mapped by the macro DFSURGUF and gives no
+# field layout; register I6 only reads the layout observed in the corpus's own unload.
+UNPUBLISHED_OUTPUT: dict[tuple[str, str], dict[str, str]] = {
+    ("aws-mainframe-modernization-carddemo", "DFSURGU0"): {"kind": "unpublished_output", "issue": "#10497"},
+}
+# (estate, program) -> a step no oracle can run, refused by name by the forge, so no job case has a second side for it.
+# FTP (#10493): the batch FTP client moves a dataset to or from a remote server. Calling the step "equal" because it leaves
+# the mainframe datasets unchanged would drop the transfer, which is all the step does.
+NO_ORACLE_STEP: dict[tuple[str, str], dict[str, str]] = {
+    ("aws-mainframe-modernization-carddemo", "FTP"): {"kind": "no_oracle", "issue": "#10493"},
+}
+KIND_LABEL = {
+    **ladder_exclusions.KIND_LABEL,
+    "unpublished_output": "IBM publishes no layout for its output",
+    "no_oracle": "no oracle runs its remote server",
+}
+
+# (estate, job) -> the register entry the job's case assumes, and where lifting it is tracked (#10497). Not a proof and
+# not an exclusion: the case runs, and an IBM statement or a z/OS output would settle it.
+ASSUMED_BLOCKERS: dict[tuple[str, str], dict[str, str]] = {
+    ("aws-mainframe-modernization-carddemo", "PRTCATBL"): {"register": "F4", "issue": "#4890"},
+    ("aws-mainframe-modernization-carddemo", "TRANEXTR"): {"register": "F7", "issue": "#10497"},
+    ("aws-mainframe-modernization-carddemo", "TRANIDX"): {"register": "F4", "issue": "#10496"},
+}
+
+
+def _blockers() -> dict[tuple[str, str], dict[str, str]]:
+    """Every (estate, program) that keeps a job running it out of S2."""
+    return {**ladder_exclusions.EXCLUSIONS, **UNPUBLISHED_OUTPUT, **NO_ORACLE_STEP}
 
 
 def discover_job_cases(jobs_dir: Path = JOB_CASES, cases_dir: Path = CASES_DIR) -> list[dict[str, Any]]:
@@ -149,6 +191,37 @@ def proven_jobs_by_estate(
     return {estate: names for estate, names in out.items() if names}
 
 
+def unprovable_jobs(estate: str, jobs: list[job_class.JobClass]) -> dict[str, dict[str, str]]:
+    """job name -> the first blocking program (`_blockers`) one of its steps runs, for the estate's OPERATING jobs (#10497).
+
+    S2 needs every step of a job, so one such step keeps the whole job out. Programs are matched by member name: a PGM=
+    carries no extension."""
+    excluded = {
+        name.rsplit(".", 1)[0].lower(): (name, entry) for (est, name), entry in _blockers().items() if est == estate
+    }
+    out: dict[str, dict[str, str]] = {}
+    for job in jobs:
+        if job.cls != "operating":
+            continue
+        hit = next((excluded[r.lower()] for step in job.steps for r in step.runs if r.lower() in excluded), None)
+        if hit:
+            out[job.job] = {"program": hit[0], "kind": hit[1]["kind"], "issue": hit[1]["issue"]}
+    return dict(sorted(out.items()))
+
+
+def measure_unprovable(corpora: Path, estates: set[str]) -> dict[str, dict[str, dict[str, str]]]:
+    """`unprovable_jobs` of every measured estate that has a blocking program. A missing corpus is an error, never an empty
+    list: a rewrite of the record must not drop a blocker because the box lacks the estate."""
+    out: dict[str, dict[str, dict[str, str]]] = {}
+    for estate in sorted(estates & {est for est, _ in _blockers()}):
+        root = corpora / estate
+        if not root.is_dir():
+            raise FileNotFoundError(f"{estate}: corpus not found under {corpora}")
+        if jobs := unprovable_jobs(estate, job_class.measure_estate(root, estate).jobs):
+            out[estate] = jobs
+    return out
+
+
 def _head_commit() -> str:
     try:
         out = subprocess.check_output(  # noqa: S603
@@ -189,6 +262,29 @@ def run_job_case(case_info: dict[str, Any], work_dir: Path, corpora: Path | None
         steps_passed = sum(1 for st in (rep.get("steps") or []) if st.get("ok") and not st.get("assumed"))
     passed = proc.returncode == 0 and (proven if report_path.is_file() else True)
     return result_row(case_info, rep if report_path.is_file() else None, passed, verdict, steps_passed)
+
+
+def assumed_jobs_by_estate(
+    case_results: list[dict[str, Any]],
+    census_by_estate: dict[str, set[str]] | None = None,
+    unprovable: dict[str, dict[str, dict[str, str]]] | None = None,
+) -> dict[str, dict[str, dict[str, Any]]]:
+    """Per estate, each JCL job a case ran on an assumption: its cases and `ASSUMED_BLOCKERS` entry (#10497). A job
+    outside the census is dropped and an unprovable one is listed there only. A job with no entry is an error: it is
+    never listed without a reason."""
+    cases: dict[tuple[str, str], set[str]] = {}
+    for row in case_results:
+        estate = str(row["corpus"])
+        census = (census_by_estate or {}).get(estate)
+        for job in row.get("assumed_jobs") or []:
+            if (census is None or job in census) and job not in (unprovable or {}).get(estate, {}):
+                cases.setdefault((estate, job), set()).add(str(row["case"]))
+    if unstated := sorted(set(cases) - set(ASSUMED_BLOCKERS)):
+        raise ValueError(f"assumed jobs with no ASSUMED_BLOCKERS entry: {unstated}")
+    out: dict[str, dict[str, dict[str, Any]]] = {}
+    for (estate, job), names in sorted(cases.items()):
+        out.setdefault(estate, {})[job] = {"cases": sorted(names), **ASSUMED_BLOCKERS[(estate, job)]}
+    return out
 
 
 def result_row(
@@ -232,6 +328,18 @@ def load(path: Path = RECORD) -> dict[str, list[str]]:
     return {estate: sorted(set(row.get("proven_jobs") or [])) for estate, row in estates.items()}
 
 
+def load_unprovable(path: Path = RECORD) -> dict[str, dict[str, dict[str, str]]]:
+    """Recorded `unprovable_jobs` per estate, or {} if the fixture is absent or lists none."""
+    estates = load_full(path).get("estates") or {}
+    return {estate: row["unprovable_jobs"] for estate, row in estates.items() if row.get("unprovable_jobs")}
+
+
+def load_assumed(path: Path = RECORD) -> dict[str, dict[str, dict[str, Any]]]:
+    """Recorded `assumed_jobs` per estate, or {} if the fixture is absent or lists none."""
+    estates = load_full(path).get("estates") or {}
+    return {estate: row["assumed_jobs"] for estate, row in estates.items() if row.get("assumed_jobs")}
+
+
 def load_full(path: Path = RECORD) -> dict[str, Any]:
     """Full recorded S2 proof fixture (commit, cases, estates), or {} if absent."""
     if not path.is_file():
@@ -243,6 +351,7 @@ def build_payload(
     case_results: list[dict[str, Any]],
     census_by_estate: dict[str, set[str]] | None = None,
     commit: str | None = None,
+    unprovable: dict[str, dict[str, dict[str, str]]] | None = None,
 ) -> dict[str, Any]:
     proven = proven_jobs_by_estate(case_results, census_by_estate)
     estates = {
@@ -252,6 +361,11 @@ def build_payload(
         }
         for estate, jobs in proven.items()
     }
+    for estate, blocked in (unprovable or {}).items():
+        row = estates.setdefault(estate, {"proven_jobs": [], "passing_cases": []})
+        row["unprovable_jobs"] = blocked
+    for estate, assumed in assumed_jobs_by_estate(case_results, census_by_estate, unprovable).items():
+        estates.setdefault(estate, {"proven_jobs": [], "passing_cases": []})["assumed_jobs"] = assumed
     return {
         "format": FORMAT,
         "commit": commit or _head_commit(),
@@ -278,6 +392,8 @@ def main(argv: list[str] | None = None) -> int:
 
     s1_data = s1_wired.load()
     census = {e: set(row.get("census_jobs") or []) for e, row in s1_data.items()} or None
+    corpora = args.corpora or Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA") or REPO / ".mainframe_corpora")
+    unprovable = measure_unprovable(corpora, set(s1_data))  # first: a missing corpus fails before the long run
 
     results: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory(prefix="s2-proofs-") as tmp:
@@ -288,7 +404,14 @@ def main(argv: list[str] | None = None) -> int:
                   f"jobs proven {res['proven_jobs']}, failed {res['failed_jobs']})")  # fmt: skip
             results.append(res)
 
-    payload = build_payload(results, census)
+    payload = build_payload(results, census, unprovable=unprovable)
+    both = {
+        estate: sorted(set(row["proven_jobs"]) & set(row.get("unprovable_jobs") or {}))
+        for estate, row in payload["estates"].items()
+    }
+    if any(both.values()):  # a job cannot be both: either a proof or an exclusion is wrong
+        print(f"proven AND unprovable, not written: { {e: j for e, j in both.items() if j} }")
+        return 1
     if args.write:
         RECORD.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         print(f"wrote {RECORD.relative_to(REPO)}")

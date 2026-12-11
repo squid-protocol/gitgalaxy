@@ -341,7 +341,12 @@ _JS_BEFORE_QUOTE = _JS_REGEX_KEYWORDS | frozenset(
 )
 # #10124: `new Worker(new URL(...` and `importScripts(` are loads too.
 _JS_IMPORT_WORD = re.compile(
-    r"(?<![\w$./@-])(?:import|export|from|require|importScripts|(?:Shared)?Worker)(?![\w$./-])"
+    r"(?<![\w$./@-])(?:import|export|from|require|createRequire|importScripts|(?:Shared)?Worker)(?![\w$./-])"
+)
+# #10124: the test framework's loaders (`jest.requireActual(`, `vi.importActual(`) are loads too.
+_JS_IMPORT_WORD = re.compile(
+    _JS_IMPORT_WORD.pattern
+    + r"|(?<![\w$./@-])(?:jest\.(?:requireActual|requireMock)|vi\.(?:importActual|importMock|requireActual))(?![\w$./-])"
 )
 # A module specifier holds none of these; import-shaped text does
 _JS_NOT_SPECIFIER = re.compile("[\\s\"'`(;]")
@@ -408,11 +413,55 @@ def _js_literal_spans(text: str) -> list[tuple[int, int]]:
     return spans
 
 
+# #10124: a loader word after a dot. `loader . require("./x")` is a member of `loader`, but the loader rules only look
+# at the character just before the word. Anchored on the dot, so a long blank run is read once.
+_JS_DOTTED_LOADER = re.compile(r"\.(?<!\.\.)\s*+(require|importScripts|createRequire|import|jest|vi)(?![\w$])")
+# The receivers the loader rules do read (`module.require`, `System.import`, `self.importScripts`)
+_JS_LOADER_HOSTS = {
+    "require": ("module", "window", "global", "globalThis", "require.main", "process.mainModule"),
+    "import": ("System",),
+    "importScripts": ("self", "globalThis"),
+}
+
+
+def _is_host(text: str, end: int, host: str) -> bool:
+    start = end - len(host)
+    if start < 0 or not text.startswith(host, start):
+        return False
+    return not start or not (text[start - 1].isalnum() or text[start - 1] in "_$#.")
+
+
+def _spaced_members(text: str) -> str:
+    """`text` with a blank around the dot of a loader word resolved, offsets and line count kept: a host receiver is
+    joined to the word (`module\n.require(` is read), any other receiver's word is blanked."""
+    out: list[str] = []
+    copied = 0
+    for m in _JS_DOTTED_LOADER.finditer(text):
+        dot, (word_start, word_end) = m.start(), m.span(1)
+        end = dot
+        while end and text[end - 1].isspace():
+            end -= 1
+        before, after = text[end:dot], text[dot + 1 : word_start]
+        if end < copied or not (before or after):
+            continue
+        if any(_is_host(text, end, host) for host in _JS_LOADER_HOSTS.get(m[1], ())):
+            out.append(text[copied:end] + "." + m[1] + before + after)
+        elif after and not (not before and end and text[end - 1].isdigit()):  # `x = 1.` then `require(` is a number
+            out.append(text[copied:word_start] + " " * len(m[1]))
+        else:
+            continue
+        copied = word_end
+    out.append(text[copied:])
+    return "".join(out)
+
+
 def blank_import_text(text: str) -> str:
     """`text` (JS / TS, comments already removed) as the import scans read it: a literal that spells an import
     statement or a loader call is blanked, offsets and lines kept (#10124). Every other literal stays, because the
-    module specifiers are literals."""
-    if not any(word in text for word in ("import", "export", "from", "require", "importScripts", "Worker")):
+    module specifiers are literals. A loader word that is a spaced member of another object is blanked too."""
+    if not any(
+        word in text for word in ("import", "export", "from", "require", "createRequire", "importScripts", "Worker")
+    ):
         return text
     out: list[str] = []
     copied = 0
@@ -423,7 +472,7 @@ def blank_import_text(text: str) -> str:
             out.append(re.sub(r"[^\n]", " ", part))
             copied = end
     out.append(text[copied:])
-    return "".join(out)
+    return _spaced_members("".join(out))
 
 
 # ----------------------------------------------------------------------------- JSX (#10124)
@@ -1268,7 +1317,9 @@ def blank_literal_text(text: str, lang: str, record: _Record | None = None) -> s
             # `#` and `=begin` are comments; `$'`, `?"` and an unclosed `/` are not recorded
             if record and ch in "#=`":
                 record(i, skipped, _hole_spans(text, i + 1, skipped - 1) if ch == "`" else None)
-            out.append(text[i:skipped])
+            # #10128: `$'` or `?"` is no string opener, but the literal shield pairs its quote with a later one
+            quote_name = lang == "ruby" and ch in "$?" and text[i + 1 : i + 2] in ("'", '"', "`")
+            out.append(ch + "_" if quote_name else text[i:skipped])
             i = skipped
             continue
         if ch in "'\"`" and i >= dead_quotes.get(ch, 0):

@@ -609,8 +609,8 @@ def _cobol_web(kv: dict[str, str], data: bytes, enc: str) -> dict[str, Any]:
     def text(h: str) -> str:
         return "" if h == "-" else bytes.fromhex(h).decode(enc)
 
-    body = kv.get("body") == "1"
-    out: dict[str, Any] = {"host": text(kv["host"]), "method": kv["method"], "path": text(kv["path"]), "query": text(kv["query"]),
+    body = kv.get("body") == "1"  # method '-' (#9630): a failed converse, no request went out
+    out: dict[str, Any] = {"host": text(kv["host"]), "method": "" if kv["method"] == "-" else kv["method"], "path": text(kv["path"]), "query": text(kv["query"]),
            "mediatype": text(kv["media"]) if body else None, "body": data.decode(enc) if body else None,
            "resp": int(kv["resp"]), "resp2": int(kv["resp2"])}  # fmt: skip
     if "headers" in kv:  # #7525: the session's headers (WEB WRITE HTTPHEADER SESSTOKEN), "name: value" a line

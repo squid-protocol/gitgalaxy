@@ -188,7 +188,7 @@ CALL_NODE_TYPES = frozenset(
         "apply",  # haskell `f x y` (curried: the outer applies share the leftmost callee)
         "application_expression",  # f# `f x y`, `Foo(1)` (pipes are `infix_expression`, f# only)
         "infix",  # haskell `f $ x` (any other operator is no call)
-        "FnCallArguments",  # zig: the callee is the sibling before the argument list
+        "builtin_function",  # zig: `@intCast(x)` is not a call_expression
         "argument_part",  # dart: the argument list of `f(x)`, `a.f(x)`, `a?.f(x)`, `a..f(x)`
         "const_object_expression",  # dart `const Foo(1)`
         "type_conversion_expression",  # go `[]byte(s)` -- a conversion is a call (C3)
@@ -214,6 +214,9 @@ CONTRACT_NON_CALLS: dict[str, frozenset[str]] = {
     "php": frozenset({"isset", "empty", "unset", "die", "exit", "array", "list"}),
     "csharp": frozenset({"nameof"}),
     "matlab": frozenset({"error", "elseif", "parfor", "case", "spmd", "arguments"}),
+    # #10128: Kernel#raise is an error exit, in ruby.py's and crystal.py's `_calls_out_ignore`
+    "ruby": frozenset({"raise"}),
+    "crystal": frozenset({"raise"}),
     # #5640: shell control-flow keywords and builtins excluded by shell.py's `_calls_out_ignore`,
     # plus POSIX shell special builtins `:` / `[` / `.` (dot-sourcing).
     "shell": frozenset(
@@ -312,6 +315,8 @@ def _leaf_name(node: Any, depth: int = 0) -> str | None:
         "indirect_access",
     ):
         return None
+    if node.type == "destructor_name":  # c++ `p->~AABB()` calls `~AABB`, not the type `AABB` (#10128)
+        return "".join(node.text.decode("utf-8", "replace").split())
     if node.type == "generic_function":  # rust `collect::<Vec<_>>()`: the function, not the type
         return _leaf_name(node.child_by_field_name("function"), depth + 1)
     if node.type in (
@@ -482,6 +487,9 @@ def _fs_callee(node: Any) -> str | None:
 
 
 def _callee(node: Any) -> str | None:
+    if node.type == "implicit_object_call":  # crystal `map(&.name)` (#10123): the identifier carries the dot
+        head = node.named_children[0]
+        return head.text.decode("utf-8", "replace").lstrip(".") if head.type == "identifier" else None
     if node.type in ("command", "invokation_expression"):
         return _ps_tcl_callee(node)
     if node.type in ("application_expression", "infix_expression"):  # f# (see ts_functions)
@@ -494,14 +502,9 @@ def _callee(node: Any) -> str | None:
         tok = node.children[0].text.decode("utf-8", "replace")
         # File-test unary operators (`-e`, `-f`, `-d`, `-x`, ...) are operators, not function calls.
         return None if tok.startswith("-") else tok
-    if node.type == "FnCallArguments":
-        prev = node.prev_named_sibling
+    if node.type == "builtin_function":
         # the engine names a builtin without its sigil: `@intCast(x)` -> `intCast`
-        return (
-            prev.text.decode("utf-8", "replace").lstrip("@")
-            if prev is not None and prev.type.endswith("IDENTIFIER")
-            else None
-        )
+        return node.named_children[0].text.decode("utf-8", "replace").lstrip("@")
     if node.type in ("argument_part", "const_object_expression") or (
         node.type == "new_expression" and node.child_by_field_name("constructor") is None
     ):
@@ -570,10 +573,7 @@ _KEEP_TREE: list[Any] = [None]
 
 
 def _body_of(node: Any) -> Any:
-    """zig `FnProto` and dart `*_signature` hold no body: it is the next sibling (dart: of the wrapper)."""
-    if node.type == "FnProto":
-        nxt = node.next_named_sibling
-        return nxt if nxt is not None and nxt.type == "Block" else None
+    """dart `*_signature` holds no body: it is the next sibling (of the wrapper)."""
     if node.type.endswith("_signature") or node.type == "local_function_declaration":
         top = node
         while top.parent is not None and top.parent.type.endswith("_signature"):
@@ -691,7 +691,8 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
     import tree_sitter_language_pack
 
     spec = audit.NODE_MAPS.get(lang) or _CALL_ONLY_NODE_MAPS[lang]
-    tree = tree_sitter_language_pack.get_parser(spec["ts_lang"]).parse(source)
+    grammar = audit._grammar_for(lang, spec["ts_lang"], source)
+    tree = tree_sitter_language_pack.get_parser(grammar).parse(source)
     _KEEP_TREE[0] = tree  # the returned nodes are only valid while their tree lives
     if lang == "scheme":
         return _ts_functions_scheme(tree.root_node)
@@ -702,7 +703,10 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
     # same name (`compactify [] = []` followed by `compactify items = ...`); merge their calls
     # into the first clause so the whole function is compared like-for-like against the engine.
     hs_last_by_parent: dict[int, tuple[str, set[str]]] = {}
-    stack: list[tuple[Any, list[tuple[str, set[str]]]]] = [(tree.root_node, [])]
+    roots = [tree.root_node]
+    if lang == "tcl" and tree.root_node.type == "ERROR":  # #10791
+        roots = audit._tcl_chunk_roots(tree_sitter_language_pack.get_parser(grammar), source)
+    stack: list[tuple[Any, list[tuple[str, set[str]]]]] = [(root, []) for root in reversed(roots)]
     # iterative walk; `owners` is the chain of enclosing function call-sets
     body_owners: dict[int, list[tuple[str, set[str]]]] = {}
     while stack:
@@ -720,6 +724,8 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
                 else:
                     calls = set()
                     start_node = node.named_children[0] if lang == "groovy" and node.named_children else node
+                    if lang == "rust":  # #10791: 1.28 puts attributes and doc comments inside function_item
+                        start_node = next((c for c in node.children if c.type != "attributes"), node)
                     out.append((name, start_node.start_point[0] + 1, calls, node))
                     if lang == "haskell":
                         hs_last_by_parent[parent_id] = (name, calls)
@@ -755,8 +761,12 @@ def _ruby_write_names(node: Any, name: str) -> list[str]:
     parent = node.parent
     if node.type != "call" or parent is None or node.child_by_field_name("receiver") is None:
         return [name]
-    if parent.type == "left_assignment_list":  # `a.x, b.y = ...`
+    # `a.x, b.y = ...`, `*a.x = ...`, `(a.x, b) = ...`, `rescue => a.x`
+    if parent.type in ("left_assignment_list", "rest_assignment", "destructured_left_assignment", "exception_variable"):
         return [name + "="]
+    if parent.type == "for":  # `for a.x in list`
+        pattern = parent.child_by_field_name("pattern")
+        return [name + "=" if pattern is not None and pattern.id == node.id else name]
     left = parent.child_by_field_name("left")
     if left is None or left.id != node.id:
         return [name]
@@ -860,7 +870,7 @@ def _overlaps_parse_error(fn: Any, body: Any) -> bool:
         _ERROR_SPANS[key] = [
             (n.start_point[0], n.end_point[0]) for n in _walk(root) if n.type == "ERROR" or n.is_missing
         ]
-    # rows, not bytes: a broken body starts after the `FnProto` ends, on the same line
+    # rows, not bytes: a broken body starts after the signature ends, on the same line
     lo, hi = fn.start_point[0], (body if body is not None else fn).end_point[0]
     return any(start <= hi and end >= lo for start, end in _ERROR_SPANS[key])
 
@@ -884,6 +894,8 @@ def _crystal_split(kind: str, callee: str, fn: Any, bodies: list[Any]) -> str | 
 
 def _is_call_node(node: Any, lang: str) -> bool:
     """A node the callee reader is asked about. F# pipes are infix nodes; other grammars' infix is no call."""
+    if node.type == "implicit_object_call":  # crystal's `&.name` block shorthand only, not `when .name?`
+        return node.parent is not None and node.parent.type == "block_argument"
     return node.type in CALL_NODE_TYPES or (lang == "fsharp" and node.type == "infix_expression")
 
 

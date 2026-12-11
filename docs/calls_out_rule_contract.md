@@ -66,8 +66,9 @@ language: `throw` is one in C++, Java and JavaScript, but go's runtime `throw(".
 and haskell's are functions, so it sits in each keyword language's `_calls_out_ignore`, never in
 the global set (#3645). A contextual keyword is one only where it is read so: the `of` of `for (const x of (e))` and a type-position `readonly (A | B)[]` are no calls, while `of(x)` and `readonly(x)` are (javascript, typescript; #10128). A keyword written as a member name is a call:
 `p.catch(f)`, `module.if(x)`, `$q->unless(1)` (javascript, typescript, python's soft words, zig, php, perl; #3641;
-swift, groovy, lua's `.` and `:`, and the non-reserved words of dart, including its `..` cascade, and of scala; #10126). A
-word the language reserves even after the dot is not (`_NEVER_MEMBER_WORDS`). In javascript and typescript the
+swift, groovy, lua's `.` and `:`, and the non-reserved words of dart, including its `..` cascade, and of scala; #10126;
+ruby and crystal's `.`, `&.` and `::`, and powershell's `.` and `::` in any case, touching the name; #10123). A
+word the language reserves even after the dot is not (`_NEVER_MEMBER_WORDS`), nor is crystal's cast `x.as(T)` or its metaclass type `Foo.class`. In javascript and typescript the
 `#` of a private name belongs to that member access (`this.#if(a)` calls `if`, receiver `this`), and
 `in`, `instanceof` and the `of` of a `for (x of (y))` head are operators (`of(a)` elsewhere is a call).
 
@@ -197,6 +198,10 @@ A Python receiver whose first name the file imports outside every function, and 
 binds as a variable, is that variable, not the module of the same name: `def f(h): h.g()` draws no module edge (CALL-PY-048). A name the function
 imports itself, loads with `import_module` / `__import__`, declares `global` or takes as `h=h` stays the module. A plain assignment also binds a module: `h = importlib.import_module("a.b")`, `h = __import__("a.b")` (the top package) or `h = m` / `h = pkg.mod` for an imported module (CALL-PY-079 to 084). It is read only when no other bare use of `h` (or `m`) in the file could rebind it: anything but `h.x`, `h = None`, `return h`, `global h` or `h is None` leaves the call unlinked (CALL-PY-085 to 093).
 A JS/TS receiver that names a local object resolves in its own file (#10124): when the file binds `api` once, to an object literal or by `api.run = function`, `api.run()` links to that member, and so does `this.run()` in a sibling member that is not an arrow (CALL-JS-028, 100 to 104). Any doubt about what the name holds (a second binding, a parameter of that name, a reassignment, a spread, an import, a wrapped or nested literal) draws no such link. An imported object is not followed.
+A Ruby/Crystal call split from its receiver at the dot is the same call (#10123): `g.` or `g&.` ending a line, then the name on a following line (blank and comment lines between allowed), and `&.name` leading a line (so also Crystal's block shorthand, `map(&.name)`, `try &.close`; CALL-CR-034); Ruby's `g.` / `title = v` calls `title=`. Heredoc bodies still read as code (Crystal, `<<~'TAG'`) make prose after a full stop look like this, so a name followed by two more bare words is not taken; open: a one-word prose line there, and `::` ending a line before a name other than `new` (CALL-RB-193 to 197, CALL-CR-032, 033).
+
+A Ruby attribute write calls the writer (`x=`), not the reader (#10123): `a.x = v`; every `recv.x` target of a multiple assignment that opens a statement (splat and nested targets too); `rescue => a.x`; `for a.x in`; and `a.x += v` calls both, also split at the dot (`a.\n x += 1`) or on a call-result or index receiver (`f(1).x += 1`, CALL-RB-112, 113, 198 to 204). Open: a multiple-assignment target list split across lines, and Crystal, which still records the reader for every write.
+
 A Ruby/Crystal self-directed message (`m()`, `self.m`, `self.class.m`) from a class whose leaf name another module also uses (#10123) reaches only a method in a file that declares the caller's own full path (`A::W`), or an ancestor of it that no other module shares; a reopening file of `A::W` without `m`, or a subclass of a shared leaf, draws no edge rather than the nearest same-leaf class's `m` (CALL-RB-158).
 
 A Ruby/Crystal unscoped core class name (`Hash`, `File`, `Set`, ...) is a repository class only where a module the caller is written in declares it (`module Foo; class Hash`, #10123): `Hash.new`, `Hash.m` and a local bound by `Hash.new` reach `Foo::Hash` from inside `Foo`, and from anywhere else (or from another module) draw nothing, since that name is the core class (CALL-RB-159, 160).
@@ -274,13 +279,28 @@ text. The save records the version of those facts by language (`repo_data.fact_v
 `state_rehydrator.FACT_VERSIONS`), and a delta scans a file saved at an older version again, once. A change to what
 the engine extracts into a persisted per-file fact bumps that language's number, or delta no longer equals full.
 
+## Known-answer cases in keyword-rosetta
+
+[keyword-rosetta](https://github.com/squid-protocol/keyword-rosetta) holds a hand-written oracle of the callees
+each control folder must and must not emit (`calls_out_truth.json`, derived from the sources with the engine out
+of the loop). Its `check_calls_out_truth` tool compares that oracle with the folder's manifest, not with a scan.
+
+- **batch, mlir, hlo** have 12-probe control folders with oracle entries (keyword-rosetta#150).
+- **First batch of call-form plants** (keyword-rosetta#153): a call inside a string and inside a comment, a
+  function passed by name, a chained call, a constructor call, and `if (` look-alikes. python, javascript,
+  typescript, java and go landed in keyword-rosetta#193. c and cpp (keyword-rosetta#194) and python's `if (`
+  look-alike (keyword-rosetta#197) were still in review on 2026-12-09.
+- **Not planted:** a `while (` look-alike (a real loop moves the planted branch count), and a constructor call
+  in C, which has none. Go's is a named factory call.
+
 ## Fallback families
 
 | family | pattern | languages |
 |---|---|---|
 | C-style | `CALLS_OUT_C_STYLE` `\b(name)\s*\(` | the C-family languages, from ada to zig |
-| Ruby | `CALLS_OUT_RUBY`: `obj.name`, `name(`, `name?`/`name!`, a statement-opening command (`puts x`), a bare name given a block (`run do`, `wrap {}`, #3641); never any other bare word (#3377) | ruby |
+| Ruby | `CALLS_OUT_RUBY`: `obj.name`, `name(`, `name?`/`name!`, a statement-opening command (`puts x`), a command with an argument opening a statement inside a line (`x = f y`, `a; f y`, `{ |p| f p }`, `then f y`; the argument starts with a name, number, quote, `@`, `$` or `:sym`, not `%` or `[`, #10128), a bare name given a block (`run do`, `wrap {}`, #3641; `{` also after a command word or a comma, `puts wrap {}`, #10123); never any other bare word (#3377). `raise` is an error exit and is not recorded (Crystal too) | ruby |
 | F# | `CALLS_OUT_FSHARP`: `name(`, the operand of a pipe, a function with an argument after a bang keyword, plain application (#10126) | fsharp |
+| OCaml | `CALLS_OUT_OCAML`: a lowercase value at an expression start given an argument (juxtaposition, labelled `~a:`), the operand of `|>`, the head of `@@` (#10702); a constructor, `int list` type or `::` is no call | ocaml |
 | CALL verb | `CALLS_OUT_CALL_VERB` | assembly, fortran, pli, rexx, db2_sql |
 | command position | `CALLS_OUT_COMMAND_POSITION` + a keyword `_calls_out_ignore` | tcl, powershell, livecode |
 | lisp | `CALLS_OUT_LISP_FAMILY` | scheme |

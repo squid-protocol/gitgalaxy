@@ -216,8 +216,10 @@ def survey_program(
     *,
     estate_files: dict[str, Any] | None = None,
     source_text: str | None = None,
+    profile: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """`layouts` (#5649): the translator's record-layout mode: "engine" (the engine's layouts taken; a record
+    """`profile`: the translation profile (`--style`, `--typed`, `--groups`, `--idiomatic`, `--telemetry`); None is
+    the translator's defaults, what every survey before it measured. `layouts` (#5649): the translator's record-layout mode: "engine" (the engine's layouts taken; a record
     that does not pair with the engine's fields is the row's error, LayoutDisagrees), or None (the translator's own alone)."""
     import contextlib
 
@@ -256,7 +258,9 @@ def survey_program(
     try:
         with what_if:
             lay = engine_layouts(project, corpus, row["program"], layouts) if layouts else None
-            r = P.translate(program, own, stub, PKG, files_map, project, layouts=lay)
+            r = P.translate(
+                program, own, stub, PKG, files_map, project, layouts=lay, **translate_options(program, profile)
+            )
     except Exception as e:  # a program the translator cannot take is a result
         row["error"] = f"{type(e).__name__}: {str(e)[:300]}"
         row["where"] = traceback.extract_tb(e.__traceback__)[-1].name
@@ -266,6 +270,9 @@ def survey_program(
     port = work / "ports" / work_key(row["program"]) / "service"
     port.mkdir(parents=True, exist_ok=True)
     (port / f"{r.service}.java").write_text(r.java, encoding="utf-8")
+    companions = [x for x in getattr(r, "extra", []) if x.stats.get("companion")]  # the idiomatic passes' record DTOs
+    for x in companions:
+        (port / f"{x.service}.java").write_text(x.java, encoding="utf-8")
     row.update({"statements": r.stats["statements"], "translated": r.stats["translated"],
                 "holes": list(r.stats["holes"]), "inferred": r.stats.get("inferred", []),
                 "kind": "cics" if "runTask(CicsTask" in stub else "call" if "handleCall(" in stub else
@@ -280,14 +287,45 @@ def survey_program(
         row["engine_layouts"] = r.stats[
             "engine_layouts"
         ]  # {"engine": records laid by the engine, "own": by the translator}
+    if r.stats.get("readability"):
+        row["readability"] = r.stats["readability"]
+    if profile:
+        row["style"] = r.stats.get("style")
+        if r.stats.get("idiomatic"):
+            row["idiomatic"] = r.stats["idiomatic"]
+        if companions:
+            row["companions"] = [x.service for x in companions]
     return row
 
 
+def translate_options(program: Path, profile: dict[str, Any] | None) -> dict[str, Any]:
+    """det.program.translate keyword arguments for `profile` (empty: the defaults). Telemetry is per program: the
+    counts recorded for its PROGRAM-ID (the file stem), else none -- the exit route never rewrites without evidence."""
+    if not profile:
+        return {}
+    opts = {k: profile[k] for k in ("style", "typed", "groups", "idiomatic", "emit_companions") if k in profile}
+    counts = (profile.get("telemetry") or {}).get(program.stem.upper())
+    if counts is not None:
+        opts["telemetry_counts"] = counts
+    return opts
+
+
 def _survey_worker(
-    task: tuple[Path, Path, Path, list[Path], Path, str | None, str | None, dict[str, Any] | None, str | None],
+    task: tuple[
+        Path,
+        Path,
+        Path,
+        list[Path],
+        Path,
+        str | None,
+        str | None,
+        dict[str, Any] | None,
+        str | None,
+        dict[str, Any] | None,
+    ],
 ) -> dict[str, Any]:
     """Top-level worker wrapper for ProcessPoolExecutor parallel translation."""
-    prog, corpus, project, dirs, work, unmask, layouts, estate_files, source_text = task
+    prog, corpus, project, dirs, work, unmask, layouts, estate_files, source_text, profile = task
     return survey_program(
         prog,
         corpus,
@@ -298,6 +336,7 @@ def _survey_worker(
         layouts,
         estate_files=estate_files,
         source_text=source_text,
+        profile=profile,
     )
 
 
@@ -427,7 +466,30 @@ def main() -> int:
                     help="record layouts (#5649): the engine's alone (default), or the translator's own alone")  # fmt: skip
     ap.add_argument("--estate-from", type=Path, help="reuse DIR/<corpus>/estate of an earlier survey")
     ap.add_argument("--scan-cache", type=Path, help="optional engine scan cache directory (#5142)")
+    ap.add_argument("--style", choices=("dispatch", "structured"), help="translation profile: paragraph style")
+    ap.add_argument(
+        "--typed", action=argparse.BooleanOptionalAction, default=None, help="translation profile: typed fields"
+    )
+    ap.add_argument(
+        "--groups", action="store_true", default=None, help="translation profile: typed groups (with --typed)"
+    )
+    ap.add_argument(
+        "--idiomatic", action="store_true", default=None, help="translation profile: the #10728 idiomatic passes"
+    )
+    ap.add_argument(
+        "--emit-companions", action="store_true", default=None, help="translation profile: #10696 Port/Codec companions"
+    )
+    ap.add_argument(
+        "--telemetry",
+        type=Path,
+        help="translation profile: JSON {PROGRAM-ID: {rule: hits}} of cobolrt RuleTelemetry, the exit route's evidence",
+    )
     args = ap.parse_args()
+    profile: dict[str, Any] | None = {k: v for k in ("style", "typed", "groups", "idiomatic", "emit_companions")
+                                      if (v := getattr(args, k)) is not None}  # fmt: skip
+    if args.telemetry:
+        profile["telemetry"] = json.loads(args.telemetry.read_text(encoding="utf-8"))
+    profile = profile or None
     import mainframe_corpus as mc
 
     root = mc.cache_root() if hasattr(mc, "cache_root") else Path(os.environ["GITGALAXY_MAINFRAME_CORPORA"])
@@ -498,7 +560,18 @@ def main() -> int:
         rows: list[dict[str, Any]] = [{}] * len(progs)
         todo_idx: list[int] = []
         todo_tasks: list[
-            tuple[Path, Path, Path, list[Path], Path, str | None, str | None, dict[str, Any] | None, str | None]
+            tuple[
+                Path,
+                Path,
+                Path,
+                list[Path],
+                Path,
+                str | None,
+                str | None,
+                dict[str, Any] | None,
+                str | None,
+                dict[str, Any] | None,
+            ]
         ] = []
         for idx, p in enumerate(progs):
             rel = p.relative_to(corpus).as_posix()
@@ -509,7 +582,7 @@ def main() -> int:
             else:
                 todo_idx.append(idx)
                 todo_tasks.append(
-                    (p, corpus, project, dirs, work, args.unmask, layouts_mode, estate_files_map, srcs[p])
+                    (p, corpus, project, dirs, work, args.unmask, layouts_mode, estate_files_map, srcs[p], profile)
                 )
         if args.jobs > 1 and len(todo_tasks) > 1:
             with ProcessPoolExecutor(max_workers=min(args.jobs, len(todo_tasks))) as ex:
@@ -531,6 +604,7 @@ def main() -> int:
                     unmask=args.unmask,
                     layouts=layouts_mode,
                     estate_files=estate_files_map,
+                    profile=profile,
                 ),
             )
         if built and not args.no_compile:

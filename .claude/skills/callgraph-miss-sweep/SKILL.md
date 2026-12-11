@@ -1,6 +1,6 @@
 ---
 name: callgraph-miss-sweep
-description: The fix loop for the Level 2 call graph (epic #3772) -- triage one language's missed and wrong call links against its compiler reference, pick the biggest bucket, recognise it against the known-pattern table, verify samples against source, root-cause one with explain_call.py, file or find the issue in milestone "Compiler call-graph comparison", fix it, and prove the NET change (fixed minus newly broken) before shipping. Use when the user says "work the call-graph misses", "improve <lang> call-graph recall/precision", "fix the next call-graph bucket", "run a call-graph sweep", or picks up a bug in that milestone. NOT for adding a language's reference (callgraph-language-onboarding) and not for Level 1 callee-name accuracy vs tree-sitter.
+description: The fix loop for the Level 2 call graph (epic #3772) -- triage one language's missed and wrong call links against its compiler reference, pick the biggest bucket, recognise it against the known-pattern table, verify samples against source, root-cause one with explain_call.py, file or find the issue in milestone "Compiler call-graph comparison", fix it, and prove the NET change (fixed minus newly broken) before shipping. Use when the user says "work the call-graph misses", "improve <lang> call-graph recall/precision", "fix the next call-graph bucket", "run a call-graph sweep", or picks up a bug in that milestone. NOT for adding a language's reference (callgraph-language-onboarding), not for the graph-shape catalog's gap cases (graph-shape-gaps), and not for Level 1 callee-name accuracy vs tree-sitter.
 ---
 
 # Call-graph miss sweep
@@ -115,6 +115,36 @@ Keep `/tmp/before.json`: it's the denominator for the net-change rule (step 7).
     package one symbol, and `go` is off PATH (use the cached toolchain; GOPATH/GOCACHE in scratch, #10238).
   - Bucketing one-sided compare edges: key by the full tuple and check the bucket sum equals the difference (#10238).
     A resolver change can move the call-pair total (self-named calls leave recursion for external, #10230).
+
+- **Traps in `calls_out` passes (2026-12, second batch):**
+  - Haskell: an indentation-dependent step runs before `_calls_out_masked_blocks` (it blanks definition heads and fakes
+    indents, #10485); blank a guarded head in the rewrite, after the layout passes, or the bare `|` line makes the line
+    above read as a clause head (#10522); earlier patterns are already blanked, so keep a look-ahead after `}` on one
+    line (#10529); test a quote-masking change with two adjacent char literals including `'\''` (#10513).
+  - Java: `_anonymous_literals`' parenthesised pattern must refuse `->` inside the list (a `when` guard lambda is eaten);
+    the brace-safe stream blanks char literals, so `case 'c' ->` reads as `case ->` (#10535).
+  - A false-call shape and a lost-call shape in one language can be one bug: check whether the literal shield's quote
+    pairing flipped before editing the call regex (#10542).
+  - Blanking type syntax or a qualifier must keep every length and newline (the call scan and the nested-unit rescan
+    read offsets) and can erase the `<expr>` marker: test marker values first (#10721, #10805).
+  - Before adding a callee filter, search the tests for a decided rule (`size_t(h())` is pinned as a call); classify
+    C/C++ ledger sites as dead-branch or live, many sit in `#ifdef` toggles the crucible excerpt never defines (#10779).
+  - `calls_out` tests are in `tests/core_engine/` and `tests/extraction/languages/test_calls_out_*`: run both (#10801).
+  - Before blessing a slicer change, compare per-function output over the crucible's files between `origin/main` and
+    your branch (#10583).
+  - A mixin applied to whatever runs a module's own methods needs a separately keyed row in `call_resolver`, not the
+    module's parents row (#10835).
+  - A new C-family call form also goes in `callgraph_oracle.callee_node`, or the DOOM check calls it engine-only
+    (#10863).
+- **Regenerating baselines and ledgers (2026-12, second batch):**
+  - `call_graph_accuracy.py --ledger` cuts each shape's `last_seen_examples` to the default cap: pass `--buckets 500`
+    (#10506). With `LANGS` narrowed, `--regenerate` writes only that language: merge the entry back (#10788).
+  - Baselines on main can be stale: take only the rows your change causes, and measure a control from a full
+    `git archive origin/main` export (a partial one lacks the crucible pin file) (#10559, #10737).
+  - Ledger examples are capped and do not show which pairs moved: collect the engine-only (file, unit, callee) pairs
+    with the new predicate patched off and on in one script (#10788).
+  - A grammar bump can start scoring functions that were silently unmatched: a new "miss" is not always a new bug
+    (#10642).
 
 ## 2. Pick one bucket
 

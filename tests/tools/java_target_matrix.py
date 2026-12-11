@@ -123,6 +123,8 @@ def refactor(corpus: Path, work: Path, scan: bool = False, scan_cache: Path | No
     from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import scan_to_db
 
     src = work / corpus.name
+    if src.exists():  # a clean room left by an earlier run in the same --work: start it again from the corpus
+        shutil.rmtree(src)
     shutil.copytree(corpus, src, ignore=shutil.ignore_patterns(".git"))
     args = [str(src)]
     if scan and scan_cache is not None:

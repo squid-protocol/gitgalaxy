@@ -186,7 +186,7 @@
       "rexx/ibm_z_zos/wjscrck.rexx": 4
     },
     "ruby/homebrew_ruby": {
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 17
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 15
     },
     "ruby/rails": {
       "ruby/rails/Rakefile": 3
@@ -210,9 +210,6 @@
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_instance.rs": 9,
       "rust/wasmtime/wasmtime_pulley_interp.rs": 3
-    },
-    "shell/brew": {
-      "shell/brew/download_strategy.rb": 5
     },
     "shell/kubernetes": {
       "shell/kubernetes/configure-helper.sh": 4,

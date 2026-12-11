@@ -24,6 +24,9 @@ them) and the reasons of the slow-marked ones there.
 ReDoS sweeps (#5166): a test under tests/extraction/ whose name has `redos` or `linear_on_pathological` is marked
 `redos_sweep`, so a pull request that changes no sweep input deselects them (tests/tools/sweep_plan.py, smoke-test.yml).
 The hook is tryfirst: pytest's own `-m` deselection and pytest-split's slicing must both see the marker.
+
+Offline guard (#10687, tests/_offline_isolation.py): a test that runs an `aggregate` / `assess` / `--offline` entry
+point in-process turns on a process-wide socket guard; it is undone around every test so it cannot refuse a later one.
 """
 
 import functools
@@ -31,6 +34,7 @@ import hashlib
 import json
 import os
 
+import _offline_isolation
 import pytest
 
 _MAX_ID_CHARS = 64
@@ -51,6 +55,13 @@ def pytest_make_parametrize_id(val):
 def pytest_configure(config):
     if hasattr(config, "workerinput"):  # an xdist worker (the scans it runs inherit this)
         os.environ.setdefault("GALAXYSCOPE_MAX_WORKERS", "1")
+
+
+@pytest.fixture(autouse=True)
+def _no_leaked_offline_guard():
+    _offline_isolation.restore()  # a module / session fixture may have installed it
+    yield
+    _offline_isolation.restore()
 
 
 def _slow_reason(item):

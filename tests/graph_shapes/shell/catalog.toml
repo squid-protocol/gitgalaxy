@@ -129,7 +129,7 @@ kind = "import"
 title = "source behind builtin"
 shape = "import:source+builtin+name"
 status = "gap"
-issue = 10127
+issue = 10715
 observed = []
 expect = ["main.sh -> lib.sh"]
 [case.files]
@@ -164,7 +164,7 @@ kind = "import"
 title = "source line inside a here-document"
 decoy = "string"
 status = "gap"
-issue = 10127
+issue = 10717
 observed = ["main.sh -> lib.sh"]
 expect = []
 [case.files]
@@ -276,7 +276,7 @@ kind = "call"
 title = "call in backticks"
 shape = "call:name+in-backtick"
 status = "gap"
-issue = 10127
+issue = 10709
 observed = []
 expect = ["main.sh:run -> lib.sh:help"]
 [case.files]
@@ -366,7 +366,7 @@ kind = "call"
 title = "namespaced function name"
 shape = "call:namespaced+in-function"
 status = "gap"
-issue = 10127
+issue = 10714
 observed = []
 expect = ["main.sh:run -> lib.sh:log::info"]
 [case.files]
@@ -379,7 +379,7 @@ kind = "call"
 title = "dotted function name"
 shape = "call:dotted+in-function"
 status = "gap"
-issue = 10127
+issue = 10714
 observed = []
 expect = ["main.sh:run -> lib.sh:log.info"]
 [case.files]
@@ -392,7 +392,7 @@ kind = "call"
 title = "completion function named by complete -F"
 shape = "call:function-argument"
 status = "gap"
-issue = 10127
+issue = 10714
 observed = []
 expect = ["main.sh:<module> -> lib.sh:_comp"]
 [case.files]
@@ -416,7 +416,7 @@ kind = "call"
 title = "trap handler given as a string"
 shape = "call:trap-string+in-function"
 status = "gap"
-issue = 10127
+issue = 10714
 observed = []
 expect = ["main.sh:run -> lib.sh:help"]
 [case.files]
@@ -442,7 +442,7 @@ kind = "call"
 title = "call behind command"
 shape = "call:wrapped+command+in-function"
 status = "gap"
-issue = 10127
+issue = 10714
 observed = []
 expect = ["main.sh:run -> lib.sh:help"]
 [case.files]
@@ -466,7 +466,7 @@ kind = "call"
 title = "substitution in an unquoted here-document"
 shape = "call:name+in-heredoc"
 status = "gap"
-issue = 10127
+issue = 10709
 observed = []
 expect = ["main.sh:run -> lib.sh:help"]
 [case.files]

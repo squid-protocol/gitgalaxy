@@ -1,0 +1,463 @@
+# Graph shapes for Db2 SQL (#10127). Our own fixtures; `expect` is what Db2 for z/OS does (SQL Reference, SQL PL),
+# `observed` what the engine draws today. Labels are the routines (without their schema); a statement outside one is
+# `<module>`.
+# Run: python tests/tools/graph_shapes.py db2_sql
+
+[[case]]
+id = "CALL-SQL-001"
+kind = "call"
+title = 'CALL at the top level of a script'
+shape = "call:call"
+status = "supported"
+expect = ['a.sql:<module> -> b.sql:P2']
+[case.files]
+"a.sql" = '''
+CALL P2();
+'''
+"b.sql" = '''
+CREATE PROCEDURE P2 ()
+LANGUAGE SQL
+BEGIN
+  RETURN;
+END;
+'''
+
+[[case]]
+id = "CALL-SQL-002"
+kind = "call"
+title = 'CALL from a procedure'
+shape = "call:call+in-procedure"
+status = "supported"
+expect = ['a.sql:P1 -> b.sql:P2']
+[case.files]
+"a.sql" = '''
+CREATE PROCEDURE P1 ()
+LANGUAGE SQL
+BEGIN
+  CALL P2();
+END;
+'''
+"b.sql" = '''
+CREATE PROCEDURE P2 ()
+LANGUAGE SQL
+BEGIN
+  RETURN;
+END;
+'''
+
+[[case]]
+id = "CALL-SQL-003"
+kind = "call"
+title = 'CALL with a schema'
+shape = "call:call+in-procedure+qualified"
+status = "supported"
+expect = ['a.sql:P1 -> b.sql:P2']
+[case.files]
+"a.sql" = '''
+CREATE PROCEDURE P1 ()
+LANGUAGE SQL
+BEGIN
+  CALL S1.P2();
+END;
+'''
+"b.sql" = '''
+CREATE PROCEDURE S1.P2 ()
+LANGUAGE SQL
+BEGIN
+  RETURN;
+END;
+'''
+
+[[case]]
+id = "CALL-SQL-004"
+kind = "call"
+title = 'CALL with a location and a schema'
+shape = "call:call+in-procedure+remote"
+status = "supported"
+expect = ['a.sql:P1 -> b.sql:P2']
+[case.files]
+"a.sql" = '''
+CREATE PROCEDURE P1 ()
+LANGUAGE SQL
+BEGIN
+  CALL LOC1.S1.P2();
+END;
+'''
+"b.sql" = '''
+CREATE PROCEDURE S1.P2 ()
+LANGUAGE SQL
+BEGIN
+  RETURN;
+END;
+'''
+
+[[case]]
+id = "CALL-SQL-005"
+kind = "call"
+title = 'CALL without parentheses'
+shape = "call:call+in-procedure+no-arguments"
+status = "supported"
+expect = ['a.sql:P1 -> b.sql:P2']
+[case.files]
+"a.sql" = '''
+CREATE PROCEDURE P1 ()
+LANGUAGE SQL
+BEGIN
+  CALL P2;
+END;
+'''
+"b.sql" = '''
+CREATE PROCEDURE P2 ()
+LANGUAGE SQL
+BEGIN
+  RETURN;
+END;
+'''
+
+[[case]]
+id = "CALL-SQL-006"
+kind = "call"
+title = 'CALL of a delimited name'
+shape = "call:call+delimited+in-procedure"
+status = "gap"
+issue = 10127
+expect = ['a.sql:P1 -> b.sql:"P2"']
+observed = []
+[case.files]
+"a.sql" = '''
+CREATE PROCEDURE P1 ()
+LANGUAGE SQL
+BEGIN
+  CALL "P2"();
+END;
+'''
+"b.sql" = '''
+CREATE PROCEDURE "P2" ()
+LANGUAGE SQL
+BEGIN
+  RETURN;
+END;
+'''
+
+[[case]]
+id = "CALL-SQL-007"
+kind = "call"
+title = 'CALL from a SQL function'
+shape = "call:call+in-function"
+status = "supported"
+expect = ['a.sql:F0 -> b.sql:P2']
+[case.files]
+"a.sql" = '''
+CREATE FUNCTION F0 (X INT)
+RETURNS INT
+LANGUAGE SQL
+BEGIN ATOMIC
+  CALL P2();
+  RETURN 1;
+END;
+'''
+"b.sql" = '''
+CREATE PROCEDURE P2 ()
+LANGUAGE SQL
+BEGIN
+  RETURN;
+END;
+'''
+
+[[case]]
+id = "CALL-SQL-008"
+kind = "call"
+title = 'CALL from a trigger'
+shape = "call:call+in-trigger"
+status = "supported"
+expect = ['a.sql:TR1 -> b.sql:P2']
+[case.files]
+"a.sql" = '''
+CREATE TRIGGER TR1 AFTER INSERT ON T1
+FOR EACH ROW
+BEGIN ATOMIC
+  CALL P2();
+END;
+'''
+"b.sql" = '''
+CREATE PROCEDURE P2 ()
+LANGUAGE SQL
+BEGIN
+  RETURN;
+END;
+'''
+
+[[case]]
+id = "CALL-SQL-009"
+kind = "call"
+title = 'CALL between routines ended by a --#SET TERMINATOR character'
+shape = "call:call+in-procedure"
+status = "gap"
+issue = 10127
+expect = ['a.sql:P1 -> b.sql:P2']
+observed = []
+[case.files]
+"a.sql" = '''
+--#SET TERMINATOR @
+CREATE PROCEDURE P1 ()
+LANGUAGE SQL
+BEGIN
+  CALL P2();
+END@
+'''
+"b.sql" = '''
+--#SET TERMINATOR @
+CREATE PROCEDURE P2 ()
+LANGUAGE SQL
+BEGIN
+  RETURN;
+END@
+'''
+
+[[case]]
+id = "CALL-SQL-010"
+kind = "call"
+title = 'a function in a query'
+shape = "call:function"
+status = "supported"
+expect = ['a.sql:<module> -> b.sql:F1']
+[case.files]
+"a.sql" = '''
+SELECT F1(C1) FROM T1;
+'''
+"b.sql" = '''
+CREATE FUNCTION F1 (X INT)
+RETURNS INT
+LANGUAGE SQL
+RETURN 1;
+'''
+
+[[case]]
+id = "CALL-SQL-011"
+kind = "call"
+title = 'a function in a procedure'
+shape = "call:function+in-procedure"
+status = "supported"
+expect = ['a.sql:P1 -> b.sql:F1']
+[case.files]
+"a.sql" = '''
+CREATE PROCEDURE P1 ()
+LANGUAGE SQL
+BEGIN
+  DECLARE Y INT;
+  SET Y = F1(1);
+END;
+'''
+"b.sql" = '''
+CREATE FUNCTION F1 (X INT)
+RETURNS INT
+LANGUAGE SQL
+RETURN 1;
+'''
+
+[[case]]
+id = "CALL-SQL-012"
+kind = "call"
+title = 'a function with a schema'
+shape = "call:function+qualified"
+status = "supported"
+expect = ['a.sql:<module> -> b.sql:F1']
+[case.files]
+"a.sql" = '''
+SELECT S1.F1(C1) FROM T1;
+'''
+"b.sql" = '''
+CREATE FUNCTION S1.F1 (X INT)
+RETURNS INT
+LANGUAGE SQL
+RETURN 1;
+'''
+
+[[case]]
+id = "CALL-SQL-013"
+kind = "call"
+title = 'a function with a delimited name'
+shape = "call:function+delimited"
+status = "gap"
+issue = 10127
+expect = ['a.sql:<module> -> b.sql:"F1"']
+observed = []
+[case.files]
+"a.sql" = '''
+SELECT "F1"(C1) FROM T1;
+'''
+"b.sql" = '''
+CREATE FUNCTION "F1" (X INT)
+RETURNS INT
+LANGUAGE SQL
+RETURN 1;
+'''
+
+[[case]]
+id = "CALL-SQL-014"
+kind = "call"
+title = 'a function in the body of another function'
+shape = "call:function+in-function"
+status = "supported"
+expect = ['a.sql:F0 -> b.sql:F1']
+[case.files]
+"a.sql" = '''
+CREATE FUNCTION F0 (X INT)
+RETURNS INT
+LANGUAGE SQL
+RETURN F1(X);
+'''
+"b.sql" = '''
+CREATE FUNCTION F1 (X INT)
+RETURNS INT
+LANGUAGE SQL
+RETURN 1;
+'''
+
+[[case]]
+id = "CALL-SQL-015"
+kind = "call"
+title = 'a function in a trigger'
+shape = "call:function+in-trigger"
+status = "supported"
+expect = ['a.sql:TR1 -> b.sql:F1']
+[case.files]
+"a.sql" = '''
+CREATE TRIGGER TR1 NO CASCADE BEFORE INSERT ON T1
+REFERENCING NEW AS N
+FOR EACH ROW
+SET N.C1 = F1(N.C1);
+'''
+"b.sql" = '''
+CREATE FUNCTION F1 (X INT)
+RETURNS INT
+LANGUAGE SQL
+RETURN 1;
+'''
+
+[[case]]
+id = "CALL-SQL-016"
+kind = "call"
+title = 'a CALL held in a dynamic statement string'
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"a.sql" = '''
+CREATE PROCEDURE P1 ()
+LANGUAGE SQL
+BEGIN
+  EXECUTE IMMEDIATE 'CALL P2()';
+END;
+'''
+"b.sql" = '''
+CREATE PROCEDURE P2 ()
+LANGUAGE SQL
+BEGIN
+  RETURN;
+END;
+'''
+
+[[case]]
+id = "CALL-SQL-017"
+kind = "call"
+title = 'a CALL in a comment'
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"a.sql" = '''
+CREATE PROCEDURE P1 ()
+LANGUAGE SQL
+BEGIN
+  -- CALL P2();
+  /* CALL P2(); */
+  RETURN;
+END;
+'''
+"b.sql" = '''
+CREATE PROCEDURE P2 ()
+LANGUAGE SQL
+BEGIN
+  RETURN;
+END;
+'''
+
+[[case]]
+id = "CALL-SQL-018"
+kind = "call"
+title = 'a REFERENCES table that has the name of a function'
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"a.sql" = '''
+CREATE TABLE T2 (A INT, FOREIGN KEY (A) REFERENCES F1 (A));
+'''
+"b.sql" = '''
+CREATE FUNCTION F1 (X INT)
+RETURNS INT
+LANGUAGE SQL
+RETURN 1;
+'''
+
+[[case]]
+id = "IMP-SQL-001"
+kind = "import"
+title = 'CONNECT TO a database imports no file'
+shape = "import:connect"
+status = "supported"
+expect = []
+[case.files]
+"a.sql" = '''
+CONNECT TO SAMPLE;
+'''
+"sample.ddl" = '''
+CREATE TABLE T1 (A INT);
+'''
+
+[[case]]
+id = "IMP-SQL-002"
+kind = "import"
+title = 'a CONNECT TO held in a string'
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"a.sql" = '''
+SELECT 'CONNECT TO SAMPLE' FROM T1;
+'''
+"sample.ddl" = '''
+CREATE TABLE T9 (A INT);
+'''
+
+[[case]]
+id = "IMP-SQL-003"
+kind = "import"
+title = 'a CONNECT TO in a comment'
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"a.sql" = '''
+-- CONNECT TO SAMPLE;
+/* CONNECT TO SAMPLE; */
+'''
+"sample.ddl" = '''
+CREATE TABLE T9 (A INT);
+'''
+
+[[case]]
+id = "IMP-SQL-004"
+kind = "import"
+title = 'a table that has the name of a file'
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"a.sql" = '''
+SELECT * FROM SAMPLE;
+'''
+"sample.ddl" = '''
+CREATE TABLE T9 (A INT);
+'''

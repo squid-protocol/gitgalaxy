@@ -65,6 +65,8 @@ FAULT_COMMANDS = (
     "PUT-CONTAINER",  # #6882 (register X17): nameless; GET-CONTAINER too (DELETE / MOVE CONTAINER are not planned: no burned program codes RESP on them)
     "GET-CONTAINER",
     "CALL-CEELOCT",  # #6882: the LE callable service CEELOCT's one failure, CEE2F3; nameless (see LE_FEEDBACK)
+    "WEB-OPEN",  # #9630 (register X35): nameless; a stated peer's connection fails (IOERR 42 / NOTFND 20)
+    "WEB-SEND",  # #9630 (register X37): nameless; the client's connection fails under the response (IOERR 42)
 )  # a file command (FILE), an INQUIRE PROGRAM (the program's name in `file`)
 
 # #4986 (register X43): IBM's LINK conditions the region does not raise and that have no sourced abend code
@@ -246,6 +248,18 @@ UI_FAULT_CONDITIONS: dict[str, dict[str, tuple[int, ...]]] = {
     # #6882: CALL "CEELOCT" -- IBM (z/OS LE Programming Reference, CEELOCT, ceea300/clcloct.htm) lists CEE2F3, severity 3, message 2531 ("The local time
     # was not available from the system") and no other failure. The call is not performed: its outputs stay, FC holds the token
     "CALL-CEELOCT": {"CEE2F3": ()},
+    # #9630 (X35): WEB OPEN (CICS TS 6.x, -web-open "Conditions") -- IOERR RESP2 42 "Socket error. There is a connectivity
+    # issue.", NOTFND RESP2 20 "Hostname is not resolved by name server or the format of the host option is incorrect." The
+    # open is not performed (no session, SESSTOKEN left alone) and is planned only on an open to a stated peer that the
+    # program's own operands do not already fail. The rest needs a proxy, TLS, an exit, a URIMAP object's state, the OPTIONS
+    # request or a timeout no case models (IOERR 38, INVREQ 14 / 22 / 23 / 41 / 48 / 63 / 66 / 67 / 96 / 137 / 144 / 158 /
+    # 159, NOTFND 39 / 61, NOTAUTH 100, TIMEDOUT 62): refused
+    "WEB-OPEN": {"IOERR": (42,), "NOTFND": (20,)},
+    # #9630 (X37): WEB SEND (server, CICS TS 6.x, -web-send-server "Conditions") -- IOERR RESP2 42 "Socket error." The send is
+    # not performed (nothing sent or held) and, as IBM's INVREQ RESP2 89 "Previous send over this connection failed. No further
+    # sends permitted." says, none may follow (refused). INVREQ 41 "The connection has been closed." is not planned: IBM does not
+    # say who closed it, and the rest are the program's operands or chunking, containers and code pages the model refuses
+    "WEB-SEND": {"IOERR": (42,)},
 }
 # #6882: a planned LE feedback code's message number, the plan line's RESP field; #6967: SECERROR, COMPSTATUS's CVDA
 LE_FEEDBACK = {"CEE2F3": 2531, "SECERROR": 1214}
@@ -263,6 +277,8 @@ UI_NAMELESS = (
     "PUT-CONTAINER",
     "GET-CONTAINER",
     "CALL-CEELOCT",
+    "WEB-OPEN",
+    "WEB-SEND",
 )
 
 
@@ -282,6 +298,10 @@ def _ui_fault_resp2(sc: dict[str, Any], f: dict[str, Any], cmd: str, resp2: int)
         if cmd.endswith("-CONTAINER")
         else "the LE feedback code IBM lists"
         if cmd.startswith("CALL-")
+        else "X35"
+        if cmd == "WEB-OPEN"
+        else "X37"
+        if cmd == "WEB-SEND"
         else "X71"
     )
     ibm = UI_FAULT_CONDITIONS[cmd].get(f["resp"])

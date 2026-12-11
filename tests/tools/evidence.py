@@ -75,6 +75,8 @@ CRUCIBLE_PORTS = REPO_ROOT / "tests" / "cics_crucible" / "ports"
 CRUCIBLE_COVERAGE = REPO_ROOT / "tests" / "cics_crucible" / "coverage.json"
 CORPORA = REPO_ROOT / "tests" / "cobol_mainframe" / "corpora.json"
 MUTATION_SCORES = REPO_ROOT / "docs" / "language_status" / "mutation_scores.json"
+RULES_CATALOGUE = REPO_ROOT / "docs" / "language_status" / "cobolrt_rules.json"
+RULES_REL = "docs/language_status/cobolrt_rules.json"
 PAGES = REPO_ROOT / "docs" / "language_status" / "evidence"
 RECORD_NAME = "evidence.json"
 FORMAT = "gitgalaxy-evidence/1"
@@ -92,13 +94,18 @@ ATTESTATION = ("I reviewed this evidence summary (scenarios run, coverage, unpro
                "and accept it for {purpose}.")  # fmt: skip
 
 # ---- the inputs a proof is fingerprinted against ---------------------------------------------------------------------
-INPUTS = ("port", "case", "corpus", "differences", "options", "harness", "oracle", "generator")
+INPUTS = ("port", "case", "corpus", "differences", "options", "harness", "oracle", "generator", "rules")
 # Q1: stale here fails CI (the PR re-proves). #4704: "options" is the program's resolved compile / runtime options
 # (gitgalaxy.core.estate_options.effective_options: installation defaults, the estate's PARM, the case's compiler_options,
 # LE / Db2 / CICS options), so changing what an estate compiles or runs under makes its proofs stale. The program's own
 # CBL / PROCESS cards are source: the corpus pin fixes them.
 BLOCKING = ("port", "case", "corpus", "differences", "options")
-SCHEDULED = ("harness", "oracle", "generator")  # Q1: stale here is re-proven by the scheduled job
+SCHEDULED = (
+    "harness",
+    "oracle",
+    "generator",
+    "rules",
+)  # Q1: stale here is re-proven by the scheduled job (#4713: rules)
 MUTATION_INPUTS = ("port", "case", "corpus", "harness", "oracle")  # Q3: the generator alone keeps a score
 HARNESS = ("tests/tools/equivalence.py", "tests/tools/equivalence_common.py", "tests/tools/equivalence_java.py",
            "tests/tools/equivalence_inputs.py", "tests/tools/equivalence_cics.py",
@@ -664,14 +671,30 @@ def spec_inputs(t: Target, files: Any, read: Any = None, names: Any = None) -> d
     return out
 
 
+def rules_input(exercised_rules: Iterable[str] | None = None, read: Any = None) -> dict[str, Any]:
+    """#4713: Fingerprint of docs/language_status/cobolrt_rules.json, plus per-rule digests for exercised rules."""
+    raw = read(RULES_REL) if read is not None else (RULES_CATALOGUE.read_bytes() if RULES_CATALOGUE.is_file() else b"")
+    out: dict[str, Any] = {"path": RULES_REL, "sha256": hashlib.sha256(raw).hexdigest()}
+    ids = sorted({str(r) for r in (exercised_rules or ()) if r})
+    if ids and raw:
+        try:
+            cat = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            cat = {}
+        by_id = {r["id"]: r for r in cat.get("rules", []) if isinstance(r, dict) and "id" in r}
+        out["by_id"] = {rid: json_sha256(by_id.get(rid)) for rid in ids}
+    return out
+
+
 def compute_inputs(t: Target, differences: list[Any] | None = None, files: Any = None,
-                   read: Any = None) -> dict[str, Any]:  # fmt: skip
+                   read: Any = None, exercised_rules: Iterable[str] | None = None) -> dict[str, Any]:  # fmt: skip
     """The fingerprints of the target's inputs in the tree now (or, with files / read, at a commit)."""
     files = files if files is not None else _files_now()
     out = spec_inputs(t, files, read)
     out["corpus"] = {**t.corpus, "sha256": json_sha256(t.corpus)}
     out["differences"] = {"sha256": json_sha256(differences or [])}
     out["options"] = options_input(t)
+    out["rules"] = rules_input(exercised_rules, read=read)
     out["digest"] = json_sha256({k: out[k]["sha256"] for k in INPUTS})
     return out
 
@@ -711,6 +734,20 @@ def changed(stored: dict[str, Any] | None, now: dict[str, Any], names: tuple[str
             # changes no option the harness acts on. The next proof stores the full input.
             if now[n]["semantic_sha256"] != now[n]["legacy_semantic_sha256"]:
                 out.append(n)
+        elif n == "rules":
+            # #4713: a record from before this input existed stays current until its next proof records `rules`.
+            # Once recorded, changing any exercised rule's catalogue entry (or the whole catalogue when `by_id` is absent)
+            # marks the record stale on `rules`.
+            sr = stored.get(n)
+            if not sr:
+                continue
+            if sr.get("sha256") != now[n]["sha256"]:
+                s_by, n_by = sr.get("by_id"), now[n].get("by_id")
+                if isinstance(s_by, dict) and isinstance(n_by, dict):
+                    if any(s_by.get(rid) != n_by.get(rid) for rid in s_by):
+                        out.append(n)
+                else:
+                    out.append(n)
         elif (stored.get(n) or {}).get("sha256") != now[n]["sha256"]:
             comps = component_changed(stored.get(n) or {}, now[n])
             if comps is None or comps:  # (None: a whole-input record; [] only a component this target never uses)
@@ -973,20 +1010,167 @@ def new_record(t: Target) -> dict[str, Any]:
             "mutation": None, "differences": [], "oracle": None, "provenance": None, "approvals": []}  # fmt: skip
 
 
-def load(t: Target) -> dict[str, Any] | None:
+def committed(t: Target) -> dict[str, Any] | None:
+    """The record as its file has it (no receipt): what a writer starts from."""
     return json.loads(t.record.read_text(encoding="utf-8")) if t.record.is_file() else None
+
+
+def load(t: Target) -> dict[str, Any] | None:
+    """`committed`, and for one of the repo's own records a matching receipt's fingerprints in place of its own."""
+    rec = committed(t)
+    if rec is None or not (t.record.is_relative_to(CASES) or t.record.is_relative_to(CRUCIBLE_PORTS)):
+        return rec
+    receipt = load_receipts().get(t.key)
+    return apply_receipt(rec, receipt) if receipt and receipt_applies(rec, receipt) else rec
+
+
+# ---- receipts (#8033) ------------------------------------------------------------------------------------------------
+# A re-proof that moved only fingerprints and timestamps leaves the record on main as it is: the new values go to a
+# receipts file published on the `generated` branch, and load() lays them over the record. Everything else is a claim.
+RECEIPTS = CASES / "evidence_receipts.json"
+RECEIPTS_FORMAT = "evidence-receipts/1"
+_RECEIPT_FIELDS = ("inputs", "proof.at", "proof.harness_commit", "proof.inputs_digest", "coverage.inputs_digest",
+                   "oracle.models", "oracle.image.id")  # fmt: skip
+_DET_RECEIPT_FIELDS = ("proof.det_sweep.ledger_sha256", "proof.det_sweep.measured_at",
+                       "proof.det_sweep.stale_inputs", "coverage.source")  # a det record's: they name the sweep's commit  # fmt: skip
+
+
+def _slots(rec: dict[str, Any]) -> Iterable[tuple[str, dict[str, Any], str]]:
+    """(field, the dict that holds it, its key) for each receipt field the record has."""
+    det = (rec.get("proof") or {}).get("source") == DET_SOURCE
+    for field in (*_RECEIPT_FIELDS, *(_DET_RECEIPT_FIELDS if det else ())):
+        *parents, key = field.split(".")
+        node: Any = rec
+        for name in parents:
+            node = node.get(name) if isinstance(node, dict) else None
+        if isinstance(node, dict) and key in node:
+            yield field, node, key
+
+
+def claim_digest(rec: dict[str, Any]) -> str:
+    """sha256 of what the record claims: everything but the receipt fields' values and the approvals (a person's)."""
+    claim = json.loads(json.dumps(rec))
+    claim.pop("approvals", None)
+    for _, node, key in _slots(claim):
+        node[key] = "*"  # the value only: a field that appears or goes is a change of claim
+    return json_sha256(claim)
+
+
+def receipt_for(old: dict[str, Any], new: dict[str, Any]) -> dict[str, Any] | None:
+    """The receipt that stands for `new` over the committed `old`, or None when the record has to be rewritten: its
+    claim or a BLOCKING fingerprint moved."""
+    claim = claim_digest(new)
+    held, now = old.get("inputs") or {}, new.get("inputs") or {}
+    if claim != claim_digest(old) or any(held.get(n) != now.get(n) for n in BLOCKING):
+        return None
+    return {"claim": claim, "at": (new.get("proof") or {}).get("at"),
+            "fields": {field: node[key] for field, node, key in _slots(new)}}  # fmt: skip
+
+
+def receipt_applies(rec: dict[str, Any], receipt: dict[str, Any]) -> bool:
+    """The receipt was taken for the record's claim and BLOCKING fingerprints, and is no older than the record: a
+    change that rewrote the record leaves an older receipt describing nothing, and it is ignored."""
+    fields = receipt.get("fields")
+    inputs = fields.get("inputs") if isinstance(fields, dict) else None
+    held = rec.get("inputs") or {}
+    return (isinstance(inputs, dict) and receipt.get("claim") == claim_digest(rec)
+            and all(inputs.get(n) == held.get(n) for n in BLOCKING)
+            and str(receipt.get("at") or "") >= str((rec.get("proof") or {}).get("at") or ""))  # fmt: skip
+
+
+def apply_receipt(rec: dict[str, Any], receipt: dict[str, Any]) -> dict[str, Any]:
+    out = json.loads(json.dumps(rec))
+    for field, node, key in list(_slots(out)):
+        if field in receipt["fields"]:
+            node[key] = receipt["fields"][field]
+    return out
+
+
+def read_receipts_file(path: Path | None = None) -> dict[str, Any]:
+    """{"records": {key: receipt}, "refreshed": stamp or None}; empty when there is no file or it cannot be read (a
+    reader then sees the committed records)."""
+    try:
+        data = json.loads((path or RECEIPTS).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = None
+    if not isinstance(data, dict) or data.get("format") != RECEIPTS_FORMAT:
+        data = {}
+    records, stamp = data.get("records"), data.get("refreshed")
+    return {"records": {k: r for k, r in records.items() if isinstance(r, dict)} if isinstance(records, dict) else {},
+            "refreshed": stamp if isinstance(stamp, dict) else None}  # fmt: skip
+
+
+_receipts_cache: dict[tuple[str, int, int], dict[str, Any]] = {}
+
+
+def load_receipts() -> dict[str, Any]:
+    """The records' receipts of RECEIPTS, parsed once per version of the file (load() is called per record)."""
+    try:
+        st = RECEIPTS.stat()
+    except OSError:
+        return {}
+    version = (str(RECEIPTS), st.st_mtime_ns, st.st_size)
+    if version not in _receipts_cache:
+        _receipts_cache.clear()
+        _receipts_cache[version] = read_receipts_file()["records"]
+    return _receipts_cache[version]
+
+
+def write_receipts(records: dict[str, Any], stamp: dict[str, Any] | None) -> None:
+    """Deterministic, so an unchanged set is an unchanged file (and `generated_branch.py publish` commits nothing)."""
+    about = ("#8033: evidence record receipts -- per record, the fingerprints and times its committed evidence.json was "
+             "last re-proven with, the claim unchanged; `refreshed` names the last full Evidence Refresh that needed "
+             "nothing on main (release_evidence_gate.py). Written in Evidence Refresh; on the `generated` branch.")  # fmt: skip
+    body = {"format": RECEIPTS_FORMAT, "about": about, "refreshed": stamp, "records": dict(sorted(records.items()))}
+    RECEIPTS.write_text(json.dumps(body, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    _receipts_cache.clear()
+
+
+def keep_receipt(t: Target, before: bytes | None) -> bool:
+    """After a re-proof of `t`: when only receipt fields moved from `before`, put the record's bytes back and keep the
+    new values as its receipt. True when it did."""
+    new = committed(t)
+    if before is None or new is None:
+        return False
+    receipt = receipt_for(json.loads(before.decode("utf-8")), new)
+    if receipt is None:
+        return False
+    t.record.write_bytes(before)
+    held = read_receipts_file()
+    write_receipts({**held["records"], t.key: receipt}, held["refreshed"])
+    return True
+
+
+def merge_receipts(files: list[Path], refreshed: str | None = None) -> int:
+    """The current receipts and each shard's `files`, the newest per record (`at`), into the receipts file; those the
+    committed records no longer need (they do not apply, or say what the record says) are dropped. `refreshed`: the
+    commit of a full refresh that needed nothing on main."""
+    held = read_receipts_file()
+    best, stamp = held["records"], held["refreshed"]
+    for f in files:
+        for key, r in read_receipts_file(f)["records"].items():
+            if key not in best or str(r.get("at") or "") >= str(best[key].get("at") or ""):
+                best[key] = r
+    records = {t.key: committed(t) for t in [*targets(), *det_targets()]}
+    kept = {k: r for k, r in best.items()
+            if (rec := records.get(k)) and receipt_applies(rec, r) and apply_receipt(rec, r) != rec}  # fmt: skip
+    if refreshed:
+        stamp = {"commit": refreshed, "at": _now_ts()}
+    write_receipts(kept, stamp)
+    print(f"evidence records: {len(kept)} receipt(s) kept of {len(best)}, from {len(files)} file(s)")
+    return 0
 
 
 def save(t: Target, rec: dict[str, Any]) -> None:
     """Write the tool-owned sections. The approvals on disk are kept exactly as they are: a tool never writes one."""
-    old = load(t)
+    old = committed(t)
     rec = {**rec, "approvals": (old or {}).get("approvals", [])}
     t.record.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def record_proof(t: Target, report: dict[str, Any], work: Path | None = None) -> dict[str, Any]:
     """Write the record of a proof that just ran on the committed port and case (report = its report.json)."""
-    rec = load(t) or new_record(t)
+    rec = committed(t) or new_record(t)
     # #4706: the options the harness found this port's proof cannot claim (equivalence_common.option_differences)
     # are its declared differences of kind "option", replaced by every proof; any other declared difference stays
     rec["differences"] = [
@@ -994,7 +1178,9 @@ def record_proof(t: Target, report: dict[str, Any], work: Path | None = None) ->
     ]
     rec["differences"] += report.get("option_differences") or []
     rec["differences"] += report.get("declared_differences") or []  # #7646: the case's declared_differences
-    inputs = compute_inputs(t, rec.get("differences"))
+    rt_rules = report.get("runtime_rules")
+    exercised_ids = sorted((rt_rules or {}).get("counts", {})) or None
+    inputs = compute_inputs(t, rec.get("differences"), exercised_rules=exercised_ids)
     own = port_files(t)
     rec.update({
         "port": {"paths": own, "sha256": tree_sha256(own),
@@ -1008,6 +1194,10 @@ def record_proof(t: Target, report: dict[str, Any], work: Path | None = None) ->
         "oracle": oracle_section(t, report.get("oracle")),
         "provenance": provenance_section(t),
     })  # fmt: skip
+    if rt_rules:
+        rec["runtime_rules"] = rt_rules
+    else:
+        rec.pop("runtime_rules", None)
     rec["port"]["entry_points"] = rec["reach"]["entry_points"]
     save(t, rec)
     return rec
@@ -1050,8 +1240,10 @@ def record_det_port(t: Target, ledger: dict[str, Any] | None = None, mutation: A
         raise ValueError(f"{t.case}: the det-sweep ledger is stale on {', '.join(last['stale_inputs'])}: re-sweep it")
     entry = ledger[t.case]
     pc, pl, bc, bt = last["coverage"]
-    rec = load(t) or new_record(t)
-    inputs = compute_inputs(t, rec.get("differences"))
+    rec = committed(t) or new_record(t)
+    rt_rules = entry.get("runtime_rules")
+    exercised_ids = sorted((rt_rules or {}).get("counts", {})) or None
+    inputs = compute_inputs(t, rec.get("differences"), exercised_rules=exercised_ids)
     if mutation is None:
         import det_mutation as dm
 
@@ -1078,6 +1270,10 @@ def record_det_port(t: Target, ledger: dict[str, Any] | None = None, mutation: A
     if mutation:
         rec["proof"]["det_mutation"] = {k: mutation.get(k) for k in ("score", "survived", "accounted", "unaccounted",
                                                                       "l5", "current") if k in mutation}  # fmt: skip
+    if rt_rules:
+        rec["runtime_rules"] = rt_rules
+    else:
+        rec.pop("runtime_rules", None)
     save(t, rec)
     return rec
 
@@ -1101,7 +1297,7 @@ def refresh_mutation(keys: list[str] | None = None) -> list[str]:
     for t in [*own, *(s for s in shared if s.key not in {o.key for o in own})]:
         if keys and t.key not in keys:
             continue
-        rec = load(t)
+        rec = committed(t)
         if rec is None:
             continue
         rec["mutation"] = mutation_section(t, rec.get("mutation"))
@@ -1123,7 +1319,8 @@ def status(rec: dict[str, Any] | None, t: Target, *, live: bool = True,
     reasons: list[str] = []
     stale: list[str] = []
     sections: dict[str, str] = {}
-    now = compute_inputs(t, rec.get("differences")) if live else None
+    exercised_ids = sorted(((rec.get("runtime_rules") or {}).get("counts") or {}).keys()) or None
+    now = compute_inputs(t, rec.get("differences"), exercised_rules=exercised_ids) if live else None
     proof = rec.get("proof")
     if now is not None and proof:
         stale = changed(rec.get("inputs"), now)
@@ -1294,7 +1491,9 @@ def sign(t: Target, by: str, purpose: str, decision: str, note: str | None, *, i
     st = status(rec, t)
     if rec is None or (decision == "approved" and not st["status"].startswith("proven")):
         raise ApprovalRefused(f"{t.key}: {st['status']} ({'; '.join(st['reasons'])}) -- only a current proof can be "
-                              "approved; re-prove it first (evidence.py prove)")  # fmt: skip
+                              "approved; re-prove it first (evidence.py prove). A record stale only in fingerprints "
+                              "may have a published receipt: python tests/tools/generated_branch.py fetch "
+                              f"{rel_path(RECEIPTS)}")  # fmt: skip
     if decision == "rejected" and not (note or "").strip():
         raise ApprovalRefused("reject: --note says why")
     text = claim(rec, st)
@@ -1325,8 +1524,8 @@ def render_page(t: Target, rec: dict[str, Any]) -> str:
              f"| inputs digest | `{inp.get('digest', '-')}` |"]  # fmt: skip
     for k in INPUTS:
         v = inp.get(k) or {}
-        if k == "options" and not v:
-            continue  # #4704: proven before the options input existed
+        if k in ("options", "rules") and not v:
+            continue  # #4704 / #4713: proven before this input existed
         what = f"{v['name']} @ `{v['ref']}`" if k == "corpus" else (f"{v.get('files')} files" if "files" in v else "")
         lines.append(f"| {k} | {what} `{(v.get('sha256') or '-')[:16]}` |")
         if k == "options" and (rl := runtime_line(v)):  # #4707: only when the record holds runtime options
@@ -1378,8 +1577,17 @@ def render_page(t: Target, rec: dict[str, Any]) -> str:
     c = rec.get("coverage") or {}
     if c.get("uncovered_branches"):
         lines += ["", "## Uncovered branches", "", "| line | kind | outcome | paragraph |", "|---|---|---|---|"]
-        lines += [f"| {u['line']} | {u['kind'] or ''} | {u['outcome']} | {u['unit'] or ''} |"
-                  for u in c["uncovered_branches"]]
+        lines += [
+            f"| {u['line']} | {u['kind'] or ''} | {u['outcome']} | {u['unit'] or ''} |" for u in c["uncovered_branches"]
+        ]
+    rr = rec.get("runtime_rules") or {}
+    if rr.get("rules"):
+        lines += ["", "## Runtime rules (#4713)", "", rr.get("summary", ""), "",
+                  "| rule | hits | status | calibration | title |", "|---|---:|---|---|---|"]  # fmt: skip
+        lines += [
+            f"| `{x['id']}` | {x['hits']} | {x['status']} | {x['calibration']} | {x.get('title', '')} |"
+            for x in rr["rules"]
+        ]
     lines += ["", "## Approvals", ""]
     if not rec.get("approvals"):
         lines.append(
@@ -1453,8 +1661,8 @@ def validate(rec: dict[str, Any]) -> list[str]:
         errs.append(f"kind {rec.get('kind')!r}")
     inp = rec.get("inputs") or {}
     for k in INPUTS:
-        if k == "options" and k not in inp:
-            continue  # #4704: a record proven before the options input existed; its next proof stores it
+        if k in ("options", "rules") and k not in inp:
+            continue  # #4704 / #4713: a record proven before this input existed; its next proof stores it
         if not _SHA.match(str((inp.get(k) or {}).get("sha256", ""))):
             errs.append(f"inputs.{k}.sha256 is not a sha256")
     for k in COMPONENT_INPUTS:  # #4731: optional; a record proven before it has none
@@ -1498,7 +1706,7 @@ def migrate_components(keys: list[str] | None = None, write: bool = True, histor
     for t in targets():
         if keys and t.key not in keys:
             continue
-        rec = load(t)
+        rec = committed(t)
         if not rec or not rec.get("proof") or not rec.get("inputs"):
             continue
         now = compute_inputs(t, rec.get("differences"))
@@ -1656,6 +1864,8 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--offline", action="store_true")
         p.add_argument("--skip-db2", action="store_true", help="leave the Db2 cases (they need a Db2 container)")
         p.add_argument("--only-db2", action="store_true", help="only the Db2 cases (#4733: Evidence Refresh's Db2 job)")
+        p.add_argument("--receipts", action="store_true",
+                       help="#8033: leave a record whose claim did not move as it is and write a receipt for it")  # fmt: skip
         p.add_argument("--shard", type=_parse_shard, metavar="I/N",
                        help="only the I-th of N slices of the records this run would prove (#4744: parallel runners)")  # fmt: skip
         p.add_argument("--jobs", type=_positive_int, default=1, metavar="N",
@@ -1663,6 +1873,9 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--one-jvm", action=argparse.BooleanOptionalAction, default=True,
                        help="run each equivalence proof's Java runs in one session JVM (default on; --no-one-jvm for one per run)")  # fmt: skip
     sub.add_parser("mutation")
+    rc = sub.add_parser("receipts", help="#8033: merge receipts files into the published one and prune it")
+    rc.add_argument("files", nargs="*", type=Path)
+    rc.add_argument("--refreshed", metavar="SHA", help="a full refresh of SHA needed nothing on main: stamp it")
     m = sub.add_parser("migrate", help="#4731: add per-component fingerprints to the records that are current on them")
     m.add_argument("keys", nargs="*")
     m.add_argument("--check", action="store_true", help="write nothing; exit 1 when a record could be migrated")
@@ -1704,11 +1917,19 @@ def main(argv: list[str] | None = None) -> int:
         prove_kw = {"one_jvm": args.one_jvm} if not args.one_jvm else {}
         db2_lock = threading.Lock()
 
+        receipts_lock = threading.Lock()
+
         def _run_one(target: Target) -> dict[str, Any]:
+            before = target.record.read_bytes() if args.receipts and target.record.is_file() else None
             if target.db2:
                 with db2_lock:
-                    return prove(target, work, args.crucible, args.offline, **prove_kw)
-            return prove(target, work, args.crucible, args.offline, **prove_kw)
+                    got = prove(target, work, args.crucible, args.offline, **prove_kw)
+            else:
+                got = prove(target, work, args.crucible, args.offline, **prove_kw)
+            if "error" not in got:
+                with receipts_lock:  # written per record, so a job that times out keeps what it proved
+                    keep_receipt(target, before)
+            return got
 
         if args.jobs <= 1 or len(selected) <= 1:
             results = [(t, _run_one(t)) for t in selected]
@@ -1738,6 +1959,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{k}: {', '.join(ins)}")
         print(f"{len(done)} record(s) {'could be' if args.check else ''} migrated to component fingerprints")
         return 1 if args.check and done else 0
+    if args.cmd == "receipts":
+        return merge_receipts(args.files, args.refreshed)
     if args.cmd == "mutation":
         done = refresh_mutation()
         write_pages()

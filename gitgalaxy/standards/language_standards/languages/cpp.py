@@ -143,6 +143,8 @@ DEFINITION: dict[str, Any] = {
     # #8161 (X3): receiver types for the call resolver's `typed` step: parameters, locals, constructions and
     # struct/class fields name `x`'s class in `x.m()` (core/receiver_types.py).
     "calls_out_receiver_types": True,
+    # #10128: `(*fp)(x)` calls through a pointer (detector `_open_deref_calls`). A top-level helper flag.
+    "calls_out_deref_callees": True,
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
@@ -156,6 +158,12 @@ DEFINITION: dict[str, Any] = {
         "_calls_out_ignore": frozenset(
             {
                 "throw",  # #3645: a keyword here; a real function in go/matlab/haskell
+                "asm",  # #10128: an inline assembly block and its qualifiers call nothing
+                "__asm__",
+                "__asm",
+                "_asm",
+                "volatile",
+                "__volatile__",
                 "static_assert",
                 "operator",
                 "constexpr",

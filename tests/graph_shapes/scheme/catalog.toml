@@ -297,7 +297,7 @@ kind = "import"
 title = "a file named for the library that declares another library"
 decoy = "name"
 status = "gap"
-issue = 3641
+issue = 10717
 expect = []
 observed = ["main.scm -> my/util.sld"]
 [case.files]
@@ -342,7 +342,7 @@ kind = "call"
 title = "call at top level"
 shape = "call:name"
 status = "gap"
-issue = 10126
+issue = 10708
 expect = ["main.scm:<module> -> main.scm:helper"]
 observed = []
 [case.files]
@@ -404,7 +404,7 @@ kind = "call"
 title = "call through a prefixed import"
 shape = "call:name+in-define"
 status = "gap"
-issue = 10126
+issue = 10713
 expect = ["main.scm:go -> my/util.sld:run"]
 observed = []
 [case.files]
@@ -417,7 +417,7 @@ kind = "call"
 title = "call through a renamed import"
 shape = "call:name+in-define"
 status = "gap"
-issue = 10126
+issue = 10713
 expect = ["main.scm:go -> my/util.sld:run"]
 observed = []
 [case.files]
@@ -430,7 +430,7 @@ kind = "call"
 title = "a call in a quoted list"
 decoy = "string"
 status = "gap"
-issue = 10126
+issue = 10717
 expect = []
 observed = ["main.scm:go -> main.scm:helper"]
 [case.files]

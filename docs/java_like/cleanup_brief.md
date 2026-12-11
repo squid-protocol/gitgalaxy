@@ -1,0 +1,67 @@
+# Cleanup brief: take a det port to readable, proven Java
+
+[GitGalaxy](../../README.md) / [docs](../README.md) / [java_like](README.md) / **cleanup_brief**
+
+For any agent (any model, any vendor) doing the cleanup pass of epic #10900: the deterministic port is ugly but right;
+you make it read like Java a team would keep, and the equivalence harness re-proves every change. Skill
+`.claude/skills/java-target/` is the long form for Claude Code; this page is what a model needs in its prompt.
+
+## Inputs
+
+1. **The det port** of the case: `python3 tests/tools/det_port.py run CASE --work W --style structured --typed --groups --idiomatic`
+   gives `W/CASE/port` (the `service/` classes you replace, and `cobolrt/` and the project files you keep).
+2. **The COBOL** and its copybooks (`tests/equivalence/CASE/case.json` names them), read next to the det Java.
+3. **The must-not-change contract** of the program: entry points, compared effects, byte-exact quirks, owner rulings
+   (the per-port contract is #10921; until it lands, read `case.json` notes and the det port's comments).
+4. **The shared domain package and glossary** (#10923, not yet there): reuse the records of the targets already
+   written under `tests/java_targets/`.
+5. **Worked examples:** `tests/java_targets/cbsa-inqcust/` (CICS, VSAM), `carddemo-readacct/` (batch),
+   `genapp-lgucus01/` (CICS, Db2, LINK chain), each with a README and a stage map.
+
+## Rules
+
+- **Rules over typed records.** Domain records and an enum per status field; the program's rules in a class with no
+  `cobolrt`. Bytes stay at the boundary (COMMAREA, FD records, LINK areas).
+- **I/O behind a small port interface.** Each EXEC CICS / EXEC SQL / file verb sits behind an adapter that keeps the
+  exact command the det port emits (a LINK stays a LINK: the cases compare LINK events).
+- **Keep the contract.** Same public entry as the det port's service (`runTask`, `handleLink`, `runBatch`, ...).
+  Source defects stay, made explicit and documented; a deviation needs an owner ruling, never a quiet fix.
+- **Never edit the case, the harness or the det runtime to make a proof pass.** A failure means your Java differs
+  from the COBOL: read the differing scenario first; a first failure is usually a byte-exact quirk the det port got
+  for free (binary truncation into a small field, a carried FD value).
+- Burned estates only (`.claude/rules/mainframe-evidence-policy.md`).
+
+## The loop
+
+Put the cleaned files in a directory laid out like a det port (`service/`, `account/`, ... under the modernized
+package; see `tests/java_targets/<case>/port`) and run, after every change:
+
+```
+python3 tests/tools/java_cleanup.py prove CASE --clean DIR --work W [--first-difference] \
+    [--tokens-in N --tokens-out N --usd X --note "what changed"]
+```
+
+It copies the det port, drops the det files your files replace (same path; a det sibling whose name starts with yours,
+such as `FooServiceParas` beside `FooService`), lays your files over it, proves the case and prints one verdict:
+
+```
+CASE iteration 3 (212.4s; replaced 2 det file(s)): NOT PROVED: fault run read-35, ABEND: COBOL `U0999`, Java `None`
+CASE iteration 4 (214.0s; replaced 2 det file(s)): PROVED (16 runs)
+```
+
+The line names the first failing run (main run, a fault run, an entry run, or a CICS scenario), the first differing
+field with the COBOL value against the Java value, or the compiler error when the Java does not build. The full
+report is `W/CASE/cleanup/proof/report.json`. Use `--first-difference` while iterating and one full run at the end.
+Not yet in the line: the COBOL source line behind the field (a later slice of #10922).
+
+## Logging (feeds #10920)
+
+Every `prove` appends a row to `W/cleanup_log.jsonl` (case, iteration, seconds, verdict, first difference, and the
+tokens and dollars **you pass**; nothing is estimated). `java_cleanup.py summary --work W` totals iterations to proof,
+time, tokens and dollars per program. Pass your own counts from the session's usage report on each call.
+
+## Done
+
+Every run of the case proves (a facade re-proof for a CICS case is run with `equivalence.py run CASE --port <dir>`
+as the target READMEs say), then measure with `tests/tools/java_likeness_score.py` and write the README and stage map
+as in the `java-target` skill.

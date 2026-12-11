@@ -36,6 +36,18 @@
    ]
   },
   {
+   "id": "7f5f453ed8",
+   "op": "LIT",
+   "line": 35,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is a public static final CobolProfile constant declared on Csstats2Service and never read by any method",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "61db8d4ae2",
    "op": "NEG",
    "line": 102,
@@ -43,6 +55,54 @@
    "after": "if (!(CicsTask.undefinableFile(name))) {",
    "verdict": "unreachable",
    "reason": "Csstats2Service.java line 102: the guard of the private store(String) helper, which has no caller in Csstats2Service.java: the program issues no file control command and the case has datasets {}, so no input runs it"
+  },
+  {
+   "id": "378d2557df",
+   "op": "LIT",
+   "line": 126,
+   "before": "f9_GETPOL = \"GETPOL  \";",
+   "after": "f9_GETPOL = \"XETPOL  \";",
+   "verdict": "equivalent",
+   "reason": "f9_GETPOL (GETPOL) is only declared and initialized in initialState(), never read anywhere in Csstats2Service",
+   "tried": [
+    "atk-acct-9999"
+   ]
+  },
+  {
+   "id": "1e0f6cc2f8",
+   "op": "LIT",
+   "line": 127,
+   "before": "f10_GETSPND = \"GETSPND \";",
+   "after": "f10_GETSPND = \"XETSPND \";",
+   "verdict": "equivalent",
+   "reason": "f10_GETSPND (GETSPND) is only declared and initialized in initialState(), never read anywhere in Csstats2Service",
+   "tried": [
+    "atk-acct-9999"
+   ]
+  },
+  {
+   "id": "a57da7b477",
+   "op": "DEL",
+   "line": 128,
+   "before": "f11_COMMAND_RESP = 0L;",
+   "after": "/* f11_COMMAND_RESP = 0L; */",
+   "verdict": "equivalent",
+   "reason": "f11_COMMAND_RESP (COMMAND-RESP) is initialized to 0L in initialState() and never read anywhere in Csstats2Service",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "eb07ac55e8",
+   "op": "DEL",
+   "line": 129,
+   "before": "f12_COMMAND_RESP2 = 0L;",
+   "after": "/* f12_COMMAND_RESP2 = 0L; */",
+   "verdict": "equivalent",
+   "reason": "f12_COMMAND_RESP2 (COMMAND-RESP2) is initialized to 0L in initialState() and never read anywhere in Csstats2Service",
+   "tried": [
+    "store-dominates-read"
+   ]
   },
   {
    "id": "66b55bf070",
@@ -282,6 +342,90 @@
    ]
   },
   {
+   "id": "03b5f7a22b",
+   "op": "DEL",
+   "line": 284,
+   "before": "f11_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont1.resp())), 8, true, false, CS);",
+   "after": "/* f11_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont1.resp())), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f11_COMMAND_RESP (COMMAND-RESP) written from GET CONTAINER cont1.resp() is never read anywhere in Csstats2Service",
+   "tried": [
+    "atk-acct-9999"
+   ]
+  },
+  {
+   "id": "66de6c46f0",
+   "op": "CON",
+   "line": 284,
+   "before": "f11_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont1.resp())), 8, true, false, CS);",
+   "after": "f11_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont1.resp())), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "f11_COMMAND_RESP (COMMAND-RESP) written from GET CONTAINER cont1.resp() is never read anywhere in Csstats2Service",
+   "tried": [
+    "atk-acct-9999"
+   ]
+  },
+  {
+   "id": "8e5326d858",
+   "op": "DEL",
+   "line": 285,
+   "before": "f12_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont1.resp2()), 8, true, false, CS);",
+   "after": "/* f12_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont1.resp2()), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f12_COMMAND_RESP2 (COMMAND-RESP2) written from GET CONTAINER cont1.resp2() is never read anywhere in Csstats2Service",
+   "tried": [
+    "atk-acct-9999"
+   ]
+  },
+  {
+   "id": "cd4a027b88",
+   "op": "CON",
+   "line": 285,
+   "before": "f12_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont1.resp2()), 8, true, false, CS);",
+   "after": "f12_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont1.resp2()), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "f12_COMMAND_RESP2 (COMMAND-RESP2) written from GET CONTAINER cont1.resp2() is never read anywhere in Csstats2Service",
+   "tried": [
+    "atk-acct-9999"
+   ]
+  },
+  {
+   "id": "6e84f95665",
+   "op": "CON",
+   "line": 317,
+   "before": "f11_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont4.resp())), 8, true, false, CS);",
+   "after": "f11_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont4.resp())), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "f11_COMMAND_RESP (COMMAND-RESP) written from PUT CONTAINER cont4.resp() is never read anywhere in Csstats2Service",
+   "tried": [
+    "atk-acct-9999"
+   ]
+  },
+  {
+   "id": "7325fbc17b",
+   "op": "DEL",
+   "line": 317,
+   "before": "f11_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont4.resp())), 8, true, false, CS);",
+   "after": "/* f11_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont4.resp())), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f11_COMMAND_RESP (COMMAND-RESP) written from PUT CONTAINER cont4.resp() is never read anywhere in Csstats2Service",
+   "tried": [
+    "atk-acct-9999"
+   ]
+  },
+  {
+   "id": "53eccb64b8",
+   "op": "DEL",
+   "line": 318,
+   "before": "f12_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont4.resp2()), 8, true, false, CS);",
+   "after": "/* f12_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont4.resp2()), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f12_COMMAND_RESP2 (COMMAND-RESP2) written from PUT CONTAINER cont4.resp2() is never read anywhere in Csstats2Service",
+   "tried": [
+    "atk-acct-9999"
+   ]
+  },
+  {
    "id": "8a05c3599a",
    "op": "DEL",
    "line": 318,
@@ -291,6 +435,18 @@
    "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
    "tried": [
     "caback-noop"
+   ]
+  },
+  {
+   "id": "ff27972ecc",
+   "op": "CON",
+   "line": 318,
+   "before": "f12_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont4.resp2()), 8, true, false, CS);",
+   "after": "f12_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont4.resp2()), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "f12_COMMAND_RESP2 (COMMAND-RESP2) written from PUT CONTAINER cont4.resp2() is never read anywhere in Csstats2Service",
+   "tried": [
+    "atk-acct-9999"
    ]
   }
  ]

@@ -214,6 +214,9 @@ CONTRACT_NON_CALLS: dict[str, frozenset[str]] = {
     "php": frozenset({"isset", "empty", "unset", "die", "exit", "array", "list"}),
     "csharp": frozenset({"nameof"}),
     "matlab": frozenset({"error", "elseif", "parfor", "case", "spmd", "arguments"}),
+    # #10128: Kernel#raise is an error exit, in ruby.py's and crystal.py's `_calls_out_ignore`
+    "ruby": frozenset({"raise"}),
+    "crystal": frozenset({"raise"}),
     # #5640: shell control-flow keywords and builtins excluded by shell.py's `_calls_out_ignore`,
     # plus POSIX shell special builtins `:` / `[` / `.` (dot-sourcing).
     "shell": frozenset(

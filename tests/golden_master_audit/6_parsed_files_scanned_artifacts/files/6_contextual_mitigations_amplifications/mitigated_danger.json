@@ -186,7 +186,7 @@
       "rexx/ibm_z_zos/wjscrck.rexx": "2 instances"
     },
     "ruby/homebrew_ruby": {
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "16 instances"
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "18 instances"
     },
     "ruby/rails": {
       "ruby/rails/Rakefile": "1 instances"
@@ -210,9 +210,6 @@
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_instance.rs": "3 instances",
       "rust/wasmtime/wasmtime_pulley_interp.rs": "7 instances"
-    },
-    "shell/brew": {
-      "shell/brew/download_strategy.rb": "8 instances"
     },
     "shell/kubernetes": {
       "shell/kubernetes/configure-helper.sh": "1 instances",

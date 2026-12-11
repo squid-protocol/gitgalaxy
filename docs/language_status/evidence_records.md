@@ -90,10 +90,10 @@ tree and compares it with the record's. It returns a status and every reason for
   `python tests/tools/evidence.py prove KEY`, or `equivalence.py run CASE --record`.
 - A change to the harness, the oracle or the generator stales every record at once. Those records show as stale,
   and the nightly [Evidence Refresh](../../.github/workflows/evidence-refresh.yml) job re-proves them
-  (`evidence.py refresh --stale`, also on `workflow_dispatch`). It runs on every push to main too (#4703). When a
-  record's claim changed it opens a bot PR (`auto/evidence-refresh`, or `auto/evidence-refresh-full` for a nightly or
-  dispatched run) with the refreshed records; the PR auto-merges (squash) when every proof succeeded. When only
-  fingerprints moved, nothing changes on main: the new values are receipts.
+  (`evidence.py refresh --stale`, also on `workflow_dispatch`; no push runs it, #4825). **It opens a bot PR only when a
+  claim changes, never for a fingerprint-only run** (#8033): the PR (`auto/evidence-refresh-full`) carries the changed
+  records and ledgers and auto-merges (squash) when every proof succeeded. When only fingerprints moved, nothing changes
+  on main: the new values are receipts.
 
 **Receipts** (#8033): what a re-run re-confirms without changing it is published to the
 [`generated` branch](https://github.com/squid-protocol/gitgalaxy/tree/generated/tests/equivalence), not committed. The

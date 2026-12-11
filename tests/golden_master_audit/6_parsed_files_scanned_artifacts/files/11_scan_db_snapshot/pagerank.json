@@ -41074,7 +41074,7 @@
         "createMock@144": 1.7e-05,
         "defaultAliases@273": 9e-06,
         "expects@114": 9e-06,
-        "getFacadeAccessor@221": 9.2e-05,
+        "getFacadeAccessor@221": 9.1e-05,
         "getFacadeApplication@330": 9e-06,
         "getFacadeRoot@209": 4.3e-05,
         "getMockableClass@169": 2.8e-05,
@@ -48323,6 +48323,7 @@
         "overridable_java_home_env@80": 9e-06
       },
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": {
+        "audit_formula@135": 9e-06,
         "audit_formula@14": 9e-06,
         "path_starts_with?@172": 1.7e-05,
         "path_starts_with_bin?@178": 9e-06

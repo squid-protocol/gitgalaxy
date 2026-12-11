@@ -4021,7 +4021,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": -0.153,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 0.035,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 1.27,
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 0.677,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 1.626,
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": -0.055,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 0.0,
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 0.409,
@@ -4035,7 +4035,7 @@
       "ruby/rails/Rakefile": -0.754,
       "ruby/rails/base.rb": 1.051,
       "ruby/rails/blob.rb": 0.32,
-      "ruby/rails/generator.rb": -0.389,
+      "ruby/rails/generator.rb": -0.412,
       "ruby/rails/inbound_emails_controller.rb": 1.624,
       "ruby/rails/metal.rb": 0.379,
       "ruby/rails/routing.rb": 0.265
@@ -4228,7 +4228,7 @@
       "shell/brew/brew": 1.169,
       "shell/brew/brew.rb": -0.369,
       "shell/brew/cask.rb": 0.075,
-      "shell/brew/download_strategy.rb": 0.396,
+      "shell/brew/download_strategy.rb": 0.379,
       "shell/brew/formula.rb": -0.73,
       "shell/brew/formula_installer.rb": 0.0,
       "shell/brew/sandbox.rb": 0.0

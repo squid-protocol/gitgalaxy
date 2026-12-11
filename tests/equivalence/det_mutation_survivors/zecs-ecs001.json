@@ -1762,6 +1762,19 @@
    "reason": "Restoring thread-local compiler options in runTask finally block has no effect on subsequent tests in the isolated run."
   },
   {
+   "id": "d04effadb0",
+   "op": "CON",
+   "line": 338,
+   "before": "protected int paragraphCount() { return 17; }",
+   "after": "protected int paragraphCount() { return 18; }",
+   "verdict": "unreachable",
+   "reason": "Line 338 is paragraphCount(), read only by DetProgram.perform when a paragraph returns without GOTO (`if (next >= paragraphCount()) throw new Goback()`). ECS001's last paragraph, Z1000-EXIT, follows EXEC CICS RETURN in Z1000-EXIT-PROGRAM, which throws; every path ends in it (A1000 .. A6000 each PERFORM Z1000 on their error exits and the mainline's last PERFORM is Z1000), so control never leaves the last paragraph by falling off its end. Attacked with value-line PUTs and failed WEB OPENs: survived.",
+   "tried": [
+    "attack-web-open-notfnd-put-lines",
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "7b724fc777",
    "op": "LIT",
    "line": 342,
@@ -2113,6 +2126,32 @@
    "reason": "Unstringing from 80-byte vs 81-byte first terminal line produces identical parsed tokens."
   },
   {
+   "id": "0eb96ae5dc",
+   "op": "CON",
+   "line": 507,
+   "before": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 80), CS);",
+   "after": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 81), CS);",
+   "verdict": "equivalent",
+   "reason": "Line 507 moves CICS-MSG (80 bytes) to TERM-LINES(1) with an 81-byte element: the 81st byte is a space, written over TERM-LINES(2)'s first byte. A3000 has just blanked TERM-DATA with SPACES (line 499, killed by the PUT-with-lines fault scenario), so that byte is already a space and nothing changes. Attacked with a PUT with value lines and a failed WEB OPEN (IOERR and NOTFND): survived.",
+   "tried": [
+    "attack-web-open-notfnd-put-lines",
+    "fault-web-open-ioerr-put-lines"
+   ]
+  },
+  {
+   "id": "e55627831c",
+   "op": "CON",
+   "line": 509,
+   "before": "perform(15, 16);",
+   "after": "perform(15, 17);",
+   "verdict": "unreachable",
+   "reason": "Line 509 is A3000's `perform(15, 16)` (PERFORM Z1000-EXIT-PROGRAM THRU Z1000-EXIT) widened to 17. Z1000-EXIT-PROGRAM ends in EXEC CICS RETURN, which throws and never comes back, so the range's end is never reached and paragraph 17 never starts. Attacked with a PUT with value lines and a planned WEB OPEN NOTFND (survived) after the IOERR scenarios in the case, which reach this PERFORM and leave through the RETURN.",
+   "tried": [
+    "attack-web-open-notfnd-put-lines",
+    "fault-web-open-ioerr-put-lines"
+   ]
+  },
+  {
    "id": "2101b3884b",
    "op": "DEL",
    "line": 510,
@@ -2120,6 +2159,19 @@
    "after": "/* Cobol.moveFigurative(Figurative.SPACES, f21_TERM_DATA, CS); */",
    "verdict": "unreachable",
    "reason": "A2000 invalid command error path is unreachable because scenarios provide valid command GET."
+  },
+  {
+   "id": "dac944afdc",
+   "op": "CON",
+   "line": 510,
+   "before": "return 6;",
+   "after": "return 7;",
+   "verdict": "unreachable",
+   "reason": "Line 510 is the `return 6` after A3000's error PERFORM of Z1000-EXIT-PROGRAM; Z1000 ends in EXEC CICS RETURN, which throws, so the return after the PERFORM is never reached (the planned WEB OPEN IOERR / NOTFND scenarios reach the PERFORM and leave through the RETURN; the attack with value lines survived).",
+   "tried": [
+    "attack-web-open-notfnd-put-lines",
+    "fault-web-open-ioerr-put-lines"
+   ]
   },
   {
    "id": "06fce5de3a",
@@ -2279,15 +2331,6 @@
    "reason": "the literal 'A3000: WEB_OPEN ERROR:' changes on the operator's screen. A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
   },
   {
-   "id": "0eb96ae5dc",
-   "op": "CON",
-   "line": 566,
-   "before": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 80), CS);",
-   "after": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 81), CS);",
-   "verdict": "harness-gap",
-   "reason": "A3000's MOVE to TERM-LINES(1) uses the wrong element size (81). A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
-  },
-  {
    "id": "d89998e5eb",
    "op": "CON",
    "line": 566,
@@ -2322,24 +2365,6 @@
    "after": "perform(16, 16);",
    "verdict": "harness-gap",
    "reason": "A3000's PERFORM starts at Z1000-EXIT, so no SEND or RETURN runs. A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
-  },
-  {
-   "id": "e55627831c",
-   "op": "CON",
-   "line": 568,
-   "before": "perform(15, 16);",
-   "after": "perform(15, 17);",
-   "verdict": "harness-gap",
-   "reason": "A3000's PERFORM range runs on past Z1000-EXIT. A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
-  },
-  {
-   "id": "dac944afdc",
-   "op": "CON",
-   "line": 569,
-   "before": "return 6;",
-   "after": "return 7;",
-   "verdict": "harness-gap",
-   "reason": "the fall-through after A3000's error path skips A3000-EXIT; only reached if Z1000 returned. A failed WEB OPEN (a real region's unreachable peer or missing URIMAP) cannot be stated: the stub refuses the peer by name (X35)"
   },
   {
    "id": "271d7e19ad",

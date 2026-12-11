@@ -7154,6 +7154,93 @@ def livecode_shapes(source: bytes) -> list[Shape]:
     return shapes
 
 
+# ---- HLO and MLIR (#10127) ----------------------------------------------------------------------
+# Compiler IR text, read lexically (GRAMMARLESS: the pack has no HLO grammar, and a key must not move with its MLIR one).
+# Neither loads a file, so there are calls only.
+_HLO_LEXICAL = re.compile(r'(?P<string>"(?:\\.|[^"\\\n])*")|//[^\n]*|/\*.*?\*/', re.S)
+_MLIR_LEXICAL = re.compile(r'(?P<string>"(?:\\.|[^"\\\n])*")|//[^\n]*')
+# The attributes that name a computation: one name, or a braced list of them.
+_HLO_ATTRIBUTE = re.compile(
+    r"(?<![\w.%-])(?P<attr>to_apply|calls|condition|body|true_computation|false_computation|branch_computations|"
+    r"called_computations|select|scatter)[ \t]*=[ \t]*(?:\{(?P<names>[^{}]*)\}|(?P<name>%?[A-Za-z_][\w.-]*))"
+)
+_HLO_TARGET = re.compile(r'(?<![\w.%-])(?P<attr>custom_call_target)[ \t]*=[ \t]*"(?P<name>[^"\n]*)"')
+_MLIR_SYMBOL = r'@(?:"[^"\n]*"|[\w$.-]+)'
+_MLIR_CALL = re.compile(
+    r"(?<![\w.$@%#!^-])(?P<op>(?:[A-Za-z_]\w*\.)?(?:call_indirect|call_opaque|call|invoke|launch_func|FunctionCall)"
+    r"|transform\.include)(?![\w.$-])(?:[ \t]+(?:fastcc|coldcc|ccc|tail|musttail|notail))*[ \t]+"
+    rf'(?P<target>{_MLIR_SYMBOL}(?:::{_MLIR_SYMBOL})*|%[\w$.#-]+|"[^"\n]*")'
+)
+# The generic form writes the op as a string and the callee as an attribute.
+_MLIR_GENERIC = re.compile(
+    r'(?<![\\\w])"(?P<op>(?:func|llvm|async)\.call)"[ \t]*\([^()\n]{0,400}\)[^\n]{0,400}?\bcallee[ \t]*=[ \t]*'
+    rf"(?P<target>{_MLIR_SYMBOL})"
+)
+
+
+def _ir_text(source: bytes, lexical: re.Pattern) -> tuple[str, str]:
+    """The source with its comments blanked, and with its strings blanked too; offsets hold in both."""
+    text = decode_bytes(source).replace("\r", "")
+    quoted = lexical.sub(lambda m: m.group(0) if m.group("string") else _blanked(m), text)
+    return quoted, lexical.sub(_blanked, text)
+
+
+def _ir_shapes(source: bytes, found: list[tuple[int, str, set[str], str]]) -> list[Shape]:
+    from call_graph_resolution import shape_family
+
+    lines = decode_bytes(source).replace("\r", "").split("\n")
+    shapes: list[Shape] = []
+    for at, head, features, name in sorted(found, key=lambda f: f[0]):
+        shapes.append(Shape(_key("call", head, features), shape_family(lines[at], name), at + 1))
+    return shapes
+
+
+def hlo_shapes(source: bytes) -> list[Shape]:
+    """The computation attributes (`to_apply=`, `calls=`, `condition=`, ...) and `custom_call_target="..."`."""
+    quoted, code = _ir_text(source, _HLO_LEXICAL)
+    found: list[tuple[int, str, set[str], str]] = []  # (line index, head, features, callee)
+    for use in _HLO_ATTRIBUTE.finditer(code):
+        head = use.group("attr").replace("_", "-")
+        group = "names" if use.group("names") is not None else "name"
+        for name in re.finditer(r"%?[A-Za-z_][\w.-]*", use.group(group)):
+            features = {"list"} if group == "names" else set()
+            if name.group(0).startswith("%"):
+                features.add("percent")
+            at = code.count("\n", 0, use.start(group) + name.start())
+            found.append((at, head, features, name.group(0).lstrip("%")))
+    for target in _HLO_TARGET.finditer(quoted):
+        if code[target.start("attr") : target.end("attr")].strip():  # not written inside a string
+            at = code.count("\n", 0, target.start())
+            found.append((at, "custom-call-target", {"string"}, target.group("name")))
+    return _ir_shapes(source, found)
+
+
+def mlir_shapes(source: bytes) -> list[Shape]:
+    """`call` and the dialect call ops (`func.call`, `llvm.call`, `gpu.launch_func`, ...), in the custom and the
+    generic form. `func.constant @f` takes a reference and is no call."""
+    quoted, code = _ir_text(source, _MLIR_LEXICAL)
+    found: list[tuple[int, str, set[str], str]] = []
+    for call in _MLIR_CALL.finditer(quoted):
+        if not code[call.start("op") : call.end("op")].strip():
+            continue  # written inside a string
+        target = call.group("target")
+        symbols = re.findall(_MLIR_SYMBOL, target) if target.startswith("@") else []
+        if symbols:
+            features = {"nested"} if len(symbols) > 1 else set()
+            if '"' in symbols[-1]:
+                features.add("quoted")
+            name = symbols[-1][1:].strip('"')
+        else:
+            features = {"indirect"} if target.startswith("%") else {"string"}
+            name = target.strip('"')
+        at = code.count("\n", 0, call.start("op"))
+        found.append((at, call.group("op").replace("_", "-"), features, name))
+    for call in _MLIR_GENERIC.finditer(quoted):
+        at = code.count("\n", 0, call.start())
+        found.append((at, call.group("op"), {"generic"}, call.group("target")[1:].strip('"')))
+    return _ir_shapes(source, found)
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -7251,6 +7338,8 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "livecode": ((".lc", ".livecodescript", ".lcb", ".livecode"), livecode_shapes),
     "yaml": ((".yml", ".yaml"), yaml_shapes),
     "markdown": ((".md", ".markdown", ".mdown", ".mkd", ".mdx", ".adoc", ".asciidoc"), markdown_shapes),
+    "hlo": ((".hlo",), hlo_shapes),
+    "mlir": ((".mlir",), mlir_shapes),
 }
 # Read without a tree-sitter grammar (the pack has none for JCL, REXX, PL/I, HLASM, BMS or CSD, and its SQL one is not
 # Db2 SQL PL, nor PL/pgSQL bodies or the psql and sqlite3 client commands: graph_shape_mainframe.py reads them; batch, CLIST and Easytrieve are read line by line, so their keys do
@@ -7262,6 +7351,7 @@ GRAMMARLESS = frozenset(
     | {"markdown", "yaml"}
     | {"acs", "m4", "zscript"}
     | {"abap", "livecode"}
+    | {"hlo", "mlir"}
 )
 # Read by a grammar, but no pinned corpus holds a file of it (language-crucible's `data/dockerfile` is Go source): the
 # recorded report has no section for it, and any other language with no pinned file still fails the write.

@@ -69977,6 +69977,7 @@
           "raise_invalid_host"
         ],
         "close@820": [
+          "try",
           "close"
         ],
         "connect_timeout=@327": [
@@ -70065,6 +70066,7 @@
         ],
         "handle_response@713": [
           "body_io?",
+          "try",
           "close",
           "keep_alive?"
         ],
@@ -70122,6 +70124,7 @@
           "should_retry_request?"
         ],
         "run_before_request_callbacks@749": [
+          "try",
           "each",
           "call"
         ],
@@ -70176,13 +70179,15 @@
         ],
         "body@29": [],
         "charset@61": [
-          "String?"
+          "String?",
+          "try"
         ],
         "consume_body_io@79": [
           "gets_to_end"
         ],
         "content_type@52": [
           "String?",
+          "try",
           "media_type"
         ],
         "cookies@44": [
@@ -70270,6 +70275,7 @@
           "unsafe_chr"
         ],
         "expect_continue?@372": [
+          "try",
           "downcase"
         ],
         "format_time@405": [
@@ -70283,6 +70289,7 @@
           "version",
           "headers",
           "get?",
+          "try",
           "each",
           "downcase",
           "split",
@@ -70540,6 +70547,7 @@
         ],
         "expired?@200": [
           "utc",
+          "try",
           "zero?",
           "expiration_time"
         ],
@@ -70552,6 +70560,7 @@
           "validate_name",
           "validate_value",
           "new",
+          "try",
           "zero",
           "check_prefix",
           "validate!"
@@ -70580,6 +70589,7 @@
           "Cookie?",
           "match",
           "parse_time",
+          "try",
           "to_i64",
           "seconds",
           "starts_with?",
@@ -70706,7 +70716,8 @@
         "fill_from_server_headers@54": [
           "get?",
           "each",
-          "parse_set_cookie"
+          "parse_set_cookie",
+          "try"
         ],
         "from_client_headers@32": [
           "new",
@@ -70766,6 +70777,7 @@
           "body",
           "new",
           "headers",
+          "try",
           "parse_boundary"
         ],
         "parse@95": [
@@ -70843,6 +70855,7 @@
       "crystal/crystal_stdlib_http/formdata_part.cr": {
         "initialize@13": [
           "get?",
+          "try",
           "new",
           "parse_content_disposition",
           "filename",
@@ -70960,6 +70973,7 @@
         "get?@277": [
           "Array",
           "wrap",
+          "try",
           "cast"
         ],
         "get@268": [
@@ -71119,6 +71133,7 @@
         "content_length@138": [
           "Int64?",
           "content_length",
+          "try",
           "to_i64"
         ],
         "cookies@88": [
@@ -71191,6 +71206,7 @@
         ],
         "new@65": [
           "Headers?",
+          "try",
           "dup"
         ],
         "parse_etags@410": [
@@ -71246,6 +71262,7 @@
           "has_key?"
         ],
         "resource@120": [
+          "try",
           "request_target"
         ],
         "to_io@158": [
@@ -71543,6 +71560,7 @@
           "puts",
           "exit",
           "extra_options",
+          "try",
           "call"
         ],
         "parse_port@56": [
@@ -71731,6 +71749,7 @@
           "config",
           "exception_handlers",
           "each",
+          "class",
           "call_exception_with_exception",
           "error_handlers",
           "has_key?",
@@ -71893,6 +71912,7 @@
       },
       "crystal/kemal_framework/kemal_file_upload.cr": {
         "cleanup@61": [
+          "try",
           "close",
           "delete",
           "exists?"
@@ -72067,6 +72087,7 @@
           "find",
           "radix_path",
           "found?",
+          "class",
           "to_s",
           "any?",
           "matches_path_prefix?"
@@ -72079,7 +72100,9 @@
           "matches_scoped_routes?"
         ],
         "radix_method@43": [],
-        "radix_path@179": []
+        "radix_path@179": [
+          "class"
+        ]
       }
     },
     "csd/carddemo": {
@@ -156739,6 +156762,7 @@
           "InitializeCustomToolset",
           "Join-Path",
           "Split",
+          "ForEach",
           "Resolve-Path",
           "MSBuild"
         ],
@@ -176604,6 +176628,7 @@
           "download_chunk"
         ],
         "extract_content_type@360": [
+          "for",
           "to_s"
         ],
         "filename@184": [
@@ -204071,7 +204096,8 @@
           "fetch_api!",
           "to_h",
           "fetch",
-          "each"
+          "each",
+          "except"
         ],
         "fetch_api!@87": [
           "default_download_queue",
@@ -204842,7 +204868,8 @@
           "fetch_api!",
           "to_h",
           "each",
-          "compact"
+          "compact",
+          "except"
         ],
         "fetch_api!@87": [
           "default_download_queue",

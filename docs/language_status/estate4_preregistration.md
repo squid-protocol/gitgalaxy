@@ -69,7 +69,7 @@ after the draw fails `trial.py check`.
   legs), checking the API key once before any leg runs.
 - **Still to do before the draw (recorded here, not done by this amendment):** two independent design reviews (Gemini
   and Claude) reconciled in a dated amendment; the `count_tokens` price check with the owner's approval of the spend;
-  streaming in `port_runner`'s anthropic backend; closing #10645.
+  closing #10645.
 - No claim about z/OS; trial-001 and its figures are unchanged.
 
 ## Amendment 3 (owner, 2026-11-08): the proof phase on the first blind estate

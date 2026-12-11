@@ -602611,6 +602611,34 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 540,
           "Structural Impact": 1.7
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 418,
+          "Function Name": "col",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 417,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 418,
+          "Function Name": "fn",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 418,
+          "Structural Impact": 1.1
         }
       ],
       "r/dplyr_package/all-equal.R": [
@@ -602791,20 +602819,6 @@
         {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "66.7%",
-          "End Line": 37,
-          "Function Name": "is_flattenable",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 4,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 34,
-          "Structural Impact": 4.4
-        },
-        {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "66.7%",
           "End Line": 94,
           "Function Name": "dataframe_ish",
           "Has Header Comment": 0,
@@ -602815,6 +602829,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 92,
           "Structural Impact": 4.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 34,
+          "Function Name": "is_flattenable",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 34,
+          "Structural Impact": 1.5
         }
       ],
       "r/dplyr_package/by.R": [
@@ -606472,6 +606500,20 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
+          "End Line": 91,
+          "Function Name": "hnd_entrace",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 91,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
           "End Line": 405,
           "Function Name": "add_backtrace",
           "Has Header Comment": 0,
@@ -607372,6 +607414,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 415,
           "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 80,
+          "Function Name": "rlang_muffle",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 79,
+          "Structural Impact": 1.1
         },
         {
           "Control Flow Branches": 0,

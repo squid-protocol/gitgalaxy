@@ -3914,7 +3914,7 @@
     },
     "r/dplyr_package": {
       "r/dplyr_package/LICENSE.md": 0.0,
-      "r/dplyr_package/across.R": 0.3,
+      "r/dplyr_package/across.R": 0.407,
       "r/dplyr_package/all-equal.R": 0.103,
       "r/dplyr_package/arrange.R": 0.216,
       "r/dplyr_package/bind-cols.R": 0.18,

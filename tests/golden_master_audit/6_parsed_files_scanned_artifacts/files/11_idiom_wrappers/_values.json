@@ -290,6 +290,28 @@
         }
       ]
     },
+    "r/rlang_package": {
+      "r/rlang_package/call.R": [
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "abort_call_input_type",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ],
+      "r/rlang_package/cnd-last.R": [
+        {
+          "Call Sites": 2,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "new_list_of_conditions",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ]
+    },
     "scheme/racket": {
       "scheme/racket/fun.c": [
         {

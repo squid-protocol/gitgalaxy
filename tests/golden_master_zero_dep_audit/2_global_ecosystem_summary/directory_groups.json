@@ -5860,10 +5860,10 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 6.74,
+        "cognitive_load": 6.93,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 39.21,
+        "documentation": 39.24,
         "safety_score": 23.29,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -5873,7 +5873,7 @@
         "verification": 31.41
       },
       "file_count": 16,
-      "total_mass": 991.74
+      "total_mass": 991.04
     },
     "r/rlang_package": {
       "avg_exposures": {
@@ -5882,17 +5882,17 @@
         "cognitive_load": 9.41,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 40.81,
+        "documentation": 41.07,
         "safety_score": 34.44,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.88,
         "state_flux": 28.1,
-        "tech_debt": 62.51,
+        "tech_debt": 62.97,
         "verification": 50.78
       },
       "file_count": 16,
-      "total_mass": 2583.16
+      "total_mass": 2585.76
     },
     "rexx": {
       "avg_exposures": {

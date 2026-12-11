@@ -1,0 +1,378 @@
+# Dockerfile graph shapes (#10127). A Dockerfile has no calls, so every entry is an import. Every source here is ours.
+# `status` is what the engine draws today. A `FROM` image or a stage name is not a file of the repository: an edge
+# drawn to a file that happens to share the name is the gap.
+
+[[case]]
+id = "IMP-DKR-001"
+kind = "import"
+title = "base image with a tag, a script beside it"
+shape = "import:from+tag"
+status = "supported"
+expect = []
+[case.files]
+"Dockerfile" = '''
+FROM python:3.12-slim
+'''
+"python.py" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-002"
+kind = "import"
+title = "base image spelled like a file stem"
+shape = "import:from"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["Dockerfile -> alpine.sh"]
+[case.files]
+"Dockerfile" = '''
+FROM alpine
+'''
+"alpine.sh" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-003"
+kind = "import"
+title = "registry path and tag"
+shape = "import:from+registry-path+tag"
+status = "supported"
+expect = []
+[case.files]
+"Dockerfile" = '''
+FROM docker.io/library/nginx:latest
+'''
+"nginx.conf" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-004"
+kind = "import"
+title = "base image pinned by digest"
+shape = "import:from+digest"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["Dockerfile -> alpine.sh"]
+[case.files]
+"Dockerfile" = '''
+FROM alpine@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+'''
+"alpine.sh" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-005"
+kind = "import"
+title = "FROM with a platform flag"
+shape = "import:from+platform+tag"
+status = "supported"
+expect = []
+[case.files]
+"Dockerfile" = '''
+FROM --platform=$BUILDPLATFORM golang:1.22
+'''
+"golang.go" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-006"
+kind = "import"
+title = "named build stage"
+shape = "import:from+named+tag"
+status = "supported"
+expect = []
+[case.files]
+"Dockerfile" = '''
+FROM alpine:3 AS builder
+'''
+"builder.py" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-007"
+kind = "import"
+title = "FROM an earlier stage"
+shape = "import:from+stage"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["Dockerfile -> build.sh"]
+[case.files]
+"Dockerfile" = '''
+FROM alpine:3 AS build
+FROM build
+'''
+"build.sh" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-008"
+kind = "import"
+title = "lower case keywords"
+shape = "import:from+lower-case+stage"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["Dockerfile -> build.sh"]
+[case.files]
+"Dockerfile" = '''
+from alpine:3 as build
+from build
+'''
+"build.sh" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-009"
+kind = "import"
+title = "FROM continued over two lines"
+shape = "import:from+continuation"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["Dockerfile -> alpine.sh"]
+[case.files]
+"Dockerfile" = '''
+FROM \
+    alpine
+'''
+"alpine.sh" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-010"
+kind = "import"
+title = "FROM scratch"
+shape = "import:from+scratch"
+status = "supported"
+expect = []
+[case.files]
+"Dockerfile" = '''
+FROM scratch
+'''
+"scratch.py" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-011"
+kind = "import"
+title = "base image held in a build argument"
+shape = "import:from+variable"
+status = "supported"
+expect = []
+[case.files]
+"Dockerfile" = '''
+ARG BASE=alpine:3
+FROM ${BASE}
+'''
+"BASE.py" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-012"
+kind = "import"
+title = "COPY from a named stage"
+shape = "import:copy-from+stage"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["Dockerfile -> assets.js"]
+[case.files]
+"Dockerfile" = '''
+FROM alpine:3 AS assets
+FROM alpine:3
+COPY --from=assets /a /b
+'''
+"assets.js" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-013"
+kind = "import"
+title = "COPY from a stage index"
+shape = "import:copy-from+index"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["Dockerfile -> 0.py"]
+[case.files]
+"Dockerfile" = '''
+FROM alpine:3
+COPY --from=0 /a /b
+'''
+"0.py" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-014"
+kind = "import"
+title = "COPY from an image"
+shape = "import:copy-from+image"
+status = "supported"
+expect = []
+[case.files]
+"Dockerfile" = '''
+FROM alpine:3
+COPY --from=nginx:latest /a /b
+'''
+"nginx.py" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-015"
+kind = "import"
+title = "RUN with a mount from a stage"
+shape = "import:run-mount-from+stage"
+status = "supported"
+expect = []
+[case.files]
+"Dockerfile" = '''
+FROM alpine:3 AS assets
+FROM alpine:3
+RUN --mount=type=bind,from=assets,target=/m ls /m
+'''
+"assets.js" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-016"
+kind = "import"
+title = "COPY of a context file"
+shape = "import:copy-context"
+status = "out-of-contract"
+why = "the dependency rule counts base images and `COPY --from=` only (#2875 C4); a context file copy is counted as io"
+expect = ["Dockerfile -> setup.sh"]
+observed = []
+[case.files]
+"Dockerfile" = '''
+FROM alpine:3
+COPY setup.sh /usr/local/bin/
+'''
+"setup.sh" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-017"
+kind = "import"
+title = "ADD of a context archive"
+shape = "import:add-context"
+status = "out-of-contract"
+why = "the dependency rule counts base images and `COPY --from=` only (#2875 C4); a context file copy is counted as io"
+expect = ["Dockerfile -> app.tar.gz"]
+observed = []
+[case.files]
+"Dockerfile" = '''
+FROM alpine:3
+ADD app.tar.gz /srv/
+'''
+"app.tar.gz" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-018"
+kind = "import"
+title = "FROM in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"Dockerfile" = '''
+# FROM base
+FROM alpine:3
+'''
+"base.py" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-019"
+kind = "import"
+title = "FROM in a RUN string and a LABEL value"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"Dockerfile" = '''
+FROM alpine:3
+RUN echo "FROM base"
+LABEL note="COPY --from=base /a /b"
+'''
+"base.py" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-020"
+kind = "import"
+title = "a variable and a build argument spelled like a stage"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"Dockerfile" = '''
+FROM alpine:3
+ENV FROM=base
+ARG base
+'''
+"base.py" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-021"
+kind = "import"
+title = "FROM inside a RUN here-document"
+decoy = "string"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["Dockerfile -> base.py"]
+[case.files]
+"Dockerfile" = '''
+FROM alpine:3
+RUN <<EOF
+FROM base
+EOF
+'''
+"base.py" = '''
+# ours
+'''
+
+[[case]]
+id = "IMP-DKR-022"
+kind = "import"
+title = "FROM inside a COPY here-document"
+decoy = "string"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["Dockerfile -> base.py"]
+[case.files]
+"Dockerfile" = '''
+FROM alpine:3
+COPY <<EOF /x
+FROM base
+EOF
+'''
+"base.py" = '''
+# ours
+'''

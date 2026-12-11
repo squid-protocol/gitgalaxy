@@ -2867,3 +2867,47 @@ expect = ["app.rb:main -> helpers.rb:run"]
 "app.rb" = "require_relative \"greets\"\n\nclass App\n  include Greets\n\n  def main\n    run()\n  end\nend\n"
 "greets.rb" = "require_relative \"helpers\"\n\nmodule Greets\n  extend ActiveSupport::Concern\n\n  included do\n    include Helpers\n  end\nend\n"
 "helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "IMP-RB-068"
+kind = "import"
+title = "ActiveSupport autoload with no path"
+shape = "import:autoload+computed"
+status = "supported"
+expect = ["app.rb -> lib/shop/cart.rb"]
+[case.files]
+"app.rb" = "module Shop\n  extend ActiveSupport::Autoload\n  autoload :Cart\nend\n"
+"lib/shop/cart.rb" = "class Cart\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "IMP-RB-069"
+kind = "import"
+title = "ActiveSupport autoload in a nested module"
+shape = "import:autoload+computed"
+status = "supported"
+expect = ["app.rb -> lib/shop/admin/cart.rb"]
+[case.files]
+"app.rb" = "module Shop\n  module Admin\n    extend ActiveSupport::Autoload\n    autoload :Cart\n  end\nend\n"
+"lib/shop/admin/cart.rb" = "class Cart\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "IMP-RB-070"
+kind = "import"
+title = "ActiveSupport autoload_under block"
+shape = "import:autoload+computed+in-block"
+status = "supported"
+expect = ["app.rb -> lib/shop/models/cart.rb"]
+[case.files]
+"app.rb" = "module Shop\n  extend ActiveSupport::Autoload\n  autoload_under \"models\" do\n    autoload :Cart\n  end\nend\n"
+"lib/shop/models/cart.rb" = "class Cart\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "IMP-RB-071"
+kind = "import"
+title = "autoload with no path beside an ActiveSupport module"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "module Shop\n  extend ActiveSupport::Autoload\nend\nmodule Other\n  autoload :Cart\nend\n"
+"lib/other/cart.rb" = "class Cart\n  def run\n    1\n  end\nend\n"

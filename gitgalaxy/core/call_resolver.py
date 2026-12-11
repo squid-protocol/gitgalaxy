@@ -3683,13 +3683,13 @@ def resolve_calls(
                 else []
             )
             # #10123: a top-level `include M` (the detector's `@mixins` fact) is searched after the unit's own class
-            outer = [
+            wrapped = [
                 name
                 for mod in str((func.get("calls_out_receiver_types") or {}).get("@mixins") or "").split()
                 for name in (*parents.get((group, "+" + _key(mod, lang)), ()), mod)
             ]
             # and the modules a concern's `included do` adds to whatever class runs the concern's own methods
-            for mixed in [*(parents.get((group, "+" + lineage[0]), {}) if lineage else ()), *outer]:
+            for mixed in [*(parents.get((group, "+" + lineage[0]), {}) if lineage else ()), *wrapped]:
                 lineage = [*lineage, *(c for c in _lineage(mixed, group, lang, parents) if c not in lineage)]
             decorator_map = func.get("decorated_by_qualifiers") or {}
             reference_map = func.get("references_qualifiers") or {}

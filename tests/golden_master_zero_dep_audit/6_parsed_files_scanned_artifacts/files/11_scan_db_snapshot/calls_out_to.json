@@ -138790,167 +138790,589 @@
     },
     "ocaml/janestreet_base": {
       "ocaml/janestreet_base/array.ml": {
-        "blito@1054": [],
-        "cartesian_product@1011": [],
-        "check_length2_exn@659": [],
-        "chunks_of@1071": [],
-        "concat_map@656": [],
-        "concat_mapi@657": [],
-        "copy@503": [],
-        "copy_matrix@841": [],
-        "count@389": [],
-        "counti@397": [],
-        "exists2_exn@695": [],
-        "exists@405": [],
-        "existsi@414": [],
-        "filter@714": [],
-        "filter_map@655": [],
-        "filter_mapi@641": [],
-        "filter_opt@875": [],
-        "filteri@715": [],
-        "find@467": [],
-        "find_consecutive_duplicate@914": [],
-        "find_exn@475": [],
-        "find_map@573": [],
-        "find_mapi@602": [],
-        "find_or_null@898": [],
+        "blito@1054": [
+          "length",
+          "blit"
+        ],
+        "cartesian_product@1011": [
+          "length",
+          "create",
+          "ref",
+          "incr"
+        ],
+        "check_length2_exn@659": [
+          "length",
+          "raise_length_mismatch"
+        ],
+        "chunks_of@1071": [
+          "invalid_argf",
+          "length",
+          "init",
+          "min",
+          "sub"
+        ],
+        "concat_map@656": [
+          "concat",
+          "to_list",
+          "map"
+        ],
+        "concat_mapi@657": [
+          "concat",
+          "to_list",
+          "mapi"
+        ],
+        "copy@503": [
+          "unsafe_sub",
+          "length"
+        ],
+        "copy_matrix@841": [
+          "map"
+        ],
+        "count@389": [
+          "ref",
+          "f",
+          "unsafe_get",
+          "bool_to_int"
+        ],
+        "counti@397": [
+          "ref",
+          "f",
+          "unsafe_get",
+          "bool_to_int"
+        ],
+        "exists2_exn@695": [
+          "check_length2_exn",
+          "f",
+          "unsafe_get",
+          "length"
+        ],
+        "exists@405": [
+          "ref",
+          "length",
+          "unsafe_get",
+          "decr"
+        ],
+        "existsi@414": [
+          "ref",
+          "length",
+          "unsafe_get",
+          "decr"
+        ],
+        "filter@714": [
+          "filter_map"
+        ],
+        "filter_map@655": [
+          "filter_mapi",
+          "f"
+        ],
+        "filter_mapi@641": [
+          "ref",
+          "f",
+          "unsafe_get",
+          "create",
+          "length",
+          "unsafe_set",
+          "incr",
+          "sub"
+        ],
+        "filter_opt@875": [
+          "filter_map"
+        ],
+        "filteri@715": [
+          "filter_mapi"
+        ],
+        "find@467": [
+          "f"
+        ],
+        "find_consecutive_duplicate@914": [
+          "length",
+          "ref",
+          "unsafe_get",
+          "incr"
+        ],
+        "find_exn@475": [
+          "f",
+          "raise"
+        ],
+        "find_map@573": [
+          "length",
+          "unsafe_get",
+          "loop"
+        ],
+        "find_mapi@602": [
+          "length",
+          "ref",
+          "unsafe_get",
+          "f",
+          "incr"
+        ],
+        "find_or_null@898": [
+          "f"
+        ],
         "findi@484": [],
         "findi@795": [],
-        "findi_exn@492": [],
+        "findi_exn@492": [
+          "raise"
+        ],
         "findi_exn@801": [],
         "findi_or_null@906": [],
-        "fold2_exn@887": [],
-        "fold_map@321": [],
-        "fold_mapi@864": [],
-        "fold_result@560": [],
-        "fold_until@761": [],
-        "foldi@629": [],
-        "foldi_right@843": [],
-        "foldi_until@746": [],
-        "folding_map@312": [],
-        "folding_mapi@855": [],
-        "for_all2_exn@703": [],
-        "for_all@370": [],
-        "for_alli@379": [],
-        "get_opt@302": [],
-        "get_or_null@308": [],
-        "invariant@1096": [],
-        "is_empty@368": [],
-        "is_sorted@356": [],
-        "is_sorted_strictly@361": [],
-        "iter2_exn@877": [],
-        "iter_until@556": [],
-        "iteri_until@543": [],
-        "last_exn@997": [],
-        "map2_exn@882": [],
+        "fold2_exn@887": [
+          "check_length2_exn",
+          "foldi",
+          "f",
+          "unsafe_get"
+        ],
+        "fold_map@321": [
+          "ref",
+          "map",
+          "f"
+        ],
+        "fold_mapi@864": [
+          "ref",
+          "mapi",
+          "f"
+        ],
+        "fold_result@560": [
+          "length",
+          "unsafe_get",
+          "loop"
+        ],
+        "fold_until@761": [
+          "f",
+          "finish"
+        ],
+        "foldi@629": [
+          "length",
+          "unsafe_get",
+          "loop"
+        ],
+        "foldi_right@843": [
+          "f",
+          "unsafe_get",
+          "aux",
+          "length"
+        ],
+        "foldi_until@746": [
+          "length",
+          "unsafe_get",
+          "loop",
+          "finish"
+        ],
+        "folding_map@312": [
+          "ref",
+          "map",
+          "f"
+        ],
+        "folding_mapi@855": [
+          "ref",
+          "mapi",
+          "f"
+        ],
+        "for_all2_exn@703": [
+          "check_length2_exn",
+          "f",
+          "unsafe_get",
+          "length"
+        ],
+        "for_all@370": [
+          "ref",
+          "length",
+          "f",
+          "unsafe_get",
+          "decr"
+        ],
+        "for_alli@379": [
+          "length",
+          "ref",
+          "f",
+          "unsafe_get",
+          "decr"
+        ],
+        "get_opt@302": [
+          "unsafe_get"
+        ],
+        "get_or_null@308": [
+          "unsafe_get"
+        ],
+        "invariant@1096": [
+          "iter"
+        ],
+        "is_empty@368": [
+          "length"
+        ],
+        "is_sorted@356": [
+          "compare"
+        ],
+        "is_sorted_strictly@361": [
+          "compare"
+        ],
+        "iter2_exn@877": [
+          "check_length2_exn",
+          "iteri",
+          "f",
+          "unsafe_get"
+        ],
+        "iter_until@556": [
+          "f",
+          "finish"
+        ],
+        "iteri_until@543": [
+          "length",
+          "unsafe_get",
+          "loop"
+        ],
+        "last_exn@997": [
+          "length"
+        ],
+        "map2_exn@882": [
+          "check_length2_exn",
+          "init",
+          "length",
+          "f",
+          "unsafe_get"
+        ],
         "map@1045": [],
-        "map_inplace@892": [],
+        "map_inplace@892": [
+          "unsafe_set",
+          "f",
+          "unsafe_get"
+        ],
         "max_elt@450": [],
-        "mem@423": [],
-        "merge@806": [],
+        "mem@423": [
+          "exists",
+          "equal"
+        ],
+        "merge@806": [
+          "length",
+          "copy",
+          "unsafe_get",
+          "append",
+          "create",
+          "ref",
+          "compare",
+          "unsafe_set"
+        ],
         "min_elt@445": [],
         "of_array@367": [],
-        "of_list_map@667": [],
-        "of_list_mapi@681": [],
-        "of_list_rev@521": [],
-        "of_list_rev_map@717": [],
-        "of_list_rev_mapi@723": [],
-        "partition_map@744": [],
-        "partition_mapi@729": [],
-        "partition_tf@773": [],
-        "partitioni_tf@769": [],
-        "raise_length_mismatch@332": [],
-        "random_element@960": [],
-        "random_element_exn@954": [],
-        "reduce@935": [],
-        "reduce_exn@946": [],
-        "rev@515": [],
-        "rev_inplace@505": [],
-        "sexp_of_t@781": [],
-        "sorted_copy@991": [],
-        "split_n@1058": [],
+        "of_list_map@667": [
+          "create",
+          "unsafe_set",
+          "fill"
+        ],
+        "of_list_mapi@681": [
+          "create",
+          "unsafe_set",
+          "fill"
+        ],
+        "of_list_rev@521": [
+          "create",
+          "ref"
+        ],
+        "of_list_rev_map@717": [
+          "of_list_map",
+          "rev_inplace"
+        ],
+        "of_list_rev_mapi@723": [
+          "of_list_mapi",
+          "rev_inplace"
+        ],
+        "partition_map@744": [
+          "partition_mapi",
+          "f"
+        ],
+        "partition_mapi@729": [
+          "mapi",
+          "filter_map"
+        ],
+        "partition_tf@773": [
+          "partitioni_tf",
+          "f"
+        ],
+        "partitioni_tf@769": [
+          "partition_mapi"
+        ],
+        "raise_length_mismatch@332": [
+          "invalid_argf"
+        ],
+        "random_element@960": [
+          "get_default",
+          "random_element_exn"
+        ],
+        "random_element_exn@954": [
+          "get_default",
+          "failwith",
+          "int",
+          "length"
+        ],
+        "reduce@935": [
+          "ref",
+          "unsafe_get",
+          "f"
+        ],
+        "reduce_exn@946": [
+          "invalid_arg"
+        ],
+        "rev@515": [
+          "copy",
+          "rev_inplace"
+        ],
+        "rev_inplace@505": [
+          "ref",
+          "length",
+          "swap",
+          "incr",
+          "decr"
+        ],
+        "sexp_of_t@781": [
+          "loop",
+          "sexp_of_elt",
+          "unsafe_get",
+          "length"
+        ],
+        "sorted_copy@991": [
+          "copy",
+          "sort"
+        ],
+        "split_n@1058": [
+          "length",
+          "sub"
+        ],
         "sub@1095": [],
-        "subo@1085": [],
-        "sum@539": [],
+        "subo@1085": [
+          "length"
+        ],
+        "sum@539": [
+          "fold",
+          "f"
+        ],
         "to_array@366": [],
-        "to_sequence@1009": [],
-        "to_sequence_mutable@1002": [],
-        "transpose@1028": [],
-        "transpose_exn@1039": [],
-        "unzip@975": [],
-        "zip@965": [],
-        "zip_exn@969": []
+        "to_sequence@1009": [
+          "to_sequence_mutable",
+          "copy"
+        ],
+        "to_sequence_mutable@1002": [
+          "unfold_step"
+        ],
+        "transpose@1028": [
+          "length",
+          "init"
+        ],
+        "transpose_exn@1039": [
+          "invalid_arg"
+        ],
+        "unzip@975": [
+          "length",
+          "create"
+        ],
+        "zip@965": [
+          "map2_exn"
+        ],
+        "zip_exn@969": [
+          "failwith",
+          "map2_exn"
+        ]
       },
       "ocaml/janestreet_base/array0.ml": {
-        "blit@100": [],
-        "create_float_uninitialized@74": [],
-        "fold@194": [],
-        "fold_right@108": [],
-        "init@116": [],
-        "iter@176": [],
-        "iteri@185": [],
-        "map@205": [],
-        "mapi@220": [],
-        "of_list@147": [],
-        "stable_sort@234": [],
-        "swap@167": []
+        "blit@100": [
+          "check_pos_len_exn",
+          "length",
+          "unsafe_blit"
+        ],
+        "create_float_uninitialized@74": [
+          "invalid_argf"
+        ],
+        "fold@194": [
+          "length",
+          "loop",
+          "unsafe_get"
+        ],
+        "fold_right@108": [
+          "ref",
+          "length",
+          "f",
+          "unsafe_get"
+        ],
+        "init@116": [
+          "invalid_arg",
+          "create",
+          "f",
+          "unsafe_set"
+        ],
+        "iter@176": [
+          "f",
+          "unsafe_get"
+        ],
+        "iteri@185": [
+          "f",
+          "unsafe_get"
+        ],
+        "map@205": [
+          "length",
+          "create",
+          "f",
+          "unsafe_get",
+          "unsafe_set"
+        ],
+        "mapi@220": [
+          "length",
+          "create",
+          "f",
+          "unsafe_get",
+          "unsafe_set"
+        ],
+        "of_list@147": [
+          "create",
+          "length",
+          "unsafe_set",
+          "fill"
+        ],
+        "stable_sort@234": [
+          "stable_sort"
+        ],
+        "swap@167": [
+          "unsafe_set"
+        ]
       },
       "ocaml/janestreet_base/array_permute.ml": {
-        "permute@8": []
+        "permute@8": [
+          "get_default",
+          "length",
+          "check_pos_len_exn",
+          "swap"
+        ]
       },
       "ocaml/janestreet_base/avltree.ml": {
-        "add@183": [],
-        "balance@95": [],
+        "add@183": [
+          "compare",
+          "phys_equal",
+          "balance"
+        ],
+        "balance@95": [
+          "height",
+          "update_height"
+        ],
         "choose_exn@500": [],
-        "exists@482": [],
+        "exists@482": [
+          "f"
+        ],
         "first@507": [],
-        "fold@437": [],
+        "fold@437": [
+          "f"
+        ],
         "get_empty@41": [],
         "height@48": [],
-        "invariant@54": [],
+        "invariant@54": [
+          "height",
+          "inv",
+          "legal_left_key",
+          "legal_right_key",
+          "max",
+          "abs",
+          "compare"
+        ],
         "invariant@79": [],
         "is_empty@43": [],
-        "iter@472": [],
+        "iter@472": [
+          "f"
+        ],
         "last@515": [],
-        "mapi_inplace@490": [],
-        "update_height@86": []
+        "mapi_inplace@490": [
+          "f"
+        ],
+        "update_height@86": [
+          "max",
+          "height"
+        ]
       },
       "ocaml/janestreet_base/backtrace.ml": {
-        "get@31": [],
-        "initialize_module@71": [],
-        "sexp_of_t@40": [],
-        "to_string@35": [],
-        "to_string_list@39": []
+        "get@31": [
+          "get_callstack"
+        ],
+        "initialize_module@71": [
+          "maybe_set_recording"
+        ],
+        "sexp_of_t@40": [
+          "map",
+          "to_string_list"
+        ],
+        "to_string@35": [
+          "raw_backtrace_to_string"
+        ],
+        "to_string_list@39": [
+          "split_lines",
+          "to_string"
+        ]
       },
       "ocaml/janestreet_base/binary_search.ml": {
-        "binary_search_segmented@105": [],
-        "find_first_satisfying@42": [],
-        "find_last_satisfying@54": [],
-        "find_range_near_first_satisfying@27": [],
-        "linear_search_first_satisfying@11": []
+        "binary_search_segmented@105": [
+          "not",
+          "is_left",
+          "find_first_satisfying"
+        ],
+        "find_first_satisfying@42": [
+          "get_pos_len_exn",
+          "length",
+          "find_range_near_first_satisfying",
+          "linear_search_first_satisfying"
+        ],
+        "find_last_satisfying@54": [
+          "get_pos_len_exn",
+          "length",
+          "find_first_satisfying",
+          "not",
+          "pred"
+        ],
+        "find_range_near_first_satisfying@27": [
+          "get"
+        ],
+        "linear_search_first_satisfying@11": [
+          "get"
+        ]
       },
       "ocaml/janestreet_base/blit.ml": {
-        "possibly_unsafe_bytes_to_string@6": []
+        "possibly_unsafe_bytes_to_string@6": [
+          "unsafe_to_string"
+        ]
       },
       "ocaml/janestreet_base/bool.ml": {
         "between@39": [],
-        "clamp@47": [],
-        "clamp_exn@42": [],
+        "clamp@47": [
+          "sexp_of_t",
+          "clamp_unchecked"
+        ],
+        "clamp_exn@42": [
+          "clamp_unchecked"
+        ],
         "clamp_unchecked@40": [],
         "invariant@38": [],
-        "to_int@58": []
+        "to_int@58": [
+          "bool_to_int"
+        ]
       },
       "ocaml/janestreet_base/buffer.ml": {
         "add_bytes@9": [],
         "add_string@8": [],
         "add_subbytes@12": [],
         "add_substring@11": [],
-        "blit@33": [],
-        "blito@37": [],
-        "sexp_of_t@13": [],
-        "sub@45": [],
-        "subo@46": [],
-        "unsafe_blit@41": []
+        "blit@33": [
+          "blit"
+        ],
+        "blito@37": [
+          "blito"
+        ],
+        "sexp_of_t@13": [
+          "sexp_of_string",
+          "contents"
+        ],
+        "sub@45": [
+          "sub"
+        ],
+        "subo@46": [
+          "subo"
+        ],
+        "unsafe_blit@41": [
+          "unsafe_blit"
+        ]
       }
     },
     "perl/ack3_tests": {

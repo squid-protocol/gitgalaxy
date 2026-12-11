@@ -115,11 +115,13 @@ def _roots(pool: Path | None, crucible: Path | None) -> list[tuple[Path, str]]:
 
 
 def _files(root: Path, suffixes: tuple[str, ...], skip: frozenset[str]) -> Iterator[Path]:
+    import graph_shape_miner as miner
+
     for here, dirs, names in os.walk(root):
         dirs[:] = sorted(d for d in dirs if d not in skip)
         for name in sorted(names):
             path = Path(here, name)
-            if path.suffix in suffixes and not path.is_symlink():
+            if miner.named_by(path, suffixes) and not path.is_symlink():
                 yield path
 
 

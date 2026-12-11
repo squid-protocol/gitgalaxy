@@ -77,6 +77,7 @@ LANG_CODES = {
     "hcl": "HCL",
     "html": "HTML",
     "css": "CSS",
+    "makefile": "MK",
     "nim": "NIM",
     "crystal": "CR",
     "cobol": "COBOL",

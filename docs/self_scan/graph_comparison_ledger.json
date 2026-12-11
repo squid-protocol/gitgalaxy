@@ -3542,7 +3542,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3574,7 +3574,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3606,7 +3606,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 35,
       "last_seen_examples": [
         {
@@ -3635,7 +3635,7 @@
         },
         {
           "file_path": "cpp/godot/editor_node.cpp",
-          "name": "EditorNode::_get_system_info -> capitalize",
+          "name": "EditorNode::_get_system_info -> get_environment",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 6008
@@ -3643,7 +3643,7 @@
         },
         {
           "file_path": "cpp/godot/editor_node.cpp",
-          "name": "EditorNode::_get_system_info -> get_environment",
+          "name": "EditorNode::_get_system_info -> capitalize",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 6008
@@ -3670,8 +3670,8 @@
       "investigated_at": "2026-11-22",
       "investigated_by": "claude",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
-      "last_seen_count": 17,
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
+      "last_seen_count": 15,
       "last_seen_examples": [
         {
           "file_path": "cpp/godot/editor_node.cpp",
@@ -3734,7 +3734,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -3774,7 +3774,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 118,
       "last_seen_examples": [
         {
@@ -3838,7 +3838,7 @@
       "investigated_at": "2026-12-10",
       "investigated_by": "claude (churn worker, #10128)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -3851,18 +3851,18 @@
         },
         {
           "file_path": "cpp/godot/editor_node.cpp",
-          "name": "EditorNode::_update_theme -> free_singleton",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 697
-          }
-        },
-        {
-          "file_path": "cpp/godot/editor_node.cpp",
           "name": "EditorNode::_update_theme -> create_singleton",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 698
+          }
+        },
+        {
+          "file_path": "cpp/godot/editor_node.cpp",
+          "name": "EditorNode::_update_theme -> free_singleton",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 697
           }
         },
         {
@@ -3902,7 +3902,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -3942,7 +3942,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3974,7 +3974,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4006,23 +4006,23 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
-      "last_seen_count": 97,
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
+      "last_seen_count": 61,
       "last_seen_examples": [
-        {
-          "file_path": "cpp/godot/editor_node.cpp",
-          "name": "EditorNode::_notification -> EDITOR_DEF",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 945
-          }
-        },
         {
           "file_path": "cpp/godot/editor_node.cpp",
           "name": "EditorNode::_notification -> window_set_mode",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 947
+          }
+        },
+        {
+          "file_path": "cpp/godot/editor_node.cpp",
+          "name": "EditorNode::_notification -> EDITOR_DEF",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 945
           }
         },
         {
@@ -4035,18 +4035,18 @@
         },
         {
           "file_path": "cpp/godot/editor_node.cpp",
-          "name": "EditorNode::EditorNode -> get_constant",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 8624
-          }
-        },
-        {
-          "file_path": "cpp/godot/editor_node.cpp",
           "name": "EditorNode::EditorNode -> has_system_menu",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 8963
+          }
+        },
+        {
+          "file_path": "cpp/godot/editor_node.cpp",
+          "name": "EditorNode::EditorNode -> set_system_menu",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 8965
           }
         }
       ],
@@ -4070,7 +4070,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4102,7 +4102,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -4150,17 +4150,9 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
-      "last_seen_count": 4,
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
+      "last_seen_count": 3,
       "last_seen_examples": [
-        {
-          "file_path": "cpp/godot/editor_node.cpp",
-          "name": "EditorNode::_update_vsync_mode -> int",
-          "readings": {
-            "gitgalaxy": 465,
-            "tree_sitter": null
-          }
-        },
         {
           "file_path": "cpp/godot/variant.cpp",
           "name": "Variant::operator Color -> int",
@@ -4188,7 +4180,7 @@
       ],
       "metric": "not-a-call-in-ts:call_expression<argument_list",
       "status": "validated",
-      "still_reproduces": false,
+      "still_reproduces": true,
       "symbol_type": "call",
       "verdict": "GitGalaxy right. `operator int()`, `operator int64_t()`, `operator uint64_t()` (godot variant.cpp:1986, variant.h:477, :479) explicitly invoke a conversion operator; a conversion is a call (C3). Tree-sitter reads `operator int` as a declarator type."
     },
@@ -4206,7 +4198,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -4268,7 +4260,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4298,7 +4290,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4330,7 +4322,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4362,7 +4354,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4376,7 +4368,7 @@
       ],
       "metric": "not-a-call-in-ts:call_expression<return_statement",
       "status": "validated",
-      "still_reproduces": false,
+      "still_reproduces": true,
       "symbol_type": "call",
       "verdict": "GitGalaxy right. `return operator uint32_t();` (godot variant.cpp:1528) invokes a conversion operator, a call by C3."
     },
@@ -4392,7 +4384,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -4430,7 +4422,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4462,7 +4454,7 @@
       "investigated_at": "2026-10-24T13:10:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 34,
       "last_seen_examples": [
         {
@@ -4524,7 +4516,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -4578,7 +4570,7 @@
       "investigated_at": "2026-10-24T08:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -4599,17 +4591,17 @@
         },
         {
           "file_path": "cpp/powertoys/FancyZones.cpp",
-          "name": "FancyZones -> m_hinstance",
+          "name": "FancyZones -> m_draggingState",
           "readings": {
-            "gitgalaxy": 74,
+            "gitgalaxy": 75,
             "tree_sitter": null
           }
         },
         {
           "file_path": "cpp/powertoys/FancyZones.cpp",
-          "name": "FancyZones -> m_draggingState",
+          "name": "FancyZones -> m_hinstance",
           "readings": {
-            "gitgalaxy": 75,
+            "gitgalaxy": 74,
             "tree_sitter": null
           }
         }
@@ -4632,7 +4624,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 27,
       "last_seen_examples": [
         {
@@ -4694,7 +4686,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -4740,7 +4732,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -4778,7 +4770,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4808,7 +4800,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -4854,7 +4846,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4884,7 +4876,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -4922,7 +4914,7 @@
       "investigated_at": "2026-10-24T14:33:04Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 24,
       "last_seen_examples": [
         {
@@ -4984,7 +4976,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -5024,7 +5016,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 14,
       "last_seen_examples": [
         {
@@ -5086,7 +5078,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -5148,7 +5140,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -5188,7 +5180,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -5234,7 +5226,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -5282,8 +5274,8 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
-      "last_seen_count": 4,
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
+      "last_seen_count": 5,
       "last_seen_examples": [
         {
           "file_path": "cpp/godot/editor_node.cpp",
@@ -5316,6 +5308,14 @@
             "gitgalaxy": 3495,
             "tree_sitter": null
           }
+        },
+        {
+          "file_path": "cpp/godot/variant.cpp",
+          "name": "Variant::operator IPAddress -> Vector",
+          "readings": {
+            "gitgalaxy": 2296,
+            "tree_sitter": null
+          }
         }
       ],
       "metric": "not-a-call-in-ts:template_type<declaration",
@@ -5336,7 +5336,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -5400,7 +5400,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -5456,7 +5456,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -5518,7 +5518,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -5574,20 +5574,12 @@
       "investigated_at": "2026-11-22",
       "investigated_by": "claude",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 26,
       "last_seen_examples": [
         {
           "file_path": "cpp/godot/editor_node.cpp",
           "name": "EditorNode::_bind_methods -> get_gdtype_static_mutable",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "cpp/godot/node.cpp",
-          "name": "Node::get_path_to -> _STR",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -5603,6 +5595,14 @@
         },
         {
           "file_path": "cpp/godot/node.cpp",
+          "name": "Node::get_path_to -> _STR",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "cpp/godot/node.cpp",
           "name": "Node::get_path_to -> _err_print_error",
           "readings": {
             "gitgalaxy": null,
@@ -5611,7 +5611,7 @@
         },
         {
           "file_path": "cpp/godot/node.cpp",
-          "name": "Node::move_child -> _STR",
+          "name": "Node::move_child -> unlikely",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -5636,7 +5636,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T20:47:08Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18919,10 +18919,10 @@
         "gitgalaxy"
       ],
       "first_seen_at": "2026-10-24T07:26:48Z",
-      "investigated_at": "2026-10-24T09:30:00Z",
-      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "investigated_at": "2026-12-10",
+      "investigated_by": "claude (churn worker, #10128; read the five sites)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -18970,7 +18970,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "GitGalaxy missed them: `plan tests => 4`, `subtest name(...) => sub {..}`, `bless $self, $class`, `blessed $x` are calls to a function written without parentheses (tree-sitter calls the form `ambiguous_function_call_expression`). Real calls by C3 that the engine does not extract when no `(` follows the name. Engine gap."
+      "verdict": "Mixed. Real misses: `encode 'UTF-8', $code` inside `@{[ ... ]}` interpolation (Template.pm `_wrap`) and `first { ... } @_` after `defined(` (WebSocket.pm `with_protocols`) are calls written without parentheses (C3) that the engine does not extract. Tree-sitter is wrong for the other three: in `print ORIG_FILE $buff`, `print EFILE_FILE $entry` and `print OUT $inbuf` the bareword is the filehandle `print` writes to, not a call."
     },
     "perl/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -18986,8 +18986,8 @@
       "investigated_at": "2026-10-24T09:30:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
-      "last_seen_count": 26,
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
+      "last_seen_count": 12,
       "last_seen_examples": [
         {
           "file_path": "perl/mojo/IOLoop.pm",
@@ -19007,18 +19007,18 @@
         },
         {
           "file_path": "perl/mojo/Template.pm",
-          "name": "_wrap -> name",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 272
-          }
-        },
-        {
-          "file_path": "perl/mojo/Template.pm",
           "name": "_wrap -> namespace",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 267
+          }
+        },
+        {
+          "file_path": "perl/mojo/Template.pm",
+          "name": "_wrap -> name",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 272
           }
         },
         {
@@ -19048,7 +19048,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 20,
       "last_seen_examples": [
         {
@@ -19112,7 +19112,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -19152,7 +19152,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -19216,7 +19216,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -19280,7 +19280,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -19320,7 +19320,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 21,
       "last_seen_examples": [
         {
@@ -19384,7 +19384,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 54,
       "last_seen_examples": [
         {
@@ -19448,7 +19448,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 13,
       "last_seen_examples": [
         {
@@ -19512,7 +19512,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 54,
       "last_seen_examples": [
         {
@@ -19576,7 +19576,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -19640,7 +19640,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -19672,7 +19672,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -19704,7 +19704,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -19736,7 +19736,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -19800,7 +19800,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -19832,7 +19832,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -19846,7 +19846,7 @@
       ],
       "metric": "func1op_call_expression/pop",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed it. `pop` is a Perl builtin invoked as a named unary operator (the recorded example is `pop @pristine_headers`); a builtin invocation is an invocation (C3), the same ruling as `shift`. It is still absent from the function's callee list in the 2026-10-24 run, after the paren-less call work (#6437, #6449). Engine gap: the builtin is not in the set the engine takes."
     },
@@ -19864,7 +19864,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -19896,7 +19896,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -19936,7 +19936,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 19,
       "last_seen_examples": [
         {
@@ -20000,7 +20000,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -20064,7 +20064,7 @@
       "investigated_at": "2026-10-24T09:30:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 214,
       "last_seen_examples": [
         {
@@ -20128,7 +20128,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -20160,7 +20160,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -20200,7 +20200,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -20214,7 +20214,7 @@
       ],
       "metric": "func1op_call_expression/ucfirst",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed it. `ucfirst` is a Perl builtin invoked as a named unary operator (the recorded example is `ucfirst(lc($1))`); a builtin invocation is an invocation (C3), the same ruling as `shift`. It is still absent from the function's callee list in the 2026-10-24 run, after the paren-less call work (#6437, #6449). Engine gap: the builtin is not in the set the engine takes."
     },
@@ -20232,7 +20232,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -20296,7 +20296,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -20360,8 +20360,8 @@
       "investigated_at": "2026-10-24T09:30:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
-      "last_seen_count": 6,
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
+      "last_seen_count": 5,
       "last_seen_examples": [
         {
           "file_path": "perl/mojo/IOLoop.pm",
@@ -20396,11 +20396,11 @@
           }
         },
         {
-          "file_path": "perl/spamassassin/PerMsgStatus.pm",
-          "name": "rewrite_no_report_safe -> get_pristine_body",
+          "file_path": "perl/spamassassin/SpamAssassin.pm",
+          "name": "remove_spamassassin_markup -> get_pristine_header",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 1522
+            "tree_sitter": 1256
           }
         }
       ],
@@ -20424,7 +20424,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -20454,7 +20454,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -20484,7 +20484,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -20514,7 +20514,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -20544,7 +20544,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -20584,7 +20584,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -20616,7 +20616,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -20648,7 +20648,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -20712,7 +20712,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -20760,7 +20760,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -20824,7 +20824,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -20872,7 +20872,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -20912,7 +20912,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -20944,7 +20944,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -21000,7 +21000,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -21038,7 +21038,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -21086,7 +21086,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -21118,7 +21118,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -21174,7 +21174,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -21206,7 +21206,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -21246,7 +21246,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -21278,7 +21278,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -21318,7 +21318,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -21350,7 +21350,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -21382,7 +21382,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -21414,7 +21414,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -21454,7 +21454,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -21516,7 +21516,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -21554,7 +21554,7 @@
       "investigated_at": "2026-10-24T09:30:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 170,
       "last_seen_examples": [
         {
@@ -21616,7 +21616,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -21646,7 +21646,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -21676,7 +21676,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -21706,7 +21706,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 79,
       "last_seen_examples": [
         {
@@ -21770,7 +21770,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -21802,7 +21802,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -21832,7 +21832,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -21862,7 +21862,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -21892,7 +21892,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -21922,7 +21922,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -21968,7 +21968,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -22008,7 +22008,7 @@
       "investigated_at": "2026-11-22",
       "investigated_by": "claude",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -22072,7 +22072,7 @@
       "investigated_at": "2026-11-22",
       "investigated_by": "claude",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -22136,7 +22136,7 @@
       "investigated_at": "2026-10-24T19:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 24,
       "last_seen_examples": [
         {
@@ -22200,7 +22200,7 @@
       "investigated_at": "2026-10-24T19:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 53,
       "last_seen_examples": [
         {
@@ -22264,7 +22264,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -22304,7 +22304,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -22336,7 +22336,7 @@
       "investigated_at": "2026-11-25T20:30:00Z",
       "investigated_by": "claude (churn worker, #6433)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -22376,7 +22376,7 @@
       "investigated_at": "2026-10-24T19:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 37,
       "last_seen_examples": [
         {
@@ -22440,7 +22440,7 @@
       "investigated_at": "2026-11-22",
       "investigated_by": "claude",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -22502,8 +22502,8 @@
       "investigated_at": "2026-10-24T13:50:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "perl",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
-      "last_seen_count": 23,
+      "last_reconciled_at": "2026-12-10T22:35:18Z",
+      "last_seen_count": 25,
       "last_seen_examples": [
         {
           "file_path": "perl/exiftool/ExifTool.pm",
@@ -22531,7 +22531,7 @@
         },
         {
           "file_path": "perl/exiftool/exiftool",
-          "name": "EscapeJSON -> ord",
+          "name": "EscapeJSON -> sprintf",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -22539,7 +22539,7 @@
         },
         {
           "file_path": "perl/exiftool/exiftool",
-          "name": "EscapeJSON -> sprintf",
+          "name": "EscapeJSON -> ord",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -34935,15 +34935,15 @@
         "fp:ts-parse-error": 82
       },
       "cpp": {
-        "fn:bare-name-call": 17,
+        "fn:bare-name-call": 15,
         "fn:bare-name-call+generic": 1,
         "fn:computed-callee-call": 2,
-        "fn:engine-attributes-to-another-function": 97,
+        "fn:engine-attributes-to-another-function": 61,
         "fn:receiver-qualified-call": 44,
         "fn:receiver-qualified-call+generic": 1,
         "fp:callee-from-macro-body": 1,
         "fp:nested-named-function": 3,
-        "fp:not-a-call-in-ts": 92,
+        "fp:not-a-call-in-ts": 97,
         "fp:outside-ts-function": 26
       },
       "crystal": {
@@ -35045,11 +35045,11 @@
         "fp:ts-parse-error": 74
       },
       "perl": {
-        "fn:bare-name-call": 9,
-        "fn:engine-attributes-to-another-function": 26,
-        "fn:receiver-qualified-call": 6,
+        "fn:bare-name-call": 7,
+        "fn:engine-attributes-to-another-function": 12,
+        "fn:receiver-qualified-call": 5,
         "fp:not-a-call-in-ts": 207,
-        "fp:outside-ts-function": 23
+        "fp:outside-ts-function": 25
       },
       "php": {
         "fn:bare-name-call": 7,

@@ -53,24 +53,24 @@
   },
   "cpp": {
     "families": {
-      "fn:bare-name-call": 17,
+      "fn:bare-name-call": 15,
       "fn:bare-name-call+generic": 1,
       "fn:computed-callee-call": 2,
-      "fn:engine-attributes-to-another-function": 97,
+      "fn:engine-attributes-to-another-function": 61,
       "fn:receiver-qualified-call": 44,
       "fn:receiver-qualified-call+generic": 1,
       "fp:callee-from-macro-body": 1,
       "fp:nested-named-function": 3,
-      "fp:not-a-call-in-ts": 92,
+      "fp:not-a-call-in-ts": 97,
       "fp:outside-ts-function": 26
     },
-    "fn": 162,
-    "fp": 122,
+    "fn": 124,
+    "fp": 127,
     "matched_functions": 1291,
     "parse_failures": 0,
     "precision_pct": 98.4,
-    "recall_pct": 97.9,
-    "tp": 7594
+    "recall_pct": 98.4,
+    "tp": 7632
   },
   "crystal": {
     "families": {
@@ -307,19 +307,19 @@
   },
   "perl": {
     "families": {
-      "fn:bare-name-call": 9,
-      "fn:engine-attributes-to-another-function": 26,
-      "fn:receiver-qualified-call": 6,
+      "fn:bare-name-call": 7,
+      "fn:engine-attributes-to-another-function": 12,
+      "fn:receiver-qualified-call": 5,
       "fp:not-a-call-in-ts": 207,
-      "fp:outside-ts-function": 23
+      "fp:outside-ts-function": 25
     },
-    "fn": 41,
-    "fp": 230,
+    "fn": 24,
+    "fp": 232,
     "matched_functions": 943,
     "parse_failures": 0,
     "precision_pct": 95.1,
-    "recall_pct": 99.1,
-    "tp": 4485
+    "recall_pct": 99.5,
+    "tp": 4500
   },
   "php": {
     "families": {

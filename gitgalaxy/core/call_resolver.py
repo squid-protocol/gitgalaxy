@@ -67,6 +67,8 @@ from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTI
 
 # #6266: the qualifier the detector gives a C++ constructor's bare initializer-list entry (`: Base(a)`, `: type(t)`)
 INIT_LIST_QUALIFIER = "<init>"
+# #10128: the qualifier of a C++ `operator T()` call written in an expression.
+CONVERSION_CALL_QUALIFIER = "<conv>"
 # #8161 (X4): the `def_shape` of a C/C++ `static` free function (internal linkage: its own translation unit only)
 C_STATIC_SHAPE = "static"
 # #9327: the `def_shape` of a C/C++ unit written `MACRO(arg) {` where the repo `#define` pastes `arg` into the symbol
@@ -3908,6 +3910,12 @@ def resolve_calls(
                                     else (_nearest_of(ext_defs, _caller.parts) or min(ext_defs, key=lambda d: d.path))
                                 )
                                 return "typed", pick_ext, q
+                    if q == CONVERSION_CALL_QUALIFIER:
+                        # #10128: `operator T()` calls the caller's own class's (or a base's) `operator T` unit,
+                        # never the class `T`, its constructor or another class's operator
+                        ops = index.get((_group, _key("operator " + _callee, _lang)))
+                        st, d = _resolve_one(ops, _caller, _lineage, None, cache)
+                        return (st, d, q) if st in ("class", "receiver") else ("none", None, q)
                     st, d = _resolve_one(_bucket, _caller, _lineage, q, cache, _typed, _typed_scope)
                     return st, d, q
 

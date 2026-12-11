@@ -3043,13 +3043,7 @@ public class JclSteps {
      *  the datasets. */
     public Tasklet iefbr14(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds) {
         return guarded(jcl, jobCond, cond, ifCond, () -> {
-            for (Dd dd : dds) {  // allocation comes before the step runs: one absent data set fails the whole step
-                if (absentExisting(dd)) {
-                    throw new UnsupportedOperationException(dd.name() + " (DSN=" + dd.dsn() + ") is DISP=" + dd.status()
-                            + " but no such data set exists: IBM fails the allocation (IEF212I DATA SET NOT FOUND) and "
-                            + "the step is not run; not modelled as a plain RC=0 step (#4891)");
-                }
-            }
+            allocate(dds);
             for (Dd dd : dds) {
                 if (dd.dsn() == null) {  // DUMMY / SYSOUT: nothing is created or deleted
                     continue;
@@ -3071,6 +3065,17 @@ public class JclSteps {
             }
             return 0;
         });
+    }
+
+    /** Allocation comes before the step runs: one absent OLD / SHR data set fails the whole step (#4891). */
+    private void allocate(List<Dd> dds) {
+        for (Dd dd : dds) {
+            if (absentExisting(dd)) {
+                throw new UnsupportedOperationException(dd.name() + " (DSN=" + dd.dsn() + ") is DISP=" + dd.status()
+                        + " but no such data set exists: IBM fails the allocation (IEF212I DATA SET NOT FOUND) and "
+                        + "the step is not run; not modelled as a plain RC=0 step (#4891)");
+            }
+        }
     }
 
     /** z/OS MVS JCL Reference, DD DISP: OLD / SHR name a data set that already exists. A flat one missing from the
@@ -3116,6 +3121,7 @@ public class JclSteps {
     public Tasklet copy(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
             String inDd, String outDd) {
         return guarded(jcl, jobCond, cond, ifCond, () -> {
+            allocate(dds);
             List<Path> in = dds.stream()
                     .filter(d -> d.name().equals(inDd)  // UNBINDABLE stays in: path() refuses it by name
                             && (d.dsn() != null || "DUMMY".equals(d.kind()) || "UNBINDABLE".equals(d.kind())

@@ -299,6 +299,106 @@ ENDCLASS.
 [[case]]
 id = "CALL-ABAP-010"
 kind = "call"
+title = "a functional call on an object"
+shape = "call:method+instance"
+status = "gap"
+issue = 10127
+expect = ["main.abap:run -> main.abap:help"]
+observed = []
+[case.files]
+"main.abap" = '''
+CLASS zcl_main IMPLEMENTATION.
+  METHOD run.
+    obj->help( ).
+  ENDMETHOD.
+  METHOD help.
+  ENDMETHOD.
+ENDCLASS.
+'''
+
+[[case]]
+id = "CALL-ABAP-011"
+kind = "call"
+title = "a call chained on a call's result"
+shape = "call:method+chained+instance"
+status = "gap"
+issue = 10127
+expect = ["main.abap:run -> main.abap:help"]
+observed = []
+[case.files]
+"main.abap" = '''
+CLASS zcl_main IMPLEMENTATION.
+  METHOD run.
+    zcl_main=>get( )->help( ).
+  ENDMETHOD.
+  METHOD help.
+  ENDMETHOD.
+ENDCLASS.
+'''
+
+[[case]]
+id = "CALL-ABAP-012"
+kind = "call"
+title = "super's method"
+shape = "call:method+super"
+status = "gap"
+issue = 10127
+expect = ["main.abap:run -> main.abap:help"]
+observed = []
+[case.files]
+"main.abap" = '''
+CLASS zcl_main IMPLEMENTATION.
+  METHOD run.
+    super->help( ).
+  ENDMETHOD.
+  METHOD help.
+  ENDMETHOD.
+ENDCLASS.
+'''
+
+[[case]]
+id = "CALL-ABAP-013"
+kind = "call"
+title = "an interface method on an object"
+shape = "call:method+instance+interface"
+status = "gap"
+issue = 10127
+expect = ["main.abap:run -> main.abap:help"]
+observed = []
+[case.files]
+"main.abap" = '''
+CLASS zcl_main IMPLEMENTATION.
+  METHOD run.
+    obj->zif_x~help( ).
+  ENDMETHOD.
+  METHOD help.
+  ENDMETHOD.
+ENDCLASS.
+'''
+
+[[case]]
+id = "CALL-ABAP-014"
+kind = "call"
+title = "an interface method on a class"
+shape = "call:method+interface+static"
+status = "gap"
+issue = 10127
+expect = ["main.abap:run -> main.abap:help"]
+observed = []
+[case.files]
+"main.abap" = '''
+CLASS zcl_main IMPLEMENTATION.
+  METHOD run.
+    zcl_main=>zif_x~help( ).
+  ENDMETHOD.
+  METHOD help.
+  ENDMETHOD.
+ENDCLASS.
+'''
+
+[[case]]
+id = "CALL-ABAP-015"
+kind = "call"
 title = "PERFORM inside a string"
 decoy = "string"
 status = "supported"
@@ -313,7 +413,7 @@ ENDFORM.
 '''
 
 [[case]]
-id = "CALL-ABAP-011"
+id = "CALL-ABAP-016"
 kind = "call"
 title = "a commented method call"
 decoy = "comment"
@@ -332,7 +432,7 @@ ENDCLASS.
 '''
 
 [[case]]
-id = "CALL-ABAP-012"
+id = "CALL-ABAP-017"
 kind = "call"
 title = "a field named like a form"
 decoy = "name"

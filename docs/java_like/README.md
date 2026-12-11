@@ -28,6 +28,7 @@ Translator milestone and `docs/language_status/det_port_design.md`.
 | CBSA INQCUST | CICS, VSAM, abend handler | 30/30 + 30 via the REST facade | 674 vs 980 | 19.7 vs 55.2 | 36% vs 64% | 0 vs 9% |
 | CardDemo READACCT (CBACT01C) | batch, 3 output files, COMP-3, assembler date routine | 16/16 (main + 15 fault runs) | 353 vs 747 | 13.6 vs 44.0 | 0% vs 61% | 0 vs 0 |
 | GenApp update-customer chain | CICS, Db2, LINK chain of 4 programs | 56/56 (4 cases, each also via the facade) | 747 vs 2,387 | 15.3 vs 30.4 | 0% vs 44% | 0 vs 11% |
+| CardDemo SORTTEST STEP05R (DFSORTST) | DFSORT include-and-sort utility step, no program logic | 2/2 (SORTOUT 20/20 records + `sortin-eof` fault run) | 148 vs 215 | 2.0 vs 26.1 | 0% vs 88% | 0 vs 0 |
 
 Target vs det port (P2 Java-like profile: `--style structured --typed --groups --idiomatic`), measured with
 `java_likeness_score.code_markers` after its fix in #10899. "Runtime calls" in a target are all at the boundary

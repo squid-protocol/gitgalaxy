@@ -24,6 +24,7 @@ CALLLESS = {
     "markdown",
     "yaml",
 }  # the engine reads no calls in these languages, so only imports have decoys
+IMPORTLESS = {"hlo", "mlir"}  # self-contained IR text that loads no file, so only calls have decoys
 TAGGED = [
     lang for lang in LANGS if lang in miner.TAGS_QUERIES
 ]  # Scheme has no tags.scm; C's tags.scm names definitions only
@@ -62,7 +63,7 @@ def test_shape(lang, case, edges):
 @pytest.mark.parametrize("lang", LANGS)
 def test_every_decoy_kind_guards_both_edge_kinds(lang):
     guarded = {(c["kind"], c["decoy"]) for c in CATALOGS[lang] if c.get("decoy")}
-    kinds = ("import",) if lang in CALLLESS else tuple(gs.KINDS)
+    kinds = ("import",) if lang in CALLLESS else ("call",) if lang in IMPORTLESS else tuple(gs.KINDS)
     assert guarded == {(kind, decoy) for kind in kinds for decoy in gs.DECOYS}
 
 
@@ -2908,3 +2909,46 @@ def test_yaml_reader_keys(source, keys):
 )
 def test_markdown_reader_keys(source, keys):
     assert _keys("markdown", source) == keys
+
+
+@pytest.mark.parametrize(
+    ("source", "keys"),
+    [
+        (b"r = f32[] call(a), to_apply=%f\n", ["call:to-apply+percent"]),
+        (b"r = f32[] fusion(a), kind=kLoop, calls=f.2\n", ["call:calls"]),
+        (b"r = f32[] async-start(a), calls={%f}\n", ["call:calls+list+percent"]),
+        (b"w = f32[] while(a), condition=%c, body=%b\n", ["call:condition+percent", "call:body+percent"]),
+        (b"true_computation=y, false_computation=n\n", ["call:true-computation", "call:false-computation"]),
+        (b"branch_computations={a,\n  b}\n", ["call:branch-computations+list", "call:branch-computations+list"]),
+        (b"called_computations={a}\n", ["call:called-computations+list"]),
+        (b"select=%s, scatter=%t\n", ["call:select+percent", "call:scatter+percent"]),
+        (b'custom_call_target="Sharding"\n', ["call:custom-call-target+string"]),
+        (b'// to_apply=f\n/* calls=f */\nmetadata={op_name="to_apply=f custom_call_target=1"}\n', []),
+        (b"dimensions={0}, kind=kLoop, scatter_dims={1}, calls_x=f\n", []),
+    ],
+)
+def test_hlo_reader_keys(source, keys):
+    assert _keys("hlo", source) == keys
+
+
+@pytest.mark.parametrize(
+    ("source", "keys"),
+    [
+        (b"func.call @f() : () -> ()\n%0 = call @f() : () -> i32\n", ["call:func.call", "call:call"]),
+        (b"llvm.call fastcc @f()\nllvm.invoke @f() to ^a unwind ^b\n", ["call:llvm.call", "call:llvm.invoke"]),
+        (b"%0 = async.call @f()\nspirv.FunctionCall @f()\n", ["call:async.call", "call:spirv.FunctionCall"]),
+        (b'func.call @m::@f()\nfunc.call @"a b"()\n', ["call:func.call+nested", "call:func.call+quoted"]),
+        (b"gpu.launch_func @k::@f blocks in (%a)\n", ["call:gpu.launch-func+nested"]),
+        (b"transform.include @f failures(propagate) ()\n", ["call:transform.include"]),
+        (b'"func.call"(%a) {callee = @f} : (i32) -> ()\n', ["call:func.call+generic"]),
+        (
+            b"call_indirect %f() : () -> ()\nllvm.call %p()\n",
+            ["call:call-indirect+indirect", "call:llvm.call+indirect"],
+        ),
+        (b'emitc.call_opaque "f"()\n', ["call:emitc.call-opaque+string"]),
+        (b'// call @f\n{note = "call @f \\"func.call\\"() {callee = @f}"}\n', []),
+        (b"func.func @call() {\n%call = func.constant @f : () -> ()\n^call:\n#call @f\n!call @f\n", []),
+    ],
+)
+def test_mlir_reader_keys(source, keys):
+    assert _keys("mlir", source) == keys

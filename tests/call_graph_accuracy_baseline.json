@@ -306,18 +306,17 @@
   },
   "perl": {
     "families": {
-      "fn:bare-name-call": 4,
-      "fn:engine-attributes-to-another-function": 1,
+      "fn:bare-name-call": 3,
       "fp:not-a-call-in-ts": 208,
-      "fp:outside-ts-function": 25
+      "fp:outside-ts-function": 24
     },
-    "fn": 5,
-    "fp": 233,
+    "fn": 3,
+    "fp": 232,
     "matched_functions": 943,
     "parse_failures": 0,
     "precision_pct": 95.1,
     "recall_pct": 99.9,
-    "tp": 4519
+    "tp": 4521
   },
   "php": {
     "families": {

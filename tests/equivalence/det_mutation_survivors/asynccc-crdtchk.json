@@ -24,25 +24,60 @@
    ]
   },
   {
-   "id": "c6d42c68f0",
+   "id": "789bd8362b",
    "op": "LIT",
    "line": 35,
-   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\");",
-   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\");",
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
    "verdict": "equivalent",
-   "reason": "CrdtchkService.java line 35: the PROFILE constant is declared and never read by any statement of the port (facts: constant-unused); attacked with no input able to differ",
+   "reason": "Line 35 is the CobolProfile constant of the generated service (code page name IBM037 -> XBM037). The port settles it: PROFILE is declared and never read in the service or in cobolrt, and no harness or runtime file reads it by name; the record charset comes from CobolRecords.charset(). Same shape as the ZECSNC / GETSCODE verdicts (#10755, #10816).",
    "tried": [
-    "constant-unused"
+    "get-container-fault",
+    "get-container-lengerr",
+    "put-container-fault"
    ]
   },
   {
-   "id": "781dbcc16e",
-   "op": "NEG",
-   "line": 92,
-   "before": "if (CicsTask.undefinableFile(name)) {",
-   "after": "if (!(CicsTask.undefinableFile(name))) {",
-   "verdict": "unreachable",
-   "reason": "CrdtchkService.java line 92: the guard of the private store(String) helper, which has no caller in CrdtchkService.java: the program issues no file control command and the case has datasets {}, so no input runs it"
+   "id": "f41af4fa51",
+   "op": "LIT",
+   "line": 113,
+   "before": "f9_CREDIT_CHECK = \"CRDTCHK \";",
+   "after": "f9_CREDIT_CHECK = \"XRDTCHK \";",
+   "verdict": "equivalent",
+   "reason": "Line 113 initialises CREDIT-CHECK in PROG-NAMES (VALUE 'CRDTCHK '), a LOCAL-STORAGE item that no statement of CRDTCHK.cbl names after its declaration (no LINK, XCTL or START uses it), so the text 'XRDTCHK ' is never shown; three fault inputs run on the COBOL oracle did not separate it.",
+   "tried": [
+    "get-container-fault",
+    "get-container-lengerr",
+    "put-container-fault"
+   ]
+  },
+  {
+   "id": "2c292bfb83",
+   "op": "DEL",
+   "line": 114,
+   "before": "f10_COMMAND_RESP = 0L;",
+   "after": "/* f10_COMMAND_RESP = 0L; */",
+   "verdict": "equivalent",
+   "reason": "Line 114 is the LOCAL-STORAGE initial value of COMMAND-RESP (a field with no VALUE clause, zeroed by the port). The deleted initialiser leaves the Java default 0L, the same value, and COMMAND-RESP is read by no statement (it is only the RESP operand of GET / PUT CONTAINER, which store into it before anything could); the run on three fault inputs showed nothing.",
+   "tried": [
+    "get-container-fault",
+    "get-container-lengerr",
+    "put-container-fault"
+   ]
+  },
+  {
+   "id": "8a5937c396",
+   "op": "DEL",
+   "line": 115,
+   "before": "f11_COMMAND_RESP2 = 0L;",
+   "after": "/* f11_COMMAND_RESP2 = 0L; */",
+   "verdict": "equivalent",
+   "reason": "Line 115 is the initialiser of COMMAND-RESP2 (no VALUE clause in the COBOL). The deleted statement leaves the Java default 0L, the same value, and COMMAND-RESP2 is read by no statement; the run on three fault inputs showed nothing.",
+   "tried": [
+    "get-container-fault",
+    "get-container-lengerr",
+    "put-container-fault"
+   ]
   },
   {
    "id": "7450655a56",
@@ -237,6 +272,20 @@
    ]
   },
   {
+   "id": "c19cca982e",
+   "op": "CON",
+   "line": 192,
+   "before": "protected int paragraphCount() { return 1; }",
+   "after": "protected int paragraphCount() { return 2; }",
+   "verdict": "equivalent",
+   "reason": "Line 192 is paragraphCount(), read only by DetProgram.perform after a paragraph returns without GOTO: `if (next >= paragraphCount()) throw new Goback()`. CRDTCHK has one paragraph (MAINLINE) and p0 can leave only by `throw new Goback()` at RETURN (the `return 1` after `if (true) throw` is dead) or by `GOTO | to` from a HANDLE CONDITION branch, which needs a HANDLE CONDITION the program does not contain, so the comparison with paragraphCount() never runs; the mutant (2 for 1) behaves the same. Three fault inputs on the COBOL oracle did not separate it.",
+   "tried": [
+    "get-container-fault",
+    "get-container-lengerr",
+    "put-container-fault"
+   ]
+  },
+  {
    "id": "47280ce10d",
    "op": "ROR",
    "line": 204,
@@ -267,18 +316,115 @@
    ]
   },
   {
-   "id": "da339e7b21",
-   "op": "DEL",
-   "line": 205,
-   "before": "calen = cx(task, task.linkArea().length);",
-   "after": "/* calen = cx(task, task.linkArea().length); */",
-   "verdict": "unreachable",
-   "reason": "CrdtchkService.java line 205: the assignment sits under `calen == 0 && task.linkArea() != null`, and task.linkArea() is null for every task of this estate (no program in the corpus names COMMAREA; CSSTATUS's LINK GETPOL / LINK GETSPND carry none; the other tasks start by RUN TRANSID), so the deleted statement never runs and EIBCALEN, its only target, is read by no program of the estate",
+   "id": "25a2a54b27",
+   "op": "CON",
+   "line": 209,
+   "before": "f10_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont1.resp())), 8, true, false, CS);",
+   "after": "f10_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont1.resp())), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the COBOL source names COMMAND-RESP only as the RESP operand of the GET CONTAINER and PUT CONTAINER (LOCAL-STORAGE, PIC S9(8) COMP); no IF, MOVE, DISPLAY or other statement reads it, and no program passes LOCAL-STORAGE to another program or the harness, so its value is never shown. The mutant widens the digit count of the store after GET CONTAINER from 8 to 9; the stored RESP (at most 3 digits) fits either. Three inputs on the real COBOL oracle (oversized INPUTCONTAINER LENGERR, planned GET CONTAINER INVREQ, planned PUT CONTAINER INVREQ) made the field hold non-normal values and the mutant still survived: the port equals the COBOL and the mutant equals the port.",
    "tried": [
-    "attack-a-account-0001",
-    "attack-a-terminal-0001",
-    "attack-b-delay-invreq",
-    "attack-b-send-text-invreq"
+    "get-container-fault",
+    "get-container-lengerr",
+    "put-container-fault"
+   ]
+  },
+  {
+   "id": "4b9d3287f0",
+   "op": "DEL",
+   "line": 209,
+   "before": "f10_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont1.resp())), 8, true, false, CS);",
+   "after": "/* f10_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont1.resp())), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "the COBOL source names COMMAND-RESP only as the RESP operand of the GET CONTAINER and PUT CONTAINER (LOCAL-STORAGE, PIC S9(8) COMP); no IF, MOVE, DISPLAY or other statement reads it, and no program passes LOCAL-STORAGE to another program or the harness, so its value is never shown. The mutant deletes the first store (after GET CONTAINER) into COMMAND-RESP. Three inputs on the real COBOL oracle (oversized INPUTCONTAINER LENGERR, planned GET CONTAINER INVREQ, planned PUT CONTAINER INVREQ) made the field hold non-normal values and the mutant still survived: the port equals the COBOL and the mutant equals the port.",
+   "tried": [
+    "get-container-fault",
+    "get-container-lengerr",
+    "put-container-fault"
+   ]
+  },
+  {
+   "id": "5e61889abf",
+   "op": "DEL",
+   "line": 210,
+   "before": "f11_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont1.resp2()), 8, true, false, CS);",
+   "after": "/* f11_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont1.resp2()), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "the COBOL source names COMMAND-RESP2 only as the RESP2 operand of the GET CONTAINER and PUT CONTAINER (LOCAL-STORAGE, PIC S9(8) COMP); no IF, MOVE, DISPLAY or other statement reads it, and no program passes LOCAL-STORAGE to another program or the harness, so its value is never shown. The mutant deletes the first store (after GET CONTAINER) into COMMAND-RESP2. Three inputs on the real COBOL oracle (oversized INPUTCONTAINER LENGERR, planned GET CONTAINER INVREQ, planned PUT CONTAINER INVREQ) made the field hold non-normal values and the mutant still survived: the port equals the COBOL and the mutant equals the port.",
+   "tried": [
+    "get-container-fault",
+    "get-container-lengerr",
+    "put-container-fault"
+   ]
+  },
+  {
+   "id": "d43cb09173",
+   "op": "CON",
+   "line": 210,
+   "before": "f11_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont1.resp2()), 8, true, false, CS);",
+   "after": "f11_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont1.resp2()), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the COBOL source names COMMAND-RESP2 only as the RESP2 operand of the GET CONTAINER and PUT CONTAINER (LOCAL-STORAGE, PIC S9(8) COMP); no IF, MOVE, DISPLAY or other statement reads it, and no program passes LOCAL-STORAGE to another program or the harness, so its value is never shown. The mutant widens the digit count of the store after GET CONTAINER from 8 to 9; RESP2 values (at most 3 digits) fit either. Three inputs on the real COBOL oracle (oversized INPUTCONTAINER LENGERR, planned GET CONTAINER INVREQ, planned PUT CONTAINER INVREQ) made the field hold non-normal values and the mutant still survived: the port equals the COBOL and the mutant equals the port.",
+   "tried": [
+    "get-container-fault",
+    "get-container-lengerr",
+    "put-container-fault"
+   ]
+  },
+  {
+   "id": "b78b286e17",
+   "op": "DEL",
+   "line": 233,
+   "before": "f10_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont3.resp())), 8, true, false, CS);",
+   "after": "/* f10_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont3.resp())), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "the COBOL source names COMMAND-RESP only as the RESP operand of the GET CONTAINER and PUT CONTAINER (LOCAL-STORAGE, PIC S9(8) COMP); no IF, MOVE, DISPLAY or other statement reads it, and no program passes LOCAL-STORAGE to another program or the harness, so its value is never shown. The mutant deletes the store after PUT CONTAINER, the last before RETURN. Three inputs on the real COBOL oracle (oversized INPUTCONTAINER LENGERR, planned GET CONTAINER INVREQ, planned PUT CONTAINER INVREQ) made the field hold non-normal values and the mutant still survived: the port equals the COBOL and the mutant equals the port.",
+   "tried": [
+    "get-container-fault",
+    "get-container-lengerr",
+    "put-container-fault"
+   ]
+  },
+  {
+   "id": "dd2bf23169",
+   "op": "CON",
+   "line": 233,
+   "before": "f10_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont3.resp())), 8, true, false, CS);",
+   "after": "f10_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont3.resp())), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the COBOL source names COMMAND-RESP only as the RESP operand of the GET CONTAINER and PUT CONTAINER (LOCAL-STORAGE, PIC S9(8) COMP); no IF, MOVE, DISPLAY or other statement reads it, and no program passes LOCAL-STORAGE to another program or the harness, so its value is never shown. The mutant widens the digit count of the store after PUT CONTAINER from 8 to 9; the value is unread and fits either. Three inputs on the real COBOL oracle (oversized INPUTCONTAINER LENGERR, planned GET CONTAINER INVREQ, planned PUT CONTAINER INVREQ) made the field hold non-normal values and the mutant still survived: the port equals the COBOL and the mutant equals the port.",
+   "tried": [
+    "get-container-fault",
+    "get-container-lengerr",
+    "put-container-fault"
+   ]
+  },
+  {
+   "id": "0350e3cf26",
+   "op": "DEL",
+   "line": 234,
+   "before": "f11_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont3.resp2()), 8, true, false, CS);",
+   "after": "/* f11_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont3.resp2()), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "the COBOL source names COMMAND-RESP2 only as the RESP2 operand of the GET CONTAINER and PUT CONTAINER (LOCAL-STORAGE, PIC S9(8) COMP); no IF, MOVE, DISPLAY or other statement reads it, and no program passes LOCAL-STORAGE to another program or the harness, so its value is never shown. The mutant deletes the store after PUT CONTAINER, the last before RETURN. Three inputs on the real COBOL oracle (oversized INPUTCONTAINER LENGERR, planned GET CONTAINER INVREQ, planned PUT CONTAINER INVREQ) made the field hold non-normal values and the mutant still survived: the port equals the COBOL and the mutant equals the port.",
+   "tried": [
+    "get-container-fault",
+    "get-container-lengerr",
+    "put-container-fault"
+   ]
+  },
+  {
+   "id": "7d0ca75cdf",
+   "op": "CON",
+   "line": 234,
+   "before": "f11_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont3.resp2()), 8, true, false, CS);",
+   "after": "f11_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont3.resp2()), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the COBOL source names COMMAND-RESP2 only as the RESP2 operand of the GET CONTAINER and PUT CONTAINER (LOCAL-STORAGE, PIC S9(8) COMP); no IF, MOVE, DISPLAY or other statement reads it, and no program passes LOCAL-STORAGE to another program or the harness, so its value is never shown. The mutant widens the digit count of the store after PUT CONTAINER from 8 to 9; the value is unread and fits either. Three inputs on the real COBOL oracle (oversized INPUTCONTAINER LENGERR, planned GET CONTAINER INVREQ, planned PUT CONTAINER INVREQ) made the field hold non-normal values and the mutant still survived: the port equals the COBOL and the mutant equals the port.",
+   "tried": [
+    "get-container-fault",
+    "get-container-lengerr",
+    "put-container-fault"
    ]
   },
   {
@@ -328,60 +474,6 @@
    "tried": [
     "account-long"
    ]
-  },
-  {
-   "id": "087cc83267",
-   "op": "LIT",
-   "line": 314,
-   "before": "if (planned2[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "after": "if (planned2[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"XELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "CrdtchkService.java line 314: the `what` text of delay() is read only to build the refusal for a DELAY that is not a length of time; this DELAY is FOR SECONDS with a literal in range, so the text is never used"
-  },
-  {
-   "id": "4bb8661ec1",
-   "op": "ROR",
-   "line": 314,
-   "before": "if (planned2[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "after": "if (planned2[0] != 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "CrdtchkService.java line 314: whether task.delay runs, or for how long; in this case's root task (no RUN TRANSID children) delay() only moves the scheduler clock (X4), which nothing reads, so it is unseen"
-  },
-  {
-   "id": "63eeef6274",
-   "op": "NEG",
-   "line": 314,
-   "before": "if (planned2[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "after": "if (!(planned2[0] == 0)) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "CrdtchkService.java line 314: whether task.delay runs, or for how long; in this case's root task (no RUN TRANSID children) delay() only moves the scheduler clock (X4), which nothing reads, so it is unseen"
-  },
-  {
-   "id": "8fd20ba8c4",
-   "op": "CON",
-   "line": 314,
-   "before": "if (planned2[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "after": "if (planned2[0] == 1) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "CrdtchkService.java line 314: whether task.delay runs, or for how long; in this case's root task (no RUN TRANSID children) delay() only moves the scheduler clock (X4), which nothing reads, so it is unseen"
-  },
-  {
-   "id": "bf9f1efd29",
-   "op": "CON",
-   "line": 314,
-   "before": "if (planned2[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "after": "if (planned2[1] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "planned2[1] is the RESP2 of the planned DELAY fault. Every DELAY fault this case plans is an INVREQ that carries a nonzero RESP2 (4; IBM sets RESP2 for these INVREQs), so planned[1] == 0 exactly when planned[0] == 0 on every input the case can plan, and the mutant behaves as the original (register X72, #5862)"
-  },
-  {
-   "id": "d5e202914a",
-   "op": "CON",
-   "line": 314,
-   "before": "if (planned2[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "after": "if (planned2[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(6), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "CrdtchkService.java line 314: whether task.delay runs, or for how long; in this case's root task (no RUN TRANSID children) delay() only moves the scheduler clock (X4), which nothing reads, so it is unseen"
   },
   {
    "id": "3d42ef7305",
@@ -436,24 +528,6 @@
    "after": "/* Cobol.store(f42_EIBRESP2, BigDecimal.valueOf(cont3.resp2()), false, CS); */",
    "verdict": "equivalent",
    "reason": "CrdtchkService.java line 325: the store of the PUT CONTAINER's answer into f42_EIBRESP2 is dead: f42_EIBRESP2 is written in CrdtchkService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field"
-  },
-  {
-   "id": "5cebc1bcb0",
-   "op": "DEL",
-   "line": 326,
-   "before": "Cobol.store(f10_COMMAND_RESP, BigDecimal.valueOf(DetCics.resp(cont3.resp())), false, CS);",
-   "after": "/* Cobol.store(f10_COMMAND_RESP, BigDecimal.valueOf(DetCics.resp(cont3.resp())), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "CrdtchkService.java line 326: the store of the PUT CONTAINER's answer into f10_COMMAND_RESP is dead: f10_COMMAND_RESP is written in CrdtchkService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field"
-  },
-  {
-   "id": "ab7034e588",
-   "op": "DEL",
-   "line": 327,
-   "before": "Cobol.store(f11_COMMAND_RESP2, BigDecimal.valueOf(cont3.resp2()), false, CS);",
-   "after": "/* Cobol.store(f11_COMMAND_RESP2, BigDecimal.valueOf(cont3.resp2()), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "CrdtchkService.java line 327: the store of the PUT CONTAINER's answer into f11_COMMAND_RESP2 is dead: f11_COMMAND_RESP2 is written in CrdtchkService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field"
   }
  ]
 }

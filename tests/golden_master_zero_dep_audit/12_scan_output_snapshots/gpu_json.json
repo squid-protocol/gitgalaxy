@@ -4209,7 +4209,7 @@
       "zig/zig/Sema.zig": "205c1c6a7945",
       "zig/zig/Type.zig": "9c1a623e4d60",
       "zig/zig/Zcu.zig": "6c98a174569b",
-      "zig/zig/main.zig": "6dd521105ea5",
+      "zig/zig/main.zig": "b72c3d56383e",
       "zig/zig_std_linux_mips/mips.zig": "6e35a5822493",
       "zig/zls/DocumentScope.zig": "b577d547dad0",
       "zig/zls/DocumentStore.zig": "c20e15fbbaf9",

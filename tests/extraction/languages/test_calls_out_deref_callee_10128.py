@@ -4,6 +4,9 @@ The pointer holds what it holds, so a bare name carries `VARIABLE_QUALIFIER` and
 name. A function-pointer declarator, a cast and an array dereference call nothing.
 """
 
+import sys
+from pathlib import Path
+
 import pytest
 
 from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
@@ -99,3 +102,15 @@ def test_a_function_pointer_parameter_is_no_call(lang):
 
 def test_a_language_without_the_flag_is_unchanged():
     assert "calls_out_deref_callees" not in LANGUAGE_DEFINITIONS["java"]
+
+
+def test_the_callgraph_oracle_names_the_call_by_its_pointer():
+    pytest.importorskip("tree_sitter_language_pack")
+    oracle_dir = str(Path(__file__).resolve().parents[2] / "tools" / "doom_speedrun")
+    if oracle_dir not in sys.path:
+        sys.path.insert(0, oracle_dir)
+    import callgraph_oracle as co
+
+    data = b"void f(S *s, F *pp) { (*s->cb)(1); (**pp)(2); (flag ? a : b)(3); (*table[0])(4); }\n"
+    node = co.definition_at(co.function_nodes(co._parser("c").parse(data)), 1)
+    assert set(co.Body(node).calls) == {"cb", "pp"}

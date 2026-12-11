@@ -178142,7 +178142,6 @@
           "eval_select",
           "names"
         ],
-        "col@417": [],
         "data_mask_top@530": [
           "env_has",
           "env_parent",
@@ -178230,7 +178229,6 @@
           "new_quosure",
           "baseenv"
         ],
-        "fn@418": [],
         "if_all@366": [
           "context_local",
           "current_env",
@@ -180625,7 +180623,8 @@
           "warning",
           "message",
           "interrupt",
-          "withRestarts"
+          "withRestarts",
+          "signalCondition"
         ],
         "default_message_file@250": [
           "peek_option",
@@ -180719,9 +180718,6 @@
         ],
         "reset_warning_verbosity@410": [
           "reset_verbosity"
-        ],
-        "rlang_muffle@79": [
-          "signalCondition"
         ],
         "signal@233": [
           "deprecated",

@@ -12779,10 +12779,9 @@
     "r/dplyr_package": {
       "r/dplyr_package/LICENSE.md": {},
       "r/dplyr_package/across.R": {
-        "Callbacks & Closures": 2,
+        "Callbacks & Closures": 1,
         "Compute Cores": 7,
         "I/O & Config Routines": 4,
-        "Interface Declarations": 1,
         "Many-Argument Workhorses": 5,
         "Parameter Forwarders": 8,
         "Type Conversions": 1
@@ -12930,7 +12929,7 @@
       "r/rlang_package/cnd-signal.R": {
         "Compute Cores": 3,
         "I/O & Config Routines": 1,
-        "Interface Declarations": 3,
+        "Interface Declarations": 2,
         "Many-Argument Workhorses": 5,
         "Parameter Forwarders": 5
       },

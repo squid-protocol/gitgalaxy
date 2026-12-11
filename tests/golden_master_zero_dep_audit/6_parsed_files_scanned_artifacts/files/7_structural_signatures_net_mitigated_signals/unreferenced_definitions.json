@@ -3944,7 +3944,7 @@
       "r/rlang_package/cnd-handlers.R": 4,
       "r/rlang_package/cnd-last.R": 6,
       "r/rlang_package/cnd-message.R": 12,
-      "r/rlang_package/cnd-signal.R": 6,
+      "r/rlang_package/cnd-signal.R": 5,
       "r/rlang_package/cnd.R": 10,
       "r/rlang_package/deparse.R": 2
     },

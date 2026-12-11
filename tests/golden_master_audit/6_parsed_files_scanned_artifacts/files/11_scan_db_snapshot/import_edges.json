@@ -4950,7 +4950,6 @@
         "fcall:r/rlang_package/cnd.R"
       ],
       "r/rlang_package/cnd.R": [
-        "fcall:r/dplyr_package/across.R",
         "fcall:r/rlang_package/arg.R",
         "fcall:r/rlang_package/cnd-abort.R",
         "fcall:r/rlang_package/cnd-message.R",

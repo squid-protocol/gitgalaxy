@@ -72,14 +72,14 @@
       {
         "doc": 100.0,
         "path": "jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl",
-        "pr": 10.713,
-        "score": 1071.3
+        "pr": 10.712,
+        "score": 1071.2
       },
       {
         "doc": 96.9697,
         "path": "python/fastapi/fastapi/applications.py",
-        "pr": 7.698,
-        "score": 746.473
+        "pr": 7.697,
+        "score": 746.376
       },
       {
         "doc": 100.0,

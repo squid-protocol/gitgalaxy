@@ -5,9 +5,9 @@
   ],
   "value": {
     "articulation_points": 278,
-    "assortativity": -0.0607,
-    "avg_path_length": 2.2546,
-    "cyclic_density": 0.0438,
-    "modularity": 0.8885
+    "assortativity": -0.0605,
+    "avg_path_length": 2.2532,
+    "cyclic_density": 0.0436,
+    "modularity": 0.8877
   }
 }

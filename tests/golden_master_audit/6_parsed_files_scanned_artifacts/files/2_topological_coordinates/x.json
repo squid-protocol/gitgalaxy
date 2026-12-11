@@ -1402,11 +1402,11 @@
       "css/odoo/icons-baseline.css": -9707.35
     },
     "css/tailwindcss_atrules": {
-      "css/tailwindcss_atrules/index.css": -11218.62,
-      "css/tailwindcss_atrules/playground_vite_index.css": -10960.63,
-      "css/tailwindcss_atrules/preflight.css": -11372.41,
-      "css/tailwindcss_atrules/theme.css": -10972.99,
-      "css/tailwindcss_atrules/utilities.css": -10751.4
+      "css/tailwindcss_atrules/index.css": -11218.43,
+      "css/tailwindcss_atrules/playground_vite_index.css": -10960.43,
+      "css/tailwindcss_atrules/preflight.css": -11372.22,
+      "css/tailwindcss_atrules/theme.css": -10972.79,
+      "css/tailwindcss_atrules/utilities.css": -10751.21
     },
     "css/threejs_app_ui": {
       "css/threejs_app_ui/editor_main.css": 12828.7,
@@ -1700,17 +1700,17 @@
       "fortran/wrf/wrf_timeseries.F": 6963.97
     },
     "fortran/wrf_physics": {
-      "fortran/wrf_physics/LICENSE.txt": -8865.28,
-      "fortran/wrf_physics/phys_ccpp_kind_types.F": -9684.34,
-      "fortran/wrf_physics/phys_module_bl_qnsepbl.F": -9021.01,
-      "fortran/wrf_physics/phys_module_cam_mp_modal_aero_initialize_data_phys.F": -9426.67,
-      "fortran/wrf_physics/phys_module_cu_camzm_driver.F": -9406.08,
-      "fortran/wrf_physics/phys_module_diag_pld.F": -8593.12,
-      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": -8821.31,
-      "fortran/wrf_physics/phys_module_ltng_cpmpr92z.F": -8529.69,
-      "fortran/wrf_physics/phys_module_ra_clWRF_support.F": -9601.22,
-      "fortran/wrf_physics/phys_module_sf_myjsfc.F": -9129.38,
-      "fortran/wrf_physics/phys_module_sf_sfcdiags.F": -9274.27
+      "fortran/wrf_physics/LICENSE.txt": -8865.06,
+      "fortran/wrf_physics/phys_ccpp_kind_types.F": -9684.12,
+      "fortran/wrf_physics/phys_module_bl_qnsepbl.F": -9020.79,
+      "fortran/wrf_physics/phys_module_cam_mp_modal_aero_initialize_data_phys.F": -9426.45,
+      "fortran/wrf_physics/phys_module_cu_camzm_driver.F": -9405.86,
+      "fortran/wrf_physics/phys_module_diag_pld.F": -8592.9,
+      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": -8821.09,
+      "fortran/wrf_physics/phys_module_ltng_cpmpr92z.F": -8529.47,
+      "fortran/wrf_physics/phys_module_ra_clWRF_support.F": -9601.01,
+      "fortran/wrf_physics/phys_module_sf_myjsfc.F": -9129.17,
+      "fortran/wrf_physics/phys_module_sf_sfcdiags.F": -9274.05
     },
     "fsharp": {
       "fsharp/SOURCES.md": -7783.84
@@ -2359,8 +2359,8 @@
       "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 4784.9
     },
     "java/jenkins_cli": {
-      "java/jenkins_cli/LICENSE.txt": -11581.29,
-      "java/jenkins_cli/SetBuildDescriptionCommand.java": -11345.5
+      "java/jenkins_cli/LICENSE.txt": -11581.13,
+      "java/jenkins_cli/SetBuildDescriptionCommand.java": -11345.34
     },
     "java/selenium_grid_session_queue": {
       "java/selenium_grid_session_queue/NOTICE": -9185.26,
@@ -2972,16 +2972,16 @@
       "m4/gnucobol/configure.ac": 10265.76
     },
     "m4/gnupg_m4": {
-      "m4/gnupg_m4/COPYING": -10260.33,
-      "m4/gnupg_m4/gpg-error.m4": -10340.69,
-      "m4/gnupg_m4/ksba.m4": -9852.88,
-      "m4/gnupg_m4/ldap.m4": -10332.63,
-      "m4/gnupg_m4/libassuan.m4": -10105.21,
-      "m4/gnupg_m4/libgcrypt.m4": -10092.79,
-      "m4/gnupg_m4/npth.m4": -10518.76,
-      "m4/gnupg_m4/ntbtls.m4": -9661.03,
-      "m4/gnupg_m4/readline.m4": -10605.43,
-      "m4/gnupg_m4/socklen.m4": -9542.99
+      "m4/gnupg_m4/COPYING": -10260.13,
+      "m4/gnupg_m4/gpg-error.m4": -10340.49,
+      "m4/gnupg_m4/ksba.m4": -9852.68,
+      "m4/gnupg_m4/ldap.m4": -10332.43,
+      "m4/gnupg_m4/libassuan.m4": -10105.01,
+      "m4/gnupg_m4/libgcrypt.m4": -10092.59,
+      "m4/gnupg_m4/npth.m4": -10518.57,
+      "m4/gnupg_m4/ntbtls.m4": -9660.83,
+      "m4/gnupg_m4/readline.m4": -10605.23,
+      "m4/gnupg_m4/socklen.m4": -9542.79
     },
     "m4/libffi_racket": {
       "m4/libffi_racket/acinclude.m4": -9362.37,
@@ -3088,7 +3088,7 @@
       "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt/tpu_conversions.mlir": 2234.52
     },
     "nim": {
-      "nim/SOURCES.md": -11783.05
+      "nim/SOURCES.md": -11782.89
     },
     "nim/nim_stdlib": {
       "nim/nim_stdlib/algorithm.nim": 4365.46,
@@ -3913,22 +3913,22 @@
       "r/SOURCES.md": 6189.18
     },
     "r/dplyr_package": {
-      "r/dplyr_package/LICENSE.md": -7930.86,
-      "r/dplyr_package/across.R": -7800.52,
-      "r/dplyr_package/all-equal.R": -7235.81,
-      "r/dplyr_package/arrange.R": -8267.13,
+      "r/dplyr_package/LICENSE.md": -7930.76,
+      "r/dplyr_package/across.R": -7800.43,
+      "r/dplyr_package/all-equal.R": -7235.8,
+      "r/dplyr_package/arrange.R": -8266.96,
       "r/dplyr_package/bind-cols.R": -7110.27,
-      "r/dplyr_package/bind-rows.R": -8077.44,
-      "r/dplyr_package/by.R": -7373.89,
-      "r/dplyr_package/case-match.R": -8246.77,
-      "r/dplyr_package/case-when.R": -8027.18,
-      "r/dplyr_package/coalesce.R": -8384.08,
-      "r/dplyr_package/colwise-arrange.R": -7608.32,
-      "r/dplyr_package/colwise-distinct.R": -8451.55,
-      "r/dplyr_package/colwise-filter.R": -7957.05,
-      "r/dplyr_package/colwise-funs.R": -7573.19,
-      "r/dplyr_package/colwise-group-by.R": -7541.49,
-      "r/dplyr_package/colwise-mutate.R": -7793.12
+      "r/dplyr_package/bind-rows.R": -8077.3,
+      "r/dplyr_package/by.R": -7373.87,
+      "r/dplyr_package/case-match.R": -8246.62,
+      "r/dplyr_package/case-when.R": -8027.03,
+      "r/dplyr_package/coalesce.R": -8383.91,
+      "r/dplyr_package/colwise-arrange.R": -7608.25,
+      "r/dplyr_package/colwise-distinct.R": -8451.38,
+      "r/dplyr_package/colwise-filter.R": -7956.94,
+      "r/dplyr_package/colwise-funs.R": -7573.16,
+      "r/dplyr_package/colwise-group-by.R": -7541.44,
+      "r/dplyr_package/colwise-mutate.R": -7793.04
     },
     "r/rlang_package": {
       "r/rlang_package/LICENSE.md": 7385.04,
@@ -3944,7 +3944,7 @@
       "r/rlang_package/cnd-handlers.R": 7696.55,
       "r/rlang_package/cnd-last.R": 6954.11,
       "r/rlang_package/cnd-message.R": 7920.01,
-      "r/rlang_package/cnd-signal.R": 7047.2,
+      "r/rlang_package/cnd-signal.R": 7047.27,
       "r/rlang_package/cnd.R": 7826.69,
       "r/rlang_package/deparse.R": 7228.83
     },
@@ -4079,13 +4079,13 @@
       "rust/bevy_asset_examples/rotation.rs": -7392.47
     },
     "rust/holylang": {
-      "rust/holylang/ast.rs": -9886.76,
-      "rust/holylang/compile.rs": -10692.56,
-      "rust/holylang/error.rs": -9787.83,
-      "rust/holylang/main.rs": -10355.98,
-      "rust/holylang/parser.rs": -10448.18,
-      "rust/holylang/semantic.rs": -10199.83,
-      "rust/holylang/transpiler.rs": -10112.09
+      "rust/holylang/ast.rs": -9886.54,
+      "rust/holylang/compile.rs": -10692.35,
+      "rust/holylang/error.rs": -9787.62,
+      "rust/holylang/main.rs": -10355.77,
+      "rust/holylang/parser.rs": -10447.97,
+      "rust/holylang/semantic.rs": -10199.62,
+      "rust/holylang/transpiler.rs": -10111.87
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 9520.95,
@@ -4124,7 +4124,7 @@
       "rust/tokio/tokio_udp.rs": 7237.11
     },
     "rust/tokio_util_rand": {
-      "rust/tokio_util_rand/rand.rs": -11603.47
+      "rust/tokio_util_rand/rand.rs": -11603.28
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 6800.92,

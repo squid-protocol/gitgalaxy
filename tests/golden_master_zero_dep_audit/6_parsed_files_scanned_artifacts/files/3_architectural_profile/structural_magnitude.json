@@ -3914,7 +3914,7 @@
     },
     "r/dplyr_package": {
       "r/dplyr_package/LICENSE.md": 1.0,
-      "r/dplyr_package/across.R": 282.6,
+      "r/dplyr_package/across.R": 280.4,
       "r/dplyr_package/all-equal.R": 34.04,
       "r/dplyr_package/arrange.R": 84.26,
       "r/dplyr_package/bind-cols.R": 11.62,
@@ -3944,7 +3944,7 @@
       "r/rlang_package/cnd-handlers.R": 49.44,
       "r/rlang_package/cnd-last.R": 80.58,
       "r/rlang_package/cnd-message.R": 170.5,
-      "r/rlang_package/cnd-signal.R": 174.48,
+      "r/rlang_package/cnd-signal.R": 173.38,
       "r/rlang_package/cnd.R": 233.9,
       "r/rlang_package/deparse.R": 477.68
     },

@@ -47601,7 +47601,6 @@
         "c_across@397": 0,
         "c_across_missing_cols_deprecate_warn@868": 0,
         "c_across_setup@546": 0,
-        "col@417": 0,
         "data_mask_top@530": 0,
         "df_unpack@879": 0,
         "dplyr_quosure_name@571": 1,
@@ -47609,7 +47608,6 @@
         "error@333": 1,
         "expand_across@685": 0,
         "expand_if_across@623": 1,
-        "fn@418": 0,
         "if_all@366": 0,
         "if_any@355": 0,
         "is_inlinable_formula@1029": 0,
@@ -48012,7 +48010,6 @@
         "reset_message_verbosity@415": 1,
         "reset_verbosity@418": 0,
         "reset_warning_verbosity@410": 1,
-        "rlang_muffle@79": 1,
         "signal@233": 1,
         "validate_signal_args@308": 0,
         "warn@95": 1

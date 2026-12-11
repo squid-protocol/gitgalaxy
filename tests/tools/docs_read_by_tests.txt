@@ -176,7 +176,7 @@
 /libdir	tests/cobol_mainframe
 /locked.dat	tests/security_auditing
 /logo.png	tests/core_engine,tests/security_auditing
-/m.c	tests/tools/test_callgraph_oracle.py
+/m.c	tests/tools/test_callgraph_oracle.py,tests/tools/test_fix_ripple_study.py
 /main.c	tests/core_engine,tests/tools/test_call_graph_resolution_gate.py
 /main.go	tests/security_auditing
 /main.py	tests/core_engine,tests/security_auditing

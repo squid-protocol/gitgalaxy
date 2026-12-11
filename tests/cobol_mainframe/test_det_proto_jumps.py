@@ -170,3 +170,55 @@ def test_handle_exit_reaching_a_perform_end_is_refused(tmp_path: Path, jumps: No
     proc, records = _parsed(tmp_path, src)
     assert P.handle_exits(proc, P.perform_ranges(proc), records) is None
     assert P.structurable(proc, records) is False
+
+
+ENDING = """       MAIN-PARA.
+           PERFORM WORK-PARA
+           IF WS-X = 0
+               GO TO NO-DATA
+           END-IF
+           GO TO ENDIT.
+       ENDIT.
+           EXEC CICS RETURN END-EXEC.
+       WORK-PARA.
+           ADD 1 TO WS-X.
+       NO-DATA.
+           MOVE 'Y' TO WS-FLAG
+           GO TO ERROR-OUT.
+       ERROR-OUT.
+           ADD 2 TO WS-X
+           GO TO ENDIT.
+"""
+
+
+def test_goto_into_a_path_that_ends_the_task(tmp_path: Path, jumps: None) -> None:
+    """GENAPP LGTESTC1's shape: GO TO NO-DATA -> GO TO ERROR-OUT -> back to ENDIT, which RETURNs: each GO TO calls
+    its target and returns, as control never comes back."""
+    proc, records = _parsed(tmp_path, _cobol(WS, ENDING))
+    names = [p.name for p in proc.paragraphs]
+    ranges = P.perform_ranges(proc)
+    paths = P.ending_paths(proc, ranges, {})
+    for n in ("ENDIT", "NO-DATA", "ERROR-OUT"):
+        assert paths[names.index(n)] == names.index(n)
+    assert names.index("WORK-PARA") not in paths  # a PERFORM's last paragraph: falling off it goes back
+    assert P.structurable(proc, records) is True
+    res = P.translate(tmp_path / "DEMO.cbl", [], STUB, "com.example", project=tmp_path, style="structured", typed=True)
+    assert "protected int run(int i)" not in res.java
+    assert re.search(r"// GO TO NO-DATA\n\s*if \(true\) \{ noData\(\); return; \}", res.java)
+    assert re.search(r"// GO TO ENDIT\n\s*if \(true\) \{ endit\(\); return; \}", res.java)
+
+
+def test_ending_path_through_a_perform_end_is_refused(tmp_path: Path, jumps: None) -> None:
+    """ERROR-OUT's GO TO back to WORK-PARA falls off WORK-PARA, the end of a PERFORM: no ending path (nor a skip),
+    so the dispatcher stays."""
+    src = _cobol(WS, ENDING.replace("ADD 2 TO WS-X\n           GO TO ENDIT", "ADD 2 TO WS-X\n           GO TO WORK-PARA"))
+    assert "GO TO WORK-PARA" in src
+    proc, records = _parsed(tmp_path, src)
+    assert P.structurable(proc, records) is False
+
+
+def test_return_with_resp_does_not_end_the_task(tmp_path: Path, jumps: None) -> None:
+    """A RETURN coded with RESP goes on when it fails: it is no end."""
+    src = _cobol(WS, ENDING.replace("EXEC CICS RETURN END-EXEC", "EXEC CICS RETURN RESP(WS-X) END-EXEC"))
+    proc, _records = _parsed(tmp_path, src)
+    assert P.ending_paths(proc, P.perform_ranges(proc), {}) == {}

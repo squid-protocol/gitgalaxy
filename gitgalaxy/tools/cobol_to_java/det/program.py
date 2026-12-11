@@ -396,6 +396,44 @@ def skips_nest(skips: set[tuple[int, int]], spans: list[tuple[int, int]]) -> boo
 
 
 _TASK_ENDS = re.compile(r"(?is)^\s*EXEC\s+CICS\s+(RETURN|XCTL|ABEND)\b")
+_NO_RAISE = re.compile(r"(?is)\b(RESP|NOHANDLE)\b")  # a RETURN / XCTL that fails goes on (cics_program: rr[0] != 0)
+
+
+def ending_paths(proc: S.Procedure, ranges: list[tuple[int, int]], consts: dict[str, str]) -> dict[int, int]:
+    """proto `jumps`: each paragraph whose fall-through surely ends the task or program, with the last paragraph it
+    runs -- the path passes no PERFORM range's end (control could go back to a PERFORMer), and a GO TO into another
+    such path counts as an end (a fixpoint: LGTEST's NO-DATA -> ERROR-OUT -> ENDIT-STARTIT)."""
+    terminal = _terminal_goto_targets(proc)
+    ends = {b for _, b in ranges}
+    n = len(proc.paragraphs)
+    out: dict[int, int] = {}
+    while True:  # each pass from scratch, so a path is the shortest once its GO TOs count (names only grow)
+        names = terminal | {proc.paragraphs[j].name for j in out}
+        new: dict[int, int] = {}
+        for j in range(n):
+            k = j
+            while k < n and not _ends(proc.paragraphs[k].body, names, consts):
+                k = n if k in ends else k + 1
+            if k < n:
+                new[j] = k
+        if new == out:
+            return out
+        out = new
+
+
+def ending_gotos(proc: S.Procedure, paths: dict[int, int], returns: set[tuple[int, int]]) -> set[tuple[int, int]]:
+    """proto `jumps`: the GO TOs (from, to) into a path that ends the task (ending_paths), not already a return: the
+    GO TO calls the path's paragraphs and returns (control never comes back)."""
+    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
+    out: set[tuple[int, int]] = set()
+    for i, p in enumerate(proc.paragraphs):
+        for s in S.walk(p.body):
+            if s.kind != "GOTO" or s.data.get("depending") is not None or len(s.data.get("targets") or []) != 1:
+                continue
+            j = index.get(s.data["targets"][0], -1)
+            if j in paths and (i, j) not in returns:
+                out.add((i, j))
+    return out
 
 
 def _lists(stmts: list):
@@ -469,7 +507,7 @@ def _ends(stmts: list, terminal: set[str], consts: dict[str, str] | None = None,
             s.kind in ("GOBACK", "STOP") or (s.kind == "EXIT" and (s.data.get("what") or [])[:1] == ["PROGRAM"])
         ):
             return True
-        if s.kind == "EXEC" and _TASK_ENDS.match(s.text):
+        if s.kind == "EXEC" and _TASK_ENDS.match(s.text) and not _NO_RAISE.search(s.text):
             return True
         if s.kind == "GOTO" and s.data.get("depending") is None and (s.data.get("targets") or [None])[0] in terminal:
             return True
@@ -541,10 +579,13 @@ def structurable(proc: S.Procedure, records: list | None = None) -> bool:
     jumps = proto("jumps")
     ranges = perform_ranges(proc) if jumps else []
     returns = exit_gotos(proc, ranges) if jumps else set()
-    skips = skip_gotos(proc, ranges, returns) if jumps else set()
+    paths = ending_paths(proc, ranges, constant_flags(proc, records or [])) if jumps else {}
+    endings = ending_gotos(proc, paths, returns) if jumps else set()
+    skips = skip_gotos(proc, ranges, returns | endings) if jumps else set()
     if skips:
         exits = handle_exits(proc, ranges, records or []) or {}
-        if not skips_nest(skips, [*ranges, (0, len(proc.paragraphs) - 1), *exits.items()]):
+        spans = [*ranges, (0, len(proc.paragraphs) - 1), *exits.items(), *((j, paths[j]) for _, j in endings)]
+        if not skips_nest(skips, spans):
             return False
     execs = " ".join(s.text for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "EXEC")
     if jumps and re.search(r"(?is)\bHANDLE\b", execs) and handle_exits(proc, ranges, records or []) is None:
@@ -554,7 +595,7 @@ def structurable(proc: S.Procedure, records: list | None = None) -> bool:
         for s in S.walk(p.body):
             if s.kind == "GOTO":
                 t = s.data.get("targets") or []
-                if s.data.get("depending") is None and len(t) == 1 and (i, index.get(t[0], -1)) in returns | skips:
+                if s.data.get("depending") is None and len(t) == 1 and (i, index.get(t[0], -1)) in returns | skips | endings:
                     continue
                 if s.data.get("depending") is not None or len(t) != 1 or t[0] not in terminal:
                     return False
@@ -1700,7 +1741,10 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             ranges = perform_ranges(proc)
             gen.exit_gotos = exit_gotos(proc, ranges)
             gen.handle_exits = handle_exits(proc, ranges, records) or {}
-            gen.skips = skip_gotos(proc, ranges, gen.exit_gotos)
+            gen.ending_paths = ending_paths(proc, ranges, constant_flags(proc, records))
+            endings = ending_gotos(proc, gen.ending_paths, gen.exit_gotos)
+            gen.ending_paths = {j: k for j, k in gen.ending_paths.items() if any(t == j for _, t in endings)}
+            gen.skips = skip_gotos(proc, ranges, gen.exit_gotos | endings)
     gen.zos_comp5 = L.COMP5_BIG.get()
     comp5_idle = COMP5_AUTO.get()  # the default switch acts only where a COMP-5 item is held (#7709)
     gen.siblings = siblings

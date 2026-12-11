@@ -158,6 +158,7 @@ class Gen:
         self.exit_gotos: set[tuple[int, int]] = set()  # proto jumps: GO TOs that are a return (program.exit_gotos)
         self.handle_exits: dict[int, int] = {}  # proto jumps: HANDLE label -> last paragraph before the task ends
         self.skips: set[tuple[int, int]] = set()  # proto jumps: forward GO TOs past running paragraphs (skip_gotos)
+        self.ending_paths: dict[int, int] = {}  # proto jumps: GO TO target -> last paragraph before the task ends
         self.lines: list[str] = []
         self.stats: dict[str, Any] = {"statements": 0, "translated": 0, "holes": []}
         self.sentence: str | None = None  # the label of the NEXT SENTENCE block being generated
@@ -2549,6 +2550,12 @@ class Gen:
                     return [c, f"{ind}if (true) return;"]
                 if self.structured and (self.cur, self.para_index[t[0]]) in self.skips:
                     return [c, f"{ind}if (true) {{ goTo = {self.para_index[t[0]]}; return; }}"]
+                j = self.para_index[t[0]]
+                if self.structured and j in self.ending_paths:  # proto jumps: the path ends the task; no way back
+                    calls = self.sequence(j, self.ending_paths[j], ind + "    ")
+                    if len(calls) == 1:
+                        return [c, f"{ind}if (true) {{ {calls[0].strip()} return; }}"]
+                    return [c, f"{ind}if (true) {{", *calls, f"{ind}    return;", f"{ind}}}"]
                 if self.structured:
                     return [c, f"{ind}if (true) {{ {self.method(self.para_index[t[0]])}(); return; }}"]
                 return [c, f"{ind}if (true) return GOTO | {self.para_index[t[0]]};"]

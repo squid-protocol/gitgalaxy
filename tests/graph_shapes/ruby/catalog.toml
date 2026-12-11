@@ -2967,7 +2967,7 @@ end
 id = "CALL-RB-208"
 kind = "call"
 title = "a call after a regex holding quotes and a `#` in a string"
-shape = "call:after-quote-in-regex"
+shape = "call:name+parenthesized"
 status = "supported"
 expect = ["app.rb:main -> gate.rb:helper"]
 [case.files]

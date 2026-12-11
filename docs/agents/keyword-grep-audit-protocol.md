@@ -1,6 +1,6 @@
 # SOP-006: Keyword-Grep Audit: Recall and Precision Candidates on Real Code Without a Parser (#8863)
 
-**Protocol ID:** `SOP-006` (version `SOP-006-v2.2`; amended 2026-12-11, see section 12; justification in section 11)
+**Protocol ID:** `SOP-006` (version `SOP-006-v2.4`; amended 2026-12-11, see section 12; justification in section 11)
 **Runner:** `kw.py` (collect, report) plus the judge, in the local-llm-eval suite; parser control `kw_control.py` and
 `kw_flagcheck.py`
 **Predecessors:** `SOP-004` (planted constructs), `SOP-005` (model-judged hit audit)
@@ -312,3 +312,36 @@ Every claim, gate and amendment in this SOP is backed by the record below. If th
 | A14 | Prompt `kw-v2`, a sharper prompt with three parts: (a) general rules for every family (names, comments and strings, types, same-named methods); (b) per-family notes that only **restate** the contract for io, time_date_logic, thread_sleeps, debug_prints and reflection; (c) a one-page language sheet (`sheets/<lang>.md`, written blind). The notes' hash is recorded in the manifest | The v2.1 control showed the judge confusing look-alikes for sites in those families |
 | A15 | A family note must not narrow or widen the contract; any note change is a new prompt revision, tested on a **fresh** sample | kw-v2's first io note ("opening or closing a handle is not io") narrowed the contract. Perl false-alarm flags fell to 9/20, so the note was removed (kw-v2.1) and Perl rerun on new files |
 | A16 | The control gate is per family **and per prompt**; a run may use different prompts for different families only by citing each family's control result | kw-v2.1 fixed io, time and sleeps (to 92–97%) but regressed debug_prints and panics (to 83–84%) |
+
+**Amendment 4 (2026-12-11), v2.2 → v2.3,** owner contract rulings:
+
+| # | Change | Why |
+|---|---|---|
+| A17 | **Owner contract rulings** (2026-12-11), given to the judge (prompt `kw-v3`) **and** to every blind labeller and adjudicator (`kw.RULINGS`): (1) closing a file, socket or connection is **cleanup, not io**; (2) waiting for other threads with no time limit (`wg.Wait()`, join, await) is **concurrency, not a sleep**; (3) a debounce or throttle **wrapper** line is not a site; (4) a test-framework fatal call (`t.Fatal`, `t.FailNow`) **is** a panics_and_aborts site, while a conditional assertion is not; (5) a timer call (`setTimeout`/`setInterval`) counts as **both** thread_sleeps and concurrency | The kw-v2.1 control's disagreements and both regressions turned on these readings. The cleanup and concurrency contracts already name close and await, so (1) and (2) follow their wording. These rulings also apply to the engine's own contracts (`signal_contracts.py`) |
+| A18 | Prompt `kw-v3` = kw-v2.1 + the rulings as family notes, with the debug_prints note dropped. kw-v1 passed debug_prints without that note, and the family regressed with it. kw-v3 is tested on a fresh control before use | One prompt for every family is the goal; per-prompt mixing (A16) is the stopgap until kw-v3 passes |
+
+**kw-v3 control result** (2026-12-11; fresh seeds `kwc6`/`kwc7`, every earlier control file excluded; 785 judged; 59
+disagreements adjudicated blind **with the owner's rulings**; `radar/CONTROL-v2-kwv3.md`):
+- **Flag gate: PASS.** Miss flags confirmed 85/93 (91%); false-alarm flags confirmed 53/54 (98%).
+  - On natural flags only: misses 4/11 (36%), false alarms 8/9.
+- **Specificity under one prompt.** These families pass:
+
+  | Family | Specificity |
+  |---|---|
+  | bitwise_ops | 100% |
+  | closures | 96% |
+  | io | 90% |
+  | panics_and_aborts | **100%** (was 84% under kw-v2.1) |
+  | regex_execution | 100% |
+  | thread_sleeps | 90% |
+  | time_date_logic | 95% |
+
+  - **debug_prints still fails at 83%** (29/35). Its six false accepts:
+    - three structured-logger `.Debug` calls, which the contract already excludes as telemetry;
+    - two Python `print` calls inside a JavaScript string;
+    - one `console.warning` (a misspelled, nonexistent method).
+  - **short_circuit** still has no negatives in code.
+- **Consequence:**
+  - kw-v3 is the prompt for **seven families**.
+  - debug_prints stays on kw-v1 under A16 until a note restating its telemetry exclusion passes a fresh control.
+  - short_circuit stays unscored.

@@ -199,6 +199,22 @@ All three were done on 2026-12-10, and section 6a records the results.
   3. Is `Utils.debounce` a timeout-driven deferral?
   4. Do test-framework fatal calls (`t.Fatal`) count as panics_and_aborts?
 
+**Owner rulings and prompt kw-v3** (2026-12-11; SOP-006 amendment 4, A17–A18). The owner took all five recommendations:
+- a close is cleanup, not io;
+- an untimed wait is concurrency, not a sleep;
+- a debounce wrapper line is not a site;
+- `t.Fatal` is a panic or abort;
+- `setTimeout` counts as both a sleep and concurrency.
+
+The rulings went into the judge's notes (kw-v3) and into every adjudicator's items. They are also recorded in GitGalaxy's
+`signal_contracts.py` (draft PR #10893); the Go rule gaps they expose are filed as #10894.
+
+On a fresh control (785 judged, 59 adjudicated):
+- **Flag gate passes:** miss flags 91%, false-alarm flags 98%.
+- **One prompt now passes seven families,** panics_and_aborts included (84% → 100%).
+- **debug_prints still fails (83%).** Half of its errors are structured-logger `.Debug` calls the contract already
+  excludes, so the next step is a note restating that exclusion, tested on a fresh control. No new ruling is needed.
+
 ## 7. Where the raw data lives
 
 The local-llm-eval suite (local repo `~/Projects/local-llm-eval`, branch `worktree-shield-signal-tests`).

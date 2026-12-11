@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `6f008976f` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `d1902124b` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -85,8 +85,8 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 | `cics-genapp` | 31 | 11 | 0 | 0 | 26.6% (2706 of 10172) | 100.0% (10370 of 10370) | 1014 | 0 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 50.6% (322 of 636) | 100.0% (648 of 648) | 6 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
-| `zecs` | 7 | 4 | 0 | 0 | 50.3% (1183 of 2350) | 100.0% (2409 of 2410) | 865 | 362 |
-| **Total** | 158 | 75 | 13 | 0 | 46.3% (18184 of 39232) | 41.7% (40293 of 96741) | 7640 | 1467 |
+| `zecs` | 7 | 4 | 0 | 0 | 50.3% (1183 of 2350) | 100.0% (2374 of 2375) | 866 | 365 |
+| **Total** | 158 | 75 | 13 | 0 | 46.3% (18184 of 39232) | 41.6% (40258 of 96706) | 7641 | 1470 |
 | `cics-crucible` (test estate, not in the total) | 139 | 69 | 0 | 0 | 29.9% (6594 of 22033) | 61.7% (22384 of 36274) | 3992 | 324 |
 
 ## Capability ledger
@@ -157,7 +157,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-11T11:09:41Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-11T12:37:08Z.
 
 - `scope:core`: 11 open, 281 closed.
 - Milestone 28: 0 open, 51 closed.
@@ -171,4 +171,4 @@ Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and
 - `scope:frontier`: 2 found in the last 7 days, 236 in total (75 open, 161 closed).
 - Milestone 30 (Gap Atlas): 38 issues.
 - `scope:sweep`: 2 open, 118 closed.
-- `scope:infra`: 44 open, 568 closed.
+- `scope:infra`: 45 open, 568 closed.

@@ -1,0 +1,297 @@
+# GLSL graph shapes (#10127): `#include` (the GL_GOOGLE_include_directive / ARB_shading_language_include form) and
+# the call forms the miner reports. Every source here is ours. `status` is what the engine draws today: the profile has
+# `calls_out` but no `func_start` and no `_dependency_capture`.
+
+[[case]]
+id = "IMP-GLSL-001"
+kind = "import"
+title = "#include \"file\""
+shape = "import:include-local"
+status = "gap"
+issue = 10127
+why = "The glsl profile has no `_dependency_capture`."
+expect = ["a.frag -> common.glsl"]
+observed = []
+[case.files]
+"a.frag" = '''
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#include "common.glsl"
+void main() {}
+'''
+"common.glsl" = '''
+float helper(float x) { return x * 2.0; }
+'''
+
+[[case]]
+id = "IMP-GLSL-002"
+kind = "import"
+title = "#include <file>"
+shape = "import:include-sys"
+status = "gap"
+issue = 10127
+why = "The glsl profile has no `_dependency_capture`."
+expect = ["a.frag -> common.glsl"]
+observed = []
+[case.files]
+"a.frag" = '''
+#version 450
+#include <common.glsl>
+void main() {}
+'''
+"common.glsl" = '''
+float helper(float x) { return x * 2.0; }
+'''
+
+[[case]]
+id = "IMP-GLSL-003"
+kind = "import"
+title = "#include of a file in a subdirectory"
+shape = "import:include-local"
+status = "gap"
+issue = 10127
+why = "The glsl profile has no `_dependency_capture`."
+expect = ["a.vert -> lib/common.glsl"]
+observed = []
+[case.files]
+"a.vert" = '''
+#version 450
+#include "lib/common.glsl"
+void main() {}
+'''
+"lib/common.glsl" = '''
+float helper(float x) { return x * 2.0; }
+'''
+
+[[case]]
+id = "IMP-GLSL-004"
+kind = "import"
+title = "include directive in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"a.frag" = '''
+#version 450
+// #include "common.glsl"
+/*
+#include "common.glsl"
+*/
+void main() {}
+'''
+"common.glsl" = '''
+float helper(float x) { return x * 2.0; }
+'''
+
+[[case]]
+id = "IMP-GLSL-005"
+kind = "import"
+title = "include directive in a debugPrintfEXT string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"a.frag" = '''
+#version 450
+#extension GL_EXT_debug_printf : enable
+void main() {
+  debugPrintfEXT("#include <common.glsl>");
+}
+'''
+"common.glsl" = '''
+float helper(float x) { return x * 2.0; }
+'''
+
+[[case]]
+id = "IMP-GLSL-006"
+kind = "import"
+title = "identifiers that start with include"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"a.frag" = '''
+#version 450
+uniform int include_common;
+void main() {
+  int common_glsl = include_common;
+}
+'''
+"common.glsl" = '''
+float helper(float x) { return x * 2.0; }
+'''
+
+[[case]]
+id = "CALL-GLSL-001"
+kind = "call"
+title = "bare call, same file"
+shape = "call:name+in-fn"
+status = "gap"
+issue = 10127
+why = "The glsl profile has no `func_start`, so no function is recorded to call from or to."
+expect = ["a.frag:main -> a.frag:helper"]
+observed = []
+[case.files]
+"a.frag" = '''
+#version 450
+float helper(float x) { return x * 2.0; }
+
+void main() {
+  float a = helper(1.0);
+}
+'''
+
+[[case]]
+id = "CALL-GLSL-002"
+kind = "call"
+title = "call of a function in an included file"
+shape = "call:name+in-fn"
+status = "gap"
+issue = 10127
+why = "The glsl profile has no `func_start`, so no function is recorded to call from or to."
+expect = ["a.frag:main -> common.glsl:helper"]
+observed = []
+[case.files]
+"a.frag" = '''
+#version 450
+#include "common.glsl"
+
+void main() {
+  float a = helper(1.0);
+}
+'''
+"common.glsl" = '''
+float helper(float x) { return x * 2.0; }
+'''
+
+[[case]]
+id = "CALL-GLSL-003"
+kind = "call"
+title = "call with arguments over several lines"
+shape = "call:name+in-fn+multiline"
+status = "gap"
+issue = 10127
+why = "The glsl profile has no `func_start`, so no function is recorded to call from or to."
+expect = ["a.frag:main -> a.frag:helper"]
+observed = []
+[case.files]
+"a.frag" = '''
+#version 450
+float helper(float x) { return x * 2.0; }
+
+void main() {
+  float a = helper(
+      1.0);
+}
+'''
+
+[[case]]
+id = "CALL-GLSL-004"
+kind = "call"
+title = "call as an argument of another call"
+shape = "call:name+in-fn"
+status = "gap"
+issue = 10127
+why = "The glsl profile has no `func_start`, so no function is recorded to call from or to."
+expect = ["a.comp:main -> a.comp:inner", "a.comp:main -> a.comp:outer"]
+observed = []
+[case.files]
+"a.comp" = '''
+#version 450
+float inner(float x) { return x; }
+float outer(float x) { return x; }
+
+void main() {
+  float a = outer(inner(1.0));
+}
+'''
+
+[[case]]
+id = "CALL-GLSL-005"
+kind = "call"
+title = "call in a global initializer"
+shape = "call:name"
+status = "gap"
+issue = 10127
+why = "The glsl profile has no `func_start`, so no function is recorded to call from or to."
+expect = ["a.vert:<module> -> a.vert:helper"]
+observed = []
+[case.files]
+"a.vert" = '''
+#version 450
+float helper(float x) { return x; }
+float scale = helper(1.0);
+void main() {}
+'''
+
+[[case]]
+id = "CALL-GLSL-006"
+kind = "call"
+title = "call spelled in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"a.frag" = '''
+#version 450
+float helper(float x) { return x * 2.0; }
+
+void main() {
+  // helper(1.0)
+  /* helper(2.0) */
+}
+'''
+
+[[case]]
+id = "CALL-GLSL-007"
+kind = "call"
+title = "call spelled in a debugPrintfEXT string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"a.frag" = '''
+#version 450
+#extension GL_EXT_debug_printf : enable
+float helper(float x) { return x; }
+
+void main() {
+  debugPrintfEXT("helper(1.0)");
+}
+'''
+
+[[case]]
+id = "CALL-GLSL-008"
+kind = "call"
+title = "a prototype is not a call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"a.frag" = '''
+#version 450
+float helper(float x);
+
+void main() {}
+
+float helper(float x) { return x; }
+'''
+
+[[case]]
+id = "CALL-GLSL-009"
+kind = "call"
+title = "a variable and a built-in constructor named like a function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"a.frag" = '''
+#version 450
+float helper(float x) { return x * 2.0; }
+
+void main() {
+  float helper_scale = float(1);
+  float helpers[2];
+  int n = helpers.length();
+}
+'''

@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import graph_shape_coverage as gsc  # noqa: E402
 import graph_shape_miner as miner  # noqa: E402
 import graph_shapes as gs  # noqa: E402
 
@@ -415,6 +416,52 @@ def test_c_keys_cover_includes_and_every_call_head():
         ]
     )
     assert not any(name in key for key in keys for name in ("hidden", "sizeof", "run"))
+
+
+def test_glsl_keys_cover_includes_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'#version 450\n#include <a.glsl>\n#include "b.glsl"\n#define M(x) hidden(x)\n'
+        b"void main() {\n  f(1.0); v.length(); a = float[2](1.0, 2.0); run(\n    1);\n}\n"
+    )
+    keys = [s.key for s in miner.glsl_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:name+in-fn",
+            "call:name+in-fn+multiline",
+            "call:other+in-fn",
+            "call:selector+dot+in-fn",
+            "import:include-local",
+            "import:include-sys",
+        ]
+    )
+
+
+def test_every_embedded_python_fixture_file_is_routed_to_embedded_python():
+    """The suffix is python's: a fixture without a content marker would silently test the python profile."""
+    from gitgalaxy.standards.language_lens import LanguageDetector
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    detector = LanguageDetector(LANGUAGE_DEFINITIONS, {})
+    routed = {
+        (case["id"], name): detector.focus(name, text)[0]
+        for case in CATALOGS["embedded_python"]
+        for name, text in case["files"].items()
+    }
+    assert {where: lang for where, lang in routed.items() if lang != "embedded_python"} == {}
+
+
+def test_the_pool_mine_leaves_profile_routed_languages_out(tmp_path, monkeypatch):
+    """By suffix, embedded_python would take every `.py` file of the pool and count it a second time."""
+    pytest.importorskip("tree_sitter_language_pack")
+    empty = {"files": 0, "repos": 0, "shapes": {}, "errors": 0, "crashed": 0}
+    mined = []
+    monkeypatch.setattr(gsc, "_mine_isolated", lambda lang, roots, work: mined.append(lang) or empty)
+    gsc.mine(None, None, [], 1, tmp_path / "all.json", "n")
+    assert "python" in mined and sorted(mined) == sorted(set(miner.EXTRACTORS) - miner.PROFILE_ROUTED)
+    mined.clear()
+    gsc.mine(None, None, ["embedded_python"], 1, tmp_path / "one.json", "n")
+    assert mined == ["embedded_python"]
 
 
 def test_csharp_keys_cover_imports_and_every_call_head():
@@ -2270,6 +2317,8 @@ CALL_FIXTURES = {
     "java": b"class P {\n  void f() {\n    g();\n    a.b();\n    a.b().c();\n    this.g();\n    new G(1);\n    run(\n      1);\n  }\n}\n",
     "go": b"package p\nfunc f() {\n\tg()\n\ta.b()\n\ta.b().c()\n\tgo g()\n\tdefer a.b()\n\tfunc() { g() }()\n\th[0](1)\n\trun(\n\t\t1,\n\t)\n}\n",
 }
+# MicroPython is read by the python grammar and its queries, so it is checked on the same source.
+CALL_FIXTURES["embedded_python"] = CALL_FIXTURES["python"]
 
 
 def _paths(tmp_path, lang, sources):
@@ -2514,6 +2563,11 @@ HEAD_FIXTURES = {
         b'import (\n\t"g"\n\th "i"\n)\nimport (\n)\n'
     ),
 }
+HEAD_FIXTURES["embedded_python"] = HEAD_FIXTURES["python"]
+HEAD_FIXTURES["glsl"] = (
+    b'#include <a.glsl>\n#include "b.glsl"\n#include "c/d.glsl"\n#include <e/f.glsl>\n'
+    b'#include MAC\n#include "g.glsl"\n#include <h.glsl>\nvoid main() {}\n#include "i.glsl"\n'
+)
 
 
 @pytest.mark.parametrize("lang", PARSED)

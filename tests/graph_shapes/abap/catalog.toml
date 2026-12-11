@@ -1,0 +1,348 @@
+# ABAP graph shapes (#10127). Every source here is ours. `status` is what the engine draws today.
+
+[[case]]
+id = "IMP-ABAP-001"
+kind = "import"
+title = "INCLUDE a program"
+shape = "import:include"
+status = "supported"
+expect = ["main.abap -> lib.abap"]
+[case.files]
+"main.abap" = '''
+REPORT main.
+INCLUDE lib.
+'''
+"lib.abap" = '''
+FORM help.
+ENDFORM.
+'''
+
+[[case]]
+id = "IMP-ABAP-002"
+kind = "import"
+title = "INCLUDE with IF FOUND"
+shape = "import:include+if-found"
+status = "supported"
+expect = ["main.abap -> lib.abap"]
+[case.files]
+"main.abap" = '''
+REPORT main.
+INCLUDE lib IF FOUND.
+'''
+"lib.abap" = '''
+FORM help.
+ENDFORM.
+'''
+
+[[case]]
+id = "IMP-ABAP-003"
+kind = "import"
+title = "a chained INCLUDE"
+shape = "import:include+chain"
+status = "gap"
+issue = 10127
+expect = ["main.abap -> lib.abap"]
+observed = []
+[case.files]
+"main.abap" = '''
+REPORT main.
+INCLUDE: lib.
+'''
+"lib.abap" = '''
+FORM help.
+ENDFORM.
+'''
+
+[[case]]
+id = "IMP-ABAP-004"
+kind = "import"
+title = "TYPE-POOLS"
+shape = "import:type-pools"
+status = "supported"
+expect = ["main.abap -> lib.abap"]
+[case.files]
+"main.abap" = '''
+REPORT main.
+TYPE-POOLS lib.
+'''
+"lib.abap" = '''
+FORM help.
+ENDFORM.
+'''
+
+[[case]]
+id = "IMP-ABAP-005"
+kind = "import"
+title = "INCLUDE inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.abap" = '''
+REPORT main.
+DATA t TYPE string. t = 'x. INCLUDE lib.'.
+'''
+"lib.abap" = '''
+FORM help.
+ENDFORM.
+'''
+
+[[case]]
+id = "IMP-ABAP-006"
+kind = "import"
+title = "a commented INCLUDE"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.abap" = '''
+REPORT main.
+* INCLUDE lib.
+" INCLUDE lib.
+'''
+"lib.abap" = '''
+FORM help.
+ENDFORM.
+'''
+
+[[case]]
+id = "IMP-ABAP-007"
+kind = "import"
+title = "INCLUDE TYPE names a data type, not a program"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.abap" = '''
+REPORT main.
+TYPES BEGIN OF ty.
+INCLUDE TYPE lib.
+TYPES END OF ty.
+'''
+"lib.abap" = '''
+FORM help.
+ENDFORM.
+'''
+
+[[case]]
+id = "CALL-ABAP-001"
+kind = "call"
+title = "PERFORM a form"
+shape = "call:perform"
+status = "supported"
+expect = ["main.abap:run -> main.abap:help"]
+[case.files]
+"main.abap" = '''
+FORM run.
+  PERFORM help.
+ENDFORM.
+FORM help.
+ENDFORM.
+'''
+
+[[case]]
+id = "CALL-ABAP-002"
+kind = "call"
+title = "a chained PERFORM"
+shape = "call:perform+chain"
+status = "gap"
+issue = 10127
+expect = ["main.abap:run -> main.abap:help"]
+observed = []
+[case.files]
+"main.abap" = '''
+FORM run.
+  PERFORM: help.
+ENDFORM.
+FORM help.
+ENDFORM.
+'''
+
+[[case]]
+id = "CALL-ABAP-003"
+kind = "call"
+title = "CALL FUNCTION by literal name"
+shape = "call:call-function+literal"
+status = "gap"
+issue = 10127
+expect = ["main.abap:run -> main.abap:help"]
+observed = []
+[case.files]
+"main.abap" = '''
+FORM run.
+  CALL FUNCTION 'HELP'.
+ENDFORM.
+FUNCTION help.
+ENDFUNCTION.
+'''
+
+[[case]]
+id = "CALL-ABAP-004"
+kind = "call"
+title = "CALL METHOD on an instance"
+shape = "call:call-method+instance"
+status = "gap"
+issue = 10127
+expect = ["main.abap:run -> main.abap:help"]
+observed = []
+[case.files]
+"main.abap" = '''
+CLASS zcl_main IMPLEMENTATION.
+  METHOD run.
+    CALL METHOD me->help.
+  ENDMETHOD.
+  METHOD help.
+  ENDMETHOD.
+ENDCLASS.
+'''
+
+[[case]]
+id = "CALL-ABAP-005"
+kind = "call"
+title = "CALL METHOD on a class"
+shape = "call:call-method+static"
+status = "gap"
+issue = 10127
+expect = ["main.abap:run -> main.abap:help"]
+observed = ["main.abap:run -> main.abap:zcl_main"]
+[case.files]
+"main.abap" = '''
+CLASS zcl_main IMPLEMENTATION.
+  METHOD run.
+    CALL METHOD zcl_main=>help.
+  ENDMETHOD.
+  METHOD help.
+  ENDMETHOD.
+ENDCLASS.
+'''
+
+[[case]]
+id = "CALL-ABAP-006"
+kind = "call"
+title = "a functional call on me"
+shape = "call:method+me"
+status = "gap"
+issue = 10127
+expect = ["main.abap:run -> main.abap:help"]
+observed = []
+[case.files]
+"main.abap" = '''
+CLASS zcl_main IMPLEMENTATION.
+  METHOD run.
+    me->help( ).
+  ENDMETHOD.
+  METHOD help.
+  ENDMETHOD.
+ENDCLASS.
+'''
+
+[[case]]
+id = "CALL-ABAP-007"
+kind = "call"
+title = "a functional call on the class"
+shape = "call:method+static"
+status = "gap"
+issue = 10127
+expect = ["main.abap:run -> main.abap:help"]
+observed = []
+[case.files]
+"main.abap" = '''
+CLASS zcl_main IMPLEMENTATION.
+  METHOD run.
+    zcl_main=>help( ).
+  ENDMETHOD.
+  METHOD help.
+  ENDMETHOD.
+ENDCLASS.
+'''
+
+[[case]]
+id = "CALL-ABAP-008"
+kind = "call"
+title = "a bare functional call"
+shape = "call:method+bare"
+status = "gap"
+issue = 10127
+expect = ["main.abap:run -> main.abap:help"]
+observed = []
+[case.files]
+"main.abap" = '''
+CLASS zcl_main IMPLEMENTATION.
+  METHOD run.
+    help( ).
+  ENDMETHOD.
+  METHOD help.
+  ENDMETHOD.
+ENDCLASS.
+'''
+
+[[case]]
+id = "CALL-ABAP-009"
+kind = "call"
+title = "an interface method"
+shape = "call:method+interface+me"
+status = "gap"
+issue = 10127
+expect = ["main.abap:run -> main.abap:help"]
+observed = []
+[case.files]
+"main.abap" = '''
+CLASS zcl_main IMPLEMENTATION.
+  METHOD run.
+    me->zif_x~help( ).
+  ENDMETHOD.
+  METHOD help.
+  ENDMETHOD.
+ENDCLASS.
+'''
+
+[[case]]
+id = "CALL-ABAP-010"
+kind = "call"
+title = "PERFORM inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.abap" = '''
+FORM run.
+  WRITE 'x. PERFORM help.'.
+ENDFORM.
+FORM help.
+ENDFORM.
+'''
+
+[[case]]
+id = "CALL-ABAP-011"
+kind = "call"
+title = "a commented method call"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.abap" = '''
+CLASS zcl_main IMPLEMENTATION.
+  METHOD run.
+    " me->help( ).
+* help( ).
+  ENDMETHOD.
+  METHOD help.
+  ENDMETHOD.
+ENDCLASS.
+'''
+
+[[case]]
+id = "CALL-ABAP-012"
+kind = "call"
+title = "a field named like a form"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.abap" = '''
+FORM run.
+  DATA help TYPE i. help = 1.
+ENDFORM.
+FORM help.
+ENDFORM.
+'''

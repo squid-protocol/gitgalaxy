@@ -4024,7 +4024,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 7.723,
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 7.498,
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 4.67,
-      "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 5.596,
+      "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 5.493,
       "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": 5.422,
       "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": 4.953,
       "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": 4.022,

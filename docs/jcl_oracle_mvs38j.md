@@ -232,6 +232,8 @@ isolated further: the scenarios reference all of theirs).
 
 The forged Spring Batch job is checked against every `resolve` and `flow` entry of the same `scenarios.json` by `tests/cobol_mainframe/test_jcl_forged_job_proc.py`: each either agrees or is refused by name (`RESOLVE_REFUSED`, pinned in `test_jcl_forged_job_proc_refusals_4891.py` and `test_jcl_forged_job_proc_refused_answers_4891.py`; `test_jcl_proc_case.py` runs the case itself).
 
+The forged job is checked against the 18 IF / THEN / ELSE answers (`tests/equivalence/jcl/ifelse/scenarios.json`) by `tests/cobol_mainframe/test_jcl_forged_job_ifelse.py`: 15 agree step by step, and 3 (`prc-ok`, `prc-b2-rc8`, `prc-b2-abend`) start B2, which calls the absent procedure MYPROC, so the forge refuses that step by name (the run / bypass decision is still checked by the generated `JclConditions`). The answer file's `refused` and `not_refused` IF forms are pinned against the forge in `test_jcl_forged_job_ifelse_refused_answers_4891.py`.
+
 ## Probe run (#8414): data flow
 
 `probe.py flow --printer FILE` runs the six `tests/equivalence/jcl/dataflow` scenarios (concatenation, `&&` temporaries with

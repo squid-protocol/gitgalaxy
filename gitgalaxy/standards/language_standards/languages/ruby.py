@@ -138,6 +138,13 @@ DEFINITION: dict[str, Any] = {
     "imports_skip_literal_text": "ruby",
     "import_capture_raw": True,
     "rules": {
+        # #10123: these families are exempt from the default string mask; a `def` or `class` written in a heredoc,
+        # a string or a `%` literal declares nothing
+        "_scope_filters": {
+            "func_start": "outside_literals",
+            "class_start": "outside_literals",
+            "args": "outside_literals",
+        },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_RUBY,  # #3377: paren-less and `?`/`!` calls
         "_calls_out_rewrite": ruby_open_writers,  # #10123: `a.x = v` calls `x=`

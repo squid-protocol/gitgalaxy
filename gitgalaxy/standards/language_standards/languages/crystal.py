@@ -85,6 +85,13 @@ DEFINITION: dict[str, Any] = {
     "imports_skip_literal_text": "crystal",
     "import_capture_raw": True,
     "rules": {
+        # #10123: these families are exempt from the default string mask; a `def` or `class` written in a heredoc,
+        # a string or a `%` literal declares nothing
+        "_scope_filters": {
+            "func_start": "outside_literals",
+            "class_start": "outside_literals",
+            "args": "outside_literals",
+        },
         "calls_out": CALLS_OUT_RUBY,
         "_calls_out_rewrite": crystal_blank_generic_args,  # #10123: `Box(Int32).new` is a type, no call
         # Crystal keywords the shared ruby pattern's own keyword list lacks: never calls.

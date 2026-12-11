@@ -112,6 +112,103 @@ _CALL_PATTERNS: list[dict[str, Any]] = [
 ]
 
 
+# #10821: which governing rules a site's operand kinds can trigger at all. Telemetry is per program, so without this
+# a quirk on one zoned field keeps every MOVE of the program on cobolrt, alphanumeric ones included.
+_FIELD_DECL_RE = re.compile(r"\bField\s+([A-Za-z_]\w*)\s*=\s*Field\.(\w+)\s*\(")
+_INLINE_FIELD_RE = re.compile(r"^\s*Field\.(\w+)\s*\(")
+_IDENT_RE = re.compile(r"\b[A-Za-z_]\w*\b")
+_DET_FIELD_RE = re.compile(r"^f\d+_\w+$")  # det's field naming: an unresolved one is a field of unknown kind
+_KINDS = {"alphanumeric": "alnum", "group": "group", "zoned": "zoned", "packed": "packed", "binary": "binary",
+          "numericEdited": "edited", "hfp": "float"}  # fmt: skip
+_NUMERIC = {"zoned", "packed", "binary", "edited", "float"}
+_STRING_RE = re.compile(r'"(?:[^"\\]|\\.)*"')
+
+
+def field_kinds(source_text: str) -> dict[str, str]:
+    """Field name -> operand kind for every `Field NAME = Field.kind(...)` declaration of a translated file."""
+    return {m.group(1): _KINDS.get(m.group(2), "unknown") for m in _FIELD_DECL_RE.finditer(source_text)}
+
+
+def _call_args(call: str, name: str) -> list[str]:
+    """The top-level arguments of the first `name(` call on the line (strings and nesting respected)."""
+    i = call.find(name + "(")
+    if i < 0:
+        return []
+    args, depth, cur, j, quote = [], 0, [], i + len(name) + 1, None
+    while j < len(call):
+        ch = call[j]
+        if quote:
+            cur.append(ch)
+            if ch == "\\" and j + 1 < len(call):
+                cur.append(call[j + 1])
+                j += 1
+            elif ch == quote:
+                quote = None
+        elif ch in "\"'":
+            quote = ch
+            cur.append(ch)
+        elif ch in "([{":
+            depth += 1
+            cur.append(ch)
+        elif ch in ")]}":
+            if depth == 0:
+                args.append("".join(cur).strip())
+                return args
+            depth -= 1
+            cur.append(ch)
+        elif ch == "," and depth == 0:
+            args.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+        j += 1
+    return []  # unbalanced: the call continues on another line
+
+
+def operand_kind(expr: str, kinds: dict[str, str]) -> str:
+    """'value' (a Java String / BigDecimal / figurative, no field read), a field kind, or 'unknown'."""
+    if expr in kinds:
+        return kinds[expr]
+    m = _INLINE_FIELD_RE.match(expr)
+    if m:
+        return _KINDS.get(m.group(1), "unknown")
+    idents = set(_IDENT_RE.findall(_STRING_RE.sub('""', expr)))
+    if "Field" in idents or "Cobol" in idents or any(i in kinds or _DET_FIELD_RE.match(i) for i in idents):
+        return "unknown"  # reads a field some other way (a ref-mod, a nested runtime call): assume anything
+    return "value"
+
+
+def applicable_rules(site: dict[str, Any], kinds: dict[str, str]) -> tuple[list[str], dict[str, str]]:
+    """The governing rules the site's operands can trigger, and the rest with the reason each cannot."""
+    rules = list(site["governing_rules"])
+    cat = site["category"]
+    if cat == "move":
+        args = _call_args(site["call"], "Cobol.move")
+        if len(args) < 2:
+            return rules, {}
+        src, dst = operand_kind(args[0], kinds), operand_kind(args[1], kinds)
+        zoned_src = src in ("zoned", "unknown")
+        ok = {
+            "RT-NUM-ZONED-OVERPUNCH": zoned_src or dst in ("zoned", "unknown"),
+            "RT-NUM-TRUNC-BINARY": dst in _NUMERIC or dst == "unknown",
+            "RT-CBL-MOVE-NONDIGIT": zoned_src,
+        }
+        why = f"MOVE {src} -> {dst}"
+    elif cat in ("compare", "numeric_store_or_arith"):
+        name = "Cobol.compare" if cat == "compare" else re.search(r"Cobol\.(\w+)\s*\(", site["call"]).group(0)[:-1]
+        args = _call_args(site["call"], name.strip())
+        if not args:
+            return rules, {}
+        ops = [operand_kind(a, kinds) for a in args]
+        zoned = any(k in ("zoned", "unknown") for k in ops)
+        ok = {"RT-NUM-NONDIGIT-COMPARE": zoned, "RT-NUM-NONDIGIT-ARITHMETIC": zoned, "RT-NUM-NONDIGIT-GET-SIGN": zoned}
+        why = "no zoned operand (" + ", ".join(k for k in ops if k != "value") + ")"
+    else:
+        return rules, {}
+    keep = [r for r in rules if ok.get(r, True)]
+    return keep, {r: why for r in rules if not ok.get(r, True)}
+
+
 def load_catalogue(path: Path = RULES_PATH) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -205,19 +302,22 @@ def _analyze_program(
     source_name: str,
 ) -> dict[str, Any]:
     sites = scan_source_sites(source_text, source_name=source_name)
+    kinds = field_kinds(source_text)
     total_obs = sum(int(v) for v in counts.values() if int(v) > 0)
     suggestions: list[dict[str, Any]] = []
     kept: list[dict[str, Any]] = []
     for site in sites:
-        rule_counts = {r: int(counts.get(r, 0)) for r in site["governing_rules"]}
+        rules, not_applicable = applicable_rules(site, kinds)
+        rule_counts = {r: int(counts.get(r, 0)) for r in rules}
         fired = {r: c for r, c in rule_counts.items() if c > 0}
         entry = {
             **site,
             "evidence": {
                 "rule_counts": rule_counts,
+                **({"not_applicable": not_applicable} if not_applicable else {}),
                 "total_telemetry_hits": total_obs,
                 "summary": (
-                    f"0 quirk hits across {', '.join(site['governing_rules'])} ({total_obs} total telemetry hits)"
+                    f"0 quirk hits across {', '.join(rules) or 'no applicable rule'} ({total_obs} total telemetry hits)"
                     if not fired
                     else "fired: " + ", ".join(f"{r}={c}" for r, c in sorted(fired.items()))
                 ),

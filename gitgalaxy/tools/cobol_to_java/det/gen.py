@@ -281,6 +281,7 @@ class Gen:
         self.uses_set_address = False  # #4767: a CICS SET ADDRESS OF aliases a storage; initialState() undoes it
         self.uses_mvs = False  # #5856: a batch pointer addresses a z/OS control block (DetMvs, register A2)
         self.uses_random = False  # FUNCTION RANDOM: the program keeps a run unit's sequence (Funcs.Random)
+        self.ports: Any = None  # #10906 (proto `ports`): det/ports.Ports, set by program.py before translation
         self.callees: dict[str, str] = {}  # CALLed program -> the ObjectProvider field of its service
         self.entry_tested = False  # #5106: a condition read the `present` flags
         self.entry_items: dict[str, int] = {}  # #5106: a sibling's USING item -> its position (ADDRESS OF = NULL)
@@ -2751,7 +2752,8 @@ class Gen:
             from gitgalaxy.tools.cobol_to_java.det.cics import CicsError
 
             try:
-                return [c, *self.cics.command(s.text, ind)]
+                cmd = self.cics.command(s.text, ind)
+                return [c, *(self.ports.wrap(s.text, cmd, ind) if self.ports is not None else cmd)]
             except (CicsError, E.ExprError, KeyError) as e:
                 raise Untranslatable(f"EXEC CICS: {e}") from e
         raise Untranslatable(f"{k} not translated")

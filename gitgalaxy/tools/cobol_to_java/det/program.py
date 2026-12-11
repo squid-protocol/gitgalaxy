@@ -30,6 +30,7 @@ from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det import gen as G
 from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
 from gitgalaxy.tools.cobol_to_java.det import layout as L
+from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
 from gitgalaxy.tools.cobol_to_java.det.source import (
     Line,
@@ -1738,6 +1739,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
 
     structured = style == "structured" and structurable(proc, records)
     gen = G.Gen(prog, structured)
+    gen.ports = ports_mod.for_gen(gen)  # #10906 (proto `ports`)
     gen.comments = CM.read(program, engine)  # #10815
     if structured:
         gen.pruned_paras = _empty_structured_paras(proc)
@@ -2371,6 +2373,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         "",
         *[ln for code in gen.id_methods.values() if code for ln in code],
         *cics_members,
+        *(gen.ports.members() if gen.ports is not None else []),
         *call_codecs,
         *file_decls,
         # FUNCTION RANDOM: the run unit's sequence, the oracle's generator (oracle_assumptions.md C12)

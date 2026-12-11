@@ -77,7 +77,7 @@ _GO_SIMPLE_CASES = [
     ("import", 'import "fmt"', "imported = true"),
     ("io", 'os.Open("file.txt")', "os.Opened = true"),
     ("ipc_rpc_bridges", "grpc.Dial(addr)", "grpc.Dialed = true"),
-    ("listeners", "func recv(ch <-chan int) {}", "chan int"),
+    ("listeners", "signal.Notify(c, os.Interrupt)", "func recv(ch <-chan int) {}"),
     ("macros", "//go:generate mockgen", "// go generator"),
     ("memory_alloc", "make([]int, 10)", "x := makeVar"),
     ("ownership", "// Author: Jane Doe", "// Authorized by"),
@@ -547,3 +547,18 @@ def test_go_identifier_boundaries_9430_9431_9432():
         assert sci.search(real), real
     for fake in ("mymath.X", "mymath/cmplx.X", "mycrypto/rand.X", "cfg.rand.X", "operand.X"):
         assert not sci.search(fake), fake
+
+
+@pytest.mark.parametrize(
+    "src",
+    ["Done() <-chan struct{}", "func Run(workers int, stopCh <-chan struct{}) {}", "jobs <-chan int", "v := <-ch"],
+)
+def test_go_listeners_channel_types_are_not_registrations_10699(src):
+    assert not LANGUAGE_DEFINITIONS["go"]["rules"]["listeners"].search(src)
+
+
+@pytest.mark.parametrize(
+    "src", ['client.Subscribe("topic", h)', "bus.SubscribeAsync(t, f)", "emitter.On(ev, h)", 'http.HandleFunc("/", h)']
+)
+def test_go_listeners_registrations_count_10699(src):
+    assert LANGUAGE_DEFINITIONS["go"]["rules"]["listeners"].search(src)

@@ -186,6 +186,99 @@
     }
    },
    "why": "POST with a DFHWS-DATA body: LINK HCT1BA01 inserts a THRESHOLD row, DFHRESPONSE is PUT, then WRITE-TSQ"
+  },
+  {
+   "name": "get-no-urimappath",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "GET     "
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000002"
+     }
+    }
+   },
+   "why": "GET without DFHWS-URIMAPPATH: GET CONTAINER is not NORMAL, GET-RESID displays the failure and goes on"
+  },
+  {
+   "name": "get-with-query",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "GET     "
+     },
+     "DFHWS-URIMAPPATH": {
+      "text": "hct/threshold/*threshold"
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000002"
+     },
+     "DFHWS-URI-QUERY": {
+      "text": "verbose=1"
+     }
+    }
+   },
+   "why": "GET with a DFHWS-URI-QUERY container: GET-RESID reads it NORMAL and displays it"
+  },
+  {
+   "name": "get-response-containererr",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "GET     "
+     },
+     "DFHWS-URIMAPPATH": {
+      "text": "hct/threshold/*threshold"
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000002"
+     }
+    }
+   },
+   "why": "the PUT CONTAINER of DFHWS-DATA answers CONTAINERERR RESP2 18 (X17): PUT-RESPONSE-ROOT-DATA takes GENERIC-ABEND",
+   "faults": [
+    {
+     "cmd": "PUT-CONTAINER",
+     "resp": "CONTAINERERR",
+     "resp2": 18
+    }
+   ]
+  },
+  {
+   "name": "post-response-containererr",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "POST    "
+     },
+     "DFHWS-URIMAPPATH": {
+      "text": "hct/threshold/*threshold"
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000003"
+     },
+     "DFHWS-DATA": {
+      "text": "00000000030000000120140/90    "
+     }
+    }
+   },
+   "why": "the PUT CONTAINER of DFHRESPONSE answers CONTAINERERR RESP2 18 (X17): POST-DATA ABENDs POSA",
+   "faults": [
+    {
+     "cmd": "PUT-CONTAINER",
+     "resp": "CONTAINERERR",
+     "resp2": 18
+    }
+   ]
   }
  ],
  "sysout": false,

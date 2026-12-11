@@ -1,5 +1,5 @@
 {
-  "note": "Slices 1-2: C, Go and Java repositories of the study (`lang` per entry, default c). `sha` is null until pinned: the study's SHAs were in a scratch directory that no longer exists, so the first pinned run records HEAD in `config.pins` and a follow-up commits those SHAs. Licence is checked per repository when it is pinned (docs/research/third-party-material-policy.md); nothing from these repositories is committed. Clone each into <corpora>/<name>, outside this repository.",
+  "note": "Slices 1-2: C, Go and Java repositories of the study (`lang` per entry, default c). The study's SHAs were in a scratch directory that no longer exists. The `fresh` set is pinned at each default branch's last first-parent commit at or before the study engine commit's date (981e9ec, 2026-11-22T00:02:52Z); `sha` is null elsewhere until pinned. Clone with full history (the tool refuses a shallow clone). Licence is checked per repository when it is pinned (docs/research/third-party-material-policy.md); nothing from these repositories is committed. Clone each into <corpora>/<name>, outside this repository.",
   "engine_sha_of_study": "981e9ec",
   "repos": [
     {
@@ -34,28 +34,32 @@
       "name": "libuv",
       "url": "https://github.com/libuv/libuv",
       "set": "fresh",
-      "sha": null,
+      "sha": "f08538cca14f73e30c89625e473fea3f5f55e300",
+      "license": "MIT",
       "lang": "c"
     },
     {
       "name": "libgit2",
       "url": "https://github.com/libgit2/libgit2",
       "set": "fresh",
-      "sha": null,
+      "sha": "142570e7bec074fd845aa654e61dcfb1d47caa60",
+      "license": "GPL-2.0 with linking exception",
       "lang": "c"
     },
     {
       "name": "git",
       "url": "https://github.com/git/git",
       "set": "fresh",
-      "sha": null,
+      "sha": "f7de81456940dd6f3274e461149bba12965de609",
+      "license": "GPL-2.0",
       "lang": "c"
     },
     {
       "name": "haproxy",
       "url": "https://github.com/haproxy/haproxy",
       "set": "fresh",
-      "sha": null,
+      "sha": "711a049f6c69e2ed6e60fead150ea0f06a12ade0",
+      "license": "GPL-2.0-or-later, LGPL-2.1 headers",
       "lang": "c"
     },
     {

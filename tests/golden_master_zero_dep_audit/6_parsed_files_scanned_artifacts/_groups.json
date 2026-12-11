@@ -9311,7 +9311,7 @@
         "Testing Exposure": "80.0%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 5142.28,
+      "Directory Group Magnitude": 5142.38,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_15": "20.0%",
         "file_cluster_4": "80.0%"
@@ -9405,12 +9405,11 @@
         "Testing Exposure": "80.0%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 9445.74,
+      "Directory Group Magnitude": 8273.64,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_15": "25.0%",
         "file_cluster_4": "25.0%",
-        "file_cluster_6": "37.5%",
-        "file_cluster_8": "12.5%"
+        "file_cluster_6": "50.0%"
       },
       "File Count": 8,
       "Files": [

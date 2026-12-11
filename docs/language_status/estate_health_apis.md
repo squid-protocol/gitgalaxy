@@ -82,8 +82,11 @@ not claimed that z/OS stops there.
 * **REST wrapper PUT paths** (HCPRESTW, HCTRESTW): GET and POST succeed against the seeded tables and both programs run
   every paragraph, with 19 of 21 net branches (three arms stated infeasible, family R: the `IF` after the closing `RETURN`
   and after `ASSIGN CHANNEL`). The two arms left in each follow the update LINK. HCPRESTW LINKs HCP1BU01, which cannot be
-  built (`LGCMAREA` above); HCTRESTW LINKs HCT1BU01, which the estate does not hold. Both stay L3 (#9631). HCMRESTW has
-  not had this slice.
+  built (`LGCMAREA` above); HCTRESTW LINKs HCT1BU01, which the estate does not hold. Both stay L3 (#9631). HCMRESTW now
+  has every net branch outcome taken, but the net bar leaves out two paragraphs and 8 branch outcomes stated undefined by
+  IBM (family U: its POST and PUT paths read the medication list at subscript 0, and its GET path needs the `HCIMDB01`
+  store below) and 3 stated unreachable (family R). Those are not proven runs. It LINKs HCM1BA01 and HCM1BU01, which the
+  estate does not hold.
 * L3 and L4 work (paragraph and branch coverage) for these programs is a later slice of #8121. HCT1PL01 gained PF3,
   PF12, CLEAR and MAPFAIL scenarios and now runs every paragraph; its one open branch (`EIBCALEN > 0`) is a harness
   limit (a `layout_only` COMMAREA cannot state an incoming COMMAREA), not an infeasible outcome. HCM1PL01's medication

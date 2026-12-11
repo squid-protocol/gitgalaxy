@@ -4162,7 +4162,7 @@ def _declarator_type_callee(text: str, pos: int) -> tuple[str, int] | None:
         j = _skip_blanks_back(text, k)
         if j < 2 or text[j - 2 : j] != "::":
             break
-        j = _skip_blanks_back(text, j - 2)
+        j -= 2  # no blank before `::`: `return ::g && f()` has no qualifier
         if j > 0 and text[j - 1] == ">":
             opened = _template_args_open(text, j, "();{}=")  # template arguments may wrap
             if opened is None:

@@ -32,6 +32,7 @@ def _calls(body: str) -> list[str]:
         "ns::\n    Item it(v.begin());",
         "Storage<std::pair<int, int>,\n        ns::Bytes>::Item\n    it(v.begin());",
         "Storage<T>::Item* it(v.begin());",
+        "::Item it(v.begin());",
     ],
 )
 def test_a_qualified_type_does_not_make_the_variable_a_callee(declaration):
@@ -40,7 +41,16 @@ def test_a_qualified_type_does_not_make_the_variable_a_callee(declaration):
     assert "begin" in calls
 
 
-@pytest.mark.parametrize("statement", ["return ns::\n    go(a);", "a = ns::go(a);", "Box<int>::go(a);"])
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "return ns::\n    go(a);",
+        "a = ns::go(a);",
+        "Box<int>::go(a);",
+        "return ::g_sides && go(a);",
+        "return ::ready && ::other && go(a);",
+    ],
+)
 def test_a_qualified_call_stays_a_call(statement):
     assert "go" in _calls(statement)
 

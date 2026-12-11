@@ -15,8 +15,11 @@ directory is compared with the LAST event. Each case is one of:
 
 An abnormal-end DISP is checked on the forge's own Java in `test_jcl_forged_job_abend_disp_4891.py`.
 
+The events between the first and the last are checked by running each job cut after its first k steps (a prefix job):
+what is on disk after step k must match the end state the answer reaches at that step.
+
 What this does not show: `cataloged` against `kept` (the forge keeps no catalog for a flat data set, so both are "on
-disk"), the events between the first and the last, or the RC 12 itself (the forge refuses the step instead).
+disk"), or the RC 12 itself (the forge refuses the step instead).
 """
 
 from __future__ import annotations
@@ -112,3 +115,86 @@ def test_iebgener_without_a_sysut1_dd_is_refused_never_rc0(forged_run):
     status, why = job["steps"]["S1"]
     assert status == "FAILED" and "SYSUT1 is not a dataset" in why
     assert run["datasets_by_job"]["strict"]["GENNOIN"] == {}
+
+
+# Per case: the step count of each prefix job and whether the tracked data set is then on disk, read off the answer's
+# JCL (the step that creates it, the steps that only read it, the step that deletes it).
+PREFIX_PRESENT = {
+    "BR14CAT": {1: True, 2: False},
+    "GENCPY": {1: True, 2: True, 3: False},
+    "GENEMP": {1: True, 2: False},
+}
+
+
+def _job_blocks():
+    """The answer JCL split into jobs: {job: (job card, [step blocks])}."""
+    blocks, cur = {}, None
+    for line in DOC["flow_jcl"]:
+        m = re.match(r"//(\w+)\s+JOB\b", line)
+        if m:
+            cur = blocks[m.group(1)] = (line, [])
+        elif cur is not None and re.match(r"//\w+\s+EXEC\b", line):
+            cur[1].append([line])
+        elif cur is not None and cur[1] and not line.startswith("//*"):
+            cur[1][-1].append(line)
+    return blocks
+
+
+def _prefix_name(job, k):
+    return f"{job[:5]}P{k}"
+
+
+def test_the_prefix_states_are_the_ones_the_answers_events_reach_in_order():
+    """The hand-read table agrees with `events`: its distinct consecutive states are the events' presence, in order."""
+    for case in EVENT_CASES:
+        table = PREFIX_PRESENT.get(case["job"])
+        if table is None:
+            continue
+        want = []  # cataloged and kept are both "on disk": collapse repeats of presence
+        for e in case["events"]:
+            if not want or want[-1] != (e[1] != "deleted"):
+                want.append(e[1] != "deleted")
+        got = []
+        for k in sorted(table):
+            if not got or got[-1] != table[k]:
+                got.append(table[k])
+        assert got == want, case["id"]
+
+
+@pytest.fixture(scope="module")
+def prefix_run(tmp_path_factory):
+    work = tmp_path_factory.mktemp("dsutil_prefix")
+    (work / "estate" / "jcl").mkdir(parents=True)
+    (work / "estate" / "cbl").mkdir()
+    blocks = _job_blocks()
+    lines, names = [], []
+    for job, table in PREFIX_PRESENT.items():
+        card, steps = blocks[job]
+        for k in table:
+            name = _prefix_name(job, k)
+            names.append(name)
+            lines.append(re.sub(r"^//\w+", "//" + name.ljust(8), card, count=1))
+            for step in steps[:k]:
+                lines.extend(step)
+    (work / "estate" / "jcl" / "PFX.jcl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    ir = load_galaxy_ir(scan_to_db(work / "estate", work / "scan"))
+    forge = efs.forge_estate(ir, work / "estate", "cbl", {"PFX": "PFX.jcl"}, utility_jobs=names)
+    run = efs.run_forged(forge, {}, work / "datasets", work / "build")
+    assert run is not None
+    return run
+
+
+@needs_spring
+@pytest.mark.slow(reason="compiles and runs seven prefix jobs under Spring Batch once")
+def test_the_datasets_present_after_each_step_match_the_events(prefix_run):
+    cases = {c["job"]: c for c in EVENT_CASES}
+    wrong = []
+    for job, table in PREFIX_PRESENT.items():
+        (dsn,) = cases[job]["track"]
+        for k, present in table.items():
+            name = _prefix_name(job, k)
+            assert prefix_run["strict"][name]["status"] == "COMPLETED", (name, prefix_run["strict"][name])
+            left = prefix_run["datasets_by_job"]["strict"][name]
+            if (dsn in left) != present:
+                wrong.append((name, dsn, present, sorted(left)))
+    assert not wrong, "\n".join(map(str, wrong))

@@ -1578,6 +1578,8 @@ _Parents = dict[tuple[str, str], dict[str, None]]
 def _ancestry(parsed_files: list[dict[str, Any]]) -> _Parents:
     """(link group, class key) -> the names it inherits from, directly, in the order the class rows record them."""
     parents: _Parents = {}
+    # #10123: (link group, module) -> what its `included do` (0) includes and (1) prepends into the including class
+    hooks: dict[tuple[str, str], tuple[dict[str, None], dict[str, None]]] = {}
     for f in parsed_files:
         lang = str(f.get("lang_id", "")).lower()
         group = _group(lang)
@@ -1594,7 +1596,54 @@ def _ancestry(parsed_files: list[dict[str, Any]]) -> _Parents:
             pre = [_key(m, lang) for m in cls.get("prepends", []) or []]
             if pre:
                 parents.setdefault((group, "^" + _key(name, lang)), {}).update(dict.fromkeys(pre))
+                parents.setdefault((group, "^" + own), {}).update(dict.fromkeys(pre))
+            held = [cls.get(k, []) for k in ("concern_includes", "concern_prepends")]
+            if any(held):
+                for into, mods in zip(hooks.setdefault((group, _key(name, lang)), ({}, {})), held):
+                    into.update(dict.fromkeys(_key(m, lang) for m in mods))
+    if hooks:
+        _run_included_hooks(parents, hooks)
     return parents
+
+
+def _run_included_hooks(
+    parents: _Parents, hooks: dict[tuple[str, str], tuple[dict[str, None], dict[str, None]]]
+) -> None:
+    """#10123: run each `ActiveSupport::Concern` `included do` on the classes that include the module. What it
+    includes is searched before the concern, as Ruby orders it, and a concern it includes runs its own block too.
+    `prepend`ing the concern runs no block. The concern's own methods reach the same modules (its `+` row), since
+    they run on the including class."""
+
+    def run(group: str, module: str, seen: set[str]) -> tuple[dict[str, None], dict[str, None]]:
+        mixed: dict[str, None] = {}
+        prepended: dict[str, None] = {}
+        includes, prepends = hooks.get((group, module), ({}, {}))
+        prepended.update(prepends)
+        for inner in includes:
+            if inner not in seen:
+                seen.add(inner)
+                deeper, pre = run(group, inner, seen)
+                mixed.update(deeper)
+                prepended.update(pre)
+                mixed[inner] = None
+        return mixed, prepended
+
+    for (group, key), row in list(parents.items()):
+        if key.startswith("^"):
+            continue
+        before = parents.get((group, "^" + key), {})
+        ordered: dict[str, None] = {}
+        for parent in row:
+            if parent not in before:
+                mixed, prepended = run(group, parent, {parent})
+                ordered.update(mixed)
+                if prepended:
+                    parents.setdefault((group, "^" + key), {}).update(prepended)
+            ordered[parent] = None
+        parents[(group, key)] = ordered
+    for group, module in hooks:
+        mixed, prepended = run(group, module, {module})
+        parents[(group, "+" + module)] = {**prepended, **mixed}
 
 
 def _expand_super_ctor(
@@ -3634,7 +3683,13 @@ def resolve_calls(
                 else []
             )
             # #10123: a top-level `include M` (the detector's `@mixins` fact) is searched after the unit's own class
-            for mixed in str((func.get("calls_out_receiver_types") or {}).get("@mixins") or "").split():
+            outer = [
+                name
+                for mod in str((func.get("calls_out_receiver_types") or {}).get("@mixins") or "").split()
+                for name in (*parents.get((group, "+" + _key(mod, lang)), ()), mod)
+            ]
+            # and the modules a concern's `included do` adds to whatever class runs the concern's own methods
+            for mixed in [*(parents.get((group, "+" + lineage[0]), {}) if lineage else ()), *outer]:
                 lineage = [*lineage, *(c for c in _lineage(mixed, group, lang, parents) if c not in lineage)]
             decorator_map = func.get("decorated_by_qualifiers") or {}
             reference_map = func.get("references_qualifiers") or {}

@@ -2855,3 +2855,15 @@ expect = []
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  x = \"g.title, a = 1\" # g.title, b = 2\n  x\nend\n"
 "greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-205"
+kind = "call"
+title = "method mixed in by a concern's included block"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"greets\"\n\nclass App\n  include Greets\n\n  def main\n    run()\n  end\nend\n"
+"greets.rb" = "require_relative \"helpers\"\n\nmodule Greets\n  extend ActiveSupport::Concern\n\n  included do\n    include Helpers\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"

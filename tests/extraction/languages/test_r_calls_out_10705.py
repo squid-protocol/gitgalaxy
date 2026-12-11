@@ -35,6 +35,13 @@ def test_a_braceless_body_ends_at_its_line():
     assert fns["a"] == []
 
 
+def test_a_braceless_equals_argument_is_not_a_definition():
+    fns = _fns("env_bind(\n  col = function() 1,\n  fn = function() 2\n)\ndef <- function() 3\n")
+    assert "col" not in fns
+    assert "fn" not in fns
+    assert "def" in fns
+
+
 @pytest.mark.parametrize(
     "body, expected",
     [

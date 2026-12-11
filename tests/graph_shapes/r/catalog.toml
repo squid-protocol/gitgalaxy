@@ -281,7 +281,7 @@ main <- function() {
 id = "CALL-R-007"
 kind = "call"
 title = "call a function of a sourced file across a multi-line one-expression body"
-shape = "call:name+multiline"
+shape = "call:name+multiline+piped"
 status = "supported"
 expect = ["app.R:main -> util.R:helper"]
 [case.files]

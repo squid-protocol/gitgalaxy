@@ -941,11 +941,12 @@ _CLASS_START_NAMED_EXTRACTION_LANGS = frozenset(
 _R_CONTINUES = re.compile(r"(?:[-+*/^,|&=<>~!:$@]|%[^%\n]*%)[ \t]*$")
 
 
-def _r_function_span(code: str, paren_idx: int, detector: Any) -> tuple[int, int]:
+def _r_function_span(code: str, paren_idx: int, detector: Any, header_start: int) -> tuple[int, int] | None:
     """End of an R function whose header's `(` sits at `paren_idx`, and where its parameter list ends.
 
     A `{` after the parameters opens the body; otherwise the body is a single expression: it runs to the end of
-    its line, past any open bracket and any trailing binary operator.
+    its line, past any open bracket and any trailing binary operator. A brace-less `name = function(x) x` is
+    None: `=` also names a call argument (`list(col = function() 1)`), which is not a definition.
     """
     params_end = detector._find_balanced_end(code, paren_idx, "(", ")")
     n = len(code)
@@ -954,6 +955,8 @@ def _r_function_span(code: str, paren_idx: int, detector: Any) -> tuple[int, int
         pos += 1
     if pos < n and code[pos] == "{":
         return detector._find_balanced_end(code, pos, "{", "}"), params_end
+    if "<-" not in code[header_start:paren_idx]:
+        return None
     depth = 0
     limit = min(n, params_end + 4000)
     while pos < limit:
@@ -12314,7 +12317,10 @@ class StructuralExtractor:
                 end_idx = self._find_balanced_end(safe_code, brace_idx, opener, closer)
             elif lang_id == "r":
                 # #10705: `f <- function(x) x` has no brace: the body is one expression to the end of its line.
-                end_idx, args_sig_end = _r_function_span(safe_code, match.end() - 1, self)
+                r_span = _r_function_span(safe_code, match.end() - 1, self, match.start())
+                if r_span is None:
+                    continue
+                end_idx, args_sig_end = r_span
             else:
                 brace_idx = safe_code.find(opener, start_idx, search_limit)
                 if brace_idx == -1:

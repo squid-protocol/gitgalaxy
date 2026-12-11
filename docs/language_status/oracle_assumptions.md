@@ -218,7 +218,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | I2 | IMS | twins and qualifications compare the field's stored bytes; a C / X key's order is the data page's (ASCII on both sides), not EBCDIC's; a P qualification only where packed and logical comparison agree | DIFFERS | no (CardDemo's keys are packed and binary bytes, the same in both pages) |
 | I3 | IMS | position and parentage kept per PCB as IBM describes them; after a call whose position IBM leaves to IMS's search, the next call that needs it is refused | ASSUMED | yes (PAUDBUNL: GN after GNP's GE) |
 | I4 | IMS | DBD name, level, status, PROCOPT, segment name, key feedback length, sensitive segments, key feedback as IBM lays them out; what IMS leaves there at entry and after GE / II assumed | ASSUMED | yes (PAUDBUNL tests PAUT-PCB-STATUS; its key feedback is only DISPLAYed on a path no scenario takes) |
-| I5 | IMS | EXEC DLI beyond SCHD / TERM / GU / GN / GNP / ISRT / REPL / DLET and a BMP's CHKP ID, MPP programs, a GSAM PCB that reads, other calls (XRST, ROLB, CHKP with an option but ID, ...), command codes but F / L / P / C / D / N / Q / U / V / -, the # (independent AND) operator, AIBTDLI, CEETDLI in a BMP, HDAM order, secondary indexes, logical relationships, load mode beyond a lone L / LS PCB | REFUSED | — |
+| I5 | IMS | EXEC DLI beyond SCHD / TERM / GU / GN / GNP / ISRT / REPL / DLET and a BMP's CHKP ID, MPP programs, a GSAM PCB that reads, EXEC DLI on a GSAM PCB, other calls (XRST, ROLB, CHKP with an option but ID, ...), command codes but F / L / P / C / D / N / Q / U / V / -, the # (independent AND) operator, AIBTDLI, CEETDLI in a BMP, HDAM order, secondary indexes, logical relationships, load mode beyond a lone L / LS PCB | REFUSED | — |
 | I6 | IMS | an HD reorganization unload (DFSURGU0) read by the record layout observed in CardDemo's; the segment counts its trailer records must match what was read | ASSUMED | yes (carddemo-paudbunl: 22 roots, 202 children) |
 | W1 | MQ | CMQV / CMQODV / CMQMDV / CMQGMOV / CMQPMOV / CMQTML: stand-ins from IBM's docs, version-1 layouts, only the constants the model gives meaning to | ASSUMED | yes (carddemo-codate01, #4892) |
 | W2 | MQ | MQGMO_WAIT on an empty queue: 2033 at once (no concurrent producer); MQWI_UNLIMITED refused | ASSUMED | yes (carddemo-codate01, #4892) |
@@ -7470,7 +7470,9 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     "8 bytes for basic format data sets or 12 bytes for large format data sets". The page states no byte layout. GSAM
     retrieval is not modelled and no burned program needs it, so no RSA bytes are made up: both runtimes refuse by name a
     GSAM PCB that is not PROCOPT LS (register I5). The refusal is the model: `DetDli.java` (entry), `ggdli.c` and the case
-    compiler (`equivalence_ims.psb`) each refuse it, and `test_det_dli.py` pins all three for every non-LS PROCOPT. Closing
+    compiler (`equivalence_ims.psb`) each refuse it, and `test_det_dli.py` pins all three for every non-LS PROCOPT. A load
+    PCB is no way to read either: its CALL reads answer AM (assumed, register I5) and every EXEC DLI command on it is
+    refused by name. Closing
     this needs an IBM-stated RSA layout or an oracle that returns real RSAs; until then it stays a stated boundary.
   - **GSAM ISRT's RSA, NOT MODELLED (#10046).** Note 9 speaks of retrieval only, but IBM APAR PK94661 ("INVALID RSA
     RETURNED ON GSAM ISRT DLI CALL", IMS V11, ibm.com/support/pages/apar/PK94661, read 2026-12-04) says an ISRT fills the
@@ -7904,6 +7906,10 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     segment.
   - An ENTRY 'DLITCBL' that does not name one area per PCB.
 - **Refused by both runtimes at run time** ("CBLTDLI: ... is not modelled"; exit 98 on the COBOL side):
+  - Any EXEC DLI command on a GSAM PCB (#10046): GU, GN, GNP, ISRT, REPL, DLET, with or without SEGMENT or SEGLENGTH.
+    The load-mode model is the CALL interface's; none is made up for the command interface, and we have read no IBM page
+    that states what a command on a GSAM PCB answers. Before, GU, GN, GNP, REPL and DLET answered AM, an ISRT without a
+    SEGMENT appended a record, and an ISRT's SEGMENT was taken for a record search argument. `test_det_dli.py` pins both runtimes; no burned program issues one.
   - Any DL/I call but the nine modelled ones (CHKP, XRST, ROLB, SYNC, LOG, STAT, GSCD, FLD, POS, INQY, PCB, TERM and
     the message calls).
   - OPEN or CLSE on a GSAM PCB (#10046). They are GSAM's own calls: "IMS opens the GSAM data set when the first call is

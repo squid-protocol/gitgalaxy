@@ -40359,11 +40359,11 @@
         "init_MY_globals@367": 5,
         "line_has_macro_def@467": 2,
         "macro_def@452": 2,
-        "macro_ref@441": 8,
+        "macro_ref@441": 9,
         "parse_arg@16": 0,
         "repository@536": 0,
         "set_EQ_from_line@409": 2,
-        "set_macro@518": 10,
+        "set_macro@518": 11,
         "yesno@35": 0
       },
       "perl/spamassassin/Message.pm": {

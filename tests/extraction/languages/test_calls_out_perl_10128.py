@@ -101,3 +101,54 @@ def test_the_pre_shield_keeps_length_and_line_breaks():
 @pytest.mark.parametrize("unit", ["m{", "m!", "s{a}", "/x ", "split /", "<<A\n", "q(", "\\/", "=a\n"])
 def test_unclosed_and_repeated_openers_stay_linear(unit):
     assert_scales_linearly(lambda n: _perl_calls_out_pre_shield(unit * n), 20_000, 80_000)
+
+
+# --- interpolation holes: `@{[ f() ]}` and `${\ f() }` are code inside a literal ---------------------------------
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        r'warn "a(1) @{[$self->held]} b(2)";',
+        r'warn "a(1) ${\ held()} b(2)";',
+        r"$s = qq{a(1) @{[ held() ]} b(2)};",
+        r"$s = qq(a(1) @{[ held() ]} b(2));",
+        r'$s = qq"a(1) @{[ held() ]} b(2)";',
+        r"$s = qx{a(1) @{[ held() ]} b(2)};",
+        r"$s = `a(1) @{[ held() ]} b(2)`;",
+        r"s/x/a(1) @{[ held() ]} b(2)/g;",
+        r"$x =~ m{@{[ held() ]}b(2)};",
+        "print <<EOT;\na(1) @{[ held() ]} b(2)\nEOT",
+        'print <<~"EOT";\n  a(1) @{[ held() ]} b(2)\n  EOT',
+        'warn "a(1)\n@{[ held() ]}\nb(2)";',
+        r'warn "\\@{[ held() ]}";',  # an escaped backslash, then a real hole
+    ],
+)
+def test_a_call_in_an_interpolation_hole_is_kept(body):
+    calls = _calls(body + "\nreal();")
+    assert {"held", "real"} <= calls
+    assert not {"a", "b", "EOT"} & calls
+
+
+def test_every_hole_of_a_string_is_read():
+    body = 'warn "@{[ one({ k => two() }) ]}:@{[ $o->three ]}-${\\ four()}";'
+    assert {"one", "two", "three", "four"} <= _calls(body)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        r"$s = '@{[ held() ]}';",
+        r"$s = q{@{[ held() ]}};",
+        r"@s = qw(@{[ held() ]});",
+        r"tr'@{[ held() ]}'x';",
+        r"$x =~ m'@{[ held() ]}';",
+        "print <<'EOT';\n@{[ held() ]}\nEOT",
+        r'warn "\@{[ held() ]}";',
+        r'warn "\${\ held() }";',
+        r'warn "@{[ held() ";',  # no closer: nothing is a hole
+        r'# warn "@{[ held() ]}";',
+    ],
+)
+def test_a_literal_that_does_not_interpolate_stays_text(body):
+    assert "held" not in _calls(body + "\nreal();")

@@ -1729,14 +1729,92 @@
       ]
     },
     "erlang/cowboy_http_server": {
+      "erlang/cowboy_http_server/cowboy.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_quicer.erl",
+        "fcall:erlang/ranch_socket_pool/ranch.erl"
+      ],
       "erlang/cowboy_http_server/cowboy_clear.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch.erl",
         "import:erlang/ranch_socket_pool/ranch_protocol.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_compress_h.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_http3.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_req.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_decompress_h.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_http3.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_req.erl"
       ],
       "erlang/cowboy_http_server/cowboy_handler.erl": [
         "import:erlang/cowboy_http_server/cowboy_middleware.erl"
       ],
+      "erlang/cowboy_http_server/cowboy_http3.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_children.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_quicer.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_req.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_loop.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_children.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_metrics_h.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_http3.erl",
+        "fcall:erlang/ranch_socket_pool/ranch.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_req.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_clock.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl"
+      ],
       "erlang/cowboy_http_server/cowboy_router.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_req.erl",
         "import:erlang/cowboy_http_server/cowboy_middleware.erl"
+      ]
+    },
+    "erlang/ranch_socket_pool": {
+      "erlang/ranch_socket_pool/ranch.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_children.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_loop.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_conns_sup.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch_acceptors_sup.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_conns_sup.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_app.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_embedded_sup.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_listener_sup.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_proxy_header.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_router.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_crc32c.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_server.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_loop.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_router.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_conns_sup.erl"
       ]
     },
     "fortran/wrf": {

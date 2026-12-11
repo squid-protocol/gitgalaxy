@@ -902,3 +902,10 @@ data as a comment; both are fixed in `prism.py` and pinned in `tests/test_string
 
 The positional comment stream (per-function comment hits) still has no multiline-literal cut for the languages that cut by literal mask;
 zig is covered there because its shield is per line.
+
+### fragile_debt on a multi-line string (#9640, 2026-12-11)
+
+`tests/test_string_mask_fragile_debt_multiline_9640.py` pins `fragile_debt` for a marker on its own line inside a string that spans lines
+(triple quote, backtick, plain quote, C raw string, Lua `[[ ]]`, SQL `'`): 35 string-masked languages, each probe counting 0 on the default engine and at least 1 under
+`unmasked_engine()`. No engine change was needed. Seven masked languages have no valid probe and are stated: acs and zscript declare their quotes one-line in
+`literal_shields.py`, css / haskell / pli / yacc have no string that spans a raw newline, and embedded_python counts 0 either way. A PostgreSQL `$$` body is not masked (it holds code with real comments).

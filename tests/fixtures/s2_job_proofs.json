@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "200cfd3b6",
+  "commit": "8bacadcfb",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -86,6 +86,29 @@
           "program": "DFSURGU0",
           "kind": "unpublished_output",
           "issue": "#10497"
+        }
+      },
+      "assumed_jobs": {
+        "PRTCATBL": {
+          "cases": [
+            "carddemo-job-prtcatbl"
+          ],
+          "register": "F4",
+          "issue": "#4890"
+        },
+        "TRANEXTR": {
+          "cases": [
+            "carddemo-job-tranextr"
+          ],
+          "register": "F7",
+          "issue": "#10497"
+        },
+        "TRANIDX": {
+          "cases": [
+            "carddemo-nightly"
+          ],
+          "register": "F4",
+          "issue": "#10496"
         }
       }
     }

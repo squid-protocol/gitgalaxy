@@ -92,6 +92,11 @@ def test_batch_files_and_sysout() -> None:
     assert [s["operand"] for s in _by_kind(eff, "sysout")] == ["'START OF EXECUTION'", "'ACCOUNT: ' ACCT-ID"]
 
 
+def test_a_name_containing_display_is_no_sysout() -> None:
+    src = "           PERFORM 1100-DISPLAY-ACCT-RECORD\n           PERFORM 9910-DISPLAY-IO-STATUS\n"
+    assert K.source_effects(src) == []
+
+
 def test_a_program_with_no_effects_has_empty_lists() -> None:
     assert K.source_effects("       PROCEDURE DIVISION.\n           GOBACK.\n") == []
     c = K.build_contract("Demo", "class Demo {}", "", "x.cbl")

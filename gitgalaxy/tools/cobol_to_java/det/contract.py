@@ -28,9 +28,11 @@ CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET
                     "QUEUE", "QNAME", "ITEM", "ABCODE", "CHANNEL", "CONTAINER", "MAP", "MAPSET", "RESP")  # fmt: skip
 
 _EXEC = re.compile(r"\bEXEC\s+(CICS|SQL)\b(.*?)\bEND-EXEC\b", re.I | re.S)
-_SELECT = re.compile(r"\bSELECT\s+(?:OPTIONAL\s+)?([A-Z0-9-]+)\s+ASSIGN\s+(?:TO\s+)?(\S+?)\s*(?:\.|\s)", re.I)
+_SELECT = re.compile(
+    r"(?<![A-Z0-9-])SELECT\s+(?:OPTIONAL\s+)?([A-Z0-9-]+)\s+ASSIGN\s+(?:TO\s+)?(\S+?)\s*(?:\.|\s)", re.I
+)
 _ORG = re.compile(r"\bORGANIZATION\s+(?:IS\s+)?([A-Z-]+)", re.I)
-_DISPLAY = re.compile(r"\bDISPLAY\b(.*)", re.I)
+_DISPLAY = re.compile(r"(?<![A-Z0-9-])DISPLAY(?![A-Z0-9-])(.*)", re.I)
 _HOST = re.compile(r":([A-Za-z][A-Za-z0-9-]*)")
 
 

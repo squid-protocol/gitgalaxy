@@ -920,6 +920,41 @@ CALLS_OUT_FSHARP = re.compile(
     re.M,
 )
 
+# #10702: OCaml applies a function by juxtaposition (`f x`, `M.f ~l:x`), through `|>` and through `@@`. A callee is a
+# lowercase value name behind an optional module path (a capitalised name is a constructor: `Some x`); group 1 is its
+# last segment, so detector.py treats it like CALLS_OUT_C_STYLE. A head is where an expression starts: the line, `=`,
+# `(`, `[`, `;`, `,`, `->`, `<-`, `@@`, or a keyword that opens one. Every repetition is bounded.
+_ML_KEYWORDS = (
+    "and|as|assert|begin|class|constraint|do|done|downto|else|end|exception|external|for|fun|function|functor|if"
+    "|in|include|inherit|initializer|lazy|let|match|method|module|mutable|new|nonrec|object|of|open|or|private|rec"
+    "|sig|struct|then|to|try|type|val|virtual|when|while|with|mod|land|lor|lxor|lsl|lsr|asr"
+)
+_ML_NAME = (
+    rf"(?!(?:{_ML_KEYWORDS})(?![{ID_CONTINUE}']))(?!_(?![{ID_CONTINUE}']))[{SMALL}][{ID_CONTINUE}']{{0,127}}"
+)
+_ML_QUAL = rf"(?:[{CAPITAL}][{ID_CONTINUE}']{{0,127}}\.){{0,8}}"
+_ML_END = rf"(?![{ID_CONTINUE}'.])"
+_ML_OP = r"!$%&*+\-./<=>?@^|~:"
+_ML_PIPE = rf"(?<![{_ML_OP}])\|>(?![{_ML_OP}])[ \t]*"
+_ML_HEAD = (
+    r"(?:(?:^|(?<=[(\[;,])|(?<=->)|(?<=<-)|(?<=@@)|(?<=(?<![<>!])=))[ \t]*"
+    r"|(?:(?<=\bin)|(?<=\bthen)|(?<=\belse)|(?<=\bbegin)|(?<=\bdo))[ \t]+)"
+)
+_ML_NOT_ARG = (
+    r"(?!(?:with|then|else|in|do|done|to|downto|and|or|of|as|mod|land|lor|lxor|lsl|lsr|asr|when|end|if|match|let"
+    r"|fun|function|try)(?![\w']))"
+)
+_ML_ARGUMENT = rf"""{_ML_NOT_ARG}(?:[{ID_CONTINUE}"'(~?`{{]|\[(?![@%])|!(?!=))"""
+# A type (`int list`) after `=` or `->` looks like an application.
+_ML_NOT_TYPE = rf"(?![{ID_CONTINUE}']+[ \t]+(?:list|option|array|ref|seq|lazy_t)(?![{ID_CONTINUE}'.]))"
+CALLS_OUT_OCAML = re.compile(
+    rf"(?=(?:{_ML_PIPE}|{_ML_HEAD})?{_ML_QUAL}({_ML_NAME}))"
+    rf"(?:{_ML_PIPE}{_ML_QUAL}{_ML_NAME}{_ML_END}"
+    rf"|{_ML_HEAD}{_ML_QUAL}{_ML_NOT_TYPE}{_ML_NAME}{_ML_END}[ \t]*@@(?![{_ML_OP}])"
+    rf"|{_ML_HEAD}{_ML_QUAL}{_ML_NOT_TYPE}{_ML_NAME}{_ML_END}[ \t]+(?={_ML_ARGUMENT}))",
+    re.M,
+)
+
 # The invocation patterns detector.py treats as the C-style family: group 1 is
 # the callee, the receiver chain before it is its qualifier (#3329), and a
 # capture on a nested `func_start` header is a declaration (#3360).
@@ -942,6 +977,7 @@ QUALIFIED_CALLS_OUT_PATTERNS = (
     CALLS_OUT_PYTHON,
     CALLS_OUT_LUA,
     CALLS_OUT_FSHARP,
+    CALLS_OUT_OCAML,
 )
 
 # Unsupported / AST-Required (Shell, Markup, Data, Config)

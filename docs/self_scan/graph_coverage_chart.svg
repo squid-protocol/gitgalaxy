@@ -196,16 +196,16 @@
 <text class="n" x="324" y="257">n=328 imports</text>
 <text class="n" x="324" y="269">repos 1 · files 361</text>
 </g>
-<g><title>crystal callee names: precision 88.7% of 1,052, recall 92.7% of 1,018 (raw 88.2% / 91.2%; 1 shapes without a verdict)</title>
+<g><title>crystal callee names: precision 88.9% of 1,073, recall 99.5% of 971 (raw 88.4% / 97.7%; 1 shapes without a verdict)</title>
 <text class="pr" x="426" y="256.5">Precision</text>
 <rect class="track" x="472" y="249" width="110" height="8" rx="2"/>
-<rect x="472" y="249" width="97.6" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="257">88.7%*</text>
+<rect x="472" y="249" width="97.8" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="257">88.9%*</text>
 <text class="pr" x="426" y="268.5">Recall</text>
 <rect class="track" x="472" y="261" width="110" height="8" rx="2"/>
-<rect x="472" y="261" width="102.0" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="269">92.7%</text>
-<text class="n" x="630" y="257">n=1,018 calls</text>
+<rect x="472" y="261" width="109.5" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="269">99.5%</text>
+<text class="n" x="630" y="257">n=971 calls</text>
 <text class="n" x="630" y="269">functions 393</text>
 </g>
 <text class="none" x="732" y="262.0">not measured</text>
@@ -1239,16 +1239,16 @@
 <text class="n" x="324" y="1243">n=281 imports</text>
 <text class="n" x="324" y="1255">repos 1 · files 106</text>
 </g>
-<g><title>ruby callee names: precision 99.9% of 1,263, recall 98.1% of 1,286 (raw 99.9% / 98.1%; 1 shapes without a verdict)</title>
+<g><title>ruby callee names: precision 99.9% of 1,266, recall 100.0% of 1,265 (raw 99.9% / 100.0%; 1 shapes without a verdict)</title>
 <text class="pr" x="426" y="1242.5">Precision</text>
 <rect class="track" x="472" y="1235" width="110" height="8" rx="2"/>
 <rect x="472" y="1235" width="109.9" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="587" y="1243">99.9%*</text>
 <text class="pr" x="426" y="1254.5">Recall</text>
 <rect class="track" x="472" y="1247" width="110" height="8" rx="2"/>
-<rect x="472" y="1247" width="107.9" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1255">98.1%</text>
-<text class="n" x="630" y="1243">n=1,286 calls</text>
+<rect x="472" y="1247" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="1255">100.0%</text>
+<text class="n" x="630" y="1243">n=1,265 calls</text>
 <text class="n" x="630" y="1255">functions 444</text>
 </g>
 <text class="none" x="732" y="1248.0">not measured</text>

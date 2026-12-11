@@ -1200,10 +1200,10 @@
       "perl/spamassassin/AsyncLoop.pm": "88 instances",
       "perl/spamassassin/HTML.pm": "149 instances",
       "perl/spamassassin/Makefile.PL": "55 instances",
-      "perl/spamassassin/Message.pm": "139 instances",
-      "perl/spamassassin/Parser.pm": "168 instances",
-      "perl/spamassassin/PerMsgStatus.pm": "298 instances",
-      "perl/spamassassin/SpamAssassin.pm": "132 instances"
+      "perl/spamassassin/Message.pm": "141 instances",
+      "perl/spamassassin/Parser.pm": "169 instances",
+      "perl/spamassassin/PerMsgStatus.pm": "299 instances",
+      "perl/spamassassin/SpamAssassin.pm": "134 instances"
     },
     "php/guzzle": {
       "php/guzzle/Client.php": "57 instances",

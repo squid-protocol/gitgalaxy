@@ -4790,7 +4790,7 @@
         "verification": 40.77
       },
       "file_count": 6,
-      "total_mass": 14926.76
+      "total_mass": 14928.76
     },
     "perl/mojo": {
       "avg_exposures": {
@@ -4809,17 +4809,17 @@
         "verification": 64.46
       },
       "file_count": 5,
-      "total_mass": 982.02
+      "total_mass": 982.22
     },
     "perl/spamassassin": {
       "avg_exposures": {
         "api_exposure": 9.46,
         "churn": 0.0,
-        "cognitive_load": 53.97,
+        "cognitive_load": 54.08,
         "concurrency": 0.0,
         "dead_code": 3.2,
         "documentation": 70.96,
-        "safety_score": 65.71,
+        "safety_score": 65.79,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -4828,7 +4828,7 @@
         "verification": 80.0
       },
       "file_count": 8,
-      "total_mass": 9338.74
+      "total_mass": 9445.74
     },
     "php": {
       "avg_exposures": {

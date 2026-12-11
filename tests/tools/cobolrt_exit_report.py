@@ -300,35 +300,55 @@ def _analyze_program(
     program: str | None,
     source_text: str,
     source_name: str,
+    site_counts: dict[str, dict[str, int]] | None = None,
 ) -> dict[str, Any]:
+    """`site_counts` (#10821, RuleTelemetry's per-call-site dump, {"File.java:line": {rule: hits}}): judge each call
+    by the hits at that call. Without it, by the program's hits (a rule that fired anywhere counts everywhere).
+
+    With `site_counts` a call is safe only on evidence: none of its rules fired anywhere in the program, or it ran
+    (RuleTelemetry.RAN, or any hit at it) and none fired at it. A call with no record of running whose rule fired
+    elsewhere is `unobserved`: neither safe nor kept, the proven inputs never reached it."""
     sites = scan_source_sites(source_text, source_name=source_name)
+    file_name = Path(source_name).name
     kinds = field_kinds(source_text)
     total_obs = sum(int(v) for v in counts.values() if int(v) > 0)
     suggestions: list[dict[str, Any]] = []
     kept: list[dict[str, Any]] = []
+    unobserved: list[dict[str, Any]] = []
     for site in sites:
         rules, not_applicable = applicable_rules(site, kinds)
-        rule_counts = {r: int(counts.get(r, 0)) for r in rules}
+        at = site_counts.get(f"{file_name}:{site['line']}", {}) if site_counts is not None else counts
+        rule_counts = {r: int(at.get(r, 0)) for r in rules}
         fired = {r: c for r, c in rule_counts.items() if c > 0}
+        ran = site_counts is None or any(int(v) > 0 for v in at.values())
+        fired_elsewhere = sorted(r for r in rules if int(counts.get(r, 0)) > 0)
         entry = {
             **site,
             "evidence": {
                 "rule_counts": rule_counts,
                 **({"not_applicable": not_applicable} if not_applicable else {}),
+                "granularity": "site" if site_counts is not None else "program",
                 "total_telemetry_hits": total_obs,
                 "summary": (
-                    f"0 quirk hits across {', '.join(rules) or 'no applicable rule'} ({total_obs} total telemetry hits)"
+                    f"0 quirk hits {'at this call' if site_counts is not None else 'in the program'} across "
+                    f"{', '.join(rules) or 'no applicable rule'} ({total_obs} total telemetry hits)"
                     if not fired
                     else "fired: " + ", ".join(f"{r}={c}" for r, c in sorted(fired.items()))
                 ),
             },
         }
-        if not fired:
-            entry["status"] = "safe_to_simplify"
-            suggestions.append(entry)
-        else:
+        if fired:
             entry["status"] = "keep_runtime"
             kept.append(entry)
+        elif not ran and fired_elsewhere:
+            entry["status"] = "unobserved"
+            entry["evidence"]["summary"] = (
+                f"no record this call ran on the proven inputs; {', '.join(fired_elsewhere)} fired elsewhere in the program"
+            )
+            unobserved.append(entry)
+        else:
+            entry["status"] = "safe_to_simplify"
+            suggestions.append(entry)
 
     return {
         "name": program or Path(source_name).stem,
@@ -338,6 +358,7 @@ def _analyze_program(
         "keep_sites": len(kept),
         "suggestions": suggestions,
         "kept": kept,
+        **({"unobserved_sites": len(unobserved), "unobserved": unobserved} if site_counts is not None else {}),
     }
 
 
@@ -348,6 +369,7 @@ def build_report(
     program: str | None = None,
     source_path: Path | None = None,
     source_text: str | None = None,
+    site_counts: dict[str, dict[str, int]] | None = None,
 ) -> dict[str, Any]:
     cat = catalogue if catalogue is not None else load_catalogue()
     rules_by_id = {r["id"]: r for r in cat.get("rules", [])}
@@ -433,6 +455,7 @@ def build_report(
             program=program,
             source_text=source_text,
             source_name=source_name,
+            site_counts=site_counts,
         )
 
     return report
@@ -492,7 +515,9 @@ def render_markdown(report: dict[str, Any]) -> str:
             f"- **Source:** `{prog['source']}`",
             (
                 f"- **Scanned `cobolrt` call sites:** {prog['total_sites']} "
-                f"({prog['safe_sites']} safe to simplify, {prog['keep_sites']} keep `cobolrt`)"
+                f"({prog['safe_sites']} safe to simplify, {prog['keep_sites']} keep `cobolrt`"
+                + (f", {prog['unobserved_sites']} unobserved" if "unobserved_sites" in prog else "")
+                + ")"
             ),
             "",
             "### Suggested Simplifications",
@@ -525,6 +550,11 @@ def render_markdown(report: dict[str, Any]) -> str:
                 lines.append(f"| {k['line']} | `{k['method']}` | `{k['category']}` | {k['evidence']['summary']} |")
         else:
             lines.append("- None.")
+        if prog.get("unobserved"):  # #10821: a sites run, and these calls never ran on the proven inputs
+            lines += ["", "### Call Sites Not Observed (no verdict: the proven inputs never ran them)", "",
+                      "| Line | Method | Category | Evidence |", "|---:|---|---|---|"]  # fmt: skip
+            for k in prog["unobserved"]:
+                lines.append(f"| {k['line']} | `{k['method']}` | `{k['category']}` | {k['evidence']['summary']} |")
 
     lines.append("")
     return "\n".join(lines)
@@ -541,12 +571,19 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Optional translated *Service.java for per-program call-site suggestions",
     )
+    ap.add_argument(
+        "--sites",
+        type=Path,
+        default=None,
+        help="#10821: per-call-site telemetry (runtime_rule_sites.json); judge each call by its own hits",
+    )
     ap.add_argument("--program", type=str, default=None, help="Optional COBOL program name (defaults to --source stem)")
     ap.add_argument("--format", choices=("json", "md"), default="md")
     ap.add_argument("--output", type=Path, default=None, help="Optional output file path (defaults to stdout)")
     args = ap.parse_args(argv)
     counts = json.loads(args.telemetry_json.read_text(encoding="utf-8"))
-    report = build_report(counts, program=args.program, source_path=args.source)
+    site_counts = json.loads(args.sites.read_text(encoding="utf-8")) if args.sites is not None else None
+    report = build_report(counts, program=args.program, source_path=args.source, site_counts=site_counts)
     rendered = json.dumps(report, indent=2) + "\n" if args.format == "json" else render_markdown(report)
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)

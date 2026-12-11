@@ -13710,7 +13710,7 @@
       "ruby/rails/blob.rb": "8868c2cdbcf3",
       "ruby/rails/generator.rb": "c36ab8965d41",
       "ruby/rails/metal.rb": "598b30067d88",
-      "ruby/rails/routing.rb": "fb8541781487",
+      "ruby/rails/routing.rb": "1ef9aa266e02",
       "ruby/rails_http_token_auth/http_token_authentication_test.rb": "43ed96f3a292",
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": "6082f4519f7d",
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": "cd885a557bf7",
@@ -14036,7 +14036,7 @@
       "Directory Groups": 447,
       "Functions": 66908,
       "Inbound Dependencies": 972,
-      "Outbound Dependencies": 13907
+      "Outbound Dependencies": 13912
     }
   }
 }

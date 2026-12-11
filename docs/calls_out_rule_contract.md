@@ -298,7 +298,7 @@ of the loop). Its `check_calls_out_truth` tool compares that oracle with the fol
 | family | pattern | languages |
 |---|---|---|
 | C-style | `CALLS_OUT_C_STYLE` `\b(name)\s*\(` | the C-family languages, from ada to zig |
-| Ruby | `CALLS_OUT_RUBY`: `obj.name`, `name(`, `name?`/`name!`, a statement-opening command (`puts x`), a bare name given a block (`run do`, `wrap {}`, #3641; `{` also after a command word or a comma, `puts wrap {}`, #10123); never any other bare word (#3377) | ruby |
+| Ruby | `CALLS_OUT_RUBY`: `obj.name`, `name(`, `name?`/`name!`, a statement-opening command (`puts x`), a command with an argument opening a statement inside a line (`x = f y`, `a; f y`, `{ |p| f p }`, `then f y`; the argument starts with a name, number, quote, `@`, `$` or `:sym`, not `%` or `[`, #10128), a bare name given a block (`run do`, `wrap {}`, #3641; `{` also after a command word or a comma, `puts wrap {}`, #10123); never any other bare word (#3377). `raise` is an error exit and is not recorded (Crystal too) | ruby |
 | F# | `CALLS_OUT_FSHARP`: `name(`, the operand of a pipe, a function with an argument after a bang keyword, plain application (#10126) | fsharp |
 | CALL verb | `CALLS_OUT_CALL_VERB` | assembly, fortran, pli, rexx, db2_sql |
 | command position | `CALLS_OUT_COMMAND_POSITION` + a keyword `_calls_out_ignore` | tcl, powershell, livecode |

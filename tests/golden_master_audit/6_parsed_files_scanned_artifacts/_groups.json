@@ -11699,26 +11699,27 @@
     "ruby/homebrew_ruby": {
       "Average Risk Exposures": {
         "API Exposure": "0.18%",
-        "Cognitive Load Exposure": "10.3%",
+        "Cognitive Load Exposure": "11.7%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "7.28%",
-        "Documentation Exposure": "28.72%",
-        "Error & Exception Exposure": "31.69%",
+        "Documentation Exposure": "29.36%",
+        "Error & Exception Exposure": "31.55%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "46.15%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "30.35%",
-        "Tech Debt Exposure": "37.66%",
-        "Testing Exposure": "1.48%",
+        "State Flux Exposure": "30.77%",
+        "Tech Debt Exposure": "35.56%",
+        "Testing Exposure": "7.44%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 239.58,
+      "Directory Group Magnitude": 276.38,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "7.7%",
         "file_cluster_10": "38.5%",
         "file_cluster_11": "23.1%",
-        "file_cluster_15": "23.1%",
-        "file_cluster_2": "7.7%"
+        "file_cluster_15": "15.4%",
+        "file_cluster_2": "7.7%",
+        "file_cluster_8": "7.7%"
       },
       "File Count": 13,
       "Files": [
@@ -11740,20 +11741,20 @@
     "ruby/rails": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "35.55%",
+        "Cognitive Load Exposure": "35.56%",
         "Commented Logic Exposure": "6.49%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "39.52%",
-        "Error & Exception Exposure": "47.93%",
+        "Error & Exception Exposure": "47.96%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "43.75%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "66.59%",
-        "Tech Debt Exposure": "42.73%",
+        "Tech Debt Exposure": "42.74%",
         "Testing Exposure": "40.9%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 730.2,
+      "Directory Group Magnitude": 730.16,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "12.5%",
         "file_cluster_10": "25.0%",
@@ -12447,20 +12448,20 @@
     "shell/brew": {
       "Average Risk Exposures": {
         "API Exposure": "4.57%",
-        "Cognitive Load Exposure": "34.59%",
+        "Cognitive Load Exposure": "34.8%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "75.51%",
-        "Error & Exception Exposure": "34.77%",
+        "Error & Exception Exposure": "34.69%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "44.44%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "55.53%",
-        "Tech Debt Exposure": "19.89%",
+        "Tech Debt Exposure": "21.05%",
         "Testing Exposure": "28.02%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1912.98,
+      "Directory Group Magnitude": 1906.72,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "11.1%",
         "file_cluster_12": "11.1%",

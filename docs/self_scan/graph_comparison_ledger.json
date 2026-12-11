@@ -25474,47 +25474,47 @@
       "investigated_at": "2026-10-24T08:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
-      "last_seen_count": 45,
+      "last_reconciled_at": "2026-12-11T10:57:40Z",
+      "last_seen_count": 24,
       "last_seen_examples": [
         {
-          "file_path": "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb",
-          "name": "audit_formula -> str_content",
+          "file_path": "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb",
+          "name": "load_native_extensions -> raise",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 98
+            "tree_sitter": 31
           }
         },
         {
-          "file_path": "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb",
-          "name": "audit_formula -> find_node_method_by_name",
+          "file_path": "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb",
+          "name": "load_native_extensions -> try_load_c_extension",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 40
+            "tree_sitter": 23
           }
         },
         {
-          "file_path": "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb",
-          "name": "audit_formula -> str_type?",
+          "file_path": "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb",
+          "name": "try_load_c_extension -> raise",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 95
+            "tree_sitter": 66
           }
         },
         {
-          "file_path": "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb",
-          "name": "audit_formula -> first_argument",
+          "file_path": "ruby/rails/base.rb",
+          "name": "process -> raise",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 95
+            "tree_sitter": 150
           }
         },
         {
-          "file_path": "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb",
-          "name": "audit_formula -> find_instance_method_call",
+          "file_path": "ruby/rails/blob.rb",
+          "name": "compose -> raise",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 51
+            "tree_sitter": 151
           }
         }
       ],
@@ -25522,7 +25522,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "GitGalaxy missed them. The recorded examples (rails base.rb :26, :150, :197) are receiver method calls with no parentheses: `controller.class.action_methods`, `self.class.config.inheritable_copy`, `self.class.name`, and `raise ActionNotFound.new(..)`. A paren-less method call with a receiver is a call; `class` after a dot is a method, not the keyword, and `raise` is Kernel#raise, a built-in (decision 1). The engine needs a paren."
+      "verdict": "GitGalaxy missed them. Cause corrected 2026-12-11 (#10128): the engine does not need a paren. Most of these were lost because prism read a quote inside a regex, %-literal, `?'` or `$'` as the start of a multi-line string, which cut later `#{..}` lines and shifted unit spans. What is left: `raise` (21 of 24), which Ruby's `_calls_out_ignore` drops on purpose (an error exit), and three single misses: `try_load_c_extension p`, `formula_to_hash formula` (command call with a bare argument) and `$1.to_sym` on a line that also reads $-backtick."
     },
     "ruby/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -25538,7 +25538,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-11T10:57:40Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -25560,7 +25560,7 @@
       ],
       "metric": "engine-attributes-to-another-function",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed it. Every listed call is real and in the named method, mostly inside `#{..}` string interpolation (`.join`, `.chomp`, `.url`, `java_home_shell`, `safe_filename`), also `&.include?`, `.match?` and the paren-less `ohai`; the engine has the name in other units only."
     },
@@ -25576,7 +25576,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ruby",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-11T10:57:40Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -25606,7 +25606,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-11T10:57:40Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -25628,7 +25628,7 @@
       ],
       "metric": "outside-ts-function",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong: generator.rb -- `correct`/`unescape`/`first` are called in check_fragment_identifiers but listed on the preceding extract_anchors; its span runs past its `end` (regex literal with an unbalanced quote). Engine defect #3646."
     },
@@ -35011,10 +35011,8 @@
         "fn:engine-attributes-to-another-function": 3
       },
       "ruby": {
-        "fn:bare-name-call": 45,
-        "fn:engine-attributes-to-another-function": 2,
-        "fp:not-a-call-in-ts": 1,
-        "fp:outside-ts-function": 2
+        "fn:bare-name-call": 24,
+        "fp:not-a-call-in-ts": 1
       },
       "rust": {
         "fp:nested-named-function": 3,

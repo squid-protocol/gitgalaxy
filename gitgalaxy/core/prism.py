@@ -744,7 +744,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
                 lit_mask is not None
                 and carry_quote is None
                 and line
-                and self._mask_decides_line(lit_mask, line_off, line)
+                and self._mask_decides_line(lit_mask, line_off, line, quotes_in_literals=lang_id == "ruby")
             ):
                 cut = self._mask_comment_cut(lit_mask, line_off, line)
                 out.append(line[cut:] if cut >= 0 else "")
@@ -1691,7 +1691,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
                 lit_mask is not None
                 and carry_quote is None
                 and line
-                and self._mask_decides_line(lit_mask, line_off, line)
+                and self._mask_decides_line(lit_mask, line_off, line, quotes_in_literals=lang_id == "ruby")
             ):
                 # The mask decides the whole line (an unquoted heredoc body has `${x}` interpolation spans
                 # classed as code, so the literal is not a clean prefix): the first comment-class character
@@ -1751,10 +1751,20 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
         return "\n".join(code), "\n".join(comments)
 
     @staticmethod
-    def _mask_decides_line(lit_mask: bytearray, line_off: int, line: str) -> bool:
-        """True when the literal mask must cut this line: it starts inside a literal, or a literal on the line holds a `#` the legacy per-line search would read as a comment (`%w[a # TODO]`, `~s(a # TODO)`, #9640)."""
+    def _mask_decides_line(lit_mask: bytearray, line_off: int, line: str, quotes_in_literals: bool = False) -> bool:
+        """True when the literal mask must cut this line: it starts inside a literal, or a literal on the line holds a `#` the legacy per-line search would read as a comment (`%w[a # TODO]`, `~s(a # TODO)`, #9640).
+        With `quotes_in_literals` (Ruby, #10128) also when a quote is no string delimiter: inside a regex, %-literal, `?'` or another string, or the `$'` global. The per-line quote reading would open a false string there and cut a later `#` inside a real one."""
         span = lit_mask[line_off : line_off + len(line)]
         if span[0] in _IN_LITERAL:
+            return True
+        if quotes_in_literals and any(
+            c in "\"'`"
+            and (
+                span[i] == literal_shields.MASK_STRING
+                or (span[i] == literal_shields.MASK_CODE and line[i - 1 : i] == "$")
+            )
+            for i, c in enumerate(line)
+        ):
             return True
         if "#" not in line:
             return False

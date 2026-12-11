@@ -48323,6 +48323,7 @@
         "overridable_java_home_env@80": 0
       },
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": {
+        "audit_formula@135": 0,
         "audit_formula@14": 0,
         "path_starts_with?@172": 1,
         "path_starts_with_bin?@178": 0

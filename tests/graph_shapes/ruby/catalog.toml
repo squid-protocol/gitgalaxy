@@ -2911,3 +2911,54 @@ expect = []
 [case.files]
 "app.rb" = "module Shop\n  extend ActiveSupport::Autoload\nend\nmodule Other\n  autoload :Cart\nend\n"
 "lib/other/cart.rb" = "class Cart\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-206"
+kind = "call"
+title = "keyword-named member calls"
+shape = "call:local+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> gate.rb:try", "app.rb:main -> gate.rb:include"]
+[case.files]
+"app.rb" = """
+require_relative "gate"
+
+def main(g)
+  g.try(1)
+  g&.include(2)
+end
+"""
+"gate.rb" = """
+class Gate
+  def try(x)
+    x
+  end
+
+  def include(x)
+    x
+  end
+end
+"""
+
+[[case]]
+id = "CALL-RB-207"
+kind = "call"
+title = "a bare keyword beside a method of the same name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = """
+require_relative "gate"
+
+def main(x)
+  raise(x) if x
+end
+"""
+"gate.rb" = """
+class Gate
+  def raise(x)
+    x
+  end
+end
+"""

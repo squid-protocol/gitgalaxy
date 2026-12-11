@@ -610938,18 +610938,32 @@
       ],
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": [
         {
-          "Control Flow Branches": 10,
-          "Control Flow Ratio": "50.0%",
+          "Control Flow Branches": 25,
+          "Control Flow Ratio": "80.6%",
+          "End Line": 125,
+          "Function Name": "audit_formula",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 112,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 14,
+          "Structural Impact": 42.4
+        },
+        {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "57.1%",
           "End Line": 167,
           "Function Name": "audit_formula",
           "Has Header Comment": 0,
           "Input Parameters": 1,
           "Is Documented": 0,
           "Is Public": 0,
-          "Lines of Code (LOC)": 154,
+          "Lines of Code (LOC)": 33,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 14,
-          "Structural Impact": 23.3
+          "Start Line": 135,
+          "Structural Impact": 8.7
         },
         {
           "Control Flow Branches": 1,

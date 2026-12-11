@@ -1,74 +1,53 @@
 name: Evidence Refresh
 
-# #4048: re-prove every evidence record that has gone stale, and open a PR with the refreshed records.
+# #4048: re-prove every evidence record that has gone stale, and open a PR when a claim changes.
+#
+# #8033: A PR OPENS ONLY WHEN A CLAIM CHANGES, NEVER FOR A FINGERPRINT-ONLY RUN. "Claims on main, receipts on
+# `generated`": a re-run that moves only input fingerprints and times writes nothing on main. It writes a RECEIPT, which
+# publish-report puts on the `generated` branch and readers fetch (docs/language_status/evidence_records.md):
+#   tests/equivalence/evidence_receipts.json      evidence records
+#   tests/equivalence/det_sweep_receipts.json     det-sweep coverage ledger (one file per case, det_sweep_coverage/: #4789)
+#   tests/equivalence/det_mutation_receipts.json  det mutation ledgers
+# What a receipt cannot hold (a moved claim, or a moved case, corpus or port) is written to
+# the record or ledger, and goes in the bot PR from auto/evidence-refresh-full onto main. No such change, no PR.
 #
 # The staleness policy (owner decision, #4048 Q1): a change to a port, its case, its corpus pin or its declared
 # differences fails the PR that makes it (tests/cobol_mainframe/test_evidence.py), so that PR re-proves the record.
 # A change to the harness, the oracle or the generator stales EVERY record at once; the record then shows as stale
 # (never as proven), and this job re-proves it: `evidence.py refresh --stale` runs each stale record's proof on the
-# committed port and case, writes the new proof (proven or not); its page is published from main by evidence-pages.yml (#4825).
+# committed port and case. A record's page is published from main by evidence-pages.yml (#4825).
 #
-# #4703: the rendered evidence report (docs/language_status/evidence_report/) is derived output. It is regenerated HERE, on
-# main, and not in feature PRs (which would conflict on the same generated files); per-PR CI only prints the level deltas
-# (smoke-test.yml, advisory) and the release gate (publish.yml, release_evidence_gate.py) requires a refresh of this job
-# merged at most 7 days before the tag.
-# This job runs on every push to main, nightly, and on demand. It always works from the CURRENT main, and its
-# concurrency group lets a running refresh finish and keeps only the newest push queued behind it (a refresh takes
-# ~1 h; cancelling on every push starved it on busy merge days, so no refresh ever completed). When nothing changed it opens no PR. Otherwise it
-# opens (or updates) the bot PR from auto/evidence-refresh onto main and enables squash auto-merge on it. The report
-# files stay content-deterministic (so --check compares content), so the commit it was refreshed at ("as of commit
-# <sha>") is stamped on the bot's commit and PR, not inside the files.
+# WHEN: nightly and on demand only (`on:` below, #4825); no push runs it. It always works from the CURRENT main, and a
+# dispatch stands down while the open bot PR's checks are still running, unless `force` is set (#6693).
 #
-# #4963: the rendered report is no longer in that PR: it is published to the `generated` branch (publish-report job).
+# #4703 / #4963: the rendered evidence report (docs/language_status/evidence_report/) is derived output. It is regenerated
+# HERE and published to the `generated` branch, never committed; per-PR CI only prints the level deltas (smoke-test.yml,
+# advisory) and the release gate (publish.yml, release_evidence_gate.py) requires a refresh of this job merged, or stamped
+# in the receipts when it had nothing for main, at most 7 days before the tag. The CICS spec status page (#4789) is
+# published by generated-docs.yml (#5057).
 #
-# Earlier bot PRs failed twice: #4640 was opened against a feature branch (the base is now pinned to main) and #4649
-# went dirty while parallel PRs kept conflicting on the report (those PRs no longer commit it).
-#
-# #4789: the same for the CICS spec status page (docs/language_status/cics_spec_status.md), never in a PR; since #5057
-# generated-docs.yml renders and publishes it after every merge (this job no longer touches it).
-# #8033: a harness / oracle change that moves no number no longer rewrites the coverage ledger here: those entries get a
-# RECEIPT (tests/equivalence/det_sweep_receipts.json, published to the `generated` branch by publish-report; readers
-# fetch it), so the bot PR carries only entries whose claim or case / corpus changed.
-# The det mutation ledgers do the same (tests/equivalence/det_mutation_receipts.json): a re-run that moves no count,
-# verdict or survivor, and no case / corpus / survivors file, writes a receipt per shard; the refresh job merges them.
-# The det-sweep coverage ledger is one file per case (tests/equivalence/det_sweep_coverage/<CASE>.json), so a case PR and
-# this bot (or two case PRs) touch only the files of the cases they swept.
-#
-# Auto-merge happens only when every proof step succeeded. A run where a proof or the sweep failed still opens the PR,
-# but leaves it for a person (and the job fails). Approvals are never touched (only `evidence.py approve`, run by a
-# person at a terminal, writes one).
+# Auto-merge (squash) happens only when every proof step succeeded. A run where a proof or the sweep failed still opens the
+# PR if there is a change, but leaves it for a person (and the job fails). Approvals are never touched (only
+# `evidence.py approve`, run by a person at a terminal, writes one).
 #
 # #4733: the Db2 cases (most of GenApp, several CBSA programs) need IBM's Db2 container, so they run in their own job,
-# `db2`: the Db2 half of the det sweep (`proof_sweep.py --det-only --db2-only`, for the coverage ledger) and the re-proof of
-# the stale Db2 evidence records, on one runner with the Db2 image pinned by digest (tests/tools/equivalence_db2.py IMAGE,
-# docs/language_status/oracle_assumptions.md). The job uploads its sweep.json and the records it wrote; `refresh` (which
-# `needs: db2`) merges them in before it rewrites the ledger (det_coverage_ledger.py update takes both sweeps), re-renders the
-# pages and builds the reports, so one bot PR carries the whole sweep. CADENCE: the Db2 job runs on the NIGHTLY schedule and
-# on a manual dispatch with db2 = true (the default), not on every push to main: it adds its own time (image pull, Db2 start,
-# the sweep, the records: see the job's summary for the measured time) ahead of the ~1 h refresh, and merge-heavy days push
-# many times. A push-triggered refresh skips the job, leaves the Db2 half of the ledger and the Db2 records as the last
-# nightly wrote them, and the report shows them as stale, not as zero, once their inputs move (#4730). The non-Db2 path is
-# the same on every trigger. A Db2 job that fails (no Db2, a lost proof) does not stop the non-Db2 refresh, but the run
-# fails and the bot PR is left for a person, as for any failed proof.
+# `db2`: the Db2 half of the det sweep (`proof_sweep.py --det-only --db2-only`) and the re-proof of the stale Db2 evidence
+# records, with the Db2 image pinned by digest (tests/tools/equivalence_db2.py IMAGE,
+# docs/language_status/oracle_assumptions.md). `refresh` (which `needs: db2`) merges its sweep and records before it
+# rewrites the ledger and builds the reports, so one bot PR carries the whole sweep. It runs nightly and on a dispatch with
+# db2 = true (the default). A Db2 job that fails (no Db2, a lost proof) does not stop the non-Db2 refresh, but the run
+# fails and the bot PR is left for a person.
 #
-# #4743: two LANES. GitHub keeps ONE pending run per concurrency group and a newer run cancels the older pending one even with
-# cancel-in-progress: false, so with one group every queued nightly / dispatched Db2 run was cancelled by the next push's run
-# (runs 37874905643 by #4742's). Now: the PUSH lane (event push) and the FULL lane (schedule, workflow_dispatch) have their own
-# concurrency groups (a push run can no longer replace a full run), their own bot branches (auto/evidence-refresh and
-# auto/evidence-refresh-full: neither force-pushes over the other's PR) and a hand-over in the `lane` job so the two never have
-# PRs open together, which would conflict on the rendered report:
-#   - a full run closes the open push-lane bot PR before it starts (the full run re-proves everything the push run does, plus Db2);
-#   - a push run does nothing at all while a full run is queued or running, and re-checks just before it opens its PR (a push
-#     run already under way when the full run started). The full PR's merge is itself a push to main, so the push lane then
-#     refreshes whatever moved meanwhile. Nothing is lost: both lanes always work from the CURRENT main, and
-#     det_coverage_ledger.py update rewrites only the cases a sweep proved (a push run leaves the Db2 entries as main has them).
+# The "Push lane" steps and the `github.event_name == 'push'` conditions (`concurrency` too) are left from the push lane
+# #4825 removed (#4743); no push event reaches them.
+#
 # #4744: SPEED. Measured on completed push-lane refreshes (runs 37859714260, 37866635888), one 4-vCPU runner, sequential: det
 # sweep 2111-2753 s, stale-record re-proofs 2002-2579 s, ~1 min checkout + report. Now the proofs run in parallel jobs and a
 # short `refresh` job merges them: `sweep` (planned shards of proof_sweep.py --shard, --no-ratchet), `records` (planned shards of
-# evidence.py refresh --stale --shard) and, on the full lane, `db2`, all of the ONE commit the `lane` job pinned. `refresh`
+# evidence.py refresh --stale --shard) and `db2`, all of the ONE commit the `lane` job pinned. `refresh`
 # downloads their outputs, puts the records in place, re-renders the pages, applies the det_sweep_baseline ratchet to the
 # MERGED sweep (proof_sweep.py --aggregate: a case with no result, i.e. a shard that died, fails it), rewrites the ledger from
-# it, rebuilds the reports and opens the PR. Nothing is weakened: the same proofs, the same ratchet, the same failure and
+# it, rebuilds the reports and opens the PR when there is a change. Nothing is weakened: the same proofs, the same ratchet, the same failure and
 # auto-merge rules (a failed proof, a failed or missing shard, a failed Db2 job: the PR is opened, never auto-merged, the run
 # fails). Expected wall time: ~5 min setup + the slowest shard (~11 min sweep, ~7-10 min records) + ~8 min `refresh`
 # (setup, merge, report, PR): ~25 min instead of 75-100.
@@ -1731,11 +1710,13 @@ jobs:
             Refreshed as of commit ${{ steps.asof.outputs.sha }} (main at the time of the run).
 
             Automated re-proof of the evidence records (#4048) that a harness, oracle or generator change made stale.
-            Each record's proof was run again on the committed port and case; the records and
-            the records are rewritten from those runs (their pages are published from main to the `generated` branch by evidence-pages.yml, #4825). A proof that now fails is recorded as
-            not proven. The evidence reports (docs/language_status/evidence_report/) are re-rendered from them (#4703) and published to the `generated` branch, not committed (#4963),
-            the det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/, one file per case: #4789) from the
-            sweep. The CICS spec status page is published to the `generated` branch by generated-docs.yml (#5057).
+            This PR carries changed claims only: a re-run that moved only fingerprints is a receipt on the `generated`
+            branch, not a change here (#8033). A proof that now fails is recorded as not proven. Record pages are
+            published from main by evidence-pages.yml (#4825). The evidence reports (docs/language_status/evidence_report/)
+            are re-rendered (#4703) and published to the `generated` branch, not committed (#4963). The det-sweep coverage
+            ledger (tests/equivalence/det_sweep_coverage/, one file per case: #4789) and the det mutation ledgers
+            (tests/equivalence/det_mutation/) come from the same run. The CICS spec status page is published by
+            generated-docs.yml (#5057).
             Approvals are never written by this job. Auto-merge (squash) is enabled when every proof succeeded.
           branch: auto/evidence-refresh${{ github.event_name != 'push' && '-full' || '' }}  # a lane's own branch (#4743)
           delete-branch: true

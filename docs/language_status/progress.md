@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `a78f0b256` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `cc7d77e2c` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -57,6 +57,8 @@ wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate
 | `zecs` | 10 | 7 | 3 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | not measured | not measured |
 
 Operating jobs no job case can prove, because a step runs an excluded program or one whose output layout is unpublished (still counted in the bar): `aws-mainframe-modernization-carddemo` CBEXPORT (`cbexport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` CBIMPORT (`cbimport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` DBPAUTP0 (`DFSURGU0`: IBM publishes no layout for its output, #10497).
+
+Operating jobs with a job case that runs only on an assumption (no S2 credit, still counted in the bar): `aws-mainframe-modernization-carddemo` PRTCATBL (register F4, #4890); `aws-mainframe-modernization-carddemo` TRANEXTR (register F7, #10497); `aws-mainframe-modernization-carddemo` TRANIDX (register F4, #10496).
 
 
 Code we had never seen when we met it, never in the denominator above. L1 is measured from first contact; L2
@@ -155,7 +157,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-11T01:47:46Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-11T02:20:36Z.
 
 - `scope:core`: 12 open, 280 closed.
 - Milestone 28: 0 open, 51 closed.

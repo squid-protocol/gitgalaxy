@@ -1,5 +1,5 @@
 {
- "commit": "a78f0b256",
+ "commit": "cc7d77e2c",
  "components": {
   "capabilities": {
    "groups": [
@@ -1126,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-11T01:47:46Z",
+  "as_of": "2026-12-11T02:20:36Z",
   "core": {
    "closed": 280,
    "open": 12,
@@ -1582,6 +1582,29 @@
     },
     "stale": 0,
     "system": {
+     "assumed": {
+      "PRTCATBL": {
+       "cases": [
+        "carddemo-job-prtcatbl"
+       ],
+       "issue": "#4890",
+       "register": "F4"
+      },
+      "TRANEXTR": {
+       "cases": [
+        "carddemo-job-tranextr"
+       ],
+       "issue": "#10497",
+       "register": "F7"
+      },
+      "TRANIDX": {
+       "cases": [
+        "carddemo-nightly"
+       ],
+       "issue": "#10496",
+       "register": "F4"
+      }
+     },
      "chain_proven": [
       "ACCTFILE",
       "CARDFILE",

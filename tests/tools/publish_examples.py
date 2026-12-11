@@ -248,6 +248,17 @@ def build_reports_package(slug: str, corpus: Path, dest: Path, langs: tuple[str,
 
 
 # ---- equivalence ---------------------------------------------------------------------
+def sysout_cell(report: dict[str, Any]) -> str:
+    """The SYSOUT column of an equivalence README: a batch program with no output files is proven on its SYSOUT
+    alone, and "0 / 0 records" would hide that."""
+    if report.get("java_failed"):
+        return "the Java side did not build or run"
+    so = report.get("sysout") or {}
+    if not so.get("compared"):
+        return "-"
+    return f"{so.get('equal', 0)} / {so.get('lines', 0)}"
+
+
 def build_equivalence(out: Path, work: Path, finished: Path | None) -> list[dict[str, Any]]:
     import equivalence as eq
 
@@ -267,8 +278,16 @@ def build_equivalence(out: Path, work: Path, finished: Path | None) -> list[dict
             if not finished:
                 cmd = [sys.executable, str(Path(eq.__file__)), "run", name, "--keep", str(run_dir)]
                 subprocess.run(cmd + (["--generated-only"] if mode == "generated" else []), check=False)  # noqa: S603
-            shutil.copy(run_dir / "report.md", dest / f"report_{mode}.md")
             runs[mode] = json.loads((run_dir / "report.json").read_text())
+            if (run_dir / "report.md").is_file():
+                shutil.copy(run_dir / "report.md", dest / f"report_{mode}.md")
+            else:  # the Java side did not build or run (e.g. a stub with no MQ runtime): say so, records 0 equal
+                (dest / f"report_{mode}.md").write_text(
+                    f"# {case['program']} ({mode}): the Java side did not build or run\n\n"
+                    + str(runs[mode].get("feedback", ""))[-3000:]
+                    + "\n",
+                    encoding="utf-8",
+                )
         shutil.copytree(case_file.parent / "port", dest / "port")
         shutil.copy(case_file, dest / "case.json")
         for extra in case_file.parent.iterdir():  # the case data and the source's LICENSE / NOTICE files
@@ -276,16 +295,17 @@ def build_equivalence(out: Path, work: Path, finished: Path | None) -> list[dict
                 shutil.copy(extra, dest / extra.name)
         tally = {m: (sum(o["equal"] for o in r["outputs"].values()), sum(o["records"] for o in r["outputs"].values()))
                  for m, r in runs.items()}  # fmt: skip
+        sysout = {m: sysout_cell(r) for m, r in runs.items()}
         (dest / "README.md").write_text(f"""# {case['program']}: COBOL vs Java, record by record
 
 `{case['program_source']}` from [{case['corpus']}]({mc.select([case['corpus']])[0]['url']}), run as
 job {case.get('job')} step {case.get('step')} (`PARM='{case.get('parm')}'`), on the same inputs as COBOL under
 GnuCOBOL and as the generated Java, every output record diffed field by field, decimals exact.
 
-| Java side | records equal |
-|---|---|
-| as generated (the stub) | {tally['generated'][0]} / {tally['generated'][1]} |
-| generated + the hand port in `port/` | **{tally['ported'][0]} / {tally['ported'][1]}** |
+| Java side | records equal | SYSOUT lines equal |
+|---|---|---|
+| as generated (the stub) | {tally['generated'][0]} / {tally['generated'][1]} | {sysout['generated']} |
+| generated + the hand port in `port/` | **{tally['ported'][0]} / {tally['ported'][1]}** | {sysout['ported']} |
 
 - `report_ported.md`, `report_generated.md`: the two runs, every differing field.
 - `port/`: the ported service (it replaces the generated one); each block names the COBOL paragraph it ports.

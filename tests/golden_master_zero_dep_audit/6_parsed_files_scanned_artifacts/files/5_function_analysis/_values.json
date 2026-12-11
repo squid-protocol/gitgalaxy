@@ -502532,17 +502532,17 @@
         },
         {
           "Control Flow Branches": 4,
-          "Control Flow Ratio": "40.0%",
-          "End Line": 4196,
+          "Control Flow Ratio": "36.4%",
+          "End Line": 4198,
           "Function Name": "EmitDependList",
           "Has Header Comment": 1,
           "Input Parameters": 4,
           "Is Documented": 0,
           "Is Public": 1,
-          "Lines of Code (LOC)": 19,
+          "Lines of Code (LOC)": 21,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 4178,
-          "Structural Impact": 12.1
+          "Structural Impact": 12.2
         },
         {
           "Control Flow Branches": 6,
@@ -510967,34 +510967,6 @@
       ],
       "perl/spamassassin/HTML.pm": [
         {
-          "Control Flow Branches": 144,
-          "Control Flow Ratio": "57.8%",
-          "End Line": 1192,
-          "Function Name": "parse_css_background",
-          "Has Header Comment": 1,
-          "Input Parameters": 25,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Lines of Code (LOC)": 511,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 682,
-          "Structural Impact": 764.9
-        },
-        {
-          "Control Flow Branches": 115,
-          "Control Flow Ratio": "69.7%",
-          "End Line": 1192,
-          "Function Name": "html_tests",
-          "Has Header Comment": 0,
-          "Input Parameters": 20,
-          "Is Documented": 0,
-          "Is Public": 1,
-          "Lines of Code (LOC)": 347,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 846,
-          "Structural Impact": 548.9
-        },
-        {
           "Control Flow Branches": 39,
           "Control Flow Ratio": "72.2%",
           "End Line": 672,
@@ -511007,6 +510979,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 519,
           "Structural Impact": 97.1
+        },
+        {
+          "Control Flow Branches": 36,
+          "Control Flow Ratio": "85.7%",
+          "End Line": 922,
+          "Function Name": "html_tests",
+          "Has Header Comment": 0,
+          "Input Parameters": 4,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 77,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 846,
+          "Structural Impact": 86.6
         },
         {
           "Control Flow Branches": 28,
@@ -511119,6 +511105,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 488,
           "Structural Impact": 20.0
+        },
+        {
+          "Control Flow Branches": 10,
+          "Control Flow Ratio": "27.0%",
+          "End Line": 758,
+          "Function Name": "parse_css_background",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 77,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 682,
+          "Structural Impact": 19.4
         },
         {
           "Control Flow Branches": 9,
@@ -511501,6 +511501,20 @@
           "Structural Impact": 4.7
         },
         {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 764,
+          "Function Name": "_set_macro_PREPROCESS",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 753,
+          "Structural Impact": 4.6
+        },
+        {
           "Control Flow Branches": 1,
           "Control Flow Ratio": "20.0%",
           "End Line": 400,
@@ -511568,20 +511582,6 @@
           "Lines of Code (LOC)": 8,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 16,
-          "Structural Impact": 3.4
-        },
-        {
-          "Control Flow Branches": 2,
-          "Control Flow Ratio": "40.0%",
-          "End Line": 760,
-          "Function Name": "_set_macro_PREPROCESS",
-          "Has Header Comment": 1,
-          "Input Parameters": 0,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 8,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 753,
           "Structural Impact": 3.4
         },
         {
@@ -514057,6 +514057,20 @@
           "Structural Impact": 100.9
         },
         {
+          "Control Flow Branches": 31,
+          "Control Flow Ratio": "63.3%",
+          "End Line": 1323,
+          "Function Name": "remove_spamassassin_markup",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 136,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1188,
+          "Structural Impact": 62.2
+        },
+        {
           "Control Flow Branches": 14,
           "Control Flow Ratio": "56.0%",
           "End Line": 2194,
@@ -514069,20 +514083,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 2134,
           "Structural Impact": 36.6
-        },
-        {
-          "Control Flow Branches": 18,
-          "Control Flow Ratio": "60.0%",
-          "End Line": 1252,
-          "Function Name": "remove_spamassassin_markup",
-          "Has Header Comment": 0,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Lines of Code (LOC)": 65,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1188,
-          "Structural Impact": 36.2
         },
         {
           "Control Flow Branches": 14,
@@ -514195,6 +514195,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 2413,
           "Structural Impact": 23.8
+        },
+        {
+          "Control Flow Branches": 8,
+          "Control Flow Ratio": "44.4%",
+          "End Line": 2335,
+          "Function Name": "_get_cf_pre_files_in_dir",
+          "Has Header Comment": 0,
+          "Input Parameters": 3,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 34,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 2302,
+          "Structural Impact": 19.7
         },
         {
           "Control Flow Branches": 6,
@@ -514349,20 +514363,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 2105,
           "Structural Impact": 11.4
-        },
-        {
-          "Control Flow Branches": 4,
-          "Control Flow Ratio": "33.3%",
-          "End Line": 2326,
-          "Function Name": "_get_cf_pre_files_in_dir",
-          "Has Header Comment": 0,
-          "Input Parameters": 3,
-          "Is Documented": 0,
-          "Is Public": 0,
-          "Lines of Code (LOC)": 25,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 2302,
-          "Structural Impact": 11.2
         },
         {
           "Control Flow Branches": 4,

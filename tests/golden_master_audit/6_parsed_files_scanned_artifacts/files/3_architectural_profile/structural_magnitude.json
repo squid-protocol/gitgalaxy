@@ -3240,7 +3240,7 @@
     },
     "perl/bugzilla": {
       "perl/bugzilla/Auth.pm": 146.3,
-      "perl/bugzilla/Bug.pm": 3570.68,
+      "perl/bugzilla/Bug.pm": 3570.78,
       "perl/bugzilla/CGI.pm": 405.26,
       "perl/bugzilla/DB.pm": 736.4,
       "perl/bugzilla/Requirements.pm": 283.64
@@ -3263,12 +3263,12 @@
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": 677.72,
       "perl/spamassassin/Bayes.pm": 64.16,
-      "perl/spamassassin/HTML.pm": 2371.76,
-      "perl/spamassassin/Makefile.PL": 365.2,
+      "perl/spamassassin/HTML.pm": 1163.96,
+      "perl/spamassassin/Makefile.PL": 366.4,
       "perl/spamassassin/Message.pm": 1013.56,
       "perl/spamassassin/Parser.pm": 1418.46,
       "perl/spamassassin/PerMsgStatus.pm": 2300.8,
-      "perl/spamassassin/SpamAssassin.pm": 1234.08
+      "perl/spamassassin/SpamAssassin.pm": 1268.58
     },
     "php": {
       "php/SOURCES.md": 1.0

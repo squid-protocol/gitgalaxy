@@ -136930,7 +136930,8 @@
           "request_cache",
           "dbh",
           "prepare",
-          "selectcol_arrayref"
+          "selectcol_arrayref",
+          "undef"
         ],
         "LogActivityEntry@4416": [
           "dbh",
@@ -141017,11 +141018,14 @@
           "delete",
           "stop",
           "_in",
-          "warn"
+          "warn",
+          "_out"
         ],
         "_stream@204": [
           "reactor",
           "warn",
+          "_in",
+          "_out",
           "weaken",
           "on",
           "_remove",
@@ -141358,7 +141362,12 @@
           "keys",
           "join",
           "_line",
-          "warn"
+          "namespace",
+          "prepend",
+          "append",
+          "warn",
+          "name",
+          "encode"
         ],
         "parse@27": [
           "unparsed",
@@ -141972,7 +141981,10 @@
         ],
         "_set_macro_PREPROCESS@753": [
           "get_macro",
-          "get_expanded_macro"
+          "get_expanded_macro",
+          "macro_ref",
+          "set_macro",
+          "join"
         ],
         "_set_macro_SYMLINK@784": [
           "get_macro",
@@ -143053,7 +143065,11 @@
         "_get_cf_pre_files_in_dir@2302": [
           "chomp",
           "die",
-          "_reorder_dir"
+          "_reorder_dir",
+          "opendir",
+          "warn",
+          "readdir",
+          "closedir"
         ],
         "_read_cf_pre@1936": [
           "defined",
@@ -143372,7 +143388,11 @@
           "split",
           "get_pristine_body",
           "splice",
-          "join"
+          "join",
+          "get_pristine_header",
+          "init",
+          "keys",
+          "quotemeta"
         ],
         "report_as_spam@970": [
           "init",

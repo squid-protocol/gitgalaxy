@@ -1765,7 +1765,7 @@
       "go/kubernetes/scheduler.go": 9927.64
     },
     "go/kubernetes_kubectl_tls": {
-      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 786.87
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 786.79
     },
     "groovy": {
       "groovy/SOURCES.md": 9276.27
@@ -3078,7 +3078,7 @@
       "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": -10696.84
     },
     "mlir": {
-      "mlir/SOURCES.md": 1265.22
+      "mlir/SOURCES.md": 1265.09
     },
     "mlir/tensorflow/compiler/mlir/tfrt/tests": {
       "mlir/tensorflow/compiler/mlir/tfrt/tests/runtime_lowering_gpu.mlir": 13468.99,
@@ -3261,14 +3261,14 @@
       "perl/mojo/WebSocket.pm": -8600.62
     },
     "perl/spamassassin": {
-      "perl/spamassassin/AsyncLoop.pm": 928.83,
-      "perl/spamassassin/Bayes.pm": 203.08,
-      "perl/spamassassin/HTML.pm": 483.14,
-      "perl/spamassassin/Makefile.PL": 273.15,
-      "perl/spamassassin/Message.pm": -52.7,
-      "perl/spamassassin/Parser.pm": 477.3,
-      "perl/spamassassin/PerMsgStatus.pm": 186.22,
-      "perl/spamassassin/SpamAssassin.pm": 772.13
+      "perl/spamassassin/AsyncLoop.pm": 928.41,
+      "perl/spamassassin/Bayes.pm": 203.28,
+      "perl/spamassassin/HTML.pm": 792.85,
+      "perl/spamassassin/Makefile.PL": 273.24,
+      "perl/spamassassin/Message.pm": -52.24,
+      "perl/spamassassin/Parser.pm": 141.08,
+      "perl/spamassassin/PerMsgStatus.pm": 488.25,
+      "perl/spamassassin/SpamAssassin.pm": 501.31
     },
     "php": {
       "php/SOURCES.md": 1738.43
@@ -4633,11 +4633,11 @@
       "sqlite/prisma_typed_sql/getString.sql": 4053.6
     },
     "sqlite/sqitch_sqlite_engine": {
-      "sqlite/sqitch_sqlite_engine/LICENSE.md": 514.38,
-      "sqlite/sqitch_sqlite_engine/engine_sqlite.sql": 774.7,
-      "sqlite/sqitch_sqlite_engine/t_upgradable_registry.sql": 953.93,
-      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.0.sql": 935.79,
-      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.1.sql": 1238.97
+      "sqlite/sqitch_sqlite_engine/LICENSE.md": 514.28,
+      "sqlite/sqitch_sqlite_engine/engine_sqlite.sql": 774.59,
+      "sqlite/sqitch_sqlite_engine/t_upgradable_registry.sql": 953.83,
+      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.0.sql": 935.68,
+      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.1.sql": 1238.87
     },
     "sqlite/sqlite_cli_scripts": {
       "sqlite/sqlite_cli_scripts/LICENSE.md": -10461.95,

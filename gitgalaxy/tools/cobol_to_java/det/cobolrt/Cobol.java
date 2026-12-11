@@ -154,16 +154,19 @@ public final class Cobol {
     /** cob_decimal_add of two intermediates where either may be libcob's NaN (#4655): NaN in, NaN out. */
     // [rule RT-CBL-ZERO-DIVISOR-NAN]
     public static BigDecimal add(BigDecimal a, BigDecimal b) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         return isNan(a) ? a : isNan(b) ? nan(a) : Codec.arithExtendWide(a.add(b));
     }
 
     /** cob_decimal_sub, as {@link #add(BigDecimal, BigDecimal)}. */
     public static BigDecimal subtract(BigDecimal a, BigDecimal b) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         return isNan(a) ? a : isNan(b) ? nan(a) : Codec.arithExtendWide(a.subtract(b));
     }
 
     /** cob_decimal_mul, as {@link #add(BigDecimal, BigDecimal)}. */
     public static BigDecimal multiply(BigDecimal a, BigDecimal b) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         return isNan(a) ? a : isNan(b) ? nan(a) : Codec.arithExtendWide(a.multiply(b));
     }
 
@@ -179,6 +182,7 @@ public final class Cobol {
      *  the size error (#4655); a NaN operand gives NaN. */
     // [rule RT-CBL-DIVIDE-INTERMEDIATE]
     public static BigDecimal divide(BigDecimal a, BigDecimal b) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         if (isNan(a)) {
             RuleTelemetry.hit("RT-CBL-ZERO-DIVISOR-NAN");
             return a;
@@ -229,6 +233,7 @@ public final class Cobol {
      *  other way: the value loses as many low-order digits as it lacks places (579 aligned to 2 places is 500). */
     // [rule RT-CBL-OSVS-INTERMEDIATE-ALIGN]
     public static BigDecimal align(BigDecimal d, int scale) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         if (d.scale() > scale) {
             RuleTelemetry.hit("RT-CBL-OSVS-INTERMEDIATE-ALIGN");
             return d.setScale(scale, java.math.RoundingMode.DOWN);
@@ -264,6 +269,7 @@ public final class Cobol {
 
     /** cob_decimal_add with a decimal constant (Dc). */
     public static BigDecimal add(BigDecimal a, Dc c) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         if (isNan(a)) {
             return a;
         }
@@ -275,6 +281,7 @@ public final class Cobol {
 
     /** cob_decimal_sub with a decimal constant (Dc). */
     public static BigDecimal subtract(BigDecimal a, Dc c) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         if (isNan(a)) {
             return a;
         }
@@ -286,11 +293,13 @@ public final class Cobol {
 
     /** cob_decimal_mul with a decimal constant (Dc): the constant as it is now. */
     public static BigDecimal multiply(BigDecimal a, Dc c) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         return isNan(a) ? a : a.multiply(c.v);
     }
 
     /** cob_decimal_div with a decimal constant (Dc): the constant as it is now. */
     public static BigDecimal divide(BigDecimal a, Dc c) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         return divide(a, c.v);
     }
 
@@ -362,6 +371,7 @@ public final class Cobol {
 
     // [rule RT-CBL-MOVE-SAME-ZONED-SHAPE]
     public static void move(Field from, Field to, Charset cs) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         if (cat(to) == GROUP || from.kind != Field.Kind.NUMERIC_DISPLAY || from.st == to.st) {
             moveBytes(from, to, null, cs);
             return;
@@ -537,6 +547,7 @@ public final class Cobol {
     }
 
     public static void move(String nonnumericLiteral, Field to, Charset cs) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         if (cat(to) == ALNUM && !to.justRight && cs instanceof Lossless ll) {
             byte[] dst = to.st.bytes;
             int off = to.at();
@@ -555,6 +566,7 @@ public final class Cobol {
     }
 
     public static void move(BigDecimal numericLiteral, Field to, Charset cs) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         if (cat(to) == NUMERIC && to.kind != Field.Kind.NUMERIC_FLOAT) {
             BigDecimal scaled = numericLiteral.scale() == to.scale
                     ? numericLiteral
@@ -937,6 +949,7 @@ public final class Cobol {
      *  digits beyond the PICTURE lost; libcob's NaN (a zero divisor) leaves `to` unchanged (#4655). */
     // [rule RT-CBL-STORE-RESULT]
     public static void store(Field to, BigDecimal value, boolean rounded, Charset cs) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         if (isNan(value)) {
             return;
         }
@@ -1027,6 +1040,7 @@ public final class Cobol {
     }
 
     public static int compare(Field a, Field b, Charset cs) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         return compare(a, b, cs, null);
     }
 
@@ -1050,6 +1064,7 @@ public final class Cobol {
     /** As {@link #compare(Field, Field, Charset)}; a nonnumeric comparison under `coll` (PROGRAM COLLATING
      *  SEQUENCE), a numeric one by value whatever the sequence. */
     public static int compare(Field a, Field b, Charset cs, Sort.Collating coll) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         int ca = cat(a);
         int cb = cat(b);
         if (ca == NUMERIC && cb == NUMERIC) {
@@ -1109,6 +1124,7 @@ public final class Cobol {
     /** An arithmetic result stored in a binary item of `digits` (signed or not) and read back -- exactly what
      *  `store` leaves in such an item (truncation, ROUNDED, the byte width's wrap-around), through a scratch item. */
     public static long binary(BigDecimal value, int digits, boolean signed, boolean rounded, Charset cs) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         return binary(value, digits, signed, rounded, false, cs);
     }
 
@@ -1116,6 +1132,7 @@ public final class Cobol {
      *  bytes whatever TRUNC says (#4684). */
     public static long binary(BigDecimal value, int digits, boolean signed, boolean rounded, boolean comp5,
                               Charset cs) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         int bytes = digits <= 4 ? 2 : digits <= 9 ? 4 : 8;
         Field t = Field.binary(new Storage(bytes), 0, digits, 0, signed, comp5);
         store(t, value, rounded, cs);
@@ -1162,6 +1179,7 @@ public final class Cobol {
      *  what `store` leaves there (high-order truncation, the scale, ROUNDED, an unsigned item's sign dropped). */
     public static BigDecimal zoned(BigDecimal value, int digits, int scale, boolean signed, boolean rounded,
                                    Charset cs) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         Field t = Field.zoned(new Storage(digits), 0, digits, scale, signed, false, false);
         store(t, value, rounded, cs);
         return num(t, cs);
@@ -1224,10 +1242,12 @@ public final class Cobol {
     }
 
     public static int compare(Field a, String nonnumericLiteral, Charset cs) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         return compare(a, nonnumericLiteral, cs, null);
     }
 
     public static int compare(Field a, String nonnumericLiteral, Charset cs, Sort.Collating coll) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         if (coll == null && cs instanceof Lossless ll) {
             byte sp = Codec.space(cs);
             byte[] ab = a.st.bytes;
@@ -1247,10 +1267,12 @@ public final class Cobol {
 
     // [rule RT-CBL-COMPARE-NUMERIC]
     public static int compare(Field a, BigDecimal numericLiteral, Charset cs) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         return compare(a, numericLiteral, cs, null);
     }
 
     public static int compare(Field a, BigDecimal numericLiteral, Charset cs, Sort.Collating coll) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         if (cat(a) != NUMERIC) {
             // GnuCOBOL: an alphanumeric or edited item (#4665) against a numeric literal is a text comparison with the
             // literal's digits (the generator passes the literal as written, through the String overload)
@@ -1291,10 +1313,12 @@ public final class Cobol {
 
     // [rule RT-CBL-COMPARE-FIGURATIVE]
     public static int compareFigurative(Field a, Figurative f, Charset cs) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         return compareFigurative(a, f, cs, null);
     }
 
     public static int compareFigurative(Field a, Figurative f, Charset cs, Sort.Collating coll) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
         if (f == Figurative.ZEROS && cat(a) == NUMERIC) return Integer.signum(cmpNum(a, cs).signum());
         if (RuleTelemetry.isEnabled() && a.len == 0 && (f == Figurative.LOW_VALUES || f == Figurative.HIGH_VALUES)) {
             RuleTelemetry.hit("RT-CBL-COMPARE-FIGURATIVE");

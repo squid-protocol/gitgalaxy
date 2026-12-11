@@ -20973,7 +20973,7 @@
         "add@152": 0,
         "cast@423": 4,
         "cast@427": 0,
-        "check_invalid_header_content@450": 2,
+        "check_invalid_header_content@450": 4,
         "check_invalid_header_name@446": 4,
         "clear@381": 0,
         "clone@289": 0,
@@ -48351,7 +48351,7 @@
         "load_native_extensions@19": 1,
         "set_c_extensions_loaded@46": 0,
         "set_java_extensions_loaded@54": 0,
-        "try_load_c_extension@58": 0
+        "try_load_c_extension@58": 1
       }
     },
     "ruby/rails": {
@@ -52621,7 +52621,7 @@
         "formula_installed?@81": 3,
         "formula_installed_and_up_to_date?@54": 2,
         "formula_oldnames@196": 0,
-        "formula_to_hash@226": 0,
+        "formula_to_hash@226": 1,
         "formula_upgradable?@85": 3,
         "formulae@106": 0,
         "formulae_by_full_name@113": 2,

@@ -20964,13 +20964,13 @@
         "==@21": 1,
         "==@220": 2,
         "[]=@68": 3,
-        "[]=@75": 3,
+        "[]=@75": 4,
         "[]?@87": 1,
         "[]@82": 2,
         "add?@159": 3,
         "add?@166": 4,
         "add@145": 3,
-        "add@152": 3,
+        "add@152": 4,
         "cast@423": 0,
         "cast@427": 0,
         "check_invalid_header_content@450": 2,
@@ -48348,7 +48348,7 @@
         "c_extensions_loaded?@15": 0,
         "java_extensions_loaded?@50": 0,
         "load_error_path@38": 0,
-        "load_native_extensions@19": 2,
+        "load_native_extensions@19": 3,
         "set_c_extensions_loaded@46": 0,
         "set_java_extensions_loaded@54": 0,
         "try_load_c_extension@58": 1
@@ -52609,7 +52609,7 @@
         "symlink_target_directory@43": 1
       },
       "shell/brew/brew.rb": {
-        "add_formula@217": 0,
+        "add_formula@217": 1,
         "changed?@431": 0,
         "conflicts_with@511": 1,
         "dump@140": 0,

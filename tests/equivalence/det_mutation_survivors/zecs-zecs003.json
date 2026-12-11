@@ -3603,6 +3603,24 @@
    "reason": "3100-EXIT return statement; perform(7, 8) exits immediately when i == thru."
   },
   {
+   "id": "fdcca5bdbb",
+   "op": "DEL",
+   "line": 930,
+   "before": "Cobol.store(f155_EIBRESP, BigDecimal.valueOf(web16.resp()), false, CS);",
+   "after": "/* Cobol.store(f155_EIBRESP, BigDecimal.valueOf(web16.resp()), false, CS); */",
+   "verdict": "harness-gap",
+   "reason": "7100 drops EIBRESP after WEB OPEN, so a failed open (now statable: fault-web-open-ioerr, X35 #9630) leaves the parse's NORMAL and 7200 issues WEB CONVERSE on a dead session. That converse fails NOTOPEN 27 and neither runtime records a failed WEB CONVERSE as an event (both record a failed WEB OPEN and WEB CLOSE); EIBRESP 19 then skips 7300, so nothing else differs. Kill needs a failed-converse event on both runtimes"
+  },
+  {
+   "id": "faadf5feb0",
+   "op": "DEL",
+   "line": 931,
+   "before": "Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(web16.resp2()), false, CS);",
+   "after": "/* Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(web16.resp2()), false, CS); */",
+   "verdict": "harness-gap",
+   "reason": "7100 drops EIBRESP2 after WEB OPEN; ZECS003 never reads EIBRESP2, and after a failed open (fault-web-open-ioerr, X35 #9630) the next command overwrites it. The harness compares no EIB at the end of the task, so the stale RESP2 is not observed; judge it once the failed-converse event lands, then attack it before any equivalent verdict"
+  },
+  {
    "id": "96f37daaa6",
    "op": "CON",
    "line": 937,
@@ -3788,24 +3806,6 @@
     "zc01-delete-with-zc02-installed",
     "zc02-task-instance-uninstalled"
    ]
-  },
-  {
-   "id": "fdcca5bdbb",
-   "op": "DEL",
-   "line": 1009,
-   "before": "Cobol.store(f155_EIBRESP, BigDecimal.valueOf(web16.resp()), false, CS);",
-   "after": "/* Cobol.store(f155_EIBRESP, BigDecimal.valueOf(web16.resp()), false, CS); */",
-   "verdict": "harness-gap",
-   "reason": "7100 drops EIBRESP after WEB OPEN, so the 7200 and 7300 guards at 2000-REPLICATE would read the parse's NORMAL and converse on a dead session. A failed WEB OPEN cannot be stated: the stub refuses an unreachable peer by name (X35)"
-  },
-  {
-   "id": "faadf5feb0",
-   "op": "DEL",
-   "line": 1010,
-   "before": "Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(web16.resp2()), false, CS);",
-   "after": "/* Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(web16.resp2()), false, CS); */",
-   "verdict": "harness-gap",
-   "reason": "7100 drops EIBRESP2 after WEB OPEN; ZECS003 never reads EIBRESP2, but the EIB a failed open leaves differs. The failure itself cannot be stated: the stub refuses an unreachable peer by name (X35)"
   },
   {
    "id": "3f4e9983d6",

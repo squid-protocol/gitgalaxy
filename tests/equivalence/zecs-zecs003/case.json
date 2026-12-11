@@ -453,6 +453,37 @@
       "why": "DELETE of ZC01KEY, by name, answers IOERR (NOHANDLE, not looked at): the key record stays"
     },
     {
+      "name": "fault-web-open-ioerr",
+      "commarea": {
+        "CA-TYPE": "SDR",
+        "CA-URI-FIELD-01": "/resources"
+      },
+      "faults": [
+        {
+          "cmd": "WEB-OPEN",
+          "resp": "IOERR"
+        }
+      ],
+      "why": "#9630 (X35): 7100's WEB OPEN to the other region (type AS) answers IOERR RESP2 42, the socket error IBM lists: no session, so 2000-REPLICATE's two later EIBRESP tests are false and no WEB CONVERSE or WEB CLOSE is issued; a port that lost the open's EIBRESP would converse on a session never opened"
+    },
+    {
+      "name": "fault-web-open-notfnd-active-active",
+      "commarea": {
+        "CA-TYPE": "SDR",
+        "CA-URI-FIELD-01": "/resources"
+      },
+      "doctemplates": {
+        "ZC01DC": "type: AA\r%http://zecs-b.example.com:8080\r%"
+      },
+      "faults": [
+        {
+          "cmd": "WEB-OPEN",
+          "resp": "NOTFND"
+        }
+      ],
+      "why": "#9630 (X35): type AA, and the other region's host is not resolved (NOTFND RESP2 20, IBM's): the open fails, nothing is conversed or closed"
+    },
+    {
       "name": "doc-too-long",
       "commarea": {
         "CA-TYPE": "SDR",

@@ -87,3 +87,59 @@ def test_end_to_end_scores_a_tree(tmp_path: Path) -> None:
     nat = row["nativeness"]["java-spring-boot"]
     assert 0.0 <= nat["nativeness_score"] <= 1.0 and nat["verdict_tier"]
     assert (tmp_path / "out" / "plain" / "per_file.json").is_file()
+
+
+TARGET_STYLE = """\
+package com.example.account;
+
+public final class AccountExtract {
+    static final String NO_DEBIT_PLACEHOLDER = "2525.00";
+    private static final int MAX_SLOT_COUNT = 5;
+
+    public enum ReturnCode {
+        /** The customer is not on file. */
+        NOT_IN_DATABASE("01"),
+        // the read failed
+        @Deprecated
+        FILE_READ_FAILED("02");
+
+        private final String code;
+
+        ReturnCode(String code) {
+            this.code = code;
+        }
+    }
+
+    public record Result(String value) {
+        static Result none() {
+            return new Result(NO_DEBIT_PLACEHOLDER);
+        }
+    }
+
+    void write(Account a) {
+        CobolRecords.text(a.name(), 20);
+        Sysout.display(a.name());
+        StringPart.size(a.name());
+        Result r = Result.none();
+        String s = WS_CUST_REC_ID;
+    }
+}
+"""
+
+
+def test_runtime_calls_cover_cobolrt_helpers_but_not_own_types(tmp_path: Path) -> None:
+    """CobolRecords, Sysout and the unqualified nested StringPart count; the tree's own Result record does not."""
+    m = jls.code_markers(_tree(tmp_path / "t", {"A.java": TARGET_STYLE}))
+    loc = m["loc"]
+    assert m["runtime_calls_per_100_loc"] == round(3 / (loc / 100), 2)
+
+
+def test_constants_and_enum_values_are_not_cobol_names(tmp_path: Path) -> None:
+    """Only WS_CUST_REC_ID (used, never declared as a constant) is COBOL residue."""
+    m = jls.code_markers(_tree(tmp_path / "t", {"A.java": TARGET_STYLE}))
+    assert m["cobol_style_names_per_100_loc"] == round(1 / (m["loc"] / 100), 2)
+
+
+def test_runtime_types_come_from_cobolrt() -> None:
+    names = jls.runtime_types()
+    assert {"Cobol", "Field", "Funcs", "StringPart", "Clause", "Sysout", "DetSql", "CobolRecords"} <= names

@@ -10,12 +10,83 @@
       "reason": "PUT-RESPONSE-ROOT-DATA is performed only at line 207, inside the unclosed `IF CA-NUM-MEDICATIONS > 0` of GET-DATA (line 187: the IF has no END-IF, so it runs to the period after the PERFORM at line 207), so it is entered only after a medication row was loaded. HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication)."
     },
     {
+      "unit": "WRITE-TSQ",
+      "kind": "PARAGRAPH",
+      "outcome": "entered",
+      "family": "U",
+      "reason": "WRITE-TSQ is performed at lines 206, 257 and 307. Line 206 is inside GET-DATA's IF CA-NUM-MEDICATIONS > 0 (line 187, no END-IF), true only after HCIMDB01's store past the ODO count (see the 187:true entry, register X8). Lines 257 and 307 are reached only past lines 222 / 272. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused)."
+    },
+    {
+      "unit": "MAIN-PROCESSING",
+      "line": 101,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is false only if a NORMAL RETURN went on in the program; a NORMAL RETURN ends it. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT."
+    },
+    {
+      "unit": "MAIN-PROCESSING",
+      "line": 101,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "R",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is true only if RETURN fails. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT."
+    },
+    {
+      "unit": "INITIALISE-TEST",
+      "line": 125,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "R",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after EXEC CICS ASSIGN CHANNEL is true only if ASSIGN fails. ASSIGN CHANNEL returns the current channel name or blanks and names no condition: the only condition of ASSIGN is INVREQ, whose RESP2 causes are BMS, BDI, ATI, terminal / facility, BTS and DPL-restricted options, none of them CHANNEL (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-assign)."
+    },
+    {
       "unit": "GET-DATA",
       "line": 187,
       "kind": "IF",
       "outcome": "true",
       "family": "U",
       "reason": "`IF CA-NUM-MEDICATIONS > 0` after the LINK to HCM1BI01 is true only when a medication row was loaded. HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication)."
+    },
+    {
+      "unit": "POST-DATA",
+      "line": 249,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "U",
+      "reason": "The check after POST-DATA's PUT CONTAINER DFHRESPONSE is reached only past line 222. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused)."
+    },
+    {
+      "unit": "POST-DATA",
+      "line": 249,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "U",
+      "reason": "The check after POST-DATA's PUT CONTAINER DFHRESPONSE is reached only past line 222. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused)."
+    },
+    {
+      "unit": "PUT-DATA",
+      "line": 299,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "U",
+      "reason": "The check after PUT-DATA's PUT CONTAINER DFHRESPONSE is reached only past line 272. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused)."
+    },
+    {
+      "unit": "PUT-DATA",
+      "line": 299,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "U",
+      "reason": "The check after PUT-DATA's PUT CONTAINER DFHRESPONSE is reached only past line 272. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused)."
+    },
+    {
+      "unit": "GET-REQUEST-ROOT-DATA",
+      "line": 319,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "U",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after GET CONTAINER DFHWS-DATA is false when the request has a body, and every task that takes the arm then makes the undefined reference. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused)."
     },
     {
       "unit": "PUT-RESPONSE-ROOT-DATA",

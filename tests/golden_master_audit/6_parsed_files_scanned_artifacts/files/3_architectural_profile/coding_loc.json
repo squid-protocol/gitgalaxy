@@ -4035,7 +4035,7 @@
       "ruby/rails/Rakefile": 149,
       "ruby/rails/base.rb": 130,
       "ruby/rails/blob.rb": 220,
-      "ruby/rails/generator.rb": 216,
+      "ruby/rails/generator.rb": 214,
       "ruby/rails/inbound_emails_controller.rb": 55,
       "ruby/rails/metal.rb": 166,
       "ruby/rails/routing.rb": 14
@@ -4228,7 +4228,7 @@
       "shell/brew/brew": 237,
       "shell/brew/brew.rb": 470,
       "shell/brew/cask.rb": 123,
-      "shell/brew/download_strategy.rb": 1298,
+      "shell/brew/download_strategy.rb": 1235,
       "shell/brew/formula.rb": 135,
       "shell/brew/formula_installer.rb": 7,
       "shell/brew/sandbox.rb": 1

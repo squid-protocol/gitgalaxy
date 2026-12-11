@@ -146,6 +146,8 @@ DEFINITION: dict[str, Any] = {
     # #5639: `calls_out` groups are (C callee, receiver chain, selector); the detector keeps the receiver as the
     # send's qualifier (`self`, `super`, `obj.view`; a nested or call receiver is `<expr>`).
     "calls_out_message_receivers": True,
+    # #10128: `(*fp)(x)` calls through a pointer (detector `_open_deref_calls`). A top-level helper flag.
+    "calls_out_deref_callees": True,
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a

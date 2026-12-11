@@ -732,7 +732,23 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
             return "".join(parts)
 
         normalized_text = text.replace("\r\n", "\n").replace("\r", "\n")
+        # #9640: the same literal mask as `_strip_single_line_comments`, so heredoc / multi-line string text is no
+        # comment here either.
+        lit_mask = (
+            literal_shields.literal_mask(normalized_text, lang_id) if lang_id in _MULTILINE_LITERAL_LANGS else None
+        )
+        next_off = 0
         for line in normalized_text.split("\n"):
+            line_off, next_off = next_off, next_off + len(line) + 1
+            if (
+                lit_mask is not None
+                and carry_quote is None
+                and line
+                and self._mask_decides_line(lit_mask, line_off, line, quotes_in_literals=lang_id == "ruby")
+            ):
+                cut = self._mask_comment_cut(lit_mask, line_off, line)
+                out.append(line[cut:] if cut >= 0 else "")
+                continue
             if carry_quote is not None:
                 close_pattern = self.CARRY_QUOTE_CLOSE_PATTERNS[carry_quote]
                 m = close_pattern.match(line)
@@ -1675,15 +1691,14 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
                 lit_mask is not None
                 and carry_quote is None
                 and line
-                and self._mask_decides_line(lit_mask, line_off, line)
+                and self._mask_decides_line(lit_mask, line_off, line, quotes_in_literals=lang_id == "ruby")
             ):
                 # The mask decides the whole line (an unquoted heredoc body has `${x}` interpolation spans
                 # classed as code, so the literal is not a clean prefix): the first comment-class character
                 # is the real comment start, and no comment-class character means the line is all data.
                 # The legacy quote-carry below must not see such a line: a `"` inside the data would open a
                 # bogus carry and run the enclosing function to end of file.
-                span = lit_mask[line_off : line_off + len(line)]
-                cut = span.index(literal_shields.MASK_COMMENT) if literal_shields.MASK_COMMENT in span else -1
+                cut = self._mask_comment_cut(lit_mask, line_off, line)
                 if cut < 0:
                     code.append(line)
                 else:
@@ -1736,14 +1751,30 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
         return "\n".join(code), "\n".join(comments)
 
     @staticmethod
-    def _mask_decides_line(lit_mask: bytearray, line_off: int, line: str) -> bool:
-        """True when the literal mask must cut this line: it starts inside a literal, or a literal on the line holds a `#` the legacy per-line search would read as a comment (`%w[a # TODO]`, `~s(a # TODO)`, #9640)."""
+    def _mask_decides_line(lit_mask: bytearray, line_off: int, line: str, quotes_in_literals: bool = False) -> bool:
+        """True when the literal mask must cut this line: it starts inside a literal, or a literal on the line holds a `#` the legacy per-line search would read as a comment (`%w[a # TODO]`, `~s(a # TODO)`, #9640).
+        With `quotes_in_literals` (Ruby, #10128) also when a quote is no string delimiter: inside a regex, %-literal, `?'` or another string, or the `$'` global. The per-line quote reading would open a false string there and cut a later `#` inside a real one."""
         span = lit_mask[line_off : line_off + len(line)]
         if span[0] in _IN_LITERAL:
+            return True
+        if quotes_in_literals and any(
+            c in "\"'`"
+            and (
+                span[i] == literal_shields.MASK_STRING
+                or (span[i] == literal_shields.MASK_CODE and line[i - 1 : i] == "$")
+            )
+            for i, c in enumerate(line)
+        ):
             return True
         if "#" not in line:
             return False
         return any(line[i] == "#" and span[i] in _IN_LITERAL for i in range(len(line)))
+
+    @staticmethod
+    def _mask_comment_cut(lit_mask: bytearray, line_off: int, line: str) -> int:
+        """Index in `line` of the first comment-class character of the literal mask, or -1 when the line has none."""
+        span = lit_mask[line_off : line_off + len(line)]
+        return span.find(literal_shields.MASK_COMMENT)
 
     def _mask_line_literals(self, line: str, pattern: str | None = None) -> tuple[str, list[str]]:
         """Replaces each string/char literal on a single line with a `__MASK_N__` placeholder, returning the masked line and the literals in match order. `pattern` overrides the default LITERAL_MASK_PATTERN (e.g. #259's ABAP mask, which must not treat `"` as a quote)."""

@@ -56,3 +56,13 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
   (#10648, #10834). Foreground `heavy-run.sh pytest` of `test_det_dli.py` or a Java-probe file (`test_jcl_forged_dataflow_4891.py`)
   passes 600 s: run `-k` subsets or a bg-job (#10239, #10260). `test_det_dli.py` E2E tests skip silently without
   `EQUIVALENCE_E2E=1` and the `equivalence_env.py --shell` environment (#10250).
+* Blanking text in Prism can join surrounding words into a fake declaration: compare function name/line sets before
+  accepting a bless (#10531).
+* Killing a first `crucible_check.py` run while it builds `.crucible_venvs/` leaves `full_precision` without tiktoken, and
+  the next bless silently writes the zero-dependency fixture twice: delete that venv and rerun (#10878).
+* keyword-rosetta is at `/srv/storage_16tb/projects/keyword-rosetta` on the owner's box, not under `projects/gitgalaxy/`.
+  The selfscan venv lacks `networkx`, so it scans that corpus in zero-dependency mode and still passes: use
+  `v6/.crucible_venvs/full_precision` with `PYTHONPATH` on your worktree, as its CI runs full precision (#10245, #10596,
+  #10863).
+* `git commit` / `fetch` can take minutes and print `task gc failed` (a stale `HEAD.lock` under the primary's
+  `.git/worktrees` breaks auto-gc); the command still succeeds. Never remove another session's lock (#10457).

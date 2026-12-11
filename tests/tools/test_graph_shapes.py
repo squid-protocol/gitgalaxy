@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import graph_shape_coverage as gsc  # noqa: E402
 import graph_shape_miner as miner  # noqa: E402
 import graph_shapes as gs  # noqa: E402
 
@@ -21,7 +22,10 @@ CALLLESS = {
     "dockerfile",
     "hcl",
     "html",
+    "markdown",
+    "yaml",
 }  # the engine reads no calls in these languages, so only imports have decoys
+IMPORTLESS = {"hlo", "mlir"}  # self-contained IR text that loads no file, so only calls have decoys
 TAGGED = [
     lang for lang in LANGS if lang in miner.TAGS_QUERIES
 ]  # Scheme has no tags.scm; C's tags.scm names definitions only
@@ -60,7 +64,7 @@ def test_shape(lang, case, edges):
 @pytest.mark.parametrize("lang", LANGS)
 def test_every_decoy_kind_guards_both_edge_kinds(lang):
     guarded = {(c["kind"], c["decoy"]) for c in CATALOGS[lang] if c.get("decoy")}
-    kinds = ("import",) if lang in CALLLESS else tuple(gs.KINDS)
+    kinds = ("import",) if lang in CALLLESS else ("call",) if lang in IMPORTLESS else tuple(gs.KINDS)
     assert guarded == {(kind, decoy) for kind in kinds for decoy in gs.DECOYS}
 
 
@@ -412,6 +416,52 @@ def test_c_keys_cover_includes_and_every_call_head():
         ]
     )
     assert not any(name in key for key in keys for name in ("hidden", "sizeof", "run"))
+
+
+def test_glsl_keys_cover_includes_and_every_call_head():
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b'#version 450\n#include <a.glsl>\n#include "b.glsl"\n#define M(x) hidden(x)\n'
+        b"void main() {\n  f(1.0); v.length(); a = float[2](1.0, 2.0); run(\n    1);\n}\n"
+    )
+    keys = [s.key for s in miner.glsl_shapes(source)]
+    assert sorted(keys) == sorted(
+        [
+            "call:name+in-fn",
+            "call:name+in-fn+multiline",
+            "call:other+in-fn",
+            "call:selector+dot+in-fn",
+            "import:include-local",
+            "import:include-sys",
+        ]
+    )
+
+
+def test_every_embedded_python_fixture_file_is_routed_to_embedded_python():
+    """The suffix is python's: a fixture without a content marker would silently test the python profile."""
+    from gitgalaxy.standards.language_lens import LanguageDetector
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    detector = LanguageDetector(LANGUAGE_DEFINITIONS, {})
+    routed = {
+        (case["id"], name): detector.focus(name, text)[0]
+        for case in CATALOGS["embedded_python"]
+        for name, text in case["files"].items()
+    }
+    assert {where: lang for where, lang in routed.items() if lang != "embedded_python"} == {}
+
+
+def test_the_pool_mine_leaves_profile_routed_languages_out(tmp_path, monkeypatch):
+    """By suffix, embedded_python would take every `.py` file of the pool and count it a second time."""
+    pytest.importorskip("tree_sitter_language_pack")
+    empty = {"files": 0, "repos": 0, "shapes": {}, "errors": 0, "crashed": 0}
+    mined = []
+    monkeypatch.setattr(gsc, "_mine_isolated", lambda lang, roots, work: mined.append(lang) or empty)
+    gsc.mine(None, None, [], 1, tmp_path / "all.json", "n")
+    assert "python" in mined and sorted(mined) == sorted(set(miner.EXTRACTORS) - miner.PROFILE_ROUTED)
+    mined.clear()
+    gsc.mine(None, None, ["embedded_python"], 1, tmp_path / "one.json", "n")
+    assert mined == ["embedded_python"]
 
 
 def test_csharp_keys_cover_imports_and_every_call_head():
@@ -2267,6 +2317,8 @@ CALL_FIXTURES = {
     "java": b"class P {\n  void f() {\n    g();\n    a.b();\n    a.b().c();\n    this.g();\n    new G(1);\n    run(\n      1);\n  }\n}\n",
     "go": b"package p\nfunc f() {\n\tg()\n\ta.b()\n\ta.b().c()\n\tgo g()\n\tdefer a.b()\n\tfunc() { g() }()\n\th[0](1)\n\trun(\n\t\t1,\n\t)\n}\n",
 }
+# MicroPython is read by the python grammar and its queries, so it is checked on the same source.
+CALL_FIXTURES["embedded_python"] = CALL_FIXTURES["python"]
 
 
 def _paths(tmp_path, lang, sources):
@@ -2511,6 +2563,11 @@ HEAD_FIXTURES = {
         b'import (\n\t"g"\n\th "i"\n)\nimport (\n)\n'
     ),
 }
+HEAD_FIXTURES["embedded_python"] = HEAD_FIXTURES["python"]
+HEAD_FIXTURES["glsl"] = (
+    b'#include <a.glsl>\n#include "b.glsl"\n#include "c/d.glsl"\n#include <e/f.glsl>\n'
+    b'#include MAC\n#include "g.glsl"\n#include <h.glsl>\nvoid main() {}\n#include "i.glsl"\n'
+)
 
 
 @pytest.mark.parametrize("lang", PARSED)
@@ -2859,3 +2916,93 @@ def test_the_miner_takes_a_directory_or_a_pinned_run_not_both(argv):
     with pytest.raises(SystemExit) as refused:
         miner.main(argv)
     assert refused.value.code == 2
+
+
+def _keys(lang, source):
+    return [s.key for s in miner.EXTRACTORS[lang][1](source)]
+
+
+@pytest.mark.parametrize(
+    ("source", "keys"),
+    [
+        (b"- uses: a/b@v1\n", ["import:uses"]),
+        (b"uses: './a.yml'\n", ["import:uses+local+quoted"]),
+        (b"- uses:\n    docker://a:1\n", ["import:uses+docker+next-line"]),
+        (b"image:\n  name: a:1\n", ["import:image+mapping"]),
+        (b"include: a.yml\n", ["import:include"]),
+        (b"include: [a.yml, 'b.yml']\n", ["import:include+flow-list", "import:include+flow-list+quoted"]),
+        (b"include:\n- a.yml\n- local: /b.yml\n", ["import:include+list", "import:include+local-key"]),
+        (b"- import_playbook: a.yml\n", ["import:import-playbook"]),
+        (b"- ansible.builtin.include_tasks:\n    file: a.yml\n", ["import:include-tasks+mapping"]),
+        (b"extends:\n  file: a.yml\n", ["import:extends+mapping"]),
+        (b"# uses: a\nrun: echo 'uses: b'\nrun: |\n  uses: c\n  image: d\n", []),
+        (b"image:\n  repository: a\nuses: ${{ matrix.x }}\n", []),
+        (b"strategy:\n  matrix:\n    include:\n      - os: a\n", []),
+    ],
+)
+def test_yaml_reader_keys(source, keys):
+    assert _keys("yaml", source) == keys
+
+
+@pytest.mark.parametrize(
+    ("source", "keys"),
+    [
+        (b"[a](b.md)\n", ["import:link"]),
+        (b"![a](b.png 'T')\n", ["import:image+titled"]),
+        (b"[![a](b.png)](c.md#d)\n", ["import:link+fragment", "import:image"]),
+        (b"[a](<b c.md>)\n", ["import:link+angle"]),
+        (b"[a]: b.md\n", ["import:reference"]),
+        (b"<img src='a.png'> <a href=\"b.md\">c</a>\n", ["import:html-src", "import:html-href"]),
+        (b"[[A]] [[B|c]]\n", ["import:wikilink", "import:wikilink+alias"]),
+        (b"include::a.adoc[]\n", ["import:asciidoc-include"]),
+        (b"import A from './a.mdx'\n", ["import:mdx-import"]),
+        (b"[a](https://x/b.md) [c](#d) [e](//f) [g](mailto:h@i)\n[^1]: note\n", []),
+        (b"`[a](b.md)` ``[c](d.md)``\n<!--\n[e](f.md)\n-->\n", []),
+        (b"> ~~~\n> [a](b.md)\n> ~~~\n````\n```\n[c](d.md)\n````\n", []),
+    ],
+)
+def test_markdown_reader_keys(source, keys):
+    assert _keys("markdown", source) == keys
+
+
+@pytest.mark.parametrize(
+    ("source", "keys"),
+    [
+        (b"r = f32[] call(a), to_apply=%f\n", ["call:to-apply+percent"]),
+        (b"r = f32[] fusion(a), kind=kLoop, calls=f.2\n", ["call:calls"]),
+        (b"r = f32[] async-start(a), calls={%f}\n", ["call:calls+list+percent"]),
+        (b"w = f32[] while(a), condition=%c, body=%b\n", ["call:condition+percent", "call:body+percent"]),
+        (b"true_computation=y, false_computation=n\n", ["call:true-computation", "call:false-computation"]),
+        (b"branch_computations={a,\n  b}\n", ["call:branch-computations+list", "call:branch-computations+list"]),
+        (b"called_computations={a}\n", ["call:called-computations+list"]),
+        (b"select=%s, scatter=%t\n", ["call:select+percent", "call:scatter+percent"]),
+        (b'custom_call_target="Sharding"\n', ["call:custom-call-target+string"]),
+        (b'// to_apply=f\n/* calls=f */\nmetadata={op_name="to_apply=f custom_call_target=1"}\n', []),
+        (b"dimensions={0}, kind=kLoop, scatter_dims={1}, calls_x=f\n", []),
+    ],
+)
+def test_hlo_reader_keys(source, keys):
+    assert _keys("hlo", source) == keys
+
+
+@pytest.mark.parametrize(
+    ("source", "keys"),
+    [
+        (b"func.call @f() : () -> ()\n%0 = call @f() : () -> i32\n", ["call:func.call", "call:call"]),
+        (b"llvm.call fastcc @f()\nllvm.invoke @f() to ^a unwind ^b\n", ["call:llvm.call", "call:llvm.invoke"]),
+        (b"%0 = async.call @f()\nspirv.FunctionCall @f()\n", ["call:async.call", "call:spirv.FunctionCall"]),
+        (b'func.call @m::@f()\nfunc.call @"a b"()\n', ["call:func.call+nested", "call:func.call+quoted"]),
+        (b"gpu.launch_func @k::@f blocks in (%a)\n", ["call:gpu.launch-func+nested"]),
+        (b"transform.include @f failures(propagate) ()\n", ["call:transform.include"]),
+        (b'"func.call"(%a) {callee = @f} : (i32) -> ()\n', ["call:func.call+generic"]),
+        (
+            b"call_indirect %f() : () -> ()\nllvm.call %p()\n",
+            ["call:call-indirect+indirect", "call:llvm.call+indirect"],
+        ),
+        (b'emitc.call_opaque "f"()\n', ["call:emitc.call-opaque+string"]),
+        (b'// call @f\n{note = "call @f \\"func.call\\"() {callee = @f}"}\n', []),
+        (b"func.func @call() {\n%call = func.constant @f : () -> ()\n^call:\n#call @f\n!call @f\n", []),
+    ],
+)
+def test_mlir_reader_keys(source, keys):
+    assert _keys("mlir", source) == keys

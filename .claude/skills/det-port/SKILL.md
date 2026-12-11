@@ -312,3 +312,40 @@ A translator fix is never a hand edit of a port.
   (#8847, #8851). Never `mv expected.txt` in `tests/equivalence/vsam/fixture/`: RRDLVL's file lives there (#8849).
 - COTRTLIC: filter-not-OK, filter-changed with a selection and count-failed leave WS-INFO-MSG blank at 2500 (X8): spend no
   scenarios there; PF10 / PF7 with an unchanged `U` row meets `WS-RETURN-MSG-OFF false` with no input error (#6560).
+## Lessons (inbox, 2026-12)
+
+**Runtime and `check`**
+- Adding a generated runtime class makes `det_port.py check` mark every port without it CHANGED although no translated
+  file differs: read the file names in its log before planning a re-proof (#10502). A `check` takes over 9 minutes per
+  style: start it with `tests/tools/box/bg-job.sh` (#10728).
+- Keep new `cobolrt` helpers package-private: a new public member fails `test_cobolrt_api.py` (#10521). A comment saying
+  `register <ID>` fails `test_cobolrt_rules.py` unless a rule of that file's family carries the ID (#10577).
+- Write a new placeholder in a Java template as a comment (`/*{name}*/`): `tests/tools/cobolrt_api.py` parses batch
+  forge templates with only `{pkg}` filled (#10546). On a `git archive` export, `git init && git add -A -f` before
+  `test_cobolrt_api.py`, else 1 false failure and 2 errors (#10548).
+- A forge change that adds a JCL job kind keeps this invariant: a ported SORT service imports `CobolRecords`, which only
+  an estate with COBOL skeletons emits (`test_batch_sort_estate_4268.py`) (#10507). A `run_forged` test on a one-JCL
+  estate needs `utility_jobs`, or it fails with `KeyError: ('base_pkg', 'batch')` (#10820).
+- A new forge TODO text needs a category in `cobol_to_java_worklist.py`. A new ASSUMED register entry needs a z/OS probe
+  or a reason in `NOT_PROBED_IDS` (`tests/tools/test_zos_probes.py`; `pr_gates --fast` may not select it) (#10514, #10775).
+- To compile-check generated batch jobs run `cobol-refractor` with `--scan` or `--galaxy-db`; without one no JobConfig
+  class is emitted and `mvn compile` still passes (#10528).
+
+**JCL, IDCAMS and Db2 harness**
+- `Idcams.main` keeps its DD map across `STEP` lines (only `RESET` clears it): override earlier DDs with `DUMMY`.
+  Separate JCL steps are separate IDCAMS runs, and a DD's cluster is defined in an earlier step (#10512, #10534).
+- A step model for a utility reading an in-stream DD needs the DD in `job_flow._CONTROL_DDS`; hand-written-fact tests
+  pass without it, so add one test through a real scan (#10514).
+- A new alternate-index, path or BLDINDEX refusal needs a `CASES` row in `test_idcams_aix_refusals_8881.py` (#10521,
+  #10534). IDCAMS reads SYSIN to column 72: a long one-line test deck fails as an unbalanced parenthesis (#10521).
+- `equivalence_db2._clp` treats an `SQLnnnnN` line as failure, including EXPORT's success `SQL3105N`: call it with
+  `check=False` and look for that code (#10793).
+- `s2_job_proofs.py --case NAME --write` rewrites the record with only the cases it ran: to add one, merge its
+  `run_job_case` row into the loaded record and rebuild with `build_payload` (#10523, #10793).
+
+**Survivors and CI**
+- A stricter harness does not re-judge stated survivor claims: re-judge them in the same PR with
+  `mutation.py run CASE --only DIR --port <det port>`. Mutant `proof/report.md` files hold NUL bytes: use `grep -a`
+  (#10553).
+- A red `det` where many cases say `no result (its shard did not report)` is a failed shard: read that shard's
+  annotations first (they can say INFRASTRUCTURE while the shepherd digest says "real") (#10577).

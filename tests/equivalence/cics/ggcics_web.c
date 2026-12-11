@@ -464,6 +464,7 @@ int GGCWPRS(gg_cics *c, char *url, int urlcap, char *scheme, int schemecap, char
  * ACTION (0: not given), GG-NUM STATUSCODE (-1: not given), GG-HOURS STATUSLEN (-1: not given), GG-MINS the conversion (0, 1
  * SRVCONVERT, 2 NOSRVCONVERT); GG-FLAGS names MEDIA STEXT given. Recorded as WEB-SEND. As CicsTask.webSend answers. */
 static int web_sent = 0;        /* an ACTION(IMMEDIATE) response was sent */
+static int web_send_dead = 0;   /* #9630: a planned IOERR 42 ended the connection's sends */
 static int web_send_failed = 0; /* #4941: the last WEB SEND ended in a condition */
 static int web_issued = 0;      /* a WEB SEND was accepted (IMMEDIATE or EVENTUAL) */
 /* #4941 (X37): the ACTION(EVENTUAL) response held for the end of the task (its WEB-SEND event line and body), the document an
@@ -484,7 +485,7 @@ static void web_flush(void) {
 static int web_send_body(gg_cics *c, const char *from, int fl, char *media, int mediacap, char *stext, int stextcap,
                          int ofdoc, int doc_i, int docstatus, int pre, int pre2) {
     char flags[41], mt[57], ev[WEB_TXT * 4 + 200], hx[2][WEB_TXT * 2 + 2];
-    int eventual, action = c->item, status = c->num, sl = c->hours, conv = c->mins, mtl = 0, conds = 0, hasm, hast, i;
+    int eventual, action = c->item, status = c->num, sl = c->hours, conv = c->mins, mtl = 0, conds = 0, hasm, hast, i, planned, fresp = 0, fresp2 = 0;
     trim(c->flags, 40, flags);
     hasm = strstr(flags, "MEDIA") != NULL;
     hast = strstr(flags, "STEXT") != NULL;
@@ -521,6 +522,16 @@ static int web_send_body(gg_cics *c, const char *from, int fl, char *media, int 
     if (action != 0 && action != 2 && action != 3) { c->resp = INVREQ; c->resp2 = 11; conds++; }
     if (ofdoc && docstatus != 0 && docstatus != 295 && docstatus != 296) { c->resp = INVREQ; c->resp2 = 143; conds++; }
     if ((status == 204 || status == 205 || status == 304) && fl > 0) { c->resp = INVREQ; c->resp2 = 72; conds++; }
+    planned = injected("WEB-SEND", "-", &fresp, &fresp2); /* #9630 (X35 / X37): counted on every WEB SEND, as CicsTask */
+    if (planned && conds) refuse("WEB SEND with more than one condition at once (a planned fault and the operands')");
+    if (web_send_dead) refuse("WEB SEND after a WEB SEND that failed on the connection (IBM INVREQ 89, not modelled)");
+    if (planned) { /* the socket failed: nothing is sent or held, and no send may follow */
+        c->resp = fresp;
+        c->resp2 = fresp2;
+        web_send_failed = 1;
+        web_send_dead = 1;
+        return 0;
+    }
     if (conds > 1) refuse("WEB SEND with more than one condition at once");
     if (conds == 1) { web_send_failed = 1; return 0; }
     eventual = action != 2; /* (an omitted ACTION is EVENTUAL for a send that is not chunked: IBM) */

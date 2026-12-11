@@ -105,7 +105,8 @@ RESOLUTION RULES (the language's, never the engine's)
               what that module's own `use`s of the name and globs mean (re-exports,
               two hops). `extern crate x` -> x's lib root. A `[[bin]] path` is a crate
               root like src/main.rs (ripgrep's crates/core/main.rs).
-  perl        `use A::B` / `require A::B` -> a file ending in A/B.pm.
+  perl        `use A::B` / `require A::B` -> a file ending in A/B.pm; below a lib/ (or perl5/) directory a
+              file's path is its module name, so the exact one wins and `use B` names no lib/A/B.pm.
   objective-c the C rule (`#import` is `#include` once); `@import Module;` is a
               framework module, external. `<Fw/X.h>` with no such path in the repo, where Fw is a
               framework the repo builds (a `Fw.xcodeproj`, a `Fw.podspec`, a podspec's
@@ -1602,6 +1603,19 @@ def rust_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     return out
 
 
+def _perl_module(group: Group, module: str) -> set[str]:
+    """The files perl's @INC search can mean by `module` (`A/B.pm`)."""
+    hits = group.suffix(module)
+    # the path below the nearest include root; "" for a file under none, whose layout says nothing
+    below = {
+        h: re.split(r"(?:^|/)(?:lib|perl5)/", h)[-1] if re.search(r"(?:^|/)(?:lib|perl5)/", h) else "" for h in hits
+    }
+    exact = {h for h in hits if below[h] == module}
+    if exact:
+        return exact
+    return hits if "/" in module else {h for h in hits if "/" not in below[h]}
+
+
 def perl_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
     for n in _walk(_ts_tree("perl", src)):
@@ -1609,12 +1623,12 @@ def perl_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             pkg = next((c for c in n.children if c.type == "package"), None)
             name = _text(pkg, src) if pkg is not None else ""
             if name[:1].isupper():  # lower-case names are pragmas (strict, warnings, lib)
-                out.append(group.suffix(name.replace("::", "/") + ".pm"))
+                out.append(_perl_module(group, name.replace("::", "/") + ".pm"))
         elif n.type == "require_expression":
             bare = next((c for c in n.children if c.type == "bareword"), None)
             lit = next((c for c in n.children if c.type == "string_literal"), None)
             if bare is not None:
-                out.append(group.suffix(_text(bare, src).replace("::", "/") + ".pm"))
+                out.append(_perl_module(group, _text(bare, src).replace("::", "/") + ".pm"))
             elif lit is not None and (spec := _string_value(lit, src)):
                 out.append(group.suffix(spec))
     return out

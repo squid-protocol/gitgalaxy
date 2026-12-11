@@ -69,7 +69,7 @@ public final class Drive {
         show("live zero", live, "A.B", "0");
         Files.writeString(root.resolve("A.B").resolve("G0004V00"), "four");
         show("live zero after a write", live, "A.B", "0");
-        show("plain dsn", live, "A.B", null);
+        show("plain dsn", live, "E.F", null);
         show("no dsn", live, null, null);
     }
 }
@@ -138,5 +138,5 @@ def test_a_new_job_takes_a_new_snapshot_and_a_new_base_starts_at_one(run, label,
 def test_a_caller_that_never_enters_a_job_counts_the_generations_live(run):
     assert Path(run["live zero"]).as_posix() == "A.B/G0003V00"
     assert Path(run["live zero after a write"]).as_posix() == "A.B/G0004V00"
-    assert Path(run["plain dsn"]).as_posix() == "A.B"
+    assert Path(run["plain dsn"]).as_posix() == "E.F"
     assert run["no dsn"] == "null"

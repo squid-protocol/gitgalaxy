@@ -1985,6 +1985,7 @@ def _java_run(
     trunc_opt: bool = False,
     arith_extend: bool = False,
     numproc_pfd: bool = False,
+    style: str = "dispatch",
 ) -> str:
     """The det port's output; `trunc_std` runs it under TRUNC(STD) (Cobol.setTruncBinary, #4684), `trunc_opt` under
     TRUNC(OPT) (STD with Cobol.setTruncOpt's stop, #4706), else TRUNC(BIN) as `cobc -std=ibm` alone; `arith_extend`
@@ -1998,7 +1999,7 @@ def _java_run(
     project.mkdir()
     cls = (unit or name).title()
     r = P.translate(work / f"{name}.cbl", [], f"public class {cls}Service {{\n}}\n", PKG, None, project,
-                    typed=typed, groups=groups, unit=unit, zos_comp5=False)  # fmt: skip
+                    typed=typed, groups=groups, unit=unit, zos_comp5=False, style=style)  # fmt: skip
     assert not r.stats["holes"], r.stats["holes"]
     rt_classes = _runtime_classes(False, "ISO-8859-1")
     srcdir = work / "java"

@@ -10473,14 +10473,14 @@
         "Type Conversions": 1
       },
       "perl/spamassassin/HTML.pm": {
-        "Compute Cores": 16,
-        "Many-Argument Workhorses": 7,
+        "Compute Cores": 17,
+        "Many-Argument Workhorses": 6,
         "Parameter Forwarders": 5
       },
       "perl/spamassassin/Makefile.PL": {
         "Compute Cores": 4,
-        "I/O & Config Routines": 7,
-        "Interface Declarations": 17,
+        "I/O & Config Routines": 8,
+        "Interface Declarations": 16,
         "Parameter Forwarders": 3
       },
       "perl/spamassassin/Message.pm": {
@@ -10507,10 +10507,10 @@
         "Type Conversions": 4
       },
       "perl/spamassassin/SpamAssassin.pm": {
-        "Compute Cores": 23,
+        "Compute Cores": 21,
         "Defensive Guards": 2,
         "Interface Declarations": 2,
-        "Many-Argument Workhorses": 6,
+        "Many-Argument Workhorses": 8,
         "Parameter Forwarders": 27,
         "Type Conversions": 1
       }
@@ -13114,7 +13114,8 @@
         "Parameter Forwarders": 3
       },
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": {
-        "I/O & Config Routines": 1,
+        "Callbacks & Closures": 1,
+        "Compute Cores": 1,
         "Parameter Forwarders": 2
       },
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": {

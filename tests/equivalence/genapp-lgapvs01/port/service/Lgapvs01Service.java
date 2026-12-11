@@ -154,10 +154,10 @@ public class Lgapvs01Service {
                 + " RESP2=" + emResp2;   // 101 bytes
 
         // EXEC CICS LINK PROGRAM('LGSTSQ') COMMAREA(ERROR-MSG) LENGTH(LENGTH OF ERROR-MSG)
-        // TODO: layout mismatch kept from the source: LGSTSQ's commarea is CA-ERROR-MSG (90 data bytes);
-        // the first 90 bytes of ERROR-MSG are mapped onto caData.
+        // TODO: layout mismatch kept from the source: LGSTSQ's commarea is its DFHCOMMAREA (COMMA-DATA, 90 bytes);
+        // the first 90 bytes of ERROR-MSG are mapped onto commaData.
         LgstsqDfhcommarea first = new LgstsqDfhcommarea();
-        first.setCaData(fit(errorMsg, 0, 90));
+        first.setCommaData(fit(errorMsg, 0, 90));
         task.link("LGSTSQ", first, 101);
 
         // IF EIBCALEN > 0
@@ -175,7 +175,7 @@ public class Lgapvs01Service {
                 caData = fit(whole, 0, 90);
             }
             // CA-ERROR-MSG is FILLER 'COMMAREA=' then CA-DATA: LGSTSQ's 90 data bytes are its first 90
-            msg.setCaData(fit("COMMAREA=" + caData, 0, 90));
+            msg.setCommaData(fit("COMMAREA=" + caData, 0, 90));
             // EXEC CICS LINK PROGRAM('LGSTSQ') COMMAREA(CA-ERROR-MSG) LENGTH(LENGTH OF CA-ERROR-MSG)
             task.link("LGSTSQ", msg, 99);
         }

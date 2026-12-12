@@ -90,7 +90,8 @@ def write_contract(port: Path, res: Any, source: Path, corpus: str, rel_source: 
     _, quirks, rulings = contract_data()
     found, applicable = K.curated(quirks, rulings, corpus, rel_source, text)
     c = K.build_contract(res.service, res.java, text, source.name, res.record_layouts, found, applicable,
-                         res.sql_hosts, K.dto_layouts(project, res.java))  # fmt: skip
+                         res.sql_hosts, K.dto_layouts(project, res.java), res.file_layouts,
+                         K.entity_layouts(project, res.java), K.screen_layouts(project, res.java))  # fmt: skip
     (port / "contract").mkdir(parents=True, exist_ok=True)
     (port / "contract" / f"{res.service}.json").write_text(K.to_json(c), encoding="utf-8")
     (port / "contract" / f"{res.service}.md").write_text(K.render_markdown(c), encoding="utf-8")

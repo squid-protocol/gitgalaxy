@@ -4902,8 +4902,8 @@
       "dockerfile/moby/builder/dockerfile/dispatchers_test.go": {
         "Annotated & Test Methods": 1,
         "Callbacks & Closures": 2,
-        "Compute Cores": 7,
-        "I/O & Config Routines": 17,
+        "Compute Cores": 8,
+        "I/O & Config Routines": 16,
         "Parameter Forwarders": 8,
         "State Mutators": 3
       },
@@ -4991,8 +4991,7 @@
         "Type Conversions": 1
       },
       "dockerfile/moby/builder/dockerfile/utils_test.go": {
-        "Defensive Guards": 1,
-        "Type Conversions": 1
+        "Defensive Guards": 2
       }
     },
     "dockerfile/moby/builder/remotecontext": {
@@ -5037,19 +5036,18 @@
       },
       "dockerfile/moby/builder/remotecontext/remote_test.go": {
         "Compute Cores": 2,
-        "Defensive Guards": 4,
-        "I/O & Config Routines": 1,
+        "Defensive Guards": 5,
         "Parameter Forwarders": 1,
         "State Mutators": 1,
         "Type Conversions": 1
       },
       "dockerfile/moby/builder/remotecontext/tarsum_test.go": {
-        "Defensive Guards": 3,
-        "I/O & Config Routines": 2,
+        "Defensive Guards": 4,
+        "I/O & Config Routines": 1,
         "Parameter Forwarders": 1
       },
       "dockerfile/moby/builder/remotecontext/utils_test.go": {
-        "Type Conversions": 1
+        "Defensive Guards": 1
       }
     },
     "dockerfile/moby/builder/remotecontext/git": {

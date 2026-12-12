@@ -113,6 +113,52 @@ slice 1); one with a target that comes back still dispatches.
 ALTER (a `switch` on the altered target), a GO TO to its own paragraph and a GO TO loop head whose arms all come back
 (`while (true)`) are structured too (slice 2, CBSTM03A).
 
+## CICS task factory (`beans`, #10913 slice 2)
+
+A CICS service takes a `CicsTaskFactory` bean: its facades get the task region from it, and with `ports` it binds each
+task's `CicsPorts`. The adapter stays an inner class (it reads the program's storage; typed records first, #10920).
+
+## Likeness score after the `jumps` promotion (measured 2026-12-12, #10901)
+
+All 244 programs of the equivalence cases (one case each), translated only, Java-like profile, `GITGALAXY_DET_PROTO`
+unset. No translate errors and no holes in any snapshot. One scorer (commit 71fbb591ec) measured all three.
+
+| measure | before (c15abf38a0) | promotion only (fc27c2fa56, #10957) | main (71fbb591ec) |
+|---|---|---|---|
+| programs with a paragraph dispatcher | 62 | 11 | 4 |
+| dispatch markers / 100 lines | 1.19 | 0.29 | 0.086 |
+| code lines | 336,877 | 335,434 | 323,795 |
+| runtime calls / 100 lines | 48.50 | 48.71 | 49.68 |
+| byte-backed field share, as the scorer prints it | 0.601 | 0.626 | 0.632 |
+| byte-backed field share, fields only | 0.638 | 0.640 | 0.640 |
+| method lines, p90 | 53 | 52 | 41 |
+| methods over 60 lines | 9.3% | 9.2% | 6.7% |
+| nativeness against java-spring-boot | 0.395 | 0.396 | 0.398 |
+| code-fit z, mean | 0.425 | 0.425 | 0.416 |
+
+- **`jumps` removes the dispatcher and little else.** 51 fewer programs need it, but nativeness, size and runtime
+  calls barely move. Runtime calls per 100 lines rise because lines fall while the number of calls stays about the same.
+- The main column also carries every stage merged after the promotion (#10902 among them); its changes are not all
+  from `jumps`. The four programs still dispatching are COACCT01, CODATE01, COPAUA0C and HCQREAD.
+- **The scorer's byte-backed share overstates the rise.** Its typed-field pattern also matches methods such as
+  `private int p5()`, so removing a dispatcher removes "typed fields". The "fields only" row counts declarations that
+  end in `=` or `;`.
+- A port's directory also holds the services of the programs it calls, so a shared callee is counted once per caller
+  in every column except the dispatcher row (distinct services).
+- Check: `java_spot.py` on its 13-case sample at 71fbb591ec, 13/13 proved.
+
+How to repeat it (for an older commit, run the first two steps in an export of that commit):
+
+```sh
+P="--style structured --typed --groups --idiomatic"
+python tests/tools/det_port.py run $CASES --work W --translate-only $P   # CASES: one case name per program
+for c in $CASES; do mkdir -p T/$c && cp -r W/$c/port/service/. T/$c/; done
+echo "[{\"name\": \"main\", \"dir\": \"$PWD/T\"}]" > manifest.json
+python tests/tools/java_likeness_score.py --manifest manifest.json --out OUT   # OUT/scores.json
+grep -rl 'protected int run(int i)' T | xargs -n1 basename | sort -u | wc -l  # programs with a dispatcher
+python tests/tools/java_spot.py --root S --label main --jobs 2                 # the spot proof
+```
+
 ## The model, and the plan (owner, 2026-12-11)
 
 **Ugly but right is the valuable part.** The det port is proven, deterministic and auditable: the comparator and the
@@ -168,5 +214,13 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 - **facade and COMMAREA DTOs**: every `dto/contract` class the service names, with nested parts: per property the
   COBOL name, PIC, IBM offset and bytes. A DTO or host variable that cannot be laid out is listed with the reason.
 
-Not yet in it: file record layouts, BMS screen DTOs, and contracts for sibling programs of one source file.
+- **file records**: each FILE-CONTROL file's organization and keys, and every 01 of its FD / SD with each field's
+  offset, bytes, PIC, usage, OCCURS and REDEFINES (FILLER included); a file with no FD record is listed with the reason;
+- **VSAM entities**: each `entity/vsam` class (and key class) the service names, with its record length and per field the
+  COBOL name, PIC, offset, bytes and Java property;
+- **BMS screens**: each `dto/screen` view model the service names: mapset, map, and each named field's position, length,
+  attributes, OCCURS, JUSTIFY, INITIAL and Java property.
+
+Not yet in it: IMS segment, MQ message and TS / TD queue or container record layouts, and contracts for sibling
+programs of one source file.
 - The archetype mix in `tests/tools/java_likeness_score.py` reads an interface-only file (a companion Port) as "Interface Declarations Files" and reports the count as `interface_remapped`; the engine labels such a file "State Mutators" (#10916).

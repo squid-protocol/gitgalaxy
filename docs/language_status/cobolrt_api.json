@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 156, "types_public": 117, "members": 1399, "members_public": 888, "members_internal": 511},
+  "summary": {"types": 156, "types_public": 118, "members": 1399, "members_public": 895, "members_internal": 504},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -1313,14 +1313,14 @@
       {"id": "cobolrt.batch.DetFiles.VarSequential.rewrite(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]},
       {"id": "cobolrt.batch.DetFiles.VarSequential.write(int)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness"]}
     ]},
-    {"id": "cobolrt.cics.CommareaBinding", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/cics/CommareaBinding.java", "variants": ["det-batch", "det-standalone"], "supers": [], "visibility": "internal", "evidence": ["emitter", "signature", "harness"], "members": [
-      {"id": "cobolrt.cics.CommareaBinding.bind()", "kind": "method", "returns": "cobolrt.cics.CommareaBinding", "visibility": "internal", "evidence": ["harness"]},
-      {"id": "cobolrt.cics.CommareaBinding.calen()", "kind": "method", "returns": "int", "visibility": "internal", "evidence": ["harness"]},
-      {"id": "cobolrt.cics.CommareaBinding.layouts()", "kind": "method", "returns": "cobolrt.cics.CommareaBinding", "visibility": "internal", "evidence": ["harness"]},
-      {"id": "cobolrt.cics.CommareaBinding.of(CicsTask,Storage,Charset)", "kind": "method", "static": true, "returns": "cobolrt.cics.CommareaBinding", "visibility": "internal", "evidence": ["emitter", "harness"]},
-      {"id": "cobolrt.cics.CommareaBinding.run(Runnable)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
-      {"id": "cobolrt.cics.CommareaBinding.toCaller()", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
-      {"id": "cobolrt.cics.CommareaBinding.typed(Class,int,BiConsumer,BiConsumer)", "kind": "method", "returns": "cobolrt.cics.CommareaBinding", "visibility": "internal", "evidence": ["harness"]}
+    {"id": "cobolrt.cics.CommareaBinding", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/cics/CommareaBinding.java", "variants": ["det-batch", "det-standalone"], "supers": [], "visibility": "public", "evidence": ["emitter", "signature", "harness"], "members": [
+      {"id": "cobolrt.cics.CommareaBinding.bind()", "kind": "method", "returns": "cobolrt.cics.CommareaBinding", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.cics.CommareaBinding.calen()", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.cics.CommareaBinding.layouts()", "kind": "method", "returns": "cobolrt.cics.CommareaBinding", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.cics.CommareaBinding.of(CicsTask,Storage,Charset)", "kind": "method", "static": true, "returns": "cobolrt.cics.CommareaBinding", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cobolrt.cics.CommareaBinding.run(Runnable)", "kind": "method", "returns": "void", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.cics.CommareaBinding.toCaller()", "kind": "method", "returns": "void", "visibility": "public", "evidence": ["harness"]},
+      {"id": "cobolrt.cics.CommareaBinding.typed(Class,int,BiConsumer,BiConsumer)", "kind": "method", "returns": "cobolrt.cics.CommareaBinding", "visibility": "public", "evidence": ["harness"]}
     ]},
     {"id": "cobolrt.cics.DetCics", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/cics/DetCics.java", "variants": ["det-batch", "det-standalone"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "cobolrt.cics.DetCics.NO_COMMAREA", "kind": "field", "static": true, "returns": "long", "visibility": "internal", "evidence": []},

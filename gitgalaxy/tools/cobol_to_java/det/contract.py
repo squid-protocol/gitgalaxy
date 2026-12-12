@@ -12,7 +12,11 @@ module derives the part of that contract the translator and the COBOL source alr
 - ``rulings``: the owner rulings that apply to the program, from a register;
 - ``host_variables``: the declaration of each SQL host variable, as the translator resolved it (``det.sql``);
 - ``dtos``: the COMMAREA and facade DTOs the service names, with their nested parts, laid out as the translator reads
-  them (IBM's offsets; ``det.cics``). A DTO the translator cannot lay out is listed with the reason.
+  them (IBM's offsets; ``det.cics``). A DTO the translator cannot lay out is listed with the reason;
+- ``files``: every FILE-CONTROL file with all the 01 records of its FD / SD, field by field (``det.program``);
+- ``entities``: the VSAM entities (and their composite keys) the service names, at the offsets the forge states;
+- ``screens``: the BMS screen DTOs the service names, with each named field's place, length and attributes.
+  An entity or screen line that cannot be read is listed with the reason, never dropped.
 
 The output is deterministic: the same inputs give the same JSON text.
 """
@@ -27,7 +31,7 @@ from typing import Any
 from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -186,6 +190,152 @@ def dto_layouts(project: Path, java: str) -> list[dict[str, Any]]:
     return [out[cls] for cls in sorted(out)]
 
 
+def _field_entry(x: Any) -> dict[str, Any]:
+    return {
+        "level": x.level,
+        "name": x.name or "FILLER",
+        "offset": x.offset,
+        "bytes": x.size,
+        "pic": x.pic,
+        "usage": x.usage,
+        "digits": x.digits,
+        "scale": x.scale,
+        "signed": x.signed,
+        "occurs": x.occurs,
+        "redefines": x.redefines,
+    }
+
+
+def file_layouts(files: dict, records: list) -> list[dict[str, Any]]:
+    """Every file of the program (``gen.FileDef``) with each 01 of its FD / SD, FILLER included."""
+    out = []
+    for f in files.values():
+        own = [r for r in records if r.section == "FILE" and r.fd == f.fd]
+        entry = {
+            "select": f.select,
+            "dd": f.dd,
+            "organization": f.organization,
+            "access": f.access,
+            "record_key": f.record_key,
+            "varying": f.varying,
+            "records": [
+                {"name": r.name, "bytes": r.size, "fields": [_field_entry(x) for x in r.walk()]} for r in own
+            ],
+        }
+        if f.why:
+            entry["note"] = f.why
+        out.append(entry)
+    return out
+
+
+_NAMES = re.compile(r"\b[A-Z]\w*")
+_ENTITY_HEADER = re.compile(r"^ \* record (\S+) \(.*?, (\d+|None) bytes", re.M)
+_ENTITY_FIELD = re.compile(r"\s*// ([A-Za-z0-9-]+): (.+), offset (\d+), (\d+) bytes(?:\s.*)?$")
+_PRIVATE = re.compile(r"\s*private .+ (\w+)(?: = .*)?;\s*$")
+_JSTR = r'(null|"(?:[^"\\]|\\.)*")'
+_SCREEN_ROW = re.compile(
+    r"\s*new ScreenField\(" + _JSTR + r", (\d+), (\d+), (\d+)" + r", (true|false)" * 5
+    + ", " + _JSTR + ", " + _JSTR + r", (\d+), " + _JSTR + r"\)\)?[,;]?\s*$"
+)  # fmt: skip
+_SCREEN_PUT = re.compile(r'\s*values\.put\(("(?:[^"\\]|\\.)*")(?: \+ "\." \+ \(i \+ 1\))?, (\w+)(?:\.get\(i\))?\);')
+
+
+def _classes(project: Path, pattern: str, java: str) -> dict[str, str]:
+    """The text of each generated class under `pattern` that `java` names."""
+    named = set(_NAMES.findall(java))
+    return {
+        p.stem: p.read_text(encoding="utf-8")
+        for p in sorted((project / "src/main/java").rglob(pattern))
+        if p.stem in named
+    }
+
+
+def _entity_entry(cls: str, text: str) -> dict[str, Any]:
+    header = _ENTITY_HEADER.search(text)
+    fields: list[dict[str, Any]] = []
+    unread: list[str] = []
+    pending: dict[str, Any] | None = None
+    for line in text.splitlines():
+        m = _ENTITY_FIELD.match(line)
+        if m or (line.lstrip().startswith("//") and ", offset " in line):
+            if pending is not None:
+                unread.append(f"{pending['cobol']}: no property follows its comment")
+            pending = None
+            if m is None:
+                unread.append(line.strip())
+                continue
+            pending = {"cobol": m[1], "pic": m[2], "offset": int(m[3]), "bytes": int(m[4])}
+        elif pending is not None and (p := _PRIVATE.match(line)):
+            fields.append({**pending, "property": p[1]})
+            pending = None
+    if pending is not None:
+        unread.append(f"{pending['cobol']}: no property follows its comment")
+    entry: dict[str, Any] = {
+        "entity": cls,
+        "record": header[1] if header else None,
+        "record_bytes": int(header[2]) if header and header[2] != "None" else None,
+        "fields": fields,
+    }
+    if unread:
+        entry["refused"] = unread
+    return entry
+
+
+def entity_layouts(project: Path, java: str) -> list[dict[str, Any]]:
+    """The ``entity/vsam`` classes the service text `java` names, and the composite key classes they hold."""
+    found = _classes(project, "entity/vsam/*.java", java)
+    for text in list(found.values()):
+        found.update(_classes(project, "entity/vsam/*.java", text))
+    return [
+        _entity_entry(cls, text)
+        for cls, text in sorted(found.items())
+        if "@Entity" in text or "@Embeddable" in text
+    ]
+
+
+def _screen_entry(cls: str, text: str) -> dict[str, Any]:
+    names = {k: re.search(rf"String {k} = " + _JSTR + ";", text) for k in ("MAPSET", "MAP")}
+    properties: dict[str, str] = {}
+    fields: list[dict[str, Any]] = []
+    unread: list[str] = []
+    literals = 0
+    for line in text.splitlines():
+        if put := _SCREEN_PUT.match(line):
+            properties[json.loads(put[1])] = put[2]
+        if "new ScreenField(" not in line:
+            continue
+        m = _SCREEN_ROW.match(line)
+        if m is None:
+            unread.append(line.strip())
+            continue
+        name = json.loads(m[1])
+        if name is None:
+            literals += 1
+            continue
+        fields.append({"name": name, "line": int(m[2]), "column": int(m[3]), "length": int(m[4]),
+                       "input": m[5] == "true", "numeric": m[6] == "true", "bright": m[7] == "true",
+                       "dark": m[8] == "true", "initial": json.loads(m[10]), "occurs": int(m[12]),
+                       "justify": json.loads(m[13])})  # fmt: skip
+    for f in fields:
+        f["property"] = properties.get(f["name"])
+    entry: dict[str, Any] = {
+        "screen": cls,
+        "mapset": json.loads(names["MAPSET"][1]) if names["MAPSET"] else None,
+        "map": json.loads(names["MAP"][1]) if names["MAP"] else None,
+        "fields": fields,
+        "unnamed_literals": literals,
+    }
+    if unread:
+        entry["refused"] = unread
+    return entry
+
+
+def screen_layouts(project: Path, java: str) -> list[dict[str, Any]]:
+    """The ``dto/screen`` view models the service text `java` names."""
+    found = _classes(project, "dto/screen/*.java", java)
+    return [_screen_entry(cls, text) for cls, text in sorted(found.items()) if "String MAPSET = " in text]
+
+
 def build_contract(
     service: str,
     java: str,
@@ -196,6 +346,9 @@ def build_contract(
     rulings: list | tuple = (),
     host_variables: list | tuple = (),
     dtos: list | tuple = (),
+    files: list | tuple = (),
+    entities: list | tuple = (),
+    screens: list | tuple = (),
 ) -> dict:
     """The contract of one translated program: `java` is its service class text, `source` its COBOL text."""
     records = [
@@ -217,6 +370,9 @@ def build_contract(
         "effects": source_effects(source),
         "host_variables": list(host_variables),
         "dtos": list(dtos),
+        "files": list(files),
+        "entities": list(entities),
+        "screens": list(screens),
         "quirks": list(quirks),
         "rulings": list(rulings),
     }
@@ -273,6 +429,48 @@ def _dto_lines(d: dict[str, Any]) -> list[str]:
     return out
 
 
+def _file_lines(f: dict[str, Any]) -> list[str]:
+    key = f", key `{f['record_key']}`" if f["record_key"] else ""
+    varying = ""
+    if v := f["varying"]:
+        varying = f", variable {v['min']} to {v['max']} bytes depending on `{v['depending']}`"
+    note = f" (note: {f['note']})" if f.get("note") else ""
+    out = [f"- `{f['select']}` (DD `{f['dd']}`, {f['organization']}, {f['access']}{key}{varying}){note}"]
+    for r in f["records"]:
+        out.append(f"  - record `{r['name']}`, {r['bytes']} bytes")
+        for x in r["fields"][1:]:
+            pic = f"PIC {x['pic']} {x['usage']}" if x["pic"] else (x["usage"] if x["usage"] != "DISPLAY" else "group")
+            times = f", {x['occurs']} times" if x["occurs"] > 1 else ""
+            over = f", redefines `{x['redefines']}`" if x["redefines"] else ""
+            out.append(f"    - `{x['name']}` {pic} at offset {x['offset']}, {x['bytes']} bytes{times}{over}")
+    return out
+
+
+def _entity_lines(e: dict[str, Any]) -> list[str]:
+    record = f"record `{e['record']}`, {e['record_bytes']} bytes" if e["record"] else "key class"
+    out = [f"- `{e['entity']}` ({record})"]
+    out += [f"  - `{x['property']}` = `{x['cobol']}` {x['pic']} at offset {x['offset']}, {x['bytes']} bytes"
+            for x in e["fields"]]  # fmt: skip
+    out += [f"  - not read, keep as is: `{line}`" for line in e.get("refused", ())]
+    return out
+
+
+def _screen_lines(s: dict[str, Any]) -> list[str]:
+    out = [f"- `{s['screen']}` = map `{s['map']}` of mapset `{s['mapset']}` ({s['unnamed_literals']} unnamed literals)"]
+    for x in s["fields"]:
+        marks = [m for m in ("input", "numeric", "bright", "dark") if x[m]]
+        if x["occurs"] > 1:
+            marks.append(f"{x['occurs']} times")
+        if x["justify"]:
+            marks.append(f"justify {x['justify']}")
+        if x["initial"] is not None:
+            marks.append(f"initial {json.dumps(x['initial'], ensure_ascii=False)}")
+        extra = f"; {', '.join(marks)}" if marks else ""
+        out.append(f"  - `{x['property']}` = `{x['name']}` at ({x['line']},{x['column']}), {x['length']} bytes{extra}")
+    out += [f"  - not read, keep as is: `{line}`" for line in s.get("refused", ())]
+    return out
+
+
 def render_markdown(contract: dict) -> str:
     """A short summary a cleanup brief can include."""
     out = [
@@ -306,6 +504,16 @@ def render_markdown(contract: dict) -> str:
         out += _dto_lines(d)
     if not contract["dtos"]:
         out.append("- none")
+    for title, key, lines in (
+        ("## File records (every byte of each 01)", "files", _file_lines),
+        ("## VSAM entities", "entities", _entity_lines),
+        ("## BMS screens", "screens", _screen_lines),
+    ):
+        out += ["", title, ""]
+        for item in contract[key]:
+            out += lines(item)
+        if not contract[key]:
+            out.append("- none")
     out += ["", "## Byte-exact quirks (reproduced on purpose)", ""]
     for q in contract["quirks"]:
         out.append(f"- line {q['line']}: {q['title']}. `{q['text']}`. {q['keep']} (compared by case `{q['case']}`, "

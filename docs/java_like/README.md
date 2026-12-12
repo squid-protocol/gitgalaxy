@@ -166,5 +166,13 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 - **facade and COMMAREA DTOs**: every `dto/contract` class the service names, with nested parts: per property the
   COBOL name, PIC, IBM offset and bytes. A DTO or host variable that cannot be laid out is listed with the reason.
 
-Not yet in it: file record layouts, BMS screen DTOs, and contracts for sibling programs of one source file.
+- **file records**: each FILE-CONTROL file's organization and keys, and every 01 of its FD / SD with each field's
+  offset, bytes, PIC, usage, OCCURS and REDEFINES (FILLER included); a file with no FD record is listed with the reason;
+- **VSAM entities**: each `entity/vsam` class (and key class) the service names, with its record length and per field the
+  COBOL name, PIC, offset, bytes and Java property;
+- **BMS screens**: each `dto/screen` view model the service names: mapset, map, and each named field's position, length,
+  attributes, OCCURS, JUSTIFY, INITIAL and Java property.
+
+Not yet in it: IMS segment, MQ message and TS / TD queue or container record layouts, and contracts for sibling
+programs of one source file.
 - The archetype mix in `tests/tools/java_likeness_score.py` reads an interface-only file (a companion Port) as "Interface Declarations Files" and reports the count as `interface_remapped`; the engine labels such a file "State Mutators" (#10916).

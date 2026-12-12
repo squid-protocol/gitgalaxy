@@ -67,6 +67,8 @@ IBM is the reference, GnuCOBOL the instrument; refuse by name, never loosen a pr
 ## Never
 Merge (unless told to), rebase, force-push, close issues, `--no-verify`, `reset --hard`, rewrite published history, edit `shepherd-*.yml` without the owner's per-PR OK, route around a denial or classifier block (STOP and report).
 
+Before acting on an old `owner-questions/` file, re-check its "Facts checked" against origin/main: the question may ask for work already merged (#10692).
+
 ## After pushing
 To queue a green PR for merge, label it `shepherd:merge` (docs/ci.md); fallback `python tests/tools/box/ci_shepherd.py add N`. Label `shepherd:merge` only; never write a `shepherd:approved` marker comment (`.claude/rules/shepherd-markers.md`).
 

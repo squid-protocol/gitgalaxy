@@ -41,6 +41,7 @@ Existing targets to copy from: `tests/java_targets/cbsa-inqcust/` (CICS, VSAM), 
 6. **Measure** with `tests/tools/java_likeness_score.py` `code_markers` on the target's `port/` and on the det
    service files it replaces: code lines, runtime calls / 100 lines, dispatch markers / 100 lines, byte-backed field
    share, methods over 60 lines.
+   `code_markers` takes a directory Path, not file contents: copy the det service into a scratch dir to measure it (#10947).
 7. **README** (`tests/java_targets/<case>/README.md`): layout table (file, role, uses cobolrt?), the comparison
    table, prove steps, surprises, and the **stage map**: each target piece → the det stage that does or could
    produce it, marked exists / in flight (with issue) / needs design / needs judgement. The stage map is the main

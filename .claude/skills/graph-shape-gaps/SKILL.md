@@ -21,6 +21,10 @@ shape is, not whether the engine gets it wrong: only a catalog case shows that.
   `<scratch>` first on `PYTHONPATH`. A different `tree-sitter-language-pack` changes shape keys and counts.
 - The traps in `.claude/skills/callgraph-miss-sweep/SKILL.md` ("Local measurement traps" and "Resolver / shield /
   extractor traps") apply here: read them before a resolver or shield change.
+- Run the graph-shape pytest files from `/tmp` (not the repo root); the two take about 8 minutes (#10936).
+- A fixture file under `docs/` can draw no edge for a link the engine draws under `sub/`: use a neutral directory name (#10883).
+- `test_the_miner_registers_jcl_as_grammarless` pins the exact `GRAMMARLESS` set, so a new lexical miner extractor puts that test file in the PR (#10883).
+- Zig tests need the pack pinned in `ci/requirements/treesitter.txt`: the selfscan venv's 1.21.0 fails nine `tests/tools` tests (#10898).
 
 ## 1. Read the case
 

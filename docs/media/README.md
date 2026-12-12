@@ -355,7 +355,7 @@ other stages.
 
 ```bash
 python scripts/media/translation_flow_explainer.py --timeline <dir>/timeline.json --blockers carddemo \
-    --out docs/media/translation-flow-loop
+    --out=docs/media/translation-flow-loop
 ```
 
 ## Regenerate

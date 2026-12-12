@@ -1513,24 +1513,6 @@
    ]
   },
   {
-   "id": "7b724fc777",
-   "op": "LIT",
-   "line": 342,
-   "before": "CicsTask task = region.linked(\"ECS001\", null);",
-   "after": "CicsTask task = region.linked(\"XCS001\", null);",
-   "verdict": "harness-gap",
-   "reason": "handleLink() names ECS001 in region.linked: `try` and the ledger run with --no-facades, and the case is not `linked`, so a wrong program name in this deployed entry point is not compared"
-  },
-  {
-   "id": "7ecb55773b",
-   "op": "LIT",
-   "line": 343,
-   "before": "region.run(task, \"ECS001\", this::runTask);",
-   "after": "region.run(task, \"XCS001\", this::runTask);",
-   "verdict": "harness-gap",
-   "reason": "handleLink() passes ECS001 to region.run: the deployed entry is outside the ledger's --no-facades proof and the case is not `linked`, so the region's program name here is not compared"
-  },
-  {
    "id": "e4c5151761",
    "op": "CON",
    "line": 428,

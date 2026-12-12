@@ -1,0 +1,75 @@
+{
+ "kind": "cics",
+ "corpus": "zecs",
+ "program": "ECS001",
+ "program_source": "Source/ECS001.cbl",
+ "copy_dirs": [],
+ "transid": "ECS1",
+ "clock": "2026/10/01 10:30:15.00",
+ "datasets": {},
+ "commarea": null,
+ "linked": true,
+ "screens": {},
+ "urimaps": [
+  [
+   "ECS001",
+   "",
+   "/resources/ecs/walmart/cache/"
+  ]
+ ],
+ "scenarios": [
+  {
+   "name": "get",
+   "commarea": null,
+   "terminal": "ECS1 GET mykey",
+   "http_peers": [
+    {
+     "scheme": "HTTP",
+     "host": "zecs.example.com",
+     "port": 8080,
+     "urimap": "ECS001",
+     "path": "/resources/ecs/walmart/cache/",
+     "exchanges": [
+      {
+       "method": "GET",
+       "path": "/resources/ecs/walmart/cache/mykey",
+       "query": "",
+       "status": 200,
+       "statustext": "OK",
+       "mediatype": "text/plain",
+       "body": "value one\r%value two\r%"
+      }
+     ]
+    }
+   ],
+   "why": "#9630: the sibling scenario entered by LINK (the case is `linked`): GET mykey: A2000 splits line 1 into ECS1 / GET / the key (ECS-KEY-LEN its length), the path is the URIMAP's PATH plus the key, WEB CONVERSE GET, the body split at CR LF into TERM-LINES(2..): 'Command successfully processed.'"
+  },
+  {
+   "name": "put",
+   "commarea": null,
+   "terminal": "ECS1 PUT mykey                                                                  ",
+   "http_peers": [
+    {
+     "scheme": "HTTP",
+     "host": "zecs.example.com",
+     "port": 8080,
+     "urimap": "ECS001",
+     "path": "/resources/ecs/walmart/cache/",
+     "exchanges": [
+      {
+       "method": "PUT",
+       "path": "/resources/ecs/walmart/cache/mykey",
+       "query": "",
+       "status": 200,
+       "statustext": "OK",
+       "mediatype": "text/plain",
+       "body": ""
+      }
+     ]
+    }
+   ],
+   "why": "#9630: the sibling scenario entered by LINK (the case is `linked`): PUT with no body lines: BODY-DATA-LEN 0 after the SUBTRACT, WEB CONVERSE PUT FROM"
+  }
+ ],
+ "notes": "ECS001 as a LINKed program: the deployed-entry sibling of zecs-ecs001 (a terminal transaction, ECS1). handleLink names the program in region.linked / region.run, which the terminal-started case never enters, so a wrong program name there went uncompared (#9630). The two scenarios are the GET and PUT of the sibling, entered by LINK with the operator's screen still the task's terminal. Run it through the det port (`det_port.py run zecs-ecs001-linked --work DIR`), never plain `equivalence.py run`. Derived from zECS (github.com/walmartlabs/zECS, Apache-2.0): LICENSE and NOTICE here are the corpus's own."
+}

@@ -6,10 +6,12 @@ module derives the part of that contract the translator and the COBOL source alr
 - ``entry_points``: the service's public method signatures (``runTask``, ``handleLink``, ``runBatch``, ...);
 - ``records``: the LINKAGE records the idiomatic passes made (name, COBOL layout offsets and lengths);
 - ``effects``: every external effect in the COBOL source, each with its line: EXEC CICS commands with their options,
-  EXEC SQL statements with their host variables, FILE-CONTROL files, and DISPLAY (SYSOUT).
+  EXEC SQL statements with their host variables, FILE-CONTROL files, and DISPLAY (SYSOUT);
+- ``quirks``: byte-exact behaviour the port reproduces on purpose, from a curated file, each with its COBOL line and a
+  case that compares it. A quirk whose quoted line no longer matches the source is refused by name;
+- ``rulings``: the owner rulings that apply to the program, from a register.
 
-Not yet here (remaining slices of #10921): byte-exact quirks with their COBOL line, owner rulings, SQL host-variable
-widths. The output is deterministic: the same inputs give the same JSON text.
+Not yet here (remaining slices of #10921): SQL host-variable widths, facade DTO layouts. The output is deterministic: the same inputs give the same JSON text.
 """
 
 from __future__ import annotations
@@ -21,7 +23,7 @@ from typing import Any
 from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det.cics import parse_exec
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -115,7 +117,38 @@ def source_effects(source: str) -> list[dict[str, Any]]:
     return effects
 
 
-def build_contract(service: str, java: str, source: str, source_name: str, record_layouts: tuple = ()) -> dict:
+def curated(quirks: dict, rulings: dict, corpus: str, rel_source: str, source: str) -> tuple[list, list]:
+    """The quirks and rulings of one program. `quirks` and `rulings` are the curated files' parsed JSON, `rel_source` the
+    program's path inside `corpus`, `source` its COBOL text. Raises ValueError for a quirk whose quoted text is not on
+    its line, or that names a ruling the register does not have."""
+    register = {r["id"]: r for r in rulings.get("rulings", ())}
+    lines = [" ".join(body.split()) for body in _code_text(source)[0].split("\n")]
+    found: list[dict[str, Any]] = []
+    for q in quirks.get("quirks", ()):
+        for site in q["sites"]:
+            if (site["corpus"], site["source"]) != (corpus, rel_source):
+                continue
+            n = site["line"]
+            if not 0 < n <= len(lines) or " ".join(site["text"].split()) != lines[n - 1]:
+                raise ValueError(f"quirk {q['id']}: {rel_source} line {n} does not read {site['text']!r}")
+            unknown = [r for r in q["rulings"] if r not in register]
+            if unknown:
+                raise ValueError(f"quirk {q['id']}: no such ruling: {', '.join(unknown)}")
+            found.append({"id": q["id"], "title": q["title"], "keep": q["keep"], "rulings": q["rulings"],
+                          "line": n, "text": site["text"], "case": site["case"], "witness": site["witness"]})  # fmt: skip
+    found.sort(key=lambda f: (f["line"], f["id"]))
+    return found, [r for r in register.values() if r.get("corpus") in (None, corpus)]
+
+
+def build_contract(
+    service: str,
+    java: str,
+    source: str,
+    source_name: str,
+    record_layouts: tuple = (),
+    quirks: list | tuple = (),
+    rulings: list | tuple = (),
+) -> dict:
     """The contract of one translated program: `java` is its service class text, `source` its COBOL text."""
     records = [
         {
@@ -134,6 +167,8 @@ def build_contract(service: str, java: str, source: str, source_name: str, recor
         "entry_points": COMP._public_entry_signatures(service, java),
         "records": records,
         "effects": source_effects(source),
+        "quirks": list(quirks),
+        "rulings": list(rulings),
     }
 
 
@@ -178,4 +213,16 @@ def render_markdown(contract: dict) -> str:
         out.append("- none")
     out += ["", "## External effects (compared by the equivalence cases)", ""]
     out += [_effect_line(e) for e in contract["effects"]] or ["- none"]
+    out += ["", "## Byte-exact quirks (reproduced on purpose)", ""]
+    for q in contract["quirks"]:
+        out.append(f"- line {q['line']}: {q['title']}. `{q['text']}`. {q['keep']} (compared by case `{q['case']}`, "
+                   f"`{q['witness']}`)")  # fmt: skip
+    if not contract["quirks"]:
+        out.append("- none curated")
+    out += ["", "## Owner rulings", ""]
+    for r in contract["rulings"]:
+        issue = f", #{r['issue']}" if r.get("issue") else ""
+        out.append(f"- `{r['id']}` ({r['date']}{issue}): {r['ruling']}")
+    if not contract["rulings"]:
+        out.append("- none")
     return "\n".join(out) + "\n"

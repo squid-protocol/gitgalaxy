@@ -1,0 +1,279 @@
+{
+  "quirks": [
+    {
+      "id": "abstime-s9-8-truncation",
+      "title": "ABSTIME is kept in an S9(8) COMP item, so FORMATTIME reads a truncated value (the date is 1900)",
+      "keep": "Keep only the low eight decimal digits of the ABSTIME before formatting the date or time. Do not widen the item.",
+      "rulings": [
+        "genapp-1900-date"
+      ],
+      "sites": [
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgacdb01.cbl",
+          "line": 41,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgacdb01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgacdb02.cbl",
+          "line": 39,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgacdb02",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgacus01.cbl",
+          "line": 34,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgacus01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgacvs01.cbl",
+          "line": 26,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgacvs01",
+          "witness": "add-duplicate-key"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgapdb01.cbl",
+          "line": 36,
+          "text": "01 ABS-TIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgapdb01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgapol01.cbl",
+          "line": 36,
+          "text": "01 ABS-TIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgapol01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgapvs01.cbl",
+          "line": 54,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgapvs01",
+          "witness": "add-duplicate-key"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgastat1.cbl",
+          "line": 16,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgastat1",
+          "witness": "event-first"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgdpdb01.cbl",
+          "line": 36,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgdpdb01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgdpol01.cbl",
+          "line": 34,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgdpol01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgdpvs01.cbl",
+          "line": 32,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgdpvs01",
+          "witness": "delete-not-on-file"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgicdb01.cbl",
+          "line": 35,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgicdb01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgicus01.cbl",
+          "line": 36,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgicus01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgipdb01.cbl",
+          "line": 43,
+          "text": "01 ABS-TIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgipdb01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgipol01.cbl",
+          "line": 36,
+          "text": "01 ABS-TIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgipol01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgucdb01.cbl",
+          "line": 51,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgucdb01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgucus01.cbl",
+          "line": 34,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgucus01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgucvs01.cbl",
+          "line": 27,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgucvs01",
+          "witness": "update-not-on-file"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgupdb01.cbl",
+          "line": 34,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgupdb01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgupol01.cbl",
+          "line": 34,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgupol01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgupvs01.cbl",
+          "line": 57,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgupvs01",
+          "witness": "update-not-on-file"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgwebst5.cbl",
+          "line": 35,
+          "text": "01 WS-ABSTIME PIC S9(8) COMP VALUE +0.",
+          "case": "genapp-lgwebst5",
+          "witness": "statistics"
+        }
+      ]
+    },
+    {
+      "id": "sqlrc-overwrites-message",
+      "title": "MOVE SQLCODE TO EM-SQLRC overwrites the last six bytes of the message in EM-VARIABLE",
+      "keep": "Keep the message and EM-SQLRC in the same bytes: the text written before the SQLCODE move loses its last six bytes.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgacdb01.cbl",
+          "line": 297,
+          "text": "MOVE SQLCODE TO EM-SQLRC",
+          "case": "genapp-lgacdb01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgacdb02.cbl",
+          "line": 194,
+          "text": "MOVE SQLCODE TO EM-SQLRC",
+          "case": "genapp-lgacdb02",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgapdb01.cbl",
+          "line": 564,
+          "text": "MOVE SQLCODE TO EM-SQLRC",
+          "case": "genapp-lgapdb01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgdpdb01.cbl",
+          "line": 214,
+          "text": "MOVE SQLCODE TO EM-SQLRC",
+          "case": "genapp-lgdpdb01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgicdb01.cbl",
+          "line": 214,
+          "text": "MOVE SQLCODE TO EM-SQLRC",
+          "case": "genapp-lgicdb01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgipdb01.cbl",
+          "line": 999,
+          "text": "MOVE SQLCODE TO EM-SQLRC",
+          "case": "genapp-lgipdb01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgucdb01.cbl",
+          "line": 191,
+          "text": "MOVE SQLCODE TO EM-SQLRC",
+          "case": "genapp-lgucdb01",
+          "witness": "no-commarea"
+        },
+        {
+          "corpus": "cics-genapp",
+          "source": "base/src/lgupdb01.cbl",
+          "line": 504,
+          "text": "MOVE SQLCODE TO EM-SQLRC",
+          "case": "genapp-lgupdb01",
+          "witness": "no-commarea"
+        }
+      ]
+    },
+    {
+      "id": "carried-cycle-debit",
+      "title": "OUT-ACCT-CURR-CYC-DEBIT is set only when the input debit is zero, so other records inherit the previous value",
+      "keep": "Keep the output field's value from the previous record when the input debit is not zero. Do not default or copy it.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "aws-mainframe-modernization-carddemo",
+          "source": "app/cbl/CBACT01C.cbl",
+          "line": 236,
+          "text": "IF ACCT-CURR-CYC-DEBIT EQUAL TO ZERO",
+          "case": "carddemo-readacct",
+          "witness": "main"
+        }
+      ]
+    }
+  ],
+  "exempt": {}
+}

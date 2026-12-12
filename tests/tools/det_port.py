@@ -21,6 +21,7 @@ summary.json / check.json carry them as parity_warnings: a hint where to look, n
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -70,12 +71,25 @@ def profile_kwargs(program: str) -> dict[str, Any]:
     return {**out, "idiomatic": True, **({"telemetry_counts": counts} if counts is not None else {})}
 
 
-def write_contract(port: Path, res: Any, source: Path) -> None:
+# #10921: the curated data of the contract's quirks and rulings sections
+CONTRACT_DATA = Path(__file__).resolve().parents[1] / "equivalence" / "contract"
+
+
+def contract_data() -> tuple[str, dict, dict]:
+    """(digest, quirks, rulings) of the curated files. The digest keys the port cache, so an edit re-emits."""
+    raw = [(CONTRACT_DATA / f"{n}.json").read_bytes() for n in ("quirks", "rulings")]
+    return hashlib.sha256(b"\0".join(raw)).hexdigest(), json.loads(raw[0]), json.loads(raw[1])
+
+
+def write_contract(port: Path, res: Any, source: Path, corpus: str, rel_source: str) -> None:
     """#10921: the must-not-change contract of one translated program, `port/contract/<Service>.json` and `.md`."""
     from gitgalaxy.core.source_text import read_source
     from gitgalaxy.tools.cobol_to_java.det import contract as K
 
-    c = K.build_contract(res.service, res.java, read_source(source).text, source.name, res.record_layouts)
+    text = read_source(source).text
+    _, quirks, rulings = contract_data()
+    found, applicable = K.curated(quirks, rulings, corpus, rel_source, text)
+    c = K.build_contract(res.service, res.java, text, source.name, res.record_layouts, found, applicable)
     (port / "contract").mkdir(parents=True, exist_ok=True)
     (port / "contract" / f"{res.service}.json").write_text(K.to_json(c), encoding="utf-8")
     (port / "contract" / f"{res.service}.md").write_text(K.render_markdown(c), encoding="utf-8")
@@ -111,8 +125,6 @@ class _NotCached(Exception):
 def translate_key(case: dict[str, Any], style: str, typed: bool, groups: bool) -> str:
     """What the translation of `case` reads besides the corpus and the engine (those key the cache entry): the case
     without its scenarios and notes, the layers, and the bytes of the tools that shape the port."""
-    import hashlib
-
     h = hashlib.sha256()
     body = {k: v for k, v in case.items() if k not in NOT_TRANSLATED}
     proto = os.environ.get("GITGALAXY_DET_PROTO", "")  # the prototype switches (det/program.proto) shape the port too
@@ -189,7 +201,7 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
     (port / "service" / f"{r.service}.java").write_text(r.java, encoding="utf-8")
     write_paragraph_methods(port / "service" / f"{r.service}.java", r.stats.get("paragraph_methods"))
     if PROFILE.get("emit_contract"):
-        write_contract(port, r, program_file(case, corpus))
+        write_contract(port, r, program_file(case, corpus), case["corpus"], case["program_source"])
     for x in r.extra:  # #5106: the sibling programs of the same source the program CALLs, each its own service
         (port / "service" / f"{x.service}.java").write_text(x.java, encoding="utf-8")
         if x.stats.get("companion"):  # an idiomatic pass's record DTOs: a file of the port, no program
@@ -214,7 +226,9 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
         (port / "service" / f"{x.service}.java").write_text(x.java, encoding="utf-8")
         write_paragraph_methods(port / "service" / f"{x.service}.java", x.stats.get("paragraph_methods"))
         if PROFILE.get("emit_contract"):
-            write_contract(port, x, program_file(case, corpus, extra["program_source"]))
+            write_contract(
+                port, x, program_file(case, corpus, extra["program_source"]), case["corpus"], extra["program_source"]
+            )
         for c in getattr(x, "extra", []):
             if c.stats.get("companion"):
                 (port / "service" / f"{c.service}.java").write_text(c.java, encoding="utf-8")
@@ -575,7 +589,7 @@ def main() -> int:
     if args.emit_companions:
         PROFILE["emit_companions"] = True
     if args.emit_contract:
-        PROFILE["emit_contract"] = True
+        PROFILE["emit_contract"] = contract_data()[0]
     if args.idiomatic:
         PROFILE.update({"idiomatic": True})
         if args.telemetry:

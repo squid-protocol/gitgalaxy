@@ -147,8 +147,10 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 - **entry points**: the service's public method signatures (`runTask`, `handleLink`, `runBatch`, ...);
 - **records**: the LINKAGE records the idiomatic passes made, with their COBOL offsets and lengths;
 - **effects**, each with its COBOL line: EXEC CICS commands with every option (and which options the cases compare),
-  EXEC SQL statements with their host variables, FILE-CONTROL files, DISPLAY (SYSOUT).
+  EXEC SQL statements with their host variables, FILE-CONTROL files, DISPLAY (SYSOUT);
+- **quirks**: byte-exact behaviour to reproduce on purpose, each with its COBOL line and a case that compares it,
+  curated in `tests/equivalence/contract/quirks.json`. A quoted line that no longer matches the source stops the run;
+- **rulings**: the owner rulings that apply to the program, from `tests/equivalence/contract/rulings.json`.
 
-Not yet in it (remaining slices of #10921): byte-exact quirks with their COBOL line, owner rulings, SQL host-variable
-widths.
+Not yet in it (remaining slices of #10921): SQL host-variable widths, facade DTO layouts.
 - The archetype mix in `tests/tools/java_likeness_score.py` reads an interface-only file (a companion Port) as "Interface Declarations Files" and reports the count as `interface_remapped`; the engine labels such a file "State Mutators" (#10916).

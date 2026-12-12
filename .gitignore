@@ -211,6 +211,7 @@ tests/equivalence/det_sweep_receipts.json
 # ...and the det mutation ledgers' receipts, the same way
 tests/equivalence/det_mutation_receipts.json
 !tests/equivalence/infeasible_outcomes/*.json
+!tests/equivalence/contract/*.json
 !tests/cics_crucible/ports/*/*/evidence.json
 !tests/cics_crucible/fixture/**/*.json
 !tests/cics_crucible/strengthened/**/*.json

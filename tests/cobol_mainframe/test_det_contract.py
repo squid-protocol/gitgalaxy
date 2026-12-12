@@ -221,7 +221,7 @@ def test_every_quoted_line_is_in_the_pinned_corpus(corpus: str) -> None:
     "quirk, shape",
     [
         ("abstime-s9-8-truncation", r"ABS(?:-)?TIME\s+PIC\s+S9\(8\)\s+COMP"),
-        ("sqlrc-overwrites-message", r"MOVE\s+SQLCODE\s+TO\s+EM-SQLRC"),
+        ("sqlrc-in-message-tail", r"MOVE\s+SQLCODE\s+TO\s+EM-SQLRC"),
     ],
 )
 def test_class_sweep_every_genapp_program_with_the_shape_is_curated(quirk: str, shape: str) -> None:

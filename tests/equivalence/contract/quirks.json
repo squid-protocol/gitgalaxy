@@ -187,9 +187,9 @@
       ]
     },
     {
-      "id": "sqlrc-overwrites-message",
-      "title": "MOVE SQLCODE TO EM-SQLRC overwrites the last six bytes of the message in EM-VARIABLE",
-      "keep": "Keep the message and EM-SQLRC in the same bytes: the text written before the SQLCODE move loses its last six bytes.",
+      "id": "sqlrc-in-message-tail",
+      "title": "MOVE SQLCODE TO EM-SQLRC writes into the last six bytes of the group EM-VARIABLE, even after a literal replaced the whole group",
+      "keep": "Keep EM-VARIABLE as one fixed-width buffer: a literal moved to it replaces its CNUM= and SQLCODE= labels and pads with spaces, then the SQLCODE overwrites the last six bytes. Do not rebuild the message from its fields.",
       "rulings": [],
       "sites": [
         {

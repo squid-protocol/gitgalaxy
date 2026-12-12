@@ -191,6 +191,11 @@ def _effect_line(e: dict[str, Any]) -> str:
     return f"- {where}: SYSOUT `DISPLAY {e['operand']}`"
 
 
+def _ruling_line(date: str, ruling: str, issue: int | None = None, **entry: Any) -> str:
+    """One register entry, its fields named so an entry with a missing one is refused."""
+    return f"- `{entry['id']}` ({date}{f', #{issue}' if issue else ''}): {ruling}"
+
+
 def render_markdown(contract: dict) -> str:
     """A short summary a cleanup brief can include."""
     out = [
@@ -220,9 +225,7 @@ def render_markdown(contract: dict) -> str:
     if not contract["quirks"]:
         out.append("- none curated")
     out += ["", "## Owner rulings", ""]
-    for r in contract["rulings"]:
-        issue = f", #{r['issue']}" if r.get("issue") else ""
-        out.append(f"- `{r['id']}` ({r['date']}{issue}): {r['ruling']}")
+    out += [_ruling_line(**r) for r in contract["rulings"]]
     if not contract["rulings"]:
         out.append("- none")
     return "\n".join(out) + "\n"

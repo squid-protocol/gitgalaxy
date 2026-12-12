@@ -24,6 +24,7 @@ from gitgalaxy.tools.cobol_to_java.det import cics as C
 from gitgalaxy.tools.cobol_to_java.det import cics_filecontrol as FC
 from gitgalaxy.tools.cobol_to_java.det import comments as CM
 from gitgalaxy.tools.cobol_to_java.det import companions as COMP
+from gitgalaxy.tools.cobol_to_java.det import contract as CT
 from gitgalaxy.tools.cobol_to_java.det import dli as DLI
 from gitgalaxy.tools.cobol_to_java.det import dyncall
 from gitgalaxy.tools.cobol_to_java.det import expr as E
@@ -55,6 +56,7 @@ class Result:
     # the idiomatic passes' LINKAGE records with their COBOL layouts: the companions' typed entries (companions.py)
     record_layouts: tuple[COMP.RecordLayout, ...] = ()
     sql_hosts: tuple[dict, ...] = ()  # #10921: the contract's SQL host variables (det.sql.Sql.host_layouts)
+    file_layouts: tuple[dict, ...] = ()  # #10921: the contract's file records (det.contract.file_layouts)
 
 
 IMAGE_PIECE = 400  # base64 characters per line of a storage image
@@ -2804,7 +2806,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         if lift_reasons:
             stats["lift_reasons"] = dict(sorted(lift_reasons.items()))
     sql_hosts = tuple(gen.sql.host_layouts()) if gen.sql is not None else ()  # (#10921: after the Java is emitted)
-    return Result(java, service, stats, siblings_out, record_layouts, sql_hosts)
+    files = tuple(CT.file_layouts(prog.files, records))
+    return Result(java, service, stats, siblings_out, record_layouts, sql_hosts, files)
 
 
 def _record_io(proc: S.Procedure, fd: G.FileDef, records: list) -> bool:

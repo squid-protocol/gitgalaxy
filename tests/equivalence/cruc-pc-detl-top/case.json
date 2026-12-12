@@ -39,6 +39,14 @@
       "terminal": "PC12"
     },
     {
+      "name": "no-context-plain-entry",
+      "aid": "DFHENTER",
+      "commarea": null,
+      "plain_entry": true,
+      "why": "EIBCALEN 0 through handleTransaction(transid, request), the overload that carries no bytes",
+      "terminal": "PC12"
+    },
+    {
       "name": "bytes-only-10",
       "aid": "DFHENTER",
       "commarea_hex": "F0F0F0F3D7C6F3404040",

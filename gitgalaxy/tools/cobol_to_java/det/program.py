@@ -406,6 +406,17 @@ _TASK_ENDS = re.compile(r"(?is)^\s*EXEC\s+CICS\s+(RETURN|XCTL|ABEND)\b")
 _NO_RAISE = re.compile(r"(?is)\b(RESP|NOHANDLE)\b")  # a RETURN / XCTL that fails goes on (cics_program: rr[0] != 0)
 
 
+def _next_names(proc: S.Procedure, k: int) -> set[str]:
+    """The names a GO TO from paragraph k reaches by falling through (the next paragraph, past empty ones): such a GO TO is a
+    return in the structured style, so it is not itself an end of the path -- the path goes on into that paragraph (#10904)."""
+    out: set[str] = set()
+    for q in proc.paragraphs[k + 1 :]:
+        out.add(q.name)
+        if q.body:
+            break
+    return out
+
+
 def ending_paths(proc: S.Procedure, ranges: list[tuple[int, int]], consts: dict[str, str]) -> dict[int, int]:
     """jumps (the structured default): each paragraph whose fall-through surely ends the task or program, with the last paragraph it
     runs -- the path passes no PERFORM range's end (control could go back to a PERFORMer), and a GO TO into another
@@ -419,7 +430,7 @@ def ending_paths(proc: S.Procedure, ranges: list[tuple[int, int]], consts: dict[
         new: dict[int, int] = {}
         for j in range(n):
             k = j
-            while k < n and not _ends(proc.paragraphs[k].body, names, consts):
+            while k < n and not _ends(proc.paragraphs[k].body, names - _next_names(proc, k), consts):
                 k = n if k in ends else k + 1
             if k < n:
                 new[j] = k

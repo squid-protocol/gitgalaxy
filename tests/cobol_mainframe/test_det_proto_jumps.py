@@ -243,13 +243,15 @@ def test_goto_into_a_path_that_ends_the_task(tmp_path: Path) -> None:
     names = [p.name for p in proc.paragraphs]
     ranges = P.perform_ranges(proc)
     paths = P.ending_paths(proc, ranges, {})
-    for n in ("ENDIT", "NO-DATA", "ERROR-OUT"):
+    for n in ("ENDIT", "ERROR-OUT"):
         assert paths[names.index(n)] == names.index(n)
+    # NO-DATA's GO TO the next paragraph is a fall-through: the path goes on into ERROR-OUT (#10904)
+    assert paths[names.index("NO-DATA")] == names.index("ERROR-OUT")
     assert names.index("WORK-PARA") not in paths  # a PERFORM's last paragraph: falling off it goes back
     assert P.structurable(proc, records) is True
     res = P.translate(tmp_path / "DEMO.cbl", [], STUB, "com.example", project=tmp_path, style="structured", typed=True)
     assert "protected int run(int i)" not in res.java
-    assert re.search(r"// GO TO NO-DATA\n\s*if \(true\) \{ noData\(\); return; \}", res.java)
+    assert re.search(r"// GO TO NO-DATA\n\s*if \(true\) \{\s*noData\(\);\s*errorOut\(\);\s*return;\s*\}", res.java)
     assert re.search(r"// GO TO ENDIT\n\s*if \(true\) \{ endit\(\); return; \}", res.java)
 
 

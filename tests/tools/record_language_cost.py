@@ -16,8 +16,9 @@ Token bases recorded (all of them — pick whichever you graph on):
   cache_read_tokens  prompt-cache reads (cheap, but the bulk of throughput)
   total_tokens       fresh + output + cache_read (everything processed)
 
-Cost is estimated from the per-model token split against the pricing table
-below (USD / 1M tokens). Cache reads price at 0.1x input, cache writes at 1.25x.
+Usage is counted once per API message (a transcript repeats a message on several
+lines) and priced per model by ``session_usage.py``. Ledger rows written before
+#10922 summed every line, so their tokens and dollars are too high.
 
 Typical use, at the end of an addition (from the engine worktree):
 
@@ -40,20 +41,10 @@ import glob
 import json
 import os
 import sys
+from pathlib import Path
 
-# USD per 1M tokens. input/output are list prices; cache_read ~= 0.1x input,
-# cache_write ~= 1.25x input (5-minute TTL). Keep in sync with the claude-api
-# skill's pricing table when models change.
-PRICING = {
-    "claude-fable-5": {"in": 10.0, "out": 50.0},
-    "claude-mythos-5": {"in": 10.0, "out": 50.0},
-    "claude-opus-4-8": {"in": 5.0, "out": 25.0},
-    "claude-opus-4-7": {"in": 5.0, "out": 25.0},
-    "claude-sonnet-5": {"in": 3.0, "out": 15.0},
-    "claude-haiku-4-5": {"in": 1.0, "out": 5.0},
-}
-CACHE_READ_MULT = 0.1
-CACHE_WRITE_MULT = 1.25
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import session_usage  # noqa: E402
 
 # Gaps longer than this (seconds) between transcript events are treated as the
 # operator being away, not active work — so "active" time excludes idle.
@@ -65,23 +56,6 @@ LEDGER = os.path.join(
     "standards",
     "language_addition_costs.jsonl",
 )
-
-
-def _model_key(m: str) -> str:
-    """Normalize a transcript model id to a PRICING key; '' if unpriceable."""
-    return m if m in PRICING else ""
-
-
-def _cost_for(model: str, u: dict) -> float:
-    p = PRICING.get(model)
-    if not p:
-        return 0.0
-    return (
-        u["inp"] / 1e6 * p["in"]
-        + u["out"] / 1e6 * p["out"]
-        + u["cw"] / 1e6 * (p["in"] * CACHE_WRITE_MULT)
-        + u["cr"] / 1e6 * (p["in"] * CACHE_READ_MULT)
-    )
 
 
 def _project_slug_for_cwd() -> str:
@@ -115,44 +89,35 @@ def _resolve_sessions(specs, project_dir):
 
 def analyze(paths):
     """Sum tokens/time/model-mix/cost across one or more transcripts."""
-    times = []
+    times = [
+        session_usage.parse_time(o["timestamp"]) for p in paths for o in session_usage.lines(p) if o.get("timestamp")
+    ]
     per_model = {}
-    for path in paths:
-        with open(path) as fh:
-            for line in fh:
-                try:
-                    o = json.loads(line)
-                except ValueError:
-                    continue
-                ts = o.get("timestamp")
-                if ts:
-                    times.append(dt.datetime.fromisoformat(ts.replace("Z", "+00:00")))
-                msg = o.get("message")
-                if not isinstance(msg, dict):
-                    continue
-                usage = msg.get("usage")
-                model = msg.get("model")
-                if not (usage and model):
-                    continue
-                d = per_model.setdefault(model, dict(inp=0, out=0, cw=0, cr=0))
-                d["inp"] += usage.get("input_tokens", 0) or 0
-                d["out"] += usage.get("output_tokens", 0) or 0
-                d["cw"] += usage.get("cache_creation_input_tokens", 0) or 0
-                d["cr"] += usage.get("cache_read_input_tokens", 0) or 0
+    cost = 0.0
+    unpriced = set()
+    for m in session_usage.messages(paths):
+        d = per_model.setdefault(m["model"], dict(inp=0, out=0, cw=0, cr=0))
+        d["inp"] += m["input"]
+        d["out"] += m["output"]
+        d["cw"] += m["cache_write_5m"] + m["cache_write_1h"]
+        d["cr"] += m["cache_read"]
+        price = session_usage.cost(m)
+        if price is None:
+            unpriced.add(m["model"])
+        else:
+            cost += price
 
     times.sort()
     elapsed = (times[-1] - times[0]).total_seconds() if len(times) > 1 else 0
     active = sum(min((b - a).total_seconds(), IDLE_GAP_CAP) for a, b in itertools.pairwise(times))
 
     agg = dict(input=0, output=0, cache_write=0, cache_read=0)
-    cost = 0.0
     mix = {}
     for model, d in per_model.items():
         agg["input"] += d["inp"]
         agg["output"] += d["out"]
         agg["cache_write"] += d["cw"]
         agg["cache_read"] += d["cr"]
-        cost += _cost_for(model, d)
         mix[model] = d["out"]  # assistant-message count proxy -> output tokens
 
     return dict(
@@ -165,7 +130,7 @@ def analyze(paths):
         total_tokens=sum(agg.values()),
         est_cost_usd=round(cost, 2),
         model_output_split={k: v for k, v in sorted(mix.items(), key=lambda x: -x[1])},
-        unpriced_models=sorted(m for m in per_model if not _model_key(m)),
+        unpriced_models=sorted(unpriced),
     )
 
 

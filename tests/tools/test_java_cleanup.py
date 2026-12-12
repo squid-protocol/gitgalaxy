@@ -2,12 +2,20 @@
 
 import json
 import sys
+import time
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import java_cleanup as jc  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def no_session(tmp_path, monkeypatch):
+    """No test reads a real transcript: the ones that measure write their own."""
+    monkeypatch.delenv(jc.session_usage.SESSION_ENV, raising=False)
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "config"))
 
 
 def _tree(root: Path, files: dict[str, str]) -> Path:
@@ -209,3 +217,91 @@ def test_prove_prints_and_logs_the_cobol_line_behind_the_difference(tmp_path: Pa
     monkeypatch.setattr(jc, "_corpus_dir", no_corpus)  # the verdict is still printed, with why there is no line
     assert jc.main(args) == 1
     assert "COBOL line: not located (SystemExit: corpus not fetched)" in capsys.readouterr().out
+
+
+def _session(tmp_path, monkeypatch, *ids):
+    """A session transcript holding one message per id, each a minute in the future of the mark before it."""
+    monkeypatch.setenv(jc.session_usage.SESSION_ENV, "s1")
+    path = tmp_path / "config" / "projects" / "slug" / "s1.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    usage = {"input_tokens": 100, "output_tokens": 10, "cache_read_input_tokens": 1000}
+    with path.open("a", encoding="utf-8") as fh:
+        for mid in ids:
+            msg = {"id": mid, "model": "claude-sonnet-5-5", "usage": usage}
+            row = {"timestamp": jc.session_usage.now(), "message": msg}
+            fh.write(json.dumps(row) + "\n" + json.dumps(row) + "\n")
+
+
+def _row(work, case, stated=None):
+    row = {
+        "case": case,
+        **jc.spend(jc.measure(work, case), stated or {"tokens_in": None, "tokens_out": None, "usd": None}),
+    }
+    jc.append_log(work, row)
+    time.sleep(0.02)  # a coarse clock (Windows) must not give the next message this row's time
+    return row
+
+
+def _mark(work, case):
+    assert jc.mark_start(work, case) == ""
+    time.sleep(0.02)
+
+
+def test_prove_measures_the_messages_since_brief_once_each(tmp_path, monkeypatch):
+    work = tmp_path / "w"
+    _session(tmp_path, monkeypatch, "before")
+    time.sleep(0.02)
+    _mark(work, "a")
+    _session(tmp_path, monkeypatch, "one", "two")
+    time.sleep(0.02)
+    row = _row(work, "a")
+    assert (row["tokens_in"], row["tokens_out"], row["usage_source"]) == (2200, 20, "transcript")
+    assert row["model"] == "claude-sonnet-5-5" and row["usd"] > 0 and row["tokens_cache_read"] == 2000
+    _session(tmp_path, monkeypatch, "three")
+    time.sleep(0.02)
+    assert _row(work, "a")["tokens_out"] == 10  # only what is new
+
+
+def test_two_interleaved_cases_never_count_a_message_twice(tmp_path, monkeypatch):
+    work = tmp_path / "w"
+    _session(tmp_path, monkeypatch)
+    _mark(work, "a")
+    _session(tmp_path, monkeypatch, "one")
+    time.sleep(0.02)
+    _mark(work, "b")
+    _session(tmp_path, monkeypatch, "two")
+    time.sleep(0.02)
+    first = _row(work, "b")
+    _session(tmp_path, monkeypatch, "three")
+    time.sleep(0.02)
+    assert (first["tokens_out"], _row(work, "a")["tokens_out"]) == (10, 10)
+
+
+def test_what_the_caller_states_wins(tmp_path, monkeypatch):
+    work = tmp_path / "w"
+    _session(tmp_path, monkeypatch)
+    _mark(work, "a")
+    _session(tmp_path, monkeypatch, "one")
+    time.sleep(0.02)
+    row = _row(work, "a", {"tokens_in": 7, "tokens_out": None, "usd": None})
+    assert (row["tokens_in"], row["tokens_out"], row["usage_source"]) == (7, 10, "transcript+caller")
+    assert "tokens_cache_read" not in row
+    all_stated = _row(work, "b", {"tokens_in": 1, "tokens_out": 2, "usd": 3.0})
+    assert all_stated["usage_source"] == "caller" and "usage_missing" not in all_stated
+
+
+def test_an_unmeasured_row_is_null_with_the_reason_never_zero(tmp_path, monkeypatch):
+    work = tmp_path / "w"
+    none = _row(work, "a")
+    assert (none["tokens_in"], none["tokens_out"], none["usd"]) == (None, None, None)
+    assert "not a Claude Code session" in jc.spend_line(none)
+    _session(tmp_path, monkeypatch, "one")
+    assert "no `brief`" in _row(work, "b")["usage_missing"]
+    s = jc.summarize(jc.read_log(work))
+    assert s["a"]["not_measured"] == 1 and "not_priced" not in s["a"]
+
+
+def test_a_transcript_that_cannot_be_read_does_not_stop_prove(tmp_path, monkeypatch):
+    monkeypatch.setattr(jc.session_usage, "locate", lambda needles: (tmp_path / "gone.jsonl", ""))
+    jc.append_log(tmp_path, {"case": "a", "transcript": "gone.jsonl", "usage_until": jc.session_usage.now()})
+    assert jc.measure(tmp_path, "a")["usage_missing"].startswith("FileNotFoundError")

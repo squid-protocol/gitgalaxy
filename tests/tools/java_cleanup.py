@@ -2,7 +2,7 @@
 """The LLM cleanup loop's one command (#10922, epic #10900): lay a cleaned Java port over a det port and prove it.
 
     python tests/tools/java_cleanup.py brief CASE --work W [--shared DIR ...] [--glossary F] [--corpus-dir D]
-    python tests/tools/java_cleanup.py prove CASE --clean DIR --work W [--tokens-in N --tokens-out N --usd X]
+    python tests/tools/java_cleanup.py prove CASE --clean DIR --work W
     python tests/tools/java_cleanup.py summary --work W
 
 `brief` writes W/CASE/cleanup/prompt.md, the cleanup prompt of one case (#10923): the cleanup brief, then the shared
@@ -21,7 +21,11 @@ lines behind that field (cobol_source_line.py): a static lookup of the statement
 trace of the one that ran. The whole report stays in W/CASE/cleanup/proof/report.json. Never edit the case or the harness to make a proof pass.
 
 Every `prove` appends one row to W/cleanup_log.jsonl: the case, the iteration number, the seconds, the verdict, the
-first difference and the spend the caller states (`--tokens-in`, `--tokens-out`, `--usd`; nothing is estimated here).
+first difference and the spend. The spend is read from the Claude Code transcript of the agent running the command
+(session_usage.py): the API messages since the `brief` or `prove` before it, each counted once. `brief` leaves that
+starting mark in W/cleanup_marks.jsonl, so run it first. `tokens_in` is input + cache writes + cache reads. Where it
+cannot be measured (no Claude Code session, no mark, subagents that cannot be told apart) the values are null and the
+reason is logged; nothing is estimated. `--tokens-in`, `--tokens-out` and `--usd` override what is measured.
 `summary` totals iterations, seconds, tokens and dollars per case: the feed for #10920's cost table.
 Brief for the agent doing the cleanup: docs/java_like/cleanup_brief.md."""
 
@@ -37,8 +41,12 @@ from pathlib import Path
 from typing import Any
 
 TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
+import session_usage  # noqa: E402
+
 PROFILE = ["--style", "structured", "--typed", "--groups", "--idiomatic"]
 LOG_NAME = "cleanup_log.jsonl"
+MARKS_NAME = "cleanup_marks.jsonl"
 FIELDS_SHOWN = 4
 CASES = TOOLS.parent / "equivalence"
 TARGETS = TOOLS.parent / "java_targets"
@@ -177,17 +185,78 @@ def verdict_text(report: dict[str, Any]) -> str:
     return f"NOT PROVED: {d['where']}{rec}{field}: COBOL `{d['cobol']}`, Java `{d['java']}`{more}"
 
 
-def read_log(work: Path) -> list[dict[str, Any]]:
-    f = work / LOG_NAME
+def read_log(work: Path, name: str = LOG_NAME) -> list[dict[str, Any]]:
+    f = work / name
     if not f.is_file():
         return []
     return [json.loads(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()]
 
 
-def append_log(work: Path, row: dict[str, Any]) -> None:
+def append_log(work: Path, row: dict[str, Any], name: str = LOG_NAME) -> None:
     work.mkdir(parents=True, exist_ok=True)
-    with (work / LOG_NAME).open("a", encoding="utf-8") as fh:
+    with (work / name).open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(row, sort_keys=True) + "\n")
+
+
+def mark_start(work: Path, case: str) -> str:
+    """Record where the spend of the next `prove` starts; the reason when it cannot be, else an empty string."""
+    try:
+        path, why = session_usage.locate(("java_cleanup", case))
+        if path is None:
+            return why
+        append_log(work, {"case": case, "transcript": path.name, "usage_until": session_usage.now()}, MARKS_NAME)
+        return ""
+    except Exception as e:  # the prompt is written whether or not its spend can be measured
+        return f"{type(e).__name__}: {e}"
+
+
+def measure(work: Path, case: str) -> dict[str, Any]:
+    """The spend since the last mark or `prove` of this agent's transcript (any case: nothing is counted twice)."""
+    try:
+        path, why = session_usage.locate(("java_cleanup", case))
+        if path is None:
+            return {"usage_missing": why}
+        until = session_usage.now()
+        here = {"transcript": path.name, "usage_until": until}
+        marks = [
+            session_usage.parse_time(r["usage_until"])
+            for r in read_log(work, MARKS_NAME) + read_log(work)
+            if r.get("transcript") == path.name
+        ]
+        if not marks:
+            return {**here, "usage_missing": "no `brief` or earlier `prove` by this agent in --work"}
+        used = session_usage.totals(session_usage.messages([path]), max(marks), session_usage.parse_time(until))
+        if not used["models"]:
+            return {**here, "usage_missing": "no API message since the last `brief` or `prove`"}
+        written = used["cache_write_5m"] + used["cache_write_1h"]
+        return {**here, "tokens_in": used["input"] + written + used["cache_read"], "tokens_cache_write": written,
+                "tokens_cache_read": used["cache_read"], "tokens_out": used["output"], "usd": used["usd"],
+                "model": ", ".join(used["models"])}  # fmt: skip
+    except Exception as e:  # never changes the verdict
+        return {"usage_missing": f"{type(e).__name__}: {e}"}
+
+
+def spend(measured: dict[str, Any], stated: dict[str, Any]) -> dict[str, Any]:
+    """The row's spend fields: what the caller states wins over what was measured."""
+    given = {k: v for k, v in stated.items() if v is not None}
+    out = {"tokens_in": None, "tokens_out": None, "usd": None, **measured, **given}
+    if "tokens_in" in given:
+        out.pop("tokens_cache_write", None)
+        out.pop("tokens_cache_read", None)
+    sources = (["transcript"] if "model" in measured else []) + (["caller"] if given else [])
+    if len(given) == len(stated):
+        sources = ["caller"]
+        out.pop("usage_missing", None)
+    if sources:
+        out["usage_source"] = "+".join(sources)
+    return out
+
+
+def spend_line(row: dict[str, Any]) -> str:
+    if row["tokens_in"] is None and row["tokens_out"] is None and row["usd"] is None:
+        return f"spend: not measured ({row.get('usage_missing')})"
+    usd = "not priced" if row["usd"] is None else f"${row['usd']}"
+    return f"spend: {row['tokens_in']} tokens in, {row['tokens_out']} out, {usd} ({row.get('usage_source')})"
 
 
 def summarize(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -200,6 +269,10 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
         s["tokens_in"] += r.get("tokens_in") or 0
         s["tokens_out"] += r.get("tokens_out") or 0
         s["usd"] = round(s["usd"] + (r.get("usd") or 0), 4)
+        if r.get("tokens_in", 0) is None:
+            s["not_measured"] = s.get("not_measured", 0) + 1
+        elif r.get("usd", 0) is None:
+            s["not_priced"] = s.get("not_priced", 0) + 1
         if r.get("proved") and not s["proved"]:
             s["proved"] = True
             s["iterations_to_proof"] = s["iterations"]
@@ -325,6 +398,9 @@ def brief(args: argparse.Namespace) -> int:
     prompt.write_text(BRIEF.read_text(encoding="utf-8") + head + section, encoding="utf-8")
     print(f"prompt: {prompt}")
     print(f"glossary: {glossary_file}")
+    why = mark_start(args.work, args.case)
+    if why:
+        print(f"spend: will not be measured ({why})")
     return 0
 
 
@@ -356,12 +432,15 @@ def prove(args: argparse.Namespace) -> int:
     if diff:
         diff["cobol_lines"] = lines
     iteration = sum(1 for r in read_log(work) if r["case"] == args.case) + 1
-    append_log(work, {"case": args.case, "iteration": iteration, "seconds": seconds, "proved": proved,
-                      "first_difference": diff, "tokens_in": args.tokens_in, "tokens_out": args.tokens_out,
-                      "usd": args.usd, "note": args.note, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})  # fmt: skip
+    stated = {"tokens_in": args.tokens_in, "tokens_out": args.tokens_out, "usd": args.usd}
+    row = {"case": args.case, "iteration": iteration, "seconds": seconds, "proved": proved,
+           "first_difference": diff, "note": args.note, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+           **spend(measure(work, args.case), stated)}  # fmt: skip
+    append_log(work, row)
     print(f"{args.case} iteration {iteration} ({seconds}s; replaced {len(dropped)} det file(s)): {text}")
     for ln in lines:
         print(f"  {ln}")
+    print(spend_line(row))
     print(f"report: {rf}")
     return 0 if proved else 1
 
@@ -369,8 +448,9 @@ def prove(args: argparse.Namespace) -> int:
 def summary(args: argparse.Namespace) -> int:
     for case, s in summarize(read_log(args.work)).items():
         proof = f", proved at iteration {s['iterations_to_proof']}" if s["proved"] else ", not proved"
+        gaps = "".join(f", {s[k]} {k.replace('_', ' ')}" for k in ("not_measured", "not_priced") if k in s)
         print(f"{case}: {s['iterations']} iterations, {s['seconds']}s, {s['tokens_in']} tokens in, "
-              f"{s['tokens_out']} out, ${s['usd']}{proof}")  # fmt: skip
+              f"{s['tokens_out']} out, ${s['usd']}{gaps}{proof}")  # fmt: skip
     return 0
 
 
@@ -391,9 +471,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--work", type=Path, required=True)
     p.add_argument("--faults", default="all")
     p.add_argument("--first-difference", action="store_true", help="stop at the first run that differs (faster loop)")
-    p.add_argument("--tokens-in", type=int, default=0)
-    p.add_argument("--tokens-out", type=int, default=0)
-    p.add_argument("--usd", type=float, default=0.0)
+    p.add_argument("--tokens-in", type=int, help="override the measured count")
+    p.add_argument("--tokens-out", type=int, help="override the measured count")
+    p.add_argument("--usd", type=float, help="override the measured dollars")
     p.add_argument("--note", default="")
     s = sub.add_parser("summary")
     s.add_argument("--work", type=Path, required=True)

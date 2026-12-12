@@ -44,7 +44,7 @@ package; see `tests/java_targets/<case>/port`) and run, after every change:
 
 ```
 python3 tests/tools/java_cleanup.py prove CASE --clean DIR --work W [--first-difference] \
-    [--tokens-in N --tokens-out N --usd X --note "what changed"]
+    [--note "what changed"]
 ```
 
 It copies the det port, drops the det files your files replace (same path; a det sibling whose name starts with yours,
@@ -65,9 +65,19 @@ record shows `COBOL line: not located` with the reason.
 
 ## Logging (feeds #10920)
 
-Every `prove` appends a row to `W/cleanup_log.jsonl` (case, iteration, seconds, verdict, first difference, and the
-tokens and dollars **you pass**; nothing is estimated). `java_cleanup.py summary --work W` totals iterations to proof,
-time, tokens and dollars per program. Pass your own counts from the session's usage report on each call.
+Every `prove` appends a row to `W/cleanup_log.jsonl`: case, iteration, seconds, verdict, first difference, tokens,
+dollars and model. `java_cleanup.py summary --work W` totals iterations to proof, time, tokens and dollars per program.
+
+You pass no counts. In a Claude Code session the command reads them from the session's transcript:
+
+- A row holds the API messages since this agent's last `brief` or `prove`, so **run `brief` first**. Work after the
+  last `prove` is not in the log.
+- `tokens_in` is input, cache writes and cache reads together; `usd` is the list price of each.
+- Each agent's row counts its own transcript. Work it hands to subagents is not included.
+- Keep the case name written out in the command (not in a shell variable): with parallel subagents, that is how the
+  command finds its own transcript.
+- Where the spend cannot be measured (another tool, no `brief`), the values are null and the printed line says why;
+  `summary` counts those rows. `--tokens-in`, `--tokens-out` and `--usd` state them by hand.
 
 ## Done
 

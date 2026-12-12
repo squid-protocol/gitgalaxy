@@ -49,12 +49,12 @@ def split(java: str) -> tuple[str, dict[str, str]]:
     if not proto("beans"):
         return java, {}
     switch = _SWITCH.search(java)
-    cls = re.search(r"^public class (\w+?)(?:Service)?\b", java, re.M)
+    cls = re.search(r"^public class ((\w+?)(?:Service)?)\b", java, re.M)
     package = re.search(r"^package ([\w.]+)\.service;", java, re.M)
     if not (switch and cls and package):
         return java, {}
-    service = re.search(r"^public class (\w+)", java, re.M).group(1)  # type: ignore[union-attr]
-    bean, arms, on = f"{cls.group(1)}FileStores", switch.group("arms"), switch.group("on")
+    service = cls.group(1)
+    bean, arms, on = f"{cls.group(2)}FileStores", switch.group("arms"), switch.group("on")
     fields = {name: kind for kind, name in _REPO_FIELD.findall(java)}
     helpers = {m.group(1): m.group(0) for m in _HELPER.finditer(java) if _word(m.group(1), arms)}
     repos = {name for name in fields if _word(name, _STRING.sub('""', arms))}
@@ -70,7 +70,8 @@ def split(java: str) -> tuple[str, dict[str, str]]:
 
     # the service's constructor: takes the bean, and drops a repository nothing else in the service reads
     ctor = re.search(rf"^    public {service}\((.*)\) \{{\n", out, re.M)
-    assert ctor is not None
+    if ctor is None:
+        return java, {}
     params = [f"{bean} fileStores", *ctor.group(1).split(", ")]
     head = f"    private final {bean} fileStores;\n"
     out = out[: ctor.start()] + head + "\n" + out[ctor.start() :]
@@ -121,8 +122,10 @@ def _component(
         *[f"        this.{r} = {r};" for r in ordered],
         "    }",
         "",
-        f"    /** The store of CICS file {{@code {'file' if on != 'n' else 'n'}}}; a write is made through the task that"
-        " is running when it happens. */",
+        (
+            f"    /** The store of CICS file {{@code {'file' if on != 'n' else 'n'}}}; a write is made through the task"
+            " that is running when it happens. */"
+        ),
         f"    public DetCics.Store<?> open({signature}, Supplier<CicsTask> task) {{",
         f"        return switch ({'file' if on != 'n' else 'n'}) {{",
         arms.replace("task.write(", "task.get().write(").rstrip("\n"),

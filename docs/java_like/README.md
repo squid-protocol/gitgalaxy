@@ -57,7 +57,7 @@ instead of byte storage) and recurring house idioms.
 
 **The biggest single piece is separating rules from I/O.** In all three targets the rules read and write domain
 fields only, and every EXEC CICS / EXEC SQL / file verb sits behind a small interface whose adapter keeps the exact
-command. Nothing in the translator does this yet (#10906).
+command. The `ports` prototype scaffolds those interfaces (#10906); the rules still work on the det data items.
 
 **Stages compound.** A stage is a translator rule, so it lands on every proven case at once and is re-proved:
 - `jumps` was designed backwards from INQCUST and cut dispatcher programs from 62 to 30 of 244;
@@ -87,12 +87,12 @@ fixed in #10899. The det port's own `compute_readability` keeps its narrower reg
 
 | stage | switch | result |
 |---|---|---|
-| REDEFINES record variants | `variants` | MIXED: 13/13 proved; typed share 0.277 → 0.585, but lines +20% and runtime calls +15% (plumbing). Pivot: #10905. Slice 1 (#10905): `release<Family>()` only where the bytes used overlap a typed item of some view; after it 13/13 still proved, typed share 0.586, 861 view switches, 70.84 runtime calls per 100 lines over 42,650 lines (no before-run of the same sample was taken, so no delta is claimed) |
+| REDEFINES record variants | `variants` | MIXED: 13/13 proved; typed share 0.277 → 0.585, but lines +20% and runtime calls +15% (plumbing). Pivot: #10905. Slice 1 (#10905): `release<Family>()` only where the bytes used overlap a typed item of some view; after it 13/13 still proved, typed share 0.586, 861 view switches, 70.84 runtime calls per 100 lines over 42,650 lines (no before-run of the same sample was taken, so no delta is claimed). Slice 2: SEND MAP FROM a variant view makes that view current and reads its typed fields; over 5 SEND MAP programs (translate only) one `release` fewer each, runtime calls per 100 lines 78.17 → 76.54, typed share unchanged. RECEIVE MAP writes the whole area as bytes, so it keeps its release |
 | GO TO exits, HANDLE ABEND / CONDITION exits | `jumps` (promoted, default of `structured`, #10901) | BETTER: dispatcher programs 62 → 30 of 244; full 313/313 proved |
 | forward skips (labelled block break) | `jumps` (promoted, default of `structured`, #10901) | 13/13 proved; CardDemo THRU-EXIT skips lowered |
 | ending jumps (GO TO into a path that ends the task) | `jumps` (promoted, default of `structured`, #10901) | 30/30 of the still-dispatching cases proved; 27 → 26 |
 | GO TO out of a nested PERFORM (`Leave` caught at the outer PERFORM, #10902) | `jumps` + `det/leaves.py` | a GO TO to the last paragraph (exit) or first (restart, a Db2 deadlock retry) of an outer active PERFORM range, proved static; also a GO TO a SECTION whose first paragraph ends the program is a tail call. COACTUPC, COCRDUPC, XFRFUN leave the dispatcher; the three proved |
-| ports scaffold: CICS file control + LINK behind `CicsPorts` (#10906, slice 1) | `ports` | each command is one call on a nested interface; the adapter (inner class) holds the exact command Java, a LINK stays a real `task.link`; a command that leaves its method or carries a typed-group pack token stays inline (counted as skipped). Moving rules onto the ports is the cleanup pass (#10920) |
+| ports scaffold: CICS file control + LINK (`CicsPorts`), EXEC SQL (`SqlPorts`), native OPEN / CLOSE / READ / WRITE / REWRITE (`FilePorts`) (#10906) | `ports` | each command is one call on a nested interface; the adapter (inner class) holds the exact command Java, a LINK stays a real `task.link`; a synced typed group is packed before the call and unpacked after it, and the tests of the outcome (WHENEVER, AT END) stay at the call site; a command that leaves its method stays inline (counted as skipped). Moving rules onto the ports is the cleanup pass (#10920) |
 
 What still holds the dispatcher: no program for HANDLE AID / PUSH-POP HANDLE any more (#10960, #10903; the last HANDLE
 residue, a label whose path is a PERFORM of a paragraph that RETURNs, is taken too); recursive PERFORM (#10904).

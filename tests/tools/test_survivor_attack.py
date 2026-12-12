@@ -1592,3 +1592,105 @@ def test_caback_deleted_is_settled_while_the_linkage_area_is_only_read_9630():
             "        Field.zoned(s_DFHCOMMAREA, 0, 1, 0, false, false, false);\n        caBack.run();",
         )
     )
+
+
+# ---- paragraphCount() raised above the paragraph count (#9630) ----------------------------------------------------
+def _count_port(*paragraphs, performs=("perform(0, 1);",), extra=""):
+    """A port of `paragraphs` (each a list of statements) behind the generated paragraph switch."""
+    n = len(paragraphs)
+    cases = "".join(f"            case {i}: return p{i}();\n" for i in range(n))
+    calls = "".join(f"        {c}\n" for c in performs)
+    methods = "".join(
+        f"    private int p{i}() {{\n" + "".join(f"        {s}\n" for s in body) + "    }\n\n"
+        for i, body in enumerate(paragraphs)
+    )
+    return (
+        "class P extends DetProgram {\n"
+        f"{extra}    public void runTask() {{\n{calls}    }}\n\n"
+        f"    @Override\n    protected int paragraphCount() {{ return {n}; }}\n\n"
+        "    @Override\n    protected int run(int i) {\n        switch (i) {\n"
+        f'{cases}            default: throw new IllegalStateException("paragraph " + i);\n'
+        f"        }}\n    }}\n\n{methods}}}\n"
+    )
+
+
+def _count_fact(text, n=2, to=3):
+    line = next(k for k, ln in enumerate(text.splitlines(), 1) if "int paragraphCount()" in ln)
+    mutant = {
+        "line": line,
+        "before": f"protected int paragraphCount() {{ return {n}; }}",
+        "after": f"protected int paragraphCount() {{ return {to}; }}",
+    }
+    return sa.paragraph_count_unread(text, sa.methods(text), mutant)
+
+
+_THROWS = "if (true) throw new Goback();"
+_GOES = "if (true) return GOTO | 0;"
+
+
+@pytest.mark.parametrize(
+    "port",
+    [
+        _count_port(["return 1;"], [_THROWS, "return 2;"]),  # ends in RETURN / GOBACK
+        _count_port(["return 1;"], [_GOES, "return 2;"]),  # ends in an unconditional GO TO
+        _count_port([_GOES, "return 1;"], [_THROWS, "return 2;"]),  # GO TO elsewhere, last paragraph throws
+        _count_port(["return 1;"], ["return 2;"]),  # falls off, but only as a PERFORM's thru
+        _count_port(["perform(1, 1);", "return 1;"], ["return 2;"]),
+    ],
+)
+def test_a_raised_paragraph_count_no_path_can_see_is_settled(port):
+    assert _count_fact(port)["result"] == "flow-plumbing"
+
+
+@pytest.mark.parametrize(
+    "port",
+    [
+        # falling last paragraph, and a way to reach it that is not a PERFORM's thru
+        _count_port(["return 1;"], ["return 2;"], performs=("perform(1, 0);",)),  # descending range
+        _count_port(["perform(1, 0);", "return 1;"], ["return 2;"]),
+        _count_port([_GOES, "return 1;"], ["return 2;"]),  # a GO TO
+        _count_port(["return 1;"], ["return 2;"], performs=("perform(a, b);",)),  # ranges not literal
+        _count_port(["return 1;"], ["return 2;"], extra="    void h() { handlers.put(1, 2); }\n\n"),  # a label
+        _count_port(["return 2;"], ["return 2;"]),  # not sequential
+        # a `return 2;` outside the tail, or behind a conditional exit
+        _count_port(["if (x) return 2;", "return 1;"], [_THROWS, "return 2;"], performs=("perform(1, 0);",)),
+        _count_port(["return 1;"], ["if (x) throw new Goback();", "return 2;"], performs=("perform(1, 0);",)),
+        # a second reader, and a dispatcher of its own
+        _count_port(["return 1;"], [_THROWS, "return 2;"], extra="    int c() { return paragraphCount(); }\n\n"),
+        _count_port(["return 1;"], [_THROWS, "return 2;"], extra="    private void perform(int a, int b) { }\n\n"),
+        _count_port(["return next();"], [_THROWS, "return 2;"]),  # a return this does not read
+    ],
+)
+def test_a_raised_paragraph_count_is_left_open_on_any_doubt(port):
+    assert _count_fact(port) is None
+
+
+def test_a_lowered_or_open_paragraph_count_is_left_open():
+    port = _count_port(["return 1;"], [_THROWS, "return 2;"])
+    assert _count_fact(port, to=1) is None
+    assert _count_fact(port.replace("            case 1: return p1();\n", "")) is None
+
+
+def test_the_runtime_reads_paragraph_count_only_at_the_next_check():
+    """What `paragraph_count_unread` rests on."""
+    src = Path(__file__).resolve().parents[2] / "gitgalaxy/tools/cobol_to_java/det/cobolrt"
+    reads = [
+        line.strip()
+        for f in src.rglob("*.java")
+        for line in f.read_text(encoding="utf-8").splitlines()
+        if "paragraphCount()" in line and "protected int paragraphCount()" not in line
+    ]
+    assert reads == ["if (next >= paragraphCount()) {"]
+
+
+def test_a_method_the_runtime_calls_back_is_not_dead():
+    """An override (`run`, `paragraphCount`) or a `this::name` reference is never called by name in the port (#9630)."""
+    text = (
+        "class P extends DetProgram {\n"
+        "    public void runTask() {\n        go(this::abended);\n    }\n\n"
+        "    @Override\n    protected int paragraphCount() { return 1; }\n\n"
+        "    private Goback abended() { return new Goback(); }\n\n"
+        "    private void unused() { }\n}\n"
+    )
+    live = sa.live_methods(text)
+    assert {"runTask", "paragraphCount", "abended"} <= live and "unused" not in live

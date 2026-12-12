@@ -123,10 +123,12 @@ def test_a_command_that_leaves_the_method_stays_inline() -> None:
     cmd = ["        Cobol.move(a, b);", "        return GOTO;"]
     assert p.wrap("EXEC CICS READ FILE('F') INTO(X)", cmd, "        ") == cmd
     assert p.skipped == 1 and not p.methods
-    # a typed-group pack token is resolved at the call site, so it cannot move either
+    # a typed-group pack token is named in the body, and the call is marked so the call site still packs around it
     tok = ["        x(\x00PACK:g\x00);"]
-    assert p.wrap("EXEC CICS WRITE FILE('F') FROM(X)", tok, "        ") == tok
-    assert p.skipped == 2
+    [call] = p.wrap("EXEC CICS WRITE FILE('F') FROM(X)", tok, "        ")
+    name = ports_mod.CALL_MARK.search(call)[1]
+    assert p.packs[name] == ("\x00PACK:g\x00", ["            x(g);"])
+    assert p.skipped == 1
 
 
 def test_the_abend_exit_tail_stays_at_the_call_site() -> None:
@@ -148,4 +150,195 @@ def test_names_repeat_with_a_suffix_and_other_verbs_are_untouched() -> None:
     assert p.wrap("EXEC CICS READ FILE('F')", line, "        ") == ["        ports.readF2();"]
     assert p.wrap("EXEC CICS READ FILE(WS-FILE)", line, "        ") == ["        ports.read();"]
     assert p.wrap("EXEC CICS SEND MAP('M')", line, "        ") == line
-    assert p.wrap("EXEC SQL SELECT 1", line, "        ") == line
+    assert p.wrap("EXEC SQL SELECT 1", line, "        ") == line  # EXEC SQL goes through `sql`
+
+
+# -- slice 2: EXEC SQL and native file I/O --------------------------------------------------------------
+
+SQL = [  # (statement, the generated repository method's parameters, the port it becomes)
+    ("SELECT V INTO :WS-V FROM SCH.ITEMS WHERE K = :WS-K", "k = :WS-K", "selectItems"),
+    ("INSERT INTO ITEMS (K, V) VALUES (:WS-K, :WS-V)", "k = :WS-K, v = :WS-V", "insertItems"),
+    ("UPDATE ITEMS SET V = :WS-V WHERE K = :WS-K", "v = :WS-V, k = :WS-K", "updateItems"),
+    ("DELETE FROM ITEMS WHERE K = :WS-K", "k = :WS-K", "deleteItems"),
+    ("OPEN C1", "", "openC1"),
+    ("FETCH C1 INTO :WS-V", "", "fetchC1"),
+    ("CLOSE C1", "", "closeC1"),
+    ("COMMIT", "", "commit"),
+    ("ROLLBACK", "", "rollback"),
+]
+
+
+def _program(name: str, data: str, proc: str, files: str = "") -> str:
+    env = f"       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n{files}" if files else ""
+    return (
+        "       IDENTIFICATION DIVISION.\n"
+        f"       PROGRAM-ID. {name}.\n{env}       DATA DIVISION.\n{data}"
+        f"       PROCEDURE DIVISION.\n       MAIN-PARA.\n{proc}           GOBACK.\n"
+    )
+
+
+def _sql_translate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, proto: str | None, whenever: str = "") -> str:
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", proto or "")
+    data = (
+        "       WORKING-STORAGE SECTION.\n       01 WS-K                  PIC X(10).\n"
+        "       01 WS-V                  PIC X(10).\n           EXEC SQL INCLUDE SQLCA END-EXEC.\n"
+        "           EXEC SQL DECLARE C1 CURSOR FOR SELECT V FROM ITEMS END-EXEC.\n"
+    )
+    proc = whenever + "".join(
+        f"           EXEC SQL\n               {stmt}\n           END-EXEC\n" for stmt, _, _ in SQL
+    )
+    text = _program("SQL10906", data, proc)
+    source = [ln.strip() for ln in text.splitlines()]
+    lines = {stmt: source.index(stmt) for stmt, _, _ in SQL}
+    src = tmp_path / "SQL10906.cbl"
+    src.write_text(text, encoding="utf-8")
+    repo = tmp_path / "proj/src/main/java/com/example/repository/db2"
+    repo.mkdir(parents=True, exist_ok=True)
+    cursor = f"OPEN at line {lines['OPEN C1']}, FETCH at line {lines['FETCH C1 INTO :WS-V']}, CLOSE at line "
+    cursor += str(lines["CLOSE C1"])
+    methods = [
+        f"/** EXEC SQL DECLARE CURSOR at SQL10906.cbl:1 (SQL10906, select).\n * {cursor} */\npublic int cur() {{}}"
+    ]
+    for i, (stmt, params, _) in enumerate(SQL[:4]):
+        methods.append(
+            f"/** EXEC SQL {stmt.split()[0]} at SQL10906.cbl:{lines[stmt]} (SQL10906, access).\n"
+            f" *  Parameters: {params}. */\npublic int m{i}(Map<String, ?> params) {{}}"
+        )
+    (repo / "ItemsRepository.java").write_text("\n".join(methods), encoding="utf-8")
+    stub = STUB.replace("Prt10906", "Sql10906")
+    result = P.translate(src, [], stub, "com.example", {}, tmp_path / "proj", **KW)
+    assert not result.stats["holes"], result.stats["holes"]
+    return result.java
+
+
+def _interface(java: str, name: str) -> list[str]:
+    return re.findall(
+        r"^        [\w.]+(?:<[^()]*>)? (\w+)\(\);$", java.split(f"interface {name} {{")[1].split("\n    }")[0], re.M
+    )
+
+
+def _rules(java: str, family: str) -> str:
+    """The rules code: what follows the adapter's field (the adapters are emitted before the PROCEDURE DIVISION)."""
+    return java.split(f"= new {family}Adapter();")[1]
+
+
+def _adapter_statements(java: str) -> set[str]:
+    return {ln.strip() for ln in java.splitlines()}
+
+
+def test_every_sql_statement_is_a_port(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    off = _sql_translate(tmp_path, monkeypatch, None)
+    on = _sql_translate(tmp_path, monkeypatch, "ports")
+    assert "SqlPorts" not in off and "sqlPorts" not in off
+    names = [n for _, _, n in SQL]
+    assert _interface(on, "SqlPorts") == names
+    for n in names:
+        assert len(re.findall(rf"\bsqlPorts\.{n}\(\);", on)) == 1, n
+    moved = [ln for ln in off.splitlines() if "DetSql." in ln and not ln.startswith("import")]
+    assert moved and not [ln for ln in moved if ln.strip() not in _adapter_statements(on)]
+    rules = _rules(on, "Sql")
+    assert not re.search(r"DetSql\.(update|selectOne|fetch|open|close|commit|rollback)\(", rules)
+    for n in names:  # SQLCA is a typed group: packed before the call and unpacked after it, at the call site
+        assert re.search(rf"pack_sqlca\(\);\s+sqlPorts\.{n}\(\);\s+unpack_sqlca\(\);", rules), n
+    assert "\x00" not in on
+
+
+def test_a_whenever_test_stays_at_the_call_site(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    java = _sql_translate(
+        tmp_path, monkeypatch, "ports", "           EXEC SQL WHENEVER SQLERROR GO TO MAIN-PARA END-EXEC\n"
+    )
+    rules = _rules(java, "Sql")
+    assert re.search(r"sqlPorts\.commit\(\);\s+if \(java\.nio\.ByteBuffer", rules)
+    assert "getInt() < 0" not in java.split("class SqlAdapter")[1].split("= new SqlAdapter();")[0]
+
+
+def _file_translate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, proto: str | None) -> str:
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", proto or "")
+    files = (
+        "           SELECT OUTF ASSIGN TO OUTF ORGANIZATION IS SEQUENTIAL\n               FILE STATUS IS WS-ST.\n"
+        "           SELECT KSDS ASSIGN TO KSDS ORGANIZATION IS INDEXED\n               ACCESS MODE IS RANDOM\n"
+        "               RECORD KEY IS K-KEY FILE STATUS IS WS-ST.\n"
+    )
+    data = (
+        "       FILE SECTION.\n       FD  OUTF.\n       01  O-REC                PIC X(80).\n"
+        "       FD  KSDS.\n       01  K-REC.\n           05 K-KEY             PIC X(10).\n"
+        "           05 K-DATA            PIC X(70).\n"
+        "       WORKING-STORAGE SECTION.\n       01 WS-ST                 PIC XX.\n"
+        "       01 WS-LINE               PIC X(80).\n"
+    )
+    proc = (
+        "           OPEN OUTPUT OUTF I-O KSDS\n"
+        "           WRITE O-REC FROM WS-LINE\n"
+        "           READ KSDS INTO WS-LINE\n"
+        "           READ KSDS INVALID KEY DISPLAY 'NO'\n               NOT INVALID KEY DISPLAY 'YES'\n           END-READ\n"
+        "           REWRITE K-REC INVALID KEY DISPLAY 'BAD'\n           END-REWRITE\n"
+        "           WRITE K-REC\n"
+        "           CLOSE OUTF KSDS\n"
+    )
+    src = tmp_path / "FIL10906.cbl"
+    src.write_text(_program("FIL10906", data, proc, files), encoding="utf-8")
+    batch = tmp_path / "proj/src/main/java/com/example/batch"
+    batch.mkdir(parents=True, exist_ok=True)
+    (batch / "CobolFiles.java").write_text("package com.example.batch;\n", encoding="utf-8")  # a batch estate
+    stub = STUB.replace("Prt10906", "Fil10906").replace(
+        "    public void runTask",
+        "    /** DSN as BATCH SELECT KSDS at FIL10906.cbl:3 */\n    KsdsRepository ksds;\n"
+        "    Object find() { return KsdsRepository.class; }\n    Object b() { return KsdsRepository.of(); }\n"
+        "    public void runTask",
+    )
+    result = P.translate(src, [], stub, "com.example", {}, tmp_path / "proj", **KW)
+    assert not result.stats["holes"], result.stats["holes"]
+    return result.java
+
+
+def test_every_file_verb_is_a_port_and_a_phrase_reads_its_status(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    off = _file_translate(tmp_path, monkeypatch, None)
+    on = _file_translate(tmp_path, monkeypatch, "ports")
+    assert "FilePorts" not in off and "filePorts" not in off
+    assert _interface(on, "FilePorts") == [
+        "openOutf",
+        "openKsds",
+        "writeOutf",
+        "readKsds",
+        "readKsds2",
+        "rewriteKsds",
+        "writeKsds",
+        "closeOutf",
+        "closeKsds",
+    ]
+    rules = _rules(on, "File")
+    for n in ("readKsds2", "rewriteKsds"):  # a phrase tests the status the port returns
+        st = re.search(rf"String (st\d+) = filePorts\.{n}\(\);", rules)
+        assert st and f'{st.group(1)}.equals("23")' in rules, n
+    assert re.search(r"^\s*filePorts\.readKsds\(\);", rules, re.M)  # no phrase: nothing to return
+    moved = [ln for ln in off.splitlines() if ln.strip().startswith("String st")]
+    assert moved and not [ln for ln in moved if ln.strip() not in _adapter_statements(on)]
+
+
+@pytest.mark.parametrize(
+    ("text", "name"),
+    [
+        ("EXEC SQL FETCH NEXT ROWSET FROM C1 FOR 5 ROWS INTO :A END-EXEC", "fetchC1"),
+        ("EXEC SQL FETCH PRIOR C1 INTO :A END-EXEC", "fetchC1"),
+        ("EXEC SQL FETCH BEFORE C1 END-EXEC", "fetchC1"),
+        ("EXEC SQL SELECT ' FROM X' INTO :A FROM T END-EXEC", "selectT"),
+        ("EXEC SQL DELETE ITEMS WHERE CURRENT OF C1 END-EXEC", "deleteItems"),
+        ("EXEC SQL SET :A = CURRENT DATE END-EXEC", "set"),
+        ("EXEC SQL EXECUTE IMMEDIATE 'INSERT INTO T VALUES (1)' END-EXEC", "execute"),
+    ],
+)
+def test_a_sql_port_is_named_for_its_cursor_or_table(text: str, name: str) -> None:
+    p = ports_mod.Ports()
+    assert p.sql(text, ["a();"], 1, "") == [f"sqlPorts.{name}();"]
+
+
+def test_a_lambda_return_moves_but_a_real_return_does_not() -> None:
+    p = ports_mod.Ports()
+    positioned = ["DetSql.updateCurrent(rid -> { m.put(k, rid); return repo.del(m); }, CS);"]
+    assert p.sql("EXEC SQL DELETE FROM T END-EXEC", positioned, 1, "") == ["sqlPorts.deleteT();"]
+    leaves = ["a();", "return GOTO;"]
+    assert p.file("OPEN", "F", leaves, "") == leaves
+    assert p.sql("EXEC SQL COMMIT END-EXEC", [], 0, "") == []
+    assert p.skipped == 1

@@ -90,6 +90,7 @@ RECEIVE_MAP = Command(
     outcomes=(
         Outcome("NORMAL", 0, "", writes=("INTO",)),
         Outcome("MAPFAIL", None, "the operator sent no data for the map"),
+        Outcome("EOC", None, "an LUTYPE2 terminal's input ends its chain (ignored by default)", writes=("INTO",)),
     ),
     abends=(MAP_NOT_FOUND,),
     state=("terminal", "handle_table"),

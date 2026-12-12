@@ -304,6 +304,7 @@ class TerminalCommands:
                f"{ind}int {resp} = {pl}[0] != 0 ? {pl}[0] : {r}.isPresent() ? 0 : 36;", f"{ind}if ({r}.isPresent()) {{",
                (f"{ind}    java.util.Arrays.fill({fi}.storage().bytes, {fi}.offset(), {fi}.offset() + {fi}.length(), "
                 "(byte) 0);"),
+               f"{ind}    {resp} = task.mapInputResp();",  # #9630 (X15): EOC on an LUTYPE2 terminal
                f"{ind}    java.util.Map<String, String> {vals} = {r}.get().screenValues();"]  # fmt: skip
         justify = self.gp.screen_justify(cls)
         for name, k in self.screen_slots(cls):  # #5076: every occurrence of a repeated field, keyed NAME.k

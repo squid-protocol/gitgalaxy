@@ -5,30 +5,32 @@
  "case": "cruc-pc-detl",
  "entry": {
   "program": "PCDETL",
-  "commit": "168a4083b16bbb12ac1aa8c41721e54026336a6e+uncommitted",
-  "date": "2026-12-11",
+  "commit": "b661108d7fd41fd6fa3f914e811cc0cc59813086+uncommitted",
+  "date": "2026-12-12",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 252,
-  "out_of_scope": 6,
+  "out_of_scope": 5,
   "chosen": 252,
-  "coverage": "proven on 12 scenarios, covering 1/1 paragraphs and 2/2 branches",
+  "coverage": "proven on 19 scenarios, covering 1/1 paragraphs and 2/2 branches",
   "counts": {
-   "killed": 114,
-   "timeout": 6,
-   "survived": 128,
+   "killed": 134,
+   "timeout": 0,
+   "survived": 114,
    "stillborn": 4,
    "error": 0,
    "pending": 0
   },
   "killed": [
    "00437d8b06",
+   "008f67c6f0",
    "00ac1e9882",
    "022f885378",
    "04b6826cbe",
    "05f6becfea",
    "07eb20d356",
    "09af7032ea",
+   "09bfdc00aa",
    "0cdd5c81c4",
    "0dab63a71a",
    "0e7f25b5b5",
@@ -41,17 +43,22 @@
    "1ba5ca3106",
    "2357f537d8",
    "26bac894b6",
+   "29255f7231",
+   "2aac488e48",
    "2af5506137",
    "2da43b1cc0",
    "2e47ebee08",
    "2e4e2a13aa",
    "304f2d7949",
+   "39b7f8815e",
    "3bbf39b378",
    "3d48f21a0f",
+   "40d296f033",
    "40f9c6cbc9",
    "44b7cefad3",
    "4526b60005",
    "45e030e1dc",
+   "474139a9b9",
    "4a71e0574e",
    "4c1d1103ac",
    "4d02e5abbb",
@@ -85,18 +92,20 @@
    "8261f8dadd",
    "854f0b4f1d",
    "856d735670",
+   "868b2e491d",
    "8e5e4c0683",
    "90c013c93c",
+   "9166cf8689",
    "91d7cc9273",
    "92e0b623c0",
    "934bc777cb",
    "9831ffbceb",
-   "9850bb7286",
    "98b8208ba2",
    "9933155c18",
    "9993bdcd24",
    "9e06729a71",
    "9f94a3b7ce",
+   "a3aa749503",
    "a57bfc5ac6",
    "a70cc4a5d3",
    "a882613d17",
@@ -107,6 +116,7 @@
    "ac4e1a330d",
    "af4d27f0d1",
    "af700b840d",
+   "b605f06aee",
    "b7b5e1fbdc",
    "b7d16e608a",
    "b9bc754662",
@@ -124,11 +134,15 @@
    "dafd5c95ce",
    "db4975d9f2",
    "db720e1ad9",
+   "dc93748f79",
+   "e01e66c0cb",
    "e0da9a80ed",
    "e26c14718a",
    "e27ea241bd",
+   "e3e3d9cfb6",
    "e7278f6a6a",
    "e83d2080b7",
+   "e8cd6679df",
    "e98c1fc130",
    "eb262ea7dc",
    "eebcbdd24e",
@@ -157,6 +171,14 @@
     "line": 42,
     "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
     "after": "public static final String COBOLRT_VERSION = \"X.1.0\";"
+   },
+   {
+    "id": "7c00e9f546",
+    "op": "LIT",
+    "file": "service/PcdetlService.java",
+    "line": 43,
+    "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+    "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);"
    },
    {
     "id": "f364b926fc",
@@ -503,14 +525,6 @@
     "after": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);"
    },
    {
-    "id": "a3aa749503",
-    "op": "CON",
-    "file": "service/PcdetlService.java",
-    "line": 91,
-    "before": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
-    "after": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);"
-   },
-   {
     "id": "18adcfac7f",
     "op": "CON",
     "file": "service/PcdetlService.java",
@@ -647,14 +661,6 @@
     "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */"
    },
    {
-    "id": "008f67c6f0",
-    "op": "DEL",
-    "file": "service/PcdetlService.java",
-    "line": 156,
-    "before": "caBack = () -> { };",
-    "after": "/* caBack = () -> { }; */"
-   },
-   {
     "id": "7c89705139",
     "op": "DEL",
     "file": "service/PcdetlService.java",
@@ -783,60 +789,12 @@
     "after": "/* s_DFHCOMMAREA.beyond = null; */"
    },
    {
-    "id": "9166cf8689",
-    "op": "DEL",
-    "file": "service/PcdetlService.java",
-    "line": 174,
-    "before": "DetCics.loadCommarea(s_DFHCOMMAREA, cb);",
-    "after": "/* DetCics.loadCommarea(s_DFHCOMMAREA, cb); */"
-   },
-   {
-    "id": "40d296f033",
-    "op": "DEL",
-    "file": "service/PcdetlService.java",
-    "line": 179,
-    "before": "DetCics.loadCommarea(s_DFHCOMMAREA, cb);",
-    "after": "/* DetCics.loadCommarea(s_DFHCOMMAREA, cb); */"
-   },
-   {
-    "id": "dc93748f79",
-    "op": "DEL",
-    "file": "service/PcdetlService.java",
-    "line": 184,
-    "before": "DetCics.loadCommarea(s_DFHCOMMAREA, raw);",
-    "after": "/* DetCics.loadCommarea(s_DFHCOMMAREA, raw); */"
-   },
-   {
     "id": "9d35ad2668",
     "op": "DEL",
     "file": "service/PcdetlService.java",
     "line": 187,
     "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
     "after": "/* caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); }; */"
-   },
-   {
-    "id": "09bfdc00aa",
-    "op": "CON",
-    "file": "service/PcdetlService.java",
-    "line": 187,
-    "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
-    "after": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 1, raw, keep, raw.length - keep); } typed.run(); };"
-   },
-   {
-    "id": "868b2e491d",
-    "op": "AOR",
-    "file": "service/PcdetlService.java",
-    "line": 187,
-    "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
-    "after": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length + keep); } typed.run(); };"
-   },
-   {
-    "id": "474139a9b9",
-    "op": "COR",
-    "file": "service/PcdetlService.java",
-    "line": 190,
-    "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
-    "after": "if (task.exactCommarea() || calen < s_DFHCOMMAREA.bytes.length) {"
    },
    {
     "id": "082d72b8e8",
@@ -911,14 +869,6 @@
     "after": "region.run(task, \"XCDETL\", this::runTask);"
    },
    {
-    "id": "e01e66c0cb",
-    "op": "NEG",
-    "file": "service/PcdetlService.java",
-    "line": 232,
-    "before": "if (request instanceof byte[] && area != null) {",
-    "after": "if (!(request instanceof byte[] && area != null)) {"
-   },
-   {
     "id": "0077851d22",
     "op": "COR",
     "file": "service/PcdetlService.java",
@@ -943,14 +893,6 @@
     "after": "throw new IllegalArgumentException(\"XandleTransaction: the request is the COMMAREA as bytes (the region's EBCDIC) and the bytes beside it are in the port's page: pass one\");"
    },
    {
-    "id": "b605f06aee",
-    "op": "LIT",
-    "file": "service/PcdetlService.java",
-    "line": 237,
-    "before": "region.run(task, \"PCDETL\", this::runTask);",
-    "after": "region.run(task, \"XCDETL\", this::runTask);"
-   },
-   {
     "id": "3eb3f5d79d",
     "op": "DEL",
     "file": "service/PcdetlService.java",
@@ -959,44 +901,12 @@
     "after": "/* lastAnswerBytes = task.returnedBytes(); */"
    },
    {
-    "id": "2aac488e48",
-    "op": "LIT",
+    "id": "d42a2ce435",
+    "op": "CON",
     "file": "service/PcdetlService.java",
-    "line": 251,
-    "before": "CicsTask task = region.linked(\"PCDETL\", request, area);",
-    "after": "CicsTask task = region.linked(\"XCDETL\", request, area);"
-   },
-   {
-    "id": "29255f7231",
-    "op": "LIT",
-    "file": "service/PcdetlService.java",
-    "line": 252,
-    "before": "region.run(task, \"PCDETL\", this::runTask);",
-    "after": "region.run(task, \"XCDETL\", this::runTask);"
-   },
-   {
-    "id": "39b7f8815e",
-    "op": "DEL",
-    "file": "service/PcdetlService.java",
-    "line": 254,
-    "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-    "after": "/* lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null; */"
-   },
-   {
-    "id": "e8cd6679df",
-    "op": "COR",
-    "file": "service/PcdetlService.java",
-    "line": 254,
-    "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-    "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;"
-   },
-   {
-    "id": "e3e3d9cfb6",
-    "op": "ROR",
-    "file": "service/PcdetlService.java",
-    "line": 254,
-    "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-    "after": "lastLinkBytes = task.linkAreaTaken() && left == null ? java.util.Arrays.copyOf(left, left.length) : null;"
+    "line": 274,
+    "before": "protected int paragraphCount() { return 1; }",
+    "after": "protected int paragraphCount() { return 2; }"
    },
    {
     "id": "05bc25ec8b",
@@ -1079,6 +989,14 @@
     "after": "/* caBack.run(); */"
    },
    {
+    "id": "9850bb7286",
+    "op": "DEL",
+    "file": "service/PcdetlService.java",
+    "line": 300,
+    "before": "task.returnTransid(null, null);",
+    "after": "/* task.returnTransid(null, null); */"
+   },
+   {
     "id": "ba9cc21f34",
     "op": "DEL",
     "file": "service/PcdetlService.java",
@@ -1157,37 +1075,21 @@
     "line": 339,
     "before": "return 1;",
     "after": "return 2;"
-   },
-   {
-    "id": "7c00e9f546",
-    "op": "LIT",
-    "file": "service/PcdetlService.java",
-    "line": 43,
-    "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
-    "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);"
-   },
-   {
-    "id": "d42a2ce435",
-    "op": "CON",
-    "file": "service/PcdetlService.java",
-    "line": 274,
-    "before": "protected int paragraphCount() { return 1; }",
-    "after": "protected int paragraphCount() { return 2; }"
    }
   ],
   "inputs": {
    "port": "d1ffd2ab57812af0a0757bb3d19d228cd35fcf6b350e5778af352741c21c9c65",
-   "runtime": "4710c15dbd4b31e3ba20c9e78a26a3b41b3336c9a14cf16fb091d91ab0e3231f",
-   "generator": "e8ce7130a5fb3beb64d20ce0d680388f9b6ee2e2a484d4b81bc340fda245f5b9",
-   "case": "f234a1ee16f15dac83ea0ffbbb18b9025e8c5a384eadf4f6b1ec0201f0538cc5",
+   "runtime": "ce374e45e548babd2633915c77228fc0f07fca36a30d8775f36a647d74813cd2",
+   "generator": "8ed1ef43eb5f110132fc4c315621794bc39cfd4e01ebf6fe750adc6fa5d9abc2",
+   "case": "a94a4197b334cb685b156753883fdbe441a72e1d172cde29f7759cde4ef87700",
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
-   "harness": "094e9561afde31b4cc45cb061cd7b9ea7debb1cecc927ebf0ce56dba8591d529",
-   "oracle": "582f7b04da936d72b5583ff862c708869da65f8f33b2c2c235f4736b1d93cfc7",
-   "survivors": "6e1eec0a21245250a6aeb51c7a109a313417626319bebdf2eba1741f9cbcbcc9"
+   "harness": "962ef1908ed24234b9d2ef9f07417cc0fc3d30698e196cb8b30123bca6b83ffe",
+   "oracle": "894639d6a6e8bdbcd18e732a4fcf10b781dce7423781b87466051e94f70237ef",
+   "survivors": "08dd916fec03b6f90fe547c6d05627d0d6d2b3de1328c905495cb7ee1231c77c"
   },
   "components": {
    "generator": {
-    "generator:core": "4f7bbb22302cc1f83d280126fa68b136ac09ae09e8d535f47fa59266ef79b85d",
+    "generator:core": "34e8bf8183e273449e6e41cc6766775a5bed135046ca4dfd2d1f83af7e8d4ec0",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "3edf20de88fad0599e488086c0de3795e8eead15a834a98fa8e9f5eebfb4ffb4",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
@@ -1201,7 +1103,7 @@
     "generator:det/cics_storage": "c57cec1e621017d5d5d4eed3fe13b4720fa736b645e4e81ff8649aaaee381e24",
     "generator:det/cics_system": "45e78c80727c275d63c9c9dcaede022c870eb3ab5e46698d30be729c3f1cb13b",
     "generator:det/cics_taskcontrol": "d25af58fbbb9a367274e13b481e36c1a4f1012c7fc11618e278345a51af432b9",
-    "generator:det/cics_terminal": "f0fd521e09fcae2fec35ff2ecde1ffc414083f96c054123a8b63549eb941c541",
+    "generator:det/cics_terminal": "9ad1fcc3849e7f1553a4720d32f94f25b1595f20d92e7eb24bf0e6dc82586518",
     "generator:det/cics_web": "dedba61523c78c54de7e7085fb9277162cc92b75fc572cc4940f5d2f991a472e",
     "generator:det/cvda": "894dce1a06a317be4fee0935fba219b066ef141e48f783953a5fe85c16338e26",
     "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
@@ -1212,21 +1114,26 @@
     "generator:det/source": "1d5fe79dcd2779dbb9d9d8ab8b79bc70645f7a355812d9a65b0642855b9071cc"
    },
    "harness": {
-    "harness:cics": "90c0827454bb89ff91b79f954be33074b7c9e3219f16e44a59e744ac77b6f098",
+    "harness:cics": "e0d0f1c54702effdb7e994c5fafc855679760de2b3ff693827df577a6b5e3a88",
     "harness:core": "62a341106e926712dd8f10b40631051bbe4a5f90b28bdb2a3347054ad68b3de5"
    },
    "oracle": {
-    "oracle:cics-stub": "0a8017ebc46a9bc7e101b22bda66d497c71f0bfea254ba2a5c7977d289b61f78",
+    "oracle:cics-stub": "05c91af70abdef3a9d5c46422c71c061ddcf37540375f6d8dd57250b13837702",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
    }
   },
   "every": "00437d8b06 0077851d22 008f67c6f0 00ac1e9882 022f885378 028a02c71d 02c6ad005d 04b6826cbe 05bc25ec8b 05f6becfea 075cdbb8b0 07eb20d356 082d72b8e8 09af7032ea 09bfdc00aa 0cdd5c81c4 0dab63a71a 0e559e9499 0e7f25b5b5 0f64484f9c 105f2e81ef 113de275f9 114e6936bb 1326391960 1471031395 14c6db23db 1618187085 17545fac02 18adcfac7f 19da0a703b 1ba5ca3106 1e72e6481c 22d9fc5d08 2346749beb 2357f537d8 23a1da46a3 24b3c71406 26bac894b6 29255f7231 2a0365c06a 2aac488e48 2af5506137 2c99db56e7 2d77208678 2da43b1cc0 2dda22e406 2de8e121bc 2e47ebee08 2e4e2a13aa 304f2d7949 351bca91e6 351d03d576 367153c33b 3874a73f86 3876939ed6 39b7f8815e 3a77f5cf77 3bbf39b378 3c84fab151 3d48f21a0f 3d8cc47b74 3eb3f5d79d 3ee39795c0 3fda0bf87e 40928d5716 40d296f033 40f9c6cbc9 44b7cefad3 452128e3da 4526b60005 45e030e1dc 46b8c037f4 474139a9b9 4941db4ff8 4a71e0574e 4af548cfb6 4c1d1103ac 4d02e5abbb 4ea1e1bf54 50a80ea607 5160511fc8 5289d5726f 52f4069719 53e5d31adb 53eb62db74 558b12c5d2 55aee08e68 588d7893b2 592b482c59 59dec2dd0b 5a30da542d 5bb62e509a 5d4951935b 5dad5d7859 5de1127d99 6129a8c734 6153800430 618236a2f2 622b8f45e0 629230f32c 656213899f 668b8aeb29 66e656951f 6730bff972 6b2876ecae 6b84e28c44 6bb00a1f62 6d447ea2fe 6f0d9f5330 71827f3e9f 71a3cc53d9 756fcd17ea 75edf511ec 7649c09910 77c137d144 79dd7fe87b 7b9661547f 7c00e9f546 7c3ccb5852 7c89705139 7d5843f457 7e10f9a784 7feaa80e84 8052475c48 8261f8dadd 854f0b4f1d 856d735670 868b2e491d 8896bd908e 89608e896e 8a37f9971e 8ab028bca2 8d327c4465 8e5e4c0683 90c013c93c 90e7c043d7 9166cf8689 91d7cc9273 92e0b623c0 934bc777cb 94098dc82b 9463d5d25f 958d32b419 9763dac08e 9831ffbceb 9850bb7286 989618274a 98b8208ba2 9933155c18 994ce83708 9993bdcd24 9d35ad2668 9e06729a71 9ea3eafa16 9f071884db 9f94a3b7ce a3a94b90eb a3aa749503 a5365b8123 a57bfc5ac6 a6d1621b4c a70500adff a70cc4a5d3 a72f8b8c3d a816067c76 a882613d17 a89aae4221 a9b014cee0 aa78d30462 aacd13e8ab aaf7f7f8aa ab24802d5d ac4e1a330d af02ebe55c af4d27f0d1 af700b840d b23f860853 b605f06aee b7b5e1fbdc b7d16e608a b7db936f7b b9bc754662 b9e18d53fe ba608b343f ba6e4ea15d ba9cc21f34 bc8248519c bcb27a94d6 bdfa3383e8 be7374e505 bebcc6fa5d bf2a019e6a bf7fe90999 c04d9ec88f c3a2dfddcf c762fb3f28 c7ced1071e c84db7cd33 c893dbe65b caa4ce2c2a cc3db14bdd cd8ad32bf2 ce8c8971c8 ce9988a914 d016fb3bf5 d0d88b1b07 d1a6ebec5c d1dd0987a7 d274d1a357 d42a2ce435 d5d07e4947 d75ff745d2 d7d64d2d52 dafd5c95ce db4975d9f2 db720e1ad9 dc4f7e9792 dc93748f79 e01e66c0cb e0da9a80ed e26c14718a e27ea241bd e3e3d9cfb6 e7278f6a6a e83d2080b7 e8c9e65494 e8cd6679df e98c1fc130 eb262ea7dc ebbc7b4713 eebcbdd24e f106996fc2 f21397216e f29b12b429 f30483beae f364b926fc f3df5c67b8 f48d5fc17f f564a2f435 f69f1d8363 f6ec175c65 f71f808027 f743e4a6cb f7b7086809 f8ad536b75 f8bdf01b37 f8fb4e98d8 fac30f8c23 fd0955a01b fd71cb6092 fd7e2cf780 ffee731e52",
-  "refreshed": {
-   "from": "2026-12-10",
-   "survivors_rerun": 0,
-   "fresh": 1,
-   "stale": []
+  "siblings": {
+   "cruc-pc-detl-top": {
+    "case": "f1ea740fce13389a2676ba158aad432ae81b07195bdcb0d6c12123ac6cd112be",
+    "ran": 116,
+    "killed": [
+     "b605f06aee",
+     "e01e66c0cb"
+    ],
+    "date": "2026-12-12"
+   }
   }
  }
 }

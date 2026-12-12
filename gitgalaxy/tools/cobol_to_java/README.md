@@ -259,9 +259,8 @@ COBOL did, and on CICS the model cannot answer it by reading. In a small experim
 ([#10920](https://github.com/squid-protocol/gitgalaxy/issues/10920), 2026-12-11), Claude Sonnet and Opus wrote Java for
 three burned programs at four levels of help. Each result was checked with the same equivalence harness.
 
-![Slide: programs matching the COBOL for a model alone, the deterministic translator, and a model rewriting its output with the test harness, with tokens per run](../../../docs/java_like/llm_translation_slide_2026-12-11.svg)
+![Slide: programs matching the COBOL for a model alone, the deterministic translator, a model with the test harness, and a model with the harness rewriting the translated Java, with tokens per run](../../../docs/java_like/llm_translation_slide_2026-12-11.svg)
 
-The slide shows three of the four levels; the table below adds the model with the harness and no translated Java.
 PowerPoint-ready copy: [PNG](../../../docs/java_like/llm_translation_slide_2026-12-11.png).
 
 <details>

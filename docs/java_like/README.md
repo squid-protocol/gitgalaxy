@@ -87,7 +87,7 @@ fixed in #10899. The det port's own `compute_readability` keeps its narrower reg
 
 | stage | switch | result |
 |---|---|---|
-| REDEFINES record variants | `variants` | MIXED: 13/13 proved; typed share 0.277 → 0.585, but lines +20% and runtime calls +15% (plumbing). Pivot: #10905 |
+| REDEFINES record variants | `variants` | MIXED: 13/13 proved; typed share 0.277 → 0.585, but lines +20% and runtime calls +15% (plumbing). Pivot: #10905. Slice 1 (#10905): `release<Family>()` only where the bytes used overlap a typed item of some view; after it 13/13 still proved, typed share 0.586, 861 view switches, 70.84 runtime calls per 100 lines over 42,650 lines (no before-run of the same sample was taken, so no delta is claimed) |
 | GO TO exits, HANDLE ABEND / CONDITION exits | `jumps` | BETTER: dispatcher programs 62 → 30 of 244; full 313/313 proved |
 | forward skips (labelled block break) | `jumps` | 13/13 proved; CardDemo THRU-EXIT skips lowered |
 | ending jumps (GO TO into a path that ends the task) | `jumps` | 30/30 of the still-dispatching cases proved; 27 → 26 |
@@ -146,3 +146,4 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 
 Not yet in it (remaining slices of #10921): byte-exact quirks with their COBOL line, owner rulings, SQL host-variable
 widths.
+- The archetype mix in `tests/tools/java_likeness_score.py` reads an interface-only file (a companion Port) as "Interface Declarations Files" and reports the count as `interface_remapped`; the engine labels such a file "State Mutators" (#10916).

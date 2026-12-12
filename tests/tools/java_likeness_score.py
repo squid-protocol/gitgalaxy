@@ -152,7 +152,26 @@ def code_markers(tree: Path) -> dict:
     }
 
 
-def archetypes(db: Path) -> dict:
+INTERFACE_LABEL = "Interface Declarations Files"
+_COMMENT_OR_STRING = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"', re.S)
+_ANY_CLASSLIKE = re.compile(r"\b(?:class|record|enum)\s+\w")
+_INSTANCE_FIELD = re.compile(r"^\s*(?:private|protected)\s+[\w<>\[\], ?.]+\s+\w+\s*(?:=|;)", re.M)
+
+
+def is_interface_only(text: str) -> bool:
+    """True when the file declares interfaces and nothing with state: no class, record or enum, no instance field.
+
+    The file brain labels a stateless Port companion "State Mutators"; an interface with no state is an interface.
+    """
+    code = _COMMENT_OR_STRING.sub(" ", text)
+    return (
+        re.search(r"\binterface\s+\w", code) is not None
+        and not _ANY_CLASSLIKE.search(code)
+        and not _INSTANCE_FIELD.search(code)
+    )
+
+
+def archetypes(db: Path, tree: Path | None = None) -> dict:
     con = sqlite3.connect(str(db))
     try:
         cols = {r[1] for r in con.execute("PRAGMA table_info(file_data)")}
@@ -167,6 +186,16 @@ def archetypes(db: Path) -> dict:
             repo = con.execute("SELECT repo_archetype FROM repo_summary LIMIT 1").fetchone()
     finally:
         con.close()
+    remapped = 0
+    if tree is not None:
+        fixed = []
+        for p, a, zz in rows:
+            f = tree / p
+            if a != INTERFACE_LABEL and f.is_file() and is_interface_only(read_source(f).text):
+                remapped += 1
+                a = INTERFACE_LABEL
+            fixed.append((p, a, zz))
+        rows = fixed
     mix: dict[str, int] = {}
     zs = []
     for _, a, zz in rows:
@@ -180,6 +209,7 @@ def archetypes(db: Path) -> dict:
         "fit_z_median": round(statistics.median(zs), 3) if zs else None,
         "within_1_sigma_share": round(sum(abs(v) < 1.0 for v in zs) / len(zs), 3) if zs else None,
         **code_z([(a, zz) for _, a, zz in rows]),
+        "interface_remapped": remapped,
         "repo_archetype": repo[0] if repo else None,
         "per_file": [{"path": p, "archetype": a, "z": zz} for p, a, zz in rows],
     }
@@ -238,7 +268,7 @@ def main(argv: list[str] | None = None) -> int:
         if not n:
             return res
         res.update(code_markers(tree))
-        arch = archetypes(db)
+        arch = archetypes(db, tree)
         (a.out / it["name"] / "per_file.json").write_text(json.dumps(arch.pop("per_file"), indent=1) + "\n")
         res.update(arch)
         res["nativeness"] = {}

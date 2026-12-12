@@ -85,17 +85,17 @@ def _calls(java: str, name: str) -> int:
 @pytest.mark.parametrize("opts", ["", "DATAONLY ", "ERASE "])
 def test_send_map_reads_the_typed_field_of_the_from_view(tmp_path: Path, opts: str) -> None:
     java = _java(tmp_path, SEND.format(opts=opts))
-    assert re.search(r'\.put\("NAME", nameo\);', java)
+    assert re.search(r'\.put\("NAME", demoaoView\.nameo\);', java)
     assert _calls(java, "release") == 0 and "violation" not in java.lower()
     # NAMEC / NAMEH are typed: written for DetCics to read, the view left current
-    assert re.search(r"flushDemoai\(.*\);\n\s+\w+\.put\(\"NAME\", nameo\);", java)
+    assert re.search(r"flushDemoai\(.*\);\n\s+\w+\.put\(\"NAME\", demoaoView\.nameo\);", java)
 
 
 @pytest.mark.usefixtures("variants")
 def test_send_map_from_an_item_over_a_typed_field_keeps_its_release(tmp_path: Path) -> None:
     # DEMOAI is the input view: its NAMEI lies on the output view's bytes, so NAMEO is not read as current there
     java = _java(tmp_path, SEND.format(opts="").replace("FROM(DEMOAO)", "FROM(DEMOAI)"))
-    assert not re.search(r'\.put\("NAME", nameo\);', java)
+    assert not re.search(r'\.put\("NAME", demoaoView\.nameo\);', java)
     assert _calls(java, "release") == 1
 
 

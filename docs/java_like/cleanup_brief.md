@@ -11,8 +11,10 @@ you make it read like Java a team would keep, and the equivalence harness re-pro
 1. **The det port** of the case: `python3 tests/tools/det_port.py run CASE --work W --style structured --typed --groups --idiomatic`
    gives `W/CASE/port` (the `service/` classes you replace, and `cobolrt/` and the project files you keep).
 2. **The COBOL** and its copybooks (`tests/equivalence/CASE/case.json` names them), read next to the det Java.
-3. **The must-not-change contract** of the program: entry points, compared effects, byte-exact quirks, owner rulings
-   (the per-port contract is #10921; until it lands, read `case.json` notes and the det port's comments).
+3. **The must-not-change contract** of the program (#10921): entry points, record layouts, compared effects and what
+   is not judged. `brief` (input 4) appends it to `prompt.md`; `det_port.py run ... --emit-contract` writes the same
+   as `W/CASE/port/contract/`. A section that says "none" or is missing is not proof that nothing is there: read
+   `case.json` notes and the det port's comments for quirks and owner rulings.
 4. **The shared domain classes and names** (#10923): `python3 tests/tools/java_cleanup.py brief CASE --work W
    [--shared DIR ...]` writes `W/CASE/cleanup/prompt.md`, this page plus the records the case's programs use, with their
    class, field and enum names and the programs that share them. They are a seed a person reviews: edit
@@ -53,11 +55,17 @@ such as `FooServiceParas` beside `FooService`), lays your files over it, proves 
 ```
 CASE iteration 3 (212.4s; replaced 2 det file(s)): NOT PROVED: fault run read-35, ABEND: COBOL `U0999`, Java `None`
 CASE iteration 4 (214.0s; replaced 2 det file(s)): PROVED (16 runs)
+CICSCASE iteration 2 (...): NOT PROVED: scenario bad-2 through the facade (PGM.handleLink), LINK area, (bytes): \
+    COBOL `...`, Java `...` (the runTask side proves)
+CICSCASE iteration 3 (...): PROVED (30 scenarios through runTask; 30 through the facade, 12 entered by a facade method)
 ```
 
-The line names the first failing run (main run, a fault run, an entry run, or a CICS scenario), the first differing
-field with the COBOL value against the Java value, or the compiler error when the Java does not build. The full
-report is `W/CASE/cleanup/proof/report.json`. Use `--first-difference` while iterating and one full run at the end.
+The line names the first failing run (main run, a fault run, an entry run, another database environment, or a CICS
+scenario), the first differing field or part with the COBOL value against the Java value, or the compiler error when the
+Java does not build. A CICS case is proved twice by the one command: every scenario through `runTask`, then through the
+Java facade's own entry methods; keep both entries working. The full
+report is `W/CASE/cleanup/proof/report.json`. For a batch case, use `--first-difference` while iterating and one full run at the end; a CICS case runs every scenario
+either way (`--faults` and `--first-difference` change nothing there).
 Under a `NOT PROVED`, indented `COBOL ...` lines say where the COBOL gets that value: `file:line (paragraph)` and the
 statement. They come from a static lookup over the case's COBOL, copy members included, so they are candidates: nothing
 traces which one ran. A field that nothing sets by name shows the group that holds it, else its declaration; a missing
@@ -81,6 +89,5 @@ You pass no counts. In a Claude Code session the command reads them from the ses
 
 ## Done
 
-Every run of the case proves (a facade re-proof for a CICS case is run with `equivalence.py run CASE --port <dir>`
-as the target READMEs say), then measure with `tests/tools/java_likeness_score.py` and write the README and stage map
+`prove` says `PROVED` (for a CICS case that includes the facade re-proof: no separate run is needed), then measure with `tests/tools/java_likeness_score.py` and write the README and stage map
 as in the `java-target` skill.

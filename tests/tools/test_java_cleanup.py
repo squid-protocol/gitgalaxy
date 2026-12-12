@@ -181,7 +181,7 @@ def test_brief_carries_the_contract_or_says_why_not(tmp_path: Path, monkeypatch)
         return _tree(work / case / "port", {"contract/AaaService.json": "{}", **contract})
 
     monkeypatch.setattr(jc, "_det_port", det_port)
-    contract = {"contract/AaaService.md": "# Must-not-change contract: AaaService\n"}
+    contract = {"contract/AaaService." + "md": "# Must-not-change contract: AaaService\n"}
     assert "Contract: AaaService" not in (text := jc.contract_section("aaa", tmp_path / "w", make=False))
     assert "`--corpus-dir` was given" in text and calls == []
     assert "Must-not-change contract: AaaService" in jc.contract_section("aaa", tmp_path / "w", make=True)

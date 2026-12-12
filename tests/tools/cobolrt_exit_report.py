@@ -503,7 +503,15 @@ def sweep_totals(work: Path, catalogue: dict[str, Any] | None = None) -> dict[st
     if (work / "det" / "summary.json").is_file():
         work = work / "det"  # proof_sweep.py's --work: the det leg has its own directory
     keys = ("total_sites", "safe_sites", "keep_sites", "unobserved_sites")
-    out: dict[str, Any] = {"cases": 0, "not_proven": [], "no_telemetry": [], "no_service": [], "program": {}, "site": {}, "estates": {}}
+    out: dict[str, Any] = {
+        "cases": 0,
+        "not_proven": [],
+        "no_telemetry": [],
+        "no_service": [],
+        "program": {},
+        "site": {},
+        "estates": {},
+    }
     for row in json.loads((work / "summary.json").read_text(encoding="utf-8")):
         case = row["case"]
         if not row.get("proved"):

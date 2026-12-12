@@ -5,7 +5,7 @@
  "case": "cruc-pc-return-immediate-b",
  "entry": {
   "program": "PCIMMB",
-  "commit": "286d17e3badac95385fb4600e9e862eca5d070a0+uncommitted",
+  "commit": "9b2c4e668a43bd4329be798f8e31a4c0ad6bf0e9+uncommitted",
   "date": "2026-12-12",
   "mode": "fast+one-jvm",
   "seed": 0,
@@ -783,7 +783,7 @@
   "inputs": {
    "port": "62b74cfef474dad680a182487a2b56a8989d1ddb39ce767b662a10be3d70fb0d",
    "runtime": "b2f588ee95e91442f72366b360cb963d6e7a8df11068cc5f5a8dd33e41a01f11",
-   "generator": "0df305d1b79f0d2672edeef0f07f11413076d2ab81921c8c462430a00ef3537f",
+   "generator": "213667c747f97542741598038fc0bda8b4f116efadfc73921f404de237c14b47",
    "case": "9db6e19bfe20881acce3555dd80922a19362c1337678ed4051df359ee2cb0910",
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
    "harness": "1c80009ea98039775e527356b9eaae7fb2391ced454ea1d29c6e3f3bf30cfe7b",
@@ -792,7 +792,7 @@
   },
   "components": {
    "generator": {
-    "generator:core": "6ab53ce6360f7563b5166a0cd0784b1e99545b57b545e3d30fafce8a71bbad4c",
+    "generator:core": "7fa426af55d458478a888cdfd84334ecbc3b9d8b994854ccd7f118dfcb326bd1",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "3edf20de88fad0599e488086c0de3795e8eead15a834a98fa8e9f5eebfb4ffb4",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
@@ -806,7 +806,7 @@
     "generator:det/cics_storage": "c57cec1e621017d5d5d4eed3fe13b4720fa736b645e4e81ff8649aaaee381e24",
     "generator:det/cics_system": "45e78c80727c275d63c9c9dcaede022c870eb3ab5e46698d30be729c3f1cb13b",
     "generator:det/cics_taskcontrol": "d25af58fbbb9a367274e13b481e36c1a4f1012c7fc11618e278345a51af432b9",
-    "generator:det/cics_terminal": "632e4afa18f488dc7e9eb77ba4b51be166ebc3819e3b1865f84379f09f1a2529",
+    "generator:det/cics_terminal": "ebea806b6761c848c5fcbb48e567a89650cb1485fabe6df20ffca0e64ad0a652",
     "generator:det/cics_web": "dedba61523c78c54de7e7085fb9277162cc92b75fc572cc4940f5d2f991a472e",
     "generator:det/cvda": "894dce1a06a317be4fee0935fba219b066ef141e48f783953a5fe85c16338e26",
     "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",

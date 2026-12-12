@@ -34,6 +34,7 @@ Targets: Java 17 and 21, Maven and Gradle, five databases
 <a href="#coverage-across-cics-eras"><strong>CICS eras</strong></a> ·
 <a href="#one-cics-command-spec-both-runtimes"><strong>CICS spec</strong></a> ·
 <a href="#evidence-ladders-and-where-it-stands"><strong>Evidence</strong></a> ·
+<a href="#what-the-harness-adds-when-a-model-writes-the-java"><strong>Models + harness</strong></a> ·
 <a href="#where-the-journey-stands"><strong>Journey</strong></a> ·
 <a href="#the-forges"><strong>Forges</strong></a> ·
 <a href="#choosing-the-java-you-get-the-target-config"><strong>Target config</strong></a> ·
@@ -249,6 +250,55 @@ artifact it was read from and the commit it was rendered at.
 
 ---
 
+<a id="what-the-harness-adds-when-a-model-writes-the-java"></a>
+
+## What the harness adds when a model writes the Java
+
+Strong models can write Java from COBOL. The question a team has to answer is whether that Java does what the
+COBOL did, and on CICS the model cannot answer it by reading. In a small experiment
+([#10920](https://github.com/squid-protocol/gitgalaxy/issues/10920), 2026-12-11), Claude Sonnet and Opus wrote Java for
+three burned programs at four levels of help. Each result was checked with the same equivalence harness.
+
+![Slide: programs matching the COBOL for a model alone, the deterministic translator, a model with the test harness, and a model with the harness rewriting the translated Java, with tokens per run](../../../docs/java_like/llm_translation_slide_2026-12-11.svg)
+
+PowerPoint-ready copy: [PNG](../../../docs/java_like/llm_translation_slide_2026-12-11.png).
+
+<details>
+<summary>The numbers behind the chart (dated snapshot, 2026-12-11)</summary>
+
+| Level of help | Sonnet | Opus |
+|---|---|---|
+| Model alone: writes once, no harness | 1 of 3 (batch only; CICS 0 of 2) | 1 of 3 (batch only; CICS 0 of 2) |
+| Model + harness, no translated Java | 3 of 3 (1 on the first try) | 2 of 2 (1 on the first try)¹ |
+| Model + harness, rewriting the det port | 3 of 3 (2 on the first try) | 3 of 3 (2 on the first try) |
+| Deterministic translator, no model | 3 of 3 | |
+
+Programs: CardDemo READACCT (batch), CBSA INQCUST (CICS, VSAM, abend handler) and the GenApp update-customer chain
+(CICS, Db2, four programs). One run per cell, so this shows a direction, not a rate. ¹ One run was left out because
+it read translated Java. Without the harness, the CICS runs matched 24 to 27 of 30 INQCUST scenarios and 4 of 6 GenApp
+scenarios. Data and briefs: the #10920 comments.
+
+</details>
+
+**How the tools help.**
+- **The harness answers the questions the model has to guess.** Every CICS run without the harness came close, and
+  every one missed scenarios that turn on a runtime convention, for example what an abended STARTBR or READPREV
+  records, what a failed SYNCPOINT ROLLBACK records, or whether a LINK passes a DTO or bytes. The models listed
+  these as guesses in their notes. With the harness in the loop, they ran the scenario, saw the
+  difference and fixed it, usually in one more try.
+- **The CICS, Db2 and LE models are the reference.** The models learned the runtime from our `CicsTask`,
+  the generated DTOs and the harness verdicts, not from IBM manuals. The harness compares against GnuCOBOL plus those
+  models, so a pass carries the evidence level, scenario counts and coverage of the [evidence ladders](#evidence-ladders-and-where-it-stands).
+- **The det port is the fallback and the best starting point.** It matches on every scenario with no model. A model
+  that starts from it to write cleaner Java reaches a match on the first try more often. New tokens were about the same as without it. Counting cached re-reads, it used fewer
+  on the CICS programs and more on the batch program.
+
+So the scarce part is not getting Java. It is knowing the Java behaves like the COBOL, scenario by scenario, with the
+evidence written down. That is what the harness, the runtime models and the evidence record provide, whoever writes
+the Java. The [Java-likeness page](../../../docs/java_like/README.md) covers the clean-up pass this enables.
+
+---
+
 <a id="where-the-journey-stands"></a>
 
 ## Where the journey stands
@@ -289,7 +339,7 @@ The state of each part of an estate is counted from the code in the "Capability 
 | [`java_target.py`](java_target.py) | The target config (below) |
 | `cics_task_*.py` ([`areas`](cics_task_areas.py), [`association`](cics_task_association.py), [`conditions`](cics_task_conditions.py), [`containers`](cics_task_containers.py), [`counters`](cics_task_counters.py), [`faults`](cics_task_faults.py), [`filecontrol`](cics_task_filecontrol.py), [`storage`](cics_task_storage.py), [`taskcontrol`](cics_task_taskcontrol.py), [`tdqueues`](cics_task_tdqueues.py), [`terminal`](cics_task_terminal.py), [`time`](cics_task_time.py), [`tsqueues`](cics_task_tsqueues.py), [`uctranst`](cics_task_uctranst.py), [`urimap`](cics_task_urimap.py), [`web`](cics_task_web.py)) | The `CicsTask` runtime the transaction forge emits, one command family per module (split out by #5274) |
 | [`cobol_to_java_names.py`](cobol_to_java_names.py) | One clean-room key to Java name mapping, so every forge names a program the same way |
-| [`shared_domain.py`](shared_domain.py) | The estate's shared domain package plan and naming glossary, seeded from copybooks (#10923): which programs share which record groups, the fields and 88-level enums of each, one Java name per COBOL name. Groups of the same layout and names declared in different copybooks are one class; near-matches are reported, not merged. `python -m gitgalaxy.tools.cobol_to_java.shared_domain ESTATE --out DIR`; an earlier `--glossary` keeps its reviewed names. `prompt_section` renders one case's share of the plan for its cleanup prompt (`tests/tools/java_cleanup.py brief`). Changes no translation |
+| [`shared_domain.py`](shared_domain.py) | The estate's shared domain package plan and naming glossary, seeded from copybooks and from the groups programs declare themselves (#10923): which programs share which record groups, the fields and 88-level enums of each, one Java name per COBOL name. Groups of the same layout and names declared in different copybooks are one class; near-matches are reported, not merged. A program's own group is listed only when it is the same record as one in another file (a nested group only as a hand copy of a copybook's). `python -m gitgalaxy.tools.cobol_to_java.shared_domain ESTATE --out DIR`; an earlier `--glossary` keeps its reviewed names. `prompt_section` renders one case's share of the plan for its cleanup prompt (`tests/tools/java_cleanup.py brief`). Changes no translation |
 | [`cobol_to_java_agent_forge.py`](cobol_to_java_agent_forge.py) | Packages isolated COBOL logic slices into JSON task tickets for an LLM porter |
 | [`batch_test_harness.py`](batch_test_harness.py) | `batch-test-harness`: runs extraction, scaffolding and Maven compilation across many repositories |
 

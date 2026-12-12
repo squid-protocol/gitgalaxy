@@ -417,3 +417,161 @@ def test_the_prompt_names_the_other_copybooks_of_a_merged_class(tmp_path):
     text = SD.prompt_section(plan, ["cbl/B.cbl"])
     assert "### `Tran` (`domain.one`)" in text
     assert "One class for the same layout in `cpy/TWO.cpy` too." in text
+
+
+# ---- groups a program declares itself (slice 4) ----
+
+HEADER = ("01 WS-HEADER.", "   05 WS-EYE PIC X(4).", "   05 WS-TERM PIC X(4).")
+
+
+def _programs(tmp_path, one, two, **files):
+    """An estate of two programs declaring ONE and TWO in their own text."""
+    return _estate(tmp_path, {"cbl/A.cbl": _program("A", *one), "cbl/B.cbl": _program("B", *two), **files})
+
+
+def test_a_group_two_programs_declare_is_one_class_and_private_storage_is_not_listed(tmp_path):
+    private = ("01 A-WORK.", "   05 A-ONE PIC X.", "   05 A-TWO PIC X.")
+    estate = _programs(tmp_path, (*HEADER, *private), HEADER)
+    plan, glossary = SD.seed(estate)
+    (record,) = plan["records"]
+    assert (record["java"], record["package"], record["declared"]) == ("Header", "domain.common", "program")
+    assert (record["copybook"], record["programs"], record["shared"]) == ("cbl/A.cbl", ["cbl/A.cbl", "cbl/B.cbl"], True)
+    assert record["merged"] == [
+        {
+            "id": record["merged"][0]["id"],
+            "copybook": "cbl/B.cbl",
+            "cobol": "WS-HEADER",
+            "programs": ["cbl/B.cbl"],
+            "declared": "program",
+        }
+    ]
+    assert record["size"] == 8
+    assert glossary["names"]["cbl/B.cbl/WS-HEADER"]["java"] == "Header"
+    assert not any("A-WORK" in key for key in glossary["names"])
+    assert SD.seed(estate, previous=glossary) == (plan, glossary)
+    text = SD.prompt_section(plan, ["cbl/B.cbl"])
+    assert "declared in program `cbl/A.cbl` itself, not a copybook, 8 bytes." in text
+    assert "Also declared by hand in `cbl/B.cbl`." in text and "One class for the same layout" not in text
+
+
+@pytest.mark.parametrize(
+    "storage",
+    [
+        ("01 ONE-ITEM.", "   05 ONLY-ONE PIC X."),
+        ("01 FILLER.", "   05 F-ONE PIC X.", "   05 F-TWO PIC X."),
+        # a nested group is shared only as a hand copy of a copybook record
+        (
+            "01 {p}-OUTER.",
+            "   05 {p}-OWN PIC X({n}).",
+            "   05 SUB-KEY.",
+            "      10 SUB-A PIC X.",
+            "      10 SUB-B PIC X.",
+        ),
+    ],
+)
+def test_what_is_not_a_record_of_the_estate_stays_out(tmp_path, storage):
+    one = tuple(line.format(p="A", n=1) for line in storage)
+    two = tuple(line.format(p="B", n=2) for line in storage)
+    plan, glossary = SD.seed(_programs(tmp_path, one, two))
+    assert plan["records"] == [] and plan["near_matches"] == [] and glossary["names"] == {}
+
+
+def test_a_group_holding_a_copy_is_left_to_its_copybook(tmp_path):
+    storage = ("01 WS-WRAP.", "   05 WRAP-OWN PIC X.", "   COPY PART.")
+    part = _cobol("05 PART-AREA.", "   10 PART-A PIC X.", "   10 PART-B PIC X.")
+    plan, _ = SD.seed(_programs(tmp_path, storage, storage, **{"cpy/PART.cpy": part}))
+    assert [r["cobol"] for r in plan["records"]] == ["PART-AREA"]
+
+
+@pytest.mark.parametrize("nested", [False, True])
+def test_a_hand_copy_of_a_copybook_record_joins_its_class(tmp_path, nested):
+    by_hand = ("05 HAND-ID PIC 9(6).", "05 HAND-NAME PIC X(10).")
+    storage = (
+        (
+            "01 WS-OUTER.",
+            "   05 WS-OWN PIC X.",
+            "   05 HAND-REC.",
+            *(f"      {line.replace('05', '10')}" for line in by_hand),
+        )
+        if nested
+        else ("01 HAND-REC.", *(f"   {line}" for line in by_hand))
+    )
+    estate = _estate(
+        tmp_path,
+        {
+            "cpy/ONE.cpy": _cobol(*_record_of("CUST")),
+            "cbl/A.cbl": _program("A", "COPY ONE."),
+            "cbl/B.cbl": _program("B", *storage),
+        },
+    )
+    plan, glossary = SD.seed(estate)
+    (record,) = plan["records"]
+    assert (record["java"], record["copybook"], record["package"]) == ("Cust", "cpy/ONE.cpy", "domain.one")
+    assert "declared" not in record and record["programs"] == ["cbl/A.cbl", "cbl/B.cbl"]
+    key = "cbl/B.cbl/" + ("WS-OUTER/" if nested else "") + "HAND-REC"
+    assert glossary["names"][key]["java"] == "Cust"
+    assert glossary["names"][key + "/HAND-NAME"]["java"] == "name"
+    assert _fields(record)["CUST-ID"]["aliases"] == ["HAND-ID"]
+    assert SD.seed(estate, previous=glossary) == (plan, glossary)
+
+
+@pytest.mark.parametrize(
+    ("other", "reason"),
+    [
+        (_record_of("B", pic="X(12)"), "same names, different layout"),
+        (_record_of("B", last="CODE"), "same layout, names differ: NAME / CODE"),
+        ((*_record_of("B"), "   88 B-VIP VALUE 'V'."), "88 values differ"),
+    ],
+)
+def test_program_groups_that_only_look_alike_are_not_one_class(tmp_path, other, reason):
+    # two shared classes, so both are in the plan and the near match is reported
+    first = _record_of("A")
+    estate = _programs(
+        tmp_path, first, other, **{"cbl/C.cbl": _program("C", *first), "cbl/D.cbl": _program("D", *other)}
+    )
+    plan, _ = SD.seed(estate)
+    assert [r["programs"] for r in plan["records"]] == [["cbl/A.cbl", "cbl/C.cbl"], ["cbl/B.cbl", "cbl/D.cbl"]]
+    assert plan["near_matches"] == [{"records": ["A", "B"], "reason": reason}]
+
+
+def test_a_hand_written_date_and_redefines_leave_no_dangling_reference(tmp_path):
+    def storage(p):
+        return (
+            f"01 {p}-DATE.",
+            f"   05 {p}-DD PIC 99.",
+            f"   05 {p}-MM PIC 99.",
+            f"   05 {p}-YYYY PIC 9999.",
+            "01 WS-KEY.",
+            "   05 KEY-TEXT PIC X(4).",
+            "   05 KEY-PARTS REDEFINES KEY-TEXT.",
+            "      10 KEY-HI PIC XX.",
+            "      10 KEY-LO PIC XX.",
+        )
+
+    estate = _programs(tmp_path, storage("A"), storage("B"))
+    plan, glossary = SD.seed(estate)
+    records = _records(plan)
+    assert sorted(records) == ["DateDmy", "Key"]
+    parts = _fields(records["Key"])["KEY-PARTS"]
+    assert "record" not in parts and [f["cobol"] for f in parts["fields"]] == ["KEY-HI", "KEY-LO"]
+    assert records["Key"]["size"] == 4
+    assert SD.seed(estate, previous=glossary) == (plan, glossary)
+
+
+def test_a_reviewed_name_wins_on_a_program_group(tmp_path):
+    estate = _programs(tmp_path, HEADER, HEADER)
+    reviewed = {"cbl/B.cbl/WS-HEADER": {"java": "ScreenHeader", "kind": "class", "status": "reviewed"}}
+    plan, glossary = SD.seed(estate, previous={"names": reviewed})
+    assert [r["java"] for r in plan["records"]] == ["ScreenHeader"]
+    assert glossary["names"]["cbl/A.cbl/WS-HEADER"]["java"] == "ScreenHeader"
+
+
+def test_a_date_with_separators_still_merges(tmp_path):
+    def storage(p):
+        parts = (f"   05 {p}-DD PIC 99.", "   05 FILLER PIC X.", f"   05 {p}-MM PIC 99.", "   05 FILLER PIC X.")
+        return (f"01 {p}-DATE.", *parts, f"   05 {p}-YYYY PIC 9999.")
+
+    plan, _ = SD.seed(_programs(tmp_path, storage("A"), storage("B")))
+    (record,) = plan["records"]
+    assert record["java"] == "DateDmy"
+    assert [f.get("java") for f in record["fields"]] == ["day", None, "month", None, "year"]

@@ -1,4 +1,4 @@
-"""The estate's shared domain plan and naming glossary, seeded from its copybooks (#10923).
+"""The estate's shared domain plan and naming glossary, seeded from its records (#10923).
 
 A cleanup pass (#10900) reads one program at a time, so on its own an estate ends with several slightly different
 `Customer` classes. This reads every program the way the translator does (COPY expanded, records laid out) and
@@ -17,6 +17,11 @@ the same bytes and types (nested records included), at least two named items, th
 own prefix and the hyphens are gone (a day / month / year triple also matches DD to DAY and so on), and the same 88
 values. Two different reviewed class names keep them apart. What is close but fails is listed in `near_matches`.
 A merged date triple is `Date` plus its order (`DateDmy`) whatever an earlier seeded name said.
+
+A group a program declares itself (no COPY inside, not FILLER) is in the plan only when it is, by the same rule, the
+same record as a declaration in another file: a level 01 group as another program's or a copybook's record, a nested
+group only as a copybook's (a hand copy). The copybook declaration stands for such a class; a class only programs
+declare is marked `declared: program` (`copybook` then holds the program) and goes in `domain.common`.
 """
 
 from __future__ import annotations
@@ -67,11 +72,14 @@ def _literal(v: tuple) -> str:
 
 
 class _Reader:
-    """One program's records, added to `found`: (copybook, declaring line, level) -> program -> instances."""
+    """One program's records, added to `found`: (copybook, declaring line, level) -> program -> instances; the groups
+    it declares itself go to `own_groups`, keyed the same way by the program."""
 
-    def __init__(self, root: Path, program: str, program_file: Path, excluded: set[str], found: dict) -> None:
+    def __init__(
+        self, root: Path, program: str, program_file: Path, excluded: set[str], found: dict, own_groups: dict
+    ) -> None:
         self.root, self.program, self.own = root, program, str(program_file)
-        self.excluded, self.found = excluded, found
+        self.excluded, self.found, self.own_groups = excluded, found, own_groups
         self.loose: dict[str, dict[tuple[int, int], L.Item]] = {}
 
     def rel(self, path: str) -> str:
@@ -91,6 +99,7 @@ class _Reader:
         for record in records:
             for it in record.walk():
                 if not self.member(it):
+                    self.declared(it)
                     continue
                 root = it.parent is None or it.parent.src_file != it.src_file
                 if it.children and (root or it.redefines):
@@ -105,9 +114,27 @@ class _Reader:
             fields = [self.field(it, first.offset if it.record is first.record else None) for it in ordered]
             self.add(f"{self.rel(src)}#0#0", src, Path(src).stem.upper(), fields, None, None)
 
+    def declared(self, it: L.Item) -> None:
+        """A named group the program's own text declares whole (one holding a COPY is left to its member)."""
+        if it.src_file != self.own or not it.children or it.name == "FILLER":
+            return
+        if any(x.src_file != self.own for x in it.walk()):
+            return
+        within, up = "", it.parent
+        while up is not None:
+            within, up = f"{up.name}/{within}", up.parent
+        entry = {"copybook": self.program, "cobol": it.name, "fields": self.fields(it, it.children),
+                 "size": self.extent(it), "redefines": it.redefines, "program": True, "within": within}  # fmt: skip
+        key = f"{self.program}#{it.src_line}#{it.level}"
+        self.own_groups.setdefault(key, {}).setdefault(self.program, []).append(entry)
+
     def extent(self, group: L.Item) -> int:
         """The bytes the member itself declares: a program may add its own items under the group."""
-        ends = [c.offset - group.offset + c.size * (c.occurs or 1) for c in group.children if self.member(c)]
+        ends = [
+            c.offset - group.offset + c.size * (c.occurs or 1)
+            for c in group.children
+            if c.src_file == group.src_file or self.member(c)
+        ]
         return max(ends, default=0)
 
     def add(self, key: str, src: str, name: str, fields: list, size: int | None, redefines: str | None) -> None:
@@ -124,7 +151,7 @@ class _Reader:
                     ref = self.key(c) if c.children else f"{self.rel(c.src_file)}#0#0"
                     if not any(f.get("record") == ref for f in out):
                         out.append({"cobol": c.name, "record": ref, "offset": c.offset - group.offset})
-            elif c.children and c.redefines:  # a variant: a record of its own
+            elif c.children and c.redefines and c.src_file != self.own:  # a variant: a record of its own
                 out.append({"cobol": c.name, "record": self.key(c), "offset": c.offset - group.offset,
                             "redefines": c.redefines})  # fmt: skip
             else:
@@ -299,6 +326,19 @@ def _merge_sets(pending: list[tuple], likeness: list[_Likeness], keys: dict, glo
     return sorted(sets, key=min)
 
 
+def _planned(sets: list[list[int]], pending: list) -> list[list[int]]:
+    """`sets` without program-private storage: a class only programs declare holds their level 01 groups, two
+    programs' at least."""
+    out: list[list[int]] = []
+    for members in sets:
+        if all(pending[i][4].get("program") for i in members):
+            members = [i for i in members if not pending[i][4]["within"]]
+            if len({pending[i][4]["copybook"] for i in members}) < 2:
+                continue
+        out.append(members)
+    return sorted(out, key=min)
+
+
 def _near_reason(a: _Likeness, b: _Likeness) -> str | None:
     """Why two records that look alike are still two classes (None when they do not look alike)."""
     if a.layout != b.layout:
@@ -401,15 +441,20 @@ def _name_fields(
             _name_fields(f["fields"], mine[i][0], prefix, owner, gloss, below, fixed)
 
 
-def _plan_records(found: dict, previous: dict | None) -> tuple[list[dict], list[dict], dict]:
+def _plan_records(found: dict, own_groups: dict, previous: dict | None) -> tuple[list[dict], list[dict], dict]:
     gloss = _Glossary(previous)
     records: list[dict] = []
     ids: dict[str, str] = {}  # the record key -> the id of its first variant
-    order = sorted(found, key=lambda k: (k.rsplit("#", 2)[0], int(k.rsplit("#", 2)[1]), k))
+
+    def declared_at(k: str) -> tuple[str, int, str]:
+        return k.rsplit("#", 2)[0], int(k.rsplit("#", 2)[1]), k
+
+    # the programs' own groups come after every copybook record, so they never take a copybook class's name
+    order = [*sorted(found, key=declared_at), *sorted(own_groups, key=declared_at)]
     pending = []
     by_key: dict[str, list[dict]] = {}
     for key in order:
-        variants = by_key[key] = _variants(found[key])
+        variants = by_key[key] = _variants(found[key] if key in found else own_groups[key])
         for n, v in enumerate(variants, 1):
             names = sorted(v.pop("names").items(), key=lambda kv: (-kv[1], kv[0]))
             v["cobol"] = names[0][0]
@@ -417,12 +462,15 @@ def _plan_records(found: dict, previous: dict | None) -> tuple[list[dict], list[
             rid = key if n == 1 else f"{key}/{n}"
             ids.setdefault(key, rid)
             pending.append((rid, n, len(variants) > 1, aliases, v))
-    keys = {rid: [f"{v['copybook']}/{name}" for name in (v["cobol"], *aliases)] for rid, _, _, aliases, v in pending}
+    keys = {
+        rid: [f"{v['copybook']}/{v.get('within', '')}{name}" for name in (v["cobol"], *aliases)]
+        for rid, _, _, aliases, v in pending
+    }
     likeness = [_Likeness(v, by_key) for *_, v in pending]  # before any merge changes the fields
-    sets = _merge_sets(pending, likeness, keys, gloss)
+    sets = _planned(_merge_sets(pending, likeness, keys, gloss), pending)
     for members in sets:
-        # the declaration most programs copy stands for the class
-        lead = max(members, key=lambda i: (len(pending[i][4]["programs"]), -i))
+        # a copybook's declaration stands for the class, the one most programs copy
+        lead = max(members, key=lambda i: (not pending[i][4].get("program"), len(pending[i][4]["programs"]), -i))
         rid, n, conflict, aliases, v = pending[lead]
         rest = [pending[i] for i in members if i != lead]
         every = [k for i in members for k in keys[pending[i][0]]]  # copybook order: the first earlier name wins
@@ -434,14 +482,17 @@ def _plan_records(found: dict, previous: dict | None) -> tuple[list[dict], list[
             mirrors.append((keys[other_rid][0], other["fields"]))
         if date:
             for f in (*v["fields"], *(f for _, fs in mirrors for f in fs)):
-                fixed[f["cobol"]] = _DATE_PARTS[f["cobol"].rpartition("-")[2]].lower()
+                part = _DATE_PARTS.get(f["cobol"].rpartition("-")[2])  # a FILLER separator is no part
+                if part:
+                    fixed[f["cobol"]] = part.lower()
         # a REDEFINES prefix, or the date's qualifier, is dropped from the names
         prefix = _prefix(v["fields"])
         for _, fields in mirrors:
             _merge(v["fields"], fields)
         base = gloss.kept(every, computed)
         if base is None:
-            java = _unique(computed or _class_name(v["cobol"], prefix), gloss.classes)
+            named = v["cobol"].removeprefix("WS-") if v.get("program") else v["cobol"]
+            java = _unique(computed or _class_name(named, prefix), gloss.classes)
         else:  # the reviewed name is the first variant's; a conflicting layout is told apart by its number
             java = base if n == 1 else _unique(f"{base}{n}", gloss.classes)
         if n == 1:
@@ -451,12 +502,16 @@ def _plan_records(found: dict, previous: dict | None) -> tuple[list[dict], list[
         programs = sorted(set().union(*(pending[i][4]["programs"] for i in members)))
         spelled = {v["cobol"], *aliases, *(name for r in rest for name in (r[4]["cobol"], *r[3]))}
         record = {"id": rid, "copybook": v["copybook"], "cobol": v["cobol"], "aliases": sorted(spelled - {v["cobol"]}),
-                  "java": java, "package": "domain.common" if date else _package(v["copybook"]), "programs": programs,
+                  "java": java, "package": "domain.common" if date or v.get("program") else _package(v["copybook"]),
+                  "programs": programs,
                   "shared": len(programs) > 1, "conflict": conflict, "redefines": v["redefines"], "size": v["size"],
                   "fields": v["fields"]}  # fmt: skip
+        if v.get("program"):
+            record["declared"] = "program"
         if rest:
             record["merged"] = [
                 {"id": r[0], "copybook": r[4]["copybook"], "cobol": r[4]["cobol"], "programs": sorted(r[4]["programs"])}
+                | ({"declared": "program"} if r[4].get("program") else {})
                 for r in rest
             ]
         records.append(record)
@@ -492,6 +547,7 @@ def seed(
     members = _files(root, _MEMBER_SUFFIXES)
     dirs = [d.resolve() for d in copy_dirs] if copy_dirs else sorted({p.parent for p in members})
     found: dict[str, dict[str, list[dict]]] = {}
+    own_groups: dict[str, dict[str, list[dict]]] = {}
     unreadable: list[dict] = []
     with tempfile.TemporaryDirectory(prefix="shared-domain-") as tmp:
         bms = Path(tmp).resolve()
@@ -510,8 +566,8 @@ def seed(
                 why = str(e).replace(str(bms), "<bms>").replace(f"{root}{os.sep}", "")
                 unreadable.append({"program": name, "reason": f"{type(e).__name__}: {why}"})
                 continue
-            _Reader(root, name, path, screens, found).read(records)
-    planned, near, glossary = _plan_records(found, previous)
+            _Reader(root, name, path, screens, found, own_groups).read(records)
+    planned, near, glossary = _plan_records(found, own_groups, previous)
     packages: dict[str, list[str]] = {}
     for r in planned:
         packages.setdefault(r["package"], []).append(r["java"])
@@ -587,12 +643,19 @@ def prompt_section(plan: dict, programs: list[str], written: dict[str, list[str]
         others = sorted(set(r["programs"]) - wanted)
         size = f", {r['size']} bytes" if r["size"] is not None else ""
         out += ["", f"### `{r['java']}` (`{r['package']}`)", ""]
-        out.append(f"COBOL `{r['cobol']}` of `{r['copybook']}`{size}.")
+        if r.get("declared"):
+            out.append(f"COBOL `{r['cobol']}`, declared in program `{r['copybook']}` itself, not a copybook{size}.")
+        else:
+            out.append(f"COBOL `{r['cobol']}` of `{r['copybook']}`{size}.")
         if r["aliases"]:
             out.append("Also named " + _listed(r["aliases"]) + ".")
         if r.get("merged"):
-            books = sorted({m["copybook"] for m in r["merged"]} - {r["copybook"]})
-            out.append(f"One class for the same layout in {_listed(books)} too.")
+            books = sorted({m["copybook"] for m in r["merged"] if not m.get("declared")} - {r["copybook"]})
+            by_hand = sorted({m["copybook"] for m in r["merged"] if m.get("declared")})
+            if books:
+                out.append(f"One class for the same layout in {_listed(books)} too.")
+            if by_hand:
+                out.append(f"Also declared by hand in {_listed(by_hand)}.")
         if others:
             out.append(f"Also used by {_listed(others)}.")
         elif not r["shared"]:

@@ -118,19 +118,7 @@ def test_an_out_of_range_index_falls_through(tmp_path: Path) -> None:
     assert re.search(r"default: break;\s*\}\s*// ADD 1 TO WS-X", java)
 
 
-def test_alter_and_recursion_still_dispatch(tmp_path: Path) -> None:
-    alter = """       MAIN-PARA.
-           ALTER P1 TO PROCEED TO P2
-           GO TO P1.
-       P1.
-           GO TO P3.
-       P2.
-           GOBACK.
-       P3.
-           GOBACK.
-"""
-    proc, records = _parsed(tmp_path, alter)
-    assert P.structurable(proc, records) is False
+def test_recursion_still_dispatches(tmp_path: Path) -> None:  # ALTER: test_det_alter_loop_structured.py
     rec = """       MAIN-PARA.
            PERFORM R1
            GOBACK.

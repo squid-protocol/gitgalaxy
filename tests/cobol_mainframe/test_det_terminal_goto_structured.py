@@ -50,11 +50,15 @@ def test_non_terminal_goto_stays_dispatch(tmp_path: Path) -> None:
         "       1000-NEXT.\n"
         "           ADD 1 TO WS-X\n"
         "           IF WS-X < 5\n"
-        "               GO TO 1000-NEXT\n"
-        "           END-IF.\n",
+        "               GO TO 3000-ELSEWHERE\n"
+        "           END-IF.\n"
+        "       2000-BETWEEN.\n"
+        "           ADD 1 TO WS-X.\n"
+        "       3000-ELSEWHERE.\n"
+        "           ADD 1 TO WS-X.\n",
         encoding="utf-8",
     )
 
     res = P.translate(cbl, [], "public class Loop01Service {}", "com.example", [], None, "structured", True, True)
     assert "private int p0()" in res.java
-    assert "return GOTO | 1;" in res.java
+    assert "return GOTO | 3;" in res.java

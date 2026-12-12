@@ -138,6 +138,20 @@
       "terminal": "HC51 F",
       "device": "LUTYPE2",
       "why": "LUTYPE2 RECEIVE raises EOC, ignored by default: the program goes on to the F branch"
+    },
+    {
+      "name": "recv-map-lutype2",
+      "aid": "DFHENTER",
+      "commarea": null,
+      "terminal": "HC52 R",
+      "transid": "HC52",
+      "device": "LUTYPE2",
+      "receive": {
+        "HCM1": {
+          "NAMEI": "ALICE"
+        }
+      },
+      "why": "RECEIVE MAP on an LUTYPE2 terminal raises EOC, ignored by default: the input is mapped and NAME stored"
     }
   ]
 }

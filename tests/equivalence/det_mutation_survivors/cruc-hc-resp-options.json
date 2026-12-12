@@ -1694,6 +1694,19 @@
    ]
   },
   {
+   "id": "2ca83591cb",
+   "op": "DEL",
+   "line": 565,
+   "before": "resp18 = task.mapInputResp();",
+   "after": "/* resp18 = task.mapInputResp(); */",
+   "verdict": "equivalent",
+   "reason": "The line stores the EIBRESP of RECEIVE MAP ... ASIS (EOC on LUTYPE2, else NORMAL). HCOPT never reads EIBRESP, has no HANDLE CONDITION or HANDLE AID, and EOC is ignored by default, so no branch is taken either way; ASIS-PARA's next command, WRITEQ TS, sets EIBRESP again (normal or a condition) before anything can observe it. Attacked with two LUTYPE2 inputs, one with a WRITEQ TS fault.",
+   "tried": [
+    "atk-asis-lu2",
+    "atk-asis-lu2-writeqfault"
+   ]
+  },
+  {
    "id": "20a39ffd66",
    "op": "CON",
    "line": 571,
@@ -1727,28 +1740,6 @@
    "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
    "tried": [
     "flow-plumbing"
-   ]
-  },
-  {
-   "id": "6aeefba377",
-   "op": "ROR",
-   "line": 574,
-   "before": "if (to >= 0) return GOTO | to;",
-   "after": "if (to < 0) return GOTO | to;",
-   "verdict": "harness-gap",
-   "reason": "the guard after RECEIVE MAP ASIS: IBM lists EOC (ignored by default) for RECEIVE MAP on a logical unit, where the mutant would take the GO TO; EOC is raised here only for a plain RECEIVE",
-   "tried": [
-    "asis-eoc-lutype2",
-    "asis-writeq",
-    "log-f-writeq-ioerr",
-    "log-f-writeq-second",
-    "log-q-writeq",
-    "readq-first-writeq",
-    "readq-second-writeq",
-    "receive-too-long",
-    "recv-eoc-lutype2",
-    "send-text-invreq",
-    "show-map-invreq"
    ]
   },
   {

@@ -259,13 +259,10 @@ COBOL did, and on CICS the model cannot answer it by reading. In a small experim
 ([#10920](https://github.com/squid-protocol/gitgalaxy/issues/10920), 2026-12-11), Claude Sonnet and Opus wrote Java for
 three burned programs at four levels of help. Each result was checked with the same equivalence harness.
 
-![LLM alone, the deterministic translator, and an LLM with the translator and test harness: programs whose Java matched the COBOL on every scenario](../../../docs/java_like/llm_programs_matched_2026-12-11.svg)
+![Slide: programs matching the COBOL for a model alone, the deterministic translator, and a model rewriting its output with the test harness, with tokens per run](../../../docs/java_like/llm_translation_slide_2026-12-11.svg)
 
-![Tokens per run by program for the same three approaches](../../../docs/java_like/llm_tokens_by_program_2026-12-11.svg)
-
-The slides show three of the four levels; the table below adds the model with the harness and no translated Java.
-PowerPoint-ready copies: [programs matched](../../../docs/java_like/llm_programs_matched_2026-12-11.png),
-[tokens by program](../../../docs/java_like/llm_tokens_by_program_2026-12-11.png).
+The slide shows three of the four levels; the table below adds the model with the harness and no translated Java.
+PowerPoint-ready copy: [PNG](../../../docs/java_like/llm_translation_slide_2026-12-11.png).
 
 <details>
 <summary>The numbers behind the chart (dated snapshot, 2026-12-11)</summary>
@@ -294,7 +291,8 @@ scenarios. Data and briefs: the #10920 comments.
   the generated DTOs and the harness verdicts, not from IBM manuals. The harness compares against GnuCOBOL plus those
   models, so a pass carries the evidence level, scenario counts and coverage of the [evidence ladders](#evidence-ladders-and-where-it-stands).
 - **The det port is the fallback and the best starting point.** It matches on every scenario with no model. A model
-  that starts from it to write cleaner Java reaches a match on the first try more often, using fewer tokens on the CICS programs.
+  that starts from it to write cleaner Java reaches a match on the first try more often. New tokens were about the same as without it. Counting cached re-reads, it used fewer
+  on the CICS programs and more on the batch program.
 
 So the scarce part is not getting Java. It is knowing the Java behaves like the COBOL, scenario by scenario, with the
 evidence written down. That is what the harness, the runtime models and the evidence record provide, whoever writes

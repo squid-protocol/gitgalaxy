@@ -2971,7 +2971,8 @@ class Gen:
         lo = self.lift(o)
         if lo and lo[0] == "X":
             return lo[1]
-        if lo and lo[0] == "NUM" and self._family_of(lo[2]) is not None:  # proto `variants`: the current view's bytes
+        # proto `variants`: a number of a view displays the current view's bytes
+        if lo and lo[0] in ("NUM", "BIN") and self._family_of(lo[2]) is not None:
             self.view_shown.add(id(lo[2]))
             return f"Cobol.displayText({lo[1]}Field(), CS)"
         if isinstance(o, E.Ref):

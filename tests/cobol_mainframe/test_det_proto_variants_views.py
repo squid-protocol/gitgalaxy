@@ -179,6 +179,15 @@ def test_zoned_and_packed_items_are_typed_and_decoded_at_the_view_boundary(tmp_p
 
 
 @pytest.mark.usefixtures("variants")
+def test_displaying_a_binary_item_of_a_view_keeps_the_view(tmp_path: Path) -> None:
+    data = ["01 B-A.", "   05 B-TEXT PIC X(4).", "01 B-B REDEFINES B-A.", "   05 B-BIN PIC S9(4) COMP.",
+            "   05 B-X PIC X(2)."]  # fmt: skip
+    java = _translate(tmp_path, data, ["MOVE 'AB' TO B-TEXT", "MOVE 1 TO B-BIN", "DISPLAY B-BIN", "DISPLAY B-TEXT"])
+    assert "long bBin;" in java and "Cobol.displayText(bBView.bBinField(), CS)" in java
+    assert _released(java) == 0
+
+
+@pytest.mark.usefixtures("variants")
 def test_a_number_over_another_views_typed_item_switches_the_view(tmp_path: Path) -> None:
     java = _translate(tmp_path, NUMS, ["MOVE 'AB' TO A-TEXT", "MOVE 1 TO B-ZONE", "DISPLAY A-TEXT"])
     assert "asNB();" in java and "asNA();" in java

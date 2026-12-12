@@ -2979,6 +2979,11 @@ def variant_code(gen: G.Gen, roots: dict, members: dict[int, list[str]]) -> tupl
                              f"{name} = {read};"]  # fmt: skip
                 else:  # BIN
                     fields.append(f"        long {name};  // {x.name} PIC {x.pic} {x.usage}")
+                    if id(x) in gen.view_shown:  # DISPLAY: the bytes, without giving up the view
+                        fields += ["", f"        Field {name}Field() {{",
+                                   f"            Field f = {f};",
+                                   f"            Cobol.putBinary(f, {name});",
+                                   "            return f;", "        }"]  # fmt: skip
                     up.append(f"Cobol.putBinary({f}, {name});")
                     down.append(f"{name} = Cobol.num({f}, CS).longValue();")
             decls += [f"    /** {target.name} seen as {v.name}. */",

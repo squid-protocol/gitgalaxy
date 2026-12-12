@@ -1482,6 +1482,19 @@
    "reason": "Z1000-EXIT-PROGRAM terminates the program via EXEC CICS RETURN (throws Goback), so neither paragraph 16 nor 17 is ever fallen through to."
   },
   {
+   "id": "7b724fc777",
+   "op": "LIT",
+   "line": 332,
+   "before": "CicsTask task = region.linked(\"ECS001\", null);",
+   "after": "CicsTask task = region.linked(\"XCS001\", null);",
+   "verdict": "equivalent",
+   "reason": "region name in handleLink's `region.linked(\"ECS001\", null)`: read only by a LINK, XCTL, ASSIGN PROGRAM or ABEND naming the running program. ECS001 issues none (RECEIVE, WEB OPEN, WEB CONVERSE, INQUIRE URIMAP, WEB CLOSE, SEND, RETURN) and the harness enters runTask, never handleLink; planned WEB CLOSE NOTOPEN runs on the renamed port gave the same events.",
+   "tried": [
+    "attack-close-notopen-get",
+    "attack-close-notopen-put"
+   ]
+  },
+  {
    "id": "7ecb55773b",
    "op": "LIT",
    "line": 333,
@@ -2161,6 +2174,19 @@
    "reason": "Error exit perform in INQUIRE URIMAP error path; INQUIRE URIMAP succeeds normally in test scenario"
   },
   {
+   "id": "2ada1794c4",
+   "op": "CON",
+   "line": 686,
+   "before": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 80), CS);",
+   "after": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 81), CS);",
+   "verdict": "equivalent",
+   "reason": "A5000's `MOVE CICS-MSG TO TERM-LINES(1)` with a TERM-LINES element size of 81 instead of 80: subscript 1 is offset 0 either way, CICS-MSG (34+4+4 bytes plus fillers) is far shorter than 80, so the 81st byte is a space pad over line 2's first byte, which A5000's `MOVE SPACES TO TERM-DATA` just blanked. The SEND carries the same 1920 bytes; the planned WEB CLOSE NOTOPEN scenarios reach it and gave the same screen.",
+   "tried": [
+    "attack-close-notopen-get",
+    "attack-close-notopen-put"
+   ]
+  },
+  {
    "id": "d99a24c8f2",
    "op": "DEL",
    "line": 687,
@@ -2179,6 +2205,19 @@
    "reason": "Trailing whitespace scan in PATH-NAME terminates at index >= 1 because URIMAP path is non-empty."
   },
   {
+   "id": "e500ee3b97",
+   "op": "CON",
+   "line": 688,
+   "before": "perform(15, 16);",
+   "after": "perform(15, 17);",
+   "verdict": "unreachable",
+   "reason": "`perform(15, 17)` instead of `perform(15, 16)` runs Z1000-EXIT-PROGRAM THRU past Z1000-EXIT, but Z1000 ends in EXEC CICS RETURN, which throws: control never reaches the paragraph after Z1000-EXIT. The planned WEB CLOSE NOTOPEN scenarios reach the PERFORM and leave through the RETURN (attack: both survived).",
+   "tried": [
+    "attack-close-notopen-get",
+    "attack-close-notopen-put"
+   ]
+  },
+  {
    "id": "f045f963db",
    "op": "CON",
    "line": 688,
@@ -2186,6 +2225,19 @@
    "after": "while (!((Cobol.num(f11_PATH_NAME_LEN, CS).compareTo(D1) < 1 || Cobol.compareFigurative(f10_PATH_NAME.ref(Cobol.num(f11_PATH_NAME_LEN, CS).intValue(), Integer.valueOf(1)), Figurative.SPACES, CS) > 0))) {",
    "verdict": "equivalent",
    "reason": "Trailing whitespace scan in PATH-NAME terminates at index >= 1 because URIMAP path is non-empty."
+  },
+  {
+   "id": "f1ed92c020",
+   "op": "CON",
+   "line": 689,
+   "before": "return 12;",
+   "after": "return 13;",
+   "verdict": "unreachable",
+   "reason": "`return 12` vs `return 13` is the fall-through after A5000's PERFORM of Z1000-EXIT-PROGRAM; Z1000 ends in EXEC CICS RETURN, which throws, so the statement after the PERFORM is never reached. The planned WEB CLOSE NOTOPEN scenarios reach the PERFORM and leave through the RETURN (attack: both survived).",
+   "tried": [
+    "attack-close-notopen-get",
+    "attack-close-notopen-put"
+   ]
   },
   {
    "id": "870f9a549e",
@@ -2269,15 +2321,6 @@
    "reason": "the literal 'A5000: WEB_CLOSE ERROR:' changes on the operator's screen. A failed WEB CLOSE cannot be stated: no fault is plannable on it and a session the task opened always answers NORMAL"
   },
   {
-   "id": "2ada1794c4",
-   "op": "CON",
-   "line": 730,
-   "before": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 80), CS);",
-   "after": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 81), CS);",
-   "verdict": "harness-gap",
-   "reason": "A5000's MOVE to TERM-LINES(1) uses the wrong element size (81). A failed WEB CLOSE cannot be stated: no fault is plannable on it and a session the task opened always answers NORMAL"
-  },
-  {
    "id": "4aded4ef61",
    "op": "DEL",
    "line": 730,
@@ -2312,24 +2355,6 @@
    "after": "/* perform(15, 16); */",
    "verdict": "harness-gap",
    "reason": "A5000 no longer PERFORMs Z1000 and goes on to display the converse's response as a success. A failed WEB CLOSE cannot be stated: no fault is plannable on it and a session the task opened always answers NORMAL"
-  },
-  {
-   "id": "e500ee3b97",
-   "op": "CON",
-   "line": 732,
-   "before": "perform(15, 16);",
-   "after": "perform(15, 17);",
-   "verdict": "harness-gap",
-   "reason": "A5000's PERFORM range runs on past Z1000-EXIT. A failed WEB CLOSE cannot be stated: no fault is plannable on it and a session the task opened always answers NORMAL"
-  },
-  {
-   "id": "f1ed92c020",
-   "op": "CON",
-   "line": 733,
-   "before": "return 12;",
-   "after": "return 13;",
-   "verdict": "harness-gap",
-   "reason": "the fall-through after A5000's error path skips A5000-EXIT; only reached if Z1000 returned. A failed WEB CLOSE cannot be stated: no fault is plannable on it and a session the task opened always answers NORMAL"
   },
   {
    "id": "546c85f338",

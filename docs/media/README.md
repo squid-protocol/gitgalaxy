@@ -339,6 +339,22 @@ script refuses to render if the scan does not balance, a case was skipped, or a 
 
 ![one estate, CICS to Java](translation-flow.gif)
 
+### The same film, with the blocker loop first
+
+[GIF](translation-flow-loop.gif) · [MP4](translation-flow-loop.mp4)
+
+An opening act before the film above, one stripe per CardDemo COBOL program. The programs the first survey
+(2026-10-01) could not translate whole are dimmed, and they light up at dated points of the translator's history, as
+[`estate_journey/journey.json`](../language_status/estate_journey/journey.json) records it. The count moved up and
+down between some of those points, and the film shows a rising selection of them. The order of the stripes is
+illustrative. This is history over weeks, so it is not on the film's clock.
+
+```bash
+python scripts/media/translation_flow_blocker_loop.py --out docs/media/translation-flow-loop
+```
+
+It builds on `translation-flow.mp4` and `translation-flow.gif`, so regenerate those first.
+
 ## Regenerate
 
 The generators need Pillow, numpy and ffmpeg. These are docs tooling, not engine dependencies. Each scan runs with git

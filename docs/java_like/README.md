@@ -35,6 +35,11 @@ Translator milestone and `docs/language_status/det_port_design.md`.
 | CardDemo READACCT (CBACT01C) | batch, 3 output files, COMP-3, assembler date routine | 16/16 (main + 15 fault runs) | 353 vs 747 | 13.6 vs 44.0 | 0% vs 61% | 0 vs 0 |
 | GenApp update-customer chain | CICS, Db2, LINK chain of 4 programs | 56/56 (4 cases, each also via the facade) | 747 vs 2,387 | 15.3 vs 30.4 | 0% vs 44% | 0 vs 11% |
 | CardDemo SORTTEST STEP05R (DFSORTST) | DFSORT include-and-sort utility step, no program logic | 2/2 (SORTOUT 20/20 records + `sortin-eof` fault run) | 148 vs 215 | 2.0 vs 26.1 | 0% vs 88% | 0 vs 0 |
+| CardDemo job TRANTYPE (no program) | three IDCAMS steps: delete, define, load a KSDS | compared with the IDCAMS model, 12 cases; no compiler oracle | 116 vs 1,177 (the interpreter) | 0 vs 0 | 0% vs 0% | 0 vs 7% |
+
+The TRANTYPE row is not like for like: the job has no det port, so its other side is the control-card interpreter
+`cobolrt/job/Idcams.java`, which handles far more than these three cards. Its evidence is also lower than the rows
+above it ([its README](../../tests/java_targets/carddemo-job-trantype/README.md)).
 
 Target vs det port (P2 Java-like profile: `--style structured --typed --groups --idiomatic`), measured with
 `java_likeness_score.code_markers` after its fix in #10899. "Runtime calls" in a target are all at the boundary

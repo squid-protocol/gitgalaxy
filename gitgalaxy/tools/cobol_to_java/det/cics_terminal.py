@@ -180,6 +180,8 @@ class TerminalCommands:
                 del self.g.view_release.get(fk[0], [])[before:]  # (only looked at here; the emission reads it)
                 it = self.g.resolve(found[0])
                 if id(it) in ids and not found[0].subscripts:
+                    if self.g.lifted[id(it)] == "NUM":  # the values map takes text: its bytes, released
+                        return None
                     read_typed = True
                 elif (self.g.variant.get(id(it.record or it)) or (None,))[0] == fk[0] and self.g.spans_overlap(
                     [it], typed
@@ -302,6 +304,7 @@ class TerminalCommands:
                f"{ind}int {resp} = {pl}[0] != 0 ? {pl}[0] : {r}.isPresent() ? 0 : 36;", f"{ind}if ({r}.isPresent()) {{",
                (f"{ind}    java.util.Arrays.fill({fi}.storage().bytes, {fi}.offset(), {fi}.offset() + {fi}.length(), "
                 "(byte) 0);"),
+               f"{ind}    {resp} = task.mapInputResp();",  # #9630 (X15): EOC on an LUTYPE2 terminal
                f"{ind}    java.util.Map<String, String> {vals} = {r}.get().screenValues();"]  # fmt: skip
         justify = self.gp.screen_justify(cls)
         for name, k in self.screen_slots(cls):  # #5076: every occurrence of a repeated field, keyed NAME.k

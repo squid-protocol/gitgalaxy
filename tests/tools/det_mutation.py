@@ -862,6 +862,11 @@ def rebase_entry(entry: dict[str, Any], every: set[str]) -> dict[str, Any]:
     out["killed"] = [i for i in out.get("killed", []) if i in every]
     out["stillborn"] = [i for i in out.get("stillborn", []) if i in every]
     out["survived"] = [s for s in out.get("survived", []) if s["id"] in every]
+    siblings = out.get("siblings") or {}
+    for name, rec in list(siblings.items()):  # (a sibling's kills are mutant ids of this port too: #11007)
+        rec["killed"] = [i for i in rec.get("killed", []) if i in every]
+        if not rec["killed"]:
+            del siblings[name]
     counts = out["counts"]
     counts["timeout"] = min(counts.get("timeout", 0), len(out["killed"]))
     counts["killed"] = len(out["killed"]) - counts["timeout"]
@@ -1082,7 +1087,10 @@ def refresh(cases: list[str], work: Path, run_moved: bool = False, budget_min: f
             entry = merged
         lost = rejudge_siblings(entry, port, work, jobs=n_jobs) if sibling_moved(entry) else []
         for i in lost:
-            print(f"{case}: sibling kill {i} no longer dies on the moved sibling case: re-run `sibling {case} ...`")
+            print(
+                f"{case}: sibling kill {i} no longer dies on the moved sibling case: re-run `run {case}`, then "
+                f"`sibling {case} <sibling>` (`sibling` alone only judges survivors)"
+            )
         case_rc = 1 if lost else 0
         entry.pop("port_moved", None)  # (the entry speaks for this port again)
         resync_lines(entry, port)

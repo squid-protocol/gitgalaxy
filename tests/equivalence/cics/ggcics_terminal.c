@@ -1,5 +1,8 @@
 /* #5274: the terminal: RECEIVE MAP, RECEIVE, SEND MAP / CONTROL / TEXT and CONVERSE -- split out of ggcics.c, which includes it here. */
-/* RECEIVE MAP(name1) MAPSET(name2) INTO: the scenario's recorded map input. */
+enum { EOC = DFHRESP_EOC };
+
+/* RECEIVE MAP(name1) MAPSET(name2) INTO: the scenario's recorded map input. On an LUTYPE2 terminal (GGCICS_LU2=1)
+ * input that is received raises EOC, ignored by default, and INTO is mapped as for NORMAL (X15, #9630). */
 int GGCRECV(gg_cics *c, char *into, int intolen) {
     char map[9], mapset[9], path[4096], ev[128];
     /* #6271 (X26): after a SET the input arrives under the terminal's new UCTRANST. NOUCTRAN and TRANIDONLY (only the
@@ -22,7 +25,7 @@ int GGCRECV(gg_cics *c, char *into, int intolen) {
     if (f) {
         size_t n = fread(into, 1, (size_t)intolen, f);
         fclose(f);
-        c->resp = n > 0 ? NORMAL : MAPFAIL;
+        c->resp = n == 0 ? MAPFAIL : getenv("GGCICS_LU2") != NULL ? EOC : NORMAL;
     }
     snprintf(ev, sizeof ev, "RECEIVE-MAP map=%s mapset=%s resp=%d", map, mapset, c->resp);
     event(ev, NULL, 0);
@@ -45,8 +48,6 @@ static int terminal_read = 0;
 static char terminal_buf[32768];
 static int terminal_at = 0, terminal_n = 0; /* the input not yet returned: terminal_buf[at..n) */
 static char set_buf[32768];                  /* RECEIVE SET's data, valid until the next RECEIVE */
-
-enum { EOC = DFHRESP_EOC };
 
 static int terminal_receive(gg_cics *c, char *into) {
     char path[4096], ev[96], flags[41];

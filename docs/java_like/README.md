@@ -91,6 +91,7 @@ fixed in #10899. The det port's own `compute_readability` keeps its narrower reg
 | GO TO exits, HANDLE ABEND / CONDITION exits | `jumps` | BETTER: dispatcher programs 62 → 30 of 244; full 313/313 proved |
 | forward skips (labelled block break) | `jumps` | 13/13 proved; CardDemo THRU-EXIT skips lowered |
 | ending jumps (GO TO into a path that ends the task) | `jumps` | 30/30 of the still-dispatching cases proved; 27 → 26 |
+| ports scaffold: CICS file control + LINK behind `CicsPorts` (#10906, slice 1) | `ports` | each command is one call on a nested interface; the adapter (inner class) holds the exact command Java, a LINK stays a real `task.link`; a command that leaves its method or carries a typed-group pack token stays inline (counted as skipped). Moving rules onto the ports is the cleanup pass (#10920) |
 
 What still holds the dispatcher (30 programs): HANDLE AID / PUSH-POP HANDLE (#10903); GO TO out of a nested
 PERFORM (COACTUPC, COCRDUPC, XFRFUN; #10902); ALTER, GO TO DEPENDING, recursive PERFORM (#10904).
@@ -113,6 +114,10 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
 - **B. Det scaffold the LLM builds on:** #10822 boundary decode, #10905 variants as Java records, #10906 port
   interfaces with adapters holding the exact commands, #10901 promote `jumps`, #10910 one COMMAREA helper, #10913
   Spring components, #10912 provably free cobolrt rewrites.
+  #10822 progress: an elementary REDEFINES pair of one size (`X(n)` redefined by a `9(n)` view, both named) types the
+  redefined `X` item as a String; the number view is its synced alias (`pack_` before a use, `unpack_` after a write).
+  A numeric target stays bytes (non-digits or a sign overpunch would not round-trip a number), as does a view with an
+  88 or a sign: carddemo-acctupdate and cardupdate diffed when those were typed (#10822).
 - **C. Cleanup-pass work** (det only if it falls out cheaply): #10907 domain records and enums, #10908
   constructors and lists, #10909 house idioms, #10911 inlining, #10915 naming and class boundaries.
 - **D. Det control-flow tail (low):** #10902, #10903, #10904 — the cleanup pass can restructure these under the proof.
@@ -128,3 +133,16 @@ scenario and mutation strength (L5, #9630) are what this model rests on.
 - Spot loop: `tests/tools/java_spot.py`, cases `tests/tools/java_spot_cases.txt`.
 - Score: `tests/tools/java_likeness_score.py`.
 - Skills: `.claude/skills/java-target/`, `.claude/skills/java-proto-loop/`; workflow `.claude/workflows/java-targets.js`.
+
+## The must-not-change contract (#10921)
+
+`det_port.py run --emit-contract` writes, per translated program, `port/contract/<Service>.json` and `.md`: what an LLM
+cleanup (#10920) must keep. Built by `det/contract.py` from the service class and the COBOL source:
+
+- **entry points**: the service's public method signatures (`runTask`, `handleLink`, `runBatch`, ...);
+- **records**: the LINKAGE records the idiomatic passes made, with their COBOL offsets and lengths;
+- **effects**, each with its COBOL line: EXEC CICS commands with every option (and which options the cases compare),
+  EXEC SQL statements with their host variables, FILE-CONTROL files, DISPLAY (SYSOUT).
+
+Not yet in it (remaining slices of #10921): byte-exact quirks with their COBOL line, owner rulings, SQL host-variable
+widths.

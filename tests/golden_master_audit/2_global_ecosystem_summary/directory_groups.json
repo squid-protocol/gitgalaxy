@@ -5873,7 +5873,7 @@
         "verification": 31.41
       },
       "file_count": 16,
-      "total_mass": 991.74
+      "total_mass": 988.84
     },
     "r/rlang_package": {
       "avg_exposures": {
@@ -5882,7 +5882,7 @@
         "cognitive_load": 9.41,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 40.81,
+        "documentation": 40.9,
         "safety_score": 34.44,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -5892,7 +5892,7 @@
         "verification": 50.78
       },
       "file_count": 16,
-      "total_mass": 2583.16
+      "total_mass": 2584.66
     },
     "rexx": {
       "avg_exposures": {

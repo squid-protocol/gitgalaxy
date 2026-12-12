@@ -5,19 +5,19 @@
  "case": "cruc-gt-asab",
  "entry": {
   "program": "GTASAB",
-  "commit": "917c86b00eda213e010c0910266bb0ae6a2b94f8+uncommitted",
-  "date": "2026-12-10",
+  "commit": "168a4083b16bbb12ac1aa8c41721e54026336a6e+uncommitted",
+  "date": "2026-12-11",
   "mode": "fast+one-jvm",
   "seed": 0,
-  "mutants": 254,
+  "mutants": 219,
   "out_of_scope": 6,
-  "chosen": 254,
+  "chosen": 219,
   "coverage": "proven on 5 scenarios, covering 1/1 paragraphs and 0/0 branches",
   "counts": {
-   "killed": 43,
+   "killed": 41,
    "timeout": 0,
-   "survived": 208,
-   "stillborn": 3,
+   "survived": 177,
+   "stillborn": 1,
    "error": 0,
    "pending": 0
   },
@@ -26,7 +26,6 @@
    "02d01bad5e",
    "07479fff3a",
    "2469fb2b07",
-   "2f8ac001a7",
    "3710ca87d1",
    "38c93c886b",
    "3a359e9601",
@@ -38,7 +37,6 @@
    "501fb5d1c7",
    "5f929c456d",
    "65f47008d2",
-   "6981af76a0",
    "6f73c88843",
    "78bfe2e8a3",
    "82f528d20b",
@@ -67,32 +65,14 @@
    "fa21693bf2"
   ],
   "stillborn": [
-   "8900be7468",
-   "c1fce3759a",
-   "d0432cbf50"
+   "8900be7468"
   ],
   "survived": [
-   {
-    "id": "7bba53be35",
-    "op": "CON",
-    "file": "service/GtasabService.java",
-    "line": 36,
-    "before": "private static final int GOTO = 1 << 20;",
-    "after": "private static final int GOTO = 2 << 20;"
-   },
-   {
-    "id": "f18e362b2f",
-    "op": "CON",
-    "file": "service/GtasabService.java",
-    "line": 36,
-    "before": "private static final int GOTO = 1 << 20;",
-    "after": "private static final int GOTO = 1 << 21;"
-   },
    {
     "id": "088a7278e9",
     "op": "LIT",
     "file": "service/GtasabService.java",
-    "line": 40,
+    "line": 45,
     "before": "\"ICAgIA==\"));",
     "after": "\"XCAgIA==\"));"
    },
@@ -100,7 +80,7 @@
     "id": "b1910ceb2d",
     "op": "LIT",
     "file": "service/GtasabService.java",
-    "line": 46,
+    "line": 51,
     "before": "\"AAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
     "after": "\"XAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));"
    },
@@ -108,7 +88,7 @@
     "id": "8a3d89d1bd",
     "op": "LIT",
     "file": "service/GtasabService.java",
-    "line": 48,
+    "line": 53,
     "before": "\"AAA=\"));",
     "after": "\"XAA=\"));"
    },
@@ -116,7 +96,7 @@
     "id": "8f56aa9e92",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 55,
+    "line": 60,
     "before": "private final Field f1_WS_FAC = Field.alphanumeric(s_WS_FAC, 0, 4, false);",
     "after": "private final Field f1_WS_FAC = Field.alphanumeric(s_WS_FAC, 0, 5, false);"
    },
@@ -124,7 +104,7 @@
     "id": "f34141ed95",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 56,
+    "line": 61,
     "before": "private final Field f2_WS_RAN = Field.alphanumeric(s_WS_RAN, 0, 9, false);",
     "after": "private final Field f2_WS_RAN = Field.alphanumeric(s_WS_RAN, 0, 10, false);"
    },
@@ -132,7 +112,7 @@
     "id": "1cd8cd2528",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 57,
+    "line": 62,
     "before": "private final Field f3_WS_DONE = Field.alphanumeric(s_WS_DONE, 0, 9, false);",
     "after": "private final Field f3_WS_DONE = Field.alphanumeric(s_WS_DONE, 0, 10, false);"
    },
@@ -140,7 +120,7 @@
     "id": "b513056d62",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 58,
+    "line": 63,
     "before": "private final Field f5_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
     "after": "private final Field f5_EIBTIME = Field.packed(s_DFHEIBLK, 1, 7, 0, true);"
    },
@@ -148,7 +128,7 @@
     "id": "b4565fb82d",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 58,
+    "line": 63,
     "before": "private final Field f5_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
     "after": "private final Field f5_EIBTIME = Field.packed(s_DFHEIBLK, 0, 8, 0, true);"
    },
@@ -156,7 +136,7 @@
     "id": "3dd7512bcd",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 58,
+    "line": 63,
     "before": "private final Field f5_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
     "after": "private final Field f5_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 1, true);"
    },
@@ -164,7 +144,7 @@
     "id": "e03b7a5351",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 59,
+    "line": 64,
     "before": "private final Field f6_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
     "after": "private final Field f6_EIBDATE = Field.packed(s_DFHEIBLK, 5, 7, 0, true);"
    },
@@ -172,7 +152,7 @@
     "id": "053f8aa45c",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 59,
+    "line": 64,
     "before": "private final Field f6_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
     "after": "private final Field f6_EIBDATE = Field.packed(s_DFHEIBLK, 4, 8, 0, true);"
    },
@@ -180,7 +160,7 @@
     "id": "85b63be038",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 59,
+    "line": 64,
     "before": "private final Field f6_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
     "after": "private final Field f6_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 1, true);"
    },
@@ -188,7 +168,7 @@
     "id": "2ab689314c",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 60,
+    "line": 65,
     "before": "private final Field f7_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
     "after": "private final Field f7_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 9, 4, false);"
    },
@@ -196,7 +176,7 @@
     "id": "7745662eaa",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 60,
+    "line": 65,
     "before": "private final Field f7_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
     "after": "private final Field f7_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 5, false);"
    },
@@ -204,7 +184,7 @@
     "id": "bf2740ab3d",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 61,
+    "line": 66,
     "before": "private final Field f8_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
     "after": "private final Field f8_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);"
    },
@@ -212,7 +192,7 @@
     "id": "799b8989e0",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 61,
+    "line": 66,
     "before": "private final Field f8_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
     "after": "private final Field f8_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 8, 0, true);"
    },
@@ -220,7 +200,7 @@
     "id": "34abca00a7",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 61,
+    "line": 66,
     "before": "private final Field f8_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
     "after": "private final Field f8_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 1, true);"
    },
@@ -228,7 +208,7 @@
     "id": "d5c10b452a",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 62,
+    "line": 67,
     "before": "private final Field f9_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
     "after": "private final Field f9_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 17, 4, false);"
    },
@@ -236,7 +216,7 @@
     "id": "5e22114af2",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 62,
+    "line": 67,
     "before": "private final Field f9_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
     "after": "private final Field f9_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 5, false);"
    },
@@ -244,7 +224,7 @@
     "id": "db8b29d9b2",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 63,
+    "line": 68,
     "before": "private final Field f12_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
     "after": "private final Field f12_EIBCALEN = Field.binary(s_DFHEIBLK, 25, 4, 0, true, false);"
    },
@@ -252,7 +232,7 @@
     "id": "dbec54a958",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 63,
+    "line": 68,
     "before": "private final Field f12_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
     "after": "private final Field f12_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);"
    },
@@ -260,7 +240,7 @@
     "id": "9ff4d706da",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 63,
+    "line": 68,
     "before": "private final Field f12_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
     "after": "private final Field f12_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);"
    },
@@ -268,7 +248,7 @@
     "id": "2f92245b89",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 64,
+    "line": 69,
     "before": "private final Field f33_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
     "after": "private final Field f33_EIBRESP = Field.binary(s_DFHEIBLK, 77, 8, 0, true, false);"
    },
@@ -276,7 +256,7 @@
     "id": "2c244bcb49",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 64,
+    "line": 69,
     "before": "private final Field f33_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
     "after": "private final Field f33_EIBRESP = Field.binary(s_DFHEIBLK, 76, 9, 0, true, false);"
    },
@@ -284,7 +264,7 @@
     "id": "7624293b1f",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 64,
+    "line": 69,
     "before": "private final Field f33_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
     "after": "private final Field f33_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 1, true, false);"
    },
@@ -292,7 +272,7 @@
     "id": "e5c16217b7",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 65,
+    "line": 70,
     "before": "private final Field f34_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
     "after": "private final Field f34_EIBRESP2 = Field.binary(s_DFHEIBLK, 81, 8, 0, true, false);"
    },
@@ -300,7 +280,7 @@
     "id": "bd4b7e7b2d",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 65,
+    "line": 70,
     "before": "private final Field f34_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
     "after": "private final Field f34_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 9, 0, true, false);"
    },
@@ -308,7 +288,7 @@
     "id": "d493ce4ac7",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 65,
+    "line": 70,
     "before": "private final Field f34_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
     "after": "private final Field f34_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 1, true, false);"
    },
@@ -316,7 +296,7 @@
     "id": "a4546bb572",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 66,
+    "line": 71,
     "before": "private final Field f36_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
     "after": "private final Field f36_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);"
    },
@@ -324,7 +304,7 @@
     "id": "c8cafb0a60",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 66,
+    "line": 71,
     "before": "private final Field f36_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
     "after": "private final Field f36_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);"
    },
@@ -332,7 +312,7 @@
     "id": "c58842433c",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 66,
+    "line": 71,
     "before": "private final Field f36_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
     "after": "private final Field f36_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);"
    },
@@ -340,7 +320,7 @@
     "id": "172cc06ff2",
     "op": "LIT",
     "file": "service/GtasabService.java",
-    "line": 82,
+    "line": 87,
     "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
     "after": "java.util.Map.entry(\"XAIN-PARA\", 0)"
    },
@@ -348,7 +328,7 @@
     "id": "b35629dfca",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 82,
+    "line": 87,
     "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
     "after": "java.util.Map.entry(\"MAIN-PARA\", 1)"
    },
@@ -356,7 +336,7 @@
     "id": "8081e94efc",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 101,
+    "line": 106,
     "before": "System.arraycopy(IMAGE_s_WS_FAC, 0, s_WS_FAC.bytes, 0, IMAGE_s_WS_FAC.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_FAC, 0, s_WS_FAC.bytes, 0, IMAGE_s_WS_FAC.length); */"
    },
@@ -364,7 +344,7 @@
     "id": "1d19861e10",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 104,
+    "line": 109,
     "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
     "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */"
    },
@@ -372,7 +352,7 @@
     "id": "7c50b9b3a1",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 105,
+    "line": 110,
     "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
     "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */"
    },
@@ -380,7 +360,7 @@
     "id": "3e548810b9",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 127,
+    "line": 132,
     "before": "caBack = () -> { };",
     "after": "/* caBack = () -> { }; */"
    },
@@ -388,7 +368,7 @@
     "id": "5fe6723460",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 128,
+    "line": 133,
     "before": "handlers.clear();",
     "after": "/* handlers.clear(); */"
    },
@@ -396,7 +376,7 @@
     "id": "238dd7c40d",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 129,
+    "line": 134,
     "before": "heldKey.clear();",
     "after": "/* heldKey.clear(); */"
    },
@@ -404,7 +384,7 @@
     "id": "3dfe18a176",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 131,
+    "line": 136,
     "before": "Cobol.move(task.transid(), f7_EIBTRNID, CS);",
     "after": "/* Cobol.move(task.transid(), f7_EIBTRNID, CS); */"
    },
@@ -412,7 +392,7 @@
     "id": "968d2cd544",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 133,
+    "line": 138,
     "before": "Cobol.store(f8_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
     "after": "/* Cobol.store(f8_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */"
    },
@@ -420,7 +400,7 @@
     "id": "5b89b05e62",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 135,
+    "line": 140,
     "before": "Cobol.store(f6_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "/* Cobol.store(f6_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS); */"
    },
@@ -428,7 +408,7 @@
     "id": "c2af6fc0f3",
     "op": "AOR",
     "file": "service/GtasabService.java",
-    "line": 135,
+    "line": 140,
     "before": "Cobol.store(f6_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f6_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -436,7 +416,7 @@
     "id": "d82cf51bdd",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 135,
+    "line": 140,
     "before": "Cobol.store(f6_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f6_EIBDATE, BigDecimal.valueOf((now.getYear() - 1901) * 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -444,7 +424,7 @@
     "id": "3e8f01c630",
     "op": "AOR",
     "file": "service/GtasabService.java",
-    "line": 135,
+    "line": 140,
     "before": "Cobol.store(f6_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f6_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -452,7 +432,7 @@
     "id": "2372baf1c3",
     "op": "AOR",
     "file": "service/GtasabService.java",
-    "line": 135,
+    "line": 140,
     "before": "Cobol.store(f6_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f6_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);"
    },
@@ -460,7 +440,7 @@
     "id": "ba1d99ddac",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 136,
+    "line": 141,
     "before": "Cobol.store(f5_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "/* Cobol.store(f5_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS); */"
    },
@@ -468,7 +448,7 @@
     "id": "485a36a9da",
     "op": "AOR",
     "file": "service/GtasabService.java",
-    "line": 136,
+    "line": 141,
     "before": "Cobol.store(f5_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f5_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);"
    },
@@ -476,7 +456,7 @@
     "id": "3b310237a1",
     "op": "AOR",
     "file": "service/GtasabService.java",
-    "line": 136,
+    "line": 141,
     "before": "Cobol.store(f5_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f5_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);"
    },
@@ -484,7 +464,7 @@
     "id": "edf979af10",
     "op": "AOR",
     "file": "service/GtasabService.java",
-    "line": 136,
+    "line": 141,
     "before": "Cobol.store(f5_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f5_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);"
    },
@@ -492,7 +472,7 @@
     "id": "5d431534d4",
     "op": "AOR",
     "file": "service/GtasabService.java",
-    "line": 136,
+    "line": 141,
     "before": "Cobol.store(f5_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f5_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);"
    },
@@ -500,7 +480,7 @@
     "id": "d53160ebd2",
     "op": "ROR",
     "file": "service/GtasabService.java",
-    "line": 137,
+    "line": 142,
     "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
     "after": "switch (task.aid() != null ? \"\" : task.aid()) {"
    },
@@ -508,7 +488,7 @@
     "id": "865bece668",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 141,
+    "line": 146,
     "before": "int calen = 0;",
     "after": "int calen = 1;"
    },
@@ -516,7 +496,7 @@
     "id": "65ff58df39",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 142,
+    "line": 147,
     "before": "if (ca instanceof CaaddrWsArea) {",
     "after": "if (!(ca instanceof CaaddrWsArea)) {"
    },
@@ -524,7 +504,7 @@
     "id": "c9dc76911f",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 144,
+    "line": 149,
     "before": "} else if (ca instanceof CabllDfhcommarea) {",
     "after": "} else if (!(ca instanceof CabllDfhcommarea)) {"
    },
@@ -532,7 +512,7 @@
     "id": "ae713fa6db",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 146,
+    "line": 151,
     "before": "} else if (ca instanceof CaboffWsOut) {",
     "after": "} else if (!(ca instanceof CaboffWsOut)) {"
    },
@@ -540,7 +520,7 @@
     "id": "5e00415b76",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 148,
+    "line": 153,
     "before": "} else if (ca instanceof CaboffWsPre) {",
     "after": "} else if (!(ca instanceof CaboffWsPre)) {"
    },
@@ -548,7 +528,7 @@
     "id": "974a6cda91",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 150,
+    "line": 155,
     "before": "} else if (ca instanceof CaboffWsSrc) {",
     "after": "} else if (!(ca instanceof CaboffWsSrc)) {"
    },
@@ -556,7 +536,7 @@
     "id": "ec5f12963b",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 152,
+    "line": 157,
     "before": "} else if (ca instanceof CabrerrWsData) {",
     "after": "} else if (!(ca instanceof CabrerrWsData)) {"
    },
@@ -564,7 +544,7 @@
     "id": "8ba0908c61",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 154,
+    "line": 159,
     "before": "} else if (ca instanceof CaccsidWsAsc) {",
     "after": "} else if (!(ca instanceof CaccsidWsAsc)) {"
    },
@@ -572,7 +552,7 @@
     "id": "fa2f6bb3bf",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 156,
+    "line": 161,
     "before": "} else if (ca instanceof CachanWsBin) {",
     "after": "} else if (!(ca instanceof CachanWsBin)) {"
    },
@@ -580,7 +560,7 @@
     "id": "05cb303828",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 158,
+    "line": 163,
     "before": "} else if (ca instanceof CachanWsMore) {",
     "after": "} else if (!(ca instanceof CachanWsMore)) {"
    },
@@ -588,7 +568,7 @@
     "id": "43df012d7b",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 160,
+    "line": 165,
     "before": "} else if (ca instanceof CachanWsReq) {",
     "after": "} else if (!(ca instanceof CachanWsReq)) {"
    },
@@ -596,7 +576,7 @@
     "id": "67dc86d39e",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 162,
+    "line": 167,
     "before": "} else if (ca instanceof CachsubWsReply) {",
     "after": "} else if (!(ca instanceof CachsubWsReply)) {"
    },
@@ -604,7 +584,7 @@
     "id": "fa4a9ff651",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 164,
+    "line": 169,
     "before": "} else if (ca instanceof CachsubWsShort) {",
     "after": "} else if (!(ca instanceof CachsubWsShort)) {"
    },
@@ -612,7 +592,7 @@
     "id": "532752ffb4",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 166,
+    "line": 171,
     "before": "} else if (ca instanceof CachxbWsOwn) {",
     "after": "} else if (!(ca instanceof CachxbWsOwn)) {"
    },
@@ -620,7 +600,7 @@
     "id": "ce40610a11",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 168,
+    "line": 173,
     "before": "} else if (ca instanceof CagcstWsPtr) {",
     "after": "} else if (!(ca instanceof CagcstWsPtr)) {"
    },
@@ -628,7 +608,7 @@
     "id": "ff93dd770e",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 170,
+    "line": 175,
     "before": "} else if (ca instanceof CagcstWsSrc2) {",
     "after": "} else if (!(ca instanceof CagcstWsSrc2)) {"
    },
@@ -636,7 +616,7 @@
     "id": "4d7fd9fc8d",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 172,
+    "line": 177,
     "before": "} else if (ca instanceof GtasgnWsCa) {",
     "after": "} else if (!(ca instanceof GtasgnWsCa)) {"
    },
@@ -644,7 +624,7 @@
     "id": "9df37bfa6a",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 174,
+    "line": 179,
     "before": "} else if (ca instanceof HcrparWsV1) {",
     "after": "} else if (!(ca instanceof HcrparWsV1)) {"
    },
@@ -652,7 +632,7 @@
     "id": "2ad0280ee1",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 176,
+    "line": 181,
     "before": "} else if (ca instanceof HcrparWsV2) {",
     "after": "} else if (!(ca instanceof HcrparWsV2)) {"
    },
@@ -660,7 +640,7 @@
     "id": "e7d592612a",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 178,
+    "line": 183,
     "before": "} else if (ca instanceof PcconfWsState) {",
     "after": "} else if (!(ca instanceof PcconfWsState)) {"
    },
@@ -668,7 +648,7 @@
     "id": "2e7c199c62",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 180,
+    "line": 185,
     "before": "} else if (ca instanceof PcrcaWsCarry) {",
     "after": "} else if (!(ca instanceof PcrcaWsCarry)) {"
    },
@@ -676,7 +656,7 @@
     "id": "6c231fe30e",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 182,
+    "line": 187,
     "before": "} else if (ca instanceof PcrcaWsModify) {",
     "after": "} else if (!(ca instanceof PcrcaWsModify)) {"
    },
@@ -684,7 +664,7 @@
     "id": "1f34cc0b1c",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 184,
+    "line": 189,
     "before": "} else if (ca instanceof PcrcbWsExtra) {",
     "after": "} else if (!(ca instanceof PcrcbWsExtra)) {"
    },
@@ -692,7 +672,7 @@
     "id": "3a372e84b8",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 186,
+    "line": 191,
     "before": "} else if (ca instanceof PcrcbWsNew1) {",
     "after": "} else if (!(ca instanceof PcrcbWsNew1)) {"
    },
@@ -700,7 +680,7 @@
     "id": "f7081f9f42",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 188,
+    "line": 193,
     "before": "} else if (ca instanceof PcrcbWsNew2) {",
     "after": "} else if (!(ca instanceof PcrcbWsNew2)) {"
    },
@@ -708,7 +688,7 @@
     "id": "e17bfadebb",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 190,
+    "line": 195,
     "before": "} else if (ca instanceof PcrclWsLinked) {",
     "after": "} else if (!(ca instanceof PcrclWsLinked)) {"
    },
@@ -716,7 +696,7 @@
     "id": "ed9e68f3bf",
     "op": "ROR",
     "file": "service/GtasabService.java",
-    "line": 193,
+    "line": 198,
     "before": "if (calen == 0 && task.linkArea() != null) {",
     "after": "if (calen != 0 && task.linkArea() != null) {"
    },
@@ -724,7 +704,7 @@
     "id": "e4d1e9d39b",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 193,
+    "line": 198,
     "before": "if (calen == 0 && task.linkArea() != null) {",
     "after": "if (calen == 1 && task.linkArea() != null) {"
    },
@@ -732,7 +712,7 @@
     "id": "e078a481f5",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 196,
+    "line": 201,
     "before": "Cobol.store(f12_EIBCALEN, BigDecimal.valueOf(calen), false, CS);",
     "after": "/* Cobol.store(f12_EIBCALEN, BigDecimal.valueOf(calen), false, CS); */"
    },
@@ -740,7 +720,7 @@
     "id": "cd2fb6717e",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 198,
+    "line": 203,
     "before": "perform(0, 0);",
     "after": "perform(0, 1);"
    },
@@ -748,7 +728,7 @@
     "id": "034cb17f51",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 207,
+    "line": 212,
     "before": "Cobol.swapTruncBinary(truncBefore);",
     "after": "/* Cobol.swapTruncBinary(truncBefore); */"
    },
@@ -756,7 +736,7 @@
     "id": "72830a05b6",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 208,
+    "line": 213,
     "before": "Cobol.swapNumprocPfd(pfdBefore);",
     "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
    },
@@ -764,7 +744,7 @@
     "id": "98a80e423c",
     "op": "LIT",
     "file": "service/GtasabService.java",
-    "line": 215,
+    "line": 220,
     "before": "region.run(task, \"GTASAB\", this::runTask);",
     "after": "region.run(task, \"XTASAB\", this::runTask);"
    },
@@ -772,7 +752,7 @@
     "id": "e8214bcad3",
     "op": "LIT",
     "file": "service/GtasabService.java",
-    "line": 221,
+    "line": 226,
     "before": "region.run(task, \"GTASAB\", this::runTask);",
     "after": "region.run(task, \"XTASAB\", this::runTask);"
    },
@@ -780,255 +760,15 @@
     "id": "3231eded46",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 222,
+    "line": 227,
     "before": "lastAnswerBytes = task.returnedBytes();",
     "after": "/* lastAnswerBytes = task.returnedBytes(); */"
-   },
-   {
-    "id": "753d4c993f",
-    "op": "DEL",
-    "file": "service/GtasabService.java",
-    "line": 238,
-    "before": "super(null, null, false, false);",
-    "after": "/* super(null, null, false, false); */"
-   },
-   {
-    "id": "95dcb27fb6",
-    "op": "CON",
-    "file": "service/GtasabService.java",
-    "line": 243,
-    "before": "private int[] performThru = new int[64];",
-    "after": "private int[] performThru = new int[65];"
-   },
-   {
-    "id": "0f0cabb83b",
-    "op": "CON",
-    "file": "service/GtasabService.java",
-    "line": 244,
-    "before": "private int performDepth = 0;",
-    "after": "private int performDepth = 1;"
-   },
-   {
-    "id": "8cc5a000b9",
-    "op": "DEL",
-    "file": "service/GtasabService.java",
-    "line": 252,
-    "before": "super(null, null, false, false);",
-    "after": "/* super(null, null, false, false); */"
-   },
-   {
-    "id": "5cf580492b",
-    "op": "DEL",
-    "file": "service/GtasabService.java",
-    "line": 263,
-    "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-    "after": "/* performThru = java.util.Arrays.copyOf(performThru, mine * 2); */"
-   },
-   {
-    "id": "8c9adbbe20",
-    "op": "AOR",
-    "file": "service/GtasabService.java",
-    "line": 263,
-    "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-    "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);"
-   },
-   {
-    "id": "1a13f35fae",
-    "op": "CON",
-    "file": "service/GtasabService.java",
-    "line": 263,
-    "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-    "after": "performThru = java.util.Arrays.copyOf(performThru, mine * 3);"
-   },
-   {
-    "id": "b361bdae2f",
-    "op": "AOR",
-    "file": "service/GtasabService.java",
-    "line": 265,
-    "before": "performThru[performDepth++] = thru;",
-    "after": "performThru[performDepth--] = thru;"
-   },
-   {
-    "id": "363db2078a",
-    "op": "ROR",
-    "file": "service/GtasabService.java",
-    "line": 270,
-    "before": "boolean jumped = (next & GOTO) != 0;",
-    "after": "boolean jumped = (next & GOTO) == 0;"
-   },
-   {
-    "id": "27ceb6608f",
-    "op": "CON",
-    "file": "service/GtasabService.java",
-    "line": 270,
-    "before": "boolean jumped = (next & GOTO) != 0;",
-    "after": "boolean jumped = (next & GOTO) != 1;"
-   },
-   {
-    "id": "3101c8c1a4",
-    "op": "NEG",
-    "file": "service/GtasabService.java",
-    "line": 272,
-    "before": "if (!jumped) {",
-    "after": "if (!(!jumped)) {"
-   },
-   {
-    "id": "a9e0b1da78",
-    "op": "NEG",
-    "file": "service/GtasabService.java",
-    "line": 273,
-    "before": "if (i == thru) {",
-    "after": "if (!(i == thru)) {"
-   },
-   {
-    "id": "0b310ba92d",
-    "op": "ROR",
-    "file": "service/GtasabService.java",
-    "line": 273,
-    "before": "if (i == thru) {",
-    "after": "if (i != thru) {"
-   },
-   {
-    "id": "d6aacce4b9",
-    "op": "DEL",
-    "file": "service/GtasabService.java",
-    "line": 274,
-    "before": "return;",
-    "after": "/* return; */"
-   },
-   {
-    "id": "a98e85bfa6",
-    "op": "AOR",
-    "file": "service/GtasabService.java",
-    "line": 276,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine + 1; d >= 0; d--) {"
-   },
-   {
-    "id": "29be1d9175",
-    "op": "CON",
-    "file": "service/GtasabService.java",
-    "line": 276,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 2; d >= 0; d--) {"
-   },
-   {
-    "id": "072b0e1655",
-    "op": "ROR",
-    "file": "service/GtasabService.java",
-    "line": 276,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 1; d < 0; d--) {"
-   },
-   {
-    "id": "c005e37137",
-    "op": "ROR",
-    "file": "service/GtasabService.java",
-    "line": 276,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 1; d > 0; d--) {"
-   },
-   {
-    "id": "c5fdd0fcdf",
-    "op": "CON",
-    "file": "service/GtasabService.java",
-    "line": 276,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 1; d >= 1; d--) {"
-   },
-   {
-    "id": "2a9381780b",
-    "op": "AOR",
-    "file": "service/GtasabService.java",
-    "line": 276,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 1; d >= 0; d++) {"
-   },
-   {
-    "id": "54a94ea40a",
-    "op": "NEG",
-    "file": "service/GtasabService.java",
-    "line": 277,
-    "before": "if (performThru[d] == i) {",
-    "after": "if (!(performThru[d] == i)) {"
-   },
-   {
-    "id": "bc085215e5",
-    "op": "ROR",
-    "file": "service/GtasabService.java",
-    "line": 277,
-    "before": "if (performThru[d] == i) {",
-    "after": "if (performThru[d] != i) {"
-   },
-   {
-    "id": "bdaf925fe3",
-    "op": "NEG",
-    "file": "service/GtasabService.java",
-    "line": 282,
-    "before": "if (next >= 1) {",
-    "after": "if (!(next >= 1)) {"
-   },
-   {
-    "id": "eb7bd4ad9e",
-    "op": "ROR",
-    "file": "service/GtasabService.java",
-    "line": 282,
-    "before": "if (next >= 1) {",
-    "after": "if (next < 1) {"
-   },
-   {
-    "id": "f88756b133",
-    "op": "ROR",
-    "file": "service/GtasabService.java",
-    "line": 282,
-    "before": "if (next >= 1) {",
-    "after": "if (next > 1) {"
-   },
-   {
-    "id": "d3e5843ca1",
-    "op": "CON",
-    "file": "service/GtasabService.java",
-    "line": 282,
-    "before": "if (next >= 1) {",
-    "after": "if (next >= 2) {"
-   },
-   {
-    "id": "2b82be389c",
-    "op": "DEL",
-    "file": "service/GtasabService.java",
-    "line": 285,
-    "before": "i = next;",
-    "after": "/* i = next; */"
-   },
-   {
-    "id": "ea2e17e5dd",
-    "op": "NEG",
-    "file": "service/GtasabService.java",
-    "line": 288,
-    "before": "if (e.depth != mine) {",
-    "after": "if (!(e.depth != mine)) {"
-   },
-   {
-    "id": "19519510f2",
-    "op": "ROR",
-    "file": "service/GtasabService.java",
-    "line": 288,
-    "before": "if (e.depth != mine) {",
-    "after": "if (e.depth == mine) {"
-   },
-   {
-    "id": "96684a1292",
-    "op": "DEL",
-    "file": "service/GtasabService.java",
-    "line": 292,
-    "before": "performDepth = mine;",
-    "after": "/* performDepth = mine; */"
    },
    {
     "id": "1cc3b31b36",
     "op": "LIT",
     "file": "service/GtasabService.java",
-    "line": 299,
+    "line": 245,
     "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
     "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);"
    },
@@ -1036,7 +776,7 @@
     "id": "93fe414223",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 306,
+    "line": 252,
     "before": "CicsTask.TsResult ts1 = task.writeqTs(\"GTLOG\".strip(), DetCics.toRegion(DetCics.padded(f2_WS_RAN, 9, \"WRITEQ TS\", CS), CS, REGION));",
     "after": "CicsTask.TsResult ts1 = task.writeqTs(\"GTLOG\".strip(), DetCics.toRegion(DetCics.padded(f2_WS_RAN, 10, \"WRITEQ TS\", CS), CS, REGION));"
    },
@@ -1044,7 +784,7 @@
     "id": "7278e9020f",
     "op": "LIT",
     "file": "service/GtasabService.java",
-    "line": 306,
+    "line": 252,
     "before": "CicsTask.TsResult ts1 = task.writeqTs(\"GTLOG\".strip(), DetCics.toRegion(DetCics.padded(f2_WS_RAN, 9, \"WRITEQ TS\", CS), CS, REGION));",
     "after": "CicsTask.TsResult ts1 = task.writeqTs(\"GTLOG\".strip(), DetCics.toRegion(DetCics.padded(f2_WS_RAN, 9, \"XRITEQ TS\", CS), CS, REGION));"
    },
@@ -1052,7 +792,7 @@
     "id": "80e611a1a2",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 307,
+    "line": 253,
     "before": "Cobol.store(f33_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts1.resp())), false, CS);",
     "after": "/* Cobol.store(f33_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts1.resp())), false, CS); */"
    },
@@ -1060,7 +800,7 @@
     "id": "e19c02e63b",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 308,
+    "line": 254,
     "before": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
     "after": "/* Cobol.store(f34_EIBRESP2, BigDecimal.valueOf(0), false, CS); */"
    },
@@ -1068,7 +808,7 @@
     "id": "3038adaa6e",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 308,
+    "line": 254,
     "before": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
     "after": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf(1), false, CS);"
    },
@@ -1076,7 +816,7 @@
     "id": "7e65d66170",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 311,
+    "line": 257,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (!(to >= 0)) return GOTO | to;"
    },
@@ -1084,7 +824,7 @@
     "id": "13f7bbaf1c",
     "op": "ROR",
     "file": "service/GtasabService.java",
-    "line": 311,
+    "line": 257,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to < 0) return GOTO | to;"
    },
@@ -1092,7 +832,7 @@
     "id": "2b65673393",
     "op": "ROR",
     "file": "service/GtasabService.java",
-    "line": 311,
+    "line": 257,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to > 0) return GOTO | to;"
    },
@@ -1100,7 +840,7 @@
     "id": "cc3cc55848",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 311,
+    "line": 257,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to >= 1) return GOTO | to;"
    },
@@ -1108,7 +848,7 @@
     "id": "5f939e8f09",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 315,
+    "line": 261,
     "before": "if (assign2 == 0) {",
     "after": "if (assign2 == 1) {"
    },
@@ -1116,7 +856,7 @@
     "id": "baef7c5c4e",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 316,
+    "line": 262,
     "before": "DetCics.putText(f1_WS_FAC, task.assignFacility(), CS);",
     "after": "/* DetCics.putText(f1_WS_FAC, task.assignFacility(), CS); */"
    },
@@ -1124,7 +864,7 @@
     "id": "11797dd315",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 318,
+    "line": 264,
     "before": "Cobol.store(f33_EIBRESP, BigDecimal.valueOf(assign2), false, CS);",
     "after": "/* Cobol.store(f33_EIBRESP, BigDecimal.valueOf(assign2), false, CS); */"
    },
@@ -1132,7 +872,7 @@
     "id": "fe917769cc",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 319,
+    "line": 265,
     "before": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 == 0 ? 0 : 5)), false, CS);",
     "after": "/* Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 == 0 ? 0 : 5)), false, CS); */"
    },
@@ -1140,7 +880,7 @@
     "id": "885dda8337",
     "op": "ROR",
     "file": "service/GtasabService.java",
-    "line": 319,
+    "line": 265,
     "before": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 == 0 ? 0 : 5)), false, CS);",
     "after": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 != 0 ? 0 : 5)), false, CS);"
    },
@@ -1148,7 +888,7 @@
     "id": "e802d82c64",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 319,
+    "line": 265,
     "before": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 == 0 ? 0 : 5)), false, CS);",
     "after": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 == 1 ? 0 : 5)), false, CS);"
    },
@@ -1156,7 +896,7 @@
     "id": "be762ee720",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 319,
+    "line": 265,
     "before": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 == 0 ? 0 : 5)), false, CS);",
     "after": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 == 0 ? 1 : 5)), false, CS);"
    },
@@ -1164,7 +904,7 @@
     "id": "48c09c95db",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 319,
+    "line": 265,
     "before": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 == 0 ? 0 : 5)), false, CS);",
     "after": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf((assign2 == 0 ? 0 : 6)), false, CS);"
    },
@@ -1172,7 +912,7 @@
     "id": "fcfb2cfb3e",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 322,
+    "line": 268,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (!(to >= 0)) return GOTO | to;"
    },
@@ -1180,7 +920,7 @@
     "id": "5643ca43cc",
     "op": "ROR",
     "file": "service/GtasabService.java",
-    "line": 322,
+    "line": 268,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to < 0) return GOTO | to;"
    },
@@ -1188,7 +928,7 @@
     "id": "2b7882ee36",
     "op": "ROR",
     "file": "service/GtasabService.java",
-    "line": 322,
+    "line": 268,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to > 0) return GOTO | to;"
    },
@@ -1196,7 +936,7 @@
     "id": "a443fa34ba",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 322,
+    "line": 268,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to >= 1) return GOTO | to;"
    },
@@ -1204,7 +944,7 @@
     "id": "37da30137f",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 325,
+    "line": 271,
     "before": "CicsTask.TsResult ts3 = task.writeqTs(\"GTLOG\".strip(), DetCics.toRegion(DetCics.padded(f3_WS_DONE, 9, \"WRITEQ TS\", CS), CS, REGION));",
     "after": "CicsTask.TsResult ts3 = task.writeqTs(\"GTLOG\".strip(), DetCics.toRegion(DetCics.padded(f3_WS_DONE, 10, \"WRITEQ TS\", CS), CS, REGION));"
    },
@@ -1212,7 +952,7 @@
     "id": "7e7056702f",
     "op": "LIT",
     "file": "service/GtasabService.java",
-    "line": 325,
+    "line": 271,
     "before": "CicsTask.TsResult ts3 = task.writeqTs(\"GTLOG\".strip(), DetCics.toRegion(DetCics.padded(f3_WS_DONE, 9, \"WRITEQ TS\", CS), CS, REGION));",
     "after": "CicsTask.TsResult ts3 = task.writeqTs(\"GTLOG\".strip(), DetCics.toRegion(DetCics.padded(f3_WS_DONE, 9, \"XRITEQ TS\", CS), CS, REGION));"
    },
@@ -1220,7 +960,7 @@
     "id": "246977dacc",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 326,
+    "line": 272,
     "before": "Cobol.store(f33_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts3.resp())), false, CS);",
     "after": "/* Cobol.store(f33_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts3.resp())), false, CS); */"
    },
@@ -1228,7 +968,7 @@
     "id": "dabcf000c2",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 327,
+    "line": 273,
     "before": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
     "after": "/* Cobol.store(f34_EIBRESP2, BigDecimal.valueOf(0), false, CS); */"
    },
@@ -1236,7 +976,7 @@
     "id": "d28a20d547",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 327,
+    "line": 273,
     "before": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
     "after": "Cobol.store(f34_EIBRESP2, BigDecimal.valueOf(1), false, CS);"
    },
@@ -1244,7 +984,7 @@
     "id": "ce8a1cb9ec",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 330,
+    "line": 276,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (!(to >= 0)) return GOTO | to;"
    },
@@ -1252,7 +992,7 @@
     "id": "2f5a246a0e",
     "op": "ROR",
     "file": "service/GtasabService.java",
-    "line": 330,
+    "line": 276,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to < 0) return GOTO | to;"
    },
@@ -1260,7 +1000,7 @@
     "id": "a72e072fe7",
     "op": "ROR",
     "file": "service/GtasabService.java",
-    "line": 330,
+    "line": 276,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to > 0) return GOTO | to;"
    },
@@ -1268,7 +1008,7 @@
     "id": "511406885b",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 330,
+    "line": 276,
     "before": "if (to >= 0) return GOTO | to;",
     "after": "if (to >= 1) return GOTO | to;"
    },
@@ -1276,7 +1016,7 @@
     "id": "7ef047b26c",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 334,
+    "line": 280,
     "before": "task.returnTransid(null, null);",
     "after": "/* task.returnTransid(null, null); */"
    },
@@ -1284,7 +1024,7 @@
     "id": "2dccc721c4",
     "op": "NEG",
     "file": "service/GtasabService.java",
-    "line": 335,
+    "line": 281,
     "before": "if (true) throw new Goback();",
     "after": "if (!(true)) throw new Goback();"
    },
@@ -1292,7 +1032,7 @@
     "id": "c90ac47103",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 336,
+    "line": 282,
     "before": "return 1;",
     "after": "return 2;"
    },
@@ -1300,7 +1040,7 @@
     "id": "03b9dfdb71",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 161,
+    "line": 166,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "/* calen = DetCics.eibCalen(task, 10); */"
    },
@@ -1308,7 +1048,7 @@
     "id": "10e1b0e027",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 163,
+    "line": 168,
     "before": "calen = DetCics.eibCalen(task, 11);",
     "after": "calen = DetCics.eibCalen(task, 12);"
    },
@@ -1316,7 +1056,7 @@
     "id": "12c36b3557",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 179,
+    "line": 184,
     "before": "calen = DetCics.eibCalen(task, 30);",
     "after": "calen = DetCics.eibCalen(task, 31);"
    },
@@ -1324,7 +1064,7 @@
     "id": "1a224fd7da",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 171,
+    "line": 176,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -1332,7 +1072,7 @@
     "id": "20816ed917",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 163,
+    "line": 168,
     "before": "calen = DetCics.eibCalen(task, 11);",
     "after": "/* calen = DetCics.eibCalen(task, 11); */"
    },
@@ -1340,7 +1080,7 @@
     "id": "2495e91377",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 189,
+    "line": 194,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -1348,7 +1088,7 @@
     "id": "29f1814695",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 151,
+    "line": 156,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "/* calen = DetCics.eibCalen(task, 10); */"
    },
@@ -1356,7 +1096,7 @@
     "id": "2df3e367d2",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 187,
+    "line": 192,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -1364,7 +1104,7 @@
     "id": "3605ca7724",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 171,
+    "line": 176,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -1372,7 +1112,7 @@
     "id": "4026ea3667",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 165,
+    "line": 170,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "/* calen = DetCics.eibCalen(task, 4); */"
    },
@@ -1380,7 +1120,7 @@
     "id": "40ce7e0e76",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 167,
+    "line": 172,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "/* calen = DetCics.eibCalen(task, 10); */"
    },
@@ -1388,7 +1128,7 @@
     "id": "43469c5b18",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 181,
+    "line": 186,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -1396,7 +1136,7 @@
     "id": "43e867c171",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 157,
+    "line": 162,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "calen = DetCics.eibCalen(task, 5);"
    },
@@ -1404,7 +1144,7 @@
     "id": "4eb383d9f6",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 183,
+    "line": 188,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -1412,7 +1152,7 @@
     "id": "4f9396d659",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 159,
+    "line": 164,
     "before": "calen = DetCics.eibCalen(task, 3);",
     "after": "calen = DetCics.eibCalen(task, 4);"
    },
@@ -1420,7 +1160,7 @@
     "id": "522442d92a",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 143,
+    "line": 148,
     "before": "calen = DetCics.eibCalen(task, 20);",
     "after": "calen = DetCics.eibCalen(task, 21);"
    },
@@ -1428,7 +1168,7 @@
     "id": "550a853757",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 183,
+    "line": 188,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -1436,7 +1176,7 @@
     "id": "5512c490e9",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 187,
+    "line": 192,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -1444,7 +1184,7 @@
     "id": "5be1c5f1d8",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 181,
+    "line": 186,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -1452,7 +1192,7 @@
     "id": "5d8b31f16e",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 177,
+    "line": 182,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "/* calen = DetCics.eibCalen(task, 10); */"
    },
@@ -1460,7 +1200,7 @@
     "id": "643d94bd52",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 169,
+    "line": 174,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -1468,7 +1208,7 @@
     "id": "66897a6791",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 153,
+    "line": 158,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -1476,7 +1216,7 @@
     "id": "66a1fe522e",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 147,
+    "line": 152,
     "before": "calen = DetCics.eibCalen(task, 16);",
     "after": "calen = DetCics.eibCalen(task, 17);"
    },
@@ -1484,7 +1224,7 @@
     "id": "6754dfecee",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 167,
+    "line": 172,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "calen = DetCics.eibCalen(task, 11);"
    },
@@ -1492,7 +1232,7 @@
     "id": "695c6ce494",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 143,
+    "line": 148,
     "before": "calen = DetCics.eibCalen(task, 20);",
     "after": "/* calen = DetCics.eibCalen(task, 20); */"
    },
@@ -1500,7 +1240,7 @@
     "id": "7617b0b4b2",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 191,
+    "line": 196,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -1508,7 +1248,7 @@
     "id": "7946ecc4b6",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 153,
+    "line": 158,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -1516,7 +1256,7 @@
     "id": "7db71a2a62",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 203,
+    "line": 208,
     "before": "caBack.run();",
     "after": "/* caBack.run(); */"
    },
@@ -1524,7 +1264,7 @@
     "id": "7e091056fb",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 145,
+    "line": 150,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "/* calen = DetCics.eibCalen(task, 4); */"
    },
@@ -1532,7 +1272,7 @@
     "id": "8348aa66de",
     "op": "LIT",
     "file": "service/GtasabService.java",
-    "line": 35,
+    "line": 41,
     "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
     "after": "public static final String COBOLRT_VERSION = \"X.1.0\";"
    },
@@ -1540,7 +1280,7 @@
     "id": "94a5ccd8f9",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 191,
+    "line": 196,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "calen = DetCics.eibCalen(task, 9);"
    },
@@ -1548,7 +1288,7 @@
     "id": "a2fb330158",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 185,
+    "line": 190,
     "before": "calen = DetCics.eibCalen(task, 5);",
     "after": "/* calen = DetCics.eibCalen(task, 5); */"
    },
@@ -1556,7 +1296,7 @@
     "id": "a4a7b6f25e",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 155,
+    "line": 160,
     "before": "calen = DetCics.eibCalen(task, 6);",
     "after": "calen = DetCics.eibCalen(task, 7);"
    },
@@ -1564,7 +1304,7 @@
     "id": "a54d8ec84e",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 175,
+    "line": 180,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "calen = DetCics.eibCalen(task, 11);"
    },
@@ -1572,7 +1312,7 @@
     "id": "aa136db355",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 189,
+    "line": 194,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -1580,7 +1320,7 @@
     "id": "ac6b6f8e7e",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 165,
+    "line": 170,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "calen = DetCics.eibCalen(task, 5);"
    },
@@ -1588,7 +1328,7 @@
     "id": "aff667845e",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 149,
+    "line": 154,
     "before": "calen = DetCics.eibCalen(task, 2);",
     "after": "/* calen = DetCics.eibCalen(task, 2); */"
    },
@@ -1596,7 +1336,7 @@
     "id": "b145d2c997",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 169,
+    "line": 174,
     "before": "calen = DetCics.eibCalen(task, 8);",
     "after": "/* calen = DetCics.eibCalen(task, 8); */"
    },
@@ -1604,7 +1344,7 @@
     "id": "c032522519",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 333,
+    "line": 279,
     "before": "caBack.run();",
     "after": "/* caBack.run(); */"
    },
@@ -1612,7 +1352,7 @@
     "id": "c0bc5b57ab",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 147,
+    "line": 152,
     "before": "calen = DetCics.eibCalen(task, 16);",
     "after": "/* calen = DetCics.eibCalen(task, 16); */"
    },
@@ -1620,7 +1360,7 @@
     "id": "c3b6fd3085",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 179,
+    "line": 184,
     "before": "calen = DetCics.eibCalen(task, 30);",
     "after": "/* calen = DetCics.eibCalen(task, 30); */"
    },
@@ -1628,7 +1368,7 @@
     "id": "c4d3094ec3",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 173,
+    "line": 178,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "/* calen = DetCics.eibCalen(task, 4); */"
    },
@@ -1636,7 +1376,7 @@
     "id": "d155d0357a",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 175,
+    "line": 180,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "/* calen = DetCics.eibCalen(task, 10); */"
    },
@@ -1644,7 +1384,7 @@
     "id": "d65118e948",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 194,
+    "line": 199,
     "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
     "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */"
    },
@@ -1652,7 +1392,7 @@
     "id": "dbcb9ff657",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 151,
+    "line": 156,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "calen = DetCics.eibCalen(task, 11);"
    },
@@ -1660,7 +1400,7 @@
     "id": "dc1bc77070",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 157,
+    "line": 162,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "/* calen = DetCics.eibCalen(task, 4); */"
    },
@@ -1668,7 +1408,7 @@
     "id": "e4a38f6d65",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 177,
+    "line": 182,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "calen = DetCics.eibCalen(task, 11);"
    },
@@ -1676,7 +1416,7 @@
     "id": "ec64a8b9ec",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 185,
+    "line": 190,
     "before": "calen = DetCics.eibCalen(task, 5);",
     "after": "calen = DetCics.eibCalen(task, 6);"
    },
@@ -1684,7 +1424,7 @@
     "id": "f10598ae49",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 161,
+    "line": 166,
     "before": "calen = DetCics.eibCalen(task, 10);",
     "after": "calen = DetCics.eibCalen(task, 11);"
    },
@@ -1692,7 +1432,7 @@
     "id": "f1fe210758",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 173,
+    "line": 178,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "calen = DetCics.eibCalen(task, 5);"
    },
@@ -1700,7 +1440,7 @@
     "id": "f615f0e69f",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 155,
+    "line": 160,
     "before": "calen = DetCics.eibCalen(task, 6);",
     "after": "/* calen = DetCics.eibCalen(task, 6); */"
    },
@@ -1708,7 +1448,7 @@
     "id": "f7a42eba3b",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 145,
+    "line": 150,
     "before": "calen = DetCics.eibCalen(task, 4);",
     "after": "calen = DetCics.eibCalen(task, 5);"
    },
@@ -1716,7 +1456,7 @@
     "id": "f83114e1cc",
     "op": "CON",
     "file": "service/GtasabService.java",
-    "line": 149,
+    "line": 154,
     "before": "calen = DetCics.eibCalen(task, 2);",
     "after": "calen = DetCics.eibCalen(task, 3);"
    },
@@ -1724,7 +1464,7 @@
     "id": "fe9baa61cb",
     "op": "DEL",
     "file": "service/GtasabService.java",
-    "line": 159,
+    "line": 164,
     "before": "calen = DetCics.eibCalen(task, 3);",
     "after": "/* calen = DetCics.eibCalen(task, 3); */"
    },
@@ -1732,24 +1472,32 @@
     "id": "8930b1efaa",
     "op": "LIT",
     "file": "service/GtasabService.java",
-    "line": 37,
+    "line": 42,
     "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
     "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);"
+   },
+   {
+    "id": "7b582b2402",
+    "op": "CON",
+    "file": "service/GtasabService.java",
+    "line": 239,
+    "before": "protected int paragraphCount() { return 1; }",
+    "after": "protected int paragraphCount() { return 2; }"
    }
   ],
   "inputs": {
-   "port": "07ea228b6952929d42d6bc20c72f052b518bcf485cbaac98af483b9a39365eba",
-   "runtime": "1d2d3858a872adedc2e1e5ab645895005405cc11aea589365618c7cccfb3193c",
-   "generator": "f7a13883301027f1181a0c5e0d8a841a8cc2b811be80db0e5873e1d38c78b09b",
+   "port": "2cb5d15abf8717b3884a43de268102a3f9902df019b83d88994f953b3c06ecb3",
+   "runtime": "4710c15dbd4b31e3ba20c9e78a26a3b41b3336c9a14cf16fb091d91ab0e3231f",
+   "generator": "e8ce7130a5fb3beb64d20ce0d680388f9b6ee2e2a484d4b81bc340fda245f5b9",
    "case": "088d795c73ba51de829000d41a4a95a103dfbf3f980fe75cacdffc1e5fbab4ba",
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
-   "harness": "699aa3d851d013cbaee839f7accced4e57fe92bdc435399259cc15b6c01c1f84",
-   "oracle": "9ccd5af218806507e868fae60e8654811b7e79466c5fcf6162985fc315f4f333",
+   "harness": "094e9561afde31b4cc45cb061cd7b9ea7debb1cecc927ebf0ce56dba8591d529",
+   "oracle": "582f7b04da936d72b5583ff862c708869da65f8f33b2c2c235f4736b1d93cfc7",
    "survivors": "3b0dbb1635135d6e53f9b7230babb8f4fa1f5361d890fdf7d73f18f61af682f7"
   },
   "components": {
    "generator": {
-    "generator:core": "6faf41e37cad552ce3e909276b27ac9f142994d43ade2f7f49aad75ff68d498f",
+    "generator:core": "4f7bbb22302cc1f83d280126fa68b136ac09ae09e8d535f47fa59266ef79b85d",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "3edf20de88fad0599e488086c0de3795e8eead15a834a98fa8e9f5eebfb4ffb4",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
@@ -1769,23 +1517,23 @@
     "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
     "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
     "generator:det/hlasm": "c7117c636ab25d2ccb7b4e2d7f23766ddacb9c9f7600c2fd6d894a49a60f4748",
-    "generator:det/layout": "aefca6727bf7d9daac0c10dd1e5dfee3c846ca66fa938505965be8043a7d1ec0",
+    "generator:det/layout": "23ee52bc2fab97cbc426e8c8b0704e803da7bf1725d0c6256b73155e76b29aaf",
     "generator:det/replace": "63b00b343ede85ea6ee431a521c5094d52bf03a347cd30bd56d30d821f0bae9c",
     "generator:det/source": "1d5fe79dcd2779dbb9d9d8ab8b79bc70645f7a355812d9a65b0642855b9071cc"
    },
    "harness": {
-    "harness:cics": "c7a70ce9e71f7a18968cbd5c2a37b9159271df4f4ca5f3187457660ba514f85e",
-    "harness:core": "46fd34b777436b58ee92ae3accc71d6ac1e71a50a17e2ec66b1f546e6d31c8dd"
+    "harness:cics": "90c0827454bb89ff91b79f954be33074b7c9e3219f16e44a59e744ac77b6f098",
+    "harness:core": "62a341106e926712dd8f10b40631051bbe4a5f90b28bdb2a3347054ad68b3de5"
    },
    "oracle": {
-    "oracle:cics-stub": "6f1a626b8bba7b49a83d6d0bccba000cef8e05e624f2bd4e25eab8bcb64f70d2",
+    "oracle:cics-stub": "0a8017ebc46a9bc7e101b22bda66d497c71f0bfea254ba2a5c7977d289b61f78",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
    }
   },
-  "every": "017d76aff3 02d01bad5e 034cb17f51 03b9dfdb71 053f8aa45c 05cb303828 072b0e1655 07479fff3a 088a7278e9 0b310ba92d 0f0cabb83b 10e1b0e027 11797dd315 12c36b3557 13f7bbaf1c 172cc06ff2 19519510f2 1a13f35fae 1a224fd7da 1cc3b31b36 1cd8cd2528 1d19861e10 1f34cc0b1c 20816ed917 2372baf1c3 238dd7c40d 246977dacc 2469fb2b07 2495e91377 27ceb6608f 29be1d9175 29f1814695 2a9381780b 2ab689314c 2ad0280ee1 2b65673393 2b7882ee36 2b82be389c 2c244bcb49 2dccc721c4 2df3e367d2 2e7c199c62 2f5a246a0e 2f8ac001a7 2f92245b89 3038adaa6e 3101c8c1a4 3231eded46 34abca00a7 3605ca7724 363db2078a 3710ca87d1 37da30137f 38c93c886b 3a359e9601 3a372e84b8 3b310237a1 3ce7d073ec 3d9f198d5d 3dd7512bcd 3dfe18a176 3e548810b9 3e8f01c630 3f6de3df21 4026ea3667 40ce7e0e76 429238b70a 43469c5b18 43df012d7b 43e867c171 45d51507c5 485a36a9da 48c09c95db 4d7fd9fc8d 4eb383d9f6 4f9396d659 501fb5d1c7 511406885b 522442d92a 532752ffb4 54a94ea40a 550a853757 5512c490e9 5643ca43cc 5b89b05e62 5be1c5f1d8 5cf580492b 5d431534d4 5d8b31f16e 5e00415b76 5e22114af2 5f929c456d 5f939e8f09 5fe6723460 643d94bd52 65f47008d2 65ff58df39 66897a6791 66a1fe522e 6754dfecee 67dc86d39e 695c6ce494 6981af76a0 6c231fe30e 6f73c88843 7278e9020f 72830a05b6 753d4c993f 7617b0b4b2 7624293b1f 7745662eaa 78bfe2e8a3 7946ecc4b6 799b8989e0 7bba53be35 7c50b9b3a1 7db71a2a62 7e091056fb 7e65d66170 7e7056702f 7ef047b26c 8081e94efc 80e611a1a2 82f528d20b 8305754351 8348aa66de 85b63be038 865bece668 885dda8337 8887fbd3eb 8900be7468 8930b1efaa 8a3d89d1bd 8ba0908c61 8c9adbbe20 8cc5a000b9 8f56aa9e92 93fe414223 943881eae9 94a5ccd8f9 95dcb27fb6 96684a1292 968d2cd544 974a6cda91 98a80e423c 9df37bfa6a 9ff4d706da a122d4f5c7 a22c7335d8 a23eb0e2fa a25e0106ac a2fb330158 a443fa34ba a4546bb572 a4a7b6f25e a54d8ec84e a72e072fe7 a78739f9cd a98e85bfa6 a9e0b1da78 aa136db355 ac6b6f8e7e ad39e9cd67 ae713fa6db aff667845e b145d2c997 b1910ceb2d b35629dfca b361bdae2f b4565fb82d b513056d62 ba1d99ddac baef7c5c4e bc085215e5 bd4b7e7b2d bdaf925fe3 be762ee720 bf2740ab3d c005e37137 c032522519 c0bc5b57ab c1fce3759a c2af6fc0f3 c3b6fd3085 c4d3094ec3 c58842433c c5fdd0fcdf c7168a6c5f c7a8b3f210 c8cafb0a60 c90ac47103 c9dc76911f cb4285d93e cc3cc55848 cd2fb6717e ce40610a11 ce8a1cb9ec ce9bfd9af2 cfd3a079ab d0432cbf50 d155d0357a d28a20d547 d3e5843ca1 d493ce4ac7 d4e4443522 d53160ebd2 d5c10b452a d65118e948 d6aacce4b9 d82cf51bdd dabcf000c2 db8b29d9b2 dbcb9ff657 dbec54a958 dc1bc77070 ddf42d2297 def189f361 e03b7a5351 e078a481f5 e167fe2706 e17bfadebb e19c02e63b e427d005eb e4a38f6d65 e4d1e9d39b e50094b346 e5c16217b7 e679218fad e7d592612a e802d82c64 e8214bcad3 ea2e17e5dd eb1241b32b eb7bd4ad9e ec5f12963b ec64a8b9ec ed9e68f3bf edf979af10 f10598ae49 f18e362b2f f1fe210758 f34141ed95 f615f0e69f f7081f9f42 f7a42eba3b f83114e1cc f88756b133 fa21693bf2 fa2f6bb3bf fa4a9ff651 fcfb2cfb3e fe917769cc fe9baa61cb ff93dd770e",
+  "every": "017d76aff3 02d01bad5e 034cb17f51 03b9dfdb71 053f8aa45c 05cb303828 07479fff3a 088a7278e9 10e1b0e027 11797dd315 12c36b3557 13f7bbaf1c 172cc06ff2 1a224fd7da 1cc3b31b36 1cd8cd2528 1d19861e10 1f34cc0b1c 20816ed917 2372baf1c3 238dd7c40d 246977dacc 2469fb2b07 2495e91377 29f1814695 2ab689314c 2ad0280ee1 2b65673393 2b7882ee36 2c244bcb49 2dccc721c4 2df3e367d2 2e7c199c62 2f5a246a0e 2f92245b89 3038adaa6e 3231eded46 34abca00a7 3605ca7724 3710ca87d1 37da30137f 38c93c886b 3a359e9601 3a372e84b8 3b310237a1 3ce7d073ec 3d9f198d5d 3dd7512bcd 3dfe18a176 3e548810b9 3e8f01c630 3f6de3df21 4026ea3667 40ce7e0e76 429238b70a 43469c5b18 43df012d7b 43e867c171 45d51507c5 485a36a9da 48c09c95db 4d7fd9fc8d 4eb383d9f6 4f9396d659 501fb5d1c7 511406885b 522442d92a 532752ffb4 550a853757 5512c490e9 5643ca43cc 5b89b05e62 5be1c5f1d8 5d431534d4 5d8b31f16e 5e00415b76 5e22114af2 5f929c456d 5f939e8f09 5fe6723460 643d94bd52 65f47008d2 65ff58df39 66897a6791 66a1fe522e 6754dfecee 67dc86d39e 695c6ce494 6c231fe30e 6f73c88843 7278e9020f 72830a05b6 7617b0b4b2 7624293b1f 7745662eaa 78bfe2e8a3 7946ecc4b6 799b8989e0 7b582b2402 7c50b9b3a1 7db71a2a62 7e091056fb 7e65d66170 7e7056702f 7ef047b26c 8081e94efc 80e611a1a2 82f528d20b 8305754351 8348aa66de 85b63be038 865bece668 885dda8337 8887fbd3eb 8900be7468 8930b1efaa 8a3d89d1bd 8ba0908c61 8f56aa9e92 93fe414223 943881eae9 94a5ccd8f9 968d2cd544 974a6cda91 98a80e423c 9df37bfa6a 9ff4d706da a122d4f5c7 a22c7335d8 a23eb0e2fa a25e0106ac a2fb330158 a443fa34ba a4546bb572 a4a7b6f25e a54d8ec84e a72e072fe7 a78739f9cd aa136db355 ac6b6f8e7e ad39e9cd67 ae713fa6db aff667845e b145d2c997 b1910ceb2d b35629dfca b4565fb82d b513056d62 ba1d99ddac baef7c5c4e bd4b7e7b2d be762ee720 bf2740ab3d c032522519 c0bc5b57ab c2af6fc0f3 c3b6fd3085 c4d3094ec3 c58842433c c7168a6c5f c7a8b3f210 c8cafb0a60 c90ac47103 c9dc76911f cb4285d93e cc3cc55848 cd2fb6717e ce40610a11 ce8a1cb9ec ce9bfd9af2 cfd3a079ab d155d0357a d28a20d547 d493ce4ac7 d4e4443522 d53160ebd2 d5c10b452a d65118e948 d82cf51bdd dabcf000c2 db8b29d9b2 dbcb9ff657 dbec54a958 dc1bc77070 ddf42d2297 def189f361 e03b7a5351 e078a481f5 e167fe2706 e17bfadebb e19c02e63b e427d005eb e4a38f6d65 e4d1e9d39b e50094b346 e5c16217b7 e679218fad e7d592612a e802d82c64 e8214bcad3 eb1241b32b ec5f12963b ec64a8b9ec ed9e68f3bf edf979af10 f10598ae49 f1fe210758 f34141ed95 f615f0e69f f7081f9f42 f7a42eba3b f83114e1cc fa21693bf2 fa2f6bb3bf fa4a9ff651 fcfb2cfb3e fe917769cc fe9baa61cb ff93dd770e",
   "refreshed": {
-   "from": "2026-12-05",
+   "from": "2026-12-10",
    "survivors_rerun": 0,
    "fresh": 1,
    "stale": []

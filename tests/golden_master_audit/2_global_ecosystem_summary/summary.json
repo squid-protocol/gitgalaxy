@@ -8,7 +8,7 @@
     "dominant_language": "typescript",
     "file_composition_distribution": {
       "Callbacks & Closures Files": 44,
-      "Compute Cores Files": 103,
+      "Compute Cores Files": 102,
       "Data / Markup / Trivial": 818,
       "Declarative / Non-Code": 827,
       "Encapsulated Accessors Files": 95,
@@ -16,7 +16,7 @@
       "Interface Declarations Files": 458,
       "Large Core Modules": 468,
       "Large Core Modules (2)": 362,
-      "Large Core Modules (3)": 426,
+      "Large Core Modules (3)": 427,
       "Many-Argument Workhorses Files": 130,
       "Parameter Forwarders Files": 210,
       "State Mutators Files": 143,

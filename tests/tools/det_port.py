@@ -70,6 +70,17 @@ def profile_kwargs(program: str) -> dict[str, Any]:
     return {**out, "idiomatic": True, **({"telemetry_counts": counts} if counts is not None else {})}
 
 
+def write_contract(port: Path, res: Any, source: Path) -> None:
+    """#10921: the must-not-change contract of one translated program, `port/contract/<Service>.json` and `.md`."""
+    from gitgalaxy.core.source_text import read_source
+    from gitgalaxy.tools.cobol_to_java.det import contract as K
+
+    c = K.build_contract(res.service, res.java, read_source(source).text, source.name, res.record_layouts)
+    (port / "contract").mkdir(parents=True, exist_ok=True)
+    (port / "contract" / f"{res.service}.json").write_text(K.to_json(c), encoding="utf-8")
+    (port / "contract" / f"{res.service}.md").write_text(K.render_markdown(c), encoding="utf-8")
+
+
 PKG_DIR = PKG.replace(".", "/")
 
 
@@ -177,6 +188,8 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
     (port / "service").mkdir(parents=True, exist_ok=True)
     (port / "service" / f"{r.service}.java").write_text(r.java, encoding="utf-8")
     write_paragraph_methods(port / "service" / f"{r.service}.java", r.stats.get("paragraph_methods"))
+    if PROFILE.get("emit_contract"):
+        write_contract(port, r, program_file(case, corpus))
     for x in r.extra:  # #5106: the sibling programs of the same source the program CALLs, each its own service
         (port / "service" / f"{x.service}.java").write_text(x.java, encoding="utf-8")
         if x.stats.get("companion"):  # an idiomatic pass's record DTOs: a file of the port, no program
@@ -200,6 +213,8 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
             return out
         (port / "service" / f"{x.service}.java").write_text(x.java, encoding="utf-8")
         write_paragraph_methods(port / "service" / f"{x.service}.java", x.stats.get("paragraph_methods"))
+        if PROFILE.get("emit_contract"):
+            write_contract(port, x, program_file(case, corpus, extra["program_source"]))
         for c in getattr(x, "extra", []):
             if c.stats.get("companion"):
                 (port / "service" / f"{c.service}.java").write_text(c.java, encoding="utf-8")
@@ -541,6 +556,8 @@ def main() -> int:
                    "RuleTelemetry, the exit route's evidence per program")  # fmt: skip
     r.add_argument("--emit-companions", action="store_true", help="the #10696 Port interface and Codec class beside "
                    "each service")  # fmt: skip
+    r.add_argument("--emit-contract", action="store_true", help="#10921: the must-not-change contract of each "
+                   "program (port/contract/<Service>.json and .md)")  # fmt: skip
     c = sub.add_parser("check", help="which ports change against a base (a git ref, or an earlier work directory)")
     c.add_argument("cases", nargs="*", help="default: every case")
     c.add_argument("--work", type=Path, required=True)
@@ -557,6 +574,8 @@ def main() -> int:
 
     if args.emit_companions:
         PROFILE["emit_companions"] = True
+    if args.emit_contract:
+        PROFILE["emit_contract"] = True
     if args.idiomatic:
         PROFILE.update({"idiomatic": True})
         if args.telemetry:

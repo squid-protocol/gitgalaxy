@@ -3918,7 +3918,7 @@
       "r/dplyr_package/all-equal.R": "Many-Argument Workhorses Files",
       "r/dplyr_package/arrange.R": "Large Core Modules (3)",
       "r/dplyr_package/bind-cols.R": "Compute Cores Files",
-      "r/dplyr_package/bind-rows.R": "Compute Cores Files",
+      "r/dplyr_package/bind-rows.R": "Large Core Modules (3)",
       "r/dplyr_package/by.R": "Parameter Forwarders Files",
       "r/dplyr_package/case-match.R": "Many-Argument Workhorses Files",
       "r/dplyr_package/case-when.R": "Many-Argument Workhorses Files",

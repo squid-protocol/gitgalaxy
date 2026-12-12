@@ -48,7 +48,9 @@ E2E_TIMEOUT_FLOOR, E2E_TIMEOUT_CEILING = 30, 45  # minutes
 # Gate: every leg is (os, python, SPEED over the Linux seconds). A leg's parts share GATE_MAX_PARTS of the pool each.
 GATE_SETUP_S = 480  # recalibrated #5919: Windows and macOS installs take ~8 min; 240 s planned one Ubuntu part and caps below the measured legs
 GATE_TARGET_S = 20 * 60
-GATE_MAX_PARTS = 4
+GATE_MAX_PARTS = (
+    5  # #10961: windows 3.11 ran 4 parts at 17-31 min against the 32 min ceiling; a slow leg splits further
+)
 GATE_TIMEOUT_FLOOR, GATE_TIMEOUT_CEILING = 20, 35
 STEP_MARGIN_MIN = 3  # step_timeout = leg timeout - 3 (#5764): expressions have no arithmetic
 # #8701: windows 3.12 planned at speed 1.3 got 2 parts (18 min planned) but part 1 measured 25 min; it now plans at 1.6 like 3.11 (3 parts).

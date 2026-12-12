@@ -1,12 +1,16 @@
-"""#10913, proto `beans`: a CICS det service's VSAM file stores as a Spring bean of their own.
+"""#10913, proto `beans`: a CICS det service's file stores, task region and ports as Spring beans.
 
-A translated service builds the `DetCics.Store` of each file it names over the file's repository. This pass moves those
-`case` arms into `<Name>FileStores`, a `@Component` that takes the repositories by constructor; the service takes the
-bean by constructor and keeps what is the program's own (the undefined-file check, the per-service cache, the template
-instance claim). The harness facades (runTask / handleLink / handleTransaction) are unchanged.
+Stores: a translated service builds the `DetCics.Store` of each file it names over the file's repository. Those
+`case` arms move into `<Name>FileStores`, a `@Component` that takes the repositories by constructor. It is all or
+nothing for a service: an arm that names anything but the repositories, the entity, the key helper, `CS` and the
+running task leaves the stores as translated.
 
-A text pass over the finished Java. It is all or nothing for a service: an arm that names anything but the
-repositories, the entity, the key helper, `CS` and the running task leaves the service as translated."""
+Task (slice 2): the service takes `CicsTaskFactory` by constructor. Its facades get the task region from it, and
+under proto `ports` it binds each task's `CicsPorts` to the service's adapter. The adapter stays an inner class:
+its bodies read the program's storage.
+
+A text pass over the finished Java. The harness facades (runTask / handleLink / handleTransaction) keep their
+signatures."""
 
 from __future__ import annotations
 
@@ -44,10 +48,79 @@ def _self_contained(arms: str, repos: set[str], helpers: set[str]) -> bool:
     return set(_NAME.findall(code)) <= _OWN | repos | helpers | entities
 
 
+_RUN_TASK = "    public void runTask(CicsTask task) {\n"
+_REGION = "CicsTask.Region region = CicsTask.region();"
+_PORTS_FIELD = "    private final CicsPorts ports = new CicsAdapter();\n"
+_TASK_SET = re.compile(r"^( +)this\.task = task;\n", re.M)
+_FACTORY = "CicsTaskFactory"
+
+
 def split(java: str) -> tuple[str, dict[str, str]]:
     """(the service, {relative path: bean Java}); the text as it is and {} when the switch is off or nothing moves."""
     if not proto("beans"):
         return java, {}
+    java, stores = _stores(java)
+    java, factory = _task(java)
+    return java, {**stores, **factory}
+
+
+def _task(java: str) -> tuple[str, dict[str, str]]:
+    """The task region and the ports through `CicsTaskFactory`; a service with no anchor for either is as it was."""
+    cls = re.search(r"^public class (\w+)\b", java, re.M)
+    package = re.search(r"^package ([\w.]+)\.service;", java, re.M)
+    task_import = re.search(r"^import [\w.]+\.CicsTask;$", java, re.M)
+    if not (cls and package and task_import and _RUN_TASK in java):
+        return java, {}
+    service = cls.group(1)
+    ctor = re.search(rf"^    public {service}\((.*)\) \{{\n", java, re.M)
+    task_set = _TASK_SET.search(java, java.index(_RUN_TASK))
+    ports = _PORTS_FIELD in java and task_set is not None
+    if ctor is None or not (ports or _REGION in java):
+        return java, {}
+
+    out = java
+    if ports and task_set is not None:
+        bind = f"{task_set.group(1)}this.ports = cicsTasks.ports(CicsPorts.class, new CicsAdapter());\n"
+        out = out[: task_set.end()] + bind + out[task_set.end() :]
+        out = out.replace(_PORTS_FIELD, "    private CicsPorts ports;\n")
+    out = out.replace(_REGION, "CicsTask.Region region = cicsTasks.region();")
+    ctor = re.search(rf"^    public {service}\((.*)\) \{{\n", out, re.M)
+    if ctor is None:
+        return java, {}
+    params = ", ".join([f"{_FACTORY} cicsTasks", *filter(None, [ctor.group(1)])])
+    head = f"    private final {_FACTORY} cicsTasks;\n\n    public {service}({params}) {{\n"
+    out = out[: ctor.start()] + head + "        this.cicsTasks = cicsTasks;\n" + out[ctor.end() :]
+    return out, {f"service/{_FACTORY}.java": _factory(package.group(1), task_import.group(0))}
+
+
+def _factory(package: str, task_import: str) -> str:
+    """One per project: the same text whichever service asked for it."""
+    return f"""// gitgalaxy-det-port: the CICS task region and ports of the services (#10913)
+package {package}.service;
+
+{task_import}
+import org.springframework.stereotype.Component;
+
+/** What a CICS service takes from the application. Replace this bean to run the programs on another region, or
+ *  to wrap their CICS commands. */
+@Component
+public class {_FACTORY} {{
+
+    /** The region the harness joined or the deployment set, looked up at each call. */
+    public CicsTask.Region region() {{
+        return CicsTask.region();
+    }}
+
+    /** The CICS ports of one task; {{@code adapter}} is the program's own, the commands as translated. */
+    public <P> P ports(Class<P> type, P adapter) {{
+        return adapter;
+    }}
+}}
+"""
+
+
+def _stores(java: str) -> tuple[str, dict[str, str]]:
+    """The file stores as `<Name>FileStores`; the text as it is and {} when nothing moves."""
     switch = _SWITCH.search(java)
     cls = re.search(r"^public class ((\w+?)(?:Service)?)\b", java, re.M)
     package = re.search(r"^package ([\w.]+)\.service;", java, re.M)

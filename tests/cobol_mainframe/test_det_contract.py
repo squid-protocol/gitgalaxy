@@ -134,7 +134,7 @@ def test_write_contract_writes_both_files(tmp_path: Path) -> None:
 
     src = tmp_path / "DEMO.cbl"
     src.write_text(CICS, encoding="utf-8")
-    res = SimpleNamespace(service="Demo", java=JAVA, record_layouts=(), sql_hosts=())
+    res = SimpleNamespace(service="Demo", java=JAVA, record_layouts=(), sql_hosts=(), file_layouts=())
     det_port.write_contract(tmp_path / "port", res, src, "no-such-corpus", "DEMO.cbl", tmp_path)
     assert json.loads((tmp_path / "port/contract/Demo.json").read_text(encoding="utf-8"))["source"] == "DEMO.cbl"
     assert (
@@ -351,3 +351,170 @@ public class Req {
     assert "  - `sub` is `Sub` at offset 24" in md
     assert "- `Resp`: not laid out (" in md
     assert K.dto_layouts(tmp_path, "public class Demo {}") == []
+
+
+FILE_DATA = """\
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ACCT-FILE.
+       01  ACCT-REC.
+           05 ACCT-ID          PIC 9(11).
+           05 ACCT-BAL         PIC S9(10)V99 COMP-3.
+           05 ACCT-SEQ         PIC S9(4) COMP.
+           05 ACCT-TAB         OCCURS 3 TIMES.
+              10 ACCT-CODE     PIC X(2).
+           05 ACCT-DATE        PIC X(8).
+           05 ACCT-DATE-R      REDEFINES ACCT-DATE PIC 9(8).
+           05 FILLER           PIC X(5).
+           88 ACCT-NONE        VALUE SPACES.
+       FD  OUT-FILE
+           RECORD IS VARYING FROM 1 TO 20 DEPENDING ON WS-LEN.
+       01  OUT-SHORT           PIC X(10).
+       01  OUT-LONG            PIC X(20).
+       SD  SORT-FILE.
+       01  SORT-REC            PIC X(30).
+"""
+
+
+def _file(select: str, organization: str = "SEQUENTIAL", **more: object) -> object:
+    from gitgalaxy.tools.cobol_to_java.det import gen as G
+
+    f = G.FileDef(select, select.replace("-FILE", "DD"), organization, "SEQUENTIAL", None, None, fd=select)
+    for k, v in more.items():
+        setattr(f, k, v)
+    return f
+
+
+def test_file_layouts_list_every_byte_of_every_01() -> None:
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import layout as L
+    from gitgalaxy.tools.cobol_to_java.det.source import Line
+
+    records = L.parse([Line(t, "DEMO.cbl", n) for n, t in enumerate((r[7:] for r in FILE_DATA.splitlines()), 1)])
+    varying = {"min": 1, "max": 20, "depending": "WS-LEN"}
+    files = {
+        f.select: f
+        for f in (
+            _file("ACCT-FILE", "INDEXED", record_key="ACCT-ID"),
+            _file("OUT-FILE", "LINE", varying=varying),
+            _file("SORT-FILE", why="a sort file (SD)"),
+            _file("GONE-FILE", why="no FD record"),
+        )
+    }
+    acct, out, sort, gone = K.file_layouts(files, records)
+    assert (acct["dd"], acct["organization"], acct["record_key"]) == ("ACCTDD", "INDEXED", "ACCT-ID")
+    (rec,) = acct["records"]
+    got = {x["name"]: x for x in rec["fields"]}
+    assert rec["bytes"] == 39 and "ACCT-NONE" not in got
+    assert (got["ACCT-BAL"]["offset"], got["ACCT-BAL"]["bytes"], got["ACCT-BAL"]["usage"]) == (11, 7, "PACKED")
+    assert (got["ACCT-BAL"]["digits"], got["ACCT-BAL"]["scale"], got["ACCT-BAL"]["signed"]) == (12, 2, True)
+    assert (got["ACCT-SEQ"]["offset"], got["ACCT-SEQ"]["bytes"]) == (18, 2)
+    assert (got["ACCT-TAB"]["occurs"], got["ACCT-CODE"]["offset"]) == (3, 20)
+    assert got["ACCT-DATE-R"]["redefines"] == "ACCT-DATE" and got["ACCT-DATE-R"]["offset"] == 26
+    assert (got["FILLER"]["offset"], got["FILLER"]["bytes"]) == (34, 5)
+    assert out["varying"] == varying and [(r["name"], r["bytes"]) for r in out["records"]] == [
+        ("OUT-SHORT", 10),
+        ("OUT-LONG", 20),
+    ]
+    assert sort["records"][0]["bytes"] == 30
+    assert gone["records"] == [] and gone["note"] == "no FD record"
+    md = K.render_markdown(K.build_contract("Demo", JAVA, "", "x.cbl", files=[acct, out, gone]))
+    assert "- `ACCT-FILE` (DD `ACCTDD`, INDEXED, SEQUENTIAL, key `ACCT-ID`)" in md
+    assert "    - `ACCT-BAL` PIC S9(10)V99 PACKED at offset 11, 7 bytes" in md
+    assert "`ACCT-DATE-R` PIC 9(8) DISPLAY at offset 26, 8 bytes, redefines `ACCT-DATE`" in md
+    assert "variable 1 to 20 bytes depending on `WS-LEN`" in md
+    assert "- `GONE-FILE` (DD `GONEDD`, SEQUENTIAL, SEQUENTIAL) (note: no FD record)" in md
+
+
+def test_entity_layouts_read_the_classes_the_forge_writes(tmp_path: Path) -> None:
+    from gitgalaxy.tools.cobol_to_java import cobol_to_java_repository_forge as R
+
+    key = [R.Field("T-TYPE", "tType", "String", 0, 2, "X(2)", None), R.Field("T-CD", "tCd", "Integer", 2, 4, "9(4)", None)]  # fmt: skip
+    amt = R.Field("T-AMT", "tAmt", "java.math.BigDecimal", 6, 6, "S9(9)V99", None, usage="COMP-3")
+    tab = R.Field("T-TAB", "tTab", "String", 12, 3, "X(3)", 2)
+    layout = {"bytes": 18}
+    st = R.Store({"organization": "INDEXED", "name": "TCAT"}, "Tcat", "tcat", "T-REC", "T.cpy", layout,
+                 [*key, amt, tab], None, list(key), "TcatKey", "group key T-KEY")  # fmt: skip
+    forge = R.RepositoryForge({}, {}, "com.acme")
+    base = tmp_path / "src/main/java/com/acme/entity/vsam"
+    base.mkdir(parents=True)
+    (base / "Tcat.java").write_text(forge.entity_source(st), encoding="utf-8")
+    (base / "TcatKey.java").write_text(forge.key_source(st), encoding="utf-8")
+    (base / "Other.java").write_text("@Entity\npublic class Other {}\n", encoding="utf-8")
+    got = K.entity_layouts(tmp_path, "class S { Tcat t; }")
+    assert [e["entity"] for e in got] == ["Tcat", "TcatKey"]
+    rec, k = got
+    assert (rec["record"], rec["record_bytes"]) == ("T-REC", 18) and "refused" not in rec and "refused" not in k
+    assert [(x["cobol"], x["property"], x["offset"], x["bytes"]) for x in rec["fields"]] == [
+        ("T-AMT", "tAmt", 6, 6),
+        ("T-TAB", "tTab", 12, 3),
+    ]
+    assert rec["fields"][0]["pic"] == "PIC S9(9)V99 COMP-3"
+    assert [(x["cobol"], x["offset"], x["bytes"]) for x in k["fields"]] == [("T-TYPE", 0, 2), ("T-CD", 2, 4)]
+    md = K.render_markdown(K.build_contract("Demo", JAVA, "", "x.cbl", entities=got))
+    assert "- `Tcat` (record `T-REC`, 18 bytes)" in md and "- `TcatKey` (key class)" in md
+
+
+def test_an_unreadable_entity_field_is_listed_not_dropped(tmp_path: Path) -> None:
+    base = tmp_path / "src/main/java/a/entity/vsam"
+    base.mkdir(parents=True)
+    (base / "Bad.java").write_text(
+        "@Entity\npublic class Bad {\n    // A: PIC X, offset None, None bytes\n    private String a;\n"
+        "    // B: PIC X, offset 1, 1 bytes\n}\n",
+        encoding="utf-8",
+    )
+    (got,) = K.entity_layouts(tmp_path, "Bad b;")
+    assert got["fields"] == [] and len(got["refused"]) == 2
+    assert "not read, keep as is" in "\n".join(K._entity_lines(got))
+
+
+def test_screen_layouts_read_the_view_models_the_forge_writes(tmp_path: Path) -> None:
+    from gitgalaxy.tools.cobol_to_java import cobol_to_java_screen_forge as F
+    from gitgalaxy.tools.cobol_to_java.cobol_to_java_common import ClassNames
+    from gitgalaxy.tools.cobol_to_java.java_target import JavaTarget
+
+    def bms(name: str | None, line: int, **more: object) -> dict:
+        return {"name": name, "pos_line": line, "pos_column": 5, "length": 8, **more}
+
+    label = bms(None, 1, initial='Amount, "net" (,) \\ :')
+    amt = bms("AMT", 2, attrb="UNPROT,NUM,BRT", attributes="JUSTIFY=(RIGHT,ZERO)")
+    pwd = bms("PWD", 3, attrb="UNPROT,DRK", initial='a", "b')
+    row = bms("ROW", 4, occurs=3)
+    forge = F.ScreenForge({}, "com.acme", JavaTarget(), ClassNames())
+    base = tmp_path / "src/main/java/com/acme/dto/screen"
+    base.mkdir(parents=True)
+    for cls, name in (("OneScreen", "ONE"), ("TwoScreen", "TWO")):
+        screen = F.Screen("SETA", name, "SETA.bms", cls, [label, amt, pwd, row],
+                          [F.ScreenProp(amt, "amt", 1), F.ScreenProp(pwd, "pwd", 1), F.ScreenProp(row, "row", 3)])  # fmt: skip
+        (base / f"{cls}.java").write_text(forge.view_model_source(screen), encoding="utf-8")
+    (base / "ScreenField.java").write_text("public record ScreenField(String name) {}\n", encoding="utf-8")
+    got = K.screen_layouts(tmp_path, "OneScreen a; TwoScreen b; ScreenField c;")
+    assert [(s["screen"], s["mapset"], s["map"]) for s in got] == [
+        ("OneScreen", "SETA", "ONE"),
+        ("TwoScreen", "SETA", "TWO"),
+    ]
+    one = got[0]
+    assert one["unnamed_literals"] == 1 and "refused" not in one
+    a, p, r = one["fields"]
+    assert (a["property"], a["input"], a["numeric"], a["bright"], a["justify"]) == (
+        "amt",
+        True,
+        True,
+        True,
+        "RIGHT,ZERO",
+    )
+    assert (p["dark"], p["initial"], p["line"], p["column"], p["length"]) == (True, 'a", "b', 3, 5, 8)
+    assert (r["property"], r["occurs"], r["input"]) == ("row", 3, False)
+    md = K.render_markdown(K.build_contract("Demo", JAVA, "", "x.cbl", screens=got))
+    assert "- `amt` = `AMT` at (2,5), 8 bytes; input, numeric, bright, justify RIGHT,ZERO" in md
+    assert K.screen_layouts(tmp_path, "nothing") == []
+
+
+def test_a_contract_without_files_entities_or_screens_says_none() -> None:
+    c = K.build_contract("Demo", JAVA, "", "x.cbl")
+    assert c["files"] == c["entities"] == c["screens"] == []
+    md = K.render_markdown(c)
+    for title in ("File records (every byte of each 01)", "VSAM entities", "BMS screens"):
+        assert f"## {title}\n\n- none" in md

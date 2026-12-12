@@ -520,7 +520,7 @@ def pill_text(g, d, key, state, frac, real_in):
         "jobol": "translate",
         "native": "model",
     }
-    if key in stage_of and state == "done":
+    if key in stage_of and state == "done" and not (key == "native" and "blockers" in ORDER):
         secs = dict((s, r) for s, r, _, _ in d["stages"])[stage_of[key]]
         chip = dur(secs)
         tw = g.textlength(chip, font=f_sb)
@@ -656,21 +656,18 @@ def particles(g, d, stage, frac, fi):
 
 # --- the optional blocker loop (--blockers) -------------------------------------------------------------------------
 JOURNEY = ROOT / "docs/language_status/estate_journey/journey.json"
-# the dated points of the estate's recorded history that the count steps through
-BLOCKER_DAYS = ["2026-10-01", "2026-10-17", "2026-10-19", "2026-10-20", "2026-10-22"]
 
 
 def add_blocker_loop(d, key: str) -> None:
     """One more loop, in the free space over the scan: the blocker report, fix, rescan. Its count is the estate's
-    programs the translator could not yet do whole, at dated points of its history, so it runs off the clock."""
+    programs the translator could not yet do whole, counted down from its first recorded count to its best, so it
+    runs off the clock. The rewrite loop reads "variable" too, as the mutation loop does."""
     estate = next(e for e in json.loads(JOURNEY.read_text(encoding="utf-8"))["estates"] if e["key"] == key)
-    total, counts = estate["program_basis"], []
-    for day in BLOCKER_DAYS:
-        whole = [p["whole"] for p in estate["series"] if p["date"].startswith(day) and p.get("whole") is not None]
-        if not whole:
-            raise SystemExit(f"refusing to render: {JOURNEY.name} has no {key} count on {day}")
-        counts.append((day, total - max(whole)))
-    d["blockers"] = {"total": total, "counts": counts}
+    total = estate["program_basis"]
+    whole = [p["whole"] for p in estate["series"] if p.get("whole") is not None]
+    if not whole:
+        raise SystemExit(f"refusing to render: {JOURNEY.name} has no {key} count")
+    d["blockers"] = {"total": total, "first": total - whole[0], "last": total - max(whole)}
     C["blockers"] = (240, 150, 80)
     LOOPS["blockers"] = ((362, 164), 64)
     ORDER.insert(1, "blockers")
@@ -679,8 +676,16 @@ def add_blocker_loop(d, key: str) -> None:
     # the stream now goes scan -> loop -> verified facts
     EDGES[0] = ("facts", ((426, 160), (466, 150), (480, 119), (520, 119)), "cobol-refractor", (446, 186), "facts")
     EDGES.append(("blockers", ((362, 280), (362, 262), (362, 248), (362, 230)), "", (0, 0), "blockers"))
-    label = f"blocker report: fix, rescan, repeat · here {counts[0][0]} to {counts[-1][0]}, off the clock"
-    d["stages"].insert(1, ("blockers", 0.0, 84, label))
+    d["stages"].insert(1, ("blockers", 0.0, 84, "blocker report: fix, rescan, repeat until the blockers are cleared"))
+    # a model's time depends on the program and the model: the rewrite stage leaves the clock as well
+    d["stages"] = [(k, 0.0 if k == "model" else secs, n, lbl) for k, secs, n, lbl in d["stages"]]
+
+
+def variable_chip(g, x, y, key):
+    """The time of a loop whose length is not the pipeline's to say."""
+    tw = g.textlength("variable", font=f_sb)
+    g.rounded_rectangle([x - tw / 2 - 7, y - 9, x + tw / 2 + 7, y + 9], 6, fill=tint(C[key], 0.35))
+    g.text((x, y), "variable", font=f_sb, fill=INK, anchor="mm")
 
 
 def blocker_text(g, d, state, frac):
@@ -692,18 +697,24 @@ def blocker_text(g, d, state, frac):
     txt(g, (cx, cy - 12), "blockers", f_xs, INK2 if on else MUTED, "mm")
     if not on:
         return
-    # the last count holds for the final turn of the loop
-    i = len(b["counts"]) - 1 if state == "done" else min(len(b["counts"]) - 1, int(frac * (len(b["counts"]) + 0.6)))
-    day, n = b["counts"][i]
+    # reaches the last count with a little of the stage left, and holds there
+    n = b["last"] if state == "done" else round(b["first"] - (b["first"] - b["last"]) * min(1.0, frac / 0.85))
     txt(g, (cx, cy + 12), f"{n}/{b['total']}", f_big, C["blockers"], "mm")
-    txt(g, (cx, cy + 36), "IBM rejects 2" if state == "done" and n == 2 else day[5:], f_xs, MUTED, "mm")
-    # its time, as the other stages show theirs: how long it takes depends on what the estate needs
-    tw = g.textlength("variable", font=f_sb)
-    bx, by = cx - r - 38, cy + 44
-    g.rounded_rectangle([bx - tw / 2 - 7, by - 9, bx + tw / 2 + 7, by + 9], 6, fill=tint(C["blockers"], 0.35))
-    g.text((bx, by), "variable", font=f_sb, fill=INK, anchor="mm")
+    if state == "done" and n == 2:
+        txt(g, (cx, cy + 36), "IBM rejects 2", f_xs, MUTED, "mm")
     txt(g, (cx - r - 14, cy - 8), "fix", f_code, INK2, "rm")
     txt(g, (cx - r - 14, cy + 10), "rescan", f_code, INK2, "rm")
+    variable_chip(g, cx - r - 38, cy + 44, "blockers")
+
+
+def loop_chips(g, lit):
+    """The other two loops whose time varies, with --blockers."""
+    (mx, my), mr = LOOPS["mutation"]
+    (rx, ry), rr = LOOPS["model"]
+    if lit["mutation"] != "off":
+        variable_chip(g, mx - mr - 30, my + 50, "mutation")
+    if lit["model"] != "off":
+        variable_chip(g, rx + rr + 6, ry + 62, "native")
 
 
 # --- frames --------------------------------------------------------------------------------------------------------
@@ -769,6 +780,8 @@ def render(d) -> list[Image.Image]:
                 blocker_text(g, d, lit[key], frac)
             else:
                 loop_text(g, d, key, lit[key], real_in)
+        if "blockers" in ORDER:
+            loop_chips(g, lit)
         if active:
             particles(g, d, active, frac, fi)
         clock_bar(g, d, real, total, active, speed, label)
@@ -805,8 +818,9 @@ def clock_bar(g, d, real, total, active, speed, label):
     elif active is None:
         left, right = "00:00", "the estate, as the engine sorts it"
     else:
-        left = "variable" if active == "blockers" else clock_text(real)
-        if active in ("mutation", "blockers"):
+        varies = active == "blockers" or (active in ("mutation", "model") and "blockers" in ORDER)
+        left = "variable" if varies else clock_text(real)
+        if active in ("mutation", "blockers") or (active == "model" and "blockers" in ORDER):
             right = label
         else:
             right = (

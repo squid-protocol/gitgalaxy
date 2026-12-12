@@ -344,11 +344,11 @@ script refuses to render if the scan does not balance, a case was skipped, or a 
 [GIF](translation-flow-loop.gif) · [MP4](translation-flow-loop.mp4)
 
 With `--blockers carddemo`, one more loop sits over the scan: the blocker report, fix, rescan. The stream goes through
-it into the verified facts. Its count is CardDemo's programs not yet translated whole, at dated points from
-[`estate_journey/journey.json`](../language_status/estate_journey/journey.json): 15 of 44 at the first survey
-(2026-10-01), 2 on 2026-10-22. The count moved up and down between some of those points, and the loop shows a falling
-selection of them. Its time reads "variable", because it depends on what an estate needs, and it is not on the film's
-clock.
+it into the verified facts. It counts down from CardDemo's programs not translated whole at the first survey (15 of
+44) to the 2 left now, which IBM's compiler rejects, both from
+[`estate_journey/journey.json`](../language_status/estate_journey/journey.json). The steps between are a plain
+countdown and do not replay the history. The blocker, rewrite and mutation loops read "variable", because their time
+depends on the estate, the program and the model. So the final total leaves them out.
 
 ```bash
 python scripts/media/translation_flow_explainer.py --timeline <dir>/timeline.json --blockers carddemo \

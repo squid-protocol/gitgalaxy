@@ -12,7 +12,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from gitgalaxy.tools.cobol_to_java.det import source as SRC  # noqa: E402
 from gitgalaxy.tools.cobol_to_java.det import stmt as S  # noqa: E402
-from gitgalaxy.tools.cobol_to_java.det.program import jump_plan, performs_cyclically  # noqa: E402
+from gitgalaxy.tools.cobol_to_java.det import program as P  # noqa: E402
 
 HEAD = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. T.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
         "01 A PIC X.", "PROCEDURE DIVISION."]  # fmt: skip
@@ -61,7 +61,7 @@ def _proc(body: list[str]):
     ],
 )
 def test_performs_cyclically(body: list[str], cyclic: bool) -> None:
-    assert performs_cyclically(_proc(body)) is cyclic
+    assert P.performs_cyclically(_proc(body)) is cyclic
 
 
 def test_stack_check_is_opt_in() -> None:
@@ -79,7 +79,7 @@ def _cbl(body: list[str]) -> str:
 
 
 def _plan(body: list[str]):
-    return jump_plan(S.parse(SRC.logical_lines(_cbl(body).splitlines(), "t.cbl")), [])
+    return P.jump_plan(S.parse(SRC.logical_lines(_cbl(body).splitlines(), "t.cbl")), [])
 
 
 SELF = ["MAIN.", "    PERFORM TERM.", "    GOBACK.", "TERM.", "    ADD 1 TO N", "    IF N < 3", "        PERFORM TERM",

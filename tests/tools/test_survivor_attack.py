@@ -1594,6 +1594,59 @@ def test_caback_deleted_is_settled_while_the_linkage_area_is_only_read_9630():
     )
 
 
+# the runTask det emits since #10975: the binding is cobolrt's CommareaBinding, one typed() for each DTO
+_BOUND_TYPED = (
+    "                .typed(X.class, 160, (dto, area) -> in_X(dto, area, 0), (dto, area) -> fill_X(dto, area, 0))\n"
+)
+_BOUND_HOLE = '                .typed(Y.class, 0, (dto, area) -> { throw new Hole("C9"); }, (dto, area) -> { })\n'
+
+
+def _bound(*links):
+    old = "        in_X(x, s_DFHCOMMAREA, 0);\n        caBack = () -> fill_X(x, s_DFHCOMMAREA, 0);\n"
+    head = "        CommareaBinding ca = CommareaBinding.of(task, s_DFHCOMMAREA, CS)\n"
+    new = head + "".join(links) + "                .bind();\n        caBack = ca::toCaller;\n        ca.run(() -> {\n"
+    body = "        Cobol.store(f1_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS);\n" + new
+    return _DFHCA_TXT.replace(old, body).replace("        caBack.run();\n", "        });\n        caBack.run();\n")
+
+
+@pytest.mark.parametrize(
+    "links",
+    [
+        (),
+        (_BOUND_TYPED,),
+        (_BOUND_TYPED, _BOUND_TYPED.replace("X", "Z")),
+        (_BOUND_HOLE,),
+        (_BOUND_TYPED, "                .layouts()\n"),
+    ],
+    ids=["no-dto", "typed", "two-dtos", "hole", "layouts"],
+)
+def test_caback_deleted_is_settled_through_the_shared_commarea_binding_10910(links):
+    text = _bound(*links)
+    assert "CommareaBinding.of(" in text and "in_X(x," not in text  # the fixture is the new shape
+    assert _dfhca(text)
+    for write in (
+        "Cobol.move(f2_A, f1_DFHCOMMAREA, CS);",
+        "Cobol.store(f1_DFHCOMMAREA, x, false, CS);",
+        "s_DFHCOMMAREA.bytes[0] = 1;",
+        "Field.zoned(s_DFHCOMMAREA, 0, 1, 0, false, false, false);",
+    ):
+        assert not _dfhca(text.replace("        caBack.run();", f"        {write}\n        caBack.run();")), write
+
+
+@pytest.mark.parametrize(
+    "use",
+    [
+        "CommareaBinding.of(other, s_DFHCOMMAREA, CS).bind().toCaller();",
+        "Other.of(task, s_DFHCOMMAREA, CS);",
+        "helper(task, s_DFHCOMMAREA, CS);",
+        "CommareaBinding.of(task, s_DFHCOMMAREA, CS).bind().fill(s_DFHCOMMAREA);",
+    ],
+)
+def test_the_binding_head_excuses_no_other_use_of_the_area_10910(use):
+    text = _bound(_BOUND_TYPED)
+    assert not _dfhca(text.replace("        caBack.run();", f"        {use}\n        caBack.run();"))
+
+
 # ---- paragraphCount() raised above the paragraph count (#9630) ----------------------------------------------------
 def _count_port(*paragraphs, performs=("perform(0, 1);",), extra=""):
     """A port of `paragraphs` (each a list of statements) behind the generated paragraph switch."""

@@ -17,6 +17,7 @@ for entry in (str(REPO), str(REPO / "tests" / "tools")):
 
 from javac_server import javac, jdk_bin  # noqa: E402
 
+from gitgalaxy.core.source_text import read_source  # noqa: E402
 from gitgalaxy.tools.cobol_to_java.det import idcams_model as idc  # noqa: E402
 
 PORT = REPO / "tests" / "java_targets" / "carddemo-job-trantype" / "port"
@@ -86,7 +87,7 @@ def estate() -> tuple[Path, object]:
 
 def _steps(estate, job: str) -> list[tuple[str, dict]]:
     root, reader = estate
-    text = (root / "app" / "jcl" / f"{job}.jcl").read_text(encoding="utf-8", errors="replace")
+    text = read_source(root / "app" / "jcl" / f"{job}.jcl").text
     steps = reader.jcl_idcams_steps(reader.jcl_utility_steps(text)[3])
     assert len(steps) == 3, "DELETE, DEFINE, REPRO"
     return steps

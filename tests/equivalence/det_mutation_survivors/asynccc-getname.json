@@ -329,6 +329,18 @@
    ]
   },
   {
+   "id": "029197a245",
+   "op": "CON",
+   "line": 210,
+   "before": "protected int paragraphCount() { return 1; }",
+   "after": "protected int paragraphCount() { return 2; }",
+   "verdict": "equivalent",
+   "reason": "GETNAME: `next == 1` never reaches `next >= paragraphCount()`: no paragraph can end with `return 1;`, and every GO TO target is below 1 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "361a1843d0",
    "op": "CON",
    "line": 268,

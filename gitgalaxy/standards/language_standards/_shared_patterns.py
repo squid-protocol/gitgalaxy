@@ -474,6 +474,22 @@ _RUBY_DO_AFTER = (
 _RUBY_LINE_GAP = r"(?:[ \t]{0,80}\n){1,16}[ \t]{0,200}"
 _RUBY_PROSE_WORD = r"[ \t]{1,8}(?!(?:if|unless|while|until|rescue|and|or|then|do|in)\b)[a-z]\w{0,63}(?![\w:(.\[?!=])"
 _RUBY_AFTER_DOT = _RUBY_LINE_GAP + r"(?=[a-z_])(?![a-z_]\w{0,63}[?!]?(?:" + _RUBY_PROSE_WORD + r"){2})"
+# #10128: a command call need not open its line: `x = f y`, `a; f y`, `{ f y }`, `each { |p| f p }`, `then f y`. Two
+# bare words there are never valid Ruby otherwise. `\x01` ends a marked attribute write (`a.x = f y`). The argument
+# starts are narrower than at a line start: `%` and `[` are out, so a block body `n % 2` or `h [0]` is no call.
+# `uninitialized` is Crystal's `x = uninitialized Int32`, not a call.
+_RUBY_INNER_COMMAND = (
+    # a `{` or `;` that delimits a `%w{...}` / `%q;...;` literal opens no statement
+    r"(?:(?<=[;{\x01])(?<!%[{;])(?<!%[wWiIqQxrs][{;])|(?<=(?<![=<>!~])=)"
+    + _RUBY_DO_AFTER
+    + r")[ \t]*(?!"
+    + _RUBY_KEYWORD
+    + r")(?!uninitialized[ \t])(?=[a-z_]["
+    + ID_CONTINUE
+    + r"]*!?[ \t]+(?!(?:if|unless|while|until|rescue|and|or|then|else|elsif|end|do|in)\b)(?:["
+    + ID_START
+    + r"0-9\"'@$]|:[\"A-Za-z_]))"
+)
 CALLS_OUT_RUBY = re.compile(
     r"(?:(?<=\.)(?<=["
     + ID_CONTINUE
@@ -521,9 +537,15 @@ CALLS_OUT_RUBY = re.compile(
     + ID_CONTINUE
     + r"]*[ \t]+do(?!["
     + ID_CONTINUE
-    + r"?!:])))"
+    + r"?!:]))"
+    # #10128: a command call with an argument, opening a statement inside a line
+    r"|"
+    + _RUBY_INNER_COMMAND
+    + r")"
     # #10123: `name=` only where `ruby_open_writers` marked an attribute write; no other source carries the mark
-    r"(" + _RUBY_CALLEE + r"(?:=(?=\x01))?)",
+    + r"("
+    + _RUBY_CALLEE
+    + r"(?:=(?=\x01))?)",
     re.M,
 )
 
@@ -953,6 +975,13 @@ CALLS_OUT_OCAML = re.compile(
     re.M,
 )
 
+# #10705: R calls `name(` and `pkg::name(`. A name behind `$` or `@` is a member (`x$f(`), and a language
+# keyword before `(` (`function(`, `if (`) is syntax; group 1 is the callee, as in CALLS_OUT_C_STYLE.
+CALLS_OUT_R = re.compile(
+    rf"(?<![{ID_CONTINUE}.$@])(?!(?:function|if|for|while|repeat|switch|return|else|in)[ \t]*\()"
+    rf"((?:[{ID_START}]|\.(?![0-9]))[{ID_CONTINUE}.]{{0,127}})[ \t]*\("
+)
+
 # The invocation patterns detector.py treats as the C-style family: group 1 is
 # the callee, the receiver chain before it is its qualifier (#3329), and a
 # capture on a nested `func_start` header is a declaration (#3360).
@@ -976,6 +1005,7 @@ QUALIFIED_CALLS_OUT_PATTERNS = (
     CALLS_OUT_LUA,
     CALLS_OUT_FSHARP,
     CALLS_OUT_OCAML,
+    CALLS_OUT_R,
 )
 
 # Unsupported / AST-Required (Shell, Markup, Data, Config)

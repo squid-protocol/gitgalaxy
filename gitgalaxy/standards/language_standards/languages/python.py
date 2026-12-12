@@ -680,7 +680,8 @@ DEFINITION: dict[str, Any] = {
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(
             # #9594: `def subscribe(` declares. #9604: bare `callback` / `handler` are identifiers.
-            r"(?<!def )\b(?:on_event|add_listener|subscribe)\b"
+            # #10699: `subscribe` counts as a CALL only (`patch.object(W, 'subscribe', ..)` names a method in a string).
+            r"(?<!def )\b(?:on_event|add_listener)\b|(?<!def )\bsubscribe[ \t]*\("
             # #9605: handler-binding calls and decorators. Emitter: `@x.on(..)`, or `x.on(event, handler)` (an event is a
             # string or a name; `led.on()` and a join's `.on(a == b)` bind nothing). Decorator arms use `(?<!\S)@`, not a
             # line anchor: CodeQL read `^` there as unmatchable.

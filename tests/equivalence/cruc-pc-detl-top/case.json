@@ -1,0 +1,74 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "PCDETL",
+  "program_source": "cases/pseudo-conversational/pc-aid-menu/src/PCDETL.cbl",
+  "copy_dirs": [
+    "cases/pseudo-conversational/pc-aid-menu/copy"
+  ],
+  "transid": "PC12",
+  "clock": "2026/10/01 10:30:15.00",
+  "datasets": {},
+  "screens": {
+    "PCDT": {
+      "copybook": "cases/pseudo-conversational/pc-aid-menu/copy/PCSET2.cpy",
+      "input": "PCDTI",
+      "output": "PCDTO"
+    }
+  },
+  "programs": [],
+  "notes": "#9630: cruc-pc-detl entered from the terminal instead of by LINK (#6166 sibling, `linked` being a case-level flag): the port's handleTransaction entries take the request and the area beside it. No-COMMAREA and typed scenarios, and raw bytes passed as the request with no area beside it (\"entry_only\"). The oracle is GnuCOBOL plus the stub, not z/OS.",
+  "termid": "T001",
+  "scenarios": [
+    {
+      "name": "no-context",
+      "aid": "DFHENTER",
+      "commarea": null,
+      "why": "EIBCALEN 0: SEND TEXT NO CONTEXT, RETURN",
+      "terminal": "PC12"
+    },
+    {
+      "name": "with-context",
+      "aid": "DFHENTER",
+      "commarea": {
+        "MN-VISITS": 3,
+        "MN-LAST": "PF3",
+        "MN-FLAG": ""
+      },
+      "why": "EIBCALEN 10: the detail screen shows the menu COMMAREA and EIBTRNID",
+      "terminal": "PC12"
+    },
+    {
+      "name": "no-context-plain-entry",
+      "aid": "DFHENTER",
+      "commarea": null,
+      "plain_entry": true,
+      "why": "EIBCALEN 0 through handleTransaction(transid, request), the overload that carries no bytes",
+      "terminal": "PC12"
+    },
+    {
+      "name": "bytes-only-10",
+      "aid": "DFHENTER",
+      "commarea_hex": "F0F0F0F3D7C6F3404040",
+      "entry_only": true,
+      "why": "EIBCALEN 10 as raw bytes (000 3, PF3) and no link area: the request itself carries the COMMAREA",
+      "terminal": "PC12"
+    },
+    {
+      "name": "bytes-only-3",
+      "aid": "DFHENTER",
+      "commarea_hex": "F0F0F3",
+      "entry_only": true,
+      "why": "EIBCALEN 3 as raw bytes and no link area: an area shorter than the 10-byte layout",
+      "terminal": "PC12"
+    }
+  ],
+  "commarea": {
+    "segments": [
+      {
+        "copybook": "cases/pseudo-conversational/pc-aid-menu/src/PCDETL.cbl",
+        "record": "WS-CA"
+      }
+    ]
+  }
+}

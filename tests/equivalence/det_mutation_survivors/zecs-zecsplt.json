@@ -1499,6 +1499,18 @@
    "reason": "IndexOutOfBoundsException is never thrown by ZECSPLT logic; PastFrom exception is unreachable."
   },
   {
+   "id": "fe7762a745",
+   "op": "CON",
+   "line": 291,
+   "before": "protected int paragraphCount() { return 13; }",
+   "after": "protected int paragraphCount() { return 14; }",
+   "verdict": "equivalent",
+   "reason": "ZECSPLT: `next == 13` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 12 is reached only as a PERFORM's thru, which returns before the count is read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "8a4a2c7eb6",
    "op": "DEL",
    "line": 293,

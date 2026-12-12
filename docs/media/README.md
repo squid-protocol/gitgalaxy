@@ -305,6 +305,40 @@ left-out files, as traced in the engine:
 
 ![one scan, rainbow](scan-flow-rainbow.gif)
 
+## One estate, CICS to Java
+
+One real run of the translation pipeline on the CardDemo estate, drawn as a metabolic map: the products are the
+boxes, the tools are the labels on the arrows, and the loops turn.
+1. **The estate.** One stripe per kind of file the engine read (COBOL programs, copybooks, DCLGEN, JCL jobs and
+   procedures, BMS maps, CICS CSD, Db2 DDL, IMS PSB and DBD, assembler and macros, shell, text), each with its count,
+   and the files left out with their extensions. The stripes funnel into the GitGalaxy scan, to scale.
+2. **The trunk.** `cobol-refractor --scan` writes the verified facts; `cobol-to-java` writes the Spring Boot
+   project, its port tickets and worklist; the deterministic translator (by rule, no model) writes the Java ("Jobol"),
+   linked against the Java runtime (`cobolrt`) that ships with every port. The Java keeps the COBOL as comments: each
+   statement above its Java, each paragraph's name as its method's Javadoc.
+3. **The equivalence harness.** Every case is run on both sides: the COBOL under GnuCOBOL with the CICS, Db2 and LE
+   models, and the port on the JVM. The outputs are compared byte for byte. The evidence ladder under it counts the estate's COBOL
+   programs, as the evidence report does: a program stands at the level of its best case (its other cases, the
+   `-generated` and `-linked` variants, test narrower things on purpose), and the rung fills when its first case
+   reaches it. L1 translated whole, L2 equal on every scenario, L3 every live paragraph run, L4 every branch outcome
+   run (L3 and L4 net of the case's reviewed infeasible outcomes, taken out by `infeasible_outcomes.adjust` as
+   `proof_blockers.py` does). Its last lines total what the L4 programs' cases ran (scenarios, runs and calls;
+   paragraphs and branch paths from each program's widest case), and name the programs no case runs with the blocker
+   `tests/cobol_mainframe/port_blockers.json` records for them. L5, every surviving mutant accounted for, is the
+   mutation loop.
+4. **The rewrite loop.** A model rewrites one deterministic port (READACCT) into plain Java under the same harness. This is a
+   recorded run of experiment #10920 (its model, minutes, tokens and result), not re-run for the film.
+5. **The mutation loop.** The case's committed det-mutation ledger: mutants of the deterministic port are re-proved, the
+   survivors are reviewed, and sharper scenarios go back into the harness. It is shown **off the clock**, because its
+   length is a choice (how many mutants are sampled), not a cost of the pipeline.
+
+The bar along the bottom is the run's real clock; each stage says how much faster than real time it plays. The
+script refuses to render if the scan does not balance, a case was skipped, or a count is missing.
+
+[GIF](translation-flow.gif) · [MP4](translation-flow.mp4)
+
+![one estate, CICS to Java](translation-flow.gif)
+
 ## Regenerate
 
 The generators need Pillow, numpy and ffmpeg. These are docs tooling, not engine dependencies. Each scan runs with git
@@ -335,6 +369,9 @@ python scripts/media/scan_flow_explainer.py --src <language-crucible at 197cbc5>
     --version 2.12.0 --out docs/media/scan-flow   # or --scan-dir <galaxyscope --output dir> --log <its stdout+stderr>
 python scripts/media/scan_flow_explainer.py --src <language-crucible at 197cbc5>/data --label language-crucible/data \
     --version 2.12.0 --style rainbow --out docs/media/scan-flow-rainbow
+GITGALAXY_MAINFRAME_CORPORA=<corpora> python scripts/media/translation_flow_collect.py --work <dir> \
+    --java-home <a JDK 17> --model-tsv <exp-10920>/round2-results.tsv --model-run <exp-10920>/runs/r2-SC-carddemo-readacct
+python scripts/media/translation_flow_explainer.py --timeline <dir>/timeline.json --out docs/media/translation-flow
 ```
 
 Each run writes `<out>.gif` (README size), `<out>.mp4` and `<out>.png` (the final frame). Every film starts directly on its content (no title card) and carries a plain "GitGalaxy" mark in the bottom-right corner (`scripts/media/_brand.py`).

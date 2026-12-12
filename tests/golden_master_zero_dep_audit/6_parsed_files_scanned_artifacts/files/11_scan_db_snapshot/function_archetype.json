@@ -24970,7 +24970,7 @@
         "TestParsePortSpecEmptyContainerPort@749": "I/O & Config Routines",
         "TestParsePortSpecFull@782": "I/O & Config Routines",
         "TestParsePortSpecs@634": "I/O & Config Routines",
-        "TestParsePortSpecsWithRange@905": "I/O & Config Routines",
+        "TestParsePortSpecsWithRange@905": "Compute Cores",
         "TestPartPortSpecIPV6@813": "I/O & Config Routines",
         "TestPrependEnvOnCmd@418": "State Mutators",
         "TestRunIgnoresHealthcheck@516": "Callbacks & Closures",
@@ -25134,7 +25134,7 @@
       },
       "dockerfile/moby/builder/dockerfile/utils_test.go": {
         "createTestSymlink@22": "Defensive Guards",
-        "createTestTempFile@11": "Type Conversions"
+        "createTestTempFile@11": "Defensive Guards"
       }
     },
     "dockerfile/moby/builder/remotecontext": {
@@ -25200,7 +25200,7 @@
       "dockerfile/moby/builder/remotecontext/remote_test.go": {
         "TestDownloadRemote@174": "State Mutators",
         "TestGetWithStatusError@196": "Compute Cores",
-        "TestInspectEmptyResponse@51": "I/O & Config Routines",
+        "TestInspectEmptyResponse@51": "Defensive Guards",
         "TestInspectResponseBinary@70": "Defensive Guards",
         "TestInspectResponseEmptyContentType@135": "Defensive Guards",
         "TestInspectResponseTextSimple@115": "Defensive Guards",
@@ -25212,13 +25212,13 @@
       "dockerfile/moby/builder/remotecontext/tarsum_test.go": {
         "TestCloseRootDirectory@28": "Defensive Guards",
         "TestHashFile@41": "I/O & Config Routines",
-        "TestHashSubdir@64": "I/O & Config Routines",
+        "TestHashSubdir@64": "Defensive Guards",
         "TestMain@21": "Parameter Forwarders",
         "TestRemoveDirectory@98": "Defensive Guards",
         "makeTestArchiveContext@130": "Defensive Guards"
       },
       "dockerfile/moby/builder/remotecontext/utils_test.go": {
-        "createTestTempFile@11": "Type Conversions"
+        "createTestTempFile@11": "Defensive Guards"
       }
     },
     "dockerfile/moby/builder/remotecontext/git": {
@@ -47639,7 +47639,7 @@
       "r/dplyr_package/bind-rows.R": {
         "bind_rows@30": "Many-Argument Workhorses",
         "dataframe_ish@92": "Compute Cores",
-        "is_flattenable@34": "Compute Cores"
+        "is_flattenable@34": "Parameter Forwarders"
       },
       "r/dplyr_package/by.R": {
         "check_by@94": "Many-Argument Workhorses",
@@ -47936,6 +47936,7 @@
         "global_entrace@55": "Compute Cores",
         "global_entrace_fallback@71": "Compute Cores",
         "has_recover@224": "I/O & Config Routines",
+        "hnd_entrace@91": "Parameter Forwarders",
         "max_entracing@220": "Interface Declarations",
         "signal_context_info@281": "Compute Cores",
         "sys_body@338": "Parameter Forwarders"

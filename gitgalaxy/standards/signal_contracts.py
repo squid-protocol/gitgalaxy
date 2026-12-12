@@ -163,6 +163,9 @@ class SignalContract:
     doc: str | None = None  # repo-relative path to docs/<signal>_rule_contract.md
     issue: int | None = None  # the gitgalaxy issue that asked for the contract
     planted: bool = False  # keyword-rosetta SPEC plants a known count of it
+    # Owner rulings on edge cases the sentence leaves to judgment, each "YYYY-MM-DD: ruling". They read the sentence;
+    # they never widen or narrow it. Rendered in docs/signal_contracts.md and echoed in how_to_add_a_language.md.
+    rulings: tuple[str, ...] = ()
 
     @property
     def unit(self) -> str:
@@ -288,6 +291,9 @@ _ROWS = [
         doc="docs/io_rule_contract.md",
         issue=2841,
         planted=True,
+        rulings=(
+            "2026-12-11 (#8863): closing a file, socket or connection is not io -- it moves no data; it is cleanup's hit.",
+        ),
     ),
     _c(
         "api",
@@ -346,6 +352,14 @@ _ROWS = [
         status="declared",
         doc="docs/resource_family_contracts.md",
         issue=8862,
+        rulings=(
+            (
+                "2026-12-11 (#8863): waiting on other work with no time limit (Go wg.Wait(), a thread join, await) is concurrency, "
+                "not thread_sleeps."
+            ),
+            "2026-12-11 (#8863): a timer call (setTimeout, setInterval) is both concurrency and thread_sleeps -- a deliberate dual.",
+            "2026-12-11 (#8863): a debounce or throttle wrapper is not a site on the line that wraps; the delay happens later.",
+        ),
     ),
     _c(
         "ui_framework",
@@ -579,6 +593,13 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            (
+                "2026-12-11 (#8863): a test framework's fatal call that stops the running test (Go t.Fatal, t.Fatalf, t.FailNow, "
+                "b.Fatal) is a fatal-error call and a site; a check that stops only when it fails is not (the 2026-11-24 "
+                "ruling on checks stands)."
+            ),
+        ),
     ),
     _c(
         "thread_sleeps",
@@ -588,6 +609,17 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            (
+                "2026-12-11 (#8863): waiting on other work with no time limit (Go wg.Wait(), a thread join, await) is concurrency, "
+                "not a sleep: every example the sentence names is timed."
+            ),
+            "2026-12-11 (#8863): a timer call (setTimeout, setInterval) is both thread_sleeps and concurrency -- a deliberate dual.",
+            (
+                "2026-12-11 (#8863): a debounce or throttle wrapper is not a site on the line that wraps; the delay is not at its "
+                "invocation."
+            ),
+        ),
     ),
     _c(
         "bitwise_ops",
@@ -625,6 +657,7 @@ _ROWS = [
         doc="docs/cleanup_rule_contract.md",
         issue=2888,
         planted=True,
+        rulings=("2026-12-11 (#8863): closing a file, socket or connection is cleanup, never io.",),
     ),
     _c(
         "encapsulation",

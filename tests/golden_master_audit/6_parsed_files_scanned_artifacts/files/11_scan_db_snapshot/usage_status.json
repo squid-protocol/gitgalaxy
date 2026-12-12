@@ -47936,6 +47936,7 @@
         "global_entrace@55": 1,
         "global_entrace_fallback@71": 0,
         "has_recover@224": 0,
+        "hnd_entrace@91": 0,
         "max_entracing@220": 0,
         "signal_context_info@281": 0,
         "sys_body@338": 0

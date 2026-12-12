@@ -937,6 +937,44 @@ _CLASS_START_NAMED_EXTRACTION_LANGS = frozenset(
     }
 )
 
+# #10705: R binary operators that continue an expression onto the next line.
+_R_CONTINUES = re.compile(r"(?:[-+*/^,|&=<>~!:$@]|%[^%\n]*%)[ \t]*$")
+
+
+def _r_function_span(code: str, paren_idx: int, detector: Any, header_start: int) -> tuple[int, int] | None:
+    """End of an R function whose header's `(` sits at `paren_idx`, and where its parameter list ends.
+
+    A `{` after the parameters opens the body; otherwise the body is a single expression: it runs to the end of
+    its line, past any open bracket and any trailing binary operator. A brace-less `name = function(x) x` is
+    None: `=` also names a call argument (`list(col = function() 1)`), which is not a definition.
+    """
+    params_end = detector._find_balanced_end(code, paren_idx, "(", ")")
+    n = len(code)
+    pos = params_end
+    while pos < n and code[pos] in " \t\r\n":
+        pos += 1
+    if pos < n and code[pos] == "{":
+        return detector._find_balanced_end(code, pos, "{", "}"), params_end
+    if "<-" not in code[header_start:paren_idx]:
+        return None
+    depth = 0
+    limit = min(n, params_end + 4000)
+    while pos < limit:
+        ch = code[pos]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            if depth == 0:
+                break
+            depth -= 1
+        elif ch == "\n" and depth == 0:
+            line_start = code.rfind("\n", 0, pos) + 1
+            if not _R_CONTINUES.search(code[max(line_start, params_end) : pos]):
+                break
+        pos += 1
+    return pos, params_end
+
+
 _CLASS_START_REQUIRES_BODY_ANCHOR = frozenset({"c", "cpp"})
 
 # #2440: Lua long-bracket literals -- `[[ ... ]]` / `[=[ ... ]=]` strings and
@@ -1580,7 +1618,12 @@ def _message_receiver(chain: str | None) -> str:
     return re.sub(r"\s*(?:\.|->)\s*", ".", chain) if chain else "<expr>"
 
 
+_ERLANG_SEPARATORS = (":",)  # #10701: `lib:help(`
+
+
 def _qualifier_separators(lang_id: str) -> tuple[str, ...]:
+    if lang_id == "erlang":
+        return _ERLANG_SEPARATORS
     if lang_id in _DOT_ONLY_QUALIFIER_LANGS:
         return _QUALIFIER_SEPARATORS_DOT_ONLY
     return _QUALIFIER_SEPARATORS_NO_ARROW if lang_id in _LAMBDA_ARROW_LANGS else _QUALIFIER_SEPARATORS
@@ -12277,6 +12320,12 @@ class StructuralExtractor:
                     if brace_idx == -1:
                         continue
                 end_idx = self._find_balanced_end(safe_code, brace_idx, opener, closer)
+            elif lang_id == "r":
+                # #10705: `f <- function(x) x` has no brace: the body is one expression to the end of its line.
+                r_span = _r_function_span(safe_code, match.end() - 1, self, match.start())
+                if r_span is None:
+                    continue
+                end_idx, args_sig_end = r_span
             else:
                 brace_idx = safe_code.find(opener, start_idx, search_limit)
                 if brace_idx == -1:
@@ -13547,6 +13596,23 @@ class StructuralExtractor:
         for k, last in endless.items():
             if net_changes[k] <= 0:
                 define_lines.update(range(k, last + 1))
+
+        # #10703: a one-line definition (`f(x) = g(x)`) is recovered as its own unit below: its lines are the unit's,
+        # not `__global_context__`'s (the module would otherwise call what the definition calls).
+        if config.get("oneline_opener"):
+            oneline_head = re.compile(config["oneline_opener"], flags)
+            skip_to = 0
+            for k in range(len(safe_lines)):
+                if net_changes[k] > 0 or k < skip_to:
+                    continue
+                head_text = safe_lines[k]
+                if head_text.count("(") > head_text.count(")"):
+                    head_text = "".join(safe_lines[k : k + 40])
+                om = oneline_head.match(head_text)
+                if om:
+                    last = k + head_text.count("\n", 0, om.end())
+                    define_lines.update(range(k, last + 1))
+                    skip_to = last + 1
 
         block_join_sep = "" if lang_key == "matlab" else "\n"
         matlab_func_top = re.compile(r"^[ \t]*function\b") if lang_key == "matlab" else None

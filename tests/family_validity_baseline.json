@@ -6358,7 +6358,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "on",
+    "keyword": "addEventListener",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -24129,7 +24129,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "on",
+    "keyword": "addEventListener",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

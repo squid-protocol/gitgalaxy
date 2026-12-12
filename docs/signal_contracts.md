@@ -170,6 +170,25 @@ written.** Corollaries every audited contract has needed so far:
 | `lit_headers` | literate | `declaration` | declared |  | An ATX heading line -- one to six `#` at the margin followed by a space -- one hit per heading | [domain_sensor_contracts.md](../docs/domain_sensor_contracts.md) #2897 |
 | `lit_links` | literate | `site` | declared |  | An inline link or image target `[text](target)` -- one hit per link | [domain_sensor_contracts.md](../docs/domain_sensor_contracts.md) #2897 |
 
+## Owner rulings on edge cases
+
+Each ruling reads its row's sentence on a case the sentence leaves to judgment; none widens or narrows it. A rule that counts against a ruling is a rule bug, filed like any other contradiction.
+
+- `cleanup`:
+  - 2026-12-11 (#8863): closing a file, socket or connection is cleanup, never io.
+- `concurrency`:
+  - 2026-12-11 (#8863): waiting on other work with no time limit (Go wg.Wait(), a thread join, await) is concurrency, not thread_sleeps.
+  - 2026-12-11 (#8863): a timer call (setTimeout, setInterval) is both concurrency and thread_sleeps -- a deliberate dual.
+  - 2026-12-11 (#8863): a debounce or throttle wrapper is not a site on the line that wraps; the delay happens later.
+- `io`:
+  - 2026-12-11 (#8863): closing a file, socket or connection is not io -- it moves no data; it is cleanup's hit.
+- `panics_and_aborts`:
+  - 2026-12-11 (#8863): a test framework's fatal call that stops the running test (Go t.Fatal, t.Fatalf, t.FailNow, b.Fatal) is a fatal-error call and a site; a check that stops only when it fails is not (the 2026-11-24 ruling on checks stands).
+- `thread_sleeps`:
+  - 2026-12-11 (#8863): waiting on other work with no time limit (Go wg.Wait(), a thread join, await) is concurrency, not a sleep: every example the sentence names is timed.
+  - 2026-12-11 (#8863): a timer call (setTimeout, setInterval) is both thread_sleeps and concurrency -- a deliberate dual.
+  - 2026-12-11 (#8863): a debounce or throttle wrapper is not a site on the line that wraps; the delay is not at its invocation.
+
 ## Score contracts (the formulas over these units)
 
 1 stated, 0 draft -- contract roadmap Phase 4 (#2812). A **stated** score contract pins what the 0-100 number MEANS as one language-independent sentence over the units above; its equation, decisions and acceptance table live in the doc, and `tests/tools/audit_score_inputs.py <metric>` keeps it honest (every recorded score reproduced from its recorded inputs). The method is the `score-contract-audit` skill; #2908 is the worked precedent the remaining formulas copy.

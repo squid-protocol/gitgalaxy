@@ -1860,6 +1860,18 @@
    "reason": "Goback's super(null, null, false, false) only turns off the stack trace and message; the exception is caught by type"
   },
   {
+   "id": "dea28ba180",
+   "op": "CON",
+   "line": 409,
+   "before": "protected int paragraphCount() { return 6; }",
+   "after": "protected int paragraphCount() { return 7; }",
+   "verdict": "equivalent",
+   "reason": "ABNDPROC: `next == 6` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 5 is reached only as a PERFORM's thru, which returns before the count is read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "4177b8f86f",
    "op": "CON",
    "line": 437,

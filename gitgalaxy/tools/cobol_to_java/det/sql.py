@@ -134,6 +134,7 @@ _PREPARE = re.compile(r"PREPARE\s+([A-Z0-9_-]+)\s+FROM\s+'((?:[^']|'')*)'", re.I
 _EXECUTE = re.compile(r"EXECUTE\s+([A-Z0-9_-]+)(?:\s+USING\s+(.+))?", re.I)
 _IMMEDIATE_INSERT = re.compile(r"INSERT\s+INTO\s.*\bVALUES\b.*", re.I | re.S)
 _QUOTED = re.compile(r"'(?:[^']|'')*'")
+_EXEC_SQL = re.compile(r"\bEXEC\s+SQL\b(.*?)\bEND-EXEC\b", re.I | re.S)
 # #4269: a scroll cursor's FETCH (IBM Db2 for z/OS SQL Reference, FETCH): [INSENSITIVE | SENSITIVE] [orientation] [FROM]
 # cursor INTO ...; NEXT is what a plain FETCH means. ABSOLUTE / RELATIVE take an integer constant or a host variable.
 _FETCH = re.compile(
@@ -188,6 +189,7 @@ class Sql:
         self.program = program.upper()
         self.methods = repositories(java_root)
         self.repos: dict[str, str] = {}  # repository class -> its field
+        self.source = source  # the program's expanded text (#10921: the contract's host variables are read from it)
         # #4269: the cursors declared WITH HOLD (the program's text, its copybooks included): a COMMIT keeps them open
         self.hold = {m.group(1).upper() for m in _HOLD.finditer(source)}
         # #4269: the cursors declared SCROLL -> (sensitive, WITH HOLD); a FETCH orientation is for these only
@@ -261,6 +263,42 @@ class Sql:
                 out += self._elementary(k)
         return out
 
+    def host_layouts(self) -> list[dict]:
+        """#10921: every host variable an EXEC SQL statement of the program names (its copybooks', SQL INCLUDEs' and
+        cursor declarations' included), with the width the statement moves. One that cannot be resolved is listed
+        with the reason, never dropped."""
+        found: dict[str, dict] = {}
+        for block in _EXEC_SQL.finditer(self.source):
+            for m in _HOST.finditer(_QUOTED.sub("''", block.group(1))):
+                name = _norm(m.group(1)).upper()
+                entry = found.setdefault(name, {"name": name, "indicators": []})
+                if m.group(2) and m.group(2).upper() not in entry["indicators"]:
+                    entry["indicators"].append(m.group(2).upper())
+        for name, entry in found.items():
+            try:
+                entry.update(self._layout(self._item(self._ref(name))))
+            except Exception as e:  # missing, ambiguous or unmodelled: the reason, so the variable is not lost
+                entry["unresolved"] = str(e)
+        return [found[name] for name in sorted(found)]
+
+    def _layout(self, it: L.Item) -> dict:
+        """One host variable's declaration: a VARCHAR pair, a host structure's members, or an elementary item."""
+        out: dict = {"occurs": it.occurs, "bytes": it.size}  # (bytes: one occurrence)
+        if self._varchar(it):
+            return {**out, "category": "VARCHAR", "text_bytes": it.children[1].size}
+        if it.pic is None and it.children:
+            members = [{"name": k.name, **self._layout(k)} for k in it.children if k.name != "FILLER"]
+            return {**out, "category": "GROUP", "members": members}
+        return {
+            **out,
+            "category": it.category,
+            "pic": it.pic,
+            "usage": it.usage,
+            "digits": it.digits,
+            "scale": it.scale,
+            "signed": it.signed,
+        }
+
     def _field(self, it: L.Item) -> str:
         return self.g.field_expr(E.Ref(it.name, qualifiers=[it.parent.name] if it.parent else []))
 
@@ -328,6 +366,7 @@ class Sql:
         finally:
             self.g.sql_handoff = False
         out = self._command(text, line, ind)
+        self.statement_lines = len(out)  # #10906: what follows tests the outcome
         if out and getattr(self.g.cics, "handle_abend", False):
             # #6271 (X73): a scenario's planned Db2 abend (AD2Z) at this statement went to this program's HANDLE ABEND
             # exit, or unwound past this level; checked before the WHENEVER tests, as the stub's GGCSQLAB is

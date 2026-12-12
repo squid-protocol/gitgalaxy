@@ -1833,14 +1833,92 @@
       ]
     },
     "erlang/cowboy_http_server": {
+      "erlang/cowboy_http_server/cowboy.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_quicer.erl",
+        "fcall:erlang/ranch_socket_pool/ranch.erl"
+      ],
       "erlang/cowboy_http_server/cowboy_clear.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch.erl",
         "import:erlang/ranch_socket_pool/ranch_protocol.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_compress_h.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_http3.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_req.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_decompress_h.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_http3.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_req.erl"
       ],
       "erlang/cowboy_http_server/cowboy_handler.erl": [
         "import:erlang/cowboy_http_server/cowboy_middleware.erl"
       ],
+      "erlang/cowboy_http_server/cowboy_http3.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_children.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_quicer.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_req.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_loop.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_children.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_metrics_h.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_http3.erl",
+        "fcall:erlang/ranch_socket_pool/ranch.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_req.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_clock.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl"
+      ],
       "erlang/cowboy_http_server/cowboy_router.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_req.erl",
         "import:erlang/cowboy_http_server/cowboy_middleware.erl"
+      ]
+    },
+    "erlang/ranch_socket_pool": {
+      "erlang/ranch_socket_pool/ranch.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_children.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_loop.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_conns_sup.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch_acceptors_sup.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_conns_sup.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_app.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_embedded_sup.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_listener_sup.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_proxy_header.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_router.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_crc32c.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_server.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_loop.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_router.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_conns_sup.erl"
       ]
     },
     "fortran/wrf": {
@@ -2694,6 +2772,184 @@
       "jcl/zopeneditor-sample/RUNPSAM1.jcl": [
         "exec:pli/zopeneditor_sample/PSAM1.pli",
         "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ]
+    },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/abstractdataframe_io.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_show.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": [
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": [
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_unique.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_fastaggregates.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl",
+        "fcall:julia/dataframes_jl/other_index.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_show.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_sort.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_subset.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_unique.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_utils.jl"
+      ],
+      "julia/dataframes_jl/dataframe_dataframe.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl",
+        "fcall:julia/dataframes_jl/other_index.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/dataframe_insertion.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframerow_dataframerow.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/other_index.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl",
+        "fcall:julia/dataframes_jl/other_names.jl"
+      ],
+      "julia/dataframes_jl/dataframerow_show.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_io.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_show.jl",
+        "fcall:julia/dataframes_jl/dataframerow_dataframerow.jl"
+      ],
+      "julia/dataframes_jl/deprecated.jl": [
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/other_index.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_callprocessing.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl",
+        "fcall:julia/dataframes_jl/other_index.jl",
+        "fcall:julia/dataframes_jl/other_names.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_utils.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl",
+        "fcall:julia/dataframes_jl/other_names.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_show.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_io.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_show.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_callprocessing.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_complextransforms.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_fastaggregates.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_utils.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl"
+      ],
+      "julia/dataframes_jl/join_core.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl"
+      ],
+      "julia/dataframes_jl/join_inplace.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/join_core.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/other_broadcasting.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_unique.jl",
+        "fcall:julia/dataframes_jl/other_index.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/other_index.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_unique.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl"
+      ],
+      "julia/dataframes_jl/other_metadata.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/other_index.jl"
+      ],
+      "julia/dataframes_jl/other_precompile.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_subset.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_unique.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl",
+        "fcall:julia/dataframes_jl/join_inplace.jl"
       ]
     },
     "kotlin/retrofit_kotlin": {
@@ -4836,6 +5092,131 @@
     "python/wtfpython": {
       "python/wtfpython/README.md": [
         "import:python/wtfpython/mixed_tabs_and_spaces.py"
+      ]
+    },
+    "r/dplyr_package": {
+      "r/dplyr_package/across.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/deparse.R"
+      ],
+      "r/dplyr_package/arrange.R": [
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/dplyr_package/bind-cols.R": [
+        "fcall:r/rlang_package/attr.R"
+      ],
+      "r/dplyr_package/bind-rows.R": [
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/dplyr_package/case-match.R": [
+        "fcall:r/dplyr_package/case-when.R"
+      ],
+      "r/dplyr_package/case-when.R": [
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/deparse.R"
+      ],
+      "r/dplyr_package/coalesce.R": [
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/dplyr_package/colwise-arrange.R": [
+        "fcall:r/dplyr_package/arrange.R",
+        "fcall:r/dplyr_package/colwise-mutate.R"
+      ],
+      "r/dplyr_package/colwise-distinct.R": [
+        "fcall:r/dplyr_package/colwise-mutate.R"
+      ],
+      "r/dplyr_package/colwise-filter.R": [
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/dplyr_package/colwise-funs.R": [
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/deparse.R"
+      ],
+      "r/dplyr_package/colwise-group-by.R": [
+        "fcall:r/dplyr_package/colwise-mutate.R"
+      ],
+      "r/dplyr_package/colwise-mutate.R": [
+        "fcall:r/dplyr_package/colwise-funs.R",
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-signal.R"
+      ]
+    },
+    "r/rlang_package": {
+      "r/rlang_package/arg.R": [
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/deparse.R"
+      ],
+      "r/rlang_package/bytes.R": [
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/rlang_package/c-lib.R": [
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/rlang_package/call.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/rlang_package/cnd-abort.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-last.R",
+        "fcall:r/rlang_package/cnd-message.R",
+        "fcall:r/rlang_package/cnd-signal.R",
+        "fcall:r/rlang_package/cnd.R",
+        "fcall:r/rlang_package/deparse.R"
+      ],
+      "r/rlang_package/cnd-entrace.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd-handlers.R",
+        "fcall:r/rlang_package/cnd-last.R",
+        "fcall:r/rlang_package/cnd-signal.R",
+        "fcall:r/rlang_package/cnd.R"
+      ],
+      "r/rlang_package/cnd-handlers.R": [
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd-entrace.R",
+        "fcall:r/rlang_package/cnd.R"
+      ],
+      "r/rlang_package/cnd-last.R": [
+        "fcall:r/rlang_package/cnd.R"
+      ],
+      "r/rlang_package/cnd-message.R": [
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd.R"
+      ],
+      "r/rlang_package/cnd-signal.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/c-lib.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd.R"
+      ],
+      "r/rlang_package/cnd.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd-message.R",
+        "fcall:r/rlang_package/cnd-signal.R"
+      ],
+      "r/rlang_package/deparse.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd-signal.R"
       ]
     },
     "ruby/homebrew_ruby": {

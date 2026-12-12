@@ -92,6 +92,52 @@
         }
       ],
       "why": "survivor attack (#7955): RECEIVE MAP answers INVREQ as planned"
+    },
+    {
+      "name": "show-map-invreq",
+      "commarea": null,
+      "terminal": "HC51 A",
+      "faults": [
+        {
+          "cmd": "SEND-MAP",
+          "map": "HCM1",
+          "resp": "INVREQ",
+          "resp2": 200
+        }
+      ],
+      "why": "SEND MAP has no RESP, so INVREQ RESP2 200 abends with no RETURN TRANSID"
+    },
+    {
+      "name": "send-text-invreq",
+      "commarea": null,
+      "terminal": "HC51 Z",
+      "faults": [
+        {
+          "cmd": "SEND-TEXT",
+          "resp": "INVREQ",
+          "resp2": 200
+        }
+      ],
+      "why": "the closing SEND TEXT has no RESP, so INVREQ RESP2 200 abends"
+    },
+    {
+      "name": "readq-short-second",
+      "commarea": null,
+      "terminal": "HC51 Q",
+      "ts": {
+        "HCQ": [
+          "SEEDED-ITEM1",
+          "xy"
+        ]
+      },
+      "why": "HCQ already holds a full item and a 2-byte one: the second READQ leaves the rest of WS-SMALL as MOVE SPACES set it"
+    },
+    {
+      "name": "recv-eoc-lutype2",
+      "commarea": null,
+      "terminal": "HC51 F",
+      "device": "LUTYPE2",
+      "why": "LUTYPE2 RECEIVE raises EOC, ignored by default: the program goes on to the F branch"
     }
   ]
 }

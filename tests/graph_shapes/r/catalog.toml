@@ -8,10 +8,8 @@ id = "IMP-R-001"
 kind = "import"
 title = "source a file in the same directory"
 shape = "import:source"
-status = "gap"
-issue = 10705
+status = "supported"
 expect = ["app.R -> util.R"]
-observed = []
 [case.files]
 "app.R" = '''
 source("util.R")
@@ -25,10 +23,8 @@ id = "IMP-R-002"
 kind = "import"
 title = "source a file in a subdirectory"
 shape = "import:source"
-status = "gap"
-issue = 10705
+status = "supported"
 expect = ["src/app.R -> src/lib/util.R"]
-observed = []
 [case.files]
 "src/app.R" = '''
 source("lib/util.R")
@@ -180,10 +176,8 @@ id = "CALL-R-001"
 kind = "call"
 title = "call a function of the same file"
 shape = "call:name"
-status = "gap"
-issue = 10705
+status = "supported"
 expect = ["app.R:main -> app.R:helper"]
-observed = []
 [case.files]
 "app.R" = '''
 helper <- function(x) x
@@ -195,10 +189,8 @@ id = "CALL-R-002"
 kind = "call"
 title = "call a function of a sourced file"
 shape = "call:name"
-status = "gap"
-issue = 10705
+status = "supported"
 expect = ["app.R:main -> util.R:helper"]
-observed = []
 [case.files]
 "app.R" = '''
 source("util.R")
@@ -265,4 +257,41 @@ expect = []
 helper <- function(x) x
 helpers <- 1
 z <- helpers
+'''
+
+[[case]]
+id = "CALL-R-006"
+kind = "call"
+title = "call a function of the same file from a braced body"
+shape = "call:name"
+status = "supported"
+expect = ["app.R:main -> app.R:helper"]
+[case.files]
+"app.R" = '''
+helper <- function(x) {
+  x + 1
+}
+main <- function() {
+  y <- helper(1)
+  y
+}
+'''
+
+[[case]]
+id = "CALL-R-007"
+kind = "call"
+title = "call a function of a sourced file across a multi-line one-expression body"
+shape = "call:name+multiline+piped"
+status = "supported"
+expect = ["app.R:main -> util.R:helper"]
+[case.files]
+"app.R" = '''
+source("util.R")
+main <- function(a) a |>
+  helper(
+    1
+  )
+'''
+"util.R" = '''
+helper <- function(x, y) x
 '''

@@ -7,7 +7,7 @@ Big steps, spot-checked on small samples, fully proved at milestones, harvested 
 results so far: `docs/java_like/README.md`; plan: epic #10900.
 
 ## The switch
-`det/program.py` `proto(name)` reads `GITGALAXY_DET_PROTO` (comma list, e.g. `variants,jumps`). Gate every
+`det/program.py` `proto(name)` reads `GITGALAXY_DET_PROTO` (comma list, e.g. `variants,ports`; `jumps` was promoted to the structured default in #10901 and needs no switch). Gate every
 prototype rule on it so the default output does not move until the stage is promoted. `det_port.py`'s translation
 cache key includes the variable, so switching it never reuses a stale port.
 

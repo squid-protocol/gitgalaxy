@@ -1386,6 +1386,18 @@
    ]
   },
   {
+   "id": "d6c081cff7",
+   "op": "CON",
+   "line": 326,
+   "before": "protected int paragraphCount() { return 14; }",
+   "after": "protected int paragraphCount() { return 15; }",
+   "verdict": "equivalent",
+   "reason": "ZECSNC: `next == 14` never reaches `next >= paragraphCount()`: no paragraph can end with `return 14;`, and every GO TO target is below 14 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "eef761ada3",
    "op": "DEL",
    "line": 326,

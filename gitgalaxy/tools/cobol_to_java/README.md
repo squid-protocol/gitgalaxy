@@ -14,6 +14,9 @@ for byte, in ASCII on Linux, with the COBOL compiled by GnuCOBOL. A statement th
 a named `Hole` or a refusal that cites the IBM manual. Every port ships with its evidence record, and a person
 approves every port.
 
+<p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/main/docs/media/translation-flow.gif"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/main/docs/media/translation-flow.gif" alt="Animation of one real run of the CICS to Java pipeline on the CardDemo estate: its kinds of file funnel into the GitGalaxy scan, then verified facts, the Spring Boot project and the Java runtime feed the deterministic Java, which keeps the COBOL as comments, a model rewrites one program into plain Java, and three loops turn: the equivalence harness with its evidence ladder, the rewrite loop and the mutation loop, with the run's real clock along the bottom"></a></p>
+<sub><strong>One estate, one real run.</strong> Every count comes from that run, and the bar is its real clock. The model rewrite is a recorded run from the levels-of-help experiment, and the mutation loop is shown off the clock, because its length is set by how many mutants you sample. How it is made: <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/media/README.md#one-estate-cics-to-java">docs/media</a>.</sub>
+
 [![CICS to Java: where we stand](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/language_status/progress.svg)](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/progress.md)
 
 **Current numbers** (the evidence ladder, the CICS commands modeled, the mutation kill rate, the crucibles and the
@@ -333,6 +336,7 @@ The state of each part of an estate is counted from the code in the "Capability 
 | [`java_target.py`](java_target.py) | The target config (below) |
 | `cics_task_*.py` ([`areas`](cics_task_areas.py), [`association`](cics_task_association.py), [`conditions`](cics_task_conditions.py), [`containers`](cics_task_containers.py), [`counters`](cics_task_counters.py), [`faults`](cics_task_faults.py), [`filecontrol`](cics_task_filecontrol.py), [`storage`](cics_task_storage.py), [`taskcontrol`](cics_task_taskcontrol.py), [`tdqueues`](cics_task_tdqueues.py), [`terminal`](cics_task_terminal.py), [`time`](cics_task_time.py), [`tsqueues`](cics_task_tsqueues.py), [`uctranst`](cics_task_uctranst.py), [`urimap`](cics_task_urimap.py), [`web`](cics_task_web.py)) | The `CicsTask` runtime the transaction forge emits, one command family per module (split out by #5274) |
 | [`cobol_to_java_names.py`](cobol_to_java_names.py) | One clean-room key to Java name mapping, so every forge names a program the same way |
+| [`shared_domain.py`](shared_domain.py) | The estate's shared domain package plan and naming glossary, seeded from copybooks (#10923): which programs share which record groups, the fields and 88-level enums of each, one Java name per COBOL name. `python -m gitgalaxy.tools.cobol_to_java.shared_domain ESTATE --out DIR`; an earlier `--glossary` keeps its reviewed names. `prompt_section` renders one case's share of the plan for its cleanup prompt (`tests/tools/java_cleanup.py brief`). Changes no translation |
 | [`cobol_to_java_agent_forge.py`](cobol_to_java_agent_forge.py) | Packages isolated COBOL logic slices into JSON task tickets for an LLM porter |
 | [`batch_test_harness.py`](batch_test_harness.py) | `batch-test-harness`: runs extraction, scaffolding and Maven compilation across many repositories |
 

@@ -357,13 +357,14 @@ def exit_gotos(proc: S.Procedure, ranges: list[tuple[int, int]]) -> set[tuple[in
             if s.kind != "GOTO":
                 continue
             t = s.data.get("targets") or []
-            if s.data.get("depending") is not None or len(t) != 1 or t[0] not in index:
+            if s.data.get("depending") is None and len(t) != 1:
                 continue
-            j = index[t[0]]
-            if j <= i or not all(_empty_para(proc.paragraphs[k]) for k in range(i + 1, j)):
-                continue
-            if all(b >= j for a, b in ranges if a <= i <= b):
-                out.add((i, j))
+            for name in t:  # a GO TO DEPENDING returns per target the same way (#10904)
+                j = index.get(name, -1)
+                if j <= i or not all(_empty_para(proc.paragraphs[k]) for k in range(i + 1, j)):
+                    continue
+                if all(b >= j for a, b in ranges if a <= i <= b):
+                    out.add((i, j))
     return out
 
 
@@ -405,6 +406,17 @@ _TASK_ENDS = re.compile(r"(?is)^\s*EXEC\s+CICS\s+(RETURN|XCTL|ABEND)\b")
 _NO_RAISE = re.compile(r"(?is)\b(RESP|NOHANDLE)\b")  # a RETURN / XCTL that fails goes on (cics_program: rr[0] != 0)
 
 
+def _next_names(proc: S.Procedure, k: int) -> set[str]:
+    """The names a GO TO from paragraph k reaches by falling through (the next paragraph, past empty ones): such a GO TO is a
+    return in the structured style, so it is not itself an end of the path -- the path goes on into that paragraph (#10904)."""
+    out: set[str] = set()
+    for q in proc.paragraphs[k + 1 :]:
+        out.add(q.name)
+        if q.body:
+            break
+    return out
+
+
 def ending_paths(proc: S.Procedure, ranges: list[tuple[int, int]], consts: dict[str, str]) -> dict[int, int]:
     """jumps (the structured default): each paragraph whose fall-through surely ends the task or program, with the last paragraph it
     runs -- the path passes no PERFORM range's end (control could go back to a PERFORMer), and a GO TO into another
@@ -418,7 +430,7 @@ def ending_paths(proc: S.Procedure, ranges: list[tuple[int, int]], consts: dict[
         new: dict[int, int] = {}
         for j in range(n):
             k = j
-            while k < n and not _ends(proc.paragraphs[k].body, names, consts):
+            while k < n and not _ends(proc.paragraphs[k].body, names - _next_names(proc, k), consts):
                 k = n if k in ends else k + 1
             if k < n:
                 new[j] = k
@@ -434,11 +446,12 @@ def ending_gotos(proc: S.Procedure, paths: dict[int, int], returns: set[tuple[in
     out: set[tuple[int, int]] = set()
     for i, p in enumerate(proc.paragraphs):
         for s in S.walk(p.body):
-            if s.kind != "GOTO" or s.data.get("depending") is not None or len(s.data.get("targets") or []) != 1:
+            if s.kind != "GOTO" or (s.data.get("depending") is None and len(s.data.get("targets") or []) != 1):
                 continue
-            j = index.get(s.data["targets"][0], -1)
-            if j in paths and (i, j) not in returns:
-                out.add((i, j))
+            for name in s.data.get("targets") or []:  # each target of a GO TO DEPENDING too (#10904)
+                j = index.get(name, -1)
+                if j in paths and (i, j) not in returns:
+                    out.add((i, j))
     return out
 
 
@@ -594,7 +607,7 @@ def handle_exits(proc: S.Procedure, ranges: list[tuple[int, int]], records: list
 
 
 def structurable(proc: S.Procedure, records: list | None = None) -> bool:
-    """Whether paragraphs (and SECTIONs) can be plain methods called in order: no non-terminal GO TO (nor ALTER),
+    """Whether paragraphs (and SECTIONs) can be plain methods called in order: no non-terminal GO TO (nor ALTER; a GO TO DEPENDING only when every target returns, ends the task or is terminal),
     no EXEC CICS HANDLE / SQL WHENEVER ... GO TO, no EXIT SECTION, and no cyclic PERFORM (C20 depth guard).
     Terminal GO TOs to paragraphs ending in GOBACK / STOP RUN / EXIT PROGRAM are emitted as direct tail calls.
     Also taken: GO TOs that are a return (exit_gotos) and HANDLE labels whose path ends the task
@@ -628,12 +641,14 @@ def structurable(proc: S.Procedure, records: list | None = None) -> bool:
             if s.kind == "GOTO":
                 t = s.data.get("targets") or []
                 if (
-                    s.data.get("depending") is None
-                    and len(t) == 1
-                    and (i, index.get(t[0], -1)) in returns | skips | endings | leaves
-                ):
+                    s.data.get("depending") is not None
+                ):  # #10904: a switch whose every case returns, ends the task or tail-calls
+                    if t and all((i, index.get(n, -1)) in returns | endings or n in terminal for n in t):
+                        continue
+                    return False
+                if len(t) == 1 and (i, index.get(t[0], -1)) in returns | skips | endings | leaves:
                     continue
-                if s.data.get("depending") is not None or len(t) != 1 or t[0] not in terminal:
+                if len(t) != 1 or t[0] not in terminal:
                     return False
                 continue
             if s.kind in ("EXIT", "HOLE") and re.match(r"(?i)^\s*EXIT\s+SECTION\b", s.text):

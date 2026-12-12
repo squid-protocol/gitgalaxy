@@ -95,8 +95,9 @@ fixed in #10899. The det port's own `compute_readability` keeps its narrower reg
 | ports scaffold: CICS file control + LINK behind `CicsPorts` (#10906, slice 1) | `ports` | each command is one call on a nested interface; the adapter (inner class) holds the exact command Java, a LINK stays a real `task.link`; a command that leaves its method or carries a typed-group pack token stays inline (counted as skipped). Moving rules onto the ports is the cleanup pass (#10920) |
 
 What still holds the dispatcher: no program for HANDLE AID / PUSH-POP HANDLE any more (#10960, #10903; the last HANDLE
-residue, a label whose path is a PERFORM of a paragraph that RETURNs, is taken too); ALTER, GO TO DEPENDING, recursive
-PERFORM (#10904).
+residue, a label whose path is a PERFORM of a paragraph that RETURNs, is taken too); ALTER and recursive PERFORM (#10904).
+A GO TO DEPENDING whose every target returns, ends the task or is a terminal paragraph is a structured `switch` (#10904
+slice 1); one with a target that comes back still dispatches.
 
 ## The model, and the plan (owner, 2026-12-11)
 

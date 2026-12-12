@@ -8,8 +8,8 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-11T16:28:12Z, harness `63adefc0378b2588734329c89f2136938a984f61+uncommitted` |
-| inputs digest | `851f19466d69407aaeec653e307c432d6602892ec31bd27c02ac04adb79c6df8` |
+| proof | proven at 2026-12-12T22:07:47Z, harness `286d17e3badac95385fb4600e9e862eca5d070a0` |
+| inputs digest | `674ef5db3bad4583ab87658fc0623c9876e4d3b12384680a5994fc8cede77c6a` |
 | port | 5 files `d6f6cdc59478738c` |
 | case | 2 files `9ea9d5299c0c5eaf` |
 | corpus | cics-genapp @ `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` `c5e4d52071fad96b` |
@@ -17,11 +17,11 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | options |  `294b325426022875` |
 | runtime options | `95d95b29ee402f9e` (cics 3, db2 10, le 3): cics.region.DB2CONN=YES, cics.region.LOCALCCSID=037, cics.translator.options=CICS via the compile OPTFILE, db2.bind.CURRENTDATA=NO, db2.bind.DYNAMICRULES=BIND, db2.bind.ISOLATION=CS, db2.bind.VALIDATE=BIND, db2.ccsid.EBCDIC_CCSID=285, db2.format.DATE=ISO, db2.format.DEC=15, db2.format.DECPT=., db2.format.TIME=ISO, db2.precompile.coprocessor=integrated (SQL via the program's PROCESS SQL card), le.runtime_options.ABTERMENC=ABEND, le.runtime_options.STORAGE=NONE,NONE,NONE,0K, le.runtime_options.TRAP=ON,SPIE |
 | compiler options | `be1b93eb5a2f1d6c` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=STD |
-| harness | 27 files `094e9561afde31b4` |
-| oracle | 60 files `582f7b04da936d72` |
-| generator | 161 files `e8ce7130a5fb3beb` |
-| rules |  `a493c9ce5aef1218` |
-| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:3d1d5e13c632` (matches pin: True) |
+| harness | 27 files `1c80009ea9803977` |
+| oracle | 60 files `8f6ffcb005e4234b` |
+| generator | 168 files `0df305d1b79f0d26` |
+| rules |  `4cfac4744ee44d82` |
+| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:35c99fdd14ee` (matches pin: True) |
 | written by | the det translator (no committed port) |
 
 ## Proof outputs
@@ -73,11 +73,12 @@ Assumes oracle_assumptions.md X6 for 12 task(s) (close-cursor-fails-other, motor
 
 ## Runtime rules (#4713)
 
-uses 6 rules; 4 differs, 2 matched; differs (RT-CBL-MOVE-NONDIGIT, RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER, RT-NUM-NONDIGIT-GET-SIGN); 6 uncalibrated
+uses 7 rules; 5 differs, 2 matched; differs (RT-CBL-MOVE-NONDIGIT, RT-CBL-MOVE-NONDIGIT-TO-BINARY, RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER, RT-NUM-NONDIGIT-GET-SIGN); 7 uncalibrated
 
 | rule | hits | status | calibration | title |
 |---|---:|---|---|---|
 | `RT-CBL-MOVE-NONDIGIT` | 18 | DIFFERS | uncalibrated | A zoned sender holding a non-digit MOVEd to a zoned, packed or numeric-edited receiver: the oracle's byte rules (Zoned) |
+| `RT-CBL-MOVE-NONDIGIT-TO-BINARY` | 18 | DIFFERS | uncalibrated | A zoned sender holding a non-digit MOVEd to a binary item: each byte counts as its character minus '0', accumulated in an unsigned 64-bit integer (wrapping), the receiver's digits kept under TRUNC(STD) |
 | `RT-CBL-MOVE-SAME-ZONED-SHAPE` | 6 | DIFFERS | uncalibrated | A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite |
 | `RT-NUM-BINARY-BYTE-ORDER` | 2946 | DIFFERS | uncalibrated | A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646) |
 | `RT-NUM-NONDIGIT-GET-SIGN` | 18 | DIFFERS | uncalibrated | libcob's GET_SIGN / PUT_SIGN on a signed zoned item: the sign byte read as a digit and a sign, and written back as an overpunch after a MOVE from it or an arithmetic read |

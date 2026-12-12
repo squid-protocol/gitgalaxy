@@ -91,7 +91,9 @@ fixed in #10899. The det port's own `compute_readability` keeps its narrower reg
 | ending jumps (GO TO into a path that ends the task) | `jumps` (promoted, default of `structured`, #10901) | 30/30 of the still-dispatching cases proved; 27 → 26 |
 | ports scaffold: CICS file control + LINK behind `CicsPorts` (#10906, slice 1) | `ports` | each command is one call on a nested interface; the adapter (inner class) holds the exact command Java, a LINK stays a real `task.link`; a command that leaves its method or carries a typed-group pack token stays inline (counted as skipped). Moving rules onto the ports is the cleanup pass (#10920) |
 
-What still holds the dispatcher (30 programs): HANDLE AID / PUSH-POP HANDLE (#10903); GO TO out of a nested
+What still holds the dispatcher: no program for HANDLE AID / PUSH-POP HANDLE any more (#10960, #10903; the last HANDLE
+residue, a label whose path is a PERFORM of a paragraph that RETURNs, is taken too); a `det_dispatch_reasons.py` run of
+all cases on 2026-12-11 listed 11 programs, the others being GO TO out of a nested
 PERFORM (COACTUPC, COCRDUPC, XFRFUN; #10902); ALTER, GO TO DEPENDING, recursive PERFORM (#10904).
 
 ## The model, and the plan (owner, 2026-12-11)

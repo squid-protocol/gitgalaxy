@@ -39,7 +39,7 @@ statuses are read from the catalogs at render time.
 | [java](#java) | 78,264 | 61 | 140 | 59.3% | 23.2% | 0.2% | 17.3% | 4 | 99.5% | 0.0% | 0.5% | 0.0% |
 | [javascript](#javascript) | 168,711 | 325 | 650 | 82.6% | 0.0% | 0.0% | 16.7% | 183 | 60.7% | 0.0% | 0.0% | 39.3% |
 | [jcl](#jcl) | 2,702 | 23 | 9 | 96.9% | 0.0% | 0.0% | 3.1% | 2 | 100% | 0.0% | 0.0% | 0.0% |
-| [julia](#julia) | 78 | 5 | 76 | 0.0% | 0.0% | 11.5% | 88.5% | 17 | 21.6% | 0.0% | 33.3% | 45.0% |
+| [julia](#julia) | 78 | 5 | 76 | 11.6% | 0.0% | 1.0% | 87.4% | 17 | 21.6% | 0.0% | 33.3% | 45.0% |
 | [kotlin](#kotlin) | 73,990 | 22 | 284 | 59.3% | 0.0% | 2.0% | 38.7% | 3 | 10.3% | 89.7% | 0.0% | 0.0% |
 | [lua](#lua) | 293 | 17 | 54 | 57.8% | 0.0% | 8.4% | 33.8% | 7 | 35.6% | 23.6% | 0.7% | 40.1% |
 | [matlab](#matlab) | 10,772 | 36 | 15 | 98.7% | 0.0% | 1.2% | 0.0% | 4 | 94.0% | 0.0% | 0.0% | 6.0% |
@@ -541,28 +541,23 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:name+in-lambda` | 99 | 4 | bare-name-call |
 | `call:name+in-macro` | 27,806 | 3 | bare-name-call |
 | `call:macro+multiline` | 756 | 3 | other-call-shape |
-| `call:name+multiline` | 529 | 3 | bare-name-call |
 | `call:parametrized` | 124 | 3 | other-call-shape |
 | `call:macro+multiline+qualified` | 61 | 3 | other-call-shape |
 | `call:macro+in-macro` | 12,948 | 2 | other-call-shape |
 | `call:macro+in-macro+multiline` | 1,687 | 2 | other-call-shape |
 | `call:qualified+in-macro` | 595 | 2 | receiver-qualified-call |
 | `call:expression+in-macro` | 72 | 2 | bare-name-call |
+| `call:name+splat` | 48 | 2 | bare-name-call |
+| `call:string-macro` | 26 | 2 | other-call-shape |
 
 Known gaps by uses:
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:name` | 5,230 | 5 | Known gap | CALL-JL-001, CALL-JL-002, CALL-JL-003 |
 | `call:macro` | 443 | 4 | Known gap | CALL-JL-007 |
-| `call:qualified` | 217 | 3 | Known gap | CALL-JL-004 |
-| `call:name+in-comprehension` | 176 | 2 | Known gap | CALL-JL-010 |
-| `call:name+broadcast` | 87 | 2 | Known gap | CALL-JL-005 |
 | `call:name+in-string` | 87 | 1 | Known gap | CALL-JL-009 |
-| `call:name+do-block+multiline` | 17 | 2 | Known gap | CALL-JL-006 |
 | `import:include+in-module` | 35 | 1 | Known gap | IMP-JL-005 |
 | `import:include` | 1 | 1 | Known gap | IMP-JL-001, IMP-JL-002, IMP-JL-003 |
 | `import:using+list` | 1 | 1 | Known gap | IMP-JL-011 |

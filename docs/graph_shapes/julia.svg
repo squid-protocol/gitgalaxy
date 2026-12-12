@@ -23,11 +23,12 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 76 shapes, 54,593 uses. Supported 0.0%, partly 0.0%, known gap 11.5%, untested 88.5%</text>
-<rect x="64.0" y="104.0" width="100.2" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 6,257 of 54,593 uses (11.5%), 7 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">11.5%</text>
-<rect x="166.2" y="104.0" width="787.8" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 48,336 of 54,593 uses (88.5%), 69 shapes</title></rect>
-<text class="small" x="170.2" y="116.0">88.5%</text>
+<text class="head" x="20" y="96">Calls: 76 shapes, 54,593 uses. Supported 11.6%, partly 0.0%, known gap 1.0%, untested 87.4%</text>
+<rect x="64.0" y="104.0" width="101.8" height="16.0" rx="0" fill="#0aac23"><title>Supported: 6,355 of 54,593 uses (11.6%), 7 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">11.6%</text>
+<rect x="167.8" y="104.0" width="6.7" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 530 of 54,593 uses (1.0%), 2 shapes</title></rect>
+<rect x="176.5" y="104.0" width="777.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 47,708 of 54,593 uses (87.4%), 67 shapes</title></rect>
+<text class="small" x="180.5" y="116.0">87.4%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="252.0" y2="252.0"/>
@@ -42,24 +43,24 @@
 <text class="axis" x="60" y="135.0" text-anchor="end">100,000</text>
 <rect x="64.0" y="148.7" width="9.7" height="133.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-macro: 27,806 uses in 3 repos (bare-name-call); Untested</title></rect>
 <rect x="75.7" y="158.6" width="9.7" height="123.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:macro+in-macro: 12,948 uses in 2 repos (other-call-shape); Untested</title></rect>
-<rect x="87.5" y="170.4" width="9.7" height="111.6" rx="2" fill="#f18a59"><title>call:name: 5,230 uses in 5 repos (bare-name-call); Known gap; CALL-JL-001, CALL-JL-002, CALL-JL-003</title></rect>
+<rect x="87.5" y="170.4" width="9.7" height="111.6" rx="2" fill="#0aac23"><title>call:name: 5,230 uses in 5 repos (bare-name-call); Supported; CALL-JL-001, CALL-JL-002, CALL-JL-003</title></rect>
 <rect x="99.2" y="185.2" width="9.7" height="96.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:macro+in-macro+multiline: 1,687 uses in 2 repos (other-call-shape); Untested</title></rect>
 <rect x="110.9" y="191.0" width="9.7" height="91.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-macro+multiline: 1,083 uses in 1 repos (bare-name-call); Untested</title></rect>
 <rect x="122.7" y="195.6" width="9.7" height="86.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:macro+multiline: 756 uses in 3 repos (other-call-shape); Untested</title></rect>
 <rect x="134.4" y="198.6" width="9.7" height="83.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-lambda+in-macro: 602 uses in 1 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="146.2" y="198.8" width="9.7" height="83.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-macro: 595 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="157.9" y="199.3" width="9.7" height="82.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:string-macro+in-macro: 571 uses in 1 repos (other-call-shape); Untested</title></rect>
-<rect x="169.6" y="200.3" width="9.7" height="81.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline: 529 uses in 3 repos (bare-name-call); Untested</title></rect>
+<rect x="169.6" y="200.3" width="9.7" height="81.7" rx="2" fill="#0aac23"><title>call:name+multiline: 529 uses in 3 repos (bare-name-call); Supported; CALL-JL-020</title></rect>
 <rect x="181.4" y="201.9" width="9.7" height="80.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+broadcast+in-macro: 466 uses in 1 repos (other-call-shape); Untested</title></rect>
 <rect x="193.1" y="202.6" width="9.7" height="79.4" rx="2" fill="#f18a59"><title>call:macro: 443 uses in 4 repos (other-call-shape); Known gap; CALL-JL-007</title></rect>
-<rect x="204.8" y="211.9" width="9.7" height="70.1" rx="2" fill="#f18a59"><title>call:qualified: 217 uses in 3 repos (receiver-qualified-call); Known gap; CALL-JL-004</title></rect>
+<rect x="204.8" y="211.9" width="9.7" height="70.1" rx="2" fill="#0aac23"><title>call:qualified: 217 uses in 3 repos (receiver-qualified-call); Supported; CALL-JL-004</title></rect>
 <rect x="216.6" y="214.5" width="9.7" height="67.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-comprehension+in-macro: 178 uses in 1 repos (bare-name-call); Untested</title></rect>
-<rect x="228.3" y="214.6" width="9.7" height="67.4" rx="2" fill="#f18a59"><title>call:name+in-comprehension: 176 uses in 2 repos (bare-name-call); Known gap; CALL-JL-010</title></rect>
+<rect x="228.3" y="214.6" width="9.7" height="67.4" rx="2" fill="#0aac23"><title>call:name+in-comprehension: 176 uses in 2 repos (bare-name-call); Supported; CALL-JL-010</title></rect>
 <rect x="240.1" y="219.1" width="9.7" height="62.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+do-block+in-macro+multiline: 125 uses in 1 repos (bare-name-call); Untested</title></rect>
 <rect x="251.8" y="219.2" width="9.7" height="62.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:parametrized: 124 uses in 3 repos (other-call-shape); Untested</title></rect>
 <rect x="263.5" y="220.4" width="9.7" height="61.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:parametrized+in-macro: 113 uses in 1 repos (other-call-shape); Untested</title></rect>
-<rect x="275.3" y="222.1" width="9.7" height="59.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-lambda: 99 uses in 4 repos (bare-name-call); Untested</title></rect>
-<rect x="287.0" y="223.8" width="9.7" height="58.2" rx="2" fill="#f18a59"><title>call:name+broadcast: 87 uses in 2 repos (other-call-shape); Known gap; CALL-JL-005</title></rect>
+<rect x="275.3" y="222.1" width="9.7" height="59.9" rx="2" fill="#0aac23"><title>call:name+in-lambda: 99 uses in 4 repos (bare-name-call); Supported; CALL-JL-019</title></rect>
+<rect x="287.0" y="223.8" width="9.7" height="58.2" rx="2" fill="#0aac23"><title>call:name+broadcast: 87 uses in 2 repos (other-call-shape); Supported; CALL-JL-005</title></rect>
 <rect x="298.7" y="223.8" width="9.7" height="58.2" rx="2" fill="#f18a59"><title>call:name+in-string: 87 uses in 1 repos (bare-name-call); Known gap; CALL-JL-009</title></rect>
 <rect x="310.5" y="226.3" width="9.7" height="55.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression+in-macro: 72 uses in 2 repos (bare-name-call); Untested</title></rect>
 <rect x="322.2" y="227.2" width="9.7" height="54.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression: 67 uses in 1 repos (bare-name-call); Untested</title></rect>
@@ -73,7 +74,7 @@
 <rect x="416.1" y="242.3" width="9.7" height="39.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+broadcast+in-macro+multiline: 21 uses in 1 repos (other-call-shape); Untested</title></rect>
 <rect x="427.8" y="243.6" width="9.7" height="38.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression+broadcast+in-macro: 19 uses in 1 repos (other-call-shape); Untested</title></rect>
 <rect x="439.6" y="243.6" width="9.7" height="38.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+multiline: 19 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="451.3" y="245.1" width="9.7" height="36.9" rx="2" fill="#f18a59"><title>call:name+do-block+multiline: 17 uses in 2 repos (bare-name-call); Known gap; CALL-JL-006</title></rect>
+<rect x="451.3" y="245.1" width="9.7" height="36.9" rx="2" fill="#0aac23"><title>call:name+do-block+multiline: 17 uses in 2 repos (bare-name-call); Supported; CALL-JL-006</title></rect>
 <rect x="463.1" y="246.7" width="9.7" height="35.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+broadcast+in-lambda+in-macro: 15 uses in 1 repos (other-call-shape); Untested</title></rect>
 <rect x="474.8" y="247.6" width="9.7" height="34.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-macro+multiline: 14 uses in 1 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="486.5" y="248.6" width="9.7" height="33.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression+in-lambda+in-macro: 13 uses in 1 repos (receiver-qualified-call); Untested</title></rect>

@@ -2479,6 +2479,11 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             [
                 f"import {pkg}.cics.CicsTask;",
                 f"import {pkg}.cobolrt.cics.DetCics;",
+                *(
+                    [f"import {pkg}.cobolrt.cics.CommareaBinding;"]
+                    if any("CommareaBinding.of(" in ln for ln in cics_entry)
+                    else []
+                ),
                 # #4413: a package the generated project lacks (an estate with no screens: terminal I/O only) is
                 # not imported -- javac refuses an import-on-demand of a package that does not exist
                 *(
@@ -2924,6 +2929,8 @@ def _cics_parts(gen: G.Gen, records: list, roots: dict, proc: S.Procedure,
     ca_in: list[str] = []
     if dfhca is not None:
         st = _storage_name(roots[id(dfhca)])
+        # #10910: the binding is cobolrt's CommareaBinding, one typed() for each DTO the task may carry
+        ca_in = [f"        CommareaBinding ca = CommareaBinding.of(task, {st}, CS)"]
         for cls in [x for x in dict.fromkeys([cx.gp.contract, *cx.gp.records.values()]) if x]:
             # the DTO the task may carry: the program's contract, or a record's own DTO the harness passes
             if cls != cx.gp.contract and cls not in cx.codecs:
@@ -2935,61 +2942,18 @@ def _cics_parts(gen: G.Gen, records: list, roots: dict, proc: S.Procedure,
                     continue
                 # the program's own COMMAREA cannot be carried (a POINTER under an OCCURS, register C9): the task
                 # stops by name when it gets one, rather than run as if there were no COMMAREA
-                kw = "if" if not ca_in else "} else if"
-                ca_in += [f"        {kw} (ca instanceof {cls}) {{",
-                          f"            throw new Hole({G.jstr(f'the COMMAREA {cls}: {e}')});"]  # fmt: skip
+                hole = G.jstr(f"the COMMAREA {cls}: {e}")
+                ca_in.append(f"                .typed({cls}.class, 0, (dto, area) -> {{ throw new Hole({hole}); }}, (dto, area) -> {{ }})")  # fmt: skip
                 continue
-            kw = "if" if not ca_in else "} else if"
-            ca_in += [f"        {kw} (ca instanceof {cls} x) {{", f"            in_{cls}(x, {st}, 0);",
-                      f"            caBack = () -> fill_{cls}(x, {st}, 0);",
-                      f"            calen = DetCics.eibCalen(task, {cx.gp.dto(cls).size});"]  # fmt: skip
-        if ca_in:
-            ca_in.append("        }")
-        # #4501: a COMMAREA a det caller's RETURN / XCTL passed with a LENGTH past the DTO is its bytes (DetCics
-        # .commareaOut): the first ones are DFHCOMMAREA, EIBCALEN is the whole length, and the rest are bytes this
-        # program does not define (opaque: not addressable here). #4679: they stay past the record (Storage.beyond),
-        # so a further RETURN / XCTL / LINK of DFHCOMMAREA with that LENGTH passes them on.
-        ca_in += [f"        {st}.beyond = null;",
-                  "        if (ca instanceof byte[] cb0) {",
-                  "            byte[] cb = DetCics.commareaIn(cb0, CS);",
-                  f"            DetCics.loadCommarea({st}, cb);",
-                  "            calen = DetCics.eibCalen(task, cb.length);",
-                  "        }"]  # fmt: skip
+            ca_in.append(f"                .typed({cls}.class, {cx.gp.dto(cls).size}, (dto, area) -> in_{cls}(dto, area, 0), "
+                         f"(dto, area) -> fill_{cls}(dto, area, 0))")  # fmt: skip
         # #5053: a COMMAREA of another program's DTO (a RETURN TRANSID into a program the stub types `Object`: pc-wizard's
         # PCWIZ into PCCONF) is read through its layout -- the bytes of the record, in this port's page, as the program
         # reading another program's record through its own sees them (the facades' task.returned conversion, #4449)
         if cx.gp.contract is None:  # (a stub that types its COMMAREA takes no other class: the harness passes its own)
-            ca_in += ["        if (calen == 0 && ca != null && !(ca instanceof byte[])) {",
-                      "            byte[] cb = DetCics.layoutBytes(ca);",
-                      f"            DetCics.loadCommarea({st}, cb);",
-                      "            calen = DetCics.eibCalen(task, cb.length);",
-                      "        }"]  # fmt: skip
-        # #4181 follow-up: a det caller's LINK passes its COMMAREA's bytes (by reference): they are DFHCOMMAREA, every
-        # byte -- the ones the contract DTO does not name too -- and what the program leaves there goes back to them
-        # #4679: bytes of a LINK LENGTH past the record are kept past it (Storage.beyond) and go back with the rest
-        ca_in += ["        byte[] raw = task.linkArea();",
-                  "        if (raw != null) {",
-                  f"            DetCics.loadCommarea({st}, raw);",
-                  f"            int keep = {st}.bytes.length;",
-                  "            Runnable typed = caBack;",
-                  # #7485: the bytes go to the link area BEFORE the typed fill: fill_ reads signed DISPLAY fields through
-                  # Cobol.num, which does GnuCOBOL's PUT_SIGN, so a read of a field the program never touched (spaces)
-                  # would rewrite its sign byte in the storage the caller gets back
-                  (f"            caBack = () -> {{ System.arraycopy({st}.bytes, 0, raw, 0, Math.min(raw.length, keep)); "
-                   f"if ({st}.beyond != null) {{ System.arraycopy({st}.beyond, 0, raw, keep, raw.length - keep); }} typed.run(); }};"),
-                  "        }"]  # fmt: skip
-        # #4270 (oracle_assumptions.md X23): a level-1 COMMAREA the runner says is exactly EIBCALEN bytes, shorter than
-        # the record (a scenario's `commarea_length`), is all DFHCOMMAREA holds for the task: a reference past it fails
-        # (IndexOutOfBounds, refused below as DetCics.PastFrom), as the stub's guard page stops the COBOL side there.
-        # The record's other bytes come back before the COMMAREA is written to the task's object.
-        ca_in += ["        byte[] caWhole = null;",
-                  f"        if (task.exactCommarea() && calen < {st}.bytes.length) {{",
-                  f"            caWhole = {st}.bytes;",
-                  f"            {st}.bytes = java.util.Arrays.copyOf(caWhole, calen);",
-                  "            Runnable typed = caBack;",
-                  "            byte[] whole = caWhole;",
-                  f"            caBack = () -> {{ DetCics.restoreCommarea({st}, whole); typed.run(); }};",
-                  "        }"]  # fmt: skip
+            ca_in.append("                .layouts()")
+        ca_in += ["                .bind();",
+                  "        caBack = ca::toCaller;"]  # fmt: skip
     else:
         # #4270 (GenApp's LGTESTP1-4: no DFHCOMMAREA, `IF EIBCALEN > 0 GO TO A-GAIN`): a program with no LINKAGE
         # COMMAREA still has EIBCALEN, the length of the area its task started with (the RETURN TRANSID COMMAREA it
@@ -3125,32 +3089,20 @@ def _cics_parts(gen: G.Gen, records: list, roots: dict, proc: S.Procedure,
         *aid_cases,
         "            default -> { }",
         "        }",
-        "        Object ca = task.hasCommarea() ? task.commarea(Object.class) : null;",
-        "        int calen = 0;",
+        *(
+            ["        Object ca = task.hasCommarea() ? task.commarea(Object.class) : null;", "        int calen = 0;"]
+            if dfhca is None
+            else []
+        ),
         *ca_in,
-        f"        Cobol.store({gen.eib('EIBCALEN')}, BigDecimal.valueOf(calen), false, CS);",
-        "        try {",
-        *(["            try {"] if dfhca is not None else []),
+        f"        Cobol.store({gen.eib('EIBCALEN')}, BigDecimal.valueOf({'calen' if dfhca is None else 'ca.calen()'}), false, CS);",
+        *(["        ca.run(() -> {"] if dfhca is not None else []),
+        f"        {'    ' if dfhca is not None else ''}try {{",
         f"            {'    ' if dfhca is not None else ''}{'runAll()' if gen.structured else f'perform(0, {len(proc.paragraphs) - 1})'};",
         f"        {'    ' if dfhca is not None else ''}}} catch (Goback g) {{",
         f"            {'    ' if dfhca is not None else ''}// RETURN / XCTL / an abend ended the program",
-        *(
-            [
-                "            }",
-                "        } catch (IndexOutOfBoundsException e) {",
-                "            if (caWhole == null) {",
-                "                throw e;",
-                "            }",
-                '            throw new DetCics.PastFrom("COMMAREA past EIBCALEN (" + calen + " bytes): not modelled");',
-                "        } finally {",
-                "            if (caWhole != null) {",
-                f"                DetCics.restoreCommarea({_storage_name(roots[id(dfhca)])}, caWhole);",
-                "            }",
-            ]
-            if dfhca is not None
-            else []
-        ),
-        "        }",
+        f"        {'    ' if dfhca is not None else ''}}}",
+        *(["        });"] if dfhca is not None else []),
         "        if (!task.ended()) {",
         "            caBack.run();",
         "            task.returnTransid(null, null);  // a GOBACK is a RETURN",

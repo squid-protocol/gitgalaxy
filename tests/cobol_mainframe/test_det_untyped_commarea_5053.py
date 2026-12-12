@@ -55,7 +55,8 @@ def test_a_foreign_dto_commarea_is_read_through_its_layout():
 
     rt = (Path(P.__file__).parent / "cobolrt/cics/DetCics.java").read_text(encoding="utf-8")
     assert "public static byte[] layoutBytes(Object dto)" in rt and '"toCommarea"' in rt
-    assert "DetCics.layoutBytes(ca)" in Path(P.__file__).read_text(encoding="utf-8")
+    binding = (Path(P.__file__).parent / "cobolrt/cics/CommareaBinding.java").read_text(encoding="utf-8")
+    assert "DetCics.layoutBytes(ca)" in binding and ".layouts()" in Path(P.__file__).read_text(encoding="utf-8")
 
 
 def test_the_committed_pcconf_det_port_translates_whole():

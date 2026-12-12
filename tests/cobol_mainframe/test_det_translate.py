@@ -1315,7 +1315,9 @@ def test_eoc_is_ignored_by_default_and_handled_like_any_condition():
     det_cics = (Path(C.__file__).parent / "cobolrt/cics/DetCics.java").read_text(encoding="utf-8")
     cond_body = det_cics[det_cics.index("public static int resolveCondition(") :]
     assert (
-        cond_body.index("handlers.get(cond)") < cond_body.index("ignoredByDefault(cond)") < cond_body.index("abendOnCondition")
+        cond_body.index("handlers.get(cond)")
+        < cond_body.index("ignoredByDefault(cond)")
+        < cond_body.index("abendOnCondition")
     )
     rt = det_cics + CICS_SPEC_JAVA
     assert 'case 6 -> "EOC";' in rt and 'case "EOC" -> 6;' in rt
@@ -3251,7 +3253,9 @@ def test_a_linked_programs_commarea_goes_back_to_its_caller_when_an_abend_ends_i
     body = body[: body.index("\n")]
     assert "DetCics.abended(task, caBack, Goback::new)" in body  # #8486: the level test lives in cobolrt
     cond = r.java[r.java.index("private int condition(String cond)") :]
-    assert "DetCics.resolveCondition(handlers, task, cond, PARAGRAPHS, this::abended);" in cond[: cond.index("\n    }\n")]
+    assert (
+        "DetCics.resolveCondition(handlers, task, cond, PARAGRAPHS, this::abended);" in cond[: cond.index("\n    }\n")]
+    )
     assert "throw abended();" in r.java[r.java.index("task.abend(") :]
 
 
@@ -3509,11 +3513,139 @@ def test_a_commarea_of_a_stated_length_is_all_dfhcommarea_holds(tmp_path):
     assert r.stats["holes"] == []
     run = r.java[r.java.index("public void runTask(CicsTask task)") :]
     run = " ".join(run[: run.index("\n    }\n")].split())  # (the body is indented under the TRUNC wrapper)
-    assert "if (task.exactCommarea() && calen < " in run and ".bytes = java.util.Arrays.copyOf(caWhole, calen);" in run
-    assert "caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); };" in run
-    assert "} catch (IndexOutOfBoundsException e) { if (caWhole == null) { throw e; }" in run
-    assert 'throw new DetCics.PastFrom("COMMAREA past EIBCALEN (" + calen + " bytes): not modelled");' in run
-    assert "} finally { if (caWhole != null) { DetCics.restoreCommarea(s_DFHCOMMAREA, caWhole); } }" in run
+    # #10910: the binding is cobolrt's CommareaBinding (the probe below runs it)
+    assert "CommareaBinding ca = CommareaBinding.of(task, s_DFHCOMMAREA, CS)" in run
+    assert ".bind(); caBack = ca::toCaller;" in run and "BigDecimal.valueOf(ca.calen())" in run
+    assert "ca.run(() -> { try {" in run and "caWhole" not in run
+    assert "import com.x.cobolrt.cics.CommareaBinding;" in r.java
+
+
+@pytest.mark.skipif(_javac() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+def test_commarea_binding_holds_every_shape_a_task_brings_10910(tmp_path):
+    """#10910: cobolrt's CommareaBinding over everything a task can bring: no COMMAREA; a typed DTO (the first
+    typed() that matches); bytes, longer than the record; a LINK caller's area; a COMMAREA of an exact short length
+    (X23, a reference past it refused by name, the record whole afterwards); another program's DTO, ignored or, with
+    layouts() (#5053), read through its layout."""
+    from gitgalaxy.tools.cobol_to_java.cobol_to_java_transaction_forge import CICS_SPEC_JAVA, CICS_TASK_JAVA
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    src = tmp_path / "src"
+    files = {"t/cics/CicsTask.java": CICS_TASK_JAVA.replace("__PACKAGE__", "t").replace("__ZONE__", "UTC"),
+             "t/cics/CicsSpec.java": CICS_SPEC_JAVA.replace("__PACKAGE__", "t"),
+             **{f"t/{k}": v for k, v in P.runtime_files("t", batch=False).items()}}  # fmt: skip
+    files["Main.java"] = """
+import java.nio.charset.Charset;
+import java.util.Arrays;
+import t.cics.CicsTask;
+import t.cobolrt.Storage;
+import t.cobolrt.cics.CommareaBinding;
+
+public class Main {
+    static final Charset CS = Charset.forName("ISO-8859-1");
+    public static final class Dto { public String v; Dto(String v) { this.v = v; } }
+    public static final class Other { public byte[] toCommarea() { return "OTHR".getBytes(CS); } }
+
+    static CicsTask task(Object commarea, Integer length) {
+        return new CicsTask("T001", "ENTER", commarea, length, null);
+    }
+
+    static CommareaBinding bind(CicsTask task, Storage s, boolean layouts) {
+        CommareaBinding ca = CommareaBinding.of(task, s, CS)
+                .typed(Dto.class, 6, (d, a) -> System.arraycopy(d.v.getBytes(CS), 0, a.bytes, 0, d.v.length()),
+                        (d, a) -> d.v = new String(a.bytes, CS))
+                .typed(Dto.class, 99, (d, a) -> { throw new IllegalStateException("second"); }, (d, a) -> { });
+        if (layouts) {
+            ca.layouts();
+        }
+        return ca.bind();
+    }
+
+    static String text(byte[] b) { return new String(b, CS).replace((char) 0, '.'); }
+
+    static void show(String name, CommareaBinding ca, Storage s) {
+        System.out.println(name + " " + ca.calen() + " " + text(s.bytes) + " " + (s.beyond == null ? "-" : text(s.beyond)));
+    }
+
+    public static void main(String[] a) {
+        Storage s = new Storage(6);
+        s.beyond = new byte[] {1};
+        CommareaBinding ca = bind(task(null, null), s, true);
+        ca.toCaller();
+        show("none", ca, s);
+
+        Dto dto = new Dto("ABCDEF");
+        ca = bind(task(dto, null), s = new Storage(6), false);
+        s.bytes[0] = 'Z';
+        ca.toCaller();
+        show("typed", ca, s);
+        System.out.println(dto.v);
+
+        ca = bind(task("LONGBYTES".getBytes(Charset.forName("IBM037")), null), s = new Storage(6), false);
+        show("bytes", ca, s);
+
+        byte[] area = "12345678".getBytes(CS);
+        dto = new Dto("ABCDEF");
+        ca = bind(task(dto, 8).withLinkArea(area), s = new Storage(6), false);
+        show("link", ca, s);
+        s.bytes[0] = 'Z';
+        s.beyond[1] = 'Y';
+        ca.toCaller();
+        System.out.println(text(area) + " " + dto.v);
+
+        dto = new Dto("ABCDEF");
+        ca = bind(task(dto, 4).withExactCommarea(), s = new Storage(6), false);
+        byte[] held = s.bytes;
+        show("exact", ca, s);
+        Storage cut = s;
+        try {
+            ca.run(() -> { cut.bytes[0] = 'Q'; cut.bytes[4] = 'x'; });
+        } catch (UnsupportedOperationException e) {
+            System.out.println(e.getClass().getSimpleName() + ": " + e.getMessage());
+        }
+        System.out.println(text(s.bytes) + " " + (s.bytes != held));
+        ca.toCaller();
+        System.out.println(dto.v);
+
+        // handed back while the program still runs (an abend): the record is whole before it is written
+        dto = new Dto("ABCDEF");
+        ca = bind(task(dto, 4).withExactCommarea(), s = new Storage(6), false);
+        s.bytes[1] = 'R';
+        ca.toCaller();
+        System.out.println(dto.v);
+
+        ca = bind(task(dto, 6), s = new Storage(6), false);
+        try {
+            ca.run(() -> { java.util.List.of().get(0); });
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("own fault");
+        }
+
+        show("other", bind(task(new Other(), 4), s = new Storage(6), false), s);
+        show("layout", bind(task(new Other(), 4), s = new Storage(6), true), s);
+    }
+}
+"""
+    for rel, text in files.items():
+        (src / rel).parent.mkdir(parents=True, exist_ok=True)
+        (src / rel).write_text(text, encoding="utf-8")
+    jdk = _javac()
+    import subprocess
+
+    built = javac_run([str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(tmp_path / "classes"),  # noqa: S603
+                            *map(str, src.rglob("*.java"))], capture_output=True, text=True, encoding="utf-8", check=False)  # fmt: skip
+    assert built.returncode == 0, built.stderr
+    out = subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(tmp_path / "classes"), "Main"], capture_output=True,  # noqa: S603
+                         text=True, encoding="utf-8", check=True).stdout.splitlines()  # fmt: skip
+    assert out == [
+        "none 0 ...... -",  # beyond is reset, nothing is loaded and there is nothing to hand back
+        "typed 6 ZBCDEF -", "ZBCDEF",
+        "bytes 9 LONGBY TES",
+        "link 8 123456 78", "Z234567Y Z23456",  # the caller's bytes go over the typed fill, and both get them back
+        "exact 4 ABCD -", "PastFrom: COMMAREA past EIBCALEN (4 bytes): not modelled", "QBCDEF true", "QBCDEF",
+        "ARCDEF",
+        "own fault",  # a fault of the program's own is not the COMMAREA's
+        "other 0 ...... -", "layout 4 OTHR.. -",
+    ]  # fmt: skip
 
 
 # ---- #4501: an XCTL COMMAREA whose LENGTH is past the target's DTO ----------------------------------------

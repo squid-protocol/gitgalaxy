@@ -95,3 +95,12 @@ read that citation against the gap's shape.
   (counts from the tools, never an excerpt, rule 3) and the Opus review still applies.
 * A product dependency (rule 6) is never a source defect: it stays unaccounted frontier work.
 * The `estate-trial` skill carries the checklist.
+
+### 11. One borrowed GenApp copybook (owner, 2026-12-12, #9631)
+`health-hcprestw` takes `LGCMAREA` from `cics-genapp/base/src` through the LAST entry of its `copy_dirs`, so that HCPRESTW's
+PUT path can LINK HCP1BU01, whose source COPYs a member the health estate does not publish (register X81). It narrows the
+2026-11-08 ruling for this use only.
+* This member, this case. No other case, estate or member is borrowed without a new owner ruling
+  (`test_borrowed_copybook_9631.py` holds the list).
+* Never copy GenApp text into the repo or into the health clone.
+* HCP1BU01 as a program stays out of the ladder: it does not build as published.

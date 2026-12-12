@@ -289,6 +289,7 @@
    "prefix": "CICS",
    "title": "EXEC CICS data movement",
    "files": [
+    "cics/CommareaBinding.java",
     "cics/DetCics.java",
     "cics/DetJustify.java"
    ],
@@ -313,7 +314,13 @@
     "resolveCondition",
     "abended",
     "copyBytes",
-    "noStore"
+    "noStore",
+    "of",
+    "layouts",
+    "bind",
+    "calen",
+    "run",
+    "toCaller"
    ]
   },
   {

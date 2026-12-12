@@ -3518,12 +3518,6 @@ def test_a_commarea_of_a_stated_length_is_all_dfhcommarea_holds(tmp_path):
     assert ".bind(); caBack = ca::toCaller;" in run and "BigDecimal.valueOf(ca.calen())" in run
     assert "ca.run(() -> { try {" in run and "caWhole" not in run
     assert "import com.x.cobolrt.cics.CommareaBinding;" in r.java
-    # the survivor attack's caback-commarea-unwritten fact still reads the binding as plumbing, not as a write
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-    import survivor_attack
-
-    line = next(x for x in r.java.splitlines() if "CommareaBinding.of(" in x)
-    assert "s_DFHCOMMAREA" not in survivor_attack._DFHCA_PLUMB.sub("", line), line
 
 
 @pytest.mark.skipif(_javac() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Any
 
 from gitgalaxy.tools.cobol_to_java.det import cics as C
@@ -47,8 +47,13 @@ _RECEIVES: dict[str, tuple[str, ...] | None] = {
 _WORD = re.compile(r"[A-Z0-9][A-Z0-9-]*", re.I)
 _QUOTED = re.compile(r"^(['\"])(.*)\1$", re.S)
 _DATA_NAME = re.compile(r"^([A-Z0-9-]+)(?:\s+(?:OF|IN)\s+[A-Z0-9-]+)*$", re.I)
-_SQL_BLOCK = re.compile(r"\bEXEC\s+SQL\b(.*?)\bEND-EXEC\b", re.I | re.S)
-_CURSOR = re.compile(r"^\s*DECLARE\s+([A-Z0-9_$#@-]+)\s[^'\"]*?\bCURSOR\b.*?\bFOR\b(.*)$", re.I | re.S)
+# one keyword per pattern, joined in code: a lazy span between two keywords is quadratic or worse on unclosed text
+_SQL_EDGE = re.compile(r"\bEXEC\s+SQL\b|\bEND-EXEC\b", re.I)
+_DECLARE = re.compile(r"\A\s*DECLARE\s+([A-Z0-9_$#@-]+)\s", re.I)
+_CURSOR_WORD = re.compile(r"\bCURSOR\b", re.I)
+_FOR_WORD = re.compile(r"\bFOR\b", re.I)
+_EXEC_CICS = re.compile(r"\A\s*EXEC\s+CICS\b", re.I)
+_EXEC_SQL = re.compile(r"\A\s*EXEC\s+SQL\b", re.I)
 _HOST = re.compile(r":\s*([A-Z0-9][A-Z0-9-]*)", re.I)
 
 
@@ -70,7 +75,7 @@ def _written(statements: list) -> set[str]:
     out: set[str] = set()
     for s in statements:
         if s.kind == "EXEC":
-            if re.match(r"(?is)\s*EXEC\s+CICS\b", s.text):
+            if _EXEC_CICS.match(s.text):
                 try:
                     opts = C.parse_exec(s.text)[1]
                 except C.CicsError:
@@ -143,14 +148,38 @@ class _Program:
         return self.constant(name.group(1)) if name else None
 
 
+def _sql_blocks(text: str) -> Iterator[str]:
+    """What lies between each EXEC SQL and the next END-EXEC."""
+    start = None
+    for edge in _SQL_EDGE.finditer(text):
+        if edge.group(0).upper() != "END-EXEC":
+            start = edge.end() if start is None else start
+        elif start is not None:
+            yield text[start : edge.start()]
+            start = None
+
+
+def _cursor(block: str) -> tuple[str, str] | None:
+    """(cursor name, its query) when `block` is a DECLARE ... CURSOR ... FOR."""
+    head = _DECLARE.match(block)
+    if not head:
+        return None
+    rest = block[head.end() :]
+    cursor = _CURSOR_WORD.search(rest)
+    if not cursor or "'" in rest[: cursor.start()] or '"' in rest[: cursor.start()]:
+        return None
+    query = _FOR_WORD.search(rest, cursor.end())
+    return (head.group(1).upper(), rest[query.end() :]) if query else None
+
+
 def _cursor_tables(lines: list) -> dict[str, str]:
     out: dict[str, str] = {}
-    for block in _SQL_BLOCK.finditer("\n".join(ln.text for ln in lines)):
-        m = _CURSOR.match(block.group(1))
-        if m:
-            table = sql_name("SELECT " + m.group(2).replace("SELECT", " ", 1))[1]
+    for block in _sql_blocks("\n".join(ln.text for ln in lines)):
+        found = _cursor(block)
+        if found:
+            table = sql_name("SELECT " + found[1].replace("SELECT", " ", 1))[1]
             if table:
-                out[m.group(1).upper()] = table
+                out[found[0]] = table
     return out
 
 
@@ -204,7 +233,7 @@ def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
             native(d["file"], "START")
         elif s.kind == "HOLE" and s.text.upper().startswith("DELETE "):
             native(s.text.split()[1].rstrip(".").upper(), "DELETE")
-        elif s.kind == "EXEC" and re.match(r"(?is)\s*EXEC\s+CICS\b", s.text):
+        elif s.kind == "EXEC" and _EXEC_CICS.match(s.text):
             try:
                 words, opts = C.parse_exec(s.text)
             except C.CicsError:
@@ -233,7 +262,7 @@ def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
                 uses.append((kind, resource, verb, areas))
             else:
                 unnamed.append((f"{verb} {option}", " ".join(argument.split()).upper()))
-        elif s.kind == "EXEC" and re.match(r"(?is)\s*EXEC\s+SQL\b", s.text):
+        elif s.kind == "EXEC" and _EXEC_SQL.match(s.text):
             verb, target = sql_name(s.text)
             if verb in ("OPEN", "FETCH", "CLOSE"):
                 table = cursors.get(target or "")

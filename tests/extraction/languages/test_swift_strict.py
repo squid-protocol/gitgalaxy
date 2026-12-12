@@ -82,7 +82,7 @@ def test_swift_at_prefixed_attributes_leading_boundary_regression():
 
 def test_swift_empty_parens_calls_boundary_regression():
     r = LANGUAGE_DEFINITIONS["swift"]["rules"]
-    assert r["memory_alloc"].search("ptr.deallocate()")
+    assert r["cleanup"].search("ptr.deallocate()")
     assert r["memory_alloc"].search("let p = UnsafeMutablePointer<Int>.allocate(capacity: 1)")
     assert r["time_date_logic"].search("let now = Date()")
     assert r["ipc_rpc_bridges"].search("let p = Process()")
@@ -128,7 +128,7 @@ _SWIFT_SIMPLE_CASES = [
     ("dependency_injection", "@Environment(\\.foo) var foo", "containerView = UIView()"),
     ("macros", "#Preview {", "#if DEBUG"),
     ("pointers", "let p: UnsafeMutablePointer<Int>", "pointerValue = 5"),
-    ("memory_alloc", "ptr.deallocate()", "freeSpace = 100"),
+    ("memory_alloc", "ptr.allocate(capacity: 4)", "freeSpace = 100"),
     ("telemetry", 'Logger().info("message")', "logging_enabled = true"),
     ("debug_prints", 'print("debug")', "printer.log(msg)"),
     ("explicit_casts", "value as? String", "isValid = true"),

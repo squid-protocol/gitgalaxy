@@ -473,10 +473,10 @@ DEFINITION: dict[str, Any] = {
             + r"]+"
         ),
         # 36. memory_alloc (Manual Memory Management)
-        # BUG FIX: `\.allocate\(capacity:` ends on `:` and
-        # `\.deallocate\(\)` ends on `)` -- both non-word, so the
-        # shared trailing \b could never fire. Neither ever matched.
-        "memory_alloc": re.compile(r"\b(?:malloc|calloc|free|ManagedBuffer)\b|\.allocate\(capacity:|\.deallocate\(\)"),
+        # BUG FIX: `\.allocate\(capacity:` ends on `:` (non-word), so a
+        # shared trailing \b could never fire and it never matched.
+        # #10892: requests only; `free` / `.deallocate()` are releases, counted by `cleanup`.
+        "memory_alloc": re.compile(r"\b(?:malloc|calloc|ManagedBuffer)\b|\.allocate\(capacity:"),
         # 37. inline_asm
         "inline_asm": None,  # Swift delegates ASM to C-headers.
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
@@ -516,7 +516,7 @@ DEFINITION: dict[str, Any] = {
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": None,  # #2772 C1: `let` is swift's ordinary binding declaration (the rust/swift inversion this contract exists to fix); swift has no added data-lock form. Stated absence.
         # 46. cleanup (Resource Cleanup / Teardown)
-        "cleanup": re.compile(r"\b(deinit|close|free|dispose|shutdown|removeAll)\b\s*\("),
+        "cleanup": re.compile(r"\b(deinit|close|free|dispose|shutdown|removeAll)\b\s*\(|\.deallocate[ \t]*\("),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|fileprivate|internal)\b"),
         # 48. listeners (Event Listeners / Observers)

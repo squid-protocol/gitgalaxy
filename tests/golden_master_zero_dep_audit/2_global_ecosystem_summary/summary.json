@@ -15,12 +15,12 @@
       "Generic / Templated Code Files": 87,
       "Interface Declarations Files": 458,
       "Large Core Modules": 468,
-      "Large Core Modules (2)": 362,
+      "Large Core Modules (2)": 364,
       "Large Core Modules (3)": 427,
       "Many-Argument Workhorses Files": 130,
       "Parameter Forwarders Files": 210,
       "State Mutators Files": 143,
-      "Type Conversions Files": 43
+      "Type Conversions Files": 41
     },
     "repo_composition_archetype": "Unvalidated",
     "repo_composition_z": 0.0,

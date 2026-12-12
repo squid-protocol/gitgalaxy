@@ -328,6 +328,7 @@ class Sql:
         finally:
             self.g.sql_handoff = False
         out = self._command(text, line, ind)
+        self.statement_lines = len(out)  # #10906: what follows tests the outcome
         if out and getattr(self.g.cics, "handle_abend", False):
             # #6271 (X73): a scenario's planned Db2 abend (AD2Z) at this statement went to this program's HANDLE ABEND
             # exit, or unwound past this level; checked before the WHENEVER tests, as the stub's GGCSQLAB is

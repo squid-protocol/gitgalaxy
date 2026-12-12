@@ -180,6 +180,8 @@ class TerminalCommands:
                 del self.g.view_release.get(fk[0], [])[before:]  # (only looked at here; the emission reads it)
                 it = self.g.resolve(found[0])
                 if id(it) in ids and not found[0].subscripts:
+                    if self.g.lifted[id(it)] == "NUM":  # the values map takes text: its bytes, released
+                        return None
                     read_typed = True
                 elif (self.g.variant.get(id(it.record or it)) or (None,))[0] == fk[0] and self.g.spans_overlap(
                     [it], typed

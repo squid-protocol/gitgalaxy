@@ -279,6 +279,8 @@ class Gen:
         self.variant_bytes: dict[int, str] = {}  # a variant view's typed item -> a Field over its bytes
         self._live: dict[int, bool] = {}
         self.views_used: set[int] = set()  # families some statement switched or released (their methods are emitted)
+        self.view_named: set[int] = set()  # variant-view items some statement reads or sets by name (#10905)
+        self.view_shown: set[int] = set()  # variant-view numbers DISPLAY reads through the view (#10905)
         self.cond_views: dict[int, tuple[list, dict]] = {}  # an 88 method's own view needs, re-registered at each use
         self.touched: dict[int, bool] = {}  # this statement's synced groups -> written (else only read)
         self._reading = 0  # > 0 while an operand is only read
@@ -1270,9 +1272,11 @@ class Gen:
             else:
                 conflict = False
             if conflict:
-                for xs in ks.values():
-                    for x in xs:
-                        self.violate(x)
+                viewed = [x for xs in ks.values() for x in xs]
+                # #10905: a typed number goes back to its bytes first -- the text items may then stay typed
+                numbers = [x for x in [*viewed, *bytes_used] if self.lifted.get(id(x)) == "NUM"]
+                for x in numbers or viewed:
+                    self.violate(x)
                 continue
             if ks:
                 (k,) = ks
@@ -1352,6 +1356,7 @@ class Gen:
         """proto `variants`: a typed item of a variant view used by this statement -- the view must be current."""
         fk = self._family_of(it)
         if fk is not None:
+            self.view_named.add(id(it))
             self.view_need.setdefault(fk[0], {}).setdefault(fk[1], []).append(it)
 
     def lift_text(self, e, n: int) -> str | None:
@@ -2966,6 +2971,9 @@ class Gen:
         lo = self.lift(o)
         if lo and lo[0] == "X":
             return lo[1]
+        if lo and lo[0] == "NUM" and self._family_of(lo[2]) is not None:  # proto `variants`: the current view's bytes
+            self.view_shown.add(id(lo[2]))
+            return f"Cobol.displayText({lo[1]}Field(), CS)"
         if isinstance(o, E.Ref):
             it = self.resolve(o)
             if it.p_scaled and o.refmod is None:  # GnuCOBOL: PIC 99PP VALUE 1200 as `0012`; IBM: its digits

@@ -1534,16 +1534,17 @@ def liftable_with_reasons(
                 reasons[id(it)] = (
                     f"{rec.section} elementary unscaled {it.usage} fitting signed 64-bit, no overlap -> long{via}"
                 )
-            elif it.category == "NUMERIC" and it.usage in ("PACKED", "DISPLAY") and id(rec) not in variants:
+            elif it.category == "NUMERIC" and it.usage in ("PACKED", "DISPLAY"):
                 # (proto `variants`: a view switch unpacks bytes another view wrote -- maybe no number -- so a variant
-                # view's zoned / packed items stay byte storage until the #10822 boundary decode)
+                # view decodes them at that boundary, #10822, and its initial bytes need not be a number)
+                variant = id(rec) in variants
                 image = images.setdefault(id(rec), L.image(rec))
-                if L.decode_number(it, image[it.offset : it.offset + it.size]) is not None:
-                    out[id(it)] = "NUM"  # (initial bytes that are no number of it: not lifted)
+                if variant or L.decode_number(it, image[it.offset : it.offset + it.size]) is not None:
+                    out[id(it)] = "NUM"  # (else initial bytes that are no number of it: not lifted)
                     sign_note = " SIGN SEPARATE" if it.sign_separate else ""
+                    valid = "decoded at the view boundary" if variant else "with valid initial value, no overlap"
                     reasons[id(it)] = (
-                        f"{rec.section} elementary NUMERIC {it.usage}{sign_note} with valid initial value, "
-                        f"no overlap -> BigDecimal{via}"
+                        f"{rec.section} elementary NUMERIC {it.usage}{sign_note} {valid} -> BigDecimal{via}"
                     )
     return out, reasons
 
@@ -2169,6 +2170,11 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             para_code.append(f"{notes}    /** {p.name}. */\n    private int p{i}() {{\n" + "\n".join(body) +
                              f"\n        return {i + 1};\n    }}\n")  # fmt: skip
 
+    # #10905: a view's number no statement reads or sets gains nothing typed, and would release its family: bytes
+    for x in [x for views in gen.variant_views.values() for v in views.values() for x in v.walk()]:
+        if gen.lifted.get(id(x)) == "NUM" and id(x) not in gen.view_named:
+            gen.violate(x)
+
     if gen.violations:  # a lifted item used through its bytes: translate again without lifting it
         raise G.LiftViolation(gen.violations)
 
@@ -2240,7 +2246,10 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 value = L.decode_number(it, img)
                 if id(it) not in view_members:
                     lifted_decls.append(f"    private BigDecimal {name};  // {it.name} PIC {it.pic} {it.usage}")
-                inits.append(f'        {name} = new BigDecimal("{value}");')
+                number = "null" if value is None else f'new BigDecimal("{value}")'  # (None: a variant view only)
+                if id(it) in view_members and value is not None:  # its bytes are the image: encode() leaves them
+                    number = f"{name}_read = {number}"
+                inits.append(f"        {name} = {number};")
             else:
                 ivalue = int.from_bytes(img, L.comp5_order() if it.usage == "COMP-5" else "big", signed=it.signed)
                 if id(it) not in view_members:
@@ -2742,6 +2751,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     if gen.sqlca_bytes and comp5_idle and not gen.zos_comp5:  # (the first pass of the default switch, #7646)
         raise SqlcaBytesRead(program.name)
     java = drop_unused_fields(java)
+    java = read_variant_numbers(java, [gen.ids[i] for i in view_members if gen.lifted[i] == "NUM"])
     if structured and typed:  # #10822: the Java-like profile's camelCase Fields too (P0 / P1 unchanged)
         java = drop_unused_fields(java, set(gen.ids.values()))
     page = engine.page(program) if engine is not None else None  # #4462: the card read in the declared code page
@@ -2871,6 +2881,18 @@ def sync_code(gen: G.Gen, records: list, roots: dict) -> list[str]:
     return out
 
 
+def read_variant_numbers(java: str, names: list[str]) -> str:
+    """proto `variants` (#10905): every read of a variant view's number (`recBView.bCount`) goes through its accessor,
+    which refuses bytes that decoded to no number; an assignment to the field, and a comment line, stay as they are."""
+    if not names:
+        return java
+    read = re.compile(rf"(?<![\w.])(?:{'|'.join(map(re.escape, names))})(?![\w(])(?!\s*=(?!=))")
+    return "".join(
+        ln if ln.lstrip().startswith("//") else read.sub(lambda m: f"{m.group(0)}Value()", ln)
+        for ln in java.splitlines(keepends=True)
+    )
+
+
 def qualify_view_items(gen: G.Gen) -> dict[int, list[str]]:
     """proto `variants`: each typed item of a variant view is named through its view's object (`demoaoView.nameo`), so
     every use of it -- a statement, a group's pack / unpack, SEND MAP, its VALUE -- reads the view's own field. Returns
@@ -2931,7 +2953,31 @@ def variant_code(gen: G.Gen, roots: dict, members: dict[int, list[str]]) -> tupl
                     fields.append(f"        String {name};  // {x.name} PIC {x.pic}")
                     up.append(f"Cobol.putText({f}, {name}, CS);")
                     down.append(f"{name} = Cobol.text({f}, CS);")
-                else:  # BIN (a variant view's NUM items stay byte storage: record_variants)
+                elif kind == "NUM":  # decoded here (#10822); bytes written only for a number set since
+                    read = f"{name}_read"
+                    fields += [
+                        f"        BigDecimal {name};  // {x.name} PIC {x.pic} {x.usage}",
+                        f"        BigDecimal {read};  // as decode() left it; null: the bytes are no number", "",
+                        f"        BigDecimal {name}Value() {{",
+                        f"            BigDecimal v = Cobol.valid({name}, {G.jstr(x.name)});",
+                        "            // (never the decoded object itself: stored back, it is a number set)",
+                        f"            return v == {read} ? new BigDecimal(v.unscaledValue(), v.scale()) : v;",
+                        "        }",
+                    ]  # fmt: skip
+                    if id(x) in gen.view_shown:  # DISPLAY: the bytes, without giving up the view
+                        fields += ["", f"        Field {name}Field() {{",
+                                   f"            Field f = {f};",
+                                   f"            if ({name} != {read}) {{",
+                                   f"                Cobol.store(f, {name}, false, CS);",
+                                   f"                {read} = {name};",
+                                   "            }", "            return f;", "        }"]  # fmt: skip
+                    up += [f"if ({name} != {read}) {{", f"    Cobol.store({f}, {name}, false, CS);", "}"]
+                    # a copy: reading a signed zoned item rewrites its sign byte (as GnuCOBOL's arithmetic does)
+                    copy = re.sub(r"^(Field\.\w+\()[^,]+, \d+, ", lambda m: f"{m[1]}Storage.of({f}.raw()), 0, ", f)
+                    down += [f"{read} = Cobol.decoded({copy}, CS);",
+                             f"{read} = {read} == null ? null : new BigDecimal({read}.unscaledValue(), {read}.scale());",
+                             f"{name} = {read};"]  # fmt: skip
+                else:  # BIN
                     fields.append(f"        long {name};  // {x.name} PIC {x.pic} {x.usage}")
                     up.append(f"Cobol.putBinary({f}, {name});")
                     down.append(f"{name} = Cobol.num({f}, CS).longValue();")

@@ -72,6 +72,10 @@ def variants(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GITGALAXY_DET_PROTO", "variants")
 
 
+def _released(java: str) -> int:
+    return len(re.findall(r"^\s+release\w+\(\);", java, re.M))
+
+
 @pytest.mark.usefixtures("variants")
 def test_each_view_is_a_class_under_its_familys_sealed_interface(tmp_path: Path) -> None:
     java = _translate(tmp_path, DATA, PROC)
@@ -120,3 +124,103 @@ def test_the_views_run_as_the_bytes_do(tmp_path: Path, monkeypatch: pytest.Monke
         out[label] = tdp._java_run("DEMO", src, work, typed=True, style="structured")
     assert out["on"] == out["off"]
     assert "##TEXT" in out["on"]  # FILLER bytes no view field names (B-COUNT took the first)
+
+
+# proto `variants` item 4 (#10905): zoned / packed items of a view are typed, decoded at the view boundary (#10822).
+# N-B's numbers lie over N-A's text and the other way round
+NUMS = [
+    "01 N-A.",
+    "   05 A-TEXT          PIC X(20) VALUE 'ABCDEFGHIJKLMNOPQRST'.",
+    "01 N-B REDEFINES N-A.",
+    "   05 B-ZONE          PIC S9(4).",
+    "   05 B-PACK          PIC S9(5)V99 COMP-3.",
+    "   05 B-UNS           PIC 9(3).",
+    "   05 B-SEP           PIC S9(3) SIGN LEADING SEPARATE.",
+    "   05 FILLER          PIC X(5).",
+    "01 W-N                 PIC S9(7)V99.",
+    "01 W-SHOW              PIC -(7)9.99.",
+]
+NUMBERS = ("bZone", "bPack", "bUns", "bSep")
+SET = ["MOVE 12 TO B-ZONE", "MOVE -3.5 TO B-PACK", "MOVE 7 TO B-UNS", "MOVE -8 TO B-SEP"]
+SHOW = "DISPLAY B-ZONE ' ' B-PACK ' ' B-UNS ' ' B-SEP"
+USES = [
+    *SET,
+    "DISPLAY N-A",  # the group: bytes
+    "ADD 1 TO B-ZONE",
+    "COMPUTE W-N = B-ZONE * 2 + B-PACK + B-SEP",
+    "MOVE W-N TO W-SHOW",
+    "DISPLAY W-SHOW",
+    "IF B-UNS > 6 DISPLAY 'BIG' END-IF",
+    SHOW,
+    "MOVE 'zzzz' TO A-TEXT (1:4)",  # over B-ZONE's bytes: the other view
+    "DISPLAY A-TEXT",
+    "MOVE 5 TO B-UNS",
+    SHOW.replace("B-ZONE ' ' ", ""),  # B-ZONE's bytes hold no number: never used, kept
+    "DISPLAY N-A",
+    "MOVE '000' TO A-TEXT (1:3)",
+    "MOVE '5' TO A-TEXT (4:1)",  # B-ZONE: a sign that is not the preferred one, then only read
+    "IF B-ZONE > 0 DISPLAY 'POS' END-IF",
+    "DISPLAY A-TEXT",  # kept: decoding and reading never write the bytes again
+    "DISPLAY 'DONE'",
+]
+
+
+@pytest.mark.usefixtures("variants")
+def test_zoned_and_packed_items_are_typed_and_decoded_at_the_view_boundary(tmp_path: Path) -> None:
+    java = _translate(tmp_path, NUMS, USES)
+    for name in NUMBERS:
+        assert f"BigDecimal {name};" in java and f"BigDecimal {name}_read;" in java
+        assert re.search(rf"{name}_read = Cobol\.decoded\(Field\.\w+\(Storage\.of\(", java)  # from a copy
+        assert re.search(rf"if \({name} != {name}_read\) \{{\s+Cobol\.store\(", java)  # only a set number
+    assert re.search(r"recBView|nBView\.bZone = Cobol\.zoned\(", java)
+    assert "nBView.bZoneValue()" in java  # a value use: the data exception for bytes that are no number
+    assert "Cobol.displayText(nBView.bZoneField(), CS)" in java  # DISPLAY keeps the view
+    assert "releaseNA();\n        nBView" not in java and "switchNB" not in java
+
+
+@pytest.mark.usefixtures("variants")
+def test_a_number_over_another_views_typed_item_switches_the_view(tmp_path: Path) -> None:
+    java = _translate(tmp_path, NUMS, ["MOVE 'AB' TO A-TEXT", "MOVE 1 TO B-ZONE", "DISPLAY A-TEXT"])
+    assert "asNB();" in java and "asNA();" in java
+    assert _released(java) == 0
+
+
+@pytest.mark.parametrize(
+    "use",
+    [
+        "MOVE B-ZONE TO A-TEXT",  # a number's value into the other view's text in one statement
+        "DISPLAY A-TEXT ' ' B-ZONE",
+        "PERFORM UNTIL B-ZONE > 3 ADD 1 TO B-ZONE END-PERFORM",  # a loop's condition
+    ],
+)
+@pytest.mark.usefixtures("variants")
+def test_a_use_the_view_cannot_serve_puts_the_number_back_to_bytes(tmp_path: Path, use: str) -> None:
+    java = _translate(tmp_path, NUMS, ["MOVE 0 TO B-ZONE", "MOVE 'AB' TO A-TEXT", "MOVE 1 TO B-UNS", use])
+    assert "BigDecimal bZone;" not in java
+    assert "BigDecimal bUns;" in java  # the others stay typed
+
+
+@pytest.mark.usefixtures("variants")
+def test_a_value_clause_leaves_the_bytes_the_image_wrote(tmp_path: Path) -> None:
+    data = ["01 V-A.", "   05 V-NUM PIC S9(3) VALUE 5.", "01 V-B REDEFINES V-A.", "   05 V-TEXT PIC X(3)."]
+    java = _translate(tmp_path, data, ["ADD 1 TO V-NUM", "DISPLAY V-TEXT"])
+    assert re.search(r'vAView\.vNum = vAView\.vNum_read = new BigDecimal\("5', java)
+
+
+def test_without_the_switch_the_numbers_stay_bytes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("GITGALAXY_DET_PROTO", raising=False)
+    java = _translate(tmp_path, NUMS, USES)
+    assert "Cobol.decoded" not in java and "nBView" not in java
+
+
+@pytest.mark.slow(reason="javac-compiles and runs the program twice (#5668)")
+@pytest.mark.skipif(tdp._java() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+def test_the_typed_numbers_run_as_the_bytes_do(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    out = {}
+    for label, switch in (("off", ""), ("on", "variants")):
+        monkeypatch.setenv("GITGALAXY_DET_PROTO", switch)
+        work = tmp_path / label
+        work.mkdir()
+        out[label] = tdp._java_run("DEMO", tdp.program("DEMO", NUMS, USES), work, typed=True, style="structured")
+    assert out["on"] == out["off"]
+    assert "POS" in out["on"] and "\n0005" in out["on"] and "DONE" in out["on"]

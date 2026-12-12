@@ -18,6 +18,7 @@ from gitgalaxy.tools.cobol_to_java.det import dli
 from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import osvs as O
+from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
 from gitgalaxy.tools.cobol_to_java.det.cics_common import (
     LIBRARY,
@@ -1184,8 +1185,12 @@ class Gen:
         if not self.touched:
             return lines
         compound = s.kind in self.COMPOUND
-        out, before = [], []
+        out, before, moved = [], [], []
         for ln in lines:
+            if self.ports is not None and (call := ports_mod.CALL_MARK.search(ln)):  # #10906: a port's adapter body
+                tokens, body = self.ports.packs[call.group(1)]
+                ln = ln[: call.start()] + "\x00END\x00" + tokens
+                moved += body
             for g in self.touched:
                 fid = self.ids[g]
                 token = f"\x00PACK:{fid}\x00"
@@ -1202,13 +1207,13 @@ class Gen:
                     ln = ln.replace(token, f"packed_{alias}()" if compound else alias)
                     if not compound and fid not in before:
                         before.append(fid)
-            out.append(ln)
+            out.append(ln.split("\x00END\x00")[0])
         at = 1 if out and out[0].lstrip().startswith("//") else 0  # after the statement's own COBOL comment
         out[at:at] = [f"{ind}pack_{fid}();" for fid in before]
         written = [self.synced[t] for t, w in self.touched.items() if w and not compound]
         if not written:
             return out
-        code = [ln for ln in lines if not ln.lstrip().startswith("//")]  # (the COBOL comments say RETURN)
+        code = [ln for ln in [*lines, *moved] if not ln.lstrip().startswith("//")]  # (the COBOL comments say RETURN)
         transfers = any(re.search(r"\b(?:return|throw)\b|\bjump\(", ln) for ln in code)
         # A statement with phrases of its own (READ ... INVALID KEY / AT END, ON SIZE ERROR, ON OVERFLOW ...) runs
         # them before its end -- before the unpack: they would read stale typed fields, and the unpack would undo
@@ -2805,7 +2810,10 @@ class Gen:
             words = s.text.split()
             if len(words) > 1 and words[1].upper() == "SQL" and self.sql is not None:
                 try:  # (the translator's own error class, by its instance: no import of det.sql here)
-                    return [c, *self.sql.command(s.text, s.line, ind)]
+                    cmd = self.sql.command(s.text, s.line, ind)
+                    if self.ports is not None:  # #10906 (proto `ports`)
+                        cmd = self.ports.sql(s.text, cmd, self.sql.statement_lines, ind)
+                    return [c, *cmd]
                 except (self.sql.Error, E.ExprError, KeyError) as e:
                     raise Untranslatable(f"EXEC SQL: {e}") from e
             if len(words) > 1 and words[1].upper() == "DLI":  # #5278: SCHD / TERM under CICS (det/dli.py)
@@ -4075,8 +4083,8 @@ class Gen:
                 if fd.handle is None:
                     raise Untranslatable(f"{name}: {fd.why}")
                 call = f"{v}.open({jstr(mode or 'INPUT')})" if k == "OPEN" else f"{v}.close()"
-                out.append(f"{ind}String {st} = {call};")
-                out += self.status(fd, st, ind)
+                cmd = [f"{ind}String {st} = {call};", *self.status(fd, st, ind)]
+                out += self.file_port(k, fd, cmd, ind)
             return out
         if k == "READ":
             fd = self.p.files.get(s.data["file"])
@@ -4104,6 +4112,7 @@ class Gen:
                 out.append(f'{ind}if ({st}.startsWith("0")) {{')
                 out.append(f"{ind}    Cobol.move({rec}, {self.field_expr(s.data['into'])}, CS);")
                 out.append(f"{ind}}}")
+            out = self.file_port(k, fd, out, ind, st if s.phrases else "")
             out += self.io_phrases(s, st, ind, at_end="10", invalid=("21", "22", "23", "24"))
             return out
         if k in ("WRITE", "REWRITE"):
@@ -4127,11 +4136,16 @@ class Gen:
                 out.append(f"{ind}String {st} = {v}.{k.lower()}({rec_item.size});")
             out += self.status(fd, st, ind)
             out += self.unhandled_io(fd, s, st, ind, (), ("21", "22", "23", "24"))
+            out = self.file_port(k, fd, out, ind, st if s.phrases else "")
             out += self.io_phrases(s, st, ind, at_end=None, invalid=("21", "22", "23", "24"))
             return out
         if k == "START":
             raise Untranslatable("START")
         raise Untranslatable(k)
+
+    def file_port(self, verb: str, fd: FileDef, lines: list[str], ind: str, after: str = "") -> list[str]:
+        """#10906 (proto `ports`): one file verb's lines as a port call (unchanged with the switch off)."""
+        return lines if self.ports is None else self.ports.file(verb, fd.select, lines, ind, after)
 
     # ---- SORT / MERGE / RELEASE / RETURN (IBM Enterprise COBOL for z/OS 6.4 Language Reference) ----------------
     def sort_file(self, name: str) -> FileDef:

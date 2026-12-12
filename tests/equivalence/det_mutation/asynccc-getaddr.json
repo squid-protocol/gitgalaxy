@@ -1106,7 +1106,7 @@
    "corpus": "a98b9cfe46b5f45db9305f0a997047218e09c7c36422ec0849f6af7af5dd5353",
    "harness": "094e9561afde31b4cc45cb061cd7b9ea7debb1cecc927ebf0ce56dba8591d529",
    "oracle": "582f7b04da936d72b5583ff862c708869da65f8f33b2c2c235f4736b1d93cfc7",
-   "survivors": "c23ba62dd26e85653d6f9cb6ad02772bc550a89a3144cd16f80e680bb2fd6735"
+   "survivors": "1239644b444a63888ff4ed5c11ce335aae95efcf4cd225213a5cf94553ddf5f9"
   },
   "components": {
    "generator": {

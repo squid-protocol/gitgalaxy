@@ -138,6 +138,7 @@ _FAULT_RESP = {
     "GET-CONTAINER": ("CONTAINERERR", 10),
     "WEB-OPEN": ("IOERR", 42),  # #9630 (X35): a stated peer's socket error
     "WEB-SEND": ("IOERR", 42),  # #9630 (X37): the server send's socket error
+    "WEB-CLOSE": ("NOTOPEN", 27),  # #9630 (X35): the session token is not valid
 }  # #6271 (X71, X72)
 _NAMELESS = (
     "RETRIEVE",
@@ -156,6 +157,7 @@ _NAMELESS = (
     "CALL-CEELOCT",
     "WEB-OPEN",
     "WEB-SEND",
+    "WEB-CLOSE",
 )  # fault_lines names them "-"  # #5089 (X60): the one condition IBM lists for ENQ that a plan raises; no RESP2
 
 

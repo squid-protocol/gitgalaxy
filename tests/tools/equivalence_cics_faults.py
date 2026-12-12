@@ -67,6 +67,7 @@ FAULT_COMMANDS = (
     "CALL-CEELOCT",  # #6882: the LE callable service CEELOCT's one failure, CEE2F3; nameless (see LE_FEEDBACK)
     "WEB-OPEN",  # #9630 (register X35): nameless; a stated peer's connection fails (IOERR 42 / NOTFND 20)
     "WEB-SEND",  # #9630 (register X37): nameless; the client's connection fails under the response (IOERR 42)
+    "WEB-CLOSE",  # #9630 (register X35): nameless; the session token is not valid (NOTOPEN 27)
 )  # a file command (FILE), an INQUIRE PROGRAM (the program's name in `file`)
 
 # #4986 (register X43): IBM's LINK conditions the region does not raise and that have no sourced abend code
@@ -260,6 +261,10 @@ UI_FAULT_CONDITIONS: dict[str, dict[str, tuple[int, ...]]] = {
     # sends permitted." says, none may follow (refused). INVREQ 41 "The connection has been closed." is not planned: IBM does not
     # say who closed it, and the rest are the program's operands or chunking, containers and code pages the model refuses
     "WEB-SEND": {"IOERR": (42,)},
+    # #9630 (X35): WEB CLOSE (CICS TS 6.x, -web-close "Conditions") -- NOTOPEN, RESP2 27 "Invalid session token." (144 "One or
+    # more of the Web command parameters is invalid." is the program's operand: not planned). IBM lists no other condition. The
+    # close is not performed: the token is not valid, so no session is closed
+    "WEB-CLOSE": {"NOTOPEN": (27,)},
 }
 # #6882: a planned LE feedback code's message number, the plan line's RESP field; #6967: SECERROR, COMPSTATUS's CVDA
 LE_FEEDBACK = {"CEE2F3": 2531, "SECERROR": 1214}
@@ -279,6 +284,7 @@ UI_NAMELESS = (
     "CALL-CEELOCT",
     "WEB-OPEN",
     "WEB-SEND",
+    "WEB-CLOSE",
 )
 
 
@@ -299,7 +305,7 @@ def _ui_fault_resp2(sc: dict[str, Any], f: dict[str, Any], cmd: str, resp2: int)
         else "the LE feedback code IBM lists"
         if cmd.startswith("CALL-")
         else "X35"
-        if cmd == "WEB-OPEN"
+        if cmd in ("WEB-OPEN", "WEB-CLOSE")
         else "X37"
         if cmd == "WEB-SEND"
         else "X71"

@@ -1482,6 +1482,18 @@
    "reason": "Z1000-EXIT-PROGRAM terminates the program via EXEC CICS RETURN (throws Goback), so neither paragraph 16 nor 17 is ever fallen through to."
   },
   {
+   "id": "7ecb55773b",
+   "op": "LIT",
+   "line": 333,
+   "before": "region.run(task, \"ECS001\", this::runTask);",
+   "after": "region.run(task, \"XCS001\", this::runTask);",
+   "verdict": "equivalent",
+   "reason": "region name in the REST facade handleLink: the run name is read only by a LINK, XCTL, ASSIGN PROGRAM or ABEND naming the running program. ECS001 issues none (RECEIVE, WEB OPEN, WEB CONVERSE, INQUIRE URIMAP, WEB CLOSE, SEND, RETURN), and the harness enters runTask, never handleLink; a plain GET run on the renamed port gave the same events.",
+   "tried": [
+    "get-attack-region-name"
+   ]
+  },
+  {
    "id": "028bb2f627",
    "op": "DEL",
    "line": 335,

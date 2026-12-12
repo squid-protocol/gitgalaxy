@@ -118,6 +118,10 @@ def test_case_programs_covers_every_way_a_case_names_a_program(tmp_path: Path, m
     assert jc.case_programs(jc.load_case("job")) == ["a.cbl", "s.cbl"]
 
 
+def _prompt(tmp_path: Path, case: str) -> str:
+    return tmp_path.joinpath("w", case, "cleanup", "prompt.md").read_text(encoding="utf-8")
+
+
 def _cobol(*lines: str) -> str:
     return "".join(f"{ln}\n" for ln in lines)
 
@@ -147,19 +151,19 @@ def test_brief_keeps_one_name_across_cases_and_hides_the_cases_own_target(tmp_pa
     args = ["--work", str(tmp_path / "w"), "--corpus-dir", str(estate)]
 
     assert jc.main(["brief", "aaa", *args]) == 0
-    first = (tmp_path / "w/aaa/cleanup/prompt.md").read_text(encoding="utf-8")
+    first = _prompt(tmp_path, "aaa")
     assert "# Cleanup brief" in first and "### `Customer`" in first
     assert "Already written" not in first  # the only class written is this case's own target
 
     glossary = tmp_path / "w/shared_domain/fake/glossary.json"
     glossary.write_text(glossary.read_text(encoding="utf-8").replace('"Customer"', '"Client"'), encoding="utf-8")
     assert jc.main(["brief", "bbb", *args, "--shared", str(mine)]) == 0
-    second = (tmp_path / "w/bbb/cleanup/prompt.md").read_text(encoding="utf-8")
+    second = _prompt(tmp_path, "bbb")
     assert "### `Client`" in second and '"Client"' in glossary.read_text(encoding="utf-8")
     assert "`@case/x.cbl` is not a file of the estate" in second
 
     glossary.unlink()
     assert jc.main(["brief", "bbb", *args, "--shared", str(mine)]) == 0
-    third = (tmp_path / "w/bbb/cleanup/prompt.md").read_text(encoding="utf-8")
+    third = _prompt(tmp_path, "bbb")
     assert str((mine / "account/Customer.java").resolve()) in third
     assert str((tmp_path / "targets/aaa/port/domain/Customer.java").resolve()) in third

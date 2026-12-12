@@ -58,14 +58,14 @@ SEND = """           EXEC CICS SEND MAP('DEMOA') MAPSET('DEMO')
            END-EXEC"""
 
 
-def _java(tmp_path: Path, proc: str) -> str:
+def _java(tmp_path: Path, proc: str, layout: str = MAP, out: str = "           MOVE 'B' TO NAMEO") -> str:
     screen = tmp_path / "src/main/java/x/dto/screen"
     screen.mkdir(parents=True, exist_ok=True)
     (screen / "DemoScreen.java").write_text(SCREEN, encoding="utf-8")
     head = ["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. DEMO.", "       DATA DIVISION.",
             "       WORKING-STORAGE SECTION."]  # fmt: skip
-    named = ["           MOVE 'A' TO NAMEI", "           MOVE 'B' TO NAMEO"]  # both views named: a variant family
-    body = [*head, *MAP.strip("\n").splitlines(), "       PROCEDURE DIVISION.", "       MAIN-PARA.", *named,
+    named = ["           MOVE 'A' TO NAMEI", out]  # both views named: a variant family
+    body = [*head, *layout.strip("\n").splitlines(), "       PROCEDURE DIVISION.", "       MAIN-PARA.", *named,
             *proc.splitlines(), "           GOBACK."]  # fmt: skip
     f = tmp_path / "DEMO.cbl"
     f.write_text("\n".join(body) + "\n", encoding="utf-8")
@@ -112,3 +112,13 @@ def test_without_the_switch_send_map_reads_the_bytes(tmp_path: Path, monkeypatch
     monkeypatch.delenv("GITGALAXY_DET_PROTO", raising=False)
     java = _java(tmp_path, SEND.format(opts=""))
     assert re.search(r'\.put\("NAME", Cobol\.text\(', java) and "flushDemoai" not in java
+
+
+@pytest.mark.usefixtures("variants")
+def test_send_map_over_a_numeric_item_keeps_its_release(tmp_path: Path) -> None:
+    # #10905 item 4: a typed number is not a value the screen takes as text -- its bytes, released
+    numeric = MAP.replace("02 NAMEO             PIC X(4).", "02 NAMEO             PIC 9(4).")
+    java = _java(tmp_path, SEND.format(opts=""), numeric, "           MOVE 2 TO NAMEO")
+    assert "BigDecimal nameo;" in java
+    assert not re.search(r'\.put\("NAME", demoaoView\.nameo', java)
+    assert _calls(java, "release") == 1

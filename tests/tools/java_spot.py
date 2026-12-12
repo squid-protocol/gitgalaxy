@@ -43,8 +43,11 @@ SHOWN = ("proved", "holes", "typed_fields", "byte_fields", "runtime_calls_per_10
 
 
 # a typed item held by the service, or by a view's class (proto `variants`: indented once more, with its COBOL comment)
+# or a component of a record view (indented three times, with its COBOL comment)
 TYPED_FIELD = re.compile(
-    r"^(?:    private (?:String|long|BigDecimal) \w+;|        (?:String|long|BigDecimal) \w+;  // )", re.M
+    r"^(?:    private (?:String|long|BigDecimal) \w+;|        (?:String|long|BigDecimal) \w+;  // "
+    r"|            (?:String|long|BigDecimal) \w+,?  // )",
+    re.M,
 )
 
 

@@ -218,9 +218,7 @@ def file_layouts(files: dict, records: list) -> list[dict[str, Any]]:
             "access": f.access,
             "record_key": f.record_key,
             "varying": f.varying,
-            "records": [
-                {"name": r.name, "bytes": r.size, "fields": [_field_entry(x) for x in r.walk()]} for r in own
-            ],
+            "records": [{"name": r.name, "bytes": r.size, "fields": [_field_entry(x) for x in r.walk()]} for r in own],
         }
         if f.why:
             entry["note"] = f.why
@@ -287,9 +285,7 @@ def entity_layouts(project: Path, java: str) -> list[dict[str, Any]]:
     for text in list(found.values()):
         found.update(_classes(project, "entity/vsam/*.java", text))
     return [
-        _entity_entry(cls, text)
-        for cls, text in sorted(found.items())
-        if "@Entity" in text or "@Embeddable" in text
+        _entity_entry(cls, text) for cls, text in sorted(found.items()) if "@Entity" in text or "@Embeddable" in text
     ]
 
 

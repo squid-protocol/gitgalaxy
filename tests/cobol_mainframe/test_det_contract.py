@@ -498,7 +498,13 @@ def test_screen_layouts_read_the_view_models_the_forge_writes(tmp_path: Path) ->
     one = got[0]
     assert one["unnamed_literals"] == 1 and "refused" not in one
     a, p, r = one["fields"]
-    assert (a["property"], a["input"], a["numeric"], a["bright"], a["justify"]) == ("amt", True, True, True, "RIGHT,ZERO")
+    assert (a["property"], a["input"], a["numeric"], a["bright"], a["justify"]) == (
+        "amt",
+        True,
+        True,
+        True,
+        "RIGHT,ZERO",
+    )
     assert (p["dark"], p["initial"], p["line"], p["column"], p["length"]) == (True, 'a", "b', 3, 5, 8)
     assert (r["property"], r["occurs"], r["input"]) == ("row", 3, False)
     md = K.render_markdown(K.build_contract("Demo", JAVA, "", "x.cbl", screens=got))

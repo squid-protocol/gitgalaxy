@@ -497,12 +497,13 @@ def build_report(
 def sweep_totals(work: Path, catalogue: dict[str, Any] | None = None) -> dict[str, Any]:
     """#10821: the call-site verdicts summed over a `proof_sweep.py --det-only` work directory run with
     GITGALAXY_TELEMETRY_SITES=1, judged by the program's hits and by each call's own, in total and per estate (the
-    case name's first part). Only proven cases count; the rest, and any without telemetry, are named."""
+    case name's first part). Each case counts its own program's service, not the programs it calls, so a shared callee
+    is not counted once per case. Only proven cases count; the rest, and any without telemetry or service, are named."""
     cat = catalogue if catalogue is not None else load_catalogue()
     if (work / "det" / "summary.json").is_file():
         work = work / "det"  # proof_sweep.py's --work: the det leg has its own directory
     keys = ("total_sites", "safe_sites", "keep_sites", "unobserved_sites")
-    out: dict[str, Any] = {"cases": 0, "not_proven": [], "no_telemetry": [], "program": {}, "site": {}, "estates": {}}
+    out: dict[str, Any] = {"cases": 0, "not_proven": [], "no_telemetry": [], "no_service": [], "program": {}, "site": {}, "estates": {}}
     for row in json.loads((work / "summary.json").read_text(encoding="utf-8")):
         case = row["case"]
         if not row.get("proved"):
@@ -513,16 +514,20 @@ def sweep_totals(work: Path, catalogue: dict[str, Any] | None = None) -> dict[st
         if not (report.is_file() and sites.is_file()):
             out["no_telemetry"].append(case)  # never read as "no quirk fired"
             continue
+        name = f"{row['program'].replace('-', '')}service".lower()
+        source = next((s for s in (work / case / "port").rglob("*Service.java") if s.stem.lower() == name), None)
+        if source is None:
+            out["no_service"].append(case)
+            continue
         counts = json.loads(report.read_text(encoding="utf-8")).get("runtime_rules", {}).get("counts", {})
         site_counts = json.loads(sites.read_text(encoding="utf-8"))
         out["cases"] += 1
         estate = out["estates"].setdefault(case.split("-")[0], {"program": {}, "site": {}})
-        for source in sorted((work / case / "port").rglob("*Service.java")):
-            for granularity, at in (("program", None), ("site", site_counts)):
-                program = build_report(counts, cat, source_path=source, site_counts=at)["program"]
-                for total in (out[granularity], estate[granularity]):
-                    for key in keys:
-                        total[key] = total.get(key, 0) + program.get(key, 0)
+        for granularity, at in (("program", None), ("site", site_counts)):
+            program = build_report(counts, cat, source_path=source, site_counts=at)["program"]
+            for total in (out[granularity], estate[granularity]):
+                for key in keys:
+                    total[key] = total.get(key, 0) + program.get(key, 0)
     return out
 
 

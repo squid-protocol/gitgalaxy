@@ -150,6 +150,27 @@ python tests/tools/cobolrt_exit_report.py telemetry.json \
 }
 ```
 
+### Over every det case (#10821)
+
+```bash
+GITGALAXY_TELEMETRY_SITES=1 python tests/tools/proof_sweep.py --det-only --no-ratchet --work WORK
+python tests/tools/cobolrt_exit_report.py --sweep WORK
+```
+
+Each case counts the calls in its own program's service (called programs are left out). Over the 315 proven det cases
+on 2026-12-12, 32,107 calls:
+
+| | judged by program-wide hits | judged per call site |
+|---|---|---|
+| safe to simplify | 68.6% | **91.9%** |
+| keep `cobolrt` | 31.4% | 2.2% |
+| unobserved | none | 5.8% |
+
+Rules the runtime counts but no call may be kept by are listed, with why, in `TELEMETRY_ONLY` in the report tool.
+Most catalogue rules record no hit, so a call is judged only by the rules that do.
+
+---
+
 ## 5. Simplification workflow
 
 1. **Collect representative traffic:** Run with `-Dcobolrt.telemetry.dump=...` across a full business cycle (batch window, end-of-month, or staging replay) so rare data edge cases have a chance to fire.

@@ -127,12 +127,13 @@ def test_a_dirty_or_divide_rule_keeps_the_call_it_fires_in(rule: str, call: str)
 
 
 def test_sweep_totals_counts_only_proven_cases_with_telemetry(tmp_path: Path) -> None:
-    rows = [{"case": "toy-a", "proved": True}, {"case": "toy-b", "proved": False}, {"case": "toy-c", "proved": True}]
+    rows = [{"case": f"toy-{c}", "program": "TOY", "proved": c != "b"} for c in "abc"]
     (tmp_path / "summary.json").write_text(json.dumps(rows), encoding="utf-8")
     port, proof = tmp_path / "toy-a" / "port" / "x", tmp_path / "toy-a" / "proof"
     port.mkdir(parents=True)
     proof.mkdir()
     (port / "ToyService.java").write_text(JAVA, encoding="utf-8")
+    (port / "CalleeService.java").write_text(JAVA, encoding="utf-8")  # a called program: not this case's sites
     (proof / "report.json").write_text(json.dumps({"runtime_rules": {"counts": FIRED}}), encoding="utf-8")
     (proof / "runtime_rule_sites.json").write_text(json.dumps({"ToyService.java:7": {"#ran": 1}}), encoding="utf-8")
     out = cer.sweep_totals(tmp_path)

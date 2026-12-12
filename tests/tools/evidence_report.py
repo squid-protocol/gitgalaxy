@@ -645,6 +645,25 @@ def level_of(p: dict[str, Any], bars: dict[str, float]) -> tuple[str, list[str]]
     return "L4", [f"every surviving mutant of the det port accounted for (#4628, det_mutation.py: {why})"]
 
 
+# Owner-held levels: (estate, program basename lower-cased) -> (the highest level the report may give, why). One entry per
+# owner ruling; this is not a callee-holes rule, which `level_of` does not apply.
+LEVEL_CAPS: dict[tuple[str, str], tuple[str, str]] = {
+    ("example-health-apis", "hcprestw.cbl"): (
+        "L3",
+        "held below L4 (evidence policy sections 4 and 11; owner, 2026-12-12, #9631): HCP1BU01, which it LINKs, LINKs "
+        "LGUCDB01 and LGSTSQ, which the estate does not hold",
+    ),
+}
+
+
+def capped(estate: str, program: str, level: str, needs: list[str]) -> tuple[str, list[str]]:
+    """`level_of`'s answer, held at the program's owner-ruled cap (LEVEL_CAPS) when it is above it."""
+    cap = LEVEL_CAPS.get((estate, Path(program).name.lower()))
+    if cap is None or LEVELS.index(level) <= LEVELS.index(cap[0]):
+        return level, needs
+    return cap[0], [cap[1]]
+
+
 def mutation_of(case: dict[str, Any] | None, program: str, cache: dict[str, Any]) -> dict[str, Any]:
     """#4628: the det-port mutation result of the case for the program (det_mutation.measured, stale included),
     as the report shows it: the one-line `det_port`, the raw `score` and the L5 inputs."""
@@ -842,7 +861,7 @@ def build_program(m: dict[str, Any], estate: str, ctx: dict[str, Any]) -> dict[s
         p["equivalence"] = {"cases": cases, "chosen": c}
         p["coverage"] = coverage_of(c, ctx["swept"], ctx["ledger"])
         p["mutation"] = mutation_of(c, prog, ctx.setdefault("mutation", {}))
-        lvl, nxt = level_of(p, ctx["bars"])
+        lvl, nxt = capped(estate, prog, *level_of(p, ctx["bars"]))
         key = (
             LEVELS.index(lvl),
             c is not None and c["role"] == "program",

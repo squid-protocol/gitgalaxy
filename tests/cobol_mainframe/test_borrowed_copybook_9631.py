@@ -15,6 +15,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "tests" / "tools"))
 import equivalence_cics  # noqa: E402  (bare import: tests/ has no __init__.py)
+import evidence_report as er  # noqa: E402
 
 from gitgalaxy.tools.cobol_to_java.det.engine_layout import EngineLayouts, LayoutDisagrees  # noqa: E402
 from gitgalaxy.tools.cobol_to_java.det.layout import Item  # noqa: E402
@@ -68,3 +69,24 @@ def test_an_estate_member_or_a_different_name_is_still_refused(tmp_path, member)
     records, lines = _record(tmp_path / member, root)
     with pytest.raises(LayoutDisagrees, match="unexpanded: BORROWED"):
         _layouts(root).apply(records, lines)
+
+
+def test_hcprestw_is_held_below_l4_whatever_its_own_coverage_reaches(monkeypatch):
+    """Policy section 11: the report says L3 even when every bar of its own is met; no other program is held."""
+    estate = "example-health-apis"
+    committed = json.loads((er.OUT / estate / "report.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(er, "level_of", lambda p, bars: ("L4", []))
+    monkeypatch.setattr(
+        er.pb, "equivalence_runs", dict
+    )  # no level is computed from them here, and reading them is slow
+    monkeypatch.setattr(er.pb, "ledger_linked", lambda cases: {})
+    measured = dict(committed["measured"])  # the two rows under test: a whole-estate build is past the time ratchet
+    measured["programs"] = [m for m in measured["programs"] if Path(m["program"]).stem in ("HCPRESTW", "HCTRESTW")]
+    built = er.build(measured, estate, committed["bars"])
+    rows = {Path(p["program"]).stem: p for p in built["programs"]}
+    assert rows["HCPRESTW"]["level"] == "L3" and "LGUCDB01" in rows["HCPRESTW"]["next"][0]
+    assert rows["HCTRESTW"]["level"] == "L4"
+
+
+def test_the_cap_never_raises_a_level():
+    assert er.capped("example-health-apis", "x/HCPRESTW.cbl", "L1", ["a case"]) == ("L1", ["a case"])

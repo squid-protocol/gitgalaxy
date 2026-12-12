@@ -421,8 +421,12 @@ def test_a_case_json_or_evidence_selects_the_tests_that_name_the_case_or_the_fil
     assert 1 < len(p["paths"]) <= max_selected(True) and all((sp.REPO_ROOT / x).exists() for x in p["paths"])
 
 
+SAMPLED_PLANS = 24
+
+
 def test_sampled_case_json_and_evidence_plans_stay_within_the_cap():
-    # every 8th file keeps this under a second (all 236 took 19 s); the parametrized test above pins named examples
+    # a fixed-size spread, not every Nth file: each plan() scans all the tests, so a sample that grows with the cases
+    # crosses the time ratchet; the parametrized test above pins named examples
     root = sp.REPO_ROOT / "tests" / "equivalence"
     files = sorted(
         f.relative_to(sp.REPO_ROOT).as_posix()
@@ -430,7 +434,7 @@ def test_sampled_case_json_and_evidence_plans_stay_within_the_cap():
         for f in root.glob(f"*/{name}")
     )
     assert files
-    for f in files[::8]:
+    for f in files[:: -(-len(files) // SAMPLED_PLANS)]:  # ceiling stride: at most SAMPLED_PLANS files
         p = plan([f])
         if p["mode"] == "select":
             assert len(p["paths"]) <= max_selected(True), f

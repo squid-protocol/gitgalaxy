@@ -2961,7 +2961,7 @@ def variant_code(gen: G.Gen, roots: dict, members: dict[int, list[str]]) -> tupl
                         f"        BigDecimal {name}Value() {{",
                         f"            BigDecimal v = Cobol.valid({name}, {G.jstr(x.name)});",
                         "            // (never the decoded object itself: stored back, it is a number set)",
-                        f"            return v == {read} ? new BigDecimal(v.unscaledValue(), v.scale()) : v;",
+                        f"            return v == {read} ? new BigDecimal(v.toString()) : v;",
                         "        }",
                     ]  # fmt: skip
                     if id(x) in gen.view_shown:  # DISPLAY: the bytes, without giving up the view
@@ -2975,7 +2975,7 @@ def variant_code(gen: G.Gen, roots: dict, members: dict[int, list[str]]) -> tupl
                     # a copy: reading a signed zoned item rewrites its sign byte (as GnuCOBOL's arithmetic does)
                     copy = re.sub(r"^(Field\.\w+\()[^,]+, \d+, ", rf"\g<1>Storage.of({f}.raw()), 0, ", f)
                     down += [f"{read} = Cobol.decoded({copy}, CS);",
-                             f"{read} = {read} == null ? null : new BigDecimal({read}.unscaledValue(), {read}.scale());",
+                             f"{read} = {read} == null ? null : new BigDecimal({read}.toString());",
                              f"{name} = {read};"]  # fmt: skip
                 else:  # BIN
                     fields.append(f"        long {name};  // {x.name} PIC {x.pic} {x.usage}")

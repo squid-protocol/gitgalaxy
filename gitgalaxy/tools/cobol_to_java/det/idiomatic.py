@@ -12,6 +12,7 @@ Four semantics-preserving passes that make generated Java read and classify like
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -228,6 +229,23 @@ def promote_single_paragraph_locals(java: str) -> tuple[str, list[str]]:
     return "\n".join(out_lines) + ("\n" if java.endswith("\n") else ""), sorted(promoted)
 
 
+_PORT_CALL = re.compile(r"\b\w*[pP]orts\.")
+
+
+def _adapter_code(lines: list[str]) -> list[str]:
+    """The comment- and string-stripped lines of the port adapters (det/ports.py's inner classes)."""
+    code: list[str] = []
+    inside = False
+    for ln in lines:
+        if ln.startswith("    private final class ") and "Adapter implements " in ln:
+            inside = True
+        elif ln == "    }":
+            inside = False
+        elif inside:
+            code.append(_strip_comments_and_strings(ln))
+    return code
+
+
 def parameterize_leaf_methods(java: str, *, max_params: int = 4) -> tuple[str, list[dict[str, Any]]]:
     """Pass read-only lifted fields as explicit parameters to leaf `private void` methods."""
     lines = java.splitlines()
@@ -249,6 +267,7 @@ def parameterize_leaf_methods(java: str, *, max_params: int = 4) -> tuple[str, l
             if f"{target}();" in stripped:
                 call_sites[target].append(ln_idx)
 
+    ported = _adapter_code(lines)  # #10906: a port's adapter assigns fields its caller's body never does
     changes: list[dict[str, Any]] = []
     header_edits: dict[int, str] = {}
     call_edits: dict[int, list[tuple[str, str]]] = {}
@@ -268,11 +287,14 @@ def parameterize_leaf_methods(java: str, *, max_params: int = 4) -> tuple[str, l
         if calls_other_pv0:
             continue
         # Find lifted fields that are read in `m` and NEVER assigned in `m`
+        calls_port = any(_PORT_CALL.search(c) for c in method_codes[mi])
         params: list[tuple[str, str]] = []
         for fname, (jtype, _) in decls.items():
             if not any(_contains_ident(c, fname) for c in method_codes[mi]):
                 continue
             if any(_is_assignment_to(c, fname) for c in method_codes[mi]):
+                continue
+            if calls_port and any(_is_assignment_to(c, fname) for c in ported):
                 continue
             params.append((jtype, fname))
             if len(params) >= max_params:

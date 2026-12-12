@@ -668,7 +668,7 @@ JOURNEY = ROOT / "docs/language_status/estate_journey/journey.json"
 def add_blocker_loop(d, key: str) -> None:
     """One more loop, in the free space over the scan: the blocker report, fix, rescan. Its count is the estate's
     programs the translator could not yet do whole, counted down from its first recorded count to its best, so it
-    runs off the clock. The rewrite loop reads "variable" too, as the mutation loop does."""
+    runs off the clock. Each loop whose length varies shows an estimate in place of a run time."""
     estate = next(e for e in json.loads(JOURNEY.read_text(encoding="utf-8"))["estates"] if e["key"] == key)
     total = estate["program_basis"]
     whole = [p["whole"] for p in estate["series"] if p.get("whole") is not None]
@@ -692,11 +692,21 @@ def add_blocker_loop(d, key: str) -> None:
     d["stages"] = [(k, 0.0 if k == "model" else secs, n, lbl) for k, secs, n, lbl in d["stages"]]
 
 
-def variable_chip(g, x, y, key):
+# about how long each loop takes on this estate, in the colour key of its loop: estimates, not measurements
+# (docs/language_status/loop_time_estimates.md)
+ESTIMATE = {
+    "blockers": "est. ~3 days",
+    "harness": "est. ~4 days",
+    "native": "est. ~1 day",
+    "mutation": "est. ~3 weeks",
+}
+
+
+def estimate_chip(g, x, y, key):
     """The time of a loop whose length is not the pipeline's to say."""
-    tw = g.textlength("variable", font=f_sb)
+    tw = g.textlength(ESTIMATE[key], font=f_sb)
     g.rounded_rectangle([x - tw / 2 - 7, y - 9, x + tw / 2 + 7, y + 9], 6, fill=tint(C[key], 0.35))
-    g.text((x, y), "variable", font=f_sb, fill=INK, anchor="mm")
+    g.text((x, y), ESTIMATE[key], font=f_sb, fill=INK, anchor="mm")
 
 
 def blocker_text(g, d, state, frac):
@@ -719,7 +729,7 @@ def blocker_text(g, d, state, frac):
     txt(g, (cx, cy + 30), under, f_s, INK2, "mm")
     txt(g, (cx - r - 14, cy - 8), "fix", f_code, INK2, "rm")
     txt(g, (cx - r - 14, cy + 10), "rescan", f_code, INK2, "rm")
-    variable_chip(g, cx - r - 38, cy + 44, "blockers")
+    estimate_chip(g, cx - r - 34, cy - 46, "blockers")
 
 
 def improve_label(g, lit):
@@ -727,7 +737,7 @@ def improve_label(g, lit):
     on = lit["prove"] != "off"
     txt(g, (862, 340), "differences: fix the translator", f_code, INK2 if on else MUTED)
     if on:
-        variable_chip(g, 894, 370, "harness")
+        estimate_chip(g, 894, 370, "harness")
 
 
 def loop_chips(g, lit):
@@ -735,9 +745,9 @@ def loop_chips(g, lit):
     (mx, my), mr = LOOPS["mutation"]
     (rx, ry), rr = LOOPS["model"]
     if lit["mutation"] != "off":
-        variable_chip(g, mx - mr - 30, my + 50, "mutation")
+        estimate_chip(g, mx - mr - 30, my + 66, "mutation")
     if lit["model"] != "off":
-        variable_chip(g, rx + rr + 6, ry + 62, "native")
+        estimate_chip(g, rx + rr + 6, ry + 86, "native")
 
 
 # --- frames --------------------------------------------------------------------------------------------------------
@@ -840,7 +850,11 @@ def clock_bar(g, d, real, total, active, speed, label):
     if (x1 - x0) * frac >= 8:
         g.rounded_rectangle([x0, y - 3, x0 + (x1 - x0) * frac, y + 3], 3, fill=OK if done else C["skeleton"])
     if done:
-        left = f"{dur(total)} of machine time" + (" + variable" if "blockers" in ORDER else "")
+        left = (
+            f"{round(total / 60)} min machine time + weeks of engineering"
+            if "blockers" in ORDER
+            else f"{dur(total)} of machine time"
+        )
         mo = d["model"]
         right = (f"{d['scan']['total']} files → {d['cases']} cases in Java, {d['proved']} equal · {d['ladder']['counts'][4]} of {d['ladder']['programs']} programs at L4"
                  f"   ·   model rewrite: a recorded run ({mo['issue']})")  # fmt: skip
@@ -848,7 +862,7 @@ def clock_bar(g, d, real, total, active, speed, label):
         left, right = "00:00", "the estate, as the engine sorts it"
     else:
         varies = active == "blockers" or (active in ("mutation", "model") and "blockers" in ORDER)
-        left = "variable" if varies else clock_text(real)
+        left = ESTIMATE["native" if active == "model" else active] if varies else clock_text(real)
         if active in ("mutation", "blockers") or (active == "model" and "blockers" in ORDER):
             right = label
         else:

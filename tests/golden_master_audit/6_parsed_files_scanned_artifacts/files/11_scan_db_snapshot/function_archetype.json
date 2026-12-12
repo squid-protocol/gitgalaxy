@@ -47639,7 +47639,7 @@
       "r/dplyr_package/bind-rows.R": {
         "bind_rows@30": "Many-Argument Workhorses",
         "dataframe_ish@92": "Compute Cores",
-        "is_flattenable@34": "Compute Cores"
+        "is_flattenable@34": "Parameter Forwarders"
       },
       "r/dplyr_package/by.R": {
         "check_by@94": "Many-Argument Workhorses",
@@ -47936,6 +47936,7 @@
         "global_entrace@55": "Compute Cores",
         "global_entrace_fallback@71": "Compute Cores",
         "has_recover@224": "I/O & Config Routines",
+        "hnd_entrace@91": "Parameter Forwarders",
         "max_entracing@220": "Interface Declarations",
         "signal_context_info@281": "Compute Cores",
         "sys_body@338": "Parameter Forwarders"

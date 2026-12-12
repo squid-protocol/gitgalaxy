@@ -30,20 +30,22 @@ Because most languages (and ~30–40 families even in parser-backed languages) w
 4. **Run the 6-gate SOP-001-v1 battery:**
    ```sh
    python tests/tools/family_decoy_runner.py --lang <langs>            # dry run
-   python tests/tools/family_decoy_runner.py --lang <langs> --write    # merge into baseline
-   python tests/tools/family_decoy_runner.py --all-langs --write       # full sweep incl. unscored families on parser langs
+   python tests/tools/family_validity_refresh.py                      # what main's refresh would record, regressions first
    ```
-   `--write` replaces each measured entry whole (an `SOP-002-v1` row loses its `protocol`) and reindents all of
-   `tests/family_validity_baseline.json`: carry only the changed cells into the committed file (#9565).
+   **Do not commit SOP-001 rows.** They are regenerated on main (`family-validity-refresh.yml` runs
+   `tests/tools/family_validity_refresh.py --write` and opens an auto-merging bot PR from `auto/family-validity-refresh`);
+   PRs that committed them conflicted with each other. Quote the dry-run lines in the PR body instead. The PR gate
+   (`tests/tools/test_family_validity_refresh.py`) fails only on a regression: a gate pass -> leak, a string that starts to
+   count, or a positive control that stops firing. A regression you mean to keep: edit only those rows in the PR.
+   A new trigger context or syntax in `family_decoy_runner.py` is a PR change; the rows it produces are main's.
 
 5. **Triage and file issues for every leak (G2, G3, G4, G5, G6b):**
    - Do **not** hide leaks or cherry-pick weaker triggers.
    - Reproduce via `Prism.split_streams` + `StructuralExtractor.splice`, check for duplicate open issues, and file one GitHub issue per root cause citing **SOP-001** and **#8863**.
 
-6. **Regenerate validity charts and verify:**
+6. **Verify** (the charts render from main's baseline after the bot PR merges; `family_validity_chart.py --write` only for a local look):
    ```sh
-   python tests/tools/family_validity_chart.py --write
-   pytest -q tests/tools/test_family_decoy_runner.py tests/tools/test_family_validity_chart.py tests/tools/test_language_sheets.py
+   pytest -q tests/tools/test_family_decoy_runner.py tests/tools/test_family_validity_refresh.py tests/tools/test_family_validity_chart.py
    ```
    Run `ruff format`, `ruff_audit.py --ci`, `mypy_audit.py --ci`, `dead_key_audit.py --ci`, and `doc_refs_audit.py --ci`.
 
@@ -55,6 +57,7 @@ Because most languages (and ~30–40 families even in parser-backed languages) w
 - silence a G5 (`ident_boundary`) leak by switching to a different keyword instead of reporting the missing boundary
 - mix unrelated engine regex fixes into a decoy-measurement PR without explicit approval and golden-master attribution
 - commit or hand-edit `docs/self_scan/family_validity_*.svg` (they are generated and published, not committed)
+- commit SOP-001 or `planted` rows of `tests/family_validity_baseline.json` (main's bot records them)
 
 ## Report back
 - Protocol version (`SOP-001-v1`)

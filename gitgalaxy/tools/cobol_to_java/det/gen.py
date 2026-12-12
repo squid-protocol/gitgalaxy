@@ -1200,29 +1200,57 @@ class Gen:
                 # a loop's condition is evaluated again after a body that may switch views: the bytes it reads (or a
                 # typed item's) stay byte storage in every view -- no typed field shadows them, so no switch is due
                 used = [*self.view_release.get(fam, []), *(x for xs in ks.values() for x in xs)]
-                spans = [(x.offset, x.offset + x.size * max(x.occurs, 1)) for x in used]
-                for v in self.variant_views.get(fam, {}).values():
-                    for x in v.walk():
-                        lo, hi = x.offset, x.offset + x.size
-                        if id(x) in self.lifted and any(a < hi and lo < b for a, b in spans):
-                            self.violate(x)
+                for x in self.typed_overlapping(fam, used):
+                    self.violate(x)
                 continue
-            if (ks and fam in self.view_release) or len(ks) > 1:
+            bytes_used = self.view_release.get(fam, [])
+            if len(ks) > 1:
+                conflict = True
+            elif ks:  # a view and the bytes: no conflict unless the bytes overlap a typed item (or a use of the view)
+                view_used = [x for xs in ks.values() for x in xs]
+                conflict = bool(bytes_used) and (
+                    bool(self.typed_overlapping(fam, bytes_used)) or self.spans_overlap(bytes_used, view_used)
+                )
+            else:
+                conflict = False
+            if conflict:
                 for xs in ks.values():
                     for x in xs:
                         self.violate(x)
                 continue
-            self.views_used.add(fam)
             if ks:
                 (k,) = ks
+                self.views_used.add(fam)
                 pre.append(f"{ind}{self.view_method(fam, k)}();")
-            else:
+            elif self.typed_overlapping(fam, bytes_used):
+                # (bytes overlapping no typed item of any view are shadowed by nothing: no release is due)
+                self.views_used.add(fam)
                 pre.append(f"{ind}{self.release_method(fam)}();")
         if not pre:
             return lines
         out = list(lines)
         at = 1 if out and out[0].lstrip().startswith("//") else 0
         out[at:at] = pre
+        return out
+
+    @staticmethod
+    def use_spans(used: list[L.Item]) -> list[tuple[int, int]]:
+        """Offset spans of items used; a subscripted or reference-modified use counts as the whole item (OCCURS too)."""
+        return [(x.offset, x.offset + x.size * max(x.occurs, 1)) for x in used]
+
+    def spans_overlap(self, a: list[L.Item], b: list[L.Item]) -> bool:
+        sb = self.use_spans(b)
+        return any(lo < d and c < hi for lo, hi in self.use_spans(a) for c, d in sb)
+
+    def typed_overlapping(self, fam: int, used: list[L.Item]) -> list[L.Item]:
+        """The typed (lifted) items, in any view of the family, whose bytes overlap those of the items used."""
+        spans = self.use_spans(used)
+        out = []
+        for v in self.variant_views.get(fam, {}).values():
+            for x in v.walk():
+                lo, hi = x.offset, x.offset + x.size * max(x.occurs, 1)
+                if id(x) in self.lifted and any(a < hi and lo < b for a, b in spans):
+                    out.append(x)
         return out
 
     def view_method(self, fam: int, k: int) -> str:

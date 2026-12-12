@@ -13,7 +13,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | HFP: COMP-1 / COMP-2 as hexadecimal floating point | `Hfp.java`, `HfpSpec.java` | 14 | yes |
 | EDIT: numeric editing | `Editing.java`, `EditingSpec.java` | 5 | yes |
 | FUNC: intrinsic functions | `Funcs.java`, `Accept.java`, `FuncSpec.java` | 12 | yes |
-| CICS: EXEC CICS data movement | `cics/DetCics.java`, `cics/DetJustify.java` | 27 | yes |
+| CICS: EXEC CICS data movement | `cics/CommareaBinding.java`, `cics/DetCics.java`, `cics/DetJustify.java` | 27 | yes |
 | SQL: embedded SQL | `sql/DetSql.java` | 14 | yes |
 | LE: Language Environment callable services | `le/Ceecond.java`, `le/Ceencod.java`, `le/Ceedate.java`, `le/Ceedatm.java`, `le/Ceedays.java`, `le/Ceedywk.java`, `le/Ceegmt.java`, `le/Ceegmto.java`, `le/Ceeisec.java`, `le/Ceeloct.java`, `le/Ceeqcen.java`, `le/Ceeseci.java`, `le/Ceesecs.java`, `le/Ceeutc.java`, `le/Cobdatft.java`, `le/Dsntiac.java`, `le/LeTime.java`, `le/Mvswait.java`, `le/Zuidstck.java` | 21 | yes |
 | DLI: IMS DL/I database calls | `dli/DetDli.java` | 16 | yes |

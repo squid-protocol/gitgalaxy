@@ -160,7 +160,11 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
   EXEC SQL statements with their host variables, FILE-CONTROL files, DISPLAY (SYSOUT);
 - **quirks**: byte-exact behaviour to reproduce on purpose, each with its COBOL line and a case that compares it,
   curated in `tests/equivalence/contract/quirks.json`. A quoted line that no longer matches the source stops the run;
-- **rulings**: the owner rulings that apply to the program, from `tests/equivalence/contract/rulings.json`.
+- **rulings**: the owner rulings that apply to the program, from `tests/equivalence/contract/rulings.json`;
+- **SQL host variables**: each one's PIC, usage and bytes, VARCHAR pairs and host structures, as the translator
+  resolved it through the program's copybooks and SQL INCLUDEs;
+- **facade and COMMAREA DTOs**: every `dto/contract` class the service names, with nested parts: per property the
+  COBOL name, PIC, IBM offset and bytes. A DTO or host variable that cannot be laid out is listed with the reason.
 
-Not yet in it (remaining slices of #10921): SQL host-variable widths, facade DTO layouts.
+Not yet in it: file record layouts, BMS screen DTOs, and contracts for sibling programs of one source file.
 - The archetype mix in `tests/tools/java_likeness_score.py` reads an interface-only file (a companion Port) as "Interface Declarations Files" and reports the count as `interface_remapped`; the engine labels such a file "State Mutators" (#10916).

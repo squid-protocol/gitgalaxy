@@ -54,6 +54,7 @@ class Result:
     extra: list[Result] = field(default_factory=list)  # #5106: the sibling programs' services this one CALLs
     # the idiomatic passes' LINKAGE records with their COBOL layouts: the companions' typed entries (companions.py)
     record_layouts: tuple[COMP.RecordLayout, ...] = ()
+    sql_hosts: tuple[dict, ...] = ()  # #10921: the contract's SQL host variables (det.sql.Sql.host_layouts)
 
 
 IMAGE_PIECE = 400  # base64 characters per line of a storage image
@@ -2802,7 +2803,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                     lift_reasons[it.name] = lift_reasons_by_id[id(it)]
         if lift_reasons:
             stats["lift_reasons"] = dict(sorted(lift_reasons.items()))
-    return Result(java, service, stats, siblings_out, record_layouts)
+    sql_hosts = tuple(gen.sql.host_layouts()) if gen.sql is not None else ()  # (#10921: after the Java is emitted)
+    return Result(java, service, stats, siblings_out, record_layouts, sql_hosts)
 
 
 def _record_io(proc: S.Procedure, fd: G.FileDef, records: list) -> bool:

@@ -2973,7 +2973,7 @@ def variant_code(gen: G.Gen, roots: dict, members: dict[int, list[str]]) -> tupl
                                    "            }", "            return f;", "        }"]  # fmt: skip
                     up += [f"if ({name} != {read}) {{", f"    Cobol.store({f}, {name}, false, CS);", "}"]
                     # a copy: reading a signed zoned item rewrites its sign byte (as GnuCOBOL's arithmetic does)
-                    copy = re.sub(r"^(Field\.\w+\()[^,]+, \d+, ", lambda m: f"{m[1]}Storage.of({f}.raw()), 0, ", f)
+                    copy = re.sub(r"^(Field\.\w+\()[^,]+, \d+, ", rf"\g<1>Storage.of({f}.raw()), 0, ", f)
                     down += [f"{read} = Cobol.decoded({copy}, CS);",
                              f"{read} = {read} == null ? null : new BigDecimal({read}.unscaledValue(), {read}.scale());",
                              f"{name} = {read};"]  # fmt: skip

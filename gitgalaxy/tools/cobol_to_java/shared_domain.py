@@ -374,6 +374,80 @@ def seed(
     return plan, glossary
 
 
+_SHOWN_PROGRAMS = 6  # sharing programs named per record; the rest are counted
+
+
+def _field_lines(fields: list[dict], depth: int) -> list[str]:
+    """One line per field of the plan (FILLER has no name to reuse; its own children do)."""
+    out: list[str] = []
+    for f in fields:
+        pad = "  " * depth
+        if f["cobol"] == "FILLER":
+            out += _field_lines(f.get("fields") or [], depth)
+            continue
+        if "record" in f:  # a group another copybook, or a REDEFINES variant, declares
+            kind = f" (redefines `{f['redefines']}`)" if f.get("redefines") else ""
+            out.append(f"{pad}- `{f['cobol']}` is record `{f.get('type', f['record'])}`{kind}")
+            continue
+        notes = [f"PIC {f['pic']}"] if f.get("pic") else []
+        if f.get("usage") and f["usage"] != "DISPLAY":
+            notes.append(str(f["usage"]))
+        if f.get("occurs", 1) > 1 or f.get("depending"):
+            notes.append(f"OCCURS {f['occurs']}" + (f" on `{f['depending']}`" if f.get("depending") else ""))
+        if f.get("redefines"):
+            notes.append(f"redefines `{f['redefines']}`")
+        if f.get("aliases"):
+            notes.append("also " + ", ".join(f"`{a}`" for a in f["aliases"]))
+        out.append(f"{pad}- `{f['cobol']}` -> `{f['java']}`" + (f" ({'; '.join(notes)})" if notes else ""))
+        enum = f.get("enum")
+        if enum:
+            constants = ", ".join(f"{c['java']} = {' / '.join(c['values'])}" for c in enum["constants"])
+            out.append(f"{pad}  enum `{enum['java']}`: {constants}")
+        out += _field_lines(f.get("fields") or [], depth + 1)
+    return out
+
+
+def prompt_section(plan: dict, programs: list[str], written: dict[str, list[str]] | None = None) -> str:
+    """The part of a cleanup prompt that names what `programs` (paths relative to the estate) share with the rest of
+    the estate. `written`: class name -> the files an earlier cleanup or target already declares it in."""
+    wanted = set(programs)
+    records = [r for r in plan["records"] if wanted & set(r["programs"])]
+    records.sort(key=lambda r: not r["shared"])  # stable: the plan's order within each half
+    unreadable = {u["program"]: u["reason"] for u in plan["unreadable"]}
+    out = [
+        "## Shared domain classes and names of this estate (#10923)",
+        "",
+        "Use these class, field, enum and constant names. A shared record is one class for every program that copies it.",
+        "",
+    ]
+    out += [
+        f"- **Not in the plan:** `{p}` could not be read ({unreadable[p]})." for p in sorted(wanted & set(unreadable))
+    ]
+    if not records:
+        out.append("No record of an estate copybook was found for this case's programs.")
+    for r in records:
+        others = sorted(set(r["programs"]) - wanted)
+        size = f", {r['size']} bytes" if r["size"] is not None else ""
+        out += ["", f"### `{r['java']}` (`{r['package']}`)", ""]
+        out.append(f"COBOL `{r['cobol']}` of `{r['copybook']}`{size}.")
+        if r["aliases"]:
+            out.append("Also named " + ", ".join(f"`{a}`" for a in r["aliases"]) + ".")
+        if others:
+            more = f" and {len(others) - _SHOWN_PROGRAMS} more" if len(others) > _SHOWN_PROGRAMS else ""
+            out.append("Also used by " + ", ".join(f"`{p}`" for p in others[:_SHOWN_PROGRAMS]) + more + ".")
+        elif not r["shared"]:
+            out.append("Only this case uses it.")
+        if r["conflict"]:
+            out.append("**Layout conflict:** another record from the same declaration differs; do not merge them.")
+        for path in (written or {}).get(r["java"], []):
+            out.append(
+                f"**Already written:** `{path}`. Check it holds this record, then reuse or extend it; its name "
+                "and package win."
+            )
+        out += ["", *_field_lines(r["fields"], 0)]
+    return "\n".join(out) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Seed an estate's shared domain plan and naming glossary (#10923).")
     ap.add_argument("estate", type=Path)

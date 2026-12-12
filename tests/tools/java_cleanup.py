@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
 """The LLM cleanup loop's one command (#10922, epic #10900): lay a cleaned Java port over a det port and prove it.
 
+    python tests/tools/java_cleanup.py brief CASE --work W [--shared DIR ...] [--glossary F] [--corpus-dir D]
     python tests/tools/java_cleanup.py prove CASE --clean DIR --work W [--tokens-in N --tokens-out N --usd X]
     python tests/tools/java_cleanup.py summary --work W
+
+`brief` writes W/CASE/cleanup/prompt.md, the cleanup prompt of one case (#10923): the cleanup brief, then the shared
+classes and names the case's programs use, from a plan seeded over the case's whole estate. The plan and the glossary
+stay in W/shared_domain/<corpus>/ and that glossary's names win on the next case, so one W per estate keeps every
+cleanup on the same names (edit the glossary to rename). A class already written under a `--shared` directory (an
+earlier case's `--clean`), or under a target of another program of the estate, is named with its path.
 
 `prove` det-ports CASE into W once (the P2 Java-like profile: the cobolrt, the project files and the comparison),
 copies W/CASE/port, drops from the copy every det file a file of DIR replaces, lays DIR over it (DIR is laid out like
@@ -32,6 +39,9 @@ TOOLS = Path(__file__).resolve().parent
 PROFILE = ["--style", "structured", "--typed", "--groups", "--idiomatic"]
 LOG_NAME = "cleanup_log.jsonl"
 FIELDS_SHOWN = 4
+CASES = TOOLS.parent / "equivalence"
+TARGETS = TOOLS.parent / "java_targets"
+BRIEF = TOOLS.parents[1] / "docs" / "java_like" / "cleanup_brief.md"
 
 
 def replaced_by(clean: Path, det_port: Path) -> list[Path]:
@@ -204,6 +214,92 @@ def _det_port(case: str, work: Path) -> Path:
     return port
 
 
+def load_case(name: str) -> dict[str, Any]:
+    """A case by name: its case.json, or the job case of that name (as `equivalence.load_case` finds it)."""
+    path = CASES / name / "case.json"
+    if not path.is_file():
+        path = CASES / "jobs" / f"{name}.json"
+    if not path.is_file():
+        raise SystemExit(f"{name}: no such case under {CASES}")
+    case: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return case
+
+
+def case_programs(case: dict[str, Any]) -> list[str]:
+    """Every COBOL source a case runs, as the case writes it: its own, its linked and child programs', its
+    subprograms, and those of each case a job step names."""
+    found = [case.get("program_source")]
+    found += [p.get("program_source") for p in case.get("programs") or []]
+    found += list(case.get("subprograms") or [])
+    for step in case.get("steps") or []:
+        if "case" in step:
+            found += case_programs(load_case(step["case"]))
+    return list(dict.fromkeys(p for p in found if p))
+
+
+def written_classes(corpus: str, programs: list[str], shared: list[Path]) -> dict[str, list[str]]:
+    """Class name -> the files that already declare it: every `.java` under the `shared` directories, and under each
+    hand-written target of this estate. A target of one of this case's own programs is left out: it is the answer."""
+    roots = list(shared)
+    for target in sorted(TARGETS.glob("*/port")):
+        name = target.parent.name
+        if not ((CASES / name / "case.json").is_file() or (CASES / "jobs" / f"{name}.json").is_file()):
+            continue
+        other = load_case(name)
+        if other.get("corpus") == corpus and not set(case_programs(other)) & set(programs):
+            roots.append(target)
+    out: dict[str, list[str]] = {}
+    for root in roots:
+        for f in sorted(root.rglob("*.java")):
+            out.setdefault(f.stem, []).append(str(f.resolve()))
+    return {name: list(dict.fromkeys(paths)) for name, paths in out.items()}  # a target also passed as --shared
+
+
+def _corpus_dir(name: str) -> Path:
+    import mainframe_corpus
+
+    return mainframe_corpus.require_clone(mainframe_corpus.select([name])[0])
+
+
+def brief(args: argparse.Namespace) -> int:
+    repo = str(TOOLS.parents[1])
+    if repo not in sys.path:
+        sys.path.insert(0, repo)  # before gitgalaxy: a shared venv may hold another checkout's editable install
+    from gitgalaxy.tools.cobol_to_java import shared_domain
+
+    case = load_case(args.case)
+    programs = case_programs(case)
+    corpus = case["corpus"]
+    for d in args.shared:
+        if not d.is_dir():
+            raise SystemExit(f"--shared {d}: not a directory")
+    root: Path = args.corpus_dir or _corpus_dir(corpus)
+    out = args.work / "shared_domain" / corpus
+    glossary_file = out / "glossary.json"
+    if args.glossary and not args.glossary.is_file():
+        raise SystemExit(f"--glossary {args.glossary}: not a file")
+    reviewed = args.glossary or (glossary_file if glossary_file.is_file() else None)
+    previous = json.loads(reviewed.read_text(encoding="utf-8")) if reviewed else None
+    plan, glossary = shared_domain.seed(root, previous=previous)
+    out.mkdir(parents=True, exist_ok=True)
+    for file, data in ((out / "domain_plan.json", plan), (glossary_file, glossary)):
+        file.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    section = shared_domain.prompt_section(plan, programs, written_classes(corpus, programs, args.shared))
+    outside = [p for p in programs if not (root / p).is_file()]
+    for p in outside:  # `@case/...`: a program the case carries, or a path the estate does not hold
+        section += (
+            f"\n- **Not in the plan:** `{p}` is not a file of the estate; read its records from its own source.\n"
+        )
+    prompt = args.work / args.case / "cleanup" / "prompt.md"
+    prompt.parent.mkdir(parents=True, exist_ok=True)
+    head = f"\n## This case\n\n`{args.case}` (estate `{corpus}`): " + ", ".join(f"`{p}`" for p in programs) + "\n\n"
+    prompt.write_text(BRIEF.read_text(encoding="utf-8") + head + section, encoding="utf-8")
+    print(f"prompt: {prompt}")
+    print(f"glossary: {glossary_file}")
+    return 0
+
+
 def prove(args: argparse.Namespace) -> int:
     work: Path = args.work
     clean: Path = args.clean
@@ -248,6 +344,12 @@ def summary(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    b = sub.add_parser("brief")
+    b.add_argument("case")
+    b.add_argument("--work", type=Path, required=True)
+    b.add_argument("--shared", type=Path, action="append", default=[], help="an earlier cleanup's --clean directory")
+    b.add_argument("--glossary", type=Path, help="a reviewed glossary.json (default: the one already in --work)")
+    b.add_argument("--corpus-dir", type=Path, help="the estate's root (default: the case's pinned corpus)")
     p = sub.add_parser("prove")
     p.add_argument("case")
     p.add_argument(
@@ -263,7 +365,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("summary")
     s.add_argument("--work", type=Path, required=True)
     args = ap.parse_args(argv)
-    return prove(args) if args.cmd == "prove" else summary(args)
+    return {"brief": brief, "prove": prove, "summary": summary}[args.cmd](args)
 
 
 if __name__ == "__main__":

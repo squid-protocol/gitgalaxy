@@ -223,6 +223,8 @@ TEXT_ACCEPTED = [
     ({"cmd": "SEND-TEXT", "resp": "INVREQ"}, "SEND-TEXT - 1 16 200"),
     ({"cmd": "SEND-TEXT", "resp": "INVREQ", "resp2": 200, "nth": 2}, "SEND-TEXT - 2 16 200"),
     ({"cmd": "SEND-TEXT", "resp": "LENGERR", "nth": "*"}, "SEND-TEXT - * 22 0"),
+    # #9630: a plain SEND's TERMERR (81, IBM states no RESP2): ECS001's closing SEND
+    ({"cmd": "SEND-TEXT", "resp": "TERMERR"}, "SEND-TEXT - 1 81 0"),
 ]
 
 
@@ -235,6 +237,7 @@ TEXT_REFUSED = [
     {"cmd": "SEND-TEXT", "resp": "TSIOERR", "resp2": 1},  # IBM states no RESP2
     {"cmd": "SEND-TEXT", "resp": "INVREQ", "resp2": 5},  # not IBM's 200
     {"cmd": "SEND-TEXT", "resp": "LENGERR", "resp2": 1},
+    {"cmd": "SEND-TEXT", "resp": "TERMERR", "resp2": 1},  # IBM states no RESP2
     *({"cmd": "SEND-TEXT", "resp": r} for r in ("IGREQCD", "IGREQID", "INVLDC", "INVPARTN", "RETPAGE", "WRBRK")),
     {"cmd": "SEND-CONTROL", "resp": "TSIOERR"},  # a sibling gap: not planned yet
 ]

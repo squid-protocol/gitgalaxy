@@ -219,7 +219,9 @@ UI_FAULT_CONDITIONS: dict[str, dict[str, tuple[int, ...]]] = {
     "RECEIVE-MAP": {"INVMPSZ": (), "INVREQ": ()},
     # SEND TEXT (IBM's Conditions of -send-text): TSIOERR; INVREQ RESP2 200 (the other INVREQ causes state no RESP2); LENGERR
     # (LENGTH out of range) names none. SEND CONTROL (same conditions minus LENGERR) is refused (X71)
-    "SEND-TEXT": {"TSIOERR": (), "INVREQ": (200,), "LENGERR": ()},
+    # #9630: the key also covers a plain SEND (3270 logical) FROM, which the det port and the stub run as the same event; IBM
+    # lists TERMERR (a session error, RESP2 none) for that SEND, so TERMERR is planned only on a program that codes a plain SEND
+    "SEND-TEXT": {"TSIOERR": (), "INVREQ": (200,), "LENGERR": (), "TERMERR": ()},
     "RETURN": {"INVREQ": (1, 2, 4, 200), "LENGERR": (11, 26, 27)},
     "SYNCPOINT": {"INVREQ": (200,)},
     "ROLLBACK": {"INVREQ": (200,)},

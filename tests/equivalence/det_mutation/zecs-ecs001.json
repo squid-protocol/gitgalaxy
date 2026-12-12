@@ -5,18 +5,18 @@
  "case": "zecs-ecs001",
  "entry": {
   "program": "ECS001",
-  "commit": "22c7823b29a42f4245c21ac44ba7f0e994baac3d",
+  "commit": "3c5fbb1c84ecdb960e59260d6089eecd41ed9586+uncommitted",
   "date": "2026-12-12",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 632,
   "out_of_scope": 5,
   "chosen": 632,
-  "coverage": "proven on 30 scenarios, covering 15/15 paragraphs and 20/20 branches",
+  "coverage": "proven on 31 scenarios, covering 15/15 paragraphs and 20/20 branches",
   "counts": {
-   "killed": 350,
+   "killed": 353,
    "timeout": 5,
-   "survived": 260,
+   "survived": 257,
    "stillborn": 17,
    "error": 0,
    "pending": 0
@@ -207,6 +207,7 @@
    "80ed6bdf64",
    "824b40a8b1",
    "8303f92783",
+   "8623e85d2c",
    "866689d270",
    "86a8190bc4",
    "87ab3cb6d1",
@@ -273,6 +274,7 @@
    "b26a87f515",
    "b36a527513",
    "b37ee353a2",
+   "b3aecad802",
    "b4ec0dd5a9",
    "b5be0e2094",
    "b5f2b61ca8",
@@ -343,6 +345,7 @@
    "e3f08279c7",
    "e51db03e6a",
    "e5c31ce8b8",
+   "e6283499be",
    "e7354043ad",
    "e7c1a224f1",
    "e7c901284f",
@@ -2391,30 +2394,6 @@
     "after": "return 16;"
    },
    {
-    "id": "8623e85d2c",
-    "op": "LIT",
-    "file": "service/Ecs001Service.java",
-    "line": 738,
-    "before": "int[] planned14 = task.planned(\"SEND-TEXT\", \"-\");",
-    "after": "int[] planned14 = task.planned(\"XEND-TEXT\", \"-\");"
-   },
-   {
-    "id": "e6283499be",
-    "op": "LIT",
-    "file": "service/Ecs001Service.java",
-    "line": 738,
-    "before": "int[] planned14 = task.planned(\"SEND-TEXT\", \"-\");",
-    "after": "int[] planned14 = task.planned(\"SEND-TEXT\", \"X\");"
-   },
-   {
-    "id": "b3aecad802",
-    "op": "CON",
-    "file": "service/Ecs001Service.java",
-    "line": 739,
-    "before": "if (planned14[0] == 0) task.sendText(text13.substring(0, Math.min(text13.length(), BigDecimal.valueOf(1920).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");",
-    "after": "if (planned14[1] == 0) task.sendText(text13.substring(0, Math.min(text13.length(), BigDecimal.valueOf(1920).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");"
-   },
-   {
     "id": "c8c22e9cb2",
     "op": "CON",
     "file": "service/Ecs001Service.java",
@@ -2482,12 +2461,12 @@
   "inputs": {
    "port": "55e7f9cad4739323a884b60861046cba6f0ffebcb8a0f2079975f1a74b3b0a72",
    "runtime": "ce374e45e548babd2633915c77228fc0f07fca36a30d8775f36a647d74813cd2",
-   "generator": "a5724ee5d2c3ad5cc9c4a9652b00d3bbbed0f464806994a1e69c5226b0f00411",
-   "case": "c09437f0d40ed8cc6a67f5eff6a86759f451be0c71e91867397af6dbcd3792fe",
+   "generator": "524a440b7e8dd3f7abf966cb0c4b4b1838e326a011d9709e3b881277f219741d",
+   "case": "17934ac09fc0a7c4d03c5165e4aeb25d24fd77135060086ed2cc20f5619fa089",
    "corpus": "09feecf8028c77a136bbff56380f9babddf0b2e28fbb6a7ad7ba456273989ff6",
-   "harness": "e306205253af79ced77546119a2dd4d3ba2ed0bd2c706a18f8bfafb7073614b0",
+   "harness": "962ef1908ed24234b9d2ef9f07417cc0fc3d30698e196cb8b30123bca6b83ffe",
    "oracle": "894639d6a6e8bdbcd18e732a4fcf10b781dce7423781b87466051e94f70237ef",
-   "survivors": "1d2b020a3e7745328ee81017640f6b04116717192595e086bf2f175fa9604862"
+   "survivors": "e0adec617f2374cb3233f3abb9278172a56490fdedd22aa4b551fe3532e3d2ec"
   },
   "components": {
    "generator": {
@@ -2516,7 +2495,7 @@
     "generator:det/source": "1d5fe79dcd2779dbb9d9d8ab8b79bc70645f7a355812d9a65b0642855b9071cc"
    },
    "harness": {
-    "harness:cics": "2f6dcb5be73f2f07d904a254bcc8c3f3639914f1f1371530b620a52d233ec54e",
+    "harness:cics": "e0d0f1c54702effdb7e994c5fafc855679760de2b3ff693827df577a6b5e3a88",
     "harness:core": "62a341106e926712dd8f10b40631051bbe4a5f90b28bdb2a3347054ad68b3de5"
    },
    "oracle": {

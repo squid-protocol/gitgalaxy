@@ -2451,33 +2451,6 @@
    "reason": "Paragraph exit return value mutation: thru condition terminates perform loop or control transfers to next sequential paragraph identically."
   },
   {
-   "id": "8623e85d2c",
-   "op": "LIT",
-   "line": 779,
-   "before": "int[] planned14 = task.planned(\"SEND-TEXT\", \"-\");",
-   "after": "int[] planned14 = task.planned(\"XEND-TEXT\", \"-\");",
-   "verdict": "equivalent",
-   "reason": "Planned sendText check: both planned14[0] and [1] are 0 on successful send, and operation label string is unread."
-  },
-  {
-   "id": "e6283499be",
-   "op": "LIT",
-   "line": 779,
-   "before": "int[] planned14 = task.planned(\"SEND-TEXT\", \"-\");",
-   "after": "int[] planned14 = task.planned(\"SEND-TEXT\", \"X\");",
-   "verdict": "equivalent",
-   "reason": "Planned sendText check: both planned14[0] and [1] are 0 on successful send, and operation label string is unread."
-  },
-  {
-   "id": "b3aecad802",
-   "op": "CON",
-   "line": 780,
-   "before": "if (planned14[0] == 0) task.sendText(text13.substring(0, Math.min(text13.length(), BigDecimal.valueOf(1920).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");",
-   "after": "if (planned14[1] == 0) task.sendText(text13.substring(0, Math.min(text13.length(), BigDecimal.valueOf(1920).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");",
-   "verdict": "harness-gap",
-   "reason": "Z1000-EXIT-PROGRAM SEND FROM(TERM-DATA) LENGTH(LENGTH OF TERM-DATA) ERASE NOHANDLE: the length is the compile-time constant 1920, so IBM's SEND (3270 logical) LENGERR (out-of-range LENGTH) cannot occur and INVREQ RESP2 200 is a DPL-server condition this terminal-started program never is. The mutant reads planned14[1] (RESP2) instead of planned14[0] (RESP) and differs only when SEND fails with a nonzero RESP and RESP2 of 0, which IBM documents as TERMERR (session error, any operands); the stub cannot plan a TERMERR (register X71), so that input cannot be stated"
-  },
-  {
    "id": "c8c22e9cb2",
    "op": "CON",
    "line": 780,

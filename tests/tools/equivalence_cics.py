@@ -3274,6 +3274,7 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
         final String program;
         final boolean linkedEntry;
         boolean rawArea;  // #6166: a scenario's "link_bytes": the LINK caller passes its COMMAREA as raw bytes (byte[], no DTO)
+        boolean plainEntry;  // #9630
         final List<Map<String, Object>> entries = new ArrayList<>();
         CicsTask top;  // the scenario's task, until handleTransaction asks the region for it
         CicsTask linked;  // the level a LINK runs, until handleLink asks for it
@@ -3430,7 +3431,16 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
             boolean carriesBytes = false;
             // #4965: the byte-carrying overload when the service has one (no bytes of a previous task in: the
             // scenario's COMMAREA is the DTO), else the DTO one
-            if (commarea == null && oneB != null) {
+            if (plainEntry) {
+                // #9630: the scenario asks for the overload with no bytes; never fall back to another one
+                if (two == null || (commarea != null && !two.getParameterTypes()[1].isInstance(commarea))) {
+                    throw new FacadeRefused("plain_entry: " + program
+                            + " has no handleTransaction(transid, request) that takes the COMMAREA");
+                }
+                used = two;
+                entry(program, "handleTransaction");
+                got = call(two, service, scenario.transid(), commarea);
+            } else if (commarea == null && oneB != null) {
                 used = oneB;
                 carriesBytes = true;
                 entry(program, "handleTransaction");
@@ -4124,7 +4134,7 @@ class EquivalenceRunTest {{
             Path sysout = out.resolve(sc.get("name").asText() + ".sysout");
             Files.deleteIfExists(sysout);
             System.setProperty("gitgalaxy.sysout", sysout.toString());
-{tod_stmt}            CicsTask task = new CicsTask(sc.path("transid").asText("{case["transid"]}"), sc.get("aid").asText(), commarea, calen, received)
+{tod_stmt}            CicsTask task = new CicsTask(sc.path("transid").asText("{case["transid"]}"), sc.path("no_aid").asBoolean(false) ? null : sc.get("aid").asText(), commarea, calen, received)
                     .withClock(java.time.LocalDateTime.parse(sc.path("clock").asText("{ej._clock(case)}")))  // EIBTIME / ASKTIME: the scenario's clock, else the case's
                     .withRegion({region_java})  // ASSIGN APPLID / SYSID
                     .withRegionFiles(new java.util.HashSet<>(java.util.List.of({region_files_java})))  // #7487: the files the region defines
@@ -4246,6 +4256,7 @@ class EquivalenceRunTest {{
             // #7954: a typed LINK given no area (dto_entry) enters the same byte overload with a null area, so
             // lastLinkBytes() must answer null (the one-argument handleLink never reaches it)
             region.rawArea = sc.path("link_bytes").asBoolean(false) || sc.path("dto_entry").asBoolean(false);
+            region.plainEntry = sc.path("plain_entry").asBoolean(false);
 {csd_java}
             if (sc.hasNonNull("undefined_files")) {{  // #7954 (X10): files this scenario's region does not install
                 java.util.Set<String> installed = new java.util.HashSet<>(java.util.List.of({region_files_java}));
@@ -4611,7 +4622,7 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
             m: {f.removesuffix("I"): v for f, v in typed.items()} for m, typed in (sc.get("receive") or {}).items()
         }
         scenarios.append({"name": sc["name"], "aid": sc.get("aid", "DFHENTER").removeprefix("DFH"),
-                          "commarea": ca, "area": area, **({"raw_commarea": True} if raw_names_of(sc) or layout_only(case) else {}), **({"link_bytes": True} if sc.get("link_bytes") else {}), **({"dto_entry": True} if sc.get("dto_entry") else {}), **({"undefined_files": undefined_files(case, sc, files)} if sc.get("undefined_files") else {}), "receive": receive, "faults": cics_faults.fault_lines(sc), "sql_faults": sc.get("sql_plan", []),
+                          "commarea": ca, "area": area, **({"raw_commarea": True} if raw_names_of(sc) or layout_only(case) else {}), **({"link_bytes": True} if sc.get("link_bytes") else {}), **({"dto_entry": True} if sc.get("dto_entry") else {}), **({"plain_entry": True} if plain_entry(case, sc) else {}), **({"no_aid": True} if no_aid(case, sc, corpus) else {}), **({"undefined_files": undefined_files(case, sc, files)} if sc.get("undefined_files") else {}), "receive": receive, "faults": cics_faults.fault_lines(sc), "sql_faults": sc.get("sql_plan", []),
                           "dli_faults": cics_faults.dli_fault_lines(case, sc),
                           "sql_unjudged": sql_unjudged(sc.get("sql_plan", []), seams),
                           "derived": bool(sc.get("derived")), "commarea_length": commarea_length(sc, ca_read),
@@ -4648,6 +4659,39 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
     finally:
         if sessions:
             sessions.close()
+
+
+def plain_entry(case: dict[str, Any], sc: dict[str, Any]) -> bool:
+    """#9630: `"plain_entry": true` enters the facade by handleTransaction(transid, request), the overload with no
+    byte[] beside the DTO; the default takes the byte-carrying one, so that overload's own run never showed. Refused
+    by name where it could not carry the scenario's COMMAREA: a LINKed program, or bytes (commarea_hex, link_bytes)."""
+    if sc.get("plain_entry") is None:
+        return False
+    name = sc.get("name")
+    if sc["plain_entry"] is not True or case.get("linked"):
+        raise Unsupported(f'scenario {name}: "plain_entry" is true, on a program entered by handleTransaction',
+                          ["COMMAREA"])  # fmt: skip
+    for other in ("commarea_hex", "link_bytes"):
+        if sc.get(other) is not None:
+            raise Unsupported(f'scenario {name}: "plain_entry" with "{other}": that overload takes no bytes',
+                              ["COMMAREA"])  # fmt: skip
+    return True
+
+
+def no_aid(case: dict[str, Any], sc: dict[str, Any], corpus: Path) -> bool:
+    """#9630: `"no_aid": true` gives the port's task no AID (CicsTask.aid() null), as the region's LINK entry builds it
+    (Region.linked). The COBOL side keeps the scenario's AID, so it is allowed only where no program of the case can
+    read one: a LINKed case, a task with no terminal, no EIBAID / DFHAID / HANDLE AID in any program source."""
+    if sc.get("no_aid") is None:
+        return False
+    name = sc.get("name")
+    if sc["no_aid"] is not True or not case.get("linked") or sc.get("termid") != "":
+        raise Unsupported(f'scenario {name}: "no_aid" is true, on a LINKed case and a task with "termid": ""', ["EIBAID"])  # fmt: skip
+    for source in [case["program_source"], *(p["program_source"] for p in case.get("programs") or [])]:
+        text = common.read_program(case, common.program_file(case, corpus, source))[0]
+        if re.search(r"\b(EIBAID|DFHAID|HANDLE\s+AID)\b", text, re.IGNORECASE):
+            raise Unsupported(f'scenario {name}: "no_aid" on a case whose program reads the AID ({source})', ["EIBAID"])
+    return True
 
 
 def _java_untyped_commarea(case: dict[str, Any], sc: dict[str, Any], ca_fields: list[dict[str, Any]]) -> dict[str, Any]:

@@ -1,9 +1,10 @@
-"""#10906 (proto `ports`): the det port puts each EXEC CICS file control command and LINK behind a port interface, the
-adapter holding the exact command Java. Switch off, the output does not change."""
+"""#10906 (proto `ports`): the det port puts each external command (EXEC CICS, EXEC SQL, DL/I, MQI, file verbs) behind a
+port interface, the adapter holding the exact command Java. Switch off, the output does not change."""
 
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -120,9 +121,12 @@ def test_the_adapter_holds_the_command_java_the_switch_off_output_has(
 
 def test_a_command_that_leaves_the_method_stays_inline() -> None:
     p = ports_mod.Ports()
-    cmd = ["        Cobol.move(a, b);", "        return GOTO;"]
+    cmd = ["        if (x) {", "            return GOTO;", "        }"]
     assert p.wrap("EXEC CICS READ FILE('F') INTO(X)", cmd, "        ") == cmd
     assert p.skipped == 1 and not p.methods
+    # what precedes the statement that leaves moves; the whole statement, nested lines and all, stays
+    moved = ["        Cobol.move(a, b);", *cmd]
+    assert p.wrap("EXEC CICS UNLOCK FILE('F')", moved, "        ") == ["        ports.unlockF();", *cmd]
     # a typed-group pack token is named in the body, and the call is marked so the call site still packs around it
     tok = ["        x(\x00PACK:g\x00);"]
     [call] = p.wrap("EXEC CICS WRITE FILE('F') FROM(X)", tok, "        ")
@@ -149,7 +153,10 @@ def test_names_repeat_with_a_suffix_and_other_verbs_are_untouched() -> None:
     assert p.wrap("EXEC CICS READ FILE('F')", line, "        ") == ["        ports.readF();"]
     assert p.wrap("EXEC CICS READ FILE('F')", line, "        ") == ["        ports.readF2();"]
     assert p.wrap("EXEC CICS READ FILE(WS-FILE)", line, "        ") == ["        ports.read();"]
-    assert p.wrap("EXEC CICS SEND MAP('M')", line, "        ") == line
+    assert p.wrap("EXEC CICS SEND MAP('M')", line, "        ") == ["        ports.sendMapM();"]
+    for flow in ("HANDLE ABEND LABEL(X)", "IGNORE CONDITION ERROR", "RETURN", "XCTL PROGRAM('P')", "ABEND"):
+        assert p.wrap(f"EXEC CICS {flow} END-EXEC", line, "        ") == line, flow  # control flow: the rules' own
+    assert not p.skipped
     assert p.wrap("EXEC SQL SELECT 1", line, "        ") == line  # EXEC SQL goes through `sql`
 
 
@@ -342,3 +349,109 @@ def test_a_lambda_return_moves_but_a_real_return_does_not() -> None:
     assert p.file("OPEN", "F", leaves, "") == leaves
     assert p.sql("EXEC SQL COMMIT END-EXEC", [], 0, "") == []
     assert p.skipped == 1
+
+
+# -- slice 3: the other EXEC CICS commands, DL/I and MQ -------------------------------------------------
+
+COMMANDS = [  # (command, the port it becomes)
+    ("SEND TEXT FROM(WS-REC) LENGTH(80) ERASE", "sendText"),
+    ("WRITEQ TS QUEUE('TSQ1') FROM(WS-REC)", "writeqTsTsq1"),
+    ("READQ TS QUEUE('TSQ1') INTO(WS-REC) ITEM(WS-N)", "readqTsTsq1"),
+    ("DELETEQ TS QUEUE('TSQ1')", "deleteqTsTsq1"),
+    ("WRITEQ TD QUEUE('CSSL') FROM(WS-REC)", "writeqTdCssl"),
+    ("ASKTIME ABSTIME(WS-T)", "asktime"),
+    ("FORMATTIME ABSTIME(WS-T) YYYYMMDD(WS-KEY)", "formattime"),
+    ("ASSIGN APPLID(WS-APPL)", "assign"),
+    ("SYNCPOINT", "syncpoint"),
+    ("SYNCPOINT ROLLBACK", "syncpointRollback"),
+    ("START TRANSID('TR01') FROM(WS-REC)", "startTr01"),
+    ("PUT CONTAINER('BOX') CHANNEL('CH') FROM(WS-REC)", "putContainerBox"),
+]
+
+
+def _commands(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, proto: str | None, resp: str) -> str:
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", proto or "")
+    data = (
+        "       WORKING-STORAGE SECTION.\n       01 WS-KEY                PIC X(10).\n"
+        "       01 WS-REC                PIC X(80).\n       01 WS-APPL               PIC X(8).\n"
+        "       01 WS-N                  PIC S9(4) COMP.\n       01 WS-T                  PIC S9(15) COMP-3.\n"
+        "       01 WS-RESP               PIC S9(8) COMP.\n"
+    )
+    proc = "".join(  # (ASKTIME takes no RESP in this translator)
+        f"           EXEC CICS {c}\n               {'' if c.startswith('ASKTIME') else resp}\n           END-EXEC\n"
+        for c, _ in COMMANDS
+    )
+    if not resp:  # a HANDLE label makes each command's condition a jump out of the paragraph
+        proc = "           EXEC CICS HANDLE CONDITION ERROR(MAIN-PARA) END-EXEC\n" + proc
+    src = tmp_path / "CMD10906.cbl"
+    src.write_text(_program("CMD10906", data, proc), encoding="utf-8")
+    (tmp_path / "proj/src/main/java/com/example").mkdir(parents=True, exist_ok=True)
+    stub = STUB.replace("Prt10906", "Cmd10906")
+    result = P.translate(src, [], stub, "com.example", {}, tmp_path / "proj", **KW)
+    assert not result.stats["holes"], result.stats["holes"]
+    return result.java
+
+
+@pytest.mark.parametrize("resp", ["", "RESP(WS-RESP)", "NOHANDLE"])
+def test_every_other_cics_command_is_a_port(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, resp: str) -> None:
+    off = _commands(tmp_path, monkeypatch, None, resp)
+    on = _commands(tmp_path, monkeypatch, "ports", resp)
+    assert "CicsPorts" not in off and "ports." not in off
+    rules = _rules(on, "Cics")
+    called = re.findall(r"\bports\.(\w+)\(\);", rules)
+    assert [re.sub(r"\d$", "", n) for n in called] == [re.sub(r"\d$", "", n) for _, n in COMMANDS], called
+    assert not re.search(r"\btask\.(?!abendExit|ended|rcode)\w+\(", rules.split("void mainPara")[-1])
+    # every task / DetCics statement of the switch-off output is still in the class
+    moved = [ln for ln in off.splitlines() if ln.strip().startswith(("task.", "DetCics."))]
+    assert moved and not [ln for ln in moved if ln.strip() not in _adapter_statements(on)]
+    if not resp:  # the condition's jump (a throw, or a return) is the rules' control flow: it stays with them
+        assert "int to = condition(" in rules
+        assert "int to = condition(" not in on.split("class CicsAdapter")[1].split("= new CicsAdapter();")[0]
+
+
+def test_dli_calls_and_exec_dli_are_ports(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import test_det_dli as dli
+
+    batch = dli._program(["    CALL 'CBLTDLI' USING FN PCB1 IOA", "    CALL 'CBLTDLI' USING FN PCB2 IOA SSA"])
+    cics = dli._cics_program(
+        [
+            "    EXEC DLI SCHD PSB((PSB-NAME)) END-EXEC",
+            "    EXEC DLI GU USING PCB(1) SEGMENT(S1) INTO(IOA) END-EXEC",
+            "    EXEC DLI TERM END-EXEC",
+        ]
+    )
+    for translate, src, names, call in (
+        (dli._translate, batch, ["cbltdliPcb1", "cbltdliPcb2"], "DetDli.call("),
+        (dli._translate_cics, cics, ["dliSchd", "dliGuS1", "dliTerm"], "DetDli."),
+    ):
+        monkeypatch.delenv("GITGALAXY_DET_PROTO", raising=False)
+        off = translate(tmp_path, src)
+        monkeypatch.setenv("GITGALAXY_DET_PROTO", "ports")
+        on = translate(tmp_path, src)
+        assert not on.stats["holes"], on.stats["holes"]
+        assert "DliPorts" not in off.java
+        assert _interface(on.java, "DliPorts") == names
+        rules = _rules(on.java, "Dli")
+        assert re.findall(r"\bdliPorts\.(\w+)\(\);", rules) == names
+        assert call not in rules.replace("DetDli.enter", "").replace("DetDli.leave", "")
+
+
+def test_mq_calls_are_ports() -> None:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import test_det_mq as tmq
+
+    from gitgalaxy.tools.cobol_to_java.det import mq
+
+    g, _ = tmq._gen(True)
+    g.ports = ports_mod.Ports()
+    calls = {
+        "MQOPEN": ("HC", "OD", "OPT", "HO", "CC", "RC"),
+        "MQCLOSE": ("HC", "HO", "OPT", "CC", "RC"),
+    }
+    for prog, args in calls.items():
+        assert mq.call(g, prog, tmq._args(*args), "  ") == [f"  mqPorts.{prog.lower()}();"]
+    members = "\n".join(g.ports.members())
+    assert "interface MqPorts {" in members and "DetMq.mqopen(task, " in members
+    for prog in sorted(mq.CALLS):  # every modelled MQI call takes the same path
+        assert g.ports.mq(prog, [f"  DetMq.{prog.lower()}(task);"], "  ")[0].startswith("  mqPorts.")

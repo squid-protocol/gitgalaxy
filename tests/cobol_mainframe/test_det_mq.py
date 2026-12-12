@@ -816,6 +816,7 @@ def _gen(cics: bool):
         def __init__(self):
             self.cics = object() if cics else None
             self.items = {}
+            self.ports = None  # #10906: det/gen.Gen's, None with the switch off
 
         def resolve(self, ref):
             return self.items[ref.name]

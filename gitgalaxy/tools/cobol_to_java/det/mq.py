@@ -32,4 +32,5 @@ def call(gen, prog: str, args: list, ind: str) -> list[str]:
         if p in MQLONG and (it.usage != "BINARY" or it.size != 4 or a.refmod is not None):
             raise Untranslatable(f"CALL {prog}: {p} {a.name} is not a fullword BINARY item (PIC S9(9) BINARY)")
     refs = ", ".join(["task", *(gen.field_expr(a) for _, a in args)])
-    return [ind + RUNTIME + "." + prog.lower() + "(" + refs + ");"]
+    lines = [ind + RUNTIME + "." + prog.lower() + "(" + refs + ");"]
+    return lines if gen.ports is None else gen.ports.mq(prog, lines, ind)  # #10906 (proto `ports`)

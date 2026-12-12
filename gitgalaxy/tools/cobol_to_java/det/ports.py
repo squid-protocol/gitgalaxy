@@ -1,25 +1,27 @@
-"""#10906 (proto `ports`, GITGALAXY_DET_PROTO=ports): the ports scaffold. Each EXEC CICS file control command and LINK,
-each EXEC SQL statement and each native file verb (OPEN, CLOSE, READ, WRITE, REWRITE) leaves the rules code as one call
-on a small interface (`CicsPorts`, `SqlPorts`, `FilePorts`); the adapter (an inner class, so it reaches the program's
-fields) holds the exact Java the translator emitted for the command before. The proof is
+"""#10906 (proto `ports`, GITGALAXY_DET_PROTO=ports): the ports scaffold. Each external command (EXEC CICS, EXEC SQL,
+EXEC DLI / CBLTDLI, an MQI call, a native OPEN, CLOSE, READ, WRITE or REWRITE) leaves the rules code as one call on a
+small interface (`CicsPorts`, `SqlPorts`, `FilePorts`, `DliPorts`, `MqPorts`); the adapter (an inner class, so it
+reaches the program's fields) holds the exact Java the translator emitted for the command before. The proof is
 unchanged: the adapter body IS the old statement list. Moving the rules over typed records onto the ports is the
 cleanup pass's job (#10920); this stage only gives it the seam.
 
 A synced typed group the body uses is still packed before the call and unpacked after it (CALL_MARK).
 
-A command whose lines cannot move into a method of their own stays inline (a `return` / `break` / `continue` leaves the
-enclosing method or loop), and is counted in `skipped`. What tests a command's outcome (the abend exit, a WHENEVER, an
-AT END or INVALID KEY phrase) stays at the call site."""
+What tests a command's outcome and can leave the method (the condition jump, the abend exit, a WHENEVER, an AT END or
+INVALID KEY phrase) stays at the call site: the adapter takes the statements before it. CICS flow control (HANDLE,
+RETURN, XCTL, ABEND ...) is the rules' own control flow and stays inline; any other command whose lines cannot move
+into a method of their own stays inline too, and is counted in `skipped`."""
 
 from __future__ import annotations
 
 import re
 
-# EXEC CICS verbs that become a port method: file control, and LINK (a LINK stays a real LINK behind the port: the
-# equivalence cases compare LINK events)
-FILE_VERBS = {"READ", "WRITE", "REWRITE", "DELETE", "STARTBR", "READNEXT", "READPREV", "RESETBR", "ENDBR", "UNLOCK"}
-PORT_VERBS = FILE_VERBS | {"LINK"}
+# EXEC CICS commands that are the program's control flow, not a call on the outside: they stay in the rules code
+FLOW_VERBS = {"HANDLE", "IGNORE", "PUSH", "POP", "RETURN", "XCTL", "ABEND"}
+# the options whose literal names a port method (sendMapX, writeqTsQ); the first one the command states
+_TARGETS = ("PROGRAM", "FILE", "DATASET", "MAP", "QUEUE", "QNAME", "CONTAINER", "TRANSID")
 _LEAVES = re.compile(r"\b(?:return|break|continue|yield)\b|\x00")  # \x00: a marker only the call site can resolve
+_JUMPS = re.compile(r"\bthrow new Jump\(")  # a structured program's HANDLE jump (det/gen.Gen.jump)
 _PACK = re.compile(r"\x00PACK:([^\x00]*)\x00")  # a synced group's bytes (gen.after_statement)
 # a port call whose adapter body uses synced groups: gen.after_statement packs and unpacks them around the call
 CALL_MARK = re.compile(r"\x00PORT:(\w+)\x00")
@@ -32,9 +34,11 @@ _LITERAL = re.compile(r"""^\(?\s*['"]([A-Za-z0-9-]+)['"]\s*\)?$""")
 
 # family -> (interface, adapter, field, what the interface's Javadoc names)
 FAMILIES = {
-    "cics": ("CicsPorts", "CicsAdapter", "ports", "CICS file control and LINK commands"),
+    "cics": ("CicsPorts", "CicsAdapter", "ports", "EXEC CICS commands"),
     "sql": ("SqlPorts", "SqlAdapter", "sqlPorts", "EXEC SQL statements"),
     "file": ("FilePorts", "FileAdapter", "filePorts", "file OPEN, CLOSE, READ, WRITE and REWRITE verbs"),
+    "dli": ("DliPorts", "DliAdapter", "dliPorts", "DL/I calls and EXEC DLI commands"),
+    "mq": ("MqPorts", "MqAdapter", "mqPorts", "MQI calls"),
 }
 
 
@@ -62,6 +66,20 @@ def sql_name(text: str) -> tuple[str, str | None]:
     return verb, m.group(1).split(".")[-1] if m else None
 
 
+def _outcome_start(lines: list[str], ind: str) -> int:
+    """Where one command's own statements end: the first statement at `ind` that can leave the method (a `return`, or
+    `throw new Jump`: a structured program's HANDLE jump) or that asks for the injected abend exit, else len(lines). A nested
+    line or a `}` line belongs to the statement above it."""
+    start = 0
+    for i, ln in enumerate(lines):
+        if ln.startswith(ind) and not ln[len(ind) :].startswith((" ", "}")):
+            start = i
+        code = _LAMBDA.sub("->", _PACK.sub(r"\1", ln))
+        if "abendExit(" in ln or _LEAVES.search(code) or _JUMPS.search(code):
+            return start
+    return len(lines)
+
+
 class Ports:
     """The port methods collected while one program is translated."""
 
@@ -73,22 +91,33 @@ class Ports:
         self._names: dict[str, int] = {}
 
     def _name(self, verb: str, target: str | None) -> str:
-        base = verb.lower() + "".join(w.capitalize() for w in re.split(r"[^A-Za-z0-9]+", target or "") if w)
+        parts = [w for w in re.split(r"[^A-Za-z0-9]+", f"{verb} {target or ''}") if w]
+        base = parts[0].lower() + "".join(w.capitalize() for w in parts[1:])
         n = self._names[base] = self._names.get(base, 0) + 1
         return base if n == 1 else f"{base}{n}"
 
     def wrap(self, text: str, lines: list[str], ind: str) -> list[str]:
         """`lines` (one EXEC CICS command's Java at indent `ind`) as a call on the port, or unchanged."""
-        words = text.split()
-        verb = words[2].upper() if len(words) > 2 and words[1].upper() == "CICS" else ""
-        if verb not in PORT_VERBS:
+        from gitgalaxy.tools.cobol_to_java.det import cics
+
+        if [w.upper() for w in text.split()[1:2]] != ["CICS"]:
             return lines
-        # the command's own lines end where the injected abend exit begins (`task.abendExit()` ... `return GOTO | n`):
-        # that tail leaves the enclosing method, so it stays at the call site after the port call
-        cut = next((i for i, ln in enumerate(lines) if "abendExit(" in ln), len(lines))
-        opt = re.search(r"\b(?:PROGRAM|FILE|DATASET)\s*(\([^)]*\))", text, re.I)
-        m = _LITERAL.match(opt.group(1)) if opt else None
-        return self._port("cics", verb, m.group(1) if m else None, lines[:cut], lines[cut:], ind)
+        words, opts = cics.parse_exec(text)
+        if not words or words[0] in FLOW_VERBS:
+            return lines
+        cut = _outcome_start(lines, ind)
+        self.skipped += bool(lines) and not cut  # its first statement already leaves: nothing to move
+        literals = (_LITERAL.match(opts[k] or "") for k in _TARGETS if k in opts)
+        target = next((m.group(1) for m in literals if m), None)
+        return self._port("cics", cics.command_key(words, opts), target, lines[:cut], lines[cut:], ind)
+
+    def dli(self, verb: str, target: str | None, lines: list[str], ind: str) -> list[str]:
+        """`lines` (one EXEC DLI command or CBLTDLI call) as a call on the port."""
+        return self._port("dli", verb, target, lines, [], ind)
+
+    def mq(self, verb: str, lines: list[str], ind: str) -> list[str]:
+        """`lines` (one MQI call) as a call on the port."""
+        return self._port("mq", verb, None, lines, [], ind)
 
     def sql(self, text: str, lines: list[str], cut: int, ind: str) -> list[str]:
         """`lines` (one EXEC SQL statement's Java): the first `cut` are the statement, the rest (the planned abend,

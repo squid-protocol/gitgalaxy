@@ -115,7 +115,8 @@ def call(gen: Any, s: S.Stmt, ind: str) -> list[str]:
         raise Untranslatable(f"CALL {name}: the PCB {refs[1].name} is not one IMS passed at ENTRY '{ENTRY}'")
     fields = ", ".join(gen.field_expr(r) for r in refs)
     rc = gen.field_expr(E.Ref("RETURN-CODE"))
-    return [f"{ind}DetDli.call({fields});", f"{ind}Cobol.store({rc}, BigDecimal.ZERO, false, CS);"]
+    lines = [f"{ind}DetDli.call({fields});", f"{ind}Cobol.store({rc}, BigDecimal.ZERO, false, CS);"]
+    return lines if gen.ports is None else gen.ports.dli("CBLTDLI", refs[1].name, lines, ind)  # #10906
 
 
 # ---- EXEC DLI under CICS (#5278): SCHD PSB, TERM, the gets and the writes; the other commands stay holes by name ------------------
@@ -234,6 +235,16 @@ def dib_records() -> list:
 
 
 def command(gen: Any, text: str, ind: str) -> list[str]:
+    """One EXEC DLI command's Java; under proto `ports` as a call on the port (#10906)."""
+    lines = _command(gen, text, ind)
+    if gen.ports is None:
+        return lines
+    body = _EXEC_DLI.match(text).group(1)
+    segment = re.search(r"(?i)\bSEGMENT\s*\(\s*(" + _ID + r"+)\s*\)", body)
+    return gen.ports.dli(f"DLI {body.split()[0]}", segment and segment.group(1), lines, ind)
+
+
+def _command(gen: Any, text: str, ind: str) -> list[str]:
     """One EXEC DLI command of a CICS program: SCHD PSB(...) [NODHABEND] and TERM, DIBSTAT answered."""
     from gitgalaxy.tools.cobol_to_java.det.cics_common import Untranslatable, jstr
 

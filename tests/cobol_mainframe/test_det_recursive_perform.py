@@ -10,9 +10,9 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from gitgalaxy.tools.cobol_to_java.det import program as P  # noqa: E402
 from gitgalaxy.tools.cobol_to_java.det import source as SRC  # noqa: E402
 from gitgalaxy.tools.cobol_to_java.det import stmt as S  # noqa: E402
-from gitgalaxy.tools.cobol_to_java.det import program as P  # noqa: E402
 
 HEAD = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. T.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
         "01 A PIC X.", "PROCEDURE DIVISION."]  # fmt: skip

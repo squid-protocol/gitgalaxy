@@ -63,7 +63,9 @@ CICSCASE iteration 3 (...): PROVED (30 scenarios through runTask; 30 through the
 The line names the first failing run (main run, a fault run, an entry run, another database environment, or a CICS
 scenario), the first differing field or part with the COBOL value against the Java value, or the compiler error when the
 Java does not build. A CICS case is proved twice by the one command: every scenario through `runTask`, then through the
-Java facade's own entry methods; keep both entries working. The full
+Java facade's own entry methods; keep both entries working. `PROVED` does not cover all an entry returns: on
+`cbsa-inqcust` a field changed on the object `handleLink` returns, after the task ran, still proved. Do not edit a
+reply there. The full
 report is `W/CASE/cleanup/proof/report.json`. For a batch case, use `--first-difference` while iterating and one full run at the end; a CICS case runs every scenario
 either way (`--faults` and `--first-difference` change nothing there).
 Under a `NOT PROVED`, indented `COBOL ...` lines say where the COBOL gets that value: `file:line (paragraph)` and the

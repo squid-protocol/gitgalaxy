@@ -449,8 +449,8 @@ def _plan_records(found: dict, previous: dict | None) -> tuple[list[dict], list[
                 gloss.put(keys[pending[i][0]][0], java, "class")
         _name_fields(v["fields"], keys[rid][0], prefix, java, gloss, mirrors, fixed)
         programs = sorted(set().union(*(pending[i][4]["programs"] for i in members)))
-        names = {v["cobol"], *aliases, *(name for r in rest for name in (r[4]["cobol"], *r[3]))}
-        record = {"id": rid, "copybook": v["copybook"], "cobol": v["cobol"], "aliases": sorted(names - {v["cobol"]}),
+        spelled = {v["cobol"], *aliases, *(name for r in rest for name in (r[4]["cobol"], *r[3]))}
+        record = {"id": rid, "copybook": v["copybook"], "cobol": v["cobol"], "aliases": sorted(spelled - {v["cobol"]}),
                   "java": java, "package": "domain.common" if date else _package(v["copybook"]), "programs": programs,
                   "shared": len(programs) > 1, "conflict": conflict, "redefines": v["redefines"], "size": v["size"],
                   "fields": v["fields"]}  # fmt: skip

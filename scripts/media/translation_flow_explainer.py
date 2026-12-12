@@ -557,7 +557,14 @@ def loop_text(g, d, key, state, real_in):
             txt(g, (cx, cy + 34), "byte for byte", f_xs, INK2, "mm")
     elif key == "mutation":
         txt(g, (cx, cy - 22), "Mutation", f_mb, INK if state != "off" else MUTED, "mm")
-        txt(g, (cx, cy - 4), "loop · L5", f_mb, INK if state != "off" else MUTED, "mm")
+        txt(
+            g,
+            (cx, cy - 4),
+            "loop" if "blockers" in ORDER else "loop · L5",
+            f_mb,
+            INK if state != "off" else MUTED,
+            "mm",
+        )
         if state == "done":
             c = m["counts"]
             txt(g, (cx, cy + 16), f"{m['chosen']} of {m['mutants']} sampled", f_xs, INK2, "mm")

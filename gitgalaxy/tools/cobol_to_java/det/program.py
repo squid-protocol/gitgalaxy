@@ -31,6 +31,7 @@ from gitgalaxy.tools.cobol_to_java.det import gen as G
 from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import leaves as LV
+from gitgalaxy.tools.cobol_to_java.det import loops as LP
 from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
 from gitgalaxy.tools.cobol_to_java.det.source import (
@@ -357,8 +358,8 @@ def exit_gotos(proc: S.Procedure, ranges: list[tuple[int, int]]) -> set[tuple[in
             if s.kind != "GOTO":
                 continue
             t = s.data.get("targets") or []
-            if s.data.get("depending") is None and len(t) != 1:
-                continue
+            if (s.data.get("depending") is None and len(t) != 1) or s.data.get("altered"):
+                continue  # (altered: another of its targets returns, and the next paragraph must not run then)
             for name in t:  # a GO TO DEPENDING returns per target the same way (#10904)
                 j = index.get(name, -1)
                 if j <= i or not all(_empty_para(proc.paragraphs[k]) for k in range(i + 1, j)):
@@ -410,6 +411,8 @@ def _next_names(proc: S.Procedure, k: int) -> set[str]:
     """The names a GO TO from paragraph k reaches by falling through (the next paragraph, past empty ones): such a GO TO is a
     return in the structured style, so it is not itself an end of the path -- the path goes on into that paragraph (#10904)."""
     out: set[str] = set()
+    if LP.is_altered(proc.paragraphs[k].body):
+        return out  # no return into the next paragraph (exit_gotos)
     for q in proc.paragraphs[k + 1 :]:
         out.add(q.name)
         if q.body:
@@ -417,11 +420,13 @@ def _next_names(proc: S.Procedure, k: int) -> set[str]:
     return out
 
 
-def ending_paths(proc: S.Procedure, ranges: list[tuple[int, int]], consts: dict[str, str]) -> dict[int, int]:
+def ending_paths(
+    proc: S.Procedure, ranges: list[tuple[int, int]], consts: dict[str, str], head: str | None = None
+) -> dict[int, int]:
     """jumps (the structured default): each paragraph whose fall-through surely ends the task or program, with the last paragraph it
     runs -- the path passes no PERFORM range's end (control could go back to a PERFORMer), and a GO TO into another
     such path counts as an end (a fixpoint: LGTEST's NO-DATA -> ERROR-OUT -> ENDIT-STARTIT)."""
-    terminal = _terminal_goto_targets(proc)
+    terminal = _terminal_goto_targets(proc) | ({head} if head else set())  # a loop head (det/loops.py): back to it
     ends = {b for _, b in ranges}
     n = len(proc.paragraphs)
     out: dict[int, int] = {}
@@ -530,6 +535,8 @@ def _ends(stmts: list, terminal: set[str], consts: dict[str, str] | None = None,
             return True
         if s.kind == "GOTO" and s.data.get("depending") is None and (s.data.get("targets") or [None])[0] in terminal:
             return True
+        if s.kind == "GOTO" and s.data.get("altered") and all(n in terminal for n in s.data["targets"]):
+            return True
         if (
             s.kind == "IF"
             and s.orelse
@@ -606,33 +613,101 @@ def handle_exits(proc: S.Procedure, ranges: list[tuple[int, int]], records: list
     return out
 
 
+@dataclass
+class JumpPlan:
+    """How the structured style emits a program's jumps (Gen takes each field)."""
+
+    exit_gotos: set[tuple[int, int]]
+    handle_exits: dict[int, int]
+    ending_paths: dict[int, int]
+    skips: set[tuple[int, int]]
+    leaves: set[tuple[int, int]]
+    leave_ranges: dict[tuple[int, int], set[int]]
+    head: int | None = None  # det/loops.py: the loop head, and its arms that return
+    arms: set[int] = field(default_factory=set)
+    again: set[int] = field(default_factory=set)  # paragraphs whose body is a loop (the head; a GO TO itself)
+    alter_targets: dict[int, list[str]] = field(default_factory=dict)
+
+
 def structurable(proc: S.Procedure, records: list | None = None) -> bool:
-    """Whether paragraphs (and SECTIONs) can be plain methods called in order: no non-terminal GO TO (nor ALTER; a GO TO DEPENDING only when every target returns, ends the task or is terminal),
-    no EXEC CICS HANDLE / SQL WHENEVER ... GO TO, no EXIT SECTION, and no cyclic PERFORM (C20 depth guard).
-    Terminal GO TOs to paragraphs ending in GOBACK / STOP RUN / EXIT PROGRAM are emitted as direct tail calls.
-    Also taken: GO TOs that are a return (exit_gotos) and HANDLE labels whose path ends the task
-    (handle_exits)."""
+    """Whether paragraphs (and SECTIONs) can be plain methods called in order (jump_plan)."""
+    return jump_plan(proc, records) is not None
+
+
+def jump_plan(proc: S.Procedure, records: list | None = None) -> JumpPlan | None:
+    """The structured style's jumps, or None (the dispatcher). Plain forms (_plan): no non-terminal GO TO (a GO TO
+    DEPENDING only when every target returns, ends the task or is terminal), no SQL WHENEVER ... GO TO, no EXIT
+    SECTION, and no cyclic PERFORM (C20 depth guard). Terminal GO TOs to paragraphs ending in GOBACK / STOP RUN /
+    EXIT PROGRAM are emitted as direct tail calls. Also taken: GO TOs that are a return (exit_gotos) and HANDLE labels
+    whose path ends the task (handle_exits). Only then, ALTER, a paragraph's GO TO itself and a loop head
+    (det/loops.py)."""
     if performs_cyclically(proc):
-        return False
+        return None
+    records = records or []
+    plain = _plan(proc, records)
+    if plain is not None:
+        return plain
+    altered = LP.alter_targets(proc)
+    if altered is None:
+        return None
+    view = LP.lowered(proc, altered)
+    selfs = LP.self_gotos(view)
+    for head in (None, *LP.head_candidates(view)):
+        if head is None and not (altered or selfs):
+            continue
+        found = _plan(view, records, head, selfs, lowered=True)
+        if found is not None:
+            found.alter_targets = altered
+            return found
+    return None
+
+
+def _plan(
+    proc: S.Procedure,
+    records: list,
+    head: int | None = None,
+    selfs: set[tuple[int, int]] | None = None,
+    lowered: bool = False,
+) -> JumpPlan | None:
+    selfs = selfs or set()
+    name = None if head is None else proc.paragraphs[head].name
     terminal = _terminal_goto_targets(proc)
     ranges = perform_ranges(proc)
     returns = exit_gotos(proc, ranges)
-    paths = ending_paths(proc, ranges, constant_flags(proc, records or []))
-    endings = ending_gotos(proc, paths, returns)
+    paths = ending_paths(proc, ranges, constant_flags(proc, records), name)
+    endings = ending_gotos(proc, paths, returns) - selfs
     skips = skip_gotos(proc, ranges, returns | endings)
+    exits = handle_exits(proc, ranges, records)
     if skips:
-        exits = handle_exits(proc, ranges, records or []) or {}
-        spans = [*ranges, (0, len(proc.paragraphs) - 1), *exits.items(), *((j, paths[j]) for _, j in endings)]
+        spans = [
+            *ranges,
+            (0, len(proc.paragraphs) - 1),
+            *(exits or {}).items(),
+            *((j, paths[j]) for _, j in endings),
+        ]
         if not skips_nest(skips, spans):
-            return False
+            return None
     execs = " ".join(s.text for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "EXEC")
-    if re.search(r"(?is)\bHANDLE\b", execs) and handle_exits(proc, ranges, records or []) is None:
-        return False
-    leaves, _ = LV.leave_gotos(
+    if re.search(r"(?is)\bHANDLE\b", execs) and exits is None:
+        return None
+    arms: set[int] = set()
+    back: set[tuple[int, int]] = set()  # GO TOs to the loop head
+    if head is not None:
+        names = terminal | {proc.paragraphs[j].name for j in (*paths, head)}
+        found = LP.loop_arms(
+            proc, head, paths, ranges, set(exits or {}), returns, lambda m: _ends(proc.paragraphs[m].body, names)
+        )
+        if found is None:
+            return None
+        arms = found
+        back = {(i, head) for i in range(len(proc.paragraphs))}
+    if lowered and (LP.recurses(endings, paths, head) or LP.cut_short(returns, endings, paths)):
+        return None
+    leaves, leave_ranges = LV.leave_gotos(
         proc,
-        returns | skips | endings,
+        returns | skips | endings | selfs | back,
         terminal,
-        set(handle_exits(proc, ranges, records or []) or {}),
+        set(exits or {}),
         lambda b: _ends(b, terminal),
     )  # #10902
     index = {p.name: i for i, p in enumerate(proc.paragraphs)}
@@ -645,19 +720,21 @@ def structurable(proc: S.Procedure, records: list | None = None) -> bool:
                 ):  # #10904: a switch whose every case returns, ends the task or tail-calls
                     if t and all((i, index.get(n, -1)) in returns | endings or n in terminal for n in t):
                         continue
-                    return False
-                if len(t) == 1 and (i, index.get(t[0], -1)) in returns | skips | endings | leaves:
+                    return None
+                if len(t) == 1 and (i, index.get(t[0], -1)) in returns | skips | endings | leaves | selfs | back:
                     continue
                 if len(t) != 1 or t[0] not in terminal:
-                    return False
+                    return None
                 continue
             if s.kind in ("EXIT", "HOLE") and re.match(r"(?i)^\s*EXIT\s+SECTION\b", s.text):
-                return False
+                return None
             if s.kind == "EXEC" and re.search(r"(?is)\bWHENEVER\b.*\bGO\s*TO\b", s.text):
-                return False
-            if s.kind == "ALTER" or (s.kind == "HOLE" and re.match(r"(?i)\s*ALTER\b", s.text)):
-                return False
-    return True
+                return None
+            if not lowered and (s.kind == "ALTER" or (s.kind == "HOLE" and re.match(r"(?i)\s*ALTER\b", s.text))):
+                return None
+    again = {i for i, _ in selfs} | ({head} if head is not None else set())
+    paths = {j: k for j, k in paths.items() if any(t == j for _, t in endings)}
+    return JumpPlan(returns, exits or {}, paths, skips, leaves, leave_ranges, head, arms, again)
 
 
 def _empty_structured_paras(proc: S.Procedure) -> set[int]:
@@ -1818,26 +1895,14 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         r = roots[id(rec)]
         sizes[id(r)] = max(sizes.get(id(r), 0), rec.size * rec.occurs)
 
-    structured = style == "structured" and structurable(proc, records)
+    plan = jump_plan(proc, records) if style == "structured" else None
+    structured = plan is not None
     gen = G.Gen(prog, structured)
     gen.ports = ports_mod.for_program()  # #10906 (proto `ports`)
     gen.comments = CM.read(program, engine)  # #10815
     if structured:
         gen.pruned_paras = _empty_structured_paras(proc)
-        ranges = perform_ranges(proc)
-        gen.exit_gotos = exit_gotos(proc, ranges)
-        gen.handle_exits = handle_exits(proc, ranges, records) or {}
-        gen.ending_paths = ending_paths(proc, ranges, constant_flags(proc, records))
-        endings = ending_gotos(proc, gen.ending_paths, gen.exit_gotos)
-        gen.ending_paths = {j: k for j, k in gen.ending_paths.items() if any(t == j for _, t in endings)}
-        gen.skips = skip_gotos(proc, ranges, gen.exit_gotos | endings)
-        gen.leaves, gen.leave_ranges = LV.leave_gotos(
-            proc,
-            gen.exit_gotos | endings | gen.skips,
-            _terminal_goto_targets(proc),
-            set(gen.handle_exits),
-            lambda b: _ends(b, _terminal_goto_targets(proc)),
-        )  # #10902
+        vars(gen).update(vars(plan))
     gen.zos_comp5 = L.COMP5_BIG.get()
     comp5_idle = COMP5_AUTO.get()  # the default switch acts only where a COMP-5 item is held (#7709)
     gen.siblings = siblings
@@ -2089,6 +2154,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         gen.cur = i
         body = [x.replace("__PACKAGE__", package) for x in gen.paragraph(p, "        ")]
         notes = "".join(f"    // {c}".rstrip() + "\n" for c in gen.comments.for_paragraph(p.line, p.name))  # #10815
+        if i in gen.again:  # det/loops.py: a GO TO back to its start is `continue again`
+            body = ["        again: while (true) {", *("    " + x for x in body), "            break;", "        }"]
         if structured:
             para_code.append(
                 f"{notes}    /** {p.name}. */\n    private void {gen.method(i)}() {{\n" + "\n".join(body) + "\n    }\n"

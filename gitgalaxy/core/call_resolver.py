@@ -1819,6 +1819,7 @@ def _resolve_one(
     cache: _Cache,
     typed: dict[str, list[str]] | None = None,
     typed_scope: dict[str, set[str]] | None = None,
+    qualified_lineage: Callable[[str], list[str]] | None = None,
 ) -> tuple[str, _Definition | None]:
     """One (caller, callee, qualifier) lookup. `qualifier` None = not captured. `typed_scope` (#8161, Go) names the
     only files a typed receiver's class may be defined in (`x *pkg.T`: the package `pkg` binds)."""
@@ -1948,6 +1949,11 @@ def _resolve_one(
     d = owned(_key(last, caller.lang))
     if d is not None:
         return "qualified", d
+    if qualified_lineage is not None:
+        for owner_key in qualified_lineage(last)[1:]:
+            d = owned(owner_key)
+            if d is not None:
+                return "qualified", d
     if caller.aliases and qualifier in caller.aliases:
         # #3788: `import * as processors from "./json-schema-processors.js"`: the alias names that
         # module, whatever the file is called. Only the module itself (and, for a barrel, what it
@@ -2384,6 +2390,32 @@ def resolve_calls(
                 class_files.setdefault(key, set()).add(d.path)
     static_memo: dict[tuple[int, str], _Bucket] = {}
 
+    repo_class_self_types: dict[tuple[str, str], dict[str, str]] = {}
+    func_return_types: dict[tuple[str, str], str] = {}
+    for pf in parsed_files:
+        plang = str(pf.get("lang_id") or "").lower()
+        if plang not in ("python", "embedded_python"):
+            continue
+        pgroup = _group(plang)
+        for unit in pf.get("functions", []) or []:
+            pcls = unit.get("parent_class_name")
+            if pcls:
+                cls_map = repo_class_self_types.setdefault((pgroup, _key(str(pcls), plang)), {})
+                for q, c in (unit.get("calls_out_receiver_types") or {}).items():
+                    if q.startswith("self."):
+                        if q in cls_map and cls_map[q] != c:
+                            cls_map[q] = ""
+                        else:
+                            cls_map.setdefault(q, c)
+            rtype = unit.get("return_type")
+            uname = _leaf(str(unit.get("name") or ""))[0]
+            if rtype and uname and _is_class(index, pgroup, str(rtype), plang):
+                rkey = (pgroup, _key(uname, plang))
+                if rkey in func_return_types and func_return_types[rkey] != rtype:
+                    func_return_types[rkey] = ""
+                else:
+                    func_return_types.setdefault(rkey, str(rtype))
+
     for f in parsed_files:
         src_path = f.get("path", "")
         lang = str(f.get("lang_id", "")).lower()
@@ -2426,10 +2458,14 @@ def resolve_calls(
                 file_parents.setdefault(_key(str(cls["name"]), lang), set()).update(_key(b, lang) for b in bases)
         # A module's own receiver types (`app = FastAPI()` at top level) hold in
         # every function of the file that does not bind that name itself.
+        # Similarly, `self.<attr>` types set in a class's methods (`self.router = APIRouter()`)
+        # hold across other methods of that class and its subclasses.
         module_types: dict[str, str] = {}
         for unit in f.get("functions", []) or []:
             if unit.get("calls_only"):
                 module_types.update(unit.get("calls_out_receiver_types") or {})
+        def qual_lineage(cls_name: str, _g: str = group, _l: str = lang) -> list[str]:
+            return _lineage(cls_name, _g, _l, parents) if _is_class(index, _g, cls_name, _l) else []
         for func in f.get("functions", []) or []:
             # #3362: calls, then unconditional transfers (COBOL GO TO). A transfer
             # resolves by the same ladder (it names a unit the same way) but is
@@ -2465,12 +2501,21 @@ def resolve_calls(
             # knows (a factory function's name is not a class, and is ignored)
             # knows. A name the function binds itself with no known class ("")
             # hides the module's type for it rather than inheriting it.
-            receiver_types = {**module_types, **(func.get("calls_out_receiver_types") or {})}
-            typed = {
-                q: _lineage(c, group, lang, parents)
-                for q, c in receiver_types.items()
-                if c and _is_class(index, group, str(c), lang) and lang not in _GUARD_ONLY_RECEIVER_TYPES
-            }
+            pcls = func.get("parent_class_name")
+            self_types: dict[str, str] = {}
+            if pcls and lang in ("python", "embedded_python"):
+                for owner_key in reversed(_lineage(str(pcls), group, lang, parents)):
+                    self_types.update(repo_class_self_types.get((group, owner_key), {}))
+            receiver_types = {**module_types, **self_types, **(func.get("calls_out_receiver_types") or {})}
+            typed = {}
+            for q, c in receiver_types.items():
+                if not c or lang in _GUARD_ONLY_RECEIVER_TYPES:
+                    continue
+                cls_name = str(c)
+                if not _is_class(index, group, cls_name, lang) and lang in ("python", "embedded_python"):
+                    cls_name = func_return_types.get((group, _key(cls_name, lang)), "")
+                if cls_name and _is_class(index, group, cls_name, lang):
+                    typed[q] = _lineage(cls_name, group, lang, parents)
             typed_scope: dict[str, set[str]] = {}
             for q, c in receiver_types.items():
                 if lang == "rust" and c == "Self" and lineage:
@@ -2499,10 +2544,14 @@ def resolve_calls(
                 # #6266: a C++ constructor's bare initializer-list entry is a call only to a base class
                 init_only = kind == "call" and bool(options) and all(q == INIT_LIST_QUALIFIER for q in options)
                 options = list(dict.fromkeys(None if q == INIT_LIST_QUALIFIER else q for q in options))
-                step, dst = _resolve_one(bucket, caller, lineage, options[0], cache, typed, typed_scope)
+                step, dst = _resolve_one(
+                    bucket, caller, lineage, options[0], cache, typed, typed_scope, qual_lineage
+                )
                 used = options[0]
                 for q in options[1:]:
-                    alt_step, alt_dst = _resolve_one(bucket, caller, lineage, q, cache, typed, typed_scope)
+                    alt_step, alt_dst = _resolve_one(
+                        bucket, caller, lineage, q, cache, typed, typed_scope, qual_lineage
+                    )
                     if _RANK[alt_step] < _RANK[step]:
                         step, dst, used = alt_step, alt_dst, q
                 if (

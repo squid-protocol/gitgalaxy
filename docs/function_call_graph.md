@@ -117,9 +117,21 @@ case at a time). It is what the graph knows on top of the names.
 Together: recall of pyan3's function edges across calls, decorators and references is
 77.3% (calls alone: 51.6%). Read the numbers with their limits:
 
-- **One reference tool per language.** pyan3 is a reference, not ground truth: a
-  hand-checked sample of edges it has and GitGalaxy does not were pyan inferences with
-  no basis in the source (a getter that only reads an attribute). TypeScript is measured
+- **One reference tool per language.** pyan3 is a reference, not ground truth:
+  `tests/tools/call_graph_resolution.py` categorizes `pyan3`'s denominator into
+  `linked_call`, `linked_decorator`, `linked_reference`, `ambiguous_call`,
+  `missed_unlinked`, `missed_unextracted`, and two systematic `pyan3` artifacts
+  (reported as `pyan_denominator` and `recall_adjusted_pct`):
+  1. `artifact_init_self`: `pyan3` links methods that use `self` to `Class.__init__`
+     even when the method never instantiates the class or calls `__init__` (e.g.
+     ~200 edges in `airflow`).
+  2. `artifact_line_mismatch`: `pyan3` overwrites `@property` getter nodes with
+     their `@prop.setter` line (or collapses same-named nested `wrapper` defs),
+     causing a line mismatch beyond `_LINE_SLACK = 3` even when GitGalaxy linked
+     the right `(file, name)` getter (e.g. `dtype` and `shape` in `numpy/core.py`).
+  3. **Transitive value flow**: `pyan3` attributes module-level bindings (`app = make_app()`)
+     as edges from functions that merely reference `app` (`test_router2 -> make_app`).
+  TypeScript is measured
   against the compiler's own type checker on zod: 99.9% confident precision over 1,617
   judged links, 60.7% recall, 78.1% resolution recall. The checker had shown 52
   confident links pointing into the repo for a call that runs a built-in (`str.trim()`,

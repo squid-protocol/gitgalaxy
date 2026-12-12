@@ -3005,7 +3005,9 @@ def variant_code(
         for k, v in views:
             st = _storage_name(roots[id(v)])
             fields, down, up = [], [], []
-            parts, args, values, names, numbers, shown = [], [], [], [], [], {}  # the record form
+            parts, args, values, shown = [], [], [], {}  # the record form
+            names: list[str] = []
+            numbers: list[str] = []
             for x in v.walk():
                 if id(x) not in members:
                     continue

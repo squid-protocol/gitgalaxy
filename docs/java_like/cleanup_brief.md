@@ -13,10 +13,10 @@ you make it read like Java a team would keep, and the equivalence harness re-pro
 2. **The COBOL** and its copybooks (`tests/equivalence/CASE/case.json` names them), read next to the det Java.
 3. **The must-not-change contract** of the program: entry points, compared effects, byte-exact quirks, owner rulings
    (the per-port contract is #10921; until it lands, read `case.json` notes and the det port's comments).
-4. **The shared domain package and glossary** (#10923): use the estate's `domain_plan.json` and `glossary.json`
-   (`python -m gitgalaxy.tools.cobol_to_java.shared_domain ESTATE --out DIR`) for class, field and enum names and for
-   which records are shared. They are a seed a person reviews; reuse the records of the targets already written under
-   `tests/java_targets/` first.
+4. **The shared domain classes and names** (#10923): `python3 tests/tools/java_cleanup.py brief CASE --work W
+   [--shared DIR ...]` writes `W/CASE/cleanup/prompt.md`, this page plus the records the case's programs use, with their
+   class, field and enum names and the programs that share them. They are a seed a person reviews: edit
+   `W/shared_domain/<corpus>/glossary.json` to rename, and run `brief` again.
 5. **Worked examples:** `tests/java_targets/cbsa-inqcust/` (CICS, VSAM), `carddemo-readacct/` (batch),
    `genapp-lgucus01/` (CICS, Db2, LINK chain), each with a README and a stage map.
 
@@ -34,6 +34,10 @@ you make it read like Java a team would keep, and the equivalence harness re-pro
 - Burned estates only (`.claude/rules/mainframe-evidence-policy.md`).
 
 ## The loop
+
+Start with `java_cleanup.py brief` (input 4) and give its `prompt.md` to the model. Use one `W` for every case of an
+estate, and pass each earlier case's cleaned directory as `--shared`. Copy a class you reuse into your own directory:
+`prove` sees only the det port and your files.
 
 Put the cleaned files in a directory laid out like a det port (`service/`, `account/`, ... under the modernized
 package; see `tests/java_targets/<case>/port`) and run, after every change:

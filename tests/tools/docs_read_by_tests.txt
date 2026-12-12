@@ -317,6 +317,7 @@ cics_operand_types_counters.md	tests/cobol_mainframe
 cics_spec_status.json	tests/cobol_mainframe,tests/tools/cics_spec_status.py,tests/tools/progress_report.py
 cics_spec_status.md	tests/tools/cics_spec_status.py,tests/tools/test_generated_docs.py
 clean_check.md	tests/tools/doom_speedrun
+cleanup_brief.md	tests/tools/java_cleanup.py
 cobolrt_api.json	tests/tools/cobolrt_api.py
 cobolrt_rules.json	gitgalaxy,tests/cobol_mainframe,tests/tools/cobolrt_exit_report.py,tests/tools/cobolrt_rules.py,tests/tools/evidence.py,tests/tools/progress_report.py,tests/tools/support_matrix.py
 cobolrt_rules.md	tests/tools/cobolrt_rules.py
@@ -387,6 +388,7 @@ docs/high_risk_execution_rule_contract.md	gitgalaxy
 docs/immutability_locks_rule_contract.md	gitgalaxy
 docs/import_rule_contract.md	gitgalaxy
 docs/io_rule_contract.md	gitgalaxy
+docs/java_like/cleanup_brief.md	tests/tools/java_cleanup.py
 docs/jcl_oracle_mvs38j.md	tests/tools/capability_ledger.py
 docs/language_sheets/	tests/tools/generated_docs.py,tests/tools/language_sheets.py,tests/tools/test_generated_branch.py
 docs/language_sheets/notes/	tests/tools/language_sheets.py
@@ -650,7 +652,7 @@ port_blockers.md	tests/cobol_mainframe,tests/tools/port_blockers.py
 port_order.md	gitgalaxy
 porting_loop.md	tests/tools/test_status_page_snapshots.py
 progress.md	tests/tools/test_generated_docs.py
-prompt.md	gitgalaxy,tests/tools/strengthen.py,tests/tools/test_maven_exe_4939.py
+prompt.md	gitgalaxy,tests/tools/java_cleanup.py,tests/tools/strengthen.py,tests/tools/test_java_cleanup.py,tests/tools/test_maven_exe_4939.py
 quote.md	tests/core_engine
 r.md	tests/cobol_mainframe,tests/tools/test_family_missing_keywords.py,tests/tools/test_graph_shapes.py
 readiness.md	tests/cobol_mainframe

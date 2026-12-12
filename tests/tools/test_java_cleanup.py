@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import java_cleanup as jc  # noqa: E402
 
@@ -99,3 +101,69 @@ def test_the_log_counts_iterations_and_totals_spend(tmp_path):
     assert s["c"] == {"iterations": 2, "seconds": 90.5, "tokens_in": 150, "tokens_out": 15, "usd": 0.75,
                       "proved": True, "iterations_to_proof": 2}  # fmt: skip
     assert s["d"]["proved"] is False and "iterations_to_proof" not in s["d"]
+
+
+def _cases(tmp_path: Path, monkeypatch, cases: dict) -> None:
+    for name, case in cases.items():
+        _tree(tmp_path / "cases", {f"{name}/case.json": json.dumps(case)})
+    monkeypatch.setattr(jc, "CASES", tmp_path / "cases")
+    monkeypatch.setattr(jc, "TARGETS", tmp_path / "targets")
+
+
+def test_case_programs_covers_every_way_a_case_names_a_program(tmp_path: Path, monkeypatch):
+    _cases(tmp_path, monkeypatch, {"one": {"program_source": "a.cbl", "subprograms": ["s.cbl"]}})
+    _tree(tmp_path / "cases", {"jobs/job.json": json.dumps({"steps": [{"case": "one"}, {"idcams": "x"}]})})
+    linked = {"program_source": "@case/m.cbl", "programs": [{"program_source": "l.cbl"}, {"program": "NOSRC"}]}
+    assert jc.case_programs(linked) == ["@case/m.cbl", "l.cbl"]
+    assert jc.case_programs(jc.load_case("job")) == ["a.cbl", "s.cbl"]
+
+
+def _prompt(tmp_path: Path, case: str) -> str:
+    return tmp_path.joinpath("w", case, "cleanup", "prompt.md").read_text(encoding="utf-8")
+
+
+def _cobol(*lines: str) -> str:
+    return "".join(f"{ln}\n" for ln in lines)
+
+
+def test_brief_keeps_one_name_across_cases_and_hides_the_cases_own_target(tmp_path: Path, monkeypatch, capsys):
+    pytest.importorskip("tree_sitter_language_pack")
+    head = ("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. {}.", "       DATA DIVISION.",
+            "       WORKING-STORAGE SECTION.", "       COPY CUSTREC.")  # fmt: skip
+    estate = _tree(
+        tmp_path / "estate",
+        {
+            "cpy/CUSTREC.cpy": _cobol("       01  CUSTOMER-RECORD.", "           05 CUST-ID PIC 9(6)."),
+            "cbl/AAA.cbl": _cobol(*head).format("AAA"),
+            "cbl/BBB.cbl": _cobol(*head).format("BBB"),
+        },
+    )
+    _cases(
+        tmp_path,
+        monkeypatch,
+        {
+            "aaa": {"corpus": "fake", "program_source": "cbl/AAA.cbl"},
+            "bbb": {"corpus": "fake", "program_source": "cbl/BBB.cbl", "subprograms": ["@case/x.cbl"]},
+        },
+    )
+    _tree(tmp_path / "targets", {"aaa/port/domain/Customer.java": "class Customer {}"})
+    mine = _tree(tmp_path / "clean", {"account/Customer.java": "class Customer {}"})
+    args = ["--work", str(tmp_path / "w"), "--corpus-dir", str(estate)]
+
+    assert jc.main(["brief", "aaa", *args]) == 0
+    first = _prompt(tmp_path, "aaa")
+    assert "# Cleanup brief" in first and "### `Customer`" in first
+    assert "Already written" not in first  # the only class written is this case's own target
+
+    glossary = tmp_path / "w/shared_domain/fake/glossary.json"
+    glossary.write_text(glossary.read_text(encoding="utf-8").replace('"Customer"', '"Client"'), encoding="utf-8")
+    assert jc.main(["brief", "bbb", *args, "--shared", str(mine)]) == 0
+    second = _prompt(tmp_path, "bbb")
+    assert "### `Client`" in second and '"Client"' in glossary.read_text(encoding="utf-8")
+    assert "`@case/x.cbl` is not a file of the estate" in second
+
+    glossary.unlink()
+    assert jc.main(["brief", "bbb", *args, "--shared", str(mine)]) == 0
+    third = _prompt(tmp_path, "bbb")
+    assert str((mine / "account/Customer.java").resolve()) in third
+    assert str((tmp_path / "targets/aaa/port/domain/Customer.java").resolve()) in third

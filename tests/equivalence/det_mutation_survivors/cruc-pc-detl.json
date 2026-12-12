@@ -88,6 +88,18 @@
    ]
   },
   {
+   "id": "7c00e9f546",
+   "op": "LIT",
+   "line": 43,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "02c6ad005d",
    "op": "LIT",
    "line": 45,
@@ -612,81 +624,6 @@
    ]
   },
   {
-   "id": "7c3ccb5852",
-   "op": "CON",
-   "line": 85,
-   "before": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
-   "after": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);",
-   "verdict": "case-gap",
-   "reason": "EIBCALEN is read once, in `IF EIBCALEN = 0` (PCDETL.cbl line 22): the shifted or widened width 5 geometry still reads zero for a zero length and nonzero otherwise on every input tried (no-COMMAREA runs under 6 AIDs and 3 terminals; 1, 3, 10, 19 and 300-byte areas); an input that puts a nonzero byte at the offset-shifted read of a zero EIBCALEN was not found, so a case-gap, not equivalent",
-   "tried": [
-    "calen-1-pf12",
-    "calen-300-hex",
-    "ctx-no-terminal",
-    "ctx-term-t001",
-    "ctx-term-zzzz",
-    "no-ca-dfhclear",
-    "no-ca-dfhpa1",
-    "no-ca-dfhpf1",
-    "no-ca-dfhpf12",
-    "no-ca-dfhpf24",
-    "no-ca-dfhpf3",
-    "noctx-no-terminal",
-    "noctx-term-t001",
-    "noctx-term-zzzz"
-   ]
-  },
-  {
-   "id": "a3aa749503",
-   "op": "CON",
-   "line": 85,
-   "before": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
-   "after": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);",
-   "verdict": "case-gap",
-   "reason": "EIBCALEN is read once, in `IF EIBCALEN = 0` (PCDETL.cbl line 22): the shifted or widened scale 1 geometry still reads zero for a zero length and nonzero otherwise on every input tried (no-COMMAREA runs under 6 AIDs and 3 terminals; 1, 3, 10, 19 and 300-byte areas); an input that puts a nonzero byte at the offset-shifted read of a zero EIBCALEN was not found, so a case-gap, not equivalent",
-   "tried": [
-    "calen-1-pf12",
-    "calen-300-hex",
-    "ctx-no-terminal",
-    "ctx-term-t001",
-    "ctx-term-zzzz",
-    "no-ca-dfhclear",
-    "no-ca-dfhpa1",
-    "no-ca-dfhpf1",
-    "no-ca-dfhpf12",
-    "no-ca-dfhpf24",
-    "no-ca-dfhpf3",
-    "noctx-no-terminal",
-    "noctx-term-t001",
-    "noctx-term-zzzz"
-   ]
-  },
-  {
-   "id": "f8ad536b75",
-   "op": "CON",
-   "line": 85,
-   "before": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
-   "after": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 25, 4, 0, true, false);",
-   "verdict": "case-gap",
-   "reason": "EIBCALEN is read once, in `IF EIBCALEN = 0` (PCDETL.cbl line 22): the shifted or widened offset 25 geometry still reads zero for a zero length and nonzero otherwise on every input tried (no-COMMAREA runs under 6 AIDs and 3 terminals; 1, 3, 10, 19 and 300-byte areas); an input that puts a nonzero byte at the offset-shifted read of a zero EIBCALEN was not found, so a case-gap, not equivalent",
-   "tried": [
-    "calen-1-pf12",
-    "calen-300-hex",
-    "ctx-no-terminal",
-    "ctx-term-t001",
-    "ctx-term-zzzz",
-    "no-ca-dfhclear",
-    "no-ca-dfhpa1",
-    "no-ca-dfhpf1",
-    "no-ca-dfhpf12",
-    "no-ca-dfhpf24",
-    "no-ca-dfhpf3",
-    "noctx-no-terminal",
-    "noctx-term-t001",
-    "noctx-term-zzzz"
-   ]
-  },
-  {
    "id": "18adcfac7f",
    "op": "CON",
    "line": 86,
@@ -803,6 +740,36 @@
    ]
   },
   {
+   "id": "7c3ccb5852",
+   "op": "CON",
+   "line": 91,
+   "before": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "Declaring EIBCALEN with five digits widens it to a fullword, stored and read through this one field; the value round-trips and the program reads no other item overlaying the two extra bytes of the EIB block.",
+   "tried": [
+    "calen-256-hex",
+    "link-bytes-10",
+    "link-bytes-20",
+    "link-bytes-3"
+   ]
+  },
+  {
+   "id": "f8ad536b75",
+   "op": "CON",
+   "line": 91,
+   "before": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f72_EIBCALEN = Field.binary(s_DFHEIBLK, 25, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "Moving EIBCALEN one byte within the EIB block moves its only store and its only read together: both go through this one field, the length (at most 32767) still fits its two bytes, and the program reads no other item overlaying those bytes.",
+   "tried": [
+    "calen-256-hex",
+    "link-bytes-10",
+    "link-bytes-20",
+    "link-bytes-3"
+   ]
+  },
+  {
    "id": "2dda22e406",
    "op": "LIT",
    "line": 103,
@@ -900,22 +867,6 @@
    "reason": "s_GG_RETURN_CODE is all X'00' and its items are only read: restoring it changes nothing (inert-image)",
    "tried": [
     "inert-image"
-   ]
-  },
-  {
-   "id": "008f67c6f0",
-   "op": "DEL",
-   "line": 150,
-   "before": "caBack = () -> { };",
-   "after": "/* caBack = () -> { }; */",
-   "verdict": "equivalent",
-   "reason": "caBack = () -> { } resets the copy-back hook per task; caBack becomes non-trivial only for a LINKed area (task.linkArea() non-null, REST facade) or an exact area shorter than 10 bytes, and runTask reassigns it in both arms before use; on any other task the stale hook would only write the previous task's bytes into the previous task's own area, which the harness no longer reads; areas of 1, 2, 5, 10, 11, 20 bytes in sequence left it alive",
-   "tried": [
-    "calen-10-clear-no-terminal",
-    "calen-10-hex-pf12",
-    "calen-2-hex-digits",
-    "calen-5-hex-pf3",
-    "no-commarea-pf1"
    ]
   },
   {
@@ -1026,38 +977,6 @@
    "reason": "heldKey is a map nothing puts into: clear() and get() see it empty (never-populated)",
    "tried": [
     "never-populated"
-   ]
-  },
-  {
-   "id": "9166cf8689",
-   "op": "DEL",
-   "line": 168,
-   "before": "DetCics.loadCommarea(s_DFHCOMMAREA, cb);",
-   "after": "/* DetCics.loadCommarea(s_DFHCOMMAREA, cb); */",
-   "verdict": "case-gap",
-   "reason": "DEL at line 168: DetCics.loadCommarea of the typed layout bytes. calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: survived: the loaded layout matches the area the input already carried. Open.",
-   "tried": [
-    "calen-hex-0-fill",
-    "calen-hex-9",
-    "calen-len-1",
-    "calen-len-10",
-    "calen-len-4"
-   ]
-  },
-  {
-   "id": "40d296f033",
-   "op": "DEL",
-   "line": 173,
-   "before": "DetCics.loadCommarea(s_DFHCOMMAREA, cb);",
-   "after": "/* DetCics.loadCommarea(s_DFHCOMMAREA, cb); */",
-   "verdict": "case-gap",
-   "reason": "DEL at line 173: DetCics.loadCommarea of the typed layout bytes in the calen == 0 && non-byte[] arm. calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: survived. Open: this arm is entered only with a typed COMMAREA object and calen 0.",
-   "tried": [
-    "calen-hex-0-fill",
-    "calen-hex-9",
-    "calen-len-1",
-    "calen-len-10",
-    "calen-len-4"
    ]
   },
   {
@@ -1181,115 +1100,43 @@
    ]
   },
   {
-   "id": "dc93748f79",
-   "op": "DEL",
-   "line": 178,
-   "before": "DetCics.loadCommarea(s_DFHCOMMAREA, raw);",
-   "after": "/* DetCics.loadCommarea(s_DFHCOMMAREA, raw); */",
-   "verdict": "case-gap",
-   "reason": "DEL at line 178: DetCics.loadCommarea(s_DFHCOMMAREA, raw) for task.linkArea() bytes. calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: survived: the compared scenarios pass the COMMAREA as typed fields, not as raw link bytes. Open.",
-   "tried": [
-    "calen-hex-0-fill",
-    "calen-hex-9",
-    "calen-len-1",
-    "calen-len-10",
-    "calen-len-4"
-   ]
-  },
-  {
-   "id": "09bfdc00aa",
-   "op": "CON",
-   "line": 181,
-   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
-   "after": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 1, raw, keep, raw.length - keep); } typed.run(); };",
-   "verdict": "case-gap",
-   "reason": "CON at line 181: source offset 0 -> 1 when copying the beyond-area bytes back into the link bytes. Reached only when s_DFHCOMMAREA.beyond != null (a link area longer than 10 bytes). calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: survived. Open: needs a long link area whose returned tail is read.",
-   "tried": [
-    "calen-hex-0-fill",
-    "calen-hex-9",
-    "calen-len-1",
-    "calen-len-10",
-    "calen-len-4"
-   ]
-  },
-  {
-   "id": "868b2e491d",
-   "op": "AOR",
-   "line": 181,
-   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
-   "after": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length + keep); } typed.run(); };",
-   "verdict": "case-gap",
-   "reason": "AOR at line 181: raw.length - keep -> raw.length + keep, the length of the beyond-area copy-back. calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: survived; the larger length would overrun raw and throw only when beyond != null, which none of the 5 inputs reached with a compared result. Open.",
-   "tried": [
-    "calen-hex-0-fill",
-    "calen-hex-9",
-    "calen-len-1",
-    "calen-len-10",
-    "calen-len-4"
-   ]
-  },
-  {
    "id": "9d35ad2668",
    "op": "DEL",
-   "line": 181,
+   "line": 187,
    "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
    "after": "/* caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); }; */",
-   "verdict": "case-gap",
-   "reason": "DEL at line 181: the caBack that copies the typed area back into the caller's link bytes (task.linkArea()). calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: survived: the compared run does not read the link bytes back after the program returns. Open: the case needs a scenario whose caller inspects the returned link area.",
+   "verdict": "equivalent",
+   "reason": "The deleted line builds the copy of DFHCOMMAREA back into the LINK caller's bytes. The program never writes DFHCOMMAREA, which was loaded from those same bytes, so the copy stores back what is already there.",
    "tried": [
-    "calen-hex-0-fill",
-    "calen-hex-9",
-    "calen-len-1",
-    "calen-len-10",
-    "calen-len-4"
+    "calen-1000-hex",
+    "calen-256-hex",
+    "dto-entry-typed",
+    "entry-only-10",
+    "entry-only-3",
+    "link-bytes-10",
+    "link-bytes-20",
+    "link-bytes-3",
+    "link-bytes-sendmap-invreq"
    ]
   },
   {
    "id": "082d72b8e8",
    "op": "ROR",
-   "line": 184,
+   "line": 190,
    "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
    "after": "if (task.exactCommarea() && calen <= s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "case-gap",
-   "reason": "ROR at line 184 (< -> <=): the body runs when calen == 10 and exactCommarea() holds; the copy of 10 bytes into a 10-byte area changes nothing the program shows. calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: survived; no input of the case made exactCommarea() true with calen 10 and a result that differs. Open until an input states that geometry with a compared difference.",
+   "verdict": "equivalent",
+   "reason": "The comparison differs only when EIBCALEN equals the 10-byte length of DFHCOMMAREA; cutting the storage then makes a copy of all 10 bytes and restoring it writes the same bytes, so the program sees and returns the same data.",
    "tried": [
-    "calen-hex-0-fill",
-    "calen-hex-9",
-    "calen-len-1",
-    "calen-len-10",
-    "calen-len-4"
-   ]
-  },
-  {
-   "id": "474139a9b9",
-   "op": "COR",
-   "line": 184,
-   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (task.exactCommarea() || calen < s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "case-gap",
-   "reason": "COR at line 184 (&& -> ||): it differs from the port only where the area is not exact (task.exactCommarea() false) and calen < 10; the case enters PCDETL as a LINKed program (linked: true), so that is the case's own entry. calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: events equal, or 0/0 events (both sides refused a reference past EIBCALEN, X23), so the end state is not compared. Open: a short LINKed COMMAREA whose COBOL run completes without reading past EIBCALEN is not in the case.",
-   "tried": [
-    "calen-hex-0-fill",
-    "calen-hex-9",
-    "calen-len-1",
-    "calen-len-10",
-    "calen-len-4"
-   ]
-  },
-  {
-   "id": "77c137d144",
-   "op": "DEL",
-   "line": 189,
-   "before": "caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); };",
-   "after": "/* caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); }; */",
-   "verdict": "case-gap",
-   "reason": "DEL at line 189: the caBack that restores the whole area after the exact-length cut at line 184. calen-len-1/4/10 (commarea_length), calen-hex-9 and calen-hex-0-fill: survived; the cut at 184 is not taken by the case's LINKed entry (exactCommarea() is level-1 only), so no restore is compared. Open: needs a level-1 entry with commarea_length.",
-   "tried": [
-    "calen-hex-0-fill",
-    "calen-hex-9",
-    "calen-len-1",
-    "calen-len-10",
-    "calen-len-4"
+    "calen-1000-hex",
+    "calen-256-hex",
+    "dto-entry-typed",
+    "entry-only-10",
+    "entry-only-3",
+    "link-bytes-10",
+    "link-bytes-20",
+    "link-bytes-3",
+    "link-bytes-sendmap-invreq"
    ]
   },
   {
@@ -1306,6 +1153,27 @@
     "hex-nul-10",
     "pa1-hex-4",
     "pf3-ctx"
+   ]
+  },
+  {
+   "id": "77c137d144",
+   "op": "DEL",
+   "line": 195,
+   "before": "caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); };",
+   "after": "/* caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); }; */",
+   "verdict": "case-gap",
+   "reason": "Drops the restore of DFHCOMMAREA after the exact-length cut, taken only at the highest level with a COMMAREA shorter than 10. One task returns the same data without it, but the service keeps the shortened storage and the next task on the same instance copies the 10-byte initial image into it. Needs two tasks on one service instance.",
+   "tried": [
+    "calen-1000-hex",
+    "calen-256-hex",
+    "commarea-length-4",
+    "dto-entry-typed",
+    "entry-only-10",
+    "entry-only-3",
+    "link-bytes-10",
+    "link-bytes-20",
+    "link-bytes-3",
+    "link-bytes-sendmap-invreq"
    ]
   },
   {
@@ -1383,181 +1251,82 @@
   {
    "id": "3fda0bf87e",
    "op": "LIT",
-   "line": 221,
+   "line": 227,
    "before": "region.run(task, \"PCDETL\", this::runTask);",
    "after": "region.run(task, \"XCDETL\", this::runTask);",
    "verdict": "harness-gap",
-   "reason": "LIT at line 221: the program name passed to region.run in handleTransaction(String, Object), a REST facade method. The harness enters runTask directly, never handleTransaction, so the name is not read by any compared run.",
+   "reason": "The program name passed to region.run in the two-argument handleTransaction. The facade driver picks the three-argument overload whenever a service has one and the request is Object, so the sibling case entering from the terminal never calls this one.",
    "tried": [
-    "calen-12-distinct",
-    "calen-9",
-    "pf3-with-context",
-    "ten-byte-binary-area"
+    "calen-256-hex",
+    "link-bytes-10",
+    "link-bytes-20",
+    "link-bytes-3"
    ]
   },
   {
    "id": "0077851d22",
    "op": "COR",
-   "line": 226,
+   "line": 232,
    "before": "if (request instanceof byte[] && area != null) {",
    "after": "if (request instanceof byte[] || area != null) {",
    "verdict": "harness-gap",
-   "reason": "COR at line 226: && -> || in the same handleTransaction(..., area) guard; a REST caller passing only one of request-bytes or area would be refused. The harness never enters this method.",
+   "reason": "&& to || in the guard of the three-argument handleTransaction. The sibling case enters it with no request or a typed one and no area beside it, where both forms are false. Needs bytes as the request with no area, or a typed request with an area.",
    "tried": [
-    "calen-12-distinct",
-    "calen-9",
-    "pf3-with-context",
-    "ten-byte-binary-area"
+    "calen-256-hex",
+    "link-bytes-10",
+    "link-bytes-20",
+    "link-bytes-3"
    ]
   },
   {
    "id": "17545fac02",
    "op": "ROR",
-   "line": 226,
+   "line": 232,
    "before": "if (request instanceof byte[] && area != null) {",
    "after": "if (request instanceof byte[] && area == null) {",
    "verdict": "harness-gap",
-   "reason": "ROR at line 226: area != null -> area == null in the same guard; REST-only, the harness never calls handleTransaction(..., area).",
+   "reason": "area != null to area == null in the same guard. It differs only when the request is the COMMAREA as bytes; the facade driver would pass such bytes as the area too, which the port refuses, so the sibling case leaves that entry out.",
    "tried": [
-    "calen-12-distinct",
-    "calen-9",
-    "pf3-with-context",
-    "ten-byte-binary-area"
-   ]
-  },
-  {
-   "id": "e01e66c0cb",
-   "op": "NEG",
-   "line": 226,
-   "before": "if (request instanceof byte[] && area != null) {",
-   "after": "if (!(request instanceof byte[] && area != null)) {",
-   "verdict": "harness-gap",
-   "reason": "NEG at line 226: inverts the byte[]-plus-area guard of handleTransaction(transid, request, area). That REST facade entry is not called by the harness (it runs runTask with COMMAREA bytes), so the guard is never evaluated; a REST caller passing both would be refused or accepted wrongly. Not compared.",
-   "tried": [
-    "calen-12-distinct",
-    "calen-9",
-    "pf3-with-context",
-    "ten-byte-binary-area"
+    "calen-256-hex",
+    "link-bytes-10",
+    "link-bytes-20",
+    "link-bytes-3"
    ]
   },
   {
    "id": "5160511fc8",
    "op": "LIT",
-   "line": 227,
+   "line": 233,
    "before": "throw new IllegalArgumentException(\"handleTransaction: the request is the COMMAREA as bytes (the region's EBCDIC) and the bytes beside it are in the port's page: pass one\");",
    "after": "throw new IllegalArgumentException(\"XandleTransaction: the request is the COMMAREA as bytes (the region's EBCDIC) and the bytes beside it are in the port's page: pass one\");",
    "verdict": "harness-gap",
-   "reason": "LIT at line 227: the text of the IllegalArgumentException thrown by the handleTransaction(..., area) guard; only a REST caller who passes both sees it, and the harness compares no exception text from that entry.",
-   "tried": [
-    "calen-12-distinct",
-    "calen-9",
-    "pf3-with-context",
-    "ten-byte-binary-area"
-   ]
-  },
-  {
-   "id": "b605f06aee",
-   "op": "LIT",
-   "line": 231,
-   "before": "region.run(task, \"PCDETL\", this::runTask);",
-   "after": "region.run(task, \"XCDETL\", this::runTask);",
-   "verdict": "harness-gap",
-   "reason": "LIT at line 231: the program name given to region.run in handleTransaction(..., area), a REST-only entry the harness never calls.",
-   "tried": [
-    "calen-12-distinct",
-    "calen-9",
-    "pf3-with-context",
-    "ten-byte-binary-area"
-   ]
+   "reason": "The text of the exception thrown when a caller passes bytes both as the request and beside it. No compared run makes that call, and the facade driver compares no exception text from this entry."
   },
   {
    "id": "3eb3f5d79d",
    "op": "DEL",
-   "line": 232,
+   "line": 238,
    "before": "lastAnswerBytes = task.returnedBytes();",
    "after": "/* lastAnswerBytes = task.returnedBytes(); */",
    "verdict": "harness-gap",
-   "reason": "DEL at line 232: drops lastAnswerBytes, the facade helper the byte-carrying handleTransaction fills for a REST caller. The harness never calls that method, so nothing reads the helper.",
+   "reason": "Drops the store into lastAnswerBytes by the three-argument handleTransaction. The sibling case enters that method, but the driver compares the RETURN event and the typed answer and never reads the helper's accessor.",
    "tried": [
-    "calen-12-distinct",
-    "calen-9",
-    "pf3-with-context",
-    "ten-byte-binary-area"
+    "calen-256-hex",
+    "link-bytes-10",
+    "link-bytes-20",
+    "link-bytes-3"
    ]
   },
   {
-   "id": "2aac488e48",
-   "op": "LIT",
-   "line": 245,
-   "before": "CicsTask task = region.linked(\"PCDETL\", request, area);",
-   "after": "CicsTask task = region.linked(\"XCDETL\", request, area);",
-   "verdict": "harness-gap",
-   "reason": "LIT at line 245: the program name given to region.linked in handleLink(request, area), a REST-only entry (the harness enters runTask).",
+   "id": "d42a2ce435",
+   "op": "CON",
+   "line": 274,
+   "before": "protected int paragraphCount() { return 1; }",
+   "after": "protected int paragraphCount() { return 2; }",
+   "verdict": "equivalent",
+   "reason": "`next == 1` never reaches `next >= paragraphCount()`: no paragraph can end with `return 1;`, and every GO TO target is below 1 (flow-plumbing)",
    "tried": [
-    "calen-12-distinct",
-    "calen-9",
-    "pf3-with-context",
-    "ten-byte-binary-area"
-   ]
-  },
-  {
-   "id": "29255f7231",
-   "op": "LIT",
-   "line": 246,
-   "before": "region.run(task, \"PCDETL\", this::runTask);",
-   "after": "region.run(task, \"XCDETL\", this::runTask);",
-   "verdict": "harness-gap",
-   "reason": "LIT at line 246: the program name given to region.run in handleLink(request, area), REST-only; not entered by the harness.",
-   "tried": [
-    "calen-12-distinct",
-    "calen-9",
-    "pf3-with-context",
-    "ten-byte-binary-area"
-   ]
-  },
-  {
-   "id": "39b7f8815e",
-   "op": "DEL",
-   "line": 248,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "/* lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null; */",
-   "verdict": "harness-gap",
-   "reason": "DEL at line 248: drops lastLinkBytes, the helper handleLink(request, area) fills with the bytes the program left in the COMMAREA. The harness never calls that method, so the helper is never compared.",
-   "tried": [
-    "calen-12-distinct",
-    "calen-9",
-    "pf3-with-context",
-    "ten-byte-binary-area"
-   ]
-  },
-  {
-   "id": "e3e3d9cfb6",
-   "op": "ROR",
-   "line": 248,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() && left == null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "harness-gap",
-   "reason": "ROR at line 248: left != null -> left == null in the lastLinkBytes expression of handleLink(request, area); REST-only, not compared.",
-   "tried": [
-    "calen-12-distinct",
-    "calen-9",
-    "pf3-with-context",
-    "ten-byte-binary-area"
-   ]
-  },
-  {
-   "id": "e8cd6679df",
-   "op": "COR",
-   "line": 248,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "harness-gap",
-   "reason": "COR at line 248: && -> || in the lastLinkBytes expression of handleLink(request, area); a REST caller would see a different helper value. The harness never calls it.",
-   "tried": [
-    "calen-12-distinct",
-    "calen-9",
-    "pf3-with-context",
-    "ten-byte-binary-area"
+    "flow-plumbing"
    ]
   },
   {
@@ -1662,6 +1431,19 @@
     "hex-nul-10",
     "pa1-hex-4",
     "pf3-ctx"
+   ]
+  },
+  {
+   "id": "9850bb7286",
+   "op": "DEL",
+   "line": 300,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "The line is the EXEC CICS RETURN on the no-COMMAREA path, after the copy-back has run and just before the program ends. The task's run loop ends any program that did not RETURN, linked or top level, with the same returnTransid(null, null), so the recorded RETURN is identical.",
+   "tried": [
+    "no-context-clear",
+    "no-context-pf3"
    ]
   },
   {

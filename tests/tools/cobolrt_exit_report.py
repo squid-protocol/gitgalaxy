@@ -71,7 +71,7 @@ QUIRK_SIMPLIFICATIONS: dict[str, dict[str, str]] = {
 }
 
 # #10821: rules the runtime counts that no call pattern may be kept by, each with why. Every other rule ID the Java
-# passes to RuleTelemetry.hit must govern a pattern (test_cobolrt_exit_type_aware_10821.py).
+# passes to RuleTelemetry.hit must govern a pattern (the type-aware exit tests hold this).
 TELEMETRY_ONLY: dict[str, str] = {
     "RT-NUM-PACKED-SIGN": "how COMP-3 storage is encoded: fires on ordinary packed access, not on a data quirk",
     "RT-NUM-BINARY-BYTE-ORDER": "how binary storage is encoded: fires on ordinary binary access, not on a data quirk",

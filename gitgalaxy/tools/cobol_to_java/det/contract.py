@@ -9,21 +9,25 @@ module derives the part of that contract the translator and the COBOL source alr
   EXEC SQL statements with their host variables, FILE-CONTROL files, and DISPLAY (SYSOUT);
 - ``quirks``: byte-exact behaviour the port reproduces on purpose, from a curated file, each with its COBOL line and a
   case that compares it. A quirk whose quoted line no longer matches the source is refused by name;
-- ``rulings``: the owner rulings that apply to the program, from a register.
+- ``rulings``: the owner rulings that apply to the program, from a register;
+- ``host_variables``: the declaration of each SQL host variable, as the translator resolved it (``det.sql``);
+- ``dtos``: the COMMAREA and facade DTOs the service names, with their nested parts, laid out as the translator reads
+  them (IBM's offsets; ``det.cics``). A DTO the translator cannot lay out is listed with the reason.
 
-Not yet here (remaining slices of #10921): SQL host-variable widths, facade DTO layouts. The output is deterministic: the same inputs give the same JSON text.
+The output is deterministic: the same inputs give the same JSON text.
 """
 
 from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 from typing import Any
 
 from gitgalaxy.tools.cobol_to_java.det import companions as COMP
-from gitgalaxy.tools.cobol_to_java.det.cics import parse_exec
+from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -140,6 +144,48 @@ def curated(quirks: dict, rulings: dict, corpus: str, rel_source: str, source: s
     return found, [r for r in register.values() if r.get("corpus") in (None, corpus)]
 
 
+def _dto_entry(d: Dto) -> dict[str, Any]:
+    return {
+        "dto": d.cls,
+        "record_bytes": d.record,
+        "occurs_fields_once": d.occurs,
+        "properties": [
+            {
+                "name": x.var,
+                "cobol": x.cobol,
+                "pic": x.pic,
+                "usage": x.usage,
+                "offset": x.offset,
+                "bytes": x.size,
+                "occurs": x.occurs,
+            }
+            for x in d.leaves
+        ],
+        "parts": [{"name": var, "dto": part.cls, "offset": off} for var, part, off in d.parts],
+    }
+
+
+def dto_layouts(project: Path, java: str) -> list[dict[str, Any]]:
+    """The layouts of every ``dto/contract`` class of the generated `project` that the service text `java` names, nested
+    parts included."""
+    gen = Generated(project, "")  # (no stub: only its DTO reader is used)
+    have = {p.stem for p in gen.java.rglob("dto/contract/*.java")}
+    todo = sorted(have & set(re.findall(r"\b[A-Z]\w*", java)))
+    out: dict[str, dict[str, Any]] = {}
+    while todo:
+        cls = todo.pop()
+        if cls in out:
+            continue
+        try:
+            d = gen.dto(cls)
+        except Exception as e:  # refused by the translator's reader: named, so the cleanup leaves it alone
+            out[cls] = {"dto": cls, "refused": str(e)}
+            continue
+        out[cls] = _dto_entry(d)
+        todo += [part.cls for _, part, _ in d.parts]
+    return [out[cls] for cls in sorted(out)]
+
+
 def build_contract(
     service: str,
     java: str,
@@ -148,6 +194,8 @@ def build_contract(
     record_layouts: tuple = (),
     quirks: list | tuple = (),
     rulings: list | tuple = (),
+    host_variables: list | tuple = (),
+    dtos: list | tuple = (),
 ) -> dict:
     """The contract of one translated program: `java` is its service class text, `source` its COBOL text."""
     records = [
@@ -167,6 +215,8 @@ def build_contract(
         "entry_points": COMP._public_entry_signatures(service, java),
         "records": records,
         "effects": source_effects(source),
+        "host_variables": list(host_variables),
+        "dtos": list(dtos),
         "quirks": list(quirks),
         "rulings": list(rulings),
     }
@@ -196,6 +246,33 @@ def _ruling_line(date: str, ruling: str, issue: int | None = None, **entry: Any)
     return f"- `{entry['id']}` ({date}{f', #{issue}' if issue else ''}): {ruling}"
 
 
+def _host_text(h: dict[str, Any]) -> str:
+    if "unresolved" in h:
+        return f"not resolved ({h['unresolved']})"
+    times = f", OCCURS {h['occurs']}" if h["occurs"] > 1 else ""
+    if h["category"] == "VARCHAR":
+        return f"VARCHAR, text up to {h['text_bytes']} bytes ({h['bytes']} bytes with its length){times}"
+    if h["category"] == "GROUP":
+        members = "; ".join(f"`{m['name']}` {_host_text(m)}" for m in h["members"])
+        return f"host structure, {h['bytes']} bytes{times}: {members}"
+    pic = f"PIC {h['pic']} {h['usage']}" if h.get("pic") else h["usage"]
+    return f"{pic}, {h['bytes']} bytes{times}"
+
+
+def _dto_lines(d: dict[str, Any]) -> list[str]:
+    if "refused" in d:
+        return [f"- `{d['dto']}`: not laid out ({d['refused']}); keep it as is"]
+    record = f"record of {d['record_bytes']} bytes" if d["record_bytes"] else "record length not stated"
+    once = "; fields inside an OCCURS group are listed once" if d["occurs_fields_once"] else ""
+    out = [f"- `{d['dto']}` ({record}{once})"]
+    for x in d["properties"]:
+        pic = f"PIC {x['pic']} {x['usage']}" if x["pic"] else x["usage"]
+        times = f", {x['occurs']} times" if x["occurs"] > 1 else ""
+        out.append(f"  - `{x['name']}` = `{x['cobol']}` {pic} at offset {x['offset']}, {x['bytes']} bytes{times}")
+    out += [f"  - `{p['name']}` is `{p['dto']}` at offset {p['offset']}" for p in d["parts"]]
+    return out
+
+
 def render_markdown(contract: dict) -> str:
     """A short summary a cleanup brief can include."""
     out = [
@@ -218,6 +295,17 @@ def render_markdown(contract: dict) -> str:
         out.append("- none")
     out += ["", "## External effects (compared by the equivalence cases)", ""]
     out += [_effect_line(e) for e in contract["effects"]] or ["- none"]
+    out += ["", "## SQL host variables", ""]
+    for h in contract["host_variables"]:
+        indicator = f" (indicator {', '.join(h['indicators'])})" if h["indicators"] else ""
+        out.append(f"- `{h['name']}`{indicator}: {_host_text(h)}")
+    if not contract["host_variables"]:
+        out.append("- none")
+    out += ["", "## Facade and COMMAREA DTOs (IBM offsets)", ""]
+    for d in contract["dtos"]:
+        out += _dto_lines(d)
+    if not contract["dtos"]:
+        out.append("- none")
     out += ["", "## Byte-exact quirks (reproduced on purpose)", ""]
     for q in contract["quirks"]:
         out.append(f"- line {q['line']}: {q['title']}. `{q['text']}`. {q['keep']} (compared by case `{q['case']}`, "

@@ -134,8 +134,8 @@ def test_write_contract_writes_both_files(tmp_path: Path) -> None:
 
     src = tmp_path / "DEMO.cbl"
     src.write_text(CICS, encoding="utf-8")
-    res = SimpleNamespace(service="Demo", java=JAVA, record_layouts=())
-    det_port.write_contract(tmp_path / "port", res, src, "no-such-corpus", "DEMO.cbl")
+    res = SimpleNamespace(service="Demo", java=JAVA, record_layouts=(), sql_hosts=())
+    det_port.write_contract(tmp_path / "port", res, src, "no-such-corpus", "DEMO.cbl", tmp_path)
     assert json.loads((tmp_path / "port/contract/Demo.json").read_text(encoding="utf-8"))["source"] == "DEMO.cbl"
     assert (
         (tmp_path / "port/contract" / ("Demo." + "m" + "d"))
@@ -233,3 +233,121 @@ def test_class_sweep_every_genapp_program_with_the_shape_is_curated(quirk: str, 
     }
     listed = {s["source"] for i, s in SITES if i == quirk} | set(QUIRKS["exempt"])
     assert have and have - listed == set()
+
+
+HOSTS = """\
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-NAME PIC X(20).
+       01 WS-AMT PIC S9(7)V99.
+       01 WS-BIN PIC S9(4) COMP.
+       01 WS-PACK PIC S9(9) COMP-3.
+       01 WS-NAME-IND PIC S9(4) COMP.
+       01 WS-TEXT.
+          49 WS-TEXT-LEN PIC S9(4) COMP.
+          49 WS-TEXT-DATA PIC X(100).
+       01 WS-ROW.
+          05 WS-ID PIC 9(8).
+          05 FILLER PIC X(2).
+          05 WS-CODE PIC X(3).
+       01 WS-OTHER.
+          05 WS-CODE PIC X(5).
+       01 WS-LIST.
+          05 WS-ITEM PIC X(4) OCCURS 3 TIMES.
+"""
+
+STATEMENTS = """\
+       EXEC SQL SELECT A, B INTO :WS-NAME:WS-NAME-IND, :WS-TEXT
+           FROM T WHERE X = ':NOT-A-HOST' AND Y = :WS-AMT END-EXEC.
+       EXEC SQL DECLARE C1 CURSOR FOR SELECT * FROM T
+           WHERE K = :WS-BIN OR P = :WS-PACK END-EXEC.
+       EXEC SQL INSERT INTO T VALUES (:WS-ROW, :WS-CODE OF WS-OTHER,
+           :WS-ITEM, :WS-GONE) END-EXEC.
+"""
+
+
+def test_sql_host_variables_keep_their_declared_widths() -> None:
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import gen as G
+    from gitgalaxy.tools.cobol_to_java.det import layout as L
+    from gitgalaxy.tools.cobol_to_java.det.source import Line
+    from gitgalaxy.tools.cobol_to_java.det.sql import Sql
+
+    records = L.parse([Line(text, "DEMO.cbl", n) for n, text in enumerate((r[7:] for r in HOSTS.splitlines()), 1)])
+    items: dict = {}
+    for rec in records:
+        for it in rec.walk():
+            items.setdefault(it.name, []).append(it)
+
+    def resolve(ref):
+        return G.Gen.resolve(SimpleNamespace(items=items), ref)
+
+    got = {h["name"]: h for h in Sql(SimpleNamespace(resolve=resolve), "DEMO", None, STATEMENTS).host_layouts()}
+    assert sorted(got) == ["WS-AMT", "WS-BIN", "WS-CODE OF WS-OTHER", "WS-GONE", "WS-ITEM", "WS-NAME", "WS-PACK",
+                           "WS-ROW", "WS-TEXT"]  # fmt: skip
+    assert got["WS-NAME"]["bytes"] == 20 and got["WS-NAME"]["indicators"] == ["WS-NAME-IND"]
+    amt = got["WS-AMT"]
+    assert (amt["bytes"], amt["digits"], amt["scale"], amt["signed"]) == (9, 9, 2, True)
+    assert (got["WS-BIN"]["usage"], got["WS-BIN"]["bytes"]) == ("BINARY", 2)
+    assert (got["WS-PACK"]["usage"], got["WS-PACK"]["bytes"]) == ("PACKED", 5)
+    assert (got["WS-TEXT"]["category"], got["WS-TEXT"]["text_bytes"], got["WS-TEXT"]["bytes"]) == ("VARCHAR", 100, 102)
+    assert [(m["name"], m["bytes"]) for m in got["WS-ROW"]["members"]] == [("WS-ID", 8), ("WS-CODE", 3)]
+    assert got["WS-CODE OF WS-OTHER"]["bytes"] == 5
+    assert (got["WS-ITEM"]["occurs"], got["WS-ITEM"]["bytes"]) == (3, 4)
+    assert "WS-GONE" in got["WS-GONE"]["unresolved"]
+    md = K.render_markdown(K.build_contract("Demo", JAVA, "", "x.cbl", host_variables=list(got.values())))
+    assert "- `WS-NAME` (indicator WS-NAME-IND): PIC X(20) DISPLAY, 20 bytes" in md
+    assert "- `WS-TEXT`: VARCHAR, text up to 100 bytes (102 bytes with its length)" in md
+    assert "host structure, 13 bytes: `WS-ID` PIC 9(8) DISPLAY, 8 bytes" in md
+    assert "- `WS-GONE`: not resolved (" in md
+    assert Sql(SimpleNamespace(resolve=resolve), "DEMO", None, "       GOBACK.").host_layouts() == []
+
+
+def _dto(root: Path, name: str, body: str) -> None:
+    path = root / "src/main/java/app/dto/contract" / f"{name}.java"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body, encoding="utf-8")
+
+
+def test_dto_layouts_follow_the_service_into_nested_parts(tmp_path: Path) -> None:
+    _dto(
+        tmp_path,
+        "Req",
+        """// COBOL record REQ (copy), 34 bytes
+public class Req {
+    // REQ-ID: PIC 9(8), offset 0, 8 bytes
+    private String id;
+    // REQ-TAB: PIC X(4), offset 8, 12 bytes
+    // OCCURS 3 TIMES
+    private List<String> tab;
+    // REQ-PCB: POINTER, offset 20, 4 bytes
+    private String pcb;
+    // offset 24, 10 bytes -> REQ-SUB
+    private Sub sub;
+}
+""",
+    )
+    _dto(tmp_path, "Sub", "public class Sub {\n    // SUB-AMT: PIC S9(9) COMP-3, offset 0, 5 bytes\n"
+         "    private BigDecimal amt;\n}\n")  # fmt: skip
+    _dto(tmp_path, "Resp", "public class Resp {\n    // RESP-F: PIC X, offset 0, 1 bytes\n    private Double f;\n}\n")
+    _dto(tmp_path, "Unused", "public class Unused {\n}\n")
+    got = K.dto_layouts(tmp_path, JAVA)
+    assert [d["dto"] for d in got] == ["Req", "Resp", "Sub"]
+    req, resp, sub = got
+    assert req["record_bytes"] == 34 and req["parts"] == [{"name": "sub", "dto": "Sub", "offset": 24}]
+    assert [(x["cobol"], x["offset"], x["bytes"], x["occurs"]) for x in req["properties"]] == [
+        ("REQ-ID", 0, 8, 1),
+        ("REQ-TAB", 8, 4, 3),
+        ("REQ-PCB", 20, 4, 1),
+    ]
+    assert "cannot convert" in resp["refused"]
+    assert sub["properties"][0]["usage"] == "COMP-3" and sub["record_bytes"] is None
+    c = K.build_contract("Demo", JAVA, "", "x.cbl", dtos=got)
+    assert K.to_json(c) == K.to_json(K.build_contract("Demo", JAVA, "", "x.cbl", dtos=K.dto_layouts(tmp_path, JAVA)))
+    md = K.render_markdown(c)
+    assert "  - `tab` = `REQ-TAB` PIC X(4) DISPLAY at offset 8, 4 bytes, 3 times" in md
+    assert "  - `sub` is `Sub` at offset 24" in md
+    assert "- `Resp`: not laid out (" in md
+    assert K.dto_layouts(tmp_path, "public class Demo {}") == []

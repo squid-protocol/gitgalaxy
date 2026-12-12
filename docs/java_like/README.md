@@ -103,6 +103,7 @@ one method per field shape ([stage map](../../tests/java_targets/carddemo-acctup
 | ending jumps (GO TO into a path that ends the task) | `jumps` (promoted, default of `structured`, #10901) | 30/30 of the still-dispatching cases proved; 27 → 26 |
 | GO TO out of a nested PERFORM (`Leave` caught at the outer PERFORM, #10902) | `jumps` + `det/leaves.py` | a GO TO to the last paragraph (exit) or first (restart, a Db2 deadlock retry) of an outer active PERFORM range, proved static; also a GO TO a SECTION whose first paragraph ends the program is a tail call. COACTUPC, COCRDUPC, XFRFUN leave the dispatcher; the three proved |
 | ports scaffold: every EXEC CICS command but flow control (`CicsPorts`), DL/I (`DliPorts`), MQI (`MqPorts`), EXEC SQL (`SqlPorts`), native OPEN / CLOSE / READ / WRITE / REWRITE (`FilePorts`) (#10906) | `ports` | each command is one call on a nested interface; the adapter (inner class) holds the exact command Java, a LINK stays a real `task.link`; a synced typed group is packed before the call and unpacked after it, and the tests of the outcome (WHENEVER, AT END) stay at the call site; where a condition leaves the method (`return`, or a HANDLE label's jump) the adapter takes the command and the dispatch stays at the call site; a command with nothing before that point stays inline (counted as skipped). Moving rules onto the ports is the cleanup pass (#10920) |
+| file stores as Spring beans (#10913, slice 1) | `beans` + `det/beans.py` | a CICS service's VSAM stores move into a constructor-injected `<Name>FileStores` `@Component`; a text pass over the port, off by default. A store that reads program state stays in the service |
 
 What still holds the dispatcher: no program for HANDLE AID / PUSH-POP HANDLE any more (#10960, #10903; the last HANDLE
 residue, a label whose path is a PERFORM of a paragraph that RETURNs, is taken too); recursive PERFORM (#10904).
@@ -160,7 +161,11 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
   EXEC SQL statements with their host variables, FILE-CONTROL files, DISPLAY (SYSOUT);
 - **quirks**: byte-exact behaviour to reproduce on purpose, each with its COBOL line and a case that compares it,
   curated in `tests/equivalence/contract/quirks.json`. A quoted line that no longer matches the source stops the run;
-- **rulings**: the owner rulings that apply to the program, from `tests/equivalence/contract/rulings.json`.
+- **rulings**: the owner rulings that apply to the program, from `tests/equivalence/contract/rulings.json`;
+- **SQL host variables**: each one's PIC, usage and bytes, VARCHAR pairs and host structures, as the translator
+  resolved it through the program's copybooks and SQL INCLUDEs;
+- **facade and COMMAREA DTOs**: every `dto/contract` class the service names, with nested parts: per property the
+  COBOL name, PIC, IBM offset and bytes. A DTO or host variable that cannot be laid out is listed with the reason.
 
-Not yet in it (remaining slices of #10921): SQL host-variable widths, facade DTO layouts.
+Not yet in it: file record layouts, BMS screen DTOs, and contracts for sibling programs of one source file.
 - The archetype mix in `tests/tools/java_likeness_score.py` reads an interface-only file (a companion Port) as "Interface Declarations Files" and reports the count as `interface_remapped`; the engine labels such a file "State Mutators" (#10916).

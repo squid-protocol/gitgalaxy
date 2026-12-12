@@ -57,6 +57,18 @@
       "termid": ""
     },
     {
+      "name": "no-terminal-no-aid",
+      "aid": "DFHENTER",
+      "commarea": {
+        "MN-VISITS": 2,
+        "MN-LAST": "PF3",
+        "MN-FLAG": ""
+      },
+      "why": "a LINK-entered task with no terminal and no AID (CicsTask.aid() null, as Region.linked builds it); PCDETL reads no EIBAID",
+      "termid": "",
+      "no_aid": true
+    },
+    {
       "name": "short-calen-3-hex",
       "aid": "DFHENTER",
       "commarea_hex": "303033",

@@ -11,10 +11,11 @@ you make it read like Java a team would keep, and the equivalence harness re-pro
 1. **The det port** of the case: `python3 tests/tools/det_port.py run CASE --work W --style structured --typed --groups --idiomatic`
    gives `W/CASE/port` (the `service/` classes you replace, and `cobolrt/` and the project files you keep).
 2. **The COBOL** and its copybooks (`tests/equivalence/CASE/case.json` names them), read next to the det Java.
-3. **The must-not-change contract** of the program (#10921): entry points, record layouts, compared effects and what
-   is not judged. `brief` (input 4) appends it to `prompt.md`; `det_port.py run ... --emit-contract` writes the same
+3. **The must-not-change contract** of the program (#10921): entry points, record layouts, compared effects, what is
+   not judged, byte-exact quirks and owner rulings. `brief` (input 4) appends it to `prompt.md`; `det_port.py run ... --emit-contract` writes the same
    as `W/CASE/port/contract/`. A section that says "none" or is missing is not proof that nothing is there: read
-   `case.json` notes and the det port's comments for quirks and owner rulings.
+   `case.json` notes and the det port's comments for quirks and owner rulings too:
+   the contract's quirk list is curated, not complete.
 4. **The shared domain classes and names** (#10923): `python3 tests/tools/java_cleanup.py brief CASE --work W
    [--shared DIR ...]` writes `W/CASE/cleanup/prompt.md`, this page plus the records the case's programs use, with their
    class, field and enum names and the programs that share them. They are a seed a person reviews: edit

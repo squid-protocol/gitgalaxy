@@ -2460,7 +2460,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         "",
         *[ln for code in gen.id_methods.values() if code for ln in code],
         *cics_members,
-        *(gen.ports.members() if gen.ports is not None else []),
+        *([x.replace("__PACKAGE__", package) for x in gen.ports.members()] if gen.ports is not None else []),
         *call_codecs,
         *file_decls,
         # FUNCTION RANDOM: the run unit's sequence, the oracle's generator (oracle_assumptions.md C12)

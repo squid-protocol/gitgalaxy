@@ -455,3 +455,29 @@ def test_mq_calls_are_ports() -> None:
     assert "interface MqPorts {" in members and "DetMq.mqopen(task, " in members
     for prog in sorted(mq.CALLS):  # every modelled MQI call takes the same path
         assert g.ports.mq(prog, [f"  DetMq.{prog.lower()}(task);"], "  ")[0].startswith("  mqPorts.")
+
+
+def test_a_field_an_adapter_assigns_is_not_made_a_parameter() -> None:
+    from gitgalaxy.tools.cobol_to_java.det import idiomatic
+
+    java = "\n".join([
+        "public class X {",
+        "    private long wsResp;",
+        "    private long wsLen;",
+        "    private final class CicsAdapter implements CicsPorts {",
+        "        public void getCounter() {",
+        "            wsResp = 1L;",
+        "        }",
+        "    }",
+        "    private void obtain() {",
+        "        ports.getCounter();",
+        "        if (wsResp == 0L && wsLen == 0L) {",
+        "        }",
+        "    }",
+        "    private void run() {",
+        "        obtain();",
+        "    }",
+        "}",
+    ])  # fmt: skip
+    out, changes = idiomatic.parameterize_leaf_methods(java)
+    assert [c["params"] for c in changes] == [["wsLen"]] and "private void obtain(long wsLen) {" in out

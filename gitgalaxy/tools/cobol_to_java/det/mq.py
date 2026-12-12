@@ -33,4 +33,5 @@ def call(gen, prog: str, args: list, ind: str) -> list[str]:
             raise Untranslatable(f"CALL {prog}: {p} {a.name} is not a fullword BINARY item (PIC S9(9) BINARY)")
     refs = ", ".join(["task", *(gen.field_expr(a) for _, a in args)])
     lines = [ind + RUNTIME + "." + prog.lower() + "(" + refs + ");"]
-    return lines if gen.ports is None else gen.ports.mq(prog, lines, ind)  # #10906 (proto `ports`)
+    ports = getattr(gen, "ports", None)  # #10906 (proto `ports`)
+    return lines if ports is None else ports.mq(prog, lines, ind)  # #10906 (proto `ports`)

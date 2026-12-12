@@ -237,9 +237,10 @@ def dib_records() -> list:
 def command(gen: Any, text: str, ind: str) -> list[str]:
     """One EXEC DLI command's Java; under proto `ports` as a call on the port (#10906)."""
     lines = _command(gen, text, ind)
-    if gen.ports is None:
+    m = _EXEC_DLI.match(text)
+    if gen.ports is None or m is None:
         return lines
-    body = _EXEC_DLI.match(text).group(1)
+    body = m.group(1)
     segment = re.search(r"(?i)\bSEGMENT\s*\(\s*(" + _ID + r"+)\s*\)", body)
     return gen.ports.dli(f"DLI {body.split()[0]}", segment and segment.group(1), lines, ind)
 

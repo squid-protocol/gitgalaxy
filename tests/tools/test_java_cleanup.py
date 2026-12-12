@@ -92,6 +92,121 @@ def test_a_proved_report_and_a_build_failure():
     assert "does not build" in text and "cannot find symbol" in text
 
 
+def _scenario(**extra) -> dict:
+    return {"equal": 2, "records": 2, "diffs": [], **extra}
+
+
+def _cics(outputs: dict, facade: dict | None = None, **extra) -> dict:
+    report = {"kind": "cics", "program": "AAA", "proven": False, "outputs": outputs, **extra}
+    if facade is not None:
+        report["facade"] = facade
+    return report
+
+
+FAILING_PARTS = {  # each as equivalence_cics reports it -> what the verdict must say
+    "fired": ({"fired": {"cobol": ["READ 1"], "java": []}}, "faults fired", "['READ 1']"),
+    "nothing-fired": ({"fired": {"cobol": [], "java": []}}, "faults fired", "[]"),
+    "sql-row": ({"sql": {"equal": 0, "statements": 1, "diffs": [
+        {"statement": 1, "fields": [{"field": "CUST-NAME", "cobol": "A", "java": "B"}]}]}},
+        "SQL statement 1, CUST-NAME", "COBOL `A`, Java `B`"),
+    "sql-missing": ({"sql": {"equal": 0, "statements": 1, "diffs": [{"statement": 1, "missing": "java"}]}},
+                    "SQL statement 1", "Java `missing`"),
+    "sql-count": ({"sql": {"equal": 1, "statements": 2, "diffs": []}}, "SQL, (statements", "COBOL `2`, Java `1`"),
+    "x6": ({"x6": {"cobol": "refused", "java": "ran", "ok": False, "assumes": "X6"}}, "only one side refused", "(X6)"),
+    "link": ({"link_area": {"equal": False, "cobol": "C1", "java": "C2", "length": 1}}, "LINK area", "`C1`, Java `C2`"),
+    "link-why": ({"link_area": {"equal": False, "why": "no LINK area"}}, "LINK area", "no LINK area"),
+    "caller": ({"caller_bytes": {"cobol": "F0", "java": "F1"}}, "caller's COMMAREA", "`F0`, Java `F1`"),
+    "events": ({"equal": 1}, "(events)", "1 equal"),
+    "files": ({"files": {"ACCT": {"equal": 0, "records": 1, "diffs": [
+        {"record": 1, "fields": [{"field": "ACCT-ID", "cobol": "1", "java": "2"}]}]}}}, "ACCT record 1", "Java `2`"),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("side", ["runTask", "facade"])
+@pytest.mark.parametrize("part", FAILING_PARTS)
+def test_every_failing_part_of_a_cics_scenario_is_named_on_both_sides(part, side):
+    extra, where, values = FAILING_PARTS[part]
+    bad = _scenario(**extra)
+    if side == "runTask":
+        report = _cics({"s1": bad})
+    else:
+        entries = [{"program": "AAA", "method": "runTask"}, {"program": "AAA", "method": "handleLink"}]
+        facade = {"proven": False, "outputs": {"s0": _scenario(**{"pass": True}), "s1": {**bad, "pass": False,
+                  "entries": entries}}}  # fmt: skip
+        report = _cics({"s1": _scenario()}, facade)
+    text = jc.verdict_text(report)
+    assert text.startswith("NOT PROVED: scenario s1") and where in text and values in text
+    assert ("through the facade (AAA.handleLink)" in text) == (side == "facade")
+    assert ("(the runTask side proves)" in text) == (side == "facade")
+    assert "names no difference" not in text
+
+
+def test_a_facade_that_refuses_or_does_not_run_is_said_and_runtask_is_read_first():
+    refused = {"proven": False, "outputs": {"s1": {"pass": False, "refused": "no entry takes a CHANNEL"}}}
+    text = jc.verdict_text(_cics({"s1": _scenario()}, refused))
+    assert "scenario s1 through the facade refused: no entry takes a CHANNEL" in text
+    broken = {"proven": False, "error": "FacadeRunner.java:[3,1] cannot find symbol", "outputs": {}}
+    text = jc.verdict_text(_cics({"s1": _scenario()}, broken))
+    assert "the facade run failed (the runTask side proves)" in text and "cannot find symbol" in text
+    both = _cics({"s2": _scenario(equal=1)}, broken)
+    assert jc.verdict_text(both).startswith("NOT PROVED: scenario s2,")
+
+
+def test_a_proof_says_what_it_judged():
+    facade = {"proven": True, "outputs": {"a": {"pass": True}, "b": {"pass": True}},
+              "entry_points": [{"method": "handleLink", "scenarios": ["a"]}]}  # fmt: skip
+    report = _cics({"a": {}, "b": {}}, facade, proven=True, refused={"c": "not modelled"})
+    assert jc.verdict_text(report) == (
+        "PROVED (2 scenarios through runTask; 2 through the facade, 1 entered by a facade method; 1 not judged)"
+    )
+    assert jc.verdict_text(_cics({"a": {}}, proven=True)) == "PROVED (1 scenario through runTask)"
+    call = {"kind": "call", "proven": True, "outputs": {"CALLS": {"equal": 9, "records": 9, "diffs": []}}}
+    assert jc.verdict_text(call) == "PROVED (9 calls)"
+
+
+def test_a_further_database_environment_that_fails_is_named():
+    main = {"name": "base", "ok": True, "outputs": {}}
+    other = {"name": "empty-table", "ok": False, "return_code": {"cobol": 0, "java": 8}, "outputs": {}}
+    report = {"proven": False, "return_code": {"cobol": 0, "java": 0}, "outputs": {}, "environments": [main, other]}
+    assert "environment empty-table, RETURN-CODE: COBOL `0`, Java `8`" in jc.verdict_text(report)
+    report["environments"][1] = {"name": "empty-table", "ok": False}
+    assert "environment empty-table, (run)" in jc.verdict_text(report)
+
+
+def test_brief_carries_the_contract_or_says_why_not(tmp_path: Path, monkeypatch):
+    calls = []
+
+    def det_port(case, work, translate_only=False):
+        calls.append(translate_only)
+        return _tree(work / case / "port", {"contract/AaaService.json": "{}", **contract})
+
+    monkeypatch.setattr(jc, "_det_port", det_port)
+    contract = {"contract/AaaService." + "md": "# Must-not-change contract: AaaService\n"}
+    assert "Contract: AaaService" not in (text := jc.contract_section("aaa", tmp_path / "w", make=False))
+    assert "`--corpus-dir` was given" in text and calls == []
+    assert "Must-not-change contract: AaaService" in jc.contract_section("aaa", tmp_path / "w", make=True)
+    assert calls == [True]  # no proof is run for a brief
+
+    def no_port(case, work, translate_only=False):
+        raise SystemExit("aaa: det_port left no port")
+
+    monkeypatch.setattr(jc, "_det_port", no_port)
+    text = jc.contract_section("aaa", tmp_path / "other", make=True)
+    assert "Not included: the det port could not be made (SystemExit: aaa: det_port left no port)" in text
+
+
+def test_the_det_port_of_a_brief_emits_the_contract_and_runs_no_proof(tmp_path: Path, monkeypatch):
+    seen = []
+
+    def det_port_py(cmd, **kwargs):
+        seen.append(cmd)
+        _tree(tmp_path / "aaa/port", {"service/A.java": "x"})
+
+    monkeypatch.setattr(jc.subprocess, "run", det_port_py)
+    jc._det_port("aaa", tmp_path, translate_only=True)
+    assert "--emit-contract" in seen[0] and "--translate-only" in seen[0]
+
+
 def test_the_log_counts_iterations_and_totals_spend(tmp_path):
     jc.append_log(
         tmp_path, {"case": "c", "seconds": 60.0, "proved": False, "tokens_in": 100, "tokens_out": 10, "usd": 0.5}

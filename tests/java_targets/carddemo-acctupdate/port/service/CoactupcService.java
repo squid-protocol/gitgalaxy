@@ -290,7 +290,11 @@ public class CoactupcService {
             String response = task.xctl(session.getCdemoToProgram().strip(), session, (Integer) null,
                     sessionBytes(session));
             if (!"NORMAL".equals(response)) {
-                checkAbend();
+                // A transfer that failed is an unhandled condition: the abend it raises reaches HANDLE ABEND.
+                if (task.abendOnCondition(DetCics.condition(DetCics.resp(response))) != null) {
+                    abend("", "COACTUPC", "", "");
+                }
+                ended();
             }
         }
 
@@ -328,10 +332,12 @@ public class CoactupcService {
             ended();
         }
 
+        // Source defect, kept: the routine's default message tests for low-values, but the field holds
+        // spaces, so an unexpected abend is reported without one.
         /** A command that abended runs the HANDLE ABEND routine; one that ended the task ends the program. */
         private void checkAbend() {
             if (task.abendExit() != null) {
-                abend("", "COACTUPC", "", "UNEXPECTED ABEND OCCURRED.");
+                abend("", "COACTUPC", "", "");
             }
             if (task.ended()) {
                 ended();

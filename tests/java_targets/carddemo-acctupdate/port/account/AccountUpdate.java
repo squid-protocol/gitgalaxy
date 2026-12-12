@@ -67,10 +67,16 @@ public final class AccountUpdate {
     public record AccountData(String id, String status, String currBal, String creditLimit, String cashLimit,
             String openDate, String expiryDate, String reissueDate, String cycCredit, String cycDebit,
             String groupId) {
-        /** What the record area holds when nothing was read: zero numbers, spaces elsewhere. */
-        static final AccountData NONE = new AccountData("0".repeat(11), " ", "00000000000{", "00000000000{",
-                "00000000000{", " ".repeat(10), " ".repeat(10), " ".repeat(10), "00000000000{",
-                "00000000000{", " ".repeat(10));
+        /** What the record area holds when the account was not read: signed zeros, spaces elsewhere. */
+        static final AccountData NONE = unread("00000000000{");
+
+        /** The same with the customer not read either: the oracle then writes the zeros unsigned. */
+        static final AccountData NEITHER = unread("000000000000");
+
+        private static AccountData unread(String zero) {
+            return new AccountData("0".repeat(11), " ", zero, zero, zero, " ".repeat(10), " ".repeat(10),
+                    " ".repeat(10), zero, zero, " ".repeat(10));
+        }
     }
 
     public record CustomerData(String id, String first, String middle, String last, String address1,
@@ -308,6 +314,12 @@ public final class AccountUpdate {
         }
     }
 
+    /** Area, exchange and line are compared; the punctuation between them is not. */
+    private static boolean samePhone(String a, String b) {
+        return a.substring(1, 4).equals(b.substring(1, 4)) && a.substring(5, 8).equals(b.substring(5, 8))
+                && a.substring(9, 13).equals(b.substring(9, 13));
+    }
+
     private boolean unchanged() {
         Details o = before;
         Details n = after;
@@ -319,8 +331,8 @@ public final class AccountUpdate {
                 && same(n.groupId, o.groupId) && same(n.custId, o.custId) && same(n.first, o.first)
                 && same(n.middle, o.middle) && same(n.last, o.last) && same(n.address1, o.address1)
                 && same(n.address2, o.address2) && same(n.city, o.city) && same(n.state, o.state)
-                && same(n.country, o.country) && same(n.zip, o.zip) && n.phone1.equals(o.phone1)
-                && n.phone2.equals(o.phone2) && n.ssn.equals(o.ssn) && same(n.govtId, o.govtId)
+                && same(n.country, o.country) && same(n.zip, o.zip) && samePhone(n.phone1, o.phone1)
+                && samePhone(n.phone2, o.phone2) && n.ssn.equals(o.ssn) && same(n.govtId, o.govtId)
                 && n.dob.equals(o.dob) && n.eftId.equals(o.eftId) && same(n.priHolder, o.priHolder)
                 && n.fico.equals(o.fico);
     }
@@ -390,6 +402,7 @@ public final class AccountUpdate {
             found = customer.record();
             turn.customerFound = true;
         } else {
+            account = turn.accountFound ? account : AccountData.NEITHER;
             readFailed(customer, "CUSTDAT", "CustId:" + customerKey + " not found in customer master.Resp: ",
                     " REAS:");
         }

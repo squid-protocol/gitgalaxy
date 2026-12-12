@@ -110,7 +110,9 @@ final class FieldEdits {
         d.city = typedOrLow(t, "ACSCITY", 50);
         d.state = typedOrLow(t, "ACSSTTE", 2);
         d.country = typedOrLow(t, "ACSCTRY", 3);
-        d.zip = pad(typedOrLow(t, "ACSZIPC", 5), 10);
+        // The screen holds 5 characters, the field 10: a zip not given is low-values throughout.
+        String zip = typedOrLow(t, "ACSZIPC", 5);
+        d.zip = zip.charAt(0) == '\0' ? "\0".repeat(10) : pad(zip, 10);
         d.phone1 = phoneTyped(t, "ACSPH1", previous.phone1);
         d.phone2 = phoneTyped(t, "ACSPH2", previous.phone2);
         d.govtId = typedOrLow(t, "ACSGOVT", 20);
@@ -213,7 +215,8 @@ final class FieldEdits {
     private void report(UpdateScreen.Item item, AccountUpdate.Flag flag, String name, String complaint) {
         turn.inputError = true;
         turn.flags.put(item, flag);
-        turn.say(AccountUpdate.cut(trim(name) + complaint, 75));
+        // Source defect, kept: the name field holds 25 characters, so a longer name loses its end.
+        turn.say(AccountUpdate.cut(trim(AccountUpdate.cut(name, 25)) + complaint, 75));
     }
 
     private void fail(UpdateScreen.Item item, String name, String complaint) {

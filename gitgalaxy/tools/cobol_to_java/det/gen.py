@@ -158,6 +158,8 @@ class Gen:
         self.exit_gotos: set[tuple[int, int]] = set()  # proto jumps: GO TOs that are a return (program.exit_gotos)
         self.handle_exits: dict[int, int] = {}  # proto jumps: HANDLE label -> last paragraph before the task ends
         self.skips: set[tuple[int, int]] = set()  # proto jumps: forward GO TOs past running paragraphs (skip_gotos)
+        self.leaves: set[tuple[int, int]] = set()  # GO TOs out of a nested PERFORM, thrown as Leave (det/leaves.py)
+        self.leave_ranges: dict[tuple[int, int], set[int]] = {}  # PERFORM range -> the Leave targets its sites catch
         self.ending_paths: dict[int, int] = {}  # proto jumps: GO TO target -> last paragraph before the task ends
         self.lines: list[str] = []
         self.stats: dict[str, Any] = {"statements": 0, "translated": 0, "holes": []}
@@ -225,6 +227,7 @@ class Gen:
             for it in rec.walk():
                 for c in it.conditions:
                     self.conds.setdefault(c.name, []).append(c)
+        self.paragraphs = prog.proc.paragraphs
         self.para_index = {p.name: i for i, p in enumerate(prog.proc.paragraphs)}
         # #5560 ALTER: paragraph index -> its GO TO's target slot (a Java int field), for each paragraph an ALTER names
         # whose only statement is a GO TO without DEPENDING (IBM, ALTER: a paragraph of one sentence, one GO TO)
@@ -1029,7 +1032,21 @@ class Gen:
         skipped ones keep their methods)."""
         if not self.structured:
             return [f"{ind}perform({a}, {b});"]
-        return self.sequence(a, b, ind)
+        tos = self.leave_ranges.get((a, b))
+        if not tos:
+            return self.sequence(a, b, ind)
+        # #10902: a GO TO out of a nested PERFORM ends this range (to its last paragraph) or restarts it (its first)
+        inner = self.sequence(a, b, ind + "        ")
+        catch = [f"{ind}    if (e.to != {a}) {{", f"{ind}        throw e;", f"{ind}    }}"]
+        if b in tos and a not in tos:
+            return [f"{ind}try {{", *[x[4:] for x in inner], f"{ind}}} catch (Leave e) {{",
+                    f"{ind}    if (e.to != {b}) {{", f"{ind}        throw e;", f"{ind}    }}", f"{ind}}}"]  # fmt: skip
+        if a in tos and b not in tos:
+            return [f"{ind}while (true) {{", f"{ind}    try {{", *inner, f"{ind}        break;",
+                    f"{ind}    }} catch (Leave e) {{", *catch, f"{ind}    }}", f"{ind}}}"]  # fmt: skip
+        return [f"{ind}while (true) {{", f"{ind}    try {{", *inner, f"{ind}        break;",
+                f"{ind}    }} catch (Leave e) {{", f"{ind}        if (e.to == {b}) {{", f"{ind}            break;",
+                f"{ind}        }}", *catch, f"{ind}    }}", f"{ind}}}"]  # fmt: skip
 
     def sequence(self, a: int, b: int, ind: str) -> list[str]:
         """Paragraphs a..b called in order (the empty ones not); proto jumps: a paragraph's GO TO past the ones after it
@@ -2582,6 +2599,8 @@ class Gen:
                     raise Untranslatable(f"GO TO {t}")
                 if self.structured and (self.cur, self.para_index[t[0]]) in self.exit_gotos:
                     return [c, f"{ind}if (true) return;"]
+                if self.structured and (self.cur, self.para_index[t[0]]) in self.leaves:
+                    return [c, f"{ind}if (true) throw new Leave({self.para_index[t[0]]});"]
                 if self.structured and (self.cur, self.para_index[t[0]]) in self.skips:
                     return [c, f"{ind}if (true) {{ goTo = {self.para_index[t[0]]}; return; }}"]
                 j = self.para_index[t[0]]
@@ -2591,7 +2610,13 @@ class Gen:
                         return [c, f"{ind}if (true) {{ {calls[0].strip()} return; }}"]
                     return [c, f"{ind}if (true) {{", *calls, f"{ind}    return;", f"{ind}}}"]
                 if self.structured:
-                    return [c, f"{ind}if (true) {{ {self.method(self.para_index[t[0]])}(); return; }}"]
+                    while (
+                        not self.paragraphs[j].body
+                        and self.paragraphs[j].section == self.paragraphs[j].name
+                        and j + 1 < len(self.paragraphs)
+                    ):
+                        j += 1  # a SECTION's name: its empty header runs nothing, the first paragraph is the tail call (#10902)
+                    return [c, f"{ind}if (true) {{ {self.method(j)}(); return; }}"]
                 return [c, f"{ind}if (true) return GOTO | {self.para_index[t[0]]};"]
             sw = [c, f"{ind}switch ({self.int_expr(s.data['depending'])}) {{"]
             for i, name in enumerate(t, 1):

@@ -30,6 +30,7 @@ from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det import gen as G
 from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
 from gitgalaxy.tools.cobol_to_java.det import layout as L
+from gitgalaxy.tools.cobol_to_java.det import leaves as LV
 from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
 from gitgalaxy.tools.cobol_to_java.det.source import (
@@ -313,6 +314,10 @@ def _terminal_goto_targets(proc: S.Procedure) -> set[str]:
         if last.kind in ("GOBACK", "STOP") or (
             last.kind == "EXIT" and (last.data.get("what") or [])[:1] == ["PROGRAM"]
         ):
+            out.add(p.name)
+    for k, p in enumerate(proc.paragraphs[:-1]):  # a GO TO a SECTION's name enters its first paragraph (#10902)
+        nxt = proc.paragraphs[k + 1]
+        if p.section == p.name and not p.body and nxt.section == p.name and nxt.name in out:
             out.add(p.name)
     return out
 
@@ -610,6 +615,13 @@ def structurable(proc: S.Procedure, records: list | None = None) -> bool:
     execs = " ".join(s.text for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "EXEC")
     if re.search(r"(?is)\bHANDLE\b", execs) and handle_exits(proc, ranges, records or []) is None:
         return False
+    leaves, _ = LV.leave_gotos(
+        proc,
+        returns | skips | endings,
+        terminal,
+        set(handle_exits(proc, ranges, records or []) or {}),
+        lambda b: _ends(b, terminal),
+    )  # #10902
     index = {p.name: i for i, p in enumerate(proc.paragraphs)}
     for i, p in enumerate(proc.paragraphs):
         for s in S.walk(p.body):
@@ -618,7 +630,7 @@ def structurable(proc: S.Procedure, records: list | None = None) -> bool:
                 if (
                     s.data.get("depending") is None
                     and len(t) == 1
-                    and (i, index.get(t[0], -1)) in returns | skips | endings
+                    and (i, index.get(t[0], -1)) in returns | skips | endings | leaves
                 ):
                     continue
                 if s.data.get("depending") is not None or len(t) != 1 or t[0] not in terminal:
@@ -1804,6 +1816,13 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         endings = ending_gotos(proc, gen.ending_paths, gen.exit_gotos)
         gen.ending_paths = {j: k for j, k in gen.ending_paths.items() if any(t == j for _, t in endings)}
         gen.skips = skip_gotos(proc, ranges, gen.exit_gotos | endings)
+        gen.leaves, gen.leave_ranges = LV.leave_gotos(
+            proc,
+            gen.exit_gotos | endings | gen.skips,
+            _terminal_goto_targets(proc),
+            set(gen.handle_exits),
+            lambda b: _ends(b, _terminal_goto_targets(proc)),
+        )  # #10902
     gen.zos_comp5 = L.COMP5_BIG.get()
     comp5_idle = COMP5_AUTO.get()  # the default switch acts only where a COMP-5 item is held (#7709)
     gen.siblings = siblings
@@ -2576,6 +2595,23 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 "    }",
                 "",
             ]
+        ),
+        *(
+            [
+                "    /** A GO TO out of a nested PERFORM: the PERFORM it ends (or restarts) at paragraph `to` catches it. */",
+                "    private static final class Leave extends RuntimeException {",
+                "        private static final long serialVersionUID = 1L;",
+                "        final int to;",
+                "",
+                "        Leave(int to) {",
+                "            super(null, null, false, false);",
+                "            this.to = to;",
+                "        }",
+                "    }",
+                "",
+            ]
+            if structured and gen.leaves
+            else []
         ),
         *para_code,
         *gen.cond_method_lines(),

@@ -13,7 +13,7 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE
 
-from .._shared_patterns import CALLS_OUT_UNSUPPORTED, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
 
 # A Julia name: a letter or `_`, then word characters, with an optional `!` suffix (`push!`).
 _NAME = r"[^\W\d][" + ID_CONTINUE + r"]*!?"
@@ -28,6 +28,49 @@ _BRACES_1 = r"\{[^{}]{0,400}\}"
 _BRACES_2 = r"\{(?:[^{}]|" + _BRACES_1 + r"){0,400}\}"
 _BRACES_3 = r"\{(?:[^{}]|" + _BRACES_2 + r"){0,400}\}"
 _TYPE_PARAMS = r"\{(?:[^{}]|" + _BRACES_3 + r"){0,2000}\}"
+
+_FUNC_START = re.compile(
+    r"^[ \t]*"
+    + _MACROS
+    + r"(?:function[ \t]+(?:[\w.]*\.)?("
+    + _NAME
+    + r")(?=[ \t({;]|$)"
+    + r"|(?:(?:[A-Za-z_]\w*\.)*)("
+    + _NAME
+    + r")(?:\{[^}\n]*\})?\("
+    + _PARAMS
+    + r"\)[ \t]*(?:::[^=\n]+?)?[ \t]*(?:where[ \t]+[^=\n]+?[ \t]*)?=(?![=>]))",
+    re.M,
+)
+
+# #10703: the words that open a form or a declaration, never a function being called.
+_CALLS_OUT_KEYWORDS = frozenset(
+    {
+        "if", "elseif", "else", "while", "for", "function", "macro", "return", "begin", "let", "do", "end", "try",
+        "catch", "finally", "struct", "module", "baremodule", "using", "import", "export", "where", "isa", "in",
+        "quote", "local", "global", "const", "mutable", "abstract", "primitive", "type", "break", "continue",
+    }
+)  # fmt: skip
+
+# A parenthesised call: a bare name (not after `.`, `@`, `$`, `:` or a name character), or the name after `Mod.` /
+# `x.`. A broadcast `f.(xs)` reads as the call of `f`. The `!` suffix belongs to the name. A pipe `x |> f` and a
+# macro `@m x` have no `(` and draw nothing yet.
+CALLS_OUT_JULIA = re.compile(
+    r"(?<![" + ID_CONTINUE + r".@$:!])(" + _NAME + r")(?=\.?\()"
+    r"|(?<=[" + ID_CONTINUE + r"]\.)(" + _NAME + r")(?=\()"
+)
+
+
+def _julia_calls_out_rewrite(text: str) -> str:
+    """`_calls_out_rewrite`: blank the name of every definition head, so `helper(x) = x` is no call of `helper`."""
+    out = list(text)
+    for m in _FUNC_START.finditer(text):
+        for g in (1, 2):
+            if m.group(g):
+                a, b = m.span(g)
+                out[a:b] = " " * (b - a)
+    return "".join(out)
+
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -56,8 +99,11 @@ DEFINITION: dict[str, Any] = {
         # #9200: both `args` groups capture the bare parameter list (no wrapping paren), so a nested call in a default
         # (`x=f(a)`) is not mistaken for the wrapper.
         "_args_bare_body_groups": {1, 2},
-        # A call-graph extractor is not built yet (#6572 sibling): declare it unsupported rather than guess.
-        "calls_out": CALLS_OUT_UNSUPPORTED,
+        # #10703: a parenthesised call, bare, `Mod.fun(` or broadcast `f.(`; macros, pipes and calls inside a
+        # string interpolation come later.
+        "calls_out": CALLS_OUT_JULIA,
+        "_calls_out_rewrite": _julia_calls_out_rewrite,
+        "_calls_out_ignore": _CALLS_OUT_KEYWORDS,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         "branch": re.compile(r"\b(?:if|elseif|else|for|while|try|catch|finally)\b|[ \t]\?[ \t]"),
         "short_circuit": re.compile(r"&&|\|\|"),
@@ -77,19 +123,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:module|baremodule|struct|function|macro|abstract[ \t]+type|primitive[ \t]+type|using|import|end)\b"
         ),
         # func_start: a `function` block or a short-form `f(x) = ...` definition. Group 1 is the name.
-        "func_start": re.compile(
-            r"^[ \t]*"
-            + _MACROS
-            + r"(?:function[ \t]+(?:[\w.]*\.)?("
-            + _NAME
-            + r")(?=[ \t({;]|$)"
-            + r"|(?:(?:[A-Za-z_]\w*\.)*)("
-            + _NAME
-            + r")(?:\{[^}\n]*\})?\("
-            + _PARAMS
-            + r"\)[ \t]*(?:::[^=\n]+?)?[ \t]*(?:where[ \t]+[^=\n]+?[ \t]*)?=(?![=>]))",
-            re.M,
-        ),
+        "func_start": _FUNC_START,
         # class_start: a struct, module or abstract / primitive type. Group 1 is the name. Group 2 is the declared
         # supertype (`<: T`, the last name of a dotted path), read in a lookahead so the match ends at the name; a
         # `<:` inside the type parameters is a bound, not the supertype.

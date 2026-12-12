@@ -1,0 +1,282 @@
+"""One adapter interface per external resource an estate's programs use, for the shared domain plan (#10923).
+
+The translator's ports give every program its own interfaces, so `ACCTDAT` would get a different adapter in each.
+This reads each program's statements for the files (SELECT ... ASSIGN), CICS files, TS / TD queues and Db2 tables
+they work on. Like the rest of the plan it is advice to the cleanup passes: no translation changes.
+
+A resource a command names with a data item is taken from the item's VALUE only when nothing in the program writes
+the item, its group or what redefines them; otherwise it is listed as unnamed, never guessed.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import re
+from collections.abc import Callable
+from typing import Any
+
+from gitgalaxy.tools.cobol_to_java.det import cics as C
+from gitgalaxy.tools.cobol_to_java.det import expr as E
+from gitgalaxy.tools.cobol_to_java.det import layout as L
+from gitgalaxy.tools.cobol_to_java.det import source as S
+from gitgalaxy.tools.cobol_to_java.det import stmt as T
+from gitgalaxy.tools.cobol_to_java.det.gen import camel
+from gitgalaxy.tools.cobol_to_java.det.ports import sql_name
+from gitgalaxy.tools.cobol_to_java.det.program import file_control
+
+PACKAGE = "domain.adapter"
+# kind -> (the class name's suffix, what the plan calls the resource)
+KINDS = {
+    "file": ("File", "file (ASSIGN name)"),
+    "cics-file": ("File", "CICS file"),
+    "ts-queue": ("Queue", "CICS temporary storage queue"),
+    "td-queue": ("Queue", "CICS transient data queue"),
+    "table": ("Table", "Db2 table"),
+}
+_FILE_COMMANDS = ("READ", "WRITE", "REWRITE", "DELETE", "STARTBR", "READNEXT", "READPREV", "RESETBR", "ENDBR", "UNLOCK")
+_QUEUE_COMMANDS = ("WRITEQ", "READQ", "DELETEQ")
+# options whose argument a command only reads (a resource's name, or the data it sends)
+_READ_ONLY = ("FILE", "DATASET", "QUEUE", "QNAME", "PROGRAM", "MAP", "MAPSET", "TRANSID", "FROM")
+# statement kind -> the parts of it that receive data (None: any reference in it may)
+_RECEIVES: dict[str, tuple[str, ...] | None] = {
+    "MOVE": ("to",), "COMPUTE": ("targets",), "ARITH": ("targets", "giving", "remainder"), "INITIALIZE": ("refs",),
+    "STRING": ("into", "pointer"), "UNSTRING": ("intos", "pointer"), "ACCEPT": ("target",), "READ": ("into",),
+    "RETURN": ("into",), "INSPECT": None, "PERFORM": None, "SEARCH": None, "SET-TRUE": None, "SET-TO": None,
+    "SET-BY": None, "SET-NULL": None, "SET-ADDRESS": None, "SET-POINTER": None,
+}  # fmt: skip
+_WORD = re.compile(r"[A-Z0-9][A-Z0-9-]*", re.I)
+_QUOTED = re.compile(r"^(['\"])(.*)\1$", re.S)
+_DATA_NAME = re.compile(r"^([A-Z0-9-]+)(?:\s+(?:OF|IN)\s+[A-Z0-9-]+)*$", re.I)
+_SQL_BLOCK = re.compile(r"\bEXEC\s+SQL\b(.*?)\bEND-EXEC\b", re.I | re.S)
+_CURSOR = re.compile(r"^\s*DECLARE\s+([A-Z0-9_$#@-]+)\s[^'\"]*?\bCURSOR\b.*?\bFOR\b(.*)$", re.I | re.S)
+_HOST = re.compile(r":\s*([A-Z0-9][A-Z0-9-]*)", re.I)
+
+
+def _refs(value: Any) -> list[str]:
+    """Every data name referenced anywhere inside a statement's part."""
+    if isinstance(value, E.Ref):
+        return [value.name.upper(), *_refs(value.subscripts)]
+    if isinstance(value, dict):
+        value = list(value.values())
+    if isinstance(value, (list, tuple)):
+        return [n for v in value for n in _refs(v)]
+    if dataclasses.is_dataclass(value):
+        return [n for f in dataclasses.fields(value) for n in _refs(getattr(value, f.name))]
+    return []
+
+
+def _written(statements: list) -> set[str]:
+    """The names some statement may write (a statement the translator does not model may write any it names)."""
+    out: set[str] = set()
+    for s in statements:
+        if s.kind == "EXEC":
+            if re.match(r"(?is)\s*EXEC\s+CICS\b", s.text):
+                try:
+                    opts = C.parse_exec(s.text)[1]
+                except C.CicsError:
+                    out.update(w.upper() for w in _WORD.findall(s.text))
+                    continue
+                for option, arg in opts.items():
+                    if arg and option not in _READ_ONLY:
+                        out.update(w.upper() for w in _WORD.findall(arg))
+            else:
+                out.update(h.upper() for h in _HOST.findall(s.text))
+        elif s.kind == "HOLE":
+            if not s.text.upper().startswith("DELETE "):
+                out.update(w.upper() for w in _WORD.findall(s.text))
+        elif s.kind == "CALL":
+            out.update(_refs([a for mode, a in s.data.get("args") or [] if mode not in ("CONTENT", "VALUE")]))
+            out.update(_refs(s.data.get("returning")))
+        elif s.kind in _RECEIVES:
+            keys = _RECEIVES[s.kind]
+            out.update(_refs(s.data if keys is None else [s.data.get(k) for k in keys]))
+    return out
+
+
+class _Program:
+    """One program's data, to say what a resource name stands for and which record an area is."""
+
+    def __init__(self, records: list, statements: list) -> None:
+        self.records = records
+        self.items: dict[str, list] = {}
+        self.owner: dict[str, str] = {}  # condition name -> its item
+        for record in records:
+            for item in record.walk():
+                self.items.setdefault(item.name.upper(), []).append(item)
+                for condition in item.conditions:
+                    self.owner[condition.name.upper()] = item.name.upper()
+        written = _written(statements)
+        self.written = written | {self.owner[n] for n in written if n in self.owner}
+
+    def _overlaid(self, item: Any) -> set[str]:
+        """The names whose writing changes `item`: itself, its groups, its parts, and what redefines any of them."""
+        names = {i.name.upper() for i in item.walk()}
+        node = item
+        while node is not None:
+            names.add(node.name.upper())
+            beside = node.parent.children if node.parent is not None else self.records
+            for other in beside:
+                if (other.redefines or "").upper() == node.name.upper() or (
+                    node.redefines or ""
+                ).upper() == other.name.upper():
+                    names.update(i.name.upper() for i in other.walk())
+            node = node.parent
+        return names
+
+    def constant(self, name: str) -> str | None:
+        """The one value the item `name` always holds, else None."""
+        found = self.items.get(name.upper()) or []
+        if len(found) != 1 or found[0].children or len(found[0].values) != 1:
+            return None
+        value = found[0].values[0]
+        if value[0] != "lit" or self._overlaid(found[0]) & self.written:
+            return None
+        return str(value[1]).rstrip() or None
+
+    def resource(self, argument: str) -> str | None:
+        """The resource a command's argument names: a literal, or a data item that only ever holds one."""
+        text = argument.strip()
+        literal = _QUOTED.match(text)
+        if literal:
+            return literal.group(2).rstrip() or None
+        name = _DATA_NAME.match(text)
+        return self.constant(name.group(1)) if name else None
+
+
+def _cursor_tables(lines: list) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for block in _SQL_BLOCK.finditer("\n".join(ln.text for ln in lines)):
+        m = _CURSOR.match(block.group(1))
+        if m:
+            table = sql_name("SELECT " + m.group(2).replace("SELECT", " ", 1))[1]
+            if table:
+                out[m.group(1).upper()] = table
+    return out
+
+
+def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
+    """What one program (its expanded `lines` and `records`) does to external resources: `uses` as
+    (kind, resource, verb, areas) and `unnamed` as (command, data name or argument)."""
+    statements = [s for p in T.parse(lines).paragraphs for s in T.walk(p.body)]
+    program = _Program(records, statements)
+    selects = {f["select"]: f["assign"] for f in file_control(lines)}
+    cursors = _cursor_tables(lines)
+    uses: list[tuple[str, str, str, tuple[str, ...]]] = []
+    unnamed: list[tuple[str, str]] = []
+
+    def fd_records(select: str) -> list[str]:
+        return [r.name.upper() for r in records if r.section == "FILE" and (r.fd or "").upper() == select]
+
+    def native(select: str, verb: str, areas: tuple[str, ...] = ()) -> None:
+        if select not in selects:  # a sort file, or a name no SELECT declares
+            return
+        assign = selects[select]
+        resource = program.constant(assign) if assign in program.items else assign
+        if resource:
+            uses.append(("file", resource, verb, areas))
+        else:
+            unnamed.append((f"{verb} {select}", assign))
+
+    def of_record(ref: Any) -> str | None:
+        for item in program.items.get(ref.name.upper()) or []:
+            if item.section == "FILE" and item.fd:
+                return str(item.fd).upper()
+        return None
+
+    for s in statements:
+        d = s.data
+        if s.kind == "OPEN":
+            for _, name in d["files"]:
+                native(name, "OPEN")
+        elif s.kind == "CLOSE":
+            for name in d["files"]:
+                native(name, "CLOSE")
+        elif s.kind == "READ":
+            into = (d["into"].name.upper(),) if d.get("into") else tuple(fd_records(d["file"]))
+            native(d["file"], "READ NEXT" if d.get("next") else "READ", into)
+        elif s.kind in ("WRITE", "REWRITE"):
+            select = of_record(d["record"])
+            source = d.get("from")
+            area = source.name if isinstance(source, E.Ref) else d["record"].name
+            if select:
+                native(select, s.kind, (area.upper(),))
+        elif s.kind == "START":
+            native(d["file"], "START")
+        elif s.kind == "HOLE" and s.text.upper().startswith("DELETE "):
+            native(s.text.split()[1].rstrip(".").upper(), "DELETE")
+        elif s.kind == "EXEC" and re.match(r"(?is)\s*EXEC\s+CICS\b", s.text):
+            try:
+                words, opts = C.parse_exec(s.text)
+            except C.CicsError:
+                unnamed.append(("EXEC CICS", "a command that could not be read"))
+                continue
+            if not words:
+                continue
+            option: str | None
+            if words[0] in _FILE_COMMANDS:
+                option, kind = next((o for o in ("FILE", "DATASET") if o in opts), None), "cics-file"
+                verb = "READ UPDATE" if words[0] == "READ" and "UPDATE" in opts else words[0]
+            elif words[0] in _QUEUE_COMMANDS:
+                option = next((o for o in ("QUEUE", "QNAME") if o in opts), None)
+                kind = "td-queue" if C.command_key(words, opts).endswith(" TD") else "ts-queue"
+                verb = words[0]
+            else:
+                continue
+            argument = opts.get(option) if option else None
+            if not argument:
+                continue
+            resource = program.resource(argument)
+            areas = tuple(
+                m.group(1).upper() for k in ("INTO", "FROM") if (m := _DATA_NAME.match((opts.get(k) or "").strip()))
+            )
+            if resource:
+                uses.append((kind, resource, verb, areas))
+            else:
+                unnamed.append((f"{verb} {option}", " ".join(argument.split()).upper()))
+        elif s.kind == "EXEC" and re.match(r"(?is)\s*EXEC\s+SQL\b", s.text):
+            verb, target = sql_name(s.text)
+            if verb in ("OPEN", "FETCH", "CLOSE"):
+                table = cursors.get(target or "")
+                if not table:
+                    unnamed.append((f"SQL {verb}", target or "a cursor"))
+            elif verb in ("SELECT", "INSERT", "UPDATE", "DELETE"):
+                table = None if target == "SYSDUMMY1" else target
+            else:
+                continue
+            if table:
+                uses.append(("table", table, verb, tuple(h.upper() for h in _HOST.findall(s.text))))
+    return {"uses": uses, "unnamed": unnamed}
+
+
+def plan_adapters(
+    scans: dict[str, dict], records: list[dict], name_class: Callable[[str, str, str], str]
+) -> list[dict]:
+    """The adapters of the programs' `scans`. An area that is a record of the plan carries its class.
+    `name_class(id, resource, suffix)` gives the adapter's Java name."""
+    classes: dict[tuple[str, str], str] = {}
+    for r in records:
+        for program in r["programs"]:
+            for cobol in (r["cobol"], *r["aliases"]):
+                classes.setdefault((program, cobol), r["java"])
+    found: dict[tuple[str, str], dict[str, dict]] = {}
+    for program, result in scans.items():
+        for kind, resource, verb, areas in result["uses"]:
+            op = found.setdefault((kind, resource), {}).setdefault(verb, {"programs": set(), "areas": set()})
+            op["programs"].add(program)
+            for area in areas:
+                record = classes.get((program, area))
+                if record or kind != "table":  # a column's host variable is no area
+                    op["areas"].add((area, record or ""))
+    adapters = []
+    for (kind, resource), ops in sorted(found.items()):
+        key = f"{kind}#{resource}"
+        operations = [
+            {"java": camel(verb.replace(" ", "-")), "verb": verb, "programs": sorted(op["programs"]),
+             "areas": [{"cobol": c} | ({"record": r} if r else {}) for c, r in sorted(op["areas"])]}
+            for verb, op in sorted(ops.items())
+        ]  # fmt: skip
+        programs = sorted({p for op in operations for p in op["programs"]})
+        adapters.append({"id": key, "kind": kind, "resource": resource,
+                         "java": name_class(key, resource, KINDS[kind][0]), "package": PACKAGE,
+                         "operations": operations, "programs": programs, "shared": len(programs) > 1})  # fmt: skip
+    return adapters

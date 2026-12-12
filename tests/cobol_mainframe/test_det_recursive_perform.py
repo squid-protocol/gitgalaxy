@@ -134,6 +134,7 @@ ENDLESS = ["MAIN.", "    PERFORM TERM.", "    GOBACK.", "TERM.", "    ADD 1 TO N
            "    PERFORM TERM."]  # fmt: skip
 
 
+@pytest.mark.slow(reason="javac: the first compile of the runtime alone is 12-17 s on runners")
 @pytest.mark.parametrize(
     "body, shown",
     [(SELF, []), (ENDLESS, [f"{n:04d}" for n in range(1, 254)])],

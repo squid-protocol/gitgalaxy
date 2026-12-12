@@ -771,6 +771,32 @@ def test_a_sibling_that_stops_killing_stays_stale_and_is_named(monkeypatch):
     assert dm.renew_siblings(e2, {"other-case": []}) == ["other-case:a"]  # not re-run is not killed
 
 
+def test_rebase_prunes_the_sibling_kills_the_moved_port_no_longer_has():
+    """#11007: `siblings[*].killed` kept mutant ids the moved port had dropped, and the re-judge then reported each as
+    a kill that "no longer dies", which failed the nightly."""
+    sib = {"case": "then", "ran": 9, "date": "2026-11-27"}
+    e = entry(siblings={"some": {**sib, "killed": ["k1", "gone1"]}, "none": {**sib, "killed": ["k2"]},
+                        "all": {**sib, "killed": ["gone1", "gone2"]}})  # fmt: skip
+    out = dm.rebase_entry(e, {"k1", "k2", "k3", "s1", S1["id"], S2["id"]})
+    assert out["siblings"] == {"some": {**sib, "killed": ["k1"]}, "none": {**sib, "killed": ["k2"]}}
+    assert e["siblings"]["some"]["killed"] == ["k1", "gone1"]  # the input is not changed
+    assert "siblings" not in dm.rebase_entry(entry(), {"k1"})
+
+
+def test_a_rebased_entry_only_loses_the_sibling_kills_that_exist_and_survive(monkeypatch):
+    monkeypatch.setattr(dm, "fingerprints", lambda case: {"case": {"sha256": "now"}})
+    e = entry(siblings={"other-case": {"case": "then", "killed": ["k1", "k2", "gone"], "ran": 3}})
+    out = dm.rebase_entry(e, {"k1", "k2"})
+    got = {"other-case": [{"id": "k1", "verdict": "killed"}, {"id": "k2", "verdict": "survived"}]}
+    assert dm.renew_siblings(out, got) == ["other-case:k2"]
+
+
+def test_the_committed_sibling_kills_are_all_kills_of_their_entry():
+    for case, e in dm.load().items():
+        for name, rec in (e.get("siblings") or {}).items():
+            assert set(rec["killed"]) <= set(e["killed"]), f"{case}: sibling {name}"
+
+
 # 2026-11-07: COSGN00C's 718 recorded survivors re-ran for ~100 min, past the job's limit; the night was cancelled.
 
 

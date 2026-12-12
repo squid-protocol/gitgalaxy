@@ -339,6 +339,25 @@ script refuses to render if the scan does not balance, a case was skipped, or a 
 
 ![one estate, CICS to Java](translation-flow.gif)
 
+### The same film, with the blocker-report loop
+
+[GIF](translation-flow-loop.gif) · [MP4](translation-flow-loop.mp4)
+
+With `--blockers carddemo`, one more loop sits over the scan: the blocker report, fix, rescan. The stream goes through
+it into the verified facts. It shows CardDemo's 44 programs, then those blocked (not translated whole) at
+the first survey, 15 of 44, counted down to the 2 left now, which IBM's compiler rejects, both from
+[`estate_journey/journey.json`](../language_status/estate_journey/journey.json). The steps between are a plain
+countdown and do not replay the history. A return arrow from the equivalence harness to the deterministic Java shows that differences are fixed in the
+translator, which writes the Java again. The blocker, translator-fix, rewrite and mutation loops show estimates
+for the whole estate (about 3 days, 4 days, 1 day and 3 weeks), with their basis in
+[`loop_time_estimates.md`](../language_status/loop_time_estimates.md). The final total is the machine time of the
+other stages.
+
+```bash
+python scripts/media/translation_flow_explainer.py --timeline <dir>/timeline.json --blockers carddemo \
+    --out=docs/media/translation-flow-loop
+```
+
 ## Regenerate
 
 The generators need Pillow, numpy and ffmpeg. These are docs tooling, not engine dependencies. Each scan runs with git

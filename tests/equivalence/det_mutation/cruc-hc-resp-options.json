@@ -5,18 +5,18 @@
  "case": "cruc-hc-resp-options",
  "entry": {
   "program": "HCOPT",
-  "commit": "21ae0cf82a8895a6b5d8fb8038f686ee887cfd56",
+  "commit": "ff751fd052fda79ec7ef8bc9936a560896acb19d+uncommitted",
   "date": "2026-12-12",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 575,
   "out_of_scope": 5,
   "chosen": 150,
-  "coverage": "proven on 8 scenarios, covering 7/7 paragraphs and 6/6 branches",
+  "coverage": "proven on 12 scenarios, covering 7/7 paragraphs and 6/6 branches",
   "counts": {
-   "killed": 67,
+   "killed": 71,
    "timeout": 0,
-   "survived": 80,
+   "survived": 76,
    "stillborn": 3,
    "error": 0,
    "pending": 0
@@ -29,10 +29,12 @@
    "0ed81f6112",
    "1127c2de89",
    "11ba465bb2",
+   "16a1652e1a",
    "205cb88465",
    "2206e1a760",
    "241731f901",
    "2783571d0a",
+   "2b93b03b16",
    "36b99b79f9",
    "36c0135fd1",
    "3b42714e2d",
@@ -44,6 +46,7 @@
    "47f6fac221",
    "4e33a1b34c",
    "4e6e1c5b46",
+   "4ebe466941",
    "515522c555",
    "51afea9d75",
    "5443a29653",
@@ -59,6 +62,7 @@
    "7510dbb0ea",
    "76c5ffc189",
    "777c2b698b",
+   "784d40054c",
    "7e3f8080d8",
    "7e4bc2fa66",
    "7ef7e92d72",
@@ -473,22 +477,6 @@
     "after": "if (to > 0) return GOTO | to;"
    },
    {
-    "id": "784d40054c",
-    "op": "ROR",
-    "file": "service/HcoptService.java",
-    "line": 357,
-    "before": "if (to >= 0) return GOTO | to;",
-    "after": "if (to < 0) return GOTO | to;"
-   },
-   {
-    "id": "16a1652e1a",
-    "op": "LIT",
-    "file": "service/HcoptService.java",
-    "line": 375,
-    "before": "int[] planned3 = task.planned(\"SEND-TEXT\", \"-\");",
-    "after": "int[] planned3 = task.planned(\"XEND-TEXT\", \"-\");"
-   },
-   {
     "id": "f953a125ab",
     "op": "ROR",
     "file": "service/HcoptService.java",
@@ -601,14 +589,6 @@
     "after": "/* Cobol.store(f72_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts9.resp())), false, CS); */"
    },
    {
-    "id": "2b93b03b16",
-    "op": "DEL",
-    "file": "service/HcoptService.java",
-    "line": 499,
-    "before": "Cobol.moveFigurative(Figurative.SPACES, f24_WS_SMALL, CS);",
-    "after": "/* Cobol.moveFigurative(Figurative.SPACES, f24_WS_SMALL, CS); */"
-   },
-   {
     "id": "a16667466a",
     "op": "DEL",
     "file": "service/HcoptService.java",
@@ -663,14 +643,6 @@
     "line": 527,
     "before": "return 5;",
     "after": "return 6;"
-   },
-   {
-    "id": "4ebe466941",
-    "op": "LIT",
-    "file": "service/HcoptService.java",
-    "line": 540,
-    "before": "int[] planned15 = task.planned(\"SEND-MAP\", \"HCM1\");",
-    "after": "int[] planned15 = task.planned(\"SEND-MAP\", \"XCM1\");"
    },
    {
     "id": "4185d73035",
@@ -741,11 +713,11 @@
    "port": "2276d67e499f15419c3d317dfa1505cab8b2596e5c66b13f68511f3a831d5433",
    "runtime": "7338df29add818cfb6b91dc179825e9670fcec590021387213028f86ddd64926",
    "generator": "0bb9e3c6d99910aaf98679b7baf3f8601d5ee78a543d6aa06e28abe099fb5ec6",
-   "case": "b52f99f45ad2c0f20868bc861887ea514147cc281a01b5a5409f348b863c63e5",
+   "case": "6a0a2fa728f95f2a29fffcc9bc38dd3acbe7ea1caa0040ad4f10ea076dfee4f8",
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
    "harness": "1c80009ea98039775e527356b9eaae7fb2391ced454ea1d29c6e3f3bf30cfe7b",
    "oracle": "894639d6a6e8bdbcd18e732a4fcf10b781dce7423781b87466051e94f70237ef",
-   "survivors": "8c3a90272648f6c8ba2259f680a0b5d8a7113616a592cb17b734f9aff8c7fbb9"
+   "survivors": "f6ff996707794c99981345494a456093b65717e7a9ca2f2256b296d4525dc663"
   },
   "components": {
    "generator": {

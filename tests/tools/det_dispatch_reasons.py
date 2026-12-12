@@ -62,7 +62,11 @@ def reasons(proc: S.Procedure, records: list) -> dict[str, int]:
                 add("exit-section")
             elif s.kind == "ALTER":
                 add("alter")
-            elif s.kind == "EXEC" and re.search(r"(?is)\bHANDLE\b", s.text) and not P._HANDLE_LABELS.match(s.text):
+            elif (
+                s.kind == "EXEC"
+                and re.search(r"(?is)\bHANDLE\b", s.text)
+                and not (P._HANDLE_LABELS.match(s.text) or P._PUSH_POP.match(s.text))
+            ):
                 add("handle-" + "-".join(s.text.split()[2:4]).lower())
             elif s.kind == "EXEC" and re.search(r"(?is)\bWHENEVER\b.*\bGO\s*TO\b", s.text):
                 add("sql-whenever-goto")

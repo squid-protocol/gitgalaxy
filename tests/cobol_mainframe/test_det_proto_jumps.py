@@ -172,6 +172,50 @@ def test_handle_exit_reaching_a_perform_end_is_refused(tmp_path: Path, jumps: No
     assert P.structurable(proc, records) is False
 
 
+AID = """       MAIN-PARA.
+           EXEC CICS HANDLE AID PF3(QUIT-PARA) PF4 CLEAR(QUIT-PARA) END-EXEC
+           EXEC CICS PUSH HANDLE END-EXEC
+           PERFORM WORK-PARA
+           EXEC CICS POP HANDLE END-EXEC
+           EXEC CICS RETURN END-EXEC.
+       WORK-PARA.
+           ADD 1 TO WS-X.
+       QUIT-PARA.
+           MOVE 'Y' TO WS-FLAG
+           EXEC CICS RETURN END-EXEC.
+"""
+
+
+def test_handle_aid_and_push_pop_without_the_dispatcher(tmp_path: Path, jumps: None) -> None:
+    """HANDLE AID labels are exits like HANDLE CONDITION's; PUSH / POP HANDLE carry no label; PF4 (no label) clears."""
+    proc, records = _parsed(tmp_path, _cobol(WS, AID))
+    names = [p.name for p in proc.paragraphs]
+    q = names.index("QUIT-PARA")
+    assert P.handle_exits(proc, P.perform_ranges(proc), records) == {q: q}
+    assert P.structurable(proc, records) is True
+    res = P.translate(tmp_path / "DEMO.cbl", [], STUB, "com.example", project=tmp_path, style="structured", typed=True)
+    assert "protected int run(int i)" not in res.java
+    assert "runFrom" in res.java
+
+
+def test_push_pop_alone_is_structurable(tmp_path: Path, jumps: None) -> None:
+    src = AID.replace("EXEC CICS HANDLE AID PF3(QUIT-PARA) PF4 CLEAR(QUIT-PARA) END-EXEC\n", "")
+    proc, records = _parsed(tmp_path, _cobol(WS, src))
+    assert P.handle_exits(proc, P.perform_ranges(proc), records) == {}
+    assert P.structurable(proc, records) is True
+
+
+def test_handle_aid_label_reaching_a_perform_end_is_refused(tmp_path: Path, jumps: None) -> None:
+    src = AID.replace("PF3(QUIT-PARA)", "PF3(WORK-PARA)")
+    proc, records = _parsed(tmp_path, _cobol(WS, src))
+    assert P.handle_exits(proc, P.perform_ranges(proc), records) is None
+
+
+def test_handle_aid_to_a_missing_paragraph_is_refused(tmp_path: Path, jumps: None) -> None:
+    proc, records = _parsed(tmp_path, _cobol(WS, AID.replace("PF3(QUIT-PARA)", "PF3(NOWHERE)")))
+    assert P.handle_exits(proc, P.perform_ranges(proc), records) is None
+
+
 ENDING = """       MAIN-PARA.
            PERFORM WORK-PARA
            IF WS-X = 0

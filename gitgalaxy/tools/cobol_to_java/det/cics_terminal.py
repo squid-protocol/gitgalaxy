@@ -11,6 +11,7 @@ from gitgalaxy.standards.cics.commands.terminal import MAP_OPTIONS
 from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det.cics_common import (
     CicsError,
+    Untranslatable,
     _arg,
     _msg,
     _one_of,
@@ -132,17 +133,59 @@ class TerminalCommands:
     def symbolic(self, map_name: str, suffix: str, name: str, record: str | None, k: int | None = None) -> str | None:
         """The symbolic map item <name><suffix> under `record` (COSGN0AI / COSGN0AO), or None. #5076 `k`: occurrence k
         of a repeated field (ACCOUNTO(3))."""
+        found = self._symbolic_ref(map_name, suffix, name, record, k)
+        return found[1] if found else None
+
+    def _symbolic_ref(
+        self, map_name: str, suffix: str, name: str, record: str | None, k: int | None = None
+    ) -> tuple[E.Ref, str] | None:
+        """(reference, field expression) of the symbolic map item :meth:`symbolic` names."""
         for rec in [*([record] if record else []), map_name + "I", map_name + "O"]:
-            found = self._field_or_none(name + suffix, rec, k)
+            ref = E.Ref(name + suffix, [rec], [] if k is None else [E.Lit(E.NumLit(str(k)))])
+            found = self._field_or_none(ref)
             if found is not None:
-                return found
+                return ref, found
         return None
 
-    def _field_or_none(self, name: str, rec: str, subscript: int | None = None) -> str | None:
+    def _field_or_none(self, ref: E.Ref) -> str | None:
         try:
-            return self.g.field_expr(E.Ref(name, [rec], [] if subscript is None else [E.Lit(E.NumLit(str(subscript)))]))
+            return self.g.field_expr(ref)
         except Exception:
             return None
+
+    def _map_view(self, m: str, frm: str, slots: list) -> tuple[int, set[int]] | None:
+        """proto `variants` (#10905): (family, ids of the typed items) of FROM's view when SEND MAP can read its typed
+        fields with that view current, else None (the family's bytes are released as for any byte use). Current view k
+        leaves every byte outside k's typed items authoritative, the other views' items among them (L and A come from
+        the input view), so every other item the command reads must lie clear of k's typed items."""
+        if not self.g.variant:
+            return None
+        try:
+            view = self.g.resolve(E.Ref(frm))
+        except Untranslatable:
+            return None
+        # not _family_of(view): a redefining 01's `record` is the redefined base, its own view is keyed by the 01
+        fk = self.g.variant.get(id(view)) if view.parent is None else None
+        if fk is None:
+            return None
+        typed = [x for x in view.walk() if id(x) in self.g.lifted]
+        ids = {id(x) for x in typed}
+        read_typed = False
+        for name, k in slots:
+            for s in ("O", "L", "A", "F", "C", "H"):
+                before = len(self.g.view_release.get(fk[0], []))
+                found = self._symbolic_ref(m, s, name, frm if s == "O" else None, k)
+                if found is None:
+                    continue
+                del self.g.view_release.get(fk[0], [])[before:]  # (only looked at here; the emission reads it)
+                it = self.g.resolve(found[0])
+                if id(it) in ids and not found[0].subscripts:
+                    read_typed = True
+                elif (self.g.variant.get(id(it.record or it)) or (None,))[0] == fk[0] and self.g.spans_overlap(
+                    [it], typed
+                ):
+                    return None
+        return (fk[0], ids) if read_typed else None
 
     def map_names(self, opts: dict, area: str | None, suffix: str, ind: str) -> tuple[str, str, list[str]]:
         """(map, mapset, guard): constants; else the map whose symbolic record the FROM / INTO area is
@@ -199,17 +242,34 @@ class TerminalCommands:
         v, sub, scr = self.g.tmpname("values"), self.g.tmpname("sub"), self.g.tmpname("screen")
         out = [*guard, f"{ind}java.util.Map<String, String> {v} = new java.util.LinkedHashMap<>();",
                f"{ind}CicsTask.MapSubfields {sub} = new CicsTask.MapSubfields();"]  # fmt: skip
-        for name, k in self.screen_slots(cls):  # #5076: a repeated field's every occurrence, keyed NAME.k
+        slots = self.screen_slots(cls)
+        current = self._map_view(m, frm, slots)  # proto `variants`: FROM's view current, its typed fields read as is
+        typed = current[1] if current else set()
+        released = len(self.g.view_release.get(current[0], [])) if current else 0
+
+        def lifted(ref: E.Ref):
+            return self.g.lift(ref) if id(self.g.resolve(ref)) in typed else None
+
+        flush, at = False, len(out)
+        for name, k in slots:  # #5076: a repeated field's every occurrence, keyed NAME.k
             key = name if k is None else f"{name}.{k}"
-            o = self.symbolic(m, "O", name, frm, k)
+            o = self._symbolic_ref(m, "O", name, frm, k)
             if o is None:
                 raise CicsError(f"map {m}: no {name}O" + ("" if k is None else f"({k})"))
-            out.append(f"{ind}{v}.put({jstr(key)}, Cobol.text({o}, CS));")
-            parts = [self.symbolic(m, s, name, None, k) for s in ("L", "A", "C", "H")]
-            if parts[1] is None:
-                parts[1] = self.symbolic(m, "F", name, None, k)
+            held = lifted(o[0])
+            out.append(f"{ind}{v}.put({jstr(key)}, {held[1] if held else f'Cobol.text({o[1]}, CS)'});")
+            found = [self._symbolic_ref(m, s, name, None, k) for s in ("L", "A", "C", "H")]
+            if found[1] is None:
+                found[1] = self._symbolic_ref(m, "F", name, None, k)
+            # DetCics reads a subfield's bytes: a typed one is written into them first (the view stays current)
+            flush = flush or any(lifted(f[0]) for f in found if f)
+            parts = [p[1] if p else None for p in found]
             out.append(f"{ind}DetCics.subfields({sub}, {jstr(key)}, "
                        f"{', '.join(p or 'null' for p in parts)}, CS);")  # fmt: skip
+        if flush and current:
+            out.insert(at, f"{ind}{self.g.release_method(current[0]).replace('release', 'flush', 1)}();")
+        if current:  # the map items' bytes are served by the current view: no release is due for them
+            del self.g.view_release.get(current[0], [])[released:]
         if opts.get("CURSOR"):
             out.append(f"{ind}{sub}.cursorAt({self.int_(opts['CURSOR'])});")
         flags = [o for o in MAP_OPTIONS if o in opts]

@@ -59,6 +59,7 @@
 /FORMS.jcl	tests/cobol_mainframe
 /GENJOB.jcl	tests/cobol_mainframe
 /IFOXJOB.jcl	tests/cobol_mainframe
+/ItemsRepository.java	tests/cobol_mainframe
 /J.jcl	tests/cobol_mainframe
 /K	tests/cobol_mainframe
 /LAYCPY.cpy	tests/cobol_mainframe

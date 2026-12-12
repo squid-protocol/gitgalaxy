@@ -308,6 +308,39 @@ def performs_cyclically(proc: S.Procedure) -> bool:
     return any(state[i] == 0 and cyclic(i) for i in range(len(edges)))
 
 
+def cycle_blocker(proc: S.Procedure) -> bool:
+    """Whether a program whose PERFORMs can recurse keeps the dispatcher: it also has a GO TO, an ALTER or a HANDLE.
+    Their structured forms are tail calls and catches, which are not shown to stop at the dispatcher's depth (C20)."""
+    return any(
+        s.kind in ("GOTO", "ALTER")
+        or (s.kind == "HOLE" and re.match(r"(?i)\s*ALTER\b", s.text))
+        or (s.kind == "EXEC" and re.search(r"(?is)\bHANDLE\b", s.text))
+        for p in proc.paragraphs
+        for s in S.walk(p.body)
+    )
+
+
+def range_exit_reentry(proc: S.Procedure) -> bool:
+    """Whether an active PERFORM's last paragraph can be passed inside a PERFORM nested in it: the range of one
+    PERFORM holds another range's end (not as its own end), and is itself PERFORMed from within that other range.
+    Control falling off there ends the outer PERFORM, abandoning the inner (the dispatcher's PerformExit); methods
+    cannot."""
+    ranges = sorted(set(perform_ranges(proc)))
+    inner = [set(perform_ranges(proc, p)) for p in proc.paragraphs]  # the ranges each paragraph PERFORMs
+
+    def reached(a: int, b: int) -> set[tuple[int, int]]:
+        """Every range PERFORMed while a..b is active."""
+        out: set[tuple[int, int]] = set()
+        todo = list(range(a, b + 1))
+        while todo:
+            for r in inner[todo.pop()] - out:
+                out.add(r)
+                todo.extend(range(r[0], r[1] + 1))
+        return out
+
+    return any(a1 <= b2 < b1 for a2, b2 in ranges for a1, b1 in reached(a2, b2))
+
+
 def _terminal_goto_targets(proc: S.Procedure) -> set[str]:
     """Paragraphs whose final top-level statement unconditionally ends the program (GOBACK / STOP RUN / EXIT PROGRAM)."""
     out: set[str] = set()
@@ -326,11 +359,12 @@ def _terminal_goto_targets(proc: S.Procedure) -> set[str]:
     return out
 
 
-def perform_ranges(proc: S.Procedure) -> list[tuple[int, int]]:
-    """Every PERFORM's paragraph range (first, last), a SECTION's being its paragraphs."""
+def perform_ranges(proc: S.Procedure, source: S.Paragraph | None = None) -> list[tuple[int, int]]:
+    """Every PERFORM's paragraph range (first, last), a SECTION's being its paragraphs; `source`: only the ones that
+    paragraph states."""
     index = {p.name: i for i, p in enumerate(proc.paragraphs)}
     out: list[tuple[int, int]] = []
-    for p in proc.paragraphs:
+    for p in proc.paragraphs if source is None else [source]:
         for s in S.walk(p.body):
             t = s.data.get("target") if s.kind == "PERFORM" else None
             if t not in index:
@@ -630,6 +664,7 @@ class JumpPlan:
     arms: set[int] = field(default_factory=set)
     again: set[int] = field(default_factory=set)  # paragraphs whose body is a loop (the head; a GO TO itself)
     alter_targets: dict[int, list[str]] = field(default_factory=dict)
+    guarded: bool = False  # a recursive PERFORM: each PERFORM is counted, to stop where the dispatcher does (C20)
 
 
 def structurable(proc: S.Procedure, records: list | None = None) -> bool:
@@ -640,15 +675,18 @@ def structurable(proc: S.Procedure, records: list | None = None) -> bool:
 def jump_plan(proc: S.Procedure, records: list | None = None) -> JumpPlan | None:
     """The structured style's jumps, or None (the dispatcher). Plain forms (_plan): no non-terminal GO TO (a GO TO
     DEPENDING only when every target returns, ends the task or is terminal), no SQL WHENEVER ... GO TO, no EXIT
-    SECTION, and no cyclic PERFORM (C20 depth guard). Terminal GO TOs to paragraphs ending in GOBACK / STOP RUN /
+    SECTION, and no PERFORM that can end an outer active range (range_exit_reentry). A cyclic PERFORM is taken with
+    the C20 depth guard (JumpPlan.guarded) only in a program with none of GO TO / ALTER / HANDLE (cycle_blocker). Terminal GO TOs to paragraphs ending in GOBACK / STOP RUN /
     EXIT PROGRAM are emitted as direct tail calls. Also taken: GO TOs that are a return (exit_gotos) and HANDLE labels
     whose path ends the task (handle_exits). Only then, ALTER, a paragraph's GO TO itself and a loop head
     (det/loops.py)."""
-    if performs_cyclically(proc):
+    cyclic = performs_cyclically(proc)
+    if range_exit_reentry(proc) or (cyclic and cycle_blocker(proc)):
         return None
     records = records or []
     plain = _plan(proc, records)
     if plain is not None:
+        plain.guarded = cyclic
         return plain
     altered = LP.alter_targets(proc)
     if altered is None:
@@ -1906,7 +1944,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     gen.comments = CM.read(program, engine)  # #10815
     if structured:
         gen.pruned_paras = _empty_structured_paras(proc)
-        vars(gen).update(vars(plan))
+        vars(gen).update(vars(plan))  # `guarded` too: perform_call counts each PERFORM
     gen.zos_comp5 = L.COMP5_BIG.get()
     comp5_idle = COMP5_AUTO.get()  # the default switch acts only where a COMP-5 item is held (#7709)
     gen.siblings = siblings
@@ -2439,20 +2477,23 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     )
     # the PERFORM stack, GO TO bit and Goback live in cobolrt (DetProgram, #8486): a port keeps only the switch that
     # maps a paragraph number to its method
+    depth_limit = (
+        [
+            "    {",
+            f"        performLimit = {PERFORM_STACK};  // C20: a PERFORM nested past GnuCOBOL's stack check stops the run",
+            "    }",
+            "",
+        ]
+        if performs_cyclically(proc)
+        else []
+    )
+    # a recursive structured program counts its PERFORMs itself, the whole program being the first (as the dispatcher's)
+    entry = ["        resetPerform();", "        enterPerform();"] if gen.guarded else []
     dispatcher = [
         "    @Override",
         f"    protected int paragraphCount() {{ return {n_para}; }}",
         "",
-        *(
-            [
-                "    {",
-                f"        performLimit = {PERFORM_STACK};  // C20: a PERFORM nested past GnuCOBOL's stack check stops the run",
-                "    }",
-                "",
-            ]
-            if performs_cyclically(proc)
-            else []
-        ),
+        *depth_limit,
         "    @Override",
         "    protected int run(int i) {",
         "        switch (i) {",
@@ -2650,8 +2691,10 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             dispatcher
             if not structured
             else [
+                *(depth_limit if gen.guarded else []),
                 "    /** The PROCEDURE DIVISION: its paragraphs in order (each falls into the next). */",
                 "    private void runAll() {",
+                *entry,
                 *gen.sequence(0, n_para - 1, "        "),
                 "    }",
                 "",

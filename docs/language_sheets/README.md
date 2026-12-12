@@ -122,7 +122,7 @@ reference tool exists, or the public corpus is small.
 | [ocaml](ocaml.md) | 1 of 7 | unclassified | not measured | not measured | not measured | 100% precision / 100% recall | decoy test only (35) | not measured | not measured |
 | [postgresql](postgresql.md) | 1 of 7 | unclassified | not measured | not measured | not measured | not measured | decoy test only (36) | 56 of 57 passed, 1 failed | not measured |
 | [proto](proto.md) | 1 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | not measured | not measured | not measured |
-| [r](r.md) | 2 of 7 | unclassified | not measured | 98.2% recall / 96.9% precision | not measured | 100% precision / 100% recall | decoy test only (40) | not measured | not measured |
+| [r](r.md) | 2 of 7 | unclassified | not measured | 98.4% recall / 96.9% precision | not measured | 100% precision / 100% recall | decoy test only (40) | not measured | not measured |
 | [sqlite](sqlite.md) | 3 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | 100% precision / 100% recall | decoy test only (36) | 55 of 55 passed, 0 failed | not measured |
 | [td](td.md) | 1 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | not measured | not measured | not measured |
 | [yacc](yacc.md) | 2 of 7 | unclassified | 100% recall / 100% precision | not measured | not measured | not measured | decoy test only (18) | 54 of 54 passed, 0 failed | not measured |

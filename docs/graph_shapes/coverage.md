@@ -50,7 +50,7 @@ statuses are read from the catalogs at render time.
 | [php](#php) | 54,645 | 26 | 86 | 80.0% | 0.0% | 2.8% | 17.2% | 18 | 97.4% | 0.0% | 1.3% | 1.3% |
 | [powershell](#powershell) | 1,020 | 47 | 279 | 77.2% | 0.0% | 3.1% | 19.7% | 57 | 23.2% | 0.0% | 45.9% | 30.9% |
 | [python](#python) | 108,806 | 336 | 158 | 98.2% | 0.0% | 0.0% | 1.8% | 256 | 87.3% | 0.0% | 0.0% | 12.7% |
-| [r](#r) | 438 | 13 | 22 | 0.0% | 0.0% | 80.4% | 19.6% | 15 | 55.4% | 0.0% | 3.6% | 41.1% |
+| [r](#r) | 438 | 13 | 22 | 80.5% | 0.0% | 0.0% | 19.5% | 15 | 58.9% | 0.0% | 0.0% | 41.1% |
 | [rexx](#rexx) | 121 | 13 | 13 | 56.7% | 18.4% | 24.9% | 0.0% | 2 | 0.0% | 0.0% | 100% | 0.0% |
 | [ruby](#ruby) | 21,761 | 29 | 999 | 77.7% | 0.2% | 0.0% | 22.0% | 113 | 91.6% | 0.0% | 0.0% | 8.2% |
 | [rust](#rust) | 63,495 | 58 | 132 | 80.4% | 0.0% | 0.2% | 19.4% | 57 | 64.0% | 0.0% | 1.9% | 34.1% |
@@ -899,13 +899,6 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 | `call:expression` | 71 | 4 | bare-name-call |
 | `call:method+in-lambda` | 32 | 3 | callee-not-written |
 | `call:qualified+in-lambda` | 23 | 3 | scoped-call |
-
-Known gaps by uses:
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:name` | 41,780 | 12 | Known gap | CALL-R-001, CALL-R-002 |
-| `import:source` | 2 | 2 | Known gap | IMP-R-001, IMP-R-002 |
 
 Catalog shapes not seen in the mined sources: 1.
 

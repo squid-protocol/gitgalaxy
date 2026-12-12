@@ -13,8 +13,10 @@ you make it read like Java a team would keep, and the equivalence harness re-pro
 2. **The COBOL** and its copybooks (`tests/equivalence/CASE/case.json` names them), read next to the det Java.
 3. **The must-not-change contract** of the program: entry points, compared effects, byte-exact quirks, owner rulings
    (the per-port contract is #10921; until it lands, read `case.json` notes and the det port's comments).
-4. **The shared domain package and glossary** (#10923, not yet there): reuse the records of the targets already
-   written under `tests/java_targets/`.
+4. **The shared domain package and glossary** (#10923): use the estate's `domain_plan.json` and `glossary.json`
+   (`python -m gitgalaxy.tools.cobol_to_java.shared_domain ESTATE --out DIR`) for class, field and enum names and for
+   which records are shared. They are a seed a person reviews; reuse the records of the targets already written under
+   `tests/java_targets/` first.
 5. **Worked examples:** `tests/java_targets/cbsa-inqcust/` (CICS, VSAM), `carddemo-readacct/` (batch),
    `genapp-lgucus01/` (CICS, Db2, LINK chain), each with a README and a stage map.
 

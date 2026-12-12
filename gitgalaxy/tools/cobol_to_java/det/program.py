@@ -563,11 +563,28 @@ def handle_exits(proc: S.Procedure, ranges: list[tuple[int, int]], records: list
                 if n.upper() not in index:
                     return None
                 labels.add(index[n.upper()])
+
+    def ends_here(body: list) -> bool:
+        """The body ends the task on every path, directly or by an unconditional PERFORM of a paragraph that does
+        (its first paragraph, the one every run starts in: the rest of a THRU range is not assumed)."""
+        if _ends(body, terminal, consts):
+            return True
+        for s in body:
+            d = s.data
+            if (
+                s.kind == "PERFORM"
+                and d.get("target") in index
+                and not (d.get("times") or d.get("until") or d.get("varying") or s.body)
+                and _ends(proc.paragraphs[index[d["target"]]].body, terminal, consts)
+            ):
+                return True
+        return False
+
     out: dict[int, int] = {}
     for start in sorted(labels):
         k = start
         while k < len(proc.paragraphs):
-            if _ends(proc.paragraphs[k].body, terminal, consts):
+            if ends_here(proc.paragraphs[k].body):
                 break
             if k in ends:
                 return None

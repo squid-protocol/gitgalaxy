@@ -634,7 +634,7 @@ def particles(g, d, stage, frac, fi):
             for q in range(4):
                 t = (fi * 0.04 + q / 4) % 1
                 dot(*bez(pts, t), c, 3)
-    loop = {"prove": "harness", "model": "model", "mutation": "mutation"}.get(stage)
+    loop = {"prove": "harness", "model": "model", "mutation": "mutation", "blockers": "blockers"}.get(stage)
     if stage == "model":
         loops = ["model", "harness"]
     elif loop:
@@ -652,6 +652,58 @@ def particles(g, d, stage, frac, fi):
             else:
                 c2 = c
             dot(cx + r * math.cos(a), cy + r * math.sin(a), c2, 4)
+
+
+# --- the optional blocker loop (--blockers) -------------------------------------------------------------------------
+JOURNEY = ROOT / "docs/language_status/estate_journey/journey.json"
+# the dated points of the estate's recorded history that the count steps through
+BLOCKER_DAYS = ["2026-10-01", "2026-10-17", "2026-10-19", "2026-10-20", "2026-10-22"]
+
+
+def add_blocker_loop(d, key: str) -> None:
+    """One more loop, in the free space over the scan: the blocker report, fix, rescan. Its count is the estate's
+    programs the translator could not yet do whole, at dated points of its history, so it runs off the clock."""
+    estate = next(e for e in json.loads(JOURNEY.read_text(encoding="utf-8"))["estates"] if e["key"] == key)
+    total, counts = estate["program_basis"], []
+    for day in BLOCKER_DAYS:
+        whole = [p["whole"] for p in estate["series"] if p["date"].startswith(day) and p.get("whole") is not None]
+        if not whole:
+            raise SystemExit(f"refusing to render: {JOURNEY.name} has no {key} count on {day}")
+        counts.append((day, total - max(whole)))
+    d["blockers"] = {"total": total, "counts": counts}
+    C["blockers"] = (240, 150, 80)
+    LOOPS["blockers"] = ((362, 164), 64)
+    ORDER.insert(1, "blockers")
+    LIGHTS["blockers"] = ["blockers"]
+    ALL_KEYS[:] = [*PILLS, *LOOPS, *ORDER, "ladder"]
+    # the stream now goes scan -> loop -> verified facts
+    EDGES[0] = ("facts", ((426, 160), (466, 150), (480, 119), (520, 119)), "cobol-refractor", (446, 186), "facts")
+    EDGES.append(("blockers", ((362, 280), (362, 262), (362, 248), (362, 230)), "", (0, 0), "blockers"))
+    label = f"blocker report: fix, rescan, repeat · here {counts[0][0]} to {counts[-1][0]}, off the clock"
+    d["stages"].insert(1, ("blockers", 0.0, 84, label))
+
+
+def blocker_text(g, d, state, frac):
+    (cx, cy), r = LOOPS["blockers"]
+    on = state != "off"
+    b = d["blockers"]
+    txt(g, (cx, cy - r - 14), "blocker report", f_mb, INK if on else MUTED, "mm")
+    txt(g, (cx, cy - 26), "translation", f_xs, INK2 if on else MUTED, "mm")
+    txt(g, (cx, cy - 12), "blockers", f_xs, INK2 if on else MUTED, "mm")
+    if not on:
+        return
+    # the last count holds for the final turn of the loop
+    i = len(b["counts"]) - 1 if state == "done" else min(len(b["counts"]) - 1, int(frac * (len(b["counts"]) + 0.6)))
+    day, n = b["counts"][i]
+    txt(g, (cx, cy + 12), f"{n}/{b['total']}", f_big, C["blockers"], "mm")
+    txt(g, (cx, cy + 36), "IBM rejects 2" if state == "done" and n == 2 else day[5:], f_xs, MUTED, "mm")
+    # its time, as the other stages show theirs: how long it takes depends on what the estate needs
+    tw = g.textlength("variable", font=f_sb)
+    bx, by = cx - r - 38, cy + 44
+    g.rounded_rectangle([bx - tw / 2 - 7, by - 9, bx + tw / 2 + 7, by + 9], 6, fill=tint(C["blockers"], 0.35))
+    g.text((bx, by), "variable", font=f_sb, fill=INK, anchor="mm")
+    txt(g, (cx - r - 14, cy - 8), "fix", f_code, INK2, "rm")
+    txt(g, (cx - r - 14, cy + 10), "rescan", f_code, INK2, "rm")
 
 
 # --- frames --------------------------------------------------------------------------------------------------------
@@ -713,7 +765,10 @@ def render(d) -> list[Image.Image]:
         for key in PILLS:
             pill_text(g, d, key, lit[key], frac, real_in)
         for key in LOOPS:
-            loop_text(g, d, key, lit[key], real_in)
+            if key == "blockers":
+                blocker_text(g, d, lit[key], frac)
+            else:
+                loop_text(g, d, key, lit[key], real_in)
         if active:
             particles(g, d, active, frac, fi)
         clock_bar(g, d, real, total, active, speed, label)
@@ -743,15 +798,15 @@ def clock_bar(g, d, real, total, active, speed, label):
     if (x1 - x0) * frac >= 8:
         g.rounded_rectangle([x0, y - 3, x0 + (x1 - x0) * frac, y + 3], 3, fill=OK if done else C["skeleton"])
     if done:
-        left = f"{dur(total)} of machine time"
+        left = f"{dur(total)} of machine time" + (" + variable" if "blockers" in ORDER else "")
         mo = d["model"]
         right = (f"{d['scan']['total']} files → {d['cases']} cases in Java, {d['proved']} equal · {d['ladder']['counts'][4]} of {d['ladder']['programs']} programs at L4"
                  f"   ·   model rewrite: a recorded run ({mo['issue']})")  # fmt: skip
     elif active is None:
         left, right = "00:00", "the estate, as the engine sorts it"
     else:
-        left = clock_text(real)
-        if active == "mutation":
+        left = "variable" if active == "blockers" else clock_text(real)
+        if active in ("mutation", "blockers"):
             right = label
         else:
             right = (
@@ -766,10 +821,15 @@ def main() -> int:
     ap.add_argument("--timeline", type=pathlib.Path, required=True)
     ap.add_argument("--label", default="CardDemo", help="the estate's name on the film")
     ap.add_argument("--out", required=True)
+    ap.add_argument(
+        "--blockers", metavar="ESTATE_KEY", help="add the blocker-report loop, from that estate in journey.json"
+    )
     ap.add_argument("--still", action="store_true", help="write only <out>.png (the final frame), for layout work")
     a = ap.parse_args()
     d = load(a.timeline)
     d["estate_label"] = a.label
+    if a.blockers:
+        add_blocker_loop(d, a.blockers)
     out = pathlib.Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     frames = render(d)

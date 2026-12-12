@@ -339,21 +339,21 @@ script refuses to render if the scan does not balance, a case was skipped, or a 
 
 ![one estate, CICS to Java](translation-flow.gif)
 
-### The same film, with the blocker loop first
+### The same film, with the blocker-report loop
 
 [GIF](translation-flow-loop.gif) · [MP4](translation-flow-loop.mp4)
 
-An opening act before the film above, one stripe per CardDemo COBOL program. The programs the first survey
-(2026-10-01) could not translate whole are dimmed, and they light up at dated points of the translator's history, as
-[`estate_journey/journey.json`](../language_status/estate_journey/journey.json) records it. The count moved up and
-down between some of those points, and the film shows a rising selection of them. The order of the stripes is
-illustrative. This is history over weeks, so it is not on the film's clock.
+With `--blockers carddemo`, one more loop sits over the scan: the blocker report, fix, rescan. The stream goes through
+it into the verified facts. Its count is CardDemo's programs not yet translated whole, at dated points from
+[`estate_journey/journey.json`](../language_status/estate_journey/journey.json): 15 of 44 at the first survey
+(2026-10-01), 2 on 2026-10-22. The count moved up and down between some of those points, and the loop shows a falling
+selection of them. Its time reads "variable", because it depends on what an estate needs, and it is not on the film's
+clock.
 
 ```bash
-python scripts/media/translation_flow_blocker_loop.py --out docs/media/translation-flow-loop
+python scripts/media/translation_flow_explainer.py --timeline <dir>/timeline.json --blockers carddemo \
+    --out docs/media/translation-flow-loop
 ```
-
-It builds on `translation-flow.mp4` and `translation-flow.gif`, so regenerate those first.
 
 ## Regenerate
 

@@ -2476,7 +2476,7 @@ def test_sort_translates_every_phrase(tmp_path):
     assert [(k.name, a) for k, a in main[0].data["keys"]] == [("SR-AMT", False)]
 
 
-@pytest.mark.skipif(not shutil.which("javac") and _java() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+@pytest.mark.skipif(_java() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
 def test_sort_without_duplicates_refuses_equal_keys(tmp_path):
     """IBM: without DUPLICATES the order of records with equal keys is undefined. Records whose keys tie and whose
     bytes differ stop the run by name; GnuCOBOL's order is not taken as IBM's."""

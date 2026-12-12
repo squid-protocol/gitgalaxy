@@ -132,7 +132,8 @@ def test_replan_keeps_a_cut_step_on_the_cap_that_cut_it():
 
 
 def test_replan_cannot_lift_a_cap_past_the_ceiling():
-    rows = glm.margins(_runs(W312, 31, 20, 20), "", replan=True)
+    at_max = f"full-suite-matrix (windows-latest, 3.12, 1, {ssp.GATE_MAX_PARTS}, true, 33, 30)"  # no part left to add
+    rows = glm.margins(_runs(at_max, 31, 20, 20), "", replan=True)
     assert rows[("windows-latest", "3.12", 1)][0] == 32  # GATE_TIMEOUT_CEILING - STEP_MARGIN_MIN
     assert glm.tight(rows, 3) == [("windows-latest", "3.12", 1)]
 
@@ -295,3 +296,27 @@ def test_a_newer_pass_that_is_itself_within_the_margin_stays_tight():
     )
     assert rows[("windows-latest", "3.12", 1)] == (32, 31.0, 1)  # the ceiling cannot cover it
     assert glm.tight(rows, 3) == [("windows-latest", "3.12", 1)]
+
+
+# #10961: windows 3.11 at the old 4-part maximum measured 30.9 min against its 32 min ceiling cap; the planner now splits it
+W311P3OF4 = "full-suite-matrix (windows-latest, 3.11, 3, 4, true, 35, 32)"
+W311P3OF5 = "full-suite-matrix (windows-latest, 3.11, 3, 5, true, 35, 32)"
+W311P3_KEY = ("windows-latest", "3.11", 3)
+
+
+def test_a_slow_leg_below_the_part_maximum_is_left_to_the_planner_to_split():
+    by_run = _runs(W311P3OF4, 30.9, 28.0, 26.0)
+    assert ssp.GATE_MAX_PARTS > 4
+    assert glm.tight(glm.margins(by_run, "", replan=True), 3) == []
+    assert glm.tight(glm.margins(by_run, ""), 3) == [W311P3_KEY]  # the plain report still shows it
+
+
+def test_a_slow_leg_at_the_part_maximum_stays_tight():
+    assert ssp.GATE_MAX_PARTS == 5
+    by_run = _runs(W311P3OF5, 30.9, 28.0, 26.0)
+    assert glm.tight(glm.margins(by_run, "", replan=True), 3) == [W311P3_KEY]
+
+
+def test_a_leg_measured_under_the_split_threshold_is_still_judged():
+    by_run = _runs(W311P3OF4, 22.0, 21.0, 20.0)
+    assert W311P3_KEY in glm.margins(by_run, "", replan=True)

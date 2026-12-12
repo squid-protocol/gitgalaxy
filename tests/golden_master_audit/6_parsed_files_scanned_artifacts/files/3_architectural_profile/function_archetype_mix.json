@@ -12799,8 +12799,9 @@
         "Compute Cores": 1
       },
       "r/dplyr_package/bind-rows.R": {
-        "Compute Cores": 2,
-        "Many-Argument Workhorses": 1
+        "Compute Cores": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
       },
       "r/dplyr_package/by.R": {
         "Many-Argument Workhorses": 3,
@@ -12903,7 +12904,7 @@
         "I/O & Config Routines": 1,
         "Interface Declarations": 3,
         "Many-Argument Workhorses": 2,
-        "Parameter Forwarders": 2
+        "Parameter Forwarders": 3
       },
       "r/rlang_package/cnd-handlers.R": {
         "Compute Cores": 4,

@@ -52,6 +52,7 @@ def test_value_into_alphanumeric_is_safe_despite_program_overpunch() -> None:
         assert s[line]["status"] == "safe_to_simplify", s[line]
         assert set(s[line]["evidence"]["not_applicable"]) == {
             "RT-CBL-MOVE-NONDIGIT",
+            "RT-CBL-MOVE-NONDIGIT-TO-BINARY",
             "RT-NUM-TRUNC-BINARY",
             "RT-NUM-ZONED-OVERPUNCH",
         }
@@ -78,3 +79,12 @@ def test_store_and_compare_drop_nondigit_rules_without_a_zoned_operand() -> None
 def test_call_args_respects_strings_and_nesting() -> None:
     assert cer._call_args('Cobol.move("a, (b", f(x, y), CS);', "Cobol.move") == ['"a, (b"', "f(x, y)", "CS"]
     assert cer._call_args("Cobol.move(a,", "Cobol.move") == []  # continues on the next line: no verdict
+
+
+def test_nondigit_to_binary_governs_only_a_zoned_sender_into_a_binary_receiver() -> None:
+    java = JAVA.replace("Cobol.move(f2_NAME, f3_CNT, CS);", "Cobol.move(f1_AMT, f3_CNT, CS);")
+    prog = cer._analyze_program({"RT-CBL-MOVE-NONDIGIT-TO-BINARY": 1}, program="TOY", source_text=java,
+                                source_name="ToyService.java")  # fmt: skip
+    s = {x["line"]: x for x in prog["suggestions"] + prog["kept"]}
+    assert s[11]["status"] == "keep_runtime"  # zoned sender, binary receiver
+    assert all(s[n]["status"] == "safe_to_simplify" for n in (7, 8, 9, 10, 12))

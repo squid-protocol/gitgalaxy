@@ -45,7 +45,7 @@ public final class ToyService {
 """
 
 
-def _run_port(tmp: Path) -> tuple[dict[str, int], dict[str, dict[str, int]]]:
+def _run_port(tmp: Path, java: str = PORT_JAVA) -> tuple[dict[str, int], dict[str, dict[str, int]]]:
     rt = tmp / "src" / "ggtest" / "cobolrt"
     for p in list(RT.glob("*.java")) + list((RT / "standalone").glob("*.java")):
         out = rt / p.relative_to(RT)
@@ -53,7 +53,7 @@ def _run_port(tmp: Path) -> tuple[dict[str, int], dict[str, dict[str, int]]]:
         out.write_text(p.read_text(encoding="utf-8").replace("__PACKAGE__", "ggtest"), encoding="utf-8")
     port = tmp / "src" / "ggtest" / "port" / "ToyService.java"
     port.parent.mkdir(parents=True)
-    port.write_text(PORT_JAVA, encoding="utf-8")
+    port.write_text(java, encoding="utf-8")
     classes = tmp / "classes"
     files = [str(p) for p in (tmp / "src").rglob("*.java")]
     comp = subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(classes), *files],  # noqa: S603, S607
@@ -113,3 +113,35 @@ def test_proof_run_merges_site_dumps(tmp_path: Path) -> None:
         d.mkdir(parents=True)
         (d / "RUNTIME-RULE-SITES").write_text(json.dumps({"A.java:7": {"RT-X": hits}, "A.java:9": {"RT-Y": 0}}))
     assert equivalence._collect_runtime_rule_sites(tmp_path) == {"A.java:7": {"RT-X": 5}, "A.java:9": {}}
+
+
+# line 14 MOVEs a zoned sender holding spaces into a binary item (RT-CBL-MOVE-NONDIGIT-TO-BINARY); line 17 a clean one.
+MOVE_JAVA = """\
+package ggtest.port;
+
+import ggtest.cobolrt.*;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+
+public final class ToyService {
+    public static void main(String[] args) {
+        Charset cs = Cobol.recordCharset(StandardCharsets.ISO_8859_1);
+        Storage dirty = new Storage(4);
+        Arrays.fill(dirty.bytes, (byte) ' ');
+        Field spaces = Field.zoned(dirty, 0, 4, 0, false, false, false);
+        Cobol.move(spaces, Field.binary(new Storage(4), 0, 4, 0, false, false), cs);
+        Storage clean = new Storage(4);
+        Arrays.fill(clean.bytes, (byte) '1');
+        Cobol.move(Field.zoned(clean, 0, 4, 0, false, false, false), Field.binary(new Storage(4), 0, 4, 0, false, false), cs);
+    }
+}
+"""
+
+
+@pytest.mark.skipif(shutil.which("javac") is None, reason="needs a JDK")
+def test_a_dirty_zoned_move_to_binary_hits_its_own_site(tmp_path: Path) -> None:
+    counts, sites = _run_port(tmp_path, MOVE_JAVA)
+    assert counts.get("RT-CBL-MOVE-NONDIGIT-TO-BINARY", 0) == 1
+    assert sites.get("ToyService.java:14", {}).get("RT-CBL-MOVE-NONDIGIT-TO-BINARY", 0) == 1
+    assert "RT-CBL-MOVE-NONDIGIT-TO-BINARY" not in sites.get("ToyService.java:17", {})

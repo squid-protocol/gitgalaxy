@@ -55,9 +55,9 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "699aa3d851d013cbaee839f7accced4e57fe92bdc435399259cc15b6c01c1f84",
+   "sha256": "094e9561afde31b4cc45cb061cd7b9ea7debb1cecc927ebf0ce56dba8591d529",
    "components": {
-    "harness:core": "46fd34b777436b58ee92ae3accc71d6ac1e71a50a17e2ec66b1f546e6d31c8dd"
+    "harness:core": "62a341106e926712dd8f10b40631051bbe4a5f90b28bdb2a3347054ad68b3de5"
    }
   },
   "oracle": {
@@ -73,7 +73,7 @@
     "tests/equivalence/ims/ggdli.c"
    ],
    "files": 60,
-   "sha256": "9ccd5af218806507e868fae60e8654811b7e79466c5fcf6162985fc315f4f333",
+   "sha256": "582f7b04da936d72b5583ff862c708869da65f8f33b2c2c235f4736b1d93cfc7",
    "components": {
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:file-io": "e74b2733865b6c48f5ccf8d292c81c28e4827e0229e7383baeb7a3a26327f501",
@@ -84,10 +84,10 @@
    "paths": [
     "gitgalaxy/tools/cobol_to_java/**"
    ],
-   "files": 157,
-   "sha256": "f7a13883301027f1181a0c5e0d8a841a8cc2b811be80db0e5873e1d38c78b09b",
+   "files": 161,
+   "sha256": "e8ce7130a5fb3beb64d20ce0d680388f9b6ee2e2a484d4b81bc340fda245f5b9",
    "components": {
-    "generator:core": "6faf41e37cad552ce3e909276b27ac9f142994d43ade2f7f49aad75ff68d498f",
+    "generator:core": "4f7bbb22302cc1f83d280126fa68b136ac09ae09e8d535f47fa59266ef79b85d",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/hlasm": "c7117c636ab25d2ccb7b4e2d7f23766ddacb9c9f7600c2fd6d894a49a60f4748",
     "generator:det/replace": "63b00b343ede85ea6ee431a521c5094d52bf03a347cd30bd56d30d821f0bae9c",
@@ -179,12 +179,12 @@
   },
   "rules": {
    "path": "docs/language_status/cobolrt_rules.json",
-   "sha256": "87b8b7d18d399ee5ed1101b85f6ebc3e5691c670ccd39f6ca4e9abe5aa7cf615"
+   "sha256": "a493c9ce5aef12189e031ed06654710c43e04ff1aa47ba4459a1e610ab889c58"
   },
-  "digest": "e2882f38d0b8f75dc3b76db0a5661f5acbc700449124e8fd541fb49b8cb1e11d"
+  "digest": "b84cde2764b3a486ce4bfa230645af8285e7da810fcc77e2deb34140cf6bcd8b"
  },
  "proof": {
-  "at": "2026-12-10T18:39:56Z",
+  "at": "2026-12-11T20:15:24Z",
   "verdict": "proven",
   "source": "det-sweep",
   "runs": 16,
@@ -202,13 +202,13 @@
    ],
    "scenarios": 16
   },
-  "harness_commit": "917c86b00eda213e010c0910266bb0ae6a2b94f8+uncommitted",
-  "inputs_digest": "e2882f38d0b8f75dc3b76db0a5661f5acbc700449124e8fd541fb49b8cb1e11d",
+  "harness_commit": "168a4083b16bbb12ac1aa8c41721e54026336a6e",
+  "inputs_digest": "b84cde2764b3a486ce4bfa230645af8285e7da810fcc77e2deb34140cf6bcd8b",
   "det_mutation": {
-   "score": 0.7622,
-   "survived": 34,
+   "score": 0.7569,
+   "survived": 35,
    "accounted": 11,
-   "unaccounted": 23,
+   "unaccounted": 24,
    "l5": false,
    "current": true
   }
@@ -228,7 +228,7 @@
    "total": null
   },
   "source": "det sweep at 36e79c81294c8e71a0c5f43fb9022e63bdc4093b (det_coverage_ledger.py)",
-  "inputs_digest": "e2882f38d0b8f75dc3b76db0a5661f5acbc700449124e8fd541fb49b8cb1e11d"
+  "inputs_digest": "b84cde2764b3a486ce4bfa230645af8285e7da810fcc77e2deb34140cf6bcd8b"
  },
  "reach": null,
  "mutation": null,

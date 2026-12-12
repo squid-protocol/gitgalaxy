@@ -16,8 +16,9 @@ copies W/CASE/port, drops from the copy every det file a file of DIR replaces, l
 a det port: `service/`, `account/` ... under the modernized package, as in tests/java_targets/<case>/port), runs
 `equivalence.py run CASE --port <copy>` and prints ONE verdict: `PROVED` with the run count, or `NOT PROVED` with the
 first failing run (the main run, a fault run, an entry run or a CICS scenario), its first differing field (COBOL value
-against the Java value) and the compile error when the Java does not build. The whole report stays in
-W/CASE/cleanup/proof/report.json. Never edit the case or the harness to make a proof pass.
+against the Java value) and the compile error when the Java does not build. Under a `NOT PROVED` it prints the COBOL
+lines behind that field (cobol_source_line.py): a static lookup of the statements that set it, so candidates, not a
+trace of the one that ran. The whole report stays in W/CASE/cleanup/proof/report.json. Never edit the case or the harness to make a proof pass.
 
 Every `prove` appends one row to W/cleanup_log.jsonl: the case, the iteration number, the seconds, the verdict, the
 first difference and the spend the caller states (`--tokens-in`, `--tokens-out`, `--usd`; nothing is estimated here).
@@ -69,13 +70,14 @@ def lay_over(det_port: Path, clean: Path, dest: Path) -> list[str]:
 
 def _field_line(x: dict[str, Any], where: str) -> dict[str, Any] | None:
     fields = x.get("fields") or []
+    kind = {"kind": x["kind"]} if x.get("kind") else {}  # a CICS event's verb: cobol_source_line reads it
     if x.get("missing"):
         return {"where": where, "record": x.get("record", x.get("event")), "field": "(record)",
                 "cobol": "present" if x["missing"] == "java" else "missing",
                 "java": "missing" if x["missing"] == "java" else "present"}  # fmt: skip
     if fields:
         return {"where": where, "record": x.get("record", x.get("event")), "field": fields[0]["field"],
-                "cobol": fields[0]["cobol"], "java": fields[0]["java"], "more": len(fields) - 1}  # fmt: skip
+                "cobol": fields[0]["cobol"], "java": fields[0]["java"], "more": len(fields) - 1, **kind}  # fmt: skip
     if "cobol" in x and "java" in x:  # a CICS event with no field list
         return {"where": where, "record": x.get("event"), "field": "(event)", "cobol": x["cobol"], "java": x["java"]}
     return None
@@ -225,16 +227,42 @@ def load_case(name: str) -> dict[str, Any]:
     return case
 
 
-def case_programs(case: dict[str, Any]) -> list[str]:
-    """Every COBOL source a case runs, as the case writes it: its own, its linked and child programs', its
-    subprograms, and those of each case a job step names."""
+def case_sources(name: str, case: dict[str, Any]) -> list[tuple[str, str, list[str]]]:
+    """(program source as the case writes it, the case that names it, its copy directories) for every COBOL source a
+    case runs: its own, its linked and child programs', its subprograms, and those of each case a job step names."""
     found = [case.get("program_source")]
     found += [p.get("program_source") for p in case.get("programs") or []]
     found += list(case.get("subprograms") or [])
+    # the directories det_port translates with: the case's own (else app/cpy), then its DCLGEN members
+    dirs = [*case.get("copy_dirs", ["app/cpy"]), *(case.get("db2") or {}).get("include_dirs", [])]
+    out = [(p, name, dirs) for p in found if p]
     for step in case.get("steps") or []:
         if "case" in step:
-            found += case_programs(load_case(step["case"]))
-    return list(dict.fromkeys(p for p in found if p))
+            out += case_sources(step["case"], load_case(step["case"]))
+    return out
+
+
+def case_programs(case: dict[str, Any]) -> list[str]:
+    """Every COBOL source a case runs, as the case writes it."""
+    return list(dict.fromkeys(p for p, _, _ in case_sources("", case)))
+
+
+def cobol_lines(name: str, difference: dict[str, Any]) -> list[str]:
+    """The COBOL lines behind a difference (cobol_source_line.locate), or one line that says why there are none."""
+    try:
+        import cobol_source_line
+        from equivalence_common import bms_dir
+
+        case = load_case(name)
+        root = _corpus_dir(case["corpus"])
+        maps = bms_dir(root)  # symbolic maps the estate does not check in
+        sources = []
+        for program, owner, dirs in case_sources(name, case):
+            path = CASES / owner / program[len("@case/") :] if program.startswith("@case/") else root / program
+            sources.append((path, [*(root / d for d in dirs), maps]))
+        return cobol_source_line.locate(sources, difference)
+    except (Exception, SystemExit) as e:  # a missing corpus exits: the verdict must still be printed
+        return [f"COBOL line: not located ({type(e).__name__}: {e})"]
 
 
 def written_classes(corpus: str, programs: list[str], shared: list[Path]) -> dict[str, list[str]]:
@@ -324,11 +352,16 @@ def prove(args: argparse.Namespace) -> int:
     text = verdict_text(report)
     proved = bool(report.get("proven"))
     diff = None if proved else first_difference(report)
+    lines = cobol_lines(args.case, diff) if diff else []
+    if diff:
+        diff["cobol_lines"] = lines
     iteration = sum(1 for r in read_log(work) if r["case"] == args.case) + 1
     append_log(work, {"case": args.case, "iteration": iteration, "seconds": seconds, "proved": proved,
                       "first_difference": diff, "tokens_in": args.tokens_in, "tokens_out": args.tokens_out,
                       "usd": args.usd, "note": args.note, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})  # fmt: skip
     print(f"{args.case} iteration {iteration} ({seconds}s; replaced {len(dropped)} det file(s)): {text}")
+    for ln in lines:
+        print(f"  {ln}")
     print(f"report: {rf}")
     return 0 if proved else 1
 

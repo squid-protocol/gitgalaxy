@@ -146,7 +146,7 @@
 /copy2.cbl	tests/tools/test_cics_census_listing_8112.py
 /corporate_header.txt	tests/cobol_mainframe
 /coverage.json	tests/cobol_mainframe
-/cpy	tests/cobol_mainframe
+/cpy	tests/cobol_mainframe,tests/tools/test_cobol_source_line.py
 /csd	tests/cobol_mainframe
 /custom17	tests/tools/test_equivalence_env.py
 /custom_notes.internal	tests/security_auditing

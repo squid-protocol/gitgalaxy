@@ -167,3 +167,45 @@ def test_brief_keeps_one_name_across_cases_and_hides_the_cases_own_target(tmp_pa
     third = _prompt(tmp_path, "bbb")
     assert str((mine / "account/Customer.java").resolve()) in third
     assert str((tmp_path / "targets/aaa/port/domain/Customer.java").resolve()) in third
+
+
+def test_prove_prints_and_logs_the_cobol_line_behind_the_difference(tmp_path: Path, monkeypatch, capsys):
+    pytest.importorskip("tree_sitter_language_pack")
+    program = _cobol(
+        "       IDENTIFICATION DIVISION.",
+        "       PROGRAM-ID. AAA.",
+        "       DATA DIVISION.",
+        "       WORKING-STORAGE SECTION.",
+        "       01  OUT-AMT PIC 9(4).",
+        "       PROCEDURE DIVISION.",
+        "       100-FILL.",
+        "           MOVE 25 TO OUT-AMT.",
+    )
+    estate = _tree(tmp_path / "estate", {"cbl/AAA.cbl": program})
+    _cases(tmp_path, monkeypatch, {"aaa": {"corpus": "fake", "program_source": "cbl/AAA.cbl"}})
+    monkeypatch.setattr(jc, "_corpus_dir", lambda name: estate)
+    monkeypatch.setattr(jc, "_det_port", lambda case, work: _tree(tmp_path / "det", {"A.java": "class A {}"}))
+    clean = _tree(tmp_path / "clean", {"A.java": "class A {}"})
+    failed = {"proven": False, "return_code": {"cobol": 0, "java": 0}, "outputs": {
+        "OUT": {"diffs": [{"record": 1, "fields": [{"field": "OUT-AMT", "cobol": "25", "java": "26"}]}]}}}  # fmt: skip
+
+    def harness(cmd, **kwargs):
+        _tree(Path(cmd[cmd.index("--keep") + 1]), {"report.json": json.dumps(failed)})
+        return jc.subprocess.CompletedProcess(cmd, 1, "", "")
+
+    monkeypatch.setattr(jc.subprocess, "run", harness)
+    work = tmp_path / "w"
+    args = ["prove", "aaa", "--clean", str(clean), "--work", str(work)]
+
+    assert jc.main(args) == 1
+    out = capsys.readouterr().out.splitlines()
+    line = "COBOL sets it at AAA.cbl:8 (100-FILL): MOVE 25 TO OUT-AMT"
+    assert "OUT-AMT: COBOL `25`, Java `26`" in out[0] and out[1] == f"  {line}"
+    assert jc.read_log(work)[0]["first_difference"]["cobol_lines"] == [line]
+
+    def no_corpus(name):
+        raise SystemExit("corpus not fetched")
+
+    monkeypatch.setattr(jc, "_corpus_dir", no_corpus)  # the verdict is still printed, with why there is no line
+    assert jc.main(args) == 1
+    assert "COBOL line: not located (SystemExit: corpus not fetched)" in capsys.readouterr().out

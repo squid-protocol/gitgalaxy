@@ -58,7 +58,10 @@ CASE iteration 4 (214.0s; replaced 2 det file(s)): PROVED (16 runs)
 The line names the first failing run (main run, a fault run, an entry run, or a CICS scenario), the first differing
 field with the COBOL value against the Java value, or the compiler error when the Java does not build. The full
 report is `W/CASE/cleanup/proof/report.json`. Use `--first-difference` while iterating and one full run at the end.
-Not yet in the line: the COBOL source line behind the field (a later slice of #10922).
+Under a `NOT PROVED`, indented `COBOL ...` lines say where the COBOL gets that value: `file:line (paragraph)` and the
+statement. They come from a static lookup over the case's COBOL, copy members included, so they are candidates: nothing
+traces which one ran. A field that nothing sets by name shows the group that holds it, else its declaration; a missing
+record shows `COBOL line: not located` with the reason.
 
 ## Logging (feeds #10920)
 

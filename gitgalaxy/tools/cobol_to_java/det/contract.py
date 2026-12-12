@@ -227,15 +227,16 @@ def file_layouts(files: dict, records: list) -> list[dict[str, Any]]:
 
 
 _NAMES = re.compile(r"\b[A-Z]\w*")
-_ENTITY_HEADER = re.compile(r"^ \* record (\S+) \(.*?, (\d+|None) bytes", re.M)
-_ENTITY_FIELD = re.compile(r"\s*// ([A-Za-z0-9-]+): (.+), offset (\d+), (\d+) bytes(?:\s.*)?$")
-_PRIVATE = re.compile(r"\s*private .+ (\w+)(?: = .*)?;\s*$")
+# The generated lines are read by splitting and by anchored patterns: no two quantifiers overlap (ReDoS recheck).
+_COBOL_NAME = re.compile(r"\A// ([A-Za-z0-9-]+): ")
+_PLACE = re.compile(r"\A(\d+), (\d+) bytes(?!\S)")
+_IDENTIFIER = re.compile(r"\A\w+\Z")
 _JSTR = r'(null|"(?:[^"\\]|\\.)*")'
 _SCREEN_ROW = re.compile(
-    r"\s*new ScreenField\(" + _JSTR + r", (\d+), (\d+), (\d+)" + r", (true|false)" * 5
-    + ", " + _JSTR + ", " + _JSTR + r", (\d+), " + _JSTR + r"\)\)?[,;]?\s*$"
+    r"\Anew ScreenField\(" + _JSTR + r", (\d+), (\d+), (\d+)" + r", (true|false)" * 5
+    + ", " + _JSTR + ", " + _JSTR + r", (\d+), " + _JSTR + r"\)\)?[,;]?\Z"
 )  # fmt: skip
-_SCREEN_PUT = re.compile(r'\s*values\.put\(("(?:[^"\\]|\\.)*")(?: \+ "\." \+ \(i \+ 1\))?, (\w+)(?:\.get\(i\))?\);')
+_SCREEN_PUT = re.compile(r'\Avalues\.put\(("(?:[^"\\]|\\.)*")(?: \+ "\." \+ \(i \+ 1\))?, (\w+)(?:\.get\(i\))?\);')
 
 
 def _classes(project: Path, pattern: str, java: str) -> dict[str, str]:
@@ -248,13 +249,47 @@ def _classes(project: Path, pattern: str, java: str) -> dict[str, str]:
     }
 
 
+def _record_header(text: str) -> tuple[str, str] | None:
+    """The record name and byte count (or ``None``) of an entity's `` * record X (FILE, N bytes`` comment."""
+    for line in text.splitlines():
+        if line.startswith(" * record "):
+            name, _, rest = line[len(" * record ") :].partition(" (")
+            before, found, _ = rest.partition(" bytes")
+            size = before.rpartition(", ")[2]
+            if found and name and " " not in name and (size == "None" or size.isdecimal()):
+                return name, size
+    return None
+
+
+def _field_comment(line: str) -> dict[str, Any] | None:
+    """``// NAME: PIC, offset N, M bytes`` (text may follow), or None."""
+    line = line.strip()
+    name = _COBOL_NAME.match(line)
+    if name is None:
+        return None
+    pic, _, tail = line[name.end() :].rpartition(", offset ")
+    place = _PLACE.match(tail)
+    if not pic or place is None:
+        return None
+    return {"cobol": name[1], "pic": pic, "offset": int(place[1]), "bytes": int(place[2])}
+
+
+def _private_property(line: str) -> str | None:
+    """The field name of a ``private TYPE name [= value];`` line, or None."""
+    line = line.strip()
+    if not (line.startswith("private ") and line.endswith(";")):
+        return None
+    kind, _, name = line[len("private ") : -1].partition(" = ")[0].rpartition(" ")
+    return name if kind and _IDENTIFIER.match(name) else None
+
+
 def _entity_entry(cls: str, text: str) -> dict[str, Any]:
-    header = _ENTITY_HEADER.search(text)
+    header = _record_header(text)
     fields: list[dict[str, Any]] = []
     unread: list[str] = []
     pending: dict[str, Any] | None = None
     for line in text.splitlines():
-        m = _ENTITY_FIELD.match(line)
+        m = _field_comment(line)
         if m or (line.lstrip().startswith("//") and ", offset " in line):
             if pending is not None:
                 unread.append(f"{pending['cobol']}: no property follows its comment")
@@ -262,16 +297,16 @@ def _entity_entry(cls: str, text: str) -> dict[str, Any]:
             if m is None:
                 unread.append(line.strip())
                 continue
-            pending = {"cobol": m[1], "pic": m[2], "offset": int(m[3]), "bytes": int(m[4])}
-        elif pending is not None and (p := _PRIVATE.match(line)):
-            fields.append({**pending, "property": p[1]})
+            pending = m
+        elif pending is not None and (p := _private_property(line)):
+            fields.append({**pending, "property": p})
             pending = None
     if pending is not None:
         unread.append(f"{pending['cobol']}: no property follows its comment")
     entry: dict[str, Any] = {
         "entity": cls,
-        "record": header[1] if header else None,
-        "record_bytes": int(header[2]) if header and header[2] != "None" else None,
+        "record": header[0] if header else None,
+        "record_bytes": int(header[1]) if header and header[1] != "None" else None,
         "fields": fields,
     }
     if unread:
@@ -296,11 +331,11 @@ def _screen_entry(cls: str, text: str) -> dict[str, Any]:
     unread: list[str] = []
     literals = 0
     for line in text.splitlines():
-        if put := _SCREEN_PUT.match(line):
+        if put := _SCREEN_PUT.match(line.lstrip()):
             properties[json.loads(put[1])] = put[2]
         if "new ScreenField(" not in line:
             continue
-        m = _SCREEN_ROW.match(line)
+        m = _SCREEN_ROW.match(line.strip())
         if m is None:
             unread.append(line.strip())
             continue

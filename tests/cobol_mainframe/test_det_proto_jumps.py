@@ -217,6 +217,47 @@ def test_handle_aid_to_a_missing_paragraph_is_refused(tmp_path: Path) -> None:
     assert P.handle_exits(proc, P.perform_ranges(proc), records) is None
 
 
+ABEND_PERFORM = """       MAIN-PARA.
+           EXEC CICS HANDLE ABEND LABEL(ABEND-PARA) NOHANDLE END-EXEC
+           PERFORM WORK-PARA
+           EXEC CICS RETURN END-EXEC.
+       WORK-PARA.
+           ADD 1 TO WS-X.
+       ABEND-PARA.
+           PERFORM RETURN-PARA.
+       ABEND-EXIT.
+           EXIT.
+       RETURN-PARA.
+           EXEC CICS RETURN END-EXEC.
+"""
+
+
+def test_handle_label_that_performs_a_paragraph_ending_the_task(tmp_path: Path) -> None:
+    """A label whose path is an unconditional PERFORM of a paragraph that RETURNs ends the task there."""
+    proc, records = _parsed(tmp_path, _cobol(WS, ABEND_PERFORM))
+    a = [p.name for p in proc.paragraphs].index("ABEND-PARA")
+    assert P.handle_exits(proc, P.perform_ranges(proc), records) == {a: a}
+    assert P.structurable(proc, records) is True
+
+
+def test_handle_label_performing_a_paragraph_that_does_not_end_falls_through(tmp_path: Path) -> None:
+    """The PERFORM is no end: the path runs on to the next paragraph that does (RETURN-PARA), not to ABEND-PARA."""
+    src = ABEND_PERFORM.replace("PERFORM RETURN-PARA.", "PERFORM WORK-PARA.")
+    proc, records = _parsed(tmp_path, _cobol(WS, src))
+    names = [p.name for p in proc.paragraphs]
+    got = P.handle_exits(proc, P.perform_ranges(proc), records)
+    assert got == {names.index("ABEND-PARA"): names.index("RETURN-PARA")}
+
+
+def test_handle_label_performing_an_ending_paragraph_in_a_loop_falls_through(tmp_path: Path) -> None:
+    """`PERFORM RETURN-PARA 2 TIMES` is not taken as the end by the PERFORM rule (only a plain PERFORM is)."""
+    src = ABEND_PERFORM.replace("PERFORM RETURN-PARA.", "PERFORM RETURN-PARA 2 TIMES.")
+    proc, records = _parsed(tmp_path, _cobol(WS, src))
+    names = [p.name for p in proc.paragraphs]
+    got = P.handle_exits(proc, P.perform_ranges(proc), records)
+    assert got == {names.index("ABEND-PARA"): names.index("RETURN-PARA")}
+
+
 ENDING = """       MAIN-PARA.
            PERFORM WORK-PARA
            IF WS-X = 0

@@ -512,3 +512,138 @@ def test_baseline_cobol_outputs_equals_what_run_cobol_returned(monkeypatch, tmp_
         assert (work / "run.sh").read_bytes() == script
         monkeypatch.undo()
         monkeypatch.setattr(eq, "run_cobol_step", fake_step)
+
+
+def test_needs_annotation_processing_detects_lombok(tmp_path: Path):
+    import mutation as mu
+
+    det_file = tmp_path / "DetService.java"
+    det_file.write_text("package com.gitgalaxy.modernized.service;\npublic class DetService {}\n", encoding="utf-8")
+    lombok_file = tmp_path / "HandService.java"
+    lombok_file.write_text("import lombok.extern.slf4j.Slf4j;\n@Slf4j\npublic class HandService {}\n", encoding="utf-8")
+    assert mu._needs_annotation_processing([det_file]) is False
+    assert mu._needs_annotation_processing([det_file, lombok_file]) is True
+
+
+def test_coverage_map_skips_unreached_and_routes_runs_and_scenarios(tmp_path: Path, monkeypatch):
+    import mutation as mu
+
+    task_cov = tmp_path / "task.json"
+    task_cov.write_text(json.dumps({
+        "instrumented": {"UpdcustService.java": [10, 20, 30, 40]},
+        "hit": {"UpdcustService.java": [10, 20]},
+        "scenarios": {
+            "sc1": {"UpdcustService.java": [10]},
+            "sc2": {"UpdcustService.java": [10, 20]},
+        },
+    }), encoding="utf-8")
+    facade_cov = tmp_path / "facade.json"
+    facade_cov.write_text(json.dumps({
+        "instrumented": {"UpdcustService.java": [10, 20, 30, 40]},
+        "hit": {"UpdcustService.java": [30]},
+        "scenarios": {},
+    }), encoding="utf-8")
+    cm = mu.CoverageMap.from_reports({"task": task_cov, "facade": facade_cov})
+    assert cm is not None
+
+    def mut(line: int) -> mu.Mutant:
+        return mu.Mutant(id=f"m{line}", file="service/UpdcustService.java", line=line, op="CON", before="0", after="1")
+
+    # Line 40 is instrumented and never hit in task or facade -> guaranteed unreached
+    assert cm.is_unreached(mut(40)) is True
+    # Line 5 is NOT instrumented (e.g. static final constant or field decl) -> never skipped
+    assert cm.is_unreached(mut(5)) is False
+    assert cm.run_reached("task", mut(5)) is True
+    assert cm.active_scenarios(mut(5)) is None
+    # Line 30 hit only in facade -> not unreached, skipped in task, run in facade
+    assert cm.is_unreached(mut(30)) is False
+    assert cm.run_reached("task", mut(30)) is False
+    assert cm.run_reached("facade", mut(30)) is True
+    # Line 20 hit only in sc2 -> active_scenarios == ["sc2"]
+    assert cm.active_scenarios(mut(20)) == ["sc2"]
+    assert cm.active_scenarios(mut(10)) == ["sc1", "sc2"]
+    # Opt-out env disables all skipping/routing
+    monkeypatch.setenv("GITGALAXY_MUTATION_NO_COV", "1")
+    assert cm.is_unreached(mut(40)) is False
+    assert cm.run_reached("task", mut(30)) is True
+    assert cm.active_scenarios(mut(20)) is None
+
+
+def test_line_cov_instruments_service_and_records_hit_vs_unhit_lines(tmp_path: Path):
+    import shutil
+
+    import equivalence_java as ej
+    import mutation as mu
+
+    m2 = Path.home() / ".m2" / "repository" / "org" / "springframework" / "spring-core"
+    spring_jars = sorted(m2.rglob("spring-core-*.jar")) if m2.is_dir() else []
+    spring_jars = [j for j in spring_jars if not j.name.endswith(("-sources.jar", "-javadoc.jar"))]
+    if not spring_jars:
+        pytest.skip("spring-core jar not in local Maven repo")
+    spring_jar = spring_jars[-1]
+    env = mu._java_env()
+    java_home = env.get("JAVA_HOME", "")
+    javac = str(Path(java_home) / "bin" / "javac") if java_home else (shutil.which("javac") or "")
+    java = str(Path(java_home) / "bin" / "java") if java_home else (shutil.which("java") or "")
+    if not javac or not java or not Path(javac).is_file():
+        pytest.skip("JDK javac/java not available")
+
+    runner_dir = tmp_path / "runner"
+    runner_dir.mkdir()
+    (runner_dir / "EquivalenceLineCov.java").write_text(ej.LINE_COV_SRC, encoding="utf-8")
+    (runner_dir / "Driver.java").write_text(
+        "import java.net.*; import java.nio.file.*;\n"
+        "public class Driver {\n"
+        "  public static void main(String[] args) throws Exception {\n"
+        "    EquivalenceLineCov.resetAll();\n"
+        "    URL[] urls = new URL[] { Path.of(args[0]).toUri().toURL() };\n"
+        "    try (URLClassLoader cl = EquivalenceLineCov.newClassLoader(urls, Driver.class.getClassLoader())) {\n"
+        "      Class<?> svc = Class.forName(\"com.gitgalaxy.modernized.service.DemoSvc\", true, cl);\n"
+        "      Object inst = svc.getDeclaredConstructor().newInstance();\n"
+        "      EquivalenceLineCov.markScenario(\"sc_pos\");\n"
+        "      svc.getMethod(\"calc\", int.class).invoke(inst, 5);\n"
+        "      EquivalenceLineCov.markScenario(null);\n"
+        "    }\n"
+        "    EquivalenceLineCov.writeReport(args[1]);\n"
+        "  }\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    cp_runner = f"{spring_jar}{os.pathsep}{runner_dir}"
+    subprocess.run([javac, "-encoding", "UTF-8", "-g", "-cp", str(spring_jar), "-d", str(runner_dir),
+                    str(runner_dir / "EquivalenceLineCov.java"), str(runner_dir / "Driver.java")],
+                   env=env, check=True)
+
+    svc_src = tmp_path / "svc_src" / "com" / "gitgalaxy" / "modernized" / "service"
+    svc_src.mkdir(parents=True)
+    (svc_src / "DemoSvc.java").write_text(
+        "package com.gitgalaxy.modernized.service;\n"  # line 1
+        "public class DemoSvc {\n"                     # line 2
+        "  public static final int CONST = 42;\n"      # line 3 (not instrumented)
+        "  public int calc(int x) {\n"                 # line 4
+        "    if (x > 0) {\n"                           # line 5 (hit)
+        "      return x + 1;\n"                        # line 6 (hit)
+        "    }\n"                                      # line 7
+        "    return x - 1;\n"                          # line 8 (unhit!)
+        "  }\n"                                        # line 9
+        "}\n",
+        encoding="utf-8",
+    )
+    svc_classes = tmp_path / "svc_classes"
+    svc_classes.mkdir()
+    subprocess.run([javac, "-encoding", "UTF-8", "-g", "-d", str(svc_classes), str(svc_src / "DemoSvc.java")],
+                   env=env, check=True)
+
+    report_path = tmp_path / "cov.json"
+    subprocess.run([java, "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", cp_runner,
+                    "Driver", str(svc_classes), str(report_path)], env=env, check=True)
+    data = json.loads(report_path.read_text(encoding="utf-8"))
+    assert 5 in data["instrumented"]["DemoSvc.java"]
+    assert 6 in data["instrumented"]["DemoSvc.java"]
+    assert 8 in data["instrumented"]["DemoSvc.java"]
+    assert 3 not in data["instrumented"]["DemoSvc.java"]
+    assert 5 in data["hit"]["DemoSvc.java"]
+    assert 6 in data["hit"]["DemoSvc.java"]
+    assert 8 not in data["hit"]["DemoSvc.java"]
+    assert 6 in data["scenarios"]["sc_pos"]["DemoSvc.java"]
+    assert 8 not in data["scenarios"]["sc_pos"]["DemoSvc.java"]

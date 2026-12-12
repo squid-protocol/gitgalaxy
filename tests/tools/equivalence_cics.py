@@ -4099,9 +4099,64 @@ class EquivalenceRunTest {{
         return hooked || plan.isEmpty();
     }}
 
+    static final java.lang.reflect.Method COV_MARK_SCENARIO = resolveCovMark();
+    private static java.lang.reflect.Method resolveCovMark() {{
+        try {{
+            return Class.forName("EquivalenceLineCov").getMethod("markScenario", String.class);
+        }} catch (Throwable ignored) {{
+            return null;
+        }}
+    }}
+
+    private static boolean scenarioDiffersFromBaseline(Path out, Path baselineOut, String scName, boolean facades) throws IOException {{
+        String[] exts = facades
+                ? new String[] {{".json", ".sysout", ".faults", ".x6", ".hole", ".entries.json", ".refused"}}
+                : new String[] {{".json", ".sysout", ".faults", ".x6", ".hole"}};
+        for (String ext : exts) {{
+            Path a = out.resolve(scName + ext);
+            Path b = baselineOut.resolve(scName + ext);
+            boolean ea = Files.exists(a), eb = Files.exists(b);
+            if (ea != eb) return true;
+            if (ea && !java.util.Arrays.equals(Files.readAllBytes(a), Files.readAllBytes(b))) return true;
+        }}
+        String prefix = scName + ".";
+        try (var stream = Files.list(out)) {{
+            for (Path a : stream.toList()) {{
+                String fn = a.getFileName().toString();
+                if (!fn.startsWith(prefix) || !fn.endsWith(".out")) continue;
+                Path b = baselineOut.resolve(fn);
+                if (!Files.exists(b) || !java.util.Arrays.equals(Files.readAllBytes(a), Files.readAllBytes(b))) {{
+                    return true;
+                }}
+            }}
+        }}
+        return false;
+    }}
+
     @Test
     void run() throws IOException {{
+        String onlyProp = System.getProperty("equivalence.scenarios.only", "");
+        java.util.Set<String> onlySet = onlyProp.isEmpty() ? null : new java.util.HashSet<>(java.util.Arrays.asList(onlyProp.split(",")));
+        String orderProp = System.getProperty("equivalence.scenarios.order", "");
+        String baseOutProp = System.getProperty("equivalence.baseline.out", "");
+        Path baselineOut = baseOutProp.isEmpty() ? null : Path.of(baseOutProp);
+        List<JsonNode> scList = new ArrayList<>();
         for (JsonNode sc : json.readTree(in.resolve("scenarios.json").toFile())) {{
+            if (onlySet == null || onlySet.contains(sc.get("name").asText())) {{
+                scList.add(sc);
+            }}
+        }}
+        if (!orderProp.isEmpty() && scList.size() > 1) {{
+            Map<String, Integer> rank = new java.util.HashMap<>();
+            String[] ord = orderProp.split(",");
+            for (int i = 0; i < ord.length; i++) rank.put(ord[i], i);
+            scList.sort(java.util.Comparator.comparingInt(n -> rank.getOrDefault(n.get("name").asText(), Integer.MAX_VALUE)));
+        }}
+        for (JsonNode sc : scList) {{
+            String scName = sc.get("name").asText();
+            if (COV_MARK_SCENARIO != null) {{
+                try {{ COV_MARK_SCENARIO.invoke(null, scName); }} catch (Throwable ignored) {{}}
+            }}
             // the fired-fault log is appended to: a --reuse copy of the baseline's out dir would log every fault twice
             Files.deleteIfExists(out.resolve(sc.get("name").asText() + ".faults"));
             // each task starts from the files as loaded, and what it leaves is compared (file updates)
@@ -4365,6 +4420,13 @@ class EquivalenceRunTest {{
                     Files.writeString(out.resolve(sc.get("name").asText() + ".refused"), region.refused);
                 }}
             }}
+            if (baselineOut != null && scenarioDiffersFromBaseline(out, baselineOut, scName, facades)) {{
+                Files.writeString(out.resolve("_stopped_at"), scName);
+                break;
+            }}
+        }}
+        if (COV_MARK_SCENARIO != null) {{
+            try {{ COV_MARK_SCENARIO.invoke(null, (Object) null); }} catch (Throwable ignored) {{}}
         }}
     }}
 

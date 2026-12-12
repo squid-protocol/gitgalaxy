@@ -736,7 +736,9 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"<-chan\b|\.On\(|\.Subscribe\("),
+        # #10699: a `<-chan T` is a receive-only channel TYPE (parameter / return type), not a registration.
+        # Registrations: `.On(`, `.Subscribe(`, `.SubscribeAsync(`, `signal.Notify(`, `http.HandleFunc(`.
+        "listeners": re.compile(r"\.On\(|\.Subscribe(?:Async)?\(|\bsignal\.Notify\(|\bhttp\.HandleFunc\("),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\bt\.Skip(?:f|Now)?\(|mock\.|gomock\."),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Go Specifics) ---

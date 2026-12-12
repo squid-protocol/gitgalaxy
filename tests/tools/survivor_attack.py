@@ -68,6 +68,7 @@ HINTS = (
 )  # fmt: skip
 _METHOD = re.compile(r"(?m)^    (?:public|private|protected)[^;{=\n]*?\b(\w+)\(")
 _CALL = re.compile(r"(?:\b(\w+)\.)?\b(\w+)\s*\(")  # (receiver, name)
+_METHOD_REF = re.compile(r"\bthis::(\w+)")
 _CONSTANT = re.compile(r"\bstatic final [\w<>\[\], ]+\s+(\w+)\s*=")
 
 
@@ -107,7 +108,11 @@ def live_methods(text: str) -> set[str]:
     lines = text.splitlines()
     body = {n: "\n".join("\n".join(lines[a - 1 : b]) for a, b in ss) for n, ss in spans.items()}
     public = {m.group(1) for m in _METHOD.finditer(text) if m.group(0).lstrip().startswith("public")}
-    live = {n for n in spans if n in ENTRY_POINTS or n in public}
+    # an override and a `this::name` reference are called by the runtime, never by name in the port (#9630)
+    called_back = {
+        m.group(1) for m in _METHOD.finditer(text) if text[: m.start()].rstrip().endswith("@Override")
+    } | set(_METHOD_REF.findall(text))
+    live = {n for n in spans if n in ENTRY_POINTS or n in public or n in called_back}
     todo = list(live)
     while todo:
         for receiver, name in _CALL.findall(body.get(todo.pop(), "")):
@@ -138,6 +143,7 @@ def port_fact(text: str, mutant: dict[str, Any]) -> dict[str, str] | None:
         dead_after_throw,
         flow_plumbing,
         perform_plumbing,
+        paragraph_count_unread,
         annotation_text,
         inert_image,
         cobol_store_dominated,
@@ -494,28 +500,37 @@ def _paragraph_kind(lines: list[str], a: int, b: int) -> str | None:
     return "falls"
 
 
+def _no_labels(text: str) -> bool:
+    """No HANDLE CONDITION / HANDLE ABEND label can exist: `handlers` is never put into, there is no `handleAbend`,
+    and `to` (condition()'s answer) is read only by the guard that then never holds. False on any doubt."""
+    lines = text.splitlines()
+    if "handleAbend" in text:
+        return False
+    for ln in lines:
+        rest = re.sub(
+            r"\bhandlers\.(?:get|clear|remove)\(|Map<[^>]*>\s+handlers\s*=|\bresolveCondition\(handlers,", "", ln
+        )
+        if _word("handlers", rest):
+            return False
+        if re.search(r"\bint to = ", ln) and "condition(" not in ln:
+            return False
+        if (
+            _word("to", _LITERAL.sub('""', ln))  # a `to` inside a string literal is text, not a read
+            and not ln.lstrip().startswith(("*", "/*", "//"))
+            and not (_GUARD.match(ln) or re.search(r"\bint to = ", ln))
+        ):
+            return False  # `to` is read only by the dead jump
+    return True
+
+
 def _no_label_flow(text: str, spans: dict[str, list[tuple[int, int]]]) -> dict[str, Any] | None:
     """The facts every mutant of `flow_plumbing` needs, or None on any doubt: no HANDLE CONDITION / HANDLE ABEND label
     can exist (`handlers` never put into, no `handleAbend`), so `condition()` returns -1 or throws and `to >= 0` never
     holds; and every `perform(a, b)` starts at a paragraph that throws or has a == b, so `run(i)` never returns to
     `perform()` with `i != thru`, and the loop's tail (`for d`, `next >= 4`, `PerformExit`) is never entered."""
     lines = text.splitlines()
-    if "handleAbend" in text:
+    if not _no_labels(text):
         return None
-    for ln in lines:
-        rest = re.sub(
-            r"\bhandlers\.(?:get|clear|remove)\(|Map<[^>]*>\s+handlers\s*=|\bresolveCondition\(handlers,", "", ln
-        )
-        if _word("handlers", rest):
-            return None
-        if re.search(r"\bint to = ", ln) and "condition(" not in ln:
-            return None
-        if (
-            _word("to", _LITERAL.sub('""', ln))  # a `to` inside a string literal is text, not a read
-            and not ln.lstrip().startswith(("*", "/*", "//"))
-            and not (_GUARD.match(ln) or re.search(r"\bint to = ", ln))
-        ):
-            return None  # `to` is read only by the dead jump
     paras = {n: ss[0] for n, ss in spans.items() if re.fullmatch(r"p\d+", n) and len(ss) == 1}
     kinds = {int(n[1:]): _paragraph_kind(lines, *ab) for n, ab in paras.items()}
     if not kinds or None in kinds.values():
@@ -693,6 +708,77 @@ def perform_plumbing(
     if _DEFAULT_THROW.match(before) and not _perform_bound(text, spans):
         return None
     return {"result": "flow-plumbing", "fact": kind}
+
+
+_COUNT = re.compile(r"^\s*protected int paragraphCount\(\) \{ return (\d+); \}\s*$")
+_ANY_RETURN = re.compile(r"\breturn\b[^;]*;")
+_PLAIN_RETURN = re.compile(r"^return (\d+);$")
+_GOTO_RETURN = re.compile(r"^return GOTO \| (?:(\d+)|to|paragraph\(\w+\));$")
+_EXIT_ABOVE = re.compile(r"^        if \(true\) (?:throw new Goback\(\)|return GOTO \| (?:\d+|paragraph\(\w+\)));$")
+
+
+def paragraph_count_unread(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """`paragraphCount()` raised above the paragraph count n. Its one reader is the runtime's
+    `if (next >= paragraphCount()) throw new Goback();` (DetProgram.perform), so only `next == n` could tell. A GO TO
+    target is always below n, so that takes a paragraph ending with a live `return n;`, with no PERFORM ending there.
+    Settled when (A) every `return n;` is dead, or (B) flow is only sequential (no GO TO, no label) and every
+    PERFORM has from <= thru, so the last paragraph is reached only as a PERFORM's thru. None on any doubt."""
+    before = _COUNT.match(mutant.get("before") or "")
+    after = _COUNT.match(mutant.get("after") or "")
+    if not before or not after or int(after.group(1)) <= int(before.group(1)):
+        return None
+    n = int(before.group(1))
+    lines = text.splitlines()
+    if len(re.findall(r"\bparagraphCount\b", text)) != 1 or re.search(r"\bvoid perform\(", text):
+        return None  # another reader, or a dispatcher of its own
+    cases = [m for m in map(_CASE.match, lines) if m]
+    if sorted((int(m.group(1)), int(m.group(2))) for m in cases) != [(i, i) for i in range(n)]:
+        return None
+    paras = {n_: ss for n_, ss in spans.items() if re.fullmatch(r"p\d+", n_)}
+    if set(paras) != {f"p{i}" for i in range(n)} or any(len(ss) != 1 for ss in paras.values()):
+        return None
+    if any(int(k) >= n for k in re.findall(r'java\.util\.Map\.entry\("[^"]*", (\d+)\)', text)):
+        return None
+    live_end = False  # a `return n;` some path reaches
+    sequential = True
+    for name, ((a, b),) in paras.items():
+        i = int(name[1:])
+        if any("catch (Goback" in x for x in lines[a - 1 : b]):
+            return None
+        for k in range(a, b):
+            code = _LITERAL.sub('""', lines[k]).split("//")[0]
+            if code.lstrip().startswith(("*", "/*")):
+                continue
+            for stmt in _ANY_RETURN.findall(code):
+                plain, goto = _PLAIN_RETURN.match(stmt), _GOTO_RETURN.match(stmt)
+                if goto:
+                    if goto.group(1) is not None and int(goto.group(1)) >= n:
+                        return None
+                    sequential = sequential and bool(_GUARD.match(code))
+                    continue
+                if not plain or int(plain.group(1)) > n:
+                    return None
+                dead = k == b - 2 and (
+                    bool(_EXIT_ABOVE.match(lines[k - 1])) or _paragraph_kind(lines, a, b) == "throws"
+                )
+                if not dead:
+                    live_end = live_end or int(plain.group(1)) == n
+                    sequential = sequential and int(plain.group(1)) == i + 1
+    if not live_end:
+        why = f"no paragraph can end with `return {n};`, and every GO TO target is below {n}"
+    else:
+        calls = [ln for ln in lines if re.search(r"\bperform\(", ln)]
+        ranges = [(int(m.group(1)), int(m.group(2))) for ln in calls for m in _PERFORM_CALL.finditer(ln)]
+        literal = all(len(_PERFORM_CALL.findall(ln)) == len(re.findall(r"\bperform\(", ln)) for ln in calls)
+        if not (sequential and literal and _no_labels(text) and all(a <= b < n for a, b in ranges)):
+            return None
+        why = (
+            f"flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph "
+            f"{n - 1} is reached only as a PERFORM's thru, which returns before the count is read"
+        )
+    return {"result": "flow-plumbing", "fact": f"`next == {n}` never reaches `next >= paragraphCount()`: {why}"}
 
 
 def annotation_text(

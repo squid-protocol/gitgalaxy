@@ -168,6 +168,9 @@ def _scenario_difference(o: dict[str, Any], where: str) -> dict[str, Any] | None
     moved = o.get("caller_bytes")
     if moved:
         return _part(f"{where}, caller's COMMAREA", "(bytes)", moved.get("cobol"), moved.get("java"))
+    kept = o.get("caller_object")  # #9630: the DTO a plain_entry caller passed, field by field
+    if kept:
+        return _field_line(kept, f"{where}, caller's request object")
     if o.get("equal") != o.get("records"):
         return _part(where, "(events)", f"{o.get('records')} events", f"{o.get('equal')} equal")
     return None

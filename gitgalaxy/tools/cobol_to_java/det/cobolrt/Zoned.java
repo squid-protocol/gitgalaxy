@@ -88,6 +88,17 @@ final class Zoned {
     }
 
     private static Raw get(Field f, Charset cs, boolean compare) {
+        Raw r = read(f, cs, compare);
+        if (r.dirty) RuleTelemetry.hit("RT-NUM-NONDIGIT-GET-SIGN");
+        return r;
+    }
+
+    /** Whether a digit position holds a non-digit, without recording a rule: telemetry's look at a byte copy. */
+    static boolean isDirty(Field f, Charset cs) {
+        return read(f, cs, false).dirty;
+    }
+
+    private static Raw read(Field f, Charset cs, boolean compare) {
         byte[] d = f.st.bytes;
         int n = f.digits;
         int s = start(f);
@@ -106,7 +117,6 @@ final class Zoned {
             if (c < '0' || c > '9') dirty = true;
         }
         if (f.signSeparate) neg = Codec.ch(d[sepAt(f)], cs) == '-';
-        if (dirty) RuleTelemetry.hit("RT-NUM-NONDIGIT-GET-SIGN");
         return new Raw(ch, neg, dirty);
     }
 

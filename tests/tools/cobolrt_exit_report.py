@@ -56,6 +56,10 @@ QUIRK_SIMPLIFICATIONS: dict[str, dict[str, str]] = {
         "simplification": "Replace Cobol.divide NaN propagation with standard Java BigDecimal.divide + explicit zero check.",
         "guard": "Add a unit test confirming divisors are non-zero (or handled by ON SIZE ERROR).",
     },
+    "RT-CBL-DIVIDE-INTERMEDIATE": {
+        "simplification": "Replace Cobol.divide with BigDecimal.divide at the scale and rounding the receiver needs.",
+        "guard": "Assert quotients match cob_decimal_div's intermediate scale (38+ places, truncated) after the store.",
+    },
     "RT-CBL-OSVS-INTERMEDIATE-ALIGN": {
         "simplification": "Drop Cobol.align intermediate truncation and use standard BigDecimal expression evaluation.",
         "guard": "Verify intermediate scales do not rely on OS/VS alignment truncation.",
@@ -66,6 +70,14 @@ QUIRK_SIMPLIFICATIONS: dict[str, dict[str, str]] = {
     },
 }
 
+# #10821: rules the runtime counts that no call pattern may be kept by, each with why. Every other rule ID the Java
+# passes to RuleTelemetry.hit must govern a pattern (the type-aware exit tests hold this).
+TELEMETRY_ONLY: dict[str, str] = {
+    "RT-NUM-PACKED-SIGN": "how COMP-3 storage is encoded: fires on ordinary packed access, not on a data quirk",
+    "RT-NUM-BINARY-BYTE-ORDER": "how binary storage is encoded: fires on ordinary binary access, not on a data quirk",
+    "RT-CBL-MOVE-SAME-ZONED-SHAPE": "a byte copy; its dirty-sender case also records RT-CBL-MOVE-NONDIGIT",
+}
+
 _METHOD_DECL_RE = re.compile(
     r"^\s*(?:public|private|protected)\s+(?:static\s+)?(?:final\s+)?[\w<>\[\], ?]+\s+([A-Za-z_]\w*)\s*\("
 )
@@ -74,7 +86,11 @@ _CALL_PATTERNS: list[dict[str, Any]] = [
     {
         "category": "divide",
         "pattern": re.compile(r"\bCobol\.divide\s*\("),
-        "governing_rules": ("RT-CBL-ZERO-DIVISOR-NAN", "RT-CBL-OSVS-INTERMEDIATE-ALIGN"),
+        "governing_rules": (
+            "RT-CBL-ZERO-DIVISOR-NAN",
+            "RT-CBL-DIVIDE-INTERMEDIATE",
+            "RT-CBL-OSVS-INTERMEDIATE-ALIGN",
+        ),
         "replacement": "Plain Java BigDecimal.divide(...) with an explicit zero-divisor check.",
         "test_to_keep": 'assertNotEquals(0, divisor.signum(), "divisor must be non-zero");',
     },
@@ -102,7 +118,12 @@ _CALL_PATTERNS: list[dict[str, Any]] = [
     {
         "category": "compare",
         "pattern": re.compile(r"\bCobol\.compare\s*\("),
-        "governing_rules": ("RT-CBL-COMPARE-FIGURATIVE", "RT-NUM-NONDIGIT-COMPARE"),
+        "governing_rules": (
+            "RT-CBL-COMPARE-FIGURATIVE",
+            "RT-NUM-NONDIGIT-COMPARE",
+            "RT-NUM-NONDIGIT-ARITHMETIC",
+            "RT-NUM-NONDIGIT-GET-SIGN",
+        ),
         "replacement": "Plain Java String.equals(...) / String.compareTo(...) or Long.compare / BigDecimal.compareTo.",
         "test_to_keep": "Assert compared values contain no LOW-VALUES/HIGH-VALUES or non-digit numeric bytes.",
     },
@@ -112,6 +133,7 @@ _CALL_PATTERNS: list[dict[str, Any]] = [
         "governing_rules": (
             "RT-CBL-MOVE-NONDIGIT",
             "RT-CBL-MOVE-NONDIGIT-TO-BINARY",
+            "RT-NUM-NONDIGIT-GET-SIGN",
             "RT-NUM-TRUNC-BINARY",
             "RT-NUM-ZONED-OVERPUNCH",
         ),
@@ -201,6 +223,7 @@ def applicable_rules(site: dict[str, Any], kinds: dict[str, str]) -> tuple[list[
             "RT-NUM-ZONED-OVERPUNCH": zoned_src or dst in ("zoned", "unknown"),
             "RT-NUM-TRUNC-BINARY": dst in _NUMERIC or dst == "unknown",
             "RT-CBL-MOVE-NONDIGIT": zoned_src,
+            "RT-NUM-NONDIGIT-GET-SIGN": zoned_src,
             "RT-CBL-MOVE-NONDIGIT-TO-BINARY": zoned_src and (dst == "binary" or dst == "unknown"),
         }
         why = f"MOVE {src} -> {dst}"
@@ -471,6 +494,51 @@ def build_report(
     return report
 
 
+def sweep_totals(work: Path, catalogue: dict[str, Any] | None = None) -> dict[str, Any]:
+    """#10821: the call-site verdicts summed over a `proof_sweep.py --det-only` work directory run with
+    GITGALAXY_TELEMETRY_SITES=1, judged by the program's hits and by each call's own, in total and per estate (the
+    case name's first part). Each case counts its own program's service, not the programs it calls, so a shared callee
+    is not counted once per case. Only proven cases count; the rest, and any without telemetry or service, are named."""
+    cat = catalogue if catalogue is not None else load_catalogue()
+    if (work / "det" / "summary.json").is_file():
+        work = work / "det"  # proof_sweep.py's --work: the det leg has its own directory
+    keys = ("total_sites", "safe_sites", "keep_sites", "unobserved_sites")
+    out: dict[str, Any] = {
+        "cases": 0,
+        "not_proven": [],
+        "no_telemetry": [],
+        "no_service": [],
+        "program": {},
+        "site": {},
+        "estates": {},
+    }
+    for row in json.loads((work / "summary.json").read_text(encoding="utf-8")):
+        case = row["case"]
+        if not row.get("proved"):
+            out["not_proven"].append(case)
+            continue
+        report = work / case / "proof" / "report.json"
+        sites = work / case / "proof" / "runtime_rule_sites.json"
+        if not (report.is_file() and sites.is_file()):
+            out["no_telemetry"].append(case)  # never read as "no quirk fired"
+            continue
+        name = f"{row['program'].replace('-', '')}service".lower()
+        source = next((s for s in (work / case / "port").rglob("*Service.java") if s.stem.lower() == name), None)
+        if source is None:
+            out["no_service"].append(case)
+            continue
+        counts = json.loads(report.read_text(encoding="utf-8")).get("runtime_rules", {}).get("counts", {})
+        site_counts = json.loads(sites.read_text(encoding="utf-8"))
+        out["cases"] += 1
+        estate = out["estates"].setdefault(case.split("-")[0], {"program": {}, "site": {}})
+        for granularity, at in (("program", None), ("site", site_counts)):
+            program = build_report(counts, cat, source_path=source, site_counts=at)["program"]
+            for total in (out[granularity], estate[granularity]):
+                for key in keys:
+                    total[key] = total.get(key, 0) + program.get(key, 0)
+    return out
+
+
 def render_markdown(report: dict[str, Any]) -> str:
     ev = report["evidence"]
     ex = report["exit_route"]
@@ -574,7 +642,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="Generate #4713 evidence and #4716 exit-route report from RuleTelemetry JSON"
     )
-    ap.add_argument("telemetry_json", type=Path, help="Path to JSON file produced by RuleTelemetry.toJson()")
+    ap.add_argument("telemetry_json", type=Path, nargs="?", help="Path to JSON file produced by RuleTelemetry.toJson()")
+    ap.add_argument(
+        "--sweep",
+        type=Path,
+        default=None,
+        help="#10821: a det proof sweep's --work directory (run with GITGALAXY_TELEMETRY_SITES=1): print the totals",
+    )
     ap.add_argument(
         "--source",
         type=Path,
@@ -591,6 +665,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--format", choices=("json", "md"), default="md")
     ap.add_argument("--output", type=Path, default=None, help="Optional output file path (defaults to stdout)")
     args = ap.parse_args(argv)
+    if args.sweep is not None:
+        print(json.dumps(sweep_totals(args.sweep), indent=2))
+        return 0
+    if args.telemetry_json is None:
+        ap.error("give a telemetry JSON file, or --sweep DIR")
     counts = json.loads(args.telemetry_json.read_text(encoding="utf-8"))
     site_counts = json.loads(args.sites.read_text(encoding="utf-8")) if args.sites is not None else None
     report = build_report(counts, program=args.program, source_path=args.source, site_counts=site_counts)

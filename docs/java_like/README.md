@@ -144,3 +144,4 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 
 Not yet in it (remaining slices of #10921): byte-exact quirks with their COBOL line, owner rulings, SQL host-variable
 widths.
+- The archetype mix in `tests/tools/java_likeness_score.py` reads an interface-only file (a companion Port) as "Interface Declarations Files" and reports the count as `interface_remapped`; the engine labels such a file "State Mutators" (#10916).

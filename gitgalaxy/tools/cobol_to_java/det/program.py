@@ -528,11 +528,12 @@ def _ends(stmts: list, terminal: set[str], consts: dict[str, str] | None = None,
     return False
 
 
-_HANDLE_LABELS = re.compile(r"(?is)^\s*EXEC\s+CICS\s+HANDLE\s+(ABEND|CONDITION)\b(.*?)(END-EXEC|$)")
+_HANDLE_LABELS = re.compile(r"(?is)^\s*EXEC\s+CICS\s+HANDLE\s+(ABEND|CONDITION|AID)\b(.*?)(END-EXEC|$)")
+_PUSH_POP = re.compile(r"(?is)^\s*EXEC\s+CICS\s+(PUSH|POP)\s+HANDLE\b")
 
 
 def handle_exits(proc: S.Procedure, ranges: list[tuple[int, int]], records: list) -> dict[int, int] | None:
-    """jumps (the structured default): the HANDLE ABEND / CONDITION labels, each with the last paragraph its fall-through runs before
+    """jumps (the structured default): the HANDLE ABEND / CONDITION / AID labels (PUSH / POP HANDLE carry none), each with the last paragraph its fall-through runs before
     the task surely ends -- None when a label's path might instead reach the end of a PERFORM (control would go back
     into the PERFORMer, which a jump to the top cannot model) or the program has another HANDLE."""
     index = {p.name: i for i, p in enumerate(proc.paragraphs)}
@@ -544,9 +545,11 @@ def handle_exits(proc: S.Procedure, ranges: list[tuple[int, int]], records: list
         for s in S.walk(p.body):
             if s.kind != "EXEC" or not re.search(r"(?is)\bHANDLE\b", s.text):
                 continue
+            if _PUSH_POP.match(s.text):
+                continue  # no label: the saved state is the program's own (pushed / aids)
             m = _HANDLE_LABELS.match(s.text)
             if not m:
-                return None  # HANDLE AID, ...
+                return None
             if m.group(1).upper() == "ABEND":
                 names = re.findall(r"(?i)\bLABEL\s*\(\s*([A-Z0-9-]+)\s*\)", m.group(2))
             else:

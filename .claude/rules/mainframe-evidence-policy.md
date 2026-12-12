@@ -104,3 +104,6 @@ PUT path can LINK HCP1BU01, whose source COPYs a member the health estate does n
   (`test_borrowed_copybook_9631.py` holds the list).
 * Never copy GenApp text into the repo or into the health clone.
 * HCP1BU01 as a program stays out of the ladder: it does not build as published.
+* **HCPRESTW stays below L4** under the callee-holes rule (section 4; owner, 2026-12-12): HCP1BU01 LINKs `LGUCDB01` and
+  `LGSTSQ`, which the estate does not hold. No waiver, although neither LINK is reached and its own net branches are all
+  taken.

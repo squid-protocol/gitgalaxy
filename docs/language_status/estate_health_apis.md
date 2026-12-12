@@ -86,6 +86,8 @@ not claimed that z/OS stops there.
   with `LGCMAREA` borrowed from cics-genapp for that case only (owner ruling 2026-12-12, evidence policy section 11,
   register X81). That program accepts only request id `01UCUS` and HCPRESTW sends `01UPAT`, so the update returns a code
   HCPRESTW ignores and changes no row; its own LINKs (`LGUCDB01`, `LGSTSQ`, neither in the estate) are not reached.
+  **HCPRESTW stays below L4** even so: the callee-holes rule (evidence policy section 4) counts those two absent programs,
+  reached or not, and the owner gave no waiver (2026-12-12).
   HCTRESTW LINKs HCT1BU01, which the estate does not hold: 19 of 21 net branches, L3 (#9631). HCMRESTW now
   has every net branch outcome taken, but the net bar leaves out two paragraphs and 8 branch outcomes stated undefined by
   IBM (family U: its POST and PUT paths read the medication list at subscript 0, and its GET path needs the `HCIMDB01`

@@ -233,3 +233,77 @@ def test_the_typed_numbers_run_as_the_bytes_do(tmp_path: Path, monkeypatch: pyte
         out[label] = tdp._java_run("DEMO", tdp.program("DEMO", NUMS, USES), work, typed=True, style="structured")
     assert out["on"] == out["off"]
     assert "POS" in out["on"] and "\n0005" in out["on"] and "DONE" in out["on"]
+
+
+# proto `variants` item 2 (#10905): a view no statement writes is a record, decoded whole. R-B is only read (but
+# for its VALUE-less bytes, which R-A's statements write); R-C is written by ADD, R-D by a MOVE to its group
+READS = [
+    "01 R-A.",
+    "   05 A-TEXT          PIC X(12) VALUE 'ABCDEFGHIJKL'.",
+    "01 R-B REDEFINES R-A.",
+    "   05 B-TEXT          PIC X(2).",
+    "   05 B-BIN           PIC S9(4) COMP.",
+    "   05 B-PACK          PIC S9(3) COMP-3.",
+    "   05 B-ZONE          PIC 9(3).",
+    "01 R-C REDEFINES R-A.",
+    "   05 C-ZONE          PIC 9(3).",
+    "01 R-D REDEFINES R-A.",
+    "   05 D-GROUP.",
+    "      10 D-ONE        PIC X.",
+    "      10 D-TWO        PIC X.",
+]
+READING = [
+    "DISPLAY B-TEXT ' ' B-BIN",
+    "DISPLAY B-BIN",
+    "MOVE '1234' TO A-TEXT (1:4)",  # away from R-B and back: decoded again
+    "MOVE X'012C' TO A-TEXT (5:2)",
+    "MOVE '042' TO A-TEXT (7:3)",
+    "DISPLAY B-TEXT ' ' B-PACK ' ' B-ZONE",
+    "DISPLAY B-ZONE",
+    "IF B-ZONE > 40 DISPLAY 'BIG' END-IF",
+    "MOVE '007' TO A-TEXT (1:3)",
+    "ADD 1 TO C-ZONE",
+    "DISPLAY C-ZONE",
+    "MOVE 'xy' TO D-GROUP",
+    "DISPLAY D-ONE D-TWO ' ' A-TEXT",
+    "DISPLAY B-TEXT",
+]
+
+
+def _is_record(java: str, view: str) -> bool:
+    return f"private record {view}View(" in java and f"private {view}View {view[0].lower()}{view[1:]}View;" in java
+
+
+@pytest.mark.usefixtures("variants")
+def test_a_view_no_statement_writes_is_a_record(tmp_path: Path) -> None:
+    java = _translate(tmp_path, READS, READING)
+    assert _is_record(java, "RB")
+    for written in ("RC", "RD"):
+        assert f"private final class {written}View implements RAViews {{" in java
+    assert "rBView = decodeRBView();" in java and "rBView.decode()" not in java
+    assert "rBView.bText()" in java and "rBView.bZoneValue()" in java  # accessors, a number checked on use
+    assert re.search(r"BigDecimal bZoneValue\(\) \{\s+return new BigDecimal\(Cobol\.valid\(bZone, ", java)
+    assert "bZone_read" not in java and "cZone_read" in java  # only a class remembers what decode() left
+    assert "bZoneField" not in java and "bPackField" not in java  # DISPLAY of a record reads its bytes
+    state = java.split("private void initialState() {")[1].split("\n    }\n")[0]
+    assert state.rstrip().endswith("rBView = decodeRBView();") and "rBView.b" not in state
+
+
+@pytest.mark.usefixtures("variants")
+def test_a_record_target_is_current_once_it_is_decoded(tmp_path: Path) -> None:
+    java = _translate(tmp_path, DATA, ["DISPLAY P-LEFT", "MOVE 'two' TO P-RIGHT", "DISPLAY P-LEFT"])
+    assert _is_record(java, "PairA")
+    assert "pairAView = decodePairAView();\n        pairANow = pairAView;\n" in java
+
+
+@pytest.mark.slow(reason="javac-compiles and runs the program twice (#5668)")
+@pytest.mark.skipif(tdp._java() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+def test_the_record_views_run_as_the_bytes_do(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    out = {}
+    for label, switch in (("off", ""), ("on", "variants")):
+        monkeypatch.setenv("GITGALAXY_DET_PROTO", switch)
+        work = tmp_path / label
+        work.mkdir()
+        out[label] = tdp._java_run("DEMO", tdp.program("DEMO", READS, READING), work, typed=True, style="structured")
+    assert out["on"] == out["off"]
+    assert "12 01B 042\n042\nBIG\n008\n" in out["on"]

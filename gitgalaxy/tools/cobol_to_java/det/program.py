@@ -16,7 +16,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from gitgalaxy.core.aperture import DET_PORT_MARKER
 from gitgalaxy.tools.cobol_to_java.det import bll as B
@@ -2255,7 +2255,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 if id(it) not in view_members:
                     lifted_decls.append(f"    private long {name};  // {it.name} PIC {it.pic} {it.usage}")
                 inits.append(f"        {name} = {ivalue}L;")
-    view_decls, view_methods, view_inits = variant_code(gen, roots, view_members)
+    view_decls, view_methods, view_inits, view_forms = variant_code(gen, roots, view_members)
     lifted_decls += view_decls
     sync_methods += view_methods
     inits += view_inits
@@ -2752,6 +2752,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         raise SqlcaBytesRead(program.name)
     java = drop_unused_fields(java)
     java = read_variant_numbers(java, [gen.ids[i] for i in view_members if gen.lifted[i] == "NUM"])
+    java = record_views(java, view_forms)  # #10905: a view no statement writes is a record
     if structured and typed:  # #10822: the Java-like profile's camelCase Fields too (P0 / P1 unchanged)
         java = drop_unused_fields(java, set(gen.ids.values()))
     page = engine.page(program) if engine is not None else None  # #4462: the card read in the declared code page
@@ -2893,6 +2894,65 @@ def read_variant_numbers(java: str, names: list[str]) -> str:
     )
 
 
+class ViewForms(NamedTuple):
+    """proto `variants` (#10905): one variant view's Java as a class, and as the record it may be instead."""
+
+    obj: str  # the service's field holding the view
+    cls: str
+    now: str  # its family's "whose fields are current"
+    as_class: str
+    as_record: str  # the record and the service method that decodes one
+    names: list[str]  # the X and BIN typed fields
+    numbers: list[str]  # the NUM fields (read through <name>Value(): read_variant_numbers)
+    shown: dict[str, str]  # a field DISPLAY reads -> the Field over its bytes
+    slots: int  # what the record's constructor takes: a long is two
+
+
+# a record component may not be named after these methods of Object, nor after the family interface's encode()
+_NOT_COMPONENTS = frozenset(
+    {"clone", "encode", "finalize", "getClass", "hashCode", "notify", "notifyAll", "toString", "wait"}
+)
+_MAX_SLOTS = 254  # the JVM's limit on a constructor's parameters
+_INITIAL_STATE = "    private void initialState() {\n"
+
+
+def record_views(java: str, views: list[ViewForms]) -> str:
+    """proto `variants` (#10905 item 2): a view whose typed fields no statement writes (initialState's VALUEs aside:
+    the bytes hold them) is a record, decoded whole by one call. Its bytes are what it holds, so encode() writes
+    nothing and DISPLAY reads them as they are. A view some statement writes stays a class: a MOVE sets one field.
+    Not RecordCodec (#10837): its encode() blanks the bytes no field names, and it does not read as the port does."""
+    for v in views:
+        start = java.index(_INITIAL_STATE)
+        end = java.index("\n    }\n", start) + 1
+        head, init, tail = java[:start], java[start:end], java[end:]
+        every = [*v.names, *v.numbers]
+        members = {*every, *(f"{n}Value" for n in v.numbers)}
+        if len(members) != len(every) + len(v.numbers) or members & _NOT_COMPONENTS or v.slots > _MAX_SLOTS:
+            continue
+        of = rf"(?<![\w.]){v.obj}\.(?:{'|'.join(map(re.escape, every))})(?!\w)"
+        write = re.compile(rf"{of}\s*(?:(?:[-+*/]|<<|>>>?)?=(?!=)|\+\+|--)")
+        if any(write.search(ln) for ln in (head + tail).splitlines() if not ln.lstrip().startswith(("//", "*", "/*"))):
+            continue
+        current = f"        {v.now} = {v.obj};\n"
+        was_current = current in init
+        init = re.sub(rf"(?m)^        {v.obj}\.\w+ = .*\n", "", init.replace(current, ""))
+        init += f"        {v.obj} = decode{v.cls}();\n" + (current if was_current else "")
+        java = head + init + tail
+        if v.as_class not in java:  # a pass rewrote the class's text: a record beside its reads would not compile
+            raise AssertionError(f"variant view class {v.cls} not found")
+        java = java.replace(v.as_class, v.as_record)
+        java = java.replace(f"    private final {v.cls} {v.obj} = new {v.cls}();", f"    private {v.cls} {v.obj};")
+        java = java.replace(f"        {v.obj}.decode();\n", f"        {v.obj} = decode{v.cls}();\n")
+        for name, over in v.shown.items():
+            java = java.replace(f"{v.obj}.{name}Field()", over)
+        if v.names:
+            read = re.compile(rf"(?<![\w.])({v.obj}\.(?:{'|'.join(map(re.escape, v.names))}))(?![\w(])")
+            java = "".join(
+                ln if ln.lstrip().startswith("//") else read.sub(r"\1()", ln) for ln in java.splitlines(keepends=True)
+            )
+    return java
+
+
 def qualify_view_items(gen: G.Gen) -> dict[int, list[str]]:
     """proto `variants`: each typed item of a variant view is named through its view's object (`demoaoView.nameo`), so
     every use of it -- a statement, a group's pack / unpack, SEND MAP, its VALUE -- reads the view's own field. Returns
@@ -2916,14 +2976,16 @@ def _view_object(gen: G.Gen, v: L.Item) -> str:
     return name
 
 
-def variant_code(gen: G.Gen, roots: dict, members: dict[int, list[str]]) -> tuple[list[str], list[str], list[str]]:
+def variant_code(
+    gen: G.Gen, roots: dict, members: dict[int, list[str]]
+) -> tuple[list[str], list[str], list[str], list[ViewForms]]:
     """proto `variants`: per family with a typed item, a sealed interface over its views and one class a view, holding
     that view's typed fields with decode() (from the bytes) and encode() (into them; bytes no field names are kept).
     Where a statement switched the family: the current view and the methods that move it (declarations, methods,
     initialState lines). A view's fields are current while `<family>Now` is its object; null: the bytes are. The target
-    view (0) is current at the start: its typed fields hold its VALUEs, as its bytes do. Classes, not records with a
-    RecordCodec: a MOVE sets one field, and RecordCodec.encode blanks the bytes no field names."""
-    decls, methods, inits = [], [], []
+    view (0) is current at the start: its typed fields hold its VALUEs, as its bytes do. Each view is returned in its
+    record form too, for the one no statement writes (record_views)."""
+    decls, methods, inits, forms = [], [], [], []
     live = {
         fam
         for fam, views in gen.variant_views.items()
@@ -2939,20 +3001,29 @@ def variant_code(gen: G.Gen, roots: dict, members: dict[int, list[str]]) -> tupl
         classes = {k: o[:1].upper() + o[1:] for k, o in objects.items()}
         decls += [f"    /** {target.name}'s REDEFINES views: one set of bytes, read and written by one view at a time. */",
                   f"    private sealed interface {family} permits {', '.join(classes.values())} {{",
-                  "        void decode();", "", "        void encode();", "    }", ""]  # fmt: skip
+                  "        void encode();", "    }", ""]  # fmt: skip
         for k, v in views:
             st = _storage_name(roots[id(v)])
             fields, down, up = [], [], []
+            parts, args, values, names, numbers, shown = [], [], [], [], [], {}  # the record form
             for x in v.walk():
                 if id(x) not in members:
                     continue
                 kind = gen.lifted[id(x)]
                 name, f = gen.ids[id(x)].split(".", 1)[1], gen.factory(x, st, str(x.offset))
                 fields += ["    " + ln for ln in members[id(x)]]
+                notes = ["    " + ln for ln in members[id(x)]]
+                jtype = {"X": "String", "NUM": "BigDecimal"}.get(kind, "long")
+                usage = "" if kind == "X" else f" {x.usage}"
+                parts.append((notes, f"{jtype} {name}", f"{x.name} PIC {x.pic}{usage}"))
+                (numbers if kind == "NUM" else names).append(name)
+                if id(x) in gen.view_shown:
+                    shown[name] = f
                 if kind == "X":
                     fields.append(f"        String {name};  // {x.name} PIC {x.pic}")
                     up.append(f"Cobol.putText({f}, {name}, CS);")
                     down.append(f"{name} = Cobol.text({f}, CS);")
+                    args.append(f"Cobol.text({f}, CS)")
                 elif kind == "NUM":  # decoded here (#10822); bytes written only for a number set since
                     read = f"{name}_read"
                     fields += [
@@ -2974,6 +3045,10 @@ def variant_code(gen: G.Gen, roots: dict, members: dict[int, list[str]]) -> tupl
                     up += [f"if ({name} != {read}) {{", f"    Cobol.store({f}, {name}, false, CS);", "}"]
                     # a copy: reading a signed zoned item rewrites its sign byte (as GnuCOBOL's arithmetic does)
                     copy = re.sub(r"^(Field\.\w+\()[^,]+, \d+, ", rf"\g<1>Storage.of({f}.raw()), 0, ", f)
+                    args.append(f"Cobol.decoded({copy}, CS)")
+                    values += ["", f"        BigDecimal {name}Value() {{",
+                               f"            return new BigDecimal(Cobol.valid({name}, {G.jstr(x.name)}).toString());",
+                               "        }"]  # fmt: skip
                     down += [f"{read} = Cobol.decoded({copy}, CS);",
                              f"{read} = {read} == null ? null : new BigDecimal({read}.toString());",
                              f"{name} = {read};"]  # fmt: skip
@@ -2986,12 +3061,27 @@ def variant_code(gen: G.Gen, roots: dict, members: dict[int, list[str]]) -> tupl
                                    "            return f;", "        }"]  # fmt: skip
                     up.append(f"Cobol.putBinary({f}, {name});")
                     down.append(f"{name} = Cobol.num({f}, CS).longValue();")
-            decls += [f"    /** {target.name} seen as {v.name}. */",
-                      f"    private final class {classes[k]} implements {family} {{", *fields]  # fmt: skip
+                    args.append(f"Cobol.num({f}, CS).longValue()")
+            title = f"    /** {target.name} seen as {v.name}. */"
+            as_class = [title, f"    private final class {classes[k]} implements {family} {{", *fields]
             for method, body in (("decode", down), ("encode", up)):
-                decls += ["", "        @Override", f"        public void {method}() {{",
-                          *[f"            {ln}" for ln in body], "        }"]  # fmt: skip
-            decls += ["    }", ""]
+                as_class += ["", *(["        @Override"] if method == "encode" else []),
+                             f"        public void {method}() {{", *[f"            {ln}" for ln in body], "        }"]  # fmt: skip
+            as_class += ["    }", ""]
+            decls += as_class
+            if not parts:
+                continue
+            as_record = [title, f"    private record {classes[k]}("]
+            for i, (notes, component, comment) in enumerate(parts):
+                comma = "," if i + 1 < len(parts) else ""
+                as_record += [*notes, f"            {component}{comma}  // {comment}"]
+            as_record += [f"    ) implements {family} {{", "        @Override", "        public void encode() {",
+                          "            // never written: the bytes are what it holds", "        }", *values, "    }", "",
+                          f"    private {classes[k]} decode{classes[k]}() {{", f"        return new {classes[k]}("]  # fmt: skip
+            as_record += [f"            {a}{',' if i + 1 < len(args) else ');'}" for i, a in enumerate(args)]
+            as_record += ["    }", ""]
+            forms.append(ViewForms(objects[k], classes[k], now, "\n".join(as_class), "\n".join(as_record), names,
+                                   numbers, shown, sum(2 if p[1].startswith("long ") else 1 for p in parts)))  # fmt: skip
         decls += [f"    private final {classes[k]} {objects[k]} = new {classes[k]}();" for k, _v in views]
         if fam not in gen.views_used:
             continue
@@ -3010,7 +3100,7 @@ def variant_code(gen: G.Gen, roots: dict, members: dict[int, list[str]]) -> tupl
                         f"    private void {gen.view_method(fam, k)}() {{", f"        if ({now} == {objects[k]}) {{",
                         "            return;", "        }", f"        {flush}();", f"        {objects[k]}.decode();",
                         f"        {now} = {objects[k]};", "    }", ""]  # fmt: skip
-    return decls, methods, inits
+    return decls, methods, inits, forms
 
 
 def _storage_name(rec: L.Item) -> str:

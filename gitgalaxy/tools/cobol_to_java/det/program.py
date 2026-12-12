@@ -2227,11 +2227,11 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 continue
             name = gen.ids[id(it)]
             img = image[it.offset : it.offset + it.size]
-            notes = [f"    // {c}".rstrip() for c in gen.comments.for_item(it)]  # #10815
+            item_notes = [f"    // {c}".rstrip() for c in gen.comments.for_item(it)]  # #10815
             if id(it) in view_members:  # declared by its view's class (variant_code); its VALUE is set here
-                view_members[id(it)] = notes
+                view_members[id(it)] = item_notes
             else:
-                lifted_decls += notes
+                lifted_decls += item_notes
             if kind == "X":
                 if id(it) not in view_members:
                     lifted_decls.append(f"    private String {name};  // {it.name} PIC {it.pic}")

@@ -22,7 +22,7 @@
     "tests/equivalence/zecs-ecs001/**"
    ],
    "files": 1,
-   "sha256": "f295a96e892edefc310eaa9f173c5ef9a9c9dfb986317075a473a5f62fe0fea5"
+   "sha256": "17934ac09fc0a7c4d03c5165e4aeb25d24fd77135060086ed2cc20f5619fa089"
   },
   "harness": {
    "paths": [
@@ -55,9 +55,9 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "094e9561afde31b4cc45cb061cd7b9ea7debb1cecc927ebf0ce56dba8591d529",
+   "sha256": "1c80009ea98039775e527356b9eaae7fb2391ced454ea1d29c6e3f3bf30cfe7b",
    "components": {
-    "harness:cics": "90c0827454bb89ff91b79f954be33074b7c9e3219f16e44a59e744ac77b6f098",
+    "harness:cics": "9571d7c2ef2c2d487915d945cb803d261e5315d6cfb43c80ced9217065485d51",
     "harness:core": "62a341106e926712dd8f10b40631051bbe4a5f90b28bdb2a3347054ad68b3de5"
    }
   },
@@ -74,9 +74,9 @@
     "tests/equivalence/ims/ggdli.c"
    ],
    "files": 60,
-   "sha256": "582f7b04da936d72b5583ff862c708869da65f8f33b2c2c235f4736b1d93cfc7",
+   "sha256": "8f6ffcb005e4234bdf135dcce1b09a44cdd9edde608e3b3875e2dc02631bbee4",
    "components": {
-    "oracle:cics-stub": "0a8017ebc46a9bc7e101b22bda66d497c71f0bfea254ba2a5c7977d289b61f78",
+    "oracle:cics-stub": "a1f4e4e4ea2f935ec7ef5a6199f8e7cac474d4ba70877d52d7b27e72292a0422",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
    }
@@ -85,10 +85,10 @@
    "paths": [
     "gitgalaxy/tools/cobol_to_java/**"
    ],
-   "files": 161,
-   "sha256": "e8ce7130a5fb3beb64d20ce0d680388f9b6ee2e2a484d4b81bc340fda245f5b9",
+   "files": 168,
+   "sha256": "0df305d1b79f0d2672edeef0f07f11413076d2ab81921c8c462430a00ef3537f",
    "components": {
-    "generator:core": "4f7bbb22302cc1f83d280126fa68b136ac09ae09e8d535f47fa59266ef79b85d",
+    "generator:core": "6ab53ce6360f7563b5166a0cd0784b1e99545b57b545e3d30fafce8a71bbad4c",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "3edf20de88fad0599e488086c0de3795e8eead15a834a98fa8e9f5eebfb4ffb4",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
@@ -102,7 +102,7 @@
     "generator:det/cics_storage": "c57cec1e621017d5d5d4eed3fe13b4720fa736b645e4e81ff8649aaaee381e24",
     "generator:det/cics_system": "45e78c80727c275d63c9c9dcaede022c870eb3ab5e46698d30be729c3f1cb13b",
     "generator:det/cics_taskcontrol": "d25af58fbbb9a367274e13b481e36c1a4f1012c7fc11618e278345a51af432b9",
-    "generator:det/cics_terminal": "f0fd521e09fcae2fec35ff2ecde1ffc414083f96c054123a8b63549eb941c541",
+    "generator:det/cics_terminal": "632e4afa18f488dc7e9eb77ba4b51be166ebc3819e3b1865f84379f09f1a2529",
     "generator:det/cics_web": "dedba61523c78c54de7e7085fb9277162cc92b75fc572cc4940f5d2f991a472e",
     "generator:det/cvda": "894dce1a06a317be4fee0935fba219b066ef141e48f783953a5fe85c16338e26",
     "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
@@ -182,34 +182,37 @@
   },
   "rules": {
    "path": "docs/language_status/cobolrt_rules.json",
-   "sha256": "a493c9ce5aef12189e031ed06654710c43e04ff1aa47ba4459a1e610ab889c58"
+   "sha256": "4cfac4744ee44d825afa3acbf5a12b646d0fb25003d1788cc97a386fdab1b09f"
   },
-  "digest": "25d67ff13ec1ed6d83a625756c0cceafa390ec9115959b267ddbf3dce6829268"
+  "digest": "289cf6bdb44b0d156c61b4f55ee61afaa46ec19c72f8a62261d0a353ae2080ee"
  },
  "proof": {
-  "at": "2026-12-11T20:25:54Z",
+  "at": "2026-12-12T22:06:24Z",
   "verdict": "proven",
   "source": "det-sweep",
-  "runs": 28,
+  "runs": 31,
   "fault_runs": null,
   "environments": null,
   "outputs": {},
   "java_failed": false,
   "det_sweep": {
    "ledger": "tests/equivalence/det_sweep_coverage/zecs-ecs001.json",
-   "ledger_sha256": "7d1355e5263102afcdfe64020e80da08d95be1c1abbdc8a9cd9e49ebcc294e4c",
-   "measured_at": "f1957ba80f7c9a61b69408aaf9f51e4739d9968a",
-   "stale_inputs": [],
-   "scenarios": 28
+   "ledger_sha256": "443d5ba14233d9cb9c5150f30205e208e0f65a71fea057fddd8aa636a7128f1e",
+   "measured_at": "3c5fbb1c84ecdb960e59260d6089eecd41ed9586",
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "scenarios": 31
   },
-  "harness_commit": "168a4083b16bbb12ac1aa8c41721e54026336a6e",
-  "inputs_digest": "25d67ff13ec1ed6d83a625756c0cceafa390ec9115959b267ddbf3dce6829268",
+  "harness_commit": "286d17e3badac95385fb4600e9e862eca5d070a0",
+  "inputs_digest": "289cf6bdb44b0d156c61b4f55ee61afaa46ec19c72f8a62261d0a353ae2080ee",
   "det_mutation": {
-   "score": 0.5593,
-   "survived": 271,
-   "accounted": 254,
-   "unaccounted": 17,
-   "l5": false,
+   "score": 0.5821,
+   "survived": 257,
+   "accounted": 257,
+   "unaccounted": 0,
+   "l5": true,
    "current": true
   }
  },
@@ -219,23 +222,16 @@
    "live": 15
   },
   "branches": {
-   "covered": 19,
+   "covered": 20,
    "total": 20
   },
-  "uncovered_branches": [
-   {
-    "line": 353,
-    "kind": null,
-    "outcome": "false",
-    "unit": null
-   }
-  ],
+  "uncovered_branches": null,
   "handler_labels": {
    "covered": null,
    "total": null
   },
-  "source": "det sweep at f1957ba80f7c9a61b69408aaf9f51e4739d9968a (det_coverage_ledger.py)",
-  "inputs_digest": "25d67ff13ec1ed6d83a625756c0cceafa390ec9115959b267ddbf3dce6829268"
+  "source": "det sweep at 3c5fbb1c84ecdb960e59260d6089eecd41ed9586 (det_coverage_ledger.py)",
+  "inputs_digest": "289cf6bdb44b0d156c61b4f55ee61afaa46ec19c72f8a62261d0a353ae2080ee"
  },
  "reach": null,
  "mutation": null,

@@ -18,7 +18,8 @@ you make it read like Java a team would keep, and the equivalence harness re-pro
    the contract's quirk list is curated, not complete.
 4. **The shared domain classes and names** (#10923): `python3 tests/tools/java_cleanup.py brief CASE --work W
    [--shared DIR ...]` writes `W/CASE/cleanup/prompt.md`, this page plus the records the case's programs use, with their
-   class, field and enum names and the programs that share them. They are a seed a person reviews: edit
+   class, field and enum names and the programs that share them. It also lists one adapter interface per external
+   resource they use (file, queue, Db2 table) with its operations: write each once, and share it. They are a seed a person reviews: edit
    `W/shared_domain/<corpus>/glossary.json` to rename, and run `brief` again.
 5. **Worked examples:** `tests/java_targets/cbsa-inqcust/` (CICS, VSAM), `carddemo-readacct/` (batch),
    `genapp-lgucus01/` (CICS, Db2, LINK chain), each with a README and a stage map.

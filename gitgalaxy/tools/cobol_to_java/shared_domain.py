@@ -22,6 +22,9 @@ A group a program declares itself (no COPY inside, not FILLER) is in the plan on
 same record as a declaration in another file: a level 01 group as another program's or a copybook's record, a nested
 group only as a copybook's (a hand copy). The copybook declaration stands for such a class; a class only programs
 declare is marked `declared: program` (`copybook` then holds the program) and goes in `domain.common`.
+
+The plan's `adapters` (`shared_adapters`) give each file, CICS file, queue and Db2 table the programs use one
+interface in `domain.adapter`.
 """
 
 from __future__ import annotations
@@ -34,6 +37,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from gitgalaxy.tools.cobol_to_java import shared_adapters as A
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base, java_legal_chars
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import source as S
@@ -537,6 +541,21 @@ def _resolve_references(records: list[dict], ids: dict[str, str]) -> None:
         walk(r["fields"], set(r["programs"]))
 
 
+def _plan_adapters(scans: dict, records: list[dict], glossary: dict) -> tuple[list[dict], dict]:
+    """The adapters, named after the records so no record's name moves."""
+    gloss = _Glossary(glossary)
+    gloss.classes.update(r["java"] for r in records)
+
+    def name_class(key: str, resource: str, suffix: str) -> str:
+        base = _class_name(resource.replace(".", "-"), "")
+        computed = base if base.endswith(suffix) else base + suffix
+        keys = [f"adapter:{key}"]
+        return gloss.put(keys[0], gloss.kept(keys, computed) or _unique(computed, gloss.classes), "class")
+
+    adapters = A.plan_adapters(scans, records, name_class)
+    return adapters, {"names": dict(sorted(gloss.names.items()))}
+
+
 def seed(
     root: Path, copy_dirs: list[Path] | None = None, project: Path | None = None, previous: dict | None = None
 ) -> tuple[dict, dict]:
@@ -549,6 +568,8 @@ def seed(
     found: dict[str, dict[str, list[dict]]] = {}
     own_groups: dict[str, dict[str, list[dict]]] = {}
     unreadable: list[dict] = []
+    scans: dict[str, dict] = {}
+    unscanned: list[dict] = []
     with tempfile.TemporaryDirectory(prefix="shared-domain-") as tmp:
         bms = Path(tmp).resolve()
         screens = set(S.bms_copybooks(_files(root, (".bms",)), bms))
@@ -561,15 +582,21 @@ def seed(
             name = path.relative_to(root).as_posix()
             try:
                 engine = S.engine_copies_from_ticket(project, path) if project else None
-                records = L.parse(S.program_lines(path, search, engine))
+                lines = S.program_lines(path, search, engine)
+                records = L.parse(lines)
             except Exception as e:  # any refusal or parse failure: the program is listed, never silently left out
                 why = str(e).replace(str(bms), "<bms>").replace(f"{root}{os.sep}", "")
                 unreadable.append({"program": name, "reason": f"{type(e).__name__}: {why}"})
                 continue
             _Reader(root, name, path, screens, found, own_groups).read(records)
+            try:
+                scans[name] = A.scan(lines, records)
+            except Exception as e:  # its records stay in the plan; its resources are listed as not read
+                unscanned.append({"program": name, "reason": f"{type(e).__name__}: {e}".replace(str(bms), "<bms>")})
     planned, near, glossary = _plan_records(found, own_groups, previous)
+    adapters, glossary = _plan_adapters(scans, planned, glossary)
     packages: dict[str, list[str]] = {}
-    for r in planned:
+    for r in (*planned, *adapters):
         packages.setdefault(r["package"], []).append(r["java"])
     plan = {
         "programs": len(programs),
@@ -578,6 +605,13 @@ def seed(
         "packages": {k: sorted(v) for k, v in sorted(packages.items())},
         "records": planned,
         "near_matches": near,
+        "adapters": adapters,
+        "adapters_unnamed": [
+            {"program": name, "command": command, "names": what}
+            for name, result in sorted(scans.items())
+            for command, what in sorted(set(result["unnamed"]))
+        ],
+        "adapters_unread": unscanned,
     }
     return plan, glossary
 
@@ -618,6 +652,37 @@ def _field_lines(fields: list[dict], depth: int) -> list[str]:
             constants = ", ".join(f"{c['java']} = {' / '.join(c['values'])}" for c in enum["constants"])
             out.append(f"{pad}  enum `{enum['java']}`: {constants}")
         out += _field_lines(f.get("fields") or [], depth + 1)
+    return out
+
+
+def _adapter_lines(plan: dict, wanted: set[str], written: dict[str, list[str]]) -> list[str]:
+    """The adapters the case's programs use, and what could not be given one."""
+    out: list[str] = []
+    for a in plan.get("adapters") or []:
+        if not wanted & set(a["programs"]):
+            continue
+        others = sorted(set(a["programs"]) - wanted)
+        out += ["", f"### `{a['java']}` (`{a['package']}`)", "", f"{A.KINDS[a['kind']][1]} `{a['resource']}`."]
+        if others:
+            out.append(f"Also used by {_listed(others)}.")
+        for path in written.get(a["java"], []):
+            out.append(f"**Already written:** `{path}`. Reuse or extend it; its name and package win.")
+        out.append("")
+        for op in a["operations"]:
+            areas = [f"`{x['cobol']}`" + (f" (`{x['record']}`)" if x.get("record") else "") for x in op["areas"]]
+            more = f" with {', '.join(areas[:_SHOWN])}" if areas else ""
+            here = "" if wanted & set(op["programs"]) else " (other programs only)"
+            out.append(f"- `{op['java']}`: `{op['verb']}`{more}{here}")
+    if out:
+        out = ["", "## Shared adapter interfaces", "", "One interface per resource, for every program using it.", *out]
+    missed = [u for u in plan.get("adapters_unnamed") or [] if u["program"] in wanted]
+    out += [""] if missed else []
+    out += [f"- **No shared adapter:** `{u['program']}` `{u['command']}` names `{u['names']}`." for u in missed]
+    out += [
+        f"- **Resources not read:** `{u['program']}` ({u['reason']})."
+        for u in plan.get("adapters_unread") or []
+        if u["program"] in wanted
+    ]
     return out
 
 
@@ -672,6 +737,7 @@ def prompt_section(plan: dict, programs: list[str], written: dict[str, list[str]
                 "and package win."
             )
         out += ["", *_field_lines(r["fields"], 0)]
+    out += _adapter_lines(plan, wanted, written or {})
     return "\n".join(out) + "\n"
 
 
@@ -695,6 +761,7 @@ def main(argv: list[str] | None = None) -> int:
         f"{plan['programs']} programs ({len(plan['unreadable'])} unreadable), {len(records)} records, "
         f"{sum(r['shared'] for r in records)} shared, {sum(r['conflict'] for r in records)} in conflict, "
         f"{sum(bool(r.get('merged')) for r in records)} merged, {len(plan['near_matches'])} near matches, "
+        f"{len(plan['adapters'])} adapters ({sum(a['shared'] for a in plan['adapters'])} shared), "
         f"{len(glossary['names'])} names -> {args.out}"
     )
     return 0

@@ -347,7 +347,8 @@ With `--blockers carddemo`, one more loop sits over the scan: the blocker report
 it into the verified facts. It counts down from CardDemo's programs not translated whole at the first survey (15 of
 44) to the 2 left now, which IBM's compiler rejects, both from
 [`estate_journey/journey.json`](../language_status/estate_journey/journey.json). The steps between are a plain
-countdown and do not replay the history. The blocker, rewrite and mutation loops read "variable", because their time
+countdown and do not replay the history. A return arrow from the equivalence harness to the deterministic Java shows that differences are fixed in the
+translator, which writes the Java again. The blocker, translator-fix, rewrite and mutation loops read "variable", because their time
 depends on the estate, the program and the model. So the final total leaves them out.
 
 ```bash

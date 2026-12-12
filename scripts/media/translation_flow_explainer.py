@@ -676,6 +676,8 @@ def add_blocker_loop(d, key: str) -> None:
     # the stream now goes scan -> loop -> verified facts
     EDGES[0] = ("facts", ((426, 160), (466, 150), (480, 119), (520, 119)), "cobol-refractor", (446, 186), "facts")
     EDGES.append(("blockers", ((362, 280), (362, 262), (362, 248), (362, 230)), "", (0, 0), "blockers"))
+    # and what the harness finds goes back: the translator is fixed and the Jobol written again, never edited by hand
+    EDGES.append(("harness", ((818, 399), (850, 378), (856, 356), (846, 331)), "", (0, 0), "prove"))
     d["stages"].insert(1, ("blockers", 0.0, 84, "blocker report: fix, rescan, repeat until the blockers are cleared"))
     # a model's time depends on the program and the model: the rewrite stage leaves the clock as well
     d["stages"] = [(k, 0.0 if k == "model" else secs, n, lbl) for k, secs, n, lbl in d["stages"]]
@@ -705,6 +707,14 @@ def blocker_text(g, d, state, frac):
     txt(g, (cx - r - 14, cy - 8), "fix", f_code, INK2, "rm")
     txt(g, (cx - r - 14, cy + 10), "rescan", f_code, INK2, "rm")
     variable_chip(g, cx - r - 38, cy + 44, "blockers")
+
+
+def improve_label(g, lit):
+    """The return arrow from the harness to the Jobol."""
+    on = lit["prove"] != "off"
+    txt(g, (862, 340), "differences: fix the translator", f_code, INK2 if on else MUTED)
+    if on:
+        variable_chip(g, 894, 370, "harness")
 
 
 def loop_chips(g, lit):
@@ -787,6 +797,7 @@ def render(d) -> list[Image.Image]:
                 loop_text(g, d, key, lit[key], real_in)
         if "blockers" in ORDER:
             loop_chips(g, lit)
+            improve_label(g, lit)
         if active:
             particles(g, d, active, frac, fi)
         clock_bar(g, d, real, total, active, speed, label)

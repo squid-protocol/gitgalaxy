@@ -65,7 +65,8 @@ The target keeps these because the COBOL does them; fixing one is a decision for
 | piece of the target | what would produce it | state |
 |---|---|---|
 | `Region` interface with one method per command and call, adapter keeping the exact command | `ports` stage (#10906, its `MqPorts` part) | prototype |
-| `while (!drained)` instead of `4000-MAIN-PROCESS UNTIL NO-MORE-MSGS` and its flags as `boolean` | `structured` / `typed` | promoted |
+| `while (!drained)` instead of `4000-MAIN-PROCESS UNTIL NO-MORE-MSGS` | `structured` | promoted |
+| `boolean drained` instead of a `"Y"` item behind `isNoMoreMsgs()` | typed lifting of 88-level flags to `boolean` fields | open |
 | `Completion`, `Message`, `Trigger` records for condition code, reason code and message ids | typed result records on the MQ port | needs design |
 | `ErrorReport` in place of `MQ-ERR-DISPLAY` and its moves | typed lifting of a group that is only displayed and sent | open |
 | one `abandon(what, queue)` for the repeated move, PERFORM 9000, PERFORM 8000 | house-idiom folding | open |

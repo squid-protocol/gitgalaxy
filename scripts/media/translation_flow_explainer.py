@@ -520,7 +520,7 @@ def pill_text(g, d, key, state, frac, real_in):
         "jobol": "translate",
         "native": "model",
     }
-    if key in stage_of and state == "done":
+    if key in stage_of and state == "done" and not (key == "native" and "blockers" in ORDER):
         secs = dict((s, r) for s, r, _, _ in d["stages"])[stage_of[key]]
         chip = dur(secs)
         tw = g.textlength(chip, font=f_sb)
@@ -557,7 +557,14 @@ def loop_text(g, d, key, state, real_in):
             txt(g, (cx, cy + 34), "byte for byte", f_xs, INK2, "mm")
     elif key == "mutation":
         txt(g, (cx, cy - 22), "Mutation", f_mb, INK if state != "off" else MUTED, "mm")
-        txt(g, (cx, cy - 4), "loop · L5", f_mb, INK if state != "off" else MUTED, "mm")
+        txt(
+            g,
+            (cx, cy - 4),
+            "loop" if "blockers" in ORDER else "loop · L5",
+            f_mb,
+            INK if state != "off" else MUTED,
+            "mm",
+        )
         if state == "done":
             c = m["counts"]
             txt(g, (cx, cy + 16), f"{m['chosen']} of {m['mutants']} sampled", f_xs, INK2, "mm")
@@ -634,7 +641,7 @@ def particles(g, d, stage, frac, fi):
             for q in range(4):
                 t = (fi * 0.04 + q / 4) % 1
                 dot(*bez(pts, t), c, 3)
-    loop = {"prove": "harness", "model": "model", "mutation": "mutation"}.get(stage)
+    loop = {"prove": "harness", "model": "model", "mutation": "mutation", "blockers": "blockers"}.get(stage)
     if stage == "model":
         loops = ["model", "harness"]
     elif loop:
@@ -652,6 +659,95 @@ def particles(g, d, stage, frac, fi):
             else:
                 c2 = c
             dot(cx + r * math.cos(a), cy + r * math.sin(a), c2, 4)
+
+
+# --- the optional blocker loop (--blockers) -------------------------------------------------------------------------
+JOURNEY = ROOT / "docs/language_status/estate_journey/journey.json"
+
+
+def add_blocker_loop(d, key: str) -> None:
+    """One more loop, in the free space over the scan: the blocker report, fix, rescan. Its count is the estate's
+    programs the translator could not yet do whole, counted down from its first recorded count to its best, so it
+    runs off the clock. Each loop whose length varies shows an estimate in place of a run time."""
+    estate = next(e for e in json.loads(JOURNEY.read_text(encoding="utf-8"))["estates"] if e["key"] == key)
+    total = estate["program_basis"]
+    whole = [p["whole"] for p in estate["series"] if p.get("whole") is not None]
+    if not whole:
+        raise SystemExit(f"refusing to render: {JOURNEY.name} has no {key} count")
+    d["blockers"] = {"total": total, "first": total - whole[0], "last": total - max(whole)}
+    C["blockers"] = (240, 150, 80)
+    LOOPS["blockers"] = ((362, 164), 64)
+    ORDER.insert(1, "blockers")
+    LIGHTS["blockers"] = ["blockers"]
+    ALL_KEYS[:] = [*PILLS, *LOOPS, *ORDER, "ladder"]
+    # the stream now goes scan -> loop -> verified facts
+    EDGES[0] = ("facts", ((426, 160), (466, 150), (480, 119), (520, 119)), "cobol-refractor", (446, 186), "facts")
+    EDGES.append(("blockers", ((362, 280), (362, 262), (362, 248), (362, 230)), "", (0, 0), "blockers"))
+    # and what the harness finds goes back: the translator is fixed and the Jobol written again, never edited by hand
+    EDGES.append(("harness", ((818, 399), (850, 378), (856, 356), (846, 331)), "", (0, 0), "prove"))
+    d["stages"].insert(
+        1, ("blockers", 0.0, 84, "blocker report: fix, rescan, repeat until no program we can fix is blocked")
+    )
+    # a model's time depends on the program and the model: the rewrite stage leaves the clock as well
+    d["stages"] = [(k, 0.0 if k == "model" else secs, n, lbl) for k, secs, n, lbl in d["stages"]]
+
+
+# about how long each loop takes on this estate, in the colour key of its loop: estimates, not measurements
+# (docs/language_status/loop_time_estimates.md)
+ESTIMATE = {
+    "blockers": "est. ~3 days",
+    "harness": "est. ~4 days",
+    "native": "est. ~1 day",
+    "mutation": "est. ~3 weeks",
+}
+
+
+def estimate_chip(g, x, y, key):
+    """The time of a loop whose length is not the pipeline's to say."""
+    tw = g.textlength(ESTIMATE[key], font=f_sb)
+    g.rounded_rectangle([x - tw / 2 - 7, y - 9, x + tw / 2 + 7, y + 9], 6, fill=tint(C[key], 0.35))
+    g.text((x, y), ESTIMATE[key], font=f_sb, fill=INK, anchor="mm")
+
+
+def blocker_text(g, d, state, frac):
+    (cx, cy), r = LOOPS["blockers"]
+    on = state != "off"
+    b = d["blockers"]
+    txt(g, (cx, cy - r - 14), "blocker report", f_mb, INK if on else MUTED, "mm")
+    txt(g, (cx, cy - 20), "programs", f_xs, INK2 if on else MUTED, "mm")
+    if not on:
+        return
+    # the estate's programs, then those blocked, counted down with a little of the stage left to hold
+    if state != "done" and frac < 0.2:
+        count, under = str(b["total"]), "in the estate"
+    else:
+        step = 1.0 if state == "done" else min(1.0, max(0.0, frac - 0.4) / 0.45)
+        n = round(b["first"] - (b["first"] - b["last"]) * step)
+        count = f"{n}/{b['total']}"
+        under = "blocked" if n > b["last"] else f"IBM rejects {n}"
+    txt(g, (cx, cy + 4), count, f_big, C["blockers"], "mm")
+    txt(g, (cx, cy + 30), under, f_s, INK2, "mm")
+    txt(g, (cx - r - 14, cy - 8), "fix", f_code, INK2, "rm")
+    txt(g, (cx - r - 14, cy + 10), "rescan", f_code, INK2, "rm")
+    estimate_chip(g, cx - r - 34, cy - 46, "blockers")
+
+
+def improve_label(g, lit):
+    """The return arrow from the harness to the Jobol."""
+    on = lit["prove"] != "off"
+    txt(g, (862, 340), "differences: fix the translator", f_code, INK2 if on else MUTED)
+    if on:
+        estimate_chip(g, 894, 370, "harness")
+
+
+def loop_chips(g, lit):
+    """The other two loops whose time varies, with --blockers."""
+    (mx, my), mr = LOOPS["mutation"]
+    (rx, ry), rr = LOOPS["model"]
+    if lit["mutation"] != "off":
+        estimate_chip(g, mx - mr - 30, my + 66, "mutation")
+    if lit["model"] != "off":
+        estimate_chip(g, rx + rr + 6, ry + 86, "native")
 
 
 # --- frames --------------------------------------------------------------------------------------------------------
@@ -704,7 +800,12 @@ def render(d) -> list[Image.Image]:
         im = base(done, active).copy()
         g = ImageDraw.Draw(im)
         lit = lit_state(done, active)
-        txt(g, (24, 16), "One estate, COBOL and CICS to Java", f_title, INK)
+        title = (
+            "CICS to Java Translation Workflow - data from 1 estate"
+            if "blockers" in ORDER
+            else "One estate, COBOL and CICS to Java"
+        )
+        txt(g, (24, 16), title, f_title, INK)
         txt(g, (W - 24, 24), f"one real run · {d['date']}", f_s, MUTED, "ra")
         estate_text(g, d, appear)
         edge_labels(g, lit)
@@ -713,7 +814,13 @@ def render(d) -> list[Image.Image]:
         for key in PILLS:
             pill_text(g, d, key, lit[key], frac, real_in)
         for key in LOOPS:
-            loop_text(g, d, key, lit[key], real_in)
+            if key == "blockers":
+                blocker_text(g, d, lit[key], frac)
+            else:
+                loop_text(g, d, key, lit[key], real_in)
+        if "blockers" in ORDER:
+            loop_chips(g, lit)
+            improve_label(g, lit)
         if active:
             particles(g, d, active, frac, fi)
         clock_bar(g, d, real, total, active, speed, label)
@@ -743,15 +850,20 @@ def clock_bar(g, d, real, total, active, speed, label):
     if (x1 - x0) * frac >= 8:
         g.rounded_rectangle([x0, y - 3, x0 + (x1 - x0) * frac, y + 3], 3, fill=OK if done else C["skeleton"])
     if done:
-        left = f"{dur(total)} of machine time"
+        left = (
+            f"{round(total / 60)} min machine time + weeks of engineering"
+            if "blockers" in ORDER
+            else f"{dur(total)} of machine time"
+        )
         mo = d["model"]
         right = (f"{d['scan']['total']} files → {d['cases']} cases in Java, {d['proved']} equal · {d['ladder']['counts'][4]} of {d['ladder']['programs']} programs at L4"
                  f"   ·   model rewrite: a recorded run ({mo['issue']})")  # fmt: skip
     elif active is None:
         left, right = "00:00", "the estate, as the engine sorts it"
     else:
-        left = clock_text(real)
-        if active == "mutation":
+        varies = active == "blockers" or (active in ("mutation", "model") and "blockers" in ORDER)
+        left = ESTIMATE["native" if active == "model" else active] if varies else clock_text(real)
+        if active in ("mutation", "blockers") or (active == "model" and "blockers" in ORDER):
             right = label
         else:
             right = (
@@ -766,10 +878,15 @@ def main() -> int:
     ap.add_argument("--timeline", type=pathlib.Path, required=True)
     ap.add_argument("--label", default="CardDemo", help="the estate's name on the film")
     ap.add_argument("--out", required=True)
+    ap.add_argument(
+        "--blockers", metavar="ESTATE_KEY", help="add the blocker-report loop, from that estate in journey.json"
+    )
     ap.add_argument("--still", action="store_true", help="write only <out>.png (the final frame), for layout work")
     a = ap.parse_args()
     d = load(a.timeline)
     d["estate_label"] = a.label
+    if a.blockers:
+        add_blocker_loop(d, a.blockers)
     out = pathlib.Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     frames = render(d)

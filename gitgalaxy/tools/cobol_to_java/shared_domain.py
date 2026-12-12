@@ -11,6 +11,12 @@ changes a translation: the two files are input to the cleanup passes, and a pers
 A record is one group of one copybook, identified by where the copybook declares it, so COPY ... REPLACING that
 only renames it stays one record. A different layout of it is a separate variant marked `conflict`, never merged.
 A name in an earlier glossary (reviewed or not) always wins over the seeded one.
+
+Records of different copybooks become one class (`merged` lists the other declarations) only when all of these hold:
+the same bytes and types (nested records included), at least two named items, the same names once each record's
+own prefix and the hyphens are gone (a day / month / year triple also matches DD to DAY and so on), and the same 88
+values. Two different reviewed class names keep them apart. What is close but fails is listed in `near_matches`.
+A merged date triple is `Date` plus its order (`DateDmy`) whatever an earlier seeded name said.
 """
 
 from __future__ import annotations
@@ -37,6 +43,7 @@ _JAVA_WORDS_TEXT = (
     "this throw throws transient true try void volatile while var yield record "
 )
 _JAVA_WORDS = frozenset(_JAVA_WORDS_TEXT.split())
+_DATE_PARTS = {"DD": "DAY", "DAY": "DAY", "MM": "MONTH", "MONTH": "MONTH", "YY": "YEAR", "YYYY": "YEAR", "YEAR": "YEAR"}
 _SHAPE = ("offset", "size", "pic", "usage", "occurs", "occurs_min", "sign_leading", "sign_separate", "justified",
           "blank_when_zero")  # fmt: skip
 
@@ -231,35 +238,148 @@ def _unique(name: str, taken: set[str]) -> str:
     return out
 
 
+def _expand(fields: list[dict], programs: set[str], by_key: dict[str, list[dict]]) -> list[dict]:
+    """The fields with each nested record or REDEFINES variant written out, to compare what it holds."""
+    out: list[dict] = []
+    for f in fields:
+        if f.get("record") in by_key:
+            ref = max(by_key[f["record"]], key=lambda v: len(programs & v["programs"]))
+            f = {**f, "size": ref["size"], "fields": _expand(ref["fields"], programs, by_key)}
+        elif f.get("fields"):
+            f = {**f, "fields": _expand(f["fields"], programs, by_key)}
+        out.append(f)
+    return out
+
+
+def _value_sets(fields: list[dict]) -> list:
+    """The 88 values of each field, in layout order."""
+    out: list = []
+    for f in fields:
+        out.append(sorted({json.dumps(c["values"]) for c in f.get("conditions") or []}))
+        out += _value_sets(f.get("fields") or [])
+    return out
+
+
+def _date_order(names: list[str]) -> list[str]:
+    """["DAY", "MONTH", "YEAR"] in the record's order when its names are one date's three parts, else []."""
+    heads = {n.rpartition("-")[0] for n in names}
+    parts = [_DATE_PARTS.get(n.rpartition("-")[2], "") for n in names]
+    return parts if len(heads) == 1 and sorted(parts) == ["DAY", "MONTH", "YEAR"] else []
+
+
+class _Likeness:
+    """What decides whether one record is another: layout, names without the record's prefix, 88 values."""
+
+    def __init__(self, v: dict, by_key: dict[str, list[dict]]) -> None:
+        fields = _expand(v["fields"], v["programs"], by_key)
+        names = _leaf_names(fields)
+        prefix = _prefix(fields)
+        self.date = _date_order(names)
+        self.tails = self.date or [_strip(n, prefix).replace("-", "") for n in names]
+        self.layout = json.dumps([_shape(fields), v["size"]])
+        self.values = json.dumps(_value_sets(fields))
+
+
+def _merge_sets(pending: list[tuple], likeness: list[_Likeness], keys: dict, gloss: _Glossary) -> list[list[int]]:
+    """The indexes of `pending` that are one class each, in the order their first member appears."""
+    buckets: dict[tuple, list[int]] = {}
+    for i, (_, _, conflict, _, _) in enumerate(pending):
+        x = likeness[i]
+        if not conflict and len(x.tails) > 1:
+            buckets.setdefault((x.layout, tuple(x.tails), x.values), []).append(i)
+    sets: list[list[int]] = []
+    for members in buckets.values():
+        reviewed = {i: gloss.reviewed(keys[pending[i][0]]) for i in members}
+        names = sorted({n for n in reviewed.values() if n})
+        # two reviewed names are two classes; with at most one, it names the whole set
+        groups = [[i for i in members if reviewed[i] == n] for n in (*names, None)] if len(names) > 1 else [members]
+        sets += [g for g in groups if len({pending[i][4]["copybook"] for i in g}) > 1]
+    merged = {i for g in sets for i in g}
+    sets += [[i] for i in range(len(pending)) if i not in merged]
+    return sorted(sets, key=min)
+
+
+def _near_reason(a: _Likeness, b: _Likeness) -> str | None:
+    """Why two records that look alike are still two classes (None when they do not look alike)."""
+    if a.layout != b.layout:
+        return "same names, different layout" if a.tails == b.tails and len(a.tails) > 1 else None
+    if a.tails != b.tails:
+        differ = [f"{x} / {y}" for x, y in zip(a.tails, b.tails, strict=True) if x != y]
+        alike = len(a.tails) > 1 and len(differ) * 2 <= len(a.tails)
+        return f"same layout, names differ: {', '.join(differ[:3])}" if alike else None
+    if len(a.tails) < 2:
+        return None
+    return "88 values differ" if a.values != b.values else "reviewed names differ"
+
+
+def _near_matches(sets: list[list[int]], pending: list, likeness: list[_Likeness], javas: list[str]) -> list[dict]:
+    out: list[dict] = []
+    for n, first in enumerate(sets):
+        for m in range(n + 1, len(sets)):
+            second = sets[m]
+            if len({pending[i][4]["copybook"] for i in (*first, *second)}) < 2:
+                continue  # one copybook's own groups are its author's business
+            reason = _near_reason(likeness[first[0]], likeness[second[0]])
+            if reason:
+                out.append({"records": [javas[n], javas[m]], "reason": reason})
+    return out
+
+
 class _Glossary:
     def __init__(self, previous: dict | None) -> None:
         self.previous: dict[str, dict] = dict((previous or {}).get("names") or {})
         self.names: dict[str, dict] = dict(self.previous)  # an entry no program shows this time is kept
         self.classes = {e["java"] for e in self.previous.values() if e.get("kind") in ("class", "enum")}
 
+    def reviewed(self, keys: list[str]) -> str | None:
+        hits = (self.previous[k] for k in keys if k in self.previous)
+        return next((e["java"] for e in hits if e.get("status", "seeded") != "seeded"), None)
+
     def earlier(self, keys: list[str]) -> str | None:
-        return next((self.previous[k]["java"] for k in keys if k in self.previous), None)
+        return self.reviewed(keys) or next((self.previous[k]["java"] for k in keys if k in self.previous), None)
+
+    def kept(self, keys: list[str], computed: str | None) -> str | None:
+        """The earlier name to use. With `computed`, a seeded name counts only if it is that name (or numbered)."""
+        java = self.earlier(keys)
+        if computed is None or java is None or java == self.reviewed(keys):
+            return java
+        return java if java.rstrip("0123456789") == computed else None
 
     def put(self, key: str, java: str, kind: str) -> str:
-        self.names.setdefault(key, {"java": java, "kind": kind, "status": "seeded"})
+        if self.names.get(key, {}).get("status", "seeded") == "seeded":
+            self.names[key] = {"java": java, "kind": kind, "status": "seeded"}
         return java
 
 
-def _name_fields(fields: list[dict], path: str, prefix: str, owner: str, gloss: _Glossary) -> None:
-    keys = [
-        [f"{path}/{n}" for n in (f["cobol"], *sorted(f.get("aliases", set()) - {f["cobol"]}))] for f in fields
-    ]  # fmt: skip
-    taken = {java for java in (gloss.earlier(k) for k in keys) if java}
-    for f, ks in zip(fields, keys, strict=True):
+def _field_keys(path: str, f: dict) -> list[str]:
+    return [f"{path}/{n}" for n in (f["cobol"], *sorted(f.get("aliases", set()) - {f["cobol"]}))]
+
+
+def _name_fields(
+    fields: list[dict], path: str, prefix: str, owner: str, gloss: _Glossary, mirrors: list, fixed: dict[str, str]
+) -> None:
+    """Name the fields of one class. `mirrors`: (path, fields) of the other declarations merged into it, same shape;
+    each gets the same names. `fixed`: COBOL name -> the Java name a merged value type gives it."""
+    mine = [_field_keys(path, f) for f in fields]
+    others = [[_field_keys(p, fs[i]) for p, fs in mirrors] for i in range(len(fields))]
+    keys = [own + [k for ks in other for k in ks] for own, other in zip(mine, others, strict=True)]
+    wanted = [fixed.get(f["cobol"]) for f in fields]
+    taken = {java for java in (gloss.kept(k, w) for k, w in zip(keys, wanted, strict=True)) if java}
+    for i, (f, ks) in enumerate(zip(fields, keys, strict=True)):
         aliases = sorted(f.pop("aliases", set()) - {f["cobol"]})
         if aliases:
             f["aliases"] = aliases
-        if f["cobol"] == "FILLER":
+        if f["cobol"] == "FILLER" and not f.get("fields"):
             continue
-        java = gloss.earlier(ks) or _unique(_field_name(f["cobol"], prefix), taken)
-        f["java"] = gloss.put(ks[0], java, "field")
-        if f.get("conditions"):
-            enum_key = f"{ks[0]}#enum"
+        # the key each declaration is filed under
+        filed = [mine[i][0], *(other[0] for other in others[i])]
+        java = ""
+        if f["cobol"] != "FILLER":
+            java = gloss.kept(ks, wanted[i]) or _unique(wanted[i] or _field_name(f["cobol"], prefix), taken)
+            f["java"] = java
+            for k in filed:
+                gloss.put(k, java, "field")
+        if f.get("conditions") and java:
             enum = gloss.earlier([f"{k}#enum" for k in ks]) or _unique(
                 owner + java[:1].upper() + java[1:], gloss.classes
             )  # fmt: skip
@@ -273,19 +393,23 @@ def _name_fields(fields: list[dict], path: str, prefix: str, owner: str, gloss: 
                     constants[values] = {"java": _unique(name, taken_constants), "cobol": [], "values": c["values"]}
                 if c["cobol"] not in constants[values]["cobol"]:
                     constants[values]["cobol"].append(c["cobol"])
-            f["enum"] = {"java": gloss.put(enum_key, enum, "enum"), "constants": list(constants.values())}
+            for k in filed:
+                gloss.put(f"{k}#enum", enum, "enum")
+            f["enum"] = {"java": enum, "constants": list(constants.values())}
         if f.get("fields"):
-            _name_fields(f["fields"], ks[0], prefix, owner, gloss)
+            below = [(other[0], fs[i]["fields"]) for other, (_, fs) in zip(others[i], mirrors, strict=True)]
+            _name_fields(f["fields"], mine[i][0], prefix, owner, gloss, below, fixed)
 
 
-def _plan_records(found: dict, previous: dict | None) -> tuple[list[dict], dict]:
+def _plan_records(found: dict, previous: dict | None) -> tuple[list[dict], list[dict], dict]:
     gloss = _Glossary(previous)
     records: list[dict] = []
     ids: dict[str, str] = {}  # the record key -> the id of its first variant
     order = sorted(found, key=lambda k: (k.rsplit("#", 2)[0], int(k.rsplit("#", 2)[1]), k))
     pending = []
+    by_key: dict[str, list[dict]] = {}
     for key in order:
-        variants = _variants(found[key])
+        variants = by_key[key] = _variants(found[key])
         for n, v in enumerate(variants, 1):
             names = sorted(v.pop("names").items(), key=lambda kv: (-kv[1], kv[0]))
             v["cobol"] = names[0][0]
@@ -294,24 +418,51 @@ def _plan_records(found: dict, previous: dict | None) -> tuple[list[dict], dict]
             ids.setdefault(key, rid)
             pending.append((rid, n, len(variants) > 1, aliases, v))
     keys = {rid: [f"{v['copybook']}/{name}" for name in (v["cobol"], *aliases)] for rid, _, _, aliases, v in pending}
-    for rid, n, conflict, aliases, v in pending:
+    likeness = [_Likeness(v, by_key) for *_, v in pending]  # before any merge changes the fields
+    sets = _merge_sets(pending, likeness, keys, gloss)
+    for members in sets:
+        # the declaration most programs copy stands for the class
+        lead = max(members, key=lambda i: (len(pending[i][4]["programs"]), -i))
+        rid, n, conflict, aliases, v = pending[lead]
+        rest = [pending[i] for i in members if i != lead]
+        every = [k for i in members for k in keys[pending[i][0]]]  # copybook order: the first earlier name wins
+        date = likeness[lead].date if rest else []
+        computed = "Date" + "".join(part[0] for part in date).title() if date else None
+        mirrors, fixed = [], {}
+        for other_rid, _, _, _, other in rest:
+            ids[other_rid] = rid
+            mirrors.append((keys[other_rid][0], other["fields"]))
+        if date:
+            for f in (*v["fields"], *(f for _, fs in mirrors for f in fs)):
+                fixed[f["cobol"]] = _DATE_PARTS[f["cobol"].rpartition("-")[2]].lower()
+        # a REDEFINES prefix, or the date's qualifier, is dropped from the names
         prefix = _prefix(v["fields"])
-        base = gloss.earlier(keys[rid])
+        for _, fields in mirrors:
+            _merge(v["fields"], fields)
+        base = gloss.kept(every, computed)
         if base is None:
-            java = _unique(_class_name(v["cobol"], prefix), gloss.classes)
+            java = _unique(computed or _class_name(v["cobol"], prefix), gloss.classes)
         else:  # the reviewed name is the first variant's; a conflicting layout is told apart by its number
             java = base if n == 1 else _unique(f"{base}{n}", gloss.classes)
         if n == 1:
-            gloss.put(keys[rid][0], java, "class")
-        _name_fields(v["fields"], keys[rid][0], prefix, java, gloss)
-        programs = sorted(v["programs"])
-        records.append(
-            {"id": rid, "copybook": v["copybook"], "cobol": v["cobol"], "aliases": aliases, "java": java,
-             "package": _package(v["copybook"]), "programs": programs, "shared": len(programs) > 1,
-             "conflict": conflict, "redefines": v["redefines"], "size": v["size"], "fields": v["fields"]}
-        )  # fmt: skip
+            for i in members:
+                gloss.put(keys[pending[i][0]][0], java, "class")
+        _name_fields(v["fields"], keys[rid][0], prefix, java, gloss, mirrors, fixed)
+        programs = sorted(set().union(*(pending[i][4]["programs"] for i in members)))
+        spelled = {v["cobol"], *aliases, *(name for r in rest for name in (r[4]["cobol"], *r[3]))}
+        record = {"id": rid, "copybook": v["copybook"], "cobol": v["cobol"], "aliases": sorted(spelled - {v["cobol"]}),
+                  "java": java, "package": "domain.common" if date else _package(v["copybook"]), "programs": programs,
+                  "shared": len(programs) > 1, "conflict": conflict, "redefines": v["redefines"], "size": v["size"],
+                  "fields": v["fields"]}  # fmt: skip
+        if rest:
+            record["merged"] = [
+                {"id": r[0], "copybook": r[4]["copybook"], "cobol": r[4]["cobol"], "programs": sorted(r[4]["programs"])}
+                for r in rest
+            ]
+        records.append(record)
     _resolve_references(records, ids)
-    return records, {"names": dict(sorted(gloss.names.items()))}
+    near = _near_matches(sets, pending, likeness, [r["java"] for r in records])
+    return records, near, {"names": dict(sorted(gloss.names.items()))}
 
 
 def _resolve_references(records: list[dict], ids: dict[str, str]) -> None:
@@ -360,7 +511,7 @@ def seed(
                 unreadable.append({"program": name, "reason": f"{type(e).__name__}: {why}"})
                 continue
             _Reader(root, name, path, screens, found).read(records)
-    planned, glossary = _plan_records(found, previous)
+    planned, near, glossary = _plan_records(found, previous)
     packages: dict[str, list[str]] = {}
     for r in planned:
         packages.setdefault(r["package"], []).append(r["java"])
@@ -370,11 +521,18 @@ def seed(
         "screen_maps": sorted(screens),
         "packages": {k: sorted(v) for k, v in sorted(packages.items())},
         "records": planned,
+        "near_matches": near,
     }
     return plan, glossary
 
 
-_SHOWN_PROGRAMS = 6  # sharing programs named per record; the rest are counted
+_SHOWN = 6  # programs, names or declarations listed per line; the rest are counted
+
+
+def _listed(names: list[str]) -> str:
+    """The first few names, quoted, and a count of the rest."""
+    more = f" and {len(names) - _SHOWN} more" if len(names) > _SHOWN else ""
+    return ", ".join(f"`{n}`" for n in names[:_SHOWN]) + more
 
 
 def _field_lines(fields: list[dict], depth: int) -> list[str]:
@@ -397,7 +555,7 @@ def _field_lines(fields: list[dict], depth: int) -> list[str]:
         if f.get("redefines"):
             notes.append(f"redefines `{f['redefines']}`")
         if f.get("aliases"):
-            notes.append("also " + ", ".join(f"`{a}`" for a in f["aliases"]))
+            notes.append("also " + _listed(f["aliases"]))
         out.append(f"{pad}- `{f['cobol']}` -> `{f['java']}`" + (f" ({'; '.join(notes)})" if notes else ""))
         enum = f.get("enum")
         if enum:
@@ -431,14 +589,20 @@ def prompt_section(plan: dict, programs: list[str], written: dict[str, list[str]
         out += ["", f"### `{r['java']}` (`{r['package']}`)", ""]
         out.append(f"COBOL `{r['cobol']}` of `{r['copybook']}`{size}.")
         if r["aliases"]:
-            out.append("Also named " + ", ".join(f"`{a}`" for a in r["aliases"]) + ".")
+            out.append("Also named " + _listed(r["aliases"]) + ".")
+        if r.get("merged"):
+            books = sorted({m["copybook"] for m in r["merged"]} - {r["copybook"]})
+            out.append(f"One class for the same layout in {_listed(books)} too.")
         if others:
-            more = f" and {len(others) - _SHOWN_PROGRAMS} more" if len(others) > _SHOWN_PROGRAMS else ""
-            out.append("Also used by " + ", ".join(f"`{p}`" for p in others[:_SHOWN_PROGRAMS]) + more + ".")
+            out.append(f"Also used by {_listed(others)}.")
         elif not r["shared"]:
             out.append("Only this case uses it.")
         if r["conflict"]:
             out.append("**Layout conflict:** another record from the same declaration differs; do not merge them.")
+        for near in plan.get("near_matches") or []:
+            if r["java"] in near["records"]:
+                other = near["records"][1 - near["records"].index(r["java"])]
+                out.append(f"Looks like `{other}` but is a separate class: {near['reason']}.")
         for path in (written or {}).get(r["java"], []):
             out.append(
                 f"**Already written:** `{path}`. Check it holds this record, then reuse or extend it; its name "
@@ -467,6 +631,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"{plan['programs']} programs ({len(plan['unreadable'])} unreadable), {len(records)} records, "
         f"{sum(r['shared'] for r in records)} shared, {sum(r['conflict'] for r in records)} in conflict, "
+        f"{sum(bool(r.get('merged')) for r in records)} merged, {len(plan['near_matches'])} near matches, "
         f"{len(glossary['names'])} names -> {args.out}"
     )
     return 0

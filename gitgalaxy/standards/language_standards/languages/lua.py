@@ -303,7 +303,8 @@ DEFINITION: dict[str, Any] = {
             r"\b(ffi\.cast|ffi\.new|ffi\.cdef|ffi\.typeof|ffi\.sizeof|ffi\.alignof|ffi\.offsetof|ffi\.string|ffi\.copy|ffi\.fill)\b"
         ),
         # 36. memory_alloc: Manual Memory Management. Garbage collection triggers and FFI malloc.
-        "memory_alloc": re.compile(r"\b(ffi\.C\.malloc|ffi\.C\.free|ffi\.C\.calloc|ffi\.C\.realloc|collectgarbage)\b"),
+        # #10892: `ffi.C.free` is a release, counted by `cleanup`.
+        "memory_alloc": re.compile(r"\b(ffi\.C\.malloc|ffi\.C\.calloc|ffi\.C\.realloc|collectgarbage)\b"),
         # 37. inline_asm: Bare Metal.
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---

@@ -45,8 +45,10 @@ def reasons(proc: S.Procedure, records: list) -> dict[str, int]:
     def add(k: str) -> None:
         out[k] = out.get(k, 0) + 1
 
-    if P.performs_cyclically(proc):
+    if P.performs_cyclically(proc) and P.cycle_blocker(proc):
         add("cyclic-perform")
+    if P.range_exit_reentry(proc):
+        add("perform-range-exit")
     for i, p in enumerate(proc.paragraphs):
         for s in S.walk(p.body):
             if s.kind == "GOTO":

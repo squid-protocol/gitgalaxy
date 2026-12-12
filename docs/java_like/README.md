@@ -107,7 +107,10 @@ one method per field shape ([stage map](../../tests/java_targets/carddemo-acctup
 | file stores as Spring beans (#10913, slice 1) | `beans` + `det/beans.py` | a CICS service's VSAM stores move into a constructor-injected `<Name>FileStores` `@Component`; a text pass over the port, off by default. A store that reads program state stays in the service |
 
 What still holds the dispatcher: no program for HANDLE AID / PUSH-POP HANDLE any more (#10960, #10903; the last HANDLE
-residue, a label whose path is a PERFORM of a paragraph that RETURNs, is taken too); recursive PERFORM (#10904).
+residue, a label whose path is a PERFORM of a paragraph that RETURNs, is taken too).
+A recursive PERFORM is structured (#10904 slice 3): each PERFORM is counted (`enterPerform` / `exitPerform`) so the
+port stops at the same 255 as the dispatcher (register C20). It still dispatches when the program also has a GO TO, ALTER
+or HANDLE, or when control can pass the end of an outer PERFORM range from inside a nested one.
 A GO TO DEPENDING whose every target returns, ends the task or is a terminal paragraph is a structured `switch` (#10904
 slice 1); one with a target that comes back still dispatches.
 ALTER (a `switch` on the altered target), a GO TO to its own paragraph and a GO TO loop head whose arms all come back

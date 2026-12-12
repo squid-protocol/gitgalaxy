@@ -36,6 +36,18 @@ public abstract class DetProgram {
         performDepth = 0;
     }
 
+    /** The structured style's PERFORM of a program that can recurse: counts one frame, as {@link #perform} does. */
+    protected final void enterPerform() {
+        if (++performDepth >= performLimit) {
+            throw new PerformDepthExceeded();
+        }
+    }
+
+    /** The counted PERFORM returned. An exception past it ends the run; the next entry starts with resetPerform. */
+    protected final void exitPerform() {
+        performDepth--;
+    }
+
     /** GOBACK / STOP RUN. */
     protected static final class Goback extends RuntimeException {
         private static final long serialVersionUID = 1L;

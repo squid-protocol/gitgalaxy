@@ -169,7 +169,8 @@ def test_colliding_names_and_unreadable_programs_are_kept_apart_and_listed(tmp_p
         tmp_path,
         {
             "one/CUST.cpy": record,
-            "two/CUSTB.cpy": record,
+            # another layout of the same record name: two classes
+            "two/CUSTB.cpy": record.replace("PIC 9(6).", "PIC 9(8).", 1),
             "cbl/A.cbl": _program("A", "COPY CUST."),
             "cbl/B.cbl": _program("B", "COPY CUSTB."),
             "cbl/BROKEN.cbl": _program("BROKEN", "COPY NOSUCH."),
@@ -243,3 +244,176 @@ def test_the_prompt_section_names_an_unreadable_program_and_a_layout_conflict():
     text = SD.prompt_section(plan, ["a.cbl", "b.cbl"])
     assert "**Not in the plan:** `b.cbl` could not be read (Refused: no)." in text
     assert "do not merge" in text
+
+
+# ---- one class for the same layout declared in different copybooks (slice 3) ----
+
+
+def _two(tmp_path, one, two, **more):
+    """An estate where program A copies copybook ONE and program B copies copybook TWO."""
+    return _estate(
+        tmp_path,
+        {
+            "cpy/ONE.cpy": _cobol(*one),
+            "cpy/TWO.cpy": _cobol(*two),
+            "cbl/A.cbl": _program("A", "COPY ONE."),
+            "cbl/B.cbl": _program("B", "COPY TWO."),
+            **more,
+        },
+    )
+
+
+def _record_of(prefix, last="NAME", pic="X(10)", extra=""):
+    return (f"01 {prefix}-REC.", f"   05 {prefix}-ID PIC 9(6){extra}.", f"   05 {prefix}-{last} PIC {pic}.")
+
+
+def test_the_same_layout_in_two_copybooks_is_one_class(tmp_path):
+    estate = _two(tmp_path, _record_of("TRAN"), _record_of("DALY"))
+    plan, glossary = SD.seed(estate)
+    (record,) = plan["records"]
+    assert (record["java"], record["copybook"], record["programs"]) == (
+        "Tran",
+        "cpy/ONE.cpy",
+        ["cbl/A.cbl", "cbl/B.cbl"],
+    )
+    assert record["merged"] == [
+        {"id": "cpy/TWO.cpy#1#1", "copybook": "cpy/TWO.cpy", "cobol": "DALY-REC", "programs": ["cbl/B.cbl"]}
+    ]
+    assert record["aliases"] == ["DALY-REC"] and record["shared"] and plan["near_matches"] == []
+    assert _fields(record)["TRAN-ID"]["aliases"] == ["DALY-ID"]
+    # each declaration keeps its own keys, with the one name
+    names = glossary["names"]
+    assert names["cpy/TWO.cpy/DALY-REC"]["java"] == "Tran"
+    assert names["cpy/ONE.cpy/TRAN-REC/TRAN-NAME"]["java"] == names["cpy/TWO.cpy/DALY-REC/DALY-NAME"]["java"] == "name"
+    assert SD.seed(estate, previous=glossary) == (plan, glossary)
+
+
+def test_hyphenation_alone_does_not_keep_records_apart_and_01_less_copybooks_merge(tmp_path):
+    fields = ("05 CUST-ID PIC 9(6).", "05 CUST-DOB-YYYYMMDD PIC X(10).")
+    dashed = ("05 CUST-ID PIC 9(6).", "05 CUST-DOB-YYYY-MM-DD PIC X(10).")
+    estate = _two(tmp_path, ("01 CUSTOMER-RECORD.", *fields), ("01 CUSTOMER-RECORD.", *dashed))
+    plan, _ = SD.seed(estate)
+    assert [r["java"] for r in plan["records"]] == ["Customer"]
+    bare = _two(tmp_path / "bare", fields, dashed, **{
+        "cbl/A.cbl": _program("A", "01 AREA-A.", "COPY ONE."),
+        "cbl/B.cbl": _program("B", "01 AREA-B.", "COPY TWO."),
+    })  # fmt: skip
+    assert len(SD.seed(bare)[0]["records"]) == 1
+
+
+def test_one_dates_parts_match_however_they_are_spelled(tmp_path):
+    def date(name, day, month, year):
+        return (f"01 {name}.", f"   05 {day} PIC 99.", f"   05 {month} PIC 99.", f"   05 {year} PIC 9999.")
+
+    estate = _estate(
+        tmp_path,
+        {
+            "cpy/ACC.cpy": _cobol(
+                *date("OPENED", "OPENED-DAY", "OPENED-MONTH", "OPENED-YEAR"),
+                *date("STATED", "STATED-DAY", "STATED-MONTH", "STATED-YEAR"),
+            ),
+            "cpy/INQ.cpy": _cobol(*date("DOB", "DOB-DD", "DOB-MM", "DOB-YYYY")),
+            "cpy/YMD.cpy": _cobol(*date("REV", "REV-YY", "REV-MM", "REV-DD")),
+            "cbl/A.cbl": _program("A", "COPY ACC."),
+            "cbl/B.cbl": _program("B", "COPY INQ.", "COPY YMD."),
+        },
+    )
+    plan, glossary = SD.seed(estate)
+    records = {r["java"]: r for r in plan["records"]}
+    assert sorted(records) == ["DateDmy", "Rev"]
+    date_class = records["DateDmy"]
+    assert date_class["package"] == "domain.common" and len(date_class["merged"]) == 2
+    assert [f["java"] for f in date_class["fields"]] == ["day", "month", "year"]
+    assert glossary["names"]["cpy/INQ.cpy/DOB/DOB-MM"]["java"] == "month"
+    assert glossary["names"]["cpy/ACC.cpy/STATED"]["java"] == "DateDmy"
+    # the other order is another class
+    assert "merged" not in records["Rev"]
+
+
+@pytest.mark.parametrize(
+    ("other", "reason"),
+    [
+        (_record_of("B", pic="X(12)"), "same names, different layout"),
+        (_record_of("B", extra=" COMP-3"), "same names, different layout"),
+        (_record_of("B", pic="X(5) OCCURS 2"), "same names, different layout"),
+        (_record_of("B", last="CODE"), "same layout, names differ: NAME / CODE"),
+        ((*_record_of("B"), "      88 B-VIP VALUE 'V'."), "88 values differ"),
+    ],
+)
+def test_a_near_match_is_reported_and_not_merged(tmp_path, other, reason):
+    plan, _ = SD.seed(_two(tmp_path, _record_of("A"), other))
+    assert [r["java"] for r in plan["records"]] == ["A", "B"]
+    assert not any("merged" in r for r in plan["records"])
+    assert plan["near_matches"] == [{"records": ["A", "B"], "reason": reason}]
+    text = SD.prompt_section(plan, ["cbl/A.cbl"])
+    assert f"Looks like `B` but is a separate class: {reason}." in text
+
+
+def test_what_is_not_the_same_record_is_left_alone(tmp_path):
+    unrelated = ("01 B-REC.", "   05 B-CODE PIC 9(6).", "   05 B-CITY PIC X(10).")
+    plan, _ = SD.seed(_two(tmp_path / "unrelated", _record_of("A"), unrelated))
+    assert len(plan["records"]) == 2 and plan["near_matches"] == []
+    # one named item is no evidence
+    plan, _ = SD.seed(_two(tmp_path / "one", ("01 A-REC.", "   05 A-ID PIC 9."), ("01 B-REC.", "   05 B-ID PIC 9.")))
+    assert len(plan["records"]) == 2
+    # one copybook's own groups are its author's business
+    both = (*_record_of("A"), *_record_of("B"))
+    plan, _ = SD.seed(
+        _estate(tmp_path / "own", {"cpy/ONE.cpy": _cobol(*both), "cbl/A.cbl": _program("A", "COPY ONE.")})
+    )
+    assert len(plan["records"]) == 2 and plan["near_matches"] == []
+    # a record in layout conflict is not merged with anything
+    conflict = _two(tmp_path / "conflict", ("01 K-REC.", "   05 K-ID PIC :W:.", "   05 K-NAME PIC X."), (
+        "01 J-REC.", "   05 J-ID PIC 9(6).", "   05 J-NAME PIC X."
+    ), **{
+        "cbl/A.cbl": _program("A", "COPY ONE REPLACING ==:W:== BY ==9(6)==."),
+        "cbl/C.cbl": _program("C", "COPY ONE REPLACING ==:W:== BY ==9(8)==."),
+    })  # fmt: skip
+    plan, _ = SD.seed(conflict)
+    assert len(plan["records"]) == 3 and not any("merged" in r for r in plan["records"])
+
+
+def test_a_nested_record_is_compared_by_what_it_holds(tmp_path):
+    def outer(name, pic):
+        return (
+            f"01 {name}-REC.",
+            f"   05 {name}-ID PIC 9(6).",
+            f"   05 {name}-ADDR.",
+            f"      10 {name}-STREET PIC {pic}.",
+            f"      10 {name}-TOWN PIC X(4).",
+        )
+
+    plan, _ = SD.seed(_two(tmp_path / "same", outer("A", "X(8)"), outer("B", "X(8)")))
+    assert len([r for r in plan["records"] if r["copybook"] == "cpy/ONE.cpy"]) == len(plan["records"])
+    ids = {r["id"] for r in plan["records"]}
+    assert all(f["record"] in ids for r in plan["records"] for f in r["fields"] if f.get("record"))
+    plan, _ = SD.seed(_two(tmp_path / "differ", outer("A", "X(8)"), outer("B", "X(9)")))
+    assert not any("merged" in r for r in plan["records"])
+
+
+def test_reviewed_names_decide_and_an_old_numbered_seed_is_replaced(tmp_path):
+    estate = _two(tmp_path, _record_of("CUST"), _record_of("CUST"))
+    old = {
+        "cpy/ONE.cpy/CUST-REC": {"java": "Cust", "kind": "class", "status": "seeded"},
+        "cpy/TWO.cpy/CUST-REC": {"java": "Cust2", "kind": "class", "status": "seeded"},
+    }
+    plan, glossary = SD.seed(estate, previous={"names": old})
+    assert [r["java"] for r in plan["records"]] == ["Cust"]
+    assert glossary["names"]["cpy/TWO.cpy/CUST-REC"]["java"] == "Cust"
+
+    old["cpy/TWO.cpy/CUST-REC"] = {"java": "Client", "kind": "class", "status": "reviewed"}
+    plan, glossary = SD.seed(estate, previous={"names": old})
+    assert [r["java"] for r in plan["records"]] == ["Client"]
+    assert glossary["names"]["cpy/ONE.cpy/CUST-REC"]["java"] == "Client"
+
+    old["cpy/ONE.cpy/CUST-REC"] = {"java": "Payer", "kind": "class", "status": "reviewed"}
+    plan, _ = SD.seed(estate, previous={"names": old})
+    assert [r["java"] for r in plan["records"]] == ["Payer", "Client"]
+    assert plan["near_matches"] == [{"records": ["Payer", "Client"], "reason": "reviewed names differ"}]
+
+
+def test_the_prompt_names_the_other_copybooks_of_a_merged_class(tmp_path):
+    plan, _ = SD.seed(_two(tmp_path, _record_of("TRAN"), _record_of("DALY")))
+    text = SD.prompt_section(plan, ["cbl/B.cbl"])
+    assert "### `Tran` (`domain.one`)" in text
+    assert "One class for the same layout in `cpy/TWO.cpy` too." in text

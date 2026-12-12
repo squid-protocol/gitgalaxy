@@ -42,6 +42,12 @@ VIEW_CALL = re.compile(r"^\s*(?:as|release)[A-Z]\w*\(\);", re.M)
 SHOWN = ("proved", "holes", "typed_fields", "byte_fields", "runtime_calls_per_100_loc", "view_switches", "loc")
 
 
+# a typed item held by the service, or by a view's class (proto `variants`: indented once more, with its COBOL comment)
+TYPED_FIELD = re.compile(
+    r"^(?:    private (?:String|long|BigDecimal) \w+;|        (?:String|long|BigDecimal) \w+;  // )", re.M
+)
+
+
 def default_cases() -> list[str]:
     return [ln.split("#")[0].strip() for ln in CASES_FILE.read_text(encoding="utf-8").splitlines()
             if ln.split("#")[0].strip()]  # fmt: skip
@@ -55,7 +61,7 @@ def metrics(case_row: dict, java_dir: Path) -> dict:
         "error": case_row.get("error"),
         "holes": len(case_row.get("holes") or []),
         "translated": f"{case_row.get('translated_statements')}/{case_row.get('statements')}",
-        "typed_fields": sum(len(re.findall(r"^    private (?:String|long|BigDecimal) \w+;", t, re.M)) for t in texts),
+        "typed_fields": sum(len(TYPED_FIELD.findall(t)) for t in texts),
         "byte_fields": sum(len(re.findall(r"^    private (?:final )?Field \w+", t, re.M)) for t in texts),
         "view_switches": sum(len(VIEW_CALL.findall(t)) for t in texts),
         "dispatchers": sum("protected int run(int i)" in t for t in texts),  # paragraph-number dispatchers left

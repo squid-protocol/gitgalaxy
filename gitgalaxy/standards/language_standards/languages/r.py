@@ -13,7 +13,7 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE
 
-from .._shared_patterns import CALLS_OUT_UNSUPPORTED, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+from .._shared_patterns import CALLS_OUT_R, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
 
 # An R name: a letter, or a `.` not followed by a digit, then word characters and `.`.
 _NAME = r"(?:[^\W\d_]|\.(?![0-9]))[" + ID_CONTINUE + r".]*"
@@ -49,7 +49,8 @@ DEFINITION: dict[str, Any] = {
     "import_capture_multiline_only": True,
     "rules": {
         # A call-graph extractor is not built yet (#6572 sibling): declare it unsupported rather than guess.
-        "calls_out": CALLS_OUT_UNSUPPORTED,
+        # #10705: `name(` and `pkg::name(`; `function(`, `if (` and the other keywords are no call.
+        "calls_out": CALLS_OUT_R,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         "branch": re.compile(r"(?<![\w.$@])(?:if|else|for|while|repeat|switch|ifelse)\b(?![\w.])"),
         "short_circuit": re.compile(r"&&|\|\|"),
@@ -148,7 +149,10 @@ DEFINITION: dict[str, Any] = {
         # Group 1 is the package: `library(dplyr)`, `library("dplyr")`, `require(x, quietly = TRUE)` and
         # `library(package = "x")` name it; `requireNamespace("x")` inside a condition names nothing.
         "_dependency_capture": re.compile(
-            r"^[ \t]*" + _ATTACH + r"[ \t]*\([ \t]*(?:package[ \t]*=[ \t]*)?[\"']?(" + _NAME + r")", re.M
+            r"^[ \t]*" + _ATTACH + r"[ \t]*\([ \t]*(?:package[ \t]*=[ \t]*)?[\"']?(" + _NAME + r")"
+            # #10705: `source("util.R")` / `source(file = "lib/util.R")` names a script file (group 2).
+            r"|^[ \t]*(?:sys\.)?source[ \t]*\([ \t]*(?:file[ \t]*=[ \t]*)?[\"']([^\"'\n]{1,256}\.[Rr])[\"']",
+            re.M,
         ),
         "ownership": re.compile(
             r"^[ \t]*#+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*$",

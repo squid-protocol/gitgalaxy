@@ -4838,6 +4838,131 @@
         "import:python/wtfpython/mixed_tabs_and_spaces.py"
       ]
     },
+    "r/dplyr_package": {
+      "r/dplyr_package/across.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/deparse.R"
+      ],
+      "r/dplyr_package/arrange.R": [
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/dplyr_package/bind-cols.R": [
+        "fcall:r/rlang_package/attr.R"
+      ],
+      "r/dplyr_package/bind-rows.R": [
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/dplyr_package/case-match.R": [
+        "fcall:r/dplyr_package/case-when.R"
+      ],
+      "r/dplyr_package/case-when.R": [
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/deparse.R"
+      ],
+      "r/dplyr_package/coalesce.R": [
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/dplyr_package/colwise-arrange.R": [
+        "fcall:r/dplyr_package/arrange.R",
+        "fcall:r/dplyr_package/colwise-mutate.R"
+      ],
+      "r/dplyr_package/colwise-distinct.R": [
+        "fcall:r/dplyr_package/colwise-mutate.R"
+      ],
+      "r/dplyr_package/colwise-filter.R": [
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/dplyr_package/colwise-funs.R": [
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/deparse.R"
+      ],
+      "r/dplyr_package/colwise-group-by.R": [
+        "fcall:r/dplyr_package/colwise-mutate.R"
+      ],
+      "r/dplyr_package/colwise-mutate.R": [
+        "fcall:r/dplyr_package/colwise-funs.R",
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-signal.R"
+      ]
+    },
+    "r/rlang_package": {
+      "r/rlang_package/arg.R": [
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/deparse.R"
+      ],
+      "r/rlang_package/bytes.R": [
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/rlang_package/c-lib.R": [
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/rlang_package/call.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/rlang_package/cnd-abort.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-last.R",
+        "fcall:r/rlang_package/cnd-message.R",
+        "fcall:r/rlang_package/cnd-signal.R",
+        "fcall:r/rlang_package/cnd.R",
+        "fcall:r/rlang_package/deparse.R"
+      ],
+      "r/rlang_package/cnd-entrace.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd-handlers.R",
+        "fcall:r/rlang_package/cnd-last.R",
+        "fcall:r/rlang_package/cnd-signal.R",
+        "fcall:r/rlang_package/cnd.R"
+      ],
+      "r/rlang_package/cnd-handlers.R": [
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd-entrace.R",
+        "fcall:r/rlang_package/cnd.R"
+      ],
+      "r/rlang_package/cnd-last.R": [
+        "fcall:r/rlang_package/cnd.R"
+      ],
+      "r/rlang_package/cnd-message.R": [
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd.R"
+      ],
+      "r/rlang_package/cnd-signal.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/c-lib.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd.R"
+      ],
+      "r/rlang_package/cnd.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd-message.R",
+        "fcall:r/rlang_package/cnd-signal.R"
+      ],
+      "r/rlang_package/deparse.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd-signal.R"
+      ]
+    },
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": [
         "import:hlasm/che4z_hlasm/output.hlasm"

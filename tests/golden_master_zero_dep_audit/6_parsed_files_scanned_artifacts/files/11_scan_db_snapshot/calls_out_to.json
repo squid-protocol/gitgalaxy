@@ -178028,521 +178028,3298 @@
     },
     "r/dplyr_package": {
       "r/dplyr_package/across.R": {
-        "across@216": [],
-        "across_glue_mask@412": [],
-        "across_missing_cols_deprecate_warn@849": [],
-        "across_setup@423": [],
-        "apply_unpack_spec@910": [],
-        "as_across_fn_call@822": [],
-        "c_across@397": [],
-        "c_across_missing_cols_deprecate_warn@868": [],
-        "c_across_setup@546": [],
-        "data_mask_top@530": [],
-        "df_unpack@879": [],
-        "dplyr_quosure_name@571": [],
-        "dplyr_quosures@581": [],
-        "error@333": [],
-        "expand_across@685": [],
-        "expand_if_across@623": [],
-        "if_all@366": [],
-        "if_any@355": [],
-        "is_inlinable_formula@1029": [],
-        "is_inlinable_function@1005": [],
-        "is_inlinable_lambda@845": [],
-        "new_dplyr_quosure@566": [],
-        "quo_eval_fns@943": [],
-        "quo_set_env_to_data_mask_top@540": [],
-        "uninline@519": [],
-        "validate@968": []
+        "across@216": [
+          "peek_mask",
+          "caller_env",
+          "context_peek_bare",
+          "current_env",
+          "enquo",
+          "quo_get_env",
+          "quo_is_missing",
+          "across_missing_cols_deprecate_warn",
+          "quo_set_expr",
+          "expr",
+          "everything",
+          "is_missing",
+          "check_dots_empty0",
+          "quo_eval_fns",
+          "is_bool",
+          "is_string",
+          "stop_input_type",
+          "across_setup",
+          "missing",
+          "c",
+          "deprecate_warn",
+          "length",
+          "dplyr_new_tibble",
+          "list",
+          "map",
+          "uninline",
+          "is.null",
+          "set_names",
+          "seq_len",
+          "vector",
+          "on.exit",
+          "context_poke",
+          "withCallingHandlers",
+          "fn",
+          "vec_size_common",
+          "vec_recycle_common",
+          "names",
+          "df_unpack"
+        ],
+        "across_glue_mask@412": [
+          "env",
+          "env_bind_active"
+        ],
+        "across_missing_cols_deprecate_warn@849": [
+          "context_peek_bare",
+          "global_env",
+          "deprecate_warn",
+          "I",
+          "glue"
+        ],
+        "across_setup@423": [
+          "caller_env",
+          "enquo",
+          "quo_set_env_to_data_mask_top",
+          "is.null",
+          "quo_is_call",
+          "c",
+          "glue",
+          "abort",
+          "eval_select",
+          "names",
+          "across_glue_mask",
+          "vec_as_names",
+          "list",
+          "is.function",
+          "is.list",
+          "seq_along",
+          "which",
+          "length",
+          "rep"
+        ],
+        "apply_unpack_spec@910": [
+          "names",
+          "vec_rep",
+          "length",
+          "env",
+          "glue",
+          "as.character"
+        ],
+        "as_across_fn_call@822": [
+          "is_inlinable_lambda",
+          "names",
+          "formals",
+          "body",
+          "expr_substitute",
+          "sym",
+          "new_quosure",
+          "call2"
+        ],
+        "c_across@397": [
+          "peek_mask",
+          "enquo",
+          "quo_is_missing",
+          "c_across_missing_cols_deprecate_warn",
+          "quo_set_expr",
+          "expr",
+          "everything",
+          "c_across_setup",
+          "vec_c",
+          "zap"
+        ],
+        "c_across_missing_cols_deprecate_warn@868": [
+          "caller_env",
+          "deprecate_warn",
+          "I"
+        ],
+        "c_across_setup@546": [
+          "caller_env",
+          "enquo",
+          "quo_set_env_to_data_mask_top",
+          "eval_select",
+          "names"
+        ],
+        "data_mask_top@530": [
+          "env_has",
+          "env_parent",
+          "env_get"
+        ],
+        "df_unpack@879": [
+          "caller_env",
+          "vec_size",
+          "dplyr_new_list",
+          "names",
+          "which",
+          "map_lgl",
+          "map2",
+          "df_list",
+          "dplyr_new_tibble",
+          "vec_as_names"
+        ],
+        "dplyr_quosure_name@571": [
+          "with_no_rlang_infix_labeling",
+          "as_label"
+        ],
+        "dplyr_quosures@581": [
+          "quos",
+          "names2",
+          "seq_along",
+          "new_dplyr_quosure"
+        ],
+        "error@333": [
+          "c",
+          "glue",
+          "abort"
+        ],
+        "expand_across@685": [
+          "attr",
+          "quo_is_call",
+          "c",
+          "list",
+          "context_peek_bare",
+          "current_env",
+          "local_error_call",
+          "call",
+          "quo_get_env",
+          "match.call",
+          "quo_get_expr",
+          "is_null",
+          "peek_mask",
+          "names",
+          "eval_tidy",
+          "is_false",
+          "across_missing_cols_deprecate_warn",
+          "expr",
+          "everything",
+          "as_quosure",
+          "quo_eval_fns",
+          "across_setup",
+          "length",
+          "is.null",
+          "pmap",
+          "seq_along",
+          "new_quosure",
+          "sym",
+          "empty_env",
+          "new_dplyr_quosure",
+          "seq_len",
+          "new_list",
+          "as_across_fn_call"
+        ],
+        "expand_if_across@623": [
+          "quo_is_call",
+          "c",
+          "match.call",
+          "quo_get_expr",
+          "quo_get_env",
+          "is_null",
+          "context_local",
+          "current_env",
+          "local_error_call",
+          "call",
+          "quote",
+          "expand_across",
+          "quo_set_expr",
+          "expr",
+          "list",
+          "asNamespace",
+          "new_quosure",
+          "baseenv"
+        ],
+        "if_all@366": [
+          "context_local",
+          "current_env",
+          "across",
+          "dplyr_new_list",
+          "vec_size",
+          "dplyr_list_pall"
+        ],
+        "if_any@355": [
+          "context_local",
+          "current_env",
+          "across",
+          "dplyr_new_list",
+          "vec_size",
+          "dplyr_list_pany"
+        ],
+        "is_inlinable_formula@1029": [
+          "is_formula",
+          "all.names",
+          "any",
+          "grepl"
+        ],
+        "is_inlinable_function@1005": [
+          "is_function",
+          "formals",
+          "length",
+          "all.names",
+          "body"
+        ],
+        "is_inlinable_lambda@845": [
+          "is_function",
+          "identical",
+          "fn_env",
+          "empty_env"
+        ],
+        "new_dplyr_quosure@566": [
+          "attr",
+          "list2"
+        ],
+        "quo_eval_fns@943": [
+          "caller_env",
+          "quo_set_env_to_data_mask_top",
+          "empty_env",
+          "eval_tidy",
+          "quo",
+          "current_env",
+          "obj_is_list",
+          "map",
+          "validate"
+        ],
+        "quo_set_env_to_data_mask_top@540": [
+          "quo_get_env",
+          "data_mask_top",
+          "quo_set_env"
+        ],
+        "uninline@519": [
+          "identical",
+          "get_env",
+          "empty_env",
+          "set_env"
+        ],
+        "validate@968": [
+          "is_formula",
+          "is_function",
+          "identical",
+          "get_env",
+          "is_inlinable_function",
+          "set_env",
+          "empty_env",
+          "is_inlinable_formula",
+          "expr_substitute",
+          "quote",
+          "new_function",
+          "pairlist2",
+          "f_rhs",
+          "as_function",
+          "abort"
+        ]
       },
       "r/dplyr_package/all-equal.R": {
-        "all_equal@34": [],
-        "equal_data_frame@60": []
+        "all_equal@34": [
+          "deprecate_warn",
+          "equal_data_frame"
+        ],
+        "equal_data_frame@60": [
+          "is_compatible",
+          "isTRUE",
+          "glue_collapse",
+          "nrow",
+          "df_n_col",
+          "as_tibble",
+          "dplyr_locate_sorted_groups",
+          "names",
+          "any",
+          "vec_in",
+          "sort",
+          "map_int",
+          "which",
+          "paste0",
+          "lengths",
+          "all",
+          "vec_equal"
+        ]
       },
       "r/dplyr_package/arrange.R": {
-        "arrange.data.frame@88": [],
-        "arrange@82": [],
-        "arrange_rows@101": [],
-        "dplyr_order_legacy@235": [],
-        "dplyr_proxy_order_legacy@247": [],
-        "is_desc_call@110": [],
-        "locale_to_chr_proxy_collate@189": [],
-        "sort_key_generator@227": []
+        "arrange.data.frame@88": [
+          "enquos",
+          "c",
+          "quos",
+          "groups",
+          "arrange_rows",
+          "dplyr_row_slice"
+        ],
+        "arrange@82": [
+          "UseMethod"
+        ],
+        "arrange_rows@101": [
+          "caller_env",
+          "dplyr_local_error_call",
+          "nrow",
+          "new_data_frame",
+          "map_chr",
+          "is_desc_call",
+          "map",
+          "quo_get_expr",
+          "has_length",
+          "abort",
+          "new_quosure",
+          "quo_get_env",
+          "length",
+          "seq_len",
+          "vector",
+          "names",
+          "as.character",
+          "vec_paste0",
+          "mutate",
+          "is.null",
+          "vec_any_missing",
+          "vec_detect_missing",
+          "vec_slice",
+          "dplyr_legacy_locale",
+          "dplyr_order_legacy",
+          "if_else",
+          "locale_to_chr_proxy_collate",
+          "vec_order_radix"
+        ],
+        "dplyr_order_legacy@235": [
+          "df_n_col",
+          "seq_len",
+          "nrow",
+          "map2",
+          "unname",
+          "inject",
+          "order"
+        ],
+        "dplyr_proxy_order_legacy@247": [
+          "vec_proxy_order",
+          "is.data.frame",
+          "any",
+          "map_lgl",
+          "abort",
+          "vec_unique",
+          "dplyr_order_legacy",
+          "vec_slice",
+          "vec_match",
+          "is_character",
+          "is_logical",
+          "is_integer",
+          "is_double",
+          "is_complex",
+          "is.object",
+          "unstructure",
+          "desc"
+        ],
+        "is_desc_call@110": [
+          "quo_is_call",
+          "c"
+        ],
+        "locale_to_chr_proxy_collate@189": [
+          "has_minimum_stringi",
+          "caller_env",
+          "check_dots_empty0",
+          "is.null",
+          "is_string",
+          "is_character",
+          "abort",
+          "stri_locale_list",
+          "sort_key_generator"
+        ],
+        "sort_key_generator@227": [
+          "stri_sort_key"
+        ]
       },
       "r/dplyr_package/bind-cols.R": {
-        "bind_cols@27": []
+        "bind_cols@27": [
+          "c",
+          "list2",
+          "list_flatten",
+          "discard",
+          "names2",
+          "map_lgl",
+          "vec_cbind",
+          "current_env",
+          "any",
+          "as_tibble",
+          "length",
+          "is.data.frame",
+          "dplyr_reconstruct"
+        ]
       },
       "r/dplyr_package/bind-rows.R": {
-        "bind_rows@30": [],
-        "dataframe_ish@92": [],
-        "is_flattenable@34": []
+        "bind_rows@30": [
+          "list2",
+          "is_named",
+          "length",
+          "is_bare_list",
+          "list_flatten",
+          "discard",
+          "all",
+          "map_lgl",
+          "as_tibble",
+          "seq_along",
+          "dataframe_ish",
+          "abort",
+          "glue",
+          "obj_is_list",
+          "data_frame",
+          "is_null",
+          "check_string",
+          "have_name",
+          "which",
+          "names",
+          "as.character",
+          "vec_rbind",
+          "current_env",
+          "is.data.frame",
+          "dplyr_reconstruct"
+        ],
+        "dataframe_ish@92": [
+          "is.data.frame",
+          "vec_is",
+          "is_named"
+        ],
+        "is_flattenable@34": [
+          "is_named"
+        ]
       },
       "r/dplyr_package/by.R": {
-        "check_by@94": [],
-        "check_by_typo@141": [],
-        "check_by_typo_impl@157": [],
-        "check_dot_by_typo@149": [],
-        "compute_by@28": [],
-        "compute_by_groups@81": [],
-        "eval_select_by@127": [],
-        "new_by@137": []
+        "check_by@94": [
+          "caller_env",
+          "check_dots_empty0",
+          "quo_is_null",
+          "invisible",
+          "is_grouped_df",
+          "paste0",
+          "cli_abort",
+          "is_rowwise_df"
+        ],
+        "check_by_typo@141": [
+          "caller_env",
+          "check_by_typo_impl"
+        ],
+        "check_by_typo_impl@157": [
+          "caller_env",
+          "enquo",
+          "quo_is_null",
+          "invisible",
+          "c",
+          "cli_abort"
+        ],
+        "check_dot_by_typo@149": [
+          "caller_env",
+          "check_by_typo_impl"
+        ],
+        "compute_by@28": [
+          "caller_env",
+          "check_dots_empty0",
+          "dplyr_error_call",
+          "enquo",
+          "check_by",
+          "is_grouped_df",
+          "group_vars",
+          "group_data",
+          "is_rowwise_df",
+          "quo_is_null",
+          "character",
+          "eval_select_by",
+          "length",
+          "dplyr_new_tibble",
+          "vec_size",
+          "compute_by_groups",
+          "new_by"
+        ],
+        "compute_by_groups@81": [
+          "caller_env",
+          "dplyr_col_select",
+          "vec_group_loc",
+          "vec_size",
+          "dplyr_new_list",
+          "new_list_of",
+          "integer",
+          "dplyr_new_tibble"
+        ],
+        "eval_select_by@127": [
+          "caller_env",
+          "eval_select",
+          "names"
+        ],
+        "new_by@137": [
+          "structure",
+          "list"
+        ]
       },
       "r/dplyr_package/case-match.R": {
-        "case_match@163": [],
-        "vec_case_match@198": []
+        "case_match@163": [
+          "deprecate_soft",
+          "eval_formulas",
+          "vec_case_match",
+          "current_env"
+        ],
+        "vec_case_match@198": [
+          "current_env",
+          "check_dots_empty0",
+          "obj_check_vector",
+          "obj_check_list",
+          "list_check_all_vectors",
+          "vec_cast_common",
+          "map",
+          "vec_size",
+          "vec_case_when"
+        ]
       },
       "r/dplyr_package/case-when.R": {
-        ".f@534": [],
-        "case_when@288": [],
-        "case_when_size_common@385": [],
-        "error@570": [],
-        "eval_formulas@505": [],
-        "no_cli_wrapping@499": [],
-        "replace_when@326": [],
-        "validate_and_split_formula@605": [],
-        "warn_case_when_scalar_lhs_vector_rhs@459": []
+        ".f@534": [
+          "validate_and_split_formula"
+        ],
+        "case_when@288": [
+          "eval_formulas",
+          "case_when_size_common",
+          "vec_recycle_common",
+          "vec_case_when",
+          "current_env"
+        ],
+        "case_when_size_common@385": [
+          "caller_env",
+          "vec_size_common",
+          "warn_case_when_scalar_lhs_vector_rhs",
+          "abort"
+        ],
+        "error@570": [
+          "glue_data",
+          "abort"
+        ],
+        "eval_formulas@505": [
+          "current_env",
+          "caller_env",
+          "list2",
+          "seq_along",
+          "vec_any_missing",
+          "vec_detect_missing",
+          "vec_slice",
+          "length",
+          "seq_len",
+          "abort",
+          "map2",
+          "vector",
+          "new_environment",
+          "withCallingHandlers",
+          "eval_tidy",
+          "is.null",
+          "names",
+          "paste0",
+          "list"
+        ],
+        "no_cli_wrapping@499": [
+          "gsub"
+        ],
+        "replace_when@326": [
+          "check_dots_unnamed",
+          "eval_formulas",
+          "vec_replace_when",
+          "current_env"
+        ],
+        "validate_and_split_formula@605": [
+          "is_quosure",
+          "quo_get_env",
+          "quo_get_expr",
+          "is_formula",
+          "substitute",
+          "...",
+          "backtick",
+          "as_label",
+          "glue",
+          "abort",
+          "f_env",
+          "list",
+          "new_quosure",
+          "f_lhs",
+          "f_rhs"
+        ],
+        "warn_case_when_scalar_lhs_vector_rhs@459": [
+          "I",
+          "no_cli_wrapping",
+          "paste",
+          "deprecate_soft"
+        ]
       },
       "r/dplyr_package/coalesce.R": {
-        "coalesce@69": [],
-        "convert_from_coalesce_to_case_when@135": [],
-        "vec_all_missing@188": []
+        "coalesce@69": [
+          "list2",
+          "length",
+          "abort",
+          "vec_all_missing",
+          "list_check_all_vectors",
+          "vec_ptype_common",
+          "vec_cast_common",
+          "is_null",
+          "vec_size_common",
+          "list_check_all_recyclable",
+          "convert_from_coalesce_to_case_when",
+          "map",
+          "vec_detect_missing",
+          "vec_case_when"
+        ],
+        "convert_from_coalesce_to_case_when@135": [
+          "vec_any_missing",
+          "vec_slice",
+          "vec_detect_complete",
+          "length",
+          "abort",
+          "vec_recycle_common",
+          "list"
+        ],
+        "vec_all_missing@188": [
+          "vec_any_missing",
+          "sum",
+          "vec_detect_missing",
+          "vec_size"
+        ]
       },
       "r/dplyr_package/colwise-arrange.R": {
-        "arrange_all@33": [],
-        "arrange_at@57": [],
-        "arrange_if@83": []
+        "arrange_all@33": [
+          "list",
+          "signal_stage",
+          "manip_all",
+          "enquo",
+          "caller_env",
+          "length",
+          "syms",
+          "tbl_vars",
+          "arrange"
+        ],
+        "arrange_at@57": [
+          "list",
+          "signal_stage",
+          "manip_at",
+          "enquo",
+          "caller_env",
+          "length",
+          "tbl_at_syms",
+          "arrange"
+        ],
+        "arrange_if@83": [
+          "list",
+          "signal_stage",
+          "manip_if",
+          "enquo",
+          "caller_env",
+          "length",
+          "tbl_if_syms",
+          "arrange"
+        ]
       },
       "r/dplyr_package/colwise-distinct.R": {
-        "distinct_all@46": [],
-        "distinct_at@64": [],
-        "distinct_if@83": []
+        "distinct_all@46": [
+          "list",
+          "signal_stage",
+          "manip_all",
+          "enquo",
+          "caller_env",
+          "length",
+          "syms",
+          "tbl_vars",
+          "distinct"
+        ],
+        "distinct_at@64": [
+          "list",
+          "signal_stage",
+          "manip_at",
+          "enquo",
+          "caller_env",
+          "length",
+          "tbl_at_syms",
+          "distinct"
+        ],
+        "distinct_if@83": [
+          "list",
+          "signal_stage",
+          "manip_if",
+          "enquo",
+          "caller_env",
+          "length",
+          "tbl_if_syms",
+          "distinct"
+        ]
       },
       "r/dplyr_package/colwise-filter.R": {
-        "all_exprs@128": [],
-        "any_exprs@134": [],
-        "apply_filter_syms@86": [],
-        "filter_all@63": [],
-        "filter_at@79": [],
-        "filter_if@71": [],
-        "quo_reduce@143": []
+        "all_exprs@128": [
+          "quote",
+          "quo_reduce"
+        ],
+        "any_exprs@134": [
+          "quote",
+          "quo_reduce"
+        ],
+        "apply_filter_syms@86": [
+          "caller_env",
+          "is_empty",
+          "glue",
+          "abort",
+          "inherits_any",
+          "c",
+          "inherits",
+          "map",
+          "expr_substitute",
+          "quote",
+          "is_bare_formula",
+          "is_function",
+          "as_function",
+          "call2",
+          "joiner"
+        ],
+        "filter_all@63": [
+          "signal_stage",
+          "syms",
+          "tbl_vars",
+          "apply_filter_syms",
+          "filter"
+        ],
+        "filter_at@79": [
+          "signal_stage",
+          "tbl_at_syms",
+          "apply_filter_syms",
+          "filter"
+        ],
+        "filter_if@71": [
+          "signal_stage",
+          "tbl_if_syms",
+          "apply_filter_syms",
+          "filter"
+        ],
+        "quo_reduce@143": [
+          "stopifnot",
+          "is_symbol",
+          "is_function",
+          "enquos",
+          "length",
+          "as_quosure",
+          "base_env",
+          "quo_get_expr",
+          "reduce",
+          "expr",
+          "new_quosure",
+          "quo_get_env"
+        ]
       },
       "r/dplyr_package/colwise-funs.R": {
-        "as_fun@88": [],
-        "as_fun_list@1": [],
-        "auto_name_formulas@78": [],
-        "deparse_trunc@148": [],
-        "fun_env@118": [],
-        "is_fun_list@127": [],
-        "print.fun_list@135": [],
-        "quo_as_function@114": []
+        "as_fun@88": [
+          "caller_env",
+          "as_quosure",
+          "quo_set_env",
+          "fun_env",
+          "quo_get_expr",
+          "is_call",
+          "c",
+          "as_string",
+          "glue",
+          "abort",
+          "call_modify",
+          "call2",
+          "quote",
+          "set_expr"
+        ],
+        "as_fun_list@1": [
+          "caller_env",
+          "list2",
+          "force",
+          "is_fun_list",
+          "is_empty",
+          "map",
+          "is_list",
+          "length",
+          "auto_name_formulas",
+          "is_character",
+          "list",
+          "is_null",
+          "names",
+          "is_formula",
+          "is_quosure",
+          "paste0",
+          "deprecate_warn",
+          "new_formula",
+          "quo_squash",
+          "quo_get_env",
+          "as_inlined_function",
+          "get",
+          "is_function",
+          "abort",
+          "new_quosure",
+          "call2",
+          "quote",
+          "attr",
+          "any",
+          "names2"
+        ],
+        "auto_name_formulas@78": [
+          "have_name",
+          "map_lgl",
+          "is_bare_formula",
+          "is_call",
+          "f_rhs",
+          "names",
+          "map_chr",
+          "as_label"
+        ],
+        "deparse_trunc@148": [
+          "getOption",
+          "deparse",
+          "length",
+          "nchar",
+          "paste0",
+          "substr"
+        ],
+        "fun_env@118": [
+          "quo_get_env",
+          "is_null",
+          "identical",
+          "empty_env"
+        ],
+        "is_fun_list@127": [
+          "inherits"
+        ],
+        "print.fun_list@135": [
+          "getOption",
+          "cat",
+          "format",
+          "names",
+          "map_chr",
+          "deparse_trunc",
+          "quo_get_expr",
+          "nchar",
+          "paste0",
+          "invisible"
+        ],
+        "quo_as_function@114": [
+          "new_function",
+          "exprs",
+          "quo_get_expr",
+          "quo_get_env"
+        ]
       },
       "r/dplyr_package/colwise-group-by.R": {
-        ".group_by_static_drop@136": [],
-        "group_by_all@52": [],
-        "group_by_at@75": [],
-        "group_by_if@101": []
+        ".group_by_static_drop@136": [
+          "group_by"
+        ],
+        "group_by_all@52": [
+          "list",
+          "group_by_drop_default",
+          "signal_stage",
+          "manip_all",
+          "enquo",
+          "caller_env",
+          "length",
+          "syms",
+          "tbl_vars",
+          ".group_by_static_drop"
+        ],
+        "group_by_at@75": [
+          "list",
+          "group_by_drop_default",
+          "signal_stage",
+          "manip_at",
+          "enquo",
+          "caller_env",
+          "length",
+          "tbl_at_syms",
+          ".group_by_static_drop"
+        ],
+        "group_by_if@101": [
+          "list",
+          "group_by_drop_default",
+          "signal_stage",
+          "manip_if",
+          "enquo",
+          "caller_env",
+          "length",
+          "tbl_if_syms",
+          ".group_by_static_drop"
+        ]
       },
       "r/dplyr_package/colwise-mutate.R": {
-        "check_dot_cols@474": [],
-        "check_grouped@452": [],
-        "manip_all@371": [],
-        "manip_apply_syms@483": [],
-        "manip_at@424": [],
-        "manip_if@396": [],
-        "mutate_all@273": [],
-        "mutate_at@304": [],
-        "mutate_if@288": [],
-        "summarise_all@114": [],
-        "summarise_at@143": [],
-        "summarise_if@128": [],
-        "transmute_all@322": [],
-        "transmute_at@353": [],
-        "transmute_if@337": []
+        "check_dot_cols@474": [
+          "is_null",
+          "inform",
+          "missing"
+        ],
+        "check_grouped@452": [
+          "is_grouped_df",
+          "sprintf",
+          "chr",
+          "inform",
+          "c",
+          "set_names",
+          "fmt_cols",
+          "group_vars"
+        ],
+        "manip_all@371": [
+          "caller_env",
+          "syms",
+          "tbl_vars",
+          "tbl_nongroup_vars",
+          "as_fun_list",
+          "manip_apply_syms"
+        ],
+        "manip_apply_syms@483": [
+          "vector",
+          "length",
+          "dim",
+          "c",
+          "match",
+          "as.character",
+          "tbl_vars",
+          "seq_along",
+          "is_quosure",
+          "expr_substitute",
+          "quote",
+          "call2",
+          "attr",
+          "have_name",
+          "names",
+          "map_chr",
+          "rep",
+          "paste0",
+          "seq_len",
+          "sum",
+          "unique_names",
+          "all",
+          "ifelse",
+          "expand.grid",
+          "paste"
+        ],
+        "manip_at@424": [
+          "caller_env",
+          "tbl_at_syms",
+          "as_fun_list",
+          "manip_apply_syms"
+        ],
+        "manip_if@396": [
+          "caller_env",
+          "tbl_if_syms",
+          "as_fun_list",
+          "manip_apply_syms"
+        ],
+        "mutate_all@273": [
+          "signal_stage",
+          "check_grouped",
+          "manip_all",
+          "enquo",
+          "caller_env",
+          "mutate"
+        ],
+        "mutate_at@304": [
+          "signal_stage",
+          "check_dot_cols",
+          "manip_at",
+          "enquo",
+          "caller_env",
+          "mutate"
+        ],
+        "mutate_if@288": [
+          "signal_stage",
+          "check_grouped",
+          "manip_if",
+          "enquo",
+          "caller_env",
+          "mutate"
+        ],
+        "summarise_all@114": [
+          "signal_stage",
+          "manip_all",
+          "enquo",
+          "caller_env",
+          "summarise"
+        ],
+        "summarise_at@143": [
+          "signal_stage",
+          "check_dot_cols",
+          "manip_at",
+          "enquo",
+          "caller_env",
+          "summarise"
+        ],
+        "summarise_if@128": [
+          "signal_stage",
+          "manip_if",
+          "enquo",
+          "caller_env",
+          "summarise"
+        ],
+        "transmute_all@322": [
+          "signal_stage",
+          "check_grouped",
+          "manip_all",
+          "enquo",
+          "caller_env",
+          "transmute"
+        ],
+        "transmute_at@353": [
+          "signal_stage",
+          "check_dot_cols",
+          "manip_at",
+          "enquo",
+          "caller_env",
+          "transmute"
+        ],
+        "transmute_if@337": [
+          "signal_stage",
+          "check_grouped",
+          "manip_if",
+          "enquo",
+          "caller_env",
+          "transmute"
+        ]
       }
     },
     "r/rlang_package": {
       "r/rlang_package/aaa-topics.R": {
-        "link@77": [],
-        "sprintf_topic_link@33": [],
-        "text@86": [],
-        "title@68": []
+        "link@77": [
+          "is.null",
+          "stop",
+          "sprintf"
+        ],
+        "sprintf_topic_link@33": [
+          "is.null",
+          "gsub",
+          "sprintf"
+        ],
+        "text@86": [
+          "stop",
+          "sprintf"
+        ],
+        "title@68": [
+          "is.null",
+          "stop",
+          "sprintf"
+        ]
       },
       "r/rlang_package/aaa.R": {
-        "callback@110": [],
-        "is_sealed@149": [],
-        "on_load@106": [],
-        "on_package_load@134": [],
-        "run@138": [],
-        "run_on_load@120": []
+        "callback@110": [
+          "do.call",
+          "list"
+        ],
+        "is_sealed@149": [
+          "identical",
+          "environmentIsLocked",
+          "asNamespace"
+        ],
+        "on_load@106": [
+          "parent.frame",
+          "topenv",
+          "substitute",
+          "force",
+          "list",
+          "c"
+        ],
+        "on_package_load@134": [
+          "parent.frame",
+          "substitute",
+          "force",
+          "setHook",
+          "packageEvent",
+          "isNamespaceLoaded",
+          "is_sealed",
+          "run"
+        ],
+        "run@138": [
+          "do.call",
+          "list"
+        ],
+        "run_on_load@120": [
+          "topenv",
+          "parent.frame",
+          "rm",
+          "callback"
+        ]
       },
       "r/rlang_package/arg.R": {
-        "arg_match0@104": [],
-        "arg_match@31": [],
-        "arg_match_invalid_msg@167": [],
-        "arg_match_multi@78": [],
-        "check_exclusive@260": [],
-        "check_required@199": [],
-        "chr_interpolate@113": [],
-        "chr_quoted@213": [],
-        "is_missing@467": [],
-        "maybe_missing@475": [],
-        "missing_arg@461": [],
-        "stop_arg_match@117": []
+        "arg_match0@104": [
+          "caller_arg",
+          "caller_env",
+          ".External",
+          "environment"
+        ],
+        "arg_match@31": [
+          "caller_arg",
+          "caller_env",
+          "check_dots_empty0",
+          "enexpr",
+          "as_string",
+          "check_symbol",
+          "check_character",
+          "is_null",
+          "caller_fn",
+          "formals",
+          "eval_bare",
+          "get_env",
+          "arg_match_multi",
+          "length",
+          "sprintf",
+          "format_arg",
+          "abort",
+          "setequal",
+          "arg_match_invalid_msg",
+          "arg_match0"
+        ],
+        "arg_match_invalid_msg@167": [
+          "paste0",
+          "format_arg",
+          "oxford_comma",
+          "chr_quoted",
+          "is_null",
+          "sprintf"
+        ],
+        "arg_match_multi@78": [
+          "map_chr",
+          "arg_match0"
+        ],
+        "check_exclusive@260": [
+          "caller_env",
+          "enexprs",
+          "length",
+          "abort",
+          "every",
+          "map_lgl",
+          "inject",
+          "missing",
+          "sum",
+          "map",
+          "names",
+          "oxford_comma",
+          "sprintf",
+          "as_string",
+          "which",
+          "map_chr",
+          "c"
+        ],
+        "check_required@199": [
+          "caller_arg",
+          "caller_env",
+          "missing",
+          "invisible",
+          "substitute",
+          "is_symbol",
+          "abort",
+          "sprintf",
+          "format_arg"
+        ],
+        "chr_interpolate@113": [
+          "paste0",
+          "deparse"
+        ],
+        "chr_quoted@213": [
+          "paste0"
+        ],
+        "is_missing@467": [
+          "missing",
+          "identical",
+          "quote"
+        ],
+        "maybe_missing@475": [
+          "missing_arg",
+          "is_missing"
+        ],
+        "missing_arg@461": [
+          ".Call"
+        ],
+        "stop_arg_match@117": [
+          "length",
+          "sort",
+          "unique",
+          "identical",
+          "sprintf",
+          "format_arg",
+          "format_code",
+          "chr_interpolate",
+          "abort",
+          "is_na",
+          "check_string",
+          "arg_match_invalid_msg",
+          "pmatch",
+          "adist",
+          "nchar",
+          "any",
+          "which.min",
+          "is_null",
+          "chr_quoted",
+          "c",
+          "paste0"
+        ]
       },
       "r/rlang_package/attr.R": {
-        "detect_void_name@100": [],
-        "has_length@271": [],
-        "has_name@142": [],
-        "have_name@90": [],
-        "is_dictionaryish@110": [],
-        "is_named2@73": [],
-        "is_named@58": [],
-        "length_@248": [],
-        "names2@234": [],
-        "set_names@197": [],
-        "zap_srcref@300": []
+        "detect_void_name@100": [
+          "is.na"
+        ],
+        "has_length@271": [
+          ".Call",
+          "is_null",
+          "as.logical"
+        ],
+        "has_name@142": [
+          "names2"
+        ],
+        "have_name@90": [
+          "names",
+          "is.null",
+          "rep",
+          "length",
+          "detect_void_name"
+        ],
+        "is_dictionaryish@110": [
+          "is.null",
+          "length",
+          "is_named",
+          "any",
+          "duplicated",
+          "names"
+        ],
+        "is_named2@73": [
+          "names",
+          "is_null",
+          "length",
+          "any",
+          "detect_void_name"
+        ],
+        "is_named@58": [
+          "names",
+          "is_null",
+          "any",
+          "detect_void_name"
+        ],
+        "length_@248": [
+          ".Call"
+        ],
+        "names2@234": [
+          ".Call",
+          "environment"
+        ],
+        "set_names@197": [
+          ".Call",
+          "environment"
+        ],
+        "zap_srcref@300": [
+          ".Call"
+        ]
       },
       "r/rlang_package/bytes.R": {
-        "Ops.rlib_bytes@230": [],
-        "as_bytes.character@88": [],
-        "as_bytes.numeric@92": [],
+        "Ops.rlib_bytes@230": [
+          "nargs",
+          "abort",
+          "sprintf",
+          "as_bytes",
+          "NextMethod"
+        ],
+        "as_bytes.character@88": [
+          "parse_bytes"
+        ],
+        "as_bytes.numeric@92": [
+          "new_bytes"
+        ],
         "as_bytes.rlib_bytes@84": [],
-        "as_bytes@80": [],
-        "auto_name_seq@172": [],
-        "bytes2@36": [],
-        "bytes_cast@50": [],
-        "captures@133": [],
-        "format.rlib_bytes@186": [],
-        "is_reg_match@158": [],
-        "max.rlib_bytes@224": [],
-        "min.rlib_bytes@219": [],
-        "new_bytes@44": [],
-        "parse_bytes@105": [],
-        "pillar_shaft.rlib_bytes@264": [],
-        "print.rlib_bytes@195": [],
+        "as_bytes@80": [
+          "UseMethod"
+        ],
+        "auto_name_seq@172": [
+          "detect_void_name",
+          "any",
+          "seq_along"
+        ],
+        "bytes2@36": [
+          "map",
+          "list",
+          "unclass",
+          "bytes_cast",
+          "new_bytes",
+          "inject",
+          "c"
+        ],
+        "bytes_cast@50": [
+          "is.object",
+          "is_unspecified",
+          "new_bytes",
+          "as.double",
+          "parse_bytes",
+          "abort",
+          "sprintf",
+          "obj_type_friendly"
+        ],
+        "captures@133": [
+          "is_character",
+          "abort",
+          "is_reg_match",
+          "attr",
+          "substring",
+          "data.frame",
+          "matrix",
+          "NCOL",
+          "colnames",
+          "auto_name_seq",
+          "is.na"
+        ],
+        "format.rlib_bytes@186": [
+          "check_dots_used",
+          "unclass"
+        ],
+        "is_reg_match@158": [
+          "inherits",
+          "c",
+          "all",
+          "names",
+          "attributes"
+        ],
+        "max.rlib_bytes@224": [
+          "new_bytes",
+          "NextMethod"
+        ],
+        "min.rlib_bytes@219": [
+          "new_bytes",
+          "NextMethod"
+        ],
+        "new_bytes@44": [
+          "dbl",
+          "stopifnot",
+          "is.numeric",
+          "structure",
+          "c"
+        ],
+        "parse_bytes@105": [
+          "stopifnot",
+          "is_character",
+          "regexpr",
+          "captures",
+          "new_bytes",
+          "unname",
+          "as.numeric"
+        ],
+        "pillar_shaft.rlib_bytes@264": [
+          "new_pillar_shaft_simple",
+          "format.rlib_bytes"
+        ],
+        "print.rlib_bytes@195": [
+          "check_dots_used",
+          "length",
+          "all",
+          "is.na",
+          "writeLines",
+          "print",
+          "format"
+        ],
         "scale_type.rlib_bytes@270": [],
-        "sum.rlib_bytes@214": [],
+        "sum.rlib_bytes@214": [
+          "new_bytes",
+          "NextMethod"
+        ],
         "type_sum.rlib_bytes@267": []
       },
       "r/rlang_package/c-lib.R": {
-        "alloc_data_frame@162": [],
-        "c_tests@386": [],
-        "check_rlang@88": [],
-        "detect_rlang_lib_usage@123": [],
-        "dict_as_df_list@194": [],
-        "dict_as_list@197": [],
-        "dict_del@184": [],
-        "dict_get@190": [],
-        "dict_has@187": [],
-        "dict_it_info@210": [],
-        "dict_it_next@213": [],
-        "dict_poke@178": [],
-        "dict_put@181": [],
-        "dict_resize@175": [],
-        "dict_size@172": [],
-        "download_rlang@76": [],
-        "dyn_chr_get@265": [],
-        "dyn_chr_poke@287": [],
-        "dyn_chr_push_back@309": [],
-        "dyn_count@233": [],
-        "dyn_cpl_get@259": [],
-        "dyn_cpl_poke@281": [],
-        "dyn_cpl_push_back@303": [],
-        "dyn_dbl_get@256": [],
-        "dyn_dbl_poke@278": [],
-        "dyn_dbl_push_back@300": [],
-        "dyn_info@230": [],
-        "dyn_int_get@253": [],
-        "dyn_int_poke@275": [],
-        "dyn_int_push_back@297": [],
-        "dyn_lgl_get@250": [],
-        "dyn_lgl_poke@272": [],
-        "dyn_lgl_push_back@294": [],
-        "dyn_list_get@268": [],
-        "dyn_list_poke@290": [],
-        "dyn_list_push_back@312": [],
-        "dyn_pop_back@243": [],
-        "dyn_push_back@237": [],
-        "dyn_push_back_bool@240": [],
-        "dyn_raw_get@262": [],
-        "dyn_raw_poke@284": [],
-        "dyn_raw_push_back@306": [],
-        "dyn_resize@246": [],
-        "dyn_unwrap@226": [],
-        "format_error_arg@155": [],
-        "getppid@379": [],
-        "has_include_directive@112": [],
-        "has_local_precious_list@356": [],
-        "has_private_accessors@148": [],
-        "has_size_one_bool@317": [],
-        "is_rlang_dir@93": [],
-        "list_compact@396": [],
-        "lof_arr_push_back@349": [],
-        "lof_info@339": [],
-        "lof_push_back@346": [],
-        "lof_unwrap@342": [],
-        "new_dict@169": [],
-        "new_dict_iterator@207": [],
-        "new_dyn_array@223": [],
-        "new_dyn_list_of@336": [],
-        "new_dyn_vector@220": [],
-        "print.rlang_dict@202": [],
-        "print.rlang_dyn_array@322": [],
-        "rlang_precious_dict@366": [],
-        "rlang_preserve@369": [],
-        "rlang_unpreserve@372": [],
-        "run_c_test@389": [],
-        "sexp_iterate@411": [],
-        "use_local_precious_list@359": [],
-        "use_rlang_c_library@13": [],
-        "vec_alloc@400": [],
-        "vec_resize@404": []
+        "alloc_data_frame@162": [
+          ".Call"
+        ],
+        "c_tests@386": [
+          ".Call"
+        ],
+        "check_rlang@88": [
+          "is_rlang_dir",
+          "abort"
+        ],
+        "detect_rlang_lib_usage@123": [
+          "dir_ls",
+          "grepl",
+          "readLines",
+          "any"
+        ],
+        "dict_as_df_list@194": [
+          ".Call"
+        ],
+        "dict_as_list@197": [
+          ".Call"
+        ],
+        "dict_del@184": [
+          ".Call"
+        ],
+        "dict_get@190": [
+          ".Call"
+        ],
+        "dict_has@187": [
+          ".Call"
+        ],
+        "dict_it_info@210": [
+          ".Call"
+        ],
+        "dict_it_next@213": [
+          ".Call"
+        ],
+        "dict_poke@178": [
+          ".Call"
+        ],
+        "dict_put@181": [
+          ".Call"
+        ],
+        "dict_resize@175": [
+          ".Call"
+        ],
+        "dict_size@172": [
+          "length"
+        ],
+        "download_rlang@76": [
+          "file_temp",
+          "download.file",
+          "unzip",
+          "path"
+        ],
+        "dyn_chr_get@265": [
+          ".Call"
+        ],
+        "dyn_chr_poke@287": [
+          "invisible",
+          ".Call"
+        ],
+        "dyn_chr_push_back@309": [
+          "invisible",
+          ".Call"
+        ],
+        "dyn_count@233": [
+          "dyn_info"
+        ],
+        "dyn_cpl_get@259": [
+          ".Call"
+        ],
+        "dyn_cpl_poke@281": [
+          "invisible",
+          ".Call"
+        ],
+        "dyn_cpl_push_back@303": [
+          "invisible",
+          ".Call"
+        ],
+        "dyn_dbl_get@256": [
+          ".Call"
+        ],
+        "dyn_dbl_poke@278": [
+          "invisible",
+          ".Call"
+        ],
+        "dyn_dbl_push_back@300": [
+          "invisible",
+          ".Call"
+        ],
+        "dyn_info@230": [
+          ".Call"
+        ],
+        "dyn_int_get@253": [
+          ".Call"
+        ],
+        "dyn_int_poke@275": [
+          "invisible",
+          ".Call"
+        ],
+        "dyn_int_push_back@297": [
+          "invisible",
+          ".Call"
+        ],
+        "dyn_lgl_get@250": [
+          ".Call"
+        ],
+        "dyn_lgl_poke@272": [
+          "invisible",
+          ".Call"
+        ],
+        "dyn_lgl_push_back@294": [
+          "invisible",
+          ".Call"
+        ],
+        "dyn_list_get@268": [
+          ".Call"
+        ],
+        "dyn_list_poke@290": [
+          "invisible",
+          ".Call"
+        ],
+        "dyn_list_push_back@312": [
+          "invisible",
+          ".Call"
+        ],
+        "dyn_pop_back@243": [
+          ".Call"
+        ],
+        "dyn_push_back@237": [
+          ".Call"
+        ],
+        "dyn_push_back_bool@240": [
+          ".Call"
+        ],
+        "dyn_raw_get@262": [
+          ".Call"
+        ],
+        "dyn_raw_poke@284": [
+          "invisible",
+          ".Call"
+        ],
+        "dyn_raw_push_back@306": [
+          "invisible",
+          ".Call"
+        ],
+        "dyn_resize@246": [
+          ".Call"
+        ],
+        "dyn_unwrap@226": [
+          ".Call"
+        ],
+        "format_error_arg@155": [
+          ".Call"
+        ],
+        "getppid@379": [
+          ".Call"
+        ],
+        "has_include_directive@112": [
+          "path",
+          "file_exists",
+          "readLines",
+          "any",
+          "grepl"
+        ],
+        "has_local_precious_list@356": [
+          ".Call"
+        ],
+        "has_private_accessors@148": [
+          ".Call"
+        ],
+        "has_size_one_bool@317": [
+          ".Call"
+        ],
+        "is_rlang_dir@93": [
+          "path",
+          "dir_exists",
+          "file_exists",
+          "readLines",
+          "is_string"
+        ],
+        "list_compact@396": [
+          ".Call"
+        ],
+        "lof_arr_push_back@349": [
+          ".Call"
+        ],
+        "lof_info@339": [
+          ".Call"
+        ],
+        "lof_push_back@346": [
+          ".Call"
+        ],
+        "lof_unwrap@342": [
+          ".Call"
+        ],
+        "new_dict@169": [
+          ".Call"
+        ],
+        "new_dict_iterator@207": [
+          ".Call"
+        ],
+        "new_dyn_array@223": [
+          ".Call"
+        ],
+        "new_dyn_list_of@336": [
+          ".Call"
+        ],
+        "new_dyn_vector@220": [
+          ".Call"
+        ],
+        "print.rlang_dict@202": [
+          "writeLines",
+          "sprintf",
+          "obj_address",
+          "paste0",
+          "dict_size"
+        ],
+        "print.rlang_dyn_array@322": [
+          "writeLines",
+          "sprintf",
+          "obj_address",
+          "dyn_info",
+          "paste0"
+        ],
+        "rlang_precious_dict@366": [
+          ".Call"
+        ],
+        "rlang_preserve@369": [
+          ".Call"
+        ],
+        "rlang_unpreserve@372": [
+          ".Call"
+        ],
+        "run_c_test@389": [
+          ".Call"
+        ],
+        "sexp_iterate@411": [
+          "do.call",
+          "list",
+          "get"
+        ],
+        "use_local_precious_list@359": [
+          ".Call"
+        ],
+        "use_rlang_c_library@13": [
+          "check_installed",
+          "c",
+          "Sys.getenv",
+          "nzchar",
+          "download_rlang",
+          "on.exit",
+          "dir_delete",
+          "check_rlang",
+          "path",
+          "proj_get",
+          "is_rlang_dir",
+          "abort",
+          "any",
+          "file_exists",
+          "tolower",
+          "is_string",
+          "paste",
+          "ui_yeah",
+          "invokeRestart",
+          "file_delete",
+          "dir_copy",
+          "file_copy",
+          "ui_done",
+          "has_include_directive",
+          "ui_todo",
+          "ui_code_block",
+          "detect_rlang_lib_usage"
+        ],
+        "vec_alloc@400": [
+          ".Call"
+        ],
+        "vec_resize@404": [
+          ".Call"
+        ]
       },
       "r/rlang_package/call.R": {
-        "abort_call_input_type@648": [],
-        "abort_simple_call_input_type@654": [],
-        "call2@99": [],
-        "call_args@966": [],
-        "call_args_names@979": [],
-        "call_has_precedence@475": [],
-        "call_match@716": [],
-        "call_modify@563": [],
-        "call_name@831": [],
-        "call_ns@852": [],
-        "call_parse_type@472": [],
-        "call_print_fine_type@312": [],
-        "call_print_type@299": [],
-        "call_type@1051": [],
-        "call_type_sum@1074": [],
-        "call_unnamespace@1007": [],
-        "call_zap_inline@1069": [],
-        "is_arg_index@929": [],
-        "is_call2@242": [],
-        "is_call@237": [],
-        "is_call_index@904": [],
-        "is_call_infix@386": [],
-        "is_call_simple@878": [],
-        "is_callable@168": [],
-        "is_namespaced_call@996": [],
-        "is_namespaced_symbol@1033": [],
-        "is_qualified_call@990": [],
-        "is_qualified_symbol@1017": [],
-        "pairlist2@120": []
+        "abort_call_input_type@648": [
+          "caller_env",
+          "abort",
+          "sprintf",
+          "format_arg"
+        ],
+        "abort_simple_call_input_type@654": [
+          "caller_env",
+          "c",
+          "sprintf",
+          "format_arg",
+          "format_code",
+          "abort"
+        ],
+        "call2@99": [
+          ".External2"
+        ],
+        "call_args@966": [
+          "check_required",
+          "is_quosure",
+          "is_formula",
+          "get_expr",
+          "check_call",
+          "as.list",
+          "set_names",
+          "names2"
+        ],
+        "call_args_names@979": [
+          "check_required",
+          "is_quosure",
+          "is_formula",
+          "get_expr",
+          "check_call",
+          "names2"
+        ],
+        "call_has_precedence@475": [
+          "abort",
+          ".Call"
+        ],
+        "call_match@716": [
+          "check_dots_empty0",
+          "is_null",
+          "sys.call",
+          "sys.parent",
+          "sys.function",
+          "caller_env",
+          "env",
+          "empty_env",
+          "abort",
+          "is_environment",
+          "is_primitive",
+          "match.call",
+          "fn_fmls",
+          "names",
+          "c",
+          "as.list",
+          "call2",
+          "is_missing",
+          "match",
+          "is_na",
+          "as.call",
+          "seq2",
+          "length"
+        ],
+        "call_modify@563": [
+          "c",
+          "caller_env",
+          "dots_list",
+          "get_expr",
+          "check_call",
+          "duplicate",
+          "names2",
+          "have_name",
+          "seq_along",
+          "sym",
+          "is_missing",
+          "is_zap",
+          "abort",
+          "node_append",
+          "new_node",
+          "identical",
+          "maybe_missing",
+          "quo",
+          "missing_arg",
+          "node_cdr",
+          "is_null",
+          "node_accessor",
+          "node_poke_cdr",
+          "node_poke_car",
+          "node_poke_tag",
+          "set_expr"
+        ],
+        "call_name@831": [
+          "check_required",
+          "is_quosure",
+          "is_formula",
+          "get_expr",
+          "check_call",
+          "is_call",
+          "c",
+          "call_type",
+          "as_string",
+          "node_car",
+          "node_cadr",
+          "node_cdar"
+        ],
+        "call_ns@852": [
+          "check_required",
+          "is_quosure",
+          "is_formula",
+          "get_expr",
+          "check_call",
+          "is_call",
+          "abort_call_input_type",
+          "c",
+          "as_string"
+        ],
+        "call_parse_type@472": [
+          ".Call"
+        ],
+        "call_print_fine_type@312": [
+          "check_call",
+          "call_parse_type",
+          "length",
+          "node_cdr"
+        ],
+        "call_print_type@299": [
+          "check_call",
+          "call_print_fine_type"
+        ],
+        "call_type@1051": [
+          "get_expr",
+          "stopifnot",
+          "node_car",
+          "is_namespaced_symbol",
+          "c",
+          "abort"
+        ],
+        "call_type_sum@1074": [
+          "sym",
+          "sprintf",
+          "rlang_type_sum"
+        ],
+        "call_unnamespace@1007": [
+          "is_namespaced_call",
+          "call2",
+          "node_cadr",
+          "node_cdar",
+          "node_poke_cdr",
+          "node_cdr"
+        ],
+        "call_zap_inline@1069": [
+          ".Call"
+        ],
+        "is_arg_index@929": [
+          "is_call",
+          "c",
+          "is_null",
+          "identical",
+          "is_call_simple"
+        ],
+        "is_call2@242": [
+          "is_quosure",
+          "is_call"
+        ],
+        "is_call@237": [
+          ".Call"
+        ],
+        "is_call_index@904": [
+          "check_required",
+          "is_call",
+          "c",
+          "every"
+        ],
+        "is_call_infix@386": [
+          "call_parse_type"
+        ],
+        "is_call_simple@878": [
+          "check_required",
+          "is_quosure",
+          "is_formula",
+          "get_expr",
+          "is_call",
+          "maybe_missing",
+          "c",
+          "is_null",
+          "identical",
+          "is_symbol"
+        ],
+        "is_callable@168": [
+          "is_symbolic",
+          "is_function"
+        ],
+        "is_namespaced_call@996": [
+          "is_namespaced_symbol",
+          "node_car"
+        ],
+        "is_namespaced_symbol@1033": [
+          "is_null",
+          "identical",
+          "node_cadr",
+          "sym",
+          "node_car"
+        ],
+        "is_qualified_call@990": [
+          "is_qualified_symbol",
+          "node_car"
+        ],
+        "is_qualified_symbol@1017": [
+          "node_cadr",
+          "node_cdr",
+          "node_car",
+          "identical"
+        ],
+        "pairlist2@120": [
+          ".Call",
+          "environment"
+        ]
       },
       "r/rlang_package/cnd-abort.R": {
-        "abort@262": [],
-        "abort_context@403": [],
-        "advance@513": [],
-        "advance_restart@516": [],
-        "call_restore@1345": [],
-        "caller_arg@1140": [],
-        "calls_setup_loc@560": [],
-        "calls_signal_loc@506": [],
-        "calls_try_catch_loc@494": [],
-        "check_use_cli_flag@845": [],
-        "cnd_message_info@615": [],
-        "error_call@1291": [],
-        "error_call_as_string@1214": [],
-        "error_call_deparse@1281": [],
-        "footer_internal@705": [],
-        "format_error_call@1196": [],
-        "format_onerror_backtrace@1448": [],
-        "is_calling_handler_inlined_call@601": [],
-        "is_calling_handler_simple_error_call@607": [],
-        "is_exiting_handler_call@611": [],
-        "local_error_call@1069": [],
-        "local_use_cli@794": [],
-        "peek_backtrace_on_error@1504": [],
-        "peek_backtrace_on_error_opt@1540": [],
-        "peek_backtrace_on_error_report@1519": [],
-        "peek_backtrace_on_warning_report@1523": [],
-        "peek_show_error_messages@919": [],
-        "signal_abort@873": [],
-        "skip_signal_frames@587": [],
-        "stop_multiple_body@731": [],
-        "use_cli@813": []
+        "abort@262": [
+          "caller_env",
+          "deprecated",
+          "check_environment",
+          "is_null",
+          "is_na",
+          "is_list",
+          "maybe_missing",
+          "identical",
+          "names",
+          "c",
+          "is_environment",
+          "abort_context",
+          "is_missing",
+          "is_formula",
+          "as_function",
+          "validate_signal_args",
+          "error_call",
+          "cnd_message_info",
+          "list",
+          "sys.calls",
+          "sys.frames",
+          "detect_index",
+          "nrow",
+          "frame_call",
+          "error_cnd",
+          "peek_option",
+          "with_options",
+          "trace_back",
+          "signal_abort"
+        ],
+        "abort_context@403": [
+          "caller_env",
+          "sys.calls",
+          "sys.frames",
+          "sys.parents",
+          "detect_index",
+          "is_null",
+          "env_has",
+          "env_get",
+          "eval_bare",
+          "call2",
+          "is_exiting_handler_call",
+          "calls_try_catch_loc",
+          "is_calling_handler_inlined_call",
+          "calls_signal_loc",
+          "is_calling_handler_simple_error_call",
+          "calls_setup_loc",
+          "skip_signal_frames",
+          "is_missing",
+          "is_environment",
+          "list"
+        ],
+        "advance@513": [
+          "list",
+          "node_cdr"
+        ],
+        "advance_restart@516": [
+          "c",
+          "is_call",
+          "node_car",
+          "node_cdr",
+          "list"
+        ],
+        "call_restore@1345": [
+          "attr"
+        ],
+        "caller_arg@1140": [
+          "substitute",
+          "check_arg",
+          "do.call",
+          "list",
+          "caller_env",
+          "as_label"
+        ],
+        "calls_setup_loc@560": [
+          "sys.function",
+          "seq_len",
+          "detect_index",
+          "some"
+        ],
+        "calls_signal_loc@506": [
+          "as.pairlist",
+          "rev",
+          "seq_len",
+          "node_car",
+          "c",
+          "is_call",
+          "advance_restart",
+          "advance"
+        ],
+        "calls_try_catch_loc@494": [
+          "as.pairlist",
+          "rev",
+          "seq_len",
+          "is_call",
+          "node_car",
+          "c",
+          "node_cdr"
+        ],
+        "check_use_cli_flag@845": [
+          "is_logical",
+          "identical",
+          "names",
+          "c",
+          "anyNA",
+          "abort",
+          "with_options"
+        ],
+        "cnd_message_info@615": [
+          "caller_env",
+          "check_exclusive",
+          "is_function",
+          "length",
+          "is_character",
+          "is_null",
+          "stop_multiple_body",
+          "use_cli",
+          "list",
+          "map_chr",
+          "c",
+          "footer_internal",
+          "names",
+          "rep_len",
+          ".rlang_cli_format_fallback"
+        ],
+        "error_call@1291": [
+          "is_environment",
+          "env_get",
+          "is_null",
+          "is_call",
+          "is_string",
+          "eval_bare",
+          "call2",
+          "sys.frames",
+          "detect_index",
+          "frame_call",
+          "identical",
+          "quo_squash"
+        ],
+        "error_call_as_string@1214": [
+          "is_call",
+          "inherits",
+          "expr_deparse",
+          "unclass",
+          "length",
+          "c",
+          "is_call_simple",
+          "is_expression",
+          "is_call_index",
+          "as_label",
+          "sym",
+          "call_name",
+          "quote",
+          "is_string",
+          "call_parse_type",
+          "paste",
+          "error_call_deparse",
+          "is_symbol",
+          "needs_backticks",
+          "as_string"
+        ],
+        "error_call_deparse@1281": [
+          "expr_deparse",
+          "length",
+          "paste0"
+        ],
+        "footer_internal@705": [
+          "topenv",
+          "is_namespace",
+          "ns_env_name",
+          "sprintf",
+          "format_pkg",
+          "pkg_url_bug",
+          "is_null",
+          "format_url",
+          "format_href",
+          "c"
+        ],
+        "format_error_call@1196": [
+          "error_call",
+          "is_null",
+          "error_call_as_string",
+          "grepl",
+          "cli_with_whiteline_escapes",
+          "format_code"
+        ],
+        "format_onerror_backtrace@1448": [
+          "peek_backtrace_on_error",
+          "arg_match0",
+          "is_condition",
+          "is_null",
+          "trace_length",
+          "is_interactive",
+          "style_rlang_run",
+          "col_silver",
+          "paste0",
+          "paste_line",
+          "format"
+        ],
+        "is_calling_handler_inlined_call@601": [
+          "is_call",
+          "length",
+          "is_function",
+          "is_condition"
+        ],
+        "is_calling_handler_simple_error_call@607": [
+          "identical",
+          "quote",
+          "h",
+          "simpleError",
+          "is_call"
+        ],
+        "is_exiting_handler_call@611": [
+          "identical",
+          "quote",
+          "is_call"
+        ],
+        "local_error_call@1069": [
+          "caller_env",
+          "invisible"
+        ],
+        "local_use_cli@794": [
+          "caller_env",
+          "check_dots_empty0",
+          "c",
+          "is_namespace",
+          "local_bindings",
+          "invisible"
+        ],
+        "peek_backtrace_on_error@1504": [
+          "peek_backtrace_on_error_opt",
+          "is_null",
+          "is_interactive"
+        ],
+        "peek_backtrace_on_error_opt@1540": [
+          "peek_option",
+          "is_null",
+          "is_string",
+          "options",
+          "list2",
+          "deprecate_collapse",
+          "warn",
+          "c",
+          "sprintf",
+          "format_arg"
+        ],
+        "peek_backtrace_on_error_report@1519": [
+          "peek_backtrace_on_error_opt"
+        ],
+        "peek_backtrace_on_warning_report@1523": [
+          "peek_backtrace_on_error_opt",
+          "is_string",
+          "options",
+          "warn",
+          "c"
+        ],
+        "peek_show_error_messages@919": [
+          "is_false",
+          "peek_option"
+        ],
+        "signal_abort@873": [
+          "is_true",
+          "peek_option",
+          "signalCondition",
+          "c",
+          "poke_last_error",
+          "peek_show_error_messages",
+          "cnd_set_backtrace_on_error",
+          "peek_backtrace_on_error",
+          "cnd_message",
+          "cat_line",
+          "default_message_file",
+          "local_options",
+          "stop"
+        ],
+        "skip_signal_frames@587": [
+          "env_has"
+        ],
+        "stop_multiple_body@731": [
+          "c",
+          "sprintf",
+          "format_arg",
+          "obj_type_friendly",
+          "abort"
+        ],
+        "use_cli@813": [
+          "is_true",
+          "peek_option",
+          "c",
+          "topenv",
+          "identical",
+          "global_env",
+          "search",
+          "empty_env",
+          "env_get",
+          "check_use_cli_flag"
+        ]
       },
       "r/rlang_package/cnd-entrace.R": {
-        "add_backtrace@400": [],
-        "cnd_entrace@239": [],
-        "entrace@142": [],
-        "entrace_exit@390": [],
-        "entrace_handle_top@342": [],
-        "from_withrestarts@334": [],
-        "global_entrace@55": [],
-        "global_entrace_fallback@71": [],
-        "has_recover@224": [],
-        "max_entracing@220": [],
-        "signal_context_info@281": [],
-        "sys_body@338": []
+        "add_backtrace@400": [
+          "cat_line",
+          "stderr",
+          "entrace",
+          "sys.frame"
+        ],
+        "cnd_entrace@239": [
+          "check_dots_empty0",
+          "cnd_some",
+          "is_null",
+          "sys.parent",
+          "signal_context_info",
+          "sys.frame",
+          "trace_back"
+        ],
+        "entrace@142": [
+          "check_dots_empty0",
+          "missing",
+          "inherits",
+          "poke_last_error",
+          "is_null",
+          "current_env",
+          "caller_env",
+          "is_environment",
+          "eval_bare",
+          "quote",
+          "sys.nframe",
+          "signal_context_info",
+          "sys.frame",
+          "has_new_cmd_frame",
+          "max_entracing",
+          "trace_back",
+          "entrace_handle_top",
+          "is_warning",
+          "as_rlang_warning",
+          "push_warning",
+          "findRestart",
+          "identical",
+          "peek_option",
+          "warning",
+          "invokeRestart",
+          "is_message",
+          "push_message",
+          "as_rlang_message",
+          "is_error",
+          "has_recover",
+          "error_cnd",
+          "conditionMessage",
+          "conditionCall",
+          "cnd_signal"
+        ],
+        "entrace_exit@390": [
+          "is_interactive",
+          "options"
+        ],
+        "entrace_handle_top@342": [
+          "trace_length",
+          "entrace_exit",
+          "sys.call",
+          "sys.frame",
+          "is_call",
+          "c",
+          "is_trace",
+          "is_true",
+          "is_null",
+          "quote",
+          ".makeMessage",
+          "eval_bare",
+          "geterrmessage",
+          "sub",
+          "error_cnd",
+          "poke_last_error",
+          "format_onerror_backtrace",
+          "length",
+          "cat_line"
+        ],
+        "from_withrestarts@334": [
+          "is_call",
+          "sys.call",
+          "identical",
+          "sys_body",
+          "body"
+        ],
+        "global_entrace@55": [
+          "c",
+          "check_bool",
+          "arg_match",
+          "getRversion",
+          "knitr_in_progress",
+          "global_entrace_fallback",
+          "rep_named",
+          "list",
+          "poke_global_handlers",
+          "invisible"
+        ],
+        "global_entrace_fallback@71": [
+          "invisible",
+          "options",
+          "peek_option",
+          "identical"
+        ],
+        "has_recover@224": [
+          "peek_option",
+          "is_call",
+          "c",
+          "identical"
+        ],
+        "hnd_entrace@91": [
+          "entrace"
+        ],
+        "max_entracing@220": [
+          "peek_option"
+        ],
+        "signal_context_info@281": [
+          "sys_body",
+          "identical",
+          "body",
+          "list",
+          "from_withrestarts"
+        ],
+        "sys_body@338": [
+          "body",
+          "sys.function"
+        ]
       },
       "r/rlang_package/cnd-handlers.R": {
-        "catch_cnd@264": [],
-        "cnd_muffle@346": [],
-        "drop_global_handlers@387": [],
-        "global_handle@19": [],
-        "global_prompt_install@42": [],
-        "hnd_prompt_install@57": [],
-        "poke_global_handlers@367": [],
-        "throw@209": [],
-        "try_fetch@204": []
+        "catch_cnd@264": [
+          "stopifnot",
+          "is_character",
+          "rep_named",
+          "list",
+          "eval_bare",
+          "expr",
+          "tryCatch",
+          "force"
+        ],
+        "cnd_muffle@346": [
+          "cnd_type",
+          "is_null",
+          "findRestart",
+          "invokeRestart"
+        ],
+        "drop_global_handlers@387": [
+          "list",
+          "globalCallingHandlers",
+          "seq_along",
+          "detect_index",
+          "is_string",
+          "names"
+        ],
+        "global_handle@19": [
+          "check_bool",
+          "global_entrace",
+          "global_prompt_install",
+          "invisible"
+        ],
+        "global_prompt_install@42": [
+          "check_bool",
+          "getRversion",
+          "invisible",
+          "poke_global_handlers"
+        ],
+        "hnd_prompt_install@57": [
+          "is_interactive",
+          "zap",
+          "is_string",
+          "is.null",
+          "findRestart",
+          "check_installed",
+          "invokeRestart"
+        ],
+        "poke_global_handlers@367": [
+          "check_bool",
+          "list2",
+          "knitr_in_progress",
+          "abort",
+          "inject",
+          "globalCallingHandlers",
+          "drop_global_handlers"
+        ],
+        "throw@209": [
+          "delayedAssign"
+        ],
+        "try_fetch@204": [
+          "environment",
+          ".External"
+        ]
       },
       "r/rlang_package/cnd-last.R": {
-        "as_rlang_message@267": [],
-        "as_rlang_warning@254": [],
-        "cmd_frame@230": [],
-        "env_top_name@239": [],
-        "has_new_cmd_frame@248": [],
-        "last_error@20": [],
-        "last_messages@187": [],
-        "last_trace@39": [],
-        "last_warnings@181": [],
-        "new_list_of_conditions@281": [],
+        "as_rlang_message@267": [
+          "inherits",
+          "message_cnd",
+          "conditionMessage",
+          "conditionCall"
+        ],
+        "as_rlang_warning@254": [
+          "inherits",
+          "warning_cnd",
+          "conditionMessage",
+          "conditionCall"
+        ],
+        "cmd_frame@230": [
+          "knitr_in_progress",
+          "detect",
+          "sys.frames",
+          "env_top_name",
+          "sys.frame",
+          "getOption"
+        ],
+        "env_top_name@239": [
+          "topenv",
+          "is_namespace",
+          "ns_env_name"
+        ],
+        "has_new_cmd_frame@248": [
+          "obj_address",
+          "cmd_frame",
+          "identical"
+        ],
+        "last_error@20": [
+          "peek_last_error",
+          "is_null",
+          "local_options",
+          "stop"
+        ],
+        "last_messages@187": [
+          "new_list_of_conditions",
+          "tail",
+          "length"
+        ],
+        "last_trace@39": [
+          "last_error"
+        ],
+        "last_warnings@181": [
+          "new_list_of_conditions",
+          "tail",
+          "length"
+        ],
+        "new_list_of_conditions@281": [
+          "stopifnot",
+          "every",
+          "structure",
+          "c"
+        ],
         "peek_last_error@52": [],
         "poke_last_error@55": [],
-        "push_condition@214": [],
-        "push_message@210": [],
-        "push_warning@207": []
+        "push_condition@214": [
+          "obj_address",
+          "cmd_frame",
+          "has_new_cmd_frame",
+          "list",
+          "c"
+        ],
+        "push_message@210": [
+          "push_condition"
+        ],
+        "push_warning@207": [
+          "push_condition"
+        ]
       },
       "r/rlang_package/cnd-message.R": {
-        "as.character.rlang_error@330": [],
-        "as.character.rlang_message@322": [],
-        "as.character.rlang_warning@326": [],
-        "can_format@428": [],
+        "as.character.rlang_error@330": [
+          "paste0",
+          "cnd_message"
+        ],
+        "as.character.rlang_message@322": [
+          "paste0",
+          "cnd_message"
+        ],
+        "as.character.rlang_warning@326": [
+          "paste0",
+          "cnd_message"
+        ],
+        "can_format@428": [
+          "is_string",
+          "inherits"
+        ],
         "cnd_backtrace_on_error@117": [],
-        "cnd_body.default@186": [],
-        "cnd_body@178": [],
-        "cnd_footer.default@200": [],
-        "cnd_footer@192": [],
+        "cnd_body.default@186": [
+          "chr"
+        ],
+        "cnd_body@178": [
+          "is_null",
+          "UseMethod",
+          "exec_cnd_method"
+        ],
+        "cnd_footer.default@200": [
+          "chr"
+        ],
+        "cnd_footer@192": [
+          "is_null",
+          "UseMethod",
+          "exec_cnd_method"
+        ],
         "cnd_header.default@172": [],
-        "cnd_header@164": [],
-        "cnd_message@61": [],
-        "cnd_message_format@121": [],
-        "cnd_message_format_prefixed@224": [],
-        "cnd_message_lines@102": [],
+        "cnd_header@164": [
+          "is_null",
+          "UseMethod",
+          "exec_cnd_method"
+        ],
+        "cnd_message@61": [
+          "length",
+          "cnd_message_format_prefixed",
+          "is_condition",
+          "cnd_message_format",
+          "inherits",
+          "paste_line",
+          "cnd_backtrace_on_error",
+          "format_onerror_backtrace"
+        ],
+        "cnd_message_format@121": [
+          "cnd_message_lines",
+          "is_string",
+          "length",
+          "names2",
+          "is_true",
+          "paste_line",
+          "paste",
+          "ansi_alert",
+          "cnd_type",
+          "cli_format",
+          "glue_escape"
+        ],
+        "cnd_message_format_prefixed@224": [
+          "cnd_type",
+          "is_null",
+          "is_error",
+          "sprintf",
+          "use_red_error_prefix",
+          "col_prefix",
+          "capitalise",
+          "evalq",
+          "is_true",
+          "peek_option",
+          "local_error_highlight",
+          "format_error_call",
+          "cnd_message_format",
+          "strip_trailing_newline",
+          "nzchar",
+          "character",
+          "src_loc",
+          "attr",
+          "peek_call_format_srcref",
+          "style_bold",
+          "paste0"
+        ],
+        "cnd_message_lines@102": [
+          "c",
+          "cnd_header",
+          "cnd_body",
+          "cnd_footer"
+        ],
         "cnd_set_backtrace_on_error@113": [],
-        "col_prefix@286": [],
-        "conditionMessage.rlang_error@317": [],
-        "conditionMessage.rlang_message@309": [],
-        "conditionMessage.rlang_warning@313": [],
-        "exec_cnd_method@204": [],
-        "format_error_bullets@416": [],
-        "local_cli_indent@154": [],
-        "peek_call_format_srcref@298": [],
-        "use_red_error_prefix@294": []
+        "col_prefix@286": [
+          "use_red_error_prefix",
+          "col_red",
+          "col_yellow"
+        ],
+        "conditionMessage.rlang_error@317": [
+          "cnd_message"
+        ],
+        "conditionMessage.rlang_message@309": [
+          "cnd_message"
+        ],
+        "conditionMessage.rlang_warning@313": [
+          "cnd_message"
+        ],
+        "exec_cnd_method@204": [
+          "is_function",
+          "method",
+          "is_bare_formula",
+          "as_function",
+          "is_character",
+          "sprintf",
+          "format_code",
+          "abort",
+          "caller_env"
+        ],
+        "format_error_bullets@416": [
+          "is_null",
+          "names",
+          "set_names",
+          ".rlang_cli_format_fallback"
+        ],
+        "local_cli_indent@154": [
+          "caller_env",
+          "cli_div",
+          "list"
+        ],
+        "peek_call_format_srcref@298": [
+          "peek_option",
+          "is_null",
+          "is_testing",
+          "check_bool"
+        ],
+        "use_red_error_prefix@294": [
+          "peek_option"
+        ]
       },
       "r/rlang_package/cnd-signal.R": {
-        "cnd_signal@46": [],
-        "default_message_file@250": [],
-        "deprecate_subclass@271": [],
-        "inform@160": [],
-        "interrupt@304": [],
-        "is_rstudio@267": [],
-        "local_long_messages@244": [],
-        "message_freq@432": [],
-        "needs_signal@353": [],
-        "peek_verbosity@397": [],
-        "reset_message_verbosity@415": [],
-        "reset_verbosity@418": [],
-        "reset_warning_verbosity@410": [],
-        "signal@233": [],
-        "validate_signal_args@308": [],
-        "warn@95": []
+        "cnd_signal@46": [
+          "check_dots_empty0",
+          "is_null",
+          "invisible",
+          "cnd_type",
+          "is_environment",
+          "error_call",
+          "caller_env",
+          "abort_context",
+          "with_options",
+          "trace_back",
+          "signal_abort",
+          "warning",
+          "message",
+          "interrupt",
+          "withRestarts",
+          "signalCondition"
+        ],
+        "default_message_file@250": [
+          "peek_option",
+          "is_null",
+          "is_interactive",
+          "is_rstudio",
+          "sink.number",
+          "stdout",
+          "stderr"
+        ],
+        "deprecate_subclass@271": [
+          "caller_env",
+          "sprintf",
+          "format_arg",
+          "format_fn",
+          "is_true",
+          "peek_option",
+          "deprecate_soft",
+          "env_bind"
+        ],
+        "inform@160": [
+          "c",
+          "deprecated",
+          "validate_signal_args",
+          "cnd_message_info",
+          "caller_env",
+          "arg_match0",
+          "needs_signal",
+          "invisible",
+          "is_null",
+          "inherits",
+          "list",
+          "message_cnd",
+          "message_freq",
+          "withRestarts",
+          "signalCondition",
+          "paste0",
+          "conditionMessage",
+          "cat",
+          "default_message_file"
+        ],
+        "interrupt@304": [
+          ".Call"
+        ],
+        "is_rstudio@267": [
+          "Sys.getenv",
+          "c",
+          "Sys.getpid",
+          "getppid"
+        ],
+        "local_long_messages@244": [
+          "caller_env",
+          "peek_option",
+          "local_options"
+        ],
+        "message_freq@432": [
+          "is_string",
+          "chr",
+          "col_silver",
+          "sprintf"
+        ],
+        "needs_signal@353": [
+          "local_error_call",
+          "peek_verbosity",
+          "is_string",
+          "is_true",
+          "peek_option",
+          "is_null",
+          "abort",
+          "sprintf",
+          "format_arg",
+          "check_string",
+          "env_poke",
+          "Sys.time",
+          "inherits"
+        ],
+        "peek_verbosity@397": [
+          "caller_env",
+          "arg_match0",
+          "peek_option",
+          "c"
+        ],
+        "reset_message_verbosity@415": [
+          "reset_verbosity"
+        ],
+        "reset_verbosity@418": [
+          "c",
+          "check_string",
+          "arg_match",
+          "invisible"
+        ],
+        "reset_warning_verbosity@410": [
+          "reset_verbosity"
+        ],
+        "signal@233": [
+          "deprecated",
+          "validate_signal_args",
+          ".rlang_cli_format_fallback",
+          "cnd",
+          "cnd_signal"
+        ],
+        "validate_signal_args@308": [
+          "caller_env",
+          "local_error_call",
+          "is_missing",
+          "deprecate_subclass",
+          "check_required",
+          "is_null",
+          "is_environment",
+          "is_call",
+          "stop_input_type",
+          "abort",
+          "is_function",
+          "names",
+          "formals",
+          "check_character"
+        ],
+        "warn@95": [
+          "c",
+          "deprecated",
+          "validate_signal_args",
+          "cnd_message_info",
+          "caller_env",
+          "arg_match0",
+          "needs_signal",
+          "invisible",
+          "is_null",
+          "inherits",
+          "list",
+          "warning_cnd",
+          "message_freq",
+          "local_long_messages",
+          "warning"
+        ]
       },
       "r/rlang_package/cnd.R": {
-        "can_paste_trace@614": [],
-        "cnd@85": [],
-        "cnd_fields@220": [],
-        "cnd_format@496": [],
-        "cnd_inherits@374": [],
-        "cnd_print@492": [],
-        "cnd_some@378": [],
-        "cnd_type@277": [],
-        "cnd_type_header@626": [],
-        "error_cnd@105": [],
-        "error_cnd_fields@140": [],
-        "flush_trace@553": [],
-        "format.rlang_error@409": [],
-        "format.rlang_warning@481": [],
-        "is_condition@245": [],
-        "is_error@250": [],
-        "is_message@260": [],
-        "is_rlang_error@404": [],
-        "is_same_trace@576": [],
-        "is_warning@255": [],
-        "message_cnd@193": [],
-        "paste_trace@617": [],
-        "print.rlang_error@399": [],
-        "print.rlang_warning@472": [],
-        "push_trace@540": [],
-        "summary.rlang_error@466": [],
-        "summary.rlang_warning@477": [],
-        "testthat_print_cnd@637": [],
-        "warning_cnd@164": []
+        "can_paste_trace@614": [
+          "is_trace",
+          "trace_length"
+        ],
+        "cnd@85": [
+          "check_required",
+          "is_environment",
+          "error_call",
+          "cnd_fields",
+          "caller_env",
+          ".Call"
+        ],
+        "cnd_fields@220": [
+          "caller_env",
+          "is_null",
+          "deprecate_subclass",
+          "use_cli",
+          "is_true",
+          "dots_list"
+        ],
+        "cnd_format@496": [
+          "arg_match_simplify",
+          "arg_match_drop",
+          "is_error",
+          "cli_box_chars",
+          "cnd_type_header",
+          "length",
+          "cnd_message_format_prefixed",
+          "is_condition",
+          "cnd_message_format",
+          "paste_line",
+          "is_same_trace",
+          "flush_trace",
+          "is_null",
+          "push_trace"
+        ],
+        "cnd_inherits@374": [
+          "cnd_some"
+        ],
+        "cnd_print@492": [
+          "writeLines",
+          "cnd_format",
+          "invisible"
+        ],
+        "cnd_some@378": [
+          "is_condition",
+          "fn",
+          ".subset2",
+          "is_false"
+        ],
+        "cnd_type@277": [
+          ".Call"
+        ],
+        "cnd_type_header@626": [
+          "cnd_type",
+          "c",
+          "style_bold",
+          "format_cls"
+        ],
+        "error_cnd@105": [
+          "is_null",
+          "inherits",
+          "stop_input_type",
+          "is_environment",
+          "error_call",
+          "error_cnd_fields",
+          ".Call",
+          "c"
+        ],
+        "error_cnd_fields@140": [
+          "caller_env",
+          "is_null",
+          "deprecate_subclass",
+          "use_cli",
+          "is_true",
+          "list2"
+        ],
+        "flush_trace@553": [
+          "is_null",
+          "paste_line",
+          "paste_trace"
+        ],
+        "format.rlang_error@409": [
+          "arg_match_simplify",
+          "arg_match_drop",
+          "with_error_arg_highlight",
+          "cnd_format",
+          "is_true",
+          "is_null",
+          "all",
+          "sum",
+          "ngettext",
+          "sprintf",
+          "style_rlang_run",
+          "col_silver",
+          "paste_line",
+          "paste0"
+        ],
+        "format.rlang_warning@481": [
+          "cnd_format"
+        ],
+        "is_condition@245": [
+          "inherits"
+        ],
+        "is_error@250": [
+          "inherits"
+        ],
+        "is_message@260": [
+          "inherits"
+        ],
+        "is_rlang_error@404": [
+          "inherits"
+        ],
+        "is_same_trace@576": [
+          "is_null",
+          "is_trace",
+          "identical",
+          "format"
+        ],
+        "is_warning@255": [
+          "inherits"
+        ],
+        "message_cnd@193": [
+          "is_environment",
+          "error_call",
+          "cnd_fields",
+          "caller_env",
+          ".Call",
+          "c"
+        ],
+        "paste_trace@617": [
+          "format",
+          "paste_line",
+          "style_bold"
+        ],
+        "print.rlang_error@399": [
+          "writeLines",
+          "format",
+          "invisible"
+        ],
+        "print.rlang_warning@472": [
+          "writeLines",
+          "format",
+          "invisible"
+        ],
+        "push_trace@540": [
+          "can_paste_trace",
+          "is_same_trace",
+          "flush_trace",
+          "list"
+        ],
+        "summary.rlang_error@466": [
+          "print"
+        ],
+        "summary.rlang_warning@477": [
+          "print"
+        ],
+        "testthat_print_cnd@637": [
+          "print"
+        ],
+        "warning_cnd@164": [
+          "is_environment",
+          "error_call",
+          "cnd_fields",
+          "caller_env",
+          ".Call",
+          "c"
+        ]
       },
       "r/rlang_package/deparse.R": {
-        "args_deparse@487": [],
-        "as_label@921": [],
-        "as_label_infix@966": [],
-        "as_name@1047": [],
-        "atom_deparse@678": [],
-        "atom_elements@659": [],
-        "binary_op_deparse@344": [],
-        "braces_deparse@438": [],
-        "brackets2_deparse@421": [],
-        "brackets_deparse@413": [],
-        "break_deparse@304": [],
-        "call_delimited_type@533": [],
-        "call_deparse@513": [],
-        "call_deparse_highlight@1054": [],
-        "call_deparser@650": [],
-        "decrease_indent@183": [],
-        "default_deparse@774": [],
-        "deparse@78": [],
-        "deparsed_names@865": [],
-        "embrace_deparse@463": [],
-        "fmls_deparse@213": [],
-        "fn_call_deparse@238": [],
-        "fn_deparse@254": [],
-        "for_deparse@280": [],
-        "get_indent@99": [],
-        "get_lines@96": [],
-        "has_overflown@51": [],
-        "if_deparse@308": [],
-        "increase_indent@167": [],
-        "infix_overflows@961": [],
-        "is_scalar_deparsable@674": [],
-        "is_spaces@48": [],
-        "line_push@1": [],
-        "list_deparse@722": [],
-        "literal_deparser@769": [],
+        "args_deparse@487": [
+          "new_lines",
+          "c",
+          "stopifnot",
+          "is_character",
+          "is_null",
+          "node_tag",
+          "sym_deparse",
+          "node_car",
+          "node_cdr"
+        ],
+        "as_label@921": [
+          "quo_squash",
+          "is_missing",
+          "as_string",
+          "is_data_pronoun",
+          "data_pronoun_name",
+          "use_as_label_infix",
+          "infix_overflows",
+          "as_label_infix",
+          "deparse_one",
+          "gsub",
+          "is_bare_atomic",
+          "expr_text",
+          "paste0",
+          "rlang_type_sum"
+        ],
+        "as_label_infix@966": [
+          "nchar_infix",
+          "expr_deparse",
+          "length",
+          "nchar",
+          "quote",
+          "testing",
+          "abort",
+          "paste"
+        ],
+        "as_name@1047": [
+          "is_quosure",
+          "quo_get_expr",
+          "as_string"
+        ],
+        "atom_deparse@678": [
+          "new_lines",
+          "is_scalar_deparsable",
+          "deparse",
+          "is.null",
+          "length",
+          ".subset",
+          "seq_len",
+          "paste0",
+          "rlang_type_sum",
+          "atom_elements",
+          "deparsed_names",
+          "nzchar"
+        ],
+        "atom_elements@659": [
+          "as.character",
+          "are_na",
+          "is.nan",
+          "paste0",
+          "map_chr"
+        ],
+        "binary_op_deparse@344": [
+          "new_lines",
+          "is_null",
+          "node_cddr",
+          "call_deparse",
+          "as_string",
+          "node_car",
+          "node_cdr",
+          "operand_deparse",
+          "paste0"
+        ],
+        "braces_deparse@438": [
+          "new_lines",
+          "node_cdr",
+          "is_null",
+          "node_car"
+        ],
+        "brackets2_deparse@421": [
+          "new_lines",
+          "node_cdr",
+          "node_car",
+          "args_deparse",
+          "c"
+        ],
+        "brackets_deparse@413": [
+          "new_lines",
+          "node_cdr",
+          "node_car",
+          "args_deparse",
+          "c"
+        ],
+        "break_deparse@304": [
+          "new_lines"
+        ],
+        "call_delimited_type@533": [
+          "is_call",
+          "call_parse_type",
+          "abort"
+        ],
+        "call_deparse@513": [
+          "new_lines",
+          "node_car",
+          "call_delimited_type",
+          "call",
+          "args_deparse",
+          "node_cdr"
+        ],
+        "call_deparse_highlight@1054": [
+          "stopifnot",
+          "is_call",
+          "is_string",
+          "local_error_highlight",
+          "is_call_simple",
+          "call_print_fine_type",
+          "format_code_unquoted",
+          "as_label",
+          "names",
+          "is_null",
+          "c",
+          "match",
+          "sprintf",
+          "format_arg_unquoted",
+          "quote",
+          "substring",
+          "nchar",
+          "is_symbol",
+          "sym_text",
+          "paste0"
+        ],
+        "call_deparser@650": [
+          "call_parse_type",
+          "op_deparse"
+        ],
+        "decrease_indent@183": [
+          "node_car",
+          "is_null",
+          "warn",
+          "node_cadr",
+          "node_poke_car",
+          "node_poke_cadr",
+          "dec",
+          "node_cdr"
+        ],
+        "default_deparse@774": [
+          "new_lines",
+          "deparse"
+        ],
+        "deparse@78": [
+          "deparser"
+        ],
+        "deparsed_names@865": [
+          "encodeString",
+          "names2"
+        ],
+        "embrace_deparse@463": [
+          "new_lines",
+          "node_cadr"
+        ],
+        "fmls_deparse@213": [
+          "new_lines",
+          "is_null",
+          "sym_deparse",
+          "node_tag",
+          "node_car",
+          "is_missing",
+          "node_cdr"
+        ],
+        "fn_call_deparse@238": [
+          "new_lines",
+          "node_cdr",
+          "fmls_deparse",
+          "node_car"
+        ],
+        "fn_deparse@254": [
+          "fmls_deparse",
+          "fn_fmls",
+          "body"
+        ],
+        "for_deparse@280": [
+          "new_lines",
+          "node_cdr",
+          "node_car"
+        ],
+        "get_indent@99": [
+          "warn"
+        ],
+        "get_lines@96": [
+          "c"
+        ],
+        "has_overflown@51": [
+          "strip_style",
+          "trim_trailing_spaces",
+          "nchar",
+          "is_spaces"
+        ],
+        "if_deparse@308": [
+          "new_lines",
+          "node_cdr",
+          "node_car",
+          "is_null"
+        ],
+        "increase_indent@167": [
+          "node_car",
+          "node_poke_cadr",
+          "inc",
+          "node_cadr",
+          "new_node"
+        ],
+        "infix_overflows@961": [
+          "call_print_type",
+          "c",
+          "length",
+          "expr_deparse"
+        ],
+        "is_scalar_deparsable@674": [
+          "length",
+          "is_named"
+        ],
+        "is_spaces@48": [
+          "identical",
+          "spaces",
+          "nchar"
+        ],
+        "line_push@1": [
+          "length",
+          "check_string",
+          "peek_option",
+          "has_overflown",
+          "paste0",
+          "is_scalar_integer",
+          "nchar",
+          "substr",
+          "trim_leading_spaces",
+          "spaces",
+          "trim_trailing_spaces",
+          "chr",
+          "c"
+        ],
+        "list_deparse@722": [
+          "new_lines",
+          "length",
+          "is_null",
+          "names",
+          "paste0",
+          "is.null",
+          ".subset",
+          "seq_len",
+          "deparsed_names",
+          "nzchar"
+        ],
+        "literal_deparser@769": [
+          "new_lines",
+          "paste0"
+        ],
         "make_next_sticky@158": [],
-        "nchar_infix@999": [],
-        "needs_backticks@809": [],
-        "new_lines@66": [],
-        "next_deparse@300": [],
-        "op_deparse@594": [],
-        "operand_deparse@329": [],
-        "parens_deparse@430": [],
-        "push@108": [],
-        "push_newline@143": [],
-        "push_one@115": [],
-        "push_sticky@150": [],
-        "repeat_deparse@295": [],
-        "s3_deparse@764": [],
-        "set_boundary@162": [],
-        "sexp_deparse@779": [],
-        "spaced_op_deparse@375": [],
-        "spaces@45": [],
-        "sym_deparse@477": [],
-        "tight_op_deparse@381": [],
-        "trim_leading_spaces@62": [],
-        "trim_trailing_spaces@59": [],
-        "unary_f_deparse@396": [],
-        "unary_op_deparse@385": [],
-        "unspaced_op_deparse@378": [],
-        "use_as_label_infix@957": [],
-        "while_deparse@269": []
+        "nchar_infix@999": [
+          "c",
+          "nchar",
+          "expr_deparse"
+        ],
+        "needs_backticks@809": [
+          "is_string",
+          "as_string",
+          "nchar",
+          "substr",
+          "grepl"
+        ],
+        "new_lines@66": [
+          "peek_option",
+          "stopifnot",
+          "is_integerish",
+          "is_null",
+          "is_scalar_integerish",
+          "r6lite",
+          "pairlist",
+          "chr"
+        ],
+        "next_deparse@300": [
+          "new_lines"
+        ],
+        "op_deparse@594": [
+          "abort",
+          "deparser"
+        ],
+        "operand_deparse@329": [
+          "call_has_precedence"
+        ],
+        "parens_deparse@430": [
+          "new_lines",
+          "node_cadr"
+        ],
+        "push@108": [
+          "stopifnot",
+          "is_character"
+        ],
+        "push_newline@143": [
+          "c",
+          "spaces"
+        ],
+        "push_one@115": [
+          "line_push",
+          "length",
+          "c",
+          "nchar"
+        ],
+        "push_sticky@150": [
+          "stopifnot",
+          "is_string"
+        ],
+        "repeat_deparse@295": [
+          "new_lines",
+          "node_cadr"
+        ],
+        "s3_deparse@764": [
+          "new_lines",
+          "paste0",
+          "rlang_type_sum"
+        ],
+        "set_boundary@162": [
+          "nchar"
+        ],
+        "sexp_deparse@779": [
+          "new_lines",
+          "is.object",
+          "s3_deparse",
+          "call_deparser",
+          "literal_deparser",
+          "deparser"
+        ],
+        "spaced_op_deparse@375": [
+          "new_lines",
+          "binary_op_deparse"
+        ],
+        "spaces@45": [
+          "map_chr",
+          "paste",
+          "rep"
+        ],
+        "sym_deparse@477": [
+          "new_lines",
+          "encodeString",
+          "as_string",
+          "needs_backticks",
+          "sprintf"
+        ],
+        "tight_op_deparse@381": [
+          "new_lines",
+          "binary_op_deparse"
+        ],
+        "trim_leading_spaces@62": [
+          "sub"
+        ],
+        "trim_trailing_spaces@59": [
+          "sub"
+        ],
+        "unary_f_deparse@396": [
+          "new_lines",
+          "is_null",
+          "node_cdr",
+          "call_deparse",
+          "node_cadr",
+          "is_symbol",
+          "is_syntactic_literal"
+        ],
+        "unary_op_deparse@385": [
+          "new_lines",
+          "is_null",
+          "node_cdr",
+          "call_deparse",
+          "as_string",
+          "node_car",
+          "node_cadr"
+        ],
+        "unspaced_op_deparse@378": [
+          "new_lines",
+          "binary_op_deparse"
+        ],
+        "use_as_label_infix@957": [
+          "is_false",
+          "peek_option"
+        ],
+        "while_deparse@269": [
+          "new_lines",
+          "node_cdr",
+          "node_car"
+        ]
       }
     },
     "rexx/dbb_mortgage_rexx": {

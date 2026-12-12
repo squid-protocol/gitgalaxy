@@ -36,6 +36,8 @@ workflows (`shepherd-*.yml`), which still need the owner's OK per PR. Workflow t
 **A new network command in a workflow step (`git fetch` included) goes through `tests/tools/ci_retry.sh`,** or
 `test_ci_network_inventory.py` fails (#9984).
 
+**In `muninn.yml` an `id` suppression matches the path alone:** pairing `id` with `tool` / `rule-id` does not narrow it, so it hides every finding under that path (#10570). Pin one false positive by `fingerprint` instead.
+
 **An oracle tool installed by apt (`universal-ctags`) pins its runner image, never `ubuntu-latest`** (#8158): the label moved
 noble -> resolute (ctags 5.9 -> 6.2.1) and every doom-rosetta golden diff went red on every PR, while main (which does not run
 the check) looked green. `test_a_job_that_installs_ctags_runs_on_a_pinned_image` pins it.

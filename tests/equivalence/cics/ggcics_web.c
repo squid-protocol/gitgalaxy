@@ -339,12 +339,18 @@ int GGCWCNV(gg_cics *c, char *token, char *path, int pathcap, char *query, int q
 
 /* WEB CLOSE: NOTOPEN 27 for a token that is not an open session's. */
 int GGCWCLS(gg_cics *c, char *token) {
-    int s;
+    int s, fresp = 0, fresp2 = 0, planned;
     web_load();
+    planned = injected("WEB-CLOSE", "-", &fresp, &fresp2); /* #9630 (X35): counted on every WEB CLOSE, as CicsTask */
     s = web_session(token);
-    c->resp = s < 0 ? DFHRESP_NOTOPEN : NORMAL;
-    c->resp2 = s < 0 ? 27 : 0;
-    if (s >= 0) web_sess[s].open = 0;
+    if (planned) { /* a planned NOTOPEN 27: the token is not valid, so the session (if any) is left as it is */
+        c->resp = fresp;
+        c->resp2 = fresp2;
+    } else {
+        c->resp = s < 0 ? DFHRESP_NOTOPEN : NORMAL;
+        c->resp2 = s < 0 ? 27 : 0;
+        if (s >= 0) web_sess[s].open = 0;
+    }
     {
         char ev[80];
         snprintf(ev, sizeof ev, "WEB-CLOSE resp=%d resp2=%d", c->resp, c->resp2);

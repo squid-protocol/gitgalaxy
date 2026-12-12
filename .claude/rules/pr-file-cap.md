@@ -27,6 +27,8 @@ No file cap does not mean no discipline. Still: one coherent change per PR (not 
 
 ## What still applies to headless agents
 
+`churn selfcheck` counts the generated `docs/graph_shape_mining.md` toward the cap, because its filename pattern does not list it (#10898): count it, or ask the orchestrator for the exception.
+
 The cap and its mechanics are unchanged and live in `.claude/agents/gitgalaxy-pr-worker.md`: regenerated files (goldens, baselines, ledgers, generated docs, pins) do not count; you cannot grant yourself an exception (the orchestrator grants one for an atomic rename, a pin bump, a new language profile, or a mechanical one-line change across many files, with `--file-cap-exception`); if the work needs more, ship the first self-contained slice and list the rest under **Remaining slices**.
 
 ## For agents that launch other agents

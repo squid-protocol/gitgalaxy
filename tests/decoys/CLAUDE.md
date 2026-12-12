@@ -48,8 +48,13 @@ A new family also needs a `<LANG>_FAMILIES` and `<LANG>_STRING_COUNTS` entry and
 - `tests/tools/family_validity_chart.py` reads it. With no flag it prints a markdown summary;
   `--write` renders `docs/self_scan/family_validity_chart.svg` and `family_validity_matrix.svg`.
   Both SVGs are gitignored: CI publishes them (`generated-docs.yml`). Do not commit them.
+- Who writes which rows: `SOP-002-v1` rows are this directory's, promoted by hand in the PR that adds or
+  extends a spec-grade file. `SOP-001-v1` rows and `planted` are derived: main regenerates them
+  (`family-validity-refresh.yml` -> `tests/tools/family_validity_refresh.py --write`, an auto-merging bot PR
+  from `auto/family-validity-refresh`). A PR does not commit them; its gate
+  (`tests/tools/test_family_validity_refresh.py`) fails only when a committed row gets worse.
 - After a baseline change run `pytest -q tests/tools/test_family_decoy_runner.py
-  tests/tools/test_family_validity_chart.py tests/tools/test_language_sheets.py`.
+  tests/tools/test_family_validity_refresh.py tests/tools/test_family_validity_chart.py tests/tools/test_language_sheets.py`.
 
 ## Read one language or family without ad-hoc python
 
@@ -65,7 +70,7 @@ For parser-measured red cells use `python tests/tools/family_red_cells.py --lang
 
 - `family_decoy_runner.py --write` replaces every cell it re-runs with a `SOP-001-v1` row. Running it on a
   language that has a `test_decoy_<lang>.py` here downgrades the hand-promoted rows and breaks that
-  file's baseline-row test. Keep `--lang` to languages without a spec-grade file, or restore the rows.
+  file's baseline-row test. Use `tests/tools/family_validity_refresh.py` (dry run) instead: it never touches a SOP-002 row.
 - Prism blanks comments before code-stream rules run, so a rule that is meant to read a comment (Go's
   `//go:` directive for `macros`) has to read the raw text (#9429).
 - Families in `NON_DECOY_FAMILIES` (in the runner) read comments or structure on purpose; they get no

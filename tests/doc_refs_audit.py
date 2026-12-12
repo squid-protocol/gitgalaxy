@@ -88,7 +88,16 @@ FOREIGN = (
     "*/data/*",
 )
 # Write-ups about other projects' code (teardowns, studies): their bare file names are those projects' files.
-ABOUT_OTHERS = ("docs/wiki/museum-of-code/*", "docs/research/*", "docs/benchmarks/*")
+ABOUT_OTHERS = (
+    "docs/wiki/museum-of-code/*",
+    "docs/research/*",
+    "docs/benchmarks/*",
+    # SOP-005/006: their runners (radar.py, kw.py, kw_control.py, ...) live in the owner's local-only
+    # local-llm-eval suite, which the docs say up front; the bare names are that suite's files.
+    "docs/agents/keyword-grep-audit-protocol.md",
+    "docs/agents/model-judged-hit-audit-protocol.md",
+    "docs/agents/sop-005-006-justification.md",
+)
 SIBLING_REPOS = (
     "keyword-rosetta",
     "language-crucible",

@@ -638,7 +638,11 @@ DEFINITION: dict[str, Any] = {
         ),
         # 41. panics_and_aborts (Error Exits: panic/os.Exit/log.Fatal)
         # #9812: the formatted and line forms of log.Fatal, and log.Panic*, which logs and then panics
-        "panics_and_aborts": re.compile(r"\b(panic|os\.Exit|log\.(?:Fatal|Panic)(?:f|ln)?)\b"),
+        # #10894: testify's calls that stop the test unconditionally (a check, `require.NoError`, stops only when it
+        # fails). `t.Fatal` / `t.FailNow` and a logger's Fatal need the receiver's type: core/go_bound_calls.py
+        "panics_and_aborts": re.compile(
+            r"\b(panic|os\.Exit|log\.(?:Fatal|Panic)(?:f|ln)?|require\.Fail(?:Now)?f?|assert\.FailNowf?)\b"
+        ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #9814: runtime.Gosched() yields the processor, it neither blocks nor delays
         # #8868: the timer constructors are timed waits too (thread_sleeps: "a sleep, a timed wait, a timeout-driven deferral")
@@ -736,7 +740,9 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"<-chan\b|\.On\(|\.Subscribe\("),
+        # #10699: a `<-chan T` is a receive-only channel TYPE (parameter / return type), not a registration.
+        # Registrations: `.On(`, `.Subscribe(`, `.SubscribeAsync(`, `signal.Notify(`, `http.HandleFunc(`.
+        "listeners": re.compile(r"\.On\(|\.Subscribe(?:Async)?\(|\bsignal\.Notify\(|\bhttp\.HandleFunc\("),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\bt\.Skip(?:f|Now)?\(|mock\.|gomock\."),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Go Specifics) ---

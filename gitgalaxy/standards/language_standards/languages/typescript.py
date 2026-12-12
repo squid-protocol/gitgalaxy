@@ -1143,7 +1143,11 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(on|addEventListener|subscribe|watch|effect)\b"),
+        # #10752: `on` / `watch` / `effect` only in call form (`.on(`, `watch(`, `useEffect(`), never as a word
+        # (JSX text "Blocked on child", a parameter `on?: boolean`, an `effect` variable).
+        "listeners": re.compile(
+            r"\b(?:addEventListener|subscribe)\b|\.on\s*\(|(?<!function )\b(?:watch|watchEffect|useEffect|effect)\s*\("
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe|mock|stub)\b"),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---

@@ -295,7 +295,13 @@ WEB_SESSION_JAVA = """\
     public int[] webClose(String token) {
         CicsTask r = root();
         r.statedPeers();
-        int[] out = r.webSessions.remove(token) != null ? new int[] {0, 0} : new int[] {19, 27};
+        int[] planned = root().injected("WEB-CLOSE", "-");  // #9630 (X35): counted on every WEB CLOSE, as the stub
+        int[] out;
+        if (planned != null) {  // a planned NOTOPEN 27: the token is not valid, so the session (if any) is left as it is
+            out = planned;
+        } else {
+            out = r.webSessions.remove(token) != null ? new int[] {0, 0} : new int[] {19, 27};
+        }
         event("WEB-CLOSE", "resp", out[0], "resp2", out[1]);
         return out;
     }

@@ -97,6 +97,18 @@
    ]
   },
   {
+   "id": "b18de1ab28",
+   "op": "LIT",
+   "line": 44,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "ff235d835b",
    "op": "LIT",
    "line": 47,
@@ -3064,6 +3076,18 @@
    "reason": "a PastFrom message is written to <scenario>.x6 and only classified by x6_judged (EIBCALEN kept, PERFORM_DEPTH absent): the refusal kind and the judged events are the same",
    "tried": [
     "refusal-text"
+   ]
+  },
+  {
+   "id": "4c39dfd229",
+   "op": "CON",
+   "line": 350,
+   "before": "protected int paragraphCount() { return 3; }",
+   "after": "protected int paragraphCount() { return 4; }",
+   "verdict": "equivalent",
+   "reason": "`next == 3` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 2 is reached only as a PERFORM's thru, which returns before the count is read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   },
   {

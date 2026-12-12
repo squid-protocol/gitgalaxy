@@ -791,7 +791,8 @@ DEFINITION: dict[str, Any] = {
         "listeners": re.compile(
             # a handler method NAMED `onClick` / `onOrder` (declaration, `this::onClick` reference) registers nothing: only the `.onX(...)` call does
             # (`@EventListener` binds a handler by annotation, a listener family hit like `@KafkaListener`).
-            r"\.[ \t]*on[A-Z]\w*[ \t]*\(|\b(?:addEventListener|subscribe)\b|@KafkaListener|@RabbitListener|@EventListener|@JmsListener"
+            # #10699: any `.onX(` call is NOT a registration (`.onOrAfter(`, `.onType(`, a verified handler call): only `.on("event", handler)`.
+            r"\.[ \t]*on[ \t]*\([ \t]*\"|\b(?:addEventListener|subscribe)\b|@KafkaListener|@RabbitListener|@EventListener|@JmsListener"
             # #9948: the three registration shapes of the JDK and its UI toolkits: an `add<Event>Listener(..)` (Swing / AWT / Beans), a SETTER of a single listener
             # or handler (`setOnClickListener(..)`, `setActionListener(..)`, JavaFX `setOnAction(..)` / `setOnMouseClicked(..)`: `set<X>Listener` and `setOn<Event>`), and
             # `Observable.addObserver(..)`; plus a bus handler registration (`bus.register(this)`).

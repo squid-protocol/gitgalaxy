@@ -1,3 +1,5 @@
+[GitGalaxy](../../README.md) / [docs](../README.md) / **java_like**
+
 # Jobol to Java in 1 easy step: findings and plan
 
 [GitGalaxy](../../README.md) / [docs](../README.md) / **java_like**
@@ -18,7 +20,11 @@ Translator milestone and `docs/language_status/det_port_design.md`.
    (`tests/tools/java_spot.py`: proof plus a `VERDICT: BROKEN | BETTER | MIXED | WORSE | NO SIGNAL` line). Prove all
    313 cases only at milestones, then promote the stage into the Java-like profile (skill
    `.claude/skills/java-proto-loop/`).
-3. **Measure with one tool**, `tests/tools/java_likeness_score.py`: runtime calls, dispatch markers, byte-backed
+3. **Clean up a det port with a model, under the proof.** The brief for any agent is `docs/java_like/cleanup_brief.md`;
+   `tests/tools/java_cleanup.py prove CASE --clean DIR --work W` lays the cleaned files over the det port, proves the
+   case and prints one verdict (the first failing run and field), and logs iterations, tokens and dollars per program
+   (#10922).
+4. **Measure with one tool**, `tests/tools/java_likeness_score.py`: runtime calls, dispatch markers, byte-backed
    field share and method sizes per 100 code lines, plus file-archetype nativeness against real Java projects.
 
 ## The three targets (2026-12-11)
@@ -28,6 +34,14 @@ Translator milestone and `docs/language_status/det_port_design.md`.
 | CBSA INQCUST | CICS, VSAM, abend handler | 30/30 + 30 via the REST facade | 674 vs 980 | 19.7 vs 55.2 | 36% vs 64% | 0 vs 9% |
 | CardDemo READACCT (CBACT01C) | batch, 3 output files, COMP-3, assembler date routine | 16/16 (main + 15 fault runs) | 353 vs 747 | 13.6 vs 44.0 | 0% vs 61% | 0 vs 0 |
 | GenApp update-customer chain | CICS, Db2, LINK chain of 4 programs | 56/56 (4 cases, each also via the facade) | 747 vs 2,387 | 15.3 vs 30.4 | 0% vs 44% | 0 vs 11% |
+| CardDemo SORTTEST STEP05R (DFSORTST) | DFSORT include-and-sort utility step, no program logic | 2/2 (SORTOUT 20/20 records + `sortin-eof` fault run) | 148 vs 215 | 2.0 vs 26.1 | 0% vs 88% | 0 vs 0 |
+| CardDemo job TRANTYPE (no program) | three IDCAMS steps: delete, define, load a KSDS | compared with the IDCAMS model, 12 cases; no compiler oracle | 116 vs 1,177 (the interpreter) | 0 vs 0 | 0% vs 0% | 0 vs 7% |
+| CardDemo CODATE01 | MQ request and reply under CICS | 17/17 + 17 via the facade | 436 vs 1,060 | 4.6 vs 43.4 | 33% vs 23% | 0 vs 3% |
+| CardDemo COACTUPC | CICS BMS screen program, 51 GO TO, field edits | 249/249 + 249 via the REST facade | 1,630 vs 6,316 | 1.9 vs 91.7 | 0% vs 62% | 1% vs 8% |
+
+The TRANTYPE row is not like for like: the job has no det port, so its other side is the control-card interpreter
+`cobolrt/job/Idcams.java`, which handles far more than these three cards. Its evidence is also lower than the rows
+above it ([its README](../../tests/java_targets/carddemo-job-trantype/README.md)).
 
 Target vs det port (P2 Java-like profile: `--style structured --typed --groups --idiomatic`), measured with
 `java_likeness_score.code_markers` after its fix in #10899. "Runtime calls" in a target are all at the boundary
@@ -50,7 +64,7 @@ instead of byte storage) and recurring house idioms.
 
 **The biggest single piece is separating rules from I/O.** In all three targets the rules read and write domain
 fields only, and every EXEC CICS / EXEC SQL / file verb sits behind a small interface whose adapter keeps the exact
-command. Nothing in the translator does this yet (#10906).
+command. The `ports` prototype scaffolds those interfaces (#10906); the rules still work on the det data items.
 
 **Stages compound.** A stage is a translator rule, so it lands on every proven case at once and is re-proved:
 - `jumps` was designed backwards from INQCUST and cut dispatcher programs from 62 to 30 of 244;
@@ -76,17 +90,74 @@ compounds unless the targets show recurring moves.
 `StringPart`, `Clause`; `Funcs`, `Sysout`, `DetSql`, `CobolRecords`) and counted Java constants as COBOL-style names;
 fixed in #10899. The det port's own `compute_readability` keeps its narrower regex so spot snapshots stay comparable.
 
+**Screen programs gain the most.** COACTUPC's det port carries each value through the map, the working-storage item
+and the COMMAREA bytes; decoding once at the boundary removes most of the lines. Its repeated edit paragraphs fold to
+one method per field shape ([stage map](../../tests/java_targets/carddemo-acctupdate/README.md)).
+
 ## Prototype stages so far
 
 | stage | switch | result |
 |---|---|---|
-| REDEFINES record variants | `variants` | MIXED: 13/13 proved; typed share 0.277 → 0.585, but lines +20% and runtime calls +15% (plumbing). Pivot: #10905 |
-| GO TO exits, HANDLE ABEND / CONDITION exits | `jumps` | BETTER: dispatcher programs 62 → 30 of 244; full 313/313 proved |
-| forward skips (labelled block break) | `jumps` | 13/13 proved; CardDemo THRU-EXIT skips lowered |
-| ending jumps (GO TO into a path that ends the task) | `jumps` | 30/30 of the still-dispatching cases proved; 27 → 26 |
+| REDEFINES record variants | `variants` | MIXED: 13/13 proved; typed share 0.277 → 0.585, but lines +20% and runtime calls +15% (plumbing). Pivot: #10905. Slice 1 (#10905): `release<Family>()` only where the bytes used overlap a typed item of some view; after it 13/13 still proved, typed share 0.586, 861 view switches, 70.84 runtime calls per 100 lines over 42,650 lines (no before-run of the same sample was taken, so no delta is claimed). Slice 2: SEND MAP FROM a variant view makes that view current and reads its typed fields; over 5 SEND MAP programs (translate only) one `release` fewer each, runtime calls per 100 lines 78.17 → 76.54, typed share unchanged. RECEIVE MAP writes the whole area as bytes, so it keeps its release |
+| GO TO exits, HANDLE ABEND / CONDITION exits | `jumps` (promoted, default of `structured`, #10901) | BETTER: dispatcher programs 62 → 30 of 244; full 313/313 proved |
+| forward skips (labelled block break) | `jumps` (promoted, default of `structured`, #10901) | 13/13 proved; CardDemo THRU-EXIT skips lowered |
+| ending jumps (GO TO into a path that ends the task) | `jumps` (promoted, default of `structured`, #10901) | 30/30 of the still-dispatching cases proved; 27 → 26 |
+| GO TO out of a nested PERFORM (`Leave` caught at the outer PERFORM, #10902) | `jumps` + `det/leaves.py` | a GO TO to the last paragraph (exit) or first (restart, a Db2 deadlock retry) of an outer active PERFORM range, proved static; also a GO TO a SECTION whose first paragraph ends the program is a tail call. COACTUPC, COCRDUPC, XFRFUN leave the dispatcher; the three proved |
+| ports scaffold: every EXEC CICS command but flow control (`CicsPorts`), DL/I (`DliPorts`), MQI (`MqPorts`), EXEC SQL (`SqlPorts`), native OPEN / CLOSE / READ / WRITE / REWRITE (`FilePorts`) (#10906) | `ports` | each command is one call on a nested interface; the adapter (inner class) holds the exact command Java, a LINK stays a real `task.link`; a synced typed group is packed before the call and unpacked after it, and the tests of the outcome (WHENEVER, AT END) stay at the call site; where a condition leaves the method (`return`, or a HANDLE label's jump) the adapter takes the command and the dispatch stays at the call site; a command with nothing before that point stays inline (counted as skipped). Moving rules onto the ports is the cleanup pass (#10920) |
+| file stores as Spring beans (#10913, slice 1) | `beans` + `det/beans.py` | a CICS service's VSAM stores move into a constructor-injected `<Name>FileStores` `@Component`; a text pass over the port, off by default. A store that reads program state stays in the service |
 
-What still holds the dispatcher (30 programs): HANDLE AID / PUSH-POP HANDLE (#10903); GO TO out of a nested
-PERFORM (COACTUPC, COCRDUPC, XFRFUN; #10902); ALTER, GO TO DEPENDING, recursive PERFORM (#10904).
+What still holds the dispatcher: no program for HANDLE AID / PUSH-POP HANDLE any more (#10960, #10903; the last HANDLE
+residue, a label whose path is a PERFORM of a paragraph that RETURNs, is taken too); recursive PERFORM (#10904).
+A GO TO DEPENDING whose every target returns, ends the task or is a terminal paragraph is a structured `switch` (#10904
+slice 1); one with a target that comes back still dispatches.
+ALTER (a `switch` on the altered target), a GO TO to its own paragraph and a GO TO loop head whose arms all come back
+(`while (true)`) are structured too (slice 2, CBSTM03A).
+
+## CICS task factory (`beans`, #10913 slice 2)
+
+A CICS service takes a `CicsTaskFactory` bean: its facades get the task region from it, and with `ports` it binds each
+task's `CicsPorts`. The adapter stays an inner class (it reads the program's storage; typed records first, #10920).
+
+## Likeness score after the `jumps` promotion (measured 2026-12-12, #10901)
+
+All 244 programs of the equivalence cases (one case each), translated only, Java-like profile, `GITGALAXY_DET_PROTO`
+unset. No translate errors and no holes in any snapshot. One scorer (commit 71fbb591ec) measured all three.
+
+| measure | before (c15abf38a0) | promotion only (fc27c2fa56, #10957) | main (71fbb591ec) |
+|---|---|---|---|
+| programs with a paragraph dispatcher | 62 | 11 | 4 |
+| dispatch markers / 100 lines | 1.19 | 0.29 | 0.086 |
+| code lines | 336,877 | 335,434 | 323,795 |
+| runtime calls / 100 lines | 48.50 | 48.71 | 49.68 |
+| byte-backed field share, as the scorer prints it | 0.601 | 0.626 | 0.632 |
+| byte-backed field share, fields only | 0.638 | 0.640 | 0.640 |
+| method lines, p90 | 53 | 52 | 41 |
+| methods over 60 lines | 9.3% | 9.2% | 6.7% |
+| nativeness against java-spring-boot | 0.395 | 0.396 | 0.398 |
+| code-fit z, mean | 0.425 | 0.425 | 0.416 |
+
+- **`jumps` removes the dispatcher and little else.** 51 fewer programs need it, but nativeness, size and runtime
+  calls barely move. Runtime calls per 100 lines rise because lines fall while the number of calls stays about the same.
+- The main column also carries every stage merged after the promotion (#10902 among them); its changes are not all
+  from `jumps`. The four programs still dispatching are COACCT01, CODATE01, COPAUA0C and HCQREAD.
+- **The scorer's byte-backed share overstates the rise.** Its typed-field pattern also matches methods such as
+  `private int p5()`, so removing a dispatcher removes "typed fields". The "fields only" row counts declarations that
+  end in `=` or `;`.
+- A port's directory also holds the services of the programs it calls, so a shared callee is counted once per caller
+  in every column except the dispatcher row (distinct services).
+- Check: `java_spot.py` on its 13-case sample at 71fbb591ec, 13/13 proved.
+
+How to repeat it (for an older commit, run the first two steps in an export of that commit):
+
+```sh
+P="--style structured --typed --groups --idiomatic"
+python tests/tools/det_port.py run $CASES --work W --translate-only $P   # CASES: one case name per program
+for c in $CASES; do mkdir -p T/$c && cp -r W/$c/port/service/. T/$c/; done
+echo "[{\"name\": \"main\", \"dir\": \"$PWD/T\"}]" > manifest.json
+python tests/tools/java_likeness_score.py --manifest manifest.json --out OUT   # OUT/scores.json
+grep -rl 'protected int run(int i)' T | xargs -n1 basename | sort -u | wc -l  # programs with a dispatcher
+python tests/tools/java_spot.py --root S --label main --jobs 2                 # the spot proof
+```
 
 ## The model, and the plan (owner, 2026-12-11)
 
@@ -106,6 +177,10 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
 - **B. Det scaffold the LLM builds on:** #10822 boundary decode, #10905 variants as Java records, #10906 port
   interfaces with adapters holding the exact commands, #10901 promote `jumps`, #10910 one COMMAREA helper, #10913
   Spring components, #10912 provably free cobolrt rewrites.
+  #10822 progress: an elementary REDEFINES pair of one size (`X(n)` redefined by a `9(n)` view, both named) types the
+  redefined `X` item as a String; the number view is its synced alias (`pack_` before a use, `unpack_` after a write).
+  A numeric target stays bytes (non-digits or a sign overpunch would not round-trip a number), as does a view with an
+  88 or a sign: carddemo-acctupdate and cardupdate diffed when those were typed (#10822).
 - **C. Cleanup-pass work** (det only if it falls out cheaply): #10907 domain records and enums, #10908
   constructors and lists, #10909 house idioms, #10911 inlining, #10915 naming and class boundaries.
 - **D. Det control-flow tail (low):** #10902, #10903, #10904 — the cleanup pass can restructure these under the proof.
@@ -121,3 +196,31 @@ scenario and mutation strength (L5, #9630) are what this model rests on.
 - Spot loop: `tests/tools/java_spot.py`, cases `tests/tools/java_spot_cases.txt`.
 - Score: `tests/tools/java_likeness_score.py`.
 - Skills: `.claude/skills/java-target/`, `.claude/skills/java-proto-loop/`; workflow `.claude/workflows/java-targets.js`.
+
+## The must-not-change contract (#10921)
+
+`det_port.py run --emit-contract` writes, per translated program, `port/contract/<Service>.json` and `.md`: what an LLM
+cleanup (#10920) must keep. Built by `det/contract.py` from the service class and the COBOL source:
+
+- **entry points**: the service's public method signatures (`runTask`, `handleLink`, `runBatch`, ...);
+- **records**: the LINKAGE records the idiomatic passes made, with their COBOL offsets and lengths;
+- **effects**, each with its COBOL line: EXEC CICS commands with every option (and which options the cases compare),
+  EXEC SQL statements with their host variables, FILE-CONTROL files, DISPLAY (SYSOUT);
+- **quirks**: byte-exact behaviour to reproduce on purpose, each with its COBOL line and a case that compares it,
+  curated in `tests/equivalence/contract/quirks.json`. A quoted line that no longer matches the source stops the run;
+- **rulings**: the owner rulings that apply to the program, from `tests/equivalence/contract/rulings.json`;
+- **SQL host variables**: each one's PIC, usage and bytes, VARCHAR pairs and host structures, as the translator
+  resolved it through the program's copybooks and SQL INCLUDEs;
+- **facade and COMMAREA DTOs**: every `dto/contract` class the service names, with nested parts: per property the
+  COBOL name, PIC, IBM offset and bytes. A DTO or host variable that cannot be laid out is listed with the reason.
+
+- **file records**: each FILE-CONTROL file's organization and keys, and every 01 of its FD / SD with each field's
+  offset, bytes, PIC, usage, OCCURS and REDEFINES (FILLER included); a file with no FD record is listed with the reason;
+- **VSAM entities**: each `entity/vsam` class (and key class) the service names, with its record length and per field the
+  COBOL name, PIC, offset, bytes and Java property;
+- **BMS screens**: each `dto/screen` view model the service names: mapset, map, and each named field's position, length,
+  attributes, OCCURS, JUSTIFY, INITIAL and Java property.
+
+Not yet in it: IMS segment, MQ message and TS / TD queue or container record layouts, and contracts for sibling
+programs of one source file.
+- The archetype mix in `tests/tools/java_likeness_score.py` reads an interface-only file (a companion Port) as "Interface Declarations Files" and reports the count as `interface_remapped`; the engine labels such a file "State Mutators" (#10916).

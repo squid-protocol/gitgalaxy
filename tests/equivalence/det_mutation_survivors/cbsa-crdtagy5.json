@@ -933,6 +933,20 @@
    ]
   },
   {
+   "id": "0bae8f7f15",
+   "op": "LIT",
+   "line": 253,
+   "before": "f37_WS_ORIG_DATE_DD_X = \"  \";",
+   "after": "f37_WS_ORIG_DATE_DD_X = \"X \";",
+   "verdict": "equivalent",
+   "reason": "WS-ORIG-DATE-DD-X (ABNDPROC.cbl line 75) is declared under its own 01 group, which redefines nothing; no PROCEDURE DIVISION statement names the item or the group, so its initial spaces reach no file, COMMAREA or screen",
+   "tried": [
+    "atk-abend-log-new-key",
+    "atk-abend-log-nospace",
+    "atk-abend-log-notopen"
+   ]
+  },
+  {
    "id": "7b6c1c8b3e",
    "op": "DEL",
    "line": 257,
@@ -1034,6 +1048,20 @@
     "atk-wr-nospace",
     "atk-wr-notopen",
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "170d4b8f54",
+   "op": "LIT",
+   "line": 268,
+   "before": "f58_MY_ABEND_CODE = \"    \";",
+   "after": "f58_MY_ABEND_CODE = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "MY-ABEND-CODE (ABNDPROC.cbl line 104) is a standalone 01 that no PROCEDURE DIVISION statement names: ABNDPROC issues no ASSIGN into it and writes ABNDFILE from WS-ABND-AREA only, so its initial value is never observed",
+   "tried": [
+    "atk-abend-log-new-key",
+    "atk-abend-log-nospace",
+    "atk-abend-log-notopen"
    ]
   },
   {

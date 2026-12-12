@@ -13,12 +13,83 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE
 
-from .._shared_patterns import CALLS_OUT_UNSUPPORTED, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
 
 # An Erlang atom: lowercase start, then word characters or `@`; or a quoted atom.
 _ATOM = r"(?:[a-z][" + ID_CONTINUE + r"@]*|'[^'\n]+')"
 # A parameter list: one level of nested parentheses (`f({A, B}, g(X))`), no newline.
 _PARAMS = r"(?:[^()\n]|\([^()\n]*\))*"
+
+# Words that can sit before `(` and are not calls: reserved words and operators (`fun(X) -> ..`, `case (X) of`).
+_ERLANG_NOT_CALLS = frozenset(
+    {
+        "after",
+        "and",
+        "andalso",
+        "band",
+        "begin",
+        "bnot",
+        "bor",
+        "bsl",
+        "bsr",
+        "bxor",
+        "case",
+        "catch",
+        "cond",
+        "div",
+        "end",
+        "fun",
+        "if",
+        "let",
+        "not",
+        "of",
+        "or",
+        "orelse",
+        "receive",
+        "rem",
+        "try",
+        "when",
+        "xor",
+    }
+)
+# A call: an atom right before `(`, not a variable, macro (`?F(`), record (`#r(`) or char literal.
+CALLS_OUT_ERLANG = re.compile(r"(?<![" + ID_CONTINUE + r"@?#$])([a-z][" + ID_CONTINUE + r"@]*)[ \t]*\(")
+
+# Attributes whose text holds no call the module makes: types, specs, exports, a macro's body (expanded where it is
+# used, not defined) and the directives. `-record` stays: a field default runs when the record is built.
+# One attribute is its line plus indented continuation lines.
+_ERLANG_DECLARATIONS = re.compile(
+    r"^-(?:spec|callback|type|opaque|export|export_type|module|behaviou?r|import|include|include_lib|define|compile"
+    r"|dialyzer|on_load|vsn|author|doc|moduledoc|file|ifn?def|if|elif|undef|nifs|feature)\b[^\n]*(?:\n[ \t]+[^\n]*){0,200}",
+    re.M,
+)
+# A callee whose module is not a literal atom (`M:f(`, `?M:f(`, `Mod:f(`): the target is unknown. The callee is blanked
+# so that `f` is not read as a call of the module that happens to define one. `?MODULE:f(` is this module.
+_ERLANG_DYNAMIC_MODULE = re.compile(
+    r"(?:\b[A-Z_]["
+    + ID_CONTINUE
+    + r"]*|\?(?!MODULE\b)["
+    + ID_CONTINUE
+    + r"]+)[ \t]*:[ \t]*([a-z]["
+    + ID_CONTINUE
+    + r"@]*)(?=[ \t]*\()"
+)
+
+
+# `?MODULE:f(` is a call of this module's own `f`: written bare.
+_ERLANG_OWN_MODULE = re.compile(r"\?MODULE[ \t]*:[ \t]*(?=[a-z])")
+
+
+# A clause head at column 0 names the function being defined, not a call.
+_ERLANG_CLAUSE_HEAD = re.compile(r"^[a-z][" + ID_CONTINUE + r"@]*(?=[ \t]*\()", re.M)
+
+
+def _erlang_calls_out_rewrite(text: str) -> str:
+    """`_calls_out_rewrite`: blank the function name of a call on a variable or macro module, the `?MODULE:` of a call on this one, and a clause head's name."""
+    text = _ERLANG_CLAUSE_HEAD.sub(lambda m: " " * len(m.group(0)), text)
+    text = _ERLANG_OWN_MODULE.sub(lambda m: " " * len(m.group(0)), text)
+    return _ERLANG_DYNAMIC_MODULE.sub(lambda m: m.group(0)[: m.start(1) - m.start()] + " " * len(m.group(1)), text)
+
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -45,8 +116,11 @@ DEFINITION: dict[str, Any] = {
     # Mode E units are clause/statement buckets, not named routines (#2866 corollary 4).
     "invocation_model": "positional",
     "rules": {
-        # A call-graph extractor is not built yet (#6572 sibling): declare it unsupported rather than guess.
-        "calls_out": CALLS_OUT_UNSUPPORTED,
+        # #10701: `name(` and `mod:name(`; the module is the qualifier (`:` joins it, detector `_qualifier_separators`).
+        "calls_out": CALLS_OUT_ERLANG,
+        "_calls_out_ignore": _ERLANG_NOT_CALLS,
+        "_calls_out_masked_blocks": _ERLANG_DECLARATIONS,
+        "_calls_out_rewrite": _erlang_calls_out_rewrite,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # #8923: one hit per arm-opener. The keyword opens the construct, each indented `->` line (outside a `fun`)
         # is an arm, and a clause head after a `;` line is a later clause. A function's own head-to-body arrow and

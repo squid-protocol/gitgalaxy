@@ -440,3 +440,86 @@ status = "supported"
 expect = []
 [case.files]
 "main.pl" = "sub helper { return 1; }\nsub run {\n    return defined &helper ? \\&helper : 0;\n}\n"
+
+[[case]]
+id = "CALL-PL-025"
+kind = "call"
+title = "a call with no parentheses outside a sub"
+shape = "call:name+no-parens"
+status = "gap"
+issue = 10708
+expect = ["main.pl:<module> -> main.pl:helper"]
+observed = []
+[case.files]
+"main.pl" = "sub helper { return 1; }\nhelper 1, 2;\n"
+
+[[case]]
+id = "CALL-PL-026"
+kind = "call"
+title = "a call with no parentheses whose arguments run over several lines"
+shape = "call:name+multiline+no-parens"
+status = "gap"
+issue = 10708
+expect = ["main.pl:<module> -> main.pl:helper"]
+observed = []
+[case.files]
+"main.pl" = "sub helper { return 1; }\nhelper 1,\n    2,\n    3;\n"
+
+[[case]]
+id = "CALL-PL-027"
+kind = "call"
+title = "a call with parentheses whose arguments run over several lines"
+shape = "call:name+multiline"
+status = "gap"
+issue = 10708
+expect = ["main.pl:<module> -> main.pl:helper"]
+observed = []
+[case.files]
+"main.pl" = "sub helper { return 1; }\nhelper(1,\n    2,\n    3);\n"
+
+[[case]]
+id = "CALL-PL-028"
+kind = "call"
+title = "a call with the ampersand sigil outside a sub"
+shape = "call:amp"
+status = "gap"
+issue = 10708
+expect = ["main.pl:<module> -> main.pl:helper"]
+observed = []
+[case.files]
+"main.pl" = "sub helper { return 1; }\n&helper(1);\n"
+
+[[case]]
+id = "CALL-PL-029"
+kind = "call"
+title = "a call with no parentheses inside an anonymous sub"
+shape = "call:name+in-closure+in-sub+no-parens"
+status = "supported"
+expect = ["main.pl:run -> main.pl:helper"]
+[case.files]
+"main.pl" = "sub helper { return 1; }\nsub run {\n    my $f = sub {\n        helper 1, 2;\n    };\n    return $f;\n}\n"
+
+[[case]]
+id = "CALL-PL-030"
+kind = "call"
+title = "a call with parentheses inside an anonymous sub at file level"
+shape = "call:name+in-closure"
+status = "gap"
+issue = 10708
+expect = ["main.pl:<module> -> main.pl:helper"]
+observed = []
+[case.files]
+"main.pl" = "sub helper { return 1; }\nmy $f = sub {\n    helper(1);\n};\n"
+
+[[case]]
+id = "CALL-PL-031"
+kind = "call"
+title = "a class method call outside a sub"
+shape = "call:class-method"
+status = "gap"
+issue = 10708
+expect = ["main.pl:<module> -> lib/Helper.pm:help"]
+observed = []
+[case.files]
+"main.pl" = "use Helper;\nHelper->help(1);\n"
+"lib/Helper.pm" = "package Helper;\nsub help { return 1; }\n1;\n"

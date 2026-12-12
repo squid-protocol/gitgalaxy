@@ -36,6 +36,7 @@ Translator milestone and `docs/language_status/det_port_design.md`.
 | GenApp update-customer chain | CICS, Db2, LINK chain of 4 programs | 56/56 (4 cases, each also via the facade) | 747 vs 2,387 | 15.3 vs 30.4 | 0% vs 44% | 0 vs 11% |
 | CardDemo SORTTEST STEP05R (DFSORTST) | DFSORT include-and-sort utility step, no program logic | 2/2 (SORTOUT 20/20 records + `sortin-eof` fault run) | 148 vs 215 | 2.0 vs 26.1 | 0% vs 88% | 0 vs 0 |
 | CardDemo job TRANTYPE (no program) | three IDCAMS steps: delete, define, load a KSDS | compared with the IDCAMS model, 12 cases; no compiler oracle | 116 vs 1,177 (the interpreter) | 0 vs 0 | 0% vs 0% | 0 vs 7% |
+| CardDemo CODATE01 | MQ request and reply under CICS | 17/17 + 17 via the facade | 436 vs 1,060 | 4.6 vs 43.4 | 33% vs 23% | 0 vs 3% |
 | CardDemo COACTUPC | CICS BMS screen program, 51 GO TO, field edits | 249/249 + 249 via the REST facade | 1,630 vs 6,316 | 1.9 vs 91.7 | 0% vs 62% | 1% vs 8% |
 
 The TRANTYPE row is not like for like: the job has no det port, so its other side is the control-card interpreter
@@ -103,6 +104,7 @@ one method per field shape ([stage map](../../tests/java_targets/carddemo-acctup
 | ending jumps (GO TO into a path that ends the task) | `jumps` (promoted, default of `structured`, #10901) | 30/30 of the still-dispatching cases proved; 27 → 26 |
 | GO TO out of a nested PERFORM (`Leave` caught at the outer PERFORM, #10902) | `jumps` + `det/leaves.py` | a GO TO to the last paragraph (exit) or first (restart, a Db2 deadlock retry) of an outer active PERFORM range, proved static; also a GO TO a SECTION whose first paragraph ends the program is a tail call. COACTUPC, COCRDUPC, XFRFUN leave the dispatcher; the three proved |
 | ports scaffold: every EXEC CICS command but flow control (`CicsPorts`), DL/I (`DliPorts`), MQI (`MqPorts`), EXEC SQL (`SqlPorts`), native OPEN / CLOSE / READ / WRITE / REWRITE (`FilePorts`) (#10906) | `ports` | each command is one call on a nested interface; the adapter (inner class) holds the exact command Java, a LINK stays a real `task.link`; a synced typed group is packed before the call and unpacked after it, and the tests of the outcome (WHENEVER, AT END) stay at the call site; where a condition leaves the method (`return`, or a HANDLE label's jump) the adapter takes the command and the dispatch stays at the call site; a command with nothing before that point stays inline (counted as skipped). Moving rules onto the ports is the cleanup pass (#10920) |
+| file stores as Spring beans (#10913, slice 1) | `beans` + `det/beans.py` | a CICS service's VSAM stores move into a constructor-injected `<Name>FileStores` `@Component`; a text pass over the port, off by default. A store that reads program state stays in the service |
 
 What still holds the dispatcher: no program for HANDLE AID / PUSH-POP HANDLE any more (#10960, #10903; the last HANDLE
 residue, a label whose path is a PERFORM of a paragraph that RETURNs, is taken too); recursive PERFORM (#10904).

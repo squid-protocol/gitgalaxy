@@ -170,6 +170,7 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
                typed: bool = False, groups: bool = False) -> dict[str, Any]:  # fmt: skip
     import equivalence as eq
 
+    from gitgalaxy.tools.cobol_to_java.det import beans
     from gitgalaxy.tools.cobol_to_java.det import program as P
     from gitgalaxy.tools.cobol_to_java.port_runner import write_paragraph_methods
 
@@ -242,6 +243,7 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
     for rel, text in P.project_runtime(PKG, project).items():
         (port / rel).parent.mkdir(parents=True, exist_ok=True)
         (port / rel).write_text(text, encoding="utf-8")
+    beans.apply_dir(port / "service")  # #10913 (proto `beans`): the file stores as beans; a no-op otherwise
     _snapshot_generated(port.parent / "generated", project, stub, [t.java for t in translated])
     out.update({"statements": r.stats["statements"], "translated_statements": r.stats["translated"],
                 "holes": r.stats["holes"]})  # fmt: skip

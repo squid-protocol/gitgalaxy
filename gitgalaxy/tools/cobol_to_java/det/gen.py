@@ -1010,6 +1010,30 @@ class Gen:
             out.append(f"{ind}{slot} = {self.para_index[target]};")
         return out
 
+    def goto_one(self, name: str, ind: str) -> list[str]:
+        """The statements of one GO TO target (no DEPENDING), without the source comment; a DEPENDING case reuses it (#10904)."""
+        if self.structured and (self.cur, self.para_index[name]) in self.exit_gotos:
+            return [f"{ind}if (true) return;"]
+        if self.structured and (self.cur, self.para_index[name]) in self.leaves:
+            return [f"{ind}if (true) throw new Leave({self.para_index[name]});"]
+        if self.structured and (self.cur, self.para_index[name]) in self.skips:
+            return [f"{ind}if (true) {{ goTo = {self.para_index[name]}; return; }}"]
+        j = self.para_index[name]
+        if self.structured and j in self.ending_paths:  # proto jumps: the path ends the task; no way back
+            calls = self.sequence(j, self.ending_paths[j], ind + "    ")
+            if len(calls) == 1:
+                return [f"{ind}if (true) {{ {calls[0].strip()} return; }}"]
+            return [f"{ind}if (true) {{", *calls, f"{ind}    return;", f"{ind}}}"]
+        if self.structured:
+            while (
+                not self.paragraphs[j].body
+                and self.paragraphs[j].section == self.paragraphs[j].name
+                and j + 1 < len(self.paragraphs)
+            ):
+                j += 1  # a SECTION's name: its empty header runs nothing, the first paragraph is the tail call (#10902)
+            return [f"{ind}if (true) {{ {self.method(j)}(); return; }}"]
+        return [f"{ind}if (true) return GOTO | {self.para_index[name]};"]
+
     def method(self, i: int) -> str:
         """The Java method of paragraph i: p{i} (dispatcher), else the paragraph's name in camelCase."""
         if not self.structured:
@@ -2597,32 +2621,16 @@ class Gen:
             if s.data["depending"] is None:
                 if len(t) != 1 or t[0] not in self.para_index:
                     raise Untranslatable(f"GO TO {t}")
-                if self.structured and (self.cur, self.para_index[t[0]]) in self.exit_gotos:
-                    return [c, f"{ind}if (true) return;"]
-                if self.structured and (self.cur, self.para_index[t[0]]) in self.leaves:
-                    return [c, f"{ind}if (true) throw new Leave({self.para_index[t[0]]});"]
-                if self.structured and (self.cur, self.para_index[t[0]]) in self.skips:
-                    return [c, f"{ind}if (true) {{ goTo = {self.para_index[t[0]]}; return; }}"]
-                j = self.para_index[t[0]]
-                if self.structured and j in self.ending_paths:  # proto jumps: the path ends the task; no way back
-                    calls = self.sequence(j, self.ending_paths[j], ind + "    ")
-                    if len(calls) == 1:
-                        return [c, f"{ind}if (true) {{ {calls[0].strip()} return; }}"]
-                    return [c, f"{ind}if (true) {{", *calls, f"{ind}    return;", f"{ind}}}"]
-                if self.structured:
-                    while (
-                        not self.paragraphs[j].body
-                        and self.paragraphs[j].section == self.paragraphs[j].name
-                        and j + 1 < len(self.paragraphs)
-                    ):
-                        j += 1  # a SECTION's name: its empty header runs nothing, the first paragraph is the tail call (#10902)
-                    return [c, f"{ind}if (true) {{ {self.method(j)}(); return; }}"]
-                return [c, f"{ind}if (true) return GOTO | {self.para_index[t[0]]};"]
+                return [c, *self.goto_one(t[0], ind)]
             sw = [c, f"{ind}switch ({self.int_expr(s.data['depending'])}) {{"]
             for i, name in enumerate(t, 1):
                 if name not in self.para_index:
                     raise Untranslatable(f"GO TO {name}: undeclared paragraph")
-                sw.append(f"{ind}    case {i}: return GOTO | {self.para_index[name]};")
+                if self.structured:  # #10904: each case is the single-target jump (return / ending path / tail call)
+                    sw.append(f"{ind}    case {i}:")
+                    sw.extend(self.goto_one(name, ind + "        "))
+                else:
+                    sw.append(f"{ind}    case {i}: return GOTO | {self.para_index[name]};")
             return [*sw, f"{ind}    default: break;", f"{ind}}}"]
         if k == "ENTRY":  # #4462 (stmt._entry): the program's first statement is its entry, else not modelled
             if s.data.get("first"):

@@ -2945,7 +2945,8 @@ def variant_code(gen: G.Gen, roots: dict, members: dict[int, list[str]]) -> tupl
         if fam not in gen.views_used:
             continue
         decls.append(f"    private {family} {now};  // whose fields are current; null: the bytes are")
-        inits.append(f"        {now} = {objects[0]};")
+        if 0 in objects:  # no statement names the target: it has no view, and the bytes are current at the start
+            inits.append(f"        {now} = {objects[0]};")
         flush = gen.release_method(fam).replace("release", "flush", 1)
         methods += [f"    /** {target.name}'s bytes, the current view's typed fields written into them. */",
                     f"    private void {flush}() {{", f"        if ({now} != null) {{", f"            {now}.encode();",

@@ -93,6 +93,15 @@ def test_a_local_storage_family_gets_its_views_too(tmp_path: Path) -> None:
     assert "private sealed interface LAViews permits LAView, LBView {" in java
 
 
+@pytest.mark.usefixtures("variants")
+def test_a_family_whose_target_no_statement_names_starts_on_its_bytes(tmp_path: Path) -> None:
+    data = ["01 T-RAW.", "   05 T-X PIC X(2) VALUE 'hi'.", "01 T-A REDEFINES T-RAW.", "   05 T-Y PIC X(2).",
+            "01 T-B REDEFINES T-RAW.", "   05 T-Z PIC X(2)."]  # fmt: skip
+    java = _translate(tmp_path, data, ["DISPLAY T-Y", "MOVE 'q' TO T-Z", "DISPLAY T-Y"])
+    assert "private sealed interface TRawViews permits TAView, TBView {" in java
+    assert "private TRawViews tRawNow;" in java and "tRawNow = tRawView" not in java
+
+
 def test_without_the_switch_there_are_no_view_types(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("GITGALAXY_DET_PROTO", raising=False)
     java = _translate(tmp_path, DATA, PROC)

@@ -1840,6 +1840,8 @@
     "unpunchChar",
     "unpunchNeg",
     "get",
+    "read",
+    "isDirty",
     "putSign"
    ],
    "site": "get@1",

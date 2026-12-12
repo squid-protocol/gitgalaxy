@@ -71,7 +71,8 @@ Each telemetry counter is keyed by its rule ID in `docs/language_status/cobolrt_
 | `RT-NUM-NONDIGIT-GET-SIGN` | Non-digit byte in a zoned field during sign/value read | Plain `long` / `BigDecimal` without `Zoned` sign repair | Validate incoming records contain only digits at boundary ingest |
 | `RT-NUM-NONDIGIT-ARITHMETIC` | Non-digit byte used in zoned arithmetic | Plain `BigDecimal` / `long` arithmetic | Keep boundary digit-validation test on arithmetic inputs |
 | `RT-NUM-NONDIGIT-COMPARE` | Non-digit byte in zoned comparison | `BigDecimal.compareTo` / `Long.compare` | Keep boundary digit-validation test on compared fields |
-| `RT-CBL-MOVE-NONDIGIT` | Non-digit characters moved into a numeric zoned receiver | Typed Java field / DTO assignment | Verify no spaces or letters are moved into numeric receivers |
+| `RT-CBL-DIVIDE-INTERMEDIATE` | Every non-zero `DIVIDE`: the quotient's COBOL intermediate scale, truncated | `BigDecimal.divide` at the receiver's scale and rounding | Assert stored quotients match the COBOL truncation |
+| `RT-CBL-MOVE-NONDIGIT` | Non-digit characters moved from a zoned sender (a same-shape byte copy included) | Typed Java field / DTO assignment | Verify no spaces or letters are moved into numeric receivers |
 | `RT-NUM-ZONED-OVERPUNCH` | EBCDIC/ASCII overpunched sign (`{A-I` / `}J-R`) decoded or written | Standard signed decimal parsing (`BigDecimal`) | Assert external inputs use standard `+/-` or unsigned digits |
 | `RT-CBL-ZERO-DIVISOR-NAN` | Division by zero returning COBOL NaN sentinel | `BigDecimal.divide` with explicit zero check | Assert divisors are non-zero (or handled by `ON SIZE ERROR`) |
 | `RT-CBL-OSVS-INTERMEDIATE-ALIGN` | OS/VS intermediate decimal alignment truncation | Standard `BigDecimal` expression evaluation | Verify intermediate scales do not depend on OS/VS alignment |

@@ -145,3 +145,17 @@ def test_a_dirty_zoned_move_to_binary_hits_its_own_site(tmp_path: Path) -> None:
     assert counts.get("RT-CBL-MOVE-NONDIGIT-TO-BINARY", 0) == 1
     assert sites.get("ToyService.java:14", {}).get("RT-CBL-MOVE-NONDIGIT-TO-BINARY", 0) == 1
     assert "RT-CBL-MOVE-NONDIGIT-TO-BINARY" not in sites.get("ToyService.java:17", {})
+
+
+# line 14 MOVEs a dirty zoned sender into an item of its own shape (a byte copy); line 17 a clean one.
+SAME_SHAPE_JAVA = MOVE_JAVA.replace("Field.binary(new Storage(4), 0, 4, 0, false, false)",
+                                    "Field.zoned(new Storage(4), 0, 4, 0, false, false, false)")  # fmt: skip
+
+
+@pytest.mark.skipif(shutil.which("javac") is None, reason="needs a JDK")
+def test_a_dirty_same_shape_zoned_move_hits_its_own_site(tmp_path: Path) -> None:
+    counts, sites = _run_port(tmp_path, SAME_SHAPE_JAVA)
+    assert counts.get("RT-CBL-MOVE-NONDIGIT", 0) == 1
+    assert sites.get("ToyService.java:14", {}).get("RT-CBL-MOVE-NONDIGIT", 0) == 1
+    assert "RT-CBL-MOVE-NONDIGIT" not in sites.get("ToyService.java:17", {})
+    assert "RT-NUM-NONDIGIT-GET-SIGN" not in counts  # the look records only the MOVE: no sign was read

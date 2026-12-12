@@ -74,15 +74,18 @@ def test_an_estate_member_or_a_different_name_is_still_refused(tmp_path, member)
 def test_hcprestw_is_held_below_l4_whatever_its_own_coverage_reaches(monkeypatch):
     """Policy section 11: the report says L3 even when every bar of its own is met; no other program is held."""
     estate = "example-health-apis"
-    committed = json.loads((er.OUT / estate / "report.json").read_text(encoding="utf-8"))
     monkeypatch.setattr(er, "level_of", lambda p, bars: ("L4", []))
     monkeypatch.setattr(
         er.pb, "equivalence_runs", dict
     )  # no level is computed from them here, and reading them is slow
     monkeypatch.setattr(er.pb, "ledger_linked", lambda cases: {})
-    measured = dict(committed["measured"])  # the two rows under test: a whole-estate build is past the time ratchet
-    measured["programs"] = [m for m in measured["programs"] if Path(m["program"]).stem in ("HCPRESTW", "HCTRESTW")]
-    built = er.build(measured, estate, committed["bars"])
+    # the two rows under test, built here: the estate's report is generated, git-ignored and absent in test CI
+    row = {"statements": 1, "translated": 1, "holes": []}
+    measured = {
+        "survey": {},
+        "programs": [{"program": f"{name}.cbl", "row": row} for name in ("HCPRESTW", "HCTRESTW")],
+    }
+    built = er.build(measured, estate, {"paragraphs": 100, "branches": 100})
     rows = {Path(p["program"]).stem: p for p in built["programs"]}
     assert rows["HCPRESTW"]["level"] == "L3" and "LGUCDB01" in rows["HCPRESTW"]["next"][0]
     assert rows["HCTRESTW"]["level"] == "L4"

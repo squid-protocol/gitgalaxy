@@ -50,7 +50,12 @@ BURNED_JSON = DOCS / "estate4_burned_basenames.json"
 # The batch kind (#3806) has its own outputs, so the committed CICS draw stays byte-identical.
 BATCH_CANDIDATES_JSON = DOCS / "estate_batch_candidates.json"
 BATCH_REQUEST_LOG = DOCS / "estate_batch_candidates_requests.json"
-KINDS = ("cics", "batch")
+# The IMS kind (#4893) has its own outputs too: the committed CICS and batch draws stay byte-identical.
+IMS_CANDIDATES_JSON = DOCS / "estate_ims_candidates.json"
+IMS_REQUEST_LOG = DOCS / "estate_ims_candidates_requests.json"
+KINDS = ("cics", "batch", "ims")
+# Kinds whose crawl waits on the owner's approval of the metadata-only draw (batch #3806, ims #4893).
+APPROVAL_KINDS = ("batch", "ims")
 
 API = "https://api.github.com"
 DEFAULT_CACHE = Path("/tmp/estate4_build_cache.json")
@@ -223,6 +228,9 @@ MIN_PROGRAMS, MAX_PROGRAMS = 5, 300
 PROGRAM_EXT = (".cbl", ".cob", ".cobol")
 BASENAME_EXT = PROGRAM_EXT + (".cpy",)
 JCL_EXT = (".jcl", ".proc", ".prc")
+# IMS definitions: a PSB or DBD source (or its generation member) by extension, or any file under a folder of that name.
+IMS_EXT = (".psb", ".dbd", ".psbgen", ".dbdgen")
+IMS_DIRS = frozenset({"psb", "dbd", "ims"})
 
 # ---- foreign heuristic ----------------------------------------------------
 EN_WORDS = set(
@@ -465,11 +473,44 @@ def jcl_evidence(paths: list[str]) -> int:
     return n
 
 
+def ims_evidence(paths: list[str]) -> int:
+    """IMS evidence from file names only: files ending .psb/.dbd (or the gen variants), or files under a psb / dbd / ims folder."""
+    n = 0
+    for p in paths:
+        low = p.lower()
+        if low.endswith(IMS_EXT) or IMS_DIRS & set(low.split("/")[:-1]):
+            n += 1
+    return n
+
+
+def access_denied(denied: int, total: int) -> bool:
+    """True when the per-repo lookups were refused wholesale (a token or sandbox scope), not repo by repo.
+
+    A few 403/404s are ordinary (a repo went private); half of them or more means the crawl cannot see the repos at all,
+    and the zero counts it would report downstream say nothing about the estates."""
+    return total > 0 and denied >= max(5, total // 2)
+
+
+def held_back_blind_repos() -> set[str]:
+    """Repos on a committed cics or batch candidate list: held back for a later blind trial of that kind.
+
+    The IMS draw never lists them, so drawing an IMS estate cannot spend a blind repo another trial still needs."""
+    held: set[str] = set()
+    for path in (CANDIDATES_JSON, BATCH_CANDIDATES_JSON):
+        if path.exists():
+            held |= {c["full_name"].lower() for c in json.loads(path.read_text())["candidates"]}
+    return held
+
+
 def kind_paths(kind: str) -> tuple[Path, Path]:
     """(candidates json, request log) for an estate kind."""
     if kind not in KINDS:
         raise ValueError(f"unknown estate kind: {kind}")
-    return (BATCH_CANDIDATES_JSON, BATCH_REQUEST_LOG) if kind == "batch" else (CANDIDATES_JSON, REQUEST_LOG)
+    if kind == "batch":
+        return (BATCH_CANDIDATES_JSON, BATCH_REQUEST_LOG)
+    if kind == "ims":
+        return (IMS_CANDIDATES_JSON, IMS_REQUEST_LOG)
+    return (CANDIDATES_JSON, REQUEST_LOG)
 
 
 def tree_stats(paths: list[str]) -> dict[str, Any]:
@@ -479,6 +520,7 @@ def tree_stats(paths: list[str]) -> dict[str, Any]:
         "bms": sum(1 for p in low if p.endswith(".bms")),
         "csd": sum(1 for p in low if p.endswith(".csd")),
         "jcl": jcl_evidence(paths),
+        "ims": ims_evidence(paths),
         "programs": sum(1 for p in low if p.endswith(PROGRAM_EXT)),
         "cobol_files": sum(1 for p in low if p.endswith(BASENAME_EXT)),
         "stems": stems,
@@ -670,9 +712,9 @@ def search_all(client: ApiClient, lo: dt.date, hi: dt.date, n: int) -> list[dict
 
 def cmd_build(args: argparse.Namespace) -> int:
     kind = args.kind
-    if kind == "batch" and not args.approved_by_owner:
-        # #3806: the batch draw waits on the owner's approval of the metadata-only draw (decisions a-d).
-        print("batch build refused: pass --approved-by-owner only once the owner approved the draw", file=sys.stderr)
+    if kind in APPROVAL_KINDS and not args.approved_by_owner:
+        # #3806 / #4893: the batch and ims draws wait on the owner's approval of the metadata-only draw.
+        print(f"{kind} build refused: pass --approved-by-owner only once the owner approved the draw", file=sys.stderr)
         return 6
     cand_json, req_log = kind_paths(kind)
     token = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, check=True).stdout.strip()
@@ -702,9 +744,16 @@ def cmd_build(args: argparse.Namespace) -> int:
     counts["R2_license_in_set_(search metadata)"] = len(items)
 
     repos: dict[str, dict[str, Any]] = {}
+    denied = 0
+    refused_wholesale = False
     for i, (k, v) in enumerate(sorted(items.items())):
         o, r = v["full_name"].split("/")
         st, meta = client.get(f"/repos/{o}/{r}")
+        if st in (401, 403):
+            denied += 1
+            if i + 1 >= 20 and access_denied(denied, i + 1):  # refused wholesale: stop before 1,000s more calls
+                refused_wholesale = True
+                break
         if st != 200 or meta.get("fork") or meta.get("private"):
             continue
         st, lic = client.get(f"/repos/{o}/{r}/license")
@@ -720,6 +769,14 @@ def cmd_build(args: argparse.Namespace) -> int:
         if i % 50 == 0:
             client.save()
     client.save()
+    if refused_wholesale or access_denied(denied, len(items)):
+        print(
+            f"ACCESS DENIED: {denied} of the first per-repo lookups were refused (401/403), so the crawl cannot see the "
+            "repos. Nothing was written: every later count would be zero because nothing was checked, not because the "
+            "repos lack the evidence. Run it with a token that can read public repos.",
+            file=sys.stderr,
+        )
+        return 7
     counts["R2b_license_confirmed_via_/license_and_repo_still_public_nonfork"] = len(repos)
 
     pool = {k: v for k, v in repos.items() if v["cobol_bytes"] >= MIN_COBOL_BYTES}
@@ -743,6 +800,9 @@ def cmd_build(args: argparse.Namespace) -> int:
     if kind == "batch":
         s4 = {k: v for k, v in pool.items() if v["stats"]["jcl"] >= 1}
         counts["R4_has_jcl"] = len(s4)
+    elif kind == "ims":
+        s4 = {k: v for k, v in pool.items() if v["stats"]["ims"] >= 1}
+        counts["R4_has_psb_or_dbd"] = len(s4)
     else:
         s4 = {k: v for k, v in pool.items() if v["stats"]["bms"] + v["stats"]["csd"] >= 1}
         counts["R4_has_bms_or_csd"] = len(s4)
@@ -754,6 +814,11 @@ def cmd_build(args: argparse.Namespace) -> int:
     counts["R6_not_on_ineligible_list"] = len(s6)
     s7 = {k: v for k, v in s6.items() if k not in devdata}
     counts["R7_not_development_data"] = len(s7)
+    if kind == "ims":
+        held = held_back_blind_repos()
+        counts["R7a_ims_evidence_but_held_back_for_cics_or_batch"] = sum(1 for k in s7 if k in held)
+        s7 = {k: v for k, v in s7.items() if k not in held}
+        counts["R7b_not_held_back_for_cics_or_batch"] = len(s7)
     s8: dict[str, dict[str, Any]] = {}
     for k, v in s7.items():
         m = v["meta"]
@@ -796,6 +861,7 @@ def cmd_build(args: argparse.Namespace) -> int:
                 "bms_files": v["stats"]["bms"],
                 "csd_files": v["stats"]["csd"],
                 "jcl_files": v["stats"]["jcl"],
+                "ims_files": v["stats"]["ims"],
                 "tree_truncated": v["truncated"],
                 "burned_overlap": v["burned_overlap"],
                 "foreign": foreign,
@@ -824,18 +890,18 @@ def cmd_build(args: argparse.Namespace) -> int:
         (DOCS / f"estate_{kind}_candidates_counts_partial.json").write_text(json.dumps(counts, indent=1) + "\n")
         return 4
     doc = {
-        "about": (
-            "Blind candidate list for the 4th CICS estate trial. Metadata only; no code or README read."
-            if kind == "cics"
-            else "Blind candidate list for the fresh batch estate trial (#3806). Metadata only; no code or README read."
-        ),
+        "about": {
+            "cics": "Blind candidate list for the 4th CICS estate trial. Metadata only; no code or README read.",
+            "batch": "Blind candidate list for the fresh batch estate trial (#3806). Metadata only; no code or README read.",
+            "ims": "Blind candidate list for the IMS DL/I estate census (#4893). Metadata only; no code or README read.",
+        }[kind],
         "built_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "filter_counts": counts,
         "total_weight": sum(c["weight"] for c in out),
         "candidates": out,
     }
     cand_json.write_text(json.dumps(doc, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
-    if kind == "cics":  # the batch page is written by hand from the pre-registration
+    if kind == "cics":  # the batch and ims pages are written by hand from their pre-registrations
         write_md(doc, len(client.log))
     print(json.dumps(counts, indent=1))
     return 0
@@ -950,7 +1016,9 @@ def main() -> int:
     p = sub.add_parser("build")
     p.add_argument("--cache", default=str(DEFAULT_CACHE))
     p.add_argument("--kind", choices=KINDS, default="cics")
-    p.add_argument("--approved-by-owner", action="store_true", help="batch kind only: the owner approved the draw")
+    p.add_argument(
+        "--approved-by-owner", action="store_true", help="batch / ims kinds only: the owner approved the draw"
+    )
     p.set_defaults(fn=cmd_build)
     p = sub.add_parser("draw")
     p.add_argument("--round", type=int, required=True)

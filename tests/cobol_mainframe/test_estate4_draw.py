@@ -147,8 +147,24 @@ def test_kind_outputs_are_separate_and_cics_is_unchanged():
     assert e4.kind_paths("cics") == (e4.CANDIDATES_JSON, e4.REQUEST_LOG)
     assert e4.kind_paths("batch")[0] != e4.CANDIDATES_JSON
     assert e4.kind_paths("batch")[1] != e4.REQUEST_LOG
+    assert e4.kind_paths("ims")[0] not in (e4.CANDIDATES_JSON, e4.BATCH_CANDIDATES_JSON)
+    assert e4.kind_paths("ims")[1] not in (e4.REQUEST_LOG, e4.BATCH_REQUEST_LOG)
     with pytest.raises(ValueError):
-        e4.kind_paths("ims")
+        e4.kind_paths("hdam")
+
+
+def test_ims_rule4_evidence_from_file_names_only():
+    assert e4.ims_evidence(["db/PAUTBPCB.PSB", "x/a.dbd", "b.dbdgen", "c.psbgen"]) == 4
+    assert e4.ims_evidence(["ims/a.txt", "psb/b", "src/dbd/c.cbl"]) == 3
+    assert e4.ims_evidence(["src/a.cbl", "jcl/run.jcl", "maps/a.bms", "imsish/a.cbl", "x/psbx.cbl"]) == 0
+    stats = e4.tree_stats(["a.cbl", "j/a.psb"])
+    assert stats["ims"] == 1 and stats["jcl"] == 0
+
+
+def test_ims_build_refuses_without_owner_approval(capsys):
+    args = e4.argparse.Namespace(kind="ims", approved_by_owner=False, cache="/nonexistent")
+    assert e4.cmd_build(args) == 6
+    assert "ims build refused" in capsys.readouterr().err
 
 
 def test_batch_allow_list_still_blocks_content_endpoints():
@@ -199,3 +215,54 @@ def test_committed_batch_request_log_has_no_forbidden_endpoint():
     if not log.exists():
         pytest.skip("no batch request log committed yet")
     assert e4.forbidden_in_log(json.loads(log.read_text())) == []
+
+
+def test_ims_draw_never_lists_a_repo_held_back_for_cics_or_batch():
+    held = e4.held_back_blind_repos()
+    cics = {c["full_name"].lower() for c in json.loads(e4.CANDIDATES_JSON.read_text())["candidates"]}
+    batch = {c["full_name"].lower() for c in json.loads(e4.BATCH_CANDIDATES_JSON.read_text())["candidates"]}
+    assert held == cics | batch
+    assert len(cics) == 17
+
+
+def test_access_denied_is_wholesale_refusal_not_a_few_private_repos():
+    assert not e4.access_denied(0, 0)
+    assert not e4.access_denied(3, 1000)  # a few repos went private
+    assert e4.access_denied(5, 5) and e4.access_denied(600, 1000)
+    assert not e4.access_denied(4, 4)  # too few to call a pattern
+
+
+def test_build_stops_with_exit_7_and_writes_nothing_when_every_repo_lookup_is_403(tmp_path, monkeypatch, capsys):
+    items = [
+        {
+            "full_name": f"o/r{i}",
+            "fork": False,
+            "private": False,
+            "owner": {"login": "o"},
+            "license": {"spdx_id": "MIT"},
+        }
+        for i in range(60)
+    ]
+    wrote: list[str] = []
+
+    class Denied:
+        def __init__(self, *a, **k):
+            self.log: list = []
+
+        def get(self, path):
+            self.log.append({"url": path, "status": 403})
+            return 403, {"message": "not enabled for this session"}
+
+        def save(self):
+            pass
+
+    monkeypatch.setattr(e4.subprocess, "run", lambda *a, **k: e4.argparse.Namespace(stdout="tok"))
+    monkeypatch.setattr(e4, "ApiClient", Denied)
+    monkeypatch.setattr(e4, "shards", lambda *a: [(None, None, len(items))])
+    monkeypatch.setattr(e4, "search_all", lambda *a: items)
+    monkeypatch.setattr(e4, "kind_paths", lambda kind: (tmp_path / "c.json", tmp_path / "log.json"))
+    monkeypatch.setattr(e4.Path, "write_text", lambda self, *a, **k: wrote.append(str(self)))
+    args = e4.argparse.Namespace(kind="ims", approved_by_owner=True, cache=str(tmp_path / "cache.json"))
+    assert e4.cmd_build(args) == 7
+    assert "ACCESS DENIED" in capsys.readouterr().err
+    assert wrote == []

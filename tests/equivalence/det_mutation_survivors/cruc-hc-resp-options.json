@@ -108,6 +108,30 @@
    ]
   },
   {
+   "id": "017f5c964a",
+   "op": "CON",
+   "line": 129,
+   "before": "private final Field f51_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f51_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f51_EIBCALEN is only stored into: bytes 24..25 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "5714c09ffe",
+   "op": "CON",
+   "line": 129,
+   "before": "private final Field f51_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f51_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "f51_EIBCALEN is only stored into: bytes 24..27 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "bc243be1f4",
    "op": "LIT",
    "line": 146,
@@ -141,6 +165,42 @@
    "reason": "paragraph() is reached from no entry point of the program (no-entry-path)",
    "tried": [
     "no-entry-path"
+   ]
+  },
+  {
+   "id": "408aefd0e9",
+   "op": "DEL",
+   "line": 180,
+   "before": "System.arraycopy(IMAGE_s_WS_ABS, 0, s_WS_ABS.bytes, 0, IMAGE_s_WS_ABS.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_ABS, 0, s_WS_ABS.bytes, 0, IMAGE_s_WS_ABS.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_WS_ABS's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "8176ee90de",
+   "op": "DEL",
+   "line": 183,
+   "before": "System.arraycopy(IMAGE_s_WS_R_D, 0, s_WS_R_D.bytes, 0, IMAGE_s_WS_R_D.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_R_D, 0, s_WS_R_D.bytes, 0, IMAGE_s_WS_R_D.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_WS_R_D's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "4829bbdbdf",
+   "op": "DEL",
+   "line": 192,
+   "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
+   "verdict": "equivalent",
+   "reason": "s_GG_RETURN_CODE is all X'00' and its items are only read: restoring it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
    ]
   },
   {
@@ -247,6 +307,18 @@
    "after": "calen = DetCics.eibCalen(task, 11);",
    "verdict": "equivalent",
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "878e04991d",
+   "op": "DEL",
+   "line": 249,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
    ]
@@ -396,11 +468,47 @@
    ]
   },
   {
+   "id": "fee5ad1b0f",
+   "op": "CON",
+   "line": 265,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "calen = DetCics.eibCalen(task, 5);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "75689e5081",
+   "op": "DEL",
+   "line": 267,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "/* calen = DetCics.eibCalen(task, 10); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "f275abd1c0",
    "op": "CON",
    "line": 268,
    "before": "calen = DetCics.eibCalen(task, 8);",
    "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "cca396c9ef",
+   "op": "CON",
+   "line": 269,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "calen = DetCics.eibCalen(task, 11);",
    "verdict": "equivalent",
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
    "tried": [
@@ -445,6 +553,18 @@
   },
   {
    "id": "3af94dea25",
+   "op": "DEL",
+   "line": 279,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "54fda28ca3",
    "op": "DEL",
    "line": 279,
    "before": "calen = DetCics.eibCalen(task, 8);",
@@ -756,6 +876,18 @@
    ]
   },
   {
+   "id": "bbc96e5386",
+   "op": "DEL",
+   "line": 504,
+   "before": "Cobol.store(f73_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f73_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f73_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "1088c724f5",
    "op": "ROR",
    "line": 524,
@@ -777,6 +909,30 @@
    "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "4185d73035",
+   "op": "DEL",
+   "line": 543,
+   "before": "Cobol.store(f73_EIBRESP2, BigDecimal.valueOf(planned15[1]), false, CS);",
+   "after": "/* Cobol.store(f73_EIBRESP2, BigDecimal.valueOf(planned15[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f73_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7c19b71a32",
+   "op": "DEL",
+   "line": 549,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
    ]
   },
   {
@@ -849,6 +1005,18 @@
    "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "edefe678a5",
+   "op": "CON",
+   "line": 581,
+   "before": "Cobol.store(f73_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f73_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f73_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {

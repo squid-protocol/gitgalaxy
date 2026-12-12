@@ -15,6 +15,9 @@ Existing targets to copy from: `tests/java_targets/cbsa-inqcust/` (CICS, VSAM), 
 - A shape the existing targets do not cover (#10914 lists the next ones: a BMS screen program, DL/I or MQ, a batch
   job with SORT / IDCAMS). Size: a few hundred to ~2,000 COBOL lines per session.
 - Burned estates only (repo rule `.claude/rules/mainframe-evidence-policy.md`).
+- DL/I and MQ cases are ordinary cases, the ones whose `case.json` has an `ims` or `mq` block: look before writing one.
+  `tests/equivalence/ims/` and `mq/` hold only the harness stubs. The next MQ target is `carddemo-codate01`
+  (request / reply under CICS).
 
 ## Steps
 1. **Worktree and env.** Branch `proto/target-<case>` in `$PRIMARY/../gitgalaxy-worktrees/target-<case>`; env as in

@@ -3728,10 +3728,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "7397a8ceef5d7905c93caacb9cb4d09121b2345c",
+   "sha": "286d17e3badac95385fb4600e9e862eca5d070a0",
    "translator": {
     "files": 206,
-    "sha256": "a9ca6f77c027a2be8b1cb4ade1075bb98adf785e5ff2d0f2c8aa8b4489078d44"
+    "sha256": "78522994bd512a1f886a013692a20a273c5da3e92d5a8377a6eb903e2e3c765a"
    }
   },
   "sweeps": {}
@@ -5629,7 +5629,7 @@
        "fault_runs": 0,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:48de6800b2abbff4ece8b9b763f3be145960e7e5f5b59719af0c7a9d8f213600",
+       "oracle_image": "sha256:35c99fdd14ee383deb9d756e4494517bd2e2401ce1389edb7f615d3245b2ca51",
        "oracle_matches_pin": true,
        "records_compared": 54,
        "records_equal": 54,
@@ -5741,7 +5741,7 @@
       "fault_runs": 0,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:48de6800b2abbff4ece8b9b763f3be145960e7e5f5b59719af0c7a9d8f213600",
+      "oracle_image": "sha256:35c99fdd14ee383deb9d756e4494517bd2e2401ce1389edb7f615d3245b2ca51",
       "oracle_matches_pin": true,
       "records_compared": 54,
       "records_equal": 54,
@@ -6515,7 +6515,7 @@
        "fault_runs": 12,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:48de6800b2abbff4ece8b9b763f3be145960e7e5f5b59719af0c7a9d8f213600",
+       "oracle_image": "sha256:35c99fdd14ee383deb9d756e4494517bd2e2401ce1389edb7f615d3245b2ca51",
        "oracle_matches_pin": true,
        "records_compared": 73,
        "records_equal": 73,
@@ -14164,17 +14164,17 @@
     "accounted": 5,
     "chosen": 139,
     "current": true,
-    "det_port": "raw 55% (76/138 caught; 139 of 3018 mutants, seed 0); 57 of 62 survivors unaccounted",
+    "det_port": "raw 55% (76/138 caught; 139 of 3019 mutants, seed 0); 57 of 62 survivors unaccounted",
     "killed": 76,
     "l5": false,
-    "mutants": 3018,
+    "mutants": 3019,
     "score": 0.5507,
     "stale_inputs": [],
     "survived": 62,
     "unaccounted": 57
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 55% (76/138 caught; 139 of 3018 mutants, seed 0); 57 of 62 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 55% (76/138 caught; 139 of 3019 mutants, seed 0); 57 of 62 survivors unaccounted)"
    ],
    "options": {
     "assumed": 4,
@@ -21373,7 +21373,7 @@
        "fault_runs": 12,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:48de6800b2abbff4ece8b9b763f3be145960e7e5f5b59719af0c7a9d8f213600",
+       "oracle_image": "sha256:35c99fdd14ee383deb9d756e4494517bd2e2401ce1389edb7f615d3245b2ca51",
        "oracle_matches_pin": true,
        "records_compared": 73,
        "records_equal": 73,
@@ -21508,7 +21508,7 @@
       "fault_runs": 12,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:48de6800b2abbff4ece8b9b763f3be145960e7e5f5b59719af0c7a9d8f213600",
+      "oracle_image": "sha256:35c99fdd14ee383deb9d756e4494517bd2e2401ce1389edb7f615d3245b2ca51",
       "oracle_matches_pin": true,
       "records_compared": 73,
       "records_equal": 73,
@@ -24761,8 +24761,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 7397a8ceef5d7905c93caacb9cb4d09121b2345c",
-   "python tests/tools/evidence_report.py cics-banking-sample-application-cbsa --baseline --sha 7397a8ceef5d7905c93caacb9cb4d09121b2345c",
+   "python tests/tools/cics_census.py survey --baseline --sha 286d17e3badac95385fb4600e9e862eca5d070a0",
+   "python tests/tools/evidence_report.py cics-banking-sample-application-cbsa --baseline --sha 286d17e3badac95385fb4600e9e862eca5d070a0",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases cbsa-abndproc,cbsa-acctctrl,cbsa-acctctrl-count,cbsa-acctctrl-generated,cbsa-bankdata,cbsa-bnk1cac,cbsa-bnk1cac-generated,cbsa-bnk1cca,cbsa-bnk1cca-generated,cbsa-bnk1ccs,cbsa-bnk1ccs-generated,cbsa-bnk1cra,cbsa-bnk1cra-generated,cbsa-bnk1dac,cbsa-bnk1dac-generated,cbsa-bnk1dcs,cbsa-bnk1dcs-generated,cbsa-bnk1tfn,cbsa-bnk1tfn-generated,cbsa-bnk1uac,cbsa-bnk1uac-generated,cbsa-bnkmenu,cbsa-crdtagy1,cbsa-crdtagy2,cbsa-crdtagy3,cbsa-crdtagy4,cbsa-crdtagy5,cbsa-creacc,cbsa-creacc-generated,cbsa-crecust,cbsa-crecust-generated,cbsa-custctrl,cbsa-custctrl-caller,cbsa-dbcrfun,cbsa-dbcrfun-generated,cbsa-delacc,cbsa-delacc-generated,cbsa-delcus,cbsa-delcus-generated,cbsa-getcompy,cbsa-getscode,cbsa-inqacc,cbsa-inqacc-generated,cbsa-inqacccu,cbsa-inqacccu-generated,cbsa-inqcust,cbsa-updacc,cbsa-updacc-beyond,cbsa-updacc-faults,cbsa-updacc-generated,cbsa-updcust,cbsa-xfrfun,cbsa-xfrfun-generated  # Db2 cases (42) need the Db2 container",
    "python tests/tools/evidence.py prove cbsa-inqacc cbsa-updacc cbsa-updacc-generated",
@@ -24779,21 +24779,21 @@
   },
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [
-   "sha256:3d1d5e13c632545d0e1bc4d215c3fb8dd1d68d0ff8647b56880f1593353bc7dc",
-   "sha256:48de6800b2abbff4ece8b9b763f3be145960e7e5f5b59719af0c7a9d8f213600"
+   "sha256:35c99fdd14ee383deb9d756e4494517bd2e2401ce1389edb7f615d3245b2ca51",
+   "sha256:3d1d5e13c632545d0e1bc4d215c3fb8dd1d68d0ff8647b56880f1593353bc7dc"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
   "record_status_from": "evidence.py status at build time",
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "7397a8ceef5d7905c93caacb9cb4d09121b2345c",
+   "sha": "286d17e3badac95385fb4600e9e862eca5d070a0",
    "translator": {
     "files": 206,
-    "sha256": "a9ca6f77c027a2be8b1cb4ade1075bb98adf785e5ff2d0f2c8aa8b4489078d44"
+    "sha256": "78522994bd512a1f886a013692a20a273c5da3e92d5a8377a6eb903e2e3c765a"
    }
   },
-  "translator_commit": "7397a8ceef5d7905c93caacb9cb4d09121b2345c",
+  "translator_commit": "286d17e3badac95385fb4600e9e862eca5d070a0",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -24836,6 +24836,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "a9ca6f77c027a2be8b1cb4ade1075bb98adf785e5ff2d0f2c8aa8b4489078d44"
+  "fingerprint": "78522994bd512a1f886a013692a20a273c5da3e92d5a8377a6eb903e2e3c765a"
  }
 }

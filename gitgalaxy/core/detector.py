@@ -1618,7 +1618,12 @@ def _message_receiver(chain: str | None) -> str:
     return re.sub(r"\s*(?:\.|->)\s*", ".", chain) if chain else "<expr>"
 
 
+_ERLANG_SEPARATORS = (":",)  # #10701: `lib:help(`
+
+
 def _qualifier_separators(lang_id: str) -> tuple[str, ...]:
+    if lang_id == "erlang":
+        return _ERLANG_SEPARATORS
     if lang_id in _DOT_ONLY_QUALIFIER_LANGS:
         return _QUALIFIER_SEPARATORS_DOT_ONLY
     return _QUALIFIER_SEPARATORS_NO_ARROW if lang_id in _LAMBDA_ARROW_LANGS else _QUALIFIER_SEPARATORS

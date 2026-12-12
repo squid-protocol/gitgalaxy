@@ -14,9 +14,9 @@
    "pct": 99.8
   },
   "branches": {
-   "covered": 1469,
+   "covered": 1470,
    "total": 1543,
-   "pct": 95.2
+   "pct": 95.3
   },
   "cases_measured": 31,
   "cases": 126
@@ -882,7 +882,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 28
+   "tests": 31
   },
   {
    "corpus": "zecs",
@@ -2727,7 +2727,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 28
+   "tests": 31
   },
   "zecs-zecs000": {
    "generated": [],

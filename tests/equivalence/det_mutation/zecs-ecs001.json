@@ -5,7 +5,7 @@
  "case": "zecs-ecs001",
  "entry": {
   "program": "ECS001",
-  "commit": "491a074d43b37ff325c99d7d522c20006410646a+uncommitted",
+  "commit": "3c5fbb1c84ecdb960e59260d6089eecd41ed9586+uncommitted",
   "date": "2026-12-12",
   "mode": "fast+one-jvm",
   "seed": 0,

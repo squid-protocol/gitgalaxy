@@ -142,17 +142,16 @@
   {
    "id": "2a0365c06a",
    "op": "LIT",
-   "line": 53,
+   "line": 59,
    "before": "\"AAA=\"));",
    "after": "\"XAA=\"));",
-   "verdict": "harness-gap",
-   "reason": "line 53 is the image of GG_RETURN_CODE (byte 0 0x00 -> 0x5C); the COBOL never reads it and only runProgram returns it, which the CICS harness does not call (it enters runTask); thirteen inputs left it alive",
+   "verdict": "equivalent",
+   "reason": "The initial image of GG_RETURN_CODE is read only by runProgram's return value; a CICS task enters through runTask, and no statement it runs reads that item (PCDETL.cbl never names RETURN-CODE).",
    "tried": [
-    "calen-10-clear-no-terminal",
-    "calen-10-hex-pf12",
-    "calen-2-hex-digits",
-    "calen-5-hex-pf3",
-    "no-commarea-pf1"
+    "attack-hex-high",
+    "attack-no-terminal-typed",
+    "attack-pa1-visits-9999",
+    "attack-pf24-no-context"
    ]
   },
   {
@@ -708,38 +707,6 @@
    ]
   },
   {
-   "id": "994ce83708",
-   "op": "CON",
-   "line": 88,
-   "before": "private final Field f96_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
-   "after": "private final Field f96_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
-   "verdict": "harness-gap",
-   "reason": "GG_RETURN_CODE widened from 4 to 5 digits: the item is read only by the returnCode() accessor after the run, which no compared scenario reads, and PCDETL never stores RETURN-CODE. Five inputs left it alive. Open: the harness does not compare the return code.",
-   "tried": [
-    "all-high",
-    "digits-all-flag-zz",
-    "nine-digit-visits",
-    "signed-nibble-visits",
-    "typed-9999"
-   ]
-  },
-  {
-   "id": "fac30f8c23",
-   "op": "CON",
-   "line": 88,
-   "before": "private final Field f96_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
-   "after": "private final Field f96_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
-   "verdict": "harness-gap",
-   "reason": "GG_RETURN_CODE moved to offset 1 of its 2-byte image: the item is read only by the returnCode() accessor after the run, which no compared scenario reads (the harness compares screen, COMMAREA and abend), and PCDETL never stores RETURN-CODE. Five inputs left it alive. Open: the harness does not compare the return code.",
-   "tried": [
-    "all-high",
-    "digits-all-flag-zz",
-    "nine-digit-visits",
-    "signed-nibble-visits",
-    "typed-9999"
-   ]
-  },
-  {
    "id": "7c3ccb5852",
    "op": "CON",
    "line": 91,
@@ -767,6 +734,36 @@
     "link-bytes-10",
     "link-bytes-20",
     "link-bytes-3"
+   ]
+  },
+  {
+   "id": "994ce83708",
+   "op": "CON",
+   "line": 94,
+   "before": "private final Field f96_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f96_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "Widening the RETURN-CODE view from 4 bytes to 5 changes only how GG_RETURN_CODE would be decoded, and its one reader is runProgram, which the CICS region does not call.",
+   "tried": [
+    "attack-hex-high",
+    "attack-no-terminal-typed",
+    "attack-pa1-visits-9999",
+    "attack-pf24-no-context"
+   ]
+  },
+  {
+   "id": "fac30f8c23",
+   "op": "CON",
+   "line": 94,
+   "before": "private final Field f96_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f96_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "Shifting the RETURN-CODE view to offset 1 moves a field that only runProgram decodes; the SEND, RETURN and screen statements of the CICS task never touch it.",
+   "tried": [
+    "attack-hex-high",
+    "attack-no-terminal-typed",
+    "attack-pa1-visits-9999",
+    "attack-pf24-no-context"
    ]
   },
   {
@@ -886,56 +883,6 @@
    ]
   },
   {
-   "id": "3d8cc47b74",
-   "op": "ROR",
-   "line": 155,
-   "before": "Cobol.move(task.termid() == null ? \"\" : task.termid(), f69_EIBTRMID, CS);",
-   "after": "Cobol.move(task.termid() != null ? \"\" : task.termid(), f69_EIBTRMID, CS);",
-   "verdict": "harness-gap",
-   "reason": "the flipped null test changes what is stored into EIBTRMID (empty for a real terminal, a null move for none); PCDETL reads no EIB item but EIBCALEN, so only a compare of the EIB block would show it. Tried terminals PC12, AB, T001, ZZZZ and none: the screen, COMMAREA and abend are identical, and the harness compares none of the EIB items",
-   "tried": [
-    "calen-1-pf12",
-    "calen-300-hex",
-    "ctx-no-terminal",
-    "ctx-term-t001",
-    "ctx-term-zzzz",
-    "no-ca-dfhclear",
-    "no-ca-dfhpa1",
-    "no-ca-dfhpf1",
-    "no-ca-dfhpf12",
-    "no-ca-dfhpf24",
-    "no-ca-dfhpf3",
-    "noctx-no-terminal",
-    "noctx-term-t001",
-    "noctx-term-zzzz"
-   ]
-  },
-  {
-   "id": "cd8ad32bf2",
-   "op": "DEL",
-   "line": 156,
-   "before": "Cobol.store(f68_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
-   "after": "/* Cobol.store(f68_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
-   "verdict": "harness-gap",
-   "reason": "the deleted store leaves EIBTASKN zero instead of the task number; PCDETL reads no EIB item but EIBCALEN, so only a compare of the EIB block would show it. Tried 6 AIDs, 4 terminals and 5 COMMAREA lengths: the screen, COMMAREA and abend are identical, and the harness compares none of the EIB items",
-   "tried": [
-    "calen-1-pf12",
-    "calen-300-hex",
-    "ctx-no-terminal",
-    "ctx-term-t001",
-    "ctx-term-zzzz",
-    "no-ca-dfhclear",
-    "no-ca-dfhpa1",
-    "no-ca-dfhpf1",
-    "no-ca-dfhpf12",
-    "no-ca-dfhpf24",
-    "no-ca-dfhpf3",
-    "noctx-no-terminal",
-    "noctx-term-t001",
-    "noctx-term-zzzz"
-   ]
-  },
-  {
    "id": "46b8c037f4",
    "op": "ROR",
    "line": 160,
@@ -949,6 +896,21 @@
     "calen-2-hex-digits",
     "calen-5-hex-pf3",
     "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "cd8ad32bf2",
+   "op": "DEL",
+   "line": 162,
+   "before": "Cobol.store(f68_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f68_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBTASKN is stored into the EIB block and no statement reads it back: PCDETL.cbl uses EIBCALEN and EIBTRNID only, and never passes the block or the field to another program.",
+   "tried": [
+    "attack-hex-high",
+    "attack-no-terminal-typed",
+    "attack-pa1-visits-9999",
+    "attack-pf24-no-context"
    ]
   },
   {
@@ -1193,38 +1155,6 @@
    ]
   },
   {
-   "id": "a72f8b8c3d",
-   "op": "DEL",
-   "line": 213,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "harness-gap",
-   "reason": "deleting the restore of the TRUNC mode in the finally block leaves the process-wide TRUNC(STD) swap in place after the task; runTask re-swaps on entry and PCDETL does no binary arithmetic (only MOVEs and SEND), so the program's output is unchanged; the effect is on code that runs after runTask in the same JVM, which the harness does not observe; thirteen inputs left it alive",
-   "tried": [
-    "calen-10-clear-no-terminal",
-    "calen-10-hex-pf12",
-    "calen-2-hex-digits",
-    "calen-5-hex-pf3",
-    "no-commarea-pf1"
-   ]
-  },
-  {
-   "id": "3874a73f86",
-   "op": "DEL",
-   "line": 214,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "harness-gap",
-   "reason": "deleting the restore of NUMPROC in the finally block leaves the NOPFD swap in place after the task; runTask re-swaps on entry and PCDETL does no packed arithmetic, so the program's output is unchanged; the effect is on later code in the same JVM, which the harness does not observe; thirteen inputs left it alive",
-   "tried": [
-    "calen-10-clear-no-terminal",
-    "calen-10-hex-pf12",
-    "calen-2-hex-digits",
-    "calen-5-hex-pf3",
-    "no-commarea-pf1"
-   ]
-  },
-  {
    "id": "8ab028bca2",
    "op": "LIT",
    "line": 217,
@@ -1249,6 +1179,36 @@
    ]
   },
   {
+   "id": "a72f8b8c3d",
+   "op": "DEL",
+   "line": 219,
+   "before": "Cobol.swapTruncBinary(truncBefore);",
+   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
+   "verdict": "equivalent",
+   "reason": "The statement puts the thread's TRUNC setting back after the last statement of the task; each det runTask of this estate sets TRUNC(STD) again on entry, so the value left behind is the one the next reader sets anyway.",
+   "tried": [
+    "attack-hex-high",
+    "attack-no-terminal-typed",
+    "attack-pa1-visits-9999",
+    "attack-pf24-no-context"
+   ]
+  },
+  {
+   "id": "3874a73f86",
+   "op": "DEL",
+   "line": 220,
+   "before": "Cobol.swapNumprocPfd(pfdBefore);",
+   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
+   "verdict": "equivalent",
+   "reason": "Same place, other option: NUMPROC is restored after the task's final statement, and each det runTask of this estate sets NOPFD on entry, so no later numeric move sees a different setting.",
+   "tried": [
+    "attack-hex-high",
+    "attack-no-terminal-typed",
+    "attack-pa1-visits-9999",
+    "attack-pf24-no-context"
+   ]
+  },
+  {
    "id": "3fda0bf87e",
    "op": "LIT",
    "line": 227,
@@ -1264,43 +1224,19 @@
    ]
   },
   {
-   "id": "0077851d22",
-   "op": "COR",
-   "line": 232,
-   "before": "if (request instanceof byte[] && area != null) {",
-   "after": "if (request instanceof byte[] || area != null) {",
-   "verdict": "harness-gap",
-   "reason": "&& to || in the guard of the three-argument handleTransaction. The sibling case enters it with no request or a typed one and no area beside it, where both forms are false. Needs bytes as the request with no area, or a typed request with an area.",
-   "tried": [
-    "calen-256-hex",
-    "link-bytes-10",
-    "link-bytes-20",
-    "link-bytes-3"
-   ]
-  },
-  {
-   "id": "17545fac02",
-   "op": "ROR",
-   "line": 232,
-   "before": "if (request instanceof byte[] && area != null) {",
-   "after": "if (request instanceof byte[] && area == null) {",
-   "verdict": "harness-gap",
-   "reason": "area != null to area == null in the same guard. It differs only when the request is the COMMAREA as bytes; the facade driver would pass such bytes as the area too, which the port refuses, so the sibling case leaves that entry out.",
-   "tried": [
-    "calen-256-hex",
-    "link-bytes-10",
-    "link-bytes-20",
-    "link-bytes-3"
-   ]
-  },
-  {
    "id": "5160511fc8",
    "op": "LIT",
    "line": 233,
    "before": "throw new IllegalArgumentException(\"handleTransaction: the request is the COMMAREA as bytes (the region's EBCDIC) and the bytes beside it are in the port's page: pass one\");",
    "after": "throw new IllegalArgumentException(\"XandleTransaction: the request is the COMMAREA as bytes (the region's EBCDIC) and the bytes beside it are in the port's page: pass one\");",
-   "verdict": "harness-gap",
-   "reason": "The text of the exception thrown when a caller passes bytes both as the request and beside it. No compared run makes that call, and the facade driver compares no exception text from this entry."
+   "verdict": "unreachable",
+   "reason": "The text belongs to the exception for a caller that hands the COMMAREA over twice, as bytes and again as an area beside them; a CICS invocation has one COMMAREA, so no program input gets there.",
+   "tried": [
+    "attack-hex-high",
+    "attack-no-terminal-typed",
+    "attack-pa1-visits-9999",
+    "attack-pf24-no-context"
+   ]
   },
   {
    "id": "3eb3f5d79d",
@@ -1308,13 +1244,13 @@
    "line": 238,
    "before": "lastAnswerBytes = task.returnedBytes();",
    "after": "/* lastAnswerBytes = task.returnedBytes(); */",
-   "verdict": "harness-gap",
-   "reason": "Drops the store into lastAnswerBytes by the three-argument handleTransaction. The sibling case enters that method, but the driver compares the RETURN event and the typed answer and never reads the helper's accessor.",
+   "verdict": "equivalent",
+   "reason": "Both RETURNs of PCDETL pass no COMMAREA, so task.returnedBytes() is null after every task and the field keeps its initial null when the store is deleted.",
    "tried": [
-    "calen-256-hex",
-    "link-bytes-10",
-    "link-bytes-20",
-    "link-bytes-3"
+    "attack-hex-high",
+    "attack-no-terminal-typed",
+    "attack-pa1-visits-9999",
+    "attack-pf24-no-context"
    ]
   },
   {

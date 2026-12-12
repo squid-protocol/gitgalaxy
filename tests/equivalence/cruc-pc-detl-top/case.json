@@ -17,7 +17,7 @@
     }
   },
   "programs": [],
-  "notes": "#9630: cruc-pc-detl entered from the terminal instead of by LINK (#6166 sibling, `linked` being a case-level flag): the port's handleTransaction entries take the request and the area beside it. Only no-COMMAREA and typed scenarios: the request parameter is Object, so the harness cannot hand it raw bytes alone. The oracle is GnuCOBOL plus the stub, not z/OS.",
+  "notes": "#9630: cruc-pc-detl entered from the terminal instead of by LINK (#6166 sibling, `linked` being a case-level flag): the port's handleTransaction entries take the request and the area beside it. No-COMMAREA and typed scenarios, and raw bytes passed as the request with no area beside it (\"entry_only\"). The oracle is GnuCOBOL plus the stub, not z/OS.",
   "termid": "T001",
   "scenarios": [
     {
@@ -36,6 +36,22 @@
         "MN-FLAG": ""
       },
       "why": "EIBCALEN 10: the detail screen shows the menu COMMAREA and EIBTRNID",
+      "terminal": "PC12"
+    },
+    {
+      "name": "bytes-only-10",
+      "aid": "DFHENTER",
+      "commarea_hex": "F0F0F0F3D7C6F3404040",
+      "entry_only": true,
+      "why": "EIBCALEN 10 as raw bytes (000 3, PF3) and no link area: the request itself carries the COMMAREA",
+      "terminal": "PC12"
+    },
+    {
+      "name": "bytes-only-3",
+      "aid": "DFHENTER",
+      "commarea_hex": "F0F0F3",
+      "entry_only": true,
+      "why": "EIBCALEN 3 as raw bytes and no link area: an area shorter than the 10-byte layout",
       "terminal": "PC12"
     }
   ],

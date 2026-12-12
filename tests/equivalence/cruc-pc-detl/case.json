@@ -46,6 +46,17 @@
       "terminal": "PC12"
     },
     {
+      "name": "no-terminal",
+      "aid": "DFHENTER",
+      "commarea": {
+        "MN-VISITS": 1,
+        "MN-LAST": "PF5",
+        "MN-FLAG": "Y"
+      },
+      "why": "a task with no principal facility: the termid is null when EIBTRMID is filled",
+      "termid": ""
+    },
+    {
       "name": "short-calen-3-hex",
       "aid": "DFHENTER",
       "commarea_hex": "303033",

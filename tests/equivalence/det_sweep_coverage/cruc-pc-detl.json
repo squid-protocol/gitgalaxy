@@ -1,6 +1,6 @@
 {
  "format": "det-sweep-coverage/2",
- "scenarios": 19,
+ "scenarios": 20,
  "paragraphs": {
   "covered": 1,
   "live": 1
@@ -10,7 +10,7 @@
   "total": 2
  },
  "inputs": {
-  "case": "a94a4197b334cb685b156753883fdbe441a72e1d172cde29f7759cde4ef87700",
+  "case": "660a29097738e31064b877b792dda2ba6eac8a97aee1d4c1ef201d303eb577be",
   "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
   "harness": "962ef1908ed24234b9d2ef9f07417cc0fc3d30698e196cb8b30123bca6b83ffe",
   "oracle": "894639d6a6e8bdbcd18e732a4fcf10b781dce7423781b87466051e94f70237ef",
@@ -26,5 +26,5 @@
    }
   }
  },
- "measured_at": "50070061f872b1620a1f09e2f0163dd8f8d0bfb8"
+ "measured_at": "e31b8128e3781dc64dfe5170f42e4a2abf7c5ecc"
 }

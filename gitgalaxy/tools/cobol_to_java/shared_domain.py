@@ -18,7 +18,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import tempfile
 from collections import Counter
 from pathlib import Path
@@ -31,12 +30,13 @@ from gitgalaxy.tools.cobol_to_java.det.gen import camel
 
 _MEMBER_SUFFIXES = (".cpy", ".copy", ".dcl")
 _SHIPPED = (Path(S.__file__).parent / "copy").resolve()  # DFHAID, SQLCA ...: the system's members, not the estate's
-_JAVA_WORDS = frozenset(
-    "abstract assert boolean break byte case catch char class const continue default do double else enum extends "
-    "false final finally float for goto if implements import instanceof int interface long native new null package "
-    "private protected public return short static strictfp super switch synchronized this throw throws transient "
-    "true try void volatile while var yield record".split()
+_JAVA_WORDS_TEXT = (
+    "abstract assert boolean break byte case catch char class const continue default do double else enum "
+    "extends false final finally float for goto if implements import instanceof int interface long native "
+    "new null package private protected public return short static strictfp super switch synchronized "
+    "this throw throws transient true try void volatile while var yield record "
 )
+_JAVA_WORDS = frozenset(_JAVA_WORDS_TEXT.split())
 _SHAPE = ("offset", "size", "pic", "usage", "occurs", "occurs_min", "sign_leading", "sign_separate", "justified",
           "blank_when_zero")  # fmt: skip
 
@@ -155,7 +155,7 @@ def _shape(fields: list[dict]) -> list:
 
 def _merge(into: list[dict], other: list[dict]) -> None:
     """Another instance of the same shape: its names are aliases, its 88s join the field's."""
-    for a, b in zip(into, other):
+    for a, b in zip(into, other, strict=True):
         a.setdefault("aliases", set()).add(b["cobol"])
         for cond in b.get("conditions") or []:
             a.setdefault("conditions", []).append(cond)
@@ -250,7 +250,7 @@ def _name_fields(fields: list[dict], path: str, prefix: str, owner: str, gloss: 
         [f"{path}/{n}" for n in (f["cobol"], *sorted(f.get("aliases", set()) - {f["cobol"]}))] for f in fields
     ]  # fmt: skip
     taken = {java for java in (gloss.earlier(k) for k in keys) if java}
-    for f, ks in zip(fields, keys):
+    for f, ks in zip(fields, keys, strict=True):
         aliases = sorted(f.pop("aliases", set()) - {f["cobol"]})
         if aliases:
             f["aliases"] = aliases

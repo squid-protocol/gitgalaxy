@@ -9,7 +9,7 @@ import pytest
 
 pytest.importorskip("tree_sitter_language_pack")
 
-from gitgalaxy.tools.cobol_to_java import shared_domain as SD  # noqa: E402
+from gitgalaxy.tools.cobol_to_java import shared_domain as SD
 
 
 def _cobol(*lines: str) -> str:

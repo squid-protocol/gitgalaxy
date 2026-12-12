@@ -30,7 +30,7 @@ statuses are read from the catalogs at render time.
 | [csharp](#csharp) | 55,205 | 33 | 124 | 80.6% | 0.0% | 0.0% | 19.4% | 5 | 100% | 0.0% | 0.0% | 0.0% |
 | [dart](#dart) | 32,692 | 7 | 144 | 46.2% | 15.2% | 0.4% | 38.2% | 38 | 36.3% | 53.8% | 0.8% | 9.0% |
 | [elixir](#elixir) | 812 | 7 | 249 | 32.7% | 0.0% | 4.0% | 63.3% | 67 | 87.0% | 0.0% | 3.3% | 9.8% |
-| [erlang](#erlang) | 320 | 6 | 70 | 1.2% | 0.0% | 80.0% | 18.8% | 6 | 100% | 0.0% | 0.0% | 0.0% |
+| [erlang](#erlang) | 320 | 6 | 70 | 88.0% | 0.0% | 0.0% | 9.6% | 6 | 100% | 0.0% | 0.0% | 0.0% |
 | [fortran](#fortran) | 2,782 | 17 | 114 | 56.7% | 12.4% | 0.0% | 29.7% | 50 | 58.8% | 0.0% | 9.1% | 32.1% |
 | [fsharp](#fsharp) | 91 | 8 | 30 | 48.3% | 0.0% | 33.2% | 18.5% | 4 | 77.2% | 0.0% | 0.0% | 22.8% |
 | [go](#go) | 47,826 | 24 | 117 | 68.8% | 0.0% | 0.9% | 30.3% | 19 | 96.3% | 0.0% | 0.0% | 3.7% |
@@ -312,30 +312,15 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 | shape | uses | repos | family |
 |---|---:|---:|---|
 | `call:local+multiline` | 1,909 | 6 | bare-name-call |
-| `call:remote+multiline` | 1,673 | 6 | bare-name-call |
-| `call:remote+in-fun` | 171 | 6 | bare-name-call |
-| `call:local+in-guard` | 799 | 5 | bare-name-call |
 | `call:local+in-comprehension` | 198 | 5 | bare-name-call |
 | `call:local+in-comprehension+in-fun` | 48 | 5 | bare-name-call |
 | `call:local+in-macro-argument` | 46 | 5 | bare-name-call |
 | `call:variable+in-fun` | 19 | 5 | bare-name-call |
 | `call:variable-module+variable-function` | 16 | 5 | bare-name-call |
 | `call:remote+variable-function` | 13 | 5 | bare-name-call |
-
-Known gaps by uses:
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:local` | 12,678 | 6 | Known gap | CALL-ERL-001, CALL-ERL-004 |
-| `call:remote` | 9,047 | 6 | Known gap | CALL-ERL-002 |
-| `call:macro` | 502 | 5 | Known gap | CALL-ERL-007 |
-| `call:remote+in-comprehension` | 290 | 5 | Known gap | CALL-ERL-013 |
-| `call:local+in-fun` | 176 | 5 | Known gap | CALL-ERL-012 |
-| `call:external-fun-ref` | 85 | 4 | Known gap | CALL-ERL-009 |
-| `call:fun-ref` | 77 | 4 | Known gap | CALL-ERL-008 |
-| `call:spawn-mfa` | 21 | 3 | Known gap | CALL-ERL-011 |
-| `call:apply` | 7 | 2 | Known gap | CALL-ERL-010 |
-| `call:remote+in-record-default` | 4 | 2 | Known gap | CALL-ERL-014 |
+| `call:remote+in-comprehension+in-fun` | 16 | 4 | bare-name-call |
+| `call:remote+in-fun+multiline` | 10 | 4 | bare-name-call |
+| `call:remote+in-comprehension+multiline` | 9 | 4 | bare-name-call |
 
 Catalog shapes not seen in the mined sources: 2.
 

@@ -371,11 +371,10 @@
 <text class="seg" x="894.9" y="742.0">15.1%</text>
 <rect x="951.9" y="732.0" width="6.1" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 31 of 1,546 uses (2.0%), 5 shapes</title></rect>
 <text class="small" x="20" y="764">erlang</text>
-<rect x="130.0" y="752.0" width="2.7" height="14.0" rx="0" fill="#0aac23"><title>Supported: 336 of 28,619 uses (1.2%), 2 shapes</title></rect>
-<rect x="134.7" y="752.0" width="320.3" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 22,889 of 28,619 uses (80.0%), 11 shapes</title></rect>
-<text class="seg" x="138.7" y="762.0">80.0%</text>
-<rect x="457.0" y="752.0" width="74.0" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 5,394 of 28,619 uses (18.8%), 57 shapes</title></rect>
-<text class="small" x="461.0" y="762.0">18.8%</text>
+<rect x="130.0" y="752.0" width="352.5" height="14.0" rx="0" fill="#0aac23"><title>Supported: 25,176 of 28,619 uses (88.0%), 11 shapes</title></rect>
+<text class="seg" x="134.0" y="762.0">88.0%</text>
+<rect x="484.5" y="752.0" width="7.7" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 692 of 28,619 uses (2.4%), 5 shapes</title></rect>
+<rect x="494.3" y="752.0" width="36.7" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 2,751 of 28,619 uses (9.6%), 54 shapes</title></rect>
 <rect x="557.0" y="752.0" width="401.0" height="14.0" rx="0" fill="#0aac23"><title>Supported: 338 of 338 uses (100%), 6 shapes</title></rect>
 <text class="seg" x="561.0" y="762.0">100%</text>
 <text class="small" x="20" y="784">lua</text>

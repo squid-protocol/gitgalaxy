@@ -209,3 +209,37 @@ def test_a_reviewed_name_wins_and_a_rerun_is_identical(tmp_path):
     assert _fields(customer)["CUST-ID"]["java"] == "id2"
     assert updated["names"]["cpy/CUSTOMER.cpy/CUSTOMER-RECORD"]["status"] == "reviewed"
     assert updated["names"]["cpy/GONE.cpy/OLD"]["java"] == "Old"
+
+
+def test_the_prompt_section_names_a_cases_records_and_only_those(tmp_path):
+    other = _cobol("       01  ORDER-RECORD.", "           05 ORDER-ID PIC 9(4).")
+    root = _estate(
+        tmp_path,
+        {
+            "cpy/CUSTREC.cpy": CUSTOMER,
+            "cpy/ORDREC.cpy": other,
+            "cbl/AAA.cbl": _program("AAA", "       COPY CUSTREC."),
+            "cbl/BBB.cbl": _program("BBB", "       COPY CUSTREC."),
+            "cbl/CCC.cbl": _program("CCC", "       COPY ORDREC."),
+        },
+    )
+    plan, _ = SD.seed(root)
+    text = SD.prompt_section(plan, ["cbl/AAA.cbl"], {"Customer": ["/w/Customer.java"]})
+    assert "### `Customer` (`domain.custrec`)" in text
+    assert "Also used by `cbl/BBB.cbl`." in text and "Order" not in text
+    assert "**Already written:** `/w/Customer.java`" in text
+    assert "`CUST-ID` -> `id` (PIC 999999)" in text and "FILLER" not in text
+    assert "enum `" in text and "'C' / 'X'" in text
+    assert "OCCURS 2" in text and "OCCURS 1" not in text
+    assert "redefines `CUST-DATE`" in text
+    assert "Only this case uses it." in SD.prompt_section(plan, ["cbl/CCC.cbl"])
+    assert "No record of an estate copybook" in SD.prompt_section(plan, ["cbl/NONE.cbl"])
+
+
+def test_the_prompt_section_names_an_unreadable_program_and_a_layout_conflict():
+    record = {"java": "Customer", "package": "domain.customer", "cobol": "CUSTOMER-RECORD", "copybook": "C.cpy",
+              "size": None, "aliases": [], "programs": ["a.cbl"], "shared": False, "conflict": True, "fields": []}  # fmt: skip
+    plan = {"records": [record], "unreadable": [{"program": "b.cbl", "reason": "Refused: no"}]}
+    text = SD.prompt_section(plan, ["a.cbl", "b.cbl"])
+    assert "**Not in the plan:** `b.cbl` could not be read (Refused: no)." in text
+    assert "do not merge" in text

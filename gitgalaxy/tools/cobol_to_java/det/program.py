@@ -693,7 +693,7 @@ def _plan(
     arms: set[int] = set()
     back: set[tuple[int, int]] = set()  # GO TOs to the loop head
     if head is not None:
-        names = terminal | {proc.paragraphs[j].name for j in paths} | {name}
+        names = terminal | {proc.paragraphs[j].name for j in (*paths, head)}
         found = LP.loop_arms(
             proc, head, paths, ranges, set(exits or {}), returns, lambda m: _ends(proc.paragraphs[m].body, names)
         )

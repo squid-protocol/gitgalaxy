@@ -767,7 +767,12 @@ def render(d) -> list[Image.Image]:
         im = base(done, active).copy()
         g = ImageDraw.Draw(im)
         lit = lit_state(done, active)
-        txt(g, (24, 16), "One estate, COBOL and CICS to Java", f_title, INK)
+        title = (
+            "CICS to Java Translation Workflow - data from 1 estate"
+            if "blockers" in ORDER
+            else "One estate, COBOL and CICS to Java"
+        )
+        txt(g, (24, 16), title, f_title, INK)
         txt(g, (W - 24, 24), f"one real run · {d['date']}", f_s, MUTED, "ra")
         estate_text(g, d, appear)
         edge_labels(g, lit)

@@ -91,10 +91,10 @@ fixed in #10899. The det port's own `compute_readability` keeps its narrower reg
 | GO TO exits, HANDLE ABEND / CONDITION exits | `jumps` (promoted, default of `structured`, #10901) | BETTER: dispatcher programs 62 → 30 of 244; full 313/313 proved |
 | forward skips (labelled block break) | `jumps` (promoted, default of `structured`, #10901) | 13/13 proved; CardDemo THRU-EXIT skips lowered |
 | ending jumps (GO TO into a path that ends the task) | `jumps` (promoted, default of `structured`, #10901) | 30/30 of the still-dispatching cases proved; 27 → 26 |
+| GO TO out of a nested PERFORM (`Leave` caught at the outer PERFORM, #10902) | `jumps` + `det/leaves.py` | a GO TO to the last paragraph (exit) or first (restart, a Db2 deadlock retry) of an outer active PERFORM range, proved static; also a GO TO a SECTION whose first paragraph ends the program is a tail call. COACTUPC, COCRDUPC, XFRFUN leave the dispatcher; the three proved |
 | ports scaffold: CICS file control + LINK behind `CicsPorts` (#10906, slice 1) | `ports` | each command is one call on a nested interface; the adapter (inner class) holds the exact command Java, a LINK stays a real `task.link`; a command that leaves its method or carries a typed-group pack token stays inline (counted as skipped). Moving rules onto the ports is the cleanup pass (#10920) |
 
-What still holds the dispatcher (30 programs): HANDLE AID / PUSH-POP HANDLE (#10903); GO TO out of a nested
-PERFORM (COACTUPC, COCRDUPC, XFRFUN; #10902); ALTER, GO TO DEPENDING, recursive PERFORM (#10904).
+What still holds the dispatcher: HANDLE AID / PUSH-POP HANDLE (#10903); ALTER, GO TO DEPENDING, recursive PERFORM (#10904).
 
 ## The model, and the plan (owner, 2026-12-11)
 

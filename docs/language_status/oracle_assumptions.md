@@ -4426,6 +4426,14 @@ fresh. CUSTCTRL (239), CRDTAGY1 and the 23 unmeasured CBSA programs are open.
   recorded too (events WEB-OPEN: the host as the connection names it ('' when HOSTLENGTH gave none, the peer's for a URIMAP), the
   scheme (none when neither HTTP nor HTTPS), RESP / RESP2; WEB-CLOSE: RESP / RESP2), and the equivalence harness compares them
   (#4767). A refused open records nothing.
+  **A planned WEB CLOSE fault (#9630, ASSUMED, for review):** IBM's WEB CLOSE page ("Conditions", read 2026-12-11) lists one
+  condition, NOTOPEN, with RESP2 27 "Invalid session token." and 144 "One or more of the Web command parameters is invalid."
+  (an operand: not planned). A scenario may plan it: `faults: [{"cmd": "WEB-CLOSE", "resp": "NOTOPEN"}]` (nameless, counted
+  on every WEB CLOSE, `CicsTask.webClose` and the stub's `GGCWCLS` alike) answers NOTOPEN / 27. ASSUMED: the close is not
+  performed (a token IBM calls invalid closes nothing), so the session stays open and a later close of it succeeds; IBM does
+  not say what a program that holds a valid token sees, because for it no condition is listed. This is the only way a
+  program that opened its own session reaches its WEB CLOSE error arm (zECS ECS001 `A5000`: scenarios
+  `fault-web-close-notopen-get` / `-put-lines`). Unit-proven by `test_a_planned_web_close_fault_leaves_the_session_open_on_both_runtimes`.
 - **What IBM leaves open, and what we do.** (1) The server: STATED, never guessed (the case's or scenario's `http_peers`,
   `CicsTask.withHttpPeers` / `$GGCICS_HTTP`); a connection to a server, or a request, the run does not state is refused. (2) The
   token's value: ours, `GGWS` and a 4-digit sequence per task (ASSUMED: IBM only says 8 bytes). IBM sets no count of sessions a task may open or of responses a peer

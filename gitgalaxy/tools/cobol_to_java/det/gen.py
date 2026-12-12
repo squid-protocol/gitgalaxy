@@ -233,6 +233,11 @@ class Gen:
         # #5560 ALTER: paragraph index -> its GO TO's target slot (a Java int field), for each paragraph an ALTER names
         # whose only statement is a GO TO without DEPENDING (IBM, ALTER: a paragraph of one sentence, one GO TO)
         self.alter_slots: dict[int, str] = {}
+        # det/loops.py (program.JumpPlan): the loop head, its arms that return, the paragraphs that loop, each altered GO TO's targets
+        self.head: int | None = None
+        self.arms: set[int] = set()
+        self.again: set[int] = set()
+        self.alter_targets: dict[int, list[str]] = {}
         self.alter_fields: list[str] = []
         for para in prog.proc.paragraphs:
             for st in S.walk(para.body):
@@ -1013,6 +1018,10 @@ class Gen:
 
     def goto_one(self, name: str, ind: str) -> list[str]:
         """The statements of one GO TO target (no DEPENDING), without the source comment; a DEPENDING case reuses it (#10904)."""
+        if self.structured and self.cur == self.para_index[name] and self.cur in self.again:  # det/loops.py
+            return [f"{ind}if (true) continue again;"]
+        if self.structured and self.para_index[name] == self.head:  # an arm comes back to the loop head
+            return [f"{ind}if (true) return;"]
         if self.structured and (self.cur, self.para_index[name]) in self.exit_gotos:
             return [f"{ind}if (true) return;"]
         if self.structured and (self.cur, self.para_index[name]) in self.leaves:
@@ -1022,9 +1031,10 @@ class Gen:
         j = self.para_index[name]
         if self.structured and j in self.ending_paths:  # proto jumps: the path ends the task; no way back
             calls = self.sequence(j, self.ending_paths[j], ind + "    ")
+            after = "continue again;" if self.cur == self.head and j in self.arms else "return;"
             if len(calls) == 1:
-                return [f"{ind}if (true) {{ {calls[0].strip()} return; }}"]
-            return [f"{ind}if (true) {{", *calls, f"{ind}    return;", f"{ind}}}"]
+                return [f"{ind}if (true) {{ {calls[0].strip()} {after} }}"]
+            return [f"{ind}if (true) {{", *calls, f"{ind}    {after}", f"{ind}}}"]
         if self.structured:
             while (
                 not self.paragraphs[j].body
@@ -2618,6 +2628,13 @@ class Gen:
             t = s.data["targets"]
             slot = self.alter_slots.get(self.cur)
             if slot is not None and s.data["depending"] is None:  # the altered GO TO reads its slot (#5560)
+                if self.structured:  # #10904: a switch over every target the slot can hold
+                    sw = [c, f"{ind}switch ({slot}) {{"]
+                    for name in self.alter_targets[self.cur]:
+                        sw.append(f"{ind}    case {self.para_index[name]}:")
+                        sw.extend(self.goto_one(name, ind + "        "))
+                    why = "GO TO with no operand reached before any ALTER"
+                    return [*sw, f'{ind}    default: throw new Hole("{why}");', f"{ind}}}"]
                 return [
                     c,
                     f'{ind}if ({slot} < 0) throw new Hole("GO TO with no operand reached before any ALTER");',

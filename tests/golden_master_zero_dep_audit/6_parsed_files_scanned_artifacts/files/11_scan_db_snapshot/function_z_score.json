@@ -47637,9 +47637,9 @@
         "bind_cols@27": 0.0
       },
       "r/dplyr_package/bind-rows.R": {
-        "bind_rows@30": 1.414,
-        "dataframe_ish@92": -0.707,
-        "is_flattenable@34": -0.707
+        "bind_rows@30": 1.402,
+        "dataframe_ish@92": -0.539,
+        "is_flattenable@34": -0.863
       },
       "r/dplyr_package/by.R": {
         "check_by@94": 0.567,
@@ -47927,18 +47927,19 @@
         "use_cli@813": -0.312
       },
       "r/rlang_package/cnd-entrace.R": {
-        "add_backtrace@400": -0.719,
-        "cnd_entrace@239": -0.449,
-        "entrace@142": 1.842,
-        "entrace_exit@390": -0.584,
-        "entrace_handle_top@342": 0.494,
-        "from_withrestarts@334": -0.584,
-        "global_entrace@55": -0.449,
-        "global_entrace_fallback@71": -0.18,
-        "has_recover@224": -0.449,
-        "max_entracing@220": -0.584,
-        "signal_context_info@281": 2.381,
-        "sys_body@338": -0.719
+        "add_backtrace@400": -0.677,
+        "cnd_entrace@239": -0.402,
+        "entrace@142": 1.937,
+        "entrace_exit@390": -0.54,
+        "entrace_handle_top@342": 0.561,
+        "from_withrestarts@334": -0.54,
+        "global_entrace@55": -0.402,
+        "global_entrace_fallback@71": -0.127,
+        "has_recover@224": -0.402,
+        "hnd_entrace@91": -0.677,
+        "max_entracing@220": -0.54,
+        "signal_context_info@281": 2.487,
+        "sys_body@338": -0.677
       },
       "r/rlang_package/cnd-handlers.R": {
         "catch_cnd@264": -0.857,

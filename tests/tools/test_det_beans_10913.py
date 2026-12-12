@@ -1,4 +1,4 @@
-"""#10913, proto `beans` (det/beans.py): a det service's VSAM file stores move into a `@Component`."""
+"""#10913, proto `beans` (det/beans.py): a det service's file stores, CICS task region and ports as beans."""
 
 import pytest
 
@@ -117,3 +117,121 @@ def test_apply_dir_writes_the_bean_beside_the_service(on, tmp_path):
     beans.apply_dir(tmp_path / "service")
     assert sorted(p.name for p in (tmp_path / "service").iterdir()) == ["InqFileStores.java", "InqService.java"]
     assert "fileStores.open(" in (tmp_path / "service" / "InqService.java").read_text(encoding="utf-8")
+
+
+# -- slice 2: the CICS task region and ports --
+
+FACADE = (
+    "    public void {name}(Object request) {{\n"
+    "        CicsTask.Region region = CicsTask.region();\n"
+    '        CicsTask task = region.linked("INQ", request);\n'
+    "    }}\n"
+)
+
+
+def online(ports: bool = True, facades: tuple[str, ...] = ("handleLink",), params: str = "MainframeClock clock",
+           arms: str = "") -> str:  # fmt: skip
+    """A CICS service as the translator writes it: the adapter field, runTask (nested, as under a profile wrapper)."""
+    store = (
+        "    private <E> DetCics.Store<E> store(String name) {\n"
+        "        return (DetCics.Store<E>) stores.computeIfAbsent(name, n -> switch (n) {\n"
+        f"{arms}"
+        '            default -> throw new Hole("CICS file " + n + ": no store in the generated project");\n'
+        "        });\n"
+        "    }\n"
+    )
+    repo = "    private final CustomerRepository customerRepository;\n" if arms else ""
+    return (
+        "package x.service;\n\n"
+        "import x.cics.CicsTask;\n"
+        "import x.repository.vsam.CustomerRepository;\n\n"
+        "public class InqService extends DetProgram {\n\n"
+        "    private CicsTask task;\n"
+        + (HELPER + store if arms else "")
+        + ("    private final CicsPorts ports = new CicsAdapter();\n\n" if ports else "")
+        + repo
+        + f"    public InqService({params}) {{\n"
+        + "        this.clock = clock;\n"
+        "    }\n\n"
+        "    public void runTask(CicsTask task) {\n"
+        "        Cobol.run(() -> {\n"
+        "            this.task = task;\n"
+        "        });\n"
+        "    }\n\n" + "".join(FACADE.format(name=f) for f in facades) + "}\n"
+    )
+
+
+def test_the_service_takes_its_region_and_ports_from_the_factory(on):
+    java, files = beans.split(online(facades=("handleLink", "handleTransaction")))
+    assert "public InqService(CicsTaskFactory cicsTasks, MainframeClock clock) {" in java
+    assert "this.cicsTasks = cicsTasks;" in java and "private final CicsTaskFactory cicsTasks;" in java
+    assert java.count("cicsTasks.region();") == 2 and "CicsTask.region()" not in java
+    assert "    private CicsPorts ports;\n" in java
+    bound = (
+        "            this.task = task;\n            this.ports = cicsTasks.ports(CicsPorts.class, new CicsAdapter());\n"
+    )
+    assert bound in java
+    factory = files["service/CicsTaskFactory.java"]
+    assert "@Component\npublic class CicsTaskFactory {" in factory and "import x.cics.CicsTask;" in factory
+    assert "return CicsTask.region();" in factory
+    assert "public void runTask(CicsTask task) {" in java and "public void handleLink(Object request) {" in java
+
+
+def test_without_ports_only_the_region_is_wired(on):
+    java, files = beans.split(online(ports=False))
+    assert "cicsTasks.region();" in java and "cicsTasks.ports(" not in java
+    assert list(files) == ["service/CicsTaskFactory.java"]
+
+
+def test_a_program_with_no_region_facade_still_gets_its_ports(on):
+    java, files = beans.split(online(facades=()))
+    assert "cicsTasks.ports(" in java and list(files) == ["service/CicsTaskFactory.java"]
+
+
+def test_a_constructor_with_no_parameters_takes_the_factory_alone(on):
+    java, _ = beans.split(online(params=""))
+    assert "public InqService(CicsTaskFactory cicsTasks) {" in java
+
+
+def test_stores_and_task_are_both_wired(on):
+    java, files = beans.split(
+        online(arms=CUSTOMER, params="CustomerRepository customerRepository, MainframeClock clock")
+    )
+    assert "public InqService(CicsTaskFactory cicsTasks, InqFileStores fileStores, MainframeClock clock) {" in java
+    assert sorted(files) == ["service/CicsTaskFactory.java", "service/InqFileStores.java"]
+
+
+def test_a_store_that_stays_does_not_keep_the_task_from_the_factory(on):
+    arm = CUSTOMER.replace("0, 16, CS)", "0, f12_WS_KEY, CS)")
+    java, files = beans.split(online(arms=arm, params="CustomerRepository customerRepository, MainframeClock clock"))
+    assert "f12_WS_KEY" in java and list(files) == ["service/CicsTaskFactory.java"]
+
+
+@pytest.mark.parametrize(
+    "anchor",
+    [
+        "    public InqService(MainframeClock clock) {\n",
+        "import x.cics.CicsTask;\n",
+        "    public void runTask(CicsTask task) {\n",
+    ],
+)
+def test_a_service_without_an_anchor_is_as_translated(on, anchor):
+    java = online().replace(anchor, "")
+    assert beans.split(java) == (java, {})
+
+
+def test_nothing_to_wire_adds_no_bean(on):
+    java = online(ports=False, facades=())
+    assert beans.split(java) == (java, {})
+
+
+def test_apply_dir_writes_one_factory_for_the_project(on, tmp_path):
+    (tmp_path / "service").mkdir()
+    for name in ("InqService", "UpdService"):
+        (tmp_path / "service" / f"{name}.java").write_bytes(online().replace("InqService", name).encode("utf-8"))
+    beans.apply_dir(tmp_path / "service")
+    assert sorted(p.name for p in (tmp_path / "service").iterdir()) == [
+        "CicsTaskFactory.java",
+        "InqService.java",
+        "UpdService.java",
+    ]

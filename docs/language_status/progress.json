@@ -1,5 +1,5 @@
 {
- "commit": "01a4daa97",
+ "commit": "9d41a3538",
  "components": {
   "capabilities": {
    "groups": [
@@ -1126,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-12T13:24:27Z",
+  "as_of": "2026-12-12T14:31:18Z",
   "core": {
    "closed": 282,
    "open": 11,
@@ -1334,9 +1334,9 @@
    {
     "closed": 24,
     "number": 27,
-    "open": 3,
+    "open": 2,
     "title": "Save Integrity \ud83d\udcbe \u2014 Same Code, Same Answer",
-    "total": 27
+    "total": 26
    },
    {
     "closed": 149,
@@ -1425,9 +1425,9 @@
    {
     "closed": 283,
     "number": 40,
-    "open": 10,
+    "open": 11,
     "title": "Eagle Eye \ud83e\udd85 \u2014 Structure Accuracy: Do the Signals Measure What They Say?",
-    "total": 293
+    "total": 294
    },
    {
     "closed": 0,

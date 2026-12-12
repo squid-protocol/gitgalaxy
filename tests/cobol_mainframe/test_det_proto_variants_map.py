@@ -1,7 +1,7 @@
-"""proto `variants` (#10905): SEND MAP FROM a variant view makes that view current and reads its typed fields.
+"""proto `variants` (#10905): SEND MAP FROM and RECEIVE MAP INTO a variant view use its typed fields.
 
-The symbolic map is the usual pair of 01s, <map>I and <map>O REDEFINES it; DetCics reads the subfields' bytes, so a typed
-subfield is flushed into them first (the view stays current)."""
+The symbolic map is the usual pair of 01s, <map>I and <map>O REDEFINES it; DetCics reads the subfields' bytes, so SEND MAP
+flushes a typed subfield into them first (the view stays current) and RECEIVE MAP assigns it."""
 
 from __future__ import annotations
 
@@ -58,13 +58,20 @@ SEND = """           EXEC CICS SEND MAP('DEMOA') MAPSET('DEMO')
            END-EXEC"""
 
 
-def _java(tmp_path: Path, proc: str, layout: str = MAP, out: str = "           MOVE 'B' TO NAMEO") -> str:
-    screen = tmp_path / "src/main/java/x/dto/screen"
-    screen.mkdir(parents=True, exist_ok=True)
-    (screen / "DemoScreen.java").write_text(SCREEN, encoding="utf-8")
+def _java(
+    tmp_path: Path,
+    proc: str,
+    layout: str = MAP,
+    out: str = "           MOVE 'B' TO NAMEO",
+    screen: str = SCREEN,
+    proc_in: str = "           MOVE 'A' TO NAMEI",
+) -> str:
+    dto = tmp_path / "src/main/java/x/dto/screen"
+    dto.mkdir(parents=True, exist_ok=True)
+    (dto / "DemoScreen.java").write_text(screen, encoding="utf-8")
     head = ["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. DEMO.", "       DATA DIVISION.",
             "       WORKING-STORAGE SECTION."]  # fmt: skip
-    named = ["           MOVE 'A' TO NAMEI", out]  # both views named: a variant family
+    named = [proc_in, out]  # both views named: a variant family
     body = [*head, *layout.strip("\n").splitlines(), "       PROCEDURE DIVISION.", "       MAIN-PARA.", *named,
             *proc.splitlines(), "           GOBACK."]  # fmt: skip
     f = tmp_path / "DEMO.cbl"
@@ -99,13 +106,54 @@ def test_send_map_from_an_item_over_a_typed_field_keeps_its_release(tmp_path: Pa
     assert _calls(java, "release") == 1
 
 
-@pytest.mark.usefixtures("variants")
-def test_receive_map_still_releases(tmp_path: Path) -> None:
-    # RECEIVE MAP writes the whole area as bytes: there is no view to keep current
-    proc = """           EXEC CICS RECEIVE MAP('DEMOA') MAPSET('DEMO')
-               INTO(DEMOAI)
+RECEIVE = """           EXEC CICS RECEIVE MAP('DEMOA') MAPSET('DEMO')
+               {opts}
            END-EXEC"""
-    assert _calls(_java(tmp_path, proc), "release") == 1
+
+
+@pytest.mark.usefixtures("variants")
+@pytest.mark.parametrize("opts", ["INTO(DEMOAI)", ""])
+def test_receive_map_writes_the_typed_fields_of_the_into_view(tmp_path: Path, opts: str) -> None:
+    java = _java(tmp_path, RECEIVE.format(opts=opts))
+    assert _calls(java, "release") == 0
+    # inside the received branch: the other view flushed, the area zeroed, INTO's view read from it and made current
+    assert re.search(
+        r"isPresent\(\)\) \{\n\s+flushDemoai\(\);\n\s+java\.util\.Arrays\.fill\(.*\n"
+        r"\s+demoaiView\.decode\(\);\n\s+demoaiNow = demoaiView;",
+        java,
+    )
+    assert re.search(r'demoaiView\.namei = Cobol\.fit\(\w+\.get\("NAME"\), 4\);', java)
+    assert re.search(r'demoaiView\.namel = \w+\.get\("NAME"\)\.stripTrailing\(\)\.length\(\);', java)
+    assert "DetCics.typed(" not in java
+
+
+@pytest.mark.usefixtures("variants")
+def test_receive_map_justified_field_is_placed_then_read_into_the_typed_field(tmp_path: Path) -> None:
+    screen = SCREEN.replace("null, null, 1, null)", 'null, null, 1, "RIGHT,ZERO")')
+    java = _java(tmp_path, RECEIVE.format(opts="INTO(DEMOAI)"), screen=screen)
+    assert _calls(java, "release") == 0
+    assert re.search(r'DetJustify\.place\(.*, null, \w+\.get\("NAME"\), CS, "RIGHT,ZERO"\);\n'
+                     r"\s+demoaiView\.namei = Cobol\.text\(", java)  # fmt: skip
+
+
+@pytest.mark.usefixtures("variants")
+def test_receive_map_into_a_typed_number_keeps_its_release(tmp_path: Path) -> None:
+    numeric = MAP.replace("02 NAMEI             PIC X(4).", "02 NAMEI             PIC 9(4).")
+    java = _java(tmp_path, RECEIVE.format(opts="INTO(DEMOAI)"), numeric, proc_in="           MOVE 2 TO NAMEI")
+    assert "BigDecimal namei;" in java and _calls(java, "release") == 1
+    assert "demoaiView.decode();\n            demoaiNow" not in java
+
+
+@pytest.mark.usefixtures("variants")
+def test_receive_map_into_a_plain_area_is_unchanged(tmp_path: Path) -> None:
+    java = _java(tmp_path, RECEIVE.format(opts="INTO(WS-OUT)"))
+    assert "DetCics.typed(" in java and "demoaiView.decode();\n" not in java.split("isPresent")[1].split("Arrays")[0]
+
+
+@pytest.mark.usefixtures("variants")
+def test_receive_map_that_also_uses_the_family_keeps_its_release(tmp_path: Path) -> None:
+    java = _java(tmp_path, RECEIVE.format(opts="INTO(DEMOAI) RESP(NAMEL)"))
+    assert _calls(java, "release") >= 1 and "Cobol.fit(" not in java
 
 
 def test_without_the_switch_send_map_reads_the_bytes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

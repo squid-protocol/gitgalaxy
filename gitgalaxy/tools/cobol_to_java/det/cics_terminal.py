@@ -189,6 +189,43 @@ class TerminalCommands:
                     return None
         return (fk[0], ids) if read_typed else None
 
+    def _receive_view(self, m: str, opts: dict, into: E.Ref, slots: list) -> tuple[int, str, set[int]] | None:
+        """proto `variants` (#10905): (family, view object, ids of the view's typed items) when RECEIVE MAP can write
+        the typed fields of the view INTO names, else None (the family's bytes are released as for any byte use). The
+        input must go to text and length items: a typed I that is text, a typed L that is binary. A subfield left in
+        bytes must be the view's own and clear of its typed items, and no other operand may use the family."""
+        if not self.g.variant or into.subscripts or into.refmod is not None:
+            return None
+        view = self.g.resolve(into)
+        fk = self.g.variant.get(id(view)) if view.parent is None else None
+        if fk is None:
+            return None
+        typed = [x for x in view.walk() if id(x) in self.g.lifted]
+        ids = {id(x) for x in typed}
+        for option, value in opts.items():
+            if option == "INTO" or not value:
+                continue
+            try:
+                used = self.g.resolve(self.ref(value))
+            except (CicsError, Untranslatable):
+                continue  # a literal
+            if (self.g.variant.get(id(used.record or used)) or (None,))[0] == fk[0]:
+                return None
+        obj = ""
+        for name, k in slots:
+            for suffix, kind in (("I", "X"), ("L", "BIN")):
+                found = self._symbolic_ref(m, suffix, name, into.name, k)
+                if found is None:
+                    continue
+                it = self.g.resolve(found[0])
+                if id(it) in ids and not found[0].subscripts:
+                    if self.g.lifted[id(it)] != kind:  # a typed number takes no screen text: its bytes, released
+                        return None
+                    obj = self.g.ids[id(it)].split(".", 1)[0]
+                elif (it.record or it) is not view or self.g.spans_overlap([it], typed):
+                    return None
+        return (fk[0], obj, ids) if obj else None
+
     def map_names(self, opts: dict, area: str | None, suffix: str, ind: str) -> tuple[str, str, list[str]]:
         """(map, mapset, guard): constants; else the map whose symbolic record the FROM / INTO area is
         (CACTVWAO -> CACTVWA), the names checked at run time -- a different one is a hole, never a wrong screen."""
@@ -295,29 +332,71 @@ class TerminalCommands:
                 return [*guard, *missing]
             raise self.no_screen(m)
         into = self.ref(opts["INTO"]) if opts.get("INTO") else E.Ref(m + "I")
+        marks = {fam: len(used) for fam, used in self.g.view_release.items()} if self.g.variant else {}
         fi = self.g.field_expr(into)
+        slots = self.screen_slots(cls)
+        current = self._receive_view(m, opts, into, slots)  # proto `variants`: INTO's typed fields, written as such
+        typed = current[2] if current else set()
         r, vals, resp = self.g.tmpname("received"), self.g.tmpname("typed"), self.g.tmpname("resp")
         pl = self.g.tmpname("planned")  # #6271 (X71): a planned INVMPSZ / INVREQ receives nothing: INTO is untouched
         out = [*guard, f"{ind}int[] {pl} = task.planned(\"RECEIVE-MAP\", {jstr(m)});",
                (f"{ind}java.util.Optional<{cls}> {r} = {pl}[0] != 0 ? java.util.Optional.empty() "
                 f": task.receive({jstr(m)}, {jstr(ms)}, {cls}.class);"),
-               f"{ind}int {resp} = {pl}[0] != 0 ? {pl}[0] : {r}.isPresent() ? 0 : 36;", f"{ind}if ({r}.isPresent()) {{",
-               (f"{ind}    java.util.Arrays.fill({fi}.storage().bytes, {fi}.offset(), {fi}.offset() + {fi}.length(), "
-                "(byte) 0);"),
-               f"{ind}    {resp} = task.mapInputResp();",  # #9630 (X15): EOC on an LUTYPE2 terminal
-               f"{ind}    java.util.Map<String, String> {vals} = {r}.get().screenValues();"]  # fmt: skip
+               f"{ind}int {resp} = {pl}[0] != 0 ? {pl}[0] : {r}.isPresent() ? 0 : 36;",
+               f"{ind}if ({r}.isPresent()) {{"]  # fmt: skip
+        if current:  # another view's typed fields into the bytes first: those past INTO stay
+            out.append(f"{ind}    {self.g.release_method(current[0]).replace('release', 'flush', 1)}();")
+        out.append(f"{ind}    java.util.Arrays.fill({fi}.storage().bytes, {fi}.offset(), {fi}.offset() + {fi}.length(), "
+                   "(byte) 0);")  # fmt: skip
+        if current:  # every typed field as the zeroed area holds it; then INTO's view is the current one
+            base = self.g.release_method(current[0])[len("release") :]
+            out += [f"{ind}    {current[1]}.decode();",
+                    f"{ind}    {base[:1].lower() + base[1:]}Now = {current[1]};"]  # fmt: skip
+            self.g.views_used.add(current[0])
+        out += [f"{ind}    {resp} = task.mapInputResp();",  # #9630 (X15): EOC on an LUTYPE2 terminal
+                f"{ind}    java.util.Map<String, String> {vals} = {r}.get().screenValues();"]  # fmt: skip
         justify = self.gp.screen_justify(cls)
-        for name, k in self.screen_slots(cls):  # #5076: every occurrence of a repeated field, keyed NAME.k
+        for name, k in slots:  # #5076: every occurrence of a repeated field, keyed NAME.k
             key = name if k is None else f"{name}.{k}"
-            i = self.symbolic(m, "I", name, into.name, k)
-            ln = self.symbolic(m, "L", name, into.name, k)
-            if i is None:
+            found = self._symbolic_ref(m, "I", name, into.name, k)
+            if found is None:
                 continue
-            out.append(f"{ind}    if ({vals}.get({jstr(key)}) != null) {{")
-            # #5082: IBM DFHMDF JUSTIFY -- the input right-justified / zero-filled as the field says; none: as typed
-            tail = f", {jstr(justify[name])}" if name in justify else ""
-            call = f"{self.package}.cobolrt.cics.DetJustify.place" if name in justify else "DetCics.typed"
-            out.append(f"{ind}        {call}({i}, {ln or 'null'}, {vals}.get({jstr(key)}), CS{tail});")
+            length = self._symbolic_ref(m, "L", name, into.name, k)
+            value = f"{vals}.get({jstr(key)})"
+            out.append(f"{ind}    if ({value} != null) {{")
+            out += [f"{ind}        {ln}" for ln in self._place(found, length, value, justify.get(name), typed)]
             out.append(f"{ind}    }}")
         out.append(f"{ind}}}")
+        if current:  # INTO's bytes are served by its view: no release is due for them
+            del self.g.view_release.get(current[0], [])[marks.get(current[0], 0) :]
         return out + self.input_outcome(opts, resp, ind)
+
+    def _place(
+        self,
+        field: tuple[E.Ref, str],
+        length: tuple[E.Ref, str] | None,
+        value: str,
+        justify: str | None,
+        typed: set[int],
+    ) -> list[str]:
+        """One field RECEIVE MAP received, put into its I item and its length into its L item. proto `variants`
+        (#10905): an item in `typed` is assigned; a justified one is placed in its bytes first and read back."""
+        item = self.g.resolve(field[0])
+        held = self.g.resolve(length[0]) if length else None
+        typed_i, typed_l = id(item) in typed, held is not None and id(held) in typed
+        out = []
+        # #5082: IBM DFHMDF JUSTIFY -- the input right-justified / zero-filled as the field says; none: as typed
+        if not typed_i or justify:
+            area = self.g.variant_bytes[id(item)] if typed_i else field[1]
+            tail = f", {jstr(justify)}" if justify else ""
+            call = f"{self.package}.cobolrt.cics.DetJustify.place" if justify else "DetCics.typed"
+            ln = "null" if length is None or typed_l else length[1]
+            out.append(f"{call}({area}, {ln}, {value}, CS{tail});")
+        if typed_i:
+            text = f"Cobol.text({area}, CS)" if justify else f"Cobol.fit({value}, {item.size})"
+            out.append(f"{self.g.ids[id(item)]} = {text};")
+        if typed_l:
+            out.append(f"{self.g.ids[id(held)]} = {value}.stripTrailing().length();")
+        elif typed_i and not justify and length is not None:
+            out.append(f"Cobol.store({length[1]}, BigDecimal.valueOf({value}.stripTrailing().length()), false, CS);")
+        return out

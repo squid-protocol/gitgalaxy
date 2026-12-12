@@ -36,6 +36,7 @@ Translator milestone and `docs/language_status/det_port_design.md`.
 | GenApp update-customer chain | CICS, Db2, LINK chain of 4 programs | 56/56 (4 cases, each also via the facade) | 747 vs 2,387 | 15.3 vs 30.4 | 0% vs 44% | 0 vs 11% |
 | CardDemo SORTTEST STEP05R (DFSORTST) | DFSORT include-and-sort utility step, no program logic | 2/2 (SORTOUT 20/20 records + `sortin-eof` fault run) | 148 vs 215 | 2.0 vs 26.1 | 0% vs 88% | 0 vs 0 |
 | CardDemo job TRANTYPE (no program) | three IDCAMS steps: delete, define, load a KSDS | compared with the IDCAMS model, 12 cases; no compiler oracle | 116 vs 1,177 (the interpreter) | 0 vs 0 | 0% vs 0% | 0 vs 7% |
+| CardDemo CODATE01 | MQ request and reply under CICS | 17/17 + 17 via the facade | 436 vs 1,060 | 4.6 vs 43.4 | 33% vs 23% | 0 vs 3% |
 | CardDemo COACTUPC | CICS BMS screen program, 51 GO TO, field edits | 249/249 + 249 via the REST facade | 1,630 vs 6,316 | 1.9 vs 91.7 | 0% vs 62% | 1% vs 8% |
 
 The TRANTYPE row is not like for like: the job has no det port, so its other side is the control-card interpreter

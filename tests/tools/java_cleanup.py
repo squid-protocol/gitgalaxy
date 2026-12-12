@@ -9,14 +9,16 @@
 classes and names the case's programs use, from a plan seeded over the case's whole estate. The plan and the glossary
 stay in W/shared_domain/<corpus>/ and that glossary's names win on the next case, so one W per estate keeps every
 cleanup on the same names (edit the glossary to rename). A class already written under a `--shared` directory (an
-earlier case's `--clean`), or under a target of another program of the estate, is named with its path.
+earlier case's `--clean`), or under a target of another program of the estate, is named with its path. Last comes the
+case's must-not-change contract (#10921), from a det port `brief` makes into W (not with `--corpus-dir`).
 
 `prove` det-ports CASE into W once (the P2 Java-like profile: the cobolrt, the project files and the comparison),
 copies W/CASE/port, drops from the copy every det file a file of DIR replaces, lays DIR over it (DIR is laid out like
 a det port: `service/`, `account/` ... under the modernized package, as in tests/java_targets/<case>/port), runs
-`equivalence.py run CASE --port <copy>` and prints ONE verdict: `PROVED` with the run count, or `NOT PROVED` with the
-first failing run (the main run, a fault run, an entry run or a CICS scenario), its first differing field (COBOL value
-against the Java value) and the compile error when the Java does not build. Under a `NOT PROVED` it prints the COBOL
+`equivalence.py run CASE --port <copy>` and prints ONE verdict: `PROVED` with what was judged (runs, calls, or CICS
+scenarios through runTask and through the facade), or `NOT PROVED` with the first failing run (the main run, a fault
+run, an entry run, another database environment, or a CICS scenario through runTask and then through the facade), its
+first differing part (COBOL value against the Java value) and the compile error when the Java does not build. Under a `NOT PROVED` it prints the COBOL
 lines behind that field (cobol_source_line.py): a static lookup of the statements that set it, so candidates, not a
 trace of the one that ran. The whole report stays in W/CASE/cleanup/proof/report.json. Never edit the case or the harness to make a proof pass.
 
@@ -127,9 +129,83 @@ def _run_difference(run: dict[str, Any], where: str) -> dict[str, Any] | None:
     return None
 
 
+def _part(where: str, field: str, cobol: Any, java: Any, record: Any = None) -> dict[str, Any]:
+    """A failing part of a proof that names no COBOL field, so no COBOL line is looked up for it."""
+    return {"where": where, "record": record, "field": field, "cobol": cobol, "java": java, "no_line": True}
+
+
+def _scenario_difference(o: dict[str, Any], where: str) -> dict[str, Any] | None:
+    """The first failing part of one CICS scenario, on either side of the proof. The parts, and when each fails, are
+    those of equivalence_cics.evaluate_cics_outputs and judge_facade."""
+    if o.get("equal") != o.get("records") and o.get("diffs"):
+        hit = _field_line(o["diffs"][0], where)
+        if hit:
+            return hit
+    hit = _run_difference({"outputs": {"": o}}, where)
+    if hit:
+        return hit
+    for fname, f in (o.get("files") or {}).items():
+        if f.get("equal") != f.get("records") and f.get("diffs"):
+            hit = _field_line(f["diffs"][0], f"{where}, {fname}")
+            if hit:
+                return hit
+    fired = o.get("fired")
+    if fired is not None and (not fired.get("cobol") or fired.get("cobol") != fired.get("java")):
+        return _part(f"{where}, faults fired", "(fired)", fired.get("cobol"), fired.get("java"))
+    sql = o.get("sql") or {}
+    if sql.get("equal") != sql.get("statements"):
+        x = (sql.get("diffs") or [{}])[0]
+        hit = _field_line({**x, "record": x.get("statement")}, f"{where}, SQL") or _part(
+            f"{where}, SQL", "(statements answered alike)", sql.get("statements"), sql.get("equal")
+        )
+        return {**hit, "unit": "statement", "no_line": True}
+    x6 = o.get("x6")
+    if x6 and not x6.get("ok"):
+        return _part(f"{where}, only one side refused", f"({x6.get('assumes')})", x6.get("cobol"), x6.get("java"))
+    area = o.get("link_area") or {}
+    if area.get("equal") is False:
+        return _part(f"{where}, LINK area", "(bytes)", area.get("cobol", area.get("why")), area.get("java", ""))
+    moved = o.get("caller_bytes")
+    if moved:
+        return _part(f"{where}, caller's COMMAREA", "(bytes)", moved.get("cobol"), moved.get("java"))
+    if o.get("equal") != o.get("records"):
+        return _part(where, "(events)", f"{o.get('records')} events", f"{o.get('equal')} equal")
+    return None
+
+
+def _facade_difference(facade: dict[str, Any], program: str) -> dict[str, Any] | None:
+    """The first failure of the java-facade side (#4449). Read after every runTask scenario, so a hit here means the
+    runTask side proves."""
+    note = "the runTask side proves"
+    if facade.get("error"):
+        return {
+            "where": "facade run",
+            "record": None,
+            "field": "(java run)",
+            "cobol": "",
+            "java": facade["error"],
+            "note": note,
+        }
+    for name, o in (facade.get("outputs") or {}).items():
+        if o.get("pass", True):
+            continue
+        entries = sorted(
+            o.get("entries") or [], key=lambda e: (e.get("program") != program, e.get("method") == "runTask")
+        )
+        by = f" ({entries[0].get('program')}.{entries[0].get('method')})" if entries else ""
+        where = f"scenario {name} through the facade{by}"
+        if o.get("refused"):
+            hit: dict[str, Any] = {**_part(where, "(refused)", "", o["refused"]), "refused": True}
+        else:
+            hit = _scenario_difference(o, where) or _part(where, "(run)", "", "differs")
+        return {**hit, "note": note}
+    return None
+
+
 def first_difference(report: dict[str, Any]) -> dict[str, Any] | None:
-    """The first failing run of a report.json and its first differing field, or None. A batch report names the main
-    run, then each fault and entry run; a CICS report names each scenario (its key in `outputs`)."""
+    """The first failing run of a report.json and its first differing part, or None. A batch report names the main
+    run, then each fault, entry and further database-environment run; a CICS report names each scenario (its key in
+    `outputs`) through runTask, then through the facade."""
     if report.get("java_failed"):
         return {"where": "build", "record": None, "field": "(java build)", "cobol": "", "java": report.get("error", "")}
     batch = "faults" in report or "entries" in report or "return_code" in report
@@ -147,42 +223,61 @@ def first_difference(report: dict[str, Any]) -> dict[str, Any] | None:
                 return _run_difference(e, f"entry run {e['method']}()") or {
                     "where": f"entry run {e['method']}()", "record": None, "field": "(run)",
                     "cobol": "", "java": e.get("summary", "differs")}  # fmt: skip
+        for e in report.get("environments", [])[1:]:  # the first is the main run
+            if not e.get("ok"):
+                where = f"environment {e.get('name')}"
+                return _run_difference(e, where) or _part(where, "(run)", "", "differs")
         return None
     for name, o in (report.get("outputs") or {}).items():
         if not isinstance(o, dict):
             continue
-        if o.get("equal") != o.get("records") and o.get("diffs"):
-            hit = _field_line(o["diffs"][0], f"scenario {name}")
-            if hit:
-                return hit
-        hit = _run_difference({"outputs": {"": o}}, f"scenario {name}")
+        hit = _scenario_difference(o, f"scenario {name}")
         if hit:
             return hit
-        for fname, f in (o.get("files") or {}).items():
-            if f.get("equal") != f.get("records") and f.get("diffs"):
-                hit = _field_line(f["diffs"][0], f"scenario {name}, {fname}")
-                if hit:
-                    return hit
-        if o.get("equal") != o.get("records"):
-            return {"where": f"scenario {name}", "record": None, "field": "(events)",
-                    "cobol": f"{o.get('records')} events", "java": f"{o.get('equal')} equal"}  # fmt: skip
-    return None
+    return _facade_difference(report.get("facade") or {}, str(report.get("program")))
+
+
+def _count(n: int, noun: str) -> str:
+    return f"{n} {noun}{'s' if n != 1 else ''}"
+
+
+def proved_text(report: dict[str, Any]) -> str:
+    """What a passing proof judged."""
+    if report.get("kind") == "call":
+        return f"PROVED ({_count(report['outputs']['CALLS']['records'], 'call')})"
+    if report.get("kind") != "cics":
+        return f"PROVED ({_count(report.get('runs', 1), 'run')})"
+    parts = [f"{_count(len(report.get('outputs') or {}), 'scenario')} through runTask"]
+    facade = report.get("facade")
+    if facade:
+        entered = {s for e in facade.get("entry_points") or [] for s in e.get("scenarios", [])}
+        parts.append(
+            f"{len(facade.get('outputs') or {})} through the facade, {len(entered)} entered by a facade method"
+        )
+    if report.get("refused"):
+        parts.append(f"{len(report['refused'])} not judged")
+    return f"PROVED ({'; '.join(parts)})"
 
 
 def verdict_text(report: dict[str, Any]) -> str:
     """The one verdict `prove` prints."""
     if report.get("proven"):
-        return f"PROVED ({report.get('runs', 1)} run{'s' if report.get('runs', 1) != 1 else ''})"
+        return proved_text(report)
     d = first_difference(report)
     if d is None:
         return "NOT PROVED: " + str(report.get("error") or "the report names no difference (read report.json)")
-    unit = "line" if d["field"] == "(line)" else "record"
+    unit = d.get("unit") or ("line" if d["field"] == "(line)" else "record")
+    note = f" ({d['note']})" if d.get("note") else ""
     rec = f" {unit} {d['record']}" if d.get("record") is not None else ""
     more = f" (+{d['more']} more fields)" if d.get("more") else ""
     if d["where"] == "build":
         return f"NOT PROVED: the Java does not build:\n{str(d['java'])[:1500]}"
+    if d["where"] == "facade run":
+        return f"NOT PROVED: the facade run failed{note}:\n{str(d['java'])[:1500]}"
+    if d.get("refused"):
+        return f"NOT PROVED: {d['where']} refused: {d['java']}{note}"
     field = "" if d["field"] == "(line)" else f", {d['field']}"
-    return f"NOT PROVED: {d['where']}{rec}{field}: COBOL `{d['cobol']}`, Java `{d['java']}`{more}"
+    return f"NOT PROVED: {d['where']}{rec}{field}: COBOL `{d['cobol']}`, Java `{d['java']}`{more}{note}"
 
 
 def read_log(work: Path, name: str = LOG_NAME) -> list[dict[str, Any]]:
@@ -279,10 +374,11 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     return out
 
 
-def _det_port(case: str, work: Path) -> Path:
+def _det_port(case: str, work: Path, translate_only: bool = False) -> Path:
     port = work / case / "port"
     if not (port / "service").is_dir():
         cmd = [sys.executable, str(TOOLS / "det_port.py"), "run", case, "--work", str(work), *PROFILE]
+        cmd += ["--emit-contract", *(["--translate-only"] if translate_only else [])]  # #10921
         subprocess.run(cmd, check=True)
     if not port.is_dir():
         raise SystemExit(f"{case}: det_port left no port at {port}")
@@ -362,6 +458,21 @@ def _corpus_dir(name: str) -> Path:
     return mainframe_corpus.require_clone(mainframe_corpus.select([name])[0])
 
 
+def contract_section(case: str, work: Path, make: bool) -> str:
+    """The case's must-not-change contract (#10921) for the prompt, or why the prompt has none: never an error."""
+    why = "`--corpus-dir` was given, so no det port was made"
+    if make:
+        why = "the det port in --work has none (it was made before contracts were written: delete it and run again)"
+        try:
+            _det_port(case, work, translate_only=True)
+        except (Exception, SystemExit) as e:  # the prompt is still written
+            why = f"the det port could not be made ({type(e).__name__}: {e})"
+    found = sorted((work / case / "port" / "contract").glob("*.md"))
+    if not found:
+        return f"\n## Must-not-change contract\n\nNot included: {why}.\n"
+    return "".join("\n" + f.read_text(encoding="utf-8") for f in found)
+
+
 def brief(args: argparse.Namespace) -> int:
     repo = str(TOOLS.parents[1])
     if repo not in sys.path:
@@ -392,6 +503,7 @@ def brief(args: argparse.Namespace) -> int:
         section += (
             f"\n- **Not in the plan:** `{p}` is not a file of the estate; read its records from its own source.\n"
         )
+    section += contract_section(args.case, args.work, make=args.corpus_dir is None)
     prompt = args.work / args.case / "cleanup" / "prompt.md"
     prompt.parent.mkdir(parents=True, exist_ok=True)
     head = f"\n## This case\n\n`{args.case}` (estate `{corpus}`): " + ", ".join(f"`{p}`" for p in programs) + "\n\n"
@@ -428,7 +540,7 @@ def prove(args: argparse.Namespace) -> int:
     text = verdict_text(report)
     proved = bool(report.get("proven"))
     diff = None if proved else first_difference(report)
-    lines = cobol_lines(args.case, diff) if diff else []
+    lines = cobol_lines(args.case, diff) if diff and not diff.get("no_line") else []
     if diff:
         diff["cobol_lines"] = lines
     iteration = sum(1 for r in read_log(work) if r["case"] == args.case) + 1

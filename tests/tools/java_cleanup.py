@@ -50,7 +50,7 @@ def lay_over(det_port: Path, clean: Path, dest: Path) -> list[str]:
     """`dest` = a copy of the det port without the files DIR replaces, DIR laid over it; the dropped files' names."""
     shutil.rmtree(dest, ignore_errors=True)
     shutil.copytree(det_port, dest)
-    dropped = [str(p.relative_to(det_port)) for p in replaced_by(clean, det_port)]
+    dropped = [p.relative_to(det_port).as_posix() for p in replaced_by(clean, det_port)]
     for rel in dropped:
         (dest / rel).unlink()
     shutil.copytree(clean, dest, dirs_exist_ok=True)

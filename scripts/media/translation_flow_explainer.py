@@ -678,7 +678,9 @@ def add_blocker_loop(d, key: str) -> None:
     EDGES.append(("blockers", ((362, 280), (362, 262), (362, 248), (362, 230)), "", (0, 0), "blockers"))
     # and what the harness finds goes back: the translator is fixed and the Jobol written again, never edited by hand
     EDGES.append(("harness", ((818, 399), (850, 378), (856, 356), (846, 331)), "", (0, 0), "prove"))
-    d["stages"].insert(1, ("blockers", 0.0, 84, "blocker report: fix, rescan, repeat until the blockers are cleared"))
+    d["stages"].insert(
+        1, ("blockers", 0.0, 84, "blocker report: fix, rescan, repeat until no program we can fix is blocked")
+    )
     # a model's time depends on the program and the model: the rewrite stage leaves the clock as well
     d["stages"] = [(k, 0.0 if k == "model" else secs, n, lbl) for k, secs, n, lbl in d["stages"]]
 
@@ -695,15 +697,19 @@ def blocker_text(g, d, state, frac):
     on = state != "off"
     b = d["blockers"]
     txt(g, (cx, cy - r - 14), "blocker report", f_mb, INK if on else MUTED, "mm")
-    txt(g, (cx, cy - 26), "translation", f_xs, INK2 if on else MUTED, "mm")
-    txt(g, (cx, cy - 12), "blockers", f_xs, INK2 if on else MUTED, "mm")
+    txt(g, (cx, cy - 20), "programs", f_xs, INK2 if on else MUTED, "mm")
     if not on:
         return
-    # reaches the last count with a little of the stage left, and holds there
-    n = b["last"] if state == "done" else round(b["first"] - (b["first"] - b["last"]) * min(1.0, frac / 0.85))
-    txt(g, (cx, cy + 12), f"{n}/{b['total']}", f_big, C["blockers"], "mm")
-    if state == "done" and n == 2:
-        txt(g, (cx, cy + 36), "IBM rejects 2", f_xs, MUTED, "mm")
+    # the estate's programs, then those blocked, counted down with a little of the stage left to hold
+    if state != "done" and frac < 0.2:
+        count, under = str(b["total"]), "in the estate"
+    else:
+        step = 1.0 if state == "done" else min(1.0, max(0.0, frac - 0.4) / 0.45)
+        n = round(b["first"] - (b["first"] - b["last"]) * step)
+        count = f"{n}/{b['total']}"
+        under = "blocked" if n > b["last"] else f"IBM rejects {n}"
+    txt(g, (cx, cy + 4), count, f_big, C["blockers"], "mm")
+    txt(g, (cx, cy + 30), under, f_s, INK2, "mm")
     txt(g, (cx - r - 14, cy - 8), "fix", f_code, INK2, "rm")
     txt(g, (cx - r - 14, cy + 10), "rescan", f_code, INK2, "rm")
     variable_chip(g, cx - r - 38, cy + 44, "blockers")

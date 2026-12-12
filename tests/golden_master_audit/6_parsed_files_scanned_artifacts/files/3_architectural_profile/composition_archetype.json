@@ -2653,7 +2653,7 @@
       "julia/dataframes_jl/abstractdataframe_sort.jl": "State Mutators Files",
       "julia/dataframes_jl/abstractdataframe_subset.jl": "State Mutators Files",
       "julia/dataframes_jl/abstractdataframe_unique.jl": "State Mutators Files",
-      "julia/dataframes_jl/dataframe_dataframe.jl": "State Mutators Files",
+      "julia/dataframes_jl/dataframe_dataframe.jl": "Large Core Modules (3)",
       "julia/dataframes_jl/dataframe_insertion.jl": "Large Core Modules (2)",
       "julia/dataframes_jl/dataframerow_dataframerow.jl": "State Mutators Files",
       "julia/dataframes_jl/dataframerow_show.jl": "Parameter Forwarders Files",

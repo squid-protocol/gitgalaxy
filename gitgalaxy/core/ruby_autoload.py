@@ -35,14 +35,16 @@ _BLOCK_DO = r".{0,200}\bdo\b"
 
 _NAMESPACE = re.compile("(?:module|class)" + _BLANK + "++(" + _QUALIFIED + ")")
 # `self` is not the enclosing namespace in these bodies
-_OTHER_SELF = re.compile(
-    "|".join(
+_OTHER_SELF = re.compile(  # \A: only .match() reads it
+    r"\A(?:"
+    + "|".join(
         (
             "class" + _GAP + "<<",
             r"(?:[\w:.]{0,255}\.)?" + "(?:class|module|instance)_(?:eval|exec)" + r"\b" + _BLOCK_DO,
             r"[\w:.]{0,255}\b" + "(?:Class|Module)" + r"\.new\b" + _BLOCK_DO,
         )
     )
+    + ")"
 )
 _EXTEND = re.compile(
     "extend"
@@ -53,7 +55,7 @@ _EXTEND = re.compile(
     + r"(?![\w:.])"
 )
 _PATH_BLOCK = re.compile(
-    "autoload_(under|at)" + _ENDS + "[ \t(]{0,8}+" + "(.{0,300}?)" + _GAP + r"(?:\bdo\b|\{)" + _GAP + r"(?:\|.*)?$"
+    r"\Aautoload_(under|at)" + _ENDS + "[ \t(]{0,8}+" + "(.{0,300}?)" + _GAP + r"(?:\bdo\b|\{)" + _GAP + r"(?:\|.*)?$"
 )
 _LITERAL = re.compile("(['\"])" + "([^'\"#" + r"\\]{1,300}+)\1" + _GAP + r"\)?")
 _SYMBOL = ":(" + _NAME + ")"

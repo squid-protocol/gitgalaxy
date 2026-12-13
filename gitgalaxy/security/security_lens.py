@@ -466,7 +466,7 @@ class SecurityLens:
             # bin, mp4, ogg; archives such as .gz stay out: a gradle `include "x.tar.gz"` is a copy spec). A bundler `import logo from "./x.png"` stays unmatched.
             "shadow_imports": re.compile(
                 r"\b(?:require|include|import|require_once|include_once|source|load|dofile|require_relative|loadfile"
-                r"|import_module|run_path)\b\s*\(?\s*"
+                r"|import_module|run_path)\b\s*+(?:\(\s*+)?"
                 r"(?:(?:__DIR__|dirname[ \t]*\([ \t]*__FILE__[ \t]*\))[ \t]*\.[ \t]*)?"
                 r'["\'`][^"\'`]+\.(?:png|jpg|jpeg|gif|ico|pdf|zip|tar|dat|tmp|log|txt|csv|wav|mp3'
                 r'|bmp|webp|bin|mp4|ogg)["\'`]',

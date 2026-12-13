@@ -73,7 +73,8 @@ _CS_PREDEFINED = frozenset(
 _NON_NEWLINE_RE = re.compile(r"[^\n]")
 _PREPROC_RE = re.compile(r"^[ \t]*#[ \t]*(if|elif|else|endif)\b")
 _IDENT_SIMPLE_RE = re.compile(r"[A-Za-z_]\w*")
-_NS_STMT_RE = re.compile(r"^namespace[ \t\r\n]+([\w.@ \t\r\n]+)$")
+# the atomic gap takes every blank before a name, all but one before none (the one the name then is): linear (#3641)
+_NS_STMT_RE = re.compile(r"^namespace(?>[ \t\r\n]+(?=[\w.@])|[ \t\r\n]+(?=[ \t\r\n]))([\w.@ \t\r\n]+)$")
 _USING_STMT_RE = re.compile(
     r"^(?:global[ \t\r\n]+)?using[ \t\r\n]+"
     r"(?:(static)[ \t\r\n]+|(?:unsafe[ \t\r\n]+)?(@?[A-Za-z_]\w*)[ \t\r\n]*=[ \t\r\n]*)?"
@@ -294,7 +295,7 @@ def _strip_generics(text: str) -> str:
 
 def _split_dotted(text: str) -> list[str]:
     cleaned = _strip_generics(text)
-    return [p.lstrip("@") for p in re.split(r"\s*\.\s*", cleaned.strip()) if p.strip()]
+    return [p.lstrip("@") for p in re.split(r"(?<!\s)\s*+\.\s*|(?<=\s)\.\s*", cleaned.strip()) if p.strip()]
 
 
 def _strip_leading_attributes(stmt: str) -> str:

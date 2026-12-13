@@ -217,7 +217,7 @@ class _Stream:
                 start = self.i
                 if self._skip_parens():
                     fn_refmod = " ".join(tok[0] for tok in self.toks[start + 1 : self.i - 1]).upper()
-                    fn_refmod = re.sub(r"\s*:\s*", ":", fn_refmod)
+                    fn_refmod = re.sub(r"(?<!\s)\s*+:\s*|(?<=\s):\s*", ":", fn_refmod)
             return f"FUNCTION {name}", "function", fn_refmod
         if t in ("DFHVALUE", "DFHRESP") and self.peek(1) == "(":
             # A CICS translator constant, not a subscripted data item: `MOVE
@@ -239,7 +239,7 @@ class _Stream:
             start = self.i
             if self._skip_parens():
                 refmod = " ".join(tok[0] for tok in self.toks[start + 1 : self.i - 1]).upper()
-                refmod = re.sub(r"\s*:\s*", ":", refmod)
+                refmod = re.sub(r"(?<!\s)\s*+:\s*|(?<=\s):\s*", ":", refmod)
         return name, "item", refmod
 
     def _skip_parens(self) -> bool:

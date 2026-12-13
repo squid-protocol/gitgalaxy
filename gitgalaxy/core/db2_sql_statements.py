@@ -65,7 +65,7 @@ _HAS_EXEC = re.compile(r"EXEC[ \t\r\n]{1,200}SQL", re.I)
 _STMT_LIMIT = 32768
 _END_EXEC = re.compile(r"(?<![A-Z0-9_@#$-])END-EXEC(?![A-Z0-9_@#$-])", re.I)
 
-_WORD = re.compile(r"[ \t\r\n]*([A-Z][A-Z0-9_]*)", re.I)
+_WORD = re.compile(r"\A[ \t\r\n]*([A-Z][A-Z0-9_]*)", re.I)
 _NOT_STATEMENTS = frozenset({"INCLUDE", "WHENEVER", "BEGIN", "END"})
 
 # `FROM` / `JOIN` followed by a table (not a `(` subquery or a table function).

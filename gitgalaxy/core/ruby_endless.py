@@ -24,7 +24,7 @@ _OPEN_TAIL = re.compile(
     r"(?:,|\\|(?<!\.)\.|::|&&|\|\||(?<=[ \t])(?:and|or|not|\*\*|<<|>>|==|!=|<=|>=|\|\|=|&&=|[-+*/%<>=?:&|^]))[ \t]*$"
 )
 # A line that continues the one above it: `.chain`, `&.chain`, `&& more`, `|| more`.
-_LEADING_JOIN = re.compile(r"[ \t]*(?:\.(?!\.)|&\.|&&|\|\|)")
+_LEADING_JOIN = re.compile(r"\A[ \t]*(?:\.(?!\.)|&\.|&&|\|\|)")
 _HEREDOC = re.compile(r"<<[~-]?([\"'`]?)([A-Z_][A-Z0-9_]*)\1")
 
 _MAX_PARAM_LINES = 40

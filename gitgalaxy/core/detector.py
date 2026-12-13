@@ -6572,6 +6572,10 @@ class StructuralExtractor:
         # #3642 (C8): (unit, its block, its rules) for each unit one segment's
         # slicing scanned for calls; _function_slice resolves them.
         self._call_scans: list[tuple[FunctionNode, str, dict[str, Any]]] | None = None
+        # The file's literal shields and keyword-method scans, by their arguments: each is a pure function of them, and
+        # the file-level passes (coding_analysis per rule, the slicer, splice) ask for the same text several times.
+        # Reset per file in `splice`.
+        self._shield_memo: dict[tuple[Any, ...], Any] = {}
         # #5699: units (name, start line) that call their own bare name; a method of one keeps the call
         self._bare_self_units: set[tuple[str, int]] = set()
         # #5699: the subset of those whose header names a receiver (Go `func (s *S) f(`): a method with no enclosing class
@@ -6780,6 +6784,7 @@ class StructuralExtractor:
         """
         self.raw_content_lines = raw_content.splitlines() if raw_content else []
         self._shielded_segments = {}
+        self._shield_memo = {}
         # The positional comment passes call re/str methods on this stream directly
         # (outside the doc pass's try). A caller with a stubbed Prism hands in a
         # non-str; read that as "no positional surface", as "" already is.
@@ -8835,7 +8840,7 @@ class StructuralExtractor:
                         class_methods = rule_name == "func_start" and seg_lang in ("javascript", "typescript")
                         if class_methods and _TS_JS_KEYWORD_METHOD.search(seg_code):
                             safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
-                            matches = _ts_js_merge_matches(matches, _ts_js_keyword_methods(safe_seg, seg_lang))
+                            matches = _ts_js_merge_matches(matches, self._ts_js_keyword_methods(safe_seg, seg_lang))
                         # #10124: the file-level `args` count includes the same keyword-named method headers.
                         if (
                             rule_name == "args"
@@ -8843,7 +8848,9 @@ class StructuralExtractor:
                             and _TS_JS_KEYWORD_METHOD.search(seg_code)
                         ):
                             safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
-                            matches = _ts_js_merge_args_matches(matches, _ts_js_keyword_methods(safe_seg, seg_lang))
+                            matches = _ts_js_merge_args_matches(
+                                matches, self._ts_js_keyword_methods(safe_seg, seg_lang)
+                            )
                         # #10124: drop control statements, as the slicer does; `args` counts them too.
                         if (
                             rule_name in ("func_start", "args")
@@ -9062,6 +9069,16 @@ class StructuralExtractor:
     # galaxyscope:ignore sec_high_risk_execution
 
     def _apply_literal_shield(self, text: str, lang_id: str | None = None) -> str:
+        """`_shield_literals` once per (text, language) per file: it is pure, and the file's text is shielded by
+        splice, the slicer and the call scan alike."""
+        key = ("literal", text, lang_id)
+        memo = self._shield_memo
+        shielded = memo.get(key)
+        if shielded is None:
+            shielded = memo[key] = self._shield_literals(text, lang_id)
+        return cast(str, shielded)
+
+    def _shield_literals(self, text: str, lang_id: str | None = None) -> str:
         """
         The Smarter Atomic Literal Shield: Handles C++ Raw Strings, Python Triple Quotes,
         and safely isolates Heredocs to prevent Quote Desynchronization.
@@ -10384,6 +10401,28 @@ class StructuralExtractor:
     def _build_brace_safe_stream(
         self, code: str, lang_id: str, keep_interpolations: bool = False, blank_directives: bool = True
     ) -> str:
+        """`_brace_safe_stream` once per arguments per file: it is pure, and coding_analysis (per rule), the slicer,
+        splice and the `outside_literals` filter each build the same file's stream."""
+        key = ("brace", code, lang_id, keep_interpolations, blank_directives)
+        memo = self._shield_memo
+        safe = memo.get(key)
+        if safe is None:
+            safe = memo[key] = self._brace_safe_stream(code, lang_id, keep_interpolations, blank_directives)
+        return cast(str, safe)
+
+    def _ts_js_keyword_methods(self, safe: str, lang_id: str) -> list[tuple[re.Match[str], str]]:
+        """`_ts_js_keyword_methods` once per (brace-safe stream, language) per file: coding_analysis's func_start and
+        args counts and the slicer each scan the same stream. A fresh list each time; the matches are immutable."""
+        key = ("keyword_methods", safe, lang_id)
+        memo = self._shield_memo
+        found = memo.get(key)
+        if found is None:
+            found = memo[key] = _ts_js_keyword_methods(safe, lang_id)
+        return list(found)
+
+    def _brace_safe_stream(
+        self, code: str, lang_id: str, keep_interpolations: bool = False, blank_directives: bool = True
+    ) -> str:
         """
         Shields string/char literals and (for C-family languages) dead
         #if/#else macro branches so a brace-balance scan isn't fooled by a
@@ -11105,7 +11144,7 @@ class StructuralExtractor:
         keyword_params: dict[int, str] = {}  # by where the name ends
         object_owners: _TsJsObjectOwners | None = None  # #10124: built at the first object member
         if lang_id in ("javascript", "typescript"):
-            keyword_methods = _ts_js_keyword_methods(safe_code, lang_id)
+            keyword_methods = self._ts_js_keyword_methods(safe_code, lang_id)
             matches = _ts_js_drop_statements(_ts_js_merge_matches(matches, keyword_methods), safe_code, lang_id)
             keyword_params = {m.end(1): params for m, params in keyword_methods}
         member_starts: dict[int, int] = {}  # #10124: same-line decorated members, by where the name ends

@@ -959,7 +959,7 @@ class Gen:
                         r = r[0] if isinstance(r, tuple) else r
                         if isinstance(r, E.Ref):
                             self._written.add(r.name)
-                    if s.kind == "EXEC" and re.match(r"(?is)\s*EXEC\s+CICS\b", s.text):
+                    if s.kind == "EXEC" and re.match(r"(?is)\A\s*EXEC\s+CICS\b", s.text):
                         from gitgalaxy.tools.cobol_to_java.det.cics import CicsError, parse_exec
 
                         try:

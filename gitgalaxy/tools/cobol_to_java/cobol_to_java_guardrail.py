@@ -60,7 +60,7 @@ _KINDS = (("/dto/", "data"), ("/entity/", "data"), ("/controller/", "controller"
           ("/repository/", "repository"), ("/client/", "client"))  # fmt: skip
 _REF = re.compile(r"(?<![@\w.])([A-Z][A-Za-z0-9]*(?:Service|Repository|Client))\b")
 _TYPE_DECL = re.compile(r"\b(?:class|interface|record|enum)\s+([A-Z]\w*)")
-_RECORD = re.compile(r"\brecord\s+([A-Z]\w*)\s*(?:<[^>]*>)?\s*\(([^)]*)\)")
+_RECORD = re.compile(r"\brecord\s++([A-Z]\w*+)\s*+(?:<[^>]*+>)?\s*+\(([^)]*+)\)")  # possessive: linear (#3641)
 _IMPORT = re.compile(r"^[ \t]*import[ \t]+(?:static[ \t]+)?([\w.]+)[ \t]*;", re.M)
 _PACKAGE = re.compile(r"^[ \t]*package[ \t]+([\w.]+)[ \t]*;", re.M)
 _ANNOTATION = re.compile(r"@[\w.]+(?:\s*\((?:[^()]|\([^()]*\))*\))?")
@@ -68,10 +68,13 @@ _MAPPING = re.compile(r"@(?:Get|Post|Put|Delete|Patch|Request)Mapping\b")
 _COMPARE = re.compile(
     r"\.\s*(compareToIgnoreCase|compareTo|equalsIgnoreCase|equals)\s*\(|\bObjects\s*\.\s*(equals)\s*\("
 )
-_RECEIVER = re.compile(r"(\w+)\s*(?:\(\s*\))?\s*(?:\.\s*(?:trim|strip|toUpperCase|toLowerCase)\s*\(\s*\)\s*)*$")
+# (?<!\w) and possessive blanks: one start per word, linear (#3641)
+_RECEIVER = re.compile(
+    r"(?<!\w)(\w+)\s*+(?:\(\s*+\))?\s*+(?:\.\s*+(?:trim|strip|toUpperCase|toLowerCase)\s*+\(\s*+\)\s*+)*$"
+)
 _OPERAND = re.compile(r"\b(\w+)\b(?!\s*\([^)])")
-_STRING_FIELD = re.compile(r"\s*(?:(?:private|public|protected|final|transient|volatile)\s+)*String\s+\w+\s*$")
-_STRING_COMPONENT = re.compile(r"\s*(?:@\w+\s+)*(?:final\s+)?String\s+\w+\s*$")
+_STRING_FIELD = re.compile(r"\A\s*(?:(?:private|public|protected|final|transient|volatile)\s+)*String\s+\w+\s*$")
+_STRING_COMPONENT = re.compile(r"\A\s*(?:@\w+\s+)*(?:final\s+)?String\s+\w+\s*$")
 _SQL_START = re.compile(r"^\s*(?:SELECT|INSERT|UPDATE|DELETE|MERGE|WITH)\b", re.I)
 _SQL_TABLE = re.compile(r"\b(?:FROM|JOIN|INTO|UPDATE)\s+([A-Za-z_][\w.$#@]*)", re.I)
 

@@ -1195,7 +1195,7 @@ def zos_comp5_refusal(gen: G.Gen, proc, calls: list, sibling_services: set[str])
             # #7845: a container is a byte store (DetCics.containerData / put copy the field's storage as held), so a
             # COMP-5 item crosses in the order the program holds it -- z/OS's, here. Only a code-page conversion
             # (FROMCCSID / INTOCCSID / CONVERTST) rewrites bytes, and would garble the item's binary: that stays refused
-            if re.match(r"(?is)\s*EXEC\s+CICS\s+(PUT|GET)(64)?\s+CONTAINER\b", st.text) and _CONTAINER_CONVERT.search(
+            if re.match(r"(?is)\A\s*EXEC\s+CICS\s+(PUT|GET)(64)?\s+CONTAINER\b", st.text) and _CONTAINER_CONVERT.search(
                 st.text
             ):
                 for m in _CONTAINER_AREA.finditer(st.text):
@@ -1215,7 +1215,7 @@ def _container_comp5(gen: G.Gen, text: str, option: str) -> str | None:
     """#7646: why a CONTAINER's FROM / INTO area cannot be held big-endian -- its bytes cover a COMP-5 item (as a group
     holding it or a REDEFINES overlay), and the container's reader or writer is a program in the oracle's order -- or
     None. A text item that covers none (SEQPNT's account number, its RETURN-DATA) passes."""
-    names = re.split(r"(?i)\s+(?:OF|IN)\s+", text.strip())
+    names = re.split(r"(?i)(?<!\s)\s++(?:OF|IN)\s+", text.strip())
     try:
         it = gen.resolve(E.Ref(name=names[0].upper(), qualifiers=[n.upper() for n in names[1:]]))
     except G.Untranslatable:  # unresolved: the plain path names it
@@ -2017,9 +2017,9 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         gen.cics.region = C.region_page(engine.page(program) if engine is not None else None)  # #4528
         # #4414: HANDLE AID / PUSH HANDLE anywhere in the program, before its input commands are translated
         execs = [s.text for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "EXEC"]
-        gen.cics.handle_aid = any(re.match(r"(?is)\s*EXEC\s+CICS\s+HANDLE\s+AID\b", t) for t in execs)
-        gen.cics.handle_abend = any(re.match(r"(?is)\s*EXEC\s+CICS\s+HANDLE\s+ABEND\b", t) for t in execs)
-        gen.cics.push_handle = any(re.match(r"(?is)\s*EXEC\s+CICS\s+(PUSH|POP)\s+HANDLE\b", t) for t in execs)
+        gen.cics.handle_aid = any(re.match(r"(?is)\A\s*EXEC\s+CICS\s+HANDLE\s+AID\b", t) for t in execs)
+        gen.cics.handle_abend = any(re.match(r"(?is)\A\s*EXEC\s+CICS\s+HANDLE\s+ABEND\b", t) for t in execs)
+        gen.cics.push_handle = any(re.match(r"(?is)\A\s*EXEC\s+CICS\s+(PUSH|POP)\s+HANDLE\b", t) for t in execs)
         # #5126 (X64): EIBDS is set by a file control command only in a program that reads it (a port that never does
         # keeps its text)
         plain = [s.text for p in proc.paragraphs for s in S.walk(p.body) if s.kind != "EXEC"]
@@ -2029,7 +2029,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         gen.dto_codecs = gen.cics
     elif project is not None:
         gen.dto_codecs_factory = lambda: C.Cics(gen, C.Generated(project, stub), package)
-    if any(re.match(r"(?is)\s*EXEC\s+SQL\b", s.text) for p in proc.paragraphs for s in S.walk(p.body)
+    if any(re.match(r"(?is)\A\s*EXEC\s+SQL\b", s.text) for p in proc.paragraphs for s in S.walk(p.body)
            if s.kind == "EXEC"):  # fmt: skip
         from gitgalaxy.tools.cobol_to_java.det.sql import Sql
 
@@ -2882,7 +2882,7 @@ def _record_io(proc: S.Procedure, fd: G.FileDef, records: list) -> bool:
                 return True
             if s.kind in ("WRITE", "REWRITE") and s.data["record"].name in names:
                 return True
-            if s.kind == "HOLE" and re.match(rf"(?i)\s*DELETE\s+{re.escape(fd.select)}\b", s.text):
+            if s.kind == "HOLE" and re.match(rf"(?i)\A\s*DELETE\s+{re.escape(fd.select)}\b", s.text):
                 return True
     return False
 
@@ -3483,7 +3483,7 @@ def facades(stub: str, passes_bytes: bool = False, shapes: dict[str, tuple[int, 
         # through lastAnswerBytes(), out) -- each rebuilt on its own
         for fm in re.finditer(rf"public (\S+) {meth}\(([^)]*)\)", stub):
             ret, params = fm.group(1), fm.group(2)
-            req = re.search(r"(\w+) request\b", params)
+            req = re.search(r"(?<!\w)(\w++) request\b", params)
             arg = "request" if req else "null"
             area = re.search(r"byte\[\] (\w+)", params)
             if name is None:

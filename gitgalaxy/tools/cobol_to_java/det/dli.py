@@ -120,7 +120,8 @@ def call(gen: Any, s: S.Stmt, ind: str) -> list[str]:
 
 
 # ---- EXEC DLI under CICS (#5278): SCHD PSB, TERM, the gets and the writes; the other commands stay holes by name ------------------
-_EXEC_DLI = re.compile(r"(?is)\s*EXEC\s+DLI\s+(.*?)\s*(?:END-EXEC\s*\.?)?\s*$")
+# the body ends at a non-blank (or is empty), possessive blanks: linear (#3641)
+_EXEC_DLI = re.compile(r"(?is)\A\s*EXEC\s+DLI\s++((?:.*?\S)??)\s*+(?:END-EXEC\s*+\.?)?\s*+$")
 _ID = "[A-Z0-9" + "-]"  # a COBOL name: built from parts, a dense regex literal trips X-Ray's entropy check
 _SCHD = re.compile(
     r"(?is)SCHD\s+PSB\s*\(\s*"
@@ -137,7 +138,7 @@ _NOT = chr(0xAC)  # the EBCDIC "not" sign
 _OPS = {"=": "EQ", ">": "GT", "<": "LT", ">=": "GE", "<=": "LE", _NOT + "=": "NE", "=" + _NOT: "NE"}
 _OPS.update({w: w for w in ("EQ", "GT", "LT", "GE", "LE", "NE")})
 _WHERE = re.compile(
-    r"(?is)\s*(?P<f>" + _ID + r"{1,8})\s*(?P<op>[<>=" + _NOT + r"]{1,2}|[EGLN][QTEA]|[EGLN]E)\s*(?P<v>\S+)\s*"
+    r"(?is)\A\s*(?P<f>" + _ID + r"{1,8})\s*(?P<op>[<>=" + _NOT + r"]{1,2}|[EGLN][QTEA]|[EGLN]E)\s*(?P<v>\S+)\s*"
 )
 
 
@@ -219,7 +220,7 @@ def _get(gen: Any, verb: str, rest: str, ind: str) -> list[str]:
 
 def uses_exec(texts: Any) -> bool:
     """Whether any of the EXEC statements' texts is EXEC DLI (the program then has the DIB, IBM's DLI interface block)."""
-    return any(re.match(r"(?is)\s*EXEC\s+DLI\b", t) for t in texts)
+    return any(re.match(r"(?is)\A\s*EXEC\s+DLI\b", t) for t in texts)
 
 
 def dib_records() -> list:

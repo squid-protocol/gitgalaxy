@@ -15,7 +15,7 @@ from gitgalaxy.tools.cobol_to_java.det import layout as L
 
 _FIELD = re.compile(r"//\s*([A-Z0-9-]+):\s*PIC\s+(\S+?)(?:\s+(COMP-3|COMP-5|COMP-4|COMP|BINARY|PACKED-DECIMAL))?,"
                     r"\s*offset\s+(\d+),\s*(\d+)\s+bytes[^\n]*\n(?:\s*@[^\n]*\n)*\s*private\s+([\w.]+)\s+(\w+);")  # fmt: skip
-_ID = re.compile(r"@(Id|EmbeddedId)\s*\n(?:\s*@[^\n]*\n)*\s*private\s+([\w.]+)\s+(\w+);")
+_ID = re.compile(r"@(Id|EmbeddedId)[^\S\n]*+\n(?:\s*+@[^\n]*+\n)*\s*+private\s++([\w.]+)\s++(\w+);")
 _TYPES = ("String", "Long", "Integer", "Short", "BigDecimal", "java.math.BigDecimal")
 
 

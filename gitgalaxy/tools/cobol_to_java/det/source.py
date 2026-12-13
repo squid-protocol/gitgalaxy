@@ -373,7 +373,7 @@ def _format_switch(line: str, free: bool) -> str | None:
 # its line (Area A or B, an optional separator period): they direct the compiler's listing, not the program, and the
 # grammar has none of them (cics-java-jcics-samples EC01's EJECT after a paragraph, cics-java-recgen EDUPGM's TITLE
 # before its IDENTIFICATION DIVISION)
-_LISTING = re.compile(r"\s*(?:EJECT|SKIP[123]|TITLE\s+(?:'[^']*'|\"[^\"]*\"))\s*\.?\s*", re.I)
+_LISTING = re.compile(r"\A\s*(?:EJECT|SKIP[123]|TITLE\s+(?:'[^']*'|\"[^\"]*\"))\s*+\.?\s*", re.I)
 
 
 # #4735: punctuation that only program text carries. Columns 73-80 hold an identification area -- a sequence number,
@@ -540,7 +540,7 @@ def _outside_literals(text: str) -> str:
     return "".join(out)
 
 
-_NATIONAL_WORD = re.compile(rb"[0-9A-Za-z\x80-\xff-]*[\x80-\xff][0-9A-Za-z\x80-\xff-]*")
+_NATIONAL_WORD = re.compile(rb"(?<![0-9A-Za-z\x80-\xff-])[0-9A-Za-z\x80-\xff-]*[\x80-\xff][0-9A-Za-z\x80-\xff-]*")
 
 
 def ascii_for_grammar(src: bytes) -> bytes:
@@ -889,7 +889,7 @@ def program_units(lines: list[Line]) -> list[Unit]:
     want_name: Unit | None = None  # `PROGRAM-ID.` with its name on the next line
     for ln in lines:
         if want_name is not None:
-            m = re.match(r"\s*(['\"]?)([A-Z0-9#@$-]+)\1", ln.text, re.I)
+            m = re.match(r"\A\s*(['\"]?)([A-Z0-9#@$-]+)\1", ln.text, re.I)
             want_name.name, want_name = (m.group(2).upper() if m else "?"), None
             stack[-1].lines.append(ln)
             continue

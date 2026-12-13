@@ -212,7 +212,7 @@ def _convertst(opts: dict) -> bool | None:
     named = _option(opts, "CONVERTST")
     if named is None:
         return None
-    if re.fullmatch(r"(?is)\s*(DFHVALUE\s*\(\s*NOCONVERT\s*\)|734)\s*", named) is None:
+    if re.fullmatch(r"(?is)\A\s*(DFHVALUE\s*\(\s*NOCONVERT\s*\)|734)\s*", named) is None:
         raise CicsError(f"GET CONTAINER CONVERTST({named}): only DFHVALUE(NOCONVERT) is modelled")
     return True
 
@@ -223,7 +223,7 @@ def _datatype(opts: dict) -> str | None:
     given = [t for t in ("BIT", "CHAR") if t in opts]
     named = _option(opts, "DATATYPE")
     if named is not None:
-        m = re.fullmatch(r"(?is)\s*DFHVALUE\s*\(\s*(BIT|CHAR)\s*\)\s*", named)
+        m = re.fullmatch(r"(?is)\A\s*DFHVALUE\s*\(\s*(BIT|CHAR)\s*\)\s*", named)
         if m is None:
             raise CicsError(f"PUT CONTAINER DATATYPE({named}): only DFHVALUE(BIT / CHAR) is modelled")
         given.append(m.group(1).upper())

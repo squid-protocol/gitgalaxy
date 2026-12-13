@@ -171,7 +171,9 @@ DEFINITION: dict[str, Any] = {
             r"|remotecall(?:_fetch)?|Distributed)\b"
         ),
         "ui_framework": re.compile(r"\b(?:Makie|GLMakie|CairoMakie|Gtk|QML|Blink|Pluto|Plots|Gadfly|Stipple)\b"),
-        "closures": re.compile(r"->|\bdo\b(?:[ \t]+[\w, ()]+)?[ \t]*$", re.M),
+        # #3641: the blank/argument tail is read possessively (blank run, then argument run, then trailing blanks):
+        # linear, same matches
+        "closures": re.compile(r"->|\bdo\b(?:[ \t]++(?:[\w, ()]++[ \t]*+)?)?$", re.M),
         "globals": re.compile(r"^[ \t]*(?:global|const)[ \t]+[A-Za-z_]|\bENV\[|\bARGS\b|\bglobal[ \t]+\w", re.M),
         "decorators": re.compile(
             r"^[ \t]*@(?:inline|noinline|generated|kwdef|enum|deprecate|propagate_inbounds|assume_effects|nospecialize|doc)\b",

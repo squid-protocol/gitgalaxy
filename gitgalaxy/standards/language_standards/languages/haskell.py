@@ -25,6 +25,11 @@ from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, comment
 # #6454: the lone `=` of a definition. An operator that merely ends or starts on `=` (`.=`, `%=`, `>>=`, `=<<`, `=~`)
 # is an expression, so it must not read as one. `-`, `$` and `\\` may follow it: `x =-1`, `f =\\y -> y` (#10128).
 _HS_DEF_EQ = "(?<![=<>/!#$%&*+.?^|:~@\\-])=(?![=<>~:.|&^*+/?%!])"
+# class_start pieces (#3641): a layout gap unit, an identifier character, a lowercase word start, the name's terminators
+_HS_CLS_GAP = r"(?:[ \t\n]|--[^\n]*\n|\{-(?:[^-]|-(?!\}))*-\})"
+_HS_CLS_ID = "[" + ID_CONTINUE + r"\']"
+_HS_CLS_SMALL = "(?!_)[" + SMALL + "]"
+_HS_CLS_END = r"(?:=|\||where|deriving|::|\n|$)"
 # #10128: a `let` that does not open its line still binds a function: after a bare value binding's `=`, or after
 # `do` / `->` / `$` / `then` / `else` on a line with no earlier `=` (so `foo a = let g b = ..` stays `foo`'s line)
 _HS_INLINE_LET = (
@@ -60,7 +65,8 @@ def _hs_backtick_ops(text: str) -> str:
 _HS_BARE_HEAD = re.compile(
     "(?:[" + CAPITAL + "][" + ID_CONTINUE + "']*\\.){0,4}[" + ID_START + "][" + ID_CONTINUE + "']*"
 )
-_HS_ARG_LINE = re.compile("[ \t]*(?:[" + ID_START + "0-9(\\['\"\\\\{]|@[(\\[" + ID_START + "])")
+# #3641: possessive leading blanks (the next token is never a blank): linear, same matches
+_HS_ARG_LINE = re.compile("[ \t]*+(?:[" + ID_START + "0-9(\\['\"\\\\{]|@[(\\[" + ID_START + "])")
 _HS_JOIN_NOT_HEAD = frozenset(
     {
         "where",
@@ -96,9 +102,11 @@ _HS_JOIN_NOT_HEAD = frozenset(
         "unless",
     }
 )
-_HS_JOIN_NOT_ARG = re.compile("[ \t]*(?:then|else|of|in|where|deriving|as|hiding|qualified)(?![" + ID_CONTINUE + "])")
+# #3641: possessive leading blanks (the next token is never a blank): linear, same matches
+_HS_JOIN_NOT_ARG = re.compile("[ \t]*+(?:then|else|of|in|where|deriving|as|hiding|qualified)(?![" + ID_CONTINUE + "])")
 _HS_JOIN_PREV = ("<-", "$", "$!", "=", "do", "then", "else", "in")
-_HS_DECL_START = re.compile("[ \t]*(?:data|newtype|type|class|instance)(?![" + ID_CONTINUE + "])")
+# #3641: possessive leading blanks (the next token is never a blank): linear, same matches
+_HS_DECL_START = re.compile("[ \t]*+(?:data|newtype|type|class|instance)(?![" + ID_CONTINUE + "])")
 
 
 _HS_DEF_EQ_RE = re.compile(_HS_DEF_EQ)
@@ -461,8 +469,9 @@ def _hs_open_views(text: str) -> str:
 
 
 _HS_BRACE_OR_WORD = re.compile("[{}]|" + _HS_DEF_EQ)
-_HS_AFTER_PATTERN = re.compile("[ \t\n)\\]]{0,80}(?:<-|->|" + _HS_DEF_EQ + ")")
-_HS_ENDS_PATTERN_HERE = re.compile(r"[ \t)\]]{0,80}(?:<-|->|" + _HS_DEF_EQ + ")")
+# #3641: possessive bounded run (no arrow or `=` starts with its characters): same matches
+_HS_AFTER_PATTERN = re.compile("[ \t\n)\\]]{0,80}+(?:<-|->|" + _HS_DEF_EQ + ")")
+_HS_ENDS_PATTERN_HERE = re.compile(r"[ \t)\]]{0,80}+(?:<-|->|" + _HS_DEF_EQ + ")")
 _HS_LAYOUT_BRACE = re.compile("(?<![" + ID_CONTINUE + "'])(?:do|mdo|of|where|let|rec)[ \t\n]*$")
 
 
@@ -614,7 +623,11 @@ _HS_LONE_BAR = "(?<![|!#$%&*+./<=>?@^~:-])\\|(?![|!#$%&*+./<=>?@^~:\\]-])"
 _HS_GUARD_ATOM = (
     "(?:[^\n={}$\\\\<|()\\[\\]-]|-(?!>)|\\((?:[^()\n]|\\([^()\n]{0,80}\\)){0,80}\\)|\\[[^\\[\\]|\n]{0,80}\\])"
 )
-_HS_BINDER_HEAD = "(?m:^)[ \t]*(?:(?:let|where)[ \t]+)?(?!(?:if|then|else|case|of|do|in)[ \t])[" + SMALL + "]" + _HS_ID
+# #3641: the head name is possessive: a shorter head only spends atoms on its own letters and reaches no new end, so
+# same matches, and `_HS_GUARD_BINDER_RE` / `_HS_BINDER_LHS` no longer retry every split of a long name
+_HS_BINDER_HEAD = (
+    "(?m:^)[ \t]*(?:(?:let|where)[ \t]+)?(?!(?:if|then|else|case|of|do|in)[ \t])[" + SMALL + "]" + _HS_ID + "+"
+)
 _HS_GUARD_BINDER_RE = re.compile(_HS_BINDER_HEAD + _HS_GUARD_ATOM + "{0,200}?(?=" + _HS_LONE_BAR + ")")
 _HS_BINDER_LHS = _HS_BINDER_HEAD + "(?:(?!" + _HS_LONE_BAR + ")(?:[^\n={}$\\\\<-]|-(?!>))){0,200}?" + _HS_DEF_EQ
 
@@ -935,20 +948,50 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # class_start: Object / Entity Declarations. Defines structural entities and typeclass boundaries.
+        # #3641: linear, same matches. A gap unit (blank, `--` line, `{- -}` block) has one end, so the gap loops are
+        # possessive; the context `T a =>` tries "two words" before "one word holding a lowercase letter" (the old
+        # backtracking order); the name's lookahead walks gap units and identifier characters and stops at the first
+        # reachable terminator; a name failing it at its full length is retried only up to its last inner
+        # `where`/`deriving` (the one shorter name the old lookahead could accept).
         "class_start": re.compile(
-            r"^[ \t]*(?:data(?:\s+family)?|newtype|class|type(?:\s+family)?)(?:(?:[ \t\n]|--[^\n]*\n|\{-(?:[^-]|-(?!\}))*-\})*(?:\([^)]+\)(?:[ \t\n]|--[^\n]*\n|\{-(?:[^-]|-(?!\}))*-\})*=>|[A-Z]["
-            + ID_CONTINUE
-            + r"\']*(?:[ \t\n]|--[^\n]*\n|\{-(?:[^-]|-(?!\}))*-\})*(?!_)["
-            + SMALL
-            + r"]["
-            + ID_CONTINUE
-            + r"\']*(?:[ \t\n]|--[^\n]*\n|\{-(?:[^-]|-(?!\}))*-\})*=>))?(?:[ \t\n]|--[^\n]*\n|\{-(?:[^-]|-(?!\}))*-\})*([A-Z]["
-            + ID_CONTINUE
-            + r"\']*)(?=(?:[ \t\n]|--[^\n]*\n|\{-(?:[^-]|-(?!\}))*-\})*(?:(?!_)["
-            + SMALL
-            + r"]["
-            + ID_CONTINUE
-            + r"\']*(?:[ \t\n]|--[^\n]*\n|\{-(?:[^-]|-(?!\}))*-\})*)*(?:=|\||where|deriving|::|\n|$))",
+            r"^[ \t]*(?:data(?:\s+family)?|newtype|class|type(?:\s+family)?)"
+            + _HS_CLS_GAP
+            + r"*+(?:\([^)]+\)"
+            + _HS_CLS_GAP
+            + r"*+=>|[A-Z](?:"
+            + _HS_CLS_ID
+            + r"*+"
+            + _HS_CLS_GAP
+            + r"++"
+            + _HS_CLS_SMALL
+            + _HS_CLS_ID
+            + r"*+|(?="
+            + _HS_CLS_ID
+            + r"*?"
+            + _HS_CLS_SMALL
+            + r")"
+            + _HS_CLS_ID
+            + r"*+)"
+            + _HS_CLS_GAP
+            + r"*+=>)?"
+            + _HS_CLS_GAP
+            + r"*+([A-Z](?:"
+            + _HS_CLS_ID
+            + r"*+(?=(?:(?!"
+            + _HS_CLS_END
+            + r")(?:"
+            + _HS_CLS_GAP
+            + r"|"
+            + _HS_CLS_SMALL
+            + r"(?:(?!"
+            + _HS_CLS_END
+            + r")"
+            + _HS_CLS_ID
+            + r")*+))*+"
+            + _HS_CLS_END
+            + r")|"
+            + _HS_CLS_ID
+            + r"*(?=where|deriving)))",
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
@@ -1041,7 +1084,8 @@ DEFINITION: dict[str, Any] = {
         # ui_framework: UI / View Components. Functional reactive GUI and web components.
         "ui_framework": re.compile(r"\b(Threepenny|Brick|Reflex|Miso|Gtk|widget|vBox|hBox|Lucid|Blaze|Monomer)\b"),
         # closures: Closures / Anonymous Functions. Anonymous lambda depth.
-        "closures": re.compile(r"\\[" + ID_CONTINUE + r"\'\s(),\[\]]+\s*->|\\cases?"),
+        # #3641: the lambda-argument class holds the blanks, so its run is possessive: linear, same matches
+        "closures": re.compile(r"\\[" + ID_CONTINUE + r"\'\s(),\[\]]++\s*->|\\cases?"),
         # globals: Global / Shared State. Top-level state hacks (typically MVars using unsafePerformIO).
         # BUG FIX: `[^=]*` blocked crossing the `=` that MUST appear
         # before `unsafePerformIO` in any real usage (the binding's own
@@ -1071,7 +1115,8 @@ DEFINITION: dict[str, Any] = {
             + r"\']*[ \t]*=>)|\([^)]+\)[ \t]*=>"
         ),
         # comprehensions: Iterators / Comprehensions. List comprehensions and dense monad applicatives.
-        "comprehensions": re.compile(r"\[\s*[^|\]]+\s*\|[^\]]+\]|<\$>|<\*>|>>="),
+        # #3641: `\s*[^|\]]+\s*` is one run `[^|\]]++` (blanks are in the class), no cubic split; same matches
+        "comprehensions": re.compile(r"\[[^|\]]++\|[^\]]++\]|<\$>|<\*>|>>="),
         # scientific: Numerical / Compute Libraries. Advanced Math and Linear Algebra.
         "scientific": re.compile(
             r"\b(Complex|RealFloat|Floating|Numeric\.LinearAlgebra|Matrix|Vector|ad|grad|jacobian|sin|cos|tan|exp|log|pi)\b"
@@ -1089,8 +1134,9 @@ DEFINITION: dict[str, Any] = {
         ),
         # ownership: Authorship indicators in comments.
         # #2882 contract: C2 `License:`/`Copyright:` out; C1 the GHC header's `Maintainer  :` (spaces before the colon, unprefixed inside `{- |`) in; `-- @author` is ownership's (doc released it, C4)
+        # #3641: the capture walks ws-run + char tokens and the tails are possessive: linear, same matches
         "ownership": re.compile(
-            r"^[ \t]*(?:--+(?:[ \t]*\|)?|\{-+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$|@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"^[ \t]*(?:--+(?:[ \t]*\|)?|\{-+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[ \t]*+(?!(?:\*/|-->)?[ \t]*+$)[^ \t\n])*+)[ \t]*+(?:\*/|-->)?[ \t]*+$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S(?:(?!(?<![,;{(])[ \t]*+(?:\*/|-->)?[ \t]*+$|(?<=[,;{(])[ \t][ \t]*+(?:\*/|-->)?[ \t]*+$)[ \t]*+[^ \t\n])*+(?:(?<=[,;{(])[ \t])?)(?<![,;{(])[ \t]*+(?:\*/|-->)?[ \t]*+$|@author:?[ \t]+(\S(?:[ \t]*+(?!(?:\*/|-->)?[ \t]*+$)[^ \t\n])*+)[ \t]*+(?:\*/|-->)?[ \t]*+$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---
@@ -1106,8 +1152,9 @@ DEFINITION: dict[str, Any] = {
         "dependency_injection": re.compile(
             r"\b(ReaderT|MonadReader|Has[A-Z][" + ID_CONTINUE + r"\']+|ask|asks|local)\b"
         ),
+        # #3641: possessive blank and pragma runs (`#` ends both): linear, same matches
         "macros": re.compile(
-            r"\{-#\s*LANGUAGE\s+[^#]*#-\}|\$[(a-z_A-Z0-9\']|^[ \t]*#(?:define|undef|if|ifdef|ifndef|elif|else|endif|include)\b",
+            r"\{-#\s*LANGUAGE\s++[^#]*+#-\}|\$[(a-z_A-Z0-9\']|^[ \t]*#(?:define|undef|if|ifdef|ifndef|elif|else|endif|include)\b",
             re.M,
         ),
         "pointers": re.compile(r"\b(Ptr|ForeignPtr|FunPtr|StablePtr|peek|poke|castPtr|plusPtr|nullPtr|Storable)\b"),

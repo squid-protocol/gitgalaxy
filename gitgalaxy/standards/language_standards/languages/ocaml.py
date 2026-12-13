@@ -164,8 +164,9 @@ DEFINITION: dict[str, Any] = {
             + r"']*)*)|^#(?:require|use|load)[ \t]+\"([^\"\n]+)\"",
             re.M,
         ),
+        # #3641: the capture walks ws-run + char tokens and the tails are possessive: linear, same matches
         "ownership": re.compile(
-            r"\(\*+[ \t]*(?:@author|Authors?|Created[ \t]+by|Maintainers?|Owners?)[ \t]*:?[ \t]*(\S[^\n]*?)[ \t]*(?:\*\))?[ \t]*$",
+            r"\(\*+[ \t]*(?:@author|Authors?|Created[ \t]+by|Maintainers?|Owners?)[ \t]*+:?[ \t]*+(\S(?:[ \t]*+(?!(?:\*\))?[ \t]*+$)[^ \t\n])*+)[ \t]*+(?:\*\))?[ \t]*+$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---
@@ -197,8 +198,9 @@ DEFINITION: dict[str, Any] = {
         "panics_and_aborts": re.compile(
             r"\b(?:failwith|invalid_arg|raise|raise_notrace|exit|Stdlib\.exit|Unix\._exit)\b|\bassert[ \t]+false\b"
         ),
+        # #3641: possessive blanks around the optional `(`: linear, same matches
         "thread_sleeps": re.compile(
-            r"\b(?:Unix\.sleepf?|Thread\.delay|Lwt_unix\.sleep|Eio\.Time\.sleep)[ \t]+\(?[ \t]*[0-9]"
+            r"\b(?:Unix\.sleepf?|Thread\.delay|Lwt_unix\.sleep|Eio\.Time\.sleep)[ \t]++\(?[ \t]*+[0-9]"
         ),
         "bitwise_ops": re.compile(r"\b(?:land|lor|lxor|lnot|lsl|lsr|asr)\b"),
         "sync_locks": re.compile(

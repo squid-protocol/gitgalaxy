@@ -87,7 +87,8 @@ def _rewrite_objc_literal_receivers(text: str) -> str:
     return "".join(chars) if chars is not None else text
 
 
-_SEND_AFTER_LITERAL_RE = re.compile(r"[ \t\r\n]+[" + ID_START + r"][" + ID_CONTINUE + r"]*[ \t\r\n]*[\]:]")
+# #3641: possessive runs (consecutive classes are disjoint): linear, same matches
+_SEND_AFTER_LITERAL_RE = re.compile(r"[ \t\r\n]++[" + ID_START + r"][" + ID_CONTINUE + r"]*+[ \t\r\n]*+[\]:]")
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -587,7 +588,9 @@ DEFINITION: dict[str, Any] = {
             r"\b(UIView|UIViewController|UIWindow|NSView|NSWindow|NXWindow|NXApp|NXBrowser|NXText|Text|ScrollView|HyperText|WorldWideWeb|SGML)\b"
         ),
         # 17. closures: Closures / Anonymous Functions. Objective-C Blocks.
-        "closures": re.compile(r"\^[ \t]*(?:[" + ID_START + r"][" + ID_CONTINUE + r"]*\s*)?\s*\([^)]*\)[ \t]*\{"),
+        # #3641: possessive blank and name runs (the next token is never a blank or a name character): linear, same
+        # matches
+        "closures": re.compile(r"\^[ \t]*+(?:[" + ID_START + r"][" + ID_CONTINUE + r"]*+\s*+)?\s*+\([^)]*\)[ \t]*+\{"),
         # 18. globals: Global / Shared State. Singleton/Shared instance access.
         # BUG FIX: the two bracket-message alternatives never matched --
         # `\b` requires a word/non-word transition, but `[`/`]` are both
@@ -604,7 +607,9 @@ DEFINITION: dict[str, Any] = {
         # 19. decorators: Decorators / Annotations. Attributes and Property decorators.
         "decorators": re.compile(r"\b__attribute__\s*\(\([^)]*\)\)|@property\s*\([^)]+\)"),
         # 20. generics: Generics / Type Parameters. Lightweight generics (introduced in Xcode 7).
-        "generics": re.compile(r"<\s*[A-Z][^>]*\s*\*?\s*>"),
+        # #3641: `[^>]*` already eats the optional `\s*\*?\s*` before `>`, so the tail is `[^>]*+>`: same matches, no
+        # 4th-degree split
+        "generics": re.compile(r"<\s*[A-Z][^>]*+>"),
         # 21. comprehensions: Iterators / Comprehensions. Block-based array/set enumeration.
         # BUG FIX: the trailing \b (after a literal `:`) never matched --
         # `:` is non-word, so the boundary only worked when followed by
@@ -625,8 +630,9 @@ DEFINITION: dict[str, Any] = {
         ),
         # 24. import: Dependency Inclusions. Module and header inclusion.
         "import": re.compile(r"^[ \t]*(?:#import|#include|@import)\b", re.M),
+        # #3641: possessive blanks before the optional line continuation: linear, same matches
         "_dependency_capture": re.compile(
-            r"^[ \t]*(?:#\s*import|#\s*include)\s*(?:\\?\n\s*)?(?:<([^>]+)>|[\"']([^\"']+)[\"'])|^[ \t]*@\s*import\s+(["
+            r"^[ \t]*(?:#\s*import|#\s*include)\s*+(?:\\?\n\s*+)?(?:<([^>]+)>|[\"']([^\"']+)[\"'])|^[ \t]*@\s*import\s+(["
             + ID_CONTINUE
             + r".]+)",
             re.M,
@@ -690,8 +696,10 @@ DEFINITION: dict[str, Any] = {
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs): Standard output.
         "debug_prints": re.compile(r"\b(printf|fprintf|NXPrintf|NSLog)\b"),
         # 40. explicit_casts (Explicit Type Casting): "Trust Me" Tax. Explicit type coercion.
+        # #3641: possessive blank and name runs (the next token is never a blank or a name character): linear, same
+        # matches
         "explicit_casts": re.compile(
-            r"\(\s*[" + ID_START + r"][" + ID_CONTINUE + r"]*\s*\*?\s*\)\s*[" + ID_START + r"$]|typeof\b"
+            r"\(\s*+[" + ID_START + r"][" + ID_CONTINUE + r"]*+\s*+\*?\s*+\)\s*+[" + ID_START + r"$]|typeof\b"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort) Aborting execution context.
         # BUG FIX: @throw never matched -- same \b-before-@ shape as

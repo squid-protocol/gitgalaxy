@@ -513,6 +513,8 @@ DEFINITION: dict[str, Any] = {
         #     another spec, a blank or a comment line (a composite literal's
         #     elements carry commas, so they never qualify).
         # The lookahead is bounded ({0,1000} lines, each line class linear).
+        # #3641: each block line is matched atomically up to its own newline (one parse per line), so the {0,1000} line
+        # loop cannot go exponential; same matches
         "_dependency_capture": re.compile(
             r"^[ \t]*import[ \t]+(?:["
             + ID_START
@@ -536,7 +538,7 @@ DEFINITION: dict[str, Any] = {
             + r".]["
             + ID_CONTINUE
             + r'.]{0,63}[ \t]+)?["`]([\w.\-/~+]{1,256})["`][ \t]*(?:;[ \t]*)?(?://[^\n]{0,500})?$'
-            r"(?=(?:\n[ \t]*(?:(?:["
+            r"(?=(?:\n(?>[ \t]*(?:(?:["
             + ID_START
             + r".]["
             + ID_CONTINUE
@@ -544,7 +546,7 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r".]["
             + ID_CONTINUE
-            + r'.]{0,63}[ \t]+)?["`][^"`\n]{1,256}["`][ \t]*){0,20})?(?:;[ \t]*)?)?(?://[^\n]{0,500})?){0,1000}\n[ \t]*\))'
+            + r'.]{0,63}[ \t]+)?["`][^"`\n]{1,256}["`][ \t]*){0,20})?(?:;[ \t]*)?)?(?://[^\n]{0,500})?(?=\n))){0,1000}\n[ \t]*\))'
             r"|^[ \t]*(?:import[ \t]*\([ \t]*)?(?:["
             + ID_START
             + r".]["
@@ -607,6 +609,7 @@ DEFINITION: dict[str, Any] = {
         # (`counter.Inc()`, `gauge.Dec()`, `hist.Observe(x)`) and a trace call (`tracer.Start(ctx, ..)`, `span.End()`,
         # `span.SetAttributes(..)`). #9827: calls on a logger VALUE (`s.logger.Errorf`, `l.Info` on a `*zap.Logger`,
         # `zap.L().Info`) are read by core/go_bound_calls.py.
+        # #3641: the tracer word is checked by a lookahead, then read once possessively: linear, same matches
         "telemetry": re.compile(
             # #9926: `zap.Error(err)` / `zap.String(..)` are FIELD constructors, not log calls, and zap has no package-level
             # level function (its calls are on a Logger value, read by go_bound_calls); slog's complete package set is
@@ -615,7 +618,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bslog\.(?:(?:Debug|Info|Warn|Error)(?:Context)?|Log(?:Attrs)?)\b"
             r"|\blog\.Print(?:f|ln)?\b"
             r"|\.(?:Inc|Dec)[ \t]*\([ \t]*\)|\.Observe[ \t]*\("
-            r"|\b\w*[Tt]racer\w*\.Start[ \t]*\("
+            r"|\b(?=\w*?[Tt]racer)\w*+\.Start[ \t]*\("
             r"|\b[sS]pan\w*\.(?:End|SetAttributes|SetStatus|RecordError|AddEvent|SetName)[ \t]*\("
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)

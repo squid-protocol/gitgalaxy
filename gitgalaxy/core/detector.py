@@ -13143,6 +13143,7 @@ class StructuralExtractor:
             # ran the language's `args` rule over the blanked module text -- mostly runs of spaces, where JavaScript's
             # rule backtracks for seconds per file (react: 13 s on a 156-line file, 60 s timeouts dropping files).
             args_count_override=0,
+            calls_only=True,
         )
         # Calls only: no weight of its own, so no file's magnitude or impact
         # moves, and mass/report consumers skip it (`calls_only`).
@@ -15902,6 +15903,7 @@ class StructuralExtractor:
         args_count_override: int | None = None,
         exclude_spans: list[tuple[int, int]] | None = None,
         name_is_macro_argument: bool = False,
+        calls_only: bool = False,
     ) -> tuple[FunctionNode, float]:
         """
         Calculates the structural weight, algorithmic complexity, and hit vector
@@ -15932,6 +15934,10 @@ class StructuralExtractor:
         existence detector, see language_standards.py's own comment), which can never
         represent "how many parameters" from one match. Only ABAP's `_slice_by_labels`
         caller passes this today, via its own dedicated counter.
+
+        `calls_only`: the unit is a calls-only bucket (the module unit). No reader takes its `token_mass` (the
+        function table and every per-function statistic skip `calls_only` units, and `synthetic_unit_data` keeps
+        only its call fields), so the tokenizer pass over the whole module text is skipped and it is None.
         """
         args_pattern = rules.get("args")
 
@@ -16919,7 +16925,7 @@ class StructuralExtractor:
             "hit_vector": hit_vector,
             "keyword_density": round(keyword_density, 3),
             "coding_loc": coding_loc,
-            "token_mass": get_token_mass(block),
+            "token_mass": None if calls_only else get_token_mass(block),
         }
         if ctor_forms:
             sat["ctor_forms"] = ctor_forms

@@ -48,9 +48,12 @@ nothing. A case-blind backreference in such a pattern cannot be written and is l
 recheck's fuzz checker (lookarounds, backreferences, large counts) is an estimate, so it fails only when Python's `re` is
 slow on its attack string.
 
-A change FAILS only on an exact verdict that is exponential, or polynomial of degree 3 or more, and worse than the
-pattern it replaced. recheck counts the unanchored search itself, so one unbounded repeat found anywhere in a string is
-already degree 2: that, unknown, advisory, not analysed and over budget are printed by name and never fail.
+A change FAILS only on an exact verdict that is exponential, or polynomial of degree 2 (quadratic) or more, and worse
+than the pattern it replaced. recheck counts the unanchored search itself, so one unbounded repeat that can start
+anywhere in a string is already degree 2, and it is in Python too (`re.search` retries every start): a new rule bounds
+the repeat (`{0,N}`), anchors it, or leads with a literal. Until the #3641 linear sweep the line was degree 3 and
+quadratic only warned; the patterns still quadratic then are listed in the baseline and may only leave it. Unknown,
+advisory, not analysed and over budget are printed by name and never fail.
 Exit codes: 0 pass, 1 a failing pattern, 2 the analyser is missing or failed its canary (it can never pass silently).
 """
 
@@ -96,7 +99,8 @@ JOBS = 1  # node processes; --sweep raises it with --jobs
 SWEEP_BUDGET_S = 3000
 SWEEP_MAX_OVER_BUDGET = 0.02  # a sweep that left more of the registry unread than this is not a pass
 CONFIRM_SLOW_S, CONFIRM_TIMEOUT_S = 0.5, 10
-FAIL_RANK = 3  # polynomial degree; exponential ranks above any degree
+# Polynomial degree that fails (2 = quadratic; 3 until the #3641 linear sweep); exponential ranks above any degree.
+FAIL_RANK = 2
 EXPONENTIAL = 1000
 STAND_IN = "NAME"  # what re.escape() of a run-time value reads as
 CANARY = ({"source": "^(a+)+$", "flags": ""}, {"source": "^abc$", "flags": ""})

@@ -2,7 +2,7 @@ name: ReDoS Recheck Sweep
 
 # #10127: small-audits.yml runs the static ReDoS analysis (recheck, pinned in ci/recheck/) only on the patterns a PR
 # changes, so a pattern nobody touches is never looked at again. This sweeps every existing pattern weekly and fails on
-# an exact exponential / polynomial (degree 3+) verdict that tests/redos_recheck_baseline.json does not list, or on a
+# an exact exponential / polynomial (degree 2+, quadratic; 3+ before #3641) verdict that tests/redos_recheck_baseline.json does not list, or on a
 # listed one that no longer fails (the baseline only shrinks). A failure opens a `ci-red-main` issue (main-watch.yml).
 # Read-only; no pull_request trigger (it reads no PR input and would hold a runner for the whole analysis).
 

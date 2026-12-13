@@ -129,7 +129,7 @@ _REXX_CMD_BEFORE = re.compile(
 _REXX_CMD_AFTER_KW = re.compile(r"(?i)\b(?:THEN|ELSE|OTHERWISE)[ \t]+(?:ADDRESS[ \t]+[A-Za-z_$#@][\w$#@]*[ \t]+)?$")
 _REXX_CONT_LINES = 20  # a TSO/E string continued by a trailing comma: lines it may span
 _CLIST_STR = re.compile(r"&(?:NR)?STR\(", re.IGNORECASE)
-_CLIST_VAR = re.compile(r"&+[A-Za-z@#$][A-Za-z0-9@#$_]*")
+_CLIST_VAR = re.compile(r"(?<!&)&+[A-Za-z@#$][A-Za-z0-9@#$_]*")
 _HLASM_ATTRS = frozenset("LTKNDISO")  # data attributes L' T' K' N' D' I' S' O' (HLASM Language Reference)
 
 
@@ -2166,7 +2166,7 @@ _YAML_PROGRAM_KEY_LINE = re.compile(r"^[ \t]*(?:-[ \t]+)*" + _YAML_PROGRAM_KEYS 
 _YAML_ENTRY_HEAD = re.compile(r"^[ \t]*-[ \t]+$")
 _YAML_BLOCK_HDR = re.compile(r"[|>](?:[1-9][-+]?|[-+][1-9]?)?[ \t]*(?:#[^\n]*)?\n")
 _YAML_PROP_BEFORE = re.compile(r"(?:^|[ \t\[{,:-])([!&][\w!:/.<>%-]*)$")  # a `!tag` / `&anchor` right before the node
-_DOCKER_RUN_PREFIX = re.compile(r"[ \t]*RUN(?:[ \t]+--\S+)*[ \t]*$", re.I)
+_DOCKER_RUN_PREFIX = re.compile(r"\A[ \t]*RUN(?:[ \t]+--\S+)*[ \t]*$", re.I)
 _DOCKER_SHELL = re.compile(r"[ \t]*SHELL[ \t]*\[[ \t]*\"(?:(?:[^\"]*[\\/])?(powershell|pwsh)(?:\.exe)?|[^\"]*)\"", re.I)
 
 

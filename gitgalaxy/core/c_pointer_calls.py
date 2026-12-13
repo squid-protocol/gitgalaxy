@@ -67,7 +67,7 @@ _NOT_CODE = re.compile(
 _BOUNDARY = re.compile(r"[;{}]")
 _AGGREGATE_OPEN = re.compile(r"\b(?:struct|union)(?:\s+" + _ID + r")?\s*$")
 # `T x`, `static const struct s *x`: type words, then the name that follows this prefix
-_TYPE_PREFIX = re.compile(r"\s*(?:for\s*\(\s*)?(?:" + _ID + r"(?![" + ID_CONTINUE + r"])[\s*]*)+")
+_TYPE_PREFIX = re.compile(r"\A\s*(?:for\s*\(\s*)?(?:" + _ID + r"(?![" + ID_CONTINUE + r"])[\s*]*)+")
 # the first declarator of a comma list: type words and a declarator. Each separator run begins with a character the
 # one before it cannot take, so there is one way to read it
 _FIRST_DECLARATOR = re.compile(r"^\s*(?:for\s*\(\s*)?" + _ID + r"[\s*]+(?:[(\[][(\[*]*\s*)?" + _ID)

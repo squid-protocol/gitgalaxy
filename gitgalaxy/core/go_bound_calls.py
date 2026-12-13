@@ -256,8 +256,9 @@ _LOGGER_DERIVE = dict.fromkeys(
     ),
     "logger",
 )
-_LOGGER_TYPES = re.compile(r"\w*(?:Logger|Entry|Event)")
-_LOGGER_NAME = re.compile(r"(?<![\w])(?:[A-Za-z_]\w*\.)*((?:[A-Za-z_]\w*)?[Ll]ogger\w*)(?=[ \t]*\.)")
+_LOGGER_TYPES = re.compile(r"\A\w*(?:Logger|Entry|Event)")
+# the name is the whole word holding `logger`: found by a lookahead, then read once (#3641)
+_LOGGER_NAME = re.compile(r"(?<![\w])(?:[A-Za-z_]\w*+\.)*((?=[Ll]ogger|[A-Za-z_]\w*?[Ll]ogger)\w++)(?=[ \t]*\.)")
 
 
 @dataclass(frozen=True)
@@ -456,7 +457,7 @@ _NEW = re.compile(r"new[ \t]*\([ \t]*\*?([A-Za-z_]\w*)\.([A-Z]\w*)[ \t]*\)")
 _QUAL = re.compile(r"[&*]?([A-Za-z_]\w*)\.([A-Za-z_]\w*)[ \t]*([({])")
 _QUAL_CALL = re.compile(r"(?<![\w.])([A-Za-z_]\w*)\.([A-Za-z_]\w*)[ \t]*\(")
 _FIELD_LINE = re.compile(r"(?m)^[ \t]+([A-Za-z_]\w*(?:[ \t]*,[ \t]*[A-Za-z_]\w*)*)[ \t]+([^\n/`]+)")
-_FIELD_TYPE = re.compile(r"\*?[ \t]*([A-Za-z_]\w*)\.([A-Z]\w*)")
+_FIELD_TYPE = re.compile(r"\A\*?[ \t]*([A-Za-z_]\w*)\.([A-Z]\w*)")
 _ITEM = re.compile(r"(?m)^(?:func|type|var|const|import)\b")
 _MAX_WALK = 4000
 
@@ -686,7 +687,7 @@ def _conversion_hits(safe: str) -> list[tuple[int, int]]:
     out = []
     for m in call.finditer(safe):
         line_start = safe.rfind("\n", 0, m.start()) + 1
-        if re.match(r"[ \t]*(?:func|type)\b", safe[line_start : m.start()]):  # a declaration, not a conversion
+        if re.match(r"\A[ \t]*+(?:func|type)\b", safe[line_start : m.start()]):  # a declaration, not a conversion
             continue
         out.append((m.start(), m.end()))
     return out

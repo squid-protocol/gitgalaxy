@@ -675,7 +675,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
             dots = match.group(relative_groups[0])
             names = next((match.group(i) for i in relative_groups[1:] if match.group(i)), "")
             for item in names.split(","):
-                name = re.split(r"\s+as\s+", item.strip())[0].strip()
+                name = re.split(r"(?<!\s)\s+as\s+", item.strip())[0].strip()
                 if name.isidentifier():
                     tokens.add(dots + name)
             continue
@@ -691,7 +691,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
                 items = _expand_import_selectors(extracted_path)
             else:
                 items = [
-                    re.split(r"\s+as\s+", item)[0].strip()
+                    re.split(r"(?<!\s)\s+as\s+", item)[0].strip()
                     for item in extracted_path.replace("{", "").replace("}", "").split(",")
                 ]
             if lang_def.get("import_strip_quotes"):
@@ -1140,7 +1140,12 @@ def _expand_import_selectors(text: str, depth: int = 0) -> list[str]:
         else:
             open_idx, close_ch = -1, ""
         if open_idx == -1 or depth > 8:
-            leaf = re.split(r"\s+as\s+|\s*=>\s*", part)[0].replace("{", "").replace("}", "").strip()
+            leaf = (
+                re.split(r"(?<!\s)(?:\s+as\s+|\s*=>\s*)|(?<=\s)=>\s*", part)[0]
+                .replace("{", "")
+                .replace("}", "")
+                .strip()
+            )
             if leaf:
                 out.append(leaf)
             continue
@@ -1741,7 +1746,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                             if extracted_group:
                                 # Split by comma and strip 'as' aliases to isolate the pure token
                                 for token in extracted_group.split(","):
-                                    clean_token = re.split(r"\s+as\s+", token)[0].strip()
+                                    clean_token = re.split(r"(?<!\s)\s+as\s+", token)[0].strip()
                                     if clean_token:
                                         named_tokens.add(clean_token)
                     except Exception:

@@ -268,7 +268,7 @@ OPTION_SINCE: dict[str, tuple[int, int]] = {"NUMCHECK": (6, 3), "INVDATA": (6, 4
 
 def version_tuple(version: Any) -> tuple[int, int] | None:
     """(major, minor) of a version text (`6.1`, `V6.3.0`, `4.2`); None when it names none."""
-    m = re.match(r"\s*[Vv]?(\d+)(?:\.(\d+))?", str(version or ""))
+    m = re.match(r"\A\s*+[Vv]?(\d+)(?:\.(\d+))?", str(version or ""))
     return (int(m.group(1)), int(m.group(2) or 0)) if m else None
 
 

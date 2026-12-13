@@ -283,7 +283,7 @@ class ManifestParser:
         with open_source(filepath) as f:
             content = f.read()
 
-        insecure_urls = re.findall(r'url\s*[=(]?\s*["\']?(http://[^"\'\s)]+)', content)
+        insecure_urls = re.findall(r'url\s*+(?:[=(]\s*+)?["\']?(http://[^"\'\s)]+)', content)
         for idx, url in enumerate(insecure_urls):
             self.logger.warning(f"🚨 Manifest Parser: INSECURE GRADLE REPOSITORY DETECTED -> {url}")
             key = f"INSECURE_REGISTRY_{filepath.name}" if idx == 0 else f"INSECURE_REGISTRY_{filepath.name}_{idx}"

@@ -283,7 +283,7 @@ _CALL_IDENTIFIER = re.compile(
 
 # #4304: any EXEC ... END-EXEC block (SQL, CICS, DLI, ...): a CALL inside one is not a COBOL CALL.
 # A block never runs across another EXEC, so a missing END-EXEC masks nothing beyond it.
-_EXEC_BLOCK = re.compile(r"(?<![\w-])EXEC\s+\w+(?:(?!(?<![\w-])EXEC\s)[\s\S])*?(?<![\w-])END-EXEC(?![\w-])", re.I)
+_EXEC_BLOCK = re.compile(r"(?<![\w-])EXEC\s+\w++(?:(?!(?<![\w-])EXEC\s)[\s\S])*?(?<![\w-])END-EXEC(?![\w-])", re.I)
 
 # An `EXEC CICS LINK`/`XCTL`/`LOAD` block, up to its END-EXEC (#6876: LOAD PROGRAM names a program the
 # task loads and never runs, an edge to it all the same; its LENGTH is the image's, not a COMMAREA's). The body bound is
@@ -449,7 +449,8 @@ _PIC_CLAUSE = re.compile(r"\bPIC(?:TURE)?[ \t\u3000]+(?:IS[ \t\u3000]+)?([^\s;]+
 # The keyword is delimited by COBOL name-character boundaries, not `\b`: `-` is a
 # name character, so `\bBINARY\b` otherwise matches inside `TWO-BYTES-BINARY`
 # (the name in a `REDEFINES TWO-BYTES-BINARY` clause) and mislabels a group item.
-_NATIONAL_PICTURE = re.compile(r"[NGB0/()0-9]*[NG][NGB0/()0-9]*")  # #3816: N / G with national editing only
+# #3816: N / G with national editing only (fullmatch: a lookahead finds the N / G, one possessive pass reads it; #3641)
+_NATIONAL_PICTURE = re.compile(r"\A(?=[B0/()0-9]*[NG])[NGB0/()0-9]*+")
 # #3816: USAGE NATIONAL, looked for only inside the entry's own text (see _cobol_records)
 _NATIONAL_USAGE = re.compile(
     r"(?<![A-Z"
@@ -1353,7 +1354,7 @@ _PLI_FRAGMENT = re.compile(r"\d{1,3}[ \t\r\n]+(?:[^\W\d]|[@#$(*])")
 # Fixed-format source carries a sequence number in columns 73-80 (navikt/DSF:
 # `00000110`). Blanked in place so offsets and line numbers are unchanged. A line
 # over 80 columns is free-format and left alone.
-_PLI_SEQ_FIELD = re.compile(r"[ \t\u3000]*[A-Z" + NATIONAL + r"]{0,4}[0-9]{2,8}[ \t\u3000]*", re.I)
+_PLI_SEQ_FIELD = re.compile(r"\A[ \t\u3000]*[A-Z" + NATIONAL + r"]{0,4}[0-9]{2,8}[ \t\u3000]*", re.I)
 # PRISM removes a comment but not the sequence number after it, so a line such as
 # `2 X CHAR(1), /* note */ 00000160` leaves the number at a column other than 73.
 # It then sits alone before a newline at the start of the next item or statement --
@@ -2405,7 +2406,7 @@ def _pli_calls(code_stream: str, values: dict[str, str]) -> list[dict[str, Any]]
 # A procedure statement: one or more `label:` prefixes, PROC / PROCEDURE, then its
 # parameter list (#3720). Labels are bounded names, so the repeat cannot backtrack.
 _PLI_PROC_STMT = re.compile(
-    r"((?:(?:[^\W\d]|[@#$])[\w@#$]*[ \t\r\n]*:[ \t\r\n]*)+)PROC(?:EDURE)?(?![\w@#$])[ \t\r\n]*", re.I
+    r"\A((?:(?:[^\W\d]|[@#$])[\w@#$]*[ \t\r\n]*:[ \t\r\n]*)+)PROC(?:EDURE)?(?![\w@#$])[ \t\r\n]*", re.I
 )
 
 

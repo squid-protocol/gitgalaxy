@@ -215,7 +215,7 @@ def join_wrapped(text: str) -> str:
 # of every source line is an ordinary sequence area, so it is no marker.)
 _ISPF_MARKERS = (
     ("menu bar", re.compile(r"^\s*File\s+Edit\s+Edit_Settings\s+Menu\b", re.I | re.M)),
-    ("EDIT title", re.compile(r"^\s*EDIT\s+\S+.*\bColumns\s+\d{5}\s+\d{5}\b", re.I | re.M)),
+    ("EDIT title", re.compile(r"^\s*EDIT\s+\S.*\bColumns\s+\d{5}\s+\d{5}\b", re.I | re.M)),
     ("command line", re.compile(r"^\s*Command\s*={2,}>.*\bScroll\s*={2,}>", re.I | re.M)),
     ("data banner", re.compile(r"^\s*\*{6}\s+\*{5,}\s+(?:Top|Bottom)\s+of\s+Data\b", re.I | re.M)),
     ("ruler", re.compile(r"^\s*(?:=COLS>|=BNDS>|=NOTE=|=TABS>)", re.M)),

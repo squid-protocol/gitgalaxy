@@ -286,7 +286,7 @@ class GuideStarLens:
                 # Scripts (Finding secondary logic)
                 scripts = data.get("scripts", {})
                 for name, cmd in scripts.items():
-                    files = re.findall(r"([a-zA-Z0-9_\-\./]+\.(?:js|ts|mjs|cjs))", cmd)
+                    files = re.findall(r"((?<![a-zA-Z0-9_\-\./])[a-zA-Z0-9_\-\./]+\.(?:js|ts|mjs|cjs))", cmd)
                     for file_path in files:
                         self._inject_intent_lock(
                             file_path, "javascript", 0.85, f"Manifest Script (package.json:scripts:{name})"

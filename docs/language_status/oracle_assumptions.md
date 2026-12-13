@@ -194,6 +194,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X78 | CICS | EXEC CICS DELAY INTERVAL / FOR with HOURS above 99, MINUTES, SECONDS or MILLISECS past the range that depends on whether another of them is given, or INTERVAL's mm / ss above 59, answers INVREQ with RESP2 4 (hours), 5 (minutes), 6 (seconds) or 22 (milliseconds); no child is dispatched and the clock does not move. Several out of range at once report the first of HOURS, MINUTES, SECONDS, MILLISECS (assumed: IBM does not order them). An INTERVAL hours part above 99 or a negative interval has no IBM range and keeps its earlier handling | ASSUMED | no (no burned program issues an out-of-range DELAY; both runtimes agree, test_cics_runtimes.py) |
 | X79 | CICS | a batch SDSF step that only opens / closes / enables / disables CICS files does nothing, RC 0 | ASSUMED | — |
 | X80 | CICS | EXEC CICS LINK COMMAREA(item) LENGTH(n) with n larger than the item: the stub's event carries n bytes (item plus whatever storage follows it); the comparison reads only the item's own bytes | ASSUMED | — |
+| X81 | CICS | HCP1BU01 COPYs LGCMAREA, which example-health-apis does not ship; health-hcprestw takes cics-genapp's member so the PUT path can run | ASSUMED | — |
 | L1 | LE | CEEDAYS: numeric date pictures (YYYY MM DD in any order, YYYY DDD) read as their span; date characters past the span ignored (documented), an all-blank picture tail ignored (assumed), the slack past a picture item blank (assumed, CRECUST), a non-blank tail refused; open conditions refused by name | MATCHED / ASSUMED / REFUSED | yes (CardDemo carddemo-dateutil; CBSA cbsa-crecust, cbsa-bnk1ccs, #4952, #5089) |
 | L2 | LE | CEE3ABD abend codes | MATCHED | yes |
 | L3 | LE | WORKING-STORAGE with no VALUE clause: GnuCOBOL's spaces vs LE's STORAGE option on z/OS | ASSUMED | yes (CardDemo READACCT OUTFILE, 2 bytes; CBSA CRDTAGY1-5 container-short, WS-CONT-IN past a short container) |
@@ -6572,6 +6573,18 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   cannot be laid out (a `COPY ... REPLACING` in the program, a non-01 item) gives no size, and its LINK is compared
   whole as before.
 
+### X81. A GenApp copybook stands in for the member the health estate does not publish (#9631)
+- **What.** HCP1BU01 (GenApp's `LGUCUS01` by PROGRAM-ID) declares its COMMAREA with `COPY LGCMAREA`. The health estate does
+  not publish that member. The case `health-hcprestw` names `cics-genapp/base/src` last in `copy_dirs`, so the estate's
+  own members win and only the missing one comes from GenApp (owner ruling, evidence policy section 11).
+- **Not proven.** That the health estate's own `LGCMAREA` has this layout. The program reads the header fields and the
+  customer number; a different layout could change which of them it sees.
+- **IBM (document).** Enterprise COBOL, COPY statement: the text comes from the library searched at compile time, so the
+  member is part of the program that was compiled, not of its source.
+- **Declared difference.** The engine's scan of the estate never saw the member, so the translator lays that record out
+  itself, with no engine layout to check it against. CICS LINKs the load module name, so the harness compiles a LINKed
+  program under the name the case gives it, whatever its PROGRAM-ID says.
+
 ## Language Environment
 
 ### L1. CEEDAYS — MATCHED where documented, a blank picture tail and the slack past an item ASSUMED, REFUSED otherwise
@@ -8391,4 +8404,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 154 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 155 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

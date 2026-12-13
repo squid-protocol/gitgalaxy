@@ -13155,6 +13155,10 @@ class StructuralExtractor:
             offset + 1,
             offset + code.count("\n") + 1,
             rules,
+            # A module has no parameter list, and a calls-only unit is in no function count. The generic args search
+            # ran the language's `args` rule over the blanked module text -- mostly runs of spaces, where JavaScript's
+            # rule backtracks for seconds per file (react: 13 s on a 156-line file, 60 s timeouts dropping files).
+            args_count_override=0,
         )
         # Calls only: no weight of its own, so no file's magnitude or impact
         # moves, and mass/report consumers skip it (`calls_only`).
@@ -16023,7 +16027,9 @@ class StructuralExtractor:
         # header, so the arity derivation below stays valid (the filtered hit count is one per list, not an arity).
         if scoped_args_filter and scoped_args_filter != "outside_literals":
             args_count = hit_vector.get("args", 0)
-        elif args_pattern and hasattr(args_pattern, "search"):
+        # The override (#1918, below) replaces whatever this derives, so with one the search is skipped outright: it
+        # only computes args_count, and on the blanked module text it could run for seconds (JavaScript's `args`).
+        elif args_count_override is None and args_pattern and hasattr(args_pattern, "search"):
             try:
                 arg_match = args_pattern.search(args_search_text if args_search_text is not None else block)
                 if arg_match:

@@ -239,6 +239,7 @@ ALLOWLIST = {
     "galaxyscope": "top-level section name in a user's .galaxyscope.yml project config file",
     "GITGALAXY_LICENSE_KEY": "environment variable (os.environ.get), not a repo-produced dict",
     "GITGALAXY_DISABLE_GIT_HISTORY": "environment variable (os.environ.get), not a repo-produced dict (#2976)",
+    "GITGALAXY_FILE_COST_OUT": "environment variable (os.environ.get) set by tests/tools/scan_cost_gate.py, not a repo-produced dict (#11022)",
     "GITGALAXY_ASSESS_OFFLINE": "environment variable (os.environ.get) set by the assess subprocess env in tools/readiness/offline.py, not a repo-produced dict (#5235)",
     "GITGALAXY_DET_PROTO": "environment variable (os.environ.get): the det translator's opt-in prototype stages (det/program.proto), set by the person running det_port.py / java_spot.py, not a repo-produced dict (#10822)",
     "GALAXYSCOPE_MAX_WORKERS": "environment variable (os.environ.get), not a repo-produced dict (#2988)",

@@ -1,5 +1,5 @@
 {
- "commit": "1db1644d7",
+ "commit": "75364f5b2",
  "components": {
   "capabilities": {
    "groups": [
@@ -664,12 +664,12 @@
      "equivalent": 2184,
      "l5": 6,
      "measured": 25,
-     "mutants": 28998,
+     "mutants": 28642,
      "programs": 44,
      "raw_pct": 52.8,
      "ready": 0,
-     "sampled": 11799,
-     "sampled_pct": 40.7,
+     "sampled": 11634,
+     "sampled_pct": 40.6,
      "survived": 5295,
      "unreachable": 210
     },
@@ -698,12 +698,12 @@
      "equivalent": 2837,
      "l5": 4,
      "measured": 23,
-     "mutants": 47268,
+     "mutants": 46832,
      "programs": 31,
      "raw_pct": 42.8,
      "ready": 0,
-     "sampled": 8595,
-     "sampled_pct": 18.2,
+     "sampled": 8313,
+     "sampled_pct": 17.8,
      "survived": 4610,
      "unreachable": 827
     },
@@ -715,11 +715,11 @@
      "equivalent": 1014,
      "l5": 0,
      "measured": 11,
-     "mutants": 9813,
+     "mutants": 9285,
      "programs": 31,
      "raw_pct": 26.9,
      "ready": 0,
-     "sampled": 9813,
+     "sampled": 9285,
      "sampled_pct": 100.0,
      "survived": 6704,
      "unreachable": 0
@@ -766,11 +766,11 @@
      "equivalent": 856,
      "l5": 1,
      "measured": 4,
-     "mutants": 2305,
+     "mutants": 2202,
      "programs": 7,
      "raw_pct": 51.9,
      "ready": 0,
-     "sampled": 2304,
+     "sampled": 2201,
      "sampled_pct": 100.0,
      "survived": 1022,
      "unreachable": 328
@@ -782,17 +782,17 @@
      "closed": 2,
      "closed_caught": 180,
      "closed_survived": 181,
-     "equivalent": 4027,
+     "equivalent": 4017,
      "l5": 2,
      "measured": 69,
-     "mutants": 33193,
+     "mutants": 32796,
      "programs": 139,
      "raw_pct": 31.1,
      "ready": 0,
-     "sampled": 20205,
-     "sampled_pct": 60.9,
+     "sampled": 19866,
+     "sampled_pct": 60.6,
      "survived": 13551,
-     "unreachable": 326
+     "unreachable": 322
     }
    },
    "total": {
@@ -803,12 +803,12 @@
     "equivalent": 7684,
     "l5": 18,
     "measured": 75,
-    "mutants": 93565,
+    "mutants": 92142,
     "programs": 158,
     "raw_pct": 46.3,
     "ready": 0,
-    "sampled": 37692,
-    "sampled_pct": 40.3,
+    "sampled": 36614,
+    "sampled_pct": 39.7,
     "survived": 19188,
     "unreachable": 1434
    }
@@ -1126,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-12T22:31:16Z",
+  "as_of": "2026-12-13T00:19:26Z",
   "core": {
    "closed": 282,
    "open": 11,

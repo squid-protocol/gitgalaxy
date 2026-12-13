@@ -141,6 +141,64 @@
       "aid": "DFHENTER",
       "commarea_hex": "314142434445464748494A4B4C4D4E4F4142434445464748494A4B4C4D4E4F4142434445464748494A4B4C4D4E4F4142434445464748494A4B4C4D4E4F4142434445464748494A4B4C4D4E4F4142434445464748494A4B4C4D4E4F4142434445464748494A4B4C4D4E4F4142434445464748494A4B4C4D4E",
       "why": "a 120-byte caller area, far longer than the layout: byte 0 still becomes stage 2 on the RETURN (#9116)"
+    },
+    {
+      "name": "plain-stage-1",
+      "aid": "DFHENTER",
+      "commarea": {
+        "CA-STAGE": "1",
+        "CA-TEXT": "MENU-A1"
+      },
+      "plain_entry": true,
+      "why": "#9630: entered by handleTransaction(transid, request), the overload with no bytes; stage 1 (kills the program-name literal of that overload)"
+    },
+    {
+      "name": "plain-stage-2",
+      "aid": "DFHENTER",
+      "commarea": {
+        "CA-STAGE": "2",
+        "CA-TEXT": "MENU-A1"
+      },
+      "plain_entry": true,
+      "why": "#9630: the overload with no bytes, stage 2"
+    },
+    {
+      "name": "plain-wq-fault",
+      "aid": "DFHENTER",
+      "commarea": {
+        "CA-STAGE": "1",
+        "CA-TEXT": "MENU-A1"
+      },
+      "plain_entry": true,
+      "faults": [
+        {
+          "cmd": "WRITEQ-TS",
+          "queue": "PCLOG",
+          "nth": 1,
+          "resp": "INVREQ"
+        }
+      ],
+      "why": "#9630: the overload with no bytes, a failed first WRITEQ TS"
+    },
+    {
+      "name": "no-terminal-stage-1",
+      "aid": "DFHENTER",
+      "commarea": {
+        "CA-STAGE": "1",
+        "CA-TEXT": "NOTERM"
+      },
+      "termid": "",
+      "why": "#9630: PC52 as a task with no terminal: no TERMID to move to EIBTRMID"
+    },
+    {
+      "name": "no-terminal-stage-2",
+      "aid": "DFHENTER",
+      "commarea": {
+        "CA-STAGE": "2",
+        "CA-TEXT": "NOTERM"
+      },
+      "termid": "",
+      "why": "#9630: the same, stage 2"
     }
   ],
   "termid": "T001"

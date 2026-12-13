@@ -281,6 +281,11 @@ def _js_self_close(text: str, i: int) -> bool:
     return text.startswith("/>", i) and text[max(0, i - 80) : i].rstrip().endswith(("}", '"', "'"))
 
 
+# The chars a branch of the JS walks below starts at (`//`, `/*` and a regex all start at `/`); every other char is copied.
+_JS_SPECIAL = re.compile(r"[/'\"`]")
+_JS_JSX_SPECIAL = re.compile(r"[/'\"`<]")
+
+
 def expose_js_holes(text: str, components: frozenset[str] = frozenset()) -> str:
     """`text` with every tagged template replaced by the call it makes, and every other template literal holding a
     `${` hole by `""` plus its hole expressions. #10124: and every JSX tag naming one of `components`
@@ -323,8 +328,11 @@ def expose_js_holes(text: str, components: frozenset[str] = frozenset()) -> str:
             i = tag_end
             continue
         else:
-            out.append(ch)
-            i += 1
+            # a run of chars no branch above starts at is copied as one piece (it was one char per turn)
+            plain = (_JS_JSX_SPECIAL if components else _JS_SPECIAL).search(text, i + 1)
+            end = n if plain is None else plain.start()
+            out.append(text[i:end])
+            i = end
             continue
         out.append(text[i:end])
         i = end
@@ -572,8 +580,11 @@ def _js_code_only(text: str) -> str:
             i, newlines, _ = _js_template(text, i, [])
             out.append('""' + "\n" * newlines)
         else:
-            out.append(ch)
-            i += 1
+            # a run of chars no branch above starts at is copied as one piece (it was one char per turn)
+            plain = _JS_SPECIAL.search(text, i + 1)
+            end = n if plain is None else plain.start()
+            out.append(text[i:end])
+            i = end
     return "".join(out)
 
 

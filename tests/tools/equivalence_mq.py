@@ -114,6 +114,12 @@ def _data(msg: dict[str, Any], enc: str) -> bytes:
 def cfg(st: dict[str, Any], enc: str) -> str:
     """mq.cfg, as both models read it."""
     lines = [f"QMGR {st['qmgr']} {st.get('ccsid', 37)}"]
+    mode = st.get("mode")
+    if mode is not None:
+        if mode not in ("cics", "batch"):
+            raise ValueError(f"{mode!r}: mq mode must be 'cics' or 'batch'")
+        if mode == "batch":
+            lines.append("MODE BATCH")
     n = 0
     for name, q in st["queues"].items():
         if not re.fullmatch(r"[A-Za-z0-9._/%]{1,48}", name):

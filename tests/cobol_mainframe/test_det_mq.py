@@ -92,8 +92,11 @@ def q(name: str, *msgs: str, priority: int = 0, persistence: int = 0, **_) -> tu
                   "messages": [{"data": m, "format": "MQSTR"} for m in msgs]}  # fmt: skip
 
 
-def state(*queues: tuple[str, dict]) -> dict:
-    return {**QM, "queues": dict(queues)}
+def state(*queues: tuple[str, dict], mode: str | None = None) -> dict:
+    out: dict = {**QM, "queues": dict(queues)}
+    if mode is not None:
+        out["mode"] = mode
+    return out
 
 
 # Steps: OPEN od options | CLOSE hobj options | GET hobj md gmo buflen | PUT hobj md pmo data | PUT1 od md pmo data |
@@ -360,6 +363,112 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
         state(q("A")),
         [(("DISC",), "0/0"), (OPEN("A", OUTPUT), "0/0")],
     ),
+    (
+        "cics-cmit-back-env-error",  # W11: under CICS, MQCMIT and MQBACK fail with MQRC_ENVIRONMENT_ERROR (2012)
+        state(q("A", "x")),
+        [
+            (OPEN("A", INPUT_SHARED | OUTPUT), "0/0"),
+            (GET(1, G_SYNC), "0/0"),
+            (PUT(1, "y", P_SYNC), "0/0"),
+            (("CMIT",), "2/2012"),
+            (("BACK",), "2/2012"),
+            (GET(1, G_NOSYNC), "2/2033"),  # pending put still invisible; pending get not backed out
+            (UOW(1), None),  # CICS rollback still restores x and drops y
+            (("END",), None),
+        ],
+    ),
+    (
+        "batch-conn-and-hconn",  # W11: batch requires MQCONN, checks QMgrName, closes handles & invalidates Hconn on MQDISC
+        state(q("A", "x"), mode="batch"),
+        [
+            (OPEN("A", INPUT_SHARED), "2/2018"),  # Hconn 0 not valid before MQCONN
+            (PUT1("A", "z", P_NOSYNC), "2/2018"),
+            (("DISC",), "2/2018"),
+            (("CMIT",), "2/2018"),
+            (("BACK",), "2/2018"),
+            (("CONN", "OTHER"), "2/2058"),  # MQRC_Q_MGR_NAME_ERROR, Hconn -> -1
+            (("CONN", "-"), "0/0"),  # blank QMgrName = default, Hconn -> 1
+            (("CONN", "CSQ1"), "1/2002"),  # repeat while connected: MQRC_ALREADY_CONNECTED, same handle
+            (OPEN("A", INPUT_SHARED), "0/0"),
+            (("HCONN", "99"), None),
+            (GET(1, G_NOSYNC), "2/2018"),
+            (("HCONN", "1"), None),
+            (("DISC",), "0/0"),  # closes hobj 1, commits UOW, Hconn -> -1
+            (("HCONN", "1"), None),
+            (GET(1, G_NOSYNC), "2/2018"),  # stale handle after MQDISC
+            (("DISC",), "2/2018"),
+            (("CONN", "CSQ1"), "0/0"),  # reconnect: new handle 2
+            (GET(1, G_NOSYNC), "2/2019"),  # hobj 1 was closed by MQDISC (MQRC_HOBJ_ERROR)
+            (("END",), None),
+        ],
+    ),
+    (
+        "batch-cmit-and-back",  # W11: MQCMIT commits local UOW, MQBACK reinstates gets (BackoutCount+1) and drops puts
+        state(q("IN", "r1", "r2"), q("OUT"), mode="batch"),
+        [
+            (("CONN", "CSQ1"), "0/0"),
+            (("CMIT",), "0/0"),  # no open UOW: harmless no-op
+            (("BACK",), "0/0"),  # no open UOW: harmless no-op
+            (OPEN("IN", INPUT_SHARED), "0/0"),
+            (OPEN("OUT", OUTPUT | INPUT_SHARED), "0/0"),
+            (GET(1, G_SYNC), "0/0"),
+            (PUT(2, "reply1", P_SYNC), "0/0"),
+            (GET(2, G_NOSYNC), "2/2033"),  # uncommitted put invisible
+            (("CMIT",), "0/0"),
+            (GET(2, G_NOSYNC), "0/0"),  # committed put available (PutApplType MQAT_MVS = 2)
+            (GET(1, G_SYNC), "0/0"),
+            (PUT(2, "reply2", P_SYNC), "0/0"),
+            (("BACK",), "0/0"),  # r2 back with BackoutCount 1, reply2 dropped
+            (GET(1, G_SYNC), "0/0"),
+            (PUT(2, "reply3", P_SYNC), "0/0"),
+            (("CMIT",), "0/0"),
+            (("DISC",), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "batch-disc-commits-and-closes",  # W11: MQDISC commits open UOW (usage 2a) and closes open handles (usage 1)
+        state(q("IN", "r1"), q("OUT"), mode="batch"),
+        [
+            (("CONN", "CSQ1"), "0/0"),
+            (OPEN("IN", INPUT_SHARED), "0/0"),
+            (OPEN("OUT", OUTPUT), "0/0"),
+            (GET(1, G_SYNC), "0/0"),
+            (PUT(2, "committed-by-disc", P_SYNC), "0/0"),
+            (("DISC",), "0/0"),
+            (("CONN", "CSQ1"), "0/0"),
+            (CLOSE(1), "2/2019"),  # already closed by MQDISC
+            (CLOSE(2), "2/2019"),
+            (OPEN("OUT", INPUT_SHARED), "0/0"),
+            (GET(3, G_NOSYNC), "0/0"),  # message committed by MQDISC is visible
+            (("END",), None),
+        ],
+    ),
+    (
+        "batch-normal-end-commits",  # W11: normal end without MQDISC commits open UOW (usage 2b)
+        state(q("IN", "r1"), q("OUT"), mode="batch"),
+        [
+            (("CONN", "CSQ1"), "0/0"),
+            (OPEN("IN", INPUT_SHARED), "0/0"),
+            (OPEN("OUT", OUTPUT), "0/0"),
+            (GET(1, G_SYNC), "0/0"),
+            (PUT(2, "committed-by-end", P_SYNC), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "batch-abend-backs-out",  # W11: abnormal end without MQDISC backs out open UOW (usage 2c)
+        state(q("IN", "r1"), q("OUT"), mode="batch"),
+        [
+            (("CONN", "CSQ1"), "0/0"),
+            (OPEN("IN", INPUT_SHARED), "0/0"),
+            (OPEN("OUT", OUTPUT), "0/0"),
+            (GET(1, G_SYNC), "0/0"),
+            (PUT(2, "dropped-by-abend", P_SYNC), "0/0"),
+            (UOW(1), None),
+            (("END",), None),
+        ],
+    ),
 ]
 
 C_DRIVER = r"""
@@ -376,6 +485,8 @@ int MQPUT1(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsig
            unsigned char*);
 int MQCONN(unsigned char*, unsigned char*, unsigned char*, unsigned char*);
 int MQDISC(unsigned char*, unsigned char*, unsigned char*);
+int MQCMIT(unsigned char*, unsigned char*, unsigned char*);
+int MQBACK(unsigned char*, unsigned char*, unsigned char*);
 void ggmq_uow_end(int);
 static void hx(const unsigned char *p, int n) { for (int i = 0; i < n; i++) printf("%02X", p[i]); }
 void ggcics_event(const char *line, const char *data, int len) {
@@ -401,11 +512,14 @@ int main(void) {
         l(cc, -9); l(rc, -9);
         if (!strcmp(verb, "HCONN")) { l(hconn, atoi(a)); continue; }
         if (!strcmp(verb, "CONN")) {
-            char qm[49]; memset(qm, ' ', 48); memcpy(qm, a, strlen(a) < 48 ? strlen(a) : 48);
+            char qm[49]; memset(qm, ' ', 48);
+            if (strcmp(a, "-") != 0) memcpy(qm, a, strlen(a) < 48 ? strlen(a) : 48);
             MQCONN((unsigned char *)qm, hconn, cc, rc);
             printf("CONN %d/%d hconn=%d\n", g(cc), g(rc), g(hconn)); continue;
         }
         if (!strcmp(verb, "DISC")) { MQDISC(hconn, cc, rc); printf("DISC %d/%d hconn=%d\n", g(cc), g(rc), g(hconn)); continue; }
+        if (!strcmp(verb, "CMIT")) { MQCMIT(hconn, cc, rc); printf("CMIT %d/%d\n", g(cc), g(rc)); continue; }
+        if (!strcmp(verb, "BACK")) { MQBACK(hconn, cc, rc); printf("BACK %d/%d\n", g(cc), g(rc)); continue; }
         if (!strcmp(verb, "UOW")) { ggmq_uow_end(atoi(a)); printf("UOW\n"); continue; }
         if (!strcmp(verb, "END")) { exit(0); }
         if (!strcmp(verb, "OPEN")) {
@@ -472,12 +586,26 @@ public class Probe {
                 switch (t[0]) {
                     case "HCONN" -> hconn = l(Integer.parseInt(t[1]));
                     case "CONN" -> {
-                        qm.mqconn(r(t[1].getBytes()), r(hconn), r(cc), r(rc));
+                        byte[] qmName = new byte[48];
+                        java.util.Arrays.fill(qmName, (byte) ' ');
+                        if (!t[1].equals("-")) {
+                            byte[] raw = t[1].getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+                            System.arraycopy(raw, 0, qmName, 0, Math.min(raw.length, 48));
+                        }
+                        qm.mqconn(r(qmName), r(hconn), r(cc), r(rc));
                         System.out.println("CONN " + g(cc) + "/" + g(rc) + " hconn=" + g(hconn));
                     }
                     case "DISC" -> {
                         qm.mqdisc(r(hconn), r(cc), r(rc));
                         System.out.println("DISC " + g(cc) + "/" + g(rc) + " hconn=" + g(hconn));
+                    }
+                    case "CMIT" -> {
+                        qm.mqcmit(r(hconn), r(cc), r(rc));
+                        System.out.println("CMIT " + g(cc) + "/" + g(rc));
+                    }
+                    case "BACK" -> {
+                        qm.mqback(r(hconn), r(cc), r(rc));
+                        System.out.println("BACK " + g(cc) + "/" + g(rc));
                     }
                     case "UOW" -> { qm.uowEnd(t[1].equals("1")); System.out.println("UOW"); }
                     case "END" -> {
@@ -603,6 +731,38 @@ def test_the_unit_of_work_moves_messages_as_ibm_says(c_driver, tmp_path):
     left = "\n".join(x for x in out if x.startswith(("Q ", "M ")))
     assert "Q IN\nQ OUT\nM " in left and left.count("\nM ") == 1  # IN empty; OUT: reply3 only (reply1 was got)
     assert "7265706C7933" in left  # 'reply3'
+
+
+def test_batch_uow_and_disc_semantics(c_driver, tmp_path):
+    """W11: batch MQCMIT / MQBACK / MQDISC / normal-end / abend semantics, including PutApplType MQAT_MVS (2) and
+    BackoutCount increment after MQBACK."""
+    name, st, steps = next(s for s in SCRIPTS if s[0] == "batch-cmit-and-back")
+    out = _run_c(c_driver, name, st, steps, tmp_path)
+    gets = [x for x in out if x.startswith("GET 0/0")]
+    md_reply1 = bytes.fromhex(gets[1].split(" md=")[1].split()[0])
+    assert md_reply1[272:276] == _l(2)  # PutApplType MQAT_MVS
+    md_r2_again = bytes.fromhex(gets[-1].split(" md=")[1].split()[0])
+    assert md_r2_again[96:100] == _l(1)  # BackoutCount incremented by MQBACK
+    assert b"r2" in bytes.fromhex(gets[-1].split(" buf=")[1].split()[0])
+    left = "\n".join(x for x in out if x.startswith(("Q ", "M ")))
+    assert "Q IN\nQ OUT\nM " in left and left.count("\nM ") == 1
+    assert "7265706C7933" in left  # reply3 committed
+
+    name, st, steps = next(s for s in SCRIPTS if s[0] == "batch-normal-end-commits")
+    out = _run_c(c_driver, name, st, steps, tmp_path)
+    left = "\n".join(x for x in out if x.startswith(("Q ", "M ")))
+    assert "Q IN\nQ OUT\nM " in left and b"committed-by-end".hex().upper() in left
+
+    name, st, steps = next(s for s in SCRIPTS if s[0] == "batch-abend-backs-out")
+    out = _run_c(c_driver, name, st, steps, tmp_path)
+    stored = [x for x in out if x.startswith("M ")]
+    assert len(stored) == 1  # r1 restored on IN; dropped-by-abend gone from OUT
+    assert bytes.fromhex(stored[0].split()[1])[96:100] == _l(1)  # BackoutCount = 1
+
+
+def test_cfg_rejects_unknown_mode():
+    with pytest.raises(ValueError, match="mq mode"):
+        EQ.cfg({**QM, "mode": "ims", "queues": {}}, "latin-1")
 
 
 def test_a_generated_msgid_and_the_default_context(c_driver, tmp_path):
@@ -877,6 +1037,17 @@ def test_the_translator_still_refuses_the_modelled_connection_calls_w10():
     for prog, args in (("MQCONN", ("QM", "HC", "CC", "RC")), ("MQDISC", ("HC", "CC", "RC"))):
         with pytest.raises(G.Untranslatable, match="batch MQ"):
             mq.call(g, prog, _args(*args), "")
+
+
+def test_the_translator_still_refuses_mqcmit_and_mqback_w11():
+    """W11: the oracle and the runtime model batch MQCMIT / MQBACK; the translator refuses them by name, so no port
+    reaches the model until a burned program needs it (none does: test_no_burned_program_names_an_mq_unit_of_work_call)."""
+    from gitgalaxy.tools.cobol_to_java.det import mq
+
+    g, G = _gen(True)
+    for prog in ("MQCMIT", "MQBACK"):
+        with pytest.raises(G.Untranslatable, match="unit of work of MQ's own"):
+            mq.call(g, prog, _args("HC", "CC", "RC"), "")
 
 
 def test_by_content_and_batch_mq_are_named_holes():

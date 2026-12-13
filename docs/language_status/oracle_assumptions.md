@@ -231,6 +231,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W8 | MQ | DEFAULT_CONTEXT: PutApplType MQAT_CICS, PutDate / PutTime the case clock as GMT, UserIdentifier / AccountingToken / PutApplName placeholders; NO_CONTEXT blank | ASSUMED | yes (carddemo-codate01, #4892) |
 | W9 | MQ | estate-crucible MQSA / MQBR carry stand-in MQ copybooks (MQSMD, MQSOD, MQSGMO, MQSPMO, MQSCNO, MQSSD and the rest) written from public IBM MQ 9.3 / 9.4 documentation, with the planted MQI calls beyond OPEN / GET / PUT1 / CLOSE; MQBEGIN and MQSTAT are not planted (no z/OS statement); none of it is translator support | ASSUMED | no (level estate only: no engine or translator path reads these copybooks as MQ support; W1 / W6 stand for the translator) |
 | W10 | MQ | oracle (ggmq.c) and runtime (QueueManager.java) accept MQCONN and MQDISC as IBM documents them for a CICS application: MQCONN answers MQHC_DEF_HCONN, a repeat is MQCC_WARNING / MQRC_ALREADY_CONNECTED, MQDISC changes nothing; an Hconn other than 0 is MQRC_HCONN_ERROR on every call; the translator still refuses both calls | ASSUMED | no (the models only: det/mq.py still refuses MQCONN and MQDISC by name, W6) |
+| W11 | MQ | under MODE BATCH in mq.cfg, oracle (ggmq.c) and runtime (QueueManager.java) model batch MQCONN (QMgrName check, handles 1, 2, ...), MQDISC (closes handles, commits open UOW, invalidates Hconn), MQCMIT / MQBACK (local UOW commit / backout; 2/2012 under CICS), normal-end commit and abnormal-end backout; the translator still refuses batch MQ and MQCMIT / MQBACK | ASSUMED | no (the models only: det/mq.py still refuses batch MQ, MQCONN, MQDISC, MQCMIT and MQBACK by name, W6) |
 | J1 | Java | VSAM files on H2, not the target database | ASSUMED | — |
 | M1 | method | The scenarios are ours, not production traffic | — | — |
 | M2 | method | SQL faults: injected on both sides at a statement (#4173), the SQLCA as the stub sets it | MATCHED (ASSUMED SQLCA) | yes (17 Db2 cases) |
@@ -8159,7 +8160,8 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   models commit at the task's normal end before the queues it leaves are compared (the `MQ-QUEUES` event).
 - **Assumed.** That the task's normal end is a commit for every program, as CICS documents for a task ending with
   RETURN; a SYNCPOINT ROLLBACK after a SYNCPOINT stays refused by CicsTask as before.
-- **Not modelled (refused).** MQCMIT, MQBACK, MQBEGIN (an MQ unit of work of its own; no burned source names one, pinned by
+- **Not modelled (refused).** MQCMIT, MQBACK, MQBEGIN (an MQ unit of work of its own; the models support batch MQCMIT /
+  MQBACK under `MODE BATCH`, W11, while the translator still refuses them by name: no burned source names one, pinned by
   `test_no_burned_program_names_an_mq_unit_of_work_call`, #5259, so there is nothing burned to prove), MQGMO_SYNCPOINT_IF_PERSISTENT,
   MQGMO_MARK_SKIP_BACKOUT, backout thresholds and requeueing.
 
@@ -8193,8 +8195,9 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   REFERENCE, each MQLONG a fullword BINARY item (`gitgalaxy/standards/mq.py`, `det/mq.py`). Under CICS no MQCONN is
   needed and Hconn is MQHC_DEF_HCONN (0); any other Hconn is MQRC_HCONN_ERROR in the models (W10). The translator still never
   emits an Hconn other than the default.
-- **Refused by name.** A CALL of MQCONN, MQCONNX, MQDISC (the models take MQCONN / MQDISC for a CICS task, W10, but the translator does not emit
-  them yet; MQCONNX and batch MQ stay a connection of their own), MQBEGIN / MQCMIT /
+- **Refused by name.** A CALL of MQCONN, MQCONNX, MQDISC (the models take MQCONN / MQDISC for CICS, W10, and batch MQ
+  connection + MQCMIT / MQBACK under `MODE BATCH`, W11, but the translator does not emit them yet; MQCONNX stays
+  unbuilt), MQBEGIN / MQCMIT /
   MQBACK, MQINQ / MQSET, MQSUB / MQSUBRQ, MQCB / MQCTL, MQSTAT and the message-handle calls is a translation hole
   naming why; an MQI call from a batch program is a hole; a COMP-5 or halfword MQLONG is a hole (a native binary item
   is little-endian on the oracle). Every option bit outside the modelled set, Report options, and MQCLOSE options other
@@ -8302,6 +8305,47 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   CICS; that "any Hconn other than the default" reaches MQRC_HCONN_ERROR rather than an abend under CICS. No z/OS run backs
   either. Oracle-unbacked.
 
+### W11. Batch MQ connection and unit of work in the models — MQCONN / MQDISC / MQCMIT / MQBACK (#4514, slice 3)
+- **What is modelled.** Both twins (`tests/equivalence/mq/ggmq.c`, `det/cobolrt/mq/QueueManager.java`), byte-for-byte equal
+  in `test_det_mq.py`, when `mq.cfg` states `MODE BATCH` (default remains CICS, W10):
+  - **Batch MQCONN (QMgrName, Hconn, CompCode, Reason).** Blank `QMgrName` or the case's queue manager name connects and
+    returns a deterministic handle `1, 2, 3 ...` (extends W4) with `0/0`. Any other `QMgrName` returns `2/2058`
+    (`MQRC_Q_MGR_NAME_ERROR`) and sets `Hconn` to `-1` (`MQHC_UNUSABLE_HCONN`). A repeat `MQCONN` while connected returns
+    `1/2002` (`MQCC_WARNING` / `MQRC_ALREADY_CONNECTED`) with the same live handle.
+  - **Batch Hconn validity.** Before `MQCONN`, or after `MQDISC`, or with any handle other than the live connection
+    handle (including `MQHC_DEF_HCONN` `0` and `MQHC_UNUSABLE_HCONN` `-1`), `MQOPEN`, `MQCLOSE`, `MQGET`, `MQPUT`,
+    `MQPUT1`, `MQDISC`, `MQCMIT` and `MQBACK` return `2/2018` (`MQRC_HCONN_ERROR`), no state changed.
+  - **Batch MQDISC (Hconn, CompCode, Reason).** Closes all open object handles with `MQCO_NONE` (usage 1), commits any
+    open local unit of work (usage 2a), invalidates the connection so subsequent calls with the old handle fail with
+    `2/2018`, and sets the caller's `Hconn` to `-1` (`MQHC_UNUSABLE_HCONN`). A subsequent `MQCONN` returns the next
+    handle number so stale handles never collide.
+  - **MQCMIT / MQBACK (Hconn, CompCode, Reason).** Under batch, `MQCMIT` commits the local unit of work (`PUT_PENDING`
+    becomes `AVAIL`, `GET_PENDING` becomes `GONE`; `0/0` no-op if no UOW is open) and `MQBACK` backs it out
+    (`PUT_PENDING` becomes `GONE`, `GET_PENDING` becomes `AVAIL` with `BackoutCount` incremented; `0/0` no-op if no UOW
+    is open). Under CICS, both return `2/2012` (`MQRC_ENVIRONMENT_ERROR`).
+  - **Normal and abnormal end without MQDISC.** Normal end (`dump()` / `end()`) commits any open local unit of work
+    (usage 2b). Abnormal end (`ggmq_uow_end(1)` / `uowEnd(true)`) backs out any open local unit of work (usage 2c).
+  - **Default put context.** `PutApplType` is `MQAT_MVS` (`2`) under batch (`MQAT_CICS` `1` under CICS).
+- **IBM's text (MQ 9.4 *Developing applications reference*: MQCONN, MQDISC usage notes 1 and 2a–2c, MQCMIT, MQBACK;
+  https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqconn-connect-queue-manager,
+  https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqdisc-disconnect-queue-manager,
+  https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqcmit-commit-changes,
+  https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqback-back-out-changes).**
+  On z/OS batch, `MQCONN` connects to a local queue manager (blank = default, unknown = `MQRC_Q_MGR_NAME_ERROR` 2058,
+  repeat = `MQCC_WARNING` / `MQRC_ALREADY_CONNECTED` 2002); `MQDISC` closes open objects with `MQCO_NONE` (usage 1) and
+  commits an open local unit of work (usage 2a); normal termination without `MQDISC` commits (usage 2b) and abnormal
+  termination backs out (usage 2c); `MQCMIT` / `MQBACK` manage local units of work in z/OS batch (and return `0/0` when
+  no unit of work is active) and fail with `MQRC_ENVIRONMENT_ERROR` (2012) under CICS.
+- **Not modelled (still refused or open).** `MQBEGIN` (no z/OS statement in IBM MQ 9.4), `MQCONNX` and `MQCNO` (slice 4),
+  RRS-coordinated global units of work (`CSQBRSTB` / `SRRCMIT`), mixed/pending commit outcomes (`MQRC_BACKED_OUT` 2003,
+  `MQRC_OUTCOME_PENDING` 2124), and `BackoutCount` capping at 255 (open in W5). The translator (`det/mq.py`) still
+  refuses batch MQI calls, `MQCONN`, `MQDISC`, `MQCMIT` and `MQBACK` by name (`UNMODELLED`, W6): no burned program calls
+  them (`test_no_burned_program_is_batch_mq`, `test_no_burned_program_names_an_mq_unit_of_work_call`).
+- **What we assume (declared difference).** Handle values (`1, 2, 3 ...`, extends W4); setting `Hconn` to
+  `MQHC_UNUSABLE_HCONN` (`-1`) on `MQDISC` (IBM documents the output value on z/OS as undefined); single local queue
+  manager and single connection per batch task; under CICS, `MQCMIT` / `MQBACK` answer `2/2012` without checking
+  `Hconn` first (matching the CICS-MQ adapter stub). No z/OS run backs these. Oracle-unbacked.
+
 ## The Java side
 
 ### J1. Files on H2 — ASSUMED
@@ -8404,4 +8448,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 155 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 156 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

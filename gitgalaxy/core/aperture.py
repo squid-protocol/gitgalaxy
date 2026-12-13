@@ -745,9 +745,9 @@ class ApertureFilter:
 
         relative_path = self._relative_posix(path_obj, normalized_path)
 
-        # one stat: a missing file (exists() False) and a failed stat both measured 0
+        # one stat (was exists() + stat()): a missing file and a failed stat both measure 0
         try:
-            size_bytes = os.stat(path_obj).st_size
+            size_bytes = path_obj.stat().st_size
         except (OSError, ValueError):
             size_bytes = 0
 

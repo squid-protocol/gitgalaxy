@@ -1113,7 +1113,8 @@ DEFINITION: dict[str, Any] = {
         # operator: `null` / `undefined` / primitive-type operands and two bare PascalCase names (a union of types) are skipped.
         "bitwise_ops": re.compile(
             r"<<|(?:(?<=[\s)\]])>>|(?<=\w)>>(?=\w))|\^|~"
-            r"|(?:(?<![\w.$])(?!(?:[A-Z]\w*[a-z]\w*|[A-Z])[ \t]+[&|][ \t]+(?:[A-Z]\w*[a-z]\w*|[A-Z])(?![\w.(]))[\w$.]+|[)\]])[ \t]+[&|]=?"
+            # `[A-Z](?=\w*[a-z])\w*+`: a PascalCase word read once, not split at each lower-case letter (#3641)
+            r"|(?:(?<![\w.$])(?!(?:[A-Z](?=\w*[a-z])\w*+|[A-Z])[ \t]+[&|][ \t]+(?:[A-Z](?=\w*[a-z])\w*+|[A-Z])(?![\w.(]))[\w$.]+|[)\]])[ \t]+[&|]=?"
             r"(?=[ \t]+(?!(?:null|undefined|void|never|unknown|any|string|number|boolean|object|bigint|symbol|true|false)\b)[\w(~!$])"
         ),
         # 44. sync_locks (Resource Management & Stability)

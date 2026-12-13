@@ -201,17 +201,18 @@ DEFINITION: dict[str, Any] = {
         # #6097: each `case` clause is one arm (C counts every `case X:`). A clause head is a bracketed datum list,
         # `[(1 2) ...]` / `[(sym) ...]`: a lone symbol, or literals first. A call test such as `[(null? x) ...]` or
         # `[(f a b) ...]` (symbol first, then more than one datum) is not matched.
+        # (?>...(?=[ \t)])): a datum ends only at the next blank or `)`, so an atomic datum is linear (#3641).
         "branch": re.compile(
             r"(?<![^ \t\n\r(\[])(if|cond|case|when|unless)(?![^ \t)\]\n\r])"
             + r"|\[\((?:"
             + _SYMBOL_DATUM
             + "|"
             + _LITERAL_DATUM
-            + r"(?:[ \t]+(?:"
+            + r"(?:[ \t]+(?>(?:"
             + _LITERAL_DATUM
             + "|"
             + _SYMBOL_DATUM
-            + r"))*)\)"
+            + r")(?=[ \t)])))*)\)"
         ),
         "short_circuit": re.compile(r"(?<![^ \t\n\r(\[])(?:and|or)(?![^ \t)\]\n\r])"),
         # 2. args (Calls & Signatures With Arguments)
@@ -329,7 +330,8 @@ DEFINITION: dict[str, Any] = {
         # (`(export (rename internal external))`) is deliberately not matched --
         # the name in it is not the one the definition writes.
         "_visibility_export_list": re.compile(
-            r"\([ \t]*export[ \t\r\n]+([^()]*)\)|#:export[ \t\r\n]*\(([^()]*)\)",
+            # `[ \t\r\n]++`: a blank given back only re-starts the capture, which ends where it did (#3641)
+            r"\([ \t]*export[ \t\r\n]++([^()]*)\)|#:export[ \t\r\n]*\(([^()]*)\)",
             re.M,
         ),
         # 11. flux (State Mutation)
@@ -416,15 +418,18 @@ DEFINITION: dict[str, Any] = {
         # expects. The optional leading `\(?` and bounded `{0,6}` component repeat
         # keep this ReDoS-safe (no nested unbounded quantifiers).
         "_dependency_capture": re.compile(
+            # `(?:\([ \t\n]*)?` / `(?:\)[ \t\n]*)?`: one blank run unless a paren splits it, linear (#3641)
             r"^[ \t]*\([ \t\n]*(?:import|use-modules|require)[ \t\n]+"
-            r"\(?[ \t\n]*(?:[" + ID_CONTINUE + r"!?*+/<>=.~$%^&@:-]+[ \t\n]+){0,6}"
-            r"([" + ID_CONTINUE + r"!?*+/<>=.~$%^&@:-]+)[ \t\n]*\)?[ \t\n]*\)",
+            r"(?:\([ \t\n]*)?(?:[" + ID_CONTINUE + r"!?*+/<>=.~$%^&@:-]+[ \t\n]+){0,6}"
+            r"([" + ID_CONTINUE + r"!?*+/<>=.~$%^&@:-]+)[ \t\n]*(?:\)[ \t\n]*)?\)",
             re.M,
         ),
         # 25. ownership (Authorship Metadata)
         # #2882 contract: C2 `Copyright:` out; `Authors:` joins
+        # #3641: `(?<![ \t])` -- the lazy name never ends in a blank (the shorter name already matched), so the
+        # trailing-blank tail is tried once per blank run; `(?:(?:\*/|-->)[ \t]*)?` reads the blanks once. Linear.
         "ownership": re.compile(
-            r"^[ \t]*(?:;+|#\|)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$|@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"^[ \t]*(?:;+|#\|)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![ \t])[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])(?<![^,;{(][ \t])[ \t]*(?:(?:\*/|-->)[ \t]*)?$|@author:?[ \t]+(\S[^\n]*?)(?<![ \t])[ \t]*(?:(?:\*/|-->)[ \t]*)?$",
             re.I | re.M,
         ),
         # --- 🌌 PHASE 4: EXTENDED DIMENSIONS (Specialized Sub-Equations) ---

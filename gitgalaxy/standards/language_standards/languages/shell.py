@@ -19,7 +19,9 @@ from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, comment
 # or `time` alone does not match it and stays an ignored word.
 # `FOO=1 BAR=2 cmd` and `>out 2>&1 cmd` put words before the command that are no command (a value holding `(`
 # or a backtick is a substitution, not a word of its own). `trap handler SIG` runs the handler by name (`trap EXIT` resets the trap).
-_PREFIX = r"(?:(?:[A-Za-z_][A-Za-z0-9_]*\+?=[^\s;&|()`]*|[0-9]*[<>]{1,2}&?[^\s;&|()`]*)[ \t]+)*"
+# `*+`: no word given back can be the command (`=` or a redirect sign is never one), so possessive is exact and
+# linear (#3641).
+_PREFIX = r"(?:(?:[A-Za-z_][A-Za-z0-9_]*\+?=[^\s;&|()`]*|[0-9]*[<>]{1,2}&?[^\s;&|()`]*)[ \t]+)*+"
 _WRAPPER = (
     _PREFIX + r"(?:(?:time|exec|nohup|nice|sudo)[ \t]+(?:-[^\s]*[ \t]+){0,4}|trap[ \t]+(?=[^\s]+[ \t]+[A-Z0-9]))?"
 )
@@ -381,7 +383,8 @@ DEFINITION: dict[str, Any] = {
         # captured in full instead of truncating at the inner `}`.
         # C4: quoted expansion is ordinary shell. The ${VAR:-default} fallback form stays (C1).
         "safety": re.compile(
-            r"\b(set\s+-(?:[a-zA-Z]*e[a-zA-Z]*|u|o\s+(?:pipefail|errexit|nounset))|trap\s+[^\n]{0,300}(?:ERR|EXIT|INT|TERM))\b|\bcommand\s+-v\b|\$\{[a-zA-Z0-9_]+:[-=?](?:[^{}]|\{[^{}]*\})*\}"
+            # `(?=[a-zA-Z]*e)[a-zA-Z]*+`: the flag word holds an `e`, read once, not split at every `e` (#3641)
+            r"\b(set\s+-(?:(?=[a-zA-Z]*e)[a-zA-Z]*+|u|o\s+(?:pipefail|errexit|nounset))|trap\s+[^\n]{0,300}(?:ERR|EXIT|INT|TERM))\b|\bcommand\s+-v\b|\$\{[a-zA-Z0-9_]+:[-=?](?:[^{}]|\{[^{}]*\})*\}"
         ),
         # 7. safety_bypasses (Unsafe Constructs: unquoted variables, eval, network-to-shell piping)
         # Unquoted variables, dynamic evaluation, and blind network-to-shell piping.
@@ -604,7 +607,8 @@ DEFINITION: dict[str, Any] = {
         "macros": re.compile(r"^[ \t]*(?:alias|shopt)\b", re.M),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         # Raw memory addressing. Shell uses namerefs and indirect expansion.
-        "pointers": re.compile(r"\b(?:declare|typeset|local)[ \t]+-[a-zA-Z]*n[a-zA-Z]*\b|\$\{\!"),
+        # `(?=[a-zA-Z]*n)[a-zA-Z]*+`: the flag word holds an `n`, read once (#3641)
+        "pointers": re.compile(r"\b(?:declare|typeset|local)[ \t]+-(?=[a-zA-Z]*n)[a-zA-Z]*+\b|\$\{\!"),
         # 36. memory_alloc
         "memory_alloc": None,
         # 37. inline_asm
@@ -643,7 +647,8 @@ DEFINITION: dict[str, Any] = {
         # resolve to EXIT (confirmed ~4x slowdown per input-size doubling).
         # Bounded to {0,300}, matching the fix already applied to `safety`.
         "cleanup": re.compile(
-            r"\brm[ \t]+-[a-zA-Z]*f[a-zA-Z]*[ \t]+(?!/(?:[^A-Za-z]|$))\S|\btrap[ \t]+[^\n]{0,300}\bEXIT\b|\bunset\b"
+            # `(?=[a-zA-Z]*f)[a-zA-Z]*+`: the flag word holds an `f`, read once (#3641)
+            r"\brm[ \t]+-(?=[a-zA-Z]*f)[a-zA-Z]*+[ \t]+(?!/(?:[^A-Za-z]|$))\S|\btrap[ \t]+[^\n]{0,300}\bEXIT\b|\bunset\b"
         ),  # #2888 C2: exit terminates (panics_and_aborts owns it); rm flags-with-f on a non-root target destroys external state (#2843; rm -rf / stays high_risk\'s)
         # 47. encapsulation (Private Scope: private/static/_name)
         # Physical Reality: local variables represent internal state scope.
@@ -666,10 +671,11 @@ DEFINITION: dict[str, Any] = {
         # owned it since before this key existed, and one construct keeps one
         # owner. kinit/kdestroy obtain and drop Kerberos credentials,
         # passwd/chpasswd rotate one, `su -`/runuser switch identity.
+        # `(?:^|[|&;])[ \t]*`: was `[ \t]*` twice after the separator, quadratic (#3641)
         "auth_middleware": re.compile(
-            r"(?:^|[|&;][ \t]*)[ \t]*(?:kinit|kdestroy|chpasswd|runuser)\b"
-            r"|(?:^|[|&;][ \t]*)[ \t]*passwd[ \t]"
-            r"|(?:^|[|&;][ \t]*)[ \t]*su[ \t]+-",
+            r"(?:^|[|&;])[ \t]*(?:kinit|kdestroy|chpasswd|runuser)\b"
+            r"|(?:^|[|&;])[ \t]*passwd[ \t]"
+            r"|(?:^|[|&;])[ \t]*su[ \t]+-",
             re.M,
         ),
         # #2898: sed/awk removed -- general text processors, not format codecs

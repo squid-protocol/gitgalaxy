@@ -407,10 +407,12 @@ DEFINITION: dict[str, Any] = {
         ),
         # ownership (#2882): an author/maintainer tag inside a `/* */` block
         # or `--` line comment -- PL/I's rule with the family's markers.
+        # #3641: `(?<![ \t])` -- the lazy name never ends in a blank (the shorter name already matched), so the
+        # trailing-blank tail is tried once per blank run; `(?:(?:\*/|-->)[ \t]*)?` reads the blanks once. Linear.
         "ownership": re.compile(
-            r"@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/)?[ \t]*$"
+            r"@author:?[ \t]+(\S[^\n]*?)(?<![ \t])[ \t]*(?:\*/[ \t]*)?$"
             r"|^[ \t]*(?:/\*+|\*+|--+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)"
-            r"[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/)?[ \t]*$",
+            r"[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![ \t])[ \t]*(?:\*/[ \t]*)?$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---

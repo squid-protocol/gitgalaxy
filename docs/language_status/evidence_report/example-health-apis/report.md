@@ -4,9 +4,9 @@
 
 > **Burned estate.** Its ports and the translator were developed against this estate, so its numbers describe a development estate, not a blind one.
 
-Translation measured by `cics_census.py survey` at translator commit `286d17e3badac95385fb4600e9e862eca5d070a0` (burned + local corpora (no census) + cics-crucible); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
+Translation measured by `cics_census.py survey` at translator commit `d66805c0e6dbeabf0e06427af12fe61d6230318b` (burned + local corpora (no census) + cics-crucible); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
 
-The translation survey matches the translator in the tree (translator fingerprint `78522994bd51`).
+The translation survey matches the translator in the tree (translator fingerprint `3395eee163d7`).
 
 ## How to read this report
 
@@ -52,7 +52,7 @@ The translation survey matches the translator in the tree (translator fingerprin
 
 - programs: 29 (with an EXEC CICS command: 29; source not read: 0)
 - translated whole: 28; refused whole: 1; holes left: 0
-- with an equivalence case: 28; det port equal on its case: 28; with an evidence record: 0; record current at build: 0
+- with an equivalence case: 29; det port equal on its case: 29; with an evidence record: 0; record current at build: 0
 
 ## Options the estate compiles and runs under
 
@@ -114,9 +114,9 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 | HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl | L4 | 34/34 | 0 | health-hcv1ba01 | equal | 4 | none | 3/3 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
 | HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl | L4 | 33/33 | 0 | health-hcv1bi01 | equal | 5 | none | 4/4 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) | — | not measured (no det_mutation/ entry) | 3/3 |
 | HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl | L4 | 82/82 | 0 | health-hcv1pl01 | equal | 15 | none | 12/12 (100.0%) | 20/20 (100.0%) | 20/20 (100.0%) | — | not measured (no det_mutation/ entry) | 7/8 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl | L3 | 110/110 | 0 | health-hcprestw | equal | 13 | none | 12/12 (100.0%) | 19/24 (79.2%) | 19/21 (90.5%) | — | not measured (no det_mutation/ entry) | 5/7 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl | L3 | 110/110 | 0 | health-hcprestw | equal | 15 | none | 12/12 (100.0%) | 21/24 (87.5%) | 21/21 (100.0%) | — | not measured (no det_mutation/ entry) | 5/7 |
 | HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl | L3 | 93/93 | 0 | health-hctrestw | equal | 13 | none | 12/12 (100.0%) | 19/24 (79.2%) | 19/21 (90.5%) | — | not measured (no det_mutation/ entry) | 5/7 |
-| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl | L0 | refused | 0 | — | — | — | — | not measured | not measured | not measured | — | not measured (no det_mutation/ entry) | 3/5 |
+| HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl | L0 | refused | 0 | health-hcprestw | equal | 15 | none | not measured | not measured | not measured | — | not measured (no det_mutation/ entry) | 3/5 |
 
 ## Per program
 
@@ -134,7 +134,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Executed equivalence** (health-hcp1pl01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (13 scenarios in case.json)
 - **Executed equivalence** (health-hcprestw, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record: none (13 scenarios in case.json)
+  - evidence record: none (15 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 4/4 (100.0%), branch outcomes 6/6 (100.0%) raw, 6/6 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -162,7 +162,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Executed equivalence** (health-hcp1pl01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (13 scenarios in case.json)
 - **Executed equivalence** (health-hcprestw, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record: none (13 scenarios in case.json)
+  - evidence record: none (15 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 3/3 (100.0%), branch outcomes 6/6 (100.0%) raw, 6/6 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -277,7 +277,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Executed equivalence** (health-hcp1pl01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (13 scenarios in case.json)
 - **Executed equivalence** (health-hcprestw, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record: none (13 scenarios in case.json)
+  - evidence record: none (15 scenarios in case.json)
 - **Executed equivalence** (health-hct1ba01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (5 scenarios in case.json)
 - **Executed equivalence** (health-hct1bi01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
@@ -387,7 +387,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Executed equivalence** (health-hcp1pl01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (13 scenarios in case.json)
 - **Executed equivalence** (health-hcprestw, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record: none (13 scenarios in case.json)
+  - evidence record: none (15 scenarios in case.json)
 - **Executed equivalence** (health-hct1pl01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (12 scenarios in case.json)
 - **Executed equivalence** (health-hcv1pl01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
@@ -680,7 +680,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Executed equivalence** (health-hcp1pl01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (13 scenarios in case.json)
 - **Executed equivalence** (health-hcprestw, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record: none (13 scenarios in case.json)
+  - evidence record: none (15 scenarios in case.json)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 4/4 (100.0%), branch outcomes 6/6 (100.0%) raw, 6/6 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -711,7 +711,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Executed equivalence** (health-hcp1pl01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (13 scenarios in case.json)
 - **Executed equivalence** (health-hcprestw, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record: none (13 scenarios in case.json)
+  - evidence record: none (15 scenarios in case.json)
 - **Executed equivalence** (health-hct1pl01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
   - evidence record: none (12 scenarios in case.json)
 - **Executed equivalence** (health-hcv1pl01, linked, Db2): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
@@ -922,14 +922,14 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl -- L3
 
-- **Executed equivalent** on the 13 scenarios of health-hcprestw against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
-- **Next level needs:** branch coverage >= 100.0 net (now 79.2 raw, 90.5 net of the reviewed infeasible outcomes)
+- **Executed equivalent** on the 15 scenarios of health-hcprestw against GnuCOBOL + the gitgalaxy CICS stub (det port: Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)), given the assumptions below
+- **Next level needs:** held below L4 (evidence policy sections 4 and 11; owner, 2026-12-12, #9631): HCP1BU01, which it LINKs, LINKs LGUCDB01 and LGSTSQ, which the estate does not hold
 - **Translation:** 110/110 statements, 0 holes; whole: yes
 - **Options in force** (compile options that change results; Enterprise COBOL 6.3; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS('SP') via the compile PARM [no effect; found at HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl:31]
 - **Executed equivalence** (health-hcprestw, program, Db2, the case this report judges): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
-  - evidence record: none (13 scenarios in case.json)
-- **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 12/12 (100.0%), branch outcomes 19/24 (79.2%) raw, 19/21 (90.5%) net of 3 stated infeasible; unrun paragraphs by name: not recorded
+  - evidence record: none (15 scenarios in case.json)
+- **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 12/12 (100.0%), branch outcomes 21/24 (87.5%) raw, 21/21 (100.0%) net of 3 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
   | command | spec entry | hand-traced crucible cases (stub / Java runtime agree) | backed |
@@ -949,7 +949,7 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
   - stated infeasible branch outcome (reviewed claim, family R): MAINLINE:94:true (IF) -- `IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is true only if RETURN fails. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT.
   - stated infeasible branch outcome (reviewed claim, family R): INITIALISE-TEST:114:true (IF) -- `IF RESP NOT = DFHRESP(NORMAL)` after EXEC CICS ASSIGN CHANNEL is true only if ASSIGN fails. ASSIGN CHANNEL returns the current channel name or blanks and names no condition: the only condition of ASSIGN is INVREQ, whose RESP2 causes are BMS, BDI, ATI, terminal / facility, BTS and DPL-restricted options, none of them CHANNEL (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-assign).
 - **Det-port mutation:** not measured (no det_mutation/ entry)
-- **Residual risk:** 5 branch outcomes unrun; ASSUMED / DIFFERS entries named: X17, X19, X27, X42; commands without oracle backing: GET CONTAINER, PUT CONTAINER; assumption reach (where not stated above) and the migration dimensions above: not measured
+- **Residual risk:** 3 branch outcomes unrun; ASSUMED / DIFFERS entries named: X17, X19, X27, X42; commands without oracle backing: GET CONTAINER, PUT CONTAINER; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ### HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl -- L3
 
@@ -989,7 +989,8 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 - **Not a translator gap:** clone defect (a member the published repository does not hold) (#8073): its COPY member LGCMAREA is not in the published repository: a plain case-insensitive file search of the pinned clone, any extension, finds no member (docs/language_status/blind1_remeasure.md), so no compiler can build it as published; out of scope since trial-001 started (tests/cobol_mainframe/trials.json)
 - **Options in force** (compile options that change results; Enterprise COBOL 6.3; 0 found, 6 assumed): ARITH(COMPAT) [assumed: IBM default]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [assumed: IBM default]; NSYMBOL(NATIONAL) [assumed: IBM default]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS('SP') via the compile PARM [no effect; found at HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl:31]
-- **Executed equivalence:** no equivalence case runs it
+- **Executed equivalence** (health-hcprestw, linked, Db2, the case this report judges): det port equal (Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/))
+  - evidence record: none (15 scenarios in case.json)
 - **Coverage:** not measured
 - **Oracle backing** (a column, not a level; per CICS command; DIFFERS assumptions reached: not measured):
 
@@ -1003,9 +1004,8 @@ From `tests/equivalence/estate_options/example-health-apis.json`: 7 values found
 
 - **Assumptions relied on:** named by its commands' spec entries: X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)), X46 (ASSUMED (REFUSED where IBM is silent)); reach: not measured
   - z/OS-calibrated: 0 of 3 named assumptions (none measured on z/OS)
-  - runtime fact no harness states: EIB field EIBTASKN (both runtimes read zero; z/OS does not)
 - **Det-port mutation:** not measured (no det_mutation/ entry)
-- **Residual risk:** refused whole (missing copybook LGCMAREA); 1 unstated runtime facts; ASSUMED / DIFFERS entries named: X27, X42, X46; commands without oracle backing: ASKTIME, FORMATTIME; assumption reach (where not stated above) and the migration dimensions above: not measured
+- **Residual risk:** refused whole (missing copybook LGCMAREA); ASSUMED / DIFFERS entries named: X27, X42, X46; commands without oracle backing: ASKTIME, FORMATTIME; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ## Assumptions the estate's CICS commands name
 
@@ -1028,7 +1028,7 @@ From the spec entries of the commands the programs use, with the register's stat
 
 ## Reproducibility
 
-- translator commit (the survey's): `286d17e3badac95385fb4600e9e862eca5d070a0`
+- translator commit (the survey's): `d66805c0e6dbeabf0e06427af12fe61d6230318b`
 - corpus pin: `example-health-apis` at `9cfe321e2028f4f91a780bbb7d4cbb8393565f76`
 - crucible pins: cics `v0.19.0`, estate `v0.11.0`, language `v1.9.0`; cics crucible baseline measured at `v0.19.0 (d0e7ebe9)`; crucible cases per command measured at `v0.5.0`
 - crucible pin manifest: tests/crucible_pins.toml
@@ -1038,8 +1038,8 @@ From the spec entries of the commands the programs use, with the register's stat
 Regenerate this report and re-run its proofs:
 
 ```sh
-python tests/tools/cics_census.py survey --baseline --sha 286d17e3badac95385fb4600e9e862eca5d070a0
-python tests/tools/evidence_report.py example-health-apis --baseline --sha 286d17e3badac95385fb4600e9e862eca5d070a0
+python tests/tools/cics_census.py survey --baseline --sha d66805c0e6dbeabf0e06427af12fe61d6230318b
+python tests/tools/evidence_report.py example-health-apis --baseline --sha d66805c0e6dbeabf0e06427af12fe61d6230318b
 python tests/tools/evidence_report.py --refresh
 python tests/tools/proof_sweep.py --det-only --work DIR --cases health-hcapdb01,health-hcapdb02,health-hcatdb01,health-hcavdb01,health-hcazerrs,health-hcazmenu,health-hcimdb01,health-hcipdb01,health-hcitdb01,health-hcivdb01,health-hcm1bi01,health-hcm1pl01,health-hcmaba01,health-hcmadb01,health-hcmadb02,health-hcmapl01,health-hcmrestw,health-hcp1ba01,health-hcp1bi01,health-hcp1pl01,health-hcprestw,health-hct1ba01,health-hct1bi01,health-hct1pl01,health-hctrestw,health-hcv1ba01,health-hcv1bi01,health-hcv1pl01  # Db2 cases (26) need the Db2 container
 python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin

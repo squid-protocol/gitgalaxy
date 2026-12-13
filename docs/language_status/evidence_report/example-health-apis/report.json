@@ -1863,7 +1863,7 @@
    "health-hcprestw": [
     12,
     12,
-    19,
+    21,
     24
    ],
    "health-hct1ba01": [
@@ -2850,10 +2850,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "286d17e3badac95385fb4600e9e862eca5d070a0",
+   "sha": "d66805c0e6dbeabf0e06427af12fe61d6230318b",
    "translator": {
-    "files": 206,
-    "sha256": "78522994bd512a1f886a013692a20a273c5da3e92d5a8377a6eb903e2e3c765a"
+    "files": 207,
+    "sha256": "3395eee163d7c3e96a320947f385cedc602b0fbb435b8bd17794ba8b56791f3f"
    }
   },
   "sweeps": {}
@@ -3132,7 +3132,7 @@
      },
      {
       "case": "health-hcprestw",
-      "case_scenarios": 13,
+      "case_scenarios": 15,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -3493,7 +3493,7 @@
      },
      {
       "case": "health-hcprestw",
-      "case_scenarios": 13,
+      "case_scenarios": 15,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -4798,7 +4798,7 @@
      },
      {
       "case": "health-hcprestw",
-      "case_scenarios": 13,
+      "case_scenarios": 15,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -6408,7 +6408,7 @@
      },
      {
       "case": "health-hcprestw",
-      "case_scenarios": 13,
+      "case_scenarios": 15,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -10783,7 +10783,7 @@
      },
      {
       "case": "health-hcprestw",
-      "case_scenarios": 13,
+      "case_scenarios": 15,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -11182,7 +11182,7 @@
      },
      {
       "case": "health-hcprestw",
-      "case_scenarios": 13,
+      "case_scenarios": 15,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -14808,14 +14808,14 @@
     "source_read": true
    },
    "coverage": {
-    "branch_net_pct": 90.5,
-    "branch_pct": 79.2,
+    "branch_net_pct": 100.0,
+    "branch_pct": 87.5,
     "branches": {
-     "covered": 19,
+     "covered": 21,
      "total": 24
     },
     "branches_net": {
-     "covered": 19,
+     "covered": 21,
      "total": 21
     },
     "current": true,
@@ -14869,7 +14869,7 @@
     "cases": [
      {
       "case": "health-hcprestw",
-      "case_scenarios": 13,
+      "case_scenarios": 15,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -14881,7 +14881,7 @@
     ],
     "chosen": {
      "case": "health-hcprestw",
-     "case_scenarios": 13,
+     "case_scenarios": 15,
      "db2": true,
      "det": {
       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -14900,7 +14900,7 @@
     "score": null
    },
    "next": [
-    "branch coverage >= 100.0 net (now 79.2 raw, 90.5 net of the reviewed infeasible outcomes)"
+    "held below L4 (evidence policy sections 4 and 11; owner, 2026-12-12, #9631): HCP1BU01, which it LINKs, LINKs LGUCDB01 and LGSTSQ, which the estate does not hold"
    ],
    "options": {
     "assumed": 6,
@@ -15260,7 +15260,7 @@
      "X27",
      "X42"
     ],
-    "branch_outcomes_unrun": 5,
+    "branch_outcomes_unrun": 3,
     "commands": 7,
     "commands_backed": 5,
     "commands_not_backed": [
@@ -15806,9 +15806,7 @@
   {
    "assumptions": {
     "facts_stated": [],
-    "facts_unstated": [
-     "EIB field EIBTASKN (both runtimes read zero; z/OS does not)"
-    ],
+    "facts_unstated": [],
     "named_by_commands": [
      {
       "area": "CICS",
@@ -15850,8 +15848,30 @@
     "uncovered_paragraphs": "not recorded"
    },
    "equivalence": {
-    "cases": [],
-    "chosen": null
+    "cases": [
+     {
+      "case": "health-hcprestw",
+      "case_scenarios": 15,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "linked"
+     }
+    ],
+    "chosen": {
+     "case": "health-hcprestw",
+     "case_scenarios": 15,
+     "db2": true,
+     "det": {
+      "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+      "state": "equal"
+     },
+     "record": null,
+     "role": "linked"
+    }
    },
    "ladder_exclusion": {
     "issue": "#8073",
@@ -16145,7 +16165,7 @@
      "ASKTIME",
      "FORMATTIME"
     ],
-    "facts_unstated": 1,
+    "facts_unstated": 0,
     "holes": 0,
     "paragraphs_unrun": null,
     "refused": "missing copybook LGCMAREA"
@@ -16169,8 +16189,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 286d17e3badac95385fb4600e9e862eca5d070a0",
-   "python tests/tools/evidence_report.py example-health-apis --baseline --sha 286d17e3badac95385fb4600e9e862eca5d070a0",
+   "python tests/tools/cics_census.py survey --baseline --sha d66805c0e6dbeabf0e06427af12fe61d6230318b",
+   "python tests/tools/evidence_report.py example-health-apis --baseline --sha d66805c0e6dbeabf0e06427af12fe61d6230318b",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases health-hcapdb01,health-hcapdb02,health-hcatdb01,health-hcavdb01,health-hcazerrs,health-hcazmenu,health-hcimdb01,health-hcipdb01,health-hcitdb01,health-hcivdb01,health-hcm1bi01,health-hcm1pl01,health-hcmaba01,health-hcmadb01,health-hcmadb02,health-hcmapl01,health-hcmrestw,health-hcp1ba01,health-hcp1bi01,health-hcp1pl01,health-hcprestw,health-hct1ba01,health-hct1bi01,health-hct1pl01,health-hctrestw,health-hcv1ba01,health-hcv1bi01,health-hcv1pl01  # Db2 cases (26) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -16191,18 +16211,18 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "286d17e3badac95385fb4600e9e862eca5d070a0",
+   "sha": "d66805c0e6dbeabf0e06427af12fe61d6230318b",
    "translator": {
-    "files": 206,
-    "sha256": "78522994bd512a1f886a013692a20a273c5da3e92d5a8377a6eb903e2e3c765a"
+    "files": 207,
+    "sha256": "3395eee163d7c3e96a320947f385cedc602b0fbb435b8bd17794ba8b56791f3f"
    }
   },
-  "translator_commit": "286d17e3badac95385fb4600e9e862eca5d070a0",
+  "translator_commit": "d66805c0e6dbeabf0e06427af12fe61d6230318b",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
   "cics_programs": 29,
-  "det_equal": 28,
+  "det_equal": 29,
   "histogram": {
    "L0": 1,
    "L1": 0,
@@ -16235,11 +16255,11 @@
   "refused_whole": 1,
   "source_unread": 0,
   "translated_whole": 28,
-  "with_case": 28,
+  "with_case": 29,
   "with_record": 0
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "78522994bd512a1f886a013692a20a273c5da3e92d5a8377a6eb903e2e3c765a"
+  "fingerprint": "3395eee163d7c3e96a320947f385cedc602b0fbb435b8bd17794ba8b56791f3f"
  }
 }

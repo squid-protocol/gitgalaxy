@@ -1851,7 +1851,7 @@
    "health-hcprestw": [
     12,
     12,
-    19,
+    21,
     24
    ],
    "health-hct1ba01": [
@@ -2478,10 +2478,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "286d17e3badac95385fb4600e9e862eca5d070a0",
+   "sha": "d66805c0e6dbeabf0e06427af12fe61d6230318b",
    "translator": {
-    "files": 206,
-    "sha256": "78522994bd512a1f886a013692a20a273c5da3e92d5a8377a6eb903e2e3c765a"
+    "files": 207,
+    "sha256": "3395eee163d7c3e96a320947f385cedc602b0fbb435b8bd17794ba8b56791f3f"
    }
   },
   "sweeps": {}
@@ -4934,8 +4934,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 286d17e3badac95385fb4600e9e862eca5d070a0",
-   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 286d17e3badac95385fb4600e9e862eca5d070a0",
+   "python tests/tools/cics_census.py survey --baseline --sha d66805c0e6dbeabf0e06427af12fe61d6230318b",
+   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha d66805c0e6dbeabf0e06427af12fe61d6230318b",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases mortgage-cmort,mortgage-csmrt,mortgage-mlist,mortgage-mlist-generated,mortgage-mpmt,mortgage-nbrvl  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -4956,13 +4956,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "286d17e3badac95385fb4600e9e862eca5d070a0",
+   "sha": "d66805c0e6dbeabf0e06427af12fe61d6230318b",
    "translator": {
-    "files": 206,
-    "sha256": "78522994bd512a1f886a013692a20a273c5da3e92d5a8377a6eb903e2e3c765a"
+    "files": 207,
+    "sha256": "3395eee163d7c3e96a320947f385cedc602b0fbb435b8bd17794ba8b56791f3f"
    }
   },
-  "translator_commit": "286d17e3badac95385fb4600e9e862eca5d070a0",
+  "translator_commit": "d66805c0e6dbeabf0e06427af12fe61d6230318b",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -5005,6 +5005,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "78522994bd512a1f886a013692a20a273c5da3e92d5a8377a6eb903e2e3c765a"
+  "fingerprint": "3395eee163d7c3e96a320947f385cedc602b0fbb435b8bd17794ba8b56791f3f"
  }
 }

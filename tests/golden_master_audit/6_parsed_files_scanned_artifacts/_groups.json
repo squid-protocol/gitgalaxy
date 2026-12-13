@@ -6442,8 +6442,8 @@
       },
       "Directory Group Magnitude": 0.12,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_10": "50.0%",
-        "file_cluster_2": "50.0%"
+        "file_cluster_10": "33.3%",
+        "file_cluster_2": "66.7%"
       },
       "File Count": 6,
       "Files": [
@@ -6892,7 +6892,8 @@
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "12.5%",
         "file_cluster_1": "25.0%",
-        "file_cluster_4": "25.0%",
+        "file_cluster_15": "12.5%",
+        "file_cluster_4": "12.5%",
         "file_cluster_6": "37.5%"
       },
       "File Count": 8,

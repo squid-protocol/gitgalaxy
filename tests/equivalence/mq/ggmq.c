@@ -358,6 +358,18 @@ int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, u
 
 static const unsigned char zero24[24];
 
+/* check MQMD version 1 or 2 (W12): version-2 grouping/segmentation fields must be inert (defaults) */
+static int check_md(const char *call, const unsigned char *md) {
+    if (memcmp(md, "MD  ", 4) != 0) refuse(call, "an MQMD whose StrucId is not 'MD  ' (MQRC_MD_ERROR)");
+    int v = be32(md + 4);
+    if (v != 1 && v != 2) refuse(call, "an MQMD other than version 1 or 2");
+    if (v == 2) {
+        if (memcmp(md + 324, zero24, 24) != 0 || be32(md + 348) != 1 || be32(md + 352) != 0 || be32(md + 356) != 0)
+            refuse(call, "MQMD version-2 grouping or segmentation");
+    }
+    return v;
+}
+
 /* MQGET (Hconn, Hobj, MsgDesc, GetMsgOpts, BufferLength, Buffer, DataLength, CompCode, Reason) */
 int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned char *gmo, unsigned char *buflen,
           unsigned char *buffer, unsigned char *datalen, unsigned char *cc, unsigned char *rc) {
@@ -370,7 +382,7 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
         ev("MQGET", qname(fh >= 0 ? handles[fh].q : -1), comp(fr), fr, " len=-1", buffer, 0);
         return 0;
     }
-    if (memcmp(md, "MD  ", 4) != 0 || be32(md + 4) != 1) refuse("MQGET", "an MQMD other than version 1");
+    int mdv = check_md("MQGET", md);
     if (memcmp(gmo, "GMO ", 4) != 0 || be32(gmo + 4) != 1) refuse("MQGET", "an MQGMO other than version 1");
     int o = be32(gmo + 8), h = handle(hobj), q = h >= 0 ? handles[h].q : -1, bl = be32(buflen), r = 0;
     if (o & ~GMO_MODELLED) refuse("MQGET", "an option other than WAIT, SYNCPOINT, NO-SYNCPOINT, ACCEPT-TRUNCATED-MSG, FAIL-IF-QUIESCING, CONVERT");
@@ -400,6 +412,14 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
         }
         copied = m->len < bl ? m->len : bl;
         memcpy(md, m->md, MDLEN);
+        if (mdv == 2) {
+            put32(md + 4, 2);
+            memset(md + 324, 0, 24);
+            put32(md + 348, 1);
+            put32(md + 352, 0);
+            put32(md + 356, 0);
+            put32(md + 360, -1);
+        }
         if (copied) memcpy(buffer, m->data, (size_t)copied);
         put32(datalen, m->len);
         pad(gmo + 24, qnames[q], 48); /* ResolvedQName */
@@ -440,7 +460,7 @@ static void put_clock(unsigned char *date, unsigned char *time) {
 static int put(const char *call, int q, unsigned char *md, unsigned char *pmo, unsigned char *buflen,
                unsigned char *buffer) {
     char id[32];
-    if (memcmp(md, "MD  ", 4) != 0 || be32(md + 4) != 1) refuse(call, "an MQMD other than version 1");
+    check_md(call, md);
     if (memcmp(pmo, "PMO ", 4) != 0 || be32(pmo + 4) != 1) refuse(call, "an MQPMO other than version 1");
     int o = be32(pmo + 8), bl = be32(buflen);
     if (o & ~PMO_MODELLED) refuse(call, "an option other than SYNCPOINT, NO-SYNCPOINT, DEFAULT-CONTEXT, NO-CONTEXT, FAIL-IF-QUIESCING");
@@ -472,6 +492,7 @@ static int put(const char *call, int q, unsigned char *md, unsigned char *pmo, u
     }
     unsigned char stored[MDLEN];
     memcpy(stored, md, MDLEN);
+    put32(stored + 4, 1); /* stored queue image stays MQMD v1 (324 bytes) */
     if (pri == -1) put32(stored + 40, qprio[q]);      /* MQPRI_PRIORITY_AS_Q_DEF */
     if (per == 2) put32(stored + 44, qpers[q]);       /* MQPER_PERSISTENCE_AS_Q_DEF */
     if (be32(md + 28) == 0) put32(stored + 28, qmgr_ccsid); /* MQCCSI_Q_MGR */
@@ -527,14 +548,9 @@ int MQPUT1(unsigned char *hconn, unsigned char *od, unsigned char *md, unsigned 
     return 0;
 }
 
-/* MQCONN (QMgrName, Hconn, CompCode, Reason) -- W10 (CICS) / W11 (batch).
- * CICS: QMgrName is ignored; first call returns Hconn 0 with 0/0; repeat is 1/2002 (MQRC_ALREADY_CONNECTED).
- * Batch: QMgrName must be blank or the case's queue manager, else 2/2058 (MQRC_Q_MGR_NAME_ERROR) and Hconn -1
- * (MQHC_UNUSABLE_HCONN); first connect returns deterministic handle 1, 2, 3 ... (W4); repeat while connected is
- * 1/2002 with the same live handle. */
-int MQCONN(unsigned char *qmgrname, unsigned char *hconn, unsigned char *cc, unsigned char *rc) {
+static int connect_qmgr(const char *verb, unsigned char *qmgrname, unsigned char *hconn, unsigned char *cc,
+                        unsigned char *rc) {
     char extra[32], qm[49];
-    load("MQCONN");
     int r = 0;
     if (!batch_mode) {
         r = connected ? 2002 : 0; /* MQRC_ALREADY_CONNECTED */
@@ -556,8 +572,24 @@ int MQCONN(unsigned char *qmgrname, unsigned char *hconn, unsigned char *cc, uns
     }
     done(cc, rc, r);
     snprintf(extra, sizeof extra, " hconn=%d", be32(hconn));
-    ev("MQCONN", "", comp(r), r, extra, NULL, 0);
+    ev(verb, "", comp(r), r, extra, NULL, 0);
     return 0;
+}
+
+/* MQCONN (QMgrName, Hconn, CompCode, Reason) -- W10 (CICS) / W11 (batch). */
+int MQCONN(unsigned char *qmgrname, unsigned char *hconn, unsigned char *cc, unsigned char *rc) {
+    load("MQCONN");
+    return connect_qmgr("MQCONN", qmgrname, hconn, cc, rc);
+}
+
+/* MQCONNX (QMgrName, ConnectOpts, Hconn, CompCode, Reason) -- W12. Only MQCNO version 1 with MQCNO_NONE (0) /
+ * MQCNO_STANDARD_BINDING (0) is modelled; any other version, StrucId or option bit is refused by name. */
+int MQCONNX(unsigned char *qmgrname, unsigned char *cno, unsigned char *hconn, unsigned char *cc, unsigned char *rc) {
+    load("MQCONNX");
+    if (memcmp(cno, "CNO ", 4) != 0) refuse("MQCONNX", "an MQCNO whose StrucId is not 'CNO ' (MQRC_CNO_ERROR)");
+    if (be32(cno + 4) != 1) refuse("MQCONNX", "an MQCNO version other than 1");
+    if (be32(cno + 8) != 0) refuse("MQCONNX", "an MQCNO option other than MQCNO_NONE / MQCNO_STANDARD_BINDING");
+    return connect_qmgr("MQCONNX", qmgrname, hconn, cc, rc);
 }
 
 /* MQDISC (Hconn, CompCode, Reason) -- W10 (CICS) / W11 (batch).

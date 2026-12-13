@@ -1,0 +1,47 @@
+      * CMQSDV stand-in (GitGalaxy-written, NOT IBM's member). The MQSD
+      * subscription descriptor, version 1 (312 bytes on 31-bit z/OS;
+      * 20-byte MQCHARV slots). Source: IBM MQ 9.4 documentation,
+      * "MQSD - Subscription descriptor". MQSUB stays refused (W12).
+        10 MQSD.
+           15 MQSD-STRUCID          PIC X(4) VALUE 'SD  '.
+           15 MQSD-VERSION          PIC S9(9) BINARY VALUE 1.
+           15 MQSD-OPTIONS          PIC S9(9) BINARY VALUE 0.
+           15 MQSD-OBJECTNAME       PIC X(48) VALUE SPACES.
+           15 MQSD-ALTERNATEUSERID  PIC X(12) VALUE SPACES.
+           15 MQSD-ALTSECURITYID    PIC X(40) VALUE LOW-VALUES.
+           15 MQSD-SUBEXPIRY        PIC S9(9) BINARY VALUE -1.
+           15 MQSD-OBJECTSTRING.
+              20 MQSD-OS-VSPTR      PIC X(4) VALUE LOW-VALUES.
+              20 MQSD-OS-VSOFFSET   PIC S9(9) BINARY VALUE 0.
+              20 MQSD-OS-VSBUFSIZE  PIC S9(9) BINARY VALUE 0.
+              20 MQSD-OS-VSLENGTH   PIC S9(9) BINARY VALUE 0.
+              20 MQSD-OS-VSCCSID    PIC S9(9) BINARY VALUE 0.
+           15 MQSD-SUBNAME.
+              20 MQSD-SN-VSPTR      PIC X(4) VALUE LOW-VALUES.
+              20 MQSD-SN-VSOFFSET   PIC S9(9) BINARY VALUE 0.
+              20 MQSD-SN-VSBUFSIZE  PIC S9(9) BINARY VALUE 0.
+              20 MQSD-SN-VSLENGTH   PIC S9(9) BINARY VALUE 0.
+              20 MQSD-SN-VSCCSID    PIC S9(9) BINARY VALUE 0.
+           15 MQSD-SUBUSERDATA.
+              20 MQSD-SU-VSPTR      PIC X(4) VALUE LOW-VALUES.
+              20 MQSD-SU-VSOFFSET   PIC S9(9) BINARY VALUE 0.
+              20 MQSD-SU-VSBUFSIZE  PIC S9(9) BINARY VALUE 0.
+              20 MQSD-SU-VSLENGTH   PIC S9(9) BINARY VALUE 0.
+              20 MQSD-SU-VSCCSID    PIC S9(9) BINARY VALUE 0.
+           15 MQSD-SUBCORRELID      PIC X(24) VALUE LOW-VALUES.
+           15 MQSD-PUBPRIORITY      PIC S9(9) BINARY VALUE -3.
+           15 MQSD-PUBACCTTOKEN     PIC X(32) VALUE LOW-VALUES.
+           15 MQSD-PUBAPPLIDDATA    PIC X(32) VALUE SPACES.
+           15 MQSD-SELECTIONSTRING.
+              20 MQSD-SS-VSPTR      PIC X(4) VALUE LOW-VALUES.
+              20 MQSD-SS-VSOFFSET   PIC S9(9) BINARY VALUE 0.
+              20 MQSD-SS-VSBUFSIZE  PIC S9(9) BINARY VALUE 0.
+              20 MQSD-SS-VSLENGTH   PIC S9(9) BINARY VALUE 0.
+              20 MQSD-SS-VSCCSID    PIC S9(9) BINARY VALUE 0.
+           15 MQSD-SUBLEVEL         PIC S9(9) BINARY VALUE 1.
+           15 MQSD-RESOBJECTSTRING.
+              20 MQSD-RO-VSPTR      PIC X(4) VALUE LOW-VALUES.
+              20 MQSD-RO-VSOFFSET   PIC S9(9) BINARY VALUE 0.
+              20 MQSD-RO-VSBUFSIZE  PIC S9(9) BINARY VALUE 0.
+              20 MQSD-RO-VSLENGTH   PIC S9(9) BINARY VALUE 0.
+              20 MQSD-RO-VSCCSID    PIC S9(9) BINARY VALUE 0.

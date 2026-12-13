@@ -10,6 +10,7 @@ from __future__ import annotations
 # call -> its parameters, in order (IBM's names); every one is passed BY REFERENCE
 CALLS: dict[str, tuple[str, ...]] = {
     "MQCONN": ("QMgrName", "Hconn", "CompCode", "Reason"),
+    "MQCONNX": ("QMgrName", "ConnectOpts", "Hconn", "CompCode", "Reason"),
     "MQDISC": ("Hconn", "CompCode", "Reason"),
     "MQOPEN": ("Hconn", "ObjDesc", "Options", "Hobj", "CompCode", "Reason"),
     "MQCLOSE": ("Hconn", "Hobj", "Options", "CompCode", "Reason"),
@@ -26,7 +27,6 @@ MQLONG = frozenset({"Hconn", "Hobj", "Options", "CompCode", "Reason", "BufferLen
 
 # the MQI calls not modelled, each refused by name (a translation hole; the oracle has no symbol for them)
 UNMODELLED: dict[str, str] = {
-    "MQCONNX": "batch MQ: extended connection options (MQCNO, W6)",
     "MQBEGIN": "a unit of work of MQ's own (W5: no IBM z/OS statement)",
     "MQINQ": "object attributes (MQINQ / MQSET)",
     "MQSET": "object attributes (MQINQ / MQSET)",
@@ -64,7 +64,33 @@ REASONS = {
 }
 WARNINGS = frozenset({2002, 2079, 2080})  # MQCC_WARNING; every other non-zero reason here is MQCC_FAILED
 
-# IBM's documented lengths of the structures the stand-in copybooks declare (version 1 each: det/copy/CMQ*.cpy)
-LENGTHS = {"CMQODV": 168, "CMQMDV": 324, "CMQGMOV": 72, "CMQPMOV": 128, "CMQTML": 684}
+# IBM's documented lengths of the structures the stand-in copybooks declare (det/copy/CMQ*.cpy; 31-bit z/OS for
+# pointer-bearing structures CMQCBDV and CMQSDV: W12)
+LENGTHS = {
+    "CMQODV": 168,
+    "CMQMDV": 324,
+    "CMQMD2V": 364,
+    "CMQGMOV": 72,
+    "CMQPMOV": 128,
+    "CMQTML": 684,
+    "CMQCNOV": 12,
+    "CMQPDV": 24,
+    "CMQSTSV": 224,
+    "CMQCBDV": 156,
+    "CMQSDV": 312,
+}
 # the stand-ins GitGalaxy writes (never IBM's members): shipped only with the model behind them (owner, 2026-10-11)
-STAND_INS = ("CMQV", "CMQODV", "CMQMDV", "CMQGMOV", "CMQPMOV", "CMQTML")
+STAND_INS = (
+    "CMQV",
+    "CMQODV",
+    "CMQMDV",
+    "CMQMD2V",
+    "CMQGMOV",
+    "CMQPMOV",
+    "CMQTML",
+    "CMQCNOV",
+    "CMQPDV",
+    "CMQSTSV",
+    "CMQCBDV",
+    "CMQSDV",
+)

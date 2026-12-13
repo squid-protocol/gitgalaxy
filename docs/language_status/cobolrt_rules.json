@@ -430,7 +430,9 @@
     "r",
     "event",
     "planned",
-    "clear"
+    "clear",
+    "connectQmgr",
+    "checkMd"
    ]
   },
   {
@@ -4839,10 +4841,11 @@
   {
    "id": "RT-MQ-CONNECTION",
    "family": "MQ",
-   "title": "MQCONN / MQDISC and Hconn validation: under CICS (W10) default Hconn 0 is valid and MQDISC is inert; under MODE BATCH (W11) MQCONN returns handles 1, 2, ... and MQDISC closes handles, commits UOW and invalidates Hconn; any other Hconn is MQRC_HCONN_ERROR and unmodelled MQI verbs are refused by name",
+   "title": "MQCONN / MQCONNX (CNO v1) / MQDISC and Hconn validation: under CICS (W10) default Hconn 0 is valid and MQDISC is inert; under MODE BATCH (W11) MQCONN / MQCONNX return handles 1, 2, ... and MQDISC closes handles, commits UOW and invalidates Hconn; any other Hconn is MQRC_HCONN_ERROR and unmodelled options/verbs are refused by name",
    "methods": [
     "hconnReason",
     "mqconn",
+    "mqconnx",
     "mqdisc",
     "refused"
    ],
@@ -4852,7 +4855,8 @@
    "register": [
     "W6",
     "W10",
-    "W11"
+    "W11",
+    "W12"
    ],
    "status": "REFUSED",
    "calibration": "uncalibrated"

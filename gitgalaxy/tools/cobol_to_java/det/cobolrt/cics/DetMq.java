@@ -50,6 +50,10 @@ public final class DetMq {
         qm(task, "MQCONN").mqconn(r(qmgrName), r(hconn), r(cc), r(rc));
     }
 
+    public static void mqconnx(CicsTask task, Field qmgrName, Field cno, Field hconn, Field cc, Field rc) {
+        qm(task, "MQCONNX").mqconnx(r(qmgrName), r(cno), r(hconn), r(cc), r(rc));
+    }
+
     public static void mqdisc(CicsTask task, Field hconn, Field cc, Field rc) {
         qm(task, "MQDISC").mqdisc(r(hconn), r(cc), r(rc));
     }

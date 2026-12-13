@@ -66,6 +66,20 @@ def md(**f) -> bytes:
     ])  # fmt: skip
 
 
+def md2(**f) -> bytes:
+    gid = f.pop("groupid", b"")
+    seq = f.pop("msgseqnumber", 1)
+    off = f.pop("offset", 0)
+    flags = f.pop("msgflags", 0)
+    orig = f.pop("originallength", -1)
+    gid_b = gid if isinstance(gid, bytes) else gid.encode()
+    return md(version=2, **f) + b"".join([gid_b + b"\0" * (24 - len(gid_b)), _l(seq), _l(off), _l(flags), _l(orig)])
+
+
+def cno(options: int = 0, version: int = 1, strucid: str = "CNO ") -> bytes:
+    return b"".join([_c(strucid, 4), _l(version), _l(options)])
+
+
 def od(name: str, qmgr: str = "", objtype: int = 1, version: int = 1) -> bytes:
     return b"".join([_c("OD  ", 4), _l(version), _l(objtype), _c(name, 48), _c(qmgr, 48), _c("CSQ.*", 48), _c("", 12)])
 
@@ -129,6 +143,10 @@ def PUT1(name, data, options=0, m=None, **k):
 
 def UOW(rollback):
     return ("UOW", str(rollback))
+
+
+def CONNX(qmgr: str, options: int = 0, version: int = 1, strucid: str = "CNO "):
+    return ("CONNX", qmgr, cno(options, version, strucid).hex())
 
 
 SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
@@ -469,6 +487,49 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
             (("END",), None),
         ],
     ),
+    (
+        "batch-connx-ok",  # W12: MQCONNX with MQCNO v1 and MQCNO_NONE connects like MQCONN
+        state(q("A", "hi"), mode="batch"),
+        [
+            (CONNX("OTHER"), "2/2058"),
+            (CONNX("-"), "0/0"),
+            (CONNX("CSQ1"), "1/2002"),
+            (OPEN("A", INPUT_SHARED), "0/0"),
+            (GET(1, G_NOSYNC), "0/0"),
+            (("DISC",), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "cics-connx-ok",  # W12: MQCONNX under CICS behaves like CICS MQCONN (W10)
+        state(q("A")),
+        [
+            (CONNX("ANY"), "0/0"),
+            (CONNX("CSQ1"), "1/2002"),
+            (("DISC",), "0/0"),
+        ],
+    ),
+    ("connx-bad-strucid-refused", state(q("A"), mode="batch"), [(CONNX("CSQ1", strucid="BAD "), REFUSED)]),
+    ("connx-v2-refused", state(q("A"), mode="batch"), [(CONNX("CSQ1", version=2), REFUSED)]),
+    ("connx-options-refused", state(q("A"), mode="batch"), [(CONNX("CSQ1", options=1), REFUSED)]),
+    (
+        "md-v2-put-and-get",  # W12: MQMD version 2 with default grouping fields succeeds on PUT and GET
+        state(q("A")),
+        [
+            (OPEN("A", OUTPUT | INPUT_SHARED), "0/0"),
+            (PUT(1, "v2msg", P_NOSYNC, m=md2(format="MQSTR")), "0/0"),
+            (GET(1, G_NOSYNC, m=md2()), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "md-v2-grouping-refused",  # W12: non-default MQMD v2 grouping/segmentation stays refused
+        state(q("A")),
+        [
+            (OPEN("A", OUTPUT), "0/0"),
+            (PUT(1, "grp", P_NOSYNC, m=md2(msgflags=8)), REFUSED),
+        ],
+    ),
 ]
 
 C_DRIVER = r"""
@@ -484,6 +545,7 @@ int MQPUT(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsign
 int MQPUT1(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*,
            unsigned char*);
 int MQCONN(unsigned char*, unsigned char*, unsigned char*, unsigned char*);
+int MQCONNX(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*);
 int MQDISC(unsigned char*, unsigned char*, unsigned char*);
 int MQCMIT(unsigned char*, unsigned char*, unsigned char*);
 int MQBACK(unsigned char*, unsigned char*, unsigned char*);
@@ -516,6 +578,13 @@ int main(void) {
             if (strcmp(a, "-") != 0) memcpy(qm, a, strlen(a) < 48 ? strlen(a) : 48);
             MQCONN((unsigned char *)qm, hconn, cc, rc);
             printf("CONN %d/%d hconn=%d\n", g(cc), g(rc), g(hconn)); continue;
+        }
+        if (!strcmp(verb, "CONNX")) {
+            char qm[49]; memset(qm, ' ', 48);
+            if (strcmp(a, "-") != 0) memcpy(qm, a, strlen(a) < 48 ? strlen(a) : 48);
+            unhex(b, x1);
+            MQCONNX((unsigned char *)qm, x1, hconn, cc, rc);
+            printf("CONNX %d/%d hconn=%d\n", g(cc), g(rc), g(hconn)); continue;
         }
         if (!strcmp(verb, "DISC")) { MQDISC(hconn, cc, rc); printf("DISC %d/%d hconn=%d\n", g(cc), g(rc), g(hconn)); continue; }
         if (!strcmp(verb, "CMIT")) { MQCMIT(hconn, cc, rc); printf("CMIT %d/%d\n", g(cc), g(rc)); continue; }
@@ -594,6 +663,17 @@ public class Probe {
                         }
                         qm.mqconn(r(qmName), r(hconn), r(cc), r(rc));
                         System.out.println("CONN " + g(cc) + "/" + g(rc) + " hconn=" + g(hconn));
+                    }
+                    case "CONNX" -> {
+                        byte[] qmName = new byte[48];
+                        java.util.Arrays.fill(qmName, (byte) ' ');
+                        if (!t[1].equals("-")) {
+                            byte[] raw = t[1].getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+                            System.arraycopy(raw, 0, qmName, 0, Math.min(raw.length, 48));
+                        }
+                        byte[] cnoBytes = x(t[2]);
+                        qm.mqconnx(r(qmName), r(cnoBytes), r(hconn), r(cc), r(rc));
+                        System.out.println("CONNX " + g(cc) + "/" + g(rc) + " hconn=" + g(hconn));
                     }
                     case "DISC" -> {
                         qm.mqdisc(r(hconn), r(cc), r(rc));
@@ -925,10 +1005,16 @@ def test_each_stand_in_is_ibms_version_1_structure(name, length):
 
 def test_the_stand_ins_hold_ibms_initial_values():
     assert _image("CMQMDV") == md()
+    assert _image("CMQMD2V") == md2()
     assert _image("CMQODV") == od("")
     assert _image("CMQGMOV") == gmo()
     assert _image("CMQPMOV") == pmo()
     assert _image("CMQTML") == EQ.mqtm({"appltype": 0}, "latin-1")
+    assert _image("CMQCNOV") == cno()
+    assert _image("CMQPDV")[:8] == b"PD  " + _l(1)
+    assert _image("CMQSTSV")[:8] == b"STAT" + _l(1)
+    assert _image("CMQCBDV")[:8] == b"CBD " + _l(1)
+    assert _image("CMQSDV")[:8] == b"SD  " + _l(1)
 
 
 def test_cmqv_declares_only_the_modelled_constants_with_ibms_values():
@@ -1012,6 +1098,9 @@ def test_a_cics_mqopen_is_a_runtime_call_with_every_item_by_reference():
     assert mq.call(g, "MQCONN", _args("OD", "HC", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.cics.DetMq.mqconn(task, f_OD, f_HC, f_CC, f_RC);"
     ]
+    assert mq.call(g, "MQCONNX", _args("OD", "OD", "HC", "CC", "RC"), "  ") == [
+        "  __PACKAGE__.cobolrt.cics.DetMq.mqconnx(task, f_OD, f_OD, f_HC, f_CC, f_RC);"
+    ]
     assert mq.call(g, "MQDISC", _args("HC", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.cics.DetMq.mqdisc(task, f_HC, f_CC, f_RC);"
     ]
@@ -1031,6 +1120,9 @@ def test_batch_mq_calls_route_to_batch_mq_runtime():
     assert mq.call(g, "MQCONN", _args("OD", "HC", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.mq.BatchMq.mqconn(f_OD, f_HC, f_CC, f_RC);"
     ]
+    assert mq.call(g, "MQCONNX", _args("OD", "OD", "HC", "CC", "RC"), "  ") == [
+        "  __PACKAGE__.cobolrt.mq.BatchMq.mqconnx(f_OD, f_OD, f_HC, f_CC, f_RC);"
+    ]
     assert mq.call(g, "MQOPEN", _args("HC", "OD", "OPT", "HO", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.mq.BatchMq.mqopen(f_HC, f_OD, f_OPT, f_HO, f_CC, f_RC);"
     ]
@@ -1048,12 +1140,12 @@ def test_batch_mq_calls_route_to_batch_mq_runtime():
 @pytest.mark.parametrize("prog, args, why", [
     ("MQOPEN", ("HC", "OD", "OPT", "HO", "CC"), "6 items BY REFERENCE"),  # arity
     ("MQCONN", ("OD", "HC", "CC"), "4 items BY REFERENCE"),  # arity
+    ("MQCONNX", ("OD", "OD", "HC", "CC"), "5 items BY REFERENCE"),  # arity
     ("MQCMIT", ("HC", "CC"), "3 items BY REFERENCE"),  # arity
     ("MQCLOSE", ("HC", "HO", "C5", "CC", "RC"), "not a fullword BINARY item"),  # COMP-5: native on the oracle
     ("MQCLOSE", ("HC", "HO", "HALF", "CC", "RC"), "not a fullword BINARY item"),
     ("MQCMIT", ("C5", "CC", "RC"), "not a fullword BINARY item"),
     ("MQINQ", ("HC", "HO"), "object attributes"),
-    ("MQCONNX", ("OD", "HC", "CC", "RC"), "batch MQ"),
     ("MQBEGIN", ("HC", "OD", "CC", "RC"), "a unit of work of MQ's own"),
 ])  # fmt: skip
 def test_what_the_runtime_does_not_model_is_a_named_hole(prog, args, why):
@@ -1101,12 +1193,15 @@ def test_batch_cobol_mq_program_translates_with_zero_holes(tmp_path):
                 "           COPY CMQV.",
                 "       01  MQ-OD.",
                 "           COPY CMQODV.",
+                "       01  MQ-CNO.",
+                "           COPY CMQCNOV.",
                 "       01  MQ-MD.",
-                "           COPY CMQMDV.",
+                "           COPY CMQMD2V.",
                 "       01  MQ-PMO.",
                 "           COPY CMQPMOV.",
                 "       PROCEDURE DIVISION.",
-                "           CALL 'MQCONN' USING WS-QMGR WS-HCONN WS-CC WS-RC.",
+                "           CALL 'MQCONNX' USING WS-QMGR MQ-CNO WS-HCONN",
+                "                                WS-CC WS-RC.",
                 "           MOVE 'OUT.Q' TO MQOD-OBJECTNAME.",
                 "           MOVE MQOO-OUTPUT TO WS-OPTS.",
                 "           CALL 'MQOPEN' USING WS-HCONN MQ-OD WS-OPTS WS-HOBJ",
@@ -1128,7 +1223,7 @@ def test_batch_cobol_mq_program_translates_with_zero_holes(tmp_path):
     res = P.translate(cbl, [COPY], stub, "pkg", None, tmp_path / "out")
     assert not res.stats["holes"], res.stats["holes"]
     java_src = res.java
-    for verb in ("mqconn", "mqopen", "mqput", "mqcmit", "mqclose", "mqdisc"):
+    for verb in ("mqconnx", "mqopen", "mqput", "mqcmit", "mqclose", "mqdisc"):
         assert f"pkg.cobolrt.mq.BatchMq.{verb}(" in java_src, verb
     assert "DetMq" not in java_src
 

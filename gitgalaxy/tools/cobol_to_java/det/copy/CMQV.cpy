@@ -44,6 +44,11 @@
         10 MQPMO-FAIL-IF-QUIESCING      PIC S9(9) BINARY VALUE 8192.
         10 MQPMO-NO-CONTEXT             PIC S9(9) BINARY VALUE 16384.
         10 MQCO-NONE                    PIC S9(9) BINARY VALUE 0.
+        10 MQCNO-NONE                   PIC S9(9) BINARY VALUE 0.
+        10 MQCNO-STANDARD-BINDING       PIC S9(9) BINARY VALUE 0.
+        10 MQCNO-VERSION-1              PIC S9(9) BINARY VALUE 1.
+        10 MQMD-VERSION-1               PIC S9(9) BINARY VALUE 1.
+        10 MQMD-VERSION-2               PIC S9(9) BINARY VALUE 2.
         10 MQMI-NONE                    PIC X(24) VALUE LOW-VALUES.
         10 MQCI-NONE                    PIC X(24) VALUE LOW-VALUES.
         10 MQFMT-NONE                   PIC X(8) VALUE SPACES.

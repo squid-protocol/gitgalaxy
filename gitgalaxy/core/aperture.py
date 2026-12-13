@@ -223,13 +223,82 @@ def _same_license(a: str, b: str) -> bool:
     return a[:_LICENSE_FAMILY_CHARS] in b or b[:_LICENSE_FAMILY_CHARS] in a
 
 
+def _entry_is_dir(entry: os.DirEntry) -> bool:
+    """`Path(entry.path).is_dir()`, answered from the directory listing's d_type when it can be.
+
+    Both follow symlinks. They differ only on a failed stat: a DirEntry swallows ENOENT alone, pathlib also
+    ENOTDIR / EBADF / ELOOP (a symlink loop), so on any error pathlib gives the answer (or raises) as before."""
+    try:
+        return entry.is_dir()
+    except OSError:
+        return Path(entry.path).is_dir()
+
+
+class DirectoryListings:
+    """One `os.scandir` per directory per scan, shared by every census gate that reads a directory.
+
+    The vendored-copy probe, the generated-docs probe and the source-file probe each listed the same directory
+    (a container's children once as children, once as themselves), and pathlib stat'ed every entry to ask
+    `is_dir()`. A listing is kept as its DirEntry objects, whose d_type answers `is_dir()` / `is_file()` without
+    a stat, in readdir order. A listing that failed keeps its OSError and raises it again on every read, so a
+    caller sees exactly what a fresh listing would have shown it. License texts are kept per directory too."""
+
+    def __init__(self) -> None:
+        self._entries: dict[str, list[os.DirEntry] | OSError] = {}
+        self._licenses: dict[str, tuple[frozenset[str], bool] | OSError] = {}
+
+    def entries(self, directory: str | Path) -> list[os.DirEntry]:
+        key = os.fspath(directory)
+        hit = self._entries.get(key)
+        if hit is None:
+            try:
+                with os.scandir(key) as it:
+                    hit = list(it)
+            except OSError as exc:
+                hit = exc
+            self._entries[key] = hit
+        if isinstance(hit, OSError):
+            raise hit
+        return hit
+
+    def license_texts(self, directory: str | Path) -> tuple[frozenset[str], bool]:
+        """Normalized texts of the license files directly in `directory`, and whether it has a licenses/ dir."""
+        key = os.fspath(directory)
+        hit = self._licenses.get(key)
+        if hit is None:
+            try:
+                hit = self._read_license_texts(key)
+            except OSError as exc:
+                hit = exc
+            self._licenses[key] = hit
+        if isinstance(hit, OSError):
+            raise hit
+        return hit
+
+    def _read_license_texts(self, directory: str) -> tuple[frozenset[str], bool]:
+        texts: set[str] = set()
+        has_dir = False
+        for entry in self.entries(directory):
+            if _entry_is_dir(entry):
+                has_dir = has_dir or entry.name.lower() in _LICENSE_DIRS
+            elif _LICENSE_FILE.match(entry.name):
+                try:
+                    with open(entry.path, "rb") as fh:
+                        raw = fh.read(_LICENSE_READ_BYTES)
+                except OSError:
+                    continue
+                texts.add(_license_family(raw.decode("utf-8", "ignore")))
+        return frozenset(texts), has_dir
+
+
 class VendorDirectoryDetector:
     """#4545: decides whether a directory under `root` is a vendored copy of another project."""
 
-    def __init__(self, root: str | Path):
+    def __init__(self, root: str | Path, listings: DirectoryListings | None = None):
         self.root = Path(root)
         self._cache: dict[str, bool] = {}
         self._root_licenses: frozenset[str] | None = None
+        self._listings = listings if listings is not None else DirectoryListings()
 
     @staticmethod
     def is_container_name(name: str) -> bool:
@@ -257,8 +326,11 @@ class VendorDirectoryDetector:
             if low.endswith(".framework"):
                 return True
             if self.is_container_name(name):
+                listings = self._listings
                 children = [
-                    c for c in directory.iterdir() if c.is_dir() and not c.name.startswith(".") and any(c.iterdir())
+                    Path(c.path)
+                    for c in listings.entries(directory)
+                    if _entry_is_dir(c) and not c.name.startswith(".") and listings.entries(c.path)
                 ]
                 foreign = sum(1 for c in children if self._has_foreign_license(c))
                 return foreign > 0 and 2 * foreign >= len(children)
@@ -268,29 +340,16 @@ class VendorDirectoryDetector:
         except OSError:
             return False
 
-    @staticmethod
-    def _license_texts(directory: Path) -> tuple[set[str], bool]:
+    def _license_texts(self, directory: Path) -> tuple[frozenset[str], bool]:
         """Normalized texts of the license files directly in `directory`, and whether it has a licenses/ dir."""
-        texts: set[str] = set()
-        has_dir = False
-        for entry in directory.iterdir():
-            if entry.is_dir():
-                has_dir = has_dir or entry.name.lower() in _LICENSE_DIRS
-            elif _LICENSE_FILE.match(entry.name):
-                try:
-                    with open(entry, "rb") as fh:
-                        raw = fh.read(_LICENSE_READ_BYTES)
-                except OSError:
-                    continue
-                texts.add(_license_family(raw.decode("utf-8", "ignore")))
-        return texts, has_dir
+        return self._listings.license_texts(directory)
 
     def _root_license_set(self) -> frozenset[str]:
         if self._root_licenses is None:
             try:
                 root_texts, root_dir = self._license_texts(self.root)
             except OSError:
-                root_texts, root_dir = set(), False
+                root_texts, root_dir = frozenset(), False
             # a root with only a licenses/ directory still declares a license of its own
             self._root_licenses = frozenset(root_texts | ({""} if root_dir else set()))
         return self._root_licenses
@@ -442,6 +501,30 @@ def _is_public_key_material(path_obj: Path) -> bool:
     return path_obj.suffix.lower() in _DER_CERT_EXTENSIONS and _is_der_public_certificate(head)
 
 
+_UNSET: Any = object()
+
+
+class _FnmatchSet:
+    """`any(fnmatch.fnmatch(name, p) for p in patterns)` as one compiled regex.
+
+    fnmatch.fnmatch normcases both sides and matches `fnmatch.translate(p)` from the start of the name; the
+    translations are anchored at the end (`\\Z`), so their alternation matches exactly when one of them does."""
+
+    def __init__(self, patterns: Any) -> None:
+        self.patterns = tuple(patterns)
+        self._regex = (
+            re.compile("|".join(fnmatch.translate(os.path.normcase(p)) for p in self.patterns))
+            if self.patterns
+            else None
+        )
+
+    def __bool__(self) -> bool:
+        return self._regex is not None
+
+    def match(self, name: str) -> bool:
+        return self._regex is not None and self._regex.match(os.path.normcase(name)) is not None
+
+
 class ApertureReason(str):
     """A block reason (a str) that also names the gate that produced it."""
 
@@ -510,6 +593,7 @@ class ApertureFilter:
             self.logger.setLevel(logging.INFO)
 
         self.root = Path(root_dir).resolve()
+        self._root_str = str(self.root)
         self.registry = language_definitions
         self.config = aperture_config or {}
 
@@ -584,6 +668,10 @@ class ApertureFilter:
         self._intent_cache: set[str] = set()
         self._generated_docs_dir_cache: dict[str, bool] = {}
         self._source_dir_cache: dict[str, bool] = {}
+        # _ignore_verdict: (dir, in CI tree, intent) -> the directory parts' verdict; parent dir -> generated docs.
+        self._dir_part_verdicts: dict[tuple[str, bool, bool], str | None] = {}
+        self._docs_parent_verdicts: dict[str, bool] = {}
+        self._matchers: tuple[Any, tuple[_FnmatchSet, _FnmatchSet, _FnmatchSet]] | None = None
 
         self.logger.debug(f"Initializing Aperture Filter for project: '{self.root.name}'...")
 
@@ -600,7 +688,9 @@ class ApertureFilter:
         # #8708: ambiguous-named directories (rel path -> holds no source), probed once each.
         self._noise_dir_cache: dict[str, bool] = {}
         # #4545: vendored copies of other projects under non-reserved names.
-        self._vendor_dirs = VendorDirectoryDetector(self.root)
+        # One scandir per directory for every directory gate below (the vendor, docs and source probes).
+        self._listings = DirectoryListings()
+        self._vendor_dirs = VendorDirectoryDetector(self.root, self._listings)
         # #4543: extension -> the comment syntax every language claiming it agrees on.
         self._comment_syntax = self._build_comment_syntax()
 
@@ -619,13 +709,25 @@ class ApertureFilter:
         still judged one by one, exactly as the git census judges them.
         """
         path_obj = Path(dir_path)
-        try:
-            relative_path = path_obj.relative_to(self.root).as_posix()
-        except ValueError:
-            relative_path = path_obj.as_posix()
+        relative_path = self._relative_posix(path_obj, path_obj.as_posix())
         return self._check_ignore_rules(
             relative_path, has_intent=path_obj.as_posix() in self._intent_cache, is_dir=True
         )
+
+    def _relative_posix(self, path_obj: Path, normalized_path: str) -> str:
+        """`path_obj.relative_to(self.root).as_posix()`, or `normalized_path` when it is not under the root.
+
+        On POSIX a Path's string is already normalized and compared case-sensitively, so "under the root" is a
+        string prefix test; elsewhere (case-insensitive Windows paths) pathlib decides, as before."""
+        if os.sep == "/":
+            text, root = str(path_obj), self._root_str
+            if text.startswith(root) and (len(text) == len(root) or text[len(root)] == "/" or root == "/"):
+                return text[len(root) :].lstrip("/") or "."
+            return normalized_path
+        try:
+            return path_obj.relative_to(self.root).as_posix()
+        except ValueError:
+            return normalized_path
 
     def evaluate_path_integrity(self, file_path: str | Path, has_intent: bool = False) -> tuple[bool, int, str]:
         """
@@ -641,14 +743,12 @@ class ApertureFilter:
         normalized_path = path_obj.as_posix()
         _, ext = os.path.splitext(path_obj.name)
 
-        try:
-            relative_path = path_obj.relative_to(self.root).as_posix()
-        except ValueError:
-            relative_path = normalized_path
+        relative_path = self._relative_posix(path_obj, normalized_path)
 
+        # one stat (was exists() + stat()): a missing file and a failed stat both measure 0
         try:
-            size_bytes = path_obj.stat().st_size if path_obj.exists() else 0
-        except OSError:
+            size_bytes = path_obj.stat().st_size
+        except (OSError, ValueError):
             size_bytes = 0
 
         # --- Gate 1.1: Credential Exposure Radar ---
@@ -1358,8 +1458,9 @@ class ApertureFilter:
     def _list_dir_files(self, rel_dir: str) -> list[str]:
         """Sorted file names directly inside rel_dir ([] when unreadable)."""
         try:
-            with os.scandir(self.root.joinpath(*rel_dir.split("/"))) as it:
-                return sorted(e.name for e in it if e.is_file())
+            return sorted(
+                e.name for e in self._listings.entries(self.root.joinpath(*rel_dir.split("/"))) if e.is_file()
+            )
         except OSError:
             return []
 
@@ -1418,46 +1519,28 @@ class ApertureFilter:
         parts = rel_path.split("/")
 
         # 1. Static Ignored Directories & Hidden Paths (CI trees exempt, #3278)
+        # The directory parts' verdict depends on those parts, the CI-tree flag and the intent only (never on
+        # is_dir or the file name), so it is worked out once per directory; the last part is judged per call.
         in_ci_tree = not self._CI_CONFIG_DIRS.isdisjoint(parts)
-        for i, part in enumerate(parts):
-            low_part = part.lower()
-            is_dir_part = i < len(parts) - 1 or is_dir
-            if low_part in self.ignored_directories:
-                # a file in the set (`.gitignore`, `LICENSE`) is excluded, but it is not a directory: generic reason
-                return f"Blocked (ignored directory: {part})" if is_dir_part else _GENERIC_IGNORE_REASON
-            if low_part in EVIDENCE_DIRECTORY_NAMES:
-                # #8708: a directory part is pruned on evidence (no source in its tree); a file of that name is not a
-                # directory, so it keeps the by-name verdict it always had (a `LICENSE` file).
-                if not is_dir_part:
-                    return _GENERIC_IGNORE_REASON
-                if self._is_noise_dir("/".join(parts[: i + 1])):
-                    return f"Blocked (ignored directory: {part})"
-            if low_part in VIRTUALENV_CANDIDATE_NAMES and self._is_virtualenv("/".join(parts[: i + 1])):
-                return _GENERIC_IGNORE_REASON
-            # the last part is the file itself: only directories are probed (no stat per file)
-            if i < len(parts) - 1 and self._vendor_dirs.is_vendored("/".join(parts[: i + 1])):
-                return _GENERIC_IGNORE_REASON
-
-            if (
-                part.startswith(".")
-                and part not in self.exact_match_files
-                and part not in self._CI_CONFIG_FILES
-                and not in_ci_tree
-                and not has_intent
-                and not (part in self._COPY_LIBRARY_DIRS and (is_dir or i < len(parts) - 1))
-            ):
-                return _GENERIC_IGNORE_REASON
+        last = len(parts) - 1
+        if last:
+            dir_key = (rel_path.rpartition("/")[0], in_ci_tree, has_intent)
+            dir_verdict = self._dir_part_verdicts.get(dir_key, _UNSET)
+            if dir_verdict is _UNSET:
+                dir_verdict = None
+                for i in range(last):
+                    dir_verdict = self._part_verdict(parts, i, in_ci_tree, has_intent, is_dir)
+                    if dir_verdict is not None:
+                        break
+                self._dir_part_verdicts[dir_key] = dir_verdict
+            if dir_verdict is not None:
+                return dir_verdict
+        part_verdict = self._part_verdict(parts, last, in_ci_tree, has_intent, is_dir)
+        if part_verdict is not None:
+            return part_verdict
 
         # 2. Dynamic Documentation Debris Shield
-        path_obj = Path(rel_path)
-        # #5458: a directory is generated docs on evidence about the directory, never one file.
-        # A flagged ancestor covers descendants only while they hold no source/build files.
-        flagged_ancestor = False
-        for parent in path_obj.parents:
-            if str(parent) != "." and self._is_generated_docs_dir(str(parent)):
-                flagged_ancestor = True
-                break
-        if flagged_ancestor and not self._holds_source_files(str(path_obj.parent)):
+        if self._in_generated_docs(rel_path, parts):
             self.logger.debug(f"Dynamic Deflection: Asset '{rel_path}' blocked in auto-generated directory.")
             return _GENERIC_IGNORE_REASON
 
@@ -1469,21 +1552,96 @@ class ApertureFilter:
         # minified output by the content gates in is_in_scope.
 
         # 4. The Denylist (Vendor Blob Deflection)
-        filename = parts[-1]
-        for pattern in self.denylist_patterns:
-            if fnmatch.fnmatch(filename, pattern):
-                return _GENERIC_IGNORE_REASON
-
         # 5. Standard Iterative .gitignore Logic
-        for pattern in self.ignore_patterns:
-            if pattern.endswith("/"):
-                if any(fnmatch.fnmatch(p + "/", pattern) for p in parts):
-                    return _GENERIC_IGNORE_REASON
-            else:
-                if fnmatch.fnmatch(rel_path, pattern) or fnmatch.fnmatch(filename, pattern):
-                    return _GENERIC_IGNORE_REASON
+        # Each pattern list is one compiled alternation of its fnmatch translations (_FnmatchSet): the same answer
+        # as `any(fnmatch.fnmatch(...))` over the list, without a Python call per pattern.
+        filename = parts[-1]
+        deny, ignore_dirs, ignore_paths = self._pattern_matchers()
+        if deny.match(filename):
+            return _GENERIC_IGNORE_REASON
+        if ignore_dirs and any(ignore_dirs.match(p + "/") for p in parts):
+            return _GENERIC_IGNORE_REASON
+        if ignore_paths and (ignore_paths.match(rel_path) or ignore_paths.match(filename)):
+            return _GENERIC_IGNORE_REASON
 
         return None
+
+    def _part_verdict(self, parts: list[str], i: int, in_ci_tree: bool, has_intent: bool, is_dir: bool) -> str | None:
+        """Section 1 of _ignore_verdict for the path's i-th part: the block reason, or None."""
+        part = parts[i]
+        low_part = part.lower()
+        is_dir_part = i < len(parts) - 1 or is_dir
+        if low_part in self.ignored_directories:
+            # a file in the set (`.gitignore`, `LICENSE`) is excluded, but it is not a directory: generic reason
+            return f"Blocked (ignored directory: {part})" if is_dir_part else _GENERIC_IGNORE_REASON
+        if low_part in EVIDENCE_DIRECTORY_NAMES:
+            # #8708: a directory part is pruned on evidence (no source in its tree); a file of that name is not a
+            # directory, so it keeps the by-name verdict it always had (a `LICENSE` file).
+            if not is_dir_part:
+                return _GENERIC_IGNORE_REASON
+            if self._is_noise_dir("/".join(parts[: i + 1])):
+                return f"Blocked (ignored directory: {part})"
+        if low_part in VIRTUALENV_CANDIDATE_NAMES and self._is_virtualenv("/".join(parts[: i + 1])):
+            return _GENERIC_IGNORE_REASON
+        # the last part is the file itself: only directories are probed (no stat per file)
+        if i < len(parts) - 1 and self._vendor_dirs.is_vendored("/".join(parts[: i + 1])):
+            return _GENERIC_IGNORE_REASON
+
+        if (
+            part.startswith(".")
+            and part not in self.exact_match_files
+            and part not in self._CI_CONFIG_FILES
+            and not in_ci_tree
+            and not has_intent
+            and not (part in self._COPY_LIBRARY_DIRS and (is_dir or i < len(parts) - 1))
+        ):
+            return _GENERIC_IGNORE_REASON
+        return None
+
+    def _in_generated_docs(self, rel_path: str, parts: list[str]) -> bool:
+        """#5458: a directory is generated docs on evidence about the directory, never one file.
+        A flagged ancestor covers descendants only while they hold no source/build files.
+
+        The verdict depends on the parent directory alone and is kept per parent. A plain relative POSIX path
+        (no empty or `.` part) names its parent and ancestors by string prefix; any other spelling goes through
+        pathlib, which normalizes it, exactly as before."""
+        if os.sep == "/" and "" not in parts and "." not in parts:
+            parent = rel_path.rpartition("/")[0] or "."
+            hit = self._docs_parent_verdicts.get(parent)
+            if hit is None:
+                flagged_ancestor = False
+                ancestor = parent
+                while ancestor != ".":
+                    if self._is_generated_docs_dir(ancestor):
+                        flagged_ancestor = True
+                        break
+                    ancestor = ancestor.rpartition("/")[0] or "."
+                hit = self._docs_parent_verdicts[parent] = flagged_ancestor and not self._holds_source_files(parent)
+            return hit
+        path_obj = Path(rel_path)
+        flagged_ancestor = False
+        for parent_path in path_obj.parents:
+            if str(parent_path) != "." and self._is_generated_docs_dir(str(parent_path)):
+                flagged_ancestor = True
+                break
+        return flagged_ancestor and not self._holds_source_files(str(path_obj.parent))
+
+    def _pattern_matchers(self) -> tuple["_FnmatchSet", "_FnmatchSet", "_FnmatchSet"]:
+        """(denylist, .gitignore `dir/` patterns, other .gitignore patterns), compiled once and rebuilt only when
+        either pattern list changes."""
+        key = (tuple(self.denylist_patterns), tuple(self.ignore_patterns))
+        hit = self._matchers
+        if hit is None or hit[0] != key:
+            deny, ignore = key
+            hit = self._matchers = (
+                key,
+                (
+                    _FnmatchSet(deny),
+                    _FnmatchSet([p for p in ignore if p.endswith("/")]),
+                    _FnmatchSet([p for p in ignore if not p.endswith("/")]),
+                ),
+            )
+        return hit[1]
 
     def _load_gitignore_patterns(self) -> list[str]:
         """Reads local .gitignore files to identify un-tracked noise."""

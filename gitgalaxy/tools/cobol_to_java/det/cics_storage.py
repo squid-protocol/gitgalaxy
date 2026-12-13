@@ -51,7 +51,7 @@ class StorageCommands:
             if opts.get("DATA") and opts.get("DATAPOINTER"):
                 raise CicsError(_msg(key, "at_most_one", "DATAPOINTER"))
             if opts.get("DATA"):  # #6876 (X47): the storage a 01 LINKAGE record addresses (SET ADDRESS OF rec TO ptr)
-                m = re.fullmatch(r"(?is)\s*([A-Z][A-Z0-9-]*)\s*", opts["DATA"])
+                m = re.fullmatch(r"(?is)\A\s*([A-Z][A-Z0-9-]*)\s*", opts["DATA"])
                 if m is None:
                     raise CicsError("FREEMAIN DATA: a data area is the COBOL form")
                 try:
@@ -73,7 +73,7 @@ class StorageCommands:
             raise CicsError(_msg(key, "at_most_one", "USERDATAKEY"))
         img = opts.get("INITIMG")
         if img is not None:
-            if _literal(img) is not None or not re.fullmatch(r"(?is)\s*[A-Z][A-Z0-9-]*\s*", img):
+            if _literal(img) is not None or not re.fullmatch(r"(?is)\A\s*[A-Z][A-Z0-9-]*\s*", img):
                 raise CicsError(
                     'GETMAIN INITIMG as a literal: a data area is the COBOL form (IBM: "In COBOL programs only, you must use a data area rather than a data value", #8058)'
                 )

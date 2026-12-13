@@ -32,7 +32,7 @@ from gitgalaxy.core.source_text import decode_bytes
 from gitgalaxy.tools.sensors import libsurface, reach
 
 MIN_REPEAT = 5  # a swap seen this often in one change is reported as a repeated rename
-_CALL = re.compile(r"([A-Za-z_]\w*)\s*\(")
+_CALL = re.compile(r"(?<![A-Za-z_])([A-Za-z_]\w*)\s*\(")
 # a language keyword or C type before a parenthesis is a statement or a declarator, not a call
 _NOT_CALLS = frozenset(
     [

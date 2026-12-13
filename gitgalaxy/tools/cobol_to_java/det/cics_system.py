@@ -139,7 +139,7 @@ class SystemCommands:
         refused). IBM gives no representation for the task number, so only the task's own number, EIBTASKN, is read: any
         other operand (a literal, a copy of it) is refused. A command with no origin option is refused: IBM's
         INVREQ RESP2 2 ("The command was specified with no arguments") does not say whether ASSOCIATION alone is none."""
-        if re.fullmatch(r"(?is)\s*EIBTASKN\s*", _arg(opts.get("ASSOCIATION"))) is None:
+        if re.fullmatch(r"(?is)\A\s*EIBTASKN\s*", _arg(opts.get("ASSOCIATION"))) is None:
             raise CicsError(
                 f"INQUIRE ASSOCIATION({opts.get('ASSOCIATION')}): only the task's own number, EIBTASKN, is "
                 "modelled (IBM gives no representation for the 4 bytes)"

@@ -209,7 +209,7 @@ def _gdg_defines(deck: str) -> list[tuple[str, int, bool, bool]]:
     commands = re.sub(r"[ \t][-+]\n", " ", text).upper().split("\n")
     out = []
     for command in commands:
-        if not re.match(r"\s*(?:DEF|DEFINE)\s+(?:GENERATIONDATAGROUP|GDG)\b", command):
+        if not re.match(r"\A\s*(?:DEF|DEFINE)\s+(?:GENERATIONDATAGROUP|GDG)\b", command):
             continue
         name = re.search(r"\bNAME\s*\(\s*([A-Z0-9#$@.\-]+)\s*\)", command)
         limit = re.search(r"\b(?:LIMIT|LIM)\s*\(\s*(\d{1,4})\s*\)", command)
@@ -227,7 +227,7 @@ def _cluster_sizes(deck: str) -> list[tuple[str, int, int]]:
     commands = re.sub(r"[ \t][-+]\n", " ", text).upper().split("\n")
     out: list[tuple[str, int, int]] = []
     for command in commands:
-        if not re.match(r"\s*(?:DEF|DEFINE)\s+(?:CLUSTER|CL)\b", command):
+        if not re.match(r"\A\s*(?:DEF|DEFINE)\s+(?:CLUSTER|CL)\b", command):
             continue
         name = re.search(r"\bNAME\s*\(\s*([A-Z0-9#$@.\-]+)\s*\)", command)
         if not name:
@@ -866,7 +866,7 @@ class BatchForge:
         was supplied for that member (the step then stays refused by name). /* ... */ comment lines are IDCAMS comments."""
         for d in st.dds:
             dsn = (d.get("dsn") or "") if d.get("dd") == dd else ""
-            m = re.fullmatch(r"([^()]*)\(([A-Za-z0-9@#$]{1,8})\)", dsn)
+            m = re.fullmatch(r"\A([^()]*)\(([A-Za-z0-9@#$]{1,8})\)", dsn)
             if not m:
                 continue
             # A key spelled `LIBRARY(MEMBER)` (the library text exactly as the step names it, e.g. `&CNTLLIB`) matches only

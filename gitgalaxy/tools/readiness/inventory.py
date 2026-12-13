@@ -109,7 +109,7 @@ def _copy_not_found(e: Exception) -> str:
     return m.group(0) if m else str(e).split(" found in")[0][-80:]
 
 
-_FREE_FORMAT = re.compile(r"(?im)^\s*>>\s*SOURCE\s+(?:FORMAT\s+)?(?:IS\s+)?FREE\b")
+_FREE_FORMAT = re.compile(r"(?im)(?:(?<!\n)|(?<=[^\n]\n))^\s*>>\s*SOURCE\s+(?:FORMAT\s+)?(?:IS\s+)?FREE\b")
 
 
 def program_text(text: str) -> str:
@@ -130,7 +130,7 @@ def program_text(text: str) -> str:
 
 def fallback_parse(prog, rel_prog, inv):
     text = program_text(read_source(prog).text)
-    cics_blocks = re.findall(r"(?i)\bEXEC\s+CICS\s+(.*?)\bEND-EXEC\b", text, re.S)
+    cics_blocks = re.findall(r"(?i)\bEXEC\s+CICS\s++(.*?)\bEND-EXEC\b", text, re.S)
     for block in cics_blocks:
         try:
             words, opts = C.parse_exec("EXEC CICS " + block + " END-EXEC")
@@ -143,7 +143,7 @@ def fallback_parse(prog, rel_prog, inv):
             count_unknown(inv, "cics_options", rel_prog)
 
     # SQL
-    sqls = re.findall(r"(?i)\bEXEC\s+SQL\s+(.*?)\bEND-EXEC\b", text, re.S)
+    sqls = re.findall(r"(?i)\bEXEC\s+SQL\s++(.*?)\bEND-EXEC\b", text, re.S)
     for s in sqls:
         s_up = s.upper()
         if "DECLARE" in s_up and "CURSOR" in s_up:

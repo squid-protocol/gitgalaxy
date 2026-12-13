@@ -16,11 +16,11 @@ import re
 
 from gitgalaxy.core.cobol_preprocessor import replace_text, statement_end
 
-_STATEMENT = re.compile(r"\s*REPLACE(?:\s|$)", re.I)  # no other COBOL statement starts with the word
-_OFF = re.compile(r"\s*REPLACE\s+OFF\s*", re.I)
+_STATEMENT = re.compile(r"\A\s*REPLACE(?:\s|$)", re.I)  # no other COBOL statement starts with the word
+_OFF = re.compile(r"\A\s*REPLACE\s+OFF\s*", re.I)
 _PAIR = re.compile(r"\s*==(.*?)==\s*BY\s*==(.*?)==", re.I | re.S)
 _MID_LINE = re.compile(r"\.\s+REPLACE\s+(?:OFF\b|==)", re.I)
-_END_PROGRAM = re.compile(r"\s*END\s+PROGRAM\b", re.I)
+_END_PROGRAM = re.compile(r"\A\s*END\s+PROGRAM\b", re.I)
 _LITERAL = re.compile(r"""('[^']*(?:''[^']*)*'|"[^"]*(?:""[^"]*)*"|'[^']*$|"[^"]*$)""")
 
 

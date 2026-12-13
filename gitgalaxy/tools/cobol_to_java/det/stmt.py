@@ -86,7 +86,7 @@ def parse(lines: list[Line]) -> Procedure:
     # #4272: a wide character in a `*>` comment / a PROCEDURE DIVISION literal; #4462: a decimal comma's literal
     lines = comma_literals(narrowed(lines))
     text, rows = as_fixed_rows(lines)
-    m = re.search(r"^ {7}\s*PROCEDURE\s+DIVISION\b[^.]*\.", text, re.I | re.M)
+    m = re.search(r"(?<!^ {7}\n)^ {7}\s*PROCEDURE\s+DIVISION\b[^.]*\.", text, re.I | re.M)
     if not m:
         raise E.ExprError("no PROCEDURE DIVISION")
     header = m.group(0)
@@ -137,8 +137,11 @@ def parse(lines: list[Line]) -> Procedure:
     # placeholder CALL too, its text parsed here (_exhibit)
     exhibits: dict[int, str] = {}
     proc_text = _exhibit_placeholders(proc_text, exhibits)
-    # the block's lines back after the rest of its last line (its period stays with the CALL), as blank lines
-    proc_text = re.sub(r"(\x01+)([^\n]*\n)", lambda mm: mm.group(2) + "       \n" * len(mm.group(1)), proc_text)
+    # the block's lines back after the rest of its last line (its period stays with the CALL), as blank lines; one
+    # start per \x01 run, linear (#3641)
+    proc_text = re.sub(
+        r"(?<!\x01)(\x01++)([^\n]*+\n)", lambda mm: mm.group(2) + "       \n" * len(mm.group(1)), proc_text
+    )
     proc_text = re.sub(r"\bNOT=", "NOT =", proc_text, flags=re.I)  # the grammar wants a space after NOT
     proc_text = _join_not_breaks(proc_text)
     # #4681: the grammar refuses the abbreviated `... OR NOT = 'C'` / `AND NOT = 'C'` (it takes `NOT <`, `NOT >`
@@ -479,7 +482,7 @@ def _join_not_breaks(text: str) -> str:
     # leaves of `AND` / `NOT <=`): the break moves after the operator, as for a NOT; `AND GREATER OR EQUAL` (the
     # grammar takes it after a subject only) is spelled `AND >=`
     text = re.sub(rf"((?<![\w-])(?:AND|OR))(\s+)({_CONNECTIVE_OP})", after_connective, text, flags=re.I)
-    text = re.sub(rf"(\S)(\s*\n\s*)(?<![\w-])NOT(\s+)({_REL_WORD})", before_not, text, flags=re.I)
+    text = re.sub(rf"(\S)((?>\s*\n\s*))(?<![\w-])NOT(\s+)({_REL_WORD})", before_not, text, flags=re.I)
     return re.sub(r"(?<![\w-])(NOT)([ \t]*\n\s*)([^\s.]+)", after_not, text, flags=re.I)
 
 
@@ -658,7 +661,7 @@ def _when_object(p: str) -> tuple[Any, Any, Any, bool]:
     whole, neg = p, False
     if up.startswith("NOT "):
         neg, p = True, p[4:]
-    m = re.match(r"(.+?)\s+(?:THRU|THROUGH)\s+(.+)$", p, re.I)
+    m = re.match(r"\A([^\S\n]|.*?\S)\s++(?:THRU|THROUGH)\s+(.+)$", p, re.I)
     try:
         if m:
             return ("RANGE", E.parse_arith(m.group(1)), E.parse_arith(m.group(2)), neg)
@@ -861,7 +864,7 @@ def _ptr_ref(text: str) -> tuple[str, E.Ref | None]:
 
 
 def _set(p: E.Parser, text: str, line: int) -> Stmt:
-    m = re.fullmatch(rf"(?is)\s*SET\s+({_PTR_REF})\s+TO\s+ADDRESS\s+OF\s+([A-Z0-9][A-Z0-9-]*)\s*\.?\s*", text)
+    m = re.fullmatch(rf"(?is)\A\s*SET\s+({_PTR_REF})\s+TO\s+ADDRESS\s+OF\s+([A-Z0-9][A-Z0-9-]*)\s*+\.?\s*", text)
     if m:  # a pointer set to an item's address: translated only where the pointer is never read (write_only_pointers)
         name, elem = _ptr_ref(m.group(1))
         data: dict[str, Any] = {"target": name, "of": m.group(2).upper()}

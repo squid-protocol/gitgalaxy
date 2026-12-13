@@ -29,7 +29,7 @@ def alter_targets(proc: S.Procedure) -> dict[int, list[str]] | None:
     out: dict[int, list[str]] = {}
     for p in proc.paragraphs:
         for s in S.walk(p.body):
-            if s.kind == "HOLE" and re.match(r"(?i)\s*ALTER\b", s.text):
+            if s.kind == "HOLE" and re.match(r"(?i)\A\s*ALTER\b", s.text):
                 return None
             for name, target in s.data.get("pairs", []) if s.kind == "ALTER" else []:
                 i = index.get(name)

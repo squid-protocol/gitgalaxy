@@ -356,8 +356,11 @@ DEFINITION: dict[str, Any] = {
             re.I | re.M,
         ),
         # # 40. explicit_casts (Explicit Type Casting)
+        # #3641: db2_sql's / postgresql's linear form (one flat run, then up to 10 bounded paren groups). The old
+        # `(?:[^()]{0,500}|\([^()]{0,500}\)){0,500}` split one run between iterations every possible way: >2 s per
+        # line on real templated SQL in the corpus. Same matches on every corpus CAST line the old form finished.
         "explicit_casts": re.compile(
-            r"\bCAST[ \t]*\((?:[^()]{0,500}|\([^()]{0,500}\)){0,500}[ \t]+AS[ \t]+[a-zA-Z_]+\s*\)", re.I
+            r"\bCAST[ \t]*\([^()]{0,500}(?:\([^()]{0,300}\)[^()]{0,300}){0,10}[ \t]+AS[ \t]+[a-zA-Z_]+\s*\)", re.I
         ),
         # 41. panics_and_aborts (Error Exits: ABORT/RAISE/EXIT/QUIT, .exit/.quit)
         "panics_and_aborts": re.compile(r"\b(ABORT|RAISE|EXIT|QUIT)\b|^[ \t]*\.(?:exit|quit)\b", re.I | re.M),

@@ -85,6 +85,16 @@ public final class QueueManager {
             if (w[0].equals("QMGR") && w.length == 3) {
                 qmgr = w[1];
                 qmgrCcsid = Integer.parseInt(w[2]);
+            } else if (w[0].equals("MODE") && w.length == 2) {
+                if (w[1].equals("BATCH")) {
+                    batchMode = true;
+                    activeHconn = -1;
+                } else if (w[1].equals("CICS")) {
+                    batchMode = false;
+                    activeHconn = 0;
+                } else {
+                    throw refused("MQ", "a malformed mq.cfg MODE line");
+                }
             } else if (w[0].equals("Q") && w.length == 4) {
                 qnames.add(w[1]);
                 qdefaults.add(new int[] {Integer.parseInt(w[2]), Integer.parseInt(w[3])});
@@ -234,34 +244,93 @@ public final class QueueManager {
         return out;
     }
 
-    /** Hconn validity (W10): the only handle the model hands out or accepts is MQHC_DEF_HCONN (0), the CICS default
-     *  connection (also what MQCONN returns here); any other value is MQRC_HCONN_ERROR (2018, "Connection handle not
+    /** Hconn validity (W10 / W11): under CICS the only valid handle is MQHC_DEF_HCONN (0); under batch a live handle
+     *  returned by MQCONN (1, 2, 3 ...) is required. Any other value is MQRC_HCONN_ERROR (2018, "Connection handle not
      *  valid", listed on every call). A call that answers 2018 still counts as a call of its verb (planned). */
     // [rule RT-MQ-CONNECTION]
-    private static int hconnReason(Ref hconn, int plannedReason) {
-        return be32(hconn, 0) != 0 ? 2018 : plannedReason;
+    private int hconnReason(Ref hconn, int plannedReason) {
+        if (!batchMode) {
+            return be32(hconn, 0) != 0 ? 2018 : plannedReason;
+        }
+        return (!connected || be32(hconn, 0) != activeHconn) ? 2018 : plannedReason;
     }
 
-    private boolean connected;  // an MQCONN has been issued (W10)
+    private boolean batchMode;  // false = CICS (W10), true = z/OS batch (W11)
+    private boolean connected;  // CICS: an MQCONN was issued (W10); batch: currently connected (W11)
+    private int activeHconn;    // CICS: 0 (MQHC_DEF_HCONN); batch: 1, 2, 3 ... while connected, -1 otherwise
+    private int hconnSeq;       // batch: next deterministic Hconn (extends W4)
 
-    /** MQCONN (QMgrName, Hconn, CompCode, Reason): accepted under CICS, QMgrName ignored, the handle MQHC_DEF_HCONN, a
-     *  repeat MQCC_WARNING / MQRC_ALREADY_CONNECTED (IBM MQCONN usage 3, 6). The twin of ggmq.c's MQCONN. */
+    /** MQCONN (QMgrName, Hconn, CompCode, Reason) -- W10 (CICS) / W11 (batch).
+     *  CICS: QMgrName ignored, returns MQHC_DEF_HCONN (0), repeat is MQCC_WARNING / MQRC_ALREADY_CONNECTED (2002).
+     *  Batch: QMgrName blank or matching the case's queue manager, else 2/2058 (MQRC_Q_MGR_NAME_ERROR) and Hconn -1;
+     *  first connect returns deterministic handle 1, 2, 3 ...; repeat while connected is 1/2002 with the same handle. */
     // [rule RT-MQ-CONNECTION]
     public void mqconn(Ref qmgrName, Ref hconn, Ref cc, Ref rc) {
-        int r = connected ? 2002 : 0;  // MQRC_ALREADY_CONNECTED
-        connected = true;
-        put32(hconn, 0, 0);
+        int r = 0;
+        if (!batchMode) {
+            r = connected ? 2002 : 0;  // MQRC_ALREADY_CONNECTED
+            connected = true;
+            put32(hconn, 0, 0);
+        } else {
+            String qm = name48(qmgrName, 0);
+            if (!qm.isEmpty() && !qm.equals(qmgr)) {
+                r = 2058;  // MQRC_Q_MGR_NAME_ERROR
+                put32(hconn, 0, -1);  // MQHC_UNUSABLE_HCONN
+            } else if (connected) {
+                r = 2002;  // MQRC_ALREADY_CONNECTED
+                put32(hconn, 0, activeHconn);
+            } else {
+                connected = true;
+                activeHconn = ++hconnSeq;
+                put32(hconn, 0, activeHconn);
+            }
+        }
         done(cc, rc, r);
-        sink.event("MQCONN", "queue", "", "cc", comp(r), "rc", r, "hconn", 0);
+        sink.event("MQCONN", "queue", "", "cc", comp(r), "rc", r, "hconn", be32(hconn, 0));
     }
 
-    /** MQDISC (Hconn, CompCode, Reason): "no effect" from a CICS application (IBM MQDISC): the connection, the open
-     *  handles and the unit of work stay, and Hconn is left as it was (assumed; IBM: "undefined" on z/OS). */
+    /** MQDISC (Hconn, CompCode, Reason) -- W10 (CICS) / W11 (batch).
+     *  CICS: no effect; handles, connection and unit of work stay, Hconn left as it was.
+     *  Batch: closes all open object handles (MQCO_NONE, usage 1), commits any open local unit of work (usage 2a),
+     *  invalidates the connection and sets Hconn to MQHC_UNUSABLE_HCONN (-1; assumed, IBM: undefined on z/OS). */
     // [rule RT-MQ-CONNECTION]
     public void mqdisc(Ref hconn, Ref cc, Ref rc) {
         int r = hconnReason(hconn, 0);
+        if (batchMode && r == 0) {
+            for (Handle h : handles) {
+                h.open()[0] = false;
+            }
+            uowEnd(false);
+            connected = false;
+            activeHconn = -1;
+            put32(hconn, 0, -1);  // MQHC_UNUSABLE_HCONN
+        }
         done(cc, rc, r);
         sink.event("MQDISC", "queue", "", "cc", comp(r), "rc", r);
+    }
+
+    /** MQCMIT (Hconn, CompCode, Reason) -- W11. IBM: z/OS batch commits the local unit of work (no-op 0/0 if none is
+     *  open); under CICS, returns MQCC_FAILED / MQRC_ENVIRONMENT_ERROR (2012). */
+    // [rule RT-MQ-UNIT-OF-WORK]
+    public void mqcmit(Ref hconn, Ref cc, Ref rc) {
+        int r = batchMode ? hconnReason(hconn, planned("MQCMIT")) : 2012;
+        if (r == 0) {
+            uowEnd(false);
+        }
+        done(cc, rc, r);
+        sink.event("MQCMIT", "queue", "", "cc", comp(r), "rc", r);
+    }
+
+    /** MQBACK (Hconn, CompCode, Reason) -- W11. IBM: z/OS batch backs out the local unit of work (deletes PUT_PENDING,
+     *  reinstates GET_PENDING with BackoutCount + 1; no-op 0/0 if none is open); under CICS, MQRC_ENVIRONMENT_ERROR (2012). */
+    // [rule RT-MQ-UNIT-OF-WORK]
+    public void mqback(Ref hconn, Ref cc, Ref rc) {
+        int r = batchMode ? hconnReason(hconn, planned("MQBACK")) : 2012;
+        if (r == 0) {
+            uowEnd(true);
+        }
+        done(cc, rc, r);
+        sink.event("MQBACK", "queue", "", "cc", comp(r), "rc", r);
     }
 
     /** IBM: MQCC_WARNING for the two truncation reasons and ALREADY_CONNECTED modelled, MQCC_FAILED for every other reason */
@@ -500,7 +569,7 @@ public final class QueueManager {
             fill(md, 196, 12, ' ');  // UserIdentifier: the placeholder, W8
             fill(md, 208, 32, 0);  // AccountingToken: the placeholder, W8
             fill(md, 240, 32, ' ');  // ApplIdentityData: blank
-            put32(md, 272, 1);  // PutApplType MQAT_CICS
+            put32(md, 272, batchMode ? 2 : 1);  // PutApplType MQAT_MVS (batch) or MQAT_CICS
             fill(md, 276, 28, ' ');  // PutApplName: the placeholder, W8
             pad(md, 304, putDate, 8);
             pad(md, 312, putTime, 8);

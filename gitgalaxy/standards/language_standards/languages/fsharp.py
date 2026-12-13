@@ -294,8 +294,8 @@ DEFINITION: dict[str, Any] = {
         "import": re.compile(r"^[ \t]*open[ \t]+(?:type[ \t]+)?" + _DOTTED, re.M),
         "_dependency_capture": re.compile(r"^[ \t]*open[ \t]+(?:type[ \t]+)?(" + _DOTTED + r")", re.M),
         "ownership": re.compile(
-            r"^[ \t]*(?:///?|\(\*+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*\))?[ \t]*$"
-            r"|@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*\))?[ \t]*$",
+            r"^[ \t]*(?:///?|\(\*+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*\))[ \t]*)?$"
+            r"|@author:?[ \t]+(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*\))[ \t]*)?$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---

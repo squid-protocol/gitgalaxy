@@ -154,8 +154,8 @@ DEFINITION: dict[str, Any] = {
             # multi-line call (`iv_path = lv_path` on its own line, or `ii_log = ii_log ).`
             # closing one) is not a statement: the assignment must end its line with the
             # statement period, and a line that closes a `)` it never opened is a call.
-            r"^[ \t]*(MOVE|MOVE-CORRESPONDING|APPEND|MODIFY\s+TABLE|DELETE\s+TABLE)\b|^[ \t]*INSERT\s+[^\n;]+\s+INTO\s+TABLE"
-            r"|^[ \t]*[a-z_<][\w>\-]*(?:(?:->|=>)[a-z_]\w*)*(?:\[[^\]\n]{0,80}\])?[ \t]*(?:\+|-|\*|/|&&|\*\*)?=[ \t]"
+            r"^[ \t]*(MOVE|MOVE-CORRESPONDING|APPEND|MODIFY\s+TABLE|DELETE\s+TABLE)\b|^[ \t]*INSERT(?:\s+[^\s;](?:[^\n;]*[^\s;])?\s+INTO\s+TABLE|\s\n*[^\S\n]\s+INTO\s+TABLE)"
+            r"|^[ \t]*[a-z_<][\w>\-]*(?:=>[a-z_]\w*(?:(?:->|=>)[a-z_]\w*)*)?(?:\[[^\]\n]{0,80}\])?[ \t]*(?:\+|-|\*|/|&&|\*\*)?=[ \t]"
             r"(?=[^\n]{0,300}\.[ \t]*$)(?![^\n(]{0,300}\)[ \t]*\.?[ \t]*$)",
             re.I | re.M,
         ),
@@ -201,7 +201,7 @@ DEFINITION: dict[str, Any] = {
         # trailing `\b` dropped, since the prefix is already unambiguous.
         "concurrency": re.compile(
             r"\b(?:STARTING\s+NEW\s+TASK|WAIT\s+UP\s+TO)\b|\bCALL\s+FUNCTION\s+['`](?:ENQUEUE_|DEQUEUE_)|\b(?:ENQUEUE_|DEQUEUE_)"
-            r"|CALL\s+FUNCTION\s+[^\n;]+\s+IN\s+BACKGROUND\s+TASK",
+            r"|CALL\s+FUNCTION(?:\s+[^\s;](?:[^\n;]*[^\s;])?\s+IN\s+BACKGROUND\s+TASK|\s\n*[^\S\n]\s+IN\s+BACKGROUND\s+TASK)",
             re.I,
         ),
         # 16. ui_framework: UI / View Components. Screen programming and HTML viewers.
@@ -222,7 +222,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 21. comprehensions: Iterators / Comprehensions. Modern constructor expressions.
         "comprehensions": re.compile(
-            r"\b(?:VALUE|REDUCE|FILTER|CORRESPONDING|NEW)\s+#?\s*\(|\bFOR\s+[a-zA-Z_]\w*\s+IN\b",
+            r"\b(?:VALUE|REDUCE|FILTER|CORRESPONDING|NEW)\s+(?:#\s*)?\(|\bFOR\s+[a-zA-Z_]\w*\s+IN\b",
             re.I,
         ),
         # 22. scientific: Numerical / Compute Libraries. Standard numerical built-ins.
@@ -245,7 +245,7 @@ DEFINITION: dict[str, Any] = {
         # 25. ownership: Authorship indicators.
         # #2882 contract: C1 the tag anchored to the `*`/`"` comment line; a person's name (`Tim Berners-Lee`) is not a rule
         "ownership": re.compile(
-            r"^[ \t]*(?:\*+|\x22+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$|@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"^[ \t]*(?:\*+|\x22+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S(?:(?<=[,;{(])[ \t]|[^\n]*?(?:[^ \t\n,;{(]|[,;{(][ \t]))??)(?<![,;{(])[ \t]*(?:(?:\*/|-->)[ \t]*)?$|@author:?[ \t]+(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---
@@ -264,7 +264,9 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 32. events: Pub/Sub Network. Native OO event architecture.
-        "events": re.compile(r"\b(RAISE\s+EVENT|SET\s+HANDLER)\b|FOR\s+EVENT\s+[^\n;]+\s+OF", re.I),
+        "events": re.compile(
+            r"\b(RAISE\s+EVENT|SET\s+HANDLER)\b|FOR\s+EVENT(?:\s+[^\s;](?:[^\n;]*[^\s;])?\s+OF|\s\n*[^\S\n]\s+OF)", re.I
+        ),
         # 33. dependency_injection: Inversion of Control. BAdIs and Test Doubles.
         "dependency_injection": re.compile(r"\b(GET\s+BADI|CALL\s+BADI|CL_BADI_BASE|CL_ABAP_TESTDOUBLE)\b", re.I),
         # 34. macros: Preprocessor Hooks. ABAP macro definitions.
@@ -314,7 +316,7 @@ DEFINITION: dict[str, Any] = {
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(PRIVATE\s+SECTION|PROTECTED\s+SECTION)\b", re.I),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\bFOR\s+EVENT\s+[^\n;]+\s+OF\b", re.I),
+        "listeners": re.compile(r"\bFOR\s+EVENT(?:\s+[^\s;](?:[^\n;]*[^\s;])?\s+OF\b|\s\n*[^\S\n]\s+OF\b)", re.I),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(IGNORE)\b", re.I),
     },

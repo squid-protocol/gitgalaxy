@@ -192,7 +192,7 @@ DEFINITION: dict[str, Any] = {
         # `using A, B` names only `A`.
         "_dependency_capture": re.compile(r"^[ \t]*(?:using|import)[ \t]+(" + _MODPATH + r")", re.M),
         "ownership": re.compile(
-            r"^[ \t]*#+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*$",
+            r"^[ \t]*#+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---

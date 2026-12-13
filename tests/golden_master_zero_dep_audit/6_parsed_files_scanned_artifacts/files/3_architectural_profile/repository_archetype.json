@@ -2306,7 +2306,7 @@
     },
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/csp.html": "file_cluster_2",
-      "html/playwright_dom_fixtures/dynamic-oopif.html": "file_cluster_10",
+      "html/playwright_dom_fixtures/dynamic-oopif.html": "file_cluster_2",
       "html/playwright_dom_fixtures/headings.html": "file_cluster_2",
       "html/playwright_dom_fixtures/historyapi.html": "file_cluster_10",
       "html/playwright_dom_fixtures/overflow-large.html": "file_cluster_2",
@@ -2390,7 +2390,7 @@
       "javascript/jquery/LICENSE.txt": "Static: Literature & Documentation",
       "javascript/jquery/ajax.js": "file_cluster_6",
       "javascript/jquery/buildFragment.js": "file_cluster_1",
-      "javascript/jquery/core.js": "file_cluster_4",
+      "javascript/jquery/core.js": "file_cluster_15",
       "javascript/jquery/css.js": "file_cluster_6",
       "javascript/jquery/deferred.js": "file_cluster_6",
       "javascript/jquery/event.js": "file_cluster_4",

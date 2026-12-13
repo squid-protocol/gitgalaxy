@@ -2296,7 +2296,7 @@
       "html/jquery_test_fixtures/name.html": 4.526,
       "html/jquery_test_fixtures/qunit-fixture.html": 5.79,
       "html/jquery_test_fixtures/table.html": 6.021,
-      "html/jquery_test_fixtures/trusted-html.html": 5.829
+      "html/jquery_test_fixtures/trusted-html.html": 5.915
     },
     "html/odoo_mako": {
       "html/odoo_mako/LICENSE.txt": 0.0,
@@ -2306,7 +2306,7 @@
     },
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/csp.html": 6.064,
-      "html/playwright_dom_fixtures/dynamic-oopif.html": 6.836,
+      "html/playwright_dom_fixtures/dynamic-oopif.html": 7.206,
       "html/playwright_dom_fixtures/headings.html": 2.886,
       "html/playwright_dom_fixtures/historyapi.html": 5.741,
       "html/playwright_dom_fixtures/overflow-large.html": 3.338,
@@ -2388,16 +2388,16 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0.0,
-      "javascript/jquery/ajax.js": 6.91,
+      "javascript/jquery/ajax.js": 6.903,
       "javascript/jquery/buildFragment.js": 4.438,
-      "javascript/jquery/core.js": 8.389,
-      "javascript/jquery/css.js": 7.793,
+      "javascript/jquery/core.js": 8.407,
+      "javascript/jquery/css.js": 7.869,
       "javascript/jquery/deferred.js": 8.409,
-      "javascript/jquery/event.js": 7.639,
+      "javascript/jquery/event.js": 7.675,
       "javascript/jquery/tokenize.js": 5.308
     },
     "javascript/node_tls_security_tests": {
-      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 7.417,
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 7.855,
       "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 3.295,
       "javascript/node_tls_security_tests/test-fs-lchown.js": 5.536,
       "javascript/node_tls_security_tests/test-https-host-headers.js": 4.472,
@@ -4875,7 +4875,7 @@
       "typescript/playwright/api.ts": 6.273,
       "typescript/playwright/bidiConnection.ts": 9.266,
       "typescript/playwright/connection.ts": 9.159,
-      "typescript/playwright/crConnection.ts": 7.329,
+      "typescript/playwright/crConnection.ts": 7.385,
       "typescript/playwright/dispatcher.ts": 8.105,
       "typescript/playwright/frames.ts": 8.487,
       "typescript/playwright/protocol.ts": 3.375
@@ -4886,7 +4886,7 @@
       "typescript/typescript_compiler/checker.ts": 21.124,
       "typescript/typescript_compiler/emitter.ts": 11.399,
       "typescript/typescript_compiler/package.json": 0.0,
-      "typescript/typescript_compiler/parser.ts": 13.306,
+      "typescript/typescript_compiler/parser.ts": 13.308,
       "typescript/typescript_compiler/types.ts": 8.8
     },
     "typescript/vscode": {

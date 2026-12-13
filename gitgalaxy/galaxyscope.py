@@ -355,7 +355,9 @@ def _init_worker(
             "detector_cache": detector_cache,
             "word_tokenizer": re.compile(r"\b\w+\b"),
             # --- NEW: Boot the Analysis Engines into worker memory ---
-            "chronometer": Chronometer(root, parent_logger=worker_logger, resolved_config=config),
+            # No Chronometer here: history metrics come from the parent's one (GalaxyScope.chronometer). A worker copy
+            # was never read, yet its constructor walks the git history -- once per worker, so since the activity pass
+            # (#8585) every scan repeated a full-history walk ~12 times and ran ~2.5x slower.
             "signal": SignalProcessor(aperture_config=config, parent_logger=worker_logger),
             "security": SecurityLens(),
             # --------------------------------------------------------

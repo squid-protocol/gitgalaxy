@@ -403,13 +403,14 @@
   {
    "id": "MQ",
    "prefix": "MQ",
-   "title": "IBM MQ (MQI from CICS)",
+   "title": "IBM MQ (MQI from CICS and batch)",
    "files": [
     "mq/QueueManager.java",
+    "mq/BatchMq.java",
     "cics/DetMq.java"
    ],
    "done": true,
-   "about": "The queue manager a CICS task's MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE reach, and the glue that joins it to the task (#4892).",
+   "about": "The queue manager CICS (DetMq) and batch (BatchMq) MQCONN / MQDISC / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE / MQCMIT / MQBACK calls reach (#4892, #5259).",
    "plumbing": [
     "be32",
     "put32",
@@ -424,7 +425,8 @@
     "done",
     "r",
     "event",
-    "planned"
+    "planned",
+    "clear"
    ]
   },
   {

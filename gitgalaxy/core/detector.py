@@ -13188,7 +13188,13 @@ class StructuralExtractor:
     def _merge_python_decorator_args(
         self, sat: FunctionNode, dec_args_text: str, rules: dict[str, Any], name: str
     ) -> None:
-        """Extract calls and references from a Python decorator's argument list."""
+        """Extract function references from a Python decorator's argument list.
+
+        The calls in it (`Depends(get_db)`) run once, when the enclosing scope defines the function, not when the
+        function runs: the module- or class-level unit already carries them, so they are only read here to tell a
+        called name from a referenced one, never added to this unit's `calls_out_to` (the tree-sitter oracle puts
+        them outside the function, #11000).
+        """
         own_leaf = _UNIT_NAME_SEPARATORS.split(name)[-1]
         invocation_pattern = rules.get("calls_out")
         calls_out: list[str] = list(sat.get("calls_out_to") or [])
@@ -13214,8 +13220,6 @@ class StructuralExtractor:
                 seen_q = quals.setdefault(callee, [])
                 if qualifier not in seen_q:
                     seen_q.append(qualifier)
-            sat["calls_out_to"] = calls_out
-            sat["calls_out_qualifiers"] = quals
 
         if self.languages.get(self.primary_lang_id, {}).get("reference_edges"):
             bare_invoked = {c for c in calls_out if "" in quals.get(c, ())}

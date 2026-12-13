@@ -1,5 +1,5 @@
 """Tests for Python call/reference link recall improvements:
-1. Calls and references inside decorator arguments (`@dec(fn_ref)`, `@app.get(dependencies=[Depends(dep)])`).
+1. References inside decorator arguments (`@dec(fn_ref)`, `@app.get(dependencies=[Depends(dep)])`); their calls stay with the module unit.
 2. `self.<attr>` receiver types set in one method (`__init__`) shared with other methods of the same class.
 3. Inheritance-qualified calls (`SubClass.method(self)`) walking the class lineage.
 """
@@ -47,7 +47,9 @@ def test_decorator_argument_calls_and_references():
     assert rows[("compute", "dispatch", "decorator")]["step"] == "file"
     assert rows[("compute", "_helper_dispatcher", "reference")]["step"] == "file"
     assert rows[("list_items", "route", "decorator")]["step"] == "file"
-    assert rows[("list_items", "Depends", "call")]["step"] == "file"
+    # a decorator argument's call runs at definition time: the module unit makes it, not the decorated function
+    assert ("list_items", "Depends", "call") not in rows
+    assert rows[("__global_context__", "Depends", "call")]["step"] == "file"
     assert rows[("list_items", "get_db", "reference")]["step"] == "file"
 
 

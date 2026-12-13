@@ -450,7 +450,7 @@ _PIC_CLAUSE = re.compile(r"\bPIC(?:TURE)?[ \t\u3000]+(?:IS[ \t\u3000]+)?([^\s;]+
 # name character, so `\bBINARY\b` otherwise matches inside `TWO-BYTES-BINARY`
 # (the name in a `REDEFINES TWO-BYTES-BINARY` clause) and mislabels a group item.
 # #3816: N / G with national editing only (fullmatch: a lookahead finds the N / G, one possessive pass reads it; #3641)
-_NATIONAL_PICTURE = re.compile(r"\A(?=[B0/()0-9]*[NG])[NGB0/()0-9]*+")
+_NATIONAL_PICTURE = re.compile(r"\A(?=[B/()0-9]*[NG])[NGB/()0-9]*+")
 # #3816: USAGE NATIONAL, looked for only inside the entry's own text (see _cobol_records)
 _NATIONAL_USAGE = re.compile(
     r"(?<![A-Z"

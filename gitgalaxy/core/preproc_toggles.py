@@ -64,7 +64,8 @@ def unset_toggles(c_texts: Iterable[str], build_texts: Iterable[str]) -> frozens
 
 
 _TOKEN_RE = re.compile(  # (?<!\s)\s*+: one start per blank run, linear (#3641)
-    r"(?<!\s)\s*+(?:(\|\||&&)|(!)(?!=)|([()])|(defined)\b|([A-Za-z_]\w*)|(0[xX][0-9a-fA-F]+|[0-9]+)[uUlL]{0,3}|(\S))"
+    r"(?<!\s)\s*+(?:(\|\||&&)|(!)(?!=)"
+    r"|([()])|(defined)\b|([A-Za-z_]\w*)|(0[xX][0-9a-fA-F]+|[0-9]+)[uUlL]{0,3}|(\S))"
 )
 
 

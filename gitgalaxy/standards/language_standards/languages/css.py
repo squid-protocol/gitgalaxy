@@ -136,7 +136,7 @@ DEFINITION: dict[str, Any] = {
         # `@keyframes` with no ident (invalid CSS) simply stops matching.
         "func_start": re.compile(
             r"^[ \t]*(?:(@(?:media|supports|container|layer)\b)"
-            r"|@(?:-webkit-)?keyframes[ \t]+([A-Za-z_-][\w-]*))(?=[^{]*\{)",
+            r"|@(?:-webkit-)?keyframes[ \t]+([A-Za-z_-][\w-]*)(?![\w-]))(?=[^{]*\{)",
             re.M | re.I,
         ),
         # 5. class_start (Object / Entity Declarations)
@@ -284,7 +284,7 @@ DEFINITION: dict[str, Any] = {
         # 25. ownership (Authorship Metadata)
         # #2882 contract: C2 `Copyright` out; @author is ownership's (doc released it, C4); the `*/` is stripped from the value (C3)
         "ownership": re.compile(
-            r"@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?:/\*+|\*+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"@author:?[ \t]+(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?:/\*+|\*+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S(?:(?<=[,;{(])[ \t]|[^\n]*?(?:[^ \t\n,;{(]|[,;{(][ \t]))??)(?<![,;{(])[ \t]*(?:(?:\*/|-->)[ \t]*)?$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---

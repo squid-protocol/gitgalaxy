@@ -640,8 +640,8 @@ DEFINITION: dict[str, Any] = {
         # comment line (bms verbatim).
         "ownership": re.compile(
             r"^\*+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)"
-            r"[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*$"
-            r"|@author:?[ \t]+(\S[^\n]*?)[ \t]*$",
+            r"[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*$"
+            r"|@author:?[ \t]+(\S(?:[^\n]*?[^ \t\n])??)[ \t]*$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---

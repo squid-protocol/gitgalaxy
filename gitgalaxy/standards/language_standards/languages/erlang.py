@@ -198,7 +198,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         "ownership": re.compile(
-            r"^[ \t]*%+[ \t]*(?:@author|Authors?|Created[ \t]+by|Maintainers?|Owners?)[ \t]*:?[ \t]*(\S[^\n]*?)[ \t]*$",
+            r"^[ \t]*%+[ \t]*(?:@author|Authors?|Created[ \t]+by|Maintainers?|Owners?)[ \t]*(?::[ \t]*)?(\S(?:[^\n]*?[^ \t\n])??)[ \t]*$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---

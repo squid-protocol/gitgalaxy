@@ -184,7 +184,7 @@ DEFINITION: dict[str, Any] = {
             r"^[ \t]*@(?:impl|spec|callback|behaviour|type|typep|opaque|derive|deprecated)\b", re.M
         ),
         "generics": re.compile(
-            r"^[ \t]*@(?:spec|callback|type|typep|opaque)[ \t]+[^\n]*\b(?:list|map|keyword|tuple)\(", re.M
+            r"^[ \t]*@(?:spec|callback|type|typep|opaque)[ \t][^\n]*\b(?:list|map|keyword|tuple)\(", re.M
         ),
         "comprehensions": re.compile(r"\bfor[ \t]+[a-z_][\w]*[ \t]*<-|\bEnum\.(?:map|filter|reduce|flat_map|reject)\b"),
         "scientific": re.compile(r"\b(?:Nx|Axon|Explorer|Scholar|Decimal)\b|(?<![\w:]):math\b"),
@@ -196,7 +196,7 @@ DEFINITION: dict[str, Any] = {
         # Group 1 is the module; a multi-alias `alias Foo.{Bar, Baz}` names its prefix `Foo`.
         "_dependency_capture": re.compile(r"^[ \t]*(?:import|alias|require|use)[ \t]+(" + _MOD + r")", re.M),
         "ownership": re.compile(
-            r"^[ \t]*#+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*$",
+            r"^[ \t]*#+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---

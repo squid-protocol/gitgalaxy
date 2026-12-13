@@ -131,7 +131,7 @@ DEFINITION: dict[str, Any] = {
         "_dependency_capture": re.compile(r"^[ \t]*#(?:include|import)[ \t]+\"([^\"\n]+)\"", re.M | re.I),
         # 25. ownership
         "ownership": re.compile(
-            r"@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?:/\*+|\*+|//+!?)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"@author:?[ \t]+(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?:/\*+|\*+|//+!?)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---
@@ -141,7 +141,7 @@ DEFINITION: dict[str, Any] = {
         "ssr_boundaries": None,
         # 32. events: network / client-side / event-triggered scripts (`script N (...) NET`).
         "events": re.compile(
-            r"^[ \t]*script[ \t]+" + _SCRIPT_NAME + r"[ \t]*(?:\([^)\n]{0,200}\))?[ \t]*(?:NET|CLIENTSIDE|EVENT)\b",
+            r"^[ \t]*script[ \t]+" + _SCRIPT_NAME + r"[ \t]*(?:\([^)\n]{0,200}\)[ \t]*)?(?:NET|CLIENTSIDE|EVENT)\b",
             re.M | re.I,
         ),
         "dependency_injection": None,
@@ -166,7 +166,7 @@ DEFINITION: dict[str, Any] = {
         "listeners": re.compile(
             r"^[ \t]*script[ \t]+"
             + _SCRIPT_NAME
-            + r"[ \t]*(?:\([^)\n]{0,200}\))?[ \t]*(?:OPEN|ENTER|RESPAWN|DEATH|LIGHTNING|UNLOADING|DISCONNECT|KILL|REOPEN|RETURN)\b",
+            + r"[ \t]*(?:\([^)\n]{0,200}\)[ \t]*)?(?:OPEN|ENTER|RESPAWN|DEATH|LIGHTNING|UNLOADING|DISCONNECT|KILL|REOPEN|RETURN)\b",
             re.M | re.I,
         ),
         "test_skip": None,

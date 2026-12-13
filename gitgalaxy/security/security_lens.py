@@ -258,6 +258,38 @@ _DEAD_CODE_COMMAND = (
 _COBOL_SEP = r"(?:[ \t]+|[ \t]*(?:\r?\n(?:\d{6})?[ \t]*){1,3})"
 
 
+def _must_consume_non_ascii(regex: re.Pattern[str]) -> bool:
+    """True only when every match of `regex` provably consumes a non-ASCII character, so an ASCII-only haystack has
+    no match. Whitelist proof: no IGNORECASE (case folding maps U+017F / U+212A onto ASCII), and a TOP-LEVEL
+    (unconditional) item that is a non-ASCII literal or a class of non-ASCII literals/ranges, alone or repeated at
+    least once. Anything else, including a parse surprise, is False (the line is read as before)."""
+    parser = getattr(re, "_parser", None)
+    if parser is None or regex.flags & re.IGNORECASE:
+        return False
+    try:
+        tree = parser.parse(regex.pattern, regex.flags)
+    except Exception:  # any surprise means "no proof"
+        return False
+
+    def non_ascii_atom(op: Any, av: Any) -> bool:
+        if str(op) == "LITERAL":
+            return av > 127
+        if str(op) == "IN":
+            return bool(av) and all(
+                (str(o) == "LITERAL" and v > 127) or (str(o) == "RANGE" and v[0] > 127) for o, v in av
+            )
+        return False
+
+    for op, av in tree:
+        name = str(op)
+        if non_ascii_atom(op, av):
+            return True
+        repeated = name in {"MAX_REPEAT", "MIN_REPEAT", "POSSESSIVE_REPEAT"} and av[0] >= 1 and len(av[2]) == 1
+        if repeated and non_ascii_atom(*av[2][0]):
+            return True
+    return False
+
+
 class SecurityLens:
     """
     Static Application Security Testing (SAST) Engine.
@@ -719,6 +751,17 @@ class SecurityLens:
             key: derive_literal_gate(regex, prefer_selective=True) for key, regex in self.HIDDEN_TEXT_SIGNATURES.items()
         }
 
+        # The long-line pass (#8429) re-reads every 250+ char line in pieces, so a skipped line saves far more than a
+        # skipped file does: a 1-char literal is worth probing there, and an ASCII-only line can skip every signature
+        # whose match must consume a non-ASCII character.
+        self._long_line_gates: dict[str, Any] = {
+            key: self._signature_gates.get(key) or derive_literal_gate(regex, min_literal_len=1, prefer_selective=True)
+            for key, regex in self.THREAT_SIGNATURES.items()
+        }
+        self._non_ascii_only: set[str] = {
+            key for key, regex in self.THREAT_SIGNATURES.items() if _must_consume_non_ascii(regex)
+        }
+
     def restrict_signatures(self, keys: tuple[str, ...]) -> None:
         """Scan only the main signatures in `keys` (#5500). `scan_content` walks `_scan_plan`, built
         at construction, so assigning a narrower `THREAT_SIGNATURES` afterwards changes nothing."""
@@ -838,14 +881,39 @@ class SecurityLens:
         return "\n".join(line.strip() if len(line) < 250 else "" for line in lines), indents
 
     @staticmethod
-    def _long_line_secret_hits(text: str, regex: re.Pattern[str]) -> list[tuple[int, int, str]]:
+    def _long_line_secret_hits(
+        text: str | list[tuple[int, str]],
+        regex: re.Pattern[str],
+        gate: Any = None,
+        folded: dict[int, str] | None = None,
+    ) -> list[tuple[int, int, str]]:
         """(line, column, text) of each `regex` match on a line of 250+ chars, both 1-indexed in the ORIGINAL file.
-        A line is read in overlapping pieces (`long_lines.CHUNK` / `OVERLAP`); a match seen in two pieces counts once."""
+        A line is read in overlapping pieces (`long_lines.CHUNK` / `OVERLAP`); a match seen in two pieces counts once.
+
+        `text` is the file, or its already-cut [(line_no, line)] of 250+ chars. `gate` is the signature's
+        required-literal gate (rule_prefilter.derive_literal_gate): a line it rejects cannot hold a match, so no piece of
+        it can either and the line is skipped -- the same one-sided proof the main pass uses (#3173). `folded` caches
+        fold_haystack(line) per line_no across signatures."""
         step = CHUNK - OVERLAP
         hits: list[tuple[int, int, str]] = []
-        for line_no, line in enumerate(text.splitlines(), 1):
-            if len(line) < 250:
-                continue
+        long_lines = (
+            text
+            if isinstance(text, list)
+            else [(no, line) for no, line in enumerate(text.splitlines(), 1) if len(line) >= 250]
+        )
+        for line_no, line in long_lines:
+            if gate is not None:
+                literals, needs_fold = gate
+                if needs_fold:
+                    hay = folded.get(line_no) if folded is not None else None
+                    if hay is None:
+                        hay = fold_haystack(line)
+                        if folded is not None:
+                            folded[line_no] = hay
+                else:
+                    hay = line
+                if not any(lit in hay for lit in literals):
+                    continue
             spans: list[tuple[int, int]] = []
             for start in range(0, len(line), step):
                 for m in regex.finditer(line[start : start + CHUNK]):
@@ -1021,6 +1089,10 @@ class SecurityLens:
         # overlapping short pieces, for every main signature that is one-line by nature (each piece is under the
         # armor limit, so each regex stays bounded). Not re-read: dead_code (reads comment text the code stream
         # blanks) and homoglyphs (needs its whole line). See docs/known_blind_spots.md.
+        # Each haystack is cut into its long lines once, and each long line folded once, for all signatures: on a
+        # 19 MB one-line JSON fixture the per-signature re-split and ungated piece sweep cost 34 s of a 37 s scan.
+        long_cut: dict[int, list[tuple[int, str]]] = {}
+        long_folded: dict[int, dict[int, str]] = {}
         has_long_line = any(len(line) >= 250 for line in content.splitlines())
         for key, regex, raw_only in self._scan_plan if has_long_line else ():
             if key in self.LONG_LINE_SKIPPED or (prose and key in self.PROSE_SKIPPED_SIGNALS):
@@ -1036,7 +1108,15 @@ class SecurityLens:
                 ]
             else:
                 src = code_stream if (code_stream is not None and key in self.CODE_STREAM_SIGNALS) else content
-                long_hits = self._long_line_secret_hits(src, regex)
+                if id(src) not in long_cut:
+                    long_cut[id(src)] = [(no, line) for no, line in enumerate(src.splitlines(), 1) if len(line) >= 250]
+                    long_folded[id(src)] = {}
+                lines = long_cut[id(src)]
+                if key in self._non_ascii_only:
+                    lines = [(no, line) for no, line in lines if not line.isascii()]
+                long_hits = self._long_line_secret_hits(
+                    lines, regex, self._long_line_gates.get(key), long_folded[id(src)]
+                )
             if key == "high_risk_execution":
                 long_hits = [h for h in long_hits if self._high_risk_applies(h[2], language)]
             if not long_hits:

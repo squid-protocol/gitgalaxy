@@ -389,15 +389,18 @@ DEFINITION: dict[str, Any] = {
             # sit at statement start too; a group-use list (`A\{B, C}`) may span
             # lines, but its character class cannot reach past the `;`.
             # =====================================================================
-            r"(?:^|(?<=[;{}]))[ \t]*use[ \t\n]+(?:function[ \t\n]+|const[ \t\n]+)?([a-zA-Z0-9_\\]+(?:[ \t\n]*(?:as[ \t\n]+|[,{])[a-zA-Z0-9_\\ \t\n{},]+?)?)[ \t\n]*;"
+            # the alias / group list runs to its last non-blank character (what the lazy `+?` found), linear (#3641)
+            r"(?:^|(?<=[;{}]))[ \t]*use[ \t\n]+(?:function[ \t\n]+|const[ \t\n]+)?([a-zA-Z0-9_\\]+(?:[ \t\n]*(?:as[ \t\n]+|[,{])[a-zA-Z0-9_\\ \t\n{},](?:[ \t\n]*[a-zA-Z0-9_\\{},])*)?)[ \t\n]*;"
             r"|(?:^|(?<=[;{}=(,@&|)])|(?<=\breturn)|(?<=\belse)|(?<=\becho)|(?<=\bprint)|(?<=<\?php))[ \t]*(?:require|include)(?:_once)?\b"
             r"[ \t]*(?:\([ \t]*)?(?:['\"]([^'\"\n]+)['\"]|([^;\n \t][^;\n]{0,299}?)[ \t]{0,40}(?=\)?[ \t]{0,40};))",
             re.M | re.I,
         ),
         # 25. ownership (Authorship Metadata)
         # #2882 contract: C2 `@copyright` out; C1 colon-less `Created by`/`Maintainer` matched prose
+        # #3641: `(?<![ \t])` -- the lazy name never ends in a blank (the shorter name already matched), so the
+        # trailing-blank tail is tried once per blank run; `(?:(?:\*/|-->)[ \t]*)?` reads the blanks once. Linear.
         "ownership": re.compile(
-            r"@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?:/\*+|\*+|//+|#+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"@author:?[ \t]+(\S[^\n]*?)(?<![ \t])[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?:/\*+|\*+|//+|#+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![ \t])[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])(?<![^,;{(][ \t])[ \t]*(?:(?:\*/|-->)[ \t]*)?$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---

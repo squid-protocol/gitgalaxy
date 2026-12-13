@@ -54,7 +54,8 @@ _SELECT_ARM_PATTERN = re.compile(
 # arguments, so the whole balanced parameter list holds no call; its `Fn(A)` bound types are not calls either.
 # Type-position macro invocations (`Token![,]`, `syn::Token![+]`) inside parameters ARE macro calls (C3) and are kept.
 _FN_PARAMS = re.compile(
-    r"\bfn\s+[^\W\d]\w*\s*(?:<(?:[^<>(){}]|<(?:[^<>]|<[^<>]{0,40}>){0,60}>){0,200}>)?\s*"
+    # `\s*(?:<...>\s*)?\(`: the blanks before `(` read once, not by two `\s*` (#3641)
+    r"\bfn\s+[^\W\d]\w*\s*(?:<(?:[^<>(){}]|<(?:[^<>]|<[^<>]{0,40}>){0,60}>){0,200}>\s*)?"
     r"\((?P<pat>(?:[^()]|\((?:[^()]|\([^()]{0,60}\)){0,60}\)){0,600})\)"
 )
 _PARAM_MACRO_KEEP = re.compile(r"(?:\b[^\W\d]\w*::){0,4}\b[^\W\d]\w*![ \t]{0,8}[(\[{]")
@@ -197,7 +198,7 @@ def _blank_matches_patterns(text: str) -> str:
 # followed by `(`. A discriminant's call (`D = f(),`) and a const call inside a payload type keep their names.
 _ENUM_OPEN = re.compile(r"\benum\s+[^\W\d]\w*[^{};=()]{0,300}\{")
 _ENUM_SPAN = 20000
-_VARIANT_PAREN = re.compile(r"(?P<pat>[^\W\d]\w*)\s{0,40}\(")
+_VARIANT_PAREN = re.compile(r"(?P<pat>[^\W\d]\w*+)\s{0,40}\(")  # `.match` only; `*+` is exact (#3641)
 
 
 def _blank_enum_variants(text: str) -> str:
@@ -562,7 +563,8 @@ DEFINITION: dict[str, Any] = {
         # in real usage (`macro_rules! foo { ... }`), never a word char.
         "reflection_metaprogramming": re.compile(r"macro_rules!|\b(?:std::mem::transmute|Pin::|UnsafeCell)\b"),
         # 24. import (Dependency Inclusions)
-        "import": re.compile(r"\b(?:pub[ \t]+)?use\s+[^;]+;", re.M),
+        # `use\s[^;]+;`: `\s+[^;]+` read the same blanks twice (`\s` is in `[^;]`), quadratic (#3641)
+        "import": re.compile(r"\b(?:pub[ \t]+)?use\s[^;]+;", re.M),
         "_dependency_capture": re.compile(
             # =====================================================================
             # [ FUTURE LLM CONTEXT: THE DYNAMIC EXECUTION SHIFT (RUST) ]
@@ -597,7 +599,9 @@ DEFINITION: dict[str, Any] = {
             # an orphan in the import graph. A `mod name { ... }` has a body and names
             # no file, so the `;` is required. The import COUNT is unchanged: that is
             # the `import` rule's, and it counts `use` (docs/import_rule_contract.md).
-            r"\b(?:pub[ \t]+)?use\s+([a-zA-Z0-9_:{},*\s]+);"
+            # blanks after `use` taken possessively; one is left to the capture only when `;` follows them (what the
+            # backtracking `\s+` did), linear (#3641)
+            r"\b(?:pub[ \t]+)?use\s(?:\s*+(?!;)|\s*(?=\s;))([a-zA-Z0-9_:{},*\s]+);"
             r"|\b(?:pub(?:\([a-z:]{1,40}\))?[ \t]+)?mod[ \t]+([" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})[ \t]*;"
             # #4544: `#[path = "x/y.rs"] mod name;` -- group 3, the file, relative to the
             # declaring file's directory (`module_path_capture_group`); other attributes may

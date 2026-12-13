@@ -327,7 +327,8 @@ DEFINITION: dict[str, Any] = {
             r"|\bfunction\s+(?:(?:global|script|local|private):)?([" + ID_CONTINUE + r"-]+)\s*(" + _PS_PARENS + r")"
             r"|^[ \t]*(?:(?:hidden|static)\s+)*(?:\[(?:[^\[\]]|\[[^\[\]]*\])+\]\s*)?"
             r"(?!(?:if|elseif|switch|while|for|foreach|until|trap|catch)\b)"
-            r"([" + ID_START + r"][" + ID_CONTINUE + r"]*)\s*(" + _PS_PARENS + r")\s*[ \t\n]*\{",
+            # `)\s*\{`: was `\s*[ \t\n]*` (the same blanks twice), quadratic (#3641)
+            r"([" + ID_START + r"][" + ID_CONTINUE + r"]*)\s*(" + _PS_PARENS + r")\s*\{",
             re.I | re.M,
         ),
         # structural_boundaries (Structural Keywords). Structural boundaries defining scope (process, begin, end).
@@ -376,7 +377,8 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]*)(?=\s*\()"
             r"|^[ \t]*(?:(?:hidden|static)\s+)*(?!(?:if|elseif|switch|while|for|foreach|until|trap|catch|param)\b)"
-            r"([" + ID_START + r"][" + ID_CONTINUE + r"]*)\s*\((?:[^()]|\([^()]*\))*\)\s*[ \t\n]*\{",
+            # `)\s*\{`: was `\s*[ \t\n]*`, quadratic (#3641)
+            r"([" + ID_START + r"][" + ID_CONTINUE + r"]*)\s*\((?:[^()]|\([^()]*\))*\)\s*\{",
             re.I | re.M,
         ),
         # class_start: Object / Entity Declarations. Defines OO boundaries (Classes and Enums).
@@ -580,8 +582,10 @@ DEFINITION: dict[str, Any] = {
         ),
         # ownership: Authorship indicators in comments or metadata.
         # #2882 contract: C2 `Copyright:` out; `<#` help blocks
+        # #3641: `(?<![ \t])` -- the lazy name never ends in a blank (the shorter name already matched), so the
+        # trailing-blank tail is tried once per blank run; `(?:(?:\*/|-->)[ \t]*)?` reads the blanks once. Linear.
         "ownership": re.compile(
-            r"^[ \t]*(?:#+|<#)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*\.AUTHOR[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"^[ \t]*(?:#+|<#)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![ \t])[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])(?<![^,;{(][ \t])[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*\.AUTHOR[ \t]+(\S[^\n]*?)(?<![ \t])[ \t]*(?:(?:\*/|-->)[ \t]*)?$|@author:?[ \t]+(\S[^\n]*?)(?<![ \t])[ \t]*(?:(?:\*/|-->)[ \t]*)?$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---

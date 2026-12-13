@@ -197,7 +197,7 @@ DEFINITION: dict[str, Any] = {
         # 10. api (Public / Exported Surface)
         # Exposed surface area (Views and Virtual Tables).
         "api": re.compile(
-            r"^[ \t]*CREATE\s+(?:TEMP|TEMPORARY)?\s*(?:VIEW|VIRTUAL\s+TABLE)\s+",
+            r"^[ \t]*CREATE\s+(?:(?:TEMP|TEMPORARY)\s*)?(?:VIEW|VIRTUAL\s+TABLE)\s+",  # blanks read once (#3641)
             re.I | re.M,
         ),
         # 11. flux (State Mutation)

@@ -151,6 +151,13 @@ def psb(
                 if dbds[name].get("large"):
                     pcbs[-1]["large"] = True
                 continue
+            if (r["pcb_type"] or "").upper() == "TP" and bmp:  # #4893 (I8): IMS TM alternate TP PCB
+                modify = (_keyed(attrs, "MODIFY") or "NO").upper() == "YES"
+                dest = "*" if modify else (_keyed(attrs, "NAME") or _keyed(attrs, "LTERM") or "").upper()
+                if not dest:
+                    raise Unsupported(f"{where}: TYPE=TP PCB needs MODIFY=YES or NAME=/LTERM=")
+                pcbs.append({"tp": True, "dest": dest, "sensegs": []})
+                continue
             if (r["pcb_type"] or "").upper() != "DB":
                 raise Unsupported(f"{where}: a TYPE={r['pcb_type']} PCB (an I/O or alternate PCB: not modelled)")
             if _keyed(attrs, "PROCSEQ"):
@@ -173,7 +180,7 @@ def psb(
                 raise Unsupported(f"{where}: SENSEG {r['name']}: a segment-level PROCOPT is not modelled")
             pcbs[-1]["sensegs"].append((r["name"] or "").upper())
     for p in pcbs:
-        if p.get("gsam"):
+        if p.get("gsam") or p.get("tp"):
             continue
         if p["procopt"] in ("L", "LS") and sum(q.get("dbd") == p["dbd"] for q in pcbs) > 1:
             raise Unsupported(f"{where}: a load-mode PCB on {p['dbd']} beside another PCB on it (the database is "
@@ -460,11 +467,32 @@ def config(dbds: dict[str, dict[str, Any]], pcbs: list[dict[str, Any]]) -> tuple
                 lines.append(f"FIELD {name} {s['name']} {f['name']} {f['start']} {f['bytes']} {f['type']} "
                              f"{'S' if f['seq'] else '-'}")  # fmt: skip
     return "\n".join(lines) + "\n", "".join(
-        f"GSAM {p['dbd']} {p['procopt']} {p['gsam']}{' LARGE' if p.get('large') else ''}\n"
-        if p.get("gsam")
-        else f"PCB {p['dbd']} {p['procopt']} {p['keylen']}\n"
+        f"TPPCB {p['dest']}\n"
+        if p.get("tp")
+        else (
+            f"GSAM {p['dbd']} {p['procopt']} {p['gsam']}{' LARGE' if p.get('large') else ''}\n"
+            if p.get("gsam")
+            else f"PCB {p['dbd']} {p['procopt']} {p['keylen']}\n"
+        )
         for p in pcbs
     )
+
+
+def tm_in_cfg(messages: list[dict[str, Any]]) -> str:
+    """Format IMS TM input messages (and optional conversational SPA) as tm.in for DetDli / ggdli.c (register I7, I8)."""
+    out = []
+    for m in messages:
+        lterm = m.get("lterm") or "-"
+        mod = m.get("mod") or "-"
+        segs = [s.hex().upper() if isinstance(s, (bytes, bytearray)) else str(s).upper() for s in m.get("segments", [])]
+        if "spa" in m:
+            spa = m["spa"]
+            spa_hex = spa.hex().upper() if isinstance(spa, (bytes, bytearray)) else str(spa).upper()
+            tail = (" " + " ".join(segs)) if segs else ""
+            out.append(f"SPA {lterm} {mod} {spa_hex}{tail}")
+        else:
+            out.append(f"MSG {lterm} {mod} {' '.join(segs)}")
+    return ("\n".join(out) + "\n") if out else ""
 
 
 def entry_using(source: str) -> list[str] | None:

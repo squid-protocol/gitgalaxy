@@ -227,6 +227,16 @@ DEFAULT_THRESHOLDS: dict[str, float] = {"validated": 0.98, "degraded": 0.95}
 # What a withheld (INVALID) level emits in place of a label.
 WITHHELD_LABEL = "Unvalidated"
 
+# Composition-file labels that mean "not code". Repo roll-ups skip them. A brain may name more (its
+# k-means can split non-code files into qualified twins, e.g. "Linear Declarative / Non-Code"), so
+# the set in force is always this default plus the brain's own ``noncode_archetypes``.
+DEFAULT_NONCODE_FILE_ARCHETYPES = frozenset({"Declarative / Non-Code", "Data / Markup / Trivial"})
+
+
+def noncode_file_archetypes(file_brain: dict[str, Any] | None) -> frozenset[str]:
+    """The non-code composition-file labels in force for ``file_brain`` (default + its own list)."""
+    return DEFAULT_NONCODE_FILE_ARCHETYPES | frozenset((file_brain or {}).get("noncode_archetypes") or ())
+
 
 def worst(*states: str) -> str:
     return max(states, key=lambda s: _RANK.get(s, 0)) if states else "VALIDATED"
@@ -319,9 +329,10 @@ def structural_problems(brains: dict[str, dict[str, Any]]) -> dict[str, list[tup
     out["composition_file"] += _input_parity(
         "composition_file", fn_names, list(cf.get("stoich_archetypes") or []), "the function model"
     )
+    noncode = noncode_file_archetypes(cf)
     out["composition_repo"] += _input_parity(
         "composition_repo",
-        _labels("composition_file", cf),
+        [n for n in _labels("composition_file", cf) if n not in noncode],
         list(cr.get("comp_archetypes") or []),
         "the composition_file brain",
     )

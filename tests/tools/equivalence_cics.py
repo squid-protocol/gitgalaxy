@@ -4663,8 +4663,9 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
 
 def plain_entry(case: dict[str, Any], sc: dict[str, Any]) -> bool:
     """#9630: `"plain_entry": true` enters the facade by handleTransaction(transid, request), the overload with no
-    byte[] beside the DTO; the default takes the byte-carrying one, so that overload's own run never showed. Refused
-    by name where it could not carry the scenario's COMMAREA: a LINKed program, or bytes (commarea_hex, link_bytes)."""
+    byte[] beside the DTO; the default takes the byte-carrying one, so that overload's own run never showed. The request
+    object is compared after the task (`caller_object_diff`). Refused by name where it could not carry the scenario's
+    COMMAREA: a LINKed program, or bytes (commarea_hex, link_bytes)."""
     if sc.get("plain_entry") is None:
         return False
     name = sc.get("name")
@@ -5245,6 +5246,8 @@ def feedback_md(case: dict[str, Any], report: dict[str, Any], limit: int = 6) ->
                 "events equal", ""]  # fmt: skip
         if o.get("refused"):
             out.append(f"- the facade refused: {o['refused']}")
+        if o.get("caller_object"):
+            out.append(f"- the request object the caller passed differs: {o['caller_object']}")
         for x in o["diffs"][:limit]:
             if "fields" not in x:
                 out.append(f"- event {x['event']}: COBOL `{x.get('cobol')}`, Java `{x.get('java')}`")
@@ -5373,6 +5376,26 @@ def caller_bytes_diff(sc: dict[str, Any], cobol_out: Path, java_events: list[dic
     return None if want == got else {"cobol": want.hex().upper(), "java": got.hex().upper()}
 
 
+def caller_object_diff(case: dict[str, Any], sc: dict[str, Any], res: dict[str, Any],
+                       java_events: list[dict[str, Any]]) -> dict[str, Any] | None:  # fmt: skip
+    """#9630: the request object a Java caller passed to handleTransaction(transid, request) (`plain_entry`) once the
+    task ended: the port writes DFHCOMMAREA back into it, so it is judged field by field, as a LINKed program's
+    COMMAREA is, against what the GnuCOBOL run left in DFHCOMMAREA (`linked_commarea`; z/OS shows a terminal task's
+    final storage to nobody, so this is the facade's by-reference contract). `java_events`: the facade run's, before
+    linked_result drops the COMMAREA. None when they agree, the scenario is not `plain_entry`, a side abended (no
+    caller sees it) or the task left no area (EIBCALEN 0). No Java COMMAREA event for an area left is a difference."""
+    want = res.get("linked_commarea")
+    if not plain_entry(case, sc) or want is None:
+        return None
+    ran = cics_compare.cobol_events(res)
+    if any(e.get("event") == "ABEND" for e in [*ran, *java_events]):
+        return None
+    left = [e for e in java_events if e.get("event") == "COMMAREA"]
+    d = cics_compare.compare_events([{"event": "COMMAREA", "commarea": want}], left[-1:],
+                                    exact_bytes=bool(case.get("exact_bytes")))  # fmt: skip
+    return None if d["equal"] == d["events"] else d["diffs"][0]
+
+
 def judge_facade(case: dict[str, Any], corpus: Path, files: list[dict[str, Any]], cobol: dict[str, Any],
                  facade: dict[str, Any], refused: dict[str, str], cobol_work: Path,
                  quiet: bool = False) -> dict[str, Any]:  # fmt: skip
@@ -5429,6 +5452,15 @@ def judge_facade(case: dict[str, Any], corpus: Path, files: list[dict[str, Any]]
                 print(
                     f"{case['program']} {name} [java-facade]: the bytes left in the caller's COMMAREA differ: {moved}"
                 )
+        # #9630: a task judged up to a point has no end state to compare
+        kept = (
+            None if sc.get("prefix_link") or x6 else caller_object_diff(case, sc, res, facade["events"].get(name, []))
+        )
+        if kept:  # only when non-empty (python-test-traps.md)
+            o["caller_object"] = kept
+            ok = False
+            if not quiet:
+                print(f"{case['program']} {name} [java-facade]: the caller's request object differs: {kept}")
         if not sc.get("prefix_link") and not x6:
             changed = compare_files(case, corpus, files, res.get("files", {}), out, name)
             changed.update(compare_db2(case, res.get("db2", {}), out, name, clock))

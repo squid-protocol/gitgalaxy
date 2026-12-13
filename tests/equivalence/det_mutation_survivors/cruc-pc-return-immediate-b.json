@@ -812,27 +812,6 @@
    ]
   },
   {
-   "id": "7b57a2fe80",
-   "op": "CON",
-   "line": 169,
-   "before": ".typed(PcimmaWsCa.class, 8, (dto, area) -> in_PcimmaWsCa(dto, area, 0), (dto, area) -> fill_PcimmaWsCa(dto, area, 0))",
-   "after": ".typed(PcimmaWsCa.class, 8, (dto, area) -> in_PcimmaWsCa(dto, area, 0), (dto, area) -> fill_PcimmaWsCa(dto, area, 1))",
-   "verdict": "harness-gap",
-   "reason": "Writes the storage back into the request object one byte off. That object is what the Java caller of handleTransaction(transid, request) passed in: it changes there, but the proof compares a caller's COMMAREA only for a LINKed program.",
-   "tried": [
-    "dto-stage-1",
-    "dto-stage-x",
-    "no-terminal-stage-1",
-    "no-terminal-stage-2",
-    "pf3-hex-high",
-    "plain-stage-1",
-    "plain-stage-2",
-    "plain-stage-x-fault",
-    "plain-wq-fault",
-    "short-1-then-blank-text"
-   ]
-  },
-  {
    "id": "56fb6cf837",
    "op": "AOR",
    "line": 172,

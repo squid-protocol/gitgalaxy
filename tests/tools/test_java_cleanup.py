@@ -116,6 +116,10 @@ FAILING_PARTS = {  # each as equivalence_cics reports it -> what the verdict mus
     "link": ({"link_area": {"equal": False, "cobol": "C1", "java": "C2", "length": 1}}, "LINK area", "`C1`, Java `C2`"),
     "link-why": ({"link_area": {"equal": False, "why": "no LINK area"}}, "LINK area", "no LINK area"),
     "caller": ({"caller_bytes": {"cobol": "F0", "java": "F1"}}, "caller's COMMAREA", "`F0`, Java `F1`"),
+    "caller-object": ({"caller_object": {"event": 1, "kind": "COMMAREA", "fields": [
+        {"field": "commarea.CA-STAGE", "cobol": "2", "java": "1"}]}}, "request object record 1, commarea.CA-STAGE", "Java `1`"),
+    "caller-object-missing": ({"caller_object": {"event": 1, "cobol": "COMMAREA", "java": None}},
+        "request object", "COBOL `COMMAREA`"),
     "events": ({"equal": 1}, "(events)", "1 equal"),
     "files": ({"files": {"ACCT": {"equal": 0, "records": 1, "diffs": [
         {"record": 1, "fields": [{"field": "ACCT-ID", "cobol": "1", "java": "2"}]}]}}}, "ACCT record 1", "Java `2`"),

@@ -14,7 +14,7 @@
    "pct": 99.8
   },
   "branches": {
-   "covered": 1470,
+   "covered": 1471,
    "total": 1543,
    "pct": 95.3
   },
@@ -1225,24 +1225,6 @@
   },
   {
    "corpus": "example-health-apis",
-   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
-   "case": "health-hcprestw",
-   "status": "ran, coverage open",
-   "gaps": [
-    "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs",
-    "coverage: LINKed program HCP1BA01 has live paragraphs no scenario runs",
-    "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs"
-   ],
-   "reasons": {
-    "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs": "3/4 paragraphs",
-    "coverage: LINKed program HCP1BA01 has live paragraphs no scenario runs": "3/4 paragraphs",
-    "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs": "3/4 paragraphs"
-   },
-   "tests": 13,
-   "blocker": "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs"
-  },
-  {
-   "corpus": "example-health-apis",
    "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl",
    "case": "health-hctrestw",
    "status": "ran, coverage open",
@@ -1277,6 +1259,26 @@
     "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs": "3/4 paragraphs"
    },
    "tests": 10,
+   "blocker": "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs"
+  },
+  {
+   "corpus": "example-health-apis",
+   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+   "case": "health-hcprestw",
+   "status": "ran, coverage open",
+   "gaps": [
+    "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs",
+    "coverage: LINKed program HCP1BA01 has live paragraphs no scenario runs",
+    "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs",
+    "coverage: LINKed program HCP1BU01 has live paragraphs no scenario runs"
+   ],
+   "reasons": {
+    "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs": "3/4 paragraphs",
+    "coverage: LINKed program HCP1BA01 has live paragraphs no scenario runs": "3/4 paragraphs",
+    "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs": "3/4 paragraphs",
+    "coverage: LINKed program HCP1BU01 has live paragraphs no scenario runs": "2/4 paragraphs"
+   },
+   "tests": 15,
    "blocker": "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs"
   },
   {
@@ -2626,7 +2628,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 13,
+   "tests": 15,
    "non_vsam": [
     "db2"
    ]
@@ -3045,14 +3047,15 @@
      "coverage: LINKed program HCP1BA01 has live paragraphs no scenario runs",
      "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs"
     ],
-    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl": [
-     "coverage: LINKed program HCP1BA01 has live paragraphs no scenario runs",
-     "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs"
-    ],
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl": [
      "coverage: LINKed program HCIMDB01 has live paragraphs no scenario runs",
      "coverage: LINKed program HCM1BI01 has live paragraphs no scenario runs",
      "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs"
+    ],
+    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl": [
+     "coverage: LINKed program HCP1BA01 has live paragraphs no scenario runs",
+     "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs",
+     "coverage: LINKed program HCP1BU01 has live paragraphs no scenario runs"
     ],
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl": [
      "coverage: LINKed program HCITDB01 has live paragraphs no scenario runs",
@@ -3372,7 +3375,7 @@
     "src/base/cobol_src/XFRFUN.cbl",
     "zBuilder/MortgageApplication/cobol/epscmort.cbl"
    ],
-   "tests_held": 1301
+   "tests_held": 1303
   },
   {
    "cause": "ims",

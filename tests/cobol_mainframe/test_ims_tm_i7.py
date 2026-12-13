@@ -388,6 +388,8 @@ def test_conversational_spa_end_to_end(tmp_path):
     out = subprocess.run(  # noqa: S603
         [
             str(jdk / "java"),
+            "-Dfile.encoding=UTF-8",
+            "-Dstdout.encoding=UTF-8",
             f"-Dgitgalaxy.dli.dir={dli_dir}",
             f"-Dgitgalaxy.dli.out={dli_dir}",
             "-cp",
@@ -396,6 +398,7 @@ def test_conversational_spa_end_to_end(tmp_path):
         ],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=True,
     ).stdout.splitlines()
     assert out == [

@@ -4,7 +4,7 @@ Both runtimes (det/dli.py and tests/tools/equivalence_ims.py) must read the same
 
 * header USING = I/O PCB + exactly the ENTRY list, with EXEC DLI or CALL 'CBLTDLI': a BMP (the I/O PCB counts in PCB(n));
 * ENTRY with no header USING, or a header that is not that shape: the DLITCBL batch path (PAUDBUNL, DBUNLDGS);
-* the I/O PCB handed to CBLTDLI (an IMS TM message call) is refused by name."""
+* the I/O PCB handed to CBLTDLI (an IMS TM message call) translates through DetDli.call() (register I7)."""
 
 from __future__ import annotations
 
@@ -86,9 +86,10 @@ def test_an_entry_list_that_is_not_the_headers_minus_its_io_pcb_is_the_batch_lis
     assert ei.bmp_using(_src(" USING IO-PCB", None, CALL)) == ["IO-PCB"]  # one item: stage() refuses it (no DB PCB)
 
 
-def test_the_io_pcb_given_to_cbltdli_is_refused_by_name(tmp_path):
+def test_the_io_pcb_given_to_cbltdli_translates_as_an_ims_tm_call(tmp_path):
     r = _translate(tmp_path, _src(" USING IO-PCB DB-PCB", "DB-PCB", "CALL 'CBLTDLI' USING FN IO-PCB IOA"))
-    assert any("I/O PCB IO-PCB" in h and "CBLTDLI" in h for h in r.stats["holes"]), r.stats["holes"]
+    assert not r.stats["holes"], r.stats["holes"]
+    assert re.search(r"DetDli\.call\(", r.java), r.java
 
 
 @pytest.mark.skipif(

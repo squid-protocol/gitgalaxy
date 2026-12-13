@@ -349,7 +349,7 @@ class VendorDirectoryDetector:
             try:
                 root_texts, root_dir = self._license_texts(self.root)
             except OSError:
-                root_texts, root_dir = set(), False
+                root_texts, root_dir = frozenset(), False
             # a root with only a licenses/ directory still declares a license of its own
             self._root_licenses = frozenset(root_texts | ({""} if root_dir else set()))
         return self._root_licenses

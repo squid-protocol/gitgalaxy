@@ -38,7 +38,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import resource
 import shutil
 import subprocess
 import sys
@@ -46,6 +45,11 @@ import tempfile
 import time
 from pathlib import Path
 from typing import Any
+
+try:
+    import resource  # POSIX only: child-process CPU; the gate runs on Linux CI
+except ImportError:  # pragma: no cover - Windows (#4934)
+    resource = None  # type: ignore[assignment]
 
 # Limits, stated once. The honest base/head CPU difference of a no-op change on one runner is a few percent.
 TOTAL_WARN = 1.05
@@ -98,6 +102,8 @@ def measure(engine: Path, target: Path, history: bool, python: str = sys.executa
             env.pop("GITGALAXY_DISABLE_GIT_HISTORY", None)
         else:
             env["GITGALAXY_DISABLE_GIT_HISTORY"] = "1"
+        if resource is None:
+            raise RuntimeError("the scan-cost gate needs the POSIX resource module (child-process CPU)")
         before = resource.getrusage(resource.RUSAGE_CHILDREN)
         t0 = time.perf_counter()
         proc = subprocess.run(  # noqa: S603
@@ -337,8 +343,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "prepare":
         prepare(args.out, args.commits)
         return 0
-    targets = [(t.name or str(t), t, False) for t in args.target]
-    targets += [(f"{t.name} (git history)", t, True) for t in args.history_target]
+    # Absolute: each scan runs from a temporary cwd (see measure), where a relative target would not exist.
+    targets = [(t.name or str(t), t.resolve(), False) for t in args.target]
+    targets += [(f"{t.name} (git history)", t.resolve(), True) for t in args.history_target]
     if not targets:
         ap.error("give at least one --target or --history-target")
     results = run_gate(args.base_engine.resolve(), args.head_engine.resolve(), targets)

@@ -120,7 +120,8 @@ jobs:
   # CPU over 1.15x (tests/tools/scan_cost_gate.py states the limits once). CPU, not wall, and the minimum over
   # interleaved rounds, so the runner's speed and load cancel out.
   scan-cost:
-    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false }}  # #5104: draft PRs skip heavy CI
+    # Base vs head needs a pull request; the draft test is the repo's standard form (#5104: draft PRs skip heavy CI).
+    if: ${{ github.event_name == 'pull_request' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
 

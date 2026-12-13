@@ -133,6 +133,8 @@
     "run",
     "perform",
     "resetPerform",
+    "enterPerform",
+    "exitPerform",
     "cmpSlices",
     "decimalComma",
     "group",

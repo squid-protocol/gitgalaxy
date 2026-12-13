@@ -161,6 +161,7 @@ class Gen:
         self.skips: set[tuple[int, int]] = set()  # proto jumps: forward GO TOs past running paragraphs (skip_gotos)
         self.leaves: set[tuple[int, int]] = set()  # GO TOs out of a nested PERFORM, thrown as Leave (det/leaves.py)
         self.leave_ranges: dict[tuple[int, int], set[int]] = {}  # PERFORM range -> the Leave targets its sites catch
+        self.guarded = False  # structured with a recursive PERFORM: each PERFORM is counted (C20)
         self.ending_paths: dict[int, int] = {}  # proto jumps: GO TO target -> last paragraph before the task ends
         self.lines: list[str] = []
         self.stats: dict[str, Any] = {"statements": 0, "translated": 0, "holes": []}
@@ -1069,6 +1070,8 @@ class Gen:
         skipped ones keep their methods)."""
         if not self.structured:
             return [f"{ind}perform({a}, {b});"]
+        if self.guarded:  # C20: no try/finally -- a guarded program catches nothing that resumes (no GO TO / HANDLE)
+            return [f"{ind}enterPerform();", *self.sequence(a, b, ind), f"{ind}exitPerform();"]
         tos = self.leave_ranges.get((a, b))
         if not tos:
             return self.sequence(a, b, ind)
@@ -4499,7 +4502,7 @@ JAVA_RESERVED = {"abstract", "assert", "boolean", "break", "byte", "case", "catc
 # the service's own members a paragraph method must not shadow
 METHODS_TAKEN = {"initialState", "perform", "run", "runTask", "runBatch", "runProgram", "handleCall", "handleTransaction", "handleLink", "lastLinkBytes",
                  "store", "condition", "paragraph", "dd", "cx", "task", "files", "datasets", "clock", "handlers",
-                 "stores", "heldKey", "caBack", "fields0", "fields1", "fields2", "fields3"}  # fmt: skip
+                 "stores", "heldKey", "caBack", "resetPerform", "enterPerform", "exitPerform", "fields0", "fields1", "fields2", "fields3"}  # fmt: skip
 
 
 JSON_TABLE_LEAVES = 256  # #7524: the most items and table elements one JSON GENERATE statement is expanded to

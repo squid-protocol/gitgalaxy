@@ -2,7 +2,7 @@
 """Why each det port still needs the paragraph dispatcher (milestone Jobol to Java in 1 Easy Step, #10900).
 
 Runs `det_port.py run --translate-only` in the Java-like profile and, for every program the structured style refuses
-(`det/program.structurable`), prints its reasons, one line per program:
+(`det/program.jump_plan`), prints its reasons, one line per program:
 
     REASONS CBSTM03A.CBL {"alter": 4, "goto-back-ends": 5, "goto-back-loop": 1}
 
@@ -45,8 +45,10 @@ def reasons(proc: S.Procedure, records: list) -> dict[str, int]:
     def add(k: str) -> None:
         out[k] = out.get(k, 0) + 1
 
-    if P.performs_cyclically(proc):
+    if P.performs_cyclically(proc) and P.cycle_blocker(proc):
         add("cyclic-perform")
+    if P.range_exit_reentry(proc):
+        add("perform-range-exit")
     for i, p in enumerate(proc.paragraphs):
         for s in S.walk(p.body):
             if s.kind == "GOTO":
@@ -83,21 +85,21 @@ def main(argv: list[str]) -> int:
 
     current = ["?"]
     seen: set[tuple[str, tuple[str, ...]]] = set()
-    translate, structurable = P._translate, P.structurable
+    translate, jump_plan = P._translate, P.jump_plan  # the translator calls jump_plan
 
     def named(program, *a, **k):
         current[0] = getattr(program, "name", str(program))
         return translate(program, *a, **k)
 
     def reporting(proc, records=None):
-        ok = structurable(proc, records)
+        plan = jump_plan(proc, records)
         key = (current[0], tuple(p.name for p in proc.paragraphs))
-        if not ok and key not in seen:
+        if plan is None and key not in seen:
             seen.add(key)
             print("REASONS", current[0], json.dumps(dict(sorted(reasons(proc, records or []).items()))), flush=True)
-        return ok
+        return plan
 
-    P._translate, P.structurable = named, reporting
+    P._translate, P.jump_plan = named, reporting
     style = ["--translate-only", "--style", "structured", "--typed", "--groups", "--idiomatic"]
     cases = argv[1:] or ["--all-cases"]
     sys.argv = ["det_port.py", "run", *cases, "--work", argv[0], "--jobs", "1", *style]

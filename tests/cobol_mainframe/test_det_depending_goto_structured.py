@@ -118,7 +118,7 @@ def test_an_out_of_range_index_falls_through(tmp_path: Path) -> None:
     assert re.search(r"default: break;\s*\}\s*// ADD 1 TO WS-X", java)
 
 
-def test_recursion_still_dispatches(tmp_path: Path) -> None:  # ALTER: test_det_alter_loop_structured.py
+def test_recursion_is_structured_and_counted(tmp_path: Path) -> None:  # ALTER: test_det_alter_loop_structured.py
     rec = """       MAIN-PARA.
            PERFORM R1
            GOBACK.
@@ -126,4 +126,5 @@ def test_recursion_still_dispatches(tmp_path: Path) -> None:  # ALTER: test_det_
            PERFORM R1.
 """
     proc, records = _parsed(tmp_path, rec)
-    assert P.structurable(proc, records) is False
+    assert P.structurable(proc, records) is True  # #10904 slice 3
+    assert "enterPerform();" in _java(tmp_path)  # and the C20 depth stop is kept

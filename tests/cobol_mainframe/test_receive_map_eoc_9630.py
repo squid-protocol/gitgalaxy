@@ -83,6 +83,7 @@ def test_the_task_runtime_answers_as_the_stub(tmp_path):
 
 class _G:
     n = 0
+    variant: dict = {}  # no variant views (proto `variants` off)
 
     def tmpname(self, prefix):
         self.n += 1

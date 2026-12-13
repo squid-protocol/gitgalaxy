@@ -226,12 +226,12 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W3 | MQ | the queue manager and its local queues are case facts; MSGDLVSQ(PRIORITY), DEFPRTY / DEFPSIST stated (default 0 / NO) | ASSUMED | yes (carddemo-codate01, #4892) |
 | W4 | MQ | a generated MsgId is GGMQ + a 20-digit counter; a stated message's is GGMQSTATED + its number; handles 1, 2, 3 ... | ASSUMED | yes (carddemo-codate01, #4892) |
 | W5 | MQ | gets / puts under syncpoint joined to the CICS UOW (z/OS default: in it); BackoutCount counted; MQCMIT / MQBACK / MQBEGIN refused | ASSUMED | yes (carddemo-codate01, #4892) |
-| W6 | MQ | only MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE from a CICS program, Hconn MQHC_DEF_HCONN; every other MQI call refused by name | REFUSED | yes (carddemo-codate01, #4892) |
+| W6 | MQ | MQCONN / MQDISC / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE / MQCMIT / MQBACK from CICS or batch; every other MQI call refused by name | REFUSED | yes (carddemo-codate01, #4892) |
 | W7 | MQ | CONVERT with the message's own CCSID and encoding (MQCCSI_Q_MGR: the queue manager's, stated, default 37) is a no-op; any conversion refused | REFUSED | yes (carddemo-codate01, #4892) |
 | W8 | MQ | DEFAULT_CONTEXT: PutApplType MQAT_CICS, PutDate / PutTime the case clock as GMT, UserIdentifier / AccountingToken / PutApplName placeholders; NO_CONTEXT blank | ASSUMED | yes (carddemo-codate01, #4892) |
 | W9 | MQ | estate-crucible MQSA / MQBR carry stand-in MQ copybooks (MQSMD, MQSOD, MQSGMO, MQSPMO, MQSCNO, MQSSD and the rest) written from public IBM MQ 9.3 / 9.4 documentation, with the planted MQI calls beyond OPEN / GET / PUT1 / CLOSE; MQBEGIN and MQSTAT are not planted (no z/OS statement); none of it is translator support | ASSUMED | no (level estate only: no engine or translator path reads these copybooks as MQ support; W1 / W6 stand for the translator) |
-| W10 | MQ | oracle (ggmq.c) and runtime (QueueManager.java) accept MQCONN and MQDISC as IBM documents them for a CICS application: MQCONN answers MQHC_DEF_HCONN, a repeat is MQCC_WARNING / MQRC_ALREADY_CONNECTED, MQDISC changes nothing; an Hconn other than 0 is MQRC_HCONN_ERROR on every call; the translator still refuses both calls | ASSUMED | no (the models only: det/mq.py still refuses MQCONN and MQDISC by name, W6) |
-| W11 | MQ | under MODE BATCH in mq.cfg, oracle (ggmq.c) and runtime (QueueManager.java) model batch MQCONN (QMgrName check, handles 1, 2, ...), MQDISC (closes handles, commits open UOW, invalidates Hconn), MQCMIT / MQBACK (local UOW commit / backout; 2/2012 under CICS), normal-end commit and abnormal-end backout; the translator still refuses batch MQ and MQCMIT / MQBACK | ASSUMED | no (the models only: det/mq.py still refuses batch MQ, MQCONN, MQDISC, MQCMIT and MQBACK by name, W6) |
+| W10 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java) and translator (det/mq.py) accept MQCONN and MQDISC as IBM documents them for a CICS application: MQCONN answers MQHC_DEF_HCONN, a repeat is MQCC_WARNING / MQRC_ALREADY_CONNECTED, MQDISC changes nothing; an Hconn other than 0 is MQRC_HCONN_ERROR on every call | ASSUMED | yes (translator and runtime models; no burned CICS program calls MQCONN / MQDISC) |
+| W11 | MQ | under MODE BATCH in mq.cfg, oracle (ggmq.c), runtime (QueueManager.java / BatchMq.java) and translator (det/mq.py) support batch MQCONN, MQDISC, MQOPEN, MQGET, MQPUT, MQPUT1, MQCLOSE, MQCMIT and MQBACK (2/2012 under CICS), normal-end commit and abnormal-end backout | ASSUMED | yes (translator and runtime models; no burned batch program calls MQ yet) |
 | J1 | Java | VSAM files on H2, not the target database | ASSUMED | — |
 | M1 | method | The scenarios are ours, not production traffic | — | — |
 | M2 | method | SQL faults: injected on both sides at a statement (#4173), the SQLCA as the stub sets it | MATCHED (ASSUMED SQLCA) | yes (17 Db2 cases) |
@@ -8191,15 +8191,13 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
     `ggcics.c` stays the oracle's.
 
 ### W6. MQI outside the modelled calls — batch MQ, the other verbs, a connection handle
-- **Modelled.** MQOPEN, MQGET (destructive), MQPUT, MQPUT1 and MQCLOSE from a CICS program, every parameter BY
-  REFERENCE, each MQLONG a fullword BINARY item (`gitgalaxy/standards/mq.py`, `det/mq.py`). Under CICS no MQCONN is
-  needed and Hconn is MQHC_DEF_HCONN (0); any other Hconn is MQRC_HCONN_ERROR in the models (W10). The translator still never
-  emits an Hconn other than the default.
-- **Refused by name.** A CALL of MQCONN, MQCONNX, MQDISC (the models take MQCONN / MQDISC for CICS, W10, and batch MQ
-  connection + MQCMIT / MQBACK under `MODE BATCH`, W11, but the translator does not emit them yet; MQCONNX stays
-  unbuilt), MQBEGIN / MQCMIT /
-  MQBACK, MQINQ / MQSET, MQSUB / MQSUBRQ, MQCB / MQCTL, MQSTAT and the message-handle calls is a translation hole
-  naming why; an MQI call from a batch program is a hole; a COMP-5 or halfword MQLONG is a hole (a native binary item
+- **Modelled.** MQCONN, MQDISC, MQOPEN, MQGET (destructive), MQPUT, MQPUT1, MQCLOSE, MQCMIT and MQBACK from CICS
+  (`cobolrt.cics.DetMq`, W10) or batch (`cobolrt.mq.BatchMq`, W11), every parameter BY REFERENCE, each MQLONG a
+  fullword BINARY item (`gitgalaxy/standards/mq.py`, `det/mq.py`). Under CICS no MQCONN is needed and Hconn is
+  MQHC_DEF_HCONN (0); any other Hconn is MQRC_HCONN_ERROR in the models (W10). Under batch, MQCONN is required and
+  returns handles 1, 2, ... (W11).
+- **Refused by name.** A CALL of MQCONNX, MQBEGIN, MQINQ / MQSET, MQSUB / MQSUBRQ, MQCB / MQCTL, MQSTAT and the
+  message-handle calls is a translation hole naming why; a COMP-5 or halfword MQLONG is a hole (a native binary item
   is little-endian on the oracle). Every option bit outside the modelled set, Report options, and MQCLOSE options other
   than MQCO_NONE stop the run by name on both sides.
 - **Burned estates (#5278).** The MQI calls the burned programs make are MQOPEN, MQGET, MQPUT1 and MQCLOSE (CardDemo

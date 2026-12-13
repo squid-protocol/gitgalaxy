@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `8831499e2` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `7ae467f5c` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -113,7 +113,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Data and messaging | VSAM alternate index | Partial | no denominator | keyed access through a path |
 | Data and messaging | VSAM ESDS | Partial | no denominator | browse by relative byte address under CICS |
 | Data and messaging | VSAM RRDS | Refused | no denominator | relative record access (refused by name, not missing) |
-| Data and messaging | IBM MQ | Partial | 5 of 25 calls modelled | 0 of 7 rules match IBM; CICS calls only |
+| Data and messaging | IBM MQ | Partial | 9 of 25 calls modelled | 0 of 7 rules match IBM; CICS calls only |
 | Data and messaging | IMS DL/I | Partial | 3 of 16 rules match IBM | calls run on our own model, so no rule matches yet |
 | Batch | DFSORT | Partial | no denominator | SORT, MERGE, COPY, INCLUDE, OMIT, OUTREC; 4 key formats (6 sort equivalence cases) |
 | Batch | IDCAMS, IEBGENER | Partial | no denominator | REPRO and plain copies; other commands refused |
@@ -157,7 +157,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-13T21:33:00Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-13T22:16:46Z.
 
 - `scope:core`: 11 open, 282 closed.
 - Milestone 28: 0 open, 51 closed.

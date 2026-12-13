@@ -1,5 +1,5 @@
 {
- "commit": "8831499e2",
+ "commit": "7ae467f5c",
  "components": {
   "capabilities": {
    "groups": [
@@ -203,7 +203,7 @@
      "unit": ""
     },
     {
-     "done": 5,
+     "done": 9,
      "found": "",
      "group": "Data and messaging",
      "have": "0 of 7 rules match IBM; CICS calls only",
@@ -1126,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-13T21:33:00Z",
+  "as_of": "2026-12-13T22:16:46Z",
   "core": {
    "closed": 282,
    "open": 11,

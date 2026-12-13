@@ -144,7 +144,7 @@ def get_token_mass(text: str) -> int | None:
 # segment (#3069: compiled once instead of a re-cache lookup per segment).
 # #5640: a shell function defined and closed on one line (`name() { cmd; }`, `function name { cmd; }`).
 _SHELL_ONELINE_FUNCTION = re.compile(
-    r"[ \t]*(?:function[ \t]+[A-Za-z_][\w.:-]*[ \t]*(?:\(\)[ \t]*)?"
+    r"[ \t]*+(?:function[ \t]+[A-Za-z_][\w.:-]*[ \t]*(?:\(\)[ \t]*)?"
     r"|(?!(?:if|then|elif|else|fi|case|esac|while|until|for|in|do|done|function|select|time|coproc)\b)"
     r"[A-Za-z_][\w.:-]*[ \t]*\(\)[ \t]*)"
     r"\{[^\n]*\}[ \t]*(?:;[ \t]*)?\r?\n?$"
@@ -252,7 +252,7 @@ _HEADER_COMMENT_LICENSE = re.compile(
     r"|all rights reserved|permission is hereby granted|general public license",
     re.I,
 )
-_HEADER_COMMENT_MARKERS = re.compile(r"/\*+!?|\*+/|^[ \t]*\*+|//+!?|^[ \t]*(?:#+|--+|;+|%+|')", re.M)
+_HEADER_COMMENT_MARKERS = re.compile(r"/\*+!?|(?<!\*)\*++/|^[ \t]*\*+|//+!?|^[ \t]*(?:#+|--+|;+|%+|')", re.M)
 
 
 class FunctionNode(TypedDict, total=False):
@@ -1192,7 +1192,7 @@ def _blank_keeping_holes(text: str, hole_open: str) -> str:
 # #9834: javascript's class-member scope filter (`_js_class_member_spans`): a class body opens where
 # `_ts_js_body_opens` says; a member head is `name(params) {` (the keyword is already consumed by the match).
 _JS_BRACE_RE = re.compile(r"[{}]")
-_JS_METHOD_HEAD_RE = re.compile(r"[ \t]*\([^()\n]*\)[ \t]*\{")
+_JS_METHOD_HEAD_RE = re.compile(r"[ \t]*+\([^()\n]*+\)[ \t]*+\{")
 
 # #8908: Perl's `perl_literals` scope filter. Strings and quote-like regex literals
 # (`m//`, `s///`, `qr//`, `tr`, `y`, `q`/`qq`/`qw`/`qx`, a bare `/.../` after an operator)
@@ -1295,7 +1295,7 @@ _STRUCTURAL_UNIT_END_LANGS = frozenset({"cobol", "pli"})
 # #10128: what an expression-function scan reads: a string or character literal (skipped whole, so its
 # brackets don't count), a bracket, a `;`, or the word `is`.
 _ADA_EXPRESSION_TOKEN_RE = re.compile(r"\"[^\"\n]*\"|(?<![\w)])'[^\n]'|[();]|(?<![\w'.])is(?![\w])", re.I)
-_ADA_OPENS_EXPRESSION_RE = re.compile(r"[ \t\r\n]*\(")
+_ADA_OPENS_EXPRESSION_RE = re.compile(r"[ \t\r\n]*+\(")
 
 
 def _ada_expression_function_end(code: str, start: int) -> int | None:
@@ -1327,7 +1327,7 @@ _ADA_NAMED_END_RE = re.compile(
 )
 # #10128: a body stub and a generic formal subprogram (`with procedure P is <>;`) have no `end` of their own:
 # each ends at its `;`.
-_ADA_STUB_RE = re.compile(r"[ \t\r\n]*separate\b", re.I)
+_ADA_STUB_RE = re.compile(r"[ \t\r\n]*+separate\b", re.I)
 _ADA_FORMAL_RE = re.compile(r"(?<![\w.])with\Z", re.I)
 
 
@@ -1399,7 +1399,7 @@ _COBOL_SEPARATOR_PERIOD_RE = re.compile(r"\.(?=\s|$)")
 # before a PROCEDURE DIVISION names it (a nested program's own ID division precedes its
 # own procedure division); the name may be quoted (`PROGRAM-ID. 'MAINLN'.`).
 _COBOL_PROGRAM_ID_RE = re.compile(
-    r"^(?:[^\n]{6})?[ \t]*PROGRAM-ID[ \t]*\.?[ \t]*['\"]?([A-Z0-9][A-Z0-9-]*)", re.I | re.M
+    r"^(?:[^\n]{6})?[ \t]*+PROGRAM-ID[ \t]*+(?:\.[ \t]*+)?['\"]?([A-Z0-9][A-Z0-9-]*)", re.I | re.M
 )
 _COBOL_DECLARATIVES_RE = re.compile(r"DECLARATIVES[ \t]*\.", re.I)
 # The def_shape of a COBOL main-line unit: a unit the program enters at its start, never
@@ -1468,7 +1468,7 @@ _RUBYISH = frozenset({"ruby", "crystal"})
 # The head may follow modifier words (`private def self.x`), or be a `define_singleton_method` block. Group 1 is the
 # receiver of a `def`.
 _RUBY_SINGLETON_HEAD = re.compile(
-    r"\s*(?:[a-z_]+[ \t]+){0,2}def[ \t]+(self|[A-Z]\w*)[ \t]*\." + r"|\s*(?:self\.)?define_singleton_method\b"
+    r"\s*+(?:[a-z_]++[ \t]++){0,2}def[ \t]++(self|[A-Z]\w*+)[ \t]*+\." + r"|\s*+(?:self\.)?define_singleton_method\b"
 )
 _RUBY_SINGLETON_CLASS = re.compile(r"<<\s*self")
 _QUALIFIER_MAX_IDENT = 64
@@ -1615,7 +1615,8 @@ def _call_qualifier(
 def _message_receiver(chain: str | None) -> str:
     """#5639: an Objective-C send's receiver as a qualifier: `self`, `super`, `Foo`, `obj.view` (`->`
     reads as `.`). A receiver that is itself a send or a call (no name chain) is `<expr>`."""
-    return re.sub(r"\s*(?:\.|->)\s*", ".", chain) if chain else "<expr>"
+    # #3641: a blank inside a blank run never starts a match (its run start already failed): linear
+    return re.sub(r"(?:(?<!\s)|(?!\s))\s*+(?:\.|->)\s*+", ".", chain) if chain else "<expr>"
 
 
 _ERLANG_SEPARATORS = (":",)  # #10701: `lib:help(`
@@ -1920,7 +1921,7 @@ _RUBY_OPENS_BODY = re.compile(
     r"|(?<![.:" + ID_CONTINUE + r"])do(?![?!:" + ID_CONTINUE + r"])"
 )
 _RUBY_END = re.compile(r"end(?![?!:" + ID_CONTINUE + r"])")
-_RUBY_FIRST_WORD = re.compile(r"[a-z_]+(?![?!:" + ID_CONTINUE + r"])")
+_RUBY_FIRST_WORD = re.compile(r"\A[a-z_]+(?![?!:" + ID_CONTINUE + r"])")
 _RUBY_ENDS_LINE = re.compile(r"(?<![.:" + ID_CONTINUE + r"])end[ \t]*+(?:#.*)?$")
 _RUBY_CONDITIONAL_OPENERS = frozenset({"if", "unless", "case", "begin"})
 # a keyword that continues the block opened above it, at that block's own indent
@@ -2477,7 +2478,10 @@ def _c_function_like_defines(code: str) -> dict[str, list[bool]]:
     return out
 
 
-_C_PASTE_CHAIN = re.compile(r"((?:[A-Za-z_][A-Za-z0-9_]*[ \t]*##[ \t]*)*[A-Za-z_][A-Za-z0-9_]*)[ \t]*$")
+# #3641: a start inside a name, or just past `name##`, ends where the earlier start does: skipped, linear
+_C_PASTE_CHAIN = re.compile(
+    r"(?<![A-Za-z_])(?<![A-Za-z_]##)((?:[A-Za-z_][A-Za-z0-9_]*+[ \t]*+##[ \t]*+)*[A-Za-z_][A-Za-z0-9_]*+)[ \t]*+$"
+)
 # #5563: the repo-wide table (`c_macro_name_args` over the scan's C/C++ headers), set per scan by the worker init.
 _C_REPO_MACRO_ARGS: dict[str, tuple[int, tuple[int, ...]] | None] = {}
 
@@ -2504,7 +2508,11 @@ def c_macro_name_args(code: str) -> dict[str, tuple[int, tuple[int, ...]] | None
         chain = _C_PASTE_CHAIN.search(head)
         if len(words) < 2 or words[0] in _C_STATEMENT_WORDS or any(c in head for c in "{}") or chain is None:
             continue
-        pasted = [params.index(p) for p in re.split(r"[ \t]*##[ \t]*", chain.group(1)) if p in params]
+        pasted = [
+            params.index(p)
+            for p in re.split(r"(?:(?<![ \t])|(?![ \t]))[ \t]*+##[ \t]*+", chain.group(1))
+            if p in params
+        ]
         if not pasted:
             continue
         entry = (pasted[-1], tuple(pasted[:-1]))
@@ -2559,7 +2567,7 @@ def c_unwrap_declaration_macros(safe_code: str, names: frozenset[str]) -> str:
             c = safe_code[i]
             depth += (c == "(") - (c == ")")
             i += 1
-        if depth or not re.match(r"\s*\{", safe_code[i:]):
+        if depth or not re.match(r"\s*+\{", safe_code[i:]):
             continue
         if chars is None:
             chars = list(safe_code)
@@ -2616,7 +2624,7 @@ _C_MACRO_NOT_CALLS = (
 _C_MACRO_EXPANSION_DEPTH = 4
 
 
-_C_MACRO_INIT_ENTRY = re.compile(r"([" + ID_START + "][" + ID_CONTINUE + r"]*)[ \t]*\(.*\)", re.S)
+_C_MACRO_INIT_ENTRY = re.compile(r"\A([" + ID_START + "][" + ID_CONTINUE + r"]*+)[ \t]*+\(.*\)", re.S)
 
 
 def _c_macro_init_entries(body: str) -> frozenset[str]:
@@ -2665,7 +2673,7 @@ def c_macro_body_calls(code: str) -> dict[str, frozenset[str] | None]:
             continue
         params = {p.strip() for p in m.group(2).split(",")}
         body = _C_MACRO_COMMENT.sub(lambda c: '""' if c.group(1) else " ", re.sub(r"\\\r?\n", " ", m.group(3)))
-        body = re.sub(r"[ \t]*##[ \t]*", "##", body)
+        body = re.sub(r"(?:(?<![ \t])|(?![ \t]))[ \t]*+##[ \t]*+", "##", body)
         calls = frozenset(
             c
             for c in _C_MACRO_BODY_CALL.findall(body)
@@ -2695,7 +2703,7 @@ _C_FUNCTION_DECLARATOR = re.compile(
 
 # what may follow a declarator's parameter list on its line: nothing (the body opens below), `;`, `{`, a comment, an
 # attribute macro (`PRINTF_ARG_ATTR(1);`), a qualifier or a trailing return type; never a second `(` (`HWRAPI(f)(..)`)
-_C_DECLARATOR_TAIL = re.compile(r"[ \t]*(?:$|;|\{|//|/\*|[A-Z_][A-Z0-9_]*\b|const\b|noexcept\b|override\b|->)", re.M)
+_C_DECLARATOR_TAIL = re.compile(r"[ \t]*+(?:$|;|\{|//|/\*|[A-Z_][A-Z0-9_]*\b|const\b|noexcept\b|override\b|->)", re.M)
 _C_DECLARATOR_NOT_FIRST = frozenset(["new", "delete", "throw", "typedef", "using"])
 
 
@@ -2721,9 +2729,10 @@ def _c_declared_function_names(text: str) -> set[str]:
     return out
 
 
+# #3641: possessive blank runs, each optional piece owning the blanks after it: linear (the plain runs were 4th degree)
 _C_DEFINE_ALIAS = re.compile(
-    r"^[ \t]*#[ \t]*define[ \t]+([" + ID_START + "][" + ID_CONTINUE + r"]*)[ \t]+\(?[ \t]*([" + ID_START + "][" + ID_CONTINUE
-    + r"]*)[ \t]*\)?[ \t]*(?:/\*.*?\*/|//.*)?[ \t]*$",
+    r"^[ \t]*#[ \t]*define[ \t]+([" + ID_START + "][" + ID_CONTINUE + r"]*)[ \t]++(?:\([ \t]*+)?([" + ID_START + "][" + ID_CONTINUE
+    + r"]*+)[ \t]*+(?:\)[ \t]*+)?(?:(?:/\*.*?\*/|//.*)[ \t]*+)?$",
     re.M,
 )  # fmt: skip
 
@@ -2752,7 +2761,7 @@ def c_obj_macro_body_calls(code: str) -> dict[str, tuple[frozenset[str], int, in
         body = _C_MACRO_COMMENT.sub(lambda c: '""' if c.group(1) else " ", re.sub(r"\\\r?\n", " ", m.group(2)))
         if ";" not in body or not re.match(r"do[ \t]*\{", body.lstrip()):
             continue
-        body = re.sub(r"[ \t]*##[ \t]*", "##", body)
+        body = re.sub(r"(?:(?<![ \t])|(?![ \t]))[ \t]*+##[ \t]*+", "##", body)
         calls = frozenset(
             c
             for c in _C_MACRO_BODY_CALL.findall(body)
@@ -2851,7 +2860,7 @@ _C_DEFINE_BODY_FUNC = re.compile(
     re.M,
 )
 _C_TOP_MACRO_CALL = re.compile(
-    r"^[ \t]*([A-Za-z_][A-Za-z0-9_]*)[ \t]*\(([^()\n]*)\)[ \t]*;?[ \t]*$",
+    r"^[ \t]*+([A-Za-z_][A-Za-z0-9_]*+)[ \t]*+\(([^()\n]*+)\)[ \t]*+(?:;[ \t]*+)?$",
     re.M,
 )
 _C_IDENT_TOKEN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
@@ -2862,7 +2871,7 @@ def _c_macro_substitute(tmpl: str, params: tuple[str, ...], args: list[str]) -> 
     """Substitute macro `params` -> `args` in `tmpl` and collapse `##` token pastes."""
     arg_map = dict(zip(params, args, strict=False))
     subbed = _C_IDENT_TOKEN.sub(lambda m: arg_map.get(m.group(0), m.group(0)), tmpl)
-    return re.sub(r"[ \t]*##[ \t]*", "", subbed)
+    return re.sub(r"(?:(?<![ \t])|(?![ \t]))[ \t]*+##[ \t]*+", "", subbed)
 
 
 def c_macro_sig_templates(code: str) -> dict[str, tuple[tuple[str, ...], str] | None]:
@@ -2880,7 +2889,7 @@ def c_macro_sig_templates(code: str) -> dict[str, tuple[tuple[str, ...], str] | 
         chain = _C_PASTE_CHAIN.search(head)
         if len(words) < 2 or words[0] in _C_BODY_FUNC_SKIP_FIRST or any(c in head for c in "{}") or chain is None:
             continue
-        tmpl = re.sub(r"[ \t]*##[ \t]*", "##", chain.group(1))
+        tmpl = re.sub(r"(?:(?<![ \t])|(?![ \t]))[ \t]*+##[ \t]*+", "##", chain.group(1))
         if "##" not in tmpl or not any(p in tmpl.split("##") for p in params):
             continue
         entry = (params, tmpl)
@@ -2913,7 +2922,7 @@ def c_local_stmt_macro_body_calls(code: str) -> dict[str, tuple[frozenset[str], 
             out[name] = None
             def_pos.setdefault(name, m.start())
             continue
-        body = re.sub(r"[ \t]*##[ \t]*", "##", body)
+        body = re.sub(r"(?:(?<![ \t])|(?![ \t]))[ \t]*+##[ \t]*+", "##", body)
         calls = frozenset(
             c
             for c in _C_MACRO_BODY_CALL.findall(body)
@@ -2973,7 +2982,7 @@ def c_macro_body_functions(code: str) -> dict[str, _CMacroBodyFuncSpec | None]:
                         chain = _C_PASTE_CHAIN.search(head_before)
                         name_tmpl = ""
                         if len(words) >= 2 and chain is not None and "##" in chain.group(1):
-                            cand = re.sub(r"[ \t]*##[ \t]*", "##", chain.group(1))
+                            cand = re.sub(r"(?:(?<![ \t])|(?![ \t]))[ \t]*+##[ \t]*+", "##", chain.group(1))
                             if any(p in cand.split("##") for p in params):
                                 name_tmpl = cand
                         if name_tmpl:
@@ -3063,7 +3072,7 @@ def _c_macro_definition_name(invocation: str, entry: tuple[int, tuple[int, ...]]
     return "::".join(parts)
 
 
-_TEST_MACRO_OPEN = re.compile(r"\s*\w*(?:BOOST_|TEST)")
+_TEST_MACRO_OPEN = re.compile(r"\s*+\w*(?:BOOST_|TEST)")
 
 
 def _named_by_test_macro(invocation: str, name: str) -> bool:
@@ -3177,11 +3186,13 @@ def _header_before_name(header: str, name: str) -> str:
 
 
 # #5699: a Go unit whose header names a receiver is a method (`func (s *S) f(`); a generic function is `func f[T]`
-_GO_RECEIVER_HEADER = re.compile(r"\s*func\s*\(")
+_GO_RECEIVER_HEADER = re.compile(r"\s*+func\s*+\(")
 # #8161 (X1): the receiver variable a Go method names in its header (`w` in `func (w *W) Close(`)
-_GO_RECEIVER_VAR = re.compile(r"\s*func\s*\(\s*([A-Za-z_]\w*)\s+[*\w\[]")
+_GO_RECEIVER_VAR = re.compile(r"\s*+func\s*+\(\s*+([A-Za-z_]\w*+)\s+[*\w\[]")
 # #8161 (G1): the receiver TYPE (`W` in `func (w *W) Close(`, `func (W) Close(`, `func (t *T[K]) Get(`)
-_GO_RECEIVER_TYPE = re.compile(r"\s*func\s*\(\s*(?:[A-Za-z_]\w*\s+)?\*?\s*([A-Za-z_]\w*)")
+_GO_RECEIVER_TYPE = re.compile(
+    r"\s*+func\s*+\(\s*+(?:[A-Za-z_]\w*+\s++)?\*?\s*+([A-Za-z_]\w*)"
+)  # #3641: possessive, linear
 # #8161 (X1): a same-name call written on one of these receivers (or bare) is the unit itself, i.e.
 # recursion; any other receiver or scope (`super().m()` in `m`, `w.next.Close()` in `Close`,
 # `self.repo.save()` in `save`, `Base::Put(k)` in `Put`) names another unit and stays a call. The
@@ -3660,7 +3671,9 @@ _RECV_CTOR = re.compile(r"(?:await[ \t]+)?(" + _RECV_DOTTED + r")[ \t]*\(")
 _RECV_WITH = re.compile(
     r"\bwith[ \t]+(?:await[ \t]+)?(" + _RECV_DOTTED + r")[ \t]*\([^\n]{0,300}?\bas[ \t]+(" + _PY_NAME + r")"
 )
-_RECV_FOR = re.compile(r"\bfor[ \t]+([^\n]{1,200}?)[ \t]+in\b")
+# #3641: the blanks after `for` are possessive (linear); the second branch is the one match a shorter run could add
+# (`for` + 3 or more blanks + `in`: the target is the single blank before the last one)
+_RECV_FOR = re.compile(r"\bfor(?:[ \t]++|[ \t]+(?=[ \t]{2}in\b))([^\n]{1,200}?)[ \t]++in\b")
 _RECV_HEADER = re.compile(r"\bdef[ \t]+[" + ID_CONTINUE + r"]+[ \t]*\(([^)]{0,2000})\)", re.S)
 _RECV_PARAM = re.compile(r"(?:^|,)[ \t\n]*\*{0,2}(" + _PY_NAME + r")[ \t]*:[ \t]*[\"']?(" + _RECV_DOTTED + r")")
 
@@ -4030,8 +4043,8 @@ def _skip_blanks_back(text: str, i: int) -> int:
 
 
 # #10128: `ERR_THREAD_GUARD`, a macro used as a statement of its own.
-_STATEMENT_MACRO_NAME = re.compile(r"[A-Z][A-Z0-9]*_[A-Z0-9_]*\Z")
-_HEADER_MACRO_NAME = re.compile(r"[A-Z][A-Z0-9_]*\Z")
+_STATEMENT_MACRO_NAME = re.compile(r"\A[A-Z][A-Z0-9]*+_[A-Z0-9_]*+\Z")
+_HEADER_MACRO_NAME = re.compile(r"\A[A-Z][A-Z0-9_]*+\Z")
 _HEADER_SCAN_MAX = 4000
 
 
@@ -4098,7 +4111,7 @@ _CONVERSION_CALL_OPENER_RE = re.compile(
 )
 # The blank run after `>` sits inside the optional group: two adjacent runs backtrack polynomially (#3641).
 _CONVERSION_TEMPLATE_ARGS = r"(?:<[^()<>;{}]{0,80}(?:<[^()<>;{}]{0,80}>[^()<>;{}]{0,80})?>[ \t\r\n]*)?"
-_CONVERSION_CALL_ARGS_RE = re.compile(r"[ \t\r\n]*" + _CONVERSION_TEMPLATE_ARGS + r"\([ \t\r\n]*\)")
+_CONVERSION_CALL_ARGS_RE = re.compile(r"[ \t\r\n]*+" + _CONVERSION_TEMPLATE_ARGS + r"\([ \t\r\n]*+\)")
 
 
 def _is_conversion_call(safe: str, operator_pos: int, callee_end: int) -> bool:
@@ -4109,7 +4122,7 @@ def _is_conversion_call(safe: str, operator_pos: int, callee_end: int) -> bool:
     )
 
 
-_FUNCTION_TYPE_CLOSE_RE = re.compile(r"[ \t]*(?:const|noexcept|&&?)?[ \t]*>")
+_FUNCTION_TYPE_CLOSE_RE = re.compile(r"[ \t]*+(?:(?:const|noexcept|&&?)[ \t]*+)?>")  # #3641: possessive, linear
 _FUNCTION_TYPE_MAX_SCAN = 400
 
 
@@ -4136,8 +4149,8 @@ def _is_function_type_arg(text: str, pos: int, end: int) -> bool:
     return False
 
 
-_PARAM_TWO_WORDS_RE = re.compile(r"[\w:]+(?:<[^()]*>)?[ \t\r\n]+\w+")
-_PARAM_TRAILING_MARK_RE = re.compile(r"[\w:]+(?:<[^()]*>)?(?:[ \t\r\n]+const)?[ \t\r\n]*(?:&&?|\*+)")
+_PARAM_TWO_WORDS_RE = re.compile(r"\A[\w:]++(?:<[^()]*>)?[ \t\r\n]+\w+")
+_PARAM_TRAILING_MARK_RE = re.compile(r"\A[\w:]++(?:<[^()]*>)?(?:[ \t\r\n]+const)?[ \t\r\n]*(?:&&?|\*+)")
 _PARAM_LEAD_WORD_RE = re.compile(r"([A-Za-z_]\w*)[ \t\r\n]*(\(?)")
 _PARAM_LEAD_TYPES = (_DECLARATOR_BUILTIN_TYPES - {"auto", "size_t"}) | _DECLARATOR_SPECIFIERS
 
@@ -4623,7 +4636,7 @@ _NOT_A_MEMBER_DECL = re.compile(
     r"^(?:(?:using|typedef|friend|template|static_assert|namespace)\b|(?:class|struct|union|enum(?:[ \t]+class)?)[ \t]+\w+$)"
 )
 _ACCESS_LABEL = re.compile(r"\b(?:public|private|protected|signals|slots)[ \t\n]*:(?!:)")
-_MEMBER_NAME = re.compile(r"([A-Za-z_]\w*)[ \t\n]*$")
+_MEMBER_NAME = re.compile(r"(?<![A-Za-z_])([A-Za-z_]\w*+)[ \t\n]*+$")  # #3641: start at the name's first letter
 
 
 def _cpp_data_member_names(body: str) -> frozenset[str]:
@@ -5083,7 +5096,7 @@ _TS_JS_RESERVED_MODIFIER_KEYWORDS = frozenset(
 # the MODIFIER as the name. Read the literal back from the raw code: it sits
 # between the captured keyword and the parameter list (an optional generic list
 # in between). Bounded throughout; a key is one line.
-_TS_JS_QUOTED_METHOD_KEY = re.compile(r"""[ \t]*(["'])([^"'\\\r\n]{1,200})\1[ \t]*(?:<[^<>\r\n]{0,200}>[ \t]*)?\(""")
+_TS_JS_QUOTED_METHOD_KEY = re.compile(r"""[ \t]*+(["'])([^"'\\\r\n]{1,200})\1[ \t]*(?:<[^<>\r\n]{0,200}>[ \t]*)?\(""")
 
 
 def _ts_js_quoted_method_name(code: str, match: "re.Match[str]") -> str | None:
@@ -5130,12 +5143,12 @@ _TS_JS_IDENT = re.compile(r"(?<![\w$])[A-Za-z_$][\w$]*")
 _TS_JS_LITERAL_DECL = re.compile(r"(?<![.\w$])(?:const|let|var)[ \t]+([A-Za-z_$][\w$]*)\s*(?::[^=;(){}]{0,200})?=\s*\{")
 _TS_JS_DECL_BEFORE = re.compile(r"(?<![.\w$])(?:const|let|var|function|class)\s+(?:\*\s*)?$")
 _TS_JS_PATTERN_BEFORE = re.compile(r"(?<![.\w$])(?:import|const|let|var)(?![\w$])[^;=]*$")
-_TS_JS_REBINDS = re.compile(r"\s*(?:(?:[-+*/%&|^]|\*\*|\|\||&&|\?\?|<<|>>>?)?=(?!=)|=>|\+\+|--)")
+_TS_JS_REBINDS = re.compile(r"\s*+(?:(?:[-+*/%&|^]|\*\*|\|\||&&|\?\?|<<|>>>?)?=(?!=)|=>|\+\+|--)")
 _TS_JS_MEMBER_KEY_BEFORE = re.compile(r"[{,]\s*(?:async\s+)?(?:\*\s*)?$")
 _TS_JS_ASSIGNED_TO = re.compile(r"(?<![.\w$])([A-Za-z_$][\w$]*)\s*\.\s*$")
 _TS_JS_PARAMS_FOLLOW = re.compile(r"\s{0,100}(?::[^{};=()]{0,200})?(?:=>|\{)")
 _TS_JS_CONTROL_BEFORE = re.compile(r"(?<![.\w$])(?:if|while|for|switch)\s*$")
-_TS_JS_ARROW_VALUE = re.compile(r"\s*[:=](?!\s*(?:async\s+)?function(?![\w$]))")
+_TS_JS_ARROW_VALUE = re.compile(r"\s*+[:=](?!\s*(?:async\s+)?function(?![\w$]))")
 
 
 class _TsJsObjectOwners:
@@ -5270,11 +5283,11 @@ _TS_JS_KEYWORD_METHOD = re.compile(
 _TS_JS_CLASS_WORD = re.compile(r"(?<![.\w$])class(?=[ \t\r\n]*[{<]|[ \t\r\n]+[A-Za-z_$])")
 _TS_JS_HEADER_BOUND = 2000  # characters of a class or interface header read for its body `{`
 _TS_JS_PARAMS_BOUND = 4000  # characters of a parameter list
-_TS_JS_GENERICS = re.compile(r"[ \t]*<(?:[^<>(){};]|<[^<>(){};]{0,100}>){0,200}>")
+_TS_JS_GENERICS = re.compile(r"[ \t]*+<(?:[^<>(){};]|<[^<>(){};]{0,100}>){0,200}>")
 _TS_JS_RETURN_TYPE = re.compile(r"\s{0,100}(?::(?:[^{};=]|=>){0,200})?\{")
 # #10124: what precedes a `{` that opens an object literal (an expression), not a block
 _TS_JS_LITERAL_OPENER = re.compile(r"(?:[=(,\[?]|\b(?:return|default|yield|await))[ \t\r\n]*$")
-_TS_JS_CASE_LABEL = re.compile(r"[ \t\r\n]*(?:case\b|default[ \t]*:)")
+_TS_JS_CASE_LABEL = re.compile(r"[ \t\r\n]*+(?:case\b|default[ \t]*+:)")
 _JS_METHOD_BODY = re.compile(r"\s{0,100}\{")
 _TS_INTERFACE_WORD = re.compile(r"(?<![.\w$])interface(?=[ \t\r\n]+[A-Za-z_$])")
 _TS_RETURN_COLON = re.compile(r"\s{0,100}:")
@@ -5377,7 +5390,7 @@ def _ts_js_block_walker(safe: str, typed: bool) -> Callable[[int], list | None]:
 # #10124: statement words that are also legal member names, so the func_start and args rules match them
 # (`catch(e)` with its `{` on the next line, `with(o) {`, `case (A): {`). `if`, `for`, `while` and `switch` are
 # excluded by the rules themselves.
-_TS_JS_STATEMENT_HEAD = re.compile(r"\s*(?:catch|return|throw|with|case|do|else|await|void|yield)(?![\w$])\s*[(<]")
+_TS_JS_STATEMENT_HEAD = re.compile(r"\s*+(?:catch|return|throw|with|case|do|else|await|void|yield)(?![\w$])\s*+[(<]")
 
 
 def _ts_js_drop_statements(matches: list[re.Match[str]], safe: str, lang_id: str) -> list[re.Match[str]]:
@@ -5622,7 +5635,8 @@ def _js_match_start(match: re.Match[str], starts: dict[int, int]) -> int:
 # declaration -- a `signature`, never a call target -- unless it is `native`.
 _JAVA_NATIVE_MODIFIER = re.compile(r"\bnative\b")
 _KOTLIN_EXTERNAL_MODIFIER = re.compile(r"\bexternal\b")
-_KOTLIN_EXT_RECV = re.compile(r"([A-Za-z_]\w*)\s*(?:<[^<>]*>)?\s*\??\s*\.\s*$")
+# #3641: (?<![A-Za-z_]) starts at the run's first letter (a later start ends the same way); possessive tail: linear
+_KOTLIN_EXT_RECV = re.compile(r"(?<![A-Za-z_])([A-Za-z_]\w*+)\s*+(?:<[^<>]*+>\s*+)?(?:\?\s*+)?\.\s*+$")
 
 
 # #2547: satellite names the structural slicer synthesizes for languages/modes with
@@ -5667,7 +5681,7 @@ _UNCOUNTABLE_SLICE_NAMES = frozenset({"Anonymous_Block", "__global_context__"})
 # while this one answers "is this one of the file's functions", where a false
 # positive erases a real declaration from the population. `SELECT_Statement` is
 # a perfectly legal identifier in a language that does not slice this way.
-_MODE_E_SYNTHETIC_NAME = re.compile(r"Declarative_Block|[A-Z0-9]+_Statement")
+_MODE_E_SYNTHETIC_NAME = re.compile(r"\A(?:Declarative_Block|[A-Z0-9]++_Statement)")
 
 # #3293: Mode E languages whose routine DDL (`CREATE PROCEDURE/FUNCTION/TRIGGER`)
 # names a real callable unit -- `CALL name` reaches it by that name. For these,
@@ -6019,7 +6033,7 @@ def _is_synthetic_satellite_name(name: str) -> bool:
         return True
     # Mode E never captures a real identifier for SQL's igniter-based naming --
     # it always synthesizes "<IGNITER-KEYWORD>_Statement" (~5235).
-    return bool(re.fullmatch(r"[A-Z0-9]+_Statement", base))
+    return bool(re.fullmatch(r"\A[A-Z0-9]++_Statement", base))
 
 
 def _compiled_rules(lang_config: dict[str, Any]) -> dict[str, Any]:
@@ -6043,7 +6057,7 @@ _GO_PACKAGE_MAIN_RE = re.compile(r"^package[ \t]+main\b", re.M)
 # word (`\w*` is greedy and never backtracks into the keyword, so `#ifdef` can't
 # read as `#if` and `#if(0)` still reads as `#if`), then the rest of the line.
 # Every quantifier sits on a disjoint character class -- linear, ReDoS-safe.
-_PREPROC_DIRECTIVE_RE = re.compile(r"[ \t\f\v]*#[ \t\f\v]*(\w*)(.*)")
+_PREPROC_DIRECTIVE_RE = re.compile(r"[ \t\f\v]*+#[ \t\f\v]*+(\w*)(.*)")
 # A statically-decidable `#if` condition: an integer literal (dec/hex/bin with an
 # optional u/l suffix) or `true`/`false`. Anything else is unknown.
 _PREPROC_INT_LITERAL_RE = re.compile(r"(0[xX][0-9a-fA-F]+|0[bB][01]+|[0-9]+)[uUlL]{0,3}")
@@ -6230,7 +6244,7 @@ _NATIVE_INLINE_ASM_HOSTS = frozenset({"c", "cpp", "objective-c"})
 
 
 # #7206: a unit header that is a SECTION (`NAME SECTION [segment].`), not a paragraph.
-_COBOL_SECTION_HEADER_RE = re.compile(r"(?:[^\n]{6})?[ \t]*[\w-]+[ \t]+SECTION(?![\w-])", re.I)
+_COBOL_SECTION_HEADER_RE = re.compile(r"(?:[^\n]{6})?[ \t]*+[\w-]++[ \t]++SECTION(?![\w-])", re.I)
 
 
 _MATLAB_HEADER_RESET_RE = re.compile(r"^[ \t]*(?:function|classdef)\b")
@@ -6408,14 +6422,14 @@ def _matlab_scope_net_changes(safe_lines: list[str]) -> tuple[list[int], list[st
                     stack.append(["func", i, None])
                     opens += 1
                 elif kw in ("properties", "methods", "events", "enumeration"):
-                    if stack and stack[-1][0] == "classdef" and not re.match(r"[ \t]*[=.]", masked[m.end() :]):
+                    if stack and stack[-1][0] == "classdef" and not re.match(r"[ \t]*+[=.]", masked[m.end() :]):
                         stack.append(["subblock", i, None])
                         opens += 1
                 elif (
                     kw == "arguments"
                     and stack
                     and stack[-1][0] == "func"
-                    and re.match(r"[ \t]*(?:\([^)]*\))?[ \t]*(?:;|$)", masked[m.end() :])
+                    and re.match(r"[ \t]*+(?:\([^)]*+\)[ \t]*+)?(?:;|$)", masked[m.end() :])
                 ):
                     stack.append(["ctrl", i, None])
                     opens += 1
@@ -6642,7 +6656,7 @@ class StructuralExtractor:
         # `[ \t]+` run (Rule 14) stays a small bounded constant, not unbounded --
         # confirmed linear (not quadratic) via a manual ReDoS scaling sweep.
         self._var_decl_pattern = re.compile(
-            r"^[ \t]*(?:[^=\n]{0,80}[ \t]+)?([A-Za-z_]\w{0,63})[ \t]*=(?!=)",
+            r"^[ \t]*+(?:[^=\n]{0,80}[ \t]++)?([A-Za-z_]\w{0,63})[ \t]*+=(?!=)",
             re.M,
         )
 
@@ -9416,7 +9430,7 @@ class StructuralExtractor:
             m = re.search(r"\bfunction\s+([a-zA-Z0-9_.:-]+)", line)
             if m:
                 return m.group(1)
-            m = re.search(r"([a-zA-Z0-9_.:-]+)\s*\(\)", line)
+            m = re.search(r"(?<![a-zA-Z0-9_.:-])([a-zA-Z0-9_.:-]++)\s*+\(\)", line)
             if m:
                 return m.group(1)
         elif lang_key == "ruby":
@@ -9496,8 +9510,8 @@ class StructuralExtractor:
             # matches func_start's own two dialects (Script `on|command|
             # function|getprop|setprop <name>`, Builder `handler <name>`).
             m = re.match(
-                r"[ \t]*(?:private[ \t]+|public[ \t]+)?(?:on|command|function|getprop|setprop)[ \t]+([a-zA-Z_][a-zA-Z0-9_-]*)"
-                r"|[ \t]*(?:private[ \t]+|public[ \t]+)?handler[ \t]+(?!type[ \t])([a-zA-Z_][a-zA-Z0-9_]*)",
+                r"[ \t]*+(?:private[ \t]++|public[ \t]++)?(?:on|command|function|getprop|setprop)[ \t]+([a-zA-Z_][a-zA-Z0-9_-]*)"
+                r"|[ \t]*+(?:private[ \t]++|public[ \t]++)?handler[ \t]+(?!type[ \t])([a-zA-Z_][a-zA-Z0-9_]*)",
                 line,
                 re.IGNORECASE,
             )
@@ -11228,7 +11242,7 @@ class StructuralExtractor:
                 if (
                     _zero_prefix
                     and _nm.lstrip("_")[:1].isupper()
-                    and re.match(r"[ \t\n]*(?:<(?:[^<>]|<[^<>]*>)*>[ \t\n]*)?\([ \t\n]*\)[ \t\n]*;", _after)
+                    and re.match(r"[ \t\n]*+(?:<(?:[^<>]|<[^<>]*+>)*+>[ \t\n]*+)?\([ \t\n]*+\)[ \t\n]*+;", _after)
                 ):
                     _head = _nm.split(".")[0]
                     _depth = 0
@@ -12705,7 +12719,9 @@ class StructuralExtractor:
     # item) whose value is a `|` or `>` block indicator (with optional
     # chomping/indent indicators `+`/`-`/digits and a trailing `#` comment).
     _YAML_BLOCK_SCALAR_OPENER = re.compile(
-        r"^(?P<indent>[ \t]*)(?:-[ \t]+)?[^:\n#]+:[ \t]*[|>][+\-0-9]*[ \t]*(?:#[^\n]*)?$"
+        # #3641: the lookahead fails a line with no block-scalar colon in one pass (was quadratic on blank runs)
+        r"^(?=[^:\n#]*+:[ \t]*+[|>][+\-0-9]*+[ \t]*+(?:#[^\n]*)?$)"
+        r"(?P<indent>[ \t]*)(?:-[ \t]+)?[^:\n#]++:[ \t]*[|>][+\-0-9]*[ \t]*(?:#[^\n]*)?$"
     )
 
     def _blank_yaml_block_scalars(self, code: str) -> str:
@@ -13486,7 +13502,7 @@ class StructuralExtractor:
                 # headers and keep their open. Only the `if` opener is ambiguous this
                 # way; `repeat`/`switch`/`try`/`unsafe`/handler headers are always
                 # block form in LiveCode.
-                if lang_key == "livecode" and opens > 0 and re.match(r"[ \t]*if\b", safe_line, re.IGNORECASE):
+                if lang_key == "livecode" and opens > 0 and re.match(r"[ \t]*+if\b", safe_line, re.IGNORECASE):
                     after_then = re.search(r"\bthen\b(.*)$", safe_line, re.IGNORECASE)
                     if after_then:
                         tail = after_then.group(1).strip()
@@ -13525,7 +13541,8 @@ class StructuralExtractor:
                     kw = r"(?<![\w=\-])(?:if|while|until|for|case)(?![\w=\-])"
                     non_cmd = len(re.findall(kw, safe_line)) - len(
                         re.findall(
-                            r"(?:^[ \t]*|[ \t]*(?:[;&|(`]|&&|\|\||\bthen\b|\bdo\b|\belse\b|\belif\b)[ \t]*)" + kw,
+                            r"(?:^[ \t]*+|(?:(?<![ \t])|(?![ \t]))[ \t]*+(?:[;&|(`]|&&|\|\||\bthen\b|\bdo\b|\belse\b|\belif\b)[ \t]*+)"
+                            + kw,
                             safe_line,
                         )
                     )
@@ -13980,7 +13997,7 @@ class StructuralExtractor:
         k = j + 1
         while k < n and not safe_lines[k].strip():
             k += 1
-        return k < n and re.match(r"[ \t]*when\b", safe_lines[k]) is not None
+        return k < n and re.match(r"[ \t]*+when\b", safe_lines[k]) is not None
 
     def _slice_by_terminator(
         self,
@@ -14285,7 +14302,7 @@ class StructuralExtractor:
                     in_string = False
             elif ch == "'":
                 if self.primary_lang_id in ("rust", "scala") and re.match(
-                    r"[" + ID_START + r"][" + ID_CONTINUE + r"]*(?![" + ID_CONTINUE + r"'])", text[i + 1 :]
+                    r"\A[" + ID_START + r"][" + ID_CONTINUE + r"]*(?![" + ID_CONTINUE + r"'])", text[i + 1 :]
                 ):
                     pass
                 else:
@@ -14375,7 +14392,7 @@ class StructuralExtractor:
         r"|[()\[\]]",
         re.S,
     )
-    _LISP_FORM_HEAD: ClassVar[re.Pattern[str]] = re.compile(r'[ \t\r\n]*([^\s()\[\];"]{1,200})')
+    _LISP_FORM_HEAD: ClassVar[re.Pattern[str]] = re.compile(r'[ \t\r\n]*+([^\s()\[\];"]{1,200})')
     _LISP_LET_FAMILY: ClassVar[frozenset[str]] = frozenset({"let", "let*", "letrec", "letrec*"})
 
     # #2654: every MATLAB function declaration, whether or not it declares
@@ -15065,7 +15082,7 @@ class StructuralExtractor:
     _COBOL_DIVISION_NAMES: ClassVar[frozenset[str]] = frozenset(
         {"IDENTIFICATION", "ID", "ENVIRONMENT", "DATA", "PROCEDURE"}
     )
-    _COBOL_FREE_DATA_ENTRY: ClassVar[re.Pattern[str]] = re.compile(r"[ \t]*(?:[0-9]{1,2}|FD|SD|RD|CD)[ \t]", re.I)
+    _COBOL_FREE_DATA_ENTRY: ClassVar[re.Pattern[str]] = re.compile(r"[ \t]*+(?:[0-9]{1,2}|FD|SD|RD|CD)[ \t]", re.I)
 
     def _cobol_sentence_start_offsets(self, code: str) -> set[int]:
         """Line-start offsets in `code` where a new COBOL sentence may begin.
@@ -15386,7 +15403,7 @@ class StructuralExtractor:
                     between = args_str[open_idx + 1 : inner_open]
                     after_wrapper = args_str[wrapper_end + 1 :].lstrip(" \t\n")
                     if after_wrapper.startswith("(") and re.fullmatch(
-                        r"[ \t\n]*(?:["
+                        r"\A[ \t\n]*(?:["
                         + ID_START
                         + r"]["
                         + ID_CONTINUE
@@ -15475,7 +15492,7 @@ class StructuralExtractor:
                 quote_char = ch
             elif ch == "'":
                 if self.primary_lang_id in ("rust", "scala") and re.match(
-                    r"[" + ID_START + r"][" + ID_CONTINUE + r"]*(?![" + ID_CONTINUE + r"'])", body[i + 1 :]
+                    r"\A[" + ID_START + r"][" + ID_CONTINUE + r"]*(?![" + ID_CONTINUE + r"'])", body[i + 1 :]
                 ):
                     # It's a Rust lifetime or Scala symbol (e.g. `'a>`, `'_ `), not a string literal
                     pass
@@ -15636,7 +15653,7 @@ class StructuralExtractor:
         if last_constraint != -1:
             type_str = type_str[last_constraint + 2 :].strip()
         head_match = re.match(
-            r"\(*\s*([" + ID_START + r"][" + ID_CONTINUE + r"']*(?:\.[" + ID_START + r"][" + ID_CONTINUE + r"']*)*)",
+            r"\(*+\s*+([" + ID_START + r"][" + ID_CONTINUE + r"']*(?:\.[" + ID_START + r"][" + ID_CONTINUE + r"']*)*)",
             type_str,
         )
         if not head_match:
@@ -17355,8 +17372,13 @@ class StructuralExtractor:
             # kept up, so the qualifier was captured then thrown away here.
             # Group 1 now grabs the optional `(Ident::)+` chain immediately
             # before the `operator` keyword and it's prefixed back on below.
+            # #3641: a start inside a name, or just past `name::`, is the earlier start's (skipped: linear)
             op_match = re.search(
-                r"((?:["
+                r"(?:(?<!["
+                + ID_START
+                + r"])(?<!["
+                + ID_START
+                + r"]::)|(?<![\w:])(?=operator))((?:["
                 + ID_START
                 + r"]["
                 + ID_CONTINUE

@@ -997,7 +997,7 @@ _KT_BODY_OPEN = re.compile(
     r"[A-Za-z_]\w{0,127}[ \t]*\(|constructor[ \t]*\(|init[ \t]*\{|(?:get|set)[ \t]*\()"
 )
 _KT_CLASS_OPEN = re.compile(
-    r"\b(?:class|interface|object)[ \t]+(?:" + _IDENT + r"[ \t]*)?(?:<[^()]{0,200}>)?[^{;\n]{0,300}\{"
+    r"\b(?:class|interface|object)[ \t]++(?:" + _IDENT + r"+[ \t]*+)?(?:<[^()]{0,200}>)?[^{;\n]{0,300}\{"
 )
 _KT_COLLECTIONS = (
     r"(?:List|MutableList|Set|MutableSet|Collection|MutableCollection|Iterable|MutableIterable|Sequence|Array)"

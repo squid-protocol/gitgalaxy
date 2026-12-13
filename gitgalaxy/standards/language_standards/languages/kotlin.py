@@ -370,7 +370,8 @@ DEFINITION: dict[str, Any] = {
         ),
         # 20. generics (Generics / Type Parameters)
         # Prevented catastrophic backtracking across newlines.
-        "generics": re.compile(r"<\s*(?:in|out)?\s*[A-Z][^>\n]{0,100}>|\breified\b|\bwhere\b"),
+        # #3641: possessive blanks around the optional variance word: linear, same matches
+        "generics": re.compile(r"<\s*+(?:in|out)?\s*+[A-Z][^>\n]{0,100}>|\breified\b|\bwhere\b"),
         # 21. comprehensions (Iterators / Comprehensions)
         # Functional collection transformations.
         "comprehensions": re.compile(

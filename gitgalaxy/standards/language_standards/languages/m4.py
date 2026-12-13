@@ -133,7 +133,8 @@ DEFINITION: dict[str, Any] = {
         # form because each provide clause names exactly one feature. Leading `_`
         # keeps it out of `coding_analysis`'s rule loop and the counts schema, the
         # same way `_scope_filters` does.
-        "_visibility_export": re.compile(r"\b(?:AC_PROVIDE|m4_provide)\b[ \t]*\([ \t]*\[?[ \t]*([a-zA-Z_]\w*)"),
+        # #3641: possessive blanks around the optional `[`: linear, same matches
+        "_visibility_export": re.compile(r"\b(?:AC_PROVIDE|m4_provide)\b[ \t]*\([ \t]*+\[?[ \t]*+([a-zA-Z_]\w*)"),
         # 11. flux (State Mutation)
         # Stack-based macro overriding and list appending.
         "state_mutation": re.compile(
@@ -204,8 +205,9 @@ DEFINITION: dict[str, Any] = {
         # 25. ownership (Authorship Metadata)
         # Same comment-style completeness fix as dead_code above (Engine Rule 12).
         # #2882 contract: C2 AC_COPYRIGHT is doc's alone (the intentional dual retired), `Copyright:`/`License:` out; every alternative captures (C3)
+        # #3641: the capture walks ws-run + char tokens and the tails are possessive: linear, same matches
         "ownership": re.compile(
-            r"^[ \t]*(?:dnl\b|#+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$|@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"^[ \t]*(?:dnl\b|#+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[ \t]*+(?!(?:\*/|-->)?[ \t]*+$)[^ \t\n])*+)[ \t]*+(?:\*/|-->)?[ \t]*+$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S(?:(?!(?<![,;{(])[ \t]*+(?:\*/|-->)?[ \t]*+$|(?<=[,;{(])[ \t][ \t]*+(?:\*/|-->)?[ \t]*+$)[ \t]*+[^ \t\n])*+(?:(?<=[,;{(])[ \t])?)(?<![,;{(])[ \t]*+(?:\*/|-->)?[ \t]*+$|@author:?[ \t]+(\S(?:[ \t]*+(?!(?:\*/|-->)?[ \t]*+$)[^ \t\n])*+)[ \t]*+(?:\*/|-->)?[ \t]*+$",
             re.I | re.M,
         ),
         # --- 🌌 PHASE 4: EXTENDED DIMENSIONS (Specialized Sub-Equations) ---

@@ -248,10 +248,12 @@ DEFINITION: dict[str, Any] = {
         # external target (a cataloged dataset or spooled output); DSN=&& temps
         # are job-local (C5) and a DD's other operands (DISP=, a second keyword
         # on the line) never add a second hit (C4).
+        # #3641: the continuation line's leading blanks are possessive (the operand keyword never starts with a blank):
+        # linear, same matches
         "io": re.compile(
             r"^//(?!\*)[^ \t\n]*[ \t]+DD[ \t]+"
             r"(?=[^\n]*\b(?:DSN(?:AME)?=(?!&&)|SYSOUT=)"
-            r"|[^\n]*,\n//[ \t]+[^\n]*\b(?:DSN(?:AME)?=(?!&&)|SYSOUT=))",
+            r"|[^\n]*,\n//[ \t]++[^\n]*\b(?:DSN(?:AME)?=(?!&&)|SYSOUT=))",
             re.I | re.M,
         ),
         # #2610: JCL's error handling is the COND= operand -- a return-code
@@ -429,8 +431,9 @@ DEFINITION: dict[str, Any] = {
         # captured garbage from that *different* line (including its own "//*"
         # prefix) instead of correctly failing to match. Bounded to `[ \t]+`.
         # #2882 contract: C1 keyed line on `//*`
+        # #3641: the capture walks ws-run + char tokens and the tails are possessive: linear, same matches
         "ownership": re.compile(
-            r"^[ \t]*(?://\*+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$|@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"^[ \t]*(?://\*+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[ \t]*+(?!(?:\*/|-->)?[ \t]*+$)[^ \t\n])*+)[ \t]*+(?:\*/|-->)?[ \t]*+$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S(?:(?!(?<![,;{(])[ \t]*+(?:\*/|-->)?[ \t]*+$|(?<=[,;{(])[ \t][ \t]*+(?:\*/|-->)?[ \t]*+$)[ \t]*+[^ \t\n])*+(?:(?<=[,;{(])[ \t])?)(?<![,;{(])[ \t]*+(?:\*/|-->)?[ \t]*+$|@author:?[ \t]+(\S(?:[ \t]*+(?!(?:\*/|-->)?[ \t]*+$)[^ \t\n])*+)[ \t]*+(?:\*/|-->)?[ \t]*+$",
             re.I | re.M,
         ),
         # #2610: MSGLEVEL= (what the job log records: statements/allocations)

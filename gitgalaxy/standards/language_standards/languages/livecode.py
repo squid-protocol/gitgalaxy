@@ -47,9 +47,11 @@ DEFINITION: dict[str, Any] = {
     # `.rev` (`internal_discriminator_extensions`): the other LiveCode extensions stay uncontested Tier 1.
     "extensions_needing_discriminator": [".rev"],
     "internal_discriminator_extensions": [".rev"],
+    # #3641: the name, gap and argument runs are possessive (longest is always the one that can succeed): linear, same
+    # matches
     "internal_discriminator": re.compile(
-        r"^[ \t]*(?:private[ \t]+)?(?:on|function|command|getprop|setprop)[ \t]+[A-Za-z_]\w{0,63}[ \t]*"
-        r"(?:\([^)\n]{0,200}\)|[\w, \t]{0,200})?[ \t]*$"
+        r"^[ \t]*(?:private[ \t]+)?(?:on|function|command|getprop|setprop)[ \t]+[A-Za-z_]\w{0,63}+[ \t]*+"
+        r"(?:\([^)\n]{0,200}\)|[\w, \t]{0,200}+)?[ \t]*+$"
         r"|^[ \t]*script[ \t]+\"|^REVO\d",
         re.M | re.I,
     ),
@@ -132,9 +134,11 @@ DEFINITION: dict[str, Any] = {
         # header still counts group 1 as whatever fit before the break) --
         # matches how LiveCode Script's own branch already behaves for a
         # continued line, and good enough for a proxy metric.
+        # #3641: the argument capture walks blank-run + character tokens (a blank never ends it), so the end check is
+        # not rescanned per character: linear, same matches
         "args": re.compile(
             r"^[ \t]*(?:"
-            r"(?:private[ \t]+|public[ \t]+)?(?:on|command|function|getprop|setprop)[ \t]+[a-zA-Z0-9_-]+[ \t]+((?:(?!--|//|#|/\*)[^ \t\r\n])(?:(?!--|//|#|/\*)[^\r\n])*?)(?=[ \t]*(?:--|//|#|/\*|\r|\n|$))"
+            r"(?:private[ \t]+|public[ \t]+)?(?:on|command|function|getprop|setprop)[ \t]+[a-zA-Z0-9_-]+[ \t]+((?:(?!--|//|#|/\*)[^ \t\r\n])(?:(?![ \t]*+(?:--|//|#|/\*|\r|\n|$))[ \t]*+[^ \t\r\n])*+)(?=[ \t]*(?:--|//|#|/\*|\r|\n|$))"
             r"|"
             r"(?:public[ \t]+|private[ \t]+)?handler[ \t]+(?!type[ \t])[a-zA-Z_][a-zA-Z0-9_]*[ \t]*\(([^)\r\n]+)\)"
             r")",
@@ -249,8 +253,10 @@ DEFINITION: dict[str, Any] = {
         # matched; only a single bare token did. Widened to `[^\n]{1,300}?`
         # (bounded per Rule 5, still linear) so it spans the whole
         # single-line expression instead of stopping at the first space.
+        # #3641: the `\s+` before the lazy span is possessive, plus one branch for `to url` right after the blank run
+        # (the only match a shorter `\s+` adds): linear, same matches
         "io": re.compile(
-            r"\b(open\s+(?:file|socket|process)|read\s+from|write\s+to|post\s+[^\n]{1,300}?\s+to\s+url|get\s+url|put\s+url|load\s+url)\b",
+            r"\b(open\s+(?:file|socket|process)|read\s+from|write\s+to|post(?:\s++[^\n]{1,300}?\s++to\s+url\b|\s(?=\s*?[^\S\n]\s)\s++to\s+url\b)|get\s+url|put\s+url|load\s+url)\b",
             re.I,
         ),
         # 10. api (Public / Exported Surface). Exposed surface area (Any non-private handler).
@@ -267,8 +273,10 @@ DEFINITION: dict[str, Any] = {
         # token before "into"/"to"/"from" did. Widened to `[^\n]{1,300}?`
         # (bounded per Rule 5, still linear) so it spans the whole
         # single-line expression.
+        # #3641: each `\s+` before a lazy span is possessive, plus one branch for the keyword right after the blank run
+        # (the only match a shorter `\s+` adds): linear, same matches
         "state_mutation": re.compile(
-            r"\b(?:put\s+[^\n]{1,300}?\s+(?:into|after|before)|set\s+(?:the[ \t]+)?[a-zA-Z0-9_.]+\s+to|add\s+[^\n]{1,300}?\s+to|subtract\s+[^\n]{1,300}?\s+from)\b",
+            r"\b(?:put(?:\s++[^\n]{1,300}?\s++(?:into|after|before)\b|\s(?=\s*?[^\S\n]\s)\s++(?:into|after|before)\b)|set\s+(?:the[ \t]+)?[a-zA-Z0-9_.]+\s+to|add(?:\s++[^\n]{1,300}?\s++to\b|\s(?=\s*?[^\S\n]\s)\s++to\b)|subtract(?:\s++[^\n]{1,300}?\s++from\b|\s(?=\s*?[^\S\n]\s)\s++from\b))\b",
             re.I,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural code.
@@ -368,8 +376,10 @@ DEFINITION: dict[str, Any] = {
         # (`filter lines of tData with "*.txt"`) never matched; only a
         # single bare token did. Widened to `[^\n]{1,300}?` (bounded per
         # Rule 5, still linear).
+        # #3641: the `\s+` before the lazy span is possessive, plus one branch for `with` right after the blank run (the
+        # only match a shorter `\s+` adds): linear, same matches
         "comprehensions": re.compile(
-            r"\brepeat\s+for\s+each\s+(?:item|line|word|char|key|element)\b|\bfilter\s+[^\n]{1,300}?\s+(?:with|without)\b",
+            r"\brepeat\s+for\s+each\s+(?:item|line|word|char|key|element)\b|\bfilter(?:\s++[^\n]{1,300}?\s++(?:with|without)\b|\s(?=\s*?[^\S\n]\s)\s++(?:with|without)\b)",
             re.I,
         ),
         # 22. scientific: Numerical / Compute Libraries. Native math commands.
@@ -408,8 +418,9 @@ DEFINITION: dict[str, Any] = {
         ),
         # 25. ownership: Authorship metadata in comments.
         # #2882 contract: C2 `Copyright:` out
+        # #3641: the capture walks ws-run + char tokens and the tails are possessive: linear, same matches
         "ownership": re.compile(
-            r"^[ \t]*(?:--+|//+|#+|/\*+|\*+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$|@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"^[ \t]*(?:--+|//+|#+|/\*+|\*+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[ \t]*+(?!(?:\*/|-->)?[ \t]*+$)[^ \t\n])*+)[ \t]*+(?:\*/|-->)?[ \t]*+$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S(?:(?!(?<![,;{(])[ \t]*+(?:\*/|-->)?[ \t]*+$|(?<=[,;{(])[ \t][ \t]*+(?:\*/|-->)?[ \t]*+$)[ \t]*+[^ \t\n])*+(?:(?<=[,;{(])[ \t])?)(?<![,;{(])[ \t]*+(?:\*/|-->)?[ \t]*+$|@author:?[ \t]+(\S(?:[ \t]*+(?!(?:\*/|-->)?[ \t]*+$)[^ \t\n])*+)[ \t]*+(?:\*/|-->)?[ \t]*+$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---
@@ -509,8 +520,9 @@ DEFINITION: dict[str, Any] = {
         # bounded the unbounded `.*` in `post\s+.*to` per Rule 5 (was
         # already empirically linear here, but bounding it removes the
         # theoretical risk while this line was already being touched).
+        # #3641: `to` cannot start inside the blank run, so `\s+` is possessive: linear, same matches
         "ipc_rpc_bridges": re.compile(
-            r"(?i)\b(open\s+socket|read\s+from\s+socket|post\s+[^\n]{0,300}to|get\s+url|open\s+process)\b|shell\s*\("
+            r"(?i)\b(open\s+socket|read\s+from\s+socket|post\s++[^\n]{0,300}to|get\s+url|open\s+process)\b|shell\s*\("
         ),
         # system_config_mutation (#3084): contract-level absence. desktop
         # scripting layer; no host-configuration vocabulary of its own -- file

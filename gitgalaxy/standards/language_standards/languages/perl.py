@@ -461,16 +461,18 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 5. class_start: Object / Entity Declarations. Defines object-oriented and structural boundaries.
+        # #3641: the package name is read possessively: a shorter name never passes the lookahead when the full one
+        # fails; same matches
         "class_start": re.compile(
             r"^[ \t]*(?:package|class|role)\s+(["
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*(?:::["
+            + r"]*+(?:::["
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*)*)(?=[ \t\n]*[\d\.v_]*[ \t\n]*(?::(?!:)|[;\{]|$))",
+            + r"]*+)*+)(?=[ \t\n]*[\d\.v_]*[ \t\n]*(?::(?!:)|[;\{]|$))",
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
@@ -541,6 +543,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 11. flux: State Mutation. State mutation (assignments, array mutators, substitutions).
         # UPDATED: Removed '.=' and '=~' / '!~' to prevent massive string-builder false positives.
+        # #3641: possessive blanks around the optional `(` in the push/pop/delete arms: linear, same matches
         "state_mutation": re.compile(
             # #2765 contract: one hit is a statement that writes a new value into state
             # that already exists. A declaration is not a write, even with an initializer,
@@ -558,7 +561,7 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*(?:->|\[[^\]\n]{0,60}\]|\{[^}\n]{0,60}\}){0,5}[ \t]*(?:\+|-|\*|/|\||&|\^|%|x|\.|\*\*|<<|>>|&&|\|\||//)?=(?![=>~])"
-            r"|\b(?:push|unshift|splice)\s*\(?[ \t]*[@$]|\b(?:pop|shift)\s*\(?[ \t]*@|\bdelete\s*\(?[ \t]*\$"
+            r"|\b(?:push|unshift|splice)\s*+\(?[ \t]*+[@$]|\b(?:pop|shift)\s*+\(?[ \t]*+@|\bdelete\s*+\(?[ \t]*+\$"
             r"|(?:[" + ID_CONTINUE + r"]|[)\]}])[ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[\$@]|\bs/"
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural logic.
@@ -601,7 +604,8 @@ DEFINITION: dict[str, Any] = {
             r"\b(Tk::|Wx::|Gtk2::|Gtk3::|Prima::|Template|HTML::Mason|Mojolicious::Plugin::TagHelpers)\b|\brender(?:_to_string)?\b|(?<![A-Z])<%|%>|\[%|%\]"
         ),
         # 17. closures: Closures / Anonymous Functions. Anonymous subroutines.
-        "closures": re.compile(r"\bsub\s*(?:\([^)]*\))?[ \t]*\{"),
+        # #3641: possessive blanks around the optional prototype: linear, same matches
+        "closures": re.compile(r"\bsub\s*+(?:\([^)]*\))?[ \t]*+\{"),
         # 18. globals: Global / Shared State. Magic variables and system globals.
         # BUG FIX: `$$`, `$@`, `$!`, and `$?` were inside the shared
         # trailing \b group. Each ends on a symbolic, non-word character,
@@ -779,8 +783,9 @@ DEFINITION: dict[str, Any] = {
         # auth_middleware (#3004): a method call on an Authen:: package (the CPAN
         # auth family), the credential check, and PAM. Arrow/call-anchored so the
         # package name in a string and `sub check_password` never count.
+        # #3641: possessive name segments (`::` / `->` never start with a name character): linear, same matches
         "auth_middleware": re.compile(
-            r"\bAuthen::[" + ID_CONTINUE + r"]+(?:::[" + ID_CONTINUE + r"]+)*->[" + ID_CONTINUE + r"]+\("
+            r"\bAuthen::[" + ID_CONTINUE + r"]++(?:::[" + ID_CONTINUE + r"]++)*+->[" + ID_CONTINUE + r"]+\("
             r"|->check_password\("
             r"|\bpam_authenticate\("
         ),

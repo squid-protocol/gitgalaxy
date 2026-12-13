@@ -1,5 +1,5 @@
 {
- "commit": "d66805c0e",
+ "commit": "7ceb80f14",
  "components": {
   "capabilities": {
    "groups": [
@@ -778,12 +778,12 @@
    },
    "test_estates": {
     "cics-crucible": {
-     "caught": 6112,
-     "closed": 2,
-     "closed_caught": 180,
-     "closed_survived": 181,
+     "caught": 6114,
+     "closed": 3,
+     "closed_caught": 259,
+     "closed_survived": 264,
      "equivalent": 4017,
-     "l5": 2,
+     "l5": 3,
      "measured": 69,
      "mutants": 32796,
      "programs": 139,
@@ -791,7 +791,7 @@
      "ready": 0,
      "sampled": 19866,
      "sampled_pct": 60.6,
-     "survived": 13551,
+     "survived": 13549,
      "unreachable": 322
     }
    },
@@ -1126,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-13T01:59:53Z",
+  "as_of": "2026-12-13T19:54:26Z",
   "core": {
    "closed": 282,
    "open": 11,
@@ -1528,7 +1528,7 @@
     "kind": "open",
     "level": "L3",
     "program": "HCPRESTW",
-    "why": "19 of 21 branch outcomes run (90.5%); L4 needs all"
+    "why": "21 of 21 branch outcomes run (100.0%); L4 needs all"
    },
    {
     "estate": "example-health-apis",
@@ -2246,14 +2246,14 @@
     "l2_plus_pct": 61.2,
     "l4_plus": 85,
     "l4_plus_pct": 61.2,
-    "l5": 2,
+    "l5": 3,
     "levels": {
      "L0": 3,
      "L1": 51,
      "L2": 0,
      "L3": 0,
-     "L4": 83,
-     "L5": 2
+     "L4": 82,
+     "L5": 3
     },
     "netted": {
      "infeasible_netted": 23,

@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `d66805c0e` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `7ceb80f14` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -36,7 +36,7 @@ Test estates, written to break the translator and so never in the denominator ab
 
 | Test estate | Programs | L0 | L1 | L2 | L3 | L4 | L5 |
 |---|---|---|---|---|---|---|---|
-| `cics-crucible` | 139 | 3 | 51 | 0 | 0 | 83 | 2 |
+| `cics-crucible` | 139 | 3 | 51 | 0 | 0 | 82 | 3 |
 
 ## System ladder (S0-S4)
 
@@ -87,7 +87,7 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 1 | 0 | 51.9% (1101 of 2123) | 100.0% (2201 of 2202) | 856 | 328 |
 | **Total** | 158 | 75 | 18 | 0 | 46.3% (16522 of 35710) | 39.7% (36614 of 92142) | 7684 | 1434 |
-| `cics-crucible` (test estate, not in the total) | 139 | 69 | 2 | 0 | 31.1% (6112 of 19663) | 60.6% (19866 of 32796) | 4017 | 322 |
+| `cics-crucible` (test estate, not in the total) | 139 | 69 | 3 | 0 | 31.1% (6114 of 19663) | 60.6% (19866 of 32796) | 4017 | 322 |
 
 ## Capability ledger
 
@@ -157,7 +157,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-13T01:59:53Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-13T19:54:26Z.
 
 - `scope:core`: 11 open, 282 closed.
 - Milestone 28: 0 open, 51 closed.

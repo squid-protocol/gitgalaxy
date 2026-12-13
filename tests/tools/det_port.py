@@ -505,20 +505,25 @@ def check(args: argparse.Namespace) -> int:
         env.setdefault("GITGALAXY_LICENSE_KEY", "COMMUNITY_FREE_TIER")  # (no licence delay per estate scan)
         subprocess.run(argv, cwd=repo, check=True, stdout=subprocess.DEVNULL, env=env)  # noqa: S603
 
-    base = args.base
-    if base is None:
+    def translate_base() -> Path:
         tree = work / "base-tree"
         subprocess.run(["git", "-C", str(REPO_ROOT), "worktree", "remove", "--force", str(tree)],  # noqa: S603, S607
                        check=False, capture_output=True)  # fmt: skip
         subprocess.run(["git", "-C", str(REPO_ROOT), "worktree", "add", "--detach", str(tree), args.base_ref],  # noqa: S603, S607
                        check=True, capture_output=True)  # fmt: skip
         try:
-            base = work / "base"
-            translate(tree, base)
+            translate(tree, work / "base")
         finally:
             subprocess.run(["git", "-C", str(REPO_ROOT), "worktree", "remove", "--force", str(tree)],  # noqa: S603, S607
                            check=False, capture_output=True)  # fmt: skip
-    translate(REPO_ROOT, work / "new")
+        return work / "base"
+
+    # #10961: the two sides run side by side (each its own process, tree and work directory; equivalence_cache locks
+    # per key): one after the other they took the det sweep's `plan` job to 32 of its 45 minutes
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        new = ex.submit(translate, REPO_ROOT, work / "new")
+        base = args.base if args.base is not None else ex.submit(translate_base).result()
+        new.result()
     rows = compare(base, work / "new")
     summary = work / "new" / "summary.json"
     parity = {x["case"]: x.get("parity_warnings", [])

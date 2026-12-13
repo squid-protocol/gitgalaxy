@@ -8,96 +8,96 @@
       {
         "btw": 0.0001,
         "path": "python/fastapi/fastapi/applications.py",
-        "score": 0.005,
-        "state_mutation": 39.0154
+        "score": 0.003,
+        "state_mutation": 32.0709
       },
       {
         "btw": 0.0,
         "path": "python/fastapi/fastapi/routing.py",
-        "score": 0.003,
-        "state_mutation": 99.7525
+        "score": 0.002,
+        "state_mutation": 99.6756
       },
       {
         "btw": 0.0001,
         "path": "python/fastapi/fastapi/__init__.py",
-        "score": 0.002,
+        "score": 0.001,
         "state_mutation": 16.7982
       },
       {
         "btw": 0.0,
-        "path": "dockerfile/moby/builder/dockerfile/internals.go",
+        "path": "crystal/crystal_stdlib_http/common.cr",
         "score": 0.001,
-        "state_mutation": 99.6514
+        "state_mutation": 100.0
       },
       {
         "btw": 0.0,
-        "path": "abap/abapGit/zabapgit.prog.abap",
-        "score": 0.0,
-        "state_mutation": 0.0
+        "path": "lua/cosmopolitan/api.lua",
+        "score": 0.001,
+        "state_mutation": 99.6557
       }
     ],
     "fragile_dependency_chain": [
       {
-        "close": 0.0562,
-        "err": 55.501,
+        "close": 0.0444,
+        "err": 55.6865,
         "path": "python/fastapi/fastapi/applications.py",
-        "score": 3.118
+        "score": 2.475
       },
       {
-        "close": 0.0591,
+        "close": 0.0465,
         "err": 50.5714,
         "path": "python/fastapi/fastapi/__init__.py",
-        "score": 2.989
+        "score": 2.352
       },
       {
-        "close": 0.0308,
+        "close": 0.0433,
+        "err": 52.1415,
+        "path": "python/fastapi/fastapi/testclient.py",
+        "score": 2.26
+      },
+      {
+        "close": 0.0251,
+        "err": 80.0,
+        "path": "python/fastapi/fastapi/responses.py",
+        "score": 2.005
+      },
+      {
+        "close": 0.0246,
         "err": 80.0,
         "path": "python/fastapi/fastapi/datastructures.py",
-        "score": 2.463
-      },
-      {
-        "close": 0.033,
-        "err": 70.5405,
-        "path": "python/fastapi/fastapi/exceptions.py",
-        "score": 2.33
-      },
-      {
-        "close": 0.0402,
-        "err": 54.2286,
-        "path": "python/fastapi/fastapi/param_functions.py",
-        "score": 2.181
+        "score": 1.966
       }
     ],
     "undocumented_critical_path": [
       {
         "doc": 100.0,
         "path": "jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl",
-        "pr": 13.037,
-        "score": 1303.7
+        "pr": 10.473,
+        "score": 1047.3
       },
       {
         "doc": 96.9697,
         "path": "python/fastapi/fastapi/applications.py",
-        "pr": 10.259,
-        "score": 994.812
+        "pr": 7.509,
+        "score": 728.145
       },
       {
         "doc": 100.0,
-        "path": "rust/tokio/lib.rs",
-        "pr": 6.43,
-        "score": 643.0
+        "path": "elixir/elixir_stdlib/access.ex",
+        "pr": 5.143,
+        "score": 514.3
       },
       {
         "doc": 100.0,
         "path": "python/fastapi/fastapi/exceptions.py",
-        "pr": 6.179,
-        "score": 617.9
+        "pr": 5.045,
+        "score": 504.5
       },
       {
         "doc": 100.0,
-        "path": "python/fastapi/fastapi/param_functions.py",
-        "pr": 5.834,
-        "score": 583.4
+        "path": "rust/tokio/lib.rs",
+        "pr": 4.353,
+        "score": 435.3
       }
     ]
   }

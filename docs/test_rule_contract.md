@@ -82,6 +82,9 @@ the mention sits inside an inclusion statement (`import unittest`,
 `use Test::More`), the include keyword is import's hit and the framework name
 test's — different tokens on one line, a deliberate overlapping taxonomy
 (the fortran COMMON shape), not a dual to retire.
+One statement is one site (#9623): an import line naming framework words
+(`from unittest import TestCase`) and a dotted chain (`unittest.TestCase`,
+`@pytest.fixture`, `unittest.mock.patch`) each count once, not once per word.
 
 **C5 · Stated absence.** A language records `test: None` when it has no
 per-case idiom a framework executes: yacc (ledger
@@ -166,7 +169,7 @@ morphology.
 | perl | 0 | 3 → 2 | **C2**: `(?!::)` on module names; `Test::More::ok(` counts once |
 | php | 53 → 7 | 2 | **C3**: everyday words call-anchored, `(?<!->)` on `test`/`it`; remainder Mockery calls |
 | powershell | 203 | 2 | conforms (Pester `Should`/`Describe`/`It` forms) |
-| python | 1221 | 2 | conforms (#2626 already removed `assert`; framework names + `def test_`) |
+| python | 1221 | 2 | conforms (#2626 already removed `assert`; framework names + `def test_`); #9623: an import line and a dotted chain (`unittest.TestCase`, `pytest.fixture`) are one site each; `embedded_python` likewise |
 | ruby | 2 → 0 | 2 | validated (#2853): C3 anchors describe/context/it/before/after/let/subject/expect and minitest assert_*/refute_* to their framework forms; prose (`# context`, `assertions`) no longer fires |
 | rust | 464 | 2 | conforms (`#[test]`/`assert!` macros — the macro *is* the framework form) |
 | scala | 0 | 2 | conforms (framework names + `it should`) |
@@ -198,3 +201,10 @@ Golden-master movement is confined to the `test` signal and the formulas that
 read it (`risk_verification`, the fidelity-weighted verification term);
 newly parsed/excluded: none. The large crucible deltas (c −955, lua −3337,
 php −46, cobol −51, dart −36) are the C1/C3 misfires leaving the count.
+
+## JavaScript declaration shapes (holdout, 2026-12-02)
+
+A test-case or suite declaration is `describe` / `it` / `test` (and `xdescribe` / `xit` / `xtest`) with any of the runners'
+modifiers chained -- `.only`, `.skip`, `.todo`, `.each`, `.concurrent`, `.sequential`, `.shuffle`, `.failing`, `.fails`,
+`.runIf(c)`, `.skipIf(c)`, `.todoIf(c)` -- opened by `(` or by the tagged-template table of `.each`; the whole chain is one
+site (#9936). `assert.x(...)` is the framework's assertion (Q14); the bare `assert(...)` is safety's (C1).

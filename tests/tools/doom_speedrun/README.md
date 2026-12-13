@@ -1,5 +1,7 @@
 # DOOM Port Speedrun harness (#5468)
 
+[GitGalaxy](../../../README.md) / [tests](../../README.md) / **tools/doom_speedrun**
+
 Reproduces the DOOM port study (#5457) from the repo: 44 DOOM ports pinned by SHA in `tests/doom_rosetta/manifest.csv`, cloned shallow
 at that SHA into a scratch directory, scanned with the current engine, and scored by seven clean-scan checks. Each run
 is keyed by the engine's git SHA, so before/after for one fix is a diff of two result directories. This corpus is
@@ -37,7 +39,7 @@ engine), `separate-engine` (a later id engine) or `assets` (a content project).
 
 `fidelity`, `fidelity_file`, `fidelity_phrase` (#5620), `fidelity_reason` (#6097): what the port's own README says about its fidelity to the
 original, read from the pinned clone. `fidelity` is `original` (linuxdoom), `faithful` (aims to reproduce the original,
-bugs included), `compatible` (states demo / data / behaviour compatibility while changing or adding), `enhanced`
+bugs included), `compatible` (states demo / data / behavior compatibility while changing or adding), `enhanced`
 (states added features, no fidelity claim), `divergent` (disclaims being a port of, or exact to, the original) or
 `unstated` (no README, or silent). Anything but `original` / `unstated` names the README and a short quoted phrase;
 `unstated` instead names `fidelity_reason`: `no-readme` or `readme-silent`.
@@ -156,7 +158,7 @@ Blind spots of this oracle:
   scored.** It runs `tests/tools/clang_callgraph.py` (libclang, preprocessor first) on a clone and compares its edges
   with `calls_out_to` by (file, caller). The ports have no build, so nearly every file hits a fatal include error
   (`config.h`, `SDL.h`): clang then guesses types and can lose a call to a function of the same file, so the output
-  counts `disagreements_in_clean_files` apart and most of the delta is that artefact. What survives is a lead, e.g. a
+  counts `disagreements_in_clean_files` apart and most of the delta is that artifact. What survives is a lead, e.g. a
   call made only through a function-like macro (`FTOM(x)` expanding to `FixedMul(...)`, am_map.c in chocolate-doom
   and puredoom): the compiler saw it, the engine did not (closed by #6881; the header `static inline` blind spot of the
   reference, below, is closed too).
@@ -195,7 +197,7 @@ examples each). `--write-baseline FILE` writes the numbers-only view; `--baselin
 when a port's recall or precision drops by more than `--tolerance` (0.001), a baseline port is missing, or the
 consensus engine-miss or false-edge count grows. That is the hook for the DOOM-rosetta nightly (#5619, #5630): the `callgraph` job of `.github/workflows/doom-rosetta.yml` (nightly, manual dispatch, and any ready PR that changes the call-graph engine, its oracles or the baseline: the `Scope` step lists the paths) runs `fetch` and `scan` on the baseline's ports, then the `--only all --baseline` command, and writes `callgraph.md` to the job summary; regenerate the baseline only with an explained engine change.
 
-`--clang` adds the libclang reference of `doom_clang_calls.py` to the same run (C ports among the scanned ports; needs `libclang`, otherwise it is skipped, and fails `--fail-on-regression`). `--write-baseline` then stores a `clang` section per port (`clang_edges`, `agree`, `recall`, `precision`, `files_fatal`, `disagreements_in_clean_files`) and a plain run keeps the committed one; `--baseline` fails when a port's clang recall or precision drops past `--tolerance`, or its `disagreements_in_clean_files` grows. Files with a fatal parse error (no build, so no `config.h`) are counted apart and never gated: that number moves with the missing headers, not the engine. No include stub is added: the clean-file count already separates the artefact.
+`--clang` adds the libclang reference of `doom_clang_calls.py` to the same run (C ports among the scanned ports; needs `libclang`, otherwise it is skipped, and fails `--fail-on-regression`). `--write-baseline` then stores a `clang` section per port (`clang_edges`, `agree`, `recall`, `precision`, `files_fatal`, `disagreements_in_clean_files`) and a plain run keeps the committed one; `--baseline` fails when a port's clang recall or precision drops past `--tolerance`, or its `disagreements_in_clean_files` grows. Files with a fatal parse error (no build, so no `config.h`) are counted apart and never gated: that number moves with the missing headers, not the engine. No include stub is added: the clean-file count already separates the artifact.
 
 Vendored code is dropped from the oracle's functions (#6097, `load_port(..., vendored=)`). Measured at engine `77542d045`
 over the baseline's 23 ports (fresh clones at the manifest SHAs, a fresh scan): `--write-baseline` differs from the
@@ -281,7 +283,7 @@ python tests/tools/doom_speedrun/lineage.py [--only chocolate-doom,crispy-doom] 
 ```
 
 Each engine function's body is sliced from the clone (from its first `{`, so the signature line does not count),
-C-style comments dropped, tokenised and hashed. A linuxdoom function (>= 20 body tokens, in `linuxdoom-1.10/`,
+C-style comments dropped, tokenized and hashed. A linuxdoom function (>= 20 body tokens, in `linuxdoom-1.10/`,
 `sndserv/`, `ipx/`, `sersrc/`) survives in a port by **name** (same name once the class qualifier, case and `_` are
 dropped), **exact** body (same hash anywhere in the port), **near** (best same-name body has difflib token
 similarity >= 0.9) or **derived** (>= 0.6). Results in `<work>/results/<sha>/lineage/`:
@@ -359,7 +361,7 @@ Blind spots:
 `subsystem_plot.py [--metric complexity|loc|func_fan_out|token_mass|args|cx10] [--sha SHA] [--csv FILE]` reads `subsystem_distribution.csv` and
 writes `subsystem_<metric>.svg` beside it: a heatmap, ports by linuxdoom subsystem, each cell the port's median over
 linuxdoom's (log scale, red above, blue below), with the port's `other %` as the last column. A cell with no ratio is
-grey and empty. `--metric cx10` plots the share of functions with complexity >= 10 instead (absolute, linear white to red at 50%, a 0% cell is white, not grey). The p90 columns stay in the CSV and md only: a p90 has no ratio column to colour. Standard library only. Not yet embedded; `study_report.py` does not embed it yet.
+grey and empty. `--metric cx10` plots the share of functions with complexity >= 10 instead (absolute, linear white to red at 50%, a 0% cell is white, not grey). The p90 columns stay in the CSV and md only: a p90 has no ratio column to color. Standard library only. Not yet embedded; `study_report.py` does not embed it yet.
 
 ## Study write-up tables (`study_report.py`, #5620)
 

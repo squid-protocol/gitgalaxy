@@ -256,6 +256,40 @@ def test_cobol_dependency_capture_extracts_copy_and_include_targets():
     assert m2 and m2.group(1) == "ORDERREC"
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        "++INCLUDE CUSTREC",
+        "       ++INCLUDE CUSTREC.",
+        "000100 ++INCLUDE CUSTREC" + " " * 49 + "00000100",
+        "-INC CUSTREC",
+        "       -INC CUSTREC.",
+        "000100 -INC CUSTREC",
+        "\t-INC CUSTREC",
+    ],
+)
+def test_cobol_library_directives_load_their_member(line):
+    """#10726: CA Panvalet's `++INCLUDE` and CA Librarian's `-INC` stand in for COPY."""
+    assert len(COBOL_RULES["import"].findall(line + "\n")) == 1
+    assert COBOL_RULES["_dependency_capture"].findall(line + "\n") == ["CUSTREC"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "      * ++INCLUDE CUSTREC",
+        "      *-INC CUSTREC",
+        "      -INC CUSTREC",  # `-` in column 7 is a continuation line
+        "           MOVE X-INC TO Y.",
+        "-INC\n       MOVE 1 TO X.",
+        "++INCLUDE\n       MOVE 1 TO X.",
+    ],
+)
+def test_cobol_text_that_is_no_library_directive_loads_nothing(text):
+    assert not COBOL_RULES["import"].search(text)
+    assert not COBOL_RULES["_dependency_capture"].search(text)
+
+
 def test_cobol_func_start_ghost_hallucination_prevention():
     """
     Known ambiguity pattern from the issue template (already found in
@@ -571,6 +605,10 @@ def test_cobol_redos_immunity_sweep():
     assert_redos_immune(COBOL_RULES["macros"], "DEFINE " + "A" * 100000, timeout_sec=3.0)
     assert_redos_immune(COBOL_RULES["_dependency_capture"], "COPY " + "A" * 100000, timeout_sec=3.0)
     assert_redos_immune(COBOL_RULES["import"], "COPY " + "A" * 100000, timeout_sec=3.0)
+    for rule in ("import", "_dependency_capture"):
+        assert_redos_immune(COBOL_RULES[rule], "      " + " " * 100000, timeout_sec=3.0)
+        assert_redos_immune(COBOL_RULES[rule], "-INC" + " " * 100000, timeout_sec=3.0)
+        assert_redos_immune(COBOL_RULES[rule], "++INCLUDE" + " " * 100000, timeout_sec=3.0)
     assert_redos_immune(COBOL_RULES["doc"], "AUTHOR." + " " * 100000, timeout_sec=3.0)
     assert_redos_immune(COBOL_RULES["ownership"], "AUTHOR. " + " " * 100000, timeout_sec=3.0)
     assert_redos_immune(COBOL_RULES["generics"], "CLASS-ID. FOO USING " + "A" * 100000, timeout_sec=3.0)
@@ -770,9 +808,8 @@ def test_cobol_calls_out_strict():
     # #3362: GO TO is a transfer, not a call (contract C4) -- it has its own rule.
     assert calls_out.findall("GO TO ERROR-ROUTINE") == []
     transfers = cobol["rules"]["_transfers_out"]
-    assert transfers.findall("GO TO ERROR-ROUTINE") == ["ERROR-ROUTINE"]
-    assert transfers.findall("WHENEVER SQLERROR GO TO ERR-PARA") == []
-    assert_redos_immune(transfers, "GO TO " + ("A-" * 10000))
+    assert transfers("GO TO ERROR-ROUTINE") == ["ERROR-ROUTINE"]  # a line scanner (#10731)
+    assert transfers("WHENEVER SQLERROR GO TO ERR-PARA") == []
 
     # 2. Negative Tests (Issue #3202)
     assert calls_out.findall("WS-TAB(I)") == []  # no subscript captured

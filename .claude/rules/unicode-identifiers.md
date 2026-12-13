@@ -1,6 +1,7 @@
 ---
 description: "How to write non-ASCII identifier classes in regexes and constants without tripping X-Ray or changing ASCII behaviour"
-globs: "gitgalaxy/**/*.py"
+paths:
+  - "gitgalaxy/**/*.py"
 ---
 # Unicode Identifier Classes
 

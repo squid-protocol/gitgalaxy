@@ -14,11 +14,44 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 from .._shared_patterns import (
-    CALLS_OUT_C_STYLE_NO_ANNOTATION,
+    CALLS_OUT_SWIFT,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+
+# Switch `case` patterns (`case .doNotRetryWithError(let err):`, `case let .resumeData(d):`)
+# bind associated values rather than invoking calls (C3); `where` guard expressions keep their calls.
+_SWIFT_CASE_PATTERN = re.compile(
+    r"^[ \t]*case\b(?P<pat>(?:(?!\bwhere\b)[^:\n]){1,300})(?=:|\bwhere\b)",
+    re.M,
+)
+# Control-flow & declaration lines ending in `{` (`if let x = a.b {`, `switch req.downloadable {`,
+# `for x in map.requests {`, `func f() -> A.B {`, `guard ... else {`): the `{` opens a block,
+# never a trailing closure on the preceding dotted property. Replacing only the `{` keeps calls
+# inside the condition intact at the exact same length.
+_SWIFT_BLOCK_HEADER_BRACE = re.compile(
+    r"^([ \t]*(?:(?:public|private|internal|fileprivate|open|static|class|final|override|mutating|nonmutating|async|convenience|required|indirect|@[\w.]+)[ \t]+){0,6}\b(?:func|init|subscript|if|else[ \t]+if|while|switch|for|guard)\b[^\n{]{0,400})\{",
+    re.M,
+)
+# Multi-line `if let ..., !cookies.isEmpty {` continuation lines where a `,`-joined condition or
+# `!expr.prop {` ends with a block `{` (and does not assign `= a.b {`).
+_SWIFT_COND_CONT_BRACE = re.compile(
+    r"^([ \t]*(?:let\b[^\n={]{1,200},|!)[^\n{]{0,200})\{",
+    re.M,
+)
+
+
+def _blank_swift_patterns(text: str) -> str:
+    def _blank(m: "re.Match[str]") -> str:
+        raw = m.group(0)
+        lo, hi = m.start("pat") - m.start(), m.end("pat") - m.start()
+        return raw[:lo] + " " * (hi - lo) + raw[hi:]
+
+    text = _SWIFT_CASE_PATTERN.sub(_blank, text)
+    text = _SWIFT_BLOCK_HEADER_BRACE.sub(r"\1 ", text)
+    return _SWIFT_COND_CONT_BRACE.sub(r"\1 ", text)
+
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -46,9 +79,16 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals"},
-        # Epic #3264: Explicitly declare the structural invocation paradigm
-        "calls_out": CALLS_OUT_C_STYLE_NO_ANNOTATION,  # #3359: `@Name(` is an annotation (C1)
+        "_scope_filters": {
+            "branch": "outside_literals",
+            "short_circuit": "outside_literals",
+            # #9341: `"~!@#$%^&*"` in a fixture string is text, not a shift or xor.
+            "bitwise_ops": "outside_literals",
+            "args": "outside_literals",  # #9784
+        },
+        # Epic #3264 / ledger: `@Name(` is an attribute (C1); dotted trailing closures (`q.async { }`) are calls
+        "calls_out": CALLS_OUT_SWIFT,
+        "_calls_out_rewrite": _blank_swift_patterns,
         # #3359 (contract C2): keywords and special forms, never calls
         "_calls_out_ignore": frozenset(
             {
@@ -61,15 +101,24 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
         # Decisions and logical jumps. Includes modern typed throws (throws(Error)).
-        # EXCLUDES throw/rethrows (bailout_hits).
+        # EXCLUDES throw/rethrows (Error Exits).
         # #2859 (branch contract C3, #2822): a switch `default:` is a decision, but
         # the dotted singleton accessor (`FileManager.default`, `.default`) is not --
         # it is io/events' hit. The `(?<!\.)` guard keeps the switch case and drops
         # the accessor, the mirror of the fix #2858 made on the `globals` side.
+        # #8895 (contract: a decision, not a type or a label): the ternary `?` needs
+        # whitespace on both sides (a postfix optional `T?` / chain `x?.y` / `try?`
+        # does not); `for` is a loop, not an argument label (`(for item:`, `, for x`,
+        # `f(for: x)`); `case` is a switch arm only when a depth-0 `:` ends its
+        # pattern (an enum `case a, b(x: Int)` has none); `default` only before `:`.
         "branch": re.compile(
-            r"\b(if|guard|switch|case|for|while|repeat|break|continue)\b|(?<!\.)\bdefault\b|\}\s*else\b|&&|\|\||\?\?|\?"
+            r"\b(if|guard|switch|while|repeat|break|continue)\b"
+            r"|\bcase\b(?=(?:[^\n:()]|\([^\n()]*\))*:)"
+            r"|(?<![(,])(?<![(,][ \t])(?<![(,]\n)\bfor\b(?![ \t]*:)"
+            r"|(?<!\.)\bdefault\b(?=[ \t]*:)|\}\s*else\b|\?\?|(?<=\s)\?(?=\s)"
         ),
-        # 2. args (Parameters / Coupling)
+        "short_circuit": re.compile(r"&&|\|\|"),
+        # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks. Bounded negation [^)]* and <[^>]*> to prevent ReDoS.
         "args": re.compile(
             # =====================================================================
@@ -108,8 +157,8 @@ DEFINITION: dict[str, Any] = {
             + r"]*){0,50})?[ \t\n]*in\b",
             re.M,
         ),
-        # 3. linear (Sequential Boundaries)
-        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and let (freeze_hits).
+        # 3. structural_boundaries (Structural Keywords)
+        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and let (Immutability).
         "structural_boundaries": re.compile(
             r"\b(func|init|subscript|var|struct|class|enum|protocol|extension|actor|macro|import|typealias|associatedtype|mutating|nonmutating|isolated|nonisolated|return|yield|await|inout|try|throws|defer|do)\b|(?<!\blet )(?<!\bvar )(?<!\bfunc )(?<!\bclass )(?<!\bstruct )\b(some|any|consume|borrow|discard)\b|~Copyable"
         ),
@@ -160,7 +209,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety (Defensive Programming / Validation)
+        # 6. safety (Defensive Checks: assert/try/guards)
         # BUG FIX: `try\?`/`as\?` both end on `?` (non-word), so the
         # shared trailing \b could never fire -- whatever follows
         # these operators (a space, then the expression) is never a
@@ -170,7 +219,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:guard\s+let|if\s+let|guard\s+var|if\s+var|catch|is|Sendable|Result|assert|precondition|Mutex)\b"
             r"|try\?|as\?|@MainActor|\?\?"
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_bypasses (Unsafe Constructs: unowned, unsafe casts, linter disables)
         # Unsafe pointers and linter bypasses. EXCLUDES forced unwraps (moved to friction).
         "safety_bypasses": re.compile(
             r"\bunowned(?:\(unsafe\))?\b|\bnonisolated\(unsafe\)|\bunsafeDowncast\b|//\s*swiftlint:disable"
@@ -184,9 +233,9 @@ DEFINITION: dict[str, Any] = {
         # Neither ever matched.
         "io": re.compile(
             r"\b(?:URLSession|FileManager|FileHandle|UserDefaults|CoreData|SwiftData|NWConnection)\b"
-            r"|Data\(contentsOf:|write\(to:"
+            r"|\b(?:Data|String)\(contentsOf(?:File)?:|write\(to:"
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Exposed surface area. Explicit visibility and Objective-C bridges.
         # BUG FIX: 7 of the 10 alternatives are `@`-prefixed attributes,
         # which start with a non-word char -- the shared leading \b
@@ -223,7 +272,7 @@ DEFINITION: dict[str, Any] = {
             r"|@usableFromInline|@objc|@objcMembers|@_exported|@IBAction|@IBOutlet|@Published"
         ),
         # 11. flux (State Mutation)
-        # Mutation of state. EXCLUDES let (freeze_hits).
+        # Mutation of state. EXCLUDES let (Immutability).
         "state_mutation": re.compile(
             # #2765 contract: one hit is a statement that writes a new value into state
             # that already exists. A declaration is not a write, even with an initializer,
@@ -285,8 +334,10 @@ DEFINITION: dict[str, Any] = {
             r"|@State|@Binding|@Environment"
         ),
         # 17. closures (Closures / Anonymous Functions)
+        # #8863: also a capture list with no parameters (`{ [self] in`), a declared return type
+        # (`{ x -> Int in`) and the anonymous-argument form (`{ $0 + 1 }`, `$N` exists only in a closure).
         "closures": re.compile(
-            r"completion:[ \t]*\{|\{\s*(?:\[[^\]]*\]\s*)?(?:\([^)]*\)|["
+            r"completion:[ \t]*\{|\{\s*(?:\[[^\]]*\]\s*in\b|(?:\[[^\]]*\]\s*)?(?:\([^)]*\)|["
             + ID_START
             + r"]["
             + ID_CONTINUE
@@ -294,7 +345,8 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*){0,50})[ \t\n]+in\b"
+            + r"]*){0,50})(?:[ \t]*->[ \t]*[^\n{}]{1,80}?)?[ \t\n]+in\b)"
+            r"|\{[^{}$]{0,200}\$\d"
         ),
         # 18. globals (Global / Shared State)
         "globals": re.compile(
@@ -305,7 +357,15 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:shared|standard|default)\b(?![ \t]*:)|@Environment\b"
         ),
         # 19. decorators (Decorators / Annotations)
-        "decorators": re.compile(r"@[" + ID_START + r"][" + ID_CONTINUE + r"]*(?:\([^)]*\))?"),
+        # #8863: `@escaping`, `@autoclosure` and a `@Sendable` after `:` `(` `[` `<` `=` `,` `>` or
+        # `@escaping` attribute a TYPE (a parameter, a property type), not the declaration they sit in.
+        "decorators": re.compile(
+            r"@(?<![:(\[<=,>]@)(?<![:(\[<=,>] @)(?<!@escaping @)(?!(?:escaping|autoclosure)\b)["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*(?:\([^)]*\))?"
+        ),
         # 20. generics (Generics / Type Parameters)
         "generics": re.compile(
             r"<\s*[A-Z][^>]*>|\bwhere\s+["
@@ -413,10 +473,10 @@ DEFINITION: dict[str, Any] = {
             + r"]+"
         ),
         # 36. memory_alloc (Manual Memory Management)
-        # BUG FIX: `\.allocate\(capacity:` ends on `:` and
-        # `\.deallocate\(\)` ends on `)` -- both non-word, so the
-        # shared trailing \b could never fire. Neither ever matched.
-        "memory_alloc": re.compile(r"\b(?:malloc|calloc|free|ManagedBuffer)\b|\.allocate\(capacity:|\.deallocate\(\)"),
+        # BUG FIX: `\.allocate\(capacity:` ends on `:` (non-word), so a
+        # shared trailing \b could never fire and it never matched.
+        # #10892: requests only; `free` / `.deallocate()` are releases, counted by `cleanup`.
+        "memory_alloc": re.compile(r"\b(?:malloc|calloc|ManagedBuffer)\b|\.allocate\(capacity:"),
         # 37. inline_asm
         "inline_asm": None,  # Swift delegates ASM to C-headers.
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
@@ -441,8 +501,11 @@ DEFINITION: dict[str, Any] = {
         ),
         # 41. panics_and_aborts (Error Exits: throw/fatalError/abort/exit/preconditionFailure)
         "panics_and_aborts": re.compile(r"\b(throw|fatalError|abort|exit|preconditionFailure)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
-        "thread_sleeps": re.compile(r"\b(sleep|delay|Task\.sleep)\b"),
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
+        "thread_sleeps": re.compile(
+            # #8863: a call that blocks or defers; `retryResult.delay` is a property, not a sleep.
+            r"\b(?:u|nano)?sleep[ \t]*\(|\.asyncAfter\b|\bTimer\.scheduledTimer\b"
+        ),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(r"<<|>>|\^|(?<![=!])~|<<=|>>=|\^="),
         # 44. sync_locks (Resource Management & Stability)
@@ -450,11 +513,11 @@ DEFINITION: dict[str, Any] = {
             r"\b(mutex|lock|synchronized|Semaphore|OSAllocatedUnfairLock|MainActor|distributed)\b",
             re.I,
         ),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": None,  # #2772 C1: `let` is swift's ordinary binding declaration (the rust/swift inversion this contract exists to fix); swift has no added data-lock form. Stated absence.
         # 46. cleanup (Resource Cleanup / Teardown)
-        "cleanup": re.compile(r"\b(deinit|close|free|dispose|shutdown|removeAll)\b\s*\("),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        "cleanup": re.compile(r"\b(deinit|close|free|dispose|shutdown|removeAll)\b\s*\(|\.deallocate[ \t]*\("),
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|fileprivate|internal)\b"),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(r"\.onAppear\(|\.onChange\(|\.sink\(|addObserver|subscribe"),
@@ -480,12 +543,18 @@ DEFINITION: dict[str, Any] = {
         # `.range(of:` starts on a non-word char, so behind the leading \b it
         # could only match right after a word char (#4108): own alternative.
         "regex_execution": re.compile(
-            r"\b(?:NSRegularExpression|Regex|try\s+Regex)\b|\.range\(of:.*\.regularExpression\b"
+            r"\b(?:NSRegularExpression|Regex|try\s+Regex)\b"
+            r"|\.(?:range|replacingOccurrences)\(of:.*\.regularExpression\b"
         ),
         # BUG FIX: `Date\(\)` ends on `)` (non-word), so the shared
         # trailing \b could never fire. Never matched.
         "time_date_logic": re.compile(
-            r"\b(?:Calendar\.current|DateFormatter|DispatchTime\.now|Timer\.scheduledTimer)\b|\bDate\(\)"
+            # #9341: a clock or calendar value, a duration, a formatting or timezone call. A timer
+            # (`Timer.scheduledTimer`) is a deferral, thread_sleeps', not time.
+            r"\b(?:Calendar\.current|DateFormatter|ISO8601DateFormatter|DateComponents|DateInterval|TimeZone"
+            r"|DispatchTime\.now|DispatchWallTime|DispatchTimeInterval|ContinuousClock|SuspendingClock"
+            r"|CFAbsoluteTimeGetCurrent|clock_gettime|gettimeofday|mach_absolute_time)\b"
+            r"|\bDate(?:\(|\.)|\bDuration\.|\.(?:timeIntervalSince\w*|addingTimeInterval)\b"
         ),
         # BUG FIX: `Process\(\)` ends on `)` -- same bug. Never matched.
         "ipc_rpc_bridges": re.compile(

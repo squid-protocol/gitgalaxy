@@ -63,6 +63,43 @@
      "resp2": 4
     }
    ]
+  },
+  {
+   "name": "link-commarea-4",
+   "aid": "DFHENTER",
+   "commarea": null,
+   "commarea_hex": "F0F0F0F1",
+   "channel": {
+    "name": "MYCHANNEL",
+    "containers": {
+     "INPUTCONTAINER": {
+      "text": "0001"
+     }
+    }
+   },
+   "why": "entered by a LINK that passes a 4-byte COMMAREA the program never names (LINKAGE is empty): EIBCALEN 4, the channel work as in account-0001 (#9630 survivor attack)"
+  },
+  {
+   "name": "put-container-fault",
+   "aid": "DFHENTER",
+   "commarea": null,
+   "channel": {
+    "name": "MYCHANNEL",
+    "containers": {
+     "INPUTCONTAINER": {
+      "text": "0001"
+     }
+    }
+   },
+   "faults": [
+    {
+     "cmd": "PUT-CONTAINER",
+     "nth": 1,
+     "resp": "INVREQ",
+     "resp2": 4
+    }
+   ],
+   "why": "the first PUT CONTAINER (GETADDRCONTAINER) answers INVREQ RESP2 4 and the program, which tests no RESP, carries on to the second PUT (#9630 survivor attack)"
   }
  ]
 }

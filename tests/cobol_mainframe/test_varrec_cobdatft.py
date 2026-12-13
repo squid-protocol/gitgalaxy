@@ -1,6 +1,7 @@
 """CBACT01C's new ground (carddemo-readacct): variable-length records (oracle_assumptions.md F3), the scoped zoned
 sign tolerance (C10) and the COBDATFT library routine (A1) -- the harness's framing and comparison, the det
 translator's reading of an FD's RECORD VARYING clause, and the runtime routine it calls."""
+
 from __future__ import annotations
 
 import sys
@@ -68,6 +69,29 @@ def test_the_translator_reads_record_varying_and_recording_mode_v(tmp_path):
     fds = P.fd_entries(SRC.program_lines(tmp_path / "VB.cbl", []))
     assert fds["VBFILE"] == {"varying": {"min": 10, "max": 80, "depending": "WS-RECD-LEN"}, "mode_v": True, "sd": False}
     assert fds["FBFILE"] == {"varying": None, "mode_v": False, "sd": False}
+
+
+@pytest.mark.parametrize("clause", [
+    "RECORD IS VARYING IN SIZE FROM 1 TO 80", "RECORD VARYING FROM 1 TO 80",
+])  # fmt: skip
+def test_a_one_in_the_size_clause_is_not_an_01_record(tmp_path, clause):
+    """`FROM 1 TO` / `CONTAINS 1 TO` once matched the 01-record lookahead and cut the FD there (max None)."""
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+    from gitgalaxy.tools.cobol_to_java.det import source as SRC
+
+    src = "\n".join([
+        "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. VB1.", "       DATA DIVISION.", "       FILE SECTION.",
+        "       FD  VBFILE", f"           {clause}", "               DEPENDING ON WS-LEN.",
+        "       01  VB-REC PIC X(80).", "       FD  CFILE", "           RECORD CONTAINS 1 TO 80 CHARACTERS.",
+        "       01  C-REC PIC X(80).",
+        "       WORKING-STORAGE SECTION.", "       01  WS-LEN PIC 9(4) COMP.", "       PROCEDURE DIVISION.",
+        "           GOBACK.",
+    ]) + "\n"  # fmt: skip
+    (tmp_path / "VB1.cbl").write_text(src, encoding="ascii")
+    fds = P.fd_entries(SRC.program_lines(tmp_path / "VB1.cbl", []))
+    assert fds["VBFILE"]["varying"] == {"min": 1, "max": 80, "depending": "WS-LEN"}
+    assert "CFILE" in fds and fds["CFILE"]["varying"] is None
 
 
 def test_cobdatft_is_a_runtime_library_call():

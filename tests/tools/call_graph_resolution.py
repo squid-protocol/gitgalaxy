@@ -50,6 +50,13 @@ full-reference recall with the engine's misses by kind
 (docs/calls_out_rule_contract.md, "Edge kinds"), and for C the `variant`
 edges' verdicts with recall with and without them.
 
+Each strict-precision miss (`fp:`) and recall miss (`fn:`) is also rolled into
+a SHAPE FAMILY by how the call is written (`shape_family`), never by the callee's
+name (#3641 step 1). The baselines hold the family counts and --ci fails a family
+that grew (graph_ledger.family_regressions). --regenerate also copies them into
+docs/self_scan/graph_comparison_ledger.json; --sync-ledger does only that copy,
+from the committed baselines, with no scan and no reference tool (#10127).
+
 Disagreements are leads to check against source (CLAUDE.md's
 comparative-correctness rule), not verdicts.
 """
@@ -60,6 +67,7 @@ import argparse
 import collections
 import json
 import os
+import re
 import sqlite3
 import sys
 import tempfile
@@ -72,6 +80,7 @@ CRUCIBLE = Path(os.environ.get("LANGUAGE_CRUCIBLE_PATH", REPO_ROOT.parent / "lan
 BASELINE = REPO_ROOT / "tests" / "call_graph_resolution_baseline.json"
 
 sys.path.insert(0, str(TOOLS))
+import graph_ledger as gl  # noqa: E402
 from callgraph_refs import BY_TOOL, REFERENCES, RefGraph, corpus_repos, reference_graph  # noqa: E402
 
 # python keeps its original baseline name; every later language is <lang>
@@ -87,6 +96,7 @@ TYPESCRIPT_VERSION = REFERENCES["typescript"].version
 
 sys.path.insert(0, str(REPO_ROOT))
 from gitgalaxy.core.call_resolver import CONFIDENT_RESOLUTIONS, RESOLUTION_OF_STEP  # noqa: E402
+from gitgalaxy.core.source_text import read_source  # noqa: E402
 
 # Gate tolerance, in percentage points, before --ci calls a drop a regression.
 TOLERANCE_PP = 0.5
@@ -96,6 +106,9 @@ GATED = ("confident_precision_pct", "recall_pct", "resolution_recall_pct")
 CONFIDENT = tuple(step for step, res in RESOLUTION_OF_STEP.items() if res in CONFIDENT_RESOLUTIONS)
 AMBIGUOUS = ("nearest", "unseen", "receiver", "overload")
 _LINE_SLACK = 3
+# graph_ledger's (p_ok, p_bad, r_ok, r_bad) names: the family gate and tables read only the two totals
+FAMILY_COUNTS = ("", "family_fp", "", "family_fn")
+_LINES = re.compile(r"\r\n|\n|\r")
 
 _LINKS_SQL = """
 SELECT sfd.file_path, sfn.func_name, sfn.start_line, c.callee, c.step,
@@ -172,6 +185,190 @@ def _variants(db: Path) -> list[tuple]:
         conn.close()
 
 
+# #9042: the C function-pointer rows. A file-scope table's row has no caller function (only src_func_name),
+# so _LINKS_SQL's caller join never returns it.
+_POINTER_SQL = {
+    "reference": """
+SELECT sfd.file_path, dfd.file_path, c.src_func_name IS NOT NULL, c.step
+FROM fcall_data c
+JOIN file_data sfd ON sfd.id = c.src_file_id
+JOIN file_data dfd ON dfd.id = c.dst_file_id
+WHERE c.kind = 'reference' AND sfd.language = 'c'
+""",
+    "binding": """
+SELECT fd.file_path, b.names_function
+FROM fptr_binding_data b JOIN file_data fd ON fd.id = b.file_id
+WHERE fd.language = 'c'
+""",
+    "dispatch": """
+SELECT sfd.file_path, dfd.file_path, d.src_func_id, d.callee
+FROM fcall_dispatch_candidates d
+JOIN file_data sfd ON sfd.id = d.src_file_id
+JOIN file_data dfd ON dfd.id = d.dst_file_id
+WHERE sfd.language = 'c'
+""",
+}
+_POINTER_KEYS = (
+    "table_file",
+    "table_import",
+    "body_file",
+    "body_import",
+    "bindings",
+    "bindings_naming_function",
+    "dispatch_pairs",
+    "dispatch_rows",
+)
+
+
+def _pointer_rows(db: Path, ref: RefGraph) -> collections.Counter:
+    """#9042: one C scan's function-pointer rows, for the report; no reference scores them. A row with
+    an end in a file `ref` does not score is left out, as an engine link is."""
+    conn = sqlite3.connect(db)
+    try:
+        rows = {name: conn.execute(sql).fetchall() for name, sql in _POINTER_SQL.items()}
+    finally:
+        conn.close()
+    out = collections.Counter(dict.fromkeys(_POINTER_KEYS, 0))
+    for sp, dp, from_table, step in rows["reference"]:
+        if not (ref.is_vendored(sp) or ref.is_vendored(dp)):
+            out[f"{'table' if from_table else 'body'}_{step}"] += 1
+    for path, names_function in rows["binding"]:
+        if not ref.is_vendored(path):
+            out["bindings"] += 1
+            out["bindings_naming_function"] += int(bool(names_function))
+    pairs = set()
+    for sp, dp, src_func_id, callee in rows["dispatch"]:
+        if not (ref.is_vendored(sp) or ref.is_vendored(dp)):
+            out["dispatch_rows"] += 1
+            pairs.add((sp, src_func_id, callee))
+    out["dispatch_pairs"] = len(pairs)
+    return out
+
+
+# ----------------------------------------------------------------------------- shape families (#3641 step 1)
+
+# a member access: `.`, `?.`, `->`, `?->`, `::`
+_ACCESS = r"(?:\?->|->|\?\.|::|\.)"
+# receivers that name the caller's own object or class
+_SELF = frozenset({"self", "this", "cls", "super", "$this", "Self", "static", "parent", "base"})
+_SHAPE_FAMILY = {
+    "bare": "bare-name-call",
+    "qualified": "receiver-qualified-call",
+    "chained": "chained-call",
+    "constructor": "constructor-call",
+    "spread": "spread-call",
+    "spread-qualified": "spread-call",
+    "template": "template-call",
+    "other": "other-call-shape",
+}
+
+
+def call_shape(line: str, name: str) -> tuple[str, str]:
+    """(shape, receiver) of the call to `name` on a source line, keyed on the CALLEE --
+    `requestedCases.push(...parseCaseValue(v))` is a spread call of parseCaseValue, not a
+    call qualified by requestedCases. Shapes: template, spread, constructor, qualified
+    (receiver = the chain's head identifier), chained (`).name(`), bare, other."""
+    n = re.escape(name)
+    m = re.search(rf"(\.\.\.\s*)?(new\s+)?((?:[\w$]+\s*{_ACCESS}\s*)*)(\)\s*{_ACCESS}\s*)?(?<![\w$]){n}\s*[(<`]", line)
+    if not m:
+        return "other", ""
+    spread, new, chain, chained = m.group(1), m.group(2), m.group(3), m.group(4)
+    head = re.split(_ACCESS, chain)[0].strip() if chain else ""
+    before = line[: m.start()]
+    if "${" in before and before.rfind("${") > before.rfind("}"):
+        return "template", head
+    if spread:
+        return ("spread-qualified" if head else "spread"), head
+    if new:
+        return "constructor", head
+    if chained:
+        return "chained", ""
+    if head:
+        return "qualified", head
+    return "bare", ""
+
+
+def shape_family(line: str, callee: str) -> str:
+    """The family of the call to `callee` as `line` writes it. The callee's name picks the call out of
+    the line and never names the family. `callee-not-written`: the line does not spell it at all."""
+    word = rf"(?<![\w$]){re.escape(callee)}(?![\w$])"
+    if not re.search(word, line):
+        return "callee-not-written"
+    shape, head = call_shape(line, callee)
+    if shape == "qualified":
+        if head in _SELF:
+            return "self-receiver-call"
+        if re.search(rf"::\s*{word}", line):
+            return "scoped-call"
+    return _SHAPE_FAMILY[shape]
+
+
+def _php_new(name: str) -> str:
+    """PHP's construction of `name` as the source writes it: `new Name;` needs no parentheses, and the class may
+    be namespace-qualified (`new \\App\\Name(`). `new Name::$cls` names no class here."""
+    return rf"(?<![\w$])new\s+\\?(?:\w+\\)*{re.escape(name)}(?![\w$\\])(?!\s*::)"
+
+
+def _bare(name: str) -> str:
+    """A reference callee as the engine spells it: no `Cls::` prefix, no template arguments
+    (libclang names an out-of-class definition `Foo::bar`; the engine's call names are bare)."""
+    return re.sub(r"<[^<>]*>", "", name).rsplit("::", 1)[-1]
+
+
+class _Source:
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self._cache: dict[str, list[str]] = {}
+
+    def line(self, path: str, line: int) -> str:
+        if path not in self._cache:
+            try:
+                self._cache[path] = _LINES.split(read_source(self.root / path).text)
+            except OSError:
+                self._cache[path] = []
+        lines = self._cache[path]
+        return lines[line - 1].strip() if 0 < line <= len(lines) else ""
+
+    def find_call(self, path: str, start: int, end: int, name: str) -> int | None:
+        """The first line in [start, end] that calls `name`."""
+        written = rf"(?<![\w$]){re.escape(name)}\s*[(<]"
+        pat = re.compile(f"{written}|{_php_new(name)}" if path.endswith(".php") else written)
+        for ln in range(start, end + 1):
+            if pat.search(self.line(path, ln)):
+                return ln
+        return None
+
+
+def _site_family(src: _Source, path: str, span: tuple[int, int], caller: str, callee: str) -> str:
+    """The family of the caller's first call to `callee` inside its span. A function calling its own
+    name starts below its declaration line, which spells that name too."""
+    start, end = span
+    if callee == caller and end > start:
+        start += 1
+    line = src.find_call(path, start, end, callee)
+    if line is None:
+        return "callee-not-written"
+    text = src.line(path, line)
+    if path.endswith(".php") and re.search(_php_new(callee), text):
+        return "constructor-call"
+    return shape_family(text, callee)
+
+
+def _spans(db: Path) -> dict[tuple[str, str, int], tuple[int, int]]:
+    """(path, name, start_line) -> the function's (first, last) line."""
+    conn = sqlite3.connect(db)
+    try:
+        rows = conn.execute(
+            "SELECT fd.file_path, fn.func_name, fn.start_line, fn.loc "
+            "FROM function_data fn JOIN file_data fd ON fd.id = fn.file_id"
+        ).fetchall()
+    finally:
+        conn.close()
+    return {
+        (p, n, int(line or 0)): (int(line or 0), int(line or 0) + max(int(loc or 1), 1) - 1) for p, n, line, loc in rows
+    }
+
+
 # ----------------------------------------------------------------------------- scoring
 
 
@@ -206,7 +403,8 @@ def _verdict(ref: RefGraph, ks: tuple, kd: tuple) -> str:
 
 
 def _score(reference: str, repos, samples: int = 0) -> dict[str, Any]:
-    """Engine links vs a reference graph. `repos` yields (name, RefGraph, engine db)."""
+    """Engine links vs a reference graph. `repos` yields (name, RefGraph, engine db[, repo root]);
+    with a root, each strict-precision and recall miss is also counted by shape family."""
     totals = {g: collections.Counter() for g in ("confident", "ambiguous", "decorator", "reference", "ctor")}
     recall_dec_hits = recall_all_hits = 0
     recall_hits = recall_total = 0
@@ -228,8 +426,13 @@ def _score(reference: str, repos, samples: int = 0) -> dict[str, Any]:
     recall_variant_hits = 0
     labelled = False
     pyan_denom: collections.Counter = collections.Counter()
-    for repo_name, ref, db in repos:
+    families: collections.Counter = collections.Counter()
+    bucketed = False
+    for repo_name, ref, db, *root in repos:
         defs, edges, by_name = ref.defs, ref.edges, ref.by_name
+        src = _Source(root[0]) if root else None
+        spans = _spans(db) if root else {}
+        bucketed = bucketed or bool(root)
         mine: set[tuple] = set()
         mine_dec: set[tuple] = set()
         mine_ref: set[tuple] = set()
@@ -273,8 +476,14 @@ def _score(reference: str, repos, samples: int = 0) -> dict[str, Any]:
             if group == "confident" and verdict == "external" and len(external_examples) < samples:
                 external_examples.append(f"{repo_name}: {sp}:{sn} -> {dp}:{dn}@{dl} ({reference}: outside the repo)")
             repo_counts[group][verdict] += 1
-            if verdict == "wrong" and _same_file_overload(ref, ks, kd):
+            overload = verdict == "wrong" and _same_file_overload(ref, ks, kd)
+            if overload:
                 repo_counts[group]["wrong_overload"] += 1
+            if src is not None and group == "confident" and verdict in ("wrong", "external"):
+                line = int(sl or 0)
+                span = spans.get((sp, sn, line), (line, line))
+                family = "wrong-overload" if overload else _site_family(src, sp, span, _bare(sn), _bare(str(_callee)))
+                families[f"fp:{family}"] += 1
         mine_var: set[tuple] = set()
         for sp, sn, sl, dp, dn, dl, _platform in _variants(db):
             if ref.is_vendored(sp) or ref.is_vendored(dp):
@@ -310,10 +519,29 @@ def _score(reference: str, repos, samples: int = 0) -> dict[str, Any]:
         # and from pyan's reference edges (a function passed or returned, which the
         # #3327 contract does not count as a call).
         extracted = {}
+        caller_at: dict[tuple, tuple[str, tuple[int, int]]] = {}  # reference key -> the engine's file and span
         for (p, n, line), names in _extracted(db).items():
             k = _to_pyan(defs, p, n, line)
             if k is not None:
                 extracted.setdefault(k, set()).update(names)
+                if (p, n, line) in spans:
+                    caller_at.setdefault(k, (p, spans[(p, n, line)]))
+        if src is not None:
+            for ks, kd in mapped_edges - mine:
+                callee = _bare(kd[1])
+                sites = ref.sites.get((ks, kd))
+                if ks not in extracted:
+                    family = "caller-not-extracted"
+                elif kd[1] not in extracted[ks] and callee not in extracted[ks]:
+                    family = "not-extracted"  # Level 1's miss
+                elif sites:
+                    family = shape_family(src.line(ks[0], min(sites)), callee)
+                elif ks in caller_at:
+                    path, span = caller_at[ks]
+                    family = _site_family(src, path, span, _bare(ks[1]), callee)
+                else:
+                    family = "callee-not-written"
+                families[f"fn:{family}"] += 1
         named = {e for e in mapped_edges if e[1][1] in extracted.get(e[0], ())}
         named_total += len(named)
         named_hits += len(named & mine)
@@ -408,6 +636,12 @@ def _score(reference: str, repos, samples: int = 0) -> dict[str, Any]:
         kinds["pyan_denominator"] = dict(pyan_denom)
         kinds["recall_adjusted_pct"] = share(recall_all_hits, adj_denom)
 
+    if bucketed:
+        # the family counts sum to family_fp (strict-precision misses) and family_fn (recall misses)
+        kinds["families"] = dict(sorted(families.items()))
+        kinds["family_fp"] = totals["confident"]["wrong"] + totals["confident"]["external"]
+        kinds["family_fn"] = recall_total - recall_hits
+
     return {
         **kinds,
         "reference": reference,
@@ -439,14 +673,21 @@ def score_language(lang: str, samples: int = 0, use_cache: bool = True, corpus: 
     `import_graph` lane: flask as the repo it is, its package imports intact, #8161)."""
     ref = REFERENCES[lang]
     versions: set[str] = set()
+    pointers: collections.Counter = collections.Counter()
 
     def repos():
         for name, path in corpus_repos(lang, corpus):
             graph, version = reference_graph(lang, path, use_cache)
             versions.add(version)
-            yield name, graph, _scan(path)
+            db = _scan(path)
+            if lang == "c":
+                # Counter.update adds and keeps a zero count; `+=` would drop it
+                pointers.update(_pointer_rows(db, graph))
+            yield name, graph, db, path
 
     result = _score(ref.tool, repos(), samples)
+    if lang == "c":
+        result["c_pointer_rows"] = dict(pointers)
     result["reference_version"] = ", ".join(sorted(versions))
     result["lang"] = lang
     if corpus is None:
@@ -543,6 +784,8 @@ def gated_metrics(py: dict[str, Any]) -> dict[str, Any]:
             out.pop(k)
         for k in ("reference_precision_pct", "reference_judged", "recall_all_kinds_pct"):
             out.pop(k)
+    if "families" in py:
+        out.update({k: py[k] for k in ("families", "family_fp", "family_fn")})
     for lane, scored in (py.get("lanes") or {}).items():
         out[lane] = gated_metrics(scored)
     if py.get("lang") in OVERLOADED_LANGS:
@@ -573,7 +816,19 @@ def regressions(current: dict[str, Any], baseline: dict[str, Any], lang: str = "
                     for m in GATED
                     if baseline[lane].get(m) is not None
                     and (current[lane].get(m) or 0.0) < baseline[lane][m] - TOLERANCE_PP]  # fmt: skip
+    # a shape family that grew, even with precision and recall inside tolerance; a baseline without
+    # `families` is skipped
+    for label, cur, base in _sections(current, baseline, lang):
+        out += gl.family_regressions({label: cur}, {label: base}, FAMILY_COUNTS, TOLERANCE_PP)
     return out
+
+
+def _sections(current: dict[str, Any], baseline: dict[str, Any], lang: str):
+    """(label, current row, baseline row) for the language and each lane both sides have."""
+    yield lang, current, baseline
+    for lane in lanes(lang):
+        if isinstance(current.get(lane), dict) and isinstance(baseline.get(lane), dict):
+            yield f"{lang} ({lane})", current[lane], baseline[lane]
 
 
 def render(current: dict[str, Any], lang: str = "python") -> str:
@@ -616,6 +871,19 @@ def render(current: dict[str, Any], lang: str = "python") -> str:
             f"reference edges (not gated): precision {pct(current['reference_precision_pct'])} "
             f"({current['reference_judged']} judged); recall, all kinds {pct(current['recall_all_kinds_pct'])}"
         )
+    rows = {
+        label: {
+            "top_families": [
+                {"cause": c, "count": n} for c, n in sorted(m["families"].items(), key=lambda kv: (-kv[1], kv[0]))
+            ],
+            "family_fp": m["family_fp"],
+            "family_fn": m["family_fn"],
+        }
+        for label, m, _ in _sections(current, current, lang)
+        if "families" in m
+    }
+    if rows:
+        lines.append("\n" + gl.render_families(rows, FAMILY_COUNTS))
     return "\n".join(lines)
 
 
@@ -681,7 +949,33 @@ def render_kinds(full: dict[str, Any], label: str) -> str:
                 for k, v in sorted(pd.items(), key=lambda kv: (-kv[1], kv[0]))
             ),
         ]
+    p = full.get("c_pointer_rows")
+    if p:
+        lines.append(
+            f"\nC function-pointer rows (report only; libclang's call graph does not score them): `reference` rows "
+            f"from file-scope tables {p['table_file']} `file` / {p['table_import']} `import`, from functions "
+            f"{p['body_file']} `file` / {p['body_import']} `import`; field bindings {p['bindings']} "
+            f"({p['bindings_naming_function']} naming a function); dispatch candidates {p['dispatch_rows']} rows "
+            f"for {p['dispatch_pairs']} caller/callee pairs"
+        )
     return "\n".join(lines)
+
+
+def _ledger_families(lang: str, row: dict[str, Any]) -> None:
+    """The language's families, and each lane's, into the graph comparison ledger."""
+    gl.merge_resolution_families({label: cur for label, cur, _ in _sections(row, row, lang)}, gl.LEDGER)
+
+
+def _sync_ledger(mode: str) -> int:
+    for lang in sorted(REFERENCES):
+        if mode not in (lang, "all"):
+            continue
+        if not BASELINES[lang].exists():
+            print(f"call_graph_resolution: FAIL -- no {lang} baseline; run --regenerate")
+            return 1
+        _ledger_families(lang, json.loads(BASELINES[lang].read_text()))
+        print(f"call_graph_resolution: {lang} shape families copied into the ledger")
+    return 0
 
 
 def _gate(
@@ -717,6 +1011,7 @@ def _gate(
     if a.regenerate:
         baseline_path.write_text(json.dumps(current, indent=2, sort_keys=True) + "\n")
         print(f"call_graph_resolution: baseline rewritten -> {baseline_path.relative_to(REPO_ROOT)}")
+        _ledger_families(lang, current)
         return 0
     if a.ci:
         if not baseline_path.exists():
@@ -737,14 +1032,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", metavar="PATH")
     ap.add_argument("--ci", action="store_true", help="fail on a drop beyond the baseline tolerance")
     ap.add_argument("--regenerate", action="store_true", help="rewrite the committed baseline(s)")
+    ap.add_argument("--sync-ledger", action="store_true", help="copy the baselines' families into the ledger; no scan")
     ap.add_argument("--no-cache", action="store_true", help="rebuild the reference graphs (callgraph_refs cache)")
     ap.add_argument("--summary", metavar="PATH", help="append the tables here (e.g. $GITHUB_STEP_SUMMARY)")
     a = ap.parse_args(argv)
-    if (a.ci or a.regenerate) and a.mode == "cobol":
+    if (a.ci or a.regenerate or a.sync_ledger) and a.mode == "cobol":
         print(
-            "call_graph_resolution: --ci/--regenerate gate the reference languages (cobol is gated by the ground-truth ledger)"
+            "call_graph_resolution: --ci/--regenerate/--sync-ledger take the reference languages "
+            "(cobol is gated by the ground-truth ledger)"
         )
         return 2
+    if a.sync_ledger:
+        if a.ci or a.regenerate:
+            ap.error("--sync-ledger measures nothing; run it without --ci / --regenerate")
+        return _sync_ledger(a.mode)
     result: dict[str, Any] = {}
     for lang in sorted(REFERENCES):
         if a.mode in (lang, "all"):

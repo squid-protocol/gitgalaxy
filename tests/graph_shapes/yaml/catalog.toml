@@ -1,0 +1,417 @@
+# YAML graph shapes (#10127): what a workflow, pipeline, playbook or compose file pulls in. Every source here
+# is ours. `status` is what the engine draws today. YAML calls nothing (`calls_out` is declared unsupported).
+
+[[case]]
+id = "IMP-YAML-001"
+kind = "import"
+title = "a job that uses a local reusable workflow"
+shape = "import:uses+local"
+status = "supported"
+expect = [".github/workflows/main.yml -> .github/workflows/reuse.yml"]
+[case.files]
+".github/workflows/main.yml" = '''
+on: push
+jobs:
+  a:
+    uses: ./.github/workflows/reuse.yml
+'''
+".github/workflows/reuse.yml" = '''
+on: workflow_call
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+'''
+
+[[case]]
+id = "IMP-YAML-002"
+kind = "import"
+title = "a quoted local reusable workflow"
+shape = "import:uses+local+quoted"
+status = "supported"
+expect = [".github/workflows/main.yml -> .github/workflows/reuse.yml"]
+[case.files]
+".github/workflows/main.yml" = '''
+on: push
+jobs:
+  a:
+    uses: "./.github/workflows/reuse.yml"
+'''
+".github/workflows/reuse.yml" = '''
+on: workflow_call
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+'''
+
+[[case]]
+id = "IMP-YAML-003"
+kind = "import"
+title = "a uses: value on the next line"
+shape = "import:uses+local+next-line"
+status = "supported"
+expect = [".github/workflows/main.yml -> .github/workflows/reuse.yml"]
+[case.files]
+".github/workflows/main.yml" = '''
+on: push
+jobs:
+  a:
+    uses:
+      ./.github/workflows/reuse.yml
+'''
+".github/workflows/reuse.yml" = '''
+on: workflow_call
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+'''
+
+[[case]]
+id = "IMP-YAML-004"
+kind = "import"
+title = "a step that uses a local action directory"
+shape = "import:uses+local"
+status = "gap"
+issue = 10127
+expect = [".github/workflows/main.yml -> .github/actions/setup/action.yml"]
+observed = []
+[case.files]
+".github/workflows/main.yml" = '''
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ./.github/actions/setup
+'''
+".github/actions/setup/action.yml" = '''
+name: setup
+runs:
+  using: composite
+  steps:
+    - run: make
+      shell: bash
+'''
+
+[[case]]
+id = "IMP-YAML-005"
+kind = "import"
+title = "a remote action beside a local file of its name"
+shape = "import:uses"
+status = "supported"
+expect = []
+[case.files]
+".github/workflows/main.yml" = '''
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: acme/checkout@v4
+'''
+"checkout.yml" = '''
+a: 1
+'''
+
+[[case]]
+id = "IMP-YAML-006"
+kind = "import"
+title = "a docker:// step"
+shape = "import:uses+docker"
+status = "supported"
+expect = []
+[case.files]
+".github/workflows/main.yml" = '''
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker://alpine:3
+'''
+"alpine.yml" = '''
+a: 1
+'''
+
+[[case]]
+id = "IMP-YAML-007"
+kind = "import"
+title = "a service image"
+shape = "import:image"
+status = "supported"
+expect = []
+[case.files]
+"compose.yaml" = '''
+services:
+  web:
+    image: nginx:1
+'''
+"nginx.yml" = '''
+a: 1
+'''
+
+[[case]]
+id = "IMP-YAML-008"
+kind = "import"
+title = "GitLab include as one file"
+shape = "import:include+quoted"
+status = "gap"
+issue = 10127
+expect = [".gitlab-ci.yml -> ci/build.yml"]
+observed = []
+[case.files]
+".gitlab-ci.yml" = '''
+include: 'ci/build.yml'
+'''
+"ci/build.yml" = '''
+build:
+  script: make
+'''
+
+[[case]]
+id = "IMP-YAML-009"
+kind = "import"
+title = "GitLab include as a list"
+shape = "import:include+list"
+status = "gap"
+issue = 10127
+expect = [".gitlab-ci.yml -> ci/build.yml"]
+observed = []
+[case.files]
+".gitlab-ci.yml" = '''
+include:
+  - ci/build.yml
+'''
+"ci/build.yml" = '''
+build:
+  script: make
+'''
+
+[[case]]
+id = "IMP-YAML-010"
+kind = "import"
+title = "GitLab include with local:"
+shape = "import:include+local-key+quoted"
+status = "gap"
+issue = 10127
+expect = [".gitlab-ci.yml -> ci/build.yml"]
+observed = []
+[case.files]
+".gitlab-ci.yml" = '''
+include:
+  - local: '/ci/build.yml'
+'''
+"ci/build.yml" = '''
+build:
+  script: make
+'''
+
+[[case]]
+id = "IMP-YAML-011"
+kind = "import"
+title = "GitLab include as a flow list"
+shape = "import:include+flow-list"
+status = "gap"
+issue = 10127
+expect = [".gitlab-ci.yml -> ci/build.yml"]
+observed = []
+[case.files]
+".gitlab-ci.yml" = '''
+include: [ci/build.yml]
+'''
+"ci/build.yml" = '''
+build:
+  script: make
+'''
+
+[[case]]
+id = "IMP-YAML-012"
+kind = "import"
+title = "Ansible import_playbook"
+shape = "import:import-playbook"
+status = "gap"
+issue = 10127
+expect = ["site.yml -> web.yml"]
+observed = []
+[case.files]
+"site.yml" = '''
+- import_playbook: web.yml
+'''
+"web.yml" = '''
+- hosts: all
+  tasks: []
+'''
+
+[[case]]
+id = "IMP-YAML-013"
+kind = "import"
+title = "Ansible include_tasks"
+shape = "import:include-tasks"
+status = "gap"
+issue = 10127
+expect = ["main.yml -> setup.yml"]
+observed = []
+[case.files]
+"main.yml" = '''
+- include_tasks: setup.yml
+'''
+"setup.yml" = '''
+- name: x
+  debug:
+    msg: x
+'''
+
+[[case]]
+id = "IMP-YAML-014"
+kind = "import"
+title = "a module-qualified include_tasks with file:"
+shape = "import:include-tasks+mapping"
+status = "gap"
+issue = 10127
+expect = ["main.yml -> setup.yml"]
+observed = []
+[case.files]
+"main.yml" = '''
+- ansible.builtin.include_tasks:
+    file: setup.yml
+'''
+"setup.yml" = '''
+- name: x
+  debug:
+    msg: x
+'''
+
+[[case]]
+id = "IMP-YAML-015"
+kind = "import"
+title = "compose extends a service from a file"
+shape = "import:extends+mapping"
+status = "gap"
+issue = 10127
+expect = ["compose.yaml -> base.yaml"]
+observed = []
+[case.files]
+"compose.yaml" = '''
+services:
+  web:
+    extends:
+      file: base.yaml
+      service: app
+'''
+"base.yaml" = '''
+services:
+  app:
+    image: x
+'''
+
+[[case]]
+id = "IMP-YAML-016"
+kind = "import"
+title = "uses: written inside a quoted command"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+".github/workflows/main.yml" = '''
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "uses: ./.github/workflows/reuse.yml"
+'''
+".github/workflows/reuse.yml" = '''
+on: workflow_call
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+'''
+
+[[case]]
+id = "IMP-YAML-017"
+kind = "import"
+title = "uses: written inside a block scalar"
+decoy = "string"
+status = "gap"
+issue = 10127
+expect = []
+observed = [".github/workflows/main.yml -> .github/workflows/reuse.yml"]
+[case.files]
+".github/workflows/main.yml" = '''
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          cat <<X
+          uses: ./.github/workflows/reuse.yml
+          X
+'''
+".github/workflows/reuse.yml" = '''
+on: workflow_call
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+'''
+
+[[case]]
+id = "IMP-YAML-018"
+kind = "import"
+title = "a commented-out uses:"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+".github/workflows/main.yml" = '''
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      # - uses: ./.github/workflows/reuse.yml
+      - run: make
+'''
+".github/workflows/reuse.yml" = '''
+on: workflow_call
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+'''
+
+[[case]]
+id = "IMP-YAML-019"
+kind = "import"
+title = "a matrix include: and a key that only ends in uses"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+".github/workflows/main.yml" = '''
+on: push
+jobs:
+  a:
+    strategy:
+      matrix:
+        include:
+          - reuses: ./.github/workflows/reuse.yml
+'''
+".github/workflows/reuse.yml" = '''
+on: workflow_call
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make
+'''

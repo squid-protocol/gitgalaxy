@@ -7,6 +7,8 @@ by tests/tools/import_graph_accuracy.py; these pin each shape it found.
 import pytest
 
 from gitgalaxy.core.network_risk_sensor import NetworkRiskSensor
+from gitgalaxy.galaxyscope import extract_raw_imports
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 
 def _edges(files):
@@ -277,7 +279,9 @@ def test_a_quoted_include_repeated_across_module_trees_takes_the_importers_own_m
             ("tools/other.cpp", "cpp", ["hud/widgets/armoriconwidget.h"]),
         ]
     )
-    assert edges == {("libs/doom/src/hud/widgets/armoriconwidget.cpp", "libs/doom/include/hud/widgets/armoriconwidget.h")}
+    assert edges == {
+        ("libs/doom/src/hud/widgets/armoriconwidget.cpp", "libs/doom/include/hud/widgets/armoriconwidget.h")
+    }
 
 
 def test_a_bare_js_specifier_is_a_package_not_a_same_named_file():
@@ -495,3 +499,60 @@ def test_scala_named_package_object_imports_nested_owners_and_relative_owners():
         (src, base + "Decoder.scala"),
         (src, "tests/src/main/scala/io/circe/tests/examples/package.scala"),
     }
+
+
+# ----------------------------------------------------------------------------- #3641 shell source paths
+
+
+def _sourced(*lines):
+    """The files `a/t/run.sh` sources with `lines`, through the real extractor."""
+    shell = LANGUAGE_DEFINITIONS["shell"]
+    tokens = extract_raw_imports(shell["rules"]["_dependency_capture"], "\n".join(lines), shell)
+    files = ["a/t/x.sh", "a/x.sh", "b/x.sh", "a/lib/y.sh", "a/wazi.config"]
+    edges = _edges([("a/t/run.sh", "shell", tokens)] + [(p, "shell", []) for p in files])
+    return {target for _, target in edges}
+
+
+@pytest.mark.parametrize(
+    "line, target",
+    [
+        (". ${SCRIPT_DIR}/../wazi.config", "a/wazi.config"),  # DBB WaziDeploy env.sh
+        ('source "$SCRIPT_DIR/../x.sh"', "a/x.sh"),
+        ('source "$DIR"/../x.sh', "a/x.sh"),
+        (". $DIR/./x.sh", "a/t/x.sh"),
+        (". $DIR/sub/../x.sh", "a/t/x.sh"),
+        (". $ROOT/../lib/y.sh", "a/lib/y.sh"),
+        ('. "${BASH_SOURCE%/*}/x.sh"', "a/t/x.sh"),
+        ('. "${BASH_SOURCE[0]%/*}/x.sh"', "a/t/x.sh"),
+        (". ${0%/*}/../x.sh", "a/x.sh"),
+        ('. "$(dirname "$0")/x.sh"', "a/t/x.sh"),
+        ("source $(dirname $0)/../x.sh", "a/x.sh"),
+        ('. "$(dirname "$0")"/x.sh', "a/t/x.sh"),
+        (". `dirname $0`/x.sh", "a/t/x.sh"),
+        ('source "$(dirname "${BASH_SOURCE[0]}")/../lib/y.sh"', "a/lib/y.sh"),
+        ('. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/x.sh"', "a/t/x.sh"),
+        ('. "$(cd "$(dirname "$0")/.." >/dev/null 2>&1 && pwd -P)/x.sh"', "a/x.sh"),
+        ('. "$(cd -P "$(dirname "$0")"; pwd)/x.sh"', "a/t/x.sh"),
+        ('. "$(git rev-parse --show-toplevel)/a/lib/y.sh"', "a/lib/y.sh"),
+    ],
+)
+def test_shell_source_paths_behind_the_script_directory(line, target):
+    assert _sourced(line) == {target}
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        '. "$(dirname "$0")/lib/missing/y.sh"',  # the script's directory is exact: no search
+        ". $(dirname $0)/y.sh",  # never lib/y.sh by name
+        ". `pwd`/x.sh",  # another command's directory is unknown
+        '. "$(git rev-parse --show-toplevel)/x.sh"',
+        ". $DIR/../missing.sh",
+        ". ${DIR%/*}/x.sh",  # an unknown directory's parent
+        ". ${DIR%/*}/../x.sh",
+        ". $(which x.sh)",
+        "source <(kubectl completion bash)",
+    ],
+)
+def test_shell_source_paths_that_name_no_one_file_draw_no_edge(line):
+    assert _sourced(line) == set()

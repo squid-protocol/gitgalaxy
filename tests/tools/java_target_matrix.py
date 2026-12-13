@@ -42,8 +42,15 @@ from unittest.mock import patch
 
 REPO_ROOT = Path(os.environ.get("GITGALAXY_CODE_ROOT") or Path(__file__).resolve().parents[2]).resolve()
 sys.path.insert(0, str(REPO_ROOT))
-from maven_exe import GRADLE_DAEMON_ARG, gradle_utf8_env, maven_utf8_env, mvn_executable, run_decoded  # noqa: E402
 from launcher_exe import launcher_executable  # noqa: E402
+from maven_exe import (  # noqa: E402
+    GRADLE_DAEMON_ARG,
+    gradle_utf8_env,
+    maven_utf8_env,
+    mvn_executable,
+    run_gradle_retrying_resolution,
+    run_maven_retrying_resolution,
+)
 
 _TIMESTAMP = re.compile(rb"gitgalaxy_(clean|java_spring)_[0-9]{8}_[0-9]{6}")
 
@@ -116,6 +123,8 @@ def refactor(corpus: Path, work: Path, scan: bool = False, scan_cache: Path | No
     from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import scan_to_db
 
     src = work / corpus.name
+    if src.exists():  # a clean room left by an earlier run in the same --work: start it again from the corpus
+        shutil.rmtree(src)
     shutil.copytree(corpus, src, ignore=shutil.ignore_patterns(".git"))
     args = [str(src)]
     if scan and scan_cache is not None:
@@ -286,20 +295,19 @@ _ERROR_MARKERS = ("ERROR", "error:", "FAILURE:", "What went wrong", "Could not "
 
 def build_errors(output: str) -> str:
     """The lines that say why a build failed. Gradle's failure text carries neither ERROR nor
-    `error:`, so it is matched by its own markers (and the indented detail under "What went
-    wrong"); output with no marker falls back to its last lines, never an empty cause (#8090)."""
+    `error:`, so it is matched by its own markers; output with no marker falls back to its last
+    lines, never an empty cause (#8090). A "What went wrong" block is kept whole, up to Gradle's
+    next `* ` header: the `> cause` follows a line that carries a marker itself (#10056)."""
     lines = output.splitlines()
     keep: list[str] = []
-    after_wrong = False
+    in_wrong = False
     for ln in lines:
-        if any(m in ln for m in _ERROR_MARKERS):
+        if "What went wrong" in ln:
+            in_wrong = True
+        elif ln.startswith("* "):
+            in_wrong = False
+        if any(m in ln for m in _ERROR_MARKERS) or (in_wrong and ln.strip()):
             keep.append(ln)
-            after_wrong = "What went wrong" in ln
-        elif after_wrong and ln.strip():
-            keep.append(ln)
-            after_wrong = ln.startswith((" ", ">"))
-        else:
-            after_wrong = False
     if not keep:
         keep = [ln for ln in lines if ln.strip()][-8:]
     return "\n".join(keep[:12])
@@ -318,10 +326,12 @@ def build(project: Path, version: int, m2: Path) -> tuple[bool, str]:
             GRADLE_DAEMON_ARG,
         ]
         env = gradle_utf8_env(env)
+        run = run_gradle_retrying_resolution  # #8671
     else:
+        run = run_maven_retrying_resolution  # #8674: a Central hiccup earns one -U rerun with backoff
         cmd = [mvn_executable(), "-q", "-B", "compile", f"-Dmaven.repo.local={m2}"]
         env = maven_utf8_env(env)
-    proc = run_decoded(cmd, cwd=project, env=env, timeout=1800)
+    proc = run(cmd, cwd=project, env=env, timeout=1800)
     return proc.returncode == 0, build_errors(proc.stdout + proc.stderr)
 
 

@@ -1,8 +1,11 @@
 """call_graph_resolution.py --ci: the Level 2 gate reads a DROP in a gated python
 metric beyond the tolerance as a regression, and never a rise."""
 
+import json
+import sqlite3
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -165,6 +168,113 @@ def test_score_skips_engine_links_with_an_end_in_a_vendored_dir(monkeypatch):
     out = cgr._score("libclang (c++)", [("r", ref, None)])
     assert out["confident"]["agree"] == 1 and "unmapped" not in out["confident"]
     assert (out["pyan_edges"], out["recall_pct"]) == (1, 100.0)
+
+
+def _pointer_db(path, files=(), calls=(), bindings=(), dispatch=()):
+    """The columns _pointer_rows reads, with fixed rows."""
+    conn = sqlite3.connect(path)
+    conn.executescript(
+        "CREATE TABLE file_data (id INTEGER, file_path TEXT, language TEXT);"
+        "CREATE TABLE fcall_data (src_file_id INTEGER, src_func_name TEXT, step TEXT, kind TEXT, dst_file_id INTEGER);"
+        "CREATE TABLE fptr_binding_data (file_id INTEGER, names_function INTEGER);"
+        "CREATE TABLE fcall_dispatch_candidates"
+        " (src_file_id INTEGER, src_func_id INTEGER, callee TEXT, dst_file_id INTEGER);"
+    )
+    conn.executemany("INSERT INTO file_data VALUES (?, ?, ?)", files)
+    conn.executemany("INSERT INTO fcall_data VALUES (?, ?, ?, ?, ?)", calls)
+    conn.executemany("INSERT INTO fptr_binding_data VALUES (?, ?)", bindings)
+    conn.executemany("INSERT INTO fcall_dispatch_candidates VALUES (?, ?, ?, ?)", dispatch)
+    conn.commit()
+    conn.close()
+    return path
+
+
+def test_c_pointer_rows_split_by_origin_and_step_and_skip_what_is_not_scored(tmp_path):
+    """#9042: reference rows from a file-scope table and from a function, bindings and dispatch candidates."""
+    db = _pointer_db(
+        tmp_path / "e.db",
+        files=[(1, "a.c", "c"), (2, "b.c", "c"), (3, "deps/v.c", "c"), (4, "conf.py", "python")],
+        calls=[
+            (1, "__global_context__", "file", "reference", 1),
+            (1, "__global_context__", "import", "reference", 2),
+            (1, None, "file", "reference", 1),
+            (1, None, "file", "reference", 1),
+            (1, None, "import", "reference", 2),
+            (1, None, "file", "call", 1),  # not a reference row
+            (1, None, "file", "decorator", 1),
+            (3, None, "file", "reference", 3),  # vendored caller
+            (1, None, "import", "reference", 3),  # vendored target
+            (4, None, "file", "reference", 4),  # another language's reference row
+        ],
+        bindings=[(1, 1), (1, 0), (1, 0), (3, 1), (4, 1)],
+        dispatch=[(1, 7, "run", 1), (1, 7, "run", 2), (1, 8, "run", 1), (1, 7, "run", 3), (3, 9, "run", 3)],
+    )
+    ref = callgraph_refs.scope_vendored(callgraph_refs.load_contract({"defs": [], "edges": []}), ("deps/",))
+    assert dict(cgr._pointer_rows(db, ref)) == {
+        "table_file": 1,
+        "table_import": 1,
+        "body_file": 2,
+        "body_import": 1,
+        "bindings": 3,
+        "bindings_naming_function": 1,
+        "dispatch_pairs": 2,  # two candidates of one caller and callee are one pair
+        "dispatch_rows": 3,
+    }
+    empty = cgr._pointer_rows(_pointer_db(tmp_path / "none.db"), ref)
+    assert set(empty) == set(cgr._POINTER_KEYS) and not any(empty.values())
+
+
+def test_c_pointer_rows_are_reported_for_c_only_and_never_gated(monkeypatch, tmp_path):
+    """The line is in the per-kind report when the language has the counts, and is no baseline metric."""
+    ref = callgraph_refs.load_contract({"defs": [], "edges": []})
+    _fake_db(monkeypatch, [])
+    db = _pointer_db(tmp_path / "e.db")
+    monkeypatch.setattr(cgr, "corpus_repos", lambda lang, corpus=None: [("r", tmp_path), ("s", tmp_path)])
+    monkeypatch.setattr(cgr, "reference_graph", lambda lang, path, use_cache: (ref, "1"))
+    monkeypatch.setattr(cgr, "_scan", lambda path: db)
+
+    def consume(tool, repos, samples):
+        list(repos)  # the real _score drains the generator that counts the rows
+        return {}
+
+    monkeypatch.setattr(cgr, "_score", consume)
+    monkeypatch.setattr(cgr, "REFERENCES", {k: SimpleNamespace(tool="t", extra_corpora=()) for k in ("c", "cpp")})
+    scored = cgr.score_language("c")
+    assert scored["c_pointer_rows"] == dict.fromkeys(cgr._POINTER_KEYS, 0)  # zeros stay, summed over both repos
+    assert "c_pointer_rows" not in cgr.score_language("cpp")
+
+
+def test_c_pointer_rows_line(monkeypatch):
+    _fake_db(monkeypatch, [])
+    out = cgr._score("libclang", [("r", callgraph_refs.load_contract({"defs": [], "edges": []}), None)])
+    assert "function-pointer rows" not in cgr.render_kinds(out, "c")
+    out["c_pointer_rows"] = {k: i for i, k in enumerate(cgr._POINTER_KEYS, 1)}
+    line = cgr.render_kinds(out, "c").splitlines()[-1]
+    assert "file-scope tables 1 `file` / 2 `import`, from functions 3 `file` / 4 `import`" in line
+    assert "field bindings 5 (6 naming a function); dispatch candidates 8 rows for 7 caller/callee pairs" in line
+    assert "c_pointer_rows" not in cgr.gated_metrics(dict(out, lang="c"))
+
+
+def test_c_pointer_rows_read_a_real_scan(tmp_path, monkeypatch):
+    """The queries against the engine's own schema: one row of each kind from a two-file C repo."""
+    monkeypatch.setenv("GITGALAXY_DISABLE_GIT_HISTORY", "1")
+    monkeypatch.setenv("GITGALAXY_LICENSE_KEY", "COMMUNITY_FREE_TIER")
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "ops.h").write_text("struct ops { void (*run)(void); void (*stop)(void); };\n")
+    (repo / "main.c").write_text(
+        '#include "ops.h"\n'
+        "static void on_run(void) {}\n"
+        "static void on_stop(void) {}\n"
+        "static struct ops table = {.run = on_run};\n"
+        "void setup(struct ops *o) { o->stop = on_stop; }\n"
+        "void drive(struct ops *o) { o->stop(); }\n"
+    )
+    ref = callgraph_refs.load_contract({"defs": [], "edges": []})
+    got = cgr._pointer_rows(cgr._scan(repo), ref)
+    assert (got["table_file"], got["body_file"]) == (1, 1)
+    assert got["bindings_naming_function"] == 2
+    assert (got["dispatch_pairs"], got["dispatch_rows"]) == (1, 1)
 
 
 def test_ts_callgraph_js_mode_resolves_commonjs_with_allow_js(tmp_path):
@@ -362,6 +472,46 @@ def test_clang_callgraph_resolves_c_calls_across_translation_units(tmp_path):
     assert g["files"] == 3
 
 
+def test_clang_callgraph_macro_named_def_is_not_a_by_name_call_target(tmp_path):
+    """#9327: `TEST_IMPL(clock_gettime) {` defines `run_test_clock_gettime` (the engine names it `clock_gettime`), so a
+    call to libc's `clock_gettime` is external, not a link to the test unit; a macro-named def with a non-libc name
+    and a plain def keep their names."""
+    import clang_callgraph
+
+    if clang_callgraph.libclang_version() is None:
+        pytest.skip("libclang (pip install libclang==18.1.1) is not installed")
+    (tmp_path / "t.c").write_text(
+        "#include <time.h>\n"
+        "#define TEST_IMPL(name) void run_test_##name(void)\n"
+        "int plain(void) { return 1; }\n"  # 3
+        "TEST_IMPL(clock_gettime) {\n"  # 4
+        "  struct timespec t;\n"
+        "  clock_gettime(CLOCK_MONOTONIC, &t);\n"
+        "  plain();\n"
+        "}\n"
+        "TEST_IMPL(other) {\n"  # 9
+        "  plain();\n"
+        "}\n"
+    )
+    (tmp_path / "m.c").write_text(
+        "#include <time.h>\n"
+        "int via_libc(void) {\n"  # 2
+        "  struct timespec t;\n"
+        "  return clock_gettime(CLOCK_MONOTONIC, &t);\n"
+        "}\n"
+    )
+    g = clang_callgraph.build(tmp_path)
+    unit, other, plain, libc = (
+        ["t.c", "clock_gettime", 4],
+        ["t.c", "other", 9],
+        ["t.c", "plain", 3],
+        ["m.c", "via_libc", 2],
+    )
+    assert sorted(g["defs"]) == sorted([plain, unit, other, libc])
+    assert sorted(g["edges"]) == sorted([[unit, plain, 7], [other, plain, 10]])
+    assert [libc, "clock_gettime"] in g["external"]
+
+
 def test_clang_callgraph_links_windows_sources_as_their_own_group(tmp_path):
     import clang_callgraph
 
@@ -487,6 +637,44 @@ def test_clang_callgraph_parses_freebsd_qnx_and_mvs_branches_as_platform_groups(
     # a Linux caller links the Linux def and never another platform's
     assert (("user.c", "user", 3), (plat, "linux_only", 9)) in edges
     assert not any(b[1] == "bsd_only" for _, b in edges if _[0] == "user.c")
+
+
+def test_clang_callgraph_keys_a_def_by_one_start_line_across_platform_parses(tmp_path):
+    """#9327: a leading attribute under `#if` starts the extent early in one parse only; one function is one def."""
+    import clang_callgraph
+
+    if clang_callgraph.libclang_version() is None:
+        pytest.skip("libclang (pip install libclang==18.1.1) is not installed")
+    (tmp_path / "lib.c").write_text(
+        "#if defined(__GNUC__) && !defined(_WIN32)\n"  # 1
+        "__attribute__((destructor))\n"  # 2: the Linux parse starts the extent here, the _WIN32 parse at 4
+        "#endif\n"
+        "void shutdown_it(void) {}\n"  # 4
+        "void second(void) {}\n"  # 5: an unrelated def keeps its own line
+    )
+    (tmp_path / "user.c").write_text("void shutdown_it(void);\nvoid user(void) { shutdown_it(); }\n")
+    g = clang_callgraph.build(tmp_path)
+    assert [d for d in g["defs"] if d[1] == "shutdown_it"] == [["lib.c", "shutdown_it", 2]]
+    assert ["lib.c", "second", 5] in g["defs"]
+    targets = [b for a, b, _ in g["edges"] if a[1] == "user"]
+    assert targets == [["lib.c", "shutdown_it", 2]]
+
+
+def test_clang_callgraph_links_a_call_to_its_own_translation_units_external_def(tmp_path):
+    """#9327: `uv_get_free_memory` in every platform file; a caller beside one of them links that one only."""
+    import clang_callgraph
+
+    if clang_callgraph.libclang_version() is None:
+        pytest.skip("libclang (pip install libclang==18.1.1) is not installed")
+    (tmp_path / "a.c").write_text("int mem(void) { return 1; }\nint a_user(void) { return mem(); }\n")
+    (tmp_path / "b.c").write_text("int mem(void) { return 2; }\nint b_user(void) { return mem(); }\n")
+    (tmp_path / "c.c").write_text("int mem(void);\nint c_user(void) { return mem(); }\n")  # no def of its own
+    g = clang_callgraph.build(tmp_path)
+    edges = {(a[1], tuple(b[:2])) for a, b, _ in g["edges"]}
+    assert ("a_user", ("a.c", "mem")) in edges and ("a_user", ("b.c", "mem")) not in edges
+    assert ("b_user", ("b.c", "mem")) in edges and ("b_user", ("a.c", "mem")) not in edges
+    # a caller with no def of its own still reaches every platform's copy
+    assert ("c_user", ("a.c", "mem")) in edges and ("c_user", ("b.c", "mem")) in edges
 
 
 def test_clang_callgraph_names_a_one_argument_macro_def_as_the_engine_does(tmp_path):
@@ -760,3 +948,185 @@ def test_pyan_denominator_categorizes_artifacts_and_adjusted_recall(monkeypatch)
     }
     assert out["recall_adjusted_pct"] == 100.0
     assert "pyan3 denominator breakdown" in cgr.render_kinds(out, "python")
+
+
+# ----------------------------------------------------------------------------- shape families (#3641 step 1)
+
+
+@pytest.mark.parametrize(
+    ("line", "callee", "family"),
+    [
+        ("save(row);", "save", "bare-name-call"),
+        ("row.save();", "save", "receiver-qualified-call"),
+        ("$row->save();", "save", "receiver-qualified-call"),
+        ("self.save()", "save", "self-receiver-call"),
+        ("$this->save();", "save", "self-receiver-call"),
+        ("parent::save();", "save", "self-receiver-call"),
+        ("Store::save(row);", "save", "scoped-call"),
+        ("build().save();", "save", "chained-call"),
+        ("new Row(1)", "Row", "constructor-call"),
+        ("f(...save(row))", "save", "spread-call"),
+        ("`${save(row)}`", "save", "template-call"),
+        ("map(save)", "save", "other-call-shape"),
+        ("first = second", "operator=", "callee-not-written"),
+    ],
+)
+def test_shape_family_names_how_the_call_is_written(line, callee, family):
+    assert cgr.shape_family(line, callee) == family
+
+
+_SOURCE = """def run(row):
+    row.save()
+    helper()
+    obj.load()
+    wipe(row)
+    hidden = 1
+    build().flush()
+
+def reset(row):
+    row.reset()
+"""
+
+
+def _bucketed(monkeypatch, tmp_path, sites=True):
+    """One repo with every family: `run` (lines 1-7) and `reset` (9-10) against a contract reference."""
+    (tmp_path / "a.py").write_text(_SOURCE)
+    run, reset, ghost = ("a.py", "run", 1), ("a.py", "reset", 9), ("a.py", "ghost", 12)
+    save, save2, helper, load = ("b.py", "save", 1), ("b.py", "save", 20), ("b.py", "helper", 3), ("c.py", "load", 1)
+    wipe, flush, miss, quiet = ("b.py", "wipe", 5), ("b.py", "flush", 7), ("b.py", "miss", 9), ("b.py", "quiet", 11)
+    other_load = ("b.py", "load", 30)
+    defs = [run, reset, ghost, save, save2, helper, load, wipe, flush, miss, quiet, other_load]
+    edges = [
+        [run, save],  # linked to the other overload: fp:wrong-overload, and a miss of this one
+        [run, helper],  # missed, written bare
+        [run, flush, 7] if sites else [run, flush],  # missed, chained
+        [run, wipe],  # linked right
+        [run, miss],  # the engine never extracted the name
+        [run, quiet],  # extracted, but no line in the caller spells it
+        [run, other_load],  # the engine linked another file's `load`: fp:receiver-qualified-call
+        [ghost, helper],  # the engine has no unit for the caller
+        [reset, save],  # missed; the first line spelling `save` is not in `reset`
+    ]
+    ref = callgraph_refs.load_contract(
+        {
+            "defs": [list(k) for k in defs],
+            "edges": [[list(e[0]), list(e[1]), *e[2:]] for e in edges],
+            "external": [[list(reset), "reset"]],
+        }
+    )
+
+    def link(src, dst, callee):
+        return (*src, callee, "unique", *dst, "call")
+
+    _fake_db(
+        monkeypatch,
+        [link(run, save2, "save"), link(run, load, "load"), link(run, wipe, "wipe"), link(reset, reset, "reset")],
+        extracted={run: {"save", "helper", "load", "wipe", "flush", "quiet"}, reset: {"reset", "save"}},
+    )
+    monkeypatch.setattr(cgr, "_spans", lambda _db: {run: (1, 7), reset: (9, 10)})
+    return ref
+
+
+@pytest.mark.parametrize(
+    ("path", "line", "family"),
+    [
+        ("a.php", "$fs = new Row;", "constructor-call"),
+        ("a.php", "$repos = [new Row];", "constructor-call"),
+        ("a.php", r"return new \App\Store\Row($id);", "constructor-call"),
+        ("a.php", "$x = new Row::$kind();", "callee-not-written"),
+        ("a.php", "$x = new RowSet;", "callee-not-written"),
+        ("a.js", "const x = new Row;", "callee-not-written"),  # PHP's rule only
+    ],
+)
+def test_a_php_construction_is_read_without_parentheses_or_with_a_namespace(tmp_path, path, line, family):
+    (tmp_path / path).write_text(line + "\n", encoding="utf-8")
+    assert cgr._site_family(cgr._Source(tmp_path), path, (1, 1), "run", "Row") == family
+
+
+@pytest.mark.parametrize("sites", [True, False])
+def test_score_buckets_every_miss_by_shape_family(monkeypatch, tmp_path, sites):
+    ref = _bucketed(monkeypatch, tmp_path, sites)
+    out = cgr._score("libclang", [("r", ref, None, tmp_path)])
+    assert out["families"] == {
+        "fn:bare-name-call": 1,  # helper
+        "fn:caller-not-extracted": 1,  # ghost
+        "fn:chained-call": 1,  # flush, from the reference's site or from the caller's span
+        "fn:not-extracted": 1,  # miss
+        "fn:callee-not-written": 2,  # quiet, and reset -> save
+        "fn:receiver-qualified-call": 2,  # run -> save, run -> other_load
+        "fp:receiver-qualified-call": 2,  # run -> load, and the external `row.reset()`
+        "fp:wrong-overload": 1,
+    }
+    for side, total in (("fp:", out["family_fp"]), ("fn:", out["family_fn"])):
+        assert sum(n for c, n in out["families"].items() if c.startswith(side)) == total
+    assert (out["family_fp"], out["family_fn"]) == (3, 8)
+
+
+def test_score_without_a_repo_root_buckets_nothing(monkeypatch, tmp_path):
+    ref = _bucketed(monkeypatch, tmp_path)
+    assert "families" not in cgr._score("libclang", [("r", ref, None)])
+
+
+def _family_row(families, lane=None):
+    row = {
+        **{m: 90.0 for m in cgr.GATED},
+        "confident_judged": 1000,
+        "ambiguous_precision_pct": None,
+        "families": families,
+        "family_fp": sum(n for c, n in families.items() if c.startswith("fp:")),
+        "family_fn": sum(n for c, n in families.items() if c.startswith("fn:")),
+    }
+    return {**row, "import_graph": lane} if lane else row
+
+
+def test_gate_fails_a_grown_or_new_family_at_unchanged_precision_and_recall():
+    base = _family_row({"fn:bare-name-call": 50, "fn:chained-call": 50})
+    assert cgr.regressions(base, base, "go") == []
+    shifted = _family_row({"fn:bare-name-call": 40, "fn:chained-call": 60})
+    assert cgr.regressions(shifted, base, "go") == ["go: shape family fn:chained-call 50 -> 60 (60% of the side)"]
+    new = _family_row({"fn:bare-name-call": 50, "fn:chained-call": 50, "fp:scoped-call": 4})
+    assert cgr.regressions(new, base, "go") == ["go: shape family fp:scoped-call 0 -> 4 (100% of the side)"]
+    old = {k: v for k, v in base.items() if not k.startswith("famil")}
+    assert cgr.regressions(shifted, old, "go") == []  # a baseline from before the families
+
+
+def test_a_lanes_families_are_gated_and_rendered_on_their_own():
+    base = _family_row({"fn:chained-call": 10}, _family_row({"fn:bare-name-call": 10, "fn:chained-call": 10}))
+    grown = _family_row({"fn:chained-call": 10}, _family_row({"fn:bare-name-call": 20}))
+    assert cgr.regressions(grown, base, "python") == [
+        "python (import_graph): shape family fn:bare-name-call 10 -> 20 (100% of the side)"
+    ]
+    table = cgr.render(base, "python")
+    assert "100% of python FNs are fn:chained-call" in table
+    assert "50% of python (import_graph) FNs are fn:bare-name-call" in table
+
+
+def test_gated_metrics_carry_the_families():
+    scored = {**_scored(99.0, 50.0), "families": {"fn:chained-call": 2}, "family_fp": 0, "family_fn": 2}
+    m = cgr.gated_metrics(scored)
+    assert (m["families"], m["family_fp"], m["family_fn"]) == ({"fn:chained-call": 2}, 0, 2)
+
+
+def _bucket_errors(row):
+    if "families" not in row:
+        return ["no families"]
+    return [
+        f"{side}: families sum to {total}, row says {row.get(f'family_{side}')}"
+        for side in ("fp", "fn")
+        if (total := sum(n for k, n in row["families"].items() if k.startswith(f"{side}:")))
+        != row.get(f"family_{side}")
+    ]
+
+
+@pytest.mark.parametrize("lang", sorted(cgr.BASELINES))
+def test_every_committed_baseline_row_and_lane_carries_families(lang):
+    baseline = json.loads(cgr.BASELINES[lang].read_text(encoding="utf-8"))
+    rows = [baseline, *(baseline[lane] for lane in cgr.lanes(lang))]
+    assert [_bucket_errors(row) for row in rows] == [[]] * len(rows)
+
+
+def test_the_baseline_family_check_can_fail():
+    assert _bucket_errors({}) == ["no families"]
+    assert _bucket_errors({"families": {"fn:chained-call": 2}, "family_fp": 0, "family_fn": 3}) == [
+        "fn: families sum to 2, row says 3"
+    ]

@@ -1,0 +1,213 @@
+{
+  "note": "Slices 1-2: C, Go and Java repositories of the study (`lang` per entry, default c). The study's SHAs were in a scratch directory that no longer exists. The `fresh` set is pinned at each default branch's last first-parent commit at or before the study engine commit's date (981e9ec, 2026-11-22T00:02:52Z); `sha` is null elsewhere until pinned. Clone with full history (the tool refuses a shallow clone). Licence is checked per repository when it is pinned (docs/research/third-party-material-policy.md); nothing from these repositories is committed. Clone each into <corpora>/<name>, outside this repository.",
+  "engine_sha_of_study": "981e9ec",
+  "repos": [
+    {
+      "name": "curl",
+      "url": "https://github.com/curl/curl",
+      "set": "development",
+      "sha": null,
+      "lang": "c"
+    },
+    {
+      "name": "redis",
+      "url": "https://github.com/redis/redis",
+      "set": "development",
+      "sha": null,
+      "lang": "c"
+    },
+    {
+      "name": "nginx",
+      "url": "https://github.com/nginx/nginx",
+      "set": "development",
+      "sha": null,
+      "lang": "c"
+    },
+    {
+      "name": "openssl",
+      "url": "https://github.com/openssl/openssl",
+      "set": "development",
+      "sha": null,
+      "lang": "c"
+    },
+    {
+      "name": "libuv",
+      "url": "https://github.com/libuv/libuv",
+      "set": "fresh",
+      "sha": "f08538cca14f73e30c89625e473fea3f5f55e300",
+      "license": "MIT",
+      "lang": "c"
+    },
+    {
+      "name": "libgit2",
+      "url": "https://github.com/libgit2/libgit2",
+      "set": "fresh",
+      "sha": "142570e7bec074fd845aa654e61dcfb1d47caa60",
+      "license": "GPL-2.0 with linking exception",
+      "lang": "c"
+    },
+    {
+      "name": "git",
+      "url": "https://github.com/git/git",
+      "set": "fresh",
+      "sha": "f7de81456940dd6f3274e461149bba12965de609",
+      "license": "GPL-2.0",
+      "lang": "c"
+    },
+    {
+      "name": "haproxy",
+      "url": "https://github.com/haproxy/haproxy",
+      "set": "fresh",
+      "sha": "711a049f6c69e2ed6e60fead150ea0f06a12ade0",
+      "license": "GPL-2.0-or-later, LGPL-2.1 headers",
+      "lang": "c"
+    },
+    {
+      "name": "memcached",
+      "url": "https://github.com/memcached/memcached",
+      "set": "wave2",
+      "lang": "c",
+      "sha": null
+    },
+    {
+      "name": "tmux",
+      "url": "https://github.com/tmux/tmux",
+      "set": "wave2",
+      "lang": "c",
+      "sha": null
+    },
+    {
+      "name": "lua",
+      "url": "https://github.com/lua/lua",
+      "set": "wave2",
+      "lang": "c",
+      "sha": null
+    },
+    {
+      "name": "libssh2",
+      "url": "https://github.com/libssh2/libssh2",
+      "set": "wave2",
+      "lang": "c",
+      "sha": null
+    },
+    {
+      "name": "mbedtls",
+      "url": "https://github.com/Mbed-TLS/mbedtls",
+      "set": "wave2",
+      "lang": "c",
+      "sha": null
+    },
+    {
+      "name": "zstd",
+      "url": "https://github.com/facebook/zstd",
+      "set": "wave2",
+      "lang": "c",
+      "sha": null
+    },
+    {
+      "name": "caddy",
+      "url": "https://github.com/caddyserver/caddy",
+      "set": "wave2",
+      "lang": "go",
+      "sha": null
+    },
+    {
+      "name": "prometheus",
+      "url": "https://github.com/prometheus/prometheus",
+      "set": "wave2",
+      "lang": "go",
+      "sha": null
+    },
+    {
+      "name": "hugo",
+      "url": "https://github.com/gohugoio/hugo",
+      "set": "wave2",
+      "lang": "go",
+      "sha": null
+    },
+    {
+      "name": "fzf",
+      "url": "https://github.com/junegunn/fzf",
+      "set": "wave2",
+      "lang": "go",
+      "sha": null
+    },
+    {
+      "name": "cli",
+      "url": "https://github.com/cli/cli",
+      "set": "wave2",
+      "lang": "go",
+      "sha": null
+    },
+    {
+      "name": "traefik",
+      "url": "https://github.com/traefik/traefik",
+      "set": "wave2",
+      "lang": "go",
+      "sha": null
+    },
+    {
+      "name": "grpc-go",
+      "url": "https://github.com/grpc/grpc-go",
+      "set": "wave2",
+      "lang": "go",
+      "sha": null
+    },
+    {
+      "name": "gin",
+      "url": "https://github.com/gin-gonic/gin",
+      "set": "wave2",
+      "lang": "go",
+      "sha": null
+    },
+    {
+      "name": "commons-lang",
+      "url": "https://github.com/apache/commons-lang",
+      "set": "wave2",
+      "lang": "java",
+      "sha": null
+    },
+    {
+      "name": "commons-io",
+      "url": "https://github.com/apache/commons-io",
+      "set": "wave2",
+      "lang": "java",
+      "sha": null
+    },
+    {
+      "name": "jsoup",
+      "url": "https://github.com/jhy/jsoup",
+      "set": "wave2",
+      "lang": "java",
+      "sha": null
+    },
+    {
+      "name": "jackson-databind",
+      "url": "https://github.com/FasterXML/jackson-databind",
+      "set": "wave2",
+      "lang": "java",
+      "sha": null
+    },
+    {
+      "name": "guava",
+      "url": "https://github.com/google/guava",
+      "set": "wave2",
+      "lang": "java",
+      "sha": null
+    },
+    {
+      "name": "mockito",
+      "url": "https://github.com/mockito/mockito",
+      "set": "wave2",
+      "lang": "java",
+      "sha": null
+    },
+    {
+      "name": "maven",
+      "url": "https://github.com/apache/maven",
+      "set": "wave2",
+      "lang": "java",
+      "sha": null
+    }
+  ]
+}

@@ -100,11 +100,11 @@ _EMBEDDED_PYTHON_SIMPLE_CASES = [
     ("branch", "match data:", "matchable"),
     ("branch", "case 1:", "_case"),
     ("branch", "for i in range(10):", "foraging"),
-    # 2822 corollary 1: try/finally are safety's
+    # 2822 corollary 1: `try` is safety's; `finally:` is cleanup's (#9625)
     ("branch", "elif x:", "try:"),
     ("structural_boundaries", "with open(f) as fh:", "finally:"),  # 2833: with is resource scope, not a branch
-    ("branch", "a and b", "random"),
-    ("branch", "a or b", "oracle"),
+    ("short_circuit", "a and b", "random"),
+    ("short_circuit", "a or b", "oracle"),
     ("structural_boundaries", 'with open("f") as f:', "without"),  # 2833: with is resource scope, not a branch
     ("args", 'def foo(a="bar)", b=2):', 'foo(a="bar)", b=2)'),
     ("args", "async def fetch(url):", "async fetch(url)"),
@@ -148,6 +148,8 @@ _EMBEDDED_PYTHON_SIMPLE_CASES = [
     ("io", "i2c = I2C(0, scl=Pin(9), sda=Pin(8))", "i2c = 0"),
     ("api", "def read_temperature():\n    pass", "def _read_temperature():"),
     ("state_mutation", "x = 1", "led.value == 1"),  # #2817: plain reassignment counts
+    ("state_mutation", "self.n = 1", "return self.value == by"),  # #9598
+    ("state_mutation", "cls.n = 1", "return cls.n==by"),  # #9598
     ("dead_code", "# def old_blink():", "# just a note"),
     ("doc", '"""Blink the onboard LED."""', "'a string'"),
     ("test", "def test_login():\n    assert True", "def foo():"),
@@ -184,6 +186,7 @@ _EMBEDDED_PYTHON_SIMPLE_CASES = [
     ("listeners", "pin.irq(handler=on_change)", "pin = 1"),
     ("test_skip", "@pytest.mark.skip", "pytest = 1"),
     ("serialization_parsing", "data = ujson.loads(raw)", "data = 1"),
+    ("serialization_parsing", "s = json.dumps(d)", "json_data = d"),
     ("regex_execution", "m = ure.match(r'^boot', line)", "m = 1"),
     ("time_date_logic", "now = utime.ticks_ms()", "now = 1"),
     ("ipc_rpc_bridges", "s = usocket.socket()", "i2c = machine.I2C(0)"),  # 2898: peripherals are io's
@@ -337,11 +340,22 @@ def test_embedded_python_import_dependency_capture():
     dep_pattern = EP_RULES["_dependency_capture"]
     m = dep_pattern.search("from machine import Pin")
     assert m is not None
-    assert m.group(1) == "machine"
+    assert m.group(4) == "machine"
 
-    m2 = dep_pattern.search("import network")
+    m2 = dep_pattern.search("import network, ujson")
     assert m2 is not None
-    assert m2.group(1) == "network"
+    assert m2.group(5) == "network, ujson"
+
+    m3 = dep_pattern.search("    from .. import core, queue")
+    assert m3 is not None
+    assert m3.group(1, 3) == ("..", "core, queue")
+
+    m4 = dep_pattern.search("from . import (\n    core,\n)")
+    assert m4 is not None
+    assert m4.group(1) == "."
+    assert m4.group(2).split() == ["core,"]
+
+    assert not dep_pattern.search("from the sensor we read a value")
 
 
 def test_embedded_python_structural_boundaries_and_args():
@@ -503,3 +517,112 @@ def test_embedded_python_doc_docstring_counts_once_regression():
     assert len(doc.findall(two)) == 2, "two separate docstrings must count as 2"
 
     assert_redos_immune(doc, '"""' + "x" * 200000, timeout_sec=3.0)
+
+
+@pytest.mark.parametrize("decorator", ["@staticmethod", "@classmethod", "@property"])
+def test_embedded_python_declaration_decorators_are_not_reflection(decorator):
+    """#8862: a declaration decorator is `decorators`' site, not run-time inspection."""
+    code = f"class C:\n    {decorator}\n    def m(self):\n        return 1\n"
+    assert not EP_RULES["reflection_metaprogramming"].search(code)
+    assert EP_RULES["decorators"].search(code)
+
+
+def test_embedded_python_viper_emitter_still_reflection():
+    assert EP_RULES["reflection_metaprogramming"].search("@micropython.viper\ndef f(): pass")
+
+
+def test_embedded_python_finally_is_cleanup_not_safety_9625():
+    src = "try:\n    w()\nfinally:\n    d()"
+    assert len(EP_RULES["safety"].findall(src)) == 1
+    assert EP_RULES["cleanup"].search(src)
+
+
+# #9596: augmented assignment rewrites existing state, so every operator on every lvalue form counts once.
+_AUG_OPS = ["+=", "-=", "*=", "/=", "//=", "%=", "**=", "@=", "&=", "|=", "^=", "<<=", ">>="]
+_AUG_LVALUES = ["total", "self.n", "d['n']", "a.b[c].d", "obj.items[i + 1]"]
+
+
+@pytest.mark.parametrize("lvalue", _AUG_LVALUES)
+@pytest.mark.parametrize("op", _AUG_OPS)
+def test_embedded_python_state_mutation_counts_augmented_assignment_9596(op, lvalue):
+    rule = EP_RULES["state_mutation"]
+    assert len(rule.findall(f"{lvalue} {op} x")) == 1
+    assert len(rule.findall(f"    {lvalue} {op} x")) == 1  # indented
+    assert len(rule.findall(f"y = 0; {lvalue} {op} x")) == 2  # after `;`
+    if lvalue in ("total", "d['n']"):
+        assert len(rule.findall(f"{lvalue}{op}1")) == 1  # no-space form
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "x == 1",
+        "x != 1",
+        "x <= 1",
+        "x >= 1",
+        "x: int += 1",
+        "foo(x=1)",
+        "def f(x=1):\n    pass",
+        "foo(a, b=2)",
+        "a < b",
+        "a >> b",
+        "a ** b",
+        "x += 1,",
+        "foo(a, b +",
+    ],
+)
+def test_embedded_python_state_mutation_ignores_non_assignments_beside_augmented_9596(src):
+    assert not EP_RULES["state_mutation"].search(src), src
+
+
+def test_embedded_python_state_mutation_augmented_redos_immunity_9596():
+    assert_redos_immune(EP_RULES["state_mutation"], "x" + "[a" * 200 + " +")
+
+
+# #9597: tuple / list unpacking is one assignment statement, so one write.
+@pytest.mark.parametrize(
+    "src",
+    [
+        "a, b = b, a",
+        "    a, b = b, a",
+        "a,b = pair",
+        "a, *rest = items",
+        "*head, tail = items",
+        "(a, b) = pair",
+        "[a, b] = pair",
+        "a, (b, c) = tree",
+        "value, = row",
+        "self.x, self.y = 1, 2",
+        "d[0], d[1] = d[1], d[0]",
+        "a, b = c, d = pair",
+        "a, b = [",
+    ],
+)
+def test_embedded_python_state_mutation_counts_unpacking_assignment_9597(src):
+    rule = EP_RULES["state_mutation"]
+    assert len(rule.findall(src)) == 1, src
+    assert len(rule.findall(f"y = 0; {src.strip()}")) == 2, src  # after `;`
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "x, y == z",
+        "(a, b) == pair",
+        "return a, b",
+        "print(a, b)",
+        "foo(a, b=1)",
+        "def f(a, b=1):\n    pass",
+        "for a, b in items:\n    pass",
+        "assert a, b",
+        "x, y: int",
+        "foo(\n    a, b = 1,\n)",
+    ],
+)
+def test_embedded_python_state_mutation_ignores_non_unpacking_commas_9597(src):
+    assert not EP_RULES["state_mutation"].search(src), src
+
+
+@pytest.mark.parametrize("evil", ["a" + ", a" * 5000, "(a" + " " * 5000, "a," + " " * 5000, "(" + "a, " * 5000])
+def test_embedded_python_state_mutation_unpacking_redos_immunity_9597(evil):
+    assert_redos_immune(EP_RULES["state_mutation"], evil)

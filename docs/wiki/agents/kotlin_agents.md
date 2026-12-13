@@ -16,7 +16,7 @@ You are operating within the `kotlin` repository, the core compiler, standard li
 * **Algorithmic Complexity:** Core resolution paths such as `computeExpectedType`, `createSignature`, and AST patching algorithms (`PartiallyLinkedIrTreePatcher.kt`) operate at extreme recursive time complexities (O(2^N)). Modifications to the AST or FIR resolution trees must carefully avoid unbounded recursion or deep object graph allocations.
 
 ## 3. Security & Vulnerabilities
-**Status: SECURE PERIMETER (WITH NATIVE MEMORY CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH NATIVE MEMORY CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** Operations within the `kotlin-native/runtime/src/libbacktrace/c/` directory (e.g., `mmap.c`, `dwarf.c`, `elf.c`) and embedded SQLite headers inherently rely on raw memory manipulation and pointer arithmetic (10% Exposure). Any modifications to stack unrolling, DWARF parsing, or garbage collection (GC) tracing must be rigorously bounded to prevent Use-After-Free (UAF), buffer overflows, or segmentation faults during Native execution.

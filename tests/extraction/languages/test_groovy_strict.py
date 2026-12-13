@@ -13,6 +13,9 @@ from pathlib import Path
 
 import pytest
 
+from gitgalaxy.core.call_resolver import resolve_calls
+from gitgalaxy.core.network_risk_sensor import NetworkRiskSensor
+from gitgalaxy.galaxyscope import _GV_FILE_BIND, _GV_LOADED, extract_namespace_imports, extract_raw_imports
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 _LANGUAGES_DIR = str(Path(__file__).resolve().parent)
@@ -154,7 +157,7 @@ _GROOVY_DEEP_CASES = [
     # (signature, positive snippet, text expected to NOT match / None to skip)
     # branch: ternary, Elvis, safe navigation, ensure map literals are ignored
     ("branch", "def result = (x > 5) ? 'high' : 'low'", "def map = [key: 'value']"),
-    ("branch", "def name = user?.name", "foo(a: 1)"),
+    ("branch", "def name = user ? user.name : null", "def name = user?.name"),
     ("branch", "def a = b ?: c", "String type"),
     ("branch", "switch(x) { case 1: break }", "def list = [1, 2]"),
     ("branch", "for (String s in list) {", "def map = [a: 1]"),
@@ -880,10 +883,241 @@ def test_groovy_api_contract_2730():
     api = GROOVY_RULES["api"]
 
     # Declarations that publish a name -- must match.
-    assert api.search('public static void setText(Element e, String v) {'), 'public method'
+    assert api.search("public static void setText(Element e, String v) {"), "public method"
 
     # Not declarations -- must not match.
-    assert not api.search('log.warn("Could not open the public key ring.")'), 'keyword in a string'
+    assert not api.search('log.warn("Could not open the public key ring.")'), "keyword in a string"
 
     # ReDoS detonation on a modifier run that never reaches a declaration.
     assert_redos_immune(api, "public " + "static " * 20000 + "@", timeout_sec=3.0)
+
+
+@pytest.mark.parametrize(
+    "src,branch_hits",
+    [
+        ("def chain(a) { return a?.b?.c }", 0),
+        ("def chain(a) { return a?[0] }", 0),
+        ("def t(a) { return a ? 1 : 0 }", 1),
+        ("def e(a, b) { return a ?: b }", 1),
+        ("def realIf(a) { if (a) { return 1 }; return 0 }", 1),
+    ],
+)
+def test_groovy_branch_ignores_safe_navigation_8912(src, branch_hits):
+    assert len(GROOVY_RULES["branch"].findall(src)) == branch_hits
+
+
+@pytest.mark.parametrize(
+    "src,hits",
+    [
+        ("def rx(s) { return s ==~ /a-b/ }", 0),
+        ("def rx(s) { return s =~ /a-b/ }", 0),
+        ("def rx() { return ~/a-b/ }", 0),
+        ("def m(a, b) { return a ^ b }", 1),
+        ("def n(a) { return ~a }", 1),
+    ],
+)
+def test_groovy_bitwise_ops_excludes_regex_operators_8912(src, hits):
+    assert len(GROOVY_RULES["bitwise_ops"].findall(src)) == hits
+
+
+# ---------------------------------------------------------------------------
+# #3641: scripts loaded by their file path (DBB build scripts)
+# ---------------------------------------------------------------------------
+
+GROOVY_SCRIPT_LOADS = [
+    ('def t = loadScript(new File("$scriptDir/tools.groovy"))', "tools.groovy"),
+    ('@Field def u = loadScript(new File("${scriptDir}/utilities/U.groovy"))', "utilities/U.groovy"),
+    ("loadScript(new File('utilities/U.groovy'))", "utilities/U.groovy"),
+    ('File helpers = new File("${scriptDir}/../../Pipeline/H.groovy")', "../../Pipeline/H.groovy"),
+    ('loadScript( new File( scriptDir, "U.groovy" ) )', "U.groovy"),
+    ('loadScript new File("U.groovy")', "U.groovy"),
+    ('\trunScript(new File("${scriptDir}/Build.groovy"), args)', "Build.groovy"),
+    ('\trunScript(new File("${scriptDir}/Build.groovy"))', "Build.groovy"),
+    ('evaluate(new File("./U.groovy"))', "./U.groovy"),
+]
+
+GROOVY_NOT_SCRIPT_LOADS = [
+    'loadScript(new File("${props.zAppBuildDir}/U.groovy"))',
+    'loadScript(new File("${scriptDir}/${name}.groovy"))',
+    'loadScript(new File(otherDir, "U.groovy"))',
+    'loadScript(new File("/u/build/U.groovy"))',
+    'File config = new File("${scriptDir}/build.properties")',
+    'def source = new File("U.groovy")',
+    'println(new File("U.groovy").text)',
+    "loadScript(helperFile)",
+]
+
+
+def _groovy_tokens(source: str) -> set[str]:
+    return extract_raw_imports(GROOVY_RULES["_dependency_capture"], source, LANGUAGE_DEFINITIONS["groovy"])
+
+
+@pytest.mark.parametrize("source,path", GROOVY_SCRIPT_LOADS)
+def test_groovy_script_load_by_path_is_a_dependency(source, path):
+    expected = path if path.startswith(("./", "../")) else "./" + path
+    assert _groovy_tokens(source) == {expected}
+
+
+@pytest.mark.parametrize("source", GROOVY_NOT_SCRIPT_LOADS)
+def test_groovy_unresolvable_or_unloaded_file_is_not_a_dependency(source):
+    assert _groovy_tokens(source) == set()
+
+
+def test_groovy_plain_import_token_is_unchanged():
+    assert _groovy_tokens("import static a.b.C.m\n") == {"a.b.C.m"}
+
+
+def test_groovy_import_counts_loader_calls_not_declarations():
+    rule = GROOVY_RULES["import"]
+    for hit in ('loadScript(new File("U.groovy"))', "x = loadScript(helperFile)", "runScript(buildFile, args)"):
+        assert len(rule.findall(hit)) == 1, hit
+    for miss in (
+        "def loadScript(f) {",
+        "Object loadScript(File f) {",
+        "tools.loadScript(f)",
+        "preloadScript(f)",
+        'File f = new File("U.groovy")',
+    ):
+        assert not rule.search(miss), miss
+
+
+def test_groovy_script_load_patterns_are_redos_immune():
+    for rule in ("_dependency_capture", "import"):
+        for payload in (
+            "loadScript(" + " " * 20000 + "x",
+            "File " + "a" * 20000,
+            'loadScript(new File("' + "a" * 20000,
+            'loadScript(new File("' + ".groovy" * 4000,
+            "loadScript(" * 3000,
+        ):
+            assert_redos_immune(GROOVY_RULES[rule], payload)
+
+
+def test_groovy_script_load_draws_a_graph_edge():
+    source = 'def u = loadScript(new File("${scriptDir}/utilities/U.groovy"))'
+    files = [
+        {"path": path, "lang_id": "groovy", "raw_imports": list(imports)}
+        for path, imports in (
+            ("p/Run.groovy", _groovy_tokens(source)),
+            ("p/utilities/U.groovy", ()),
+            ("other/utilities/U.groovy", ()),
+        )
+    ]
+    sensor = NetworkRiskSensor()
+    sensor.build_dependency_graph(files)
+    assert [(e["src"], e["dst"]) for e in sensor.dependency_edges] == [("p/Run.groovy", "p/utilities/U.groovy")]
+
+
+# ---------------------------------------------------------------------------
+# #10126: untyped file variables, Gradle / Jenkins loads, calls into a loaded script
+# ---------------------------------------------------------------------------
+
+GROOVY_STEP_LOADS = [
+    ('def f = new File("${scriptDir}/U.groovy")\ndef t = loadScript(f)', "./U.groovy"),
+    ("final f = new File('U.groovy')\nif (x) {\n    runScript f, args\n}", "./U.groovy"),
+    ('f = new File(scriptDir, "U.groovy")\nevaluate(f)', "./U.groovy"),
+    ("apply from: 'gradle/publish.gradle'", "./gradle/publish.gradle"),
+    ('    apply(from: "$projectDir/common.gradle")', "./common.gradle"),
+    ('apply from: file("../shared.gradle"), to: android', "../shared.gradle"),
+    ("load 'ci/steps.groovy'", "./ci/steps.groovy"),
+    ('    def steps = load("steps.groovy")', "./steps.groovy"),
+]
+
+GROOVY_NOT_STEP_LOADS = [
+    'def f = new File("U.groovy")\nloadScript(ff)',
+    'def f = new File("U.groovy")\nprintln(f.text)',
+    'apply from: "$rootDir/common.gradle"',
+    "apply from: 'https://example.invalid/common.gradle'",
+    "apply from: scriptPath",
+    "apply from: 'dir/' + name + '.gradle'",
+    "apply plugin: 'java'",
+    "props.load('build.groovy')",
+    "def load(String name = 'x.groovy') {",
+    "load 'build.properties'",
+    'load "${env.DIR}/steps.groovy"',
+]
+
+
+@pytest.mark.parametrize("source,token", GROOVY_STEP_LOADS)
+def test_groovy_step_and_variable_loads_are_dependencies(source, token):
+    assert _groovy_tokens(source) == {token}
+
+
+@pytest.mark.parametrize("source", GROOVY_NOT_STEP_LOADS)
+def test_groovy_unreadable_step_load_is_not_a_dependency(source):
+    assert _groovy_tokens(source) == set()
+
+
+def test_groovy_import_counts_gradle_and_jenkins_loads():
+    rule = GROOVY_RULES["import"]
+    for hit in ("apply from: 'a.gradle'", "apply(from: path)", "x = load 'a.groovy'", 'load("a.groovy")'):
+        assert len(rule.findall(hit)) == 1, hit
+    for miss in ("apply plugin: 'java'", "props.load(stream)", "def load(name) {", "load 'a.properties'"):
+        assert not rule.search(miss), miss
+
+
+@pytest.mark.parametrize(
+    "source,bound",
+    [
+        ('@Field def wd = loadScript(new File("${scriptDir}/u/Gen.groovy"))', {"wd": "./u/Gen.groovy"}),
+        ('if (x)\n    sbom = loadScript(new File("u/sbom.groovy"))', {"sbom": "./u/sbom.groovy"}),
+        ('File f = new File("${scriptDir}/../H.groovy")\nhelpers = loadScript(f)', {"helpers": "../H.groovy"}),
+        ("def lib = load 'ci/lib.groovy'", {"lib": "./ci/lib.groovy"}),
+        ("a = load('x.groovy')\na = load('x.groovy')", {"a": "./x.groovy"}),
+        # two scripts, an unreadable second one, a reused file variable: bound to nothing
+        ("a = load('x.groovy')\na = load('y.groovy')", {}),
+        ("a = load('x.groovy')\na = load(path)", {}),
+        ('f = new File("x.groovy")\nf = new File(dir, "y.groovy")\na = loadScript(f)', {}),
+        ('a = loadScript(new File("${props.dir}/x.groovy"))', {}),
+        ('a = loadScript(new File("/u/x.groovy"))', {}),
+        ("a = loadScript(files[0])", {}),
+        ("a.b = load('x.groovy')", {}),
+        ("a = props.load('x.groovy')", {}),
+    ],
+)
+def test_groovy_loaded_script_variables(source, bound):
+    assert extract_namespace_imports(source, "groovy") == bound
+
+
+def test_groovy_call_through_a_loaded_script_variable_resolves():
+    # both loaded scripts define `append`, so only the variable says which one is meant
+    source = (
+        '@Field def wd = loadScript(new File("${scriptDir}/u/Gen.groovy"))\n'
+        'def two = loadScript(new File("${scriptDir}/u/Two.groovy"))\n'
+    )
+    caller = {"name": "run", "start_line": 3, "calls_out_to": ["append"], "calls_out_qualifiers": {"append": ["wd"]}}
+    files = [
+        {
+            "path": "p/Run.groovy",
+            "lang_id": "groovy",
+            "raw_imports": list(_groovy_tokens(source)),
+            "namespace_imports": extract_namespace_imports(source, "groovy"),
+            "functions": [caller],
+            "classes": [],
+        },
+        *(
+            {"path": path, "lang_id": "groovy", "functions": [{"name": "append", "start_line": 1}], "classes": []}
+            for path in ("p/u/Gen.groovy", "p/u/Two.groovy")
+        ),
+    ]
+    sensor = NetworkRiskSensor()
+    sensor.build_dependency_graph(files)
+    sites, _ = resolve_calls(files, sensor.dependency_edges, sensor.namespace_aliases)
+    (row,) = sites
+    assert (row["step"], row["dst_path"]) == ("import", "p/u/Gen.groovy")
+    assert resolve_calls(files, sensor.dependency_edges)[0][0]["dst_path"] != "p/u/Gen.groovy"
+
+
+def test_groovy_step_load_and_binding_patterns_are_redos_immune():
+    for rule in ("_dependency_capture", "import"):
+        for payload in (
+            "apply from:" + " " * 20000 + "x",
+            "apply from: '" + ".gradle" * 4000,
+            "load '" + ".groovy" * 4000,
+            "a" * 20000 + " = load",
+            'f = new File("U.groovy")\n' * 600,
+        ):
+            assert_redos_immune(GROOVY_RULES[rule], payload)
+    for pattern in (_GV_FILE_BIND, _GV_LOADED):
+        for payload in ("a" * 20000, "a = " * 5000, "a" + " " * 20000 + "= load"):
+            assert_redos_immune(pattern, payload)

@@ -13,7 +13,7 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE
 
-from .._shared_patterns import CALLS_OUT_UNSUPPORTED, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
 
 # A Julia name: a letter or `_`, then word characters, with an optional `!` suffix (`push!`).
 _NAME = r"[^\W\d][" + ID_CONTINUE + r"]*!?"
@@ -21,6 +21,56 @@ _NAME = r"[^\W\d][" + ID_CONTINUE + r"]*!?"
 _MODPATH = r"\.*[^\W\d][" + ID_CONTINUE + r"]*(?:\.[^\W\d][" + ID_CONTINUE + r"]*)*"
 # Leading macro calls on a definition line: `@inline function f`, `Base.@propagate_inbounds function f`.
 _MACROS = r"(?:(?:[A-Za-z_]\w*\.)?@[A-Za-z_]\w*[ \t]+)*"
+# #9200: a short-form definition's parameter list: may span lines and holds one level of nested parens (`x=f(a)`).
+_PARAMS = r"(?:[^()]|\([^()]*\)){0,2000}"
+# #9200: a type's `{...}` parameter list, up to four brace levels deep (`{O<:Union{A, Tuple{Vararg{A}}}}`), may span lines.
+_BRACES_1 = r"\{[^{}]{0,400}\}"
+_BRACES_2 = r"\{(?:[^{}]|" + _BRACES_1 + r"){0,400}\}"
+_BRACES_3 = r"\{(?:[^{}]|" + _BRACES_2 + r"){0,400}\}"
+_TYPE_PARAMS = r"\{(?:[^{}]|" + _BRACES_3 + r"){0,2000}\}"
+
+_FUNC_START = re.compile(
+    r"^[ \t]*"
+    + _MACROS
+    + r"(?:function[ \t]+(?:[\w.]*\.)?("
+    + _NAME
+    + r")(?=[ \t({;]|$)"
+    + r"|(?:(?:[A-Za-z_]\w*\.)*)("
+    + _NAME
+    + r")(?:\{[^}\n]*\})?\("
+    + _PARAMS
+    + r"\)[ \t]*(?:::[^=\n]+?)?[ \t]*(?:where[ \t]+[^=\n]+?[ \t]*)?=(?![=>]))",
+    re.M,
+)
+
+# #10703: the words that open a form or a declaration, never a function being called.
+_CALLS_OUT_KEYWORDS = frozenset(
+    {
+        "if", "elseif", "else", "while", "for", "function", "macro", "return", "begin", "let", "do", "end", "try",
+        "catch", "finally", "struct", "module", "baremodule", "using", "import", "export", "where", "isa", "in",
+        "quote", "local", "global", "const", "mutable", "abstract", "primitive", "type", "break", "continue",
+    }
+)  # fmt: skip
+
+# A parenthesised call: a bare name (not after `.`, `@`, `$`, `:` or a name character), or the name after `Mod.` /
+# `x.`. A broadcast `f.(xs)` reads as the call of `f`. The `!` suffix belongs to the name. A pipe `x |> f` and a
+# macro `@m x` have no `(` and draw nothing yet.
+CALLS_OUT_JULIA = re.compile(
+    r"(?<![" + ID_CONTINUE + r".@$:!])(" + _NAME + r")(?=\.?\()"
+    r"|(?<=[" + ID_CONTINUE + r"]\.)(" + _NAME + r")(?=\()"
+)
+
+
+def _julia_calls_out_rewrite(text: str) -> str:
+    """`_calls_out_rewrite`: blank the name of every definition head, so `helper(x) = x` is no call of `helper`."""
+    out = list(text)
+    for m in _FUNC_START.finditer(text):
+        for g in (1, 2):
+            if m.group(g):
+                a, b = m.span(g)
+                out[a:b] = " " * (b - a)
+    return "".join(out)
+
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -46,34 +96,49 @@ DEFINITION: dict[str, Any] = {
     + r"|#[^\n]*"
     + r'|"(?:[^"\\]|\\[\s\S]){0,20000}"',
     "rules": {
-        # A call-graph extractor is not built yet (#6572 sibling): declare it unsupported rather than guess.
-        "calls_out": CALLS_OUT_UNSUPPORTED,
+        # #9200: both `args` groups capture the bare parameter list (no wrapping paren), so a nested call in a default
+        # (`x=f(a)`) is not mistaken for the wrapper.
+        "_args_bare_body_groups": {1, 2},
+        # #10703: a parenthesised call, bare, `Mod.fun(` or broadcast `f.(`; macros, pipes and calls inside a
+        # string interpolation come later.
+        "calls_out": CALLS_OUT_JULIA,
+        "_calls_out_rewrite": _julia_calls_out_rewrite,
+        "_calls_out_ignore": _CALLS_OUT_KEYWORDS,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
-        "branch": re.compile(r"\b(?:if|elseif|else|for|while|try|catch|finally)\b|&&|\|\||[ \t]\?[ \t]"),
-        # args: group 1 is the parenthesised parameter list of `function name(...)`.
-        "args": re.compile(r"\bfunction[ \t]+(?:[\w.]*\.)?" + _NAME + r"(?:\{[^}\n]*\})?[ \t]*\(([^)\n]*)\)"),
+        "branch": re.compile(r"\b(?:if|elseif|else|for|while|try|catch|finally)\b|[ \t]\?[ \t]"),
+        "short_circuit": re.compile(r"&&|\|\|"),
+        # args: group 1 is the parenthesised parameter list of `function name(...)`; it may span lines (#8924), capped.
+        "args": re.compile(
+            r"\bfunction[ \t]+(?:[\w.]*\.)?" + _NAME + r"(?:\{[^}\n]*\})?[ \t]*\(((?:[^()]|\([^()]*\)){0,4000})\)"
+            # #9200: a short-form definition has no `function` keyword; its unit is the definition line(s).
+            r"|^[ \t]*"
+            + _MACROS
+            + r"(?!(?:if|elseif|for|while|let|return)\b)(?:[A-Za-z_]\w*\.)*"
+            + _NAME
+            + r"(?:\{[^}\n]*\})?\(((?:[^()]|\([^()]*\)){0,4000})\)[ \t]*(?:::[^=\n]+?)?[ \t]*"
+            r"(?:where[ \t]+[^=\n]+?[ \t]*)?=(?![=>])",
+            re.M,
+        ),
         "structural_boundaries": re.compile(
             r"\b(?:module|baremodule|struct|function|macro|abstract[ \t]+type|primitive[ \t]+type|using|import|end)\b"
         ),
         # func_start: a `function` block or a short-form `f(x) = ...` definition. Group 1 is the name.
-        "func_start": re.compile(
-            r"^[ \t]*"
-            + _MACROS
-            + r"(?:function[ \t]+(?:[\w.]*\.)?("
-            + _NAME
-            + r")(?=[ \t({;]|$)"
-            + r"|("
-            + _NAME
-            + r")(?:\{[^}\n]*\})?\([^)\n]*\)[ \t]*(?:::[^=\n]+?)?[ \t]*(?:where[ \t]+[^=\n]+?[ \t]*)?=(?![=>]))",
-            re.M,
-        ),
-        # class_start: a struct, module or abstract / primitive type. Group 1 is the name.
+        "func_start": _FUNC_START,
+        # class_start: a struct, module or abstract / primitive type. Group 1 is the name. Group 2 is the declared
+        # supertype (`<: T`, the last name of a dotted path), read in a lookahead so the match ends at the name; a
+        # `<:` inside the type parameters is a bound, not the supertype.
         "class_start": re.compile(
             r"^[ \t]*"
             + _MACROS
             + r"(?:(?:mutable[ \t]+)?struct|(?:bare)?module|abstract[ \t]+type|primitive[ \t]+type)[ \t]+("
             + _NAME
-            + r")",
+            + r")(?=(?:(?:"
+            + _TYPE_PARAMS
+            + r")?[ \t]*<:[ \t\r\n]{0,20}(?:"
+            + _NAME
+            + r"\.){0,20}("
+            + _NAME
+            + r"))?)",
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
@@ -151,7 +216,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:parse|tryparse|convert|trunc|round|floor|ceil|Int|Int8|Int16|Int32|Int64|UInt|UInt8|UInt16|UInt32"
             r"|UInt64|Float16|Float32|Float64|BigInt|BigFloat|Char|String|Symbol)\("
         ),
-        "panics_and_aborts": re.compile(r"(?<![@\w])(?:error|throw|rethrow|exit|quit)\(|@assert\b"),
+        "panics_and_aborts": re.compile(r"(?<![@\w])(?:error|throw|rethrow|exit|quit)\("),
         "thread_sleeps": re.compile(r"\bsleep\([ \t]*[0-9.]+"),
         "bitwise_ops": re.compile(
             r"\b(?:xor|count_ones|leading_zeros|trailing_zeros|bitrotate)\(|<<|>>>?|(?<![|&])[ \t](?:&|\|)[ \t]"

@@ -23,7 +23,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `Source/Core/Request.swift` (High Volatility and Blind Bottleneck)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:** 1. **Exploit Generation Surface:** `Source/Core/AFError.swift`, `Source/Features/MultipartFormData.swift`, and `Source/Features/ResponseSerialization.swift` possess a 100% Exposure score. When modifying error handling, multipart boundary generation, or response decoding, you MUST ensure strict input sanitization to prevent memory leaks or logic bypasses.
 2. **Hardcoded Payload Artifacts:** The `Tests/Resources/Certificates/` directory contains numerous hardcoded `.cer` payload artifacts. These are explicitly used for testing SSL pinning and trust evaluation. DO NOT flag these as leaked secrets or attempt to remove/obfuscate them.

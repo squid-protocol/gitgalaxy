@@ -12,7 +12,7 @@ The dependency graph is exceptionally flat and relies on a strict hub-and-spoke 
 * **Fragile Orchestrator:** `COBOL/CASH00.cbl` is the sole orchestrator. It possesses the highest fragility index, carrying all outbound dependencies and housing all business logic (e.g., `CASH-ACCT-UPDATE`, `CASH-ACCT-CREDIT`).
 
 ## 3. Security & Vulnerabilities
-**Status: SECURE PERIMETER.** Structural XGBoost Threat Intelligence audits confirm the repository is secure from recognized structural threats. No malicious artifacts, obfuscated payloads, or binary anomalies were detected. Furthermore, the repository exhibits 0.0% exposure for Exploit Generation Surfaces and Weaponizable Injection Vectors, reflecting the isolated nature of the COBOL execution environment.
+**Status: SECURE PERIMETER.** Structural audits found no recognized structural threats. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). No obfuscated payloads or binary anomalies were detected. Furthermore, the repository exhibits 0.0% exposure for Exploit Generation Surfaces and Weaponizable Injection Vectors, reflecting the isolated nature of the COBOL execution environment.
 
 ## 4. Outliers & Extremes
 * **The God Node (`CASH00.cbl`):** This file is an extreme statistical outlier. It accounts for almost the entirety of the repository's mass (129.08) and risk (Cumulative Risk: 491.02). 

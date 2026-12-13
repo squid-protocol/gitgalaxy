@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -202,6 +203,28 @@ def test_a_leg_cap_never_drops_below_its_slowest_seen_time(durations):
         assert leg["step_timeout"] == leg["timeout"] - plan.STEP_MARGIN_MIN
 
 
+def test_a_windows_part_that_took_its_measured_minutes_fits_its_step_timeout_8572(durations):
+    # 2026-11-19: windows 3.12 part 1 passed 18499 tests in 25:06 and the 25-min step cap killed it
+    measured = {("windows-latest", "3.12"): 25, ("windows-latest", "3.11"): 21}
+    for leg in plan.gate_plan(durations)["matrix"]:
+        minutes = measured.get((leg["os"], leg["python-version"]))
+        if minutes:
+            assert leg["step_timeout"] >= minutes + 1, leg
+
+
+def test_a_windows_step_cap_keeps_3_min_over_the_slowest_seen_part_whatever_the_cache_8701(durations):
+    # #8701 [c:35ac4f04]: the issue's confirm item asks that no Windows leg finish within 3 min of its limit. The planner
+    # side of that: the step cap stays >= 3 min over the slowest minutes seen (25:06 on windows 3.12), for the committed
+    # durations and for a wall-calibrated cache a quarter of their size (which plans the fewest parts and the floor cap).
+    for cache in (durations, {k: v / 4 for k, v in durations.items()}):
+        legs = [x for x in plan.gate_plan(cache)["matrix"] if x["os"].startswith("windows")]
+        assert {x["python-version"] for x in legs} == {"3.11", "3.12"}
+        for leg in legs:
+            seen = plan.SLOWEST_SEEN_MIN[(leg["os"], leg["python-version"])]
+            assert leg["step_timeout"] - seen >= 3, leg
+        assert min(x["step_timeout"] for x in legs if x["python-version"] == "3.12") >= 30
+
+
 def _e2e_fits(weight, n):
     return sp.shard_seconds(weight, n, plan.E2E_SETUP_S, plan.E2E_JOBS) <= plan.E2E_TARGET_S
 
@@ -251,3 +274,313 @@ def test_cli_e2e_prints_the_outputs(capsys):
     assert plan.main(["--e2e"]) == 0
     out = capsys.readouterr().out.splitlines()
     assert out[0].startswith('matrix={"group": [1') and out[1].startswith("splits=") and out[2].startswith("timeout=")
+
+
+# #5919: the planned balance of every Smoke part and Gate leg, from the committed durations. The CI calibration of
+# 2026-11-16 measured part wall ratios of 1.45-1.97 against the 1.3 acceptance; this pins that the PLAN is not the
+# source (least_duration over .test_durations plans ~1.0), so a measured excess is runner/contention noise and
+# unmeasured tests, which a re-sizing cannot remove. The fixed setup term is paid by every part alike, so it lowers
+# the wall ratio of equal parts; that is checked here too.
+RATIO_LIMIT = 1.3
+
+
+def _planned_ratio(weight, n, setup_s):
+    loads = [w / plan.JOBS for w, _ in sp._shard_loads(weight, n)]
+    return (setup_s + max(loads)) / (setup_s + min(loads))
+
+
+def test_the_smoke_parts_are_planned_balanced(durations):
+    n = plan.smoke_plan(durations)["splits"]
+    assert _planned_ratio(durations, n, plan.SMOKE_SETUP_S) <= RATIO_LIMIT
+    assert _planned_ratio(durations, n, 0) <= RATIO_LIMIT
+
+
+def test_every_gate_leg_is_planned_balanced(durations):
+    mean = sum(durations.values()) / len(durations)
+    legs = {(x["os"], x["python-version"]): x["splits"] for x in plan.gate_plan(durations)["matrix"]}
+    for os_name, py, speed in plan.LEGS:
+        even = os_name.startswith("windows")
+        weight = {k: (mean if even else v) * speed for k, v in durations.items()}
+        n = legs[(os_name, py)]
+        assert _planned_ratio(weight, n, plan.GATE_SETUP_S) <= RATIO_LIMIT, (os_name, py, n)
+        assert _planned_ratio(weight, n, 0) <= RATIO_LIMIT, (os_name, py, n)
+
+
+def test_windows_312_is_planned_no_faster_than_windows_311_8701():
+    # 2026-11-19: 2 parts planned at 18 min at speed 1.3 measured 25:06. The speed is pinned, not the planned minutes: the
+    # nightly's restored durations differ from the committed file and move the minutes by a few percent.
+    speed = {(o, py): s for o, py, s in plan.LEGS}
+    assert speed[("windows-latest", "3.12")] >= speed[("windows-latest", "3.11")]
+
+
+def test_a_windows_part_is_planned_to_finish_inside_the_gate_target_8701(durations):
+    # #8701 [c:ab1161f2]: 2 parts planned at 18 min measured 25:06. Every Windows leg must plan at least 3 parts
+    # (part 1 of 2 left no margin) and each part's planned minutes, setup included, must stay inside the target.
+    legs = {(x["os"], x["python-version"]): x["splits"] for x in plan.gate_plan(durations)["matrix"]}
+    mean = sum(durations.values()) / len(durations)
+    for os_name, py, speed in plan.LEGS:
+        if not os_name.startswith("windows"):
+            continue
+        n = legs[(os_name, py)]
+        assert n >= 3, (py, n)
+        weight = dict.fromkeys(durations, mean * speed)
+        # a busy durations cache can need more than the part cap: then the plan is at the cap, not under the target
+        assert n == plan.GATE_MAX_PARTS or _fits(weight, n, plan.GATE_SETUP_S, plan.GATE_TARGET_S), (py, n)
+
+
+# 2026-11-23 (#8701): the Gate's caps read the measured wall of each leg (history), not a hand table re-typed after each red night
+def _job(os_name: str, py: str, part: int, splits: int, minutes: float, step_cap: int = 25, ok: bool = True) -> dict:
+    """A completed Gate leg job whose `Full Suite` step took `minutes` (a leg named as the matrix writes it)."""
+    even = "true, " if os_name.startswith("windows") else ""
+    name = f"full-suite-matrix ({os_name}, {py}, {part}, {splits}, {even}{step_cap + 3}, {step_cap})"
+    start, end = "2026-11-19T10:00:00Z", f"2026-11-19T{10 + int(minutes) // 60:02d}:{int(minutes) % 60:02d}:00Z"
+    step = {"name": f"Full Suite ({os_name}, Python {py})", "conclusion": "success" if ok else "failure",
+            "started_at": start, "completed_at": end}  # fmt: skip
+    return {
+        "name": name,
+        "conclusion": "success" if ok else "failure",
+        "completed_at": end,
+        "started_at": start,
+        "steps": [step],
+    }
+
+
+def _runs(os_name: str, py: str, splits: int, minutes: list[float], step_cap: int = 25) -> list[list[dict]]:
+    return [[_job(os_name, py, 1, splits, m, step_cap)] for m in minutes]
+
+
+def _leg(matrix: dict, os_name: str, py: str) -> dict:
+    return next(x for x in matrix["matrix"] if x["os"] == os_name and x["python-version"] == py)
+
+
+def test_leg_walls_reads_the_measured_minutes_per_os_python_and_parts():
+    walls = plan.leg_walls([*_runs("windows-latest", "3.12", 2, [18, 25]), [{"name": "plan", "completed_at": "x"}]])
+    assert walls == {("windows-latest", "3.12", 2): [18.0, 25.0]}
+
+
+def test_no_history_and_empty_history_plan_the_same_as_before(durations):
+    assert plan.gate_plan(durations, history={}) == plan.gate_plan(durations, history=None) == plan.gate_plan(durations)
+
+
+@pytest.mark.parametrize("room", [True, False])
+def test_a_leg_measured_slow_at_n_parts_gets_a_part_before_its_cap_is_raised(durations, monkeypatch, room):
+    # the 2026-11-19 night: windows 3.12 at 2 parts ran 25 min against a 25-min step cap and was cut.
+    # The maximum is pinned: with room (50) the leg gets one more part; already AT the maximum (1) it can only get a
+    # longer cap. Unpinned, the answer follows the committed durations (CI's merge with main planned 4 of 4 parts).
+    monkeypatch.setattr(plan, "GATE_MAX_PARTS", 50 if room else 1)
+    base = plan.gate_plan(durations)
+    n0 = _leg(base, "windows-latest", "3.12")["splits"]
+    hist = plan.leg_walls(_runs("windows-latest", "3.12", n0, [24, 25, 25], step_cap=25))
+    got = _leg(plan.gate_plan(durations, history=hist), "windows-latest", "3.12")
+    if room:
+        assert got["splits"] == n0 + 1  # rebalanced, not just given a longer cap
+    else:
+        # no part to add: the cap never drops below the planned one and always covers the worst measured wall x 1.3
+        assert n0 == 1 and got["splits"] == 1
+        assert got["timeout"] >= max(_leg(base, "windows-latest", "3.12")["timeout"], 25 * 1.3)
+    assert got["timeout"] <= plan.GATE_TIMEOUT_CEILING and got["step_timeout"] == got["timeout"] - plan.STEP_MARGIN_MIN
+
+
+def test_a_measured_slow_leg_raises_its_cap_and_a_fast_one_never_undercuts_the_planned_window(durations):
+    base = plan.gate_plan(durations)
+    n0 = _leg(base, "macos-latest", "3.12")["splits"]
+    slow = plan.leg_walls(
+        _runs("macos-latest", "3.12", n0, [19.5, 21.5, 22.0])
+    )  # under SPLIT_ABOVE_MIN: same parts, higher cap
+    fast = plan.leg_walls(_runs("macos-latest", "3.12", n0, [6.0, 7.0, 6.5]))
+    up = _leg(plan.gate_plan(durations, history=slow), "macos-latest", "3.12")
+    # The base cap depends on .test_durations (CI's smoke-test overwrites it: 30 there, 28 locally), so the
+    # measured wall floors the cap and raises it only when the base cap is below that floor.
+    base_cap = _leg(base, "macos-latest", "3.12")["timeout"]
+    floor = math.ceil(22.0 * plan.SEEN_HEADROOM)
+    assert up["splits"] == n0
+    assert up["timeout"] >= floor
+    assert up["timeout"] >= base_cap
+    if base_cap < floor:
+        assert up["timeout"] > base_cap
+    assert (
+        plan.gate_plan(durations, history=fast) == base
+    )  # history is a floor over the durations plan, never a cut under it
+
+
+def test_too_few_observations_fall_back_to_the_committed_table(durations):
+    n0 = _leg(plan.gate_plan(durations), "windows-latest", "3.11")["splits"]
+    hist = plan.leg_walls(
+        _runs("windows-latest", "3.11", n0, [5.0, 5.0])
+    )  # 2 < HISTORY_MIN_OBS: the table still floors it
+    assert plan.gate_plan(durations, history=hist) == plan.gate_plan(durations)
+
+
+def test_history_that_cannot_be_read_never_fails_the_plan(monkeypatch, capsys):
+    import gate_leg_margin as glm
+
+    def boom(_n):
+        raise OSError("gh unreachable")
+
+    monkeypatch.setattr(glm, "main_jobs", boom)
+    assert plan.load_history(3) == {}
+    assert "history: unavailable" in capsys.readouterr().err
+
+
+def test_the_gate_workflow_plans_with_history_and_checks_out_what_it_reads():
+    text = (WORKFLOWS / "full-suite-gate.yml").read_text(encoding="utf-8")
+    assert "suite_shard_plan.py --gate --history-runs" in text
+    for f in ("gate_leg_margin.py", "ci_rerun_stats.py"):
+        assert (
+            f"tests/tools/{f}" in text.split("Plan the legs for this trigger")[0]
+        )  # in the plan job's sparse checkout
+
+
+# #9660: a planned step cap must clear the measured worst wall by what gate_leg_margin demands, for every leg.
+@pytest.mark.parametrize("worst", [5, 12, 18, 19, 22, 26])
+@pytest.mark.parametrize("os_name,py", [(o, p) for o, p, _s in plan.LEGS])
+def test_every_planned_step_cap_clears_the_measured_worst_by_the_checked_margin(durations, os_name, py, worst):
+    import gate_leg_margin as glm
+
+    n0 = _leg(plan.gate_plan(durations), os_name, py)["splits"]
+    hist = plan.leg_walls(_runs(os_name, py, n0, [worst - 1, worst, worst - 1], step_cap=40))
+    got = _leg(plan.gate_plan(durations, history=hist), os_name, py)  # a rebalanced leg keeps the margin too (#10552)
+    assert not glm.tight({(os_name, py, 2): (got["step_timeout"], worst, 3)}, plan.GATE_MIN_MARGIN_MIN)
+    if worst == 18:  # the 2026-11-29 case (18.1 min) planned step 21
+        assert got["step_timeout"] >= 22
+
+
+def test_the_table_fallback_also_keeps_the_margin(durations):
+    for (os_name, py), seen in plan.SLOWEST_SEEN_MIN.items():
+        got = _leg(plan.gate_plan(durations), os_name, py)
+        assert got["step_timeout"] >= seen + plan.GATE_MIN_MARGIN_MIN or got["timeout"] == plan.GATE_TIMEOUT_CEILING
+
+
+def test_the_margin_constant_matches_the_checkers_default():
+    src = (ROOT / "tests" / "tools" / "gate_leg_margin.py").read_text(encoding="utf-8")
+    assert f'"--min-margin", type=float, default={float(plan.GATE_MIN_MARGIN_MIN)}' in src
+
+
+# #10235: the walls main's dispatched runs measure size the legs, also at part counts with no observations of their own
+WINDOWS_PYTHONS = [py for os_name, py, _speed in plan.LEGS if os_name.startswith("windows")]
+
+
+@pytest.mark.parametrize("py", WINDOWS_PYTHONS)
+def test_a_leg_cut_on_a_dispatched_run_gets_a_part(durations, monkeypatch, py):
+    import gate_leg_margin as glm
+
+    monkeypatch.setattr(plan, "GATE_MAX_PARTS", 50)  # always room: the committed durations move the base count
+    n0 = _leg(plan.gate_plan(durations), "windows-latest", py)["splits"]
+    runs = _runs("windows-latest", py, n0, [19.0, 20.0, 24.1], step_cap=24)
+    runs[-1][0]["steps"][0]["conclusion"] = "failure"  # cut at its cap
+    monkeypatch.setattr(glm, "main_jobs", lambda _n: runs)
+    got = _leg(plan.gate_plan(durations, history=plan.load_history()), "windows-latest", py)
+    assert got["splits"] == n0 + 1
+
+
+@pytest.mark.parametrize("py", WINDOWS_PYTHONS)
+def test_a_busy_queue_does_not_halve_a_leg_the_walls_at_more_parts_say_is_too_slow(durations, py):
+    waiting = plan.sp.BUSY_ABOVE + 1
+    busy = plan.sp.pool_cap(plan.GATE_MAX_PARTS, waiting)
+    hist = plan.leg_walls(_runs("windows-latest", py, busy + 1, [21.0, 22.0, 22.0]))  # 33 min over `busy` parts
+    got = _leg(plan.gate_plan(durations, waiting, hist), "windows-latest", py)
+    assert got["splits"] > busy
+    assert got["splits"] <= plan.GATE_MAX_PARTS
+    fast = plan.leg_walls(_runs("windows-latest", py, busy + 1, [8.0, 9.0, 9.0]))
+    thin = plan.leg_walls(_runs("windows-latest", py, busy + 1, [22.0, 22.0]))  # under HISTORY_MIN_OBS
+    for hist in (fast, thin, {}):
+        assert _leg(plan.gate_plan(durations, waiting, hist), "windows-latest", py)["splits"] <= busy
+
+
+@pytest.mark.parametrize("py", WINDOWS_PYTHONS)
+def test_a_rebalanced_leg_does_not_fall_back_when_its_old_runs_age_out(durations, py):
+    top = plan.GATE_MAX_PARTS
+    hist = plan.leg_walls(_runs("windows-latest", py, top, [18.0, 19.0, 18.5]))  # only runs on the larger plan are left
+    assert plan.split_wall("windows-latest", py, top - 1, hist) > plan.SPLIT_ABOVE_MIN
+    assert _leg(plan.gate_plan(durations, history=hist), "windows-latest", py)["splits"] == top
+
+
+def test_split_wall_prefers_the_walls_at_that_part_count_and_never_reads_the_table():
+    hist = plan.leg_walls(
+        [*_runs("windows-latest", "3.12", 3, [12.0, 13.0, 14.0]), *_runs("windows-latest", "3.12", 4, [20, 20, 20])]
+    )
+    assert plan.split_wall("windows-latest", "3.12", 3, hist) == 14.0
+    assert plan.split_wall("windows-latest", "3.12", 2, hist) == pytest.approx(40.0)  # 20 x 4 / 2 beats 14 x 3 / 2
+    assert plan.split_wall("windows-latest", "3.12", 4, {}) == 0.0
+    assert plan.split_wall("windows-latest", "3.11", 2, hist) == 0.0  # another leg's walls say nothing
+
+
+def test_the_workflow_reads_as_many_runs_as_the_planner_defaults_to():
+    text = (WORKFLOWS / "full-suite-gate.yml").read_text(encoding="utf-8")
+    assert f"--gate --history-runs {plan.HISTORY_RUNS} " in text
+
+
+def test_ubuntu_312_inherits_ubuntu_311_history_when_omitted_from_main(durations):
+    n0 = _leg(plan.gate_plan(durations), "ubuntu-latest", "3.12")["splits"]
+    hist = plan.leg_walls(_runs("ubuntu-latest", "3.11", n0, [19.0, 21.5, 20.0], step_cap=25))
+    got = _leg(plan.gate_plan(durations, history=hist), "ubuntu-latest", "3.12")
+    assert got["step_timeout"] >= 25 or got["splits"] > n0  # 21.5 + 4 = 25.5 -> step cap >= 26, or split to n0+1
+
+
+def test_e2e_plan_raises_timeout_from_measured_shard_walls():
+    e2e_durs = plan.load_durations(plan.E2E_DURATIONS)
+    base = plan.e2e_plan(e2e_durs)
+    raised = plan.e2e_plan(e2e_durs, walls=[31.0, 33.0, 32.0])
+    assert raised["timeout"] == 43  # ceil(33 * 1.3) = 43 <= E2E_TIMEOUT_CEILING (45)
+    assert raised["timeout"] >= base["timeout"]
+    assert "--e2e --history-runs 10" in (WORKFLOWS / "equivalence-e2e.yml").read_text(encoding="utf-8")
+
+
+# #10552: a part count the plan has only just chosen is sized from the walls measured at fewer parts
+LEG_NAMES = [(o, p) for o, p, _speed in plan.LEGS]
+
+
+def test_ubuntu_311_resplit_to_three_parts_keeps_the_two_part_cap(durations, monkeypatch):
+    # 2026-12-08: walls just over 23 min at 2 parts moved the leg to 3 parts with a 20 / 17 cap, and part 3 was cut
+    # (`_job` keeps whole minutes, so the measured 23.3 is written as 24)
+    monkeypatch.setattr(plan, "GATE_MAX_PARTS", 3)
+    hist = plan.leg_walls(_runs("ubuntu-latest", "3.11", 2, [22.0, 24.0, 24.0], step_cap=27))
+    got = _leg(plan.gate_plan(durations, history=hist), "ubuntu-latest", "3.11")
+    assert got["splits"] == 3
+    assert got["step_timeout"] >= 28
+
+
+@pytest.mark.parametrize("splits", [2, 3, 4])
+@pytest.mark.parametrize("os_name,py", LEG_NAMES)
+def test_every_leg_at_a_new_part_count_covers_the_walls_at_fewer_parts(os_name, py, splits):
+    hist = plan.leg_walls(_runs(os_name, py, splits - 1, [22.0, 26.0, 24.0], step_cap=30))
+    cut_once = plan.leg_walls(_runs(os_name, py, splits, [17.0], step_cap=17))  # one wall at `splits` decides nothing
+    for history in (hist, {**hist, **cut_once}):
+        assert plan.worst_wall(os_name, py, splits, history) == 26.0
+        assert plan.step_floor(os_name, py, splits, history) >= 26 + plan.GATE_MIN_MARGIN_MIN
+
+
+@pytest.mark.parametrize("os_name,py", LEG_NAMES)
+def test_walls_at_fewer_parts_yield_to_enough_walls_of_their_own_and_thin_ones_are_ignored(os_name, py):
+    fewer = _runs(os_name, py, 2, [26.0, 26.0, 26.0])
+    own = _runs(os_name, py, 3, [12.0, 13.0, 12.0])
+    assert plan.worst_wall(os_name, py, 3, plan.leg_walls([*fewer, *own])) == 13.0
+    thin = plan.leg_walls(_runs(os_name, py, 2, [34.0, 34.0]))  # under HISTORY_MIN_OBS
+    assert plan.worst_wall(os_name, py, 3, thin) == plan.SLOWEST_SEEN_MIN.get((os_name, py), 0)
+
+
+def test_ubuntu_312_takes_the_sibling_walls_at_fewer_parts():
+    hist = plan.leg_walls(_runs("ubuntu-latest", "3.11", 2, [22.0, 23.0, 23.0]))
+    assert plan.worst_wall("ubuntu-latest", "3.12", 3, hist) == 23.0
+    assert plan.worst_wall("windows-latest", "3.12", 3, hist) == plan.SLOWEST_SEEN_MIN[("windows-latest", "3.12")]
+
+
+def test_every_sharded_pytest_run_in_every_workflow_balances_by_least_duration():
+    # the default (duration_based_chunks) cuts contiguous slices: unknown tests pile into one part (#5133, #10552)
+    seen = []
+    for wf in sorted(WORKFLOWS.glob("*.yml")):
+        text = wf.read_text(encoding="utf-8").replace("\\\n", " ")
+        for line in text.splitlines():
+            if "--splits " in line and not line.lstrip().startswith("#"):
+                seen.append(wf.name)
+                assert "--splitting-algorithm least_duration" in line, (wf.name, line.strip())
+    assert {"full-suite-gate.yml", "smoke-test.yml", "equivalence-e2e.yml", "mainframe-ground-truth.yml"} <= set(seen)
+
+
+@pytest.mark.parametrize("py", WINDOWS_PYTHONS)
+def test_a_windows_leg_measured_slow_at_four_parts_gets_a_fifth(durations, py):
+    """#10961: 4 parts walled 17-31 min under a 32 min ceiling cap; the planner splits further instead of stalling."""
+    hist = plan.leg_walls(_runs("windows-latest", py, 4, [31.0, 28.0, 26.0]))
+    got = _leg(plan.gate_plan(durations, history=hist), "windows-latest", py)
+    assert got["splits"] == 5 and got["step_timeout"] == got["timeout"] - plan.STEP_MARGIN_MIN
+    assert got["timeout"] <= plan.GATE_TIMEOUT_CEILING

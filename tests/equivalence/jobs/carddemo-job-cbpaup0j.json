@@ -1,0 +1,10 @@
+{
+  "kind": "job",
+  "job": "CBPAUP0J",
+  "steps": [
+    {
+      "case": "carddemo-cbpaup0c"
+    }
+  ],
+  "notes": "#10497: CardDemo job CBPAUP0J (app/app-authorization-ims-db2-mq/jcl/CBPAUP0J.jcl), its program step STEP01 (CBPAUP0C, a BMP with its SYSIN parameter card) run as the step case carddemo-cbpaup0c. The step case commits its port. DL/I is the harness stub (register family I), not IMS. Assumption: the JCL wiring is this file, not a read job (register F4)."
+}

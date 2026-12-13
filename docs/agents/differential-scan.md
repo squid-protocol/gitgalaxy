@@ -10,7 +10,7 @@ expected to be verified against `tests/golden_master_audit/` /
 `tests/golden_master_zero_dep_audit/` — snapshots diffed by the `crucible-audit` CI check
 against a ~80-repo corpus plus the PR's target repo. A failing diff means output changed: either
 a bug, or an intentional improvement that needs the baseline re-blessed. **Never hand-edit these
-fixtures.** Regenerate with `python tests/tools/crucible_check.py --update --yes` (default
+fixtures.** Regenerate with `tests/tools/box/golden-lock.sh python tests/tools/crucible_check.py --update --yes` (default
 `--mode both`) — explain *why* the output changed in the PR description, CI flags any PR touching
 these files. This handles BOTH fixtures (full-precision and zero-dependency each need their own
 venv/interpreter) in one command with no manual `PATH`/`pip install -e .` bookkeeping — see the

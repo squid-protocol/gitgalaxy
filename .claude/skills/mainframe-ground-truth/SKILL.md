@@ -68,17 +68,21 @@ Say what moved, and why, in the PR.
 
 ## Blind review and census
 
+The language-independent protocol (roles, the nine steps, the reviewer prompt, the ruling table, what you may claim,
+the traps) is `.claude/skills/llm-language-review/SKILL.md`. This section is the mainframe command reference.
+
 ```sh
 python tests/tools/cross_verify.py census --corpus <c> --out <dir> --stage <dir>/src   # every program, ~150 units a batch
 python tests/tools/cross_verify.py grade  --corpus <c> --dir <dir>/<c>/batch_NN
 #   settle each disagreement against the source; <dir>/.../rulings.json
-python tests/tools/cross_verify.py sign   --corpus <c> --dir <dir>/<c>/batch_NN --by "<reviewer>"
+python tests/tools/cross_verify.py sign   --corpus <c> --dir <dir>/<c>/batch_NN --by "<reviewer>" --model <model id>
 python tests/tools/cross_verify.py coverage --corpus <c>        # must reach 100%
 ```
 
 - **Reviewer.** Give a fresh-context agent **only** `brief.md` plus the staged source path. **Always `--stage`**: a brief pointing inside the gitgalaxy checkout (`$PRIMARY/…`) contradicts its own "don't read gitgalaxy" rule, and the reviewer's reads get denied. One reviewer per batch, run in parallel.
 - **Cross-family reviewer.** Gemini through `agy -p "$(cat brief.md)" --dangerously-skip-permissions …` is stronger evidence, but the auto-mode classifier blocks Claude from launching it. The user has to run it or allow it. Never route around that block.
 - **Rulings.** Rule `key_fixed` (the key was wrong: fix it and its reader, with a test) or `key_correct` (the reviewer was wrong, with the source evidence). `sign` refuses while anything is unruled or a `key_fixed` item still disagrees.
+- **Provenance and grade output (#9240).** `answers.json` needs `"made_by"` (`read` / `grep` / `script`); `grade` and `sign` refuse it without. `grade.md` ends with the disagreement rate of every graded batch and warns when one is far out: check that batch's plan before ruling. In the line-window suites a reviewer row outside its window is listed apart and needs no ruling.
 - **Structural reachability.** Reachability is **structural**: every condition may go either way, with no value analysis. A reviewer's data-flow argument is `key_correct` (the INQACCCU AH999 precedent).
 - **Grader normalisations**, which are not key errors: CICS program names are blank-padded to 8 (`'INQCUST '`); a subscripted table operand (`X(WS-OPTION)`) is the table `X`.
 - **Section census.** `cross_verify_sections.py census --corpus <c> --out <dir> --stage <dir>/src`, one reviewer per batch, then `grade` / `sign` / `coverage`. Before spending reviewers, prove the canonical forms round-trip: a reviewer built from the key's own rows must grade 0 disagreements. Reviewer slips seen so far and how they were handled: a null `verb` on a kind that fixes it (normalised in the grader), a value shifted into the next field and a brief placeholder copied literally (both ruled `key_correct` with the source line). Word the brief's templates with `<angle>` placeholders.
@@ -154,7 +158,7 @@ unseen corpora (with a census) or reviewing a private estate.
 **Port-side blockers are a separate ledger** (#5051). A det-port, transaction-forge, facade, harness or runtime blocker (not an
 engine/forge fact defect) gets a row in `tests/cobol_mainframe/port_blockers.json` in the PR that finds or fixes it: `side`,
 `class`, the burned `estate` (or `estate: null` with `found_by` review / crucible / sibling sweep and `after_round`), `programs`,
-`issue` and/or `fixed_by`, `refused_by_name`. Burned estates only. Then `tests/tools/port_blockers.py report --write`;
+`issue` and/or `fixed_by`, `refused_by_name`. Burned estates only. A row's `issue` / `fixed_by` number must be unique across rows: with none, name the blocker in the PR body (#8233). Then `tests/tools/port_blockers.py report --write`;
 `test_port_blockers.py` fails on an invalid ledger or a stale `docs/language_status/port_blockers.md`.
 
 ## COBOL reader traps that have bitten every reader (the key's, the forge's and the engine's)

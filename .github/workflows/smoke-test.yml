@@ -3,7 +3,7 @@ name: GitGalaxy Smoke Tests
 on:
   pull_request:  # #4825: full-suite is a required check -- it runs on every PR
     types: [opened, synchronize, reopened, ready_for_review]  # #5104: a draft starts only the cheap audits
-    branches: [main]
+    branches: [ "main" ]
   # The merge queue: full-suite re-runs the repo-wide guards (suite_select_plan.MERGE_GUARDS) on the queue's commit,
   # main + the PR, so a PR green on an old main cannot turn main red (13 of 25 red-main issues, Oct 31-Nov 4 2026).
   # Inert until the ruleset turns the queue on.
@@ -11,7 +11,7 @@ on:
     types: [checks_requested]
   # the full suite on main; the OS grid runs in os-smoke-grid.yml (#5130)
   push:
-    branches: [main]
+    branches: [ "main" ]
     paths-ignore: ["docs/**"]
   schedule:
     - cron: "23 4 * * *"  # nightly
@@ -81,8 +81,8 @@ jobs:
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 1
           persist-credentials: false
+          fetch-depth: 1
 
       # #6278 item 5: the newest nightly's coverage map (engine-coverage-map.yml); a miss plans without it (engine edits run full)
       - name: Restore the newest coverage map
@@ -104,9 +104,9 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           # the PR's files from the API (whole or not at all, as for the ReDoS sweep plan, #5882): a short list is full
-          labels=$(gh api "repos/$REPO/issues/$PR/labels" --jq '[.[].name] | join(",")' || echo "shepherd:full")
-          mapfile -t files < <(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' || true)
-          count=$(gh api "repos/$REPO/pulls/$PR" --jq .changed_files || echo 0)
+          labels=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api "repos/$REPO/issues/$PR/labels" --jq '[.[].name] | join(",")' || echo "shepherd:full")
+          mapfile -t files < <(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' || true)
+          count=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api "repos/$REPO/pulls/$PR" --jq .changed_files || echo 0)
           args=(--event pull_request --labels "$labels" --github-output "$GITHUB_OUTPUT" --coverage-map engine-map-cache/engine_test_map.json --files)
           if [ "${#files[@]}" -ge "$count" ]; then args+=("${files[@]}"); fi
           python3 tests/tools/suite_select_plan.py "${args[@]}" > suite-plan.json || { echo "mode=full" >> "$GITHUB_OUTPUT"; echo '{"mode": "full", "reason": "the planner failed"}' > suite-plan.json; }
@@ -154,9 +154,9 @@ jobs:
       - name: Checkout the gate script
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           sparse-checkout: tests/tools/skip_tested_tree.py
           sparse-checkout-cone-mode: false
-          persist-credentials: false
 
       - name: Decide
         id: decide
@@ -217,6 +217,7 @@ jobs:
       - name: Check out the planner
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           sparse-checkout: |
             tests/tools/suite_shard_plan.py
             tests/tools/ci_shard_plan.py
@@ -224,7 +225,6 @@ jobs:
             tests/tools/post_merge_dispatch.py
             .test_durations
           sparse-checkout-cone-mode: false
-          persist-credentials: false
 
       # #7155: this lookup was its own job, a runner start for 4 seconds of work
       - name: Restore the newest measured durations (#4847, #5114)
@@ -271,17 +271,17 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.shard-plan.outputs.matrix) }}
     env:
-      PYTHONUTF8: "1"
+      PYTHONUTF8: "1" # <--- FIX 1: Forces Windows to render emojis without crashing
       GITGALAXY_LICENSE_KEY: "COMMUNITY_FREE_TIER"
       OMP_NUM_THREADS: "1"
     steps:
       - name: Check out repository code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           # #5882: one commit. The sweep plan reads the PR's file list from the API, not a git diff. (The old
           # `event == 'pull_request' && 0 || 1` was always 1, as 0 is falsy: the plan could not diff and ran the sweeps.)
           fetch-depth: 1
-          persist-credentials: false
 
       - name: Set up Python 3.12
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 #
@@ -292,12 +292,12 @@ jobs:
 
       - name: Install dependencies
         run: |
-          python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
-          pip install --require-hashes -r ci/requirements/test.txt
+          tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/test.txt
           # the COBOL translator's parser: without it every det-translator test importorskips and the
           # suite passes without running them (a stale emitter expectation reached main that way)
-          pip install --require-hashes -r ci/requirements/treesitter.txt
-          pip install --no-build-isolation -e .
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/treesitter.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e .
 
       - name: Cache tree-sitter language pack
         id: tree_sitter_language_pack
@@ -337,9 +337,9 @@ jobs:
         if: matrix.group == 1
         run: python -m gitgalaxy.cobol_to_java_controller --help
 
-      - name: Entry point --help - Supply Chain Firewall
+      - name: Entry point --help - Import Policy Gate
         if: matrix.group == 1
-        run: python -m gitgalaxy.tools.supply_chain_security.supply_chain_firewall --help
+        run: python -m gitgalaxy.tools.supply_chain_security.import_policy_gate --help
 
       - name: Entry point --help - API Network Map
         if: matrix.group == 1
@@ -359,10 +359,10 @@ jobs:
           files="$RUNNER_TEMP/pr-files.jsonl"
           : > "$files"
           if [ -n "$PR" ]; then
-            labels=$(gh api "repos/$REPO/issues/$PR/labels" --jq '[.[].name] | join(",")' || true)
+            labels=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api "repos/$REPO/issues/$PR/labels" --jq '[.[].name] | join(",")' || true)
             # #5882: the PR's changed files, whole or not at all (sweep_plan.py checks the count): no git history needed
-            gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | {filename, previous_filename}' > "$files" || : > "$files"
-            count=$(gh api "repos/$REPO/pulls/$PR" --jq .changed_files || true)
+            CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | {filename, previous_filename}' > "$files" || : > "$files"
+            count=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api "repos/$REPO/pulls/$PR" --jq .changed_files || true)
           fi
           python3 tests/tools/sweep_plan.py --event "$GITHUB_EVENT_NAME" --pr-files "$files" --pr-file-count "$count" \
             --labels "$labels" --github-output "$GITHUB_OUTPUT" | tee sweep-plan.json
@@ -467,7 +467,7 @@ jobs:
     timeout-minutes: 20
     continue-on-error: true
     env:
-      PYTHONUTF8: "1"
+      PYTHONUTF8: "1" # <--- FIX 1: Forces Windows to render emojis without crashing
       GITGALAXY_LICENSE_KEY: "COMMUNITY_FREE_TIER"
       OMP_NUM_THREADS: "1"
     steps:
@@ -485,14 +485,16 @@ jobs:
 
       - name: Install dependencies
         run: |
-          python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
-          pip install --require-hashes -r ci/requirements/test.txt
-          pip install --require-hashes -r ci/requirements/treesitter.txt
-          pip install --no-build-isolation -e .
+          tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/test.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/treesitter.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e .
 
-      - name: Fetch the coverage-ledger receipts from the generated branch (#8033)
+      - name: Fetch the evidence receipts from the generated branch (#8033)
         # the published report was built with them; without them the advisory deltas would see every harness-only re-check as stale
-        run: python tests/tools/generated_branch.py fetch tests/equivalence/det_sweep_receipts.json
+        run: >-
+          python tests/tools/generated_branch.py fetch tests/equivalence/det_sweep_receipts.json
+          tests/equivalence/det_mutation_receipts.json tests/equivalence/evidence_receipts.json
 
       - name: Evidence report level deltas (advisory, #4703)
         run: python tests/tools/evidence_report.py --deltas --live >> "$GITHUB_STEP_SUMMARY"

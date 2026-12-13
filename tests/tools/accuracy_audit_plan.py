@@ -90,6 +90,8 @@ ALL_LANGS = "all"
 # The audits that gate a per-language baseline set and so emit `langs`, with the baseline file prefix that names the set.
 SELECTING = {TREE: TREE_BASELINE, HISTORY: TREE_BASELINE, TRI: TRI_BASELINE}
 
+# #8481: the tree-sitter pack is the ground truth of the audits below; a lockfile-only bump moves their baselines.
+_TS_PACK = ("ci/requirements/treesitter.*", "ci/requirements/solver.*")  # solver.* pins the pack too
 _COMMON = (
     "tests/crucible_pins.toml",
     T + "crucible_pins.py",
@@ -104,6 +106,8 @@ EVERYTHING = {
         "gitgalaxy/core/detector.py",
         "gitgalaxy/core/prism.py",
         T + "call_graph_accuracy.py",
+        T + "graph_ledger.py",  # #10127: the family gate call_graph_accuracy imports
+        T + "tree_sitter_accuracy_audit.py",  # #10127: its reference side
         BASELINE,
         ".github/workflows/call-graph-accuracy-audit.yml",
     ),
@@ -117,6 +121,7 @@ EVERYTHING = {
     ),
     TREE: (
         *_COMMON,
+        *_TS_PACK,
         "gitgalaxy/core/detector.py",
         "gitgalaxy/core/prism.py",
         T + "tree_sitter_accuracy_audit.py",
@@ -124,6 +129,7 @@ EVERYTHING = {
     ),
     HISTORY: (
         *_COMMON,
+        *_TS_PACK,
         "gitgalaxy/core/detector.py",
         "gitgalaxy/core/prism.py",
         T + "tree_sitter_accuracy_audit.py",
@@ -131,6 +137,7 @@ EVERYTHING = {
     ),
     TRI: (
         *_COMMON,
+        *_TS_PACK,
         "gitgalaxy/core/detector.py",
         "gitgalaxy/core/prism.py",
         T + "tri_comparison_chart.py",
@@ -161,6 +168,9 @@ EVERYTHING = {
         T + "graph_ledger.py",
         T + "tri_comparison_ledger.py",
         T + "graph_coverage_chart.py",
+        T + "family_validity_chart.py",  # #8863: the keyword-family grid shares this history job
+        "tests/family_validity_baseline.json",
+        "gitgalaxy/standards/signal_contracts.py",
         BASELINE,
         "tests/import_graph_accuracy_baseline.json",
         "tests/import_graph_corpus.json",

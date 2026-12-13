@@ -1,0 +1,1277 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "cruc-pc-return-immediate-b",
+ "survivors": [
+  {
+   "id": "4a27563237",
+   "op": "LIT",
+   "line": 35,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "1297632937",
+   "op": "LIT",
+   "line": 40,
+   "before": "\"ICAgICAgICAgICBDPTAw\"));",
+   "after": "\"XCAgICAgICAgICBDPTAw\"));",
+   "verdict": "equivalent",
+   "reason": "image byte 0 of s_WS_BLOG is BLOG-TAG(1): both arms of the IF MOVE 'B1 ' or 'B2 ' over all 3 tag bytes before LOG-B, the only reader (WRITEQ TS FROM(WS-BLOG)); initialState() restores the image on every entry, so the first byte never reaches the queue. Ten new inputs left it alive.",
+   "tried": [
+    "s-space",
+    "s1-hex-9",
+    "s1-pf12",
+    "s1-text-high",
+    "s1-text-low",
+    "s1-wq-lengerr",
+    "s1-wq-nospace",
+    "s2-hex-8-ff",
+    "s2-pa2",
+    "s2-wq-qiderr"
+   ]
+  },
+  {
+   "id": "d483af39a3",
+   "op": "LIT",
+   "line": 43,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is a public constant that no statement of the port and no runtime class reads: the codepage the program runs with is CS, taken from CobolRecords, and the TRUNC / NUMPROC settings are set by the swap calls.",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "bfea8a8c80",
+   "op": "LIT",
+   "line": 44,
+   "before": "\"AAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+   "after": "\"XAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_DFHEIBLK follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "6c5d4adb21",
+   "op": "LIT",
+   "line": 48,
+   "before": "\"ICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"));",
+   "after": "\"XCAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"));",
+   "verdict": "equivalent",
+   "reason": "Changes byte 0 of the DFHCOMMAREA initial image, CA-STAGE before the caller's area is loaded. With EIBCALEN of 1 or more the caller's byte overwrites it; with EIBCALEN 0 IBM leaves the reference undefined, and neither the old nor the new byte equals '1'.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "4affd7835a",
+   "op": "LIT",
+   "line": 52,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "equivalent",
+   "reason": "Changes the initial image of GG_RETURN_CODE. PCIMMB names no RETURN-CODE, and the storage is decoded only by runProgram, which has no CICS task and stops at the WRITEQ TS before reaching it.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "8eb1c91eca",
+   "op": "CON",
+   "line": 52,
+   "before": "private final Field f2_WS_BLOG = Field.group(s_WS_BLOG, 0, 15);",
+   "after": "private final Field f2_WS_BLOG = Field.group(s_WS_BLOG, 0, 16);",
+   "verdict": "equivalent",
+   "reason": "f2_WS_BLOG is read only by DetCics.padded(f2_WS_BLOG, 15, ...), which copies min(15, f.length()) bytes: length 16 copies the same 15. Ten new inputs left it alive.",
+   "tried": [
+    "s-space",
+    "s1-hex-9",
+    "s1-pf12",
+    "s1-text-high",
+    "s1-text-low",
+    "s1-wq-lengerr",
+    "s1-wq-nospace",
+    "s2-hex-8-ff",
+    "s2-pa2",
+    "s2-wq-qiderr"
+   ]
+  },
+  {
+   "id": "f59bad5e37",
+   "op": "CON",
+   "line": 54,
+   "before": "private final Field f4_BLOG_TEXT = Field.alphanumeric(s_WS_BLOG, 3, 7, false);",
+   "after": "private final Field f4_BLOG_TEXT = Field.alphanumeric(s_WS_BLOG, 3, 8, false);",
+   "verdict": "equivalent",
+   "reason": "BLOG-TEXT widened from 7 to 8 bytes: its only writer is MOVE CA-TEXT (7 bytes) TO BLOG-TEXT, which space-pads the 8th byte, byte 10 of WS-BLOG, and that byte is FILLER VALUE ' ' which nothing else writes: the same space. Ten new inputs (binary and blank text) left it alive.",
+   "tried": [
+    "s-space",
+    "s1-hex-9",
+    "s1-pf12",
+    "s1-text-high",
+    "s1-text-low",
+    "s1-wq-lengerr",
+    "s1-wq-nospace",
+    "s2-hex-8-ff",
+    "s2-pa2",
+    "s2-wq-qiderr"
+   ]
+  },
+  {
+   "id": "3f16568ab4",
+   "op": "CON",
+   "line": 56,
+   "before": "private final Field f7_DFHCOMMAREA = Field.group(s_DFHCOMMAREA, 0, 8);",
+   "after": "private final Field f7_DFHCOMMAREA = Field.group(s_DFHCOMMAREA, 0, 9);",
+   "verdict": "equivalent",
+   "reason": "f7_DFHCOMMAREA length 8 -> 9: the field is used only through storage() and offset() (out_PcimmaWsCa, Cobol.commarea(f7, 8) which takes its size from the argument), so its declared length is never read. Ten new inputs left it alive.",
+   "tried": [
+    "s-space",
+    "s1-hex-9",
+    "s1-pf12",
+    "s1-text-high",
+    "s1-text-low",
+    "s1-wq-lengerr",
+    "s1-wq-nospace",
+    "s2-hex-8-ff",
+    "s2-pa2",
+    "s2-wq-qiderr"
+   ]
+  },
+  {
+   "id": "17fac3ebb0",
+   "op": "CON",
+   "line": 59,
+   "before": "private final Field f11_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
+   "after": "private final Field f11_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 1, true);",
+   "verdict": "equivalent",
+   "reason": "f11_EIBTIME is only stored into: bytes 0..3 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "598a65050c",
+   "op": "CON",
+   "line": 59,
+   "before": "private final Field f11_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
+   "after": "private final Field f11_EIBTIME = Field.packed(s_DFHEIBLK, 0, 8, 0, true);",
+   "verdict": "equivalent",
+   "reason": "f11_EIBTIME is only stored into: bytes 0..4 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "5f31aa0709",
+   "op": "CON",
+   "line": 59,
+   "before": "private final Field f11_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
+   "after": "private final Field f11_EIBTIME = Field.packed(s_DFHEIBLK, 1, 7, 0, true);",
+   "verdict": "equivalent",
+   "reason": "f11_EIBTIME is only stored into: bytes 1..4 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "32210631e0",
+   "op": "CON",
+   "line": 60,
+   "before": "private final Field f12_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+   "after": "private final Field f12_EIBDATE = Field.packed(s_DFHEIBLK, 4, 8, 0, true);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBDATE or bytes 4-11 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e41ccfcdda",
+   "op": "CON",
+   "line": 60,
+   "before": "private final Field f12_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+   "after": "private final Field f12_EIBDATE = Field.packed(s_DFHEIBLK, 5, 7, 0, true);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBDATE or bytes 4-11 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "ee1930fbce",
+   "op": "CON",
+   "line": 60,
+   "before": "private final Field f12_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+   "after": "private final Field f12_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 1, true);",
+   "verdict": "equivalent",
+   "reason": "f12_EIBDATE is only stored into: bytes 4..7 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "1caa208a00",
+   "op": "CON",
+   "line": 61,
+   "before": "private final Field f13_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
+   "after": "private final Field f13_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 9, 4, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTRNID or bytes 8-12 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d9dfd56ed2",
+   "op": "CON",
+   "line": 61,
+   "before": "private final Field f13_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
+   "after": "private final Field f13_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 5, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTRNID or bytes 8-12 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "21003e2593",
+   "op": "CON",
+   "line": 62,
+   "before": "private final Field f14_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+   "after": "private final Field f14_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 8, 0, true);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTASKN or bytes 12-19 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "2fa3329888",
+   "op": "CON",
+   "line": 62,
+   "before": "private final Field f14_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+   "after": "private final Field f14_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTASKN or bytes 12-19 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "ebccab808c",
+   "op": "CON",
+   "line": 62,
+   "before": "private final Field f14_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+   "after": "private final Field f14_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 1, true);",
+   "verdict": "equivalent",
+   "reason": "f14_EIBTASKN is only stored into: bytes 12..15 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "34feba0854",
+   "op": "CON",
+   "line": 63,
+   "before": "private final Field f15_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
+   "after": "private final Field f15_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 5, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTRMID or bytes 16-20 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "8e1f292e84",
+   "op": "CON",
+   "line": 63,
+   "before": "private final Field f15_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
+   "after": "private final Field f15_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 17, 4, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTRMID or bytes 16-20 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "50617e4dfa",
+   "op": "CON",
+   "line": 64,
+   "before": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN widened from 4 to 5 bytes is stored and read back through the same field, so the value round-trips; no other EIB field the program reads is in the extra byte (EIBAID is read from task.aid()). Areas of 9, 99, 100 bytes ran with equal output.",
+   "tried": [
+    "stage-1-hex-100",
+    "stage-1-hex-9",
+    "stage-2-hex-99"
+   ]
+  },
+  {
+   "id": "5186422fac",
+   "op": "CON",
+   "line": 64,
+   "before": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN scale 0 to 1 is stored (calen scaled by 10) and read back through the same field, so WS-CALEN receives the same integer for every EIBCALEN; areas of 9, 99, 100 bytes ran with equal output.",
+   "tried": [
+    "stage-1-hex-100",
+    "stage-1-hex-9",
+    "stage-2-hex-99"
+   ]
+  },
+  {
+   "id": "a62866fb5a",
+   "op": "CON",
+   "line": 64,
+   "before": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f18_EIBCALEN = Field.binary(s_DFHEIBLK, 25, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is stored and read back through the same field f18_EIBCALEN, so a one-byte shift of its offset round-trips; the program reads no other EIB field (EIBAID is read from task.aid(), EIBTRNID/EIBTRMID/EIBDATE/EIBTIME are only written). Areas of 1 to 120 bytes ran with equal output.",
+   "tried": [
+    "stage-1-hex-100",
+    "stage-1-hex-9",
+    "stage-2-hex-99"
+   ]
+  },
+  {
+   "id": "0e2bd696f6",
+   "op": "CON",
+   "line": 65,
+   "before": "private final Field f39_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
+   "after": "private final Field f39_EIBRESP = Field.binary(s_DFHEIBLK, 77, 8, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "f39_EIBRESP is only stored into: bytes 77..80 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "1d16a81a63",
+   "op": "CON",
+   "line": 65,
+   "before": "private final Field f39_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
+   "after": "private final Field f39_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f39_EIBRESP is only stored into: bytes 76..79 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "ce04a19f09",
+   "op": "CON",
+   "line": 65,
+   "before": "private final Field f39_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
+   "after": "private final Field f39_EIBRESP = Field.binary(s_DFHEIBLK, 76, 9, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "f39_EIBRESP is only stored into: bytes 76..79 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "013ed73619",
+   "op": "CON",
+   "line": 66,
+   "before": "private final Field f40_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
+   "after": "private final Field f40_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f40_EIBRESP2 is only stored into: bytes 80..83 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "951a744d7c",
+   "op": "CON",
+   "line": 66,
+   "before": "private final Field f40_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
+   "after": "private final Field f40_EIBRESP2 = Field.binary(s_DFHEIBLK, 81, 8, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "f40_EIBRESP2 is only stored into: bytes 81..84 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "b9823f3a2c",
+   "op": "CON",
+   "line": 66,
+   "before": "private final Field f40_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
+   "after": "private final Field f40_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 9, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "f40_EIBRESP2 is only stored into: bytes 80..83 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7ce0cc26d0",
+   "op": "CON",
+   "line": 67,
+   "before": "private final Field f42_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f42_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f42_GG_RETURN_CODE is only read, from s_GG_RETURN_CODE, which nothing writes after its all-zero image: any window inside it reads 0 (zero-image-read)",
+   "tried": [
+    "zero-image-read"
+   ]
+  },
+  {
+   "id": "bd61bfa3a4",
+   "op": "CON",
+   "line": 73,
+   "before": "private final Field f42_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f42_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "Moves the offset of the GG_RETURN_CODE field. No paragraph of PCIMMB reads or writes that field; its one reader is runProgram, which cannot complete a CICS program.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "ede702efe0",
+   "op": "CON",
+   "line": 73,
+   "before": "private final Field f42_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f42_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "Changes the digit count of the GG_RETURN_CODE field. The field is constructed without reading storage and is used by no statement of the transaction, so its width never takes part in a move or a compare.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "59e00c95ed",
+   "op": "LIT",
+   "line": 84,
+   "before": "java.util.Map.entry(\"LOG-B\", 1),",
+   "after": "java.util.Map.entry(\"XOG-B\", 1),",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS name map is read only by DetCics.paragraph(), which resolveCondition calls with the label of an active abend exit (task.abendOnCondition); PCIMMB has no HANDLE ABEND / HANDLE CONDITION, so no label reaches it; four screening inputs (PF3, CLEAR, PF12 stage 9, PA1 blank text) plus the case's scenarios killed nothing",
+   "tried": [
+    "scr-clear-s2",
+    "scr-pa1-s1-blank",
+    "scr-pf12-s9",
+    "scr-pf3-s1"
+   ]
+  },
+  {
+   "id": "e3afbb1268",
+   "op": "CON",
+   "line": 84,
+   "before": "java.util.Map.entry(\"LOG-B\", 1),",
+   "after": "java.util.Map.entry(\"LOG-B\", 2),",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS name map is read only by DetCics.paragraph(), which resolveCondition calls with the label of an active abend exit (task.abendOnCondition); PCIMMB has no HANDLE ABEND / HANDLE CONDITION, so no label reaches it; four screening inputs (PF3, CLEAR, PF12 stage 9, PA1 blank text) plus the case's scenarios killed nothing",
+   "tried": [
+    "scr-clear-s2",
+    "scr-pa1-s1-blank",
+    "scr-pf12-s9",
+    "scr-pf3-s1"
+   ]
+  },
+  {
+   "id": "1345f710ec",
+   "op": "LIT",
+   "line": 85,
+   "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
+   "after": "java.util.Map.entry(\"XAIN-PARA\", 0)",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS name map is read only by DetCics.paragraph(), which resolveCondition calls with the label of an active abend exit (task.abendOnCondition); PCIMMB has no HANDLE ABEND / HANDLE CONDITION, so no label reaches it; four screening inputs (PF3, CLEAR, PF12 stage 9, PA1 blank text) plus the case's scenarios killed nothing",
+   "tried": [
+    "scr-clear-s2",
+    "scr-pa1-s1-blank",
+    "scr-pf12-s9",
+    "scr-pf3-s1"
+   ]
+  },
+  {
+   "id": "3ef028eb2f",
+   "op": "CON",
+   "line": 85,
+   "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
+   "after": "java.util.Map.entry(\"MAIN-PARA\", 1)",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS name map is read only by DetCics.paragraph(), which resolveCondition calls with the label of an active abend exit (task.abendOnCondition); PCIMMB has no HANDLE ABEND / HANDLE CONDITION, so no label reaches it; four screening inputs (PF3, CLEAR, PF12 stage 9, PA1 blank text) plus the case's scenarios killed nothing",
+   "tried": [
+    "scr-clear-s2",
+    "scr-pa1-s1-blank",
+    "scr-pf12-s9",
+    "scr-pf3-s1"
+   ]
+  },
+  {
+   "id": "4ebcb30075",
+   "op": "AOR",
+   "line": 101,
+   "before": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base + 0, 1, false), CS);",
+   "after": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base - 0, 1, false), CS);",
+   "verdict": "equivalent",
+   "reason": "base + 0 -> base - 0 in in_PcimmaWsCa: the two expressions are equal for every int. Ten new inputs left it alive.",
+   "tried": [
+    "s-space",
+    "s1-hex-9",
+    "s1-pf12",
+    "s1-text-high",
+    "s1-text-low",
+    "s1-wq-lengerr",
+    "s1-wq-nospace",
+    "s2-hex-8-ff",
+    "s2-pa2",
+    "s2-wq-qiderr"
+   ]
+  },
+  {
+   "id": "ba12c31634",
+   "op": "DEL",
+   "line": 105,
+   "before": "return;",
+   "after": "/* return; */",
+   "verdict": "unreachable",
+   "reason": "CommareaBinding.typed calls the in_ function only when the task's COMMAREA is an instance of PcimmaWsCa, which a null never is, so in_PcimmaWsCa is not handed a null DTO.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "dce76cced5",
+   "op": "AOR",
+   "line": 106,
+   "before": "d.setCaStage(Cobol.text(Field.alphanumeric(s, base + 0, 1, false), CS));",
+   "after": "d.setCaStage(Cobol.text(Field.alphanumeric(s, base - 0, 1, false), CS));",
+   "verdict": "equivalent",
+   "reason": "base + 0 -> base - 0 in fill_PcimmaWsCa: the two expressions are equal for every int. Ten new inputs left it alive.",
+   "tried": [
+    "s-space",
+    "s1-hex-9",
+    "s1-pf12",
+    "s1-text-high",
+    "s1-text-low",
+    "s1-wq-lengerr",
+    "s1-wq-nospace",
+    "s2-hex-8-ff",
+    "s2-pa2",
+    "s2-wq-qiderr"
+   ]
+  },
+  {
+   "id": "a229f47b42",
+   "op": "CON",
+   "line": 107,
+   "before": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base + 0, 1, false), CS);",
+   "after": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base + 0, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "Widens the CA-STAGE move to 2 bytes, so it pads byte 1 as well. The next line moves CA-TEXT over bytes 1 to 7, replacing that pad before anything reads it.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "0aa0212c1d",
+   "op": "CON",
+   "line": 108,
+   "before": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 7, false), CS);",
+   "after": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "Widens the CA-TEXT move to 8 bytes, writing one pad at byte 8. DFHCOMMAREA is bytes 0 to 7 and RETURN passes LENGTH(8), so no statement or command reads byte 8.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "eaba59bbc6",
+   "op": "DEL",
+   "line": 130,
+   "before": "System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length); */",
+   "verdict": "equivalent",
+   "reason": "Without the image copy DFHCOMMAREA starts as zeros or the last task's bytes. A typed entry overwrites all 8 bytes, a longer byte area does too, and with a shorter one a reference past EIBCALEN stops the task (X23); with EIBCALEN 0 IBM leaves the area undefined.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "0887ce4856",
+   "op": "DEL",
+   "line": 131,
+   "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */",
+   "verdict": "equivalent",
+   "reason": "Without the EIBLK image copy the EIB starts as zeros or the last task's bytes. The only EIB item PCIMMB reads is EIBCALEN, which runTask stores from the binding before MAIN-PARA moves it to WS-CALEN.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "4a87a2c3bd",
+   "op": "DEL",
+   "line": 141,
+   "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
+   "verdict": "equivalent",
+   "reason": "s_GG_RETURN_CODE is all X'00' and its items are only read: restoring it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "81b2ef8415",
+   "op": "DEL",
+   "line": 153,
+   "before": "Cobol.move(task.transid(), f13_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f13_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "deletes the store of EIBTRNID: PCIMMB.cbl (lines 22-42) names only EIBCALEN among the EIB fields and RETURN TRANSID takes the literal PC52, so no statement of the program reads EIBTRNID; the field is not an output the proof compares",
+   "tried": [
+    "clear-s1",
+    "hex-100",
+    "hex-300",
+    "hex-7-s1",
+    "hex-99-s2",
+    "pf1-hex9",
+    "short-calen-3",
+    "stage-1-clear",
+    "stage-1-hex-short",
+    "stage-3"
+   ]
+  },
+  {
+   "id": "84117e8169",
+   "op": "DEL",
+   "line": 155,
+   "before": "Cobol.store(f14_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f14_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "deletes the store of EIBTASKN: PCIMMB.cbl (lines 22-42) names only EIBCALEN among the EIB fields, so no statement of the program reads EIBTASKN; the field is not an output the proof compares",
+   "tried": [
+    "clear-s1",
+    "hex-100",
+    "hex-300",
+    "hex-7-s1",
+    "hex-99-s2",
+    "pf1-hex9",
+    "short-calen-3",
+    "stage-1-clear",
+    "stage-1-hex-short",
+    "stage-3"
+   ]
+  },
+  {
+   "id": "965669c342",
+   "op": "DEL",
+   "line": 155,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "runTask assigns caBack from the COMMAREA binding before the program body runs, and nothing between the deleted line and that assignment can call it or abend.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "0eb9f4d4df",
+   "op": "DEL",
+   "line": 156,
+   "before": "handlers.clear();",
+   "after": "/* handlers.clear(); */",
+   "verdict": "equivalent",
+   "reason": "PCIMMB issues no HANDLE or IGNORE command, so nothing ever puts an entry in the handler map and clearing it changes nothing.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "4c0ec20b28",
+   "op": "ROR",
+   "line": 165,
+   "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
+   "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
+   "verdict": "unreachable",
+   "reason": "The flipped test differs only for a null AID, which switches on null. A null AID is built only for a task entered by a distributed LINK (CSMI); PCIMMB has no handleLink, its handleTransaction passes ENTER and a started task carries DFHNULL.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "no-terminal-stage-1",
+    "no-terminal-stage-2",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "f86d1f8c4b",
+   "op": "DEL",
+   "line": 166,
+   "before": "heldKey.clear();",
+   "after": "/* heldKey.clear(); */",
+   "verdict": "equivalent",
+   "reason": "heldKey is a map nothing puts into: clear() and get() see it empty (never-populated)",
+   "tried": [
+    "never-populated"
+   ]
+  },
+  {
+   "id": "56fb6cf837",
+   "op": "AOR",
+   "line": 172,
+   "before": "Cobol.store(f12_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f12_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f12_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "5a098f263a",
+   "op": "CON",
+   "line": 172,
+   "before": "Cobol.store(f12_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f12_EIBDATE, BigDecimal.valueOf((now.getYear() - 1901) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f12_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7432ea5749",
+   "op": "DEL",
+   "line": 172,
+   "before": "Cobol.store(f12_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "/* Cobol.store(f12_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f12_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "90e62ae79c",
+   "op": "AOR",
+   "line": 172,
+   "before": "Cobol.store(f12_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f12_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f12_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "de72cea77d",
+   "op": "AOR",
+   "line": 172,
+   "before": "Cobol.store(f12_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f12_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f12_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "352b667717",
+   "op": "AOR",
+   "line": 173,
+   "before": "Cobol.store(f11_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f11_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f11_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "55be0736ab",
+   "op": "AOR",
+   "line": 173,
+   "before": "Cobol.store(f11_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f11_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f11_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "58f0b4b306",
+   "op": "AOR",
+   "line": 173,
+   "before": "Cobol.store(f11_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f11_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f11_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "69b751fbe8",
+   "op": "AOR",
+   "line": 173,
+   "before": "Cobol.store(f11_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f11_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f11_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "706765203e",
+   "op": "DEL",
+   "line": 173,
+   "before": "Cobol.store(f11_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "/* Cobol.store(f11_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f11_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "6fd160cdd3",
+   "op": "CON",
+   "line": 175,
+   "before": "perform(0, 1);",
+   "after": "perform(0, 2);",
+   "verdict": "equivalent",
+   "reason": "Raises the range end of the outer PERFORM of MAIN-PARA. Both arms of MAIN-PARA end in EXEC CICS RETURN, which throws Goback, so the range end is never compared after MAIN-PARA; the inner PERFORM of LOG-B returns on its own end.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "48e795efa1",
+   "op": "DEL",
+   "line": 185,
+   "before": "Cobol.swapTruncBinary(truncBefore);",
+   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
+   "verdict": "equivalent",
+   "reason": "Skips restoring the thread's binary truncation setting after the task. Every ported CICS program sets its own setting on entry, and PCIMMB's commands and records are complete before this line.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "18cf015a50",
+   "op": "DEL",
+   "line": 186,
+   "before": "Cobol.swapNumprocPfd(pfdBefore);",
+   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
+   "verdict": "equivalent",
+   "reason": "Skips restoring the thread's NUMPROC(PFD) setting after the task. PCIMMB has finished its last numeric move by then, and the next program on the thread sets its own value on entry.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "b4e83c4709",
+   "op": "DEL",
+   "line": 208,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "unreachable",
+   "reason": "the deleted caBack.run() sits behind the end-of-program guard !task.ended(): both branches of MAIN-PARA end in EXEC CICS RETURN with no RESP, which ends the task, so the guard is false on every path; five inputs did not enter it",
+   "tried": [
+    "s0-text",
+    "s2-hex-long-20",
+    "s2-hex-long-wq-invreq",
+    "s2-hex-short-3",
+    "s2-wq-nospace"
+   ]
+  },
+  {
+   "id": "3d570d80ee",
+   "op": "CON",
+   "line": 214,
+   "before": "protected int paragraphCount() { return 2; }",
+   "after": "protected int paragraphCount() { return 3; }",
+   "verdict": "equivalent",
+   "reason": "Raises the paragraph count to 3. Control flow is sequential with every PERFORM ending on its own paragraph, so no next-paragraph number is ever compared against the count at the end of the program.",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "376d6c3b72",
+   "op": "CON",
+   "line": 249,
+   "before": "perform(1, 1);",
+   "after": "perform(1, 2);",
+   "verdict": "equivalent",
+   "reason": "In the ELSE arm, PERFORM LOG-B to paragraph 2 makes LOG-B's end raise a PerformExit of the outer range, which skips the arm's RETURN. runTask then writes the COMMAREA back and returns with no TRANSID, the same two calls the skipped arm makes.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "f33939e405",
+   "op": "DEL",
+   "line": 252,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "Removes the RETURN of the ELSE arm, leaving the Goback. The task has then not ended, so runTask issues returnTransid(null, null), the identical command, after a write-back that copies the same bytes again.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "34e0cb507b",
+   "op": "CON",
+   "line": 255,
+   "before": "return 1;",
+   "after": "return 2;",
+   "verdict": "unreachable",
+   "reason": "The statement follows an IF whose two arms both end by throwing Goback, so control never reaches MAIN-PARA's closing return.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "d179a89a0b",
+   "op": "LIT",
+   "line": 261,
+   "before": "CicsTask.TsResult ts1 = task.writeqTs(\"PCLOG\".strip(), DetCics.toRegion(DetCics.padded(f2_WS_BLOG, 15, \"WRITEQ TS\", CS), CS, REGION));",
+   "after": "CicsTask.TsResult ts1 = task.writeqTs(\"PCLOG\".strip(), DetCics.toRegion(DetCics.padded(f2_WS_BLOG, 15, \"XRITEQ TS\", CS), CS, REGION));",
+   "verdict": "equivalent",
+   "reason": "The changed literal is only the command name that DetCics.padded puts in its error when LENGTH exceeds the record. LENGTH(15) equals the 15 bytes of WS-BLOG, so that error is never raised.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "d4e05b20f6",
+   "op": "DEL",
+   "line": 262,
+   "before": "Cobol.store(f39_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts1.resp())), false, CS);",
+   "after": "/* Cobol.store(f39_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts1.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "Drops the store of the WRITEQ TS response into EIBRESP. PCIMMB never names EIBRESP, and the failed-command test on the next lines uses the result object, not the EIB.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "c36afbd9c8",
+   "op": "NEG",
+   "line": 266,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "condition() returns only when the condition is handled, ignored or ignored by default. PCIMMB has no HANDLE or IGNORE and a failed WRITEQ TS condition abends, so the call throws and the negated test after it is not reached.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "e91ea395e6",
+   "op": "ROR",
+   "line": 266,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "The test of the label returned by condition() runs only if that call returns. With an empty handler map every WRITEQ TS failure takes the default abend, which throws first.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "3d66997004",
+   "op": "CON",
+   "line": 268,
+   "before": "return 2;",
+   "after": "return 3;",
+   "verdict": "equivalent",
+   "reason": "Changes LOG-B's next-paragraph number from 2 to 3. LOG-B is only run as the end of a PERFORM range, and perform() returns there on the paragraph's index without using the number.",
+   "tried": [
+    "dto-stage-1",
+    "dto-stage-x",
+    "pf3-hex-high",
+    "plain-stage-1",
+    "plain-stage-2",
+    "plain-stage-x-fault",
+    "plain-wq-fault",
+    "short-1-then-blank-text"
+   ]
+  },
+  {
+   "id": "75f42b2969",
+   "op": "LIT",
+   "line": 307,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "equivalent",
+   "reason": "run()'s default arm is entered by no index: every paragraph and PERFORM target is one of its case labels (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "73ad11d2e0",
+   "op": "CON",
+   "line": 314,
+   "before": "f1_WS_CALEN = Cobol.zoned(Cobol.num(f18_EIBCALEN, CS), 2, 0, false, false, CS);",
+   "after": "f1_WS_CALEN = Cobol.zoned(Cobol.num(f18_EIBCALEN, CS), 3, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-CALEN PIC 99 vs 999 differ only in the hundreds digit, and WS-CALEN is read only by MOVE WS-CALEN TO BLOG-CALEN (PIC 99), which keeps the two low digits: identical for every EIBCALEN. A 100-byte (stage 1) and 99-byte (stage 2) area ran with equal output.",
+   "tried": [
+    "stage-1-hex-100",
+    "stage-1-hex-9",
+    "stage-2-hex-99"
+   ]
+  },
+  {
+   "id": "561956eda2",
+   "op": "DEL",
+   "line": 337,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "the deleted caBack.run() is the one before the stage-2 plain RETURN; MAIN-PARA stores nothing into DFHCOMMAREA on that path (MOVE '2' TO CA-STAGE is stage 1 only), so caBack copies back the bytes the area already holds, long or short; five inputs did not separate it",
+   "tried": [
+    "s0-text",
+    "s2-hex-long-20",
+    "s2-hex-long-wq-invreq",
+    "s2-hex-short-3",
+    "s2-wq-nospace"
+   ]
+  },
+  {
+   "id": "785c6aec0b",
+   "op": "CON",
+   "line": 346,
+   "before": "task.returnTransid(\"PC52\".strip(), out_PcimmaWsCa(f7_DFHCOMMAREA.storage(), f7_DFHCOMMAREA.offset()), 8, Cobol.commarea(f7_DFHCOMMAREA, 8).bytes);",
+   "after": "task.returnTransid(\"PC52\".strip(), out_PcimmaWsCa(f7_DFHCOMMAREA.storage(), f7_DFHCOMMAREA.offset()), 8, Cobol.commarea(f7_DFHCOMMAREA, 9).bytes);",
+   "verdict": "equivalent",
+   "reason": "RETURN LENGTH(8) cuts the area to 8 bytes, so commarea size 8 vs 9 (both >= 8) carries the same bytes (return-area-cut)",
+   "tried": [
+    "return-area-cut"
+   ]
+  },
+  {
+   "id": "4fd8d8b205",
+   "op": "DEL",
+   "line": 349,
+   "before": "Cobol.store(f40_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f40_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "PCIMMB never names EIBRESP2 or a RESP option, so the stored 0 is read by nothing; the log WRITEQ with NOSPACE and IOERR faults did not separate it",
+   "tried": [
+    "s2-long-hex-40",
+    "s2-wq-ioerr-short",
+    "s2-wq-nospace",
+    "s3-text"
+   ]
+  },
+  {
+   "id": "32cd21f44d",
+   "op": "ROR",
+   "line": 352,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "c8d9668af0",
+   "op": "CON",
+   "line": 352,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to >= 1) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "6658433a9e",
+   "op": "CON",
+   "line": 366,
+   "before": "Cobol.store(f40_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f40_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f40_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  }
+ ]
+}

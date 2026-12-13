@@ -13,7 +13,9 @@ anything is installed, as ground_truth_plan.py does):
                                tests/import_graph_corpus.json) + span anchoring (it covers every language)
   a gate's tool or baseline    that gate; a shared adapter moves every gate on it (scip_callgraph: java, rust,
                                csharp, kotlin; scip_lang: csharp, kotlin; clang_callgraph: c, cpp; ts_callgraph.js:
-                               typescript, javascript; go_callgraph/: go). php's call gate is local-only (no CI lane).
+                               typescript, javascript; go_callgraph/: go; maven_exe: scip_callgraph's gates;
+                               launcher_exe: every call gate; graph_ledger, the shared family gate: import-graph and
+                               every call gate). php's call gate is local-only (no CI lane).
   shared core, the workflow, the planner, the pins, the corpus list, any other language_standards file   all gates
   anything else                none (the required check reports success)
 
@@ -53,6 +55,11 @@ EVERYTHING = (
     "gitgalaxy/core/prism.py",
     "gitgalaxy/core/network_risk_sensor.py",
     "gitgalaxy/core/call_resolver.py",
+    # #8962: the file selection. #8933 (Aperture stops pruning docs/) added files to two pinned corpora and moved
+    # two baselines; the audit never ran on it, so every later PR that triggered it went red.
+    "gitgalaxy/core/aperture.py",
+    "gitgalaxy/core/guidestar_lens.py",
+    "gitgalaxy/standards/gitgalaxy_config.py",
     ".github/workflows/graph-accuracy-audit.yml",
     "tests/crucible_pins.toml",
     T + "crucible_pins.py",
@@ -67,6 +74,10 @@ OWNERS: dict[str, tuple[str, ...]] = {
     "tests/import_graph_accuracy_baseline.json": (IMPORT,),
     T + "call_graph_resolution.py": CALL,
     T + "callgraph_refs.py": CALL,
+    # Imported by the gate tools themselves, so a change can move a --ci result (#10127).
+    T + "graph_ledger.py": (IMPORT, *CALL),  # family_regressions / family_baseline of both graph gates
+    T + "launcher_exe.py": CALL,  # callgraph_refs imports it at module top
+    T + "maven_exe.py": ("call-java", "call-rust", "call-csharp", "call-kotlin"),  # scip_callgraph's gates
     T + "ts_callgraph.js": ("call-typescript", "call-javascript"),
     T + "scip_callgraph.py": ("call-java", "call-rust", "call-csharp", "call-kotlin"),
     T + "scip_lang.py": ("call-csharp", "call-kotlin"),

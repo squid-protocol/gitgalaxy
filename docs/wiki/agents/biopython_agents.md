@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `Bio/PDB/vectors.py` (Extreme Volatility Hotspot - 54.09% Churn, 99.4% Tech Debt)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH PARSER CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH PARSER CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:** 1. **Exploit Generation Surface:** Files such as `Bio/Affy/CelFile.py`, `Bio/AlignIO/EmbossIO.py`, and `Bio/Align/bigbed.py` possess a 100% Exposure score for Exploit Generation Surface. Because Biopython is tasked with parsing untrusted, external biological data formats (which are notoriously complex and poorly specified), you MUST ensure strict input sanitization, buffer boundary checking (especially in C extensions), and safe XML/Regex parsing to prevent arbitrary code execution or denial-of-service via malformed files.
 2. **Hardcoded Payload Artifacts:** `Tests/test_Entrez_online.py` and `Tests/test_Entrez.py` contain hardcoded payloads. DO NOT flag these as leaked secrets or attempt to remove them; they are likely dummy NCBI Entrez API keys or test email addresses required for the CI pipeline.

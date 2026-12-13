@@ -1,0 +1,329 @@
+# Markdown graph shapes (#10127): the files a document links. Every source here is ours. `status` is what the
+# engine draws today. Markdown calls nothing (`calls_out` is declared unsupported).
+
+[[case]]
+id = "IMP-MD-001"
+kind = "import"
+title = "an inline link"
+shape = "import:link"
+status = "supported"
+expect = ["a.md -> b.md"]
+[case.files]
+"a.md" = '''
+# A
+
+See [b](b.md).
+'''
+"b.md" = '''
+# B
+'''
+
+[[case]]
+id = "IMP-MD-002"
+kind = "import"
+title = "a link into a directory"
+shape = "import:link"
+status = "supported"
+expect = ["a.md -> sub/b.md"]
+[case.files]
+"a.md" = '''
+# A
+
+[b](sub/b.md)
+'''
+"sub/b.md" = '''
+# B
+'''
+
+[[case]]
+id = "IMP-MD-003"
+kind = "import"
+title = "a link up a directory"
+shape = "import:link"
+status = "supported"
+expect = ["sub/a.md -> b.md"]
+[case.files]
+"sub/a.md" = '''
+[b](../b.md)
+'''
+"b.md" = '''
+# B
+'''
+
+[[case]]
+id = "IMP-MD-004"
+kind = "import"
+title = "a link with a title"
+shape = "import:link+titled"
+status = "supported"
+expect = ["a.md -> b.md"]
+[case.files]
+"a.md" = '''
+# A
+
+[b](b.md "The B page")
+'''
+"b.md" = '''
+# B
+'''
+
+[[case]]
+id = "IMP-MD-005"
+kind = "import"
+title = "a link to a section of a file"
+shape = "import:link+fragment"
+status = "supported"
+expect = ["a.md -> b.md"]
+[case.files]
+"a.md" = '''
+# A
+
+[b](b.md#top)
+'''
+"b.md" = '''
+# B
+'''
+
+[[case]]
+id = "IMP-MD-006"
+kind = "import"
+title = "a link whose target is in angle brackets"
+shape = "import:link+angle"
+status = "out-of-contract"
+why = "deliberate (#2638): the markdown rule skips angle-bracket targets, which in practice wrap URLs"
+expect = ["a.md -> b.md"]
+observed = []
+[case.files]
+"a.md" = '''
+# A
+
+[b](<b.md>)
+'''
+"b.md" = '''
+# B
+'''
+
+[[case]]
+id = "IMP-MD-007"
+kind = "import"
+title = "an image"
+shape = "import:image"
+status = "supported"
+expect = ["a.md -> d.svg"]
+[case.files]
+"a.md" = '''
+![d](d.svg)
+'''
+"d.svg" = '''
+<svg xmlns="http://www.w3.org/2000/svg"/>
+'''
+
+[[case]]
+id = "IMP-MD-008"
+kind = "import"
+title = "a linked image"
+shape = "import:link"
+status = "gap"
+issue = 10127
+expect = ["a.md -> b.md", "a.md -> d.svg"]
+observed = ["a.md -> b.md"]
+[case.files]
+"a.md" = '''
+[![d](d.svg)](b.md)
+'''
+"d.svg" = '''
+<svg xmlns="http://www.w3.org/2000/svg"/>
+'''
+"b.md" = '''
+# B
+'''
+
+[[case]]
+id = "IMP-MD-009"
+kind = "import"
+title = "a reference definition"
+shape = "import:reference"
+status = "gap"
+issue = 10127
+expect = ["a.md -> b.md"]
+observed = []
+[case.files]
+"a.md" = '''
+# A
+
+See [b][ref].
+
+[ref]: b.md
+'''
+"b.md" = '''
+# B
+'''
+
+[[case]]
+id = "IMP-MD-010"
+kind = "import"
+title = "an HTML href"
+shape = "import:html-href"
+status = "gap"
+issue = 10127
+expect = ["a.md -> b.md"]
+observed = []
+[case.files]
+"a.md" = '''
+# A
+
+<a href="b.md">b</a>
+'''
+"b.md" = '''
+# B
+'''
+
+[[case]]
+id = "IMP-MD-011"
+kind = "import"
+title = "a wikilink"
+shape = "import:wikilink"
+status = "gap"
+issue = 10127
+expect = ["a.md -> b.md"]
+observed = []
+[case.files]
+"a.md" = '''
+# A
+
+See [[b]].
+'''
+"b.md" = '''
+# B
+'''
+
+[[case]]
+id = "IMP-MD-012"
+kind = "import"
+title = "an AsciiDoc include"
+shape = "import:asciidoc-include"
+status = "gap"
+issue = 10127
+expect = ["a.adoc -> b.adoc"]
+observed = []
+[case.files]
+"a.adoc" = '''
+= A
+
+include::b.adoc[]
+'''
+"b.adoc" = '''
+= B
+'''
+
+[[case]]
+id = "IMP-MD-013"
+kind = "import"
+title = "an MDX import"
+shape = "import:mdx-import"
+status = "gap"
+issue = 10127
+expect = ["a.mdx -> b.mdx"]
+observed = []
+[case.files]
+"a.mdx" = '''
+import B from './b.mdx'
+
+<B />
+'''
+"b.mdx" = '''
+# B
+'''
+
+[[case]]
+id = "IMP-MD-014"
+kind = "import"
+title = "a URL that ends like a local file"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"a.md" = '''
+# A
+
+[b](https://example.invalid/b.md)
+'''
+"b.md" = '''
+# B
+'''
+
+[[case]]
+id = "IMP-MD-015"
+kind = "import"
+title = "a file named in prose"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"a.md" = '''
+# A
+
+The page b.md says more, see [b] (below).
+'''
+"b.md" = '''
+# B
+'''
+
+[[case]]
+id = "IMP-MD-016"
+kind = "import"
+title = "a link inside a code span"
+decoy = "string"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["a.md -> b.md"]
+[case.files]
+"a.md" = '''
+# A
+
+Write `[b](b.md)` to link.
+'''
+"b.md" = '''
+# B
+'''
+
+[[case]]
+id = "IMP-MD-017"
+kind = "import"
+title = "a link inside a code fence"
+decoy = "string"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["a.md -> b.md"]
+[case.files]
+"a.md" = '''
+# A
+
+```text
+[b](b.md)
+```
+'''
+"b.md" = '''
+# B
+'''
+
+[[case]]
+id = "IMP-MD-018"
+kind = "import"
+title = "a link inside an HTML comment"
+decoy = "comment"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["a.md -> b.md"]
+[case.files]
+"a.md" = '''
+# A
+
+<!-- [b](b.md) -->
+'''
+"b.md" = '''
+# B
+'''

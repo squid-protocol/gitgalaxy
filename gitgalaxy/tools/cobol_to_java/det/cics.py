@@ -885,7 +885,7 @@ class Cics(
                     f"n.stripTrailing().equals({get})).toList(), e -> e.toRecord(CS), "
                     f"b -> {entity}.fromRecord(b, CS), e -> task.write({G_jstr(name)}, () -> {{ {put}; {repo}.save(e); }}), "
                     f"e -> task.write({G_jstr(name)}, () -> {repo}.delete(e)), {off}, {length}, CS)"
-                    f"{by_id}.withLengths(CicsTask.recordLengths({G_jstr(entity)}))"
+                    f"{by_id}.withLengths(CicsTask.recordLengths({G_jstr(entity)}, n))"  # #7965: this instance's
                 )
                 self.g.entities.add(entity)
                 continue
@@ -990,7 +990,10 @@ class Cics(
         m = re.fullmatch(r"(?is)LENGTH\s+OF\s+(.+)", t)
         if m:
             try:
-                return self.size(m.group(1))
+                n = self.size(m.group(1))  # (a test's stub generator has no layout: it answers here)
+                if hasattr(self.g, "odo_tables") and self.g.odo_tables(self.g.resolve(self.ref(m.group(1)))):
+                    return None  # a group holding an ODO table: its length is the count's, read when it runs
+                return n
             except unknown:
                 return None
         try:

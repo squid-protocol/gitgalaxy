@@ -1749,33 +1749,57 @@ def test_signal_processor_ecosystem_native_match_is_neutral(processor):
 # ==============================================================================
 # #1157: ARCHETYPE DIMENSION GUARD (no silent zip() truncation)
 # ==============================================================================
-def test_classify_archetype_dimension_mismatch_is_unclassified_and_warns(processor, caplog):
-    """A live vector whose width differs from a centroid must not be compared on a
-    truncated prefix -- it returns the exact Unclassified sentinel and warns."""
-    centroids = {"arch_a": [0.0, 0.0, 0.0], "arch_b": [9.0, 9.0, 9.0]}
+def _width_warnings(caplog):
+    """WARNING records from the processing logger that report a width refusal."""
+    return [
+        r
+        for r in caplog.records
+        if r.name == "processing" and r.levelno == logging.WARNING and "archetype_width_mismatches" in r.getMessage()
+    ]
+
+
+def test_classify_archetype_width_mismatch_refuses_and_warns_once(processor, caplog):
+    """A live vector narrower than the centroids is refused with the exact sentinel tuple."""
+    centroids = {"alpha": [0.0, 0.0, 0.0], "beta": [4.0, 4.0, 4.0]}
 
     with caplog.at_level(logging.WARNING, logger="processing"):
-        result = processor._classify_archetype([0.0, 0.0], centroids)
+        result = processor._classify_archetype([1.0, 2.0], centroids)
 
     assert result == ("Unclassified", 0.0, {})
-    warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
+    warnings = _width_warnings(caplog)
     assert len(warnings) == 1
-    assert "mismatch" in warnings[0].getMessage().lower()
+    message = warnings[0].getMessage()
+    assert "2" in message and "3" in message
+    assert "not classified" in message
+    assert processor.archetype_width_mismatches == 1
 
 
-def test_classify_archetype_dimension_mismatch_warns_once(processor, caplog):
-    """Thousands of functions hit the same drifted model; the warning must be
-    de-duplicated per (live length, centroid length, centroid name)."""
-    centroids = {"arch_a": [0.0, 0.0, 0.0]}
+def test_classify_archetype_repeated_width_mismatches_warn_only_once(processor, caplog):
+    """Every refusal is counted, but the instance warns only on the first one."""
+    calls = [
+        ([1.0], {"alpha": [0.0, 0.0], "beta": [1.0, 1.0]}),
+        ([1.0, 2.0, 3.0, 4.0], {"alpha": [0.0, 0.0], "beta": [1.0, 1.0]}),
+        # The live width matches one centroid but the centroids disagree with each other.
+        ([1.0, 2.0], {"alpha": [0.0, 0.0], "beta": [1.0, 1.0, 1.0]}),
+        ([], {"alpha": [0.0]}),
+    ]
 
     with caplog.at_level(logging.WARNING, logger="processing"):
-        first = processor._classify_archetype([1.0, 2.0], centroids)
-        second = processor._classify_archetype([3.0, 4.0], centroids)
+        results = [processor._classify_archetype(vec, model) for vec, model in calls]
 
-    assert first == ("Unclassified", 0.0, {})
-    assert second == ("Unclassified", 0.0, {})
-    warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
-    assert len(warnings) == 1
+    assert results == [("Unclassified", 0.0, {})] * len(calls)
+    assert len(_width_warnings(caplog)) == 1
+    assert processor.archetype_width_mismatches == len(calls)
+
+
+def test_classify_archetype_matching_width_is_silent(processor, caplog):
+    """Matching widths neither warn nor touch the mismatch counter."""
+    with caplog.at_level(logging.WARNING, logger="processing"):
+        best, _, _ = processor._classify_archetype([0.5, 0.5], {"a": [0.0, 0.0], "b": [3.0, 3.0]})
+
+    assert best == "a"
+    assert [r for r in caplog.records if r.levelno >= logging.WARNING] == []
+    assert processor.archetype_width_mismatches == 0
 
 
 def test_classify_archetype_matching_dimensions_picks_nearest_centroid(processor):

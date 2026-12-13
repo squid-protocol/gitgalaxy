@@ -45,6 +45,8 @@ on:
       - "gitgalaxy/standards/language_standards/**"
       - "tests/tools/tree_sitter_accuracy_audit.py"
       - "tests/tree_sitter_accuracy_baseline_*.json"
+      - "ci/requirements/treesitter.*"  # #8481: the tree-sitter pack is the ground truth
+      - "ci/requirements/solver.*"  # #8481: pins the same pack
   workflow_dispatch:  # also how the first publish seeds `generated`
 
 permissions:
@@ -88,7 +90,7 @@ jobs:
           # Not github.event.before: a queued run is replaced by a newer one, so its diff would miss the replaced push. The
           # base is the last successful run's commit (a planned skip is a success too), so the diffs chain with no gap. No
           # earlier run, or a commit gone from history, plans an empty or unreadable diff: it runs.
-          base=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow tree-sitter-accuracy-history.yml --branch main \
+          base=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh run list --repo "$GITHUB_REPOSITORY" --workflow tree-sitter-accuracy-history.yml --branch main \
             --event push --status success --limit 1 --json headSha --jq '.[0].headSha' 2>/dev/null || true)
           python3 tests/tools/accuracy_audit_plan.py --audit tree-sitter-history --event "$GITHUB_EVENT_NAME" --base "${base:-HEAD}" \
             --github-output "$GITHUB_OUTPUT" | tee plan.json
@@ -131,9 +133,9 @@ jobs:
         if: needs.plan.outputs.run != 'false'
         run: |
           cd gitgalaxy
-          python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
-          pip install --no-build-isolation -e .
-          pip install --require-hashes -r ci/requirements/treesitter.txt
+          tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e .
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/treesitter.txt
 
       - name: Fetch Language Crucible corpus (pinned in tests/crucible_pins.toml)
         if: needs.plan.outputs.run != 'false'

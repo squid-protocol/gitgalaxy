@@ -106,7 +106,7 @@ _PHP_SIMPLE_CASES = [
     ("test_skip", 'markTestSkipped("reason");', "markTestIncomplete('reason');"),
     ("serialization_parsing", "json_decode($str);", "json_last_error();"),
     ("regex_execution", "preg_match($pattern, $str);", "preg_quote($str);"),
-    ("time_date_logic", 'strtotime("now");', "date_diff($a, $b);"),
+    ("time_date_logic", 'strtotime("now");', "$clock->time($a);"),
 ]
 
 _PHP_DEEP_CASES = [
@@ -363,8 +363,9 @@ def test_php_ambiguity_sweep_shared_literals_are_not_bugs():
     assert api.search(route_attr)
     assert not io.search(route_attr) and not reflection.search(route_attr)
 
+    # #8863: a superglobal read is not a file/network call, so io no longer counts it.
     http_get = '$_GET["id"]'
-    assert io.search(http_get)
+    assert not io.search(http_get)
     assert not api.search(http_get)
 
     magic_get = "public function __get($name) {"
@@ -472,3 +473,18 @@ def test_php_internal_discriminator():
     # ReDoS immunity
     assert_redos_immune(disc, "<?" + "p" * 50000, timeout_sec=2.0)
     assert_redos_immune(disc, "<?" + " " * 50000, timeout_sec=2.0)
+
+
+def test_php_calls_out_parenless_new_and_match_ignore():
+    """PHP paren-less constructors (`new Foo`, `new \\Ns\\Foo`) count as calls; `new class` and bare `match(...)` do not,
+    while `$this->match(...)` method calls still do."""
+    pat = PHP_RULES["calls_out"]
+    assert [m.group(1) for m in pat.finditer("$x = (new EnvironmentDetector)->detect($cb);")] == [
+        "EnvironmentDetector",
+        "detect",
+    ]
+    assert [m.group(1) for m in pat.finditer("$o = new \\App\\ConsoleOutput;")] == ["ConsoleOutput"]
+    assert [m.group(1) for m in pat.finditer("$o = new Foo($a);")] == ["Foo"]
+    assert [m.group(1) for m in pat.finditer("$o = new class { function f() {} };")] == ["f"]
+    assert [m.group(1) for m in pat.finditer("$x = match ($v) { 1 => $this->match($v) };")] == ["match"]
+    assert_redos_immune(pat, "new " + "A\\" * 5000 + " ", timeout_sec=3.0)

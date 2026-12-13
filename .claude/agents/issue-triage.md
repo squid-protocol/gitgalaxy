@@ -28,7 +28,8 @@ re-derive context.
    their blast radius; confirm exact lines with grep/Read. Put the file, function and callers in
    the issue body. (Experiment #4479: fixers gained nothing from the DB once an issue already
    named its files, so the payoff is here, at filing time.)
-5. Apply labels (type, area, `priority: ...`) **and the current milestone** to every issue you file. Any COBOL
+5. Apply labels (type, area, `priority: ...`, `scope:`) **and the subject milestone** to every issue you file
+   (the milestone says what part of the product it is about, not when: `.claude/rules/milestones.md`). Any COBOL
    (`.cbl` / `.cob` / `.cpy`) or JCL (`.jcl` / `.prc`) bug gets `priority: high` however rare (owner, 2026-08-30);
    note the rarity in the body. Milestone titles are cited verbatim by `.claude/skills/callgraph-*` and
    `callgraph-triage-scout.md` (#14): renaming a milestone means updating them.

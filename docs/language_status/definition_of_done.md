@@ -17,7 +17,9 @@ run in the oracle; every other utility step or command is refused by name, in th
 **Out of scope or parked** (state of 2026-10-09; recheck before quoting):
 
 - Other languages (PL/I, HLASM, REXX, JCL, BMS, Easytrieve): epic #4515 (open). One assembler routine is translated and proven (register A1), as a case, not a capability.
-- IDMS DML (refused by name, support is #4532); IMS / DL/I (`EXEC DLI`, `ENTRY 'DLITCBL'`) and MQ ([det_port_design.md](det_port_design.md): "out of scope for this translator").
+- IDMS DML (refused by name, support is #4532).
+- IMS / DL/I is partly in scope (#4893): batch `CALL 'CBLTDLI'` under `ENTRY 'DLITCBL'` and `EXEC DLI` (SCHD PSB, TERM, GU, GN, GNP, ISRT, REPL, DLET) translate and are proven against a *stated* database on a modelled runtime, not a live IMS system ([det_port_design.md](det_port_design.md) "IMS DL/I"). Still refused by name: IMS TM (MPP / BMP programs, the I/O PCB, MFS), command codes and boolean SSAs, `AIBTDLI` / `CEETDLI`, HDAM order, secondary indexes, logical relationships, load mode, and a GSAM PCB that reads.
+- MQ from a CICS program (`MQOPEN` / `MQGET` / `MQPUT` / `MQPUT1` / `MQCLOSE`, #4892) translates on a modelled runtime; anything else is a named hole.
 - `EXEC CICS WEB` family (#4767) and `DOCUMENT` (#4769): open, not modelled.
 - National / DBCS data (`USAGE NATIONAL`, `PIC N`, DBCS literals): #4272, open. Refused by name.
 - `COMP-1` / `COMP-2` are modelled as IBM hexadecimal floating point (register C6) but what the oracle cannot decide is refused; `INTDATE(LILIAN)` is refused and `ARITH(EXTEND)` stops by name past a 30-digit intermediate (C5).
@@ -47,6 +49,43 @@ A level marked `*` is **stale**: last measured against an earlier harness or ora
 
 **Decided:** the default promise is **L3** for online (CICS) programs and **L4** for programs the customer marks critical. L2 ships only with explicit customer agreement; L5 on request.
 
+**System levels** (owner decision 2026-11-21, #8888): a second ladder beside L0-L5, per batch job or online flow, never
+nested in it. A program can be L4 inside a job whose hand-offs break, and a job's chain can be proven while its steps
+are at L2, so neither ladder implies the other. An estate's S level is the share of its jobs (and flows) at each level.
+
+| level | in one line |
+|---|---|
+| S0 inventoried | the JCL job or transaction flow is in the estate's survey |
+| S1 wired | its generated Spring Batch job / CICS flow leaves no hole, and its step flow matches the IBM-manual answers |
+| S2 chain proven, hand-wired | its steps run as a chain on both sides with every hand-off carried (sequential, VSAM, GDG), every step's outputs and condition codes equal; the wiring is the job case's (`tests/equivalence/jobs`, #4268) |
+| S3 chain proven from the JCL | S2, with the wiring read from the JCL by the generated job |
+| S4 cycle proven | an operating cycle (the nightly batch and the online transactions over the same data) proven as one run |
+
+The oracle is the same as for L2+ (GnuCOBOL plus the stubs and models, Db2 for Linux), not z/OS. S1 is recorded by
+`tests/tools/s1_wired.py` (`tests/fixtures/s1_wired.json`, reporting `no_hole` and `flow_matches` apart) and S2 is
+recorded by `tests/tools/s2_job_proofs.py` (`tests/fixtures/s2_job_proofs.json`, intersecting the jobs job cases prove with
+each estate's JCL census). S2 is per job (#10496): a case proves a job when every step of that job, and every step
+before it, ran equal (a step IBM itself bypasses counts as IBM's outcome); a later job's refusal in the same case does
+not take it away, and a job with an unequal step in any case is not proven. A written job case alone counts nothing, and a level with no measure yet (S3, S4) reads
+"not measured", never 0 (the progress page and slide, `progress_report.system_ladder`).
+
+**Decided (owner 2026-12-07, #10208):** the S levels are **cumulative** like L0-L5: a job is at S2 only if it is also
+wired (S1), S3 only if at S2. A passing job case on a job that is not wired is listed by name on the progress page and
+counts below S2 until it is. **S1 and up count the operating jobs only**: `tests/tools/job_class.py`
+(`tests/fixtures/job_class.json`) sorts every job into operating, build (compile, link, bind, CSD, allocation, Db2 DDL,
+security) or unclassified (a step its rule cannot read), with a named reason per step. S0 counts every job; the build
+and unclassified counts sit beside the S bar, never in it, and unclassified is never folded into either side.
+
+**Decided (owner, 2026-12-08, #10496):** count S2 chain proof per JCL job, even if a later job in the same run fails.
+
+An operating job no job case can prove is listed by name in the record's `unprovable_jobs` and stays counted in the bar
+(#10497): a step runs a program the L ladder excludes, an IBM program whose output layout IBM does not publish
+(DFSURGU0, CardDemo `DBPAUTP0`), or a step no oracle can run (batch `FTP` to a remote server, refused by name, #10493,
+CardDemo `FTPJCLS`). A job whose case runs only on an assumption is listed in `assumed_jobs` with the register entry it
+rests on (CardDemo `TRANEXTR`, F7): not proven, and counted in the bar.
+
+**Decided (#8888):** the default promise adds **S2** for every batch job in scope, next to the program promise above.
+
 ## 3. Per estate: "done"
 
 An estate is done when all of the following hold:
@@ -54,7 +93,7 @@ An estate is done when all of the following hold:
 1. Every program the customer wants migrated is at its promised level, or on an agreed refusal list (section 2).
 2. **Every oracle caveat the estate relies on is listed; DIFFERS entries it reaches are accepted by the customer, ASSUMED ones disclosed.** The register ([oracle_assumptions.md](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md)) has four statuses: MATCHED, REFUSED, DIFFERS, ASSUMED. For each program the report names the ASSUMED / DIFFERS entries its commands reach. Today the report does not measure which register entries a program *actually* reaches; it lists those its commands name. The estate's list is therefore an upper bound, and the charter says so.
 3. **Options are recorded with provenance, and the customer confirms every assumed one in writing (#4709).** Compiler and runtime options per estate come from the estate's own build files where they exist and are marked `assumed: IBM default` where they do not (`estate_options/*.json`: each value carries `source`, `quote`, `note`). The evidence report shows each program's effective options and provenance (#4708, in review as PR #4775). What to request, and what is assumed when it is missing: [estate_intake.md](estate_intake.md); `tests/tools/estate_intake.py <estate>` writes the customer's confirmation list.
-4. **Evidence is current at release.** The release job runs `evidence_report.py --check --live` (publish.yml); a tag fails while the published report (`generated` branch) differs from the repo or any level is stale. The Evidence Refresh workflow regenerates and publishes it.
+4. **Evidence is recent at release, and the note names the commit it describes.** The release job runs `tests/tools/release_evidence_gate.py` (publish.yml): a tag fails unless the newest evidence refresh in its history merged at most 7 days before it and the commit that refresh measured is in the tag's history. The release note quotes levels as of that commit and names it. The Evidence Refresh workflow regenerates and publishes the report. (Until 2026-12-06 the gate was `evidence_report.py --check --live` at the tagged commit; no commit could pass it while translator PRs landed during the 2-3 h refresh.)
 5. **Declared differences are listed and approved.** The machinery is #4051 (none exist yet). The owner approves the difference class; each one is listed in the customer's evidence report.
 
 ## 4. Policies that define correctness
@@ -81,7 +120,7 @@ A feature that is modelled and proven but ASSUMED is "supported, uncalibrated", 
 2. **Assumed options.** An estate is not "done" with options marked `assumed: IBM default`: the customer confirms each assumed option in writing (intake checklist: #4709).
 3. **Declared differences.** Owner approval of the difference class is enough; each one is listed in that customer's evidence report.
 4. **Register entries.** DIFFERS entries an estate reaches need explicit customer acceptance; ASSUMED entries are disclosed. Until "reached" is measured, the upper-bound list (entries the commands name) is acceptable.
-5. **Refusals.** Programs on a standing refusal family (for example IDMS, DL/I, national text) are excluded from an estate's scope by default and listed; any other refusal needs the customer's agreement.
+5. **Refusals.** Programs on a standing refusal family (for example IDMS, DL/I outside the slice above, national text) are excluded from an estate's scope by default and listed; any other refusal needs the customer's agreement.
 6. **Stale levels.** An estate counts as done only at current levels (no `*`), matching the release gate.
 7. **Burned vs blind.** The report labels burned estates (developed against) and blind estates; a blind-estate result is the stronger claim.
 8. **Scope.** Data, JCL streams, interfaces, performance, security and cutover (#4514) stay outside this charter.

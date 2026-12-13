@@ -3,9 +3,11 @@
  "issue": "#4628",
  "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
  "verdicts": {
-  "equivalent": 232,
-  "case-gap": 90,
-  "unreachable": 4
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
  "case": "cruc-hx-extended-cursor",
  "survivors": [
@@ -34,19 +36,27 @@
    ]
   },
   {
-   "id": "fbd3c8e70e",
+   "id": "478d66b5e1",
    "op": "LIT",
-   "line": 40,
-   "before": "\"ICAgICAgICAgICAgAAAgICAgICAgICAAACAgICAgICAgICAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
-   "after": "\"XCAgICAgICAgICAgAAAgICAgICAgICAAACAgICAgICAgICAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
-   "verdict": "case-gap",
-   "reason": "a character of the generated base64 BMS map literal (the symbolic-map image the screen is built from); the case's 9-10 scenarios plus 23-27 batch attacks never separated it, and the cell was not decoded to show it is an unread attribute position; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it",
+   "line": 35,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
    "tried": [
-    "acct-only-typed",
-    "amount-only-typed",
-    "bad-acct-short",
-    "msg-only-typed",
-    "pf5-all-typed"
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "59c2b542d0",
+   "op": "LIT",
+   "line": 37,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\");",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\");",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
    ]
   },
   {
@@ -66,76 +76,111 @@
    ]
   },
   {
-   "id": "ff235d835b",
+   "id": "fbd3c8e70e",
+   "op": "LIT",
+   "line": 43,
+   "before": "\"ICAgICAgICAgICAgAAAgICAgICAgICAAACAgICAgICAgICAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "after": "\"XCAgICAgICAgICAgAAAgICAgICAgICAAACAgICAgICAgICAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "image byte 0 of HXM2I is the TIOA prefix: every path starts by LOW-VALUES over the whole record before any read, so the byte is overwritten unread.",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
+   ]
+  },
+  {
+   "id": "b18de1ab28",
    "op": "LIT",
    "line": 44,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "ff235d835b",
+   "op": "LIT",
+   "line": 47,
    "before": "\"AH1tfubniH9sbmvx8vP09fb3+Pl6e3zBwsPExcbHyMlKS0w=\"));",
    "after": "\"XH1tfubniH9sbmvx8vP09fb3+Pl6e3zBwsPExcbHyMlKS0w=\"));",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
+   "verdict": "equivalent",
+   "reason": "The mutated base64 character is the first byte of the DFHAID image: DFHNULL (X'00'). HXEXT.cbl names only DFHPF5 from DFHAID (IF EIBAID = DFHPF5), so DFHNULL is never read; the other 23 bytes are unchanged.",
+   "tried": [
+    "amount-only",
+    "dto-entry-f-clear",
+    "dto-entry-f-enter",
+    "dto-entry-f-pf5",
+    "long-acct",
+    "pa1-f",
+    "pf3-f"
+   ]
   },
   {
    "id": "2f6c58921e",
    "op": "LIT",
-   "line": 48,
+   "line": 51,
    "before": "\"IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"));",
    "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"));",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
+   "verdict": "equivalent",
+   "reason": "The mutated character changes byte 0 of the DFHCOMMAREA image. Byte 0 is read by nothing in HXEXT (the program names only WS-CA; DFHCOMMAREA is never referenced), and a task with an area overlays byte 0 with the caller's first byte (EIBCALEN >= 1) while EIBCALEN 0 has no area to carry it back.",
+   "tried": [
+    "amount-only",
+    "dto-entry-f-clear",
+    "dto-entry-f-enter",
+    "dto-entry-f-pf5",
+    "long-acct",
+    "pa1-f",
+    "pf3-f"
+   ]
   },
   {
    "id": "2b6ac12059",
    "op": "LIT",
-   "line": 50,
+   "line": 53,
    "before": "\"AAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
    "after": "\"XAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
-   "verdict": "case-gap",
-   "reason": "a character of the generated base64 BMS map literal (the symbolic-map image the screen is built from); the case's 9-10 scenarios plus 23-27 batch attacks never separated it, and the cell was not decoded to show it is an unread attribute position; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it",
+   "verdict": "equivalent",
+   "reason": "image byte 0 of DFHEIBLK is EIBTIME, which runTask stores explicitly from the task clock before the program runs; the image byte is overwritten.",
    "tried": [
-    "acct-only-typed",
-    "amount-only-typed",
-    "bad-acct-short",
-    "msg-only-typed",
-    "pf5-all-typed"
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
    ]
   },
   {
    "id": "00c7001f03",
    "op": "LIT",
-   "line": 52,
+   "line": 55,
    "before": "\"AAA=\"));",
    "after": "\"XAA=\"));",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
-   "id": "95eb7e1867",
-   "op": "CON",
-   "line": 62,
-   "before": "private final Field f3_ACCTL = Field.binary(s_HXM2I, 12, 4, 0, true, false);",
-   "after": "private final Field f3_ACCTL = Field.binary(s_HXM2I, 12, 4, 1, true, false);",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
+   "verdict": "equivalent",
+   "reason": "The mutated character changes the initial image of the generated RETURN-CODE item (GG_RETURN_CODE). HXEXT.cbl never names RETURN-CODE, and only runProgram() reads it; a CICS program is entered through runTask(), which neither reads nor returns it.",
    "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
-   ]
-  },
-  {
-   "id": "8f9f19913b",
-   "op": "CON",
-   "line": 63,
-   "before": "private final Field f6_ACCTA = Field.alphanumeric(s_HXM2I, 14, 1, false);",
-   "after": "private final Field f6_ACCTA = Field.alphanumeric(s_HXM2I, 14, 2, false);",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
-   "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
+    "amount-only",
+    "dto-entry-f-clear",
+    "dto-entry-f-enter",
+    "dto-entry-f-pf5",
+    "long-acct",
+    "pa1-f",
+    "pf3-f"
    ]
   },
   {
@@ -148,6 +193,27 @@
    "reason": "Field-declaration mutant of the generated symbolic map: field_observability: map length AMOUNTL: its bytes and the mutant's hold only X'00', spaces or a typed length (under 255: no X'FF' byte), never the cursor's -1 (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (the line is `private final Field f9_AMOUNTL = Field.binary(s_HXM2I, 23, 4, 0, true, false);`)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "95eb7e1867",
+   "op": "CON",
+   "line": 65,
+   "before": "private final Field f3_ACCTL = Field.binary(s_HXM2I, 12, 4, 0, true, false);",
+   "after": "private final Field f3_ACCTL = Field.binary(s_HXM2I, 12, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "ACCTL scale 0 to 1: the field is stored and read through the same Field, so the scale cancels; it only narrows the range to 999, and ACCTL holds -1 or at most the 6-byte ACCTI length. Wide, short, empty and 1000-byte inputs survived on the oracle.",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
    ]
   },
   {
@@ -187,51 +253,6 @@
    ]
   },
   {
-   "id": "0fd741c580",
-   "op": "CON",
-   "line": 69,
-   "before": "private final Field f18_MSGA = Field.alphanumeric(s_HXM2I, 37, 1, false);",
-   "after": "private final Field f18_MSGA = Field.alphanumeric(s_HXM2I, 37, 2, false);",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
-   "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
-   ]
-  },
-  {
-   "id": "ba06bb0951",
-   "op": "CON",
-   "line": 72,
-   "before": "private final Field f24_ACCTC = Field.alphanumeric(s_HXM2I, 15, 1, false);",
-   "after": "private final Field f24_ACCTC = Field.alphanumeric(s_HXM2I, 15, 2, false);",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
-   "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
-   ]
-  },
-  {
-   "id": "71297bb4fe",
-   "op": "CON",
-   "line": 74,
-   "before": "private final Field f26_ACCTO = Field.alphanumeric(s_HXM2I, 17, 6, false);",
-   "after": "private final Field f26_ACCTO = Field.alphanumeric(s_HXM2I, 17, 7, false);",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
-   "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
-   ]
-  },
-  {
    "id": "04a365dcc8",
    "op": "CON",
    "line": 75,
@@ -256,6 +277,27 @@
    ]
   },
   {
+   "id": "ba06bb0951",
+   "op": "CON",
+   "line": 75,
+   "before": "private final Field f24_ACCTC = Field.alphanumeric(s_HXM2I, 15, 1, false);",
+   "after": "private final Field f24_ACCTC = Field.alphanumeric(s_HXM2I, 15, 2, false);",
+   "verdict": "equivalent",
+   "reason": "ACCTC length 1 to 2: the extra byte is ACCTH, which the only path that moves ACCTC (RED) overwrites with BLINK on the next statement.",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
+   ]
+  },
+  {
    "id": "f383923fce",
    "op": "CON",
    "line": 76,
@@ -265,21 +307,6 @@
    "reason": "Field-declaration mutant of the generated symbolic map: field_observability: map attribute AMOUNTH: SEND MAP reads its first byte only, and the mutant keeps it (the line is `private final Field f29_AMOUNTH = Field.alphanumeric(s_HXM2I, 27, 1, false);`)",
    "tried": [
     "solver-unobservable"
-   ]
-  },
-  {
-   "id": "4e41ee0b76",
-   "op": "CON",
-   "line": 77,
-   "before": "private final Field f30_AMOUNTO = Field.alphanumeric(s_HXM2I, 28, 7, false);",
-   "after": "private final Field f30_AMOUNTO = Field.alphanumeric(s_HXM2I, 28, 8, false);",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
-   "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
    ]
   },
   {
@@ -751,21 +778,6 @@
    ]
   },
   {
-   "id": "d85c893d8a",
-   "op": "CON",
-   "line": 101,
-   "before": "private final Field f91_DFHPF6 = Field.alphanumeric(s_DFHAID, 16, 1, false);",
-   "after": "private final Field f91_DFHPF6 = Field.alphanumeric(s_DFHAID, 16, 2, false);",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
-   "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
-   ]
-  },
-  {
    "id": "693960fbe4",
    "op": "CON",
    "line": 102,
@@ -835,6 +847,27 @@
    "reason": "Field-declaration mutant of the generated symbolic map: field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF9 at (19, 2) as without (EIBAID is compared only with DFHPF5) (the line is `private final Field f94_DFHPF9 = Field.alphanumeric(s_DFHAID, 19, 1, false);`)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d85c893d8a",
+   "op": "CON",
+   "line": 104,
+   "before": "private final Field f91_DFHPF6 = Field.alphanumeric(s_DFHAID, 16, 1, false);",
+   "after": "private final Field f91_DFHPF6 = Field.alphanumeric(s_DFHAID, 16, 2, false);",
+   "verdict": "equivalent",
+   "reason": "DFHPF6 is read only by the AID switch, which MOVEs it into the 1-byte EIBAID, so a second byte is truncated away; a PF6 input survived on the oracle.",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
    ]
   },
   {
@@ -1198,21 +1231,6 @@
    ]
   },
   {
-   "id": "441b82f2fa",
-   "op": "CON",
-   "line": 120,
-   "before": "private final Field f110_WS_CA = Field.alphanumeric(s_WS_CA, 0, 1, false);",
-   "after": "private final Field f110_WS_CA = Field.alphanumeric(s_WS_CA, 0, 2, false);",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
-   "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
-   ]
-  },
-  {
    "id": "1b37262a21",
    "op": "CON",
    "line": 121,
@@ -1297,6 +1315,27 @@
    ]
   },
   {
+   "id": "441b82f2fa",
+   "op": "CON",
+   "line": 123,
+   "before": "private final Field f110_WS_CA = Field.alphanumeric(s_WS_CA, 0, 1, false);",
+   "after": "private final Field f110_WS_CA = Field.alphanumeric(s_WS_CA, 0, 2, false);",
+   "verdict": "equivalent",
+   "reason": "WS-CA length 1 to 2: the DTO carries 1 byte and RETURN COMMAREA(WS-CA) LENGTH(1) passes 1 byte; the second byte is never read.",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
+   ]
+  },
+  {
    "id": "e8ffc6d42e",
    "op": "CON",
    "line": 123,
@@ -1366,51 +1405,6 @@
    "reason": "Field-declaration mutant of the generated symbolic map: field_observability: dead window: no reachable statement or runtime reader reads EIBTRMID or bytes 16-20 of DFHEIBLK (the line is `private final Field f118_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false)`)",
    "tried": [
     "solver-unobservable"
-   ]
-  },
-  {
-   "id": "1737eba9ab",
-   "op": "CON",
-   "line": 126,
-   "before": "private final Field f121_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
-   "after": "private final Field f121_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
-   "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
-   ]
-  },
-  {
-   "id": "73c03ed1cc",
-   "op": "CON",
-   "line": 127,
-   "before": "private final Field f122_EIBAID = Field.alphanumeric(s_DFHEIBLK, 26, 1, false);",
-   "after": "private final Field f122_EIBAID = Field.alphanumeric(s_DFHEIBLK, 26, 2, false);",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
-   "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
-   ]
-  },
-  {
-   "id": "9f64c0e015",
-   "op": "CON",
-   "line": 127,
-   "before": "private final Field f122_EIBAID = Field.alphanumeric(s_DFHEIBLK, 26, 1, false);",
-   "after": "private final Field f122_EIBAID = Field.alphanumeric(s_DFHEIBLK, 27, 1, false);",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
-   "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
    ]
   },
   {
@@ -1486,18 +1480,45 @@
    ]
   },
   {
-   "id": "53fae86689",
+   "id": "73c03ed1cc",
    "op": "CON",
    "line": 130,
-   "before": "private final Field f145_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
-   "after": "private final Field f145_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
+   "before": "private final Field f122_EIBAID = Field.alphanumeric(s_DFHEIBLK, 26, 1, false);",
+   "after": "private final Field f122_EIBAID = Field.alphanumeric(s_DFHEIBLK, 26, 2, false);",
+   "verdict": "equivalent",
+   "reason": "EIBAID is written by the AID switch and read in MAIN-PARA through the same Field, so a shifted or wider window gives the same compare (a 2-byte form pads with a space as the compare's blank pad does). ENTER, PF3, PF5, PF6 and CLEAR survived on the oracle.",
    "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
+   ]
+  },
+  {
+   "id": "9f64c0e015",
+   "op": "CON",
+   "line": 130,
+   "before": "private final Field f122_EIBAID = Field.alphanumeric(s_DFHEIBLK, 26, 1, false);",
+   "after": "private final Field f122_EIBAID = Field.alphanumeric(s_DFHEIBLK, 27, 1, false);",
+   "verdict": "equivalent",
+   "reason": "EIBAID is written by the AID switch and read in MAIN-PARA through the same Field, so a shifted or wider window gives the same compare (a 2-byte form pads with a space as the compare's blank pad does). ENTER, PF3, PF5, PF6 and CLEAR survived on the oracle.",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
    ]
   },
   {
@@ -1513,123 +1534,115 @@
    ]
   },
   {
+   "id": "53fae86689",
+   "op": "CON",
+   "line": 133,
+   "before": "private final Field f145_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f145_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE is read only by runProgram (RETURN-CODE); the CICS task path never reads it and its image is 00 00.",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
+   ]
+  },
+  {
    "id": "dda5c16a92",
    "op": "CON",
-   "line": 130,
+   "line": 133,
    "before": "private final Field f145_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
    "after": "private final Field f145_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE is read only by runProgram (RETURN-CODE); the CICS task path never reads it and its image is 00 00.",
    "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
    ]
   },
   {
    "id": "011b086356",
    "op": "CON",
-   "line": 142,
+   "line": 145,
    "before": "if (task.level() > 1) {",
    "after": "if (task.level() > 2) {",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
+   "verdict": "equivalent",
+   "reason": "HXEXT's PROCEDURE DIVISION never names DFHCOMMAREA (PIC X, LINKAGE only), so the storage caBack copies back holds the bytes loaded at entry; an abend-time write-back at any level rewrites the caller's area with its own bytes, and the typed and raw LINK cases (empty, lower-case and 8/41/36-byte areas) compare equal with and without it",
    "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
+    "x-bad",
+    "x-empty",
+    "x-lower"
    ]
   },
   {
    "id": "543ace65cd",
    "op": "ROR",
-   "line": 142,
+   "line": 145,
    "before": "if (task.level() > 1) {",
    "after": "if (task.level() >= 1) {",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
+   "verdict": "equivalent",
+   "reason": "HXEXT's PROCEDURE DIVISION never names DFHCOMMAREA (PIC X, LINKAGE only), so the storage caBack copies back holds the bytes loaded at entry; an abend-time write-back at any level rewrites the caller's area with its own bytes, and the typed and raw LINK cases (empty, lower-case and 8/41/36-byte areas) compare equal with and without it",
    "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
+    "x-bad",
+    "x-empty",
+    "x-lower"
    ]
   },
   {
    "id": "d988768fb6",
    "op": "NEG",
-   "line": 142,
+   "line": 145,
    "before": "if (task.level() > 1) {",
    "after": "if (!(task.level() > 1)) {",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
+   "verdict": "equivalent",
+   "reason": "HXEXT's PROCEDURE DIVISION never names DFHCOMMAREA (PIC X, LINKAGE only), so the storage caBack copies back holds the bytes loaded at entry; an abend-time write-back at any level rewrites the caller's area with its own bytes, and the typed and raw LINK cases (empty, lower-case and 8/41/36-byte areas) compare equal with and without it",
    "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
+    "x-bad",
+    "x-empty",
+    "x-lower"
    ]
   },
   {
    "id": "fb5fa3f222",
    "op": "ROR",
-   "line": 142,
+   "line": 145,
    "before": "if (task.level() > 1) {",
    "after": "if (task.level() <= 1) {",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
+   "verdict": "equivalent",
+   "reason": "HXEXT's PROCEDURE DIVISION never names DFHCOMMAREA (PIC X, LINKAGE only), so the storage caBack copies back holds the bytes loaded at entry; an abend-time write-back at any level rewrites the caller's area with its own bytes, and the typed and raw LINK cases (empty, lower-case and 8/41/36-byte areas) compare equal with and without it",
    "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
+    "x-bad",
+    "x-empty",
+    "x-lower"
    ]
   },
   {
    "id": "00ced069d0",
    "op": "DEL",
-   "line": 143,
+   "line": 146,
    "before": "caBack.run();",
    "after": "/* caBack.run(); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
+   "verdict": "equivalent",
+   "reason": "HXEXT's PROCEDURE DIVISION never names DFHCOMMAREA (PIC X, LINKAGE only), so the storage caBack copies back holds the bytes loaded at entry; an abend-time write-back at any level rewrites the caller's area with its own bytes, and the typed and raw LINK cases (empty, lower-case and 8/41/36-byte areas) compare equal with and without it",
    "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
+    "x-bad",
+    "x-empty",
+    "x-lower"
    ]
   },
   {
@@ -1769,238 +1782,235 @@
    ]
   },
   {
-   "id": "97e2b516f5",
-   "op": "ROR",
-   "line": 164,
-   "before": "if (i == null) {",
-   "after": "if (i != null) {",
-   "verdict": "equivalent",
-   "reason": "Generated dispatch plumbing the port's own control flow settles: paragraph() is called only for a HANDLE ABEND label, and the program has none (survivor_attack.py facts: flow-plumbing)",
-   "tried": [
-    "flow-plumbing"
-   ]
-  },
-  {
-   "id": "b9dd2abb1a",
-   "op": "NEG",
-   "line": 164,
-   "before": "if (i == null) {",
-   "after": "if (!(i == null)) {",
-   "verdict": "equivalent",
-   "reason": "Generated dispatch plumbing the port's own control flow settles: paragraph() is called only for a HANDLE ABEND label, and the program has none (survivor_attack.py facts: flow-plumbing)",
-   "tried": [
-    "flow-plumbing"
-   ]
-  },
-  {
-   "id": "99905f317b",
-   "op": "LIT",
-   "line": 165,
-   "before": "throw new IllegalStateException(\"no paragraph \" + name);",
-   "after": "throw new IllegalStateException(\"Xo paragraph \" + name);",
-   "verdict": "equivalent",
-   "reason": "Generated dispatch plumbing the port's own control flow settles: paragraph() is called only for a HANDLE ABEND label, and the program has none (survivor_attack.py facts: flow-plumbing)",
-   "tried": [
-    "flow-plumbing"
-   ]
-  },
-  {
-   "id": "914395232d",
-   "op": "CON",
-   "line": 181,
-   "before": "return -1;",
-   "after": "return -2;",
-   "verdict": "equivalent",
-   "reason": "Generated dispatch plumbing the port's own control flow settles: condition()'s -1 only meets the `to >= 0` guard, which any negative value fails alike (survivor_attack.py facts: flow-plumbing)",
-   "tried": [
-    "flow-plumbing"
-   ]
-  },
-  {
-   "id": "57e299a388",
-   "op": "LIT",
-   "line": 183,
-   "before": "Integer error = handlers.get(\"ERROR\");",
-   "after": "Integer error = handlers.get(\"XRROR\");",
-   "verdict": "equivalent",
-   "reason": "handlers is a map nothing puts into: clear() and get() see it empty (the generated port's own text, survivor_attack.py facts)",
-   "tried": [
-    "never-populated"
-   ]
-  },
-  {
    "id": "9ea209bd0e",
    "op": "ROR",
-   "line": 199,
+   "line": 179,
    "before": "if (d == null) {",
    "after": "if (d != null) {",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
+   "verdict": "equivalent",
+   "reason": "DTO plumbing (in_/fill_ HxextWsCa) reads and writes only the DFHCOMMAREA storage, which the program never references: WS-CA is separate working storage returned by RETURN COMMAREA(WS-CA). A DTO entry carrying Q (image value E) with ENTER and PF5 gave the same answer on the oracle.",
    "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
    ]
   },
   {
    "id": "f3766d34e5",
    "op": "NEG",
-   "line": 199,
+   "line": 179,
    "before": "if (d == null) {",
    "after": "if (!(d == null)) {",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
+   "verdict": "equivalent",
+   "reason": "DTO plumbing (in_/fill_ HxextWsCa) reads and writes only the DFHCOMMAREA storage, which the program never references: WS-CA is separate working storage returned by RETURN COMMAREA(WS-CA). A DTO entry carrying Q (image value E) with ENTER and PF5 gave the same answer on the oracle.",
    "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
    ]
   },
   {
    "id": "7837801c93",
    "op": "DEL",
-   "line": 200,
+   "line": 180,
    "before": "return;",
    "after": "/* return; */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
+   "verdict": "equivalent",
+   "reason": "DTO plumbing (in_/fill_ HxextWsCa) reads and writes only the DFHCOMMAREA storage, which the program never references: WS-CA is separate working storage returned by RETURN COMMAREA(WS-CA). A DTO entry carrying Q (image value E) with ENTER and PF5 gave the same answer on the oracle.",
    "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
    ]
   },
   {
    "id": "0ab971f37f",
    "op": "CON",
-   "line": 202,
+   "line": 182,
    "before": "Cobol.move(d.getWsCa() == null ? \"\" : d.getWsCa(), Field.alphanumeric(s, base + 0, 1, false), CS);",
    "after": "Cobol.move(d.getWsCa() == null ? \"\" : d.getWsCa(), Field.alphanumeric(s, base + 0, 2, false), CS);",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
+   "verdict": "equivalent",
+   "reason": "DTO plumbing (in_/fill_ HxextWsCa) reads and writes only the DFHCOMMAREA storage, which the program never references: WS-CA is separate working storage returned by RETURN COMMAREA(WS-CA). A DTO entry carrying Q (image value E) with ENTER and PF5 gave the same answer on the oracle.",
    "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
    ]
   },
   {
    "id": "60ace03199",
    "op": "AOR",
-   "line": 202,
+   "line": 182,
    "before": "Cobol.move(d.getWsCa() == null ? \"\" : d.getWsCa(), Field.alphanumeric(s, base + 0, 1, false), CS);",
    "after": "Cobol.move(d.getWsCa() == null ? \"\" : d.getWsCa(), Field.alphanumeric(s, base - 0, 1, false), CS);",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
+   "verdict": "equivalent",
+   "reason": "DTO plumbing (in_/fill_ HxextWsCa) reads and writes only the DFHCOMMAREA storage, which the program never references: WS-CA is separate working storage returned by RETURN COMMAREA(WS-CA). A DTO entry carrying Q (image value E) with ENTER and PF5 gave the same answer on the oracle.",
    "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
    ]
   },
   {
    "id": "c028a4f043",
    "op": "ROR",
-   "line": 202,
+   "line": 182,
    "before": "Cobol.move(d.getWsCa() == null ? \"\" : d.getWsCa(), Field.alphanumeric(s, base + 0, 1, false), CS);",
    "after": "Cobol.move(d.getWsCa() != null ? \"\" : d.getWsCa(), Field.alphanumeric(s, base + 0, 1, false), CS);",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
+   "verdict": "equivalent",
+   "reason": "DTO plumbing (in_/fill_ HxextWsCa) reads and writes only the DFHCOMMAREA storage, which the program never references: WS-CA is separate working storage returned by RETURN COMMAREA(WS-CA). A DTO entry carrying Q (image value E) with ENTER and PF5 gave the same answer on the oracle.",
    "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
    ]
   },
   {
    "id": "d5675c784d",
    "op": "CON",
-   "line": 202,
+   "line": 182,
    "before": "Cobol.move(d.getWsCa() == null ? \"\" : d.getWsCa(), Field.alphanumeric(s, base + 0, 1, false), CS);",
    "after": "Cobol.move(d.getWsCa() == null ? \"\" : d.getWsCa(), Field.alphanumeric(s, base + 1, 1, false), CS);",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
+   "verdict": "equivalent",
+   "reason": "DTO plumbing (in_/fill_ HxextWsCa) reads and writes only the DFHCOMMAREA storage, which the program never references: WS-CA is separate working storage returned by RETURN COMMAREA(WS-CA). A DTO entry carrying Q (image value E) with ENTER and PF5 gave the same answer on the oracle.",
    "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
    ]
   },
   {
    "id": "6942d3c75a",
    "op": "AOR",
-   "line": 206,
+   "line": 186,
    "before": "d.setWsCa(Cobol.text(Field.alphanumeric(s, base + 0, 1, false), CS));",
    "after": "d.setWsCa(Cobol.text(Field.alphanumeric(s, base - 0, 1, false), CS));",
-   "verdict": "case-gap",
-   "reason": "a Field offset/size of the generated symbolic-map layout; field_observability could not settle it (it is not a pure unread-window case) and the 23-27 batch attacks never separated it; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it; #7955 slice 2 tried four more oracle inputs (full-width-all, first-field-only-full, short-values, pf6-long-commarea: ACCTI 6 / AMOUNTI 7 / MSGI 26 characters, one field, one character each, a PF6 entry with a 4-byte COMMAREA) and all survived, so none separates it",
+   "verdict": "equivalent",
+   "reason": "DTO plumbing (in_/fill_ HxextWsCa) reads and writes only the DFHCOMMAREA storage, which the program never references: WS-CA is separate working storage returned by RETURN COMMAREA(WS-CA). A DTO entry carrying Q (image value E) with ENTER and PF5 gave the same answer on the oracle.",
    "tried": [
-    "first-field-only-full",
-    "full-width-all",
-    "pf6-long-commarea",
-    "short-values"
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
    ]
-  },
-  {
-   "id": "1f77ac1b10",
-   "op": "DEL",
-   "line": 218,
-   "before": "System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 0, s_DFHCOMMAREA.bytes.length);",
-   "after": "/* System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 0, s_DFHCOMMAREA.bytes.length); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
   },
   {
    "id": "cec244bacc",
    "op": "DEL",
-   "line": 230,
+   "line": 202,
    "before": "System.arraycopy(IMAGE_s_HXM2I, 0, s_HXM2I.bytes, 0, IMAGE_s_HXM2I.length);",
    "after": "/* System.arraycopy(IMAGE_s_HXM2I, 0, s_HXM2I.bytes, 0, IMAGE_s_HXM2I.length); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
+   "verdict": "equivalent",
+   "reason": "the HXM2I image copy is overwritten in full by the LOW-VALUES move that opens every path (first display, CHECK-INPUT, BLINK-MISTAKE).",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
+   ]
   },
   {
    "id": "82d5770615",
    "op": "DEL",
-   "line": 234,
+   "line": 206,
    "before": "System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length);",
    "after": "/* System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
+   "verdict": "equivalent",
+   "reason": "DFHCOMMAREA is never referenced by the program, so its initial image is unread.",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
+   ]
   },
   {
    "id": "1bed4d0835",
    "op": "DEL",
-   "line": 235,
+   "line": 207,
    "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
    "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
+   "verdict": "equivalent",
+   "reason": "DFHEIBLK items are unreferenced except EIBCALEN, EIBRESP, EIBRESP2 and the TRNID/TRMID/TASKN/DATE/TIME fields (all stored explicitly) and EIBAID (an unset AID is a space or NUL, never equal to ENTER, PF3, PF5 or CLEAR).",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
+   ]
   },
   {
    "id": "b76d70dad3",
@@ -2029,15 +2039,6 @@
    "tried": [
     "store-dominates-read"
    ]
-  },
-  {
-   "id": "d962a015dd",
-   "op": "DEL",
-   "line": 259,
-   "before": "caBack = () -> { };",
-   "after": "/* caBack = () -> { }; */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
   },
   {
    "id": "9adfd30951",
@@ -2424,6 +2425,48 @@
    ]
   },
   {
+   "id": "36fb2b253f",
+   "op": "DEL",
+   "line": 282,
+   "before": "in_HxextWsCa(x, s_DFHCOMMAREA, 0);",
+   "after": "/* in_HxextWsCa(x, s_DFHCOMMAREA, 0); */",
+   "verdict": "equivalent",
+   "reason": "DTO plumbing (in_/fill_ HxextWsCa) reads and writes only the DFHCOMMAREA storage, which the program never references: WS-CA is separate working storage returned by RETURN COMMAREA(WS-CA). A DTO entry carrying Q (image value E) with ENTER and PF5 gave the same answer on the oracle.",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
+   ]
+  },
+  {
+   "id": "5bfb999ba7",
+   "op": "CON",
+   "line": 282,
+   "before": "in_HxextWsCa(x, s_DFHCOMMAREA, 0);",
+   "after": "in_HxextWsCa(x, s_DFHCOMMAREA, 1);",
+   "verdict": "equivalent",
+   "reason": "DTO plumbing (in_/fill_ HxextWsCa) reads and writes only the DFHCOMMAREA storage, which the program never references: WS-CA is separate working storage returned by RETURN COMMAREA(WS-CA). A DTO entry carrying Q (image value E) with ENTER and PF5 gave the same answer on the oracle.",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
+   ]
+  },
+  {
    "id": "983764b2f5",
    "op": "LIT",
    "line": 282,
@@ -2454,6 +2497,34 @@
    ]
   },
   {
+   "id": "a01eccecbc",
+   "op": "CON",
+   "line": 283,
+   "before": "caBack = () -> fill_HxextWsCa(x, s_DFHCOMMAREA, 0);",
+   "after": "caBack = () -> fill_HxextWsCa(x, s_DFHCOMMAREA, 1);",
+   "verdict": "equivalent",
+   "reason": "HXEXT's PROCEDURE DIVISION never names DFHCOMMAREA (PIC X, LINKAGE only), so the write-back copies the bytes loaded at entry onto the caller's own area (the beyond tail after the record, proved by the link-long scenarios); without it the caller's area is the same bytes, and the typed and raw LINK cases compare equal",
+   "tried": [
+    "x-bad",
+    "x-empty",
+    "x-lower"
+   ]
+  },
+  {
+   "id": "d18bededba",
+   "op": "DEL",
+   "line": 283,
+   "before": "caBack = () -> fill_HxextWsCa(x, s_DFHCOMMAREA, 0);",
+   "after": "/* caBack = () -> fill_HxextWsCa(x, s_DFHCOMMAREA, 0); */",
+   "verdict": "equivalent",
+   "reason": "HXEXT's PROCEDURE DIVISION never names DFHCOMMAREA (PIC X, LINKAGE only), so the write-back copies the bytes loaded at entry onto the caller's own area (the beyond tail after the record, proved by the link-long scenarios); without it the caller's area is the same bytes, and the typed and raw LINK cases compare equal",
+   "tried": [
+    "x-bad",
+    "x-empty",
+    "x-lower"
+   ]
+  },
+  {
    "id": "e9a039532f",
    "op": "LIT",
    "line": 284,
@@ -2466,6 +2537,39 @@
     "x-dfhpa1",
     "x-dfhpen",
     "x-dfhpf3"
+   ]
+  },
+  {
+   "id": "eb2d001f62",
+   "op": "CON",
+   "line": 284,
+   "before": "calen = DetCics.eibCalen(task, 1);",
+   "after": "calen = DetCics.eibCalen(task, 2);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is only compared with 0 (IF EIBCALEN = 0) and the program always returns a one-byte COMMAREA, so the second argument (1 -> 2) cannot move that test: calen stays non-zero when a COMMAREA arrives and zero when none does. One attempt (empty ENTER then PF5) did not kill it.",
+   "tried": [
+    "atk-empty-enter"
+   ]
+  },
+  {
+   "id": "5665347662",
+   "op": "DEL",
+   "line": 286,
+   "before": "s_DFHCOMMAREA.beyond = null;",
+   "after": "/* s_DFHCOMMAREA.beyond = null; */",
+   "verdict": "equivalent",
+   "reason": "beyond is read only by the link-area write-back, and loadCommarea resets it on every byte[] or link-area load; the DTO entry never reads it.",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
    ]
   },
   {
@@ -2634,6 +2738,20 @@
    ]
   },
   {
+   "id": "535bc5b884",
+   "op": "DEL",
+   "line": 297,
+   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
+   "after": "/* caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); }; */",
+   "verdict": "equivalent",
+   "reason": "HXEXT's PROCEDURE DIVISION never names DFHCOMMAREA (PIC X, LINKAGE only), so the write-back copies the bytes loaded at entry onto the caller's own area (the beyond tail after the record, proved by the link-long scenarios); without it the caller's area is the same bytes, and the typed and raw LINK cases compare equal",
+   "tried": [
+    "x-bad",
+    "x-empty",
+    "x-lower"
+   ]
+  },
+  {
    "id": "7872d66123",
    "op": "LIT",
    "line": 297,
@@ -2694,6 +2812,27 @@
    ]
   },
   {
+   "id": "a5bbdcebc3",
+   "op": "ROR",
+   "line": 300,
+   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
+   "after": "if (task.exactCommarea() && calen <= s_DFHCOMMAREA.bytes.length) {",
+   "verdict": "equivalent",
+   "reason": "exactCommarea/caWhole X23 truncation of DFHCOMMAREA: unobservable because the program never references DFHCOMMAREA; short byte[] entry and link scenarios survived on the oracle.",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
+   ]
+  },
+  {
    "id": "1f93456ded",
    "op": "LIT",
    "line": 301,
@@ -2706,6 +2845,27 @@
     "x-dfhpa1",
     "x-dfhpen",
     "x-dfhpf3"
+   ]
+  },
+  {
+   "id": "09be574f12",
+   "op": "DEL",
+   "line": 302,
+   "before": "s_DFHCOMMAREA.bytes = java.util.Arrays.copyOf(caWhole, calen);",
+   "after": "/* s_DFHCOMMAREA.bytes = java.util.Arrays.copyOf(caWhole, calen); */",
+   "verdict": "equivalent",
+   "reason": "exactCommarea/caWhole X23 truncation of DFHCOMMAREA: unobservable because the program never references DFHCOMMAREA; short byte[] entry and link scenarios survived on the oracle.",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
    ]
   },
   {
@@ -2754,414 +2914,156 @@
    ]
   },
   {
-   "id": "36fb2b253f",
+   "id": "4044765129",
    "op": "DEL",
    "line": 310,
-   "before": "in_HxextWsCa(x, s_DFHCOMMAREA, 0);",
-   "after": "/* in_HxextWsCa(x, s_DFHCOMMAREA, 0); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "Line 310 is the caBack write-back after perform(0,2) returns without a Goback and with the task not ended. MAIN-PARA ends in an unconditional EXEC CICS RETURN (Goback thrown, task ended) and every other exit is an abend (task ended), so the statement is not reached; were it reached, HXEXT never names DFHCOMMAREA (PIC X, LINKAGE only), so the write-back copies the bytes loaded at entry onto the caller's own area and deleting it changes no event, return or link-area byte. Attacked with 40/41-byte and high-value link areas, a 2-byte CLEAR and a 41-byte byte[] entry: all equal.",
    "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
-   ]
-  },
-  {
-   "id": "5bfb999ba7",
-   "op": "CON",
-   "line": 310,
-   "before": "in_HxextWsCa(x, s_DFHCOMMAREA, 0);",
-   "after": "in_HxextWsCa(x, s_DFHCOMMAREA, 1);",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
-   "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
-   ]
-  },
-  {
-   "id": "a01eccecbc",
-   "op": "CON",
-   "line": 311,
-   "before": "caBack = () -> fill_HxextWsCa(x, s_DFHCOMMAREA, 0);",
-   "after": "caBack = () -> fill_HxextWsCa(x, s_DFHCOMMAREA, 1);",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
-   "id": "d18bededba",
-   "op": "DEL",
-   "line": 311,
-   "before": "caBack = () -> fill_HxextWsCa(x, s_DFHCOMMAREA, 0);",
-   "after": "/* caBack = () -> fill_HxextWsCa(x, s_DFHCOMMAREA, 0); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
-   "id": "899758bc21",
-   "op": "CON",
-   "line": 312,
-   "before": "calen = cx(task, 1);",
-   "after": "calen = cx(task, 2);",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
-   "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
-   ]
-  },
-  {
-   "id": "5665347662",
-   "op": "DEL",
-   "line": 314,
-   "before": "s_DFHCOMMAREA.beyond = null;",
-   "after": "/* s_DFHCOMMAREA.beyond = null; */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
-   "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
-   ]
-  },
-  {
-   "id": "5235ac7bd4",
-   "op": "DEL",
-   "line": 317,
-   "before": "System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "after": "/* System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length)); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
-   "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
-   ]
-  },
-  {
-   "id": "611b4844cc",
-   "op": "CON",
-   "line": 317,
-   "before": "System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "after": "System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 1, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
-   "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
-   ]
-  },
-  {
-   "id": "d6c02c5381",
-   "op": "ROR",
-   "line": 318,
-   "before": "if (cb.length > s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (cb.length >= s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
-   "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
-   ]
-  },
-  {
-   "id": "c0c4b62464",
-   "op": "DEL",
-   "line": 319,
-   "before": "s_DFHCOMMAREA.beyond = java.util.Arrays.copyOfRange(cb, s_DFHCOMMAREA.bytes.length, cb.length);",
-   "after": "/* s_DFHCOMMAREA.beyond = java.util.Arrays.copyOfRange(cb, s_DFHCOMMAREA.bytes.length, cb.length); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
-   "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
-   ]
-  },
-  {
-   "id": "229aa43e45",
-   "op": "DEL",
-   "line": 327,
-   "before": "s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "after": "/* s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null; */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
-   "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
-   ]
-  },
-  {
-   "id": "58d74b74ec",
-   "op": "ROR",
-   "line": 327,
-   "before": "s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "after": "s_DFHCOMMAREA.beyond = raw.length >= keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
-   "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
-   ]
-  },
-  {
-   "id": "149c03eaa6",
-   "op": "CON",
-   "line": 329,
-   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
-   "after": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 1, raw, keep, raw.length - keep); } typed.run(); };",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
-   "id": "535bc5b884",
-   "op": "DEL",
-   "line": 329,
-   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
-   "after": "/* caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); }; */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
-   "id": "ab2d1772cc",
-   "op": "AOR",
-   "line": 329,
-   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
-   "after": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length + keep); } typed.run(); };",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
-   "id": "398a5a1d9a",
-   "op": "NEG",
-   "line": 332,
-   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (!(task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length)) {",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
-   "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
-   ]
-  },
-  {
-   "id": "a32c1da6d0",
-   "op": "ROR",
-   "line": 332,
-   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (task.exactCommarea() && calen >= s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
-   "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
-   ]
-  },
-  {
-   "id": "a5bbdcebc3",
-   "op": "ROR",
-   "line": 332,
-   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (task.exactCommarea() && calen <= s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
-   "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
-   ]
-  },
-  {
-   "id": "b1e3e417f7",
-   "op": "COR",
-   "line": 332,
-   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (task.exactCommarea() || calen < s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
-   "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
-   ]
-  },
-  {
-   "id": "09be574f12",
-   "op": "DEL",
-   "line": 334,
-   "before": "s_DFHCOMMAREA.bytes = java.util.Arrays.copyOf(caWhole, calen);",
-   "after": "/* s_DFHCOMMAREA.bytes = java.util.Arrays.copyOf(caWhole, calen); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
-   "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
+    "x-entry-41",
+    "x-link-2-clear",
+    "x-link-40",
+    "x-link-41-hi",
+    "x-link-hi-pf5"
    ]
   },
   {
    "id": "52588ea7a2",
    "op": "CON",
-   "line": 342,
+   "line": 310,
    "before": "perform(0, 2);",
    "after": "perform(0, 3);",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
+   "verdict": "equivalent",
+   "reason": "perform(0, 3) in runTask: the thru bound is read only when paragraph 0 returns normally. p0 (MAIN-PARA) ends with EXEC CICS RETURN, port text `if (true) throw new Goback()`, so it never returns a next paragraph; its only other exit (GOTO|to after a SEND fault) needs a HANDLE CONDITION that HXEXT.cbl does not have.",
+   "tried": [
+    "amount-only",
+    "dto-entry-f-clear",
+    "dto-entry-f-enter",
+    "dto-entry-f-pf5",
+    "long-acct",
+    "pa1-f",
+    "pf3-f"
+   ]
   },
   {
    "id": "10e5116790",
    "op": "NEG",
-   "line": 347,
+   "line": 315,
    "before": "if (caWhole == null) {",
    "after": "if (!(caWhole == null)) {",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
+   "verdict": "unreachable",
+   "reason": "the catch of IndexOutOfBoundsException is reachable only if the program indexes DFHCOMMAREA past EIBCALEN; every access is a fixed in-range field, so no input raises it.",
    "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
    ]
   },
   {
    "id": "7dfe1a7100",
    "op": "ROR",
-   "line": 347,
+   "line": 315,
    "before": "if (caWhole == null) {",
    "after": "if (caWhole != null) {",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
+   "verdict": "unreachable",
+   "reason": "the catch of IndexOutOfBoundsException is reachable only if the program indexes DFHCOMMAREA past EIBCALEN; every access is a fixed in-range field, so no input raises it.",
    "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
+   ]
+  },
+  {
+   "id": "c27c095bbf",
+   "op": "DEL",
+   "line": 325,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "HXEXT's PROCEDURE DIVISION never names DFHCOMMAREA (PIC X, LINKAGE only), so the write-back copies the bytes loaded at entry onto the caller's own area (the beyond tail after the record, proved by the link-long scenarios); without it the caller's area is the same bytes, and the typed and raw LINK cases compare equal",
+   "tried": [
+    "x-bad",
+    "x-empty",
+    "x-lower"
+   ]
+  },
+  {
+   "id": "99851a316c",
+   "op": "DEL",
+   "line": 329,
+   "before": "Cobol.swapTruncBinary(truncBefore);",
+   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
+   "verdict": "equivalent",
+   "reason": "swap restore: the next run swaps STD/NOPFD in at entry and one program is in the JVM, so the restored default is never read.",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
+   ]
+  },
+  {
+   "id": "a0391ba5f6",
+   "op": "DEL",
+   "line": 330,
+   "before": "Cobol.swapNumprocPfd(pfdBefore);",
+   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
+   "verdict": "equivalent",
+   "reason": "swap restore: the next run swaps STD/NOPFD in at entry and one program is in the JVM, so the restored default is never read.",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
+   ]
+  },
+  {
+   "id": "2083bb7f2c",
+   "op": "LIT",
+   "line": 337,
+   "before": "region.run(task, \"HXEXT\", this::runTask);",
+   "after": "region.run(task, \"XXEXT\", this::runTask);",
+   "verdict": "equivalent",
+   "reason": "region name: HXEXT has no LINK, XCTL or ABEND naming itself.",
+   "tried": [
+    "t-ca0-enter",
+    "t-clear",
+    "t-dto-pf3",
+    "t-link-1000",
+    "t-link-1000-pf5",
+    "t-no-acct",
+    "t-pf3",
+    "t-pf6",
+    "t-short-acct",
+    "t-wide"
    ]
   },
   {
@@ -3170,19 +3072,22 @@
    "line": 350,
    "before": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
    "after": "throw new DetCics.PastFrom(\"XOMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
+   "verdict": "equivalent",
+   "reason": "a PastFrom message is written to <scenario>.x6 and only classified by x6_judged (EIBCALEN kept, PERFORM_DEPTH absent): the refusal kind and the judged events are the same",
    "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
+    "refusal-text"
+   ]
+  },
+  {
+   "id": "4c39dfd229",
+   "op": "CON",
+   "line": 350,
+   "before": "protected int paragraphCount() { return 3; }",
+   "after": "protected int paragraphCount() { return 4; }",
+   "verdict": "equivalent",
+   "reason": "`next == 3` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 2 is reached only as a PERFORM's thru, which returns before the count is read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   },
   {
@@ -3191,56 +3096,29 @@
    "line": 350,
    "before": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
    "after": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \"Xbytes): not modelled\");",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
+   "verdict": "equivalent",
+   "reason": "a PastFrom message is written to <scenario>.x6 and only classified by x6_judged (EIBCALEN kept, PERFORM_DEPTH absent): the refusal kind and the judged events are the same",
    "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
+    "refusal-text"
    ]
   },
   {
-   "id": "c27c095bbf",
-   "op": "DEL",
-   "line": 357,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
-   "id": "99851a316c",
-   "op": "DEL",
-   "line": 361,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
-   "id": "a0391ba5f6",
-   "op": "DEL",
-   "line": 362,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
-   "id": "2083bb7f2c",
-   "op": "LIT",
-   "line": 369,
-   "before": "region.run(task, \"HXEXT\", this::runTask);",
-   "after": "region.run(task, \"XXEXT\", this::runTask);",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
+   "id": "f2009f3979",
+   "op": "CON",
+   "line": 370,
+   "before": "private int performDepth = 0;",
+   "after": "private int performDepth = 1;",
+   "verdict": "equivalent",
+   "reason": "performDepth starts at 1 instead of 0: it only moves the slot index of performThru. The slots below `mine` are scanned only when a paragraph falls off its end without being the PERFORM's thru, and every PERFORM here is (1,1), (2,2) or (0,2) from p0, which always ends in Goback; perform(1,1) and perform(2,2) return at i == thru before the scan.",
+   "tried": [
+    "amount-only",
+    "dto-entry-f-clear",
+    "dto-entry-f-enter",
+    "dto-entry-f-pf5",
+    "long-acct",
+    "pa1-f",
+    "pf3-f"
+   ]
   },
   {
    "id": "d1904416f4",
@@ -3248,8 +3126,11 @@
    "line": 396,
    "before": "super(null, null, false, false);",
    "after": "/* super(null, null, false, false); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
+   "verdict": "equivalent",
+   "reason": "Goback carries nothing a handler reads (empty catch bodies, no message / cause / trace call anywhere): the stack-trace and suppression flags are never seen",
+   "tried": [
+    "exception-ctor"
+   ]
   },
   {
    "id": "d834432eab",
@@ -3268,15 +3149,6 @@
    ]
   },
   {
-   "id": "f2009f3979",
-   "op": "CON",
-   "line": 402,
-   "before": "private int performDepth = 0;",
-   "after": "private int performDepth = 1;",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
    "id": "2218c2ae45",
    "op": "DEL",
    "line": 410,
@@ -3290,6 +3162,24 @@
     "held-first-display",
     "held-good-entry",
     "held-pf5-blink"
+   ]
+  },
+  {
+   "id": "8f3f1432ad",
+   "op": "DEL",
+   "line": 418,
+   "before": "performDepth = mine;",
+   "after": "/* performDepth = mine; */",
+   "verdict": "equivalent",
+   "reason": "Dropping `performDepth = mine` in the finally leaves the depth one higher after each PERFORM. Only the stale-slot scan reads the lower slots, and it runs only for a paragraph that falls off its end without being thru, which no paragraph of HXEXT does (p1, p2 are performed as (1,1), (2,2); p0 ends in Goback). The array doubles at length 64: no effect on output.",
+   "tried": [
+    "amount-only",
+    "dto-entry-f-clear",
+    "dto-entry-f-enter",
+    "dto-entry-f-pf5",
+    "long-acct",
+    "pa1-f",
+    "pf3-f"
    ]
   },
   {
@@ -3521,13 +3411,20 @@
    ]
   },
   {
-   "id": "8f3f1432ad",
+   "id": "5016d8032c",
    "op": "DEL",
-   "line": 450,
-   "before": "performDepth = mine;",
-   "after": "/* performDepth = mine; */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
+   "line": 451,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "Line 451 is the caBack write-back just before RETURN TRANSID('HX02') COMMAREA(WS-CA). HXEXT never names DFHCOMMAREA (PIC X, LINKAGE only), so the typed fill, the raw link copy (record and beyond tail) and the exact-length restore all write back the bytes loaded at entry; the RETURN's own COMMAREA comes from WS-CA, not from this storage. Attacked with 40-byte, 41-byte (X'FF' / X'00' / X'7F' tail) and 1-byte high-value link areas, a CLEAR and a 41-byte byte[] entry beside the case's link-long, link-1000, tail and DTO scenarios: caller bytes and events equal.",
+   "tried": [
+    "x-entry-41",
+    "x-link-2-clear",
+    "x-link-40",
+    "x-link-41-hi",
+    "x-link-hi-pf5"
+   ]
   },
   {
    "id": "e0a4c0fbaa",
@@ -3546,88 +3443,29 @@
    ]
   },
   {
-   "id": "2f61febdd4",
+   "id": "13534ab468",
    "op": "DEL",
    "line": 468,
-   "before": "Cobol.moveFigurative(Figurative.LOW_VALUES, f21_HXM2O, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.LOW_VALUES, f21_HXM2O, CS); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
-   "id": "dca3283b82",
-   "op": "LIT",
-   "line": 474,
-   "before": "values1.put(\"ACCT\", Cobol.text(f26_ACCTO, CS));",
-   "after": "values1.put(\"XCCT\", Cobol.text(f26_ACCTO, CS));",
-   "verdict": "case-gap",
-   "reason": "the generated SEND MAP output plumbing (value map / DetCics.subfields for one map field); no scenario's screen output differs, and no solver fact shows the field is never sent; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it",
-   "tried": [
-    "acct-only-typed",
-    "amount-only-typed",
-    "bad-acct-short",
-    "msg-only-typed",
-    "pf5-all-typed"
-   ]
-  },
-  {
-   "id": "80e4b86df4",
-   "op": "LIT",
-   "line": 475,
-   "before": "DetCics.subfields(sub2, \"ACCT\", f3_ACCTL, f6_ACCTA, f24_ACCTC, f25_ACCTH, CS);",
-   "after": "DetCics.subfields(sub2, \"XCCT\", f3_ACCTL, f6_ACCTA, f24_ACCTC, f25_ACCTH, CS);",
-   "verdict": "case-gap",
-   "reason": "the generated SEND MAP output plumbing (value map / DetCics.subfields for one map field); no scenario's screen output differs, and no solver fact shows the field is never sent; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it",
-   "tried": [
-    "acct-only-typed",
-    "amount-only-typed",
-    "bad-acct-short",
-    "msg-only-typed",
-    "pf5-all-typed"
-   ]
-  },
-  {
-   "id": "eed786b475",
-   "op": "LIT",
-   "line": 476,
-   "before": "values1.put(\"AMOUNT\", Cobol.text(f30_AMOUNTO, CS));",
-   "after": "values1.put(\"XMOUNT\", Cobol.text(f30_AMOUNTO, CS));",
-   "verdict": "case-gap",
-   "reason": "the generated SEND MAP output plumbing (value map / DetCics.subfields for one map field); no scenario's screen output differs, and no solver fact shows the field is never sent; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it",
-   "tried": [
-    "acct-only-typed",
-    "amount-only-typed",
-    "bad-acct-short",
-    "msg-only-typed",
-    "pf5-all-typed"
-   ]
-  },
-  {
-   "id": "5af3fd2106",
-   "op": "LIT",
-   "line": 477,
-   "before": "DetCics.subfields(sub2, \"AMOUNT\", f9_AMOUNTL, f12_AMOUNTA, f28_AMOUNTC, f29_AMOUNTH, CS);",
-   "after": "DetCics.subfields(sub2, \"XMOUNT\", f9_AMOUNTL, f12_AMOUNTA, f28_AMOUNTC, f29_AMOUNTH, CS);",
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
    "verdict": "equivalent",
-   "reason": "f9_AMOUNTL, f12_AMOUNTA, f28_AMOUNTC, f29_AMOUNTH: never holds a cursor (-1) or an attribute byte on any path; the name registers nothing (the generated port's own text, survivor_attack.py facts)",
+   "reason": "HXEXT's PROCEDURE DIVISION never names DFHCOMMAREA (PIC X, LINKAGE only), so the write-back copies the bytes loaded at entry onto the caller's own area (the beyond tail after the record, proved by the link-long scenarios); without it the caller's area is the same bytes, and the typed and raw LINK cases compare equal",
    "tried": [
-    "subfield-unset"
+    "x-bad",
+    "x-empty",
+    "x-lower"
    ]
   },
   {
-   "id": "fbcf71a72b",
-   "op": "LIT",
-   "line": 479,
-   "before": "DetCics.subfields(sub2, \"MSG\", f15_MSGL, f18_MSGA, f32_MSGC, f33_MSGH, CS);",
-   "after": "DetCics.subfields(sub2, \"XSG\", f15_MSGL, f18_MSGA, f32_MSGC, f33_MSGH, CS);",
-   "verdict": "case-gap",
-   "reason": "the generated SEND MAP output plumbing (value map / DetCics.subfields for one map field); no scenario's screen output differs, and no solver fact shows the field is never sent; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it",
+   "id": "1a11dc62a4",
+   "op": "CON",
+   "line": 469,
+   "before": "task.returnTransid(\"HX02\".strip(), out_HxextWsCa(f110_WS_CA.storage(), f110_WS_CA.offset()), 1, Cobol.commarea(f110_WS_CA, 1).bytes);",
+   "after": "task.returnTransid(\"HX02\".strip(), out_HxextWsCa(f110_WS_CA.storage(), f110_WS_CA.offset()), 1, Cobol.commarea(f110_WS_CA, 2).bytes);",
+   "verdict": "equivalent",
+   "reason": "RETURN LENGTH(1) cuts the raw COMMAREA area to 1 byte (areaOf), so commarea size 2 instead of 1 carries the same bytes (return-area-cut)",
    "tried": [
-    "acct-only-typed",
-    "amount-only-typed",
-    "bad-acct-short",
-    "msg-only-typed",
-    "pf5-all-typed"
+    "return-area-cut"
    ]
   },
   {
@@ -3655,6 +3493,18 @@
    ]
   },
   {
+   "id": "8ec71a9459",
+   "op": "DEL",
+   "line": 483,
+   "before": "java.util.Arrays.fill(f1_HXM2I.storage().bytes, f1_HXM2I.offset(), f1_HXM2I.offset() + f1_HXM2I.length(), (byte) 0);",
+   "after": "/* java.util.Arrays.fill(f1_HXM2I.storage().bytes, f1_HXM2I.offset(), f1_HXM2I.offset() + f1_HXM2I.length(), (byte) 0); */",
+   "verdict": "equivalent",
+   "reason": "The deleted fill zeroes HXM2I storage; the line just before it is MOVE LOW-VALUES TO HXM2I (CHECK-INPUT), which already sets the same bytes, and RECEIVE then overwrites them. One attempt (empty ENTER then PF5) did not kill it.",
+   "tried": [
+    "atk-empty-enter"
+   ]
+  },
+  {
    "id": "7ed6d924ed",
    "op": "DEL",
    "line": 484,
@@ -3664,6 +3514,24 @@
    "reason": "The port only stores the SEND / RECEIVE MAP response into EIBRESP / EIBRESP2 (and a response local or WS-RESP nothing reads); no read EIB item shares those bytes and the stores drop high digits, so the mutated store, local or declaration is never seen (survivor_attack.py facts: eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "afc3aae14e",
+   "op": "LIT",
+   "line": 486,
+   "before": "com.gitgalaxy.modernized.cobolrt.cics.DetJustify.place(f8_ACCTI, f3_ACCTL, typed6.get(\"ACCT\"), CS, \"LEFT,BLANK\");",
+   "after": "com.gitgalaxy.modernized.cobolrt.cics.DetJustify.place(f8_ACCTI, f3_ACCTL, typed6.get(\"ACCT\"), CS, \"XEFT,BLANK\");",
+   "verdict": "equivalent",
+   "reason": "DetJustify.place passes the justify string to `contains(\"RIGHT\")` and `contains(\"ZERO\")` only (DetJustify.java:18); the mutated string keeps neither word, so it places LEFT with a space fill exactly as `LEFT,BLANK` does. A rename of a keyword the method never matches on cannot change a byte.",
+   "tried": [
+    "s2-ext-bad-short-acct",
+    "s2-ext-dto-first",
+    "s2-ext-dto-z",
+    "s2-ext-dto-z-pf5",
+    "s2-ext-good-1byte-entry",
+    "s2-ext-pf5-1byte-entry",
+    "s2-ext-typed-all"
    ]
   },
   {
@@ -3715,54 +3583,21 @@
    ]
   },
   {
-   "id": "13534ab468",
-   "op": "DEL",
-   "line": 500,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
-   "id": "1a11dc62a4",
-   "op": "CON",
-   "line": 501,
-   "before": "task.returnTransid(\"HX02\".strip(), out_HxextWsCa(f110_WS_CA.storage(), f110_WS_CA.offset()), 1, Cobol.commarea(f110_WS_CA, 1).bytes);",
-   "after": "task.returnTransid(\"HX02\".strip(), out_HxextWsCa(f110_WS_CA.storage(), f110_WS_CA.offset()), 1, Cobol.commarea(f110_WS_CA, 2).bytes);",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
+   "id": "907e48a4f6",
+   "op": "LIT",
+   "line": 491,
+   "before": "if (typed6.get(\"MSG\") != null) {",
+   "after": "if (typed6.get(\"XSG\") != null) {",
+   "verdict": "equivalent",
+   "reason": "RECEIVE's typed MSG placement is skipped (the key is renamed so `typed6.get` is always null). MSGI shares its 30 bytes with MSGO and every send after it writes MSGO in full first (a MOVE of a literal, which pads the whole field, or SPACES then STRING), so the placed text is never read; MSGL is only compared when it is -1, and the placement stores 0 or more.",
    "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
-   ]
-  },
-  {
-   "id": "f0e8986c40",
-   "op": "CON",
-   "line": 501,
-   "before": "task.returnTransid(\"HX02\".strip(), out_HxextWsCa(f110_WS_CA.storage(), f110_WS_CA.offset()), 1, Cobol.commarea(f110_WS_CA, 1).bytes);",
-   "after": "task.returnTransid(\"HX02\".strip(), out_HxextWsCa(f110_WS_CA.storage(), f110_WS_CA.offset()), 2, Cobol.commarea(f110_WS_CA, 1).bytes);",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant; slice 13 (#7955) tried 10 inputs on the oracle: CLEAR / ENTER / PF5, a 1-byte and a 3-byte COMMAREA as byte[] entry and as LINK area, no COMMAREA, and SEND MAP INVMPSZ / TSIOERR / INVREQ faults on the link and entry paths (--as cruc-hx-extended-linked): 0 killed. The one plumbing mutant these inputs did kill (656f0a05b1) is now in the case; exactCommarea needs a COMMAREA shorter than the 1-byte record, i.e. length 0, which IBM treats as none and the harness refuses. caBack lines need a two-task key the case schema lacks (harness work).",
-   "tried": [
-    "a1-clear-entry",
-    "a10-entry-pf5-invmpsz",
-    "a2-clear-link",
-    "a3-enter-link1",
-    "a4-pf5-link-tail",
-    "a5-nocomm-pf5",
-    "a6-link-invmpsz",
-    "a7-link-tsioerr",
-    "a8-linktail-invreq",
-    "a9-entry-tsioerr"
+    "s2-ext-bad-short-acct",
+    "s2-ext-dto-first",
+    "s2-ext-dto-z",
+    "s2-ext-dto-z-pf5",
+    "s2-ext-good-1byte-entry",
+    "s2-ext-pf5-1byte-entry",
+    "s2-ext-typed-all"
    ]
   },
   {
@@ -3776,15 +3611,6 @@
    "tried": [
     "dead-after-throw"
    ]
-  },
-  {
-   "id": "d9c0f89e64",
-   "op": "DEL",
-   "line": 509,
-   "before": "Cobol.moveFigurative(Figurative.LOW_VALUES, f1_HXM2I, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.LOW_VALUES, f1_HXM2I, CS); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
   },
   {
    "id": "59acaa31ce",
@@ -3859,33 +3685,6 @@
    ]
   },
   {
-   "id": "8ec71a9459",
-   "op": "DEL",
-   "line": 515,
-   "before": "java.util.Arrays.fill(f1_HXM2I.storage().bytes, f1_HXM2I.offset(), f1_HXM2I.offset() + f1_HXM2I.length(), (byte) 0);",
-   "after": "/* java.util.Arrays.fill(f1_HXM2I.storage().bytes, f1_HXM2I.offset(), f1_HXM2I.offset() + f1_HXM2I.length(), (byte) 0); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
-   "id": "afc3aae14e",
-   "op": "LIT",
-   "line": 518,
-   "before": "com.gitgalaxy.modernized.cobolrt.cics.DetJustify.place(f8_ACCTI, f3_ACCTL, typed6.get(\"ACCT\"), CS, \"LEFT,BLANK\");",
-   "after": "com.gitgalaxy.modernized.cobolrt.cics.DetJustify.place(f8_ACCTI, f3_ACCTL, typed6.get(\"ACCT\"), CS, \"XEFT,BLANK\");",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
-   "id": "907e48a4f6",
-   "op": "LIT",
-   "line": 523,
-   "before": "if (typed6.get(\"MSG\") != null) {",
-   "after": "if (typed6.get(\"XSG\") != null) {",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
    "id": "104999b42f",
    "op": "DEL",
    "line": 527,
@@ -3946,31 +3745,21 @@
    ]
   },
   {
-   "id": "c0f11888a3",
-   "op": "LIT",
-   "line": 548,
-   "before": "DetCics.subfields(sub10, \"AMOUNT\", f9_AMOUNTL, f12_AMOUNTA, f28_AMOUNTC, f29_AMOUNTH, CS);",
-   "after": "DetCics.subfields(sub10, \"XMOUNT\", f9_AMOUNTL, f12_AMOUNTA, f28_AMOUNTC, f29_AMOUNTH, CS);",
+   "id": "58bd69cc1b",
+   "op": "CON",
+   "line": 552,
+   "before": "return 2;",
+   "after": "return 3;",
    "verdict": "equivalent",
-   "reason": "f9_AMOUNTL, f12_AMOUNTA, f28_AMOUNTC, f29_AMOUNTH: never holds a cursor (-1) or an attribute byte on any path; the name registers nothing (the generated port's own text, survivor_attack.py facts)",
+   "reason": "`return 2` is p1's (CHECK-INPUT) fall-through value. p1 is entered only as perform(1, 1), where perform() returns at i == thru before it reads `next`; a GOTO|to return is a different statement. Changing 2 to 3 is never read.",
    "tried": [
-    "subfield-unset"
-   ]
-  },
-  {
-   "id": "8f0044f63a",
-   "op": "LIT",
-   "line": 550,
-   "before": "DetCics.subfields(sub10, \"MSG\", f15_MSGL, f18_MSGA, f32_MSGC, f33_MSGH, CS);",
-   "after": "DetCics.subfields(sub10, \"XSG\", f15_MSGL, f18_MSGA, f32_MSGC, f33_MSGH, CS);",
-   "verdict": "case-gap",
-   "reason": "the generated SEND MAP output plumbing (value map / DetCics.subfields for one map field); no scenario's screen output differs, and no solver fact shows the field is never sent; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it",
-   "tried": [
-    "acct-only-typed",
-    "amount-only-typed",
-    "bad-acct-short",
-    "msg-only-typed",
-    "pf5-all-typed"
+    "amount-only",
+    "dto-entry-f-clear",
+    "dto-entry-f-enter",
+    "dto-entry-f-pf5",
+    "long-acct",
+    "pa1-f",
+    "pf3-f"
    ]
   },
   {
@@ -4058,59 +3847,6 @@
    ]
   },
   {
-   "id": "d1599893c2",
-   "op": "DEL",
-   "line": 562,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f34_MSGO, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f34_MSGO, CS); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
-   "id": "2def5febb4",
-   "op": "LIT",
-   "line": 569,
-   "before": "DetCics.subfields(sub14, \"ACCT\", f3_ACCTL, f6_ACCTA, f24_ACCTC, f25_ACCTH, CS);",
-   "after": "DetCics.subfields(sub14, \"XCCT\", f3_ACCTL, f6_ACCTA, f24_ACCTC, f25_ACCTH, CS);",
-   "verdict": "case-gap",
-   "reason": "the generated SEND MAP output plumbing (value map / DetCics.subfields for one map field); no scenario's screen output differs, and no solver fact shows the field is never sent; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it",
-   "tried": [
-    "acct-only-typed",
-    "amount-only-typed",
-    "bad-acct-short",
-    "msg-only-typed",
-    "pf5-all-typed"
-   ]
-  },
-  {
-   "id": "e8051099dd",
-   "op": "LIT",
-   "line": 571,
-   "before": "DetCics.subfields(sub14, \"AMOUNT\", f9_AMOUNTL, f12_AMOUNTA, f28_AMOUNTC, f29_AMOUNTH, CS);",
-   "after": "DetCics.subfields(sub14, \"XMOUNT\", f9_AMOUNTL, f12_AMOUNTA, f28_AMOUNTC, f29_AMOUNTH, CS);",
-   "verdict": "equivalent",
-   "reason": "f9_AMOUNTL, f12_AMOUNTA, f28_AMOUNTC, f29_AMOUNTH: never holds a cursor (-1) or an attribute byte on any path; the name registers nothing (the generated port's own text, survivor_attack.py facts)",
-   "tried": [
-    "subfield-unset"
-   ]
-  },
-  {
-   "id": "2d68f6c698",
-   "op": "LIT",
-   "line": 573,
-   "before": "DetCics.subfields(sub14, \"MSG\", f15_MSGL, f18_MSGA, f32_MSGC, f33_MSGH, CS);",
-   "after": "DetCics.subfields(sub14, \"XSG\", f15_MSGL, f18_MSGA, f32_MSGC, f33_MSGH, CS);",
-   "verdict": "case-gap",
-   "reason": "the generated SEND MAP output plumbing (value map / DetCics.subfields for one map field); no scenario's screen output differs, and no solver fact shows the field is never sent; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it",
-   "tried": [
-    "acct-only-typed",
-    "amount-only-typed",
-    "bad-acct-short",
-    "msg-only-typed",
-    "pf5-all-typed"
-   ]
-  },
-  {
    "id": "07ae69f750",
    "op": "DEL",
    "line": 577,
@@ -4195,74 +3931,21 @@
    ]
   },
   {
-   "id": "58bd69cc1b",
+   "id": "0584ba8a98",
    "op": "CON",
-   "line": 584,
-   "before": "return 2;",
-   "after": "return 3;",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
-   "id": "b0482afde7",
-   "op": "DEL",
-   "line": 590,
-   "before": "Cobol.moveFigurative(Figurative.LOW_VALUES, f21_HXM2O, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.LOW_VALUES, f21_HXM2O, CS); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
-   "id": "ec1c582775",
-   "op": "DEL",
-   "line": 596,
-   "before": "Cobol.move(f39_DFHBMUNP, f6_ACCTA, CS);",
-   "after": "/* Cobol.move(f39_DFHBMUNP, f6_ACCTA, CS); */",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
-  },
-  {
-   "id": "28c31429c3",
-   "op": "LIT",
-   "line": 602,
-   "before": "values17.put(\"ACCT\", Cobol.text(f26_ACCTO, CS));",
-   "after": "values17.put(\"XCCT\", Cobol.text(f26_ACCTO, CS));",
-   "verdict": "case-gap",
-   "reason": "the generated SEND MAP output plumbing (value map / DetCics.subfields for one map field); no scenario's screen output differs, and no solver fact shows the field is never sent; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it",
-   "tried": [
-    "acct-only-typed",
-    "amount-only-typed",
-    "bad-acct-short",
-    "msg-only-typed",
-    "pf5-all-typed"
-   ]
-  },
-  {
-   "id": "143f9caa95",
-   "op": "LIT",
-   "line": 604,
-   "before": "values17.put(\"AMOUNT\", Cobol.text(f30_AMOUNTO, CS));",
-   "after": "values17.put(\"XMOUNT\", Cobol.text(f30_AMOUNTO, CS));",
-   "verdict": "case-gap",
-   "reason": "the generated SEND MAP output plumbing (value map / DetCics.subfields for one map field); no scenario's screen output differs, and no solver fact shows the field is never sent; slice 8 tried 5 typed-field inputs on the oracle (acct-only-typed, amount-only-typed, msg-only-typed, pf5-all-typed, bad-acct-short): all survived, so none separates it",
-   "tried": [
-    "acct-only-typed",
-    "amount-only-typed",
-    "bad-acct-short",
-    "msg-only-typed",
-    "pf5-all-typed"
-   ]
-  },
-  {
-   "id": "ed0122b913",
-   "op": "LIT",
-   "line": 605,
-   "before": "DetCics.subfields(sub18, \"AMOUNT\", f9_AMOUNTL, f12_AMOUNTA, f28_AMOUNTC, f29_AMOUNTH, CS);",
-   "after": "DetCics.subfields(sub18, \"XMOUNT\", f9_AMOUNTL, f12_AMOUNTA, f28_AMOUNTC, f29_AMOUNTH, CS);",
+   "line": 585,
+   "before": "return 3;",
+   "after": "return 4;",
    "verdict": "equivalent",
-   "reason": "f9_AMOUNTL, f12_AMOUNTA, f28_AMOUNTC, f29_AMOUNTH: never holds a cursor (-1) or an attribute byte on any path; the name registers nothing (the generated port's own text, survivor_attack.py facts)",
+   "reason": "`return 3` is p2's (BLINK-MISTAKE) fall-through value. p2 is entered only as perform(2, 2), where perform() returns at i == thru before it reads `next`. Changing 3 to 4 is never read.",
    "tried": [
-    "subfield-unset"
+    "amount-only",
+    "dto-entry-f-clear",
+    "dto-entry-f-enter",
+    "dto-entry-f-pf5",
+    "long-acct",
+    "pa1-f",
+    "pf3-f"
    ]
   },
   {
@@ -4348,15 +4031,6 @@
    "tried": [
     "flow-plumbing"
    ]
-  },
-  {
-   "id": "0584ba8a98",
-   "op": "CON",
-   "line": 617,
-   "before": "return 3;",
-   "after": "return 4;",
-   "verdict": "case-gap",
-   "reason": "generated or runtime-plumbing line of the det port that no scenario separates; the 23-27 batch attacks (each AID, RECEIVE MAP INVREQ/INVMPSZ, all fields, COMMAREA hex) did not kill it and the line was not argued equivalent mutant by mutant"
   }
  ]
 }

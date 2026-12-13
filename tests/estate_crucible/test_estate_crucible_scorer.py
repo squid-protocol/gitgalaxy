@@ -1202,9 +1202,7 @@ def test_a_rerun_clause_survives_the_fact_channel_round_trip():
     cur.execute("CREATE TABLE file_control_data (rerun TEXT)")  # a baseline from before #7065 has no such column
     cur.execute("DROP TABLE file_control_data")
     cur.execute("CREATE TABLE file_control_data (id INTEGER)")
-    from gitgalaxy.core import fact_channels as fc
-
-    old = fc._file_control_select(cur, lambda c, t: True, lambda c, t, col: False)
+    old = ch.select_sql(cur, lambda c, t: True, lambda c, t, col: False)
     assert "NULL AS rerun" in old
 
 
@@ -1461,6 +1459,39 @@ def test_a_utility_control_deck_is_scored_pass_not_unscored(program, dd, body, l
     assert _st(flow, "jcl_utility_cards", jcl_utility_cards=[card]) == ["pass"]
 
 
+_DB2_DECK = (
+    "RUNSTATS TABLESPACE DB1.TS1\n"
+    "      UPDATE SPACE\n"
+    "-- the next statement\n"
+    "  REORG TABLESPACE DB1.TS2\n"
+    "      SHRLEVEL CHANGE\n"
+    "      REPORT YES\n"
+    "  REPORT RECOVERY TABLESPACE DB1.TS3"
+)
+
+
+@pytest.mark.parametrize(
+    "line,verb,operands",
+    [
+        (11, "RUNSTATS", "TABLESPACE DB1.TS1 UPDATE SPACE"),  # a free-form statement, no continuation hyphen
+        (14, "REORG", "TABLESPACE DB1.TS2 SHRLEVEL CHANGE REPORT YES"),  # `REPORT YES` is an option, not a statement
+        (17, "REPORT", "RECOVERY TABLESPACE DB1.TS3"),  # `REPORT RECOVERY` starts one
+    ],
+)
+def test_a_db2_utility_statement_runs_until_the_next_utility_verb(line, verb, operands):
+    row = _row("INSTREAM", step_name="S1", dd_name="SYSIN", line=10, instream=_DB2_DECK)
+    flow = [_row("STEP", step_name="S1", step_ordinal=1, program="DSNUTILB", line=9), row]
+    card = dict(_card(verb, operands, line), dd="SYSIN", utility="DSNUTILB")
+    assert _st(flow, "jcl_utility_cards", jcl_utility_cards=[card]) == ["pass"]
+
+
+def test_a_db2_utility_statement_cut_at_its_first_line_is_not_a_pass():
+    row = _row("INSTREAM", step_name="S1", dd_name="SYSIN", line=10, instream=_DB2_DECK)
+    flow = [_row("STEP", step_name="S1", step_ordinal=1, program="DSNUTILB", line=9), row]
+    card = dict(_card("RUNSTATS", "TABLESPACE DB1.TS1", 11), dd="SYSIN", utility="DSNUTILB")
+    assert _st(flow, "jcl_utility_cards", jcl_utility_cards=[card]) == ["fail"]
+
+
 def test_a_card_in_a_dd_whose_statement_continues_is_scored_on_the_engines_own_row():
     """The engine's INSTREAM row for `//SYSIN DD *,` + `// DLM=ZZ` carries the statement's last line, so the card keyed
     on its real source line passes (#7065)."""
@@ -1470,3 +1501,40 @@ def test_a_card_in_a_dd_whose_statement_continues_is_scored_on_the_engines_own_r
     flow = [_row(**{**r, "kind": r["kind"]}) for r in jcl_job_flow(jcl)]
     card = dict(_card("DELETE", "PROD.X PURGE", 5), dd="SYSIN", utility="IDCAMS")
     assert _st(flow, "jcl_utility_cards", jcl_utility_cards=[card]) == ["pass"]
+
+
+def _ims(kind, name=None, line=1, **kw):
+    base = dict(kind=kind, name=name, parent=None, owner=None, dbd_name=None, bytes=None, line=line)
+    return SimpleNamespace(**dict(base, **kw))
+
+
+def _ims_status(rows, keyed):
+    eng = FakeEngine(files={"a.asm": SimpleNamespace(ims_gen=rows)})
+    sc = ec.Score()
+    ec.score_ims_gen(sc, "a.asm", {"ims_gen": keyed}, eng)
+    return [c.status for c in sc.checks]
+
+
+_PSB_KEY = [
+    {"kind": "PCB", "name": "HKEPDB2", "line": 2},
+    {"kind": "SENSEG", "name": "KEEP", "pcb": "HKEPDB2", "line": 3},
+    {"kind": "PSB", "name": "HKEPPSB", "line": 5},
+]
+
+
+def _psb_rows(dbd="HKEPDB2"):
+    return [
+        _ims("PCB", "PCB@2", 2, dbd_name=dbd),
+        _ims("SENSEG", "KEEP", 3, owner="PCB@2"),
+        _ims("PSBGEN", "HKEPPSB", 5),
+    ]
+
+
+def test_an_unlabelled_pcb_is_keyed_by_its_dbd_and_the_key_psb_is_the_psbgen_row():
+    """HKEP H-0117 (#7065): the key names a PCB by its DBDNAME and the PSBGEN row `PSB`."""
+    assert _ims_status(_psb_rows(), _PSB_KEY) == ["pass", "pass", "pass"]
+
+
+def test_a_senseg_under_a_pcb_of_another_dbd_or_a_missing_psbgen_fails():
+    assert _ims_status(_psb_rows(dbd="OTHERDB"), _PSB_KEY) == ["missing", "fail", "pass"]
+    assert _ims_status(_psb_rows()[:2], _PSB_KEY) == ["pass", "pass", "missing"]

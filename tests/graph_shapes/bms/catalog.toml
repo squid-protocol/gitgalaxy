@@ -1,0 +1,175 @@
+# Graph shapes for BMS (#10127). Our own fixtures; `expect` is what the assembler does with the map source (HLASM Language
+# Reference, COPY; CICS TS BMS macros), `observed` what the engine draws today.
+# Run: python tests/tools/graph_shapes.py bms
+
+[[case]]
+id = "IMP-BMS-001"
+kind = "import"
+title = "COPY of a member"
+shape = "import:copy"
+status = "supported"
+expect = ["MAPA.bms -> ATTRS.bms"]
+[case.files]
+"MAPA.bms" = '''
+MAPA     DFHMSD TYPE=&SYSPARM,MODE=INOUT,LANG=COBOL,TERM=3270-2
+MAP1     DFHMDI SIZE=(24,80),LINE=1,COLUMN=1
+         COPY  ATTRS
+         DFHMSD TYPE=FINAL
+         END
+'''
+"ATTRS.bms" = '''
+FLD1     DFHMDF POS=(1,1),LENGTH=8,ATTRB=(ASKIP,NORM)
+'''
+
+[[case]]
+id = "IMP-BMS-002"
+kind = "import"
+title = "COPY in lower case with a name field"
+shape = "import:copy"
+status = "supported"
+expect = ["MAPA.bms -> ATTRS.bms"]
+[case.files]
+"MAPA.bms" = '''
+MAPA     DFHMSD TYPE=&SYSPARM,MODE=INOUT,LANG=COBOL,TERM=3270-2
+MAP1     DFHMDI SIZE=(24,80),LINE=1,COLUMN=1
+pull     copy  attrs
+         DFHMSD TYPE=FINAL
+         END
+'''
+"ATTRS.bms" = '''
+FLD1     DFHMDF POS=(1,1),LENGTH=8,ATTRB=(ASKIP,NORM)
+'''
+
+[[case]]
+id = "IMP-BMS-003"
+kind = "import"
+title = "COPY with sequence numbers in columns 73-80"
+shape = "import:copy"
+status = "supported"
+expect = ["MAPA.bms -> ATTRS.bms"]
+[case.files]
+"MAPA.bms" = '''
+MAPA     DFHMSD TYPE=&SYSPARM,MODE=INOUT,LANG=COBOL,TERM=3270-2
+MAP1     DFHMDI SIZE=(24,80),LINE=1,COLUMN=1
+         COPY  ATTRS                                                    00010000
+         DFHMSD TYPE=FINAL
+         END
+'''
+"ATTRS.bms" = '''
+FLD1     DFHMDF POS=(1,1),LENGTH=8,ATTRB=(ASKIP,NORM)
+'''
+
+[[case]]
+id = "IMP-BMS-004"
+kind = "import"
+title = "COPY written inside an INITIAL literal"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"MAPA.bms" = '''
+MAPA     DFHMSD TYPE=&SYSPARM,MODE=INOUT,LANG=COBOL,TERM=3270-2
+MAP1     DFHMDI SIZE=(24,80),LINE=1,COLUMN=1
+         DFHMDF POS=(1,1),LENGTH=10,INITIAL='COPY ATTRS'
+         DFHMSD TYPE=FINAL
+         END
+'''
+"ATTRS.bms" = '''
+FLD1     DFHMDF POS=(1,1),LENGTH=8,ATTRB=(ASKIP,NORM)
+'''
+
+[[case]]
+id = "IMP-BMS-005"
+kind = "import"
+title = "COPY on a comment line"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"MAPA.bms" = '''
+MAPA     DFHMSD TYPE=&SYSPARM,MODE=INOUT,LANG=COBOL,TERM=3270-2
+MAP1     DFHMDI SIZE=(24,80),LINE=1,COLUMN=1
+*        COPY  ATTRS
+.*       COPY  ATTRS
+         DFHMSD TYPE=FINAL
+         END
+'''
+"ATTRS.bms" = '''
+FLD1     DFHMDF POS=(1,1),LENGTH=8,ATTRB=(ASKIP,NORM)
+'''
+
+[[case]]
+id = "IMP-BMS-006"
+kind = "import"
+title = "a member name used as a map field name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"MAPA.bms" = '''
+MAPA     DFHMSD TYPE=&SYSPARM,MODE=INOUT,LANG=COBOL,TERM=3270-2
+MAP1     DFHMDI SIZE=(24,80),LINE=1,COLUMN=1
+ATTRS    DFHMDF POS=(2,1),LENGTH=8
+         DFHMSD TYPE=FINAL
+         END
+'''
+"ATTRS.bms" = '''
+FLD1     DFHMDF POS=(1,1),LENGTH=8,ATTRB=(ASKIP,NORM)
+'''
+
+[[case]]
+id = "CALL-BMS-001"
+kind = "call"
+title = "CALL written inside an INITIAL literal"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"MAPA.bms" = '''
+MAPA     DFHMSD TYPE=&SYSPARM,MODE=INOUT,LANG=COBOL
+MAP1     DFHMDI SIZE=(24,80),LINE=1,COLUMN=1
+         DFHMDF POS=(1,1),LENGTH=10,INITIAL='CALL ATTRS'
+         DFHMSD TYPE=FINAL
+         END
+'''
+"ATTRS.bms" = '''
+FLD1     DFHMDF POS=(1,1),LENGTH=8
+'''
+
+[[case]]
+id = "CALL-BMS-002"
+kind = "call"
+title = "CALL on a comment line"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"MAPA.bms" = '''
+MAPA     DFHMSD TYPE=&SYSPARM,MODE=INOUT,LANG=COBOL
+MAP1     DFHMDI SIZE=(24,80),LINE=1,COLUMN=1
+*        CALL  ATTRS
+         DFHMSD TYPE=FINAL
+         END
+'''
+"ATTRS.bms" = '''
+FLD1     DFHMDF POS=(1,1),LENGTH=8
+'''
+
+[[case]]
+id = "CALL-BMS-003"
+kind = "call"
+title = "a member name used as a field name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"MAPA.bms" = '''
+MAPA     DFHMSD TYPE=&SYSPARM,MODE=INOUT,LANG=COBOL
+MAP1     DFHMDI SIZE=(24,80),LINE=1,COLUMN=1
+ATTRS    DFHMDF POS=(2,1),LENGTH=8
+         DFHMSD TYPE=FINAL
+         END
+'''
+"ATTRS.bms" = '''
+FLD1     DFHMDF POS=(1,1),LENGTH=8
+'''

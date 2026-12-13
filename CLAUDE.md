@@ -14,8 +14,8 @@ generation, dependency mapping, and 3D visualization. CLI entry points: `galaxys
 This engine is the hub of several sibling repos — the language-crucible benchmark corpus
 (pinned by CI), the keyword-rosetta cross-language control corpus (whose CI checks out THIS
 repo's main), gitgalaxy-raw-output (scan evidence), squid-telemetry, and population-analyses —
-plus local-only directories (the `gitgalaxy/data/` source pool; the stale `v1`–`v5`/`temp/`/
-`threat_hunter/` copies — only `v6` is live). **`docs/ecosystem.md` is the canonical map**: per-
+plus local-only directories (the `gitgalaxy/data/` source pool, and `v6`, the primary checkout, whose working tree
+lags `origin/main`: read committed files with `git show origin/main:<path>` and branch worktrees off `origin/main`). **`docs/ecosystem.md` is the canonical map**: per-
 repo purpose, where every skill lives, the cross-repo workflows and their merge order, and the
 PR convention — any PR in a cross-repo workflow must carry a "Cross-repo" note naming its
 companion PRs, which side merges first, and what re-runs after. Read it before a crucible pin
@@ -34,26 +34,26 @@ python tests/ruff_audit.py --ci                # baseline-gated lint (see "Basel
 python tests/mypy_audit.py --ci                # baseline-gated type check
 python tests/dead_key_audit.py --ci            # baseline-gated dead-config-key audit
 python tests/doc_refs_audit.py --ci            # baseline-gated stale paths/links/flags/modules in hand-written docs
-ruff format .                                  # zero-tolerance formatting (not baseline-gated)
+ruff format <changed files>                    # zero-tolerance formatting (not baseline-gated); never a bare `ruff format .`
 ```
 
 ## Working autonomously: commits & PRs to main
 
-Commits and PRs targeting `main` are pre-authorized: don't ask before `git commit` or `gh pr create`. This does not
-extend to merging a PR, force-pushing, or any destructive git operation (`reset --hard`, `--no-verify`, rewriting
-published history): those need explicit confirmation each time. Commit only files relevant to the change (never
-`git add -A`), check `main..HEAD` carries no unrelated work, and run the relevant baseline-gated audits /
-`crucible_check.py` before pushing anything that touches parsing logic.
+Commits and PRs targeting `main` are pre-authorized: don't ask before `git commit` or `gh pr create`. Merging a PR,
+force-pushing and any destructive git operation (`reset --hard`, `--no-verify`, rewriting published history) need
+explicit confirmation each time. Commit only files relevant to the change (never `git add -A`), check `main..HEAD`
+carries no unrelated work, and run the relevant audits / `crucible_check.py` before pushing parsing-logic changes.
 
+- **PR file cap: headless agents only** (churn workers, unattended sessions: at most the file cap your launch prompt
+  states); a headed session has none. How to tell which you are: `.claude/rules/pr-file-cap.md`.
 - `.gitignore` ignores `*.json` repo-wide: a new committed JSON (data, a baseline, generated package
   data) needs a `!path` whitelist line like the existing ones, or `git add -f`. Confirm with
   `git ls-files <path>` before pushing.
-- A PR merged into a stacked base branch (not main) never fires its `Closes #N`; stacked PRs run few CI checks until retargeted.
+- A PR merged into a stacked base branch (not main) never fires its `Closes #N`; stacked PRs run few checks until retargeted.
 - Text with backticks (PR bodies, commit messages, rulings) goes through a quoted heredoc
   (`<<'EOF'`) or a file, never an unquoted heredoc or a double-quoted `-c` string.
 - Third-party code, papers or tools: `docs/research/third-party-material-policy.md` (ideas only, never their code).
-- Agent knowledge (lessons, traps, owner policy) lives in the repo, not personal memory:
-  `.claude/rules/agent-memory.md`.
+- Agent knowledge (lessons, traps, owner policy) lives in the repo: `.claude/rules/agent-memory.md`.
 
 ## Scratch files & working directory
 
@@ -67,7 +67,7 @@ catches it) and deleted before the task ends.
 Data flows through `gitgalaxy/core/` in a fixed pipeline, each stage handing off to the next
 (writeup: `gitgalaxy/core/README.md`):
 
-1. **`aperture.py`** — zero-trust ingestion filter (rejects binaries/huge files pre-I/O).
+1. **`aperture.py`** — pre-read file filter (rejects binaries and huge files before reading).
 2. **`guidestar_lens.py`** — parses manifests for an "Intent Lock" baseline.
 3. **`prism.py`** — splits source into executable payload vs. comment/doc surface, shielding string literals.
 4. **`detector.py`** — applies the per-language regex rules from `gitgalaxy/standards/language_standards/` (a package:
@@ -92,7 +92,7 @@ brain, or changing `SIGNAL_SCHEMA`, means a golden re-bless with the drift attri
 
 - **Before editing a file, even when the task names exact lines**, check its risk standing (brief Sections 7, 8, 11: `python tests/tools/generated_branch.py show docs/gitgalaxy_architecture_brief.md`, published daily to the `generated` branch and not in the checkout, or the self-scan DB) rather than guess how conservative to be. Query recipes, DB regen, and dependency caveats: `docs/agents/self-scan-orientation.md`.
 - Signal looks wrong for a file: check the engine's actual extraction first (`galaxyscope <path> --db-only --debug --output <scratch>`, grep `[WORKER-TRACE]`). Details, including the registry-declaration trap (a string value inside a language's `rules` is compiled to a regex; helper keys go at the TOP LEVEL of the definition) and scan non-determinism (`GALAXYSCOPE_MAX_WORKERS=1`): `docs/agents/detector-debugging.md`.
-- Adding or hardening a language: read `gitgalaxy/standards/how_to_add_a_language.md` directly (never paraphrase it); use the `harden-language-extraction` skill. Layout of strict/gauntlet tests: `docs/agents/language-signatures.md`.
+- Adding or hardening a language: read `gitgalaxy/standards/how_to_add_a_language.md` directly (never paraphrase it); use the `add-language` skill for a new language and `harden-language-extraction` for an existing one. Layout of strict/gauntlet tests: `docs/agents/language-signatures.md`.
 
 ## Baseline-gated audits (ruff / mypy / dead-key / doc-refs)
 
@@ -108,15 +108,13 @@ renamed path, a dropped flag, a new module with no README row) is fixed in the s
 (not line numbers); a new finding or new duplicate of a baselined line still fails. Details:
 `docs/agents/baseline-audits.md`.
 
-Don't write module-level optional-import fallbacks (`try: import yaml` / `except ImportError: yaml
-= None`): a local mypy with `types-PyYAML` passes, but CI's mypy env (`tests/requirements-mypy.txt`)
-has no stubs and fails. Import lazily inside the function.
+No module-level optional-import fallbacks (`try: import yaml` / `except ImportError: yaml = None`): CI's mypy env
+(`tests/requirements-mypy.txt`) has no stubs and fails. Import lazily inside the function.
 
 ## Mainframe / COBOL
 
 - Ground-truth ledger (`tests/cobol_mainframe/ground_truth_ledger.json`): `mainframe-ground-truth.yml` runs
-  `ground_truth_ledger.py check` on **every** PR and fails on an unlisted mismatch *and* on a listed one that no
-  longer reproduces. After a change that moves a score: `mainframe_corpus.py fetch`, then `ground_truth_ledger.py update`;
+  `ground_truth_ledger.py check` on **every** PR; it fails on an unlisted mismatch and on a listed one that no longer reproduces. After a change that moves a score: `mainframe_corpus.py fetch`, then `ground_truth_ledger.py update`;
   new entries are `UNTRIAGED` until you `assign` a cause with an issue; explain the moves in the PR.
 - **Every engine or forge defect found on a mainframe estate is logged in
   `tests/cobol_mainframe/field_testing.json`, in the same PR that finds or fixes it** (CI fails on an invalid record or
@@ -124,9 +122,10 @@ has no stubs and fails. Import lazily inside the function.
 - **Every port-side blocker (det port, transaction forge, facade, harness, runtime) goes in
   `tests/cobol_mainframe/port_blockers.json` the same way** (regenerate with `tests/tools/port_blockers.py report --write`;
   `test_port_blockers.py` fails on an invalid ledger or stale page, #5051).
-- Porting loop (`porting-loop` skill) and deterministic port (`det-port` skill; after a translator change run
-  `det_port.py check --work DIR` and re-prove exactly the ports it lists).
-- Full text (tiers, cross-verify, oracle register, #5057 render rule, epic #3445): `docs/agents/mainframe.md`.
+- Skills: `porting-loop`; `det-port` (after a translator change run `det_port.py check --work DIR`, re-prove exactly the
+  ports it lists). Full text (tiers, cross-verify, oracle register, #5057 render rule, epic #3445): `docs/agents/mainframe.md`.
+- Jobol to Java in 1 easy step (milestone #47, epic #10900, findings `docs/java_like/README.md`): skills `java-target`
+  (a hand-written proven target per program) and `java-proto-loop` (prototype stages behind `GITGALAXY_DET_PROTO`).
 
 ## Testing conventions
 
@@ -136,16 +135,14 @@ package) inserts that directory onto `sys.path` and imports it as a bare top-lev
 (`ModuleNotFoundError: No module named 'tests'`; CI runs the `pytest` script). Working pattern: any file under
 `tests/extraction/languages/`. Verify a new test file with plain `pytest <file>` from an unrelated directory.
 
-- Never `os.environ.setdefault` / assign scan env vars (e.g. `GITGALAXY_DISABLE_GIT_HISTORY`) at
-  import time or process-wide in a module tests import: it leaks across the pytest session (it
-  broke `test_chronometer`). Use a save/restore context manager.
+- Never assign scan env vars (e.g. `GITGALAXY_DISABLE_GIT_HISTORY`) at import time or process-wide in a module tests
+  import: it leaks across the pytest session (broke `test_chronometer`). Use a save/restore context manager.
 - A `tests/tools` script inserts REPO_ROOT on `sys.path` BEFORE any `from gitgalaxy` import
   (`# noqa: E402`); otherwise a shared venv's editable install of another checkout runs silently.
-- Python 3.11 is the floor (`requires-python = ">=3.11"`, ruff `target-version = "py311"`, the CI
-  matrix). A local 3.12 hides newer syntax (an f-string reusing its quote inside `{}`):
-  `ruff check <changed files>` before pushing.
-- Evidence-report tests assert only the case under test, never counts from committed reports. Use
-  `db2_fixture(..., isolate=True)` (`tests/tools/test_evidence_report.py`) for single-route Db2 tests.
+- Python 3.11 is the floor (`requires-python`, ruff `target-version`, the CI matrix). A local 3.12 hides newer syntax
+  (an f-string reusing its quote inside `{}`): `ruff check <changed files>` before pushing.
+- Evidence-report tests assert only the case under test, never committed counts; single-route Db2 tests use
+  `db2_fixture(..., isolate=True)` (`tests/tools/test_evidence_report.py`).
 
 ## The Differential Scan (PR protocol for engine/regex changes)
 
@@ -153,10 +150,13 @@ Any PR touching parsing logic (`detector.py`, `language_standards/`, `prism.py`,
 verified against `tests/golden_master_audit/` / `tests/golden_master_zero_dep_audit/` by the
 `crucible-audit` CI check. A failing diff is either a bug or an intentional improvement needing a re-bless.
 **Never hand-edit these fixtures** (they are directories of per-section JSON parts, #3384). Regenerate with
-`python tests/tools/crucible_check.py --update --yes` (both fixtures, own venvs, re-runs `pip install -e . --no-deps`);
+`tests/tools/box/golden-lock.sh python tests/tools/crucible_check.py --update --yes` (both fixtures, own CI-matched venvs, re-runs `pip install -e . --no-deps`; the lock keeps two blesses apart,
+`.claude/rules/golden-master-guidelines.md`);
 explain *why* output changed in the PR description. Call `update_golden_master.py` directly only from inside one
 mode's venv: from your default shell it silently updates just one fixture (#2547).
 
+- **Never `git stash` or `git clean` here** (owner rule; denied in `.claude/settings.json`): a stash in a shared
+  checkout strands another session's work, and `git clean -fdx` deletes `.crucible_venvs/`. Commit to a branch instead.
 - **Never reuse a shared/personal venv across worktrees** (its editable install points at one checkout: false "zero
   diff" locally, real drift in CI, #579/#723). Use `crucible_check.py`.
 - `crucible_check.py` output is capped (~28 of N differences shown): scoping a bless needs your own regenerate and
@@ -169,18 +169,16 @@ mode's venv: from your default shell it silently updates just one fixture (#2547
 
 ## Changing CI to make it faster or cheaper
 
-Read `docs/ci_experiments_log.md` first: what has been tried, measured and dropped (and why), so a dead end is not
-re-proposed. The pool of ~20 concurrent runners (as of 2026-10-24, `.claude/rules/ci-workflows.md`) is the limit, so judge a change by the **slot-minutes** it frees (a
-queued job holds no slot), not by how many runner requests it removes. Add an entry, with the measurement and its
-sample, in the PR that makes the change.
+Read `docs/ci_experiments_log.md` first (what was tried, measured and dropped). The ~40-runner pool (shared by the
+whole account, `.claude/rules/ci-workflows.md`) is the limit: judge a change by the **slot-minutes** it frees (a queued
+job holds no slot), not by runner requests removed. Add an entry, with the measurement and its sample, in the PR.
 
 ## Running the OS x Python matrix on a PR
 
-`full-suite-gate.yml` has no PR trigger (#4518): it runs nightly, on `v*` tags and when `post-merge.yml` dispatches it,
-so a PR head never goes through the matrix unless asked. For an OS- or version-sensitive change (Windows paths, 3.11
-syntax): add the `shepherd:matrix` label (auto-merge waits for a green run on that head), or
-`gh workflow run "Full Suite Gate (All OS x Python)" --ref <branch>`. Don't add a `pull_request`/`synchronize` trigger
-(#3209, #4518). Details: `docs/agents/full-suite-matrix.md`.
+`full-suite-gate.yml` has no PR trigger (#4518): it runs nightly, on `v*` tags and when `post-merge.yml` dispatches it.
+For an OS- or version-sensitive change (Windows paths, 3.11 syntax): add the `shepherd:matrix` label (auto-merge waits
+for a green run on that head), or `gh workflow run "Full Suite Gate (All OS x Python)" --ref <branch>`. Don't add a
+`pull_request`/`synchronize` trigger (#3209, #4518). A `shepherd:merge` PR that fixes a `ci-red-main` issue or adds an unguarded platform-tool / path-case test gets the matrix without the label (#8425); guard such tests. Details: `docs/agents/full-suite-matrix.md`.
 
 ## Comparative claims and AST comparison
 
@@ -191,15 +189,14 @@ syntax): add the `shepherd:matrix` label (auto-merge waits for a green run on th
   `docs/self_scan/tri_comparison_README.md`; confirm `ctags --version` says "Universal Ctags" (Arduino ctags silently
   degrades to 2-tool, PR #2111); regenerate only with `--all --write`; never hand-set `status`/`verdict`/`still_reproduces`.
 - A rate-only tie is broken by absolute count of *validated-correct* occurrences, never unverified counts.
-- A specific evidenced case where GitGalaxy beats tree-sitter goes in `docs/why_gitgalaxy_beats_ast_here.md` as a dated
-  Claim N (narrow, measured before/after).
+- A case where GitGalaxy beats tree-sitter goes in `docs/why_gitgalaxy_beats_ast_here.md` as a dated Claim N (narrow, before/after).
 - Full text: `docs/agents/claims-and-ast-comparison.md`.
 
 ## Issue generation and pipeline/CI triage
 
-Pinned-model subagents keep routine triage off the main context: `.claude/agents/issue-triage.md` (files well-formed
-issues from findings) and `.claude/agents/pipeline-manager.md` (CI / Dependabot triage; reports, never merges, closes or
-pushes on its own authority). Invoke via the `issue-generation` / `pipeline-check` skills or the Agent tool.
+Pinned-model subagents: `.claude/agents/issue-triage.md` (files issues from findings) and
+`.claude/agents/pipeline-manager.md` (CI / Dependabot triage; reports, never merges, closes or pushes). Invoke via the
+`issue-generation` / `pipeline-check` skills or the Agent tool.
 
 ## Model tiering
 

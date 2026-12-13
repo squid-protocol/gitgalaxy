@@ -114,6 +114,11 @@ CLOSES_CONDITIONAL = re.compile(r"[ \t]*#[ \t]*endif\b")
 # Text fallback for a region tree-sitter misparsed (an ERROR node, or an ``else if`` split by ``#ifdef`` read as a
 # nested function definition): comments and literals blanked, then every ``name (`` that is not a keyword.
 STRIP = re.compile(r"/\*.*?\*/|//[^\n]*|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'", re.S)
+# A comment (skipped), or a number / string / char literal with the suffix written on it (group 1).
+LITERAL_SUFFIX = re.compile(
+    r"""/\*.*?\*/|//[^\n]*|(?:(?<![\w.])\.?[0-9](?:'?[0-9A-Za-z.])*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')(_\w*)?""",
+    re.S,
+)
 # An explicit destructor call (`p->~T(`, `x.~T(`, `T::~T(`) names the unit `~T`, as tree-sitter's destructor_name does.
 TEXT_CALL = re.compile(
     r"(?:(?<=->)|(?<=\.)|(?<=::))\s*~\s*([A-Za-z_]\w*)\s*(?:<[^;{}()]*>\s*)?\(|\b([A-Za-z_]\w*)\s*\("
@@ -158,8 +163,21 @@ def _parser(lang):
     return tree_sitter_language_pack.get_parser(PARSER_LANG[lang])
 
 
+def _dereferenced(fn):
+    """The operand of a callee written ``(*p)`` / ``(**a->b)``, else ``fn`` itself (#10128: the engine reads these)."""
+    if fn is None or fn.type != "parenthesized_expression" or fn.named_child_count != 1:
+        return fn
+    inner = fn.named_children[0]
+    if inner.type != "pointer_expression" or not decode_bytes(inner.text).startswith("*"):
+        return fn
+    while inner is not None and inner.type == "pointer_expression":
+        inner = inner.child_by_field_name("argument")
+    return inner
+
+
 def callee_node(fn):
-    """The name node of a call's ``function`` node, or None for an expression (``(*p)(x)``, ``t[i](x)``)."""
+    """The name node of a call's ``function`` node, or None for an expression (``(a ? f : g)(x)``, ``t[i](x)``)."""
+    fn = _dereferenced(fn)
     while fn is not None:
         if fn.type in ("identifier", "field_identifier", "destructor_name"):
             return fn
@@ -194,15 +212,21 @@ def decode_bytes(raw):
 
 def _macro_prefixed_call(n):
     """A bare macro statement (no semicolon) fused with the call after it: tree-sitter reads `MACRO f(x);` inside a
-    function body as a declaration of a function `f` returning type `MACRO` (srb2's `HUDONLY`, #6266)."""
+    function body as a declaration of a function `f` returning type `MACRO` (srb2's `HUDONLY`, #6266). A newer C grammar (tree-sitter-language-pack 1.24.0,
+    #8481) also swallows the statements between the macro and the call into an ERROR child of the same declaration
+    (`INLEVEL\n if (!p) return f(L);\n g(L, h(p));`): the call is then a `function_declarator` after the ERROR."""
     if n.type != "declaration" or n.parent is None or n.parent.type != "compound_statement":
         return False
     return (
         len(n.children) >= 2
         and n.children[0].type == "type_identifier"
-        and re.fullmatch(r"[A-Z][A-Z0-9_]+", decode_bytes(n.children[0].text))
-        is not None  # a macro, not `OString s(x)`
-        and n.children[1].type == "function_declarator"
+        and (
+            re.fullmatch(r"[A-Z][A-Z0-9_]+", decode_bytes(n.children[0].text))
+            is not None  # a macro, not `OString s(x)`
+            or decode_bytes(n.children[0].text) in ("else", "do")  # `else f(L);` after a fused macro statement (#8481)
+        )
+        and any(c.type == "function_declarator" for c in n.children[1:])
+        and all(c.type in ("ERROR", "function_declarator", ";") for c in n.children[1:])
     )
 
 
@@ -367,6 +391,11 @@ class Body:
                 end = inner.start_byte if inner is not None else n.end_byte
                 self._text_calls(n.text[: end - n.start_byte])
             elif _macro_prefixed_call(n):  # `HUDONLY\n lua_getfield(L, 1);` reads as a declaration of that name
+                if any(
+                    c.type == "ERROR" for c in n.children
+                ):  # the statements fused in: the ERROR branch's bookkeeping
+                    self.broken = True
+                    self.desynced |= _unescaped_quotes(n.text) % 2 == 1
                 self._text_calls(n.text)
             elif n.type == "ERROR":
                 self.broken = True
@@ -383,6 +412,10 @@ class Body:
                     # `p->~T<A>()`: the destructor's unit is `~T`, template arguments dropped
                     self.calls.setdefault(decode_bytes(name.text).split("<", 1)[0], shape(n))
                     callees.add(name.id)
+            elif n.type == "user_defined_literal":  # `500_ms` calls `operator""_ms`; no `_`: a std suffix (#9328)
+                suffix = next((decode_bytes(c.text) for c in n.children if c.type == "literal_suffix"), "")
+                if suffix.startswith("_"):
+                    self.calls.setdefault('operator""' + suffix, "literal")
             elif n.type == "destructor_name" and n.id not in callees and _templated_dtor(n):
                 self.calls.setdefault(decode_bytes(n.text), "statement")  # `p->~T<A>()` parses as `p->~T < A > ()`
             elif n.type == "identifier" and n.id not in callees:  # a struct field is never a function reference
@@ -406,7 +439,13 @@ class Body:
                 stack.extend(d.children)
         return self._local_names
 
+    def _literal_calls(self, text):
+        for suffix in LITERAL_SUFFIX.findall(text):
+            if suffix:
+                self.calls.setdefault('operator""' + suffix, "unparsed")
+
     def _text_calls(self, raw):
+        self._literal_calls(decode_bytes(raw))
         text = STRIP.sub(" ", decode_bytes(raw))
         for m in TEXT_CALL.finditer(text):
             name = "~" + m.group(1) if m.group(1) else m.group(2)
@@ -585,6 +624,8 @@ class TextBody(Body):
             self._text_calls(_member_initializers(body).encode())
         else:
             self._text_calls(body.encode())
+            # `body` has its literals blanked; a macro class's literals belong to its members, so only here
+            self._literal_calls(re.sub(DIRECTIVE, " ", raw[open_at : end + 1], flags=re.M))
         head = text[:open_at]
         ctor = re.match(
             r"\s*(?:[\w:<>~*&\s]*?[\s*&:])?([A-Za-z_]\w*)\s*\(", head

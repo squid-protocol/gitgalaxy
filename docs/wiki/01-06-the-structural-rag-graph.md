@@ -9,7 +9,7 @@ description: "> **The Flaw in Modern RAG**"
 >
 > The GalaxyScope engine rejects arbitrary token slicing. By leveraging the AST-free **blAST Engine**, we chunk the codebase biologically. We parse the repository at the exact boundaries of its structural logic, extracting a 97-signal structural vector per function, and rolling them up into a massive, highly relational Knowledge Graph.
 >
-> We don't just feed text to an AI; we give it a multi-dimensional, queryable map of the physical universe across all 78 languages in the registry (as of 2026-11-04).
+> We don't just feed text to an AI; we give it a multi-dimensional, queryable map of the physical universe across all 79 languages in the registry (as of 2026-11-04).
 
 ## The Tree-sitter Trap: Why We Abandoned ASTs
 
@@ -34,12 +34,12 @@ By using our AST-free physics engine, we build import and call graphs without a 
 
 Instead of slicing by lines of code, the engine uses the `func_start` optical sensors to identify the exact boundaries of executable logic. Every method, function, and subroutine becomes a discrete "Satellite."
 
-For every single Satellite, the engine extracts a **97-signal vector** of pure architectural DNA based on our [Taxonomical Equivalence Map](./03-03-claim-3-taxonomy-map.md). 
+For every single Satellite, the engine extracts a **98-signal vector** of pure architectural DNA based on our [Taxonomical Equivalence Map](./03-03-claim-3-taxonomy-map.md). 
 
 For a single function, the database records:
 * **The Raw Geometry:** Big-O Branching complexity, argument counts, total lines of code.
 * **The Physics:** `io` (Disk/Network boundaries), `flux` (State mutation), `concurrency` (Threads/Async).
-* **The Risks:** `danger` (Destructive OS commands), `bailout_hits` (Panics/Exits), `safety_neg` (Bypassed types).
+* **The Risks:** `danger` (Destructive OS commands), `bailout_hits` (Error Exits: raise/throw/abort), `safety_neg` (Unsafe Constructs: sprintf/strcpy/void*/any).
 * **The Telemetry:** `print_hits` vs `telemetry` (Amateur prints vs Professional logging).
 
 ## 2. The Holographic Hierarchy (The Roll-Up)

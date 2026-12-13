@@ -4,19 +4,19 @@
     "File Composition Distribution"
   ],
   "value": {
-    "Callbacks & Closures Files": "1.9% (65)",
-    "Compute Cores Files": "2.2% (73)",
-    "Data / Markup / Trivial": "20.5% (691)",
-    "Declarative / Non-Code": "21.4% (719)",
-    "Encapsulated Accessors Files": "1.5% (50)",
-    "Generic / Templated Code Files": "2.2% (73)",
-    "Interface Declarations Files": "12.9% (434)",
-    "Large Core Modules": "10.4% (349)",
-    "Large Core Modules (2)": "7.8% (262)",
-    "Large Core Modules (3)": "8.9% (300)",
-    "Many-Argument Workhorses Files": "2.2% (75)",
-    "Parameter Forwarders Files": "5.4% (180)",
-    "State Mutators Files": "2.3% (77)",
-    "Type Conversions Files": "0.5% (16)"
+    "Callbacks & Closures Files": "1.0% (44)",
+    "Compute Cores Files": "2.4% (102)",
+    "Data / Markup / Trivial": "19.4% (818)",
+    "Declarative / Non-Code": "19.6% (827)",
+    "Encapsulated Accessors Files": "2.3% (95)",
+    "Generic / Templated Code Files": "2.1% (87)",
+    "Interface Declarations Files": "10.9% (458)",
+    "Large Core Modules": "11.1% (468)",
+    "Large Core Modules (2)": "8.6% (364)",
+    "Large Core Modules (3)": "10.1% (427)",
+    "Many-Argument Workhorses Files": "3.1% (130)",
+    "Parameter Forwarders Files": "5.0% (210)",
+    "State Mutators Files": "3.4% (143)",
+    "Type Conversions Files": "1.0% (41)"
   }
 }

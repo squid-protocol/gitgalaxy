@@ -28,7 +28,6 @@ issue text (#2856: a dummy section is a record layout, no executable logic).
 
 import re
 import sys
-import time
 from pathlib import Path
 
 import pytest
@@ -45,6 +44,7 @@ if _LANGUAGES_DIR not in sys.path:
     sys.path.insert(0, _LANGUAGES_DIR)
 
 from _strict_harness import assert_redos_immune  # noqa: E402 # type: ignore
+from _timing import assert_cpu_below  # noqa: E402
 
 HLASM = LANGUAGE_DEFINITIONS["hlasm"]
 HLASM_RULES = HLASM["rules"]
@@ -489,14 +489,15 @@ def test_hlasm_remarks_after_operands_do_not_fire_rules():
     assert not HLASM_RULES["concurrency"].search(line2)
 
 
-def test_hlasm_exec_cics_alternations_do_fire_mid_line():
-    # The one deliberate exception to statement anchoring: the CICS/SQL
-    # command surface matches at the translator level wherever it appears --
-    # which is also why a danger phrase inside a C'...' literal counts
-    # (gitgalaxy#2535; the rosetta shell's string decoy pins the same fact).
+def test_hlasm_exec_cics_inside_a_quoted_operand_does_not_fire():
+    # Owner 2026-11-29/30 reversed gitgalaxy#2535 (strings counted by design): `EXEC` counts only in operation
+    # position, so a danger phrase inside a C'...' literal is text, not a command.
     lit = "DECOY    DC    C'EXEC CICS ABEND decoy text'\n"
-    assert HLASM_RULES["high_risk_execution"].search(lit)
-    assert HLASM_RULES["panics_and_aborts"].search(lit), "EXEC CICS ABEND is the #2878 termination dual"
+    assert not HLASM_RULES["high_risk_execution"].search(lit)
+    assert not HLASM_RULES["panics_and_aborts"].search(lit)
+    stmt = "         EXEC CICS ABEND ABCODE('X')\n"
+    assert HLASM_RULES["high_risk_execution"].search(stmt)
+    assert HLASM_RULES["panics_and_aborts"].search(stmt), "EXEC CICS ABEND is the #2878 termination dual"
 
 
 def test_hlasm_abend_dual_is_deliberate():
@@ -931,9 +932,7 @@ def test_a_language_without_the_pass_is_unchanged():
     ],
 )
 def test_eploc_scan_is_redos_immune(payload):
-    start = time.perf_counter()
-    _eploc_units(payload)
-    assert time.perf_counter() - start < 5
+    assert_cpu_below(lambda: _eploc_units(payload), 5.0, what="EPLOC scan")
 
 
 _NASM_DIRECTIVE_LINES = [
@@ -1006,7 +1005,62 @@ def test_hlasm_debt_ignores_operand_text(text):
     assert not HLASM_RULES["fragile_debt"].search(text)
 
 
+_IMS_DBD_MEMBER = (
+    "* KEEP DATABASE\n"
+    "         DBD    NAME=HKEPDB,ACCESS=(HDAM,VSAM)\n"
+    "         SEGM   NAME=KEEP,BYTES=40\n"
+    "         DBDGEN\n"
+    "         FINISH\n"
+    "         END\n"
+)
+_IMS_PSB_MEMBER = (
+    "         PCB    TYPE=DB,DBDNAME=HKEPDB,PROCOPT=G,KEYLEN=16\n"
+    "         SENSEG NAME=KEEP\n"
+    "         PSBGEN PSBNAME=HKEPPSB,LANG=COBOL\n"
+    "         END\n"
+)
+
+
+@pytest.mark.parametrize("member", [_IMS_DBD_MEMBER, _IMS_PSB_MEMBER, _IMS_PSB_MEMBER.replace("PSBGEN", "psbgen")])
+def test_an_ims_generation_member_named_asm_resolves_to_hlasm(member):
+    # #7065 (HKEP): a DBD / PSB source has no CSECT or USING; PSBGEN / DBDGEN alone prove it is HLASM.
+    lang, _conf, _family = LanguageDetector(LANGUAGE_DEFINITIONS, {}).focus("asm/HKEPPSB.asm", member)
+    assert lang == "hlasm", f"an IMS generation member named .asm must resolve to hlasm (got {lang!r})"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "* PSBGEN is only named in this comment\n",
+        "section .text\n; DBDGEN\nglobal _start\n_start:\n    mov eax, 1\n",
+        "section .data\nmsg db 'PSBGEN here', 0\n",
+    ],
+)
+def test_psbgen_outside_the_operation_field_is_not_hlasm_evidence(text):
+    assert not HLASM["internal_discriminator"].search(text)
+
+
 def test_hlasm_debt_marker_must_be_on_the_comment_line():
     # the marker on the next statement, or a `*` that is not in column 1
     assert not HLASM_RULES["fragile_debt"].search("* note\nX DC CL3'xxx'\n")
     assert not HLASM_RULES["fragile_debt"].search("   * HACK\n")
+
+
+# #9422: the remarks field (after the first blank outside quotes) is a comment for every EXEC rule, not just
+# ssr_boundaries. Owner 2026-11-29/30 (#2535 reversed): a quoted operand does not count either.
+_EXEC_REMARK_RULES = {
+    "events": "EXEC CICS SIGNAL EVENT(E1)",
+    "listeners": "EXEC CICS RECEIVE INTO(X)",
+    "serialization_parsing": "EXEC CICS TRANSFORM DATATOXML",
+    "ui_framework": "EXEC CICS SEND MAP('M')",
+    "memory_alloc": "EXEC CICS GETMAIN SET(P)",
+}
+
+
+@pytest.mark.parametrize(("rule", "stmt"), sorted(_EXEC_REMARK_RULES.items()))
+def test_hlasm_exec_rule_counts_in_operation_not_in_remarks(rule: str, stmt: str):
+    pat = LANGUAGE_DEFINITIONS["hlasm"]["rules"][rule]
+    assert len(pat.findall(f"         {stmt}\n")) == 1
+    assert len(pat.findall(f"         LR    R1,R2      {stmt}\n")) == 0
+    assert len(pat.findall(f"         WTO   'a b'   {stmt}\n")) == 0
+    assert len(pat.findall(f"         MVC   OUT,=C'{stmt}'\n")) == 0

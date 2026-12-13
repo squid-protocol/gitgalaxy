@@ -25,7 +25,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `crates/bevy_reflect/src/impls/uuid.rs` (Blind Bottleneck - High Blast Radius, missing documentation)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER.** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER.** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:** 1. **Raw Memory Manipulation:** Files such as `crates/bevy_ptr/src/lib.rs`, `crates/bevy_ecs/src/entity/clone_entities.rs`, and `crates/bevy_ecs/src/query/fetch.rs` contain raw memory manipulation, type aliasing, and `unsafe` Rust. Any pointer arithmetic, lifetime casting, or buffer logic here must be heavily scrutinized for undefined behavior (UB), out-of-bounds access, or broken aliasing rules.
 2. **Concurrency Exposure:** The engine heavily parallelizes tasks. When modifying modules like `crates/bevy_tasks/src/task_pool.rs`, `crates/bevy_winit/src/system.rs`, or the `render` sub-crates, you must strictly respect established atomics, memory barriers, and synchronization primitives.

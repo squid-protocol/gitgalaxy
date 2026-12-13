@@ -42,7 +42,8 @@ re-export counts (`export { b } from './b.js'`, `pub use`, dart `export`,
 `part`/`part of`): it binds the unit in order to re-publish it. Where the
 language's load form is a call, the call is the statement: `require(`,
 `import(`, `__import__(`, `importlib.import_module(`, `Type.forName(`,
-`dofile(`, `load_extension(`, `@import(`. csharp's alias directive
+`dofile(`, `load_extension(`, `@import(`, and groovy's `loadScript(` /
+`runScript(`. In JavaScript / TypeScript a comment between the `(` and the specifier (`import(/* webpackChunkName: "x" */ './m')`) does not hide the load, and the host's own loader (`module?.require(`, `require.main.require(`, `process.mainModule.require(`) is one; the test framework's loaders (`jest.requireActual(`, `jest.requireMock(`, `vi.importActual(`, `vi.importMock(`, `vi.requireActual(`) read a file at run time and are loads; `require.resolve(`, `import.meta.resolve(`, `jest.mock(` and AMD `define([...])` name a path without loading it and draw no edge (#10124). A TypeScript type argument on one of those loaders or on `require` (`jest.requireActual<Mod>('./m')`) does not hide the load. A `#` specifier is looked up in the `imports` map of the nearest `package.json` (exact key, then the longest `*` pattern); an alias the map points only at other packages draws no edge (#10124). A loader word after a dot with blank space around it (`loader . require(`, `loader.` at the end of a line) is a member of that object and draws no edge, while the host receivers above are read however they are wrapped (#10124). A `package.json` target that names build output (`./dist/x.js`) which was not scanned is read as the source under `rootDir`, when that package's `tsconfig.json` declares both `outDir` and `rootDir`; neither is inferred (#10124). `import.meta.glob(` and `require.context(` name a set of files, not one, and stay outside the contract. A TypeScript `/// <reference path="x.d.ts" />` in the leading comment block (before any code) is a file load and draws an edge to the file (`./` assumed); `types=` / `lib=` name packages and draw none (#10124). csharp's alias directive
 `using Alias = Target.Namespace;` binds a unit and was already captured for
 the graph; it joins the count (crucible 95 → 96). go's single-line aliased
 form `import _ "embed"` / `import f "fmt"` joins for the same reason.
@@ -128,6 +129,16 @@ Mod.Name` is scored, against the files of Mod declaring Name; the engine no long
 engine's edge already lands inside the package and nothing disagrees, keep the "any file of the
 package" scoring.
 
+**Exception, R and HCL only** (#3799, owner decision 2026-12-04; principle: capture every real call and
+dependency, never at the cost of false edges). In R and HCL a package or module *is* its folder, so every
+file in that folder is a correct import target: a Terraform `source = "../.."` and an R `library(pkg)` of a
+package held in the repository depend on those files, and there is no one package file to point at. No other
+language gets this exception. The graph comparison scores both that way. The engine draws that edge (#10126): an HCL module `source` of `./m`, `../m`, `.` or `..` is one edge to each `.tf`
+file directly in the folder, and an R `library(pkg)` (or `require`, `requireNamespace`, `loadNamespace`) of a package
+whose `DESCRIPTION` is in the repo is one edge to each `R/*.R` file of it (`core/r_packages.py`), the importer
+excluded. A package name several `DESCRIPTION` files declare resolves to the one holding the importer, else to none.
+A registry address, a git URL or a package outside the repo draws no edge, and no name search runs for either.
+
 **C8 · A build variant resolves to the importer's own variant** (#3641, decided by Joe
 2026-09-25). When the same file exists in parallel source trees for different builds
 (`scala-2/` and `scala-3/`, `jvm/` and `js/`, a symlinked `include/` copy of `Core/`), the
@@ -143,6 +154,19 @@ pick one candidate:
 - Sibling modules (`service_a/` vs `service_b/`) are not variants and stay ambiguous (#261).
 - An importer in a shared tree (`src/main/scala/`) compiles against every variant, so no single
   copy is its own and it draws no edge.
+- C-family includes (`include_names_file_literally`): when the token's path context picks none of several
+  same-named headers (a bare `"Utilities.h"`, or a framework prefix no directory has, `<AsyncDisplayKit/X.h>`),
+  the header in the importer's own tree is the one its include path reaches (the #6266 rule, #10128). It needs a
+  shared directory and no tie; a header only a sibling module holds (`<SDWebImage/X.h>` for a file under
+  `SDWebImageMapKit/`) stays unmatched.
+
+**C9 · A file glob is an edge to each file it names** (#10123). Crystal's `require "./d/*"` is every
+`.cr` file directly in `d`, and `require "./d/**"` every one in the tree under it; the compiler itself
+expands the pattern, so each file is owed, the importer excluded. This is not C7's whole-package
+wildcard, and not a further exception to it: C7 is about a package or namespace, where the names the
+importer uses pick the files, while a file glob names files by path and loads all of them. Only a glob
+relative to the importer expands. One that names a search path (the stdlib, a shard) draws no edge and
+never falls back to a name search. A language opts in with `imports_expand_globs`.
 
 ## Edge kinds: every import edge has a kind and a confidence (#8161)
 
@@ -203,6 +227,13 @@ kinds"). It applies to the graph `_dependency_capture` builds, not to this count
   command position; two crucible edges lost, recorded in the bless scope.
 - **go `import (…)` groups** count 1 (C2) — the same shape as rust's
   `use a::{b, c}`; the graph counts the specs.
+- **ruby computed paths** (#10123) — `require path`, `File.join(root, "x")`,
+  an interpolated (`"#{root}/x"`) or concatenated (`"x/" + name`) literal and a
+  single-quoted `'#{__dir__}/x'` record no module: the path exists only at run
+  time, and the written text would draw a guessed edge. `__dir__` and
+  `File.dirname(__FILE__)` around literals stay read. `$LOAD_PATH` changes do
+  not steer resolution (a literal `require` still resolves by name). The
+  `import` count is unchanged, and counts `Object.autoload` with a literal path.
 
 ## The 46-language audit
 

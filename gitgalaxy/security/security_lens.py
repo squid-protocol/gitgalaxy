@@ -17,6 +17,8 @@ from typing import Any
 
 from gitgalaxy.core.rule_prefilter import derive_literal_gate, fold_haystack
 from gitgalaxy.security.credential_lexicon import COBOL_CREDENTIAL_ALTERNATION, CODE_CREDENTIAL_ALTERNATION
+from gitgalaxy.security.long_lines import CHUNK, OVERLAP
+from gitgalaxy.security.mainframe_secrets import MAINFRAME_SECRET_LANGUAGES, mainframe_secret_sites
 from gitgalaxy.standards.language_standards.identifiers import VIRAMA
 
 logger = logging.getLogger("security_lens")
@@ -256,13 +258,46 @@ _DEAD_CODE_COMMAND = (
 _COBOL_SEP = r"(?:[ \t]+|[ \t]*(?:\r?\n(?:\d{6})?[ \t]*){1,3})"
 
 
+def _must_consume_non_ascii(regex: re.Pattern[str]) -> bool:
+    """True only when every match of `regex` provably consumes a non-ASCII character, so an ASCII-only haystack has
+    no match. Whitelist proof: no IGNORECASE (case folding maps U+017F / U+212A onto ASCII), and a TOP-LEVEL
+    (unconditional) item that is a non-ASCII literal or a class of non-ASCII literals/ranges, alone or repeated at
+    least once. Anything else, including a parse surprise, is False (the line is read as before)."""
+    parser = getattr(re, "_parser", None)
+    if parser is None or regex.flags & re.IGNORECASE:
+        return False
+    try:
+        tree = parser.parse(regex.pattern, regex.flags)
+    except Exception:  # any surprise means "no proof"
+        return False
+
+    def non_ascii_atom(op: Any, av: Any) -> bool:
+        if str(op) == "LITERAL":
+            return av > 127
+        if str(op) == "IN":
+            return bool(av) and all(
+                (str(o) == "LITERAL" and v > 127) or (str(o) == "RANGE" and v[0] > 127) for o, v in av
+            )
+        return False
+
+    for op, av in tree:
+        name = str(op)
+        if non_ascii_atom(op, av):
+            return True
+        repeated = name in {"MAX_REPEAT", "MIN_REPEAT", "POSSESSIVE_REPEAT"} and av[0] >= 1 and len(av[2]) == 1
+        if repeated and non_ascii_atom(*av[2][0]):
+            return True
+    return False
+
+
 class SecurityLens:
     """
     Static Application Security Testing (SAST) Engine.
 
-    Identifies raw structural vulnerabilities (Regex Signatures, Shannon Entropy,
-    and Data Flow Taint) and evaluates them against dynamically injected Policy Thresholds
-    augmented by Network Centrality metrics.
+    Identifies raw structural vulnerabilities (Regex Signatures and Shannon Entropy)
+    and evaluates them against dynamically injected Policy Thresholds. Data-flow taint
+    tracking was removed (#3101), and this lens does not read network centrality: it
+    works file-by-file, and graph metrics are applied downstream of it.
     """
 
     def __init__(self):
@@ -384,6 +419,23 @@ class SecurityLens:
                 r"child_process\.(?:exec|spawn|fork)|"
                 r'(?:window|global|this|globalThis)\[[ \t]*(?:["\'][a-zA-Z]["\'][ \t]*\+[ \t]*){1,15}["\'][a-zA-Z]["\'][ \t]*\][ \t]*\(|'
                 r"\$[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*\s*\(\s*\$_(?:POST|GET|COOKIE|REQUEST|HEADERS)|"
+                # #8433: Python malware idioms, scoped to python in HIGH_RISK_EXECUTION_SCOPE. `exec(` of a decoded
+                # or built string (a plain literal or a bare name is not matched), a base64 payload written to
+                # a file (decode-and-drop stagers), and `marshal.loads(` (the code-object loader of obfuscated droppers).
+                r"(?<![\w.])exec[ \t]*\([ \t]*(?:(?:base64\.)?b64decode|(?:zlib\.)?decompress|codecs\.decode|marshal\.loads|bytes\.fromhex|f[\"'\x60]|[\"'][^\"'\n]{0,80}[\"'][ \t]*(?:%|\+|\.format|\.join)|[A-Za-z_][\w.]{0,40}\.decode[ \t]*\()|"
+                r"\.write[ \t]*\([ \t]*(?:base64\.)?b64decode[ \t]*\(|"
+                r"\bmarshal\.loads[ \t]*\(|"
+                # #8433 slice 2: javascript-obfuscator identifiers (`_0x` + 4-6 LOWERCASE hex, used as a call, an index or a
+                # string-array / wrapper assignment; `0x1f`, `my_0x1a2b`, `_0xFFFF` and a bare mention stay silent).
+                r"(?-i:(?<![\w$])_0x[0-9a-f]{4,6})(?![\w$])[ \t]*(?:[(\[]|=[ \t]*(?:\[|function\b))|"
+                # #8433 slice 2: a `pull_request_target` workflow (runs with secrets on a fork's PR) that checks out or runs
+                # the PR head: a `ref:` / `repository:` / `run:` line, or a script-body line, that expands github.head_ref or
+                # github.event.pull_request.head.*. An env-var assignment (`BRANCH: ${{ github.head_ref }}`) is the safe form.
+                r"\bpull_request_target\b(?:[^\n]*\n){0,150}?(?:(?:-[ \t]*)?(?:ref|repository|run)[ \t]*:|(?![\w.-]+[ \t]*:))[^\n]*"
+                r"\$\{\{[ \t]*github\.(?:head_ref|event\.pull_request\.head\.(?:ref|sha|repo\.full_name))[ \t]*\}\}|"
+                # #8433 slice 2: the whole secrets context serialised (`toJSON(secrets)`), the exfiltration idiom; one named
+                # secret (`toJSON(secrets.X)`) and other contexts (`toJSON(github)`) are not it.
+                r"\$\{\{[^}\n]{0,80}?\btoJSON[ \t]*\([ \t]*secrets[ \t]*\)|"
                 r"getattr\s*\(\s*__import__\s*\(|importlib\.import_module\s*\(|\brequire\s*\(\s*(?!['\"])[a-zA-Z_$]|__builtins__\[|Assembly\.Load\s*\(|"
                 r"\$\{\{\s*github\.event\.(?:issue|pull_request|comment|review|push\.commits).*?\}\}",
                 re.I | re.X,
@@ -435,7 +487,7 @@ class SecurityLens:
             ),
             # 7. Low-Level Cryptographic & Bitwise Operations
             "bitwise_ops": re.compile(
-                r"\b\w+[ \t]*=[ \t]*(?:\w+[ \t]*\^[ \t]*\w+[ \t]*){2,20}|"
+                r"\b\w+[ \t]*=[ \t]*\w+(?:[ \t]*\^[ \t]*\w+){2,20}|"
                 r"(?:\w+\[[^\]\n]{1,50}\][ \t]*\^[ \t]*=?[ \t]*(?:0x[0-9a-fA-F]+|\d+|\w+)[ \t]*;[ \t]*){3,20}",
                 re.I,
             ),
@@ -699,6 +751,17 @@ class SecurityLens:
             key: derive_literal_gate(regex, prefer_selective=True) for key, regex in self.HIDDEN_TEXT_SIGNATURES.items()
         }
 
+        # The long-line pass (#8429) re-reads every 250+ char line in pieces, so a skipped line saves far more than a
+        # skipped file does: a 1-char literal is worth probing there, and an ASCII-only line can skip every signature
+        # whose match must consume a non-ASCII character.
+        self._long_line_gates: dict[str, Any] = {
+            key: self._signature_gates.get(key) or derive_literal_gate(regex, min_literal_len=1, prefer_selective=True)
+            for key, regex in self.THREAT_SIGNATURES.items()
+        }
+        self._non_ascii_only: set[str] = {
+            key for key, regex in self.THREAT_SIGNATURES.items() if _must_consume_non_ascii(regex)
+        }
+
     def restrict_signatures(self, keys: tuple[str, ...]) -> None:
         """Scan only the main signatures in `keys` (#5500). `scan_content` walks `_scan_plan`, built
         at construction, so assigning a narrower `THREAT_SIGNATURES` afterwards changes nothing."""
@@ -740,6 +803,7 @@ class SecurityLens:
     # import line in a comment imports nothing: these read the code stream too (hidden text is the
     # exception, see HIDDEN_TEXT_SIGNATURES). Prose files still scan them -- no code stream there.
     CODE_STREAM_SIGNALS = CODE_STREAM_SIGNALS | {"safety_bypasses", "reflection_metaprogramming", "homoglyphs"}
+    LONG_LINE_SKIPPED = frozenset({"dead_code", "homoglyphs"})  # #8429: not re-read on lines of 250+ chars
     PROSE_SKIPPED_SIGNALS = (CODE_STREAM_SIGNALS - {"reflection_metaprogramming", "homoglyphs"}) | {"dead_code"}
 
     # #5463: each high_risk_execution alternative is only an execution vector in the languages that have
@@ -767,7 +831,7 @@ class SecurityLens:
         "apex",
         "yaml",
     }
-    _MAINFRAME = frozenset({"cobol", "jcl", "rexx", "pli", "hlasm", "bms", "easytrieve", "db2_sql", "csd"})
+    _MAINFRAME = frozenset({"cobol", "jcl", "rexx", "pli", "hlasm", "bms", "easytrieve", "db2_sql", "csd", "clist"})
     HIGH_RISK_EXECUTION_SCOPE: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = tuple(
         (re.compile(pat, re.I), langs)
         for pat, langs in (
@@ -786,9 +850,12 @@ class SecurityLens:
             (r"assert\b", frozenset({"php"})),
             (r"child_process\b", _JS_FAMILY),
             (r"(?:window|global|this|globalThis)\[", _JS_FAMILY),
+            (r"pull_request_target\b", frozenset({"yaml"})),
+            (r"_0x", _JS_FAMILY),
             (r"\$\{\{", frozenset({"yaml", "markdown"})),
             (r"\$", frozenset({"php"})),
             (r"(?:getattr|importlib|__builtins__)\b", frozenset({"python", "embedded_python"})),
+            (r"(?:exec\b|marshal\.loads\b|\.write\b)", frozenset({"python", "embedded_python"})),
             (r"require\b", _JS_FAMILY | {"php", "ruby", "perl"}),
             (r"Assembly\.Load\b", frozenset({"csharp", "powershell"})),
         )
@@ -813,11 +880,56 @@ class SecurityLens:
         indents = [len(line) - len(line.lstrip()) if len(line) < 250 else 0 for line in lines]
         return "\n".join(line.strip() if len(line) < 250 else "" for line in lines), indents
 
+    @staticmethod
+    def _long_line_secret_hits(
+        text: str | list[tuple[int, str]],
+        regex: re.Pattern[str],
+        gate: Any = None,
+        folded: dict[int, str] | None = None,
+    ) -> list[tuple[int, int, str]]:
+        """(line, column, text) of each `regex` match on a line of 250+ chars, both 1-indexed in the ORIGINAL file.
+        A line is read in overlapping pieces (`long_lines.CHUNK` / `OVERLAP`); a match seen in two pieces counts once.
+
+        `text` is the file, or its already-cut [(line_no, line)] of 250+ chars. `gate` is the signature's
+        required-literal gate (rule_prefilter.derive_literal_gate): a line it rejects cannot hold a match, so no piece of
+        it can either and the line is skipped -- the same one-sided proof the main pass uses (#3173). `folded` caches
+        fold_haystack(line) per line_no across signatures."""
+        step = CHUNK - OVERLAP
+        hits: list[tuple[int, int, str]] = []
+        long_lines = (
+            text
+            if isinstance(text, list)
+            else [(no, line) for no, line in enumerate(text.splitlines(), 1) if len(line) >= 250]
+        )
+        for line_no, line in long_lines:
+            if gate is not None:
+                literals, needs_fold = gate
+                if needs_fold:
+                    hay = folded.get(line_no) if folded is not None else None
+                    if hay is None:
+                        hay = fold_haystack(line)
+                        if folded is not None:
+                            folded[line_no] = hay
+                else:
+                    hay = line
+                if not any(lit in hay for lit in literals):
+                    continue
+            spans: list[tuple[int, int]] = []
+            for start in range(0, len(line), step):
+                for m in regex.finditer(line[start : start + CHUNK]):
+                    lo, hi = start + m.start(), start + m.end()
+                    # the overlap shows one value to two pieces (the later one possibly without the name's head)
+                    if any(lo < e and hi > b for b, e in spans):
+                        continue
+                    spans.append((lo, hi))
+                    hits.append((line_no, lo + 1, m.group(0).strip()))
+        return hits
+
     def scan_content(
         self, content: str, code_stream: str | None = None, prose: bool = False, language: str | None = None
     ) -> dict:
         """
-        Executes primary regex scanning, entropy calculation, and multi-line data flow taint tracking.
+        Executes primary regex scanning and entropy calculation. Data-flow taint tracking was removed (#3101).
 
         `code_stream` is the comment-blanked, line-preserving payload from prism (CODE_STREAM_SIGNALS
         read it; omitted -> they read `content`). `prose=True` marks a file with no executable
@@ -954,6 +1066,72 @@ class SecurityLens:
 
             counts[key] = counts.get(key, 0) + new_hits
 
+        # ---> MAINFRAME CREDENTIAL SHAPES (#8625) <---
+        # A JCL `PASSWORD=` is 8 characters and unquoted, so the `hardcoded_secrets` signature above (16+ quoted
+        # characters) cannot see it. Counted onto the same signal for the languages that carry these shapes.
+        if language in MAINFRAME_SECRET_LANGUAGES:
+            mf_sites = mainframe_secret_sites(content)
+            if mf_sites:
+                key = "hardcoded_secrets"
+                counts[key] = counts.get(key, 0) + len(mf_sites)
+                snips = snippets.setdefault(key, [])
+                site_list = sites.setdefault(key, [])
+                site_list.extend([None] * (len(snips) - len(site_list)))
+                for line_no, col, label in mf_sites:
+                    if len(snips) < 3 and label not in snips:
+                        snips.append(label)
+                        site_list.append(None if is_auto_gen else [line_no, col])
+                    if not is_auto_gen:
+                        positions[key].append(line_no)
+
+        # ---> LONG-LINE SIGNATURES (#8429) <---
+        # `_armor` emptied every line of 250+ chars, so a hit on one was never seen. Re-read only those lines, in
+        # overlapping short pieces, for every main signature that is one-line by nature (each piece is under the
+        # armor limit, so each regex stays bounded). Not re-read: dead_code (reads comment text the code stream
+        # blanks) and homoglyphs (needs its whole line). See docs/known_blind_spots.md.
+        # Each haystack is cut into its long lines once, and each long line folded once, for all signatures: on a
+        # 19 MB one-line JSON fixture the per-signature re-split and ungated piece sweep cost 34 s of a 37 s scan.
+        long_cut: dict[int, list[tuple[int, str]]] = {}
+        long_folded: dict[int, dict[int, str]] = {}
+        has_long_line = any(len(line) >= 250 for line in content.splitlines())
+        for key, regex, raw_only in self._scan_plan if has_long_line else ():
+            if key in self.LONG_LINE_SKIPPED or (prose and key in self.PROSE_SKIPPED_SIGNALS):
+                continue
+            if raw_only:
+                # Hidden text reads the raw line whole: its lookbehinds / pairing lookaheads would misfire at a
+                # piece edge, and the pattern is character classes with bounded lookarounds (linear).
+                long_hits = [
+                    (line_no, m.start() + 1, m.group(0))
+                    for line_no, line in enumerate(content.splitlines(), 1)
+                    if len(line) >= 250
+                    for m in regex.finditer(line)
+                ]
+            else:
+                src = code_stream if (code_stream is not None and key in self.CODE_STREAM_SIGNALS) else content
+                if id(src) not in long_cut:
+                    long_cut[id(src)] = [(no, line) for no, line in enumerate(src.splitlines(), 1) if len(line) >= 250]
+                    long_folded[id(src)] = {}
+                lines = long_cut[id(src)]
+                if key in self._non_ascii_only:
+                    lines = [(no, line) for no, line in lines if not line.isascii()]
+                long_hits = self._long_line_secret_hits(
+                    lines, regex, self._long_line_gates.get(key), long_folded[id(src)]
+                )
+            if key == "high_risk_execution":
+                long_hits = [h for h in long_hits if self._high_risk_applies(h[2], language)]
+            if not long_hits:
+                continue
+            counts[key] = counts.get(key, 0) + len(long_hits)
+            snips = snippets.setdefault(key, [])
+            site_list = sites.setdefault(key, [])
+            site_list.extend([None] * (len(snips) - len(site_list)))
+            for line_no, col, snip in long_hits:
+                if len(snips) < 3 and snip not in snips:
+                    snips.append(snip)
+                    site_list.append(None if is_auto_gen else [line_no, col])
+                if not is_auto_gen:
+                    positions[key].append(line_no)
+
         # ---> 3. SHANNON ENTROPY (Obfuscation Detection) <---
         entropy_hits = 0
         entropy_snippets: list[str] = []
@@ -970,6 +1148,20 @@ class SecurityLens:
                     if entropy > 4.8:
                         entropy_hits += 1
                         positions["entropy"].append(bisect.bisect_right(line_starts, match.start()))
+                        if len(entropy_snippets) < 3:
+                            entropy_snippets.append(extracted_string[:60] + "...")
+
+            # #8429: `_armor` emptied every line of 250+ chars, so a literal on one was never measured. The
+            # extractor already bounds a literal at 1024 chars, so it reads the raw long line (not 200-char pieces,
+            # which would cut a 300-char literal in two); a pass over a line is linear in its quote count.
+            for line_no, line in enumerate(content.splitlines(), 1):
+                if len(line) < 250:
+                    continue
+                for match in self.string_extractor.finditer(line):
+                    extracted_string = match.group(2)
+                    if extracted_string.count(" ") < 3 and self._calculate_shannon_entropy(extracted_string) > 4.8:
+                        entropy_hits += 1
+                        positions["entropy"].append(line_no)
                         if len(entropy_snippets) < 3:
                             entropy_snippets.append(extracted_string[:60] + "...")
 

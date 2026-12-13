@@ -198,3 +198,14 @@ def test_a_scan_drops_dead_branch_calls_and_keeps_the_rest(tmp_path):
     assert {"live", "kept_defined", "kept_built", "kept_vs", "kept_else"} <= calls
     assert not {"dead_zero", "dead_toggle", "dead_ifdef"} & calls
     assert Path(dbs[0]).exists()
+
+
+def test_apple_sdk_target_macros_are_never_unset_toggles():
+    """#10128: `TargetConditionals.h` defines the `TARGET_*` family; a repo that only tests it leaves it live."""
+    source = (
+        "#if TARGET_OS_IOS\nint a;\n#elif TARGET_OS_WATCH || TARGET_CPU_ARM64\nint b;\n#endif\n"
+        "#if TARGET_IPHONE_SIMULATOR\nint c;\n#endif\n#if defined(TARGET_OS_SIMULATOR) && TARGET_OS_SIMULATOR\nint d;\n#endif\n"
+        "#if CGFLOAT_IS_DOUBLE\nint f;\n#endif\n"
+        "#if defined(MY_FEATURE)\nint e;\n#endif\n"
+    )
+    assert unset_toggles([source], []) == {"MY_FEATURE"}

@@ -1,6 +1,10 @@
 """#4268: an IEBGENER / ICEGENER step of a generated JCL job runs as a copy only while its SYSIN is DUMMY or empty
 (`dfsort.iebgener`, proven against GnuCOBOL in test_dfsort_4268.py); a control statement or a SYSIN dataset is refused by
-name through `steps.utility`, never copied as if it were a plain copy."""
+name through `steps.utility`, never copied as if it were a plain copy.
+#10086: a DUMMY / NULLFILE SYSUT1 is a copy too (it leaves SYSUT2 empty, IBM Support node 668887; with DISP=MOD
+the tasklet appends nothing, run in test_jcl_forged_dataflow_4891.py)."""
+
+import json
 
 import pytest
 
@@ -48,6 +52,62 @@ def test_a_control_statement_is_refused_by_name(card):
 def test_a_sysin_dataset_is_refused_not_copied():
     line = _gen_tasklet(_forge("IEBGENER", [], [{"dd": "SYSIN", "dsn": "APP.CTL(GEN)"}]))
     assert 'steps.utility("GEN"' in line and "its SYSIN is a dataset of control statements" in line
+
+
+_DUMMY_IN = {"dd": "SYSUT1", "kind": "DUMMY"}
+_OUT = {"dd": "SYSUT2", "dsn": "APP.OUT", "disp": "OLD"}
+
+
+@pytest.mark.parametrize("program", ["IEBGENER", "ICEGENER"])
+@pytest.mark.parametrize(
+    "sysut2",
+    [
+        _OUT,
+        {"dd": "SYSUT2", "dsn": "APP.OUT", "disp": "NEW"},
+        {"dd": "SYSUT2", "dsn": "APP.OUT", "disp": "SHR"},
+        {"dd": "SYSUT2", "dsn": "&&T", "disp": "NEW"},
+        {"dd": "SYSUT2", "kind": "TEMP"},
+        {"dd": "SYSUT2", "kind": "DUMMY"},
+        {"dd": "SYSUT2", "kind": "SYSOUT", "sysout": "A"},
+    ],
+)
+def test_a_dummy_sysut1_is_a_copy_that_empties_sysut2(program, sysut2):
+    line = _gen_tasklet(_forge(program, [], [_DUMMY_IN, sysut2]))
+    assert 'steps.copy("GEN"' in line and 'steps.utility("GEN"' not in line
+
+
+_DATA_IN = {"dd": "SYSUT1", "dsn": "APP.IN", "disp": "SHR"}
+
+
+@pytest.mark.parametrize("program", ["IEBGENER", "ICEGENER"])
+@pytest.mark.parametrize("refs", [None, ["*.OUTSTEP.OUTDD"]])
+def test_a_dataset_copied_to_a_sysout_sysut2_is_a_copy_onto_a_spool(program, refs):
+    """#10086: IEBGENER to SYSOUT is a plain copy; the DD is the job's spool (`Dd.spool`), not a refused utility."""
+    sysut2 = {"dd": "SYSUT2", "kind": "SYSOUT", "sysout": "A", **({"output_refs": refs} if refs else {})}
+    forge = _forge(program, [], [_DATA_IN, sysut2])
+    line = _gen_tasklet(forge)
+    assert 'steps.copy("GEN"' in line and 'steps.utility("GEN"' not in line
+    (src,) = forge.sources().values()
+    cfg = next(t for k, t in src.items() if k.endswith("JobConfig"))
+    want = f'Dd.spool("SYSUT2", "A", {json.dumps(",".join(refs)) if refs else "null"})'
+    assert want in cfg
+
+
+@pytest.mark.parametrize("dsn", ["APP.OUT", "&&T"])
+def test_a_dummy_sysut1_onto_a_mod_sysut2_is_a_copy(dsn):
+    line = _gen_tasklet(_forge("IEBGENER", [], [_DUMMY_IN, {"dd": "SYSUT2", "dsn": dsn, "disp": "MOD"}]))
+    assert 'steps.copy("GEN"' in line and 'steps.utility("GEN"' not in line
+
+
+@pytest.mark.parametrize("sysut1", [[], [{"dd": "SYSUT1", "kind": "TEMP"}], [_DUMMY_IN, _DUMMY_IN]])
+def test_any_other_sysut1_without_a_dataset_is_refused(sysut1):
+    line = _gen_tasklet(_forge("IEBGENER", [], [*sysut1, _OUT]))
+    assert 'steps.utility("GEN"' in line and "so SYSUT2 would be left as it was" in line
+
+
+def test_a_dummy_sysut1_with_control_statements_is_still_refused():
+    line = _gen_tasklet(_forge("IEBGENER", [{"body": " GENERATE MAXFLDS=1\n"}], [_DUMMY_IN, _OUT]))
+    assert 'steps.utility("GEN"' in line and "the IEBGENER GENERATE statement" in line
 
 
 def test_a_refused_step_counts_as_a_utility_step_to_port():

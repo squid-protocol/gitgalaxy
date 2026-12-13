@@ -717,6 +717,21 @@ images deflated before base64 (~5,000 lines: the image data lines go to about on
 GOBACK / PerformExit scaffolding moved into `cobolrt` (~2,600), the CICS EIBAID switch as a runtime table (~700),
 a storage that owns its image (`reset()` for the `arraycopy` line, ~900).
 
+**PERFORM / GOBACK scaffolding moved into `cobolrt` (`DetProgram`, 2026-12-10, #8486).** The first of the "next by
+size" items above. A service now `extends DetProgram` and keeps only `paragraphCount()` and the `run(int)` switch: the
+PERFORM stack, `perform`, `Goback`, `PerformExit`, `PerformDepthExceeded` and the GO TO bit live once in the runtime
+(a depth-limited program sets `performLimit`). Measured on the 195 cases of the five corpora reachable from a clean
+checkout, translate-only: service file median 1,045 -> 986 lines, 8-9 fewer branch points and 2 fewer methods a port,
+Java / COBOL code lines median x2.84 -> x2.69, `struct_branch` x6.10 -> x5.92. The invariance readings do not move
+(function_count 0.953, struct_branch 0.753, state_flux 0.781, arch_io 0.917, arch_ipc 0.714, code_loc 0.862). The
+dispatcher itself is checked against the text it replaced on random paragraph programs
+(`test_det_program_base_8486.py`: GO TO, PERFORM ranges, GOBACK, the depth limit, runaway loops). `det_parity.MODEL` is
+refit (the old overheads would warn on 74 ports). **Not measured here:** the equivalence proofs (no GnuCOBOL in the
+session), so every det port still has to be re-proved, and a port's mutants no longer include the dispatcher (it is
+runtime code now), so the L5 ledgers re-key. What remains of the ~325 median boilerplate lines a CICS service carries:
+`runTask`'s entry and exit, the two `handleLink` overloads, the COMMAREA `in_` / `fill_` / `out_` converters,
+`condition()` / `abended()` / `store()` and the `PARAGRAPHS` table.
+
 **Typed groups** (`--typed --groups`, no model). B3 types only items whose groups are never used whole, so a
 COMMAREA or a record read INTO stayed byte storage. With `--groups` the items inside such a group are typed too,
 and the group's bytes stay for its whole-group uses:
@@ -866,8 +881,8 @@ NULL is distinct.
   translator had emitted a call to a method the runtime did not have.
 - **EXEC DLI under CICS (#5278, register I5).** SCHD PSB, TERM, GU / GN / GNP, and ISRT / REPL / DLET (`DetDli.execIsrt` / `execChange`,
   rules `RT-DLI-EXEC-ISRT` / `-CHANGE`) are DetDli calls answering DIBSTAT. ASSUMED: a get is a get-hold where the PCB's PROCOPT allows an
-  update, so a REPL / DLET acts on the segment the previous get held; segments are fixed length, a SEGLENGTH other than the DBD's stops the
-  run by name. Every EXEC DLI command of the burned CICS programs (COPAUA0C, COPAUS0C, COPAUS1C) translates
+  update, so a REPL / DLET acts on the segment the previous get held; segments are fixed length: an ISRT stores the DBD's length of FROM, so a longer
+  SEGLENGTH (IBM requires at least the segment's length) changes nothing and a shorter one stops the run by name. Every EXEC DLI command of the burned CICS programs (COPAUA0C, COPAUS0C, COPAUS1C) translates
   (pinned in `test_det_dli.py`). COPAUA0C has no hole at all: `det_port.py run --all-cases --translate-only` translates 344/344 statements
   (its INITIALIZE ... REPLACING of a table is C17, #5823; its three READ KEYLENGTH(LENGTH OF ...) take the mapped file's key, #5831). A BMP entered `USING` its I/O PCB and DB PCBs translates GN / GNP / DLET / CHKP ID(area) and answers DIBSTAT (#5857; CBPAUP0C
   translates 110/110, pinned in `test_det_dli.py`); its oracle side is linked (`ggdli.c`, #5889). Still holes: other EXEC DLI commands

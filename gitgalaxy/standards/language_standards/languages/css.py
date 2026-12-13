@@ -38,6 +38,12 @@ DEFINITION: dict[str, Any] = {
     # UPGRADED: Maps to Family 1 (Standard C-Style)
     # Rationale: Uses '/*' and '*/' for blocks; preprocessors add '//' for lines.
     "lexical_family": "standard_block",
+    # #10126: a `.scss` / `.sass` file's load rules resolve by Sass's own lookup
+    # (partials, index files), not the name search. Read by network_risk_sensor.
+    "imports_follow_sass_loading": True,
+    # #10126: load rules are read whole (galaxyscope.css_import_tokens); outside Sass a target is a URL,
+    # never a name to search for. Read by galaxyscope and network_risk_sensor.
+    "imports_follow_css_rules": True,
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_UNSUPPORTED,
@@ -53,7 +59,7 @@ DEFINITION: dict[str, Any] = {
             r"@media\b|@supports\b|@container\b|@starting-style\b|:(?:has|is|where|not)\s*\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)",
             re.I,
         ),
-        # 2. args (Parameters / Coupling)
+        # 2. args (Calls & Signatures With Arguments)
         # =====================================================================
         # A STATED ABSENCE (#2893). The `args` contract is "the parameters a
         # callable declares". CSS declares no callable, so it declares no
@@ -108,8 +114,8 @@ DEFINITION: dict[str, Any] = {
         # Corpus: keyword-rosetta `args-no-parameter-surface-morphology`.
         # =====================================================================
         "args": None,
-        # 3. linear (Sequential Boundaries)
-        # Structural boundaries. EXCLUDES: Access modifiers (none in CSS) and !important (freeze_hits).
+        # 3. structural_boundaries (Structural Keywords)
+        # Structural boundaries. EXCLUDES: Access modifiers (none in CSS) and !important (Immutability).
         # BUG FIX: all 8 at-rule alternatives are `@`-prefixed -- same
         # leading-\b bug as branch above. None ever matched.
         "structural_boundaries": re.compile(
@@ -140,13 +146,13 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety (Defensive Programming / Validation)
+        # 6. safety (Defensive Checks: assert/try/guards)
         # Defensive fallbacks and mathematical clamps.
         "safety": re.compile(
             r"@supports\b|\bvar\([^,]+,\s*(?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)|\b(?:minmax|clamp)\s*\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)|\bcontain\s*:\s*(?:strict|content|paint|layout)\b",
             re.I,
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_bypasses (Unsafe Constructs: universal selectors and ID overrides)
         # Universal selectors and high-specificity ID overrides.
         "safety_bypasses": re.compile(r"^[ \t]*\*|^[ \t]*#[\w-]+\s*(?:[:.[>+~][^{;]*)?\{", re.M | re.I),
         # 8. danger (High-Risk Execution / System Calls)
@@ -207,7 +213,7 @@ DEFINITION: dict[str, Any] = {
             r"(?<=[-\w])[ \t]*:[^;{}@%<>]{0,200}?\burl\s*\((?!\s*['\"]?\s*(?:data:|#))",
             re.I,
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Design Tokens and global properties exposed for script/component consumption.
         "api": re.compile(r":root\b|@property\b|--[a-zA-Z0-9_-]+\s*:|::part\s*\([^)]*\)", re.I),
         # 11. flux (State Mutation)
@@ -269,9 +275,10 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 24. import (Dependency Inclusions)
-        "import": re.compile(r"@import\b", re.I),
+        # #10126: Sass `@use` / `@forward` load a module and always quote it.
+        "import": re.compile(r"@(?:import\b|(?:use|forward)(?=[ \t\n]+['\"]))", re.I),
         "_dependency_capture": re.compile(
-            r"^[ \t]*@import[ \t\n]+(?:url\(\s*['\"]?|['\"])([^'\"\)\s;]+)",
+            r"^[ \t]*@(?:import[ \t\n]+(?:url\(\s*['\"]?|['\"])|(?:use|forward)[ \t\n]+['\"])([^'\"\)\s;]+)",
             re.I | re.M,
         ),
         # 25. ownership (Authorship Metadata)
@@ -328,14 +335,14 @@ DEFINITION: dict[str, Any] = {
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # Execution resets.
         "panics_and_aborts": re.compile(r"\b(unset|initial|revert|revert-layer)\b", re.I),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(?:transition-delay|animation-delay)\b", re.I),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": None,
         # 44. sync_locks (Resource Management & Stability)
         # Coordinating cascade layers and containment.
         "sync_locks": None,
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         # Explicit locks on data mutation.
         "immutability_locks": re.compile(r"!important\b|\bconstant\b", re.I),
         # 46. cleanup (Resource Cleanup / Teardown)
@@ -348,7 +355,7 @@ DEFINITION: dict[str, Any] = {
         # stylesheet is performing active memory management. Must remain `None`.
         # =====================================================================
         "cleanup": None,
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Scoping and part boundaries.
         # #2766: contract-level absence. @scope/::part/::slotted are DOM/style
         # isolation boundaries, not markers excluding a NAME from a public surface;

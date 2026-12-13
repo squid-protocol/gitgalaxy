@@ -569,6 +569,9 @@ def test_cpp_redos_immunity_sweep():
     assert_redos_immune(CPP_RULES["explicit_casts"], "(int " + "* " * 16000, timeout_sec=3.0)
     assert_redos_immune(CPP_RULES["_dependency_capture"], "#include <" + "a" * 100000, timeout_sec=3.0)
     assert_redos_immune(CPP_RULES["import"], "#include <" + "a" * 100000, timeout_sec=3.0)
+    assert_redos_immune(CPP_RULES["explicit_casts"], "(unsigned" + " int" * 30000, timeout_sec=3.0)
+    assert_redos_immune(CPP_RULES["explicit_casts"], "(unsigned" + " " * 100000, timeout_sec=3.0)
+    assert_redos_immune(CPP_RULES["import"], "#" + " " * 100000, timeout_sec=3.0)
     assert_redos_immune(CPP_RULES["pointers"], "&" + "a" * 100000, timeout_sec=3.0)
 
     # sanity: all still match their real positive cases after the sweep
@@ -585,7 +588,8 @@ def test_cpp_branch_deep_cases():
     assert p.search("co_await my_task();")
     assert p.search("if constexpr (sizeof(T) > 4)")
     assert p.search("for (auto&& x : v)")
-    assert p.search("x && y")
+    assert not p.search("x && y")  # short_circuit now (#8862)
+    assert CPP_RULES["short_circuit"].search("x && y")
     assert p.search("a ? b : c")
     assert p.search("while(true)")
     assert p.search("do { } while(0);")
@@ -724,3 +728,53 @@ def test_cpp_doc_excludes_ascii_star_banners():
     assert not doc.search("/******************************************************************************/")
     assert not doc.search("/*** section ***/")
     assert not doc.search("////////////////////////////////////////////////////////////////////////////////")
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        "fgets(buf, n, fp);",
+        "fputs(s, fp);",
+        "c = fgetc(fp);",
+        "fputc(c, fp);",
+        "p = mmap(0, n, PROT_READ, MAP_SHARED, fd, 0);",
+        "pread(fd, buf, n, off);",
+        "pwrite(fd, buf, n, off);",
+        "recvfrom(s, buf, n, 0, a, &l);",
+        "sendto(s, buf, n, 0, a, l);",
+        "recvmsg(s, &m, 0);",
+        "sendmsg(s, &m, 0);",
+    ],
+)
+def test_cpp_io_counts_libc_transfer_calls_8868(call):
+    assert CPP_RULES["io"].search(call), call
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "x.fgets(a);",
+        "p->mmap(a);",
+        "myfgets(buf);",
+        "fgetsx(buf);",
+        "int mmap_size = 4;",
+        "// fgets is not called here",
+        "#include <sys/mman.h>",
+        "close(fd);",
+        "fclose(fp);",
+    ],
+)
+def test_cpp_io_ignores_look_alikes_and_cleanup_8868(text):
+    assert not CPP_RULES["io"].search(text), text
+
+
+def test_cpp_cast_recall_include_next_and_declarator_guard_9470():
+    """#9470: multi-word / typedef / digit / paren-operand casts count; a declarator does not; `#include_next` imports."""
+    cast = CPP_RULES["explicit_casts"]
+    for src in ("(unsigned char)c", "(std::size_t)c", "(uint8_t)c", "(int)3", "(int)(x)"):
+        assert cast.search(f"y = {src};"), src
+    for src in ("void f(int) const;", "[x](int) mutable {}", "int g(long long);"):
+        assert not cast.search(src), src
+    assert CPP_RULES["import"].search("# include <vector>")
+    assert CPP_RULES["_dependency_capture"].search("#include_next <a/b.h>").group(1) == "a/b.h"
+    assert CPP_RULES["telemetry"].search('spdlog::info("x");')

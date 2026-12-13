@@ -110,10 +110,11 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: decisions that split flow. Includes English-like loops and try-catch.
         "branch": re.compile(
-            r"\b((?<!end )if|else|(?<!end )switch|case|default|(?<!end )repeat|next\s+repeat|and|or|not)\b",
+            r"\b((?<!end )if|else|(?<!end )switch|case|default|(?<!end )repeat|next\s+repeat)\b",
             re.I,
         ),
-        # 2. args: Parameters / Coupling. Captures parameters in handlers (on, command, function).
+        "short_circuit": re.compile(r"\b(?:and|or)\b"),
+        # 2. args (Calls & Signatures With Arguments). Captures parameters in handlers (on, command, function).
         # BUG FIX (livecode tri-comparison manual verification, 2026-08-28): this
         # `^`-anchored per-line pattern was compiled `re.I` only -- missing the
         # `re.M` its structurally-identical `func_start` sibling below has -- so
@@ -139,7 +140,7 @@ DEFINITION: dict[str, Any] = {
             r")",
             re.I | re.M,
         ),
-        # 3. linear: Sequential I/O & Network Boundaries. Structural boundaries and state transformation verbs.
+        # 3. structural_boundaries (Structural Keywords). Structural boundaries and state transformation verbs.
         # BUG FIX (#593): "constant" used to be listed here too, duplicating
         # immutability_locks and violating this key's own documented EXCLUDES
         # rule (immutability keywords belong in immutability_locks, not here).
@@ -205,13 +206,13 @@ DEFINITION: dict[str, Any] = {
             re.I | re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety: Defensive Programming. Defensive programming and screen/message locking.
+        # 6. safety (Defensive Checks: assert/try/guards). Defensive programming and screen/message locking.
         # C2: throw raises, not handles. (batch4's livecode throw safety+branch pair retires.)
         "safety": re.compile(
             r"\b(try|catch|finally|lock\s+screen|lock\s+messages|lock\s+errordialogs|assert|strict\s+compilation|is\s+a|is\s+strictly)\b",
             re.I,
         ),
-        # 7. safety_neg: Safety Bypasses. Actively bypassing safety (disabling messages, raw do).
+        # 7. safety_bypasses (Unsafe Constructs: disabled messages, screen locks, raw do)
         # BUG FIX (#593, Rule 9/10-class trailing-boundary bug): the "do"
         # alternative's own negative lookahead exists specifically to
         # target "do" followed by a NON-identifier (a raw string/
@@ -252,7 +253,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(open\s+(?:file|socket|process)|read\s+from|write\s+to|post\s+[^\n]{1,300}?\s+to\s+url|get\s+url|put\s+url|load\s+url)\b",
             re.I,
         ),
-        # 10. api: Public Surface Area. Exposed surface area (Any non-private handler).
+        # 10. api (Public / Exported Surface). Exposed surface area (Any non-private handler).
         "api": re.compile(
             r"^[ \t]*(?:public[ \t]+)?(?!(?:private)[ \t]+)(?:on|command|function|getprop|setprop)[ \t]+[a-zA-Z0-9_-]+",
             re.I | re.M,
@@ -469,13 +470,13 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(r"\bis\s+(?:not\s+)?a\b|\bis\s+strictly\b", re.I),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort): Hard detonations.
         "panics_and_aborts": re.compile(r"\b(exit\s+to\s+top|quit|throw|abort)\b", re.I),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses): Temporal Duct Tape (Blocking wait).
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay): Temporal Duct Tape (Blocking wait).
         "thread_sleeps": re.compile(r"\bwait\s+(?:for[ \t]+)?\d+\s+[^ \t\n]+?(?!\s+with\s+messages)\b", re.I),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(r"\b(bitAnd|bitOr|bitXor|bitNot|bitShiftLeft|bitShiftRight)\b", re.I),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(lock\s+screen|lock\s+messages|lock\s+errordialogs)\b", re.I),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(constant\s+)\b", re.I),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(

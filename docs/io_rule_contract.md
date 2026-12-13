@@ -33,8 +33,9 @@ language's I/O facility itself and the crucible shows no non-I/O collisions
 ordinary identifier, string, or comment fires only anchored to its operative
 form: javascript's bare `path` matched probeIo's own `path` *parameter* (the
 `identifier-name-token-collision` ledger entry) and bare `https` matched
-string-literal URLs — both now require the module/call form
-(`require('path')`, `path.join`, `https.get`); c's bare `read` matched
+string-literal URLs — `https` still requires its call form (`https.get`), and since the
+2026-12-02 owner rulings `path` is not io at all (Q8: `path.join` / `path.resolve` / `path.basename` are string
+arithmetic on a file name, no data moves; see C2b); c's bare `read` matched
 `if (read)` and `stat` matched `#include <sys/stat.h>` — the c calls are now
 paren-anchored; assembly's bare `in`/`out` matched comment prose — now
 line-anchored with an operand; groovy's lowercase `file`/`copy`/`sync`/`uri`/
@@ -57,6 +58,14 @@ away" are authored away exactly here). Executing a command stays
 forms stay io's: `rename(`, fortran `REWIND`, cobol `DELETE` (a record write
 against an external file, unlike sqlite's in-engine `DELETE FROM`, which is
 cleanup's).
+
+**C2b · A `require(...)` is the import's hit, never io (owner ruling 2026-12-02, Q17).** javascript's rule used to count
+`require('http')` / `require('net')` / `require('tls')` / `require('dgram')` / `require('dns')` / `require('path')` as io
+(an operative form under C1) while the import rule counted the same statement (C2): the dual is resolved to the import.
+What io counts of those modules is their operation (`https.get`, `fetch`), the same as for any imported name. The bare
+facility names of C1 (`fetch`, `axios`, `fs`) keep firing as the name of the facility, but not as a PROPERTY of another
+object (`o.fetch = null`, `this.fs`, `api.fetch(id)` name a member, #9930); `window.fetch` / `globalThis.fetch` / `self.fetch`
+reach the facility through its global object and count.
 
 **C3 · The boundary is the program's runtime.** A language whose program
 executes *inside* the data store counts only operations that leave the
@@ -219,6 +228,24 @@ ledgered `markdown-lit-plane-morphology`).
 open defects (javascript 4, jcl 5, sqlite 9, tcl 7) and the two grey
 probe-idiom surpluses (c 4, lua 4). `rosetta_audit.py` against the re-blessed
 corpus: 46/46.
+
+## Go filesystem forms (#8868, 2026-11-24)
+
+Go's rule named only `os.Open`, `os.Create` and `os.ReadFile`, and `os.Open` had no boundary-safe form for
+`os.OpenFile`. The oracle run on prometheus (recall 0.33) found `os.ReadDir`, `os.RemoveAll`, `os.MkdirAll`,
+`os.WriteFile` and `os.OpenFile` missed. The rule now also counts `os.Mkdir`, `os.Remove`, `os.Rename`, `os.Stat`,
+`os.Lstat`, `ioutil.` and `filepath.Walk(Dir)`: each moves data to or from the file system, and `rename` is a transfer
+form (C2). Go's `Close` stays `cleanup`'s (C2), so the oracle's `close` reading is not an io gap.
+
+## C and C++ libc transfer calls (#8868, 2026-11-24)
+
+The oracle run on redis (C `io` recall 0.77) found `mmap`, `fgets` and `close` missed. `close` is not a gap: it is
+`cleanup`'s (C2), as for every language above. The C rule now also counts the call forms `fgets`, `fputs`, `fgetc`,
+`fputc`, `getline`, `getdelim`, `mmap`, `pread`, `pwrite`, `recvfrom`, `sendto`, `recvmsg` and `sendmsg`, each of which
+moves data to or from a file, device or socket. They fire only as a call: a member call (`x.fgets(`, `p->mmap(`) or a
+longer name (`myfgets(`) does not. `connect` and `accept` stay out (C1: ordinary identifiers). C++'s rule takes the same call forms except `getline`/`getdelim` (C++
+reads lines with `std::getline`, a stream call).  `mmap` is also `memory_alloc`'s, a deliberate dual as for `socket(` (a mapping is both an allocation and a read of
+the file behind it).
 
 ## Ledger dispositions this contract settles
 

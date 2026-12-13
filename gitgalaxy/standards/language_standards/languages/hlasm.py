@@ -37,6 +37,15 @@ _STMT = r"^" + _ID + r"{0,63}[ \t]+"
 # keeps it from reading as a WAIT statement. `\b` cannot do this job -- it
 # fires happily between `WAIT` and `=`.
 _OPEND = r"(?=[ \t]|$)"
+# #9422: the text after the operand field (the first blank outside quotes) is the remarks field, a comment. Owner
+# 2026-11-29/30 (#2535 reversed): a keyword inside a quoted operand is not a code hit either. A statement keyword
+# counts only in operation position; an operand arm walks the operand items with `_OPERANDS` -- non-blank characters
+# or WHOLE quoted strings (disjoint first characters, so no backtracking blow-up), so it can never start inside a
+# string, and an unclosed quote ends the walk. What anchoring cannot see -- a continuation line (column 16) that is
+# the rest of a quoted string or of a remark -- hlasm's literal shield (`core/literal_shields.py::l_hlasm`) blanks.
+_OPERANDS = r"^" + _ID + r"{0,63}[ \t]+[^ \t\n]+[ \t]+(?:[^ \t\n']|'[^'\n]*')*?"
+# `EXEC` as an operation; one hit per statement.
+_EXEC = r"^" + _ID + r"{0,63}[ \t]+EXEC\s+"
 # #7063: a macro definition's prototype statement (the line after `MACRO`, any `*`/`.*` comment lines between skipped):
 # `[&LAB] NAME [&PARMS]`. The macro is a unit another member reaches by writing its name, so it opens a func_start unit
 # named for the prototype's operation field (the `.mac` member, or a macro defined in-file).
@@ -252,6 +261,12 @@ DEFINITION: dict[str, Any] = {
         + _ID
         + r"{0,63}[ \t]+(?:CSECT|DSECT|RSECT|AMODE|RMODE|USING|DFHEIENT|DFHEIRET)"
         + _OPEND
+        # #7065 (HKEP): an IMS DBD / PSB generation member in a `.asm` file has no CSECT or USING, only the
+        # generation closers PSBGEN / DBDGEN (IMS System Definition Reference); no x86/ARM assembler has them.
+        + r"|^"
+        + _ID
+        + r"{0,63}[ \t]+(?:PSBGEN|DBDGEN)"
+        + _OPEND
         # #7064: MEND and LTORG are ARM armasm's too (MACRO..MEND, LTORG), so they never lock alone: 92
         # armasm64 MEND closers sent 7 of 11 CoreCLR .asm files to hlasm. A macro member counts by its
         # `&` prototype (armasm's is `$`), or by conditional-assembly ops armasm lacks (AIF/AGO/ANOP/MNOTE).
@@ -351,7 +366,7 @@ DEFINITION: dict[str, Any] = {
             r"(?:[.&]?" + _NAME + r")?[ \t]+" + _NAME + r"[ \t]+(&[^\n]{0,300})",
             re.M | re.I,
         ),
-        # structural_boundaries: the instruction-mnemonic tally of a language
+        # structural_boundaries (Structural Keywords): the instruction-mnemonic tally of a language
         # whose structure IS its instruction stream (the contract's "an
         # instruction mnemonic in a language with no other structure") -- the
         # load/store/move/compare/arithmetic core, the UNCONDITIONAL transfers
@@ -404,7 +419,7 @@ DEFINITION: dict[str, Any] = {
             re.M | re.I,
         ),
         # --- PHASE 2: SAFETY & EXECUTION RISK ---
-        # safety (#2869): the z/OS recovery macros -- ESTAE/ESTAEX and
+        # safety (Defensive Checks: ESTAE/ESPIE/SETRP recovery handlers) (#2869): the z/OS recovery macros -- ESTAE/ESTAEX and
         # ESPIE/SPIE install a failure handler for the task, SETRP sets the
         # recovery disposition inside one (HLASM's installed-handler family)
         # -- plus the CICS/SQL/DLI handler vocabulary shared verbatim with
@@ -416,22 +431,24 @@ DEFINITION: dict[str, Any] = {
             _STMT
             + r"(?:ESTAEX?(?![ \t]+0(?:[ \t,]|$))|ESPIE|SPIE|SETRP)"
             + _OPEND
-            + r"|\bEXEC\s+CICS\s+(?:HANDLE\s+(?:CONDITION|ABEND)|PUSH\s+HANDLE|POP\s+HANDLE|SYNCPOINT|RESYNC)\b"
-            r"|\bEXEC\s+SQL\s+(?:COMMIT|ROLLBACK|WHENEVER\s+(?:SQLERROR|SQLWARNING|NOT\s+FOUND)\s+GO\s*TO)\b"
-            r"|\bEXEC\s+DLI\s+(?:CHKP|SYMCHKP|ROLB|ROLL|ROLS)\b"
+            + r"|"
+            + _EXEC
+            + r"CICS\s+(?:HANDLE\s+(?:CONDITION|ABEND)|PUSH\s+HANDLE|POP\s+HANDLE|SYNCPOINT|RESYNC)\b"
+            r"|" + _EXEC + r"SQL\s+(?:COMMIT|ROLLBACK|WHENEVER\s+(?:SQLERROR|SQLWARNING|NOT\s+FOUND)\s+GO\s*TO)\b"
+            r"|" + _EXEC + r"DLI\s+(?:CHKP|SYMCHKP|ROLB|ROLL|ROLS)\b"
             r"|\bDFHRESP[ \t]*\(",
             re.M | re.I,
         ),
-        # safety_bypasses: cancelling an installed recovery environment
+        # safety_bypasses (Unsafe Constructs: cancelled recovery, swallowed errors): cancelling an installed recovery environment
         # (`ESTAE 0`), and the CICS/SQL error-swallowing forms shared with
         # cobol/pli: IGNORE CONDITION, NOHANDLE, WHENEVER ... CONTINUE.
         # An unconditional branch is NOT one -- B/J is how assembler writes
         # every loop and exit path, the language's standard paradigm (Rule 2),
         # unlike cobol/pli's GO TO inside structured code.
         "safety_bypasses": re.compile(
-            _STMT + r"ESTAEX?[ \t]+0(?=[ \t,]|$)" + r"|\bEXEC\s+CICS\s+IGNORE\s+CONDITION\b"
+            _STMT + r"ESTAEX?[ \t]+0(?=[ \t,]|$)" + r"|" + _EXEC + r"CICS\s+IGNORE\s+CONDITION\b"
             r"|\bNOHANDLE\b"
-            r"|\bEXEC\s+SQL\s+WHENEVER\s+(?:SQLERROR|SQLWARNING|NOT\s+FOUND)\s+CONTINUE\b",
+            r"|" + _EXEC + r"SQL\s+WHENEVER\s+(?:SQLERROR|SQLWARNING|NOT\s+FOUND)\s+CONTINUE\b",
             re.M | re.I,
         ),
         # high_risk_execution (#2878): ABEND ends the task abnormally (the
@@ -454,8 +471,10 @@ DEFINITION: dict[str, Any] = {
             + _STMT
             + r"MODESET"
             + _OPEND
-            + r"|\bEXEC\s+CICS\s+ABEND\b"
-            r"|\bEXEC\s+SQL\s+(?:PREPARE|EXECUTE(?:\s+IMMEDIATE)?|TRUNCATE|DROP\s+DATABASE)\b",
+            + r"|"
+            + _EXEC
+            + r"CICS\s+ABEND\b"
+            r"|" + _EXEC + r"SQL\s+(?:PREPARE|EXECUTE(?:\s+IMMEDIATE)?|TRUNCATE|DROP\s+DATABASE)\b",
             re.M | re.I,
         ),
         # io (#2841): the native access-method macros in operation-field
@@ -468,11 +487,11 @@ DEFINITION: dict[str, Any] = {
         # through the verb first, so `READ` inside `EXEC CICS READ FILE(...)`
         # is never re-read (pli's finditer note verbatim).
         "io": re.compile(
-            r"\bEXEC\s+CICS\s+(?:READQ|WRITEQ|DELETEQ)\s+(?:TS|TD)\b"
-            r"|\bEXEC\s+CICS\s+(?:READ|WRITE|REWRITE|DELETE|UNLOCK|STARTBR|READNEXT|READPREV|ENDBR|RESETBR"
+            r"" + _EXEC + r"CICS\s+(?:READQ|WRITEQ|DELETEQ)\s+(?:TS|TD)\b"
+            r"|" + _EXEC + r"CICS\s+(?:READ|WRITE|REWRITE|DELETE|UNLOCK|STARTBR|READNEXT|READPREV|ENDBR|RESETBR"
             r"|SPOOL(?:OPEN|READ|WRITE|CLOSE)|(?:DEFINE|GET|QUERY|UPDATE|REWIND|DELETE)\s+D?COUNTER)\b"
-            r"|\bEXEC\s+SQL\b(?!\s+(?:INCLUDE|DECLARE|WHENEVER|BEGIN\s+DECLARE|END\s+DECLARE)\b)"
-            r"|\bEXEC\s+DLI\b"
+            r"|" + _EXEC + r"SQL\b(?!\s+(?:INCLUDE|DECLARE|WHENEVER|BEGIN\s+DECLARE|END\s+DECLARE)\b)"
+            r"|" + _EXEC + r"DLI\b"
             r"|" + _STMT + r"CALL[ \t]+(?:ASMTDLI|AIBTDLI|CEETDLI)\b"
             r"|" + _STMT + r"OPEN[ \t]+\("
             r"|" + _STMT + r"(?:GET|PUT|READ|WRITE|CHECK|POINT)[ \t]+[A-Z" + NATIONAL + r"a-z@#$(]",
@@ -557,7 +576,9 @@ DEFINITION: dict[str, Any] = {
             _STMT
             + r"(?:ATTACHX?|DETACH|WAIT|POST)"
             + _OPEND
-            + r"|\bEXEC\s+CICS\s+(?:ENQ|DEQ|WAIT|WAITCICS|START|RETRIEVE|CANCEL|POST|DELAY|SUSPEND"
+            + r"|"
+            + _EXEC
+            + r"CICS\s+(?:ENQ|DEQ|WAIT|WAITCICS|START|RETRIEVE|CANCEL|POST|DELAY|SUSPEND"
             r"|RUN\s+(?:TRANSID|ACTIVITY|ACQPROCESS)|FETCH\s+(?:CHILD|ANY)|FREE\s+CHILD)\b",
             re.M | re.I,
         ),
@@ -565,7 +586,7 @@ DEFINITION: dict[str, Any] = {
         # plus the BMS macros themselves -- mapsets are HLASM source and are
         # sometimes kept in `.asm` members rather than `.bms` ones.
         "ui_framework": re.compile(
-            r"\bEXEC\s+CICS\s+(?:SEND|CONVERSE|ROUTE|PURGE\s+MESSAGE|ISSUE\s+ERASEAUP)\b"
+            r"" + _EXEC + r"CICS\s+(?:SEND|CONVERSE|ROUTE|PURGE\s+MESSAGE|ISSUE\s+ERASEAUP)\b"
             r"|" + _STMT + r"DFH(?:MSD|MDI|MDF)" + _OPEND,
             re.M | re.I,
         ),
@@ -642,7 +663,9 @@ DEFINITION: dict[str, Any] = {
         ),
         # ssr_boundaries: the CICS web / document API (cobol/pli verbatim).
         "ssr_boundaries": re.compile(
-            r"\bEXEC\s+CICS\s+(?:WEB\s+[A-Z"
+            r""
+            + _EXEC
+            + r"CICS\s+(?:WEB\s+[A-Z"
             + NATIONAL
             + r"]+|DOCUMENT\s+[A-Z"
             + NATIONAL
@@ -651,7 +674,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # events: CICS event processing's SIGNAL EVENT (pli verbatim). The
         # receiving side (WAIT/HANDLE AID) is concurrency's/listeners'.
-        "events": re.compile(r"\bEXEC\s+CICS\s+SIGNAL\s+EVENT\b", re.I),
+        "events": re.compile(r"" + _EXEC + r"CICS\s+SIGNAL\s+EVENT\b", re.M | re.I),
         "dependency_injection": None,
         # macros (#2503's z ask): the macro-definition and conditional-
         # assembly directives -- MACRO/MEND/MEXIT, AIF/AGO/ANOP/ACTR, the SET
@@ -669,10 +692,10 @@ DEFINITION: dict[str, Any] = {
         # address (the address-of family). LA is EXCLUDED: load-address is
         # also assembler's everyday unsigned add (`LA R1,4(,R1)`), so counting
         # it would count increments (Rule 2's paradigm-alignment exclusion).
+        # The `=A(` literal arm walks the operands (`_OPERANDS`), so an `=A(` inside a quoted operand never counts.
         "pointers": re.compile(
-            r"\bDC[ \t]+[0-9]{0,4}[AV]L?[0-9]{0,2}\("
-            r"|=[0-9]{0,4}[AV]L?[0-9]{0,2}\(",
-            re.I,
+            _STMT + r"DC[ \t]+[0-9]{0,4}[AV]L?[0-9]{0,2}\(" + r"|" + _OPERANDS + r"=[0-9]{0,4}[AV]L?[0-9]{0,2}\(",
+            re.M | re.I,
         ),
         # memory_alloc: GETMAIN/FREEMAIN and their modern STORAGE
         # OBTAIN/RELEASE forms, CPOOL cell pools, and the CICS
@@ -680,7 +703,7 @@ DEFINITION: dict[str, Any] = {
         # are also cleanup's (pli's ALLOCATE/FREE dual).
         "memory_alloc": re.compile(
             _STMT + r"(?:GETMAIN|FREEMAIN|CPOOL)" + _OPEND + r"|" + _STMT + r"STORAGE[ \t]+(?:OBTAIN|RELEASE)\b"
-            r"|\bEXEC\s+CICS\s+(?:GETMAIN|FREEMAIN)(?:64)?\b",
+            r"|" + _EXEC + r"CICS\s+(?:GETMAIN|FREEMAIN)(?:64)?\b",
             re.M | re.I,
         ),
         # inline_asm: this IS assembly; nothing is inline in anything
@@ -694,7 +717,9 @@ DEFINITION: dict[str, Any] = {
             _STMT
             + r"(?:SNAPX?|WTL)"
             + _OPEND
-            + r"|\bEXEC\s+CICS\s+(?:WRITEQ\s+TD|WRITE\s+JOURNALNAME|WRITE\s+OPERATOR|DUMP\s+TRANSACTION|ENTER\s+TRACENUM)\b",
+            + r"|"
+            + _EXEC
+            + r"CICS\s+(?:WRITEQ\s+TD|WRITE\s+JOURNALNAME|WRITE\s+OPERATOR|DUMP\s+TRANSACTION|ENTER\s+TRACENUM)\b",
             re.M | re.I,
         ),
         # debug_prints: WTO/WTOR write a message to the operator console --
@@ -711,7 +736,7 @@ DEFINITION: dict[str, Any] = {
         # panics_and_aborts: ABEND ends the task abnormally (the deliberate
         # high_risk_execution dual, #2878) and EXEC CICS ABEND is cobol's.
         "panics_and_aborts": re.compile(
-            _STMT + r"ABEND" + _OPEND + r"|\bEXEC\s+CICS\s+ABEND\b",
+            _STMT + r"ABEND" + _OPEND + r"|" + _EXEC + r"CICS\s+ABEND\b",
             re.M | re.I,
         ),
         # thread_sleeps: `STIMER WAIT,...` blocks the task for the interval
@@ -720,7 +745,7 @@ DEFINITION: dict[str, Any] = {
         # CICS DELAY/SUSPEND commands (cobol/pli verbatim).
         "thread_sleeps": re.compile(
             _STMT + r"STIMERM?[ \t]+WAIT\b"
-            r"|\bEXEC\s+CICS\s+(?:DELAY|SUSPEND)\b",
+            r"|" + _EXEC + r"CICS\s+(?:DELAY|SUSPEND)\b",
             re.M | re.I,
         ),
         # bitwise_ops: the REGISTER logical instructions (N/O/X families --
@@ -735,7 +760,7 @@ DEFINITION: dict[str, Any] = {
         # (CS/CDS and 64-bit forms), TEST AND SET, the ENQ/DEQ/RESERVE
         # resource-serialization macros, and CICS ENQ (pli verbatim).
         "sync_locks": re.compile(
-            _STMT + r"(?:CS|CDS|CSG|CDSG|TS|ENQ|DEQ|RESERVE)" + _OPEND + r"|\bEXEC\s+CICS\s+ENQ\b",
+            _STMT + r"(?:CS|CDS|CSG|CDSG|TS|ENQ|DEQ|RESERVE)" + _OPEND + r"|" + _EXEC + r"CICS\s+ENQ\b",
             re.M | re.I,
         ),
         # immutability_locks (#2772): `name EQU value` declares a named
@@ -754,8 +779,8 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             _STMT + r"CLOSE[ \t]+[(A-Z" + NATIONAL + r"a-z@#$]"
             r"|" + _STMT + r"(?:FREEMAIN|FREEPOOL)" + _OPEND + r"|" + _STMT + r"STORAGE[ \t]+RELEASE\b"
-            r"|\bEXEC\s+SQL\s+CLOSE\b"
-            r"|\bEXEC\s+CICS\s+(?:ENDBR|SPOOLCLOSE|DELETE|FREE\s+CHILD)\b",
+            r"|" + _EXEC + r"SQL\s+CLOSE\b"
+            r"|" + _EXEC + r"CICS\s+(?:ENDBR|SPOOLCLOSE|DELETE|FREE\s+CHILD)\b",
             re.M | re.I,
         ),
         # encapsulation (#2766): no declaration-position marker excludes a
@@ -767,8 +792,8 @@ DEFINITION: dict[str, Any] = {
         # listeners: the receiving side of the terminal/session -- CICS
         # RECEIVE/CONVERSE/HANDLE AID (cobol/pli verbatim).
         "listeners": re.compile(
-            r"\bEXEC\s+CICS\s+(?:RECEIVE|CONVERSE|HANDLE\s+AID)\b",
-            re.I,
+            r"" + _EXEC + r"CICS\s+(?:RECEIVE|CONVERSE|HANDLE\s+AID)\b",
+            re.M | re.I,
         ),
         # test_skip: no test framework, so no skip marker.
         "test_skip": None,
@@ -782,13 +807,15 @@ DEFINITION: dict[str, Any] = {
             _STMT
             + r"(?:RACROUTE|RACHECK|FRACHECK|RACINIT|RACDEF)"
             + _OPEND
-            + r"|\bEXEC\s+CICS\s+(?:SIGNON|SIGNOFF|(?:VERIFY|CHANGE)\s+(?:PASSWORD|PHRASE)|QUERY\s+SECURITY)\b"
-            r"|\bEXEC\s+SQL\s+(?:GRANT|REVOKE)\b",
+            + r"|"
+            + _EXEC
+            + r"CICS\s+(?:SIGNON|SIGNOFF|(?:VERIFY|CHANGE)\s+(?:PASSWORD|PHRASE)|QUERY\s+SECURITY)\b"
+            r"|" + _EXEC + r"SQL\s+(?:GRANT|REVOKE)\b",
             re.M | re.I,
         ),
         # serialization_parsing: the CICS TRANSFORM command (pli verbatim);
         # HLASM itself has no format codec.
-        "serialization_parsing": re.compile(r"\bEXEC\s+CICS\s+TRANSFORM\b", re.I),
+        "serialization_parsing": re.compile(r"" + _EXEC + r"CICS\s+TRANSFORM\b", re.M | re.I),
         # regex_execution: no regular-expression facility -- TR/TRT are table
         # translate/scan operations that take no pattern (pli's INDEX/VERIFY
         # exclusion verbatim).
@@ -797,7 +824,12 @@ DEFINITION: dict[str, Any] = {
         # (STCK/STCKF/STCKE) and TOD conversion (CONVTOD), plus CICS
         # ASKTIME/FORMATTIME/CONVERTTIME (cobol/pli verbatim).
         "time_date_logic": re.compile(
-            _STMT + r"(?:TIME|STCK[FE]?|CONVTOD)" + _OPEND + r"|\bEXEC\s+CICS\s+(?:ASKTIME|FORMATTIME|CONVERTTIME)\b",
+            _STMT
+            + r"(?:TIME|STCK[FE]?|CONVTOD)"
+            + _OPEND
+            + r"|"
+            + _EXEC
+            + r"CICS\s+(?:ASKTIME|FORMATTIME|CONVERTTIME)\b",
             re.M | re.I,
         ),
         # ipc_rpc_bridges (#2503's y ask): the CICS bridge macros DFHEIENT/
@@ -815,9 +847,11 @@ DEFINITION: dict[str, Any] = {
             + r"|"
             + _STMT
             + r"(?:LINKX?|XCTLX?)[ \t]+(?:EP|EPLOC|DE|SF)="
-            + r"|\bEXEC\s+CICS\s+(?:LINK|XCTL|START|RETURN|RUN\s+TRANSID|INVOKE\s+(?:APPLICATION|SERVICE|WEBSERVICE))\b"
-            r"|\bEXEC\s+CICS\s+(?:PUT|GET|MOVE)\s+CONTAINER\b"
-            r"|\bEXEC\s+(?:SQL|DLI)\b"
+            + r"|"
+            + _EXEC
+            + r"CICS\s+(?:LINK|XCTL|START|RETURN|RUN\s+TRANSID|INVOKE\s+(?:APPLICATION|SERVICE|WEBSERVICE))\b"
+            r"|" + _EXEC + r"CICS\s+(?:PUT|GET|MOVE)\s+CONTAINER\b"
+            r"|" + _EXEC + r"(?:SQL|DLI)\b"
             r"|" + _STMT + r"CALL[ \t]+(?:ASMTDLI|AIBTDLI|CEETDLI)\b",
             re.M | re.I,
         ),

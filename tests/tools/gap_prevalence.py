@@ -167,7 +167,12 @@ OWNERS: tuple[tuple[str, str], ...] = (
         "#8111 (engine: the clone holds a file of that name and the resolver drew no edge; never a clone defect, #8113)",
     ),
     (
-        r"^missing copybook: (ISPF|Sockets|DFSORT|COBOL compiler|z/OS Connect|z/OS client web toolkit) product$",
+        r"^missing copybook: z/OS client web toolkit product$",
+        "#7709 (product copybook frontier, refused by name: IBM does not publish the HWT copybook layout; owner ruling"
+        " 2026-11-23, #8412: no stand-in is built, revisit only if an estate needs HWT and IBM's layout becomes available)",
+    ),
+    (
+        r"^missing copybook: (ISPF|Sockets|DFSORT|COBOL compiler|z/OS Connect) product$",
         "#7709 (product copybook frontier: no runtime modelled; IBM's copybooks are never shipped)",
     ),
     (r"^missing copybook", "unowned (copybook family)"),
@@ -558,6 +563,7 @@ CLONE_DEFECT = "missing copybook: clone defect (not in the clone)"
 RESOLVER_DEFECT = "missing copybook: resolver defect (member found by file search)"
 UNVERIFIED = "missing copybook: unverified (no file search)"
 ARCHIVED = "missing copybook: unverified (clone holds an archive)"
+RDW_HELD = "missing copybook: unverified (clone holds a RECFM=V export)"
 # #8412: files that can hide members from the resolver and from the file search alike. Matched by name only, never opened.
 ARCHIVE_EXTS = frozenset(
     (
@@ -580,13 +586,60 @@ ARCHIVE_EXTS = frozenset(
 )
 
 
-def archive_files(clone: Path) -> int:
-    """#8412: how many archive-named files `clone` holds (`.git` skipped). A count: no name is kept and no file is opened."""
-    return sum(
-        f.suffix.lower() in ARCHIVE_EXTS
-        for f in clone.rglob("*")
-        if ".git" not in f.relative_to(clone).parts and f.is_file()
+# #8412: leading bytes of an archive whatever its name. TERSE has no entry: its header is not pinned by a source we can
+# cite, so a TERSE file with no `.terse` / `.trs` name is not counted (a stated gap, not a guess).
+_MAGIC_PREFIX = (
+    b"PK\x03\x04",  # zip
+    b"PK\x05\x06",  # empty zip
+    b"\x1f\x8b",  # gzip
+    b"BZh",  # bzip2
+    b"\xfd7zXZ\x00",  # xz
+    b"7z\xbc\xaf\x27\x1c",  # 7-zip
+    b"Rar!\x1a\x07",  # rar
+)
+_XMIT_FIRST_RECORD = "INMR01".encode("cp037")  # the TRANSMIT control record that opens every XMIT file, after 2 bytes
+_IEBCOPY_COPYR1 = b"\xca\x6d\x0f"  # IEBCOPY unload (PDS unload): COPYR1 identifier, headerless or behind BDW / RDW
+
+
+def archive_magic(head: bytes) -> bool:
+    """#8412: do a file's first bytes (`head`, 512 is enough) match a zip / gzip / bzip2 / xz / 7z / rar / tar / XMIT /
+    IEBCOPY-unload signature."""
+    return (
+        head.startswith(_MAGIC_PREFIX)
+        or head[257:262] == b"ustar"
+        or head[2:8] == _XMIT_FIRST_RECORD
+        or _IEBCOPY_COPYR1 in head[:12]
     )
+
+
+def archive_files(clone: Path) -> int:
+    """#8412: how many archive files `clone` holds, by name or by leading-byte signature (`.git` skipped). A count: no
+    name is kept, and only the first 512 bytes of a file the name did not settle are read; nothing is unpacked."""
+    n = 0
+    for f in clone.rglob("*"):
+        if ".git" in f.relative_to(clone).parts or not f.is_file():
+            continue
+        if f.suffix.lower() in ARCHIVE_EXTS:
+            n += 1
+            continue
+        with f.open("rb") as fh:
+            n += archive_magic(fh.read(512))
+    return n
+
+
+def rdw_files(clone: Path) -> int:
+    """#8412: how many files in `clone` are RECFM=V exports (RDW / BDW+RDW length prefixes, `source_text.rdw_framing`).
+    A count: no name is kept. Only a file's first 64 KB is read."""
+    from gitgalaxy.core.source_text import rdw_framing
+
+    n = 0
+    for f in clone.rglob("*"):
+        if ".git" in f.relative_to(clone).parts or not f.is_file():
+            continue
+        with f.open("rb") as fh:
+            head = fh.read(65536)
+        n += rdw_framing(head) is not None
+    return n
 
 
 def clone_member_index(clone: Path) -> set[str]:
@@ -602,15 +655,19 @@ def clone_member_index(clone: Path) -> set[str]:
     return out
 
 
-def verified_copybook_key(gap: str, index: set[str] | None, archives: int = 0) -> str:
+def verified_copybook_key(gap: str, index: set[str] | None, archives: int = 0, rdws: int = 0) -> str:
     """The summary key of a `missing copybook` gap. A clone defect needs the resolver's miss AND the file search's miss
     (#8113, rule 10): a member the search finds is a resolver defect, and with no index the label is unverified.
-    A clone holding an archive (`archives` > 0, #8412) may hold the member inside it, so the label is refused too."""
+    A clone holding an archive (`archives` > 0, #8412) may hold the member inside it, so the label is refused too.
+    A clone holding a RECFM=V export (`rdws` > 0, #8412) is the same: the aperture drops that file by name, so a
+    member the search finds may be the refused file, not a resolver defect, and one it misses may sit inside it."""
     key = copybook_family(gap)
     if key != CLONE_DEFECT:
         return key
     if index is None:
         return UNVERIFIED
+    if rdws:
+        return RDW_HELD
     name = gap.removeprefix("missing copybook").replace("(ambiguous)", "").strip().upper()
     if name in index:
         return RESOLVER_DEFECT
@@ -630,10 +687,12 @@ def clone_defect_violations(res: dict[str, Any]) -> list[str]:
 def measure_census(rows: dict[tuple[str, str], dict[str, Any]], eras: dict[str, dict[str, str]],
                    top: tuple[int, ...] = TOP_N,
                    clone_index: dict[str, set[str]] | None = None,
-                   clone_archives: dict[str, int] | None = None) -> dict[str, Any]:  # fmt: skip
+                   clone_archives: dict[str, int] | None = None,
+                   clone_rdws: dict[str, int] | None = None) -> dict[str, Any]:  # fmt: skip
     """Rank the scrubbed gap classes of non-burned programs. `eras`: corpus -> program -> era key, held in memory only.
     `clone_index`: corpus -> `clone_member_index` (#8113); without one a clone-defect label stays unverified.
     `clone_archives`: corpus -> `archive_files` (#8412); a corpus with any archive never earns the clone-defect label.
+    `clone_rdws`: corpus -> `rdw_files` (#8412); a corpus holding a RECFM=V export never earns it either.
     The result carries opaque labels and counts: no corpus or program name. A burned corpus in `rows` is refused."""
     burned = cc.burned_names()
     bad = sorted({c for c, _ in rows if cc.is_burned(c, burned)})
@@ -646,7 +705,10 @@ def measure_census(rows: dict[tuple[str, str], dict[str, Any]], eras: dict[str, 
         for g in cc.gap_classes(r):
             k = scrub_key(g)
             if g.startswith("missing copybook") and k == CLONE_DEFECT:
-                k = verified_copybook_key(g, (clone_index or {}).get(corpus), (clone_archives or {}).get(corpus, 0))
+                k = verified_copybook_key(
+                    g, (clone_index or {}).get(corpus), (clone_archives or {}).get(corpus, 0),
+                    (clone_rdws or {}).get(corpus, 0),
+                )  # fmt: skip
                 checked += k in (CLONE_DEFECT, RESOLVER_DEFECT)
                 found += k == RESOLVER_DEFECT
             keys.add(k)
@@ -667,6 +729,11 @@ def census_indexes(corpora: Path, names: set[str]) -> dict[str, set[str]]:
 def census_archives(corpora: Path, names: set[str]) -> dict[str, int]:
     """corpus -> `archive_files` (#8412), counts only."""
     return {corpus: archive_files(path) for corpus, path in cc.corpus_dirs([corpora]) if corpus in names}
+
+
+def census_rdws(corpora: Path, names: set[str]) -> dict[str, int]:
+    """corpus -> `rdw_files` (#8412), counts only."""
+    return {corpus: rdw_files(path) for corpus, path in cc.corpus_dirs([corpora]) if corpus in names}
 
 
 def census_eras(corpora: Path, names: set[str]) -> dict[str, dict[str, str]]:
@@ -980,6 +1047,7 @@ def blind_counts(args: argparse.Namespace) -> int:
         tuple(args.top),
         census_indexes(args.blind_root, {c for c, _ in rows}),
         census_archives(args.blind_root, {c for c, _ in rows}),
+        census_rdws(args.blind_root, {c for c, _ in rows}),
     )
     if copies := cc.load_copy_members(args.census_survey, args.label):
         res["copy_members"] = len(copies)
@@ -1014,7 +1082,8 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit("--census-survey needs non-burned rows and --census-corpora")
         names = {c for c, _ in crows}
         census = measure_census(crows, census_eras(args.census_corpora, names), tuple(args.top),
-                                census_indexes(args.census_corpora, names), census_archives(args.census_corpora, names))  # fmt: skip
+                                census_indexes(args.census_corpora, names), census_archives(args.census_corpora, names),
+                                census_rdws(args.census_corpora, names))  # fmt: skip
         copies = [k for k in cc.load_copy_members(args.census_survey, args.label) if not cc.is_burned(k[0])]
         if copies:  # only when non-empty; a count, no member or estate name
             census["copy_members"] = len(copies)

@@ -1,0 +1,10 @@
+{
+  "kind": "job",
+  "job": "READACCT",
+  "steps": [
+    {
+      "case": "carddemo-readacct"
+    }
+  ],
+  "notes": "#10497: CardDemo job READACCT (app/jcl/READACCT.jcl), its program step STEP05 (CBACT01C) run as the step case carddemo-readacct. The step case commits no port (det sweep): the harness translates it with the det translator for the job's Java side. The PREDEL IEFBR14 step deletes a prior output and is not run. Assumption: the JCL wiring is this file, not a read job (register F4)."
+}

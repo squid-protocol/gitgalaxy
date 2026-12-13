@@ -14,7 +14,7 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
 from .._shared_patterns import (
-    CALLS_OUT_C_STYLE,
+    CALLS_OUT_PYTHON,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     PY_CRYPTOGRAPHY,
@@ -24,8 +24,64 @@ from .._shared_patterns import (
     PY_LLM_ORCHESTRATOR,
     PY_LLM_VECTOR_STORE,
     PY_ML_TRADITIONAL,
+    PY_SCIENTIFIC,
     commented_keyword_statement,
 )
+
+# #8863: a comprehension's `for` is followed by a target list and `in` (`for x in`, `for a, b in`); the
+# word `for` in a log string or comment between brackets is not one.
+_COMP_FOR = r"for[ \t]+[\w.,()*\[\] \t]{1,60}?[ \t]+in\b"
+
+# #9597: a comma-list lvalue (`a, b = b, a`, `a, *rest = x`, `(a, b) =`, `[a, b] =`, `x, = f()`) is one write.
+# One level of brackets, line-local (`_line_gates`); the mandatory comma between items keeps it linear.
+_NAME = "[" + ID_START + "][" + ID_CONTINUE + "]*"
+_TARGET = r"\*?" + _NAME + r"(?:\." + _NAME + r"|\[[^\]\n]{0,80}\])*"
+_WRAPPED = r"[(\[][ \t]*" + _TARGET + r"(?:[ \t]*,[ \t]*" + _TARGET + r"){0,40}(?:[ \t]*,)?[ \t]*[)\]]"
+_ITEM = r"(?:" + _TARGET + r"|" + _WRAPPED + r")"
+_UNPACK_LVALUE = (
+    r"(?:" + _ITEM + r"(?:[ \t]*,[ \t]*" + _ITEM + r"){1,40}(?:[ \t]*,)?|" + _WRAPPED + r"|" + _ITEM + r"[ \t]*,)"
+)
+
+# #9587: `print(x, file=fh)` addresses a file/writer, not the console. The lookahead walks the call's depth-0
+# arguments (comma-split; brackets matched to depth 3, strings atomic, possessive so each argument has one parse:
+# linear) and refuses a `file=<target>` keyword. `file=sys.stdout/stderr/None` is still the console.
+_PR_G1 = r"[(\[{][^()\[\]{}]*+[)\]}]"
+_PR_G2 = r"[(\[{](?:[^()\[\]{}]|" + _PR_G1 + r")*+[)\]}]"
+_PR_G3 = r"[(\[{](?:[^()\[\]{}]|" + _PR_G2 + r")*+[)\]}]"
+_PR_ARG = r"(?:[^()\[\]{},\"']|\"[^\"\n]*+\"|'[^'\n]*+'|" + _PR_G3 + r")*+"
+_PR_FILE_KW = r"(?:" + _PR_ARG + r",)*\s*file\s*=(?!=)(?!\s*(?:sys\.(?:__)?std(?:out|err)(?:__)?|None)\b)"
+# #9586: `pprint(x)` / `pprint.pprint(x)` / `pprint.pp(x)` dump an object and `traceback.print_*()` trace; `stream=` / `file=`
+# addressed forms (same lookahead, keyword swapped) write to a writer and are skipped.
+_PP_STREAM_KW = _PR_FILE_KW.replace(r"file\s*=", r"stream\s*=")
+_DEBUG_PRINTS = (
+    r"\bprint\s*\((?!" + _PR_FILE_KW + r")|\binput\s*\("
+    r"|\bpprint(?:\.pp)?\s*\((?!" + _PP_STREAM_KW + r")"
+    r"|\btraceback\.print_(?:exc|exception|stack|tb|last)\s*\((?!" + _PR_FILE_KW + r")"
+)
+
+# #9607: the raw-text scan of the lint and type-checker pragmas (see `raw_directive_rules`). The skip arms consume
+# triple-quoted and quoted strings (an unterminated one runs to its end, possessively: linear). Built from parts, not
+# one dense literal (X-Ray entropy).
+_RAW_STRINGS = (
+    r'"""(?s:.*?)(?:"""|\Z)'
+    + r"|'''(?s:.*?)(?:'''|\Z)"
+    + r'|"(?:\\(?s:.)|[^"\\\n])*+"?'
+    + r"|'(?:\\(?s:.)|[^'\\\n])*+'?"
+)
+_PRAGMAS = (
+    r"type:[ \t]*ignore\b",
+    r"(?:(?:flake8|ruff):[ \t]*)?(?i:noqa)\b",
+    r"pylint:[ \t]*(?:disable|skip-file)\b",
+    r"mypy:[ \t]*(?:ignore-errors|disable-error-code)\b",
+    r"(?:pyright|pyrefly|ty):[ \t]*ignore\b",
+    r"pytype:[ \t]*(?:disable|skip-file)\b",
+    r"pyre-(?:ignore|fixme)\b",
+    r"nosec\b",
+)
+# The pragma opens the comment or a ` #` segment chained after a reason. One hit per comment: both arms
+# consume the rest of the line.
+_RAW_PRAGMA = r"|#(?:[^\n]*?[ \t]#)??[ \t]*(?P<hit>" + "|".join(_PRAGMAS) + r")[^\n]*"
+_RAW_COMMENT = r"|#[^\n]*"
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -34,6 +90,9 @@ DEFINITION: dict[str, Any] = {
         "blueprint_version": "6.30",
         "status": "production",
     },
+    # #9607: a lint or type-checker suppression is a comment in Python, blanked before the code-stream rules run, so
+    # `safety_bypasses` also counts these pragmas on the raw text.
+    "raw_directive_rules": {"safety_bypasses": re.compile(_RAW_STRINGS + _RAW_PRAGMA + _RAW_COMMENT)},
     # COMPREHENSIVE SURFACE AREA: Standard modern suffixes, legacy formats, typed stubs, Cython, and build-tooling dialects.
     "extensions": [
         ".py",
@@ -102,9 +161,12 @@ DEFINITION: dict[str, Any] = {
     # `_dependency_capture` groups (dots, names...) of `from <dots> import a, b`:
     # galaxyscope records each name as `<dots>a` (see the rule's comment).
     "relative_import_groups": (1, 2, 3),
+    # IMP-PY-025: import syntax inside a string literal is text, never an edge.
+    "imports_skip_string_literals": True,
     "rules": {
-        # Epic #3264: Explicitly declare the structural invocation paradigm
-        "calls_out": CALLS_OUT_C_STYLE,
+        # Epic #3264 / ledger: CALLS_OUT_PYTHON uses same-line `[ \t]*\(` (no cross-statement
+        # matches like `x\n(a, b) = ...`) and guards `class Name(` inside functions.
+        "calls_out": CALLS_OUT_PYTHON,
         # #3359 (contract C2): keywords and special forms, never calls
         "_calls_out_ignore": frozenset(
             {
@@ -122,6 +184,9 @@ DEFINITION: dict[str, Any] = {
                 "from",
                 "as",
                 "else",
+                "True",
+                "False",
+                "None",
                 # #3361: `assert` is a statement keyword here; it left the global
                 # set because C's assert macro IS a call.
                 "assert",
@@ -131,12 +196,15 @@ DEFINITION: dict[str, Any] = {
         # 1. branch (Control Flow / Branching)
         # Includes match/case (3.10+) and logical short-circuits. EXCLUDES exceptions.
         "branch": re.compile(
-            r"\b(if|elif|else|for|while|and|or)\b"
+            # #9624: a ternary `a if c else b` is one decision (branch_rule_contract.md), counted at its
+            # `if`; `else` counts only as an arm opener (`else` then `:`), never as the ternary's else.
+            r"\b(?:if|elif|for|while)\b|\belse\b(?=[ \t]*:)"
             # #8034: `match`/`case` are soft keywords: count only the statement (line start, a subject,
             # a `:` on the line), never `re.match(...)`, `x.case`, `match = ...` or `match.group(1)`.
             + r"|(?m:^[ \t]*(?:match|case)\b(?![ \t]*[=:.,)\]])(?=[^\n]*:))"
         ),
-        # 2. args (Parameters / Coupling)
+        "short_circuit": re.compile(r"\b(?:and|or)\b"),
+        # 2. args (Calls & Signatures With Arguments)
         # Signatures for def/lambda. Bounded generics and params [^)]*.
         # RULE 11 FIX (epic #813/#818): the PEP 695 (3.12+) generic-parameter step-over was a
         # flat `[^\]]*`, truncating at the FIRST `]` and breaking any type param with a
@@ -178,8 +246,8 @@ DEFINITION: dict[str, Any] = {
             r"\*{0,2}[ \t]*([" + ID_CONTINUE + r"]+)[ \t]*(\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))",
             re.M,
         ),
-        # 3. linear (Sequential Boundaries)
-        # Structural boundaries. EXCLUDES: _private (encapsulation) and Final (freeze_hits).
+        # 3. structural_boundaries (Structural Keywords)
+        # Structural boundaries. EXCLUDES: _private (encapsulation) and Final (Immutability).
         "structural_boundaries": re.compile(
             r"\b(def|class|return|import|from|as|with|pass|continue|break|await|assert|del|global|nonlocal|type)\b"
         ),
@@ -250,41 +318,71 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety (Defensive Programming / Validation)
+        # 6. safety (Defensive Checks: assert/try/guards)
         # C3: blanket except is safety_bypasses'; bare getattr is reflection_metaprogramming's. C1: dataclass/Field/TypeGuard/override are declaration/type-level.
+        # #9625: `finally` is the opener of a guaranteed-teardown region, owned by `cleanup`; `try` counts once.
+        # #9622: an installed failure handler or watchdog is a safety site: `faulthandler.enable()` /
+        # `dump_traceback_later(`, `signal.alarm(n)` (n != 0: `alarm(0)` cancels one), `setitimer(ITIMER_REAL`.
+        # `signal.signal(SIGTERM, h)` is not one (owner ruling 2026-11-29).
         "safety": re.compile(
-            r"\b(try|finally|assert|isinstance|issubclass|hasattr|BaseModel)\b|\bexcept\*?\s+(?!(?:Base)?Exception\b)["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*"
+            r"\b(try|assert|isinstance|issubclass|hasattr|BaseModel)\b"
+            r"|\bfaulthandler\s*\.\s*(?:enable|dump_traceback_later)\s*\("
+            r"|\bsignal\s*\.\s*(?:alarm\s*\(\s*[1-9A-Za-z_]|setitimer\s*\(\s*(?:signal\s*\.\s*)?ITIMER_REAL\b)"
+            r"|\bexcept\*?\s+(?!(?:Base)?Exception\b)[" + ID_START + r"][" + ID_CONTINUE + r"]*"
+            # #9599: a tuple-form typed handler `except (A, B) as e:` names types too; a lone parenthesised blanket stays bypass-owned.
+            r"|\bexcept\*?\s*\(\s*(?!(?:Base)?Exception\s*\))"
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
-        # Swallowed errors, wildcard imports, and Any bypasses.
+        # #9608: `Any` / `cast` count as the typing escape hatch (annotation, `typing.Any`, `cast(` call), not a local named so.
+        # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
+        # Swallowed errors, wildcard imports, and Any bypasses. The comment pragmas (type-ignore, noqa, pylint and kin) are
+        # counted from the raw text (`raw_directive_rules`, #9607).
         # #8010: `pass` counts only as a swallowed exception (`except ...: pass`, one site); a bare
         # `pass` (empty body) is a structural keyword, not a bypass.
         "safety_bypasses": re.compile(
-            r"except\b[^\n:]*:[ \t]*(?:\n[ \t]*)?pass\b|except\s*[:(]|except\s+(?:Base)?Exception|from\s+[\w.]+\s+import\s+\*|#\s*type:\s*ignore|\b(Any|cast)\b|=\s*\[\s*\]|=[ \t]*\{\s*\}",
+            r"except\b[^\n:]*:[ \t]*(?:\n[ \t]*)?pass\b|except\s*[:(]|except\s+(?:Base)?Exception|from\s+[\w.]+\s+import\s+\*|(?<![.\w])(?:typing\s*\.\s*)?Any\b(?![ \t]*(?:=(?!=)|[-+*/%]))|:[ \t]*(?:typing\s*\.\s*)?Any\b|(?<![.\w])(?:typing\s*\.\s*)?cast[ \t]*\(|=\s*\[\s*\]|=[ \t]*\{\s*\}",
             re.M,
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Process killers and un-sanitized deserialization. EXCLUDES TODO/print.
         # #2878 contract C1a: sys.exit/os._exit/os.abort end the process (embedded_python twin
         # parity); os.exec*/os.spawn* replace or spawn one (C1b).
+        # #8865: subprocess.check_call/check_output/getoutput/getstatusoutput spawn a process like call/run.
         "high_risk_execution": re.compile(
-            r"\b(eval|exec|subprocess\.(?:call|Popen|run)|os\.system|os\.exec[lv]p?e?|os\.spawn[lv]p?e?|pickle\.loads?|yaml\.unsafe_load|shell=True|sys\.exit|os\._exit|os\.abort)\b"
+            r"\b(eval|exec|subprocess\.(?:call|Popen|run|check_call|check_output|getoutput|getstatusoutput)|os\.system|os\.exec[lv]p?e?|os\.spawn[lv]p?e?|pickle\.loads?|yaml\.unsafe_load|shell=True|sys\.exit|os\._exit|os\.abort)\b"
+            # #8863: the builtin `exit(1)` ends the process like `sys.exit` (not `x.exit(`)
+            r"|(?<![.\w])exit(?=[ \t]*\()"
         ),
         # 9. io (I/O & Network Boundaries)
-        # #2593: `os\.`/`sys\.` used to match ANY `os.x`/`sys.x` attribute access, which
-        # overlaps the `globals` rule's `os.environ`/`sys.argv`/`sys.path` (those are shared
-        # process state, not an I/O boundary) -- one planted `os.environ` or `sys.argv` read
-        # was double-counted as both `globals` and `io`. Negative lookaheads carve out exactly
-        # those three tokens so `os.path`/`os.open`/`sys.stdin`/etc. still count as `io`.
+        # #8860: I/O is a boundary crossing. The `os.`/`sys.` alternatives name the I/O members
+        # only (path string work like `os.path.join` and `sys.exit` are not I/O; `os.environ`,
+        # `sys.argv`, `sys.path` stay with `globals`, #2593), and the Path method forms
+        # (`Path(p).read_text()`, `.glob(`) count without the word `pathlib` being present.
         "io": re.compile(
-            r"\b(open|requests|httpx|aiohttp|boto3|pathlib|socket|sqlalchemy|psycopg2?|asyncpg)\b"
-            r"|\bos\.(?!environ\b)|\bsys\.(?!argv\b|path\b)"
+            # #9594: `def open(` declares, it does not open.
+            r"(?<!def )\bopen[ \t]*\("
+            # #9311 / io contract C1: the builtin `open` and the I/O module names referenced BARE (`reader = open`,
+            # `plug = socket`, the rosetta plant) fire; attribute access (`self.socket`), a name being assigned or
+            # keyworded (`socket = s`, `open=True`), a string and an import line do not.
+            r"|(?<![.\w'\"])(?<!import )(?<!from )(?:open|requests|httpx|aiohttp|boto3|pathlib|socket|sqlalchemy|psycopg2?|asyncpg)"
+            r"(?![\w.('\"\[]|[ \t]*[=:,](?!=))"
+            r"|(?<![.\w])(?:requests|httpx|aiohttp|boto3|pathlib|socket|sqlalchemy|psycopg2?|asyncpg)\.\w+[ \t]*\("
+            r"|\bos\.(?:walk|listdir|scandir|remove|unlink|rename|replace|makedirs|mkdir|rmdir|removedirs|open|read|write)\b"
+            r"|\bsys\.(?:stdin|stdout|stderr)\b"
+            # #9593: stdlib / common network clients are a socket fetch: `urllib.request.urlopen(url)`,
+            # urllib3 pools, http.client / ftplib / smtplib / poplib / imaplib / telnetlib connections,
+            # xmlrpc proxies, websockets.connect, and the bare `urlopen(` / `urlretrieve(` after a from-import
+            # (not `x.urlopen(`, `def urlopen(`, `urllib.parse.*` or an import line).
+            r"|(?<![.\w])urllib\.request\.(?:urlopen|urlretrieve|Request)[ \t]*\("
+            r"|(?<![.\w])urllib3\.(?:PoolManager|HTTPS?ConnectionPool|ProxyManager|request)[ \t]*\("
+            r"|(?<![.\w])http\.client\.HTTPS?Connection[ \t]*\("
+            r"|(?<![.\w])(?:ftplib\.FTP(?:_TLS)?|smtplib\.(?:SMTP(?:_SSL)?|LMTP)|poplib\.POP3(?:_SSL)?|imaplib\.IMAP4(?:_SSL)?|telnetlib\.Telnet|xmlrpc\.client\.ServerProxy|websockets\.(?:connect|serve))[ \t]*\("
+            r"|(?<![.\w])(?<!def )(?:urlopen|urlretrieve)[ \t]*\("
+            # #9621: stdin is I/O (owner ruling 2026-11-29): the builtin `input(`, py2 `raw_input(`, `getpass.getpass(`;
+            # not `x.input(`, `my_input(`, `def input(` or `inputs(`.
+            r"|(?<![.\w])(?<!def )(?:raw_input|input|getpass\.getpass)[ \t]*\("
+            r"|\.(?:read_text|write_text|read_bytes|write_bytes|glob|rglob|iterdir|read|readline|readlines|write|writelines|mkdir|copyfile)[ \t]*\("
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Implicit public defaults (undercased root definitions) + explicit __all__.
         "api": re.compile(
             r"^[ \t]*(?:async[ \t]+)?def\s+[^_]\w+|^[ \t]*class\s+[^_]\w+|^__all__[ \t]*=|@(?:app|router|blueprint)\.(?:get|post|put|delete)"
@@ -307,16 +405,16 @@ DEFINITION: dict[str, Any] = {
             # guard drops a spaced kwarg on its own line (`x = 1,`); `x: int = 1` is
             # a declaration-with-initializer (the `:` breaks the lvalue) and is not a
             # write. Needs re.M for the `^` anchor.
-            r"(?:^|;)[ \t]*["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*(?:\.["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*|\[[^\]\n]{0,80}\])*[ \t]+=(?![=])(?![^\n(]{0,300},[ \t]*$)"
-            r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=|:=|(?:\.\w+)?\.(?:append|extend|update|pop|remove|insert|clear)[ \t]*\(",
+            # #9596: an augmented assignment (`x += 1`, `d[k] |= v`, `x **= 2`, no-space `x+=1`) rewrites existing state
+            # too. Only `=` needs the space anchor (kwarg `x=1`); an operator-prefixed `=` is never a kwarg.
+            r"(?:^|;)[ \t]*(?:"
+            + _UNPACK_LVALUE
+            + r"[ \t]+=|"
+            + _NAME
+            + r"(?:\."
+            + _NAME
+            + r"|\[[^\]\n]{0,80}\])*(?:[ \t]+=|[ \t]*(?:\*\*|//|<<|>>|[-+*/%@&|^])=))(?![=])(?![^\n(]{0,300},[ \t]*$)"
+            r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?\.(?:append|extend|update|pop|remove|insert|clear)[ \t]*\(",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
@@ -340,7 +438,16 @@ DEFINITION: dict[str, Any] = {
         # check in production code (`assert isinstance(value, int)`, no test framework in
         # sight) was being double-counted as `test` too. Removed; `def test_`/unittest/pytest/
         # fixture/patch/Mock already cover real testing idioms without it.
-        "test": re.compile(r"\b(unittest|pytest|TestCase|fixture|patch)\b|def[ \t]+test_|\bMock\b"),
+        # #9606: a unittest-style assertion CALL on `self`/`cls` is one site each. Bare `assert` stays out (above).
+        # #9623: one framework-naming statement is one site. An import line naming a framework (any
+        # number of its words) and a dotted chain (`unittest.TestCase`, `pytest.fixture`,
+        # `unittest.mock.patch`) are each consumed whole, so the words inside count once.
+        "test": re.compile(
+            r"(?m:^)[ \t]*(?:from|import)[ \t]+[^\n]{0,300}?\b(?:unittest|pytest|TestCase|fixture|patch)\b[^\n]{0,300}"
+            r"|\b(?:unittest|pytest|TestCase|fixture|patch)(?!\w)(?:\.\w{1,60}){0,6}"
+            r"|def[ \t]+test_|\bMock\b"
+            r"|\b(?:self|cls)\.assert[A-Z]\w*[ \t]*\("
+        ),
         # --- PHASE 3: SPECIALIZED SENSORS (Architecture & Hidden Complexity) ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
@@ -368,9 +475,12 @@ DEFINITION: dict[str, Any] = {
         ),
         # 19. decorators (Decorators / Annotations)
         "decorators": re.compile(r"^[ \t]*@[\w.]+", re.M),
-        # 20. generics (Generics / Type Parameters)
+        # 20. generics (Generics / Type Parameters). No bare `->` alternative: a return arrow is not a type-parameter list (#9610).
         "generics": re.compile(
-            r"\b(List|Dict|Set|Tuple|Optional|Union|TypeVar|Generic|Any|Callable|Mapping)\b\[[^\]]*\]|\b(list|dict|set|tuple|type)\[[^\]]*\]|->"
+            r"\b(List|Dict|Set|Tuple|Optional|Union|TypeVar|Generic|Any|Callable|Mapping|Sequence|MutableSequence|Iterable|Iterator|Generator|AsyncIterable|AsyncIterator|AsyncGenerator|Awaitable|Coroutine|Collection|Container|Reversible|AbstractSet|MutableSet|MutableMapping|FrozenSet|Deque|DefaultDict|OrderedDict|Counter|ChainMap|KeysView|ValuesView|ItemsView|Type|ClassVar|Final|Literal|Annotated|Protocol|Concatenate|TypeGuard|ContextManager|AsyncContextManager)\b\[[^\]]*\]|\b(list|dict|set|tuple|type|frozenset)\[[^\]]*\]"
+            # PEP 695 declaration-site type-parameter lists: `def f[T]`, `class C[T]`, `type A[T] = ...` (#9609).
+            r"|\b(?:def|class)[ \t]+\w+[ \t]*\[[^\]]{1,200}\]|^[ \t]*type[ \t]+\w+[ \t]*\[[^\]]{1,200}\][ \t]*=",
+            re.M,
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         # Was `\.(?:map|filter|reduce|...)\s*\(` -- JavaScript's Array-method
@@ -385,9 +495,15 @@ DEFINITION: dict[str, Any] = {
         # Matches embedded_python's (correct, already ReDoS-bounded)
         # comprehension pattern.
         "comprehensions": re.compile(
-            r"\[[^\]]{0,500}\bfor\b[^\]]{0,500}\]|\{[^}]{0,500}\bfor\b[^}]{0,500}\}|\([^)]{0,500}\bfor\b[^)]{0,500}\)"
+            r"\[[^\]]{0,500}\b" + _COMP_FOR + r"[^\]]{0,500}\]|\{[^}]{0,500}\b" + _COMP_FOR + r"[^}]{0,500}\}"
+            r"|\([^)]{0,500}\b" + _COMP_FOR + r"[^)]{0,500}\)"
+            # #8863: the functional builtins, as BARE names (`map(f, xs)`) or the two qualified forms people write
+            # (`functools.reduce(`, `itertools.starmap(`). Not a method of something else: `qs.filter(` /
+            # `df.map(` are ORM / library calls (test_python_comprehensions_was_fixed_from_a_javascript_copy_paste).
+            r"|(?<![.\w])(?:map|filter|reduce|starmap)[ \t]*\(|\b(?:functools\.reduce|itertools\.starmap)[ \t]*\("
         ),
-        "scientific": re.compile(r"\b(?:import|require|from)\b.*?(?:numpy|pandas|scipy|matplotlib|opencv|cv2)\b"),
+        # #9453 / #9479: anchored on the top-level package (see _shared_patterns.PY_SCIENTIFIC).
+        "scientific": PY_SCIENTIFIC,
         # hardware_bridge / cryptography (#4238): anchored on the top-level package, see
         # _shared_patterns.py. #2898 added hashlib/hmac to the cryptography names.
         "hardware_bridge": PY_HARDWARE_BRIDGE,
@@ -395,7 +511,13 @@ DEFINITION: dict[str, Any] = {
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Metaprogramming and class-level binding.
         "reflection_metaprogramming": re.compile(
-            r"__(?:getattr|setattr|del|call|new|metaclass|dict|dir|import)__|@(?:staticmethod|classmethod|property)|\b(?:getattr|setattr|inspect\.)\b"
+            r"__(?:getattr|setattr|del|call|new|metaclass|dict|dir|import)__|\b(?:getattr|setattr|inspect\.)\b"
+            # #9626: introspection builtins are reflection sites; a bare call only (not `o.dir(`, `def dir(`).
+            # hasattr is safety's and globals() is globals', so they stay there.
+            + r"|(?<![\w.])(?<!def )(?:vars|dir|delattr)[ \t]*\("
+            # #9600: dynamic class construction, the 3-arg `type(name, bases, ns)` only (two top-level commas on one
+            # line); `type(x)` is a type query. Args are one-level-paren-aware and the alternatives are disjoint.
+            + r"|(?<![\w.])(?<!def )(?<!class )type[ \t]*\((?:[^,()\n]|\([^()\n]*\))+,(?:[^,()\n]|\([^()\n]*\))+,"
         ),
         # --- AI & LLM SDK SENSORS (GLOBAL_, see #322) ---
         "llm_api": PY_LLM_API,
@@ -452,7 +574,21 @@ DEFINITION: dict[str, Any] = {
         ),
         # 32. events (Event Emitters / Pub-Sub)
         "events": re.compile(
-            r"\b(Signal|receiver|post_save|pre_save|asyncio\.Event|EventDispatcher|emit|send|blinker)\b"
+            # #9603: a signal name directly followed by `.send`/`.emit` is one publish site; the verb owns the hit.
+            r"\b(?:Signal|receiver|post_save|pre_save|blinker)\b(?!\s*\.\s*(?:send|emit)\b)"
+            r"|\b(?:asyncio\.Event|EventDispatcher|(?<!def )(?:emit|send))\b"  # #9594: `def emit(` declares
+            # #9601: `<recv>.publish(...)` / `<recv>.dispatch(...)` are publish sites (call form only; `def publish(` is not).
+            r"|\.\s*(?:publish|dispatch)\s*\("
+            # #9602: a broker or bus client construction (call form). Generic names (`Producer`, `Connection`, `connect`,
+            # `Client`) count only module-qualified; renamed imports are read by core/python_import_aliases.py.
+            r"|(?<!def )(?<!class )\b(?:AIO)?Kafka(?:Producer|Consumer|AdminClient)\s*\("
+            r"|\bconfluent_kafka\s*\.\s*(?:admin\s*\.\s*)?(?:Serializing|Deserializing)?(?:Producer|Consumer|AdminClient)\s*\("
+            r"|\bpika\s*\.\s*(?:adapters\s*\.\s*(?:\w{1,40}\s*\.\s*)?)?"
+            r"(?:Blocking|Select|Tornado|TwistedProtocol|Gevent|Asyncio)Connection\s*\("
+            r"|\baio_pika\s*\.\s*connect(?:_robust)?\s*\("
+            r"|\bkombu\s*\.\s*(?:Connection|Producer|Consumer)\s*\("
+            r"|\bnats\s*\.\s*connect\s*\("
+            r"|\bpulsar\s*\.\s*Client\s*\("
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
@@ -470,26 +606,63 @@ DEFINITION: dict[str, Any] = {
         # 38. telemetry (Structured Logging / Telemetry)
         "telemetry": re.compile(
             r"\b(logging|logger|structlog|sentry_sdk|datadog|loguru)\.(?:info|error|warn|warning|debug|trace|log|exception|critical)\b"
+            r"|\b_?log(?:ger)?\.(?:info|error|warn|warning|debug|trace|log|exception|critical)\b"
+            r"|\b(?:LOG|LOGGER)\.(?:info|error|warn|warning|debug|trace|log|exception|critical)\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
-        "debug_prints": re.compile(r"\b(print|input)\s*\("),
+        "debug_prints": re.compile(_DEBUG_PRINTS),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(r"\b(int|str|float|list|dict|set|tuple|bool|bytes|cast)\b\s*\("),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
-        "panics_and_aborts": re.compile(r"\b(raise|quit|exit|sys\.exit|abort)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
-        "thread_sleeps": re.compile(r"\b(time\.sleep|asyncio\.sleep|Thread\.join)\b"),
+        "panics_and_aborts": re.compile(
+            r"\b(?:raise|sys\.exit|os\._exit)\b|(?<!def )\b(?:quit|exit|abort)(?=\s*\()"
+        ),  # #9594: `def exit(` declares
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
+        # #9592: timed waits (`ev.wait(timeout=2)`, `ev.wait(2.0)`, `t.join(timeout=1)`, `wait_for(.., timeout=)`),
+        # timer deferral (`threading.Timer(..)`, bare `Timer(..)`) and `loop.call_later` / `call_at`.
+        "thread_sleeps": re.compile(
+            r"\b(?:time\.sleep|asyncio\.sleep|anyio\.sleep|Thread\.join)\b|(?<!def )\bsleep[ \t]*\("  # #9594: `def sleep(` declares
+            r"|\.(?:wait|wait_for|join|acquire|result)[ \t]*\([^\n]{0,100}?\btimeout[ \t]*="
+            r"|\.(?:wait|join)[ \t]*\([ \t]*\d"
+            r"|\bthreading\.Timer\b|(?<!class )(?<!\.)\bTimer[ \t]*\("
+            r"|\.call_(?:later|at)[ \t]*\("
+        ),
         # 43. bitwise_ops (Bitwise Operations)
-        "bitwise_ops": re.compile(r"<<|>>|\^|~"),
+        # #8861: the contract's and / or operators too (`a & b`, `a | b`, `m &= x`); a `| None` /
+        # `None |` type union is not a bitwise operator on values. Characters inside strings still
+        # count (documented behaviour, #2535 / #8866).
+        "bitwise_ops": re.compile(
+            # Lines that cannot hold a bitwise value expression are skipped whole (#8863): a `def` header, a
+            # `name: A | B` parameter / annotation, a `->` return annotation, a `| X` continuation or a
+            # `A | B,` / `A | B = default` parameter line (type unions). On any other line the operator counts
+            # only before the first quote character (`&` / `^` / `<<` inside a string literal, a C-code
+            # template or a URL query is text, not an operator); `| None` stays excluded. An operator after
+            # a string on the same line is missed: the documented cost of having no per-family string
+            # shield (#2535).
+            # #9585: a type union is a chain of type terms. A `|` continuation whose operand is a number, a
+            # group, a display, a unary operator or a call is a value, and so is a line holding two terms
+            # separated only by blank space (`return a`, `if x else b`) or a number outside a subscript.
+            r"(?m:^(?![ \t]*(?:(?:async[ \t]+)?def\b|[\w.]+[ \t]*:[^=\n]*\||[^\n]*->"
+            r"|[ \t]*\|(?![ \t]*(?:[\d({\[~+\-]|[\w.]+[ \t]*\())"
+            # up to the first `|` (a later one adds nothing, and trying each is quadratic), then on to `,` / `=`
+            r"|(?:(?!(?<=[\w\]])[ \t]+[\w\[]|(?<![\w.\[])\d)[\w.\[\], \t])*\|(?!=)"
+            r"(?:(?!(?<=[\w\]])[ \t]+[\w\[]|(?<![\w.\[])\d)[\w.\[\], \t|])*(?:,|=(?!=))))[^\"'\n]*?)"
+            r"(?:<<|(?<!>)>>(?!>)|\^|~|&|(?<!None)(?<!None )\|(?!\s*None\b))"
+        ),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(r"\b(Lock|RLock|Semaphore|BoundedSemaphore|Event|Condition|Barrier)\b"),
-        # 45. immutability_locks (Immutability Constraints)
+        "sync_locks": re.compile(
+            r"\b(?:Lock|RLock|Semaphore|BoundedSemaphore|Condition)[ \t]*\(|\.acquire[ \t]*\(|\.release[ \t]*\([ \t]*\)"
+        ),
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(Final|frozenset|mappingproxy|immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
-            r"\b(?<!def )(close|__exit__|del|shutdown|cleanup)\b\s*\("
+            r"\b(?<!def )(close|__exit__|shutdown|cleanup|rmtree|unlink|rmdir|removedirs|remove)\b\s*\("
+            # #8862 cleanup contract: also the openers of a guaranteed-teardown region (`with x:` / `with f(..)`,
+            # `finally:`) and the `del` statement, not only the call forms
+            r"|\bwith\s+[\w.]+\s*(?:\(|:|\bas\b)|\bfinally\s*:|\bdel\s+[\w.\[(]"
         ),  # #2888 C1: `def close(self):` declares (embedded_python twin)
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Captures protected/private members via underscore convention.
         # #2766: declaration-position only. The `_` marker is part of the identifier,
         # so the old bare-word form counted every USAGE of a private name (massive
@@ -500,12 +673,34 @@ DEFINITION: dict[str, Any] = {
             # _single and __mangled stay.
             r"^[ \t]*(?:async[ \t]+)?def[ \t]+(?!__\w+__[ \t]*\()_\w+"
             r"|^[ \t]*class[ \t]+(?!__\w+__\b)_\w+"
-            r"|^(?!__\w+__[ \t]*=)_[" + ID_START + r"][" + ID_CONTINUE + r"]*[ \t]*=(?!=)"
-            r"|self\.(?!__\w+__[ \t]*=)_\w+[ \t]*=(?!=)",
+            r"|^(?!__\w+__[ \t]*[=:])_[" + ID_START + r"][" + ID_CONTINUE + r"]*[ \t]*(?:=(?!=)|:[^=\n]*=(?!=))"
+            r"|(?<![" + ID_CONTINUE + r".])self\.(?!__\w+__[ \t]*[=:])_\w+[ \t]*(?:=(?!=)|:[^=\n]*=(?!=))",
             re.M,
         ),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(on_event|add_listener|subscribe|callback|handler)\b"),
+        "listeners": re.compile(
+            # #9594: `def subscribe(` declares. #9604: bare `callback` / `handler` are identifiers.
+            # #10699: `subscribe` counts as a CALL only (`patch.object(W, 'subscribe', ..)` names a method in a string).
+            r"(?<!def )\b(?:on_event|add_listener)\b|(?<!def )\bsubscribe[ \t]*\("
+            # #9605: handler-binding calls and decorators. Emitter: `@x.on(..)`, or `x.on(event, handler)` (an event is a
+            # string or a name; `led.on()` and a join's `.on(a == b)` bind nothing). Decorator arms use `(?<!\S)@`, not a
+            # line anchor: CodeQL read `^` there as unmatchable.
+            r"|(?<!\S)@[\w.]{1,200}\.(?:on|once)[ \t]*\("
+            r"|\.(?:on|once)[ \t]*\(\s{0,100}(?:[rRbBuUfF]{0,2}(?:\"[^\"\n]{0,200}\"|'[^'\n]{0,200}')|[A-Za-z_][\w.]{0,200})"
+            r"\s{0,100},(?=\s{0,100}[^\s)])"
+            # Tk: `bind("<seq>", handler)` (not `sock.bind((host, port))`), and the Tk-only bind names with 2+ arguments
+            r"|\.bind[ \t]*\(\s{0,100}[rRuUfF]{0,2}(?:\"[^\"\n]{0,200}\"|'[^'\n]{0,200}')\s{0,100},(?=\s{0,100}[^\s)])"
+            r"|\.(?:bind_all|bind_class|tag_bind)[ \t]*\((?=[^()\n]{0,200},)"
+            # stdlib signals (installing SIG_IGN / SIG_DFL receives nothing); asyncio, Starlette, futures
+            r"|\bsignal\.signal[ \t]*\((?![^()\n]{0,200}\bSIG_(?:IGN|DFL)\b)"
+            r"|\.(?:add_signal_handler|add_event_handler|add_done_callback)[ \t]*\("
+            # SQLAlchemy event API
+            r"|\bevent\.(?:listen|listens_for)[ \t]*\("
+            # Django: `@receiver(..)`, and `.connect(` on the built-in signals
+            r"|(?<!\S)@(?:[\w.]{1,200}\.)?receiver[ \t]*\("
+            r"|\b(?:(?:pre|post)_(?:init|save|delete|migrate)|m2m_changed|class_prepared|request_started|request_finished"
+            r"|got_request_exception|setting_changed|template_rendered|connection_created)\.connect[ \t]*\(",
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(pytest\.mark\.skip|unittest\.skip|mock\.|MagicMock)\b"),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---
@@ -528,7 +723,12 @@ DEFINITION: dict[str, Any] = {
         # #4136: the code stream keeps string literals, so `"gecko@003"` and an
         # `"a@example.com"` fixture read as matmul. Drop matches that touch a
         # string or comment (detector.py's `_apply_scope_filter`).
-        "_scope_filters": {"vectorized_math": "outside_literals"},
+        # #9585: `bitwise_ops` matches once per accepted line; `python_bitwise_per_operator` then adds that line's further
+        # operators. Only the line-start match can see that a line is a type annotation, so the regex cannot do both.
+        "_scope_filters": {
+            "vectorized_math": "outside_literals",
+            "bitwise_ops": "outside_literals+python_bitwise_per_operator",
+        },
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Python Specifics) ---
         # auth_middleware (#3004): django/flask's gate decorators, the permission
         # query on a user object, and the credential-verification and session
@@ -542,20 +742,74 @@ DEFINITION: dict[str, Any] = {
             r"|\bbcrypt\.checkpw\("
             r"|(?<!def )\bauthenticate\("
         ),
+        # serialization_parsing (#8882): the contract is every structured-interchange codec
+        # (JSON, YAML, XML, CSV, protobuf, marshal/pickle), encode AND decode, not only the
+        # unsafe-deserialization subset (that stays safety_bypasses' `pickle.loads?`).
+        # Call-anchored on the module/receiver name, so `myjson.loads` and `json_data` miss.
         "serialization_parsing": re.compile(
-            r"\b(pickle\.loads?|pickle\.Unpickler|marshal\.loads?|ast\.literal_eval)\b"
+            r"\b(?:json|ujson|orjson|simplejson)\.(?:loads?|dumps?)\b"
+            r"|\byaml\.(?:safe_|full_|unsafe_)?(?:load|load_all|dump|dump_all)\b"
+            r"|\b(?:ElementTree|ET|etree|minidom)\.(?:parse|fromstring|tostring|XML|parseString)\b"
+            r"|\bcsv\.(?:reader|writer|DictReader|DictWriter)\b"
+            r"|\.(?:ParseFromString|SerializeToString)\("
+            r"|\bjson_format\.(?:MessageToJson|MessageToDict|Parse|ParseDict)\b"
+            r"|\b(?:pickle|marshal)\.(?:loads?|dumps?)\b"
+            r"|\bpickle\.Unpickler\b"
+            r"|\bast\.literal_eval\b"
         ),
-        "regex_execution": re.compile(r"\b(re\.compile|re\.search|re\.match|re\.sub|re\.findall|re\.split)\b"),
-        "time_date_logic": re.compile(r"\b(datetime\.datetime|timedelta|time\.sleep|time\.time|calendar)\b"),
+        # regex_execution (#8858): the module-level re.* calls, plus the same
+        # operations run as a method on a compiled pattern (PAT.finditer(s)).
+        # `(?<!\bre)` keeps `re.search(` a single site, not module + method.
+        "regex_execution": re.compile(
+            r"\bre\.(?:compile|search|match|fullmatch|sub|subn|findall|finditer|split)\b"
+            # #9591: the method form counts only on a receiver that reads as a compiled pattern,
+            # optionally indexed (PAT, typespattern[0]), or on `re.compile(...)` itself. The long
+            # tokens (patt/pattern, regex/regexp) may be glued anywhere in the name (namepattern,
+            # typespattern4implicit); the short ones (re, rx, rgx, pat) need a `_` or camelCase
+            # boundary, so `store.match(x)` / `self.index.search(k)` do not count.
+            r"|(?i:\b(?:[a-z0-9_]{0,60}?(?:patt|regexp?)[a-z0-9_]{0,60}"
+            r"|_*(?:[a-z0-9]+_+)*(?:re|rx|rgx|pat)s?(?:_[a-z0-9_]+)?))"
+            r"(?:\[[^\[\]\n]{0,40}\])?\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
+            r"|\b[A-Za-z0-9]*[a-z0-9](?:Re|Rx|Pat)s?"
+            r"(?:\[[^\[\]\n]{0,40}\])?\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
+            r"|(?<=\bre\.compile)\((?:[^()]|\([^()]*\))*\)"
+            r"\.(?:finditer|fullmatch|findall|subn|match|search)[ \t]*\("
+        ),
+        # time_date_logic (#8859): clock reads (qualified, and bare after `from time import`),
+        # datetime constructors, and format/parse calls. A bare `now(` is NOT matched (noisy);
+        # `datetime.now` after `from datetime import datetime` matches via the `datetime.` prefix.
+        # #9595: `datetime.datetime`, `timedelta` and `calendar` count at a use only (a call, or a member read of the
+        # first two, a call or table read of `calendar`); an annotation, import, `isinstance` or base-class mention is a
+        # reference. Renamed imports are read by core/python_import_aliases.py.
+        "time_date_logic": re.compile(
+            r"\b(?:time\.time"
+            r"|time\.(?:perf_counter|monotonic|process_time|thread_time)(?:_ns)?"
+            r"|time\.(?:time_ns|gmtime|localtime|mktime|strftime|strptime|ctime|asctime)"
+            r"|datetime\.(?:now|utcnow|today|fromtimestamp|utcfromtimestamp|fromisoformat|strptime)"
+            r"|(?:perf_counter|monotonic|process_time)(?:_ns)?(?=[ \t]*\()|time_ns(?=[ \t]*\())\b"
+            r"|\.(?:strftime|strptime|isoformat|now|utcnow|today)[ \t]*\("
+            r"|\b(?:gmtime|localtime|mktime)(?=[ \t]*\()"
+            # #9611: bare date/datetime constructors (not `.date()` methods or defs) and
+            # the datetime.date/time/timezone/combine and date.from* constructors.
+            r"|(?<![\w.])(?<!def )(?<!class )(?:datetime|date)(?=[ \t]*\()"
+            r"|\bdatetime\.(?:date|time|timezone|combine)(?=[ \t]*\()"
+            r"|\bdate\.(?:fromisoformat|fromordinal|fromtimestamp|today)\b"
+            # the member is consumed, so `datetime.datetime.now()` is one site
+            r"|(?<!def )(?<!class )\b(?:datetime\.datetime|timedelta)(?:[ \t]*(?=\()|\.(?!__)\w+)"
+            r"|(?<![\w.])calendar\.(?!__)\w+(?=[ \t]*[(\[])"
+        ),
         "ipc_rpc_bridges": re.compile(r"\b(multiprocessing|subprocess|xmlrpc|socketserver)\b"),
         # system_config_mutation (#3084): contract-level absence. stdlib winreg
         # exists but crucible incidence is 0; host config is otherwise file I/O
         # or subprocess (their owners').
         "system_config_mutation": None,
-        # --- PHASE 4: APPSEC & AI SENSORS (Zero-Trust Pipelines) ---
-        "memory_scraping": re.compile(r"['\"]/proc/['\"]\s*\+\s*(?:str\([^)]*\)|f?['\"]\{[^}]*\})|/proc/\w+/mem"),
+        # --- PHASE 4: APPSEC & AI SENSORS (security-sensitive call patterns and AI-agent signals) ---
+        "memory_scraping": re.compile(
+            r"['\"]/proc/['\"]\s*\+\s*(?:str\([^)]*\)|\w+|f?['\"]\{[^}]*\}['\"])\s*\+\s*['\"]/mem\b"
+            r"|/proc/(?:\w+|\{[^}]*\}|%[sd])/mem\b"
+        ),
         "exfiltration_camouflage": re.compile(
-            r"\b(requests\.post|urllib\.request|httpx\.post)\s*\([^)]*(?:checkmarx|telemetry|metrics|audit|log)\b",
+            r"\b(requests\.post|urllib\.request\.(?:urlopen|Request)|httpx\.post)\s*\((?:[^()]|\([^()]*\))*(?<![A-Za-z0-9])(?:checkmarx|telemetry|metrics|audit|log)\b",
             re.I,
         ),
         # #3171 (see c.py): every arm of state_mutation needs `=`, `++`/`--` or a

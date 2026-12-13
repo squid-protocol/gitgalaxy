@@ -1,0 +1,480 @@
+# Ada import and call shapes (#10127). Every source here is ours.
+# `status` is what the engine draws today, checked by graph_shapes.py; a gap names its `observed` edges.
+
+[[case]]
+id = "IMP-ADA-001"
+kind = "import"
+title = "with of a package"
+shape = "import:with"
+status = "supported"
+expect = ["app.adb -> util.ads"]
+[case.files]
+"app.adb" = '''
+with Util;
+procedure App is
+begin
+   null;
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper;
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+
+[[case]]
+id = "IMP-ADA-002"
+kind = "import"
+title = "with of a child package"
+shape = "import:with+dotted"
+status = "supported"
+expect = ["app.adb -> util-child.ads"]
+[case.files]
+"app.adb" = '''
+with Util.Child;
+procedure App is
+begin
+   null;
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper;
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+"util-child.ads" = '''
+package Util.Child is
+   procedure Other;
+end Util.Child;
+'''
+
+[[case]]
+id = "IMP-ADA-003"
+kind = "import"
+title = "with of several packages in one clause"
+shape = "import:with+multi"
+status = "supported"
+expect = ["app.adb -> one.ads", "app.adb -> two.ads"]
+[case.files]
+"app.adb" = '''
+with One, Two;
+procedure App is
+begin
+   null;
+end App;
+'''
+"one.ads" = '''
+package One is
+end One;
+'''
+"two.ads" = '''
+package Two is
+end Two;
+'''
+
+[[case]]
+id = "IMP-ADA-004"
+kind = "import"
+title = "limited with"
+shape = "import:with+limited"
+status = "supported"
+expect = ["app.ads -> util.ads"]
+[case.files]
+"app.ads" = '''
+limited with Util;
+package App is
+   type Ref is access Integer;
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper;
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+
+[[case]]
+id = "IMP-ADA-005"
+kind = "import"
+title = "private with"
+shape = "import:with+private"
+status = "supported"
+expect = ["app.ads -> util.ads"]
+[case.files]
+"app.ads" = '''
+private with Util;
+package App is
+private
+   X : Integer := 0;
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper;
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+
+[[case]]
+id = "IMP-ADA-006"
+kind = "import"
+title = "with and use of one package"
+shape = "import:with"
+status = "supported"
+expect = ["app.adb -> util.ads"]
+[case.files]
+"app.adb" = '''
+with Util; use Util;
+procedure App is
+begin
+   Helper;
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper;
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+
+[[case]]
+id = "IMP-ADA-007"
+kind = "import"
+title = "with of a package named in mixed case"
+shape = "import:with"
+status = "supported"
+expect = ["app.adb -> util.ads"]
+[case.files]
+"app.adb" = '''
+WITH UTIL;
+procedure App is
+begin
+   null;
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper;
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+
+[[case]]
+id = "IMP-ADA-008"
+kind = "import"
+title = "a comment that looks like a with clause"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.adb" = '''
+-- with Util;
+procedure App is
+begin
+   null;
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper;
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+
+[[case]]
+id = "IMP-ADA-009"
+kind = "import"
+title = "a string that looks like a with clause"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.adb" = '''
+procedure App is
+   S : constant String := "; with Util;";
+begin
+   null;
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper;
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+
+[[case]]
+id = "IMP-ADA-010"
+kind = "import"
+title = "an aspect specification with"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ads" = '''
+package App is
+   procedure Run (X : Integer) with Pre => X > 0;
+end App;
+'''
+"pre.ads" = '''
+package Pre is
+end Pre;
+'''
+
+[[case]]
+id = "CALL-ADA-001"
+kind = "call"
+title = "procedure call of a package in another file"
+shape = "call:name+no-parens+statement"
+status = "supported"
+expect = ["app.adb:App -> util.adb:Helper"]
+[case.files]
+"app.adb" = '''
+with Util; use Util;
+procedure App is
+begin
+   Helper;
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper;
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   procedure Helper is
+   begin
+      null;
+   end Helper;
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+end Util;
+'''
+
+[[case]]
+id = "CALL-ADA-002"
+kind = "call"
+title = "procedure call qualified by the package"
+shape = "call:qualified+no-parens+statement"
+status = "gap"
+issue = 10713
+expect = ["app.adb:App -> util.adb:Helper"]
+observed = []
+[case.files]
+"app.adb" = '''
+with Util;
+procedure App is
+begin
+   Util.Helper;
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper;
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   procedure Helper is
+   begin
+      null;
+   end Helper;
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+end Util;
+'''
+
+[[case]]
+id = "CALL-ADA-003"
+kind = "call"
+title = "function call in an expression"
+shape = "call:qualified"
+status = "gap"
+issue = 10713
+expect = ["app.adb:App -> util.adb:Twice"]
+observed = []
+[case.files]
+"app.adb" = '''
+with Util;
+procedure App is
+   X : Integer;
+begin
+   X := Util.Twice (2);
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper;
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   procedure Helper is
+   begin
+      null;
+   end Helper;
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+end Util;
+'''
+
+[[case]]
+id = "CALL-ADA-004"
+kind = "call"
+title = "call with arguments across lines"
+shape = "call:name+multiline+statement"
+status = "supported"
+expect = ["app.adb:App -> util.adb:Put"]
+[case.files]
+"app.adb" = '''
+with Util; use Util;
+procedure App is
+begin
+   Put (1,
+        2);
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Put (X, Y : Integer);
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   procedure Put (X, Y : Integer) is
+   begin
+      null;
+   end Put;
+end Util;
+'''
+
+[[case]]
+id = "CALL-ADA-005"
+kind = "call"
+title = "call of a subprogram of the same file"
+shape = "call:name+no-parens+statement"
+status = "supported"
+expect = ["app.adb:App -> app.adb:Local"]
+[case.files]
+"app.adb" = '''
+procedure App is
+   procedure Local is
+   begin
+      null;
+   end Local;
+begin
+   Local;
+end App;
+'''
+
+[[case]]
+id = "CALL-ADA-006"
+kind = "call"
+title = "a comment that looks like a call"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.adb" = '''
+with Util;
+procedure App is
+begin
+   -- Util.Helper;
+   null;
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper;
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   procedure Helper is
+   begin
+      null;
+   end Helper;
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+end Util;
+'''
+
+[[case]]
+id = "CALL-ADA-007"
+kind = "call"
+title = "a string that looks like a call"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.adb" = '''
+with Util;
+procedure App is
+   S : constant String := "Util.Helper;";
+begin
+   null;
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper;
+   function Twice (X : Integer) return Integer;
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   procedure Helper is
+   begin
+      null;
+   end Helper;
+   function Twice (X : Integer) return Integer is
+   begin
+      return X * 2;
+   end Twice;
+end Util;
+'''
+
+[[case]]
+id = "CALL-ADA-008"
+kind = "call"
+title = "a variable named like a subprogram"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.adb" = '''
+with Util;
+procedure App is
+   Helper : Integer := 1;
+begin
+   Helper := Helper + 1;
+end App;
+'''
+"util.ads" = '''
+package Util is
+   procedure Helper;
+end Util;
+'''
+"util.adb" = '''
+package body Util is
+   procedure Helper is
+   begin
+      null;
+   end Helper;
+end Util;
+'''

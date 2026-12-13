@@ -20,7 +20,7 @@ out noise before the heavy static analysis engines are loaded into memory.
 from typing import Any
 
 # ------------------------------------------------------------------
-# ZERO-TRUST IMPORT CONTROL (Supply Chain Firewall)
+# IMPORT ALLOW/DENY CONTROL (Import Policy Gate)
 # Defines allowed and banned external dependencies (NPM, PyPI, Composer)
 # ------------------------------------------------------------------
 # True  = Strict Mode (Only allow packages explicitly in APPROVED_IMPORTS)
@@ -36,16 +36,16 @@ BLACKLISTED_IMPORTS: list[str] = [
 ]
 
 # ------------------------------------------------------------------
-# NETWORK-CENTRALITY RISK WEIGHTING (Supply Chain Firewall)
+# NETWORK-CENTRALITY RISK WEIGHTING (Import Policy Gate)
 # When True, a file's Downstream Exposure / Blast Radius (Phase 4 network
-# topology) amplifies its behavioral risk score before the firewall's block
+# topology) amplifies its behavioral risk score before the import policy gate's block
 # threshold is applied -- a highly central "hub" file gets less tolerance
 # for the same embedded threat signal than a peripheral one.
 # Off by default: this previously never actually ran in production (it was
 # reading a key nothing ever wrote), so it ships opt-in rather than
 # silently changing what existing pipelines block on.
 # ------------------------------------------------------------------
-FIREWALL_NETWORK_WEIGHTING = False
+IMPORT_GATE_NETWORK_WEIGHTING = False
 
 # ------------------------------------------------------------------
 # SECURITY LENS ON INERT FORMATS (#2978)
@@ -121,9 +121,9 @@ XRAY_BYPASS_PATHS = [
     # #5274: CicsTask's containers family, split out of the transaction forge: IBM's channel-name character set
     # (NAME_CHARS) is a dense Java literal that now falls in the first 8 KB X-Ray reads; the emitted Java is fixed
     "gitgalaxy/tools/cobol_to_java/cics_task_containers.py",
-    "gitgalaxy/tools/terabyte_log_scanning/pii_leak_hunter.py",
+    "gitgalaxy/tools/log_scanning/pii_leak_hunter.py",
     "gitgalaxy/tools/supply_chain_security/binary_anomaly_detector.py",
-    "gitgalaxy/tools/supply_chain_security/supply_chain_firewall.py",
+    "gitgalaxy/tools/supply_chain_security/import_policy_gate.py",
     "site/css/styles.css",
 ]
 
@@ -232,6 +232,9 @@ APERTURE_CONFIG = {
         "dist",
         "build",
         "_build",
+        # #8708 decision: `target` stays by name (Maven / Cargo build output, `target/generated-sources`); the
+        # fixture directories that share the name (sphinx `tests/roots/*/target/`) are not product code, and are
+        # recorded as `ignored directory: target`.
         "target",
         "obj",
         "out",
@@ -240,7 +243,6 @@ APERTURE_CONFIG = {
         "Debug",
         "cmake-build-debug",
         "CMakeFiles",
-        "classes",
         # 6. Testing Output & Coverage Reports
         "coverage",
         ".nyc_output",
@@ -256,21 +258,10 @@ APERTURE_CONFIG = {
         ".fleet",
         "DerivedData",
         "__MACOSX",
-        # 8. Transitory Runtime Data & Temp Files / Data
-        "tmp",
-        "temp",
-        "logs",
-        "log",
-        # 9. Documentation & Licensing
-        "LICENSES",
-        "licenses",
-        "LICENSE",
-        "license",
-        "DOCS",
-        "docs",
-        "LEGAL",
-        "legal",
-        "site",
+        # 8. Transitory Runtime Data & Temp Files / Data, 9. Documentation & Licensing
+        # #8708: `tmp` `temp` `log` `logs` `classes` `docs` `site` `legal` `license(s)` are also real
+        # source-directory names (DPDK `lib/log/`, mesa `.../nvidia/classes/`, curl `docs/examples/`): they are
+        # not matched by name here; aperture.EVIDENCE_DIRECTORY_NAMES prunes one only when its tree holds no source.
     },
     # --- 2. Extension Denylist ---
     "IGNORED_EXTENSIONS": {
@@ -562,6 +553,20 @@ LEXICAL_FAMILY_HEURISTICS = {
         # branches for this family: REXX strings double their quote to escape,
         # never backslash, and cannot span lines.
         "recursive_block_rexx": {"delimiters": ["--", "/*", "*/"]},
+        # 2e. Recursive Block, ML dialect (#9303)
+        # OCaml's nesting `(* ... *)` comments (`(** ... *)` doc comments included), no line-comment
+        # token (so only two delimiters). Strings, `{id|...|id}` quoted strings and char literals
+        # are shielded first. Examples: ocaml.
+        "recursive_block_ml": {"delimiters": ["(*", "*)"]},
+        # 2f. Recursive Block, F# dialect (#9558)
+        # The ML `(* ... *)` nesting block plus F#'s `//` line comment (three delimiters, like the C-style
+        # family). Strings (`"..."`, `@"..."`, `"""..."""`) and char literals are shielded; `(*)` is an operator.
+        # Examples: fsharp.
+        "recursive_block_fsharp": {"delimiters": ["//", "(*", "*)"]},
+        # 2g. Recursive Block, SQL dialect (#9550)
+        # PostgreSQL's `--` line comment plus `/* ... */` blocks that nest (SQL Lexical Structure 4.1.5).
+        # Strings ('' doubling, E'' escapes) and "quoted identifiers" are shielded. Examples: postgresql.
+        "recursive_block_sql": {"delimiters": ["--", "/*", "*/"]},
         # 3. Line Exclusive
         # The language possesses no native multi-line block syntax. The engine ignores closing tags.
         # Examples: Python, Shell, Makefile, Ruby, Perl, Assembly.
@@ -601,8 +606,10 @@ LEXICAL_FAMILY_HEURISTICS = {
                 "perl": ["#"],
                 "embedded_python": ["#"],
                 "zig": ["//"],
+                "hcl": ["#", "//"],  # #9553: `/* */` blocks go through the block pre-pass in prism.py
                 "dockerfile": ["#"],
                 "matlab": ["%"],
+                "erlang": ["%"],  # #9200: `#` is a record sigil (`#state{}`), not a comment
                 "makefile": ["#"],
                 "csv": ["#"],
                 "yaml": ["#"],
@@ -750,6 +757,11 @@ CHRONOMETER_CONFIG = {
     "FALLBACK_SCAN_LIMIT": 25000,
     # Process management
     "STREAM_TIMEOUT_SECONDS": 60.0,
+    # The activity readings (commits in 365 and 90 days, authors, days since the last change; wiki 08-27) have their own complete pass over the
+    # year before HEAD's commit time, bounded by a COMMIT count, not by time or file coverage, so the result never depends on machine speed. Past
+    # the window cap the readings are NULL (not measured); past the dating cap a file untouched for the whole window has no date.
+    "ACTIVITY_MAX_COMMITS": 150000,
+    "ACTIVITY_DATING_MAX_COMMITS": 250000,
     # Dynamic Windowing Constraints (in seconds)
     # 10% of the project's lifespan will be used, bounded by these limits:
     "DYNAMIC_WINDOW_MIN_DAYS": 30,  # Never look at less than 1 month

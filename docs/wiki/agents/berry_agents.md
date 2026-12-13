@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `packages/yarnpkg-pnpify/sources/NodeModulesFS.ts` (Key Person Silo - Maël Nison)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH EXPLOIT GENERATION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH EXPLOIT GENERATION CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface:** Files such as `packages/yarnpkg-core/sources/Project.ts`, `packages/yarnpkg-pnp/sources/loader/makeApi.ts`, and the `libzip` bindings possess a 100% Exposure score for Exploit Generation Surface due to the nature of parsing, unpacking, and executing third-party code. When modifying package resolution or shell execution (`packages/yarnpkg-parsers/sources/shell.ts`), you MUST ensure strict input sanitization and boundary checking to prevent malicious package payloads from escaping the PnP sandbox.

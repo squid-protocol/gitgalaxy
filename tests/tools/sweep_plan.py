@@ -50,7 +50,7 @@ INPUTS = (
 # A directory with any module in that closure (core/, metrics/, recorders/, security/, standards/ ...) stays an input.
 ENGINE_NON_INPUTS = (
     "gitgalaxy/tools/cobol_to_java/*",  # the deterministic COBOL -> Java translator, its runtime and copybooks
-    "gitgalaxy/tools/terabyte_log_scanning/*",
+    "gitgalaxy/tools/log_scanning/*",
     "gitgalaxy/standards/cics/*",  # the CICS command spec
     "gitgalaxy/cobol_to_java_controller.py",
     "gitgalaxy/cobol_refractor_controller.py",

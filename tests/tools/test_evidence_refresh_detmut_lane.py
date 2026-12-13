@@ -3,6 +3,7 @@ without a PR per port. The class: a ledger stale on an input fingerprint that no
 tests pin the wiring: the job exists, its ledgers reach the bot PR, a wrong claim blocks auto-merge, a moved port only warns.
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,14 @@ LEDGER_GLOB = "tests/equivalence/det_mutation/*.json"
 @pytest.fixture(scope="module")
 def jobs():
     return yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
+
+
+def minutes(value):
+    """A timeout as minutes: the literal, or the literal fallback of a planned `${{ fromJSON(... || '150') }}` (2026-11-23:
+    job_cap_plan.py plans det-mutation's cap from its measured wall time; with no history the fallback is what runs)."""
+    if isinstance(value, int):
+        return value
+    return int(re.search(r"\|\|\s*'(\d+)'", value).group(1))
 
 
 def steps_text(job):
@@ -45,7 +54,9 @@ def test_the_lane_runs_the_moved_ports_within_a_budget_under_the_job_timeout(job
     step = next(s for s in job["steps"] if s.get("id") == "detmut")
     assert "--run-moved" in step["run"]
     budget = int(step["run"].split("--budget-min")[1].split()[0])
-    assert 0 < budget <= job["timeout-minutes"] - 20  # setup, the oracle image and one case that runs past its estimate
+    assert (
+        0 < budget <= minutes(job["timeout-minutes"]) - 20
+    )  # setup, the oracle image and one case that runs past its estimate
 
 
 def test_the_ledgers_reach_the_refresh_job_and_the_bot_pr(jobs):
@@ -56,7 +67,9 @@ def test_the_ledgers_reach_the_refresh_job_and_the_bot_pr(jobs):
     assert "tests/equivalence/det_mutation" in steps_text(jobs["refresh"])
     shards = jobs["det-mutation"]["strategy"]["matrix"]["shard"]
     assert any(s.get("name") == "Keep the renewed ledgers" and s["with"]["name"] == "refresh-detmut-${{ matrix.shard }}" for s in jobs["det-mutation"]["steps"])  # fmt: skip
-    assert f'--shard "${{{{ matrix.shard }}}}/{len(shards)}"' in steps_text(jobs["det-mutation"])  # every shard of the matrix runs
+    assert f'--shard "${{{{ matrix.shard }}}}/{len(shards)}"' in steps_text(
+        jobs["det-mutation"]
+    )  # every shard of the matrix runs
     assert jobs["det-mutation"]["strategy"]["fail-fast"] is False  # one shard's failure keeps the others' ledgers
     cpr = next(s for s in jobs["refresh"]["steps"] if s.get("id") == "cpr")
     assert LEDGER_GLOB in cpr["with"]["add-paths"].split()
@@ -65,12 +78,12 @@ def test_the_ledgers_reach_the_refresh_job_and_the_bot_pr(jobs):
 def test_a_failed_ledger_job_blocks_auto_merge(jobs):
     steps = jobs["refresh"]["steps"]
     auto = next(s for s in steps if s.get("name", "").startswith("Enable squash auto-merge"))
-    assert "needs.det-mutation.result == 'success'" in auto["if"]
+    assert "steps.shardloss.outputs.failed == 'false'" in auto["if"]  # #8590: markers, not the job result
     assert "--auto --squash" in auto["run"] and "shepherd:" not in auto["run"]  # #6693: own auto-merge, no label
     rehome = next(s for s in steps if s.get("name", "").startswith("Advance gitgalaxy to latest origin/main"))
     cpr = next(s for s in steps if s.get("id") == "cpr")
     assert steps.index(rehome) < steps.index(cpr) < steps.index(auto)
-    hold = [s for s in steps if "needs.det-mutation.result != 'success'" in str(s.get("if", ""))]
+    hold = [s for s in steps if "steps.shardloss.outputs.failed != 'false'" in str(s.get("if", ""))]
     assert hold, "the run must fail when the ledger job failed"
 
 
@@ -109,3 +122,39 @@ def test_a_full_dispatch_stands_down_while_the_bot_pr_checks_run(jobs):
         assert "defer != 'true'" in jobs[name]["if"], name
     on = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     assert "force" in on[True]["workflow_dispatch"]["inputs"]  # PyYAML reads the key `on` as True
+
+
+def test_a_hung_refresh_ends_inside_the_job_so_the_renewed_ledgers_are_kept(jobs):
+    """#8509: the step's own timeout sits between its run budget and the job limit, so the always() steps still run."""
+    job = jobs["det-mutation"]
+    step = next(s for s in job["steps"] if s.get("id") == "detmut")
+    budget = int(step["run"].split("--budget-min")[1].split()[0])
+    assert budget < minutes(step["timeout-minutes"]) < minutes(job["timeout-minutes"])
+    after = job["steps"][job["steps"].index(step) + 1 :]
+    assert [s.get("if") for s in after if s.get("name") in ("Stage the ledgers this job wrote", "Keep the renewed ledgers")] == ["always()", "always()"]  # fmt: skip
+
+
+def test_fingerprint_only_moves_travel_as_receipts_not_in_the_bot_pr(jobs):
+    # #8033: published receipts -> refresh --receipts -> per-shard artifact -> merge -> publish to `generated`
+    receipts = "tests/equivalence/det_mutation_receipts.json"
+    fetch = f"generated_branch.py fetch {receipts}"
+    shard = jobs["det-mutation"]["steps"]
+    run = next(s for s in shard if s.get("id") == "detmut")["run"]
+    assert "--receipts" in run and run.index(fetch) < run.index("det_mutation.py refresh")
+    stage = next(s for s in shard if s.get("name") == "Stage the ledgers this job wrote")["run"]
+    assert f"receipts={receipts}" in stage and '"$out/receipts/shard-${{ matrix.shard }}.json"' in stage
+
+    steps = jobs["refresh"]["steps"]
+    names = [s.get("name", "") for s in steps]
+    put = names.index("Put the renewed det mutation ledgers in place (#5862)")
+    merge = names.index("Merge the det mutation receipts (#8033)")
+    report = next(i for i, s in enumerate(steps) if s.get("id") == "report")
+    assert put < merge < report and steps[merge]["if"] == "always()"  # pruned against the new ledgers
+    assert steps[merge]["run"].index(fetch) < steps[merge]["run"].index("det_mutation.py receipts")
+    keep = next(s for s in steps if s.get("with", {}).get("name") == "detmut-receipts")
+    assert keep["with"]["path"] == f"gitgalaxy/{receipts}"
+    cpr = next(s for s in steps if s.get("id") == "cpr")
+    assert receipts not in cpr["with"]["add-paths"].split()
+
+    publish = steps_text(jobs["publish-report"])
+    assert "--stamp detmut-receipts" in publish and receipts in publish

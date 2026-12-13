@@ -1,0 +1,329 @@
+# Graph shapes for Yacc and Lex (#10127). Our own fixtures; `expect` is what the generated C does,
+# `observed` what the engine draws today. Grammar rules and patterns are not calls.
+# Run: python tests/tools/graph_shapes.py yacc
+
+[[case]]
+id = 'IMP-YACC-001'
+kind = 'import'
+title = '#include in the prologue'
+shape = 'import:include'
+status = 'supported'
+expect = ['g.y -> b.h']
+[case.files]
+"g.y" = '''
+%{
+#include "b.h"
+%}
+%token NUM
+%%
+expr: NUM { }
+    ;
+%%
+'''
+"b.h" = '''
+int helper(int);
+'''
+"x.c" = '''
+int main(void) {
+    return 0;
+}
+'''
+
+[[case]]
+id = 'IMP-YACC-002'
+kind = 'import'
+title = '#include in a Lex file'
+shape = 'import:include'
+status = 'supported'
+expect = ['s.l -> b.h']
+[case.files]
+"s.l" = '''
+%{
+#include "b.h"
+%}
+%%
+[0-9]+ { return 1; }
+%%
+'''
+"b.h" = '''
+int helper(int);
+'''
+"x.c" = '''
+int main(void) {
+    return 0;
+}
+'''
+
+[[case]]
+id = 'IMP-YACC-003'
+kind = 'import'
+title = '#include <...> of a header under include/'
+shape = 'import:include+angle'
+status = 'supported'
+expect = ['g.y -> include/app/b.h']
+[case.files]
+"g.y" = '''
+%{
+#include <app/b.h>
+%}
+%token NUM
+%%
+expr: NUM { }
+    ;
+%%
+'''
+"include/app/b.h" = '''
+int helper(int);
+'''
+"x.c" = '''
+int main(void) {
+    return 0;
+}
+'''
+
+[[case]]
+id = 'IMP-YACC-004'
+kind = 'import'
+title = 'an include in a string'
+decoy = 'string'
+status = 'supported'
+expect = []
+[case.files]
+"g.y" = '''
+%{
+%}
+%token NUM
+%%
+expr: NUM { }
+    ;
+%%
+static const char *s = "#include \"b.h\"";
+'''
+"b.h" = '''
+int helper(int);
+'''
+"x.c" = '''
+int main(void) {
+    return 0;
+}
+'''
+
+[[case]]
+id = 'IMP-YACC-005'
+kind = 'import'
+title = 'an include in a comment'
+decoy = 'comment'
+status = 'supported'
+expect = []
+[case.files]
+"g.y" = '''
+%{
+/*
+#include "b.h"
+*/
+%}
+%token NUM
+%%
+expr: NUM { }
+    ;
+%%
+'''
+"b.h" = '''
+int helper(int);
+'''
+"x.c" = '''
+int main(void) {
+    return 0;
+}
+'''
+
+[[case]]
+id = 'IMP-YACC-006'
+kind = 'import'
+title = 'a token named include'
+decoy = 'name'
+status = 'supported'
+expect = []
+[case.files]
+"g.y" = '''
+%token include b
+%%
+expr: include b
+    ;
+%%
+'''
+"b.h" = '''
+int helper(int);
+'''
+"x.c" = '''
+int main(void) {
+    return 0;
+}
+'''
+
+[[case]]
+id = 'CALL-YACC-001'
+kind = 'call'
+title = 'call in a grammar action'
+shape = 'call:action'
+status = 'supported'
+expect = ['g.y:expr -> b.c:helper']
+[case.files]
+"g.y" = '''
+%{
+%}
+%token NUM
+%%
+expr: NUM { $$ = helper($1); }
+    ;
+%%
+'''
+"b.c" = '''
+int helper(int x) {
+    return x;
+}
+'''
+
+[[case]]
+id = 'CALL-YACC-002'
+kind = 'call'
+title = 'call in a Lex action'
+shape = 'call:action'
+status = 'gap'
+issue = 10127
+expect = ['s.l:<module> -> b.c:helper']
+observed = []
+[case.files]
+"s.l" = '''
+%%
+[0-9]+ { helper(1); }
+%%
+'''
+"b.c" = '''
+int helper(int x) {
+    return x;
+}
+'''
+
+[[case]]
+id = 'CALL-YACC-003'
+kind = 'call'
+title = 'call in an epilogue function'
+shape = 'call:epilogue'
+status = 'gap'
+issue = 10127
+expect = ['g.y:main -> b.c:helper']
+observed = []
+[case.files]
+"g.y" = '''
+%{
+%}
+%token NUM
+%%
+expr: NUM { }
+    ;
+%%
+int main(void) {
+    return helper(1);
+}
+'''
+"b.c" = '''
+int helper(int x) {
+    return x;
+}
+'''
+
+[[case]]
+id = 'CALL-YACC-004'
+kind = 'call'
+title = 'call in a prologue function'
+shape = 'call:prologue'
+status = 'gap'
+issue = 10127
+expect = ['g.y:init -> b.c:helper']
+observed = []
+[case.files]
+"g.y" = '''
+%{
+static int init(void) {
+    return helper(1);
+}
+%}
+%token NUM
+%%
+expr: NUM { }
+    ;
+%%
+'''
+"b.c" = '''
+int helper(int x) {
+    return x;
+}
+'''
+
+[[case]]
+id = 'CALL-YACC-005'
+kind = 'call'
+title = 'a call in a string'
+decoy = 'string'
+status = 'supported'
+expect = []
+[case.files]
+"g.y" = '''
+%{
+%}
+%token NUM
+%%
+expr: NUM { $$ = 0; puts("helper(1)"); }
+    ;
+%%
+'''
+"b.c" = '''
+int helper(int x) {
+    return x;
+}
+'''
+
+[[case]]
+id = 'CALL-YACC-006'
+kind = 'call'
+title = 'a call in a comment'
+decoy = 'comment'
+status = 'supported'
+expect = []
+[case.files]
+"g.y" = '''
+%{
+%}
+%token NUM
+%%
+expr: NUM { /* helper(1) */ $$ = $1; }
+    ;
+%%
+'''
+"b.c" = '''
+int helper(int x) {
+    return x;
+}
+'''
+
+[[case]]
+id = 'CALL-YACC-007'
+kind = 'call'
+title = 'a variable and a token named like the function'
+decoy = 'name'
+status = 'supported'
+expect = []
+[case.files]
+"g.y" = '''
+%token helper
+%%
+expr: helper { $$ = $1; }
+    ;
+%%
+'''
+"b.c" = '''
+int helper(int x) {
+    return x;
+}
+'''

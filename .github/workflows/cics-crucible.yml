@@ -33,7 +33,7 @@ on:
       - "gitgalaxy/**"
       # #6278 item 4: a standalone tool nothing here imports and two generator READMEs the pipeline never reads
       # (test_engine_reach_workflows.py proves both from the import closure and the classifier)
-      - "!gitgalaxy/tools/terabyte_log_scanning/**"
+      - "!gitgalaxy/tools/log_scanning/**"
       - "!gitgalaxy/tools/cobol_to_java/README.md"
       - "!gitgalaxy/tools/cobol_to_cobol/README.md"
       # every other .md under gitgalaxy/ is engine prose: tests read it (the suite plan runs those), this gate does not
@@ -157,12 +157,12 @@ jobs:
 
       - name: Install GitGalaxy
         run: |
-          python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
-          pip install --require-hashes -r gitgalaxy/ci/requirements/pytest.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r gitgalaxy/ci/requirements/pytest.txt
           # the COBOL side parses a BLL program's records (det/bll.py lower_text): without the parser ca-bll-cells
           # raises ImportError and the shard writes no results.json (#5119)
-          pip install --require-hashes -r gitgalaxy/ci/requirements/treesitter.txt
-          pip install --no-build-isolation -e ./gitgalaxy
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r gitgalaxy/ci/requirements/treesitter.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e ./gitgalaxy
 
       - name: Cache tree-sitter language pack
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -173,7 +173,7 @@ jobs:
             tree-sitter-${{ runner.os }}-
 
       - name: Setup JDK 17
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
@@ -187,6 +187,16 @@ jobs:
           restore-keys: |
             cics-crucible-m2-
             java-compile-m2-
+
+      # #8215: a restore-key hit (or a miss) can lack the pinned Spring Boot parent POM, and then every shard asks Central
+      # for it on its own; one throttled answer fails the lot. Fetch it once, retried; a stale "not found" marker goes first.
+      - name: Fetch the Spring Boot parent POM, retried (#8215)
+        if: steps.maven_dependencies.outputs.cache-hit != 'true'
+        run: |
+          cd gitgalaxy
+          version=$(PYTHONPATH=. python3 -c "from gitgalaxy.tools.cobol_to_java.java_target import SpringBoot; print(SpringBoot().version)")
+          find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
+          tests/tools/ci_retry.sh 4 15 -- mvn -B -q -U dependency:get "-Dartifact=org.springframework.boot:spring-boot-starter-parent:${version}:pom"
 
       # The oracle image is built once per Dockerfile: saved with `docker save` under the Dockerfile's hash, loaded by
       # every later run and shard. The fingerprint check below is still the pin (#4309): a stale image fails it.
@@ -221,6 +231,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cics-crucible-shard-${{ matrix.shard }}
+          overwrite: true  # #8215: a rerun's result replaces the failed attempt's (det-sweep.yml)
           path: ${{ runner.temp }}/cics_crucible
           if-no-files-found: ignore
 
@@ -280,11 +291,11 @@ jobs:
 
       - name: Install GitGalaxy
         run: |
-          python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
-          pip install --require-hashes -r gitgalaxy/ci/requirements/pytest.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r gitgalaxy/ci/requirements/pytest.txt
           # test_bll_crucible_case_5119.py lowers CABLL through det/bll.py, which needs the COBOL parser (#5119)
-          pip install --require-hashes -r gitgalaxy/ci/requirements/treesitter.txt
-          pip install --no-build-isolation -e ./gitgalaxy
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r gitgalaxy/ci/requirements/treesitter.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e ./gitgalaxy
 
       - name: Cache tree-sitter language pack
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -295,7 +306,7 @@ jobs:
             tree-sitter-${{ runner.os }}-
 
       - name: Setup JDK 17
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
@@ -309,6 +320,16 @@ jobs:
           restore-keys: |
             cics-crucible-m2-
             java-compile-m2-
+
+      # #8215: a restore-key hit (or a miss) can lack the pinned Spring Boot parent POM, and then every shard asks Central
+      # for it on its own; one throttled answer fails the lot. Fetch it once, retried; a stale "not found" marker goes first.
+      - name: Fetch the Spring Boot parent POM, retried (#8215)
+        if: steps.maven_dependencies.outputs.cache-hit != 'true'
+        run: |
+          cd gitgalaxy
+          version=$(PYTHONPATH=. python3 -c "from gitgalaxy.tools.cobol_to_java.java_target import SpringBoot; print(SpringBoot().version)")
+          find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
+          tests/tools/ci_retry.sh 4 15 -- mvn -B -q -U dependency:get "-Dartifact=org.springframework.boot:spring-boot-starter-parent:${version}:pom"
 
       # The oracle image is built once per Dockerfile: saved with `docker save` under the Dockerfile's hash, loaded by
       # every later run and shard. The fingerprint check below is still the pin (#4309): a stale image fails it.
@@ -428,8 +449,8 @@ jobs:
 
       - name: Install GitGalaxy
         run: |
-          python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
-          pip install --require-hashes -r gitgalaxy/ci/requirements/pytest.txt && pip install --no-build-isolation -e ./gitgalaxy
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r gitgalaxy/ci/requirements/pytest.txt && gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e ./gitgalaxy
 
       - name: Download every shard's results
         if: always()

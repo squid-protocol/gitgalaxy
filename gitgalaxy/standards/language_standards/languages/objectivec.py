@@ -13,7 +13,81 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
-from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
+from .._shared_patterns import (
+    BLOCK_SYNTAX_TYPE_NAME,
+    GLOBAL_FRAGILE_DEBT,
+    GLOBAL_PLANNED_DEBT,
+    commented_keyword_statement,
+)
+
+# #10128 (contract C1): words `calls_out` reads that are no invocation. Block-syntax type names (shared with C), then:
+# a later selector keyword after an argument that ends in `]` (`decodeObjectOfClass:[NSSet class] forKey:k`,
+# `delegates:@[] error:&e`: the receiver branch of `calls_out` takes that `]` for a receiver's closer; only the
+# FIRST keyword is the selector's call), an availability annotation (`API_AVAILABLE(ios(10.0))`, whose platform
+# entries look like calls) and the `__typeof` operator. A nested receiver (`[[a b] c:x]`) keeps its selector:
+# its `[` follows a `[`, not a `:`.
+# Two more members of the same class: the same later keyword after a SUBSCRIPT argument (`setValue:h[k]
+# forHTTPHeaderField:k`, `intoBuffer:&b[i] maxLength:n`: the base follows a `:`, a receiver `[arr[0] foo:1]`
+# does not), and the ownership / storage words before `__typeof` (`__weak __typeof(self) w = self;`: blanking
+# `__typeof` alone leaves `__weak (`, a new false call).
+# And the `in` of a for-in loop before a parenthesised collection (`for (id v in (NSArray *)x)`): it follows the loop
+# variable, so `for (i = in(x);` stays a call. The whole `for (... in` is blanked; the collection is still read.
+# The variable's declaration may hold parentheses nested two deep (`__typeof(a) v`, a block type `void (^b)(void)`),
+# and holds no `=`, which a C-style loop's initializer does.
+_NON_CALL_WORDS = re.compile(
+    BLOCK_SYNTAX_TYPE_NAME.pattern + r"|:\s*(?:@?\[(?:[^\[\]]|\[[^\[\]]{0,120}\]){0,200}\]"
+    r"|(?:[&*]\s*)?["
+    + ID_START
+    + r"]["
+    + ID_CONTINUE
+    + r"]*(?:\s*(?:\.|->)\s*["
+    + ID_START
+    + r"]["
+    + ID_CONTINUE
+    + r"]*){0,4}"
+    r"(?:\[(?:[^\[\]]|\[[^\[\]]{0,60}\]){0,100}\]){1,4})\s+(?P<mask>[" + ID_START + r"][" + ID_CONTINUE + r"]*)(?=\s*:)"
+    r"|\b(?:[A-Z][A-Z0-9]*_){0,3}(?:AVAILABLE|UNAVAILABLE|DEPRECATED)(?:_[A-Z0-9]+){0,4}\s*"
+    r"\((?:[^()]|\([^()]*\)){0,200}\)"
+    r"|(?<![" + ID_CONTINUE + r"])(?:(?:__weak|__strong|__unsafe_unretained|__autoreleasing|__block|__unused"
+    r"|const|volatile|static|register)\s+){0,4}__typeof(?:__)?(?=\s*\()"
+    r"|(?<![" + ID_CONTINUE + r"])for\s*\((?:[^;(){}\[\]=]|\((?:[^;(){}=]|\([^;(){}=]{0,80}\)){0,100}\)){0,200}?"
+    r"(?<=[" + ID_CONTINUE + r"*>)])\s{1,80}in(?=\s*\()"
+)
+
+_DICT_RECEIVER_RE = re.compile(r"\[[ \t\r\n]*@\{")
+_DICT_RECEIVER_SPAN = 6000  # a dictionary literal longer than this keeps its old reading
+
+
+def _rewrite_objc_literal_receivers(text: str) -> str:
+    """#10128: a message sent to a dictionary literal, `[@{ k: v } mutableCopy]`, has a `}` where a receiver's closer
+    belongs, so `calls_out` read no selector. The literal's outer braces become the brackets of an array literal
+    (same length; its contents, and any send inside them, are untouched), which `calls_out` already reads as a
+    receiver. Only a `{` that follows `[@` is touched: a `}` before `default:` or `else` stays a brace."""
+    if "@{" not in text and "@ {" not in text:
+        return text
+    chars = None
+    for m in _DICT_RECEIVER_RE.finditer(text):
+        open_at = m.end() - 1
+        depth = 0
+        end = min(len(text), open_at + _DICT_RECEIVER_SPAN)
+        for i in range(open_at, end):
+            ch = text[i]
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    # a send needs a selector after the closer: `} word` then `]` or `:`
+                    if _SEND_AFTER_LITERAL_RE.match(text, i + 1):
+                        if chars is None:
+                            chars = list(text)
+                        chars[open_at] = "["
+                        chars[i] = "]"
+                    break
+    return "".join(chars) if chars is not None else text
+
+
+_SEND_AFTER_LITERAL_RE = re.compile(r"[ \t\r\n]+[" + ID_START + r"][" + ID_CONTINUE + r"]*[ \t\r\n]*[\]:]")
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -72,11 +146,13 @@ DEFINITION: dict[str, Any] = {
     # #5639: `calls_out` groups are (C callee, receiver chain, selector); the detector keeps the receiver as the
     # send's qualifier (`self`, `super`, `obj.view`; a nested or call receiver is `<expr>`).
     "calls_out_message_receivers": True,
+    # #10128: `(*fp)(x)` calls through a pointer (detector `_open_deref_calls`). A top-level helper flag.
+    "calls_out_deref_callees": True,
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals"},
+        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #5639: three capture groups. Group 1 is a C call
         # `name(`; `@selector(` / `@synchronized(` are directives, not calls (`@` lookbehind).
@@ -90,7 +166,19 @@ DEFINITION: dict[str, Any] = {
             r"|(?:\[\s*(?:\([^()\[\]]{0,80}\)\s*)?"
             r"([" + ID_START + r"][" + ID_CONTINUE + r"]*"
             r"(?:\s*(?:\.|->)\s*[" + ID_START + r"][" + ID_CONTINUE + r"]*){0,8})"
-            r"\s+|\]\s+|\)\s+(?=[" + ID_START + r"][" + ID_CONTINUE + r"]*\s*\]))"
+            r"\s+|\]\s*|\)\s+(?=[" + ID_START + r"][" + ID_CONTINUE + r"]*\s*\])"
+            # #10128: a property of a send's result as receiver, `[[w foo:s].receiptID isEqual:d]`
+            r"|\]\s*\.\s*["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*(?:\s*\.\s*["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*){0,3}\s+"
+            # #10128: a boxed literal receiver: a shielded `@"str"` (`""`), `@YES` / `@NO`, `@12` / `@1.5`
+            r"|\[\s*(?:\"\"|@(?:YES|NO|true|false)\b|@-?[0-9][0-9A-Za-z_.]*)\s+)"
             r"([" + ID_START + r"][" + ID_CONTINUE + r"]*)(?=\s*[\]:])"
             # Group 4: a keyword send to a call receiver (`[f(x) a:1]`). It consumes only the `[` (the lookahead
             # reads the call's balanced one-level argument list), so `f(` is still recorded as a C call.
@@ -101,7 +189,10 @@ DEFINITION: dict[str, Any] = {
             + r"]*\s*\((?:[^()\[\]]|\((?:[^()\[\]]|\([^()\[\]]*\))*\)){0,120}\)"
             r"\s+([" + ID_START + r"][" + ID_CONTINUE + r"]*)\s*:)"
         ),
-        "_calls_out_ignore": frozenset({"self", "throw"}),  # #3645: `throw` is a keyword here
+        "_calls_out_rewrite": _rewrite_objc_literal_receivers,  # #10128: `[@{...} sel]`
+        "_calls_out_masked_blocks": _NON_CALL_WORDS,  # #10128: block types, later selector keywords, annotations
+        # #3645: `throw` is a keyword here; #10128: inline assembly calls nothing, and `[X self]` is a send
+        "_calls_out_ignore": frozenset({"throw", "asm", "__asm__", "__asm", "_asm", "volatile", "__volatile__"}),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: Decisions that split flow. Includes Obj-C specific @try/@catch blocks.
         # BUG FIX: @try/@catch/@finally were inside the shared \b(...)\b
@@ -116,8 +207,9 @@ DEFINITION: dict[str, Any] = {
         # java/c/rust/go/csharp/kotlin/apex/powershell/zig all use -- not just deleted,
         # since objc had no other rule tracking it. Corpus impact: objective-c branch 18
         # (planted 3, +260%) -> exact.
-        "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do)\b|&&|\|\||\?"),
-        # 2. args: Parameters / Coupling. Captures method parameters (colons), C-style args, and Blocks (^).
+        "branch": re.compile(r"\b(if|else|switch|case|default|for|while|do)\b|\?"),
+        "short_circuit": re.compile(r"&&|\|\|"),
+        # 2. args (Calls & Signatures With Arguments). Captures method parameters (colons), C-style args, and Blocks (^).
         "args": re.compile(
             # =====================================================================
             # [ THE GHOST ARGS & BLOCK SHIELD (OBJECTIVE-C) ]
@@ -288,7 +380,7 @@ DEFINITION: dict[str, Any] = {
         # structural-signal scan loop, same convention as haskell's
         # `_args_arrow_count_groups`.
         "_args_colon_selector_groups": {1},
-        # 3. linear: Sequential I/O & Network Boundaries. Structural boundaries defining interface, implementation, and memory types.
+        # 3. structural_boundaries (Structural Keywords). Structural boundaries defining interface, implementation, and memory types.
         # BUG FIX: the 8 @-prefixed alternatives never matched -- same
         # \b-before-@ shape as branch's fix above.
         # #2545: `return` added here (moved out of `branch` above) -- matches the
@@ -365,12 +457,12 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety: Defensive Programming. ARC memory qualifiers and Cocoa/NeXT Assertions.
+        # 6. safety (Defensive Checks: assert/try/guards): ARC memory qualifiers and Cocoa/NeXT assertions.
         # BUG FIX: @try/@catch/@finally never matched -- same \b-before-@
         # shape as branch's fix above.
         # C4: bare nil is every null literal. C1: NSError is a type name. ARC qualifiers stay: zeroing weak refs are a runtime crash-prevention mechanism (C5 note).
         "safety": re.compile(r"@(try|catch|finally)\b|\b(__weak|__strong|__auto_type|NSAssert|NSParameterAssert)\b"),
-        # 7. safety_neg: Safety Bypasses. Bypassing ARC, raw void pointers, and dangerous dynamic selectors.
+        # 7. safety_bypasses (Unsafe Constructs: __unsafe_unretained, id, void*, dynamic selectors)
         # BUG FIX: `void\s*\*` (trailing \b after a literal `*`) and
         # `performSelector:` (trailing \b after a literal `:`) only
         # matched when immediately followed by another non-word char
@@ -389,7 +481,7 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             r"\b(NSFileHandle|NSFileManager|NSURLSession|NSURLConnection|NSData|NXNetPath|NXSocket|NXStream|NXFile|HTLoad|HyperText|HTGet|socket|connect|send|recv)\b"
         ),
-        # 10. api: Public Surface Area. Exposed interface/C-level exports and Interface Builder hooks.
+        # 10. api (Public / Exported Surface). Exposed interface/C-level exports and Interface Builder hooks.
         # BUG FIX #2730 (api contract): Objective-C's primary way of making a
         # method visible outside its file is declaring it in an `@interface`
         # -- a `-`/`+` method line terminated by `;` rather than a `{` body.
@@ -558,7 +650,7 @@ DEFINITION: dict[str, Any] = {
         # cpp, csharp, groovy, shell, and sqlite earlier in this epic.
         # Bounded both quantifiers.
         "spec_exposure": re.compile(
-            r"\[(?:\s*SPEC\s*-\s*\d{1,10}|spec|audit|RFC|W3C|CERN|TBL|ENQUIRE)[^\]]{0,300}\]|\b(?:WorldWideWeb|HyperText\s+Proposal|NeXTSTEP\s+Docs)\b",
+            r"\[(?:\s*SPEC\s*-\s*\d{1,10}|(?:spec|audit)(?!\w)(?![ \t]*[,=])|RFC|W3C|CERN|TBL|ENQUIRE)[^\]]{0,300}\]|\b(?:WorldWideWeb|HyperText\s+Proposal|NeXTSTEP\s+Docs)\b",
             re.I,
         ),
         "ssr_boundaries": re.compile(r"\b(WOComponent|WOResponse|WOContext|WOApplication|WODirectAction|WebObjects)\b"),
@@ -605,17 +697,29 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: @throw never matched -- same \b-before-@ shape as
         # branch's fix above.
         "panics_and_aborts": re.compile(r"@(throw)\b|\b(abort|exit)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses) Forcing threads to sleep.
-        "thread_sleeps": re.compile(r"\b(sleep|usleep|nanosleep)\s*\("),
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) Forcing threads to sleep.
+        # #8907: the Foundation sleep and the timed deferrals are the same contract
+        # ("a sleep, a timed wait, a timeout-driven deferral").
+        "thread_sleeps": re.compile(
+            r"\b(sleep|usleep|nanosleep|dispatch_after)\s*\("
+            r"|\[\s*NSThread\s+sleep(?:ForTimeInterval|UntilDate)\s*:"
+            r"|\bperformSelector\s*:[^;\]]*\bafterDelay\s*:"
+        ),
         # 43. bitwise_ops (Bitwise Operations)
-        "bitwise_ops": re.compile(r"(?<!&)&(?!&)|(?<!\|)\|(?!\|)|<<|>>|\^|~"),
+        # #8907: `&` and `^` count only in binary position (an operand before them). A unary
+        # address-of (`= &a`, `(&a`, `return &a`) and a block caret (`(^blk)`, `= ^{`, `:^(`)
+        # have no operand before them. Compound assignments are unambiguous.
+        "bitwise_ops": re.compile(
+            r"(?<!\|)\|(?!\|)|<<|>>|~|&=|\|=|\^="
+            r"|(?:\b(?!return\b|case\b)\w+|[)\]])[ \t]*[&^](?![&=])"
+        ),
         # 44. sync_locks (Resource Management & Stability) Coordinated threading logic.
         # BUG FIX: @synchronized never matched -- same \b-before-@ shape
         # as branch's fix above.
         "sync_locks": re.compile(
             r"@(synchronized)\b|\b(NSLock|NSRecursiveLock|NSConditionLock|dispatch_semaphore_wait)\b"
         ),
-        # 45. immutability_locks (Immutability Constraints) Immutability.
+        # 45. immutability_locks (Immutability (const/readonly/final)) Immutability.
         "immutability_locks": re.compile(r"\b(const|readonly|immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown) Resource release (Crucial for MRC NeXT era).
         "cleanup": re.compile(

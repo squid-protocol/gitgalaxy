@@ -14,6 +14,61 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 
 from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
 
+# `emit EventName(...)` and `revert Pkg.ErrorName(...)` emit events / revert with custom errors
+# rather than calling a function; only the event/error name is blanked so argument calls stay.
+_SOLIDITY_EVENT_OR_ERROR = re.compile(
+    r"\b(?:emit|revert)[ \t]+(?:[A-Za-z_]\w*\.){0,4}(?P<pat>[A-Za-z_]\w*)(?=[ \t]*\()"
+)
+# Solidity call options (`target.call{value: v, gas: g}(data)`): blank `{...}` (when it holds no
+# nested call) to spaces so `CALLS_OUT_C_STYLE` sees `call   (data)` with its receiver intact.
+_SOLIDITY_CALL_OPTIONS = re.compile(r"(?<=\w)\{[^{}()\n]{1,200}\}(?=[ \t]*\()")
+_SOLIDITY_ASSEMBLY_START = re.compile(r"\bassembly\b[ \t]*(?:\"[^\"]*\"[ \t]*)?(?:\([^()\n]{0,120}\)[ \t]*)?\{")
+
+
+def _blank_solidity_assembly(text: str) -> str:
+    """Blank inline Yul `assembly { ... }` blocks (preserving newlines) because Yul EVM opcodes
+    (`mload`, `add`, `call`, `staticcall`, `invalid`, ...) are inline assembly, not Solidity calls."""
+    if "assembly" not in text:
+        return text
+    out: list[str] | None = None
+    pos = 0
+    n = len(text)
+    while (m := _SOLIDITY_ASSEMBLY_START.search(text, pos)) is not None:
+        brace = m.end() - 1
+        depth = 0
+        j = brace
+        while j < n:
+            ch = text[j]
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    j += 1
+                    break
+            j += 1
+        if out is None:
+            out = list(text)
+        for k in range(brace + 1, min(j - 1, n)):
+            if out[k] != "\n":
+                out[k] = " "
+        pos = j
+    return text if out is None else "".join(out)
+
+
+def _blank_solidity_non_calls(text: str) -> str:
+    def _blank(m: "re.Match[str]") -> str:
+        raw = m.group(0)
+        lo, hi = m.start("pat") - m.start(), m.end("pat") - m.start()
+        return raw[:lo] + " " * (hi - lo) + raw[hi:]
+
+    text = _blank_solidity_assembly(text)
+    text = _SOLIDITY_EVENT_OR_ERROR.sub(_blank, text)
+    if "{" in text:
+        text = _SOLIDITY_CALL_OPTIONS.sub(lambda m: " " * len(m.group(0)), text)
+    return text
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Solidity 0.8.20+ (Smart Contracts / Foundry / Hardhat)",
@@ -46,10 +101,11 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals"},
+        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
-        # #3359 (contract C2): keywords and special forms, never calls
+        "_calls_out_rewrite": _blank_solidity_non_calls,
+        # #3359 (contract C2): keywords, special forms, and primitive type casts / `type(T)`, never calls
         "_calls_out_ignore": frozenset(
             {
                 "throw",  # #3645: a keyword here; a real function in go/matlab/haskell
@@ -57,6 +113,19 @@ DEFINITION: dict[str, Any] = {
                 "assembly",
                 "override",
                 "mapping",
+                "emit",
+                "revert",
+                "address",
+                "bool",
+                "string",
+                "bytes",
+                "payable",
+                "type",
+                "uint",
+                "int",
+                *(f"bytes{i}" for i in range(1, 33)),
+                *(f"uint{i}" for i in range(8, 257, 8)),
+                *(f"int{i}" for i in range(8, 257, 8)),
             }
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
@@ -68,7 +137,8 @@ DEFINITION: dict[str, Any] = {
         # since solidity had no other rule tracking it. Corpus impact: solidity branch 19
         # (planted 3, +280%) -> exact.
         "branch": re.compile(r"\b(if|else|for|while|do)\b|\?"),
-        # 2. args: Parameters / Coupling. Captures parameters for functions, errors, events, and modifiers.
+        "short_circuit": re.compile(r"&&|\|\|"),
+        # 2. args (Calls & Signatures With Arguments). Captures parameters for functions, errors, events, and modifiers.
         # Bounded `{0,50}` to prevent ReDoS on massive tuple returns or complex signatures.
         # #1209: parameter-list span wrapped in its own capture group in
         # both alternatives (was only reachable via group(0), the whole
@@ -81,7 +151,7 @@ DEFINITION: dict[str, Any] = {
         "args": re.compile(
             r"\b(?:function|modifier|error|event)\s+([a-zA-Z_]\w*\s*)?(\([^)]{0,500}\))|\b(?:constructor|fallback|receive)\s*(\([^)]{0,500}\))"
         ),
-        # 3. linear: Sequential I/O & Network Boundaries. Structural boundaries defining scope and data definitions.
+        # 3. structural_boundaries (Structural Keywords). Structural boundaries defining scope and data definitions.
         # #2545: `return` added here (moved out of `branch` above) -- matches the
         # java/c/rust/go/csharp/kotlin/apex/powershell/zig convention of tracking `return`
         # as a structural boundary, not a branch.
@@ -100,16 +170,16 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety: Defensive Programming. State reversion, assertions, and defensive modifier usage.
+        # 6. safety (Defensive Checks: assert/try/guards). State reversion, assertions, and defensive modifier usage.
         "safety": re.compile(r"\b(require|assert|revert|modifier|nonReentrant|onlyOwner)\b"),
-        # 7. safety_neg: Safety Bypasses. Bypassing overflow checks (0.8+) or dangerous delegation.
+        # 7. safety_bypasses (Unsafe Constructs: unchecked, assembly, delegatecall)
         "safety_bypasses": re.compile(r"\b(unchecked|assembly|delegatecall)\b"),
         # 8. danger: High-Risk Execution. Contract destruction and absolute value termination.
         # #2878 contract C1c: delegatecall runs foreign code in this contract's storage.
         "high_risk_execution": re.compile(r"\b(selfdestruct|suicide|delegatecall)\b"),
         # 9. io: I/O & Network Boundaries. EVM blockchains are closed systems. (Cross-contract calls are mapped as API/Generics).
         "io": None,
-        # 10. api: Public Surface Area. Exposed boundaries to external wallets or contracts.
+        # 10. api (Public / Exported Surface). Exposed boundaries to external wallets or contracts.
         "api": re.compile(r"\b(external|public)\b"),
         # 11. flux: State Mutation. State mutation. Captures array mutators, payable states, and explicit assignment.
         "state_mutation": re.compile(
@@ -244,13 +314,13 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(r"\b(address|uint\d*|int\d*|bytes\d*|uint|int|bytes)\s*\("),
         # 41. panics_and_aborts (Error Exits: revert) Aborting transaction state.
         "panics_and_aborts": re.compile(r"\b(revert)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses) (EVM cannot sleep).
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) (EVM cannot sleep).
         "thread_sleeps": None,
         # 43. bitwise_ops (Bitwise Operations) Bitwise operations for gas optimization.
         "bitwise_ops": re.compile(r"<<|>>|\^|~|(?<!&)&(?!&)|(?<!\|)\|(?!\|)"),
         # 44. sync_locks (Resource Management & Stability) Native Reentrancy guards.
         "sync_locks": re.compile(r"\b(nonReentrant)\b"),
-        # 45. immutability_locks (Immutability Constraints) Gas-saving immutability constraints.
+        # 45. immutability_locks (Immutability (const/readonly/final)) Gas-saving immutability constraints.
         "immutability_locks": re.compile(
             r"\b(constant|immutable)\b"
         ),  # #2772 C2: view/pure are purity annotations on functions, not locks on data

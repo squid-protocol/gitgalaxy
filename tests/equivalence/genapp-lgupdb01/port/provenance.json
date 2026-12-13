@@ -4,5 +4,6 @@
  "translator": "det",
  "written_by": "the deterministic translator (gitgalaxy/tools/cobol_to_java/det), no model and no person",
  "command": "python tests/tools/det_port.py run genapp-lgupdb01 --faults none --work DIR",
- "files": "service/ only; the cobolrt runtime is laid from this checkout at proof time (equivalence_java.det_runtime)"
+ "files": "service/ only; the cobolrt runtime is laid from this checkout at proof time (equivalence_java.det_runtime)",
+ "edited_after": "hand-applied after the translator's LGSTSQ COMMAREA DTO changed to LGSTSQ's own 90-byte DFHCOMMAREA (COMMA-DATA at offset 0, was the callers' 99-byte CA-ERROR-MSG with CA-DATA at offset 9): exactly the lines `det_port.py check` shows that change moving -- the LgstsqDfhcommarea codecs (getCommaData / setCommaData, offset 0), LGSTSQ's EIBCALEN for that DTO (90), the ERROR-MSG LINK area (90 bytes) and the callers' dropped `instanceof LgstsqDfhcommarea` entry arm; the rest is the translator's output as committed"
 }

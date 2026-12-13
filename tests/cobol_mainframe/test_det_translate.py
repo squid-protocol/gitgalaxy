@@ -974,6 +974,81 @@ def test_an_i_o_control_apply_hint_is_read_past(tmp_path):
     assert recs["R"].fd == "F" and recs["R"].size == 80 and recs["W"].size == 2
 
 
+@pytest.mark.parametrize(
+    "clauses",
+    [
+        ["    RERUN ON SYSCKPT EVERY 1000 RECORDS OF F."],
+        ["    RERUN", "        EVERY 500 RECORDS OF F."],
+        ["    SAME AREA FOR F G."],
+        ["    SAME RECORD AREA FOR F G."],
+        ["    SAME SORT AREA FOR F G."],
+        ["    MULTIPLE FILE TAPE CONTAINS F POSITION 1", "        G POSITION 2."],
+        ["    RERUN ON SYSCKPT EVERY 10 RECORDS OF F.", "    SAME AREA FOR F G."],
+    ],
+)
+def test_an_i_o_control_rerun_same_area_or_multiple_file_clause_is_read_past(tmp_path, clauses):
+    """#8412 (Batch Badlands BDLDCKP: `RERUN ON SYSCKPT EVERY 1000 RECORDS OF TRAN-FILE` refused the DATA DIVISION): IBM
+    accepts RERUN, SAME [RECORD | SORT] AREA and MULTIPLE FILE TAPE with no effect on a record's layout; the layout skips
+    each clause, one or several lines long, and still reads the records after it."""
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import layout as L
+
+    prog = tmp_path / "P.cbl"
+    prog.write_text(_fixed("IDENTIFICATION DIVISION.", "PROGRAM-ID. P.", "ENVIRONMENT DIVISION.",
+                           "INPUT-OUTPUT SECTION.", "FILE-CONTROL.", "    SELECT F ASSIGN TO FIN.",
+                           "    SELECT G ASSIGN TO GOUT.", "I-O-CONTROL.", *clauses, "DATA DIVISION.", "FILE SECTION.",
+                           "FD  F.", "01  R PIC X(80).", "FD  G.", "01  R2 PIC X(40).", "WORKING-STORAGE SECTION.",
+                           "01  W PIC X(2).", "PROCEDURE DIVISION.", "    GOBACK."), encoding="utf-8")  # fmt: skip
+    recs = {r.name: r for r in L.parse(SRC.program_lines(prog, []))}
+    assert recs["R"].fd == "F" and recs["R"].size == 80 and recs["R2"].size == 40 and recs["W"].size == 2
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        ["I-O-CONTROL. RERUN ON SYSCKPT EVERY 1000 RECORDS OF F."],
+        ["I-O-CONTROL. SAME AREA FOR F G."],
+        ["I-O-CONTROL. RERUN ON SYSCKPT EVERY END OF REEL OF F.", "    SAME SORT-MERGE AREA FOR F G."],
+        ["I-O-CONTROL. MULTIPLE FILE TAPE CONTAINS F POSITION 1", "    G POSITION 2."],
+    ],
+)
+def test_an_i_o_control_clause_on_the_header_row_is_read_past(tmp_path, rows):
+    """#8412: IBM's source format lets the first I-O-CONTROL clause follow the paragraph header on the same row
+    (`I-O-CONTROL. RERUN ...`); it was refused as an unparsed DATA DIVISION, the same-row-after-header sibling of the
+    BDLDCKP shape (header alone, clauses below)."""
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import layout as L
+
+    prog = tmp_path / "P.cbl"
+    prog.write_text(_fixed("IDENTIFICATION DIVISION.", "PROGRAM-ID. P.", "ENVIRONMENT DIVISION.",
+                           "INPUT-OUTPUT SECTION.", "FILE-CONTROL.", "    SELECT F ASSIGN TO FIN.",
+                           "    SELECT G ASSIGN TO GOUT.", *rows, "DATA DIVISION.", "FILE SECTION.",
+                           "FD  F.", "01  R PIC X(80).", "FD  G.", "01  R2 PIC X(40).", "WORKING-STORAGE SECTION.",
+                           "01  W PIC X(2).", "PROCEDURE DIVISION.", "    GOBACK."), encoding="utf-8")  # fmt: skip
+    recs = {r.name: r for r in L.parse(SRC.program_lines(prog, []))}
+    assert recs["R"].size == 80 and recs["R2"].size == 40 and recs["W"].size == 2
+
+
+def test_a_program_with_an_i_o_control_rerun_and_same_area_translates_whole(tmp_path):
+    """#8412 end to end (authored, invented names): the layout reads past RERUN / SAME AREA / MULTIPLE FILE (above), and
+    the whole translation, not only `layout.parse`, accepts the program: no refusal, no hole, every statement translated."""
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    (tmp_path / "T4.cbl").write_text(_fixed(
+        "IDENTIFICATION DIVISION.", "PROGRAM-ID. T4.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.",
+        "FILE-CONTROL.", "    SELECT FIN ASSIGN TO FINDD.", "    SELECT FOUT ASSIGN TO FOUTDD.", "I-O-CONTROL.",
+        "    RERUN ON SYSCKPT EVERY 1000 RECORDS OF FIN.", "    SAME AREA FOR FIN FOUT.",
+        "    MULTIPLE FILE TAPE CONTAINS FIN POSITION 1.", "DATA DIVISION.", "FILE SECTION.", "FD  FIN.",
+        "01  FIN-REC PIC X(80).", "FD  FOUT.", "01  FOUT-REC PIC X(80).", "WORKING-STORAGE SECTION.",
+        "01  WS-A PIC X(4) VALUE SPACES.", "PROCEDURE DIVISION.", "    MOVE 'ABCD' TO WS-A", "    GOBACK."),
+        encoding="utf-8")  # fmt: skip
+    stub = "package com.x.service;\nimport com.x.cics.CicsTask;\npublic class T4Service {\n" \
+           "    public void runTask(CicsTask task) {}\n}\n"  # fmt: skip
+    r = P.translate(tmp_path / "T4.cbl", [], stub, "com.x", {}, tmp_path / "proj")
+    assert r.stats["holes"] == [] and r.stats["statements"] == r.stats["translated"] > 0
+
+
 @pytest.mark.parametrize("strict", [False, True])
 def test_the_port_tickets_collisions_carry_their_libraries_and_the_strict_mode(tmp_path, strict):
     """#4486: the skeleton's copy_collisions rows name the library chosen and the others; strict comes from the
@@ -1233,14 +1308,18 @@ def test_eoc_is_ignored_by_default_and_handled_like_any_condition():
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
     src = Path(P.__file__).read_text(encoding="utf-8")
-    body = src[src.index("private int condition(String cond)") :]
-    assert (
-        body.index("handlers.get(cond)") < body.index("DetCics.ignoredByDefault(cond)") < body.index("abendOnCondition")
-    )
+    assert "DetCics.resolveCondition(handlers, task, cond, PARAGRAPHS, this::abended);" in src
     from gitgalaxy.tools.cobol_to_java.cobol_to_java_transaction_forge import CICS_SPEC_JAVA
 
     # DetCics.condition / resp delegate to the generated CicsSpec (#4270 spec PR 4)
-    rt = (Path(C.__file__).parent / "cobolrt/cics/DetCics.java").read_text(encoding="utf-8") + CICS_SPEC_JAVA
+    det_cics = (Path(C.__file__).parent / "cobolrt/cics/DetCics.java").read_text(encoding="utf-8")
+    cond_body = det_cics[det_cics.index("public static int resolveCondition(") :]
+    assert (
+        cond_body.index("handlers.get(cond)")
+        < cond_body.index("ignoredByDefault(cond)")
+        < cond_body.index("abendOnCondition")
+    )
+    rt = det_cics + CICS_SPEC_JAVA
     assert 'case 6 -> "EOC";' in rt and 'case "EOC" -> 6;' in rt
     assert re.search(
         r'ignoredByDefault\(String condition\) \{\s*return "EOC"\.equals\(condition\) \|\| "EXPIRED"\.equals\(condition\);',
@@ -2505,11 +2584,12 @@ def test_condition_takes_the_error_label_only_for_a_condition_whose_default_is_a
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
     src = Path(P.__file__).read_text(encoding="utf-8")
-    body = src[src.index("private int condition(String cond)") :]
-    order = [body.index(x) for x in ("handlers.get(cond)", "DetCics.ignoredByDefault(cond)",
+    assert "DetCics.resolveCondition(handlers, task, cond, PARAGRAPHS, this::abended);" in src
+    rt = (Path(C.__file__).parent / "cobolrt/cics/DetCics.java").read_text(encoding="utf-8")
+    body = rt[rt.index("public static int resolveCondition(") :]
+    order = [body.index(x) for x in ("handlers.get(cond)", "ignoredByDefault(cond)",
                                      'handlers.get("ERROR")', "task.abendOnCondition(cond)")]  # fmt: skip
     assert order == sorted(order)
-    rt = (Path(C.__file__).parent / "cobolrt/cics/DetCics.java").read_text(encoding="utf-8")
     m = re.search(r"public static Integer aidLabel\(.*?\n    \}\n", rt, re.S)
     assert m and '"CLEAR".equals(key)' in m.group(0) and "ENTER" not in m.group(0).split("{", 1)[1]
     assert "ANYKEY takes the key is not documented" in m.group(0)
@@ -3170,10 +3250,12 @@ def test_a_linked_programs_commarea_goes_back_to_its_caller_when_an_abend_ends_i
     r = P.translate(tmp_path / "T3.cbl", [], stub, "com.x", {}, tmp_path / "proj")
     assert r.stats["holes"] == []
     body = r.java[r.java.index("private Goback abended()") :]
-    body = body[: body.index("\n    }\n")]
-    assert "if (task.level() > 1) {" in body and "caBack.run();" in body and "return new Goback();" in body
+    body = body[: body.index("\n")]
+    assert "DetCics.abended(task, caBack, Goback::new)" in body  # #8486: the level test lives in cobolrt
     cond = r.java[r.java.index("private int condition(String cond)") :]
-    assert "if (label == null) {\n            throw abended();" in cond[: cond.index("\n    }\n")]
+    assert (
+        "DetCics.resolveCondition(handlers, task, cond, PARAGRAPHS, this::abended);" in cond[: cond.index("\n    }\n")]
+    )
     assert "throw abended();" in r.java[r.java.index("task.abend(") :]
 
 
@@ -3431,12 +3513,139 @@ def test_a_commarea_of_a_stated_length_is_all_dfhcommarea_holds(tmp_path):
     assert r.stats["holes"] == []
     run = r.java[r.java.index("public void runTask(CicsTask task)") :]
     run = " ".join(run[: run.index("\n    }\n")].split())  # (the body is indented under the TRUNC wrapper)
-    assert "if (task.exactCommarea() && calen < " in run and ".bytes = java.util.Arrays.copyOf(caWhole, calen);" in run
-    assert "caBack = () -> { caWhole(whole); typed.run(); };" in run
-    assert "} catch (IndexOutOfBoundsException e) { if (caWhole == null) { throw e; }" in run
-    assert 'throw new DetCics.PastFrom("COMMAREA past EIBCALEN (" + calen + " bytes): not modelled");' in run
-    assert "} finally { if (caWhole != null) { caWhole(caWhole); } }" in run
-    assert "private void caWhole(byte[] whole) {" in r.java
+    # #10910: the binding is cobolrt's CommareaBinding (the probe below runs it)
+    assert "CommareaBinding ca = CommareaBinding.of(task, s_DFHCOMMAREA, CS)" in run
+    assert ".bind(); caBack = ca::toCaller;" in run and "BigDecimal.valueOf(ca.calen())" in run
+    assert "ca.run(() -> { try {" in run and "caWhole" not in run
+    assert "import com.x.cobolrt.cics.CommareaBinding;" in r.java
+
+
+@pytest.mark.skipif(_javac() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+def test_commarea_binding_holds_every_shape_a_task_brings_10910(tmp_path):
+    """#10910: cobolrt's CommareaBinding over everything a task can bring: no COMMAREA; a typed DTO (the first
+    typed() that matches); bytes, longer than the record; a LINK caller's area; a COMMAREA of an exact short length
+    (X23, a reference past it refused by name, the record whole afterwards); another program's DTO, ignored or, with
+    layouts() (#5053), read through its layout."""
+    from gitgalaxy.tools.cobol_to_java.cobol_to_java_transaction_forge import CICS_SPEC_JAVA, CICS_TASK_JAVA
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    src = tmp_path / "src"
+    files = {"t/cics/CicsTask.java": CICS_TASK_JAVA.replace("__PACKAGE__", "t").replace("__ZONE__", "UTC"),
+             "t/cics/CicsSpec.java": CICS_SPEC_JAVA.replace("__PACKAGE__", "t"),
+             **{f"t/{k}": v for k, v in P.runtime_files("t", batch=False).items()}}  # fmt: skip
+    files["Main.java"] = """
+import java.nio.charset.Charset;
+import java.util.Arrays;
+import t.cics.CicsTask;
+import t.cobolrt.Storage;
+import t.cobolrt.cics.CommareaBinding;
+
+public class Main {
+    static final Charset CS = Charset.forName("ISO-8859-1");
+    public static final class Dto { public String v; Dto(String v) { this.v = v; } }
+    public static final class Other { public byte[] toCommarea() { return "OTHR".getBytes(CS); } }
+
+    static CicsTask task(Object commarea, Integer length) {
+        return new CicsTask("T001", "ENTER", commarea, length, null);
+    }
+
+    static CommareaBinding bind(CicsTask task, Storage s, boolean layouts) {
+        CommareaBinding ca = CommareaBinding.of(task, s, CS)
+                .typed(Dto.class, 6, (d, a) -> System.arraycopy(d.v.getBytes(CS), 0, a.bytes, 0, d.v.length()),
+                        (d, a) -> d.v = new String(a.bytes, CS))
+                .typed(Dto.class, 99, (d, a) -> { throw new IllegalStateException("second"); }, (d, a) -> { });
+        if (layouts) {
+            ca.layouts();
+        }
+        return ca.bind();
+    }
+
+    static String text(byte[] b) { return new String(b, CS).replace((char) 0, '.'); }
+
+    static void show(String name, CommareaBinding ca, Storage s) {
+        System.out.println(name + " " + ca.calen() + " " + text(s.bytes) + " " + (s.beyond == null ? "-" : text(s.beyond)));
+    }
+
+    public static void main(String[] a) {
+        Storage s = new Storage(6);
+        s.beyond = new byte[] {1};
+        CommareaBinding ca = bind(task(null, null), s, true);
+        ca.toCaller();
+        show("none", ca, s);
+
+        Dto dto = new Dto("ABCDEF");
+        ca = bind(task(dto, null), s = new Storage(6), false);
+        s.bytes[0] = 'Z';
+        ca.toCaller();
+        show("typed", ca, s);
+        System.out.println(dto.v);
+
+        ca = bind(task("LONGBYTES".getBytes(Charset.forName("IBM037")), null), s = new Storage(6), false);
+        show("bytes", ca, s);
+
+        byte[] area = "12345678".getBytes(CS);
+        dto = new Dto("ABCDEF");
+        ca = bind(task(dto, 8).withLinkArea(area), s = new Storage(6), false);
+        show("link", ca, s);
+        s.bytes[0] = 'Z';
+        s.beyond[1] = 'Y';
+        ca.toCaller();
+        System.out.println(text(area) + " " + dto.v);
+
+        dto = new Dto("ABCDEF");
+        ca = bind(task(dto, 4).withExactCommarea(), s = new Storage(6), false);
+        byte[] held = s.bytes;
+        show("exact", ca, s);
+        Storage cut = s;
+        try {
+            ca.run(() -> { cut.bytes[0] = 'Q'; cut.bytes[4] = 'x'; });
+        } catch (UnsupportedOperationException e) {
+            System.out.println(e.getClass().getSimpleName() + ": " + e.getMessage());
+        }
+        System.out.println(text(s.bytes) + " " + (s.bytes != held));
+        ca.toCaller();
+        System.out.println(dto.v);
+
+        // handed back while the program still runs (an abend): the record is whole before it is written
+        dto = new Dto("ABCDEF");
+        ca = bind(task(dto, 4).withExactCommarea(), s = new Storage(6), false);
+        s.bytes[1] = 'R';
+        ca.toCaller();
+        System.out.println(dto.v);
+
+        ca = bind(task(dto, 6), s = new Storage(6), false);
+        try {
+            ca.run(() -> { java.util.List.of().get(0); });
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("own fault");
+        }
+
+        show("other", bind(task(new Other(), 4), s = new Storage(6), false), s);
+        show("layout", bind(task(new Other(), 4), s = new Storage(6), true), s);
+    }
+}
+"""
+    for rel, text in files.items():
+        (src / rel).parent.mkdir(parents=True, exist_ok=True)
+        (src / rel).write_text(text, encoding="utf-8")
+    jdk = _javac()
+    import subprocess
+
+    built = javac_run([str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(tmp_path / "classes"),  # noqa: S603
+                            *map(str, src.rglob("*.java"))], capture_output=True, text=True, encoding="utf-8", check=False)  # fmt: skip
+    assert built.returncode == 0, built.stderr
+    out = subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(tmp_path / "classes"), "Main"], capture_output=True,  # noqa: S603
+                         text=True, encoding="utf-8", check=True).stdout.splitlines()  # fmt: skip
+    assert out == [
+        "none 0 ...... -",  # beyond is reset, nothing is loaded and there is nothing to hand back
+        "typed 6 ZBCDEF -", "ZBCDEF",
+        "bytes 9 LONGBY TES",
+        "link 8 123456 78", "Z234567Y Z23456",  # the caller's bytes go over the typed fill, and both get them back
+        "exact 4 ABCD -", "PastFrom: COMMAREA past EIBCALEN (4 bytes): not modelled", "QBCDEF true", "QBCDEF",
+        "ARCDEF",
+        "own fault",  # a fault of the program's own is not the COMMAREA's
+        "other 0 ...... -", "layout 4 OTHR.. -",
+    ]  # fmt: skip
 
 
 # ---- #4501: an XCTL COMMAREA whose LENGTH is past the target's DTO ----------------------------------------

@@ -1,0 +1,32 @@
+{
+  "kind": "job",
+  "job": "SORTTEST",
+  "notes": "samples/jcl/SORTTEST.jcl (#10497): one DFSORT step (carddemo-sort-sorttest, lowered, register F4) sorting TRANSACT.BKUP(0) into TRANSACT.DALY(+1), DCB=(*.SORTIN). The job is its one utility step. The generation of TRANSACT.BKUP the job expects is carddemo-sorttest-bkup-g1.txt, a copy of the case's sortin.txt (derived records, see the case notes). GDG limits from app/jcl/DEFGDGB.jcl.",
+  "gdgs": {
+    "AWS.M2.CARDDEMO.TRANSACT.BKUP": {
+      "limit": 5,
+      "reclen": 350,
+      "generations": [
+        "carddemo-sorttest-bkup-g1.txt"
+      ]
+    },
+    "AWS.M2.CARDDEMO.TRANSACT.DALY": {
+      "limit": 5,
+      "reclen": 350
+    }
+  },
+  "steps": [
+    {
+      "case": "carddemo-sort-sorttest",
+      "gdg_in": {
+        "SORTIN": {
+          "base": "AWS.M2.CARDDEMO.TRANSACT.BKUP",
+          "gen": "0"
+        }
+      },
+      "gdg_out": {
+        "SORTOUT": "AWS.M2.CARDDEMO.TRANSACT.DALY"
+      }
+    }
+  ]
+}

@@ -10,12 +10,16 @@
 
 # galaxyscope:ignore sec_high_risk_execution, sec_hardcoded_secrets, sec_io, safety_bypasses
 
+import bisect
+import builtins
 import concurrent.futures
 import functools
 import importlib.util
+import json
 import logging
 import multiprocessing
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -24,32 +28,41 @@ import tempfile
 import time
 import zipfile
 from collections import defaultdict
+from collections.abc import Callable, Iterable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
 from gitgalaxy.core.aperture import DENIED_EXTENSION, ApertureFilter, InaccessibleArtifactError
-from gitgalaxy.core.call_resolver import class_alias_tables, confident_file_pairs, resolve_calls
+from gitgalaxy.core.call_resolver import class_alias_tables_full, confident_file_pairs, resolve_calls
 from gitgalaxy.core.copy_libraries import load_copy_libraries
+from gitgalaxy.core.csharp_namespaces import blank_csharp_for_imports
 from gitgalaxy.core.dense_source import is_dense_source
 from gitgalaxy.core.detector import HAS_TIKTOKEN, _compiled_rules
 from gitgalaxy.core.function_graph import attach_function_metrics, function_metrics
 from gitgalaxy.core.generated_fastlane import clean_directive_table_scan
 from gitgalaxy.core.guidestar_lens import GuideStarLens
-from gitgalaxy.core.invocation_resolver import resolve_invocations, resolve_transactions
+from gitgalaxy.core.invocation_resolver import resolve_invocations, resolve_transactions, unit_call_sites
 from gitgalaxy.core.mainframe_boundary import extract_boundary
+from gitgalaxy.core.matlab_packages import blank_matlab_for_imports
 from gitgalaxy.core.network_risk_sensor import (
     CASE_INSENSITIVE_IMPORT_LANGS,
     GO_DOT_IMPORT_PREFIX,
+    JS_IMPORT_NAME_PREFIX,
+    PY_FROM_PREFIX,
+    PY_IMPORT_LANGS,
     STAR_EXPORT_PREFIX,
     NetworkRiskSensor,
 )
 from gitgalaxy.core.prefetch import start_prefetch
 from gitgalaxy.core.prism import Prism, extract_mitigations
+from gitgalaxy.core.ruby_autoload import ruby_autoload_tokens
 from gitgalaxy.core.rust_modules import enclosing_modules, inline_module_spans, rescope_to_file
+from gitgalaxy.core.scheme_imports import scheme_declared_libraries, scheme_import_tokens
 from gitgalaxy.core.source_text import parse_source_encoding, read_source, resolve_declared_encoding
 from gitgalaxy.core.spatial_correlation import correlate_against_ledger
 from gitgalaxy.core.spatial_mapper import SpatialMapper
+from gitgalaxy.core.template_holes import blank_import_text, import_view
 from gitgalaxy.core.unicode_paths import nfc
 from gitgalaxy.core.wrapper_extractor import extract_wrapper_facts
 from gitgalaxy.core.wrapper_resolver import attach_wrappers, resolve_wrappers
@@ -66,7 +79,7 @@ from gitgalaxy.security.ai_appsec_sensor import AIAppSecSensor
 from gitgalaxy.security.dev_agent_firewall import DevAgentFirewall
 from gitgalaxy.security.pipeline_pins import KEY as UNPINNED_INSTALL
 from gitgalaxy.security.pipeline_pins import scan_pipeline
-from gitgalaxy.security.security_auditor import HAS_NUMPY, HAS_PANDAS, HAS_XGBOOST, SecurityAuditor
+from gitgalaxy.security.security_auditor import SecurityAuditor
 from gitgalaxy.security.security_lens import SecurityLens, detect_disguised_executable
 from gitgalaxy.standards.analysis_lens import (
     ASSET_MASKS,
@@ -81,13 +94,15 @@ from gitgalaxy.standards.language_standards import (
     LANGUAGE_DEFINITIONS,
     PROJECT_OVERRIDES,
 )
-from gitgalaxy.standards.language_standards.identifiers import NATIONAL
+from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START, NATIONAL
 from gitgalaxy.standards.stdlib_modules import is_no_registry_language, is_stdlib_module, same_jvm_package
 from gitgalaxy.standards.system_headers import HEADER_EXTENSIONS, is_system_header
 from gitgalaxy.tools.network_auditing.full_api_network_map import run_api_audit
 from gitgalaxy.tools.supply_chain_security.binary_anomaly_detector import run_xray_audit
-from gitgalaxy.tools.supply_chain_security.supply_chain_firewall import (
-    run_firewall_audit,
+from gitgalaxy.tools.supply_chain_security.import_policy_gate import (
+    GATE_MANIFEST_NAMES,
+    build_scan_alias_map,
+    run_import_gate_audit,
 )
 
 HAS_PYYAML = importlib.util.find_spec("yaml") is not None
@@ -101,9 +116,6 @@ def missing_dependencies() -> dict[str, bool]:
     """
     return {
         "tiktoken": not HAS_TIKTOKEN,
-        "numpy": not HAS_NUMPY,
-        "pandas": not HAS_PANDAS,
-        "xgboost": not HAS_XGBOOST,
         "pyyaml": not HAS_PYYAML,
     }
 
@@ -263,6 +275,9 @@ def _init_worker(
     c_macro_args: dict[str, Any] | None = None,
     c_unset_toggles: frozenset[str] | None = None,
     c_macro_calls: dict[str, frozenset[str]] | None = None,
+    c_macro_body_funcs: tuple[dict[str, Any], dict[str, Any]] | None = None,
+    agc_entries: dict[str, frozenset[str]] | None = None,
+    agc_constants: dict[str, dict[str, str]] | None = None,
 ):
     """
     Initializes the CPU-bound optical modules within the worker process's isolated memory.
@@ -275,11 +290,23 @@ def _init_worker(
     compiled regex objects across the IPC (Inter-Process Communication) boundary.
     """
     from gitgalaxy.core.detector import StructuralExtractor as OpticalDetector
-    from gitgalaxy.core.detector import set_c_repo_macro_args, set_c_repo_macro_calls, set_c_repo_unset_toggles
+    from gitgalaxy.core.detector import (
+        set_agc_program_entries,
+        set_c_repo_macro_args,
+        set_c_repo_macro_body_funcs,
+        set_c_repo_macro_calls,
+        set_c_repo_unset_toggles,
+    )
+
+    set_agc_program_entries(agc_entries or {})  # #9971: reset like the C tables, so no scan inherits the last one
+    from gitgalaxy.standards.language_standards.agc_syntax import set_program_constants
+
+    set_program_constants(agc_constants or {})  # `DCA X` / `DXCH Z` calls resolve through the program's constants
 
     set_c_repo_unset_toggles(c_unset_toggles or frozenset())  # #6770: reset like the macro table below
     set_c_repo_macro_calls(c_macro_calls or {})  # #6770: the macro-body call table, reset the same way
     set_c_repo_macro_args(c_macro_args or {})  # #5563: always reset, so an in-process scan never inherits the last one
+    set_c_repo_macro_body_funcs(*(c_macro_body_funcs or ({}, {})))
 
     if offline:  # #5235: a spawn-start worker is a fresh interpreter; the assess guard does not reach it by inheritance
         from gitgalaxy.tools.readiness.offline import install as install_offline_guard
@@ -329,7 +356,9 @@ def _init_worker(
             "detector_cache": detector_cache,
             "word_tokenizer": re.compile(r"\b\w+\b"),
             # --- NEW: Boot the Analysis Engines into worker memory ---
-            "chronometer": Chronometer(root, parent_logger=worker_logger, resolved_config=config),
+            # No Chronometer here: history metrics come from the parent's one (GalaxyScope.chronometer). A worker copy
+            # was never read, yet its constructor walks the git history -- once per worker, so since the activity pass
+            # (#8585) every scan repeated a full-history walk ~12 times and ran ~2.5x slower.
             "signal": SignalProcessor(aperture_config=config, parent_logger=worker_logger),
             "security": SecurityLens(),
             # --------------------------------------------------------
@@ -466,6 +495,99 @@ def _blank_with_heredocs(blank: str, heredoc_opener: str, content: str, heredoc_
     return "".join(out)
 
 
+def _code_matches(rx: "re.Pattern[str]", content: str, is_literal: Callable[[int], bool]) -> Iterator[re.Match[str]]:
+    """The matches of `rx` whose keyword is code. The search restarts just past a rejected keyword, not at the match's
+    end: `"require "` must not consume the `require "a"` on the next line."""
+    pos = 0
+    while match := rx.search(content, pos):
+        keyword = match.start()
+        while keyword < len(content) and content[keyword] in " \t;\n":
+            keyword += 1
+        if is_literal(keyword):
+            pos = keyword + 1
+            continue
+        yield match
+        pos = match.end() if match.end() > match.start() else match.end() + 1
+
+
+# #10126: CSS / Less / SCSS load rules. Comments, strings and `url(...)` are consumed whole, so an
+# `@import` inside one is text. Every alternative may run unterminated to its line's end: linear.
+_CSS_SCAN = re.compile(
+    r"/\*[\s\S]*?(?:\*/|\Z)|(?<![^\s;{}])//[^\n]*"
+    r"|\"(?:[^\"\\\n]|\\[\s\S])*\"?|'(?:[^'\\\n]|\\[\s\S])*'?"
+    r"|url\([^)'\"\n]*\)?|@(import|use|forward)(?![\w-])",
+    re.I,
+)
+_CSS_GAP = re.compile(r"(?:\s|/\*[\s\S]*?\*/|//[^\n]*)*")
+_CSS_LESS_OPTIONS = re.compile(r"\([^()\n]{0,200}\)")
+_CSS_STRING_TARGET = re.compile(r"\"((?:[^\"\\\n]|\\.)*)\"|'((?:[^'\\\n]|\\.)*)'")
+_CSS_URL_TARGET = re.compile(r"url\((?:[ \t]*(?:\"([^\"\n]*)\"|'([^'\n]*)')[ \t]*\)|([^)'\"\n]*)\))", re.I)
+
+
+def css_import_tokens(code: str) -> set[str]:
+    """The targets of a stylesheet's `@import` / `@use` / `@forward` rules (#10126).
+
+    `@import` takes a string or `url()`, after optional Less `(options)`, and further targets only while a
+    comma directly follows (what follows a target otherwise is a media query). `@use` / `@forward` take
+    one string. A target is never split: a web-font URL holds commas.
+    """
+
+    def skip(at: int) -> int:
+        gap = _CSS_GAP.match(code, at)
+        return gap.end() if gap else at
+
+    tokens: set[str] = set()
+    pos = 0
+    while found := _CSS_SCAN.search(code, pos):
+        pos = found.end()
+        rule = (found.group(1) or "").lower()
+        if not rule:
+            continue
+        at = skip(pos)
+        if rule == "import" and (options := _CSS_LESS_OPTIONS.match(code, at)):
+            at = skip(options.end())
+        forms = (_CSS_STRING_TARGET, _CSS_URL_TARGET) if rule == "import" else (_CSS_STRING_TARGET,)
+        while target := next((m for form in forms if (m := form.match(code, at))), None):
+            spec = next((g for g in target.groups() if g is not None), "").strip()
+            if spec:
+                tokens.add(spec)
+            pos = target.end()
+            at = skip(pos)
+            if rule != "import" or not code.startswith(",", at):
+                break
+            at = skip(at + 1)
+    return tokens
+
+
+# #10124: TypeScript `/// <reference path="x.d.ts" />` names a file. The compiler reads it only in the file's leading
+# comment block (before any code), so the scan walks that block of the RAW source and stops at the first code line.
+_REFERENCE_PATH = re.compile(r"""///[ \t]*<reference[ \t]+path[ \t]*=[ \t]*(?:"([^"\n]{1,500})"|'([^'\n]{1,500})')""")
+
+
+def reference_directive_tokens(content: str) -> set[str]:
+    """Relative import tokens of the leading `/// <reference path="...">` directives of `content`."""
+    tokens: set[str] = set()
+    in_block = False
+    for line in content.lstrip("\ufeff").splitlines():
+        text = line.strip()
+        if in_block:
+            in_block = "*/" not in text
+            continue
+        if not text:
+            continue
+        if text.startswith("///"):
+            found = _REFERENCE_PATH.match(text)
+            if found:
+                path = (found.group(1) or found.group(2)).strip().replace("\\", "/")
+                if path and not path.startswith("/") and "://" not in path:
+                    tokens.add(path if path.startswith(("./", "../")) else "./" + path)
+        elif text.startswith("/*"):
+            in_block = "*/" not in text
+        elif not text.startswith("//"):
+            break
+    return tokens
+
+
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
     """The import tokens a language's `_dependency_capture` finds in `content`.
 
@@ -476,9 +598,24 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     `.a` -- the submodule it names when one exists (network_risk_sensor.py falls
     back to the package when it does not). A language's
     `local_module_capture_group` (1-based; Rust `mod name;`, #3554) declares a
-    LOCAL module, recorded as `./name`: never an external package.
+    LOCAL module, recorded as `./name`: never an external package. With
+    `imports_skip_string_literals` (Python) a match that starts inside a string
+    literal is text, not an import (IMP-PY-025). `imports_skip_literal_text` (Ruby, Crystal; the value is the
+    language) does the same for a keyword in a string, heredoc, `%` literal or regex, on the RAW source (#10123).
+    `module_path_segments_group` (Ruby `File.join`) holds a list of quoted segments of one local path.
     """
+    # #3641: a Scheme load form holds several targets, wrapped and spelled as lists,
+    # so its forms are read whole instead of one capture per form.
+    if lang_def.get("imports_follow_scheme_forms"):
+        return scheme_import_tokens(content)
+    # #10126: a stylesheet's load rule holds a list of targets and may sit anywhere on a line.
+    if lang_def.get("imports_follow_css_rules"):
+        return css_import_tokens(content)
     tokens: set[str] = set()
+    if lang_def.get("imports_follow_matlab_packages"):
+        content = blank_matlab_for_imports(content)
+    if lang_def.get("imports_follow_csharp_namespaces"):
+        content = blank_csharp_for_imports(content)
     # #3600: a language whose import path is never a string literal blanks the
     # literals it names here (Kotlin/Scala/Java `"""` blocks: test fixtures full
     # of example source), newlines kept.
@@ -498,17 +635,41 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
             )
     relative_groups = lang_def.get("relative_import_groups")
     local_group = lang_def.get("local_module_capture_group")
-    path_group = lang_def.get("module_path_capture_group")
+    path_group = lang_def.get("module_path_capture_group")  # one group, or a tuple of them (#10126)
+    path_groups = path_group if isinstance(path_group, tuple) else (path_group,) if path_group else ()
+    segments_group = lang_def.get("module_path_segments_group")
     # #4544: Rust `mod tests { use super::*; }` -- a `self::`/`super::` path inside an
     # inline module is rewritten relative to the file (core/rust_modules.py).
     inline_spans = inline_module_spans(content) if lang_def.get("inline_module_scopes") else []
-    for match in import_regex.finditer(content):
+    # IMP-PY-025: single-quoted literals stay in the code stream (a loader call's argument is one), so the
+    # match's position is tested instead of blanking them.
+    is_text = _python_text_test(content) if lang_def.get("imports_skip_string_literals") else None
+    literal_lang = lang_def.get("imports_skip_literal_text")
+    matches: Iterable[re.Match[str]]
+    if literal_lang:
+        content, in_literal = import_view(content, literal_lang)
+        matches = _code_matches(import_regex, content, in_literal)
+        if literal_lang == "ruby":  # #10123: `autoload :C` names no path; ActiveSupport derives it
+            tokens.update(ruby_autoload_tokens(content, in_literal))
+    else:
+        matches = import_regex.finditer(content)
+    for match in matches:
+        if is_text and is_text(match):
+            continue
         # #4544: a module whose FILE the source names (Rust `#[path = "x.rs"] mod m;`),
         # relative to the declaring file's directory: `./x.rs`, or `../x.rs` as written.
-        if path_group and match.group(path_group):
-            module_path = match.group(path_group).strip().replace("\\", "/")
+        named = next((match.group(g) for g in path_groups if match.group(g)), None)
+        if named:
+            module_path = named.strip().replace("\\", "/")
             if module_path and not module_path.startswith("/"):
                 tokens.add(module_path if module_path.startswith(("./", "../")) else "./" + module_path)
+            continue
+        if segments_group and match.group(segments_group):
+            # Not `posixpath.join` on the raw parts: Ruby's `File.join` does not restart at a leading `/`.
+            parts = (p.strip("/") for p in re.findall(r"""['"]([^'"]*)['"]""", match.group(segments_group)))
+            joined = posixpath.normpath("/".join(p for p in parts if p) or ".")
+            if joined not in (".", "..") and not joined.endswith("/.."):  # a directory, not a file
+                tokens.add(joined if joined.startswith("../") else "./" + joined)
             continue
         if local_group and match.group(local_group):
             tokens.add("./" + match.group(local_group).strip())
@@ -526,13 +687,19 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
             # Comma-separated lists (Python `a, b as c`) and brace selectors (Scala
             # `a.b.{C, D => E}`, Rust `a::{b, c::{d}}`, PHP `A\\{B, C}`), each
             # item with its `as` / `=>` alias dropped.
-            if _SELECTOR_GROUP.search(extracted_path):
+            if lang_def.get("import_whitespace_separated"):
+                cleaned = re.sub(r"\.\.\.[^\n]*\r?\n", " ", extracted_path)
+                items = [tok for tok in cleaned.split() if tok != "..."]
+            elif _SELECTOR_GROUP.search(extracted_path):
                 items = _expand_import_selectors(extracted_path)
             else:
                 items = [
                     re.split(r"\s+as\s+", item)[0].strip()
                     for item in extracted_path.replace("{", "").replace("}", "").split(",")
                 ]
+            if lang_def.get("import_strip_quotes"):
+                # #10124: a captured quoted argument list (`importScripts('a', "b")`) reads as its bare paths
+                items = [item.strip().strip("'\"") for item in items]
             quote = lang_def.get("import_name_quote")
             inline_path = enclosing_modules(inline_spans, match.start()) if inline_spans else []
             for item in items:
@@ -584,6 +751,28 @@ _NAMESPACE_IMPORT = re.compile(
 )
 
 
+# #10124: the other ways a JS/TS file binds a bare NAME to a module -- `import D, { a, b as c } from "x"` and
+# `const { a, b: c } = require("x")`. A name from a package outside the repo is never a repo function.
+_JS_NAMED_IMPORT = re.compile(r"""\bimport\b([^;'"()=]{1,2000}?)\bfrom\s*(['"])([^'"\n]{1,300})\2""")
+_JS_NAMED_REQUIRE = re.compile(
+    r"""\b(?:const|let|var)\s+(\{[^{}]{0,2000}\}|[A-Za-z_$][\w$]*)\s*=\s*require\s*\(\s*(['"])([^'"\n]{1,300})\2\s*\)"""
+)
+_JS_NAME = re.compile(r"[A-Za-z_$][\w$]*")
+
+
+def _js_imported_names(code: str) -> list[tuple[str, str]]:
+    """`(local name, specifier)` for each name a default or named import, or a `require`, binds."""
+    out: list[tuple[str, str]] = []
+    for m in _JS_NAMED_IMPORT.finditer(code):
+        default, _, braced = m.group(1).strip().removeprefix("type ").partition("{")
+        items = [default.split(",")[0], *braced.partition("}")[0].split(",")]
+        out.extend((words[-1], m.group(3)) for words in (i.split() for i in items) if words)
+    for m in _JS_NAMED_REQUIRE.finditer(code):
+        items = m.group(1).strip("{}").split(",")
+        out.extend((item.partition("=")[0].rpartition(":")[2].strip(), m.group(3)) for item in items)
+    return [(name, spec) for name, spec in out if _JS_NAME.fullmatch(name)]
+
+
 # #8161 (G3): a Go dot import `. "example.com/m/pkg"` (alone or in an import block) puts that package's names in scope
 # for BARE calls; the call resolver reaches them after the caller's own package. #8161 (G1): every other import binds
 # a NAME to its package (`aa "pkg"`, else the path's last element), and `name.F()` reaches only that package.
@@ -624,8 +813,248 @@ def _go_namespace_imports(code: str) -> dict[str, str]:
 _STAR_EXPORT = re.compile(r"""\bexport\s+(?:type\s+)?\*\s*from\s*(['"])([^'"\n]{1,300})\1""")
 
 
+# #3641 (CALL-PY-004): a Python import can bind a local name to a MODULE the call site's qualifier does not spell --
+# `import a.b.m as h`, `from pkg import m [as h]`, `from . import m` -- so `h.f()` needs name -> module specifier.
+# `from a import x` is read as the specifier `a.x`: it reaches a file only when `x` is a submodule.
+_PY_STRING_OR_COMMENT = re.compile(
+    r'''"""[^"\\]*(?:(?:\\.|"(?!""))[^"\\]*)*(?:"""|\Z)'''
+    r"""|'''[^'\\]*(?:(?:\\.|'(?!''))[^'\\]*)*(?:'''|\Z)"""
+    r"""|"[^"\\\n]*(?:\\.[^"\\\n]*)*"?"""
+    r"""|'[^'\\\n]*(?:\\.[^'\\\n]*)*'?"""
+    r"|#[^\n]*",
+    re.DOTALL,
+)
+# A statement starts a line, or follows `;` or a compound header's `:` (`try: from pkg import mod`). Strings and
+# comments are blanked before this runs, so `: from` / `: import` can only be a statement.
+_PY_IMPORT_STMT = re.compile(
+    r"(?m)(?:^|[;:])[ \t]*(?:from[ \t]+(\.{1,20}(?:[A-Za-z_][\w.]{0,300})?|[A-Za-z_][\w.]{0,300})[ \t]*\bimport\b[ \t]*"
+    r"(?:\(([^()]{0,5000})\)|([^\n;()]{1,1000}))"
+    r"|import[ \t]+([^\n;()]{1,1000}))"
+)
+# the other way a file imports a package itself: the loader calls
+_PY_LOADER_IMPORT = re.compile(
+    r"""\b(?:__import__|importlib\.import_module)[ \t\n]{0,20}\([ \t\n]{0,20}['"]([\w.]{1,300})['"]"""
+)
+_PY_IMPORT_ITEM = re.compile(r"([A-Za-z_][\w.]{0,300})(?:\s+as\s+([A-Za-z_]\w{0,300}))?")
+# the prefix, just before the opening quote, of a literal whose `{...}` holes are code (f / t strings)
+_PY_HOLE_PREFIX = re.compile(r"(?<!\w)(?:[ft]r?|r[ft])\Z", re.IGNORECASE)
+
+
+def _python_text_test(content: str) -> "Callable[[re.Match[str]], bool]":
+    """A test for an import match over Python `content`: True when it starts inside a string literal or a comment,
+    so it is text. A loader call (`__import__`, `import_module`) in an f-string's `{...}` hole runs, so it is kept."""
+    spans = [m.span() for m in _PY_STRING_OR_COMMENT.finditer(content)]
+    starts = [start for start, _ in spans]
+
+    def is_text(match: "re.Match[str]") -> bool:
+        i = bisect.bisect_right(starts, match.start()) - 1
+        if i < 0 or match.start() >= spans[i][1]:
+            return False
+        quote = starts[i]
+        if not match.group().startswith(("__import__", "importlib")):
+            return True
+        if not _PY_HOLE_PREFIX.search(content, max(0, quote - 3), quote):
+            return True
+        before = content[quote : match.start()].replace("{{", "")
+        return before.count("{") <= before.count("}")
+
+    return is_text
+
+
+# #10125: a module bound by assignment (`h = importlib.import_module("m")`, `h = __import__("m")`, `h = m`). The map
+# is file-wide, so such a name is read only when every bare use of it (and of `m`) is on an allow-list that cannot
+# rebind it: `h.x`, `h = None`, `return h`, `global h`, `h is None`. A parameter, loop, `with`, lambda, comprehension,
+# `match`, tuple or chained target, def, or the module passed as a value rejects it, with no list of binding forms.
+_PY_IDENT = rf"[{ID_START}][{ID_CONTINUE}]{{0,63}}"
+_PY_BARE_NAME = re.compile(rf"(?<![{ID_CONTINUE}.]){_PY_IDENT}(?![{ID_CONTINUE}])")
+_PY_STMT_HEAD = r"(?m)(?:^|;|\b(?:try|else|finally)[ \t]{0,8}:)[ \t]*"
+# the assigned name: never the keyword of a `try: h = ...` line, which reads like an annotated target
+_PY_TARGET = rf"(?!(?:try|else|finally|except|class|def|if|elif|while|with|for)(?![{ID_CONTINUE}]))({_PY_IDENT})"
+_PY_ANNOTATED_EQ = r"[ \t]*(?::[ \t]*[\w.]{1,100}[ \t]*)?=[ \t]*"
+# a whole statement: nothing after the `)`, and an absolute literal name
+_PY_LOADER_ASSIGN = re.compile(
+    rf"{_PY_STMT_HEAD}{_PY_TARGET}{_PY_ANNOTATED_EQ}(importlib\.import_module|__import__)[ \t]*\([ \t\n]{{0,20}}"
+    r"""['"]([A-Za-z_][\w.]{0,300})['"][ \t\n]{0,20},?[ \t\n]{0,20}\)(?=[ \t\r]*(?:$|;|#))"""
+)
+_PY_LOADED_MARK = "\x01"  # stands for the quoted module name once strings are blanked
+_PY_MODULE_ASSIGN = re.compile(
+    rf"{_PY_STMT_HEAD}{_PY_TARGET}{_PY_ANNOTATED_EQ}"
+    rf"({_PY_LOADED_MARK}?)({_PY_IDENT}(?:\.{_PY_IDENT}){{0,20}})(?=[ \t\r]*(?:$|;))"
+)
+_PY_USE_ATTRIBUTE = re.compile(r"[ \t]*\.|[ \t]+is\b")
+_PY_USE_NONE = re.compile(r"[ \t]*=[ \t]*None(?=[ \t\r]*(?:$|;))", re.MULTILINE)
+_PY_STATEMENT_END = re.compile(r"[ \t\r]*(?:$|;)", re.MULTILINE)
+_PY_BRACKET = re.compile(r"[()\[\]{}]")
+
+
+def _python_assigned_modules(
+    code: str, is_text: "Callable[[re.Match[str]], bool]", bound: dict[str, set[str]], modules: set[str]
+) -> list[tuple[str, str]]:
+    """`(name, module specifier)` for each assignment that safely binds a module (#10125). `bound` holds the names the
+    import statements bind and `modules` every dotted module a plain `import` makes reachable."""
+
+    def mark(m: "re.Match[str]") -> str:
+        if is_text(m):
+            return m.group()
+        # `__import__("a.b")` returns the top package `a`
+        spec = m.group(3) if m.group(2) != "__import__" else m.group(3).split(".")[0]
+        return f"{m.group()[: m.start(1) - m.start()]}{m.group(1)} = {_PY_LOADED_MARK}{spec}"
+
+    # a string leaves a mark, so `h = f"x"` is not read as `h = f`
+    text = _PY_STRING_OR_COMMENT.sub(
+        lambda m: " " if m.group().startswith("#") else "\x02", _PY_LOADER_ASSIGN.sub(mark, code)
+    ).replace("\\\n", " ")
+    at: list[int] = []
+    depths: list[int] = []
+    depth = 0
+    for m in _PY_BRACKET.finditer(text):
+        depth = depth + 1 if m.group() in "([{" else max(0, depth - 1)
+        at.append(m.start())
+        depths.append(depth)
+
+    def top(pos: int) -> bool:
+        i = bisect.bisect_left(at, pos)
+        return i == 0 or depths[i - 1] == 0
+
+    statements = [m for m in _PY_MODULE_ASSIGN.finditer(text) if top(m.start(1))]
+    targets = {m.group(1) for m in statements}
+    found: list[tuple[str, str, str]] = []  # (name, specifier, the source name of `h = m` or "")
+    spans: list[tuple[int, int]] = []
+    for m in statements:
+        name, loaded, value = m.groups()
+        head = value.split(".")[0]
+        if loaded:
+            found.append((name, value, ""))
+        elif head in targets:
+            continue  # the source is itself assigned: which module it holds depends on the order
+        elif value in modules and bound.get(head) == {head}:
+            found.append((name, value, head))
+        elif value == head and value not in modules and len(bound.get(head, ())) == 1:
+            found.append((name, next(iter(bound[head])), head))
+        else:
+            continue
+        spans.append((m.start(1), m.end()))
+    if not found:
+        return []
+
+    parts: list[str] = []
+    pos = 0
+    for a, b in spans:
+        parts += (text[pos:a], " " * (b - a))
+        pos = b
+    parts.append(text[pos:])
+    # the same length as `text`, so the bracket depths still hold
+    rest = _PY_IMPORT_STMT.sub(lambda m: " " * len(m.group()), "".join(parts))
+    watched = {n for name, _, source in found for n in (name, source) if n}
+    rebound: set[str] = set()
+    for m in _PY_BARE_NAME.finditer(rest):
+        name = m.group()
+        if name not in watched or _PY_USE_ATTRIBUTE.match(rest, m.end()):
+            continue
+        before = rest[max(0, m.start() - 12) : m.start()].rstrip(" \t")
+        if before.endswith(("return", "global")) and _PY_STATEMENT_END.match(rest, m.end()):
+            continue
+        # `h = None` as a statement; `h=None` in a parameter list binds
+        if (not before or before.endswith((";", ":", "\n"))) and top(m.start()) and _PY_USE_NONE.match(rest, m.end()):
+            continue
+        rebound.add(name)
+    # a built-in's name keeps its meaning wherever the assignment's scope does not reach
+    return [
+        (name, spec)
+        for name, spec, source in found
+        if name not in rebound and source not in rebound and not hasattr(builtins, name)
+    ]
+
+
+def _python_namespace_imports(code: str) -> dict[str, str]:
+    """`{local name: module specifier}` for a Python file's imports (relative ones keep their dots) and the names
+    assigned a module (#10125). Strings and comments are blanked first; a name bound to two specifiers is dropped; a
+    plain `import m` is not listed (the resolver already matches it by the file's name) but still counts as a binding.
+
+    Each absolute `from M import a, b` is also recorded as `{PY_FROM_PREFIX + M: "a,b"}` (IMP-PY-006: the names that
+    may be submodules of M), with `*` added when the file imports M itself too."""
+    is_text = _python_text_test(code)
+    whole = {m.group(1) for m in _PY_LOADER_IMPORT.finditer(code) if not is_text(m)}
+    taken: dict[str, set[str]] = {}
+    written = code
+    code = _PY_STRING_OR_COMMENT.sub(" ", code).replace("\\\n", " ")
+    bound: dict[str, set[str]] = {}
+    plain: set[str] = set()
+    modules: set[str] = set()  # what a plain `import a.b` makes reachable: `a`, `a.b`
+    for stmt in _PY_IMPORT_STMT.finditer(code):
+        module = stmt.group(1)
+        items = stmt.group(4) if module is None else stmt.group(2) or stmt.group(3)
+        for item in items.split(","):
+            m = _PY_IMPORT_ITEM.fullmatch(item.strip())
+            if module is None:
+                if m:
+                    whole.add(m.group(1))
+            elif module and not module.startswith("."):
+                if m and "." not in m.group(1):
+                    taken.setdefault(module, set()).add(m.group(1))
+                elif item.strip() == "*":
+                    whole.add(module)
+            if not m:
+                continue
+            name, alias = m.group(1), m.group(2)
+            if module is None:
+                if alias:
+                    bound.setdefault(alias, set()).add(name)
+                else:
+                    top = name.split(".")[0]
+                    bound.setdefault(top, set()).add(top)
+                    plain.add(top)
+                    parts = name.split(".")
+                    modules.update(".".join(parts[:i]) for i in range(1, len(parts) + 1))
+            elif module and "." not in name:
+                spec = module + name if module.endswith(".") else f"{module}.{name}"
+                bound.setdefault(alias or name, set()).add(spec)
+    for name, spec in _python_assigned_modules(written, is_text, bound, modules):
+        bound.setdefault(name, set()).add(spec)
+    found = {n: next(iter(specs)) for n, specs in bound.items() if len(specs) == 1 and not (n in plain and n in specs)}
+    for module, names in taken.items():
+        found[PY_FROM_PREFIX + module] = ",".join(sorted(names) + (["*"] if module in whole else []))
+    return found
+
+
+# #10126: a Groovy variable holding a loaded script (`x = loadScript(..)`, Jenkins `x = load '..'`). The path grammar
+# is groovy.py's `_dependency_capture`: a literal, relative to the script's own directory.
+_GV_NAME = "[" + ID_CONTINUE + "]{1,128}"
+_GV_BIND = "(?<![" + ID_CONTINUE + "$.])(" + _GV_NAME + r")[ \t]*=[ \t]*"
+_GV_PATH = r"[\"'](?:\$\{scriptDir\}/|\$scriptDir/)?([^\"'$\n]{1,300}?\.groovy)[\"']"
+_GV_NEW_FILE = r"new[ \t]+File[ \t]*\((?:[ \t]*(?:scriptDir[ \t]*,[ \t]*)?" + _GV_PATH + r"[ \t]*\))?"
+_GV_FILE_BIND = re.compile(_GV_BIND + _GV_NEW_FILE)
+_GV_LOADED = re.compile(_GV_BIND + r"(loadScript|load)\b(?:[ \t]*\([ \t]*|[ \t]+)")
+_GV_FILE_ARG = re.compile(_GV_NEW_FILE)
+_GV_STEP_ARG = re.compile(_GV_PATH + r"(?![ \t]*\+)")
+_GV_VARIABLE_ARG = re.compile("(" + _GV_NAME + r")[ \t]*(?=[),;\r\n]|\Z)")
+
+
+def _groovy_loaded_scripts(code: str) -> dict[str, str]:
+    """`{variable: "./script.groovy"}`; a variable that may hold two scripts, or one not readable, is dropped."""
+    files: dict[str, set[str]] = {}
+    for m in _GV_FILE_BIND.finditer(code):
+        files.setdefault(m.group(1), set()).add(m.group(2) or "")
+    bound: dict[str, set[str]] = {}
+    for m in _GV_LOADED.finditer(code):
+        name, loader = m.groups()
+        arg = (_GV_FILE_ARG if loader == "loadScript" else _GV_STEP_ARG).match(code, m.end())
+        paths = {arg.group(1) or ""} if arg else {""}
+        if not arg and loader == "loadScript":
+            held = _GV_VARIABLE_ARG.match(code, m.end())
+            paths = files.get(held.group(1), {""}) if held else {""}
+        bound.setdefault(name, set()).update(paths)
+    found: dict[str, str] = {}
+    for name, paths in bound.items():
+        path = next(iter(paths))
+        if len(paths) == 1 and path and not path.startswith("/"):
+            found[name] = path if path.startswith(("./", "../")) else "./" + path
+    return found
+
+
 def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
-    """#3788: `{alias: module specifier}` for a JS/TS file's namespace imports (#8161: and a Go file's import names).
+    """#3788: `{alias: module specifier}` for a JS/TS file's namespace imports (#8161: and a Go file's import names; #3641: and
+    a Python file's imported names; #10126: and the variables a Groovy script holds loaded scripts in).
 
     An alias bound twice to different modules is dropped (the call site cannot say which one
     it means); the same module twice is kept. #4253: each `export * from "spec"` is carried in
@@ -633,8 +1062,13 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """
     if lang_id == "go":
         return _go_namespace_imports(code) if "import" in code else {}
-    if lang_id not in _NAMESPACE_IMPORT_LANGS or ("as" not in code and "require" not in code and "export" not in code):
+    if lang_id == "groovy":
+        return _groovy_loaded_scripts(code) if "load" in code else {}
+    if lang_id in PY_IMPORT_LANGS:
+        return _python_namespace_imports(code) if "import" in code else {}
+    if lang_id not in _NAMESPACE_IMPORT_LANGS or not any(w in code for w in ("import", "as", "require", "export")):
         return {}
+    code = blank_import_text(code)  # #10124: an alias spelled in a string binds nothing
     found: dict[str, str] = {}
     clash: set[str] = set()
     for m in _NAMESPACE_IMPORT.finditer(code):
@@ -643,25 +1077,34 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
         if found.setdefault(alias, spec) != spec:
             clash.add(alias)
     out = {a: sp for a, sp in found.items() if a not in clash}
+    # #10124: the names bound from a bare specifier; a name bound to two specifiers is dropped
+    names: dict[str, set[str]] = {}
+    for name, spec in _js_imported_names(code):
+        names.setdefault(name, set()).add(spec)
+    for name, specs in names.items():
+        spec = next(iter(specs))
+        if len(specs) == 1 and not spec.startswith((".", "/")):
+            out[JS_IMPORT_NAME_PREFIX + name] = spec
     for m in _STAR_EXPORT.finditer(code):
         out[STAR_EXPORT_PREFIX + m.group(2)] = m.group(2)
     return out
 
 
 # #3595: a brace selector group opens right after an import-path separator
-# (`a.b.{`, `a::{`, `A\\{`). Only then is a brace a group; `${VAR}` and an HTML
-# `{{ placeholder }}` are not, and keep the plain comma split.
-_SELECTOR_GROUP = re.compile(r"(?:\.|::|\\)[ \t]*\{")
+# (`a.b.{`, `a::{`, `A\\{`), or a Nim bracket group after `/` (`chronos/[a, b]`).
+# Only then is a brace/bracket a group; `${VAR}` and an HTML `{{ placeholder }}`
+# are not, and keep the plain comma split.
+_SELECTOR_GROUP = re.compile(r"(?:\.|::|\\)[ \t]*\{|/[ \t]*\[")
 
 
 def _split_top_level(text: str) -> list[str]:
-    """`text` split on the commas that are not inside braces."""
+    """`text` split on the commas that are not inside braces or brackets."""
     parts, depth, start = [], 0, 0
     for i, ch in enumerate(text):
-        if ch == "{":
+        if ch in "{[":
             depth += 1
-        elif ch == "}":
-            depth -= 1
+        elif ch in "}]":
+            depth = max(0, depth - 1)
         elif ch == "," and depth == 0:
             parts.append(text[start:i])
             start = i + 1
@@ -672,28 +1115,41 @@ def _split_top_level(text: str) -> list[str]:
 def _expand_import_selectors(text: str, depth: int = 0) -> list[str]:
     """#3595: `io.circe.{ Decoder, Json }` is `io.circe.Decoder` and
     `io.circe.Json` -- the prefix before a brace applies to every selector in
-    it. Deleting the braces and splitting on commas (the old reading) gave
+    it (and Nim `chronos/[a, b]` expands to `chronos/a`, `chronos/b`).
+    Deleting the braces and splitting on commas (the old reading) gave
     `io.circe. Decoder` and a bare `Json`, neither of which resolves. Nested
     groups recurse (bounded); a Rust `self` selector names the prefix itself."""
     out: list[str] = []
     for part in _split_top_level(text):
-        part = part.strip()
+        part = re.split(r"\bexcept\b", part, maxsplit=1)[0].strip()
+        if not part:
+            continue
         brace = part.find("{")
-        # A selector group follows a path separator (`a.b.{`, `a::{`, `A\\{`) or
-        # opens the item; `${VAR}` (shell, PowerShell) is an expansion, not one.
+        bracket = part.find("[")
+        # A selector group follows a path separator (`a.b.{`, `a::{`, `A\\{`, `a/[`)
+        # or opens the item; `${VAR}` (shell, PowerShell) is an expansion, not one.
         # A part that opens with `{` and closes with its `}` is an unprefixed group
         # (Rust `use { a::B, c::{D, E} };`, #3798): its items expand with no prefix.
         if (brace == 0 and not part.endswith("}")) or (
             brace > 0 and part[:brace].rstrip()[-1:] not in (".", ":", "\\")
         ):
             brace = -1
-        if brace == -1 or depth > 8:
+        if bracket <= 0 or part[:bracket].rstrip()[-1:] != "/":
+            bracket = -1
+        if brace != -1 and (bracket == -1 or brace < bracket):
+            open_idx, close_ch = brace, "}"
+        elif bracket != -1:
+            open_idx, close_ch = bracket, "]"
+        else:
+            open_idx, close_ch = -1, ""
+        if open_idx == -1 or depth > 8:
             leaf = re.split(r"\s+as\s+|\s*=>\s*", part)[0].replace("{", "").replace("}", "").strip()
             if leaf:
                 out.append(leaf)
             continue
-        prefix = re.sub(r"\s+", "", part[:brace])
-        inner = part[brace + 1 : part.rfind("}") if part.rfind("}") > brace else len(part)]
+        prefix = re.sub(r"\s+", "", part[:open_idx])
+        close_idx = part.rfind(close_ch)
+        inner = part[open_idx + 1 : close_idx if close_idx > open_idx else len(part)]
         for item in _expand_import_selectors(inner, depth + 1):
             if item == "self":
                 out.append(prefix.rstrip(":.\\/"))
@@ -707,6 +1163,9 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
 
     # ---> START THE CLOCK FOR THE MICRO-PROFILER <---
     t_start = time.time()
+    # This worker thread's CPU, for the scan-cost gate (#11022): unlike the wall clock above it is not stretched by
+    # the other workers sharing the machine, so a base/head comparison on one runner reads the code, not the load.
+    c_start = time.thread_time()
 
     root = _worker_state["root"]
     full_path_str = str(root / rel_path)
@@ -977,6 +1436,14 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                     detector_cache[lang_id] = OpticalDetector(lang_id, lang_defs, parent_logger=logger)
 
                 opt_detector = detector_cache[lang_id]
+                if lang_id == "agc_assembly":
+                    # #9971: the program whose entry table decides which of this file's labels are routines
+                    from gitgalaxy.standards.language_standards.agc_syntax import program_dir, select_program
+
+                    opt_detector.agc_source_dir = program_dir(rel_path)
+                    # names the synthetic unit of code no routine owns (`<INTERRUPT_LEAD_INS>`)
+                    opt_detector.agc_file_stem = rel_path.replace("\\", "/").rsplit("/", 1)[-1].rsplit(".", 1)[0]
+                    select_program(opt_detector.agc_source_dir, content_buffer)
 
                 # --- INJECTED DEBUG TRACE ---
                 logger.debug(f"[WORKER-TRACE] >>> ENTERING DETECTOR: {rel_path} (Lang: {lang_id})")
@@ -1063,7 +1530,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                 # Additive, not an overwrite (#344): detector.py's own coding_analysis()
                 # can independently corroborate some of these same "sec_" keys (e.g.
                 # sec_tainted_injection, sec_hardcoded_secrets) via its in-segment
-                # spatial correlation. A plain assignment here would silently discard
+                # proximity correlation (two regex hit classes close together, not
+                # value-level taint tracking). A plain assignment here would silently discard
                 # that contribution the moment security_lens's own scan ran second.
                 for sec_key, hit_count in sec_results["counts"].items():
                     mapped_key = f"sec_{sec_key}"
@@ -1078,8 +1546,9 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                 # persisted ledger detector.py's rules already populate (#348).
                 # security_lens.py tracks a handful of signals (e.g. db_hooks) that
                 # have no detector.py-side equivalent at all -- without this, that
-                # position data was computed (for security_lens's own internal
-                # taint check) and then simply discarded, leaving post-hoc tools
+                # position data was computed (security_lens's data-flow taint check
+                # was removed, #3101; its positions still feed this ledger) and then
+                # simply discarded, leaving post-hoc tools
                 # outside detector.py (dev_agent_firewall.py, ai_appsec_sensor.py,
                 # #105's future db_hooks correlation) with nothing to correlate
                 # against for these signals.
@@ -1227,10 +1696,15 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             import_regex = lang_defs.get(lang_id, {}).get("rules", {}).get("_dependency_capture")
             if import_regex:
                 try:
-                    import_source = content_buffer if is_inert else refraction.get("code_stream", content_buffer)
+                    use_raw_imports = is_inert or bool(lang_defs.get(lang_id, {}).get("import_capture_raw"))
+                    import_source = content_buffer if use_raw_imports else refraction.get("code_stream", content_buffer)
+                    if lang_id in _NAMESPACE_IMPORT_LANGS:  # #10124: JS / TS import text in a literal is no import
+                        import_source = blank_import_text(cast(str, import_source))
                     raw_imports.update(
                         extract_raw_imports(import_regex, cast(str, import_source), lang_defs.get(lang_id, {}))
                     )
+                    if lang_defs.get(lang_id, {}).get("imports_follow_reference_directives"):
+                        raw_imports.update(reference_directive_tokens(content_buffer))
                     if lang_defs.get(lang_id, {}).get("import_library_qualifier"):
                         import_libraries = extract_import_libraries(import_regex, cast(str, import_source))
                 except Exception:
@@ -1256,6 +1730,13 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                         )
                     except Exception:
                         logging.exception("Declaration extraction failed for language '%s'.", lang_id)
+
+                # #10126: a Scheme library is named by its declaration, whatever the file is called.
+                if lang_defs.get(lang_id, {}).get("imports_follow_scheme_forms"):
+                    try:
+                        declared_names.update(scheme_declared_libraries(refraction.get("code_stream", content_buffer)))
+                    except Exception:
+                        logging.exception("Library declaration extraction failed for language '%s'.", lang_id)
 
                 # 2. Extract Named Tokens dynamically via Language Standards
                 named_token_regex = lang_defs.get(lang_id, {}).get("rules", {}).get("_named_token_capture")
@@ -1364,6 +1845,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             observation["size_bytes"] = filter_res.get("size_bytes", 0)
             observation["identity_confidence"] = detection_result.get("intensity", 0.0)
             observation["processing_time"] = time.time() - t_start
+            observation["cpu_time"] = time.thread_time() - c_start
             return observation
         finally:
             # IMPORTANT: Clear the timeout failsafe immediately upon success!
@@ -1397,6 +1879,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             "source_decode": source.how,
             # #3878: a guessed file that decodes strictly as a CJK code page (the report says so).
             **({"cjk_candidates": list(source.cjk_candidates)} if source.cjk_candidates else {}),
+            # #8412: a guessed file whose bytes read as raw EBCDIC and no code page was declared.
+            **({"ebcdic_undeclared": True} if source.ebcdic_undeclared else {}),
             # #3200/#3201/#3246/#3211-followup: already deterministically ordered by the extractor.
             "call_sites": call_sites,
             "dataset_bindings": dataset_bindings,
@@ -1470,6 +1954,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
     # ---> RECORD THE FINAL TIME <---
     total_time = time.time() - t_start
     observation["processing_time"] = total_time
+    observation["cpu_time"] = time.thread_time() - c_start
 
     # ---> NEW: REAL-TIME SLOW FILE ALERT <---
     if total_time > 10.0:
@@ -1498,8 +1983,8 @@ class Orchestrator:
     3. Structural Impact Analysis (Phases 2-4): Returns extracted features to the main thread. Maps out
        DAGs (Directed Acyclic Graphs) and converts token frequencies into actionable metrics. Note:
        risk exposures are calculated metrics from the raw Structural Signatures, not the hits themselves.
-    4. Threat Inference (Phases 5-10): Executes ML pipelines (XGBoost) and zero-trust policies
-       (AppSec/Supply Chain Firewalls) to hunt behavioral anomalies.
+    4. Threat Inference (Phases 5-10): Resolves transitive dependency counts and applies the import policy gate
+       (AppSec/Import Policy Gate) to hunt behavioral anomalies.
     5. Output Routing (Phases 11-12): Transforms the global RAM state into columnar
        JSON payloads, native SQLite bases, and LLM-ready markdown artifacts.
     """
@@ -1620,11 +2105,11 @@ class Orchestrator:
             fresh_scan_budget=_budget,
         )
 
-        # Zero-Trust execution validation
+        # Pattern-based security lens (regex signatures; no sandboxed execution)
         self.security_analyzer = SecurityLens()
 
-        # Multi-class XGBoost threat classification model
-        self.model_auditor = SecurityAuditor(model_path="gitgalaxy_malware_xgb_multiclass.json", parent_logger=logger)
+        # Transitive dependency counts and the manual shadow-patch hint (#8430: no model)
+        self.model_auditor = SecurityAuditor(parent_logger=logger)
         # --------------------------------------------------
 
         # ==============================================================================
@@ -1659,6 +2144,7 @@ class Orchestrator:
         self.fcall_sites: list[dict[str, Any]] = []
         self.fcall_stats: dict[str, Any] = {}
         self.unparsable_files: list[dict[str, Any]] = []
+        self.gate_manifests: set[str] = set()  # manifests the Import Policy Gate reads, scanned or not
         self.anomalies: list[dict[str, str]] = []
         self.popularity_scores: dict[str, int] = {}
         self.ext_tally: dict[str, int] = {}
@@ -1697,6 +2183,50 @@ class Orchestrator:
             "file_count": 0,
         }
 
+    def _run_ecosystem_audits(self, repository_graph: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]:
+        """Phase 10, shared by the full and the delta scan: X-Ray, API Mapper and the Import Policy Gate.
+        A delta that skipped it recorded 0 for audit_binary_anomalies / audit_unknown_packages / audit_shadow_apis.
+        Returns the audits and the manifest paths they were built from (the SBOM recorder reads the same list)."""
+        # NEW:
+        # 1. Gather all manifests instantly using the Phase 0 stem_map (Zero Disk Walk)
+        # Union of GuideStar's language-intent signals (Makefile, pyproject.toml,
+        # etc. -- files with no parseable dependency list, used only for its own
+        # Bayesian intent inference) with SUPPORTED_MANIFEST_FILENAMES, the
+        # canonical set UniversalManifestSlicer can actually parse. Without this
+        # union, ecosystems MANIFEST_MAP doesn't track (composer.json,
+        # requirements.txt) silently never reach the SBOM whenever any other
+        # manifest is also present in the repo.
+        from gitgalaxy.security.manifest_parser import (
+            SUPPORTED_MANIFEST_FILENAMES,
+            SUPPORTED_MANIFEST_SUFFIXES,
+            ManifestParser,
+        )
+
+        guidestar_config = self.config.get("GUIDESTAR_CONFIG", {})
+        target_manifests = set(guidestar_config.get("MANIFEST_MAP", {}).keys()) | set(SUPPORTED_MANIFEST_FILENAMES)
+        manifest_paths = [
+            str(self.root / self.disk_paths.get(rel_path, rel_path))  # #3815: the on-disk name
+            for rel_path in self.stem_map.values()
+            # Suffix check covers per-project-named manifests (e.g. *.csproj)
+            # that can't live in the exact-filename SUPPORTED_MANIFEST_FILENAMES set.
+            if Path(rel_path).name in target_manifests or Path(rel_path).suffix in SUPPORTED_MANIFEST_SUFFIXES
+        ]
+
+        # 2. Build the global translation map. Its own list: the census noted every manifest the gate
+        # can read, including those the scan excludes from parsing (the SBOM keeps `manifest_paths`).
+        alias_map = build_scan_alias_map(
+            [(rel, str(self.root / self.disk_paths.get(rel, rel))) for rel in self.gate_manifests],
+            ManifestParser(parent_logger=logger),
+        )
+
+        audits = {
+            "api_mapper": run_api_audit(self.root),
+            "xray": run_xray_audit(self.root, config=self.config),
+            # 3. Pass the RAM graph and the alias map to the Import Policy Gate
+            "import_policy_gate": run_import_gate_audit(repository_graph, alias_map=alias_map, config=self.config),
+        }
+        return audits, manifest_paths
+
     def _restore_inline_mitigations(self) -> None:
         """Delta scan: an unchanged file's `galaxyscope:ignore` directives, read back from disk. A baseline stores none,
         and without them the risk recomputed for a rehydrated file, and the gates, would ignore the suppression."""
@@ -1718,9 +2248,9 @@ class Orchestrator:
         # Runs BEFORE the policy gate (Phase 10.6) on purpose: SARIF_IGNORED_PATHS /
         # SARIF_IGNORED_RULES / per-file mitigations are supposed to shield known-noisy
         # paths (e.g. gitgalaxy/standards/'s regex-dense rule files) from build-breaking
-        # false positives, not just from the exported SARIF JSON. Suppressing is_ml_threat
-        # and zeroing risk_vector here, ahead of the gate, is what makes that exclusion
-        # list actually protect --fail-on-malware/--fail-on-secrets/--max-risk-exposure/
+        # false positives, not just from the exported SARIF JSON. Zeroing risk_vector
+        # here, ahead of the gate, is what makes that exclusion
+        # list actually protect --fail-on-secrets/--max-risk-exposure/
         # --max-systemic-threat -- it used to only sanitize post-gate SARIF output, so an
         # excluded path could still fail the build with no way to suppress it.
         logger.info("🧹 Sanitizing telemetry to prevent export of mitigated and ignored threats...")
@@ -1735,7 +2265,6 @@ class Orchestrator:
 
             if path_excluded:
                 file_data["equations"] = {}
-                file_data["is_ml_threat"] = False
 
                 if "hit_vector" in file_data and isinstance(file_data["hit_vector"], list):
                     file_data["hit_vector"] = [0] * len(file_data["hit_vector"])
@@ -1802,14 +2331,6 @@ class Orchestrator:
                 if "ai_guardrails" in file_data.get("telemetry", {}):
                     del file_data["telemetry"]["ai_guardrails"]
 
-            if file_data.get("is_ml_threat"):
-                ai_class = file_data.get("telemetry", {}).get("domain_context", {}).get("AI Threat Class", "Unknown")
-                if (
-                    f"GG-ML-{ai_class.upper().replace(' ', '_').replace('/', '')}" in ignored_rules
-                    or "ml_threat" in mitigs
-                ):
-                    file_data["is_ml_threat"] = False
-
     def _enforce_policy_gates(self, repository_graph: list[dict[str, Any]] | None) -> None:
         """Phase 10.6, shared by the full and the delta scan: sets `policy_failed`, which main() turns into exit 1.
 
@@ -1821,12 +2342,7 @@ class Orchestrator:
         max_risk_allowed = self.config.get("MAX_RISK_EXPOSURE", 0.0)
         max_systemic_threat = self.config.get("MAX_SYSTEMIC_THREAT", 0.0)
 
-        if (
-            self.config.get("FAIL_ON_SECRETS")
-            or self.config.get("FAIL_ON_MALWARE")
-            or max_risk_allowed > 0.0
-            or max_systemic_threat > 0.0
-        ):
+        if self.config.get("FAIL_ON_SECRETS") or max_risk_allowed > 0.0 or max_systemic_threat > 0.0:
             logger.info("🛡️ Evaluating CI/CD Threat Thresholds...")
 
             from gitgalaxy.metrics.signal_processor import SignalProcessor
@@ -1869,16 +2385,6 @@ class Orchestrator:
                             f"BUILD FAILED: Hardcoded secret detected in {file_data.get('path', 'unknown')}"
                         )
                         self.policy_failed = True
-
-                # 2. XGBoost Malware Floor
-                if self.config.get("FAIL_ON_MALWARE") and file_data.get("is_ml_threat", False):
-                    ai_class = (
-                        file_data.get("telemetry", {}).get("domain_context", {}).get("AI Threat Class", "Unknown")
-                    )
-                    logger.critical(
-                        f"BUILD FAILED: Behavioral malware signature ({ai_class}) detected in {file_data.get('path', 'unknown')}"
-                    )
-                    self.policy_failed = True
 
                 # 3. Maximum Risk Exposure Ratchet (per-file)
                 if max_risk_allowed > 0.0:
@@ -1944,8 +2450,8 @@ class Orchestrator:
         The method enforces a strict chronological dependency chain. For example,
         Workers (Phase 1) must run before Relational Analysis (Phase 3) so that
         we have exact code tokens in RAM before mapping the API Downstream Exposure.
-        Likewise, Network Topology (Phase 4) is required before XGBoost Inference
-        (Phase 9) since a file's centrality influences its logic bomb threat weighting.
+        Likewise, Network Topology (Phase 4) is required before Dependency Resolution
+        (Phase 9), which reads the imports it resolved.
         """
         start_time = time.time()
         logger.info(f"--- PIPELINE_START: {self.root.name} (v{self.version}) ---")
@@ -1953,7 +2459,6 @@ class Orchestrator:
         missing = missing_dependencies()
         if any(missing.values()):
             missing_libs = [pkg for pkg, gone in missing.items() if gone]
-            missing_ml = [pkg for pkg in ("xgboost", "pandas", "numpy") if missing[pkg]]
 
             pip_cmd = f"pip install {' '.join(missing_libs)}"
 
@@ -1970,9 +2475,6 @@ class Orchestrator:
             _box("Every structural signal is still measured. Missing engines cost:")
             if missing["tiktoken"]:
                 _box(" - tiktoken: token mass & financial read cost are NULL.")
-            if missing_ml:
-                _box(f" - {'/'.join(missing_ml)}: ML threat inference is skipped")
-                _box("   (--fail-on-malware cannot fire). Rule-based threats still run.")
             if missing["pyyaml"]:
                 _box(" - pyyaml: --config/.galaxyscope.yaml ignored; YAML OpenAPI")
                 _box("   specs are not parsed.")
@@ -2019,11 +2521,6 @@ class Orchestrator:
             # cross-file calls.
             import_edges = self.network_sensor.resolve_import_edges(self.parsed_files)
             self._resolve_function_calls()
-            # #3200/#3201: the mainframe call graph (COBOL CALL, CICS LINK/XCTL, JCL
-            # EXEC PGM=). Since #3237 its resolved edges enter the dependency graph
-            # like #3333's function calls -- see invocation_resolver.py's header.
-            self.invocation_ambiguities = []
-            self.call_sites, self.invocation_edges = resolve_invocations(self.parsed_files, self.invocation_ambiguities)
             self.parsed_files, network_macro = self.network_sensor.build_dependency_graph(
                 self.parsed_files, confident_file_pairs(self.fcall_sites), import_edges, self.invocation_edges
             )
@@ -2036,7 +2533,7 @@ class Orchestrator:
             self.wrappers = resolve_wrappers(self.parsed_files)
             attach_wrappers(self.parsed_files, self.wrappers)
 
-            # PHASE 5: Zero-Trust Guardrails (AI & AppSec)
+            # PHASE 5: AI Guardrails (AI & AppSec heuristics)
             # Enforces explicit system rules identifying Prompt Injections or Context Window Exhaustion.
             # Opt-in (#1178): most scan targets have no AI/agentic surface, so the phase is off by
             # default and only runs when explicitly requested -- never auto-detected, so enabling it
@@ -2048,9 +2545,9 @@ class Orchestrator:
 
                 appsec_sensor = AIAppSecSensor(parent_logger=logger)
                 self.parsed_files = appsec_sensor.hunt_threats(self.parsed_files)
-                logger.debug(f"⏱️ EXECUTION_TIME [Phase 5 - Zero-Trust Guardrails]: {time.time() - t_phase:.2f}s")
+                logger.debug(f"⏱️ EXECUTION_TIME [Phase 5 - AI Guardrails]: {time.time() - t_phase:.2f}s")
             else:
-                logger.debug("⏭️ Phase 5 (Zero-Trust Guardrails) off by default -- enable with --ai-guardrails")
+                logger.debug("⏭️ Phase 5 (AI Guardrails) off by default -- enable with --ai-guardrails")
 
             # PHASE 6: Spectral Audit & Verification
             # Uses standard deviations to identify and drop un-parseable data dumps or log files.
@@ -2091,8 +2588,7 @@ class Orchestrator:
             report = self.processor.generate_forensic_report(repository_graph)
             logger.debug(f"⏱️ EXECUTION_TIME [Phase 8 - Metrics Synthesis]: {time.time() - t_phase:.2f}s")
 
-            # PHASE 9: ML Threat Inference & Graph Resolution
-            # Processes the fully formed context through XGBoost trees to isolate embedded Trojans/Stealers.
+            # PHASE 9: Transitive Dependency Resolution (#8430: the XGBoost classifier is removed)
             t_phase = time.time()
             if repository_graph:
                 # Pass the Shadow Patch flag to the Security Auditor
@@ -2100,51 +2596,30 @@ class Orchestrator:
                 repository_graph = self.model_auditor.audit_repository(
                     repository_graph, is_shadow_patch=is_shadow_patch
                 )
-            logger.debug(f"⏱️ EXECUTION_TIME [Phase 9 - ML Threat Inference]: {time.time() - t_phase:.2f}s")
+            logger.debug(f"⏱️ EXECUTION_TIME [Phase 9 - Dependency Resolution]: {time.time() - t_phase:.2f}s")
+            # #8431: real shadow-patch detection, model-independent: content changed since the base ref while
+            # the governing manifest's version did not. Its own per-file telemetry field; assigns no class.
+            shadow_base = self.config.get("SHADOW_PATCH_BASE")
+            if shadow_base and repository_graph:
+                from gitgalaxy.security.shadow_patch import detect_against_ref
+
+                hits = {h["path"]: h for h in detect_against_ref(str(self.root), shadow_base)}
+                for file_data in repository_graph:
+                    hit = hits.get(file_data.get("path", "").replace("\\", "/"))
+                    if hit:
+                        file_data.setdefault("telemetry", {})["shadow_patch"] = {
+                            "base_ref": shadow_base,
+                            "version": hit["version"],
+                            "manifest_dir": hit["manifest_dir"],
+                        }
 
             # ==========================================================
             # PHASE 10: ECOSYSTEM SECURITY AUDITS
             # Evaluates structural boundaries (Ghost APIs, Supply Chain spoofing).
             # ==========================================================
-            logger.info("Phase 10: Executing Ecosystem Security Audits (X-Ray, Firewall, API Mapper)...")
+            logger.info("Phase 10: Executing Ecosystem Security Audits (X-Ray, Import Policy Gate, API Mapper)...")
 
-            # NEW:
-            # 1. Gather all manifests instantly using the Phase 0 stem_map (Zero Disk Walk)
-            # Union of GuideStar's language-intent signals (Makefile, pyproject.toml,
-            # etc. -- files with no parseable dependency list, used only for its own
-            # Bayesian intent inference) with SUPPORTED_MANIFEST_FILENAMES, the
-            # canonical set UniversalManifestSlicer can actually parse. Without this
-            # union, ecosystems MANIFEST_MAP doesn't track (composer.json,
-            # requirements.txt) silently never reach the SBOM whenever any other
-            # manifest is also present in the repo.
-            from gitgalaxy.security.manifest_parser import (
-                SUPPORTED_MANIFEST_FILENAMES,
-                SUPPORTED_MANIFEST_SUFFIXES,
-                ManifestParser,
-            )
-
-            guidestar_config = self.config.get("GUIDESTAR_CONFIG", {})
-            target_manifests = set(guidestar_config.get("MANIFEST_MAP", {}).keys()) | set(SUPPORTED_MANIFEST_FILENAMES)
-            manifest_paths = [
-                str(self.root / self.disk_paths.get(rel_path, rel_path))  # #3815: the on-disk name
-                for rel_path in self.stem_map.values()
-                # Suffix check covers per-project-named manifests (e.g. *.csproj)
-                # that can't live in the exact-filename SUPPORTED_MANIFEST_FILENAMES set.
-                if Path(rel_path).name in target_manifests or Path(rel_path).suffix in SUPPORTED_MANIFEST_SUFFIXES
-            ]
-
-            # 2. Build the global translation map
-            alias_map = ManifestParser(parent_logger=logger).build_resolution_map(manifest_paths)
-
-            ecosystem_audits = {
-                "api_mapper": run_api_audit(self.root),
-                "xray": run_xray_audit(self.root, config=self.config),
-                # 3. Pass the RAM graph and the alias map to the Firewall
-                "firewall": run_firewall_audit(repository_graph, alias_map=alias_map, config=self.config),
-            }
-
-            # Attach it to the summary payload
-            summary["ecosystem_audits"] = ecosystem_audits
+            summary["ecosystem_audits"], manifest_paths = self._run_ecosystem_audits(repository_graph)
 
             # #376: computed back in Phase 2 (_resolve_dependency_graph), where
             # summary doesn't exist yet -- stashed on self and folded in here.
@@ -2166,7 +2641,7 @@ class Orchestrator:
             loc_per_sec = int(total_loc / raw_duration) if raw_duration > 0 else 0
             duration = round(raw_duration, 2)
 
-            session_meta = {
+            session_meta: dict[str, Any] = {
                 "engine": f"GitGalaxy Scope v{self.version} (Delta Mode)",
                 "target": self.root.name,
                 "timestamp": datetime.now(UTC).isoformat(),
@@ -2175,8 +2650,6 @@ class Orchestrator:
                 "git_audit": self._get_git_audit(),
                 "missing_dependencies": missing_dependencies(),
                 "zero_dependency_mode": any(missing_dependencies().values()),
-                # #3028: the AI threat columns are recorded only when scores exist.
-                "ml_inference_ran": self.model_auditor.inference_ran,
             }
 
             if "unparsable_files" not in summary:
@@ -2214,6 +2687,7 @@ class Orchestrator:
             # archetype record_keeper classifies from the fully-assembled metrics is
             # written back into each file's telemetry dict; the reports then report
             # the same value the DB stores.
+            scan_db_path: str | None = None  # the finished master database, for the brief's reach and library sections
             if not exclusive_mode or self.config.get("DB_ONLY"):
                 try:
                     db_output = str(Path(output_file).with_name(f"{Path(output_file).stem}_master.db"))
@@ -2233,6 +2707,7 @@ class Orchestrator:
                         fcall_sites=self.fcall_sites,  # #3328
                         call_resolution=self.fcall_stats,  # #3331
                     )
+                    scan_db_path = db_output
                 except Exception as e:
                     logger.error(
                         f"SQLITE_FAILURE: Could not generate native database. {e}",
@@ -2288,6 +2763,7 @@ class Orchestrator:
                         forensic_report=report,
                         call_resolution=self.fcall_stats,  # #3331
                         mainframe_completeness=mainframe_completeness,  # #3506
+                        scan_db=scan_db_path,  # #8529: the reach and library sections read it
                     )
                 except Exception as e:
                     logger.error(
@@ -2358,7 +2834,7 @@ class Orchestrator:
             logger.info(f"--- ARCHIVES_SEALED: {gpu_output} & {audit_output} ---")
 
             # Same trigger as the start-of-run banner (it used to check only
-            # networkx/tiktoken, so a scan missing xgboost or pyyaml ended silently).
+            # networkx/tiktoken, so a scan missing pyyaml ended silently).
             if any(missing_dependencies().values()):
                 logger.warning(
                     ' ⚠️  NOTE: Pipeline completed in Zero-Dependency Mode. Run `pip install "gitgalaxy[full]"` for '
@@ -2407,6 +2883,21 @@ class Orchestrator:
         elif is_valid:
             self.disk_paths.pop(rel_path, None)  # the stored file is this one, not an excluded twin
         return rel_path, is_valid, reason
+
+    def _note_gate_manifest(self, rel_path: str) -> None:
+        """Records a manifest for the Import Policy Gate, even one the census then excludes.
+
+        The gate cannot judge a file it never reads: pyproject.toml, yarn.lock and pip.conf are not
+        parsed as source, and .pypirc is routed to the secrets radar. A manifest in an ignored
+        directory (node_modules, vendor, hidden) stays out, and so does a symlink or a non-file."""
+        parent, _, name = rel_path.rpartition("/")
+        if name.lower() not in GATE_MANIFEST_NAMES:
+            return
+        if parent and self.filter._ignore_verdict(parent, is_dir=True):
+            return
+        full = self.root / self.disk_paths.get(rel_path, rel_path)
+        if full.is_file() and not full.is_symlink():
+            self.gate_manifests.add(rel_path)
 
     def _build_file_census(self):
         """Phase 0: Building the Census via Git Authority with Fallback."""
@@ -2459,6 +2950,7 @@ class Orchestrator:
                 # ------------------------------------------------
                 # #3815: the census, and everything after it, keys a file by its NFC path.
                 rel_path, is_valid, reason = self._stored_path(disk_rel, is_valid, reason)
+                self._note_gate_manifest(rel_path)
 
                 if is_valid:
                     stem = Path(rel_path).stem.lower()
@@ -2536,6 +3028,7 @@ class Orchestrator:
                 rel_p = full_p.relative_to(self.root).as_posix()
                 # #3815: the census, and everything after it, keys a file by its NFC path.
                 rel_p, is_valid, reason = self._stored_path(rel_p, is_valid, reason)
+                self._note_gate_manifest(rel_p)
 
                 if is_valid:
                     stem = Path(rel_p).stem.lower()
@@ -2600,6 +3093,42 @@ class Orchestrator:
                     continue
 
         return c_repo_macro_name_args(texts())
+
+    def _agc_program_tables(self) -> tuple[dict[str, frozenset[str]], dict[str, dict[str, str]]]:
+        """#9971: per AGC program directory, the names its files call or name as an address (its routine entries),
+        and its two-word address constants (`X 2CADR Y`, for `DCA X` / `DXCH Z` calls)."""
+        from gitgalaxy.standards.language_standards.agc_syntax import program_constants, program_dir, program_entries
+
+        rels = {*self.stem_map.values(), *self.ram_cache.keys()}
+        by_dir: dict[str, list[str]] = {}
+        for rel in sorted(r for r in rels if r.lower().endswith(".agc")):
+            by_dir.setdefault(program_dir(rel), []).append(rel)
+
+        def texts(members: list[str]):
+            for rel in members:
+                try:
+                    yield read_source(self.root / self.disk_paths.get(rel, rel), limit=2_000_000).text
+                except OSError:
+                    continue
+
+        entries = {d: program_entries(texts(members)) for d, members in by_dir.items()}
+        return entries, {d: program_constants(texts(members)) for d, members in by_dir.items()}
+
+    def _c_repo_macro_body_funcs(self) -> tuple[dict[str, Any], dict[str, Any]]:
+        """Collect C header function-generator `#define` tables for worker processes."""
+        from gitgalaxy.core.detector import c_repo_macro_body_functions
+
+        rels = {*self.stem_map.values(), *self.ram_cache.keys()}
+        headers = sorted(r for r in rels if Path(r).suffix.lower() in self._C_HEADER_EXTS)
+
+        def texts():
+            for rel in headers:
+                try:
+                    yield read_source(self.root / self.disk_paths.get(rel, rel), limit=2_000_000).text
+                except OSError:
+                    continue
+
+        return c_repo_macro_body_functions(texts())
 
     # #6770: C-family sources (headers included) and the build files that may define a toggle on a command line.
     _C_SOURCE_EXTS = _C_HEADER_EXTS | frozenset({".c", ".cc", ".cpp", ".cxx", ".c++", ".m", ".mm", ".def", ".inc"})
@@ -2706,6 +3235,8 @@ class Orchestrator:
             self._c_repo_macro_args(),
             self._c_repo_unset_toggles(),
             self._c_repo_macro_calls(),
+            self._c_repo_macro_body_funcs(),
+            *self._agc_program_tables(),
         )
         # #3913: never more workers than files, and none at all for a small scan (or a pinned
         # single worker) -- the files are extracted in this process, by the same worker code.
@@ -2751,6 +3282,10 @@ class Orchestrator:
                 for rel_path in dispatch_order
             }
 
+            # #11022: GITGALAXY_FILE_COST_OUT=<path> records each file's worker CPU and outcome for the scan-cost gate
+            # (tests/tools/scan_cost_gate.py). Off by default: one dict entry per file, written once after the loop.
+            file_cost_out = os.environ.get("GITGALAXY_FILE_COST_OUT")
+            file_costs: dict[str, list[Any]] | None = {} if file_cost_out else None
             # THE STARVATION MONITOR (Event-Driven Generator)
             # as_completed yields instantly upon future completion, averting O(N^2) polling wait states.
             try:
@@ -2769,6 +3304,8 @@ class Orchestrator:
                     try:
                         res = future.result()
                         status = res["status"]
+                        if file_costs is not None:
+                            file_costs[rel_path] = [status, round(res.get("cpu_time", 0.0), 4), res.get("reason")]
 
                         if status == "success":
                             self.ram_cache[rel_path] = res["data"]
@@ -2859,6 +3396,8 @@ class Orchestrator:
         # into a stable, path-sorted dict once here so the entire rest of
         # the pipeline sees a deterministic sequence regardless of thread
         # scheduling.
+        if file_costs is not None and file_cost_out:
+            Path(file_cost_out).write_text(json.dumps(dict(sorted(file_costs.items())), indent=0), encoding="utf-8")
         self.ram_cache = dict(sorted(self.ram_cache.items()))
         self.file_speed_telemetry["phase_totals"] = dict(sorted(self.file_speed_telemetry["phase_totals"].items()))
         self.splicing_telemetry["regex_totals"] = dict(sorted(self.splicing_telemetry["regex_totals"].items()))
@@ -2887,11 +3426,11 @@ class Orchestrator:
         # the "unparsable_artifacts" list order.
         self.anomalies.sort(key=lambda entry: (entry["star"], entry["diagnostic"]))
 
-    def _cpp_alias_tables(self) -> tuple[frozenset[str], dict[str, frozenset[str]]]:
-        """#6266: the class-typedef names and each header's foreign-type aliases (`call_resolver.class_alias_tables`) over
-        the C++ headers of the scan, the delta scan's cached files included. Empty when no parsed file is C++."""
+    def _cpp_alias_tables(self) -> tuple[frozenset[str], dict[str, frozenset[str]], dict[str, str]]:
+        """#6266: the class-typedef names, each header's foreign-type aliases, and unambiguous
+        alias->target map (`call_resolver.class_alias_tables_full`) over the C++ headers of the scan."""
         if not any(f.get("lang_id") == "cpp" for f in self.parsed_files):
-            return frozenset(), {}
+            return frozenset(), {}, {}
         rels = sorted({*self.stem_map.values(), *self.ram_cache.keys()})
         headers = [r for r in rels if Path(r).suffix.lower() in self._C_HEADER_EXTS]
 
@@ -2902,7 +3441,7 @@ class Orchestrator:
                 except OSError:
                     continue
 
-        return class_alias_tables(texts())
+        return class_alias_tables_full(texts())
 
     def _resolve_function_calls(self) -> None:
         """#3328: resolve every function's calls_out_to against the whole repository.
@@ -2910,7 +3449,7 @@ class Orchestrator:
         Runs after the import graph (step 3 of the ladder reads its edges). The
         per-step counts are logged here and kept on `fcall_stats` for #3331.
         """
-        class_aliases, foreign_aliases = self._cpp_alias_tables()
+        class_aliases, foreign_aliases, class_alias_targets = self._cpp_alias_tables()
         self.fcall_sites, self.fcall_stats = resolve_calls(
             self.parsed_files,
             self.network_sensor.dependency_edges,
@@ -2918,6 +3457,7 @@ class Orchestrator:
             self.network_sensor.star_exports,
             class_aliases,
             foreign_aliases,
+            class_alias_targets,
         )
         by_step = self.fcall_stats.get("by_step", {})
         logger.info(
@@ -2928,6 +3468,13 @@ class Orchestrator:
         # #3330: function-level PageRank / fan-in / fan-out / upstream from the
         # confident links, hung on each function for the recorders. New columns
         # only -- no file-level metric or risk score reads them.
+        # #3200/#3201: the mainframe call graph (COBOL CALL, CICS LINK/XCTL, JCL
+        # EXEC PGM=). Since #3237 its resolved edges enter the dependency graph
+        # like #3333's function calls -- see invocation_resolver.py's header.
+        # #10724: after `resolve_calls`, so a LINK/XCTL row never moves its rates.
+        self.invocation_ambiguities = []
+        self.call_sites, self.invocation_edges = resolve_invocations(self.parsed_files, self.invocation_ambiguities)
+        self.fcall_sites += unit_call_sites(self.parsed_files, self.call_sites, self.fcall_sites)
         t_graph = time.time()
         attach_function_metrics(self.parsed_files, function_metrics(self.parsed_files, self.fcall_sites))
         logger.debug(f"⏱️ EXECUTION_TIME [Function Graph Metrics]: {time.time() - t_graph:.2f}s")
@@ -3559,10 +4106,13 @@ class Orchestrator:
             # additive: scoring still consumes the adjusted equations.
             # =================================================================
             pre_adjust_eq = meta.get("equations", {})
-            meta["raw_pre_adjustment"] = {
-                "api": pre_adjust_eq.get("api", 0),
-                "unreferenced_by_name": pre_adjust_eq.get("unreferenced_by_name", 0),
-            }
+            # A rehydrated (delta) file arrives with its persisted raw snapshot, and its equations are
+            # already adjusted: keep the snapshot rather than re-reading the adjusted counts as raw.
+            if not meta.get("raw_pre_adjustment"):
+                meta["raw_pre_adjustment"] = {
+                    "api": pre_adjust_eq.get("api", 0),
+                    "unreferenced_by_name": pre_adjust_eq.get("unreferenced_by_name", 0),
+                }
             # =================================================================
 
             # =================================================================
@@ -4119,6 +4669,7 @@ class Orchestrator:
         modified: list[str],
         deleted: list[str],
         db_output_path: str,
+        baseline_excluded: list[dict[str, Any]] | None = None,
     ):
         """
         Executes a high-efficiency 'Continuous Delta' scan for CI/CD environments.
@@ -4135,48 +4686,43 @@ class Orchestrator:
         try:
             # 1. Inject the surviving state
             self.ram_cache = ram_cache
+
+            # 2. Rebuild the census from the tree exactly as a full scan does (Phase 0). The
+            # census is stat-only (no file is read), so it is cheap, and it is the ONE place that
+            # decides what is scanned, what is excluded and why: the intent lock (a manifest such
+            # as pyproject.toml passes the extension gate only through it), the micro-mass quota,
+            # NFC twins, disguised executables, and the excluded-artifacts list. A delta that
+            # re-derived any of that by hand drifted from the full scan (#8774).
+            self.guidestar.scan_project_config()
+            self._build_file_census()
+
             # #3815: git names a changed file by its on-disk (maybe NFD) path; the baseline
             # stores it in NFC. Compare in NFC, or an NFD checkout's edit reads as a new file
             # beside the stale old one -- a rename that never happened.
-            for d_file in (nfc(d) for d in deleted):
-                if d_file in self.ram_cache:
-                    del self.ram_cache[d_file]
+            changed = {nfc(p) for p in (*added, *modified)}
+            deleted_nfc = {nfc(d) for d in deleted}
 
-            # 2. Rebuild the Census & Ext Tally from the surviving RAM
-            self.census = set()
-            self.ext_tally = {}
-            self.stem_map = {}
+            # Survivors: baseline entries the full census still dispatches. A deleted file, a file
+            # that is now excluded, and a synthetic node a full scan regenerates (a credential
+            # leak, a model-weights artifact) are all dropped here and re-derived below.
+            self.ram_cache = {p: n for p, n in self.ram_cache.items() if p in self.stem_map and p not in deleted_nfc}
+            for p in changed:
+                if p not in self.stem_map:
+                    logger.info(f"DELTA_EXCLUDED: {p} (a full scan's census leaves it out)")
 
-            for rel_path in self.ram_cache.keys():  # noqa: SIM118
-                stem = Path(rel_path).stem.lower()
-                ext = Path(rel_path).suffix.lower()
-                name = Path(rel_path).name.lower()
-                self.census.add(stem)
-                self.ext_tally[ext] = self.ext_tally.get(ext, 0) + 1
-                self.ext_tally[name] = self.ext_tally.get(name, 0) + 1
+            # Files the baseline scan dispatched but a worker or the statistical auditor excluded
+            # carry their excluded row forward: they are not in the cache, and not re-scanned.
+            carried: list[dict[str, Any]] = []
+            seen_excluded = {u["path"] for u in self.unparsable_files}
+            for row in baseline_excluded or []:
+                path = row["path"]
+                if path in self.stem_map and path not in changed and path not in seen_excluded:
+                    carried.append(row)
+            carried_paths = {r["path"] for r in carried}
 
-            # 3. Target the New/Modified files for Pass 1 (Surgical Strike)
-            for disk_rel in added + modified:
-                rel_path = nfc(disk_rel)  # #3815: stored in NFC, opened by its on-disk name
-                # #4483: the full scan's census admits a file only through the aperture filter
-                # (denied extension, oversize, ignored directory...); a delta must too, or an
-                # added/modified file a full scan would exclude gets indexed. One that fails now
-                # is evicted along with its stale baseline entry.
-                is_valid, _size, _reason = self.filter.evaluate_path_integrity(self.root / disk_rel)
-                if not is_valid:
-                    self.ram_cache.pop(rel_path, None)
-                    logger.info(f"DELTA_EXCLUDED: {rel_path} ({_reason})")
-                    continue
-                if rel_path != disk_rel:
-                    self.disk_paths[rel_path] = disk_rel
-                stem = Path(rel_path).stem.lower()
-                ext = Path(rel_path).suffix.lower()
-                name = Path(rel_path).name.lower()
-
-                self.census.add(stem)
-                self.ext_tally[ext] = self.ext_tally.get(ext, 0) + 1
-                self.ext_tally[name] = self.ext_tally.get(name, 0) + 1
-                self.stem_map[rel_path] = rel_path  # Instruct Pass 1 to ONLY process these
+            # 3. Target the New/Modified files (and any dispatched file the cache lacks) for Pass 1
+            to_scan = {p for p in self.stem_map if p in changed or (p not in self.ram_cache and p not in carried_paths)}
+            self.stem_map = {p: p for p in sorted(to_scan)}  # Instruct Pass 1 to ONLY process these
 
             # 4. Execute the Surgical Scan (Only parses new files)
             self._extract_features_parallel()
@@ -4191,9 +4737,6 @@ class Orchestrator:
             # imports, then calls, then metrics over both -- as a full scan does).
             import_edges = self.network_sensor.resolve_import_edges(self.parsed_files)
             self._resolve_function_calls()
-            # #3200/#3201, #3237: same resolution in delta mode, into the same graph.
-            self.invocation_ambiguities = []
-            self.call_sites, self.invocation_edges = resolve_invocations(self.parsed_files, self.invocation_ambiguities)
             self.parsed_files, network_macro = self.network_sensor.build_dependency_graph(
                 self.parsed_files, confident_file_pairs(self.fcall_sites), import_edges, self.invocation_edges
             )
@@ -4205,13 +4748,22 @@ class Orchestrator:
             self.wrappers = resolve_wrappers(self.parsed_files)
             attach_wrappers(self.parsed_files, self.wrappers)
 
-            # 6. Audit Verification & ML Threat Inference
+            # 6. Audit Verification & Dependency Resolution
             repository_graph, unparsable_audits = self.auditor.audit(self.parsed_files)
             if repository_graph:
-                repository_graph = self.model_auditor.audit_repository(repository_graph)
+                repository_graph = self.model_auditor.audit_repository(
+                    repository_graph, is_shadow_patch=self.config.get("SHADOW_PATCH_DETECTED", False)
+                )
+            # What a full scan reports as excluded: the census's, the workers', the baseline's
+            # carried-forward rows, and the auditor's verdicts on this run.
+            total_unparsable = sorted([*self.unparsable_files, *carried], key=lambda e: e["path"]) + unparsable_audits
+
+            # The directory grouping (and the 3D layout) a full scan assigns after its audit.
+            if repository_graph:
+                repository_graph = self.spatial_mapper.map_repository(repository_graph)
 
             # 7. Synthesis and Database Forging
-            summary = self.processor.summarize_galaxy_metrics(repository_graph, unparsable_audits)
+            summary = self.processor.summarize_galaxy_metrics(repository_graph, total_unparsable)
             summary["network_macro"] = network_macro
             if self.network_sensor.copy_libraries is not None:  # #4265: only when libraries are declared
                 summary["copy_member_collisions"] = self.network_sensor.copy_collisions
@@ -4229,11 +4781,16 @@ class Orchestrator:
             # #376: see the identical backfill in the main pipeline above.
             summary["typosquat_hits"] = getattr(self, "typosquat_hits", 0)
 
+            summary["ecosystem_audits"], _ = self._run_ecosystem_audits(repository_graph)
+
+            # the anomaly roll-up a full scan merges into the summary (audit_binary_anomalies etc.)
+            summary.setdefault("unparsable_files", {}).update(self._summarize_anomalies(total_unparsable))
+
             # the same suppression and gates as a full scan: a delta scan used to have no gate phase and exited 0
             self._apply_threat_suppression(repository_graph)
             self._enforce_policy_gates(repository_graph)
 
-            session_meta = {
+            session_meta: dict[str, Any] = {
                 "engine": f"GitGalaxy Scope v{self.version} (Delta Mode)",
                 "target": self.root.name,
                 "timestamp": datetime.now(UTC).isoformat(),
@@ -4242,13 +4799,11 @@ class Orchestrator:
                 "git_audit": self._get_git_audit(),  # Gets the NEW commit hash
                 "missing_dependencies": missing_dependencies(),
                 "zero_dependency_mode": any(missing_dependencies().values()),
-                # #3028: the AI threat columns are recorded only when scores exist.
-                "ml_inference_ran": self.model_auditor.inference_ran,
             }
 
             self.db_recorder.record_mission(
                 parsed_files=repository_graph,
-                unparsable_files=unparsable_audits,
+                unparsable_files=total_unparsable,
                 summary=summary,
                 session_meta=session_meta,
                 output_path=db_output_path,
@@ -4307,10 +4862,15 @@ def main():
     parser.add_argument("--output", default=None, help="Optional output filename override")
     parser.add_argument("--debug", action="store_true", default=None, help="Turn on verbose Analytical logging")
     parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="Refuse every network call (also GITGALAXY_OFFLINE=1); the tiktoken download is refused by name.",
+    )
+    parser.add_argument(
         "--paranoid",
         action="store_true",
         default=None,
-        help="Lower security thresholds to flag more potential threats.",
+        help="Use the stricter credential-exposure thresholds (paranoid_threshold, paranoid_slope); other Security Lens thresholds are unchanged.",
     )
 
     # ---> NEW: THE SHADOW PATCH OVERRIDE <---
@@ -4318,7 +4878,15 @@ def main():
         "--shadow-patch-detected",
         action="store_true",
         default=None,
-        help="Indicates the payload hash mutated without a version bump.",
+        help="Manual assertion that a shadow patch happened (no hash or version is compared). Adds an alert to files with file_impact > 0.5; assigns no threat class.",
+    )
+
+    parser.add_argument(
+        "--shadow-patch-base",
+        metavar="REF",
+        default=None,
+        help="Git ref to compare against: flags a file whose content changed since REF while its nearest "
+        "package.json / pyproject.toml / Cargo.toml version did not (telemetry field `shadow_patch`; no threat class).",
     )
 
     # --- EXCLUSIVE RECORDER FLAGS ---
@@ -4332,7 +4900,7 @@ def main():
         "--ai-guardrails",
         action="store_true",
         default=None,
-        help="Enable Phase 5 (Zero-Trust AI Guardrails) for targets with an AI/agentic surface. "
+        help="Enable Phase 5 (AI Guardrails) for targets with an AI/agentic surface. "
         "Off by default; when off, the guardrail columns record NULL (not evaluated)",
     )
     parser.add_argument(
@@ -4340,12 +4908,6 @@ def main():
         action="store_true",
         default=None,
         help="CI/CD Gate: Fail build if hardcoded secrets are detected",
-    )
-    parser.add_argument(
-        "--fail-on-malware",
-        action="store_true",
-        default=None,
-        help="CI/CD Gate: Fail build if ML threat inference flags malware",
     )
     parser.add_argument(
         "--max-risk-exposure",
@@ -4457,6 +5019,7 @@ def main():
         "debug": False,
         "paranoid": False,
         "shadow_patch_detected": False,
+        "shadow_patch_base": None,
         "llm_only": False,
         "gpu_only": False,
         "audit_only": False,
@@ -4465,7 +5028,6 @@ def main():
         "sbom_only": False,
         "ai_guardrails": False,
         "fail_on_secrets": False,
-        "fail_on_malware": False,
         "max_risk_exposure": 0.0,
         "max_systemic_threat": 0.0,
         "spec_alignment": False,
@@ -4623,7 +5185,7 @@ def main():
         # --- THE SMART THREAT SWITCH ---
         if args.paranoid:
             logging.getLogger("GalaxyScope").info(
-                "🔒 ZERO-TRUST MODE: Security Lens thresholds set to maximum sensitivity."
+                "🔒 PARANOID MODE: stricter credential-exposure thresholds only; other Security Lens thresholds unchanged."
             )
         # -------------------------------
 
@@ -4648,6 +5210,7 @@ def main():
             "DOCUMENTATION_LANGUAGES": ASSET_MASKS.get("DOCUMENTATION_LANGUAGES", set()),
             "PARANOID_MODE": args.paranoid,
             "SHADOW_PATCH_DETECTED": args.shadow_patch_detected,
+            "SHADOW_PATCH_BASE": args.shadow_patch_base,
             "LLM_ONLY": args.llm_only,
             "GPU_ONLY": args.gpu_only,
             "AUDIT_ONLY": args.audit_only,
@@ -4656,7 +5219,6 @@ def main():
             "SBOM_ONLY": args.sbom_only,
             "AI_GUARDRAILS": args.ai_guardrails,
             "FAIL_ON_SECRETS": args.fail_on_secrets,
-            "FAIL_ON_MALWARE": args.fail_on_malware,
             "MAX_RISK_EXPOSURE": args.max_risk_exposure,
             "MAX_SYSTEMIC_THREAT": args.max_systemic_threat,
             "SPEC_ALIGNMENT": args.spec_alignment,
@@ -4752,6 +5314,12 @@ def main():
                     logging.info(
                         f"📊 Delta extraction: {len(added)} Added, {len(modified)} Modified, {len(deleted)} Deleted"
                     )
+                    # #10125: a baseline saved by an older engine lacks facts this one reads, so those files are
+                    # scanned again, as if modified
+                    stale = baseline_state.get("stale_paths")
+                    if stale:
+                        logging.info(f"♻️ {len(stale)} saved file(s) predate the current facts: scanning them again")
+                        modified.extend(stale)
                     # #4483: `git diff <commit>` compares the WORKING TREE to the baseline, so staged
                     # and unstaged edits to tracked files (and `git add`ed new files) are re-scanned.
                     # An untracked file is not: a full scan's census is `git ls-files` and never sees
@@ -4759,7 +5327,14 @@ def main():
                     untracked = _untracked_files(target_path)
                     if untracked:
                         logging.warning("⚠️ " + _untracked_warning(untracked))
-                    scope.execute_incremental_scan(ram_cache, added, modified, deleted, db_out_path)
+                    scope.execute_incremental_scan(
+                        ram_cache,
+                        added,
+                        modified,
+                        deleted,
+                        db_out_path,
+                        baseline_excluded=baseline_state.get("excluded_artifacts"),
+                    )
 
                 except subprocess.CalledProcessError:
                     logging.warning(f"⚠️ Git diff failed against {baseline_commit}. Falling back to full scan.")

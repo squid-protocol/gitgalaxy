@@ -1,0 +1,553 @@
+# Nim import and call shapes (#10127). Every source here is ours.
+# `status` is what the engine draws today, checked by graph_shapes.py; a gap names its `observed` edges.
+
+[[case]]
+id = "IMP-NIM-001"
+kind = "import"
+title = "import of a module"
+shape = "import:import"
+status = "supported"
+expect = ["app.nim -> util.nim"]
+[case.files]
+"app.nim" = '''
+import util
+proc main() =
+  discard 1
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "IMP-NIM-002"
+kind = "import"
+title = "import of several modules"
+shape = "import:import+multi"
+status = "supported"
+expect = ["app.nim -> util.nim", "app.nim -> helper.nim"]
+[case.files]
+"app.nim" = '''
+import util, helper
+proc main() =
+  discard 1
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+"helper.nim" = '''
+proc help*() =
+  discard 1
+'''
+
+[[case]]
+id = "IMP-NIM-003"
+kind = "import"
+title = "import of a module in a directory"
+shape = "import:import+path"
+status = "supported"
+expect = ["app.nim -> lib/util.nim"]
+[case.files]
+"app.nim" = '''
+import lib/util
+proc main() =
+  discard 1
+'''
+"lib/util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "IMP-NIM-004"
+kind = "import"
+title = "import of a bracket group"
+shape = "import:import+bracket+path"
+status = "supported"
+expect = ["app.nim -> lib/util.nim", "app.nim -> lib/helper.nim"]
+[case.files]
+"app.nim" = '''
+import lib/[util, helper]
+proc main() =
+  discard 1
+'''
+"lib/util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+"lib/helper.nim" = '''
+proc help*() =
+  discard 1
+'''
+
+[[case]]
+id = "IMP-NIM-005"
+kind = "import"
+title = "import of a relative path"
+shape = "import:import+relative"
+status = "supported"
+expect = ["app.nim -> util.nim"]
+[case.files]
+"app.nim" = '''
+import ./util
+proc main() =
+  discard 1
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "IMP-NIM-006"
+kind = "import"
+title = "import of a quoted path"
+shape = "import:import+string"
+status = "gap"
+issue = 10704
+observed = []
+expect = ["app.nim -> util.nim"]
+[case.files]
+"app.nim" = '''
+import "util"
+proc main() =
+  discard 1
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "IMP-NIM-007"
+kind = "import"
+title = "import with an alias"
+shape = "import:import+as"
+status = "supported"
+expect = ["app.nim -> util.nim"]
+[case.files]
+"app.nim" = '''
+import util as u
+proc main() =
+  discard 1
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "IMP-NIM-008"
+kind = "import"
+title = "import with an except list"
+shape = "import:import+except"
+status = "gap"
+issue = 10704
+observed = []
+expect = ["app.nim -> util.nim"]
+[case.files]
+"app.nim" = '''
+import util except twice
+proc main() =
+  discard 1
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "IMP-NIM-009"
+kind = "import"
+title = "from a module import a name"
+shape = "import:from"
+status = "supported"
+expect = ["app.nim -> util.nim"]
+[case.files]
+"app.nim" = '''
+from util import twice
+proc main() =
+  discard 1
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "IMP-NIM-010"
+kind = "import"
+title = "from a module import several names"
+shape = "import:from+multi"
+status = "supported"
+expect = ["app.nim -> util.nim"]
+[case.files]
+"app.nim" = '''
+from util import twice, thrice
+proc main() =
+  discard 1
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "IMP-NIM-011"
+kind = "import"
+title = "include of a module"
+shape = "import:include"
+status = "supported"
+expect = ["app.nim -> util.nim"]
+[case.files]
+"app.nim" = '''
+include util
+proc main() =
+  discard 1
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "IMP-NIM-012"
+kind = "import"
+title = "from a directory module import a name"
+shape = "import:from+path"
+status = "supported"
+expect = ["app.nim -> lib/util.nim"]
+[case.files]
+"app.nim" = '''
+from lib/util import twice
+proc main() =
+  discard 1
+'''
+"lib/util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "IMP-NIM-013"
+kind = "import"
+title = "include of a quoted path"
+shape = "import:include+string"
+status = "gap"
+issue = 10704
+observed = []
+expect = ["app.nim -> util.nim"]
+[case.files]
+"app.nim" = '''
+include "util"
+proc main() =
+  discard 1
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "IMP-NIM-014"
+kind = "import"
+title = "an import in a line comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.nim" = '''
+# import util
+proc main() =
+  discard 1
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "IMP-NIM-015"
+kind = "import"
+title = "an import in a block comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.nim" = '''
+#[ import util ]#
+proc main() =
+  discard 1
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "IMP-NIM-016"
+kind = "import"
+title = "an import in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.nim" = '''
+let s = "import util"
+proc main() =
+  discard 1
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "IMP-NIM-017"
+kind = "import"
+title = "a name that only starts like an import"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.nim" = '''
+let importer = 1
+proc main() =
+  discard 1
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "CALL-NIM-001"
+kind = "call"
+title = "call a function by its name"
+shape = "call:name"
+status = "gap"
+issue = 10704
+observed = []
+expect = ["app.nim:app -> util.nim:twice"]
+[case.files]
+"app.nim" = '''
+import util
+
+proc app() =
+  discard twice(1)
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "CALL-NIM-002"
+kind = "call"
+title = "call a function by a command call"
+shape = "call:name+command"
+status = "gap"
+issue = 10704
+observed = []
+expect = ["app.nim:app -> util.nim:twice"]
+[case.files]
+"app.nim" = '''
+import util
+
+proc app() =
+  discard twice 1
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "CALL-NIM-003"
+kind = "call"
+title = "call a function through its module"
+shape = "call:qualified"
+status = "gap"
+issue = 10704
+observed = []
+expect = ["app.nim:app -> util.nim:twice"]
+[case.files]
+"app.nim" = '''
+import util
+
+proc app() =
+  discard util.twice(1)
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "CALL-NIM-004"
+kind = "call"
+title = "call a function through its module by a command call"
+shape = "call:qualified+command"
+status = "gap"
+issue = 10704
+observed = []
+expect = ["app.nim:app -> util.nim:twice"]
+[case.files]
+"app.nim" = '''
+import util
+
+proc app() =
+  discard util.twice 1
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "CALL-NIM-005"
+kind = "call"
+title = "call a function on the result of a call"
+shape = "call:qualified+chained"
+status = "gap"
+issue = 10704
+observed = []
+expect = ["app.nim:app -> util.nim:twice"]
+[case.files]
+"app.nim" = '''
+import util
+
+proc app() =
+  discard twice(1).twice()
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "CALL-NIM-006"
+kind = "call"
+title = "call a function over several lines"
+shape = "call:name+multiline"
+status = "gap"
+issue = 10704
+observed = []
+expect = ["app.nim:app -> util.nim:twice"]
+[case.files]
+"app.nim" = '''
+import util
+
+proc app() =
+  discard twice(
+    1)
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "CALL-NIM-007"
+kind = "call"
+title = "call a function by a command call over several lines"
+shape = "call:name+command+multiline"
+status = "gap"
+issue = 10704
+observed = []
+expect = ["app.nim:app -> util.nim:twice"]
+[case.files]
+"app.nim" = '''
+import util
+
+proc app() =
+  twice 1,
+    2
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "CALL-NIM-008"
+kind = "call"
+title = "call a function through its module over several lines"
+shape = "call:qualified+multiline"
+status = "gap"
+issue = 10704
+observed = []
+expect = ["app.nim:app -> util.nim:twice"]
+[case.files]
+"app.nim" = '''
+import util
+
+proc app() =
+  discard util.twice(
+    1)
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "CALL-NIM-009"
+kind = "call"
+title = "a call in a line comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.nim" = '''
+import util
+
+proc app() =
+  # twice(1)
+  discard 1
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "CALL-NIM-010"
+kind = "call"
+title = "a call in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.nim" = '''
+import util
+
+proc app() =
+  let s = "twice(1)"
+  discard s
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''
+
+[[case]]
+id = "CALL-NIM-011"
+kind = "call"
+title = "a name that is not called"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.nim" = '''
+import util
+
+proc app() =
+  let t = twice
+  discard t
+'''
+"util.nim" = '''
+proc twice*(x: int): int =
+  x * 2
+'''

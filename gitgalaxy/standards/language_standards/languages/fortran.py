@@ -117,6 +117,11 @@ DEFINITION: dict[str, Any] = {
     # language or uppercase legacy style (`USE A`) never resolves to
     # `a.f90` and the whole import chain goes invisible.
     "case_insensitive_imports": True,
+    # Fortran `USE mod` names a MODULE declared inside a file whose stem may differ from the
+    # module name (e.g. `module fpm_cmd_export` inside `src/fpm/cmd/export.f90`).
+    "imports_may_name_declaration": True,
+    "imports_declaration_is_flat": True,
+    "import_target_langs": frozenset({"fortran"}),
     # #5638: `x = F(a)` is a call to the function F unless the unit declares F an array
     # (core/fortran_calls.py). TOP LEVEL, never inside `rules` (#2806).
     "calls_out_function_refs": True,
@@ -130,10 +135,11 @@ DEFINITION: dict[str, Any] = {
         # Control flow that forces the CPU to make a decision or jump. High density creates jagged shapes.
         # Includes standard conditional blocks, legacy computed GO TO, and modern SELECT TYPE / SELECT RANK.
         "branch": re.compile(
-            r"\b((?<!END[ \t])IF|ELSEIF|ELSE|(?<!END[ \t])DO|SELECT\s+CASE|CASE|DEFAULT|(?<!END[ \t])WHERE|ELSEWHERE|SELECT\s+TYPE|SELECT\s+RANK|EXIT|CYCLE)\b|\.AND\.|\.OR\.",
+            r"\b((?<!END[ \t])IF|ELSEIF|ELSE|(?<!END[ \t])DO|SELECT\s+CASE|CASE|DEFAULT|(?<!END[ \t])WHERE|ELSEWHERE|SELECT\s+TYPE|SELECT\s+RANK)\b",
             re.I,
         ),
-        # 2. args (Parameters / Coupling)
+        "short_circuit": re.compile(r"\.(?:AND|OR)\.", re.I),
+        # 2. args (Calls & Signatures With Arguments)
         # Signatures defining input parameters. Drives the physical size/mass of the function.
         # Upgraded to capture both the declaration block and explicit INTENT binding markers
         # that act as the true coupling mass in legacy Fortran, as well as VALUE and OPTIONAL.
@@ -158,11 +164,11 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:SUBROUTINE|FUNCTION|ENTRY)\s+([A-Za-z_]\w*)\s*(\([^)]*\)|)|\b(?:INTENT\s*\(\s*(?:IN|OUT|INOUT)\s*\)|VALUE\b|OPTIONAL\b)",
             re.I,
         ),
-        # 3. linear (Sequential Boundaries)
+        # 3. structural_boundaries (Structural Keywords)
         # Structural boundaries defining straight-line execution and data types.
         # CRITICAL GUARDRAIL: Access modifiers (PUBLIC, PRIVATE, PROTECTED) do not belong here. Explicitly omitted to prevent the Structural Complexity Inflation Bug
         "structural_boundaries": re.compile(
-            r"\b(PROGRAM|MODULE|SUBMODULE|BLOCK\s+DATA|CONTAINS|END\s+(?:PROGRAM|MODULE|SUBROUTINE|FUNCTION|BLOCK|TYPE|ASSOCIATE)|RETURN|IMPLICIT|USE|ASSOCIATE|BLOCK|INTEGER|REAL|COMPLEX|LOGICAL|CHARACTER|DOUBLE\s+PRECISION|CLASS|WHILE)\b",
+            r"\b(PROGRAM|MODULE|SUBMODULE|BLOCK\s+DATA|CONTAINS|END\s+(?:PROGRAM|MODULE|SUBROUTINE|FUNCTION|BLOCK|TYPE|ASSOCIATE)|RETURN|EXIT|CYCLE|IMPLICIT|USE|ASSOCIATE|BLOCK|INTEGER|REAL|COMPLEX|LOGICAL|CHARACTER|DOUBLE\s+PRECISION|CLASS|WHILE)\b",
             re.I,
         ),
         # 4. func_start (Executable Logic Anchors)
@@ -251,7 +257,7 @@ DEFINITION: dict[str, Any] = {
             re.I | re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety (Defensive Programming)
+        # 6. safety (Defensive Checks: assert/try/guards)
         # Fortification markers establishing strict boundaries: explicit typing (`IMPLICIT NONE`),
         # explicit intent (`INTENT(IN)`), bounds safety (`ALLOCATABLE`), and fatal assertions (`ERROR STOP`).
         # BUG FIX: the shared trailing `\b` broke the INTENT(...) alternative,
@@ -264,7 +270,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:ALLOCATABLE|SAVE|PARAMETER|VALUE|ERROR\s+STOP|ASYNCHRONOUS|ASSOCIATED|ALLOCATED|PRESENT)\b",
             re.I,
         ),
-        # 7. safety_neg (Safety Bypasses)
+        # 7. safety_bypasses (Unsafe Constructs: COMMON, EQUIVALENCE and implicit typing)
         # Actively bypasses memory safety and compiler predictability.
         # Legacy memory sharing (`COMMON`, `EQUIVALENCE`), dangerous implicit typing rules, and unprotected legacy array `DIMENSION` bounds.
         "safety_bypasses": re.compile(
@@ -298,7 +304,7 @@ DEFINITION: dict[str, Any] = {
             r"\bWRITE\s*\(\s*(?!\*|6\b)[^,]+,",
             re.I,
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Code exposed to the outside world. Visibility exports (`PUBLIC`) and FFI bridges (`BIND(C)`).
         "api": re.compile(
             r"\b(PUBLIC|BIND\s*\(\s*C\s*\))\b|"
@@ -432,6 +438,10 @@ DEFINITION: dict[str, Any] = {
         "import": re.compile(
             r"^[ \t]*(?:USE(?=[ \t]*(?:,|::)|[ \t]+[A-Za-z])|INCLUDE[ \t]*['\"]|#[ \t]*include\b)", re.I | re.M
         ),
+        "_declaration_capture": re.compile(
+            r"^[ \t]*MODULE[ \t]+(?!PROCEDURE\b|SUBROUTINE\b|FUNCTION\b|PURE\b|ELEMENTAL\b|RECURSIVE\b|IMPURE\b)([a-zA-Z][a-zA-Z0-9_]*)",
+            re.IGNORECASE | re.MULTILINE,
+        ),
         "_dependency_capture": re.compile(
             r"^[ \t]*(?:USE(?:\s+|\s*(?:,[^:]*)?::\s*)([a-zA-Z0-9_]+)|INCLUDE[ \t\n]*['\"]([^'\"]+)['\"]|SUBMODULE\s*\(\s*([^):]+)[^)]*\))",
             re.IGNORECASE | re.MULTILINE,
@@ -492,17 +502,17 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(r"(?i)\b(?:int|real|cmplx|dble|achar|char|iachar|ichar)[ \t]*\([^)]*\)"),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # Hard execution destruction and unrecoverable exceptions.
-        "panics_and_aborts": re.compile(r"(?i)\b(?:stop|error[ \t]+stop|return)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        "panics_and_aborts": re.compile(r"(?i)\b(?:stop|error[ \t]+stop|call[ \t]+(?:exit|abort))\b"),
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # Forcing threads to sleep.
         "thread_sleeps": re.compile(r"(?i)\bcall[ \t]+(?:sleep|usleep)\b"),
         # 43. bitwise_ops (Bitwise Operations)
         # Low-level byte manipulation utilizing Fortran's explicit intrinsic bitwise functions.
-        "bitwise_ops": re.compile(r"(?i)\b(?:iand|ior|ieor|not|ishft|ishftc|btest|ibset|ibclr|ibits)\b"),
+        "bitwise_ops": re.compile(r"(?i)\b(?:iand|ior|ieor|not(?=[ \t]*\()|ishft|ishftc|btest|ibset|ibclr|ibits)\b"),
         # 44. sync_locks (Resource Management & Stability)
         # Explicit coordination to prevent race conditions .
         "sync_locks": re.compile(r"(?i)\b(?:lock|unlock|critical|sync[ \t]+all|sync[ \t]+images|sync[ \t]+memory)\b"),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         # Explicit locking of data to prevent mutation .
         # BUG FIX: the shared trailing `\b` broke the intent(...) alternative,
         # which ends in a literal `)` (non-word) -- same defect class as the
@@ -512,7 +522,7 @@ DEFINITION: dict[str, Any] = {
         # 46. cleanup (Resource Cleanup / Teardown)
         # Explicit destruction of state or closing of streams .
         "cleanup": re.compile(r"(?i)\b(?:close|deallocate|nullify)\b"),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Logic hidden from view via visibility modifiers .
         "encapsulation": re.compile(r"(?i)\bprivate\b"),
         # 48. listeners (Event Listeners / Observers)

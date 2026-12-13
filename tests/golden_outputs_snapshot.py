@@ -48,9 +48,23 @@ NOT SNAPSHOTTED: GPU ``pos_x/pos_y/pos_z``. They come from a corpus-wide layout
 solve, so any change to any file moves every coordinate; the audit already
 fails on the real cause, and a layout digest would only restate it as noise.
 
+NOT SNAPSHOTTED because another check already fails on the same change (#10669
+follow-up). Each was a whole-repo value that almost every engine fix moves, so
+two open PRs both changed it and merge-conflicted on it:
+
+* GPU ``global_summary``: it is the audit's ``2. Global Ecosystem Summary``
+  dict, compared part by part there. The one GPU-only addition,
+  ``unparsable_files.breakdown``, is a fixed transform of that summary's
+  ``unparsable_files``; ``tests/tools_recorders/test_gpu_recorder.py`` checks it.
+* Per-column digests of the GPU file table: every column value is also inside
+  that file's row digest (``Galaxy Files``), so a column change always fails
+  there too. They only named the drifted column; ``gpu()`` on the old and new
+  scan names it on demand.
+* The file count: it is ``len(Galaxy Files)``.
+
 DIGESTS keep the fixtures compact: the graph sqlite and GPU file table store a
-12-hex-digit SHA-256 prefix per file (and per GPU column) rather than the rows.
-A drifted digest names the file or column; the DB snapshot or audit shows why.
+12-hex-digit SHA-256 prefix per file rather than the rows. A drifted digest
+names the file; the DB snapshot or audit shows why.
 """
 
 from __future__ import annotations
@@ -217,14 +231,7 @@ def gpu(path: str | Path) -> dict[str, Any]:
 
     cols = [c for c in gal if c not in GPU_COORDINATES and c not in ("satellite_offsets", "paths")]
     # Row-indexed columns: everything but the flat ones is length n.
-    files: dict[str, str] = {}
-    col_rows: dict[str, list] = {c: [] for c in cols}
-    for i in range(n):
-        row = {c: resolve(c, i) for c in cols}
-        files[paths[i]] = _digest(_round(row))
-        for c in cols:
-            col_rows[c].append((paths[i], row[c]))
-    columns = {c: _digest(_round(sorted(rows, key=lambda r: r[0]))) for c, rows in col_rows.items()}
+    files = {paths[i]: _digest(_round({c: resolve(c, i) for c in cols})) for i in range(n)}
     sing = doc["singularity"]
     sing_rows = sorted(
         json.dumps(
@@ -240,10 +247,7 @@ def gpu(path: str | Path) -> dict[str, Any]:
     )
     return {
         "Meta": _round(meta),
-        "Global Summary": {k: _digest(_round(v)) for k, v in doc["global_summary"].items()},
         "Story": doc.get("story"),
-        "Galaxy Row Count": n,
-        "Galaxy Column Digests": columns,
         "Galaxy Files": files,
         "Singularity": sing_rows,
     }

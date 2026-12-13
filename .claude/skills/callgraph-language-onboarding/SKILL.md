@@ -40,7 +40,12 @@ not installed), and those links are `unconfirmed`, never `wrong`.
   function that produces the index. First, check that the indexer records `enclosing_range`
   and symbol kinds. Where a native reference exists, run the `compare` cross-check from
   `docs/graph_accuracy.md` ("Call resolution in Java, and SCIP"). scip-typescript covered
-  only 52% of tsc's edges, so TypeScript stays native.
+  only 52% of tsc's edges, so TypeScript stays native. Python stays on pyan3 too (#3641, "The SCIP
+  pilot" in the same doc): scip-python is a useful second opinion, but a call-only contract has no
+  decorator or reference edges to judge those families with.
+- **SCIP indexer traps:** before trusting callers, read the occurrences for a name defined twice, a
+  nested function and a local function (scip-python marks only the first `def`; scip-typescript gives
+  local functions no extent), and check a module named like a standard-library one.
 - **Overloading languages** (Java, C#, C++, Kotlin, Scala): add the language to
   `call_graph_resolution.OVERLOADED_LANGS`. The overload-blind precision and recall then say
   how much of `wrong` is only the choice of overload.

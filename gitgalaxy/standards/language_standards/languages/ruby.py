@@ -18,6 +18,60 @@ from .._shared_patterns import (
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
+    ruby_open_writers,
+)
+
+# #3641: the Ruby static loads. `require` and friends, bare or on `Kernel.` (any other receiver
+# is a different method), not a local being assigned.
+_RB_KEYWORD_GUARD = r"(?:(?<!\.)|(?<=\bKernel\.))\b"
+# `autoload :Const, <path>` (or `'Const'`): Module#autoload, so any receiver. The path is the SECOND argument.
+_RB_AUTOLOAD_NAME = r"(?::[A-Za-z_]\w{0,255}|['\"][A-Za-z_]\w{0,255}['\"])"
+_RB_LOAD_CALL = (
+    r"(?:\bautoload\b[ \t\n(]*" + _RB_AUTOLOAD_NAME + r"[ \t\n]*,[ \t\n]*"
+    r"|" + _RB_KEYWORD_GUARD + r"(?:require|require_relative|load|autoload(?![ \t(]{0,8}['\"]\w{1,256}['\"][ \t]*,))\b"
+    r"(?![ \t]*=(?![=~>]))[ \t\n(]*)"
+)
+# A path built from the loading file's own directory around ONE literal. Every prefix ends before that literal,
+# so one group holds it (`module_path_capture_group`: recorded as `./x` / `../x`). The lookaheads require the
+# rest of the expression: `+` would make the literal only part of the path.
+_RB_OWN_DIR = r"(?:__dir__|File\.dirname\([ \t]*__FILE__[ \t]*\))"
+_RB_PART = r"[^'\"\n#]{1,300}['\"]"
+_RB_DIR_PREFIX = (
+    r"(?:(?:::)?File\.expand_path[ \t]*\([ \t\n]*['\"](?="
+    + _RB_PART
+    + r"[ \t]*,[ \t\n]*"
+    + _RB_OWN_DIR
+    + r"[ \t\n]*\))"
+    # against `__FILE__` itself the first `../` only steps from the file to its directory
+    r"|(?:::)?File\.expand_path[ \t]*\([ \t\n]*['\"]\.\./(?=" + _RB_PART + r"[ \t]*,[ \t\n]*__FILE__[ \t\n]*\))"
+    r"|" + _RB_OWN_DIR + r"[ \t]*\+[ \t]*['\"]/(?=" + _RB_PART + r"(?![ \t]*(?:\+|<<)))"
+    r"|\"#\{[ \t]*" + _RB_OWN_DIR + r"[ \t]*\}/(?=" + _RB_PART + r"(?![ \t]*(?:\+|<<))))"
+)
+# #10123: a written path is read only when it IS the path. `#{`, `#$` or `#@` computes it at run time (a plain `#`
+# stays), and a `+` / `<<` / `%` after the closing quote makes the literal only a part of it.
+_RB_LITERAL_PATH = r"((?:[^'\"#]++|#(?![{$@]))++)"
+_RB_NOT_JOINED = r"(?![ \t]*+(?:\+|<<|%))"
+# #10123: `File.join` of the own directory and one or more literals, also inside a one-argument `File.expand_path`.
+# One group holds the whole literal list (`module_path_segments_group`: joined, `..` resolved). The lookahead
+# requires the list to be the rest of the join: a variable segment or `+` would make it only part of the path.
+_RB_SEGMENT = r"['\"][^'\"\n#]{1,300}['\"]"
+_RB_JOIN_PATH = (
+    r"(?:(?:::)?File\.expand_path(?:[ \t]*+\([ \t\n]*+|[ \t]++))?"
+    r"(?:::)?File\.join(?:[ \t]*+\([ \t\n]*+|[ \t]++)"
+    # against `__FILE__` itself a first `".."` segment only steps from the file to its directory
+    r"(?:__FILE__[ \t]*+,[ \t\n]*+['\"]\.\./?['\"]|" + _RB_OWN_DIR + r")[ \t]*+,[ \t\n]*+"
+    r"(" + _RB_SEGMENT + r"(?:[ \t]*+,[ \t\n]*+" + _RB_SEGMENT + r"){0,15})"
+    r"(?=[ \t\n]*+\)(?:[ \t]*+\))?+(?![ \t]*+(?:\+|<<))|[ \t]*+(?:$|;|#|\b(?:if|unless)\b))"
+)
+# #10123: the modules `include` / `extend` / `prepend` name, as a constant or a comma list of constants. The lookahead
+# refuses an expression that only starts with one (`include Foo.build`). `prepend` is also a String and Array method,
+# so it counts only as a statement of its own, bare or on a constant; `send(:include, M)` names its module second.
+_RB_CONSTANT = r"(?:::)?[A-Z][" + ID_CONTINUE + r"]{0,255}+(?:::[A-Z][" + ID_CONTINUE + r"]{0,255}+){0,15}+"
+_RB_MIXIN_CAPTURE = (
+    r"(?:(?:\b(?:include|extend)\b|(?:^|;)[ \t]*(?:" + _RB_CONSTANT + r"\.)?prepend\b)[ \t\n(]{1,64}+"
+    r"|\b(?:send|public_send|__send__)(?:[ \t]*+\([ \t]*+|[ \t]++):(?:include|extend|prepend)[ \t]*+,[ \t\n]{0,64}+)"
+    r"(" + _RB_CONSTANT + r"(?:[ \t]*+,\s{0,200}+" + _RB_CONSTANT + r"){0,31}+)"
+    r"(?![.\[:" + ID_CONTINUE + r"])"
 )
 
 DEFINITION: dict[str, Any] = {
@@ -74,9 +128,30 @@ DEFINITION: dict[str, Any] = {
     # require vs require_relative apart; a bare `require 'x'` only resolves this way when an
     # x.rb sits beside the requirer.
     "imports_resolve_from_importer_dir": True,
+    # #3641: group 1 of `_dependency_capture` is a path from the loading file's own directory
+    # (`File.join(__dir__, "x")`), recorded as `./x`. A `./` or `../` token is never a gem.
+    "module_path_capture_group": 1,
+    # #10123: group 5 is the literal list of a `File.join` from that directory (`"..", "lib", "x"`)
+    "module_path_segments_group": 5,
+    "local_import_prefixes": ("./", "../"),
+    # #10123: a captured constant (`include Util::Helpers`) names util/helpers.rb, when that file declares it.
+    "imports_name_modules_by_constant": True,
+    "calls_out_receiver_types": True,  # #10123: `g = Foo.new; g.hello`
+    # #10123: a `require` / `include` inside literal text is no import. Read from the raw source: the comment
+    # strip can cut a `#` inside a literal and leave it unclosed
+    "imports_skip_literal_text": "ruby",
+    "import_capture_raw": True,
     "rules": {
+        # #10123: these families are exempt from the default string mask; a `def` or `class` written in a heredoc,
+        # a string or a `%` literal declares nothing
+        "_scope_filters": {
+            "func_start": "outside_literals",
+            "class_start": "outside_literals",
+            "args": "outside_literals",
+        },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_RUBY,  # #3377: paren-less and `?`/`!` calls
+        "_calls_out_rewrite": ruby_open_writers,  # #10123: `a.x = v` calls `x=`
         "_calls_out_ignore": frozenset(
             {
                 "elsif",
@@ -90,11 +165,10 @@ DEFINITION: dict[str, Any] = {
             }
         ),
         # 1. branch (Control Flow / Branching)
-        # Decisions and logical jumps. EXCLUDES raise/throw (bailout_hits).
-        "branch": re.compile(
-            r"\b(if|unless|elsif|else|case|when|in|for|while|until)\b|&&|\|\||(?<![" + ID_CONTINUE + r"])\?"
-        ),
-        # 2. args (Parameters / Coupling)
+        # Decisions and logical jumps. EXCLUDES raise/throw (Error Exits).
+        "branch": re.compile(r"\b(if|unless|elsif|else|case|when|in|for|while|until)\b|(?<![" + ID_CONTINUE + r"])\?"),
+        "short_circuit": re.compile(r"&&|\|\|"),
+        # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks of methods, lambdas, and blocks. Bounded to prevent ReDoS.
         # #1209: parameter-list span wrapped in its own capture group in
         # all four branches (was only reachable via group(0), the whole
@@ -116,8 +190,8 @@ DEFINITION: dict[str, Any] = {
             r"->\s*(\((?:(?:(?:[^()\'\"]|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")|\((?:(?:[^()\'\"]|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")|\((?:[^()\'\"]|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")*\))*\))*)\))",
             re.M,
         ),
-        # 3. linear (Sequential Boundaries)
-        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (freeze_hits).
+        # 3. structural_boundaries (Structural Keywords)
+        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const (Immutability).
         "structural_boundaries": re.compile(
             r"\b(class|module|def|yield|return|super|alias|undef|require|require_relative|include|extend|prepend|attr_reader|attr_writer|attr_accessor|Data\.define|begin|retry)\b"
         ),
@@ -137,7 +211,7 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]*(?:::[^\W\d]["
             + ID_CONTINUE
-            + r']*)*\.|self\.)[ \t\n]*)?|define_method[ \t\n]*\(?[ \t\n]*[:\'"]?)([^\W\d]['
+            + r']*)*\.|self\.)[ \t\n]*)?|define(?:_singleton)?_method[ \t\n]*\(?[ \t\n]*[:\'"]?)([^\W\d]['
             + ID_CONTINUE
             + r']*[=!?]?|\[\]=?|<<|>>|<=>|===?|!=|=~|!~|<=?|>=?|[+\-*/%&|^~`!])(?=[ \t\n]*[)(]|[\'"]?[ \t\n]*(?:\{|do)|[ \t\n]|$)',
             re.M,
@@ -160,11 +234,11 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety (Defensive Programming / Validation)
+        # 6. safety (Defensive Checks: assert/try/guards, validation)
         "safety": re.compile(
             r"\&\.|\b(rescue|ensure|fetch|frozen_string_literal|freeze|catch|throw|safe_load|T\.must|T\.let|T\.cast|T\.bind)\b"
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_bypasses (Unsafe Constructs: eval/send dynamic dispatch and Sorbet escape hatches)
         # Dynamic logic bypasses and Sorbet escape hatches.
         "safety_bypasses": re.compile(
             r"\b(eval|class_eval|instance_eval|module_eval|send|__send__|public_send|binding|instance_variable_set|unsafe_load|T\.unsafe|T\.untyped)\b"
@@ -177,10 +251,20 @@ DEFINITION: dict[str, Any] = {
             r"\b(abort|exit|system|exec|spawn|fork|Process\.kill)\b|(?<!\$)`[^`\n]+`|IO\.popen|%x[\[({]"
         ),
         # 9. io (I/O & Network Boundaries)
+        # #9331 (family validity, cause: the rule counts another construct): the bare words `find|where|create|update|destroy`
+        # (any Enumerable#find, Hash#update, model `create`) and the bare class names `File` / `Dir` (File::SEPARATOR,
+        # File.join / basename / expand_path path-string work, File.exist? metadata) are not data movement. Count the operative
+        # calls: File/Dir/IO/FileUtils/Tempfile data calls, socket and HTTP classes, `URI.open`, a Kernel `open` / `gets`
+        # call, and `.read` / `.write` / `.open` / `.mkpath` / `.rmtree` on any receiver (Pathname, IO, File).
         "io": re.compile(
-            r"\b(File|Dir|IO|Net::HTTP|URI\.open|Socket|TCPSocket|FileUtils|ActiveRecord::Base|find|where|create|update|destroy)\b"
+            r"\bFile\.(?:read|write|open|binread|binwrite|readlines|foreach|delete|unlink|rename|new|copy_stream|symlink|chmod|truncate)\b"
+            r"|\bDir\.(?:glob|entries|children|each_child|mkdir|rmdir|foreach|\[)"
+            r"|\b(?:IO|FileUtils|Tempfile)\.[a-z_]"
+            r"|\bNet::HTTP\b|\bURI\.open\b|\b(?:TCP|UDP|UNIX)?Socket\b|\bTCPServer\b"
+            r"|\.(?:read|write|readlines|binread|binwrite|open|mkpath|rmtree|readpartial)\b"
+            r"|(?<![\w.:@$])(?<!def )(?:open|gets|readlines|readline)\b(?=\(|[ \t]+[\w\"'])"
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Implicit public defaults (undercased defs) + explicit module functions.
         # BUG FIX #2730 (api contract): a top-level `def` in Ruby becomes a
         # PRIVATE method on Object, so the declaration alone publishes
@@ -208,7 +292,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 11. flux (State Mutation)
-        # Mutation of state. EXCLUDES const (freeze_hits).
+        # Mutation of state. EXCLUDES const (Immutability).
         # BUG FIX: the 6 bang-method alternatives (`merge!`, `update!`,
         # `gsub!`, `map!`, `select!`, `reject!`) all end on `!`
         # (non-word), so the shared trailing \b could never fire --
@@ -224,7 +308,7 @@ DEFINITION: dict[str, Any] = {
             # now counts too. Anchored like lua/js (statement start + lvalue with
             # `.attr`/`[idx]` tails) with `[ \t]+=` requiring a space before `=`; the
             # lvalue is lowercase-initial so a `CONST = 1` constant assignment stays
-            # excluded (that is freeze_hits, not flux), and `(?![=~>])` drops `==`,
+            # excluded (that is Immutability, not flux), and `(?![=~>])` drops `==`,
             # `=~` and the `=>` hash rocket. Needs re.M for the `^` anchor.
             r"(?:^|;)[ \t]*[a-z_]["
             + ID_CONTINUE
@@ -251,9 +335,12 @@ DEFINITION: dict[str, Any] = {
             )
         ),
         # 13. doc (Structured Documentation)
-        # Captures YARD tags, Sorbet signatures, RDoc blocks/modifiers, and standard documentation headers.
+        # Captures YARD tags, RDoc blocks/modifiers, and standard documentation headers.
+        # #9331 (family validity, cause: the rule counts another construct): a Sorbet `sig { ... }` is code, not the comment
+        # surface the doc contract reads, and nearly every method in a typed codebase has one: it no longer counts. `:nodoc:` asks
+        # RDoc to leave the item OUT of the documentation, so it is the opposite of documented and no longer counts either.
         "doc": re.compile(
-            r"^[ \t]*#\s*@(?:param|return|api|yield|raise|see|abstract|deprecated|note|example)|^[ \t]*sig[ \t]*\{|^=begin\s+(?:rdoc|pod)\b|^[ \t]*#\s*(?::nodoc:|:yields:|:args:|:return:)|^[ \t]*#\s*(?:Description|Usage|Example|Summary):\s+",
+            r"^[ \t]*#\s*@(?:param|return|api|yield|raise|see|abstract|deprecated|note|example)|^=begin\s+(?:rdoc|pod)\b|^[ \t]*#\s*(?::yields:|:args:|:return:)|^[ \t]*#\s*(?:Description|Usage|Example|Summary):\s+",
             re.M | re.I,
         ),
         # 14. test (Testing & Assertions)
@@ -308,7 +395,9 @@ DEFINITION: dict[str, Any] = {
         "generics": re.compile(r"\b(?:T::|::T::)?(?:Array|Hash|Set|Enumerable|Class)\[[^\]]*\]"),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
-            r"\.(?:map|collect|select|reject|reduce|inject|filter_map|flat_map|each_with_object|partition|group_by)\b(?:[ \t]*\{|\s*do)"
+            r"\.(?:map|collect|select|reject|reduce|inject|filter_map|flat_map|each_with_object|partition|group_by)\b"
+            # an argument list may sit between the method and its block: `.inject(0) {`, `.each_with_object([]) {` (#9442)
+            r"(?:[ \t]*\((?:[^()\n]|\([^()\n]*\))*\))?(?:[ \t]*\{|\s*do)"
         ),
         # 22. scientific (Numerical / Compute Libraries)
         "scientific": re.compile(r"\b(Math|Complex|Rational|Matrix|Vector|Numo::NArray|BigDecimal)\b"),
@@ -321,15 +410,21 @@ DEFINITION: dict[str, Any] = {
             r"|respond_to_missing\?"
         ),
         # 24. import (Dependency Inclusions)
-        "import": re.compile(r"\b(?:require|require_relative|load|autoload)\b[^'\"]*['\"]", re.M),
+        "import": re.compile(
+            # `load` as a command only: not a receiver call (`YAML.load`) nor an assignment (`load = 1`) (#9438)
+            r"(?:\bautoload\b|"
+            + _RB_KEYWORD_GUARD
+            + r"(?:require|require_relative|load)\b)(?![ \t]*=(?![=~>]))[^'\"]*['\"]",
+            re.M,
+        ),
         "_dependency_capture": re.compile(
             # =====================================================================
             # [ FUTURE LLM CONTEXT: THE DYNAMIC EXECUTION SHIFT (RUBY) ]
-            # PURPOSE: Extracts external dependencies for the Network Graph and Supply Chain Firewall.
+            # PURPOSE: Extracts external dependencies for the Network Graph and Import Policy Gate.
             #
             # HISTORICAL BUG: Originally, this regex was anchored to the start of the
             # line `^[ \t]*`. While this perfectly prevented hallucinations on commented-out
-            # imports, it completely blinded the firewall to Ruby's highly dynamic execution
+            # imports, it completely blinded the import policy gate to Ruby's highly dynamic execution
             # patterns. Ruby developers frequently lazy-load dependencies inside methods
             # (e.g., `def parse; require 'json'; end`) or behind conditionals. The anchored
             # regex missed these entirely, allowing Trojans to slip through.
@@ -339,16 +434,23 @@ DEFINITION: dict[str, Any] = {
             #
             # [ THE OPTIONAL PARENTHESIS & AUTOLOAD SHIELD ]
             # Ruby methods do not require parentheses (e.g., `require 'json'` vs `require('json')`).
-            # Additionally, `autoload` takes a symbol before the path (e.g., `autoload :MyMod, 'path'`).
-            # By injecting `[^'\"]*` between the keyword and the string delimiter, the engine
-            # safely bridges across optional parentheses, whitespace, and `autoload` symbol arguments
-            # to securely capture the target string.
+            # `autoload` takes a constant name before the path (`autoload :MyMod, 'path'`); only the path
+            # is captured. Group 1: a path from the file's own directory. Group 2 / 3: a written literal. Group 4: mixins.
+            # Group 5: the literal segments of a `File.join` from the file's own directory.
             # =====================================================================
-            r"\b(?:require|require_relative|load|autoload)\b[ \t\n(]*(?:['\"]([^'\"]+)['\"]|%[qQwW]\W([^ \t\n\W]+)\W)|\b(?:include|extend)\b[ \t\n(]+([^\W\d]["
-            + ID_CONTINUE
-            + r"]*(?:::[^\W\d]["
-            + ID_CONTINUE
-            + r"]*)*)",
+            _RB_LOAD_CALL
+            + _RB_DIR_PREFIX
+            + r"([^'\"\n#]{1,300})['\"]|"
+            + _RB_LOAD_CALL
+            + r"(?:['\"]"
+            + _RB_LITERAL_PATH
+            + r"['\"]|%[qQwW]\W([^ \t\n\W]+)\W)"
+            + _RB_NOT_JOINED
+            + r"|"
+            + _RB_MIXIN_CAPTURE
+            + r"|"
+            + _RB_LOAD_CALL
+            + _RB_JOIN_PATH,
             re.M,
         ),
         # 25. ownership (Authorship Metadata)
@@ -393,14 +495,22 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
         "telemetry": re.compile(
-            r"\b(?:Rails\.logger|Logger\.new|SemanticLogger|["
+            r"\b(?:Rails\.logger|Logger\.new|SemanticLogger|(?:["
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*logger)\.(?:debug|info|warn|error|fatal|unknown)\b"
+            + r"]*)?logger)\.(?:debug|info|warn|error|fatal|unknown)\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
-        "debug_prints": re.compile(r"\b(puts|print|p|pp|warn)\b"),
+        # #9331 (family validity, cause: the rule counts another construct): bare `\bp\b` / `\bprint\b` / `\bwarn\b` matched a block
+        # parameter (`{ |p| ... }`), `p.name`, `logger.warn` (a framework call: telemetry's), a `def puts` override and a word in a
+        # string. Count the Kernel call form only: no receiver, not a `def`, and called with `(` or an argument. The console
+        # objects `$stdout` / `$stderr` / `STDOUT` / `STDERR` are the console themselves; any other receiver is a writer.
+        "debug_prints": re.compile(
+            r"(?<![\w.:@$|&])(?<!def )(?:puts|print|printf|putc|pp|p|warn)\b"
+            r"(?=\(|[ \t]+(?![=.,;)\]}|&?+*/<>%-]|:[ \t]|(?:if|unless|and|or|then|do|end|rescue|while|until)\b)\S)"
+            r"|\$std(?:out|err)\.(?:puts|print|printf|write)\b|\bSTD(?:OUT|ERR)\.(?:puts|print|printf|write)\b"
+        ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(r"\b(Integer|Float|String|Array|Hash|Complex|Rational)\b\s*\("),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
@@ -410,10 +520,25 @@ DEFINITION: dict[str, Any] = {
         # its own bare `exit` alternative), there's no bare `exit` here
         # to save it. Never matched.
         "panics_and_aborts": re.compile(r"\b(?:raise|fail|abort)\b|\bexit!"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
-        "thread_sleeps": re.compile(r"\bsleep\b\s*[0-9.]+"),
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
+        # #9331 (family validity, cause: a missing form): Kernel#sleep is the pause whatever its argument, so `sleep(timeout)`,
+        # `sleep delay` and `Kernel.sleep 1` count, not only a numeric literal. A `def sleep`, `sleep = x`, a `:sleep` symbol,
+        # a `sleep:` key, `obj.sleep` and `sleep_time` are not the call.
+        "thread_sleeps": re.compile(
+            r"\bKernel\.sleep\b"
+            r"|(?<![\w.@$:])(?<!def[ \t])sleep(?:\(|[ \t]+(?![=:]|do\b)[\w\"'(@$:.\[-])"
+        ),
         # 43. bitwise_ops (Bitwise Operations)
-        "bitwise_ops": re.compile(r"\^|(?<![=!])~"),
+        # #9331 (family validity, cause: the rule counts another construct): a bare `\^` matched the anchor of a regex literal
+        # (`/^foo/`, `[^a]`), and `~` the squiggly heredoc `<<~EOS`. Count an operator between operands: `^`, `&`, `|` with an
+        # operand before and a space after (so a block parameter `|x|`, `&block`, `&.`, `&&`, `||` are out), `<<` / `>>` shifts
+        # with a number operand or a `>>`, the op-assignments `^= &= |= <<= >>=`, and the unary complement `~x`.
+        "bitwise_ops": re.compile(
+            r"(?<=[\w)\]])[ \t]+[\^&|](?![&|=.:\w(\[@$])[ \t]+(?=[\w(\[@$:!-])"
+            r"|(?<![|&])[\^&|<>]{1,2}=(?!=)(?<=[ \t][\^&|]=)|(?<=[ \t])(?:<<|>>)=(?=[ \t])"
+            r"|\b\d[\w]*[ \t]*(?:<<|>>)(?![<>=~-])|(?<=[\w)\]])[ \t]+(?:<<|>>)[ \t]+\d|(?<=[\w)\]])[ \t]+>>[ \t]+(?=[\w(@$:])"
+            r"|(?<![\w=!<~\"'/\\:.-])~(?=[\w(@$])"
+        ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
             r"\b(mutex|lock|synchronized|Semaphore|Monitor|Atomic["
@@ -425,15 +550,15 @@ DEFINITION: dict[str, Any] = {
             + r"])",
             re.I,
         ),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(freeze|frozen_string_literal|immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(close|GC\.start|dispose|shutdown|cleanup)\b\s*\("),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Visibility modifiers in Ruby.
         "encapsulation": re.compile(r"\b(private|protected)\b"),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\.subscribe\(|\.on\(|addEventListener"),
+        "listeners": re.compile(r"\.subscribe\(|\.on\(|\baddEventListener\b"),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(skip|xit|xdescribe|mock|stub|double)\b"),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Ruby Specifics) ---
@@ -443,15 +568,27 @@ DEFINITION: dict[str, Any] = {
         # identifiers and definitions out.
         "auth_middleware": re.compile(
             r"\bbefore_action[ \t]+:authenticate_[" + ID_CONTINUE + r"]+!?"
-            r"|\bauthenticate_[" + ID_CONTINUE + r"]+!"
+            r"|(?<!def )(?<!def\t)(?<!self\.)\bauthenticate_[" + ID_CONTINUE + r"]+!"
             r"|\buser_signed_in\?"
             r"|\bcan\?[ \t]*\(?[ \t]*:"
             r"|\bauthorize[ \t]+[@:][" + ID_CONTINUE + r"]"
             r"|\.valid_password\?\("
         ),
         "serialization_parsing": re.compile(r"\b(JSON\.parse|YAML\.load|Marshal\.load|Nokogiri::(?:XML|HTML))\b"),
-        "regex_execution": re.compile(r"\b(Regexp\.new)\b|\.(match|scan|gsub|sub)\b|=~"),
-        "time_date_logic": re.compile(r"\b(Time\.now|Date\.today|DateTime\.now|sleep)\b"),
+        # #9331: add the regex LITERAL (`/re/` after `(`, `[`, `,`, `=`, `~` or `when`/`if`/`unless`/`return`, where a `/` can only open a
+        # literal, never divide; `%r{}`), `!~`, and the `Regexp.compile` / `Regexp.union` constructors the contract names.
+        "regex_execution": re.compile(
+            r"\bRegexp\.(?:new|compile|union)\b|\.(?:match|scan|gsub|sub)\b|[=!]~"
+            r"|(?:[(\[,=~]|\b(?:when|if|unless|return))[ \t]*/(?![ \t=*/])[^/\n]+/[imxounse]*"
+            r"|%r(?=[{(\[<|!/])"
+        ),
+        # #9331: `sleep` is not a clock value (time_date_logic contract; thread_sleeps owns it). Count a call on the stdlib calendar
+        # classes (Time.now / at / parse / mktime, Date.today / parse, DateTime.*), the monotonic clock, Benchmark, and the
+        # formatting calls strftime / iso8601 / httpdate / rfc2822 / xmlschema.
+        "time_date_logic": re.compile(
+            r"\b(?:Time|Date|DateTime)\.[a-z_]|\bProcess\.clock_gettime\b|\bBenchmark\.[a-z_]"
+            r"|\.(?:strftime|iso8601|httpdate|rfc2822|xmlschema)\b"
+        ),
         # BUG FIX: `system\s*\(` ends on `(` and `%x\{` both starts and
         # ends on non-word characters (`%` / `{`) -- the shared \b
         # boundaries could never fire for either. Neither ever matched.

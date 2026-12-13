@@ -1,0 +1,51 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "cbsa-bankdata",
+ "survivors": [
+  {
+   "id": "5c00b6ebda",
+   "op": "DEL",
+   "line": 456,
+   "before": "f154_SURNAMES_PTR = 0L;",
+   "after": "/* f154_SURNAMES_PTR = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f154_SURNAMES_PTR follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "4e5be6de53",
+   "op": "DEL",
+   "line": 458,
+   "before": "f165_ACCOUNT_TYPES_PTR = 0L;",
+   "after": "/* f165_ACCOUNT_TYPES_PTR = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f165_ACCOUNT_TYPES_PTR follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "95fc26b2fd",
+   "op": "DEL",
+   "line": 459,
+   "before": "f168_ACCOUNT_INT_RATES_COUNT = 0L;",
+   "after": "/* f168_ACCOUNT_INT_RATES_COUNT = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f168_ACCOUNT_INT_RATES_COUNT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  }
+ ]
+}

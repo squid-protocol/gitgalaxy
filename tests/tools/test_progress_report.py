@@ -208,7 +208,12 @@ def test_a_recorded_first_run_is_complete_and_consistent():
     plan = json.loads(pr.ESTATE_LEVELS.read_text())
     pinned = json.loads(pr.ESTATE_CRUCIBLE.read_text())["horrors"]
     recorded = [lv for lv in plan["levels"] if lv["first_run"]]
-    assert any(lv["name"] == "Batch Badlands" for lv in recorded)
+    assert {
+        "Batch Badlands",
+        "Alternate Index Archipelago",
+        "Warlords of the Message Seas",
+        "The Hierarchy Keep",
+    } <= {lv["name"] for lv in recorded}
     for lv in recorded:
         fr = lv["first_run"]
         assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", fr["date"]), lv["name"]
@@ -219,7 +224,19 @@ def test_a_recorded_first_run_is_complete_and_consistent():
         assert set(scan["fail"]) <= set(pinned), lv["name"]
         tr = fr["translate"]
         assert tr["whole"] + tr["holes"] + tr["refused"] == tr["programs"], lv["name"]
+    for lv in plan["levels"]:
+        now = lv.get("latest_translate")
+        if now:  # development data beside the first-time number (rule 5): it adds up, and it never replaces first_run
+            assert lv["first_run"], lv["name"]
+            assert now["whole"] + now["holes"] + now["refused"] == now["programs"], lv["name"]
+            assert 0 <= now["translated"] <= now["statements"], lv["name"]
+            assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", now["date"]), lv["name"]
+            assert now["date"] >= lv["first_run"]["date"], lv["name"]
+            assert re.fullmatch(r"[0-9a-f]{7,40}", now["engine"]) and re.fullmatch(r"v\d+\.\d+\.\d+", now["key"])
     out = pr.estate_levels(plan, {"horrors": pinned})
+    assert {lv["name"]: lv.get("latest_translate") for lv in out} == {
+        lv["name"]: lv.get("latest_translate") for lv in plan["levels"]
+    }
     assert {lv["name"]: lv["first_run"]["date"] for lv in out if lv["first_run"]} == {
         lv["name"]: lv["first_run"]["date"] for lv in recorded
     }
@@ -389,7 +406,7 @@ def test_the_cics_to_java_readmes_carry_no_hand_written_status_number():
     for rel in READMES:
         text = (REPO / rel).read_text(encoding="utf-8")
         if rel == "README.md":
-            text = _section(text, "## Automated CICS to Java", "\n## ")
+            text = _section(text, "## CICS to Java, built on the scanner", "\n## ")
             # the CICS tile of the hero table (the other tiles are the scanner's numbers, not this status)
             tiles = re.findall(r"<td[^>]*>.*?</td>", (REPO / rel).read_text(encoding="utf-8"), flags=re.S)
             text += "\n".join(t for t in tiles if "CICS" in t)
@@ -461,3 +478,70 @@ def test_a_swept_readme_carries_no_hand_written_status_number(rel):
     text = _prose_only((REPO / rel).read_text(encoding="utf-8"))
     hits = [f"{m.group(0)!r} in {line.strip()[:90]!r}" for line in text.splitlines() for m in COUNT.finditer(line)]
     assert not hits, f"{rel}: hand-written numbers (read them off the generated page, #5282):\n" + "\n".join(hits)
+
+
+# ---- #8888: the S ladder (system testing), a second axis beside L0-L5 ------------------------------------------------
+def test_job_cases_name_their_corpus_and_jcl_job():
+    jobs = pr.job_cases()
+    assert "TRANREPT" in jobs.get("aws-mainframe-modernization-carddemo", [])
+    assert all(names == sorted(set(names)) for names in jobs.values())
+
+
+def test_the_s_ladder_counts_jobs_at_s0_s1_and_s2_without_double_counting():
+    sy = pr.system_ladder(10, ["TRANREPT"])
+    assert sy["levels"] == {"S0": 10, "S1": None, "S2": 0, "S3": None, "S4": None}  # a written job case moves nothing
+    assert sy["measured"] == ["S0", "S2"] and sy["job_cases"] == ["TRANREPT"]
+    assert pr.system_ladder(10, [], proven=["A", "B", "A"])["levels"]["S2"] == 2
+    assert pr.system_ladder(1, [], proven=["A", "B"])["levels"] == {
+        "S0": 0,
+        "S1": None,
+        "S2": 1,
+        "S3": None,
+        "S4": None,
+    }
+    # S1 + S2, cumulative (owner 2026-12-07, #10208): B's case passes but B is not wired, so B stays at S0 and is
+    # listed; A is wired and proven (S2), C and D wired only (S1); counts sum to total jobs
+    sy_both = pr.system_ladder(10, ["A", "B"], proven=["A", "B"], wired=["A", "C", "D"])
+    assert sy_both["measured"] == ["S0", "S1", "S2"]
+    assert sy_both["levels"] == {"S0": 7, "S1": 2, "S2": 1, "S3": None, "S4": None}
+    assert sy_both["wired_jobs"] == ["A", "C", "D"]
+    assert sy_both["chain_proven"] == ["A", "B"]
+    assert sy_both["s2_without_s1"] == ["B"]
+    assert sy_both["denominator"] == "all jobs" and sy_both["of"] == 10
+
+
+def test_the_s_ladder_counts_operating_jobs_only_by_file_and_position():  # #10208
+    # two jobs named DUP in different files: one operating and wired, one build; a name alone would count both
+    classes = {
+        "counts": {"operating": 3, "build": 2, "unclassified": 1},
+        "operating_keys": {"a.jcl#0": "DUP", "b.jcl#0": "PROVEN", "c.jcl#0": "AHEAD"},
+    }
+    wired_keys = ["a.jcl#0", "b.jcl#0", "z.jcl#0"]  # z.jcl#0 is wired but a build job: not on the S bar
+    sy = pr.system_ladder(6, [], proven=["PROVEN", "AHEAD"], wired=["DUP", "PROVEN", "Z"], classes=classes,
+                          wired_keys=wired_keys)  # fmt: skip
+    assert sy["denominator"] == "operating" and sy["of"] == 3 and sy["jobs"] == 6
+    assert sy["levels"] == {"S0": 1, "S1": 1, "S2": 1, "S3": None, "S4": None}  # sums to the operating jobs
+    assert sy["s2_without_s1"] == ["AHEAD"]  # its case passes, it is not wired: counted at S0, listed
+    assert sy["classes"] == {"operating": 3, "build": 2, "unclassified": 1}
+    lines = "\n".join(pr._system_ladder_lines({"est": {"system": sy}}, "src"))
+    assert "| `est` | 6 | 2 | 1 | 3 | 1 | 1 |" in lines and "`est` AHEAD" in lines
+    assert "operating jobs only" in lines and "cumulative" in lines
+
+
+def test_the_recorded_s_fixtures_share_their_job_keys():  # #10208: job_class and s1_wired key jobs the same way
+    import job_class
+    import s1_wired
+
+    classes, s1 = job_class.load(), s1_wired.load()
+    for estate, row in s1.items():
+        census = len(row.get("census_jobs") or [])
+        keys = set(row.get("wired_keys") or [])
+        assert len(keys) == row["counts"]["wired_both"], estate
+        op = set((classes.get(estate) or {}).get("operating_keys") or {})
+        assert len(op) == (classes.get(estate) or {}).get("counts", {}).get("operating", 0), estate
+        assert census >= 0  # names may repeat; the keys above are what the ladder counts
+
+
+def test_without_a_recorded_size_the_jobs_are_not_measured_never_zero():
+    sy = pr.system_ladder(None, ["TRANREPT"])
+    assert sy["jobs"] is None and set(sy["levels"].values()) == {None}

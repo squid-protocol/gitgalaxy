@@ -38,7 +38,7 @@ Program-ID lookups must go through `_program_index` / `_nearest_program` / `_pro
 |---|---|
 | `tests/cobol_mainframe/answer_key/README.md` | what the key records, how it was verified, current scores per field |
 | `docs/refraction_engine_differential.md` | the four delta causes, D1–D4, and which issue owns each gap |
-| `tests/cobol_mainframe/readme.md` "Real corpora, answer keys, and differential gates" | the corpus, snapshot and ReDoS tooling |
+| `tests/cobol_mainframe/README.md` "Real corpora, answer keys, and differential gates" | the corpus, snapshot and ReDoS tooling |
 | `gitgalaxy/tools/cobol_to_cobol/galaxy_ir.py` `SCOPE` | exactly what the DB does and does not carry |
 
 ## The loop

@@ -36,7 +36,7 @@ _JS_SIMPLE_CASES = [
     # (signature, positive snippet, text expected to NOT match / None to skip)
     ("branch", "if (x) { y(); }", "throw new Error('x');"),
     ("safety", "try { f(); } catch (e) { g(); }", "f();"),
-    ("safety_bypasses", "if (x == y) {}", "if (x === y) {}"),
+    ("safety_bypasses", "const u = void 0;", "if (x == y) {}"),  # owner ruling 2026-12-02 (Q19): `==` is no bypass
     ("high_risk_execution", "eval(userInput);", "console.log('safe');"),
     ("io", "fetch('/api/data');", "let fetched = true;"),
     ("api", "export default Foo;", "let exported = true;"),
@@ -50,13 +50,17 @@ _JS_SIMPLE_CASES = [
     ("generics", "/** @template T */", "/* template T */"),
     ("comprehensions", "arr.map(x => x * 2);", "arr.length;"),
     ("scientific", "const cv = require('opencv');", "const cv = 1;"),
-    ("reflection_metaprogramming", "Object.assign(target, source);", "let obj = assign(t, s);"),
+    (
+        "reflection_metaprogramming",
+        "Object.defineProperty(target, k, d);",
+        "Object.assign(target, source);",
+    ),  # Q13: assign is a copy
     ("ownership", "// @author Jane Doe", "// authorized by Jane Doe"),
     ("planned_debt", "// TODO: refactor this", "// TODONE"),
     ("fragile_debt", "// HACK: temporary workaround", "// HACKATHON"),
     ("spec_exposure", "// [SPEC-123] implements the contract", "// spec sheet"),
     ("ssr_boundaries", "export async function getServerSideProps() {}", "function foo() {}"),
-    ("events", "emitter.on('data', handler);", "onData(handler);"),
+    ("events", "emitter.emit('data', x);", "emitter.on('data', handler);"),  # Q18: `on` is listeners' alone
     ("dependency_injection", "@Injectable()", "let inject = true;"),
     ("memory_alloc", "const buf = new ArrayBuffer(8);", "const e = new Error('x');"),  # 2898: unmanaged only
     ("telemetry", "logger.info('started');", "let logger = info;"),
@@ -75,7 +79,7 @@ _JS_SIMPLE_CASES = [
     ("time_date_logic", "Date.now();", "let now = true;"),
     ("ipc_rpc_bridges", "worker.postMessage(data);", "let posted = true;"),
     ("bitwise_ops", "const mask = flags << 2;", "const power = base ** exponent;"),
-    ("closures", "const add = (x) => { return x + 1; };", "const add = (x) => x + 1;"),
+    ("closures", "const add = (x) => { return x + 1; };", "const ok = a >= b ? a : b;"),
     ("cryptography", "import bcrypt from 'bcrypt';", "const hash = require('hash.js');"),
     (
         "dl_frameworks",
@@ -222,6 +226,47 @@ def test_javascript_bitwise_ops_and_closures_do_not_collide():
     assert not closures.search("x = a << 2;"), "closures false-positived on a bitwise shift"
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        "const m = a & b;",
+        "const m = flags&mask;",
+        "const o = a | b;",
+        "const n = x|0;",
+        "result |= bit << i;",
+        "mask &= ~Flag;",
+        "x ^= y;",
+        "const h = (a ^ b) >>> 0;",
+        "n >>= 1;",
+        "flags = (flags & ~Placement) | Hydrating;",
+    ],
+)
+def test_javascript_bitwise_ops_counts_operators_in_operator_position_9342(line):
+    """The contract: a shift, and, or, xor or complement between value operands, compound assignments included."""
+    assert JS_RULES["bitwise_ops"].search(line)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "if (a && b) {}",
+        "const v = a || b;",
+        "x = a ? b : c;",
+        "const f = (x) => x + 1;",
+        "const r = /^fbjs\\//.test(s);",
+        "const r = /[^a-z]+$/;",
+        "const r = /^((?!chrome|android).)*safari/i;",
+        "const r = /[<<]/v;",
+        "const r = /\\.jpe?g($|\\?)/i;",
+        "const r = /(foo|bar)/;",
+        "const r = /[\\w&&[^a-z_]]/v;",
+    ],
+)
+def test_javascript_bitwise_ops_skips_logical_operators_and_regex_literals_9342(line):
+    """`&&`, `||`, a regex anchor, negated class, `[<<]` and an `a|b` alternation are not bitwise operators."""
+    assert not JS_RULES["bitwise_ops"].search(line)
+
+
 def test_javascript_standard_block_redos_immunity_for_deeply_nested_jsdoc_generics():
     """
     C#'s func_start ReDoS'd on deeply nested generic return types (already
@@ -312,3 +357,24 @@ def test_javascript_doc_bare_tag_outside_block_still_counts_regression():
 def test_javascript_doc_block_redos_immune_regression():
     """#2672 ReDoS probe: an unterminated `/**` must fail closed quickly, not hang."""
     assert_redos_immune(JS_RULES["doc"], "/**" + "x" * 200000, timeout_sec=3.0)
+
+
+def test_regex_execution_covers_regex_methods_and_literals_8868():
+    """#8868: the JavaScript rule matches the TypeScript one (methods and operand-position literals)."""
+    rule = JS_RULES["regex_execution"]
+    for line in (
+        "const ok = /^a+$/.test(s);",
+        "const m = re.exec(s);",
+        "for (const x of s.matchAll(/a/g)) {}",
+        "const re = /ab[/]c\\/d/gi;",
+        "f(/x+/g, y);",
+    ):
+        assert rule.search(line), line
+    for line in (
+        "const q = a / b / c;",
+        "// see /not/a/regex here",
+        "const u = 'http://x/y/z';",
+        "child_process.exec('ls');",
+        "test('x', () => {});",
+    ):
+        assert not rule.search(line), line

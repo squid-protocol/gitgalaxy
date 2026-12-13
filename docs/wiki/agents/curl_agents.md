@@ -23,7 +23,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `src/tool_setup.h` (Foundational Load-Bearer - 80 inbound connections)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH SCRIPTING CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH SCRIPTING CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** Operations inside `src/tool_cb_hdr.c`, `src/config2setopts.c`, and `src/tool_operate.c` rely heavily on raw memory manipulation and pointer arithmetic (10% Exposure). Any `malloc`, buffer parsing, or struct casting here must be rigorously scrutinized for out-of-bounds access or memory leaks, especially when parsing arbitrary server responses.

@@ -30,6 +30,46 @@
    "reason": "GOTO is OR-ed into a paragraph's return only by a GO TO; GETSCODE has none (p0 returns 1, p1 always throws Goback), so no GOTO bit is ever set or tested differently"
   },
   {
+   "id": "e028c4ca91",
+   "op": "LIT",
+   "line": 40,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "Line 40 is the COBOLRT_VERSION string emitted by program.py as metadata; nothing in the service, the runtime or the harness reads it (grep of gitgalaxy/tools/cobol_to_java and tests/tools finds only the emitter). Attacked with raw and link-area non-ASCII entries and a typed non-ASCII SORTCODE: all equal.",
+   "tried": [
+    "dto-sortcode-nonascii",
+    "raw-high-bytes-6",
+    "raw-link-high-bytes-6"
+   ]
+  },
+  {
+   "id": "643f8e6eeb",
+   "op": "LIT",
+   "line": 42,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.OPT, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.OPT, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "Line 42 is the CobolProfile constant of the generated service (code page name IBM037; the line gained a ZonedataMode argument since the earlier verdict d0cca0a9ab, same mutation, new id). The port settles it: PROFILE is declared and never read, no harness or runtime file reads it by name, and the record charset comes from CobolRecords.charset(). The earlier attack on this line (non-ASCII typed SORTCODE, raw and link-area entries of high bytes, all equal) carries over because the text it exercised is unchanged.",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "d0cca0a9ab",
+   "op": "LIT",
+   "line": 42,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.OPT, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\");",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.OPT, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\");",
+   "verdict": "equivalent",
+   "reason": "Line 42 is the CobolProfile constant of the generated service (code page name IBM037). The service text reads PROFILE nowhere and no harness or runtime file reads it by name; the record charset comes from CobolRecords.charset(). Attacked with raw and link-area entries of non-ASCII bytes (C1C2C3F1F2F3, no 0x85) and a typed non-ASCII SORTCODE: all equal.",
+   "tried": [
+    "dto-sortcode-nonascii",
+    "raw-high-bytes-6",
+    "raw-link-high-bytes-6"
+   ]
+  },
+  {
    "id": "594534e221",
    "op": "LIT",
    "line": 44,
@@ -99,7 +139,7 @@
    "before": "\"AAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
    "after": "\"XAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), and never references RETURN-CODE; neither image can show (DFHEIBLK and GG-RETURN-CODE are not compared)"
+   "reason": "the base64 initial image of DFHEIBLK (IMAGE_s_DFHEIBLK) differs in some bytes; GETSCODE's PROCEDURE DIVISION references no EIB field and its one statement is EXEC CICS RETURN, so the image is loaded into storage nothing reads and the proof never compares DFHEIBLK"
   },
   {
    "id": "ed5346ad9d",
@@ -108,7 +148,7 @@
    "before": "\"AAA=\"));",
    "after": "\"XAA=\"));",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), and never references RETURN-CODE; neither image can show (DFHEIBLK and GG-RETURN-CODE are not compared)"
+   "reason": "the base64 initial image of GG-RETURN-CODE (IMAGE_s_GG_RETURN_CODE) changes; GETSCODE never references RETURN-CODE and the task path never returns it, so the stored value cannot show"
   },
   {
    "id": "6ec45e99e9",
@@ -126,7 +166,7 @@
    "before": "private final Field f6_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
    "after": "private final Field f6_EIBTIME = Field.packed(s_DFHEIBLK, 0, 8, 0, true);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "EIBTIME's declaration, length changed: GETSCODE has no statement that references EIBTIME, so the field's layout moves bytes nothing reads; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "2090174c23",
@@ -135,7 +175,7 @@
    "before": "private final Field f6_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
    "after": "private final Field f6_EIBTIME = Field.packed(s_DFHEIBLK, 1, 7, 0, true);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "EIBTIME's declaration, offset changed: GETSCODE has no statement that references EIBTIME, so the field's layout moves bytes nothing reads; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "c549ed1549",
@@ -144,7 +184,7 @@
    "before": "private final Field f6_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
    "after": "private final Field f6_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 1, true);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "EIBTIME's declaration, scale changed: GETSCODE has no statement that references EIBTIME, so the field's layout moves bytes nothing reads; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "2d519a8cf6",
@@ -153,7 +193,7 @@
    "before": "private final Field f7_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
    "after": "private final Field f7_EIBDATE = Field.packed(s_DFHEIBLK, 5, 7, 0, true);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "EIBDATE's declaration, offset changed: GETSCODE has no statement that references EIBDATE, so the field's layout moves bytes nothing reads; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "bf3760204f",
@@ -162,7 +202,7 @@
    "before": "private final Field f7_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
    "after": "private final Field f7_EIBDATE = Field.packed(s_DFHEIBLK, 4, 8, 0, true);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "EIBDATE's declaration, length changed: GETSCODE has no statement that references EIBDATE, so the field's layout moves bytes nothing reads; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "ed2139ad93",
@@ -171,7 +211,7 @@
    "before": "private final Field f7_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
    "after": "private final Field f7_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 1, true);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "EIBDATE's declaration, scale changed: GETSCODE has no statement that references EIBDATE, so the field's layout moves bytes nothing reads; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "46b653c4ad",
@@ -180,7 +220,7 @@
    "before": "private final Field f8_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
    "after": "private final Field f8_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 5, false);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "EIBTRNID's declaration, length changed: GETSCODE has no statement that references EIBTRNID, so the field's layout moves bytes nothing reads; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "dfba6dc27d",
@@ -189,7 +229,7 @@
    "before": "private final Field f8_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
    "after": "private final Field f8_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 9, 4, false);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "EIBTRNID's declaration, offset changed: GETSCODE has no statement that references EIBTRNID, so the field's layout moves bytes nothing reads; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "1f3a5f00e9",
@@ -198,7 +238,7 @@
    "before": "private final Field f9_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
    "after": "private final Field f9_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "EIBTASKN's declaration, offset changed: GETSCODE has no statement that references EIBTASKN, so the field's layout moves bytes nothing reads; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "82125ff431",
@@ -207,7 +247,7 @@
    "before": "private final Field f9_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
    "after": "private final Field f9_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 8, 0, true);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "EIBTASKN's declaration, length changed: GETSCODE has no statement that references EIBTASKN, so the field's layout moves bytes nothing reads; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "fc4b4e70e4",
@@ -216,7 +256,7 @@
    "before": "private final Field f9_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
    "after": "private final Field f9_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 1, true);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "EIBTASKN's declaration, scale changed: GETSCODE has no statement that references EIBTASKN, so the field's layout moves bytes nothing reads; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "9101bf6dde",
@@ -225,7 +265,7 @@
    "before": "private final Field f10_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
    "after": "private final Field f10_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 17, 4, false);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "EIBTRMID's declaration, offset changed: GETSCODE has no statement that references EIBTRMID, so the field's layout moves bytes nothing reads; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "ee1e04d193",
@@ -234,7 +274,7 @@
    "before": "private final Field f10_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
    "after": "private final Field f10_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 5, false);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "EIBTRMID's declaration, length changed: GETSCODE has no statement that references EIBTRMID, so the field's layout moves bytes nothing reads; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "199ca70092",
@@ -243,7 +283,7 @@
    "before": "private final Field f13_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
    "after": "private final Field f13_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "EIBCALEN's declaration, length changed: GETSCODE has no statement that references EIBCALEN, so the field's layout moves bytes nothing reads; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "a17818773d",
@@ -252,7 +292,7 @@
    "before": "private final Field f13_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
    "after": "private final Field f13_EIBCALEN = Field.binary(s_DFHEIBLK, 25, 4, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "EIBCALEN's declaration, offset changed: GETSCODE has no statement that references EIBCALEN, so the field's layout moves bytes nothing reads; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "2292832569",
@@ -261,7 +301,7 @@
    "before": "private final Field f37_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
    "after": "private final Field f37_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "GG-RETURN-CODE declaration, offset changed: GETSCODE never references RETURN-CODE and the task path never returns it, so a different layout moves bytes nothing reads"
   },
   {
    "id": "b5202792c0",
@@ -270,7 +310,7 @@
    "before": "private final Field f37_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
    "after": "private final Field f37_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "GG-RETURN-CODE declaration, scale changed: GETSCODE never references RETURN-CODE and the task path never returns it, so a different layout moves bytes nothing reads"
   },
   {
    "id": "ee2bb5d2db",
@@ -279,7 +319,7 @@
    "before": "private final Field f37_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
    "after": "private final Field f37_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the field's layout cannot show; GG-RETURN-CODE is never referenced and the task path never returns it"
+   "reason": "GG-RETURN-CODE declaration, length changed: GETSCODE never references RETURN-CODE and the task path never returns it, so a different layout moves bytes nothing reads"
   },
   {
    "id": "0965161aa4",
@@ -622,7 +662,7 @@
    "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
    "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), and never references RETURN-CODE; neither image can show (DFHEIBLK and GG-RETURN-CODE are not compared)"
+   "reason": "copies DFHEIBLK's initial image into its storage; commented out leaves the block zeroed until the entry stores run, and GETSCODE references no EIB field, so the block's content is never read, returned or compared"
   },
   {
    "id": "36b16bd66b",
@@ -631,7 +671,37 @@
    "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
    "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), and never references RETURN-CODE; neither image can show (DFHEIBLK and GG-RETURN-CODE are not compared)"
+   "reason": "copies GG-RETURN-CODE's initial image into its storage; commented out leaves it zeroed, and GETSCODE never references RETURN-CODE and the task path never returns it"
+  },
+  {
+   "id": "f3cc924b64",
+   "op": "CON",
+   "line": 173,
+   "before": "calen = DetCics.eibCalen(task, 6);",
+   "after": "calen = DetCics.eibCalen(task, 7);",
+   "verdict": "equivalent",
+   "reason": "Line 173 sets the EIBCALEN default (6, the whole area) for a typed-DTO entry; the harness refuses any commarea_length above the 6-byte area, and the program never reads EIBCALEN (it only MOVEs a literal and RETURNs), so 6 vs 7 can only show in the stored EIBCALEN field, which nothing compares and which no exactCommarea truncation (calen < 6) sees. Attacked with typed DTO entries at EIBCALEN 1, 5, 6 and the default, an over-long SORTCODE, plus the case's eibcalen-zero/short/full and raw-entry scenarios: all equal. A calen of 7 on a typed entry was refused by the oracle.",
+   "tried": [
+    "dto-calen-1",
+    "dto-calen-5",
+    "dto-calen-6-letters",
+    "dto-long-sortcode"
+   ]
+  },
+  {
+   "id": "2edb411b11",
+   "op": "DEL",
+   "line": 194,
+   "before": "caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); };",
+   "after": "/* caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); }; */",
+   "verdict": "equivalent",
+   "reason": "Line 194 installs the short-COMMAREA wrapper (exactCommarea and calen < 6) that restores the whole area after the truncated run. GETSCODE names DFHCOMMAREA only as the receiving item of MOVE LITERAL-SORTCODE TO SORTCODE OF DFHCOMMAREA, which the program itself writes before EXEC CICS RETURN, so what the write-back returns to the caller is the program's own result. The restore of the whole bytes then typed.run() equals typed.run() alone for every length the harness can supply. Attacked with typed DTO entries at EIBCALEN 1 and 5 beside the case's eibcalen-zero/short and entry-only-3 scenarios: all equal.",
+   "tried": [
+    "dto-calen-1",
+    "dto-calen-5",
+    "dto-calen-6-letters",
+    "dto-long-sortcode"
+   ]
   },
   {
    "id": "e7db03c99c",
@@ -658,7 +728,7 @@
    "before": "Cobol.move(task.transid(), f8_EIBTRNID, CS);",
    "after": "/* Cobol.move(task.transid(), f8_EIBTRNID, CS); */",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the value stored in EIBTRNID/EIBTRMID/EIBTASKN/EIBDATE/EIBTIME cannot show"
+   "reason": "the entry store of EIBTRNID (task data into DFHEIBLK, changed or commented out): GETSCODE references no EIBTRNID, so the stored value is never read; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "75644f3c5d",
@@ -667,7 +737,7 @@
    "before": "Cobol.store(f9_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
    "after": "/* Cobol.store(f9_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the value stored in EIBTRNID/EIBTRMID/EIBTASKN/EIBDATE/EIBTIME cannot show"
+   "reason": "the entry store of EIBTASKN (task data into DFHEIBLK, changed or commented out): GETSCODE references no EIBTASKN, so the stored value is never read; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "56685c157b",
@@ -676,7 +746,7 @@
    "before": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
    "after": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1901) * 1000L + now.getDayOfYear()), false, CS);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the value stored in EIBTRNID/EIBTRMID/EIBTASKN/EIBDATE/EIBTIME cannot show"
+   "reason": "the entry store of EIBDATE from the clock, this operator variant: GETSCODE references no EIBDATE, so the stored value is never read; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "a4bcbd409e",
@@ -685,7 +755,7 @@
    "before": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
    "after": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the value stored in EIBTRNID/EIBTRMID/EIBTASKN/EIBDATE/EIBTIME cannot show"
+   "reason": "the entry store of EIBDATE from the clock, this operator variant: GETSCODE references no EIBDATE, so the stored value is never read; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "b3be41a142",
@@ -694,7 +764,7 @@
    "before": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
    "after": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the value stored in EIBTRNID/EIBTRMID/EIBTASKN/EIBDATE/EIBTIME cannot show"
+   "reason": "the entry store of EIBDATE from the clock, this operator variant: GETSCODE references no EIBDATE, so the stored value is never read; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "b67dc4d62e",
@@ -703,7 +773,7 @@
    "before": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
    "after": "/* Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS); */",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the value stored in EIBTRNID/EIBTRMID/EIBTASKN/EIBDATE/EIBTIME cannot show"
+   "reason": "the entry store of EIBDATE from the clock, this operator variant: GETSCODE references no EIBDATE, so the stored value is never read; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "da0954e2b0",
@@ -712,7 +782,7 @@
    "before": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
    "after": "Cobol.store(f7_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the value stored in EIBTRNID/EIBTRMID/EIBTASKN/EIBDATE/EIBTIME cannot show"
+   "reason": "the entry store of EIBDATE from the clock, this operator variant: GETSCODE references no EIBDATE, so the stored value is never read; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "0dbe5bbd66",
@@ -721,7 +791,7 @@
    "before": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
    "after": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the value stored in EIBTRNID/EIBTRMID/EIBTASKN/EIBDATE/EIBTIME cannot show"
+   "reason": "the entry store of EIBTIME from the clock, this operator variant: GETSCODE references no EIBTIME, so the stored value is never read; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "3bb1728714",
@@ -730,7 +800,7 @@
    "before": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
    "after": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the value stored in EIBTRNID/EIBTRMID/EIBTASKN/EIBDATE/EIBTIME cannot show"
+   "reason": "the entry store of EIBTIME from the clock, this operator variant: GETSCODE references no EIBTIME, so the stored value is never read; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "6e3fbffe82",
@@ -739,7 +809,7 @@
    "before": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
    "after": "/* Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS); */",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the value stored in EIBTRNID/EIBTRMID/EIBTASKN/EIBDATE/EIBTIME cannot show"
+   "reason": "the entry store of EIBTIME from the clock, this operator variant: GETSCODE references no EIBTIME, so the stored value is never read; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "af01e18c8f",
@@ -748,7 +818,7 @@
    "before": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
    "after": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the value stored in EIBTRNID/EIBTRMID/EIBTASKN/EIBDATE/EIBTIME cannot show"
+   "reason": "the entry store of EIBTIME from the clock, this operator variant: GETSCODE references no EIBTIME, so the stored value is never read; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "d6a2784426",
@@ -757,7 +827,7 @@
    "before": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
    "after": "Cobol.store(f6_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the value stored in EIBTRNID/EIBTRMID/EIBTASKN/EIBDATE/EIBTIME cannot show"
+   "reason": "the entry store of EIBTIME from the clock, this operator variant: GETSCODE references no EIBTIME, so the stored value is never read; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "4cf1d70b9b",
@@ -803,6 +873,21 @@
    "after": "calen = cx(task, 7);",
    "verdict": "equivalent",
    "reason": "cx() answers the scenario's stated EIBCALEN when it has one; the default only reaches EIBCALEN (never read by the program) or a cut at the record's width plus one that the program's MOVE still fits"
+  },
+  {
+   "id": "387c5a37f0",
+   "op": "DEL",
+   "line": 214,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "Line 214 is the write-back after the main perform when the task has not ended. The A010 paragraph ends in EXEC CICS RETURN, which ends the task, so the guarded statement is not reached on any input; were it reached, GETSCODE names DFHCOMMAREA only as the receiving item of MOVE LITERAL-SORTCODE TO SORTCODE OF DFHCOMMAREA, which the program itself writes before EXEC CICS RETURN, so what the write-back returns to the caller is the program's own result. Attacked with typed DTO entries (EIBCALEN 1, 5, 6, over-long SORTCODE) and the case's raw, link-bytes, tail and entry-only scenarios: all equal.",
+   "tried": [
+    "dto-calen-1",
+    "dto-calen-5",
+    "dto-calen-6-letters",
+    "dto-long-sortcode"
+   ]
   },
   {
    "id": "bdc7f67fcd",
@@ -889,7 +974,7 @@
    "before": "Cobol.store(f13_EIBCALEN, BigDecimal.valueOf(calen), false, CS);",
    "after": "/* Cobol.store(f13_EIBCALEN, BigDecimal.valueOf(calen), false, CS); */",
    "verdict": "equivalent",
-   "reason": "GETSCODE's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the value stored in EIBTRNID/EIBTRMID/EIBTASKN/EIBDATE/EIBTIME cannot show"
+   "reason": "the entry store of EIBCALEN (task data into DFHEIBLK, changed or commented out): GETSCODE references no EIBCALEN, so the stored value is never read; GETSCODE issues only EXEC CICS RETURN, and the proof compares output, COMMAREA and abend, not DFHEIBLK"
   },
   {
    "id": "046b8fffd6",
@@ -962,6 +1047,18 @@
    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
    "verdict": "equivalent",
    "reason": "the restore of the compile mode in runTask's finally matters only to code that runs after the task in the same JVM; every entry point sets the mode itself before it runs a program, and the program does no arithmetic"
+  },
+  {
+   "id": "f278e82c5f",
+   "op": "CON",
+   "line": 279,
+   "before": "protected int paragraphCount() { return 2; }",
+   "after": "protected int paragraphCount() { return 3; }",
+   "verdict": "equivalent",
+   "reason": "GETSCODE: `next == 2` never reaches `next >= paragraphCount()`: no paragraph can end with `return 2;`, and every GO TO target is below 2 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
   },
   {
    "id": "42a8a02e1c",

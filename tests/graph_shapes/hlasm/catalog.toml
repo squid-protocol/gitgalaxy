@@ -1,0 +1,789 @@
+# Graph shapes for HLASM (#10722, #10127). Our own fixtures; `expect` is what HLASM and the z/OS or CICS service do
+# (HLASM Language Reference; MVS Assembler Services Reference), `observed` what the engine draws today.
+# Run: python tests/tools/graph_shapes.py hlasm
+
+[[case]]
+id = "IMP-HLASM-001"
+kind = "import"
+title = "COPY of a member"
+shape = "import:copy"
+status = "supported"
+expect = ["MAIN.asm -> MEMB.mac"]
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         COPY  MEMB
+         BR    14
+         END   MAIN
+'''
+"MEMB.mac" = '''
+MEMBDS   DSECT
+FLDA     DS    F
+FLDB     DS    CL8
+'''
+
+[[case]]
+id = "IMP-HLASM-002"
+kind = "import"
+title = "COPY inside a macro definition"
+shape = "import:copy"
+status = "gap"
+issue = 10722
+expect = ["OUTER.mac -> MEMB.mac"]
+observed = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         OUTER
+         BR    14
+         END   MAIN
+'''
+"OUTER.mac" = '''
+         MACRO
+         OUTER
+         COPY  MEMB
+         MEND
+'''
+"MEMB.mac" = '''
+MEMBDS   DSECT
+FLDA     DS    F
+FLDB     DS    CL8
+'''
+
+[[case]]
+id = "IMP-HLASM-003"
+kind = "import"
+title = "COPY of a variable symbol in open code"
+shape = "import:copy+symbolic"
+status = "out-of-contract"
+why = "the member name is the value of a conditional-assembly variable; the engine does not evaluate conditional assembly"
+expect = ["MAIN.asm -> MEMB.mac"]
+observed = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         LCLC  &M
+&M       SETC  'MEMB'
+         COPY  &M
+         BR    14
+         END   MAIN
+'''
+"MEMB.mac" = '''
+MEMBDS   DSECT
+FLDA     DS    F
+FLDB     DS    CL8
+'''
+
+[[case]]
+id = "IMP-HLASM-004"
+kind = "import"
+title = "EXEC SQL INCLUDE of a member"
+shape = "import:sql-include"
+status = "gap"
+issue = 10722
+expect = ["MAIN.asm -> MEMB.mac"]
+observed = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         EXEC SQL INCLUDE MEMB
+         BR    14
+         END   MAIN
+'''
+"MEMB.mac" = '''
+MEMBDS   DSECT
+FLDA     DS    F
+FLDB     DS    CL8
+'''
+
+[[case]]
+id = "IMP-HLASM-005"
+kind = "import"
+title = "EXEC SQL INCLUDE SQLCA is Db2's own"
+shape = "import:sql-include+system"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         EXEC SQL INCLUDE SQLCA
+         BR    14
+         END   MAIN
+'''
+
+[[case]]
+id = "IMP-HLASM-006"
+kind = "import"
+title = "a COPY spelled in a character constant"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         DC    C' COPY MEMB'
+         BR    14
+         END   MAIN
+'''
+"MEMB.mac" = '''
+MEMBDS   DSECT
+FLDA     DS    F
+FLDB     DS    CL8
+'''
+
+[[case]]
+id = "IMP-HLASM-007"
+kind = "import"
+title = "a COPY in a comment line and in remarks"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+*        COPY  MEMB
+         SR    1,1                 COPY MEMB
+         BR    14
+         END   MAIN
+'''
+"MEMB.mac" = '''
+MEMBDS   DSECT
+FLDA     DS    F
+FLDB     DS    CL8
+'''
+
+[[case]]
+id = "IMP-HLASM-008"
+kind = "import"
+title = "a field that has the member's name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         LA    1,MEMB
+MEMB     DS    F
+         BR    14
+         END   MAIN
+'''
+"MEMB.mac" = '''
+MEMBDS   DSECT
+FLDA     DS    F
+FLDB     DS    CL8
+'''
+
+[[case]]
+id = "IMP-HLASM-009"
+kind = "import"
+title = "COPY of a .mac member that holds only data definitions"
+shape = "import:copy"
+status = "gap"
+issue = 10722
+expect = ["MAIN.asm -> MEMB.mac"]
+observed = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         COPY  MEMB
+         BR    14
+         END   MAIN
+'''
+"MEMB.mac" = '''
+FLDA     DS    F
+FLDB     DS    CL8
+'''
+
+[[case]]
+id = "CALL-HLASM-001"
+kind = "call"
+title = "CALL macro"
+shape = "call:call"
+status = "supported"
+expect = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         CALL  SUB
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-002"
+kind = "call"
+title = "CALL (15) with the address from storage"
+shape = "call:call+register"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         L     15,SUBADDR
+         CALL  (15)
+SUBADDR  DS    A
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-003"
+kind = "call"
+title = "=V literal, then BALR"
+shape = "call:vcon"
+status = "supported"
+expect = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         L     15,=V(SUB)
+         BALR  14,15
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-004"
+kind = "call"
+title = "DC V() constant, then BALR"
+shape = "call:vcon+dc"
+status = "supported"
+expect = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         L     15,SUBADDR
+         BALR  14,15
+SUBADDR  DC    V(SUB)
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-005"
+kind = "call"
+title = "LINK EP="
+shape = "call:link+ep"
+status = "supported"
+expect = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         LINK  EP=SUB
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-006"
+kind = "call"
+title = "XCTL with a register range and EP="
+shape = "call:xctl+ep"
+status = "supported"
+expect = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         XCTL  (2,12),EP=SUB
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-007"
+kind = "call"
+title = "LOAD EP="
+shape = "call:load+ep"
+status = "supported"
+expect = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         LOAD  EP=SUB
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-008"
+kind = "call"
+title = "ATTACH EP="
+shape = "call:attach+ep"
+status = "supported"
+expect = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         ATTACH EP=SUB
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-009"
+kind = "call"
+title = "LINK EPLOC= a name constant"
+shape = "call:link+eploc"
+status = "supported"
+expect = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         LINK  EPLOC=SUBNAME
+SUBNAME  DC    CL8'SUB'
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-010"
+kind = "call"
+title = "LINK DE= a directory entry filled at run time"
+shape = "call:link+de"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         LINK  DE=ENTRYDE
+ENTRYDE  DS    CL62
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-011"
+kind = "call"
+title = "EXEC CICS LINK with a literal program"
+shape = "call:cics-link+literal"
+status = "supported"
+expect = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         EXEC CICS LINK PROGRAM('SUB')
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-012"
+kind = "call"
+title = "EXEC CICS LINK with a name in a field"
+shape = "call:cics-link+identifier"
+status = "gap"
+issue = 10722
+expect = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
+observed = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         EXEC CICS LINK PROGRAM(PGMNAME)
+PGMNAME  DC    CL8'SUB'
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-013"
+kind = "call"
+title = "EXEC CICS XCTL with a literal program"
+shape = "call:cics-xctl+literal"
+status = "supported"
+expect = ["MAIN.asm:MAIN -> SUB.asm:SUB [transfer]"]
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         EXEC CICS XCTL PROGRAM('SUB')
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-014"
+kind = "call"
+title = "EXEC CICS LOAD of a program"
+shape = "call:cics-load+literal"
+status = "gap"
+issue = 10722
+expect = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
+observed = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         EXEC CICS LOAD PROGRAM('SUB')
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-015"
+kind = "call"
+title = "EXEC CICS START of a transaction the CSD maps to a program"
+shape = "call:cics-start+literal"
+status = "gap"
+issue = 10722
+expect = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
+observed = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         EXEC CICS START TRANSID('TRN1')
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+"APP.csd" = '''
+DEFINE PROGRAM(SUB) GROUP(APP)
+DEFINE TRANSACTION(TRN1) GROUP(APP) PROGRAM(SUB)
+'''
+
+[[case]]
+id = "CALL-HLASM-016"
+kind = "call"
+title = "BAL to a label of the same control section"
+shape = "call:branch-link"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         BAL   14,INNER
+INNER    DS    0H
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-017"
+kind = "call"
+title = "BAL to another control section of the assembly"
+shape = "call:branch-link"
+status = "supported"
+expect = ["MAIN.asm:MAIN -> MAIN.asm:NEXT"]
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         BAL   14,NEXT
+         BR    14
+NEXT     CSECT
+         BR    14
+         END   MAIN
+'''
+
+[[case]]
+id = "CALL-HLASM-018"
+kind = "call"
+title = "BALR to an address taken from a table"
+shape = "call:branch-link+register"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         L     15,TABLE(2)
+         BALR  14,15
+TABLE    DS    4A
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-019"
+kind = "call"
+title = "a macro of a library member"
+shape = "call:macro"
+status = "supported"
+expect = ["MAIN.asm:MAIN -> LOGIT.mac:LOGIT"]
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         LOGIT 'HI'
+MSGAREA  DS    CL2
+         BR    14
+         END   MAIN
+'''
+"LOGIT.mac" = '''
+         MACRO
+&LABEL   LOGIT &TEXT
+&LABEL   MVC   MSGAREA,=C&TEXT
+         MEND
+'''
+
+[[case]]
+id = "CALL-HLASM-020"
+kind = "call"
+title = "a macro defined in the same source"
+shape = "call:macro+inline"
+status = "supported"
+expect = ["MAIN.asm:MAIN -> MAIN.asm:LOGIT"]
+[case.files]
+"MAIN.asm" = '''
+         MACRO
+&LABEL   LOGIT &TEXT
+&LABEL   MVC   MSGAREA,=C&TEXT
+         MEND
+MAIN     CSECT
+         USING MAIN,15
+         LOGIT 'HI'
+MSGAREA  DS    CL2
+         BR    14
+         END   MAIN
+'''
+
+[[case]]
+id = "CALL-HLASM-021"
+kind = "call"
+title = "a system macro"
+shape = "call:macro+system"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         WTO   'HELLO'
+         BR    14
+         END   MAIN
+'''
+
+[[case]]
+id = "CALL-HLASM-022"
+kind = "call"
+title = "calls spelled in a character constant"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         DC    C' CALL SUB LINK EP=SUB =V(SUB)'
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-023"
+kind = "call"
+title = "a CALL in a comment line"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+*        CALL  SUB then LINK EP=SUB with =V(SUB)
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-025"
+kind = "call"
+title = "call spellings in the remarks of an instruction"
+decoy = "comment"
+status = "gap"
+issue = 10722
+expect = []
+observed = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         SR    1,1                 LINK EP=SUB or =V(SUB)
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''
+
+[[case]]
+id = "CALL-HLASM-024"
+kind = "call"
+title = "a field that has the program's name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.asm" = '''
+MAIN     CSECT
+         USING MAIN,15
+         LA    1,SUB
+SUB      DS    F
+         BR    14
+         END   MAIN
+'''
+"SUB.asm" = '''
+SUB      CSECT
+         USING SUB,15
+         SR    15,15
+         BR    14
+         END   SUB
+'''

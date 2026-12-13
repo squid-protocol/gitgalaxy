@@ -141,15 +141,11 @@ def test_detector_silencer_region():
     exists within the 500-character silencer radius.
     """
     opt_detector = StructuralExtractor("c", MOCK_LANG_DEFS)
-    code = (
-        "void safe_wrapper() {\n"
-        "    // Using strncpy for safety instead of strcpy\n"
-        "    strncpy(dest, src, sizeof(dest));\n"
-        "}\n"
-    )
+    code = "void safe_wrapper() {\n    strcpy(dest, src);\n    strncpy(dest, src, sizeof(dest));\n}\n"
 
     result = opt_detector.splice(code, "")
-    # The raw string "strcpy" is inside "strncpy", so both trigger in a naive regex.
+    # The danger (strcpy) and the silencer (strncpy) sit in code: a name in a comment is not a hit
+    # (the `outside_literals` default masks comments and strings; this test hands splice raw code).
     # The spatial math tallies the mitigation; the recorded count stays the raw hit
     # (#2813) and the score layer nets it out through weighted_count().
     assert result["equations"]["high_risk_execution"] == 1, "Recorded count must stay the raw hit (#2813)"
@@ -3097,7 +3093,8 @@ def test_detector_ts_js_def_shape_separates_bindings_members_and_signatures():
         "function over(a: string): void;\n"
         "function over(a: any) {}\n"
     )
-    expected = {"optional": "binding", "Node": "binding", "f2": "binding", "clone": "member", "parse": "member"}
+    # `clone` names the local object that holds it; `inst` is declared nowhere here, so `parse` has no owner
+    expected = {"optional": "binding", "Node": "binding", "f2": "binding", "clone": "member:o", "parse": "member"}
     for lang in ("typescript", "javascript"):
         detector = StructuralExtractor(lang, LANGUAGE_DEFINITIONS)
         satellites, _ = detector._slice_by_braces(code, lang, LANGUAGE_DEFINITIONS[lang]["rules"], 0, {})
@@ -3123,6 +3120,35 @@ def test_detector_ts_js_def_shape_separates_bindings_members_and_signatures():
         "int f(void) {\n  return 1;\n}\n", "c", LANGUAGE_DEFINITIONS["c"]["rules"], 0, {}
     )
     assert c_sats and all("def_shape" not in s for s in c_sats)
+
+
+@pytest.mark.parametrize("lang", ["javascript", "typescript"])
+@pytest.mark.parametrize(
+    "code, expected",
+    [
+        # the object a member is reached through
+        ("const api = {\n  run() {\n    return 1;\n  },\n};\n", "member:api"),
+        ("const api = {\n  async run() {\n    return 1;\n  },\n};\n", "member:api"),
+        ("const api = {\n  run: function () {\n    return 1;\n  },\n};\n", "member:api"),
+        ("const api = {\n  run: () => {\n    return 1;\n  },\n};\n", "member=>api"),
+        ("const api = {};\napi.run = function () {\n  return 1;\n};\n", "member:api"),
+        ("const api = {};\napi.run = () => {\n  return 1;\n};\n", "member=>api"),
+        # any doubt about what the name holds leaves a plain member
+        ("function f(api) {\n  api.run = function () {\n    return 1;\n  };\n}\n", "member"),
+        ("let api = {\n  run() {\n    return 1;\n  },\n};\napi = other();\n", "member"),
+        ("const api = {\n  run() {\n    return 1;\n  },\n};\nfunction g(api) {}\n", "member"),
+        ("const api = {\n  ...base,\n  run() {\n    return 1;\n  },\n};\n", "member"),
+        ("const api = freeze({\n  run() {\n    return 1;\n  },\n});\n", "member"),
+        ("import api from './a';\napi.run = function () {\n  return 1;\n};\n", "member"),
+    ],
+)
+def test_detector_ts_js_member_names_its_local_object_10124(lang, code, expected):
+    """#10124: `member:<obj>` / `member=><obj>` only when this file binds `<obj>` once, to a literal it can see."""
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    detector = StructuralExtractor(lang, LANGUAGE_DEFINITIONS)
+    satellites, _ = detector._slice_by_braces(code, lang, LANGUAGE_DEFINITIONS[lang]["rules"], 0, {})
+    assert [s.get("def_shape") for s in satellites if s["name"] == "run"] == [expected]
 
 
 def test_detector_java_bodyless_methods_are_signatures_3836():
@@ -3796,42 +3822,53 @@ def test_go_bodyless_declarations_extracted_with_own_span_1756():
     from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
     code = (
-        "package runtime\n"  # 1
-        "\n"  # 2
-        "//go:linkname memmove runtime.memmove\n"  # 3
-        "func memmove(to, from unsafe.Pointer, n uintptr)\n"  # 4
+        # Bodyless declarations are copied from the Go standard library:
+        # internal/bytealg (IndexByte, Count; assembly-backed), time (runtimeNano,
+        # pulled in by //go:linkname) and sync/atomic (CompareAndSwapInt64, doc.go).
+        # Count gets an explicit `;` to cover that terminator; the last line has no
+        # trailing newline.
+        "//go:noescape\n"  # 1
+        "func IndexByte(b []byte, c byte) int\n"  # 2
+        "\n"  # 3
+        "func Count(b []byte, c byte) int;\n"  # 4
         "\n"  # 5
-        "func add(a, b int) int {\n"  # 6
-        "\treturn a + b\n"  # 7
-        "}\n"  # 8
-        "\n"  # 9
-        "func getg() *g\n"  # 10
-        "\n"  # 11
-        "type point struct {\n"  # 12
-        "\tx, y int\n"  # 13
-        "}\n"  # 14
+        "func clampPercent(p int) int {\n"  # 6
+        "\tif p > 100 {\n"  # 7
+        "\t\treturn 100\n"  # 8
+        "\t}\n"  # 9
+        "\treturn p\n"  # 10
+        "}\n"  # 11
+        "\n"  # 12
+        "//go:linkname runtimeNano runtime.nanotime\n"  # 13
+        "func runtimeNano() int64\n"  # 14
         "\n"  # 15
-        "func cputicks() int64;\n"  # 16
-        "\n"  # 17
-        "func procyield(cycles uint32)"  # 18 -- last line, no trailing newline
+        "type window struct {\n"  # 16
+        "\tlo, hi int\n"  # 17
+        "}\n"  # 18
+        "\n"  # 19
+        "func CompareAndSwapInt64(addr *int64, old, new int64) (swapped bool)"  # 20
     )
     detector = StructuralExtractor("go", LANGUAGE_DEFINITIONS)
     result = detector.splice(code, "", raw_content=code)
 
     by_name = {fn["name"]: fn for fn in result.get("functions", [])}
-    expected_spans = {
-        "memmove": (4, 4),
-        "add": (6, 8),
-        "getg": (10, 10),
-        "cputicks": (16, 16),
-        "procyield": (18, 18),
+    spans = {name: (fn["start_line"], fn["end_line"]) for name, fn in by_name.items()}
+    expected = {
+        "IndexByte": (2, 2),  # directive line above does not stretch the span
+        "Count": (4, 4),  # `;`-terminated; must not borrow clampPercent's body
+        "clampPercent": (6, 11),  # braced function keeps its own body
+        "runtimeNano": (14, 14),  # must not borrow the struct braces on 16-18
+        "CompareAndSwapInt64": (20, 20),  # final line, no trailing newline
     }
-    missing = set(expected_spans) - set(by_name)
-    assert not missing, f"bodyless Go declaration(s) not extracted: {missing}"
-    for name, span in expected_spans.items():
-        actual = (by_name[name]["start_line"], by_name[name]["end_line"])
-        assert actual == span, f"{name}: expected span {span}, got {actual}"
-    assert by_name["memmove"]["args"] == 3, f"memmove: expected args=3, got {by_name['memmove']['args']}"
+    assert spans == expected, f"expected {expected}, got {spans}"
+
+    # The struct type is a type, not a function, and is still seen as one.
+    assert "window" not in by_name
+    assert "window" in {cls["name"] for cls in result.get("classes", [])}
+
+    assert by_name["CompareAndSwapInt64"]["args"] == 3, by_name["CompareAndSwapInt64"]["args"]
+    assert by_name["IndexByte"]["args"] == 2, by_name["IndexByte"]["args"]
+    assert by_name["runtimeNano"]["args"] == 0, by_name["runtimeNano"]["args"]
 
 
 def test_go_bodyless_declaration_does_not_borrow_later_brace_block_1756():
@@ -5874,7 +5911,7 @@ def test_detector_java_records_receiver_types():
     assert run["calls_out_receiver_types"] == {
         "in": "JsonReader",
         "xs": "",
-        "e": "Entry",
+        "e": "Map.Entry",
         "w": "JsonWriter",
         "el": "JsonElement",
         "members": "LinkedTreeMap",

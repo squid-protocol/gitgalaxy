@@ -245,9 +245,10 @@ def test_offline_the_github_parts_are_not_measured_and_print_no_number(offline):
 
 def test_every_ledger_row_is_on_the_slide_with_its_state_and_count(report):
     texts = _texts(ps.render(report))
+    joined = " ".join(texts)  # a long `have` is wrapped into consecutive lines (owner 2026-11-21: it ran under the bar)
     caps = report["components"]["capabilities"]
     for r in caps["rows"]:
-        assert r["name"] in texts and r["have"] in texts
+        assert r["name"] in texts and " ".join(r["have"].split()) in joined
         assert cl.STATE_LABEL[r["state"]] in texts
         if r["of"]:
             assert f"{r['done']} / {r['of']}" in texts
@@ -286,9 +287,19 @@ def test_external_and_internal_estates_are_apart_and_the_levels_show_their_build
     for lv in report["components"]["crucibles"]["estate_crucible"]["levels"]:
         assert lv["name"] in texts
         assert f"built {lv['built']} of {lv['constructs']} planned constructs ({lv['built_pct'] or 0:.0f}%)" in texts
-        assert ("first run pending" if not lv["first_run"] else f"first run {lv['first_run']['date']}") in texts
-    # our own estates have no planted-bug run yet: their L5 bar says so instead of drawing a zero
-    assert texts.count("L5 not yet started") >= len(report["components"]["crucibles"]["estate_crucible"]["levels"])
+        fr, now = lv["first_run"], lv.get("latest_translate")
+        if now:  # a re-measure sits beside the first-time number, which stays
+            assert f"translated {now['whole']} of {now['programs']} whole" in texts
+            assert f"first run {fr['date']}: {fr['translate']['whole']} of {fr['translate']['programs']}" in texts
+        elif fr:
+            assert f"translated {fr['translate']['whole']} of {fr['translate']['programs']} whole" in texts
+            assert f"first run {fr['date']}" in texts
+        else:
+            assert "first run pending" in texts
+    # a level that has no translate run says so instead of drawing a zero
+    unrun = [lv for lv in report["components"]["crucibles"]["estate_crucible"]["levels"] if not lv["first_run"]]
+    assert texts.count("L5 not yet started") >= len(unrun)
+    assert "not translated yet by design" not in " ".join(texts)
 
 
 def test_every_program_below_l4_is_named_with_its_reason(report):
@@ -386,3 +397,66 @@ def test_the_code_page_rows_are_counted_from_the_codecs_the_gauntlet_and_the_cru
         ok or None,
         n or None,
     ) or not n
+
+
+# ---- #8888: an S bar under each training codebase ---------------------------------------------------------------------
+def test_each_training_codebase_has_an_s_bar_from_the_report(report):
+    estates = report["ladder"]["estates"]
+    svg = ps.render(report)
+    titles, texts = _titles(svg), _texts(svg)
+    drawn = 0
+    for key, e in estates.items():
+        sy, nm = e["system"], ps.ESTATE_NAMES.get(key, key)
+        if sy["jobs"] and sy.get("of") == 0:  # #10208: no operating job, said so, never an empty "0 of 0" bar
+            assert any(t.startswith("No operating jobs (of ") for t in texts)
+        elif sy["jobs"]:
+            n0 = sy["levels"]["S0"]
+            assert f"{nm}: {n0} job{'s' * (n0 != 1)} at S0 (jobs inventoried)" in titles
+            what = "operating jobs" if sy["denominator"] == "operating" else "jobs"
+            assert any(f"S2 chain-proven: {sy['levels']['S2']} of {sy['of']} {what}" in t for t in texts)
+            drawn += 1
+    assert drawn  # the committed estate sizes (tests/fixtures/estate_size.json) give the fixture estates their jobs
+    assert "(S3, S4 not measured yet)" in texts  # said once, in the S key; never a 0 for them
+
+
+def test_the_l5_tile_counts_only_finished_programs_and_says_how_many_wait(report):
+    dt = report["components"]["det_mutation"]["total"]
+    closed = dt["closed_caught"] + dt["closed_survived"]
+    waiting = dt["caught"] + dt["survived"] - closed
+    texts = _texts(ps.render(report))
+    assert f"{closed:,}" in texts and "planted bugs accounted for" in texts
+    assert f"caught or explained, in {dt['closed']} finished programs" in texts
+    assert f"{waiting:,} more waiting evaluation" in texts
+
+
+def test_wrap_keeps_every_line_inside_its_width():
+    text = "dataflow/scenarios.json: 6 of 6 agree (file has 7); fixture/scenarios.json: 8 of 8 agree (file has 14)"
+    lines = ps.wrap(text, 300, 6.4)
+    assert " ".join(lines) == text and len(lines) > 1
+    assert all(len(ln) <= 300 // 6.4 for ln in lines)
+    assert ps.wrap("short", 300, 6.4) == ["short"] and ps.wrap("", 300, 6.4) == [""]
+
+
+def test_the_unmeasured_github_boxes_keep_their_height(offline):
+    svg = ps.render(offline)
+    root = ET.fromstring(svg)
+    cards = [e for e in root.iter("{http://www.w3.org/2000/svg}rect") if e.get("class") == "card"
+             and float(e.get("x", 0)) > ps.W / 2 and float(e.get("height", 0)) < 80]  # fmt: skip
+    assert cards and all(float(e.get("height")) >= 52 for e in cards)
+
+
+def test_a_test_estates_l5_work_is_shown_apart_and_never_totalled():
+    """#9632: the crucible's L5 programs were counted in its ladder row but its L5 bar said 'no planted-bug run yet'."""
+    burned = {"b": {"programs": [_program("A", "L5", score=1.0, l5=True, current=True, killed=4, survived=0)]}}
+    tests = {"t": {"programs": [
+        _program("X", "L5", score=1.0, l5=True, current=True, killed=6, survived=0),
+        _program("Y", "L4", score=0.5, l5=False, current=True, killed=1, survived=1),
+    ]}}  # fmt: skip
+    dm = {
+        **pr.det_mutation_component(burned, {}, {}),
+        "test_estates": pr.det_mutation_component(tests, {}, {})["estates"],
+    }
+    assert dm["total"]["l5"] == 1 and dm["test_estates"]["t"]["l5"] == 1 and dm["test_estates"]["t"]["measured"] == 2
+    lines = pr._det_mutation_lines(dm)
+    assert lines[-1].startswith("| `t` (test estate, not in the total) | 2 | 2 | 1 |")
+    assert lines[-2].startswith("| **Total** | 1 | 1 | 1 |")

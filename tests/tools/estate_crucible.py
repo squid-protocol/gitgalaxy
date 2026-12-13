@@ -22,8 +22,8 @@ GalaxyIR, and diffs every fact channel of the key against it:
                   layout reader skips them by design)
   dli_calls       CALL 'CBLTDLI' rows (dli_call_data) by line: pcb, io_area and ssas as written; the function code is the
                   RESOLVED one (GalaxyIR.ims_calls: the first operand's VALUE), since the table keeps only the operand
-  ims_gen         DBD and SEGM macro rows (ims_gen_data) by (kind, name): parent and bytes; every other kind is
-                  unkeyed until a later estate-crucible slice
+  ims_gen         DBD, SEGM, FIELD, LCHILD, PCB, SENSEG and PSB macro rows (ims_gen_data) by (kind, name): a SEGM's
+                  parent and bytes, a SENSEG's PCB; the key's PSB is the PSBGEN row, its PCB is named by its DBDNAME
   jcl_utility_cards  the control statements of an in-stream DD (job_flow_data INSTREAM rows); a DD outside
                   SYSIN / SYMNAMES / SORTCNTL / DFSPARM / TOOLIN / xxxxCNTL / SYSTSIN / STDPARM / STDIN / STDENV (SYSUT1, SORTIN) is unscored: the engine keeps no body
   jcl_steps       STEP rows (+ job: the nearest preceding JOB row, none inside a PROC); JOB RESTART= (+ checkid), RD=, PARM.procstep=, COND.procstep=, SET and INCLUDE are scored from their own job_flow rows
@@ -37,7 +37,8 @@ GalaxyIR, and diffs every fact channel of the key against it:
   jcl_datasets    a JCL member's DSN references in file_data.raw_imports (a GDG reference as
                   its base or with its relative generation)
   file_control    file_control_data SELECTs (+ relative_key, alternate_keys with the DUPLICATES flag, when the key states them);  entry_points  entry_point_data
-  file_edges      edge_data kinds 'call' (CALL / LINK / XCTL) and 'exec' (EXEC PGM; a key RUN PROGRAM call site implies its exec edge)
+  file_edges      edge_data kinds 'call' (CALL / LINK / XCTL) and 'exec' (EXEC PGM; a key RUN PROGRAM call site implies its exec edge, and a
+                  key step with `exec_proc` implies one to the procedure's member)
   copy_collisions the scan's `copy_member_collisions` report (#4265), read from the master DB
                   (repo_data, #4421)
   gaps            a reference the estate cannot answer: no edge_data edge from the member to
@@ -85,6 +86,7 @@ for p in (str(REPO_ROOT), str(TESTS)):
 from _estate_crucible_pin import PATH_ENV, PINNED_REF, pin_mismatch  # noqa: E402
 
 from gitgalaxy.core.job_flow import is_control_dd  # noqa: E402
+from gitgalaxy.core.path_proximity import nearest_path  # noqa: E402
 
 KEY_FORMAT = "estate-crucible-key/1"
 STATUSES = ("pass", "fail", "missing", "phantom", "unscored")
@@ -819,6 +821,9 @@ KEY_FIELDS_NOT_COMPARED: tuple[tuple[str, str], ...] = (
     ("copy_libraries", "encoding"),
     ("copy_libraries", "storage"),
     ("member", "file"),
+    ("ims_gen", "dbname"),
+    ("ims_gen", "segment"),
+    ("file_control", "optional"),
 )
 
 
@@ -1108,6 +1113,40 @@ def _cards(body: str, plus: bool = False) -> list[tuple[int, str, str]]:
     return out
 
 
+# The statements a Db2 online utility job (DSNUTILB SYSIN) starts with. Db2 control statements are free-form: no
+# continuation mark, a statement runs until the next one begins (Db2 13 Utility Guide and Reference, "Control
+# statement coding rules"), so a line whose first word is not one of these continues the open statement.
+_DB2_UTILITY_VERBS = frozenset(
+    "BACKUP CATENFM CATMAINT CHECK COPY COPYTOCOPY DIAGNOSE EXEC LISTDEF LOAD MERGECOPY MODIFY OPTIONS QUIESCE "
+    "REBUILD RECOVER REORG REPAIR RESTORE RUNSTATS STOSPACE TEMPLATE UNLOAD".split()
+)
+_DB2_REPORT_TARGETS = frozenset({"TABLESPACE", "TABLESPACESET", "RECOVERY"})  # `REPORT YES` is a RUNSTATS option
+
+
+def _db2_utility_cards(body: str) -> list[tuple[int, str, str]]:
+    """The control statements of a DSNUTILB SYSIN body as (index of its first line, verb, operands): a statement
+    runs over every following line until one starts with a utility verb; `--` lines are comments."""
+    out: list[tuple[int, str, str]] = []
+    start, words = 0, []
+    for i, raw in enumerate(body.split("\n")):
+        line = raw.strip()
+        if not line or line.startswith("--"):
+            continue
+        first, _, rest = line.partition(" ")
+        first = first.upper()
+        begins = first in _DB2_UTILITY_VERBS or (
+            first == "REPORT" and rest.split(" ")[0].upper() in _DB2_REPORT_TARGETS
+        )
+        if begins or not words:
+            if words:
+                out.append((start, words[0].upper(), " ".join(words[1:])))
+            start, words = i, []
+        words += line.split()
+    if words:
+        out.append((start, words[0].upper(), " ".join(words[1:])))
+    return out
+
+
 def score_jcl_utility_cards(sc: Score, path: str, entry: dict[str, Any], eng: Engine) -> None:
     """Each keyed control statement against the INSTREAM row of its (step, DD): the engine keeps the body, not
     the statements, so a card passes when it is in the body at its line with the keyed operands."""
@@ -1128,7 +1167,10 @@ def score_jcl_utility_cards(sc: Score, path: str, entry: dict[str, Any], eng: En
         owner = next((x for x in steps if _u(x.step_name) == f["step"] and _u(x.in_proc) == _u(f.get("proc"))), None)
         program = _u(owner.program) if owner is not None else _u(f.get("utility"))
         plus = _u(f["dd"]) == "SYSTSIN" or program == "IDCAMS"
-        cards = parsed.setdefault((id(r), plus), _cards(r.instream or "", plus))
+        if program == "DSNUTILB":
+            cards = parsed.setdefault((id(r), False), _db2_utility_cards(r.instream or ""))
+        else:
+            cards = parsed.setdefault((id(r), plus), _cards(r.instream or "", plus))
         c = next((x for x in cards if r.line + 1 + x[0] == f["line"] and x[1] == f["verb"]), None)
         if c is None:
             sc.add("jcl_utility_cards", path, label, "missing", f.get("horror"), "no such statement at that line")
@@ -1184,12 +1226,25 @@ def score_ims_gen(sc: Score, path: str, entry: dict[str, Any], eng: Engine) -> N
     used: set = set()
     for f in keyed:
         label = f"{f['kind']} {f['name']} @{f['line']}"
-        r = next((x for x in rows if x.kind == f["kind"] and _u(x.name) == _u(f["name"]) and id(x) not in used), None)
+        # The key's PSB is the engine's PSBGEN row; its PCB is named by the DBD it addresses (an unlabelled PCB
+        # statement has no name of its own, the engine names it PCB@<line>) (#7065, HKEP H-0117).
+        kind = "PSBGEN" if f["kind"] == "PSB" else f["kind"]
+        r = next(
+            (
+                x
+                for x in rows
+                if x.kind == kind and _u(x.dbd_name if kind == "PCB" else x.name) == _u(f["name"]) and id(x) not in used
+            ),
+            None,
+        )
         if r is None:
             sc.add("ims_gen", path, label, "missing", f.get("horror"))
             continue
         used.add(id(r))
         pairs = [("line", f["line"], r.line)]
+        if f["kind"] == "SENSEG" and f.get("pcb"):
+            owner = next((x for x in rows if x.kind == "PCB" and x.name == r.owner), None)
+            pairs.append(("pcb", _u(f["pcb"]), _u(owner.dbd_name if owner else None)))
         if f["kind"] == "SEGM":
             pairs += [
                 ("parent", _u(f.get("parent") or None), _u(r.parent or None)),
@@ -1541,6 +1596,12 @@ def score_data_moves(sc: Score, path: str, entry: dict[str, Any], eng: Engine) -
             sc.add("data_moves", path, f"not -> {p['target']}", "pass", p.get("horror"))
 
 
+def _is_procedure(file: Any) -> bool:
+    """A JCL member that holds steps and no JOB statement."""
+    kinds = {_u(r.kind) for r in getattr(file, "job_flow", None) or []}
+    return "STEP" in kinds and "JOB" not in kinds
+
+
 def score_file_edges(sc: Score, path: str, entry: dict[str, Any], eng: Engine) -> None:
     got = set(eng.file_edges.get(path, set()))
     stated = list(entry.get("file_edges", []))
@@ -1554,6 +1615,18 @@ def score_file_edges(sc: Score, path: str, entry: dict[str, Any], eng: Engine) -
         )
         if member and not any(f["kind"] == "exec" and f["target"] == member for f in stated):
             stated.append({"kind": "exec", "target": member, "horror": cs.get("horror")})
+    # a step that runs a procedure member (the key's `jcl_steps.exec_proc`) is an exec edge to that member, which the
+    # key does not repeat as a file edge either (#10727); a procedure the same file defines in-stream draws none
+    rows = getattr(eng.files.get(path), "job_flow", None) or []
+    in_stream = {_u(r.in_proc) for r in rows if r.in_proc}
+    for st in entry.get("jcl_steps", []):
+        proc = _u(st.get("exec_proc"))
+        if not proc or proc in in_stream:
+            continue
+        members = [p for p, ef in eng.files.items() if p != path and _u(Path(p).stem) == proc and _is_procedure(ef)]
+        member = nearest_path(members, path)
+        if member and not any(f["kind"] == "exec" and f["target"] == member for f in stated):
+            stated.append({"kind": "exec", "target": member, "horror": st.get("horror")})
     for f in stated:
         label = f"{f['kind']} -> {f['target']}"
         ok = (f["target"], f["kind"]) in got

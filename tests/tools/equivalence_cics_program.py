@@ -47,8 +47,9 @@ def command(
         if verb == "RETURN" and opts.get("TRANSID") and opts.get("RESP"):  # #6271 (X71): a planned fault fails it
             return ([ec._name(target, "GG-NAME1"), "MOVE 2 TO GG-ITEM"] + ec._call("GGCRETN", args)
                     + ["IF GG-RESP = 0", "    GOBACK", "END-IF"] + ec._resp(opts, True, labels))  # fmt: skip
+        # #9247: GG-ITEM is cleared: GGCRETN reads item 2 as "the program codes RESP", so a stale 2 fires a RETURN plan
         if verb == "RETURN":
-            return [ec._name(target, "GG-NAME1")] + ec._call("GGCRETN", args) + ["GOBACK"]
+            return ([ec._name(target, "GG-NAME1"), "MOVE 0 TO GG-ITEM"] + ec._call("GGCRETN", args) + ["GOBACK"])  # fmt: skip
         # #4008: a failed XCTL (LENGERR, PGMIDERR) leaves control here, through the condition handling
         return ([ec._name(target, "GG-NAME1"), f"MOVE {1 if area else 0} TO GG-ITEM", "MOVE SPACES TO GG-FLAGS"]
                 + ec._call("GGCXCTL", args)
@@ -70,8 +71,11 @@ def command(
         )
         length = opts.get("LENGTH") or opts.get("FLENGTH") or (f"LENGTH OF {area}" if area else "0")
         ref = area or "GG-FLAGS"
+        # X80: GG-NUM is the item's static size (0: unknown), so the stub can say a LENGTH ran past it (the tail is undefined by IBM)
+        size = ec.ITEM_BYTES.get(area.upper(), 0) if area else 0
+        item = [f"MOVE {size} TO GG-NUM"]
         return ([ec._name(opts["PROGRAM"], "GG-NAME1"), f"MOVE {length} TO GG-LEN", f"MOVE {1 if area else 0} TO GG-ITEM"]
-                + chan + ec._call("GGCLINK", [f"BY REFERENCE {ref}"])
+                + item + chan + ec._call("GGCLINK", [f"BY REFERENCE {ref}"])
                 + ec._map_abend(labels)  # #6271 (X70): a planned abend at the LINK went to the exit, or ended the task
                 + ["IF GG-RESP = 0", f"    CALL 'GGCRUN' USING {ref}", "    CALL 'GGCLRET' USING GG-CICS"]
                 + [f"    {ln}" for ln in ec._transfer(labels)]

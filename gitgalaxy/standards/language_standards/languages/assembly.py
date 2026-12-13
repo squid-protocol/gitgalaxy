@@ -85,7 +85,7 @@ DEFINITION: dict[str, Any] = {
         "calls_out": CALLS_OUT_CALL_VERB,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
-        # Decisions only. EXCLUDES system exits/halts (bailout_hits) and, since
+        # Decisions only. EXCLUDES system exits/halts (Error Exits) and, since
         # #2764, every UNCONDITIONAL control transfer.
         #
         # BUG FIX #2764: this alternation used to carry `jmp|call|ret|b|bl|bx|blr`
@@ -112,7 +112,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(je|jne|jz|jnz|ja|jb|jl|jg|jge|jle|jae|jbe|cbz|cbnz|tbz|tbnz|beq|bne|loop)\b",
             re.I,
         ),
-        # 2. args (Parameters / Coupling)
+        # 2. args (Calls & Signatures With Arguments)
         # Assembly uses ABI registers for parameter coupling. Also covers the
         # legacy 8/16-bit x86 register forms (al/ah/ax, etc.) and the r8/r9
         # sub-register suffixes (r8d/r8w/r8b), since this language's own
@@ -127,7 +127,7 @@ DEFINITION: dict[str, Any] = {
             r"|a[xhl]|b[xhl]|c[xhl]|d[xhl]|si|di)\b",
             re.I,
         ),
-        # 3. linear (Sequential Boundaries)
+        # 3. structural_boundaries (Structural Keywords)
         # Data movement, arithmetic primitives, and unconditional control transfer
         # (calls, returns and unconditional jumps -- structure, not decisions;
         # #2764 relocated those here out of `branch`, the same "relocate, not
@@ -180,14 +180,14 @@ DEFINITION: dict[str, Any] = {
             re.M | re.I,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety (Defensive Programming / Validation)
+        # 6. safety (Defensive Checks: assert/try/guards, validation)
         # Stack preservation and defensive frame setups.
         # C2: frame mechanics/alignment are structure; CFI/pointer-auth hardening stays.
         "safety": re.compile(
             r"\b(endbr64|paciasp|autiasp|bti|retab)\b",
             re.I,
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_bypasses (Unsafe Constructs: indirect jumps and interrupt disabling)
         # Indirect jumps and hardware interrupt disabling.
         "safety_bypasses": re.compile(
             r"\b(?:jmp|call)\s+(?:\*|\[|[er]?[abcd]x|r\d+)\b|\bbr\s+[xw]\d+\b|\b(cli|msr\s+daifclr)\b",
@@ -204,7 +204,7 @@ DEFINITION: dict[str, Any] = {
             r"^[ \t]*(?:in|out)[ \t]+[a-z0-9]|\b(?:ins[bdw]|outs[bdw]|syscall|svc|int\s+0x80|sys_read|sys_open)\b",
             re.I | re.M,
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Linker-visible global exports.
         # BUG FIX #2730 (api contract): `EXTERN`/`IMPORT` declare a symbol
         # defined in *another* translation unit -- they make an outside name
@@ -369,7 +369,7 @@ DEFINITION: dict[str, Any] = {
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # Hard execution destruction and unrecoverable hardware exceptions. [cite: 780]
         "panics_and_aborts": re.compile(r"(?i)\b(?:hlt|ud2|brk|svc|int[ \t]+3)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # Forcing hardware threads to sleep or pause execution. [cite: 781]
         "thread_sleeps": re.compile(r"(?i)\b(?:pause|hlt|wfi|wfe)\b"),
         # 43. bitwise_ops (Bitwise Operations)
@@ -378,13 +378,13 @@ DEFINITION: dict[str, Any] = {
         # 44. sync_locks (Resource Management & Stability)
         # Explicit hardware coordination to prevent race conditions (e.g., atomic instructions, memory barriers). [cite: 783]
         "sync_locks": re.compile(r"(?i)\b(?:lock|xchg|cmpxchg|stxr|ldxr|dmb|dsb|isb)\b"),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         # Explicit locking of data to prevent mutation (e.g., read-only data sections or constants). [cite: 784]
         "immutability_locks": re.compile(r"(?i)\bequ\b|\.(?:rodata|rdata)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         # Assembly relies on manual memory management via standard instructions, lacking dedicated cleanup APIs. [cite: 785]
         "cleanup": re.compile(r"\b(?:call|bl)\s+_?free\b", re.I),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Logic hidden from view via visibility directives. [cite: 786]
         "encapsulation": re.compile(r"^[ \t]*(?:\.local|\.private)\b", re.M | re.I),
         # 48. listeners (Event Listeners / Observers)

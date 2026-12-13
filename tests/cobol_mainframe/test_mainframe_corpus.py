@@ -59,11 +59,29 @@ def test_committed_excerpt_matches_the_manifest(corpus):
 @pytest.mark.parametrize("corpus", CORPORA, ids=lambda c: c["name"])
 def test_committed_excerpt_is_byte_identical_to_the_clone(corpus):
     """Local only: skipped unless the corpus is fetched at its pin."""
+    _assert_excerpt_matches_clone(corpus)
+
+
+def _assert_excerpt_matches_clone(corpus):
     clone = mc.clone_path(corpus)
-    if not (clone / ".git").exists() or _git("rev-parse", "HEAD", cwd=clone) != corpus["ref"]:
+    # Check the clone exists BEFORE running git in it: cwd= a missing dir raises (#8572)
+    if not (clone / ".git").exists():
+        pytest.skip(f"{corpus['name']} not fetched (mainframe_corpus.py fetch)")
+    if not mc.at_pin(corpus, clone):  # a clone with no commit (broken fetch) is not fetched
         pytest.skip(f"{corpus['name']} not fetched (mainframe_corpus.py fetch)")
     for rel in corpus["excerpt"]["files"]:
         assert (mc.EXCERPTS / corpus["name"] / rel).read_bytes() == (clone / rel).read_bytes(), rel
+
+
+@pytest.mark.parametrize("make_git_dir", [False, True], ids=["no-clone-dir", "dir-without-git"])
+def test_excerpt_check_skips_when_the_clone_is_absent(tmp_path, monkeypatch, make_git_dir):
+    """#8572: a missing clone dir (CI) skips instead of raising from git's cwd."""
+    monkeypatch.setenv(mc.CACHE_ENV, str(tmp_path / "cache"))
+    corpus = CORPORA[0]
+    if make_git_dir:
+        mc.clone_path(corpus).mkdir(parents=True)
+    with pytest.raises(pytest.skip.Exception):
+        _assert_excerpt_matches_clone(corpus)
 
 
 @pytest.fixture
@@ -107,6 +125,42 @@ def test_require_clone_names_the_fetch_command(upstream, tmp_path, monkeypatch):
         mc.require_clone(upstream)
 
 
+def _archive_of(upstream, tmp_path, monkeypatch, **override):
+    """#9631: the pin's upstream removed, and an archive holding the same tree under a new, parentless commit."""
+    archive = tmp_path / "archive"
+    # #10000: the URL goes to git as it is; cutting its scheme off is not a path on Windows (`/C:/...`).
+    _git("clone", "-q", upstream["url"], str(archive), cwd=tmp_path)
+    tree = _git("rev-parse", f"{upstream['ref']}^{{tree}}", cwd=archive)
+    who = ("-c", "user.email=a@b", "-c", "user.name=n")
+    commit = _git(*who, "commit-tree", tree, "-m", "archive", cwd=archive)
+    _git("update-ref", "refs/heads/archived", commit, cwd=archive)
+    entry = {"url": str(archive), "commit": commit, "tree": tree, **override}
+    monkeypatch.setitem(mc.ARCHIVES, upstream["ref"], entry)
+    monkeypatch.setenv(mc.CACHE_ENV, str(tmp_path / "cache"))
+    return {**upstream, "url": (tmp_path / "gone").as_uri()}, commit
+
+
+def test_fetch_takes_the_archive_of_a_removed_upstream(upstream, tmp_path, monkeypatch):
+    corpus, commit = _archive_of(upstream, tmp_path, monkeypatch)
+    clone = mc.fetch(corpus)
+    assert _git("rev-parse", "HEAD", cwd=clone) == commit != corpus["ref"]
+    assert "PROG1" in (clone / "PROG.cbl").read_text(encoding="utf-8")
+    assert mc.require_clone(corpus) == clone
+    assert mc.fetch(corpus) == clone
+
+
+def test_an_archive_with_another_tree_is_not_the_pin(upstream, tmp_path, monkeypatch):
+    corpus, _ = _archive_of(upstream, tmp_path, monkeypatch, tree="0" * 40)
+    with pytest.raises(RuntimeError, match="not the pinned"):
+        mc.fetch(corpus)
+    with pytest.raises(SystemExit):
+        mc.require_clone(corpus)
+
+
+def test_every_archived_pin_is_a_manifest_pin():
+    assert set(mc.ARCHIVES) <= {c["ref"] for c in CORPORA}
+
+
 def test_scan_cache_is_keyed_by_ref_and_engine(upstream, tmp_path, monkeypatch):
     monkeypatch.setenv(mc.CACHE_ENV, str(tmp_path / "cache"))
     a = mc.db_path(upstream, engine="aaaa")
@@ -125,7 +179,7 @@ def test_excerpt_copies_files_license_and_provenance(upstream, tmp_path, monkeyp
 
 
 def test_unsafe_path_parts_flags_ignored_directory_names(tmp_path):
-    assert mc.unsafe_path_parts(Path("/srv/tmp/corpora")) == ["tmp"]
+    assert mc.unsafe_path_parts(Path("/srv/node_modules/corpora")) == ["node_modules"]
     assert mc.unsafe_path_parts(Path("/srv/corpora")) == []
 
 
@@ -184,7 +238,8 @@ def test_crucible_missing_checkout_is_refused(tmp_path, monkeypatch):
 
 def test_bare_fetch_takes_the_crucible_and_a_named_fetch_does_not():
     bare = mc.fetch_targets([])
-    assert bare[: len(CORPORA)] == CORPORA and [c["name"] for c in bare[len(CORPORA) :]] == ["cics-crucible"]
+    crucibles = [c["name"] for c in bare[len(CORPORA) :]]
+    assert bare[: len(CORPORA)] == CORPORA and crucibles == ["cics-crucible", "estate-crucible"]
     assert mc.fetch_targets([CORPORA[0]["name"]]) == [CORPORA[0]]
 
 

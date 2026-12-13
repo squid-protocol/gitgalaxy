@@ -7,9 +7,10 @@ external, unmodified tool, never vendored), as a referee-facts/1 document. Two m
   carry no PERFORM / GO TO edges and no PIC / USAGE / OCCURS / REDEFINES / VALUE clauses, so those channels
   are not produced in this mode (they are not scored as misses). The server asks the client to resolve
   copybooks (`copybook/resolve`, `file/content`); the adapter answers from the corpus's copybook dirs.
-  Unlike the CLI it does not stop on a program with a CALL or overflow on a large tree.
-* `--mode cli`: the headless `analysis` command with `--ast` (the #4377 first pass; every channel, but it
-  fails on any program with a CALL and overflows on large ASTs).
+  In our 2026-10 runs it parsed the members the 2.5.1 CLI did not (see below).
+* `--mode cli`: the headless `analysis` command with `--ast` (the #4377 first pass; every channel). With Che4z
+  2.5.1 on the #4377 corpora it exited without output on the CALL-containing programs we ran and ran out of
+  stack / memory on 2 large CICS programs; other versions were not tested (tests/tools/referees/README.md).
 
     python tests/tools/referees/che4z_adapter.py --corpus <name> --root <corpus clone> \
         --key tests/cobol_mainframe/answer_key/<name>.json --out facts/<name>/che4z.json
@@ -447,8 +448,14 @@ def che4z_doc(corpus: str, root: Path, key: dict[str, Any], mode: str = "lsp") -
             continue
         wall += time.perf_counter() - t0
         if "asts" not in out:
-            # 2.5.1's CLI prints only {uri, language} and exits 1 on a program with a CALL statement
-            F.add_file(doc, rel, {}, status="fail", error="analysis returned no AST and no diagnostics (CLI crash)")
+            # observed with 2.5.1 on the #4377 corpora: the CLI printed only {uri, language} and exited 1 on CALL programs
+            F.add_file(
+                doc,
+                rel,
+                {},
+                status="fail",
+                error="analysis returned no AST and no diagnostics (CLI exited without output)",
+            )
             continue
         syntax = [d for d in out.get("diagnostics", []) if d.get("severity") == "ERROR" and d.get("code") != "missing copybook"]  # fmt: skip
         try:

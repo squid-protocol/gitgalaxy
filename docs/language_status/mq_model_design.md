@@ -1,0 +1,132 @@
+# MQ model design: batch MQ, the connection model and MQ structures (#4514, #7065)
+
+Design only. No engine, translator or runtime code changes with this note. Owner OK 2026-12-09: design slice only, no
+engine build.
+
+## 1. Where the model stands
+
+The CICS-side model exists (register W1-W9; `gitgalaxy/standards/mq.py`; `det/mq.py`;
+`det/cobolrt/mq/QueueManager.java`; the oracle's `tests/equivalence/mq/ggmq.c`). It models MQOPEN, MQGET (destructive),
+MQPUT, MQPUT1 and MQCLOSE **from a CICS program**, Hconn `MQHC_DEF_HCONN`, one queue manager, local queues the case
+states (W3), the CICS task's unit of work (W5). Every other MQI call is in `mq.UNMODELLED`, a translation hole named
+with its reason (W6). The Warlords level estate (#7065) plants batch MQ and the other verbs with stand-in copybooks
+(W9); the first-time run is measured once, then support slices start (`mainframe-evidence-policy.md`, rule 5).
+
+IBM is the reference (rule 1); GnuCOBOL plus `ggmq.c` is the instrument, never z/OS. All page numbers are IBM MQ 9.4
+"Developing Applications Reference" (`ibm-manuals/mq94.refdev.txt`).
+
+## 2. What is modelled in a build (the order is section 5)
+
+### 2.1 The connection: MQCONN, MQDISC, batch Hconn
+IBM text (MQCONN, p. 635): "On z/OS, CICS applications do not have to issue this call ... However, the MQCONN and
+MQDISC calls are still accepted from CICS applications." So a CICS program may call them; today they are holes (W6).
+For batch: "For z/OS batch and TSO, only queue managers that reside on the same system as the application are
+connectable", and the nonshared handle's scope on z/OS batch is "the task (excluding subtasks of the task)" (Table 580).
+
+Modelled:
+- `MQCONN(QMgrName, Hconn, CompCode, Reason)`: QMgrName is the case's one queue manager (blank = the default, which the
+  case states); any other name returns `MQRC_Q_MGR_NAME_ERROR` (2058), as W3 does for an unknown object (the slice reads IBM's reason list for MQCONN to confirm the code before building). Hconn is a deterministic
+  handle (extends W4: handles 1, 2, 3 ...), the value is an assumption, never IBM's.
+- A second MQCONN on a live connection returns `MQCC_WARNING` / `MQRC_ALREADY_CONNECTED` (2002), the same handle
+  (MQCONN usage, "completion code MQCC_WARNING and reason code MQRC_ALREADY_CONNECTED when it connects to the same
+  queue manager").
+- `MQDISC(Hconn, CompCode, Reason)`: "If an MQDISC call is issued when the connection still has objects open ... the
+  queue manager closes those objects, with the close options set to MQCO_NONE" (MQDISC usage 1, p. 659); Hconn is then
+  undefined on z/OS (the model sets it to MQHC_UNUSABLE_HCONN or leaves it, **a stated assumption**; IBM: "undefined").
+- Every MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE / MQCMIT / MQBACK with an Hconn that is not a live handle:
+  `MQRC_HCONN_ERROR` (2018). Under CICS the default handle stays valid without MQCONN (W6).
+- MQCONNX: only `MQCNO_NONE`-class options and CNO version 1; every other option, the client-binding fields and the
+  CD structure are refused by name (section 3).
+
+### 2.2 The batch unit of work: MQCMIT, MQBACK, MQDISC and run end
+IBM text: MQCMIT "On z/OS, the call is used only by batch programs (including IMS batch DL/I programs)"; MQBACK likewise
+("Messages put as part of a unit of work are deleted; messages retrieved as part of a unit of work are reinstated").
+This is the batch counterpart of W5. Modelled:
+- Gets and puts under `MQGMO_SYNCPOINT` / `MQPMO_SYNCPOINT` join one **queue-manager-coordinated local unit of work**
+  ("specify the MQPMO_SYNCPOINT or MQGMO_SYNCPOINT option on the first MQPUT, MQPUT1, or MQGET call", MQBEGIN usage 1,
+  p. 608). MQCMIT makes puts visible and gets final; MQBACK deletes puts and reinstates gets, BackoutCount counted as in W5.
+- MQDISC with an open unit of work: "the queue manager issues the MQCMIT call on behalf of the application. The unit of
+  work is committed if possible, and backed out if not" (MQDISC usage 2a). Normal end without MQDISC on z/OS: "the actions
+  described in note 2a occur" (usage 2b), i.e. committed. Abnormal end without MQDISC: usage 2c is read in the build
+  slice and recorded as its own register row; until read, an abend with an open unit of work is **refused by name**
+  (the case stops on both sides), not assumed.
+- `MQCC_WARNING` `MQRC_BACKED_OUT` (2003) and `MQRC_OUTCOME_PENDING` (2124) on MQCMIT: the model returns neither
+  (no failing resource manager exists in it); a case that needs them is refused, listed in section 3.
+
+### 2.3 MQ structures (the "MQ structures" of the level)
+Today's stand-ins are the version-1 layouts of MQOD, MQMD, MQGMO, MQPMO and the modelled constants (W1). To cover the
+structures the Warlords plants use, the build slices add, each from the IBM field tables and each as a register row:
+- **MQCNO** (version 1) for MQCONNX; **MQBO** is NOT built (MQBEGIN refused, section 3).
+- **MQMD versions 1 and 2** (GroupId, MsgSeqNumber, Offset, MsgFlags, OriginalLength): only when the level plants them;
+  version-2 fields are inert in the model (a put copies them, a get returns them) and the grouping options stay refused.
+- **MQSD / MQSO, MQCBD, MQSTS, MQPD / MQIMPO / MQSMPO message properties**: layouts are written as stand-in copybooks so
+  the programs *scan and translate*, but the verbs that consume them stay refused (section 3). A structure alone never
+  earns an "executed-equivalent" claim.
+- Rule for every stand-in: written from the public field table, never IBM's copybook (rule 6); `MQLONG` stays a
+  fullword BINARY item, COMP-5 a hole (W6); StrucId, Version and every field the model gives meaning to are checked at
+  call time, a bad StrucId is `MQRC_MD_ERROR` / `MQRC_OD_ERROR` as IBM lists it, not a crash.
+
+### 2.4 Scan-side (engine, not the model)
+MQ calls from batch COBOL are scanned as ordinary CALLs today. The build adds a fact (not a score) listing, per
+program, the MQI verbs called, the queue names that are literals, and whether the program is batch or CICS
+(`add-fact-channel`). That feeds the "interface contracts" part of the #4514 epic (inventory of queues at the estate
+boundary) and the evidence report's MQ row.
+
+## 3. What stays ASSUMED, and what stays REFUSED, by name
+
+ASSUMED (stated in the register, judged against the model, not z/OS):
+- The queue manager's name, CCSID, queues and their contents are case facts; MSGDLVSQ / DEFPRTY / DEFPSIST as in W3 (the
+  W3 contradiction on the MSGDLVSQ default is open and not widened here).
+- Handle values (W4); Hconn after MQDISC; the pinned put clock (W8); a get with WAIT on an empty queue ends at once
+  with 2033 because no producer runs during the task (W2), which is also the batch rule.
+- One batch task, one connection at a time per Hconn; no subtasks (Table 580 scope).
+
+REFUSED by name (a translation hole or a stop on both sides; no model is built on assumptions alone, rule 8):
+
+| Call or feature | Reason, with the IBM text read |
+|---|---|
+| **MQBEGIN** (and MQBO) | IBM's MQBEGIN starts a unit "coordinated by the queue manager, and that can involve external resource managers"; those are "defined in the queue manager configuration file" (usage 5), a distributed-platform mechanism. The text read gives **no z/OS statement** for MQBEGIN, so there is no IBM z/OS behaviour to model against. Stays refused (owner OK 2026-12-09). |
+| **MQSTAT** (and MQSTS) | The call's text (p. 754) gives asynchronous-put, reconnection and reconnection-error status; reconnection types are "only valid for client connections" (a client is out of scope). The only z/OS statement is the CICS default Hconn. Asynchronous puts (`MQPMO_ASYNC_RESPONSE`) are themselves unmodelled, so there is nothing to report. Stays refused (owner OK 2026-12-09). |
+| MQCB / MQCTL | Asynchronous consumption: callbacks run on a second thread, so the outcome depends on a scheduler no oracle fixes. Refused (nothing deterministic to prove). |
+| MQSUB / MQSUBRQ | Publish / subscribe needs topic objects, the retained-publication store and subscription durability; none is in the oracle. |
+| MQINQ / MQSET | Object attributes; the model's queues carry only the W3 attributes. Not built until a burned program reads one (policy rule 2: nothing to prove); the planted level program is scanned, not proven. |
+| Message-handle calls (MQCRTMH, MQDLTMH, MQSETMP, MQINQMP, MQDLTMP, MQMHBUF, MQBUFMH) | Message properties; ungrounded in the oracle. |
+| MQRC_BACKED_OUT / MQRC_OUTCOME_PENDING / mixed outcome from MQCMIT | Need a failing second resource manager; none modelled. |
+| Remote, alias, model, dynamic and cluster queues; ObjectQMgrName; client connections; shared handles; MQCNO handle-share and reconnect options; connection to a queue sharing group | W3 / W6 refusals extended to MQCONNX. |
+| Message grouping and segmentation, MQGMO_CONVERT beyond the no-op (W7), report options, expiry, MAXDEPTH / MAXMSGL | Unchanged from W3 / W7. |
+| Abend with an open batch unit of work (until usage 2c is read) | Refused, section 2.2. |
+
+Burned-estate rule (`mainframe-evidence-policy.md`, rule 2): the burned CICS programs name no MQCONN, MQCONNX, MQDISC or
+any other verb (W6, `test_no_burned_program_is_batch_mq`). **Batch MQ has no burned consumer.** Therefore the batch
+model is proven on estate-crucible Warlords programs only after the owner burns that estate (rule 2 names the burned
+list; Warlords is a level estate, rule 5, "development data" after its first run). Until then batch MQ is
+**scan-and-translate evidence only**; no case is written for a non-burned census repo.
+
+## 4. Evidence levels the model supports (rule 1)
+The ladder is reported with counts, never "proven": translated (whole / holes / refused, with the table in section 3 as
+the reasons), executed-equivalent (cases, scenarios, diffs), paragraph and branch coverage, the assumptions of section 3
+relied on, and the residual risk (the oracle is GnuCOBOL plus `ggmq.c`). A program that calls a refused verb (even
+unreached) is not proven (rule 4's callee rule applied to verbs: a hole anywhere on the path caps the level).
+
+## 5. Build slices (each at most 5 hand-written files; order matters)
+
+1. **Level first-time run** (infra, estate-crucible, no engine): measure scan + translate of Warlords once, record the
+   numbers and date in its README; this is the baseline the later slices are judged against (rule 5).
+2. **Connection verbs in the models**: MQCONN / MQDISC / Hconn validity (`standards/mq.py`, `det/mq.py`,
+   `QueueManager.java`, `ggmq.c`, `test_det_mq.py`) with the register rows W10 (connection) and the W6 edit.
+3. **Batch unit of work**: MQCMIT / MQBACK, MQDISC and normal-end commit (the same model files, a register row W11 that
+   cites usage notes 1 and 2 of MQBEGIN and MQDISC; reads usage 2c for the abend rule).
+4. **MQCONNX with MQCNO v1**: the structure's stand-in copybook, the option check, the refusals of section 3, tests.
+5. **MQ structure stand-ins** (MQMD v2, MQCNO, MQSD, MQSTS, MQPD, MQCBD): copybooks written from the field tables, the
+   scan fact `mq_verbs` per program (`add-fact-channel`, its own PR if over the file cap), register row.
+6. **Equivalence case(s)** for a batch MQ program, only once the owner burns a program that uses it (policy rule 2).
+7. **Evidence report row** for MQ levels and the interface-contract inventory of queues (the #4514 part 3), counts only.
+8. **Verbs left refused**: a test that pins each section 3 row to its reason (extends
+   `test_every_other_mqi_verb_is_refused_by_name_with_its_reason`), so a verb cannot leave the refused set silently.
+
+MQINQ / MQSET and MQSUB are **not** slices: they enter the build only when a burned program reads one.
+
+## 6. Open IBM-text reads before slices 2-3
+- MQDISC usage 2c (abnormal end) and the MQCONN usage notes 6 (z/OS batch / IMS connect rules) are read in slice 2 / 3.
+- The DEFINE QLOCAL page (MSGDLVSQ / DEFPRTY / DEFPSIST defaults) is not in the local manuals (W3's open item).
+- The z/OS reason code for an MQ call on an Hconn after MQDISC is not read; slice 2 reads it or refuses the case.

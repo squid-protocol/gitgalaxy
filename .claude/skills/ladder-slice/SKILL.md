@@ -22,6 +22,9 @@ A venv without tree-sitter-language-pack gives a FALSE "not proven" -- `--check`
 
 - `gh pr list -R squid-protocol/gitgalaxy --state all --search "6072 PROGRAM"` and the issue's latest comments: is
   the program already lifted, or in an open PR? Then stop and report "premise false" -- no PR.
+- **Stay in your labelled estate** (#7497). The task's `[ladder:<estate>]` tag (`<estate>/<family>` for cics-crucible)
+  bounds the slice. If nothing is left to land there, stop and report why: no PR, and never move into another estate
+  or family (another slice may be working it; the next measure queues it).
 - The coverage you plan from must be today's: `det_sweep_coverage/<case>.json` `measured_at`, not the issue text
   (the issue's numbers are a snapshot).
 - Infeasible entries are one file per case (`tests/equivalence/infeasible_outcomes/<case>.json`): if another live
@@ -100,7 +103,7 @@ Known traps: `ladder_gaps.py` crashes on a paragraph entry from a copybook (`NAM
 ## 5. Refresh chain (after every edit AND after every `git merge origin/main`)
 
 `tests/tools/ladder_refresh.py CASE...` runs steps 1-3 below as one command and prints the before/after paragraph and
-net-branch table for the PR body (`--dry-run` lists the chain, `--work DIR`, `--skip-tests`; burned estates only; the
+net-branch table for the PR body (`--dry-run` lists the chain, `--work DIR`, `--help` shows how to leave out the pin tests; burned estates only; the
 ledger is updated only if every case proved). Its "before" column reads the working-tree ledger: take before numbers from `git show origin/main:tests/equivalence/det_sweep_coverage/<case>.json` (#6292). Run it again after every `git merge origin/main`. By hand, in order:
 1. `proof_sweep.py --det-only --cases CASE --faults all --work DIR`, then `det_coverage_ledger.py update DIR`
    (update takes a proof_sweep work dir, not a det_port run).
@@ -116,12 +119,14 @@ Run targeted tests, not the whole `tests/cobol_mainframe` (it times out); CI run
 
 - **Estate-sized, data-only (owner 2026-10-23: CI is the limit).** One estate per PR, one or both rungs, every
   program in it. Case data -- `case.json`, scenario input files, infeasible entries -- and generated files (ledgers,
-  evidence records, `-generated` twins) don't count toward the 5-file cap. Data-only ladder PRs merged in 9-53 min at
+  evidence records, `-generated` twins) don't count toward the file cap. Data-only ladder PRs merged in 9-53 min at
   any size; the slow ones (78-158 min, 4-13 commits) all changed code.
+- **Not the new-case rule:** a NEW equivalence case is one program per PR (#8422); a ladder slice adds scenarios to existing cases, one estate per PR.
 - **No code in a ladder PR.** A harness / tool / translator change it needs is its own small PR first (this slice
   queues after it), or the outcome stays open citing #6271.
 - **Never let one program hold the estate:** a program that won't close in the run is dropped to **Remaining
   slices** with what's left; ship the rest.
+- **Never edit `tests/equivalence/det_sweep_durations.json`** (#8422): the nightly owns it and a case with no entry weighs the median in `proof_sweep.py --shard`; no test or gate fails on it, and an added line conflicts with sibling PRs.
 - No per-slice JSON-only test file: the det-sweep ratchet already checks the cases.
 - Body: before/after table per program (paragraphs live/run, net branches, infeasible added with reasons), the
   outcomes left open and why (#6271 cite, owner hold), "Part of #6072".

@@ -69,6 +69,22 @@ BASELINE_PATH = Path(__file__).resolve().parent / "dead_key_audit_baseline.json"
 # apart from "the code changed, re-check this."
 # ==============================================================================
 ALLOWLIST = {
+    # The forge's estate dict is built by its caller (tests/tools/equivalence_forged_spring.py forge_estate, #8886), outside
+    # gitgalaxy/: the library members of a control-statement dataset, read by BatchForge for a `LIB(MEMBER)` SYSIN.
+    "control_members": "BatchForge estate key written by the caller in tests/tools/equivalence_forged_spring.py (#8886)",
+    "catalog_seeds": "BatchForge estate key written by the caller in tests/tools/equivalence_forged_spring.py (#8886)",
+    # gap-prevalence/1 summary keys written by tests/tools/gap_prevalence.py (outside gitgalaxy/) and read by
+    # gitgalaxy/tools/readiness/aggregate.py (#4727).
+    "by_era_programs": "gap-prevalence/1 key written by tests/tools/gap_prevalence.py (#4727)",
+    "gap": "gap-prevalence/1 key written by tests/tools/gap_prevalence.py (#4727)",
+    "shapes": "gap-prevalence/1 key written by tests/tools/gap_prevalence.py (#4727)",
+    "whole_now": "gap-prevalence/1 key written by tests/tools/gap_prevalence.py (#4727)",
+    # state_rehydrator reads these from a sqlite3.Row of the baseline file_data / excluded_artifacts tables: they are
+    # COLUMN names, created by the recorder's CREATE TABLE SQL (record_keeper.py), never a dict literal the walker sees (#8774).
+    "raw_state_unreferenced": "file_data column read back from a sqlite3.Row by state_rehydrator (#8774)",
+    "exclusion_reason": "excluded_artifacts column read back from a sqlite3.Row by state_rehydrator (#8774)",
+    # A scanned repo's own package.json `workspaces` field (core/package_self_reference.py, #4254): never a literal here.
+    "workspaces": "scanned repo's package.json key, read by package_self_reference.workspace_packages (#4254)",
     # The equivalence harness (tests/tools/equivalence.py cobc_failure_report) writes it into report.json; port_runner
     # reads it back (#8325). The producer lives outside gitgalaxy/.
     "cobol_compile_failed": "report.json key written by tests/tools/equivalence.py, read by port_runner (#8325)",
@@ -223,7 +239,9 @@ ALLOWLIST = {
     "galaxyscope": "top-level section name in a user's .galaxyscope.yml project config file",
     "GITGALAXY_LICENSE_KEY": "environment variable (os.environ.get), not a repo-produced dict",
     "GITGALAXY_DISABLE_GIT_HISTORY": "environment variable (os.environ.get), not a repo-produced dict (#2976)",
+    "GITGALAXY_FILE_COST_OUT": "environment variable (os.environ.get) set by tests/tools/scan_cost_gate.py, not a repo-produced dict (#11022)",
     "GITGALAXY_ASSESS_OFFLINE": "environment variable (os.environ.get) set by the assess subprocess env in tools/readiness/offline.py, not a repo-produced dict (#5235)",
+    "GITGALAXY_DET_PROTO": "environment variable (os.environ.get): the det translator's opt-in prototype stages (det/program.proto), set by the person running det_port.py / java_spot.py, not a repo-produced dict (#10822)",
     "GALAXYSCOPE_MAX_WORKERS": "environment variable (os.environ.get), not a repo-produced dict (#2988)",
     "vulnerability_density_min": "optional risk_tuning YAML key (signal_processor.py risk-equation-style tuning)",
     "asymptotic_dampener": "optional risk_tuning YAML key (signal_processor.py)",
@@ -241,6 +259,8 @@ ALLOWLIST = {
     # there), not in a Python dict literal this walker can see.
     "author": "SQLite column, schema confirmed in record_keeper.py (state_rehydrator.py)",
     "file_path": "SQLite column, schema confirmed in record_keeper.py (state_rehydrator.py)",
+    "structural_mass": "SQLite column, schema confirmed in record_keeper.py (state_rehydrator.py); #8430 removed the ML feature dict that used to spell it",
+    "silo_risk": "SQLite column, schema confirmed in record_keeper.py (state_rehydrator.py); #8430 removed the ML feature dict that used to spell it",
     "src/hacked.py": "test fixture value inside state_rehydrator.py's own embedded test, not a real key",
     # --- Dynamically-keyed dicts (walker can't trace the indirection) ---
     # audit_recorder.py builds a dict keyed by each entry's own "label" value
@@ -268,7 +288,7 @@ ALLOWLIST = {
     "bidi_layout": "Data dataclass field, written by target_as_dict's vars() (port tickets, #3987)",
     "record_charset": "Data dataclass field, written by target_as_dict's vars() (port tickets, #3987)",
     # --- External user-provided data ---
-    "known_programs": "user-provided IR JSON field, documented as external input (terabyte_log_scanner.py)",
+    "known_programs": "user-provided IR JSON field, documented as external input (log_scanner.py)",
     # --- Regex named-capture-group access, not dict keys ---
     # detector.py's _apply_literal_shield/_slice_by_terminator (#1184) read
     # m.group("comment")/m.groupdict().get("comment") -- a re.Match named

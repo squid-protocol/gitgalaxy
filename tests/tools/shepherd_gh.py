@@ -58,6 +58,7 @@ from urllib.parse import quote
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ci_digest  # noqa: E402
 import flake_history  # noqa: E402
+import matrix_plan  # noqa: E402
 import pr_check  # noqa: E402
 
 REPO_SLUG = pr_check.REPO_SLUG
@@ -79,6 +80,7 @@ OWNER_TEXT = (
     "Workflows: read and write. The shepherd will not try again while `" + OWNER + "` is set; remove the label to "
     "let it retry."
 )
+UNKNOWN = "?"  # #9887: _perm's value when the lookup failed or came back empty (never a real GitHub permission)
 WRITE = {"admin", "maintain", "write"}  # the collaborator permissions that may set a request label
 INFRA_RERUNS = 3  # an outage (Docker Hub 429/504, 2026-10-09) outlasts one rerun
 RETRY_GAP = 15 * 60  # seconds between reruns of the same run's failed jobs
@@ -155,9 +157,16 @@ def writer(permission: str | None) -> bool:
     return permission in WRITE
 
 
+def unverified(permission: str | None) -> bool:
+    """#9887: the lookup failed (UNKNOWN). That is no answer: the label stays and the next pass retries."""
+    return permission == UNKNOWN
+
+
 def _gates(check: str) -> bool:
     """Whether a check's result holds the merge (#6919): not the shepherd's own jobs, not an ADVISORY check."""
-    own = check == "shepherd" or check.startswith("shepherd (")  # "shepherd (label event)", its base name, a pending one
+    own = check == "shepherd" or check.startswith(
+        "shepherd ("
+    )  # "shepherd (label event)", its base name, a pending one
     return not own and _base_name(check) not in ADVISORY
 
 
@@ -194,7 +203,16 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
     acts: list[dict[str, Any]] = []
     labels = set(s["labels"])
     ev_label, sender = s.get("event_label"), s.get("sender")
-    if ev_label in REQUESTS and sender is not None and not writer(sender.get("permission")):
+    actors = s.get("label_actors") or {}
+    lookup_failed = unverified((sender or {}).get("permission")) or any(
+        unverified((a or {}).get("permission")) for n_, a in actors.items() if n_ in labels
+    )
+    if (
+        ev_label in REQUESTS
+        and sender is not None
+        and not writer(sender.get("permission"))
+        and not unverified(sender.get("permission"))
+    ):
         labels.discard(ev_label)
         acts.append({"op": "unlabel", "label": ev_label})
         acts.append(
@@ -204,9 +222,10 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
                 f"write access to this repository, so it was removed. Maintainers set these labels ({DOCS}).",
             }
         )
-    actors = s.get("label_actors") or {}
     for name in sorted(labels & set(REQUESTS)):  # the timeline's labeler, for labels this event did not add
         actor = actors.get(name)
+        if actor is not None and unverified(actor.get("permission")):
+            continue  # #9887: a failed lookup is not a negative answer
         if actor is None or not writer(actor.get("permission")):
             labels.discard(name)
             who = f"@{actor['login']}" if actor and actor.get("login") else "an unknown user (no labeled event found)"
@@ -224,7 +243,7 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
         acts.append({"op": "rerun_det", "sha": s["head_sha"]})
     dropped = False
     pending = bool(s.get("pending_update"))
-    if MERGE in labels and not pending and not s.get("approved") and not s.get("awaiting"):
+    if MERGE in labels and not pending and not s.get("approved") and not s.get("awaiting") and not lookup_failed:
         # the head moved since a maintainer's label, or was never approved: nothing merges the unreviewed head
         labels.discard(MERGE)
         dropped = True
@@ -292,7 +311,8 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
         blocked.append("failing: " + _names(blocking))
     for d in s.get("depends_open", []):
         blocked.append(f"Depends on #{d}, which is still open")
-    if MATRIX in labels and s["matrix"] != "green":
+    matrix_on = MATRIX in labels or bool(s.get("matrix_implied"))  # #8425: the plan can ask for it too
+    if matrix_on and s["matrix"] != "green":
         blocked.append(f"full-suite matrix {MATRIX_TEXT.get(s['matrix'], s['matrix'])}")
     if pending and MERGE in labels:
         blocked.append("a bot update of the branch is in progress")
@@ -301,6 +321,8 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
         acts.append(
             {"op": "note", "msg": f"{MERGE}: awaiting approval marker; re-add the label to approve (no action)"}
         )
+    if lookup_failed and MERGE in labels and not s.get("approved") and not s.get("awaiting"):
+        blocked.append("the labeler's permission could not be read (retried next pass)")  # #9887
     if s.get("record_approval") and MERGE in labels and not s.get("carried"):
         actor = (s.get("label_actors") or {}).get(MERGE) or {}
         acts.append({"op": "approve", "sha": sha, "login": actor.get("login") or "shepherd"})
@@ -317,7 +339,7 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
         acts.append({"op": "automerge", "on": True, "sha": sha})
     elif not want and s["auto_merge"] and (dropped or s.get("removed") == MERGE or req):
         acts.append({"op": "automerge", "on": False})
-    if MATRIX in labels and s["matrix"] == "none" and not s["head_fork"]:
+    if matrix_on and s["matrix"] == "none" and not s["head_fork"]:
         acts.append({"op": "dispatch", "ref": s["head_ref"]})
 
     # no update_branch for a PR that is merely behind main (#5134): each push restarts its CI. The one case the bot does
@@ -436,6 +458,23 @@ def clean_main_merge(api: Api, approved: str, head: str, base_ref: str) -> bool:
     return merged == theirs and not (set(mine) & set(theirs))
 
 
+def bot_update_result(api: Api, approved: str, head: str, base_ref: str) -> bool:
+    """True when `head` is the shepherd's own update-branch merge of main into the approved head (#8136).
+
+    update-branch is asynchronous, so the shepherd's `to=` marker can name the old head (or be missing) when the merge
+    lands a moment later. The shape is then read from the commit: two parents, the approved head first, a second parent
+    already on main, and GitHub's own `web-flow` as committer (a hand-made merge has another committer)."""
+    try:
+        c = api(f"repos/{REPO_SLUG}/commits/{head}") or {}
+        parents = [x["sha"] for x in c.get("parents", [])]
+        if len(parents) != 2 or parents[0] != approved or (c.get("committer") or {}).get("login") != "web-flow":
+            return False
+        st = (api(f"repos/{REPO_SLUG}/compare/{quote(base_ref, safe='')}...{parents[1]}") or {}).get("status")
+    except (SystemExit, KeyError, TypeError):
+        return False
+    return st in ("behind", "identical")
+
+
 TRUSTED_BOTS_ENV = "SHEPHERD_TRUSTED_BOTS"
 
 
@@ -456,9 +495,9 @@ def trusted_bots(api: Api) -> set[str]:
 
 def _perm(api: Api, login: str) -> str | None:
     try:
-        return api(f"repos/{REPO_SLUG}/collaborators/{login}/permission").get("permission")
-    except SystemExit:
-        return None  # unreadable: not a writer
+        return api(f"repos/{REPO_SLUG}/collaborators/{login}/permission").get("permission") or UNKNOWN
+    except (SystemExit, AttributeError):
+        return UNKNOWN  # unreadable: neither writer nor non-writer (#9887); nothing is approved, the label is kept
 
 
 def head_pushed_at(api: Api, sha: str) -> str | None:
@@ -706,6 +745,12 @@ def gather(
         if frm == approved_sha and to == sha:
             parents = [x["sha"] for x in api(f"repos/{REPO_SLUG}/commits/{sha}").get("parents", [])]
             carried = approved = len(parents) == 2 and parents[0] == approved_sha
+        elif (
+            frm == approved_sha
+            and to in ("", frm)
+            and bot_update_result(api, approved_sha, sha, (pr.get("base") or {}).get("ref") or "main")
+        ):  # #8136: the marker was written before the async update-branch landed
+            carried = approved = True
         elif frm == approved_sha and not to:
             pending = True
         else:  # someone else's plain merge of main (the web "update branch", a local `git merge`): same approval
@@ -715,7 +760,12 @@ def gather(
     head_fork = head_repo != REPO_SLUG
     matrix = "none"
     matrix_url = ""
-    if MATRIX in labels:
+    # #8425: a merge-labelled PR that fixes a red main or adds a platform-sensitive test runs the matrix without the
+    # label (matrix_plan.py); decide() reads matrix_implied like the label. A failed read selects nothing.
+    implied: list[str] = []
+    if MERGE in labels and MATRIX not in labels and not head_fork:
+        implied = matrix_plan.plan_pr(api, n, pr.get("body"), REPO_SLUG)
+    if MATRIX in labels or implied:
         if head_fork:
             matrix = "fork"
         else:
@@ -732,6 +782,8 @@ def gather(
     digest_text = ci_digest.render(digest) if digest["failed"] else ""
     if matrix == "red":
         digest_text += f"\nfull-suite matrix failed on this head: {matrix_url}"
+        if implied:
+            digest_text += "\nIt ran without a label because: " + "; ".join(implied)
     if pr.get("mergeable_state") == "dirty":
         digest_text += (
             "\nThis PR conflicts with main, so no checks ran. Merge origin/main into it and regenerate "
@@ -771,6 +823,7 @@ def gather(
         "labels": labels,
         "depends_open": depends_open,
         "matrix": matrix,
+        **({"matrix_implied": implied} if implied else {}),
         "label_actors": actors,
         "approved": approved,
         "record_approval": record,
@@ -794,6 +847,11 @@ def gather(
 
 
 # --- apply: the actions, through gh ----------------------------------------------------------------------------------
+
+
+HEAD_POLLS = 6
+HEAD_POLL_S = 2.0
+_sleep = time.sleep  # a test replaces it
 
 
 def apply(n: int, s: dict[str, Any], acts: list[dict[str, Any]], run: Run = _run) -> list[str]:
@@ -824,6 +882,10 @@ def apply(n: int, s: dict[str, Any], acts: list[dict[str, Any]], run: Run = _run
             "already running" in f"{r.stderr or ''} {r.stdout or ''}".lower()
         ):
             detail = "skipped (already running)"
+        elif (what.startswith("unlabel ") or what.startswith("remove ")) and "label does not exist" in err.lower():
+            # GitHub's 404 for removing a label the PR does not carry: the state asked for already holds. A reconcile pass that
+            # lost a race with another actor (or a label deleted from the repo) went red on it (CI shepherd, #9629, 2026-11-29)
+            detail = "skipped (label already absent)"
         elif what == "auto-merge off" and "can't disable auto-merge" in err.lower():
             # GitHub's answer when auto-merge is not on: the state asked for already holds (#7594 went red on it)
             detail = "skipped (auto-merge already off)"
@@ -918,9 +980,14 @@ def apply(n: int, s: dict[str, Any], acts: list[dict[str, Any]], run: Run = _run
             )
             new = old
             if not r.returncode:
-                g = run(["gh", "api", f"repos/{REPO_SLUG}/pulls/{n}", "-q", ".head.sha"])
-                got = (g.stdout or "").strip()
-                new = got if re.fullmatch(r"[0-9a-f]{40}", got) else old
+                for attempt in range(HEAD_POLLS):  # #8136: update-branch returns 202; the head moves a moment later
+                    if attempt:
+                        _sleep(HEAD_POLL_S)
+                    g = run(["gh", "api", f"repos/{REPO_SLUG}/pulls/{n}", "-q", ".head.sha"])
+                    got = (g.stdout or "").strip()
+                    new = got if re.fullmatch(r"[0-9a-f]{40}", got) else old
+                    if new != old:
+                        break
             run(["gh", "api", f"repos/{REPO_SLUG}/issues/{n}/comments", "-f",
                  f"body=<!-- shepherd-update from={old} to={new} -->"])  # fmt: skip
             if r.returncode:

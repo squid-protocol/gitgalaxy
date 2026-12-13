@@ -1,0 +1,883 @@
+"""Tree-sitter oracles for the keyword-family validity tool (#8863): what a function does, read from a real parser, per language.
+
+`family_oracle.py` scores a scan's family columns against an oracle. Python's is the `ast` module; the languages here use tree-sitter
+(`tree_sitter_language_pack`, the `translator` extra). Each language is one `Spec`: which node types are functions, branches, closures and
+throws, how to read a function's name and parameters, and which callee names mean print, sleep, regex, clock, file/network I/O or process exit.
+Those callee lists are the oracle's own reading of what the family names promise, written here and kept apart from the rules in `standards/`
+so the two can disagree. Every list is provisional until the family definitions (#8862) are settled.
+
+Only constructs that mean the same thing in every language are scored: branches, parameters, closures, annotations/attributes/decorators, throws
+and exits, bitwise operators in operator position, print, sleep, regex, clock, I/O, and a preceding doc comment. A language gains an oracle by
+adding a Spec and running the scan of one real repository through `family_oracle.py`.
+"""
+
+from __future__ import annotations
+
+import collections
+import re
+from dataclasses import dataclass, field
+from typing import Any, NamedTuple
+
+_COMMON_FAMILIES = (
+    (
+        "struct_branch",
+        "branch",
+        "decision points: if/else arms, loops, case/default arms, conditional expressions (not && and ||: those are short_circuit's, corollary 0; not catch handlers, goto, return or break: contract corollaries 1 and 3)",
+        "branch",
+    ),
+    (
+        "struct_short_circuit",
+        "short_circuit",
+        "boolean operators whose right operand is evaluated only when the left does not decide: && || and or",
+        "short_circuit",
+    ),
+    ("args", "args", "declared parameters", "args"),
+    (
+        "struct_closures",
+        "closures",
+        "anonymous callables: function literals, lambdas, arrow functions, closures",
+        "closures",
+    ),
+    ("struct_decorators", "decorators", "annotations, attributes or decorators on the function", "decorators"),
+    ("state_bailout_hits", "bailout", "throw / panic / unreachable marker / process exit", "panics_and_aborts"),
+    (
+        "bitwise_ops",
+        "bitwise",
+        "bitwise operators in operator position: << >> ^ & | ~ (and the compound assignments)",
+        "bitwise_ops",
+    ),
+    ("state_print_hits", "print", "ad-hoc debug output to the console", "debug_prints"),
+    ("state_halt_hits", "sleep", "sleeps and timed waits", "thread_sleeps"),
+    ("arch_regex", "regex", "evaluates or builds a regular expression", "regex_execution"),
+    (
+        "arch_time",
+        "time",
+        "instantiates or computes with a clock or calendar value: now/time/date constructors, durations, formatting",
+        "time_date_logic",
+    ),
+    ("arch_io", "io", "opens or reads/writes a file or a network connection", "io"),
+    ("is_documented", "doc", "structured documentation directly above (/** */, ///, godoc)", "doc"),
+)
+
+
+class Family(NamedTuple):
+    column: str
+    oracle: str
+    sentence: str
+    rule: str
+
+
+@dataclass(frozen=True)
+class Spec:
+    ts_name: str
+    exts: tuple[str, ...]
+    func_types: frozenset[str]
+    closure_types: frozenset[str]
+    branch_types: frozenset[str]
+    throw_types: frozenset[str]
+    call_types: frozenset[str]
+    calls: dict[str, tuple[str, ...]] = field(default_factory=dict)  # oracle key -> callee patterns
+    regex_node_types: frozenset[str] = frozenset()  # a regex literal is itself an execution site (JavaScript)
+    skip_families: frozenset[str] = frozenset()  # columns the language has no oracle for
+
+
+def _fs(*xs: str) -> frozenset[str]:
+    return frozenset(xs)
+
+
+_JS_CALLS = {
+    "print": (
+        "console.log",
+        "console.info",
+        "console.warn",
+        "console.error",
+        "console.debug",
+        "console.table",
+        "console.trace",
+    ),
+    "sleep": ("setTimeout", "setInterval", "setImmediate", "sleep", "delay"),
+    "regex": ("RegExp", "test", "exec", "match", "matchAll"),
+    "time": (
+        "Date.",
+        "Date",
+        "performance.now",
+        "process.hrtime",
+        "moment",
+        "dayjs",
+        "Intl.DateTimeFormat",
+        "console.time",
+        "console.timeEnd",
+    ),
+    "io": (
+        "fs.",
+        "fetch",
+        "XMLHttpRequest",
+        "http.request",
+        "https.request",
+        "http.get",
+        "https.get",
+        "axios.",
+        "readFile",
+        "writeFile",
+        "createReadStream",
+        "createWriteStream",
+    ),
+    "bailout": ("process.exit", "process.abort"),
+}
+
+SPECS: dict[str, Spec] = {
+    "go": Spec(
+        "go",
+        (".go",),
+        _fs("function_declaration", "method_declaration"),
+        _fs("func_literal"),
+        _fs("if_statement", "for_statement", "expression_case", "type_case", "communication_case"),
+        _fs(),
+        _fs("call_expression"),
+        {
+            "print": ("fmt.Print", "fmt.Printf", "fmt.Println", "println", "print"),
+            "sleep": ("time.Sleep", "time.After", "time.Tick", "time.NewTimer", "time.NewTicker"),
+            # #9343: `re.MatchString(s)` on a *regexp.Regexp value evaluates the expression too (contract: "a match ... call at its invocation")
+            "regex": ("regexp.", "MatchString"),
+            # time_date_logic: a clock or calendar value, duration arithmetic, a formatting or timezone call. Timers
+            # (time.After / Tick / NewTimer / NewTicker / AfterFunc) are timed waits: thread_sleeps' (#8868)
+            "time": (
+                "time.Now",
+                "time.Since",
+                "time.Until",
+                "time.Unix",
+                "time.UnixMilli",
+                "time.UnixMicro",
+                "time.Date",
+                "time.Parse",
+                "time.ParseDuration",
+                "time.ParseInLocation",
+                "time.Duration",
+                "time.LoadLocation",
+                "time.FixedZone",
+            ),
+            "io": (
+                "os.Open",
+                "os.Create",
+                "os.ReadFile",
+                "os.WriteFile",
+                "os.OpenFile",
+                "os.Mkdir",
+                "os.MkdirAll",
+                "os.Remove",
+                "os.RemoveAll",
+                "os.ReadDir",
+                "os.Stat",
+                "ioutil.",
+                "bufio.",
+                "net.Dial",
+                "net.Listen",
+                "http.Get",
+                "http.Post",
+                "filepath.Walk",
+                "filepath.WalkDir",
+                "io.Copy",
+                "io.ReadAll",
+                "io.ReadFull",
+                "io.WriteString",
+            ),
+            "bailout": ("panic", "os.Exit", "log.Fatal", "log.Fatalf", "log.Fatalln", "log.Panic", "log.Panicf"),
+        },
+    ),
+    "rust": Spec(
+        "rust",
+        (".rs",),
+        _fs("function_item"),
+        _fs("closure_expression"),
+        # `try_expression` is the `?` operator: a conditional early return (Ok continues, Err leaves), a runtime choice
+        # between paths that desugars to a `match`; branch contract corollary 3 excludes only UNCONDITIONAL transfers (#8868).
+        _fs("if_expression", "for_expression", "while_expression", "loop_expression", "match_arm", "try_expression"),
+        _fs(),
+        _fs("call_expression", "macro_invocation"),
+        {
+            "print": ("println!", "print!", "eprintln!", "eprint!", "dbg!"),
+            "sleep": ("thread::sleep", "std::thread::sleep", "tokio::time::sleep", "time::sleep", "sleep"),
+            "regex": ("Regex::new", "RegexSet::new", "RegexBuilder::new", "Regex::"),
+            "time": (
+                "Instant::",
+                "SystemTime::",
+                "Utc::",
+                "Local::",
+                "Duration::",
+                "chrono::",
+                "DateTime::",
+                "NaiveDate::",
+            ),
+            "io": (
+                "File::open",
+                "File::create",
+                "OpenOptions::new",
+                "fs::read",
+                "fs::write",
+                "fs::read_to_string",
+                "fs::create_dir",
+                "fs::create_dir_all",
+                "fs::remove_file",
+                "fs::read_dir",
+                "fs::copy",
+                # #9340: the contract names a socket or file opened by a named type (the rule counts these type-path calls too)
+                "fs::metadata",
+                "fs::rename",
+                "fs::remove_dir",
+                "fs::remove_dir_all",
+                "File::",
+                "OpenOptions::",
+                "TcpStream::",
+                "TcpListener::",
+                "UdpSocket::",
+                "UnixStream::",
+                "UnixListener::",
+                "UnixDatagram::",
+                "io::stdin",
+                "io::stdout",
+                "stdin",
+                "stdout",
+            ),
+            "bailout": (
+                "panic!",
+                "unreachable!",
+                "todo!",
+                "unimplemented!",
+                "process::exit",
+                "std::process::exit",
+                # no bare "exit": `span.exit()` / `guard.exit()` method calls are not a process exit (#8868)
+            ),
+        },
+    ),
+    "javascript": Spec(
+        "javascript",
+        (".js", ".mjs", ".cjs", ".jsx"),
+        _fs("function_declaration", "generator_function_declaration", "method_definition"),
+        _fs("arrow_function", "function_expression", "generator_function"),
+        _fs(
+            "if_statement",
+            "for_statement",
+            "for_in_statement",
+            "while_statement",
+            "do_statement",
+            "switch_case",
+            "ternary_expression",
+        ),
+        _fs("throw_statement"),
+        _fs("call_expression", "new_expression"),
+        _JS_CALLS,
+        regex_node_types=_fs("regex"),
+    ),
+    "typescript": Spec(
+        "typescript",
+        (".ts", ".mts", ".cts"),
+        _fs("function_declaration", "generator_function_declaration", "method_definition"),
+        _fs("arrow_function", "function_expression", "generator_function"),
+        _fs(
+            "if_statement",
+            "for_statement",
+            "for_in_statement",
+            "while_statement",
+            "do_statement",
+            "switch_case",
+            "ternary_expression",
+        ),
+        _fs("throw_statement"),
+        _fs("call_expression", "new_expression"),
+        _JS_CALLS,
+        regex_node_types=_fs("regex"),
+    ),
+    "java": Spec(
+        "java",
+        (".java",),
+        _fs("method_declaration", "constructor_declaration"),
+        _fs("lambda_expression"),
+        _fs(
+            "if_statement",
+            "for_statement",
+            "enhanced_for_statement",
+            "while_statement",
+            "do_statement",
+            "switch_block_statement_group",
+            "switch_rule",
+            "ternary_expression",
+        ),
+        _fs("throw_statement"),
+        _fs("method_invocation", "object_creation_expression"),
+        {
+            "print": (
+                "System.out.print",
+                "System.out.println",
+                "System.out.printf",
+                "System.err.print",
+                "System.err.println",
+                "System.err.printf",
+                # #8863: the print contract names a "diagnostic stream ... trace call": a no-argument printStackTrace() writes the
+                # trace to System.err for a developer to read, the same as System.err.println.
+                "printStackTrace",
+            ),
+            "sleep": (
+                "Thread.sleep",
+                "TimeUnit.SECONDS.sleep",
+                "TimeUnit.MILLISECONDS.sleep",
+                "SECONDS.sleep",
+                "MILLISECONDS.sleep",
+            ),
+            # #9763: `String.replaceAll` / `replaceFirst` / `split` each take a regular expression and evaluate it at the call
+            "regex": ("Pattern.compile", "Pattern.matches", "replaceAll", "replaceFirst", "split"),
+            "time": (
+                "System.currentTimeMillis",
+                "System.nanoTime",
+                "Instant.",
+                "Duration.",
+                "LocalDate.",
+                "LocalDateTime.",
+                "LocalTime.",
+                "ZonedDateTime.",
+                "OffsetDateTime.",
+                "Period.",
+                "Clock.",
+                "TimeUnit.",
+                "ChronoUnit.",
+                "DateTimeFormatter.",
+                "Date",
+                "Calendar.",
+                "SimpleDateFormat",
+            ),
+            "io": (
+                "Files.",
+                "Paths.get",
+                "FileReader",
+                "FileWriter",
+                "FileInputStream",
+                "FileOutputStream",
+                "BufferedReader",
+                "BufferedWriter",
+                "Socket",
+                "ServerSocket",
+                "URL",
+                "HttpURLConnection",
+                "RandomAccessFile",
+            ),
+            "bailout": ("System.exit", "Runtime.getRuntime().exit", "Runtime.getRuntime().halt"),
+        },
+    ),
+    "c": Spec(
+        "c",
+        (".c", ".h"),
+        _fs("function_definition"),
+        _fs(),
+        _fs(
+            "if_statement",
+            "for_statement",
+            "while_statement",
+            "do_statement",
+            "case_statement",
+            "conditional_expression",
+        ),
+        _fs(),
+        _fs("call_expression"),
+        {
+            "print": (
+                "printf",
+                "fprintf",
+                "puts",
+                "putchar",
+                "perror",
+                "vprintf",
+                "vfprintf",
+                "fputs",
+                "fputc",
+                "putc",
+            ),
+            "sleep": ("sleep", "usleep", "nanosleep", "Sleep", "thrd_sleep"),
+            "regex": ("regcomp", "regexec", "regfree", "pcre_compile", "pcre_exec", "pcre2_compile", "pcre2_match"),
+            "time": (
+                "time",
+                "clock",
+                "gettimeofday",
+                "clock_gettime",
+                "localtime",
+                "gmtime",
+                "strftime",
+                "strptime",
+                "difftime",
+                "mktime",
+                "timegm",
+                "ctime",
+                "asctime",
+                "localtime_r",
+                "gmtime_r",
+            ),
+            "io": (
+                "fopen",
+                "fread",
+                "fwrite",
+                # no fclose / close: closing a handle is cleanup's (contract), as the C rule says (#8868)
+                "open",
+                "read",
+                "write",
+                "socket",
+                "send",
+                "recv",
+                "connect",
+                "accept",
+                "bind",
+                "listen",
+                "fgets",
+                "fscanf",
+                "fseek",
+                "mmap",
+                # #9334: the contract's "moves data between the program and a system outside its own runtime" also names
+                # the stream writers and the libc transfer / file-system calls the C rule counts (#8868)
+                "fputs",
+                "fputc",
+                "getline",
+                "getdelim",
+                "pread",
+                "pwrite",
+                "recvfrom",
+                "sendto",
+                "recvmsg",
+                "sendmsg",
+                "stat",
+                "rename",
+            ),
+            "bailout": ("exit", "abort", "_exit", "_Exit", "quick_exit"),
+        },
+        skip_families=_fs("struct_closures"),
+    ),
+}
+
+
+_EXTRA_MODULES = (
+    "family_oracle_specs_a",
+    "family_oracle_specs_b",
+    "family_oracle_specs_c",
+)  # C#, Kotlin, Swift, Scala; Ruby, PHP, Lua, shell; C++
+_extras_loaded = False
+
+
+# The language pack has renamed grammars between releases; try each name a grammar has been known by.
+GRAMMAR_ALIASES: dict[str, tuple[str, ...]] = {
+    "c_sharp": ("c_sharp", "csharp"),
+    "csharp": ("csharp", "c_sharp"),
+    "objc": ("objc", "objective_c", "objectivec"),
+    "bash": ("bash", "shell"),
+    "cpp": ("cpp", "c_plus_plus"),
+}
+
+
+def get_parser(ts_name: str):
+    """A tree-sitter parser for `ts_name`, falling back through the names the pack has used for it (C# is `c_sharp` in one release and `csharp` in another)."""
+    import tree_sitter_language_pack
+
+    last: Exception | None = None
+    for name in GRAMMAR_ALIASES.get(ts_name, (ts_name,)):
+        try:
+            return tree_sitter_language_pack.get_parser(name)
+        except Exception as exc:
+            last = exc
+    raise last if last is not None else LookupError(ts_name)
+
+
+def _load_extras() -> None:
+    """Register the oracles that carry their own node maps (family_oracle_specs_a / _b). Idempotent; a missing module is skipped."""
+    global _extras_loaded
+    if _extras_loaded:
+        return
+    _extras_loaded = True
+    import importlib
+
+    for name in _EXTRA_MODULES:
+        try:
+            importlib.import_module(name).register()
+        except ImportError:
+            continue
+
+
+def languages() -> list[str]:
+    _load_extras()
+    return sorted(SPECS)
+
+
+def _text(node) -> str:
+    return node.text.decode("utf-8", "surrogateescape") if node is not None else ""
+
+
+def _inner(d):
+    """The declarator one level in: its `declarator` field, or (C++ `reference_declarator`, which has no field) its first named child."""
+    nxt = d.child_by_field_name("declarator")
+    if nxt is None and d.type == "reference_declarator":
+        nxt = next((c for c in d.named_children if "declarator" in c.type or c.type.endswith("identifier")), None)
+    return nxt
+
+
+def _name(spec: Spec, node) -> str:
+    if spec.ts_name in ("c", "cpp"):
+        d = node.child_by_field_name("declarator")
+        while d is not None and d.type in (
+            "pointer_declarator",
+            "reference_declarator",
+            "function_declarator",
+            "parenthesized_declarator",
+            "attributed_declarator",
+        ):
+            d = _inner(d)
+        return _text(d)
+    return _text(node.child_by_field_name("name"))
+
+
+def _callee(node) -> str:
+    """The callee's text with whitespace removed: `fmt.Println`, `println!`, `System.out.println`, `FileReader`."""
+    t = node.type
+    if t == "method_invocation":
+        obj, name = node.child_by_field_name("object"), node.child_by_field_name("name")
+        full = f"{_text(obj)}.{_text(name)}" if obj is not None else _text(name)
+    elif t == "macro_invocation":
+        full = _text(node.child_by_field_name("macro")) + "!"
+    elif t == "object_creation_expression":
+        full = _text(node.child_by_field_name("type"))
+    elif t == "new_expression":
+        full = _text(node.child_by_field_name("constructor"))
+    else:
+        full = _text(node.child_by_field_name("function"))
+    return "".join(full.split())
+
+
+# C stdio writers that take the stream as their first argument (the last, for fputs/fputc/putc's second): output addressed to a
+# file or writer is not a debug print (debug_prints contract), so only a console stream counts.
+_STREAM_PRINTS = frozenset({"fprintf", "vfprintf", "fputs", "fputc", "putc"})
+_CONSOLE_STREAMS = frozenset({"stdout", "stderr"})
+
+
+def _to_console(call) -> bool:
+    """True when a stream-addressed call (`fprintf(stderr, ...)`, `fputs("x", stdout)`) writes to stdout or stderr."""
+    args = call.child_by_field_name("arguments")
+    if args is None:
+        return False
+    parts = [c for c in args.children if c.is_named]
+    return any(_text(a).strip() in _CONSOLE_STREAMS for a in parts)
+
+
+_MACRO_PATH_CALL = re.compile(r"([A-Za-z_]\w*(?:::[A-Za-z_]\w*)+)[ \t]*\(")
+
+
+def _matches(full: str, patterns: tuple[str, ...]) -> str | None:
+    """The pattern `full` matches: a prefix ending in `.` or `::`, `Name.` forms, the exact callee, or the last segment of a bare name."""
+    last = full.replace("::", ".").split(".")[-1]
+    for p in patterns:
+        if p.endswith((".", "::")):
+            if full.startswith(p) or ("::" + p) in full or ("." + p) in full:
+                return p
+        elif full == p or full.endswith(("." + p, "::" + p)) or (("." not in p and "::" not in p) and last == p):
+            return p
+    return None
+
+
+_JS_REGEX_RECEIVER_METHODS = frozenset({"test", "exec"})
+_REGEX_ARG_METHODS = frozenset({"match", "matchAll"})
+_JAVA_BARE_REGEX_METHODS = frozenset({"replaceAll", "replaceFirst", "split"})
+
+
+def _is_regexp_expr(node) -> bool:
+    """A regex literal, or `RegExp(...)` / `new RegExp(...)` (#10881)."""
+    if node is None:
+        return False
+    if node.type == "regex":
+        return True
+    if node.type == "parenthesized_expression":
+        return any(_is_regexp_expr(c) for c in node.children if c.is_named)
+    if node.type in ("new_expression", "call_expression"):
+        callee = node.child_by_field_name("constructor" if node.type == "new_expression" else "function")
+        return _text(callee) == "RegExp"
+    return False
+
+
+def _bare_regex_call_ok(spec: Spec, node, hit: str) -> bool:
+    """A bare method name (`test`, `match`, `split`) is a regex site only when the receiver or an argument shows a regex (#10881).
+
+    `db.exec(sql)`, `QUnit.test(...)`, `t.match("a", "b")` and `clients.matchAll()` share the names but evaluate no regular expression.
+    JavaScript/TypeScript: `.test` / `.exec` need a regex receiver; `.match` / `.matchAll` need a regex argument. Java: `split`,
+    `replaceAll`, `replaceFirst` need a string-literal or `Pattern` first argument (`List.replaceAll(lambda)` is not one).
+    """
+    if spec.ts_name in ("javascript", "typescript"):
+        if hit not in _JS_REGEX_RECEIVER_METHODS and hit not in _REGEX_ARG_METHODS:
+            return True
+        fn = node.child_by_field_name("function")
+        if fn is None or fn.type != "member_expression":
+            return False  # a bare `test(...)` / `match(...)` call has no receiver
+        args = node.child_by_field_name("arguments")
+        if hit in _JS_REGEX_RECEIVER_METHODS:
+            return _is_regexp_expr(fn.child_by_field_name("object"))
+        return args is not None and any(_is_regexp_expr(a) for a in args.children if a.is_named)
+    if spec.ts_name == "java" and hit in _JAVA_BARE_REGEX_METHODS:
+        args = node.child_by_field_name("arguments")
+        first = next((a for a in args.children if a.is_named), None) if args is not None else None
+        if first is None:
+            return False
+        return first.type == "string_literal" or _text(first).startswith("Pattern.")
+    return True
+
+
+def _assigned_name(node) -> tuple[str, list[int]]:
+    """`const f = () => {}`, `exports.f = function () {}`, `{ f: () => {} }`: the name a function expression is bound to, and the lines to key it by."""
+    p = node.parent
+    if p is None:
+        return "", []
+    if p.type == "variable_declarator":
+        name = _text(p.child_by_field_name("name"))
+    elif p.type == "assignment_expression":
+        name = _text(p.child_by_field_name("left")).split(".")[-1]
+    elif p.type == "pair":
+        name = _text(p.child_by_field_name("key"))
+    elif p.type in ("public_field_definition", "field_definition"):
+        name = _text(p.child_by_field_name("name") or p.child_by_field_name("property"))
+    else:
+        return "", []
+    lines = {node.start_point[0] + 1, p.start_point[0] + 1}
+    if p.parent is not None:
+        lines.add(p.parent.start_point[0] + 1)
+    return name, sorted(lines)
+
+
+def _params(spec: Spec, node) -> int:
+    params = node.child_by_field_name("parameters")
+    if params is None and spec.ts_name in ("c", "cpp"):
+        d = node.child_by_field_name("declarator")
+        while d is not None and d.type != "function_declarator":
+            d = _inner(d)
+        params = d.child_by_field_name("parameters") if d is not None else None
+    if params is None:
+        return 0
+    n = 0
+    for c in params.named_children:
+        if "comment" in c.type:
+            continue
+        if spec.ts_name == "go" and c.type in ("parameter_declaration", "variadic_parameter_declaration"):
+            n += max(1, len(c.children_by_field_name("name")))
+        elif spec.ts_name in ("c", "cpp"):
+            if (c.type == "parameter_declaration" and _text(c).strip() != "void") or c.type == "variadic_parameter":
+                n += 1
+        else:
+            n += 1
+    return n
+
+
+def _own_attributes(node) -> list:
+    """Rust, pack 1.28: attributes and doc comments are the item's own `attributes` child, no longer its siblings."""
+    return [a for c in node.children if c.type == "attributes" for a in c.named_children]
+
+
+def _decorators(node, go: bool = False) -> list[str]:
+    out: list[str] = [_text(a).split("(")[0] for a in _own_attributes(node) if a.type == "attribute_item"]
+    for c in node.children:
+        if c.type == "modifiers":  # Java: annotations sit inside the modifiers
+            out.extend(_text(m).split("(")[0] for m in c.children if m.type in ("marker_annotation", "annotation"))
+        elif c.type == "decorator":
+            out.append(_text(c).split("(")[0])
+        elif c.type == "formal_parameters":  # #8863: a TS parameter decorator (`@Inject() x`) sits inside the parameter
+            for p in c.children:
+                out.extend(_text(d).split("(")[0] for d in p.children if d.type == "decorator")
+                # #9800: a Java parameter's annotation (`put(@NonNull String key)`) sits in the parameter's modifiers
+                for m in p.children:
+                    if m.type == "modifiers":
+                        out.extend(
+                            _text(x).split("(")[0] for x in m.children if x.type in ("marker_annotation", "annotation")
+                        )
+    prev = node.prev_named_sibling
+    while prev is not None and (prev.type in ("attribute_item", "decorator") or "comment" in prev.type):
+        if prev.type in ("attribute_item", "decorator"):
+            out.append(_text(prev).split("(")[0])
+        elif go and node.type != "func_literal" and _text(prev).startswith("//go:"):
+            out.append(_text(prev).split()[0])  # #8868: a Go pragma line (`//go:noinline`) above the function
+        below = prev
+        prev = prev.prev_named_sibling
+        if go and prev is not None and prev.end_point[0] + 1 < below.start_point[0]:
+            break  # a blank line detaches the lines above (a file-level `//go:build` is not the function's)
+    if go:
+        # #8868: Go's attribute syntax on a declaration is the field tag: a tagged field of a type declared in the function
+        stack = list(node.children)
+        while stack:
+            n = stack.pop()
+            if n.type == "field_declaration" and n.child_by_field_name("tag") is not None:
+                out.append("struct-tag")
+            stack.extend(n.children)
+    return out
+
+
+def _documented(spec: Spec, node) -> bool:
+    """A doc comment directly above, in the language's structured style: `/** */` (C, Java, JS, TS), `///` / `//!` / `/** */` (Rust), any comment (Go: godoc)."""
+    fn_node = node
+    if spec.ts_name == "typescript":
+        # #8863: the doc sits above `export function f` / `export const f = () =>`, the wrapper's sibling, not the function's
+        while node.parent is not None and node.parent.type in (
+            "export_statement",
+            "lexical_declaration",
+            "variable_declaration",
+            "variable_declarator",
+            # #8863: the doc sits above the property or field that holds the function (`/** d */ key: (x) => ...`)
+            "pair",
+            "public_field_definition",
+        ):
+            node = node.parent
+        # #8863: a documented parameter (`constructor(/** the name */ public name: string)`) is structured documentation
+        # in the signature the tool reads
+        params = next((c for c in fn_node.children if c.type == "formal_parameters"), None)
+        if params is not None and any(
+            c.type == "comment" and _text(c).lstrip().startswith("/**") for c in params.children
+        ):
+            return True
+    elif spec.ts_name == "javascript":
+        # #8868: the same wrappers in the JavaScript grammar (`export default function f`, `const f = () =>`, `key: function () {}`,
+        # a class field, and `a.b = function () {}` / `this.f = function () {}`, whose doc sits above the assignment statement)
+        while node.parent is not None and (
+            node.parent.type
+            in (
+                "export_statement",
+                "lexical_declaration",
+                "variable_declaration",
+                "variable_declarator",
+                "pair",
+                "field_definition",
+                "expression_statement",
+            )
+            or (node.parent.type == "assignment_expression" and node.parent.child_by_field_name("right") == node)
+        ):
+            node = node.parent
+    if any("comment" in a.type and _text(a).startswith(("///", "/**")) for a in _own_attributes(node)):
+        return True
+    prev = node.prev_named_sibling
+    while prev is not None and prev.type in ("attribute_item", "decorator"):
+        prev = prev.prev_named_sibling
+    if prev is None or "comment" not in prev.type or prev.end_point[0] < node.start_point[0] - 1:
+        return False
+    text = _text(prev).lstrip()
+    if spec.ts_name == "go":
+        return True
+    if spec.ts_name == "rust":
+        return text.startswith(("///", "//!", "/**", "/*!"))
+    return text.startswith(("/**", "/*!"))
+
+
+class TreeSitterOracle:
+    def __init__(self, spec: Spec) -> None:
+        self.spec = spec
+        self.exts = spec.exts
+        self.families = tuple(Family(*f) for f in _COMMON_FAMILIES if f[0] not in spec.skip_families)
+        self._parser: Any = None
+
+    def index(self, text: str) -> dict:
+        if self._parser is None:
+            self._parser = get_parser(self.spec.ts_name)
+        root = self._parser.parse(text.encode("utf-8", "surrogateescape")).root_node
+        index: dict = {}
+        stack = [root]
+        while stack:
+            node = stack.pop()
+            if node.type in self.spec.func_types:
+                name = _name(self.spec, node)
+                if name:
+                    index.setdefault((name, node.start_point[0] + 1), node)
+                    nm = node.child_by_field_name("name")
+                    if nm is not None:
+                        index.setdefault((name, nm.start_point[0] + 1), node)
+                    prev = (
+                        node.prev_named_sibling
+                    )  # a scan may key a decorated function by its first attribute or doc-comment line
+                    while prev is not None and (prev.type in ("attribute_item", "decorator") or "comment" in prev.type):
+                        index.setdefault((name, prev.start_point[0] + 1), node)
+                        prev = prev.prev_named_sibling
+            elif node.type in self.spec.closure_types and self.spec.ts_name in ("javascript", "typescript"):
+                name, lines = _assigned_name(node)
+                if not name:
+                    nm = node.child_by_field_name("name")  # a named function expression
+                    name, lines = _text(nm), [node.start_point[0] + 1]
+                for line in lines if name else []:
+                    index.setdefault((name, line), node)
+            stack.extend(node.children)
+        return index
+
+    def count(self, fn) -> tuple[collections.Counter, dict]:
+        spec = self.spec
+        n: collections.Counter[str] = collections.Counter()
+        tokens: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
+
+        def add(key: str, tok: str | None = None) -> None:
+            n[key] += 1
+            if tok:
+                tokens[key][tok] += 1
+
+        stack = list(fn.children)
+        while stack:
+            node = stack.pop()
+            stack.extend(node.children)
+            if not node.is_named:  # keyword and operator tokens (the `function` keyword is not a function)
+                continue
+            t = node.type
+            if t in spec.branch_types:
+                add("branch", t)
+            elif t in ("binary_expression", "boolean_operator"):
+                op = _text(node.child_by_field_name("operator"))
+                if op in ("&&", "||", "and", "or"):
+                    add("short_circuit", op)
+                if op in ("<<", ">>", ">>>", "^", "&^", "&", "|"):
+                    add("bitwise", op)
+            elif t == "unary_expression" and _text(node.child_by_field_name("operator")) in (
+                "~",
+                "^",  # Go's unary complement (`^uint32(0)`); no other oracle language has a unary `^`
+            ):
+                add("bitwise", "~")
+            elif "assignment" in t and _text(node.child_by_field_name("operator")) in (
+                "<<=",
+                ">>=",
+                ">>>=",
+                "^=",
+                "&=",
+                "|=",
+                "&^=",
+            ):
+                add("bitwise", _text(node.child_by_field_name("operator")))
+            if t in spec.closure_types:
+                add("closures")
+            if t in spec.throw_types:
+                add("bailout", "throw")
+            if t in spec.regex_node_types:
+                add("regex", "regex-literal")
+            if t in spec.call_types:
+                full = _callee(node)
+                for key, pats in spec.calls.items():
+                    hit = _matches(full, pats)
+                    if hit and not (key == "print" and hit in _STREAM_PRINTS and not _to_console(node)):
+                        if key == "regex" and not _bare_regex_call_ok(spec, node, hit):
+                            continue
+                        add(key, hit)
+                if t == "macro_invocation" and spec.ts_name == "rust":
+                    # #9340: a macro's argument list is an opaque token tree to the grammar, but `assert_ok!(TcpListener::bind(..))`
+                    # still opens the socket: read the type-path calls inside it for the I/O family (the contract names the operation)
+                    body = next((c for c in node.children if c.type == "token_tree"), None)
+                    if body is not None:
+                        for m in _MACRO_PATH_CALL.finditer(_text(body)):
+                            hit = _matches(m.group(1), spec.calls["io"])
+                            if hit:
+                                add("io", hit)
+        n["args"] = _params(spec, fn)
+        deco = _decorators(fn, spec.ts_name == "go")
+        if deco:
+            n["decorators"] = len(deco)
+            for d in deco:
+                tokens["decorators"][d] += 1
+        n["doc"] = 1 if _documented(spec, fn) else 0
+        return n, tokens
+
+
+_ORACLES: dict[str, TreeSitterOracle] = {}
+
+
+def get_oracle(lang: str) -> TreeSitterOracle | None:
+    _load_extras()
+    if lang not in SPECS:
+        return None
+    if lang not in _ORACLES:
+        _ORACLES[lang] = TreeSitterOracle(SPECS[lang])
+    return _ORACLES[lang]

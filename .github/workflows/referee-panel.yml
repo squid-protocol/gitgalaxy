@@ -52,7 +52,7 @@ jobs:
             ci/requirements/*.txt
 
       - name: Setup Java
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"  # mapa needs 21; Che4z 17+; Cobrix 11+
@@ -60,7 +60,7 @@ jobs:
       - name: Install GitGalaxy
         run: |
           tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
-          pip install --no-build-isolation -e ".[full]"
+          tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e ".[full]"
           # py-tree-sitter >= 0.22 for the tree-sitter-cobol-enterprise adapter
           tests/tools/ci_retry.sh 4 10 -- pip install "tree-sitter==0.26.0"
 
@@ -79,11 +79,11 @@ jobs:
           cd "$REFEREES_DIR/cobrix"
           git init -q
           git remote add origin https://github.com/AbsaOSS/cobrix
-          git fetch -q --depth 1 origin "$REFEREE_COBRIX_SHA"
+          "$GITHUB_WORKSPACE/tests/tools/ci_retry.sh" 4 10 -- git fetch -q --depth 1 origin "$REFEREE_COBRIX_SHA"
           git checkout -q FETCH_HEAD
           # the parent POM still targets Java 7, which current JDKs refuse
-          mvn -q -B -pl cobol-parser -am -DskipTests -Dmaven.compiler.source=8 -Dmaven.compiler.target=8 package
-          mvn -q -B -pl cobol-parser dependency:build-classpath -Dmdep.outputFile="$REFEREES_DIR/cobrix.m2.cp"
+          "$GITHUB_WORKSPACE/tests/tools/ci_retry.sh" 4 10 -- mvn -q -B -pl cobol-parser -am -DskipTests -Dmaven.compiler.source=8 -Dmaven.compiler.target=8 package
+          "$GITHUB_WORKSPACE/tests/tools/ci_retry.sh" 4 10 -- mvn -q -B -pl cobol-parser dependency:build-classpath -Dmdep.outputFile="$REFEREES_DIR/cobrix.m2.cp"
           # the classpath names jars in ~/.m2, which the referee cache does not hold: copy them next to the install
           mkdir -p "$REFEREES_DIR/cobrix-lib"
           tr ':' '\n' < "$REFEREES_DIR/cobrix.m2.cp" | while read -r j || [ -n "$j" ]; do cp "$j" "$REFEREES_DIR/cobrix-lib/"; done
@@ -96,7 +96,7 @@ jobs:
           cd "$REFEREES_DIR/tree-sitter-cobol-enterprise"
           git init -q
           git remote add origin https://github.com/Spantree/tree-sitter-cobol-enterprise
-          git fetch -q --depth 1 origin "$REFEREE_TREESITTER_SHA"
+          "$GITHUB_WORKSPACE/tests/tools/ci_retry.sh" 4 10 -- git fetch -q --depth 1 origin "$REFEREE_TREESITTER_SHA"
           git checkout -q FETCH_HEAD
           cd "$REFEREES_DIR"
           "$GITHUB_WORKSPACE/tests/tools/ci_retry.sh" 4 10 -- npm install --no-save "tree-sitter-cli@$REFEREE_TREESITTER_CLI"
@@ -110,7 +110,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$REFEREES_DIR/che4z"
-          gh release download "$REFEREE_CHE4Z_TAG" -R eclipse-che4z/che-che4z-lsp-for-cobol \
+          "$GITHUB_WORKSPACE/tests/tools/ci_retry.sh" 4 10 -- gh release download "$REFEREE_CHE4Z_TAG" -R eclipse-che4z/che-che4z-lsp-for-cobol \
             -p "cobol-language-support-$REFEREE_CHE4Z_TAG.vsix" -D "$REFEREES_DIR/che4z"
           unzip -q "$REFEREES_DIR/che4z/cobol-language-support-$REFEREE_CHE4Z_TAG.vsix" -d "$REFEREES_DIR/che4z/vsix"
 
@@ -121,7 +121,7 @@ jobs:
           cd "$REFEREES_DIR/mapa"
           git init -q
           git remote add origin https://github.com/cschneid-the-elder/mapa
-          git fetch -q --depth 1 origin "$REFEREE_MAPA_SHA"
+          "$GITHUB_WORKSPACE/tests/tools/ci_retry.sh" 4 10 -- git fetch -q --depth 1 origin "$REFEREE_MAPA_SHA"
           git checkout -q FETCH_HEAD
 
       # Saved right after the installs, not at job end: a panel run that exits 1 must not cost the next night a reinstall.
@@ -144,12 +144,14 @@ jobs:
             echo "MAPA_CALLTREE_JAR=$REFEREES_DIR/mapa/cobol/CallTree.jar"
           } >> "$GITHUB_ENV"
 
+      # Share the mainframe-corpora cache the ground-truth jobs keep warm: ibm/example-health-apis is gone from
+      # GitHub (404), so a cold clone of the pinned corpora fails and that cache holds the only CI copy.
       - name: Restore the pinned corpora
         id: corpora
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .mainframe_corpora
-          key: referee-panel-corpora-${{ hashFiles('tests/cobol_mainframe/corpora.json') }}
+          key: mainframe-corpora-${{ hashFiles('tests/cobol_mainframe/corpora.json') }}
 
       - name: Fetch the pinned corpora
         run: |
@@ -157,12 +159,12 @@ jobs:
           PYTHONPATH="$PWD" python tests/tools/mainframe_corpus.py fetch
 
       - name: Save the pinned corpora
-        if: steps.corpora.outputs.cache-hit != 'true'
+        if: github.event_name != 'pull_request' && steps.corpora.outputs.cache-hit != 'true'
         continue-on-error: true  # best effort: a miss only costs the next run a clone
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .mainframe_corpora
-          key: referee-panel-corpora-${{ hashFiles('tests/cobol_mainframe/corpora.json') }}
+          key: mainframe-corpora-${{ hashFiles('tests/cobol_mainframe/corpora.json') }}
 
       - name: Run the panel
         run: |
@@ -184,6 +186,7 @@ jobs:
       - name: Upload the scorecard
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        continue-on-error: true  # advisory record (#8424)
         with:
           name: referee-panel-${{ github.run_id }}
           path: |

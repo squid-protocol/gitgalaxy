@@ -12,7 +12,9 @@ FILE = "jcl/SRT.jcl"
 DATASETS = [{"dd": "SORTIN", "dsn": "APP.IN"}, {"dd": "SORTOUT", "dsn": "APP.OUT"}]  # no DCB stated
 
 
-def _forge(program: str, decks: dict[str, str], dds: list[dict] | None = None) -> BatchForge:
+def _forge(
+    program: str, decks: dict[str, str], dds: list[dict] | None = None, members: dict[str, str] | None = None
+) -> BatchForge:
     steps = [
         {"step": "RUN", "ordinal": 1, "line": 2, "program": "POSTIT"},
         {"step": "SRT", "ordinal": 2, "line": 4, "program": program},
@@ -25,7 +27,9 @@ def _forge(program: str, decks: dict[str, str], dds: list[dict] | None = None) -
         },
     }
     skeletons = {"POSTIT": {"program": {"program_ids": ["POSTIT"], "file": "cbl/POSTIT.cbl"}}}
-    return BatchForge(skeletons, {"sections": sections}, "com.gitgalaxy", load_target(None))
+    return BatchForge(
+        skeletons, {"sections": sections, "control_members": members or {}}, "com.gitgalaxy", load_target(None)
+    )
 
 
 def _line(forge: BatchForge) -> str:
@@ -42,6 +46,7 @@ def _line(forge: BatchForge) -> str:
         (" SORT FIELDS=(1,4,CH,A)\n", "SORT"),
         (" SORT FIELDS=COPY\n", "COPY"),
         (" MERGE FIELDS=(1,4,CH,A),EQUALS\n", "MERGE"),
+        (" OPTION EQUALS\n SORT FIELDS=(1,4,CH,A)\n SUM FIELDS=NONE\n", "SORT"),  # SUM is modelled (#4890)
     ],
 )
 def test_a_modelled_step_says_why_it_is_not_run(program, sysin, verb):
@@ -60,7 +65,7 @@ def test_symnames_are_read_with_the_sysin():
     [
         (" SORT FIELDS=(1,4,CH,A)\n OUTFIL FNAMES=OUT1\n", "the OUTFIL statement"),
         (" SORT FIELDS=(1,4,FI,A)\n", "FI"),
-        (" SORT FIELDS=(1,4,CH,A)\n SUM FIELDS=NONE\n", "the SUM statement"),
+        (" SORT FIELDS=(1,4,CH,A)\n SUM FIELDS=(5,3,ZD)\n", "SUM FIELDS a ZD field"),
         ("", "no SORT or MERGE statement"),
     ],
 )

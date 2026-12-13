@@ -1,0 +1,36 @@
+name: ReDoS Recheck Sweep
+
+# #10127: small-audits.yml runs the static ReDoS analysis (recheck, pinned in ci/recheck/) only on the patterns a PR
+# changes, so a pattern nobody touches is never looked at again. This sweeps every existing pattern weekly and fails on
+# an exact exponential / polynomial (degree 3+) verdict that tests/redos_recheck_baseline.json does not list, or on a
+# listed one that no longer fails (the baseline only shrinks). A failure opens a `ci-red-main` issue (main-watch.yml).
+# Read-only; no pull_request trigger (it reads no PR input and would hold a runner for the whole analysis).
+
+on:
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout GitGalaxy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # --ignore-scripts: no install script of the dependency (or of what it pulls in) runs on the runner.
+      - name: Install recheck (pinned)
+        run: tests/tools/ci_retry.sh 4 10 -- npm ci --ignore-scripts --prefix ci/recheck
+
+      - name: Sweep every existing regex pattern
+        run: python3 tests/tools/redos_recheck.py --sweep

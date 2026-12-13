@@ -82,7 +82,7 @@ def test_swift_at_prefixed_attributes_leading_boundary_regression():
 
 def test_swift_empty_parens_calls_boundary_regression():
     r = LANGUAGE_DEFINITIONS["swift"]["rules"]
-    assert r["memory_alloc"].search("ptr.deallocate()")
+    assert r["cleanup"].search("ptr.deallocate()")
     assert r["memory_alloc"].search("let p = UnsafeMutablePointer<Int>.allocate(capacity: 1)")
     assert r["time_date_logic"].search("let now = Date()")
     assert r["ipc_rpc_bridges"].search("let p = Process()")
@@ -128,7 +128,7 @@ _SWIFT_SIMPLE_CASES = [
     ("dependency_injection", "@Environment(\\.foo) var foo", "containerView = UIView()"),
     ("macros", "#Preview {", "#if DEBUG"),
     ("pointers", "let p: UnsafeMutablePointer<Int>", "pointerValue = 5"),
-    ("memory_alloc", "ptr.deallocate()", "freeSpace = 100"),
+    ("memory_alloc", "ptr.allocate(capacity: 4)", "freeSpace = 100"),
     ("telemetry", 'Logger().info("message")', "logging_enabled = true"),
     ("debug_prints", 'print("debug")', "printer.log(msg)"),
     ("explicit_casts", "value as? String", "isValid = true"),
@@ -148,7 +148,7 @@ _SWIFT_SIMPLE_CASES = [
     ("ipc_rpc_bridges", "URLSession.shared.dataTask(with: url)", "processedCount += 1"),
     # DEEP ADVERSARIAL CASES
     ("branch", "repeat { x += 1 } while x < 3", "throws(Error)"),  # 2822 corollary 1
-    ("branch", "try? perform()", "a != b"),
+    ("branch", "let v = a ? b : c", "try? perform()"),  # #8895: try? is an optional, the ternary is the decision
     ("branch", "for await item in stream {", "formatItem(stream)"),
     ("branch", "guard x > 0 else { return }", "catch let error as NSError {"),  # 2822 corollary 1
     ("branch", "} else {", "defer { cleanup() }"),  # 2822: post-block else is the arm
@@ -473,8 +473,8 @@ def test_swift_api_contract_2730():
     "line",
     [
         'let r = s.range(of: "a+", options: .regularExpression)',
-        'if (s).range(of: p, options: .regularExpression) != nil {}',
-        'let r = names[0].range(of: p, options: [.regularExpression])',
+        "if (s).range(of: p, options: .regularExpression) != nil {}",
+        "let r = names[0].range(of: p, options: [.regularExpression])",
     ],
 )
 def test_swift_regex_execution_range_of_fires_after_non_word(line):
@@ -484,3 +484,110 @@ def test_swift_regex_execution_range_of_fires_after_non_word(line):
 
 def test_swift_regex_execution_range_of_needs_regular_expression():
     assert not SWIFT_RULES["regex_execution"].search('let r = s.range(of: "a")')
+
+
+# #8895: branch counts decisions, not optional types/chains, `for` labels, enum cases
+@pytest.mark.parametrize(
+    ("src", "expected"),
+    [
+        ("func optionalType(_ x: Int?) -> Int? { return x }", 0),
+        ("func chaining(_ s: String?) -> Int { return s?.count ?? 0 }", 1),
+        ("func labelFor(for item: Int) -> Int { return item }", 0),
+        ("func realIf(_ a: Int) -> Int { if a > 1 { return 1 }; return 0 }", 1),
+        ("let v = a ? b : c", 1),
+        ("let v = a\n    ? b\n    : c", 1),
+        ("let m: [String: Int?] = [:]; let n = x?[0]; let o = y as? Int", 0),
+        ("let x = try? f()", 0),
+        ("f(for: x)", 0),
+        ("g(a, for: x)", 0),
+        ("for x in xs { }", 1),
+        ("for await x in s { }", 1),
+        ("switch x {\ncase .a: break\ncase let (p, q) where p > q:\n    break\ndefault: break\n}", 7),
+        ("case 1: return x", 1),
+        ("enum E {\n    case a, b\n    case c(x: Int)\n    case d = 1\n}", 0),
+        ("let d = FileManager.default; let default1 = 2", 0),
+    ],
+)
+def test_swift_branch_counts_decisions_not_types_labels_or_enum_cases_8895(src, expected):
+    assert len(SWIFT_RULES["branch"].findall(src)) == expected
+
+
+# #9341: keyword families on the pinned-corpus red cells (io, time_date_logic, regex_execution, bitwise_ops)
+def _swift_equation(key: str, code: str) -> int:
+    from gitgalaxy.core.detector import StructuralExtractor
+
+    return StructuralExtractor("swift", LANGUAGE_DEFINITIONS).splice(code, "")["equations"][key]
+
+
+@pytest.mark.parametrize(
+    ("src", "expected"),
+    [
+        ("let m = 1 << 14", 1),
+        ("let m = (buf &>> n) & mask", 1),
+        ("let x = a ^ b", 1),
+        ("let x = ~mask", 1),
+        ('let s = "~!@#$%^&*()"', 0),
+        ('let s = "1 << 2"', 0),
+        ('let s = "&;!$\'(),/:=?@~"', 0),
+        ("// a ^ b", 0),
+    ],
+)
+def test_swift_bitwise_ops_skips_literals_9341(src, expected):
+    assert _swift_equation("bitwise_ops", src) == expected
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "let d = Date()",
+        "let d = Date(timeIntervalSince1970: 0)",
+        "let t = Date.now",
+        "let e = Int(modifiedAt.timeIntervalSince1970)",
+        "let u = d.timeIntervalSinceNow",
+        "let n = d.addingTimeInterval(5)",
+        "let f = ISO8601DateFormatter()",
+        "let c = DateComponents(year: 1)",
+        'let z = TimeZone(identifier: "UTC")',
+        "let c = ContinuousClock()",
+        "let t = Duration.seconds(1)",
+    ],
+)
+def test_swift_time_date_logic_counts_clock_calendar_duration_9341(line):
+    assert SWIFT_RULES["time_date_logic"].search(line)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in }",
+        "let update = x.updateDate",
+        "let s = candidate.name",
+    ],
+)
+def test_swift_time_date_logic_skips_timers_and_lookalikes_9341(line):
+    assert not SWIFT_RULES["time_date_logic"].search(line)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "let d = try Data(contentsOf: url)",
+        "let t = try String(contentsOfFile: path)",
+        "let t = try String(contentsOf: url)",
+        "try d.write(to: url)",
+    ],
+)
+def test_swift_io_reads_data_and_string_from_contents_9341(line):
+    assert SWIFT_RULES["io"].search(line)
+
+
+@pytest.mark.parametrize("line", ["let t = String(repeating: x, count: 2)", "let d = Data(count: 4)"])
+def test_swift_io_skips_in_memory_constructors_9341(line):
+    assert not SWIFT_RULES["io"].search(line)
+
+
+def test_swift_regex_execution_replacing_occurrences_regular_expression_9341():
+    assert SWIFT_RULES["regex_execution"].search(
+        's.replacingOccurrences(of: "a+", with: "", options: .regularExpression)'
+    )
+    assert not SWIFT_RULES["regex_execution"].search('s.replacingOccurrences(of: "a", with: "b")')

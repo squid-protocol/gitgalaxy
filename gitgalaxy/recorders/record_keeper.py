@@ -25,6 +25,7 @@ from typing import Any, TypedDict, cast
 from gitgalaxy.core.call_resolver import encode_qualifiers, resolution_rates
 from gitgalaxy.core.fact_channels import CALL_SITE_CHANNEL, CHANNELS, TRANSACTION_CHANNEL, create_channel_table
 from gitgalaxy.core.function_population import population_functions
+from gitgalaxy.core.state_rehydrator import FACT_VERSIONS
 from gitgalaxy.metrics import archetype_classifier
 from gitgalaxy.metrics.archetype_parity import WITHHELD_LABEL
 from gitgalaxy.standards.analysis_lens import (
@@ -296,6 +297,7 @@ class RecordKeeper:
         # The Taxonomy Map (Enforces structural schema consistency)
         self.SHORT_KEY_MAP = {
             "branch": "struct_branch",
+            "short_circuit": "struct_short_circuit",
             "structural_boundaries": "struct_linear",
             "args": "struct_args",
             "func_start": "struct_func_start",
@@ -712,6 +714,8 @@ class RecordKeeper:
             else:
                 raise
         _ensure_columns(cursor, "repo_data", ["missing_dependencies TEXT"])
+        # #10125: which version of the per-file facts this snapshot holds (state_rehydrator.FACT_VERSIONS)
+        _ensure_columns(cursor, "repo_data", ["fact_versions TEXT"])
 
         # gitgalaxy#2985: repo_data's half of the hit_cols heal (see file_data's
         # below for why the INSERTs make this mandatory, not merely tidy).
@@ -765,6 +769,11 @@ class RecordKeeper:
                 silo_risk REAL,
                 raw_churn_freq REAL,
                 change_entropy REAL,
+                commits_365d INTEGER,
+                commits_90d INTEGER,
+                days_since_last_change REAL,
+                authors_365d INTEGER,
+                top_author_share_365d REAL,
                 popularity INTEGER,
                 import_count INTEGER,
                 internal_dependency_links INTEGER,
@@ -787,8 +796,6 @@ class RecordKeeper:
                 dependency_density REAL,
                 encapsulation_ratio REAL,
                 author TEXT,
-                ai_threat_class TEXT,
-                ai_threat_confidence REAL,
                 func_z_max REAL DEFAULT 0.0,
                 func_z_mean REAL DEFAULT 0.0,
                 func_z_median REAL DEFAULT 0.0,
@@ -800,8 +807,6 @@ class RecordKeeper:
                 composition_file_z REAL,
                 ecosystem_baseline TEXT,
                 repo_z_score REAL,
-                ai_threat_score REAL,
-                is_malware INTEGER,
                 has_credentials INTEGER,
                 binary_anomaly INTEGER,
                 obfuscation_flag INTEGER,
@@ -905,6 +910,18 @@ class RecordKeeper:
         _ensure_columns(cursor, "file_data", ["composition_file_archetype TEXT", "composition_file_z REAL"])
         # temporal-crucible#29: Hassan change entropy (HCM1_LD_30) from the chronometer.
         _ensure_columns(cursor, "file_data", ["change_entropy REAL"])
+        # The activity readings in plain units (#8534, wiki 08-27); NULL = not measured (no usable history, or a file the history walk did not reach).
+        _ensure_columns(
+            cursor,
+            "file_data",
+            [
+                "commits_365d INTEGER",
+                "commits_90d INTEGER",
+                "days_since_last_change REAL",
+                "authors_365d INTEGER",
+                "top_author_share_365d REAL",
+            ],
+        )
 
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS class_data (
@@ -915,6 +932,7 @@ class RecordKeeper:
                 method_count INTEGER,
                 state_entanglement REAL,
                 method_arities TEXT,
+                qualified_name TEXT,
                 FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE
             )
         """)
@@ -950,6 +968,9 @@ class RecordKeeper:
                 ctor_forms TEXT,
                 property_reads TEXT,
                 calls_out_renames TEXT,
+                return_type TEXT,
+                calls_out_expr_chains TEXT,
+                calls_out_call_assigns TEXT,
                 func_pagerank REAL,
                 func_fan_in INTEGER,
                 func_fan_out INTEGER,
@@ -1012,8 +1033,10 @@ class RecordKeeper:
         # `COPY X IN LIB` of one member can reach different files). NULL otherwise.
         _ensure_columns(cursor, "edge_data", ["copy_libraries TEXT"])
 
-        # #3200: one row per mainframe invocation site; schema and its comments: fact_channels.py.
-        create_channel_table(cursor, "call_site", _ensure_columns)
+        # #3200: one row per mainframe invocation site; schema and its comments: core/fact_channels/call_site.py.
+        # Every fact channel's table, in registry order (#3383): a new channel is one CHANNELS entry, no line here.
+        for channel in CHANNELS:
+            create_channel_table(cursor, channel.name, _ensure_columns)
 
         # #3201: the dataset boundary, from both ends of the same ddname.
         #   COBOL row: internal_name + assign_name + dd_name + access_modes
@@ -1026,7 +1049,6 @@ class RecordKeeper:
         # repository, so neither end could be a file_data FK.
         # access_modes is a comma-joined sorted list rather than a row per mode,
         # because "INPUT and OUTPUT" is one fact about one file, not two.
-        create_channel_table(cursor, "dataset", _ensure_columns)
 
         # #3246: the DATA DIVISION item tree and FD record layouts -- the last
         # structural datum the forge parsers owned and the DB did not carry. One
@@ -1043,7 +1065,6 @@ class RecordKeeper:
         # INIT -> value_literal); `attributes` carries the item's full attribute
         # text for everything else (BASED(p), UNALIGNED, LIKE, POS, ...). NULL for
         # COBOL, whose clauses all have a column.
-        create_channel_table(cursor, "record", _ensure_columns)
 
         # #3347: BMS screen-field layouts -- one row per DFHMSD (mapset) / DFHMDI
         # (map) / DFHMDF (field) macro, in source order, the tree carried as
@@ -1055,7 +1076,6 @@ class RecordKeeper:
         # reaches the symbolic map). `attributes` keeps every other operand as
         # written (COLOR=, HILIGHT=, a map's SIZE=, a mapset's MODE=/LANG= ...).
         # Per-file, so it hangs off file_data with the usual cascade-delete.
-        create_channel_table(cursor, "screen_field", _ensure_columns)
 
         # #3351-#3354: CICS resource operations -- one row per EXEC CICS command
         # that names a resource: a FILE (READ/WRITE/REWRITE/DELETE/browse), a BMS
@@ -1078,7 +1098,6 @@ class RecordKeeper:
         #                        the queue type, TS or TD
         #   record_clause     -- INTO | FROM | SET, and record_name its operand
         #   attributes        -- every other option as written (RIDFLD, UPDATE, ...)
-        create_channel_table(cursor, "cics_resource", _ensure_columns)
 
         # #3449: CICS task control (core/cics_tasks.py) -- how tasks relate: a
         # parent RUNs / STARTs a child transaction, FETCHes or FREEs a child,
@@ -1103,35 +1122,21 @@ class RecordKeeper:
         #   timing            -- INTERVAL / TIME / AFTER / FOR / UNTIL + units, as written
         #   attributes        -- every other kept option (COMPSTATUS, ABCODE, LENGTH,
         #                        NOSUSPEND, ...)
-        create_channel_table(cursor, "cics_task", _ensure_columns)
 
         # #3448 / #3447 / #3453 / #3455: job submissions, MQ calls, units of work / error handling and
         # FILE-CONTROL SELECTs (registry channels).
-        create_channel_table(cursor, "job_submit", _ensure_columns)
-        create_channel_table(cursor, "mq_call", _ensure_columns)
-        create_channel_table(cursor, "uow_handler", _ensure_columns)
-        create_channel_table(cursor, "file_control", _ensure_columns)
         # #3455 / #3451: IDCAMS DEFINE CLUSTER / AIX / PATH, and JCL job flow (registry channels).
-        create_channel_table(cursor, "vsam_define", _ensure_columns)
-        create_channel_table(cursor, "job_flow", _ensure_columns)
 
         # #3454 / #3450 / #3477: program entry points, IMS DL/I calls, IMS PSB / DBD macros (registry channels).
-        create_channel_table(cursor, "entry_point", _ensure_columns)
-        create_channel_table(cursor, "dli_call", _ensure_columns)
-        create_channel_table(cursor, "ims_gen", _ensure_columns)
 
         # #3496: CICS web / API services from the web-services assistant JCL
         # (core/web_services.py): one row per DFHLS2WS / DFHLS2JS (provider) or
         # DFHWS2LS / DFHJS2LS (requester) step -- the program, its URI, the request /
         # response copybook members, PGMINT, the WSBIND and WSDL / JSON schema.
-        create_channel_table(cursor, "web_service", _ensure_columns)
 
         # #4457: section-level COPY ... REPLACING statements (registry channel).
-        create_channel_table(cursor, "copy_statement", _ensure_columns)
 
         # #3820 / #3828: SPECIAL-NAMES clauses and CBL / PROCESS options (registry channels).
-        create_channel_table(cursor, "special_names", _ensure_columns)
-        create_channel_table(cursor, "compiler_options", _ensure_columns)
 
         # #3452: field-level data movement (core/data_moves.py), one row per source ->
         # target pair of a MOVE / COMPUTE / ADD / SUBTRACT / MULTIPLY / DIVIDE /
@@ -1139,7 +1144,6 @@ class RecordKeeper:
         # subscripts dropped); source_kind item | literal | figurative | function |
         # length | address, source NULL for INITIALIZE; *_refmod flag a reference
         # modification; corresponding flags MOVE CORRESPONDING.
-        create_channel_table(cursor, "data_move", _ensure_columns)
         # The slicer's synthetic top-level buckets (`__global_context__`: a Python
         # module's import-time code, Mode D's loose code). They have no
         # function_data row (#2691), but they are callers: their calls are kept
@@ -1158,12 +1162,40 @@ class RecordKeeper:
                 calls_out_arities TEXT,
                 transfers_to TEXT,
                 calls_only INTEGER,
+                references_to TEXT,
+                references_qualifiers TEXT,
                 FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE
             )
         """)
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_synthetic_unit_file_id ON synthetic_unit_data(file_id);")
         # #3835: a pre-#3835 DB gains the synthetic units' call-site argument counts
-        _ensure_columns(cursor, "synthetic_unit_data", ["calls_out_arities TEXT"])
+        # #9042: and a pre-S2 DB the names a file's initializer tables use
+        _ensure_columns(
+            cursor,
+            "synthetic_unit_data",
+            ["calls_out_arities TEXT", "references_to TEXT", "references_qualifiers TEXT"],
+        )
+        # #9042 (S2b): a C function name written into a struct field (`s->cb = f;`, `{.cb = f}`), as the text says
+        # it. Most values stored in fields are constants: `names_function` is 1 when some unit of the repo has that
+        # name, and which one (if any) is what an fcall_data `reference` row of the same file says.
+        # (unit_name, unit_start_line) is the unit that wrote it, so a delta scan hands the row back to it.
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS fptr_binding_data (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                repo_name TEXT,
+                commit_hash TEXT,
+                file_id INTEGER,
+                unit_name TEXT,
+                unit_start_line INTEGER,
+                struct_type TEXT,
+                field TEXT,
+                implementation TEXT,
+                line INTEGER,
+                names_function INTEGER,
+                FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE
+            )
+        """)
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_fptr_binding_file_id ON fptr_binding_data(file_id);")
 
         # #3211-followup: the CICS transaction map -- which 4-char transaction id a
         # user submits and which program CICS routes it to. Extracted from the CSD
@@ -1180,7 +1212,6 @@ class RecordKeeper:
         # transaction id is not a file, so it cannot be a file_data FK. The COBOL
         # in-source routing (EXEC CICS RETURN/START/RUN TRANSID) rides in
         # call_site_data; galaxy_ir.transaction_map joins the two.
-        create_channel_table(cursor, "transaction", _ensure_columns)
 
         # #3356: the CICS resource inventory -- one row per CSD `DEFINE
         # <type>(<name>)` record of ANY resource type (FILE, MAPSET, TDQUEUE,
@@ -1204,7 +1235,6 @@ class RecordKeeper:
         #   attributes     the record's full operand text, whitespace-folded
         # Per-file (every fact is in the deck itself), cascade-deleted with
         # file_data and restored on delta scans; nothing here is resolved.
-        create_channel_table(cursor, "csd_resource", _ensure_columns)
 
         # #3344: the DB2 table shape a program binds to -- one row per column of
         # an `EXEC SQL DECLARE <table> TABLE (...)` (inline in a COBOL/PL/I
@@ -1222,7 +1252,6 @@ class RecordKeeper:
         #                  source writes none (DB2 defaults are not invented)
         #   nullable    -- 0 exactly when the column says NOT NULL
         #   attributes  -- every column option after the type, as written
-        create_channel_table(cursor, "sql_table", _ensure_columns)
 
         # #3446: embedded SQL statements -- which tables each program reads and
         # writes (db2_sql_statements). One row per (statement, table); a
@@ -1234,7 +1263,6 @@ class RecordKeeper:
         #   access         -- read / insert / update / delete / merge / lock
         #   cursor_name    -- declared, used, or `WHERE CURRENT OF`
         #   host_variables -- distinct `:NAME`s in order, comma-joined
-        create_channel_table(cursor, "sql_statement", _ensure_columns)
 
         # #3313 step 3: project-local idiom wrappers -- a short function or a
         # function-like `#define` alias that hides a literal-vocabulary rule
@@ -1314,6 +1342,54 @@ class RecordKeeper:
             )
         """)
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_fcand_src_file ON fcall_candidates(src_file_id);")
+        # #9042 (S3): the `dispatch` candidates of a C call through a struct member (`x->f()`): every function a
+        # table or assignment binds to (type of `x`, `f`), with where it was bound. Candidates of a runtime value:
+        # the call keeps its own fcall_data / fcall_external row, and nothing here is an edge.
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS fcall_dispatch_candidates (
+                id INTEGER PRIMARY KEY,
+                src_file_id INTEGER,
+                src_func_id INTEGER,
+                callee TEXT,
+                struct_type TEXT,
+                dst_file_id INTEGER,
+                dst_func_id INTEGER,
+                binding_file_id INTEGER,
+                binding_line INTEGER,
+                FOREIGN KEY(src_file_id) REFERENCES file_data(id) ON DELETE CASCADE
+            )
+        """)
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_fdispatch_src_file ON fcall_dispatch_candidates(src_file_id);")
+        # External calls, aggregated: one row per (calling file, callee name) for every call the resolver could not
+        # tie to a definition in the repository (standard library, macros, third-party packages, built-ins). They are
+        # not fcall_data rows (that would roughly double the table: curl has about as many external caller-callee
+        # pairs as resolved ones) and never part of PageRank, fan-in or the file graph. `callers` is the number of
+        # calling functions (or top-level slices) in that file that make the call. Same cascade as fcall_data.
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS fcall_external (
+                id INTEGER PRIMARY KEY,
+                src_file_id INTEGER,
+                callee TEXT,
+                callers INTEGER,
+                FOREIGN KEY(src_file_id) REFERENCES file_data(id) ON DELETE CASCADE
+            )
+        """)
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_fext_src_file ON fcall_external(src_file_id);")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_fext_callee ON fcall_external(callee);")
+        # #8534: one row per TODO / FIXME / HACK / XXX marker the scan found in a comment: its line, its class
+        # (planned = TODO-type, fragile = HACK, FIXME, XXX, BUG and the like, the engine's own split) and the comment line's
+        # text (200 characters), so the same marker can be followed between scans and given an age from git history.
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS debt_marker (
+                id INTEGER PRIMARY KEY,
+                file_id INTEGER,
+                line INTEGER,
+                class TEXT,
+                text TEXT,
+                FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE
+            )
+        """)
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_debt_marker_file ON debt_marker(file_id);")
         # #3331: how the call resolver fared, per language and for the whole
         # repository (language '*'): (caller, callee) pairs in each resolution
         # class. External pairs are counted here although they are not
@@ -1400,7 +1476,13 @@ class RecordKeeper:
         self._heal_column(cursor, "function_data", "property_reads", "TEXT")
         # #8161 (X5): a bare callee that is a renamed import -> the imported name. JSON, NULL where none.
         self._heal_column(cursor, "function_data", "calls_out_renames", "TEXT")
+        # Cross-function return types & chained call-expression receivers
+        self._heal_column(cursor, "function_data", "return_type", "TEXT")
+        self._heal_column(cursor, "function_data", "calls_out_expr_chains", "TEXT")
+        self._heal_column(cursor, "function_data", "calls_out_call_assigns", "TEXT")
         self._heal_column(cursor, "class_data", "method_arities", "TEXT")
+        # #10123: a nested Ruby / Crystal class's full module path, for delta-scan resolution. NULL elsewhere.
+        self._heal_column(cursor, "class_data", "qualified_name", "TEXT")
         # Decorators applied to the function, aligned like calls_out_to /
         # calls_out_qualifiers (the resolver's kind='decorator' edges).
         self._heal_column(cursor, "function_data", "decorated_by", "TEXT")
@@ -1538,6 +1620,21 @@ class RecordKeeper:
             (repo_name, commit_hash),
         )
         cursor.execute(
+            "DELETE FROM fcall_dispatch_candidates WHERE src_file_id IN "
+            "(SELECT id FROM file_data WHERE repo_name = ? AND commit_hash = ?)",
+            (repo_name, commit_hash),
+        )
+        cursor.execute(
+            "DELETE FROM fcall_external WHERE src_file_id IN "
+            "(SELECT id FROM file_data WHERE repo_name = ? AND commit_hash = ?)",
+            (repo_name, commit_hash),
+        )
+        cursor.execute(
+            "DELETE FROM debt_marker WHERE file_id IN "
+            "(SELECT id FROM file_data WHERE repo_name = ? AND commit_hash = ?)",
+            (repo_name, commit_hash),
+        )
+        cursor.execute(
             "DELETE FROM file_data WHERE repo_name = ? AND commit_hash = ?",
             (repo_name, commit_hash),
         )
@@ -1569,6 +1666,7 @@ class RecordKeeper:
         # auto-assigns ids in list order (base+1, base+2, ...), byte-identical to
         # the old per-row path.
         all_file_rows: list = []
+        all_marker_rows: list = []
         all_class_rows: list = []
         all_func_rows: list[list[Any]] = []
 
@@ -1681,20 +1779,6 @@ class RecordKeeper:
                 float(file_data.get("coding_loc", 0) or 0), EVIDENCE_MASS_FLOOR
             )
 
-            # #364: security_auditor.py writes "AI Threat Score" -- "AI Threat
-            # Confidence" was never a real producer key here, just a dead primary
-            # lookup that always fell through to this same fallback anyway.
-            ai_threat_conf_str = tel.get("domain_context", {}).get("AI Threat Score", "0.0%")
-            ai_threat: float | None = float(str(ai_threat_conf_str).replace("%", "")) if ai_threat_conf_str else 0.0
-            ai_threat_class: str | None = tel.get("domain_context", {}).get("AI Threat Class", "Safe")
-            # #3028: without a real XGBoost run (missing numpy/pandas/xgboost, no
-            # model file, or a failed inference) "Safe" and 0.0 are placeholders,
-            # not verdicts, so the AI threat columns are NULL. The key defaults to
-            # True so a caller that predates it keeps its values.
-            ml_scored = session_meta.get("ml_inference_ran", True)
-            if not ml_scored:
-                ai_threat = None
-                ai_threat_class = None
             encapsulation_ratio = float(tel.get("encapsulation_ratio", 1.0))
 
             rv = file_data.get("risk_vector", [0.0] * len(self.RISK_SCHEMA))
@@ -1727,6 +1811,8 @@ class RecordKeeper:
             elif self._file_brain and float(file_data.get("coding_loc", 0) or 0) > 0:
                 _mix: dict[int, int] = {}
                 for _f in file_data.get("functions", []) or []:
+                    if _f.get("calls_only") and _f.get("references_to"):
+                        continue  # #9042: a C file's initializer-table uses are no function of its mix
                     _idx = self._func_name_to_idx.get(_f.get("archetype"))
                     if _idx is not None:
                         _mix[_idx] = _mix.get(_idx, 0) + 1
@@ -1797,20 +1883,6 @@ class RecordKeeper:
                 agg_test_files += 1
 
             # --- SECURITY EXTRACTIONS ---
-            raw_ai_score = file_data.get(
-                "ai_threat_score",
-                tel.get("domain_context", {}).get("AI Threat Score", 0.0),
-            )
-            try:
-                ai_score: float | None = float(str(raw_ai_score).replace("%", ""))
-            except ValueError:
-                ai_score = 0.0
-
-            # #366: security_auditor.py's real output key is "is_ml_threat", not
-            # "is_malware" -- a near-miss rename that left this column always 0.
-            is_malware: int | None = 1 if file_data.get("is_ml_threat", False) else 0
-            if not ml_scored:
-                is_malware = None  # #3028: no inference, so no verdict either way
             # #367: no producer ever set file_data["has_credentials"]. #381 then
             # read equations["sec_hardcoded_secrets"], but file_data["equations"]
             # is not a durable carrier -- it's rebuilt/emptied/pruned across
@@ -1906,10 +1978,6 @@ class RecordKeeper:
             # zero-dependency mode. So these are read straight through (None ->
             # NULL) instead of being NULLed whenever the scan ran in zero-dependency
             # mode, which discarded real values (the network half of #3028).
-            # #3028: ai_threat_score is NULL on whether inference ran, not on the
-            # global mode flag (a missing pyyaml used to discard real scores).
-            if not ml_scored:
-                ai_score = None
             pagerank_score = net_mets.get("pagerank_score", 0.0)
             blast_radius = net_mets.get("normalized_blast_radius", 0.0)
             betweenness_score = net_mets.get("betweenness_score", 0.0)
@@ -1961,6 +2029,11 @@ class RecordKeeper:
                 tel.get("author_distribution", 0.0),
                 tel.get("raw_churn_freq", 0.0),
                 tel.get("change_entropy", 0.0),  # temporal-crucible#29 (HCM1_LD_30)
+                tel.get("commits_365d"),
+                tel.get("commits_90d"),
+                tel.get("days_since_last_change"),
+                tel.get("authors_365d"),
+                tel.get("top_author_share_365d"),
                 tel.get("popularity", 0),
                 import_count,
                 internal_dependency_links,
@@ -1983,8 +2056,6 @@ class RecordKeeper:
                 dependency_density,
                 encapsulation_ratio,
                 tel.get("ownership", "Unknown"),
-                ai_threat_class,
-                ai_threat,
                 func_z_max,
                 func_z_mean,
                 func_z_median,
@@ -1996,8 +2067,6 @@ class RecordKeeper:
                 composition_file_z,
                 repo_macro,
                 repo_z,
-                ai_score,
-                is_malware,
                 has_creds,
                 bin_anomaly,
                 obfuscation_flag,
@@ -2079,6 +2148,9 @@ class RecordKeeper:
             file_id = file_id_base + len(all_file_rows) + 1
             all_file_rows.append(row_data)
             path_to_file_id[file_data.get("path", "")] = file_id
+            all_marker_rows.extend(
+                (file_id, m["line"], m["class"], m["text"]) for m in file_data.get("debt_markers", ())
+            )
 
             # 1. Extract and Insert Classes
             classes = file_data.get("classes", [])
@@ -2099,6 +2171,7 @@ class RecordKeeper:
                         json.dumps(cls["method_arities"], sort_keys=True, separators=(",", ":"))
                         if cls.get("method_arities")
                         else None,
+                        cls.get("qualified_name"),
                     )
                 )
                 class_id_map[cls.get("name")] = class_id
@@ -2152,6 +2225,13 @@ class RecordKeeper:
                         json.dumps(func["calls_out_renames"], sort_keys=True)
                         if func.get("calls_out_renames")
                         else None,
+                        func.get("return_type") or None,
+                        json.dumps(func["calls_out_expr_chains"], sort_keys=True)
+                        if func.get("calls_out_expr_chains")
+                        else None,
+                        json.dumps(func["calls_out_call_assigns"], sort_keys=True)
+                        if func.get("calls_out_call_assigns")
+                        else None,
                         func.get("func_pagerank"),
                         func.get("func_fan_in"),
                         func.get("func_fan_out"),
@@ -2181,16 +2261,16 @@ class RecordKeeper:
                 INSERT INTO file_data (
                     repo_name, commit_date, commit_hash, file_name, file_path, parent_entity, language, directory_group,
                     total_loc, coding_loc, doc_loc, structural_mass, cog_raw, ownership_entropy, silo_risk,
-                    raw_churn_freq, change_entropy, popularity, import_count, internal_dependency_links, pagerank_score, normalized_blast_radius, betweenness_score, closeness_score, producer_ratio, ecosystem_role,
+                    raw_churn_freq, change_entropy, commits_365d, commits_90d, days_since_last_change, authors_365d, top_author_share_365d, popularity, import_count, internal_dependency_links, pagerank_score, normalized_blast_radius, betweenness_score, closeness_score, producer_ratio, ecosystem_role,
                     control_flow_ratio, function_count, class_count,
                     func_complexity_vector, avg_func_loc, avg_func_complexity, max_func_complexity,
                     avg_func_args, func_complexity_gini, func_internal_density, dependency_density, encapsulation_ratio,
-                    author, ai_threat_class, ai_threat_confidence,
+                    author,
                     func_z_max, func_z_mean, func_z_median, pct_z_above_5, pct_z_above_15,
                     file_archetype, file_fingerprint,
                     composition_file_archetype, composition_file_z,
                     ecosystem_baseline, repo_z_score,
-                    ai_threat_score, is_malware, has_credentials, binary_anomaly, obfuscation_flag,
+                    has_credentials, binary_anomaly, obfuscation_flag,
                     token_mass, financial_read_cost, agentic_isolation_risk, requires_hitl, appsec_god_mode, hallucination_zone, silent_mutation_risk,
                     raw_arch_api, raw_state_unreferenced,
                     {", ".join([f"risk_{r.replace('-', '_')}" for r in self.RISK_SCHEMA])},
@@ -2206,13 +2286,18 @@ class RecordKeeper:
                 all_file_rows,
             )
 
+        if all_marker_rows:
+            cursor.executemany(
+                "INSERT INTO debt_marker (file_id, line, class, text) VALUES (?, ?, ?, ?)", all_marker_rows
+            )
+
         if all_class_rows:
             cursor.executemany(
                 """
                 INSERT INTO class_data (
                     file_id, class_name, inheritance_parents,
-                    method_count, state_entanglement, method_arities
-                ) VALUES (?, ?, ?, ?, ?, ?)
+                    method_count, state_entanglement, method_arities, qualified_name
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
                 all_class_rows,
             )
@@ -2225,7 +2310,7 @@ class RecordKeeper:
             cursor.executemany(
                 f"""
                 INSERT INTO function_data
-                (file_id, parent_class_id, func_name, complexity, loc, start_line, args, usage_status, keyword_density, func_archetype, func_z_score, docstring, calls_out_to, calls_out_qualifiers, calls_out_receiver_types, calls_out_arities, decorated_by, decorated_by_qualifiers, references_to, references_qualifiers, transfers_to, def_shape, calls_out_arg_types, param_types, arity_range, ctor_forms, property_reads, calls_out_renames, func_pagerank, func_fan_in, func_fan_out, token_mass, is_public, is_documented, has_header_comment, {", ".join([self.SHORT_KEY_MAP.get(h, h) for h in self.SIGNAL_SCHEMA])}, impact)
+                (file_id, parent_class_id, func_name, complexity, loc, start_line, args, usage_status, keyword_density, func_archetype, func_z_score, docstring, calls_out_to, calls_out_qualifiers, calls_out_receiver_types, calls_out_arities, decorated_by, decorated_by_qualifiers, references_to, references_qualifiers, transfers_to, def_shape, calls_out_arg_types, param_types, arity_range, ctor_forms, property_reads, calls_out_renames, return_type, calls_out_expr_chains, calls_out_call_assigns, func_pagerank, func_fan_in, func_fan_out, token_mass, is_public, is_documented, has_header_comment, {", ".join([self.SHORT_KEY_MAP.get(h, h) for h in self.SIGNAL_SCHEMA])}, impact)
                 VALUES ({func_placeholders})
             """,  # noqa: S608
                 all_func_rows,
@@ -2319,8 +2404,34 @@ class RecordKeeper:
         if fcall_sites:
             fcall_rows = []
             variant_rows = []
+            dispatch_rows = []
+            external: dict[tuple[int, str], set[tuple[str, int]]] = {}
             for site in fcall_sites:
+                # #9042: before the external `continue`: most dispatch calls have no definition by their field's name
+                dispatch_id = path_to_file_id.get(str(site.get("src_path") or ""))
+                for d in (site.get("dispatch") or ()) if dispatch_id is not None else ():
+                    d_path = str(d.get("dst_path") or "")
+                    dispatch_rows.append(
+                        (
+                            dispatch_id,
+                            func_key_to_id.get(
+                                (str(site["src_path"]), str(site["src_name"]), int(site.get("src_line") or 0))
+                            ),
+                            str(site.get("callee") or "")[:255],
+                            d.get("struct_type"),
+                            path_to_file_id.get(d_path),
+                            func_key_to_id.get((d_path, str(d.get("dst_name") or ""), int(d.get("dst_line") or 0))),
+                            path_to_file_id.get(str(d.get("binding_path") or "")),
+                            int(d.get("binding_line") or 0),
+                        )
+                    )
                 if site.get("step") == "none":
+                    # an external call (no definition in the repository): aggregated per (file, callee), never a fcall_data row
+                    ext_id = path_to_file_id.get(str(site.get("src_path") or ""))
+                    if ext_id is not None and (site.get("kind") or "call") == "call" and site.get("callee"):
+                        external.setdefault((ext_id, str(site["callee"])[:255]), set()).add(
+                            (str(site.get("src_name") or ""), int(site.get("src_line") or 0))
+                        )
                     continue
                 src_path = str(site.get("src_path") or "")
                 src_id = path_to_file_id.get(src_path)
@@ -2377,6 +2488,11 @@ class RecordKeeper:
                 """,
                     fcall_rows,
                 )
+            if external:
+                cursor.executemany(
+                    "INSERT INTO fcall_external (src_file_id, callee, callers) VALUES (?, ?, ?)",
+                    [(fid, callee, len(callers)) for (fid, callee), callers in external.items()],
+                )
             if variant_rows:
                 cursor.executemany(
                     """
@@ -2385,6 +2501,16 @@ class RecordKeeper:
                     ) VALUES (?, ?, ?, ?, ?, ?)
                 """,
                     variant_rows,
+                )
+            if dispatch_rows:
+                cursor.executemany(
+                    """
+                    INSERT INTO fcall_dispatch_candidates (
+                        src_file_id, src_func_id, callee, struct_type, dst_file_id, dst_func_id,
+                        binding_file_id, binding_line
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                    dispatch_rows,
                 )
 
         # #3331: the resolution-class counts, per language and for the repository.
@@ -2410,8 +2536,7 @@ class RecordKeeper:
         if call_sites:
             _insert_resolved_channel(cursor, CALL_SITE_CHANNEL, call_sites, path_to_file_id, repo_name, commit_hash)
 
-        # #3383: the registered per-file fact channels (dataset, record, sql_table, csd_resource,
-        # screen_field, cics_resource) -- declared in gitgalaxy/core/fact_channels.py.
+        # #3383: the registered per-file fact channels -- declared in gitgalaxy/core/fact_channels/.
         for channel in CHANNELS:
             if channel.resolved:
                 continue
@@ -2450,6 +2575,8 @@ class RecordKeeper:
                 "calls_out_arities",
                 "transfers_to",
                 "calls_only",
+                "references_to",
+                "references_qualifiers",
             ),
             "synthetic_units",
             lambda u: (
@@ -2463,6 +2590,40 @@ class RecordKeeper:
                 _arities_json(u),
                 json.dumps(u["transfers_to"]) if u.get("transfers_to") else None,
                 int(bool(u.get("calls_only"))),
+                json.dumps(u["references_to"]) if u.get("references_to") else None,
+                _aligned_json(u, "references_to", "references_qualifiers"),
+            ),
+        )
+
+        # #9042 (S2b): the field bindings each unit wrote -- per-file.
+        unit_names = {u.get("name") for f in parsed_files for u in f.get("functions", []) or []}
+        _insert_per_file_child(
+            cursor,
+            [
+                {
+                    "path": f.get("path", ""),
+                    "fptr_bindings": [
+                        {**b, "unit_name": u.get("name"), "unit_start_line": u.get("start_line")}
+                        for u in f.get("functions", []) or []
+                        for b in u.get("fptr_bindings") or []
+                    ],
+                }
+                for f in parsed_files
+            ],
+            path_to_file_id,
+            repo_name,
+            commit_hash,
+            "fptr_binding_data",
+            ("unit_name", "unit_start_line", "struct_type", "field", "implementation", "line", "names_function"),
+            "fptr_bindings",
+            lambda b: (
+                str(b.get("unit_name") or "")[:255],
+                int(b.get("unit_start_line", 0) or 0),
+                b.get("struct_type"),
+                b["field"],
+                b["implementation"],
+                int(b.get("line", 0) or 0),
+                int(b["implementation"] in unit_names),
             ),
         )
 
@@ -2568,7 +2729,7 @@ class RecordKeeper:
             edges_unrecorded,
             int(audits.get("api_mapper", {}).get("shadow_count", 0)),
             int(audits.get("xray", {}).get("anomalies_found", 0)),
-            int(audits.get("firewall", {}).get("imports_unknown", 0)),
+            int(audits.get("import_policy_gate", {}).get("imports_unknown", 0)),
             1 if session_meta.get("zero_dependency_mode") else 0,
             json.dumps(session_meta["missing_dependencies"], sort_keys=True)
             if "missing_dependencies" in session_meta
@@ -2596,6 +2757,11 @@ class RecordKeeper:
             ) VALUES ({repo_placeholders})
         """,  # noqa: S608 -- SHORT_KEY_MAP/SIGNAL_SCHEMA are internal constants, values go through repo_placeholders/`?`
             repo_row_data,
+        )
+        # #10125: a delta writes the current version too: it scanned every older file again
+        cursor.execute(
+            "UPDATE repo_data SET fact_versions = ? WHERE repo_name = ? AND commit_hash = ?",
+            (json.dumps(FACT_VERSIONS, sort_keys=True), repo_name, commit_hash),
         )
         # #4421: the COPY-library reports. Present in the summary only when --copy-libraries declared
         # libraries (an empty list is a real answer then); absent -> NULL, never a fake "no collisions".

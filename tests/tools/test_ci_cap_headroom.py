@@ -94,3 +94,22 @@ def test_stopped_by_cap_reads_the_timeout_annotation(monkeypatch):
     monkeypatch.setattr(chr_.ci_rerun_stats, "_gh", lambda path: notes[int(path.split("/")[-2])])
     assert chr_.stopped_by_cap(1) is True
     assert chr_.stopped_by_cap(2) is False
+
+
+def test_path_independence_cap_clears_its_fuse_rescan_run():  # #9897: 14.9 min measured against a 20 min cap
+    text = (chr_.WORKFLOWS / "crucible-path-independence.yml").read_text(encoding="utf-8")
+    cap = chr_.literal_caps(text)["path-independence"]
+    assert chr_.tight({"path-independence": (cap, 14.9, cap / 14.9)}) == []
+
+
+def test_det_sweep_plan_cap_clears_its_port_diff_run():  # #9897: 23.7 min measured against a 25 min cap
+    text = (chr_.WORKFLOWS / "det-sweep.yml").read_text(encoding="utf-8")
+    cap = chr_.literal_caps(text)["plan"]
+    assert chr_.tight({"plan": (cap, 23.7, cap / 23.7)}) == []
+
+
+def test_coverage_map_cap_clears_the_suite_under_coverage():  # #10723: 82.5 min measured against a 120 min cap
+    text = (chr_.WORKFLOWS / "engine-coverage-map.yml").read_text(encoding="utf-8")
+    name = "build the engine coverage map"
+    cap = chr_.literal_caps(text)[name]
+    assert chr_.tight({name: (cap, 82.5, cap / 82.5)}) == []

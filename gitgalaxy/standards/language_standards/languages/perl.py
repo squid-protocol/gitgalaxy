@@ -8,6 +8,7 @@
 # of this project, or at https://polyformproject.org/licenses/noncommercial/1.0.0/
 # ==============================================================================
 
+from bisect import bisect_left
 from typing import Any
 
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
@@ -19,6 +20,246 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+
+# --- #10128: regex and quote-like bodies are not code for the `calls_out` scan ------------------------------------
+# The shield after this pass pairs `'` and `"` only. One quote inside a regex (`/'/`, `tr/"//`) or a punctuation
+# variable (`$'`, `$"`) flipped the pairing for the rest of the sub (code blanked, string text read as code), and a
+# regex body's own words were calls (`m{^/usr(/local)?}` -> `usr`). One left-to-right pass, so whatever opens first
+# owns its span. Same length, same line breaks.
+_PERL_LITERAL = re.compile(
+    "|".join(
+        (
+            r"(?P<heredoc><<~?(?:[ \t]*([\x27\"`])(?P<quoted>\w+)\2|(?P<bare_tag>[A-Za-z_]\w*)))",
+            r"(?P<shift><<(?=[ \t]+[A-Za-z_]))",  # a bare heredoc tag takes no space: `$y << SHIFT`
+            r"(?P<pod>^=[A-Za-z])",
+            r"(?P<punct>\$[#\x27\"`/\\])",
+            r"(?P<escape>\\.)",
+            r"(?P<comment>#[^\n]*)",
+            r"(?P<string>\"[^\"\\]*(?:\\[\s\S][^\"\\]*)*\"|\x27[^\x27\\]*(?:\\[\s\S][^\x27\\]*)*\x27)",
+            r"(?P<backtick>`)",
+            # `$s`, `@y`, `->m(`, `-s $f`, `&q(`, `A::y(` and `sub s {` are names; `s => 1` and `{y}` have no delimiter.
+            r"(?<![\w$@%&:>.-])(?<!\bsub )(?P<op>q[rqwx]?|tr|[msy])" + r"(?P<open>[/!|\[<#\x27\"~^%@]|[ \t]*[{(])",
+            r"(?P<slash>/)",
+            r"(?P<newline>\n)",
+        )
+    ),
+    re.MULTILINE,
+)
+_PERL_BRACKETS = {"{": "}", "(": ")", "[": "]", "<": ">"}
+_PERL_BRACKET_TOKEN = re.compile(r"\\[\s\S]|[{}()\[\]<>]")
+_PERL_POD_END = re.compile(r"^=cut\b[^\n]*", re.MULTILINE)
+_PERL_FLAGS = re.compile(r"[a-z]*")
+_PERL_GAP = re.compile(r"(?:\s|#[^\n]*)*")
+# The two ways code interpolates into a literal: `@{[ f() ]}` and `${\ f() }`. An escaped sigil is text.
+_PERL_HOLE = re.compile(r"(?<!\\)(?:\\\\)*(?P<hole>@(?=\{\[)|\$(?=\{\\))")
+# A bare `/` opens a regex where a value is expected; after a name, `)`, `]` or `}` it divides.
+_PERL_BEFORE_REGEX = frozenset("(,;{!&|=?:~<>")
+_PERL_WORD_BEFORE_REGEX = re.compile(r"(?<![\w$@%&>])(?:split|if|unless|and|or|not|while|until|return|grep|map|when)\Z")
+
+
+def _perl_bracket_pairs(text: str) -> dict[int, int]:
+    """Opener offset -> closer offset, one stack per bracket kind (so an unclosed opener costs nothing later)."""
+    stacks: dict[str, list[int]] = {closer: [] for closer in _PERL_BRACKETS.values()}
+    pairs: dict[int, int] = {}
+    for token in _PERL_BRACKET_TOKEN.finditer(text):
+        char = token.group()
+        if char in _PERL_BRACKETS:
+            stacks[_PERL_BRACKETS[char]].append(token.start())
+        elif stacks.get(char):
+            pairs[stacks[char].pop()] = token.start()
+    return pairs
+
+
+class _PerlLiterals:
+    """One pass over one block. `braces` (#10128, unit slicing) blanks every literal, quoted strings of any length
+    included, so no brace or quote in one is read; without it (`calls_out`) a plain string is left to the next shield
+    and a hole's code is kept."""
+
+    def __init__(self, text: str, braces: bool = False) -> None:
+        self.braces = braces
+        self.text = text
+        self.out = list(text)
+        self.pairs: dict[int, int] | None = None
+        self.unclosed: set[str] = set()  # delimiters with no closer further on: never searched for again
+        self.closers: set[int] = set()  # the closer of a kept `s///e` replacement opens nothing
+        self.lines: dict[str, list[int]] | None = None
+
+    def blank(self, start: int, end: int) -> None:
+        for i in range(start, end):
+            if self.out[i] != "\n":
+                self.out[i] = " "
+
+    def bracket_closer(self, opener: int) -> int:
+        if self.pairs is None:
+            self.pairs = _perl_bracket_pairs(self.text)
+        return self.pairs.get(opener, -1)
+
+    def holes(self, start: int, end: int) -> list[tuple[int, int]]:
+        """The code spans of the interpolation holes between `start` and `end`, in order."""
+        spans: list[tuple[int, int]] = []
+        if self.braces:  # braces inside a hole are balanced: dropping them moves no unit boundary
+            return spans
+        done = start
+        for found in _PERL_HOLE.finditer(self.text, start, end):
+            sigil = found.start("hole")
+            close = self.bracket_closer(sigil + 1)
+            if sigil < done or not 0 <= close < end:
+                continue
+            # `@{[code]}` keeps the `[...]`; `${\code}` keeps what follows the backslash
+            spans.append((sigil + 2, close) if self.text[sigil] == "@" else (sigil + 3, close))
+            done = close
+        return spans
+
+    def blank_literal(self, start: int, end: int, holes: list[tuple[int, int]]) -> None:
+        for a, b in holes:
+            self.blank(start, a)
+            start = b
+        self.blank(start, end)
+
+    def closer(self, opener: int, one_line: bool = False) -> int:
+        """The offset closing the delimiter at `opener`, or -1."""
+        delim = self.text[opener]
+        if delim in _PERL_BRACKETS:
+            return self.bracket_closer(opener)
+        if delim in self.unclosed:
+            return -1
+        stop = re.escape(delim) + r"\\" + (r"\n" if one_line else "")
+        found = re.compile(f"[^{stop}]*(?:\\\\.[^{stop}]*)*{re.escape(delim)}", re.DOTALL).match(self.text, opener + 1)
+        if found:
+            return found.end() - 1
+        if not one_line:
+            self.unclosed.add(delim)
+        return -1
+
+    def delimit(self, opener: int, closer: int, interpolates: bool = True) -> None:
+        """Blank a literal's body; a quote or `#` delimiter is renamed so the next shield does not open on it."""
+        interpolates = interpolates and self.text[opener] != "\x27"
+        self.blank_literal(opener + 1, closer, self.holes(opener + 1, closer) if interpolates else [])
+        for i in (opener, closer):
+            if self.text[i] in '\x27"`#':
+                self.out[i] = "!"
+
+    def quote_like(self, op: str, opener: int) -> int:
+        """`m qr q qq qw qx` have one body, `s tr y` two. Returns where to read on."""
+        end = self.closer(opener)
+        if end < 0:
+            return opener
+        interpolates = op not in ("q", "qw", "tr", "y")
+        self.delimit(opener, end, interpolates)
+        if op not in ("s", "tr", "y"):
+            return end + 1
+        second = end
+        if self.text[opener] in _PERL_BRACKETS:
+            gap = _PERL_GAP.match(self.text, end + 1)
+            second = gap.end() if gap else end + 1
+            if second >= len(self.text):
+                return end + 1
+        last = self.closer(second)
+        if last < 0:
+            return end + 1
+        flags = _PERL_FLAGS.match(self.text, last + 1)
+        if op == "s" and flags and "e" in flags.group():  # the replacement is code
+            for i in (second, last):
+                if self.text[i] in '\x27"`#':
+                    self.out[i] = "!"
+            self.closers.add(last)
+            return second + 1
+        self.delimit(second, last, interpolates)
+        return last + 1
+
+    def bare_regex(self, opener: int) -> int:
+        text = self.text
+        if opener in self.closers or text.startswith("//", opener):  # defined-or, or an empty pattern
+            return opener + (1 if opener in self.closers else 2)
+        before = opener - 1
+        while before >= 0 and text[before] in " \t\r\n":
+            before -= 1
+        expects_value = before < 0 or text[before] in _PERL_BEFORE_REGEX
+        if not expects_value and not _PERL_WORD_BEFORE_REGEX.search(text, max(0, before - 7), before + 1):
+            return opener + 1
+        # only an `/x` pattern that opens its line spans lines
+        spans = text[opener + 1 : opener + 3].startswith(("\n", "\r\n"))
+        end = self.closer(opener, one_line=not spans)
+        if end < 0:
+            return opener + 1
+        self.delimit(opener, end)
+        return end + 1
+
+    def string(self, start: int, end: int) -> None:
+        """A `"..."` or `'...'` literal, delimiters at `start` and `end - 1`."""
+        holes = self.holes(start + 1, end - 1) if self.text[start] == '"' else []
+        if self.braces:
+            self.delimit(start, end - 1, False)
+        elif holes:  # the quotes go too, so the next shield reads the holes as code
+            self.blank_literal(start, end, holes)
+
+    def heredocs(self, start: int, tags: list[tuple[str, int, int, bool]]) -> int:
+        """Blank the bodies that begin at `start`. A tag with no terminator line is a shift: nothing is blanked, and its
+        `<<` is rewritten so the next shield does not open a body that never closes."""
+        if self.lines is None:
+            self.lines = {}
+            offset = 0
+            for line in self.text.split("\n"):
+                self.lines.setdefault(line.strip(), []).append(offset)
+                offset += len(line) + 1
+        for tag, opener, opened, interpolates in tags:
+            ends = self.lines.get(tag, [])
+            at = bisect_left(ends, start)
+            if at < len(ends):
+                holes = self.holes(start, ends[at]) if interpolates else []
+                self.blank_literal(start, ends[at], holes)
+                after = self.text.find("\n", ends[at])
+                after = len(self.text) if after < 0 else after
+                if holes:  # the tags go too, or the next shield blanks the body again
+                    self.blank(opener, opened)
+                    self.blank(ends[at], after)
+                start = min(after + 1, len(self.text))
+            else:
+                self.out[opener] = self.out[opener + 1] = "+"
+        return start
+
+    def run(self) -> str:
+        pos = 0
+        tags: list[tuple[str, int, int, bool]] = []
+        while found := _PERL_LITERAL.search(self.text, pos):
+            kind, start, pos = found.lastgroup, found.start(), found.end()
+            if kind == "heredoc":
+                tag = found.group("quoted") or found.group("bare_tag")
+                tags.append((tag, start, pos, "\x27" not in found.group()))
+            elif kind == "shift":
+                self.out[start : start + 2] = "++"  # the next shield must not open a body here
+            elif kind == "newline" and tags:
+                pos = self.heredocs(pos, tags)
+                tags = []
+            elif kind == "pod":
+                cut = _PERL_POD_END.search(self.text, pos)
+                pos = cut.end() if cut else len(self.text)
+                self.blank(start, pos)
+            elif kind == "punct":
+                self.out[start + 1] = "_"  # `$#a`, `$\x27`, `$"`: not a comment or a string opener
+            elif kind == "string":
+                self.string(start, pos)
+            elif kind == "backtick":
+                end = self.closer(start)
+                if end >= 0:
+                    self.delimit(start, end)
+                    pos = end + 1
+            elif kind == "open":
+                pos = self.quote_like(found.group("op"), pos - 1)
+            elif kind == "slash":
+                pos = self.bare_regex(start)
+        return "".join(self.out)
+
+
+def _perl_calls_out_pre_shield(text: str) -> str:
+    """Module-level, not a lambda: spawn-start pool workers pickle each language's rules (#3913, #7852)."""
+    return _PerlLiterals(text).run()
+
+
+def _perl_brace_pre_shield(text: str) -> str:
+    """#10128: what unit slicing counts braces on. Same length and line breaks."""
+    return _PerlLiterals(text, braces=True).run()
+
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -66,18 +307,29 @@ DEFINITION: dict[str, Any] = {
     # #6572: a heredoc body (`<<'EOT'`, `<<EOT`, `<<"EOT"`, `<<~EOT`) is text, never code: its `use A::B;` lines are
     # no imports. This is the OPENER only (galaxyscope._blank_with_heredocs finds the terminator line, with no EOF
     # fallback, so a shift `$x << FOO` with no such line blanks nothing). Searching the terminator in the pattern
-    # made every unterminated opener rescan to EOF: quadratic (#7792). The opener must follow `=`, `(`, `,`, `.`,
-    # `print`, `return`, `say` or `eval` so a shift is not read.
+    # made every unterminated opener rescan to EOF: quadratic (#7792). The opener must start its line or follow an
+    # operator, a block opener, a statement end or an output / `return` / `die` word, so a shift after an operand
+    # is not read (#10128: a sub's value is often a bare `<<"END";` on its own line).
     "import_capture_heredoc": (
-        r"(?:[=(,.]|\b(?:print|return|say|eval))[ \t]*<<~?(?P<q>['\"]?)(?P<tag>[A-Za-z_]\w*)(?P=q)[^\n]*\n"
+        r"(?:(?m:^)|[=(,.>{;?:|&\[\\]|\b(?:print|printf|say)(?:[ \t]+(?:[A-Z_]+|\{?\$\w+\}?))?|\b(?:return|eval|die|warn))"
+        r"[ \t]*<<~?(?P<q>['\"]?)(?P<tag>[A-Za-z_]\w*)(?P=q)[^\n]{0,500}\n"
     ),
     # #3554: `use A::B` is A/B.pm under an @INC root; `::` is the module path separator.
     "import_path_separator": "::",
     # #3544: ...and a candidate must end in A/B even when it is the only B.pm.
     "import_path_mirrors_module_path": True,
+    # #10128: a bareword `use` / `require` loads a `.pm`, never the `.t` or `.pl` sharing its stem.
+    "import_target_extensions": [".pm"],
+    # #10128: the directories @INC holds. Below one, a file's path IS its module name: `CGI` is not
+    # `lib/Plack/Handler/CGI.pm`, and `HTTP::Server::PSGI` is the file at exactly that path.
+    "import_include_roots": ("lib", "perl5"),
     "rules": {
+        # #8908: strings and regex literals are not code for these three rules (detector `perl_literals`).
+        "_scope_filters": {"branch": "perl_literals", "decorators": "perl_literals", "bitwise_ops": "perl_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_PERL,  # #6433: paren-less calls
+        "_calls_out_pre_shield": _perl_calls_out_pre_shield,  # #10128: regex / quote-like bodies are not code
+        "_brace_pre_shield": _perl_brace_pre_shield,  # #10128: nor do their braces or quotes end a sub
         "_calls_out_ignore": frozenset(
             {
                 "my",
@@ -103,9 +355,12 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: Decisions that split the flow. Includes modern try/catch/finally and defer.
         "branch": re.compile(
-            r"\b(if|unless|elsif|else|while|until|for|foreach|given|when|next|last|redo|continue|default)\b|&&|\|\||//|\?|(?<!:):(?!:)"
+            r"\b(if|unless|elsif|else|while|until|for|foreach|given|when|next|last|redo|continue|default)\b|//|\?"
         ),
-        # 2. args: Parameters / Coupling. Captures modern signatures, traditional @_ unpacking, and shift.
+        # #8908: a ternary is one decision, counted at its `?` (as java/ruby, #2833); its `:` and a statement
+        # label's `:` are not decisions (the label's loop keyword counts). Literal text never counts.
+        "short_circuit": re.compile(r"&&|\|\|"),
+        # 2. args (Calls & Signatures With Arguments). Captures modern signatures, traditional @_ unpacking, and shift.
         # #1209: parameter-list span wrapped in its own capture group in
         # the first two alternatives (was only reachable via group(0),
         # the whole match including the "sub"/"my" prefix) so detector.py's
@@ -176,7 +431,7 @@ DEFINITION: dict[str, Any] = {
         # already used for signature-less traditional subs, instead of trusting
         # a prototype's declaration for a count it can't actually give.
         "_args_prototype_groups": {2},
-        # 3. linear: Sequential I/O & Network Boundaries. Structural boundaries. EXCLUDES access modifiers and immutability.
+        # 3. structural_boundaries (Structural Keywords). Structural boundaries. EXCLUDES access modifiers and immutability.
         "structural_boundaries": re.compile(
             r"\b(my|our|state|local|field|class|role|package|sub|method|return|yield|use|require|undef|do|true|false|await|goto)\b"
         ),
@@ -219,7 +474,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety: Defensive Programming. Defensive constructs (strict, warnings, safe exceptions).
+        # 6. safety (Defensive Checks: assert/try/guards): strict, warnings, safe exceptions.
         # BUG FIX: `eval[ \t]*\{` was inside the shared \b(...)\b wrapper.
         # It ends on the literal `{` (non-word), so the trailing \b only
         # matched when a word character immediately followed the brace
@@ -234,7 +489,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:use\s+strict|use\s+warnings|use\s+v5\.\d+|croak|confess|try|catch|finally|defer|isa|DOES)\b"
             r"|\beval[ \t\n]*\{|->isa\b|->DOES\b"
         ),
-        # 7. safety_neg: Safety Bypasses. Actively bypassing safety (no strict, string eval).
+        # 7. safety_bypasses (Unsafe Constructs: safety (no strict, string eval))
         # BUG FIX: the whole alternation used to be wrapped in \b(...)\b.
         # `eval\s+(?!\w|{)` and `goto\s+\&` both end on a non-word
         # character by construction (the negative lookahead guarantees
@@ -268,7 +523,7 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             r"\b(open|sysopen|sysread|syswrite|opendir|DBI->connect|Mojo::UserAgent|HTTP::Tiny|LWP::UserAgent|socket|connect|bind)\b|<[A-Z_0-9]+>|<>"
         ),
-        # 10. api: Public Surface Area. Exposed surface area (Exports and modern routing).
+        # 10. api (Public / Exported Surface). Exposed surface area (Exports and modern routing).
         # BUG FIX #2730 (api contract): every alternative above is a
         # module-level export *list*, and each one also lands on a rule that
         # already owns it (`@EXPORT_OK = (...)` is a state_mutation, `use
@@ -402,7 +657,7 @@ DEFINITION: dict[str, Any] = {
         "_dependency_capture": re.compile(
             # =====================================================================
             # [ FUTURE LLM CONTEXT: THE DYNAMIC EXECUTION SHIFT (PERL) ]
-            # PURPOSE: Extracts external dependencies for the Network Graph and Firewall.
+            # PURPOSE: Extracts external dependencies for the Network Graph and Import Policy Gate.
             #
             # HISTORICAL BUG: Anchored to `^[ \t]*`. While `use` is evaluated at
             # compile-time and is typically top-level, `require` is evaluated at
@@ -488,7 +743,7 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": re.compile(r"\b(int|oct|hex|vec|ref|bless)\b"),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort): The Detonators. Forcefully destroying the current execution context.
         "panics_and_aborts": re.compile(r"\b(die|confess|croak|exit|BAIL_OUT)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses) Forcing a thread to sleep or blocking waits.
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) Forcing a thread to sleep or blocking waits.
         "thread_sleeps": re.compile(r"\bsleep\b"),
         # 43. bitwise_ops (Bitwise Operations) Manipulating raw bytes and memory registers.
         # UPDATED: Added negative lookbehinds '(?<![=!])~' to ignore Perl regex operators.
@@ -497,7 +752,7 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": re.compile(r"(?<!&)&(?!&)|(?<= )\|(?= )|<<|>>|\^|(?<![=!])~"),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(lock|threads::shared|Thread::Semaphore)\b"),
-        # 45. immutability_locks (Immutability Constraints) Explicitly locking data so it cannot be mutated.
+        # 45. immutability_locks (Immutability (const/readonly/final)) Explicitly locking data so it cannot be mutated.
         "immutability_locks": re.compile(r"\b(Readonly|Const::Fast|Internals::SvREADONLY)\b"),
         # 46. cleanup (Resource Cleanup / Teardown) Explicitly destroying state or releasing resources.
         "cleanup": re.compile(

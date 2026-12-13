@@ -23,7 +23,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `js/src/util/index.js` (Core DOM query engine, High impact O(2^N) complexity)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER.** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER.** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **DOM Injection Surface:** The core DOM manipulator (`js/src/dom/manipulator.js`) handles user-provided `data-*` attributes to instantiate JavaScript components. While Bootstrap includes a sanitizer (`js/src/util/sanitizer.js`), any modifications to attribute parsing or template rendering MUST be rigorously audited to prevent Cross-Site Scripting (XSS) vulnerabilities.

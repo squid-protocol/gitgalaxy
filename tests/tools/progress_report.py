@@ -56,6 +56,9 @@ sys.path.insert(0, str(REPO))
 import capability_ledger  # noqa: E402
 import estate_size  # noqa: E402
 import ladder_exclusions  # noqa: E402
+import job_class  # noqa: E402
+import s1_wired  # noqa: E402
+import s2_job_proofs  # noqa: E402
 
 FORMAT = "gitgalaxy-progress/1"
 STATUS_DOCS = REPO / "docs" / "language_status"
@@ -65,6 +68,8 @@ MUTATION = STATUS_DOCS / "mutation_scores.json"
 CICS_CRUCIBLE = REPO / "tests" / "cics_crucible" / "coverage.json"
 ESTATE_CRUCIBLE = REPO / "tests" / "estate_crucible" / "baseline.json"
 ESTATE_LEVELS = REPO / "tests" / "estate_crucible" / "levels.json"  # the Open World levels' plan (#7065)
+JOB_CASES = REPO / "tests" / "equivalence" / "jobs"  # multi-step job cases (#4268): the S2 axis's cases (#8888)
+CASES_DIR = REPO / "tests" / "equivalence"
 JOURNEY = STATUS_DOCS / "estate_journey" / "journey.json"  # first contact, then the climb (estate_journey.py)
 TRIALS = REPO / "tests" / "cobol_mainframe" / "trials.json"  # the first-try proof ledger (trial.py)
 CANDIDATES = STATUS_DOCS / "estate4_candidates.json"  # the pre-registered blind draws (estate4_draw.py)
@@ -93,6 +98,11 @@ SOURCES = {
     "issues": "GitHub issues by scope:* label (progress_issues_cache.json)",
     "fresh": "docs/language_status/estate_journey/journey.json, tests/cobol_mainframe/trials.json, "
     "docs/language_status/estate4_candidates.json (count only)",
+    "system": "S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, "
+    "no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and "
+    "every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected "
+    "with the JCL census); S1-S4 count the operating jobs only (job_class.py, tests/fixtures/job_class.json) and are "
+    "cumulative (S2 needs S1); S3 and S4 are not measured yet (#8888)",
 }
 
 
@@ -110,6 +120,107 @@ def pct_text(n: int, d: int) -> str:
 
 
 # ---- 1. the burned-estate ladder, and the eras ---------------------------------------------------------------------
+
+
+S_LEVELS = ("S0", "S1", "S2", "S3", "S4")  # the system ladder (#8888), per job; beside L0-L5, never nested in it
+S_MEASURED = ("S0", "S1", "S2")  # S3 (wired from the JCL) and S4 (a cycle) have no measure yet: "not measured"
+
+
+def job_cases(jobs_dir: Path = JOB_CASES, cases_dir: Path = CASES_DIR) -> dict[str, list[str]]:
+    """{corpus: [JCL job name]} for the committed job cases (tests/equivalence/jobs/*.json, `"kind": "job"`): the
+    corpus is the first step case's. A job case is written evidence, not a proof: CI does not run one yet."""
+    out: dict[str, list[str]] = {}
+    for f in sorted(jobs_dir.glob("*.json")) if jobs_dir.is_dir() else []:
+        job = _load(f)
+        steps = job.get("steps") or []
+        if job.get("kind") != "job" or not steps:
+            continue
+        case = cases_dir / steps[0]["case"] / "case.json"
+        corpus = (_load(case) if case.is_file() else job).get("corpus")  # utility steps only: the job's own (#10497)
+        if corpus:
+            out.setdefault(corpus, []).append(str(job.get("job") or f.stem))
+    return {k: sorted(set(v)) for k, v in out.items()}
+
+
+def system_ladder(
+    jobs: int | None,
+    written: list[str],
+    proven: list[str] | None = None,
+    wired: list[str] | int | None = None,
+    s1_counts: dict[str, Any] | None = None,
+    classes: dict[str, Any] | None = None,
+    wired_keys: list[str] | None = None,
+    unprovable: dict[str, dict[str, str]] | None = None,
+    assumed: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """An estate's S ladder (#8888), per JCL job. The rungs are CUMULATIVE like L0-L5 (owner ruling 2026-12-07, #10208):
+    a job is at S2 only if it is also wired (S1), so a passing job case on a job that is not wired leaves it at S0/S1
+    and is listed in `s2_without_s1` instead of counted.
+
+    S0 counts every job. S1 and up are counted over the OPERATING jobs only (#10208 step 0, `job_class.py`): build /
+    setup jobs and unclassified ones are not what the ladder proves, and are reported beside it (`classes`), never in
+    the bar. With `classes` (job_class.json's row: counts + operating_keys) and `wired_keys` (s1_wired.json's file#ordinal
+    keys) the bar's total (`of`) is the operating jobs and `denominator` is "operating"; without them it falls back to
+    every job (`denominator` "all jobs").
+
+    `proven` holds real census JCL jobs whose steps a job case proved (`s2_job_proofs.py`, per job since #10496); a
+    written job case alone moves nothing. `wired` holds S1-wired job names (or count) from `s1_wired.py`, or None when S1 is not
+    measured (then S2 is shown as measured: S1 unmeasured is not S1 failed). `jobs` None: not measured."""
+    proven_list = sorted(set(proven or []))
+    proven_set = set(proven_list)
+    n = jobs if jobs is not None else None
+    levels: dict[str, int | None] = {lv: None for lv in S_LEVELS}
+    measured = ["S0", "S2"]
+    wired_list: list[str] = []
+    ahead: list[str] = []
+    of, denominator = n, "all jobs"
+    if n is not None and classes is not None and wired_keys is not None and not isinstance(wired, int):
+        op: dict[str, str] = classes.get("operating_keys") or {}
+        wired_op = set(op) & set(wired_keys)
+        proven_op = {k for k, name in op.items() if name in proven_set}
+        s2 = len(proven_op & wired_op)
+        s1_only = len(wired_op) - s2
+        of, denominator, measured = len(op), "operating", list(S_MEASURED)
+        levels.update({"S0": of - s1_only - s2, "S1": s1_only, "S2": s2})
+        ahead = sorted({op[k] for k in proven_op - wired_op})
+        wired_list = sorted(set(wired or []))
+    elif n is not None:
+        if wired is not None:
+            measured = list(S_MEASURED)
+            if isinstance(wired, int):  # a bare count cannot be intersected: S2 as measured, S1 the rest
+                s2 = min(len(proven_list), n)
+                s1_only = max(0, min(wired, n) - s2)
+            else:
+                wired_list = sorted(set(wired))
+                s2 = min(len(proven_set & set(wired_list)), n)
+                s1_only = min(len(set(wired_list) - proven_set), n - s2)
+                ahead = sorted(proven_set - set(wired_list))
+            levels.update({"S0": n - s2 - s1_only, "S1": s1_only, "S2": s2})
+        else:
+            s2 = min(len(proven_list), n)
+            levels.update({"S0": n - s2, "S2": s2})
+    out: dict[str, Any] = {
+        "jobs": n,
+        "of": of,
+        "denominator": denominator,
+        "levels": levels,
+        "measured": measured,
+        "job_cases": sorted(written),
+        "chain_proven": proven_list,
+        "s2_without_s1": ahead,
+    }
+    if classes is not None:
+        c = classes.get("counts") or {}
+        out["classes"] = {k: c.get(k) for k in ("operating", "build", "unclassified")}
+    if wired is not None:
+        out["wired_jobs"] = wired_list
+    if s1_counts is not None:
+        out["s1_counts"] = s1_counts
+    if unprovable:  # #10497: named beside the bar, never taken out of it
+        out["unprovable"] = unprovable
+    if assumed:  # #10497: a case that runs on an assumption proves nothing; named, never taken out of the bar
+        out["assumed"] = assumed
+    return out
 
 
 def ladder(programs: list[dict[str, Any]]) -> dict[str, Any]:
@@ -264,6 +375,10 @@ def det_mutation_component(
             r["ready"] += bool(m.get("l5")) and not m.get("current")
             r["caught"] += m.get("killed") or 0
             r["survived"] += m.get("survived") or 0
+            if p["level"] == "L5" or m.get("l5"):  # finished: every planted bug caught or explained (current or not)
+                r["closed"] += 1
+                r["closed_caught"] += m.get("killed") or 0
+                r["closed_survived"] += m.get("survived") or 0
             case = by_program.get(Path(p["program"]).stem.upper())
             if case:
                 r["sampled"] += ledger[case].get("chosen") or 0
@@ -283,6 +398,9 @@ def det_mutation_component(
             "sampled_pct": pct(r["sampled"], r["mutants"]),
             "equivalent": r["equivalent"],
             "unreachable": r["unreachable"],
+            "closed": r["closed"],
+            "closed_caught": r["closed_caught"],
+            "closed_survived": r["closed_survived"],
         }
     keys = (
         "programs",
@@ -295,6 +413,9 @@ def det_mutation_component(
         "mutants",
         "equivalent",
         "unreachable",
+        "closed",
+        "closed_caught",
+        "closed_survived",
     )
     total: dict[str, Any] = {k: sum(e[k] for e in estates.values()) for k in keys}
     total["raw_pct"] = pct(total["caught"], total["caught"] + total["survived"])
@@ -325,6 +446,7 @@ def estate_levels(plan: dict[str, Any], baseline: dict[str, Any]) -> list[dict[s
                 "pass": sum(1 for h in hs if horrors[h] == "PASS"),
                 "next": [c["name"] for c in cons if c not in built],
                 "first_run": lv.get("first_run"),
+                "latest_translate": lv.get("latest_translate"),
                 "programs": (lv.get("members_at_pin") or {}).get("cobol", 0),
                 "jobs": (lv.get("members_at_pin") or {}).get("jcl", 0),
             }
@@ -673,6 +795,12 @@ def build(
     estate_levels_plan: dict[str, Any] | None = None,
     sizes: dict[str, dict[str, Any]] | None = None,
     fresh: dict[str, Any] | None = None,
+    jobs: dict[str, list[str]] | None = None,
+    s1: dict[str, dict[str, Any]] | None = None,
+    s2: dict[str, list[str]] | None = None,
+    job_classes: dict[str, dict[str, Any]] | None = None,
+    s2_unprovable: dict[str, dict[str, dict[str, str]]] | None = None,
+    s2_assumed: dict[str, dict[str, dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
     per, pairs, undated = {}, {}, {}
     for name in sorted(reports):
@@ -693,6 +821,19 @@ def build(
     for name, size in (sizes or {}).items():  # recorded from the corpora (estate_size.py); shown, never counted
         if name in per:
             per[name]["size"] = size
+    for name, e in per.items():  # #8888: the S ladder beside each estate's L ladder; no size recorded -> not measured
+        s1_row = (s1 or {}).get(name)
+        e["system"] = system_ladder(
+            (e.get("size") or {}).get("jcl_jobs"),
+            (jobs or {}).get(name, []),
+            proven=(s2 or {}).get(name),
+            wired=s1_row.get("wired_jobs") if s1_row is not None else None,
+            s1_counts=s1_row.get("counts") if s1_row is not None else None,
+            classes=(job_classes or {}).get(name),
+            wired_keys=s1_row.get("wired_keys") if s1_row is not None else None,
+            unprovable=(s2_unprovable or {}).get(name),
+            assumed=(s2_assumed or {}).get(name),
+        )
     if sizes:
         keys = ("program_lines", "copybooks", "copybook_lines", "jcl_members", "jcl_jobs", "jcl_cond_jobs",
                 "jcl_checked_jobs")  # fmt: skip
@@ -718,7 +859,11 @@ def build(
             "cics": cics,
             "cobolrt_rules": rules_component(rules),
             "mutation": mutation_component(mutation),
-            "det_mutation": det_mutation_component(reports, ledger or {}, claims or {}),
+            # the test estates' L5 work is shown apart: it never enters the burned estates' total (#9632)
+            "det_mutation": {
+                **det_mutation_component(reports, ledger or {}, claims or {}),
+                "test_estates": det_mutation_component(test_estates or {}, ledger or {}, claims or {})["estates"],
+            },
             "capabilities": capability_ledger.build(rules, cics),
             "crucibles": crucibles_component(cics_crucible, estate_crucible, estate_levels_plan),
         },
@@ -780,6 +925,12 @@ def gather() -> dict[str, Any]:
             _load(TRIALS) if TRIALS.is_file() else None,
             len(_load(CANDIDATES).get("candidates", [])) if CANDIDATES.is_file() else 0,
         ),
+        job_cases(),
+        s1_wired.load(),
+        s2_job_proofs.load(),
+        job_class.load(),
+        s2_job_proofs.load_unprovable(),
+        s2_job_proofs.load_assumed(),
     )
 
 
@@ -790,6 +941,67 @@ def _frac(c: dict[str, Any] | None, start: bool = False) -> str:
     if not c:
         return "not measured"
     return f"{c['first']} / {c['first_total']}" if start else f"{c['now']} / {c['total']}"
+
+
+def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> list[str]:
+    """System ladder (S0-S4, #8888) table beside the per-program L0-L5 ladder."""
+    rows = [(n, e["system"]) for n, e in estates.items() if e.get("system")]
+    if not rows:
+        return []
+    out = [
+        "## System ladder (S0-S4)",
+        "",
+        "Rated per JCL job (a second axis beside L0-L5). **S1 and up are counted over the operating jobs only**: a job",
+        "that runs business work or loads data. Build / setup jobs (compile, link, bind, CSD, allocation) and the jobs",
+        "the classification rule cannot read (unclassified) are shown in their own columns, never in the S bar",
+        "(`tests/tools/job_class.py`, #10208). **The rungs are cumulative** like L0-L5: a job is at S2 only if it is also",
+        f"wired at S1 (owner ruling 2026-12-07). Source: {source}.",
+        "",
+        "| Estate | Jobs | Build | Unclassified | Operating (S bar total) | S0 | S1 (wired) | S1 detail, all jobs (no hole / flow) | S2 (chain) | S3 | S4 |",  # fmt: skip
+        "|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    ahead: list[str] = []
+    blocked: list[str] = []
+    assumed: list[str] = []
+    for name, sy in rows:
+        if sy.get("jobs") is None:
+            out.append(f"| `{name}` | not measured | - | - | - | - | not measured | - | not measured "
+                       "| not measured | not measured |")  # fmt: skip
+            continue
+        lv = sy["levels"]
+        s1 = "not measured" if lv.get("S1") is None else str(lv["S1"])
+        s2 = "not measured" if lv.get("S2") is None else str(lv["S2"])
+        sc = sy.get("s1_counts") or {}
+        if sc:
+            detail = f"{sc['no_hole']}/{sc['tested']} no hole, {sc['flow_matches']}/{sc['tested']} flow"
+        else:
+            detail = "not measured"
+        cl = sy.get("classes") or {}
+        build = cl.get("build", "not measured") if cl else "not measured"
+        uncl = cl.get("unclassified", "not measured") if cl else "not measured"
+        op = sy["of"] if sy.get("denominator") == "operating" else f"not classified (all {sy['jobs']} jobs)"
+        out.append(f"| `{name}` | {sy['jobs']} | {build} | {uncl} | {op} | {lv['S0']} | {s1} | {detail} | {s2} "
+                   "| not measured | not measured |")  # fmt: skip
+        ahead += [f"`{name}` {job}" for job in sy.get("s2_without_s1") or []]
+        blocked += [
+            f"`{name}` {job} (`{why['program']}`: {s2_job_proofs.KIND_LABEL[why['kind']]}, {why['issue']})"
+            for job, why in (sy.get("unprovable") or {}).items()
+        ]
+        assumed += [
+            f"`{name}` {job} (register {why['register']}, {why['issue']})"
+            for job, why in (sy.get("assumed") or {}).items()
+        ]
+    if ahead:
+        out += ["", "Job cases that pass on a job not yet wired at S1 (counted below S2 until it is): "
+                + ", ".join(ahead) + "."]  # fmt: skip
+    if blocked:
+        out += ["", "Operating jobs no job case can prove, because a step runs an excluded program or one whose "
+                "output layout is unpublished (still counted in the bar): " + "; ".join(blocked) + "."]  # fmt: skip
+    if assumed:
+        out += ["", "Operating jobs with a job case that runs only on an assumption (no S2 credit, still counted in the "
+                "bar): " + "; ".join(assumed) + "."]  # fmt: skip
+    out.append("")
+    return out
 
 
 def _fresh_lines(fr: dict[str, Any], source: str) -> list[str]:
@@ -841,7 +1053,11 @@ def _det_mutation_lines(dm: dict[str, Any]) -> list[str]:
             f"| {r['equivalent']} | {r['unreachable']} |"
         )
 
-    return [*(line(f"`{n}`", r) for n, r in dm["estates"].items()), line("**Total**", dm["total"])]
+    return [
+        *(line(f"`{n}`", r) for n, r in dm["estates"].items()),
+        line("**Total**", dm["total"]),
+        *(line(f"`{n}` (test estate, not in the total)", r) for n, r in dm.get("test_estates", {}).items()),
+    ]
 
 
 def _capability_lines(cap: dict[str, Any]) -> list[str]:
@@ -914,6 +1130,7 @@ def render(rep: dict[str, Any]) -> str:
         "surviving translator mutant accounted for (`definition_of_done.md`).",
         "",
         *_test_estate_lines(lad["test_estates"]),
+        *_system_ladder_lines(lad["estates"], rep["sources"].get("system", "")),
         *_fresh_lines(rep.get("fresh") or {}, rep["sources"].get("fresh", "")),
         "## L5: what it rests on",
         "",

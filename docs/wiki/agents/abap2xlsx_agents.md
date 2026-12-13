@@ -25,7 +25,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `src/not_cloud/zcl_excel_converter_alv_grid.clas.abap` (Blind Bottleneck - 100% Documentation Risk)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER.** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts, 0 Agentic RCE funnels, and 0 Prompt Injection vectors. No critical weaponizable surfaces or supply chain anomalies exist. You may operate freely without triggering external firewall or Zero-Trust isolation protocols, provided you do not introduce external dependencies.
+**Status: SECURE PERIMETER.** Structural audits have flagged 0 Agentic RCE funnels and 0 Prompt Injection vectors. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). No critical weaponizable surfaces or supply chain anomalies exist. You may operate freely without triggering external firewall or Zero-Trust isolation protocols, provided you do not introduce external dependencies.
 
 ## 5. Environmental Tooling (The Oracle)
 Do not guess dependencies, hallucinate import paths, or rely on generalized ABAP knowledge to determine blast radius. 

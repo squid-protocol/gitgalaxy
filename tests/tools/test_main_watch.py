@@ -2,6 +2,7 @@
 
 import re
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -44,8 +45,43 @@ def test_success_closes_only_after_the_issue_was_opened():
     assert mw.decide(snap(conclusion="success")) == []  # nothing open: nothing to do
 
 
-def test_success_already_reported_is_not_closed_twice():
-    assert mw.decide(snap(conclusion="success", issue=issue(URL))) == []
+GREEN = f"Green again (workflow_dispatch) at `{'a' * 12}`: {URL}"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"**{WF}** failed on main (schedule) at `abc`: {URL}",  # the body main-watch opened it with
+        f"opened for another run\nFailed again (push) at `abc`: {URL}",
+        f"**{WF}** failed on main (push) at `abc`: {URL}\n\nEvery failed job lost its runner: rerun once. "
+        "This issue closes when that rerun, or the next run, is green on main.",  # #8673's automatic rerun
+        f"someone pasted {URL} and wrote Green again about it",
+        f"{GREEN}7",  # another run whose id this one's id is a prefix of
+    ],
+)
+@pytest.mark.parametrize("via", ["event", "reconcile"])
+def test_a_green_rerun_closes_the_issue_that_lists_its_url_as_red(text, via):
+    (a,) = mw.decide(snap(conclusion="success", issue=issue(text), via=via))  # #9981
+    assert a["op"] == "close" and a["body"].startswith("Green again")
+
+
+@pytest.mark.parametrize("text", [GREEN, f"opened for {URL}\n{GREEN} (found by reconcile)"])
+def test_success_already_reported_is_not_closed_twice(text):
+    assert mw.decide(snap(conclusion="success", issue=issue(text))) == []
+
+
+def test_a_listed_url_still_needs_a_run_that_finished_after_the_issue():
+    assert mw.decide(snap(conclusion="success", issue=issue(URL), after_issue=False)) == []
+
+
+def test_the_close_comment_is_recognised_as_its_own_report():
+    (a,) = mw.decide(snap(conclusion="success", issue=issue(URL)))
+    assert mw.decide(snap(conclusion="success", issue=issue(f"{URL}\n{a['body']}"))) == []
+
+
+def test_a_failure_is_not_repeated_for_a_listed_run_but_a_longer_run_id_is_another_run():
+    assert mw.decide(snap(issue=issue(GREEN))) == []
+    assert [a["op"] for a in mw.decide(snap(issue=issue(f"opened for {URL}7")))] == ["comment"]
 
 
 def test_reconcile_says_so_in_the_comment():
@@ -83,6 +119,257 @@ def test_latest_verdicts_takes_newest_by_id():
     assert mw.latest_verdicts([run(1, conclusion="success"), run(2)])[WF]["conclusion"] == "failure"
 
 
+# --- infra reruns and re-verify -------------------------------------------------------------------------------------
+
+LOST = "The hosted runner lost communication with the server. Anything in your workflow that terminates it..."
+
+
+def test_infra_loss_is_read_from_the_annotations():
+    assert mw.infra_loss(["x", LOST]) and mw.infra_loss(["The runner has received a shutdown signal."])
+    assert not mw.infra_loss(["Process completed with exit code 1."]) and not mw.infra_loss([])
+
+
+def test_rerun_only_when_every_failed_job_lost_its_runner_on_a_first_attempt():
+    lost, real = ("det-mutation (3)", [LOST]), ("refresh", ["Process completed with exit code 1."])
+    assert mw.rerun_wanted(1, [lost]) and mw.rerun_wanted(1, [lost, ("det-mutation (2)", [LOST])])
+    assert not mw.rerun_wanted(1, [lost, real])  # one real failure: a person looks
+    assert not mw.rerun_wanted(2, [lost])  # never a second retry
+    assert not mw.rerun_wanted(1, [])  # only cancelled legs: nothing to rerun
+
+
+EXIT = "Process completed with exit code 1."
+FETCH = "INFRASTRUCTURE (not a code defect): 'mvn -B -q -U dependency:get' failed after 4 attempts (exit 1); re-run the job."
+REFRESH = "Evidence Refresh"
+# run 47834070193 (#10444): one Db2 shard could not fetch the driver; `db2` and `refresh` only summarise it
+SHARD = ("db2 1/6", [EXIT, FETCH])
+DB2 = ("db2", [EXIT, "a Db2 shard or the Db2 records failed, or the merged sweep broke the ratchet"])
+SUMMARY = ("refresh", [EXIT, "a record's proof, the det sweep, the Db2 job or the blocker-feed leak scan failed"])
+
+
+def test_a_network_fetch_that_gave_up_is_infra_in_ci_retrys_own_words():
+    assert mw.infra_loss([EXIT, FETCH]) and mw.rerun_wanted(1, [SHARD])
+    said = (REPO / "tests/tools/ci_retry.sh").read_text(encoding="utf-8")
+    assert said.count("::error::INFRASTRUCTURE (not a code defect)") == 2  # both modes still emit the mark
+
+
+@pytest.mark.parametrize(
+    "jobs", [[SHARD, DB2, SUMMARY], [SUMMARY, DB2, SHARD], [("db2 records", [FETCH]), DB2, SUMMARY]]
+)
+def test_summary_jobs_over_a_flaked_db2_part_are_rerun(jobs):
+    assert mw.rerun_wanted(1, jobs, REFRESH)
+    assert not mw.rerun_wanted(2, jobs, REFRESH)  # never a second retry
+
+
+@pytest.mark.parametrize(
+    "jobs",
+    [
+        [DB2, SUMMARY],  # no failed part: the summary failed on its own (ratchet, leak scan)
+        [SUMMARY],
+        [SHARD, ("db2 2/6", [EXIT]), DB2, SUMMARY],  # one real shard among the flakes
+        [SHARD, DB2, SUMMARY, ("sweep 2/5", [EXIT])],
+        [SHARD, DB2, SUMMARY, ("records 1/5", [EXIT])],
+        [SHARD, DB2, SUMMARY, ("det-mutation (1)", [EXIT])],
+    ],
+)
+def test_a_real_failure_beside_the_flake_is_not_rerun(jobs):
+    assert not mw.rerun_wanted(1, jobs, REFRESH)
+
+
+def test_evidence_summary_names_apply_to_that_workflow_only():
+    # elsewhere `db2` is a job with proofs of its own and `refresh` is any job at all
+    assert not mw.rerun_wanted(1, [SHARD, DB2], "Equivalence E2E")
+    assert not mw.rerun_wanted(1, [SHARD, SUMMARY], "Det Sweep")
+
+
+@pytest.mark.parametrize(
+    ("summary", "part"),
+    [
+        ("full-suite", "full-suite part 2/5"),
+        ("ground-truth", "ground-truth part 1/3"),
+        ("det", "shard 3/8"),
+        ("equivalence-e2e", "db2"),
+        ("crucible", "measure (shard 1/4)"),
+    ],
+)
+def test_every_ci_digest_summary_over_a_flaked_part_is_rerun(summary, part):
+    assert set(mw.ci_digest.PARTS) == {"full-suite", "ground-truth", "det", "equivalence-e2e", "crucible"}
+    assert mw.rerun_wanted(1, [(part, [FETCH]), (summary, [EXIT])])
+    assert not mw.rerun_wanted(1, [(part, [EXIT]), (summary, [EXIT])])
+
+
+def test_the_rollup_map_names_jobs_evidence_refresh_has():
+    text = (REPO / ".github/workflows/evidence-refresh.yml").read_text(encoding="utf-8")
+    assert set(mw.ROLLUPS) == {REFRESH} and f"name: {REFRESH}\n" in text
+    for job in (*mw.ROLLUPS[REFRESH], "db2-part"):
+        assert f"\n  {job}:\n" in text, job
+    assert "name: db2 ${{ matrix.part }}" in text
+
+
+def test_the_event_path_reruns_the_flaked_evidence_run(monkeypatch):
+    calls, applied = [], []
+    for k, v in {"WF": REFRESH, "CONCLUSION": "failure", "EVENT": "schedule", "SHA": "a" * 40, "RUN_URL": URL,
+                 "RUN_ID": "101", "RUN_ATTEMPT": "1"}.items():  # fmt: skip
+        monkeypatch.setenv(k, v)
+    monkeypatch.setattr(mw, "open_issues", lambda repo: {})
+    monkeypatch.setattr(mw, "reopen_candidate", lambda repo, wf, run_id: None)
+    monkeypatch.setattr(mw, "run_legs", lambda repo, run_id: (["db2 1/6", "db2", "refresh"], []))
+    monkeypatch.setattr(mw, "failed_jobs", lambda repo, run_id: [SHARD, DB2, SUMMARY])
+    monkeypatch.setattr(mw, "apply", lambda repo, acts, dry: applied.extend(acts))
+    monkeypatch.setattr(mw, "gh", lambda *args: calls.append(args))
+    mw.cmd_event("x/y", False)
+    assert [a["op"] for a in applied] == ["create"] and "rerun once" in applied[0]["body"]
+    assert calls == [("api", "-X", "POST", "repos/x/y/actions/runs/101/rerun-failed-jobs")]
+
+
+def test_a_retried_failure_says_so_in_the_issue():
+    (a,) = mw.decide(snap(retry=True))
+    assert a["op"] == "create" and "lost its runner" in a["body"] and "rerun once" in a["body"]
+    (b,) = mw.decide(snap())
+    assert "lost its runner" not in b["body"]
+
+
+def test_reconcile_reads_the_workflows_own_runs_not_a_window_of_all_main_runs(monkeypatch):
+    """#8572: the nightly's green run was invisible in the newest 300 runs of main, so its issue never closed."""
+    asked, applied = [], []
+
+    def fake_paged(path, key=None, limit=3):
+        asked.append(path)
+        if path.endswith("/actions/workflows"):
+            return [{"name": WF, "id": 77}]
+        return [{"id": 9, "name": WF, "conclusion": "success", "event": "schedule", "head_branch": "main",
+                 "head_sha": "b" * 40, "html_url": URL, "updated_at": "2026-11-18T13:00:00Z"}]  # fmt: skip
+
+    monkeypatch.setattr(mw, "paged", fake_paged)
+    monkeypatch.setattr(
+        mw, "open_issues", lambda repo: {f"main is red: {WF}": {"number": 8572, "created_at": "2026-11-17T14:00:00Z"}}
+    )
+    monkeypatch.setattr(mw, "issue_text", lambda repo, i: {"number": i["number"], "text": "old"})
+    monkeypatch.setattr(mw, "apply", lambda repo, acts, dry: applied.extend(acts))
+    mw.cmd_reconcile("x/y", True)
+    assert any("/actions/workflows/77/runs?branch=main" in p for p in asked)
+    assert [a["op"] for a in applied] == ["close"] and applied[0]["number"] == 8572
+    applied.clear()  # #9981: the same when the green run is a rerun of the very run the issue lists as red
+    monkeypatch.setattr(mw, "issue_text", lambda repo, i: {"number": i["number"], "text": f"failed on main: {URL}"})
+    mw.cmd_reconcile("x/y", True)
+    assert [a["op"] for a in applied] == ["close"]
+
+
+def test_the_event_path_closes_on_a_green_second_attempt(monkeypatch):
+    applied = []
+    opened = {"number": 9981, "body": f"**{WF}** failed on main (workflow_dispatch) at `abc`: {URL}"}
+    for key, value in {"WF": WF, "CONCLUSION": "success", "EVENT": "workflow_dispatch", "SHA": "a" * 40,
+                       "RUN_URL": URL, "RUN_ID": "101", "RUN_ATTEMPT": "2"}.items():  # fmt: skip
+        monkeypatch.setenv(key, value)
+    monkeypatch.setattr(mw, "open_issues", lambda repo: {f"main is red: {WF}": opened})
+    monkeypatch.setattr(mw, "paged", lambda path, key=None, limit=3: [])  # no comments
+    monkeypatch.setattr(mw, "apply", lambda repo, acts, dry: applied.extend(acts))
+    mw.cmd_event("x/y", True)
+    assert [(a["op"], a["number"]) for a in applied] == [("close", 9981)]
+
+
+NOW = "2026-11-18T12:00:00+00:00"
+
+
+def red(updated="2026-11-18T01:00:00Z", conclusion="failure"):
+    return {"conclusion": conclusion, "updated_at": updated}
+
+
+def test_reverify_is_due_for_an_old_red_with_newer_commits():
+    assert mw.reverify_due(NOW, red(), 5, False, "") is None
+
+
+@pytest.mark.parametrize(
+    ("run", "ahead", "active", "text", "why"),
+    [
+        (red(conclusion="success"), 5, False, "", "green"),
+        (red("2026-11-18T10:00:00Z"), 5, False, "", "under 4 h"),
+        (red(), 0, False, "", "no new commit"),
+        (red(), 5, True, "", "already queued"),
+        (red(), 5, False, f"x {mw.REVERIFY_MARK}2026-11-18T05:00:00+00:00 -->", "within 12 h"),
+    ],
+)  # fmt: skip
+def test_reverify_waits(run, ahead, active, text, why):
+    assert why in mw.reverify_due(NOW, run, ahead, active, text)
+
+
+def test_an_old_reverify_marker_does_not_block_another():
+    assert mw.reverify_due(NOW, red(), 1, False, f"{mw.REVERIFY_MARK}2026-11-17T12:00:00+00:00 -->") is None
+
+
+# --- an issue closed while its workflow was still red ------------------------------------------------------------------
+
+
+def closed_issue(**kw):
+    i = {"number": 9746, "title": f"main is red: {WF}", "state_reason": "completed",
+         "created_at": "2026-11-17T06:00:00Z", "closed_at": "2026-11-18T07:00:00Z"}  # fmt: skip
+    i.update(kw)
+    return i
+
+
+def green(updated, branch="main", event="schedule"):
+    return {"updated_at": updated, "head_branch": branch, "event": event}
+
+
+@pytest.mark.parametrize(
+    ("issue_kw", "greens", "want"),
+    [
+        ({}, [], True),  # closed by a PR or by hand, never green
+        ({}, [green("2026-11-16T00:00:00Z")], True),  # the only green is older than the red
+        ({}, [green("2026-11-17T09:00:00Z", branch="x"), green("2026-11-17T09:00:00Z", event="pull_request")], True),
+        ({}, [green("2026-11-18T06:59:00Z")], False),  # main-watch closed it on this run
+        ({}, [green("2026-11-18T09:00:00Z")], False),  # a PR closed it and the fix then proved out
+        ({"state_reason": "not_planned"}, [], False),
+        ({"closed_at": "2026-11-10T07:00:00Z"}, [], False),  # closed too long ago
+    ],
+)  # fmt: skip
+def test_closed_while_red(issue_kw, greens, want):
+    assert mw.closed_while_red(NOW, closed_issue(**issue_kw), greens) is want
+
+
+def test_a_failure_reopens_the_issue_closed_while_red():
+    (a,) = mw.decide(snap(reopen=9746))
+    assert a["op"] == "reopen" and a["number"] == 9746 and URL in a["body"] and "Reopened" in a["body"]
+    (b,) = mw.decide(snap(issue=issue(), reopen=9746))
+    assert b["op"] == "comment" and b["number"] == 4840  # an open issue wins
+    assert mw.decide(snap(conclusion="success", reopen=9746)) == []
+
+
+@pytest.mark.parametrize(
+    ("closed", "greens", "op"),
+    [
+        ([closed_issue()], [], "reopen"),
+        ([closed_issue()], [green("2999-01-01T00:00:00Z")], "create"),
+        ([closed_issue(title="main is red: Other"), closed_issue(pull_request={})], [], "create"),
+        ([], [], "create"),
+    ],
+)  # fmt: skip
+def test_event_reopens_or_creates(monkeypatch, closed, greens, op):
+    for k, v in {"WF": WF, "CONCLUSION": "failure", "EVENT": "schedule", "SHA": "a" * 40, "RUN_URL": URL,
+                 "RUN_ID": "101", "RUN_ATTEMPT": "1"}.items():  # fmt: skip
+        monkeypatch.setenv(k, v)
+    for c in closed:
+        c["closed_at"] = datetime.now(UTC).isoformat()
+    applied = []
+    monkeypatch.setattr(mw, "open_issues", lambda repo: {})
+    monkeypatch.setattr(mw, "run_legs", lambda repo, i: ([], []))
+    monkeypatch.setattr(mw, "failed_jobs", lambda repo, i: [])
+    monkeypatch.setattr(mw, "gh", lambda *a: {"workflow_id": 77})
+    monkeypatch.setattr(mw, "paged", lambda path, *a, **k: greens if "/workflows/77/runs" in path else closed)
+    monkeypatch.setattr(mw, "apply", lambda repo, acts, dry: applied.extend(acts))
+    mw.cmd_event("x/y", True)
+    assert [a["op"] for a in applied] == [op]
+
+
+def test_apply_reopen_opens_the_issue_then_comments(monkeypatch):
+    calls = []
+    monkeypatch.setattr(mw, "gh", lambda *a: calls.append(a))
+    mw.apply("x/y", [{"op": "reopen", "number": 9746, "body": "b"}], False)
+    assert calls == [
+        ("api", "-X", "PATCH", "repos/x/y/issues/9746", "-f", "state=open"),
+        ("api", "repos/x/y/issues/9746/comments", "-f", "body=b"),
+    ]
+
+
 # --- the workflows ----------------------------------------------------------------------------------------------------
 
 
@@ -113,6 +400,30 @@ def test_a_cancelled_leg_says_how_long_it_ran():
         {"name": "old", "conclusion": "cancelled"},  # no timestamps: the bare name
     ]  # fmt: skip
     assert mw.legs(jobs) == ([], ["mac 3 after 45 min", "old"])
+
+
+def test_a_cancelled_leg_with_no_steps_never_got_a_runner_8673():
+    jobs = [
+        {"name": "mac", "conclusion": "cancelled", "started_at": "2026-11-19T14:11:06Z",
+         "completed_at": "2026-11-19T14:26:07Z", "steps": []},
+        {"name": "hung", "conclusion": "cancelled", "started_at": "2026-11-19T14:11:06Z",
+         "completed_at": "2026-11-19T14:26:07Z", "steps": [{"name": "x", "conclusion": "cancelled"}]},
+        {"name": "old", "conclusion": "cancelled"},  # no steps key: unknown, not claimed
+    ]  # fmt: skip
+    _, cancelled = mw.legs(jobs)
+    assert cancelled == ["mac after 15 min" + mw.NO_RUNNER, "hung after 15 min", "old"]
+    only = mw.legs_note([], cancelled[:1])
+    assert "never got a runner" in only and "rerun" in only and "hang:" not in only
+    assert "a hang: compare" in mw.legs_note([], cancelled)  # mixed: the hang caveat stays
+    assert "a hang: compare" in mw.legs_note([], cancelled[1:2])
+    assert "never got a runner" in mw.legs_note(["f"], cancelled[:1])  # failed + starved: names the leg
+
+
+def test_main_watch_may_rerun_and_dispatch():
+    """The rerun (event path) and the dispatch (reconcile) both need actions: write; the rerun reads the attempt."""
+    wf = read("main-watch.yml")
+    assert wf.count("actions: write") == 2 and "actions: read" not in wf
+    assert "RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}" in wf
 
 
 def _on(doc):
@@ -147,3 +458,26 @@ def test_every_watched_workflow_exists_and_runs_on_main():
         fname, doc = by_name[name]
         assert _runs_on_main(_on(doc)), f"{fname} ({name!r}) never runs on main (no main push, schedule or dispatch)"
         assert "workflow_run" not in _on(doc), f"{fname} is itself a workflow_run consumer: Main Watch would loop"
+
+
+def test_a_never_acquired_cancelled_leg_is_a_runner_loss_8673(monkeypatch):
+    notacq = "The job was not acquired by Runner of type hosted even after multiple attempts"
+    assert mw.infra_loss([notacq])
+    jobs = [
+        {"id": 1, "name": "mac 3.11", "conclusion": "cancelled"},
+        {"id": 2, "name": "hang", "conclusion": "cancelled"},
+        {"id": 3, "name": "ok", "conclusion": "success"},
+        {"id": 4, "name": "real", "conclusion": "failure"},
+    ]
+    notes = {
+        1: [notacq],
+        2: ["The job exceeded the maximum execution time"],
+        4: ["Process completed with exit code 1."],
+    }
+    monkeypatch.setattr(mw, "paged", lambda *a, **k: jobs)
+    monkeypatch.setattr(mw, "gh", lambda *a: [{"message": m} for m in notes[int(a[1].split("/")[4])]])
+    got = mw.failed_jobs("x/y", 5)
+    assert [n for n, _ in got] == ["mac 3.11", "real"]  # the hang is not a runner loss
+    assert not mw.rerun_wanted(1, got)  # a real failure beside it: a person looks
+    assert mw.rerun_wanted(1, got[:1])
+    assert not mw.rerun_wanted(1, [])

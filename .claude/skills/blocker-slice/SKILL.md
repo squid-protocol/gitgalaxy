@@ -69,6 +69,7 @@ $PY tests/tools/cics_census.py check                          # your branch's HE
 - `docs/language_status/cics_spec_status.md` is git-ignored and published to the `generated` branch by generated-docs.yml
   (#4789 / #5057): never commit it (`cics_spec_status.py render` only to look). After a slice, commit `refresh --census --crucible DIR`'s
   `cics_spec_status.json`. A spec PR adds its row to `SPEC_PRS_DONE` there.
+- **Never edit `tests/equivalence/det_sweep_durations.json`** (#8422): the nightly owns it and a case with no entry weighs the median in `proof_sweep.py --shard`; no test or gate fails on it, and an added line conflicts with sibling PRs.
 - The det-sweep coverage ledger is one file per case, `tests/equivalence/det_sweep_coverage/<case>.json` (#4789):
   `det_coverage_ledger.py update <sweep DIR>` rewrites only the files of the cases that sweep ran.
   (#5084) An entry also holds `linked`: the counts of the programs the case LINKs / CALLs (coverage.json `linked`), which
@@ -134,7 +135,7 @@ $PY tests/tools/cics_census.py check                          # your branch's HE
   A case branch runs with `--crucible-dir DIR --unpinned`.
 - **`gh issue view` / `gh pr edit` fail** on this repo (Projects-classic GraphQL): use `gh api` REST
   (`gh api repos/squid-protocol/gitgalaxy/issues/N`, `-X PATCH .../pulls/N -f body=...`).
-- **ruff is pinned in `ci/requirements/lint.in`** (0.17.2 as of 2026-11; CI's, used by `pr_gates --fast`): a different
+- **ruff is pinned in `ci/requirements/lint.in`** (CI's; used by `pr_gates --fast`): a different
   local ruff reformats unrelated lines.
   `ruff format` only the files you changed; never `ruff format tests/tools/estate4_draw.py` (its hand layout is load-bearing for the draw).
 - **GnuCOBOL source in tests stays within column 72**: fixed-form COBOL drops columns 73-80, so a long line in a

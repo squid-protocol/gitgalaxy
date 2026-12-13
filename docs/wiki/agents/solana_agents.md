@@ -16,7 +16,7 @@ You are operating within the `solana` repository, the high-performance blockchai
 * **Algorithmic Complexity:** Core consensus and replay mechanisms (`core/src/replay_stage.rs`, `core/src/consensus/heaviest_subtree_fork_choice.rs`) operate with massive structural impact. Deep AST traversal logic in the account decoder (`account-decoder/src/lib.rs`) exhibits O(2^N) static analysis complexity, requiring careful management of synchronous allocations.
 
 ## 3. Security & Vulnerabilities
-**Status: SECURE PERIMETER (WITH INJECTION & MEMORY CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH INJECTION & MEMORY CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Weaponizable Injection Vectors:** The repair and networking subsystems (`core/src/repair/outstanding_requests.rs`, `validator/src/bootstrap.rs`) possess 100% Exposure for Weaponizable Injection. As these components handle untrusted peer-to-peer data and external node requests, rigorous bounds checking and input sanitization are mandatory to prevent network-level DoS or code execution.

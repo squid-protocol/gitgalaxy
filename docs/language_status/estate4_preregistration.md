@@ -16,7 +16,9 @@ Made before any target was drawn or opened, so it amends this registration rathe
 - **The draw runs only at T0**: after the census preflight passes and main is frozen with its SHA recorded. The drand
   round below is already public, so running `estate4_draw.py draw` earlier would reveal the target.
 - Calibration, stated in advance: the 39-program census mock trial (#7709) reached about 20% whole at first contact and
-  about 30% whole / 90% accounted after about two days of fleet work.
+  about 30% whole / 90% accounted after about two days of fleet work. This is **calibration, not the forecast** (#8321):
+  it was stated before any target existed, over no eligible set. A trial's forecast is the one recorded in
+  `tests/cobol_mainframe/trials.json`, see Amendment 4.
 
 ## Amendment 2 (owner, 2026-11-08): correction of the first blind estate's program count
 
@@ -30,6 +32,45 @@ numbers stay published:
 
 The class fix is #8112: listings, expanded copies and duplicates are not programs. The method for corrections is in
 [estate_trial_methodology.md](estate_trial_methodology.md).
+
+## Amendment 4 (owner, 2026-11-19, #8321): one forecast per trial, in the ledger
+
+Blind 1 (#8073) had two live forecasts that disagreed (the calibration line above, about 20% whole at first contact,
+and a "frozen forecast" of 35-45 of 58 whole in the T0 comment, written over the uncorrected basis of 58 programs,
+Amendment 2). Either could be quoted after the data was in. From 2026-11-19:
+- **The forecast is the `forecast` entry of the trial in `tests/cobol_mainframe/trials.json`, and nowhere else.** A second
+  number in an issue or comment is a mid-trial note and is labelled as one; it is never reported as the forecast.
+  The #8073 T0 number is such a note. Blind 1 keeps its history (grandfathered); the first-contact result is judged
+  against the calibration line above, as registered before the draw.
+- **Order: draw, scan, apply the eligibility rules, declare the eligible set, then forecast over that set.** Never before.
+- **Each reported figure is forecast separately, as a program-count range:** whole at first contact, whole at close-out,
+  accounted at close-out, and the first-try proof rate.
+- **Enforced:** `trial.py start` refuses without `--forecast FIGURE=LOW-HIGH` for all four figures; `trial.py check`
+  fails a trial with no forecast, with two, or with one not made over its declared eligible set.
+
+## Amendment 5 (2026-12-09, #10651, before the Blind 2 draw): three comparison legs, registered up front
+
+Made before any Blind 2 target is drawn, so it amends this registration. The legs are recorded in the trial's frozen
+`system.legs` (`tests/cobol_mainframe/trials.json`); `legs_hash` covers the declaration plus the legs, so a leg changed
+after the draw fails `trial.py check`.
+
+- **Three legs, each meeting the drawn estate for the first time:** `det` (the deterministic port, no prompt),
+  `scaffold` (a model given our full port ticket: rules, verified facts, worklist, runtime helpers) and `bare`
+  (the same model given the COBOL source, the class to fill and the classes it imports: `port_runner --prompt bare`).
+- **Why `bare` still gets the API classes:** the harness cannot run a port that does not compile against them. The
+  `bare` leg therefore measures a model without our ticket knowledge, not a model without the runtime's API.
+- **Samples:** `det` 1 (deterministic); each model leg 3. The chart reports the spread across samples.
+- **Model settings:** one model, its exact version recorded per leg; `max_tokens` at least 64000 with streaming (the
+  2026-12-09 rehearsal's two cut-offs both stopped at `max_tokens` 32000); effort left at the model default and
+  recorded as such.
+- **Forecast:** one `first_try_proof` range per leg (`forecast.legs`), alongside the trial's per-figure forecast.
+- **Refusals:** `trial.py run --leg X --sample N` refuses a leg or sample the trial did not register, and `--backend`
+  on a trial that registered legs. `trial.py run --all-legs` runs every registered leg and sample (det, then the model
+  legs), checking the API key once before any leg runs.
+- **Still to do before the draw (recorded here, not done by this amendment):** two independent design reviews (Gemini
+  and Claude) reconciled in a dated amendment; the `count_tokens` price check with the owner's approval of the spend;
+  closing #10645.
+- No claim about z/OS; trial-001 and its figures are unchanged.
 
 ## Amendment 3 (owner, 2026-11-08): the proof phase on the first blind estate
 

@@ -12,11 +12,11 @@ Every cell that does not pass is ledgered in `tests/cics_crucible/baseline.json`
 |---|---|---|---|---|
 | engine-facts | 93 | 1 | 0 | 94 |
 | forge-compile | 94 | 0 | 0 | 94 |
-| cobol-stub | 256 | 6 | 18 | 280 |
+| cobol-stub | 256 | 7 | 17 | 280 |
 | java | 0 | 269 | 11 | 280 |
 | java-ported | 90 | 179 | 11 | 280 |
 | java-facade | 87 | 182 | 11 | 280 |
-| **all** | **620** | **637** | **51** | **1308** |
+| **all** | **620** | **638** | **50** | **1308** |
 
 ## By trap and case
 
@@ -182,6 +182,7 @@ Each cobol-stub scenario runs the COBOL compiled with `-ftraceall` (tests/tools/
 | `gt-web-receive-set` | GTWRSET | 1 | 1/1 | 2/2 | 0/0 | 0 | proven on 0 scenarios, covering 0/1 paragraphs and 0/2 branches |
 | `gt-web-server-receive` | GTWRECV | 4 | 1/1 | 4/6 | 0/0 | 0 | proven on 4 scenarios, covering 1/1 paragraphs and 4/6 branches |
 | `gt-web-server-send` | GTWSEND | 1 | 1/1 | 5/7 | 0/0 | 0 | proven on 1 scenario, covering 1/1 paragraphs and 5/7 branches |
+| `gt-web-write-header` | GTWWHL | 0 | 0/1 | 0/7 | 0/0 | 0 | -- |
 | `hc-abend-cancel` | HCABCN | 4 | 2/2 | 4/5 | 1/1 | 0 | proven on 0 scenarios, covering 0/2 paragraphs and 0/5 branches |
 | `hc-abend-link` | HCMAIN | 5 | 4/4 | 4/4 | 2/2 | 0 | proven on 5 scenarios, covering 4/4 paragraphs and 4/4 branches |
 | `hc-abend-link` | HCSUB | 3 | 2/2 | 4/5 | 1/1 | 0 | proven on 3 scenarios, covering 2/2 paragraphs and 4/5 branches |
@@ -383,6 +384,17 @@ Each item is a scenario to propose: a crucible PR adds it with a hand-written, d
 - IF at line 42 in `MAIN-PARA`: never false
 - IF at line 65 in `MAIN-PARA`: never true
 
+#### `gt-web-write-header` GTWWHL
+
+- paragraph `MAIN-PARA` (line 42)
+- EVALUATE at line 48 in `MAIN-PARA`: `WHEN at line 49` never taken
+- EVALUATE at line 48 in `MAIN-PARA`: `WHEN at line 51` never taken
+- EVALUATE at line 48 in `MAIN-PARA`: `WHEN at line 53` never taken
+- EVALUATE at line 48 in `MAIN-PARA`: `WHEN at line 55` never taken
+- EVALUATE at line 48 in `MAIN-PARA`: no WHEN arm matched: never
+- IF at line 63 in `MAIN-PARA`: never true
+- IF at line 63 in `MAIN-PARA`: never false
+
 #### `hc-abend-cancel` HCABCN
 
 - EVALUATE at line 30 in `MAIN-PARA`: no WHEN arm matched: never
@@ -522,21 +534,21 @@ Each item is a scenario to propose: a crucible PR adds it with a hand-written, d
 
 Each missing feature belongs to a piece of harness work (below: the features themselves). A cell is *unlocked* when every piece its features need is done: it then gets a pass or fail verdict rather than `unsupported`. **needs** counts the cells that do not pass and need the piece, **alone** the unsupported cells it unlocks by itself, and **cumulative** the unsupported cells unlocked by it and every row above it (rows are chosen greedily).
 
-### cobol-stub (18 unsupported)
+### cobol-stub (17 unsupported)
 
 | # | harness work | needs | alone | cumulative |
 |---|---|---|---|---|
-| 1 | WEB SEND | 3 | 2 | 2 |
-| 2 | DOCUMENT RETRIEVE | 2 | 0 | 3 |
-| 3 | DOCUMENT CREATE DOCSIZE | 1 | 0 | 4 |
-| 4 | line 111: generated statement too long: IF GG-RESP = 0 OR (GG-RESP = 22 AND (GG-RESP2 = 4 OR GG-RESP2 = 5)) | 1 | 1 | 5 |
-| 5 | line 115: generated statement too long: IF GG-RESP = 0 OR (GG-RESP = 22 AND (GG-RESP2 = 4 OR GG-RESP2 = 5)) | 1 | 1 | 6 |
-| 6 | line 82: generated statement too long: IF GG-RESP = 0 OR (GG-RESP = 22 AND (GG-RESP2 = 4 OR GG-RESP2 = 5)) | 1 | 1 | 7 |
-| 7 | a parent that waits (DELAY or FETCH) with a RUN child (dispatch at the wait is not modelled, X18) | 11 | 0 | 7 |
-| 8 | FETCH NOSUSPEND (no child schedule is not modelled, X18) | 3 | 0 | 10 |
-| 9 | a waiting FETCH (child dispatch at a wait is not modelled, X18) | 8 | 0 | 10 |
-| 10 | FREE CHILD (no child schedule is modelled, X18) | 5 | 0 | 15 |
-| 11 | RUN CHANNEL (the channel copy handed to the task is not modelled, X18) | 3 | 0 | 18 |
+| 1 | WEB SEND | 2 | 1 | 1 |
+| 2 | DOCUMENT RETRIEVE | 2 | 0 | 2 |
+| 3 | DOCUMENT CREATE DOCSIZE | 1 | 0 | 3 |
+| 4 | line 111: generated statement too long: IF GG-RESP = 0 OR (GG-RESP = 22 AND (GG-RESP2 = 4 OR GG-RESP2 = 5)) | 1 | 1 | 4 |
+| 5 | line 115: generated statement too long: IF GG-RESP = 0 OR (GG-RESP = 22 AND (GG-RESP2 = 4 OR GG-RESP2 = 5)) | 1 | 1 | 5 |
+| 6 | line 82: generated statement too long: IF GG-RESP = 0 OR (GG-RESP = 22 AND (GG-RESP2 = 4 OR GG-RESP2 = 5)) | 1 | 1 | 6 |
+| 7 | a parent that waits (DELAY or FETCH) with a RUN child (dispatch at the wait is not modelled, X18) | 11 | 0 | 6 |
+| 8 | FETCH NOSUSPEND (no child schedule is not modelled, X18) | 3 | 0 | 9 |
+| 9 | a waiting FETCH (child dispatch at a wait is not modelled, X18) | 8 | 0 | 9 |
+| 10 | FREE CHILD (no child schedule is modelled, X18) | 5 | 0 | 14 |
+| 11 | RUN CHANNEL (the channel copy handed to the task is not modelled, X18) | 3 | 0 | 17 |
 
 ### java (11 unsupported)
 
@@ -593,8 +605,8 @@ Each feature a cell needs that its side does not model (`translator:` the COBOL 
 | scheduler: FREE CHILD (no child schedule is modelled, X18) | 5 | FREE CHILD (no child schedule is modelled, X18) |
 | scheduler: FETCH NOSUSPEND (no child schedule is not modelled, X18) | 3 | FETCH NOSUSPEND (no child schedule is not modelled, X18) |
 | scheduler: RUN CHANNEL (the channel copy handed to the task is not modelled, X18) | 3 | RUN CHANNEL (the channel copy handed to the task is not modelled, X18) |
-| translator: WEB SEND | 3 | WEB SEND |
 | translator: DOCUMENT RETRIEVE | 2 | DOCUMENT RETRIEVE |
+| translator: WEB SEND | 2 | WEB SEND |
 | translator: DOCUMENT CREATE DOCSIZE | 1 | DOCUMENT CREATE DOCSIZE |
 | translator: line 111: generated statement too long: IF GG-RESP = 0 OR (GG-RESP = 22 AND (GG-RESP2 = 4 OR GG-RESP2 = 5)) | 1 | line 111: generated statement too long: IF GG-RESP = 0 OR (GG-RESP = 22 AND (GG-RESP2 = 4 OR GG-RESP2 = 5)) |
 | translator: line 115: generated statement too long: IF GG-RESP = 0 OR (GG-RESP = 22 AND (GG-RESP2 = 4 OR GG-RESP2 = 5)) | 1 | line 115: generated statement too long: IF GG-RESP = 0 OR (GG-RESP = 22 AND (GG-RESP2 = 4 OR GG-RESP2 = 5)) |
@@ -653,6 +665,7 @@ Each feature a cell needs that its side does not model (`translator:` the COBOL 
 | cobol-stub | text differs | 3 |
 | cobol-stub | item differs | 2 |
 | cobol-stub | DELETE generic unexpected | 1 |
+| cobol-stub | WEB-WRITE-HTTPHEADER expected, other event | 1 |
 | java | runTask records no events (the generated stub: PROCEDURE DIVISION not ported) | 269 |
 | java-ported | not ported | 177 |
 | java-ported | item differs | 2 |
@@ -876,7 +889,7 @@ Each feature a cell needs that its side does not model (`translator:` the COBOL 
 | `gt-web-server-receive/lengerr/java` | fail | task 1 (GT82) event 1: WEB-RECEIVE expected, the side recorded no further event |
 | `gt-web-server-receive/receive/java` | fail | task 1 (GT82) event 1: WEB-RECEIVE expected, the side recorded no further event |
 | `gt-web-server-send/send/java` | fail | task 1 (GT83) event 1: WEB-WRITE-HTTPHEADER expected, the side recorded no further event |
-| `gt-web-write-header/send/cobol-stub` | unsupported | translator: WEB SEND |
+| `gt-web-write-header/send/cobol-stub` | fail | task 2 (GT90) event 1: WEB-WRITE-HTTPHEADER expected, got WRITEQ-TS |
 | `gt-web-write-header/send/java` | fail | task 1 (GT90) event 1: WEB-WRITE-HTTPHEADER expected, the side recorded no further event |
 | `gt-web-write-header/send/java-facade` | fail | no port of any of its programs |
 | `gt-web-write-header/send/java-ported` | fail | no port of any of its programs |

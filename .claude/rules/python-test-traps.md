@@ -1,6 +1,8 @@
 ---
 description: "Python and test-writing traps that cost fleet workers a round trip: optional dict keys, default-arg binding, float tolerances, ReDoS timing transport, whole-repo scans in tests"
-globs: "gitgalaxy/**/*.py,tests/**/*.py"
+paths:
+  - "gitgalaxy/**/*.py"
+  - "tests/**/*.py"
 ---
 # Python and Test Traps
 
@@ -28,21 +30,33 @@ globs: "gitgalaxy/**/*.py,tests/**/*.py"
 * **X-Ray reads only a file's first 8 KB:** splitting a family into a small new module can pull a long literal (IBM's
   channel-name charset) into that window and trip it (#5289).
 * **ruff S608 flags `x + """..."""`** when the string holds SQL-like words; build it with `+=` statements (#5289).
-* **`fact_channels.py` must not import the recorder or rehydrator** (import cycle): restore selects get
+* **`core/fact_channels/` must not import the recorder or rehydrator** (import cycle): restore selects get
   `has_table` / `has_column` injected (#5410).
 * **`test_java_matrix_gate.py` needs `tests/tools` on `PYTHONPATH`** when run alone (#5382). Raising the Python
   floor drops the old CI matrix legs in the same PR (#5370).
+* **A test under `tests/extraction/` must not import a module from `tests/tools`, `tests/cobol_mainframe` or
+  `tests/equivalence`** (e.g. `family_planted_runner`): `test_sweep_plan.py::test_the_sweeps_import_no_non_input_module`
+  fails. Run the pipeline inline (#9903).
+* **`python -I` drops PYTHONPATH:** a privately installed pack (`pip --target` + `PYTHONPATH`) is silently ignored under it (#8938).
 * **Never build JSON by string interpolation in tests when a value is a filesystem path:** use `json.dumps` (Windows
   backslashes) (#5549).
 * **`read_text(errors="replace")` on a corpus file in a test fails `tests/test_source_reads.py`:** use
   `gitgalaxy.core.source_text.read_source` (#5658). The same test flags `.decode(..., errors="replace")` in `tests/tools`:
   use `gitgalaxy.core.source_text.decode_bytes` (#6521).
-* **`dead_key_audit` flags a constant dict subscript that is read only once** (#5627).
+* **`read_source` returns a `SourceText`, not a `str`:** pass `.text`. `str()` of it is a repr, so a measurement script
+  silently reads 0 hits (#9985).
+* **A before/after delta over a Python corpus includes `.pyx` and `.pyi`:** they scan as python, so a `*.py` glob misses
+  golden drift (#9985).
+* **`dead_key_audit` flags a constant dict subscript that is read only once** (#5627). It also reads a quoted annotation
+  such as `list["re.Match[str]"]` as a key read: write it unquoted (#10100).
 * **`tree_sitter_accuracy_audit.py` takes `--lang <name>`, not `--language`** (#5503).
 * **C evaluation order:** `memcpy(b, f(&n), n)` reads `n` before `f` runs; take the pointer into a local first (ASan
   catches it) (#5887).
 * **Fixed-format COBOL test input past column 72 is silently truncated by `_code`:** one statement per line in lowering
   tests (#5887).
+* **Inline JCL in a test is cut at column 72 too:** use a continuation line for a long `COND` (#10043).
+* **Test a JCL IF operator through the parser (`evaluate_if`), not the `_IF_OPS` table:** the table lists `!=` but the
+  tokenizer refuses it (#10043).
 * **Count maps summed by key are a `Counter`, not `{}`** (a bare dict crashed `--oracle` without tree_sitter, #5533).
 * **A bare `(?m)` inside a joined alternation breaks the scan:** use `(?m:...)`. An uppercase `<< CONST` shift reads as a
   heredoc and swallows the file (#5695).
@@ -57,22 +71,26 @@ globs: "gitgalaxy/**/*.py,tests/**/*.py"
 * **`tests/fixtures/evidence_report/*` snapshots lag the live translator:** read current holes with `generated_branch.py
   show` (#5775).
 * **The shared venv has no pytest-xdist** (`-n4` exits 4); a serial full suite takes ~20 min: poll `full.exit` (#5960).
+  A serial `tests/tools` run alone has passed the 10-minute foreground limit: start it with `bg-job.sh` (#10084).
+* **Name the test files; don't select them with `grep -rl <common word> tests`** (`shield` matched a large part of the
+  suite and ran past 10 minutes, #10082).
 * **`git archive` honors `working-tree-encoding`:** use `git show rev:path` for raw committed bytes (#6126). Aperture silently
   drops files under a `Build/` directory (#6126).
-* **`XGBClassifier` needs scikit-learn:** to run the real-model test install it with `pip --target` into scratch plus
-  `PYTHONPATH` (#6129).
 * **Put options such as `--max-files-per-commit` before the subcommand:** a positional repo list swallows later flags (#6190).
   Don't use `Closes #N` as a fix label (#6190).
 * **The Java crucible leg prints null event values:** a key is present with a null value, so assert `e.get("length") is None`, not `"length" not in e` (#6348).
 * **A parametrize value whose repr lands in the test id** (raw bytes) must be deterministic across processes, or xdist
   aborts collection: give lazily-built payloads explicit `ids=` (#6257).
 * **A freshness test for a generated list scans tracked files** (`git ls-files`), not whatever is on disk (#6306).
-* **A bare `cat > file` (no heredoc) truncates the file to empty:** check `wc -c` before `-F body=@file`, or the PR body
+* **A bare `cat > file` (no heredoc) hangs Bash on stdin (write scratch scripts with the Write tool) or truncates the file to empty:** check `wc -c` before `-F body=@file`, or the PR body
   lands empty (#6323).
+* **A fixture whose bytes a test compares is written with `write_bytes`:** `write_text` writes CRLF on Windows, so an
+  `== b"...\n"` assert passes on every PR and turns main red (#10000).
+* **A test that shells out to a platform tool (rsync, sed, find, cp, chmod) carries a platform guard** (`skipif` on `sys.platform`, or `shutil.which`), and a fixture never relies on two names differing only by case: PRs run Linux only, so an unguarded one turns main red on macOS / Windows, and the PR is selected for the implied matrix. Rule: `docs/agents/full-suite-matrix.md`, "Implied matrix" (#8425).
 
 ## CI and workflow traps
 * **Never put a multi-line string inside `${{ }}`** (YAML folds newlines): use two `if:`-gated steps or a block scalar (#5612).
-* **Two concurrent `doom_rosetta_check` runs need separate `--work` dirs** (#5960).
+* **Two concurrent `doom_rosetta_check` runs need separate `--work` dirs** (#5960). After an engine macro change it shows many engine-only edges until `callgraph_oracle.macro_body_callees` applies the same rule: fix the oracle, don't bless (#8377).
 * On a path-filtered workflow, key caches by `hashFiles` of the inputs, not the sha: the sha only has an entry for
   commits that triggered the workflow (#5184).
 * A step that runs `git diff origin/main...HEAD` needs `fetch-depth: 0`; the shallow default has no merge base, so a
@@ -93,3 +111,116 @@ globs: "gitgalaxy/**/*.py,tests/**/*.py"
 * **`ci_digest.PARTS` matches only the expanded job name** (`full-suite part N/M`): a matrix job cancelled before expansion keeps the raw `${{ matrix.group }}` name and triages `real`, so `ci-gate` fails with no test run. After a drop-to-draft cancels a head's runs, read the part jobs' conclusions before hunting a code failure (#7164, #7326).
 * **Test stubs that replace a translator method** (`_OverCics`, `no_dto` in `test_det_translate.py`) break on a new keyword arg: grep `dto_for =` / `def no_dto` when its signature changes (#7009).
 * **A translator change that makes the det port record new events must run `proof_sweep.py --det-only --cases ...` on every case using that verb, and the harness must compare them in the same PR:** a case PR proven on a base without the change goes NOT PROVEN in the nightly sweep and turns Evidence Refresh red (#7569 / #7585 / #7590, #7592).
+* **Never edit `tests/equivalence/det_sweep_durations.json`** (#8422): the nightly owns it and a case with no entry weighs the median in `proof_sweep.py --shard`; no test or gate fails on it, and an added line conflicts with sibling PRs.
+* **After a rerun of a cancelled `full-suite part N`, `suite time budget` can fail `expected 5 parts' test times`:** the
+  part's times upload runs `if: always()`, so the cancelled attempt can leave a partial `test-times-part-N`. A new head
+  gets a clean run (#10057).
+
+## Tools, gates and engine traps
+
+* **Tests and `tests/tools` text are read by gates.** A literal `.md` glob or `docs/` path (docstrings too) makes
+  `change_classifier` list the file as a doc reader: build it from parts, then `change_classifier.py --write`
+  (#6891, #6984, #7684). Naming a test file in a module the ground-truth tests reach fails
+  `test_ground_truth_plan.py` (#9979). `test_source_reads` rejects `errors="ignore"` and `"replace"` (box scripts too:
+  use `backslashreplace`; corpus files: `source_text.read_source(path).text`) (#7077, #8457). doc-refs wants a script's
+  full repo path.
+* **COBOL / JCL test text past column 72 is cut silently:** a SORT line fails as `expecting ORDER`, a `sed` edit can leave
+  a stale binary running, and an over-long substituted qualifier (over 8 characters) reads as an unsubstituted symbol in
+  a refusal (#7033, #7035, #10162).
+* **`call_graph_accuracy.py --regenerate --ledger` rewrites other languages' baseline rows** and reorders examples:
+  scope both files to your language before committing (#6550).
+* **An oracle can lag or mislead.** A new engine resolution rule can drop `import_graph_accuracy` precision until the
+  oracle models it: extend it in the same PR (#8722). Oracle and engine can agree only by accident of include
+  visibility: measure engine-only rows before changing either (#6895).
+* **clang tools run with the selfscan venv python** (system python has no `clang`); count fatal-error files apart, never
+  drop them from a comparison (#6766).
+* **Engine:** Mode B takes the first `{` from the match start as a cpp body, so a `func_start` head that can contain `{`
+  needs a detector fix too (#6754); restrict tree-sitter `declaration` macro-fusion to all-caps names (vexing parse)
+  (#6808). `prism.split_streams` keeps string literals in `code_stream` for standard_block languages (#8650). A family
+  with no line comment must keep an empty `s_line` out of shared `startswith` checks (#9419). A regex continuation
+  alternative cannot see line context: test union exclusions with 3+ members (#9717). An import-time side effect goes in
+  the module that needs it, not after `galaxyscope.py`'s E402 import block (#8628). A bare JCL DD operand (DUMMY, `*`,
+  DATA) comes out of `job_flow._split` as `(None, value)` (#8563). Gate an extension that is also on the denied list on a
+  content sniff (#8416).
+* **SecurityLens:** a second pass over armored long lines covers `HIDDEN_TEXT_SIGNATURES` (raw_only) as well as
+  `THREAT_SIGNATURES`; probe with a full scan, since the aperture may exclude the file first (#10017, #10031).
+* **A module-scoped scan shared by a parametrized grid is billed to the first case:** bound each scan (#9988).
+* **Environment gaps.** `feature_inventory.py` without `jsonschema` raises a bare ValueError (`pip install --target`
+  scratch) (#8569). Some `tests/security_auditing` files need `yaml`, which the sfs-venv lacks (#10017). A corpus with
+  `.git` but no commit does not skip its excerpt test: point `GITGALAXY_MAINFRAME_CORPORA` at scratch (#8464).
+  `mainframe_corpus.py fetch` stopping on `Repository not found` means the upstream repo is gone (ibm/example-health-apis);
+  repoint the pin, setup is fine (#8416, #9134).
+* **Generators.** `fidelity_table.py` writes no trailing comma after `"signals"`: add it or `ruff format` fails (#6738).
+  `crucible_pins.py bump estate` does not mention `levels.json`, and the levels-members test skips without a clone at the
+  new tag: run it with `ESTATE_CRUCIBLE_PATH` on one (#9980). Writing `\uXXXX` through a heredoc can leave raw invisible
+  characters (ruff RUF001): rewrite with Python (#8207).
+* **`git diff` shows golden JSON as binary:** use `git diff --text` (#9717).
+* **A strict test for a rule a sibling PR adds fails until that PR merges:** check `merged_at` (#8650).
+* **WebFetch cannot read large ibm.com/docs JCL topic pages:** ask for a local excerpt instead of retrying.
+
+## GitHub Actions lookups
+
+* `actions/runs` rows mostly have empty `pull_requests`: resolve with `pulls?head=squid-protocol:<branch>` (#6984).
+* `gh` cannot download an `actions/cache` entry: a workflow to be inspected must also upload an artifact (#7029).
+## Regex, golden and cache traps
+
+* **Regex-module traps (2026-12).** A `gitgalaxy/core` module that imports `language_standards` cannot be imported at
+  module level by a `languages/<lang>.py` file (cycle): wrap the call in a function (#10129). A per-name regex built
+  with `ID_CONTINUE` fails two `test_wrapper_extractor.py` guards: compile one pattern, compare the captured name
+  (#10129). Dense regex literals can fail the X-Ray entropy gate even in ASCII: build them from parts (#10187).
+  `test_typescript_strict.py` pins `_dependency_capture` group numbers: append new alternatives after the existing
+  ones (#10115). `assert_redos_immune` takes one payload per call, and a `.match` pattern still needs `\A` (#10195).
+  `embedded_python`'s `_dependency_capture` is line-anchored (#10156). `redos_recheck.py` needs
+  `npm ci --ignore-scripts --prefix ci/recheck` in a fresh worktree (#10156).
+* **Golden-master JSON parts show as binary in `git diff`:** parse the JSON to inspect drift (#10214). A shared
+  on-disk cache read by pytest-xdist workers needs more than a per-key lock: pruning can remove a globbed path
+  before use (#10231).
+
+## Mainframe forge, det and ladder traps (from the churn lessons inbox)
+* **CodeQL `py/side-effect-in-assert`** flags `.pop()` or any mutating call inside an `assert`, and no local gate catches
+  it: assign the result first, then assert (#10196).
+* **A filter on `in_proc` also drops the steps `expand_flow_rows` splices in** (they keep `in_proc`): test a JCL flow rule on
+  an expanded job as well as a plain one (#10175). `resolve_dataflow` groups DD rows by step+ddname, so steps sharing a
+  stepname fall into one group and `len(group) > 1` is not a concatenation test: run a new rule over the burned corpora
+  before and after (#10207). `BatchForge._deck` keys on `proc_step`: a job-level override of the same DD must drop the proc's
+  deck or both concatenate (#10226).
+* **Forge-emitted Java records are parsed as text with a fixed argument count** (`equivalence_forged_job.py`, tests): add a
+  chained method, never a constructor argument (#10193).
+* **DLICMD's `W-Q` is `PIC 99`:** DL/I fixture calls past Q99 print Q00 onward, so number expected lines modulo 100 (#10179).
+* **The Java port does not raise on `STOP RUN` with RC 16:** assert the oracle's rc and accept empty port output or an
+  exception (#10367). Generated COBOL/JCL past column 72 loses its tail silently (#10367).
+* **A new Java method in `DetDli.java`** must be listed under a rule's `methods` in `cobolrt_rules.json` or
+  `test_the_catalogue_matches_the_runtime` fails (#10321).
+* **Check a "Not done" note in `docs/language_status/register/*.md` against the code path** before building a fix (#10222).
+* **`det_mutation.py run` rewrites the ledger** even when its output says a stated claim is wrong: `git checkout` the ledger
+  first; the default `--sample 150` is not comparable to a ledger that judged every mutant (run 9630). `refresh` leaves
+  old-generator stated entries in the survivors file: prune with `write_survivors` and renew `inputs.survivors` with
+  `survivors_sha` (#10834). Run `survivor_attack.py auto-state CASE --work DIR` before hand-writing a triage file and drop
+  stale survivor ids (#10777); `survivor_attack.py facts` ends with an "N need try" count that includes already-stated
+  survivors, so read `attempts.json` for the ids you care about (#10433).
+* **`equivalence.py run CASE` has no port:** "0/N events equal" is not a regression; judge with `det_port.py run` or
+  `ladder_refresh.py` (#10633). `ladder_gaps.py` and the generated evidence report lag main: run
+  `evidence_report.py --deltas --live` (~3 min, background) before planning a ladder item, since an issue checklist can be
+  stale (#10464).
+## Box, gate and test traps (2026-12, second batch)
+
+* **`assert_scales_linearly`:** size the `small` input to cost 50 ms of CPU or more, and size by input bytes, not a
+  structural count (indented nesting grows bytes with depth squared) (#10391, #10869).
+* **`GITGALAXY_TEST_TIMES` needs an existing parent directory,** or conftest raises `FileNotFoundError` (#10486).
+* **All of `tests/tools/` takes about 22 minutes:** run it with `tests/tools/box/bg-job.sh` and a timeout of at least
+  3600000 ms (#10486, #10551, #10732). `pr_gates --fast` after a `galaxyscope.py` change runs its affected-tests step for
+  about 24 minutes: background it too (#10595).
+* **The pre-review check runs `pr_gates --fast` with `/usr/bin/python3`, a short PATH and no `JAVA_HOME`:** if it is red
+  while your run is green, reproduce that way (`env -i`) before blaming your PR (#10510, #10566).
+* **`python -c` puts the cwd first on the import path:** run a control against an exported copy from inside that copy
+  (#10531).
+* **A search across `tests/` can print blind holdout cases:** exclude `tests/planted/*_holes.py` (#10535).
+* **The shepherd digest's "flake" label can be wrong:** read the assertion first (#10560).
+* **`_job` in `tests/tools/test_suite_shard_plan.py` truncates walls to whole minutes** (#10555).
+* **A `test_mvs38j_runner.py` socket failure never exits under plain pytest:** wrap the reproduction in `timeout` (#10688).
+* **No `tests/tools/*.py` file, tests included, may name the evidence record signature key:** sign a fixture through
+  `evidence.sign` (#10800).
+* **A made-up `*.md` name inside a test adds a row to `tests/tools/docs_read_by_tests.txt`:** give a decoy another suffix
+  (#10811).
+* **The pinned ruff flags ISC004** on a one-element list holding an implicitly concatenated f-string: parenthesise the
+  string (#10489).

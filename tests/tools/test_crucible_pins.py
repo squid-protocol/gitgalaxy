@@ -70,19 +70,6 @@ def test_manifest_has_every_crucible_and_a_ref():
         assert not entry["default_dir"].startswith("/")  # no machine path is committed
 
 
-def test_fallback_parser_agrees_with_tomllib():
-    tomllib = pytest.importorskip("tomllib")
-    text = manifest.MANIFEST.read_text(encoding="utf-8")
-    assert manifest.parse_subset(text) == tomllib.loads(text)
-
-
-def test_fallback_parser_rejects_what_it_cannot_read():
-    with pytest.raises(ValueError):
-        manifest.parse_subset('[a]\nref = ["x"]\n')
-    with pytest.raises(ValueError):
-        manifest.parse_subset('ref = "x"\n')
-
-
 def test_wrappers_equal_the_manifest():
     pins = manifest.load()
     assert _crucible_pin.PINNED_TAG == pins["language"]["ref"]

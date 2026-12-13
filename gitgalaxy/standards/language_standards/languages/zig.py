@@ -35,11 +35,14 @@ DEFINITION: dict[str, Any] = {
     # #3553: `@import("x.zig")` is a path relative to the importing file, so the network
     # resolver tries dirname(importer)/x.zig before a name search.
     "imports_resolve_from_importer_dir": True,
+    # #10126: receiver types for the call resolver: a receiver written with a `std` type (`var g: std.Io.Group`)
+    # is the standard library's, never a repo function (core/receiver_types.py).
+    "calls_out_receiver_types": True,
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals"},
+        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
         # #3359 (contract C2): keywords and special forms, never calls
@@ -57,6 +60,7 @@ DEFINITION: dict[str, Any] = {
                 "union",
                 "enum",
                 "struct",
+                "volatile",
             }
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
@@ -66,8 +70,9 @@ DEFINITION: dict[str, Any] = {
         # same error-propagation-via-return idiom, doesn't count it either. Already tracked
         # under `structural_boundaries` below, so this is a pure de-duplication. Corpus
         # impact: zig branch 19 (planted 3, +280%) -> exact.
-        "branch": re.compile(r"(?<!@\")\b(if|else|switch|while|for|orelse)\b(?!\")|&&|\|\|"),
-        # 2. args: Parameters / Coupling. Captures parameters in function signatures.
+        "branch": re.compile(r"(?<!@\")\b(if|else|switch|while|for|orelse)\b(?!\")"),
+        "short_circuit": re.compile(r"\b(?:and|or)\b"),
+        # 2. args (Calls & Signatures With Arguments). Captures parameters in function signatures.
         "args": re.compile(
             r"\bfn[ \t\n]*(?:@\"[^\"]+\"|[a-zA-Z_]\w*[ \t\n]*)?\(((?:[^)(]|\((?:[^)(]|\((?:[^)(]|\((?:[^)(]|\([^)(]*\))*\))*\))*\))*)\)"
         ),
@@ -84,7 +89,7 @@ DEFINITION: dict[str, Any] = {
         # truncates/zeroes the count). See `_args_bare_body_groups` in
         # detector.py's `_calculate_block_metrics` for the full story.
         "_args_bare_body_groups": {1},
-        # 3. linear: Sequential I/O & Network Boundaries. Structural boundaries. EXCLUDES access modifiers and const (freeze_hits).
+        # 3. structural_boundaries (Structural Keywords). Structural boundaries. EXCLUDES access modifiers and const (Immutability).
         "structural_boundaries": re.compile(
             r"(?<!@\")\b(var|return|break|continue|defer|errdefer|unreachable|resume|suspend|await|nosuspend|usingnamespace)\b(?!\")"
         ),
@@ -116,9 +121,9 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety: Defensive Programming. Error handling, payload capturing (|val|), and debug assertions.
+        # 6. safety (Defensive Checks: assert/try/guards). Error handling, payload capturing (|val|), and debug assertions.
         "safety": re.compile(r"\b(try|catch|orelse|errdefer|std\.debug\.assert)\b|\|[ \t]*[a-zA-Z_]\w*[ \t]*\|"),
-        # 7. safety_neg: Safety Bypasses. Bypassing safety (undefined, unreachable, raw ptr casting).
+        # 7. safety_bypasses (Unsafe Constructs: undefined, unreachable, raw pointer casts)
         # BUG FIX: the 6 `@`-prefixed builtins (Zig's cast/truncate
         # operations are all `@builtin` forms) start with a non-word
         # char, so the shared leading \b could only fire when a word
@@ -137,7 +142,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 9. io: I/O & Network Boundaries. Standard library IO, Network, and Filesystem interactions.
         "io": re.compile(r"\b(std\.fs|std\.net|std\.io(?!\.getStdOut)|std\.ChildProcess|std\.posix|std\.os)\b"),
-        # 10. api: Public Surface Area. Exposed boundaries via 'pub' and 'export' (C ABI).
+        # 10. api (Public / Exported Surface). Exposed boundaries via 'pub' and 'export' (C ABI).
         "api": re.compile(r"\b(pub|export)\b"),
         # 11. flux: State Mutation. State mutation (var) and pointer dereference assignments (.* =).
         "state_mutation": re.compile(
@@ -269,7 +274,7 @@ DEFINITION: dict[str, Any] = {
         # #2898: `return` removed -- an unconditional transfer is structural_boundaries'
         # (7538 crucible hits, none of them a panic/abort).
         "panics_and_aborts": re.compile(r"\bunreachable\b|@panic"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses) (Forced waits/sleep).
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) (Forced waits/sleep).
         "thread_sleeps": re.compile(r"\b(std\.time\.sleep)\b"),
         # 43. bitwise_ops (Bitwise Operations)
         # #2898: binary `&`/`|` require the zig-fmt spacing (` a & b `) so the prefix
@@ -277,7 +282,7 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": re.compile(r"(?<= )&(?= )|(?<= )\|(?= )|<<|>>|\^|~"),
         # 44. sync_locks (Resource Management & Stability) Coordinated threading.
         "sync_locks": re.compile(r"\b(Mutex|RwLock|Semaphore|lock|unlock)\b"),
-        # 45. immutability_locks (Immutability Constraints) Immutability.
+        # 45. immutability_locks (Immutability (const/readonly/final)) Immutability.
         "immutability_locks": None,  # #2772 C1: `const` is zig's ordinary binding declaration for locals, imports and containers alike; there is no added lock form. Stated absence.
         # 46. cleanup (Resource Cleanup / Teardown) Resource release.
         "cleanup": re.compile(

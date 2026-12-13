@@ -170,7 +170,7 @@ public class Lgupvs01Service {
     /** One LINK to LGSTSQ with the caller's bytes (passed by address); LGSTSQ's COMMA-DATA is their first 90 bytes. */
     private void linkLgstsqArea(CicsTask task, byte[] area, Charset cs) {
         LgstsqDfhcommarea dto = new LgstsqDfhcommarea();
-        dto.setCaData(CobolRecords.text(area, 0, Math.min(90, area.length), cs));
+        dto.setCommaData(CobolRecords.text(area, 0, Math.min(90, area.length), cs));
         task.link("LGSTSQ", dto, area.length, area);
     }
 

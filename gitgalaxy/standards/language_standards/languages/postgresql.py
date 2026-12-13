@@ -70,7 +70,7 @@ DEFINITION: dict[str, Any] = {
         re.I | re.M,
     ),
     "shebangs": [],
-    "lexical_family": "multi_style_dash",
+    "lexical_family": "recursive_block_sql",
     # Mode E units are statement buckets, so the positional contract applies as for db2_sql/sqlite
     # (#2866 corollary 4; the language-addition audit enforces it for every Mode E slicer).
     "invocation_model": "positional",
@@ -124,7 +124,7 @@ DEFINITION: dict[str, Any] = {
             r"(?:IF[ \t\n]+NOT[ \t\n]+EXISTS[ \t\n]+)?" + _QUAL + r"(" + _NAME + r")(?=[ \t(\n;]|$)",
             re.I | re.M,
         ),
-        # safety: the exception block (PL/pgSQL's try/catch), transaction guards and
+        # safety (Defensive Checks: exception blocks, transaction guards, constraints): the exception block (PL/pgSQL's try/catch), transaction guards and
         # the declared integrity constraints.
         "safety": re.compile(
             r"\bEXCEPTION[ \t\r\n]{1,20}WHEN\b|\bCOMMIT\b|\bROLLBACK\b|\bSAVEPOINT\b"
@@ -132,7 +132,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bCHECK[ \t]*\(|\bWITH[ \t]+CHECK[ \t]+OPTION\b|\bNOT[ \t]+NULL\b",
             re.I,
         ),
-        # safety_bypasses: constraints waved through (NOT VALID), logging off
+        # safety_bypasses (Unsafe Constructs: waved-through constraints, drops): constraints waved through (NOT VALID), logging off
         # (UNLOGGED), triggers and row security switched off, and structural removals.
         "safety_bypasses": re.compile(
             r"\bUNLOGGED\b|\bNOT[ \t]+VALID\b"
@@ -276,9 +276,9 @@ DEFINITION: dict[str, Any] = {
             r"|\bCAST[ \t]*\([^()]{0,500}(?:\([^()]{0,300}\)[^()]{0,300}){0,10}[ \t]+AS[ \t]+[a-zA-Z_]\w{0,30}",
             re.I,
         ),
-        # panics_and_aborts: RAISE EXCEPTION, a bare re-raise, and ASSERT.
+        # panics_and_aborts: RAISE EXCEPTION and a bare re-raise (ASSERT is a check, not an abort: owner ruling, #8862).
         "panics_and_aborts": re.compile(
-            r"\bRAISE[ \t]+EXCEPTION\b|^[ \t]*RAISE[ \t]*;|^[ \t]*ASSERT\b",
+            r"\bRAISE[ \t]+EXCEPTION\b|^[ \t]*RAISE[ \t]*;",
             re.I | re.M,
         ),
         "thread_sleeps": re.compile(r"\bpg_sleep(?:_for|_until)?[ \t]*\(", re.I),

@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes" within the automation layer. Th
 * `scripts/update-moved-file-links.js` (High state flux; orchestrates link resolution across the 14k+ file corpus.)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH CI/CD CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH CI/CD CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **CI/CD Execution Surface:** While the markdown files are inert, the scripts in the `scripts/` directory execute in a CI/CD environment with elevated permissions. You MUST ensure that scripts like `analyze-pr-build.js` safely sanitize and parse inputs (such as branch names or PR titles) to prevent command injection vulnerabilities during the GitHub Actions workflow.

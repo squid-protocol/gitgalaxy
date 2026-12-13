@@ -1,6 +1,5 @@
 ---
 description: "Where GitGalaxy's agent knowledge lives, how a lesson gets there, and how far to trust a remembered status"
-globs: "*"
 ---
 # Agent Memory: the Repo Is the Memory
 

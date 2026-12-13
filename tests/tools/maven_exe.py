@@ -11,6 +11,7 @@ import os
 import subprocess
 import time
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
 from launcher_exe import launcher_executable
@@ -79,6 +80,7 @@ def run_decoded(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[st
 # shared local repository failed every later build of the job with no retry (det sweep run 42721961353: 30 of 30).
 RESOLUTION_FAILURE_MARKERS = (
     "Could not find artifact",
+    "Could not resolve dependencies",  # #8674: the CICS crucible's compile failed on it with the cause line unread
     "Could not transfer artifact",
     "Connection reset",
     "Read timed out",
@@ -88,14 +90,42 @@ RESOLUTION_FAILURE_MARKERS = (
     "Non-resolvable parent POM",
     "Non-resolvable import POM",
     "UnresolvableModelException",
+    # #8215: the artifact is in the local repository but its `_remote.repositories` origin is not the repository being
+    # asked (a restore-key cache hit saved by another job): Maven asks Central again, and `-U` does not help.
+    "present, but unavailable",
 )
-# #8373: waits (seconds) before the 2nd and 3rd attempt: a throttled Central needs time, an immediate rerun failed too.
-RESOLUTION_RETRY_DELAYS_S = (5, 20)
+UNAVAILABLE_MARKER = "present, but unavailable"
+REMOTE_ORIGIN_FILE = "_remote.repositories"
+# #8373: waits (seconds) before each rerun: a throttled Central needs time, an immediate rerun failed too.
+# #9050: (5, 20) spent all three attempts inside one 429 window (Gradle, 51 s end to end); 205 s outlasts it.
+RESOLUTION_RETRY_DELAYS_S = (5, 20, 60, 120)
 
 
 def is_resolution_failure(text: str) -> bool:
     """True when Maven's output shows a dependency that could not be fetched (a miss on Central, a dropped transfer)."""
     return any(marker in text for marker in RESOLUTION_FAILURE_MARKERS)
+
+
+def local_repository(cmd: list[str]) -> Path:
+    """The local repository `cmd` uses: its `-Dmaven.repo.local=`, else `~/.m2/repository`."""
+    for arg in cmd:
+        if arg.startswith("-Dmaven.repo.local="):
+            return Path(arg.split("=", 1)[1])
+    return Path.home() / ".m2" / "repository"
+
+
+def forget_remote_origins(repo: Path) -> int:
+    """Delete every `_remote.repositories` under `repo` (#8215). Maven's enhanced local repository treats an artifact
+    with no origin file as installed locally, so a cached parent POM stops depending on Central. Returns the count."""
+    count = 0
+    if repo.is_dir():
+        for marker in repo.rglob(REMOTE_ORIGIN_FILE):
+            try:
+                marker.unlink()
+                count += 1
+            except OSError:
+                pass
+    return count
 
 
 def run_maven_retrying_resolution(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
@@ -107,12 +137,52 @@ def run_maven_retrying_resolution(cmd: list[str], **kwargs: Any) -> subprocess.C
     for attempt, delay in enumerate(RESOLUTION_RETRY_DELAYS_S, start=2):
         if proc.returncode == 0 or not is_resolution_failure(proc.stdout + proc.stderr):
             break
+        if UNAVAILABLE_MARKER in proc.stdout + proc.stderr:
+            forget_remote_origins(local_repository(cmd))
         time.sleep(delay)
         again = run_decoded([cmd[0], "-U", *cmd[1:]], **kwargs)
         log += (
             proc.stdout
             + proc.stderr
             + f"\n[maven_exe #7561: dependency resolution failed; rerun with -U, attempt {attempt}]\n"
+        )
+        proc = subprocess.CompletedProcess(again.args, again.returncode, again.stdout, again.stderr)
+    if not log:
+        return proc
+    return subprocess.CompletedProcess(proc.args, proc.returncode, log + proc.stdout, proc.stderr)
+
+
+# #8671: Gradle's own texts for a dependency it could not fetch (Central throttling a shared runner answers 429).
+GRADLE_RESOLUTION_FAILURE_MARKERS = (
+    "Could not resolve all",
+    "Could not resolve org.",
+    "Could not GET",
+    "Could not HEAD",
+    "Received status code 429",
+    "Connection reset",
+    "Read timed out",
+)
+
+
+def is_gradle_resolution_failure(text: str) -> bool:
+    """True when Gradle's output shows a dependency that could not be fetched (never a compile error)."""
+    return any(marker in text for marker in GRADLE_RESOLUTION_FAILURE_MARKERS)
+
+
+def run_gradle_retrying_resolution(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+    """The Gradle twin of `run_maven_retrying_resolution`: on a resolution failure rerun with `--refresh-dependencies`
+    (ignores cached misses), waiting `RESOLUTION_RETRY_DELAYS_S` before each rerun. Other failures return as they are."""
+    proc = run_decoded(cmd, **kwargs)
+    log = ""
+    for attempt, delay in enumerate(RESOLUTION_RETRY_DELAYS_S, start=2):
+        if proc.returncode == 0 or not is_gradle_resolution_failure(proc.stdout + proc.stderr):
+            break
+        time.sleep(delay)
+        again = run_decoded([cmd[0], "--refresh-dependencies", *cmd[1:]], **kwargs)
+        log += (
+            proc.stdout
+            + proc.stderr
+            + f"\n[maven_exe #8671: dependency resolution failed; rerun with --refresh-dependencies, attempt {attempt}]\n"
         )
         proc = subprocess.CompletedProcess(again.args, again.returncode, again.stdout, again.stderr)
     if not log:

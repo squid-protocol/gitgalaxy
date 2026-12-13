@@ -66,9 +66,9 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
         run: |
-          labels=$(gh api "repos/$REPO/issues/$PR/labels" --jq '[.[].name] | join(",")' || echo "shepherd:full")
-          mapfile -t files < <(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' || true)
-          count=$(gh api "repos/$REPO/pulls/$PR" --jq .changed_files || echo 0)
+          labels=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api "repos/$REPO/issues/$PR/labels" --jq '[.[].name] | join(",")' || echo "shepherd:full")
+          mapfile -t files < <(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' || true)
+          count=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api "repos/$REPO/pulls/$PR" --jq .changed_files || echo 0)
           args=(--profile gate --event pull_request --labels "$labels" --github-output "$GITHUB_OUTPUT" --files)
           if [ "${#files[@]}" -ge "$count" ]; then args+=("${files[@]}"); fi
           python3 tests/tools/audit_skip_plan.py "${args[@]}" || echo "mode=full" >> "$GITHUB_OUTPUT"
@@ -89,20 +89,18 @@ jobs:
           target: .
           version: local
 
-      - name: Supply Chain Firewall
+      - name: Import Policy Gate
         if: ${{ !cancelled() && steps.plan.outputs.mode != 'none' }}
         uses: ./
         with:
-          tool: supply-chain-firewall
-          target: .
+          tool: import-policy-gate
+          target: '.'
           version: local
 
   # ============================================================
   # POST-GATE — one galaxyscope pass produces all 6 outputs; we route 3 of
   # them (SARIF -> Security tab, SBOM + self-scan DB -> artifacts, LLM brief
   # -> the generated branch) and let the rest live only in the ephemeral runner.
-  # --fail-on-malware stays on here too, as a safety net in case branch
-  # protection is ever bypassed.
   #
   # Runs on a daily schedule (or manual dispatch), NOT per-push: the LLM brief
   # embeds a Timestamp/Scan Duration/Git Commit (llm_recorder.py) so it always
@@ -111,7 +109,7 @@ jobs:
   # confirmed 13-commits-in-13-minutes runaway on 2026-07-25) that also
   # exhausted the mirrored Azure/Bitbucket free CI minutes. A daily brief is
   # plenty for an orientation doc, and a daily SARIF refresh is plenty for a
-  # dashboard. The real per-PR malware gate is the PRE-GATE jobs above.
+  # dashboard.
   # ============================================================
   full-report:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -139,14 +137,14 @@ jobs:
 
       - name: Install GitGalaxy & Full Precision Engines
         run: |
-          python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
-          pip install --require-hashes -r templates/requirements/full.txt
+          tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r templates/requirements/full.txt
 
       - name: Run GalaxyScope (single pass — all 6 outputs)   # unchanged
         env:
           GITGALAXY_LICENSE_KEY: "COMMUNITY_FREE_TIER"
         run: |
-          galaxyscope . --config .galaxyscope.yaml --fail-on-malware --output gitgalaxy-results.json
+          galaxyscope . --config .galaxyscope.yaml --output gitgalaxy-results.json
 
       # #935: GitHub's tool-status page shows per-language scan coverage only
       # for integrated tools like CodeQL, and SARIF has no field to fill it.
@@ -158,7 +156,7 @@ jobs:
         run: python tests/tools/ci_job_summary.py gitgalaxy-results_audit.json --sbom gitgalaxy-results_sbom.json
 
       - name: Upload SARIF to GitHub Security Tab   # unchanged
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
           sarif_file: gitgalaxy-results_sarif.json
 

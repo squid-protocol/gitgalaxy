@@ -18,10 +18,10 @@ import argparse
 import json
 import os
 import re
-from collections.abc import Callable
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import Any
 
+from gitgalaxy.core.fact_channels import AUDIT_SECTIONS, AuditSection
 from gitgalaxy.core.function_population import is_population_function
 from gitgalaxy.metrics import archetype_classifier, archetype_parity
 from gitgalaxy.standards import analysis_lens as config
@@ -38,31 +38,11 @@ from gitgalaxy.standards import analysis_lens as config
 
 
 # ==============================================================================
-# Mainframe fact sections of the forensic report (#3383): one AuditSection per
-# per-file payload key, in report order. `columns` are `(label, key)` /
-# `(label, key, default)` pairs (a plain `row.get`) or callables `row -> dict`
-# for the keys a row carries only when set (`_when`). A new channel adds a row
-# here instead of a branch in `_mainframe_facts_block`.
+# Mainframe fact sections of the forensic report (#3383): derived from the
+# fact-channel registry (`gitgalaxy/core/fact_channels/`). A new channel declares
+# its `audit_section` in its own channel module instead of editing this file.
 # ==============================================================================
-class AuditSection(NamedTuple):
-    key: str
-    label: str
-    columns: tuple
-    where: Callable | None = None  # keeps only the rows it accepts
-    render: Callable | None = None  # a whole-row renderer instead of columns
-
-
-def _when(pairs, test):
-    """Columns `(key, label)` added only for a row whose value passes `test`."""
-    return lambda r: {label: r[key] for key, label in pairs if test(r.get(key))}
-
-
-def _set(value):
-    return bool(value)
-
-
-def _not_none(value):
-    return value is not None
+__all_audit_sections__ = (AUDIT_SECTIONS, AuditSection)
 
 
 def _audit_row(section, row):
@@ -73,415 +53,6 @@ def _audit_row(section, row):
         else:
             out[col[0]] = row.get(col[1], col[2]) if len(col) > 2 else row.get(col[1])
     return out
-
-
-def _data_move_line(m):
-    return (
-        f"L{m.get('line', 0)} {m.get('verb')}{' CORR' if m.get('corresponding') else ''} "
-        f"{m.get('source') or '-'}{'(:)' if m.get('source_refmod') else ''} -> "
-        f"{m.get('target')}{'(:)' if m.get('target_refmod') else ''}"
-    )
-
-
-_LINE = ("Line", "line", 0)
-
-AUDIT_SECTIONS = (
-    # #3355: the COMMAREA contract operands ride only on a CICS site that carries them.
-    AuditSection(
-        "call_sites",
-        "Call Sites",
-        (
-            ("Verb", "verb"),
-            ("Form", "form"),
-            ("Operand", "operand"),
-            ("Target", "target"),
-            _LINE,
-            _when(
-                (
-                    ("commarea", "COMMAREA"),
-                    ("commarea_length", "COMMAREA Length"),
-                    ("commarea_datalength", "COMMAREA Data Length"),
-                    ("using_args", "USING"),  # #3454
-                    ("sysid", "SYSID"),  # #3494
-                ),
-                _set,
-            ),
-        ),
-    ),
-    # #3345: the resolved DSN rides only on a binding whose DSN names a symbol.
-    AuditSection(
-        "dataset_bindings",
-        "Dataset Bindings",
-        (
-            ("DD Name", "dd_name"),
-            ("Internal Name", "internal_name"),
-            ("Assign Name", "assign_name"),
-            lambda d: {"Access Modes": d.get("modes") or []},
-            ("DSN", "dsn"),
-            ("Step", "step_name"),
-            _LINE,
-            lambda d: (
-                {"Resolved DSN": d.get("dsn_resolved"), "DSN Resolution": d["dsn_resolution"]}
-                if d.get("dsn_resolution") not in (None, "literal")
-                else {}
-            ),
-        ),
-    ),
-    # #3250: `Attributes` (PL/I's full attribute text) and #3355's COPY members only when present.
-    AuditSection(
-        "record_layouts",
-        "Record Layout",
-        (
-            ("Level", "level"),
-            ("Name", "name"),
-            ("Section", "section"),
-            ("FD", "fd_name"),
-            ("PIC", "pic"),
-            ("Usage", "usage"),
-            ("Occurs Min", "occurs_min"),
-            ("Occurs Max", "occurs_max"),
-            ("Occurs Depending On", "occurs_depending_on"),
-            ("Redefines", "redefines"),
-            ("Value", "value"),
-            ("Ordinal", "ordinal"),
-            ("Parent Ordinal", "parent_ordinal"),
-            _LINE,
-            _when((("attributes", "Attributes"), ("copy_members", "Copy Members")), _set),
-        ),
-    ),
-    # #3344: DB2 `EXEC SQL DECLARE ... TABLE` columns, mirroring sql_table_data.
-    AuditSection(
-        "sql_tables",
-        "SQL Tables",
-        (
-            ("Table", "table"),
-            ("Column No", "colno"),
-            ("Column", "name"),
-            ("SQL Type", "sql_type"),
-            ("Length", "length"),
-            ("Scale", "scale"),
-            ("Nullable", "nullable"),
-            ("Attributes", "attributes"),
-            _LINE,
-        ),
-    ),
-    # #3446: embedded SQL statements, mirroring sql_statement_data.
-    AuditSection(
-        "sql_statements",
-        "SQL Statements",
-        (
-            ("Statement", "ordinal"),
-            ("Verb", "verb"),
-            ("Table", "table"),
-            ("Access", "access"),
-            ("Cursor", "cursor"),
-            ("Host Variables", "host_variables"),
-            _LINE,
-        ),
-    ),
-    # #3347: BMS mapset/map/field rows, mirroring screen_field_data.
-    AuditSection(
-        "screen_fields",
-        "Screen Fields",
-        (
-            ("Kind", "kind"),
-            ("Name", "name"),
-            ("POS Line", "pos_line"),
-            ("POS Column", "pos_column"),
-            ("Length", "length"),
-            ("ATTRB", "attrb"),
-            ("PICIN", "picin"),
-            ("PICOUT", "picout"),
-            ("Initial", "initial"),
-            ("Occurs", "occurs"),
-            ("Attributes", "attributes"),
-            ("Ordinal", "ordinal"),
-            ("Parent Ordinal", "parent_ordinal"),
-            _LINE,
-        ),
-    ),
-    # #3356: CSD resource definitions, mirroring csd_resource_data. A key attribute is listed
-    # only when the record carries it, so a MAPSET row stays a type, name, group and attributes.
-    AuditSection(
-        "csd_resources",
-        "CSD Resources",
-        (
-            ("Type", "resource_type"),
-            ("Name", "name"),
-            ("Group", "group"),
-            _when(
-                (
-                    ("dsname", "DSNAME"),
-                    ("ddname", "DDNAME"),
-                    ("record_format", "Record Format"),
-                    ("key_length", "Key Length"),
-                    ("record_size", "Record Size"),
-                    ("queue_type", "Queue Type"),
-                    ("plan", "Plan"),
-                    ("db2_entry", "DB2 Entry"),
-                    ("transid", "Transid"),
-                    ("program", "Program"),
-                ),
-                _not_none,
-            ),
-            # #5120: provenance only for a macro-table row, so CSD rows are unchanged.
-            lambda r: {"Source": "MACRO", "Macro Table": r.get("macro_table")} if r.get("source") == "MACRO" else {},
-            ("Attributes", "attributes"),
-            _LINE,
-        ),
-    ),
-    # #3351-#3354: EXEC CICS FILE/MAP/QUEUE/CONTAINER/CHANNEL operations, mirroring cics_resource_data.
-    AuditSection(
-        "cics_resources",
-        "CICS Resources",
-        (
-            ("Verb", "verb"),
-            ("Kind", "kind"),
-            ("Access", "access"),
-            ("Operand", "operand"),
-            ("Name", "name"),
-            ("Resolution", "resolution"),
-            ("Candidates", "candidates"),
-            ("Qualifier Operand", "qualifier_operand"),
-            ("Qualifier", "qualifier"),
-            ("Record Clause", "record_clause"),
-            ("Record", "record"),
-            ("Attributes", "attributes"),
-            _LINE,
-        ),
-    ),
-    # #3449: CICS task control (RUN/START/FETCH/RETRIEVE/DELAY/ENQ ...), mirroring cics_task_data.
-    AuditSection(
-        "cics_tasks",
-        "CICS Tasks",
-        (
-            ("Verb", "verb"),
-            ("Target Kind", "target_kind"),
-            ("Operand", "operand"),
-            ("Name", "name"),
-            ("Resolution", "resolution"),
-            ("Candidates", "candidates"),
-            ("Channel Operand", "channel_operand"),
-            ("Channel", "channel"),
-            ("Token", "token"),
-            ("Record Clause", "record_clause"),
-            ("Record", "record"),
-            ("Timing", "timing"),
-            ("Attributes", "attributes"),
-            _LINE,
-        ),
-    ),
-    # #3448: job-submission evidence, mirroring job_submit_data.
-    AuditSection(
-        "job_submits",
-        "Job Submission",
-        (
-            ("Kind", "kind"),
-            ("Step", "step"),
-            ("Name", "name"),
-            ("Target Kind", "target_kind"),
-            ("Target", "target"),
-            _LINE,
-        ),
-    ),
-    # #3447: IBM MQ calls, mirroring mq_call_data.
-    AuditSection(
-        "mq_calls",
-        "MQ Calls",
-        (
-            ("Verb", "verb"),
-            ("Direction", "direction"),
-            ("Operand", "operand"),
-            ("Queue", "queue"),
-            ("Resolution", "resolution"),
-            ("Candidates", "candidates"),
-            ("Handle", "handle"),
-            ("Open Line", "open_line"),
-            ("Options", "options"),
-            _LINE,
-        ),
-    ),
-    # #3453: units of work and error handling, mirroring uow_handler_data.
-    AuditSection(
-        "uow_handlers",
-        "Units Of Work And Handlers",
-        (
-            ("Kind", "kind"),
-            ("Source", "source"),
-            ("Verb", "verb"),
-            ("Condition", "condition"),
-            ("Target", "target"),
-            ("Target Kind", "target_kind"),
-            ("RESP Field", "resp_var"),
-            ("Attributes", "attributes"),
-            _LINE,
-        ),
-    ),
-    # #3455: FILE-CONTROL SELECT definitions, mirroring file_control_data.
-    AuditSection(
-        "file_control",
-        "File Control",
-        (
-            ("Select", "select_name"),
-            ("Assign", "assign"),
-            ("Organization", "organization"),
-            ("Access Mode", "access_mode"),
-            ("Record Key", "record_key"),
-            ("Alternate Keys", "alternate_keys"),
-            ("Relative Key", "relative_key"),
-            ("File Status", "file_status"),
-            ("FD Copies", "fd_copies"),
-            _LINE,
-        ),
-    ),
-    # #3455: IDCAMS DEFINE CLUSTER / AIX / PATH, mirroring vsam_define_data.
-    AuditSection(
-        "vsam_defines",
-        "VSAM Defines",
-        (
-            ("Kind", "kind"),
-            ("Name", "name"),
-            ("Organization", "organization"),
-            ("Key Length", "key_length"),
-            ("Key Offset", "key_offset"),
-            ("Record Avg", "record_avg"),
-            ("Record Max", "record_max"),
-            ("Related", "related"),
-            ("Unique Key", "unique_key"),
-            ("Upgrade", "upgrade"),
-            ("Step", "step"),
-            _LINE,
-        ),
-    ),
-    # #3451: JCL job flow, mirroring job_flow_data (only the keys a row carries).
-    AuditSection(
-        "job_flow",
-        "Job Flow",
-        (
-            ("Kind", "kind"),
-            _when(
-                (
-                    ("name", "Job"),
-                    ("step_ordinal", "Step Ordinal"),
-                    ("step_name", "Step"),
-                    ("program", "Program"),
-                    ("proc", "Proc"),
-                    ("parm", "Parm"),
-                    ("cond", "COND"),
-                    ("if_cond", "IF"),
-                    ("rd", "RD"),
-                    ("restart", "Restart"),
-                    ("restart_checkid", "Restart Checkid"),
-                    ("in_proc", "In Proc"),
-                    ("dd_name", "DD"),
-                    ("dsn", "DSN"),
-                    ("disp", "DISP"),
-                    ("generation", "Generation"),
-                    ("sysout", "SYSOUT"),
-                    ("lrecl", "LRECL"),
-                    ("recfm", "RECFM"),
-                ),
-                _not_none,
-            ),
-            _LINE,
-        ),
-    ),
-    # #3454: program entry points that take parameters, mirroring entry_point_data.
-    AuditSection(
-        "entry_points",
-        "Entry Points",
-        (("Kind", "kind"), ("Entry", "entry_name"), ("Params", "params"), _LINE),
-        where=lambda e: e.get("params") or e.get("kind") == "ENTRY",
-    ),
-    # #3450: IMS DL/I calls, mirroring dli_call_data (only the keys a row carries).
-    AuditSection(
-        "dli_calls",
-        "DL/I Calls",
-        (
-            ("Interface", "interface"),
-            _when(
-                (
-                    ("function", "Function"),
-                    ("function_operand", "Function Operand"),
-                    ("pcb", "PCB"),
-                    ("io_area", "IO Area"),
-                    ("segments", "Segments"),
-                    ("ssas", "SSAs"),
-                    ("where", "Where"),
-                    ("psb", "PSB"),
-                ),
-                _set,
-            ),
-            _LINE,
-        ),
-    ),
-    # #3477: IMS PSB / DBD macros and region steps (only the keys a row carries).
-    AuditSection(
-        "ims_gen",
-        "IMS Definitions",
-        (
-            ("Kind", "kind"),
-            _when(
-                (
-                    ("name", "Name"),
-                    ("parent", "Parent"),
-                    ("owner", "Owner"),
-                    ("dbd_name", "DBD"),
-                    ("procopt", "PROCOPT"),
-                    ("pcb_type", "PCB Type"),
-                    ("access", "Access"),
-                    ("bytes", "Bytes"),
-                    ("start", "Start"),
-                    ("psb_name", "PSB"),
-                    ("program", "Program"),
-                ),
-                _not_none,
-            ),
-            _LINE,
-        ),
-    ),
-    # #3496: web-services assistant steps (the API surface), set keys only.
-    AuditSection(
-        "web_services",
-        "Web Services",
-        (
-            ("Assistant", "assistant"),
-            ("Direction", "direction"),
-            _when(
-                tuple(
-                    (k, k.title())
-                    for k in (
-                        "program",
-                        "uri",
-                        "request",
-                        "response",
-                        "interface",
-                        "container",
-                        "binding",
-                        "document",
-                        "transaction",
-                    )
-                ),
-                _set,
-            ),
-            _LINE,
-        ),
-    ),
-    # #3820: SPECIAL-NAMES currency strings / decimal point, mirroring special_names_data.
-    AuditSection(
-        "special_names",
-        "Special Names",
-        (("Clause", "clause"), ("Value", "value"), ("Symbol", "symbol"), _LINE),
-    ),
-    # #3828: CBL / PROCESS compiler options, mirroring compiler_options_data.
-    AuditSection(
-        "compiler_options",
-        "Compiler Options",
-        (("Option", "option"), ("Value", "value"), ("Written", "written"), _LINE),
-    ),
-    # #3452: field-level data movement, one compact line per source -> target pair.
-    AuditSection("data_moves", "Data Moves", (), render=_data_move_line),
-)
 
 
 class AuditRecorder:
@@ -506,12 +77,13 @@ class AuditRecorder:
         # gitgalaxy#2991: canonical new-name -> legacy risk_* mapping, bound
         # here for parity with the other 4 definition sites. Deliberately NOT
         # used to change any EXPOSURE_LABELS/FRIENDLY_MAP-derived string below
-        # -- this recorder's JSON ("Average Risk Exposures", "Vulnerability &
-        # Risk Exposures", ...) is exactly what tests/golden_master_audit.json
-        # and tests/golden_master_zero_dep_audit.json bless byte-for-byte
-        # (see tests/test_golden_crucible.py); changing these label strings
-        # would fail the golden-crucible regression test without a deliberate,
-        # separate golden-master regen this PR does not perform.
+        # -- this recorder's risk-exposure labels ("Average Risk Exposures",
+        # "Vulnerability & Risk Exposures", ...) are blessed byte-for-byte by the
+        # tests/golden_master_audit/ and tests/golden_master_zero_dep_audit/
+        # fixtures (directories of per-section JSON parts); a change to them
+        # needs a deliberate golden re-bless. Signal-count labels are different:
+        # since gitgalaxy#8009 they are display names via
+        # config.signal_display_name() (see the call sites below).
         self.VECTOR_NAMES = schemas.get("VECTOR_NAMES", {})
 
         # PERFORMANCE OPTIMIZATION: Pre-cache all labels to avoid regex overhead on the hot path
@@ -545,6 +117,11 @@ class AuditRecorder:
 
         clean_key = re.sub(r"_x\d+$", "", key)
         label = self._friendly_map.get(clean_key)
+
+        if not label:
+            # gitgalaxy#8009: a signal key outside FRIENDLY_MAP still gets its display name.
+            shown = config.signal_display_name(clean_key)
+            label = shown if shown != clean_key else None
 
         if not label:
             label = " ".join(word.capitalize() for word in clean_key.split("_"))
@@ -719,7 +296,7 @@ class AuditRecorder:
 
             domain_data = telemetry.get("domain_context", {})
             for custom_key, custom_val in domain_data.items():
-                if custom_key not in ["ownership", "AI Threat Score"]:
+                if custom_key != "ownership":
                     display_key = custom_key.replace("_", " ").title()
                     # Sanitize internal legacy keys for the formal audit report
                     if display_key == "Purpose":
@@ -730,9 +307,6 @@ class AuditRecorder:
             identity_block["Identity Proof"] = telemetry.get(
                 "identity_source_proof", file_data.get("source_proof", "Discovery")
             )
-
-            if "AI Threat Score" in domain_data:
-                identity_block["AI Threat Confidence"] = domain_data["AI Threat Score"]
 
             # #3813: how the bytes became text. A cp1252-fallback / latin-1-fallback decode is a
             # guess (no BOM, not UTF-8, nothing declared), so a reader can weigh its names.
@@ -773,7 +347,10 @@ class AuditRecorder:
             # #2813: section 7 below carries raw counts; the proximity-weighted figure
             # each of those counts used to carry is shown here, beside its tally.
             for key, val in (telemetry.get("weighted_signals") or {}).items():
-                formatted_mitigations[f"{self.format_label(key)} (Weighted View)"] = val
+                # gitgalaxy#8009: a signal is named by its display name (as the brief's weighted view is).
+                shown = config.signal_display_name(key)
+                label = shown if shown != key else self.format_label(key)
+                formatted_mitigations[f"{label} (Weighted View)"] = val
 
             # Assemble the individual artifact profile
             file_profile = {
@@ -827,7 +404,10 @@ class AuditRecorder:
                         "Is Public": int(func.get("is_public", False)),
                         "Is Documented": int(func.get("is_documented", False)),
                         "Has Header Comment": int(func.get("has_header_comment", False)),
-                        "Reflection Hits": func.get("hit_vector", {}).get("reflection_metaprogramming", 0),
+                        # gitgalaxy#8009: named by the signal's display name, not "Reflection".
+                        f"{config.signal_display_name('reflection_metaprogramming')} Hits": func.get(
+                            "hit_vector", {}
+                        ).get("reflection_metaprogramming", 0),
                     }
                     for func in file_data.get("functions", [])
                     # #4110: the same population as the DB's function_data.
@@ -989,7 +569,6 @@ class AuditRecorder:
         }
 
         quarantined_files = []
-        ml_threat_files = []  # Container for XGBoost threat hits
 
         vuln_exposures = {
             data["label"]: {
@@ -1013,23 +592,6 @@ class AuditRecorder:
         for file_data in parsed_files:
             path = file_data.get("path", "Unknown")
             domain_ctx = file_data.get("telemetry", {}).get("domain_context", {})
-
-            is_ml_threat = file_data.get("is_ml_threat", False)
-            ai_score_str = domain_ctx.get("AI Threat Score", "0.0%")
-
-            try:
-                ai_score_float = float(str(ai_score_str).replace("%", ""))
-            except ValueError:
-                ai_score_float = 0.0
-
-            if is_ml_threat or ai_score_float >= 50.0:
-                ml_threat_files.append(
-                    {
-                        "Path": path,
-                        "AI_Confidence": ai_score_float,
-                        "Formatted_Score": ai_score_str,
-                    }
-                )
 
             # Explicit check for manual overrides triggered by the Aperture Engine
             if domain_ctx.get("alert") == "CRITICAL LEAK BYPASS":
@@ -1074,37 +636,16 @@ class AuditRecorder:
         for exposure in vuln_exposures.values():
             exposure["Critical Files"].sort(key=lambda x: x["Path"])
 
-        # Sort and map the ML (XGBoost) hit list descending by confidence
-        ml_threat_files.sort(key=lambda x: (-x["AI_Confidence"], x["Path"]))
-        top_ml_threats = [
-            {
-                "Path": threat["Path"],
-                "Confidence": threat["Formatted_Score"],
-                "Model": "XGBoost Structural Signatures",
-            }
-            for threat in ml_threat_files
-        ]
-
-        # Tiered Status Routing (ML acts as the supreme authority)
-        is_zero_dep = session_meta.get("zero_dependency_mode", False)
-
-        if ml_threat_files:
-            audit_status = "ML_CONFIRMED_THREAT_DETECTED"
-        elif quarantined_files or has_secrets or malicious_hits_total > 0:
+        # Tiered Status Routing (#8430: rule-based only; no classifier ships)
+        if quarantined_files or has_secrets or malicious_hits_total > 0:
             audit_status = "CRITICAL_THREATS_DETECTED (Rule-Based)"
         elif any(v["Artifacts Flagged"] > 0 for v in vuln_exposures.values()):
             audit_status = "ELEVATED_SURFACE_RISK"
-        elif is_zero_dep:
-            audit_status = "[BYPASSED - ZERO DEPENDENCY MODE]"
         else:
             audit_status = "SECURE_NO_THREATS_DETECTED"
 
         security_audit = {
             "Audit Status": audit_status,
-            "ML Threat Intelligence (XGBoost)": {
-                "Infected Files Detected": len(ml_threat_files),
-                "Critical Targets": top_ml_threats,
-            },
             "Scope": {
                 "Artifacts Evaluated": len(parsed_files),
                 "Threat Signatures Monitored": len(sec_hit_mapping),
@@ -1114,11 +655,6 @@ class AuditRecorder:
             "Vulnerability Exposures (Rule-Based Threshold Breaches)": vuln_exposures,
             "Raw Threat Signature Hits (Total Repository Occurrences)": raw_threat_hits,
         }
-
-        # #2986: 0 infected files is a verdict only if the model ran. Added only when it
-        # did not (default True keeps callers that predate the key).
-        if not session_meta.get("ml_inference_ran", True):
-            security_audit["ML Threat Intelligence (XGBoost)"]["Inference Ran"] = False
 
         # ==========================================================
         # 5. Final Mission Archive Packaging
@@ -1208,4 +744,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="GitGalaxy Forensic Audit Recorder CLI")
     parser.add_argument("input", help="Path to columnar galaxy.json")
     parser.add_argument("--out", help="Optional output path")
+    from gitgalaxy.tools.readiness.offline import add_flag, enforce  # #8624: lazy, this is only the CLI path
+
+    add_flag(parser)
     args = parser.parse_args()
+    enforce(args)

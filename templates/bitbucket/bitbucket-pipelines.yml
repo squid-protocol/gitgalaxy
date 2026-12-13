@@ -40,8 +40,9 @@ pipelines:
                 pip install --require-hashes -r /tmp/gg-requirements.txt
               - xray-inspector .
 
+        # At this pin (v2.11.0) the gate is named supply-chain-firewall and always passes (#8428, fixed later).
         - step:
-            name: 'Supply Chain Firewall'
+            name: 'Import Policy Gate (checks nothing at this pin)'
             caches:
               - pip
             script:
@@ -52,9 +53,10 @@ pipelines:
                 echo "${GG_SHA256}  /tmp/gg-requirements.txt" | sha256sum -c -
                 pip install --require-hashes -r /tmp/gg-requirements.txt
               - supply-chain-firewall .
+              - 'echo "WARNING: the v2.11.0 import gate never blocks (#8428). A green step is not a passed check."'
 
         - step:
-            name: 'GalaxyScope Reporting (SARIF + ML Malware Gate)'
+            name: 'GalaxyScope Reporting (SARIF Reporting)'
             caches:
               - pip
             script:
@@ -67,7 +69,7 @@ pipelines:
               - |
                 # --config is fatal on a missing file: pass it only when the repository has one
                 CONFIG_ARG=""; if [ -f .galaxyscope.yaml ]; then CONFIG_ARG="--config .galaxyscope.yaml"; fi
-                galaxyscope . $CONFIG_ARG --fail-on-malware --sarif-only --output gitgalaxy-results.json
+                galaxyscope . $CONFIG_ARG --sarif-only --output gitgalaxy-results.json
               # Publishes SARIF results as native Bitbucket Code Insights PR
               # annotations. Requires bitbucket_insights.py (see header note).
               - python bitbucket_insights.py gitgalaxy-results_sarif.json

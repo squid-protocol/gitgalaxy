@@ -1,0 +1,62 @@
+{
+ "kind": "cics",
+ "corpus": "cics-banking-sample-application-cbsa",
+ "copy_dirs": [
+  "src/base/cobol_copy"
+ ],
+ "transid": "OCCS",
+ "clock": "2026/10/01 10:30:15.00",
+ "region": {
+  "applid": "CBSAREGN",
+  "sysid": "CICA"
+ },
+ "datasets": {
+  "CBSA.CICSBSA.CUSTOMER": {
+   "input": "@case/customer.txt",
+   "entity": "OutputData",
+   "copybook": "src/base/cobol_copy/CUSTOMER.cpy",
+   "record": "CUSTOMER-RECORD"
+  }
+ },
+ "db2": {
+  "ddl": [],
+  "compare": [],
+  "qualifier": "IBMUSER"
+ },
+ "commarea": null,
+ "screens": {},
+ "program": "CUSTCALL",
+ "program_source": "@case/CUSTCALL.cbl",
+ "programs": [
+  {
+   "program": "CUSTCTRL",
+   "program_source": "src/base/cobol_src/CUSTCTRL.cbl"
+  }
+ ],
+ "notes": "#9630: a stand-in caller (CUSTCALL, carried by the case: no CBSA program LINKs CUSTCTRL) that LINKs CUSTCTRL with LENGTH 100 of its 259-byte COMMAREA and survives an abend of the LINKed program (HANDLE ABEND). CUSTCTRL then runs at task level 2, where an abend hands its COMMAREA back to the caller first (caBack) -- the path the single-program cbsa-custctrl case cannot reach. Derived from CBSA (Eclipse Public License 2.0; IBM): LICENSE and NOTICE here are the source's own.",
+ "scenarios": [
+  {
+   "name": "link-100-control-record",
+   "why": "LINK with LENGTH 100: CUSTCTRL gets 100 of the caller's 259 bytes; the caller's 259-byte area is stated as bytes (CUSTCALL has no generated DTO), so the LINK event compares the bytes as issued",
+   "commarea_hex": "58585858393837363534303030303030303030313030303030303030303731323334353637383930593920202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020"
+  },
+  {
+   "name": "link-100-delay-abend",
+   "faults": [
+    {
+     "cmd": "READ",
+     "file": "CUSTOMER",
+     "resp": "SYSIDERR",
+     "nth": 1
+    },
+    {
+     "cmd": "DELAY",
+     "resp": "INVREQ",
+     "resp2": 6
+    }
+   ],
+   "why": "the retry DELAY fails INVREQ: CUSTCTRL abends at level 2 with a short LENGTH; its COMMAREA goes back to the caller, whose HANDLE ABEND label returns",
+   "commarea_hex": "58585858393837363534303030303030303030313030303030303030303731323334353637383930593920202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020"
+  }
+ ]
+}

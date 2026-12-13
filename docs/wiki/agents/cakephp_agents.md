@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `contrib/git-filter-repo` (Massive Python script utilized for repo maintenance; treat as immutable unless explicitly tasked with DevOps maintenance).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH SQL/ORM CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH SQL/ORM CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface / Injection Vectors:** `src/ORM/Query/SelectQuery.php` and `src/TestSuite/Fixture/SchemaLoader.php` possess 100% Exposure for both Exploit Generation and Injection Vectors. Because CakePHP abstracts raw SQL, you MUST ensure that any modifications to the Query Builder strictly utilize parameterized queries (PDO binding) and established type-casting (`ExpressionTypeCasterTrait`). Do not introduce raw string concatenation in SQL expressions.

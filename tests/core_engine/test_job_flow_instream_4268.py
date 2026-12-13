@@ -98,7 +98,7 @@ MORE DATA
 """
 
 
-def test_bpxbatch_ikjeft01_adrdssu_and_dsnutilb_decks_are_rows_and_data_decks_are_not():
+def test_bpxbatch_ikjeft01_adrdssu_and_dsnutilb_decks_and_an_iebgener_input_are_rows():
     got = [(r["step_name"], r["dd_name"], r["instream"]) for r in _rows(UTILITY_JCL)]
     assert got == [
         ("SH", "STDPARM", "SH /u/app/run.sh -v"),
@@ -107,6 +107,7 @@ def test_bpxbatch_ikjeft01_adrdssu_and_dsnutilb_decks_are_rows_and_data_decks_ar
         ("BIND", "SYSTSIN", " DSN SYSTEM(DB2P)\n BIND PACKAGE(COLL) -\n   MEMBER(PGM1)\n END"),
         ("DUMP", "SYSIN", " DUMP DATASET(INCLUDE(PROD.**)) -\n   OUTDDNAME(TAPE)"),
         ("UTIL", "SYSIN", "-- runstats\n RUNSTATS TABLESPACE DB1.TS1"),
+        ("COPY", "SYSUT1", "DATA LINE\n"),  # #10492: IEBGENER's in-stream input, one line per card
     ]
 
 
@@ -115,8 +116,8 @@ def test_a_systsin_deck_keeps_its_runs_channel():
     assert [r["instream"] for r in rows if r["kind"] == "INSTREAM"] == ["  RUN PROGRAM(P)"]
 
 
-def test_other_in_stream_dds_and_a_bare_deck_are_not_kept():
-    assert _rows("//J JOB\n//S EXEC PGM=X\n//SYSUT1 DD *\n  DATA\n/*\n//SORTIN DD *\n  D\n/*\n") == []
+def test_a_utilitys_other_in_stream_dds_and_a_bare_deck_are_not_kept():
+    assert _rows("//J JOB\n//S EXEC PGM=SORT\n//SYSUT1 DD *\n  DATA\n/*\n//SORTIN DD *\n  D\n/*\n") == []
     ((row),) = _rows("//J JOB\n//S EXEC PGM=X\n//SYSIN DD *\n")
     assert row["instream"] == ""
 
@@ -139,11 +140,12 @@ def test_a_real_scan_reaches_job_sysin(scanned):
     got = [(r["job"], r["step"], r["program"], r["proc_step"], r["dd"], r["line"], r["lines"])
            for r in load_galaxy_ir(scanned).job_sysin()]  # fmt: skip
     assert got == [
+        ("PROCJOB", "R1", None, "P1", "SYSIN", 4, 1),  # #4890: the procedure's deck, under the calling step
         ("SORTJOB", "S1", "SORT", None, "SYMNAMES", 4, 1),
         ("SORTJOB", "S1", "SORT", None, "SYSIN", 7, 3),
         ("SORTJOB", "S2", "ICEMAN", None, "SYSIN", 13, 2),
         ("SORTJOB", "S3", None, "SORT1", "SORTCNTL", 18, 1),
-    ]  # PROCJOB's deck belongs to the procedure, not to a job step
+    ]
     body = next(r["body"] for r in load_galaxy_ir(scanned).job_sysin() if r["dd"] == "SYSIN" and r["line"] == 7)
     assert body == "  SORT FIELDS=(KEY,A)\n  INCLUDE COND=(1,3,CH,EQ,C'A//B')\n  OPTION COPY"
 
@@ -259,3 +261,34 @@ def test_a_continued_data_dd_is_still_not_kept():
 
 def test_a_single_line_dd_keeps_its_own_line():
     assert [r["line"] for r in _rows()] == [4, 7, 13, 18]
+
+
+def test_an_unnamed_in_stream_member_takes_the_name_of_the_dd_above_it():
+    """#10086: `//SYSIN DD *` then `//  DD *` is a concatenation: both decks are SYSIN's; a data DD's stays unkept."""
+    jcl = "//J JOB 1\n//S1 EXEC PGM=SORT\n//SYSIN DD *\nA\n//  DD *\nB\n//SORTIN DD *\nC\n//  DD *\nD\n/*\n"
+    rows = [r for r in jcl_job_flow(jcl) if r["kind"] == "INSTREAM"]
+    assert [(r["dd_name"], r["instream"]) for r in rows] == [("SYSIN", "A"), ("SYSIN", "B")]
+
+
+def test_a_concatenation_of_in_stream_members_alone_is_marked_uncarried():
+    """#10086: no dataset names any member, so the mark is on all of them (it was only set beside a dataset DD)."""
+    jcl = "//J JOB 1\n//S1 EXEC PGM=P\n//SYSIN DD *\nA\n/*\n//  DD *\nB\n/*\n//ONE DD *\nC\n/*\n"
+    marks = [(r["dd_name"], r["line"]) for r in jcl_job_flow(jcl) if r["kind"] == "UNCARRIED"]
+    assert marks == [("SYSIN", 3), ("SYSIN", 6)]  # a lone `DD *` is no concatenation
+
+
+def test_the_data_flow_refuses_a_concatenation_of_in_stream_members_alone():
+    from gitgalaxy.core.jcl_dataflow import JclDataflowRefused, resolve_dataflow
+    from gitgalaxy.core.jcl_flow import FlowResult, StepResult
+
+    jcl = "//J JOB 1\n//S1 EXEC PGM=P\n//SYSIN DD *\nA\n/*\n//  DD *\nB\n/*\n"
+    flow = FlowResult(steps={"S1": StepResult("S1", "run")})
+    with pytest.raises(JclDataflowRefused, match="names no dataset"):
+        resolve_dataflow(jcl_job_flow(jcl), "J", flow)
+
+
+def test_a_user_programs_in_stream_data_dd_is_a_row_of_card_images():
+    """#10086: `//INFILE DD *` of a step running an estate program is carried; so is a qualified (call override) one of an EXEC PROC step (the forge decides by program)."""
+    jcl = "//J JOB 1\n//S1 EXEC PGM=MYPROG\n//INFILE DD *\nREC1  \n  REC2\n/*\n//S2 EXEC PROC=P\n//S.IN DD *\nX\n/*\n"
+    rows = [(r["step_name"], r["dd_name"], r["instream"]) for r in jcl_job_flow(jcl) if r["kind"] == "INSTREAM"]
+    assert rows == [("S1", "INFILE", "REC1\n  REC2\n"), ("S", "IN", "X\n")]

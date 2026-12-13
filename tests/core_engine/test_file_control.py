@@ -268,3 +268,47 @@ def test_idcams_is_a_registered_jcl_extension_and_rdo_a_csd_one():
 
     assert ".idcams" in jcl.DEFINITION["extensions"]
     assert ".rdo" in csd.DEFINITION["extensions"]
+
+
+def _fd_clauses(fd_text, name="IN-FILE"):
+    src = (
+        "       ENVIRONMENT DIVISION.\n"
+        "       INPUT-OUTPUT SECTION.\n"
+        "       FILE-CONTROL.\n"
+        f"           SELECT {name} ASSIGN TO INDD.\n"
+        "       DATA DIVISION.\n"
+        "       FILE SECTION.\n"
+        f"{fd_text}"
+        "       01  IN-REC PIC X(80).\n"
+        "       WORKING-STORAGE SECTION.\n"
+        "       01  WS-A PIC X.\n"
+    )
+    return cobol_file_control(src)[0].get("fd_clauses")
+
+
+def test_fd_record_contains_and_recording_mode():
+    # #4890, IBM Enterprise COBOL Language Reference, FD entry.
+    assert _fd_clauses(
+        "       FD  IN-FILE\n           RECORD CONTAINS 80 CHARACTERS\n           RECORDING MODE IS F.\n"
+    ) == {
+        "record_contains": [80, 80],
+        "recording_mode": "F",
+    }
+    assert _fd_clauses("       FD  IN-FILE RECORD CONTAINS 10 TO 200 CHARACTERS.\n") == {"record_contains": [10, 200]}
+    assert _fd_clauses("       FD  IN-FILE RECORDING MODE V.\n") == {"recording_mode": "V"}
+
+
+def test_fd_record_varying_forms():
+    assert _fd_clauses(
+        "       FD  IN-FILE\n           RECORD IS VARYING IN SIZE FROM 5 TO 100 CHARACTERS\n"
+        "           DEPENDING ON WS-LEN.\n"
+    ) == {"varying": {"from": 5, "to": 100, "depending": "WS-LEN"}}
+    assert _fd_clauses("       FD  IN-FILE RECORD VARYING DEPENDING ON REC-LEN.\n") == {
+        "varying": {"from": None, "to": None, "depending": "REC-LEN"}
+    }
+
+
+def test_an_fd_without_size_clauses_states_none_and_stops_at_its_period():
+    # The 01's PIC / RECORD-named data items past the FD period are not clauses.
+    assert _fd_clauses("       FD  IN-FILE.\n") is None
+    assert _fd_clauses("       FD  IN-FILE.\n       01  RECORDING PIC X.\n") is None

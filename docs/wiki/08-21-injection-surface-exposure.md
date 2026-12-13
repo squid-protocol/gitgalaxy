@@ -49,9 +49,10 @@ parameter helper. See [#3018](https://github.com/squid-protocol/gitgalaxy/issues
 co-location signal to correlate against real CVE ground truth (#2982); it is not evidence of
 a vulnerability on its own.
 
-The sink side of both live columns is `SecurityLens`'s `db_hooks` signature. The lens blanks
-every line of 250+ characters before its regexes run (`SecurityLens._armor`), so a sink on a
-long or minified line is not counted.
+The sink side of both live columns is `SecurityLens`'s `db_hooks` signature. A sink on a line of
+250+ characters is counted by the lens's second pass, which reads such lines in overlapping pieces.
+A file the scan excludes, for example for a line over 500 characters among its first 100, is not
+read at all (see [known blind spots](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/known_blind_spots.md)).
 
 ---
 

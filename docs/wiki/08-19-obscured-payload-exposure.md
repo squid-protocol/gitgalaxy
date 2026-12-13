@@ -23,8 +23,9 @@ the same file into a claim the engine cannot prove. GitGalaxy has no data-flow t
 
 The `sec_*` observers this metric weighted are still counted by
 `gitgalaxy/security/security_lens.py` and persisted as `file_data` columns: counts of
-observed shapes, not verdicts. See [the security lens page](02-06-security-lens.md), including
-its long-line blind spot: every line of 250+ characters is blanked before those regexes run.
+observed shapes, not verdicts. See [the security lens page](02-06-security-lens.md). Lines of
+250+ characters are read by a second pass, in pieces; `dead_code` and `homoglyphs` are not checked
+on them.
 The archetype multiplier the pseudo-code below appeared to read (`CONTEXT_VIOLATION_MATRIX`)
 was dead config and was removed (#1090); the contextual-drift check was retired in #4106.
 

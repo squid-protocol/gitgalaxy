@@ -59,8 +59,11 @@ NOT_PROBED_FAMILIES = {
 }
 NOT_PROBED_IDS = {
     "A2": "z/OS control blocks (PSA / TCB / TIOT): stand-ins, no cobc equivalent",
+    "F7": "DSNTIAUL unload record bytes: an IBM Db2 sample program, not a cobc program (it takes a real Db2 unload)",
     "J1": "VSAM on H2: no burned reach",
     "L7": "CEELOCT's CEE2F3 failure: z/OS cannot be made to lose its clock on demand, and plain cobc has no CEELOCT (the planned fault is the model's)",
+    "L8": "CEEHDLR / CEEHDLU / CEESGL: plain cobc has no LE condition manager and the model is not linked yet (#8062); "
+    "a z/OS probe of the ERRCOUNT / Table 34 conflict comes with the frame-source slice",
     "M2": "SQLCA after an injected SQL fault: EXEC SQL is not a cobc statement (the Db2 probes are the Q family)",
 }
 

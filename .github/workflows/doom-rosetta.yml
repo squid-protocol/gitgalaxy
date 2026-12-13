@@ -20,6 +20,8 @@ on:
       - "gitgalaxy/core/**"
       - "gitgalaxy/standards/**"
       - "gitgalaxy/metrics/**"
+      - "gitgalaxy/security/**"  # #9744: SecurityLens findings are the golden's SARIF counts
+      - "gitgalaxy/recorders/**"  # the SARIF writer
       - "tests/doom_rosetta/**"
       - "tests/golden_doom_rosetta/**"
       - "tests/tools/doom_rosetta_check.py"
@@ -34,6 +36,8 @@ on:
       - "tests/tools/doom_speedrun/ts_callgraph_oracle.py"
       - "tests/tools/doom_speedrun/doom_clang*.py"
       - "tests/tools/clang_callgraph.py"
+      - "ci/requirements/treesitter.*"  # #8481: the tree-sitter pack is the oracle's grammar
+      - "ci/requirements/solver.*"  # #8481: pins the same pack
       - "tests/tools/doom_speedrun/callgraph_baseline.json"  # the callgraph job's PR scope (below)
       - "gitgalaxy/galaxyscope.py"
       - ".github/workflows/doom-rosetta.yml"
@@ -54,6 +58,9 @@ jobs:
     if: ${{ github.event_name != 'schedule' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}  # #5104; the nightly runs `callgraph` only: draft PRs skip heavy CI
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read  # recent shard wall times for adaptive timeout (--history-runs)
     outputs:
       matrix: ${{ steps.shards.outputs.matrix }}
       timeout: ${{ steps.shards.outputs.timeout }}
@@ -65,7 +72,9 @@ jobs:
 
       - name: Size and pack the ports into LOC-balanced shards
         id: shards
-        run: python3 tests/tools/crucible_shard_plan.py --doom >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tests/tools/crucible_shard_plan.py --doom --history-runs 10 >> "$GITHUB_OUTPUT"
 
   shard:
     needs: plan
@@ -102,16 +111,17 @@ jobs:
       - name: Install GitGalaxy
         run: |
           cd gitgalaxy
-          python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
-          pip install --require-hashes -r ci/requirements/yaml.txt
-          pip install --no-build-isolation -e .
-          pip install --require-hashes -r ci/requirements/pytest.txt
-          pip install --require-hashes -r ci/requirements/treesitter.txt
+          tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/yaml.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e .
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/pytest.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/treesitter.txt
 
       # Same hard preflight as tri-comparison-audit.yml: Ubuntu's arduino-ctags can shadow the `ctags` name.
       - name: Install universal-ctags and verify it's the real thing
+        timeout-minutes: 12  # 2026-11-23: a hung package install ran the whole 30-min job cap; 3 bounded attempts fit well inside this
         run: |
-          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- bash -c 'sudo apt-get -o Acquire::Retries=5 update -qq && sudo apt-get -o Acquire::Retries=5 install -y universal-ctags'
+          gitgalaxy/tests/tools/ci_retry.sh 3 10 -- timeout -k 10 180 bash -c 'sudo apt-get -o Acquire::Retries=5 update -qq && sudo apt-get -o Acquire::Retries=5 install -y universal-ctags'
           if ! ctags --version | grep -q "Universal Ctags"; then
             echo "::error::ctags on PATH is not Universal Ctags -- refusing to run a silently-degraded check."
             ctags --version || true
@@ -157,8 +167,8 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           if [ -z "$PR" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate -q '.[].filename')
-          hits=$(printf '%s\n' "$files" | grep -E '^(gitgalaxy/core/(detector|call_resolver)\.py|gitgalaxy/galaxyscope\.py|gitgalaxy/standards/language_standards/(_shared_patterns\.py|languages/(c|cpp)\.py)|tests/tools/doom_speedrun/(callgraph_oracle|doom_speedrun)\.py|tests/tools/doom_speedrun/callgraph_baseline\.json|tests/tools/clang_callgraph\.py|\.github/workflows/doom-rosetta\.yml)$' || true)
+          files=$(CI_RETRY_CAPTURE=1 gitgalaxy/tests/tools/ci_retry.sh 4 10 -- gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate -q '.[].filename')
+          hits=$(printf '%s\n' "$files" | grep -E '^(gitgalaxy/core/(detector|call_resolver)\.py|gitgalaxy/galaxyscope\.py|gitgalaxy/standards/language_standards/(_shared_patterns\.py|languages/(c|cpp)\.py)|tests/tools/doom_speedrun/(callgraph_oracle|doom_speedrun)\.py|tests/tools/doom_speedrun/callgraph_baseline\.json|tests/tools/clang_callgraph\.py|ci/requirements/(treesitter|solver)\.(txt|in)|\.github/workflows/doom-rosetta\.yml)$' || true)
           if [ -n "$hits" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; echo "call-graph inputs changed:"; echo "$hits"
           else echo "run=false" >> "$GITHUB_OUTPUT"; echo "no call-graph input changed: skipped"; fi
 
@@ -176,11 +186,11 @@ jobs:
         if: steps.scope.outputs.run == 'true'
         run: |
           cd gitgalaxy
-          python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
-          pip install --require-hashes -r ci/requirements/yaml.txt
-          pip install --no-build-isolation -e .
-          pip install --require-hashes -r ci/requirements/treesitter.txt
-          pip install --require-hashes -r ci/requirements/callgraph.txt  # libclang, for --clang below
+          tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/yaml.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e .
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/treesitter.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/callgraph.txt  # libclang, for --clang below
 
       - name: Fetch and scan the baseline's ports
         if: steps.scope.outputs.run == 'true'

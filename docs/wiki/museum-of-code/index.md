@@ -14,7 +14,8 @@ Using the **GitGalaxy blAST engine**, we have stripped away the abstractions of 
 * 🚀 **[Apollo 11](teardown-of-apollo-11.md)** - The AGC assembly code that took humanity to the moon.
 * 🪙 **[Bitcoin v0.1.0](teardown-of-bitcoin.md)** - The original, highly coupled C++ prototype of decentralized finance.
 * 🔬 **[BLAST](teardown-of-blast.md)** - The high-performance C/C++ engine decoding genomics.
-* 👹 **[DOOM's DNA](doom-dna/index.html)** - 43 descendants of the 1993 shooter, measured by shape alone: who copied whom, and which translations kept the blueprint. An interactive article ([text edition](teardown-of-doom.md)).
+* 👹 **[DOOM's DNA](teardown-of-doom.md)** - 53 descendants of the 1993 shooter in 17 languages: a function's layers come off in stages, borrowed code shows up between cousins, and each port's real parents show up part by part. ([interactive edition](doom-dna/index.html), [subsystem map](doom-dna/subsystem-map.html)).
+* 🔬 **[Teardown of DOOM ports (long form)](teardown-of-doom-ports-long-form.md)** - The full story of 53 DOOM descendants: the claimed family tree, layer-by-layer survival, borrowing between cousins, and an interactive function finder.
 * 🖋️ **[Every Model Has a Tell](agent-habits/index.html)** - Three AI coding models built programs for the same ten jobs; measured by structure alone, each kept its own handwriting. An interactive study ([text edition](every-model-has-a-tell.md)).
 * 🏦 **[Fineract](teardown-of-fineract.md)** - The sprawling Java core banking platform.
 * 😈 **[FreeBSD](teardown-of-freebsd.md)** - The legendary 13.8-million-line OS monolith.

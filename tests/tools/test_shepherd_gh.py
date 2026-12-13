@@ -372,6 +372,8 @@ class Gh:
         self.perm = "write"
         self.me = BOT  # the account `gh api user` reads
         self.matrix_runs = []
+        self.pr_files = []  # the PR's files API records (#8425)
+        self.issue_labels = []  # the labels of any issue a closing keyword names
         self.dep_state = "closed"
         # the timeline: who added each label
         self.events = [
@@ -404,7 +406,11 @@ class Gh:
         if re.search(r"/commits/[0-9a-f]{40}/pulls$", bare):
             return [self.pr]
         if re.fullmatch(r"repos/[^/]+/[^/]+/commits/[0-9a-f]{40}", bare):
-            return {"parents": [{"sha": x} for x in self.parents.get(bare.rsplit("/", 1)[1], [])]}
+            sha = bare.rsplit("/", 1)[1]
+            return {
+                "parents": [{"sha": x} for x in self.parents.get(sha, [])],
+                "committer": {"login": getattr(self, "committers", {}).get(sha, "someone")},
+            }
         if m := re.search(r"/compare/([^/]+)\.\.\.([0-9a-f]{40})$", bare):
             if (m[1], m[2]) not in self.compare:
                 raise SystemExit("gh api compare failed")
@@ -423,6 +429,10 @@ class Gh:
             return self.events
         if bare.endswith("/comments"):
             return self.comments
+        if bare.endswith("/files"):
+            return self.pr_files if "page=1" in path else []
+        if re.search(r"/issues/\d+$", bare):
+            return {"labels": [{"name": x} for x in self.issue_labels]}
         if bare.endswith("/permission"):
             return {"permission": self.perm}
         if "/workflows/" in path:
@@ -631,6 +641,43 @@ def test_reconcile_drops_a_label_added_by_a_non_writer_in_the_timeline():
     assert any("unlabel" in x for x in lines) and not merged_by(gh)
 
 
+def test_a_failed_permission_lookup_keeps_the_label_and_approves_nothing_9887():
+    # the lookup answered nothing: not a "no write access" verdict, so no unlabel, no comment, no drop, no merge
+    for sender, actors in (
+        (None, {sg.MERGE: {"login": "joe", "permission": sg.UNKNOWN}}),
+        ({"login": "joe", "permission": sg.UNKNOWN}, {sg.MERGE: {"login": "joe", "permission": sg.UNKNOWN}}),
+    ):
+        extra = {"label_actors": actors}
+        kw = {"action": "labeled", "event_label": sg.MERGE, "sender": sender} if sender else {}
+        acts = sg.decide(snap(approved=False, **extra, **kw))
+        assert not by_op(acts, "unlabel") and not by_op(acts, "comment") and not by_op(acts, "draft")
+        assert not by_op(acts, "automerge") or by_op(acts, "automerge")[0].get("on") is not True
+
+
+def test_a_real_negative_answer_still_removes_the_label_9887():
+    for perm in ("read", "none"):
+        acts = sg.decide(snap(label_actors={sg.MERGE: {"login": "rando", "permission": perm}}))
+        assert by_op(acts, "unlabel") == [{"op": "unlabel", "label": sg.MERGE}]
+
+
+@pytest.mark.parametrize("mode", ["raises", "empty"])
+def test_reconcile_keeps_the_label_when_the_permission_lookup_fails_9887(mode):
+    gh = Gh()
+    gh.events = [{"event": "labeled", "label": {"name": sg.MERGE}, "actor": {"login": "joe"}}]
+    inner = gh.api
+
+    def api(path, *a, **kw):
+        if path.endswith("/permission"):
+            if mode == "raises":
+                raise SystemExit("gh api failed: 502")
+            return {}
+        return inner(path, *a, **kw)
+
+    lines = sg.process(7, api, gh.run, None)
+    assert not any("unlabel" in x for x in lines) and not merged_by(gh)
+    assert sg._perm(api, "joe") == sg.UNKNOWN
+
+
 # --- the learned-flake set (#5398) ----------------------------------------------------------------------------------
 
 
@@ -767,6 +814,39 @@ def test_gather_reads_the_matrix_on_the_head_and_dispatches_only_when_none_ran()
     sg.process(7, gh.api, gh.run, {"action": "labeled", "label": sg.MATRIX, "sender": "joe"})
     assert not any(c[:2] == ["gh", "workflow"] for c in gh.cmds)
     assert any(c[:3] == ["gh", "pr", "merge"] and "--auto" in c for c in gh.cmds)
+
+
+def test_decide_treats_an_implied_matrix_like_the_label():
+    acts = sg.decide(snap(labels=[sg.MERGE], matrix="none", matrix_implied=["why"]))
+    assert by_op(acts, "dispatch") == [{"op": "dispatch", "ref": "fix/x"}]
+    assert not by_op(acts, "automerge")
+    assert not by_op(acts, "unlabel")
+    acts = sg.decide(snap(labels=[sg.MERGE], matrix="green", matrix_implied=["why"]))
+    assert by_op(acts, "automerge")
+
+
+def test_gather_runs_the_matrix_for_a_red_main_fix_without_the_label():
+    gh = Gh()
+    gh.dep_state = "closed"
+    gh.pr["body"] = "Fixes #8165"
+    gh.issue_labels = ["ci-red-main"]
+    sg.process(7, gh.api, gh.run, {"action": "labeled", "label": sg.MERGE, "sender": "joe"})
+    assert ["gh", "workflow", "run", sg.MATRIX_WORKFLOW, "-R", sg.REPO_SLUG, "--ref", "fix/x"] in gh.cmds
+    assert not any(c[:3] == ["gh", "pr", "merge"] for c in gh.cmds)
+
+
+def test_gather_runs_the_matrix_for_a_platform_tool_test_and_not_for_an_ordinary_pr():
+    gh = Gh()
+    gh.dep_state = "closed"
+    patch = '+    subprocess.run(["rsync", "-a", "a", "b"], check=True)'
+    gh.pr_files = [{"filename": "tests/tools/test_x.py", "status": "added", "patch": patch}]
+    sg.process(7, gh.api, gh.run, {"action": "labeled", "label": sg.MERGE, "sender": "joe"})
+    assert any(c[:3] == ["gh", "workflow", "run"] for c in gh.cmds)
+    gh = Gh()
+    gh.dep_state = "closed"
+    gh.pr_files = [{"filename": "tests/tools/test_x.py", "status": "added", "patch": "+assert 1 == 1"}]
+    sg.process(7, gh.api, gh.run, {"action": "labeled", "label": sg.MERGE, "sender": "joe"})
+    assert not any(c[:3] == ["gh", "workflow", "run"] for c in gh.cmds)
 
 
 def test_apply_has_no_update_branch_op_any_more():
@@ -997,7 +1077,7 @@ def test_the_graphql_path_makes_none_of_the_per_pr_rest_reads():
     gh = Gh()
     sg.gather(7, gh.api, None, now=NOW, on_main=set(), flaky=set(), graphql=gh.graphql)
     assert len(gh.gql) == 1
-    assert not [p for p in gh.calls if any(r in p.split("?")[0] for r in PER_PR_READS)]
+    assert not [p for p in gh.calls if any(p.split("?")[0].endswith(r) for r in PER_PR_READS)]
     rest = Gh()
     sg.gather(7, rest.api, None, now=NOW, on_main=set(), flaky=set())
     assert {r for r in PER_PR_READS for p in rest.calls if r in p} == set(PER_PR_READS)
@@ -1076,7 +1156,7 @@ def test_a_reconcile_pass_reads_each_pr_with_one_query(monkeypatch):
 
     before, after = reads(None), reads(True)
     assert len(after.gql) == 1 and len(after.calls) < len(before.calls) - 3 * 5
-    assert not [p for p in after.calls if any(r in p.split("?")[0] for r in PER_PR_READS)]
+    assert not [p for p in after.calls if any(p.split("?")[0].endswith(r) for r in PER_PR_READS)]
 
 
 def test_a_batch_reads_several_prs_per_query_and_gather_gives_the_rest_dict():
@@ -1088,7 +1168,7 @@ def test_a_batch_reads_several_prs_per_query_and_gather_gives_the_rest_dict():
     rest = sg.gather(7, Gh().api, None, now=NOW, on_main=set(), flaky=set())
     s = sg.gather(7, gh.api, None, now=NOW, on_main=set(), flaky=set(), prefetched=got)
     assert s == rest and sg.decide(s) == sg.decide(rest)
-    assert not [p for p in gh.calls if any(r in p.split("?")[0] for r in PER_PR_READS)]
+    assert not [p for p in gh.calls if any(p.split("?")[0].endswith(r) for r in PER_PR_READS)]
 
 
 @pytest.mark.parametrize(
@@ -1724,6 +1804,57 @@ def test_the_bot_main_merge_keeps_the_merge_label_approval():
     assert not any(a["op"] == "unlabel" and a["label"] == sg.MERGE for a in sg.decide(s))
 
 
+def _bot_merge_gh(committer="web-flow", parents=None, other_status="behind", marker_to=SHA):
+    """#8136: the update-branch landed after the `to=` marker was written (it names the old head)."""
+    gh = Gh()
+    _waiting_gh(gh, "behind")
+    new = "d" * 40
+    gh.parents[new] = parents or [SHA, MAIN]
+    gh.committers = {new: committer}
+    gh.compare[("main", gh.parents[new][-1])] = {"status": other_status}
+    gh.pr["head"]["sha"] = new
+    to = f" to={marker_to}" if marker_to else ""
+    gh.comments.append(bot_comment(f"<!-- shepherd-update from={SHA}{to} -->"))
+    return gh
+
+
+def test_an_update_branch_that_landed_after_its_marker_keeps_the_approval():
+    for marker_to in (SHA, ""):
+        gh = _bot_merge_gh(marker_to=marker_to)
+        s = sg.gather(7, gh.api, main=(MAIN, {"det"}))
+        assert s["carried"] and s["approved"], marker_to
+        assert not any(a["op"] == "unlabel" and a["label"] == sg.MERGE for a in sg.decide(s))
+
+
+def test_a_merge_that_is_not_the_github_update_of_the_approved_head_is_not_carried():
+    for kw in (
+        {"committer": "joe"},
+        {"parents": [MAIN, SHA]},
+        {"parents": [SHA, "e" * 40], "other_status": "diverged"},
+        {"parents": [SHA]},
+    ):
+        s = sg.gather(7, _bot_merge_gh(**kw).api, main=(MAIN, {"det"}))
+        assert not s["carried"], kw
+
+
+def test_apply_waits_for_the_async_update_branch_to_move_the_head():
+    heads, naps = ["a" * 40, "a" * 40, "d" * 40], []
+    gh = Gh()
+
+    def run(argv):
+        r = gh.run(argv)
+        return subprocess.CompletedProcess(argv, 0, heads.pop(0), "") if "-q" in argv else r
+
+    old = sg._sleep
+    sg._sleep = naps.append
+    try:
+        sg.apply(7, snap(), [{"op": "update_main", "sha": SHA, "main": MAIN}], run=run)
+    finally:
+        sg._sleep = old
+    assert len(naps) == 2
+    assert gh.cmds[-1][-1] == f"body=<!-- shepherd-update from={SHA} to={'d' * 40} -->"
+
+
 def test_main_green_lists_the_checks_green_on_main_s_tip(monkeypatch):
     import ci_digest
 
@@ -1931,3 +2062,30 @@ def test_open_prs_lists_unlabelled_prs_too():
     gh = Gh()
     gh.pr["labels"] = []
     assert sg.open_labelled(gh.api) == [] and sg.open_prs(gh.api) == [7] and sg.open_prs(gh.api, gh.graphql) == [7]
+
+
+def test_removing_a_label_the_pr_does_not_carry_is_logged_as_skipped():
+    """A DELETE of an absent label answers HTTP 404 'Label does not exist'; the state asked for holds, so no red check."""
+    s = snap()
+
+    def run_absent(argv):
+        return subprocess.CompletedProcess(argv, 1, "", "gh: Label does not exist (HTTP 404)")
+
+    lines = sg.apply(
+        9,
+        s,
+        [{"op": "unlabel", "label": "shepherd:merge"}, {"op": "labels", "add": [], "remove": ["shepherd:retrying"]}],
+        run=run_absent,
+    )
+    assert lines == [
+        "#9 unlabel shepherd:merge: skipped (label already absent)",
+        "#9 remove shepherd:retrying: skipped (label already absent)",
+    ]
+    assert sg.main_exit_code(lines) == 0 if hasattr(sg, "main_exit_code") else not any("FAILED" in x for x in lines)
+    other = sg.apply(
+        9,
+        s,
+        [{"op": "unlabel", "label": "shepherd:merge"}],
+        run=lambda argv: subprocess.CompletedProcess(argv, 1, "", "HTTP 502"),
+    )
+    assert other == ["#9 unlabel shepherd:merge: FAILED: HTTP 502"]  # any other failure is still reported

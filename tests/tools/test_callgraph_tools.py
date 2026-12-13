@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import call_graph_resolution as cgr
 import callgraph_check
 import callgraph_refs
+import clang_callgraph
 import callgraph_triage
 import explain_call
 
@@ -275,6 +276,67 @@ def test_triage_buckets_account_for_the_whole_recall_gap(scanned, tmp_path, monk
 
 
 @pytest.mark.parametrize(
+    ("name", "bare"),
+    [
+        ("Foo::bar", "bar"),
+        ("ns::Foo<T>::bar", "bar"),
+        ("Foo<A, B>::bar", "bar"),
+        ("bar", "bar"),
+        ("operator<", "operator<"),
+    ],
+)
+def test_bare_strips_the_reference_qualifier(name, bare):
+    assert callgraph_triage._bare(name) == bare
+
+
+def test_a_qualified_reference_callee_is_matched_by_its_bare_name(scanned, tmp_path, monkeypatch):
+    """libclang names an out-of-class def `Box::helper`; the engine's calls and rows say `helper`."""
+    repo, db = scanned
+    contract = {
+        "defs": [["main.ts", "Box::helper", 1], ["main.ts", "run", 7]],
+        "edges": [[["main.ts", "run", 7], ["main.ts", "Box::helper", 1], 8]],
+        "external": [],
+    }
+    monkeypatch.setattr(callgraph_refs, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setitem(callgraph_refs.REFERENCES, "typescript", _fake_ref(contract, tmp_path / "a.js", []))
+    (tmp_path / "a.js").write_text("x")
+    monkeypatch.setattr(callgraph_triage, "reference_graph", callgraph_refs.reference_graph)
+    monkeypatch.setattr(cgr, "_scan", lambda _repo: db)
+    result = callgraph_triage.triage_repo("typescript", "tiny", repo)
+    assert "not_extracted/other" not in result["recall"]
+    assert {b: len(v) for b, v in result["recall"].items()} == {"confident_unmapped_target": 1}
+
+
+@pytest.mark.parametrize(
+    ("callee", "line", "expected"),
+    [
+        ("operator int", "time.tm_year = static_cast<int>(y) - 1900;", True),
+        ("operator unsigned int", "auto m = static_cast<unsigned>(m);", True),
+        ("operator int", "int x = v.operator int();", False),  # spelled: an extractor can name it
+        ("helper", "helper(1);", False),
+    ],
+)
+def test_implicit_conversion_needs_a_conversion_operator_with_no_operator_text(callee, line, expected):
+    assert callgraph_triage._is_implicit_conversion(callee, line) is expected
+
+
+def test_a_conversion_operator_edge_with_no_call_text_is_its_own_bucket(scanned, tmp_path, monkeypatch):
+    repo, db = scanned
+    contract = {
+        "defs": [["main.ts", "operator int", 1], ["main.ts", "run", 7]],
+        "edges": [[["main.ts", "run", 7], ["main.ts", "operator int", 1], 8]],  # line 8 is `helper(1);`
+        "external": [],
+    }
+    monkeypatch.setattr(callgraph_refs, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setitem(callgraph_refs.REFERENCES, "typescript", _fake_ref(contract, tmp_path / "a.js", []))
+    (tmp_path / "a.js").write_text("x")
+    monkeypatch.setattr(callgraph_triage, "reference_graph", callgraph_refs.reference_graph)
+    monkeypatch.setattr(cgr, "_scan", lambda _repo: db)
+    result = callgraph_triage.triage_repo("typescript", "tiny", repo)
+    assert {b: len(v) for b, v in result["recall"].items()} == {"not_extracted/implicit_conversion": 1}
+
+
+@pytest.mark.parametrize(
     ("line", "name", "shape"),
     [
         ("requestedCases.push(...parseCaseValue(value));", "parseCaseValue", ("spread", "")),
@@ -288,6 +350,12 @@ def test_triage_buckets_account_for_the_whole_recall_gap(scanned, tmp_path, monk
         ("helper(1);", "helper", ("bare", "")),
         ("parse<T>(x)", "parse", ("bare", "")),
         ("reparse(x)", "parse", ("other", "")),  # a longer identifier is not a call of `parse`
+        ("$user->save($row);", "save", ("qualified", "$user")),  # PHP / C++ member access
+        ("$user?->save();", "save", ("qualified", "$user")),
+        ("$this->save();", "save", ("qualified", "$this")),
+        ("row?.save()", "save", ("qualified", "row")),
+        ("std::move(value)", "move", ("qualified", "std")),
+        ("it->next()->save()", "save", ("chained", "")),
     ],
 )
 def test_call_shape_is_keyed_on_the_callee(line, name, shape):
@@ -335,3 +403,130 @@ def test_check_gate_detail_quotes_the_run_and_the_baseline():
 def test_check_rejects_a_language_with_no_reference():
     with pytest.raises(SystemExit):
         callgraph_check.main(["--langs", "cobol"])
+
+
+@pytest.mark.parametrize("sep", ["\x85", "\x0c", "\x1c", "\x1d", "\x1e", " "])
+def test_split_lines_breaks_only_on_what_clang_counts(sep):
+    # str.splitlines breaks on these; a latin-1 decode of UTF-8 yields \x85 from a continuation byte (#9328)
+    assert clang_callgraph.split_lines(f"a{sep}b\nc\n") == [f"a{sep}b", "c"]
+
+
+def test_split_lines_handles_crlf_cr_and_a_missing_final_newline():
+    assert clang_callgraph.split_lines("a\r\nb\rc\nd") == ["a", "b", "c", "d"]
+    assert clang_callgraph.split_lines("") == []
+
+
+@pytest.mark.skipif(clang_callgraph.libclang_version() is None, reason="libclang is not installed")
+def test_a_gtest_name_is_read_from_its_own_line_after_non_ascii_text(tmp_path):
+    # "…" is e2 80 a6 and "Å" is c3 85: read as latin-1 the second holds \x85, which splitlines breaks on
+    (tmp_path / "t.cc").write_text(
+        "#define TEST(a, b) void a##_##b##_Test::TestBody()\n"
+        "struct s_n_Test { void TestBody(); };\n"
+        "// Å …\n"
+        "int helper() { return 1; }\n"
+        "TEST(s, n) { helper(); }\n",
+        encoding="utf-8",
+    )
+    out = clang_callgraph.build(tmp_path, "cpp")
+    assert "n" in {a[1] for a, _, _ in out["edges"]}
+
+
+@pytest.mark.parametrize(
+    ("spelling", "member_kind", "want"),
+    [
+        (
+            "format_string_checker<Char, NUM_ARGS, NUM_NAMED_ARGS, DYNAMIC_NAMES>",
+            True,
+            "format_string_checker",
+        ),  # ctor template
+        ("fstring<T...>", True, "fstring"),
+        ("buffer<T *, U>", True, "buffer"),
+        ("~S<C, N>", True, "~S"),
+        ("operator char *", True, "operator char*"),
+        ("operator const char *", True, "operator const char*"),
+        ("operator const char &", True, "operator const char&"),
+        ("operator bool", True, "operator bool"),
+        ("operator std::vector<int> *", True, "operator std::vector"),
+        ("operator<", True, "operator<"),  # a function template named by a symbol operator keeps its `<`
+        ("operator<<", True, "operator<<"),
+        ("operator()", True, "operator()"),
+        ("format<char>", False, "format<char>"),  # not a member kind: untouched
+    ],
+)
+def test_engine_member_name_strips_template_args_and_operator_spacing(spelling, member_kind, want):
+    assert clang_callgraph.engine_member_name(spelling, member_kind) == want
+
+
+@pytest.mark.skipif(clang_callgraph.libclang_version() is None, reason="libclang is not installed")
+def test_a_constructor_template_and_a_conversion_operator_are_named_as_the_engine_names_them(tmp_path):
+    (tmp_path / "t.cc").write_text(
+        "int helper() { return 1; }\n"
+        "template <typename C, int N> struct S {\n"
+        "  template <typename... T> S(T...) { helper(); }\n"
+        "  operator char*() const { helper(); return 0; }\n"
+        "};\n"
+        "int use() { S<char, 1> s(1); return 0; }\n",
+        encoding="utf-8",
+    )
+    out = clang_callgraph.build(tmp_path, "cpp")
+    callers = {a[1] for a, _, _ in out["edges"]}
+    assert "S" in callers and "operator char*" in callers
+    assert not any("<" in c or c.endswith(" *") for c in callers)
+
+
+@pytest.mark.parametrize(
+    ("lang", "callee", "line", "expected"),
+    [
+        ("cpp", "operator=", "file = buffered_file();", "not_extracted/operator_syntax"),
+        ("cpp", "operator()", 'FMT_COMPILE("{}")', "not_extracted/operator_syntax"),
+        ("cpp", "operator=", "f.operator=(g);", None),  # spelled: an extractor can name it
+        ("cpp", "assert_fail", 'FMT_ASSERT(n >= 0, "");', "not_extracted/macro_expanded"),
+        ("c", "restore_and_read", 'EXPECT_WRITE(stdout, f(), "x");', "not_extracted/macro_expanded"),
+        ("cpp", "basic_string_view", 'return copy("test", ctx.out());', "not_extracted/implicit_construction"),
+        ("cpp", "fstring", 'fmt::format(runtime("{}"), 1);', "not_extracted/implicit_construction"),
+        ("cpp", "gmtime_s", "return fallback(gmtime_s(&tm_, &time_));", None),  # named at the site: a real miss
+        ("cpp", "x", "", None),
+        ("typescript", "assert_fail", "FMT_ASSERT(n >= 0);", None),  # C-family only: other languages unchanged
+        ("rust", "operator=", "a = b;", None),
+    ],
+)
+def test_no_call_text_bucket_is_c_family_only_and_needs_the_name_absent(lang, callee, line, expected):
+    assert callgraph_triage._no_call_text_bucket(lang, callee, line) == expected
+
+
+@pytest.mark.parametrize(
+    ("callee", "line", "defined_on_line", "expected"),
+    [
+        # #9328: the `operator()` is the lambda the macro on this line expands to
+        ("operator()", 'fmt::format(FMT_COMPILE("{}"), 1);', True, "not_extracted/macro_expanded"),
+        ("operator()", "less(a, b);", True, "not_extracted/operator_syntax"),  # no macro on the line
+        ("operator()", 'FMT_COMPILE("{}")', False, "not_extracted/operator_syntax"),  # defined elsewhere
+        ("operator=", "CHECK(a = b);", True, "not_extracted/operator_syntax"),  # only a call operator is a lambda
+    ],
+)
+def test_a_call_operator_made_by_the_lines_macro_is_macro_expansion(callee, line, defined_on_line, expected):
+    assert callgraph_triage._no_call_text_bucket("cpp", callee, line, defined_on_line) == expected
+
+
+@pytest.mark.parametrize(
+    ("lang", "callee", "expected"),
+    [
+        ("cpp", "operator=", "not_extracted/operator_syntax"),
+        ("cpp", "Widget", "not_extracted/implicit_construction"),
+        ("typescript", "Widget", "not_extracted/other"),
+    ],
+)
+def test_triage_files_a_call_with_no_text_by_language(scanned, tmp_path, monkeypatch, lang, callee, expected):
+    repo, db = scanned
+    contract = {
+        "defs": [["main.ts", callee, 1], ["main.ts", "run", 7]],
+        "edges": [[["main.ts", "run", 7], ["main.ts", callee, 1], 8]],  # line 8 is `helper(1);`
+        "external": [],
+    }
+    monkeypatch.setattr(callgraph_refs, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setitem(callgraph_refs.REFERENCES, lang, _fake_ref(contract, tmp_path / "a.js", []))
+    (tmp_path / "a.js").write_text("x")
+    monkeypatch.setattr(callgraph_triage, "reference_graph", callgraph_refs.reference_graph)
+    monkeypatch.setattr(cgr, "_scan", lambda _repo: db)
+    result = callgraph_triage.triage_repo(lang, "tiny", repo)
+    assert {b: len(v) for b, v in result["recall"].items()} == {expected: 1}

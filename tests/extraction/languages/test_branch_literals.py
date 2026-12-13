@@ -42,7 +42,9 @@ def _branches(lang: str, code: str) -> int:
 
 @pytest.mark.parametrize("lang", BRACE_LANGS)
 def test_brace_family_branch_declares_outside_literals(lang):
-    assert LANGUAGE_DEFINITIONS[lang]["rules"]["_scope_filters"]["branch"] == "outside_literals"
+    declared = LANGUAGE_DEFINITIONS[lang]["rules"]["_scope_filters"]["branch"]
+    # javascript's variant also drops a class method named like a keyword (#9834): `outside_literals` plus that check
+    assert declared == ("outside_literals_js_class_member" if lang == "javascript" else "outside_literals")
 
 
 # lang -> (source with literals that hold branch tokens, the real decisions in it)

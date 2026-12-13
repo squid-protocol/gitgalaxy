@@ -26,6 +26,10 @@ _ID = r"[\w@#$§£]"
 _L = r"(?<![\w@#$§£%])"
 _R = r"(?![\w@#$§£])"
 
+# #10726: `++INCLUDE member` (CA Panvalet) and `-INC member` (CA Librarian) stand in for %INCLUDE. `-INC` is read in
+# column 1 only: outside the source margins, so it is never a subtraction.
+_LIBRARY_DIRECTIVE = r"^(?:[ \t]*\+\+INCLUDE|-INC)"
+
 # Condition names an ON statement can install a handler for (Language Reference,
 # "Conditions"), with their documented abbreviations. The file conditions and
 # CONDITION(name) always carry a parenthesised reference, which the rules require --
@@ -164,7 +168,7 @@ DEFINITION: dict[str, Any] = {
             r"(?:PROC(?:EDURE)?|ENTRY)[ \t\r\n]{0,20}\(([^()]{0,500})\)",
             re.I,
         ),
-        # structural_boundaries: #1142's ask (PROCEDURE / BEGIN / END) plus RETURN, the
+        # structural_boundaries (Structural Keywords): #1142's ask (PROCEDURE / BEGIN / END) plus RETURN, the
         # DECLARE statement and PACKAGE -- the vocabulary tally of PL/I's block structure.
         "structural_boundaries": re.compile(
             _L + r"(?:PROC(?:EDURE)?|BEGIN|END|RETURN|DCL|DECLARE|PACKAGE)" + _R,
@@ -198,7 +202,7 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # --- PHASE 2: SAFETY & EXECUTION RISK ---
-        # safety (#2869): an ON-unit installs a handler for a condition -- PL/I's
+        # safety (Defensive Checks: ON-unit handlers) (#2869): an ON-unit installs a handler for a condition -- PL/I's
         # try/catch -- except the null on-unit `ON cond;`, which swallows it
         # (safety_bypasses'). An enabling condition prefix `(SUBSCRIPTRANGE):` switches a
         # runtime check on for the statement. The CICS / SQL / DLI vocabulary is cobol's,
@@ -219,7 +223,7 @@ DEFINITION: dict[str, Any] = {
             r"|" + _L + r"(?:IF|SELECT)[ \t]*\(?[ \t]*(?:SQLCODE|SQLSTATE)" + _R,
             re.I,
         ),
-        # safety_bypasses: a disabling condition prefix `(NOSIZE):` switches a runtime
+        # safety_bypasses (Unsafe Constructs: disabled checks, null on-units, GO TO): a disabling condition prefix `(NOSIZE):` switches a runtime
         # check off; a null on-unit `ON CONVERSION;` swallows the condition; GO TO is an
         # unstructured jump (cobol's GO TO, same key). The CICS / SQL error-swallowing
         # forms are cobol's: IGNORE CONDITION, NOHANDLE, WHENEVER ... CONTINUE. The GO TO
@@ -388,8 +392,13 @@ DEFINITION: dict[str, Any] = {
         # ui_framework: the CICS terminal surface (BMS maps and 3270 control), cobol's
         # vocabulary verbatim (#2990).
         "ui_framework": re.compile(
-            r"\bEXEC\s+CICS\s+(?:SEND|CONVERSE|ROUTE|PURGE\s+MESSAGE|ISSUE\s+ERASEAUP)\b"
-            r"|\b(?:DFHMDF|DFHMDI|DFHMSD)\b",
+            _L
+            + r"EXEC\s+CICS\s+(?:SEND|CONVERSE|ROUTE|PURGE\s+MESSAGE|ISSUE\s+ERASEAUP)"
+            + _R
+            + r"|"
+            + _L
+            + r"(?:DFHMDF|DFHMDI|DFHMSD)"
+            + _R,
             re.I,
         ),
         # closures: PL/I has no anonymous procedure; every procedure carries a label.
@@ -442,8 +451,9 @@ DEFINITION: dict[str, Any] = {
         # `%INCLUDE name;`, `%INCLUDE ddname(member);`, `%INCLUDE 'file';` -- and the
         # precompiler's `EXEC SQL INCLUDE`. One statement is one hit.
         "import": re.compile(
-            r"%[ \t]*X?INCLUDE" + _R + r"|\bEXEC[ \t\r\n]+SQL[ \t\r\n]+INCLUDE\b",
-            re.I,
+            r"%[ \t]*X?INCLUDE" + _R + r"|\bEXEC[ \t\r\n]+SQL[ \t\r\n]+INCLUDE\b"
+            r"|" + _LIBRARY_DIRECTIVE + r"(?=[ \t]+" + _ID + r")",
+            re.I | re.M,
         ),
         # _dependency_capture: the included member. `ddname(member)` and `(member)` bind
         # the member, not the DD name; a quoted path binds the path; `SQLCA`/`SQLDA` from
@@ -455,8 +465,9 @@ DEFINITION: dict[str, Any] = {
             r"(?:" + _ID + r"{1,8}[ \t]*\([ \t]*(" + _ID + r"{1,64})[ \t]*\)"
             r"|\([ \t]*(" + _ID + r"{1,64})[ \t]*\)"
             r"|['\"]([^'\"\n]{1,200})['\"]"
-            r"|(" + _ID + r"{1,64}))",
-            re.I,
+            r"|(" + _ID + r"{1,64}))"
+            r"|" + _LIBRARY_DIRECTIVE + r"[ \t]+(" + _ID + r"{1,64})",
+            re.I | re.M,
         ),
         # ownership (#2882): an author/maintainer tag inside a /* */ or // comment -- the
         # C family's rule, since PL/I shares its comment syntax.

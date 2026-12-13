@@ -84,9 +84,12 @@ def test_a_no_jcl_estate_with_a_file_owning_main_program_gets_the_file_runtime()
     assert not {"JclSteps", "JclJobLauncher", "BatchJobController"} & set(out)  # no Spring Batch job classes
 
 
-def test_a_cics_only_or_file_free_estate_gets_no_batch_package():
-    assert _forge({"P": _skel(files=True, cics=True)}).sources() == {}
-    assert _forge({"P": _skel(files=False)}).sources() == {}
+def test_a_cics_only_or_file_free_estate_gets_the_program_runtime_and_no_file_runtime():
+    for skel in (_skel(files=True, cics=True), _skel(files=False)):  # #10483: DISPLAY, abend and clock only
+        out = _forge({"P": skel}).sources()
+        assert set(out) == {("base_pkg", "batch")}
+        assert set(out[("base_pkg", "batch")]) == {"Sysout", "CobolAbend", "MainframeClock"}
+    assert _forge({}).sources() == {}  # no program, nothing to port
 
 
 def test_an_estate_with_an_application_job_keeps_its_job_classes():

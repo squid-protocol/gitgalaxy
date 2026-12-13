@@ -130,7 +130,7 @@ def test_dependencies_capture_the_target():
         "  open Indented\n"
     )
     got = [m.group(1) or m.group(2) for m in RULES["_dependency_capture"].finditer(src)]
-    assert got == ["Core.Std", "Base", "Foo_bar", "lwt.unix", "Indented"]
+    assert got == ["Core.Std", "Base", "Foo_bar", "lwt.unix", "Local", "Indented"]
 
 
 def test_import_capture_blank_hides_comments():
@@ -200,3 +200,16 @@ def test_every_rule_survives_pathological_input():
     pairs = [(rule, p) for rule in [r for r in RULES.values() if hasattr(r, "finditer")] for p in payloads]
     assert_redos_immune_all(pairs)
     assert re.compile(ML["import_capture_blank"]).sub("", "(*" + "a" * 30000) is not None
+
+
+# --- #9200: a type variable's apostrophe is not a char-literal opener ------------------------------------------
+
+
+def test_type_variables_do_not_hide_a_definition_header():
+    src = "let map_pair (f : 'a -> 'b) (x : 'a) : 'b = f x\nlet id2 (x : 'a) : 'a =\n  x\n"
+    assert {f["name"] for f in _splice(src)["functions"]} == {"map_pair", "id2"}
+
+
+def test_char_literals_are_still_shielded():
+    src = "let is_open c = c = '('\nlet is_brace c = c = '{'\n"
+    assert {f["name"] for f in _splice(src)["functions"]} == {"is_open", "is_brace"}

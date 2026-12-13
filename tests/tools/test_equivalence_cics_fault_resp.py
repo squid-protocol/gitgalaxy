@@ -205,6 +205,17 @@ def test_the_driver_lets_only_a_resp_coded_plain_return_fail():
     assert "IF GG-RESP = 0" in tested
 
 
+def test_a_return_that_codes_no_resp_clears_gg_item_before_the_stub():
+    # #9247: GGCRETN reads GG-ITEM 2 as "the program codes RESP". A bare RETURN (PCIMMA's last statement) and a RETURN
+    # TRANSID without RESP set no item, so a stale 2 from an earlier statement let a RETURN plan meant for the LINKed
+    # PCIMML fire on the caller's own RETURN in COBOL only (Java never consults the plan there).
+    for body in ("", "TRANSID('OMEN') COMMAREA(CA) LENGTH(1)"):
+        out = ec.translate_command(("RETURN " + body).strip())
+        assert "MOVE 0 TO GG-ITEM" in out and "MOVE 2 TO GG-ITEM" not in out
+        assert out.index("MOVE 0 TO GG-ITEM") < next(i for i, ln in enumerate(out) if "GGCRETN" in ln)
+        assert out[-1] == "GOBACK"
+
+
 # #6271 (X71): SEND TEXT (IBM, the Conditions of -send-text): TSIOERR 35; INVREQ 16 (RESP2 200, the only RESP2 it lists); LENGERR 22
 # (no RESP2). Nameless (`-`), like RETURN.
 TEXT_ACCEPTED = [
@@ -212,6 +223,8 @@ TEXT_ACCEPTED = [
     ({"cmd": "SEND-TEXT", "resp": "INVREQ"}, "SEND-TEXT - 1 16 200"),
     ({"cmd": "SEND-TEXT", "resp": "INVREQ", "resp2": 200, "nth": 2}, "SEND-TEXT - 2 16 200"),
     ({"cmd": "SEND-TEXT", "resp": "LENGERR", "nth": "*"}, "SEND-TEXT - * 22 0"),
+    # #9630: a plain SEND's TERMERR (81, IBM states no RESP2): ECS001's closing SEND
+    ({"cmd": "SEND-TEXT", "resp": "TERMERR"}, "SEND-TEXT - 1 81 0"),
 ]
 
 
@@ -224,6 +237,7 @@ TEXT_REFUSED = [
     {"cmd": "SEND-TEXT", "resp": "TSIOERR", "resp2": 1},  # IBM states no RESP2
     {"cmd": "SEND-TEXT", "resp": "INVREQ", "resp2": 5},  # not IBM's 200
     {"cmd": "SEND-TEXT", "resp": "LENGERR", "resp2": 1},
+    {"cmd": "SEND-TEXT", "resp": "TERMERR", "resp2": 1},  # IBM states no RESP2
     *({"cmd": "SEND-TEXT", "resp": r} for r in ("IGREQCD", "IGREQID", "INVLDC", "INVPARTN", "RETPAGE", "WRBRK")),
     {"cmd": "SEND-CONTROL", "resp": "TSIOERR"},  # a sibling gap: not planned yet
 ]

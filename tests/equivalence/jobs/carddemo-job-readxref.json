@@ -1,0 +1,10 @@
+{
+  "kind": "job",
+  "job": "READXREF",
+  "steps": [
+    {
+      "case": "carddemo-readxref"
+    }
+  ],
+  "notes": "#10497: CardDemo job READXREF (app/jcl/READXREF.jcl), its one program step STEP05 (CBACT03C) run as the step case carddemo-readxref. Assumption: the JCL wiring is this file, not a read job (register F4)."
+}

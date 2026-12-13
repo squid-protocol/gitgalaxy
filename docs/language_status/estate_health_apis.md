@@ -61,8 +61,8 @@ clone does not ship, so it is out of scope by the missing-source rule). Each pro
 100). Scenarios with `sql_faults` now take those arms in HCIPDB01, HCITDB01, HCIVDB01 (both SELECTs) and HCIMDB01 (the
 loop FETCH), and HCMADB02's open arms were its frequency values, not SQL. Net branches in the det sweep: HCIPDB01 8/8,
 HCITDB01 8/8, HCIVDB01 14/14, HCMADB02 11/11, HCIMDB01 12/14. HCIMDB01's two open arms are the loop FETCH's `WHEN 0`
-(needs a second row, which overruns the one-entry `CA-MEDICATIONS` table: register X8; left open: a family-U entry needs an owner ruling, which the pinned member list in
-`test_zecs_ttl_path_6839.py` names one by one) and
+(needs a second row, which overruns the one-entry `CA-MEDICATIONS` table: register X8; stated undefined by IBM, family U,
+evidence policy section 7, #9996) and
 `IF ws-counter > 0` false at line 226 (stated as family C: the loop runs only after `LOAD-COMMAREA` made `ws-counter` at
 least 1; `branch_solver.py` still reports a witness because it does not follow the loop counter, so the entry rests on
 the program text).
@@ -72,13 +72,27 @@ seed columns, not #8225); HCV1PL01 gains `inquire-visit-select-fails` (HCIVDB01 
 branches. Open: HCMAPL01 `WHEN 70` at line 179 (9/10; no callee sets 70, but `branch_solver.py` reports a witness, so no infeasible
 entry) and HCV1PL01 `52:true` (needs an incoming COMMAREA: the java-facade refuses one for a program with no DFHCOMMAREA).
 
+*Threshold add (#9631).* HCATDB01's `130:true` (`EIBCALEN` under 18, return '98') is stated infeasible (family G): every
+such COMMAREA makes line 108 read `CA-PATIENT-ID` past `EIBCALEN` first, which the oracle refuses (register X23). It is
+not claimed that z/OS stops there.
+
 ## Not here
 
-* **HCP1BU01** (patient update): out of scope, `LGCMAREA` absent from the clone.
-* **REST wrapper success paths** (HCPRESTW, HCTRESTW, HCMRESTW): the three cases stop before any LINK or PUT of
-  `DFHWS-DATA` / `DFHRESPONSE`. A PUT of a DFH container other than `DFHREQUEST` / `DFH-BODY` / `DFH-DATA` is refused by
-  name (register X42), and the LINK targets HCP1BU01 and its siblings are not in the estate. Finishing them needs code or
-  an owner ruling (question o261); this page does not decide it.
+* **HCP1BU01** (patient update): out of scope as a program, `LGCMAREA` absent from the clone (the borrow below serves
+  HCPRESTW's case only).
+* **REST wrapper PUT paths** (HCPRESTW, HCTRESTW): GET and POST succeed against the seeded tables and both programs run
+  every paragraph (three arms each are stated infeasible, family R: the `IF` after the closing `RETURN` and after
+  `ASSIGN CHANNEL`). HCPRESTW's case now runs the PUT update too and takes all 21 net branch outcomes: HCP1BU01 builds
+  with `LGCMAREA` borrowed from cics-genapp for that case only (owner ruling 2026-12-12, evidence policy section 11,
+  register X81). That program accepts only request id `01UCUS` and HCPRESTW sends `01UPAT`, so the update returns a code
+  HCPRESTW ignores and changes no row; its own LINKs (`LGUCDB01`, `LGSTSQ`, neither in the estate) are not reached.
+  **HCPRESTW stays below L4** even so: the callee-holes rule (evidence policy section 4) counts those two absent programs,
+  reached or not, and the owner gave no waiver (2026-12-12).
+  HCTRESTW LINKs HCT1BU01, which the estate does not hold: 19 of 21 net branches, L3 (#9631). HCMRESTW now
+  has every net branch outcome taken, but the net bar leaves out two paragraphs and 8 branch outcomes stated undefined by
+  IBM (family U: its POST and PUT paths read the medication list at subscript 0, and its GET path needs the `HCIMDB01`
+  store below) and 3 stated unreachable (family R). Those are not proven runs. It LINKs HCM1BA01 and HCM1BU01, which the
+  estate does not hold.
 * L3 and L4 work (paragraph and branch coverage) for these programs is a later slice of #8121. HCT1PL01 gained PF3,
   PF12, CLEAR and MAPFAIL scenarios and now runs every paragraph; its one open branch (`EIBCALEN > 0`) is a harness
   limit (a `layout_only` COMMAREA cannot state an incoming COMMAREA), not an infeasible outcome. HCM1PL01's medication

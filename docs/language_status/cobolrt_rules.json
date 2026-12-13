@@ -48,7 +48,20 @@
    "title": "IBM IMS Messages and Codes, Volume 4: IMS Component Codes (DL/I status codes)"
   },
   "mvs-da": {
-   "title": "IBM z/OS MVS Data Areas (PSA, TCB, TIOT)"
+   "title": "IBM z/OS 3.1 MVS Data Areas (PSA: Volume 3 GA32-0937-60; TCB, TIOT: Volume 4 GA32-0938-60)"
+  },
+  "mq-refdev": {
+   "title": "IBM MQ 9.4 Developing Applications Reference (MQI calls and structures: MQOPEN, MQCLOSE, MQGET, MQPUT, MQMD, MQGMO, MQPMO, queue attributes)"
+  },
+  "mq-dev": {
+   "title": "IBM MQ 9.4 Developing Applications (syncpoints in CICS applications)"
+  },
+  "cics-ap": {
+   "title": "IBM CICS Transaction Server for z/OS 6.x Application Programming (designing applications for CICS)"
+  },
+  "idcams": {
+   "title": "IBM z/OS DFSMS Access Method Services Commands",
+   "number": "SC23-6846-60"
   }
  },
  "options": {
@@ -104,16 +117,26 @@
    "title": "statements and data movement",
    "files": [
     "Cobol.java",
+    "DetProgram.java",
     "MoveSpec.java",
     "CompareSpec.java",
     "ArithSpec.java",
     "StringSpec.java",
     "JsonGenerate.java",
-    "JsonParse.java"
+    "JsonParse.java",
+    "CobolDataException.java"
    ],
    "done": true,
    "about": "MOVE, arithmetic stores and intermediates, comparisons, class tests, DISPLAY, STRING / UNSTRING / INSPECT, the LINK COMMAREA.",
    "plumbing": [
+    "paragraphCount",
+    "run",
+    "perform",
+    "resetPerform",
+    "enterPerform",
+    "exitPerform",
+    "cmpSlices",
+    "decimalComma",
     "group",
     "array",
     "table",
@@ -181,6 +204,14 @@
     "ch",
     "by",
     "space",
+    "pow10",
+    "table",
+    "readDecimal",
+    "truncBinary",
+    "zosComp5",
+    "truncOpt",
+    "arithExtend",
+    "numprocPfd",
     "start",
     "signAt",
     "sepAt",
@@ -226,6 +257,7 @@
    "done": true,
    "about": "Numeric-edited PICTUREs.",
    "plumbing": [
+    "parsePic",
     "expandPic",
     "expand",
     "categoryName",
@@ -248,6 +280,7 @@
    "done": true,
    "about": "The intrinsic functions the translator calls.",
    "plumbing": [
+    "setIntdateLilian",
     "categoryName",
     "functionCategory",
     "ruleId"
@@ -258,6 +291,7 @@
    "prefix": "CICS",
    "title": "EXEC CICS data movement",
    "files": [
+    "cics/CommareaBinding.java",
     "cics/DetCics.java",
     "cics/DetJustify.java"
    ],
@@ -274,7 +308,21 @@
     "keyLength",
     "withLengths",
     "hexKey",
-    "cut"
+    "cut",
+    "loadCommarea",
+    "restoreCommarea",
+    "eibCalen",
+    "paragraph",
+    "resolveCondition",
+    "abended",
+    "copyBytes",
+    "noStore",
+    "of",
+    "layouts",
+    "bind",
+    "calen",
+    "run",
+    "toCaller"
    ]
   },
   {
@@ -293,6 +341,8 @@
    "prefix": "LE",
    "title": "Language Environment callable services",
    "files": [
+    "le/Ceecond.java",
+    "le/Ceencod.java",
     "le/Ceedate.java",
     "le/Ceedatm.java",
     "le/Ceedays.java",
@@ -353,13 +403,14 @@
   {
    "id": "MQ",
    "prefix": "MQ",
-   "title": "IBM MQ (MQI from CICS)",
+   "title": "IBM MQ (MQI from CICS and batch)",
    "files": [
     "mq/QueueManager.java",
+    "mq/BatchMq.java",
     "cics/DetMq.java"
    ],
    "done": true,
-   "about": "The queue manager a CICS task's MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE reach, and the glue that joins it to the task (#4892).",
+   "about": "The queue manager CICS (DetMq) and batch (BatchMq) MQCONN / MQDISC / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE / MQCMIT / MQBACK calls reach (#4892, #5259).",
    "plumbing": [
     "be32",
     "put32",
@@ -374,7 +425,8 @@
     "done",
     "r",
     "event",
-    "planned"
+    "planned",
+    "clear"
    ]
   },
   {
@@ -386,12 +438,20 @@
     "Storage.java",
     "Lossless.java",
     "Figurative.java",
-    "Hole.java"
+    "Hole.java",
+    "RuleTelemetry.java",
+    "CobolProfile.java",
+    "CobolRuntime.java"
    ],
    "done": true,
    "about": "The item and storage model the other families work on.",
    "plumbing": [
     "decimalComma",
+    "zonedata",
+    "recordCharset",
+    "withZonedata",
+    "decodeByte",
+    "encodeChar",
     "group",
     "alphanumeric",
     "alphabetic",
@@ -413,7 +473,48 @@
     "putRaw",
     "alias",
     "unalias",
-    "aliased"
+    "aliased",
+    "isEnabled",
+    "swapEnabled",
+    "reset",
+    "hit",
+    "snapshot",
+    "toJson",
+    "ran",
+    "callSite",
+    "swapSites",
+    "siteSnapshot",
+    "sitesToJson",
+    "defaults",
+    "zosDefaults",
+    "current",
+    "swap",
+    "runWith",
+    "trunc",
+    "numproc",
+    "arith",
+    "zosComp5",
+    "intdateLilian",
+    "decimalComma",
+    "codepage",
+    "truncBinary",
+    "truncOpt",
+    "numprocPfd",
+    "arithExtend",
+    "withTrunc",
+    "withNumproc",
+    "withArith",
+    "withZosComp5",
+    "withIntdateLilian",
+    "withDecimalComma",
+    "withCodepage",
+    "fingerprint",
+    "equals",
+    "hashCode",
+    "toString",
+    "isCompatible",
+    "requireCompatible",
+    "parseSemver"
    ]
   },
   {
@@ -477,6 +578,46 @@
     "pointerValue",
     "setPointer"
    ]
+  },
+  {
+   "id": "IDC",
+   "prefix": "IDC",
+   "title": "IDCAMS step (job harness)",
+   "files": [
+    "job/Idcams.java"
+   ],
+   "done": true,
+   "about": "The IDCAMS step (REPRO, DELETE, DEFINE CLUSTER/AIX/PATH, BLDINDEX, SET MAXCC, IF) as a second implementation of det/idcams_model.py, checked against the model by tests/cobol_mainframe/test_idcams_java_8881.py (SC23-6846-60). Not wired into the job harness yet (#8880 item 3), so no rules are catalogued (#8881).",
+   "plumbing": [
+    "copy",
+    "key",
+    "up",
+    "upAll",
+    "toks",
+    "num",
+    "head",
+    "slice",
+    "hex",
+    "cmpKey",
+    "end",
+    "entry",
+    "pair",
+    "hexRecords",
+    "hexRecordsOut",
+    "main",
+    "describe"
+   ]
+  },
+  {
+   "id": "DSNT",
+   "prefix": "DSNT",
+   "title": "DSNTIAUL unload step (job harness)",
+   "files": [
+    "job/Dsntiaul.java"
+   ],
+   "done": true,
+   "about": "IBM's DSNTIAUL with PARMS('SQL') (each SELECT of SYSIN unloaded to SYSREC00, SYSREC01, ...) as a second implementation of det/dsntiaul.py, checked against the model by tests/cobol_mainframe/test_dsntiaul_java_10497.py. Not wired into the job harness or the batch forge yet (#10497).",
+   "plumbing": []
   }
  ],
  "rules": [
@@ -515,6 +656,7 @@
     "doc": "cobol-lr",
     "section": "USAGE clause: COMPUTATIONAL-5"
    },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference SC27-8713-03, USAGE clause, COMPUTATIONAL-5 or COMP-5 (native binary), and the binary table below it). IBM: \"Binary data is big-endian: the operational sign is contained in the leftmost bit.\" and COMP-5 items \"are represented in storage as binary data\" of 2, 4 or 8 bytes, \"truncation occurs at the binary field size rather than at the COBOL picture size limit\". MATCHED: the z/OS big-endian order the rule applies when switched on, and the 2 / 4 / 8 byte widths. DIFFERS (declared in C7): the oracle's default is little-endian, so COMP-5 bytes seen through a group MOVE or a redefinition differ from z/OS until the switch is on; the rule's per-run set-and-restore of the order is a harness device the manual does not mention. Declared in C7",
    "options": [],
    "register": [
     "C7"
@@ -582,6 +724,7 @@
     "doc": "cobol-lr",
     "section": "SIZE ERROR phrases"
    },
+   "ibm_note": "IBM (Enterprise COBOL for z/OS 6.4 Language Reference SC27-8713-03, SIZE ERROR phrases): a size error occurs \"When division by zero occurs.\" MATCHED: the size error is raised for a zero divisor. DIFFERS: IBM states no result for the receivers; the manual lists only the size-error condition, so the NaN intermediate, NaN in / NaN out through + - * and unary minus, and 'a store of NaN leaves the receiver unchanged' are libcob's behaviour (the oracle), not IBM's text. IBM's rule for any size error without the phrase is \"truncation rules apply and the value of the affected resultant identifier is computed\", which cannot be applied to a zero divisor. Declared in C14.",
    "options": [],
    "register": [
     "C14"
@@ -601,6 +744,7 @@
     "doc": "cobol-pg",
     "section": "Intermediate results and arithmetic precision"
    },
+   "ibm_note": "IBM (Enterprise COBOL for z/OS 6.4 Programming Guide SC27-8714-03, Appendix A, Fixed-point data and intermediate results, Addition, subtraction, multiplication, and division): for '/' \"Integer places i2 + d1; Decimal places (d2 - d1) or dmax, whichever is greater\", carried in compatibility mode as 'i integer and d decimal places' when i + d is 30 or less, else capped at 30 digits (31 under ARITH(EXTEND)). DIFFERS: the runtime forms the quotient as cob_decimal_div does (scale a.scale - b.scale, the dividend shifted 38 digits more, truncated), not IBM's place table or its 30 / 31-digit cap; where the two disagree the result of a division reaching the cap is not IBM's. Declared in C2 (its 'To settle' line: the IBM side needs z/OS measurements).",
    "options": [
     "ARITH"
    ],
@@ -622,6 +766,7 @@
     "doc": "cobol-lr",
     "section": "JSON GENERATE statement"
    },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference SC27-8713-03, JSON GENERATE statement, Operation of JSON GENERATE, Format conversion of elementary data, Trimming of generated JSON data; Programming Guide SC27-8714-03, Appendix D, Table 109). MATCHED parts: names \"exact mixed-case spelling of data-names\"; trailing spaces trimmed and \"If a character value consists solely of spaces, one space remains\"; fixed-point numbers \"converted as if they were moved to a numeric-edited item\" with \"leading zeroes ... up to but not including the digit immediately before the actual or implied decimal point are eliminated. Trailing zeroes after a decimal point are retained\" (0000 -> 0, -012.340 -> -12.340); COMP-1 as \"an external floating-point data item with PICTURE -9.9(8)E+99\"; \"A table item that has zero element occurrences is included in the JSON text as an empty array\"; SUPPRESS group and ZERO / SPACE / LOW-VALUE / HIGH-VALUE selection and \"{\\\"identifier-2\\\":{}}\"; \" is escaped as \\\" and \\ as \\\\, with \\b \\t \\n \\f \\r and \\uhhhh for the rest of NX'0000'-NX'001F'; \"If the receiving area ... is not large enough ... an exception condition exists\" and Table 109 code 1. DIFFERS (not declared in the register, so the rule stays ASSUMED): Table 109 code 1 says \"The COUNT IN data item, if specified, contains the count of character positions that were actually generated\" and the ON EXCEPTION text says the same, while tryGenerate leaves COUNT IN unchanged (X76 says IBM leaves it undefined: it does not). Still ASSUMED because IBM leaves it open: a negative zero, COMP-1 zero (the trimming of 0.00000000E+00 is not stated), the hex-digit case of \\uhhhh, and the bytes past the text on an exception (\"the content of the receiver ... is undefined\"). Declared in X76",
    "options": [],
    "register": [
     "X76"
@@ -641,6 +786,7 @@
     "doc": "cobol-lr",
     "section": "JSON PARSE statement"
    },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference SC27-8713-03, JSON PARSE statement, Operation of JSON PARSE, Table 46; Programming Guide SC27-8714-03, Appendix D, Tables 110 and 111). MATCHED parts: \"The JSON text must be valid. Otherwise the statement terminates with an exception condition\" (100, 101, 102); superfluous pairs \"are tolerated\" (JSON-STATUS 2); \"If there are no matching items, the statement terminates with an exception condition, and identifier-2 is unmodified\" (106); a NAME phrase literal \"must match the JSON name exactly in a case sensitive match\"; \"identifier-2 might be partially modified\"; 104 for an incompatible value; 128 and 256 are nonexception, \"modified anyway\". DIFFERS (not declared in the register, so the rule stays ASSUMED; each needs its own code PR): (a) IBM: \"the name-matching between JSON names and COBOL data names is case insensitive\" (a-z equals A-Z), the example matches {\"g\": {\"H\": {\"A\": ...}}} to G / h / a; the runtime matches data names case-sensitively (JsonParse.Group.fill uses String.equals) and the rule title says case-sensitive. (b) IBM's own examples wrap the text in the receiving group's name ({\"GRP\":{...}} INTO GRP) and \"the level (qualification) must match\" (an omitted level is an exception, 106); the runtime reads the text as the members of the group with no wrapper. (c) Table 46: a JSON string \"must consist only of decimal digits\" to a numeric item is YES and an integer number to an alphanumeric item is YES; both raise 104 in the runtime. Runtime refusals where IBM states a result (Holes, not guesses): null (\"skip assignment\", JSON-STATUS 32), an array longer or shorter than its table (8 / 16), a repeated name (4 or 103), true / false (105 / 107), an exponent, more decimals than the item, a negative for an unsigned item. Still ASSUMED because IBM leaves it open: the stored form of a SIZE ERROR number or an over-long string, whether a failing parse leaves earlier items stored, and whether JSON-STATUS is reset per statement. Declared in X77",
    "options": [],
    "register": [
     "X77"
@@ -659,6 +805,7 @@
     "doc": "cobol-lr",
     "section": "DIVIDE statement (REMAINDER phrase)"
    },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference SC27-8713-03, DIVIDE statement): \"The result of subtracting the product of the quotient and the divisor from the dividend is stored in identifier-4\"; \"the quotient used to calculate the remainder is in an intermediate field. The value of the intermediate field is truncated rather than rounded\"; on a size error in the quotient \"the contents of the quotient field (identifier-3) and the remainder field (identifier-4) are unchanged\". The remainder formula, truncation and the unchanged receivers match; IBM does not say how many decimal places that intermediate field has, so truncation to the first GIVING receiver's scale (and not its high-order digits) stays the assumption. Declared in C14",
    "options": [],
    "register": [
     "C14"
@@ -673,8 +820,11 @@
    "methods": [
     "divideIntr"
    ],
-   "ibm": null,
-   "ibm_note": "z/OS leaves a zero divisor's result undefined; the oracle's value is modelled",
+   "ibm": {
+    "doc": "cobol-lr",
+    "section": "SIZE ERROR phrases"
+   },
+   "ibm_note": "IBM (Enterprise COBOL for z/OS 6.4 Language Reference SC27-8713-03, SIZE ERROR phrases): \"A size error condition can occur in different ways ... When division by zero occurs.\" The same section gives no value for the quotient (register C14 re-read the section: no abend and no value are stated), and a division inside a function argument is an arithmetic expression like any other (Arithmetic expressions). So the size error raised by divideIntr matches IBM; DIFFERS only in the value: the oracle's cob_intr_binop gives 0 where IBM states none, and, unlike a final result, the size error is raised for an intermediate that IBM says applies to \"final results only\" (C14). Declared in C14.",
    "options": [],
    "register": [
     "C14"
@@ -714,8 +864,11 @@
     "trim"
    ],
    "site": "reset",
-   "ibm": null,
-   "ibm_note": "IBM documents literal operands as constants; the in-place scale change is the oracle's (cob_decimal_* on dc_N)",
+   "ibm": {
+    "doc": "cobol-lr",
+    "section": "Numeric literals"
+   },
+   "ibm_note": "IBM (Enterprise COBOL for z/OS 6.4 Language Reference SC27-8713-03, Numeric literals): \"The value of a numeric literal is the algebraic quantity expressed by the characters in the literal. The size of a numeric literal is equal to the number of digits specified by the user.\" IBM states a literal's value and size and no mutable scale: a literal never changes between uses. The runtime keeps the literal's value (raising its scale adds trailing zeros, the same algebraic quantity) and so matches IBM on value; DIFFERS only because libcob mutates the constant's representation in place (c.v.setScale), which can change a later result's scale and truncation where IBM has nothing to say. The manual does not address the mechanism. Declared in C2.",
    "options": [
     "ARITHMETIC-OSVS"
    ],
@@ -737,6 +890,7 @@
     "doc": "cobol-lr",
     "section": "SIZE ERROR phrases (Table 32: exponentiation size errors)"
    },
+   "ibm_note": "IBM (Enterprise COBOL for z/OS 6.4 Language Reference SC27-8713-03, SIZE ERROR phrases, Table 32; Enterprise COBOL for z/OS 6.4 Programming Guide SC27-8714-03, Appendix A, Exponentiation): Table 32: zero raised to zero power - the imperative runs / \"The value returned is 1, and a message is issued\"; zero raised to a negative number - the imperative runs / \"The program is terminated abnormally\"; a negative number raised to a fractional power - the imperative runs / the absolute value of the base is used. Programming Guide: \"If op2 is equal to 0, the result is 1. Division-by-0 and exponentiation SIZE ERROR conditions apply\"; \"When op2 is expressed with decimals, floating-point instructions are used\"; a negative op2 divides 1 by the preliminary result. MATCHED: 0 ** 0 is 1 with the size error raised (with the phrase), a whole exponent computed exactly, a decimal exponent through floating point. DIFFERS: 0 ** -n without the phrase stores 0 here but ends the program on IBM; a negative base to a fractional power without the phrase leaves the receiver here but uses the absolute base on IBM; a non-finite result is NaN here, which IBM does not name. Declared in C14.",
    "options": [],
    "register": [
     "C14"
@@ -819,8 +973,11 @@
     "nonDigitSign",
     "refuseUndefinedSign"
    ],
-   "ibm": null,
-   "ibm_note": "IBM documents no result for such data",
+   "ibm": {
+    "doc": "cobol-pg",
+    "section": "Data items with invalid contents; INVDATA / ZONEDATA"
+   },
+   "ibm_note": "IBM (Enterprise COBOL for z/OS 6.4 Programming Guide SC27-8714-03, Defining numeric data: \"When you give an item a value that is incompatible with its data description, references to that item in the PROCEDURE DIVISION are undefined and your results are unpredictable\"; compiler options INVDATA and ZONEDATA). For INVDATA: the option governs \"MOVE statements, comparisons, and computations for USAGE DISPLAY or PACKED-DECIMAL data items that could contain invalid digits, an invalid sign code, or invalid zone bits\"; \"CLEANSIGN does not apply to USAGE DISPLAY items defined with SIGN IS SEPARATE\"; \"the sign code must be a valid sign code according to the NUMPROC option setting\". No text gives the value of a MOVE of a sign byte that is no digit, overpunch, sign or space, so the port refuses by name: REFUSED, IBM leaves it undefined (register C11).",
    "options": [],
    "register": [
     "C11"
@@ -975,8 +1132,9 @@
    ],
    "ibm": {
     "doc": "cobol-lr",
-    "section": "MOVE statement: elementary moves"
+    "section": "MOVE statement: Elementary move rules, numeric receiver"
    },
+   "ibm_note": "IBM (Enterprise COBOL for z/OS 6.4 Language Reference, SC27-8713-03, MOVE statement, \"Elementary move rules\", receiver \"Numeric or numeric-edited\"): \"When the category of the sending item is alphanumeric, alphanumeric-edited, national, or national-edited, the data is moved as if the sending item were described as an unsigned integer.\" Usage note 2: \"If the receiving item is numeric and the sending field is an alphanumeric literal, a national literal, or an ALL literal, all characters of the literal must be numeric characters.\" IBM so defines only digit characters, aligned as an unsigned integer. It states no result for a sign, a decimal point, a space, a comma or a letter in an alphanumeric data item: the runtime's reading of those (a sign and one point read, spaces and the separator skipped, a stray character making the receiver zero, a packed or binary receiver reading the whole text) is libcob's, chosen because IBM leaves it open, so the rule stays ASSUMED. The digits-only case is IBM's. Checked against the 6.4 Language Reference text copy",
    "options": [
     "DECIMAL-POINT-COMMA"
    ],
@@ -1204,6 +1362,7 @@
     "doc": "cobol-lr",
     "section": "Comparison of alphanumeric operands"
    },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference SC27-8713-03, Relation condition, Alphanumeric comparisons, Comparison of two alphanumeric operands). IBM: \"For the EBCDIC character set, the EBCDIC collating sequence is used. For the ASCII character set, the ASCII collating sequence is used.\" and \"When the PROGRAM COLLATING SEQUENCE clause is specified in the object-computer paragraph, the collating sequence used is the one associated in the special-names paragraph with the specified alphabet-name.\" Equal size: \"Characters in corresponding positions of the two operands are compared, beginning with the leftmost character\", the greater operand holds the higher character. Unequal size: \"the comparison is made as though the shorter operand were extended to the right with enough spaces to make the operands equal in size.\" MATCHED: leftmost-first byte comparison, the space padding of the shorter operand, and the PROGRAM COLLATING SEQUENCE alphabet when one is given. DIFFERS (declared in D1): with no clause the oracle's data is ASCII and compares in ASCII order, where z/OS data is EBCDIC and compares in EBCDIC order (letters before digits, lower case before upper). Declared in D1",
    "options": [
     "PROGRAM-COLLATING-SEQUENCE"
    ],
@@ -1323,6 +1482,25 @@
     "C5"
    ],
    "status": "MATCHED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-CBL-DATA-EXCEPTION",
+   "family": "CBL",
+   "title": "Java-like profile (#10822): a typed number decoded from bytes that hold no number of it is null, and a use of it is a data exception (S0C7); arithmetic's looser sign reading, not the class test, decides validity",
+   "methods": [
+    "decoded",
+    "valid"
+   ],
+   "site": "decoded",
+   "ibm": {
+    "doc": "zarch-pop",
+    "section": "Program-interruption conditions: data exception"
+   },
+   "ibm_note": "IBM raises the data exception when a decimal instruction meets an invalid digit or sign; the Java-like profile decodes a record's typed numbers where its bytes are written and raises only when the invalid value is used (owner ruling 2026-12-11), so the exact point of the abend is the runtime's choice and the rule stays ASSUMED. Not yet called by generated code: the boundary decode is not wired (#10822).",
+   "options": [],
+   "register": [],
+   "status": "ASSUMED",
    "calibration": "uncalibrated"
   },
   {
@@ -1449,6 +1627,7 @@
     "doc": "cics-apr",
     "section": "LINK"
    },
+   "ibm_note": "IBM (CICS TS 6 Application Programming, \"Passing data to other programs by using COMMAREA\" and the data-transfer guidance for LINK). IBM: \"When one program links to another, the COMMAREA can be any data area to which the linking program has access. It is often in the working storage or LINKAGE SECTION of that program.\" and \"ensure that you specify a LENGTH value that matches the length of the data being passed in the COMMAREA ... Discrepancies might result in storage violations or system failures.\" MATCHED: the COMMAREA is the caller's own storage, passed from its first byte, and the callee reads and writes it in place. Still ASSUMED by IBM: nothing in the manual says what lies past the caller's record when a LENGTH runs beyond it (\"unpredictable\" for LENGTH 0, \"storage violations\" for a mismatch). The rule's LOW-VALUES there is a stand-in for storage z/OS leaves undefined, which is why the register records it as a difference. Declared in X10",
    "options": [],
    "register": [
     "X10"
@@ -1662,8 +1841,11 @@
    "family": "NUM",
    "title": "libcob's GET_SIGN / PUT_SIGN on a signed zoned item: the sign byte read as a digit and a sign, and written back as an overpunch after a MOVE from it or an arithmetic read",
    "methods": [
-    "unpunch",
+    "unpunchChar",
+    "unpunchNeg",
     "get",
+    "read",
+    "isDirty",
     "putSign"
    ],
    "site": "get@1",
@@ -1929,8 +2111,11 @@
     "fbits",
     "cmp2"
    ],
-   "ibm": null,
-   "ibm_note": "IBM documents no IEEE converter for COMP-1 / COMP-2; the model's choice (det/hfp.py from_ieee / to_ieee)",
+   "ibm": {
+    "doc": "cobol-lr",
+    "section": "Communicating with Java: data conversions (COMP-1 / COMP-2 against float / double)"
+   },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference SC27-8713-03, the Java interoperability note on data conversions, local manual text): \"For conversions between COBOL COMP-1/COMP-2 items and Java float/double items, a loss of precision may occur due to the difference in the underlying representation. That is, COMP-1/COMP-2 are stored in IBM hex float format, and float/double are stored in IEEE binary float format: Conversions between IBM hexadecimal floating point format and IEEE floating point format are done via Language Environment special purpose C/C++ interface __fp_htob(), using rounding mode _FP_HB_BRN (biased round to nearest). Conversions between IEEE floating point format and IBM hexadecimal floating point format are done via Language Environment special purpose C/C++ interface __fp_btoh(), using rounding mode _FP_HB_BRN (biased round to nearest).\" That is the only IBM text on an IEEE-HFP conversion and it covers Java interop, not a COBOL statement: IBM documents no IEEE converter for a COMP-1 / COMP-2 item, so the model (det/hfp.py from_ieee / to_ieee) is the runtime's choice and the rule stays ASSUMED. Biased round to nearest is ties away from zero: from_ieee agrees; to_ieee rounds ties to even and so differs from the Java-interop rounding (not declared as DIFFERS in the register, so the status is not changed). Declared in C6 (#8700)",
    "options": [],
    "features": [
     "data_types: COMP-1",
@@ -1953,8 +2138,11 @@
     "exact",
     "cmpScaled"
    ],
-   "ibm": null,
-   "ibm_note": "IBM does not document the generated conversion; truncation is the model's choice",
+   "ibm": {
+    "doc": "cobol-pg",
+    "section": "Conversions and precision"
+   },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Programming Guide SC27-8714-03, \"Conversions and precision\", p. 52, local manual text): \"When the compiler converts from fixed-point to internal floating-point format, fixed-point numbers in base 10 are converted to the numbering system used internally.\" Also \"If a fixed-point data item that has 15 or fewer digits is moved to a USAGE COMP-2 data item and then returned to the fixed-point data item, the original value is recovered\" (six or fewer digits for COMP-1). IBM does not say whether the conversion truncates or rounds the last hex digit, only that these round trips recover the value; truncation to 14 hex digits (consistent with the round trips) is the runtime's choice and stays ASSUMED. No DIFFERS is claimed. Declared in C6 (#8700)",
    "options": [],
    "features": [
     "data_types: COMP-1",
@@ -1973,8 +2161,11 @@
    "methods": [
     "power"
    ],
-   "ibm": null,
-   "ibm_note": "IBM documents no result for a floating-point exponentiation; the capture kit's reference power() is the model until captured z/OS output agrees",
+   "ibm": {
+    "doc": "cobol-pg",
+    "section": "Exponentiations evaluated in floating-point arithmetic"
+   },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Programming Guide SC27-8714-03, Appendix A, \"Exponentiations evaluated in floating-point arithmetic\", p. 800, local manual text): \"In compatibility mode, floating-point exponentiations are always evaluated using long floating-point arithmetic. In extended mode, floating-point exponentiations are always evaluated using extended-precision floating-point arithmetic. The value of a negative number raised to a fractional power is undefined in COBOL.... When an exponentiation is evaluated in floating point and there is a possibility that the result is undefined, the exponent is evaluated at run time to determine if it has an integral value. If not, a diagnostic message is issued.\" MATCHED: long arithmetic in compatibility mode (the runtime's result is long HFP). IBM gives no algorithm or result digits for a power, so exact-for-integer-exponent and exp(b ln a) at 60 digits then truncated is the runtime's choice and stays ASSUMED until captured z/OS output agrees (the capture kit's reference power()). Declared in C6 (#8700)",
    "options": [],
    "features": [
     "data_types: COMP-1",
@@ -2017,7 +2208,7 @@
    ],
    "ibm": {
     "doc": "cobol-pg",
-    "section": "Converting to numbers"
+    "section": "Converting to numbers (NUMVAL, NUMVAL-C, NUMVAL-F)"
    },
    "options": [
     "ARITH"
@@ -2030,7 +2221,8 @@
     "C6"
    ],
    "status": "ASSUMED",
-   "calibration": "uncalibrated"
+   "calibration": "uncalibrated",
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Programming Guide, SC27-8714-03, \"Converting to numbers\"): \"NUMVAL, NUMVAL-C and NUMVAL-F return long (64-bit) floating-point values in compatibility mode, and return extended-precision (128-bit) floating-point values in extended mode\"; \"At most 15 decimal digits can be converted accurately to long-precision floating point ... Otherwise, the result may lose precision in an unexpected manner.\" Language Reference (SC27-8713-03), NUMVAL: \"If the ARITH(COMPAT) compiler option is in effect, the total number of digits must not exceed 18.\" The long result under ARITH(COMPAT), and the 18-digit and 15-digit refusals (where IBM describes no result), MATCH; ARITH(EXTEND) is refused by name. IBM does not say how the decimal digits become the long value (truncated or rounded), which the runtime truncates (register C6, ASSUMED list): stays ASSUMED. Checked against the text copies"
   },
   {
    "id": "RT-HFP-FLOAT-STATEMENT-STORE",
@@ -2040,8 +2232,8 @@
     "fixedStore"
    ],
    "ibm": {
-    "doc": "cobol-pg",
-    "section": "Conversions and precision"
+    "doc": "cobol-lr",
+    "section": "ROUNDED phrase"
    },
    "options": [],
    "features": [
@@ -2051,7 +2243,7 @@
    "register": [
     "C6"
    ],
-   "status": "ASSUMED",
+   "status": "MATCHED",
    "calibration": "uncalibrated"
   },
   {
@@ -2235,12 +2427,13 @@
     "doc": "cobol-lr",
     "section": "Intrinsic functions: TRIM"
    },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference, TRIM): \"returns a character string that contains the characters in the argument with leading spaces, trailing spaces, or both, removed\"; \"If argument-1 contains all spaces or argument-1 is of length zero, the returned value is of length zero\"; examples FUNCTION TRIM(\" \") returns \"\". Only the space character is removed, so low-values stay, as the rule says",
    "options": [],
    "features": [
     "intrinsic_functions: TRIM"
    ],
    "register": [],
-   "status": "ASSUMED",
+   "status": "MATCHED",
    "calibration": "uncalibrated"
   },
   {
@@ -2255,6 +2448,7 @@
     "doc": "cobol-lr",
     "section": "Intrinsic functions: MOD, REM"
    },
+   "ibm_note": "IBM (Enterprise COBOL for z/OS 6.4 Language Reference SC27-8713-03, MOD and REM): MOD \"is defined as: argument-1 - (argument-2 * FUNCTION INTEGER (argument-1 / argument-2))\" with -11 MOD 5 = 4, 11 MOD -5 = -4; REM \"is defined as the expression: argument-1 - (argument-2 * FUNCTION INTEGER-PART (argument-1 / argument-2))\". MATCHED: both formulas (INTEGER is the greatest integer not above the quotient, i.e. FLOOR). DIFFERS: for argument-2 IBM says \"Must not be zero\" and gives no result; the runtime returns 0 with no size error, as the oracle does (libcob). Declared in C14.",
    "options": [],
    "features": [
     "intrinsic_functions: MOD"
@@ -2324,6 +2518,7 @@
     "doc": "cobol-lr",
     "section": "Intrinsic functions: TEST-NUMVAL, TEST-NUMVAL-C"
    },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference, TEST-NUMVAL): 0 when argument-1 conforms to NUMVAL; else \"the position of the first character in error\"; otherwise \"FUNCTION LENGTH (argument-1) + 1\" (zero-length, all spaces, or valid but incomplete such as ' +.'); '0 1' returns 3. The runtime matches all of these. IBM adds that under ARITH(COMPAT) the position of the 19th digit is returned when no earlier error exists (the 32nd under ARITH(EXTEND)); Funcs.testNumval has no digit-count check and returns 0. A DIFFERS not yet declared in the register: left ASSUMED until the runtime change and its entry land",
    "options": [],
    "features": [
     "intrinsic_functions: TEST-NUMVAL",
@@ -2342,8 +2537,9 @@
    ],
    "ibm": {
     "doc": "cobol-lr",
-    "section": "Intrinsic functions: CURRENT-DATE"
+    "section": "CURRENT-DATE (character positions 1-21)"
    },
+   "ibm_note": "IBM (Enterprise COBOL for z/OS 6.4 Language Reference, SC27-8713-03, \"CURRENT-DATE\"): \"The CURRENT-DATE function returns a 21-character alphanumeric value that represents the calendar date, time of day, and time differential from Greenwich mean time provided by the system on which the function is evaluated.\" Positions 1-16 are year, month, day, hours, minutes, seconds and hundredths of a second; position 17: \"The character '+' is returned if the local time indicated is the same as or ahead of Greenwich mean time\"; positions 18-21 are the hours and minutes of that difference. The runtime's 21 characters (yyyyMMddHHmmss, hundredths, then a fixed +0000) have IBM's layout, and +0000 is IBM's text only when the clock reads Greenwich mean time. The clock's value is the run's, which IBM cannot define; but the runtime writes +0000 whatever zone its clock is in, where IBM reports the actual differential. Stays ASSUMED, the offset a recorded gap, not hidden. Checked against the 6.4 Language Reference text copy",
    "options": [],
    "features": [
     "intrinsic_functions: CURRENT-DATE"
@@ -2368,6 +2564,7 @@
     "doc": "cobol-lr",
     "section": "Intrinsic functions: RANDOM"
    },
+   "ibm_note": "IBM (Enterprise COBOL for z/OS 6.4 Language Reference SC27-8713-03, RANDOM): argument-1 \"must be zero or a positive integer. However, only values in the range from zero up to and including 2,147,483,645 yield a distinct sequence\"; \"If the first reference to this function in the run unit does not specify argument-1, the seed value used will be zero\"; \"If a subsequent reference specifies argument-1, a new sequence of pseudorandom numbers is started\"; \"The returned value is exclusively between zero and one\"; \"For a given seed value, the sequence of pseudorandom numbers is always the same\". MATCHED: the interface (seed, restart, first-reference seed 0, same sequence per seed). DIFFERS: IBM does not publish the generator, so the numbers are glibc random_r's (the oracle's), not z/OS's; the oracle can also return exactly 0 or 1 where IBM says exclusively between. Declared in C12.",
    "options": [],
    "features": [
     "intrinsic_functions: RANDOM"
@@ -2428,8 +2625,11 @@
    "methods": [
     "sysin"
    ],
-   "ibm": null,
-   "ibm_note": "IBM leaves the target undefined when the input stream is exhausted; the port refuses by name instead of blanking it",
+   "ibm": {
+    "doc": "cobol-lr",
+    "section": "ACCEPT statement: Format 1, system input device"
+   },
+   "ibm_note": "IBM (Enterprise COBOL for z/OS 6.4 Language Reference SC27-8713-03, ACCEPT statement, Data transfer, \"System input device\"). DIFFERS from the earlier note, which said IBM leaves the target undefined when the input is exhausted: IBM defines it. \"If EOF is encountered before any data has been moved to the receiving area, padding will not take place and the contents of the receiving area are unchanged.\" The port refuses by name instead (a stricter choice than IBM, so REFUSED stays). A second DIFFERS: IBM reads \"until the receiving area is filled or EOF is encountered\", each record \"concatenated with the previous input record\", the final record truncated, and \"If EOF is encountered after data has been moved and before the receiving area has been filled, the receiving area is padded with spaces\"; the port moves one line per ACCEPT as an alphanumeric MOVE (a short line is space-padded, a long one truncated), so a receiving area longer than one record, or two ACCEPTs against one record, read differently from IBM. MATCHED: a fixed-length record is used whole (\"No editing is performed to remove trailing or leading blanks\"), the length of a transfer is the record length \"with a maximum of 32,760 bytes\", and \"There is no editing or error checking of the incoming data\". Neither DIFFERS is declared in the register (no entry names ACCEPT FROM SYSIN), so this note records them and the rule is not re-statused.",
    "options": [],
    "register": [],
    "status": "REFUSED",
@@ -2497,7 +2697,7 @@
    "register": [
     "X22"
    ],
-   "status": "ASSUMED",
+   "status": "MATCHED",
    "calibration": "uncalibrated"
   },
   {
@@ -2528,6 +2728,7 @@
     "doc": "cics-apr",
     "section": "WRITEQ TS: FROM, LENGTH"
    },
+   "ibm_note": "IBM (CICS TS 6 API Reference, WRITEQ TS, FROM and LENGTH, local manual text). FROM and LENGTH are quoted in X6: LENGTH is the length of the data to be written, and the data is taken from FROM. IBM is silent on a LENGTH past the FROM item, so which bytes follow FROM (the adjoining storage) is the runtime's choice and stays ASSUMED. No DIFFERS is claimed. Declared in X6",
    "options": [],
    "features": [
     "cics_commands: WRITEQ TS",
@@ -2553,6 +2754,7 @@
     "doc": "cics-apr",
     "section": "DOCUMENT CREATE, DOCUMENT RETRIEVE"
    },
+   "ibm_note": "IBM (CICS TS 6 API Reference, DOCUMENT CREATE / DOCUMENT RETRIEVE, local manual text). MATCHED: a negative LENGTH is LENGERR with RESP2 1. The remaining behaviour (the stored form of the text, the template symbol list) is not stated to the depth the rule models, so the rule stays ASSUMED. No DIFFERS is claimed. Declared in X33",
    "options": [],
    "features": [
     "cics_commands: DOCUMENT CREATE",
@@ -2612,6 +2814,7 @@
     "doc": "cics-apr",
     "section": "XCTL"
    },
+   "ibm_note": "IBM (CICS TS 6 API Reference, XCTL, COMMAREA and LENGTH, local manual text). MATCHED: the target's EIBCALEN is LENGTH and a LENGTH past the COMMAREA is LENGERR RESP2 11. How the area is passed as a DTO is not stated by IBM, so that representation stays ASSUMED. No DIFFERS is claimed. Declared in X23, X10",
    "options": [],
    "features": [
     "cics_commands: XCTL",
@@ -2636,6 +2839,7 @@
     "doc": "cics-apr",
     "section": "PUT CONTAINER (CHANNEL), GET CONTAINER (CHANNEL)"
    },
+   "ibm_note": "IBM (CICS TS 6 API Reference, PUT CONTAINER (CHANNEL), GET CONTAINER (CHANNEL), local manual text). MATCHED: a GET CONTAINER INTO shorter than the container is truncated with LENGERR; PUT CONTAINER \"RESP2 1: A negative number was specified on the FLENGTH option\". DIFFERS (not declared in the register, so the rule stays ASSUMED): IBM treats a negative GET CONTAINER FLENGTH as zero, while DetCics.containerLimit refuses it. Declared in X17",
    "options": [],
    "features": [
     "cics_commands: GET",
@@ -2692,6 +2896,7 @@
     "doc": "cics-apr",
     "section": "RETRIEVE"
    },
+   "ibm_note": "IBM (CICS TS 6 API Reference, RETRIEVE, INTO and LENGTH, local manual text). The area sizes and LENGTH are quoted in X18. Padding a shorter START data value with spaces in INTO is the runtime's reading; IBM does not state what INTO holds past the data. Stays ASSUMED. No DIFFERS is claimed. Declared in X18",
    "options": [],
    "features": [
     "cics_commands: RETRIEVE",
@@ -2714,6 +2919,7 @@
     "doc": "cics-apr",
     "section": "READ: INTO, LENGTH"
    },
+   "ibm_note": "IBM (CICS TS 6 API Reference, READ, INTO and LENGTH, local manual text). MATCHED: a record longer than the area is truncated, LENGERR RESP 22 RESP2 11 is raised, and LENGTH is set to the record's length. IBM calls the remainder of INTO after a shorter record unpredictable, so the runtime's choice stays ASSUMED. Possible DIFFERS, not settled: LENGERR for a fixed-length file read into a longer area; IBM's text was not read to a conclusion, so the rule stays ASSUMED. Declared in X14",
    "options": [],
    "features": [
     "cics_commands: READ",
@@ -2738,6 +2944,7 @@
     "doc": "cics-apr",
     "section": "READQ TD: INTO, LENGTH"
    },
+   "ibm_note": "IBM (CICS TS 6 API Reference, READQ TD, INTO and LENGTH, local manual text). MATCHED: a record longer than the area is truncated to LENGTH and LENGTH is set to the record's length (LENGERR). Still ASSUMED because IBM leaves it open: the bytes of INTO past a shorter record (the runtime leaves them unchanged), and a negative or zero LENGTH. No DIFFERS is claimed. Declared in X6, X57",
    "options": [],
    "register": [
     "X6",
@@ -2759,6 +2966,7 @@
     "doc": "cics-apr",
     "section": "BIF DEEDIT"
    },
+   "ibm_note": "IBM keeps the rightmost byte unaltered only when its zone is X'A'-X'F' AND its numeric portion is X'0'-X'9'; the runtime tests the zone alone, so a trailing '[' or ']' (X'BA' / X'BB' in CCSID 037) is kept where IBM removes it. Same on the stub (GGCDEED); declared in X26",
    "options": [],
    "features": [
     "cics_commands: BIF DEEDIT"
@@ -2766,7 +2974,7 @@
    "register": [
     "X26"
    ],
-   "status": "ASSUMED",
+   "status": "DIFFERS",
    "calibration": "uncalibrated"
   },
   {
@@ -2781,12 +2989,17 @@
     "usesLfForNl",
     "character"
    ],
-   "ibm": null,
-   "ibm_note": "the region's code page is a deployment fact IBM leaves to the installation",
+   "ibm": {
+    "doc": "cics-apr",
+    "section": "ASSIGN: LOCALCCSID"
+   },
+   "ibm_note": "IBM (CICS TS for z/OS 6, API Reference, ASSIGN, LOCALCCSID): \"This option returns the fullword binary Coded Character Set Identifier (CCSID) used for the CICS region. It is the value specified on the LOCALCCSID system initialization parameter.\" Application Programming, Chapter 5 (containers): \"If the application programmer does not specify a code page for data conversion, CICS uses the default code page for the whole of the local CICS region, which is specified on the LOCALCCSID system initialization parameter\"; \"the message data is taken to be in the region's EBCDIC code page\". MATCHED in part: the region has one code page, set by the installation, and EBCDIC is its default. Still ASSUMED because IBM states no rule for temporary storage items (the WRITEQ TS pages say nothing of a code page: TS data is the program's own bytes) or for a byte with no character in both pages: the runtime moving the program's bytes unconverted into the region's page, with an unmapped byte stopping the run by name, is our choice. Declared in C18",
    "options": [
     "REGION-CODE-PAGE"
    ],
-   "register": [],
+   "register": [
+    "C18"
+   ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"
   },
@@ -2801,6 +3014,7 @@
     "doc": "cics-apr",
     "section": "ASSIGN"
    },
+   "ibm_note": "IBM (CICS TS 6 API Reference, ASSIGN, local manual text). MATCHED: the option values ASSIGN returns. DIFFERS (not declared in the register, so the rule stays ASSUMED): after an INVREQ IBM says the other options are still populated, while cics_conditions.assign and the stub write nothing to the data areas. Declared in X19",
    "options": [],
    "features": [
     "cics_commands: ASSIGN",
@@ -2815,15 +3029,17 @@
   {
    "id": "RT-CICS-BMS-SUBFIELDS",
    "family": "CICS",
-   "title": "A symbolic map field's subfields: attribute, colour and highlight bytes (X'00' and a space not set), length -1 the cursor; RECEIVE MAP's input text padded and its length without trailing blanks",
+   "title": "A symbolic map field's subfields: attribute, colour and highlight bytes (recorded as they are: X'00' and the space X'40' are values), length -1 the cursor; RECEIVE MAP's input text padded and its length without trailing blanks",
    "methods": [
     "subfields",
+    "subfieldByte",
     "typed"
    ],
    "ibm": {
     "doc": "cics-apr",
     "section": "SEND MAP, RECEIVE MAP"
    },
+   "ibm_note": "IBM (Developing CICS Applications, SEND MAP) treats an attribute byte as not present only when it is X'00' or a leftover of an input operation (X'80', X'02', X'82'), and an extended attribute byte only when null; the runtime records every byte as it is (#7955: X'00' and a space are values the harness compares), so a space attribute (X'40') is recorded where IBM sends it, and a leftover X'80' / X'02' / X'82' is set where IBM ignores it. RECEIVE's <f>L is the characters the terminal sent (blanks keyed included), the runtime's the text without trailing blanks. Declared in X2",
    "options": [],
    "features": [
     "cics_commands: RECEIVE",
@@ -2832,7 +3048,7 @@
    "register": [
     "X2"
    ],
-   "status": "ASSUMED",
+   "status": "DIFFERS",
    "calibration": "uncalibrated"
   },
   {
@@ -2846,6 +3062,7 @@
     "doc": "cics-apr",
     "section": "RECEIVE MAP, DFHMDF JUSTIFY"
    },
+   "ibm_note": "IBM's DFHMDF JUSTIFY table assumes the missing half: LEFT gives BLANK, RIGHT gives ZERO, BLANK gives LEFT, ZERO gives RIGHT. The runtime fills with ZERO only when ZERO is coded and places RIGHT only when RIGHT is coded, so JUSTIFY=(RIGHT) fills with blanks (IBM: zeros) and JUSTIFY=(,ZERO) is left-justified (IBM: right). Declared in X54",
    "options": [],
    "features": [
     "cics_commands: RECEIVE",
@@ -2854,7 +3071,7 @@
    "register": [
     "X54"
    ],
-   "status": "ASSUMED",
+   "status": "DIFFERS",
    "calibration": "uncalibrated"
   },
   {
@@ -2868,6 +3085,7 @@
     "doc": "cobol-lr",
     "section": "Intrinsic functions: CURRENT-DATE"
    },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference SC27-8713-03, CURRENT-DATE). MATCHED: the 21-character layout, the hundredths in positions 15-16, and \"The character '+' is returned if the local time indicated is the same as or ahead of Greenwich mean time\" with a zero differential (+0000). Still ASSUMED: which clock a CICS task reads; IBM says \"the system on which the function is evaluated\" and gives no CICS region zone, so the task's clock at UTC is the choice. No DIFFERS is claimed. Declared in X4",
    "options": [],
    "register": [
     "X4"
@@ -2949,6 +3167,7 @@
     "doc": "cics-apr",
     "section": "RECEIVE"
    },
+   "ibm_note": "IBM (CICS TS 6 API Reference, RECEIVE, LENGTH, MAXLENGTH, NOTRUNCATE and SET, local manual text). MATCHED: the LENGTH, MAXLENGTH and NOTRUNCATE behaviour and the length returned with SET. The rule's remaining choices are not stated by IBM and stay ASSUMED. No DIFFERS is claimed. Declared in X15",
    "options": [],
    "features": [
     "cics_commands: RECEIVE",
@@ -2987,6 +3206,7 @@
     "doc": "cics-apr",
     "section": "GETMAIN"
    },
+   "ibm_note": "IBM (CICS TS 6 API Reference, GETMAIN, local manual text). MATCHED: \"Sets the pointer reference to the address of the acquired main storage\"; \"A LENGERR condition that results from a zero or negative value that is specified for FLENGTH or LENGTH sets ptr-ref to zero\"; \"There is no default initialization\"; INITIMG: \"CICS sets every byte\". Still ASSUMED: the pointer as an 8-byte handle of a block of task storage (IBM defines an address; z/OS storage is not modelled), and the SET ADDRESS OF methods, which no CICS page covers. The FREEMAIN INVREQ and WEB RECEIVE SET text were not read here. No DIFFERS is claimed. Declared in X47",
    "options": [],
    "features": [
     "cics_commands: GETMAIN",
@@ -3021,6 +3241,7 @@
     "doc": "cics-apr",
     "section": "ADDRESS"
    },
+   "ibm_note": "IBM (CICS TS 6 API Reference, ADDRESS, local manual text). MATCHED: \"If the COMMAREA does not exist, the pointer reference is set to the null value, X'FF000000'\"; the same for CWA, TCTUA and TWA. The runtime matches for CWA, TWA and TCTUA. For COMMAREA it refuses a task with no COMMAREA, a named refusal and not an IBM difference, so it stays ASSUMED. Declared in X59",
    "options": [],
    "register": [
     "X59"
@@ -3040,6 +3261,7 @@
     "doc": "cics-apr",
     "section": "READ"
    },
+   "ibm_note": "IBM (CICS TS 6 API Reference, READ, READNEXT / READPREV, READQ TS, RETRIEVE, RECEIVE, GET CONTAINER (CHANNEL), local manual text). MATCHED: each lifetime the rule names (READ \"until the next READ command for the same file or until completion of a corresponding REWRITE, DELETE, or UNLOCK command, or a SYNCPOINT in the case of READ UPDATE SET\"; READNEXT \"no longer valid after an ENDBR or SYNCPOINT\"; READQ TS \"until the next READQ TS command or the end of task\"; RECEIVE \"until the next receive command or the end of task\"; GET CONTAINER until the next GET with SET, DELETE, MOVE, end of channel scope or DELETE CHANNEL). Still ASSUMED: the new block of task storage per command (IBM says CICS supplies a buffer and does not say what it holds afterwards), and RETRIEVE, where IBM states no end for the pointer. No DIFFERS is claimed. Declared in X58",
    "options": [],
    "features": [
     "cics_commands: GET",
@@ -3068,8 +3290,11 @@
     "bllFromData",
     "bllReload"
    ],
-   "ibm": null,
-   "ibm_note": "CICS/MVS 2.1.2 Application Programmer's Reference SC33-0512-1, 'BLL and chained storage areas' (p. 22): not an online IBM doc; the token is assumed (a real address does not fit a fullword in the instrument)",
+   "ibm": {
+    "doc": "cics-ap",
+    "section": "Designing applications for CICS TS: Address CICS areas correctly"
+   },
+   "ibm_note": "IBM (CICS TS 6 Application Programming, Chapter 5 \"Designing applications for CICS TS\", \"Address CICS areas correctly\", local manual text): \"Ensure that: Each COBOL program with a LINKAGE SECTION structure that exceeds 4KB has the required definition and the setting of more than one contiguous BLL cell. Every BLL pointer points to an area that is a 01-level item.\" That confirms BLL cells (one per 4 KB of a LINKAGE 01) still exist in IBM's text and each addresses a 01-level item; it says nothing of an address moved between a cell and a fullword of data. The 1.x-era chapter the register cites (CICS/MVS 2.1.2 Application Programmer's Reference SC33-0512-1, \"BLL and chained storage areas\", p. 22) is not an online manual and is not on disk. The token numbering (0 NULL, the n-th address n * 65536) is the oracle's choice, as a real address does not fit a fullword in the instrument, so the rule stays ASSUMED. Declared in X56 (#8700)",
    "options": [],
    "register": [
     "X56"
@@ -3085,8 +3310,11 @@
     "withFaults",
     "injected"
    ],
-   "ibm": null,
-   "ibm_note": "the faults are the harness's; the SQLCA a fault leaves is assumed",
+   "ibm": {
+    "doc": "db2-sql",
+    "section": "Appendix F. SQL communication area (SQLCA), Description of SQLCA fields (Table 262)"
+   },
+   "ibm_note": "IBM (Db2 13 for z/OS SQL Reference, Appendix F, Description of SQLCA fields, Table 262; the faults themselves are the harness's, not IBM's). MATCHED parts of the SQLCA a fault leaves: SQLCODE \"Contains the SQL return code\" (0 successful, positive a warning, negative an error condition); SQLERRML \"Length indicator for SQLERRMC, in the range 0 through 70\"; SQLERRMC holds \"one or more tokens, separated by X'FF'\", which the port fills with the declared token cut to 70 bytes; SQLERRD(3) holds the reason code for SQLCODEs -911 and -913 (the port's optional seventh field). ASSUMED: IBM does not say what a statement leaves in SQLERRP, SQLWARN or SQLERRD(1,2,4-6) for an arbitrary failure the harness plans, nor that a planned fault makes the statement leave all its host variables and cursor state untouched; those are the port's choices. Declared in M2.",
    "options": [],
    "features": [
     "sql_forms: STATIC"
@@ -3115,8 +3343,9 @@
    "site": "reset",
    "ibm": {
     "doc": "db2-sql",
-    "section": "SQL communication area (SQLCA)"
+    "section": "Appendix F. SQL communication area (SQLCA), Description of SQLCA fields (Table 262)"
    },
+   "ibm_note": "IBM (Db2 13 for z/OS SQL Reference, Appendix F, \"Description of SQLCA fields\", Table 262): \"An SQLCA is a structure or collection of variables that is updated after each SQL statement executes.\" SQLCAID: \"containing the text 'SQLCA'\"; SQLCABC: \"Contains the length of the SQLCA: 136\"; SQLCODE: 0 \"Successful execution (though there might have been warning messages)\", positive \"Successful execution, but with a warning condition or other information\", negative \"Error condition\"; SQLERRMC: \"one or more tokens, separated by X'FF'\"; SQLERRP: \"In all cases, the first three characters are 'DSN' for Db2 for z/OS\"; SQLERRD(3): the number of rows that qualified for a DELETE, INSERT, UPDATE or MERGE, \"The value is 0 if the SQL statement fails\"; SQLWARN0: \"a W if at least one other indicator contains a W or Z\". The runtime's reset (SQLCAID 'SQLCA', 136, SQLCODE 0, SQLSTATE 00000, no warning) and the sign of SQLCODE follow that text. Not IBM's: SQLERRP is left blank by a statement that succeeds and is the Db2 for LUW driver's after an error, where IBM says it starts 'DSN' in all cases (register Q1 declares the oracle's engine is not z/OS), and the SQLERRMC, SQLERRD and SQLSTATE values after an error are the oracle engine's, which IBM defines for z/OS only: stays ASSUMED. Checked against the Db2 13 SQL Reference text copy",
    "options": [],
    "features": [
     "sql_forms: STATIC"
@@ -3428,6 +3657,53 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-LE-CONDITION-TOKEN",
+   "family": "LE",
+   "title": "CEENCOD: a case-1 condition token (severity, message number, case / severity / control, facility id in EBCDIC, ISI); case 2, a severity above 4, mismatched severities, a control other than 0 / 1 and a facility id that is not three letters or digits refused by name",
+   "methods": [
+    "le/Ceencod.java:call",
+    "le/Ceencod.java:binary",
+    "le/Ceencod.java:refuse"
+   ],
+   "site": "le/Ceencod.java:call",
+   "ibm": {
+    "doc": "le-pr",
+    "section": "CEENCOD--Construct a condition token"
+   },
+   "options": [],
+   "register": [
+    "L8"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-LE-CONDITION-HANDLING",
+   "family": "LE",
+   "title": "CEEHDLR / CEEHDLU / CEESGL: handlers queued per stack frame and driven last-registered first, result codes 10 / 20 / 21, CEE080 / CEE081 / CEE07S / CEE069 feedback; promote, fix-up, nested conditions, T_I_U and an omitted fc on a failing service refused by name",
+   "methods": [
+    "le/Ceecond.java:hdlr",
+    "le/Ceecond.java:hdlu",
+    "le/Ceecond.java:sgl",
+    "le/Ceecond.java:handle",
+    "le/Ceecond.java:refusal",
+    "le/Ceecond.java:putToken",
+    "le/Ceecond.java:feedback",
+    "le/Ceecond.java:live"
+   ],
+   "site": "le/Ceecond.java:hdlr",
+   "ibm": {
+    "doc": "le-pr",
+    "section": "CEEHDLR--Register user-written condition handler; CEEHDLU--Unregister user-written condition handler; CEESGL--Signal a condition"
+   },
+   "options": [],
+   "register": [
+    "L8"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-LE-LILIAN",
    "family": "LE",
    "title": "Lilian day 1 is 15 October 1582 (Gregorian leap years); Lilian second 86400 is 00:00:00 on that day; a seconds item travels by value in its own usage (COMP-2: HFP on z/OS)",
@@ -3484,8 +3760,9 @@
    "site": "le/LeTime.java:putVstring",
    "ibm": {
     "doc": "le-pr",
-    "section": "Data type definitions: VSTRING"
+    "section": "Data type definitions: VSTRING (COBOL: STRING-OUT PIC X(80)); CEEDATE / CEEDATM output_char_date"
    },
+   "ibm_note": "IBM (z/OS 3.1 Language Environment Programming Reference, SA38-0683-60, \"Data type definitions\" table for COBOL, VSTRING): \"A halfword length-prefixed character string (for input); fixed-length 80-character string (for output)\", declared \"01 STRING-IN. 02 LEN PIC S9(4) USAGE IS BINARY. 02 TXT PIC X(N).\" for input and \"01 STRING-OUT PIC X(80).\" for output. CEEDATE: output_char_date is \"A fixed-length 80-character string (VSTRING)\" and, \"If input_Lilian_date is not valid, output_char_date is set to all blanks.\" Input VSTRINGs (the picture) are halfword-prefixed, as the runtime reads them. For an OUTPUT, IBM documents a plain 80-byte text with no length prefix and blanks on error; the runtime writes a halfword length then the text, leaves the rest of the item untouched and, on error, writes a zero length (register L6 assumption 2, which says IBM states no COBOL layout: this text does). That is a difference, not an open point; it is kept ASSUMED here and filed as a bug in #8700 (both sides of the harness share the prefixed model, so no case sees it). Checked against the LE Programming Reference text copy",
    "options": [],
    "register": [
     "L6"
@@ -3505,14 +3782,15 @@
    "site": "le/LeTime.java:gmt",
    "ibm": {
     "doc": "le-pr",
-    "section": "CEEGMT: get current Greenwich Mean Time"
+    "section": "CEEGMT: get current Greenwich Mean Time (CEEUTC alias)"
    },
+   "ibm_note": "IBM (z/OS 3.1 Language Environment Programming Reference, SA38-0683-60, \"CEEGMT\"): \"CEEGMT returns the current Greenwich Mean Time (GMT) as both a Lilian date and as the number of seconds since 00:00:00 14 October 1582.\" \"In order for the results of this service to be meaningful, your system's TOD (time-of-day) clock must be set to Greenwich Mean Time and be based on the standard epoch.\" output_GMT_Lilian: a 32-bit binary integer, \"the number of days since 14 October 1582 (16 May 1988 is day number 148138)\"; output_GMT_seconds: a 64-bit double floating-point number, \"the number of seconds since 00:00:00 on 14 October 1582, not counting leap seconds\" (\"00:00:01 on 15 October 1582 is second number 86,401\"); fc CEE000 on success; \"Language Environment treats Coordinated Universal Time (UTC) and Greenwich Mean Time (GMT) as the same. You can use the CEEUTC service, which is an alias of the CEEGMT service\". The runtime does what this says: its clock is GMT, the day count and the seconds (with the clock's hundredths) are IBM's, a fullword and a COMP-2, success feedback zero, CEEUTC the same method. IBM's one failure, CEE2E6 (GMT not available, outputs 0), cannot arise from a pinned clock and is not modelled (an unpinned clock is refused by name, L6). The clock's value is the run's, which IBM cannot define. Checked against the LE Programming Reference text copy",
    "options": [],
    "register": [
     "L6",
     "X4"
    ],
-   "status": "ASSUMED",
+   "status": "MATCHED",
    "calibration": "uncalibrated"
   },
   {
@@ -3526,6 +3804,7 @@
     "doc": "le-pr",
     "section": "CEEGMTO: get offset from Greenwich Mean Time to local time"
    },
+   "ibm_note": "IBM (z/OS 3.1 Language Environment Programming Reference, SA38-0683-60, \"CEEGMTO\"): \"CEEGMTO returns values to the calling routine representing the difference between the local system time and Greenwich Mean Time (GMT).\" offset_hours: \"the offset from GMT to local time, in hours. For example, for Pacific Standard Time, offset_hours equals -8\"; offset_minutes \"0 to 59\"; offset_seconds: \"-28,800 (-8 * 60 * 60)\" for Pacific standard time; \"If local time offset is not available, offset_hours equals 0 and CEEGMTO terminates with a non-CEE000\" code (CEE2E7, message 2503). IBM defines the output as the real difference of the system's local time from GMT. The runtime answers 0, 0, 0.0 and success whatever zone the system is in, because its clock is read as GMT (register L6 assumption 1): that equals IBM only when the local zone is GMT, and no zone is modelled. Stays ASSUMED, the zone gap recorded, as for CURRENT-DATE's +0000. Checked against the LE Programming Reference text copy",
    "options": [],
    "register": [
     "L6"
@@ -3545,8 +3824,9 @@
    ],
    "ibm": {
     "doc": "db2-app",
-    "section": "DSNTIAC: the CICS interface to DSNTIAR"
+    "section": "Displaying SQLCA fields by calling DSNTIAR; DSNTIAC (assembler and COBOL syntax)"
    },
+   "ibm_note": "IBM (Db2 13 for z/OS Application Programming and SQL Guide, \"Displaying SQLCA fields by calling DSNTIAR\" and \"DSNTIAC\"): \"If your CICS application requires CICS storage handling, you must use the subroutine DSNTIAC instead of DSNTIAR\", called \"CALL 'DSNTIAC' USING eib commarea sqlca msg lrecl\"; \"Both DSNTIAC and DSNTIAR format the SQLCA in the same way.\" The message area is a halfword total length (\"the minimum length of the output area is 240-bytes\") then lines of lrecl, lrecl \"in the range 72-240 bytes\"; \"DSNTIAR places up to 10 lines in the message area. If the text of a message is longer than the record length you specify on DSNTIAR, the output message splits into several records, on word boundaries if possible. The split records are indented. All records begin with a blank character for carriage control. If you have more lines than the message output area can contain, DSNTIAR issues a return code of 4. A completely blank record marks the end of the message output area.\" Return codes: 0 successful; 4 more data than fit; 8 \"Logical record length not in the range 72-240, inclusive\"; 12 \"Message area not large enough. The message length was 240 or greater.\"; 16 TSO message routine error; 20 DSNTIA1 not loaded; 24 \"SQLCA data error\". The runtime's return codes 0, 4, 8, 12 (no whole line in the area) and 24 and its line length range are IBM's. The text is Db2's message catalogue (IBM gives no byte-for-byte text, register Q5), and three layout points differ from the quote: the runtime's lines do not begin with a carriage-control blank, its split lines are not indented, and it does not cap the text at 10 lines. Filed as a bug in #8700; the rule stays ASSUMED, not matched. Checked against the Db2 13 Application Programming and SQL Guide text copy",
    "options": [],
    "register": [
     "Q5"
@@ -3564,8 +3844,9 @@
    ],
    "ibm": {
     "doc": "zarch-pop",
-    "section": "STORE CLOCK EXTENDED"
+    "section": "STORE CLOCK EXTENDED (STCKE): the 16-byte operand"
    },
+   "ibm_note": "IBM (z/Architecture Principles of Operation, SA22-7832, \"STORE CLOCK EXTENDED\", STCKE): \"the following are stored into the 16-byte second operand: ... the epoch index is stored in byte position 0 [when the multiple-epoch facility is installed]. The current value of the TOD clock is stored in byte positions 1-13. The TOD programmable field, bits 16-31 of the TOD programmable register, is stored in byte positions 14 and 15.\" \"Zeros are stored at the operand location when the clock is in the error state or the not-operational state.\" ZUIDSTCK is not an IBM service: it is zECS's own assembler wrapper around STCKE, so IBM defines only the 16-byte layout it wraps. The runtime makes the 16 bytes a stated input of the run and never the host clock (register X47): the layout is IBM's, the value is the machine's, which no manual states. The program keeps only bytes 1-6 (epoch index and the first five clock bytes) as a key prefix. IBM neither confirms nor contradicts the stand-in, so the rule stays ASSUMED. Checked against the z/Architecture Principles of Operation text copy",
    "options": [],
    "register": [
     "X47"
@@ -3586,8 +3867,9 @@
    "site": "le/LeTime.java:qcen",
    "ibm": {
     "doc": "le-pr",
-    "section": "CEEQCEN: query the century window"
+    "section": "CEEQCEN: query the century window; CEESCEN: set the century window"
    },
+   "ibm_note": "IBM (z/OS 3.1 Language Environment Programming Reference, SA38-0683-60, \"CEEQCEN\" and \"CEESCEN\"): century_start is \"An integer between 0 and 100 indicating the year on which the century window is based. For example, if the Language Environment default is in effect, all 2-digit years lie within the 100-year window starting 80 years prior to the system date. CEEQCEN then returns the value 80.\" CEESCEN: \"An integer between 0 and 100, setting the century window.\" The runtime's default 80, its 0-to-100 range and a CEEQCEN that returns what CEESCEN set are IBM's. What IBM leaves open: the reaction to a value outside 0-100 (the runtime answers CEE2533 and keeps the setting; this manual lists no such code for CEESCEN, only CEE000 and CEE2E6, the latter being the GMT message), and the scope (\"Century intervals are kept as thread-level data\" against \"CEESCEN applies to the enclave\"; the runtime holds one setting for the run). Stays ASSUMED. Checked against the LE Programming Reference text copy",
    "options": [],
    "register": [
     "L6"
@@ -3754,6 +4036,7 @@
     "doc": "le-pr",
     "section": "CEELOCT: get current local date or time"
    },
+   "ibm_note": "IBM (z/OS 3.1 Language Environment Programming Reference, SA38-0683-60, \"CEELOCT\"): \"CEELOCT returns the current local date or time in three formats: Lilian date, Lilian seconds, Gregorian character string (in the form YYYYMMDDHHMISS999)\"; output_Lilian a 32-bit binary integer (\"day 1 equals 15 October 1582, day 148,887 equals 4 June 1990\"); output_seconds a 64-bit double floating-point number (\"19:00:01.078 on 4 June 1990 is second number 12,863,905,201.078\"); output_Gregorian \"A 17-byte fixed-length character string in the form YYYYMMDDHHMISS999\"; fc CEE000, or CEE2F3 (severity 3, message 2531, \"The local time was not available from the system\"). The runtime's three outputs, the 17 bytes (register L5 assumption 3, the longer field, is not what IBM documents), the success feedback and the CEE2F3 token are IBM's. One difference: for CEE2F3 IBM says \"output_Lilian is set to 0\" and \"output_seconds is set to 0\"; the planned-fault path (Ceeloct.fail) leaves the outputs as they were. Filed as a bug in #8700, so the rule is not MATCHED. The clock is the run's (the zone is the pinned clock's, L5 assumption 1). Checked against the LE Programming Reference text copy",
    "options": [],
    "register": [
     "L5"
@@ -3802,7 +4085,7 @@
   {
    "id": "RT-DLI-ENTRY",
    "family": "DLI",
-   "title": "ENTRY 'DLITCBL': each DB PCB of the PSB bound to the area IMS passes, its mask filled (DBD name, level 00, blank status, PROCOPT, sensitive segments, key feedback zero)",
+   "title": "ENTRY 'DLITCBL': each DB PCB of the PSB bound to the area IMS passes, its mask filled (DBD name, level 00, blank status, PROCOPT, sensitive segments, key feedback zero; a GSAM PCB's key feedback length 12, or 16 on a large format data set); an entry of more than 192 PCB areas (GnuCOBOL's limit, not IBM's) refused",
    "methods": [
     "enter"
    ],
@@ -3810,17 +4093,18 @@
     "doc": "ims-ap",
     "section": "Specifying the DB PCB mask"
    },
+   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Specifying the DB PCB mask\", note 6; \"PCB masks for GSAM databases\", notes 6 and 7): \"When a program is initially scheduled, the name of the database type is put in the SEGNAME field\". A GSAM PCB holds GSAM on both runtimes (MATCHED). \"PCB masks for GSAM databases\", note 7: the key feedback length \"contains the decimal value of 12 (or 16 for large format data sets)\". A GSAM PCB holds 12 on both runtimes, 16 where the case states a large format data set (MATCHED); that it is there from scheduling, and that a data set with no stated format is not large, are the runtime's choices. DIFFERS: a HIDAM, PHIDAM, HISAM or SHISAM PCB's segment name is still blank (the text gives no value for these types). Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I4"
    ],
-   "status": "ASSUMED",
+   "status": "DIFFERS",
    "calibration": "uncalibrated"
   },
   {
    "id": "RT-DLI-STATE",
    "family": "DLI",
-   "title": "The stated database: DBD / PSB configuration and seed loaded in hierarchic sequence (refused when out of order), new twins placed by segment type and sequence field, each database written at the step's end",
+   "title": "The stated database: DBD / PSB configuration and seed loaded in hierarchic sequence (refused when out of order), new twins placed by segment type and sequence field, each database written at the step's end; at most 255 segment types in a database, 255 fields on a segment type and 1000 in a database, at most 32767 databases, one more refused",
    "methods": [
     "load",
     "loadDb",
@@ -3832,10 +4116,12 @@
     "doc": "ims-ap",
     "section": "Hierarchic sequence"
    },
+   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Sequential access\"; IMS 15.4 Application Programming APIs, DBD AMBIGUOUS INSERT): \"When you use a sequential access method, the segments in the database are stored in hierarchic sequence, one after another\"; a unique sequence field fixes the twin order; for FIRST / LAST / HERE the DBD's insert rule applies only to a segment \"with no sequence field or with a nonunique sequence field\" and \"The value is ignored when specified for a segment type with a unique sequence field\". The runtime stores twins by segment type and sequence field, which is IBM's order. IBM says nothing about how a harness loads a database: refusing an out-of-order seed and the DBD / PSB configuration reader are the harness's own (registers I1, I6), so the rule stays ASSUMED. Segment types, MATCHED (IMS 15.3 Database Administration; System Utilities, DBD Generation utility): \"A database record can contain a maximum of 255 segment types\"; the runtime refuses a database's 256th by name (#10081). Fields, MATCHED (IMS 15.3 System Utilities, DBD Generation utility): \"From 0 to 255 fields for each segment type, and a maximum of 1000 for the database\"; the runtime refuses a segment type's 256th and a database's 1001st by name (#10081). Databases, from an IMS V10 APAR only (APAR PK40245): \"The maximum number of databases that can be defined is 32767\"; the runtime refuses a 32768th by name (#10081). Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I1",
     "I2",
+    "I5",
     "I6"
    ],
    "status": "ASSUMED",
@@ -3844,20 +4130,25 @@
   {
    "id": "RT-DLI-SSA",
    "family": "DLI",
-   "title": "SSAs: segment name, unqualified (blank) or qualified (field, relational operator, value, ')'); qualification statements joined by AND (& or *) and OR (+ or |), AND binding tighter, at most 16; AC / AJ / AK as IBM answers them; command codes F, L, P, C, D and - (L only on the last unqualified SSA of a GU, P only on a GU, C only as the one SSA of a GU, D on a get call), the other codes, the independent AND (#) and missing levels refused",
+   "title": "SSAs: segment name, unqualified (blank) or qualified (field, relational operator, value, ')'); qualification statements joined by AND (& or *) and OR (+ or |), AND binding tighter, at most 1024 on a call; AC / AJ / AK as IBM answers them; command codes F, L, P, C, D and - (L only on the last SSA of a GU, GN, GNP or ISRT, or before the last SSA of a GU (without U or V) (a GNP only below the root; on a root SSA of a GU or GN IBM disregards it; with or without U or V), P only on a get call (on several SSAs the lowest sets parentage), C only on the first SSA of a GU, GN or ISRT (alone on a get it may carry L too), or after unqualified D SSAs of its ancestors on a GU / GN (not an ISRT's object segment, no other command code beside it in a longer list), or on a GNP (with lower-level SSAs, no other command code), D on a get call), the other codes, the independent AND (#) and missing levels refused",
    "methods": [
     "parseSsas",
     "catLength",
     "expandCat",
+    "foldPathBeforeCat",
     "chain",
     "isBool",
     "isCode",
-    "checkCodes"
+    "checkCodes",
+    "hasUV",
+    "hasPath",
+    "descendL"
    ],
    "ibm": {
     "doc": "ims-apis",
     "section": "Segment search arguments (SSAs)"
    },
+   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Multiple qualification statements\"; IMS 15.4 Application Programming APIs, \"Command codes\"; IMS 15.4 Messages and Codes Volume 4 (IMS Component Codes), AC, AJ, AK): AC \"The call specifies two SSAs for the same hierarchic level\" and \"the SSA specifying that segment name is not in its correct hierarchic sequence\"; AK \"An SSA contains an invalid field name\"; AJ \"the format of one of the SSAs is invalid\"; \"Logical AND ... (coded * or &)\", \"Logical OR ... (coded + or |)\", \"A set is a number of qualification statements that are joined by an AND ... Each OR starts a new set\" (AND binds tighter); the independent AND is \"Use it only with secondary indexes\" (refused here); the null command code is \"Use an SSA in command code format without specifying the command code\". Those parts MATCH, as does the limit (MAX_QUALS, #4893): \"You can use a maximum of 1024 qualification statements on a call\", counted over all the call's SSAs; a 1025th is refused by name. One choice goes past IBM and is a refusal, not a wrong answer: L refused outside the shapes named in the title, C on a GNP beside another SSA or command code, C past the first SSA (but for unqualified D SSAs of its ancestors, IMS 15.4 APIs \"C command code\": \"you can use unqualified SSA containing the D command code\") or beside another command code, and P outside GU / GHU / GN / GHN (a qualified L below the root of a GU MATCHES \"the last occurrence of the segment type that satisfies the qualification you have provided\", IMS 13 APIs, \"L command code\"; an L on a root SSA of a GU or GN is disregarded, MATCHED \"IMS disregards L at the root level\" (APIs p.206); an unqualified L below the root on a GN or GNP takes the last twin of the first found going forward (a GNP: under the parent); an L before the last SSA of a GU takes that level's last twin that satisfies it, MATCHED \"the last segment occurrence that satisfies the SSA\", while the next twin of a level above is tried when a lower level finds nothing under it, an ASSUMPTION), where IBM's command-code table allows each on every get (C also on ISRT: \"You can use the C command code for all Get calls and for the ISRT call\"). Stays ASSUMED, the choice named. Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I1",
@@ -3899,6 +4190,7 @@
     "doc": "ims-ap",
     "section": "Specifying the DB PCB mask"
    },
+   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Specifying the DB PCB mask\", Table 35 and notes 2-9): the layout is database name 8, segment level 2, status code 2, processing options 4, reserved 4, segment name 8, length of key feedback area 4 (binary), number of sensitive segments 4 (binary), key feedback area: the runtime's offsets are that order. Note 2: \"If IMS is unable to find the segment that you request, it gives you the level number of the last segment it encounters that satisfied your call\"; note 9: \"IMS does not normally clear the key feedback area. IMS sets this length of the key feedback area to indicate the portion of the area that is valid\". Those parts MATCH. IBM is silent on the mask after GB, REPL, DLET and II (the runtime leaves level, name and key as they were, or gives the parent) and on GNP's GE; the entry contents are the runtime's (RT-DLI-ENTRY carries its own DIFFERS). Stays ASSUMED (register I4). Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I4"
@@ -3920,6 +4212,7 @@
     "doc": "ims-apis",
     "section": "GU / GHU, GN / GHN, GNP / GHNP calls"
    },
+   "ibm_note": "IBM (IMS 15.4 Application Programming, Chapter 15 \"Current position in the database after each call\"; IMS 15.4 Application Programming APIs, \"GU/GHU call\", \"GN/GHN call\", \"GNP/GHNP call\", \"D command code\"): \"A GU call with an unqualified SSA at the root level attempts to satisfy the call by starting at the beginning of the database\"; GN \"Processing moves forward from current position\"; GNP: \"The search for the requested segment is limited to the dependents of the lowest-level segment most recently accessed by a GU or GN call\"; GP and GK as the runtime answers them. D: \"The D command code has no effect on the IMS retrieval logic. The only thing it does is cause each segment to be moved to your I/O area\", the segments \"one after the other, left to right\" and \"IMS always returns the last segment in the path\". Position after a successful call MATCHES. Where IBM answers by IMS's own search (position after a GE from GU, after II, a qualified GN that finds nothing: GE or GB) the runtime refuses the next call that needs it (stricter, never different). Not read against the runtime here: the missing-SSA derivation, and D's P-processing-option requirement. Stays ASSUMED (register I3). Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I1",
@@ -3936,24 +4229,30 @@
     "get"
    ],
    "site": "get@1",
-   "ibm": null,
-   "ibm_note": "EXEC DLI has no HOLD option; the hold on an updating PROCOPT is assumed (register I5)",
+   "ibm": {
+    "doc": "ims-ap",
+    "section": "Comparing call-level and command-level programs (note 1)"
+   },
+   "ibm_note": "IBM (IMS 15.4 Application Programming, \"Comparing call-level and command-level programs\", note 1 to the table of call and command equivalents): \"Get commands are just like Get Hold calls, and the performance of Get commands and Get calls is the same.\" IMS 15.4 Application Programming APIs, Table 55: \"Get commands (GU, GHU, GN, GHN, GNP, GHNP)\" are valid in Batch, BMP and CICS with DBCTL; GU command usage: \"Use the GU command to retrieve specific segments from the database, or to establish a position in the database for sequential processing\"; REPL command: \"that segment must already have been defined as replace-sensitive in the PCB by specifying PROCOPT=A or PROCOPT=R\" and \"You cannot issue any commands using the same PCB between a Get command and the REPL command\". So IBM documents the hold (the register I5 premise that the command has no HOLD option and the hold is assumed is settled: every EXEC DLI get is a hold). The runtime holds only where the PCB's PROCOPT allows an update (A, R or D); on any other PCB a REPL / DLET answers AM before the held-segment check (change(), DJ comes after AM), so the held/not-held difference is unobservable. MATCHED. Checked against the IMS 15.4 text copies (release 15.4; the register cited 15.3)",
    "options": [],
    "register": [
     "I5"
    ],
-   "status": "ASSUMED",
+   "status": "MATCHED",
    "calibration": "uncalibrated"
   },
   {
    "id": "RT-DLI-EXEC-ISRT",
    "family": "DLI",
-   "title": "EXEC DLI ISRT USING PCB(n) SEGMENT(s) [WHERE ...] ... SEGMENT(t) FROM(area) [SEGLENGTH(n)] under CICS: the CBLTDLI ISRT of the same SSAs against PCB n of the scheduled PSB; segments are fixed length, so a SEGLENGTH that differs from the DBD's stops the run; DIBSTAT the PCB's status",
+   "title": "EXEC DLI ISRT USING PCB(n) SEGMENT(s) [WHERE ...] ... SEGMENT(t) FROM(area) [SEGLENGTH(n)] under CICS: the CBLTDLI ISRT of the same SSAs against PCB n of the scheduled PSB; segments are fixed length, so the DBD's length of the area is stored, a longer SEGLENGTH changes nothing and a shorter one stops the run; DIBSTAT the PCB's status",
    "methods": [
     "execIsrt"
    ],
-   "ibm": null,
-   "ibm_note": "Segments are fixed length (the DBD's); a variable-length SEGLENGTH is refused by name (register I5)",
+   "ibm": {
+    "doc": "ims-apis",
+    "section": "ISRT command"
+   },
+   "ibm_note": "IBM (IMS 15.4 Application Programming APIs, \"ISRT command\"): \"You must include at least a SEGMENT option for each segment you want to add to the database. Unless ISRT is a path command, the lowest level SEGMENT option specifies the segment being inserted. You cannot use a WHERE or KEYS option for this level.\" (the runtime's last SSA unqualified: MATCHES); SEGLENGTH: \"Requirement: The value specified for SEGLENGTH must be greater than or equal to the length of the longest segment that can be processed by this call.\" So the runtime stores the segment's fixed length from the area under a longer SEGLENGTH, and stops by name on a shorter one. Missing parent SEGMENT options: IBM takes the current position or the first occurrence; the runtime reads the same rule through the CBLTDLI ISRT (not compared here). Stays ASSUMED for the uncompared missing-parent case. Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I5"
@@ -3968,8 +4267,11 @@
    "methods": [
     "execChange"
    ],
-   "ibm": null,
-   "ibm_note": "The command form has no SSA, so SEGMENT is checked against the held segment's type; the hold comes from the get-hold on an updating PROCOPT (register I5)",
+   "ibm": {
+    "doc": "ims-apis",
+    "section": "REPL command; DLET command"
+   },
+   "ibm_note": "IBM (IMS 15.4 Application Programming APIs, \"REPL command\"): \"You must qualify the REPL command with at least one SEGMENT and FROM option, which together indicate the retrieved segments you want replaced\"; \"You cannot issue any commands using the same PCB between a Get command and the REPL command, and you can issue only one REPL command for each Get command\"; \"DLET command\": \"You must first retrieve segments you want to delete, just as if you were replacing segments. The DLET command deletes the retrieved segment and its dependents\" (example: EXEC DLI GU SEGMENT(PATIENT) INTO(PATAREA), then EXEC DLI DLET SEGMENT(PATIENT) FROM(PATAREA)). The held segment, the PROCOPT A / R (REPL) check and the one-REPL-per-get rule MATCH. IBM does not say that SEGMENT must name the held segment's type: the runtime's refusal of a SEGMENT that does not is its own (stricter) check, so the rule stays ASSUMED. Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I5"
@@ -3990,6 +4292,7 @@
     "doc": "ims-apis",
     "section": "ISRT call"
    },
+   "ibm_note": "IBM (IMS 15.4 Application Programming APIs, \"ISRT call\"; IMS 15.4 Messages and Codes Volume 4 (IMS Component Codes), II): \"If the segment type you are inserting has a unique key field, the place where IMS adds the new segment occurrence depends on the value of its key field\"; \"The last SSA must be unqualified\"; \"If IMS returns a GE status code, at least one of the parents does not exist\"; II \"tried to insert a segment that already exists ... A segment with an equal physical twin sequence field already exists for the parent\"; with D, \"all the SSAs below and including the SSA containing the D command code\" make a path insert. Those parts MATCH. Not matched to text: the FIRST / LAST / HERE rules for a non-unique or absent key (IBM: the DBD's RULES parameter; the runtime's reading of it is unchecked) and the load-mode codes LB / LC / LD / LE, which the text copy does not give. Stays ASSUMED (registers I1, I3). Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I1",
@@ -4001,7 +4304,7 @@
   {
    "id": "RT-DLI-CHANGE",
    "family": "DLI",
-   "title": "REPL / DLET on the segment the previous get-hold call returned; DJ without one, DA when the I/O area changed the sequence field; DLET removes the segment's dependents",
+   "title": "REPL / DLET on the segment a get-hold call returned: more than one REPL, or a DLET after a REPL, may follow one get-hold; DJ with no hold, DA when the I/O area changed the sequence field; DLET removes the segment's dependents; a hold IBM does not state is refused",
    "methods": [
     "change",
     "changePath"
@@ -4015,7 +4318,7 @@
     "I1",
     "I3"
    ],
-   "status": "ASSUMED",
+   "status": "MATCHED",
    "calibration": "uncalibrated"
   },
   {
@@ -4036,13 +4339,13 @@
     "I1",
     "I5"
    ],
-   "status": "ASSUMED",
+   "status": "MATCHED",
    "calibration": "uncalibrated"
   },
   {
    "id": "RT-DLI-GSAM",
    "family": "DLI",
-   "title": "A GSAM PCB in load mode: ISRT appends one record of the DBD's length to the output file, any other function is AM, and the PCB mask's segment level is blank; an SSA or an I/O area shorter than the record is refused",
+   "title": "A GSAM PCB in load mode: ISRT appends one record of the DBD's length to the output file, any other CALL function is AM, and the PCB mask's segment level is blank; an ISRT with a record search argument (RSA), with more arguments than an I/O area and an RSA, with an I/O area shorter than the record, or an OPEN or CLSE call is refused, as is every EXEC DLI command on the PCB",
    "methods": [
     "gsamCall"
    ],
@@ -4050,6 +4353,7 @@
     "doc": "ims-codes",
     "section": "DL/I status codes"
    },
+   "ibm_note": "IBM (IMS 15.4 Messages and Codes Volume 4 (IMS Component Codes), AM; IMS 15.4 Application Programming APIs, \"ISRT call\"; IMS 15.4 Application Programming, \"PCB masks for GSAM databases\"): AM \"If the processing option is L and the program issued a call other than an ISRT call. Load programs can issue only ISRT calls.\" (the runtime's AM for any other function MATCHES). \"When you use the ISRT call with GSAM, the area named by the i/o area parameter contains the record you want to add. The area must be long enough to hold these records\" (an area shorter than the record refused is the caller's error). Open in IBM: the mask's segment level, \"Segment Level Number. Not used by GSAM, but you must code it. It is 2 bytes\", no value stated, so the runtime's blank is its own choice; a GSAM call takes no SSA, and the argument IBM allows after an ISRT's I/O area is an optional RSA: it is refused by name because it is not modelled (IMS would put the record's disk address there, register I4), and so is any argument past it. OPEN and CLSE are GSAM's own calls (\"Explicit open and close calls to GSAM\": \"The explicit OPEN or CLSE call need not include an I/O area parameter\"): not modelled, refused by name. Stays ASSUMED (register I5). Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I5"
@@ -4060,7 +4364,7 @@
   {
    "id": "RT-DLI-SCHD",
    "family": "DLI",
-   "title": "EXEC DLI SCHD PSB under CICS: the databases load at the first SCHD, the PSB's PCBs start with no position, DIBSTAT blank; a PSB already scheduled is TC (with NODHABEND), else refused; a planned TC (#5233) schedules the PSB first",
+   "title": "EXEC DLI SCHD PSB under CICS: the databases load at the first SCHD, the PSB's PCBs start with no position, DIBSTAT blank; a PSB already scheduled is TC (with NODHABEND), else refused; a planned TC (#5233) schedules the PSB first; at most 2500 database PCBs in a PSB, one more refused",
    "methods": [
     "schedule",
     "buildPcbs"
@@ -4069,6 +4373,7 @@
     "doc": "ims-apis",
     "section": "EXEC DLI SCHD / TERM"
    },
+   "ibm_note": "IBM (IMS 15.4 Messages and Codes Volume 4 (IMS Component Codes), TC; IMS 15.4 Application Programming APIs, \"SCHD command\", NODHABEND): TC \"This status code applies to CICS online command-level programs only, and it is returned following a scheduling request. It means that you have already scheduled a PSB\"; NODHABEND: a CICS transaction does not fail with a DHxx abend and, \"Following an unsuccessful SCHD command, the control, as well as the status code in the DIB are passed back to the application program\"; the codes not returned to the program abend, which fits refusing a SCHD of a scheduled PSB without NODHABEND. Those parts MATCH. Not in the text: that the databases load at the first SCHD and that the PCBs start with no position (IBM only says to \"notify DL/I that your program will be accessing a database by scheduling a PSB\"); DIBSTAT blank for success is what the manual's sample programs test (\"CLC DIBSTAT,=C' '  IS STATUS BLANK\"). Stays ASSUMED (register I5). Checked against the IMS 15.4 text copies. PCBs, MATCHED (IMS 15.4 System Utilities, \"Full-function or Fast Path database PCB statement\"): \"The maximum number of database PCBs that can be defined in a PSBGEN is 2500, including alternate terminal PCBs\"; the runtime refuses the 2501st by name, a GSAM PCB counted with them (our reading) (#10081)",
    "options": [],
    "register": [
     "I5"
@@ -4087,6 +4392,7 @@
     "doc": "ims-apis",
     "section": "EXEC DLI SCHD / TERM"
    },
+   "ibm_note": "IBM (IMS 15.4 Application Programming APIs, \"TERM command\"): \"The Terminate (TERM) command is used to terminate a PSB in a CICS online program.\" \"If you want to use a PSB other than the one already scheduled, use the TERM command to release the PSB.\" \"When you issue the TERM command, all database changes are committed and cannot be backed out.\" \"No options are allowed with the TERM command. If your program subsequently needs a PSB that has terminated, it must reschedule that PSB by issuing another SCHD command.\" The runtime does this: the PSB is released and its PCBs dropped, what was written is kept (the committed changes), a later SCHD schedules again, DIBSTAT is blank (as for any success). The TERM call form adds \"causes a CICS sync point\"; the runtime refuses that call (RT-DLI-CALL) and takes no sync point for the EXEC form, whose text names only the database commit. IBM is silent on a TERM with no PSB scheduled, which the runtime refuses by name: a stated boundary, not a different answer. Stays ASSUMED only for that refusal and the sync point; the traced behaviour MATCHES (register I5). Checked against the IMS 15.4 text copies",
    "options": [],
    "register": [
     "I5"
@@ -4102,8 +4408,11 @@
     "loadFaults",
     "planned"
    ],
-   "ibm": null,
-   "ibm_note": "the faults are the harness's; the PCB feedback a fault leaves is assumed",
+   "ibm": {
+    "doc": "ims-ap",
+    "section": "Specifying the DB PCB mask"
+   },
+   "ibm_note": "the faults are the harness's, not IBM's. IBM (IMS 15.4 Application Programming, \"Specifying the DB PCB mask\", note 3): \"After each DL/I call, this field contains the two-character status code that describes the results of the DL/I call\" and \"IMS updates this field after each call and does not clear it between calls\": a planned status in the PCB matches that. For a call IMS could not satisfy, the page says the segment name field holds \"the last segment along the path\" and \"the key feedback area contains the key of the segment at the last level that was satisfied\"; a fault replaces the call without a search, so IBM names no segment name, level or key for it and what the runtime leaves in those fields is assumed (I3). The page says nothing about the length of key feedback area after a non-blank status",
    "options": [],
    "register": [
     "I3"
@@ -4174,8 +4483,9 @@
    "site": "Storage.java:of",
    "ibm": {
     "doc": "cics-apr",
-    "section": "EIB fields: EIBCALEN"
+    "section": "EIB fields: EIBCALEN; LINK, COMMAREA and LENGTH"
    },
+   "ibm_note": "IBM (CICS TS 6.x API Reference, EIB fields, EIBCALEN): \"Contains the length of the communication area that has been passed to the application program from the last program, using the COMMAREA and LENGTH options. If no communication area is passed, this field contains binary zeros.\" EXEC CICS LINK: \"When you use a COMMAREA to pass data, the program that is linked to must verify that the EIBCALEN field in the EIB of the task matches what the program expects. Discrepancies might result in storage violations or system failures.\" IBM so defines EIBCALEN as the passed length, and leaves a reference past it undefined (a storage violation or a failure, no stated result): the runtime's refusal past EIBCALEN is the harness's choice, register X23, so the rule stays ASSUMED. Checked against the CICS TS 6.x API Reference text copy",
    "options": [],
    "register": [
     "X23"
@@ -4369,6 +4679,7 @@
     "doc": "cobol-lr",
     "section": "File status key"
    },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference, File status key): \"a value is placed in the specified file status key ... during execution of any request on that file; the value indicates the status of that request\", placed before any EXCEPTION/ERROR declarative, INVALID KEY or AT END phrase runs; Table 34 gives the meanings. The code meanings are IBM's; that the oracle's files raise each code in the same situation as VSAM, and the order of checks when two apply, stay assumed. Declared in F1",
    "options": [],
    "features": [
     "statements: CLOSE",
@@ -4400,6 +4711,7 @@
     "doc": "cobol-lr",
     "section": "READ statement: KEY phrase"
    },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference, READ statement, KEY IS phrase): \"The KEY IS phrase can be specified only for indexed files. data-name-1 must identify a record key associated with file-name-1.\" IBM defines which key a keyed READ names, not how the record is found, so the repository lookup verified against the key bytes is the runtime's mechanism and stays assumed. Declared in F1",
    "options": [],
    "features": [
     "statements: READ",
@@ -4488,8 +4800,11 @@
     "qm",
     "qname"
    ],
-   "ibm": null,
-   "ibm_note": "the queues are the case's facts, not a z/OS queue manager's",
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQOPEN: reason code MQRC_UNKNOWN_OBJECT_NAME (2085)"
+   },
+   "ibm_note": "IBM documents 2085 for a name the queue manager cannot find; which queues exist, their CCSID and messages are the case's facts, not a z/OS queue manager's",
    "options": [],
    "register": [
     "W1",
@@ -4501,16 +4816,20 @@
   {
    "id": "RT-MQ-CONNECTION",
    "family": "MQ",
-   "title": "Only a CICS MQI call with Hconn MQHC_DEF_HCONN (0) is modelled; any other Hconn or MQI verb is refused by name",
+   "title": "MQCONN / MQDISC and Hconn validation: under CICS (W10) default Hconn 0 is valid and MQDISC is inert; under MODE BATCH (W11) MQCONN returns handles 1, 2, ... and MQDISC closes handles, commits UOW and invalidates Hconn; any other Hconn is MQRC_HCONN_ERROR and unmodelled MQI verbs are refused by name",
    "methods": [
-    "hconnOk",
+    "hconnReason",
+    "mqconn",
+    "mqdisc",
     "refused"
    ],
    "ibm": null,
    "ibm_note": "the runtime stops by name outside the modelled calls",
    "options": [],
    "register": [
-    "W6"
+    "W6",
+    "W10",
+    "W11"
    ],
    "status": "REFUSED",
    "calibration": "uncalibrated"
@@ -4524,8 +4843,11 @@
     "resolveOd",
     "handle"
    ],
-   "ibm": null,
-   "ibm_note": "the handle value is opaque in IBM's; the runtime's numbering is the oracle's",
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQOPEN: Hobj (MQHOBJ) - output"
+   },
+   "ibm_note": "IBM: the handle \"ceases to be valid when the MQCLOSE call is issued\" and is passed to later calls; its value is not defined, so the runtime's 1, 2, 3 numbering is the oracle's",
    "options": [],
    "register": [
     "W3",
@@ -4541,8 +4863,11 @@
    "methods": [
     "mqclose"
    ],
-   "ibm": null,
-   "ibm_note": "IBM documents the handle's reset; the options handled are those the model gives meaning to",
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQCLOSE: Hobj (MQHOBJ) - input/output"
+   },
+   "ibm_note": "IBM sets Hobj to MQHO_UNUSABLE_HOBJ, but adds \"On z/OS, Hobj is set to a value that is undefined\"; the runtime's -1 is a choice where IBM leaves the z/OS value open (W4)",
    "options": [],
    "register": [
     "W4"
@@ -4559,8 +4884,11 @@
     "before",
     "add"
    ],
-   "ibm": null,
-   "ibm_note": "no concurrent producer is assumed; conversion beyond the identity is refused",
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQGET: MQGMO_WAIT / WaitInterval, MQGMO_CONVERT; queue attribute MsgDeliverySequence"
+   },
+   "ibm_note": "priority-then-FIFO order matches MQMDS_PRIORITY; whether a queue is PRIORITY or FIFO by default is not in the text read (W3 contradicts itself); IBM waits the interval before 2033, the models answer at once on the no-producer assumption (W2)",
    "options": [],
    "register": [
     "W2",
@@ -4581,30 +4909,39 @@
     "put",
     "putEvent"
    ],
-   "ibm": null,
-   "ibm_note": "the MsgId form and identity-context placeholders are the oracle's",
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQMD: MsgId (MQBYTE24); MQPMO: context options (Table 529)"
+   },
+   "ibm_note": "IBM: a generated MsgId starts with a 4-byte product identifier (CSQ + blank on z/OS); the runtime's GGMQ + counter is the oracle's, declared in W4. The put-context fields match Table 529 (identity fields placeholders, W4)",
    "options": [],
    "register": [
     "W3",
     "W4",
     "W8"
    ],
-   "status": "ASSUMED",
+   "status": "DIFFERS",
    "calibration": "uncalibrated"
   },
   {
    "id": "RT-MQ-UNIT-OF-WORK",
    "family": "MQ",
-   "title": "The MQ unit of work is the CICS task's: SYNCPOINT commits, SYNCPOINT ROLLBACK and an abend back out (BackoutCount raised), the task's end commits",
+   "title": "The MQ unit of work: under CICS (W5) SYNCPOINT commits, SYNCPOINT ROLLBACK and abend back out, task end commits; under MODE BATCH (W11) MQCMIT / MQDISC / normal end commit, MQBACK / abend back out, and CICS MQCMIT / MQBACK answer MQRC_ENVIRONMENT_ERROR (2012)",
    "methods": [
     "uowEnd",
-    "end"
+    "end",
+    "mqcmit",
+    "mqback"
    ],
-   "ibm": null,
-   "ibm_note": "IBM's rule is modelled; the oracle's joint syncpoint with ggcics.c is assumed",
+   "ibm": {
+    "doc": "mq-dev",
+    "section": "Syncpoints in CICS Transaction Server for z/OS applications"
+   },
+   "ibm_note": "SYNCPOINT, SYNCPOINT ROLLBACK, batch MQCMIT / MQBACK / MQDISC, the normal-end commit, the abnormal-end backout and BackoutCount are as IBM says; the z/OS cap of 255 on BackoutCount is not applied, and the joint syncpoint with ggcics.c is the oracle's (W5, W11)",
    "options": [],
    "register": [
-    "W5"
+    "W5",
+    "W11"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"
@@ -4621,14 +4958,181 @@
    ],
    "ibm": {
     "doc": "mvs-da",
-    "section": "PSA, TCB, TIOT"
+    "section": "PSA (Vol. 3 Table 763), TCB (Vol. 4), TIOT (Vol. 4 Table 541)"
    },
+   "ibm_note": "IBM (z/OS 3.1 MVS Data Areas, Volume 3 GA32-0937-60, Table 763 Structure PSA; Volume 4 GA32-0938-60, TCB Table and TIOT Table 541). MATCHED parts: the PSA field \"536 (218) ADDRESS 4 PSATNEW\" (X'218'); the TCB field \"12 (C) ADDRESS 4 TCBTIO - ADDRESS OF THE TASK I/O TABLE (TIOT)\"; the TIOT header \"0 (0) CHARACTER 8 TIOCNJOB - JOB NAME\", the step information at +8 and +16 (TIOCSTPN \"8-BYTE STEP NAME FOR NON-PROCS\" and TIOCPSTN \"8-BYTE PROC STEP NAME FOR PROCS\" at +8, TIOCJSTN \"8-BYTE JOBSTEP NAME FOR PROCS\" at +16), the first DD entry at +24 (\"The first TIOT DD entry is located immediately after the TIOT1 structure\"), \"24 (18) SIGNED 1 TIOELNGH - LENGTH, IN BYTES, OF THIS ENTRY (INCLUDING ALL DEVICE ENTRIES)\", \"28 (1C) CHARACTER 8 TIOEDDNM - DD NAME\", a 4-byte device entry whose \"remaining 3 bytes is TIOEFSRT\" at +41 (\"DURING PROBLEM PROGRAM, ADDRESS OF UCB\"; 16-byte DD entry plus one 4-byte device entry = the 20 the runtime lays), and \"60 (3C) CHARACTER 4 TIOTFEND - FINAL END OF THE TIOT - BINARY ZEROS\" (the zero fullword that ends the walk). DIFFERS in wording only (code comments, not behaviour; each needs its own code PR): the runtime, register A2 and ggtiot.c call the +16 field TIOCJSTP and gloss it 'procedure step'; IBM's +16 field is TIOCJSTN, the JOB step name for a procedure, and the procedure step name sits at +8 (TIOCPSTN), so for a procedure step the run's second and third names land in IBM's +8 and +16 slots only if the case states them in that order. Still ASSUMED because IBM leaves it open or documents against it: PSATNEW is described \"TCB pointer. Field maintained for code compatability with previous MVS releases. DO NOT USE.\" while PSATOLD (X'21C') is \"Pointer to current TCB or zero if in SRB mode\", so IBM never says PSATNEW is the running program's own TCB (CVTTCBP is \"Address of PSATNEW\", and IHSANTCB / IHSAOTCB name PSATNEW and PSATOLD as separate values); pointers are 4 bytes in IBM (ADDRESS 4) and 8-byte handles in the runtime (C9); the length of a DD entry with no allocated device (SYSOUT, DUMMY, in-stream) is not stated (\"ONE DEVICE ENTRY FOR EACH ALLOCATED DEVICE\"), the runtime lays 20 bytes with a zero token; the token value is the runtime's. The manuals' PSA, TCB and TIOT tables are the only IBM text for these blocks (no JOBLIB / dynamic-allocation entries are laid). Declared in A2 and C9",
    "options": [],
    "register": [
     "A2",
     "C9"
    ],
    "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-IDC-COMMAND-STREAM",
+   "family": "IDC",
+   "title": "A SYSIN deck read as commands (continuation, comments, SET MAXCC, IF/THEN/ELSE condition codes); a verb or operand the step does not model is refused by name",
+   "methods": [
+    "commands",
+    "ops",
+    "parseOne",
+    "parseBody",
+    "parseIf",
+    "parse"
+   ],
+   "ibm": {
+    "doc": "idcams",
+    "section": "Modal commands; Command syntax"
+   },
+   "options": [],
+   "register": [
+    "F6"
+   ],
+   "status": "MATCHED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-IDC-RUN",
+   "family": "IDC",
+   "title": "The command sequence run against the catalog: condition codes, the log, and IF tests of the last or maximum code",
+   "methods": [
+    "run"
+   ],
+   "ibm": {
+    "doc": "idcams",
+    "section": "IF-THEN-ELSE command sequence"
+   },
+   "options": [],
+   "register": [
+    "F6"
+   ],
+   "status": "MATCHED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-IDC-DELETE",
+   "family": "IDC",
+   "title": "DELETE of a cluster, alternate index or path: a base takes its alternate indexes and paths with it only with CLUSTER named, otherwise refused",
+   "methods": [
+    "delete",
+    "plainDeleteWord",
+    "hasAix",
+    "components"
+   ],
+   "ibm": {
+    "doc": "idcams",
+    "section": "DELETE"
+   },
+   "options": [],
+   "register": [
+    "F6"
+   ],
+   "status": "MATCHED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-IDC-DEFINE",
+   "family": "IDC",
+   "title": "DEFINE CLUSTER, ALTERNATEINDEX, PATH and GENERATIONDATAGROUP: the entry, its keys, record sizes or limit; a name already cataloged or an unmodelled attribute is refused",
+   "methods": [
+    "define",
+    "scan",
+    "componentsFree",
+    "isCisz",
+    "defineAix",
+    "definePath",
+    "defineGdg"
+   ],
+   "ibm": {
+    "doc": "idcams",
+    "section": "DEFINE CLUSTER; DEFINE ALTERNATEINDEX; DEFINE PATH; DEFINE GENERATIONDATAGROUP"
+   },
+   "options": [],
+   "register": [
+    "F6"
+   ],
+   "status": "MATCHED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-IDC-BLDINDEX",
+   "family": "IDC",
+   "title": "BLDINDEX builds an alternate index from its base: records ordered by alternate key, ties in primary-key order (checked against GnuCOBOL BDB alternate keys)",
+   "methods": [
+    "bldindex",
+    "pathRecords"
+   ],
+   "ibm": {
+    "doc": "idcams",
+    "section": "BLDINDEX"
+   },
+   "options": [],
+   "register": [
+    "F6"
+   ],
+   "status": "MATCHED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-IDC-REPRO",
+   "family": "IDC",
+   "title": "REPRO between sequential, ESDS, KSDS and a path: the record copy, the order of a KSDS, and a duplicate key refused",
+   "methods": [
+    "repro",
+    "endpoint",
+    "readPath",
+    "recordsOf",
+    "reclen"
+   ],
+   "ibm": {
+    "doc": "idcams",
+    "section": "REPRO"
+   },
+   "options": [],
+   "register": [
+    "F6"
+   ],
+   "status": "MATCHED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-DSNT-SYSIN",
+   "title": "SYSIN read as SELECT statements ending in a semicolon, columns 1-72; any other statement or a comment is refused by name",
+   "methods": [
+    "statements",
+    "trimBlanks"
+   ],
+   "ibm": {
+    "doc": "db2-app",
+    "section": "DSNTIAUL sample program"
+   },
+   "status": "MATCHED",
+   "family": "DSNT",
+   "options": [],
+   "register": [
+    "F7"
+   ],
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-DSNT-RECORD",
+   "title": "Each SELECT unloaded to its SYSRECnn: fixed CHAR(n) NOT NULL columns as their cp037 bytes back to back (the record bytes are assumed)",
+   "methods": [
+    "run",
+    "unload",
+    "field"
+   ],
+   "ibm": {
+    "doc": "db2-app",
+    "section": "DSNTIAUL sample program"
+   },
+   "status": "ASSUMED",
+   "family": "DSNT",
+   "options": [],
+   "register": [
+    "F7"
+   ],
    "calibration": "uncalibrated"
   }
  ]

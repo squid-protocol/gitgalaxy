@@ -1,12 +1,13 @@
 ---
 description: "How to write or change a GitHub Actions workflow here: reach only the PRs it can affect, install only what runs, measure the cost"
-globs: ".github/workflows/**"
+paths:
+  - ".github/workflows/**"
 ---
 # Writing or changing a workflow (owner 2026-10-24)
 
-CI is the factory's bottleneck: every job runs on one pool of 20 GitHub-hosted `ubuntu-latest` runners, and on a busy
-day 40-70 jobs queue behind it (2026-10-24 sample: 18-22 running, queued jobs waiting up to 37 min). A job a PR did
-not need delays every other PR. Treat speed as part of the change, not a follow-up.
+CI is the factory's bottleneck: every job runs on one shared pool of GitHub-hosted runners for the whole squid-protocol
+account, 40 at once since 2026-11-22 (it was 20; on 2026-10-24 40-70 jobs queued behind it, waits up to 37 min). Queues
+are short since the raise, but a busy day still fills it, and a job a PR did not need delays every other PR. Treat speed as part of the change, not a follow-up.
 
 1. **Reach: run only where a change can affect the result.** A PR-triggered workflow decides in a plan job, from the
    changed files, what it runs. Use `tests/tools/change_classifier.py` (`area()`, the docs-read-by-tests list) and a
@@ -31,6 +32,11 @@ not need delays every other PR. Treat speed as part of the change, not a follow-
 Edits to `.github/workflows/*` are in scope under the owner's standing grant (2026-10-24), except the shepherd's own
 workflows (`shepherd-*.yml`), which still need the owner's OK per PR. Workflow traps (YAML, `run:` quoting, retries):
 `.claude/rules/python-test-traps.md` ("CI and workflow traps"); merge labels and the critical path: `docs/ci.md`.
+
+**A new network command in a workflow step (`git fetch` included) goes through `tests/tools/ci_retry.sh`,** or
+`test_ci_network_inventory.py` fails (#9984).
+
+**In `muninn.yml` an `id` suppression matches the path alone:** pairing `id` with `tool` / `rule-id` does not narrow it, so it hides every finding under that path (#10570). Pin one false positive by `fingerprint` instead.
 
 **An oracle tool installed by apt (`universal-ctags`) pins its runner image, never `ubuntu-latest`** (#8158): the label moved
 noble -> resolute (ctags 5.9 -> 6.2.1) and every doom-rosetta golden diff went red on every PR, while main (which does not run

@@ -88,6 +88,7 @@ plugins:
         '02-08-the-detector.md': 'wiki/02-08-the-detector.md'
         'LLM-reports/fp-ts_llm_report.md': 'wiki/LLM-reports/fp-ts_llm_report.md'
         'LLM-reports/CICS-Cobol_llm_report.md': 'wiki/LLM-reports/CICS-Cobol_llm_report.md'
+        '04-07-terabyte-log-scanner.md': '04-07-log-scanner.md'
   - search
 
 extra_javascript:
@@ -100,20 +101,26 @@ nav:
   - 'Enterprise Cookbook (Use Cases)': 
       - 'Enable 24/7 Delta Monitoring': "cookbook/continuous-delta-monitoring.md"
       - 'Generate LLM Architecture Briefs': "cookbook/generate-llm-architecture-briefs.md"
-      - 'Generate Zero-Trust SBOMs': "cookbook/generate-zero-trust-sbom.md"
+      - 'Generate Verified SBOMs': "cookbook/generate-zero-trust-sbom.md"
       - 'Block LLM Agent RCE': "cookbook/prevent-agentic-rce.md"
       - 'Sandbox Autonomous Agents': "cookbook/sandbox-autonomous-agents.md"
-      - 'Hunt PII Leaks in Terabyte Logs': "cookbook/hunt-pii-leaks.md"
+      - 'Hunt PII Leaks in Large Logs': "cookbook/hunt-pii-leaks.md"
       - 'Prove Dead Code via Log Scanning': "cookbook/prove-dead-code-logs.md"
       - 'Hunt Shadow APIs (API Drift)': "cookbook/hunt-shadow-apis.md"
       - 'Block Secrets in CI/CD': "cookbook/deploy-vault-sentinel.md"
-      - 'Enforce Supply Chain Firewall': "cookbook/enforce-supply-chain-firewall.md"
+      - 'Enforce Import Policy Gate': "cookbook/enforce-import-policy-gate.md"
       - 'Hunt Encrypted Payloads (X-Ray)': "cookbook/detect-binary-anomalies.md"
       - 'Audit Local AI Models (Zero-RAM)': "cookbook/audit-local-ai-models.md"
       - 'Detect Architectural Drift & Trojans': "cookbook/detect-architectural-drift.md"
       - 'Map Legacy COBOL Monoliths': "cookbook/map-cobol-monoliths.md"
       - 'Scaffold Java Spring Boot': "cookbook/scaffold-spring-boot.md"
       - 'Cross-Cultural M&A Due Diligence': "cookbook/Cross-Cultural-M&A-Technical-Due-Diligence.md"
+      - 'Cross-Language Lineage & Borrowing': "cookbook/cross-language-lineage-and-horizontal-borrowing.md"
+      - 'Clean-Room & Provenance Audits in CI': "cookbook/verify-clean-room-and-lineage-in-ci.md"
+      - 'Attribute AI Model Style Across Languages': "cookbook/attribute-ai-model-style-across-languages.md"
+      - 'Verify Scan Quality & Triage Gaps': "cookbook/verify-scan-quality-and-triage-lexical-gaps.md"
+      - 'LLM Playbook: Structural Comparison': "cookbook/llm-agent-structural-comparison-playbook.md"
+      - 'LLM Playbook: Disagreement Triage': "cookbook/llm-disagreement-cell-triage-and-issue-filing.md"
       - 'COBOL Microservice Slicing': "cookbook/cobol-microservice-slicing.md"
       - 'COBOL to Java Build System': "cookbook/cobol-to-java-automated-spring-boot-build-system.md"
       - 'COBOL to Java Serialization': "cookbook/cobol-to-java-mainframe-data-serialization-forge.md"
@@ -130,6 +137,7 @@ nav:
       - 'Welcome to the Museum': 'museum-of-code/index.md'
       - "DOOM's DNA (interactive)": "https://squid-protocol.github.io/gitgalaxy/museum-of-code/doom-dna/"
       - "DOOM's DNA (text edition)": 'museum-of-code/teardown-of-doom.md'
+      - "Teardown of DOOM ports (long form)": 'museum-of-code/teardown-of-doom-ports-long-form.md'
       - "Every Model Has a Tell (interactive)": "https://squid-protocol.github.io/gitgalaxy/museum-of-code/agent-habits/"
       - "Every Model Has a Tell (text edition)": 'museum-of-code/every-model-has-a-tell.md'
   - '🤖 AI Agent Directives':
@@ -363,7 +371,7 @@ nav:
         - 'AI AppSec Sensor': "02-17-ai-appsec-sensor.md"
         - 'Dev Agent Firewall': "02-18-dev-agent-firewall.md"
         - 'Neural Auditor': "02-19-neural-auditor.md"
-        - 'Security Auditor (XGBoost)': "02-20-security-auditor.md"
+        - 'Security Auditor (classifier removed)': "02-20-security-auditor.md"
         - 'SQLite Record Keeper': "02-21-record-keeper.md"
         - 'State Rehydrator': "02-22-state-rehydrator.md"
     - '3. Validation & Outlook':
@@ -379,16 +387,18 @@ nav:
         - 'Claim 9 (Universal Logic Extraction)': "03-09-claim-9-universal-logic-extraction.md"
         - 'Claim 10 (AST vs Heuristic Paradigm)': "03-10-claim-10-ast-vs-heuristic-parsing.md"
         - 'Claim 11 (Multi-Signal Language Detection)': "03-11-claim-11-multi-signal-detection.md"
+        - 'Claim 12 (Seed-Extend & Keyword Lattices)': "03-12-seed-extend-and-keyword-lattices.md"
+        - 'Claim 13 (Open Copy & Clean-Room Questions)': "03-13-open-copy-and-clean-room-questions.md"
         - 'Future Outlooks': "03-20-future-outlooks.md"
     - '4. Security Tools & Spokes':
         - 'Competitive Landscape': "04-00-security_landscape.md"
         - 'Full API Network Map': "04-01-full-api-network-map.md"
         - 'SBOM Generator': "04-02-sbom-generator.md"
-        - 'Supply Chain Firewall': "04-03-supply-chain-firewall.md"
+        - 'Import Policy Gate': "04-03-import-policy-gate.md"
         - 'Vault Sentinel': "04-04-vault-sentinel.md"
         - 'Binary Anomaly Detector': "04-05-binary-anomaly-detector.md"
         - 'PII Leak Hunter': "04-06-pii-leak-hunter.md"
-        - 'Terabyte Log Scanner': "04-07-terabyte-log-scanner.md"
+        - 'Log Scanner': "04-07-log-scanner.md"
     - '5. Legacy Modernization':
         - 'Legacy Refraction Controller': "05-01-legacy-refraction-controller.md"
         - 'Spring Boot Scaffolding': "05-02-spring-boot-scaffolding.md"
@@ -400,8 +410,8 @@ nav:
         - 'DAG Architect': "05-08-dag-architect.md"
         - 'ETL Unpacker': "05-09-etl-unpacker.md"
         - 'Graveyard Reaper': "05-10-graveyard-reaper.md"
-        - 'Zero-Trust Meta Auditor': "05-11-jcl-meta-auditor.md"
-        - 'Zero-Trust JCL Forge': "05-12-zero-trust-jcl-forge.md"
+        - 'JCL Meta Auditor': "05-11-jcl-meta-auditor.md"
+        - 'Verified JCL Forge': "05-12-zero-trust-jcl-forge.md"
         - 'Lexical Patcher': "05-13-lexical-patcher.md"
         - 'Microservice Slicer': "05-14-microservice-slicer.md"
         - 'Cloud Schema Forge': "05-15-cloud-schema-forge.md"
@@ -449,3 +459,9 @@ nav:
         - 'Injection Surface Exposure': "08-21-injection-surface-exposure.md"
         - 'Memory Corruption Exposure': "08-22-memory-corruption-exposure.md"
         - 'Hardcoded Secrets Exposure': "08-23-hardcoded-secrets-exposure.md"
+        - 'Reach Sensor': "08-24-reach-sensor.md"
+        - 'Library Surface': "08-25-library-surface.md"
+        - 'Change Report': "08-26-change-report.md"
+        - 'Activity Sensor': "08-27-activity-sensor.md"
+        - 'Blast Radius of a Change': "08-28-blast-radius.md"
+        - 'Repair Radius': "08-29-repair-radius.md"

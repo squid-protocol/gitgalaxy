@@ -1,0 +1,249 @@
+{
+ "format": "gitgalaxy-evidence/1",
+ "case": "carddemo-readacct",
+ "program": "CBACT01C",
+ "kind": "batch",
+ "port": {
+  "paths": [],
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "entry_points": [],
+  "det_port": true
+ },
+ "inputs": {
+  "port": {
+   "paths": [
+    "tests/equivalence/carddemo-readacct/port/**"
+   ],
+   "files": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "case": {
+   "paths": [
+    "tests/equivalence/carddemo-readacct/**"
+   ],
+   "files": 2,
+   "sha256": "134250b563eeae244235bf692a996ca1b2526718b54b0723fd9be31480f906d6"
+  },
+  "harness": {
+   "paths": [
+    "tests/tools/equivalence.py",
+    "tests/tools/equivalence_common.py",
+    "tests/tools/equivalence_java.py",
+    "tests/tools/equivalence_inputs.py",
+    "tests/tools/equivalence_cics.py",
+    "tests/tools/equivalence_cics_compare.py",
+    "tests/tools/equivalence_cics_containers.py",
+    "tests/tools/equivalence_cics_filecontrol.py",
+    "tests/tools/equivalence_cics_conditions.py",
+    "tests/tools/equivalence_cics_faults.py",
+    "tests/tools/equivalence_cics_tempstorage.py",
+    "tests/tools/equivalence_cics_taskcontrol.py",
+    "tests/tools/equivalence_cics_counters.py",
+    "tests/tools/equivalence_cics_program.py",
+    "tests/tools/equivalence_cics_storage.py",
+    "tests/tools/equivalence_cics_system.py",
+    "tests/tools/equivalence_cics_tdqueue.py",
+    "tests/tools/equivalence_cics_terminal.py",
+    "tests/tools/equivalence_cics_web.py",
+    "tests/tools/equivalence_cics_pointer.py",
+    "tests/tools/equivalence_call.py",
+    "tests/tools/equivalence_cache.py",
+    "tests/tools/equivalence_db2.py",
+    "tests/tools/equivalence_oracle.py",
+    "tests/tools/cobol_coverage.py",
+    "tests/tools/java_target_matrix.py",
+    "tests/tools/equivalence_ims.py"
+   ],
+   "files": 27,
+   "sha256": "1c80009ea98039775e527356b9eaae7fb2391ced454ea1d29c6e3f3bf30cfe7b",
+   "components": {
+    "harness:core": "62a341106e926712dd8f10b40631051bbe4a5f90b28bdb2a3347054ad68b3de5"
+   }
+  },
+  "oracle": {
+   "paths": [
+    "tests/equivalence/gnucobol.Dockerfile",
+    "tests/equivalence/gnucobol-db2.Dockerfile",
+    "tests/equivalence/odbc_cli.pin",
+    "tests/equivalence/cics/**",
+    "tests/equivalence/le/**",
+    "tests/equivalence/faults/**",
+    "tests/equivalence/db2/**",
+    "tests/tools/equivalence_sql.py",
+    "tests/equivalence/ims/ggdli.c"
+   ],
+   "files": 60,
+   "sha256": "8f6ffcb005e4234bdf135dcce1b09a44cdd9edde608e3b3875e2dc02631bbee4",
+   "components": {
+    "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
+    "oracle:file-io": "e74b2733865b6c48f5ccf8d292c81c28e4827e0229e7383baeb7a3a26327f501",
+    "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
+   }
+  },
+  "generator": {
+   "paths": [
+    "gitgalaxy/tools/cobol_to_java/**"
+   ],
+   "files": 168,
+   "sha256": "0df305d1b79f0d2672edeef0f07f11413076d2ab81921c8c462430a00ef3537f",
+   "components": {
+    "generator:core": "6ab53ce6360f7563b5166a0cd0784b1e99545b57b545e3d30fafce8a71bbad4c",
+    "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
+    "generator:det/hlasm": "c7117c636ab25d2ccb7b4e2d7f23766ddacb9c9f7600c2fd6d894a49a60f4748",
+    "generator:det/replace": "63b00b343ede85ea6ee431a521c5094d52bf03a347cd30bd56d30d821f0bae9c",
+    "generator:det/source": "1d5fe79dcd2779dbb9d9d8ab8b79bc70645f7a355812d9a65b0642855b9071cc"
+   }
+  },
+  "corpus": {
+   "name": "aws-mainframe-modernization-carddemo",
+   "ref": "59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e",
+   "sha256": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919"
+  },
+  "differences": {
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "options": {
+   "sha256": "eb617c677d4fa68b04a11bcd104dca518d3f512287161f4ef6125b4e964353dc",
+   "semantic_sha256": "be1b93eb5a2f1d6cb3ab87223de8050850df4068c3674fe5e9d6377d01de0426",
+   "legacy_semantic_sha256": "be1b93eb5a2f1d6cb3ab87223de8050850df4068c3674fe5e9d6377d01de0426",
+   "estate": "aws-mainframe-modernization-carddemo",
+   "effective": {
+    "estate": "aws-mainframe-modernization-carddemo",
+    "compiler": {
+     "product": "Enterprise COBOL",
+     "version": "6.3"
+    },
+    "parm": [
+     "ARITH(COMPAT)",
+     "INTDATE(ANSI)",
+     "NUMPROC(NOPFD)",
+     "TRUNC(STD)",
+     "OPTIMIZE(0)",
+     "NSYMBOL(NATIONAL)",
+     "DISPSIGN(COMPAT)",
+     "CODEPAGE(1140)",
+     "NOSSRANGE",
+     "ZONEDATA(PFD)",
+     "APOST",
+     "LIST",
+     "MAP",
+     "NUMBER",
+     "NOSEQ"
+    ],
+    "declared_parm": [
+     "ARITH(COMPAT)",
+     "INTDATE(ANSI)",
+     "NUMPROC(NOPFD)",
+     "TRUNC(STD)",
+     "OPTIMIZE(0)",
+     "NSYMBOL(NATIONAL)",
+     "DISPSIGN(COMPAT)",
+     "CODEPAGE(1140)",
+     "NOSSRANGE",
+     "ZONEDATA(PFD)",
+     "APOST",
+     "LIST",
+     "MAP",
+     "NUMBER",
+     "NOSEQ"
+    ],
+    "semantic": {
+     "ARITH": "COMPAT",
+     "INTDATE": "ANSI",
+     "NUMPROC": "NOPFD",
+     "TRUNC": "STD"
+    },
+    "runtime": {
+     "le": {
+      "runtime_options.ABTERMENC": "ABEND",
+      "runtime_options.STORAGE": "NONE,NONE,NONE,0K",
+      "runtime_options.TRAP": "ON,SPIE"
+     },
+     "db2": {
+      "bind.CURRENTDATA": "YES",
+      "bind.ISOLATION": "CS",
+      "ccsid.SQLCCSID": "NO",
+      "format.DATE": "ISO",
+      "format.DEC": "15",
+      "format.DECPT": ".",
+      "format.TIME": "ISO",
+      "precompile.PARM": "HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST"
+     },
+     "cics": {
+      "region.LOCALCCSID": "037",
+      "translator.options": "CICS"
+     }
+    }
+   },
+   "runtime_sha256": "486d6880280039b47962e4e97342fe0740f30e991fc7aff36d0fd384b1810abc"
+  },
+  "rules": {
+   "path": "docs/language_status/cobolrt_rules.json",
+   "sha256": "4cfac4744ee44d825afa3acbf5a12b646d0fb25003d1788cc97a386fdab1b09f"
+  },
+  "digest": "9e092e68d56e3fe35afd4c12877be3de05c913e7eece6e2c0e64da947df2853b"
+ },
+ "proof": {
+  "at": "2026-12-12T22:03:45Z",
+  "verdict": "proven",
+  "source": "det-sweep",
+  "runs": 16,
+  "fault_runs": null,
+  "environments": null,
+  "outputs": {},
+  "java_failed": false,
+  "det_sweep": {
+   "ledger": "tests/equivalence/det_sweep_coverage/carddemo-readacct.json",
+   "ledger_sha256": "3164252c2ae80b1edd26a4179c8e6b13aff5f5b114b0f885dde2b0022faa02b0",
+   "measured_at": "36e79c81294c8e71a0c5f43fb9022e63bdc4093b",
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "scenarios": 16
+  },
+  "harness_commit": "286d17e3badac95385fb4600e9e862eca5d070a0",
+  "inputs_digest": "9e092e68d56e3fe35afd4c12877be3de05c913e7eece6e2c0e64da947df2853b",
+  "det_mutation": {
+   "score": 0.8031,
+   "survived": 25,
+   "accounted": 2,
+   "unaccounted": 23,
+   "l5": false,
+   "current": true
+  }
+ },
+ "coverage": {
+  "paragraphs": {
+   "covered": 16,
+   "live": 16
+  },
+  "branches": {
+   "covered": 43,
+   "total": 44
+  },
+  "uncovered_branches": null,
+  "handler_labels": {
+   "covered": null,
+   "total": null
+  },
+  "source": "det sweep at 36e79c81294c8e71a0c5f43fb9022e63bdc4093b (det_coverage_ledger.py)",
+  "inputs_digest": "9e092e68d56e3fe35afd4c12877be3de05c913e7eece6e2c0e64da947df2853b"
+ },
+ "reach": null,
+ "mutation": null,
+ "differences": [],
+ "oracle": {
+  "kind": "gnucobol-models",
+  "compiler": null,
+  "source": "the det sweep's GnuCOBOL runs",
+  "image": null
+ },
+ "provenance": {
+  "written_by": "det",
+  "model": null,
+  "author": null,
+  "note": "the det port: generated by the translator on every run, no committed port"
+ },
+ "approvals": []
+}

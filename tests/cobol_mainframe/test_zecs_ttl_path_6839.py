@@ -66,12 +66,29 @@ def test_704_false_is_stated_undefined_by_ibm_and_netted_but_named():
     assert all(t in u[0]["reason"] for t in ("ttl=abc", "C11", "2026-10-31", "not infeasible"))
     assert io.problems_in({"zecs-zecs001": entries}) == []
     # the class: a family-U entry exists only where a ruling names it (2026-10-29 bounds, 2026-10-31 non-digit data)
-    members = {(c, e["line"], e["outcome"]) for c, es in ledger.items() for e in es if io.is_undefined(e)}
+    members = {(c, e.get("line"), e["outcome"]) for c, es in ledger.items() for e in es if io.is_undefined(e)}
     assert members == {
         ("cbsa-bnk1cac", 611, "true"),
         ("cbsa-bnk1cac", 637, "true"),
         ("cbsa-bnk1cac", 637, "false"),
         ("cbsa-bnk1cac", 717, "true"),
+        ("health-hcimdb01", 221, "WHEN@222"),  # 2026-10-29: a subscript past the ODO count (#9631)
+        # 2026-10-29 bounds ruling: the medication list loads only through a subscript past the ODO count (#9631)
+        ("health-hcm1pl01", 112, "true"),
+        ("health-hcm1pl01", 125, "true"),
+        ("health-hcm1pl01", 138, "true"),
+        ("health-hcm1pl01", 151, "false"),
+        # 2026-10-29 bounds ruling: the GET path's medication branches and paragraph need a subscript past the ODO count (#9631)
+        ("health-hcmrestw", None, "entered"),
+        ("health-hcmrestw", 187, "true"),
+        ("health-hcmrestw", 335, "true"),
+        ("health-hcmrestw", 335, "false"),
+        # 2026-10-29 bounds ruling: POST/PUT read subscript 0, so nothing past it is defined; WRITE-TSQ (paragraph) too (#9631)
+        ("health-hcmrestw", 249, "true"),
+        ("health-hcmrestw", 249, "false"),
+        ("health-hcmrestw", 299, "true"),
+        ("health-hcmrestw", 299, "false"),
+        ("health-hcmrestw", 319, "false"),
         ("zecs-zecs001", 704, "false"),
     }
     # taken out of the bar while uncovered; a proof that reaches it refutes it

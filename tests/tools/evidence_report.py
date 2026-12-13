@@ -66,8 +66,10 @@ committed. The rendered text never calls a program or estate "proven", "verified
 quoted from other tools is reworded to this report's vocabulary.
 
 A level whose coverage is the ledger's last measurement, stale on a SCHEDULED input (harness / oracle), is kept and marked
-(`L3*`, #4730); stale on a BLOCKING input (case, corpus) it drops as before. `--check --live` (the release gate) fails
-while any level is stale; `--deltas` reports stale vs current.
+(`L3*`, #4730); stale on a BLOCKING input (case, corpus) it drops as before. `--check --live` fails while any level
+is stale; `--deltas` reports stale vs current. The release gate is release_evidence_gate.py since 2026-12-06 (a recent
+refresh, named in the note); the rendered report text below still describes the older gate until its fixtures are
+re-blessed.
 
 report.json (`gitgalaxy-evidence-report/1`): {format, estate, burned, bars, levels, oracle, not_measured, measured,
 summary, programs: [{program, level, level_current, stale_since, stale_inputs, next, translation, equivalence, coverage, oracle_backing, assumptions,
@@ -236,6 +238,7 @@ TRANSLATOR_INPUTS = (
     "gitgalaxy/core/compiler_options.py",
     "gitgalaxy/core/copy_libraries.py",  # the system-member text det/engine_layout lays out (#5649)
     "gitgalaxy/core/ebcdic_codecs.py",
+    "gitgalaxy/core/estate_options.py",
     "gitgalaxy/core/source_text.py",
     "tests/tools/det_survey.py",
 )  # fmt: skip
@@ -432,6 +435,7 @@ def record_summary(case: str, status: dict[str, Any] | None) -> dict[str, Any] |
     ran = sorted({c for o in outs.values() for c in o.get("commands") or []})  # #5229: the stub verbs the COBOL ran
     return {
         **({"commands_run": ran} if ran else {}),  # only when non-empty (python-test-traps.md)
+        **({"runtime_rules": rec["runtime_rules"]} if rec.get("runtime_rules") else {}),  # #4713: only when recorded
         "status_at_build": st["status"],
         "stale_inputs": st["stale"],
         "verdict": "all equal" if p.get("verdict") == "proven" else ("none" if not p else "not equal"),
@@ -641,6 +645,25 @@ def level_of(p: dict[str, Any], bars: dict[str, float]) -> tuple[str, list[str]]
     return "L4", [f"every surviving mutant of the det port accounted for (#4628, det_mutation.py: {why})"]
 
 
+# Owner-held levels: (estate, program basename lower-cased) -> (the highest level the report may give, why). One entry per
+# owner ruling; this is not a callee-holes rule, which `level_of` does not apply.
+LEVEL_CAPS: dict[tuple[str, str], tuple[str, str]] = {
+    ("example-health-apis", "hcprestw.cbl"): (
+        "L3",
+        "held below L4 (evidence policy sections 4 and 11; owner, 2026-12-12, #9631): HCP1BU01, which it LINKs, LINKs "
+        "LGUCDB01 and LGSTSQ, which the estate does not hold",
+    ),
+}
+
+
+def capped(estate: str, program: str, level: str, needs: list[str]) -> tuple[str, list[str]]:
+    """`level_of`'s answer, held at the program's owner-ruled cap (LEVEL_CAPS) when it is above it."""
+    cap = LEVEL_CAPS.get((estate, Path(program).name.lower()))
+    if cap is None or LEVELS.index(level) <= LEVELS.index(cap[0]):
+        return level, needs
+    return cap[0], [cap[1]]
+
+
 def mutation_of(case: dict[str, Any] | None, program: str, cache: dict[str, Any]) -> dict[str, Any]:
     """#4628: the det-port mutation result of the case for the program (det_mutation.measured, stale included),
     as the report shows it: the one-line `det_port`, the raw `score` and the L5 inputs."""
@@ -778,6 +801,25 @@ def name_exclusion(translation: dict[str, Any], estate: str, prog: str) -> dict[
     return excl
 
 
+def runtime_rules_of(chosen: dict[str, Any] | None, ledger: dict[str, Any]) -> dict[str, Any] | None:
+    """#4713: Per-program exercised cobolrt rules enriched with live status & calibration, or None if not recorded."""
+    if not chosen:
+        return None
+    raw = (chosen.get("record") or {}).get("runtime_rules")
+    if not raw:
+        led = ledger.get(chosen["case"])
+        if isinstance(led, dict):
+            raw = led.get("runtime_rules")
+    if not isinstance(raw, dict):
+        return None
+    counts = raw.get("counts")
+    if not isinstance(counts, dict) or not counts:
+        return None
+    import cobolrt_exit_report
+
+    return cobolrt_exit_report.summarize_runtime_rules(counts)
+
+
 def build_program(m: dict[str, Any], estate: str, ctx: dict[str, Any]) -> dict[str, Any]:
     r, prog = m["row"], m["program"]
     whole = cc.whole(r)
@@ -819,7 +861,7 @@ def build_program(m: dict[str, Any], estate: str, ctx: dict[str, Any]) -> dict[s
         p["equivalence"] = {"cases": cases, "chosen": c}
         p["coverage"] = coverage_of(c, ctx["swept"], ctx["ledger"])
         p["mutation"] = mutation_of(c, prog, ctx.setdefault("mutation", {}))
-        lvl, nxt = level_of(p, ctx["bars"])
+        lvl, nxt = capped(estate, prog, *level_of(p, ctx["bars"]))
         key = (
             LEVELS.index(lvl),
             c is not None and c["role"] == "program",
@@ -879,6 +921,9 @@ def build_program(m: dict[str, Any], estate: str, ctx: dict[str, Any]) -> dict[s
         m.get("cards") or [],
         (chosen["record"] or {}).get("option_differences") if chosen and chosen["record"] else None,
     )
+    rr = runtime_rules_of(chosen, ctx["ledger"])
+    if rr:  # #4713: only when recorded (no always-present empty key)
+        p["runtime_rules"] = rr
     p["assumptions"] = {
         "named_by_commands": [
             {
@@ -905,6 +950,9 @@ def build_program(m: dict[str, Any], estate: str, ctx: dict[str, Any]) -> dict[s
         "commands": len(p["oracle_backing"]),
         "commands_backed": sum(b["backed"] for b in p["oracle_backing"]),
     }
+    row = m.get("row") or {}
+    if isinstance(row.get("readability"), dict):
+        p["readability"] = dict(row["readability"])
     return p
 
 
@@ -1181,6 +1229,28 @@ def validate(rep: dict[str, Any], strict: bool = False) -> list[str]:
         o = p["options"]
         if o.get("found", 0) + o.get("assumed", 0) != len(o.get("values", [])):
             errs.append(f"programs[{i}].options: found + assumed is not the number of values")
+    for i, p in enumerate(rep.get("programs", [])):
+        if "readability" not in p:
+            continue
+        rd = p["readability"]
+        errs += option_errors(
+            rd,
+            f"programs[{i}].readability",
+            (
+                "fields_lifted",
+                "fields_byte_backed",
+                "fields_total",
+                "lifted_share",
+                "runtime_calls",
+                "runtime_calls_per_statement",
+                "method_count",
+                "method_lines_median",
+                "method_lines_max",
+            ),
+        )
+        if isinstance(rd, dict) and {"fields_lifted", "fields_byte_backed", "fields_total"} <= set(rd):
+            if rd["fields_lifted"] + rd["fields_byte_backed"] != rd["fields_total"]:
+                errs.append(f"programs[{i}].readability: fields_lifted + fields_byte_backed != fields_total")
     for k in ("survey", "programs", "sweeps", "record_status", "det_coverage"):
         if k not in rep.get("measured", {}):
             errs.append(f"measured.{k} missing")
@@ -1205,6 +1275,17 @@ def validate(rep: dict[str, Any], strict: bool = False) -> list[str]:
         sss = rep.get("summary", {}).get("histogram_stale_survey")
         if sss is not None and sum(sss.values()) != sum(bool(p.get("survey_stale")) for p in rep.get("programs", [])):
             errs.append("summary.histogram_stale_survey disagrees with the programs")
+    for i, p in enumerate(rep.get("programs", [])):
+        if "runtime_rules" in p:
+            rr = p["runtime_rules"]
+            if (
+                not isinstance(rr, dict)
+                or not isinstance(rr.get("rules"), list)
+                or not isinstance(rr.get("summary"), str)
+            ):
+                errs.append(f"programs[{i}].runtime_rules malformed")
+            elif rr.get("total_rules") != len(rr["rules"]):
+                errs.append(f"programs[{i}].runtime_rules.total_rules disagrees with rules")
     hs = rep.get("summary", {}).get("histogram_stale")
     if hs is None:
         if strict:
@@ -1357,7 +1438,8 @@ def preface(rep: dict[str, Any]) -> list[str]:
             "re-sweep makes it current again. A change to the program itself (its port, case, corpus pin, declared "
             "differences or options) is not shown as stale: the level drops, as the old measurement no longer describes "
             "it. A stale level is never a current one: the summary counts them apart, and the release gate "
-            "(`evidence_report.py --check --live`) fails while any program's level is stale. The translation survey is "
+            "(`tests/tools/release_evidence_gate.py`) requires a refresh merged at most 7 days before the tag "
+            "(named in the release note). The translation survey is "
             "fingerprinted too (the det translator, the CICS spec and the core modules it reads): when the translator "
             "in the tree differs from the one the survey ran, every level above L0 is stale on `translator` until the "
             "translation is surveyed again, and the summary counts those apart."
@@ -1407,7 +1489,8 @@ def survey_lines(rep: dict[str, Any]) -> list[str]:
         f"> **Stale survey.** The translation survey ran at commit `{_n(sv.get('sha'))}` and {st['why']}: the "
         f"translator in the tree has fingerprint `{st['now'][:12]}`. The {n} programs at L1 and above are shown as their "
         "last measured level (`*`, stale on `translator`) until the translation is surveyed again (the nightly "
-        "evidence refresh does it); the release gate (`evidence_report.py --check --live`) fails meanwhile.",
+        "evidence refresh does it); the release gate (`tests/tools/release_evidence_gate.py`) requires a recent "
+        "refresh merged at most 7 days before the tag.",
         "",
     ]
 
@@ -1569,11 +1652,23 @@ def program_section(p: dict[str, Any]) -> list[str]:
         out += [f"  - hole: {h}" for h in t["holes"]]
     if t["source_defects"]:
         out.append("  - named source defects: " + "; ".join(t["source_defects"]))
+    if "readability" in p:
+        rd = p["readability"]
+        out.append(
+            f"- **Readability (#4715):** {rd['fields_lifted']}/{rd['fields_total']} fields lifted "
+            f"({rd['lifted_share'] * 100:.1f}%), {rd['runtime_calls']} runtime calls "
+            f"({rd['runtime_calls_per_statement']:.2f}/stmt), "
+            f"{rd['method_count']} methods (median {rd['method_lines_median']} lines, max {rd['method_lines_max']})"
+        )
     if "ladder_exclusion" in p:
         x = p["ladder_exclusion"]
         out.append(f"- **Not a translator gap:** {x['kind_label']} ({x['issue']}): {x['reason']}")
     if "options" in p:
         out += options_lines(p["options"])
+    if "runtime_rules" in p:
+        rr = p["runtime_rules"]
+        out.append(f"- **Runtime rules (#4713):** {rr['summary']}")
+        out += [f"  - `{r['id']}` ({r['hits']} hits, {r['status']}, {r['calibration']})" for r in rr["rules"]]
     if not eq["cases"]:
         out.append("- **Executed equivalence:** no equivalence case runs it")
     for c in eq["cases"]:
@@ -1722,9 +1817,10 @@ def render_index(reports: list[dict[str, Any]]) -> str:
         "(`.github/workflows/evidence-refresh.yml`) regenerates them on every push to main (and nightly) and publishes "
         "them here. Per-PR CI only prints "
         "the level changes a PR would cause in its job summary (`evidence_report.py --deltas --live`; advisory, never a "
-        "failure). A release tag is gated on `evidence_report.py --check --live` being clean AND on every level being "
-        "current: a `(k stale)` cell is a level last measured against an earlier harness or oracle (marked `*` in the "
-        "report), kept instead of counted as 0, and it fails the gate until the scheduled re-sweep refreshes it. The schema check "
+        "failure). A release tag is gated on `tests/tools/release_evidence_gate.py` (a refresh merged at most 7 days "
+        "before the tag, named in the release note): a `(k stale)` cell is a level last measured against an earlier "
+        "harness or oracle (marked `*` in the report), kept instead of counted as 0 until the scheduled re-sweep "
+        "refreshes it. The schema check "
         "(`test_committed_report_validates`), the evidence-record staleness check and the det-sweep baseline stay "
         "blocking in every PR; a PR still re-runs the proof of a record it makes stale.",
         "",
@@ -1829,9 +1925,8 @@ def deltas_markdown(live: bool = False) -> str:
     now = [new["summary"] for _e, _old, new in built]
     n = sum(s["programs"] for s in now)
     lines += [
-        f"Levels now: {n - len(sl)} current, {len(sl)} stale (last measured, awaiting a re-check; the release gate "
-        + ("fails" if sl else "would pass on levels")
-        + "). "
+        f"Levels now: {n - len(sl)} current, {len(sl)} stale (last measured, awaiting a re-check; "
+        "release tags require a refresh within 7 days via `tests/tools/release_evidence_gate.py`). "
         + "; ".join(
             f"{lv}+: {sum(plus(s, lv) for s in now)} ({sum(plus(s, lv, 'histogram_stale') for s in now)} stale)"
             for lv in ("L3", "L4")
@@ -1841,7 +1936,7 @@ def deltas_markdown(live: bool = False) -> str:
     ss = stale_surveys(built) if live else []
     if ss:
         lines += [
-            "The translation survey is stale (the release gate fails): "
+            "The translation survey is stale (awaiting nightly refresh; release tags require a refresh within 7 days): "
             + "; ".join(f"{e} (surveyed at {sha[:12]}: {why})" for e, sha, why in ss),
             "",
         ]

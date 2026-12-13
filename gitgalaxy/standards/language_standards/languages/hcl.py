@@ -40,8 +40,8 @@ DEFINITION: dict[str, Any] = {
     "exact_matches": [],
     "discriminators": [],
     "shebangs": [],
-    # `#` line comments are stripped. `//` line and `/* */` block comments are legal HCL but rare (Terraform's style
-    # guide and `terraform fmt` use `#`): a block header inside one is not removed from the logic text (#6572 sibling).
+    # `#` and `//` line comments (gitgalaxy_config `language_delimiters`) and `/* */` block comments (the block pre-pass
+    # in prism.py) are all stripped (#9553); Terraform's style guide and `terraform fmt` use `#`.
     "lexical_family": "line_exclusive",
     # #6572: a `#`, `//` or `/* */` comment and a quoted string spanning lines hold no module call, and neither does a
     # `<<EOT` heredoc body (user_data scripts, JSON policies). The pattern walks the one-line strings too so a quote

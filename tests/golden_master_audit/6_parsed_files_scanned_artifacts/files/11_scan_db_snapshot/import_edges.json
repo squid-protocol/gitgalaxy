@@ -2,7 +2,14 @@
   "groups": {
     "ada/alire": {
       "ada/alire/alire-crate_configuration.adb": [
-        "fcall:ada/alire/alire-properties-configurations.adb"
+        "fcall:ada/alire/alire-properties-configurations.adb",
+        "import:ada/alire/alire-directories.adb",
+        "import:ada/alire/alire-origins.adb",
+        "import:ada/alire/alire-roots.ads",
+        "import:ada/alire/alire-solutions.ads"
+      ],
+      "ada/alire/alire-dependencies-states.ads": [
+        "import:ada/alire/alire-user_pins.adb"
       ],
       "ada/alire/alire-directories.adb": [
         "fcall:ada/alire/alire-properties-configurations.adb",
@@ -10,78 +17,131 @@
       ],
       "ada/alire/alire-index_on_disk-loading.adb": [
         "fcall:ada/alire/alire-conditional_trees.adb",
-        "fcall:ada/alire/alire-releases.ads",
         "fcall:ada/functional/test_try_map_to_result.adb"
       ],
       "ada/alire/alire-origins.adb": [
         "fcall:ada/functional/test_try_map_to_result.adb"
       ],
+      "ada/alire/alire-publish.adb": [
+        "import:ada/alire/alire-index_on_disk-loading.adb",
+        "import:ada/alire/alire-releases.ads",
+        "import:ada/alire/alire-toml_index.adb",
+        "import:ada/alire/alire-vcss-git.adb"
+      ],
       "ada/alire/alire-releases.adb": [
         "fcall:ada/alire/alire-conditional_trees.adb",
-        "fcall:ada/alire/alire-directories.adb",
         "fcall:ada/alire/alire-origins.adb",
+        "fcall:ada/alire/alire-releases.ads",
+        "fcall:ada/alire/alire-solutions.adb",
         "fcall:ada/functional/functional-option.adb",
-        "fcall:ada/functional/test_try_map_to_result.adb"
+        "fcall:ada/functional/test_try_map_to_result.adb",
+        "import:ada/alire/alire-directories.adb"
       ],
       "ada/alire/alire-releases.ads": [
-        "fcall:ada/alire/alire-releases.adb",
         "fcall:ada/alire/alire-roots.adb"
       ],
       "ada/alire/alire-roots-editable.adb": [
-        "fcall:ada/alire/alire-roots.adb"
+        "fcall:ada/alire/alire-roots.adb",
+        "import:ada/alire/alire-directories.adb",
+        "import:ada/alire/alire-user_pins.adb",
+        "import:ada/alire/alire-vcss-git.adb"
+      ],
+      "ada/alire/alire-roots.adb": [
+        "fcall:ada/functional/test_try_map_to_result.adb",
+        "import:ada/alire/alire-origins.adb",
+        "import:ada/alire/alire-solutions-diffs.adb"
       ],
       "ada/alire/alire-roots.ads": [
-        "fcall:ada/alire/alire-roots.adb"
+        "import:ada/alire/alire-crate_configuration.adb",
+        "import:ada/alire/alire-dependencies-states.ads",
+        "import:ada/alire/alire-directories.adb",
+        "import:ada/alire/alire-solutions.ads",
+        "import:ada/alire/alire-solver.adb"
       ],
       "ada/alire/alire-solutions-diffs.adb": [
-        "fcall:ada/alire/alire-solutions.ads"
+        "fcall:ada/alire/alire-solutions.ads",
+        "import:ada/alire/alire-origins.adb",
+        "import:ada/alire/alire-toolchains.adb",
+        "import:ada/alire/alire-user_pins.adb"
+      ],
+      "ada/alire/alire-solutions.adb": [
+        "fcall:ada/alire/alire-directories.adb",
+        "import:ada/alire/alire-solutions-diffs.adb"
       ],
       "ada/alire/alire-solutions.ads": [
-        "fcall:ada/alire/alire-solutions.adb"
+        "import:ada/alire/alire-roots.ads",
+        "import:ada/alire/alire-solutions-diffs.adb"
       ],
       "ada/alire/alire-solver.adb": [
-        "fcall:ada/alire/alire-conditional_trees.adb"
+        "import:ada/alire/alire-dependencies-states.ads",
+        "import:ada/alire/alire-toolchains.adb"
       ],
       "ada/alire/alire-test-runner.adb": [
-        "fcall:ada/alire/alire-directories.adb",
         "fcall:ada/alire/alire-properties-configurations.adb",
-        "fcall:ada/alire/alire-solutions.ads"
+        "fcall:ada/alire/alire-solutions.ads",
+        "import:ada/alire/alire-directories.adb"
       ],
       "ada/alire/alire-toml_index.adb": [
         "fcall:ada/alire/alire-releases.adb",
-        "fcall:ada/functional/test_try_map_to_result.adb"
+        "fcall:ada/functional/test_try_map_to_result.adb",
+        "import:ada/alire/alire-directories.adb",
+        "import:ada/alire/alire-vcss-git.adb"
       ],
       "ada/alire/alire-toolchains.adb": [
-        "fcall:ada/alire/alire-releases.adb"
+        "fcall:ada/alire/alire-releases.adb",
+        "import:ada/alire/alire-directories.adb"
       ],
       "ada/alire/alire-user_pins.adb": [
-        "fcall:ada/alire/alire-origins.adb",
-        "fcall:ada/alire/alire-vcss-git.adb"
+        "fcall:ada/alire/alire-vcss-git.adb",
+        "import:ada/alire/alire-directories.adb",
+        "import:ada/alire/alire-origins.adb"
       ],
       "ada/alire/alire-vcss-git.adb": [
-        "fcall:ada/alire/alire-directories.adb",
-        "fcall:ada/functional/test_try_map_to_result.adb"
+        "fcall:ada/functional/test_try_map_to_result.adb",
+        "import:ada/alire/alire-directories.adb"
       ],
       "ada/alire/alr-commands-init.adb": [
         "fcall:ada/alire/alire-properties-configurations.adb",
-        "fcall:ada/alire/alr-commands.adb"
+        "fcall:ada/alire/alr-commands.adb",
+        "import:ada/alire/alire-directories.adb"
       ],
       "ada/alire/alr-commands-self_update.adb": [
         "fcall:ada/alire/alr-commands.adb"
       ],
       "ada/alire/alr-commands-show.adb": [
-        "fcall:ada/alire/alr-commands.adb"
+        "fcall:ada/alire/alr-commands.adb",
+        "import:ada/alire/alire-solutions.ads",
+        "import:ada/alire/alire-solver.adb"
       ],
       "ada/alire/alr-commands.adb": [
-        "import:powershell/roslyn/Test.ps1"
+        "import:ada/alire/alire-index_on_disk-loading.adb",
+        "import:ada/alire/alire-solutions.ads",
+        "import:ada/alire/alire-toolchains.adb",
+        "import:ada/alire/alr-commands-init.adb",
+        "import:ada/alire/alr-commands-self_update.adb",
+        "import:ada/alire/alr-commands-show.adb"
       ]
     },
     "ada/functional": {
       "ada/functional/functional-either.adb": [
         "fcall:ada/functional/test_try_map_to_result.adb"
       ],
+      "ada/functional/functional-option.adb": [
+        "fcall:ada/functional/test_try_map_to_result.adb"
+      ],
+      "ada/functional/functional-try-map_to_result.adb": [
+        "fcall:ada/functional/test_try_map_to_result.adb"
+      ],
+      "ada/functional/functional-try-map_to_result_with_param.adb": [
+        "fcall:ada/functional/test_try_map_to_result.adb"
+      ],
       "ada/functional/functional-try.ads": [
-        "fcall:ada/functional/functional-try.adb"
+        "import:ada/functional/functional-option.ads",
+        "import:ada/functional/functional-result.ads"
+      ],
+      "ada/functional/test_try_map_to_result.adb": [
+        "import:ada/functional/functional-try-map_to_result.ads",
+        "import:ada/functional/test_framework.ads"
       ]
     },
     "agc_assembly/apollo-11": {
@@ -94,6 +154,7 @@
         "fcall:agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
         "fcall:agc_assembly/apollo-11/EXECUTIVE.agc",
         "fcall:agc_assembly/apollo-11/INTERPRETER.agc",
+        "fcall:agc_assembly/apollo-11/THE_LUNAR_LANDING.agc",
         "fcall:agc_assembly/apollo-11/WAITLIST.agc"
       ],
       "agc_assembly/apollo-11/EXECUTIVE.agc": [
@@ -106,6 +167,7 @@
         "fcall:agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
         "fcall:agc_assembly/apollo-11/EXECUTIVE.agc",
         "fcall:agc_assembly/apollo-11/INTERPRETER.agc",
+        "fcall:agc_assembly/apollo-11/THE_LUNAR_LANDING.agc",
         "fcall:agc_assembly/apollo-11/WAITLIST.agc"
       ],
       "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": [
@@ -118,16 +180,73 @@
         "fcall:agc_assembly/apollo-11/EXECUTIVE.agc"
       ],
       "agc_assembly/apollo-11/THE_LUNAR_LANDING.agc": [
-        "fcall:agc_assembly/apollo-11/INTERPRETER.agc"
+        "fcall:agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc",
+        "fcall:agc_assembly/apollo-11/INTERPRETER.agc",
+        "fcall:agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc"
       ],
       "agc_assembly/apollo-11/WAITLIST.agc": [
         "fcall:agc_assembly/apollo-11/ALARM_AND_ABORT.agc",
         "fcall:agc_assembly/apollo-11/EXECUTIVE.agc"
       ]
     },
+    "agc_assembly/apollo-11_comanche055_cm": {
+      "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc": [
+        "fcall:agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc",
+        "fcall:agc_assembly/apollo-11_comanche055_cm/INTER-BANK_COMMUNICATION.agc",
+        "fcall:agc_assembly/apollo-11_comanche055_cm/KALCMANU_STEERING.agc",
+        "fcall:agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc"
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc": [
+        "fcall:agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc",
+        "fcall:agc_assembly/apollo-11_comanche055_cm/INTER-BANK_COMMUNICATION.agc",
+        "fcall:agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc",
+        "fcall:agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc"
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/KALCMANU_STEERING.agc": [
+        "fcall:agc_assembly/apollo-11_comanche055_cm/INTER-BANK_COMMUNICATION.agc"
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/ORBITAL_INTEGRATION.agc": [
+        "fcall:agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc"
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": [
+        "fcall:agc_assembly/apollo-11_comanche055_cm/INTER-BANK_COMMUNICATION.agc"
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/REENTRY_CONTROL.agc": [
+        "fcall:agc_assembly/apollo-11_comanche055_cm/INTER-BANK_COMMUNICATION.agc"
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": [
+        "fcall:agc_assembly/apollo-11_comanche055_cm/INTER-BANK_COMMUNICATION.agc"
+      ],
+      "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": [
+        "fcall:agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc",
+        "fcall:agc_assembly/apollo-11_comanche055_cm/INTER-BANK_COMMUNICATION.agc"
+      ]
+    },
+    "agc_assembly/apollo-11_luminary099_lm": {
+      "agc_assembly/apollo-11_luminary099_lm/DAPIDLER_PROGRAM.agc": [
+        "fcall:agc_assembly/apollo-11_luminary099_lm/AOSTASK_AND_AOSJOB.agc",
+        "fcall:agc_assembly/apollo-11_luminary099_lm/P-AXIS_RCS_AUTOPILOT.agc"
+      ],
+      "agc_assembly/apollo-11_luminary099_lm/P-AXIS_RCS_AUTOPILOT.agc": [
+        "fcall:agc_assembly/apollo-11_luminary099_lm/DAPIDLER_PROGRAM.agc",
+        "fcall:agc_assembly/apollo-11_luminary099_lm/TJET_LAW.agc"
+      ],
+      "agc_assembly/apollo-11_luminary099_lm/P12.agc": [
+        "fcall:agc_assembly/apollo-11_luminary099_lm/ASCENT_GUIDANCE.agc",
+        "fcall:agc_assembly/apollo-11_luminary099_lm/SERVICER.agc"
+      ],
+      "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc": [
+        "fcall:agc_assembly/apollo-11_luminary099_lm/AOSTASK_AND_AOSJOB.agc"
+      ]
+    },
     "apex/apex-recipes": {
       "apex/apex-recipes/SOQLRecipes_Tests.cls": [
         "fcall:apex/apex-recipes/SOQLRecipes.cls"
+      ]
+    },
+    "apex/fflib_apex_common": {
+      "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": [
+        "fcall:apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls"
       ]
     },
     "assembly/cosmopolitan": {
@@ -211,7 +330,7 @@
       "c/doom/w_wad.c": [
         "fcall:c/doom/i_system.c",
         "fcall:c/doom/z_zone.c",
-        "fcall:objective-c/worldwideweb/HyperManager.m"
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m"
       ],
       "c/doom/z_zone.c": [
         "fcall:c/doom/i_system.c",
@@ -241,11 +360,11 @@
     },
     "c/sqlite": {
       "c/sqlite/lemon.c": [
-        "fcall:assembly/xv6_x86_kernel/initcode.S"
+        "fcall:assembly/xv6_x86_kernel/initcode.S",
+        "fcall:yacc/prometheus_goyacc/promql_parser_generated_parser.y"
       ],
       "c/sqlite/parse.y": [
-        "fcall:assembly/linux_1_0_kernel/boot_setup.S",
-        "fcall:cobol/gnucobol_internals/parser.y",
+        "fcall:objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m",
         "fcall:objective-c/worldwideweb/Anchor.m"
       ]
     },
@@ -652,6 +771,7 @@
       "cobol/cics-banking-sample-application-cbsa/BNK1CAC.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/CREACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/CREACC.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
       ],
@@ -665,12 +785,14 @@
       "cobol/cics-banking-sample-application-cbsa/BNK1CCS.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/CRECUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/CRECUST.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
       ],
       "cobol/cics-banking-sample-application-cbsa/BNK1CRA.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/DBCRFUN.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/DBCRFUN.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
       ],
@@ -678,6 +800,8 @@
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/DELACC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/DELACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQACC.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/INQACC.cpy"
@@ -687,6 +811,9 @@
         "call:cobol/cics-banking-sample-application-cbsa/DELCUS.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/UPDCUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/DELCUS.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/UPDCUST.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
@@ -697,6 +824,7 @@
       "cobol/cics-banking-sample-application-cbsa/BNK1TFN.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/XFRFUN.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/XFRFUN.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
       ],
@@ -704,6 +832,8 @@
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQACC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/UPDACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/UPDACC.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
       ],
@@ -741,6 +871,8 @@
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ACCDB2.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ACCOUNT.cpy",
@@ -793,6 +925,8 @@
         "call:cobol/cics-banking-sample-application-cbsa/DELACC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/DELACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ACCOUNT.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/CUSTOMER.cpy",
@@ -823,6 +957,7 @@
       "cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ACCDB2.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ACCOUNT.cpy",
@@ -871,28 +1006,33 @@
         "call:cobol/cics-genapp/lgacdb02.cbl",
         "call:cobol/cics-genapp/lgacvs01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
       ],
       "cobol/cics-genapp/lgacdb02.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
       ],
       "cobol/cics-genapp/lgacus01.cbl": [
         "call:cobol/cics-genapp/lgacdb01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy"
       ],
       "cobol/cics-genapp/lgacvs01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgapdb01.cbl": [
         "call:cobol/cics-genapp/lgapvs01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
@@ -900,10 +1040,12 @@
       "cobol/cics-genapp/lgapol01.cbl": [
         "call:cobol/cics-genapp/lgapdb01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgapvs01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgastat1.cbl": [
@@ -912,20 +1054,24 @@
       "cobol/cics-genapp/lgdpdb01.cbl": [
         "call:cobol/cics-genapp/lgdpvs01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
       ],
       "cobol/cics-genapp/lgdpol01.cbl": [
         "call:cobol/cics-genapp/lgdpdb01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgdpvs01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgicdb01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
@@ -933,11 +1079,13 @@
       "cobol/cics-genapp/lgicus01.cbl": [
         "call:cobol/cics-genapp/lgicdb01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy"
       ],
       "cobol/cics-genapp/lgipdb01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
@@ -945,6 +1093,7 @@
       "cobol/cics-genapp/lgipol01.cbl": [
         "call:cobol/cics-genapp/lgipdb01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy"
       ],
@@ -952,6 +1101,9 @@
         "call:cobol/cics-genapp/lgacus01.cbl",
         "call:cobol/cics-genapp/lgicus01.cbl",
         "call:cobol/cics-genapp/lgucus01.cbl",
+        "fcall:cobol/cics-genapp/lgacus01.cbl",
+        "fcall:cobol/cics-genapp/lgicus01.cbl",
+        "fcall:cobol/cics-genapp/lgucus01.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgtestp1.cbl": [
@@ -959,6 +1111,10 @@
         "call:cobol/cics-genapp/lgdpol01.cbl",
         "call:cobol/cics-genapp/lgipol01.cbl",
         "call:cobol/cics-genapp/lgupol01.cbl",
+        "fcall:cobol/cics-genapp/lgapol01.cbl",
+        "fcall:cobol/cics-genapp/lgdpol01.cbl",
+        "fcall:cobol/cics-genapp/lgipol01.cbl",
+        "fcall:cobol/cics-genapp/lgupol01.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgtestp2.cbl": [
@@ -966,6 +1122,10 @@
         "call:cobol/cics-genapp/lgdpol01.cbl",
         "call:cobol/cics-genapp/lgipol01.cbl",
         "call:cobol/cics-genapp/lgupol01.cbl",
+        "fcall:cobol/cics-genapp/lgapol01.cbl",
+        "fcall:cobol/cics-genapp/lgdpol01.cbl",
+        "fcall:cobol/cics-genapp/lgipol01.cbl",
+        "fcall:cobol/cics-genapp/lgupol01.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgtestp3.cbl": [
@@ -973,17 +1133,25 @@
         "call:cobol/cics-genapp/lgdpol01.cbl",
         "call:cobol/cics-genapp/lgipol01.cbl",
         "call:cobol/cics-genapp/lgupol01.cbl",
+        "fcall:cobol/cics-genapp/lgapol01.cbl",
+        "fcall:cobol/cics-genapp/lgdpol01.cbl",
+        "fcall:cobol/cics-genapp/lgipol01.cbl",
+        "fcall:cobol/cics-genapp/lgupol01.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgtestp4.cbl": [
         "call:cobol/cics-genapp/lgapol01.cbl",
         "call:cobol/cics-genapp/lgdpol01.cbl",
         "call:cobol/cics-genapp/lgipol01.cbl",
+        "fcall:cobol/cics-genapp/lgapol01.cbl",
+        "fcall:cobol/cics-genapp/lgdpol01.cbl",
+        "fcall:cobol/cics-genapp/lgipol01.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgucdb01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
         "call:cobol/cics-genapp/lgucvs01.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
@@ -991,15 +1159,18 @@
       "cobol/cics-genapp/lgucus01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
         "call:cobol/cics-genapp/lgucdb01.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgucvs01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgupdb01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
         "call:cobol/cics-genapp/lgupvs01.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
@@ -1007,10 +1178,12 @@
       "cobol/cics-genapp/lgupol01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
         "call:cobol/cics-genapp/lgupdb01.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgupvs01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ]
     },
@@ -1042,8 +1215,8 @@
       "cobol/gnucobol_internals/fileio.c": [
         "fcall:assembly/xv6_x86_kernel/initcode.S",
         "fcall:cobol/gnucobol_internals/numeric.c",
-        "fcall:objective-c/worldwideweb/Anchor.m",
-        "fcall:objective-c/worldwideweb/HyperManager.m"
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
+        "fcall:objective-c/worldwideweb/Anchor.m"
       ],
       "cobol/gnucobol_internals/parser.y": [
         "fcall:cobol/gnucobol_internals/codegen.c"
@@ -1089,14 +1262,18 @@
     "cpp/godot": {
       "cpp/godot/editor_node.cpp": [
         "fcall:cpp/godot/main.cpp",
+        "fcall:cpp/godot/node.cpp",
+        "fcall:cpp/godot/node.h",
         "fcall:cpp/godot/object.h",
         "fcall:cpp/godot/variant.cpp",
         "fcall:cpp/godot/variant.h",
+        "fcall:yacc/prometheus_goyacc/promql_parser_generated_parser.y",
         "import:cpp/godot/editor_node.h",
         "import:cpp/godot/main.h"
       ],
       "cpp/godot/editor_node.h": [
-        "fcall:cpp/godot/editor_node.cpp"
+        "fcall:cpp/godot/editor_node.cpp",
+        "fcall:cpp/godot/node.h"
       ],
       "cpp/godot/gdscript_vm.cpp": [
         "fcall:cpp/godot/variant.cpp",
@@ -1114,10 +1291,12 @@
         "fcall:cpp/godot/object.h",
         "fcall:cpp/godot/variant.cpp",
         "fcall:cpp/godot/variant.h",
+        "fcall:yacc/prometheus_goyacc/promql_parser_generated_parser.y",
         "import:cpp/godot/node.h"
       ],
       "cpp/godot/node.h": [
         "fcall:cpp/godot/node.cpp",
+        "fcall:cpp/godot/object.cpp",
         "fcall:cpp/godot/variant.h",
         "import:cpp/godot/object.h"
       ],
@@ -1153,12 +1332,106 @@
       "cpp/powertoys/FancyZones.cpp": [
         "import:cpp/powertoys/FancyZones.h"
       ],
-      "cpp/powertoys/centralized_kb_hook.cpp": [
-        "fcall:c/sqlite/lemon.c"
+      "cpp/powertoys/logger.cpp": [
+        "fcall:yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y"
       ],
       "cpp/powertoys/main.cpp": [
         "fcall:cpp/powertoys/logger.cpp",
         "import:cpp/powertoys/powertoy_module.h"
+      ]
+    },
+    "crystal/crystal_stdlib_http": {
+      "crystal/crystal_stdlib_http/client.cr": [
+        "fcall:crystal/crystal_stdlib_http/client_response.cr",
+        "fcall:crystal/crystal_stdlib_http/headers.cr",
+        "import:crystal/crystal_stdlib_http/common.cr",
+        "import:nim/nim_stdlib/base64.nim"
+      ],
+      "crystal/crystal_stdlib_http/client_response.cr": [
+        "fcall:crystal/crystal_stdlib_http/common.cr",
+        "fcall:crystal/crystal_stdlib_http/cookies.cr"
+      ],
+      "crystal/crystal_stdlib_http/common.cr": [
+        "fcall:crystal/crystal_stdlib_http/client_response.cr",
+        "import:crystal/crystal_stdlib_http/content.cr",
+        "import:crystal/crystal_stdlib_http/cookie.cr",
+        "import:crystal/crystal_stdlib_http/cookies.cr",
+        "import:crystal/crystal_stdlib_http/formdata.cr",
+        "import:crystal/crystal_stdlib_http/headers.cr",
+        "import:crystal/crystal_stdlib_http/request.cr"
+      ],
+      "crystal/crystal_stdlib_http/content.cr": [
+        "import:crystal/crystal_stdlib_http/common.cr"
+      ],
+      "crystal/crystal_stdlib_http/cookie.cr": [
+        "import:crystal/crystal_stdlib_http/common.cr"
+      ],
+      "crystal/crystal_stdlib_http/cookies.cr": [
+        "import:crystal/crystal_stdlib_http/cookie.cr"
+      ],
+      "crystal/crystal_stdlib_http/formdata.cr": [
+        "fcall:crystal/crystal_stdlib_http/common.cr",
+        "fcall:crystal/crystal_stdlib_http/formdata_builder.cr",
+        "fcall:crystal/crystal_stdlib_http/formdata_parser.cr"
+      ],
+      "crystal/crystal_stdlib_http/formdata_builder.cr": [
+        "fcall:crystal/crystal_stdlib_http/common.cr",
+        "fcall:crystal/crystal_stdlib_http/headers.cr"
+      ],
+      "crystal/crystal_stdlib_http/formdata_parser.cr": [
+        "fcall:crystal/crystal_stdlib_http/formdata_part.cr"
+      ],
+      "crystal/crystal_stdlib_http/formdata_part.cr": [
+        "fcall:crystal/crystal_stdlib_http/formdata.cr"
+      ],
+      "crystal/crystal_stdlib_http/headers.cr": [
+        "import:crystal/crystal_stdlib_http/common.cr"
+      ],
+      "crystal/crystal_stdlib_http/request.cr": [
+        "fcall:crystal/crystal_stdlib_http/cookies.cr",
+        "import:crystal/crystal_stdlib_http/common.cr",
+        "import:crystal/crystal_stdlib_http/params.cr"
+      ],
+      "crystal/crystal_stdlib_http/server.cr": [
+        "import:crystal/crystal_stdlib_http/common.cr",
+        "import:crystal/crystal_stdlib_http/log.cr"
+      ],
+      "crystal/crystal_stdlib_http/server_context.cr": [
+        "import:crystal/crystal_stdlib_http/request.cr"
+      ]
+    },
+    "crystal/kemal_framework": {
+      "crystal/kemal_framework/kemal.cr": [
+        "fcall:crystal/crystal_stdlib_http/server.cr",
+        "fcall:crystal/kemal_framework/kemal_cli.cr",
+        "fcall:crystal/kemal_framework/kemal_config.cr",
+        "fcall:crystal/kemal_framework/kemal_dsl.cr",
+        "import:python/twisted/http.py"
+      ],
+      "crystal/kemal_framework/kemal_cli.cr": [
+        "fcall:crystal/kemal_framework/kemal_config.cr"
+      ],
+      "crystal/kemal_framework/kemal_config.cr": [
+        "fcall:crystal/kemal_framework/kemal_exception_handler.cr"
+      ],
+      "crystal/kemal_framework/kemal_dsl.cr": [
+        "fcall:crystal/crystal_stdlib_http/request.cr",
+        "fcall:crystal/crystal_stdlib_http/server_context.cr",
+        "fcall:crystal/kemal_framework/kemal_config.cr",
+        "fcall:crystal/kemal_framework/kemal_event_stream.cr",
+        "fcall:crystal/kemal_framework/kemal_ext_response.cr",
+        "fcall:crystal/kemal_framework/kemal_filter_handler.cr"
+      ],
+      "crystal/kemal_framework/kemal_exception_handler.cr": [
+        "fcall:crystal/crystal_stdlib_http/server_handler.cr",
+        "fcall:crystal/kemal_framework/kemal_config.cr"
+      ],
+      "crystal/kemal_framework/kemal_filter_handler.cr": [
+        "fcall:crystal/crystal_stdlib_http/server_handler.cr",
+        "fcall:crystal/kemal_framework/kemal_config.cr"
+      ],
+      "crystal/kemal_framework/kemal_handler.cr": [
+        "fcall:crystal/crystal_stdlib_http/server_handler.cr"
       ]
     },
     "csd/carddemo": {
@@ -1194,8 +1467,7 @@
         "fcall:csharp/roslyn/CSharpSyntaxTree.cs",
         "fcall:csharp/roslyn/DiagnosticAnalyzer.cs",
         "fcall:csharp/roslyn/LanguageParser.cs",
-        "fcall:csharp/roslyn/MethodCompiler.cs",
-        "import:java/springboot/Binder.java"
+        "fcall:csharp/roslyn/MethodCompiler.cs"
       ],
       "csharp/roslyn/CSharpSyntaxTree.cs": [
         "fcall:csharp/roslyn/LanguageParser.cs"
@@ -1210,8 +1482,18 @@
       ],
       "csharp/roslyn/Workspace.cs": [
         "fcall:csharp/roslyn/CSharpCompilation.cs",
-        "fcall:csharp/roslyn/CSharpSyntaxTree.cs",
-        "import:haskell/pandoc/Options.hs"
+        "fcall:csharp/roslyn/CSharpSyntaxTree.cs"
+      ]
+    },
+    "csharp/runtime_linq": {
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": [
+        "fcall:csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs"
+      ],
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": [
+        "fcall:csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs"
+      ],
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": [
+        "fcall:csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs"
       ]
     },
     "css/tailwindcss_atrules": {
@@ -1219,6 +1501,11 @@
         "import:css/tailwindcss_atrules/preflight.css",
         "import:css/tailwindcss_atrules/theme.css",
         "import:css/tailwindcss_atrules/utilities.css"
+      ]
+    },
+    "dart/dart_sdk_language_tests": {
+      "dart/dart_sdk_language_tests/tests_language_identifier_built_in_identifier_test.dart": [
+        "fcall:dart/dart_sdk_language_tests/tests_language_abstract_beats_arguments_test.dart"
       ]
     },
     "dart/flutter": {
@@ -1409,11 +1696,124 @@
     "dockerfile/moby/test_targets": {
       "dockerfile/moby/test_targets/daemon.Dockerfile": [
         "import:lua/cosmopolitan/all.lua",
-        "import:ruby/rails/base.rb",
         "import:tcl/macports_registry/registry.tcl"
+      ]
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/access.ex": [
+        "fcall:elixir/elixir_stdlib/calendar_date_range.ex",
+        "fcall:elixir/phoenix_framework/config.ex",
+        "fcall:elixir/phoenix_framework/debug.ex"
       ],
-      "dockerfile/moby/test_targets/generate-files.Dockerfile": [
-        "import:ruby/rails/base.rb"
+      "elixir/elixir_stdlib/agent_server.ex": [
+        "fcall:elixir/phoenix_framework/config.ex",
+        "fcall:elixir/phoenix_framework/endpoint_cowboy2_adapter.ex"
+      ],
+      "elixir/elixir_stdlib/application.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/phoenix_framework/channel_server.ex"
+      ],
+      "elixir/elixir_stdlib/base.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/elixir_stdlib/calendar_date_range.ex",
+        "import:elixir/elixir_stdlib/bitwise.ex"
+      ],
+      "elixir/elixir_stdlib/calendar.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/elixir_stdlib/application.ex",
+        "fcall:elixir/elixir_stdlib/calendar_date.ex",
+        "fcall:elixir/elixir_stdlib/calendar_date_range.ex"
+      ],
+      "elixir/elixir_stdlib/calendar_date.ex": [
+        "fcall:elixir/elixir_stdlib/calendar.ex",
+        "fcall:elixir/elixir_stdlib/calendar_date_range.ex"
+      ],
+      "elixir/elixir_stdlib/calendar_date_range.ex": [
+        "fcall:elixir/phoenix_framework/config.ex"
+      ],
+      "elixir/elixir_stdlib/calendar_duration.ex": [
+        "fcall:elixir/elixir_stdlib/calendar_date_range.ex"
+      ],
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": [
+        "fcall:elixir/elixir_stdlib/calendar.ex",
+        "fcall:elixir/elixir_stdlib/calendar_date_range.ex"
+      ],
+      "elixir/elixir_stdlib/code_fragment.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/elixir_stdlib/application.ex",
+        "fcall:elixir/elixir_stdlib/atom.ex",
+        "fcall:elixir/elixir_stdlib/calendar_date_range.ex",
+        "fcall:elixir/phoenix_framework/channel_server.ex",
+        "fcall:elixir/phoenix_framework/config.ex"
+      ]
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/agent_test.exs": [
+        "import:elixir/elixir_stdlib/agent.ex"
+      ],
+      "elixir/elixir_tests/application_test.exs": [
+        "fcall:elixir/phoenix_framework/channel_server.ex",
+        "import:elixir/elixir_stdlib/application.ex"
+      ]
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/channel_server.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/elixir_stdlib/agent.ex",
+        "fcall:elixir/phoenix_framework/config.ex",
+        "fcall:elixir/phoenix_framework/endpoint.ex",
+        "fcall:elixir/phoenix_framework/endpoint_cowboy2_adapter.ex"
+      ],
+      "elixir/phoenix_framework/code_reloader_proxy.ex": [
+        "fcall:elixir/elixir_stdlib/agent.ex",
+        "fcall:elixir/phoenix_framework/channel_server.ex"
+      ],
+      "elixir/phoenix_framework/code_reloader_server.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/elixir_stdlib/agent.ex",
+        "fcall:elixir/elixir_stdlib/agent_server.ex",
+        "fcall:elixir/elixir_stdlib/application.ex",
+        "fcall:elixir/elixir_stdlib/calendar_date_range.ex",
+        "fcall:elixir/phoenix_framework/channel_server.ex",
+        "fcall:elixir/phoenix_framework/code_reloader_mix_listener.ex",
+        "fcall:elixir/phoenix_framework/code_reloader_proxy.ex",
+        "fcall:elixir/phoenix_framework/endpoint.ex"
+      ],
+      "elixir/phoenix_framework/config.ex": [
+        "fcall:elixir/elixir_stdlib/application.ex",
+        "fcall:elixir/phoenix_framework/endpoint_cowboy2_adapter.ex"
+      ],
+      "elixir/phoenix_framework/controller_pipeline.ex": [
+        "fcall:elixir/elixir_stdlib/atom.ex",
+        "fcall:elixir/phoenix_framework/digester.ex"
+      ],
+      "elixir/phoenix_framework/debug.ex": [
+        "fcall:elixir/phoenix_framework/channel_server.ex",
+        "fcall:elixir/phoenix_framework/endpoint_cowboy2_adapter.ex"
+      ],
+      "elixir/phoenix_framework/digester.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/elixir_stdlib/agent_server.ex",
+        "fcall:elixir/elixir_stdlib/application.ex",
+        "fcall:elixir/elixir_stdlib/base.ex",
+        "fcall:elixir/elixir_stdlib/calendar.ex",
+        "fcall:elixir/phoenix_framework/channel_server.ex",
+        "fcall:elixir/phoenix_framework/config.ex",
+        "fcall:elixir/phoenix_framework/digester_gzip.ex"
+      ],
+      "elixir/phoenix_framework/digester_gzip.ex": [
+        "fcall:elixir/elixir_stdlib/application.ex"
+      ],
+      "elixir/phoenix_framework/endpoint.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/elixir_stdlib/application.ex",
+        "fcall:elixir/phoenix_framework/channel_server.ex",
+        "fcall:elixir/phoenix_framework/config.ex",
+        "fcall:elixir/phoenix_framework/controller_pipeline.ex"
+      ],
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": [
+        "fcall:elixir/elixir_stdlib/access.ex",
+        "fcall:elixir/elixir_stdlib/application.ex"
       ]
     },
     "embedded_python/meow_turtle": {
@@ -1432,6 +1832,95 @@
         "import:embedded_python/meow_turtle/app.py"
       ]
     },
+    "erlang/cowboy_http_server": {
+      "erlang/cowboy_http_server/cowboy.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_quicer.erl",
+        "fcall:erlang/ranch_socket_pool/ranch.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_clear.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch.erl",
+        "import:erlang/ranch_socket_pool/ranch_protocol.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_compress_h.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_http3.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_req.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_decompress_h.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_http3.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_req.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_handler.erl": [
+        "import:erlang/cowboy_http_server/cowboy_middleware.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_http3.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_children.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_quicer.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_req.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_loop.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_children.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_metrics_h.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_http3.erl",
+        "fcall:erlang/ranch_socket_pool/ranch.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_req.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_clock.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_router.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_req.erl",
+        "import:erlang/cowboy_http_server/cowboy_middleware.erl"
+      ]
+    },
+    "erlang/ranch_socket_pool": {
+      "erlang/ranch_socket_pool/ranch.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_children.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_loop.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_conns_sup.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch_acceptors_sup.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_conns_sup.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_app.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_embedded_sup.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_listener_sup.erl": [
+        "fcall:erlang/ranch_socket_pool/ranch.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_server.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_proxy_header.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_constraints.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_router.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_crc32c.erl"
+      ],
+      "erlang/ranch_socket_pool/ranch_server.erl": [
+        "fcall:erlang/cowboy_http_server/cowboy_loop.erl",
+        "fcall:erlang/cowboy_http_server/cowboy_router.erl",
+        "fcall:erlang/ranch_socket_pool/ranch_conns_sup.erl"
+      ]
+    },
     "fortran/wrf": {
       "fortran/wrf/module_configure.F": [
         "fcall:fortran/wrf/module_initialize_real.F"
@@ -1448,7 +1937,12 @@
         "fcall:fortran/wrf/module_initialize_real.F",
         "import:fortran/wrf/module_configure.F",
         "import:fortran/wrf/module_domain.F",
-        "import:fortran/wrf/module_sf_noahdrv.F"
+        "import:fortran/wrf/module_sf_noahdrv.F",
+        "import:fortran/wrf_physics/phys_module_bl_qnsepbl.F",
+        "import:fortran/wrf_physics/phys_module_cam_mp_modal_aero_initialize_data_phys.F",
+        "import:fortran/wrf_physics/phys_module_cu_camzm_driver.F",
+        "import:fortran/wrf_physics/phys_module_ra_clWRF_support.F",
+        "import:fortran/wrf_physics/phys_module_sf_myjsfc.F"
       ],
       "fortran/wrf/module_sf_noahdrv.F": [
         "fcall:fortran/wrf/module_initialize_real.F"
@@ -1472,6 +1966,34 @@
         "fcall:fortran/wrf/module_initialize_real.F",
         "import:fortran/wrf/module_configure.F",
         "import:fortran/wrf/module_domain.F"
+      ]
+    },
+    "fortran/wrf_physics": {
+      "fortran/wrf_physics/phys_module_cu_camzm_driver.F": [
+        "fcall:fortran/wrf/module_initialize_real.F"
+      ],
+      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": [
+        "fcall:fortran/wrf/module_initialize_real.F",
+        "import:fortran/wrf/module_configure.F",
+        "import:fortran/wrf/module_domain.F"
+      ],
+      "fortran/wrf_physics/phys_module_ra_clWRF_support.F": [
+        "fcall:fortran/wrf/module_initialize_real.F"
+      ]
+    },
+    "fsharp/giraffe_web": {
+      "fsharp/giraffe_web/HttpContextExtensions.fs": [
+        "fcall:fsharp/giraffe_web/Helpers.fs"
+      ],
+      "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": [
+        "fcall:fsharp/giraffe_web/Core.fs"
+      ],
+      "fsharp/giraffe_web/RequestLimitation.fs": [
+        "fcall:fsharp/giraffe_web/Core.fs"
+      ],
+      "fsharp/giraffe_web/Routing.fs": [
+        "fcall:fsharp/giraffe_web/Helpers.fs",
+        "import:fsharp/giraffe_web/FormatExpressions.fs"
       ]
     },
     "go/core": {
@@ -1509,11 +2031,6 @@
       ],
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": [
         "import:perl/mojo/Template.pm"
-      ]
-    },
-    "groovy/gradle": {
-      "groovy/gradle/DefaultPluginManager.java": [
-        "fcall:groovy/gradle/DefaultProject.java"
       ]
     },
     "groovy/gradle_buildlogic_groovy": {
@@ -1602,12 +2119,8 @@
       ]
     },
     "groovy/spock": {
-      "groovy/spock/DeepBlockRewriter.java": [
-        "fcall:groovy/spock/SpecRewriter.java"
-      ],
       "groovy/spock/SpecRewriter.java": [
-        "fcall:groovy/spock/DeepBlockRewriter.java",
-        "fcall:groovy/spock/SpecParser.java"
+        "fcall:groovy/spock/DeepBlockRewriter.java"
       ],
       "groovy/spock/SpockTransform.java": [
         "fcall:groovy/spock/SpecParser.java",
@@ -1650,8 +2163,24 @@
         "import:haskell/pandoc/Shared.hs"
       ]
     },
+    "haskell/aeson_core": {
+      "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": [
+        "import:haskell/pandoc/Options.hs"
+      ],
+      "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": [
+        "import:fsharp/giraffe_web/Json.fs"
+      ],
+      "haskell/aeson_core/examples_src_Generic.hs": [
+        "fcall:haskell/aeson_core/src_Data_Aeson_Decoding.hs"
+      ],
+      "haskell/aeson_core/tests_PropUtils.hs": [
+        "fcall:haskell/aeson_core/src_Data_Aeson_Decoding.hs"
+      ]
+    },
     "haskell/pandoc": {
       "haskell/pandoc/App.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs",
         "import:haskell/pandoc/Filter.hs",
         "import:haskell/pandoc/Pandoc.hs",
         "import:haskell/pandoc/Shared.hs"
@@ -1664,7 +2193,100 @@
         "import:haskell/pandoc/Options.hs"
       ],
       "haskell/pandoc/Shared.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs",
         "import:haskell/pandoc/Pandoc.hs"
+      ]
+    },
+    "haskell/pandoc_writers": {
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": [
+        "fcall:haskell/xmonad_core/tests_Properties_Stack.hs"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
+        "import:haskell/pandoc/Class.hs",
+        "import:haskell/pandoc/Options.hs",
+        "import:haskell/pandoc/Shared.hs",
+        "import:perl/spamassassin/HTML.pm"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs",
+        "import:haskell/pandoc/Options.hs",
+        "import:haskell/pandoc/Shared.hs"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": [
+        "fcall:haskell/xmonad_core/src_XMonad_Operations.hs",
+        "import:haskell/pandoc/Options.hs",
+        "import:haskell/pandoc/Shared.hs"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": [
+        "fcall:haskell/aeson_core/src_Data_Aeson_Decoding.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
+        "import:haskell/pandoc/Options.hs",
+        "import:haskell/pandoc/Shared.hs"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
+        "import:haskell/pandoc/Options.hs",
+        "import:haskell/pandoc/Shared.hs"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs",
+        "import:haskell/pandoc/Options.hs",
+        "import:haskell/pandoc/Shared.hs"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs",
+        "import:haskell/pandoc/Options.hs"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
+        "fcall:haskell/xmonad_core/src_XMonad_Operations.hs",
+        "import:haskell/pandoc/Options.hs",
+        "import:haskell/pandoc/Shared.hs"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs",
+        "fcall:haskell/xmonad_core/src_XMonad_Operations.hs",
+        "import:haskell/pandoc/Options.hs",
+        "import:haskell/pandoc/Shared.hs"
+      ]
+    },
+    "haskell/xmonad_core": {
+      "haskell/xmonad_core/Main.hs": [
+        "fcall:haskell/xmonad_core/src_XMonad_Main.hs"
+      ],
+      "haskell/xmonad_core/src_XMonad.hs": [
+        "import:haskell/xmonad_core/Main.hs"
+      ],
+      "haskell/xmonad_core/src_XMonad_Core.hs": [
+        "fcall:haskell/aeson_core/src_Data_Aeson_Parser_Time.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs",
+        "fcall:haskell/xmonad_core/src_XMonad_Operations.hs",
+        "fcall:haskell/xmonad_core/tests_Properties_Stack.hs",
+        "import:haskell/pandoc/Class.hs"
+      ],
+      "haskell/xmonad_core/src_XMonad_Main.hs": [
+        "fcall:haskell/xmonad_core/src_XMonad_Core.hs",
+        "fcall:haskell/xmonad_core/src_XMonad_Operations.hs",
+        "fcall:haskell/xmonad_core/tests_Properties_GreedyView.hs"
+      ],
+      "haskell/xmonad_core/src_XMonad_Operations.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs",
+        "fcall:haskell/xmonad_core/src_XMonad_Core.hs",
+        "fcall:haskell/xmonad_core/src_XMonad_Main.hs",
+        "fcall:haskell/xmonad_core/tests_Properties_GreedyView.hs"
+      ],
+      "haskell/xmonad_core/tests_Properties_Stack.hs": [
+        "import:solidity/openzeppelin/Proxy.sol"
       ]
     },
     "hlasm/zopeneditor_sample": {
@@ -1672,105 +2294,23 @@
         "import:hlasm/zopeneditor_sample/REGISTRS.asm"
       ]
     },
-    "html/cesium_sandcastle": {
-      "html/cesium_sandcastle/CesiumViewer_index.html": [
-        "import:javascript/jquery/css.js"
-      ]
-    },
-    "html/html5_boilerplate": {
-      "html/html5_boilerplate/dist_index.html": [
-        "import:css/cytoscape_docs/style.css"
-      ],
-      "html/html5_boilerplate/src_index.html": [
-        "import:css/cytoscape_docs/style.css"
-      ]
-    },
-    "html/odoo_mako": {
-      "html/odoo_mako/mako_header.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/odoo_mako/status_display.html": [
-        "import:javascript/jquery/css.js"
-      ]
-    },
-    "html/polyglot_emscripten": {
-      "html/polyglot_emscripten/pyrepl_index.html": [
-        "import:javascript/jquery/css.js"
-      ]
-    },
-    "html/polyglot_odoo": {
-      "html/polyglot_odoo/database_manager.qweb.html": [
-        "import:javascript/jquery/css.js"
-      ]
-    },
-    "html/revealjs_decks": {
-      "html/revealjs_decks/500-slides.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/revealjs_decks/auto-animate.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/revealjs_decks/barebones.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/revealjs_decks/demo.html": [
-        "import:css/cytoscape_docs/reset.css",
-        "import:javascript/jquery/css.js"
-      ],
-      "html/revealjs_decks/math.html": [
-        "import:javascript/jquery/css.js"
-      ]
-    },
-    "html/threejs_shader_examples": {
-      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/threejs_shader_examples/webgl_custom_attributes.html": [
-        "import:javascript/jquery/css.js"
-      ]
-    },
-    "html/vscode_webviews": {
-      "html/vscode_webviews/github_auth_media_index.html": [
-        "import:javascript/jquery/css.js"
-      ],
-      "html/vscode_webviews/workbench.html": [
-        "import:javascript/jquery/css.js"
-      ]
-    },
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": [
         "fcall:java/springboot/Binder.java",
-        "fcall:java/springboot/OnClassCondition.java",
-        "fcall:java/springboot/SpringApplication.java"
-      ],
-      "java/springboot/Binder.java": [
-        "fcall:java/springboot/SpringApplication.java"
-      ],
-      "java/springboot/OnClassCondition.java": [
         "fcall:java/springboot/SpringApplication.java"
       ],
       "java/springboot/SpringApplication.java": [
-        "fcall:java/springboot/AutoConfigurationImportSelector.java",
         "fcall:java/springboot/Binder.java"
       ],
       "java/springboot/WebMvcAutoConfiguration.java": [
         "fcall:java/springboot/AutoConfigurationImportSelector.java",
-        "fcall:java/springboot/Binder.java",
         "fcall:java/springboot/SpringApplication.java"
       ]
     },
     "javascript/jquery": {
       "javascript/jquery/ajax.js": [
-        "import:javascript/jquery/core.js"
+        "import:javascript/jquery/core.js",
+        "import:javascript/jquery/deferred.js"
       ],
       "javascript/jquery/buildFragment.js": [
         "import:javascript/jquery/core.js"
@@ -1811,13 +2351,16 @@
     },
     "jcl/cics-banking-sample-application-cbsa": {
       "jcl/cics-banking-sample-application-cbsa/ABNDPROC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/ACCLOAD.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/BATCH.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/ACCOFFL.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/BATCH.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BANKDATA.jcl": [
@@ -1825,97 +2368,125 @@
         "import:cobol/cics-banking-sample-application-cbsa/CUSTOMER.cpy"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1ACC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1CAC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1CAM.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1CCA.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1CCM.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1CCS.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1CDM.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1CRA.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1DAC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1DAM.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1DCM.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1DCS.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1MAI.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1TFM.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1TFN.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1UAC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1UAM.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNKMENU.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/COMPALL.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/BATCH.jcl",
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/CRDTAGY1.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/CRDTAGY2.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/CRDTAGY3.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/CRDTAGY4.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/CRDTAGY5.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/CREACC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/CRECUST.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
@@ -1973,37 +2544,46 @@
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/DBCRFUN.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/DELACC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/DELCUS.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/EXTDCUST.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/BATCH.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/GETCOMPY.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/GETSCODE.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/INQACC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/INQACCCU.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/INQCUST.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
@@ -2011,14 +2591,17 @@
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/UPDACC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/UPDCUST.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/XFRFUN.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ]
@@ -2041,17 +2624,84 @@
       ]
     },
     "jcl/cobol-programming-course": {
+      "jcl/cobol-programming-course/ADDAMT.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0001J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0002J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0003J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0004J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0005J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0006J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0007J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0008J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0009J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0010J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0011J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0012J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0013J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0014J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0033J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL006AJ.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
       "jcl/cobol-programming-course/CBL0106J.jcl": [
-        "exec:cobol/cobol-programming-course/CBL0106.cbl"
+        "exec:cobol/cobol-programming-course/CBL0106.cbl",
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBLDB21C.jcl": [
+        "exec:jcl/cobol-programming-course/DB2CBL.jcl"
       ],
       "jcl/cobol-programming-course/CBLDB21R.jcl": [
         "exec:cobol/cobol-programming-course/CBLDB21.cbl"
       ],
+      "jcl/cobol-programming-course/CBLDB22C.jcl": [
+        "exec:jcl/cobol-programming-course/DB2CBL.jcl"
+      ],
       "jcl/cobol-programming-course/CBLDB22R.jcl": [
         "exec:cobol/cobol-programming-course/CBLDB22.cbl"
       ],
+      "jcl/cobol-programming-course/CBLDB23C.jcl": [
+        "exec:jcl/cobol-programming-course/DB2CBL.jcl"
+      ],
       "jcl/cobol-programming-course/CBLDB23R.jcl": [
         "exec:cobol/cobol-programming-course/CBLDB23.cbl"
+      ],
+      "jcl/cobol-programming-course/COBRUN.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CRETBL.jcl": [
+        "exec:jcl/cobol-programming-course/DB2JCL.jcl"
       ],
       "jcl/cobol-programming-course/DB2CBL.jcl": [
         "import:jcl/cobol-programming-course/DBRMLIB.jcl"
@@ -2064,13 +2714,34 @@
         "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
       ],
       "jcl/cobol-programming-course/DEPTPAY.JCL": [
-        "exec:cobol/cobol-programming-course/DEPTPAY.CBL"
+        "exec:cobol/cobol-programming-course/DEPTPAY.CBL",
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
       ],
       "jcl/cobol-programming-course/EMPPAY.JCL": [
-        "exec:cobol/cobol-programming-course/EMPPAY.CBL"
+        "exec:cobol/cobol-programming-course/EMPPAY.CBL",
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/HELLO.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCLG.jcl"
       ],
       "jcl/cobol-programming-course/LOADTBL.jcl": [
+        "exec:jcl/cobol-programming-course/DSNUPROC.jcl",
         "fcall:jcl/cobol-programming-course/DSNUPROC.jcl"
+      ],
+      "jcl/cobol-programming-course/PAYROL00.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCLG.jcl"
+      ],
+      "jcl/cobol-programming-course/PAYROL0X.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCLG.jcl"
+      ],
+      "jcl/cobol-programming-course/SELTBL.jcl": [
+        "exec:jcl/cobol-programming-course/DB2JCL.jcl"
+      ],
+      "jcl/cobol-programming-course/SRCHBINJ.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/SRCHSERJ.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
       ]
     },
     "jcl/zopeneditor-sample": {
@@ -2081,6 +2752,7 @@
         "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
       ],
       "jcl/zopeneditor-sample/INCLUDE.jcl": [
+        "exec:jcl/zopeneditor-sample/COMPROC.jcl",
         "import:jcl/zopeneditor-sample/COMPSET.jcl"
       ],
       "jcl/zopeneditor-sample/PLIALLOC.jcl": [
@@ -2102,9 +2774,284 @@
         "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
       ]
     },
-    "kotlin/okhttp": {
-      "kotlin/okhttp/Dispatcher.kt": [
-        "fcall:kotlin/okhttp/Call.kt"
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/abstractdataframe_io.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_show.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": [
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": [
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_unique.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_fastaggregates.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl",
+        "fcall:julia/dataframes_jl/other_index.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_show.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_sort.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_subset.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl"
+      ],
+      "julia/dataframes_jl/abstractdataframe_unique.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_utils.jl"
+      ],
+      "julia/dataframes_jl/dataframe_dataframe.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl",
+        "fcall:julia/dataframes_jl/other_index.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/dataframe_insertion.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframerow_dataframerow.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/other_index.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl",
+        "fcall:julia/dataframes_jl/other_names.jl"
+      ],
+      "julia/dataframes_jl/dataframerow_show.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_io.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_show.jl",
+        "fcall:julia/dataframes_jl/dataframerow_dataframerow.jl"
+      ],
+      "julia/dataframes_jl/deprecated.jl": [
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/other_index.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_callprocessing.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl",
+        "fcall:julia/dataframes_jl/other_index.jl",
+        "fcall:julia/dataframes_jl/other_names.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_utils.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl",
+        "fcall:julia/dataframes_jl/other_names.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_show.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_io.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_show.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_callprocessing.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_complextransforms.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_fastaggregates.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/groupeddataframe_utils.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/other_broadcasting.jl"
+      ],
+      "julia/dataframes_jl/join_core.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl"
+      ],
+      "julia/dataframes_jl/join_inplace.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/join_core.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/other_broadcasting.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_unique.jl",
+        "fcall:julia/dataframes_jl/other_index.jl",
+        "fcall:julia/dataframes_jl/other_metadata.jl"
+      ],
+      "julia/dataframes_jl/other_index.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_unique.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl"
+      ],
+      "julia/dataframes_jl/other_metadata.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/other_index.jl"
+      ],
+      "julia/dataframes_jl/other_precompile.jl": [
+        "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_reshape.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_sort.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_subset.jl",
+        "fcall:julia/dataframes_jl/abstractdataframe_unique.jl",
+        "fcall:julia/dataframes_jl/dataframe_dataframe.jl",
+        "fcall:julia/dataframes_jl/dataframe_insertion.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_groupeddataframe.jl",
+        "fcall:julia/dataframes_jl/groupeddataframe_splitapplycombine.jl",
+        "fcall:julia/dataframes_jl/join_inplace.jl"
+      ]
+    },
+    "kotlin/retrofit_kotlin": {
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": [
+        "fcall:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_DeserializationStrategyConverter.kt",
+        "fcall:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_SerializationStrategyConverter.kt",
+        "fcall:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt",
+        "import:zig/zig/Type.zig"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": [
+        "import:zig/zig/Type.zig"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": [
+        "fcall:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt",
+        "import:kotlin/okhttp/Call.kt",
+        "import:powershell/roslyn/Test.ps1"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": [
+        "fcall:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt",
+        "import:fsharp/giraffe_web/Json.fs",
+        "import:kotlin/okhttp/Call.kt",
+        "import:powershell/roslyn/Test.ps1"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": [
+        "fcall:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt",
+        "fcall:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt",
+        "import:fsharp/giraffe_web/Json.fs",
+        "import:kotlin/okhttp/Call.kt",
+        "import:powershell/roslyn/Test.ps1"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": [
+        "fcall:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt",
+        "fcall:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt",
+        "import:fsharp/giraffe_web/Json.fs",
+        "import:kotlin/okhttp/Call.kt",
+        "import:powershell/roslyn/Test.ps1"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": [
+        "import:powershell/roslyn/Test.ps1",
+        "import:swift/alamofire/Response.swift"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": [
+        "fcall:kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt",
+        "import:powershell/roslyn/Test.ps1"
+      ],
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": [
+        "import:powershell/roslyn/Test.ps1"
+      ],
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": [
+        "fcall:kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt",
+        "import:powershell/roslyn/Test.ps1",
+        "import:zig/zig/Type.zig"
+      ],
+      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": [
+        "fcall:kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt"
+      ],
+      "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": [
+        "import:php/magento2/Interceptor.php",
+        "import:swift/alamofire/Response.swift"
+      ]
+    },
+    "kotlin/spring_boot_kotlin": {
+      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": [
+        "fcall:kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": [
+        "import:powershell/roslyn/Test.ps1"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": [
+        "fcall:java/springboot/SpringApplication.java"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": [
+        "fcall:java/springboot/SpringApplication.java",
+        "fcall:kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt",
+        "import:powershell/roslyn/Test.ps1"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": [
+        "import:powershell/roslyn/Test.ps1"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": [
+        "import:powershell/roslyn/Test.ps1"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": [
+        "import:powershell/roslyn/Test.ps1"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": [
+        "fcall:java/springboot/Binder.java",
+        "import:powershell/roslyn/Test.ps1"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": [
+        "import:powershell/roslyn/Test.ps1"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": [
+        "fcall:kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt"
+      ],
+      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": [
+        "fcall:kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt",
+        "import:powershell/roslyn/Test.ps1"
+      ],
+      "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": [
+        "import:fsharp/giraffe_web/Json.fs",
+        "import:powershell/roslyn/Test.ps1"
       ]
     },
     "livecode/livecode": {
@@ -2211,6 +3158,7 @@
     },
     "lua/cosmopolitan": {
       "lua/cosmopolitan/all.lua": [
+        "import:elixir/phoenix_framework/debug.ex",
         "import:lua/cosmopolitan/api.lua",
         "import:lua/cosmopolitan/attrib.lua",
         "import:lua/cosmopolitan/bitwise.lua",
@@ -2234,6 +3182,7 @@
         "import:lua/cosmopolitan/tracegc.lua"
       ],
       "lua/cosmopolitan/api.lua": [
+        "import:elixir/phoenix_framework/debug.ex",
         "import:scheme/racket/io.ss"
       ],
       "lua/cosmopolitan/attrib.lua": [
@@ -2244,7 +3193,8 @@
         "import:scheme/racket/io.ss"
       ],
       "lua/cosmopolitan/big.lua": [
-        "fcall:lua/cosmopolitan/nextvar.lua"
+        "fcall:lua/cosmopolitan/nextvar.lua",
+        "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/bitwise.lua": [
         "import:lua/cosmopolitan/bwcoercion.lua"
@@ -2254,32 +3204,61 @@
       ],
       "lua/cosmopolitan/calls.lua": [
         "fcall:lua/cosmopolitan/closure.lua",
-        "fcall:lua/pandoc/sample.lua"
+        "fcall:lua/pandoc/sample.lua",
+        "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/closure.lua": [
-        "fcall:lua/cosmopolitan/calls.lua"
+        "fcall:lua/cosmopolitan/calls.lua",
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/constructs.lua": [
+        "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/coroutine.lua": [
         "fcall:lua/cosmopolitan/closure.lua",
-        "fcall:lua/cosmopolitan/nextvar.lua"
+        "fcall:lua/cosmopolitan/nextvar.lua",
+        "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/cstack.lua": [
         "import:lua/cosmopolitan/tracegc.lua"
       ],
+      "lua/cosmopolitan/db.lua": [
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/errors.lua": [
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
       "lua/cosmopolitan/events.lua": [
-        "fcall:lua/cosmopolitan/closure.lua"
+        "fcall:lua/cosmopolitan/closure.lua",
+        "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/files.lua": [
-        "fcall:lua/cosmopolitan/api.lua"
+        "fcall:lua/cosmopolitan/api.lua",
+        "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/gc.lua": [
-        "fcall:lua/cosmopolitan/nextvar.lua"
+        "fcall:lua/cosmopolitan/nextvar.lua",
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/gengc.lua": [
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/goto.lua": [
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/literals.lua": [
+        "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/locals.lua": [
+        "import:elixir/phoenix_framework/debug.ex",
         "import:lua/cosmopolitan/tracegc.lua"
       ],
       "lua/cosmopolitan/main.lua": [
-        "fcall:lua/cosmopolitan/api.lua"
+        "fcall:lua/cosmopolitan/api.lua",
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/nextvar.lua": [
+        "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/strings.lua": [
         "fcall:lua/cosmopolitan/nextvar.lua"
@@ -2388,6 +3367,24 @@
         "fcall:lua/cosmopolitan/api.lua"
       ]
     },
+    "m4/nasm_autoconf_macros": {
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_add_flags.m4": [
+        "fcall:m4/nasm_autoconf_macros/autoconf_m4_pa_lang_foreach.m4"
+      ],
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_endian.m4": [
+        "fcall:m4/nasm_autoconf_macros/autoconf_m4_pa_find_func.m4",
+        "fcall:m4/nasm_autoconf_macros/autoconf_m4_pa_have_func.m4"
+      ],
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_flags.m4": [
+        "fcall:m4/nasm_autoconf_macros/autoconf_m4_pa_add_flags.m4"
+      ],
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_func.m4": [
+        "fcall:m4/nasm_autoconf_macros/autoconf_m4_pa_have_func.m4"
+      ],
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_have_func.m4": [
+        "fcall:m4/nasm_autoconf_macros/autoconf_m4_pa_csym.m4"
+      ]
+    },
     "matlab/eeglab": {
       "matlab/eeglab/eeglab.m": [
         "fcall:matlab/eeglab/pop_loadset.m",
@@ -2397,9 +3394,116 @@
         "fcall:matlab/eeglab/supergui.m"
       ]
     },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": [
+        "fcall:matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m"
+      ],
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": [
+        "fcall:matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m"
+      ]
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/async.nim": [
+        "import:nim/nim_stdlib/asyncfutures.nim",
+        "import:nim/nim_stdlib/asyncmacro.nim"
+      ],
+      "nim/nim_stdlib/asynchttpserver.nim": [
+        "import:nim/nim_stdlib/asyncnet.nim"
+      ],
+      "nim/nim_stdlib/asyncmacro.nim": [
+        "import:nim/nim_stdlib/asyncfutures.nim"
+      ],
+      "nim/nim_stdlib/asyncstreams.nim": [
+        "import:nim/nim_stdlib/asyncfutures.nim"
+      ],
+      "nim/nim_stdlib/colors.nim": [
+        "import:nim/nim_stdlib/algorithm.nim"
+      ]
+    },
     "nix/ghostty": {
       "nix/ghostty/build.zig": [
         "import:shell/serenity/builtin.sh"
+      ]
+    },
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": [
+        "fcall:assembly/cpm65_6502/apps_dinfo.asm",
+        "fcall:cpp/godot/object.h",
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLSessionManager.m"
+      ],
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": [
+        "fcall:cpp/godot/object.h"
+      ],
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": [
+        "fcall:cpp/godot/object.cpp",
+        "fcall:cpp/godot/object.h",
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
+        "fcall:yacc/freebsd/jailparse.y"
+      ],
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": [
+        "fcall:cpp/godot/object.h"
+      ],
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": [
+        "fcall:cpp/godot/object.h",
+        "fcall:objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m",
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m",
+        "fcall:objective-c/worldwideweb/Anchor.m"
+      ],
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": [
+        "fcall:assembly/cpm65_6502/apps_dinfo.asm",
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
+        "fcall:objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m"
+      ],
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": [
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLSessionManager.m"
+      ],
+      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": [
+        "fcall:assembly/cpm65_6502/apps_dinfo.asm",
+        "fcall:cpp/godot/object.h",
+        "fcall:objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m",
+        "fcall:objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m"
+      ],
+      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": [
+        "fcall:assembly/cpm65_6502/apps_dinfo.asm",
+        "fcall:cpp/godot/object.h",
+        "fcall:objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m",
+        "fcall:objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m"
+      ],
+      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": [
+        "fcall:assembly/cpm65_6502/apps_dinfo.asm",
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLSessionManager.m"
+      ]
+    },
+    "objective-c/godot_ios": {
+      "objective-c/godot_ios/display_layer_ios.mm": [
+        "import:cpp/godot/main.h"
+      ],
+      "objective-c/godot_ios/display_server_ios.mm": [
+        "fcall:objective-c/godot_ios/device_metrics.mm"
+      ],
+      "objective-c/godot_ios/godot_view_ios.mm": [
+        "fcall:objective-c/godot_ios/display_layer_ios.mm"
+      ],
+      "objective-c/godot_ios/main_ios.mm": [
+        "fcall:objective-c/godot_ios/os_ios.mm",
+        "import:cpp/godot/main.h"
+      ],
+      "objective-c/godot_ios/os_ios.mm": [
+        "fcall:objective-c/godot_ios/display_server_ios.mm"
+      ]
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": [
+        "fcall:objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm"
+      ],
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": [
+        "fcall:cpp/godot/object.h"
+      ],
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": [
+        "fcall:objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm",
+        "fcall:objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m"
       ]
     },
     "objective-c/worldwideweb": {
@@ -2410,91 +3514,91 @@
         "import:objective-c/worldwideweb/HyperText.h"
       ],
       "objective-c/worldwideweb/HyperManager.m": [
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
         "fcall:objective-c/worldwideweb/Anchor.m",
         "import:objective-c/worldwideweb/HyperText.h"
       ],
       "objective-c/worldwideweb/HyperText.m": [
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
         "fcall:objective-c/worldwideweb/Anchor.m",
         "fcall:objective-c/worldwideweb/HyperManager.m",
         "import:objective-c/worldwideweb/HyperText.h"
       ],
       "objective-c/worldwideweb/TcpAccess.m": [
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
         "fcall:objective-c/worldwideweb/Anchor.m",
-        "fcall:objective-c/worldwideweb/HyperText.h",
-        "fcall:objective-c/worldwideweb/HyperText.m"
+        "fcall:objective-c/worldwideweb/HyperText.h"
       ]
     },
-    "perl/ack3_tests": {
-      "perl/ack3_tests/file-permission.t": [
-        "import:hlasm/che4z_hlasm/output.hlasm",
-        "import:lua/redis/strict.lua",
-        "import:rust/tokio/lib.rs"
-      ]
-    },
-    "perl/bugzilla": {
-      "perl/bugzilla/Auth.pm": [
-        "import:lua/redis/strict.lua"
+    "ocaml/janestreet_base": {
+      "ocaml/janestreet_base/applicative.ml": [
+        "fcall:ocaml/janestreet_base/array0.ml",
+        "import:ocaml/janestreet_base/applicative_intf.ml"
       ],
-      "perl/bugzilla/Bug.pm": [
-        "import:lua/redis/strict.lua",
-        "import:ruby/rails/base.rb"
+      "ocaml/janestreet_base/applicative.mli": [
+        "import:ocaml/janestreet_base/applicative.ml"
       ],
-      "perl/bugzilla/CGI.pm": [
-        "import:lua/redis/strict.lua",
-        "import:ruby/rails/base.rb"
+      "ocaml/janestreet_base/array.ml": [
+        "fcall:ocaml/janestreet_base/array0.ml",
+        "fcall:ocaml/janestreet_base/backtrace.ml",
+        "import:ocaml/janestreet_base/array_intf.ml",
+        "import:ocaml/janestreet_base/binary_searchable.ml"
       ],
-      "perl/bugzilla/Requirements.pm": [
-        "import:lua/redis/strict.lua",
-        "import:ruby/rails/base.rb"
+      "ocaml/janestreet_base/array.mli": [
+        "import:ocaml/janestreet_base/array.ml"
+      ],
+      "ocaml/janestreet_base/array0.ml": [
+        "fcall:ocaml/janestreet_base/buffer.ml",
+        "import:ocaml/janestreet_base/array.ml"
+      ],
+      "ocaml/janestreet_base/array_intf.ml": [
+        "import:ocaml/janestreet_base/binary_searchable.ml",
+        "import:ocaml/janestreet_base/blit.ml"
+      ],
+      "ocaml/janestreet_base/array_permute.ml": [
+        "import:ocaml/janestreet_base/array0.ml"
+      ],
+      "ocaml/janestreet_base/binary_search.ml": [
+        "fcall:ocaml/janestreet_base/backtrace.ml"
+      ],
+      "ocaml/janestreet_base/binary_searchable.ml": [
+        "import:ocaml/janestreet_base/binary_searchable_intf.ml"
+      ],
+      "ocaml/janestreet_base/binary_searchable.mli": [
+        "import:ocaml/janestreet_base/binary_searchable.ml"
+      ],
+      "ocaml/janestreet_base/blit.ml": [
+        "fcall:ocaml/janestreet_base/buffer.ml",
+        "import:ocaml/janestreet_base/blit_intf.ml"
+      ],
+      "ocaml/janestreet_base/blit.mli": [
+        "import:ocaml/janestreet_base/blit.ml"
+      ],
+      "ocaml/janestreet_base/bool.ml": [
+        "import:ocaml/janestreet_base/bool0.ml"
+      ],
+      "ocaml/janestreet_base/buffer.ml": [
+        "import:ocaml/janestreet_base/buffer_intf.ml"
+      ],
+      "ocaml/janestreet_base/buffer.mli": [
+        "import:ocaml/janestreet_base/buffer.ml"
+      ],
+      "ocaml/janestreet_base/buffer_intf.ml": [
+        "import:ocaml/janestreet_base/blit.ml"
       ]
     },
     "perl/exiftool": {
       "perl/exiftool/ExifTool.pm": [
-        "fcall:perl/exiftool/RandomAccess.pm",
-        "import:livecode/livecode/binary.lcb",
-        "import:lua/redis/strict.lua"
-      ],
-      "perl/exiftool/RandomAccess.pm": [
-        "import:lua/redis/strict.lua"
+        "fcall:perl/exiftool/RandomAccess.pm"
       ],
       "perl/exiftool/exiftool": [
-        "fcall:perl/exiftool/RandomAccess.pm",
-        "import:lua/redis/strict.lua"
-      ]
-    },
-    "perl/mojo": {
-      "perl/mojo/Makefile.PL": [
-        "import:lua/redis/strict.lua"
+        "fcall:perl/exiftool/RandomAccess.pm"
       ]
     },
     "perl/spamassassin": {
-      "perl/spamassassin/AsyncLoop.pm": [
-        "import:lua/redis/strict.lua"
-      ],
-      "perl/spamassassin/Bayes.pm": [
-        "import:lua/redis/strict.lua"
-      ],
-      "perl/spamassassin/HTML.pm": [
-        "import:lua/redis/strict.lua"
-      ],
-      "perl/spamassassin/Makefile.PL": [
-        "import:lua/redis/strict.lua",
-        "import:rust/tokio/lib.rs"
-      ],
-      "perl/spamassassin/Message.pm": [
-        "import:lua/redis/strict.lua"
-      ],
-      "perl/spamassassin/Parser.pm": [
-        "import:livecode/livecode/file.lcb",
-        "import:lua/redis/strict.lua"
-      ],
-      "perl/spamassassin/PerMsgStatus.pm": [
-        "import:lua/redis/strict.lua"
-      ],
       "perl/spamassassin/SpamAssassin.pm": [
         "fcall:perl/spamassassin/Bayes.pm",
-        "fcall:perl/spamassassin/Message.pm",
-        "import:lua/redis/strict.lua"
+        "fcall:perl/spamassassin/Message.pm"
       ]
     },
     "php/guzzle": {
@@ -2540,6 +3644,7 @@
         "import:php/laravel_core/Collection.php"
       ],
       "php/laravel_core/Router.php": [
+        "import:fsharp/giraffe_web/Routing.fs",
         "import:kotlin/okhttp/Dispatcher.kt",
         "import:php/laravel_core/Collection.php",
         "import:php/laravel_core/Container.php",
@@ -2589,6 +3694,7 @@
       ],
       "php/wordpress/wp-login.php": [
         "fcall:php/wordpress/formatting.php",
+        "fcall:php/wordpress/functions.php",
         "fcall:php/wordpress/plugin.php"
       ]
     },
@@ -2628,6 +3734,12 @@
         "call:pli/dsf_cics_admin/R0010301.pli"
       ]
     },
+    "pli/dsf_pli_more": {
+      "pli/dsf_pli_more/src_A0010301.pli": [
+        "call:pli/dsf_cics_admin/R0010420.pli",
+        "call:pli/dsf_cics_admin/R0010426.pli"
+      ]
+    },
     "pli/zopeneditor_sample": {
       "pli/zopeneditor_sample/PSAM1.pli": [
         "call:pli/zopeneditor_sample/PSAM2.pli",
@@ -2650,11 +3762,15 @@
       "powershell/core/build.psm1": [
         "fcall:powershell/core/RegisterManifest.ps1"
       ],
+      "powershell/core/ci.psm1": [
+        "fcall:powershell/core/packaging.psm1"
+      ],
       "powershell/core/ciModule.Tests.ps1": [
         "import:powershell/core/ci.psm1"
       ],
       "powershell/core/packaging.psm1": [
         "fcall:powershell/core/RegisterManifest.ps1",
+        "import:fsharp/giraffe_web/Xml.fs",
         "import:powershell/core/build.psm1"
       ],
       "powershell/core/packaging.tests.ps1": [
@@ -2711,13 +3827,12 @@
         "import:python/fastapi/fastapi/cli.py"
       ],
       "python/fastapi/fastapi/applications.py": [
-        "fcall:python/fastapi/fastapi/routing.py",
-        "import:python/fastapi/fastapi/__init__.py",
         "import:python/fastapi/fastapi/datastructures.py",
         "import:python/fastapi/fastapi/exception_handlers.py",
         "import:python/fastapi/fastapi/exceptions.py",
         "import:python/fastapi/fastapi/logger.py",
         "import:python/fastapi/fastapi/params.py",
+        "import:python/fastapi/fastapi/routing.py",
         "import:python/fastapi/fastapi/types.py",
         "import:python/fastapi/fastapi/utils.py"
       ],
@@ -2736,8 +3851,8 @@
         "import:embedded_python/meow_turtle/logging.py"
       ],
       "python/fastapi/fastapi/param_functions.py": [
-        "import:python/fastapi/fastapi/__init__.py",
-        "import:python/fastapi/fastapi/datastructures.py"
+        "import:python/fastapi/fastapi/datastructures.py",
+        "import:python/fastapi/fastapi/params.py"
       ],
       "python/fastapi/fastapi/params.py": [
         "import:python/fastapi/fastapi/__init__.py",
@@ -2749,10 +3864,10 @@
         "import:python/fastapi/fastapi/sse.py"
       ],
       "python/fastapi/fastapi/routing.py": [
-        "import:python/fastapi/fastapi/__init__.py",
         "import:python/fastapi/fastapi/datastructures.py",
         "import:python/fastapi/fastapi/encoders.py",
         "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/params.py",
         "import:python/fastapi/fastapi/sse.py",
         "import:python/fastapi/fastapi/types.py",
         "import:python/fastapi/fastapi/utils.py"
@@ -3979,6 +5094,139 @@
         "import:python/wtfpython/mixed_tabs_and_spaces.py"
       ]
     },
+    "r/dplyr_package": {
+      "r/dplyr_package/across.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/deparse.R"
+      ],
+      "r/dplyr_package/arrange.R": [
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/dplyr_package/bind-cols.R": [
+        "fcall:r/rlang_package/attr.R"
+      ],
+      "r/dplyr_package/bind-rows.R": [
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/dplyr_package/case-match.R": [
+        "fcall:r/dplyr_package/case-when.R"
+      ],
+      "r/dplyr_package/case-when.R": [
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/deparse.R"
+      ],
+      "r/dplyr_package/coalesce.R": [
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/dplyr_package/colwise-arrange.R": [
+        "fcall:r/dplyr_package/arrange.R",
+        "fcall:r/dplyr_package/colwise-mutate.R"
+      ],
+      "r/dplyr_package/colwise-distinct.R": [
+        "fcall:r/dplyr_package/colwise-mutate.R"
+      ],
+      "r/dplyr_package/colwise-filter.R": [
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/dplyr_package/colwise-funs.R": [
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/deparse.R"
+      ],
+      "r/dplyr_package/colwise-group-by.R": [
+        "fcall:r/dplyr_package/colwise-mutate.R"
+      ],
+      "r/dplyr_package/colwise-mutate.R": [
+        "fcall:r/dplyr_package/colwise-funs.R",
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-signal.R"
+      ]
+    },
+    "r/rlang_package": {
+      "r/rlang_package/arg.R": [
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/deparse.R"
+      ],
+      "r/rlang_package/bytes.R": [
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/rlang_package/c-lib.R": [
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/rlang_package/call.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/cnd-abort.R"
+      ],
+      "r/rlang_package/cnd-abort.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-last.R",
+        "fcall:r/rlang_package/cnd-message.R",
+        "fcall:r/rlang_package/cnd-signal.R",
+        "fcall:r/rlang_package/cnd.R",
+        "fcall:r/rlang_package/deparse.R"
+      ],
+      "r/rlang_package/cnd-entrace.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd-handlers.R",
+        "fcall:r/rlang_package/cnd-last.R",
+        "fcall:r/rlang_package/cnd-signal.R",
+        "fcall:r/rlang_package/cnd.R"
+      ],
+      "r/rlang_package/cnd-handlers.R": [
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd-entrace.R",
+        "fcall:r/rlang_package/cnd.R"
+      ],
+      "r/rlang_package/cnd-last.R": [
+        "fcall:r/rlang_package/cnd.R"
+      ],
+      "r/rlang_package/cnd-message.R": [
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd.R"
+      ],
+      "r/rlang_package/cnd-signal.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/c-lib.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd.R"
+      ],
+      "r/rlang_package/cnd.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd-message.R",
+        "fcall:r/rlang_package/cnd-signal.R"
+      ],
+      "r/rlang_package/deparse.R": [
+        "fcall:r/rlang_package/arg.R",
+        "fcall:r/rlang_package/attr.R",
+        "fcall:r/rlang_package/call.R",
+        "fcall:r/rlang_package/cnd-abort.R",
+        "fcall:r/rlang_package/cnd-signal.R"
+      ]
+    },
+    "ruby/homebrew_ruby": {
+      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": [
+        "import:hlasm/che4z_hlasm/output.hlasm"
+      ],
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": [
+        "import:livecode/livecode/engine.livecodescript"
+      ]
+    },
     "ruby/rails": {
       "ruby/rails/Rakefile": [
         "import:shell/darwin-xnu/setup.sh"
@@ -3986,8 +5234,29 @@
       "ruby/rails/base.rb": [
         "import:rust/holylang/error.rs"
       ],
+      "ruby/rails/generator.rb": [
+        "import:fsharp/giraffe_web/Helpers.fs"
+      ],
       "ruby/rails/metal.rb": [
         "fcall:ruby/rails/base.rb"
+      ]
+    },
+    "ruby/selenium_ruby": {
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": [
+        "import:crystal/crystal_stdlib_http/cookies.cr",
+        "import:crystal/crystal_stdlib_http/headers.cr"
+      ],
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": [
+        "fcall:ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb"
+      ],
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common.rb": [
+        "import:blueprint/ghostty/window.blp",
+        "import:go/kubernetes/options.go",
+        "import:livecode/livecode/network.livecodescript",
+        "import:rust/holylang/error.rs"
+      ],
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": [
+        "fcall:ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb"
       ]
     },
     "rust/bevy": {
@@ -4105,6 +5374,17 @@
       ],
       "scheme/racket/fun.c": [
         "fcall:scheme/racket/eval.c"
+      ],
+      "scheme/racket/schemify.rkt": [
+        "fcall:scheme/racket/cpnanopass.ss"
+      ],
+      "scheme/racket/thread.rkt": [
+        "fcall:scheme/racket/io.ss"
+      ]
+    },
+    "scheme/racket_scheme": {
+      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": [
+        "fcall:scheme/racket/io.ss"
       ]
     },
     "shell/ansible": {
@@ -4180,11 +5460,43 @@
       ]
     },
     "swift/alamofire": {
+      "swift/alamofire/ParameterEncoder.swift": [
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift"
+      ],
       "swift/alamofire/Request.swift": [
-        "fcall:swift/alamofire/Response.swift"
+        "fcall:swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift"
+      ]
+    },
+    "swift/swift_argument_parser": {
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": [
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift",
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift",
+        "fcall:swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift"
+      ],
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": [
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift"
+      ],
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": [
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift",
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift"
+      ],
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": [
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift",
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift"
+      ]
+    },
+    "swift/swift_nio_core": {
+      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": [
+        "fcall:swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift"
       ]
     },
     "tcl/macports_port_api": {
+      "tcl/macports_port_api/fetch_common.tcl": [
+        "fcall:tcl/macports_port_api/portfetch.tcl"
+      ],
+      "tcl/macports_port_api/library.tcl": [
+        "fcall:tcl/macports_port_api/portmain.tcl"
+      ],
       "tcl/macports_port_api/portbump.tcl": [
         "fcall:tcl/sqlite/tester.tcl",
         "import:tcl/macports_port_api/portchecksum.tcl"
@@ -4193,9 +5505,11 @@
         "fcall:tcl/sqlite/tester.tcl"
       ],
       "tcl/macports_port_api/portdistcheck.tcl": [
+        "fcall:tcl/macports_port_api/fetch_common.tcl",
         "import:tcl/macports_port_api/portfetch.tcl"
       ],
       "tcl/macports_port_api/portdistfiles.tcl": [
+        "fcall:tcl/macports_port_api/fetch_common.tcl",
         "import:tcl/macports_port_api/portchecksum.tcl",
         "import:tcl/macports_port_api/portfetch.tcl"
       ],
@@ -4214,9 +5528,6 @@
       ]
     },
     "tcl/macports_registry": {
-      "tcl/macports_registry/common.tcl": [
-        "fcall:tcl/sqlite/tester.tcl"
-      ],
       "tcl/macports_registry/depends.tcl": [
         "import:tcl/macports_registry/common.tcl"
       ],
@@ -4241,6 +5552,7 @@
       "tcl/macports_registry/registry.tcl": [
         "fcall:tcl/sqlite/tester.tcl",
         "import:tcl/macports_registry/portimage.tcl",
+        "import:tcl/macports_registry/portuninstall.tcl",
         "import:tcl/macports_registry/receipt_flat.tcl",
         "import:tcl/macports_registry/receipt_sqlite.tcl"
       ]
@@ -4316,6 +5628,7 @@
         "import:typescript/playwright/protocol.ts"
       ],
       "typescript/playwright/dispatcher.ts": [
+        "import:elixir/phoenix_framework/debug.ex",
         "import:lua/cosmopolitan/errors.lua"
       ],
       "typescript/playwright/frames.ts": [
@@ -4349,6 +5662,25 @@
     "yacc/freebsd": {
       "yacc/freebsd/config.y": [
         "fcall:cobol/gnucobol_internals/parser.y"
+      ]
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": [
+        "fcall:assembly/xv6_x86_kernel/initcode.S",
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m"
+      ],
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": [
+        "fcall:assembly/xv6_x86_kernel/initcode.S",
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
+        "fcall:objective-c/worldwideweb/Anchor.m"
+      ],
+      "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": [
+        "fcall:assembly/xv6_x86_kernel/initcode.S"
+      ]
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/test_lemon-test01.y": [
+        "fcall:c/sqlite/lemon.c"
       ]
     },
     "yaml/vscode_workflows": {

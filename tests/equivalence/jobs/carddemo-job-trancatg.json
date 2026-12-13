@@ -1,0 +1,32 @@
+{
+  "kind": "job",
+  "job": "TRANCATG",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "steps": [
+    {
+      "case": "carddemo-trancatg-idcams",
+      "idcams": {
+        "deck": "@corpus/app/jcl/TRANCATG.jcl",
+        "dds": {
+          "TRANCATG": {
+            "reclen": 60
+          },
+          "TCATVSAM": {
+            "cluster": "AWS.M2.CARDDEMO.TRANCATG.VSAM.KSDS",
+            "reclen": 60,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 6
+              }
+            ]
+          }
+        }
+      },
+      "inputs": {
+        "TRANCATG": "@corpus/app/data/EBCDIC/AWS.M2.CARDDEMO.TRANCATG.PS"
+      }
+    }
+  ],
+  "notes": "#10497: TRANCATG as the JCL ships it, every step IDCAMS, fed the shipped EBCDIC file. No COBOL runs: the oracle is det/idcams_model.py and cobolrt/job/Idcams.java must agree with it. The cluster DD starts as an existing empty cluster (a re-run), so the first-run DELETE of an absent KSDS is not covered."
+}

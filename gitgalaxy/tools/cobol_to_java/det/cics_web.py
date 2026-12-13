@@ -17,14 +17,20 @@ from gitgalaxy.tools.cobol_to_java.det.cvda import CVDA
 METHOD_WORDS = ("DELETE", "GET", "HEAD", "OPTIONS", "POST", "PUT", "TRACE")
 
 
-def code_page_pair_refusal(opts: dict[str, str | None], key: str) -> str | None:
+def code_page_pair_refusal(opts: dict[str, str | None], key: str, region_default: bool = False) -> str | None:
     """#6876 (X37 / X38): WEB SEND / WEB RECEIVE take CHARACTERSET and HOSTCODEPAGE only as the one pair the burned
     programs state, CHARACTERSET('iso-8859-1') with HOSTCODEPAGE('037'), both literals: the model keeps the exchange in
     the program's characters, so that pair converts nothing the model can see (ASSUMED, register X37). Any other value, a
     data-area operand, or one of the two alone is refused by name. None when neither option is given or the pair is
-    the identity pair."""
+    the identity pair.
+
+    `region_default` (WEB SEND of a FROM buffer, #8059): IBM takes an omitted HOSTCODEPAGE as "the default code page for
+    the local CICS region, as set in the LOCALCCSID system initialization parameter" (default 37), so CHARACTERSET('iso-8859-1')
+    alone is the same identity pair (ASSUMED: the run's region keeps the LOCALCCSID default, register X38)."""
     if "CHARACTERSET" not in opts and "HOSTCODEPAGE" not in opts:
         return None
+    if region_default and "HOSTCODEPAGE" not in opts:
+        opts = {**opts, "HOSTCODEPAGE": "'037'"}
     given = {o: (opts.get(o) or "").strip() for o in ("CHARACTERSET", "HOSTCODEPAGE")}
     stated = {o: v[1:-1].lower() if v[:1] in "'\"" and v[-1:] == v[:1] else None for o, v in given.items()}
     if stated["CHARACTERSET"] != "iso-8859-1" or stated["HOSTCODEPAGE"] != "037":
@@ -35,12 +41,38 @@ def code_page_pair_refusal(opts: dict[str, str | None], key: str) -> str | None:
     return None
 
 
+def code_page_read_refusal(opts: dict[str, str | None], key: str, kind: str) -> str | None:
+    """#8059 (X38): the same identity assumption for WEB READ / WEB STARTBROWSE of FORMFIELD and QUERYPARM. FORMFIELD takes
+    the pair of `code_page_pair_refusal`; QUERYPARM (IBM lists HOSTCODEPAGE only) takes HOSTCODEPAGE('037') as a literal.
+    Anything else is refused by name. None when neither option is given or the operands are the identity ones."""
+    if kind == "FORMFIELD":
+        return code_page_pair_refusal(opts, key)
+    if "HOSTCODEPAGE" not in opts:
+        return None
+    given = (opts.get("HOSTCODEPAGE") or "").strip()
+    if given[:1] in "'\"" and given[-1:] == given[:1] and given[1:-1] == "037":
+        return None
+    return (
+        f"{key}: code-page conversion is not modelled except the literal HOSTCODEPAGE('037'): "
+        "the data is in the program's characters"
+    )
+
+
 def _quoted(v: str) -> str | None:
     """A COBOL alphanumeric literal's text ('' / \"\" doubled quote inside kept as one quote), None for a data name."""
     v = v.strip()
     if len(v) >= 2 and v[0] in "'\"" and v[-1] == v[0]:
         return v[1:-1].replace(v[0] * 2, v[0])
     return None
+
+
+def send_region_default(opts: dict) -> bool:
+    """#8059: a WEB SEND of a FROM buffer or a DOCTOKEN document with SRVCONVERT / CHARACTERSET (never NOSRVCONVERT, IBM
+    INVREQ RESP2 80) may leave HOSTCODEPAGE out. FROM: IBM's LOCALCCSID default applies. DOCTOKEN: IBM says not to specify it,
+    CICS reads the host code pages the document domain recorded; the model's documents are all created without HOSTCODEPAGE
+    (DOCUMENT CREATE / INSERT refuse it), and IBM does not state that default, so it is ASSUMED the region's (register X37).
+    A CONTAINER body is not covered: IBM names no default for it."""
+    return ("FROM" in opts or "DOCTOKEN" in opts) and "NOSRVCONVERT" not in opts
 
 
 def _pair(opts: dict) -> dict:
@@ -256,7 +288,7 @@ class WebCommands:
             raise CicsError(_requires(key, "STATUSLEN", "STATUSTEXT"))
         if "DOCSTATUS" in opts and "DOCTOKEN" not in opts:
             raise CicsError(_requires(key, "DOCSTATUS", "DOCTOKEN"))
-        if (why := code_page_pair_refusal(_pair(opts), key)) is not None:
+        if (why := code_page_pair_refusal(_pair(opts), key, send_region_default(opts))) is not None:
             raise CicsError(why)
 
         def text(o: str) -> str:
@@ -511,6 +543,8 @@ class WebCommands:
         r = g.tmpname("web")
         form, kind = key.split()[1], key.split()[2]
         ok = f"{ind}if ({r}.value() != null) {{"
+        if form in ("READ", "STARTBROWSE") and (why := code_page_read_refusal(opts, key, kind)) is not None:
+            raise CicsError(why)
         if form == "READ":
             # #8058: IBM WEB READ QUERYPARM(data-value) takes a constant; WEB READ FORMFIELD(data-area) does not
             name = self.value_text(req(kind)) if kind == "QUERYPARM" else text(kind)

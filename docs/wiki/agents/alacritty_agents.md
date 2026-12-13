@@ -25,7 +25,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `alacritty/res/gles2/*` and `alacritty/res/glsl3/*` (Blind Bottlenecks - Shaders lack documentation and are heavily relied upon)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH MEMORY CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts, 0 Agentic RCE funnels, and 0 Prompt Injection vectors. 
+**Status: SECURE PERIMETER (WITH MEMORY CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels and 0 Prompt Injection vectors. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:** 1. **Raw Memory Manipulation:** `alacritty/src/renderer/text/builtin_font.rs` and `alacritty_terminal/src/index.rs` contain raw memory manipulation and `unsafe` Rust. Any pointer arithmetic or buffer logic here must be heavily scrutinized for out-of-bounds access.
 2. **Exploit Generation Surface:** `alacritty/src/config/bindings.rs` and `alacritty_terminal/src/term/mod.rs` manage complex user inputs and configuration parsing (20% Exploit Generation Surface). When modifying these files, you MUST ensure strict input validation and boundary checking to prevent terminal escape sequence injection or configuration-based buffer overflows.

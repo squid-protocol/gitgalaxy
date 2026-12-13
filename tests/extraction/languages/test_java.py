@@ -196,9 +196,9 @@ ARGS_CASES: dict[str, Any] = {
             "TargetFunc",
         ),  # another nested generic bound shape
         ("TargetFunc(items) -> items.size()", None),  # lambda shape
-        ("list.forEach(TargetFunc::process)", None),  # method reference
     ],
     "invalid": [
+        "list.forEach(TargetFunc::process)",  # #9786: a method reference declares nothing
         "TargetFunc(name, age);",
         "for (int i = 0; i < 10; i++)",
     ],

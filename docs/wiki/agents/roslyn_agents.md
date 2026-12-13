@@ -15,7 +15,7 @@ You are operating within the `roslyn` repository, the core .NET compiler platfor
 * **Algorithmic Complexity:** Code Fix Providers (e.g., `ConvertToRecordEngine.cs`, `CSharpUseAutoPropertyCodeFixProvider.cs`) frequently operate at O(2^N) complexity due to recursive AST traversal and syntax trivia resolution (finding exterior newlines, balancing brackets). Modifying these paths requires careful attention to stack depth and allocation overhead during trivia modification.
 
 ## 3. Security & Vulnerabilities
-**Status: SECURE PERIMETER (WITH EXPLOIT GENERATION CAVEATS).** Structural Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH EXPLOIT GENERATION CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface:** Diagnostic analyzers handling local functions, collection expressions, and read-only modifiers (`CSharpUseLocalFunctionDiagnosticAnalyzer.cs`, `CSharpMakeStructMemberReadOnlyAnalyzer.cs`) possess 100% Exposure for Exploit Generation. Because the compiler processes arbitrary, untrusted source code, ensure recursive AST traversals in analyzers contain depth limits or cancellation token support to prevent Denial of Service (DoS) during IDE compilation.

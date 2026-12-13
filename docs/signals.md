@@ -6,7 +6,7 @@ keywords (`return`, `def`, `void`, `export`), not "linear code". This page is th
 ([gitgalaxy#8009](https://github.com/squid-protocol/gitgalaxy/issues/8009)). Names come from `SIGNAL_DISPLAY_NAMES`
 in `gitgalaxy/standards/analysis_lens.py`; `signal_display_name()` accepts a rule key or a column.
 
-Stored column names and JSON keys are unchanged; the audit report's `FRIENDLY_MAP` labels for these signals use the display names (#8009 slice 2b) (display layer only, as with
+Stored column names and JSON keys are unchanged; the audit report's `FRIENDLY_MAP` labels for these signals use the display names (#8009 slice 2b), as do the brief's Structural Signatures lines, audit section 7 and the per-function "<display name> Hits" key (which was "Reflection Hits") (display layer only, as with
 [`vectors.md`](vectors.md)). Renaming columns waits for an archetype retrain, because archetype features are
 densities of these columns.
 
@@ -22,7 +22,8 @@ densities of these columns.
 
 | column | rule key | display name | function | file | typical matches |
 |---|---|---|---:|---:|---|
-| `struct_branch` | `branch` | Branches & Conditionals | 40.6% | 42.9% | `if`, `else`, `for`, `case`, `&&`, `?` |
+| `struct_branch` | `branch` | Branches & Conditionals | 40.6% | 42.9% | `if`, `else`, `for`, `case`, `?` |
+| `struct_short_circuit` | `short_circuit` | Short-Circuit Boolean Operators | n/a | n/a | `&&`, `\|\|`, `and`, `or` |
 | `struct_linear` | `structural_boundaries` | Structural Keywords (return/def/void/export) | 85.3% | 71.7% | `return`, `void`, `auto`, `def`, `=>`, `let` |
 | `struct_args` | `args` | Calls & Signatures With Arguments | 89.0% | 59.3% | `def __init__(self)`, `def _get_value(self)`, `() =>`, `function ()`, `function()`, `::` |
 | `struct_func_start` | `func_start` | Function Declarations | 98.4% | 54.9% | `def __init__(`, `def update(`, `constructor`, `dispose`, `getmaterialtype`, `fn deserialize<d>` |
@@ -65,7 +66,7 @@ densities of these columns.
 | `arch_globals` | `globals` | Global State | 2.0% | 14.9% | `static`, `static thread_local`, `global _`, `os.environ`, `document.`, `process.env` |
 | `arch_ipc` | `ipc_rpc_bridges` | Processes, IPC & RPC | 0.5% | 1.9% | `mmap`, `accept`, `subprocess`, `multiprocessing`, `worker`, `child_process` |
 | `arch_ssr_boundaries` | `ssr_boundaries` | Server Response Boundaries | 0.1% | 0.7% | `jsonresponse`, `http.responsewriter`, `response` |
-| `arch_events` | `events` | Event Emitters | 0.8% | 2.6% | `select`, `slot`, `emit`, `send`, `.emit(`, `.on(` |
+| `arch_events` | `events` | Event Channels (emit/subscribe/poll) | 0.8% | 2.6% | `select`, `slot`, `emit`, `send`, `.emit(`, `.on(` |
 | `arch_scientific` | `scientific` | Math & Scientific Calls | 1.0% | 3.7% | `i`, `log`, `math.`, `random`, `f32`, `f64` |
 | `arch_dependency_injection` | `dependency_injection` | Dependency Injection | 0.6% | 3.7% | `depends`, `provide`, `resolve`, `register`, `@inject`, `@bean` |
 | `arch_inline_asm` | `inline_asm` | Inline Assembly | 0.1% | 0.3% | `asm(` |

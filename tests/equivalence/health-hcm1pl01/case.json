@@ -165,5 +165,8 @@
    "commarea": {},
    "why": "RECEIVE MAP raises MAPFAIL: HANDLE CONDITION sends ENDIT"
   }
- ]
+ ],
+ "bounds_refused": {
+  "list-one-medication": "patient 3 has one MEDICATION row: HCIMDB01's LOAD-COMMAREA stores entry 1 while the caller's CA-NUM-MEDICATIONS is 0 (HCM1PL01 passes HCM1BI01 a working-storage area with the ODO count at 0 and no input of this screen sets it), a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8); refused by name, never proven"
+ }
 }

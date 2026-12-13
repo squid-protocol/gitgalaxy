@@ -1,0 +1,123 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "cbsa-crecust",
+ "survivors": [
+  {
+   "id": "2975ef4094",
+   "op": "LIT",
+   "line": 114,
+   "before": "\"Q0JTQUNVU1QgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAwMA==\"));",
+   "after": "\"X0JTQUNVU1QgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAwMA==\"));",
+   "verdict": "equivalent",
+   "reason": "image byte(s) [0] of s_NCS_CUST_NO_STUFF lie in no item the program names (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "5485c0c419",
+   "op": "DEL",
+   "line": 215,
+   "before": "System.arraycopy(IMAGE_s_WS_CONTAINER_LEN, 0, s_WS_CONTAINER_LEN.bytes, 0, IMAGE_s_WS_CONTAINER_LEN.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_CONTAINER_LEN, 0, s_WS_CONTAINER_LEN.bytes, 0, IMAGE_s_WS_CONTAINER_LEN.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_WS_CONTAINER_LEN's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "f0244684e8",
+   "op": "DEL",
+   "line": 232,
+   "before": "System.arraycopy(IMAGE_s_WS_U_TIME, 0, s_WS_U_TIME.bytes, 0, IMAGE_s_WS_U_TIME.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_U_TIME, 0, s_WS_U_TIME.bytes, 0, IMAGE_s_WS_U_TIME.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_WS_U_TIME's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "38f6da1c4c",
+   "op": "AOR",
+   "line": 265,
+   "before": "Cobol.store(f64_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f64_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f64_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "ee73d95149",
+   "op": "AOR",
+   "line": 266,
+   "before": "Cobol.store(f63_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f63_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f63_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "683f8b1ee3",
+   "op": "CON",
+   "line": 277,
+   "before": "calen = DetCics.eibCalen(task, 32);",
+   "after": "calen = DetCics.eibCalen(task, 33);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "096de36aac",
+   "op": "CON",
+   "line": 299,
+   "before": "if (calen == 0 && task.linkArea() != null) {",
+   "after": "if (calen == 1 && task.linkArea() != null) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "4c9df94262",
+   "op": "LIT",
+   "line": 485,
+   "before": "@SuppressWarnings(\"unchecked\")",
+   "after": "@SuppressWarnings(\"Xnchecked\")",
+   "verdict": "equivalent",
+   "reason": "a @SuppressWarnings value only silences javac lint warnings: it has no runtime effect (annotation-text)",
+   "tried": [
+    "annotation-text"
+   ]
+  },
+  {
+   "id": "87b0c36b1f",
+   "op": "LIT",
+   "line": 1435,
+   "before": "Cobol.move(\"CIPF            \", f237_WS_CONTAINER_NAME, CS);",
+   "after": "Cobol.move(\"XIPF            \", f237_WS_CONTAINER_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "f237_WS_CONTAINER_NAME at line 1435 is unconditionally overwritten by f237_WS_CONTAINER_NAME at line 1438 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  }
+ ]
+}

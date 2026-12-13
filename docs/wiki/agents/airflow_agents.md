@@ -25,7 +25,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `dev/breeze/src/airflow_breeze/utils/selective_checks.py` (High structural mass and 95.8% Tech Debt)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:** 1. **Exploit Generation Surface:** `airflow-core/src/airflow/api_fastapi/auth/tokens.py`, `airflow-core/src/airflow/api_fastapi/common/parameters.py`, and public DAG run routes possess a 100% Exposure score. Any modification to these authentication and API validation layers must strictly enforce type checking and authorization scopes.
 2. **Weaponizable Injection Vectors:** `dev/breeze/src/airflow_breeze/utils/path_utils.py` and CLI commands possess 100% Exposure for Injection Surfaces. When modifying these files, you MUST ensure strict input sanitization and avoid passing untrusted user input directly into shell, DB commands, or path resolutions.

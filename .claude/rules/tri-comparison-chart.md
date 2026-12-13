@@ -1,6 +1,8 @@
 ---
-name: regenerate-tri-comparison-chart-all
 description: Ensure the tri-comparison chart is always regenerated for all languages instead of just the ones being modified.
+paths:
+  - "tests/tools/tri_comparison*"
+  - "docs/self_scan/tri_comparison*"
 ---
 
 # Always Regenerate Tri-Comparison Chart For All Languages

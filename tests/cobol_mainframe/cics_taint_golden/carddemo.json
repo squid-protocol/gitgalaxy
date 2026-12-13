@@ -1,0 +1,4920 @@
+{
+ "counts": {
+  "edges": 129,
+  "findings": 59,
+  "findings_by_class": {
+   "disclosure": 49,
+   "file_write": 10
+  },
+  "findings_cross_program": 18,
+  "programs_analysed": 29,
+  "programs_refused": 0,
+  "unknowns": 80,
+  "unknowns_by_kind": {
+   "conduit_not_followed": 1,
+   "dynamic_target_also_written": 33,
+   "dynamic_target_unbounded": 5,
+   "static_call_not_followed": 18,
+   "tainted_index_selects_target": 3,
+   "transid_not_in_csd": 20
+  }
+ },
+ "edges": [
+  {
+   "at": "COACTUPC.cbl:956",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COACTUPC",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COACTUPC.cbl:956",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COACTUPC",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COACTUPC.cbl:956",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COACTUPC",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COACTUPC.cbl:956",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COACTUPC",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COACTUPC.cbl:956",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COACTUPC",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COACTUPC.cbl:956",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COACTUPC",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COACTUPC.cbl:956",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COACTUPC",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COACTVWC.cbl:349",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CUST-ID"
+   ],
+   "from": "COACTVWC",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COACTVWC.cbl:349",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CUST-ID"
+   ],
+   "from": "COACTVWC",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COACTVWC.cbl:349",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CUST-ID"
+   ],
+   "from": "COACTVWC",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COACTVWC.cbl:349",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CUST-ID"
+   ],
+   "from": "COACTVWC",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COACTVWC.cbl:349",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CUST-ID"
+   ],
+   "from": "COACTVWC",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COACTVWC.cbl:349",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CUST-ID"
+   ],
+   "from": "COACTVWC",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COACTVWC.cbl:349",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CUST-ID"
+   ],
+   "from": "COACTVWC",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COADM01C.cbl:168",
+   "commarea": null,
+   "fields": [],
+   "from": "COADM01C",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COADM01C.cbl:168",
+   "commarea": null,
+   "fields": [],
+   "from": "COADM01C",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COADM01C.cbl:168",
+   "commarea": null,
+   "fields": [],
+   "from": "COADM01C",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COADM01C.cbl:168",
+   "commarea": null,
+   "fields": [],
+   "from": "COADM01C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COADM01C.cbl:168",
+   "commarea": null,
+   "fields": [],
+   "from": "COADM01C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COADM01C.cbl:168",
+   "commarea": null,
+   "fields": [],
+   "from": "COADM01C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COADM01C.cbl:168",
+   "commarea": null,
+   "fields": [],
+   "from": "COADM01C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COBIL00C.cbl:281",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COBIL00C",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COBIL00C.cbl:281",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COBIL00C",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COBIL00C.cbl:281",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COBIL00C",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COBIL00C.cbl:281",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COBIL00C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COBIL00C.cbl:281",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COBIL00C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COBIL00C.cbl:281",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COBIL00C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COBIL00C.cbl:281",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COBIL00C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COCRDLIC.cbl:402",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM"
+   ],
+   "from": "COCRDLIC",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COCRDSLC.cbl:331",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM"
+   ],
+   "from": "COCRDSLC",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COCRDSLC.cbl:331",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM"
+   ],
+   "from": "COCRDSLC",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COCRDSLC.cbl:331",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM"
+   ],
+   "from": "COCRDSLC",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COCRDSLC.cbl:331",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM"
+   ],
+   "from": "COCRDSLC",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COCRDSLC.cbl:331",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM"
+   ],
+   "from": "COCRDSLC",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COCRDSLC.cbl:331",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM"
+   ],
+   "from": "COCRDSLC",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COCRDSLC.cbl:331",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM"
+   ],
+   "from": "COCRDSLC",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COCRDUPC.cbl:473",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM"
+   ],
+   "from": "COCRDUPC",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COCRDUPC.cbl:473",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM"
+   ],
+   "from": "COCRDUPC",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COCRDUPC.cbl:473",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM"
+   ],
+   "from": "COCRDUPC",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COCRDUPC.cbl:473",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM"
+   ],
+   "from": "COCRDUPC",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COCRDUPC.cbl:473",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM"
+   ],
+   "from": "COCRDUPC",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COCRDUPC.cbl:473",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM"
+   ],
+   "from": "COCRDUPC",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COCRDUPC.cbl:473",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-CARD-NUM"
+   ],
+   "from": "COCRDUPC",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COMEN01C.cbl:201",
+   "commarea": null,
+   "fields": [],
+   "from": "COMEN01C",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COMEN01C.cbl:201",
+   "commarea": null,
+   "fields": [],
+   "from": "COMEN01C",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COMEN01C.cbl:201",
+   "commarea": null,
+   "fields": [],
+   "from": "COMEN01C",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COMEN01C.cbl:201",
+   "commarea": null,
+   "fields": [],
+   "from": "COMEN01C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COMEN01C.cbl:201",
+   "commarea": null,
+   "fields": [],
+   "from": "COMEN01C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COMEN01C.cbl:201",
+   "commarea": null,
+   "fields": [],
+   "from": "COMEN01C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COMEN01C.cbl:201",
+   "commarea": null,
+   "fields": [],
+   "from": "COMEN01C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  },
+  {
+   "at": "CORPT00C.cbl:548",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "CORPT00C",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "CORPT00C.cbl:548",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "CORPT00C",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "CORPT00C.cbl:548",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "CORPT00C",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "CORPT00C.cbl:548",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "CORPT00C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "CORPT00C.cbl:548",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "CORPT00C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "CORPT00C.cbl:548",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "CORPT00C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "CORPT00C.cbl:548",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "CORPT00C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COSGN00C.cbl:231",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-USER-TYPE"
+   ],
+   "from": "COSGN00C",
+   "resolved": "literal",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COSGN00C.cbl:236",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-USER-TYPE"
+   ],
+   "from": "COSGN00C",
+   "resolved": "literal",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN00C.cbl:192",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT00-PAGE-NUM",
+    "CDEMO-CT00-TRN-SEL-FLG",
+    "CDEMO-CT00-TRN-SELECTED",
+    "CDEMO-CT00-TRNID-FIRST",
+    "CDEMO-CT00-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN00C",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN00C.cbl:518",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT00-PAGE-NUM",
+    "CDEMO-CT00-TRN-SEL-FLG",
+    "CDEMO-CT00-TRN-SELECTED",
+    "CDEMO-CT00-TRNID-FIRST",
+    "CDEMO-CT00-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN00C",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN00C.cbl:192",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT00-PAGE-NUM",
+    "CDEMO-CT00-TRN-SEL-FLG",
+    "CDEMO-CT00-TRN-SELECTED",
+    "CDEMO-CT00-TRNID-FIRST",
+    "CDEMO-CT00-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN00C",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN00C.cbl:518",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT00-PAGE-NUM",
+    "CDEMO-CT00-TRN-SEL-FLG",
+    "CDEMO-CT00-TRN-SELECTED",
+    "CDEMO-CT00-TRNID-FIRST",
+    "CDEMO-CT00-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN00C",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN00C.cbl:192",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT00-PAGE-NUM",
+    "CDEMO-CT00-TRN-SEL-FLG",
+    "CDEMO-CT00-TRN-SELECTED",
+    "CDEMO-CT00-TRNID-FIRST",
+    "CDEMO-CT00-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN00C",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN00C.cbl:518",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT00-PAGE-NUM",
+    "CDEMO-CT00-TRN-SEL-FLG",
+    "CDEMO-CT00-TRN-SELECTED",
+    "CDEMO-CT00-TRNID-FIRST",
+    "CDEMO-CT00-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN00C",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN00C.cbl:192",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT00-PAGE-NUM",
+    "CDEMO-CT00-TRN-SEL-FLG",
+    "CDEMO-CT00-TRN-SELECTED",
+    "CDEMO-CT00-TRNID-FIRST",
+    "CDEMO-CT00-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN00C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN00C.cbl:518",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT00-PAGE-NUM",
+    "CDEMO-CT00-TRN-SEL-FLG",
+    "CDEMO-CT00-TRN-SELECTED",
+    "CDEMO-CT00-TRNID-FIRST",
+    "CDEMO-CT00-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN00C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN00C.cbl:192",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT00-PAGE-NUM",
+    "CDEMO-CT00-TRN-SEL-FLG",
+    "CDEMO-CT00-TRN-SELECTED",
+    "CDEMO-CT00-TRNID-FIRST",
+    "CDEMO-CT00-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN00C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN00C.cbl:518",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT00-PAGE-NUM",
+    "CDEMO-CT00-TRN-SEL-FLG",
+    "CDEMO-CT00-TRN-SELECTED",
+    "CDEMO-CT00-TRNID-FIRST",
+    "CDEMO-CT00-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN00C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN00C.cbl:192",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT00-PAGE-NUM",
+    "CDEMO-CT00-TRN-SEL-FLG",
+    "CDEMO-CT00-TRN-SELECTED",
+    "CDEMO-CT00-TRNID-FIRST",
+    "CDEMO-CT00-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN00C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN00C.cbl:518",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT00-PAGE-NUM",
+    "CDEMO-CT00-TRN-SEL-FLG",
+    "CDEMO-CT00-TRN-SELECTED",
+    "CDEMO-CT00-TRNID-FIRST",
+    "CDEMO-CT00-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN00C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN00C.cbl:192",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT00-PAGE-NUM",
+    "CDEMO-CT00-TRN-SEL-FLG",
+    "CDEMO-CT00-TRN-SELECTED",
+    "CDEMO-CT00-TRNID-FIRST",
+    "CDEMO-CT00-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN00C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN00C.cbl:518",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT00-PAGE-NUM",
+    "CDEMO-CT00-TRN-SEL-FLG",
+    "CDEMO-CT00-TRN-SELECTED",
+    "CDEMO-CT00-TRNID-FIRST",
+    "CDEMO-CT00-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN00C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN01C.cbl:205",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT01-PAGE-NUM",
+    "CDEMO-CT01-TRN-SEL-FLG",
+    "CDEMO-CT01-TRN-SELECTED",
+    "CDEMO-CT01-TRNID-FIRST",
+    "CDEMO-CT01-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN01C",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN01C.cbl:205",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT01-PAGE-NUM",
+    "CDEMO-CT01-TRN-SEL-FLG",
+    "CDEMO-CT01-TRN-SELECTED",
+    "CDEMO-CT01-TRNID-FIRST",
+    "CDEMO-CT01-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN01C",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN01C.cbl:205",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT01-PAGE-NUM",
+    "CDEMO-CT01-TRN-SEL-FLG",
+    "CDEMO-CT01-TRN-SELECTED",
+    "CDEMO-CT01-TRNID-FIRST",
+    "CDEMO-CT01-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN01C",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN01C.cbl:205",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT01-PAGE-NUM",
+    "CDEMO-CT01-TRN-SEL-FLG",
+    "CDEMO-CT01-TRN-SELECTED",
+    "CDEMO-CT01-TRNID-FIRST",
+    "CDEMO-CT01-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN01C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN01C.cbl:205",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT01-PAGE-NUM",
+    "CDEMO-CT01-TRN-SEL-FLG",
+    "CDEMO-CT01-TRN-SELECTED",
+    "CDEMO-CT01-TRNID-FIRST",
+    "CDEMO-CT01-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN01C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN01C.cbl:205",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT01-PAGE-NUM",
+    "CDEMO-CT01-TRN-SEL-FLG",
+    "CDEMO-CT01-TRN-SELECTED",
+    "CDEMO-CT01-TRNID-FIRST",
+    "CDEMO-CT01-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN01C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN01C.cbl:205",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CT01-PAGE-NUM",
+    "CDEMO-CT01-TRN-SEL-FLG",
+    "CDEMO-CT01-TRN-SELECTED",
+    "CDEMO-CT01-TRNID-FIRST",
+    "CDEMO-CT01-TRNID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COTRN01C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN02C.cbl:508",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COTRN02C",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN02C.cbl:508",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COTRN02C",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN02C.cbl:508",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COTRN02C",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN02C.cbl:508",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COTRN02C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN02C.cbl:508",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COTRN02C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN02C.cbl:508",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COTRN02C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COTRN02C.cbl:508",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COTRN02C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:196",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:206",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:514",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:196",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:206",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:514",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:196",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:206",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:514",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:196",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:206",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:514",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:196",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:206",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:514",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:196",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:206",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:514",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:196",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:206",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR00C.cbl:514",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-CU00-USR-SEL-FLG",
+    "CDEMO-CU00-USR-SELECTED",
+    "CDEMO-CU00-USRID-FIRST",
+    "CDEMO-CU00-USRID-LAST"
+   ],
+   "from": "COUSR00C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR01C.cbl:175",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COUSR01C",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR01C.cbl:175",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COUSR01C",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR01C.cbl:175",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COUSR01C",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR01C.cbl:175",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COUSR01C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR01C.cbl:175",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COUSR01C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR01C.cbl:175",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COUSR01C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR01C.cbl:175",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [],
+   "from": "COUSR01C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR02C.cbl:258",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CU02-NEXT-PAGE-FLG",
+    "CDEMO-CU02-PAGE-NUM",
+    "CDEMO-CU02-USR-SEL-FLG",
+    "CDEMO-CU02-USR-SELECTED",
+    "CDEMO-CU02-USRID-FIRST",
+    "CDEMO-CU02-USRID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COUSR02C",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR02C.cbl:258",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CU02-NEXT-PAGE-FLG",
+    "CDEMO-CU02-PAGE-NUM",
+    "CDEMO-CU02-USR-SEL-FLG",
+    "CDEMO-CU02-USR-SELECTED",
+    "CDEMO-CU02-USRID-FIRST",
+    "CDEMO-CU02-USRID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COUSR02C",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR02C.cbl:258",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CU02-NEXT-PAGE-FLG",
+    "CDEMO-CU02-PAGE-NUM",
+    "CDEMO-CU02-USR-SEL-FLG",
+    "CDEMO-CU02-USR-SELECTED",
+    "CDEMO-CU02-USRID-FIRST",
+    "CDEMO-CU02-USRID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COUSR02C",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR02C.cbl:258",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CU02-NEXT-PAGE-FLG",
+    "CDEMO-CU02-PAGE-NUM",
+    "CDEMO-CU02-USR-SEL-FLG",
+    "CDEMO-CU02-USR-SELECTED",
+    "CDEMO-CU02-USRID-FIRST",
+    "CDEMO-CU02-USRID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COUSR02C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR02C.cbl:258",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CU02-NEXT-PAGE-FLG",
+    "CDEMO-CU02-PAGE-NUM",
+    "CDEMO-CU02-USR-SEL-FLG",
+    "CDEMO-CU02-USR-SELECTED",
+    "CDEMO-CU02-USRID-FIRST",
+    "CDEMO-CU02-USRID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COUSR02C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR02C.cbl:258",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CU02-NEXT-PAGE-FLG",
+    "CDEMO-CU02-PAGE-NUM",
+    "CDEMO-CU02-USR-SEL-FLG",
+    "CDEMO-CU02-USR-SELECTED",
+    "CDEMO-CU02-USRID-FIRST",
+    "CDEMO-CU02-USRID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COUSR02C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR02C.cbl:258",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CU02-NEXT-PAGE-FLG",
+    "CDEMO-CU02-PAGE-NUM",
+    "CDEMO-CU02-USR-SEL-FLG",
+    "CDEMO-CU02-USR-SELECTED",
+    "CDEMO-CU02-USRID-FIRST",
+    "CDEMO-CU02-USRID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COUSR02C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR03C.cbl:205",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CU03-NEXT-PAGE-FLG",
+    "CDEMO-CU03-PAGE-NUM",
+    "CDEMO-CU03-USR-SEL-FLG",
+    "CDEMO-CU03-USR-SELECTED",
+    "CDEMO-CU03-USRID-FIRST",
+    "CDEMO-CU03-USRID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COUSR03C",
+   "resolved": "bounded-by-name",
+   "to": "COADM01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR03C.cbl:205",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CU03-NEXT-PAGE-FLG",
+    "CDEMO-CU03-PAGE-NUM",
+    "CDEMO-CU03-USR-SEL-FLG",
+    "CDEMO-CU03-USR-SELECTED",
+    "CDEMO-CU03-USRID-FIRST",
+    "CDEMO-CU03-USRID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COUSR03C",
+   "resolved": "bounded-by-name",
+   "to": "COMEN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR03C.cbl:205",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CU03-NEXT-PAGE-FLG",
+    "CDEMO-CU03-PAGE-NUM",
+    "CDEMO-CU03-USR-SEL-FLG",
+    "CDEMO-CU03-USR-SELECTED",
+    "CDEMO-CU03-USRID-FIRST",
+    "CDEMO-CU03-USRID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COUSR03C",
+   "resolved": "bounded-by-name",
+   "to": "COSGN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR03C.cbl:205",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CU03-NEXT-PAGE-FLG",
+    "CDEMO-CU03-PAGE-NUM",
+    "CDEMO-CU03-USR-SEL-FLG",
+    "CDEMO-CU03-USR-SELECTED",
+    "CDEMO-CU03-USRID-FIRST",
+    "CDEMO-CU03-USRID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COUSR03C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN00C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR03C.cbl:205",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CU03-NEXT-PAGE-FLG",
+    "CDEMO-CU03-PAGE-NUM",
+    "CDEMO-CU03-USR-SEL-FLG",
+    "CDEMO-CU03-USR-SELECTED",
+    "CDEMO-CU03-USRID-FIRST",
+    "CDEMO-CU03-USRID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COUSR03C",
+   "resolved": "bounded-by-name",
+   "to": "COTRN01C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR03C.cbl:205",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CU03-NEXT-PAGE-FLG",
+    "CDEMO-CU03-PAGE-NUM",
+    "CDEMO-CU03-USR-SEL-FLG",
+    "CDEMO-CU03-USR-SELECTED",
+    "CDEMO-CU03-USRID-FIRST",
+    "CDEMO-CU03-USRID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COUSR03C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR02C",
+   "via": "XCTL"
+  },
+  {
+   "at": "COUSR03C.cbl:205",
+   "commarea": "CARDDEMO-COMMAREA",
+   "fields": [
+    "CDEMO-ACCT-ID",
+    "CDEMO-ACCT-STATUS",
+    "CDEMO-CARD-NUM",
+    "CDEMO-CU03-NEXT-PAGE-FLG",
+    "CDEMO-CU03-PAGE-NUM",
+    "CDEMO-CU03-USR-SEL-FLG",
+    "CDEMO-CU03-USR-SELECTED",
+    "CDEMO-CU03-USRID-FIRST",
+    "CDEMO-CU03-USRID-LAST",
+    "CDEMO-CUST-FNAME",
+    "CDEMO-CUST-ID",
+    "CDEMO-CUST-LNAME",
+    "CDEMO-CUST-MNAME"
+   ],
+   "from": "COUSR03C",
+   "resolved": "bounded-by-name",
+   "to": "COUSR03C",
+   "via": "XCTL"
+  }
+ ],
+ "estate": "carddemo",
+ "findings": [
+  {
+   "carried_at_sink": [
+    "ERRMSGO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COACTUPC.cbl:3594",
+    "command": "SEND MAP",
+    "operand": "FROM(CACTUPAO)",
+    "program": "COACTUPC"
+   },
+   "source": {
+    "at": "COACTUPC:3654",
+    "command": "READ",
+    "fields": [
+     "XREF-CUST-ID"
+    ],
+    "kind": "protected",
+    "program": "COACTUPC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "AADDGRPO",
+    "ACRCYCRO",
+    "ACRCYDBO",
+    "ACRDLIMO",
+    "ACSHLIMO",
+    "ACSTTUSO",
+    "ACURBALO",
+    "EXPDAYO",
+    "EXPMONO",
+    "EXPYEARO",
+    "OPNDAYO",
+    "OPNMONO",
+    "OPNYEARO",
+    "RISDAYO",
+    "RISMONO",
+    "RISYEARO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COACTUPC.cbl:3594",
+    "command": "SEND MAP",
+    "operand": "FROM(CACTUPAO)",
+    "program": "COACTUPC"
+   },
+   "source": {
+    "at": "COACTUPC:3703",
+    "command": "READ",
+    "fields": [
+     "ACCT-ACTIVE-STATUS",
+     "ACCT-CASH-CREDIT-LIMIT",
+     "ACCT-CREDIT-LIMIT",
+     "ACCT-CURR-BAL",
+     "ACCT-CURR-CYC-CREDIT",
+     "ACCT-CURR-CYC-DEBIT",
+     "ACCT-EXPIRAION-DATE",
+     "ACCT-GROUP-ID",
+     "ACCT-OPEN-DATE",
+     "ACCT-REISSUE-DATE"
+    ],
+    "kind": "protected",
+    "program": "COACTUPC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ACSADL1O",
+    "ACSADL2O",
+    "ACSCITYO",
+    "ACSCTRYO",
+    "ACSEFTCO",
+    "ACSFNAMO",
+    "ACSGOVTO",
+    "ACSLNAMO",
+    "ACSMNAMO",
+    "ACSPFLGO",
+    "ACSPH1AO",
+    "ACSPH1BO",
+    "ACSPH1CO",
+    "ACSPH2AO",
+    "ACSPH2BO",
+    "ACSPH2CO",
+    "ACSSTTEO",
+    "ACSTFCOO",
+    "ACSTNUMO",
+    "ACSZIPCO",
+    "ACTSSN1O",
+    "ACTSSN2O",
+    "ACTSSN3O",
+    "DOBDAYO",
+    "DOBMONO",
+    "DOBYEARO",
+    "ERRMSGO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COACTUPC.cbl:3594",
+    "command": "SEND MAP",
+    "operand": "FROM(CACTUPAO)",
+    "program": "COACTUPC"
+   },
+   "source": {
+    "at": "COACTUPC:3753",
+    "command": "READ",
+    "fields": [
+     "CUST-ADDR-COUNTRY-CD",
+     "CUST-ADDR-LINE-1",
+     "CUST-ADDR-LINE-2",
+     "CUST-ADDR-LINE-3",
+     "CUST-ADDR-STATE-CD",
+     "CUST-ADDR-ZIP",
+     "CUST-DOB-YYYY-MM-DD",
+     "CUST-EFT-ACCOUNT-ID",
+     "CUST-FICO-CREDIT-SCORE",
+     "CUST-FIRST-NAME",
+     "CUST-GOVT-ISSUED-ID",
+     "CUST-ID",
+     "CUST-LAST-NAME",
+     "CUST-MIDDLE-NAME",
+     "CUST-PHONE-NUM-1",
+     "CUST-PHONE-NUM-2",
+     "CUST-PRI-CARD-HOLDER-IND",
+     "CUST-SSN"
+    ],
+    "kind": "protected",
+    "program": "COACTUPC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "AADDGRPO",
+    "ACRCYCRO",
+    "ACRCYDBO",
+    "ACRDLIMO",
+    "ACSHLIMO",
+    "ACSTTUSO",
+    "ACURBALO",
+    "EXPDAYO",
+    "EXPMONO",
+    "EXPYEARO",
+    "OPNDAYO",
+    "OPNMONO",
+    "OPNYEARO",
+    "RISDAYO",
+    "RISMONO",
+    "RISYEARO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COACTUPC.cbl:3594",
+    "command": "SEND MAP",
+    "operand": "FROM(CACTUPAO)",
+    "program": "COACTUPC"
+   },
+   "source": {
+    "at": "COACTUPC:3894",
+    "command": "READ",
+    "fields": [
+     "ACCT-ACTIVE-STATUS",
+     "ACCT-CASH-CREDIT-LIMIT",
+     "ACCT-CREDIT-LIMIT",
+     "ACCT-CURR-BAL",
+     "ACCT-CURR-CYC-CREDIT",
+     "ACCT-CURR-CYC-DEBIT",
+     "ACCT-EXPIRAION-DATE",
+     "ACCT-GROUP-ID",
+     "ACCT-OPEN-DATE",
+     "ACCT-REISSUE-DATE"
+    ],
+    "kind": "protected",
+    "program": "COACTUPC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ACSADL1O",
+    "ACSADL2O",
+    "ACSCITYO",
+    "ACSCTRYO",
+    "ACSEFTCO",
+    "ACSFNAMO",
+    "ACSGOVTO",
+    "ACSLNAMO",
+    "ACSMNAMO",
+    "ACSPFLGO",
+    "ACSPH1AO",
+    "ACSPH1BO",
+    "ACSPH1CO",
+    "ACSPH2AO",
+    "ACSPH2BO",
+    "ACSPH2CO",
+    "ACSSTTEO",
+    "ACSTFCOO",
+    "ACSTNUMO",
+    "ACSZIPCO",
+    "ACTSSN1O",
+    "ACTSSN2O",
+    "ACTSSN3O",
+    "DOBDAYO",
+    "DOBMONO",
+    "DOBYEARO",
+    "ERRMSGO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COACTUPC.cbl:3594",
+    "command": "SEND MAP",
+    "operand": "FROM(CACTUPAO)",
+    "program": "COACTUPC"
+   },
+   "source": {
+    "at": "COACTUPC:3921",
+    "command": "READ",
+    "fields": [
+     "CUST-ADDR-COUNTRY-CD",
+     "CUST-ADDR-LINE-1",
+     "CUST-ADDR-LINE-2",
+     "CUST-ADDR-LINE-3",
+     "CUST-ADDR-STATE-CD",
+     "CUST-ADDR-ZIP",
+     "CUST-DOB-YYYY-MM-DD",
+     "CUST-EFT-ACCOUNT-ID",
+     "CUST-FICO-CREDIT-SCORE",
+     "CUST-FIRST-NAME",
+     "CUST-GOVT-ISSUED-ID",
+     "CUST-ID",
+     "CUST-LAST-NAME",
+     "CUST-MIDDLE-NAME",
+     "CUST-PHONE-NUM-1",
+     "CUST-PHONE-NUM-2",
+     "CUST-PRI-CARD-HOLDER-IND",
+     "CUST-SSN"
+    ],
+    "kind": "protected",
+    "program": "COACTUPC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ERRMSGO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COACTVWC.cbl:583",
+    "command": "SEND MAP",
+    "operand": "FROM(CACTVWAO)",
+    "program": "COACTVWC"
+   },
+   "source": {
+    "at": "COACTVWC:727",
+    "command": "READ",
+    "fields": [
+     "XREF-CUST-ID"
+    ],
+    "kind": "protected",
+    "program": "COACTVWC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "WS-RETURN-MSG"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COACTVWC.cbl:878",
+    "command": "SEND TEXT",
+    "operand": "FROM(WS-RETURN-MSG)",
+    "program": "COACTVWC"
+   },
+   "source": {
+    "at": "COACTVWC:727",
+    "command": "READ",
+    "fields": [
+     "XREF-CUST-ID"
+    ],
+    "kind": "protected",
+    "program": "COACTVWC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "AADDGRPO",
+    "ACRCYCRO",
+    "ACRCYDBO",
+    "ACRDLIMO",
+    "ACSHLIMO",
+    "ACSTTUSO",
+    "ACURBALO",
+    "ADTOPENO",
+    "AEXPDTO",
+    "AREISDTO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COACTVWC.cbl:583",
+    "command": "SEND MAP",
+    "operand": "FROM(CACTVWAO)",
+    "program": "COACTVWC"
+   },
+   "source": {
+    "at": "COACTVWC:776",
+    "command": "READ",
+    "fields": [
+     "ACCT-ACTIVE-STATUS",
+     "ACCT-CASH-CREDIT-LIMIT",
+     "ACCT-CREDIT-LIMIT",
+     "ACCT-CURR-BAL",
+     "ACCT-CURR-CYC-CREDIT",
+     "ACCT-CURR-CYC-DEBIT",
+     "ACCT-EXPIRAION-DATE",
+     "ACCT-GROUP-ID",
+     "ACCT-OPEN-DATE",
+     "ACCT-REISSUE-DATE"
+    ],
+    "kind": "protected",
+    "program": "COACTVWC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ACSADL1O",
+    "ACSADL2O",
+    "ACSCITYO",
+    "ACSCTRYO",
+    "ACSEFTCO",
+    "ACSFNAMO",
+    "ACSGOVTO",
+    "ACSLNAMO",
+    "ACSMNAMO",
+    "ACSPFLGO",
+    "ACSPHN1O",
+    "ACSPHN2O",
+    "ACSSTTEO",
+    "ACSTDOBO",
+    "ACSTFCOO",
+    "ACSTNUMO",
+    "ACSTSSNO",
+    "ACSZIPCO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COACTVWC.cbl:583",
+    "command": "SEND MAP",
+    "operand": "FROM(CACTVWAO)",
+    "program": "COACTVWC"
+   },
+   "source": {
+    "at": "COACTVWC:826",
+    "command": "READ",
+    "fields": [
+     "CUST-ADDR-COUNTRY-CD",
+     "CUST-ADDR-LINE-1",
+     "CUST-ADDR-LINE-2",
+     "CUST-ADDR-LINE-3",
+     "CUST-ADDR-STATE-CD",
+     "CUST-ADDR-ZIP",
+     "CUST-DOB-YYYY-MM-DD",
+     "CUST-EFT-ACCOUNT-ID",
+     "CUST-FICO-CREDIT-SCORE",
+     "CUST-FIRST-NAME",
+     "CUST-GOVT-ISSUED-ID",
+     "CUST-ID",
+     "CUST-LAST-NAME",
+     "CUST-MIDDLE-NAME",
+     "CUST-PHONE-NUM-1",
+     "CUST-PHONE-NUM-2",
+     "CUST-PRI-CARD-HOLDER-IND",
+     "CUST-SSN"
+    ],
+    "kind": "protected",
+    "program": "COACTVWC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "CURBALO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COBIL00C.cbl:295",
+    "command": "SEND MAP",
+    "operand": "FROM(COBIL0AO)",
+    "program": "COBIL00C"
+   },
+   "source": {
+    "at": "COBIL00C:345",
+    "command": "READ",
+    "fields": [
+     "ACCT-CURR-BAL"
+    ],
+    "kind": "protected",
+    "program": "COBIL00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "CURBALO",
+    "ERRMSGO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COBIL00C.cbl:295",
+    "command": "SEND MAP",
+    "operand": "FROM(COBIL0AO)",
+    "program": "COBIL00C"
+   },
+   "source": {
+    "at": "COBIL00C:474",
+    "command": "READPREV",
+    "fields": [
+     "TRAN-AMT",
+     "TRAN-ID"
+    ],
+    "kind": "protected",
+    "program": "COBIL00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ACCTNO1O",
+    "ACCTNO2O",
+    "ACCTNO3O",
+    "ACCTNO4O",
+    "ACCTNO5O",
+    "ACCTNO6O",
+    "ACCTNO7O",
+    "ACCTSIDO",
+    "CARDSIDO",
+    "CRDNUM1O",
+    "CRDNUM2O",
+    "CRDNUM3O",
+    "CRDNUM4O",
+    "CRDNUM5O",
+    "CRDNUM6O",
+    "CRDNUM7O",
+    "CRDSTS1O",
+    "CRDSTS2O",
+    "CRDSTS3O",
+    "CRDSTS4O",
+    "CRDSTS5O",
+    "CRDSTS6O",
+    "CRDSTS7O"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COCRDLIC.cbl:939",
+    "command": "SEND MAP",
+    "operand": "FROM(CCRDLIAO)",
+    "program": "COCRDLIC"
+   },
+   "source": {
+    "at": "COCRDLIC:1146",
+    "command": "READNEXT",
+    "fields": [
+     "CARD-ACCT-ID",
+     "CARD-ACTIVE-STATUS",
+     "CARD-NUM"
+    ],
+    "kind": "protected",
+    "program": "COCRDLIC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ACCTNO1O",
+    "ACCTNO2O",
+    "ACCTNO3O",
+    "ACCTNO4O",
+    "ACCTNO5O",
+    "ACCTNO6O",
+    "ACCTNO7O",
+    "ACCTSIDO",
+    "CARDSIDO",
+    "CRDNUM1O",
+    "CRDNUM2O",
+    "CRDNUM3O",
+    "CRDNUM4O",
+    "CRDNUM5O",
+    "CRDNUM6O",
+    "CRDNUM7O",
+    "CRDSTS1O",
+    "CRDSTS2O",
+    "CRDSTS3O",
+    "CRDSTS4O",
+    "CRDSTS5O",
+    "CRDSTS6O",
+    "CRDSTS7O"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COCRDLIC.cbl:939",
+    "command": "SEND MAP",
+    "operand": "FROM(CCRDLIAO)",
+    "program": "COCRDLIC"
+   },
+   "source": {
+    "at": "COCRDLIC:1197",
+    "command": "READNEXT",
+    "fields": [
+     "CARD-ACCT-ID",
+     "CARD-ACTIVE-STATUS",
+     "CARD-NUM"
+    ],
+    "kind": "protected",
+    "program": "COCRDLIC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ACCTNO1O",
+    "ACCTNO2O",
+    "ACCTNO3O",
+    "ACCTNO4O",
+    "ACCTNO5O",
+    "ACCTNO6O",
+    "ACCTNO7O",
+    "ACCTSIDO",
+    "CARDSIDO",
+    "CRDNUM1O",
+    "CRDNUM2O",
+    "CRDNUM3O",
+    "CRDNUM4O",
+    "CRDNUM5O",
+    "CRDNUM6O",
+    "CRDNUM7O",
+    "CRDSTS1O",
+    "CRDSTS2O",
+    "CRDSTS3O",
+    "CRDSTS4O",
+    "CRDSTS5O",
+    "CRDSTS6O",
+    "CRDSTS7O"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COCRDLIC.cbl:939",
+    "command": "SEND MAP",
+    "operand": "FROM(CCRDLIAO)",
+    "program": "COCRDLIC"
+   },
+   "source": {
+    "at": "COCRDLIC:1294",
+    "command": "READPREV",
+    "fields": [
+     "CARD-ACCT-ID",
+     "CARD-ACTIVE-STATUS",
+     "CARD-NUM"
+    ],
+    "kind": "protected",
+    "program": "COCRDLIC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ACCTNO1O",
+    "ACCTNO2O",
+    "ACCTNO3O",
+    "ACCTNO4O",
+    "ACCTNO5O",
+    "ACCTNO6O",
+    "ACCTNO7O",
+    "ACCTSIDO",
+    "CARDSIDO",
+    "CRDNUM1O",
+    "CRDNUM2O",
+    "CRDNUM3O",
+    "CRDNUM4O",
+    "CRDNUM5O",
+    "CRDNUM6O",
+    "CRDNUM7O",
+    "CRDSTS1O",
+    "CRDSTS2O",
+    "CRDSTS3O",
+    "CRDSTS4O",
+    "CRDSTS5O",
+    "CRDSTS6O",
+    "CRDSTS7O"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COCRDLIC.cbl:939",
+    "command": "SEND MAP",
+    "operand": "FROM(CCRDLIAO)",
+    "program": "COCRDLIC"
+   },
+   "source": {
+    "at": "COCRDLIC:1322",
+    "command": "READPREV",
+    "fields": [
+     "CARD-ACCT-ID",
+     "CARD-ACTIVE-STATUS",
+     "CARD-NUM"
+    ],
+    "kind": "protected",
+    "program": "COCRDLIC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "CRDNAMEO",
+    "CRDSTCDO",
+    "EXPMONO",
+    "EXPYEARO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COCRDSLC.cbl:569",
+    "command": "SEND MAP",
+    "operand": "FROM(CCRDSLAO)",
+    "program": "COCRDSLC"
+   },
+   "source": {
+    "at": "COCRDSLC:742",
+    "command": "READ",
+    "fields": [
+     "CARD-ACTIVE-STATUS",
+     "CARD-EMBOSSED-NAME",
+     "CARD-EXPIRAION-DATE"
+    ],
+    "kind": "protected",
+    "program": "COCRDSLC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "CRDNAMEO",
+    "CRDSTCDO",
+    "EXPMONO",
+    "EXPYEARO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COCRDSLC.cbl:569",
+    "command": "SEND MAP",
+    "operand": "FROM(CCRDSLAO)",
+    "program": "COCRDSLC"
+   },
+   "source": {
+    "at": "COCRDSLC:783",
+    "command": "READ",
+    "fields": [
+     "CARD-ACTIVE-STATUS",
+     "CARD-EMBOSSED-NAME",
+     "CARD-EXPIRAION-DATE"
+    ],
+    "kind": "protected",
+    "program": "COCRDSLC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "CRDNAMEO",
+    "CRDSTCDO",
+    "EXPDAYO",
+    "EXPMONO",
+    "EXPYEARO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COCRDUPC.cbl:1329",
+    "command": "SEND MAP",
+    "operand": "FROM(CCRDUPAO)",
+    "program": "COCRDUPC"
+   },
+   "source": {
+    "at": "COCRDUPC:1382",
+    "command": "READ",
+    "fields": [
+     "CARD-ACTIVE-STATUS",
+     "CARD-EMBOSSED-NAME",
+     "CARD-EXPIRAION-DATE"
+    ],
+    "kind": "protected",
+    "program": "COCRDUPC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "CRDNAMEO",
+    "CRDSTCDO",
+    "EXPDAYO",
+    "EXPMONO",
+    "EXPYEARO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COCRDUPC.cbl:1329",
+    "command": "SEND MAP",
+    "operand": "FROM(CCRDUPAO)",
+    "program": "COCRDUPC"
+   },
+   "source": {
+    "at": "COCRDUPC:1427",
+    "command": "READ",
+    "fields": [
+     "CARD-ACTIVE-STATUS",
+     "CARD-EMBOSSED-NAME",
+     "CARD-EXPIRAION-DATE"
+    ],
+    "kind": "protected",
+    "program": "COCRDUPC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "CURDATEO",
+    "TAMT001O",
+    "TAMT002O",
+    "TAMT003O",
+    "TAMT004O",
+    "TAMT005O",
+    "TAMT006O",
+    "TAMT007O",
+    "TAMT008O",
+    "TAMT009O",
+    "TAMT010O",
+    "TDATE01O",
+    "TDATE02O",
+    "TDATE03O",
+    "TDATE04O",
+    "TDATE05O",
+    "TDATE06O",
+    "TDATE07O",
+    "TDATE08O",
+    "TDATE09O",
+    "TDATE10O",
+    "TDESC01O",
+    "TDESC02O",
+    "TDESC03O",
+    "TDESC04O",
+    "TDESC05O",
+    "TDESC06O",
+    "TDESC07O",
+    "TDESC08O",
+    "TDESC09O",
+    "TDESC10O",
+    "TRNID01O",
+    "TRNID02O",
+    "TRNID03O",
+    "TRNID04O",
+    "TRNID05O",
+    "TRNID06O",
+    "TRNID07O",
+    "TRNID08O",
+    "TRNID09O",
+    "TRNID10O"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COTRN00C.cbl:534",
+    "command": "SEND MAP",
+    "operand": "FROM(COTRN0AO)",
+    "program": "COTRN00C"
+   },
+   "source": {
+    "at": "COTRN00C:626",
+    "command": "READNEXT",
+    "fields": [
+     "TRAN-AMT",
+     "TRAN-DESC",
+     "TRAN-ID",
+     "TRAN-ORIG-TS"
+    ],
+    "kind": "protected",
+    "program": "COTRN00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "CURDATEO",
+    "TAMT001O",
+    "TAMT002O",
+    "TAMT003O",
+    "TAMT004O",
+    "TAMT005O",
+    "TAMT006O",
+    "TAMT007O",
+    "TAMT008O",
+    "TAMT009O",
+    "TAMT010O",
+    "TDATE01O",
+    "TDATE02O",
+    "TDATE03O",
+    "TDATE04O",
+    "TDATE05O",
+    "TDATE06O",
+    "TDATE07O",
+    "TDATE08O",
+    "TDATE09O",
+    "TDATE10O",
+    "TDESC01O",
+    "TDESC02O",
+    "TDESC03O",
+    "TDESC04O",
+    "TDESC05O",
+    "TDESC06O",
+    "TDESC07O",
+    "TDESC08O",
+    "TDESC09O",
+    "TDESC10O",
+    "TRNID01O",
+    "TRNID02O",
+    "TRNID03O",
+    "TRNID04O",
+    "TRNID05O",
+    "TRNID06O",
+    "TRNID07O",
+    "TRNID08O",
+    "TRNID09O",
+    "TRNID10O"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COTRN00C.cbl:542",
+    "command": "SEND MAP",
+    "operand": "FROM(COTRN0AO)",
+    "program": "COTRN00C"
+   },
+   "source": {
+    "at": "COTRN00C:626",
+    "command": "READNEXT",
+    "fields": [
+     "TRAN-AMT",
+     "TRAN-DESC",
+     "TRAN-ID",
+     "TRAN-ORIG-TS"
+    ],
+    "kind": "protected",
+    "program": "COTRN00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "TRNIDINO",
+    "TRNIDO"
+   ],
+   "class": "disclosure",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CT00-TRN-SELECTED",
+      "CDEMO-CT00-TRNID-FIRST",
+      "CDEMO-CT00-TRNID-LAST"
+     ],
+     "program": "COTRN00C",
+     "to": "COTRN01C",
+     "via": "XCTL COTRN00C.cbl:192"
+    }
+   ],
+   "sink": {
+    "at": "COTRN01C.cbl:219",
+    "command": "SEND MAP",
+    "operand": "FROM(COTRN1AO)",
+    "program": "COTRN01C"
+   },
+   "source": {
+    "at": "COTRN00C:626",
+    "command": "READNEXT",
+    "fields": [
+     "TRAN-ID"
+    ],
+    "kind": "protected",
+    "program": "COTRN00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ERRMSGO",
+    "USRIDINO"
+   ],
+   "class": "disclosure",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CT00-TRN-SELECTED",
+      "CDEMO-CT00-TRNID-FIRST",
+      "CDEMO-CT00-TRNID-LAST"
+     ],
+     "program": "COTRN00C",
+     "to": "COUSR02C",
+     "via": "XCTL COTRN00C.cbl:192"
+    }
+   ],
+   "sink": {
+    "at": "COUSR02C.cbl:272",
+    "command": "SEND MAP",
+    "operand": "FROM(COUSR2AO)",
+    "program": "COUSR02C"
+   },
+   "source": {
+    "at": "COTRN00C:626",
+    "command": "READNEXT",
+    "fields": [
+     "TRAN-ID"
+    ],
+    "kind": "protected",
+    "program": "COTRN00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ERRMSGO",
+    "USRIDINO"
+   ],
+   "class": "disclosure",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CT00-TRN-SELECTED",
+      "CDEMO-CT00-TRNID-FIRST",
+      "CDEMO-CT00-TRNID-LAST"
+     ],
+     "program": "COTRN00C",
+     "to": "COUSR03C",
+     "via": "XCTL COTRN00C.cbl:192"
+    }
+   ],
+   "sink": {
+    "at": "COUSR03C.cbl:219",
+    "command": "SEND MAP",
+    "operand": "FROM(COUSR3AO)",
+    "program": "COUSR03C"
+   },
+   "source": {
+    "at": "COTRN00C:626",
+    "command": "READNEXT",
+    "fields": [
+     "TRAN-ID"
+    ],
+    "kind": "protected",
+    "program": "COTRN00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "CURDATEO",
+    "TAMT001O",
+    "TAMT002O",
+    "TAMT003O",
+    "TAMT004O",
+    "TAMT005O",
+    "TAMT006O",
+    "TAMT007O",
+    "TAMT008O",
+    "TAMT009O",
+    "TAMT010O",
+    "TDATE01O",
+    "TDATE02O",
+    "TDATE03O",
+    "TDATE04O",
+    "TDATE05O",
+    "TDATE06O",
+    "TDATE07O",
+    "TDATE08O",
+    "TDATE09O",
+    "TDATE10O",
+    "TDESC01O",
+    "TDESC02O",
+    "TDESC03O",
+    "TDESC04O",
+    "TDESC05O",
+    "TDESC06O",
+    "TDESC07O",
+    "TDESC08O",
+    "TDESC09O",
+    "TDESC10O",
+    "TRNID01O",
+    "TRNID02O",
+    "TRNID03O",
+    "TRNID04O",
+    "TRNID05O",
+    "TRNID06O",
+    "TRNID07O",
+    "TRNID08O",
+    "TRNID09O",
+    "TRNID10O"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COTRN00C.cbl:534",
+    "command": "SEND MAP",
+    "operand": "FROM(COTRN0AO)",
+    "program": "COTRN00C"
+   },
+   "source": {
+    "at": "COTRN00C:660",
+    "command": "READPREV",
+    "fields": [
+     "TRAN-AMT",
+     "TRAN-DESC",
+     "TRAN-ID",
+     "TRAN-ORIG-TS"
+    ],
+    "kind": "protected",
+    "program": "COTRN00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "CURDATEO",
+    "TAMT001O",
+    "TAMT002O",
+    "TAMT003O",
+    "TAMT004O",
+    "TAMT005O",
+    "TAMT006O",
+    "TAMT007O",
+    "TAMT008O",
+    "TAMT009O",
+    "TAMT010O",
+    "TDATE01O",
+    "TDATE02O",
+    "TDATE03O",
+    "TDATE04O",
+    "TDATE05O",
+    "TDATE06O",
+    "TDATE07O",
+    "TDATE08O",
+    "TDATE09O",
+    "TDATE10O",
+    "TDESC01O",
+    "TDESC02O",
+    "TDESC03O",
+    "TDESC04O",
+    "TDESC05O",
+    "TDESC06O",
+    "TDESC07O",
+    "TDESC08O",
+    "TDESC09O",
+    "TDESC10O",
+    "TRNID01O",
+    "TRNID02O",
+    "TRNID03O",
+    "TRNID04O",
+    "TRNID05O",
+    "TRNID06O",
+    "TRNID07O",
+    "TRNID08O",
+    "TRNID09O",
+    "TRNID10O"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COTRN00C.cbl:542",
+    "command": "SEND MAP",
+    "operand": "FROM(COTRN0AO)",
+    "program": "COTRN00C"
+   },
+   "source": {
+    "at": "COTRN00C:660",
+    "command": "READPREV",
+    "fields": [
+     "TRAN-AMT",
+     "TRAN-DESC",
+     "TRAN-ID",
+     "TRAN-ORIG-TS"
+    ],
+    "kind": "protected",
+    "program": "COTRN00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "TRNIDINO",
+    "TRNIDO"
+   ],
+   "class": "disclosure",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CT00-TRN-SELECTED",
+      "CDEMO-CT00-TRNID-FIRST",
+      "CDEMO-CT00-TRNID-LAST"
+     ],
+     "program": "COTRN00C",
+     "to": "COTRN01C",
+     "via": "XCTL COTRN00C.cbl:192"
+    }
+   ],
+   "sink": {
+    "at": "COTRN01C.cbl:219",
+    "command": "SEND MAP",
+    "operand": "FROM(COTRN1AO)",
+    "program": "COTRN01C"
+   },
+   "source": {
+    "at": "COTRN00C:660",
+    "command": "READPREV",
+    "fields": [
+     "TRAN-ID"
+    ],
+    "kind": "protected",
+    "program": "COTRN00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ERRMSGO",
+    "USRIDINO"
+   ],
+   "class": "disclosure",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CT00-TRN-SELECTED",
+      "CDEMO-CT00-TRNID-FIRST",
+      "CDEMO-CT00-TRNID-LAST"
+     ],
+     "program": "COTRN00C",
+     "to": "COUSR02C",
+     "via": "XCTL COTRN00C.cbl:192"
+    }
+   ],
+   "sink": {
+    "at": "COUSR02C.cbl:272",
+    "command": "SEND MAP",
+    "operand": "FROM(COUSR2AO)",
+    "program": "COUSR02C"
+   },
+   "source": {
+    "at": "COTRN00C:660",
+    "command": "READPREV",
+    "fields": [
+     "TRAN-ID"
+    ],
+    "kind": "protected",
+    "program": "COTRN00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ERRMSGO",
+    "USRIDINO"
+   ],
+   "class": "disclosure",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CT00-TRN-SELECTED",
+      "CDEMO-CT00-TRNID-FIRST",
+      "CDEMO-CT00-TRNID-LAST"
+     ],
+     "program": "COTRN00C",
+     "to": "COUSR03C",
+     "via": "XCTL COTRN00C.cbl:192"
+    }
+   ],
+   "sink": {
+    "at": "COUSR03C.cbl:219",
+    "command": "SEND MAP",
+    "operand": "FROM(COUSR3AO)",
+    "program": "COUSR03C"
+   },
+   "source": {
+    "at": "COTRN00C:660",
+    "command": "READPREV",
+    "fields": [
+     "TRAN-ID"
+    ],
+    "kind": "protected",
+    "program": "COTRN00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "CARDNUMO",
+    "MCITYO",
+    "MIDO",
+    "MNAMEO",
+    "MZIPO",
+    "TCATCDO",
+    "TDESCO",
+    "TORIGDTO",
+    "TPROCDTO",
+    "TRNAMTO",
+    "TRNIDO",
+    "TRNSRCO",
+    "TTYPCDO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COTRN01C.cbl:219",
+    "command": "SEND MAP",
+    "operand": "FROM(COTRN1AO)",
+    "program": "COTRN01C"
+   },
+   "source": {
+    "at": "COTRN01C:269",
+    "command": "READ",
+    "fields": [
+     "TRAN-AMT",
+     "TRAN-CARD-NUM",
+     "TRAN-CAT-CD",
+     "TRAN-DESC",
+     "TRAN-ID",
+     "TRAN-MERCHANT-CITY",
+     "TRAN-MERCHANT-ID",
+     "TRAN-MERCHANT-NAME",
+     "TRAN-MERCHANT-ZIP",
+     "TRAN-ORIG-TS",
+     "TRAN-PROC-TS",
+     "TRAN-SOURCE",
+     "TRAN-TYPE-CD"
+    ],
+    "kind": "protected",
+    "program": "COTRN01C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ACTIDINO",
+    "CARDNINO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COTRN02C.cbl:522",
+    "command": "SEND MAP",
+    "operand": "FROM(COTRN2AO)",
+    "program": "COTRN02C"
+   },
+   "source": {
+    "at": "COTRN02C:578",
+    "command": "READ",
+    "fields": [
+     "XREF-ACCT-ID",
+     "XREF-CARD-NUM"
+    ],
+    "kind": "protected",
+    "program": "COTRN02C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ACTIDINO",
+    "CARDNINO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COTRN02C.cbl:522",
+    "command": "SEND MAP",
+    "operand": "FROM(COTRN2AO)",
+    "program": "COTRN02C"
+   },
+   "source": {
+    "at": "COTRN02C:611",
+    "command": "READ",
+    "fields": [
+     "XREF-ACCT-ID",
+     "XREF-CARD-NUM"
+    ],
+    "kind": "protected",
+    "program": "COTRN02C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ERRMSGO",
+    "MCITYO",
+    "MIDO",
+    "MNAMEO",
+    "MZIPO",
+    "TCATCDO",
+    "TDESCO",
+    "TORIGDTO",
+    "TPROCDTO",
+    "TRNAMTO",
+    "TRNSRCO",
+    "TTYPCDO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COTRN02C.cbl:522",
+    "command": "SEND MAP",
+    "operand": "FROM(COTRN2AO)",
+    "program": "COTRN02C"
+   },
+   "source": {
+    "at": "COTRN02C:675",
+    "command": "READPREV",
+    "fields": [
+     "TRAN-AMT",
+     "TRAN-CAT-CD",
+     "TRAN-DESC",
+     "TRAN-ID",
+     "TRAN-MERCHANT-CITY",
+     "TRAN-MERCHANT-ID",
+     "TRAN-MERCHANT-NAME",
+     "TRAN-MERCHANT-ZIP",
+     "TRAN-ORIG-TS",
+     "TRAN-PROC-TS",
+     "TRAN-SOURCE",
+     "TRAN-TYPE-CD"
+    ],
+    "kind": "protected",
+    "program": "COTRN02C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "PAGENUMO",
+    "TRNID01O",
+    "TRNID02O",
+    "TRNID03O",
+    "TRNID04O",
+    "TRNID05O",
+    "TRNID06O",
+    "TRNID07O",
+    "TRNID08O",
+    "TRNID09O",
+    "TRNID10O"
+   ],
+   "class": "disclosure",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CU00-USR-SELECTED",
+      "CDEMO-CU00-USRID-FIRST",
+      "CDEMO-CU00-USRID-LAST"
+     ],
+     "program": "COUSR00C",
+     "to": "COTRN00C",
+     "via": "XCTL COUSR00C.cbl:196"
+    }
+   ],
+   "sink": {
+    "at": "COTRN00C.cbl:534",
+    "command": "SEND MAP",
+    "operand": "FROM(COTRN0AO)",
+    "program": "COTRN00C"
+   },
+   "source": {
+    "at": "COUSR00C:621",
+    "command": "READNEXT",
+    "fields": [
+     "SEC-USR-ID"
+    ],
+    "kind": "protected",
+    "program": "COUSR00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "PAGENUMO",
+    "TRNID01O",
+    "TRNID02O",
+    "TRNID03O",
+    "TRNID04O",
+    "TRNID05O",
+    "TRNID06O",
+    "TRNID07O",
+    "TRNID08O",
+    "TRNID09O",
+    "TRNID10O"
+   ],
+   "class": "disclosure",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CU00-USR-SELECTED",
+      "CDEMO-CU00-USRID-FIRST",
+      "CDEMO-CU00-USRID-LAST"
+     ],
+     "program": "COUSR00C",
+     "to": "COTRN00C",
+     "via": "XCTL COUSR00C.cbl:196"
+    }
+   ],
+   "sink": {
+    "at": "COTRN00C.cbl:542",
+    "command": "SEND MAP",
+    "operand": "FROM(COTRN0AO)",
+    "program": "COTRN00C"
+   },
+   "source": {
+    "at": "COUSR00C:621",
+    "command": "READNEXT",
+    "fields": [
+     "SEC-USR-ID"
+    ],
+    "kind": "protected",
+    "program": "COUSR00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "TRNIDINO",
+    "TRNIDO"
+   ],
+   "class": "disclosure",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CU00-USR-SELECTED",
+      "CDEMO-CU00-USRID-FIRST",
+      "CDEMO-CU00-USRID-LAST"
+     ],
+     "program": "COUSR00C",
+     "to": "COTRN01C",
+     "via": "XCTL COUSR00C.cbl:196"
+    }
+   ],
+   "sink": {
+    "at": "COTRN01C.cbl:219",
+    "command": "SEND MAP",
+    "operand": "FROM(COTRN1AO)",
+    "program": "COTRN01C"
+   },
+   "source": {
+    "at": "COUSR00C:621",
+    "command": "READNEXT",
+    "fields": [
+     "SEC-USR-ID"
+    ],
+    "kind": "protected",
+    "program": "COUSR00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "FNAME01O",
+    "FNAME02O",
+    "FNAME03O",
+    "FNAME04O",
+    "FNAME05O",
+    "FNAME06O",
+    "FNAME07O",
+    "FNAME08O",
+    "FNAME09O",
+    "FNAME10O",
+    "LNAME01O",
+    "LNAME02O",
+    "LNAME03O",
+    "LNAME04O",
+    "LNAME05O",
+    "LNAME06O",
+    "LNAME07O",
+    "LNAME08O",
+    "LNAME09O",
+    "LNAME10O",
+    "USRID01O",
+    "USRID02O",
+    "USRID03O",
+    "USRID04O",
+    "USRID05O",
+    "USRID06O",
+    "USRID07O",
+    "USRID08O",
+    "USRID09O",
+    "USRID10O",
+    "UTYPE01O",
+    "UTYPE02O",
+    "UTYPE03O",
+    "UTYPE04O",
+    "UTYPE05O",
+    "UTYPE06O",
+    "UTYPE07O",
+    "UTYPE08O",
+    "UTYPE09O",
+    "UTYPE10O"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COUSR00C.cbl:529",
+    "command": "SEND MAP",
+    "operand": "FROM(COUSR0AO)",
+    "program": "COUSR00C"
+   },
+   "source": {
+    "at": "COUSR00C:621",
+    "command": "READNEXT",
+    "fields": [
+     "SEC-USR-FNAME",
+     "SEC-USR-ID",
+     "SEC-USR-LNAME",
+     "SEC-USR-TYPE"
+    ],
+    "kind": "protected",
+    "program": "COUSR00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "FNAME01O",
+    "FNAME02O",
+    "FNAME03O",
+    "FNAME04O",
+    "FNAME05O",
+    "FNAME06O",
+    "FNAME07O",
+    "FNAME08O",
+    "FNAME09O",
+    "FNAME10O",
+    "LNAME01O",
+    "LNAME02O",
+    "LNAME03O",
+    "LNAME04O",
+    "LNAME05O",
+    "LNAME06O",
+    "LNAME07O",
+    "LNAME08O",
+    "LNAME09O",
+    "LNAME10O",
+    "USRID01O",
+    "USRID02O",
+    "USRID03O",
+    "USRID04O",
+    "USRID05O",
+    "USRID06O",
+    "USRID07O",
+    "USRID08O",
+    "USRID09O",
+    "USRID10O",
+    "UTYPE01O",
+    "UTYPE02O",
+    "UTYPE03O",
+    "UTYPE04O",
+    "UTYPE05O",
+    "UTYPE06O",
+    "UTYPE07O",
+    "UTYPE08O",
+    "UTYPE09O",
+    "UTYPE10O"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COUSR00C.cbl:537",
+    "command": "SEND MAP",
+    "operand": "FROM(COUSR0AO)",
+    "program": "COUSR00C"
+   },
+   "source": {
+    "at": "COUSR00C:621",
+    "command": "READNEXT",
+    "fields": [
+     "SEC-USR-FNAME",
+     "SEC-USR-ID",
+     "SEC-USR-LNAME",
+     "SEC-USR-TYPE"
+    ],
+    "kind": "protected",
+    "program": "COUSR00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ERRMSGO",
+    "USRIDINO"
+   ],
+   "class": "disclosure",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CU00-USR-SELECTED",
+      "CDEMO-CU00-USRID-FIRST",
+      "CDEMO-CU00-USRID-LAST"
+     ],
+     "program": "COUSR00C",
+     "to": "COUSR02C",
+     "via": "XCTL COUSR00C.cbl:196"
+    }
+   ],
+   "sink": {
+    "at": "COUSR02C.cbl:272",
+    "command": "SEND MAP",
+    "operand": "FROM(COUSR2AO)",
+    "program": "COUSR02C"
+   },
+   "source": {
+    "at": "COUSR00C:621",
+    "command": "READNEXT",
+    "fields": [
+     "SEC-USR-ID"
+    ],
+    "kind": "protected",
+    "program": "COUSR00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ERRMSGO",
+    "USRIDINO"
+   ],
+   "class": "disclosure",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CU00-USR-SELECTED",
+      "CDEMO-CU00-USRID-FIRST",
+      "CDEMO-CU00-USRID-LAST"
+     ],
+     "program": "COUSR00C",
+     "to": "COUSR03C",
+     "via": "XCTL COUSR00C.cbl:196"
+    }
+   ],
+   "sink": {
+    "at": "COUSR03C.cbl:219",
+    "command": "SEND MAP",
+    "operand": "FROM(COUSR3AO)",
+    "program": "COUSR03C"
+   },
+   "source": {
+    "at": "COUSR00C:621",
+    "command": "READNEXT",
+    "fields": [
+     "SEC-USR-ID"
+    ],
+    "kind": "protected",
+    "program": "COUSR00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "PAGENUMO",
+    "TRNID01O",
+    "TRNID02O",
+    "TRNID03O",
+    "TRNID04O",
+    "TRNID05O",
+    "TRNID06O",
+    "TRNID07O",
+    "TRNID08O",
+    "TRNID09O",
+    "TRNID10O"
+   ],
+   "class": "disclosure",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CU00-USR-SELECTED",
+      "CDEMO-CU00-USRID-FIRST",
+      "CDEMO-CU00-USRID-LAST"
+     ],
+     "program": "COUSR00C",
+     "to": "COTRN00C",
+     "via": "XCTL COUSR00C.cbl:196"
+    }
+   ],
+   "sink": {
+    "at": "COTRN00C.cbl:534",
+    "command": "SEND MAP",
+    "operand": "FROM(COTRN0AO)",
+    "program": "COTRN00C"
+   },
+   "source": {
+    "at": "COUSR00C:655",
+    "command": "READPREV",
+    "fields": [
+     "SEC-USR-ID"
+    ],
+    "kind": "protected",
+    "program": "COUSR00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "PAGENUMO",
+    "TRNID01O",
+    "TRNID02O",
+    "TRNID03O",
+    "TRNID04O",
+    "TRNID05O",
+    "TRNID06O",
+    "TRNID07O",
+    "TRNID08O",
+    "TRNID09O",
+    "TRNID10O"
+   ],
+   "class": "disclosure",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CU00-USR-SELECTED",
+      "CDEMO-CU00-USRID-FIRST",
+      "CDEMO-CU00-USRID-LAST"
+     ],
+     "program": "COUSR00C",
+     "to": "COTRN00C",
+     "via": "XCTL COUSR00C.cbl:196"
+    }
+   ],
+   "sink": {
+    "at": "COTRN00C.cbl:542",
+    "command": "SEND MAP",
+    "operand": "FROM(COTRN0AO)",
+    "program": "COTRN00C"
+   },
+   "source": {
+    "at": "COUSR00C:655",
+    "command": "READPREV",
+    "fields": [
+     "SEC-USR-ID"
+    ],
+    "kind": "protected",
+    "program": "COUSR00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "TRNIDINO",
+    "TRNIDO"
+   ],
+   "class": "disclosure",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CU00-USR-SELECTED",
+      "CDEMO-CU00-USRID-FIRST",
+      "CDEMO-CU00-USRID-LAST"
+     ],
+     "program": "COUSR00C",
+     "to": "COTRN01C",
+     "via": "XCTL COUSR00C.cbl:196"
+    }
+   ],
+   "sink": {
+    "at": "COTRN01C.cbl:219",
+    "command": "SEND MAP",
+    "operand": "FROM(COTRN1AO)",
+    "program": "COTRN01C"
+   },
+   "source": {
+    "at": "COUSR00C:655",
+    "command": "READPREV",
+    "fields": [
+     "SEC-USR-ID"
+    ],
+    "kind": "protected",
+    "program": "COUSR00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "FNAME01O",
+    "FNAME02O",
+    "FNAME03O",
+    "FNAME04O",
+    "FNAME05O",
+    "FNAME06O",
+    "FNAME07O",
+    "FNAME08O",
+    "FNAME09O",
+    "FNAME10O",
+    "LNAME01O",
+    "LNAME02O",
+    "LNAME03O",
+    "LNAME04O",
+    "LNAME05O",
+    "LNAME06O",
+    "LNAME07O",
+    "LNAME08O",
+    "LNAME09O",
+    "LNAME10O",
+    "USRID01O",
+    "USRID02O",
+    "USRID03O",
+    "USRID04O",
+    "USRID05O",
+    "USRID06O",
+    "USRID07O",
+    "USRID08O",
+    "USRID09O",
+    "USRID10O",
+    "UTYPE01O",
+    "UTYPE02O",
+    "UTYPE03O",
+    "UTYPE04O",
+    "UTYPE05O",
+    "UTYPE06O",
+    "UTYPE07O",
+    "UTYPE08O",
+    "UTYPE09O",
+    "UTYPE10O"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COUSR00C.cbl:529",
+    "command": "SEND MAP",
+    "operand": "FROM(COUSR0AO)",
+    "program": "COUSR00C"
+   },
+   "source": {
+    "at": "COUSR00C:655",
+    "command": "READPREV",
+    "fields": [
+     "SEC-USR-FNAME",
+     "SEC-USR-ID",
+     "SEC-USR-LNAME",
+     "SEC-USR-TYPE"
+    ],
+    "kind": "protected",
+    "program": "COUSR00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "FNAME01O",
+    "FNAME02O",
+    "FNAME03O",
+    "FNAME04O",
+    "FNAME05O",
+    "FNAME06O",
+    "FNAME07O",
+    "FNAME08O",
+    "FNAME09O",
+    "FNAME10O",
+    "LNAME01O",
+    "LNAME02O",
+    "LNAME03O",
+    "LNAME04O",
+    "LNAME05O",
+    "LNAME06O",
+    "LNAME07O",
+    "LNAME08O",
+    "LNAME09O",
+    "LNAME10O",
+    "USRID01O",
+    "USRID02O",
+    "USRID03O",
+    "USRID04O",
+    "USRID05O",
+    "USRID06O",
+    "USRID07O",
+    "USRID08O",
+    "USRID09O",
+    "USRID10O",
+    "UTYPE01O",
+    "UTYPE02O",
+    "UTYPE03O",
+    "UTYPE04O",
+    "UTYPE05O",
+    "UTYPE06O",
+    "UTYPE07O",
+    "UTYPE08O",
+    "UTYPE09O",
+    "UTYPE10O"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COUSR00C.cbl:537",
+    "command": "SEND MAP",
+    "operand": "FROM(COUSR0AO)",
+    "program": "COUSR00C"
+   },
+   "source": {
+    "at": "COUSR00C:655",
+    "command": "READPREV",
+    "fields": [
+     "SEC-USR-FNAME",
+     "SEC-USR-ID",
+     "SEC-USR-LNAME",
+     "SEC-USR-TYPE"
+    ],
+    "kind": "protected",
+    "program": "COUSR00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ERRMSGO",
+    "USRIDINO"
+   ],
+   "class": "disclosure",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CU00-USR-SELECTED",
+      "CDEMO-CU00-USRID-FIRST",
+      "CDEMO-CU00-USRID-LAST"
+     ],
+     "program": "COUSR00C",
+     "to": "COUSR02C",
+     "via": "XCTL COUSR00C.cbl:196"
+    }
+   ],
+   "sink": {
+    "at": "COUSR02C.cbl:272",
+    "command": "SEND MAP",
+    "operand": "FROM(COUSR2AO)",
+    "program": "COUSR02C"
+   },
+   "source": {
+    "at": "COUSR00C:655",
+    "command": "READPREV",
+    "fields": [
+     "SEC-USR-ID"
+    ],
+    "kind": "protected",
+    "program": "COUSR00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ERRMSGO",
+    "USRIDINO"
+   ],
+   "class": "disclosure",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CU00-USR-SELECTED",
+      "CDEMO-CU00-USRID-FIRST",
+      "CDEMO-CU00-USRID-LAST"
+     ],
+     "program": "COUSR00C",
+     "to": "COUSR03C",
+     "via": "XCTL COUSR00C.cbl:196"
+    }
+   ],
+   "sink": {
+    "at": "COUSR03C.cbl:219",
+    "command": "SEND MAP",
+    "operand": "FROM(COUSR3AO)",
+    "program": "COUSR03C"
+   },
+   "source": {
+    "at": "COUSR00C:655",
+    "command": "READPREV",
+    "fields": [
+     "SEC-USR-ID"
+    ],
+    "kind": "protected",
+    "program": "COUSR00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ERRMSGO",
+    "FNAMEO",
+    "LNAMEO",
+    "PASSWDO",
+    "USRTYPEO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COUSR02C.cbl:272",
+    "command": "SEND MAP",
+    "operand": "FROM(COUSR2AO)",
+    "program": "COUSR02C"
+   },
+   "source": {
+    "at": "COUSR02C:322",
+    "command": "READ",
+    "fields": [
+     "SEC-USR-FNAME",
+     "SEC-USR-ID",
+     "SEC-USR-LNAME",
+     "SEC-USR-PWD",
+     "SEC-USR-TYPE"
+    ],
+    "kind": "protected",
+    "program": "COUSR02C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ERRMSGO",
+    "FNAMEO",
+    "LNAMEO",
+    "USRTYPEO"
+   ],
+   "class": "disclosure",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COUSR03C.cbl:219",
+    "command": "SEND MAP",
+    "operand": "FROM(COUSR3AO)",
+    "program": "COUSR03C"
+   },
+   "source": {
+    "at": "COUSR03C:269",
+    "command": "READ",
+    "fields": [
+     "SEC-USR-FNAME",
+     "SEC-USR-ID",
+     "SEC-USR-LNAME",
+     "SEC-USR-TYPE"
+    ],
+    "kind": "protected",
+    "program": "COUSR03C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ACCT-UPDATE-ACTIVE-STATUS",
+    "ACCT-UPDATE-EXPIRAION-DATE",
+    "ACCT-UPDATE-GROUP-ID",
+    "ACCT-UPDATE-ID",
+    "ACCT-UPDATE-OPEN-DATE",
+    "ACCT-UPDATE-REISSUE-DATE"
+   ],
+   "class": "file_write",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COACTUPC.cbl:4065",
+    "command": "REWRITE",
+    "operand": "FROM(ACCT-UPDATE-RECORD)",
+    "program": "COACTUPC"
+   },
+   "source": {
+    "at": "COACTUPC:1040",
+    "command": "RECEIVE MAP",
+    "fields": [
+     "AADDGRPI",
+     "ACCTSIDI",
+     "ACSTTUSI",
+     "EXPDAYI",
+     "EXPMONI",
+     "EXPYEARI",
+     "OPNDAYI",
+     "OPNMONI",
+     "OPNYEARI",
+     "RISDAYI",
+     "RISMONI",
+     "RISYEARI"
+    ],
+    "kind": "untrusted",
+    "program": "COACTUPC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "CUST-UPDATE-ADDR-COUNTRY-CD",
+    "CUST-UPDATE-ADDR-LINE-1",
+    "CUST-UPDATE-ADDR-LINE-2",
+    "CUST-UPDATE-ADDR-LINE-3",
+    "CUST-UPDATE-ADDR-STATE-CD",
+    "CUST-UPDATE-ADDR-ZIP",
+    "CUST-UPDATE-DOB-YYYY-MM-DD",
+    "CUST-UPDATE-EFT-ACCOUNT-ID",
+    "CUST-UPDATE-FICO-CREDIT-SCORE",
+    "CUST-UPDATE-FIRST-NAME",
+    "CUST-UPDATE-GOVT-ISSUED-ID",
+    "CUST-UPDATE-ID",
+    "CUST-UPDATE-LAST-NAME",
+    "CUST-UPDATE-MIDDLE-NAME",
+    "CUST-UPDATE-PHONE-NUM-1",
+    "CUST-UPDATE-PHONE-NUM-2",
+    "CUST-UPDATE-PRI-CARD-IND",
+    "CUST-UPDATE-SSN"
+   ],
+   "class": "file_write",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COACTUPC.cbl:4085",
+    "command": "REWRITE",
+    "operand": "FROM(CUST-UPDATE-RECORD)",
+    "program": "COACTUPC"
+   },
+   "source": {
+    "at": "COACTUPC:1040",
+    "command": "RECEIVE MAP",
+    "fields": [
+     "ACSADL1I",
+     "ACSADL2I",
+     "ACSCITYI",
+     "ACSCTRYI",
+     "ACSEFTCI",
+     "ACSFNAMI",
+     "ACSGOVTI",
+     "ACSLNAMI",
+     "ACSMNAMI",
+     "ACSPFLGI",
+     "ACSPH1AI",
+     "ACSPH1BI",
+     "ACSPH1CI",
+     "ACSPH2AI",
+     "ACSPH2BI",
+     "ACSPH2CI",
+     "ACSSTTEI",
+     "ACSTFCOI",
+     "ACSTNUMI",
+     "ACSZIPCI",
+     "ACTSSN1I",
+     "ACTSSN2I",
+     "ACTSSN3I",
+     "DOBDAYI",
+     "DOBMONI",
+     "DOBYEARI"
+    ],
+    "kind": "untrusted",
+    "program": "COACTUPC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "ACCT-ID"
+   ],
+   "class": "file_write",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COBIL00C.cbl:379",
+    "command": "REWRITE",
+    "operand": "FROM(ACCOUNT-RECORD)",
+    "program": "COBIL00C"
+   },
+   "source": {
+    "at": "COBIL00C:308",
+    "command": "RECEIVE MAP",
+    "fields": [
+     "ACTIDINI"
+    ],
+    "kind": "untrusted",
+    "program": "COBIL00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "CARD-UPDATE-ACCT-ID",
+    "CARD-UPDATE-ACTIVE-STATUS",
+    "CARD-UPDATE-EMBOSSED-NAME",
+    "CARD-UPDATE-EXPIRAION-DATE",
+    "CARD-UPDATE-NUM"
+   ],
+   "class": "file_write",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COCRDUPC.cbl:1477",
+    "command": "REWRITE",
+    "operand": "FROM(CARD-UPDATE-RECORD)",
+    "program": "COCRDUPC"
+   },
+   "source": {
+    "at": "COCRDUPC:579",
+    "command": "RECEIVE MAP",
+    "fields": [
+     "ACCTSIDI",
+     "CARDSIDI",
+     "CRDNAMEI",
+     "CRDSTCDI",
+     "EXPDAYI",
+     "EXPMONI",
+     "EXPYEARI"
+    ],
+    "kind": "untrusted",
+    "program": "COCRDUPC"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "SEC-USR-ID"
+   ],
+   "class": "file_write",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CT00-TRN-SELECTED",
+      "CDEMO-CT00-TRNID-FIRST",
+      "CDEMO-CT00-TRNID-LAST"
+     ],
+     "program": "COTRN00C",
+     "to": "COUSR02C",
+     "via": "XCTL COTRN00C.cbl:192"
+    }
+   ],
+   "sink": {
+    "at": "COUSR02C.cbl:360",
+    "command": "REWRITE",
+    "operand": "FROM(SEC-USER-DATA)",
+    "program": "COUSR02C"
+   },
+   "source": {
+    "at": "COTRN00C:556",
+    "command": "RECEIVE MAP",
+    "fields": [
+     "TRNIDINI"
+    ],
+    "kind": "untrusted",
+    "program": "COTRN00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "TRAN-CARD-NUM",
+    "TRAN-CAT-CD",
+    "TRAN-DESC",
+    "TRAN-MERCHANT-CITY",
+    "TRAN-MERCHANT-ID",
+    "TRAN-MERCHANT-NAME",
+    "TRAN-MERCHANT-ZIP",
+    "TRAN-ORIG-TS",
+    "TRAN-PROC-TS",
+    "TRAN-SOURCE",
+    "TRAN-TYPE-CD"
+   ],
+   "class": "file_write",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COTRN02C.cbl:713",
+    "command": "WRITE",
+    "operand": "FROM(TRAN-RECORD)",
+    "program": "COTRN02C"
+   },
+   "source": {
+    "at": "COTRN02C:541",
+    "command": "RECEIVE MAP",
+    "fields": [
+     "CARDNINI",
+     "MCITYI",
+     "MIDI",
+     "MNAMEI",
+     "MZIPI",
+     "TCATCDI",
+     "TDESCI",
+     "TORIGDTI",
+     "TPROCDTI",
+     "TRNSRCI",
+     "TTYPCDI"
+    ],
+    "kind": "untrusted",
+    "program": "COTRN02C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "SEC-USR-ID"
+   ],
+   "class": "file_write",
+   "cross_program": true,
+   "numeric_tested": [],
+   "path": [
+    {
+     "fields": [
+      "CDEMO-CU00-USR-SELECTED",
+      "CDEMO-CU00-USRID-FIRST",
+      "CDEMO-CU00-USRID-LAST"
+     ],
+     "program": "COUSR00C",
+     "to": "COUSR02C",
+     "via": "XCTL COUSR00C.cbl:196"
+    }
+   ],
+   "sink": {
+    "at": "COUSR02C.cbl:360",
+    "command": "REWRITE",
+    "operand": "FROM(SEC-USER-DATA)",
+    "program": "COUSR02C"
+   },
+   "source": {
+    "at": "COUSR00C:551",
+    "command": "RECEIVE MAP",
+    "fields": [
+     "SEL0001I",
+     "SEL0002I",
+     "SEL0003I",
+     "SEL0004I",
+     "SEL0005I",
+     "SEL0006I",
+     "SEL0007I",
+     "SEL0008I",
+     "SEL0009I",
+     "SEL0010I",
+     "USRID01I",
+     "USRID02I",
+     "USRID03I",
+     "USRID04I",
+     "USRID05I",
+     "USRID06I",
+     "USRID07I",
+     "USRID08I",
+     "USRID09I",
+     "USRID10I",
+     "USRIDINI"
+    ],
+    "kind": "untrusted",
+    "program": "COUSR00C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "SEC-USR-FNAME",
+    "SEC-USR-ID",
+    "SEC-USR-LNAME",
+    "SEC-USR-PWD",
+    "SEC-USR-TYPE"
+   ],
+   "class": "file_write",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COUSR01C.cbl:240",
+    "command": "WRITE",
+    "operand": "FROM(SEC-USER-DATA)",
+    "program": "COUSR01C"
+   },
+   "source": {
+    "at": "COUSR01C:203",
+    "command": "RECEIVE MAP",
+    "fields": [
+     "FNAMEI",
+     "LNAMEI",
+     "PASSWDI",
+     "USERIDI",
+     "USRTYPEI"
+    ],
+    "kind": "untrusted",
+    "program": "COUSR01C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "SEC-USR-ID"
+   ],
+   "class": "file_write",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COUSR01C.cbl:240",
+    "command": "WRITE",
+    "operand": "RIDFLD(SEC-USR-ID)",
+    "program": "COUSR01C"
+   },
+   "source": {
+    "at": "COUSR01C:203",
+    "command": "RECEIVE MAP",
+    "fields": [
+     "USERIDI"
+    ],
+    "kind": "untrusted",
+    "program": "COUSR01C"
+   }
+  },
+  {
+   "carried_at_sink": [
+    "SEC-USR-FNAME",
+    "SEC-USR-ID",
+    "SEC-USR-LNAME",
+    "SEC-USR-PWD",
+    "SEC-USR-TYPE"
+   ],
+   "class": "file_write",
+   "cross_program": false,
+   "numeric_tested": [],
+   "path": [],
+   "sink": {
+    "at": "COUSR02C.cbl:360",
+    "command": "REWRITE",
+    "operand": "FROM(SEC-USER-DATA)",
+    "program": "COUSR02C"
+   },
+   "source": {
+    "at": "COUSR02C:285",
+    "command": "RECEIVE MAP",
+    "fields": [
+     "FNAMEI",
+     "LNAMEI",
+     "PASSWDI",
+     "USRIDINI",
+     "USRTYPEI"
+    ],
+    "kind": "untrusted",
+    "program": "COUSR02C"
+   }
+  }
+ ],
+ "limits": [
+  "flow-insensitive within a program (no kill, no branch sense); tables and reference modification are whole extents",
+  "a callee's changes to a COMMAREA are not carried back to its LINK caller",
+  "second-order flow through files, queues, containers, START / RETRIEVE and static CALL ... USING is not followed",
+  "a tainted subscript selecting among fixed table entries is reported as an unknown, not a finding",
+  "EXEC SQL host variables are not modelled",
+  "step 1's sanitizers are reported (`numeric_tested`), not applied"
+ ],
+ "model_version": 1,
+ "programs": {
+  "analysed": [
+   "CBACT01C",
+   "CBACT02C",
+   "CBACT03C",
+   "CBACT04C",
+   "CBCUS01C",
+   "CBEXPORT",
+   "CBIMPORT",
+   "CBTRN01C",
+   "CBTRN02C",
+   "CBTRN03C",
+   "COACTUPC",
+   "COACTVWC",
+   "COADM01C",
+   "COBIL00C",
+   "COBSWAIT",
+   "COCRDLIC",
+   "COCRDSLC",
+   "COCRDUPC",
+   "COMEN01C",
+   "CORPT00C",
+   "COSGN00C",
+   "COTRN00C",
+   "COTRN01C",
+   "COTRN02C",
+   "COUSR00C",
+   "COUSR01C",
+   "COUSR02C",
+   "COUSR03C",
+   "CSUTLDTC"
+  ],
+  "refused": {}
+ },
+ "unknowns": [
+  {
+   "at": "CORPT00C.cbl:517",
+   "detail": "WRITEQ",
+   "kind": "conduit_not_followed",
+   "program": "CORPT00C"
+  },
+  {
+   "at": "COACTUPC.cbl:956",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "COACTUPC"
+  },
+  {
+   "at": "COACTVWC.cbl:349",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "COACTVWC"
+  },
+  {
+   "at": "COADM01C.cbl:111",
+   "detail": "RETURN TRANSID(WS-TRANID) also written from LIT-THISTRANID",
+   "kind": "dynamic_target_also_written",
+   "program": "COADM01C"
+  },
+  {
+   "at": "COADM01C.cbl:168",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "COADM01C"
+  },
+  {
+   "at": "COADM01C.cbl:280",
+   "detail": "RETURN TRANSID(WS-TRANID) also written from LIT-THISTRANID",
+   "kind": "dynamic_target_also_written",
+   "program": "COADM01C"
+  },
+  {
+   "at": "COBIL00C.cbl:146",
+   "detail": "RETURN TRANSID(WS-TRANID) also written from LIT-THISTRANID",
+   "kind": "dynamic_target_also_written",
+   "program": "COBIL00C"
+  },
+  {
+   "at": "COBIL00C.cbl:281",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "COBIL00C"
+  },
+  {
+   "at": "COCRDSLC.cbl:331",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "COCRDSLC"
+  },
+  {
+   "at": "COCRDUPC.cbl:473",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "COCRDUPC"
+  },
+  {
+   "at": "COMEN01C.cbl:107",
+   "detail": "RETURN TRANSID(WS-TRANID) also written from LIT-THISTRANID",
+   "kind": "dynamic_target_also_written",
+   "program": "COMEN01C"
+  },
+  {
+   "at": "COMEN01C.cbl:201",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "COMEN01C"
+  },
+  {
+   "at": "CORPT00C.cbl:199",
+   "detail": "RETURN TRANSID(WS-TRANID) also written from LIT-THISTRANID",
+   "kind": "dynamic_target_also_written",
+   "program": "CORPT00C"
+  },
+  {
+   "at": "CORPT00C.cbl:548",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "CORPT00C"
+  },
+  {
+   "at": "CORPT00C.cbl:587",
+   "detail": "RETURN TRANSID(WS-TRANID) also written from LIT-THISTRANID",
+   "kind": "dynamic_target_also_written",
+   "program": "CORPT00C"
+  },
+  {
+   "at": "COSGN00C.cbl:98",
+   "detail": "RETURN TRANSID(WS-TRANID) also written from LIT-THISTRANID",
+   "kind": "dynamic_target_also_written",
+   "program": "COSGN00C"
+  },
+  {
+   "at": "COTRN00C.cbl:138",
+   "detail": "RETURN TRANSID(WS-TRANID) also written from LIT-THISTRANID",
+   "kind": "dynamic_target_also_written",
+   "program": "COTRN00C"
+  },
+  {
+   "at": "COTRN00C.cbl:192",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "COTRN00C"
+  },
+  {
+   "at": "COTRN00C.cbl:518",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "COTRN00C"
+  },
+  {
+   "at": "COTRN01C.cbl:136",
+   "detail": "RETURN TRANSID(WS-TRANID) also written from LIT-THISTRANID",
+   "kind": "dynamic_target_also_written",
+   "program": "COTRN01C"
+  },
+  {
+   "at": "COTRN01C.cbl:205",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "COTRN01C"
+  },
+  {
+   "at": "COTRN02C.cbl:156",
+   "detail": "RETURN TRANSID(WS-TRANID) also written from LIT-THISTRANID",
+   "kind": "dynamic_target_also_written",
+   "program": "COTRN02C"
+  },
+  {
+   "at": "COTRN02C.cbl:508",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "COTRN02C"
+  },
+  {
+   "at": "COTRN02C.cbl:530",
+   "detail": "RETURN TRANSID(WS-TRANID) also written from LIT-THISTRANID",
+   "kind": "dynamic_target_also_written",
+   "program": "COTRN02C"
+  },
+  {
+   "at": "COUSR00C.cbl:141",
+   "detail": "RETURN TRANSID(WS-TRANID) also written from LIT-THISTRANID",
+   "kind": "dynamic_target_also_written",
+   "program": "COUSR00C"
+  },
+  {
+   "at": "COUSR00C.cbl:196",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "COUSR00C"
+  },
+  {
+   "at": "COUSR00C.cbl:206",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "COUSR00C"
+  },
+  {
+   "at": "COUSR00C.cbl:514",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "COUSR00C"
+  },
+  {
+   "at": "COUSR01C.cbl:107",
+   "detail": "RETURN TRANSID(WS-TRANID) also written from LIT-THISTRANID",
+   "kind": "dynamic_target_also_written",
+   "program": "COUSR01C"
+  },
+  {
+   "at": "COUSR01C.cbl:175",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "COUSR01C"
+  },
+  {
+   "at": "COUSR02C.cbl:135",
+   "detail": "RETURN TRANSID(WS-TRANID) also written from LIT-THISTRANID",
+   "kind": "dynamic_target_also_written",
+   "program": "COUSR02C"
+  },
+  {
+   "at": "COUSR02C.cbl:258",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "COUSR02C"
+  },
+  {
+   "at": "COUSR03C.cbl:134",
+   "detail": "RETURN TRANSID(WS-TRANID) also written from LIT-THISTRANID",
+   "kind": "dynamic_target_also_written",
+   "program": "COUSR03C"
+  },
+  {
+   "at": "COUSR03C.cbl:205",
+   "detail": "XCTL PROGRAM(CDEMO-TO-PROGRAM) also written from CDEMO-FROM-PROGRAM,LIT-MENUPGM",
+   "kind": "dynamic_target_also_written",
+   "program": "COUSR03C"
+  },
+  {
+   "at": "COADM01C.cbl:145",
+   "detail": "XCTL PROGRAM(CDEMO-ADMIN-OPT-PGMNAME)",
+   "kind": "dynamic_target_unbounded",
+   "program": "COADM01C"
+  },
+  {
+   "at": "COCRDLIC.cbl:538",
+   "detail": "XCTL PROGRAM(CCARD-NEXT-PROG)",
+   "kind": "dynamic_target_unbounded",
+   "program": "COCRDLIC"
+  },
+  {
+   "at": "COCRDLIC.cbl:566",
+   "detail": "XCTL PROGRAM(CCARD-NEXT-PROG)",
+   "kind": "dynamic_target_unbounded",
+   "program": "COCRDLIC"
+  },
+  {
+   "at": "COMEN01C.cbl:156",
+   "detail": "XCTL PROGRAM(CDEMO-MENU-OPT-PGMNAME)",
+   "kind": "dynamic_target_unbounded",
+   "program": "COMEN01C"
+  },
+  {
+   "at": "COMEN01C.cbl:184",
+   "detail": "XCTL PROGRAM(CDEMO-MENU-OPT-PGMNAME)",
+   "kind": "dynamic_target_unbounded",
+   "program": "COMEN01C"
+  },
+  {
+   "at": "CBACT01C.cbl:231",
+   "detail": "COBDATFT",
+   "kind": "static_call_not_followed",
+   "program": "CBACT01C"
+  },
+  {
+   "at": "CBACT01C.cbl:410",
+   "detail": "CEE3ABD",
+   "kind": "static_call_not_followed",
+   "program": "CBACT01C"
+  },
+  {
+   "at": "CBACT02C.cbl:158",
+   "detail": "CEE3ABD",
+   "kind": "static_call_not_followed",
+   "program": "CBACT02C"
+  },
+  {
+   "at": "CBACT03C.cbl:158",
+   "detail": "CEE3ABD",
+   "kind": "static_call_not_followed",
+   "program": "CBACT03C"
+  },
+  {
+   "at": "CBACT04C.cbl:632",
+   "detail": "CEE3ABD",
+   "kind": "static_call_not_followed",
+   "program": "CBACT04C"
+  },
+  {
+   "at": "CBCUS01C.cbl:158",
+   "detail": "CEE3ABD",
+   "kind": "static_call_not_followed",
+   "program": "CBCUS01C"
+  },
+  {
+   "at": "CBEXPORT.cbl:579",
+   "detail": "CEE3ABD",
+   "kind": "static_call_not_followed",
+   "program": "CBEXPORT"
+  },
+  {
+   "at": "CBIMPORT.cbl:484",
+   "detail": "CEE3ABD",
+   "kind": "static_call_not_followed",
+   "program": "CBIMPORT"
+  },
+  {
+   "at": "CBTRN01C.cbl:473",
+   "detail": "CEE3ABD",
+   "kind": "static_call_not_followed",
+   "program": "CBTRN01C"
+  },
+  {
+   "at": "CBTRN02C.cbl:711",
+   "detail": "CEE3ABD",
+   "kind": "static_call_not_followed",
+   "program": "CBTRN02C"
+  },
+  {
+   "at": "CBTRN03C.cbl:630",
+   "detail": "CEE3ABD",
+   "kind": "static_call_not_followed",
+   "program": "CBTRN03C"
+  },
+  {
+   "at": "CSUTLDPY.cpy:293",
+   "detail": "CSUTLDTC",
+   "kind": "static_call_not_followed",
+   "program": "COACTUPC"
+  },
+  {
+   "at": "COBSWAIT.cbl:38",
+   "detail": "MVSWAIT",
+   "kind": "static_call_not_followed",
+   "program": "COBSWAIT"
+  },
+  {
+   "at": "CORPT00C.cbl:392",
+   "detail": "CSUTLDTC",
+   "kind": "static_call_not_followed",
+   "program": "CORPT00C"
+  },
+  {
+   "at": "CORPT00C.cbl:412",
+   "detail": "CSUTLDTC",
+   "kind": "static_call_not_followed",
+   "program": "CORPT00C"
+  },
+  {
+   "at": "COTRN02C.cbl:393",
+   "detail": "CSUTLDTC",
+   "kind": "static_call_not_followed",
+   "program": "COTRN02C"
+  },
+  {
+   "at": "COTRN02C.cbl:413",
+   "detail": "CSUTLDTC",
+   "kind": "static_call_not_followed",
+   "program": "COTRN02C"
+  },
+  {
+   "at": "CSUTLDTC.cbl:116",
+   "detail": "CEEDAYS",
+   "kind": "static_call_not_followed",
+   "program": "CSUTLDTC"
+  },
+  {
+   "at": "COADM01C.cbl:145",
+   "detail": "XCTL PROGRAM(CDEMO-ADMIN-OPT-PGMNAME) subscript WS-OPTION",
+   "kind": "tainted_index_selects_target",
+   "program": "COADM01C"
+  },
+  {
+   "at": "COMEN01C.cbl:156",
+   "detail": "XCTL PROGRAM(CDEMO-MENU-OPT-PGMNAME) subscript WS-OPTION",
+   "kind": "tainted_index_selects_target",
+   "program": "COMEN01C"
+  },
+  {
+   "at": "COMEN01C.cbl:184",
+   "detail": "XCTL PROGRAM(CDEMO-MENU-OPT-PGMNAME) subscript WS-OPTION",
+   "kind": "tainted_index_selects_target",
+   "program": "COMEN01C"
+  },
+  {
+   "at": "COACTUPC.cbl:1015",
+   "detail": "RETURN TRANSID(CAUP)",
+   "kind": "transid_not_in_csd",
+   "program": "COACTUPC"
+  },
+  {
+   "at": "COACTVWC.cbl:402",
+   "detail": "RETURN TRANSID(CAVW)",
+   "kind": "transid_not_in_csd",
+   "program": "COACTVWC"
+  },
+  {
+   "at": "COADM01C.cbl:111",
+   "detail": "RETURN TRANSID(CA00)",
+   "kind": "transid_not_in_csd",
+   "program": "COADM01C"
+  },
+  {
+   "at": "COADM01C.cbl:280",
+   "detail": "RETURN TRANSID(CA00)",
+   "kind": "transid_not_in_csd",
+   "program": "COADM01C"
+  },
+  {
+   "at": "COBIL00C.cbl:146",
+   "detail": "RETURN TRANSID(CB00)",
+   "kind": "transid_not_in_csd",
+   "program": "COBIL00C"
+  },
+  {
+   "at": "COCRDLIC.cbl:615",
+   "detail": "RETURN TRANSID(CCLI)",
+   "kind": "transid_not_in_csd",
+   "program": "COCRDLIC"
+  },
+  {
+   "at": "COCRDSLC.cbl:402",
+   "detail": "RETURN TRANSID(CCDL)",
+   "kind": "transid_not_in_csd",
+   "program": "COCRDSLC"
+  },
+  {
+   "at": "COCRDUPC.cbl:554",
+   "detail": "RETURN TRANSID(CCUP)",
+   "kind": "transid_not_in_csd",
+   "program": "COCRDUPC"
+  },
+  {
+   "at": "COMEN01C.cbl:107",
+   "detail": "RETURN TRANSID(CM00)",
+   "kind": "transid_not_in_csd",
+   "program": "COMEN01C"
+  },
+  {
+   "at": "CORPT00C.cbl:199",
+   "detail": "RETURN TRANSID(CR00)",
+   "kind": "transid_not_in_csd",
+   "program": "CORPT00C"
+  },
+  {
+   "at": "CORPT00C.cbl:587",
+   "detail": "RETURN TRANSID(CR00)",
+   "kind": "transid_not_in_csd",
+   "program": "CORPT00C"
+  },
+  {
+   "at": "COSGN00C.cbl:98",
+   "detail": "RETURN TRANSID(CC00)",
+   "kind": "transid_not_in_csd",
+   "program": "COSGN00C"
+  },
+  {
+   "at": "COTRN00C.cbl:138",
+   "detail": "RETURN TRANSID(CT00)",
+   "kind": "transid_not_in_csd",
+   "program": "COTRN00C"
+  },
+  {
+   "at": "COTRN01C.cbl:136",
+   "detail": "RETURN TRANSID(CT01)",
+   "kind": "transid_not_in_csd",
+   "program": "COTRN01C"
+  },
+  {
+   "at": "COTRN02C.cbl:156",
+   "detail": "RETURN TRANSID(CT02)",
+   "kind": "transid_not_in_csd",
+   "program": "COTRN02C"
+  },
+  {
+   "at": "COTRN02C.cbl:530",
+   "detail": "RETURN TRANSID(CT02)",
+   "kind": "transid_not_in_csd",
+   "program": "COTRN02C"
+  },
+  {
+   "at": "COUSR00C.cbl:141",
+   "detail": "RETURN TRANSID(CU00)",
+   "kind": "transid_not_in_csd",
+   "program": "COUSR00C"
+  },
+  {
+   "at": "COUSR01C.cbl:107",
+   "detail": "RETURN TRANSID(CU01)",
+   "kind": "transid_not_in_csd",
+   "program": "COUSR01C"
+  },
+  {
+   "at": "COUSR02C.cbl:135",
+   "detail": "RETURN TRANSID(CU02)",
+   "kind": "transid_not_in_csd",
+   "program": "COUSR02C"
+  },
+  {
+   "at": "COUSR03C.cbl:134",
+   "detail": "RETURN TRANSID(CU03)",
+   "kind": "transid_not_in_csd",
+   "program": "COUSR03C"
+  }
+ ]
+}

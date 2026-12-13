@@ -88,6 +88,7 @@ Traps `--check` exists for:
 - [ ] **Ratchets:** `tests/tools/box/heavy-run.sh $PY tests/tools/pr_gates.py --ratchets`, then
       `pr_gates.py --fast` (JDK 17 via equivalence_env). The full suite is CI's job (owner, 2026-10-07): never run it locally, and never two gate
       runs at once in one worktree; `pr_check.py --merge` merges only on green CI (a draft is only marked ready; run it again once its CI is green). A skip is not a pass. When the runtime changed: `det_port.py check` first, then sweep only the changed ports (`proof_sweep.py --det-only --skip-db2`); no full re-sweep after a main merge.
+- [ ] **Durations:** **Never edit `tests/equivalence/det_sweep_durations.json`** (#8422): the nightly owns it and a case with no entry weighs the median in `proof_sweep.py --shard`; no test or gate fails on it, and an added line conflicts with sibling PRs.
 - [ ] **After merge:** `pr_check.py N` before merging (`--merge` squash-merges only when green; on a draft the first call only marks it ready), then
       nothing for the census: its rows come from the generated series, never a PR (blocker-slice section 4, #7962).
 - [ ] **Two draft PRs:** gitgalaxy ("Part of #4270 (slice N: ...)", labels enhancement / testing /
@@ -108,7 +109,8 @@ Traps `--check` exists for:
   (publibfp.dhe.ibm.com/epubs/pdf/dfha400.pdf, ch.13 macros, ch.16 macro->RDO table). PCT/PPT macros are in no
   reachable IBM doc: say so rather than guess.
   IBM doc URLs guessed from topic names return the docs index, and IBM PDFs come back unreadable through WebFetch:
-  a search result is not an opened page, so never mark a cite verified from one (#5266).
+  a search result is not an opened page, so never mark a cite verified from one (#5266). When the web-fetch agent saved a
+  manual PDF but could not read it, run `pdftotext -layout` on the saved file (#10095).
 - **test_tool_regex_redos** (#4477) is flaky under load: rerun once before blaming your regex.
 - **The full-suite OS grid does not run on PRs** (#4518). For a path- or OS-sensitive harness change dispatch it:
   `gh workflow run full-suite-gate.yml --ref <branch>`.
@@ -118,7 +120,7 @@ Traps `--check` exists for:
 - A pin-bump PR in flight moves `tests/_cics_crucible_pin.py`, `tests/cics_crucible/{baseline,coverage}.json` and the
   port evidence: never touch those in a slice PR.
 - **`parse_exec` treats `WAIT` as a bare option**, so an EXEC CICS command starting with WAIT reads as no verb: check `words` is non-empty before indexing the verb (#5185).
-- **A new stub event kind needs a branch in `equivalence_cics.cobol_events` too**, or the COBOL side drops it and the case DIFFERS ("COBOL `START`, Java `ENQ`") (#5187).
+- **A new stub event kind needs a branch in `equivalence_cics_compare.cobol_events` too (moved there from `equivalence_cics`, #7677)**, or the COBOL side drops it and the case DIFFERS ("COBOL `START`, Java `ENQ`") (#5187).
 - **A stub refusal prints "not modelled" on stdout and exits nonzero**: strip that line when comparing stub output with CicsTask's (#5189).
 - **The harness trims trailing spaces from a SEND TEXT event's text**: a hand-traced expected string with trailing spaces fails even when the case is proven (#5196).
 - **After a cics-crucible pin bump**, run `tests/tools/evidence.py prove` on the stale `crucible:` keys as well as `crucible_port_provenance.py reprove`; reprove leaves `evidence.json` stale (#5192).

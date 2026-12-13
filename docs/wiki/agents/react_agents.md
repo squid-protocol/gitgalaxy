@@ -16,7 +16,7 @@ You are operating within the `react` repository (`facebook/react`), the foundati
 * **Algorithmic Complexity:** Core AST transformations in the React Compiler (`lowerStatement`, `lowerExpression` in `BuildHIR.ts`) and React DevTools inspection hooks operate at extreme recursive time complexities (O(2^N) in static analysis) due to deep tree traversal.
 
 ## 3. Security & Vulnerabilities
-**Status: SECURE PERIMETER (WITH SERIALIZATION CAVEATS).** Structural Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH SERIALIZATION CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface (RSC & Flight):** The React Server Components infrastructure—specifically `ReactFlightClient.js`, `ReactFlightReplyClient.js`, and `ReactFlightServer.js`—exhibits 100% Exploit Generation Surface exposure. These modules handle complex AST parsing, JSON streaming, and client-server deserialization boundaries. Strict validation must be maintained here to prevent prototype pollution or XSS during stream hydration.

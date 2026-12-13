@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from gitgalaxy.core.aperture import DET_PORT_MARKER
+from gitgalaxy.tools.readiness.offline import add_flag, enforce
 
 # The methods a proof calls: equivalence_cics.py / cics_crucible.py (runTask), equivalence_call.py (handleCall, and
 # withCallAreas before it on a port that has one: #4778, the USING items' bytes), equivalence_java.py (runBatch).
@@ -40,7 +41,7 @@ PROOF_ROOTS = ("runTask", "handleCall", "withCallAreas", "runBatch")
 # #5082: what the deterministic translator (det/) writes into a port besides the program's paragraphs -- the entry
 # points a proof does not drive (runProgram: the program run on its own; handleTransaction / handleLink / handleChannel:
 # the generated facades over runTask), the run-unit plumbing (initialState, perform, runAll, run, paragraph, condition,
-# aid, abended, caWhole, cx, dd, store, lastAnswerBytes, lastLinkBytes) and the contract-DTO codecs (in_X / out_X / fill_X). Their text
+# aid, abended, cx, dd, store, lastAnswerBytes, lastLinkBytes) and the contract-DTO codecs (in_X / out_X / fill_X). Their text
 # is the translator's, the same in every port ("translated by rule, statement for statement", DET_PORT_MARKER), so a
 # helper no proof method calls is proven by the cells that reach its class, not a behaviour a porter added. Only a
 # method of a marked file with one of these names is one: any other method of it, and every method of a file without
@@ -48,7 +49,7 @@ PROOF_ROOTS = ("runTask", "handleCall", "withCallAreas", "runBatch")
 # det/ emits.
 DET_HELPERS = frozenset({
     "runProgram", "handleTransaction", "handleLink", "handleChannel", "lastAnswerBytes", "lastLinkBytes", "initialState", "perform",
-    "runAll", "run", "paragraph", "condition", "aid", "abended", "caWhole", "cx", "dd", "store",
+    "runAll", "run", "paragraph", "condition", "aid", "abended", "cx", "dd", "store",
 })  # fmt: skip
 _DET_CODEC = re.compile(r"(?:in|out|fill)_[A-Z]\w*")
 _DET_MARKER = re.compile(r"^[ \t]*" + re.escape(DET_PORT_MARKER), re.M)
@@ -351,7 +352,9 @@ def main(argv: list[str] | None = None) -> int:
                          "counted as ported")  # fmt: skip
     ap.add_argument("--json", action="store_true", help="print the report as JSON")
     ap.add_argument("--strict", action="store_true", help="exit 1 when a ported method is never run by the proof")
+    add_flag(ap)  # #8624
     opts = ap.parse_args(argv)
+    enforce(opts)
     report = analyse(opts.paths, generated=opts.generated)
     print(json.dumps(report, indent=1) if opts.json else summary(report))
     return 1 if opts.strict and any(r["ported_unproven"] for r in report.values()) else 0

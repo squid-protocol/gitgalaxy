@@ -59,7 +59,7 @@ DEFINITION: dict[str, Any] = {
         # 1. branch (Control Flow / Branching)
         # M4 branching logic and Autoconf shell-generation branches.
         "branch": re.compile(r"\b(?:ifelse|ifdef|AS_IF|AS_CASE|m4_if|m4_case|m4_cond|m4_ifval|m4_ifblank)\b"),
-        # 2. args (Parameters / Coupling)
+        # 2. args (Calls & Signatures With Arguments)
         # M4 positional arguments.
         # #2784: m4, like shell, has NO formal parameter list -- `m4_define(foo,
         # [...])` names no parameters, and `$1`/`$@` inside the body IS the whole
@@ -83,7 +83,7 @@ DEFINITION: dict[str, Any] = {
         # macro's own name) never raises the max, both handled by that helper.
         "args": re.compile(r"(\$[0-9]+|\$[@*#])"),
         "_args_findall_max_groups": {1},
-        # 3. linear (Sequential Boundaries)
+        # 3. structural_boundaries (Structural Keywords)
         # Execution flow diversion and dependency signaling.
         "structural_boundaries": re.compile(r"\b(?:divert|undivert|m4_divert|m4_undivert|m4_require|AC_REQUIRE)\b"),
         # 4. func_start (Executable Logic Anchors)
@@ -103,12 +103,12 @@ DEFINITION: dict[str, Any] = {
         # 5. class_start (Object / Entity Declarations)
         "class_start": None,  # M4 is a macro processor, lacking objects.
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety (Defensive Programming / Validation)
+        # 6. safety (Defensive Checks: assert/try/guards)
         # Autoconf environment checks and M4 assertions.
         "safety": re.compile(
             r"\b(?:m4_assert|AS_VERSION_COMPARE|AC_CHECK_PROGS?|AC_CHECK_LIB|AC_CHECK_HEADERS?|AC_CHECK_FUNCS?|m4_warn)\b"
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_bypasses (Unsafe Constructs: quote/comment redefinition and m4_ignore)
         # Dynamically altering the quote characters or comment strings breaks the parser context completely.
         "safety_bypasses": re.compile(r"\b(?:changequote|changecom|m4_changequote|m4_changecom|m4_ignore)\b"),
         # 8. danger (High-Risk Execution / System Calls)
@@ -117,7 +117,7 @@ DEFINITION: dict[str, Any] = {
         # 9. io (I/O & Network Boundaries)
         # Reading system values, creating temp files, or emitting generated configurations.
         "io": re.compile(r"\b(?:sysval|mkstemp|maketemp|m4_mkstemp|m4_maketemp|AC_CONFIG_FILES|AC_OUTPUT)\b"),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # M4 macros are inherently public, but these explicitly export state into the generated Makefile/C headers.
         "api": re.compile(r"\b(?:AC_SUBST|AC_DEFINE|AC_PROVIDE|m4_provide)\b"),
         # #2872: the ORPHAN-CENSUS EXEMPTION -- see the matching note in
@@ -249,19 +249,19 @@ DEFINITION: dict[str, Any] = {
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # Hard aborts.
         "panics_and_aborts": re.compile(r"\b(?:m4_fatal|AC_MSG_ERROR|AC_MSG_FAILURE|AS_EXIT)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # Raw sleeps in generated scripts.
         "thread_sleeps": re.compile(r"\b(?:sleep)\b"),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": None,
         # 44. sync_locks
         "sync_locks": None,
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": None,  # M4 macros are mutable by design.
         # 46. cleanup (Resource Cleanup / Teardown)
         # Macro unloading and Autotest tear-downs.
         "cleanup": re.compile(r"\b(?:m4_popdef|popdef|AT_CLEANUP)\b"),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Forbidding specific patterns from reaching the output script.
         # #2766: contract-level absence. m4_pattern_forbid is an error-generation
         # directive (an assertion shape), not a name-visibility marker; m4 macros are

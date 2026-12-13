@@ -23,7 +23,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `util/browser/path.js` (Blind Bottleneck - 100% Documentation Risk with high error exposure)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH EXPLOIT GENERATION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH EXPLOIT GENERATION CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:** 1. **Exploit Generation Surface:** Files such as `src/flow.ts`, `src/passes/pass.ts`, `src/tokenizer.ts`, and `src/parser.ts` possess a 100% Exposure score for Exploit Generation Surface due to the nature of parsing and compiling raw input code into executables. When modifying the parser or tokenizer, you MUST ensure strict input validation and boundary checking to prevent compiler panics or malicious payload injections.
 2. **Obfuscation Surface:** The `std/assembly/` directory (e.g., `date.ts`, `string-casemapping.ts`) handles low-level WebAssembly memory operations and String encoding, flagging high obfuscation. Ensure any modifications to Standard Library memory management remain well-documented.

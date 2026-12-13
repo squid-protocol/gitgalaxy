@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 from _timing import assert_cpu_below
 
+from gitgalaxy.core.detector import StructuralExtractor
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 _LANGUAGES_DIR = str(Path(__file__).resolve().parent)
@@ -54,7 +55,8 @@ _GO_SIMPLE_CASES = [
     ("debug_prints", 'fmt.Println("debug")', 'fmt.Sprintf("debug")'),
     ("decorators", "//go:build linux", "// go to sleep"),
     ("dependency_injection", "wire.Build(NewFoo)", "wire.NewFoo()"),
-    ("doc", "// Foo does something useful.", "// foo does something useful"),
+    # #8863: a godoc comment is any column-0 `// text` line (unexported declarations too); a directive has no space
+    ("doc", "// Foo does something useful.", "//nolint:errcheck"),
     ("encapsulation", "var foo = 5", "var Foo = 5"),
     ("events", "bus.Publish(event)", "bus.Published = true"),
     ("explicit_casts", "int(x)", "intVar := 5"),
@@ -75,7 +77,7 @@ _GO_SIMPLE_CASES = [
     ("import", 'import "fmt"', "imported = true"),
     ("io", 'os.Open("file.txt")', "os.Opened = true"),
     ("ipc_rpc_bridges", "grpc.Dial(addr)", "grpc.Dialed = true"),
-    ("listeners", "func recv(ch <-chan int) {}", "chan int"),
+    ("listeners", "signal.Notify(c, os.Interrupt)", "func recv(ch <-chan int) {}"),
     ("macros", "//go:generate mockgen", "// go generator"),
     ("memory_alloc", "make([]int, 10)", "x := makeVar"),
     ("ownership", "// Author: Jane Doe", "// Authorized by"),
@@ -103,6 +105,11 @@ _GO_SIMPLE_CASES = [
     ("test_skip", 't.Skip("reason")', "t.Skipped = true"),
     ("thread_sleeps", "time.Sleep(time.Second)", "time.Slept = true"),
     ("time_date_logic", "time.Now()", "time.New()"),
+    ("time_date_logic", "time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)", "time.Dates = 1"),
+    ("time_date_logic", "time.Unix(0, 0)", "time.Unixish = 1"),
+    ("time_date_logic", "time.Until(t)", "time.Untilled = 1"),
+    ("time_date_logic", 'time.ParseDuration("1s")', "time.ParseDurations = 1"),
+    ("time_date_logic", 'time.LoadLocation("UTC")', "time.LoadLocations = 1"),
     ("ui_framework", 'http.HandleFunc("/", handler)', "http.Handled = true"),
     ("dead_code", "// func foo() {", "// just a note"),
 ]
@@ -169,7 +176,9 @@ def test_go_concurrency_select_boundary_regression():
     pattern = GO_RULES["concurrency"]
     assert pattern.search("select {\ncase <-ch:\n}"), "spaced select { still didn't match"
     assert pattern.search("select{\ncase <-ch:\n}"), "unspaced select{ still didn't match"
-    assert pattern.search("ch := make(chan int)")
+    # #9922: a `chan T` TYPE (a signature, `make(chan T)`) starts, schedules, awaits and hands off nothing; the `go` statement does
+    assert pattern.search("go worker(ch)")
+    assert not pattern.search("ch := make(chan int)")
 
 
 def test_go_generics_approximation_constraint_boundary_regression():
@@ -271,6 +280,36 @@ def test_go_api_and_encapsulation_column_zero_and_keyword_regression():
     # that needs a literal comma per step, so it cannot backtrack ambiguously.
     # Detonated on a run that never reaches a type or an `=`.
     assert_redos_immune(api, "\tA" + ", A" * 40000, timeout_sec=3.0)
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        "os.OpenFile(name, os.O_RDWR, 0o644)",
+        "os.WriteFile(name, data, 0o644)",
+        "os.ReadDir(dir)",
+        "os.Mkdir(dir, 0o755)",
+        "os.MkdirAll(dir, 0o755)",
+        "os.Remove(name)",
+        "os.RemoveAll(dir)",
+        "os.Rename(a, b)",
+        "os.Stat(name)",
+        "os.Lstat(name)",
+        "ioutil.ReadAll(r)",
+        "filepath.Walk(root, fn)",
+        "filepath.WalkDir(root, fn)",
+        "os.Open(name)",
+    ],
+)
+def test_go_io_counts_filesystem_calls_8868(call):
+    assert GO_RULES["io"].search(call), call
+
+
+@pytest.mark.parametrize(
+    "text", ["os.Opened = true", "os.Removed = 1", "myos.ReadDir(x)", "os.StatusCode", "filepath.Walker"]
+)
+def test_go_io_ignores_look_alike_identifiers_8868(text):
+    assert not GO_RULES["io"].search(text), text
 
 
 def test_go_closures_redos_immunity_and_bare_return_type():
@@ -404,6 +443,8 @@ def test_go_scope_filter_is_declared_for_globals():
     assert GO_RULES["_scope_filters"] == {
         "globals": "go_declaration_group",
         "branch": "outside_literals",
+        "short_circuit": "outside_literals",
+        "args": "outside_literals",
         "encapsulation": "go_package_main",
     }
 
@@ -449,3 +490,75 @@ def test_go_unknown_scope_filter_name_is_ignored_not_zeroed():
     defs["go"]["rules"]["_scope_filters"] = {"globals": "no-such-filter"}
     counts, *_ = StructuralExtractor("go", defs).coding_analysis([("go", "var top = 1\n", 0)])
     assert counts["globals"] >= 1
+
+
+def test_go_doc_counts_every_line_comment_stream_has_no_indentation_9345():
+    """#9345: the comment stream drops indentation, so an indented body comment and a file-header line count as doc.
+
+    keyword-rosetta's go manifest (ledger `go-doc-counts-every-line-comment`) bakes these counts in; a change that makes
+    doc column-aware must re-bless that corpus in the same breath.
+    """
+    from gitgalaxy.core.prism import Prism
+    from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
+
+    src = "// header line\npackage main\n\nfunc probe(x int) int {\n    // HACK: indented note\n    return x\n}\n"
+    streams = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS).split_streams(src, "go")
+    eqs = StructuralExtractor("go", LANGUAGE_DEFINITIONS).splice(streams["code_stream"], streams["comment_stream"])[
+        "equations"
+    ]
+    assert eqs["doc"] == 2
+
+
+def test_go_doc_directive_without_space_is_not_doc_9345():
+    from gitgalaxy.core.prism import Prism
+    from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
+
+    src = "//go:build linux\npackage main\n\n//nolint:errcheck\nfunc probe() {}\n"
+    streams = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS).split_streams(src, "go")
+    eqs = StructuralExtractor("go", LANGUAGE_DEFINITIONS).splice(streams["code_stream"], streams["comment_stream"])[
+        "equations"
+    ]
+    assert eqs["doc"] == 0
+
+
+def test_go_identifier_boundaries_9430_9431_9432():
+    """#9430/#9431/#9432: qualified names and the blank identifier need an identifier boundary."""
+    api, bypass, sci = GO_RULES["api"], GO_RULES["safety_bypasses"], GO_RULES["scientific"]
+
+    for real in (
+        "func h(w http.ResponseWriter, r *http.Request) {",
+        "func h(c *gin.Context) {",
+        "func h(c echo.Context) {",
+    ):
+        assert api.search(real), real
+    for fake in (
+        "func h(w myhttp.ResponseWriter) {",
+        "func h(w http.ResponseWriterFoo) {",
+        "func h(c x.gin.Context) {",
+    ):
+        assert not api.search(fake), fake
+
+    for real in ("_ = x", "_, err = f()", "\t_ = v", "if _, err = f(); err != nil {"):
+        assert bypass.search(real), real
+    for fake in ("my_ = x", "result_, err = f()", "a_b = x", "x__ = y"):
+        assert not bypass.search(fake), fake
+
+    for real in ("math.Sqrt(x)", "cmplx.Abs(z)", "rand.Intn(10)", "v := math.Pi"):
+        assert sci.search(real), real
+    for fake in ("mymath.X", "mymath/cmplx.X", "mycrypto/rand.X", "cfg.rand.X", "operand.X"):
+        assert not sci.search(fake), fake
+
+
+@pytest.mark.parametrize(
+    "src",
+    ["Done() <-chan struct{}", "func Run(workers int, stopCh <-chan struct{}) {}", "jobs <-chan int", "v := <-ch"],
+)
+def test_go_listeners_channel_types_are_not_registrations_10699(src):
+    assert not LANGUAGE_DEFINITIONS["go"]["rules"]["listeners"].search(src)
+
+
+@pytest.mark.parametrize(
+    "src", ['client.Subscribe("topic", h)', "bus.SubscribeAsync(t, f)", "emitter.On(ev, h)", 'http.HandleFunc("/", h)']
+)
+def test_go_listeners_registrations_count_10699(src):
+    assert LANGUAGE_DEFINITIONS["go"]["rules"]["listeners"].search(src)

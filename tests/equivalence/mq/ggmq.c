@@ -1,11 +1,13 @@
 /*
- * ggmq.c -- a model of the IBM MQ calls a CICS COBOL program makes (MQI: MQOPEN, MQGET, MQPUT, MQPUT1, MQCLOSE), for
- * the equivalence harness (#4892, register W1-W8). GnuCOBOL has no queue manager; a program that CALLs "MQGET" runs
+ * ggmq.c -- a model of the IBM MQ calls a COBOL program makes (MQI: MQOPEN, MQGET, MQPUT, MQPUT1, MQCLOSE, plus
+ * MQCONN / MQDISC of W10 and batch MQCONN / MQDISC / MQCMIT / MQBACK of W11), for
+ * the equivalence harness (#4892, register W1-W11). GnuCOBOL has no queue manager; a program that CALLs "MQGET" runs
  * against this instead, and a port is proven against what this returns. The twin of det/cobolrt/mq/QueueManager.java:
  * the two are kept to the same rules, and tests/cobol_mainframe/test_det_mq.py runs one table of calls through both.
  *
  * The queue manager's state is a stated fact of the case ($GGCICS_DIR/mq.cfg, written by tests/tools/equivalence_mq.py):
  *   QMGR <name> <ccsid>                      the queue manager the task is connected to (CICS: the region's)
+ *   MODE BATCH | CICS                        optional; default CICS (W10), BATCH enables batch Hconn and UOW (W11)
  *   Q <name> <defpriority> <defpersistence>  each queue it holds (a local queue; any other name is unknown)
  *   M <name> <MQMD hex> <data hex | ->       each message on a queue at the task's start, in delivery order
  * IBM is the reference (IBM MQ documentation, "MQI calls" and the reason codes cited per check); what IBM leaves to the
@@ -49,8 +51,12 @@ static int nh = 0, loaded = 0;
 #define MAXF 32
 static struct { char verb[16]; int nth, reason; } faults[MAXF];
 static int nfaults = 0;
-static struct { char verb[16]; int n; } counts[8];
+static struct { char verb[16]; int n; } counts[16];
 static int ncounts = 0;
+static int batch_mode = 0; /* 0 = CICS (W10), 1 = z/OS batch (W11) */
+static int connected = 0;  /* CICS: an MQCONN was issued (W10); batch: currently connected (W11) */
+static int active_hconn = 0; /* CICS: 0 (MQHC_DEF_HCONN); batch: 1, 2, 3 ... while connected, -1 otherwise */
+static int hconn_seq = 0;  /* batch: next deterministic Hconn (extends W4) */
 
 static void refuse(const char *call, const char *what) {
     fprintf(stderr, "%s: %s is not modelled\n", call, what);
@@ -142,6 +148,16 @@ static void load(const char *call) {
         if (sscanf(line, "QMGR %48s %d", a, &x) == 2) {
             strcpy(qmgr, a);
             qmgr_ccsid = x;
+        } else if (sscanf(line, "MODE %15s", a) == 1) {
+            if (strcmp(a, "BATCH") == 0) {
+                batch_mode = 1;
+                active_hconn = -1;
+            } else if (strcmp(a, "CICS") == 0) {
+                batch_mode = 0;
+                active_hconn = 0;
+            } else {
+                refuse(call, "a malformed mq.cfg MODE line");
+            }
         } else if (sscanf(line, "Q %48s %d %d", a, &x, &y) == 3 && nq < MAXQ) {
             strcpy(qnames[nq], a);
             qprio[nq] = x;
@@ -208,9 +224,12 @@ static void dump(void) {
     fclose(f);
 }
 
-static void hconn_ok(const char *call, const unsigned char *hconn) {
-    if (be32(hconn) != 0) /* MQHC_DEF_HCONN: CICS needs no MQCONN, W6 */
-        refuse(call, "an Hconn other than MQHC_DEF_HCONN (0) (MQCONN)");
+/* Hconn validity (W10 / W11): under CICS the only valid handle is MQHC_DEF_HCONN (0); under batch a live handle
+ * returned by MQCONN (1, 2, 3 ...) is required. Any other value is MQRC_HCONN_ERROR (2018, "Connection handle not
+ * valid", listed on every call). The call that would answer 2018 still counts as a call of its verb (planned). */
+static int hconn_reason(const unsigned char *hconn, int planned_reason) {
+    if (!batch_mode) return be32(hconn) != 0 ? 2018 : planned_reason;
+    return (!connected || be32(hconn) != active_hconn) ? 2018 : planned_reason;
 }
 
 /* one event: the call, the queue it names (as the program named it, or the handle's), CompCode and Reason */
@@ -220,8 +239,8 @@ static void ev(const char *verb, const char *queue, int cc, int rc, const char *
     ggcics_event(line, (const char *)data, len);
 }
 
-/* IBM: MQCC_WARNING for the two truncation reasons modelled, MQCC_FAILED for every other reason */
-static int comp(int r) { return r == 0 ? 0 : (r == 2079 || r == 2080) ? 1 : 2; }
+/* IBM: MQCC_WARNING for the two truncation reasons and ALREADY_CONNECTED (MQCONN) modelled, MQCC_FAILED for every other reason */
+static int comp(int r) { return r == 0 ? 0 : (r == 2079 || r == 2080 || r == 2002) ? 1 : 2; }
 
 static void done(unsigned char *cc, unsigned char *rc, int r) {
     put32(cc, comp(r));
@@ -274,8 +293,7 @@ int MQOPEN(unsigned char *hconn, unsigned char *od, unsigned char *options, unsi
            unsigned char *rc) {
     char name[49], extra[64];
     load("MQOPEN");
-    hconn_ok("MQOPEN", hconn);
-    int o = be32(options), fr = planned("MQOPEN");
+    int o = be32(options), fr = hconn_reason(hconn, planned("MQOPEN"));
     if (fr) {
         name48(od + 12, name);
         done(cc, rc, fr);
@@ -313,8 +331,7 @@ int MQOPEN(unsigned char *hconn, unsigned char *od, unsigned char *options, unsi
 /* MQCLOSE (Hconn, Hobj, Options, CompCode, Reason) */
 int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, unsigned char *cc, unsigned char *rc) {
     load("MQCLOSE");
-    hconn_ok("MQCLOSE", hconn);
-    int fr = planned("MQCLOSE");
+    int fr = hconn_reason(hconn, planned("MQCLOSE"));
     if (fr) {
         int fh = handle(hobj);
         done(cc, rc, fr);
@@ -346,8 +363,7 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
           unsigned char *buffer, unsigned char *datalen, unsigned char *cc, unsigned char *rc) {
     char extra[64];
     load("MQGET");
-    hconn_ok("MQGET", hconn);
-    int fr = planned("MQGET");
+    int fr = hconn_reason(hconn, planned("MQGET"));
     if (fr) {
         int fh = handle(hobj);
         done(cc, rc, fr);
@@ -449,7 +465,7 @@ static int put(const char *call, int q, unsigned char *md, unsigned char *pmo, u
         memset(md + 196, ' ', 12);  /* UserIdentifier: the placeholder, W8 */
         memset(md + 208, 0, 32);    /* AccountingToken: the placeholder, W8 */
         memset(md + 240, ' ', 32);  /* ApplIdentityData: blank */
-        put32(md + 272, 1);         /* PutApplType MQAT_CICS */
+        put32(md + 272, batch_mode ? 2 : 1); /* PutApplType MQAT_MVS (batch) or MQAT_CICS */
         memset(md + 276, ' ', 28);  /* PutApplName: the placeholder, W8 */
         put_clock(md + 304, md + 312);
         memset(md + 320, ' ', 4);   /* ApplOriginData: blank */
@@ -477,8 +493,7 @@ static void put_event(const char *call, const char *queue, int r, const unsigned
 int MQPUT(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned char *pmo, unsigned char *buflen,
           unsigned char *buffer, unsigned char *cc, unsigned char *rc) {
     load("MQPUT");
-    hconn_ok("MQPUT", hconn);
-    int fr = planned("MQPUT");
+    int fr = hconn_reason(hconn, planned("MQPUT"));
     if (fr) {
         int fh = handle(hobj);
         done(cc, rc, fr);
@@ -499,8 +514,7 @@ int MQPUT1(unsigned char *hconn, unsigned char *od, unsigned char *md, unsigned 
            unsigned char *buffer, unsigned char *cc, unsigned char *rc) {
     char name[49];
     load("MQPUT1");
-    hconn_ok("MQPUT1", hconn);
-    int fr = planned("MQPUT1");
+    int fr = hconn_reason(hconn, planned("MQPUT1"));
     if (fr) {
         name48(od + 12, name);
         done(cc, rc, fr);
@@ -510,5 +524,79 @@ int MQPUT1(unsigned char *hconn, unsigned char *od, unsigned char *md, unsigned 
     int q = resolve_od("MQPUT1", od, name), r = q < 0 ? 2085 : put("MQPUT1", q, md, pmo, buflen, buffer);
     done(cc, rc, r);
     put_event("MQPUT1", name, r, md, buffer, be32(buflen));
+    return 0;
+}
+
+/* MQCONN (QMgrName, Hconn, CompCode, Reason) -- W10 (CICS) / W11 (batch).
+ * CICS: QMgrName is ignored; first call returns Hconn 0 with 0/0; repeat is 1/2002 (MQRC_ALREADY_CONNECTED).
+ * Batch: QMgrName must be blank or the case's queue manager, else 2/2058 (MQRC_Q_MGR_NAME_ERROR) and Hconn -1
+ * (MQHC_UNUSABLE_HCONN); first connect returns deterministic handle 1, 2, 3 ... (W4); repeat while connected is
+ * 1/2002 with the same live handle. */
+int MQCONN(unsigned char *qmgrname, unsigned char *hconn, unsigned char *cc, unsigned char *rc) {
+    char extra[32], qm[49];
+    load("MQCONN");
+    int r = 0;
+    if (!batch_mode) {
+        r = connected ? 2002 : 0; /* MQRC_ALREADY_CONNECTED */
+        connected = 1;
+        put32(hconn, 0);
+    } else {
+        name48(qmgrname, qm);
+        if (qm[0] && strcmp(qm, qmgr) != 0) {
+            r = 2058; /* MQRC_Q_MGR_NAME_ERROR */
+            put32(hconn, -1); /* MQHC_UNUSABLE_HCONN */
+        } else if (connected) {
+            r = 2002; /* MQRC_ALREADY_CONNECTED */
+            put32(hconn, active_hconn);
+        } else {
+            connected = 1;
+            active_hconn = ++hconn_seq;
+            put32(hconn, active_hconn);
+        }
+    }
+    done(cc, rc, r);
+    snprintf(extra, sizeof extra, " hconn=%d", be32(hconn));
+    ev("MQCONN", "", comp(r), r, extra, NULL, 0);
+    return 0;
+}
+
+/* MQDISC (Hconn, CompCode, Reason) -- W10 (CICS) / W11 (batch).
+ * CICS: no effect on handles, connection or UOW; Hconn left as it was.
+ * Batch: closes all open object handles (MQCO_NONE, usage 1), commits any open local unit of work (usage 2a),
+ * invalidates the connection and sets Hconn to MQHC_UNUSABLE_HCONN (-1; assumed, IBM: undefined on z/OS). */
+int MQDISC(unsigned char *hconn, unsigned char *cc, unsigned char *rc) {
+    load("MQDISC");
+    int r = hconn_reason(hconn, 0);
+    if (batch_mode && r == 0) {
+        for (int i = 0; i < nh; i++) handles[i].open = 0;
+        ggmq_uow_end(0);
+        connected = 0;
+        active_hconn = -1;
+        put32(hconn, -1); /* MQHC_UNUSABLE_HCONN */
+    }
+    done(cc, rc, r);
+    ev("MQDISC", "", comp(r), r, "", NULL, 0);
+    return 0;
+}
+
+/* MQCMIT (Hconn, CompCode, Reason) -- W11. IBM: z/OS batch commits the local unit of work (no-op 0/0 if none is
+ * open); under CICS, returns MQCC_FAILED / MQRC_ENVIRONMENT_ERROR (2012). */
+int MQCMIT(unsigned char *hconn, unsigned char *cc, unsigned char *rc) {
+    load("MQCMIT");
+    int r = batch_mode ? hconn_reason(hconn, planned("MQCMIT")) : 2012;
+    if (r == 0) ggmq_uow_end(0);
+    done(cc, rc, r);
+    ev("MQCMIT", "", comp(r), r, "", NULL, 0);
+    return 0;
+}
+
+/* MQBACK (Hconn, CompCode, Reason) -- W11. IBM: z/OS batch backs out the local unit of work (deletes PUT_PENDING,
+ * reinstates GET_PENDING with BackoutCount + 1; no-op 0/0 if none is open); under CICS, MQRC_ENVIRONMENT_ERROR (2012). */
+int MQBACK(unsigned char *hconn, unsigned char *cc, unsigned char *rc) {
+    load("MQBACK");
+    int r = batch_mode ? hconn_reason(hconn, planned("MQBACK")) : 2012;
+    if (r == 0) ggmq_uow_end(1);
+    done(cc, rc, r);
+    ev("MQBACK", "", comp(r), r, "", NULL, 0);
     return 0;
 }

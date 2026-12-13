@@ -1,0 +1,10 @@
+{
+  "kind": "job",
+  "job": "UNLDPADB",
+  "steps": [
+    {
+      "case": "carddemo-paudbunl"
+    }
+  ],
+  "notes": "#10497: CardDemo job UNLDPADB (app/app-authorization-ims-db2-mq/jcl/UNLDPADB.JCL), its program step STEP01 (PAUDBUNL, a DL/I batch unload into two sequential files) run as the step case carddemo-paudbunl. The step case commits no port (det sweep): the harness translates it with the det translator for the job's Java side. The earlier STEP0 IEFBR14 step deletes the prior outputs and is not run. COMP-5 byte order is a declared difference, as in the step case. DL/I is the harness stub (register family I), not IMS. Assumption: the JCL wiring is this file, not a read job (register F4)."
+}

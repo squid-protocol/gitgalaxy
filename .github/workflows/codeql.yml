@@ -3,7 +3,7 @@ name: "CodeQL Security Scan"
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]  # #5104: a draft starts only the cheap audits
-    branches: [main]
+    branches: [ "main" ]
     # #5132: on a PR only when engine code, a dependency pin or a workflow changes; the schedule below is the backstop
     # for everything else (tests, docs, site, corpora).
     paths:
@@ -58,7 +58,7 @@ jobs:
       - name: Initialize CodeQL
         env:
           CODEQL_ACTION_DIFF_INFORMED_QUERIES: "false"  # a PR's analysis held no results at all (#6719: 0, main 405)
-        uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: ${{ matrix.language }}
           queries: security-extended,security-and-quality
@@ -66,7 +66,7 @@ jobs:
       - name: Perform CodeQL Analysis
         env:
           CODEQL_ACTION_DIFF_INFORMED_QUERIES: "false"
-        uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: "/language:${{matrix.language}}"
           output: codeql-results

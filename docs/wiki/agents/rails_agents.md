@@ -15,7 +15,7 @@ You are operating within the `rails` repository, the core codebase for the Ruby 
 * **Algorithmic Complexity:** The ActionMailbox ingress controllers (`mandrill/inbound_emails_controller.rb`, `mailgun/...`) and ActionText content helpers exhibit O(2^N) static analysis complexity. These represent dense, recursive data parsing paths that must carefully manage memory allocation when handling large inbound text or MIME payloads.
 
 ## 3. Security & Vulnerabilities
-**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Weaponizable Injection Vectors:** The `actioncable/Rakefile` and `tools/cve_announcement.rb` exhibit 100% Weaponizable Injection Exposure. Because these scripts likely process environment variables, CLI arguments, or network data to generate releases or announcements, you MUST ensure strict sanitization to prevent arbitrary command injection.

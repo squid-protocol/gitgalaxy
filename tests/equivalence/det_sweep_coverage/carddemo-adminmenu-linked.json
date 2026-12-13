@@ -1,0 +1,53 @@
+{
+ "format": "det-sweep-coverage/2",
+ "scenarios": 6,
+ "paragraphs": {
+  "covered": 6,
+  "live": 8
+ },
+ "branches": {
+  "covered": 13,
+  "total": 26
+ },
+ "uncovered": {
+  "paragraphs": [
+   "RETURN-TO-SIGNON-SCREEN:163",
+   "PGMIDERR-ERR-PARA:270"
+  ],
+  "branches": [
+   "86:true",
+   "97:WHEN@100",
+   "97:OTHER",
+   "131:true",
+   "140:false",
+   "141:false",
+   "165:true",
+   "165:false",
+   "241:WHEN@254",
+   "241:WHEN@256",
+   "241:WHEN@258",
+   "241:WHEN@260",
+   "241:OTHER",
+   "paragraph:RETURN-TO-SIGNON-SCREEN",
+   "paragraph:PGMIDERR-ERR-PARA"
+  ]
+ },
+ "inputs": {
+  "case": "d6de4bdf77e010b9377cd09325cb0c4667c33277abc521b02de4375c980bb379",
+  "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
+  "harness": "7ff115e108ade7ea134b777f47e67944a9da0bfd476830453528e6bd7a131b68",
+  "oracle": "349a3546a163d1d6110683d7106701ccbd773e03436878abc353dea9af57eef0",
+  "components": {
+   "harness": {
+    "harness:cics": "2b9abd4a470328abe99664e752889df4abc5efdbdf7db163d3749eeb9c1db4a3",
+    "harness:core": "10f260350d74bbe5161b643a15343061c21800f57b1bcade32b71ae71f6ae678"
+   },
+   "oracle": {
+    "oracle:cics-stub": "1e3d3fd454ee2b3ae6cd0cffd0d9c3829a1711b99c1872395b0a477fba00f9cd",
+    "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
+    "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
+   }
+  }
+ },
+ "measured_at": "94fbfbcbaae5a269de98b722d556680cce38ecf3"
+}

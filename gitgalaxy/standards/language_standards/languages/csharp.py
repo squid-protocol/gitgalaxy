@@ -21,6 +21,23 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 
+# Standalone C# attribute lines (`[Obsolete("...", true)]`, `[Experimental(...)]`,
+# `[return: NotNullIfNotNull("x")]`) are metadata declarations (C1), not calls.
+_CSHARP_ATTRIBUTE_LINE = re.compile(
+    r"^[ \t]*\[(?:[^\[\]\n]|\((?:[^()\n]|\([^()\n]{0,100}\)){0,100}\)){1,600}\](?=[ \t]*(?://|$))",
+    re.M,
+)
+
+
+def _blank_csharp_attributes(text: str) -> str:
+    return _CSHARP_ATTRIBUTE_LINE.sub(lambda m: " " * len(m.group(0)), text)
+
+
+def _not_after_keywords(*keywords: str) -> str:
+    """#9424: negative lookbehinds so a `(` right after a control keyword (0-2 blanks) opens a condition, never a cast."""
+    return "".join(rf"(?<!\b{k})(?<!\b{k}[ \t])(?<!\b{k}[ \t][ \t])" for k in keywords)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "C# 14 / .NET 10 / Modern ASP.NET Core & Blazor",
@@ -61,6 +78,11 @@ DEFINITION: dict[str, Any] = {
     # Rationale: Uses '//' for line-level literature; multi-line literature
     # (/* */) is handled by the Section 2.3.C.3 Heuristic Pass.
     "lexical_family": "standard_block",
+    # C# `using` directives resolve by declared namespace and type name, never by file path or bare stem
+    # (`core/csharp_namespaces.py`); read raw source so raw/verbatim/interpolated string literals and comments
+    # are masked in a single C#-aware linear pass before `_dependency_capture` runs.
+    "import_capture_raw": True,
+    "imports_follow_csharp_namespaces": True,
     # #8161 (PR 5): record each callee's argument counts and argument types at its call sites, and each unit's
     # declared parameter types and the counts it accepts (defaults, `params` / `vararg`), so the call resolver
     # chooses among same-named overloads (call_resolver.OVERLOAD_LANGS, core/overload_types.py)
@@ -74,10 +96,15 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals"},
+        "_scope_filters": {
+            "branch": "outside_literals",
+            "short_circuit": "outside_literals",
+            "args": "outside_literals",
+        },  # #9784
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #3644: type-argument lists before `(` (`static_cast<int>(`, `new Array<T>()`).
         "calls_out": CALLS_OUT_C_STYLE_GENERIC,
+        "_calls_out_rewrite": _blank_csharp_attributes,
         # #3359 (contract C2): keywords and special forms, never calls
         "_calls_out_ignore": frozenset(
             {
@@ -110,12 +137,13 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
-        # Decisions and logical jumps. EXCLUDES throw (bailout_hits).
+        # Decisions and logical jumps. EXCLUDES throw (Error Exits).
         # Includes pattern matching (and, or, not) and null-coalescing.
         "branch": re.compile(
-            r"\b(if|else|switch|case|default|for|foreach|while|do|continue|break|yield\s+return|yield\s+break|and|or|not)\b|\?\?|\?\.|(?<=\s)\?(?=\s)"
+            r"\b(if|else|switch|case|default|for|foreach|while|do|continue|break|yield\s+return|yield\s+break)\b|\?\?|\?\.|(?<=\s)\?(?=\s)"
         ),
-        # 2. args (Parameters / Coupling)
+        "short_circuit": re.compile(r"&&|\|\||\b(?:and|or)\b"),
+        # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks for methods, primary constructors, and lambdas.
         "args": re.compile(
             # =====================================================================
@@ -157,8 +185,8 @@ DEFINITION: dict[str, Any] = {
             r")",
             re.M,
         ),
-        # 3. linear (Sequential Boundaries)
-        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const/readonly (freeze_hits).
+        # 3. structural_boundaries (Structural Keywords)
+        # Structural boundaries. EXCLUDES: Access modifiers (encapsulation) and const/readonly (Immutability).
         # #8010: `=>` is closures' alone (a lambda arrow is not a declaration keyword).
         "structural_boundaries": re.compile(
             r"\b(var|return|class|interface|struct|record|enum|using|namespace|yield|await|delegate|event|init|required|field|implements|extends|declare)\b"
@@ -373,11 +401,11 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety (Defensive Programming / Validation)
+        # 6. safety (Defensive Checks: assert/try/guards)
         "safety": re.compile(
             r"\b(try|catch|finally|checked|is|as|nameof|required|ArgumentNullException|ThrowIfNull|ThrowIfNullOrWhiteSpace)\b|\[(?:Required|NotNull|Authorize)\]|\?\?|\?\."
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Null-forgiving operator, dynamic, and unsafe bypasses.
         "safety_bypasses": re.compile(r"!\.|\bnull!|#pragma\s+warning\s+disable|\.Result\b|\.Wait\(\)|\b(dynamic)\b"),
         # 8. danger (High-Risk Execution / System Calls)
@@ -387,10 +415,14 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:Thread\.Abort|Process\.Start|Environment\.FailFast|Environment\.Exit)\b"
         ),
         # 9. io (I/O & Network Boundaries)
+        # #8863: `Path.` (GetFileName / Combine / GetExtension) is string arithmetic on a path, not data crossing the runtime
+        # boundary, so it no longer counts; the stream / socket / file-info types and the HttpClient / Stream async verbs do.
         "io": re.compile(
-            r"\b(File|Directory|Stream|HttpClient|Path|SqlConnection|SqlCommand|DbContext|DbSet|HttpRequest|HttpResponse)\b\.|\[Table\("
+            r"\b(File|Directory|Stream|HttpClient|SqlConnection|SqlCommand|DbContext|DbSet|HttpRequest|HttpResponse)\b\.|\[Table\("
+            r"|\bnew\s+(?:FileStream|StreamReader|StreamWriter|BinaryReader|BinaryWriter|FileInfo|DirectoryInfo|TcpClient|TcpListener|UdpClient|Socket)\b"
+            r"|\.(?:Get|Post|Put|Delete|Send|GetStream|GetString|GetByteArray|Read|Write|CopyTo)Async\("
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Public exposure surface. Explicit visibility + Controller mapping.
         # BUG FIX #2730 (api contract): a bare `\bpublic|internal\b` counted the
         # access modifier ANYWHERE in the code stream -- inside a string
@@ -424,7 +456,7 @@ DEFINITION: dict[str, Any] = {
             r"|\[(?:HttpGet|HttpPost|HttpPut|HttpDelete|Route|ApiController|HubMethodName)\]|\bapp\.Map(?:Get|Post|Put|Delete|Group)\b"
         ),
         # 11. flux (State Mutation)
-        # Mutation of state. EXCLUDES const/readonly (freeze_hits).
+        # Mutation of state. EXCLUDES const/readonly (Immutability).
         # BUG FIX (Rule 13): `^[ \t]*(?:this\.)?\w+[ \t]*=` requires
         # `re.M` for the `^` to anchor per-line -- without it, `^` only
         # matches true string-start, so this alternative (the plain
@@ -500,7 +532,15 @@ DEFINITION: dict[str, Any] = {
             r"\b(ControllerBase|IActionResult|Binding|ObservableCollection|DependencyProperty|ComponentBase|RenderFragment|MonoBehaviour)\b"
         ),
         # 17. closures (Closures / Anonymous Functions)
-        "closures": re.compile(r"=>|delegate[ \t]*\{"),
+        # #8863: an anonymous callable only -- a lambda `x =>` / `(a, b) =>` (optionally `async` / `static`) or an anonymous method
+        # `delegate {` / `delegate (...) {`. An expression-bodied member (`int F(int a) => a;`, `int P => 1;`), an accessor
+        # (`get =>`) and a switch-expression arm (`"a" =>`, `Foo f =>`) are not closures: the arrow must follow `(`, `,`, `=`, `:`,
+        # `?`, `=>` or a keyword, never a member header's name or a type.
+        "closures": re.compile(
+            r"delegate[ \t]*(?:\{|\([^()\n]{0,200}\)[ \t]*\{)"
+            r"|(?:[(,=:?]|\b(?:async|static|return)\b|=>|(?m:^)(?![ \t]*(?:_|null|true|false|default|get|set|init|add|remove)\b))[ \t]*"
+            r"(?:(?:async|static)[ \t]+){0,2}(?:@?[" + ID_CONTINUE + r"]+|\([^()\n]{0,200}\))[ \t]*=>"
+        ),
         # 18. globals (Global / Shared State)
         # BUG FIX (Rule 9): the `public static ... = ` alternative ends
         # in `=` (non-word) but shared a trailing `\b` with word-ending
@@ -523,12 +563,19 @@ DEFINITION: dict[str, Any] = {
             + r"]+[ \t]*[=;]|\[ThreadStatic\]"
         ),
         # 19. decorators (Decorators / Annotations)
-        "decorators": re.compile(r"^[ \t]*\[[" + ID_START + r"][^\]]*\]", re.M),
+        # #8863: a collection-initializer / indexer key `[Key] = value` is not an attribute (the `]` is followed by `=`).
+        # A parameter attribute (`[NotNullWhen(true)] out T x`) counts: it attaches to the parameter it precedes.
+        "decorators": re.compile(
+            r"^[ \t]*\[[" + ID_START + r"][^\]\n]*\](?![ \t]*=)"
+            # a parameter attribute inside a parameter list: `([NotNullWhen(true)] out T x)`
+            r"|[(,][ \t]*\[[" + ID_START + r"][^\]\n]{0,80}\][ \t]+[" + ID_START + r"]",
+            re.M,
+        ),
         # 20. generics (Generics / Type Parameters)
         "generics": re.compile(r"<\s*[A-Z][^>]*>|\bwhere\s+[" + ID_CONTINUE + r"]+\s*:"),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
-            r"\.(?:Select|Where|OrderBy|GroupBy|Aggregate|Any|All|ToList|ToArray|SelectMany)\(|^[ \t]*from\s+["
+            r"\.(?:Select|Where|OrderBy|GroupBy|Aggregate|Any|All|ToList|ToArray|SelectMany)\(|(?:^|[=(,]|\breturn\b)[ \t]*from\s+["
             + ID_CONTINUE
             + r"]+\s+in\s+",
             re.M,
@@ -536,9 +583,9 @@ DEFINITION: dict[str, Any] = {
         # 22. scientific (Numerical / Compute Libraries)
         "scientific": re.compile(r"\b(Math\.|MathF\.|Vector[234]|Matrix4x4|Random|Complex|Tensor|TensorPrimitives)\b"),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
-        # Reflection and dynamic Emit.
+        # Reflection and dynamic Emit. A `using` import and a bare `Emit` name are not a call (#8862).
         "reflection_metaprogramming": re.compile(
-            r"\b(System\.Reflection|DllImport|LibraryImport|MethodInfo|Activator|Marshal\.|Emit|ILGenerator)\b"
+            r"\b((?<!using )System\.Reflection|DllImport|LibraryImport|MethodInfo|Activator|Marshal\.|ILGenerator)\b|\.Emit\("
         ),
         # 24. import (Dependency Inclusions)
         # #2875 contract C1: the alias directive `using Alias = Target.Namespace;` binds a
@@ -564,7 +611,7 @@ DEFINITION: dict[str, Any] = {
         # directives exist, to shorten long generics), and the required trailing `;` check
         # failed on the unconsumed `<...>` without it.
         "_dependency_capture": re.compile(
-            r"^[ \t]*(?:global[ \t\n]+)?using[ \t\n]+(?:static[ \t\n]+)?(?:[\w]+[ \t\n]*=[ \t\n]*)?([\w.]+)(?:[ \t\n]*<(?:[^<>]|<[^<>]*>)*>)?[ \t\n]*;",
+            r"^[ \t]*(?:global[ \t\n]+)?using[ \t\n]+(?:static[ \t\n]+|(?:unsafe[ \t\n]+)?@?[\w]+[ \t\n]*=[ \t\n]*)?(?:unsafe[ \t\n]+)?(?:global[ \t\n]*::[ \t\n]*)?(@?[\w]+(?:[ \t\n]*\.[ \t\n]*@?[\w]+)*)(?:[ \t\n]*<(?:[^<>]|<[^<>]{0,200}>){0,200}>)?[ \t\n]*;",
             re.M,
         ),
         # 25. ownership (Authorship Metadata)
@@ -637,7 +684,22 @@ DEFINITION: dict[str, Any] = {
             + CAPITAL
             + r"]["
             + ID_CONTINUE
-            + r"]*|\(\s*(?:int|long|short|byte|char|float|double|decimal|bool|string|["
+            + r"]*|"
+            + _not_after_keywords(
+                "if",
+                "while",
+                "for",
+                "foreach",
+                "switch",
+                "catch",
+                "using",
+                "lock",
+                "fixed",
+                "when",
+                "checked",
+                "unchecked",
+            )
+            + r"\(\s*(?:int|long|short|byte|char|float|double|decimal|bool|string|["
             + CAPITAL
             + r"]["
             + ID_CONTINUE
@@ -645,7 +707,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/FailFast/Environment.Exit)
         "panics_and_aborts": re.compile(r"\b(throw|abort|FailFast|Environment\.Exit)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # BUG FIX: `Wait\(\)` ends on `)` (non-word), so the shared
         # trailing \b could never fire (`task.Wait();` -- the next
         # char is always `;`, a newline, or another `.method`, never a
@@ -653,13 +715,19 @@ DEFINITION: dict[str, Any] = {
         "thread_sleeps": re.compile(r"\b(?:sleep|delay|Task\.Delay|Thread\.Sleep)\b|\bWait\(\)"),
         # 43. bitwise_ops (Bitwise Operations)
         # Low-level byte manipulation. Safely maps to C# bitwise operators without overlapping language-specific pipelines.
-        "bitwise_ops": re.compile(r"<<|>>|\^|~"),
+        # #8866: a ">>" closing a generic list is not a shift
+        # #8863: `&` / `|` (and `&=` / `|=`) between value operands (`&&` / `||` and a unary address-of are not); a `^` that
+        # is an index-from-end (`xs[^1]`, `[..^2]`) is not xor; a `>>` after `)` closes a tuple generic (`List<(int, int)>>`).
+        "bitwise_ops": re.compile(
+            r"<<|(?:(?<=[\s\]])>>|(?<=\w)>>(?=\w))|(?<![\[.(,])\^|~"
+            r"|(?:[" + ID_CONTINUE + r".]|[)\]])[ \t]+[&|]=?(?![&|=])(?=\s)"
+        ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
             r"\b(mutex|lock|Monitor|Semaphore|Interlocked|SpinLock|ReaderWriterLockSlim)\b",
             re.I,
         ),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
             r"\b(const|readonly|init|Immutable[" + CAPITAL + r"][" + ID_CONTINUE + r"]*)\b"
         ),
@@ -672,21 +740,33 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\b(?<!void )(dispose|close|free|delete|GC\.Collect|GC\.SuppressFinalize)\b\s*\(", re.I
         ),  # #2888 C1: `public void Dispose()` declares the routine
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected|internal|file)\b"),
         # 48. listeners (Event Listeners / Observers)
         # BUG FIX (grammar mismatch): case-sensitive lowercase
         # `subscribe`/`on` never matched idiomatic C# PascalCase
         # (Rx.NET's `.Subscribe(...)`, SignalR's `.On<T>(...)`) --
         # same shape as the `cleanup` fix above.
-        "listeners": re.compile(r"\b(on|addEventListener|subscribe|EventHandler)\b|\+=", re.I),
+        # #10752: `+=` counts only as a handler registration (a lambda, `delegate`, `new XxxHandler(...)`,
+        # an event-named target, or a handler-named method group), never arithmetic/string `+=`; `On` only
+        # in call form `.On(` / `.On<T>(` (`PinyinMode.On` is an enum member), case-sensitive.
+        "listeners": re.compile(
+            r"\b(?:addEventListener|[Ss]ubscribe|EventHandler)\b"
+            r"|\.On\s*(?:<[^<>()]*>)?\("
+            r"|\+=\s*(?:new\s+[\w.]*Handler\b|delegate\b|async\b|\w+\s*=>"
+            r"|\(\s*[\w\s,.<>\[\]?]*\)\s*=>"
+            r"|(?:[\w.]*\.)?(?:On[A-Z]\w*|Handle\w*|\w*(?:Handler|Callback|Listener))\s*;)"
+            r"|\b\w*(?:Click|Changed|Changing|Closed|Closing|Opened|Opening|Loaded|Unloaded|Event|Events|Completed"
+            r"|Received|Raised|Exited|Started|Stopped|Failed|Tick|Pressed|Released|Updated|Created|Deleted"
+            r"|Disposed|Connected|Disconnected|Activated|Deactivated|Shown|Hidden|Selected)\s*\+=\s*[A-Za-z_]"
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX (real coverage gap): missing xUnit's `[Fact(Skip =
         # "...")]` / `[Theory(Skip = "...")]` form entirely -- the
         # dominant real xUnit skip idiom (NUnit/MSTest use a standalone
         # `[Ignore]` attribute instead, which was already covered).
         "test_skip": re.compile(
-            r"\[(?:Ignore|Skipped)\]|\[(?:Fact|Theory)\([^)]*Skip\s*=|test\.skip\(|mock\(|stub\(|Substitute\.For"
+            r"\[(?:Ignore|Skipped)\]|\[(?:Fact|Theory)\([^)]*Skip\s*=|test\.skip\(|\bmock\(|\bstub\(|\bSubstitute\.For"
         ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (C# Specifics) ---
         # auth_middleware (#3004): ASP.NET's [Authorize] attribute, the
@@ -701,9 +781,15 @@ DEFINITION: dict[str, Any] = {
         "serialization_parsing": re.compile(
             r"\b(JsonSerializer\.Deserialize|JsonConvert\.DeserializeObject|XmlSerializer|BinaryFormatter)\b"
         ),
-        "regex_execution": re.compile(r"\b(Regex\.Match(?:es)?|Regex\.Replace|Regex\.IsMatch|new\s+Regex)\b"),
+        # #8863: the split / count / enumerate forms, and an instance `regex.IsMatch(` / `.EnumerateMatches(` call.
+        "regex_execution": re.compile(
+            r"\bRegex\.(?:Match(?:es)?|Replace|IsMatch|Split|Count|EnumerateMatches)\b|\bnew\s+Regex\b|\.(?:IsMatch|EnumerateMatches)\("
+        ),
+        # #8863: any `DateTime.` / `Stopwatch.` / `TimeZoneInfo.` / `DateOnly.` / `TimeOnly.` static member (Today, Parse, MinValue,
+        # GetTimestamp ...), `new DateTime(` / `new Stopwatch(`, and the tick counters -- not a bare type name in a signature.
         "time_date_logic": re.compile(
-            r"\b(DateTime\.Now|DateTime\.UtcNow|DateTimeOffset|TimeSpan|Stopwatch\.StartNew)\b"
+            r"\b(?:DateTime|Stopwatch|TimeZoneInfo|DateOnly|TimeOnly)\.[A-Za-z]|\bnew\s+(?:DateTime|Stopwatch|DateOnly|TimeOnly)\b"
+            r"|\bEnvironment\.TickCount(?:64)?\b|\b(?:DateTimeOffset|TimeSpan)\b"
         ),
         "ipc_rpc_bridges": re.compile(r"\b(Process\.Start|NamedPipeServerStream|ChannelFactory|GrpcChannel)\b"),
         # system_config_mutation (#3084): contract-level absence. deferred, see

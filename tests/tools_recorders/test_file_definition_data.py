@@ -23,6 +23,7 @@ SELECTS = [
         "file_status": "XREFFILE-STATUS",
         "fd_copies": "CVACT03Y",
         "line": 34,
+        "fd_clauses": {"record_contains": [80, 80], "recording_mode": "F"},  # #4890
     }
 ]
 DEFINES = [
@@ -67,6 +68,13 @@ def test_rows_are_recorded(tmp_path):
     ]
     assert _rows(db, "SELECT kind, cluster_name, key_length, key_offset, related FROM vsam_define_data") == [
         ("AIX", "X.AIX", 11, 25, "X.KSDS")
+    ]
+
+
+def test_fd_clauses_are_recorded_as_json(tmp_path):
+    db = _record(tmp_path / "m.db")
+    assert _rows(db, "SELECT fd_clauses FROM file_control_data") == [
+        ('{"record_contains": [80, 80], "recording_mode": "F"}',)
     ]
 
 

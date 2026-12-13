@@ -70,7 +70,11 @@ RESOLUTION RULES (the language's, never the engine's)
               extension, a `.js` spelling of a `.ts` file, or its index file.
               A bare specifier naming the file's own package (`zod/v4` in zod) is the
               file its nearest package.json `exports` declares (Node self-reference,
-              #3789); any other bare specifier is a package (or tsconfig alias), not scored.
+              #3789), as is a sibling workspace package's name when the root package.json
+              declares `workspaces` (#4254); a specifier the nearest tsconfig.json /
+              jsconfig.json compilerOptions.paths maps (an @/* alias to the project root, relative to baseUrl or the config,
+              a child's paths replacing its extends parent's) is the file its target names (#8962); any other bare
+              specifier is a package, not scored.
   lua         `require "a.b"` -> a/b.lua, a/b/init.lua (suffix); dofile/loadfile
               string paths by suffix.
   php         include/require of a string literal (a leading __DIR__ . "/x"
@@ -83,7 +87,12 @@ RESOLUTION RULES (the language's, never the engine's)
               (by file name: build.zig is code, so the name->root binding is read
               by name, not evaluated). std/builtin/root and dependencies are external.
   ruby        require_relative exact; require under a load-path root (a lib/, test/
-              or spec/ directory, or the repo root).
+              or spec/ directory, or the repo root). `Kernel.require` / `Kernel.load`
+              and `autoload`'s second argument count the same way (`load` only for a
+              path with its `.rb`). A one-argument `autoload :C` under `extend
+              ActiveSupport::Autoload` names the underscored namespace path. A path built from the file's own directory
+              (`__dir__`, `__FILE__`: File.join, File.expand_path, `+`, `#{}`) with
+              one literal is exact.
   rust        `mod a;` -> a.rs or a/mod.rs beside a mod.rs or crate root (lib/main/
               build.rs, a file in tests/, examples/, benches/ or src/bin/), else in
               the file's own stem directory; `#[path = "p"] mod a;` -> p beside the
@@ -96,7 +105,8 @@ RESOLUTION RULES (the language's, never the engine's)
               what that module's own `use`s of the name and globs mean (re-exports,
               two hops). `extern crate x` -> x's lib root. A `[[bin]] path` is a crate
               root like src/main.rs (ripgrep's crates/core/main.rs).
-  perl        `use A::B` / `require A::B` -> a file ending in A/B.pm.
+  perl        `use A::B` / `require A::B` -> a file ending in A/B.pm; below a lib/ (or perl5/) directory a
+              file's path is its module name, so the exact one wins and `use B` names no lib/A/B.pm.
   objective-c the C rule (`#import` is `#include` once); `@import Module;` is a
               framework module, external. `<Fw/X.h>` with no such path in the repo, where Fw is a
               framework the repo builds (a `Fw.xcodeproj`, a `Fw.podspec`, a podspec's
@@ -115,7 +125,8 @@ RESOLUTION RULES (the language's, never the engine's)
   haskell     `import A.B.C` -> a file ending in A/B/C.hs (.lhs, .hsc).
   shell       `source p` / `. p`: relative to the file, else by suffix; a path
               behind a variable (`"$DIR/lib/x.sh"`) keeps its literal tail and
-              matches by suffix.
+              matches by suffix; the script's own directory (`$(dirname "$0")/x.sh`,
+              `${0%/*}/x.sh`) is that file only.
   solidity    `./`/`../` relative to the file; `@scope/pkg/x.sol` through a
               package.json in the repo named @scope/pkg (npm remapping); else
               from the project root; otherwise a dependency.
@@ -126,7 +137,9 @@ RESOLUTION RULES (the language's, never the engine's)
               namespace|assembly` names no file; a `. $f` is dynamic.
   tcl         `source p`: a literal path against the file, else its literal tail by suffix
               (`[file join $d a b.tcl]` -> a/b.tcl); a fully dynamic path is not scored.
-              `package require X`: the files that `package provide X` (or a `X-1.0.tm` module).
+              `package require X`: the files that `package provide X` (or a `X-1.0.tm` module), including a
+              provide a plugin manager `eval`s into its child interpreter. A require the grammar loses (before
+              a `;# comment`, or after a parse error) is read from command position in the text.
 
   csharp      by NAMESPACE and NAME, never by path (a .cs file's directory means nothing):
               `using A.B;` names a namespace (block or file-scoped declaration), which has
@@ -145,12 +158,16 @@ RESOLUTION RULES (the language's, never the engine's)
               Sources/<Name>, Tests/<Name> (testTarget), Plugins/<Name> (plugin). `#if` bodies
               are read, every branch. A module no target names (Foundation, WinSDK) is external.
 
-  groovy      by PACKAGE and NAME, never by path (as Kotlin / Scala): `import a.b.C`, `import a.b.C as D`
+  groovy      `import` by PACKAGE and NAME, never by path (as Kotlin / Scala): `import a.b.C`, `import a.b.C as D`
               and `import static a.b.C.m` the files declaring C in a.b (a nested or member name falls
               back to its owner); `import a.b.*` names a package: import contract C7, so no edge;
               `import static a.b.C.*` is C's file. Read by pattern on text with comments and strings
               blanked (the tree-sitter grammar parses `import` as a generic command and breaks on
               `a.b.*` followed by another import). A script file with no class declares its file stem.
+              A script load is by path: `new File("x.groovy")` given to loadScript / runScript /
+              evaluate, or kept in a `File x =` (or in an untyped variable one of them takes later),
+              from the loader's directory (`${scriptDir}/` is it). Gradle's `apply from: 'f'` (bare,
+              `$projectDir/` or `file(..)`) and Jenkins' `load 'f.groovy'` are statements with a literal.
               A Java class is found by Java's rule (a/b/C.java); java.* / groovy.* are external.
 
   fortran     by MODULE NAME, never by path: `use m`, `use m, only: x` and `use :: m` are the files
@@ -215,7 +232,10 @@ RESOLUTION RULES (the language's, never the engine's)
               is the `Package:` of a DESCRIPTION file in the repo: every `R/*.R` file of that package is a right
               target (the importing file excluded). Any other package is external, as is `pkg::fn` (no
               statement) and a call whose argument is not a literal (`source(file.path(...))`, `library(p,
-              character.only = TRUE)`). `#` comments and multi-line strings are blanked first.
+              character.only = TRUE)`). `#` comments and multi-line strings are blanked first, and a call spelled
+              inside a string is not one. When several DESCRIPTIONs declare one `Package:` name, the package
+              whose directory holds the importing file is the one named; when none holds it, none is (even if only
+              one of them has `R/*.R` files).
 
   hcl         by DIRECTORY: a Terraform `module "x" { source = "./m" }` (or `../m`) names a directory, so every
               `.tf` file in it is a right target (the importing file excluded). A registry address, a `git::` or
@@ -223,7 +243,49 @@ RESOLUTION RULES (the language's, never the engine's)
               heredoc bodies are blanked first; only a `source` of the module block itself (not of a nested
               block) counts.
 
-  NOT HERE: COBOL. tree-sitter-cobol has no EXEC SQL / EXEC CICS rule, so its
+    crystal  `require "./x"` / `"../x"` from the importer's directory: `x.cr`, else
+         `x/x.cr`; a trailing `/*` is every `.cr` of the directory, `/**` of the tree.
+         Any other name is a shard: this repo's own (the `name:` in a `shard.yml`)
+         resolves under its `src/`; every other one is external.
+         `include M` / `extend M` (read line by line: the grammar loses the nesting) name a module by Crystal's
+         lexical lookup, the innermost enclosing namespace first; every file that
+         declares or reopens that `module` is a right target. A name no scanned file
+         declares is external. Outside spec/, declarations under spec/ are not seen.
+         Ancestors' constants are not searched.
+  css    `@import` (string or url(), comma lists, Less options) and Sass `@use` /
+         `@forward`, from the importer's directory. A .scss / .sass target without a
+         suffix also tries the partial `_x` and the directory's index; a .less one
+         adds `.less`. URLs, `~pkg` and `sass:` modules are external. Comments do
+         not count.
+  makefile  `include` / `-include` / `sinclude` (not on a recipe line), one import per
+         file name: from the makefile's directory, else any file ending in the name;
+         a wildcard is every match in the directory. `$(TOP)/dir/x.mk` keeps its literal
+         tail and matches by suffix; any other name built from a variable is not scored.
+  html   `<script src>`, and `<link href>` whose rel loads a resource (stylesheet,
+         preload, icon, manifest...), read by tree-sitter: from the page's directory;
+         `/x` from the repo root, else any file ending in it. URLs and template
+         expressions are external.
+  ada    `with A.B, C;` (also `limited` / `private with`) by library unit name, case
+         insensitive: the files declaring that package or subprogram at column one,
+         specs before bodies. Aspects, record extensions and generic formals are not
+         context clauses. Predefined units are external.
+  fsharp `open A.B` (as written, or under an enclosing or earlier-opened namespace):
+         the files declaring `module A.B`. A namespace has no file (contract C7), so
+         it is not scored; `open type N.T` is the files declaring T in N. `#load`
+         paths from the script's directory. Comments and strings do not count.
+  scheme R7RS / R6RS `(import ...)` (through only / except / prefix / rename / for)
+         and Guile `use-modules` / `#:use-module` by library name: the files with that
+         `define-library`, `library` or `define-module`. `include`, `include-ci`,
+         `include-library-declarations`, `load` and a Racket `require` string, from the
+         file's directory. Quoted data, comments and other names are not scored.
+  embedded_python
+         the python rule.
+  sqlite `.read` / `.load` / `.import` at the left margin, `ATTACH 'file'` and
+         `load_extension('file')` naming a repo file: from the script's directory or
+         one above it (the shell resolves against its working directory, which the
+         corpus does not carry). Comments and string literals do not count.
+
+NOT HERE: COBOL. tree-sitter-cobol has no EXEC SQL / EXEC CICS rule, so its
   error recovery swallows the COPY statements after one (CBSA's ACCTCTRL: one
   ERROR node spans lines 85-127, taking three COPYs with it) -- it found 64 of
   CBSA's ~148 COPY/INCLUDE statements. COBOL's copybook and call edges are scored
@@ -251,8 +313,10 @@ from __future__ import annotations
 
 import argparse
 import ast
+import bisect
 import collections
 import concurrent.futures
+import fnmatch
 import json
 import os
 import posixpath
@@ -311,6 +375,15 @@ LANGS = (
     "nim",
     "hcl",
     "r",
+    "crystal",
+    "css",
+    "makefile",
+    "html",
+    "ada",
+    "fsharp",
+    "scheme",
+    "embedded_python",
+    "sqlite",
 )
 
 # Gate tolerance, in percentage points, before --ci calls a drop a regression.
@@ -641,24 +714,267 @@ def _self_reference(spec: str, rel: str, group: Group) -> set[str] | None:
         if not here:
             return None
         here = posixpath.dirname(here)
-    name, exports = pkg.get("name"), pkg.get("exports")
-    if not isinstance(name, str) or not isinstance(exports, dict) or not (spec == name or spec.startswith(name + "/")):
+    name = pkg.get("name")
+    if not isinstance(name, str) or not (spec == name or spec.startswith(name + "/")):
         return None
-    sub = "." + spec[len(name) :]
-    targets = _exports_leaves(exports.get(sub)) if sub in exports else []
-    for target in targets:
-        base = posixpath.normpath(posixpath.join(here, target))
-        stem, ext = posixpath.splitext(base)
-        found = {c for c in [base, *(stem + e for e in (".ts", ".tsx", ".mts", ".cts"))] if c in group.files}
-        if found:
-            return found
+    return _declared_export(pkg, here, spec[len(name) :], group)
+
+
+def _declared_export(pkg: dict, pkg_dir: str, tail: str, group: Group) -> set[str] | None:
+    """The file `pkg`'s `exports["." + tail]` names, or None."""
+    exports = pkg.get("exports")
+    sub = "." + tail
+    if not isinstance(exports, dict):
+        return None
+    leaves = _exports_leaves(exports[sub]) if sub in exports else []
+    if not leaves:  # a `"./dir/*": "./src/dir/*"` pattern: the `*` stands for the rest of the specifier
+        for key, value in exports.items():
+            if key.endswith("*") and sub.startswith(key[:-1]) and "*" not in key[:-1]:
+                leaves = [t.replace("*", sub[len(key) - 1 :]) for t in _exports_leaves(value)]
+                break
+    return _declared_targets(leaves, pkg_dir, group)
+
+
+def _declared_targets(leaves: list[str], pkg_dir: str, group: Group) -> set[str] | None:
+    """The scanned file of the first package.json target that names one: the file itself, its TypeScript source, or the
+    source a build output is emitted from (`outDir` -> `rootDir`)."""
+    for target in leaves:
+        base = posixpath.normpath(posixpath.join(pkg_dir, target))
+        for path in (base, _built_source(base, pkg_dir, group)):
+            if path is None:
+                continue
+            stem = posixpath.splitext(path)[0]
+            found = {c for c in [path, *(stem + e for e in (".ts", ".tsx", ".mts", ".cts"))] if c in group.files}
+            if found:
+                return found
     return None
+
+
+def _build_dirs(cfg: str, group: Group, depth: int = 0) -> dict[str, str]:
+    """`outDir` / `rootDir` of one tsconfig as group-relative directories, inherited through relative `extends`."""
+    try:
+        data = _json_with_comments(read_source(group.root / cfg).text) if group.root is not None else None  # type: ignore[operator]
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    cfg_dir = posixpath.dirname(cfg)
+    out: dict[str, str] = {}
+    parent = data.get("extends")
+    if depth < 4 and isinstance(parent, str) and parent.startswith("."):
+        name = parent if parent.endswith(".json") else parent + ".json"
+        out = _build_dirs(posixpath.normpath(posixpath.join(cfg_dir, name)), group, depth + 1)
+    options = data.get("compilerOptions")
+    for key in ("outDir", "rootDir"):
+        value = options.get(key) if isinstance(options, dict) else None
+        if isinstance(value, str):
+            out[key] = posixpath.normpath(posixpath.join(cfg_dir, value))
+    return out
+
+
+def _built_source(path: str, pkg_dir: str, group: Group) -> str | None:
+    """The path under `rootDir` that the package's tsconfig.json emits to `path`, or None."""
+    dirs = _build_dirs(posixpath.join(pkg_dir, "tsconfig.json"), group)
+    out, root = dirs.get("outDir"), dirs.get("rootDir")
+    if out is None or root is None or not path.startswith(out + "/"):
+        return None
+    return posixpath.normpath(posixpath.join(root, path[len(out) + 1 :]))
+
+
+def _subpath_import(spec: str, rel: str, group: Group) -> set[str] | None:
+    """#10124: a `#alias` the nearest package.json's `imports` map declares (an exact key beats a pattern, the longest
+    prefix wins). None when no key matches or no target is a scanned file of the package."""
+    if group.root is None or not spec.startswith("#"):
+        return None
+    here = posixpath.dirname(rel)
+    while True:
+        if (group.root / here / "package.json").is_file():
+            try:
+                pkg = json.loads(read_source(group.root / here / "package.json").text)
+            except (OSError, ValueError):
+                return None
+            break
+        if not here:
+            return None
+        here = posixpath.dirname(here)
+    imports = pkg.get("imports") if isinstance(pkg, dict) else None
+    if not isinstance(imports, dict):
+        return None
+    leaves = _exports_leaves(imports[spec]) if spec in imports and "*" not in spec else []
+    if not leaves:
+        best = -1
+        for key, value in imports.items():
+            head, star, tail = key.partition("*")
+            if (
+                star
+                and len(head) > best
+                and len(spec) >= len(head) + len(tail)
+                and spec.startswith(head)
+                and spec.endswith(tail)
+            ):
+                best, capture = len(head), spec[len(head) : len(spec) - len(tail)]
+                leaves = [t.replace("*", capture) for t in _exports_leaves(value)]
+    return _declared_targets([t for t in leaves if t.startswith("./")], here, group)
+
+
+def _workspace_sibling(spec: str, group: Group) -> set[str] | None:
+    """#4254: in a repo whose root package.json declares `workspaces`, a bare `name/sub` naming another
+    package.json's `name` is the file that package's `exports` declares for `./sub`."""
+    if group.root is None:
+        return None
+    try:
+        root_pkg = json.loads((group.root / "package.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(root_pkg, dict) or not root_pkg.get("workspaces"):
+        return None
+    parts = spec.split("/")
+    name = "/".join(parts[: 2 if spec.startswith("@") else 1])
+    for manifest in sorted(group.root.rglob("package.json")):
+        rel_dir = posixpath.dirname(manifest.relative_to(group.root).as_posix())
+        if "node_modules" in rel_dir.split("/"):
+            continue
+        try:
+            pkg = json.loads(manifest.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(pkg, dict) and pkg.get("name") == name:
+            return _declared_export(pkg, rel_dir, spec[len(name) :], group)
+    return None
+
+
+def _json_with_comments(text: str) -> Any:
+    """tsconfig.json / jsconfig.json allow comments and trailing commas; strip both (outside strings) and parse."""
+    text = re.sub(r'("(?:\\.|[^"\\])*")|//[^\n]*|/\*.*?\*/', lambda m: m.group(1) or "", text, flags=re.S)
+    return json.loads(re.sub(r",(\s*[}\]])", r"\1", text))
+
+
+def _ts_path_map(cfg: str, group: Group, depth: int = 0) -> dict[str, list[str]]:
+    """The effective `compilerOptions.paths` of one tsconfig, as {pattern: [group-relative target patterns]}: relative to its
+    `baseUrl` when set, else to the config's own directory (TypeScript >= 4.1). A config that declares `paths` replaces its
+    `extends` parent's; one that does not inherits them."""
+    key = ("tsconfig-paths", cfg)
+    if key in group._cache:
+        return group._cache[key]
+    out: dict[str, list[str]] = {}
+    try:
+        data = _json_with_comments(read_source(group.root / cfg).text) if group.root is not None else None  # type: ignore[operator]
+    except (OSError, ValueError):
+        data = None
+    if isinstance(data, dict):
+        cfg_dir = posixpath.dirname(cfg)
+        parent = data.get("extends")
+        if depth < 4 and isinstance(parent, str) and parent.startswith(".") and group.root is not None:
+            target = posixpath.normpath(
+                posixpath.join(cfg_dir, parent if parent.endswith(".json") else parent + ".json")
+            )
+            if (group.root / target).is_file():
+                out = dict(_ts_path_map(target, group, depth + 1))
+        options = data.get("compilerOptions")
+        paths = options.get("paths") if isinstance(options, dict) else None
+        if isinstance(paths, dict):
+            base_url = options.get("baseUrl")
+            base = posixpath.normpath(posixpath.join(cfg_dir, base_url)) if isinstance(base_url, str) else cfg_dir
+            out = {
+                pattern: [posixpath.normpath(posixpath.join(base, t)) for t in targets if isinstance(t, str)]
+                for pattern, targets in paths.items()
+                if isinstance(targets, list)
+            }
+    group._cache[key] = out
+    return out
+
+
+def _tsconfig_alias(spec: str, rel: str, group: Group) -> set[str] | None:
+    """A bare specifier that the nearest tsconfig.json / jsconfig.json `paths` maps (an `@/*` alias to the project root): the
+    files its targets name, by the compiler's rule (an exact key beats a wildcard, the longest prefix wins). None when no config
+    maps it, or when the mapping names nothing in the repo (a generated or external target is not scored)."""
+    if group.root is None:
+        return None
+    directory = posixpath.dirname(rel)
+    while True:
+        cfg = next(
+            (
+                posixpath.join(directory, n)
+                for n in ("tsconfig.json", "jsconfig.json")
+                if (group.root / directory / n).is_file()
+            ),
+            None,
+        )
+        if cfg is not None or not directory:
+            break
+        directory = posixpath.dirname(directory)
+    if cfg is None:
+        return None
+    mapped = _ts_path_map(cfg, group)
+    if not mapped:
+        return None
+    capture = None
+    targets: list[str] = []
+    if spec in mapped:
+        targets = mapped[spec]
+    else:
+        best = -1
+        for pattern, tgts in mapped.items():
+            if pattern.count("*") != 1:
+                continue
+            head, tail = pattern.split("*")
+            if (
+                spec.startswith(head)
+                and spec.endswith(tail)
+                and len(spec) >= len(head) + len(tail)
+                and len(head) > best
+            ):
+                best, capture, targets = len(head), spec[len(head) : len(spec) - len(tail)], tgts
+    found: set[str] = set()
+    for target in targets:
+        base = target.replace("*", capture) if capture is not None else target
+        cands = [base] + [base + e for e in _JS_EXTS] + [posixpath.join(base, "index" + e) for e in _JS_EXTS]
+        found |= {c for c in cands if c in group.files}
+    return found or None
+
+
+def _manifest_entry(directory: str, group: Group) -> str | None:
+    """The scanned file `<directory>/package.json` names with `module` or `main`, else None."""
+    if group.root is None:
+        return None
+    try:
+        pkg = json.loads((group.root / directory / "package.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(pkg, dict):
+        return None
+    for key in ("module", "main"):
+        target = pkg.get(key)
+        if isinstance(target, str):
+            hit = posixpath.normpath(posixpath.join(directory, target))
+            if hit in group.files:
+                return hit
+    return None
+
+
+_TS_REFERENCE_PATH = re.compile(r"""///\s*<reference\s+path\s*=\s*(?:"([^"\n]+)"|'([^'\n]+)')""")
 
 
 def js_imports(lang: str) -> Callable[[bytes, str, Group], list[set[str]]]:
     def resolve(spec: str, rel: str, group: Group) -> set[str] | None:
+        relative = spec in (".", "..") or spec.startswith(("./", "../"))
+        if relative and (spec.endswith("/") or spec.split("/")[-1] in (".", "..")):
+            # a directory (#10124): its package.json entry, else its index; never the file beside it
+            base = posixpath.normpath(posixpath.join(posixpath.dirname(rel), spec))
+            base = "" if base == "." else base
+            entry = _manifest_entry(base, group)
+            if entry:
+                return {entry} - {rel}
+            return {
+                posixpath.join(base, "index" + e) for e in _JS_EXTS if posixpath.join(base, "index" + e) in group.files
+            } - {rel}
         if not spec.startswith(("./", "../")):
-            return _self_reference(spec, rel, group)  # else a package or alias: not scored
+            return (
+                _tsconfig_alias(spec, rel, group)
+                or _subpath_import(spec, rel, group)
+                or _self_reference(spec, rel, group)
+                or _workspace_sibling(spec, group)
+            )  # else not scored
         base = posixpath.normpath(posixpath.join(posixpath.dirname(rel), spec))
         cands = [base] + [base + e for e in _JS_EXTS] + [posixpath.join(base, "index" + e) for e in _JS_EXTS]
         stem, ext = posixpath.splitext(base)
@@ -668,7 +984,19 @@ def js_imports(lang: str) -> Callable[[bytes, str, Group], list[set[str]]]:
 
     def imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
         out = []
-        for n in _walk(_ts_tree(lang, src)):
+        tree = _ts_tree(lang, src)
+        if lang == "typescript":
+            # `/// <reference path="x" />` (#10124): a file the compiler loads, read only before the first statement
+            for n in tree.children:
+                if n.type != "comment":
+                    break
+                m = _TS_REFERENCE_PATH.match(_text(n, src))
+                if m:
+                    path = m.group(1) or m.group(2)
+                    targets = resolve(path if path.startswith(("./", "../")) else "./" + path, rel, group)
+                    if targets is not None:
+                        out.append(targets)
+        for n in _walk(tree):
             spec = None
             if n.type in ("import_statement", "export_statement"):
                 s = next((c for c in n.children if c.type == "string"), None)
@@ -688,6 +1016,13 @@ def js_imports(lang: str) -> Callable[[bytes, str, Group], list[set[str]]]:
     return imports
 
 
+def _lua_shadowed(init: str, group: Group) -> bool:
+    """Whether `X/init.lua` sits beside an `X.lua` the scan left out: Lua loads `?.lua` first, so
+    `require "X"` names that file and never the directory's init.lua."""
+    plain = init[: -len("/init.lua")] + ".lua"
+    return group.root is not None and plain not in group.files and (group.root / plain).is_file()
+
+
 def lua_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
     for n in _walk(_ts_tree("lua", src)):
@@ -703,7 +1038,8 @@ def lua_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             continue
         if fn == "require":
             m = spec.replace(".", "/")
-            out.append(group.suffix(m + ".lua") | group.suffix(m + "/init.lua"))
+            inits = {f for f in group.suffix(m + "/init.lua") if not _lua_shadowed(f, group)}
+            out.append(group.suffix(m + ".lua") | inits)
         else:
             out.append(group.suffix(spec))
     return out
@@ -781,13 +1117,9 @@ def php_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
 def zig_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
     for n in _walk(_ts_tree("zig", src)):
-        if n.type == "BUILTINIDENTIFIER" and _text(n, src) == "@import" and n.parent is not None:
-            args = next((c for c in n.parent.children if c.type == "FnCallArguments"), None)
-            s = (
-                next((c for c in _walk(args) if c.type in ("STRINGLITERALSINGLE", "STRINGLITERAL")), None)
-                if args
-                else None
-            )
+        if n.type == "builtin_identifier" and _text(n, src) == "@import" and n.parent is not None:
+            args = next((c for c in n.parent.children if c.type == "arguments"), None)
+            s = next((c for c in _walk(args) if c.type == "string"), None) if args else None
             spec = _string_value(s, src) if s is not None else None
             if spec and spec.endswith((".zig", ".zon")):
                 out.append(group.exact(posixpath.join(posixpath.dirname(rel), spec)))
@@ -799,24 +1131,170 @@ def zig_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     return out
 
 
+_RUBY_OWN_DIR = frozenset({"__dir__", "File.dirname(__FILE__)"})
+
+
+def _ruby_literal(node: Any, src: bytes) -> str | None:
+    """A string node's text when it has no interpolation, else None."""
+    if node is None or node.type != "string" or any(c.type == "interpolation" for c in node.children):
+        return None
+    return _string_value(node, src)
+
+
+def _ruby_own_dir_path(node: Any, src: bytes) -> str | None:
+    """The path, relative to the file's own directory, an expression builds from it and literals."""
+
+    def own_dir(part: Any) -> bool:
+        return part is not None and "".join(_text(part, src).split()) in _RUBY_OWN_DIR
+
+    if node.type == "string":  # "#{__dir__}/x"
+        parts = [c for c in node.children if c.type not in ('"', "'")]
+        if len(parts) != 2 or parts[0].type != "interpolation" or parts[1].type != "string_content":
+            return None
+        inner, tail = parts[0].named_children, _text(parts[1], src)
+        return tail[1:] if len(inner) == 1 and own_dir(inner[0]) and tail.startswith("/") else None
+    if node.type == "binary":  # __dir__ + "/x"
+        operator = node.child_by_field_name("operator")
+        tail = _ruby_literal(node.child_by_field_name("right"), src)
+        if operator is None or _text(operator, src) != "+" or not own_dir(node.child_by_field_name("left")):
+            return None
+        return tail[1:] if tail and tail.startswith("/") else None
+    if node.type != "call":
+        return None
+    receiver, method = node.child_by_field_name("receiver"), node.child_by_field_name("method")
+    arguments = node.child_by_field_name("arguments")
+    if receiver is None or method is None or arguments is None or _text(receiver, src) not in ("File", "::File"):
+        return None
+    given = arguments.named_children
+    if _text(method, src) == "join":  # #10123: any number of literals after the own directory
+        if len(given) >= 2 and own_dir(given[0]):
+            rest = given[1:]
+        elif len(given) >= 3 and _text(given[0], src) == "__FILE__" and _ruby_literal(given[1], src) in ("..", "../"):
+            rest = given[2:]
+        else:
+            return None
+        parts = [_ruby_literal(p, src) for p in rest]
+        if not all(parts):
+            return None
+        joined = posixpath.normpath("/".join(p.strip("/") for p in parts if p and p.strip("/")) or ".")
+        return None if joined in (".", "..") or joined.endswith("/..") else joined
+    if _text(method, src) == "expand_path" and given and given[0].type == "call":  # expand_path(File.join(..))
+        inner = given[0].child_by_field_name("method")
+        return _ruby_own_dir_path(given[0], src) if inner is not None and _text(inner, src) == "join" else None
+    if len(given) != 2:
+        return None
+    if _text(method, src) == "expand_path":
+        part = _ruby_literal(given[0], src)
+        if part and own_dir(given[1]):
+            return part
+        if part and part.startswith("../") and _text(given[1], src) == "__FILE__":
+            return part[3:]  # the first `../` steps from the file to its directory
+    return None
+
+
+_RUBY_AUTOLOAD_MODULES = ("ActiveSupport::Autoload", "ActiveSupport::Dependencies::Autoload")
+
+
+def _ruby_scope(node: Any, src: bytes) -> tuple[str, dict[str, str | None]] | None:
+    """(qualified namespace, innermost literal of each `autoload_under` / `autoload_at` block inside it) around
+    `node`; None at top level and where `self` is another object."""
+    names: list[str] = []
+    blocks: dict[str, str | None] = {}
+    rooted = False
+    while node.parent is not None:
+        node = node.parent
+        if node.type in ("module", "class") and not rooted:
+            name = _text(node.child_by_field_name("name"), src)
+            names.insert(0, name.removeprefix("::"))
+            rooted = name.startswith("::")
+        elif node.type == "singleton_class":
+            return None
+        elif node.type == "call" and node.child_by_field_name("block") is not None:
+            method = _text(node.child_by_field_name("method"), src)
+            if method.endswith(("_eval", "_exec")) or method == "new":
+                return None
+            if method in ("autoload_under", "autoload_at") and not names:
+                given = node.child_by_field_name("arguments")
+                value = _ruby_literal(given.named_children[0], src) if given and given.named_children else None
+                blocks.setdefault(method, value)
+    return ("::".join(names), blocks) if names else None
+
+
+def _ruby_underscore(name: str) -> str:
+    """ActiveSupport's `underscore`, without its configured acronyms."""
+    name = name.replace("::", "/").replace("-", "_")
+    return re.sub(r"(?<=[A-Z])(?=[A-Z][a-z])|(?<=[a-z0-9])(?=[A-Z])", "_", name).lower()
+
+
+def _ruby_autoload_path(call: Any, given: Any, src: bytes, extended: set[str]) -> str | None:
+    """The path a one-argument `autoload` requires under `extend ActiveSupport::Autoload`, else None."""
+    receiver = call.child_by_field_name("receiver")
+    scope = _ruby_scope(call, src)
+    if scope is None or scope[0] not in extended or (receiver is not None and _text(receiver, src) != "self"):
+        return None
+    namespace, blocks = scope
+    constant = given.type == "simple_symbol" and _text(given, src)[1:] or _ruby_literal(given, src)
+    if not constant or not constant[0].isupper() or None in blocks.values():
+        return None
+    if "autoload_at" in blocks:
+        return blocks["autoload_at"]
+    parts = [namespace, blocks.get("autoload_under"), constant]
+    return _ruby_underscore("::".join(p for p in parts if p))
+
+
+def _ruby_load_path(group: Group, spec: str) -> set[str]:
+    """The load path: a lib/ (or test/, spec/) directory, or the repo root."""
+    return {f for f in group.suffix(spec) if _RUBY_LOAD_ROOT.fullmatch(f[: -len(spec)].rstrip("/"))}
+
+
 def ruby_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
+    extended: set[str] = set()  # namespaces that did `extend ActiveSupport::Autoload` so far
     for n in _walk(_ts_tree("ruby", src)):
-        if n.type != "call" or not n.children or n.children[0].type != "identifier":
+        if n.type != "call":
             continue
-        fn = _text(n.children[0], src)
-        if fn not in ("require", "require_relative"):
+        method, arguments = n.child_by_field_name("method"), n.child_by_field_name("arguments")
+        if method is None or arguments is None:
             continue
-        args = next((c for c in n.children if c.type == "argument_list"), None)
-        s = next((c for c in args.children if c.type == "string"), None) if args else None
-        spec = _string_value(s, src) if s is not None else None
-        if not spec or "#{" in spec:
+        fn = _text(method, src)
+        receiver = n.child_by_field_name("receiver")
+        if fn == "extend" and receiver is None:
+            scope = _ruby_scope(n, src)
+            modules = {_text(a, src).removeprefix("::") for a in arguments.named_children}
+            if scope and (
+                modules.intersection(_RUBY_AUTOLOAD_MODULES)
+                or ("Autoload" in modules and scope[0].split("::")[0] == "ActiveSupport")
+            ):
+                extended.add(scope[0])
             continue
-        spec = spec if spec.endswith(".rb") else spec + ".rb"
-        if fn == "require_relative":
-            out.append(group.exact(posixpath.join(posixpath.dirname(rel), spec)))
-        else:  # the load path: a lib/ (or test/, spec/) directory, or the repo root
-            out.append({f for f in group.suffix(spec) if _RUBY_LOAD_ROOT.fullmatch(f[: -len(spec)].rstrip("/"))})
+        if fn == "autoload" and len(arguments.named_children) == 1:
+            path = _ruby_autoload_path(n, arguments.named_children[0], src, extended)
+            if path and not path.startswith("/"):
+                out.append(_ruby_load_path(group, path if path.endswith(".rb") else path + ".rb"))
+            continue
+        if fn == "autoload":  # Module#autoload(const, path): any receiver
+            index = 1
+        elif fn in ("require", "require_relative", "load"):
+            if receiver is not None and _text(receiver, src) not in ("Kernel", "::Kernel"):
+                continue
+            index = 0
+        else:
+            continue
+        given = arguments.named_children
+        if len(given) <= index:
+            continue
+        own = _ruby_own_dir_path(given[index], src)
+        spec = own if own is not None else _ruby_literal(given[index], src)
+        if not spec or spec.startswith("/"):
+            continue
+        if not spec.endswith(".rb"):
+            if fn == "load":  # `load` appends no extension
+                continue
+            spec += ".rb"
+        if own is not None or fn == "require_relative":
+            out.append(group.exact(posixpath.normpath(posixpath.join(posixpath.dirname(rel), spec))))
+        else:
+            out.append(_ruby_load_path(group, spec))
     return out
 
 
@@ -1018,14 +1496,14 @@ def _rust_items(rel: str, group: Group, src: bytes | None = None) -> dict[str, A
     stack: list[tuple[Any, list[str]]] = [(_ts_tree("rust", src), [])]
     while stack:
         node, inline = stack.pop()
-        attr_path = None
         for c in node.children:
-            if c.type == "attribute_item":
-                a = next((x for x in c.named_children if x.type == "attribute"), None)
+            # #10791: grammar 1.28 holds an item's attributes in its own `attributes` child.
+            attr_path = None
+            for deco in (x for y in c.children if y.type == "attributes" for x in y.named_children):
+                a = next((x for x in deco.named_children if x.type == "attribute"), None)
                 if a is not None and a.children and _text(a.children[0], src) == "path":
                     lit = next((x for x in a.children if x.type == "string_literal"), None)
                     attr_path = _string_value(lit, src) if lit is not None else None
-                continue
             if c.type == "mod_item":
                 ident = next((x for x in c.children if x.type == "identifier"), None)
                 body = next((x for x in c.children if x.type == "declaration_list"), None)
@@ -1034,7 +1512,7 @@ def _rust_items(rel: str, group: Group, src: bytes | None = None) -> dict[str, A
                 elif ident is not None:
                     out["mods"].append((inline, _text(ident, src), attr_path))
             elif c.type == "use_declaration":
-                arg = [x for x in c.named_children if x.type != "visibility_modifier"]
+                arg = [x for x in c.named_children if x.type not in ("visibility_modifier", "attributes")]
                 for p in _rust_use_paths(arg[0], src) if arg else []:
                     out["uses"].append((inline, p))
             elif c.type == "extern_crate_declaration":
@@ -1043,7 +1521,6 @@ def _rust_items(rel: str, group: Group, src: bytes | None = None) -> dict[str, A
                     out["externs"].append(_text(ident, src))
             elif c.type not in ("line_comment", "block_comment"):
                 stack.append((c, inline))
-            attr_path = None
     return out
 
 
@@ -1126,6 +1603,19 @@ def rust_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     return out
 
 
+def _perl_module(group: Group, module: str) -> set[str]:
+    """The files perl's @INC search can mean by `module` (`A/B.pm`)."""
+    hits = group.suffix(module)
+    # the path below the nearest include root; "" for a file under none, whose layout says nothing
+    below = {
+        h: re.split(r"(?:^|/)(?:lib|perl5)/", h)[-1] if re.search(r"(?:^|/)(?:lib|perl5)/", h) else "" for h in hits
+    }
+    exact = {h for h in hits if below[h] == module}
+    if exact:
+        return exact
+    return hits if "/" in module else {h for h in hits if "/" not in below[h]}
+
+
 def perl_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
     for n in _walk(_ts_tree("perl", src)):
@@ -1133,12 +1623,12 @@ def perl_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             pkg = next((c for c in n.children if c.type == "package"), None)
             name = _text(pkg, src) if pkg is not None else ""
             if name[:1].isupper():  # lower-case names are pragmas (strict, warnings, lib)
-                out.append(group.suffix(name.replace("::", "/") + ".pm"))
+                out.append(_perl_module(group, name.replace("::", "/") + ".pm"))
         elif n.type == "require_expression":
             bare = next((c for c in n.children if c.type == "bareword"), None)
             lit = next((c for c in n.children if c.type == "string_literal"), None)
             if bare is not None:
-                out.append(group.suffix(_text(bare, src).replace("::", "/") + ".pm"))
+                out.append(_perl_module(group, _text(bare, src).replace("::", "/") + ".pm"))
             elif lit is not None and (spec := _string_value(lit, src)):
                 out.append(group.suffix(spec))
     return out
@@ -1405,12 +1895,28 @@ def haskell_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
 
 
 _SHELL_EXPANSIONS = ("simple_expansion", "expansion", "command_substitution")
+_SHELL_SELF_NAMES = ("$0", "${0}", "$BASH_SOURCE", "${BASH_SOURCE}", "${BASH_SOURCE[0]}")
+
+
+def _shell_is_script_dir(node: Any, src: bytes) -> bool:
+    """`$(dirname "$0")` or `${0%/*}` (also of BASH_SOURCE): the script's own directory."""
+    text = _text(node, src)
+    if node.type == "expansion":
+        return text in {n[:-1] + "%/*}" for n in _SHELL_SELF_NAMES if n.endswith("}")}
+    if node.type != "command_substitution":
+        return False
+    words = text.strip("`").removeprefix("$(").removesuffix(")").split()
+    if words[1:2] == ["--"]:
+        del words[1]
+    return len(words) == 2 and words[0] == "dirname" and words[1].strip("\"'") in _SHELL_SELF_NAMES
 
 
 def shell_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     """`source p` / `. p`: a literal path relative to the file's directory, else
     any file ending in it. A path behind a variable (`"$DIR/lib/x.sh"`) keeps its
-    literal tail and matches by suffix -- the variable is configuration."""
+    literal tail and matches by suffix -- the variable is configuration. Text inside
+    an expansion is not part of the path. A path that starts with the script's own
+    directory (`$(dirname "$0")/x.sh`, `${0%/*}/x.sh`) is exactly that file."""
     out = []
     for n in _walk(_ts_tree("bash", src)):
         if n.type != "command":
@@ -1421,9 +1927,22 @@ def shell_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
         arg = next((c for c in n.children if c.type != "command_name"), None)
         if arg is None:
             continue
-        leaves = list(_walk(arg))
-        if any(x.type in _SHELL_EXPANSIONS for x in leaves):
-            literal = "".join(_text(x, src) for x in leaves if x.type in ("string_content", "word") and x is not arg)
+        expansions = [x for x in _walk(arg) if x.type in _SHELL_EXPANSIONS]
+        if expansions:
+            literals = [
+                x
+                for x in _walk(arg)
+                if x.type in ("string_content", "word")
+                and x is not arg
+                and not any(e.start_byte <= x.start_byte < e.end_byte for e in expansions)
+            ]
+            literal = "".join(_text(x, src) for x in literals)
+            first = expansions[0]
+            if _shell_is_script_dir(first, src) and not src[arg.start_byte : first.start_byte].strip(b"\"'"):
+                if all(e.end_byte <= first.end_byte for e in expansions):  # no second variable in the path
+                    if literal.startswith("/"):
+                        out.append(group.exact(posixpath.join(posixpath.dirname(rel), literal.lstrip("/"))))
+                    continue
             tail = literal.strip("/").lstrip("./")
             if "/" in literal and tail:
                 out.append(group.suffix(tail))
@@ -1485,35 +2004,116 @@ _CS_TYPES = frozenset(
 )
 
 
+def _cs_strip_generics(text: str) -> str:
+    if "<" not in text:
+        return text
+    out: list[str] = []
+    depth = 0
+    for ch in text:
+        if ch == "<":
+            depth += 1
+        elif ch == ">" and depth > 0:
+            depth -= 1
+        elif depth == 0:
+            out.append(ch)
+    return "".join(out)
+
+
 def _cs_name(node: Any, src: bytes) -> list[str]:
-    return [p for p in _text(node, src).replace(" ", "").split(".") if p] if node is not None else []
+    if node is None:
+        return []
+    txt = _cs_strip_generics(_text(node, src)).replace(" ", "")
+    if "::" in txt:
+        txt = txt.split("::", 1)[1]
+    return [p.lstrip("@") for p in txt.split(".") if p]
 
 
-def _cs_scan(node: Any, src: bytes, ns: list[str], on_type: Any, on_ns: Any, on_using: Any) -> list[str]:
-    """Walk one compilation unit's declarations. `ns` is the enclosing namespace; a file-scoped
-    `namespace N;` extends it for what follows. Returns the (possibly extended) namespace."""
-    for c in node.children:
+def _cs_scan_children(
+    children: Iterable[Any], src: bytes, nss: list[list[str]], on_type: Any, on_ns: Any, on_using: Any
+) -> list[list[str]]:
+    """Walk one compilation unit or namespace body's declarations across active namespaces `nss`.
+    A file-scoped `namespace N;` replaces the active namespace within its preprocessor branch
+    (`xunit`'s `MessagePartials/*.cs` declare `#if XUNIT_RUNNER_COMMON namespace Xunit.Runner.Common;
+    #else namespace Xunit.v3; #endif`), and a `namespace N { ... }` block that tree-sitter wrapped
+    in an `ERROR` node (when `#if`/`#else` splits a member header before a shared `{` body, as in
+    `Newtonsoft.Json`'s `TestFixtureBase.cs`) still indexes its inner declarations."""
+    for c in children:
         t = c.type
         if t == "namespace_declaration":
-            inner = [*ns, *_cs_name(c.child_by_field_name("name"), src)]
-            on_ns(inner)
+            parts = _cs_name(c.child_by_field_name("name"), src)
+            inners: list[list[str]] = []
+            for cur in nss:
+                inner = [*cur, *parts]
+                on_ns(inner)
+                if inner not in inners:
+                    inners.append(inner)
             body = c.child_by_field_name("body")
             if body is not None:
-                _cs_scan(body, src, inner, on_type, on_ns, on_using)
+                _cs_scan_children(body.children, src, inners, on_type, on_ns, on_using)
+        elif t == "ERROR":
+            kids = c.children
+            if (
+                len(kids) >= 3
+                and kids[0].type == "namespace"
+                and kids[1].type in ("qualified_name", "identifier")
+                and kids[2].type == "{"
+            ):
+                parts = _cs_name(kids[1], src)
+                inners = []
+                for cur in nss:
+                    inner = [*cur, *parts]
+                    on_ns(inner)
+                    if inner not in inners:
+                        inners.append(inner)
+                _cs_scan_children(kids[3:], src, inners, on_type, on_ns, on_using)
         elif t == "file_scoped_namespace_declaration":
-            ns = [*ns, *_cs_name(c.child_by_field_name("name"), src)]
-            on_ns(ns)
+            parts = _cs_name(c.child_by_field_name("name"), src)
+            on_ns(parts)
+            nss = [parts]
         elif t in _CS_TYPES:
             name = c.child_by_field_name("name")
             if name is not None:
-                on_type(ns, _text(name, src))
+                nm = _text(name, src).lstrip("@")
+                for cur in nss:
+                    on_type(cur, nm)
         elif t == "using_directive":
-            on_using(c, ns)
+            for cur in nss:
+                on_using(c, cur)
+        elif t == "preproc_if":
+            entry = [list(x) for x in nss]
+            branches: list[list[list[str]]] = []
+            has_else = False
+            if_kids = [gc for gc in c.children if gc.type not in ("preproc_elif", "preproc_else")]
+            cur_branch = _cs_scan_children(if_kids, src, [list(x) for x in entry], on_type, on_ns, on_using)
+            for gc in c.children:
+                if gc.type in ("preproc_elif", "preproc_else"):
+                    branches.append(cur_branch)
+                    if gc.type == "preproc_else":
+                        has_else = True
+                    cur_branch = _cs_scan_children(gc.children, src, [list(x) for x in entry], on_type, on_ns, on_using)
+            branches.append(cur_branch)
+            merged: list[list[str]] = []
+            for b in branches:
+                for x in b:
+                    if x not in merged:
+                        merged.append(x)
+            if not has_else:
+                non_empty = [x for x in merged if x]
+                if non_empty and entry == [[]]:
+                    merged = non_empty
+                else:
+                    for x in entry:
+                        if x not in merged:
+                            merged.append(x)
+            nss = merged or [[]]
         elif t.startswith("preproc_"):
-            # `#if` / `#region` wrap whole files' declarations (Newtonsoft's LinqBridge.cs): every
-            # branch is read, as the parser cannot tell which symbols the build defines.
-            ns = _cs_scan(c, src, ns, on_type, on_ns, on_using)
-    return ns
+            nss = _cs_scan_children(c.children, src, nss, on_type, on_ns, on_using)
+    return nss
+
+
+def _cs_scan(node: Any, src: bytes, ns: list[str], on_type: Any, on_ns: Any, on_using: Any) -> list[str]:
+    res = _cs_scan_children(node.children, src, [ns], on_type, on_ns, on_using)
+    return res[0] if res else ns
 
 
 def _cs_index(group: Group) -> dict[str, Any]:
@@ -1541,15 +2141,17 @@ def _cs_index(group: Group) -> dict[str, Any]:
     return group._cache["cs"]
 
 
-def _cs_resolve(index: dict[str, Any], parts: list[str], enclosing: list[str], static: bool) -> set[str]:
+def _cs_resolve(
+    index: dict[str, Any], parts: list[str], enclosing: list[str], static: bool, global_qual: bool = False
+) -> set[str]:
     """`parts` as a namespace (unless `static`; import contract C7, so no file), else as `ns.Type`
-    (a nested type falls back to its owner), tried absolutely then under each enclosing namespace,
-    innermost first."""
-    for cut in range(len(enclosing), -1, -1):
+    (a nested type falls back to its owner), tried under each enclosing namespace, innermost first."""
+    cuts = [0] if global_qual else list(range(len(enclosing), -1, -1))
+    for cut in cuts:
         full = [*enclosing[:cut], *parts]
         if not static and index["ns"].get(".".join(full)):
             return set()  # import contract C7: a whole-namespace import is no edge (C# has no namespace file)
-        for drop in (0, 1):
+        for drop in (0, 1, 2):
             head = full[: len(full) - drop]
             if len(head) >= 2 or (len(head) == 1 and head[0]):
                 hit = index["type"].get((".".join(head[:-1]), head[-1]))
@@ -1567,10 +2169,15 @@ def csharp_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
         static = any(x.type == "static" for x in c.children)
         # `using X = A.B;` names its target after the `=`; the alias is the `name` field.
         alias = c.child_by_field_name("name")
-        target = next((x for x in c.children if x.type in ("qualified_name", "identifier") and x != alias), None)
+        target = next(
+            (x for x in c.children if x.type in ("qualified_name", "identifier", "generic_name") and x != alias),
+            None,
+        )
         if target is None:
             continue
-        out.append(_cs_resolve(index, _cs_name(target, src), ns, static))
+        raw_target = _text(target, src).replace(" ", "")
+        global_qual = raw_target.startswith("global::")
+        out.append(_cs_resolve(index, _cs_name(target, src), ns, static, global_qual=global_qual))
     return out
 
 
@@ -1745,6 +2352,15 @@ def powershell_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     return out
 
 
+# a `package provide` at line start, or the one a plugin manager evals into its child interpreter
+_TCL_PROVIDE = re.compile(r"(?:^|\beval[ \t]+\{)[ \t]*package[ \t]+provide[ \t]+([^\s\"'{}\[\]]+)", re.M)
+# `package require` in command position: line start, after `;`, or opening a `catch {` body
+_TCL_REQUIRE = re.compile(
+    r"(?:^|;|\bcatch[ \t]+\{)[ \t]*package[ \t]+require[ \t]+(?:-exact[ \t]+)?([\w:.]+)(?![\w:.$\[-])", re.M
+)
+_TCL_COMMENT = re.compile(r"(?:^|;)[ \t]*#[^\n]*", re.M)
+
+
 def _tcl_provides(group: Group) -> dict[str, set[str]]:
     """package name -> files that `package provide` it, or are its `name-1.0.tm` module file."""
     if "tcl" not in group._cache:
@@ -1761,7 +2377,7 @@ def _tcl_provides(group: Group) -> dict[str, set[str]]:
                 text = read_source(group.root / f).text
             except OSError:
                 continue
-            for m in re.finditer(r"^[ \t]*package[ \t]+provide[ \t]+([^\s\"'{}\[\]]+)", text, re.M):
+            for m in _TCL_PROVIDE.finditer(text):
                 index[m.group(1)].add(f)
         group._cache["tcl"] = index
     return group._cache["tcl"]
@@ -1794,6 +2410,7 @@ def _tcl_source_tail(arg: Any, src: bytes, keep: list[str]) -> str | None:
 def tcl_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
     provides = _tcl_provides(group)
+    seen: set[tuple[int, str]] = set()  # (line, package) the grammar already read
     for n in _walk(_ts_tree("tcl", src)):
         if n.type != "command":
             continue
@@ -1811,7 +2428,13 @@ def tcl_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
         elif verb == "package" and words and _text(words[0], src) == "require":
             names = [_text(w, src) for w in words[1:] if not _text(w, src).startswith("-")]
             if names and re.fullmatch(r"[\w:.]+", names[0]):
+                seen.add((n.start_point[0], names[0]))
                 out.append(set(provides.get(names[0], ())))
+    # tree-sitter-tcl loses requires: a `;# comment` after one, and error recovery over a whole file
+    text = _TCL_COMMENT.sub("", src.decode("utf-8", "replace"))  # keeps every newline
+    for m in _TCL_REQUIRE.finditer(text):
+        if (text.count("\n", 0, m.start(1)), m.group(1)) not in seen:
+            out.append(set(provides.get(m.group(1), ())))
     return out
 
 
@@ -1860,6 +2483,56 @@ def _gv_index(group: Group) -> dict[str, Any]:
     return group._cache["gv"]
 
 
+# a script load: `new File(..)` given to loadScript / runScript / evaluate, or kept in a `File x =`
+_GV_LOAD = re.compile(
+    r"(?:\b(?:loadScript|runScript|evaluate)\b[ \t]*\(?|\bFile[ \t]+\w+[ \t]*=)[ \t]*new[ \t]+File[ \t]*\(([^()\n]{1,400})\)"
+)
+
+# an untyped file variable, a load only where a loader takes that name further down
+_GV_FILE_VAR = re.compile(
+    r"^[ \t]*(?:@Field[ \t]+)?(?:(?:def|final)[ \t]+)?(\w+)[ \t]*=[ \t]*new[ \t]+File[ \t]*\(([^()\n]{1,400})\)", re.M
+)
+# Gradle `apply from:` and the Jenkins `load` step: the literal each names
+_GV_STEPS = (
+    re.compile(
+        r"^[ \t]*apply\b[ \t]*\(?[ \t]*from[ \t]*:[ \t]*(?:(?:project\.)?file[ \t]*\([ \t]*)?"
+        r"([\"'])(?:\$\{projectDir\}/|\$projectDir/)?([^\"'$:\n]+\.(?:gradle|groovy))\1(?![ \t]*\+)",
+        re.M,
+    ),
+    re.compile(
+        r"^[ \t]*(?:(?:def[ \t]+)?\w+[ \t]*=[ \t]*)?load\b[ \t]*\(?[ \t]*"
+        r"([\"'])([^\"'$:\n]+\.groovy)\1(?![ \t]*\+)",
+        re.M,
+    ),
+)
+
+
+def _gv_load_imports(src_text: str, rel: str, group: Group) -> list[set[str]]:
+    """The scripts loaded by path: comments blanked, strings kept (the path is one)."""
+    code = _GV_COMMENT_STRING.sub(
+        lambda m: re.sub(r"[^\n]", " ", m.group(0)) if m.group(0).startswith("/") else m.group(0), src_text
+    )
+    calls = [m.group(1) for m in _GV_LOAD.finditer(code)]
+    for m in _GV_FILE_VAR.finditer(code):
+        taken = rf"\b(?:loadScript|runScript|evaluate)\b[ \t]*\(?[ \t]*{re.escape(m.group(1))}\b"
+        if re.search(taken, code[m.end() :]):
+            calls.append(m.group(2))
+    out = []
+    for call in calls:
+        args = [a.strip() for a in call.split(",")]
+        if args[:-1] not in ([], ["scriptDir"]):
+            continue
+        literal = re.fullmatch(r"([\"'])(?:\$\{scriptDir\}/|\$scriptDir/)?([^\"'$]+\.groovy)\1", args[-1])
+        if literal is None or literal.group(2).startswith("/"):
+            continue
+        out.append(group.exact(posixpath.join(posixpath.dirname(rel), literal.group(2))))
+    for step in _GV_STEPS:
+        for m in step.finditer(code):
+            if not m.group(2).startswith("/"):
+                out.append(group.exact(posixpath.join(posixpath.dirname(rel), m.group(2))))
+    return out
+
+
 def groovy_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     index = _gv_index(group)
     text = _gv_mask(decode_bytes(src))
@@ -1876,7 +2549,7 @@ def groovy_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             out.append(set())
             continue
         out.append(_jvm_resolve(index, parts, wildcard, ""))
-    return out
+    return out + _gv_load_imports(decode_bytes(src), rel, group)
 
 
 _FT_EXTS = (".f90", ".f95", ".f03", ".f08", ".f18", ".f", ".for", ".f77", ".ftn", ".fpp")
@@ -2260,6 +2933,10 @@ def _nim_mask(text: str) -> str:
             out.append(tok)
             pos = m.end()
             continue
+        elif not depth and tok in ('"."', '".."') and text[m.end() : m.end() + 1] == "/":
+            out.append(tok[1:-1])
+            pos = m.end()
+            continue
         out.append(blank(tok))
         pos = m.end()
     out.append(blank(text[pos:]) if depth else text[pos:])
@@ -2404,10 +3081,10 @@ def _r_mask(text: str) -> str:
     return _R_TOKEN.sub(blank, text)
 
 
-def _r_packages(group: Group) -> dict[str, set[str]]:
-    """Package name -> its `R/*.R` files, for every DESCRIPTION in the repo (read from disk)."""
+def _r_packages(group: Group) -> dict[str, dict[str, set[str]]]:
+    """Package name -> {package dir: its `R/*.R` files}, for every DESCRIPTION in the repo (read from disk)."""
     if "r" not in group._cache:
-        pkgs: dict[str, set[str]] = {}
+        pkgs: dict[str, dict[str, set[str]]] = {}
         for desc in sorted(group.root.rglob("DESCRIPTION")) if group.root is not None else []:
             f = desc.relative_to(group.root).as_posix()
             if "/vendor/" in f"/{f}":
@@ -2417,10 +3094,10 @@ def _r_packages(group: Group) -> dict[str, set[str]]:
             except OSError:
                 continue
             if m:
-                rdir = posixpath.join(posixpath.dirname(f), "R")
-                pkgs.setdefault(m.group(1), set()).update(
-                    x for x in group.by_dir.get(rdir, ()) if x.lower().endswith(".r")
-                )
+                pdir = posixpath.dirname(f)
+                pkgs.setdefault(m.group(1), {})[pdir] = {
+                    x for x in group.by_dir.get(posixpath.join(pdir, "R"), ()) if x.lower().endswith(".r")
+                }
         group._cache["r"] = pkgs
     return group._cache["r"]
 
@@ -2429,7 +3106,12 @@ def r_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     text = _r_mask(decode_bytes(src))
     base = posixpath.dirname(rel)
     out = []
+    # a call spelled inside a string (`"library(x)"`) is text; the one-line strings stay for their arguments
+    strings = [t.span() for t in _R_TOKEN.finditer(text) if t.group(0)[0] != "#"]
     for m in _R_CALL.finditer(text):
+        i = bisect.bisect_right(strings, (m.start(), len(text))) - 1
+        if i >= 0 and m.start() < strings[i][1]:
+            continue
         fn, dq, sq, bare, rest = m.groups()
         lit = dq if dq is not None else sq
         found: set[str] = set()
@@ -2442,7 +3124,621 @@ def r_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
         else:
             if bare is not None and re.search(r"\bcharacter\.only[ \t]*=[ \t]*(?:TRUE|T)\b", rest):
                 continue
-            found = _r_packages(group).get(lit if lit is not None else bare or "", set())
+            dirs = _r_packages(group).get(lit if lit is not None else bare or "", {})
+            # several packages may declare one name (test fixtures): the one holding the importer wins,
+            # and with none holding it the statement picks none, so there is no target
+            own = [d for d in dirs if not d or rel.startswith(d + "/")]
+            if own:
+                found = dirs[max(own, key=len)]
+            else:
+                found = next(iter(dirs.values())) if len(dirs) == 1 else set()
+        out.append(found - {rel})
+    return out
+
+
+_CRYSTAL_TOKEN = re.compile(
+    r"""#[^\n]*|<<-'?(\w+)'?[^\n]*\n.*?^[ \t]*\1\b|"(?:[^"\\]|\\.)*"|'(?:\\[^'\n]+|[^'\\\n])'""", re.S | re.M
+)
+_CRYSTAL_REQUIRE = re.compile(r'^[ \t]*require[ \t]+"([^"\n]+)"', re.M)
+_SHARD_NAME = re.compile(r"^name:[ \t]*['\"]?([\w-]+)", re.M)
+
+
+def _blank_unless_string(token: re.Pattern[str], text: str) -> str:
+    """Comments, heredocs and multi-line strings matched by `token` blanked (newlines kept); one-line strings stay."""
+
+    def blank(m: re.Match[str]) -> str:
+        t = m.group(0)
+        return t if t[0] in "\"'" and "\n" not in t else re.sub(r"[^\n]", " ", t)
+
+    return token.sub(blank, text)
+
+
+def _shards(group: Group) -> dict[str, str]:
+    """Shard name -> its `src/` directory, for every shard.yml of the repo (not installed ones in lib/)."""
+    if "crystal" not in group._cache:
+        shards: dict[str, str] = {}
+        for yml in sorted(group.root.rglob("shard.yml")) if group.root is not None else []:
+            f = yml.relative_to(group.root).as_posix()
+            if "/lib/" in f"/{f}":
+                continue
+            try:
+                m = _SHARD_NAME.search(read_source(yml).text)
+            except OSError:
+                continue
+            if m:
+                shards[m.group(1)] = posixpath.join(posixpath.dirname(f), "src")
+        group._cache["crystal"] = shards
+    return group._cache["crystal"]
+
+
+def _crystal_files(group: Group, path: str) -> set[str]:
+    path = posixpath.normpath(path)
+    head, _, last = path.rpartition("/")
+    if last in ("*", "**"):
+        if last == "*":
+            return {f for f in group.by_dir.get(head, ()) if f.endswith(".cr")}
+        return {f for f in group.files if f.endswith(".cr") and (not head or f.startswith(head + "/"))}
+    return (
+        group.exact(path + ".cr")
+        or group.exact(f"{path}/{last}.cr")
+        or group.exact(path if path.endswith(".cr") else "")
+    )
+
+
+_CRYSTAL_HEADER = re.compile(
+    r"([ \t]*)(?:(?:private|abstract)[ \t]+)*(module|class|struct)[ \t]+((?:::)?[A-Z]\w*(?:::[A-Z]\w*)*)"
+)
+_CRYSTAL_MIXIN = re.compile(
+    r"[ \t]*(?:include|extend)(?:[ \t]+|[ \t]*\([ \t]*)((?:::)?[A-Z]\w*(?:::[A-Z]\w*)*)(?![.\[:\w])"
+)
+_CRYSTAL_HEREDOC = re.compile(r"<<-'?([A-Za-z_]\w*)")
+
+
+def _crystal_lines(src: bytes) -> Iterable[tuple[str, tuple[str, ...], str | None]]:
+    """(line, the namespace written around it, the qualified module it opens), heredoc bodies and comments skipped.
+    Nesting is read from the formatter's indentation (`end` sits under its header): tree-sitter's Crystal grammar
+    fails on too many real files to give it."""
+    stack: list[tuple[int, tuple[str, ...]]] = []
+    heredocs: list[str] = []
+    for line in src.decode("utf-8", "replace").splitlines():
+        if heredocs:
+            if line.strip().startswith(heredocs[0]):
+                heredocs.pop(0)
+            continue
+        text = line.strip()
+        if text.startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip())
+        scope = stack[-1][1] if stack else ()
+        opened = None
+        header = _CRYSTAL_HEADER.match(line)
+        if header:
+            name = header.group(3)
+            inner = (() if name.startswith("::") else scope) + tuple(name.removeprefix("::").split("::"))
+            if header.group(2) == "module":
+                opened = "::".join(inner)
+            if not re.search(r";[ \t]*end\b", line):
+                stack.append((indent, inner))
+        elif stack and indent == stack[-1][0] and re.match(r"end\b", text):
+            stack.pop()
+        heredocs.extend(_CRYSTAL_HEREDOC.findall(line))
+        yield line, scope, opened
+
+
+def _crystal_spec(path: str) -> bool:
+    return "/spec/" in "/" + path
+
+
+def _crystal_modules(group: Group) -> dict[str, set[str]]:
+    """Qualified module name -> the files that declare or reopen it."""
+    if "crystal_modules" not in group._cache:
+        modules: dict[str, set[str]] = collections.defaultdict(set)
+        for f in sorted(group.files):
+            if not f.endswith(".cr") or group.root is None:
+                continue
+            try:
+                src = (group.root / f).read_bytes()
+            except OSError:
+                continue
+            for _, _, opened in _crystal_lines(src):
+                if opened:
+                    modules[opened].add(f)
+        group._cache["crystal_modules"] = modules
+    return group._cache["crystal_modules"]
+
+
+def _crystal_mixins(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    """One set per `include` / `extend` of a named module (`extend self` names none)."""
+    out = []
+    for line, scope, _ in _crystal_lines(src):
+        mixin = _CRYSTAL_MIXIN.match(line)
+        if mixin is None:
+            continue
+        name = mixin.group(1)
+        if name.startswith("::"):
+            scope, name = (), name[2:]
+        found: set[str] = set()
+        for depth in range(len(scope), -1, -1):
+            declared = _crystal_modules(group).get("::".join((*scope[:depth], name)), set())
+            found = {f for f in declared if _crystal_spec(rel) or not _crystal_spec(f)}
+            if found:
+                break
+        out.append(found - {rel})
+    return out
+
+
+def crystal_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    base = posixpath.dirname(rel)
+    out = []
+    for m in _CRYSTAL_REQUIRE.finditer(_blank_unless_string(_CRYSTAL_TOKEN, decode_bytes(src))):
+        spec = m.group(1)
+        found: set[str] = set()
+        if spec.startswith(("./", "../")):
+            found = _crystal_files(group, posixpath.join(base, spec))
+        else:
+            name, _, rest = spec.partition("/")
+            root = _shards(group).get(name)
+            if root is not None:
+                found = _crystal_files(group, posixpath.join(root, rest or name))
+                if rest and not found:
+                    found = _crystal_files(group, posixpath.join(root, spec))
+        out.append(found - {rel})
+    return out + _crystal_mixins(src, rel, group)
+
+
+_CSS_COMMENT = re.compile(r"\"(?:[^\"\\\n]|\\.)*\"|'(?:[^'\\\n]|\\.)*'|url\([^)\n]*\)|/\*.*?\*/|//[^\n]*", re.S)
+_CSS_IMPORT = re.compile(r"@(import|use|forward)\b[ \t]*(\([^)\n]*\))?([^;{}\n]*(?:,[ \t]*\n[^;{}\n]*)*)")
+_CSS_TARGET = re.compile(r"url\(\s*['\"]?([^'\"()\n]+?)['\"]?\s*\)|\"([^\"\n]*)\"|'([^'\n]*)'")
+
+
+def _css_mask(text: str, line_comments: bool) -> str:
+    def blank(m: re.Match[str]) -> str:
+        t = m.group(0)
+        comment = t.startswith("/*") or (line_comments and t.startswith("//"))
+        return re.sub(r"[^\n]", " ", t) if comment else t
+
+    return _CSS_COMMENT.sub(blank, text)
+
+
+def _css_resolve(spec: str, rel: str, group: Group) -> set[str]:
+    if not spec or spec.startswith(("//", "~", "/")) or re.match(r"[a-z][\w+.-]*:", spec) or "#{" in spec:
+        return set()
+    path = posixpath.join(posixpath.dirname(rel), spec)
+    head, name = posixpath.split(path)
+    suffix = posixpath.splitext(rel)[1]
+    tries = [path]
+    if suffix in (".scss", ".sass"):
+        stems = [path] if name.endswith((".scss", ".sass", ".css")) else []
+        if not stems:
+            for ext in (".scss", ".sass", ".css"):
+                tries += [path + ext, posixpath.join(head, "_" + name + ext)]
+            tries += [f"{path}/{i}{ext}" for i in ("_index", "index") for ext in (".scss", ".sass")]
+        else:
+            tries.append(posixpath.join(head, "_" + name))
+    elif suffix == ".less" and not posixpath.splitext(name)[1]:
+        tries.append(path + ".less")
+    for t in tries:
+        found = group.exact(t)
+        if found:
+            return found
+    return set()
+
+
+def css_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    text = _css_mask(decode_bytes(src), not rel.endswith(".css"))
+    out = []
+    for m in _CSS_IMPORT.finditer(text):
+        targets = [next(g for g in t.groups() if g is not None) for t in _CSS_TARGET.finditer(m.group(3))]
+        if m.group(1) != "import":
+            targets = targets[:1]  # `@use "x" with (...)`: only the first string names a module
+        out += [_css_resolve(t.strip(), rel, group) - {rel} for t in targets]
+    return out
+
+
+_MAKE_INCLUDE = re.compile(r"^ *(?:-include|sinclude|include)[ \t]+([^\n]*)", re.M)
+
+
+def makefile_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    # continuations joined first: make does it before it reads comments or directives
+    text = re.sub(r"\\\r?\n", " ", decode_bytes(src))
+    base = posixpath.dirname(rel)
+    out = []
+    for m in _MAKE_INCLUDE.finditer(text):
+        operands = m.group(1).split("#", 1)[0]
+        # a `$(call ...)` holds spaces: drop the whole expansion, with whatever it is glued to
+        while True:
+            operands, n = re.subn(r"\$[({][^(){}]*[)}]", "\x00", operands)
+            if not n:
+                break
+        for name in operands.split():
+            found: set[str] = set()
+            if name.startswith("\x00/"):
+                # `$(TOP)/dir/x.mk`: only make knows the variable, so the literal tail is matched (the shell rule)
+                tail = posixpath.normpath(name[1:].lstrip("/"))
+                if not re.search(r"[\x00$*?\[]", tail):
+                    found = group.suffix(tail)
+            elif "\x00" not in name and "$" not in name and not name.startswith("/"):
+                if any(c in name for c in "*?["):
+                    head, pat = posixpath.split(posixpath.normpath(posixpath.join(base, name)))
+                    found = {f for f in group.by_dir.get(head, ()) if fnmatch.fnmatchcase(posixpath.basename(f), pat)}
+                else:
+                    found = group.exact(posixpath.join(base, name)) or group.suffix(posixpath.normpath(name))
+            out.append(found - {rel})
+    return out
+
+
+_HTML_RESOURCE_RELS = frozenset(
+    "stylesheet preload modulepreload prefetch icon apple-touch-icon manifest import".split()
+)
+
+
+def html_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    base = posixpath.dirname(rel)
+    out = []
+    for n in _walk(_ts_tree("html", src)):
+        if n.type not in ("start_tag", "self_closing_tag"):
+            continue
+        tag, attrs = "", {}
+        for c in n.children:
+            if c.type == "tag_name":
+                tag = _text(c, src).lower()
+            elif c.type == "attribute":
+                parts = {g.type: g for g in c.children}
+                value = parts.get("quoted_attribute_value") or parts.get("attribute_value")
+                if "attribute_name" in parts and value is not None:
+                    attrs[_text(parts["attribute_name"], src).lower()] = _text(value, src).strip("\"'").strip()
+        if tag == "script":
+            spec = attrs.get("src")
+        elif tag == "link" and _HTML_RESOURCE_RELS & set(attrs.get("rel", "").lower().split()):
+            spec = attrs.get("href")
+        else:
+            continue
+        if spec is None:
+            continue
+        spec = re.split(r"[?#]", spec, maxsplit=1)[0] if not spec.startswith(("{", "<")) else ""
+        found: set[str] = set()
+        if spec and not spec.startswith("//") and not re.match(r"[a-zA-Z][\w+.-]*:", spec) and "{{" not in spec:
+            if spec.startswith("/"):
+                tail = posixpath.normpath(spec).lstrip("/")
+                found = group.exact(tail) or group.suffix(tail)
+            else:
+                found = group.exact(posixpath.join(base, spec))
+        out.append(found - {rel})
+    return out
+
+
+_ADA_TOKEN = re.compile(r"--[^\n]*|\"(?:[^\"\n]|\"\")*\"|'.'")
+_ADA_NAME = r"[A-Za-z]\w*(?:\s*\.\s*[A-Za-z]\w*)*"
+_ADA_WITH = re.compile(
+    rf"(?:\A|;)\s*(?:limited\s+)?(?:private\s+)?with\s+({_ADA_NAME}(?:\s*,\s*{_ADA_NAME})*)\s*(?=;)", re.I
+)
+_ADA_UNIT = re.compile(rf"^(?:private[ \t]+)?(?:package|procedure|function)\s+(body\s+)?({_ADA_NAME})", re.I | re.M)
+
+
+def _ada_mask(text: str) -> str:
+    """Comments, strings and character literals blanked (newlines kept)."""
+    return _ADA_TOKEN.sub(lambda m: " " * len(m.group(0)), text)
+
+
+def _ada_units(group: Group) -> dict[str, set[str]]:
+    """Unit name (lower case) -> the files declaring it: specs, else (a subprogram with no spec) bodies."""
+    if "ada" not in group._cache:
+        specs: dict[str, set[str]] = {}
+        bodies: dict[str, set[str]] = {}
+        for f in sorted(group.files) if group.root is not None else []:
+            if not f.lower().endswith((".ads", ".adb", ".ada")):
+                continue
+            try:
+                text = _ada_mask(read_source(group.root / f).text)
+            except OSError:
+                continue
+            for m in _ADA_UNIT.finditer(text):
+                name = re.sub(r"\s", "", m.group(2)).lower()
+                body = bool(m.group(1)) or f.lower().endswith(".adb")
+                (bodies if body else specs).setdefault(name, set()).add(f)
+        group._cache["ada"] = {**bodies, **specs}
+    return group._cache["ada"]
+
+
+def ada_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    units = _ada_units(group)
+    out = []
+    for m in _ADA_WITH.finditer(_ada_mask(decode_bytes(src))):
+        for name in m.group(1).split(","):
+            out.append(units.get(re.sub(r"\s", "", name).lower(), set()) - {rel})
+    return out
+
+
+# fsharp: comments blanked in the first pass, strings too in the second (`#load` needs its strings).
+_FS_TOKEN = re.compile(
+    r"""(?P<s>"{3}.*?(?:"{3}|\Z)|@"(?:[^"]|"")*"|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\\n])')|//[^\n]*|\(\*(?!\))""",
+    re.S,
+)
+_FS_NAME = r"(?:``[^`\n]+``|[A-Za-z_][\w']*)(?:\.(?:``[^`\n]+``|[A-Za-z_][\w']*))*"
+_FS_ACCESS = r"(?:(?:rec|internal|private|public)[ \t]+)*"
+_FS_ATTR = r"(?:\[<[^\n]*?>\][ \t]*)*"
+_FS_DECL = re.compile(
+    rf"^([ \t]*){_FS_ATTR}(namespace|module|type|and)[ \t]+{_FS_ATTR}{_FS_ACCESS}({_FS_NAME})([ \t]*=)?", re.M
+)
+_FS_OPEN = re.compile(rf"^[ \t]*open[ \t]+(type[ \t]+)?(?:global\.)?({_FS_NAME})", re.M)
+_FS_LOAD = re.compile(r"^[ \t]*#load[ \t]+((?:@?\"[^\"\n]*\"[ \t]*)+)", re.M)
+
+
+def _fs_mask(text: str, strings: bool) -> str:
+    """Comments (nested `(* *)` too) blanked, and string literals when `strings`; newlines kept."""
+    out, pos = [], 0
+    while m := _FS_TOKEN.search(text, pos):
+        start, end = m.span()
+        if m.group() == "(*":
+            depth = 1
+            for d in re.compile(r"\(\*|\*\)").finditer(text, end):
+                depth += 1 if d.group() == "(*" else -1
+                end = d.end()
+                if not depth:
+                    break
+            else:
+                end = len(text)
+        keep = m.group("s") is not None and not strings
+        chunk = text[start:end]
+        out += [text[pos:start], chunk if keep else re.sub(r"[^\n]", " ", chunk)]
+        pos = end
+    return "".join(out) + text[pos:]
+
+
+def _fs_declared(text: str) -> tuple[set[str], set[str], set[str]]:
+    """(modules, types, namespaces) one masked file declares, fully qualified; nesting is by indentation."""
+    modules: set[str] = set()
+    types: set[str] = set()
+    spaces: set[str] = set()
+    top = ""
+    stack: list[tuple[int, str]] = []
+    for m in _FS_DECL.finditer(text):
+        indent, kind, name, equals = len(m.group(1)), m.group(2), m.group(3).replace("`", ""), m.group(4)
+        if kind == "namespace":
+            top, stack = "" if name == "global" else name, []
+            spaces.add(top)
+            continue
+        while stack and stack[-1][0] >= indent:
+            stack.pop()
+        outer = stack[-1][1] if stack else top
+        full = f"{outer}.{name}" if outer else name
+        if kind != "module":
+            types.add(full)
+        elif equals:
+            if text[m.end() :].split("\n", 1)[0].strip():
+                continue  # `module A = B.C` abbreviates a module, it declares none
+            modules.add(full)
+            stack.append((indent, full))
+        else:  # the file's own top-level module
+            modules.add(full)
+            top, stack = full, []
+    return modules, types, spaces
+
+
+def _fs_index(group: Group) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
+    if "fsharp" not in group._cache:
+        modules: dict[str, set[str]] = collections.defaultdict(set)
+        types: dict[str, set[str]] = collections.defaultdict(set)
+        for f in sorted(group.files) if group.root is not None else []:
+            if not f.lower().endswith((".fs", ".fsi", ".fsx")):
+                continue
+            try:
+                found = _fs_declared(_fs_mask(read_source(group.root / f).text, True))
+            except OSError:
+                continue
+            for name in found[0]:
+                modules[name].add(f)
+            for name in found[1]:
+                types[name].add(f)
+        group._cache["fsharp"] = (modules, types)
+    return group._cache["fsharp"]
+
+
+def fsharp_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    modules, types = _fs_index(group)
+    text = decode_bytes(src)
+    code = _fs_mask(text, True)
+    enclosing = set()
+    for name in set().union(*_fs_declared(code)[::2]):  # its modules and namespaces
+        parts = name.split(".")
+        enclosing |= {".".join(parts[:i]) for i in range(1, len(parts) + 1)}
+    out = []
+    opened: list[str] = []
+    for m in _FS_OPEN.finditer(code):
+        name = m.group(2).replace("`", "")
+        index = types if m.group(1) else modules
+        found: set[str] = set()
+        for prefix in ["", *sorted(enclosing), *opened]:
+            found |= index.get(f"{prefix}.{name}" if prefix else name, set())
+        opened.append(name)
+        out.append(found - {rel})
+    loads = _fs_mask(text, False)
+    for m in _FS_LOAD.finditer(loads):
+        if code[m.start() : m.end()].lstrip().startswith("#load"):  # not a line of a multi-line string
+            for spec in re.findall(r'"([^"\n]*)"', m.group(1)):
+                out.append(group.exact(posixpath.join(posixpath.dirname(rel), spec.replace("\\", "/"))) - {rel})
+    return out
+
+
+_SCM_TOKEN = re.compile(
+    r"""(?P<comment>;[^\n]*)|(?P<block>\#\|)|(?P<datum>\#;)|(?P<string>"(?:\\.|[^"\\])*"?)|(?P<char>\#\\(?:\w+|.))
+    |(?P<open>\#?[(\[])|(?P<close>[)\]])|(?P<quote>\#?['`]|,@?)|(?P<atom>[^\s()\[\]";'`,]+)""",
+    re.S | re.X,
+)
+_SCM_BLOCK = re.compile(r"\#\||\|\#")
+
+
+class _ScmString(str):
+    """A string literal, told apart from a symbol."""
+
+
+def _scm_read(text: str) -> list[Any]:
+    """The file's forms as nested lists, without recursion. Comments and `#;` data are dropped;
+    a quoted datum becomes ["quote", datum] and a vector is quoted data too."""
+    stack: list[list[Any]] = [[]]
+    wraps: list[list[str]] = [[]]  # per open list: the quote / `#;` prefixes waiting for their datum
+    pos = 0
+
+    def add(item: Any) -> None:
+        while wraps[-1]:
+            if wraps[-1].pop() == "#;":
+                return
+            item = ["quote", item]
+        stack[-1].append(item)
+
+    while m := _SCM_TOKEN.search(text, pos):
+        kind, token, pos = m.lastgroup, m.group(), m.end()
+        if kind == "block":
+            depth = 1
+            for d in _SCM_BLOCK.finditer(text, pos):
+                depth += 1 if d.group() == "#|" else -1
+                pos = d.end()
+                if not depth:
+                    break
+            else:
+                break
+        elif kind == "datum":
+            wraps[-1].append("#;")
+        elif kind == "quote":
+            wraps[-1].append("'")
+        elif kind == "open":
+            if token.startswith("#"):
+                wraps[-1].append("'")
+            stack.append([])
+            wraps.append([])
+        elif kind == "close":
+            if len(stack) > 1:
+                done = stack.pop()
+                wraps.pop()
+                add(done)
+        elif kind == "string":
+            add(_ScmString(token[1:].removesuffix('"')))
+        elif kind != "comment":
+            add(token)
+    while len(stack) > 1:  # an unclosed form keeps what it holds
+        done = stack.pop()
+        wraps.pop()
+        add(done)
+    return stack[0]
+
+
+def _scm_forms(forms: list[Any]) -> Iterable[list[Any]]:
+    """Every list outside quoted data, in source order."""
+    todo = list(reversed(forms))
+    while todo:
+        form = todo.pop()
+        if isinstance(form, list) and form and form[0] not in ("quote", "quasiquote"):
+            yield form
+            todo.extend(reversed(form))
+
+
+def _scm_name(form: Any) -> str:
+    """`(scheme base)` / `(srfi 1)` / `(rnrs (6))` -> its parts joined; "" when it is no library name."""
+    if not isinstance(form, list):
+        return ""
+    parts = [x for x in form if not isinstance(x, list)]
+    ok = parts and all(type(x) is str and not x.startswith(("#:", ":")) for x in parts)
+    return " ".join(parts) if ok else ""
+
+
+def _scm_declared(forms: list[Any]) -> Iterable[str]:
+    for form in _scm_forms(forms):
+        # `(library (srfi 151))` with nothing after the name is a `cond-expand` requirement, not a declaration
+        if form[0] == "library" and len(form) < 3:
+            continue
+        if form[0] in ("define-library", "library", "define-module") and len(form) > 1:
+            if name := _scm_name(form[1]):
+                yield name
+
+
+def _scm_libraries(group: Group) -> dict[str, set[str]]:
+    if "scheme" not in group._cache:
+        libs: dict[str, set[str]] = collections.defaultdict(set)
+        for f in sorted(group.files) if group.root is not None else []:
+            if not f.lower().endswith((".scm", ".ss", ".rkt", ".sch", ".sld", ".sls", ".sps")):
+                continue
+            try:
+                forms = _scm_read(read_source(group.root / f).text)
+            except OSError:
+                continue
+            for name in _scm_declared(forms):
+                libs[name].add(f)
+        group._cache["scheme"] = libs
+    return group._cache["scheme"]
+
+
+def _scm_set_name(spec: Any) -> str:
+    """The library an R7RS / R6RS import set names, through its wrappers."""
+    while isinstance(spec, list) and len(spec) > 1 and spec[0] in ("only", "except", "prefix", "rename", "for"):
+        spec = spec[1]
+    if isinstance(spec, list) and len(spec) == 2 and spec[0] == "library":
+        spec = spec[1]
+    return _scm_name(spec)
+
+
+def _scm_module_name(spec: Any) -> str:
+    """A Guile module spec: `(a b)`, or `((a b) #:select (x))`."""
+    if isinstance(spec, list) and spec and isinstance(spec[0], list):
+        spec = spec[0]
+    return _scm_name(spec)
+
+
+def scheme_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    libs = _scm_libraries(group)
+    base = posixpath.dirname(rel)
+    names: list[str] = []
+    paths: list[str] = []
+    for form in _scm_forms(_scm_read(decode_bytes(src))):
+        head, args = form[0], form[1:]
+        if head == "import":
+            names += [_scm_set_name(a) for a in args]
+        elif head == "use-modules":
+            names += [_scm_module_name(a) for a in args]
+        elif head == "define-module":
+            names += [_scm_module_name(b) for a, b in zip(args, args[1:], strict=False) if a == "#:use-module"]
+        elif head in ("include", "include-ci", "include-library-declarations", "load"):
+            paths += [a for a in args if isinstance(a, _ScmString)]
+        elif head == "require":
+            todo = list(args)
+            while todo:
+                a = todo.pop(0)
+                if isinstance(a, _ScmString):
+                    paths.append(a)
+                elif isinstance(a, list) and a and a[0] not in ("quote", "planet", "lib"):
+                    todo += a[1:]
+    out = [libs.get(n, set()) - {rel} for n in names if n]
+    out += [group.exact(posixpath.join(base, p)) - {rel} for p in paths]
+    return out
+
+
+# sqlite: comments blanked, strings kept (a file name is one). A dot-command line is the shell's, not SQL,
+# so `--csv` there is an option and not a comment.
+_SQL_TOKEN = re.compile(r"""^\.[^\n]*|'(?:[^']|'')*'|"[^"\n]*"|(?P<comment>--[^\n]*|/\*.*?(?:\*/|\Z))""", re.S | re.M)
+_SQL_DOT = re.compile(r"""^\.(?:read|load|import)((?:[ \t]+--?\w+)*)[ \t]+("[^"\n]*"|'[^'\n]*'|[^\s'"|][^\s]*)""", re.M)
+_SQL_CALL = re.compile(r"""\b(?:ATTACH\s+(?:DATABASE\s+)?|load_extension\s*\(\s*)('[^'\n]*'|"[^"\n]*")""", re.I)
+
+
+def sqlite_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
+    code = _SQL_TOKEN.sub(
+        lambda m: re.sub(r"[^\n]", " ", m.group()) if m.group("comment") else m.group(), decode_bytes(src)
+    )
+    literals = [m.span() for m in _SQL_TOKEN.finditer(code)]
+
+    def inside(at: int) -> bool:
+        return any(a < at < b for a, b in literals)
+
+    specs = [m.group(2) for m in _SQL_DOT.finditer(code) if not inside(m.start())]
+    specs += [m.group(1) for m in _SQL_CALL.finditer(code) if not inside(m.start())]
+    out = []
+    for spec in specs:
+        spec = spec.strip("'\"").replace("\\", "/")
+        found: set[str] = set()
+        directory = posixpath.dirname(rel)
+        while spec and not spec.startswith("/"):
+            found = group.exact(posixpath.join(directory, spec))
+            if found or not directory:
+                break
+            directory = posixpath.dirname(directory)
         out.append(found - {rel})
     return out
 
@@ -2482,6 +3778,15 @@ EXTRACTORS: dict[str, Callable[[bytes, str, Group], list[set[str]]]] = {
     "nim": nim_imports,
     "hcl": hcl_imports,
     "r": r_imports,
+    "crystal": crystal_imports,
+    "css": css_imports,
+    "makefile": makefile_imports,
+    "html": html_imports,
+    "ada": ada_imports,
+    "fsharp": fsharp_imports,
+    "scheme": scheme_imports,
+    "embedded_python": python_imports,
+    "sqlite": sqlite_imports,
 }
 
 
@@ -2562,7 +3867,7 @@ def _token_tail(token: str) -> str:
 
 _SOURCE_SUFFIXES = frozenset(
     "py pyi js mjs cjs jsx ts tsx mts cts h hh hpp hxx c cc cpp cxx m mm rb rs go php lua pl pm "
-    "dart kt kts scala hs sh bash sol zig java json".split()
+    "dart kt kts scala hs sh bash sol zig java json cr css scss less sass mk ads adb ada html fsx scm sld rkt".split()
 )
 
 
@@ -2612,6 +3917,51 @@ def import_cause(kind: str, truth: set[str], union: set[str], tokens: list[str],
     if _TEST_PATH.search(dst):
         return "fp:target-is-test-file"
     return "fp:target-not-imported"
+
+
+def ada_several_files_cause(importer: str, truth: set[str]) -> str:
+    """Split Ada's several-file answers (#3799): one unit name declared in several directories, of which a
+    build compiles one (its .gpr Source_Dirs). The importer's path picks it when exactly one candidate is in
+    the importer's own directory, or the candidates are parallel trees differing in exactly one directory and
+    exactly one of those directory names is on the importer's path (contract C8's shape). Otherwise nothing in
+    the path picks, and the contract draws no edge (#261)."""
+    here = posixpath.dirname(importer)
+    if sum(posixpath.dirname(p) == here for p in truth) == 1:
+        return "fn:several-files-path-picks-one"
+    split = [p.split("/")[:-1] for p in truth]
+    if len({len(parts) for parts in split}) == 1:
+        differ = [i for i in range(len(split[0])) if len({parts[i] for parts in split}) > 1]
+        on_path = set(here.split("/"))
+        if len(differ) == 1 and sum(parts[differ[0]] in on_path for parts in split) == 1:
+            return "fn:several-files-path-picks-one"
+    return "fn:several-files-no-path-pick"
+
+
+def import_shape(token: str | None) -> str:
+    """The syntactic shape a raw import token is spelled in (#3641 step 1), not what it names."""
+    if not token or not token.strip():
+        return "no-token"
+    t = token.strip().strip("'\"<>`")
+    if t.startswith(("./", "../", ".\\", "..\\")) or t in (".", ".."):
+        return "relative-path"
+    if "::" in t or "\\" in t or t.startswith(("pkg:", "package:")):
+        return "scoped-name"
+    if "/" in t:
+        return "path-with-dirs"
+    if t.startswith(".") or "." in t.rstrip("."):
+        return "dotted-module"
+    return "bare-name"
+
+
+def import_family(cause: str, truth: set[str], tokens: list[str]) -> str:
+    """`import_cause` label + the shape of the token that spells the missed/wrong file, e.g.
+    `fn:token-unresolved/relative-path`. A token matches a file when its tail is the file's stem;
+    no match (or no token) is `no-token`."""
+    stems = {_stem(p) for p in truth}
+    for tok in tokens:
+        if _token_tail(tok) in stems:
+            return f"{cause}/{import_shape(tok)}"
+    return f"{cause}/no-token"
 
 
 # ----------------------------------------------------------------------------- scoring
@@ -2691,7 +4041,17 @@ def score_group(
 ) -> dict[str, dict[str, Any]]:
     group = Group(langs, group_dir)
     per: dict[str, dict[str, Any]] = collections.defaultdict(
-        lambda: {"files": 0, "imports": 0, "found": 0, "edges": 0, "correct": 0, "fp": [], "fn": [], "causes": []}
+        lambda: {
+            "files": 0,
+            "imports": 0,
+            "found": 0,
+            "edges": 0,
+            "correct": 0,
+            "fp": [],
+            "fn": [],
+            "causes": [],
+            "shapes": [],
+        }
     )
     out_edges: dict[str, set[str]] = collections.defaultdict(set)
     for s, d in edges:
@@ -2719,14 +4079,20 @@ def score_group(
             else:
                 edge = f"{rel} -> {sorted(t)[0]}" + (f" (+{len(t) - 1})" if len(t) > 1 else "")
                 r["fn"].append(edge)
-                r["causes"].append((import_cause("fn", t, union, tokens, bool(mine)), rel, edge))
+                cause = import_cause("fn", t, union, tokens, bool(mine))
+                if lang == "ada" and cause == "fn:truth-names-several-files":
+                    cause = ada_several_files_cause(rel, t)
+                r["causes"].append((cause, rel, edge))
+                r["shapes"].append(import_family(cause, t, tokens))
         for d in mine:
             r["edges"] += 1
             if d in union:
                 r["correct"] += 1
             else:
                 r["fp"].append(f"{rel} -> {d}")
-                r["causes"].append((import_cause("fp", {d}, union, tokens, True), rel, f"{rel} -> {d}"))
+                cause = import_cause("fp", {d}, union, tokens, True)
+                r["causes"].append((cause, rel, f"{rel} -> {d}"))
+                r["shapes"].append(import_family(cause, {d}, tokens))
     for lang, r in per.items():
         hubs = hub_agreement(edges, truth_edges[lang], [p for p, lg in langs.items() if lg == lang])
         if hubs:
@@ -2793,6 +4159,7 @@ def measure(
                         "fp": [],
                         "fn": [],
                         "causes": [],
+                        "shapes": [],
                         "hubs": [],
                     },
                 )
@@ -2805,6 +4172,7 @@ def measure(
                 t["fp"] += [f"{name}/{x}" for x in r["fp"]]
                 t["fn"] += [f"{name}/{x}" for x in r["fn"]]
                 t["causes"] += [(c, f"{name}/{rel}", f"{name}/{edge}") for c, rel, edge in r["causes"]]
+                t["shapes"] += r["shapes"]
     results = {}
     for lang in langs:
         t = totals.get(lang)
@@ -2833,6 +4201,9 @@ def measure(
                     examples[c].append({"file_path": rel, "name": edge, "line": None, "text": ""})
             results[lang]["top_causes"] = [
                 {"cause": c, "count": k, "examples": examples[c]} for c, k in counts.most_common()
+            ]
+            results[lang]["top_families"] = [
+                {"cause": c, "count": k} for c, k in collections.Counter(t["shapes"]).most_common()
             ]
     return results
 
@@ -2886,7 +4257,7 @@ def regressions(results: dict[str, dict[str, Any]], baseline: dict[str, dict[str
             for metric in ("precision_pct", "recall_pct")
             if base.get(metric) is not None and (cur.get(metric) or 0.0) < base[metric] - TOLERANCE_PP
         )
-    return out
+    return out + gl.family_regressions(results, baseline, COUNTS, TOLERANCE_PP)
 
 
 # The ledger plumbing is shared with call_graph_accuracy.py (graph_ledger.py, #3641):
@@ -2920,11 +4291,13 @@ def main(argv: list[str] | None = None) -> int:
         if a.fetch_only:
             return 0
     buckets = max(a.buckets, gl.LEDGER_EXAMPLES) if a.ledger else a.buckets
-    results = measure(CORPUS, langs, a.jobs, a.samples, buckets)
+    # The family gate and the baseline's `families` need the bucketer even when no report was asked for.
+    results = measure(CORPUS, langs, a.jobs, a.samples, buckets or int(a.ci or a.regenerate))
     table = render(results)
     print(table)
     if buckets:
         print(gl.render_causes(results, COUNTS))
+        print(gl.render_families(results, COUNTS))
         if a.ledger:
             if a.languages:
                 print("import_graph_accuracy: --ledger merges every language; run it without a language list")
@@ -2949,6 +4322,8 @@ def main(argv: list[str] | None = None) -> int:
         k: {m: v for m, v in r.items() if not m.startswith(("sample_", "top_")) and m not in ("correct", "found")}
         for k, r in results.items()
     }
+    for lang, fams in gl.family_baseline(results).items():
+        stripped[lang]["families"] = fams
     if a.regenerate:
         if a.languages:
             print("import_graph_accuracy: --regenerate rewrites every language; run it without a language list")

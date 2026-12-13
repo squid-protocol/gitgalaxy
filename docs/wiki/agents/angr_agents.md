@@ -26,7 +26,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `angr/knowledge_plugins/cfg/spilling_cfg.py` (High Volatility and Verification Risk)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH EXPLOIT GENERATION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Supply Chain anomalies. 
+**Status: SECURE PERIMETER (WITH EXPLOIT GENERATION CAVEATS).** Structural audits have flagged 0 Supply Chain anomalies. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface:** Files such as `angr/analyses/decompiler/callsite_maker.py`, `angr/analyses/ddg.py`, and `angr/analyses/cfg/indirect_jump_resolvers/jumptable.py` possess a 100% Exposure score for Exploit Generation Surface due to the nature of analyzing and generating binary exploits/ROP chains. When modifying these, ensure you do not inadvertently break the safety constraints of the analysis environment itself.

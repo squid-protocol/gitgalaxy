@@ -1,0 +1,1144 @@
+{
+ "provenance": "mvs38j-run",
+ "internal_only": "Q16: MVS 3.8J results are not published",
+ "fixture": "tests/equivalence/jcl/proc/scenarios.json (SYMJOB / OVRJOB / PCJOB / KNDJOB / SSJOB / DUPJOB)",
+ "results": [
+  {
+   "id": "sym-defaults",
+   "job": "SYMJOB",
+   "call": "S1",
+   "expect": {
+    "S1.P1": {
+     "dd": [
+      [
+       "IN",
+       "PROD.IN.DATA"
+      ]
+     ],
+     "parm": "ONE"
+    },
+    "S1.P2": {
+     "dd": [
+      [
+       "CTL",
+       "PROD.CTL"
+      ]
+     ]
+    }
+   },
+   "engine": {
+    "S1.P1": {
+     "dd": [
+      [
+       "IN",
+       "PROD.IN.DATA"
+      ]
+     ],
+     "parm": "ONE"
+    },
+    "S1.P2": {
+     "dd": [
+      [
+       "CTL",
+       "PROD.CTL"
+      ]
+     ]
+    }
+   },
+   "box": {
+    "S1.P1": {
+     "dd": [
+      [
+       "IN",
+       "PROD.IN.DATA"
+      ]
+     ],
+     "parm": "ONE"
+    },
+    "S1.P2": {
+     "dd": [
+      [
+       "CTL",
+       "PROD.CTL"
+      ]
+     ]
+    }
+   },
+   "verdict": "agree",
+   "box_steps": [
+    {
+     "procstep": "P1",
+     "step": "S1",
+     "executed": true,
+     "cond_code": 0
+    },
+    {
+     "procstep": "P2",
+     "step": "S1",
+     "executed": true,
+     "cond_code": 0
+    }
+   ],
+   "jcl_error": false,
+   "unobserved": [
+    "pgm (every PGM= is IEFBR14)",
+    "parm unless a symbolic",
+    "cond (every step ends 0, every COND here runs)"
+   ]
+  },
+  {
+   "id": "sym-exec-overrides-default",
+   "job": "SYMJOB",
+   "call": "S2",
+   "expect": {
+    "S2.P1": {
+     "dd": [
+      [
+       "IN",
+       "TEST.IN.DATA"
+      ]
+     ],
+     "parm": "TWO"
+    },
+    "S2.P2": {
+     "dd": [
+      [
+       "CTL",
+       "TEST.CTL"
+      ]
+     ]
+    }
+   },
+   "engine": {
+    "S2.P1": {
+     "dd": [
+      [
+       "IN",
+       "TEST.IN.DATA"
+      ]
+     ],
+     "parm": "TWO"
+    },
+    "S2.P2": {
+     "dd": [
+      [
+       "CTL",
+       "TEST.CTL"
+      ]
+     ]
+    }
+   },
+   "box": {
+    "S2.P1": {
+     "dd": [
+      [
+       "IN",
+       "TEST.IN.DATA"
+      ]
+     ],
+     "parm": "TWO"
+    },
+    "S2.P2": {
+     "dd": [
+      [
+       "CTL",
+       "TEST.CTL"
+      ]
+     ]
+    }
+   },
+   "verdict": "agree",
+   "box_steps": [
+    {
+     "procstep": "P1",
+     "step": "S2",
+     "executed": true,
+     "cond_code": 0
+    },
+    {
+     "procstep": "P2",
+     "step": "S2",
+     "executed": true,
+     "cond_code": 0
+    }
+   ],
+   "jcl_error": false,
+   "unobserved": [
+    "pgm (every PGM= is IEFBR14)",
+    "parm unless a symbolic",
+    "cond (every step ends 0, every COND here runs)"
+   ]
+  },
+  {
+   "id": "sym-one-of-three",
+   "job": "SYMJOB",
+   "call": "S3",
+   "expect": {
+    "S3.P1": {
+     "dd": [
+      [
+       "IN",
+       "PROD.IN.NEW"
+      ]
+     ],
+     "parm": "ONE"
+    },
+    "S3.P2": {
+     "dd": [
+      [
+       "CTL",
+       "PROD.CTL"
+      ]
+     ]
+    }
+   },
+   "engine": {
+    "S3.P1": {
+     "dd": [
+      [
+       "IN",
+       "PROD.IN.NEW"
+      ]
+     ],
+     "parm": "ONE"
+    },
+    "S3.P2": {
+     "dd": [
+      [
+       "CTL",
+       "PROD.CTL"
+      ]
+     ]
+    }
+   },
+   "box": {
+    "S3.P1": {
+     "dd": [
+      [
+       "IN",
+       "PROD.IN.NEW"
+      ]
+     ],
+     "parm": "ONE"
+    },
+    "S3.P2": {
+     "dd": [
+      [
+       "CTL",
+       "PROD.CTL"
+      ]
+     ]
+    }
+   },
+   "verdict": "agree",
+   "box_steps": [
+    {
+     "procstep": "P1",
+     "step": "S3",
+     "executed": true,
+     "cond_code": 0
+    },
+    {
+     "procstep": "P2",
+     "step": "S3",
+     "executed": true,
+     "cond_code": 0
+    }
+   ],
+   "jcl_error": false,
+   "unobserved": [
+    "pgm (every PGM= is IEFBR14)",
+    "parm unless a symbolic",
+    "cond (every step ends 0, every COND here runs)"
+   ]
+  },
+  {
+   "id": "proc-called-unchanged",
+   "job": "OVRJOB",
+   "call": "O1",
+   "expect": {
+    "O1.A1": {
+     "dd": [
+      [
+       "SYSUT1",
+       "BASE.IN"
+      ],
+      [
+       "SYSUT2",
+       "BASE.OUT"
+      ]
+     ]
+    },
+    "O1.A2": {
+     "dd": [
+      [
+       "SYSUT1",
+       "BASE.IN2"
+      ]
+     ]
+    }
+   },
+   "engine": {
+    "O1.A1": {
+     "dd": [
+      [
+       "SYSUT1",
+       "BASE.IN"
+      ],
+      [
+       "SYSUT2",
+       "BASE.OUT"
+      ]
+     ]
+    },
+    "O1.A2": {
+     "dd": [
+      [
+       "SYSUT1",
+       "BASE.IN2"
+      ]
+     ]
+    }
+   },
+   "box": {
+    "O1.A1": {
+     "dd": [
+      [
+       "SYSUT1",
+       "BASE.IN"
+      ],
+      [
+       "SYSUT2",
+       "BASE.OUT"
+      ]
+     ]
+    },
+    "O1.A2": {
+     "dd": [
+      [
+       "SYSUT1",
+       "BASE.IN2"
+      ]
+     ]
+    }
+   },
+   "verdict": "agree",
+   "box_steps": [
+    {
+     "procstep": "A1",
+     "step": "O1",
+     "executed": true,
+     "cond_code": 0
+    },
+    {
+     "procstep": "A2",
+     "step": "O1",
+     "executed": true,
+     "cond_code": 0
+    }
+   ],
+   "jcl_error": false,
+   "unobserved": [
+    "pgm (every PGM= is IEFBR14)",
+    "parm unless a symbolic",
+    "cond (every step ends 0, every COND here runs)"
+   ]
+  },
+  {
+   "id": "exec-parm-cond-override",
+   "job": "OVRJOB",
+   "call": "O2",
+   "expect": {
+    "O2.A1": {
+     "dd": [
+      [
+       "SYSUT1",
+       "BASE.IN"
+      ],
+      [
+       "SYSUT2",
+       "BASE.OUT"
+      ]
+     ]
+    },
+    "O2.A2": {
+     "dd": [
+      [
+       "SYSUT1",
+       "BASE.IN2"
+      ]
+     ]
+    }
+   },
+   "engine": {
+    "O2.A1": {
+     "dd": [
+      [
+       "SYSUT1",
+       "BASE.IN"
+      ],
+      [
+       "SYSUT2",
+       "BASE.OUT"
+      ]
+     ]
+    },
+    "O2.A2": {
+     "dd": [
+      [
+       "SYSUT1",
+       "BASE.IN2"
+      ]
+     ]
+    }
+   },
+   "box": {
+    "O2.A1": {
+     "dd": [
+      [
+       "SYSUT1",
+       "BASE.IN"
+      ],
+      [
+       "SYSUT2",
+       "BASE.OUT"
+      ]
+     ]
+    },
+    "O2.A2": {
+     "dd": [
+      [
+       "SYSUT1",
+       "BASE.IN2"
+      ]
+     ]
+    }
+   },
+   "verdict": "agree",
+   "box_steps": [
+    {
+     "procstep": "A1",
+     "step": "O2",
+     "executed": true,
+     "cond_code": 0
+    },
+    {
+     "procstep": "A2",
+     "step": "O2",
+     "executed": true,
+     "cond_code": 0
+    }
+   ],
+   "jcl_error": false,
+   "unobserved": [
+    "pgm (every PGM= is IEFBR14)",
+    "parm unless a symbolic",
+    "cond (every step ends 0, every COND here runs)"
+   ]
+  },
+  {
+   "id": "dd-override-and-added-dd",
+   "job": "OVRJOB",
+   "call": "O3",
+   "expect": {
+    "O3.A1": {
+     "dd": [
+      [
+       "SYSUT1",
+       "NEW.IN"
+      ],
+      [
+       "SYSUT2",
+       "BASE.OUT"
+      ]
+     ]
+    },
+    "O3.A2": {
+     "dd": [
+      [
+       "SYSUT1",
+       "BASE.IN2"
+      ],
+      [
+       "EXTRA",
+       "EXTRA.DD"
+      ]
+     ]
+    }
+   },
+   "engine": {
+    "O3.A1": {
+     "dd": [
+      [
+       "SYSUT1",
+       "NEW.IN"
+      ],
+      [
+       "SYSUT2",
+       "BASE.OUT"
+      ]
+     ]
+    },
+    "O3.A2": {
+     "dd": [
+      [
+       "SYSUT1",
+       "BASE.IN2"
+      ],
+      [
+       "EXTRA",
+       "EXTRA.DD"
+      ]
+     ]
+    }
+   },
+   "box": {
+    "O3.A1": {
+     "dd": [
+      [
+       "SYSUT1",
+       "NEW.IN"
+      ],
+      [
+       "SYSUT2",
+       "BASE.OUT"
+      ]
+     ]
+    },
+    "O3.A2": {
+     "dd": [
+      [
+       "SYSUT1",
+       "BASE.IN2"
+      ],
+      [
+       "EXTRA",
+       "EXTRA.DD"
+      ]
+     ]
+    }
+   },
+   "verdict": "agree",
+   "box_steps": [
+    {
+     "procstep": "A1",
+     "step": "O3",
+     "executed": true,
+     "cond_code": 0
+    },
+    {
+     "procstep": "A2",
+     "step": "O3",
+     "executed": true,
+     "cond_code": 0
+    }
+   ],
+   "jcl_error": false,
+   "unobserved": [
+    "pgm (every PGM= is IEFBR14)",
+    "parm unless a symbolic",
+    "cond (every step ends 0, every COND here runs)"
+   ]
+  },
+  {
+   "id": "exec-parm-first-step-only",
+   "job": "PCJOB",
+   "call": "C1",
+   "expect": {
+    "C1.B1": {
+     "dd": []
+    },
+    "C1.B2": {
+     "dd": []
+    },
+    "C1.B3": {
+     "dd": []
+    }
+   },
+   "engine": {
+    "C1.B1": {
+     "dd": []
+    },
+    "C1.B2": {
+     "dd": []
+    },
+    "C1.B3": {
+     "dd": []
+    }
+   },
+   "box": {
+    "C1.B1": {
+     "dd": []
+    },
+    "C1.B2": {
+     "dd": []
+    },
+    "C1.B3": {
+     "dd": []
+    }
+   },
+   "verdict": "agree",
+   "box_steps": [
+    {
+     "procstep": "B1",
+     "step": "C1",
+     "executed": true,
+     "cond_code": 0
+    },
+    {
+     "procstep": "B2",
+     "step": "C1",
+     "executed": true,
+     "cond_code": 0
+    },
+    {
+     "procstep": "B3",
+     "step": "C1",
+     "executed": true,
+     "cond_code": 0
+    }
+   ],
+   "jcl_error": false,
+   "unobserved": [
+    "pgm (every PGM= is IEFBR14)",
+    "parm unless a symbolic",
+    "cond (every step ends 0, every COND here runs)"
+   ]
+  },
+  {
+   "id": "exec-cond-every-step",
+   "job": "PCJOB",
+   "call": "C2",
+   "expect": {
+    "C2.B1": {
+     "dd": []
+    },
+    "C2.B2": {
+     "dd": []
+    },
+    "C2.B3": {
+     "dd": []
+    }
+   },
+   "engine": {
+    "C2.B1": {
+     "dd": []
+    },
+    "C2.B2": {
+     "dd": []
+    },
+    "C2.B3": {
+     "dd": []
+    }
+   },
+   "box": {
+    "C2.B1": {
+     "dd": []
+    },
+    "C2.B2": {
+     "dd": []
+    },
+    "C2.B3": {
+     "dd": []
+    }
+   },
+   "verdict": "agree",
+   "box_steps": [
+    {
+     "procstep": "B1",
+     "step": "C2",
+     "executed": true,
+     "cond_code": 0
+    },
+    {
+     "procstep": "B2",
+     "step": "C2",
+     "executed": true,
+     "cond_code": 0
+    },
+    {
+     "procstep": "B3",
+     "step": "C2",
+     "executed": true,
+     "cond_code": 0
+    }
+   ],
+   "jcl_error": false,
+   "unobserved": [
+    "pgm (every PGM= is IEFBR14)",
+    "parm unless a symbolic",
+    "cond (every step ends 0, every COND here runs)"
+   ]
+  },
+  {
+   "id": "set-loses-to-proc-default",
+   "job": "SSJOB",
+   "call": "E1",
+   "expect": {
+    "E1.U1": {
+     "dd": [
+      [
+       "D1",
+       "PROCA.F1"
+      ],
+      [
+       "D2",
+       "PROCB.F2"
+      ],
+      [
+       "D3",
+       "HLQDFLT.F3"
+      ]
+     ]
+    }
+   },
+   "engine": {
+    "E1.U1": {
+     "dd": [
+      [
+       "D1",
+       "PROCA.F1"
+      ],
+      [
+       "D2",
+       "PROCB.F2"
+      ],
+      [
+       "D3",
+       "HLQDFLT.F3"
+      ]
+     ]
+    }
+   },
+   "box": {
+    "E1.U1": {
+     "dd": [
+      [
+       "D1",
+       "PROCA.F1"
+      ],
+      [
+       "D2",
+       "PROCB.F2"
+      ],
+      [
+       "D3",
+       "HLQDFLT.F3"
+      ]
+     ]
+    }
+   },
+   "verdict": "agree",
+   "box_steps": [
+    {
+     "procstep": "U1",
+     "step": "E1",
+     "executed": true,
+     "cond_code": 0
+    }
+   ],
+   "jcl_error": false,
+   "unobserved": [
+    "pgm (every PGM= is IEFBR14)",
+    "parm unless a symbolic",
+    "cond (every step ends 0, every COND here runs)"
+   ]
+  },
+  {
+   "id": "exec-value-and-nullified-symbol",
+   "job": "SSJOB",
+   "call": "E2",
+   "expect": {
+    "E2.U1": {
+     "dd": [
+      [
+       "D1",
+       "EXECA.F1"
+      ],
+      [
+       "D2",
+       "PROCB.F2"
+      ],
+      [
+       "D3",
+       "HLQ.F3"
+      ]
+     ]
+    }
+   },
+   "engine": {
+    "E2.U1": {
+     "dd": [
+      [
+       "D1",
+       "EXECA.F1"
+      ],
+      [
+       "D2",
+       "PROCB.F2"
+      ],
+      [
+       "D3",
+       "HLQ.F3"
+      ]
+     ]
+    }
+   },
+   "box": {
+    "E2.U1": {
+     "dd": [
+      [
+       "D1",
+       "EXECA.F1"
+      ],
+      [
+       "D2",
+       "PROCB.F2"
+      ],
+      [
+       "D3",
+       "HLQ.F3"
+      ]
+     ]
+    }
+   },
+   "verdict": "agree",
+   "box_steps": [
+    {
+     "procstep": "U1",
+     "step": "E2",
+     "executed": true,
+     "cond_code": 0
+    }
+   ],
+   "jcl_error": false,
+   "unobserved": [
+    "pgm (every PGM= is IEFBR14)",
+    "parm unless a symbolic",
+    "cond (every step ends 0, every COND here runs)"
+   ]
+  },
+  {
+   "id": "dd-kind-override-dummy-and-nullfile",
+   "job": "KNDJOB",
+   "call": "W1",
+   "expect": {
+    "W1.K1": {
+     "dd": [
+      [
+       "D3",
+       "NEW.D3"
+      ],
+      [
+       "D5",
+       "PROC.D5"
+      ],
+      [
+       "D7",
+       "NEW.D7"
+      ]
+     ]
+    }
+   },
+   "engine": {
+    "W1.K1": {
+     "dd": [
+      [
+       "D3",
+       "NEW.D3"
+      ],
+      [
+       "D5",
+       "PROC.D5"
+      ],
+      [
+       "D7",
+       "NEW.D7"
+      ]
+     ]
+    }
+   },
+   "box": {
+    "W1.K1": {
+     "dd": [
+      [
+       "D3",
+       "NEW.D3"
+      ],
+      [
+       "D5",
+       "PROC.D5"
+      ],
+      [
+       "D7",
+       "NEW.D7"
+      ]
+     ]
+    }
+   },
+   "verdict": "agree",
+   "box_steps": [
+    {
+     "procstep": "K1",
+     "step": "W1",
+     "executed": true,
+     "cond_code": 0
+    }
+   ],
+   "jcl_error": false,
+   "unobserved": [
+    "pgm (every PGM= is IEFBR14)",
+    "parm unless a symbolic",
+    "cond (every step ends 0, every COND here runs)"
+   ]
+  },
+  {
+   "id": "dd-kind-untouched-dummies-stay-dummy",
+   "job": "KNDJOB",
+   "call": "W2",
+   "expect": {
+    "W2.K1": {
+     "dd": [
+      [
+       "D1",
+       "PROC.D1"
+      ],
+      [
+       "D2",
+       "PROC.D2"
+      ],
+      [
+       "D5",
+       "PROC.D5"
+      ]
+     ]
+    }
+   },
+   "engine": {
+    "W2.K1": {
+     "dd": [
+      [
+       "D1",
+       "PROC.D1"
+      ],
+      [
+       "D2",
+       "PROC.D2"
+      ],
+      [
+       "D5",
+       "PROC.D5"
+      ]
+     ]
+    }
+   },
+   "box": {
+    "W2.K1": {
+     "dd": [
+      [
+       "D1",
+       "PROC.D1"
+      ],
+      [
+       "D2",
+       "PROC.D2"
+      ],
+      [
+       "D5",
+       "PROC.D5"
+      ]
+     ]
+    }
+   },
+   "verdict": "agree",
+   "box_steps": [
+    {
+     "procstep": "K1",
+     "step": "W2",
+     "executed": true,
+     "cond_code": 0
+    }
+   ],
+   "jcl_error": false,
+   "unobserved": [
+    "pgm (every PGM= is IEFBR14)",
+    "parm unless a symbolic",
+    "cond (every step ends 0, every COND here runs)"
+   ]
+  },
+  {
+   "id": "dd-kind-sysout-over-dummy",
+   "job": "KNDJOB",
+   "call": "W3",
+   "expect": {
+    "W3.K1": {
+     "dd": [
+      [
+       "D1",
+       "PROC.D1"
+      ],
+      [
+       "D2",
+       "PROC.D2"
+      ],
+      [
+       "D5",
+       "PROC.D5"
+      ]
+     ]
+    }
+   },
+   "engine": {
+    "W3.K1": {
+     "dd": [
+      [
+       "D1",
+       "PROC.D1"
+      ],
+      [
+       "D2",
+       "PROC.D2"
+      ],
+      [
+       "D5",
+       "PROC.D5"
+      ]
+     ]
+    }
+   },
+   "box": {
+    "W3.K1": {
+     "dd": [
+      [
+       "D1",
+       "PROC.D1"
+      ],
+      [
+       "D2",
+       "PROC.D2"
+      ],
+      [
+       "D5",
+       "PROC.D5"
+      ]
+     ]
+    }
+   },
+   "verdict": "agree",
+   "box_steps": [
+    {
+     "procstep": "K1",
+     "step": "W3",
+     "executed": true,
+     "cond_code": 0
+    }
+   ],
+   "jcl_error": false,
+   "unobserved": [
+    "pgm (every PGM= is IEFBR14)",
+    "parm unless a symbolic",
+    "cond (every step ends 0, every COND here runs)"
+   ]
+  },
+  {
+   "id": "dup-proc-default-first-wins",
+   "job": "DUPJOB",
+   "call": "E1",
+   "expect": {
+    "E1.DS1": {
+     "dd": [
+      [
+       "DDQ",
+       "FIRST.DATA"
+      ]
+     ]
+    }
+   },
+   "engine": {
+    "E1.DS1": {
+     "dd": [
+      [
+       "DDQ",
+       "FIRST.DATA"
+      ]
+     ]
+    }
+   },
+   "box": {
+    "E1.DS1": {
+     "dd": [
+      [
+       "DDQ",
+       "FIRST.DATA"
+      ]
+     ]
+    }
+   },
+   "verdict": "agree",
+   "box_steps": [
+    {
+     "procstep": "DS1",
+     "step": "E1",
+     "executed": true,
+     "cond_code": 0
+    }
+   ],
+   "jcl_error": false,
+   "unobserved": [
+    "pgm (every PGM= is IEFBR14)",
+    "parm unless a symbolic",
+    "cond (every step ends 0, every COND here runs)"
+   ]
+  },
+  {
+   "id": "dup-exec-first-wins",
+   "job": "DUPJOB",
+   "call": "E2",
+   "expect": {
+    "E2.DS1": {
+     "dd": [
+      [
+       "DDQ",
+       "XA.DATA"
+      ]
+     ]
+    }
+   },
+   "engine": {
+    "E2.DS1": {
+     "dd": [
+      [
+       "DDQ",
+       "XA.DATA"
+      ]
+     ]
+    }
+   },
+   "box": {
+    "E2.DS1": {
+     "dd": [
+      [
+       "DDQ",
+       "XA.DATA"
+      ]
+     ]
+    }
+   },
+   "verdict": "agree",
+   "box_steps": [
+    {
+     "procstep": "DS1",
+     "step": "E2",
+     "executed": true,
+     "cond_code": 0
+    }
+   ],
+   "jcl_error": false,
+   "unobserved": [
+    "pgm (every PGM= is IEFBR14)",
+    "parm unless a symbolic",
+    "cond (every step ends 0, every COND here runs)"
+   ]
+  }
+ ]
+}

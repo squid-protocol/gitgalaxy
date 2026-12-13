@@ -24,6 +24,24 @@ from gitgalaxy.core.call_resolver import decode_qualifiers
 from gitgalaxy.core.fact_channels import CHANNELS
 from gitgalaxy.core.unicode_paths import nfc
 
+# #10125: the version of the per-file facts a save holds, by language (`repo_data.fact_versions`). A delta scan reads an
+# unchanged file's facts from the baseline instead of its text, so a file saved at an older version is scanned again.
+# Bump a language's number when extraction of a persisted per-file fact changes (import aliases and names, call or
+# receiver facts); add a language the first time that happens to it. Nothing detects a missed bump.
+FACT_VERSIONS: dict[str, int] = {"embedded_python": 1, "go": 1, "javascript": 3, "python": 1, "typescript": 3}
+
+
+def _stale_paths(cursor, repo_name: str, baseline_hash: str, ram_state: dict[str, dict]) -> list[str]:
+    """The saved files whose facts predate `FACT_VERSIONS` (#10125). No record (an older save) is version 0."""
+    saved: dict = {}
+    if _has_column(cursor, "repo_data", "fact_versions"):
+        row = cursor.execute(
+            "SELECT fact_versions FROM repo_data WHERE repo_name = ? AND commit_hash = ?", (repo_name, baseline_hash)
+        ).fetchone()
+        saved = _json_dict(row[0]) if row else {}
+    stale = {lang for lang, version in FACT_VERSIONS.items() if saved.get(lang) != version}
+    return sorted(path for path, node in ram_state.items() if node["lang_id"] in stale)
+
 
 def _json_dict(value: Any) -> dict:
     """Decode a persisted JSON-object column; NULL or malformed text -> {}."""
@@ -65,6 +83,44 @@ def _has_column(cursor, table: str, column: str) -> bool:
     """Whether `table` carries `column` -- a baseline written before a column was
     added (#3250: record_data.attributes) is restored with that column as NULL."""
     return any(row[1] == column for row in cursor.execute(f"PRAGMA table_info({table})"))
+
+
+def _unit_references(row) -> dict[str, Any]:
+    """A synthetic unit's initializer-table uses (#9042); empty when it has none or the baseline predates them."""
+    columns = row.keys()  # a sqlite3.Row: `in row` would test its values
+    if "references_to" not in columns or not row["references_to"]:
+        return {}
+    names = _json_list(row["references_to"])
+    return {
+        "references_to": names,
+        "references_qualifiers": decode_qualifiers(names, _json_list(row["references_qualifiers"])),
+    }
+
+
+def _attach_fptr_bindings(units: list, rows: list) -> None:
+    """Hand each restored `fptr_binding_data` row (#9042) back to the unit that wrote it."""
+    by_unit: dict[tuple[str, int], list] = {}
+    for unit_name, unit_start_line, binding in rows:
+        by_unit.setdefault((unit_name, unit_start_line), []).append(binding)
+    for unit in units:
+        key = (str(unit.get("name") or ""), int(unit.get("start_line", 0) or 0))
+        if key in by_unit:
+            unit["fptr_bindings"] = by_unit.pop(key)
+
+
+def _raw_pre_adjustment(row, row_keys) -> dict[str, Any]:
+    """The persisted raw (pre-adjustment) api / unreferenced counts as the `raw_pre_adjustment` payload
+    galaxyscope snapshots on a fresh file; empty when the baseline predates the columns."""
+    if "raw_arch_api" not in row_keys or "raw_state_unreferenced" not in row_keys:
+        return {}
+    if row["raw_arch_api"] is None or row["raw_state_unreferenced"] is None:
+        return {}
+    return {
+        "raw_pre_adjustment": {
+            "api": int(row["raw_arch_api"]),
+            "unreferenced_by_name": int(row["raw_state_unreferenced"]),
+        }
+    }
 
 
 def _restore_child_table(cursor, repo_name, baseline_hash, table, select_sql, to_payload) -> dict:
@@ -286,6 +342,11 @@ class StateRehydrator:
                     "risk_vector": risk_vector,
                     "hit_vector": hit_vector,
                     "equations": equations,
+                    # #2536: the raw extraction counts BEFORE the Contextual Baseline Fix. The delta's
+                    # _calculate_risk_exposures snapshots equations itself, but a rehydrated file's
+                    # equations are already the adjusted values, so without this the raw_arch_api /
+                    # raw_state_unreferenced columns of every unchanged file read the adjusted counts.
+                    **_raw_pre_adjustment(f, row_keys),
                     "mitigation_telemetry": mitigation_telemetry,
                     # #3220: seed metadata with the persisted documentation shield.
                     # _calculate_risk_exposures keeps an existing "metadata" dict (only
@@ -297,7 +358,14 @@ class StateRehydrator:
                             float(f["doc_umbrella"])
                             if "doc_umbrella" in row_keys and f["doc_umbrella"] is not None
                             else 0.0
-                        )
+                        ),
+                        # the detector-time parent classes (persisted as a comma-joined string); the
+                        # recorder reads them back out of the metadata the score layer reuses
+                        **(
+                            {"parent_entity": f["parent_entity"]}
+                            if "parent_entity" in row_keys and f["parent_entity"]
+                            else {}
+                        ),
                     },
                     # #3220: a rehydrated file's language identity was already
                     # confidently locked in the baseline scan. _calculate_risk_exposures
@@ -318,7 +386,6 @@ class StateRehydrator:
                     "telemetry": {
                         "popularity": f["popularity"],
                         "ownership": f["author"],
-                        "ai_threat_score": f["ai_threat_score"],
                         "author_distribution": safe_silo_risk,
                     },
                     # Schema Drift Protection (same pattern as silo_risk/doc_loc above).
@@ -416,6 +483,14 @@ class StateRehydrator:
                         "property_reads": _json_list(r["property_reads"]) if "property_reads" in rk else [],
                         # #8161 (X5): renamed imports a bare call uses
                         "calls_out_renames": _json_dict(r["calls_out_renames"]) if "calls_out_renames" in rk else {},
+                        # Cross-function return type & chained call-expression receivers
+                        "return_type": r["return_type"] if "return_type" in rk else None,
+                        "calls_out_expr_chains": _json_dict(r["calls_out_expr_chains"])
+                        if "calls_out_expr_chains" in rk
+                        else {},
+                        "calls_out_call_assigns": _json_dict(r["calls_out_call_assigns"])
+                        if "calls_out_call_assigns" in rk
+                        else {},
                         "start_line": int(r["start_line"] or 0) if "start_line" in rk else 0,
                         # with start_line, the caller's span the resolver uses to prefer
                         # a function nested inside it over a same-named one elsewhere
@@ -485,8 +560,7 @@ class StateRehydrator:
                 # deliberately NOT restored for calls or transactions: resolution
                 # is repo-wide and redone every scan, because a file added or
                 # deleted this commit can change what an unchanged file resolves to.
-                # #3383: the registered per-file fact channels (dataset, record, sql_table, csd_resource,
-                # screen_field, cics_resource) -- declared in gitgalaxy/core/fact_channels.py.
+                # #3383: the registered fact channels -- declared in gitgalaxy/core/fact_channels/.
                 channel_rows = {
                     channel.name: _restore_child_table(
                         cursor,
@@ -506,8 +580,8 @@ class StateRehydrator:
                     repo_name,
                     baseline_hash,
                     "synthetic_unit_data",
-                    "SELECT fd.file_path AS _fp, su.unit_name AS name, su.start_line, su.calls_out_to, "
-                    "su.calls_out_qualifiers, su.calls_out_receiver_types, su.calls_out_arities, su.transfers_to, su.calls_only "
+                    # su.*: a baseline written before a column was added still restores its other columns
+                    "SELECT fd.file_path AS _fp, su.unit_name AS name, su.* "
                     "FROM synthetic_unit_data su JOIN file_data fd ON su.file_id = fd.id "
                     "WHERE fd.repo_name = ? AND fd.commit_hash = ? ORDER BY su.id",
                     lambda r: {
@@ -522,11 +596,28 @@ class StateRehydrator:
                         "calls_out_receiver_types": _json_dict(r["calls_out_receiver_types"]),
                         "calls_out_arities": _json_dict(r["calls_out_arities"]),
                         "transfers_to": _json_list(r["transfers_to"]),
+                        **_unit_references(r),
                     },
+                )
+
+                # #9042: the field bindings, back on their units (a baseline without the table has none)
+                bindings_by_file = _restore_child_table(
+                    cursor,
+                    repo_name,
+                    baseline_hash,
+                    "fptr_binding_data",
+                    "SELECT fd.file_path AS _fp, b.* FROM fptr_binding_data b JOIN file_data fd ON b.file_id = fd.id "
+                    "WHERE fd.repo_name = ? AND fd.commit_hash = ? ORDER BY b.id",
+                    lambda r: (
+                        r["unit_name"],
+                        int(r["unit_start_line"] or 0),
+                        {k: r[k] for k in ("struct_type", "field", "implementation", "line")},
+                    ),
                 )
 
                 for rel_path, node in ram_state.items():
                     node["functions"] = funcs_by_file.get(rel_path, []) + synthetic_by_file.get(rel_path, [])
+                    _attach_fptr_bindings(node["functions"], bindings_by_file.get(rel_path, []))
                     node["classes"] = classes_by_file.get(rel_path, [])
                     for channel in CHANNELS:
                         node[channel.payload_key] = channel_rows[channel.name].get(rel_path, [])
@@ -543,15 +634,42 @@ class StateRehydrator:
                         (repo_name, baseline_hash),
                     ).fetchone()[0]
                 copy_reports[key] = _json_list(raw) if raw else None
+            # The baseline's excluded artifacts (files the scan saw and left out, with the reason). A
+            # delta scan re-derives the census exclusions from the tree, but a file excluded AFTER
+            # dispatch (a worker bypass, the statistical auditor) is in no census: only this table
+            # remembers it, and without it the delta's excluded count and totals drift from a full scan.
+            excluded_artifacts: list[dict[str, Any]] = []
+            if _has_table(cursor, "excluded_artifacts"):
+                excluded_artifacts.extend(
+                    {
+                        "path": nfc(r["file_path"]),
+                        "reason": r["exclusion_reason"] or "Unknown",
+                        "identity_confidence": 0.0,
+                        "size_bytes": int(r["size_bytes"] or 0),
+                    }
+                    for r in cursor.execute(
+                        "SELECT file_path, exclusion_reason, size_bytes FROM excluded_artifacts "
+                        "WHERE repo_name = ? AND commit_hash = ? ORDER BY file_path, id",
+                        (repo_name, baseline_hash),
+                    )
+                )
+            stale_paths = _stale_paths(cursor, repo_name, baseline_hash, ram_state)
             conn.close()
 
             # #3815: a baseline written before stored paths were NFC can hold an NFD path. Key
             # it as today's scan stores it, or the delta scan reads the file as renamed.
             if not all(p.isascii() for p in ram_state):
                 ram_state = {nfc(p): {**node, "path": nfc(p)} for p, node in ram_state.items()}
+                stale_paths = sorted(nfc(p) for p in stale_paths)
 
             # Return the standardized payload
-            return {"commit_hash": baseline_hash, "ram_cache": ram_state, **copy_reports}
+            return {
+                "commit_hash": baseline_hash,
+                "ram_cache": ram_state,
+                "excluded_artifacts": excluded_artifacts,
+                "stale_paths": stale_paths,
+                **copy_reports,
+            }
 
         except (sqlite3.Error, ValueError, TypeError, KeyError, IndexError) as e:
             # Broadened beyond sqlite3.Error: a structurally valid DB can still

@@ -1,0 +1,68 @@
+{
+  "language": "agc_assembly",
+  "corpus": "Apollo 11 (chrislgarry/Apollo-11 @ 247dd7d: Comanche055 + Luminary099, 175 files)",
+  "contract": "#9971 routine contract (owner rulings 2026-12-02); brief and readers' keys kept outside the repo, epic #9972",
+  "engine": "cea6c14264",
+  "graded": "2026-12-02",
+  "readers": {
+    "claude": {
+      "model": "Claude subagents",
+      "keys": 32,
+      "files": 159,
+      "comment_only_entries_out_of_scope": 116
+    },
+    "gemini": {
+      "model": "Gemini 4 Neon (high)",
+      "keys": 20,
+      "files": 43,
+      "comment_only_entries_out_of_scope": 99
+    }
+  },
+  "functions": {
+    "claude": {
+      "truth": 1966,
+      "matched": 1963,
+      "reported": 2093
+    },
+    "gemini": {
+      "truth": 1831,
+      "matched": 1829,
+      "reported": 1881
+    }
+  },
+  "calls": {
+    "claude": {
+      "truth": 6006,
+      "matched": 6005
+    },
+    "gemini": {
+      "truth": 5666,
+      "matched": 5666
+    }
+  },
+  "transfers": {
+    "claude": {
+      "truth": 4798,
+      "matched": 4792
+    },
+    "gemini": {
+      "truth": 3376,
+      "matched": 3364
+    }
+  },
+  "detail": {
+    "functions": {
+      "Out of scope": "215 entries readers promoted only on a comment (not routines under the contract)",
+      "Reported": "every routine the engine has in the files read; most extras are labels the contract makes routines that readers listed as local (jump-table targets, labels jumped to from another file), not each re-ruled"
+    },
+    "calls": {
+      "One call missed": "V82CALL: the grading script attributes the call's line to the wrong routine (the engine records the call)",
+      "Jumps (TCF, GOTO, branches)": "8,156 of 8,174 jump sites matched; the rest are runtime-indexed INDJUMP words, not followed by design",
+      "Files read": "173 of 175; 29 read by both models"
+    }
+  },
+  "files_read": {
+    "all": 173,
+    "both_models": 29
+  }
+}

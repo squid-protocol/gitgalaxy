@@ -48,6 +48,12 @@ from maven_exe import (
 CASES = Path(__file__).resolve().parents[1] / "equivalence"  # == equivalence.CASES
 PKG = "com.gitgalaxy.modernized"
 PKG_DIR = PKG.replace(".", "/")
+# The Spring properties every generated equivalence test starts its context with (batch, CICS, CALL). #8599: a context
+# costs ~1 s and a mutant proof starts one per run (the test is @DirtiesContext); JPA repositories built on first use
+# and no web layer (the test calls the service, never a controller; no generated class names a servlet type) take a
+# warm start from 1.05 s to 0.40 s. A context these break fails its baseline proof, not a mutant.
+SPRING_TEST_PROPERTIES = ('"spring.jpa.show-sql=false", "spring.data.jpa.repositories.bootstrap-mode=lazy", '
+                          '"spring.main.web-application-type=none"')  # fmt: skip
 
 
 # #3821: the JVM environments an equivalence claim can be made under -- a BCP-47 default locale and a
@@ -130,6 +136,99 @@ def _entry_returns(case: dict[str, Any], svc: str) -> dict[str, str]:
     return {m.group(2): m.group(1) for m in re.finditer(r"public\s+(int|void)\s+([a-z]\w*)\s*\(\s*\)", text)}
 
 
+# #8886: a case's `forged_job` ({"job", "step", "config", "dds"}) runs the step as the forge's generated Spring Batch
+# job: the JCL job launched by name (JclJobLauncher), the step's DDs resolved to datasets by DSN as the generated job
+# names them. The step's RC is the one its tasklet records (`RC=n`); an abend the port raised is rethrown as itself.
+FORGED_FIELD = f"\n    @Autowired {PKG}.batch.JclJobLauncher jobLauncher;"
+
+
+def state_dcb(clean: Path, forged_job: dict[str, Any]) -> None:
+    """#8886: a job case states a dataset's record format (`forged_job.dcb`: DSN -> {lrecl, recfm, source}) where the
+    JCL job's own DDs do not, as the javac-forged harness does (`equivalence_forged_spring.dcb_facts`): the same
+    `job_dds` rows, added to this work copy's estate facts before the forge reads them. `source` cites where the format
+    is stated; a DSN no DD of the job names is refused."""
+    from equivalence_forged_spring import dcb_facts
+
+    job, stated = forged_job["job"], forged_job["dcb"]
+    path = clean / "06_skeleton" / "estate.json"
+    estate = json.loads(path.read_text(encoding="utf-8"))
+    rows = estate["sections"]["job_dds"]["facts"]
+    mine = [r for r in rows if r.get("job") == job]
+    for dsn, d in stated.items():
+        if not (type(d.get("lrecl")) is int and d["lrecl"] > 0 and d.get("recfm") and d.get("source")):
+            raise SystemExit(f"forged_job dcb {dsn}: needs lrecl (a positive number), recfm and source (the citation)")
+        if not any(r.get("dsn") == dsn for r in mine):
+            raise SystemExit(f"forged_job dcb {dsn}: no DD of job {job} names it")
+    for file in sorted({r["file"] for r in mine}):
+        added = dcb_facts({job: ""}, {dsn: {**d, "job": job} for dsn, d in stated.items()})
+        rows.extend({**r, "file": file, "job": job} for r in added)
+    path.write_text(json.dumps(estate), encoding="utf-8")
+
+
+def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
+    """The test's entry call and the helper methods for a case run through its forged job."""
+    fj = case["forged_job"]
+    bad = [
+        k for k in ("job", "step", "config", "dds") if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", str(fj.get(k, "")))
+    ]
+    if bad:
+        raise SystemExit(f"{case['name']}: forged_job {bad} are not names")
+    if case.get("entries") or case.get("db2"):  # (the PARM is the JCL's own, the generated job passes it)
+        raise SystemExit(f"{case['name']}: a forged job runs the step through no entry method or Db2 unit of work")
+    call = f'            rc = forgedJob("{fj["job"]}", "{fj["step"]}", "{fj["config"]}", "{fj["dds"]}");\n'
+    members = f"""
+    @SuppressWarnings("unchecked")
+    int forgedJob(String job, String step, String config, String dds) throws IOException {{
+        List<Dd> steps;
+        try {{
+            java.lang.reflect.Field f = Class.forName("{PKG}.batch." + config).getDeclaredField(dds);
+            f.setAccessible(true);
+            steps = (List<Dd>) f.get(null);
+        }} catch (ReflectiveOperationException e) {{
+            throw new IllegalStateException(e);
+        }}
+        for (Dd dd : steps) {{  // the harness stages a sequential input under its DD name: the job names it by DSN
+            Path named = datasets.resolve(dd.name());
+            if (dd.dsn() != null && dd.generation() == null && Files.isRegularFile(named)) {{
+                Files.copy(named, datasets.resolve(dd.dsn()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }}
+        }}
+        org.springframework.batch.core.JobExecution ex = jobLauncher.launch(job);
+        org.springframework.batch.core.StepExecution se = ex.getStepExecutions().stream()
+                .filter(s -> s.getStepName().equals(step)).findFirst()
+                .orElseThrow(() -> new IllegalStateException("job " + job + " ran no step " + step + "; it ran "
+                        + ex.getStepExecutions().stream().map(s -> s.getStepName() + " " + s.getExitStatus().getExitCode()
+                        + " " + s.getFailureExceptions()).toList()));
+        for (Throwable t : se.getFailureExceptions()) {{
+            if (t instanceof CobolAbend abend) {{
+                throw abend;
+            }}
+        }}
+        for (Dd dd : steps) {{  // an output the job wrote under its DSN (a GDG: its newest generation) is the DD's file
+            if (dd.dsn() == null) {{
+                continue;
+            }}
+            Path p = datasets.resolve(dd.dsn());
+            if (Files.isDirectory(p)) {{
+                try (var gens = Files.list(p)) {{
+                    p = gens.filter(g -> g.getFileName().toString().matches("G\\\\d{{4}}V00")).max(java.util.Comparator.naturalOrder())
+                            .orElse(null);
+                }}
+            }}
+            if (p != null && Files.isRegularFile(p)) {{
+                Files.copy(p, datasets.resolve(dd.name()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }}
+        }}
+        String code = se.getExitStatus().getExitCode();
+        if (!code.startsWith("RC=")) {{
+            throw new IllegalStateException("step " + step + " ended " + code + ": " + se.getFailureExceptions());
+        }}
+        return Integer.parseInt(code.substring(3));
+    }}
+"""
+    return call, members
+
+
 def equivalence_test(case: dict[str, Any]) -> str:
     """The generated JUnit test that loads, runs and dumps one case (see the module docstring)."""
     svc = _service_class(case["program"])
@@ -178,6 +277,11 @@ def equivalence_test(case: dict[str, Any]) -> str:
             "            }\n"
         )
     db2_members = ""
+    forged = forged_job_parts(case) if case.get("forged_job") else None
+    if (
+        forged
+    ):  # #8886: the step runs as the forged Spring Batch job (JclJobLauncher), not through a direct runBatch call
+        entry_call, db2_members = forged
     if case.get("db2"):  # #4269: the step is one Db2 unit of work (db2Step), the det runtime's COMMIT / ROLLBACK in it
         entry_call = ("            int[] step = new int[1];\n            db2Step(() -> {\n"
                       + re.sub(r"\brc = ", "step[0] = ", "".join("    " + ln for ln in entry_call.splitlines(True)))
@@ -202,7 +306,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.test.annotation.DirtiesContext;
 
 /** #3624: the equivalence run of {case["program"]} ({case["name"]}) -- generated by tests/tools/equivalence_java.py. */
-@SpringBootTest(properties = {{"spring.jpa.show-sql=false", "gitgalaxy.clock={_clock(case)}",
+@SpringBootTest(properties = {{{SPRING_TEST_PROPERTIES}{', "spring.batch.job.enabled=false"' if forged else ""}, "gitgalaxy.clock={_clock(case)}",
         "gitgalaxy.zone={case.get("zone", "UTC")}", "gitgalaxy.datasets.directory=${{equivalence.datasets}}"}})
 @DirtiesContext  // a session JVM (--one-jvm) runs this class again: each run on a context of its own, as a fresh JVM has
 class EquivalenceRunTest {{
@@ -218,7 +322,7 @@ class EquivalenceRunTest {{
     final Path datasets = Path.of(System.getProperty("equivalence.datasets"));
 
     @Autowired {PKG}.service.{svc} {var};
-{chr(10).join(fields)}
+{chr(10).join(fields)}{FORGED_FIELD if forged else ""}
 
     @Test
     void run() throws IOException {{
@@ -363,7 +467,11 @@ def prepare_project(case: dict[str, Any], corpus: Path, work: Path, test_source:
             clean = equivalence_cache.refactor(corpus, work, scan=True)  # (once per corpus and engine: every case's)
             # #3828: a case's `culture` (e.g. {"db2_date_format": "eur"}) is the Java side's target config too
             config = {**jtm.MATRIX["h2"], "culture": case["culture"]} if case.get("culture") else jtm.MATRIX["h2"]
-            project = jtm.generate(clean, "h2", config, work)
+            if (case.get("forged_job") or {}).get("dcb"):
+                state_dcb(clean, case["forged_job"])  # (edits the clean room: never the estate's kept project)
+                project = jtm.generate(clean, "h2", config, work)
+            else:
+                project = equivalence_cache.generate(corpus, clean, "h2", config, work, scan=True)  # (#8599)
     (project / OVERLAY_FILE).write_text(json.dumps(overlay) + "\n", encoding="utf-8")
     sources = {rel: (port_dir / rel if (port_dir / rel).is_file() else next(d / r for d, r in used if r == rel))
                for rel in overlay}  # fmt: skip
@@ -440,7 +548,7 @@ def linked_programs(case: dict[str, Any], corpus: Path, project: Path, sources: 
         # #4047: on --reuse the project's file is the earlier run's translation, not the stub: translate the kept stub
         kept = project.parent / GENERATED_KEEP / rel
         stub = (kept if kept.is_file() else project / "src/main/java" / PKG_DIR / rel).read_text(encoding="utf-8")
-        r = P.translate(corpus / extra["program_source"], dirs, stub, PKG, P.estate_files(project), project,
+        r = P.translate(common.program_file(case, corpus, extra["program_source"]), dirs, stub, PKG, P.estate_files(project), project,
                         options=common.effective_options(case, program=extra["program"]).layers,
                         layouts=common.engine_layouts(project, corpus, extra["program_source"]))  # fmt: skip
         out = work / "linked" / rel
@@ -451,7 +559,7 @@ def linked_programs(case: dict[str, Any], corpus: Path, project: Path, sources: 
             x_rel = f"service/{x.service}.java"
             (work / "linked" / x_rel).write_text(x.java, encoding="utf-8")
             files[x_rel] = work / "linked" / x_rel
-        for rt, text in P.runtime_files(PKG, P.has_batch(project)).items():
+        for rt, text in P.project_runtime(PKG, project).items():
             dest = work / "linked" / rt
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(text, encoding="utf-8")
@@ -470,7 +578,7 @@ def det_runtime(overlay: list[str], sources: dict[str, Path], project: Path, wor
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
     files: dict[str, Path] = {}
-    for rt, text in P.runtime_files(PKG, P.has_batch(project)).items():
+    for rt, text in P.project_runtime(PKG, project).items():
         dest = work / "det_runtime" / rt
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(text, encoding="utf-8")
@@ -525,6 +633,571 @@ TEST_CLASSPATH = "target/equivalence-test-classpath"  # --reuse: the classpath t
 TEST_SOURCE = "target/equivalence-test-source"  # the EquivalenceRunTest source target/test-classes was built from
 TEST_FILE = f"src/test/java/{PKG_DIR}/EquivalenceRunTest.java"
 RUN_DONE = "@@EQUIVALENCE-RUN-DONE@@"  # --one-jvm: the line the session JVM ends each run's output with, then 0 / 1
+PRECOMPILED_OVERLAY_ENV = "GITGALAXY_PRECOMPILED_OVERLAY"  # precompiled mutant classes dir adopted by _compile_overlay
+PRECOMPILED_MANIFEST = ".gitgalaxy-overlay.json"  # sha256 + javac options manifest inside PRECOMPILED_OVERLAY_ENV
+WARM_RUNNER_SRC = """import java.io.*;
+import java.lang.reflect.*;
+import java.net.*;
+import java.nio.file.*;
+import java.util.*;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.repository.Repository;
+import org.springframework.transaction.PlatformTransactionManager;
+
+/** Keeps one Spring Boot ApplicationContext alive across mutant runs on a worker JVM.
+ *  Each run loads service.*, cobolrt.*, and EquivalenceRunTest child-first in a disposable URLClassLoader,
+ *  wiring fresh DatasetResolver / CobolFiles and reusing the warm H2/Hibernate/JPA beans. */
+public class EquivalenceWarmRunner {
+    private static final String PKG = "com.gitgalaxy.modernized";
+    private static final String SVC_PREFIX = PKG + ".service.";
+    private static final String RT_PREFIX = PKG + ".cobolrt.";
+    private static final String TEST_CLS = PKG + ".EquivalenceRunTest";
+
+    private static URLClassLoader baseLoader;
+    private static ConfigurableApplicationContext warmCtx;
+    private static boolean disabled = false;
+
+    private static final class FallbackException extends RuntimeException {
+        FallbackException(String msg) { super(msg); }
+    }
+
+    public static void shutdown() {
+        if (warmCtx != null) {
+            try { warmCtx.close(); } catch (Throwable ignored) {}
+            warmCtx = null;
+        }
+        if (baseLoader != null) {
+            try { baseLoader.close(); } catch (Throwable ignored) {}
+            baseLoader = null;
+        }
+    }
+
+    private static URL[] toUrls(String[] parts) throws MalformedURLException {
+        URL[] urls = new URL[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            urls[i] = Path.of(parts[i]).toUri().toURL();
+        }
+        return urls;
+    }
+
+    private static Class<?> findAppClass(String classesDir, ClassLoader loader) throws Exception {
+        Path pkgDir = Path.of(classesDir, PKG.split("\\\\."));
+        if (!Files.isDirectory(pkgDir)) return null;
+        try (var stream = Files.list(pkgDir)) {
+            for (Path p : stream.toList()) {
+                String fn = p.getFileName().toString();
+                if (!fn.endsWith("Application.class") || fn.contains("$")) continue;
+                String clsName = PKG + "." + fn.substring(0, fn.length() - 6);
+                Class<?> c = Class.forName(clsName, false, loader);
+                for (var ann : c.getAnnotations()) {
+                    if (ann.annotationType().getName().equals("org.springframework.boot.autoconfigure.SpringBootApplication")) {
+                        return c;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean ensureWarmContext(String[] cpParts) {
+        if (disabled) return false;
+        if (warmCtx != null) return true;
+        ClassLoader prev = Thread.currentThread().getContextClassLoader();
+        try {
+            URL[] urls = toUrls(cpParts);
+            baseLoader = new URLClassLoader(urls, EquivalenceMain.class.getClassLoader());
+            Thread.currentThread().setContextClassLoader(baseLoader);
+            Class<?> testCls = Class.forName(TEST_CLS, false, baseLoader);
+            SpringBootTest sbt = testCls.getAnnotation(SpringBootTest.class);
+            if (sbt == null) { disabled = true; return false; }
+            for (Field f : testCls.getDeclaredFields()) {
+                if (!f.isAnnotationPresent(Autowired.class)) continue;
+                Class<?> ft = f.getType();
+                boolean ok = ft.getName().startsWith(SVC_PREFIX)
+                        || Repository.class.isAssignableFrom(ft)
+                        || PlatformTransactionManager.class.isAssignableFrom(ft);
+                if (!ok) { disabled = true; return false; }
+            }
+            Class<?> appCls = findAppClass(cpParts[0], baseLoader);
+            if (appCls == null) { disabled = true; return false; }
+            Map<String, Object> props = new LinkedHashMap<>();
+            for (String p : sbt.properties()) {
+                int eq = p.indexOf('=');
+                if (eq > 0) {
+                    String k = p.substring(0, eq).trim();
+                    String v = p.substring(eq + 1).trim();
+                    if (!v.contains("${")) {
+                        props.put(k, v);
+                    }
+                }
+            }
+            SpringApplication app = new SpringApplication(appCls);
+            app.setWebApplicationType(WebApplicationType.NONE);
+            app.setLogStartupInfo(false);
+            app.setDefaultProperties(props);
+            warmCtx = app.run();
+            return true;
+        } catch (Throwable t) {
+            disabled = true;
+            shutdown();
+            return false;
+        } finally {
+            Thread.currentThread().setContextClassLoader(prev);
+        }
+    }
+
+    private static final class WarmChildLoader extends URLClassLoader {
+        private final boolean wantCov;
+
+        WarmChildLoader(URL[] urls, ClassLoader parent, boolean wantCov) {
+            super(urls, parent);
+            this.wantCov = wantCov;
+        }
+
+        private static boolean isChildFirst(String name) {
+            return name.startsWith(SVC_PREFIX)
+                    || name.startsWith(RT_PREFIX)
+                    || name.equals(TEST_CLS)
+                    || name.startsWith(TEST_CLS + "$");
+        }
+
+        @Override
+        protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+            synchronized (getClassLoadingLock(name)) {
+                Class<?> c = findLoadedClass(name);
+                if (c == null && isChildFirst(name)) {
+                    try {
+                        c = findClass(name);
+                    } catch (ClassNotFoundException ignored) {
+                        c = null;
+                    }
+                }
+                if (c == null) {
+                    c = getParent().loadClass(name);
+                }
+                if (resolve) resolveClass(c);
+                return c;
+            }
+        }
+
+        @Override
+        protected Class<?> findClass(String name) throws ClassNotFoundException {
+            String res = name.replace('.', '/') + ".class";
+            URL url = findResource(res);
+            if (url == null) throw new ClassNotFoundException(name);
+            try (InputStream is = url.openStream()) {
+                byte[] raw = is.readAllBytes();
+                if (wantCov && name.startsWith(SVC_PREFIX)) {
+                    raw = (byte[]) Class.forName("EquivalenceLineCov")
+                            .getDeclaredMethod("instrument", byte[].class)
+                            .invoke(null, (Object) raw);
+                }
+                return defineClass(name, raw, 0, raw.length);
+            } catch (Throwable t) {
+                throw new ClassNotFoundException(name, t);
+            }
+        }
+    }
+
+    private static Object newFresh(String clsName, Class<?>[] paramTypes, Object[] args) throws Exception {
+        try {
+            Class<?> c = Class.forName(clsName, true, baseLoader);
+            return c.getDeclaredConstructor(paramTypes).newInstance(args);
+        } catch (ClassNotFoundException e) {
+            return null;
+        }
+    }
+
+    private static Object instantiateService(
+            Class<?> svcCls,
+            ClassLoader child,
+            Map<Class<?>, Object> cache,
+            Object freshDatasets,
+            Object freshFiles) throws Exception {
+        Object existing = cache.get(svcCls);
+        if (existing != null) return existing;
+        Constructor<?>[] ctors = svcCls.getDeclaredConstructors();
+        Constructor<?> chosen = null;
+        for (Constructor<?> c : ctors) {
+            if (c.isAnnotationPresent(Autowired.class)) { chosen = c; break; }
+        }
+        if (chosen == null) {
+            if (ctors.length == 1) {
+                chosen = ctors[0];
+            } else {
+                for (Constructor<?> c : ctors) {
+                    if (chosen == null || c.getParameterCount() > chosen.getParameterCount()) chosen = c;
+                }
+            }
+        }
+        if (chosen == null) throw new FallbackException("no ctor for " + svcCls.getName());
+        chosen.setAccessible(true);
+        Class<?>[] pTypes = chosen.getParameterTypes();
+        Type[] gTypes = chosen.getGenericParameterTypes();
+        Object[] args = new Object[pTypes.length];
+        for (int i = 0; i < pTypes.length; i++) {
+            args[i] = resolveDep(pTypes[i], gTypes[i], child, cache, freshDatasets, freshFiles);
+        }
+        Object inst = chosen.newInstance(args);
+        cache.put(svcCls, inst);
+        for (Field f : svcCls.getDeclaredFields()) {
+            if (f.isAnnotationPresent(Autowired.class)) {
+                f.setAccessible(true);
+                f.set(inst, resolveDep(f.getType(), f.getGenericType(), child, cache, freshDatasets, freshFiles));
+            }
+        }
+        return inst;
+    }
+
+    private static Object resolveDep(
+            Class<?> pType,
+            Type gType,
+            ClassLoader child,
+            Map<Class<?>, Object> cache,
+            Object freshDatasets,
+            Object freshFiles) throws Exception {
+        String name = pType.getName();
+        if (name.equals(PKG + ".batch.DatasetResolver") && freshDatasets != null) {
+            return freshDatasets;
+        }
+        if (name.equals(PKG + ".batch.CobolFiles") && freshFiles != null) {
+            return freshFiles;
+        }
+        if (name.startsWith(SVC_PREFIX)) {
+            return instantiateService(pType, child, cache, freshDatasets, freshFiles);
+        }
+        if (ObjectProvider.class.isAssignableFrom(pType) && gType instanceof ParameterizedType pt) {
+            Type arg = pt.getActualTypeArguments()[0];
+            if (arg instanceof Class<?> targetCls && targetCls.getName().startsWith(SVC_PREFIX)) {
+                return new ObjectProvider<Object>() {
+                    private Object get() {
+                        try { return instantiateService(targetCls, child, cache, freshDatasets, freshFiles); }
+                        catch (Exception e) { throw new RuntimeException(e); }
+                    }
+                    @Override public Object getObject(Object... a) { return get(); }
+                    @Override public Object getIfAvailable() { return get(); }
+                    @Override public Object getIfUnique() { return get(); }
+                    @Override public Object getObject() { return get(); }
+                };
+            }
+            if (arg instanceof Class<?> targetCls) {
+                return warmCtx.getBeanProvider(targetCls);
+            }
+        }
+        try {
+            return warmCtx.getBean(pType);
+        } catch (Throwable t) {
+            throw new FallbackException("cannot resolve " + name + ": " + t);
+        }
+    }
+
+    /** Returns Boolean.TRUE (passed), Boolean.FALSE (test threw), or null (not eligible: fall back to JUnit). */
+    public static Boolean runOnce(String[] cpParts, boolean wantCov) {
+        if (!ensureWarmContext(cpParts)) return null;
+        if (wantCov) {
+            try { Class.forName("EquivalenceLineCov").getMethod("resetAll").invoke(null); }
+            catch (Throwable ignored) {}
+        }
+        ClassLoader prev = Thread.currentThread().getContextClassLoader();
+        WarmChildLoader child = null;
+        try {
+            child = new WarmChildLoader(toUrls(cpParts), baseLoader, wantCov);
+            Thread.currentThread().setContextClassLoader(child);
+            try {
+                Class<?> ct = Class.forName(PKG + ".cics.CicsTask", false, baseLoader);
+                Field rl = ct.getField("RECORD_LENGTHS");
+                Object m = rl.get(null);
+                if (m instanceof Map<?, ?> map) map.clear();
+            } catch (Throwable ignored) {}
+            Class<?> testCls = Class.forName(TEST_CLS, true, child);
+            Constructor<?> testCtor = testCls.getDeclaredConstructor();
+            testCtor.setAccessible(true);
+            Object test = testCtor.newInstance();
+            Object freshDatasets = newFresh(
+                    PKG + ".batch.DatasetResolver",
+                    new Class<?>[] {String.class},
+                    new Object[] {System.getProperty("equivalence.datasets", "datasets")});
+            Object freshFiles = newFresh(
+                    PKG + ".batch.CobolFiles",
+                    new Class<?>[] {String.class, String.class},
+                    new Object[] {
+                        System.getProperty("gitgalaxy.faults.plan", ""),
+                        System.getProperty("gitgalaxy.faults.log", "")
+                    });
+            Map<Class<?>, Object> svcCache = new HashMap<>();
+            List<JpaRepository<?, ?>> repos = new ArrayList<>();
+            for (Field f : testCls.getDeclaredFields()) {
+                if (!f.isAnnotationPresent(Autowired.class)) continue;
+                f.setAccessible(true);
+                Class<?> ft = f.getType();
+                if (ft.getName().startsWith(SVC_PREFIX)) {
+                    f.set(test, instantiateService(ft, child, svcCache, freshDatasets, freshFiles));
+                } else {
+                    Object bean = warmCtx.getBean(ft);
+                    f.set(test, bean);
+                    if (bean instanceof JpaRepository<?, ?> jr) repos.add(jr);
+                }
+            }
+            for (JpaRepository<?, ?> jr : repos) {
+                jr.deleteAll();
+            }
+            Method runMethod = testCls.getDeclaredMethod("run");
+            runMethod.setAccessible(true);
+            try {
+                runMethod.invoke(test);
+                System.out.println("Tests run: 1, Failures: 0");
+                return Boolean.TRUE;
+            } catch (InvocationTargetException ite) {
+                Throwable cause = ite.getCause() != null ? ite.getCause() : ite;
+                cause.printStackTrace(System.out);
+                System.out.println("Tests run: 1, Failures: 1");
+                return Boolean.FALSE;
+            }
+        } catch (FallbackException fe) {
+            return null;
+        } catch (Throwable t) {
+            t.printStackTrace(System.out);
+            return null;
+        } finally {
+            Thread.currentThread().setContextClassLoader(prev);
+            if (child != null) {
+                try { child.close(); } catch (Throwable ignored) {}
+            }
+        }
+    }
+}
+"""
+
+LINE_COV_SRC = """import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+import org.springframework.asm.*;
+
+/** Bytecode line-hit recorder for com.gitgalaxy.modernized.service.* using spring-core's bundled ASM. */
+public class EquivalenceLineCov {
+    private static final String PREFIX = "com.gitgalaxy.modernized.service.";
+    private static final Object LOCK = new Object();
+    private static final List<String> FILES = new ArrayList<>();
+    private static final List<Integer> LINES = new ArrayList<>();
+    private static final Map<String, Integer> KEY_TO_ID = new HashMap<>();
+    private static volatile boolean[] hits = new boolean[4096];
+    private static volatile String currentScenario = null;
+    private static final Map<String, BitSet> scenarioHits = new LinkedHashMap<>();
+
+    public static void resetAll() {
+        synchronized (LOCK) {
+            FILES.clear();
+            LINES.clear();
+            KEY_TO_ID.clear();
+            hits = new boolean[4096];
+            currentScenario = null;
+            scenarioHits.clear();
+        }
+    }
+
+    public static void resetHits() {
+        synchronized (LOCK) {
+            Arrays.fill(hits, false);
+            currentScenario = null;
+            scenarioHits.clear();
+        }
+    }
+
+    public static void markScenario(String name) {
+        currentScenario = name;
+        if (name != null) {
+            synchronized (LOCK) {
+                scenarioHits.computeIfAbsent(name, k -> new BitSet());
+            }
+        }
+    }
+
+    static int register(String file, int line) {
+        String key = file + ":" + line;
+        synchronized (LOCK) {
+            Integer existing = KEY_TO_ID.get(key);
+            if (existing != null) return existing;
+            int id = FILES.size();
+            FILES.add(file);
+            LINES.add(line);
+            KEY_TO_ID.put(key, id);
+            if (id >= hits.length) {
+                hits = Arrays.copyOf(hits, hits.length * 2);
+            }
+            return id;
+        }
+    }
+
+    public static void hit(int id) {
+        boolean[] h = hits;
+        if (id >= 0 && id < h.length) {
+            h[id] = true;
+        }
+        String sc = currentScenario;
+        if (sc != null) {
+            BitSet bs = scenarioHits.get(sc);
+            if (bs != null) bs.set(id);
+        }
+    }
+
+    public static void writeReport(String outPath) throws IOException {
+        Map<String, TreeSet<Integer>> inst = new TreeMap<>();
+        Map<String, TreeSet<Integer>> hitMap = new TreeMap<>();
+        Map<String, Map<String, TreeSet<Integer>>> scMap = new LinkedHashMap<>();
+        synchronized (LOCK) {
+            boolean[] h = hits;
+            for (int i = 0; i < FILES.size(); i++) {
+                String f = FILES.get(i);
+                int ln = LINES.get(i);
+                inst.computeIfAbsent(f, k -> new TreeSet<>()).add(ln);
+                if (i < h.length && h[i]) {
+                    hitMap.computeIfAbsent(f, k -> new TreeSet<>()).add(ln);
+                }
+            }
+            for (Map.Entry<String, BitSet> e : scenarioHits.entrySet()) {
+                Map<String, TreeSet<Integer>> fm = new TreeMap<>();
+                BitSet bs = e.getValue();
+                for (int i = bs.nextSetBit(0); i >= 0 && i < FILES.size(); i = bs.nextSetBit(i + 1)) {
+                    fm.computeIfAbsent(FILES.get(i), k -> new TreeSet<>()).add(LINES.get(i));
+                }
+                scMap.put(e.getKey(), fm);
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("{\\"instrumented\\":");
+        appendMap(sb, inst);
+        sb.append(",\\"hit\\":");
+        appendMap(sb, hitMap);
+        sb.append(",\\"scenarios\\":{");
+        boolean firstSc = true;
+        for (Map.Entry<String, Map<String, TreeSet<Integer>>> e : scMap.entrySet()) {
+            if (!firstSc) sb.append(',');
+            firstSc = false;
+            appendStr(sb, e.getKey());
+            sb.append(':');
+            appendMap(sb, e.getValue());
+        }
+        sb.append("}}\\n");
+        Path p = Path.of(outPath);
+        if (p.getParent() != null) Files.createDirectories(p.getParent());
+        Files.writeString(p, sb.toString(), StandardCharsets.UTF_8);
+    }
+
+    private static void appendStr(StringBuilder sb, String s) {
+        sb.append('"');
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '\\\\' || c == '"') sb.append('\\\\');
+            sb.append(c);
+        }
+        sb.append('"');
+    }
+
+    private static void appendMap(StringBuilder sb, Map<String, TreeSet<Integer>> m) {
+        sb.append('{');
+        boolean first = true;
+        for (Map.Entry<String, TreeSet<Integer>> e : m.entrySet()) {
+            if (!first) sb.append(',');
+            first = false;
+            appendStr(sb, e.getKey());
+            sb.append(":[");
+            boolean fl = true;
+            for (int ln : e.getValue()) {
+                if (!fl) sb.append(',');
+                fl = false;
+                sb.append(ln);
+            }
+            sb.append(']');
+        }
+        sb.append('}');
+    }
+
+    public static URLClassLoader newClassLoader(URL[] urls, ClassLoader parent) {
+        return new URLClassLoader(urls, parent) {
+            @Override
+            protected Class<?> findClass(String name) throws ClassNotFoundException {
+                if (!name.startsWith(PREFIX)) {
+                    return super.findClass(name);
+                }
+                String res = name.replace('.', '/') + ".class";
+                try (InputStream is = getResourceAsStream(res)) {
+                    if (is == null) return super.findClass(name);
+                    byte[] raw = is.readAllBytes();
+                    byte[] inst = instrument(raw);
+                    return defineClass(name, inst, 0, inst.length);
+                } catch (IOException e) {
+                    throw new ClassNotFoundException(name, e);
+                }
+            }
+        };
+    }
+
+    static byte[] instrument(byte[] raw) {
+        ClassReader cr = new ClassReader(raw);
+        ClassWriter cw = new ClassWriter(cr, ClassWriter.COMPUTE_MAXS);
+        cr.accept(new ClassVisitor(Opcodes.ASM9, cw) {
+            private String sourceFile = "";
+
+            @Override
+            public void visitSource(String source, String debug) {
+                this.sourceFile = source != null ? source : "";
+                super.visitSource(source, debug);
+            }
+
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String desc, String sig, String[] ex) {
+                MethodVisitor mv = super.visitMethod(access, name, desc, sig, ex);
+                if (mv == null || sourceFile.isEmpty()
+                        || "<init>".equals(name) || "<clinit>".equals(name)
+                        || (access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) != 0) {
+                    return mv;
+                }
+                final String sf = sourceFile;
+                return new MethodVisitor(Opcodes.ASM9, mv) {
+                    private int pendingLine = -1;
+
+                    private void flushProbe() {
+                        if (pendingLine >= 0) {
+                            int id = register(sf, pendingLine);
+                            pendingLine = -1;
+                            super.visitLdcInsn(id);
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, "EquivalenceLineCov", "hit", "(I)V", false);
+                        }
+                    }
+
+                    @Override public void visitLineNumber(int line, Label start) {
+                        pendingLine = line;
+                        super.visitLineNumber(line, start);
+                    }
+                    @Override public void visitInsn(int op) { flushProbe(); super.visitInsn(op); }
+                    @Override public void visitIntInsn(int op, int operand) { flushProbe(); super.visitIntInsn(op, operand); }
+                    @Override public void visitVarInsn(int op, int var) { flushProbe(); super.visitVarInsn(op, var); }
+                    @Override public void visitTypeInsn(int op, String t) { flushProbe(); super.visitTypeInsn(op, t); }
+                    @Override public void visitFieldInsn(int op, String o, String n, String d) { flushProbe(); super.visitFieldInsn(op, o, n, d); }
+                    @Override public void visitMethodInsn(int op, String o, String n, String d, boolean itf) { flushProbe(); super.visitMethodInsn(op, o, n, d, itf); }
+                    @Override public void visitInvokeDynamicInsn(String n, String d, Handle h, Object... a) { flushProbe(); super.visitInvokeDynamicInsn(n, d, h, a); }
+                    @Override public void visitJumpInsn(int op, Label l) { flushProbe(); super.visitJumpInsn(op, l); }
+                    @Override public void visitLdcInsn(Object v) { flushProbe(); super.visitLdcInsn(v); }
+                    @Override public void visitIincInsn(int v, int inc) { flushProbe(); super.visitIincInsn(v, inc); }
+                    @Override public void visitTableSwitchInsn(int min, int max, Label d, Label... l) { flushProbe(); super.visitTableSwitchInsn(min, max, d, l); }
+                    @Override public void visitLookupSwitchInsn(Label d, int[] k, Label[] l) { flushProbe(); super.visitLookupSwitchInsn(d, k, l); }
+                    @Override public void visitMultiANewArrayInsn(String d, int n) { flushProbe(); super.visitMultiANewArrayInsn(d, n); }
+                };
+            }
+        }, 0);
+        return cw.toByteArray();
+    }
+}
+"""
+
 RUNNER = f"""import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder;
 import org.junit.platform.launcher.core.LauncherFactory;
 import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
@@ -533,50 +1206,159 @@ import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass
 
 /** --reuse: EquivalenceRunTest without Maven -- the JUnit Platform launcher surefire itself drives, in a fresh JVM.
  *  --session (--one-jvm): the same, once per line on stdin (tab-separated -Dname=value items, replacing the last
- *  run's), each run ended by a {RUN_DONE} line; "quit" or end of input ends the JVM. */
+ *  run's), each run ended by a {RUN_DONE} line; "quit" or end of input ends the JVM.
+ *  --mutant-session: persistent worker across mutants; accepts -Gepoch=<id> and -Gcp=<dir1;dir2> tokens alongside
+ *  -Dname=value, reloading classes via an isolated child URLClassLoader whenever -Gepoch changes. */
 public class EquivalenceMain {{
     public static void main(String[] args) throws Exception {{
         if (args.length > 0 && args[0].equals("--session")) {{
-            session();
+            session(false);
             return;
         }}
-        System.exit(runOnce() ? 0 : 1);
+        if (args.length > 0 && args[0].equals("--mutant-session")) {{
+            session(true);
+            return;
+        }}
+        System.exit(runOnce(null) ? 0 : 1);
     }}
 
-    static boolean runOnce() {{
+    static boolean runOnce(ClassLoader loader) throws ClassNotFoundException {{
         SummaryGeneratingListener listener = new SummaryGeneratingListener();
+        org.junit.platform.engine.DiscoverySelector sel = loader == null
+                ? selectClass("{PKG}.EquivalenceRunTest")
+                : selectClass(Class.forName("{PKG}.EquivalenceRunTest", true, loader));
         LauncherFactory.create().execute(LauncherDiscoveryRequestBuilder.request()
-                .selectors(selectClass("{PKG}.EquivalenceRunTest")).build(), listener);
+                .selectors(sel).build(), listener);
         TestExecutionSummary s = listener.getSummary();
         s.printFailuresTo(new java.io.PrintWriter(System.out, true), 40);
         System.out.println("Tests run: " + s.getTestsFoundCount() + ", Failures: " + s.getTotalFailureCount());
         return s.getTestsSucceededCount() == 1 && s.getTotalFailureCount() == 0;
     }}
 
-    static void session() throws Exception {{
+    static void clearSpringCaches(ClassLoader dead) {{
+        ClassLoader parent = EquivalenceMain.class.getClassLoader();
+        try {{
+            Class<?> cir = Class.forName("org.springframework.beans.CachedIntrospectionResults", false, parent);
+            cir.getMethod("clearClassLoader", ClassLoader.class).invoke(null, dead);
+        }} catch (Throwable ignored) {{}}
+        try {{
+            Class<?> ru = Class.forName("org.springframework.util.ReflectionUtils", false, parent);
+            ru.getMethod("clearCache").invoke(null);
+        }} catch (Throwable ignored) {{}}
+        try {{
+            java.beans.Introspector.flushCaches();
+        }} catch (Throwable ignored) {{}}
+    }}
+
+    static void session(boolean mutantMode) throws Exception {{
         java.io.BufferedReader in = new java.io.BufferedReader(
                 new java.io.InputStreamReader(System.in, java.nio.charset.StandardCharsets.UTF_8));
         System.setIn(new java.io.ByteArrayInputStream(new byte[0]));  // the step's stdin is its SYSIN or nothing
         java.util.List<String> set = new java.util.ArrayList<>();
+        String curEpoch = null;
+        java.net.URLClassLoader curLoader = null;
         String line;
         while ((line = in.readLine()) != null && !line.equals("quit")) {{
+            System.setIn(new java.io.ByteArrayInputStream(new byte[0]));  // previous run may have replaced System.in
             for (String k : set) {{
                 System.clearProperty(k);
             }}
             set.clear();
-            for (String kv : line.split("\t")) {{
-                if (!kv.isEmpty()) {{
-                    int eq = kv.indexOf('=');
-                    String k = eq < 0 ? kv : kv.substring(0, eq);
-                    System.setProperty(k, eq < 0 ? "" : kv.substring(eq + 1));
-                    set.add(k);
+            String epoch = null;
+            String cp = null;
+            String covOut = null;
+            for (String kv : line.split("\\t")) {{
+                if (kv.isEmpty()) continue;
+                if (kv.startsWith("-Gepoch=")) {{
+                    epoch = kv.substring(8);
+                    continue;
                 }}
+                if (kv.startsWith("-Gcp=")) {{
+                    cp = kv.substring(5);
+                    continue;
+                }}
+                if (kv.startsWith("-Gcov=")) {{
+                    covOut = kv.substring(6);
+                    continue;
+                }}
+                int eq = kv.indexOf('=');
+                String k = eq < 0 ? kv : kv.substring(0, eq);
+                System.setProperty(k, eq < 0 ? "" : kv.substring(eq + 1));
+                set.add(k);
             }}
-            boolean ok = runOnce();
+            boolean ok;
+            if (mutantMode) {{
+                boolean wantCov = covOut != null && !covOut.isEmpty();
+                Boolean warmOk = null;
+                if (cp != null && !"0".equals(System.getProperty("gitgalaxy.warm.context", "1"))) {{
+                    try {{
+                        String[] parts = cp.split(java.util.regex.Pattern.quote(java.io.File.pathSeparator));
+                        Class<?> wr = Class.forName("EquivalenceWarmRunner");
+                        warmOk = (Boolean) wr.getMethod("runOnce", String[].class, boolean.class)
+                                .invoke(null, parts, wantCov);
+                    }} catch (Throwable ignored) {{
+                        warmOk = null;
+                    }}
+                }}
+                if (warmOk != null) {{
+                    ok = warmOk.booleanValue();
+                }} else {{
+                    if (cp != null && (curLoader == null || epoch == null || !epoch.equals(curEpoch))) {{
+                        if (curLoader != null) {{
+                            clearSpringCaches(curLoader);
+                            curLoader.close();
+                        }}
+                        String[] parts = cp.split(java.util.regex.Pattern.quote(java.io.File.pathSeparator));
+                        java.net.URL[] urls = new java.net.URL[parts.length];
+                        for (int i = 0; i < parts.length; i++) {{
+                            urls[i] = java.nio.file.Path.of(parts[i]).toUri().toURL();
+                        }}
+                        if (wantCov) {{
+                            try {{
+                                Class<?> covCls = Class.forName("EquivalenceLineCov");
+                                covCls.getMethod("resetAll").invoke(null);
+                                curLoader = (java.net.URLClassLoader) covCls
+                                        .getMethod("newClassLoader", java.net.URL[].class, ClassLoader.class)
+                                        .invoke(null, urls, EquivalenceMain.class.getClassLoader());
+                            }} catch (Throwable t) {{
+                                curLoader = new java.net.URLClassLoader(urls, EquivalenceMain.class.getClassLoader());
+                            }}
+                        }} else {{
+                            curLoader = new java.net.URLClassLoader(urls, EquivalenceMain.class.getClassLoader());
+                        }}
+                        curEpoch = epoch;
+                    }} else if (wantCov) {{
+                        try {{
+                            Class.forName("EquivalenceLineCov").getMethod("resetHits").invoke(null);
+                        }} catch (Throwable ignored) {{}}
+                    }}
+                    ClassLoader prev = Thread.currentThread().getContextClassLoader();
+                    Thread.currentThread().setContextClassLoader(curLoader);
+                    try {{
+                        ok = runOnce(curLoader);
+                    }} finally {{
+                        Thread.currentThread().setContextClassLoader(prev);
+                    }}
+                }}
+                if (wantCov) {{
+                    try {{
+                        Class.forName("EquivalenceLineCov").getMethod("writeReport", String.class).invoke(null, covOut);
+                    }} catch (Throwable ignored) {{}}
+                }}
+            }} else {{
+                ok = runOnce(null);
+            }}
             System.out.println();
             System.out.println("{RUN_DONE} " + (ok ? 0 : 1));
             System.out.flush();
         }}
+        if (curLoader != null) {{
+            clearSpringCaches(curLoader);
+            curLoader.close();
+        }}
+        try {{
+            Class.forName("EquivalenceWarmRunner").getMethod("shutdown").invoke(null);
+        }} catch (Throwable ignored) {{}}
         System.exit(0);
     }}
 }}
@@ -600,19 +1382,36 @@ def _launcher(classpath: list[str]) -> Path | None:
 
 
 def _runner(launcher: Path, java_bin: Path, classpath: str, shell: dict[str, str]) -> Path:
-    """EquivalenceMain, compiled once per launcher version and runner source (shared by every mutant's proof)."""
+    """EquivalenceMain (and EquivalenceLineCov / EquivalenceWarmRunner when Spring is on the classpath), compiled once
+    per launcher version and runner source (shared by every mutant's proof)."""
     import hashlib
     import tempfile
 
-    key = hashlib.sha256((str(launcher) + RUNNER).encode()).hexdigest()[:12]
+    has_spring_asm = "spring-core" in classpath
+    has_spring_boot = has_spring_asm and "spring-boot-test" in classpath and "spring-data-jpa" in classpath
+    key = hashlib.sha256((
+        str(launcher)
+        + RUNNER
+        + (LINE_COV_SRC if has_spring_asm else "")
+        + (WARM_RUNNER_SRC if has_spring_boot else "")
+    ).encode()).hexdigest()[:12]
     runner = Path(tempfile.gettempdir()) / f"gitgalaxy-equivalence-runner-{key}"
-    if (runner / "EquivalenceMain.class").is_file():
+    if ((runner / "EquivalenceMain.class").is_file()
+            and (not has_spring_asm or (runner / "EquivalenceLineCov.class").is_file())
+            and (not has_spring_boot or (runner / "EquivalenceWarmRunner.class").is_file())):
         return runner
     build = Path(tempfile.mkdtemp(prefix="equivalence-runner-"))
     (build / "EquivalenceMain.java").write_text(RUNNER, encoding="utf-8")
+    sources = [str(build / "EquivalenceMain.java")]
+    if has_spring_asm:
+        (build / "EquivalenceLineCov.java").write_text(LINE_COV_SRC, encoding="utf-8")
+        sources.append(str(build / "EquivalenceLineCov.java"))
+    if has_spring_boot:
+        (build / "EquivalenceWarmRunner.java").write_text(WARM_RUNNER_SRC, encoding="utf-8")
+        sources.append(str(build / "EquivalenceWarmRunner.java"))
     try:
         subprocess.run([str(java_bin / "javac"), *JAVAC_JVM_OPTIONS, "-encoding", "UTF-8", "-nowarn", "-d", str(build), "-cp", classpath,  # noqa: S603
-                        str(build / "EquivalenceMain.java")], env=shell, check=True, capture_output=True,
+                        *sources], env=shell, check=True, capture_output=True,
                        timeout=JAVAC_RUNNER_TIMEOUT)  # fmt: skip
     except subprocess.TimeoutExpired as exc:
         shutil.rmtree(build, ignore_errors=True)
@@ -665,11 +1464,20 @@ class JvmSession:
             self._lines.put(line)
         self._lines.put(None)
 
-    def run(self, argline: str, timeout: float) -> subprocess.CompletedProcess[str]:
+    def run(self, argline: str, timeout: float, epoch: str | None = None,
+            cp: str | None = None, cov: str | None = None) -> subprocess.CompletedProcess[str]:  # fmt: skip
         """One run with the properties of `argline`: the JVM's output for it, and 0 / 1 (124 on a timeout, the JVM
         killed; the JVM's own status if it ended without finishing the run)."""
         assert self.proc.stdin is not None
-        props = "\t".join(a[2:] for a in split_argline(argline) if a.startswith("-D"))
+        tokens: list[str] = []
+        if epoch is not None:
+            tokens.append(f"-Gepoch={epoch}")
+        if cp is not None:
+            tokens.append(f"-Gcp={cp}")
+        if cov is not None:
+            tokens.append(f"-Gcov={cov}")
+        tokens.extend(a[2:] for a in split_argline(argline) if a.startswith("-D"))
+        props = "\t".join(tokens)
         out: list[str] = []
         deadline = time.monotonic() + timeout
         try:
@@ -714,6 +1522,30 @@ def start_session(project: Path, env: dict[str, str]) -> JvmSession | None:
     cmd = [str(java_bin / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", *JVM_SHORT_RUN_FLAGS.split(),
            *split_argline(jvm_args(env)), "-cp", full, "EquivalenceMain", "--session"]  # fmt: skip
     return JvmSession(cmd, project, shell)
+
+
+def start_mutant_session(
+    project: Path, env: dict[str, str], cwd: Path | None = None
+) -> tuple[JvmSession, Path, Path] | None:
+    """A cross-mutant session JVM in `env`: framework/test JARs on AppClassLoader; project/mutant classes are loaded per
+    mutant through an isolated URLClassLoader (`-Gepoch`, `-Gcp`). Returns `(session, base_classes, test_classes)`."""
+    shell = dict(os.environ, JAVA_HOME=jtm._jdk(17))
+    shell["PATH"] = str(Path(shell["JAVA_HOME"]) / "bin") + os.pathsep + shell["PATH"]
+    parts = _direct_parts(project, shell)
+    if parts is None:
+        return None
+    java_bin, full = parts
+    base_classes = (project / "target" / "classes").resolve()
+    test_classes = (project / "target" / "test-classes").resolve()
+    if not base_classes.is_dir() or not test_classes.is_dir():
+        return None
+    framework_cp = os.pathsep.join(
+        e for e in full.split(os.pathsep) if e and Path(e).resolve() not in (base_classes, test_classes)
+    )
+    warm_flag = ["-Dgitgalaxy.warm.context=0"] if os.environ.get("GITGALAXY_MUTATION_NO_WARM_CTX") == "1" else []
+    cmd = [str(java_bin / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", *JVM_SHORT_RUN_FLAGS.split(),
+           *warm_flag, *split_argline(jvm_args(env)), "-cp", framework_cp, "EquivalenceMain", "--mutant-session"]  # fmt: skip
+    return JvmSession(cmd, cwd or project, shell), base_classes, test_classes
 
 
 def _run_direct(project: Path, argline: str, shell: dict[str, str]) -> subprocess.CompletedProcess[str] | None:
@@ -797,6 +1629,51 @@ def _javac(args: list[str], env: dict[str, str]) -> bool:
         return False
 
 
+# #8599: javac of a project's main and test sources (~10 s of a CICS case) is a pure function of the source bytes, the
+# classpath jars, the options and the JDK. A build whose inputs all match an earlier one gets that build's class
+# files (javac wrote them from the same inputs), so nothing is shared between projects that differ in any byte of
+# any source. Off with GITGALAXY_EQUIV_CACHE=off.
+CLASS_CACHE_KEEP = 6
+
+
+def _class_cache_dir(project: Path, jars: list[str], shell: dict[str, str]) -> Path | None:
+    import equivalence_cache as ec
+
+    base = ec.root()
+    if base is None:
+        return None
+    h = hashlib.sha256()
+    h.update(json.dumps([JAVAC_OPTIONS, JAVAC_JVM_OPTIONS, shell["JAVA_HOME"]]).encode())
+    for jar in jars:  # (a jar rewritten in place changes size or time)
+        st = Path(jar).stat()
+        h.update(f"{jar}\0{st.st_size}\0{st.st_mtime_ns}\0".encode())
+    for sub in ("src/main/java", "src/test/java"):
+        for f in sorted((project / sub).rglob("*.java")):
+            h.update(
+                f"{sub}/{f.relative_to(project / sub).as_posix()}\0".encode() + hashlib.sha256(f.read_bytes()).digest()
+            )
+    return base / "classes" / h.hexdigest()[:32]
+
+
+def _keep_classes(kept: Path, classes: Path, test_classes: Path) -> None:
+    """Record a finished build under `kept`, whole or not at all (a parallel run may be recording the same key)."""
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    tmp = kept.parent / f".{kept.name}.{os.getpid()}"
+    shutil.rmtree(tmp, ignore_errors=True)
+    try:
+        shutil.copytree(classes, tmp / "classes")
+        shutil.copytree(test_classes, tmp / "test-classes")
+        (tmp / "DONE").write_text("", encoding="utf-8")
+        shutil.rmtree(kept, ignore_errors=True)
+        tmp.replace(kept)
+    except OSError:
+        shutil.rmtree(tmp, ignore_errors=True)
+        return
+    done = sorted(kept.parent.glob("*/DONE"), key=lambda p: p.stat().st_mtime, reverse=True)
+    for old in done[CLASS_CACHE_KEEP:]:
+        shutil.rmtree(old.parent, ignore_errors=True)
+
+
 def _javac_build(project: Path, shell: dict[str, str]) -> bool:
     """#5882: build `project` (main and test classes, resources) with javac on its pom's recorded classpath and mark it
     for `_run_direct`; False (nothing left behind) when Maven must build it."""
@@ -817,14 +1694,22 @@ def _javac_build(project: Path, shell: dict[str, str]) -> bool:
     tests = sorted(str(f) for f in (project / "src/test/java").rglob("*.java"))
     for d in (classes, test_classes):
         shutil.rmtree(d, ignore_errors=True)
-        d.mkdir(parents=True)
-    ok = _javac(["-d", str(classes), "-cp", os.pathsep.join(jars), *main], shell) and _javac(
-        ["-d", str(test_classes), "-cp", os.pathsep.join([str(classes), *jars]), *tests], shell
-    )
-    if not ok:  # Maven builds it from scratch and says why
+    kept = _class_cache_dir(project, jars, shell)
+    if kept is not None and (kept / "DONE").is_file():  # #8599: these very inputs were compiled before
+        shutil.copytree(kept / "classes", classes)
+        shutil.copytree(kept / "test-classes", test_classes)
+    else:
         for d in (classes, test_classes):
-            shutil.rmtree(d, ignore_errors=True)
-        return False
+            d.mkdir(parents=True)
+        ok = _javac(["-d", str(classes), "-cp", os.pathsep.join(jars), *main], shell) and _javac(
+            ["-d", str(test_classes), "-cp", os.pathsep.join([str(classes), *jars]), *tests], shell
+        )
+        if not ok:  # Maven builds it from scratch and says why
+            for d in (classes, test_classes):
+                shutil.rmtree(d, ignore_errors=True)
+            return False
+        if kept is not None:
+            _keep_classes(kept, classes, test_classes)
     for res, dest in ((main_res, classes), (test_res, test_classes)):
         if res.is_dir():
             shutil.copytree(res, dest, dirs_exist_ok=True)
@@ -854,6 +1739,57 @@ def _record_direct(project: Path) -> None:
         pass
 
 
+def _adopt_precompiled_overlay(project: Path, earlier: Path, overlay: list[str], classes: Path) -> bool:
+    """When `PRECOMPILED_OVERLAY_ENV` holds `.class` files already compiled with `JAVAC_OPTIONS` for the mutated
+    sources and all other overlay files match `earlier`'s bytes, copy them over `classes` instead of spawning javac."""
+    pre_env = os.environ.get(PRECOMPILED_OVERLAY_ENV)
+    if not pre_env:
+        return False
+    pre_dir = Path(pre_env)
+    manifest_file = pre_dir / PRECOMPILED_MANIFEST
+    if not manifest_file.is_file():
+        return False
+    try:
+        manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    if manifest.get("javac_options") != JAVAC_OPTIONS:
+        return False
+    compiled_srcs: dict[str, str] = manifest.get("sources") or {}
+    if not compiled_srcs:
+        return False
+    earlier_src_root = earlier / project.name / "src/main/java" / PKG_DIR
+    cur_src_root = project / "src/main/java" / PKG_DIR
+    for rel in overlay:
+        cur_src = cur_src_root / rel
+        if not cur_src.is_file():
+            return False
+        if rel in compiled_srcs:
+            if hashlib.sha256(cur_src.read_bytes()).hexdigest() != compiled_srcs[rel]:
+                return False
+        else:
+            prev_src = earlier_src_root / rel
+            if not prev_src.is_file() or prev_src.read_bytes() != cur_src.read_bytes():
+                return False
+    compiled_classes = list(pre_dir.rglob("*.class"))
+    if not compiled_classes:
+        return False
+    pkg_classes = classes / PKG_DIR
+    for rel in compiled_srcs:
+        rel_path = Path(rel)
+        cls_dir = pkg_classes / rel_path.parent
+        stem = rel_path.stem
+        if cls_dir.is_dir():
+            (cls_dir / f"{stem}.class").unlink(missing_ok=True)
+            for inner in cls_dir.glob(f"{stem}$*.class"):
+                inner.unlink(missing_ok=True)
+    for cf in compiled_classes:
+        dest = classes / cf.relative_to(pre_dir)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(cf, dest)
+    return True
+
+
 def _compile_overlay(project: Path, earlier: Path, overlay: list[str], work: Path) -> None:
     """--reuse: compile only the port's files into the copied build (the rest of it is the earlier run's, from the
     same sources), against the classpath the earlier run's tests ran on. A compile error is the Java side failing,
@@ -863,18 +1799,29 @@ def _compile_overlay(project: Path, earlier: Path, overlay: list[str], work: Pat
     reports = sorted(earlier.glob("*/target/surefire-reports/TEST-*.xml"))
     if reports:
         props = {p.get("name"): p.get("value") for p in ET.parse(reports[0]).iter("property")}  # noqa: S314
-        old = str(reports[0].parents[2])
+        old_dir = reports[0].parents[2]
         entries = props["surefire.test.class.path"].split(os.pathsep)
     else:  # #5882: a project `_javac_build` built ran no Maven, so no surefire report; it kept the classpath itself
         recorded = sorted(earlier.glob(f"*/{TEST_CLASSPATH}"))
         if not recorded:
             raise RuntimeError(f"--reuse: {earlier} has no surefire report or recorded classpath to take it from")
-        old = str(recorded[0].parents[1])
+        old_dir = recorded[0].parents[1]
         entries = recorded[0].read_text(encoding="utf-8").split(os.pathsep)
-    entries = [e.replace(old, str(project)) for e in entries]
+    # The earlier run recorded the path it was given; `earlier` may be its resolved spelling (a symlinked scratch dir),
+    # so a replace on one spelling alone silently keeps the baseline `target/classes` and no mutant is ever judged.
+    # The spelling the entries themselves hold is the one before their first `/target/`.
+    olds = {str(old_dir), str(old_dir.resolve())}
+    olds |= {e.rsplit("/target/", 1)[0] for e in entries if e.endswith(("/target/classes", "/target/test-classes"))}
+    olds = sorted(o for o in olds if o not in ("", os.sep, str(project)))
+    olds.sort(key=len, reverse=True)
+    for old in olds:
+        entries = [e.replace(old, str(project)) for e in entries]
     classpath = os.pathsep.join(e for e in entries if not e.endswith("test-classes"))
     (project / TEST_CLASSPATH).write_text(os.pathsep.join(entries), encoding="utf-8")
     classes = project / "target" / "classes"
+    if _adopt_precompiled_overlay(project, earlier, overlay, classes):
+        (project / PRECOMPILED).write_text("", encoding="utf-8")
+        return
     sources = [str(project / "src/main/java" / PKG_DIR / rel) for rel in overlay]
     env = dict(os.environ, JAVA_HOME=jtm._jdk(17))
     javac = str(Path(env["JAVA_HOME"]) / "bin" / "javac")
@@ -903,7 +1850,10 @@ def run_maven(project: Path, work: Path, inputs: Path, env: dict[str, str] | Non
     props = f"{jvm_args(env or environment('default'))} {props}".strip()
     shell = dict(os.environ, JAVA_HOME=jtm._jdk(17))
     shell["PATH"] = str(Path(shell["JAVA_HOME"]) / "bin") + os.pathsep + shell["PATH"]
-    argline = f"{JVM_SHORT_RUN_FLAGS} -Dequivalence.in={inputs} -Dequivalence.out={out} -Dequivalence.datasets={datasets} {props}"  # fmt: skip
+    telemetry_arg = f"-Dcobolrt.telemetry.dump={out / 'RUNTIME-RULES'}" if session is None else ""
+    if session is None and os.environ.get("GITGALAXY_TELEMETRY_SITES"):  # #10821: per-call-site counts, opt-in
+        telemetry_arg += f" -Dcobolrt.telemetry.sites.dump={out / 'RUNTIME-RULE-SITES'}"
+    argline = f"{JVM_SHORT_RUN_FLAGS} -Dequivalence.in={inputs} -Dequivalence.out={out} -Dequivalence.datasets={datasets} {telemetry_arg} {props}".strip()  # fmt: skip
     maven_argline = (
         f"{JVM_UTF8_FLAGS} {argline}"  # #5161: surefire's fork names its charset; an env's own file.encoding follows
     )

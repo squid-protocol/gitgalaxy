@@ -9,7 +9,7 @@ from gitgalaxy.tools.readiness import era_tags
 
 REPO = Path(__file__).resolve().parents[2]
 READINESS = REPO / "gitgalaxy" / "tools" / "readiness" / "README.md"
-TIMING_PAGES = ("gitgalaxy/README.md", "gitgalaxy/tools/supply_chain_security/README.md")
+TIMING_PAGES = ("gitgalaxy/README.md",)  # the supply-chain page dropped its timings (#8428)
 TIMING = re.compile(r"\d[\d,.]*\s*(?:seconds|files per second|files/sec|LOC/s)", re.IGNORECASE)
 LABEL = re.compile(r"Single run, measured \d{4}-\d{2}-\d{2}")
 TELL_COUNT = re.compile(r"\b(\d+)\s+(?:syntactic\s+)?(?:tells|constructs)\b")
@@ -71,6 +71,7 @@ def test_language_tile_and_table_follow_the_registry():
     registry, split = _registry_counts()
     text = README.read_text(encoding="utf-8")
     assert f"<h2>{len(split)}</h2>" in text
+    assert f"### {len(split)} languages read down to the function" in text  # the headline under the title
     assert f"{len(registry)} recognized" in _tile("languages, down to the function")
     assert f"Languages: {len(registry)} recognized, {len(split)} read down to the function" in text
     rows = re.findall(r"^\| \*\*(.*?)\*\*.*?\| (\d+) \| (.*) \|$", text, re.M)
@@ -79,7 +80,7 @@ def test_language_tile_and_table_follow_the_registry():
     assert set().union(*listed.values()) == registry
 
 
-@pytest.mark.parametrize("start", ["for most repositories"])
+@pytest.mark.parametrize("start", ["lines of code per second"])
 def test_measured_tiles_carry_a_date_and_a_source_link(start):
     tile = _tile(start)
     assert re.search(r"\b\d{4}-\d{2}-\d{2}\b", tile), f"{start}: a measured tile needs its date"
@@ -152,11 +153,10 @@ def test_package_readme_tuning_and_language_counts_are_dated():
     ("page", "pattern"),
     [
         ("tests/README.md", r"~\d+ real subdirectories|\d+ test files"),
-        ("CLAUDE.md", r"pool of ~\d+ concurrent runners"),
     ],
 )
-def test_snapshot_counts_in_tests_readme_and_claude_md_are_dated(page, pattern):
-    """A count of an external corpus, a CI pool or the test tree is a snapshot and carries its date (#7626)."""
+def test_snapshot_counts_in_tests_readme_are_dated(page, pattern):
+    """A count of an external corpus or the test tree is a snapshot and carries its date (#7626)."""
     found = [m for m in re.finditer(pattern, (REPO / page).read_text(encoding="utf-8"))]
     assert found, f"{page} no longer states this count; update this guard"
     text = (REPO / page).read_text(encoding="utf-8")

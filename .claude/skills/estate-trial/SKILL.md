@@ -30,6 +30,12 @@ Then record the draw on the journey, in the same PR as the T0 post's record (the
 --source <T0 comment URL> [--trial-issues sub,issues]`, then `estate_journey.py` to regenerate. It refuses a repeated
 draw, a draw outside the pre-registered count, or an unsourced number, and recounts the "N draws remain" prose.
 
+Then register the forecast (#8321): once the eligibility rules are applied and the eligible set is declared (rehearse the
+counts with `trial.py preview`), `trial.py start ... --forecast whole_first_contact=LOW-HIGH --forecast whole_closeout=...
+--forecast accounted_closeout=... --forecast first_try_proof=...` (program counts over the eligible set). It is the only
+forecast: a number in an issue or comment is a labelled mid-trial note, and `start` / `check` refuse none or two.
+Section 7's calibration is not a forecast.
+
 ## 3. Tools-only loop
 * Nobody reads estate source, and nobody makes an edited, patched or excerpted copy of it, even unprinted (rule 3).
   Tools run over the clone as is, with aggregate or scrubbed output (`--unmask` must not print names, #7755).
@@ -43,8 +49,9 @@ draw, a draw outside the pre-registered count, or an unsourced number, and recou
   contact (titles citing the trial's issues, naming the estate, or a booked cause fix); it never goes back.
 * L2 only if the owner amends the pre-registration to allow cases (blind 1: Amendment 3). The first L2 point carries the
   amendment (`point --measure L2 --l2-note "..."`); after the case PRs merge, `estate_journey.py l2-from-prs --key ...
-  --since <T0 UTC> [--causes fixes] --write` rebuilds the series from them, and the evidence report's L2+ must match its
-  last value.
+  --since <T0 UTC> [--until <close UTC>] [--causes fixes] [--evidence-l2 N] --write` rebuilds the series from them
+  (times are strict UTC ISO; a program is credited only when a committed case exists at the PR's merge commit), and the
+  evidence report's L2+ must match its last value: `--evidence-l2 N` refuses to write when it does not.
 
 ## 4. Source defects (rule 10)
 A gap becomes a named source defect only with an IBM citation in its owner text and an Opus review. Product copybooks are

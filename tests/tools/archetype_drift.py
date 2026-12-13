@@ -27,6 +27,7 @@ Subcommands::
              [--github-output F] [--engine-commit C] [--corpus X]
     issue-body --out F                 # retrain-issue markdown from the record
     set-issue  <N|none>                # record the open retrain issue
+    find-issue --issues F --title T    # the workflow's own retrain issue among `gh issue list --json` rows
     rebaseline --audit <audit> --engine-version V --engine-commit C --trained-at D --corpus X
 
 ``measure --write-record`` only rewrites the record when something moved (a
@@ -68,6 +69,11 @@ EROSION_MIN_FILES = 20
 # Agreement moves smaller than this do not rewrite the record (no PR churn).
 RECORD_EPSILON = 0.0025
 HISTORY_CAP = 60
+# #8012: the workflow rewrites and closes its retrain issue, so it must be one it opened itself. The label is not
+# proof: anyone can put it on any issue.
+RETRAIN_MARKER = "<!-- archetype-validation:retrain-issue -->"
+# The Actions bot as `gh issue list --json author` (GraphQL) and the REST API name it.
+BOT_LOGINS = frozenset({"app/github-actions", "github-actions[bot]"})
 
 
 # ------------------------------------------------------------------ extraction
@@ -303,6 +309,7 @@ _ISSUE_STEP_REBASELINE = (
 
 def render_issue(status: dict[str, Any]) -> str:
     lines = [
+        RETRAIN_MARKER,
         _ISSUE_INTRO,
         "",
         render_status(status, title="Current state"),
@@ -327,6 +334,23 @@ def render_issue(status: dict[str, Any]) -> str:
             ]
             lines.append(f"| {h['date']} | `{h['engine_commit']}` | " + " | ".join(cells) + " |")
     return "\n".join(lines)
+
+
+# ------------------------------------------------------------------ the retrain issue
+def pick_retrain_issue(issues: list[dict[str, Any]], title: str) -> int | None:
+    """The number of the retrain issue the workflow itself opened, else None.
+
+    ``issues`` are ``gh issue list --json number,title,body,author`` rows. A row
+    counts only when the Actions bot wrote it AND it carries the retrain title or
+    ``RETRAIN_MARKER``; of several, the oldest.
+    """
+    own = [
+        i["number"]
+        for i in issues
+        if (i.get("author") or {}).get("login") in BOT_LOGINS
+        and (i.get("title") == title or RETRAIN_MARKER in (i.get("body") or ""))
+    ]
+    return min(own, default=None)
 
 
 # ------------------------------------------------------------------ commands
@@ -378,6 +402,13 @@ def cmd_set_issue(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_find_issue(args: argparse.Namespace) -> int:
+    # Unreadable input raises: "no issue" would make the workflow open a duplicate.
+    number = pick_retrain_issue(json.loads(Path(args.issues).read_text(encoding="utf-8")), args.title)
+    print("" if number is None else number)
+    return 0
+
+
 def cmd_rebaseline(args: argparse.Namespace) -> int:
     current = load_audit(args.audit)
     write_baseline(
@@ -424,6 +455,10 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("set-issue", help="record the open retrain issue number (or 'none')")
     s.add_argument("number")
     s.set_defaults(func=cmd_set_issue)
+    f = sub.add_parser("find-issue", help="pick the retrain issue the workflow itself opened")
+    f.add_argument("--issues", required=True, help="`gh issue list --json number,title,body,author` output")
+    f.add_argument("--title", required=True)
+    f.set_defaults(func=cmd_find_issue)
     r = sub.add_parser("rebaseline", help="re-anchor on the engine the brains were trained against")
     for flag in ("--audit", "--engine-version", "--engine-commit", "--trained-at", "--corpus"):
         r.add_argument(flag, required=True)

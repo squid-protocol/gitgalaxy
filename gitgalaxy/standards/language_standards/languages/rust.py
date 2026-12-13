@@ -42,21 +42,37 @@ def _blank_pattern_span(m: "re.Match[str]") -> str:
 # the call; it holds no top-level `,` `:` (a struct literal's fields, `x: if ..`), `.` (a method call) or `<` `>` (a turbofish) beyond `..` / `::`; it stops at `=>` or at the guard's `if`, whose calls stay. A closure's `|` follows `=` `(` `,` `{` `;` `:` or
 # `move`/`return`, never an operand, so `a | b` and `a || b` are not read as one. Same bounds discipline as above.
 _ARM_PATTERN = re.compile(
-    r"(?<=[{,}])(?!\s*(?:if|else)\b)\s*(?P<pat>(?:[^()\[\]=;{}.<>,:]|::|\.\.=?|\[[^\[\]]{0,100}\]|\((?:[^()]|\([^()]{0,60}\)){0,60}\)|\{(?:[^{};]|\{[^{};]{0,60}\}){0,100}\}){1,200}?)(?=\s*=>|\s+if\b)"
+    r"(?<=[{,}])(?!\s*(?:if|else)\b)\s*(?P<pat>(?:[^()\[\]=;{}.<>,:]|::|\.\.=?|\[[^\[\]]{0,100}\]|\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]{0,30}\)){0,30}\)){0,40}\)){0,60}\)|\{(?:[^{};]|\{[^{};]{0,60}\}){0,100}\}){1,200}?)(?=\s*=>|\s+if\b)"
 )
 # #6454: a `select!` arm (`Foo { v: Bar(b) } = fut =>`, `(A(a), B(b)) = fut,`) and a destructuring assignment bind the same
 # way but end at `=`. The pattern must start like a constructor, tuple or reference (`[A-Z(&]`), so `*f(x) = 1` and
 # `x.y = g(1)` keep their calls; the body is `_ARM_PATTERN`'s, bounded the same way.
 _SELECT_ARM_PATTERN = re.compile(
-    r"(?<=[{,}])\s*(?P<pat>(?=[A-Z(&])(?:[^()\[\]=;{}.<>,:]|::|\.\.=?|\[[^\[\]]{0,100}\]|\((?:[^()]|\([^()]{0,60}\)){0,60}\)|\{(?:[^{};]|\{[^{};]{0,60}\}){0,100}\}){1,200}?)(?=\s*=(?![=>]))"
+    r"(?<=[{,}])\s*(?P<pat>(?=[A-Z(&])(?:[^()\[\]=;{}.<>,:]|::|\.\.=?|\[[^\[\]]{0,100}\]|\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]{0,30}\)){0,30}\)){0,40}\)){0,60}\)|\{(?:[^{};]|\{[^{};]{0,60}\}){0,100}\}){1,200}?)(?=\s*=(?![=>]))"
 )
 # #6454: a fn's parameter patterns (`fn f(Foo(a): Foo, (A(b), c): (A, i32))`) bind names too, and Rust has no default
 # arguments, so the whole balanced parameter list holds no call; its `Fn(A)` bound types are not calls either.
+# Type-position macro invocations (`Token![,]`, `syn::Token![+]`) inside parameters ARE macro calls (C3) and are kept.
 _FN_PARAMS = re.compile(
     r"\bfn\s+[^\W\d]\w*\s*(?:<(?:[^<>(){}]|<(?:[^<>]|<[^<>]{0,40}>){0,60}>){0,200}>)?\s*"
     r"\((?P<pat>(?:[^()]|\((?:[^()]|\([^()]{0,60}\)){0,60}\)){0,600})\)"
 )
+_PARAM_MACRO_KEEP = re.compile(r"(?:\b[^\W\d]\w*::){0,4}\b[^\W\d]\w*![ \t]{0,8}[(\[{]")
+# Tuple-struct declarations inside a function body (`struct Foo(A);`) are declarations (C5), not calls.
+_STRUCT_DECL = re.compile(r"\bstruct\s+(?P<pat>[^\W\d]\w*)")
 _CLOSURE_PARAMS = re.compile(r"(?:(?<=[=(,{;:])|\b(?:move|return))[ \t\n]*\|(?P<pat>[^|;{}]{0,200})\|(?!\|)")
+
+
+def _blank_fn_params(m: "re.Match[str]") -> str:
+    text = m.group(0)
+    lo, hi = m.start("pat") - m.start(), m.end("pat") - m.start()
+    pat = text[lo:hi]
+    if "!" not in pat:
+        return text[:lo] + re.sub(r"[^\n]", " ", pat) + text[hi:]
+    blanked = list(re.sub(r"[^\n]", " ", pat))
+    for mm in _PARAM_MACRO_KEEP.finditer(pat):
+        blanked[mm.start() : mm.end()] = pat[mm.start() : mm.end()]
+    return text[:lo] + "".join(blanked) + text[hi:]
 
 
 # #6454: an attribute (`#[cfg(unix)]`, `#![allow(x)]`) names a path and its arguments, it calls nothing. The shield no longer
@@ -175,11 +191,52 @@ def _blank_matches_patterns(text: str) -> str:
     return text if out is None else "".join(out)
 
 
+# #10128 (C5): a variant of an enum declared inside a unit body (`enum E { Tagged(u32) }`) declares, it constructs
+# nothing. The scan walks the balanced braces (at most `_ENUM_SPAN` chars; the first enum that does not close inside
+# that stops the scan, so unclosed input stays linear) and blanks each depth-1 name that follows `{` or `,` and is
+# followed by `(`. A discriminant's call (`D = f(),`) and a const call inside a payload type keep their names.
+_ENUM_OPEN = re.compile(r"\benum\s+[^\W\d]\w*[^{};=()]{0,300}\{")
+_ENUM_SPAN = 20000
+_VARIANT_PAREN = re.compile(r"(?P<pat>[^\W\d]\w*)\s{0,40}\(")
+
+
+def _blank_enum_variants(text: str) -> str:
+    """`text` with the name of every tuple variant of every `enum` declaration blanked."""
+    out: list[str] | None = None
+    pos = 0
+    while (m := _ENUM_OPEN.search(text, pos)) is not None:
+        depth, i, last = 1, m.end(), "{"
+        limit = min(len(text), i + _ENUM_SPAN)
+        while i < limit and depth:
+            c = text[i]
+            if c in "\"'":
+                i, last = _skip_literal(text, i), c
+                continue
+            if depth == 1 and last in "{," and (v := _VARIANT_PAREN.match(text, i)) is not None:
+                if out is None:
+                    out = list(text)
+                out[i : v.end("pat")] = " " * (v.end("pat") - i)
+                i, last = v.end("pat"), "a"
+                continue
+            if c in "([{":
+                depth += 1
+            elif c in ")]}":
+                depth -= 1
+            if not c.isspace():
+                last = c
+            i += 1
+        if depth:
+            break
+        pos = i
+    return text if out is None else "".join(out)
+
+
 def _blank_binding_patterns(text: str) -> str:
-    """`text` with every attribute and the pattern of every `let` / `for` binding, match arm, fn parameter list and closure parameter list blanked."""
+    """`text` with every attribute, tuple-struct header, enum tuple-variant name, and the pattern of every `let` / `for` binding, match arm, fn parameter list and closure parameter list blanked."""
     text = _INTERPOLATION.sub(_blank_interpolation, _ATTRIBUTE.sub(_blank_attribute, text))
+    text = _blank_enum_variants(_STRUCT_DECL.sub(_blank_pattern_span, text))
     text = _FOR_BINDING.sub(_blank_pattern_span, _LET_BINDING.sub(_blank_pattern_span, text))
-    text = _FN_PARAMS.sub(_blank_pattern_span, text)
+    text = _FN_PARAMS.sub(_blank_fn_params, text)
     text = _SELECT_ARM_PATTERN.sub(_blank_pattern_span, text)
     text = _blank_matches_patterns(text)
     return _CLOSURE_PARAMS.sub(_blank_pattern_span, _ARM_PATTERN.sub(_blank_pattern_span, text))
@@ -217,7 +274,7 @@ DEFINITION: dict[str, Any] = {
     # network_risk_sensor.py resolves a `./name` module token by that tree only.
     "imports_follow_module_tree": True,
     # `_dependency_capture` group 2 is that `mod name;` declaration: galaxyscope records
-    # it as `./name`, a LOCAL token, so the supply-chain firewall and the typosquat radar
+    # it as `./name`, a LOCAL token, so the import policy gate and the typosquat radar
     # never read a module file name as an external crate.
     "local_module_capture_group": 2,
     # #4544: group 3 is a `#[path = "..."] mod name;` file, recorded as `./<path>` (or the
@@ -236,7 +293,7 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals"},
+        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_RUST,  # #3643: macros, turbofish; patterns are not calls
         # #6454: the pattern operand of `matches!(expr, PATTERN [if guard])` (and the assert forms) names
@@ -275,15 +332,24 @@ DEFINITION: dict[str, Any] = {
                 "Fn",
                 "FnMut",
                 "FnOnce",
+                # #10128: a keyword left before `(`: `struct (` once `_STRUCT_DECL` blanks the name,
+                # `break (x)`, a `*const (A, B)` pointer and a `&'static (dyn T)` reference
+                "struct",
+                "break",
+                "const",
+                "static",
             }
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
-        # Decisions and logical jumps. EXCLUDES panic!/throw (bailout_hits).
+        # Decisions and logical jumps. EXCLUDES panic!/throw (Error Exits).
         "branch": re.compile(
-            r"(?<!r#)(?<!')\b(if|else|match|for|while|loop|break|continue)\b|(?<=[a-zA-Z0-9_)\]}])\?(?!Sized\b)|&&|\|\|"
+            r"(?<!r#)(?<!')\b(if|else|match|for|while|loop|break|continue)\b|(?<=[a-zA-Z0-9_)\]}])\?(?!Sized\b)"
         ),
-        # 2. args (Parameters / Coupling)
+        # #8868: `||` after `(`, `,`, `=` or `move` is a no-argument closure and `&&T` / `|&&x|` are reference forms, not
+        # booleans: an operator counts when an operand ends right before it.
+        "short_circuit": re.compile(r"(?:\b(?!move\b)\w+|[)\]?\"'])\s*(?:&&|\|\|)"),
+        # 2. args (Calls & Signatures With Arguments)
         # Parameter blocks of functions and closures. Bounded to prevent ReDoS on complex types.
         "args": re.compile(
             # =====================================================================
@@ -315,7 +381,7 @@ DEFINITION: dict[str, Any] = {
             + r"]*)(?:[ \t\n]*<(?:[^<>-]|-(?!>)|->|<(?:[^<>-]|-(?!>)|->|<(?:[^<>-]|-(?!>)|->){0,100}>){0,100}>){0,100}>)?[ \t\n]*(\((?:[^)(]|\([^)]*\))*\))|\bmove[ \t\n]*\|([^|]*)\||(?:^|[=(,\[{<>;:])[ \t\n]*\|([^|]*)\|",
             re.M,
         ),
-        # 3. linear (Sequential Boundaries)
+        # 3. structural_boundaries (Structural Keywords)
         # Structural boundaries. EXCLUDES: Access modifiers (pub) and Immutability (const/static).
         "structural_boundaries": re.compile(
             r"(?<!r#)(?<!')\b(let|struct|enum|union|trait|impl|use|mod|type|yield|await|where|mut|ref|move|return)\b"
@@ -359,12 +425,12 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety (Defensive Programming / Validation)
+        # 6. safety (Defensive Checks: assert/try/guards)
         # C1: type names/constructors invisible; fallback family + handled None arm are the forms. C3: bare match is branch's; Mutex/Arc concurrency-adjacent. (if let keeps its pre-existing branch dual — doc-noted.)
         "safety": re.compile(
             r"\b(if\s+let|while\s+let|let\s+else)\b|\b(?:unwrap_or|unwrap_or_else|unwrap_or_default|ok_or|ok_or_else|map_or|map_or_else)\b|None\s*=>"
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Actively bypasses type safety (unwraps and forced expectations).
         "safety_bypasses": re.compile(r"\b(unwrap|expect|unwrap_err|unwrap_unchecked)\b"),
         # 8. danger (High-Risk Execution / System Calls)
@@ -381,13 +447,20 @@ DEFINITION: dict[str, Any] = {
         ),
         # 9. io (I/O & Network Boundaries)
         "io": re.compile(
-            r"\b(std::fs|File::|std::net|tokio::net|tokio::fs|reqwest|std::io|hyper::|sqlx::|diesel::|sea_orm::)\b"
+            # #8868: named-type opens and the bare io::stdin/stdout/stderr handles
+            # #9340: `std::io::Error` / `ErrorKind` / `Result` / `IoSlice` and the address types (`std::net::SocketAddr`, `IpAddr`, `Shutdown`) name a
+            # value that crosses no boundary: they are not an operation that moves data.
+            r"\b(std::fs|File::|std::net(?!::(?:SocketAddr|IpAddr|Ipv[46]Addr|AddrParseError|Shutdown)\b)|tokio::net"
+            r"|tokio::fs|reqwest|std::io(?!::(?:Error|ErrorKind|Result|IoSlice|IoSliceMut)\b)|hyper::|sqlx::|diesel::|sea_orm::"
+            r"|OpenOptions::|TcpListener::|TcpStream::|UdpSocket::|UnixStream::|UnixListener::|UnixDatagram::|io::(?:stdin|stdout|stderr)"
+            # `use std::fs;` then `fs::read(..)`: the std::fs token only matches the full path
+            r"|(?<![\w:])fs::(?:read|write|read_to_string|read_dir|create_dir(?:_all)?|remove_(?:file|dir|dir_all)|copy|rename|metadata))\b"
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Code exposed to the outside world.
         "api": re.compile(r"\bpub(?:\([^)]*\))?\b"),
         # 11. flux (State Mutation)
-        # Mutation of state. EXCLUDES const (freeze_hits).
+        # Mutation of state. EXCLUDES const (Immutability).
         "state_mutation": re.compile(
             # #2765 contract: one hit is a statement that writes a new value into state
             # that already exists. A declaration is not a write, even with an initializer,
@@ -449,7 +522,11 @@ DEFINITION: dict[str, Any] = {
         # macros -- ever matched.
         "ui_framework": re.compile(r"\b(?:yew::|dioxus::|iced::|slint|leptos::|tauri::)\b|html!|rsx!|view!"),
         # 17. closures (Closures / Anonymous Functions)
-        "closures": re.compile(r"\|[^|]*\|[ \t]*\{"),
+        # #8868: also `|x| x + 1` and `move |x| ..`. A closure opens where an expression starts (after `(`, `,`, `=`, `:`, `{`, `;`,
+        # `=>`, `move`, `return`), so a bit-or between operands (`a | b | c`) is not one.
+        "closures": re.compile(
+            r"(?:(?<=[(,=:{;>])|\b(?<=move)|\b(?<=return))[ \t\n]*(?:\|[^|\n]{0,160}\||\|\|)(?=[ \t]*[{\w(\[&*!-])"
+        ),
         # 18. globals (Global / Shared State)
         # BUG FIX: `lazy_static!` shared a trailing `\b` with word-ending
         # siblings, but ends in `!` -- always followed by whitespace/`{`
@@ -479,19 +556,17 @@ DEFINITION: dict[str, Any] = {
         # 22. scientific (Numerical / Compute Libraries)
         "scientific": re.compile(r"\b(ndarray::|nalgebra::|num::|f32|f64|std::simd)\b"),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
-        # Metaprogramming and memory transmutation.
+        # Metaprogramming and memory transmutation. `PhantomData` is a type marker, not a site (#8862).
         # BUG FIX: `macro_rules!` shared a trailing `\b` with word-ending
         # siblings, but ends in `!` -- always followed by whitespace/`{`
         # in real usage (`macro_rules! foo { ... }`), never a word char.
-        "reflection_metaprogramming": re.compile(
-            r"macro_rules!|\b(?:std::mem::transmute|Pin::|PhantomData|UnsafeCell)\b"
-        ),
+        "reflection_metaprogramming": re.compile(r"macro_rules!|\b(?:std::mem::transmute|Pin::|UnsafeCell)\b"),
         # 24. import (Dependency Inclusions)
         "import": re.compile(r"\b(?:pub[ \t]+)?use\s+[^;]+;", re.M),
         "_dependency_capture": re.compile(
             # =====================================================================
             # [ FUTURE LLM CONTEXT: THE DYNAMIC EXECUTION SHIFT (RUST) ]
-            # PURPOSE: Extracts external dependencies for the Network Graph and Supply Chain Firewall.
+            # PURPOSE: Extracts external dependencies for the Network Graph and Import Policy Gate.
             #
             # HISTORICAL BUG: Originally, this regex was anchored to the start of the
             # line `^[ \t]*`. While Rust doesn't evaluate dependencies dynamically at
@@ -597,21 +672,38 @@ DEFINITION: dict[str, Any] = {
         "debug_prints": re.compile(r"\b(?:println|print|eprintln|eprint|dbg)!"),
         # # 40. explicit_casts (Explicit Type Casting)
         # Forceful type coercion bypassing the safety engine. Enforces strict mapping to the `as` keyword followed by standard primitive types.
+        # #9471: `as *const T` / `as *mut T` is a raw-pointer cast (never a `use ... as` rename, which takes an identifier).
         "explicit_casts": re.compile(
-            r"\bas\s+(?:i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64|bool|char)\b"
+            r"\bas\s+(?:(?:i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64|bool|char)\b|\*(?:const|mut)\b)"
         ),
         # 41. panics_and_aborts (Error Exits: panic!/abort/process::exit/fatalError)
         # BUG FIX: same `panic!` trailing-`\b`-after-`!` defect as
         # high_risk_execution's copy above.
-        "panics_and_aborts": re.compile(r"panic!|\b(?:abort|process::exit|fatalError)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
-        "thread_sleeps": re.compile(r"\b(std::thread::sleep|tokio::time::sleep|Duration::from)\b"),
+        # #8868: the contract names an unreachable marker.
+        # #8868: `use std::process::exit;` makes a bare exit(1) a process-exit call (not a method, not a definition).
+        "panics_and_aborts": re.compile(
+            r"(?:panic|unreachable|unimplemented)!|\b(?:abort|process::exit|fatalError)\b|(?<![.\w])(?<!fn )exit[ \t]*\("
+        ),
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
+        # #8868: time::sleep (tokio/async_std) and a bare sleep( after `use std::thread::sleep;`.
+        "thread_sleeps": re.compile(
+            r"\b(std::thread::sleep|thread::sleep|time::sleep|Duration::from)\b|(?<![.\w])(?<!fn )sleep[ \t]*\("
+        ),
         # 43. bitwise_ops (Bitwise Operations)
-        # Low-level byte manipulation. CRITICAL: Removed the pipe '|' (used for closures `|x| x+1` and patterns), ampersand '&' (used for references), and exclamation '!' (used for macros and logical NOT).
-        "bitwise_ops": re.compile(r"<<|>>|\^"),
+        # #9340: binary `&` and `|` count in operator position only (the contract), as does `&=` / `|=`. An operand is a
+        # non-keyword word, `)` or `]`; a keyword before `&` (`return &x`, `in &v`, `mut`, `as`) is a reference, never an
+        # operand. rustfmt writes a closure's closing pipe with no space before it (`|x| x`) and a binary `|` with spaces,
+        # so a space before the `|` keeps closure parameters out; a `>>` right after `)` or `]` closes a generic (`Poll<Result<()>>`), a shift has a space before it; a `|` with a `=>` later on the line is an or-pattern.
+        "bitwise_ops": re.compile(
+            r"<<|(?:(?<=\s)>>|(?<=\w)>>(?=\w))|\^|&=|\|="
+            r"|\b(?!(?:return|in|match|if|else|while|mut|move|let|for|as|dyn|impl|where|await|break|ref)\b)\w+[ \t]*&(?![&=])"
+            r"|[)\]][ \t]*&(?![&=])[ \t]"
+            r"|(?:\b(?!(?:return|in|match|if|else|while|mut|move|let|for|as|dyn|impl|where|await|break|ref)\b)\w+|[)\]])"
+            r"[ \t]+\|(?![|=])[ \t](?![^\n]*=>)"
+        ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(Mutex|RwLock|lock|barrier|atomic|Semaphore)\b", re.I),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
             r"(?<!\*)\bconst\b(?![ \t]*fn\b)|(?<!')\bstatic\b(?![ \t]*(?:\]|\)|,|>))"
         ),  # #2772: `&'static str` is a lifetime, not a lock; `const fn` is a purity marker and *const the ordinary raw-pointer spelling. const/static items stay (rust's restricted constant forms; `let` immutability is the default and ambient)
@@ -619,11 +711,12 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\b(?<!fn )(drop|free|delete|close|shutdown)\b\s*\("
         ),  # #2888 C1: `fn drop(&mut self)` declares the Drop impl; drop(x) invokes it
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Visibility variant tracking.
         # #2766: bare `pub` marks the PUBLIC surface (api's side) -- counting it here
         # was backward. Rust's genuine non-public markers are the restricted-pub forms.
-        "encapsulation": re.compile(r"\bpub\((?:crate|super|self)\)"),
+        # #9471: `pub(in path)` is the fourth restricted form (Rust reference, Visibility and privacy).
+        "encapsulation": re.compile(r"\bpub\((?:crate|super|self|in[ \t]+[\w:]+)\)"),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(r"\.subscribe\(|\.on\(|addEventListener"),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
@@ -643,7 +736,8 @@ DEFINITION: dict[str, Any] = {
         ),
         "regex_execution": re.compile(r"\b(Regex::new)\b"),
         "time_date_logic": re.compile(
-            r"\b(std::time::Duration|std::time::Instant|std::time::SystemTime|chrono::Utc::now|chrono::Local::now)\b"
+            r"\b(std::time::Duration|std::time::Instant|std::time::SystemTime|chrono::Utc::now|chrono::Local::now"
+            r"|(?:Duration|Instant|SystemTime)::[a-z_]+)\b"
         ),
         "ipc_rpc_bridges": re.compile(
             r"\b(std::process::Command|tokio::process|tonic::transport::Server|mpsc::channel)\b"

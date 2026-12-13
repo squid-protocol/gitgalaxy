@@ -77,9 +77,10 @@ DEFINITION: dict[str, Any] = {
         # --------------------------------------------------------------------------
         # Captures Make conditionals and typical inline shell conditional branches.
         "branch": re.compile(
-            r"^[ \t]*(?:ifeq|ifneq|ifdef|ifndef|else)\b(?![ \t]*:)|(?:^[ \t]{0,64}(?:@|-|\+){0,8}[ \t]{0,64}|[;|&(][ \t]*)\b(?:if|elif|for|while|case)\b|&&|\|\|",
+            r"^[ \t]*(?:ifeq|ifneq|ifdef|ifndef|else)\b(?![ \t]*:)|(?:^[ \t]{0,64}(?:@|-|\+){0,8}[ \t]{0,64}|[;|&(][ \t]*)\b(?:if|elif|for|while|case)\b",
             re.M,
         ),
+        "short_circuit": re.compile(r"&&|\|\|"),
         # Make dynamically accesses arguments within $(call macro, args...) or positional $1, $2 inside recipes.
         # BUG FIX (epic #813/#844): had no awareness of Make's own `$$`
         # escaping convention (a doubled `$` means "a literal `$`,
@@ -155,7 +156,7 @@ DEFINITION: dict[str, Any] = {
         # --------------------------------------------------------------------------
         # 2. STRUCTURAL INTEGRITY & TECH DEBT (Structural Integrity & Tech Debt)
         # --------------------------------------------------------------------------
-        # Defensive programming: Executing internal logic checks, asserting tool paths, or using safety system states.
+        # safety (Defensive Checks: .POSIX-style special targets, command -v, $(if/or/and)): executing internal logic checks, asserting tool paths, or using safety system states.
         "safety": re.compile(
             r"^[ \t]*\.(?:POSIX|SECONDARY|PRECIOUS|DELETE_ON_ERROR|KEEP_STATE)\b|\bcommand[ \t]+-v\b|\$\((?:if|or|and)[ \t]+",
             re.M,
@@ -166,7 +167,7 @@ DEFINITION: dict[str, Any] = {
         # following whitespace before invoking the shell, so both "-rm" and "- rm" are
         # valid, equally common ignore-errors forms.
         "safety_bypasses": re.compile(r"^\t[ \t]*-[ \t]*[a-zA-Z0-9_./$]|\|\|[ \t]*(?:true|exit[ \t]+0)\b", re.M),
-        # Heavily destructive sequence patterns or overriding permissions. (Eval is categorized under heat_triggers).
+        # Heavily destructive sequence patterns or overriding permissions. (Eval is categorized under reflection_metaprogramming).
         # #2878 contract C4: root-only recursive delete (a `$(VAR)` target is cleanup's form,
         # as yaml already reads it); any kill except the -0 probe / -l listing (C1a).
         "high_risk_execution": re.compile(
@@ -265,7 +266,8 @@ DEFINITION: dict[str, Any] = {
         ),
         # Launching explicit calculation boundaries outside the Make environment natively.
         "scientific": re.compile(r"\b(?:bc|expr|awk)\b|\$\(shell[ \t]+expr[ \t]+"),
-        # Extremely dense meta-programming manipulations drastically raising cognitive load during debugging.
+        # reflection_metaprogramming (Metaprogramming: macros, reflection, goto). Extremely dense meta-programming
+        # manipulations drastically raising cognitive load during debugging.
         "reflection_metaprogramming": re.compile(
             r"\$\((?:eval|call|value|origin|flavor|shell)[ \t]+|\.SECONDEXPANSION:"
         ),

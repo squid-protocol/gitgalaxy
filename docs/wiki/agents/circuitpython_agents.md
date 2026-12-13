@@ -23,7 +23,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `py/obj.h` & `shared-bindings/board/__init__.h` (Severe Blind Bottlenecks - Massive blast radius with severe documentation gaps. Flying blind.)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** Operations inside the virtual file system (`extmod/vfs.c`, `extmod/vfs_fat.c`, `extmod/vfs_posix.c`) rely heavily on raw memory manipulation and pointer arithmetic (10% Exposure). Any modifications to block reading, inode handling, or `cstack` logic must be rigorously bounded to prevent buffer overflows or memory corruption.

@@ -57,7 +57,7 @@ jobs:
       - name: Plan the audit
         id: plan
         run: |
-          git fetch --no-tags origin main:refs/remotes/origin/main 2>/dev/null || true
+          tests/tools/ci_retry.sh 3 5 -- git fetch --no-tags origin main:refs/remotes/origin/main 2>/dev/null || true
           python3 tests/tools/accuracy_audit_plan.py --audit detection --event "$GITHUB_EVENT_NAME" --base origin/main \
             --github-output "$GITHUB_OUTPUT" | tee plan.json
           {
@@ -96,8 +96,8 @@ jobs:
         if: needs.plan.outputs.run != 'false'
         run: |
           cd gitgalaxy
-          python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
-          pip install --no-build-isolation -e .
+          tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e .
 
       - name: Fetch Language Crucible corpus (pinned in tests/crucible_pins.toml)
         if: needs.plan.outputs.run != 'false'

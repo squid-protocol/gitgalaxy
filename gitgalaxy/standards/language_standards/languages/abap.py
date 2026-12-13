@@ -48,7 +48,7 @@ DEFINITION: dict[str, Any] = {
             r"^[ \t]*(IF|ELSE|ELSEIF|CASE|WHEN|WHILE|DO|LOOP\s+AT|CHECK|EXIT|CONTINUE|COND|SWITCH)\b",
             re.I | re.M,
         ),
-        # 2. args: Parameters / Coupling. Captures explicit parameter binding keywords.
+        # 2. args (Calls & Signatures With Arguments). Captures explicit parameter binding keywords.
         # BUG FIX (#1917, args regex correctness): two independent issues found while
         # investigating the tri-comparison chart's per-function args count.
         #   1. The trailing identifier had no `!?` -- ABAP's classic parameter-name
@@ -79,7 +79,7 @@ DEFINITION: dict[str, Any] = {
         # METHODS/CLASS-METHODS/FORM/FUNCTION/MODULE. See detector.py's
         # `_abap_declaration_statement_spans`.
         "_scope_filters": {"args": "abap_declaration_statement"},
-        # 3. linear: Sequential I/O & Network Boundaries. Structural boundaries. EXCLUDES access modifiers and constants.
+        # 3. structural_boundaries (Structural Keywords): structural boundaries. EXCLUDES access modifiers and constants.
         "structural_boundaries": re.compile(
             r"^[ \t]*(DATA|TYPES|FIELD-SYMBOLS|CLASS|INTERFACE|METHOD|FORM|FUNCTION|MODULE|REPORT|PROGRAM|IMPORT|EXPORT|RETURN)(?![(-])\b",
             re.I | re.M,
@@ -103,12 +103,12 @@ DEFINITION: dict[str, Any] = {
             re.I | re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety: Defensive Programming. Binding checks and authorization boundaries.
+        # 6. safety (Defensive Checks: assert/try/guards). Binding checks and authorization boundaries.
         "safety": re.compile(
             r"\b(TRY|CATCH|CLEANUP|ASSERT|AUTHORITY-CHECK|IS\s+BOUND|IS\s+ASSIGNED|IS\s+NOT\s+INITIAL|FINAL|READ-ONLY)\b",
             re.I,
         ),
-        # 7. safety_neg: Safety Bypasses. Actively bypassing safety (casting/unchecked generics).
+        # 7. safety_bypasses (Unsafe Constructs: safety (casting/unchecked generics))
         "safety_bypasses": re.compile(
             r"\b(UNASSIGNED|TYPE\s+ANY|TYPE\s+REF\s+TO\s+DATA|IGNORE\s+ERRORS)\b|ASSIGN\s+[^\n;]+\s+TO\s+<[^>]+>\s+CASTING",
             re.I,
@@ -125,7 +125,7 @@ DEFINITION: dict[str, Any] = {
             r"^[ \t]*(SELECT|INSERT\s+(?:INTO\b)?|UPDATE\b|MODIFY\b|OPEN\s+DATASET|TRANSFER|READ\s+DATASET|CL_HTTP_CLIENT|CL_WEB_HTTP_CLIENT)\b",
             re.I | re.M,
         ),
-        # 10. api: Public Surface Area. Exposed RFCs, OData publishing, and Public sections.
+        # 10. api (Public / Exported Surface). Exposed RFCs, OData publishing, and Public sections.
         # BUG FIX: `@OData\.publish` is `@`-prefixed -- the shared
         # leading \b could only fire when a word char immediately
         # preceded the `@`, never true for how this annotation is
@@ -200,7 +200,7 @@ DEFINITION: dict[str, Any] = {
         # that position are word chars). Pulled out of the group with the
         # trailing `\b` dropped, since the prefix is already unambiguous.
         "concurrency": re.compile(
-            r"\b(?:STARTING\s+NEW\s+TASK|WAIT\s+UP\s+TO)\b|\b(?:ENQUEUE_|DEQUEUE_)"
+            r"\b(?:STARTING\s+NEW\s+TASK|WAIT\s+UP\s+TO)\b|\bCALL\s+FUNCTION\s+['`](?:ENQUEUE_|DEQUEUE_)|\b(?:ENQUEUE_|DEQUEUE_)"
             r"|CALL\s+FUNCTION\s+[^\n;]+\s+IN\s+BACKGROUND\s+TASK",
             re.I,
         ),
@@ -293,7 +293,7 @@ DEFINITION: dict[str, Any] = {
             r'\b(RAISE\s+EXCEPTION|MESSAGE\s+[^\n;]+\s+TYPE\s+[\'"][EX][\'"]|LEAVE\s+PROGRAM)\b',
             re.I,
         ),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses) Thread sleep.
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) Thread sleep.
         "thread_sleeps": re.compile(r"\bWAIT\s+UP\s+TO\b", re.I),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(r"\b(BIT-AND|BIT-OR|BIT-XOR|BIT-NOT)\b", re.I),
@@ -302,8 +302,8 @@ DEFINITION: dict[str, Any] = {
         # `concurrency` above -- the trailing `\b` right after `_` could
         # never fire since real function-module names always continue
         # with more word characters (ENQUEUE_FOO).
-        "sync_locks": re.compile(r"\b(?:ENQUEUE_|DEQUEUE_)", re.I),
-        # 45. immutability_locks (Immutability Constraints) Immutability (constants).
+        "sync_locks": re.compile(r"\bCALL\s+FUNCTION\s+['`](?:ENQUEUE_|DEQUEUE_)|\b(?:ENQUEUE_|DEQUEUE_)", re.I),
+        # 45. immutability_locks (Immutability (const/readonly/final)) Immutability (constants).
         "immutability_locks": re.compile(
             r"\b(CONSTANTS|READ-ONLY)\b", re.I
         ),  # #2772 C2: FINAL locks a class against subclassing, not data against mutation
@@ -311,7 +311,7 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"^[ \t]*(FREE|CLEAR|CLOSE\s+DATASET)\b(?![ \t]+FOR\b)", re.I | re.M
         ),  # #2888 C1: `clear FOR zif~clear` on an ALIASES continuation line declares an alias
-        # 47. encapsulation (Encapsulation / Access Modifiers)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(PRIVATE\s+SECTION|PROTECTED\s+SECTION)\b", re.I),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(r"\bFOR\s+EVENT\s+[^\n;]+\s+OF\b", re.I),

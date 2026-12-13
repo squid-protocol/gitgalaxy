@@ -15,6 +15,11 @@ confidently gets exactly one bucket:
     in_string                  the call sits inside a string / template literal
     after_nested_def           the call is past the engine's end of the caller (a nested
                                function cut the caller's span short)
+    implicit_conversion        a conversion operator the compiler calls with no call text
+                               (`static_cast<int>(d)`): nothing at the site to extract
+    operator_syntax            (C/C++) an operator overload used as syntax, `operator` not spelled
+    macro_expanded             (C/C++) the callee's name is absent from the site line, which holds a macro call
+    implicit_construction      (C/C++) the callee's name is absent from the site line, no macro (an implicit ctor)
     other
   ambiguous/<step>           named, but only an ambiguous row (receiver/nearest/tie/unseen/overload) --
                              never an edge
@@ -51,7 +56,8 @@ sys.path.insert(0, str(TOOLS))
 import call_graph_resolution as cgr  # noqa: E402
 from callgraph_refs import REFERENCES, corpus_repos, reference_graph  # noqa: E402
 
-from gitgalaxy.core.source_text import read_source
+# the call-site readers live with the gate, which buckets by them too (#3641 step 1)
+_Source, _bare, call_shape = cgr._Source, cgr._bare, cgr.call_shape
 
 # What a bucket usually means, and the issue that fixed or tracks that pattern.
 HINTS = {
@@ -59,6 +65,10 @@ HINTS = {
     "not_extracted/same_name": "a call to a DIFFERENT function of the caller's own name, dropped like recursion",
     "not_extracted/in_string": "the call is written inside a string literal (template `${...}` holes are scanned, #8161)",
     "not_extracted/after_nested_def": "the caller's span ends where a nested function starts",
+    "not_extracted/implicit_conversion": "a conversion operator called implicitly: the site has no call text, so no extractor can name it (reference blind spot, not an engine fix)",
+    "not_extracted/operator_syntax": "an operator overload written as syntax (`a = b`, `*it`, `it++`, `f(x)` on a functor): the site never spells `operator`, so no extractor can name it (C/C++)",
+    "not_extracted/macro_expanded": "the callee comes from a macro's expansion (`FMT_ASSERT`, `FMT_COMPILE`, `EXPECT_*`): the engine is preprocessor-blind by design (C/C++)",
+    "not_extracted/implicit_construction": "the callee's name is not written at the site: an implicit converting constructor (`string_view` from a literal) the compiler inserts (C/C++)",
     "not_extracted/other": "calls_out_to missed the name: check the detector's call extraction for the site",
     "ambiguous/receiver": "x.m() with an untyped receiver: needs receiver typing (#3693 for python)",
     "ambiguous/nearest": "several definitions, the nearest by path was only a guess",
@@ -91,6 +101,34 @@ LEFT JOIN file_data dfd ON dfd.id = dfn.file_id
 """
 
 
+def _is_implicit_conversion(callee: str, line: str) -> bool:
+    """A conversion operator the compiler calls with no call text (`static_cast<int>(d)` calls
+    `operator int`): the site line never spells `operator`, so no call extractor can name it."""
+    return callee.startswith("operator ") and "operator" not in line
+
+
+_C_FAMILY = frozenset({"c", "cpp"})
+_MACRO_CALL = re.compile(r"(?<![\w$])[A-Z][A-Z0-9_]{2,}\s*\(")
+
+
+def _no_call_text_bucket(lang: str, callee: str, line: str, defined_on_line: bool = False) -> str | None:
+    """C/C++: a miss whose callee the site line does not name, split by why. An operator used as syntax
+    (`a = b`) never spells `operator`; a macro's expansion or an implicit converting constructor puts a name
+    in the compiler's AST that is not in the text. None when the line names the callee (an extractable miss).
+
+    `defined_on_line`: the callee is defined on the site line itself. An `operator()` so defined on a macro call's
+    line (`FMT_COMPILE("{}")`) is the macro's own lambda, called by its expansion: no operator syntax to read."""
+    if lang not in _C_FAMILY or not line:
+        return None
+    if callee == "operator()" and defined_on_line and _MACRO_CALL.search(line):
+        return "not_extracted/macro_expanded"
+    if re.match(r"operator\s*(?:[^\w\s]|\"\")", callee):
+        return None if "operator" in line else "not_extracted/operator_syntax"
+    if re.search(rf"(?<![\w$]){re.escape(callee)}(?![\w$])", line):
+        return None
+    return "not_extracted/macro_expanded" if _MACRO_CALL.search(line) else "not_extracted/implicit_construction"
+
+
 def _in_string(text: str, name: str) -> bool:
     """`name(` occurs on the line only inside a quoted or template literal."""
     hits = [m.start() for m in re.finditer(rf"(?<![\w$]){re.escape(name)}\s*[(<]", text)]
@@ -107,29 +145,6 @@ def _in_string(text: str, name: str) -> bool:
         if quote is None:
             return False  # at least one plain-code occurrence
     return True
-
-
-class _Source:
-    def __init__(self, root: Path) -> None:
-        self.root = root
-        self._cache: dict[str, list[str]] = {}
-
-    def line(self, path: str, line: int) -> str:
-        if path not in self._cache:
-            try:
-                self._cache[path] = read_source(self.root / path).text.splitlines()
-            except OSError:
-                self._cache[path] = []
-        lines = self._cache[path]
-        return lines[line - 1].strip() if 0 < line <= len(lines) else ""
-
-    def find_call(self, path: str, start: int, end: int, name: str) -> int | None:
-        """The first line in [start, end] that calls `name`."""
-        pat = re.compile(rf"(?<![\w$]){re.escape(name)}\s*[(<]")
-        for ln in range(start, end + 1):
-            if pat.search(self.line(path, ln)):
-                return ln
-        return None
 
 
 def triage_repo(lang: str, name: str, repo: Path, use_cache: bool = True) -> dict[str, Any]:
@@ -186,19 +201,25 @@ def triage_repo(lang: str, name: str, repo: Path, use_cache: bool = True) -> dic
         site = (graph.sites.get((ks, kd)) or [None])[0]
         where = {"repo": name, "caller": f"{ks[0]}:{ks[1]}", "callee": f"{kd[0]}:{kd[1]}@{kd[2]}", "site": site}
         fn = engine.get(ks)
+        callee = _bare(kd[1])
         if fn is None:
             bucket = "caller_unmapped"
-        elif kd[1] not in fn[3]:
-            if kd[1] == ks[1]:
+        elif callee not in fn[3]:
+            if callee == _bare(ks[1]):
                 bucket = "not_extracted/same_name"
-            elif site and _in_string(src.line(ks[0], site), kd[1]):
+            elif site and _in_string(src.line(ks[0], site), callee):
                 bucket = "not_extracted/in_string"
             elif site and site > fn[2]:
                 bucket = "not_extracted/after_nested_def"
+            elif site and _is_implicit_conversion(callee, src.line(ks[0], site)):
+                bucket = "not_extracted/implicit_conversion"
             else:
-                bucket = "not_extracted/other"
+                here = (kd[0], kd[2]) == (ks[0], site)
+                bucket = (
+                    site and _no_call_text_bucket(lang, callee, src.line(ks[0], site), here)
+                ) or "not_extracted/other"
         else:
-            options = by_pair.get((ks, kd[1]), [])
+            options = by_pair.get((ks, callee), [])
             conf = [o for o in options if o[0] in cgr.CONFIDENT and o[2]]
             if conf:
                 bucket = "confident_other_target" if any(o[1] for o in conf) else "confident_unmapped_target"
@@ -307,31 +328,6 @@ def to_json(result: dict[str, Any], samples: int = 3) -> dict[str, Any]:
         "recall": side(result["recall"]),
         "precision": side(result["precision"]),
     }
-
-
-def call_shape(line: str, name: str) -> tuple[str, str]:
-    """(shape, receiver) of the call to `name` on a source line, keyed on the CALLEE --
-    `requestedCases.push(...parseCaseValue(v))` is a spread call of parseCaseValue, not a
-    call qualified by requestedCases. Shapes: template, spread, constructor, qualified
-    (receiver = the chain's head identifier), chained (`).name(`), bare, other."""
-    n = re.escape(name)
-    m = re.search(rf"(\.\.\.\s*)?(new\s+)?((?:[\w$]+\s*\.\s*)*)(\)\s*\.\s*)?(?<![\w$]){n}\s*[(<`]", line)
-    if not m:
-        return "other", ""
-    spread, new, chain, chained = m.group(1), m.group(2), m.group(3), m.group(4)
-    head = chain.split(".")[0].strip() if chain else ""
-    before = line[: m.start()]
-    if "${" in before and before.rfind("${") > before.rfind("}"):
-        return "template", head
-    if spread:
-        return ("spread-qualified" if head else "spread"), head
-    if new:
-        return "constructor", head
-    if chained:
-        return "chained", ""
-    if head:
-        return "qualified", head
-    return "bare", ""
 
 
 def split(result: dict[str, Any], bucket: str, samples: int = 2) -> str:

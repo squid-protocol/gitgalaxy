@@ -43,6 +43,18 @@ or signature. This is `unreferenced_by_name`'s corollary 3 seen from the calling
   `[Obsolete(...)]`) are declarations, never calls, even with parentheses.
 - Dynamic dispatch (`getattr(o, n)()`, `call_user_func($f)`, `send(:m)`, `eval`) is a call to the
   dispatcher. The dynamic target is not recorded, since there is no AST and no data flow.
+- A call of a value that has no name directly before its argument list or postfix operator draws no entry of its
+  own (#10124, out of contract): `f()?.()` lists `f` once, for the inner call, and `xs[0]!()` or `d[k]?(1)` list
+  nothing, since naming `xs` or `d` would be a false edge. TypeScript's `run<T>!()` is no call at all. A call that
+  does name its callee through an operator (`run?.()`, `f!!(a)`) records the same argument count and types as
+  the plain form, in the languages that record them.
+- A JS / TS tagged template is a call of its tag (`` run`a` ``). A tag with no name draws no entry, as above:
+  `` make()`a` `` and `` styled(B)`a` `` list only the inner call, `` tags[0]`a` `` nothing. A name spaced from its
+  template, on the same or a later line (`` run `a` ``), is read only where a value may start, since prose reads the
+  same (#10124). Known misses: a unit holding a JSX closer, a tag after `)` or `new`, a same-line comment before
+  the name or any comment after it, and a spaced `<T>` or `!`.
+  `$` is a JS/TS name character (#10124): `$(`, `$$(`, `$a(`, `this.$emit(` and the zx tag `` $`ls` `` call the
+  whole name, and `foo$bar(` calls `foo$bar`, never `bar`. `$.each(a, function() {` is no unit and `$.fn.x = function` is; `$.ajax(` calls `ajax`, `jQuery(x)` calls `jQuery` (examined, in contract, #10124). Known miss: `const $ = (x) => x` draws no unit.
 
 **C2 · Keywords are never calls; built-ins are.** A control-flow, declaration or operator
 keyword followed by `(` is not a call: `if (`, `foreach (`, `elseif(`, `returns (`,
@@ -52,7 +64,13 @@ zig's `@intFromEnum(`. A load form that the `import` contract owns (`require(`, 
 `include`) is `import`'s, not a second signal here (COUNT_CONTRACT corollary 4). Keywords are per
 language: `throw` is one in C++, Java and JavaScript, but go's runtime `throw("...")`, matlab's
 and haskell's are functions, so it sits in each keyword language's `_calls_out_ignore`, never in
-the global set (#3645).
+the global set (#3645). A contextual keyword is one only where it is read so: the `of` of `for (const x of (e))` and a type-position `readonly (A | B)[]` are no calls, while `of(x)` and `readonly(x)` are (javascript, typescript; #10128). A keyword written as a member name is a call:
+`p.catch(f)`, `module.if(x)`, `$q->unless(1)` (javascript, typescript, python's soft words, zig, php, perl; #3641;
+swift, groovy, lua's `.` and `:`, and the non-reserved words of dart, including its `..` cascade, and of scala; #10126;
+ruby and crystal's `.`, `&.` and `::`, and powershell's `.` and `::` in any case, touching the name; #10123). A
+word the language reserves even after the dot is not (`_NEVER_MEMBER_WORDS`), nor is crystal's cast `x.as(T)` or its metaclass type `Foo.class`. In javascript and typescript the
+`#` of a private name belongs to that member access (`this.#if(a)` calls `if`, receiver `this`), and
+`in`, `instanceof` and the `of` of a `for (x of (y))` head are operators (`of(a)` elsewhere is a call).
 
 **C3 · Constructors, conversions and macros are calls to the name written.** `new Foo(a)`,
 Python `Foo(a)`, rust `Some(x)`, go `uint32(x)`, C `Py_DECREF(o)` and m4 `AC_DEFUN(...)` are all
@@ -61,6 +79,47 @@ calls to `Foo` / `Some` / `uint32` / `Py_DECREF` / `AC_DEFUN`. A go conversion t
 class, type, variant or macro definition, or labels it `external`. A language whose indexing is
 spelled exactly like a call (matlab `x(1)`) cannot tell the two apart without types. That is an
 inherent limit, recorded per language, not something a rule fix can reach.
+JavaScript in a host file (a `<script>` block of an html file, #10124) is read with the JS call forms of a `.js` file: template-literal holes, tagged templates, JSX tags, keyword-named members, `$` calls, the module unit and the recursion rule. The scan takes the segment's language for these, not the host's (`StructuralExtractor._call_lang`). Open: the detector's segment split has no `<!-- -->` comment guard (prism has one, #9554), so a commented-out `<script>` is still read.
+A JSX / TSX element naming a component is a call to it (#10124, decided by Joe 2026-12-04, CALL-JS-030 /
+CALL-TS-015): `<Foo />`, `<Foo>…</Foo>` and `<UI.Button />` call `Foo` / `Button`. A lowercase intrinsic tag
+(`<div>`, `<motion.div>`) and a fragment are not calls. The engine draws it only on positive evidence from the file
+(`template_holes.jsx_component_names`): the name (for a dotted tag, its head) is imported or declared as a function,
+class or component value, and nothing in the file also binds it as a parameter, destructured target or other
+variable, so `const Icon = props.icon; <Icon />` draws nothing. A dotted tag of a non-relative import draws nothing;
+a bare tag imported from a declared package or `node:` resolves like a bare call (#10145). Known misses: a name
+shadowed anywhere in the file, a tag after `//`, `/*` or a backtick in JSX text, and an opening tag over 2000
+characters.
+A call inside a string's interpolation hole is a call (#3641), also in a multi-line literal that prism blanks as data:
+a groovy triple-double-quoted GString's `${...}` and a PowerShell `@"` here-string's `$(...)` stay in the code stream
+(`template_holes.blank_keeping_multiline_holes`, #10126). Open: PHP heredoc `{$o->m()}` and Python triple-quoted
+f-strings are still blanked whole.
+Ruby and Crystal write a construction as `Const.new` (#3641): the recorded callee stays `new`, and the
+resolver reads it as a call to the class when every segment of `Const` names a repository class or module,
+so it reaches `initialize`, else the class. It draws nothing for a variable or unknown receiver, an
+unscoped core class name (`Hash.new`), a scoped name whose namespaces are not in the class's file, or
+classes of one name it cannot tell apart; a class's own class-level `new` keeps the call (`def self.new`,
+`def Const.new`, one in `class << self`, `define_singleton_method(:new)`). An instance method named `new` is not
+one (#10123).
+A construction through the surrounding class is the same call (#10123): `self.class.new` in a method, and a bare
+`new` or `self.new` in a `def self.x` (or `def Cls.x`, or in `class << self`), reach the owner class's `initialize`; `::Foo.new` and
+`::Api::Client.new` read as `Foo` and `Api::Client` (the root `::` joins nothing before it). A bare `new` in an
+instance method is an instance-method call and draws no construction. Known misses: a local
+variable named `new`, and an owner that is a module (a module and a class cannot be told apart).
+Classes of one name in different modules are told apart by their full module path (#10123): `Alpha::Widget.new`
+reaches `Alpha::Widget`, written nested or as `class Alpha::Widget`, when exactly one class has that path and no
+longer path ends in it. An unscoped or partly scoped name (`Widget.new`, `Inner::Widget.new`) is looked up from
+where the call is written (#10123): the innermost enclosing module or class that declares it wins (Ruby: the nesting
+as written; Crystal: every namespace of the path), and when that class cannot be pinned no other one is picked. A
+rooted `::Widget.new` is never rebound this way. Every other message to such a class follows the same lookup
+(#10123): `Widget.build`, `Widget::build`, `Widget.new.hello`, and a message to a local built with `Widget.new`; a
+method defined only on another class of the name draws no edge. After the enclosing scopes the lookup tries the
+caller class's ancestors (mixins, then superclass; Crystal tries them before the outer namespaces), then the
+top-level class of that name (#10123). A method in `class << self` looks up from the class the block opens, without
+that class's superclass. An ancestor match draws no edge when the ancestor's name fits two paths or another class
+has the caller class's name. A class reopened in several files is one class (#10123): a message reaches the file that
+defines the method, `new` reaches the one file that defines `initialize` (two files defining it draw no edge: load
+order decides), and a method the named class lacks is looked up in the bases that class itself declares (mixins, then
+superclass), never another same-named class's. Not told apart: two such classes in one file.
 A *pattern* is not a call, even though it is spelled like one (#3641, decided by Joe
 2026-09-25): rust `Data::Struct(x) =>` and `Ok(t) =>` in a `match`, and any destructuring
 pattern that only tests or binds, construct nothing. The same `Ok(t)` in an expression is a
@@ -74,6 +133,41 @@ is a pattern too, though its last alternative is followed by the macro's `)`: ru
 blanks it (its `mask` group, #6454). The macro name, a guard's calls and a first operand's calls stay; the
 first operand may hold calls, `[..]` arrays and `{}` closure bodies (balanced groups, two deep), and the pattern is
 still masked.
+
+Scala writes a call whose argument is a block without parentheses (#3641): `xs.foreach { .. }` and
+`x.map[T] { case .. }` call `foreach` / `map`. The dotted form with the `{` on the name's line is read, standard
+library names included (unlike Kotlin's trailing lambda, #6266); a dotted type name before a template body
+(`package a.b {`, `extends a.B {`) is not a call. The receiver-less form (`synchronized {..}`, `intercept[E] {..}`,
+#10126) is read where an expression may start: not a declaration, parent, type ascription or refinement, and not after
+another operand. Infix `xs map {..}` (also `lock synchronized {..}`, `"a" in {..}`) is read when a non-keyword operand (a name, a
+closing `)` `]` `}` or a literal) and a space precede the name on its line; it carries no receiver.
+A Scala 3 colon argument (#10126) is read when deeper-indented lines follow: `xs.foreach:` and `xs.map: x =>` call
+`foreach` / `map`; a receiver-less `locally:` only in this block form (`self: Base =>` is a self type). A `:` that ends a
+template head, a parent list or a name inside `(` / `[` is not a call, and neither is the one-line `xs.map: x => x`
+(a type ascription). The `{` may open on the next line, and the receiver's `.` may end an earlier line
+(`xs.` / `map {..}`; #10126). One newline before the `{` is an argument block, as the language reads it; a blank or
+comment-only line between them is not read, nor is a `{` after a declaration head, a parent list or a return type, or
+under a line ending in `,` or `:`. A type path split after its dot stays split. Infix `xs map:` and a bare
+call after a line ending in `,` are not read. A leading infix word on a continuation line is told apart by its deeper
+indent; one written at the same indent is read as a call.
+
+Lua also calls without parentheses when the one argument is a string or a table (#10126): `f"s"`, `f 'q'`,
+`f[[s]]`, `f{..}`, `o:m"x"` call `f` / `m`. The argument must start on the name's line and the name must not be a
+reserved word (`return {`, `or ""`). An argument on the next line is not read. Groovy's command syntax (`sh 'ls'`,
+`println "x"`) and trailing closures (`xs.each {`, `node {`) are not read (#10126): the first needs statement-position
+and declaration rules, and the tree-sitter-groovy reference cannot score the second.
+
+F# applies a function without parentheses (#10126). Beside `f(`, only the forms whose syntax alone proves an
+application, or an argument beside the name, shows it are read: the right operand of `|>`, `||>` and `|||>` (`xs |> List.map g` calls `map`); the name that
+starts an expression before `<|`, `<||` or `<|||`; and a function with an argument after `do!`, `return!`, `yield!`,
+`match!`, `let! p =`, `use! p =` or `and! p =`. Plain application (`f a b`) is read when the argument starts on the
+name's line and the name starts an expression: a line, or after `=`, `->`, `then` or `else`. After `(`, `[` or `;` a
+capitalised name also needs a literal, `(` or `[` argument, because `(Some x)` is usually a pattern. Type applications
+(`string list`) and a match arm without its bar (`Some x ->`) are not read.
+
+Out of contract: `>>` / `<<` operands (composition builds a value and invokes nothing) and constructor patterns. Not
+read: a bare `return! task`, an argument that starts on the next line or with `{`, and custom operators such as `<|>`
+or `|>>`.
 
 **C4 · A transfer is not a call.** An unconditional jump that does not return (`goto`, COBOL
 `GO TO`, assembly `jmp`, AGC `TC Q` used as a return) is not an invocation. The branch contract
@@ -100,6 +194,19 @@ with a leading `::` (`::std`, `::Store`; #3784, #8161 R1), so `Store::save()` is
 A Go method's own receiver variable is recorded as `self` (`s.store.Get()` in `func (s *S) f` is
 `self.store`; #8161 G1), its receiver type being the method's owner. Positional-invocation languages (jcl, #3292) are the
 one exception to self-removal: a step that runs a program of its own name is not recursion.
+A Python receiver whose first name the file imports outside every function, and the function (or a function around it)
+binds as a variable, is that variable, not the module of the same name: `def f(h): h.g()` draws no module edge (CALL-PY-048). A name the function
+imports itself, loads with `import_module` / `__import__`, declares `global` or takes as `h=h` stays the module. A plain assignment also binds a module: `h = importlib.import_module("a.b")`, `h = __import__("a.b")` (the top package) or `h = m` / `h = pkg.mod` for an imported module (CALL-PY-079 to 084). It is read only when no other bare use of `h` (or `m`) in the file could rebind it: anything but `h.x`, `h = None`, `return h`, `global h` or `h is None` leaves the call unlinked (CALL-PY-085 to 093).
+A JS/TS receiver that names a local object resolves in its own file (#10124): when the file binds `api` once, to an object literal or by `api.run = function`, `api.run()` links to that member, and so does `this.run()` in a sibling member that is not an arrow (CALL-JS-028, 100 to 104). Any doubt about what the name holds (a second binding, a parameter of that name, a reassignment, a spread, an import, a wrapped or nested literal) draws no such link. An imported object is not followed.
+A Ruby/Crystal call split from its receiver at the dot is the same call (#10123): `g.` or `g&.` ending a line, then the name on a following line (blank and comment lines between allowed), and `&.name` leading a line (so also Crystal's block shorthand, `map(&.name)`, `try &.close`; CALL-CR-034); Ruby's `g.` / `title = v` calls `title=`. Heredoc bodies still read as code (Crystal, `<<~'TAG'`) make prose after a full stop look like this, so a name followed by two more bare words is not taken; open: a one-word prose line there, and `::` ending a line before a name other than `new` (CALL-RB-193 to 197, CALL-CR-032, 033).
+
+A Ruby attribute write calls the writer (`x=`), not the reader (#10123): `a.x = v`; every `recv.x` target of a multiple assignment that opens a statement (splat and nested targets too); `rescue => a.x`; `for a.x in`; and `a.x += v` calls both, also split at the dot (`a.\n x += 1`) or on a call-result or index receiver (`f(1).x += 1`, CALL-RB-112, 113, 198 to 204). Open: a multiple-assignment target list split across lines, and Crystal, which still records the reader for every write.
+
+A Ruby/Crystal self-directed message (`m()`, `self.m`, `self.class.m`) from a class whose leaf name another module also uses (#10123) reaches only a method in a file that declares the caller's own full path (`A::W`), or an ancestor of it that no other module shares; a reopening file of `A::W` without `m`, or a subclass of a shared leaf, draws no edge rather than the nearest same-leaf class's `m` (CALL-RB-158).
+
+A Ruby/Crystal unscoped core class name (`Hash`, `File`, `Set`, ...) is a repository class only where a module the caller is written in declares it (`module Foo; class Hash`, #10123): `Hash.new`, `Hash.m` and a local bound by `Hash.new` reach `Foo::Hash` from inside `Foo`, and from anywhere else (or from another module) draw nothing, since that name is the core class (CALL-RB-159, 160).
+
+A Ruby/Crystal `Name.new` where a repository `module` (or Crystal `lib`) is named `Name`, unscoped, scoped (`Foo::Name`), rooted or through a local bound by it, constructs nothing and draws no edge (#10123, CALL-RB-161, 162); a message to the module (`Name.helper`) and a class of another name still resolve (CALL-RB-163). When a module and a class share a leaf in different namespaces the unscoped `Name.new` is not guessed, so it draws nothing.
 
 **C7 · Strings and comments are not calls, and blind is declared, not guessed.**
 `calls_out` is the one rule that runs after `_apply_literal_shield`, so a name inside a string
@@ -118,6 +225,20 @@ empty list, never a heuristic.
   is never a unit of its own, and its body is part of the body it is written in.
 - Comparisons follow the same rule: `call_graph_accuracy.py` gives an anonymous function's
   calls to its enclosing named function, never drops them.
+
+## Rulings on call forms (#3799, owner decision 2026-12-04)
+
+Principle: **capture every real call and dependency, never at the cost of false edges.** These say what the
+sentence at the top means for five forms. They are the contract; "engine today" is where the rules still
+differ, observed on small fixtures and in the graph comparison.
+
+| # | ruling | engine today |
+|---|---|---|
+| R1 | A Crystal setter assignment `obj.x = v` is a call to `x=`. | Records `x`, the wrong name. |
+| R2 | Behind a shell wrapper prefix (`sudo`, `exec`, `nohup`, `time`, `env`, `xargs`, ...) the wrapped command is the call. The wrapper word is also a call only where it is a real command. | After `sudo`, `exec`, `nohup` and `time` it records the wrapped command only. For `env`, `xargs` and `command` followed by a bare command it records the wrapper only. |
+| R3 | Python `(f)(x)` is a call to `f`. | Records nothing, nor for a conditional callee `(A if c else B)(x)`. |
+| R4 | In Scheme `((f a) b)`, `f` is called; the outer application has no named callee. | Records `f`. |
+| R5 | Scheme quasiquote and `syntax-rules` template text is data where it is written, not a call. | Records some template heads. |
 
 ## Edge kinds: every edge has a kind and a confidence (#8161)
 
@@ -145,18 +266,42 @@ one candidate a heuristic prefers, hides it from every consumer. Two such questi
 | open question | kind | today | planned |
 |---|---|---|---|
 | **C platform variants:** one function defined once per OS (libuv's `uv__io_poll` in `linux.c`, `kqueue.c`, `sunos.c`, ...); 71% of C's recall gap | `variant`: one edge to each candidate, with the platform when the file says it | the `tie` row stays (ambiguous, no function edge); every candidate is a `variant` row in `fcall_candidates`, with its platform where the path names one (#8161 PR 3; `docs/function_call_graph.md`) | done. The confident graph is unchanged; union and per-platform views are read from `fcall_candidates`, and the gate reports C recall with and without them (not gated) |
-| **C++ calls the text does not name:** a constructor (`T x;`, `T x{}`, `make_unique<T>`), an overloaded operator (`a + b`), a conversion, a macro that expands to a call it does not spell; about 35% of C++ misses | `ctor`, `operator`, `macro` (and `conversion`, `dtor` as the reference labels them) | `ctor` is drawn (#8161 PR 4, P3): `T x;`, `T x{..}`, `T x = lit;`, `make_unique<T>(..)` reach the class's constructor as `ctor` edges (fmt: 21 judged, 95.2% precision; the reference's `ctor` edges linked 16.5% -> 17.3%). `operator`, `macro` and `conversion` are still not drawn. The libclang reference labels its edges with these kinds (`clang_callgraph.py` `edge_kinds`), and the gate reports named-call, labelled-kinds and full-reference recall | `operator` (needs operand types) and `macro` edges |
+| **C++ calls the text does not name:** a constructor (`T x;`, `T x{}`, `make_unique<T>`), an overloaded operator (`a + b`), a conversion, a macro that expands to a call it does not spell; about 35% of C++ misses | `ctor`, `operator`, `macro` (and `conversion`, `dtor` as the reference labels them) | `ctor` is drawn (#8161 PR 4, P3): `T x;`, `T x{..}`, `T x = lit;`, `make_unique<T>(..)` reach the class's constructor as `ctor` edges (fmt: 21 judged, 95.2% precision; the reference's `ctor` edges linked 16.5% -> 17.3%). A namespace-qualified site (`fmt::memory_buffer buf;`) takes the same namespace-qualified path as a written `fmt::file f(1, 2);` (#9328: fmt `ctor` judged 22 -> 30 at 96.7% precision, the reference's `ctor` edges linked 216 -> 223 of 625). `operator`, `macro` and `conversion` are still not drawn. The libclang reference labels its edges with these kinds (`clang_callgraph.py` `edge_kinds`), and the gate reports named-call, labelled-kinds and full-reference recall | `operator` (needs operand types) and `macro` edges |
 
 C3 is unchanged: a constructor, conversion or macro *written by name* (`new Foo(a)`, `uint32(x)`,
 `Py_DECREF(o)`) is a `call` to the name written. The kinds above cover the calls whose callee the text does
 not write.
+
+## Delta scans and saved facts (#10125)
+
+An incremental scan reads an unchanged file's calls, imports and import names from the baseline DB, not from its
+text. The save records the version of those facts by language (`repo_data.fact_versions`,
+`state_rehydrator.FACT_VERSIONS`), and a delta scans a file saved at an older version again, once. A change to what
+the engine extracts into a persisted per-file fact bumps that language's number, or delta no longer equals full.
+
+## Known-answer cases in keyword-rosetta
+
+[keyword-rosetta](https://github.com/squid-protocol/keyword-rosetta) holds a hand-written oracle of the callees
+each control folder must and must not emit (`calls_out_truth.json`, derived from the sources with the engine out
+of the loop). Its `check_calls_out_truth` tool compares that oracle with the folder's manifest, not with a scan.
+
+- **batch, mlir, hlo** have 12-probe control folders with oracle entries (keyword-rosetta#150).
+- **First batch of call-form plants** (keyword-rosetta#153): a call inside a string and inside a comment, a
+  function passed by name, a chained call, a constructor call, and `if (` look-alikes. python, javascript,
+  typescript, java and go landed in keyword-rosetta#193. c and cpp (keyword-rosetta#194) and python's `if (`
+  look-alike (keyword-rosetta#197) were still in review on 2026-12-09.
+- **Not planted:** a `while (` look-alike (a real loop moves the planted branch count), and a constructor call
+  in C, which has none. Go's is a named factory call.
 
 ## Fallback families
 
 | family | pattern | languages |
 |---|---|---|
 | C-style | `CALLS_OUT_C_STYLE` `\b(name)\s*\(` | the C-family languages, from ada to zig |
-| Ruby | `CALLS_OUT_RUBY`: `obj.name`, `name(`, `name?`/`name!`, a statement-opening command (`puts x`); never a bare word (#3377) | ruby |
+| Ruby | `CALLS_OUT_RUBY`: `obj.name`, `name(`, `name?`/`name!`, a statement-opening command (`puts x`), a command with an argument opening a statement inside a line (`x = f y`, `a; f y`, `{ |p| f p }`, `then f y`; the argument starts with a name, number, quote, `@`, `$` or `:sym`, not `%` or `[`, #10128), a bare name given a block (`run do`, `wrap {}`, #3641; `{` also after a command word or a comma, `puts wrap {}`, #10123); never any other bare word (#3377). `raise` is an error exit and is not recorded (Crystal too) | ruby |
+| F# | `CALLS_OUT_FSHARP`: `name(`, the operand of a pipe, a function with an argument after a bang keyword, plain application (#10126) | fsharp |
+| OCaml | `CALLS_OUT_OCAML`: a lowercase value at an expression start given an argument (juxtaposition, labelled `~a:`), the operand of `|>`, the head of `@@` (#10702); a constructor, `int list` type or `::` is no call | ocaml |
+| R | `CALLS_OUT_R`: `name(` and `pkg::name(`; `function(`, `if (` and the other keywords, and `x$f(` / `x@f(` members are no call; a brace-less `f <- function(x) x` is a unit to the end of its expression (#10705) | r |
 | CALL verb | `CALLS_OUT_CALL_VERB` | assembly, fortran, pli, rexx, db2_sql |
 | command position | `CALLS_OUT_COMMAND_POSITION` + a keyword `_calls_out_ignore` | tcl, powershell, livecode |
 | lisp | `CALLS_OUT_LISP_FAMILY` | scheme |
@@ -197,7 +342,7 @@ fixed it: the census below predates that fix.
 | fortran | CALL verb | 139 | 415 | agrees (CALL) |
 | glsl | C-style | 0 | 0 | no functions sliced on the crucible (no evidence) |
 | go | C-style | 897 | 4,732 | K: `func` literal (436); conversions `uint32(x)` are calls (C3) |
-| groovy | C-style | 745 | 1,760 | A: `@Issue(` etc. (71) |
+| groovy | C-style | 745 | 1,760 | A: `@Issue(` etc. (71). Not captured: command syntax (`sh 'ls'`) and trailing closures (`xs.each {`) (#10126) |
 | haskell | own | 147 | 281 | own juxtaposition rule (#6454: `f x`, `f (g x)`, `Just x`, signatures masked, `return`/`try`/`catch`/`finally` are calls); `f $ x` / `f $! x` / `withObject "k" $ ...` heads are calls and a definition's left side (`f (Foo a) = ...`, `let g x = ...`) is masked; a column-0 `#ifdef` / `#else` / `#endif` line no longer ends a function body (#6454); a prime ending an identifier (`t'`) is never a char-literal quote, so two on one line no longer blank the code between them (#6454); a module-qualified head (`BL.writeFile p x`, `Map.fromList (..)`, `Q.Con x`, up to 4 qualifier segments) is a call named by its last segment (#6454); still attributes where-bound bodies to the parent -- R (ledgered #3264) |
 | hlasm | own | 1 | 0 | agrees (`=V()` only; system macros a ledgered recall gap) |
 | hlo | own | 0 | 0 | agrees (`calls=`/`to_apply=`); no functions sliced |
@@ -208,7 +353,7 @@ fixed it: the census below predates that fix.
 | json | blind | -- | -- | agrees (C7: declared blind) |
 | kotlin | C-style | 28 | 35 | A: `@Throws(`, `@JvmName(` |
 | livecode | command position | 1,063 | 2,527 | K: `private` 250, `public` 99, `command` 95, `variable`, `case`, `break`, `module`, `handler`, `default`, `constant` (~800 of 2,527) |
-| lua | C-style | 1,370 | 3,301 | K: `not (`/`or (`/`and (`; D (`local function f`, 55). A call after `..` or `not` is captured (pinned per shape, #5640). Not captured: `f"s"`, `f{...}`, `f[[s]]` (no parenthesis). A top-level `name = function` has no named unit, so its calls are not stored (C8, #5685); the #5630 oracle blames them on the previous unit |
+| lua | C-style | 1,370 | 3,301 | K: `not (`/`or (`/`and (`; D (`local function f`, 55). A call after `..` or `not` is captured (pinned per shape, #5640). `f"s"`, `f{...}`, `f[[s]]` are captured (#10126); not an argument starting on the next line. A top-level `name = function` has no named unit, so its calls are not stored (C8, #5685); the #5630 oracle blames them on the previous unit |
 | m4 | C-style | 39 | 142 | agrees (macro invocations are calls) |
 | makefile | own | 1 | 0 | agrees (`$(call f)`) |
 | markdown | blind | -- | -- | agrees (C7: declared blind) |
@@ -280,3 +425,7 @@ detector's `splice()` over every crucible file of each language. It tallied `cal
 for each raw capture, the word before it. That preceding-word table is what separates `def:`,
 `function:`, `@` and `->`/`.` contexts. Keyword candidates were checked against a reserved-word
 list and read by hand, because most list hits (`get`, `open`, `next`) are ordinary method names.
+
+A Ruby/Crystal `Const.new` (also `::Const.new`, `Const::new`) where no repository class or module carries the leaf constant (`Hash`, `Set`, `Struct`, `Net::HTTP`, an undefined name), or a local bound by it, is a library constructor and draws no edge, even when the repository defines some `new` method (#10123, CALL-RB-164, 165). A reopened or nested repository class of that name keeps its resolution (CALL-RB-159); a receiver that is not a constant (`x.new`) is unchanged.
+
+A Crystal generic receiver (`Box(Int32).new`, `::Box(T)::new`, `Hash(String, Array(Int32)).new`) is a type: its argument list is blanked before the scan (the language's `_calls_out_rewrite`), so the receiver reads as the constant `Box` and there is no call to `Box(`. `Box(Int32).new` constructs a repository `Box` like `Box.new`; `Hash(K, V).new` is a library constructor and draws no edge (#10123). Ruby is unchanged (`Foo(1).new` there is a method result).

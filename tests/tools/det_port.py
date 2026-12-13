@@ -21,6 +21,7 @@ summary.json / check.json carry them as parity_warnings: a hint where to look, n
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -54,6 +55,48 @@ def proof_order(names: list[str]) -> list[str]:
 
 
 PROOF_TIMEOUT = 3600  # seconds per case
+
+# `run --idiomatic [--telemetry FILE] [--emit-companions]`: the #10728 idiomatic passes on every port of the run, the
+# exit route gated per program by FILE's cobolrt RuleTelemetry ({PROGRAM-ID: {rule: hits}}, a program absent: no
+# rewrite), and the #10696 Port / Codec companions. Empty: the defaults.
+PROFILE: dict[str, Any] = {}
+
+
+def profile_kwargs(program: str) -> dict[str, Any]:
+    """det.program.translate keyword arguments PROFILE adds for `program` (its PROGRAM-ID)."""
+    out: dict[str, Any] = {"emit_companions": True} if PROFILE.get("emit_companions") else {}
+    if not PROFILE.get("idiomatic"):
+        return out
+    counts = (PROFILE.get("telemetry") or {}).get(program.upper())
+    return {**out, "idiomatic": True, **({"telemetry_counts": counts} if counts is not None else {})}
+
+
+# #10921: the curated data of the contract's quirks and rulings sections
+CONTRACT_DATA = Path(__file__).resolve().parents[1] / "equivalence" / "contract"
+
+
+def contract_data() -> tuple[str, dict, dict]:
+    """(digest, quirks, rulings) of the curated files. The digest keys the port cache, so an edit re-emits."""
+    raw = [(CONTRACT_DATA / f"{n}.json").read_bytes() for n in ("quirks", "rulings")]
+    return hashlib.sha256(b"\0".join(raw)).hexdigest(), json.loads(raw[0]), json.loads(raw[1])
+
+
+def write_contract(port: Path, res: Any, source: Path, corpus: str, rel_source: str, project: Path) -> None:
+    """#10921: the must-not-change contract of one translated program, `port/contract/<Service>.json` and `.md`."""
+    from gitgalaxy.core.source_text import read_source
+    from gitgalaxy.tools.cobol_to_java.det import contract as K
+
+    text = read_source(source).text
+    _, quirks, rulings = contract_data()
+    found, applicable = K.curated(quirks, rulings, corpus, rel_source, text)
+    c = K.build_contract(res.service, res.java, text, source.name, res.record_layouts, found, applicable,
+                         res.sql_hosts, K.dto_layouts(project, res.java), res.file_layouts,
+                         K.entity_layouts(project, res.java), K.screen_layouts(project, res.java))  # fmt: skip
+    (port / "contract").mkdir(parents=True, exist_ok=True)
+    (port / "contract" / f"{res.service}.json").write_text(K.to_json(c), encoding="utf-8")
+    (port / "contract" / f"{res.service}.md").write_text(K.render_markdown(c), encoding="utf-8")
+
+
 PKG_DIR = PKG.replace(".", "/")
 
 
@@ -67,16 +110,69 @@ def estate(corpus: Path, work: Path) -> Path:
 
     (work / "estate").mkdir(parents=True, exist_ok=True)
     clean = equivalence_cache.refactor(corpus, work / "estate", scan=True)  # (once per corpus and engine)
-    project = jtm.generate(clean, "h2", jtm.MATRIX["h2"], work / "estate")
+    project = equivalence_cache.generate(corpus, clean, "h2", jtm.MATRIX["h2"], work / "estate", scan=True)
     done.write_text(str(project) + "\n", encoding="utf-8")
     return project
 
 
+# case.json keys the translation never reads: a change to only these re-uses the cached port (#8599)
+NOT_TRANSLATED = ("scenarios", "notes")
+_TOOL_FILES = ("det_port.py", "equivalence_common.py", "equivalence_java.py", "det_parity.py")
+
+
+class _NotCached(Exception):
+    """A translation that failed: its result is returned, never cached."""
+
+
+def translate_key(case: dict[str, Any], style: str, typed: bool, groups: bool) -> str:
+    """What the translation of `case` reads besides the corpus and the engine (those key the cache entry): the case
+    without its scenarios and notes, the layers, and the bytes of the tools that shape the port."""
+    h = hashlib.sha256()
+    body = {k: v for k, v in case.items() if k not in NOT_TRANSLATED}
+    proto = os.environ.get("GITGALAXY_DET_PROTO", "")  # the prototype switches (det/program.proto) shape the port too
+    h.update(json.dumps([body, style, typed, groups, *([PROFILE] if PROFILE else []), *([proto] if proto else [])],
+                        sort_keys=True, ensure_ascii=False).encode("utf-8"))  # fmt: skip
+    for f in _TOOL_FILES:
+        h.update(f.encode() + b"\0" + (TOOLS / f).read_bytes() + b"\0")
+    return h.hexdigest()
+
+
 def port_case(name: str, work: Path, project: Path, corpus: Path, style: str = "dispatch",
               typed: bool = False, groups: bool = False) -> dict[str, Any]:  # fmt: skip
+    """`_port_case`, from the cache when this port's translate fingerprint was translated before: a case-only change
+    (its scenarios, its notes) keeps the fingerprint, so `refresh` no longer translates the program again (#8599)."""
+    import equivalence as eq
+    import equivalence_cache as ec
+
+    if ec.root() is None:
+        return _port_case(name, work, project, corpus, style, typed, groups)
+    extra = translate_key(eq.load_case(name), style, typed, groups)
+
+    def build(entry: Path) -> None:
+        res = _port_case(name, entry, project, corpus, style, typed, groups)
+        if res.get("translated") is False or "statements" not in res:
+            raise _NotCached(json.dumps(res))
+        (entry / "result.json").write_text(json.dumps(res), encoding="utf-8")
+
+    try:
+        entry = ec.port_entry(corpus, f"{name}\0{extra}", build)
+    except _NotCached as e:
+        return json.loads(str(e))
+    for sub in ("port", "generated"):
+        dest = work / name / sub
+        shutil.rmtree(dest, ignore_errors=True)
+        if (entry / name / sub).is_dir():
+            shutil.copytree(entry / name / sub, dest)
+    return json.loads((entry / "result.json").read_text(encoding="utf-8"))
+
+
+def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = "dispatch",
+               typed: bool = False, groups: bool = False) -> dict[str, Any]:  # fmt: skip
     import equivalence as eq
 
+    from gitgalaxy.tools.cobol_to_java.det import beans
     from gitgalaxy.tools.cobol_to_java.det import program as P
+    from gitgalaxy.tools.cobol_to_java.port_runner import write_paragraph_methods
 
     case = eq.load_case(name)
     stub = _service_stub(project, case["program"], case["program_source"])
@@ -98,15 +194,22 @@ def port_case(name: str, work: Path, project: Path, corpus: Path, style: str = "
         # case.json `strict_copy` (#4486): refuse a SYSLIB collision instead of taking the first library's member
         r = P.translate(program_file(case, corpus), dirs, stub, PKG, P.estate_files(project), project, style, typed,
                         groups, effective_options(case).layers, strict_copy=bool(case.get("strict_copy")),
-                        layouts=engine_layouts(project, corpus, case["program_source"]))  # fmt: skip
+                        layouts=engine_layouts(project, corpus, case["program_source"]),
+                        **profile_kwargs(case["program"]))  # fmt: skip
     except Exception as e:
         out.update({"translated": False, "error": f"{type(e).__name__}: {e}"})
         return out
     translated.append(r)
     (port / "service").mkdir(parents=True, exist_ok=True)
     (port / "service" / f"{r.service}.java").write_text(r.java, encoding="utf-8")
+    write_paragraph_methods(port / "service" / f"{r.service}.java", r.stats.get("paragraph_methods"))
+    if PROFILE.get("emit_contract"):
+        write_contract(port, r, program_file(case, corpus), case["corpus"], case["program_source"], project)
     for x in r.extra:  # #5106: the sibling programs of the same source the program CALLs, each its own service
         (port / "service" / f"{x.service}.java").write_text(x.java, encoding="utf-8")
+        if x.stats.get("companion"):  # an idiomatic pass's record DTOs: a file of the port, no program
+            continue
+        write_paragraph_methods(port / "service" / f"{x.service}.java", x.stats.get("paragraph_methods"))
         r.stats["statements"] += x.stats["statements"]
         r.stats["translated"] += x.stats["translated"]
         r.stats["holes"] = [*r.stats["holes"], *x.stats["holes"]]
@@ -115,23 +218,32 @@ def port_case(name: str, work: Path, project: Path, corpus: Path, style: str = "
     for extra in _extra_programs(case):  # the programs the task LINKs to, and those it CALLs: translated the same way
         x_stub = _service_stub(project, extra["program"], extra["program_source"])  # #6839: an HLASM LINK target too
         try:
-            x = P.translate(corpus / extra["program_source"], dirs, x_stub, PKG, P.estate_files(project), project,
+            x = P.translate(program_file(case, corpus, extra["program_source"]), dirs, x_stub, PKG, P.estate_files(project), project,
                             style, typed, groups, effective_options(case, program=extra["program"]).layers,
                             strict_copy=bool(case.get("strict_copy")),
-                            layouts=engine_layouts(project, corpus, extra["program_source"]))  # fmt: skip
+                            layouts=engine_layouts(project, corpus, extra["program_source"]),
+                            **profile_kwargs(extra["program"]))  # fmt: skip
         except Exception as e:
             out.update({"translated": False, "error": f"{extra['program']}: {type(e).__name__}: {e}"})
             return out
         (port / "service" / f"{x.service}.java").write_text(x.java, encoding="utf-8")
+        write_paragraph_methods(port / "service" / f"{x.service}.java", x.stats.get("paragraph_methods"))
+        if PROFILE.get("emit_contract"):
+            src = program_file(case, corpus, extra["program_source"])
+            write_contract(port, x, src, case["corpus"], extra["program_source"], project)
+        for c in getattr(x, "extra", []):
+            if c.stats.get("companion"):
+                (port / "service" / f"{c.service}.java").write_text(c.java, encoding="utf-8")
         r.stats["statements"] += x.stats["statements"]
         r.stats["translated"] += x.stats["translated"]
         r.stats["holes"] += x.stats["holes"]
         called_holes += [f"{extra['program']}: {h}" for h in x.stats["holes"]]
         translated.append(x)
         r.stats["warnings"] = [*r.stats.get("warnings", []), *x.stats.get("warnings", [])]
-    for rel, text in P.runtime_files(PKG, P.has_batch(project)).items():
+    for rel, text in P.project_runtime(PKG, project).items():
         (port / rel).parent.mkdir(parents=True, exist_ok=True)
         (port / rel).write_text(text, encoding="utf-8")
+    beans.apply_dir(port / "service")  # #10913 (proto `beans`): the file stores as beans; a no-op otherwise
     _snapshot_generated(port.parent / "generated", project, stub, [t.java for t in translated])
     out.update({"statements": r.stats["statements"], "translated_statements": r.stats["translated"],
                 "holes": r.stats["holes"]})  # fmt: skip
@@ -215,6 +327,9 @@ def _parity(port: Path, corpus: Path, programs: list[tuple[str, str]]) -> dict[s
     return {"parity": rows, "parity_warnings": warnings}
 
 
+JAVA_ERROR_CHARS = 1200  # #8215: how much of a failed Java build the summary row keeps
+
+
 def prove(name: str, work: Path, faults: str) -> dict[str, Any]:
     t0 = time.monotonic()
     out = _prove(name, work, faults)
@@ -252,9 +367,14 @@ def _prove(name: str, work: Path, faults: str) -> dict[str, Any]:
     out = {"proof_rc": rc, "proved": rc == 0 and bool(rep) and not rep.get("java_failed"),
            "java_failed": bool(rep.get("java_failed")), "log": str(log),
            "phases": json.loads(phases.read_text(encoding="utf-8")) if phases.is_file() else {}}  # fmt: skip
+    if rep.get("runtime_rules"):  # #4713: runtime rules exercised during the det proof
+        out["runtime_rules"] = rep["runtime_rules"]
     if rep.get("cobol_compile_failed"):  # #4493: only when set (python-test-traps.md: no always-present empty key)
         out["cobol_compile_failed"] = True
         out["cobc_stderr"] = rep.get("cobc_stderr", "")
+    if rep.get("java_failed") and rep.get("feedback"):  # #8215: why the Java side never built (only when set)
+        text = str(rep["feedback"]).replace("### The Java side did not build or run", "")
+        out["java_error"] = text.strip()[:JAVA_ERROR_CHARS]
     return out
 
 
@@ -385,20 +505,25 @@ def check(args: argparse.Namespace) -> int:
         env.setdefault("GITGALAXY_LICENSE_KEY", "COMMUNITY_FREE_TIER")  # (no licence delay per estate scan)
         subprocess.run(argv, cwd=repo, check=True, stdout=subprocess.DEVNULL, env=env)  # noqa: S603
 
-    base = args.base
-    if base is None:
+    def translate_base() -> Path:
         tree = work / "base-tree"
         subprocess.run(["git", "-C", str(REPO_ROOT), "worktree", "remove", "--force", str(tree)],  # noqa: S603, S607
                        check=False, capture_output=True)  # fmt: skip
         subprocess.run(["git", "-C", str(REPO_ROOT), "worktree", "add", "--detach", str(tree), args.base_ref],  # noqa: S603, S607
                        check=True, capture_output=True)  # fmt: skip
         try:
-            base = work / "base"
-            translate(tree, base)
+            translate(tree, work / "base")
         finally:
             subprocess.run(["git", "-C", str(REPO_ROOT), "worktree", "remove", "--force", str(tree)],  # noqa: S603, S607
                            check=False, capture_output=True)  # fmt: skip
-    translate(REPO_ROOT, work / "new")
+        return work / "base"
+
+    # #10961: the two sides run side by side (each its own process, tree and work directory; equivalence_cache locks
+    # per key): one after the other they took the det sweep's `plan` job to 32 of its 45 minutes
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        new = ex.submit(translate, REPO_ROOT, work / "new")
+        base = args.base if args.base is not None else ex.submit(translate_base).result()
+        new.result()
     rows = compare(base, work / "new")
     summary = work / "new" / "summary.json"
     parity = {x["case"]: x.get("parity_warnings", [])
@@ -447,6 +572,14 @@ def main() -> int:
     r.add_argument("--style", choices=("dispatch", "structured"), default="dispatch",
                    help="structured: paragraphs as named methods called directly where the program has no GO TO / "
                         "HANDLE (else dispatch)")  # fmt: skip
+    r.add_argument("--idiomatic", action="store_true", help="the #10728 idiomatic passes (local promotion, leaf "
+                   "parameters, record DTOs; the exit route only with --telemetry)")  # fmt: skip
+    r.add_argument("--telemetry", type=Path, help="with --idiomatic: JSON {PROGRAM-ID: {rule: hits}} of cobolrt "
+                   "RuleTelemetry, the exit route's evidence per program")  # fmt: skip
+    r.add_argument("--emit-companions", action="store_true", help="the #10696 Port interface and Codec class beside "
+                   "each service")  # fmt: skip
+    r.add_argument("--emit-contract", action="store_true", help="#10921: the must-not-change contract of each "
+                   "program (port/contract/<Service>.json and .md)")  # fmt: skip
     c = sub.add_parser("check", help="which ports change against a base (a git ref, or an earlier work directory)")
     c.add_argument("cases", nargs="*", help="default: every case")
     c.add_argument("--work", type=Path, required=True)
@@ -461,6 +594,14 @@ def main() -> int:
     import equivalence as eq
     import mainframe_corpus as mc
 
+    if args.emit_companions:
+        PROFILE["emit_companions"] = True
+    if args.emit_contract:
+        PROFILE["emit_contract"] = contract_data()[0]
+    if args.idiomatic:
+        PROFILE.update({"idiomatic": True})
+        if args.telemetry:
+            PROFILE["telemetry"] = json.loads(args.telemetry.read_text(encoding="utf-8"))
     names = list(args.cases)
     if args.all_proven:
         names += sorted(p.parent.name for p in eq.CASES.glob("carddemo-*/case.json") if (p.parent / "port").is_dir())

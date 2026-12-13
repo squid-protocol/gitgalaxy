@@ -1,0 +1,4 @@
+MADE-UP RECORD C. NOT CARDDEMO DATA: AWS.M2.CARDEMO.FTP.TEST IS NOT SHIPPED.****
+MADE-UP RECORD A. 0123456789 abcdefghij !#$%&()+,-./:;<=>?@_********************
+MADE-UP RECORD B.      EMBEDDED      BLANKS*************************************
+MADE-UP RECORD A. 0123456789 abcdefghij !#$%&()+,-./:;<=>?@_********************

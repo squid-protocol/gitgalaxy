@@ -1,0 +1,405 @@
+# M4 / Autoconf graph shapes (#10127). Every source here is ours. `status` is what the engine draws today.
+# A macro definition is a unit; `include` and kin are file imports; a macro is invoked with or without parentheses.
+
+[[case]]
+id = "IMP-M4-001"
+kind = "import"
+title = "include(file)"
+shape = "import:include+unquoted"
+status = "supported"
+expect = ["main.m4 -> lib.m4"]
+[case.files]
+"main.m4" = '''
+include(lib.m4)
+'''
+"lib.m4" = '''
+define([helper], [x])
+'''
+
+[[case]]
+id = "IMP-M4-002"
+kind = "import"
+title = "include([file])"
+shape = "import:include+bracket"
+status = "supported"
+expect = ["main.m4 -> lib.m4"]
+[case.files]
+"main.m4" = '''
+include([lib.m4])
+'''
+"lib.m4" = '''
+define([helper], [x])
+'''
+
+[[case]]
+id = "IMP-M4-003"
+kind = "import"
+title = "include(`file')"
+shape = "import:include+backtick"
+status = "supported"
+expect = ["main.m4 -> lib.m4"]
+[case.files]
+"main.m4" = '''
+include(`lib.m4')
+'''
+"lib.m4" = '''
+define([helper], [x])
+'''
+
+[[case]]
+id = "IMP-M4-004"
+kind = "import"
+title = "sinclude"
+shape = "import:sinclude+bracket"
+status = "supported"
+expect = ["main.m4 -> lib.m4"]
+[case.files]
+"main.m4" = '''
+sinclude([lib.m4])
+'''
+"lib.m4" = '''
+define([helper], [x])
+'''
+
+[[case]]
+id = "IMP-M4-005"
+kind = "import"
+title = "m4_include"
+shape = "import:m4_include+bracket"
+status = "supported"
+expect = ["main.m4 -> lib.m4"]
+[case.files]
+"main.m4" = '''
+m4_include([lib.m4])
+'''
+"lib.m4" = '''
+define([helper], [x])
+'''
+
+[[case]]
+id = "IMP-M4-006"
+kind = "import"
+title = "m4_sinclude"
+shape = "import:m4_sinclude+bracket"
+status = "supported"
+expect = ["main.m4 -> lib.m4"]
+[case.files]
+"main.m4" = '''
+m4_sinclude([lib.m4])
+'''
+"lib.m4" = '''
+define([helper], [x])
+'''
+
+[[case]]
+id = "IMP-M4-007"
+kind = "import"
+title = "include with a directory"
+shape = "import:m4_include+bracket"
+status = "supported"
+expect = ["main.m4 -> build-aux/lib.m4"]
+[case.files]
+"main.m4" = '''
+m4_include([build-aux/lib.m4])
+'''
+"build-aux/lib.m4" = '''
+define([helper], [x])
+'''
+
+[[case]]
+id = "IMP-M4-008"
+kind = "import"
+title = "include after other text on the line"
+shape = "import:include+bracket+mid-line"
+status = "gap"
+issue = 10127
+expect = ["main.m4 -> lib.m4"]
+observed = []
+[case.files]
+"main.m4" = '''
+AS_IF([true], [include([lib.m4])])
+'''
+"lib.m4" = '''
+define([helper], [x])
+'''
+
+[[case]]
+id = "IMP-M4-009"
+kind = "import"
+title = "a dnl-commented include"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.m4" = '''
+dnl include([lib.m4])
+'''
+"lib.m4" = '''
+define([helper], [x])
+'''
+
+[[case]]
+id = "IMP-M4-010"
+kind = "import"
+title = "a #-commented include"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.m4" = '''
+# include([lib.m4])
+'''
+"lib.m4" = '''
+define([helper], [x])
+'''
+
+[[case]]
+id = "IMP-M4-011"
+kind = "import"
+title = "a doubly quoted include"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.m4" = '''
+echo [[include([lib.m4])]]
+'''
+"lib.m4" = '''
+define([helper], [x])
+'''
+
+[[case]]
+id = "IMP-M4-012"
+kind = "import"
+title = "a macro whose name ends in include"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.m4" = '''
+my_include([lib.m4])
+'''
+"lib.m4" = '''
+define([helper], [x])
+'''
+
+[[case]]
+id = "CALL-M4-001"
+kind = "call"
+title = "a macro calls a macro with arguments"
+shape = "call:macro"
+status = "supported"
+expect = ["main.m4:MY_TOP -> main.m4:MY_HELPER"]
+[case.files]
+"main.m4" = '''
+AC_DEFUN([MY_HELPER], [echo help])
+AC_DEFUN([MY_TOP], [
+  MY_HELPER([a])
+])
+'''
+
+[[case]]
+id = "CALL-M4-002"
+kind = "call"
+title = "a call into an included file"
+shape = "call:macro"
+status = "supported"
+expect = ["main.m4:MY_TOP -> lib.m4:MY_HELPER"]
+[case.files]
+"main.m4" = '''
+m4_include([lib.m4])
+AC_DEFUN([MY_TOP], [
+  MY_HELPER([a])
+])
+'''
+"lib.m4" = '''
+AC_DEFUN([MY_HELPER], [echo help])
+'''
+
+[[case]]
+id = "CALL-M4-003"
+kind = "call"
+title = "a call outside any definition"
+shape = "call:macro"
+status = "gap"
+issue = 10127
+expect = ["main.m4:<module> -> main.m4:MY_HELPER"]
+observed = []
+[case.files]
+"main.m4" = '''
+AC_DEFUN([MY_HELPER], [echo help])
+MY_HELPER([a])
+'''
+
+[[case]]
+id = "CALL-M4-004"
+kind = "call"
+title = "a define-defined macro"
+shape = "call:macro"
+status = "supported"
+expect = ["main.m4:top -> main.m4:helper"]
+[case.files]
+"main.m4" = '''
+define(`helper', `x')
+define(`top', `helper(1)')
+'''
+
+[[case]]
+id = "CALL-M4-005"
+kind = "call"
+title = "a call as an argument"
+shape = "call:macro"
+status = "supported"
+expect = ["main.m4:MY_TOP -> main.m4:MY_HELPER"]
+[case.files]
+"main.m4" = '''
+AC_DEFUN([MY_HELPER], [echo help])
+AC_DEFUN([MY_TOP], [
+  echo [MY_HELPER([a])]
+])
+'''
+
+[[case]]
+id = "CALL-M4-006"
+kind = "call"
+title = "a bare invocation"
+shape = "call:bare"
+status = "gap"
+issue = 10127
+expect = ["main.m4:MY_TOP -> main.m4:MY_HELPER"]
+observed = []
+[case.files]
+"main.m4" = '''
+AC_DEFUN([MY_HELPER], [echo help])
+AC_DEFUN([MY_TOP], [
+  MY_HELPER
+])
+'''
+
+[[case]]
+id = "CALL-M4-007"
+kind = "call"
+title = "AC_REQUIRE names the macro"
+shape = "call:require"
+status = "out-of-contract"
+why = "docs/calls_out_rule_contract.md C1: dispatch by a name passed as an argument is a call to the dispatcher (`AC_REQUIRE`, `indir`); the target is not recorded"
+expect = ["main.m4:MY_TOP -> main.m4:MY_HELPER"]
+observed = []
+[case.files]
+"main.m4" = '''
+AC_DEFUN([MY_HELPER], [echo help])
+AC_DEFUN([MY_TOP], [
+  AC_REQUIRE([MY_HELPER])
+])
+'''
+
+[[case]]
+id = "CALL-M4-008"
+kind = "call"
+title = "m4_require names the macro"
+shape = "call:require"
+status = "out-of-contract"
+why = "docs/calls_out_rule_contract.md C1: dispatch by a name passed as an argument is a call to the dispatcher (`AC_REQUIRE`, `indir`); the target is not recorded"
+expect = ["main.m4:MY_TOP -> main.m4:MY_HELPER"]
+observed = []
+[case.files]
+"main.m4" = '''
+AC_DEFUN([MY_HELPER], [echo help])
+AC_DEFUN([MY_TOP], [
+  m4_require([MY_HELPER])
+])
+'''
+
+[[case]]
+id = "CALL-M4-009"
+kind = "call"
+title = "indir calls by quoted name"
+shape = "call:indirect"
+status = "out-of-contract"
+why = "docs/calls_out_rule_contract.md C1: dispatch by a name passed as an argument is a call to the dispatcher (`AC_REQUIRE`, `indir`); the target is not recorded"
+expect = ["main.m4:MY_TOP -> main.m4:MY_HELPER"]
+observed = []
+[case.files]
+"main.m4" = '''
+AC_DEFUN([MY_HELPER], [echo help])
+AC_DEFUN([MY_TOP], [
+  indir([MY_HELPER], [a])
+])
+'''
+
+[[case]]
+id = "CALL-M4-010"
+kind = "call"
+title = "a dnl-commented call"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.m4" = '''
+AC_DEFUN([MY_HELPER], [echo help])
+AC_DEFUN([MY_TOP], [
+  dnl MY_HELPER([a])
+])
+'''
+
+[[case]]
+id = "CALL-M4-011"
+kind = "call"
+title = "a #-commented call"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.m4" = '''
+AC_DEFUN([MY_HELPER], [echo help])
+AC_DEFUN([MY_TOP], [
+  # MY_HELPER([a])
+])
+'''
+
+[[case]]
+id = "CALL-M4-012"
+kind = "call"
+title = "a doubly quoted call"
+decoy = "string"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["main.m4:MY_TOP -> main.m4:MY_HELPER"]
+[case.files]
+"main.m4" = '''
+AC_DEFUN([MY_HELPER], [echo help])
+AC_DEFUN([MY_TOP], [
+  echo [[MY_HELPER([a])]]
+])
+'''
+
+[[case]]
+id = "CALL-M4-013"
+kind = "call"
+title = "a longer name that starts with the macro's"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.m4" = '''
+AC_DEFUN([MY_HELPER], [echo help])
+AC_DEFUN([MY_TOP], [
+  echo MY_HELPER_DIR
+])
+'''
+
+[[case]]
+id = "CALL-M4-014"
+kind = "call"
+title = "a shell variable with the macro's name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.m4" = '''
+AC_DEFUN([MY_HELPER], [echo help])
+AC_DEFUN([MY_TOP], [
+  echo $MY_HELPER
+])
+'''

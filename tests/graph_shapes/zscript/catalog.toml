@@ -1,0 +1,580 @@
+# ZScript graph shapes (#10127). Every source here is ours. `status` is what the engine draws today.
+# Names are case-insensitive. A state line runs its action function, with or without parentheses.
+
+[[case]]
+id = "IMP-ZS-001"
+kind = "import"
+title = "#include \"lib.zs\""
+shape = "import:include"
+status = "supported"
+expect = ["main.zs -> lib.zs"]
+[case.files]
+"main.zs" = '''
+#include "lib.zs"
+'''
+"lib.zs" = '''
+class Lib
+{
+    static void Help()
+    {
+    }
+}
+'''
+
+[[case]]
+id = "IMP-ZS-002"
+kind = "import"
+title = "include with a directory"
+shape = "import:include"
+status = "supported"
+expect = ["main.zs -> zs/lib.zs"]
+[case.files]
+"main.zs" = '''
+#include "zs/lib.zs"
+'''
+"zs/lib.zs" = '''
+class Lib
+{
+    static void Help()
+    {
+    }
+}
+'''
+
+[[case]]
+id = "IMP-ZS-003"
+kind = "import"
+title = "indented, mixed-case include"
+shape = "import:include"
+status = "supported"
+expect = ["main.zs -> lib.zs"]
+[case.files]
+"main.zs" = '''
+  #Include "lib.zs"
+'''
+"lib.zs" = '''
+class Lib
+{
+    static void Help()
+    {
+    }
+}
+'''
+
+[[case]]
+id = "IMP-ZS-004"
+kind = "import"
+title = "include in another case than the file"
+shape = "import:include"
+status = "gap"
+issue = 10127
+expect = ["main.zs -> zs/lib.zs"]
+observed = []
+[case.files]
+"main.zs" = '''
+#include "ZS/Lib.zs"
+'''
+"zs/lib.zs" = '''
+class Lib
+{
+    static void Help()
+    {
+    }
+}
+'''
+
+[[case]]
+id = "IMP-ZS-005"
+kind = "import"
+title = "include without an extension"
+shape = "import:include"
+status = "supported"
+expect = ["main.zs -> lib.zs"]
+[case.files]
+"main.zs" = '''
+#include "lib"
+'''
+"lib.zs" = '''
+class Lib
+{
+    static void Help()
+    {
+    }
+}
+'''
+
+[[case]]
+id = "IMP-ZS-006"
+kind = "import"
+title = "a commented include"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.zs" = '''
+// #include "lib.zs"
+/*
+#include "lib.zs"
+*/
+'''
+"lib.zs" = '''
+class Lib
+{
+    static void Help()
+    {
+    }
+}
+'''
+
+[[case]]
+id = "IMP-ZS-007"
+kind = "import"
+title = "an include inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.zs" = '''
+class Main
+{
+    string s = "#include \"lib.zs\"";
+}
+'''
+"lib.zs" = '''
+class Lib
+{
+    static void Help()
+    {
+    }
+}
+'''
+
+[[case]]
+id = "IMP-ZS-008"
+kind = "import"
+title = "a variable named include"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.zs" = '''
+class Main
+{
+    int include;
+}
+'''
+"lib.zs" = '''
+class Lib
+{
+    static void Help()
+    {
+    }
+}
+'''
+
+[[case]]
+id = "CALL-ZS-001"
+kind = "call"
+title = "a method calls its own class's method"
+shape = "call:plain"
+status = "supported"
+expect = ["main.zs:Run -> main.zs:Help"]
+[case.files]
+"main.zs" = '''
+class Main
+{
+    void Help()
+    {
+    }
+    void Run()
+    {
+        Help();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-ZS-002"
+kind = "call"
+title = "a call in another case"
+shape = "call:plain"
+status = "gap"
+issue = 10127
+expect = ["main.zs:Run -> main.zs:Help"]
+observed = []
+[case.files]
+"main.zs" = '''
+class Main
+{
+    void Help()
+    {
+    }
+    void Run()
+    {
+        HELP();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-ZS-003"
+kind = "call"
+title = "self.method"
+shape = "call:self"
+status = "supported"
+expect = ["main.zs:Run -> main.zs:Help"]
+[case.files]
+"main.zs" = '''
+class Main
+{
+    void Help()
+    {
+    }
+    void Run()
+    {
+        self.Help();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-ZS-004"
+kind = "call"
+title = "invoker.method"
+shape = "call:self"
+status = "supported"
+expect = ["main.zs:Run -> main.zs:Help"]
+[case.files]
+"main.zs" = '''
+class Gun : Weapon
+{
+    void Help()
+    {
+    }
+    void Run()
+    {
+        invoker.Help();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-ZS-005"
+kind = "call"
+title = "Super.method into the base file"
+shape = "call:super"
+status = "gap"
+issue = 10127
+expect = ["main.zs:Help -> base.zs:Help"]
+observed = []
+[case.files]
+"base.zs" = '''
+class Base
+{
+    void Help()
+    {
+    }
+}
+'''
+"main.zs" = '''
+#include "base.zs"
+class Main : Base
+{
+    override void Help()
+    {
+        Super.Help();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-ZS-006"
+kind = "call"
+title = "a static call through the class"
+shape = "call:member"
+status = "supported"
+expect = ["main.zs:Run -> lib.zs:Help"]
+[case.files]
+"lib.zs" = '''
+class Lib
+{
+    static void Help()
+    {
+    }
+}
+'''
+"main.zs" = '''
+class Main
+{
+    void Run()
+    {
+        Lib.Help();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-ZS-007"
+kind = "call"
+title = "a call through a typed local"
+shape = "call:member"
+status = "supported"
+expect = ["main.zs:Run -> lib.zs:Help"]
+[case.files]
+"lib.zs" = '''
+class Lib
+{
+    void Help()
+    {
+    }
+}
+'''
+"main.zs" = '''
+class Main
+{
+    void Run()
+    {
+        Lib tool;
+        tool.Help();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-ZS-008"
+kind = "call"
+title = "a chained call"
+shape = "call:chained"
+status = "supported"
+expect = ["main.zs:Run -> main.zs:Get", "main.zs:Run -> main.zs:Help"]
+[case.files]
+"main.zs" = '''
+class Main
+{
+    Main Get()
+    {
+        return self;
+    }
+    void Help()
+    {
+    }
+    void Run()
+    {
+        Get().Help();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-ZS-009"
+kind = "call"
+title = "a call after return"
+shape = "call:plain"
+status = "supported"
+expect = ["main.zs:Run -> main.zs:Two"]
+[case.files]
+"main.zs" = '''
+class Main
+{
+    int Two()
+    {
+        return 2;
+    }
+    int Run()
+    {
+        return Two();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-ZS-010"
+kind = "call"
+title = "a state line runs a function without parentheses"
+shape = "call:state-action"
+status = "gap"
+issue = 10127
+expect = ["main.zs:<module> -> main.zs:A_Zap"]
+observed = []
+[case.files]
+"main.zs" = '''
+class Imp : Actor
+{
+    void A_Zap()
+    {
+    }
+    States
+    {
+    Spawn:
+        TROO A 4 A_Zap;
+        Loop;
+    }
+}
+'''
+
+[[case]]
+id = "CALL-ZS-011"
+kind = "call"
+title = "a state line runs a function with parentheses"
+shape = "call:state-action+parenthesized"
+status = "gap"
+issue = 10127
+expect = ["main.zs:<module> -> main.zs:A_Zap"]
+observed = []
+[case.files]
+"main.zs" = '''
+class Imp : Actor
+{
+    void A_Zap()
+    {
+    }
+    States
+    {
+    Spawn:
+        TROO A 4 A_Zap();
+        Loop;
+    }
+}
+'''
+
+[[case]]
+id = "CALL-ZS-012"
+kind = "call"
+title = "a state action after a flag"
+shape = "call:state-action"
+status = "gap"
+issue = 10127
+expect = ["main.zs:<module> -> main.zs:A_Zap"]
+observed = []
+[case.files]
+"main.zs" = '''
+class Imp : Actor
+{
+    void A_Zap()
+    {
+    }
+    States
+    {
+    Spawn:
+        TROO AB -1 Bright A_Zap;
+        Loop;
+    }
+}
+'''
+
+[[case]]
+id = "CALL-ZS-013"
+kind = "call"
+title = "a call in a state's code block"
+shape = "call:plain+in-state"
+status = "gap"
+issue = 10127
+expect = ["main.zs:<module> -> main.zs:A_Zap"]
+observed = []
+[case.files]
+"main.zs" = '''
+class Imp : Actor
+{
+    void A_Zap()
+    {
+    }
+    States
+    {
+    Spawn:
+        TROO A 4
+        {
+            A_Zap();
+        }
+        Loop;
+    }
+}
+'''
+
+[[case]]
+id = "CALL-ZS-014"
+kind = "call"
+title = "a commented call"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.zs" = '''
+class Main
+{
+    void Help()
+    {
+    }
+    void Run()
+    {
+        // Help();
+        /* Help(); */
+    }
+}
+'''
+
+[[case]]
+id = "CALL-ZS-015"
+kind = "call"
+title = "a call inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.zs" = '''
+class Main
+{
+    void Help()
+    {
+    }
+    void Run()
+    {
+        Console.Printf("Help()");
+    }
+}
+'''
+
+[[case]]
+id = "CALL-ZS-016"
+kind = "call"
+title = "a variable with a method's name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.zs" = '''
+class Main
+{
+    void Help()
+    {
+    }
+    void Run()
+    {
+        int Help = 1;
+    }
+}
+'''
+
+[[case]]
+id = "CALL-ZS-017"
+kind = "call"
+title = "a declaration of the same name in another class"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"lib.zs" = '''
+class Lib
+{
+    void Help()
+    {
+    }
+}
+'''
+"main.zs" = '''
+class Main
+{
+    void Help()
+    {
+    }
+}
+'''

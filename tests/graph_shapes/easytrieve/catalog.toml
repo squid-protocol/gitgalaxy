@@ -1,0 +1,292 @@
+# Easytrieve graph shapes (#10127). Every source here is ours. `status` is what the engine draws today.
+# A procedure is written `name. PROC` ... `END-PROC`; a macro is a member of its own, invoked as `%name`.
+
+[[case]]
+id = "IMP-EZT-001"
+kind = "import"
+title = "%name invokes a macro member"
+shape = "import:macro"
+status = "gap"
+issue = 10127
+expect = ["main.ezt -> MSTFILE.mac"]
+observed = []
+[case.files]
+"main.ezt" = '''
+%MSTFILE
+JOB INPUT NULL
+  STOP
+'''
+"MSTFILE.mac" = '''
+MACRO 0
+ FILE PERSNL (150)
+MEND
+'''
+
+[[case]]
+id = "IMP-EZT-002"
+kind = "import"
+title = "%name with parameters"
+shape = "import:macro+with-args"
+status = "gap"
+issue = 10127
+expect = ["main.ezt -> MSTFILE.mac"]
+observed = []
+[case.files]
+"main.ezt" = '''
+%MSTFILE FILEIN 130.
+JOB INPUT NULL
+  STOP
+'''
+"MSTFILE.mac" = '''
+MACRO 0
+ FILE PERSNL (150)
+MEND
+'''
+
+[[case]]
+id = "IMP-EZT-003"
+kind = "import"
+title = "%name in lower case"
+shape = "import:macro+lower-case"
+status = "gap"
+issue = 10127
+expect = ["main.ezt -> MSTFILE.mac"]
+observed = []
+[case.files]
+"main.ezt" = '''
+%mstfile
+JOB INPUT NULL
+  STOP
+'''
+"MSTFILE.mac" = '''
+MACRO 0
+ FILE PERSNL (150)
+MEND
+'''
+
+[[case]]
+id = "IMP-EZT-004"
+kind = "import"
+title = "%name in a comment line"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.ezt" = '''
+* %MSTFILE
+JOB INPUT NULL
+  STOP
+'''
+"MSTFILE.mac" = '''
+MACRO 0
+ FILE PERSNL (150)
+MEND
+'''
+
+[[case]]
+id = "IMP-EZT-005"
+kind = "import"
+title = "%name in a literal"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.ezt" = '''
+JOB INPUT NULL
+  DISPLAY '%MSTFILE'
+'''
+"MSTFILE.mac" = '''
+MACRO 0
+ FILE PERSNL (150)
+MEND
+'''
+
+[[case]]
+id = "IMP-EZT-006"
+kind = "import"
+title = "a field that spells a macro"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.ezt" = '''
+JOB INPUT NULL
+  MSTFILE = 1
+'''
+"MSTFILE.mac" = '''
+MACRO 0
+ FILE PERSNL (150)
+MEND
+'''
+
+[[case]]
+id = "CALL-EZT-001"
+kind = "call"
+title = "PERFORM of a procedure"
+shape = "call:perform+hyphenated"
+status = "gap"
+issue = 10127
+expect = ["main.ezt:<module> -> main.ezt:CALC-PAY"]
+observed = []
+[case.files]
+"main.ezt" = '''
+JOB INPUT NULL
+  PERFORM CALC-PAY
+  STOP
+CALC-PAY. PROC
+  DISPLAY 'A'
+END-PROC
+'''
+
+[[case]]
+id = "CALL-EZT-002"
+kind = "call"
+title = "PERFORM from a procedure"
+shape = "call:perform+hyphenated"
+status = "gap"
+issue = 10127
+expect = ["main.ezt:MAIN-PARA -> main.ezt:CALC-PAY"]
+observed = []
+[case.files]
+"main.ezt" = '''
+JOB INPUT NULL
+  STOP
+MAIN-PARA. PROC
+  PERFORM CALC-PAY
+END-PROC
+CALC-PAY. PROC
+  DISPLAY 'A'
+END-PROC
+'''
+
+[[case]]
+id = "CALL-EZT-003"
+kind = "call"
+title = "PERFORM in lower case"
+shape = "call:perform+hyphenated+lower-case"
+status = "gap"
+issue = 10127
+expect = ["main.ezt:<module> -> main.ezt:CALC-PAY"]
+observed = []
+[case.files]
+"main.ezt" = '''
+JOB INPUT NULL
+  perform calc-pay
+  STOP
+CALC-PAY. PROC
+  DISPLAY 'A'
+END-PROC
+'''
+
+[[case]]
+id = "CALL-EZT-004"
+kind = "call"
+title = "PERFORM continued over two lines"
+shape = "call:perform+continuation+hyphenated"
+status = "gap"
+issue = 10127
+expect = ["main.ezt:<module> -> main.ezt:CALC-PAY"]
+observed = []
+[case.files]
+"main.ezt" = '''
+JOB INPUT NULL
+  PERFORM +
+    CALC-PAY
+  STOP
+CALC-PAY. PROC
+  DISPLAY 'A'
+END-PROC
+'''
+
+[[case]]
+id = "CALL-EZT-005"
+kind = "call"
+title = "CALL of a program"
+shape = "call:call"
+status = "gap"
+issue = 10127
+expect = ["main.ezt:<module> -> SUBPGM.cbl:SUBPGM"]
+observed = []
+[case.files]
+"main.ezt" = '''
+JOB INPUT NULL
+  CALL SUBPGM
+'''
+"SUBPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBPGM.
+       PROCEDURE DIVISION.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-EZT-006"
+kind = "call"
+title = "CALL with USING"
+shape = "call:call+using"
+status = "gap"
+issue = 10127
+expect = ["main.ezt:<module> -> SUBPGM.cbl:SUBPGM"]
+observed = []
+[case.files]
+"main.ezt" = '''
+JOB INPUT NULL
+  CALL SUBPGM USING (A, B)
+'''
+"SUBPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBPGM.
+       PROCEDURE DIVISION.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-EZT-007"
+kind = "call"
+title = "PERFORM in a comment line"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.ezt" = '''
+JOB INPUT NULL
+  * PERFORM CALC-PAY
+  STOP
+CALC-PAY. PROC
+  DISPLAY 'A'
+END-PROC
+'''
+
+[[case]]
+id = "CALL-EZT-008"
+kind = "call"
+title = "PERFORM in a literal"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.ezt" = '''
+JOB INPUT NULL
+  DISPLAY 'PERFORM CALC-PAY'
+  STOP
+CALC-PAY. PROC
+  DISPLAY 'A'
+END-PROC
+'''
+
+[[case]]
+id = "CALL-EZT-009"
+kind = "call"
+title = "a field that spells a procedure"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.ezt" = '''
+JOB INPUT NULL
+  CALC-PAY = 1
+  STOP
+CALC-PAY. PROC
+  DISPLAY 'A'
+END-PROC
+'''

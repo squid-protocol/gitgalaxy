@@ -13,11 +13,21 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
 from .._shared_patterns import (
-    CALLS_OUT_C_STYLE,
+    CALLS_OUT_LUA,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+
+# #9450: the skip arms of the raw-text EmmyLua scan (see `raw_directive_rules`): long comment, long string, quoted
+# strings. Built from parts, not one dense literal (X-Ray entropy).
+_RAW_SKIP = (
+    r"(?s:--\[(?P<lvl>=*)\[.*?(?:\](?P=lvl)\]|\Z))"
+    + r"|(?s:\[(?P<lvs>=*)\[.*?(?:\](?P=lvs)\]|\Z))"
+    + r"|\"(?:\\.|[^\"\\\n])*\""
+    + r"|'(?:\\.|[^'\\\n])*'"
+)
+_RAW_LINE_COMMENT = r"|--[^\n]*"
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -29,6 +39,20 @@ DEFINITION: dict[str, Any] = {
     # COMPREHENSIVE SURFACE AREA: Standard scripts, Luau (Roblox), Nmap Scripting Engine (.nse), and LuaRocks package specs (.rockspec).
     "extensions": [".lua", ".luau", ".nse", ".pd_lua", ".wlua", ".rockspec"],
     # ABSOLUTE IDENTITY & EXACT FILENAMES: Tooling and documentation configurations that are secretly pure Lua code.
+    # #9450: an EmmyLua `---@` annotation is a `--` line comment, blanked before the code-stream rules run, so
+    # `decorators` / `generics` also read it from the raw text. The scan skips long comments (the closer must have
+    # the opening level, no nesting, unterminated runs to end of file), long strings, quoted strings and any other
+    # `--` comment; the annotation must start its line (after indentation).
+    "raw_directive_rules": {
+        "decorators": re.compile(
+            _RAW_SKIP + r"|(?P<hit>^[ \t]*---@[a-zA-Z_]\w*)" + _RAW_LINE_COMMENT,
+            re.M,
+        ),
+        "generics": re.compile(
+            _RAW_SKIP + r"|(?P<hit>^[ \t]*---@(?:generic|type)[ \t]+[a-zA-Z_]\w*(?:<[^>\n]*>)?)" + _RAW_LINE_COMMENT,
+            re.M,
+        ),
+    },
     "exact_matches": ["config.ld"],
     # ECOSYSTEM ANCHORS & DISAMBIGUATION: Primary sibling extensions, package manifests, and linting configs to resolve ambiguous files.
     "discriminators": [".lua", ".luacheckrc", "stylua.toml", ".rockspec"],
@@ -49,7 +73,7 @@ DEFINITION: dict[str, Any] = {
     "import_path_mirrors_module_path": True,
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
-        "calls_out": CALLS_OUT_C_STYLE,
+        "calls_out": CALLS_OUT_LUA,  # #10126: `f"s"`, `f{..}` as well as `f(`
         # #3359 (contract C2): keywords and special forms, never calls. The
         # built-ins that used to lead this set are calls (#3361).
         "_calls_out_ignore": frozenset(
@@ -67,8 +91,9 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: decisions that split flow. Includes standard loops and Lua 5.2+ goto.
-        "branch": re.compile(r"\b(if|elseif|else|for|while|repeat|and|or|not)\b"),
-        # 2. args: Parameters / Coupling. Captures parameters in named and anonymous function signatures.
+        "branch": re.compile(r"\b(if|elseif|else|for|while|repeat)\b"),
+        "short_circuit": re.compile(r"\b(?:and|or)\b"),
+        # 2. args (Calls & Signatures With Arguments). Captures parameters in named and anonymous function signatures.
         # #1209: parameter-list span wrapped in its own capture group (was
         # only reachable via group(0), the whole match including the
         # "function"/name prefix) so detector.py's counter isolates just
@@ -79,7 +104,7 @@ DEFINITION: dict[str, Any] = {
         "args": re.compile(
             r"\bfunction\s*([a-zA-Z_][\w.:]*\s*)?(?:<(?:[^<>]|<[^<>]*>)*>\s*)?(\([^()]*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)[^()]*)*\))"
         ),
-        # 3. linear: Sequential I/O & Network Boundaries. Structural boundaries defining scope and data definitions.
+        # 3. structural_boundaries (Structural Keywords). Structural boundaries defining scope and data definitions.
         "structural_boundaries": re.compile(
             r"\b(local|end|require|module|return|break|export\s+type|type|then|in|do|until|goto)\b|<\s*(?:const|close|toclose)\s*>"
         ),
@@ -108,10 +133,10 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety: Defensive Programming. Protected calls, assertions, and type checks.
+        # 6. safety (Defensive Checks: assert/try/guards): protected calls, assertions, and type checks.
         # C2: error( raises; type/getmetatable/rawequal/ipairs/pairs/next are introspection/iteration. C3: <close|toclose> cleanup's (verified owner); <const> immutability's.
         "safety": re.compile(r"\b(pcall|xpcall|assert)\b"),
-        # 7. safety_neg: Safety Bypasses. Actively bypassing safety (environment manipulation/raw access).
+        # 7. safety_bypasses (Unsafe Constructs: environment manipulation and raw access)
         # BUG FIX (#2675): dropped `_G`/`_ENV` (a bare reference to the global
         # table -- `globals` owns it via `\b(_G|_ENV|_VERSION|arg)\b`) and
         # `collectgarbage` (GC control, not a bypass -- `cleanup` owns it).
@@ -123,8 +148,13 @@ DEFINITION: dict[str, Any] = {
         # io.popen and dofile join (C1b/C1c).
         "high_risk_execution": re.compile(r"\b(os\.execute|os\.exit|io\.popen|load|loadstring|loadfile|dofile)\b"),
         # 9. io: I/O & Network Boundaries. Standard IO library and environment inquiries.
-        "io": re.compile(r"\b(io\.open|io\.read|io\.lines|io\.input|io\.output|io\.popen|os\.getenv)\b"),
-        # 10. api: Public Surface Area. Functions NOT marked local or explicit module returns.
+        # #9339: file-handle methods (f:read / f:write / f:lines / f:seek) and io.tmpfile are streams too; io.stdout/io.stderr
+        # handles are the console (print's), so they are skipped.
+        "io": re.compile(
+            r"\b(io\.open|io\.read|io\.lines|io\.input|io\.output|io\.popen|io\.tmpfile|os\.getenv)\b"
+            r"|(?<!io\.stdout)(?<!io\.stderr):(?:read|write|lines|seek)\s*[(\"'{]"
+        ),
+        # 10. api (Public / Exported Surface). Functions NOT marked local or explicit module returns.
         # BUG FIX #2657: The 'return M' module-export idiom is anchored to column 0 (^return)
         # to avoid false positives on indented function-body returns, which spiked risk_api_exposure.
         # BUG FIX #2730 (api contract): `[^_]` accepted ANY non-underscore
@@ -198,8 +228,8 @@ DEFINITION: dict[str, Any] = {
         ),
         # 19. decorators: Decorators / Annotations. EmmyLua annotations.
         "decorators": re.compile(r"^[ \t]*---@[a-zA-Z_]\w*", re.M),
-        # 20. generics: Generics / Type Parameters. EmmyLua generic type annotations.
-        "generics": re.compile(r"---@(?:generic|type)\s+[a-zA-Z_]\w*(?:<[^>]*>)?"),
+        # 20. generics: Generics / Type Parameters. EmmyLua generic type annotations (counted on the raw text, `raw_directive_rules`, #9450).
+        "generics": re.compile(r"^[ \t]*---@(?:generic|type)[ \t]+[a-zA-Z_]\w*(?:<[^>\n]*>)?", re.M),
         # 21. comprehensions: Iterators / Comprehensions. Functional iterator patterns.
         "comprehensions": re.compile(
             r"\b(?:pairs|ipairs|next|string\.gmatch)\b|\b(?:lume|moses|_\.)(?:map|filter|reduce|each|find|any|all)\b"
@@ -211,11 +241,16 @@ DEFINITION: dict[str, Any] = {
             r"\b(__index|__newindex|__call|__add|__sub|__mul|__div|__mod|__pow|__unm|__idiv|__band|__bor|__bxor|__bnot|__shl|__shr|__concat|__len|__eq|__lt|__le|__gc|__close|__mode)\b"
         ),
         # 24. import (Dependency Inclusions)
-        "import": re.compile(r"\b(?:require|dofile)\b[ \t\n]*\(?[ \t\n]*['\"]", re.M),
+        # #9474: a protected loader call (`pcall(require, 'x')`, `xpcall(dofile, handler, 'x')`) binds the unit too.
+        "import": re.compile(
+            r"\b(?:require|dofile)\b[ \t\n]*\(?[ \t\n]*['\"]"
+            r"|\bx?pcall[ \t\n]*\([ \t\n]*(?:require|dofile)[ \t\n]*,[ \t\n]*(?:[\w.]{1,64}[ \t\n]*,[ \t\n]*)?['\"]",
+            re.M,
+        ),
         "_dependency_capture": re.compile(
             # =====================================================================
             # [ FUTURE LLM CONTEXT: THE DYNAMIC EXECUTION SHIFT (LUA) ]
-            # PURPOSE: Extracts external dependencies for the Network Graph and Firewall.
+            # PURPOSE: Extracts external dependencies for the Network Graph and Import Policy Gate.
             #
             # HISTORICAL BUG: Anchored to `^[ \t]*`. In Lua, modules are simply tables
             # returned by the `require` function. They are frequently lazy-loaded
@@ -232,7 +267,12 @@ DEFINITION: dict[str, Any] = {
             # parentheses: `require "math"` vs `require("math")`. The `\(?` safely
             # bridges both syntaxes.
             # =====================================================================
-            r"\b(?:require|dofile)[ \t\n]*\(?[ \t\n]*['\"]([^'\"]+)['\"]",
+            # #10124: a member of that name (`loader.require`, `obj:require`, `x.dofile`) is not the loader;
+            # `..` concatenation and the globals table (`_G.require`, `_ENV.require`) are.
+            r"\b(?:require(?:(?<![.:]require)|(?<=\.\.require)|(?<=(?<![\w.:])_G\.require)|(?<=(?<![\w.:])_ENV\.require))"
+            r"|dofile(?:(?<![.:]dofile)|(?<=\.\.dofile)|(?<=(?<![\w.:])_G\.dofile)|(?<=(?<![\w.:])_ENV\.dofile)))"
+            r"[ \t\n]*\(?[ \t\n]*['\"]([^'\"]+)['\"]"
+            r"|\bx?pcall[ \t\n]*\([ \t\n]*(?:require|dofile)[ \t\n]*,[ \t\n]*(?:[\w.]{1,64}[ \t\n]*,[ \t\n]*)?['\"]([^'\"]+)['\"]",
             re.M,
         ),
         # 25. ownership: Authorship metadata in comments.
@@ -263,7 +303,8 @@ DEFINITION: dict[str, Any] = {
             r"\b(ffi\.cast|ffi\.new|ffi\.cdef|ffi\.typeof|ffi\.sizeof|ffi\.alignof|ffi\.offsetof|ffi\.string|ffi\.copy|ffi\.fill)\b"
         ),
         # 36. memory_alloc: Manual Memory Management. Garbage collection triggers and FFI malloc.
-        "memory_alloc": re.compile(r"\b(ffi\.C\.malloc|ffi\.C\.free|ffi\.C\.calloc|ffi\.C\.realloc|collectgarbage)\b"),
+        # #10892: `ffi.C.free` is a release, counted by `cleanup`.
+        "memory_alloc": re.compile(r"\b(ffi\.C\.malloc|ffi\.C\.calloc|ffi\.C\.realloc|collectgarbage)\b"),
         # 37. inline_asm: Bare Metal.
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
@@ -276,13 +317,17 @@ DEFINITION: dict[str, Any] = {
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #2898: `assert` removed -- safety's token (its rule already counts it).
         "panics_and_aborts": re.compile(r"\b(error|os\.exit)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
-        "thread_sleeps": re.compile(r'\b(task\.wait|os\.execute\s*\(?[\'"]sleep)\b'),
-        # 43. bitwise_ops (Bitwise Operations)
-        "bitwise_ops": re.compile(r"<<|>>|&|\||\^|~(?!=)"),
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
+        # #9339: host-library sleeps (LuaSocket, OpenResty, luaposix) and the boot-loader delay.
+        "thread_sleeps": re.compile(
+            r'\b(task\.wait|loader\.delay|socket\.sleep|ngx\.sleep|posix\.(?:unistd\.)?u?sleep|os\.execute\s*\(?[\'"]sleep)\b'
+        ),
+        # 43. bitwise_ops (Bitwise Operations). #9339: `^` is exponentiation in Lua (xor is binary `~`).
+        # `<<` `>>` `&` `|` need an operand on both sides, so a `"|"` / `">>> "` string or log marker is not counted.
+        "bitwise_ops": re.compile(r"(?:(?<=[\w)\]}])|(?<=[\w)\]}] ))(?:<<|>>|&|\|)(?=\s*[\w(\-~{#\"'])|~(?!=)"),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(mutex|lock|semaphore|critical_section|uv\.mutex)\b", re.I),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"<\s*const\s*>"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
@@ -308,7 +353,10 @@ DEFINITION: dict[str, Any] = {
         # access phase, a game engine's account service); no native vocabulary.
         "auth_middleware": None,
         "serialization_parsing": re.compile(r"\b(string\.dump|loadstring|load|cjson\.decode|cjson\.encode)\b"),
-        "regex_execution": re.compile(r"\b(string\.match|string\.gmatch|string\.find|string\.gsub)\b"),
+        # #9339: method-form s:match( / s:gmatch( / s:gsub( count; s:find only with a string-literal pattern (a plain-value find is not a pattern).
+        "regex_execution": re.compile(
+            r"\b(string\.match|string\.gmatch|string\.find|string\.gsub)\b|:(?:match|gmatch|gsub)\s*[(\"']|:find\s*\(\s*[\"']"
+        ),
         "time_date_logic": re.compile(r"\b(os\.time|os\.clock|os\.date|os\.difftime)\b"),
         # #2898: the coroutine.* family removed -- in-process control transfer is
         # concurrency's (its rule already counts `coroutine`); a bridge crosses a

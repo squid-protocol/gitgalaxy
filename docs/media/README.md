@@ -1,6 +1,12 @@
 # What GitGalaxy does, shown
 
-Short animations of the engine at work. **Every frame is rendered from real engine output:**
+[GitGalaxy](../../README.md) / [docs](../README.md) / **media**
+
+This folder holds short animations of the engine at work, with how each one is made and the command that regenerates it.
+
+What each film shows is told in [docs/how-it-works.md](../how-it-works.md).
+
+**Every frame is rendered from real engine output:**
 - the generators scan the code with this repository's engine;
 - they take the function's actual database row or the scan's graph output;
 - they locate each highlighted token with the engine's own per-language rules, matched on the engine's comment-free
@@ -15,7 +21,7 @@ One function in a terminal. The engine:
 1. detects the language;
 2. finds the function's name and arguments;
 3. counts each keyword family (branches, structural keywords, pointers, state changes, public surface, defensive
-   checks, I/O and so on), shown as coloured highlights flowing into the function's record;
+   checks, I/O and so on), shown as colored highlights flowing into the function's record;
 4. takes a second pass for size and comments;
 5. produces the yes/no fingerprint of which keyword families are present, and the function's archetype.
 
@@ -60,7 +66,7 @@ functions have it and its level (= number of families present):
 | 7 | + class / struct declarations | 33,581 | 8 |
 
 **The whole family:** the 200 commonest shapes appear around the chain. They hold 3,449,456 functions, 49.7% of
-6,936,799, across levels 0–10. From here every dot, the chain's included, is unlabelled and sized by the number of
+6,936,799, across levels 0–10. From here every dot, the chain's included, is unlabeled and sized by the number of
 functions that share its shape.
 
 **Alternate parentage:** light grey dotted lines show it, 219 links in all: 148 of the 200 shapes could also have grown
@@ -81,7 +87,7 @@ plain grey. The film ends on the lattice map alone, with no history.
 The 571 repositories and 56 languages are counted from the population DB: those with at least one function of 3+
 lines. The scan had 745 targets.
 
-Colours and layout:
+Colors and layout:
 - At the end every circle has the same purple and transparency; the chain is traced only by its white links.
 - Alternate parents are subtle grey dotted lines, and the chain's own are soft violet.
 - The film is portrait (1280 × 1440), and each level's column is packed so circles do not overlap. Sizes stay
@@ -109,7 +115,7 @@ GitGalaxy's scan of each:
 Codex's shape share covers only its 6 functions of ≥ 3 lines (its style packs many 1–2 line functions).
 
 **Caption (keep it):**
-- Across all 10 jobs, a program's nearest same-job neighbour was written by the same model 42 of 50 times (84%,
+- Across all 10 jobs, a program's nearest same-job neighbor was written by the same model 42 of 50 times (84%,
   chance 28%). That result is exploratory.
 - Inside one shared codebase the model's handwriting mostly disappears: temporal-crucible WILD, Sonnet vs Opus,
   AUC 0.57, within chance.
@@ -218,7 +224,7 @@ CardDemo is Apache-2.0, © Amazon.com, Inc. or its affiliates.
 The whole path of one real scan, from `pip install` to the reports.
 
 1. The terminal shows the two commands. Then the scan's own log lines appear when the scan wrote them.
-2. The tree shows one tile per file, grouped into its top-level folder. Each tile is coloured by the language the
+2. The tree shows one tile per file, grouped into its top-level folder. Each tile is colored by the language the
    engine read it as, or grey if the scan left it out.
 3. The tiles pour into a flow:
    - files on disk, through the three stages that leave files out;
@@ -238,7 +244,7 @@ surface; its terminal window stays dark.
 
 **Target:** [language-crucible](https://github.com/squid-protocol/language-crucible) at `197cbc5` (2026-11-06), with
 its `data/` folder as the scan root. Scanning the repository root instead leaves out 2,757 files: each
-`data/<language>/<project>` folder ships its own upstream licence, so the vendored-copy detector (#4545) rightly reads
+`data/<language>/<project>` folder ships its own upstream license, so the vendored-copy detector (#4545) rightly reads
 it as a copy of another project.
 
 | | files |
@@ -267,7 +273,7 @@ What the picture shows along the way:
 - **Tcl gap:** most of the `tcl/` folder is grey. SQLite's 114 `.test` files are Tcl scripts that no language claims
   yet.
 - **Exclusion label:** the "System Exclusion, Hidden Directory, or Dynamic Ignored Dir" reason also covers
-  vendored-copy and licence-file exclusions. That is why the first gate is labelled "Path rules" rather than by that
+  vendored-copy and license-file exclusions. That is why the first gate is labeled "Path rules" rather than by that
   reason.
 
 [GIF](scan-flow.gif) · [MP4](scan-flow.mp4)
@@ -281,7 +287,7 @@ purpose so that all 64 names fit, staggered in three columns, and each label car
 "files read" bar the flow stays to scale. The non-code formats keep their hue, muted, and are bracketed as "structure
 only" and "counted only".
 
-The grey branch opens into the reasons the engine recorded, grouped into families (the 186 hidden, ignored, licence or
+The grey branch opens into the reasons the engine recorded, grouped into families (the 186 hidden, ignored, license or
 vendored files, the 142 with no language for their extension, and so on). A gold branch shows what still happens to
 left-out files, as traced in the engine:
 - **X-Ray:** the binary sweep (`run_xray_audit`) walks the disk itself and sees most left-out files. Here it found 63
@@ -298,6 +304,59 @@ left-out files, as traced in the engine:
 [GIF](scan-flow-rainbow.gif) · [MP4](scan-flow-rainbow.mp4)
 
 ![one scan, rainbow](scan-flow-rainbow.gif)
+
+## One estate, CICS to Java
+
+One real run of the translation pipeline on the CardDemo estate, drawn as a metabolic map: the products are the
+boxes, the tools are the labels on the arrows, and the loops turn.
+1. **The estate.** One stripe per kind of file the engine read (COBOL programs, copybooks, DCLGEN, JCL jobs and
+   procedures, BMS maps, CICS CSD, Db2 DDL, IMS PSB and DBD, assembler and macros, shell, text), each with its count,
+   and the files left out with their extensions. The stripes funnel into the GitGalaxy scan, to scale.
+2. **The trunk.** `cobol-refractor --scan` writes the verified facts; `cobol-to-java` writes the Spring Boot
+   project, its port tickets and worklist; the deterministic translator (by rule, no model) writes the Java ("Jobol"),
+   linked against the Java runtime (`cobolrt`) that ships with every port. The Java keeps the COBOL as comments: each
+   statement above its Java, each paragraph's name as its method's Javadoc.
+3. **The equivalence harness.** Every case is run on both sides: the COBOL under GnuCOBOL with the CICS, Db2 and LE
+   models, and the port on the JVM. The outputs are compared byte for byte. The evidence ladder under it counts the estate's COBOL
+   programs, as the evidence report does: a program stands at the level of its best case (its other cases, the
+   `-generated` and `-linked` variants, test narrower things on purpose), and the rung fills when its first case
+   reaches it. L1 translated whole, L2 equal on every scenario, L3 every live paragraph run, L4 every branch outcome
+   run (L3 and L4 net of the case's reviewed infeasible outcomes, taken out by `infeasible_outcomes.adjust` as
+   `proof_blockers.py` does). Its last lines total what the L4 programs' cases ran (scenarios, runs and calls;
+   paragraphs and branch paths from each program's widest case), and name the programs no case runs with the blocker
+   `tests/cobol_mainframe/port_blockers.json` records for them. L5, every surviving mutant accounted for, is the
+   mutation loop.
+4. **The rewrite loop.** A model rewrites one deterministic port (READACCT) into plain Java under the same harness. This is a
+   recorded run of experiment #10920 (its model, minutes, tokens and result), not re-run for the film.
+5. **The mutation loop.** The case's committed det-mutation ledger: mutants of the deterministic port are re-proved, the
+   survivors are reviewed, and sharper scenarios go back into the harness. It is shown **off the clock**, because its
+   length is a choice (how many mutants are sampled), not a cost of the pipeline.
+
+The bar along the bottom is the run's real clock; each stage says how much faster than real time it plays. The
+script refuses to render if the scan does not balance, a case was skipped, or a count is missing.
+
+[GIF](translation-flow.gif) · [MP4](translation-flow.mp4)
+
+![one estate, CICS to Java](translation-flow.gif)
+
+### The same film, with the blocker-report loop
+
+[GIF](translation-flow-loop.gif) · [MP4](translation-flow-loop.mp4)
+
+With `--blockers carddemo`, one more loop sits over the scan: the blocker report, fix, rescan. The stream goes through
+it into the verified facts. It shows CardDemo's 44 programs, then those blocked (not translated whole) at
+the first survey, 15 of 44, counted down to the 2 left now, which IBM's compiler rejects, both from
+[`estate_journey/journey.json`](../language_status/estate_journey/journey.json). The steps between are a plain
+countdown and do not replay the history. A return arrow from the equivalence harness to the deterministic Java shows that differences are fixed in the
+translator, which writes the Java again. The blocker, translator-fix, rewrite and mutation loops show estimates
+for the whole estate (about 3 days, 4 days, 1 day and 3 weeks), with their basis in
+[`loop_time_estimates.md`](../language_status/loop_time_estimates.md). The final total is the machine time of the
+other stages.
+
+```bash
+python scripts/media/translation_flow_explainer.py --timeline <dir>/timeline.json --blockers carddemo \
+    --out=docs/media/translation-flow-loop
+```
 
 ## Regenerate
 
@@ -329,6 +388,9 @@ python scripts/media/scan_flow_explainer.py --src <language-crucible at 197cbc5>
     --version 2.12.0 --out docs/media/scan-flow   # or --scan-dir <galaxyscope --output dir> --log <its stdout+stderr>
 python scripts/media/scan_flow_explainer.py --src <language-crucible at 197cbc5>/data --label language-crucible/data \
     --version 2.12.0 --style rainbow --out docs/media/scan-flow-rainbow
+GITGALAXY_MAINFRAME_CORPORA=<corpora> python scripts/media/translation_flow_collect.py --work <dir> \
+    --java-home <a JDK 17> --model-tsv <exp-10920>/round2-results.tsv --model-run <exp-10920>/runs/r2-SC-carddemo-readacct
+python scripts/media/translation_flow_explainer.py --timeline <dir>/timeline.json --out docs/media/translation-flow
 ```
 
 Each run writes `<out>.gif` (README size), `<out>.mp4` and `<out>.png` (the final frame). Every film starts directly on its content (no title card) and carries a plain "GitGalaxy" mark in the bottom-right corner (`scripts/media/_brand.py`).

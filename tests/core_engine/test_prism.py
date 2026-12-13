@@ -116,6 +116,17 @@ def test_prism_metadata_guard(prism_engine):
     assert "This is a comment" in result["comment_stream"]
 
 
+def test_prism_shell_shebang_is_a_comment(prism_engine):
+    """#9462: a shell `#!` line is a comment, so its text is not in the code stream."""
+    result = prism_engine.split_streams("#!/bin/sh set -euo pipefail\nrun\n", primary_lang="shell")
+
+    assert "pipefail" not in result["code_stream"]
+    assert "pipefail" in result["comment_stream"]
+    assert "run" in result["code_stream"]
+    assert result["coding_loc"] == 1
+    assert result["code_stream"].split("\n")[1] == "run"  # line numbers stay aligned
+
+
 # ==============================================================================
 # TEST 2: STRING MASKING
 # ==============================================================================
@@ -282,6 +293,51 @@ def test_prism_positional_abap_quote_inside_string_literal_is_shielded(prism_eng
     assert "trailing comment" in lits
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        '    ri_html->add( |<td class="num" line-num="{ <ls_line>-new_num }"></td>| ).',  # `"` in template text
+        '    rv = |say \\| "hi" \\{ x|.',  # escaped `|` and `{` in template text
+        "    rv = `he said \"hi\"` && 'it''s \"x\"'.",  # backtick string and a doubled-quote text field
+    ],
+)
+def test_prism_positional_abap_quote_inside_a_string_template_is_not_a_comment(prism_engine, line):
+    """A `"` in a `|...|` string template's text (or a `` `...` `` string) is a character, not the inline comment
+    marker: abapGit's `|<td class="num" line-num="{ <ls_diff_line>-new_num }">|` lines were cut at `class=`, losing
+    the hole's field symbol and the statement period."""
+    code, lits = prism_engine._strip_positional_comments(line + ' " real comment', abap_mode=True)
+    assert code.rstrip() == line
+    assert lits.strip() == '" real comment'
+
+
+def test_prism_positional_abap_template_hole_spans_lines(prism_engine):
+    """A template's `{ }` hole is code and may continue onto the next line: a `"` there is a comment again, and the
+    template's text resumes after the hole closes on the later line."""
+    src = (
+        '    lv = |{ is_x-name " first part\n'
+        '            } <b "y">|.\n'
+        '    lv2 = 1. " end\n'
+        "* full-line comment with |\n"
+        "    lv3 = 'a'. \" c"
+    )
+    code, lits = prism_engine._strip_positional_comments(src, abap_mode=True)
+    lines = code.split("\n")
+    assert lines[0].rstrip() == "    lv = |{ is_x-name"
+    assert lines[1].rstrip() == '            } <b "y">|.'
+    assert lines[2].rstrip() == "    lv2 = 1."
+    assert lines[3] == ""
+    assert lines[4].rstrip() == "    lv3 = 'a'."
+    assert "first part" in lits and '" end' in lits and "full-line comment" in lits
+
+
+def test_prism_positional_abap_template_text_does_not_run_past_its_line(prism_engine):
+    """An unclosed `|` (template text can not span lines) does not swallow the next line's comment."""
+    code, lits = prism_engine._strip_positional_comments('    lv = |open "x\n    lv2 = 2. " c', abap_mode=True)
+    assert code.split("\n")[0].rstrip() == '    lv = |open "x'
+    assert code.split("\n")[1].rstrip() == "    lv2 = 2."
+    assert '" c' in lits
+
+
 # ==============================================================================
 # TEST 5: HARDENED PYTHON DOCSTRINGS
 # ==============================================================================
@@ -319,7 +375,7 @@ def test_prism_format_and_xml_bypass(prism_engine):
 # TEST 7: PHP HEREDOC STRINGS
 # ==============================================================================
 def test_prism_php_string_extraction(prism_engine):
-    """Proves PHP Heredoc strings are stripped to the documentation stream."""
+    """Proves PHP Heredoc strings leave the code stream and (#9640) do NOT reach the comment stream: a heredoc is data."""
     prism_engine.languages["php"] = {"lexical_family": "standard_block"}
     prism_engine.PHP_HEREDOC_PATTERN = re.compile(r"<<<[\'\"]?([a-zA-Z0-9_]+)[\'\"]?\n(?:.*\n)*?\s*\1;?", re.M)
 
@@ -328,7 +384,8 @@ def test_prism_php_string_extraction(prism_engine):
 
     assert "<<<EOT" not in res["code_stream"]
     assert '""' in res["code_stream"]
-    assert "Massive Text" in res["comment_stream"]
+    assert "Massive Text" not in res["comment_stream"]
+    assert "comment" in res["comment_stream"]
 
 
 # ==============================================================================
@@ -739,6 +796,45 @@ def test_prism_dash_comment_string_literal_shielding():
     real_prism = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
     result = real_prism.split_streams('x = "this -- is not a comment"\n', "lua")
     assert "this -- is not a comment" in result["code_stream"]
+
+
+@pytest.mark.parametrize("level", [0, 1, 2, 3])
+def test_prism_lua_leveled_long_comment_is_stripped_9449(level):
+    """#9449: a multi-line `--[=*[ ... ]=*]` comment is comment text; only a same-level closer ends it."""
+    from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    real_prism = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+    eq = "=" * level
+    src = f"local a = 1\n--[{eq}[\nSECRET_BODY ]] \n]{eq}]\nlocal b = 2\n"
+    if level == 0:
+        src = "local a = 1\n--[[\nSECRET_BODY\n]]\nlocal b = 2\n"
+    result = real_prism.split_streams(src, "lua")
+    assert "SECRET_BODY" not in result["code_stream"]
+    assert "SECRET_BODY" in result["comment_stream"]
+    assert result["code_stream"].count("\n") == src.count("\n")
+    assert "local b = 2" in result["code_stream"]
+
+
+def test_prism_lua_leveled_comment_edges_9449():
+    from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    real_prism = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+    # after code on the same line, and a shorter closer inside a deeper comment
+    after = real_prism.split_streams("local a = 1 --[=[\nBODY\n]=]\nlocal b = 2\n", "lua")
+    assert "BODY" not in after["code_stream"] and "local a = 1" in after["code_stream"]
+    short = real_prism.split_streams("--[==[\n]=] BODY\n]==]\nx = 1\n", "lua")
+    assert "BODY" not in short["code_stream"]
+    # an opener inside a string is not a comment
+    quoted = real_prism.split_streams("local s = '--[==[ '\nCODE_LINE()\n", "lua")
+    assert "CODE_LINE" in quoted["code_stream"]
+    # an unclosed opener falls back to a line comment; the next line stays code
+    unclosed = real_prism.split_streams("--[=[ never closed\nCODE_LINE()\n", "lua")
+    assert "CODE_LINE" in unclosed["code_stream"]
+    # long comments do not nest: text after the first same-level closer is code again
+    nested = real_prism.split_streams("--[=[ a --[=[ b ]=] CODE_LINE() ]=]\n", "lua")
+    assert "CODE_LINE" in nested["code_stream"]
 
 
 def test_prism_haskell_and_powershell_string_literal_shielding():
@@ -1304,6 +1400,63 @@ def test_prism_assembly_block_comment_shields_string_literals(prism_engine):
     res = prism_engine.split_streams(src, primary_lang="assembly")
     assert '"a /* not a comment */ b"' in res["code_stream"]
     assert "real_func:" in res["code_stream"]
+
+
+def test_prism_assembly_gas_slash_comments_leave_the_code_stream(prism_engine):
+    """GAS (arm / aarch64, any `.S` file): `//` at a line start or after a complete statement is a comment; a `//`
+    inside a string stays code. 2,476 such comments reached the code stream on language-crucible v1.9.0."""
+    src = '.globl f\n// header: call me\nf:  mov x0, x1   // and copy\n  .ascii "a // b"\n  ret\n'
+    res = prism_engine.split_streams(src, primary_lang="assembly")
+    assert "header" not in res["code_stream"] and "and copy" not in res["code_stream"]
+    assert "mov x0, x1" in res["code_stream"] and '"a // b"' in res["code_stream"]
+    assert "// header: call me" in res["comment_stream"] and "// and copy" in res["comment_stream"]
+
+
+def _real_prism() -> Prism:
+    """The engine's own Prism (the `prism_engine` fixture's reduced config has no `;` / `#` delimiters)."""
+    from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    return Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+
+
+def test_prism_assembly_nasm_slash_is_signed_division():
+    """NASM / YASM: `//` is signed division and `;` the comment, so a NASM file keeps every `//` as code."""
+    src = "bits 16\nsection .text\n  mov ax, a // b ; real comment\n"
+    res = _real_prism().split_streams(src, primary_lang="assembly")
+    assert "mov ax, a // b" in res["code_stream"]
+    assert "; real comment" in res["comment_stream"]
+
+
+@pytest.mark.parametrize(
+    ("src", "kept"),
+    [
+        ("  mov ax, a // b\n", "a // b"),  # unknown dialect: only a line-start `//` is a comment
+        (".text\n  .word a, // b\n", "a, // b"),  # after a comma: an operand position, never a comment
+        (".text\n  .word a + // b\n", "a + // b"),  # after an operator
+    ],
+)
+def test_prism_assembly_slash_between_operands_stays_code(prism_engine, src, kept):
+    assert kept in prism_engine.split_streams(src, primary_lang="assembly")["code_stream"]
+
+
+def test_prism_assembly_apostrophe_in_prose_does_not_hide_a_block_comment(prism_engine):
+    """An assembly string never spans lines: an apostrophe in a `;` comment or a gas `'c` constant used to pair with
+    a quote lines later (the shared SHIELD_PATTERN) and hide the `/* */` blocks between (ape.S
+    `testb $1/*don't ignore*/,8(%di)`)."""
+    src = "; don't\nmovb $'A, %al\n/* call me */\ntestb $1/*don't ignore*/,8(%di)\n; it's\n"
+    res = prism_engine.split_streams(src, primary_lang="assembly")
+    assert "call me" not in res["code_stream"] and "ignore" not in res["code_stream"]
+    assert "testb $1" in res["code_stream"] and ",8(%di)" in res["code_stream"]
+
+
+def test_prism_assembly_positional_stream_holds_every_comment_kind():
+    src = ".text\n/* blk\n   two */\nf: ret // done\n  nop ; semi\n"
+    pos = _real_prism().split_positional_comment_stream(src, "assembly").split("\n")
+    assert len(pos) == len(src.split("\n"))
+    assert pos[1] == "/* blk" and pos[2] == "two */"
+    assert pos[3] == "// done" and pos[4] == "; semi"
+    assert pos[0] == ""
 
 
 def test_prism_assembly_block_comment_redos_immunity():

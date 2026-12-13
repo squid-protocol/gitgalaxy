@@ -363,6 +363,10 @@ def test_copybook_family_owner_and_status():
     for fam in ("ISPF", "Sockets", "DFSORT", "COBOL compiler", "z/OS Connect", "z/OS client web toolkit"):
         assert gp.owner_of(f"missing copybook: {fam} product").startswith("#7709 (product copybook frontier")
         assert gp.status_of(f"missing copybook: {fam} product") == "unknown"
+    # owner ruling 2026-11-23 (#8412): HWT is refused by name, with IBM's reason
+    assert "IBM does not publish the HWT copybook layout" in gp.owner_of(
+        "missing copybook: z/OS client web toolkit product"
+    )
     assert gp.owner_of("missing copybook: LE system") == "unowned (copybook family)"
     assert gp.status_of("missing copybook: LE system") == "unknown"
 
@@ -920,6 +924,32 @@ def test_archive_files_are_counted_by_name_and_never_opened(tmp_path):
     assert gp.archive_files(_clone(tmp_path / "plain", "OTHER.cpy")) == 0
 
 
+def test_archives_with_no_archive_name_are_counted_by_their_leading_bytes(tmp_path):
+    import io
+    import tarfile
+    import zipfile
+
+    clone = _clone(tmp_path, "OTHER.cpy")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:  # authored
+        z.writestr("PAYREC.cpy", "       01 X PIC X.\n")
+    (clone / "MEMBERS.dat").write_bytes(buf.getvalue())
+    tbuf = io.BytesIO()
+    with tarfile.open(fileobj=tbuf, mode="w") as t:
+        info = tarfile.TarInfo("PAYREC.cpy")
+        info.size = 4
+        t.addfile(info, io.BytesIO(b"abcd"))
+    (clone / "BUNDLE").write_bytes(tbuf.getvalue())
+    xmit = bytes([0x1A, 0xE0]) + "INMR01".encode("cp037") + b"\x00" * 20  # TRANSMIT control record, authored
+    (clone / "STAGE.bin").write_bytes(xmit)
+    (clone / "LIB.bin").write_bytes(b"\x00\xca\x6d\x0f" + b"\x00" * 40)  # IEBCOPY unload COPYR1 id
+    (clone / "plain.txt").write_text("PK is just text, ustar too\n", encoding="utf-8")
+    assert gp.archive_files(clone) == 4
+    named = clone / "again.zip"
+    named.write_bytes(buf.getvalue())
+    assert gp.archive_files(clone) == 5  # a file settled by name and by bytes counts once
+
+
 def test_a_clone_holding_an_archive_never_earns_the_clone_defect_label(tmp_path):
     clone = _zipped_clone(tmp_path)
     index = gp.clone_member_index(clone)
@@ -931,6 +961,26 @@ def test_a_clone_holding_an_archive_never_earns_the_clone_defect_label(tmp_path)
     assert gp.verified_copybook_key("missing copybook DFHAID", index, n) == "missing copybook: CICS system"
     rows = {(CENSUS[0], "p.cbl"): {"error": "CopyNotFound: COPY PAYREC not found"}}
     res = gp.measure_census(rows, {}, top=(1,), clone_index={CENSUS[0]: index}, clone_archives={CENSUS[0]: n})
+    assert res["whole_now"] == 0 and res.get("accounted_now", 0) == 0 and "clone_defect_checked" not in res
+    assert gp.clone_defect_violations(res) == []
+
+
+def test_a_clone_holding_a_recfm_v_export_never_earns_the_clone_defect_label(tmp_path):
+    """#8412: authored RDW-framed member (invented name) beside a plain one; the aperture refuses it by name."""
+    clone = _clone(tmp_path, "OTHER.cpy")
+    rec = "       01 PAYREC PIC X.".ljust(24).encode("cp037")
+    (clone / "PAYREC.cpy").write_bytes(((len(rec) + 4).to_bytes(2, "big") + b"\x00\x00" + rec) * 4)
+    index = gp.clone_member_index(clone)
+    n = gp.rdw_files(clone)
+    assert n == 1 and gp.rdw_files(_clone(tmp_path / "plain", "OTHER.cpy")) == 0
+    # the member the search "finds" is the refused file: not a resolver defect, not a clone defect
+    for name in ("PAYREC", "GONEREC"):
+        key = gp.verified_copybook_key(f"missing copybook {name}", index, 0, n)
+        assert key == gp.RDW_HELD and not gp.is_named_defect(key)
+    assert gp.verified_copybook_key("missing copybook GONEREC", index, 0, 0) == gp.CLONE_DEFECT
+    assert gp.verified_copybook_key("missing copybook DFHAID", index, 0, n) == "missing copybook: CICS system"
+    rows = {(CENSUS[0], "p.cbl"): {"error": "CopyNotFound: COPY PAYREC not found"}}
+    res = gp.measure_census(rows, {}, top=(1,), clone_index={CENSUS[0]: index}, clone_rdws={CENSUS[0]: n})
     assert res["whole_now"] == 0 and res.get("accounted_now", 0) == 0 and "clone_defect_checked" not in res
     assert gp.clone_defect_violations(res) == []
 

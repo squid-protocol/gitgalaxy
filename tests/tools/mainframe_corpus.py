@@ -59,6 +59,18 @@ EXCERPTS = REPO_ROOT / "tests" / "cobol_mainframe" / "refraction_excerpts"
 PROVENANCE = "SOURCE.md"
 CACHE_ENV = "GITGALAXY_MAINFRAME_CORPORA"
 
+# #9631 (owner, 2026-12-02): pins whose upstream repository is gone, keyed by the pinned commit. The private archive
+# holds the identical tree under a new commit, so a clone of it counts as the pin: that commit AND that tree, nothing
+# else. It is here, not in corpora.json, because CI keys its corpora cache (the original clone; CI cannot read the
+# archive) by that file's hash.
+ARCHIVES = {
+    "9cfe321e2028f4f91a780bbb7d4cbb8393565f76": {  # ibm/example-health-apis
+        "url": "https://github.com/squid-protocol/example-health-apis-archive",
+        "commit": "2e84b0d0105d37abf52283db45efb4d8a90debb5",
+        "tree": "6951c06d498ce6d15f0ec77e1105ba45eea2907f",
+    },
+}
+
 # In-process imports must see this checkout's engine (see ENGINE above; scan() does the same for its subprocess).
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -75,9 +87,10 @@ def cache_root() -> Path:
 # #6072: corpora that are not in the manifest but that a ladder slice can name as a case's `corpus`. cics-crucible is
 # a sibling checkout pinned in tests/crucible_pins.toml ([cics]), not a clone under the cache; `select([])` stays the
 # manifest alone, so no manifest-wide loop (answer keys, completeness, refraction) sees it. A bare `fetch` does take
-# it (fetch_targets): that one call is how every CI job with a case reading it gets the checkout.
-CRUCIBLE_CORPORA = {"cics-crucible": "cics"}
-CRUCIBLE_PATH_ENV = "CICS_CRUCIBLE_PATH"
+# it (fetch_targets): that one call is how every CI job with a case reading it gets the checkout. estate-crucible
+# ([estate]) is one too: the Open World level estates (#7065), whose programs det batch cases prove.
+CRUCIBLE_CORPORA = {"cics-crucible": "cics", "estate-crucible": "estate"}
+CRUCIBLE_PATH_ENV = "CICS_CRUCIBLE_PATH"  # cics-crucible's; each crucible's own comes from its pin (path_env)
 CRUCIBLE_UNPINNED_ENV = "CICS_CRUCIBLE_ALLOW_UNPINNED"
 
 
@@ -88,7 +101,15 @@ def _crucible_entry(name: str) -> dict[str, Any]:
     finally:
         sys.path.remove(str(REPO_ROOT / "tests"))
     pin = entry(CRUCIBLE_CORPORA[name])
-    return {"name": name, "ref": str(pin["ref"]), "url": pin["repo"], "crucible": CRUCIBLE_CORPORA[name]}
+    return {
+        "name": name,
+        "ref": str(pin["ref"]),
+        "url": pin["repo"],
+        "crucible": CRUCIBLE_CORPORA[name],
+        "path_env": pin["path_env"],
+        "unpinned_env": pin["allow_unpinned_env"],
+        "default_dir": pin["default_dir"],
+    }
 
 
 def select(names: list[str], corpora: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
@@ -119,15 +140,17 @@ def _git(*args: str, cwd: Path, check: bool = True) -> str:
     return result.stdout.strip()
 
 
-def _crucible_checkout() -> Path:
-    """$CICS_CRUCIBLE_PATH, else ../cics-crucible beside the main checkout (a worktree's git-common-dir parent)."""
-    if os.environ.get(CRUCIBLE_PATH_ENV):
-        return Path(os.environ[CRUCIBLE_PATH_ENV])
+def _crucible_checkout(corpus: dict[str, Any]) -> Path:
+    """The pin's path_env ($CICS_CRUCIBLE_PATH ...), else its default_dir (../cics-crucible ...) beside the main
+    checkout (a worktree's git-common-dir parent)."""
+    env = corpus.get("path_env", CRUCIBLE_PATH_ENV)
+    if os.environ.get(env):
+        return Path(os.environ[env])
     common = _git("rev-parse", "--git-common-dir", cwd=REPO_ROOT, check=False)
     main = (
         (Path(common) if Path(common).is_absolute() else REPO_ROOT / common).resolve().parent if common else REPO_ROOT
     )
-    return main.parent / "cics-crucible"
+    return main.parent / corpus.get("default_dir", "cics-crucible")
 
 
 def _fetch_crucible(corpus: dict[str, Any]) -> Path:
@@ -148,8 +171,39 @@ def _fetch_crucible(corpus: dict[str, Any]) -> Path:
 
 def clone_path(corpus: dict[str, Any]) -> Path:
     if corpus.get("crucible"):
-        return _crucible_checkout()
+        return _crucible_checkout(corpus)
     return cache_root() / corpus["name"]
+
+
+def at_pin(corpus: dict[str, Any], dest: Path) -> bool:
+    """Whether the clone at `dest` is at the pin: the pinned commit, or its archive copy (ARCHIVES)."""
+    if not (dest / ".git").exists():
+        return False
+    head = _git("rev-parse", "HEAD", cwd=dest, check=False)
+    if head == corpus["ref"]:
+        return True
+    archive = ARCHIVES.get(corpus["ref"])
+    if not archive or head != archive["commit"]:
+        return False
+    return _git("rev-parse", "HEAD^{tree}", cwd=dest, check=False) == archive["tree"]
+
+
+def _fetch_pin(corpus: dict[str, Any], dest: Path) -> None:
+    """Check out the pin in `dest`: from origin, else from the archive of a removed upstream."""
+    try:
+        # GitHub serves any reachable commit by SHA, so no branch walk is needed.
+        _git("fetch", "-q", "--depth", "1", "origin", corpus["ref"], cwd=dest)
+    except RuntimeError as gone:
+        archive = ARCHIVES.get(corpus["ref"])
+        if not archive:
+            raise
+        try:
+            _git("fetch", "-q", "--depth", "1", archive["url"], archive["commit"], cwd=dest)
+        except RuntimeError as denied:
+            raise RuntimeError(
+                f"{gone}\nand its archive {archive['url']} is private: `gh auth setup-git` with access to it\n{denied}"
+            ) from denied
+    _git("checkout", "-q", "--detach", "FETCH_HEAD", cwd=dest)
 
 
 def unsafe_path_parts(path: Path) -> list[str]:
@@ -178,13 +232,10 @@ def fetch(corpus: dict[str, Any], force: bool = False) -> Path:
             sys.exit(f"{dest} has local changes; re-run fetch with --force to discard them:\n{dirty}")
         _git("reset", "-q", "--hard", cwd=dest)
         _git("clean", "-qfdx", cwd=dest)
-    if _git("rev-parse", "HEAD", cwd=dest, check=False) != corpus["ref"]:
-        # GitHub serves any reachable commit by SHA, so no branch walk is needed.
-        _git("fetch", "-q", "--depth", "1", "origin", corpus["ref"], cwd=dest)
-        _git("checkout", "-q", "--detach", "FETCH_HEAD", cwd=dest)
-    head = _git("rev-parse", "HEAD", cwd=dest)
-    if head != corpus["ref"]:
-        raise RuntimeError(f"{dest} is at {head}, not the pinned {corpus['ref']}")
+    if not at_pin(corpus, dest):
+        _fetch_pin(corpus, dest)
+    if not at_pin(corpus, dest):
+        raise RuntimeError(f"{dest} is at {_git('rev-parse', 'HEAD', cwd=dest)}, not the pinned {corpus['ref']}")
     return dest
 
 
@@ -192,15 +243,17 @@ def _require_crucible(corpus: dict[str, Any]) -> Path:
     dest = clone_path(corpus)
     if not (dest / ".git").exists():
         sys.exit(
-            f"{corpus['name']}: no checkout at {dest}; set {CRUCIBLE_PATH_ENV} or run tests/tools/box/sync-pins.sh"
+            f"{corpus['name']}: no checkout at {dest}; set {corpus.get('path_env', CRUCIBLE_PATH_ENV)} or run "
+            "tests/tools/box/sync-pins.sh"
         )
-    if os.environ.get(CRUCIBLE_UNPINNED_ENV):
+    unpinned = corpus.get("unpinned_env", CRUCIBLE_UNPINNED_ENV)
+    if os.environ.get(unpinned):
         return dest
     head = _git("rev-parse", "HEAD", cwd=dest, check=False)
     pinned = _git("rev-parse", "--verify", "--quiet", f"{corpus['ref']}^{{commit}}", cwd=dest, check=False)
     if not head or head != pinned:
         sys.exit(f"{corpus['name']} at {dest} is not at the pinned {corpus['ref']}; run tests/tools/box/sync-pins.sh "
-                 f"(or set {CRUCIBLE_UNPINNED_ENV})")  # fmt: skip
+                 f"(or set {unpinned})")  # fmt: skip
     return dest
 
 
@@ -208,8 +261,7 @@ def require_clone(corpus: dict[str, Any]) -> Path:
     if corpus.get("crucible"):
         return _require_crucible(corpus)
     dest = clone_path(corpus)
-    head = _git("rev-parse", "HEAD", cwd=dest, check=False) if (dest / ".git").exists() else ""
-    if head != corpus["ref"]:
+    if not at_pin(corpus, dest):
         sys.exit(f"{corpus['name']} is not fetched at its pinned ref; run: mainframe_corpus.py fetch {corpus['name']}")
     return dest
 

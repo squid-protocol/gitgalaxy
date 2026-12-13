@@ -294,3 +294,76 @@ def test_reports_render():
     assert "composition_repo" in md and "INVALID" in md
     assert "Clearing it" in archetype_drift.render_issue(st)
     assert len(ap.summary_lines(st)) == len(ap.LEVELS)
+
+
+# ------------------------------------------------------------------ #8012: only the bot's own retrain issue
+TITLE = "Retrain archetype brains: labels have drifted from their trained state"
+WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "archetype-validation.yml"
+
+
+def _issue(number, login="app/github-actions", title=TITLE, body="report"):
+    return {"number": number, "title": title, "body": body, "author": {"login": login}}
+
+
+MARKED = f"{archetype_drift.RETRAIN_MARKER}\nreport"
+
+
+@pytest.mark.parametrize(
+    ("issues", "expected"),
+    [
+        ([_issue(4111)], 4111),
+        ([_issue(4111, login="github-actions[bot]")], 4111),
+        ([_issue(7, title="Renamed by a person", body=MARKED)], 7),
+        # The #8012 shape: a person's newer issue that merely carries the label.
+        ([_issue(8012, login="squid-protocol", title="signal columns are zero"), _issue(4111)], 4111),
+        ([_issue(8012, login="squid-protocol", title="signal columns are zero")], None),
+        ([_issue(1, login="squid-protocol")], None),
+        ([_issue(1, login="squid-protocol", body=MARKED)], None),
+        ([_issue(1, login="app/dependabot", body=MARKED)], None),
+        ([_issue(1, title="Another bot report")], None),
+        ([_issue(1, title=TITLE + " (copy)")], None),
+        ([], None),
+        ([_issue(9000), _issue(4111)], 4111),
+        ([{"number": 1, "title": TITLE, "body": None, "author": None}], None),
+        ([{"number": 1, "title": TITLE}], None),
+        ([_issue(2, title="x", body=None)], None),
+    ],
+)
+def test_only_the_workflows_own_retrain_issue_is_picked(issues, expected):
+    assert archetype_drift.pick_retrain_issue(issues, TITLE) == expected
+
+
+def test_rendered_body_is_recognised_after_a_retitle():
+    body = archetype_drift.render_issue(ac.validation_status())
+    assert archetype_drift.pick_retrain_issue([_issue(5, title="x", body=body)], TITLE) == 5
+
+
+def test_find_issue_command(tmp_path, capsys):
+    path = tmp_path / "issues.json"
+    argv = ["find-issue", "--issues", str(path), "--title", TITLE]
+    path.write_text(json.dumps([_issue(8012, login="squid-protocol"), _issue(4111)]), encoding="utf-8")
+    assert archetype_drift.main(argv) == 0
+    assert capsys.readouterr().out == "4111\n"
+    path.write_text("[]", encoding="utf-8")
+    assert archetype_drift.main(argv) == 0
+    assert capsys.readouterr().out == "\n"
+    # A failed listing must fail the step, not read as "no issue" and open a duplicate.
+    path.write_text("", encoding="utf-8")
+    with pytest.raises(json.JSONDecodeError):
+        archetype_drift.main(argv)
+
+
+def test_set_issue_replaces_a_wrongly_recorded_number(tmp_path, monkeypatch):
+    path = tmp_path / "record.json"
+    path.write_text(json.dumps({"retrain_issue": 8012, "schema": 1}), encoding="utf-8")
+    monkeypatch.setattr(archetype_drift, "RECORD_PATH", path)
+    assert archetype_drift.main(["set-issue", "4111"]) == 0
+    assert json.loads(path.read_text(encoding="utf-8")) == {"retrain_issue": 4111, "schema": 1}
+
+
+def test_workflow_selects_its_retrain_issue_through_find_issue():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert f'RETRAIN_TITLE: "{TITLE}"' in text
+    assert 'archetype_drift.py find-issue --issues ../issues.json --title "$RETRAIN_TITLE"' in text
+    assert "--json number,title,body,author > ../issues.json" in text
+    assert ".[0]" not in text

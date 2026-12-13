@@ -125,8 +125,9 @@ test picks its fixture from the env it runs in) — and the crucible test invoke
 ## Model delegation (keep the expensive model for judgment)
 
 The three generation passes are machine-gated, so draft them with a cheaper/different-family
-model — `gemini -p "$(cat prompt.txt)"` — and let the gates judge. Check auth FIRST with a
-trivial `gemini -p hi` (it blocks on an interactive browser login when stale; in an
+model — `agy -p "$(cat prompt.txt)" --model gemini-3.1-pro-high --print-timeout 8m0s` (never the bare `gemini`
+CLI: `.claude/agents/gemini-analyzer.md`) — and let the gates judge. Check auth FIRST with a
+trivial `agy -p hi --model gemini-3.1-pro-high` (it blocks on an interactive browser login when stale; in an
 unattended session that's a dead timeout — fall back to the doc's minimum, a clearly
 separate self-pass that attacks the live compiled rules with real `.search()` calls and
 timed detonations, which on #2503 still caught two real defects pre-merge):

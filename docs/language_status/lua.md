@@ -50,6 +50,11 @@ cross-language schema has (see §9 for what that costs in precision). The remain
 (branch, io, safety, memory_alloc, closures, coroutines via `concurrency`, `bitwise_ops`,
 `reflection_metaprogramming`, …) run against the function bodies and module scope.
 
+`decorators` and `generics` read EmmyLua `---@` annotations. Those are `--` comments, blanked before the
+code-stream rules run, so both are counted on the raw text (`raw_directive_rules` in `lua.py`, [#9450](https://github.com/squid-protocol/gitgalaxy/issues/9450)):
+an annotation counts when it starts its line, and not inside a long comment (`--[=*[ ... ]=*]`, same-level closer),
+a long string, a quoted string or a mid-line `--` comment.
+
 ## 4. What GitGalaxy explicitly does not track
 
 Two keys are wired to `None`:

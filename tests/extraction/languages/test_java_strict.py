@@ -127,13 +127,21 @@ _JAVA_SIMPLE_CASES = [
     ("cleanup", "conn.close();", "closeable.markUsed();"),
     ("closures", "list.forEach(x -> print(x));", "int x = list.get(0);"),
     ("comprehensions", "list.stream().map(x -> x);", "list.size();"),
-    ("concurrency", "Thread t = new Thread(runnable);", "Threading.configure();"),
+    (
+        "concurrency",
+        "CompletableFuture.runAsync(task);",
+        "Thread t = Thread.currentThread();",
+    ),  # #9762: a type mention is not a hand-off; #9945: `new Thread(r)` IS one (a thread constructor, named by the contract), so the negative is a Thread read, not a construction
     ("debug_prints", 'System.out.println("debug");', "System.out.write(bytes);"),
     ("decorators", "@Override", 'final String email = "user@example.com";'),
     ("dependency_injection", "@Autowired\nprivate Foo foo;", "@Deprecated\npublic void foo() {}"),
     ("doc", "/** A doc comment */", "/* A regular block comment */"),
     ("encapsulation", "private int x;", "public int x;"),
-    ("events", "ApplicationEvent event = new FooEvent();", "CustomEvent event = new FooEvent();"),
+    (
+        "events",
+        "publisher.publishEvent(event);",
+        "ApplicationEvent event = new FooEvent();",
+    ),  # #9772: the type name is not a publish call
     ("explicit_casts", "(String) obj", "int result = (x + y);"),
     ("fragile_debt", "// HACK: workaround", "// HACKATHON: team building event"),
     ("func_start", "public void foo() {", "public class Foo {"),
@@ -142,7 +150,7 @@ _JAVA_SIMPLE_CASES = [
     ("high_risk_execution", "System.exit(1);", "long now = System.currentTimeMillis();"),
     ("immutability_locks", "final int x = 5;", "protected void finalize() {}"),
     ("import", "import java.util.List;", "// import java.util.List;"),
-    ("io", "File f = new File(path);", "String path = getPath();"),
+    ("io", "List<String> rows = Files.readAllLines(path);", "File f = new File(path);"),
     ("ipc_rpc_bridges", "ProcessBuilder pb = new ProcessBuilder();", "KafkaConsumer consumer = new KafkaConsumer();"),
     ("listeners", "button.addEventListener(handler);", "button.removeEventListener(handler);"),
     ("memory_alloc", "Arena arena = Arena.ofConfined();", "MemorySegment seg = allocator.allocate(8);"),
@@ -150,7 +158,11 @@ _JAVA_SIMPLE_CASES = [
     ("panics_and_aborts", 'throw new RuntimeException("err");', "throwable.printStackTrace();"),
     ("planned_debt", "// TODO: refactor", "// TODONE: already implemented"),
     ("pointers", "MemorySegment segment = arena.allocate(8);", "MemoryMappedFile mmf = open(path);"),
-    ("reflection_metaprogramming", 'Class.forName("Foo");', "Class<?> clazz = obj.getClass();"),
+    (
+        "reflection_metaprogramming",
+        'Class.forName("Foo");',
+        "Class<?> clazz = Foo.class;",
+    ),  # #9790: `obj.getClass()` is a reflection call
     ("regex_execution", "Pattern.compile(regex);", "Pattern.quote(regex);"),
     ("safety", "try { risky(); } catch (Exception e) {}", "result = compute();"),
     ("safety_bypasses", "Object x = null;", "Object x = getValue();"),
@@ -169,7 +181,9 @@ _JAVA_SIMPLE_CASES = [
     ("test", "@Test\npublic void testFoo() {}", "public void testFoo() {}"),
     ("test_skip", "@Disabled", "@Deprecated"),
     ("thread_sleeps", "Thread.sleep(1000);", "Thread.currentThread();"),
-    ("time_date_logic", "LocalDate.now();", "OffsetDateTime odt = OffsetDateTime.now();"),
+    ("time_date_logic", "LocalDate.now();", "Duration timeout = cfg.getTimeout();"),
+    ("time_date_logic", "long t0 = System.nanoTime();", "long nanoTimeout = 5;"),
+    ("time_date_logic", "TimeUnit.SECONDS.sleep(1);", "long unit = timeUnitCount;"),
     ("ui_framework", "JFrame frame = new JFrame();", "JTable table = new JTable();"),
     ("dead_code", "// public void foo() {}", "// just a note"),
 ]
@@ -288,7 +302,7 @@ def test_java_test_vs_regex_execution_no_false_collision():
     java's `test` signature only matches `@Test`-style annotations,
     `assert*(`, or `verify`/`expect`/`given`/`when` calls -- never a
     bare `.test(`-style method, so it doesn't collide with
-    `regex_execution`'s `Pattern.compile`/`Matcher.find`/`.matches(`.
+    `regex_execution`'s `Pattern.compile`/`.matches(`.
     """
     test_pattern = JAVA_RULES["test"]
     regex_pattern = JAVA_RULES["regex_execution"]
@@ -300,16 +314,26 @@ _JAVA_DEEP_CASES = [
     # --- branch ---
     ("branch", "if(x) {", 'String shift = "yes";'),
     ("branch", "for (int i=0;i<10;i++)", "int form = 1;"),
-    ("branch", "yield value;", "yields_value();"),
-    ("branch", "when (true)", "whence();"),
+    ("branch", "case 1:", "yield value;"),  # #9796: `yield` ends an arm, it opens no choice
+    (
+        "branch",
+        "case Integer i when i > 3 -> 1;",
+        "int e = when(v);",
+    ),  # #9796: `when` is the pattern guard only, not a method named `when`
     ("branch", "do {", "catch(Exception e)"),  # 2822 corollary 1
+    ("short_circuit", "a && b", "int a = 1 & 2;"),  # 8867
+    ("short_circuit", "a || b", "int a = 1 | 2;"),  # 8867
     # --- args ---
     ("args", "public void foo( @NonNull int x, String y) {", "foo(x, y);"),
     ("args", "@Override public <T extends List<String>> void genericMethod(T x) {", "genericMethod(x);"),
     ("args", "private static final void myMethod(int a) {", "myMethod(a);"),
     ("args", "public MyClass() throws Exception {", "new MyClass();"),
     ("args", "(int x, int y) -> x + y", "int x = y - z;"),
-    ("args", "String::toLowerCase", "String toLowerCase;"),
+    (
+        "args",
+        "(String s) -> s.trim()",
+        "String toLowerCase;",
+    ),  # #9786: a method reference `String::toLowerCase` declares nothing
     ("args", "public <T, U extends Comparable<U>> void multiGeneric(T a, U b) {", "return multiGeneric(a, b);"),
     # --- func_start ---
     ("func_start", "public void myFunc(int a) {", "new MyObject();"),
@@ -502,10 +526,77 @@ def test_java_io_a_decorated_open_is_one_hit():
 
 
 def test_java_io_decorators_alone_open_nothing():
-    assert _java_io("class A {\n  void f() {\n    b = new BufferedReader(reader);\n    p = new PrintWriter(w);\n  }\n}\n") == 0
+    assert (
+        _java_io("class A {\n  void f() {\n    b = new BufferedReader(reader);\n    p = new PrintWriter(w);\n  }\n}\n")
+        == 0
+    )
 
 
 def test_java_io_opening_alternatives_redos_immune():
     pattern = JAVA_RULES["io"]
     assert_redos_immune(pattern, "new " + " " * 40000 + "FileInputStream", timeout_sec=3.0)
     assert_redos_immune(pattern, "new PrintWriter(" + " " * 40000, timeout_sec=3.0)
+
+
+# #8868: io is an operation (contract: io_rule_contract C1), not a mention of a type that could do I/O.
+_JAVA_IO_INVOCATIONS = [
+    "byte[] b = Files.readAllBytes(p);",
+    "Files.write(p, lines);",
+    "Files.copy(a, b, REPLACE_EXISTING);",
+    "try (Stream<String> s = Files.lines(p)) {}",
+    "InputStream in = Files.newInputStream(p);",
+    "Socket s = new Socket(host, 80);",
+    "Scanner sc = new Scanner(System.in);",
+    "InputStream in = url.openStream();",
+    "OutputStream o = sock.getOutputStream();",
+    "String line = reader.readLine();",
+    "ResultSet rs = stmt.executeQuery(sql);",
+    "int n = ps.executeUpdate();",
+    "Connection c = DriverManager.getConnection(url);",
+    "Foo f = restTemplate.getForObject(u, Foo.class);",
+    "int c = System.in.read();",
+]
+_JAVA_IO_MENTIONS = [
+    "private File file;",
+    "void f(Path path, Reader in, Writer out) {}",
+    "private final Connection connection;",
+    "Statement s = null;",
+    "interface UserRepository extends Repository<User, Long> {}",
+    "private RestTemplate restTemplate;",
+    "private Socket socket;",
+    "File f = new File(path);",
+    "Path p = Path.of(a, b);",
+]
+
+
+@pytest.mark.parametrize("code", _JAVA_IO_INVOCATIONS)
+def test_java_io_counts_the_operation(code):
+    assert _java_io("class A {\n  void f() {\n    " + code + "\n  }\n}\n") >= 1, code
+
+
+@pytest.mark.parametrize("code", _JAVA_IO_MENTIONS)
+def test_java_io_ignores_a_mention_of_an_io_type(code):
+    assert _java_io("class A {\n  " + code + "\n}\n") == 0, code
+
+
+def test_java_io_invocation_alternatives_redos_immune():
+    pattern = JAVA_RULES["io"]
+    assert_redos_immune(pattern, "Files." + "r" * 40000, timeout_sec=3.0)
+    assert_redos_immune(pattern, "Files.read" + "a" * 40000, timeout_sec=3.0)
+    assert_redos_immune(pattern, ".readLine" + " " * 40000, timeout_sec=3.0)
+    assert_redos_immune(pattern, "new Socket" + " " * 40000, timeout_sec=3.0)
+
+
+@pytest.mark.parametrize(
+    "src",
+    ["v.indexVersionCreated().onOrAfter(V_8)", "cond.onType(OsInfo.class)", "verify(m).onTextInputKeyEvent(e)"],
+)
+def test_java_listeners_generic_on_call_is_not_a_registration_10699(src):
+    assert not LANGUAGE_DEFINITIONS["java"]["rules"]["listeners"].search(src)
+
+
+@pytest.mark.parametrize(
+    "src", ["b.addActionListener(l);", "v.setOnClickListener(l);", 'emitter.on("evt", h);', "b.setOnAction(h);"]
+)
+def test_java_listeners_registrations_count_10699(src):
+    assert LANGUAGE_DEFINITIONS["java"]["rules"]["listeners"].search(src)

@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `tests/unit/test_util.ts` (Severe Blind Bottleneck - high blast radius flying blind with a 30% Doc Risk).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH RUST FFI/V8 CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH RUST FFI/V8 CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Weaponizable Injection Vectors:** Modules handling external file fetching and workspace resolution (`cli/file_fetcher.rs`, `libs/resolver/workspace.rs`) possess 100% Exposure for Injection Vectors. You MUST ensure strict input sanitization, URL parsing, and path canonicalization to prevent Server-Side Request Forgery (SSRF) or arbitrary file reads.

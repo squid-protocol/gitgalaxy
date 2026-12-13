@@ -1,55 +1,38 @@
 ---
-description: "No trained model ships for the XGBoost malware classifier, so inference never runs in any install (#8430). What the module does today: exact upstream/downstream reach counts."
+description: "The XGBoost malware classifier was removed on 2026-11-19 (research pending, #8430). What the module does today: exact upstream/downstream reach counts and a manual shadow-patch alert. Git-ref shadow-patch comparison lives in shadow_patch.py."
 ---
 # Security Auditor
 
 > **File Reference:** [`gitgalaxy/security/security_auditor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/security/security_auditor.py)
 
-## Status: the classifier never runs
-**No trained model ships.** `SecurityAuditor` loads `gitgalaxy_malware_xgb_multiclass.json` by default (`security_auditor.py`), and that file is not in this repository or in the package. Without it, `audit_repository` logs "Skipping ML Threat Inference (Model not loaded)" and returns. So in every install, `[full]` or not:
-- no file is classified, and the AI threat columns are NULL;
-- both golden masters record `"Inference Ran": false` (`tests/golden_master_audit/` and `tests/golden_master_zero_dep_audit/`);
-- `--fail-on-malware` cannot fire.
+## Status: Removed (2026-11-19): research pending
+The XGBoost malware classifier and the `--fail-on-malware` flag are removed. No trained model ever shipped, so the classifier never ran in any install and no detection rate was ever measured ([#8430](https://github.com/squid-protocol/gitgalaxy/issues/8430)). A model comes back only with a labelled, measured evaluation: see [#96](https://github.com/squid-protocol/gitgalaxy/issues/96). Until then GitGalaxy makes no malware-classification claim, and the AI threat columns are not produced.
 
-The tests run the inference code against mocks or a tiny synthetic stand-in model (`tests/security_auditing/test_ml_real_model_2986.py`). That shows the plumbing works; it says nothing about detecting malware. No detection rate has been measured. Whether to ship a measured model or remove the classifier is open: [#8430](https://github.com/squid-protocol/gitgalaxy/issues/8430).
-
-## Engineering Summary
-This module holds the code for an XGBoost multiclass classifier over per-file feature vectors (structural metrics, complexity distributions, signature counts, dependency-graph reach). Its output classes are Safe Code, Botnet / DDoS, Stealer / Trojan, Dropper / Webshell and Native Infector. With no model shipped, the part that runs today is the dependency-graph step: exact transitive upstream/downstream counts for each file.
-
-## Design
-### Current Behavior
-- **Dependency Graph Features (runs on every scan):** Counts every file each file transitively depends on (`total_upstream`) and every file that transitively depends on it (`total_downstream`), with their ratios. The counts are exact: #3040 replaced the 500-file-capped networkx/BFS pair with one native computation (`graph_engine.reach_counts`: cycle condensation plus reachability bitsets). It is bounded by a deterministic work budget, past which the totals are `None`.
-- **Model loading:** Without a model file the auditor stops after the graph step. It also skips inference when `xgboost`, `scikit-learn`, `pandas` or `numpy` is missing; the AI columns are then NULL, not "Safe".
-- **Feature vector (code path only):** Applies logarithmic scaling to structural counts and adds Gini coefficients and signature counts. The "global architectural distance" features (`assigned_macro_species`, `primary_z_score`, `dist_to_*`) are frozen constants, the same for every file, since the repo clustering model was retired ([#1159](https://github.com/squid-protocol/gitgalaxy/issues/1159)).
-- **Shadow patch (code path only):** `--shadow-patch-detected` is a manual flag. No hash or version is compared; when the flag is set, every file with `file_impact > 0.5` is labelled Stealer / Trojan with the alert text "Hash mutated without version bump!". The override sits after the model check, so without a model it never runs ([#8431](https://github.com/squid-protocol/gitgalaxy/issues/8431)).
+## What the module does today
+- **Dependency graph reach (every scan):** counts every file each file transitively depends on (`total_upstream`) and every file that transitively depends on it (`total_downstream`), with their ratios. The counts are exact: one native computation (`graph_engine.reach_counts`: cycle condensation plus reachability bitsets, #3040). It is bounded by a deterministic work budget (`PATH_METRICS_WORK_BUDGET = 50_000_000` edge scans per search, `gitgalaxy/core/network_risk_sensor.py`), which counts work, not time; past it the totals are `None`.
+- **Shadow patch (manual hint):** `--shadow-patch-detected` is a manual flag. No hash or version is compared; when it is set, every file with `file_impact > 0.5` gets the alert "SHADOW PATCH (manually asserted via --shadow-patch-detected; no hash or version was compared)". It assigns no class and no score ([#8431](https://github.com/squid-protocol/gitgalaxy/issues/8431)).
+- **Shadow patch (git-ref comparison, separate module):** `--shadow-patch-base REF` is handled by [`gitgalaxy/security/shadow_patch.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/security/shadow_patch.py), not by this class. It flags a modified tracked file when the `version` in its nearest `package.json`, `pyproject.toml` (`[project]`) or `Cargo.toml` is the same at `REF` and in the working tree. Added files, manifest edits and files under no readable manifest never flag, and an unreadable `REF` flags nothing without an error. A flag does not mean the change is malicious: a fix that forgot the version bump flags too. Tested in `tests/security_auditing/test_shadow_patch_8431.py`.
+  - **Where the result goes:** a full scan stores it in the file's in-memory `telemetry["shadow_patch"]`. No recorder writes that field, so it does not appear in the scan's output files or log. The incremental scan path does not run the comparison.
 
 ## Pipeline Integration
-- **Inputs Received:** The repository graph with per-file metrics, signature counts and resolved dependencies; the `--shadow-patch-detected` flag.
-- **Outputs Produced:** Upstream/downstream reach counts on every scan. The AI Threat Class, AI Threat Confidence and `is_ml_threat` fields would be written only if inference ran; today they are absent.
-- **Dependencies:** Pre-computed structural metrics, signature counts and dependency edges.
+- **Inputs:** the repository graph with per-file metrics and resolved dependencies; the `--shadow-patch-detected` flag (`--shadow-patch-base` is read by the pipeline, not by the auditor).
+- **Outputs:** upstream/downstream reach counts on every scan.
 
 ```mermaid
 graph LR
     A[Repository graph] --> B[Security Auditor]
     B --> C[Upstream / downstream reach]
-    B -.->|no model ships: skipped| D[XGBoost inference]
+    B --> D[Manual shadow-patch alert]
 ```
 
-## Tradeoffs
-- **Probabilistic scores:** If a model were supplied, its scores would be probabilities from `predict_proba` (deterministic for a given model and input) with an unmeasured error rate.
-- **Dependency footprint:** The `[full]` extra installs `xgboost`, `scikit-learn`, `pandas` and `numpy` for a classifier that does not run without a model.
-
 ## Limitations
-- **No model, no evaluation:** No model ships and no labelled real-world evaluation exists, so there is no recall, precision or false-positive rate to report.
-- **Frozen features:** The architectural-distance features carry no per-file information (#1159).
-- **Shadow patch:** A manual flag with no hash comparison, unreachable without a model (#8431).
-
-## Performance Notes
-- The reach counts and the path metrics in the network risk sensor are bounded by a deterministic work budget (`PATH_METRICS_WORK_BUDGET = 50_000_000` edge scans per search, `gitgalaxy/core/network_risk_sensor.py`), which counts work, not time. Past it, the metric is `None`.
+- `--shadow-patch-detected` is a manual hint, not a detection (#8431).
+- The `--shadow-patch-base` result is not written to any output yet.
+- There is no malware classifier. Structural counts describe code; they do not identify malicious code.
 
 ## Future Work
-- Decide between shipping a model with a measured detection rate and removing the classifier and `--fail-on-malware` (#8430).
-- Replace or remove the shadow-patch flag (#8431).
+- A classifier returns only with a labelled, date-locked held-out evaluation against a baseline (#96).
+- Report the `--shadow-patch-base` result in the scan outputs.
 
 ## Related Components
 - Network Risk Sensor

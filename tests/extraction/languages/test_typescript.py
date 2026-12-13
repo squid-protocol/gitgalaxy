@@ -191,8 +191,8 @@ def test_typescript_func_start_bare_call_with_inline_callback_does_not_match(pay
     ends in `() {` or `() => {` too, so it must still not read as a method
     definition. The nested group only absorbs a balanced inner `(...)`: here
     the `{` sits inside the call's still-open argument list, so the outer
-    list never closes before it. (`$` and `jQuery` callees are also excluded
-    outright by the name's own negative lookahead.)
+    list never closes before it. (No `$` / `jQuery` name lookahead is involved:
+    `$` and `jQuery` are ordinary names, see test_js_ts_dollar_jquery_member_forms_10124.py.)
     """
     assert_invalid_no_match(TS_RULES["func_start"], payload, "typescript.func_start")
 

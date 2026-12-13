@@ -263,10 +263,242 @@ def _settings_libs(spec: Any) -> list[Any]:
     return [lib for k in _SETTINGS_LIB_KEYS if isinstance(spec.get(k), list) for lib in spec[k]]
 
 
+_ZAPP_DIR_CAP = 20000  # directories walked to expand one zapp.yaml glob; a bigger tree declares nothing past it
+_ZAPP_GROUPS = "propertyGroups"  # a key of a file we read, not a dict we write
+_ZAPP_PRUNE = {".git", "node_modules"}
+_ZAPP_SYSLIB = "SYSLIB"  # the library an unqualified COPY searches; every other name is for `COPY x IN name`
+
+
+def _zapp_glob_regex(pattern: str) -> re.Pattern[str]:
+    """A zapp `locations` glob as a regex over a folder-relative directory path: `**/` crosses directories,
+    `*` and `?` stay inside one name, case-insensitive (the aperture folds case for libraries too)."""
+    out, i = "", 0
+    while i < len(pattern):
+        if pattern.startswith("**/", i):
+            out, i = out + "(?:.*/)?", i + 3
+        elif pattern.startswith("**", i):
+            out, i = out + ".*", i + 2
+        elif pattern[i] == "*":
+            out, i = out + "[^/]*", i + 1
+        elif pattern[i] == "?":
+            out, i = out + "[^/]", i + 1
+        else:
+            out, i = out + re.escape(pattern[i]), i + 1
+    return re.compile(out + "$", re.I)
+
+
+def _zapp_library_globs(spec: Any) -> list[tuple[str, str]]:
+    """(library name upper-cased, folder-relative glob) of every `local` library of a `language: cobol` property
+    group, in declaration order. `mvs` entries, `${...}` variables and absolute or parent-escaping paths drop out."""
+    groups = spec.get(_ZAPP_GROUPS) if isinstance(spec, dict) else None
+    out: list[tuple[str, str]] = []
+    for group in groups or []:
+        if not isinstance(group, dict) or str(group.get("language", "")).lower() != "cobol":
+            continue
+        for lib in group.get("libraries") or []:
+            if not isinstance(lib, dict) or str(lib.get("type", "")).lower() != "local":
+                continue
+            name = str(lib.get("name", "")).strip().upper()
+            for loc in lib.get("locations") or []:
+                text = str(loc).strip().replace("\\", "/").removeprefix("./").strip("/")
+                if text and "${" not in text and ".." not in text.split("/") and not os.path.isabs(str(loc).strip()):
+                    out.append((name, text))
+    return out
+
+
+def _zapp_dirs(folder: str, spec: Any) -> list[str]:
+    """#8412: the local COBOL SYSLIB directories a Z Open Editor `zapp.yaml` declares, in declaration order (the
+    `syslib` library of each `language: cobol` property group), each `locations` glob expanded over the folder's
+    directories (matches sorted). Named libraries (`MYLIB`) are only for `COPY x IN MYLIB` (`_zapp_named_dirs`)."""
+    return _expand_dir_globs(folder, [g for name, g in _zapp_library_globs(spec) if name == _ZAPP_SYSLIB])
+
+
+def _zapp_named_dirs(folder: str, spec: Any) -> dict[str, list[str]]:
+    """#8412: the directories each named (non-SYSLIB) local COBOL library of a zapp.yaml holds, for `COPY x IN name`."""
+    names = {n for n, _ in _zapp_library_globs(spec) if n and n != _ZAPP_SYSLIB}
+    return {n: _expand_dir_globs(folder, [g for m, g in _zapp_library_globs(spec) if m == n]) for n in sorted(names)}
+
+
+def named_zapp_dirs_in_folder(folder: str) -> dict[str, list[str]]:
+    """#8412: `folder`'s zapp.yaml named COBOL libraries as {NAME: [absolute directories]}; {} when none or unreadable."""
+    path = os.path.join(folder, "zapp.yaml")
+    if not os.path.isfile(path):
+        return {}
+    try:
+        import yaml  # optional dependency (the `yaml` extra); without it a zapp.yaml declares nothing
+
+        return _zapp_named_dirs(folder, yaml.safe_load(read_source(path).text))
+    except Exception:  # a malformed file or a missing PyYAML declares nothing
+        return {}
+
+
+def _expand_dir_globs(folder: str, globs: list[str]) -> list[str]:
+    """The directories under `folder` each folder-relative glob names, in glob order (matches sorted, deduped)."""
+    out: list[str] = []
+    walked: list[str] | None = None
+    for text in globs:
+        if not any(c in text for c in "*?"):
+            found = [os.path.join(folder, text)] if os.path.isdir(os.path.join(folder, text)) else []
+        else:
+            if walked is None:
+                walked = []
+                for root, dirs, _files in os.walk(folder):
+                    dirs[:] = sorted(d for d in dirs if d not in _ZAPP_PRUNE)
+                    walked += [os.path.relpath(os.path.join(root, d), folder).replace(os.sep, "/") for d in dirs]
+                    if len(walked) > _ZAPP_DIR_CAP:
+                        break
+            rx = _zapp_glob_regex(text)
+            found = [os.path.join(folder, rel) for rel in sorted(walked) if rx.match(rel)]
+        out += [os.path.normpath(d) for d in found if os.path.normpath(d) not in out]
+    return out
+
+
+def _zapp_libs(path: str) -> list[Any]:
+    import yaml  # optional dependency (the `yaml` extra); without it a zapp.yaml declares nothing
+
+    folder = os.path.dirname(path)
+    return [os.path.relpath(d, folder) for d in _zapp_dirs(folder, yaml.safe_load(read_source(path).text))]
+
+
+_DBB_CONF = "application-conf"
+_DBB_PROPERTY_FILES = ("application.properties", "cobol.properties", "file.properties")  # a later file overrides
+_DBB_SEARCH_KEY = "cobol_dependencySearch"  # the COBOL copybook search path: ordered `search:` rules
+_DBB_VAR = re.compile(r"\$\{([^}]*)\}")
+
+
+def _dbb_properties(path: str) -> dict[str, str]:
+    """A Java `.properties` file as a dict: `#` / `!` comments, `\\` line continuations, `=` or `:` separators.
+    A value scoped to files with `::pattern` is left out (it applies to some programs only)."""
+    props: dict[str, str] = {}
+    pending = ""
+    for raw in read_source(path).text.splitlines():
+        line = pending + raw.strip()
+        if not pending and line[:1] in ("#", "!"):
+            continue  # a comment line never continues, even when it ends in a backslash
+        pending = ""
+        if (len(line) - len(line.rstrip("\\"))) % 2:  # an odd run of trailing backslashes continues the line
+            pending = line[:-1]
+            continue
+        if not line:
+            continue
+        match = re.match(r"([^=:\s]+)\s*[=:]?\s*(.*)$", line)
+        if match and "::" not in match.group(2):
+            props[match.group(1)] = match.group(2).strip()
+    return props
+
+
+def _dbb_copy_globs(folder: str, props: dict[str, str]) -> list[str]:
+    """#8412: the folder-relative directory globs of the `search:` rules in `cobol_dependencySearch`, in order.
+    Each rule is `search:[:copy]<root>/?path=<dir>/*.cpy;<dir2>/*.cpy` with `<dir>` relative to the workspace (the
+    parent of this application folder); `${application}` is this folder's name, `${workspace}` a root that is
+    dropped. `[:LINK]`-style rules, a variable nothing defines and absolute or parent-escaping paths declare nothing."""
+    app = os.path.basename(os.path.normpath(folder))
+    known = {**props, "application": app, "workspace": ""}
+    value = props.get(_DBB_SEARCH_KEY, "")
+    for _ in range(3):  # a variable may name another property
+        value = _DBB_VAR.sub(lambda m: known.get(m.group(1), m.group(0)), value)
+    globs: list[str] = []
+    for rule in re.split(r"(?=search:)", value):
+        head = re.match(r"search:(?:\[:([^\]]*)\])?", rule)
+        if not head or (head.group(1) or "copy").lower() != "copy" or "?path=" not in rule:
+            continue
+        for item in re.split(r"[;,]", rule.split("?path=", 1)[1]):
+            parts = item.strip().replace("\\", "/").strip("/").split("/")
+            if parts and any(c in parts[-1] for c in "*?"):
+                parts = parts[:-1]  # the file mask (`*.cpy`) is not a directory
+            if parts and parts[0].lower() == app.lower():
+                parts = parts[1:]  # workspace-relative `App/copybook` is `copybook` inside this folder
+            text = "/".join(p for p in parts if p not in ("", "."))
+            if text and "${" not in text and ".." not in parts and not os.path.isabs(item.strip()):
+                if text.endswith("/**"):
+                    globs.append(text[:-3])  # `dir/**/*.cpy` takes `dir` itself too, before its subdirectories
+                globs.append(text)
+    return globs
+
+
+_DBB_APP_YAML = "dbb-app.yaml"  # the DBB 3.x zBuilder application file
+_DBB_COBOL_EXTS = {"cbl", "cob", "cobol", "pco"}  # `languageExt` of a COBOL program in `impactQueryPatterns`
+_DBB_TASKS, _DBB_VARS = "tasks", "variables"  # keys of the file we read, not dicts we write
+_DBB_LANG_EXT, _DBB_DEPS = "languageExt", "dependencyPatterns"
+_DBB_COPY_EXTS = {"cpy", "copy", "cpb", "cobcpy", "cobcopy", "dcl", "inc"}  # a dependency mask for a copybook
+
+
+def _dbb_app_yaml_globs(folder: str, spec: Any) -> list[str]:
+    """#8412: the folder-relative directory globs a zBuilder `dbb-app.yaml` names for COBOL copybooks, in order: the
+    `dependencyPatterns` of a COBOL `languageExt` entry of the `impactQueryPatterns` variable (any task) whose file
+    mask is a copybook extension (`${APP_DIR_NAME}/copybook/*.cpy`; a `*.bms` or `*.cbl` mask is another dependency
+    kind). `${APP_DIR_NAME}` and a leading application folder name are this folder; anything else unresolved,
+    absolute or parent-escaping declares nothing."""
+    app = os.path.basename(os.path.normpath(folder))
+    app_node = spec.get("application") if isinstance(spec, dict) else None
+    tasks = app_node.get(_DBB_TASKS) if isinstance(app_node, dict) else None
+    globs: list[str] = []
+    for task in tasks if isinstance(tasks, list) else []:
+        variables = task.get(_DBB_VARS) if isinstance(task, dict) else None
+        for var in variables if isinstance(variables, list) else []:
+            if not isinstance(var, dict) or var.get("name") != "impactQueryPatterns":
+                continue
+            value = var.get("value")
+            for entry in value if isinstance(value, list) else []:
+                if not isinstance(entry, dict) or str(entry.get(_DBB_LANG_EXT, "")).lower() not in _DBB_COBOL_EXTS:
+                    continue
+                for item in entry.get(_DBB_DEPS) or []:
+                    parts = str(item).strip().replace("${APP_DIR_NAME}", app).replace("\\", "/").strip("/").split("/")
+                    mask = parts[-1].rsplit(".", 1)[-1].lower() if "." in parts[-1] else ""
+                    if not parts or "*" not in parts[-1] or mask not in _DBB_COPY_EXTS:
+                        continue
+                    parts = parts[:-1]
+                    if parts and parts[0].lower() == app.lower():
+                        parts = parts[1:]
+                    text = "/".join(p for p in parts if p not in ("", "."))
+                    if text and "${" not in text and ".." not in parts and not os.path.isabs(str(item).strip()):
+                        if text.endswith("/**"):
+                            globs.append(text[:-3])
+                        if text not in globs:
+                            globs.append(text)
+    return globs
+
+
+def _dbb_app_yaml_libs(folder: str) -> list[Any]:
+    path = os.path.join(folder, _DBB_APP_YAML)
+    if not os.path.isfile(path):
+        return []
+    import yaml  # optional dependency (the `yaml` extra); without it a dbb-app.yaml declares nothing
+
+    spec = yaml.safe_load(read_source(path).text)
+    return [os.path.relpath(d, folder) for d in _expand_dir_globs(folder, _dbb_app_yaml_globs(folder, spec))]
+
+
+def _dbb_libs(folder: str) -> list[Any]:
+    conf = os.path.join(folder, _DBB_CONF)
+    if not os.path.isdir(conf):
+        return []
+    by_fold = {n.lower(): n for n in os.listdir(conf)}
+    props: dict[str, str] = {}
+    for name in _DBB_PROPERTY_FILES:
+        if name in by_fold:
+            props.update(_dbb_properties(os.path.join(conf, by_fold[name])))
+    return [os.path.relpath(d, folder) for d in _expand_dir_globs(folder, _dbb_copy_globs(folder, props))]
+
+
 def declared_dirs_in_folder(folder: str, logger: Any = None) -> list[str]:
     """#8111: the absolute library directories `folder` declares (proc_grps.json `libs`, settings.json
-    `cpy-manager.paths-local`), in declaration order, relative entries only; [] when none or unreadable."""
+    `cpy-manager.paths-local`, zapp.yaml `propertyGroups`, DBB `application-conf` `cobol_dependencySearch`), in
+    declaration order, relative entries only; [] when none or unreadable."""
     entries: list[Any] = []
+    zapp = os.path.join(folder, "zapp.yaml")
+    if os.path.isfile(zapp):
+        try:
+            entries += _zapp_libs(zapp)
+        except Exception as e:  # a malformed file or a missing PyYAML declares nothing
+            if logger is not None:
+                logger.debug(f"copy-library declaration '{zapp}' unreadable: {e}")
+    try:
+        entries += _dbb_libs(folder)
+        entries += _dbb_app_yaml_libs(folder)
+    except Exception as e:  # a malformed dbb-app.yaml or a missing PyYAML declares nothing; neither does a bad .properties  # an unreadable properties file declares nothing
+        if logger is not None:
+            logger.debug(f"copy-library declaration '{folder}/{_DBB_CONF}' unreadable: {e}")
     for rel, reader in (
         (os.path.join(".cobolplugin", "proc_grps.json"), _proc_grps_libs),
         (os.path.join(".vscode", "settings.json"), _settings_libs),
@@ -290,7 +522,21 @@ def declared_dirs_in_folder(folder: str, logger: Any = None) -> list[str]:
 _COBOL_MEMBER_BODY = re.compile(
     _COBOL_SEQ + "(?:" + "|".join((_COBOL_DIVISIONS + r"\b", _COBOL_SECTIONS + r"\b", _COBOL_ITEM)) + ")", re.M | re.I
 )
-_PDS_MEMBER_EVIDENCE = {"cobol": _COBOL_MEMBER_BODY, "pli": _PLI_INCLUDE_BODY}
+# #8625: extensionless TSO/E members. A REXX exec identifies itself by a first-line comment naming REXX (TSO/E REXX
+# Reference, "Identifying a REXX exec": `/* REXX */`; case-insensitive, so `/* Rexx */` too).
+_REXX_EXEC_MARKER = re.compile(r"\A[ \t]*/\*[^\r\n]{0,60}?\bREXX\b", re.I)
+# A CLIST member has no marker comment: it is proved by at least two distinct statement shapes only CLIST has (`PROC 1 X`,
+# `CONTROL NOMSG`, `SET &X = 1`, `WRITE`/`READ` of an `&` variable, a `&SYS...` function). Shell, Pascal and Perl text
+# carry at most one by accident.
+_CLIST_MEMBER_SHAPES = (
+    re.compile(r"^[ \t]*PROC[ \t]+\d+\b", re.M | re.I),
+    re.compile(r"^[ \t]*CONTROL[ \t]+(?:NO)?(?:MSG|LIST|SYMLIST|CONLIST|PROMPT|FLUSH|MAIN|END)\b", re.M | re.I),
+    re.compile(r"^[ \t]*(?:\w+:[ \t]*)?SET[ \t]+&[A-Z@#$][\w@#$]*[ \t]*=", re.M | re.I),
+    re.compile(r"^[ \t]*(?:WRITE|WRITENR|READ|READDVAL)[ \t]+.*&[A-Z@#$]", re.M | re.I),
+    re.compile(r"&SYS[A-Z]{2,12}\b", re.I),
+)
+_CLIST_MEMBER_MIN_SHAPES = 2
+_PDS_MEMBER_EVIDENCE = {"cobol": _COBOL_MEMBER_BODY, "pli": _PLI_INCLUDE_BODY, "rexx": _REXX_EXEC_MARKER}
 
 
 def _trampoline_interpreter(content: str) -> str:
@@ -1308,6 +1554,8 @@ class LanguageDetector:
             evidence = _PDS_MEMBER_EVIDENCE.get(lid)
             if evidence and evidence.search(content):
                 return lid
+            if lid == "clist" and self._clist_member_body(content):
+                return lid
             if content and self._tier_3_lexical_scan(content, "", claimed_lang=lid)[0] == lid:
                 return lid
         return None
@@ -1320,9 +1568,21 @@ class LanguageDetector:
         strong line and a group header.
         PL/I and the other `_PDS_MEMBER_EVIDENCE` shapes are weaker and stay library-directory only.
         """
-        if "cobol" not in self.languages or not _COBOL_MEMBER_NAME.fullmatch(Path(file_path).name):
+        if not _COBOL_MEMBER_NAME.fullmatch(Path(file_path).name):
             return None
-        return "cobol" if self._cobol_member_body(content) else None
+        if "cobol" in self.languages and self._cobol_member_body(content):
+            return "cobol"
+        # #8625: a REXX exec or a CLIST member, proved by its own body (a marker comment / two CLIST-only statements)
+        if "rexx" in self.languages and _REXX_EXEC_MARKER.search(content):
+            return "rexx"
+        if "clist" in self.languages and self._clist_member_body(content):
+            return "clist"
+        return None
+
+    @staticmethod
+    def _clist_member_body(content: str) -> bool:
+        """#8625: at least `_CLIST_MEMBER_MIN_SHAPES` distinct CLIST-only statement shapes."""
+        return sum(1 for shape in _CLIST_MEMBER_SHAPES if shape.search(content)) >= _CLIST_MEMBER_MIN_SHAPES
 
     @staticmethod
     def _cobol_member_body(content: str) -> bool:

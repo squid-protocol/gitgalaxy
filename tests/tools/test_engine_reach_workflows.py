@@ -28,7 +28,7 @@ TRANSLATOR = (
     "gitgalaxy/cobol_refractor_controller.py",
 )
 # the other standalone tools are NOT here: galaxyscope imports supply_chain_security and network_auditing modules
-STANDALONE = ("gitgalaxy/tools/terabyte_log_scanning/aaa.py",)
+STANDALONE = ("gitgalaxy/tools/log_scanning/aaa.py",)
 ENGINE = (
     "gitgalaxy/core/detector.py",
     "gitgalaxy/standards/language_standards/identifiers.py",
@@ -156,10 +156,14 @@ def test_muninn_triggers_on_every_area_a_secret_or_workflow_scanner_reads():
 
 
 # built, not spelled: a literal .md path would make the classifier list this test as that page's reader
-ENGINE_PROSE = tuple(f"gitgalaxy/{d}.{ext}" for d, ext in (("core/README", "md"), ("standards/how_to_add_a_language", "md")))
+ENGINE_PROSE = tuple(
+    f"gitgalaxy/{d}.{ext}" for d, ext in (("core/README", "md"), ("standards/how_to_add_a_language", "md"))
+)
 
 
-@pytest.mark.parametrize("name", ["unicode-gauntlet.yml", "rosetta-audit.yml", "ports-compile.yml", "cics-crucible.yml"])
+@pytest.mark.parametrize(
+    "name", ["unicode-gauntlet.yml", "rosetta-audit.yml", "ports-compile.yml", "cics-crucible.yml"]
+)
 def test_scan_and_compile_gates_skip_engine_prose_but_keep_code_and_copybooks(name):
     """No gate here reads a .md under gitgalaxy/ (tests do, and the suite plan runs those); a code or copybook file still triggers."""
     paths = paths_of(name)

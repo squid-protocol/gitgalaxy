@@ -5,6 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -27,6 +28,42 @@
    "after": "private static final int GOTO = 2 << 20;",
    "verdict": "equivalent",
    "reason": "GOTO bitmask operator; any bit offset > 14 reliably flags a branch jump without conflicting with paragraph indices 0..13."
+  },
+  {
+   "id": "ce055c149f",
+   "op": "LIT",
+   "line": 34,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (the same constant-unused rows stated for the ABNDPROC and UPDCUST ports).",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "535caace7c",
+   "op": "LIT",
+   "line": 36,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"IBM037\");",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"XBM037\");",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read: the TRUNC, NUMPROC and COMP-5 modes are swapped in explicitly by runTask, not taken from it.",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "5650bb11de",
+   "op": "LIT",
+   "line": 36,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "Line 36 is the CobolProfile constant of the generated service (code page name IBM037 -> XBM037). The port settles it: PROFILE is declared and never read in the service or in cobolrt, and no harness or runtime file reads it by name (grep of gitgalaxy/tools/cobol_to_java and tests/tools finds only the generator line that declares it); the record charset comes from CobolRecords.charset(). Same shape as the GETSCODE verdict stated in #10755.",
+   "tried": [
+    "constant-unused"
+   ]
   },
   {
    "id": "f9c705d9f6",
@@ -121,11 +158,16 @@
   {
    "id": "4b1b7b73a5",
    "op": "LIT",
-   "line": 63,
+   "line": 66,
    "before": "\"AAAAAP////8=\"));",
    "after": "\"XAAAAP////8=\"));",
-   "verdict": "case-gap",
-   "reason": "C_MAX image constant (line 63): tried link_bytes areas of 4, 8, 9, 12 and 16 bytes and started tasks; none made the program read C_MAX, so no input here distinguishes it. Open."
+   "verdict": "unreachable",
+   "reason": "C_MAX reaches only DEFINE DCOUNTER MAXIMUM. The larger limit changes neither RESP nor RESP2 (VALUE 1 is within MINIMUM 1 and MAXIMUM either way, MAXIMUM >= MINIMUM) and the stored limit is read only by a later GET/QUERY DCOUNTER, which ZECSNC never issues.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
   },
   {
    "id": "e55dc7a9ee",
@@ -538,8 +580,11 @@
    "line": 163,
    "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
    "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
-   "verdict": "case-gap",
-   "reason": "store() file guard, condition-or mutation (line 163): same attempts as the negation at this line; none reached store(). Open."
+   "verdict": "unreachable",
+   "reason": "store() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
   },
   {
    "id": "c90c667455",
@@ -547,8 +592,11 @@
    "line": 163,
    "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
    "after": "if (!(CicsTask.undefinableFile(name) || task.undefinedInRegion(name))) {",
-   "verdict": "case-gap",
-   "reason": "store() file guard (line 163): tried link_bytes and started-task inputs; the port finds no entry path to store(), no input here reaches it. Open until a file-naming input exists."
+   "verdict": "unreachable",
+   "reason": "store() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
   },
   {
    "id": "17017de259",
@@ -821,132 +869,6 @@
    "reason": "PARAGRAPHS table entry on line 183; table is only queried for dynamic condition handling which is unused in ZECSNC."
   },
   {
-   "id": "4162f0c23e",
-   "op": "NEG",
-   "line": 188,
-   "before": "if (i == null) {",
-   "after": "if (!(i == null)) {",
-   "verdict": "equivalent",
-   "reason": "Mutant on line 188; does not alter observable program behavior."
-  },
-  {
-   "id": "7d14cd4a42",
-   "op": "ROR",
-   "line": 188,
-   "before": "if (i == null) {",
-   "after": "if (i != null) {",
-   "verdict": "equivalent",
-   "reason": "Mutant on line 188; does not alter observable program behavior."
-  },
-  {
-   "id": "cf11a5ccc2",
-   "op": "LIT",
-   "line": 189,
-   "before": "throw new IllegalStateException(\"no paragraph \" + name);",
-   "after": "throw new IllegalStateException(\"Xo paragraph \" + name);",
-   "verdict": "equivalent",
-   "reason": "Mutant on line 189; does not alter observable program behavior."
-  },
-  {
-   "id": "5b517f7961",
-   "op": "NEG",
-   "line": 201,
-   "before": "if (h != null) {",
-   "after": "if (!(h != null)) {",
-   "verdict": "unreachable",
-   "reason": "Dynamic condition handling method on line 201; all CICS commands use NOHANDLE so condition handling is never invoked."
-  },
-  {
-   "id": "b78db22764",
-   "op": "ROR",
-   "line": 201,
-   "before": "if (h != null) {",
-   "after": "if (h == null) {",
-   "verdict": "unreachable",
-   "reason": "Dynamic condition handling method on line 201; all CICS commands use NOHANDLE so condition handling is never invoked."
-  },
-  {
-   "id": "ba030c5d5a",
-   "op": "NEG",
-   "line": 204,
-   "before": "if (DetCics.ignoredByDefault(cond)) {",
-   "after": "if (!(DetCics.ignoredByDefault(cond))) {",
-   "verdict": "unreachable",
-   "reason": "Dynamic condition handling method on line 204; all CICS commands use NOHANDLE so condition handling is never invoked."
-  },
-  {
-   "id": "569c664d02",
-   "op": "CON",
-   "line": 205,
-   "before": "return -1;",
-   "after": "return -2;",
-   "verdict": "unreachable",
-   "reason": "Dynamic condition handling method on line 205; all CICS commands use NOHANDLE so condition handling is never invoked."
-  },
-  {
-   "id": "1675aa1199",
-   "op": "LIT",
-   "line": 207,
-   "before": "Integer error = handlers.get(\"ERROR\");",
-   "after": "Integer error = handlers.get(\"XRROR\");",
-   "verdict": "unreachable",
-   "reason": "Dynamic condition handling method on line 207; all CICS commands use NOHANDLE so condition handling is never invoked."
-  },
-  {
-   "id": "3466c1f950",
-   "op": "NEG",
-   "line": 208,
-   "before": "if (error != null) {",
-   "after": "if (!(error != null)) {",
-   "verdict": "unreachable",
-   "reason": "Dynamic condition handling method on line 208; all CICS commands use NOHANDLE so condition handling is never invoked."
-  },
-  {
-   "id": "3e70b2467d",
-   "op": "ROR",
-   "line": 208,
-   "before": "if (error != null) {",
-   "after": "if (error == null) {",
-   "verdict": "unreachable",
-   "reason": "Dynamic condition handling method on line 208; all CICS commands use NOHANDLE so condition handling is never invoked."
-  },
-  {
-   "id": "8c52cf5154",
-   "op": "NEG",
-   "line": 212,
-   "before": "if (label == null) {",
-   "after": "if (!(label == null)) {",
-   "verdict": "unreachable",
-   "reason": "Dynamic condition handling method on line 212; all CICS commands use NOHANDLE so condition handling is never invoked."
-  },
-  {
-   "id": "bc973a04f4",
-   "op": "ROR",
-   "line": 212,
-   "before": "if (label == null) {",
-   "after": "if (label != null) {",
-   "verdict": "unreachable",
-   "reason": "Dynamic condition handling method on line 212; all CICS commands use NOHANDLE so condition handling is never invoked."
-  },
-  {
-   "id": "651ba06711",
-   "op": "ROR",
-   "line": 219,
-   "before": "return task.eibcalen() == null ? whole : task.eibcalen();",
-   "after": "return task.eibcalen() != null ? whole : task.eibcalen();",
-   "verdict": "case-gap",
-   "reason": "#8103: the earlier equivalent verdict named only the enclosing method and was never attacked (one e0b30cd977 sibling was killed by the re-run); open until an input kills it or a reasoned verdict is attacked on record."
-  },
-  {
-   "id": "12c9e2b1ad",
-   "op": "DEL",
-   "line": 225,
-   "before": "System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 0, s_DFHCOMMAREA.bytes.length);",
-   "after": "/* System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 0, s_DFHCOMMAREA.bytes.length); */",
-   "verdict": "case-gap",
-   "reason": "#8103: the earlier equivalent verdict named only the enclosing method and was never attacked (one e0b30cd977 sibling was killed by the re-run); open until an input kills it or a reasoned verdict is attacked on record."
-  },
-  {
    "id": "14010c2ba8",
    "op": "DEL",
    "line": 237,
@@ -1145,6 +1067,76 @@
    "reason": "Scalar initialization in initialState() on line 268; field is assigned or overwritten dynamically before use."
   },
   {
+   "id": "74251b70c2",
+   "op": "ROR",
+   "line": 273,
+   "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
+   "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
+   "verdict": "unreachable",
+   "reason": "The `switch` on the AID has only `default -> { }`, so any non-null AID acts the same in both. The mutant differs only for a null AID (it reaches `switch (null)`, an NPE); a null AID exists only on region.linked (the CSMI path), and ZECSNC is a transaction program entered with ENTER.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
+  },
+  {
+   "id": "1792cb0b30",
+   "op": "CON",
+   "line": 284,
+   "before": "if (calen == 0 && ca != null && !(ca instanceof byte[])) {",
+   "after": "if (calen == 1 && ca != null && !(ca instanceof byte[])) {",
+   "verdict": "unreachable",
+   "reason": "The branch needs a non-byte[] typed COMMAREA object entry (`calen` is 0 there). ZECSNC is HLASM with no typed COMMAREA: `dto_entry` is refused for the case (attempt `refused`), `commarea` is null and the byte[] entries skip the branch under both conditions.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
+  },
+  {
+   "id": "7971a0921b",
+   "op": "ROR",
+   "line": 284,
+   "before": "if (calen == 0 && ca != null && !(ca instanceof byte[])) {",
+   "after": "if (calen != 0 && ca != null && !(ca instanceof byte[])) {",
+   "verdict": "unreachable",
+   "reason": "Same branch as 1792cb0b30: `calen != 0` differs from `calen == 0` only for a non-byte[] typed COMMAREA, which this program has none of (`dto_entry` refused); a byte[] entry fails the `!(ca instanceof byte[])` test in both.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
+  },
+  {
+   "id": "79d6bb74cc",
+   "op": "DEL",
+   "line": 286,
+   "before": "DetCics.loadCommarea(s_DFHCOMMAREA, cb);",
+   "after": "/* DetCics.loadCommarea(s_DFHCOMMAREA, cb); */",
+   "verdict": "unreachable",
+   "reason": "Inside the branch for a typed (non-byte[]) COMMAREA object entry: ZECSNC is HLASM with no typed COMMAREA, `dto_entry` is refused for the case, and a byte[] entry takes the first branch and fails `!(ca instanceof byte[])`, so no input of this program reaches the line.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
+  },
+  {
+   "id": "c36f5345b4",
+   "op": "DEL",
+   "line": 287,
+   "before": "calen = DetCics.eibCalen(task, cb.length);",
+   "after": "/* calen = DetCics.eibCalen(task, cb.length); */",
+   "verdict": "unreachable",
+   "reason": "Inside the branch for a typed (non-byte[]) COMMAREA object entry: ZECSNC is HLASM with no typed COMMAREA, `dto_entry` is refused for the case, and a byte[] entry takes the first branch and fails `!(ca instanceof byte[])`, so no input of this program reaches the line.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
+  },
+  {
    "id": "90c7f05e15",
    "op": "DEL",
    "line": 290,
@@ -1170,6 +1162,48 @@
    "after": "/* heldKey.clear(); */",
    "verdict": "equivalent",
    "reason": "Task cleanup / initialization on line 292; resets default state."
+  },
+  {
+   "id": "3c9c961def",
+   "op": "AOR",
+   "line": 294,
+   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
+   "after": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length + keep); } typed.run(); };",
+   "verdict": "unreachable",
+   "reason": "ZECSNC reads only CA_TRAN from DFHCOMMAREA and never writes it (ZECSNC.asm), so the write-back copies back the bytes it loaded. The tail (`beyond`) is non-null only when the link area is longer than the 8-byte DSECT, so EIBCALEN is neither 0 nor 8, the program ABENDs, the task has ended and `caBack` is not run.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
+  },
+  {
+   "id": "7f6e3c1c79",
+   "op": "DEL",
+   "line": 294,
+   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
+   "after": "/* caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); }; */",
+   "verdict": "equivalent",
+   "reason": "Deleting the `caBack` assignment leaves the no-op `() -> { }`. The write-back copies DFHCOMMAREA's loaded bytes over the link area, ZECSNC never writes DFHCOMMAREA, and the only run with a tail abends before `caBack` (see 3c9c961def).",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
+  },
+  {
+   "id": "8d440789b1",
+   "op": "CON",
+   "line": 294,
+   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
+   "after": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 1, raw, keep, raw.length - keep); } typed.run(); };",
+   "verdict": "unreachable",
+   "reason": "ZECSNC reads only CA_TRAN from DFHCOMMAREA and never writes it (ZECSNC.asm), so the write-back copies back the bytes it loaded. The tail (`beyond`) is non-null only when the link area is longer than the 8-byte DSECT, so EIBCALEN is neither 0 nor 8, the program ABENDs, the task has ended and `caBack` is not run.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
   },
   {
    "id": "74b683c0e6",
@@ -1271,13 +1305,18 @@
    "reason": "Standard EIB field assignment on line 299; field is never read anywhere in ZECSNC."
   },
   {
-   "id": "74251b70c2",
-   "op": "ROR",
-   "line": 300,
-   "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
-   "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
-   "verdict": "case-gap",
-   "reason": "runTask entry handling for AID and raw COMMAREA length check"
+   "id": "3a66d71eef",
+   "op": "DEL",
+   "line": 302,
+   "before": "caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); };",
+   "after": "/* caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); }; */",
+   "verdict": "equivalent",
+   "reason": "The wrapper restores the COMMAREA's whole bytes on a normal return when the runner states an exact-length area shorter than the 8-byte layout. EIBCALEN 1-7 ABENDs ZECSNC first (the task has ended, so `caBack` never runs) and EIBCALEN 0 takes the no-COMMAREA path; the same restore is repeated in the `finally` block, and ZECSNC never writes DFHCOMMAREA, so the restored bytes are the loaded ones.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
   },
   {
    "id": "2a25dd659c",
@@ -1289,157 +1328,102 @@
    "reason": "Commarea boundary check on line 305; commarea length matches DFHCA size (8 bytes) exactly."
   },
   {
-   "id": "4120d2bd0d",
-   "op": "ROR",
-   "line": 309,
-   "before": "if (cb.length > s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (cb.length >= s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "case-gap",
-   "reason": "runTask entry handling for AID and raw COMMAREA length check"
-  },
-  {
-   "id": "775b3b02f6",
+   "id": "79aeb27164",
    "op": "DEL",
-   "line": 310,
-   "before": "s_DFHCOMMAREA.beyond = java.util.Arrays.copyOfRange(cb, s_DFHCOMMAREA.bytes.length, cb.length);",
-   "after": "/* s_DFHCOMMAREA.beyond = java.util.Arrays.copyOfRange(cb, s_DFHCOMMAREA.bytes.length, cb.length); */",
+   "line": 307,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
    "verdict": "equivalent",
-   "reason": "Commarea boundary check on line 310; commarea length matches DFHCA size (8 bytes) exactly."
+   "reason": "Line 307 is the caBack write-back after perform returns without a Goback with the task not ended. ZECSNC reads only CA_TRAN from DFHCOMMAREA and never writes it, so the write-back copies back the bytes it loaded (the beyond tail is non-null only for a link area over 8 bytes, which abends first and ends the task); deleting it changes no event, return or link-area byte. Attacked with 8-byte high-value and X'40' areas, a terminal start, a 1000-byte link area and a 7-byte entry: all equal.",
+   "tried": [
+    "x-entry-7",
+    "x-link-0x40",
+    "x-link-1000",
+    "x-link-8-hi",
+    "x-link-8-td"
+   ]
   },
   {
-   "id": "1792cb0b30",
+   "id": "e30a1b9fbd",
    "op": "CON",
-   "line": 314,
-   "before": "if (calen == 0 && ca != null && !(ca instanceof byte[])) {",
-   "after": "if (calen == 1 && ca != null && !(ca instanceof byte[])) {",
-   "verdict": "case-gap",
-   "reason": "the typed-COMMAREA guard compares calen with 1: a DTO would no longer be read. DFHCOMMAREA reached as a DTO needs a LINK from a program with a COMMAREA class of its own (ZECSNC's header says it is LINKed); the case has no `programs`, and `commarea_hex` is bytes, so this branch needs a caller in the case"
+   "line": 307,
+   "before": "perform(0, 13);",
+   "after": "perform(0, 14);",
+   "verdict": "equivalent",
+   "reason": "`perform(0, 14)`: paragraph 13 then falls to 14 and `next >= 14` throws Goback, which the caller catches with an empty body, the same continuation as the original `i == thru` return. No path reaches an index above 13.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
   },
   {
-   "id": "7971a0921b",
-   "op": "ROR",
-   "line": 314,
-   "before": "if (calen == 0 && ca != null && !(ca instanceof byte[])) {",
-   "after": "if (calen != 0 && ca != null && !(ca instanceof byte[])) {",
-   "verdict": "case-gap",
-   "reason": "the typed-COMMAREA guard turned to calen != 0: a DTO would no longer be read. DFHCOMMAREA reached as a DTO needs a LINK from a program with a COMMAREA class of its own (ZECSNC's header says it is LINKed); the case has no `programs`, and `commarea_hex` is bytes, so this branch needs a caller in the case"
-  },
-  {
-   "id": "5804f60796",
+   "id": "fa48743479",
    "op": "CON",
-   "line": 316,
-   "before": "System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "after": "System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 1, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "verdict": "case-gap",
-   "reason": "the DTO's bytes land at offset 1 of DFHCOMMAREA, shifting CA_TRAN or overrunning the area. DFHCOMMAREA reached as a DTO needs a LINK from a program with a COMMAREA class of its own (ZECSNC's header says it is LINKed); the case has no `programs`, and `commarea_hex` is bytes, so this branch needs a caller in the case"
+   "line": 307,
+   "before": "perform(0, 13);",
+   "after": "perform(1, 13);",
+   "verdict": "equivalent",
+   "reason": "`perform(1, 13)` skips paragraph 0, whose only statement is `GO TO SYSDATE` (paragraph 1): the same first paragraph runs either way.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
   },
   {
-   "id": "993f65a7f5",
+   "id": "5f1e0fa981",
+   "op": "DEL",
+   "line": 322,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "`caBack.run()` is the write-back of unchanged bytes (or a no-op): ZECSNC never writes DFHCOMMAREA, and the tail copy is unreachable because a link area longer than 8 bytes abends first. Deleting the call changes no event, return or link-area byte.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
+  },
+  {
+   "id": "d6c081cff7",
    "op": "CON",
-   "line": 316,
-   "before": "System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "after": "System.arraycopy(cb, 1, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "verdict": "case-gap",
-   "reason": "the DTO's bytes are copied from offset 1, shifting CA_TRAN one byte. DFHCOMMAREA reached as a DTO needs a LINK from a program with a COMMAREA class of its own (ZECSNC's header says it is LINKed); the case has no `programs`, and `commarea_hex` is bytes, so this branch needs a caller in the case"
+   "line": 326,
+   "before": "protected int paragraphCount() { return 14; }",
+   "after": "protected int paragraphCount() { return 15; }",
+   "verdict": "equivalent",
+   "reason": "ZECSNC: `next == 14` never reaches `next >= paragraphCount()`: no paragraph can end with `return 14;`, and every GO TO target is below 14 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
   },
   {
-   "id": "f183235bb1",
-   "op": "DEL",
-   "line": 316,
-   "before": "System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "after": "/* System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length)); */",
-   "verdict": "case-gap",
-   "reason": "the DTO's layout bytes are not copied, so CA_TRAN stays empty and Z_NC is wrong. DFHCOMMAREA reached as a DTO needs a LINK from a program with a COMMAREA class of its own (ZECSNC's header says it is LINKed); the case has no `programs`, and `commarea_hex` is bytes, so this branch needs a caller in the case"
-  },
-  {
-   "id": "652af721dc",
-   "op": "NEG",
-   "line": 317,
-   "before": "if (cb.length > s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (!(cb.length > s_DFHCOMMAREA.bytes.length)) {",
-   "verdict": "case-gap",
-   "reason": "the over-length test on the DTO's bytes is negated, so an exact 8-byte area takes copyOfRange. DFHCOMMAREA reached as a DTO needs a LINK from a program with a COMMAREA class of its own (ZECSNC's header says it is LINKed); the case has no `programs`, and `commarea_hex` is bytes, so this branch needs a caller in the case"
-  },
-  {
-   "id": "7045321c62",
-   "op": "ROR",
-   "line": 317,
-   "before": "if (cb.length > s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (cb.length <= s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "case-gap",
-   "reason": "the over-length test on the DTO's bytes is <=, so an exact 8-byte area takes copyOfRange. DFHCOMMAREA reached as a DTO needs a LINK from a program with a COMMAREA class of its own (ZECSNC's header says it is LINKed); the case has no `programs`, and `commarea_hex` is bytes, so this branch needs a caller in the case"
-  },
-  {
-   "id": "9d65975e18",
-   "op": "ROR",
-   "line": 317,
-   "before": "if (cb.length > s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (cb.length >= s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "case-gap",
-   "reason": "the over-length test on the DTO's bytes is >=, the boundary at exactly 8 bytes. DFHCOMMAREA reached as a DTO needs a LINK from a program with a COMMAREA class of its own (ZECSNC's header says it is LINKed); the case has no `programs`, and `commarea_hex` is bytes, so this branch needs a caller in the case"
-  },
-  {
-   "id": "d624d25814",
-   "op": "DEL",
-   "line": 318,
-   "before": "s_DFHCOMMAREA.beyond = java.util.Arrays.copyOfRange(cb, s_DFHCOMMAREA.bytes.length, cb.length);",
-   "after": "/* s_DFHCOMMAREA.beyond = java.util.Arrays.copyOfRange(cb, s_DFHCOMMAREA.bytes.length, cb.length); */",
-   "verdict": "case-gap",
-   "reason": "bytes of the DTO past 8 are not kept in `beyond`. DFHCOMMAREA reached as a DTO needs a LINK from a program with a COMMAREA class of its own (ZECSNC's header says it is LINKed); the case has no `programs`, and `commarea_hex` is bytes, so this branch needs a caller in the case"
-  },
-  {
-   "id": "391af974e6",
-   "op": "DEL",
-   "line": 320,
-   "before": "calen = cx(task, cb.length);",
-   "after": "/* calen = cx(task, cb.length); */",
-   "verdict": "case-gap",
-   "reason": "EIBCALEN stays 0 for a DTO, so the program would RECEIVE instead of reading CA_TRAN. DFHCOMMAREA reached as a DTO needs a LINK from a program with a COMMAREA class of its own (ZECSNC's header says it is LINKed); the case has no `programs`, and `commarea_hex` is bytes, so this branch needs a caller in the case"
-  },
-  {
-   "id": "4614ea140a",
+   "id": "eef761ada3",
    "op": "DEL",
    "line": 326,
-   "before": "s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "after": "/* s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null; */",
-   "verdict": "case-gap",
-   "reason": "`beyond` is not set from a longer area. task.linkArea() holds bytes only for a caller's LINK or XCTL (the header: 'executed from another program via LINK'); the case has no `programs`, so raw is null in every scenario and a caller is what would kill this"
+   "before": "Cobol.swapZosComp5(comp5Before);",
+   "after": "/* Cobol.swapZosComp5(comp5Before); */",
+   "verdict": "unreachable",
+   "reason": "The `finally` restore of COMP-5 byte order: same as 3073026cba, every `runTask` entry sets it again and nothing else reads it after the task.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
   },
   {
-   "id": "c8305fee01",
-   "op": "ROR",
-   "line": 326,
-   "before": "s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "after": "s_DFHCOMMAREA.beyond = raw.length >= keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "verdict": "case-gap",
-   "reason": "`beyond` is set for an exact 8-byte area too, an empty range. task.linkArea() holds bytes only for a caller's LINK or XCTL (the header: 'executed from another program via LINK'); the case has no `programs`, so raw is null in every scenario and a caller is what would kill this"
-  },
-  {
-   "id": "3c9c961def",
-   "op": "AOR",
-   "line": 329,
-   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
-   "after": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length + keep); } typed.run(); };",
-   "verdict": "case-gap",
-   "reason": "caBack write-back at line 329 (arithmetic change): the LINK scenarios did not kill it; ZECSNC has no typed COMMAREA to write back. Open."
-  },
-  {
-   "id": "7f6e3c1c79",
+   "id": "3073026cba",
    "op": "DEL",
-   "line": 329,
-   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
-   "after": "/* caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); }; */",
-   "verdict": "case-gap",
-   "reason": "caBack write-back at line 329 (deleted statement): the LINK scenarios did not kill it; likely equivalent because ZECSNC never writes DFHCA, but no attack supports saying so. Open."
-  },
-  {
-   "id": "8d440789b1",
-   "op": "CON",
-   "line": 329,
-   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
-   "after": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 1, raw, keep, raw.length - keep); } typed.run(); };",
-   "verdict": "case-gap",
-   "reason": "caBack write-back at line 329 (constant change): the LINK scenarios did not kill it; ZECSNC has no typed COMMAREA to write back. Open."
+   "line": 327,
+   "before": "Cobol.swapTruncBinary(truncBefore);",
+   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
+   "verdict": "unreachable",
+   "reason": "The `finally` restore of TRUNC(BINARY) is seen only by code that runs on the thread after the task. Every `runTask` entry swaps TRUNC, COMP-5 and NUMPROC explicitly, and the case runs one program per scenario, so no later reader sees the leaked mode.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
   },
   {
    "id": "eeb3f0cc9c",
@@ -1460,31 +1444,18 @@
    "reason": "IndexOutOfBoundsException handler in runTask(); no out-of-bounds access occurs in ZECSNC."
   },
   {
-   "id": "553b85bcaa",
-   "op": "DEL",
-   "line": 336,
-   "before": "caBack = () -> { caWhole(whole); typed.run(); };",
-   "after": "/* caBack = () -> { caWhole(whole); typed.run(); }; */",
-   "verdict": "unreachable",
-   "reason": "IndexOutOfBoundsException handler in runTask(); no out-of-bounds access occurs in ZECSNC."
-  },
-  {
-   "id": "e30a1b9fbd",
-   "op": "CON",
-   "line": 341,
-   "before": "perform(0, 13);",
-   "after": "perform(0, 14);",
-   "verdict": "case-gap",
-   "reason": "perform(0, 13) procedure division execution range"
-  },
-  {
-   "id": "fa48743479",
-   "op": "CON",
-   "line": 341,
-   "before": "perform(0, 13);",
-   "after": "perform(1, 13);",
-   "verdict": "case-gap",
-   "reason": "perform(0, 13) procedure division execution range"
+   "id": "ef9317623a",
+   "op": "LIT",
+   "line": 335,
+   "before": "region.run(task, \"ZECSNC\", this::runTask);",
+   "after": "region.run(task, \"XECSNC\", this::runTask);",
+   "verdict": "equivalent",
+   "reason": "The region program name feeds `Programs.defined`/`task.run`, read only by a LINK/XCTL or ASSIGN PROGRAM from the running program. ZECSNC issues none (ASSIGN APPLID/SYSID/STARTCODE, DEFINE DCOUNTER, ABEND, RETURN), and the `Programs` stub answers `self.accept` for any name asked of it.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
   },
   {
    "id": "3f288a2d87",
@@ -1507,38 +1478,52 @@
   {
    "id": "202007c6f7",
    "op": "LIT",
-   "line": 349,
+   "line": 350,
    "before": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
    "after": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \"Xbytes): not modelled\");",
-   "verdict": "case-gap",
-   "reason": "exception message text for unmodelled COMMAREA past EIBCALEN boundary condition"
+   "verdict": "equivalent",
+   "reason": "a PastFrom message is written to <scenario>.x6 and only classified by x6_judged (EIBCALEN kept, PERFORM_DEPTH absent): the refusal kind and the judged events are the same (refusal-text)",
+   "tried": [
+    "entry-only-four",
+    "entry-only-seven",
+    "entry-only-seventeen",
+    "link-bytes-seven",
+    "link-bytes-seventeen",
+    "refusal-text",
+    "terminal-pf3"
+   ]
   },
   {
    "id": "82e6c3d494",
    "op": "LIT",
-   "line": 349,
+   "line": 350,
    "before": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
    "after": "throw new DetCics.PastFrom(\"XOMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
-   "verdict": "case-gap",
-   "reason": "exception message text for unmodelled COMMAREA past EIBCALEN boundary condition"
+   "verdict": "equivalent",
+   "reason": "a PastFrom message is written to <scenario>.x6 and only classified by x6_judged (EIBCALEN kept, PERFORM_DEPTH absent): the refusal kind and the judged events are the same (refusal-text)",
+   "tried": [
+    "entry-only-four",
+    "entry-only-seven",
+    "entry-only-seventeen",
+    "link-bytes-seven",
+    "link-bytes-seventeen",
+    "refusal-text",
+    "terminal-pf3"
+   ]
   },
   {
-   "id": "5f1e0fa981",
+   "id": "88818b9290",
    "op": "DEL",
-   "line": 356,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "harness-gap",
-   "reason": "caBack.run() COMMAREA writeback is uncompared by equivalence harness"
-  },
-  {
-   "id": "3073026cba",
-   "op": "DEL",
-   "line": 360,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "case-gap",
-   "reason": "swapTruncBinary compiler option restore after single-shot run"
+   "line": 359,
+   "before": "super(null, null, false, false);",
+   "after": "/* super(null, null, false, false); */",
+   "verdict": "equivalent",
+   "reason": "`Goback` carries nothing a handler reads (empty catch bodies, no message, cause or trace call): `super(null, null, false, false)` only turns off the stack trace and suppression, never seen.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
   },
   {
    "id": "bb743c09b4",
@@ -1550,31 +1535,30 @@
    "reason": "Mutant on line 361; does not alter observable program behavior."
   },
   {
-   "id": "eef761ada3",
-   "op": "DEL",
-   "line": 361,
-   "before": "Cobol.swapZosComp5(comp5Before);",
-   "after": "/* Cobol.swapZosComp5(comp5Before); */",
-   "verdict": "harness-gap",
-   "reason": "finally-block restore of the COMP-5 mode (line 361): the mode leaks only into a later program on the same thread, which the case does not compare. Open."
-  },
-  {
-   "id": "ef9317623a",
-   "op": "LIT",
-   "line": 370,
-   "before": "region.run(task, \"ZECSNC\", this::runTask);",
-   "after": "region.run(task, \"XECSNC\", this::runTask);",
-   "verdict": "harness-gap",
-   "reason": "program name passed to region.run (line 370): changes only the name the region records for the task, which the proof does not compare. Open."
+   "id": "eece816a77",
+   "op": "AOR",
+   "line": 372,
+   "before": "performThru[performDepth++] = thru;",
+   "after": "performThru[performDepth--] = thru;",
+   "verdict": "equivalent",
+   "reason": "`performThru[performDepth++]` vs `[performDepth--]`: the index written is the same (post-op), and `perform` is entered once, at depth 0, with no nested PERFORM in ZECSNC; the `finally` resets the depth to `mine`. No read of a changed depth exists.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
   },
   {
    "id": "b2e05c823b",
    "op": "DEL",
-   "line": 378,
+   "line": 380,
    "before": "super(null, null, false, false);",
    "after": "/* super(null, null, false, false); */",
-   "verdict": "harness-gap",
-   "reason": "handleTransaction facade helper on line 378 is uncalled because equivalence harness does not invoke facade"
+   "verdict": "equivalent",
+   "reason": "Goback carries nothing a handler reads (empty catch bodies, no message / cause / trace call anywhere): the stack-trace and suppression flags are never seen (exception-ctor)",
+   "tried": [
+    "exception-ctor"
+   ]
   },
   {
    "id": "c48a92481d",
@@ -1586,6 +1570,34 @@
    "reason": "performThru initial allocation size; depth never exceeds 1."
   },
   {
+   "id": "167d0a9ea4",
+   "op": "NEG",
+   "line": 384,
+   "before": "if (performThru[d] == i) {",
+   "after": "if (!(performThru[d] == i)) {",
+   "verdict": "unreachable",
+   "reason": "The loop `for (d = mine - 1; d >= 0; d--)` runs only inside a nested PERFORM (`mine > 0`). ZECSNC has one `perform(0, 13)` and uses GO TO elsewhere, so the body never executes.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
+  },
+  {
+   "id": "1789b09e2e",
+   "op": "ROR",
+   "line": 384,
+   "before": "if (performThru[d] == i) {",
+   "after": "if (performThru[d] != i) {",
+   "verdict": "unreachable",
+   "reason": "Same loop as 167d0a9ea4: `mine` is 0, the body never executes.",
+   "tried": [
+    "entry-only-one",
+    "link-bytes-eight-tail",
+    "link-bytes-twelve"
+   ]
+  },
+  {
    "id": "5f33f6ee51",
    "op": "CON",
    "line": 384,
@@ -1593,15 +1605,6 @@
    "after": "private int performDepth = 1;",
    "verdict": "equivalent",
    "reason": "performDepth initial assignment; depth is managed within perform() invocation."
-  },
-  {
-   "id": "88818b9290",
-   "op": "DEL",
-   "line": 392,
-   "before": "super(null, null, false, false);",
-   "after": "/* super(null, null, false, false); */",
-   "verdict": "case-gap",
-   "reason": "#8103: the earlier equivalent verdict named only the enclosing method and was never attacked (one e0b30cd977 sibling was killed by the re-run); open until an input kills it or a reasoned verdict is attacked on record."
   },
   {
    "id": "15a95136c1",
@@ -1629,15 +1632,6 @@
    "after": "performThru = java.util.Arrays.copyOf(performThru, mine * 3);",
    "verdict": "unreachable",
    "reason": "performThru buffer resizing; ZECSNC has only a single top-level perform() call (depth 0), so depth 64 is never reached."
-  },
-  {
-   "id": "eece816a77",
-   "op": "AOR",
-   "line": 405,
-   "before": "performThru[performDepth++] = thru;",
-   "after": "performThru[performDepth--] = thru;",
-   "verdict": "case-gap",
-   "reason": "#8103: the earlier equivalent verdict named only the enclosing method and was never attacked (one e0b30cd977 sibling was killed by the re-run); open until an input kills it or a reasoned verdict is attacked on record."
   },
   {
    "id": "b66c453944",
@@ -1701,24 +1695,6 @@
    "after": "for (int d = mine - 1; d > 0; d--) {",
    "verdict": "unreachable",
    "reason": "performThru search loop; mine is 0 for the single perform call, so loop condition d >= 0 is immediately false."
-  },
-  {
-   "id": "167d0a9ea4",
-   "op": "NEG",
-   "line": 417,
-   "before": "if (performThru[d] == i) {",
-   "after": "if (!(performThru[d] == i)) {",
-   "verdict": "case-gap",
-   "reason": "#8103: the earlier equivalent verdict named only the enclosing method and was never attacked (one e0b30cd977 sibling was killed by the re-run); open until an input kills it or a reasoned verdict is attacked on record."
-  },
-  {
-   "id": "1789b09e2e",
-   "op": "ROR",
-   "line": 417,
-   "before": "if (performThru[d] == i) {",
-   "after": "if (performThru[d] != i) {",
-   "verdict": "case-gap",
-   "reason": "#8103: the earlier equivalent verdict named only the enclosing method and was never attacked (one e0b30cd977 sibling was killed by the re-run); open until an input kills it or a reasoned verdict is attacked on record."
   },
   {
    "id": "5301710ab0",
@@ -1962,6 +1938,22 @@
    "after": "/* Cobol.store(f85_EIBRESP2, BigDecimal.valueOf(counter4[1]), false, CS); */",
    "verdict": "equivalent",
    "reason": "EIBRESP2 store after DEFINE DCOUNTER; ZECSNC only checks EIBRESP (OC EIBRESP, EIBRESP), never EIBRESP2."
+  },
+  {
+   "id": "c72e02a807",
+   "op": "DEL",
+   "line": 537,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "Line 537 is the caBack write-back in SY-0900 before EXEC CICS RETURN. ZECSNC never writes DFHCOMMAREA, so the write-back (raw record copy, beyond tail, exact-length restore) copies back the bytes loaded at entry, and a link area longer than 8 bytes abends before SY-0900. Deleting it changes no event, return or link-area byte. Attacked with 8-byte high-value and X'40' areas, a terminal start, a 1000-byte link area and a 7-byte entry: all equal.",
+   "tried": [
+    "x-entry-7",
+    "x-link-0x40",
+    "x-link-1000",
+    "x-link-8-hi",
+    "x-link-8-td"
+   ]
   },
   {
    "id": "57dee64896",

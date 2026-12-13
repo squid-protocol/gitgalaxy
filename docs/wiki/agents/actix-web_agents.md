@@ -25,7 +25,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `actix-files/src/chunked.rs` (Blind Bottleneck - 100% Documentation Risk)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Supply Chain anomalies. 
+**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural audits have flagged 0 Supply Chain anomalies. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNING:** Multiple core modules (`actix-multipart/src/form/mod.rs`, `actix-web/src/guard/mod.rs`, `actix-web/src/middleware/compress.rs`, `actix-web/src/response/builder.rs`) possess a 100% Exposure score for **Weaponizable Injection Vectors**. When modifying these files, you MUST ensure strict input sanitization, enforce payload size limits, and properly escape headers. Additionally, `actix-http/src/responses/response.rs` contains raw memory manipulation; `unsafe` blocks here must be heavily scrutinized for out-of-bounds access.
 

@@ -23,7 +23,7 @@ The following files are load-bearing "God Nodes" or extreme volatility hotspots.
 * `src/renderers/shaders/ShaderChunk/lights_fragment_begin.glsl.js` (Key Person Silo - 100% isolated ownership by `mrdoob`. Critical shader logic).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface (Loaders & Parsers):** Files handling complex external file formats (`examples/jsm/loaders/FBXLoader.js`, `VTKLoader.js`) and AST parsers (`esprima.js`) possess 100% Exposure for Exploit Generation. When parsing untrusted 3D models or fonts (`opentype.module.js`), you MUST ensure strict array bounds checking, prevent prototype pollution, and sanitize geometry indices to prevent browser memory exhaustion or XSS via embedded model metadata.

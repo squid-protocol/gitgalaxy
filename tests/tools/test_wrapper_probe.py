@@ -228,11 +228,10 @@ static void drop(char *p) {
 def test_curl_818_allocator_macros_are_aliases_with_call_sites(tmp_path):
     """curl 8.18's allocator layer is macros, invisible to function-wrapper
     detection. Any one of `curlx_malloc`'s #ifdef definitions being an alias makes
-    it one; `Curl_safefree` is an alias by chaining through `curlx_free`."""
+    it one. `curlx_free` and `Curl_safefree` release memory: not aliases (#10763)."""
     result = _probe(tmp_path, "c", {"curl_setup.h": CURL_SETUP_H, "urlapi.c": CURL_URLAPI_C}, ["memory_alloc"])
     aliases = result["macro_aliases"]["memory_alloc"]
-    assert {n: a["sites"] for n, a in aliases.items()} == {"curlx_malloc": 1, "curlx_free": 1, "Curl_safefree": 1}
-    assert aliases["Curl_safefree"]["via"] == "via curlx_free"
+    assert {n: a["sites"] for n, a in aliases.items()} == {"curlx_malloc": 1}
     assert "NOT_AN_ALLOCATOR" not in aliases
 
 

@@ -6,6 +6,7 @@ imports its host), and equivalence_cics resolves these names on first use, so `e
 
 from __future__ import annotations
 
+import base64
 import re
 from decimal import Decimal
 from typing import Any
@@ -35,6 +36,7 @@ def cobol_events(res: dict[str, Any]) -> list[dict[str, Any]]:
     webreceives = iter(res.get("webreceive", []))  # #4767 (X38): WEB RECEIVE
     children = iter(res.get("children", []))  # #4950: RUN TRANSID children
     fileevents = iter(res.get("fileevents", []))  # #7434: READ / REWRITE / UNLOCK
+    links = iter(res.get("links", []))  # #7954: each LINK's COMMAREA bytes, in the order the stub logged them
     for line in res["events"]:
         verb, _, args = line.partition(" ")
         if verb == "SEND-MAP":
@@ -113,13 +115,23 @@ def cobol_events(res: dict[str, Any]) -> list[dict[str, Any]]:
             elif lvl and int(lvl.group(1)) > 1:  # a LINKed program's RETURN: back to its caller, no COMMAREA of its own
                 out.append({"event": "RETURN", "transid": None, "commarea": None})
             else:
-                out.append({"event": "RETURN", "transid": res["return"]["transid"] or None,
-                            "commarea": res["return"]["commarea"]})  # fmt: skip
+                ev = {"event": "RETURN", "transid": res["return"]["transid"] or None,
+                      "commarea": res["return"]["commarea"]}  # fmt: skip
+                length = re.search(r"\blen=(\d+)", args)  # #7955: the next task's EIBCALEN, the stub's `len=`
+                if length and res["return"]["commarea"] is not None:
+                    ev["length"] = int(length.group(1))
+                out.append(ev)
         elif verb == "XCTL":
             out.append({"event": "XCTL", "program": res["xctl"]["program"], "commarea": res["xctl"]["commarea"]})
         elif verb == "LINK":  # a LINK the case runs (its "programs"): compared by its target (what the target did is
             # compared through its own events, the files, tables and the COMMAREA it leaves)
-            out.append({"event": "LINK", "program": re.search(r"\btarget=(\S*)", args).group(1)})
+            ev = {"event": "LINK", "program": re.search(r"\btarget=(\S*)", args).group(1)}
+            length = re.search(r"\blen=(\d+)", args)  # #7954: the LENGTH and the bytes of the area as issued
+            link = next(links, None)
+            if length and link is not None and link["data"]:
+                ev["length"] = int(length.group(1))
+                ev["area"] = base64.b64encode(link["data"]).decode("ascii")
+            out.append(ev)
         elif verb == "ABEND":
             m = re.search(r"\babcode=(\S*)", args)
             out.append({"event": "ABEND", "abcode": m.group(1) if m else ""})
@@ -151,6 +163,8 @@ def cobol_events(res: dict[str, Any]) -> list[dict[str, Any]]:
             kv = dict(a.split("=", 1) for a in args.split() if "=" in a)
             out.append({"event": "FREE-CHILD", "resp": ec.RESP_NAMES.get(int(kv["resp"]), kv["resp"]),
                         "resp2": int(kv["resp2"])})  # fmt: skip
+        elif verb == "DELAYED":  # #9630 (X4, X18): the root task's total DELAY time, as CicsTask.waitedMillis
+            out.append({"event": "DELAYED", "millis": int(dict(a.split("=", 1) for a in args.split())["millis"])})
         elif verb == "CHILD":  # #4950: a RUN TRANSID child the task's wait dispatched, its events as a whole
             kv = dict(a.split("=", 1) for a in args.split() if "=" in a)
             out.append({"event": "CHILD", "child": kv["child"], "transid": kv["transid"],
@@ -166,14 +180,41 @@ def cobol_events(res: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
+_DB2_TIMESTAMP = re.compile(rb"\d{4}-\d\d-\d\d-\d\d\.\d\d\.\d\d\.\d{6}")
+
+
+def _area_without_clock(area: str) -> bytes:
+    """A LINK's COMMAREA bytes with each Db2 timestamp (`CURRENT TIMESTAMP`, e.g. LGUPDB01's LASTCHANGED) blanked: the
+    two legs run seconds apart, so the clock differs while every other byte must match (#7954)."""
+    return _DB2_TIMESTAMP.sub(b"#" * 26, base64.b64decode(area))
+
+
+def _same_byte(cobol: int, java: int) -> bool:
+    """One area byte: equal, or the same signed-zoned last digit spelt two ways (GnuCOBOL stores +5 as `5`, a port's
+    marshalling as the overpunch `E`, +0 as `{`; a negative as `p`-`y` against `}` / `J`-`R`)."""
+    if cobol == java:
+        return True
+    positive = {ord("0") + d: (ord("{") if d == 0 else ord("A") + d - 1) for d in range(10)}
+    negative = {ord("p") + d: (ord("}") if d == 0 else ord("J") + d - 1) for d in range(10)}
+    return positive.get(cobol) == java or negative.get(cobol) == java
+
+
 def _link_as_compared(e: dict[str, Any]) -> dict[str, Any]:
-    """A LINK event as both sides compare it: its target (the Java side's also carries its COMMAREA and RESP)."""
+    """A LINK event as both sides compare it: its target and, when the event carries the area's bytes (#7954: a det
+    port's, and the COBOL stub's), its LENGTH and those bytes. The Java side's DTO snapshot and RESP are not compared."""
     if e.get("event") == "LINK":
-        return {"event": "LINK", "program": e.get("program") or e.get("target")}
+        out = {"event": "LINK", "program": e.get("program") or e.get("target")}
+        if e.get("area") is not None:
+            out.update({"length": e.get("length"), "area": e["area"]})
+        if "commarea_error" in e:  # #10580: an unreadable COMMAREA fails the LINK too
+            out["commarea_error"] = e["commarea_error"]
+        return out
     return e
 
 
-_STATE_EVENTS = frozenset({"COMMAREA", "CONTAINERS", "DLI-DBS", "MQ-QUEUES"})  # end-state snapshots, not commands
+_STATE_EVENTS = frozenset(
+    {"COMMAREA", "CONTAINERS", "DELAYED", "DLI-DBS", "MQ-QUEUES"}
+)  # end-state snapshots, not commands
 
 
 def executed_commands(events: list[dict[str, Any]]) -> list[str]:
@@ -190,7 +231,7 @@ def linked_result(case: dict[str, Any], events: list[dict[str, Any]]) -> list[di
     # #4270 (X24): the containers left on the task's current channel are its result to whoever passed the channel
     # (a LINK CHANNEL caller, a FETCH CHILD parent) -- unless the task abended, as the COMMAREA
     return [_link_as_compared(e) for e in events
-            if (e.get("event") != "COMMAREA" or keep) and (e.get("event") != "CONTAINERS" or not abended)]  # fmt: skip
+            if (e.get("event") != "COMMAREA" or keep) and (e.get("event") not in ("CONTAINERS", "DELAYED") or not abended)]  # fmt: skip
 
 
 def _same(a: Any, b: Any) -> bool:
@@ -201,6 +242,13 @@ def _same(a: Any, b: Any) -> bool:
         return Decimal(str(a)) == Decimal(str(b))
     except ArithmeticError:
         return str(a).rstrip(" \x00") == str(b).rstrip(" \x00")
+
+
+def _same_loose(a: Any, b: Any) -> bool:
+    """`_same` for a port that records only what it set: the COBOL side keeps a LOW-VALUES run as bytes (#7955), which
+    that port's absent / blank value does not claim, so trailing NULs go with the blanks."""
+    strip = lambda v: v.rstrip(" \x00") if isinstance(v, str) else v  # noqa: E731
+    return _same(strip(a), strip(b))
 
 
 def _same_commarea(a: Any, b: Any) -> bool:
@@ -218,7 +266,13 @@ def _same_commarea(a: Any, b: Any) -> bool:
         return str(a).rstrip(" ") == str(b).rstrip(" ")
 
 
-def compare_events(cobol: list[dict[str, Any]], java: list[dict[str, Any]]) -> dict[str, Any]:
+def _set_only(sub: dict[str, int]) -> dict[str, int]:
+    return {k: v for k, v in sub.items() if k == "length" or v not in (0x00, 0x40)}
+
+
+def compare_events(
+    cobol: list[dict[str, Any]], java: list[dict[str, Any]], exact_bytes: bool = False
+) -> dict[str, Any]:
     """Events paired in order; per pair, every differing field. {events, equal, diffs}, and #4778 `not_compared`:
     a COMMAREA's FILLER bytes (decode_record `unnamed`) when the Java side gave back a DTO, which has no property for
     them -- listed with that reason, never counted equal."""
@@ -234,6 +288,39 @@ def compare_events(cobol: list[dict[str, Any]], java: list[dict[str, Any]]) -> d
         for key in ("map", "transid", "program", "text", "abcode", "queue", "data", "resp", "item", "resource"):
             if key in c and not _same(c[key], j.get(key)):
                 bad.append({"field": key, "cobol": c[key], "java": j.get(key)})
+        if (
+            c["event"] == "RETURN"
+            and c.get("length") is not None
+            and j.get("length") is not None
+            and int(c["length"]) != int(j["length"])
+        ):  # #7955: LENGTH of a RETURN COMMAREA (the next EIBCALEN)
+            bad.append({"field": "length", "cobol": c["length"], "java": j["length"]})
+        if (
+            c["event"] == "WRITEQ-TS"
+            and c.get("length") is not None
+            and j.get("length") is not None
+            and int(c["length"]) != int(j["length"])
+        ):  # #7955: the byte length of the item written, which the blank-trimmed data compare cannot see
+            bad.append({"field": "length", "cobol": c["length"], "java": j["length"]})
+        if c["event"] == "LINK" and c.get("area") is not None and j.get("area") is not None:
+            # #7954: the COMMAREA a LINK passes, byte for byte (the ABNDPROC marshalling is only visible here), and its
+            # LENGTH; compared only when both sides gave the bytes, so a port that passes a DTO is unchanged
+            if (
+                c.get("length") is not None
+                and j.get("length") is not None
+                and int(c["length"]) != int(j["length"])
+                and int(j["length"]) < 2 * int(c["length"])  # a port that hands over its whole DTO / buffer (7270 bytes
+            ):  # for a 20-byte LENGTH) is not stating a LENGTH: only a near miss (681 vs 682) is a wrong one
+                bad.append({"field": "length", "cobol": c["length"], "java": j["length"]})
+            cobol_area = _area_without_clock(c["area"])  # the port's buffer may run past what the LINK passed
+            java_area = _area_without_clock(j["area"])[: len(cobol_area)].ljust(
+                len(cobol_area), b"\x00"
+            )  # a short area:
+            # the bytes it lacks count only where COBOL wrote one
+            # a byte the COBOL program never wrote is NUL in the stub's storage (IBM leaves it undefined) while a port's
+            # DTO holds its default there (spaces): only the bytes COBOL wrote are compared
+            if any(c_ and not _same_byte(c_, j_) for c_, j_ in zip(cobol_area, java_area)):
+                bad.append({"field": "area", "cobol": c["area"], "java": j["area"]})
         if "mapset" in c and c["mapset"] != j.get("mapset"):  # #5862: the MAPSET of a SEND / RECEIVE MAP
             bad.append({"field": "mapset", "cobol": c["mapset"], "java": j.get("mapset")})
         if c["event"] == "START":  # #4270: what CicsTask.start records besides the transid and RESP, both ways
@@ -279,6 +366,8 @@ def compare_events(cobol: list[dict[str, Any]], java: list[dict[str, Any]]) -> d
                     bad.append({"field": key, "cobol": c.get(key), "java": j.get(key)})
         if c["event"] in (*equivalence_mq.EVENTS, "MQ-QUEUES"):  # #4892: the MQI call's outcome, the queues left
             bad += equivalence_mq.compare(c, j)
+        if c["event"] == "DELAYED" and int(c["millis"]) != int(j["millis"]):  # #9630: the total DELAY time, both ways
+            bad.append({"field": "millis", "cobol": c["millis"], "java": j["millis"]})
         if c["event"] == "CONTAINERS":  # #4270 (X24): the channel's name and every container's bytes, both ways
             if c.get("channel") != j.get("channel"):
                 bad.append({"field": "channel", "cobol": c.get("channel"), "java": j.get("channel")})
@@ -286,9 +375,15 @@ def compare_events(cobol: list[dict[str, Any]], java: list[dict[str, Any]]) -> d
             for name in sorted(set(cc) | set(jc)):
                 if cc.get(name) != jc.get(name):
                     bad.append({"field": f"containers.{name}", "cobol": cc.get(name), "java": jc.get(name)})
-        for part in ("screen", "commarea"):
+        parts = ("screen", "commarea")
+        if "commarea_error" in j:  # #10580: never equal, whatever the COBOL area holds (even nothing)
+            bad.append({"field": "commarea", "cobol": c.get("commarea"), "java": j["commarea_error"]})
+            parts = ("screen",)
+        for part in parts:
             cv, jv = c.get(part) or {}, j.get(part) or {}
-            same = _same_commarea if part == "commarea" else _same
+            same = (
+                _same_commarea if part == "commarea" or (exact_bytes and c["event"] == "SEND-MAP") else _same_loose
+            )  # #7955: a det port's NUL is not a blank
             for name in cv:
                 if part == "commarea" and name.startswith("FILLER@") and j.get("commarea_dto"):
                     not_compared[f"commarea.{name}"] = UNNAMED_IN_A_DTO
@@ -310,7 +405,12 @@ def compare_events(cobol: list[dict[str, Any]], java: list[dict[str, Any]]) -> d
             if c.get("cursor") != j.get("cursor"):
                 bad.append({"field": "cursor", "cobol": c.get("cursor"), "java": j.get("cursor")})
         if c["event"] == "SEND-MAP" and "subfields" in c:  # #4053: attributes, colour, highlight, cursor, options
-            cs, js = c["subfields"], ec.java_subfields(j.get("subfields"))
+            # #7955: MAPONLY sends no symbolic map: the bytes the port left in it are no claim (the COBOL side holds none)
+            maponly = "MAPONLY" in (j.get("options") or [])
+            cs, js = c["subfields"], ec.java_subfields(None if maponly else j.get("subfields"))
+            if not exact_bytes:  # a port that records only what it set claims no X'00' / X'40' byte
+                cs = {k: _set_only(v) for k, v in cs.items()}
+                js = {k: _set_only(v) for k, v in js.items()}
             for name in sorted(set(cs) | set(js)):
                 if cs.get(name, {}) != js.get(name, {}):
                     bad.append({"field": f"subfields.{name}", "cobol": cs.get(name, {}), "java": js.get(name, {})})
@@ -326,7 +426,9 @@ def compare_events(cobol: list[dict[str, Any]], java: list[dict[str, Any]]) -> d
             for key in ("child", "transid"):
                 if c.get(key) != j.get(key):
                     bad.append({"field": key, "cobol": c.get(key), "java": j.get(key)})
-            sub = compare_events(c.get("events") or [], [_link_as_compared(x) for x in j.get("events") or []])  # #6967
+            sub = compare_events(
+                c.get("events") or [], [_link_as_compared(x) for x in j.get("events") or []], exact_bytes
+            )  # #6967
             if sub["diffs"]:
                 bad.append({"field": "events", "cobol": sub["diffs"], "java": None})
         if bad:

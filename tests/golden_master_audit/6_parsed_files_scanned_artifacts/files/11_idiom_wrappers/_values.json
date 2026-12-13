@@ -1,42 +1,20 @@
 {
   "groups": {
     "ada/alire": {
-      "ada/alire/alire-dependencies-states.ads": [
-        {
-          "Call Sites": 2,
-          "Calling Files": 1,
-          "Kind": "function",
-          "Name": "From_TOML",
-          "Rule": "panics_and_aborts",
-          "Via": "primitive"
-        }
-      ],
       "ada/alire/alr-commands.adb": [
         {
-          "Call Sites": 6,
-          "Calling Files": 1,
+          "Call Sites": 9,
+          "Calling Files": 2,
           "Kind": "function",
           "Name": "Reportaise_Command_Failed",
           "Rule": "panics_and_aborts",
           "Via": "primitive"
         },
         {
-          "Call Sites": 9,
+          "Call Sites": 13,
           "Calling Files": 3,
           "Kind": "function",
           "Name": "Reportaise_Wrong_Arguments",
-          "Rule": "panics_and_aborts",
-          "Via": "primitive"
-        }
-      ]
-    },
-    "c/cpython": {
-      "c/cpython/object.c": [
-        {
-          "Call Sites": 2,
-          "Calling Files": 2,
-          "Kind": "function",
-          "Name": "PyObject_HashNotImplemented",
           "Rule": "panics_and_aborts",
           "Via": "primitive"
         }
@@ -81,14 +59,6 @@
           "Via": "primitive"
         },
         {
-          "Call Sites": 1,
-          "Calling Files": 1,
-          "Kind": "function",
-          "Name": "lemon_free_all",
-          "Rule": "memory_alloc",
-          "Via": "primitive"
-        },
-        {
           "Call Sites": 2,
           "Calling Files": 1,
           "Kind": "function",
@@ -98,49 +68,39 @@
         }
       ]
     },
-    "cobol/gnucobol_internals": {
-      "cobol/gnucobol_internals/numeric.c": [
+    "crystal/crystal_stdlib_http": {
+      "crystal/crystal_stdlib_http/client.cr": [
         {
-          "Call Sites": 7,
+          "Call Sites": 2,
           "Calling Files": 1,
           "Kind": "function",
-          "Name": "cob_gmp_free",
-          "Rule": "memory_alloc",
+          "Name": "raise_invalid_host",
+          "Rule": "panics_and_aborts",
           "Via": "primitive"
         }
       ]
     },
     "fortran/wrf": {
-      "fortran/wrf/module_domain.F": [
-        {
-          "Call Sites": 3,
-          "Calling Files": 1,
-          "Kind": "function",
-          "Name": "domain_clockprint",
-          "Rule": "panics_and_aborts",
-          "Via": "primitive"
-        }
-      ],
       "fortran/wrf/module_initialize_real.F": [
         {
-          "Call Sites": 165,
-          "Calling Files": 6,
+          "Call Sites": 177,
+          "Calling Files": 9,
           "Kind": "function",
           "Name": "wrf_error_fatal",
           "Rule": "debug_prints",
           "Via": "primitive"
         },
         {
-          "Call Sites": 112,
-          "Calling Files": 5,
+          "Call Sites": 120,
+          "Calling Files": 6,
           "Kind": "function",
           "Name": "wrf_message",
           "Rule": "debug_prints",
           "Via": "primitive"
         },
         {
-          "Call Sites": 165,
-          "Calling Files": 6,
+          "Call Sites": 177,
+          "Calling Files": 9,
           "Kind": "function",
           "Name": "wrf_error_fatal",
           "Rule": "panics_and_aborts",
@@ -221,11 +181,55 @@
     "lua/redis": {
       "lua/redis/printf.lua": [
         {
-          "Call Sites": 133,
-          "Calling Files": 14,
+          "Call Sites": 139,
+          "Calling Files": 17,
           "Kind": "function",
           "Name": "printf",
           "Rule": "debug_prints",
+          "Via": "primitive"
+        }
+      ]
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/eeglab.m": [
+        {
+          "Call Sites": 17,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "mywhich",
+          "Rule": "debug_prints",
+          "Via": "primitive"
+        },
+        {
+          "Call Sites": 17,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "mywhich",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ]
+    },
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": [
+        {
+          "Call Sites": 2,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "AFImageWithDataAtScale",
+          "Rule": "memory_alloc",
+          "Via": "primitive"
+        }
+      ]
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": [
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "TFLQuantizationParamsFromCTensor",
+          "Rule": "memory_alloc",
           "Via": "primitive"
         }
       ]
@@ -266,6 +270,28 @@
         }
       ]
     },
+    "r/rlang_package": {
+      "r/rlang_package/call.R": [
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "abort_call_input_type",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ],
+      "r/rlang_package/cnd-last.R": [
+        {
+          "Call Sites": 2,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "new_list_of_conditions",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ]
+    },
     "scheme/racket": {
       "scheme/racket/fun.c": [
         {
@@ -275,13 +301,17 @@
           "Name": "ASSERT_SUSPEND_BREAK_ZERO",
           "Rule": "panics_and_aborts",
           "Via": "primitive"
-        },
+        }
+      ]
+    },
+    "scheme/racket_scheme": {
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": [
         {
-          "Call Sites": 2,
+          "Call Sites": 1,
           "Calling Files": 1,
           "Kind": "function",
-          "Name": "chaperone_do_abort",
-          "Rule": "panics_and_aborts",
+          "Name": "show",
+          "Rule": "debug_prints",
           "Via": "primitive"
         }
       ]

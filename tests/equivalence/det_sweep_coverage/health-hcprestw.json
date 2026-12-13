@@ -1,58 +1,112 @@
 {
  "format": "det-sweep-coverage/2",
- "scenarios": 5,
+ "scenarios": 18,
  "paragraphs": {
-  "covered": 8,
+  "covered": 12,
   "live": 12
  },
  "branches": {
-  "covered": 10,
+  "covered": 21,
   "total": 24
  },
- "uncovered": {
-  "paragraphs": [
-   "GET-DATA:158",
-   "PUT-DATA:241",
-   "PUT-RESPONSE-ROOT-DATA:304",
-   "WRITE-TSQ:381"
-  ],
-  "branches": [
-   "94:true",
-   "94:false",
-   "114:true",
-   "142:WHEN@143",
-   "142:WHEN@145",
-   "228:true",
-   "228:false",
-   "276:true",
-   "276:false",
-   "296:false",
-   "312:true",
-   "312:false",
-   "327:true",
-   "344:false",
-   "paragraph:GET-DATA",
-   "paragraph:PUT-DATA",
-   "paragraph:PUT-RESPONSE-ROOT-DATA",
-   "paragraph:WRITE-TSQ"
-  ]
- },
- "inputs": {
-  "case": "acc2ddcb3085ab87e974b02b31baf1ae338b37450aa46d9d75d635d6da26ae98",
-  "corpus": "f2ed5a9edac533aa068979a2ec46baf645bd4a289de5814884b6619364942134",
-  "harness": "092ab3f5cf3a44c3b06a9fd849b3c548b96bd41b838ca860e1842552e1c5f4b3",
-  "oracle": "caf3573d1fa57b3f2fb9d4be16159edef9c51bae2c0d12ba83d008ac2391cf48",
-  "components": {
-   "harness": {
-    "harness:cics": "82195f237c9b22b1260ee8dfa9ecfd280119106d5025bdd900763fe34b80d21d",
-    "harness:core": "89130b1e6bceee67b48414558e25eadd502bfd21d3d94c1a3fa2f379ba8dcd4f"
+ "linked": {
+  "HCAPDB01": {
+   "paragraphs": {
+    "covered": 4,
+    "live": 4
    },
-   "oracle": {
-    "oracle:cics-stub": "819f199408db1a7444eb3b08a674bc7d9a7fd69a832627a05086f71f6946fab3",
-    "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
-    "oracle:le": "670c92cc59b722e108b688267be1fd89ecda9b7be62bb485da2ad4839b4f7011"
+   "branches": {
+    "covered": 4,
+    "total": 6
+   }
+  },
+  "HCAPDB02": {
+   "paragraphs": {
+    "covered": 3,
+    "live": 3
+   },
+   "branches": {
+    "covered": 4,
+    "total": 6
+   }
+  },
+  "HCAZERRS": {
+   "paragraphs": {
+    "covered": 1,
+    "live": 1
+   },
+   "branches": {
+    "covered": 2,
+    "total": 4
+   }
+  },
+  "HCIPDB01": {
+   "paragraphs": {
+    "covered": 3,
+    "live": 4
+   },
+   "branches": {
+    "covered": 4,
+    "total": 8
+   }
+  },
+  "HCP1BA01": {
+   "paragraphs": {
+    "covered": 3,
+    "live": 4
+   },
+   "branches": {
+    "covered": 4,
+    "total": 6
+   }
+  },
+  "HCP1BI01": {
+   "paragraphs": {
+    "covered": 3,
+    "live": 4
+   },
+   "branches": {
+    "covered": 2,
+    "total": 4
+   }
+  },
+  "HCP1BU01": {
+   "paragraphs": {
+    "covered": 2,
+    "live": 4
+   },
+   "branches": {
+    "covered": 2,
+    "total": 8
    }
   }
  },
- "measured_at": "aa1e651102fd7ed303f0e8e68afce65e1f475b2d"
+ "uncovered": {
+  "branches": [
+   "94:true",
+   "94:false",
+   "114:true"
+  ]
+ },
+ "inputs": {
+  "case": "ea40718162d54b53a6601228b90d875bb2e0f84ea72ecb857ea4e6f0ab15ff5e",
+  "corpus": "f2ed5a9edac533aa068979a2ec46baf645bd4a289de5814884b6619364942134",
+  "harness": "272530245d8cedcb90fdfdf1525a7628b9f06c1b6fe29183db5026033f6b8980",
+  "oracle": "8f6ffcb005e4234bdf135dcce1b09a44cdd9edde608e3b3875e2dc02631bbee4",
+  "components": {
+   "harness": {
+    "harness:cics": "0c0a9aa640b58e7f380a3ae4a607029da049f7d86c58aa5260f5b392cefc00a6",
+    "harness:core": "62a341106e926712dd8f10b40631051bbe4a5f90b28bdb2a3347054ad68b3de5",
+    "harness:db2": "95df4f1862b475bb5de6fbdccda16962f8ee09682add0314bf31ae1fb3645fc4"
+   },
+   "oracle": {
+    "oracle:cics-stub": "a1f4e4e4ea2f935ec7ef5a6199f8e7cac474d4ba70877d52d7b27e72292a0422",
+    "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
+    "oracle:db2": "29ddb1c03f70d719795ec5b90fe42743545f6be4591ad6c8ba521b525d19ccd9",
+    "oracle:image-db2": "f138cc0d724e5e2bb4ff947dcd4c1cfed39aa35bfd7dcb27ff18a4e20b2c6198",
+    "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
+   }
+  }
+ },
+ "measured_at": "726eb5b8be68462aaed5144c1efdfe0416214208"
 }

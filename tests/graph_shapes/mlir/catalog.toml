@@ -1,0 +1,384 @@
+# MLIR graph shapes (#10127): the call ops of the dialects. Every source here is ours. `status` is what the engine
+# draws today. MLIR text loads no file, so there are calls only.
+
+[[case]]
+id = "CALL-MLIR-001"
+kind = "call"
+title = "func.call to a symbol"
+shape = "call:func.call"
+status = "gap"
+issue = 10127
+expect = ["a.mlir:main -> a.mlir:callee"]
+observed = []
+[case.files]
+"a.mlir" = '''
+func.func @callee() {
+  return
+}
+func.func @main() {
+  func.call @callee() : () -> ()
+  return
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-002"
+kind = "call"
+title = "the unprefixed call"
+shape = "call:call"
+status = "gap"
+issue = 10127
+expect = ["a.mlir:main -> a.mlir:callee"]
+observed = []
+[case.files]
+"a.mlir" = '''
+func.func @callee() {
+  return
+}
+func.func @main() {
+  call @callee() : () -> ()
+  return
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-003"
+kind = "call"
+title = "a call whose result is bound"
+shape = "call:func.call"
+status = "gap"
+issue = 10127
+expect = ["a.mlir:main -> a.mlir:callee"]
+observed = []
+[case.files]
+"a.mlir" = '''
+func.func @callee() -> i32 {
+  %c = arith.constant 0 : i32
+  return %c : i32
+}
+func.func @main() -> i32 {
+  %0 = func.call @callee() : () -> i32
+  return %0 : i32
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-004"
+kind = "call"
+title = "llvm.call"
+shape = "call:llvm.call"
+status = "gap"
+issue = 10127
+expect = ["a.mlir:main -> a.mlir:callee"]
+observed = []
+[case.files]
+"a.mlir" = '''
+llvm.func @callee() {
+  llvm.return
+}
+llvm.func @main() {
+  llvm.call @callee() : () -> ()
+  llvm.return
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-005"
+kind = "call"
+title = "llvm.call with a calling convention"
+shape = "call:llvm.call"
+status = "gap"
+issue = 10127
+expect = ["a.mlir:main -> a.mlir:callee"]
+observed = []
+[case.files]
+"a.mlir" = '''
+llvm.func fastcc @callee() {
+  llvm.return
+}
+llvm.func @main() {
+  llvm.call fastcc @callee() : () -> ()
+  llvm.return
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-006"
+kind = "call"
+title = "llvm.invoke"
+shape = "call:llvm.invoke"
+status = "gap"
+issue = 10127
+expect = ["a.mlir:main -> a.mlir:callee"]
+observed = []
+[case.files]
+"a.mlir" = '''
+llvm.func @callee() {
+  llvm.return
+}
+llvm.func @main() {
+  llvm.invoke @callee() to ^ok unwind ^bad : () -> ()
+^ok:
+  llvm.return
+^bad:
+  llvm.return
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-007"
+kind = "call"
+title = "async.call"
+shape = "call:async.call"
+status = "gap"
+issue = 10127
+expect = ["a.mlir:main -> a.mlir:callee"]
+observed = []
+[case.files]
+"a.mlir" = '''
+async.func @callee() -> !async.token {
+  return
+}
+async.func @main() -> !async.token {
+  %0 = async.call @callee() : () -> !async.token
+  return
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-008"
+kind = "call"
+title = "spirv.FunctionCall"
+shape = "call:spirv.FunctionCall"
+status = "gap"
+issue = 10127
+expect = ["a.mlir:main -> a.mlir:callee"]
+observed = []
+[case.files]
+"a.mlir" = '''
+spirv.func @callee() "None" {
+  spirv.Return
+}
+spirv.func @main() "None" {
+  spirv.FunctionCall @callee() : () -> ()
+  spirv.Return
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-009"
+kind = "call"
+title = "a nested symbol reference"
+shape = "call:func.call+nested"
+status = "gap"
+issue = 10127
+expect = ["a.mlir:main -> a.mlir:callee"]
+observed = []
+[case.files]
+"a.mlir" = '''
+module @lib {
+  func.func @callee() {
+    return
+  }
+}
+func.func @main() {
+  func.call @lib::@callee() : () -> ()
+  return
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-010"
+kind = "call"
+title = "a quoted symbol name"
+shape = "call:func.call+quoted"
+status = "gap"
+issue = 10127
+expect = ["a.mlir:main -> a.mlir:callee"]
+observed = []
+[case.files]
+"a.mlir" = '''
+func.func @"callee"() {
+  return
+}
+func.func @main() {
+  func.call @"callee"() : () -> ()
+  return
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-011"
+kind = "call"
+title = "gpu.launch_func names a kernel"
+shape = "call:gpu.launch-func+nested"
+status = "gap"
+issue = 10127
+expect = ["a.mlir:main -> a.mlir:callee"]
+observed = []
+[case.files]
+"a.mlir" = '''
+gpu.module @kernels {
+  gpu.func @callee() kernel {
+    gpu.return
+  }
+}
+func.func @main(%a: index) {
+  gpu.launch_func @kernels::@callee blocks in (%a, %a, %a) threads in (%a, %a, %a)
+  return
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-012"
+kind = "call"
+title = "transform.include runs a named sequence"
+shape = "call:transform.include"
+status = "gap"
+issue = 10127
+expect = ["a.mlir:main -> a.mlir:callee"]
+observed = []
+[case.files]
+"a.mlir" = '''
+transform.named_sequence @callee() {
+  transform.yield
+}
+transform.named_sequence @main() {
+  transform.include @callee failures(propagate) () : () -> ()
+  transform.yield
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-013"
+kind = "call"
+title = "the generic form of a call"
+shape = "call:func.call+generic"
+status = "gap"
+issue = 10127
+expect = ["a.mlir:main -> a.mlir:callee"]
+observed = []
+[case.files]
+"a.mlir" = '''
+func.func @callee() {
+  return
+}
+func.func @main() {
+  "func.call"() {callee = @callee} : () -> ()
+  return
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-014"
+kind = "call"
+title = "a call to a function another file defines"
+shape = "call:func.call"
+status = "gap"
+issue = 10127
+expect = ["a.mlir:main -> b.mlir:callee"]
+observed = []
+[case.files]
+"a.mlir" = '''
+func.func private @callee()
+func.func @main() {
+  func.call @callee() : () -> ()
+  return
+}
+'''
+"b.mlir" = '''
+func.func @callee() {
+  return
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-015"
+kind = "call"
+title = "an indirect call through a value"
+shape = "call:call-indirect+indirect"
+status = "supported"
+expect = []
+[case.files]
+"a.mlir" = '''
+func.func @callee() {
+  return
+}
+func.func @main() {
+  %f = func.constant @callee : () -> ()
+  call_indirect %f() : () -> ()
+  return
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-016"
+kind = "call"
+title = "a C function emitc names in a string"
+shape = "call:emitc.call-opaque+string"
+status = "supported"
+expect = []
+[case.files]
+"a.mlir" = '''
+func.func @callee() {
+  return
+}
+func.func @main() {
+  emitc.call_opaque "callee"() : () -> ()
+  return
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-017"
+kind = "call"
+title = "a call spelled inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"a.mlir" = '''
+func.func @callee() {
+  return
+}
+func.func @main() {
+  %0 = arith.constant {note = "func.call @callee()"} 0 : i32
+  return
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-018"
+kind = "call"
+title = "a commented call"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"a.mlir" = '''
+func.func @callee() {
+  return
+}
+func.func @main() {
+  // func.call @callee() : () -> ()
+  return
+}
+'''
+
+[[case]]
+id = "CALL-MLIR-019"
+kind = "call"
+title = "a value that only shares the function's name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"a.mlir" = '''
+func.func @callee() {
+  return
+}
+func.func @main() {
+  %callee = arith.constant 0 : i32
+  return
+}
+'''

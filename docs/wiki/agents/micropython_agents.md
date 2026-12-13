@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `py/mpz.c` (Key Person Silo - 100% isolated ownership by Jeff Epler. Core multi-precision integer math).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** Operations within the hardware drivers (`drivers/cc3100/src/driver.c`) and low-level extension modules (`extmod/modselect.c`, `extmod/modlwip.c`) inherently rely on raw memory manipulation and pointer arithmetic (10% Exposure). Any modifications here must be mathematically proven to prevent Buffer Overflows, Use-After-Free (UAF), or heap corruption within the constrained MicroPython GC heap.

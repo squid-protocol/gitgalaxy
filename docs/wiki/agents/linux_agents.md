@@ -15,7 +15,7 @@ You are operating within the `linux` repository, the core source tree of the Lin
 * **Massive Subsystems:** The repository's visible mass is highly concentrated in network stacks (`net/wireless/nl80211.c`) and graphics drivers (`drivers/gpu/drm/amd/amdgpu/amdgpu_dm.c`). These are heavily monolithic structures containing thousands of LOC and extreme structural density.
 
 ## 3. Security & Vulnerabilities
-**Status: SECURE PERIMETER (WITH CRITICAL RAW MEMORY / EXPLOIT CAVEATS).** Structural Threat Intelligence audits have flagged 0 malicious artifacts, but the domain requires absolute precision regarding memory safety.
+**Status: SECURE PERIMETER (WITH CRITICAL RAW MEMORY / EXPLOIT CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). The domain requires absolute precision regarding memory safety.
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** Architecture-specific core routines (`arch/alpha/kernel/core_tsunami.c`, `arch/alpha/kernel/signal.c`) natively require raw pointer arithmetic and direct memory manipulation. Any modifications to memory mapping, DMA operations, or page table management must be strictly verified against memory corruption vulnerabilities (e.g., Buffer Overflows, UAF).

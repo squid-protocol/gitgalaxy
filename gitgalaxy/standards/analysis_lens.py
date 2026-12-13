@@ -50,10 +50,6 @@ and structural magnitude.
 # Consumed by: galaxyscope.py, security_lens.py, security_auditor.py
 # ------------------------------------------------------------------------------
 
-# The confidence threshold required to flag an artifact as Confirmed Malware.
-# Tuned to 90.0% based on the 1.4M global probability distribution analysis.
-AI_THREAT_THRESHOLD = 90.0
-
 
 class ThreatPolicy:
     """Defines the threshold at which a structural anomaly becomes a critical threat."""
@@ -63,11 +59,6 @@ class ThreatPolicy:
         "baseline": {
             "secrets_risk_threshold": 0.001,  # 0.1% density
             "hidden_malware_threshold": 0.60,  # 60% density
-        },
-        # The Hazmat Suit: For scanning unknown PyPI/npm packages in a quarantine sandbox.
-        "paranoid": {
-            "secrets_risk_threshold": 0.0001,  # Any trace is critical
-            "hidden_malware_threshold": 0.15,  # 15% density trips the wire
         },
     }
 
@@ -220,6 +211,9 @@ LANGUAGE_STRICTNESS: dict[str, tuple[bool, bool, bool, bool] | None] = {
     # memory model of its own; a routine without PROCEDURE shares the caller's
     # whole variable pool -- implicit globals by default.
     "rexx": (False, False, True, False),
+    # #8625: CLIST -- untyped (every value is a string), no memory model, errors are ignored
+    # unless `ERROR DO` installs a handler, variables are global to the nested CLISTs.
+    "clist": (False, False, True, False),
     "ruby": (False, False, True, True),
     "crystal": (True, True, True, True),  # #5623: compiler-checked types and nil; GC; no implicit globals
     # #6572: dynamically typed (Dialyzer is opt-in); GC per process; immutable data, no implicit globals
@@ -1038,6 +1032,7 @@ LANGUAGE_SECURITY_PROFILES = {
             # #2504: z/OS automation scripting -- ADDRESS TSO/ISPEXEC host
             # commands are the language's purpose, shell's own profile.
             "rexx",
+            "clist",
             "dockerfile",
             "yaml",
             "makefile",
@@ -1203,6 +1198,7 @@ RECORDING_SCHEMAS: RecordingSchemas = {
     },
     "SIGNAL_SCHEMA": [
         "branch",
+        "short_circuit",
         "structural_boundaries",
         "args",
         "func_start",
@@ -1425,6 +1421,7 @@ RECORDING_SCHEMAS: RecordingSchemas = {
         "api_exposure": "Public API Surface Area",
         "state_flux": "State Mutation Exposure",
         "branch": "Control Flow Branches",
+        "short_circuit": "Short-Circuit Operators",
         "structural_boundaries": "Structural Keywords (return/def/void/export)",
         "args": "Calls & Signatures With Arguments",
         "func_start": "Function/Method Declarations",
@@ -1590,7 +1587,7 @@ def inactive_vectors(scan_config: dict[str, Any] | None = None) -> set[str]:
 # The measurement-tier model is ADDITIVE: the frozen legacy risk_* columns
 # (RISK_SCHEMA above), their sigmoid formulas, and every mp/multiplier stay
 # byte-identical -- golden masters, bless baselines, and the
-# supply_chain_firewall 50.0-cutoff are unaffected. Tiers surface only in
+# import_policy_gate 50.0-cutoff are unaffected. Tiers surface only in
 # new telemetry keys / DB columns / the LLM brief. See docs/vectors.md
 # "The tier model" for the full design writeup.
 #
@@ -1657,6 +1654,7 @@ SURFACE_FAMILY_EXEMPT: dict[str, str] = {
     # --- structural-shape (11): substrate of code complexity/shape, not a
     # --- measurement surface in their own right ---
     "branch": "structural-shape: control-flow substrate, not a surface family",
+    "short_circuit": "structural-shape: control-flow substrate (boolean operators), not a surface family",
     "structural_boundaries": "structural-shape: sequential-logic substrate, not a surface family",
     "args": "structural-shape: function-signature substrate, not a surface family",
     "func_start": "structural-shape: unit-of-code substrate, not a surface family",
@@ -1743,6 +1741,7 @@ SURFACE_FAMILY_EXEMPT: dict[str, str] = {
 SIGNAL_DISPLAY_NAMES: dict[str, tuple[str, str]] = {
     # --- structure ---
     "branch": ("struct_branch", "Branches & Conditionals"),
+    "short_circuit": ("struct_short_circuit", "Short-Circuit Boolean Operators"),
     "structural_boundaries": ("struct_linear", "Structural Keywords (return/def/void/export)"),
     "args": ("struct_args", "Calls & Signatures With Arguments"),
     "func_start": ("struct_func_start", "Function Declarations"),
@@ -1787,7 +1786,7 @@ SIGNAL_DISPLAY_NAMES: dict[str, tuple[str, str]] = {
     "globals": ("arch_globals", "Global State"),
     "ipc_rpc_bridges": ("arch_ipc", "Processes, IPC & RPC"),
     "ssr_boundaries": ("arch_ssr_boundaries", "Server Response Boundaries"),
-    "events": ("arch_events", "Event Emitters"),
+    "events": ("arch_events", "Event Channels (emit/subscribe/poll)"),
     "scientific": ("arch_scientific", "Math & Scientific Calls"),
     "dependency_injection": ("arch_dependency_injection", "Dependency Injection"),
     "inline_asm": ("arch_inline_asm", "Inline Assembly"),
@@ -1900,8 +1899,8 @@ FUNCTION_LEVEL_ABSENT_SIGNALS: dict[str, str] = {
     "sec_self_propagation": "file-level only: the security lens runs file-wide, never in the per-function hit vector",
     "sec_db_hooks": "file-level only: the security lens runs file-wide, never in the per-function hit vector",
     "sec_amplified_sql_injection": "file-level only: the security lens runs file-wide, never in the per-function hit vector",
-    "sec_extension_mismatch": "never set: zero in every file and function row of the v2.12.0 population",
-    "sec_tainted_injection": "never set: zero in every file and function row of the v2.12.0 population",
+    "sec_extension_mismatch": "file-level only: set by the disguised-executable check (#4126) in galaxyscope.py",
+    "sec_tainted_injection": "never set: the data-flow taint tracker was removed (#3101), positional placeholder only",
     "prompt_injection": "never set: detector removed (#1020), positional placeholder only",
     "agentic_rce": "never set: detector removed (#1020), positional placeholder only",
 }

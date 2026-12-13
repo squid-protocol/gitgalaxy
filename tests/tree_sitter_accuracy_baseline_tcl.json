@@ -1,12 +1,12 @@
 {
-  "args_comparable": 369,
-  "args_exact_match": 369,
+  "args_comparable": 386,
+  "args_exact_match": 386,
   "corpus_path": "language-crucible/data/tcl",
   "extra_classes": 0,
-  "extra_functions": 13,
+  "extra_functions": 8,
   "files_scanned": 32,
   "found_classes": 0,
-  "found_functions": 369,
+  "found_functions": 386,
   "real_classes": 0,
-  "real_functions": 369
+  "real_functions": 386
 }

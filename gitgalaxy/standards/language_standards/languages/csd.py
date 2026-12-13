@@ -119,11 +119,13 @@ DEFINITION: dict[str, Any] = {
         # args (#2773 fallback family): a CSD record has no formal parameter list;
         # the construct that stands in for one is the KEYWORD(value) attribute --
         # the declared knobs of a resource (PROGRAM, PROFILE, TWASIZE, STATUS...).
+        # The capture group wraps the declared value so the detector counts it as one
+        # argument, not the `DEFINE TRANSACTION(` header split on spaces (#10245).
         # Deliberate dual with api/func_start: one record is both a resource and
         # its own attribute surface. Anchored to a DEFINE statement so a KEYWORD
         # in a DESCRIPTION('...') literal cannot match.
-        "args": re.compile(_STMT + r"DEFINE[ \t]+" + _RESOURCE + r"[ \t]*\(", re.M | re.I),
-        # structural_boundaries: DFHCSDUP's own structural vocabulary -- the
+        "args": re.compile(_STMT + r"DEFINE[ \t]+" + _RESOURCE + r"[ \t]*\(([^)\n]*)", re.M | re.I),
+        # structural_boundaries (Structural Keywords): DFHCSDUP's own structural vocabulary -- the
         # commands that open/close a group or list rather than define a resource
         # (ADD ... TO a LIST, DELETE/REMOVE a GROUP, the terminal LIST command).
         "structural_boundaries": re.compile(
@@ -174,6 +176,8 @@ DEFINITION: dict[str, Any] = {
         "generics": None,
         "comprehensions": None,
         "scientific": None,
+        # reflection_metaprogramming (Metaprogramming: macros, reflection, goto): none, CSD has no
+        # reflection construct.
         "reflection_metaprogramming": None,
         # import: a DEFINE TRANSACTION binds the PROGRAM it routes to (and a MAPSET
         # a program SENDs); the PROGRAM(...) attribute is the cross-resource edge.

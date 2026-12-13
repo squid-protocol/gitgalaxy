@@ -15,7 +15,7 @@ You are operating within the `TypeScript` repository, the core compiler (`tsc`) 
 * **Algorithmic Complexity:** Functions like `createProgram`, `createScanner`, and `getSymbolDisplayPartsDocumentationAndSym` carry massive structural impact. The recursive nature of type checking and module transformation (`transformModule`) naturally leads to deep call stacks; avoid introducing expensive synchronous operations inside these hot paths.
 
 ## 3. Security & Vulnerabilities
-**Status: SECURE PERIMETER (WITH BUILD-TOOL CAVEATS).** Structural Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH BUILD-TOOL CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface (Test Baselines):** A significant portion of the flagged "Weaponizable Injection" and "Exploit Generation" surfaces resides in the `tests/baselines/reference/` directory (e.g., generated ES5 `await/using` transpilation outputs). These are isolated test fixtures simulating edge cases and do not represent vulnerabilities in the compiler runtime.

@@ -273,6 +273,25 @@ def test_refresh_leaves_a_current_entry_alone(monkeypatch, tmp_path, capsys):
     assert "nothing stale" in capsys.readouterr().out
 
 
+def test_a_current_ledger_is_never_translated_or_proven_again_8599(monkeypatch, tmp_path, capsys):
+    """#8599: the detmut PR job (`stale-check`) only fingerprints, and the nightly `refresh` skips a current ledger before
+    it translates: neither re-proves anything its fingerprints say has not changed."""
+    import mutation as mu
+
+    refresh_env(monkeypatch, tmp_path, True, dict(FP), ("killed", "killed"))
+    boom = []
+    monkeypatch.setattr(dm, "translate", lambda *a, **k: boom.append("translate"))
+    monkeypatch.setattr(dm, "_run_translate", lambda *a, **k: boom.append("_run_translate"))
+    monkeypatch.setattr(mu, "run", lambda *a, **k: boom.append("run"))
+    monkeypatch.setattr(dm, "fingerprints", lambda case: {k: {"sha256": v} for k, v in FP.items()})
+    monkeypatch.setattr(dm, "CASES", tmp_path)
+    (tmp_path / CASE).mkdir()
+    (tmp_path / CASE / "case.json").write_text("{}", encoding="utf-8")
+    assert dm.refresh([CASE], tmp_path) == 0
+    assert dm.stale_check() == 0
+    assert boom == [] and "nothing stale" in capsys.readouterr().out
+
+
 def test_refresh_refuses_when_the_port_moved(monkeypatch, tmp_path):
     written, calls = refresh_env(monkeypatch, tmp_path, False, {**FP, "case": "a2"}, ("survived", "survived"))
     assert dm.refresh([CASE], tmp_path) == 2
@@ -346,7 +365,7 @@ def test_rerun_moved_passes_over_a_case_too_large_for_the_budget_and_runs_the_ne
 
 def test_the_nightly_keeps_the_ledgers_of_a_mutation_job_that_hit_its_time_limit():
     text = (dm.REPO / ".github" / "workflows" / "evidence-refresh.yml").read_text(encoding="utf-8")
-    step = text[text.index("id: detmut_in"):text.index("uses:", text.index("id: detmut_in"))]
+    step = text[text.index("id: detmut_in") : text.index("uses:", text.index("id: detmut_in"))]
     assert "needs.det-mutation.result == 'cancelled'" in step
 
 
@@ -492,9 +511,10 @@ def test_updacc_typed_dto_entry_scenarios_and_no_open_case_gap():
     ):
         assert kept[field] not in ("", "0")
     survivors = json.loads((dm.CASES / "det_mutation_survivors" / "cbsa-updacc.json").read_text())["survivors"]
-    # owner ruling 2026-11-03 (#7495, #7607): the two mutants that die only on non-digit data are undefined by IBM
+    # owner ruling 2026-11-03 (#7495, #7607): the mutant that dies only on non-digit data is undefined by IBM
+    # (bee9666e07, the short-EIBCALEN row, was stated so too until slice 20's scenarios killed it)
     assert not [s for s in survivors if s["verdict"] == "case-gap"]
-    assert {s["id"] for s in survivors if s["verdict"] == dm.UNDEFINED} == {"bee9666e07", "eb7aa72523"}
+    assert {s["id"] for s in survivors if s["verdict"] == dm.UNDEFINED} == {"eb7aa72523"}
 
 
 def test_updcust_non_digit_mutants_are_undefined_by_ibm():
@@ -502,7 +522,9 @@ def test_updcust_non_digit_mutants_are_undefined_by_ibm():
     DISPLAY item are `undefined-by-ibm`, each citing the item and the input, and no case-gap is left."""
     ledger = json.loads((dm.CASES / "det_mutation_survivors" / "cbsa-updcust.json").read_text())["survivors"]
     undefined = {s["id"]: s for s in ledger if s["verdict"] == dm.UNDEFINED}
-    assert set(undefined) == {"ab6f13f763", "0e4d7d1e73"}
+    # 0e4d7d1e73 left this set 2026-11-17 (#8513): the 64-scenario case's past-storage LINKs kill it (java), so it no
+    # longer dies only on non-digit data; the owner's ruling covers a mutant killed only that way
+    assert set(undefined) == {"ab6f13f763"}
     assert all(s["undefined"]["item"].strip() and s["undefined"]["input"].strip() for s in undefined.values())
     assert not [s for s in ledger if s["verdict"] == "case-gap"]
 
@@ -541,7 +563,9 @@ def carry_env(monkeypatch, tmp_path, every, results):
 def test_refresh_carries_a_moved_program_and_runs_only_the_new_mutants(monkeypatch, tmp_path):
     new = {"id": "new0000001", "op": "CON", "file": "service/X.java", "line": 90, "before": "y = 1;", "after": "y = 2;"}
     every = ["k1", "k2", "s1", S1["id"], S2["id"], new["id"]]  # k3 went with its line, one mutant is new
-    written, calls = carry_env(monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "killed"}])
+    written, calls = carry_env(
+        monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "killed"}]
+    )
     assert dm.refresh([CASE], tmp_path) == 0
     assert [r["id"] for r in calls[0]] == [new["id"]]  # nothing carried is run again
     e = written[CASE]
@@ -553,7 +577,9 @@ def test_refresh_carries_a_moved_program_and_runs_only_the_new_mutants(monkeypat
 def test_a_new_survivor_withholds_l5_until_it_is_accounted_for(monkeypatch, tmp_path):
     new = {"id": "new0000001", "op": "CON", "file": "service/X.java", "line": 90, "before": "y = 1;", "after": "y = 2;"}
     every = ["k1", "k2", "k3", "s1", S1["id"], S2["id"], new["id"]]
-    written, _ = carry_env(monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "survived"}])
+    written, _ = carry_env(
+        monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "survived"}]
+    )
     assert dm.refresh([CASE], tmp_path) == 0
     s = dm.summary(CASE, written[CASE])
     assert (s["unaccounted"], s["l5"]) == (1, False)
@@ -562,7 +588,9 @@ def test_a_new_survivor_withholds_l5_until_it_is_accounted_for(monkeypatch, tmp_
 def test_a_new_mutant_with_no_verdict_leaves_the_entry_stale(monkeypatch, tmp_path):
     new = {"id": "new0000001", "op": "CON", "file": "service/X.java", "line": 90, "before": "y = 1;", "after": "y = 2;"}
     every = ["k1", "k2", "k3", "s1", S1["id"], S2["id"], new["id"]]
-    written, _ = carry_env(monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "error"}])
+    written, _ = carry_env(
+        monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "error"}]
+    )
     assert dm.refresh([CASE], tmp_path) == 1
     assert written == {}
 
@@ -593,7 +621,9 @@ def test_a_runtime_move_is_recorded_and_runs_nothing(monkeypatch, tmp_path):
 
 
 def test_a_case_move_still_reruns_the_survivors_of_a_moved_program(monkeypatch, tmp_path):
-    written, calls = carry_env(monkeypatch, tmp_path, ["k1", S1["id"], S2["id"]], [rr(S1, "survived"), rr(S2, "killed")])
+    written, calls = carry_env(
+        monkeypatch, tmp_path, ["k1", S1["id"], S2["id"]], [rr(S1, "survived"), rr(S2, "killed")]
+    )
     dm.load()[CASE]["inputs"]["case"] = "an older case"
     assert dm.refresh([CASE], tmp_path) == 1  # S2 is stated equivalent and the re-run killed it: a wrong claim
     assert sorted(r["id"] for r in calls[0]) == sorted([S1["id"], S2["id"]])
@@ -655,6 +685,25 @@ def test_regressions_allows_a_count_that_fell_by_mutants_the_moved_port_lost():
     no_every = {k: v for k, v in rebased.items() if k != "every"}  # an entry that cannot say: the count decides
     assert dm.regressions(CASE, no_every, [], old, [])
     assert dm.regressions(CASE, rebased, [], {**old, "killed": [], "stillborn": [], "survived": []}, [])  # nor can old
+
+
+def test_resync_lines_moves_a_carried_survivor_to_the_moved_ports_line(tmp_path):
+    """#7955: an id hashes the change, not its line, so a survivor `refresh` carried across a moved port kept the old
+    line and `survivor_attack facts` read the wrong text (or past the file's end). `resync_lines` renews it."""
+    import mutation as mu
+
+    port = tmp_path / "service"
+    port.mkdir()
+    code = "class X {\n  void f(int a) {\n    a = a + 1;\n  }\n}\n"
+    (port / "X.java").write_text(code, encoding="utf-8")
+    found = mu.all_mutants(tmp_path, set(mu.OPERATORS), dm.FILES)
+    assert found
+    m = found[0]
+    stale = {"id": m.id, "op": m.op, "file": m.file, "line": m.line + 40, "before": m.before, "after": m.after}
+    gone = {**stale, "id": "ffffffffff", "line": 99}  # not in the port: left as it was
+    out = dm.resync_lines({"survived": [stale, gone]}, tmp_path)
+    assert out["survived"][0]["line"] == m.line
+    assert out["survived"][1]["line"] == 99
 
 
 # ---- sibling cases (#6166) ---------------------------------------------------------------------------------------
@@ -722,6 +771,32 @@ def test_a_sibling_that_stops_killing_stays_stale_and_is_named(monkeypatch):
     assert dm.renew_siblings(e2, {"other-case": []}) == ["other-case:a"]  # not re-run is not killed
 
 
+def test_rebase_prunes_the_sibling_kills_the_moved_port_no_longer_has():
+    """#11007: `siblings[*].killed` kept mutant ids the moved port had dropped, and the re-judge then reported each as
+    a kill that "no longer dies", which failed the nightly."""
+    sib = {"case": "then", "ran": 9, "date": "2026-11-27"}
+    e = entry(siblings={"some": {**sib, "killed": ["k1", "gone1"]}, "none": {**sib, "killed": ["k2"]},
+                        "all": {**sib, "killed": ["gone1", "gone2"]}})  # fmt: skip
+    out = dm.rebase_entry(e, {"k1", "k2", "k3", "s1", S1["id"], S2["id"]})
+    assert out["siblings"] == {"some": {**sib, "killed": ["k1"]}, "none": {**sib, "killed": ["k2"]}}
+    assert e["siblings"]["some"]["killed"] == ["k1", "gone1"]  # the input is not changed
+    assert "siblings" not in dm.rebase_entry(entry(), {"k1"})
+
+
+def test_a_rebased_entry_only_loses_the_sibling_kills_that_exist_and_survive(monkeypatch):
+    monkeypatch.setattr(dm, "fingerprints", lambda case: {"case": {"sha256": "now"}})
+    e = entry(siblings={"other-case": {"case": "then", "killed": ["k1", "k2", "gone"], "ran": 3}})
+    out = dm.rebase_entry(e, {"k1", "k2"})
+    got = {"other-case": [{"id": "k1", "verdict": "killed"}, {"id": "k2", "verdict": "survived"}]}
+    assert dm.renew_siblings(out, got) == ["other-case:k2"]
+
+
+def test_the_committed_sibling_kills_are_all_kills_of_their_entry():
+    for case, e in dm.load().items():
+        for name, rec in (e.get("siblings") or {}).items():
+            assert set(rec["killed"]) <= set(e["killed"]), f"{case}: sibling {name}"
+
+
 # 2026-11-07: COSGN00C's 718 recorded survivors re-ran for ~100 min, past the job's limit; the night was cancelled.
 
 
@@ -756,3 +831,225 @@ def test_refresh_runs_only_its_shard(monkeypatch, tmp_path, capsys):
     assert dm.refresh([CASE], tmp_path, shard=(2, 2)) == 0 and calls == []
     assert "shard 2/2: 0 of the 1 stale" in capsys.readouterr().out
     assert dm.refresh([CASE], tmp_path, shard=(1, 2)) == 0 and calls
+
+
+def test_compiles_only_file_passes_program_sources_and_sourcepath(monkeypatch, tmp_path):
+    """#8599: the program's files (B too: a constant mutated in A is inlined into B), never the runtime's."""
+    import subprocess
+    import javac_server
+    import mutation as mu
+
+    port = tmp_path / "port"
+    (port / "service").mkdir(parents=True)
+    (port / "cobolrt").mkdir(parents=True)
+    (port / "service" / "A.java").write_text("class A {}\n", encoding="utf-8")
+    (port / "service" / "B.java").write_text("class B {}\n", encoding="utf-8")
+    (port / "cobolrt" / "R.java").write_text("class R {}\n", encoding="utf-8")
+    seen: list[list[str]] = []
+
+    def fake_javac(cmd, **kw):
+        seen.append(list(cmd))
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr(javac_server, "javac", fake_javac)
+    monkeypatch.setattr(mu, "_java_env", lambda: {"JAVA_HOME": str(tmp_path)})
+    ok, _ = mu.compiles(port, "/cp/classes", tmp_path / "out", only_file="service/A.java")
+    assert ok and len(seen) == 1
+    assert str(port / "service" / "A.java") in seen[0]
+    assert str(port / "service" / "B.java") in seen[0]
+    assert str(port / "cobolrt" / "R.java") not in seen[0]
+    assert "-sourcepath" in seen[0]
+
+
+def test_write_mutant_hardlinks_without_mutating_source(tmp_path):
+    import mutation as mu
+
+    port = tmp_path / "port"
+    (port / "service").mkdir(parents=True)
+    orig_a = port / "service" / "A.java"
+    orig_b = port / "service" / "B.java"
+    orig_a.write_text("class A { int x = 1; }\n", encoding="utf-8")
+    orig_b.write_text("class B {}\n", encoding="utf-8")
+    m = mu.Mutant("m1", "service/A.java", 1, "LIT", "1", "2", orig_a.read_text().index("1"), 1, "2")
+    dest = mu.write_mutant(port, m, tmp_path / "dest")
+    assert "int x = 2;" in (dest / "service" / "A.java").read_text(encoding="utf-8")
+    assert "int x = 1;" in orig_a.read_text(encoding="utf-8")
+    assert (dest / "service" / "B.java").stat().st_ino == orig_b.stat().st_ino
+
+
+def _results(killed=0, survived=0, **other):
+    return [{"id": f"{v}{i:05d}", "verdict": v} for v, n in (("killed", killed), ("survived", survived), *other.items())
+            for i in range(n)]  # fmt: skip
+
+
+def test_a_run_that_kills_every_judged_mutant_is_refused_as_a_broken_judge(monkeypatch):
+    """#7954 (2026-11-18): the one-JVM runner lost the X23 stop mark and reported every UPDCUST / ABNDPROC mutant killed.
+    30 judged and none surviving is refused; fewer judged, any survivor, or the override is not."""
+    monkeypatch.delenv(dm.ALLOW_ALL_KILLED_ENV, raising=False)
+    assert "all 30 judged mutants were killed" in dm.all_killed_reason(_results(killed=30))
+    assert dm.all_killed_reason(_results(killed=29)) is None  # too few to say
+    assert dm.all_killed_reason(_results(killed=400, survived=1)) is None
+    # stillborn / timeout / error are not judged by the proof: they neither make nor break the tripwire
+    assert dm.all_killed_reason(_results(killed=29, stillborn=50, timeout=5)) is None
+    assert dm.all_killed_reason(_results(killed=30, stillborn=50)) is not None
+    monkeypatch.setenv(dm.ALLOW_ALL_KILLED_ENV, "1")
+    assert dm.all_killed_reason(_results(killed=30)) is None
+
+
+def test_record_writes_no_ledger_for_an_all_killed_run(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv(dm.ALLOW_ALL_KILLED_ENV, raising=False)
+    (tmp_path / "mutation.json").write_text(json.dumps({"results": _results(killed=40)}), encoding="utf-8")
+    monkeypatch.setattr(dm, "write", lambda *a, **k: pytest.fail("an all-killed run was written as a ledger"))
+    assert dm.record(CASE, tmp_path, tmp_path / "port") == 1
+    assert f"{CASE}: not recorded: all 40 judged mutants were killed" in capsys.readouterr().out
+
+
+def test_no_committed_ledger_looks_like_an_all_killed_run():
+    """The tripwire's threshold is read off the committed ledgers: none judged ALL_KILLED_MIN mutants and lost none."""
+    for case, e in dm.load().items():
+        c = e["counts"]
+        judged = c["killed"] + c["survived"]
+        assert judged < dm.ALL_KILLED_MIN or c["survived"] > 0, case
+
+
+def test_refresh_skip_db2_leaves_a_db2_ledger_alone(monkeypatch, tmp_path, capsys):  # #9209
+    written, calls = refresh_env(monkeypatch, tmp_path, False, {**FP, "case": "a2"}, ("survived", "survived"))
+    monkeypatch.setattr(dm, "is_db2", lambda case: True)
+    monkeypatch.setattr(dm, "translate", lambda cases, work: pytest.fail("a Db2 case must not be translated"))
+    assert dm.refresh([CASE], tmp_path, skip_db2=True) == 0
+    assert written == {} and calls == []
+    assert "left for a run with Db2" in capsys.readouterr().out
+
+
+def test_refresh_skip_db2_runs_a_non_db2_case_as_before(monkeypatch, tmp_path):  # #9209
+    written, calls = refresh_env(monkeypatch, tmp_path, True, {**FP, "case": "a2"}, ("survived", "survived"))
+    monkeypatch.setattr(dm, "is_db2", lambda case: False)
+    assert dm.refresh([CASE], tmp_path, skip_db2=True) == 0
+    assert calls and CASE in written
+
+
+def test_is_db2_reads_the_case_section():
+    cases = {c.parent.name: c for c in dm.CASES.glob("cbsa-*/case.json")}
+    assert dm.is_db2("cbsa-acctctrl") and dm.is_db2("cbsa-custctrl") and dm.is_db2("cbsa-updacc")
+    assert "cbsa-abndproc" in cases and not dm.is_db2("cbsa-abndproc")
+
+
+def test_the_nightly_det_mutation_step_skips_db2_cases():  # #9209: that job has no Db2 container
+    text = (dm.REPO / ".github" / "workflows" / "evidence-refresh.yml").read_text(encoding="utf-8")
+    step = text[text.index("python -u tests/tools/det_mutation.py refresh") :].split("\n", 1)[0]
+    assert "--skip-db2" in step
+    assert dm.main(["refresh", "--work", "x", "--skip-db2", "nosuchcase"]) == 0  # the flag parses; nothing stale
+
+
+def test_no_workflow_runs_a_det_mutation_batch_without_skipping_db2():  # #9209 class: every runner here has no Db2
+    import re
+
+    seen = 0
+    for wf in sorted((dm.REPO / ".github" / "workflows").glob("*.yml")):
+        text = wf.read_text(encoding="utf-8").replace("\\\n", " ")
+        for line in text.splitlines():
+            if line.lstrip().startswith("#") or not re.search(r"det_mutation\.py\s+(refresh|run)\b", line):
+                continue
+            seen += 1
+            assert "--skip-db2" in line, f"{wf.name}: a det mutation batch on a runner with no Db2: {line.strip()}"
+    assert seen, "the nightly det-mutation refresh step moved: update this pin"
+
+
+# ---- receipts (#8033) -------------------------------------------------------------------------------------------------
+def receipt_env(monkeypatch, tmp_path, ported=True, drift=None, verdicts=("survived", "survived"), **over):
+    """`refresh_env` plus a committed entry as `refresh` would leave it and a receipts file in tmp_path."""
+    written, calls = refresh_env(monkeypatch, tmp_path, ported, drift or {**FP, "generator": "g2"}, verdicts)
+    live = dm.load()[CASE]
+    every = {*live["killed"], *live["stillborn"], S1["id"], S2["id"]}
+    live.update({"every": " ".join(sorted(every)), "mutants": len(every), **over})
+    committed = json.loads(json.dumps(live))
+    monkeypatch.setattr(dm, "mutant_ids", lambda case, port: set(every))
+    monkeypatch.setattr(dm, "committed", lambda path=None: {CASE: json.loads(json.dumps(committed))})
+    monkeypatch.setattr(dm, "RECEIPTS", tmp_path / "receipts.json")
+    return written, calls, committed
+
+
+@pytest.mark.parametrize("ported", [True, False])  # False: the port's bytes moved, same mutants and lines
+def test_refresh_receipts_leaves_a_fingerprint_only_move_out_of_the_ledger(monkeypatch, tmp_path, ported):
+    written, calls, committed = receipt_env(monkeypatch, tmp_path, ported)
+    assert dm.refresh([CASE], tmp_path, receipts=True) == 0
+    assert written == {} and calls == []
+    r = dm.load_receipts()[CASE]
+    assert r["claim"] == dm.claim_digest(committed) and r["inputs"]["generator"] == "g2"
+    applied = dm.apply_receipts({CASE: committed}, dm.load_receipts())[CASE]
+    assert applied["inputs"]["generator"] == "g2" and applied["inputs"]["port"] != "other"
+    assert dm.claim_digest(applied) == dm.claim_digest(committed)
+    assert committed["inputs"]["generator"] == "g"
+
+
+@pytest.mark.parametrize(
+    "drift, verdicts, over",
+    [
+        ({**FP, "case": "a2"}, ("survived", "survived"), {}),  # a case move re-runs: date, commit and `refreshed`
+        ({**FP, "corpus": "b2"}, ("survived", "killed"), {}),  # a verdict and the counts move
+        ({**FP, "generator": "g2"}, ("survived", "survived"), {"port_moved": True}),  # the flag is cleared
+        ({**FP, "generator": "g2"}, ("survived", "survived"), {"every": ""}),  # the mutant list moves
+    ],
+)
+def test_refresh_receipts_still_writes_a_moved_claim(monkeypatch, tmp_path, drift, verdicts, over):
+    written, _, committed = receipt_env(monkeypatch, tmp_path, True, drift, verdicts, **over)
+    if over.get("every") == "":  # the committed file lists none; refresh records the port's
+        committed["every"] = ""
+    dm.write_receipts({CASE: {"claim": "old", "inputs": {}}})
+    dm.refresh([CASE], tmp_path, receipts=True)
+    assert CASE in written and CASE not in dm.load_receipts()
+
+
+def test_refresh_without_receipts_writes_the_ledger(monkeypatch, tmp_path):
+    written, _, _ = receipt_env(monkeypatch, tmp_path)
+    assert dm.refresh([CASE], tmp_path) == 0
+    assert written[CASE]["inputs"]["generator"] == "g2" and not dm.RECEIPTS.exists()
+
+
+def test_a_receipt_applied_keeps_refresh_from_translating_again(monkeypatch, tmp_path, capsys):
+    _, _, committed = receipt_env(monkeypatch, tmp_path)
+    assert dm.refresh([CASE], tmp_path, receipts=True) == 0
+    applied = dm.apply_receipts({CASE: committed}, dm.load_receipts())
+    monkeypatch.setattr(dm, "load", lambda path=None: applied)
+    monkeypatch.setattr(dm, "_run_translate", lambda *a, **k: pytest.fail("translated again"))
+    capsys.readouterr()
+    assert dm.refresh([CASE], tmp_path, receipts=True) == 0
+    assert "nothing stale" in capsys.readouterr().out
+
+
+def receipt(committed, at, **inputs):
+    return {"claim": dm.claim_digest(committed), "inputs": {**committed["inputs"], **inputs}, "at": at}
+
+
+def test_a_receipt_for_another_claim_or_blocking_input_is_ignored(monkeypatch, tmp_path):
+    e = entry()
+    good = receipt(e, "t", generator="g2")
+    assert dm.apply_receipts({CASE: e}, {CASE: good})[CASE]["inputs"]["generator"] == "g2"
+    for bad in (
+        {**good, "claim": "another"},
+        receipt(e, "t", case="a2"),
+        receipt(e, "t", corpus="b2"),
+        {**good, "inputs": None},
+    ):
+        assert dm.apply_receipts({CASE: e}, {CASE: bad}) == {CASE: e}
+    path = tmp_path / "led"
+    dm.write(CASE, e, path)
+    monkeypatch.setattr(dm, "LEDGER", path)
+    monkeypatch.setattr(dm, "RECEIPTS", tmp_path / "receipts.json")
+    assert dm.load() == {CASE: e}  # no file: the committed entries
+    dm.write_receipts({CASE: good})
+    assert dm.load()[CASE]["inputs"]["generator"] == "g2" and dm.committed()[CASE] == e
+
+
+def test_merging_shard_receipts_keeps_the_newest_and_prunes(monkeypatch, tmp_path):
+    e = entry()
+    monkeypatch.setattr(dm, "committed", lambda path=None: {CASE: e, "same": e, "moved": entry(date="2027-01-01")})
+    monkeypatch.setattr(dm, "RECEIPTS", tmp_path / "receipts.json")
+    dm.write_receipts({CASE: receipt(e, "2026-12-01", generator="old"), "moved": receipt(e, "x", generator="g2")})
+    shard = tmp_path / "shard-1.json"
+    dm.write_receipts({CASE: receipt(e, "2026-12-02", generator="new"), "same": receipt(e, "t")}, shard)
+    older = tmp_path / "shard-2.json"
+    dm.write_receipts({CASE: receipt(e, "2026-11-30", generator="older")}, older)
+    assert dm.main(["receipts", str(shard), str(older), str(tmp_path / "absent.json")]) == 0
+    kept = dm.load_receipts()
+    assert list(kept) == [CASE] and kept[CASE]["inputs"]["generator"] == "new"

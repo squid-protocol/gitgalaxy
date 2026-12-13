@@ -1,7 +1,11 @@
 # Hash-pinned install sets for the shipped CI surface (#4918)
 
+[GitGalaxy](../../README.md) / **templates/requirements**
+
+This folder holds the hash-pinned lockfiles that the GitHub Action and the CI templates install GitGalaxy from.
+
 `core.txt` (gitgalaxy only), `yaml.txt` (`gitgalaxy[yaml]`), `full.txt` (`gitgalaxy[full]`: tiktoken,
-xgboost, pandas, numpy). Each is a `uv pip compile --universal --generate-hashes` lockfile, valid on every
+pyyaml). Each is a `uv pip compile --universal --generate-hashes` lockfile, valid on every
 OS and Python >= 3.11, installed with `pip install --require-hashes -r`.
 
 - `action.yml` reads them from `${GITHUB_ACTION_PATH}`; the default `version: latest` means "the pinned

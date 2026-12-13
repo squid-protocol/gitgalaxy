@@ -76,6 +76,8 @@ DEFINITION: dict[str, Any] = {
     # EXECUTION SIGNATURES: Regina/ooRexx scripts on Unix carry a shebang
     # (Regina documents the `#!` first line as a special case it skips).
     "shebangs": ["rexx", "regina", "rexx64", "oorexx"],
+    # #8625: an extensionless exec in a SYSEXEC / SYSPROC-style dataset-qualifier directory (`USER.SYSEXEC/MEMBER`).
+    "library_directory_suffixes": ["rexx", "exec", "sysexec", "rexxlib"],
     # Rationale (how_to_add_a_language.md Step 4 item 8): REXX's comment is
     # `/* ... */` and it DOES nest ("comments may be nested within other
     # comments", TSO/E REXX Reference) -- the recursive_block algorithm -- but
@@ -171,7 +173,7 @@ DEFINITION: dict[str, Any] = {
             + r"(?![ \t]*\()([^\n;]{0,200})",
             re.I | re.M,
         ),
-        # structural_boundaries: the vocabulary tally of REXX's block
+        # structural_boundaries (Structural Keywords): the vocabulary tally of REXX's block
         # structure -- RETURN, PROCEDURE, END, NOP -- plus CALL (a call is not
         # a decision, #2764's family; CALL ON / OFF is the handler form and
         # safety's / safety_bypasses' alone).
@@ -202,7 +204,7 @@ DEFINITION: dict[str, Any] = {
             re.I | re.M,
         ),
         # --- PHASE 2: SAFETY & EXECUTION RISK ---
-        # safety (#2869): SIGNAL ON / CALL ON install a condition handler --
+        # safety (Defensive Checks: SIGNAL ON / CALL ON handlers, IF RC tests) (#2869): SIGNAL ON / CALL ON install a condition handler --
         # REXX's try/catch -- and the z/OS return-code test `IF RC` / `WHEN
         # RC` is the response check every host-command exec writes (PL/I's
         # `IF SQLCODE` precedent). `¬` and `\` are REXX's negation characters.
@@ -210,7 +212,7 @@ DEFINITION: dict[str, Any] = {
             _L + r"(?:SIGNAL|CALL)[ \t]+ON[ \t]+" + _CONDS + _R + r"|" + _L + r"(?:IF|WHEN)[ \t]*\(?[ \t]*RC" + _R,
             re.I,
         ),
-        # safety_bypasses: SIGNAL OFF / CALL OFF remove an installed handler
+        # safety_bypasses (Unsafe Constructs: SIGNAL OFF / CALL OFF, jumps): SIGNAL OFF / CALL OFF remove an installed handler
         # (the disabling form), and the bare `SIGNAL label` / `SIGNAL VALUE
         # expr` is an unstructured jump -- the GO TO ruling (PL/I's key). The
         # jump alternative excludes ON / OFF so a handler install never counts

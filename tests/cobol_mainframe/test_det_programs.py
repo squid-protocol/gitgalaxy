@@ -1984,10 +1984,13 @@ def _java_run(
     trunc_std: bool = False,
     trunc_opt: bool = False,
     arith_extend: bool = False,
+    numproc_pfd: bool = False,
+    style: str = "dispatch",
 ) -> str:
     """The det port's output; `trunc_std` runs it under TRUNC(STD) (Cobol.setTruncBinary, #4684), `trunc_opt` under
     TRUNC(OPT) (STD with Cobol.setTruncOpt's stop, #4706), else TRUNC(BIN) as `cobc -std=ibm` alone; `arith_extend`
-    under ARITH(EXTEND) (Cobol.swapArithExtend's stop on a 30-digit intermediate, #4706)."""
+    under ARITH(EXTEND) (Cobol.swapArithExtend's stop on a 30-digit intermediate, #4706); `numproc_pfd` under
+    NUMPROC(PFD) (Cobol.swapNumprocPfd: a non-preferred sign is refused by name, #8412)."""
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
     (work / f"{name}.cbl").write_text(src)
@@ -1996,7 +1999,7 @@ def _java_run(
     project.mkdir()
     cls = (unit or name).title()
     r = P.translate(work / f"{name}.cbl", [], f"public class {cls}Service {{\n}}\n", PKG, None, project,
-                    typed=typed, groups=groups, unit=unit, zos_comp5=False)  # fmt: skip
+                    typed=typed, groups=groups, unit=unit, zos_comp5=False, style=style)  # fmt: skip
     assert not r.stats["holes"], r.stats["holes"]
     rt_classes = _runtime_classes(False, "ISO-8859-1")
     srcdir = work / "java"
@@ -2007,6 +2010,7 @@ def _java_run(
     trunc = f"{PKG}.cobolrt.Cobol.setTruncBinary(true); " if trunc_std or trunc_opt else ""
     trunc += f"{PKG}.cobolrt.Cobol.setTruncOpt(true); " if trunc_opt else ""
     trunc += f"{PKG}.cobolrt.Cobol.swapArithExtend(true); " if arith_extend else ""
+    trunc += f"{PKG}.cobolrt.Cobol.swapNumprocPfd(true); " if numproc_pfd else ""
     main_java = srcdir / "Main.java"
     main_java.write_text(f"public class Main {{ public static void main(String[] a) {{ {trunc}"
                          f"new {PKG}.service.{r.service}().runProgram(); }} }}\n")  # fmt: skip
@@ -2346,8 +2350,8 @@ def test_typed_lifts_only_what_every_use_allows(tmp_path):
     for decl in ("private String flag;", "private String src;", "private long cnt;", "private long wrap;",
                  "private BigDecimal amt;", "private BigDecimal pamt;", "private String gcopy;"):  # fmt: skip
         assert decl in r.java, decl
-    for name in ("name", "g2", "g1", "outn"):
-        assert _byte_storage(r.java, name), name
+    for name in ("name", "g2", "g1", "outn"):  # bytes; or, named nowhere in the class, its Field dropped (#10822)
+        assert _byte_storage(r.java, name) or not re.search(rf"\b{name}\b", r.java), name
 
 
 def test_a_noninteger_literal_moved_to_an_alphanumeric_item_is_refused(tmp_path):
@@ -2472,7 +2476,7 @@ def test_sort_translates_every_phrase(tmp_path):
     assert [(k.name, a) for k, a in main[0].data["keys"]] == [("SR-AMT", False)]
 
 
-@pytest.mark.skipif(not shutil.which("javac") and _java() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+@pytest.mark.skipif(_java() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
 def test_sort_without_duplicates_refuses_equal_keys(tmp_path):
     """IBM: without DUPLICATES the order of records with equal keys is undefined. Records whose keys tie and whose
     bytes differ stop the run by name; GnuCOBOL's order is not taken as IBM's."""
@@ -2920,8 +2924,8 @@ def test_structured_digit_first_names_write_legal_java_identifiers(tmp_path, typ
             "01 CLASS PIC X(03) VALUE 'abc'.",
             "01 123-N PIC 9(3) VALUE 0.",
         ],
-        ["MOVE 'yyyyyyyy' TO 50702-KEY.", "MOVE 5 TO 123-N."],
-    )
+        ["MOVE 'yyyyyyyy' TO 50702-KEY.", "MOVE 5 TO 123-N.", "DISPLAY 50702-MESSAGE."],
+    )  # (#10822: the structured style drops a Field nothing names, so the program names each item it checks)
     (tmp_path / "DIGFIRST.cbl").write_text(src)
     (tmp_path / "project").mkdir()
     r = P.translate(tmp_path / "DIGFIRST.cbl", [], "public class DigfirstService {\n}\n", PKG, None,

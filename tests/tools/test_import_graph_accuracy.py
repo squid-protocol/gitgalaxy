@@ -88,6 +88,58 @@ def test_c_quoted_include_prefers_the_including_directory(tmp_path):
 
 
 @needs_ts
+def test_tsconfig_paths_alias_resolves_to_the_file_it_names(tmp_path):
+    """#8962: zod's docs app imports `@/components/tabs` through tsconfig `"@/*": ["./*"]`; that is a real edge, not a package."""
+    g = _group(
+        tmp_path,
+        {
+            "app/tsconfig.json": '{"compilerOptions": {"paths": {"@/*": ["./*"], "@/.source": ["./.source/index.ts"]}}}',
+            "app/components/tabs.tsx": "",
+            "app/loaders/index.ts": "",
+            "app/page/page.tsx": "",
+            "other/page.ts": "",
+        },
+    )
+    src = b'import T from "@/components/tabs";\nimport L from "@/loaders";\nimport G from "@/.source";\nimport r from "react";\n'
+    sets = iga.js_imports("typescript")(src, "app/page/page.tsx", g)
+    assert sets == [
+        {"app/components/tabs.tsx"},
+        {"app/loaders/index.ts"},
+    ]  # a generated target and a package are not scored
+    assert (
+        iga.js_imports("typescript")(b'import T from "@/components/tabs";', "other/page.ts", g) == []
+    )  # no config governs it
+
+
+@needs_ts
+def test_tsconfig_paths_comments_baseurl_extends_and_the_longest_prefix(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "tsconfig.base.json": '{\n  // shared\n  "compilerOptions": {"paths": {"@lib/*": ["./wrong/*"],},},\n}',
+            "tsconfig.json": '{"extends": "./tsconfig.base.json", /* own */ "compilerOptions": {"baseUrl": "src", "paths": {"@/*": ["*"], "@/ui/*": ["ui-kit/*"]}}}',
+            "src/util.ts": "",
+            "src/ui-kit/button.ts": "",
+            "src/ui/button.ts": "",
+            "src/main.ts": "",
+        },
+    )
+    sets = iga.js_imports("typescript")(
+        b'import u from "@/util";\nimport b from "@/ui/button";\nimport x from "@lib/y";\n', "src/main.ts", g
+    )
+    # baseUrl is src; a child's `paths` replace the parent's (so @lib/* is gone); the longest matching prefix wins (@/ui/* over @/*)
+    assert sets == [{"src/util.ts"}, {"src/ui-kit/button.ts"}]
+
+
+@needs_ts
+def test_a_config_without_paths_leaves_bare_specifiers_unscored(tmp_path):
+    g = _group(tmp_path, {"tsconfig.json": '{"compilerOptions": {"strict": true}}', "a.ts": "", "components/x.ts": ""})
+    assert (
+        iga.js_imports("typescript")(b'import x from "components/x";', "a.ts", g) == []
+    )  # no baseUrl, no paths: a package name
+
+
+@needs_ts
 def test_typescript_esm_js_spelling_resolves_to_the_ts_source(tmp_path):
     g = _group(tmp_path, {"src/a.ts": "", "src/lib/index.ts": ""})
     src = b'import { a } from "./a.js";\nexport * from "./lib";\nimport z from "zod";\n'
@@ -236,6 +288,17 @@ def test_haskell_shell_and_solidity_rules(tmp_path):
     ]
     sh = b'source "${BASH_IT?}/themes/powerline/powerline.base.bash"\n. ./lib/helpers.bash\nsource "$HOME/.rvm/scripts/rvm"\n'
     assert iga.shell_imports(sh, "x.bash", g) == [{"themes/powerline/powerline.base.bash"}, {"lib/helpers.bash"}, set()]
+    # #3641: text inside a substitution is not path text, and the script's directory is exact
+    own = (
+        b'source "$(dirname "${0}")/helpers.bash"\n. "${BASH_SOURCE%/*}/../themes/powerline/powerline.base.bash"\n'
+        b'source "$(dirname $0)/absent.bash"\nsource "$(git rev-parse --show-toplevel)/lib/helpers.bash"\n'
+    )
+    assert iga.shell_imports(own, "lib/x.bash", g) == [
+        {"lib/helpers.bash"},
+        {"themes/powerline/powerline.base.bash"},
+        set(),
+        {"lib/helpers.bash"},
+    ]
     sol = b'import "../utils/Context.sol";\nimport {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";\nimport "forge-std/Test.sol";\n'
     assert iga.solidity_imports(sol, "contracts/access/Foo.sol", g) == [
         {"contracts/utils/Context.sol"},
@@ -256,6 +319,8 @@ def test_csharp_resolves_by_namespace_and_type_never_by_path(tmp_path):
             "src/Wrapped.cs": "#if NET\n#region r\nnamespace Acme.Wrapped\n{\n    public interface IThing { }\n}\n#endregion\n#endif\n",
             "src/Partial1.cs": "namespace Acme.Util { public partial class Split { } }\n",
             "src/Partial2.cs": "namespace Acme.Util { public partial class Split { } }\n",
+            "src/SharedPartial.cs": "#if RUNNER\nnamespace Acme.Runner;\n#else\nnamespace Acme.Core;\n#endif\npublic partial class Msg { }\n",
+            "src/SplitHeader.cs": "namespace Acme.Tests\n{\n    public class XAssert { }\n    public class Base\n    {\n#if A\n        protected Base()\n#else\n        protected void Setup()\n#endif\n        { }\n    }\n}\n",
         },
     )
     src = (
@@ -266,6 +331,8 @@ def test_csharp_resolves_by_namespace_and_type_never_by_path(tmp_path):
         b"using Pair = Acme.Scoped.Pair;\n"
         b"using Ns = Acme.Wrapped;\n"  # an alias of a namespace is a namespace
         b"global using static Acme.Util.Split;\n"
+        b"using M = Acme.Runner.Msg;\n"
+        b"using Assert = Acme.Tests.XAssert;\n"
         b"using static Missing.Thing;\n"
         b"namespace Acme.Util { using Scoped; using static Helper; class C { void M() { using (var x = new D()) { } } } }\n"
     )
@@ -277,6 +344,8 @@ def test_csharp_resolves_by_namespace_and_type_never_by_path(tmp_path):
         {"src/Scoped.cs"},
         set(),
         {"src/Partial1.cs", "src/Partial2.cs"},  # a partial type is several files
+        {"src/SharedPartial.cs"},
+        {"src/SplitHeader.cs"},
         set(),
         set(),  # relative `using Scoped;` under Acme.Util is no namespace of the repo
         {"src/Misc/Odd.cs"},  # `using static Helper;` under the enclosing Acme.Util
@@ -444,6 +513,29 @@ def test_powershell_import_module_dot_source_and_using_module(tmp_path):
 
 
 @needs_ts
+def test_tcl_requires_the_grammar_loses_are_still_read(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "a.tcl": "package provide a 1\n",
+            "b.tcl": "package provide b 1\n",
+            "c.tcl": "$ip eval {package provide c::plugin 1}\n",
+            "d.tcl": "# package provide d 1\nputs {package provide d 1}\n",
+        },
+    )
+    comments = b"package require a;   # one\npackage require b;   # two\npackage require c::plugin ; # three\n"
+    assert sorted(map(sorted, iga.tcl_imports(comments, "m.tcl", g))) == [["a.tcl"], ["b.tcl"], ["c.tcl"]]
+    nested = (
+        b"switch $x {\n  one {\n    if {![catch {package require a}]\n        || $y} {}\n  }\n}\n"
+        b"if { 0 } {\n    package require b\n}\n"
+    )
+    assert sorted(map(sorted, iga.tcl_imports(nested, "m.tcl", g))) == [["a.tcl"], ["b.tcl"]]
+    not_code = b'# package require a\nset x 1 ;# package require a\nputs "package require a"\n'
+    assert iga.tcl_imports(not_code, "m.tcl", g) == []
+    assert iga.tcl_imports(b"package require d\n", "m.tcl", g) == [set()]
+
+
+@needs_ts
 def test_tcl_source_literal_tail_and_package_provide(tmp_path):
     g = _group(
         tmp_path,
@@ -475,6 +567,51 @@ def test_tcl_source_literal_tail_and_package_provide(tmp_path):
         {"tm/baz-1.2.tm"},
         set(),
         set(),
+    ]
+
+
+def test_groovy_script_loads_resolve_by_path_from_the_loaders_directory(tmp_path):
+    g = _group(
+        tmp_path,
+        {"p/run.groovy": "", "p/u/a.groovy": "", "p/b.groovy": "", "c.groovy": "", "p/d.groovy": ""},
+    )
+    src = (
+        b'def a = loadScript(new File("${scriptDir}/u/a.groovy"))\n'
+        b"File f = new File(scriptDir, 'b.groovy')\n"
+        b'runScript new File("$scriptDir/../c.groovy")\n'
+        b'evaluate(new File("d.groovy"))\n'
+        b'// loadScript(new File("b.groovy"))\n'
+        b'/* loadScript(new File("b.groovy")) */\n'
+        b'loadScript(new File("${props.dir}/b.groovy"))\n'
+        b'loadScript(new File(otherDir, "b.groovy"))\n'
+        b'def x = new File("b.groovy")\n'
+    )
+    assert iga.groovy_imports(src, "p/run.groovy", g) == [
+        {"p/u/a.groovy"},
+        {"p/b.groovy"},
+        {"c.groovy"},
+        {"p/d.groovy"},
+    ]
+
+
+def test_groovy_variable_gradle_and_jenkins_loads_resolve_by_path(tmp_path):
+    g = _group(tmp_path, {"p/build.gradle": "", "p/a.groovy": "", "p/g/b.gradle": "", "c.gradle": "", "p/d.groovy": ""})
+    src = (
+        b'def f = new File("a.groovy")\n'
+        b'def unused = new File("d.groovy")\n'
+        b"loadScript(f)\n"
+        b"apply from: 'g/b.gradle'\n"
+        b'apply(from: file("$projectDir/../c.gradle"))\n'
+        b'apply from: "$rootDir/c.gradle"\n'
+        b"// apply from: 'g/b.gradle'\n"
+        b"def steps = load 'd.groovy'\n"
+        b"props.load('a.groovy')\n"
+    )
+    assert iga.groovy_imports(src, "p/build.gradle", g) == [
+        {"p/a.groovy"},
+        {"p/g/b.gradle"},
+        {"c.gradle"},
+        {"p/d.groovy"},
     ]
 
 
@@ -1029,3 +1166,446 @@ def test_r_source_by_path_and_library_by_local_package(tmp_path):
     # the importing file is never its own target
     assert iga.r_imports(b"library(mypkg)\n", "R/a.R", g) == [{"R/b.R"}]
     assert iga.r_imports(b'source("helper.R")\n', "tests/helper.R", g) == [set()]
+
+
+def test_r_call_inside_a_string_is_not_a_call(tmp_path):
+    g = _group(tmp_path, {"DESCRIPTION": "Package: mypkg\n", "R/a.R": "", "x.R": ""})
+    src = (
+        b"lines <- c(\"library(mypkg)\", 'require(mypkg)')\n"
+        b"y <- 'source(\"x.R\")'\n"
+        b'z <- "say \\"library(mypkg)\\""\n'
+        b'cat("it\'s"); library(mypkg)  # "library(mypkg)"\n'
+        b'source("x.R")\n'
+    )
+    assert iga.r_imports(src, "main.R", g) == [{"R/a.R"}, {"x.R"}]
+
+
+def test_r_duplicate_package_name_means_the_importers_own_package(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "fx/one/DESCRIPTION": "Package: ok\n",
+            "fx/one/R/f.R": "",
+            "fx/two/DESCRIPTION": "Package: ok\n",
+            "fx/two/t.R": "",
+        },
+    )
+    assert iga.r_imports(b"library(ok)\n", "fx/one/t.R", g) == [{"fx/one/R/f.R"}]
+    assert iga.r_imports(b"library(ok)\n", "fx/two/t.R", g) == [set()]  # its own package has no R/
+    # no declaring package holds the importer: nothing picks one, even though only one has R/ files
+    assert iga.r_imports(b"library(ok)\n", "elsewhere/t.R", g) == [set()]
+
+
+@pytest.mark.parametrize(
+    "call",
+    ["library(ok)", 'library("ok")', "require(ok)", 'requireNamespace("ok")', "loadNamespace('ok')"],
+)
+def test_r_duplicate_package_name_in_every_package_spelling(tmp_path, call):
+    g = _group(
+        tmp_path,
+        {
+            "DESCRIPTION": "Package: top\n",
+            "R/top.R": "",
+            "fx/one/DESCRIPTION": "Package: ok\n",
+            "fx/one/R/a.R": "",
+            "fx/two/DESCRIPTION": "Package: ok\n",
+            "fx/two/R/b.R": "",
+            "fx/two/in/DESCRIPTION": "Package: ok\n",
+            "fx/two/in/R/c.R": "",
+            "solo/DESCRIPTION": "Package: solo\n",
+            "solo/R/s.R": "",
+        },
+    )
+    src = (call + "\n").encode()
+    assert iga.r_imports(src, "fx/two/t.R", g) == [{"fx/two/R/b.R"}]
+    assert iga.r_imports(src, "fx/two/in/t.R", g) == [{"fx/two/in/R/c.R"}]  # nearest holding package
+    assert iga.r_imports(src, "fx/other/t.R", g) == [set()]
+    # a name only one package declares, and the repo-root package, are named from anywhere
+    assert iga.r_imports(src.replace(b"ok", b"solo"), "fx/other/t.R", g) == [{"solo/R/s.R"}]
+    assert iga.r_imports(src.replace(b"ok", b"top"), "fx/other/t.R", g) == [{"R/top.R"}]
+
+
+def test_crystal_requires_resolve_relative_glob_and_own_shard(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "shard.yml": "name: gem\nversion: 1.0\n",
+            "src/gem.cr": "",
+            "src/gem/a.cr": "",
+            "src/gem/b.cr": "",
+            "src/gem/sub/c.cr": "",
+            "src/gem/dir/dir.cr": "",
+            "spec/helper.cr": "",
+            "lib/other/shard.yml": "name: other\n",
+        },
+    )
+    src = (
+        b'# require "../src/gem"\nrequire "./a"\nrequire "./dir"\nrequire "./*"\nrequire "./**"\n'
+        b'require "json"\nrequire "other"\nrequire "./gone"\ndoc = <<-X\n  require "./a"\n  X\n'
+        b'q = \'"\'\nrequire "./b.cr"\n'
+    )
+    flat = {"src/gem/a.cr", "src/gem/b.cr"}
+    assert iga.crystal_imports(src, "src/gem/main.cr", g) == [
+        {"src/gem/a.cr"},
+        {"src/gem/dir/dir.cr"},
+        flat,
+        flat | {"src/gem/sub/c.cr", "src/gem/dir/dir.cr"},
+        set(),
+        set(),
+        set(),
+        {"src/gem/b.cr"},
+    ]
+    shard = b'require "gem"\nrequire "gem/a"\nrequire "../src/gem"\n'
+    assert iga.crystal_imports(shard, "spec/helper.cr", g) == [{"src/gem.cr"}, {"src/gem/a.cr"}, {"src/gem.cr"}]
+    # the importing file is never its own target
+    assert iga.crystal_imports(b'require "./a"\n', "src/gem/a.cr", g) == [set()]
+
+
+def test_crystal_mixins_resolve_by_lexical_lookup_to_every_reopening_file(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "src/util.cr": "module Util\nend\n",
+            "src/ast/util.cr": "module App::AST::Util\n  extend self\nend\n",
+            "src/ast/util/more.cr": "module App::AST\n  module Util\n  end\nend\n",
+            "src/config.cr": "class App::Config\n  private module Rule(T)\n  end\nend\n",
+            "spec/only.cr": "module OnlySpec\nend\n",
+        },
+    )
+    src = (
+        b"module App::AST::Style\n  class Check < Base\n    include Util\n    include(::Util)\n"
+        b"    include Config::Rule(String)\n    include Comparable(T)\n    include OnlySpec\n    extend self\n"
+        b"    include Util.build\n    # include Util\n    doc = <<-X\n      include Util\n      X\n  end\nend\n"
+        b"include AST::Util\n"
+    )
+    both = {"src/ast/util.cr", "src/ast/util/more.cr"}
+    # the last statement is outside `module App`, where `AST::Util` names nothing
+    assert iga.crystal_imports(src, "src/style.cr", g) == [
+        both,
+        {"src/util.cr"},
+        {"src/config.cr"},
+        set(),
+        set(),
+        set(),
+    ]
+    assert iga.crystal_imports(b"include OnlySpec\n", "spec/a_spec.cr", g) == [{"spec/only.cr"}]
+
+
+def test_css_imports_resolve_sass_partials_less_and_skip_urls(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "s/_part.scss": "",
+            "s/mix/_index.scss": "",
+            "s/plain.css": "",
+            "s/theme.less": "",
+            "s/base.css": "",
+        },
+    )
+    scss = (
+        b'// @import "plain.css";\n/* @import "part"; */\n@import "part", "mix";\n@use "part" as p;\n'
+        b'@forward "part" show a;\n@use "sass:math";\n@import url(plain.css);\n'
+        b'@import url("https://x.test/a.css");\n@import "~pkg/a";\n@import "//x.test/b";\n@import "gone";\n'
+        b'a { background: url(base.css) }\n@use "part" with ($a: "base.css");\n'
+    )
+    part = {"s/_part.scss"}
+    assert iga.css_imports(scss, "s/main.scss", g) == [
+        part,
+        {"s/mix/_index.scss"},
+        part,
+        part,
+        set(),
+        {"s/plain.css"},
+        set(),
+        set(),
+        set(),
+        set(),
+        part,
+    ]
+    assert iga.css_imports(b'@import (reference) "theme";\n', "s/main.less", g) == [{"s/theme.less"}]
+    # plain CSS has no partials, no implied suffix and no line comments
+    assert iga.css_imports(b'@import "part";\n@import url(base.css) screen;\n', "s/x.css", g) == [
+        set(),
+        {"s/base.css"},
+    ]
+    assert iga.css_imports(b'@import "base.css";\n', "s/base.css", g) == [set()]
+
+
+def test_makefile_includes_every_operand_and_variable_led_tails(tmp_path):
+    g = _group(
+        tmp_path,
+        {"a.mk": "", "sub/b.mk": "", "sub/c.mk": "", "build/rules.mk": "", "sub/Makefile": ""},
+    )
+    src = (
+        b"# include ../a.mk\ninclude ../a.mk b.mk # c.mk\n-include c.mk\nsinclude build/rules.mk\n"
+        b"include *.mk\ninclude $(TOP)/build/rules.mk\ninclude ${A}/${B}/rules.mk\ninclude $(CONFIG)\n"
+        b"include $(call dir,x)/build/rules.mk\n\tinclude ../a.mk\ninclude \\\n  b.mk\n"
+        b"include /etc/x.mk gone.mk\nincludes = a.mk\n"
+    )
+    rules = {"build/rules.mk"}
+    assert iga.makefile_imports(src, "sub/Makefile", g) == [
+        {"a.mk"},
+        {"sub/b.mk"},
+        {"sub/c.mk"},
+        rules,
+        {"sub/b.mk", "sub/c.mk"},
+        rules,
+        set(),  # ${A}/${B}/rules.mk: a variable inside the tail
+        set(),
+        rules,
+        {"sub/b.mk"},
+        set(),
+        set(),
+    ]
+    assert iga.makefile_imports(b"include b.mk\n", "sub/b.mk", g) == [set()]
+
+
+@needs_ts
+def test_html_scripts_and_resource_links(tmp_path):
+    g = _group(tmp_path, {"site/app.js": "", "site/s.css": "", "assets/r.js": "", "site/next.html": ""})
+    src = (
+        b'<!-- <script src="app.js"></script> -->\n<script src="app.js?v=1"></script>\n'
+        b"<link rel='stylesheet' href='s.css#x'>\n<link rel=\"next\" href=\"next.html\">\n"
+        b'<script src="/assets/r.js"></script>\n<script src="https://x.test/a.js"></script>\n'
+        b'<script src="//x.test/a.js"></script>\n<script src="{{ url }}/app.js"></script>\n'
+        b'<script>var s = \'<script src="app.js">\';</script>\n<a href="s.css">x</a>\n'
+        b'<SCRIPT SRC=app.js></SCRIPT>\n<script src="gone.js"></script>\n'
+    )
+    assert iga.html_imports(src, "site/index.html", g) == [
+        {"site/app.js"},
+        {"site/s.css"},
+        {"assets/r.js"},
+        set(),
+        set(),
+        set(),
+        {"site/app.js"},
+        set(),
+    ]
+
+
+def test_ada_with_clauses_name_library_units(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "a.ads": "-- package Fake is\npackage A is\n   package Inner is end Inner;\nend A;\n",
+            "a.adb": "package body A is\nend A;\n",
+            "a-b.ads": "private package A.B is\nend A.B;\n",
+            "gen.ads": "generic\n   with procedure P;\npackage Gen is\nend Gen;\n",
+            "run.adb": "procedure Run is\nbegin\n   null;\nend Run;\n",
+            "v1/board.ads": "package Board is\nend Board;\n",
+            "v2/board.ads": "package Board is\nend Board;\n",
+        },
+    )
+    src = (
+        b"--  with Gen;\nwith A;  use A;\nlimited with a.b;\nprivate with Gen, Run;\nwith Board;\n"
+        b"with Ada.Text_IO;\nwith Inner;\n"
+        b'package Main is\n   S : String := "; with A;";\n   type T is new A.U with null record;\n'
+        b"   type V is tagged private;\n   procedure Q\n     with Inline;\n"
+        b"   generic\n      with package G is new Gen (<>);\n   package H is end H;\nend Main;\n"
+    )
+    assert iga.ada_imports(src, "main.ads", g) == [
+        {"a.ads"},
+        {"a-b.ads"},
+        {"gen.ads"},
+        {"run.adb"},
+        {"v1/board.ads", "v2/board.ads"},
+        set(),
+        set(),
+    ]
+    # a body's `with` of its own unit is not an edge to itself
+    assert iga.ada_imports(b"with A;\n", "a.ads", g) == [set()]
+
+
+def test_fsharp_open_names_a_module_and_load_a_script(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "src/Core.fs": "namespace Lib\n\n[<AutoOpen>]\nmodule Core =\n    type Widget = { Id: int }\n    module Inner =\n        let x = 1\n",
+            "src/Top.fs": "module internal Lib.Tools.Top\nmodule Alias = System.IO\nlet y = 2\n",
+            "src/Json.fs": "namespace Lib.Json\n(* module Ghost\n (* nested *) *)\ntype Reader() = class end\n",
+            "src/Quoted.fs": 'namespace Lib\nlet s = """\nmodule Phantom =\n"""\n',
+            "scripts/dep.fsx": "let z = 3\n",
+        },
+    )
+    src = (
+        b"namespace Lib.App\n"
+        b"open System\n"  # external
+        b"open Lib.Core\n"
+        b"open Core.Inner\n"  # relative to the enclosing namespace
+        b"open Tools.Top\n"
+        b"open Lib.Json\n"  # a namespace has no file (C7)
+        b"open type Lib.Core.Widget\n"
+        b"// open Lib.Core\n(* open Lib.Core\n (* x *)\n open Lib.Core *)\n"
+        b"open Ghost\nopen Phantom\nopen Alias\n"
+        b'let q = \'"\'\nlet s = @"c:\\"\nlet t = """\nopen Lib.Core\n#load "dep.fsx"\n"""\n'
+    )
+    core = {"src/Core.fs"}
+    assert iga.fsharp_imports(src, "src/App.fs", g) == [
+        set(),
+        core,
+        core,
+        {"src/Top.fs"},
+        set(),
+        core,
+        set(),
+        set(),
+        set(),
+    ]
+    script = b'#load "dep.fsx" "../src/Top.fs"\n#load @"missing.fsx"\n// #load "dep.fsx"\n'
+    assert iga.fsharp_imports(script, "scripts/run.fsx", g) == [{"scripts/dep.fsx"}, {"src/Top.fs"}, set()]
+
+
+def test_scheme_import_forms_name_libraries_and_included_files(tmp_path):
+    g = _group(
+        tmp_path,
+        {
+            "lib/a.sld": '(define-library (my a)\n (include-library-declarations "decl.scm")\n (include "a-impl.scm"))\n',
+            "lib/a-impl.scm": "(define x 1)\n",
+            "lib/decl.scm": "(export x)\n",
+            "lib/b.sls": "#!r6rs\n(library (my b (1)) (export y) (import (rnrs)) (define y 2))\n",
+            "lib/c.scm": "(define-module (my c)\n  #:use-module ((my a) #:select (x))\n  #:export (z))\n",
+            "lib/ghost.scm": "; (define-library (my ghost))\n#| #| |# (define-library (my ghost)) |#\n'(define-library (my ghost))\n",
+        },
+    )
+    src = (
+        b"(import (scheme base) (only (my a) x) (prefix (except (my b (1)) y) b:)\n"
+        b"        (for (library (my c)) run) (my ghost))\n"
+        b"(use-modules (my c) ((my a) #:prefix p:))\n"
+        b'; (import (my a))\n#| (import (my a)) |#\n#;(import (my a))\n\'(import (my a))\n"(import (my a))" #\\( #\\"\n'
+        b"(cond-expand (chicken (import (my b))) (else (begin (import (my a)))))\n"
+    )
+    a, b, c = {"lib/a.sld"}, {"lib/b.sls"}, {"lib/c.scm"}
+    assert iga.scheme_imports(src, "app/main.scm", g) == [set(), a, b, c, set(), c, a, b, a]
+    # a cond-expand `(library (my a))` requirement does not make its file declare (my a)
+    needs = "(define-library (my d) (cond-expand ((library (my a)) (import (my a))) (else)))\n"
+    (tmp_path / "lib/d.sld").write_text(needs)
+    g = iga.Group(g.files | {"lib/d.sld"}, tmp_path)
+    assert iga.scheme_imports(b"(import (my a))", "app/main.scm", g) == [a]
+    own = iga.scheme_imports((tmp_path / "lib/a.sld").read_bytes(), "lib/a.sld", g)
+    assert own == [{"lib/decl.scm"}, {"lib/a-impl.scm"}]
+    racket = b'(require racket/list "a-impl.scm" (only-in "c.scm" z) (prefix-in p: (file "decl.scm")) (quote m))\n'
+    assert iga.scheme_imports(racket + b'(load "missing.scm")\n', "lib/main.rkt", g) == [
+        {"lib/a-impl.scm"},
+        c,
+        {"lib/decl.scm"},
+        set(),
+    ]
+    # an unclosed form and a very deep one are read without recursion
+    assert iga.scheme_imports(b"(" * 5000 + b"import (my a)", "app/deep.scm", g) == [a]
+
+
+def test_embedded_python_follows_the_python_rule():
+    assert iga.EXTRACTORS["embedded_python"] is iga.python_imports
+
+
+def test_sqlite_reads_dot_commands_and_attached_files(tmp_path):
+    g = _group(tmp_path, {"db/sql/a.sql": "", "db/b c.sql": "", "db/data.csv": "", "db/aux.db": ""})
+    src = (
+        b".read a.sql\n"
+        b".read './a.sql'\n"
+        b'.read "../b c.sql"\n'
+        b".import --csv ../data.csv t\n"
+        b".read generated.sql\n"
+        b".read |make-sql\n"
+        b"  .read a.sql\n"  # a dot command starts its line
+        b"ATTACH DATABASE '../aux.db' AS aux;\n"
+        b"SELECT load_extension('crypto');\n"  # external
+        b"-- ATTACH 'a.sql' AS x;\n/*\n.read a.sql\n*/\n"
+        b"INSERT INTO t VALUES ('\n.read a.sql\n', 'ATTACH ''a.sql''');\n"
+    )
+    one = {"db/sql/a.sql"}
+    expected = [one, one, {"db/b c.sql"}, {"db/data.csv"}, set(), {"db/aux.db"}, set()]
+    assert iga.sqlite_imports(src, "db/sql/main.sql", g) == expected
+    # a path written from a directory above the script (the shell's working directory)
+    assert iga.sqlite_imports(b".read sql/a.sql\n", "db/sql/main.sql", g) == [one]
+
+
+@pytest.mark.parametrize(
+    ("token", "shape"),
+    [
+        ("./a", "relative-path"),
+        ("../x/y.js", "relative-path"),
+        ("..", "relative-path"),
+        ("lodash/fp", "path-with-dirs"),
+        ("'util/x.h'", "path-with-dirs"),
+        ("A::B", "scoped-name"),
+        ("A\\B", "scoped-name"),
+        ("package:x/y.dart", "scoped-name"),
+        ("a.b.Foo", "dotted-module"),
+        (".foo", "dotted-module"),
+        ("os", "bare-name"),
+        ("", "no-token"),
+        (None, "no-token"),
+    ],
+)
+def test_import_shape_names_the_spelling(token, shape):
+    assert iga.import_shape(token) == shape
+
+
+def test_import_family_uses_the_token_that_spells_the_file():
+    f = iga.import_family("fn:token-unresolved", {"src/foo.js"}, ["os", "../foo.js"])
+    assert f == "fn:token-unresolved/relative-path"
+    assert iga.import_family("fp:target-not-imported", {"a/b.py"}, ["os"]) == "fp:target-not-imported/no-token"
+    assert iga.import_family("fn:capture-none-in-file", {"a/b.py"}, []) == "fn:capture-none-in-file/no-token"
+
+
+def test_score_group_families_cover_every_fp_and_fn(tmp_path):
+    files = {
+        "pkg/__init__.py": "",
+        "pkg/a.py": "import pkg.beta\nimport pkg.gamma\n",
+        "pkg/beta.py": "",
+        "pkg/gamma.py": "",
+    }
+    for rel, text in files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text)
+    langs = {rel: "python" for rel in files}
+    edges = {("pkg/a.py", "pkg/beta.py"), ("pkg/a.py", "pkg/__init__.py")}
+    r = iga.score_group(tmp_path, langs, edges, ("python",), raw={"pkg/a.py": ["pkg.beta", "pkg.gamma"]})["python"]
+    assert len(r["shapes"]) == len(r["causes"]) == len(r["fp"]) + len(r["fn"])
+    assert "fn:token-unresolved/dotted-module" in r["shapes"]
+
+
+def test_lua_require_does_not_fall_back_to_init_past_an_unscanned_module(tmp_path):
+    """`require "lr.cmd"` loads cmd.lua; a scan that left cmd.lua out must not turn it into cmd/init.lua."""
+    (tmp_path / "lr/cmd").mkdir(parents=True)
+    (tmp_path / "lr/cmd.lua").write_text("return {}\n")
+    (tmp_path / "lr/cmd/init.lua").write_text("return {}\n")
+    scanned = iga.Group({"main.lua", "lr/cmd/init.lua"}, tmp_path)
+    assert iga.lua_imports(b'require("lr.cmd")', "main.lua", scanned) == [set()]
+    assert iga.lua_imports(b'require("lr.cmd.init")', "main.lua", scanned) == [{"lr/cmd/init.lua"}]
+
+
+@pytest.mark.parametrize(
+    "importer,truth,picks",
+    [
+        # one candidate sits beside the importer
+        ("drivers/nrf51/adc.adb", {"drivers/nrf51/tasks.ads", "drivers/nrf52/tasks.ads"}, True),
+        # parallel trees differing in one directory, whose name is on the importer's path
+        ("devices/nrf52/dev.ads", {"svd/nrf51/rtc.ads", "svd/nrf52/rtc.ads"}, True),
+        # a shared tree: no candidate's variant is on the path
+        ("boards/common/sd.adb", {"svd/f40x/rcc.ads", "svd/f429x/rcc.ads"}, False),
+        # the importer's path names both variants
+        ("nrf51/nrf52/x.adb", {"svd/nrf51/rtc.ads", "svd/nrf52/rtc.ads"}, False),
+        # trees differing in two directories, or in depth, are not C8's shape
+        ("a/x/main.adb", {"a/p/q/u.ads", "b/r/q/u.ads"}, False),
+        ("a/main.adb", {"a/p/u.ads", "b/u.ads"}, False),
+        # two candidates beside the importer pick nothing
+        ("p/main.adb", {"p/u.ads", "p/u2.ads"}, False),
+        # a directory the candidates share (`src`) is not a pick
+        ("demo/src/main.adb", {"one/src/board.ads", "two/src/board.ads"}, False),
+    ],
+)
+def test_ada_several_files_cause_splits_on_what_the_importer_path_picks(importer, truth, picks):
+    want = "fn:several-files-path-picks-one" if picks else "fn:several-files-no-path-pick"
+    assert iga.ada_several_files_cause(importer, truth) == want
+
+
+@pytest.mark.parametrize(
+    "lang,name", [("ada", "fn:several-files-no-path-pick"), ("hcl", "fn:truth-names-several-files")]
+)
+def test_only_ada_splits_a_several_file_miss(tmp_path, monkeypatch, lang, name):
+    (tmp_path / "m").write_text("")
+    monkeypatch.setitem(iga.EXTRACTORS, lang, lambda src, rel, group: [{"x/u", "y/u"}])
+    r = iga.score_group(tmp_path, {"m": lang}, set(), (lang,))[lang]
+    assert [c for c, _, _ in r["causes"]] == [name]

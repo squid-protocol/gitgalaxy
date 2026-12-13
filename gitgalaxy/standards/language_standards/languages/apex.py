@@ -48,7 +48,7 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals"},
+        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
         "_calls_out_ignore": frozenset({"throw"}),  # #3645: `throw` is a keyword here
@@ -59,10 +59,11 @@ DEFINITION: dict[str, Any] = {
         # count it either). Already tracked under `structural_boundaries` below, so this is
         # a pure de-duplication. Corpus impact: apex branch 19 (planted 3, +280%) -> exact.
         "branch": re.compile(
-            r"\b(if|else|switch\s+on|when|for|while|do|break|continue)\b|&&|\|\||\?\?|\?",
+            r"\b(if|else|switch\s+on|when|for|while|do|break|continue)\b|\?\?|\?",
             re.I,
         ),
-        # 2. args: Parameters / Coupling. Captures method parameters and trigger event signatures.
+        "short_circuit": re.compile(r"&&|\|\|"),
+        # 2. args (Calls & Signatures With Arguments). Captures method parameters and trigger event signatures.
         # #1209: parameter-list span wrapped in its own capture group in
         # both alternatives (was only reachable via group(0), the whole
         # match including the decorator/modifier/return-type/name prefix,
@@ -127,7 +128,7 @@ DEFINITION: dict[str, Any] = {
             r"([a-zA-Z_]\w*)\s*(\([^)]*\))(?=[ \t\n]*\{)",
             re.M | re.I,
         ),
-        # 3. linear: Sequential I/O & Network Boundaries. Structural boundaries. EXCLUDES access modifiers and sharing keywords.
+        # 3. structural_boundaries (Structural Keywords): structural boundaries. EXCLUDES access modifiers and sharing keywords.
         "structural_boundaries": re.compile(
             r"\b(class|interface|trigger|enum|final|transient|implements|extends|virtual|abstract|return)\b",
             re.I,
@@ -178,12 +179,12 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety: Defensive Programming. Sharing rules, FLS checks, and null-safe navigation.
+        # 6. safety (Defensive Checks: assert/try/guards). Sharing rules, FLS checks, and null-safe navigation.
         "safety": re.compile(
             r"\b(with\s+sharing|inherited\s+sharing|isAccessible|isCreateable|isUpdateable|isDeletable|StripInaccessible|try|catch|finally|LIMIT\s+\d+|Security\.stripInaccessible)\b|\?\.",
             re.I,
         ),
-        # 7. safety_neg: Safety Bypasses. Actively bypassing safety (without sharing, raw casting).
+        # 7. safety_bypasses (Unsafe Constructs: safety (without sharing, raw casting))
         # BUG FIX: `@SuppressWarnings` is `@`-prefixed -- the shared
         # leading \b could only fire when a word char immediately
         # preceded the `@`, never true for how annotations are actually
@@ -206,7 +207,7 @@ DEFINITION: dict[str, Any] = {
             r"\[\s*(?:SELECT|FIND)\b[^\]]*\]|\b(Http|HttpRequest|HttpResponse|Database\.executeBatch|HTLoad|HTGet|ENQUIRE)\b",
             re.I,
         ),
-        # 10. api: Public Surface Area. Exposed global interfaces, REST resources, and UI hooks.
+        # 10. api (Public / Exported Surface). Exposed global interfaces, REST resources, and UI hooks.
         "api": re.compile(
             r"\b(global|webservice)\b|@(?:RestResource|HttpGet|HttpPost|HttpPut|HttpDelete|HttpPatch|AuraEnabled|InvocableMethod|RemoteAction)\b",
             re.I,
@@ -384,19 +385,19 @@ DEFINITION: dict[str, Any] = {
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort) Aborting execution or rollback.
         "panics_and_aborts": re.compile(r"\b(throw|Database\.rollback|purgeOldAsyncJobs)\b", re.I),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses) (Apex has no native sleep/delay).
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) (Apex has no native sleep/delay).
         "thread_sleeps": None,
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(r"(?<!&)&(?!&)|(?<!\|)\|(?!\|)|<<|>>|\^|~"),
         # 44. sync_locks (Resource Management & Stability) Row-level SOQL locking.
         "sync_locks": re.compile(r"\bFOR\s+UPDATE\b", re.I),
-        # 45. immutability_locks (Immutability Constraints) Immutability (constants).
+        # 45. immutability_locks (Immutability (const/readonly/final)) Immutability (constants).
         "immutability_locks": re.compile(r"\b(static\s+final|final|const)\b", re.I),
         # 46. cleanup (Resource Cleanup / Teardown) Recycle bin management.
         "cleanup": re.compile(
             r"\b(Database\.rollback|clear)\s*\(", re.I
         ),  # #2878 C6: emptyRecycleBin is high_risk_execution\'s
-        # 47. encapsulation (Encapsulation / Access Modifiers)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected)\b", re.I),
         # 48. listeners (Event Listeners / Observers) Triggers listening for events.
         "listeners": re.compile(r"^[ \t]*trigger\s+[a-z_]\w*\s+on\b", re.I | re.M),

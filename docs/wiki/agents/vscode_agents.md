@@ -15,7 +15,7 @@ You are operating within the `vscode` repository, the core codebase for Microsof
 * **Algorithmic Complexity:** Core string processing, path resolution, and specific test fixtures (`dompurify.js`, `conway.js`) operate at high recursive time complexities (O(2^N) in static analysis). Avoid introducing unbounded recursion or synchronous blocking operations within the main renderer thread or critical text buffer operations.
 
 ## 3. Security & Vulnerabilities
-**Status: SECURE PERIMETER.** Structural Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER.** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation & Injection Surfaces:** Files handling external git operations, terminal environments, and GitHub authentication (`extensions/github-authentication/src/flows.ts`, `extensions/git/src/test/git.test.ts`) exhibit high exposure for Exploit Generation. Ensure any shell execution or URL parsing strictly sanitizes external inputs to prevent command injection or path traversal.

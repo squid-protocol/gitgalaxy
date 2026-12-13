@@ -90,8 +90,30 @@ tree and compares it with the record's. It returns a status and every reason for
   `python tests/tools/evidence.py prove KEY`, or `equivalence.py run CASE --record`.
 - A change to the harness, the oracle or the generator stales every record at once. Those records show as stale,
   and the nightly [Evidence Refresh](../../.github/workflows/evidence-refresh.yml) job re-proves them
-  (`evidence.py refresh --stale`, also on `workflow_dispatch`). It runs on every push to main too (#4703) and opens a bot PR (`auto/evidence-refresh`) with the refreshed records and
-  the re-rendered evidence report; the PR auto-merges (squash) when every proof succeeded.
+  (`evidence.py refresh --stale`, also on `workflow_dispatch`; no push runs it, #4825). **It opens a bot PR only when a
+  claim changes, never for a fingerprint-only run** (#8033): the PR (`auto/evidence-refresh-full`) carries the changed
+  records and ledgers and auto-merges (squash) when every proof succeeded. When only fingerprints moved, nothing changes
+  on main: the new values are receipts.
+
+**Receipts** (#8033): what a re-run re-confirms without changing it is published to the
+[`generated` branch](https://github.com/squid-protocol/gitgalaxy/tree/generated/tests/equivalence), not committed. The
+Evidence Refresh job writes three files, all git-ignored on main:
+
+| File in `tests/equivalence/` | Stands in for |
+|---|---|
+| `evidence_receipts.json` | a record's fingerprints, proof times and oracle image, when its claim and its case, corpus and differences inputs did not move |
+| `det_sweep_receipts.json` | a det-sweep coverage ledger entry's fingerprints, when no number moved |
+| `det_mutation_receipts.json` | a det mutation ledger's re-check, when no count, verdict or survivor moved |
+
+A reader that has not fetched them sees main's older fingerprints and reports more as stale than is. Fetch them first:
+
+```
+python tests/tools/generated_branch.py fetch tests/equivalence/evidence_receipts.json \
+  tests/equivalence/det_sweep_receipts.json tests/equivalence/det_mutation_receipts.json
+```
+
+A fetched receipt stops applying once main rewrites what it was taken for. `evidence_receipts.json` also carries
+`refreshed`: the commit and time of the last full refresh that needed nothing on main, which the release gate accepts.
 
 **Stale levels in the evidence report** (owner decision, 2026-10-08, #4730): the det-sweep coverage ledger
 (`tests/equivalence/det_sweep_coverage/<case>.json`) is fingerprinted like a record, and the same split applies to the
@@ -104,8 +126,10 @@ program's own port, differences and options do not feed the ledger but change th
 measurement no longer describes that program. `report.json` carries per program `level`, `level_current`,
 `stale_since`, `stale_inputs`, and the summary `histogram_stale` / `levels_stale`; the summary tables show current
 and stale counts apart ("L3+: 14 (14 awaiting re-check)"). `evidence_report.py --deltas` reports stale against
-current. The release gate (`evidence_report.py --check --live`, publish.yml, #4703) still requires every level
-current: it fails while any level is stale, so a stale level is never quoted as current in anything published. The
+current. The release gate (`release_evidence_gate.py`, publish.yml) requires a refresh at most 7 days old in the tag's
+history, and the release note quotes levels as of the commit that refresh measured, where they were current; so a
+stale level is never quoted as current in anything published. `evidence_report.py --check --live` still reports
+whether every level is current at a given commit. The
 scheduled re-sweep makes the levels current again. No timestamps are stored; "stale since" is always a commit.
 
 **Unproven methods** (owner decision, #4048 Q7): under the policy switch

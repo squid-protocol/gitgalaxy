@@ -6,16 +6,16 @@
         "Wrapped Sites": 1
       }
     },
-    "c/sqlite": {
-      "c/sqlite/lemon.c": {
-        "Literal Sites": 2,
-        "Wrapped Sites": 1
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": {
+        "Literal Sites": 43,
+        "Wrapped Sites": 2
       }
     },
-    "cobol/gnucobol_internals": {
-      "cobol/gnucobol_internals/numeric.c": {
-        "Literal Sites": 1,
-        "Wrapped Sites": 7
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": {
+        "Literal Sites": 8,
+        "Wrapped Sites": 1
       }
     }
   },

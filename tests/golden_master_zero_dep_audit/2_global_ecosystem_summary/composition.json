@@ -5,29 +5,29 @@
   ],
   "value": {
     "abap": {
-      "files": 7,
-      "impact": 1760.92,
-      "loc": 2921
+      "files": 44,
+      "impact": 6257.94,
+      "loc": 10162
     },
     "ada": {
       "files": 49,
-      "impact": 7959.040000000001,
-      "loc": 18837
+      "impact": 9104.660000000002,
+      "loc": 17358
     },
     "agc_assembly": {
-      "files": 10,
-      "impact": 4840.360000000001,
-      "loc": 7708
+      "files": 32,
+      "impact": 10771.739999999996,
+      "loc": 19737
     },
     "apex": {
-      "files": 7,
-      "impact": 208.96,
-      "loc": 988
+      "files": 19,
+      "impact": 1057.3,
+      "loc": 2344
     },
     "assembly": {
       "files": 227,
-      "impact": 8767.939999999993,
-      "loc": 40373
+      "impact": 8678.739999999994,
+      "loc": 38973
     },
     "batch": {
       "files": 3,
@@ -45,34 +45,39 @@
       "loc": 424
     },
     "bms": {
-      "files": 10,
-      "impact": 4.76,
-      "loc": 1229
+      "files": 33,
+      "impact": 16.45,
+      "loc": 6702
     },
     "c": {
       "files": 42,
-      "impact": 81670.28,
+      "impact": 81350.98,
       "loc": 79484
     },
     "cobol": {
       "files": 568,
-      "impact": 75094.24000000002,
+      "impact": 74534.74000000003,
       "loc": 116672
     },
     "cpp": {
       "files": 30,
-      "impact": 27290.34,
+      "impact": 26529.440000000002,
       "loc": 35147
+    },
+    "crystal": {
+      "files": 30,
+      "impact": 3587.2599999999993,
+      "loc": 3618
     },
     "csd": {
       "files": 6,
-      "impact": 220.12,
+      "impact": 205.71999999999997,
       "loc": 1106
     },
     "csharp": {
-      "files": 8,
-      "impact": 14750.1,
-      "loc": 18925
+      "files": 44,
+      "impact": 19088.219999999994,
+      "loc": 23171
     },
     "css": {
       "files": 27,
@@ -85,49 +90,69 @@
       "loc": 28
     },
     "dart": {
-      "files": 7,
-      "impact": 22872.5,
-      "loc": 22485
+      "files": 31,
+      "impact": 18357.940000000002,
+      "loc": 24402
     },
     "db2_sql": {
-      "files": 8,
-      "impact": 588.6600000000001,
-      "loc": 1058
+      "files": 14,
+      "impact": 594.4200000000001,
+      "loc": 1111
     },
     "dockerfile": {
       "files": 5,
-      "impact": 256.29999999999995,
+      "impact": 247.29999999999995,
       "loc": 765
+    },
+    "elixir": {
+      "files": 33,
+      "impact": 4895.900000000001,
+      "loc": 13403
     },
     "embedded_python": {
       "files": 14,
-      "impact": 3596.720000000001,
+      "impact": 3669.2200000000003,
       "loc": 2621
     },
+    "erlang": {
+      "files": 28,
+      "impact": 5279.140000000001,
+      "loc": 7267
+    },
     "fortran": {
-      "files": 6,
-      "impact": 43718.72,
-      "loc": 18871
+      "files": 40,
+      "impact": 50418.56,
+      "loc": 23333
+    },
+    "fsharp": {
+      "files": 22,
+      "impact": 1670.94,
+      "loc": 2462
     },
     "go": {
       "files": 71,
-      "impact": 16526.42,
+      "impact": 16351.339999999998,
       "loc": 23572
     },
     "groovy": {
       "files": 305,
-      "impact": 5322.759999999999,
-      "loc": 13146
+      "impact": 5262.819999999999,
+      "loc": 13244
     },
     "haskell": {
-      "files": 7,
-      "impact": 674.5,
-      "loc": 1805
+      "files": 41,
+      "impact": 3526.2400000000007,
+      "loc": 7495
+    },
+    "hcl": {
+      "files": 30,
+      "impact": 1060.4199999999996,
+      "loc": 3519
     },
     "hlasm": {
-      "files": 20,
-      "impact": 268.5,
-      "loc": 688
+      "files": 22,
+      "impact": 283.1,
+      "loc": 763
     },
     "hlo": {
       "files": 3,
@@ -141,13 +166,13 @@
     },
     "java": {
       "files": 17,
-      "impact": 3894.159999999999,
+      "impact": 3965.96,
       "loc": 7163
     },
     "javascript": {
       "files": 30,
-      "impact": 22298.4,
-      "loc": 24910
+      "impact": 22039.479999999996,
+      "loc": 24909
     },
     "jcl": {
       "files": 185,
@@ -159,85 +184,100 @@
       "impact": 142.91999999999996,
       "loc": 396
     },
+    "julia": {
+      "files": 30,
+      "impact": 8663.580000000002,
+      "loc": 12564
+    },
     "kotlin": {
-      "files": 6,
-      "impact": 238.9,
-      "loc": 500
+      "files": 36,
+      "impact": 751.68,
+      "loc": 2659
     },
     "livecode": {
       "files": 98,
-      "impact": 19874.54,
+      "impact": 18320.44,
       "loc": 18042
     },
     "lua": {
       "files": 111,
-      "impact": 15423.120000000004,
-      "loc": 18140
+      "impact": 13215.620000000004,
+      "loc": 18090
     },
     "m4": {
-      "files": 8,
-      "impact": 604.32,
-      "loc": 13321
+      "files": 34,
+      "impact": 1052.6,
+      "loc": 15485
     },
     "makefile": {
-      "files": 5,
-      "impact": 683.1,
-      "loc": 2940
+      "files": 16,
+      "impact": 1180.4,
+      "loc": 4325
     },
     "markdown": {
-      "files": 143,
-      "impact": 466.2800000000003,
+      "files": 163,
+      "impact": 493.22000000000037,
       "loc": 0
     },
     "matlab": {
-      "files": 6,
-      "impact": 4921.28,
-      "loc": 3669
+      "files": 28,
+      "impact": 11093.300000000001,
+      "loc": 7335
     },
     "mlir": {
       "files": 3,
       "impact": 47.14,
       "loc": 132
     },
+    "nim": {
+      "files": 30,
+      "impact": 5771.939999999999,
+      "loc": 7867
+    },
     "nix": {
-      "files": 5,
-      "impact": 82.33999999999999,
-      "loc": 367
+      "files": 12,
+      "impact": 191.02,
+      "loc": 551
     },
     "objective-c": {
-      "files": 5,
-      "impact": 1815.96,
-      "loc": 1623
+      "files": 36,
+      "impact": 6415.040000000002,
+      "loc": 7667
+    },
+    "ocaml": {
+      "files": 30,
+      "impact": 1427.2799999999995,
+      "loc": 3179
     },
     "perl": {
       "files": 23,
-      "impact": 36146.84,
-      "loc": 32322
+      "impact": 29323.159999999996,
+      "loc": 32338
     },
     "php": {
       "files": 38,
-      "impact": 31538.199999999997,
-      "loc": 28355
+      "impact": 31407.359999999997,
+      "loc": 28128
     },
     "plaintext": {
-      "files": 106,
-      "impact": 442.2200000000001,
+      "files": 124,
+      "impact": 529.8600000000001,
       "loc": 0
     },
     "pli": {
-      "files": 13,
-      "impact": 1256.1,
-      "loc": 2320
+      "files": 25,
+      "impact": 2726.04,
+      "loc": 4512
     },
     "postgresql": {
-      "files": 2,
-      "impact": 34.32,
-      "loc": 46
+      "files": 17,
+      "impact": 1037.1599999999999,
+      "loc": 853
     },
     "powershell": {
-      "files": 126,
-      "impact": 25454.179999999982,
-      "loc": 24854
+      "files": 124,
+      "impact": 22083.999999999985,
+      "loc": 24865
     },
     "proto": {
       "files": 4,
@@ -246,43 +286,48 @@
     },
     "python": {
       "files": 293,
-      "impact": 62793.90000000006,
+      "impact": 61517.50000000003,
       "loc": 74568
     },
+    "r": {
+      "files": 30,
+      "impact": 3571.5,
+      "loc": 6120
+    },
     "rexx": {
-      "files": 25,
-      "impact": 4835.98,
-      "loc": 4184
+      "files": 47,
+      "impact": 8918.800000000003,
+      "loc": 7845
     },
     "ruby": {
-      "files": 15,
-      "impact": 2615.019999999999,
-      "loc": 3206
+      "files": 39,
+      "impact": 3051.78,
+      "loc": 5664
     },
     "rust": {
       "files": 49,
-      "impact": 12630.880000000003,
+      "impact": 12469.28,
       "loc": 27704
     },
     "scala": {
-      "files": 7,
-      "impact": 5916.740000000001,
-      "loc": 9347
+      "files": 29,
+      "impact": 6720.72,
+      "loc": 10576
     },
     "scheme": {
-      "files": 4,
-      "impact": 8768.22,
-      "loc": 17551
+      "files": 14,
+      "impact": 6548.96,
+      "loc": 18233
     },
     "shell": {
       "files": 261,
-      "impact": 21758.959999999985,
-      "loc": 32713
+      "impact": 20481.100000000013,
+      "loc": 32589
     },
     "solidity": {
-      "files": 7,
-      "impact": 440.92,
-      "loc": 881
+      "files": 28,
+      "impact": 1605.68,
+      "loc": 3539
     },
     "sqlite": {
       "files": 78,
@@ -290,13 +335,13 @@
       "loc": 3196
     },
     "swift": {
-      "files": 6,
-      "impact": 1737.3000000000002,
-      "loc": 2405
+      "files": 54,
+      "impact": 3823.6600000000003,
+      "loc": 6576
     },
     "tcl": {
       "files": 32,
-      "impact": 12203.5,
+      "impact": 11988.0,
       "loc": 10580
     },
     "td": {
@@ -306,7 +351,7 @@
     },
     "typescript": {
       "files": 37,
-      "impact": 110535.10000000002,
+      "impact": 111330.95000000003,
       "loc": 112151
     },
     "xml": {
@@ -315,18 +360,18 @@
       "loc": 0
     },
     "yacc": {
-      "files": 5,
-      "impact": 14951.42,
-      "loc": 19786
+      "files": 25,
+      "impact": 22859.180000000008,
+      "loc": 29669
     },
     "yaml": {
       "files": 39,
-      "impact": 1032.04,
+      "impact": 1020.04,
       "loc": 4167
     },
     "zig": {
       "files": 37,
-      "impact": 56668.26000000001,
+      "impact": 59770.36000000001,
       "loc": 97693
     }
   }

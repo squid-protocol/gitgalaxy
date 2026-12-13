@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from gitgalaxy.core.detector import StructuralExtractor, _ada_unit_ends
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 from gitgalaxy.standards.language_standards._lazy_re import is_pattern  # #3914: rules compile lazily
 
@@ -20,6 +21,12 @@ if _LANGUAGES_DIR not in sys.path:
     sys.path.insert(0, _LANGUAGES_DIR)
 
 from _strict_harness import assert_redos_immune  # noqa: E402 # type: ignore
+
+_TESTS_DIR = str(Path(__file__).resolve().parents[2])
+if _TESTS_DIR not in sys.path:
+    sys.path.insert(0, _TESTS_DIR)
+
+from _timing import assert_cpu_below, assert_scales_linearly  # noqa: E402 # type: ignore
 
 ADA = LANGUAGE_DEFINITIONS["ada"]
 ADA_RULES = ADA["rules"]
@@ -30,7 +37,7 @@ ADA_RULES = ADA["rules"]
 # ==============================================================================
 _ADA_SIMPLE_CASES = [
     ("branch", "if X > 0 then", "X := 5;"),
-    ("branch", "X := A and then B;", "X := 5;"),  # two-word short-circuit form
+    ("short_circuit", "X := A and then B;", "X := 5;"),  # two-word short-circuit form (#8862)
     ("args", "procedure Foo (X : Integer) is", "X := 5;"),
     ("structural_boundaries", "begin", "X := 5;"),
     ("structural_boundaries", "package Foo is", "X := 5;"),
@@ -108,7 +115,8 @@ def test_ada_signature_positive_and_negative(signature, positive, negative):
 _BASELINE_KEYS = [
     "calls_out",  # Epic #3264
     "_calls_out_ignore",
-    "branch", "args", "structural_boundaries", "func_start", "class_start",
+    "_calls_out_rewrite",
+    "branch", "short_circuit", "args", "structural_boundaries", "func_start", "class_start",
     "safety", "safety_bypasses", "high_risk_execution", "io", "api",
     "state_mutation", "dead_code", "doc", "test",
     "concurrency", "ui_framework", "closures", "globals", "decorators",
@@ -125,13 +133,23 @@ _BASELINE_KEYS = [
     "system_config_mutation",
 ]  # fmt: skip
 
-_EXPECTED_NONE_KEYS = {"ui_framework", "closures", "ssr_boundaries", "dependency_injection", "auth_middleware", "system_config_mutation"}
+_EXPECTED_NONE_KEYS = {
+    "ui_framework",
+    "closures",
+    "ssr_boundaries",
+    "dependency_injection",
+    "auth_middleware",
+    "system_config_mutation",
+}
 
 
 def test_ada_schema_completeness():
     missing = set(_BASELINE_KEYS) - set(ADA_RULES.keys())
     assert not missing, f"ada rules dict is missing baseline keys entirely (not even None): {missing}"
-    extra = set(ADA_RULES.keys()) - set(_BASELINE_KEYS) - {"_line_gates"}
+    # _declaration_capture (#3641): the library unit a file declares, which a `with` names.
+    # _calls_out_pre_shield (#10128): hides attribute ticks from the call shield.
+    helpers = {"_line_gates", "_declaration_capture", "_calls_out_pre_shield"}
+    extra = set(ADA_RULES.keys()) - set(_BASELINE_KEYS) - helpers
     assert not extra, f"ada rules dict has unexpected keys not in the baseline schema: {extra}"
 
 
@@ -500,25 +518,26 @@ def test_ada_api_contract_2730():
     api = ADA_RULES["api"]
 
     # Declarations that publish a name -- must match.
-    assert api.search('procedure Probe_Globals (Env : Integer) is'), 'library-level procedure'
-    assert api.search('function Compute (X : Integer) return Integer is'), 'library-level function'
-    assert api.search('package Foo is'), 'package spec (kept)'
+    assert api.search("procedure Probe_Globals (Env : Integer) is"), "library-level procedure"
+    assert api.search("function Compute (X : Integer) return Integer is"), "library-level function"
+    assert api.search("package Foo is"), "package spec (kept)"
 
     # Not declarations -- must not match.
-    assert not api.search('   procedure Helper (X : Integer) is'), 'nested (body-local) procedure'
-    assert not api.search('package body Foo is'), 'package body'
+    assert not api.search("   procedure Helper (X : Integer) is"), "nested (body-local) procedure"
+    assert not api.search("package body Foo is"), "package body"
+
 
 def test_ada_calls_out_strict():
     """Epic #3264 Phase 3: Ada calls_out extraction and ignore tuning."""
     from _strict_harness import assert_redos_immune
     from gitgalaxy.core.detector import StructuralExtractor
     from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
-    
+
     ada = LANGUAGE_DEFINITIONS["ada"]
     calls_out = ada["rules"]["calls_out"]
-    
+
     assert calls_out.groups == 1
-    
+
     code = """
 procedure test_ada is
 begin
@@ -536,16 +555,562 @@ end test_ada;
     extractor = StructuralExtractor("ada", {"ada": ada})
     res = extractor.splice(code, "")
     calls = res["functions"][0]["calls_out_to"]
-    
+
     assert "Probe_Branch" in calls
     assert "Probe_Io" in calls
     assert "Open" in calls
     assert "Read" in calls
-    
+
     assert "Volatile" not in calls
     assert "Suppress" not in calls
     assert "delay" not in calls
     assert "raise" not in calls
-    
+
     payload = "pragma" + (" " * 10000) + "("
     assert_redos_immune(calls_out, payload)
+
+
+# ==============================================================================
+# #10128: parameterless procedure and entry call statements (`Report;`, `Set.Clear;`)
+# ==============================================================================
+def _unit_calls(body: str) -> dict:
+    code = "procedure P is\nbegin\n" + body + "\nend P;\n"
+    functions = StructuralExtractor("ada", LANGUAGE_DEFINITIONS).splice(code, "")["functions"]
+    return {f["name"]: f for f in functions}["P"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "Run;",
+        "X := 1;  Run;",
+        "<<Again>> Run;",
+        "if A then Run; end if;",
+        "if A then null; elsif B then Run; end if;",
+        "if A then null; else Run; end if;",
+        "for I in R loop Run; end loop;",
+        "Outer : loop Run; end loop Outer;",
+        "begin Run; end;",
+        "accept Go do Run; end Go;",
+        "select Run; or delay 1.0; end select;",
+        "case K is when A | B => Run; when others => null; end case;",
+        "case K is when T'Pos (A) .. 9 => Run; end case;",
+        "null;\nexception\n   when E : others => Run;",
+        "-- a note\n   Run\n   ;",
+        "Y := T'Image (1) & '(' & ';';\n   Run;",
+    ],
+)
+def test_ada_bare_call_statement_is_a_call_in_every_statement_position(body):
+    assert "Run" in _unit_calls(body)["calls_out_to"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "Y := A and then Run;",
+        "Y := A or else Run;",
+        "Y := A or Run;",
+        "Y := Run;",
+        "return Run;",
+        "raise Run;",
+        "abort Run;",
+        "requeue Run;",
+        "goto Run;",
+        "exit Run;",
+        "delay Run;",
+        "pragma Pure; use Run;",
+        "declare X : Run; begin null; end;",
+        "declare X : constant Pkg.Run; begin null; end;",
+        "declare procedure Run; begin null; end;",
+        "declare type T is new Run; begin null; end;",
+        "loop null; end loop Run;",
+        "Run.all;",
+        "X := (Convention => Run);",
+        "declare procedure Q with Convention => Run; begin null; end;",
+        "X := (case K is when A => 1) with Check => Run;",
+        'Put ("; Run;");',
+        "null; -- then Run;",
+        # #10128: a name that starts with an applied one, where no statement starts or no `;` follows it
+        "Y := F (X).Run;",
+        "return F (X).Run;",
+        "raise F (X).Run;",
+        "exit when F (X).Run;",
+        "delay F (X).Run;",
+        "F (X).Run := 1;",
+        "Y := A and then F (X).Run;",
+        "Y := A or else F (X).Run;",
+        "declare G : F (X).Run; begin null; end;",
+        "declare procedure Q renames F (X).Run; begin null; end;",
+        "declare type T is new F (X).Run; begin null; end;",
+        "declare procedure Q with Pre => F (X).Run; begin null; end;",
+        "P ((if C then F (X).Run));",
+        "P (if C then A else F (X).Run);",
+        "F (X).Run.all;",
+        'Put ("F (X).Run;");',
+        "null; -- F (X).Run;",
+    ],
+)
+def test_ada_look_alike_of_a_bare_call_adds_no_edge(body):
+    assert "Run" not in _unit_calls(body)["calls_out_to"]
+
+
+# #10128: a name selected from an applied result is a call statement too (RM 5.1: no other statement is only a
+# name). `Table (I).Run;` was once listed as a look-alike; it calls the entry or procedure `Run`.
+@pytest.mark.parametrize(
+    "body",
+    [
+        "Table (I).Run;",
+        "F (X).Run;",
+        "Pkg.F (X).A.Run;",
+        'T.Header ("a").Header ("b)").Run;',
+        "F (G (X), (Y)) (1).Run;",
+        "X.all (I).Run;",
+        "F (X).all.Run;",
+        "T'Class (O).Run;",
+        "Load_All (From   => Dir,\n             Strict => True).Run;",
+        "Pkg.Flags\n     (Dir)\n     .Run;",
+        "X := 1;  F (X).Run;",
+        "<<Again>> F (X).Run;",
+        "if A then F (X).Run; end if;",
+        "if A then null; else F (X).Run; end if;",
+        "for I in R loop F (I).Run; end loop;",
+        "begin F (X).Run; end;",
+        "case K is when A (1) | B => F (X).Run; when others => null; end case;",
+    ],
+)
+def test_ada_call_selected_from_an_applied_result_is_a_call(body):
+    assert "Run" in _unit_calls(body)["calls_out_to"]
+
+
+def test_ada_reserved_statements_are_not_calls():
+    assert _unit_calls("null; return; select accept Go; or terminate; end select;")["calls_out_to"] == []
+
+
+def test_ada_dotted_bare_call_keeps_its_receiver():
+    unit = _unit_calls("Cached_Set.Clear; Ada.Text_IO.New_Line;")
+    assert unit["calls_out_to"] == ["Clear", "New_Line"]
+    assert unit["calls_out_qualifiers"] == {"Clear": ["Cached_Set"], "New_Line": ["Ada.Text_IO"]}
+
+
+def test_ada_bare_call_in_a_nested_unit_belongs_to_that_unit():
+    code = "procedure P is\n   procedure Inner is\n   begin\n      In_Inner;\n   end Inner;\nbegin\n   Inner;\nend P;\n"
+    functions = StructuralExtractor("ada", LANGUAGE_DEFINITIONS).splice(code, "")["functions"]
+    calls = {f["name"]: f["calls_out_to"] for f in functions}
+    assert calls == {"Inner": ["In_Inner"], "P": ["Inner"]}
+
+
+def test_ada_bare_call_rewrite_keeps_length_and_stays_linear():
+    rewrite = ADA_RULES["_calls_out_rewrite"]
+    text = "begin Run; when A => Go; X : T (1); pragma P (X); S (1 .. 2); T'Class (O); end;\n"
+    assert len(rewrite(text)) == len(text)
+    units = ("A;\n", "when => A;\n", "x" + " " * 200 + "\n;", "A.B.C.D.", ": A.B ", "pragma ", "type A is new ")
+    units += ("subtype ", "A (1 ", ": constant " + " " * 200, "'Class ")
+    # #10128: the walk back over applied names
+    for unit in units + (").A;", "A (1).B;\n", "A (1).B ", "((((", ")).A", ").A" + " " * 200):
+        assert_scales_linearly(
+            lambda n, u=unit: rewrite(u * (n // len(u))), 50_000, 200_000, repeats=3, what=repr(unit)
+        )
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        # pragma names
+        "pragma Run (This);",
+        'PRAGMA\n      Run (On, "x");',
+        # the subtype mark of an object or component declaration
+        "declare G : Run (Kind); begin null; end;",
+        "declare G : Pkg.Run (1); begin null; end;",
+        "declare G : constant Run (1 .. 8) := Other; begin null; end;",
+        "declare G : aliased Run\n      (Kind); begin null; end;",
+        "declare G : aliased constant not null Run (Kind) := Other; begin null; end;",
+        "declare type R is record F : Run (1 .. N); end record; begin null; end;",
+        "declare G : Run'Class (Kind); begin null; end;",
+        # type and subtype declarations
+        "declare type Run (N, M : Positive) is record null; end record; begin null; end;",
+        "declare type T is new Run (Kind); begin null; end;",
+        "declare type T is abstract new Pkg.Run (Kind) with private; begin null; end;",
+        "declare subtype T is Run (Kind); begin null; end;",
+        "declare subtype Run (K : Integer) is T; begin null; end;",
+        # slices and index constraints
+        "Y := Run (1 .. 4);",
+        "Y := R.Run (Lo .. Lo + 7);",
+        "Y := R.Run (1 .. Other'Length);",
+        "declare type A is array (1 .. 2) of Run (1 .. N); begin null; end;",
+    ],
+)
+def test_ada_a_parenthesis_that_applies_nothing_adds_no_edge_10128(body):
+    calls = _unit_calls(body)["calls_out_to"]
+    assert "Run" not in calls
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "Y := Run (1);",
+        "G : declare begin Run (1); end G;",
+        "declare G : T := Run (1); begin null; end;",
+        "declare G : constant := Run (1); begin null; end;",
+        "declare G : T renames Run (1); begin null; end;",
+        "declare G : Guard (Run (Base)); begin null; end;",
+        "declare type T is new Base (Run (1)); begin null; end;",
+        "pragma Assert (Run (X));",
+        "Y := (Run (A) .. 9);",
+        "Check (Run (A));",
+        "Y := T'Image (Run (1));",
+        "Run (X in 1 .. 9);",
+        "Run (for all I in 1 .. 9 => I > 0);",
+        "Run ((1 .. 3 => 0));",
+        "Run (1, A (2 .. 3));",
+        "for I in 1 .. Run (X) loop null; end loop;",
+        # `T'Class (X)` converts to `T`'s class-wide type: it reads `T`
+        "Y := Run'Class (Object);",
+        "Y := Pkg.Run'CLASS (Object).Name;",
+    ],
+)
+def test_ada_a_call_beside_a_non_call_keeps_its_edge_10128(body):
+    calls = _unit_calls(body)["calls_out_to"]
+    assert "Run" in calls
+    assert "Class" not in calls and "CLASS" not in calls
+
+
+@pytest.mark.parametrize("word", ["procedure", "function", "Range", "record", "array", "of", "ALL"])
+def test_ada_a_reserved_word_before_a_parenthesis_is_no_call_10128(word):
+    assert _unit_calls(f"declare X : access {word} (A : T); begin Y := Z'{word} (1); end;")["calls_out_to"] == []
+
+
+@pytest.mark.parametrize(
+    "expression_function",
+    [
+        "function Wrap (S : String) return String\n   is (Quote (S));",
+        "function Wrap return Integer is (Value) with Inline;",
+        "function Wrap (C : Character) return Boolean is (C = '(' or else C = ')' or else Name (\";\") = \"is (\");",
+        'overriding function Wrap (S : String) return String is (String\'(Quote (S)) & ";");',
+    ],
+)
+def test_an_expression_function_ends_at_its_semicolon_10128(expression_function):
+    source = (
+        "procedure Outer is\n   "
+        + expression_function
+        + "\n   X : Integer := 0;\nbegin\n   After_It;\n   Server.Stop;\nend Outer;\n"
+    )
+    out = StructuralExtractor("ada", LANGUAGE_DEFINITIONS).splice(code_stream=source, comment_stream="")
+    units = {f["name"]: f for f in out["functions"]}
+    assert {"After_It", "Stop"} <= set(units["Outer"]["calls_out_to"])
+    assert not {"After_It", "Stop"} & set(units["Wrap"]["calls_out_to"])
+
+
+# #10128: an attribute or qualification tick is no character literal (the shield used to pair two of them)
+@pytest.mark.parametrize(
+    "body",
+    [
+        "Y := A'First + Run (1) + B'Last;",
+        "if S'Length > 0 and then Run (S) = T'First then null; end if;",
+        "Y := T'(Run (1)) & U'Image;",
+        "H := Ptr.all'Access; Y := Run (1); N := T'Size;",
+        "N := \"ab\"'Length + Run (1) + T'Size;",
+        "C := '('; Y := Run (1); D := ')';",
+        "C := ';'; Y := Run (1); D := '\"'; E := '-';",
+        "C := '''; Y := Run (1); D := '\\';",
+        "-- it's T'First here\n   Y := Run (1);",
+        'S := "it\'s"; Y := Run (1);',
+        "case C is when 'a' => Y := Run (1); when others => null; end case;",
+    ],
+)
+def test_ada_a_tick_hides_no_call_10128(body):
+    assert "Run" in _unit_calls(body)["calls_out_to"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "N := Run'Length; S := Item (A'First .. A'Last);",
+        "S := \"Run (1)\"; C := 'a';",
+        "C := 'a'; -- Run (1) isn't here",
+        # an array indexed or sliced by its own bounds is no call
+        "if Run (Run'First) = '*' then null; end if;",
+        "C := Run (Run'Last - 1);",
+        "S := Run (Run 'Range);",
+        "C := This.Run (This.Run'Length);",
+        "C := run (RUN'first);",
+    ],
+)
+def test_ada_a_tick_adds_no_edge_10128(body):
+    calls = {c.lower() for c in _unit_calls(body)["calls_out_to"]}
+    assert not calls & {"run", "item"}
+
+
+@pytest.mark.parametrize("body", ["C := Run (Other'First);", "C := Run (Run_It'First);", "C := X.Run (Run'First);"])
+def test_ada_another_arrays_bound_is_an_argument_10128(body):
+    assert "Run" in _unit_calls(body)["calls_out_to"]
+
+
+def test_ada_pre_shield_keeps_length_and_stays_linear_10128():
+    pre_shield = ADA_RULES["_calls_out_pre_shield"]
+    source = "Y := T'(A'First) & '''; -- isn't\nS := \"it's\" & '\\';\n"
+    assert len(pre_shield(source)) == len(source)
+    for unit in ("A'First + ", "'a' & ", "a.", "x" + " " * 20 + "'"):
+        assert_scales_linearly(lambda n, u=unit: pre_shield(u * n), 4_000, 32_000)
+    rewrite = ADA_RULES["_calls_out_rewrite"]
+    for unit in ("A.", "A (", "A (A'"):
+        assert_scales_linearly(lambda n, u=unit: rewrite(u * n), 4_000, 32_000)
+
+
+# #10128: Ada's own literal forms. `""""` is a one-character string, not a triple quote; no backslash escape.
+@pytest.mark.parametrize(
+    "body",
+    [
+        'Q := """"; Run (1); R := """";',
+        'Q := """" & Name & """";\n   Run (1);\n   R := """";',
+        'S := "say ""x"" now"; Run (1); T := "";',
+        'S := "a\\"; Run (1); T := "b";',
+        "C := '\"'; Run (1); D := '\"';",
+        "C := '''; Run (1); D := ''';",
+        'N := T\'Image (X) & """" & S\'Last; Run (1);',
+        'N := "ab"\'Length; Run (1);',
+        'S := "/*"; Run (1); T := "*/";',
+        'S := "`"; Run (1); T := "`";',
+        "S := \"'''\"; Run (1); T := \"'''\";",
+        'S := "unterminated;\n   Run (1);\n   T := "x";',
+    ],
+)
+def test_ada_a_literal_hides_no_call_10128(body):
+    assert "Run" in _unit_calls(body)["calls_out_to"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        'S := "Run (1)";',
+        'S := """Run (1)""";',
+        'S := """" & "Run (1)" & """";',
+        'S := """"; -- Run (1)',
+        'S := "-- x"; T := "Run (1)";',
+    ],
+)
+def test_ada_a_name_inside_a_literal_adds_no_edge_10128(body):
+    assert "Run" not in _unit_calls(body)["calls_out_to"]
+
+
+def _units(source: str) -> list[tuple[str, list[str]]]:
+    out = StructuralExtractor("ada", LANGUAGE_DEFINITIONS).splice(code_stream=source, comment_stream="")
+    return sorted((f["name"], sorted(f["calls_out_to"])) for f in out["functions"])
+
+
+def _body(name: str, call: str, declarations: str = "", closing: str | None = None) -> str:
+    end = closing if closing is not None else f"end {name};"
+    return f"procedure {name} is\n{declarations}begin\n   {call};\n{end}\n"
+
+
+# #10128: a nested subprogram with its parent's name keeps its own `end`; the parent keeps the lines after it
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (_body("Go", "Outer_Call", _body("Go", "Inner_Call")), [["Inner_Call"], ["Outer_Call"]]),
+        (_body("Go", "Outer_Call", _body("GO", "Inner_Call")), [["Inner_Call"], ["Outer_Call"]]),
+        (_body("Go", "Outer_Call", _body("Go", "Inner_Call"), "end Pkg.Go;"), [["Inner_Call"], ["Outer_Call"]]),
+        (_body("Go", "Outer_Call", _body("Go", "Mid_Call", _body("Go", "Deep_Call"))),
+         [["Deep_Call"], ["Mid_Call"], ["Outer_Call"]]),
+        (_body("Go", "First_Call") + _body("Go", "Second_Call"), [["First_Call"], ["Second_Call"]]),
+        (_body("Go", "Outer_Call", "function Go return T is (Value (1));\n"), [["Outer_Call"], ["Value"]]),
+        (_body("Go", "Outer_Call", "procedure Go is separate;\n"), [[], ["Outer_Call"]]),
+    ],
+)  # fmt: skip
+def test_ada_a_nested_unit_with_its_parents_name_10128(source, expected):
+    units = _units(source)
+    found = [calls for _, calls in units]
+    for calls in expected:
+        if calls:
+            assert calls in found, units
+    assert sum("Outer_Call" in calls for calls in found) <= 1, units
+
+
+@pytest.mark.parametrize("formal", ["with procedure Go is <>;", "with procedure Go is Default_Go;"])
+def test_ada_a_formal_subprogram_takes_no_end_10128(formal):
+    source = "generic\n   " + formal + "\n" + _body("Go", "Real_Call")
+    assert ["Real_Call"] in [calls for _, calls in _units(source)]
+
+
+def test_ada_unit_ends_stay_linear_10128():
+    def nested(n: int) -> None:
+        text = "procedure Go is begin\n" * n + "end Go;\n" * n
+        _ada_unit_ends(text, list(ADA_RULES["func_start"].finditer(text)))
+
+    # #10251: the small case is 50+ ms of CPU, so a loaded runner cannot skew the denominator
+    assert_scales_linearly(nested, 16_000, 64_000)
+
+
+# #10128: subprogram headers. A body with any return form or an operator name is its own unit, so its calls
+# are its own and not its parent's.
+@pytest.mark.parametrize(
+    ("header", "name"),
+    [
+        ("function Make (X : T) return access T", "Make"),
+        ("function Make (X : T) return access all T", "Make"),
+        ("function Make (X : T) return access constant T", "Make"),
+        ("function Make (X : T) return not null access Pkg.T", "Make"),
+        ("function Make (X : T) return not null Pkg.T", "Make"),
+        ("function Make (X : T) return T'Class", "Make"),
+        ("function Make (X : T) return Pkg.T'Base", "Make"),
+        ("function Make return access T'Class", "Make"),
+    ]
+    + [
+        (f'function "{op}" (L, R : T) return Boolean', f'"{op}"')
+        for op in ("=", "/=", "<", "<=", ">", ">=", "+", "-", "&", "*", "/", "**")
+        + ("and", "or", "xor", "mod", "rem", "abs", "not", "AND")
+    ],
+)
+@pytest.mark.parametrize("form", ["body", "expression"])
+def test_ada_every_header_form_is_a_unit_that_keeps_its_calls_10128(header, name, form):
+    if form == "body":
+        declaration = f"{header} is\nbegin\n   return Inner_Call (X);\nend {name};\n"
+    else:
+        declaration = f"{header} is (Inner_Call (X));\n"
+    source = _body("Outer", "Outer_Call", declaration)
+    assert _units(source) == sorted([("Outer", ["Outer_Call"]), (name, ["Inner_Call"])])
+
+
+# #10128: an operator is applied infix, so no mention of its quoted name is no evidence that it is dead
+def test_ada_an_operator_function_is_not_reported_unreferenced_10128():
+    source = _body("Outer", "Helper", 'function "<" (L, R : T) return Boolean is (L.Key < R.Key);\n')
+    out = StructuralExtractor("ada", LANGUAGE_DEFINITIONS).splice(code_stream=source, comment_stream="")
+    assert {f["name"]: f.get("usage_status", 0) for f in out["functions"]}['"<"'] == 0
+
+
+# #10128: a header with no body declares a name, and `accept` names the entry it accepts: neither is a call
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        "procedure Decl (X : Integer);",
+        "function Decl (X : Integer) return Integer;",
+        "function Decl (S : String) return String renames Other.Thing;",
+        "procedure Decl (X : Integer) is null;",
+        "procedure Decl (X : Integer) is abstract;",
+        "overriding procedure Decl (X : Integer);",
+        "function Decl (X : Integer) return Integer with Import;",
+        "procedure Pkg.Decl (X : Integer);",
+        "entry Decl (X : Integer);",
+        "entry Decl (Positive) (X : Integer);",
+        "generic\n   with procedure Decl (X : Integer);\npackage G is end G;",
+        'function "<" (L, R : T) return Boolean;',
+        "function Decl (X : Integer) return access T;",
+        "function Decl (X : Integer) return T'Class;",
+    ],
+)
+def test_ada_a_declaration_adds_no_edge_10128(declaration):
+    assert _units(_body("Outer", "Real_Call (1)", declaration + "\n")) == [("Outer", ["Real_Call"])]
+
+
+@pytest.mark.parametrize(
+    "body", ["accept Decl (X : Integer) do Real_Call; end Decl;", "accept Decl (1) (X : T) do Real_Call; end;"]
+)
+def test_ada_accept_names_no_callee_10128(body):
+    assert _unit_calls(body)["calls_out_to"] == ["Real_Call"]
+
+
+# #10128: what stays a call beside those headers
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (_body("Outer", "Go (1)", "procedure Decl (X : Integer := Default_Of (1));\n"), ["Default_Of", "Go"]),
+        (_body("Outer", "Go (1)", "Name : constant String := Image_Of (1);\n"), ["Go", "Image_Of"]),
+        (_body("Outer", "Go (new_Thing (1))"), ["Go", "new_Thing"]),
+        (_body("Outer", "Table.all (Index_Of (1)) := 0"), ["Index_Of"]),
+    ],
+)
+def test_ada_calls_beside_declarations_stay_10128(source, expected):
+    assert _units(source) == [("Outer", expected)]
+
+
+def test_ada_header_patterns_stay_linear_10128():
+    func_start = LANGUAGE_DEFINITIONS["ada"]["rules"]["func_start"]
+    for payload in (
+        "function F return " + "not null " * 20000,
+        "function F return access " + "a." * 40000,
+        "function " * 20000,
+        'function "' * 20000,
+        "function\tf\twith\t" + "\t" * 20000 + "*",
+        "function f with " + " " * 20000 + "*",
+    ):
+        assert_cpu_below(lambda p=payload: list(func_start.finditer(p)), 2.0, what="ada func_start")
+
+
+# #10128: a bodiless spec with an aspect clause is no unit; its `is` is the tail of a word (`This`), not the keyword
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (
+            "package P is\n   function F (This : in out T) return Boolean\n      with Pre => This.Ok or else Bad;\n"
+            "   --  doc\nend P;\n",
+            [],
+        ),
+        ("function F (X : T) return Boolean with Inline is\nbegin\n   return G (X);\nend F;\n", [("F", ["G"])]),
+        ("function F return Boolean with Pre => X is\nbegin\n   return G (1);\nend F;\n", [("F", ["G"])]),
+    ],
+)
+def test_ada_a_spec_with_an_aspect_clause_is_no_unit_10128(source, expected):
+    assert _units(source) == expected
+
+
+def test_ada_unit_ends_of_a_same_name_sequence_stay_linear_10251():
+    def sequence(n: int) -> None:
+        text = "procedure Go is begin null; end Go;\n" * n
+        _ada_unit_ends(text, list(ADA_RULES["func_start"].finditer(text)))
+
+    assert_scales_linearly(sequence, 16_000, 64_000)
+
+
+def _reference_unit_ends(text: str) -> list[int | None]:
+    """The claim rule written plainly: innermost header first, each takes the first unclaimed `end <same name>;` after it."""
+    headers = [(m.end(m.lastindex), m.group(m.lastindex).casefold()) for m in ADA_RULES["func_start"].finditer(text)]
+    ends = [(m.start(), m.end(), m.group(1).casefold()) for m in re.finditer(r"\bend[ \t]+([A-Za-z_]\w*)[ \t]*;", text)]
+    claimed: set[int] = set()
+    out: list[int | None] = [None] * len(headers)
+    for i in range(len(headers) - 1, -1, -1):
+        after, name = headers[i]
+        for k, (start, stop, end_name) in enumerate(ends):
+            if end_name == name and start >= after and k not in claimed:
+                claimed.add(k)
+                out[i] = stop
+                break
+    return out
+
+
+@pytest.mark.parametrize("seed", range(30))
+def test_ada_unit_ends_match_the_plain_claim_rule_10251(seed):
+    import random
+
+    rng = random.Random(seed)
+    names = ["Go", "Stop", "Wait"]
+
+    def block(depth: int) -> str:
+        name = rng.choice(names)
+        inner = "".join(block(depth + 1) for _ in range(rng.randint(0, 2))) if depth < 3 else ""
+        return f"procedure {name} is\n{inner}begin\n   null;\nend {name};\n"
+
+    text = "".join(block(0) for _ in range(rng.randint(1, 4)))
+    got = _ada_unit_ends(text, list(ADA_RULES["func_start"].finditer(text)))
+    assert got == _reference_unit_ends(text)
+
+
+@pytest.mark.parametrize(
+    "decl",
+    [
+        # alire-toml_index.adb: the object is named like the callee in its own discriminant constraint
+        "Enter : Directories.Guard (Directories.Enter (Directories.Parent (File_Name))) with Unreferenced;",
+        "Enter : Guard (Enter (Parent (File_Name)));",
+        "Enter : Directories.Guard\n        (Directories.Enter (File_Name)) with Unreferenced;",
+        "G : Directories.Guard (Directories.Enter (File_Name));",
+    ],
+)
+def test_ada_a_call_in_a_discriminant_constraint_is_an_edge_whatever_the_object_is_called_10128(decl):
+    # ledger `object_declaration<non_empty_declarative_part` was judged "GitGalaxy wrong"; on re-read the
+    # `Enter` the engine reports is the real call in the constraint, not the object's name
+    calls = _unit_calls(f"declare {decl} begin null; end;")["calls_out_to"]
+    assert "Enter" in calls
+    assert "Guard" not in calls
+
+
+def test_ada_an_object_name_with_a_constraint_but_no_inner_call_is_no_edge_10128():
+    calls = _unit_calls("declare Enter : Directories.Guard (1 .. 4); begin null; end;")["calls_out_to"]
+    assert "Enter" not in calls and "Guard" not in calls

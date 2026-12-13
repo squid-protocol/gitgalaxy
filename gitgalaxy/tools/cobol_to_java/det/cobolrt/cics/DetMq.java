@@ -46,6 +46,14 @@ public final class DetMq {
         return new QueueManager.Ref(f.storage().bytes, f.offset());
     }
 
+    public static void mqconn(CicsTask task, Field qmgrName, Field hconn, Field cc, Field rc) {
+        qm(task, "MQCONN").mqconn(r(qmgrName), r(hconn), r(cc), r(rc));
+    }
+
+    public static void mqdisc(CicsTask task, Field hconn, Field cc, Field rc) {
+        qm(task, "MQDISC").mqdisc(r(hconn), r(cc), r(rc));
+    }
+
     public static void mqopen(CicsTask task, Field hconn, Field od, Field options, Field hobj, Field cc, Field rc) {
         qm(task, "MQOPEN").mqopen(r(hconn), r(od), r(options), r(hobj), r(cc), r(rc));
     }
@@ -67,5 +75,13 @@ public final class DetMq {
     public static void mqput1(CicsTask task, Field hconn, Field od, Field md, Field pmo, Field buflen, Field buffer,
             Field cc, Field rc) {
         qm(task, "MQPUT1").mqput1(r(hconn), r(od), r(md), r(pmo), r(buflen), r(buffer), r(cc), r(rc));
+    }
+
+    public static void mqcmit(CicsTask task, Field hconn, Field cc, Field rc) {
+        qm(task, "MQCMIT").mqcmit(r(hconn), r(cc), r(rc));
+    }
+
+    public static void mqback(CicsTask task, Field hconn, Field cc, Field rc) {
+        qm(task, "MQBACK").mqback(r(hconn), r(cc), r(rc));
     }
 }

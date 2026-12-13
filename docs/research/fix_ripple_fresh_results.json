@@ -1,0 +1,711 @@
+{
+ "config": {
+  "bootstrap": 500,
+  "drop_noise": true,
+  "engine_sha": "43893d4ad4e16f1f4118be4b6fcf7e5fe4a03218",
+  "langs": {
+   "git": "c",
+   "haproxy": "c",
+   "libgit2": "c",
+   "libuv": "c"
+  },
+  "pins": {
+   "git": "f7de81456940dd6f3274e461149bba12965de609",
+   "haproxy": "711a049f6c69e2ed6e60fead150ea0f06a12ade0",
+   "libgit2": "142570e7bec074fd845aa654e61dcfb1d47caa60",
+   "libuv": "f08538cca14f73e30c89625e473fea3f5f55e300"
+  },
+  "removed_dirs": [
+   "contrib",
+   "deps",
+   "doc",
+   "docs",
+   "examples",
+   "test",
+   "tests"
+  ],
+  "seed": 8958,
+  "since": "2021-01-01"
+ },
+ "pooled": {
+  "B": {
+   "consumer": {
+    "ci": [
+     1.05,
+     1.17
+    ],
+    "lift": 1.11,
+    "n": 9618
+   },
+   "lifecycle": {
+    "ci": [
+     0.66,
+     2.2
+    ],
+    "lift": 1.38,
+    "n": 121
+   },
+   "orchestrator": {
+    "ci": [
+     1.13,
+     1.31
+    ],
+    "lift": 1.22,
+    "n": 3213
+   },
+   "producer": {
+    "ci": [
+     0.62,
+     0.75
+    ],
+    "lift": 0.68,
+    "n": 6261
+   }
+  },
+  "D": {
+   "consumer": {
+    "ci": [
+     1.07,
+     1.16
+    ],
+    "lift": 1.12,
+    "n": 9618
+   },
+   "lifecycle": {
+    "ci": [
+     1.45,
+     2.44
+    ],
+    "lift": 1.91,
+    "n": 121
+   },
+   "orchestrator": {
+    "ci": [
+     1.29,
+     1.41
+    ],
+    "lift": 1.35,
+    "n": 3213
+   },
+   "producer": {
+    "ci": [
+     0.67,
+     0.74
+    ],
+    "lift": 0.7,
+    "n": 6261
+   }
+  },
+  "orig": {
+   "consumer": {
+    "ci": [
+     1.05,
+     1.16
+    ],
+    "lift": 1.11,
+    "n": 9618
+   },
+   "lifecycle": {
+    "ci": [
+     1.09,
+     2.73
+    ],
+    "lift": 1.86,
+    "n": 121
+   },
+   "orchestrator": {
+    "ci": [
+     1.16,
+     1.33
+    ],
+    "lift": 1.24,
+    "n": 3213
+   },
+   "producer": {
+    "ci": [
+     0.61,
+     0.74
+    ],
+    "lift": 0.68,
+    "n": 6261
+   }
+  }
+ },
+ "repos": {
+  "git": {
+   "functions": 15027,
+   "h3_partial_spearman": 0.1,
+   "h5": {
+    "nulls": {
+     "dir": {
+      "lift": 1.49,
+      "null": 0.3987,
+      "observed": 0.5924,
+      "pairs": 1796
+     },
+     "dir_size": {
+      "lift": 1.49,
+      "null": 0.3953,
+      "observed": 0.5898,
+      "pairs": 1765
+     },
+     "repo": {
+      "lift": 3.32,
+      "null": 0.1793,
+      "observed": 0.5952,
+      "pairs": 1818
+     }
+    },
+    "pairs": 1818
+   },
+   "lift": {
+    "B": {
+     "consumer": {
+      "ci": [
+       0.99,
+       1.22
+      ],
+      "lift": 1.11,
+      "n": 4547
+     },
+     "lifecycle": {
+      "ci": [
+       0.0,
+       1.75
+      ],
+      "lift": 0.56,
+      "n": 34
+     },
+     "orchestrator": {
+      "ci": [
+       1.23,
+       1.49
+      ],
+      "lift": 1.36,
+      "n": 1772
+     },
+     "producer": {
+      "ci": [
+       0.63,
+       0.93
+      ],
+      "lift": 0.77,
+      "n": 2730
+     }
+    },
+    "D": {
+     "consumer": {
+      "ci": [
+       1.05,
+       1.19
+      ],
+      "lift": 1.13,
+      "n": 4547
+     },
+     "lifecycle": {
+      "ci": [
+       1.02,
+       3.68
+      ],
+      "lift": 2.13,
+      "n": 34
+     },
+     "orchestrator": {
+      "ci": [
+       1.42,
+       1.55
+      ],
+      "lift": 1.48,
+      "n": 1772
+     },
+     "producer": {
+      "ci": [
+       0.67,
+       0.78
+      ],
+      "lift": 0.72,
+      "n": 2730
+     }
+    },
+    "orig": {
+     "consumer": {
+      "ci": [
+       1.02,
+       1.24
+      ],
+      "lift": 1.14,
+      "n": 4547
+     },
+     "lifecycle": {
+      "ci": [
+       0.87,
+       5.06
+      ],
+      "lift": 2.75,
+      "n": 34
+     },
+     "orchestrator": {
+      "ci": [
+       1.32,
+       1.52
+      ],
+      "lift": 1.41,
+      "n": 1772
+     },
+     "producer": {
+      "ci": [
+       0.57,
+       0.79
+      ],
+      "lift": 0.68,
+      "n": 2730
+     }
+    }
+   },
+   "touches": {
+    "B": 1472,
+    "D": 26104,
+    "orig": 2638
+   }
+  },
+  "haproxy": {
+   "functions": 9760,
+   "h3_partial_spearman": 0.2,
+   "h5": {
+    "nulls": {
+     "dir": {
+      "lift": 1.89,
+      "null": 0.3475,
+      "observed": 0.6564,
+      "pairs": 6721
+     },
+     "dir_size": {
+      "lift": 1.71,
+      "null": 0.3841,
+      "observed": 0.6562,
+      "pairs": 6688
+     },
+     "repo": {
+      "lift": 6.88,
+      "null": 0.0954,
+      "observed": 0.6565,
+      "pairs": 6739
+     }
+    },
+    "pairs": 6739
+   },
+   "lift": {
+    "B": {
+     "consumer": {
+      "ci": [
+       1.04,
+       1.18
+      ],
+      "lift": 1.11,
+      "n": 3370
+     },
+     "lifecycle": {
+      "ci": [
+       0.72,
+       2.4
+      ],
+      "lift": 1.5,
+      "n": 41
+     },
+     "orchestrator": {
+      "ci": [
+       1.1,
+       1.31
+      ],
+      "lift": 1.21,
+      "n": 1005
+     },
+     "producer": {
+      "ci": [
+       0.59,
+       0.74
+      ],
+      "lift": 0.66,
+      "n": 2291
+     }
+    },
+    "D": {
+     "consumer": {
+      "ci": [
+       1.05,
+       1.17
+      ],
+      "lift": 1.11,
+      "n": 3370
+     },
+     "lifecycle": {
+      "ci": [
+       1.31,
+       2.62
+      ],
+      "lift": 1.91,
+      "n": 41
+     },
+     "orchestrator": {
+      "ci": [
+       1.17,
+       1.36
+      ],
+      "lift": 1.26,
+      "n": 1005
+     },
+     "producer": {
+      "ci": [
+       0.63,
+       0.73
+      ],
+      "lift": 0.68,
+      "n": 2291
+     }
+    },
+    "orig": {
+     "consumer": {
+      "ci": [
+       1.03,
+       1.17
+      ],
+      "lift": 1.1,
+      "n": 3370
+     },
+     "lifecycle": {
+      "ci": [
+       0.86,
+       2.73
+      ],
+      "lift": 1.76,
+      "n": 41
+     },
+     "orchestrator": {
+      "ci": [
+       1.11,
+       1.29
+      ],
+      "lift": 1.2,
+      "n": 1005
+     },
+     "producer": {
+      "ci": [
+       0.61,
+       0.76
+      ],
+      "lift": 0.68,
+      "n": 2291
+     }
+    }
+   },
+   "touches": {
+    "B": 7717,
+    "D": 32021,
+    "orig": 8140
+   }
+  },
+  "libgit2": {
+   "functions": 4477,
+   "h3_partial_spearman": 0.03,
+   "h5": {
+    "nulls": {
+     "dir": {
+      "lift": 1.57,
+      "null": 0.4267,
+      "observed": 0.668,
+      "pairs": 241
+     },
+     "dir_size": {
+      "lift": 1.39,
+      "null": 0.4769,
+      "observed": 0.6639,
+      "pairs": 238
+     },
+     "repo": {
+      "lift": 2.07,
+      "null": 0.3278,
+      "observed": 0.68,
+      "pairs": 250
+     }
+    },
+    "pairs": 250
+   },
+   "lift": {
+    "B": {
+     "consumer": {
+      "ci": [
+       0.89,
+       1.48
+      ],
+      "lift": 1.2,
+      "n": 1174
+     },
+     "lifecycle": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "lift": 0.0,
+      "n": 42
+     },
+     "orchestrator": {
+      "ci": [
+       0.69,
+       1.36
+      ],
+      "lift": 1.02,
+      "n": 392
+     },
+     "producer": {
+      "ci": [
+       0.44,
+       1.39
+      ],
+      "lift": 0.83,
+      "n": 935
+     }
+    },
+    "D": {
+     "consumer": {
+      "ci": [
+       1.06,
+       1.26
+      ],
+      "lift": 1.17,
+      "n": 1174
+     },
+     "lifecycle": {
+      "ci": [
+       0.7,
+       2.29
+      ],
+      "lift": 1.48,
+      "n": 42
+     },
+     "orchestrator": {
+      "ci": [
+       1.04,
+       1.32
+      ],
+      "lift": 1.18,
+      "n": 392
+     },
+     "producer": {
+      "ci": [
+       0.54,
+       0.82
+      ],
+      "lift": 0.67,
+      "n": 935
+     }
+    },
+    "orig": {
+     "consumer": {
+      "ci": [
+       0.87,
+       1.43
+      ],
+      "lift": 1.15,
+      "n": 1174
+     },
+     "lifecycle": {
+      "ci": [
+       0.0,
+       6.26
+      ],
+      "lift": 1.93,
+      "n": 42
+     },
+     "orchestrator": {
+      "ci": [
+       0.65,
+       1.28
+      ],
+      "lift": 0.94,
+      "n": 392
+     },
+     "producer": {
+      "ci": [
+       0.43,
+       1.15
+      ],
+      "lift": 0.74,
+      "n": 935
+     }
+    }
+   },
+   "touches": {
+    "B": 165,
+    "D": 2762,
+    "orig": 237
+   }
+  },
+  "libuv": {
+   "functions": 1836,
+   "h3_partial_spearman": 0.1,
+   "h5": {
+    "nulls": {
+     "dir": {
+      "lift": 1.88,
+      "null": 0.282,
+      "observed": 0.5304,
+      "pairs": 313
+     },
+     "dir_size": {
+      "lift": 1.86,
+      "null": 0.2844,
+      "observed": 0.5288,
+      "pairs": 312
+     },
+     "repo": {
+      "lift": 4.39,
+      "null": 0.1207,
+      "observed": 0.5304,
+      "pairs": 313
+     }
+    },
+    "pairs": 313
+   },
+   "lift": {
+    "B": {
+     "consumer": {
+      "ci": [
+       0.87,
+       1.25
+      ],
+      "lift": 1.05,
+      "n": 527
+     },
+     "lifecycle": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "lift": 0.0,
+      "n": 4
+     },
+     "orchestrator": {
+      "ci": [
+       0.57,
+       1.19
+      ],
+      "lift": 0.82,
+      "n": 44
+     },
+     "producer": {
+      "ci": [
+       0.43,
+       1.06
+      ],
+      "lift": 0.72,
+      "n": 305
+     }
+    },
+    "D": {
+     "consumer": {
+      "ci": [
+       0.94,
+       1.18
+      ],
+      "lift": 1.06,
+      "n": 527
+     },
+     "lifecycle": {
+      "ci": [
+       0.0,
+       2.19
+      ],
+      "lift": 0.76,
+      "n": 4
+     },
+     "orchestrator": {
+      "ci": [
+       0.85,
+       1.53
+      ],
+      "lift": 1.17,
+      "n": 44
+     },
+     "producer": {
+      "ci": [
+       0.69,
+       1.01
+      ],
+      "lift": 0.85,
+      "n": 305
+     }
+    },
+    "orig": {
+     "consumer": {
+      "ci": [
+       0.98,
+       1.34
+      ],
+      "lift": 1.17,
+      "n": 527
+     },
+     "lifecycle": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "lift": 0.0,
+      "n": 4
+     },
+     "orchestrator": {
+      "ci": [
+       0.65,
+       1.2
+      ],
+      "lift": 0.92,
+      "n": 44
+     },
+     "producer": {
+      "ci": [
+       0.49,
+       0.98
+      ],
+      "lift": 0.72,
+      "n": 305
+     }
+    }
+   },
+   "touches": {
+    "B": 349,
+    "D": 1680,
+    "orig": 445
+   }
+  }
+ },
+ "verdicts": {
+  "H1": {
+   "of": 4,
+   "per_repo_majority": "fail",
+   "pooled": "pass",
+   "repos_ci_excl_1": 2
+  },
+  "H2": {
+   "pooled": "fail"
+  },
+  "H3": {
+   "of": 4,
+   "positive_repos": 4,
+   "verdict": "pass"
+  },
+  "H4": {
+   "consumer_gt_producer_repos": 4,
+   "of": 4,
+   "pooled": "pass"
+  },
+  "H5": {
+   "of": 4,
+   "repos_ge_1_5": 3,
+   "verdict": "pass"
+  },
+  "H5_size_matched": {
+   "of": 4,
+   "repos_ge_1_5": 2,
+   "verdict": "fail"
+  }
+ }
+}

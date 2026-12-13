@@ -1,0 +1,69 @@
+{
+  "kind": "job",
+  "job": "REPRTEST",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "notes": "samples/jcl/REPRTEST.jcl (#10497): its one step runs the cataloged procedure REPROC (app/proc/REPROC.prc, IDCAMS, SYSIN CNTL member REPROCT, copied to carddemo-reproct.idc), which unloads AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS to TRANSACT.BKUP(+1), LRECL=350. The procedure's expansion and its DD overrides are this case file (register F4). The first step is NOT part of the JCL: it loads the cluster, which the job expects to exist, from the shipped DALYTRAN.PS (300 records, 300 distinct keys) with the TRANFILE load statement. The IDCAMS oracle is det/idcams_model.py. GDG limit from app/jcl/DEFGDGB.jcl.",
+  "gdgs": {
+    "AWS.M2.CARDDEMO.TRANSACT.BKUP": {
+      "limit": 5,
+      "reclen": 350
+    }
+  },
+  "steps": [
+    {
+      "case": "carddemo-reprtest-load",
+      "idcams": {
+        "deck": "carddemo-combtran-step10.idc",
+        "dds": {
+          "TRANSACT": {
+            "reclen": 350
+          },
+          "TRANVSAM": {
+            "cluster": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS",
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ]
+          }
+        }
+      },
+      "inputs": {
+        "TRANSACT": "@corpus/app/data/EBCDIC/AWS.M2.CARDDEMO.DALYTRAN.PS"
+      }
+    },
+    {
+      "case": "carddemo-reprtest-idcams",
+      "idcams": {
+        "deck": "carddemo-reproct.idc",
+        "dds": {
+          "FILEIN": {
+            "cluster": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS",
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ]
+          },
+          "FILEOUT": {
+            "reclen": 350,
+            "compare": true
+          }
+        }
+      },
+      "feeds": {
+        "FILEIN": {
+          "step": "carddemo-reprtest-load",
+          "dd": "TRANVSAM"
+        }
+      },
+      "gdg_out": {
+        "FILEOUT": "AWS.M2.CARDDEMO.TRANSACT.BKUP"
+      }
+    }
+  ]
+}

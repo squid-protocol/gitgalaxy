@@ -203,6 +203,8 @@
            CALL 'CBLTDLI' USING F-REPL PCB1 IOA
            PERFORM SHOW1
       * 27 REPL with no get-hold just before: DJ
+      *    (this GU ends the hold that step 26's REPL kept)
+           CALL 'CBLTDLI' USING F-GU PCB1 IOA Q-DEPT Q-EMP
            CALL 'CBLTDLI' USING F-REPL PCB1 IOA
            PERFORM SHOW1
            MOVE 'E002' TO Q-EMP-NO

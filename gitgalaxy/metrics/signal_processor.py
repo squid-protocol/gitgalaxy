@@ -153,10 +153,11 @@ class SignalProcessor:
         arch_key = next((k for k in inference_model if k.startswith("ARCHETYPES_K")), None)
         self.GLOBAL_ARCHETYPES = inference_model.get(arch_key, {}) if arch_key else {}
 
-        # #1157: (live vector length, centroid length, centroid name) combinations
-        # already warned about by _classify_archetype, so a drifted model logs once
-        # per instance rather than once per classified function.
-        self._archetype_dim_mismatch_warned: set[tuple[int, int, str]] = set()
+        # #1157 width guard: how many classifications were refused because the live
+        # vector's width did not match the trained centroids, and whether that has
+        # already been reported once (one WARNING per instance, not one per file).
+        self.archetype_width_mismatches = 0
+        self._width_mismatch_reported = False
 
         # Fetch Structural Constants
         physics = getattr(config, "ENGINE_CONSTANTS", {})
@@ -211,24 +212,26 @@ class SignalProcessor:
         if not archetypes_dict:
             return best_match, 0.0, fingerprint
 
-        for arch_name, centroid_vector in archetypes_dict.items():
-            # #1157: a live vector whose width differs from the trained centroid
-            # is schema drift. Comparing a truncated prefix yields a confidently
-            # wrong label, so refuse to classify at all and say so (once per
-            # distinct mismatch -- this runs for every function in a scan).
-            if len(scaled_vector) != len(centroid_vector):
-                mismatch_key = (len(scaled_vector), len(centroid_vector), arch_name)
-                if mismatch_key not in self._archetype_dim_mismatch_warned:
-                    self._archetype_dim_mismatch_warned.add(mismatch_key)
-                    self.logger.warning(
-                        "Archetype dimension mismatch: live feature vector has %d dimensions but "
-                        "centroid %r has %d; refusing to classify (Unclassified) instead of truncating.",
-                        len(scaled_vector),
-                        arch_name,
-                        len(centroid_vector),
-                    )
-                return "Unclassified", 0.0, {}
+        # #1157: a vector of a different width than the model was trained on cannot be
+        # compared meaningfully (a truncated comparison yields a confidently wrong label).
+        # Check every centroid once, before any distance is computed, and refuse to classify.
+        live_width = len(scaled_vector)
+        trained_widths = {len(centroid) for centroid in archetypes_dict.values()}
+        if trained_widths != {live_width}:
+            self.archetype_width_mismatches += 1
+            if not self._width_mismatch_reported:
+                self._width_mismatch_reported = True
+                self.logger.warning(
+                    "Archetype width mismatch (#1157): live feature vector has %d values but the "
+                    "trained centroids have width(s) %s; the vector was not classified (labelled "
+                    "Unclassified). Further refusals are counted silently in "
+                    "SignalProcessor.archetype_width_mismatches.",
+                    live_width,
+                    ", ".join(str(w) for w in sorted(trained_widths)),
+                )
+            return "Unclassified", 0.0, {}
 
+        for arch_name, centroid_vector in archetypes_dict.items():
             dist_sq = 0.0
             for live_value, centroid_value in zip(scaled_vector, centroid_vector, strict=True):
                 dist_sq += (live_value - centroid_value) ** 2
@@ -396,6 +399,7 @@ class SignalProcessor:
                         "ownership_entropy": 0.0,
                         # temporal-crucible#29: Hassan change entropy (HCM1_LD_30), from the chronometer.
                         "change_entropy": float(meta.get("temporal_telemetry", {}).get("change_entropy", 0.0)),
+                        **self._history_columns(meta),
                         "author_distribution": 0.0,
                         "ownership": dominant_author,
                         "domain_context": {
@@ -437,6 +441,7 @@ class SignalProcessor:
                         "ownership_entropy": 0.0,
                         # temporal-crucible#29: Hassan change entropy (HCM1_LD_30), from the chronometer.
                         "change_entropy": float(meta.get("temporal_telemetry", {}).get("change_entropy", 0.0)),
+                        **self._history_columns(meta),
                         "author_distribution": 0.0,
                         "ownership": ghost_meta.get("ownership", "Unknown Architect"),
                         "domain_context": {
@@ -504,6 +509,7 @@ class SignalProcessor:
                         "ownership_entropy": 0.0,  # <-- FIX: Documentation has no logic entropy
                         # temporal-crucible#29: Hassan change entropy (HCM1_LD_30), from the chronometer.
                         "change_entropy": float(meta.get("temporal_telemetry", {}).get("change_entropy", 0.0)),
+                        **self._history_columns(meta),
                         "author_distribution": 0.0,  # <-- FIX: Plaintext changelogs don't have Authorship Centralization risk
                         "ownership": dominant_author,
                         "indentation_style": self._calc_indentation_style(raw_signals),
@@ -807,7 +813,7 @@ class SignalProcessor:
                     temp_branches = 0
                     temp_args = 0
                 else:
-                    temp_branches = signals.get("branch", 0)
+                    temp_branches = signals.get("branch", 0) + signals.get("short_circuit", 0)
                     temp_args = signals.get("args", 0)
 
                 temp_signals = temp_branches + temp_args
@@ -851,6 +857,7 @@ class SignalProcessor:
                 "ownership_entropy": ownership_score,
                 # temporal-crucible#29: Hassan change entropy (HCM1_LD_30), from the chronometer.
                 "change_entropy": float(meta.get("temporal_telemetry", {}).get("change_entropy", 0.0)),
+                **self._history_columns(meta),
                 "author_distribution": silo_exposure,
                 "ownership": dominant_author,
                 "indentation_style": self._calc_indentation_style(signals),
@@ -1213,7 +1220,7 @@ class SignalProcessor:
 
                 if btw is not None and btw > 0.05:
                     ai_topology["insights"].append(
-                        "Cognitive Choke Point: The AI sits on the shortest path between major system domains (High Betweenness). It is acting as an intelligent router, filter, or mandatory data transformer."
+                        "Cognitive Choke Point: The AI sits on the shortest path between major system domains (High Betweenness, a structural measure, not a validated fix-risk predictor)."
                     )
 
             ai_topology["signal_mass"] = {
@@ -1416,6 +1423,13 @@ class SignalProcessor:
     # FORENSIC EQUATIONS (The Structural Models)
     # ==========================================================================
 
+    @staticmethod
+    def _history_columns(meta: dict[str, Any]) -> dict[str, Any]:
+        """The chronometer's activity readings in plain units, for the file_data columns; absent keys stay absent (NULL = not measured)."""
+        tel = meta.get("temporal_telemetry", {})
+        keys = ("commits_365d", "commits_90d", "days_since_last_change", "authors_365d", "top_author_share_365d")
+        return {k: tel[k] for k in keys if k in tel}
+
     def _calc_raw_temporal_signals(self, temp: dict[str, Any]) -> tuple[float, float]:
         """Calculates Stability (Age) and Raw Churn (Seismic Frequency)."""
         if not temp or not temp.get("is_git_tracked", False) or temp.get("history_unreliable", False):
@@ -1549,7 +1563,7 @@ class SignalProcessor:
         # and files under 15 were forced to a flat 5.0), which put a cliff at 15 and
         # a discontinuity at 50/51 for the same branchless file (#2655). The old
         # "provably empty tiny file scores a true zero" carve-out is a special case.
-        branches = raw_signals.get("branch", 0)
+        branches = raw_signals.get("branch", 0) + raw_signals.get("short_circuit", 0)
         if branches == 0:
             return 0.0, 0.0
 

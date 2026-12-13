@@ -65,7 +65,15 @@ DEFINITION: dict[str, Any] = {
     # cpython_jinja/layout.html and fed phantom tech debt). TOP-LEVEL property,
     # not a rule (the #2806 language_lens pre-compiler trap).
     "invocation_model": "positional",
+    # #10126: `<script src>` / `<link href>` hold URLs, resolved from the page by URL rules, never by the
+    # repo-wide name search. TOP-LEVEL property, not a rule.
+    "imports_are_url_references": True,
     "lexical_family": "block_exclusive",
+    # #9556: an SSI directive is an HTML comment, blanked before the code-stream rules run, so `macros` also
+    # counts it on the raw text (the same directive list as the code-stream rule).
+    "raw_directive_rules": {
+        "macros": re.compile(r"(?P<hit><!--#[ \t]*(?:include|exec|echo|config|if|else|endif)\b)", re.I),
+    },
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_UNSUPPORTED,
@@ -90,13 +98,13 @@ DEFINITION: dict[str, Any] = {
             r"<(?:details|summary|noscript)(?=[ \t\n\r\f/>])|\b(?:v-if|ng-if|x-if|hx-swap)=(?:\"[^\"]*\"|'[^']*')|\*ngIf=(?:\"[^\"]*\"|'[^']*')|\{%\s*(?:if|elif|else|endif)\s*[^%]*%\}|\{\{#if\s+[^}]+\}\}",
             re.I,
         ),
-        # 2. args (Parameters / Coupling)
+        # 2. args (Calls & Signatures With Arguments)
         # Attribute signatures defining input coupling. Bounded to prevent ReDoS on massive data attrs.
         "args": re.compile(
             r"\b(data-[a-zA-Z0-9_-]+|aria-[a-z]+|name|value|placeholder|for|alt|step|min|max)(?:[ \t\n\r\f]*=[ \t\n\r\f]*(?:\"[^\"]*\"|'[^']*'|[^ \t\n\r\f>\"']+))?",
             re.IGNORECASE,
         ),
-        # 3. linear (Sequential Boundaries)
+        # 3. structural_boundaries (Structural Keywords)
         # Structural document flow tags. Includes 1990 CERN tags (<nextid>, <address>) alongside modern semantic ones.
         "structural_boundaries": re.compile(
             r"<(?:html|head|body|main|section|article|header|footer|div|span|p|h[1-6]|ul|ol|li|dl|dt|dd|nav|aside|figure|figcaption|search|address|nextid|hp[1-2]|dir|menu)(?=[ \t\n\r\f/>])",
@@ -125,7 +133,7 @@ DEFINITION: dict[str, Any] = {
             re.IGNORECASE,
         ),
         # --- PHASE 2: RISK ENGINE (Structural Integrity & Debt) ---
-        # 6. safety (Defensive Programming / Validation)
+        # 6. safety (Defensive Checks: assert/try/guards, validation)
         # Browser security and validation constraints.
         # BUG FIX: `pattern="..."`/`sandbox="..."`/`rel="noopener..."`/
         # `integrity="..."` were inside the shared `\b(...)\b` group.
@@ -139,7 +147,7 @@ DEFINITION: dict[str, Any] = {
             r"|integrity=(?:\"[^\"]*\"|'[^']*')|<meta\s+http-equiv=(?:\"Content-Security-Policy\"|'Content-Security-Policy')",
             re.I,
         ),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_bypasses (Unsafe Constructs: unguarded target=_blank, javascript: links, inline eval)
         # Actively bypasses standard browser safety (e.g. target="_blank" without noopener).
         "safety_bypasses": re.compile(
             r"target=(?:\"_blank\"|'_blank')(?!\s+rel=(?:\"noopener\"|'noopener'))|href=(?:\"javascript:[^\"]*\"|'javascript:[^']*')|on[a-z]+=(?:\"[^\"]*(?:eval\(|document\.write\()|'[^']*(?:eval\(|document\.write\()')",
@@ -179,7 +187,7 @@ DEFINITION: dict[str, Any] = {
             r"|<iframe(?![^>]*\bsrcdoc=)(?=[ \t\n\r\f/>])",
             re.I,
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Exposed identifiers and metadata consumption surface.
         "api": re.compile(
             r"\b(?:id|name|role|exportparts|part|itemprop|itemscope|itemtype)=(?:\"[^\"]*\"|'[^']*')|<slot(?=[ \t\n\r\f/>])|<meta\s+(?:property=(?:\"og:|'og:)|name=(?:\"twitter:|'twitter:))",
@@ -348,13 +356,13 @@ DEFINITION: dict[str, Any] = {
         "explicit_casts": None,
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(r"\b(?:process\.exit|history\.back|window\.close)\s*\(", re.I),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(?:setTimeout|setInterval)\s*\(", re.I),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": None,
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": None,
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         # BUG FIX: `aria-disabled="true"` ended on `"`, inside the same
         # shared trailing-`\b` trap as safety/concurrency above. It
         # happened to still match in practice only because "disabled" is
@@ -370,7 +378,7 @@ DEFINITION: dict[str, Any] = {
             r'\b(?:removeEventListener|clearInterval|clearTimeout|remove|innerHTML\s*=\s*[\'"][\'"])\s*\(',
             re.I,
         ),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         # Declarative and Shadow DOM boundaries.
         # #2766: contract-level absence. template/shadowroot/slot are DOM rendering
         # isolation, not name-visibility markers; html has no name-visibility
@@ -378,7 +386,7 @@ DEFINITION: dict[str, Any] = {
         "encapsulation": None,
         # 48. listeners (Event Listeners / Observers)
         # Event sinks waiting for state broadcast.
-        "listeners": re.compile(r"\bhx-trigger|v-on:|@[a-z]+=|addEventListener|on[a-z]+=", re.I),
+        "listeners": re.compile(r"\b(?:hx-trigger|v-on:|addEventListener)\b|@[a-z]+=|\bon[a-z]+=", re.I),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(?:data-skip|data-ignore|mock-data|test-skip)\b", re.I),
     },

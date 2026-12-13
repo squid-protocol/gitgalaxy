@@ -38,7 +38,7 @@ def test_assembly_immutability_no_fire(line):
         "fns[0].apply(null, args)",  # after a bracket
         "a\n  .bind(this)",  # after whitespace
         "f.call()",  # no word char after the paren
-        "Object.assign(a, b)",
+        "Object.defineProperty(a, b, c)",
         "arguments.length",
         "Reflect.get(a, b)",
     ],

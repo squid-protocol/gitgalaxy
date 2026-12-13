@@ -1,0 +1,16 @@
+# java_spot.py's default sample: one fast loop over the shapes Java-likeness work moves (proto/java-like).
+# Two 01 records overlaying each other (BMS input / output maps, proto `variants`):
+carddemo-menu
+carddemo-billpay
+carddemo-acctupdate
+carddemo-cardupdate
+carddemo-copaus0c
+cbsa-bnk1cac
+cbsa-bnk1tfn
+# Guards: one case per other estate (a change there is a regression to read)
+asynccc-getpol
+genapp-lgucus01
+health-hcp1bi01
+mortgage-cmort
+zecs-zecs001
+cruc-hx-attr-bytes

@@ -43,11 +43,18 @@ DEFINITION: dict[str, Any] = {
     "shebangs": ["groovy"],
     # LEXICAL FAMILY
     "lexical_family": "standard_block",
+    # #3641: group 2 of `_dependency_capture` is a `.groovy` path a script loads from its own
+    # directory (`loadScript(new File("${scriptDir}/x.groovy"))`), recorded as `./x.groovy`. A `./`
+    # or `../` token is never a package.
+    # #10126: groups 4 to 6 are the same thing spelled through an untyped file variable, Gradle's
+    # `apply from:` and Jenkins' `load`.
+    "module_path_capture_group": (2, 4, 5, 6),
+    "local_import_prefixes": ("./", "../"),
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals"},
+        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION,  # #3359 C1 annotation guard; #4124 `X<T>(`
         # #3359 (contract C2): keywords and special forms, never calls
@@ -65,8 +72,12 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)
-        "branch": re.compile(r"\b(if|else|switch|case|default|for|while|in)\b|\?"),
-        # 2. args (Parameters / Coupling)
+        # #8912: the `?` of the safe-navigation `?.` (and safe index `?[`) is a
+        # null guard on a member access, not a ternary: only a `?` not followed
+        # by `.` / `[` counts (ternary `a ? b : c`; Elvis `?:` counts once).
+        "branch": re.compile(r"\b(if|else|switch|case|default|for|while|in)\b|\?(?![.\[])"),
+        "short_circuit": re.compile(r"&&|\|\|"),
+        # 2. args (Calls & Signatures With Arguments)
         # Captures standard method arguments and Groovy closures (x, y ->)
         # CRITICAL FIX: Anchored the parenthesis capture to method signatures so it
         # doesn't hallucinate every standard method call or if-statement in the file.
@@ -195,7 +206,7 @@ DEFINITION: dict[str, Any] = {
             + r"$]{0,100}|)[ \t\n]*->",
             re.M,
         ),
-        # 3. linear (Sequential Boundaries)
+        # 3. structural_boundaries (Structural Keywords)
         "structural_boundaries": re.compile(
             r"\b(def|class|interface|trait|enum|record|import|package|extends|implements|return|yield|sealed|permits|non-sealed)\b"
         ),
@@ -310,10 +321,10 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK ENGINE (Structural Integrity) ---
-        # 6. safety (Defensive Programming / Validation)
+        # 6. safety (Defensive Checks: assert/try/guards)
         # C1: Optional is a type name; @Immutable is not runtime validation (twin of java.py).
         "safety": re.compile(r"\b(try|catch|finally|assert|instanceof)\b|@(?:Valid|Validated|NotNull|NonNull)"),
-        # 7. safety_neg (Safety Bypasses / Unchecked Types)
+        # 7. safety_bypasses (Unsafe Constructs: null, broad catches, warning suppression)
         "safety_bypasses": re.compile(
             r"\b(null)\b|return\s+null|catch\s*\(\s*(?:Exception|Throwable)\b|@SuppressWarnings|@SneakyThrows|\.get\(\)"
         ),
@@ -331,7 +342,7 @@ DEFINITION: dict[str, Any] = {
             # file(...) call form are the io constructs.
             r"\b(File|Files|Paths|FileReader|FileWriter|Socket|Connection|ResultSet)\b|\bfile\s*\("
         ),
-        # 10. api (Public Surface Area)
+        # 10. api (Public / Exported Surface)
         # Groovy classes/methods are implicitly public by default, making the whole file highly exposed.
         # BUG FIX #2730 (api contract): a bare `\bpublic\b` counted the
         # access modifier ANYWHERE in the code stream -- inside a string
@@ -486,7 +497,18 @@ DEFINITION: dict[str, Any] = {
             r"\b(invokeMethod|getProperty|setProperty|methodMissing|propertyMissing|ExpandoMetaClass|metaClass)\b"
         ),
         # 24. import (Dependency Inclusions)
-        "import": re.compile(r"^[ \t]*import\s+(?:static[ \t]+)?[\w.]+;?", re.M),
+        # #3641: C1, a loader call is the statement: `loadScript(new File(..))` / `runScript(f)`.
+        # `def loadScript(f)` and a typed parameter list are declarations, not loads.
+        "import": re.compile(
+            r"^[ \t]*import\s+(?:static[ \t]+)?[\w.]+;?"
+            r"|(?<![\w$.])(?<!def )(?:loadScript|runScript)[ \t]*\([ \t]*"
+            r"(?:new[ \t]+File\b|[A-Za-z_]\w{0,128}[ \t]*[),.])"
+            # #10126: Gradle's `apply from:` and Jenkins' `load 'x.groovy'` statements
+            r"|^[ \t]*apply(?:[ \t]*\([ \t]*|[ \t]+)from[ \t]*:"
+            r"|^[ \t]*(?:(?:def[ \t]+)?\w{1,128}[ \t]*=[ \t]*)?"
+            r"load(?:[ \t]*\([ \t]*|[ \t]+)[\"'][^\"'\n]{1,300}\.groovy[\"']",
+            re.M,
+        ),
         # BUG FIX: this key was entirely absent (not `None`), so Groovy
         # imports never fed the dependency graph at all -- unlike every
         # other JVM-family language here (e.g. java), which pairs
@@ -498,7 +520,31 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"*]+(?:[ \t\n]*\.[ \t\n]*["
             + ID_CONTINUE
-            + r"*]+)*)[ \t]*;?",
+            + r"*]+)*)[ \t]*;?"
+            # #3641: group 2, a script loaded by its file path (DBB build scripts): a literal
+            # `new File(..)` handed to loadScript / runScript / evaluate, or kept in a `File x =`
+            # for a later load. `scriptDir` is the loading script's own directory; a path built
+            # from any other variable (a `$` left in it) is not resolvable and draws nothing.
+            r"|(?:\b(?:loadScript|runScript|evaluate)(?:[ \t]*\([ \t]*|[ \t]+)"
+            r"|\bFile[ \t]+\w{1,128}[ \t]*=[ \t]*)"
+            r"new[ \t]+File[ \t]*\([ \t]*(?:scriptDir[ \t]*,[ \t]*)?"
+            r"[\"'](?:\$\{scriptDir\}/|\$scriptDir/)?"
+            r"([^\"'$\n]{1,300}?\.groovy)[\"'][ \t]*\)"
+            # #10126: groups 3 (the variable) and 4 (its path), `def f = new File(..)` that a loader
+            # takes later in the file; a File that is never loaded draws nothing.
+            r"|^[ \t]*(?:@Field[ \t]+)?(?:(?:def|final)[ \t]+)?([" + ID_CONTINUE + r"]{1,128})[ \t]*=[ \t]*"
+            r"new[ \t]+File[ \t]*\([ \t]*(?:scriptDir[ \t]*,[ \t]*)?"
+            r"[\"'](?:\$\{scriptDir\}/|\$scriptDir/)?"
+            r"([^\"'$\n]{1,300}?\.groovy)[\"'][ \t]*\)"
+            r"(?=[\s\S]{0,4000}?\b(?:loadScript|runScript|evaluate)(?:[ \t]*\([ \t]*|[ \t]+)"
+            r"\3(?![" + ID_CONTINUE + r"]))"
+            # #10126: group 5, a Gradle script plugin; `$rootDir`, a URL or a variable draws nothing
+            r"|^[ \t]*apply(?:[ \t]*\([ \t]*|[ \t]+)from[ \t]*:[ \t]*(?:(?:project\.)?file[ \t]*\([ \t]*)?"
+            r"[\"'](?:\$\{projectDir\}/|\$projectDir/)?"
+            r"([^\"'$:\n]{1,300}?\.(?:gradle|groovy))[\"'](?![ \t]*\+)"
+            # #10126: group 6, a Jenkins `load 'x.groovy'` step with a literal path
+            r"|^[ \t]*(?:(?:def[ \t]+)?[" + ID_CONTINUE + r"]{1,128}[ \t]*=[ \t]*)?"
+            r"load(?:[ \t]*\([ \t]*|[ \t]+)[\"']([^\"'$:\n]{1,300}?\.groovy)[\"'](?![ \t]*\+)",
             re.M,
         ),
         # 25. ownership (Authorship Metadata)
@@ -579,19 +625,21 @@ DEFINITION: dict[str, Any] = {
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(r"\b(throw|System\.exit|GradleException)\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(Thread\.sleep|sleep)\b"),
         # 43. bitwise_ops (Bitwise Operations)
         # EXCLUDES `<<` and `>>` because Groovy heavily overloads `<<` for list/stream appending.
-        "bitwise_ops": re.compile(r"\^|~"),
+        # #8912: `=~` / `==~` (regex find / match) and the `~/.../` pattern
+        # operator are regex operators, not bit operations.
+        "bitwise_ops": re.compile(r"\^|(?<![=~])~(?![ \t]*/)"),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(synchronized|ReentrantLock|ReadWriteLock|Semaphore|Lock|Mutex)\b"),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         # BUG FIX: `@Immutable` is `@`-prefixed -- same leading-\b bug.
         "immutability_locks": re.compile(r"\bfinal\b|@Immutable"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(close|dispose|shutdown)\b\s*\("),
-        # 47. encapsulation (Access Modifiers / Encapsulation)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected)\b"),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(r"\b(addListener|on[" + CAPITAL + r"][" + ID_CONTINUE + r"]*|subscribe)\b"),

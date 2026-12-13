@@ -5,6 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -470,24 +471,6 @@
    "reason": "isErrFlgOn() checks f6_WS_ERR_FLG.equals(\"Y\"); setting \"X\" vs \"N\" returns false under both values."
   },
   {
-   "id": "1db72b90ed",
-   "op": "DEL",
-   "line": 997,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f108_TCATCDI, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f108_TCATCDI, CS); */",
-   "verdict": "equivalent",
-   "reason": "f108_TCATCDI cleared in p1() is immediately overwritten by record read or never read on error."
-  },
-  {
-   "id": "b7718b2713",
-   "op": "DEL",
-   "line": 1004,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f150_MNAMEI, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f150_MNAMEI, CS); */",
-   "verdict": "equivalent",
-   "reason": "f150_MNAMEI cleared in p1() is immediately overwritten by record read or never read on error."
-  },
-  {
    "id": "29ce4895e5",
    "op": "COR",
    "line": 1051,
@@ -506,33 +489,6 @@
    "reason": "Condition check after XCTL is unreachable because XCTL returns NORMAL and terminates via Goback."
   },
   {
-   "id": "3c3255aa3b",
-   "op": "LIT",
-   "line": 1087,
-   "before": "DetCics.subfields(sub3, \"CURDATE\", f55_CURDATEL, f58_CURDATEA, f184_CURDATEC, f186_CURDATEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XURDATE\", f55_CURDATEL, f58_CURDATEA, f184_CURDATEC, f186_CURDATEH, CS);",
-   "verdict": "equivalent",
-   "reason": "CURDATE has default display attributes so subfield mapping has no effect on screen output."
-  },
-  {
-   "id": "bfbba078a9",
-   "op": "LIT",
-   "line": 1089,
-   "before": "DetCics.subfields(sub3, \"PGMNAME\", f61_PGMNAMEL, f64_PGMNAMEA, f190_PGMNAMEC, f192_PGMNAMEH, CS);",
-   "after": "DetCics.subfields(sub3, \"XGMNAME\", f61_PGMNAMEL, f64_PGMNAMEA, f190_PGMNAMEC, f192_PGMNAMEH, CS);",
-   "verdict": "equivalent",
-   "reason": "PGMNAME has default display attributes so subfield mapping has no effect on screen output."
-  },
-  {
-   "id": "3244c7c486",
-   "op": "LIT",
-   "line": 1103,
-   "before": "DetCics.subfields(sub3, \"TCATCD\", f103_TCATCDL, f106_TCATCDA, f232_TCATCDC, f234_TCATCDH, CS);",
-   "after": "DetCics.subfields(sub3, \"XCATCD\", f103_TCATCDL, f106_TCATCDA, f232_TCATCDC, f234_TCATCDH, CS);",
-   "verdict": "equivalent",
-   "reason": "TCATCD has default display attributes so subfield mapping has no effect on screen output."
-  },
-  {
    "id": "c91426ed47",
    "op": "ROR",
    "line": 1131,
@@ -540,33 +496,6 @@
    "after": "if (to > 0) return GOTO | to;",
    "verdict": "unreachable",
    "reason": "Condition check in SEND-MAP is inside if (planned5[0] != 0), which is false in all deterministic test runs."
-  },
-  {
-   "id": "f0e94c62c8",
-   "op": "DEL",
-   "line": 1302,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f90_TRNIDI, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f90_TRNIDI, CS); */",
-   "verdict": "equivalent",
-   "reason": "f90_TRNIDI map input field cleared in INITIALIZE-ALL-FIELDS is never read by SEND MAP or application logic."
-  },
-  {
-   "id": "faf3ab678e",
-   "op": "DEL",
-   "line": 1304,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f102_TTYPCDI, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f102_TTYPCDI, CS); */",
-   "verdict": "equivalent",
-   "reason": "f102_TTYPCDI map input field cleared in INITIALIZE-ALL-FIELDS is never read by SEND MAP or application logic."
-  },
-  {
-   "id": "805d7ed2cf",
-   "op": "DEL",
-   "line": 1307,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f126_TRNAMTI, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f126_TRNAMTI, CS); */",
-   "verdict": "equivalent",
-   "reason": "f126_TRNAMTI map input field cleared in INITIALIZE-ALL-FIELDS is never read by SEND MAP or application logic."
   }
  ]
 }

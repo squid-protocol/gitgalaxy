@@ -52,7 +52,10 @@ GOLDEN_WRITER = [PY, "tests/tools/crucible_check.py", "--update", "--yes"]
 # on all three sides), then the region's writer re-renders it. path -> (begin, end, writer).
 REGIONS: dict[str, tuple[str, str, list[str]]] = {
     "docs/language_status/mutation_testing.md": (
-        "<!-- mutation-scores -->", "<!-- /mutation-scores -->", [PY, "tests/tools/mutation_scores.py", "table"]),
+        "<!-- mutation-scores -->",
+        "<!-- /mutation-scores -->",
+        [PY, "tests/tools/mutation_scores.py", "table"],
+    ),
 }
 RECORDS = re.compile(r"^tests/equivalence/(det_sweep_coverage/[^/]+\.json|[^/]+/evidence\.json)$"
                      r"|^docs/self_scan/graph_comparison_ledger\.json$")  # fmt: skip
@@ -184,7 +187,11 @@ def main(argv: list[str] | None = None) -> int:
               "never rebase); nothing changed")  # fmt: skip
         return 2
     if args.dry_run:
-        print(f"merge_main: dry run, {len(paths)} conflict(s), all resolvable" if paths else "merge_main: dry run, merges clean")
+        print(
+            f"merge_main: dry run, {len(paths)} conflict(s), all resolvable"
+            if paths
+            else "merge_main: dry run, merges clean"
+        )
         return 0
     m = git("merge", "--no-edit", "--no-ff", args.base)
     if m.returncode == 0:

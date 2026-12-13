@@ -656,6 +656,11 @@ def test_dispatch_plumbing_of_a_program_with_no_handler_label_is_settled():
     assert _flow(_FLOW, entry, entry.replace('"A"', '"B"'))["result"] == "flow-plumbing"
 
 
+def test_a_mutant_line_past_the_port_text_is_no_fact_not_a_crash():
+    past = len(_FLOW.splitlines()) + 5
+    assert sa.port_fact(_FLOW, {"line": past, "before": "        return 1;", "after": "        return 2;"}) is None
+
+
 def test_dispatch_plumbing_is_not_settled_when_a_label_or_a_return_can_exist():
     guard = "        if (to >= 0) return GOTO | to;"
     for bad in (
@@ -952,3 +957,793 @@ def test_eib_resp_is_not_settled_when_anything_reads_it_or_the_edit_leaves_the_c
     assert not _eib_settled(unsafe, bad, bad.replace("? 0 : 36", "? 1 : 36"))
     readlocal = _EIBTXT.replace("void run() {", "void run() { use(resp7);")
     assert not _eib_settled(readlocal, _ER_LOCAL, _ER_LOCAL.replace("? 0 : 36", "? 1 : 36"))
+
+
+_DOM_TXT = """\
+class P {
+    private static final byte[] IMAGE_s_STAT = Base64.getDecoder().decode(String.join("",
+        "ICA="));
+    private final Storage s_STAT = new Storage(IMAGE_s_STAT.length);
+    private final Field f1_STAT = Field.group(s_STAT, 0, 2);
+    private final Field f2_STAT1 = Field.alphanumeric(s_STAT, 0, 1, false);
+    private final Field f3_STAT2 = Field.alphanumeric(s_STAT, 1, 1, false);
+    private void reset() {
+        System.arraycopy(IMAGE_s_STAT, 0, s_STAT.bytes, 0, IMAGE_s_STAT.length);
+    }
+    public void run() {
+        reset();
+        show();
+        deadStores();
+        liveStore();
+    }
+    private void show() {
+        Cobol.move("00", f1_STAT, CS);
+        if (Cobol.compare(f2_STAT1, "9", CS) == 0) {
+            Cobol.store(f3_STAT2, "1", false, CS);
+        }
+    }
+    private void deadStores() {
+        Cobol.store(f2_STAT1, "A", false, CS);
+        Cobol.move("00", f1_STAT, CS);
+        Cobol.compare(f3_STAT2, "0", CS);
+    }
+    private void liveStore() {
+        Cobol.store(f2_STAT1, "A", false, CS);
+        perform(1, 1);
+        Cobol.move("00", f1_STAT, CS);
+    }
+}
+"""
+
+
+def test_inert_image_dominated_by_cobol_store_or_move():
+    got_lit = _plumb(_DOM_TXT, '        "ICA="));', '        "XCA="));')
+    assert got_lit and got_lit["result"] == "inert-image"
+    got_copy = _plumb(
+        _DOM_TXT,
+        "        System.arraycopy(IMAGE_s_STAT, 0, s_STAT.bytes, 0, IMAGE_s_STAT.length);",
+        "        /* System.arraycopy(IMAGE_s_STAT, 0, s_STAT.bytes, 0, IMAGE_s_STAT.length); */",
+    )
+    assert got_copy and got_copy["result"] == "inert-image"
+
+    # Negative: if f2_STAT1 is read before any top-level store in another method, must not settle.
+    unread_dom = _DOM_TXT.replace(
+        "private void liveStore() {", 'private void liveStore() { Cobol.compare(f2_STAT1, "0", CS);'
+    )
+    assert _plumb(unread_dom, '        "ICA="));', '        "XCA="));') is None
+
+
+def test_cobol_store_dominated():
+    got_dead = _plumb(
+        _DOM_TXT,
+        '        Cobol.store(f2_STAT1, "A", false, CS);',
+        '        /* Cobol.store(f2_STAT1, "A", false, CS); */',
+    )
+    assert got_dead and got_dead["result"] == "store-dominates-read"
+
+    # Negative: perform() between store and overwrite blocks dominance.
+    lines = _DOM_TXT.splitlines()
+    live_line = next(i for i, ln in enumerate(lines, 1) if "private void liveStore()" in ln) + 1
+    assert (
+        sa.port_fact(
+            _DOM_TXT,
+            {
+                "line": live_line,
+                "before": '        Cobol.store(f2_STAT1, "A", false, CS);',
+                "after": '        /* Cobol.store(f2_STAT1, "A", false, CS); */',
+            },
+        )
+        is None
+    )
+
+
+def test_screen_command_detects_divergence_without_cobol(tmp_path, monkeypatch):
+    import types
+
+    import equivalence as eq
+    import equivalence_java as ej
+    import mainframe_corpus as mc
+    import mutation as mu
+
+    port = tmp_path / "port"
+    (port / "service").mkdir(parents=True)
+    src = "class P { int f() { return 1; } }\n"
+    (port / "service" / "P.java").write_text(src, encoding="utf-8")
+    off = src.index("1")
+    inputs_file = tmp_path / "inputs.json"
+    inputs_file.write_text('[{"name": "case1", "inputs": []}]', encoding="utf-8")
+
+    monkeypatch.setattr(eq, "load_case", lambda name: {"corpus": "c", "kind": "call", "datasets": {}})
+    monkeypatch.setattr(mc, "select", lambda names: [types.SimpleNamespace(name="c")])
+    monkeypatch.setattr(mc, "require_clone", lambda entry: tmp_path)
+    monkeypatch.setattr(sa, "attack_case", lambda case, props, ca: {**case, "calls": props})
+    monkeypatch.setattr(sa, "det_port", lambda case, work: port)
+    monkeypatch.setattr(
+        sa,
+        "find_mutants",
+        lambda case, p, ids: {
+            "m_div": mu.Mutant("m_div", "service/P.java", 1, "LIT", "1", "2", off, 1, "2"),
+            "m_same": mu.Mutant("m_same", "service/P.java", 1, "LIT", "1", "1", off, 1, "1"),
+        },
+    )
+    monkeypatch.setattr(mu, "baseline_classpath", lambda b, w: "")
+    monkeypatch.setattr(mu, "compiles", lambda p, cp, out, only_file=None: (True, ""))
+    monkeypatch.setattr(ej, "entry_names", lambda trial: [])
+
+    def fake_run_java(
+        trial, corpus, work, inputs, envs, port=True, port_dir=None, faults=(), stop=None, entries=(), one_jvm=False
+    ):
+        txt = (port_dir / "service" / "P.java").read_text(encoding="utf-8")
+        out = {"SYSOUT": b"2" if "return 2" in txt else b"1"}
+        if stop:
+            stop("default", out)
+        return {"default": out}
+
+    monkeypatch.setattr(ej, "run_java_environments", fake_run_java)
+    res = sa.screen("dummy", ["m_div", "m_same"], inputs_file, tmp_path / "work")
+    assert res["m_div"]["result"] == "diverged"
+    assert res["m_div"]["diverged_on"] == ["default"]
+    assert res["m_same"]["result"] == "survived-java"
+
+
+_CX_TXT = """\
+class C {
+    public void run() {
+        int calen = 0;
+        calen = cx(task, 8);
+        calen = cx(task, 4);
+        use(calen);
+        calen = cx(task, 10);
+    }
+}
+"""
+
+
+def test_local_assign_unread_for_calen():
+    # Line 4 is overwritten at line 5 before any read
+    overwritten = _plumb(_CX_TXT, "        calen = cx(task, 8);", "        /* calen = cx(task, 8); */")
+    assert overwritten and overwritten["result"] == "local-unread"
+    overwritten_con = _plumb(_CX_TXT, "        calen = cx(task, 8);", "        calen = cx(task, 9);")
+    assert overwritten_con and overwritten_con["result"] == "local-unread"
+    # Line 7 is never read before method return
+    tail = _plumb(_CX_TXT, "        calen = cx(task, 10);", "        /* calen = cx(task, 10); */")
+    assert tail and tail["result"] == "local-unread"
+    # Line 5 IS read by use(calen) on line 6 -> must not settle
+    assert _plumb(_CX_TXT, "        calen = cx(task, 4);", "        /* calen = cx(task, 4); */") is None
+
+
+def test_auto_state_and_apply_inputs(tmp_path, monkeypatch):
+    cases_dir = tmp_path / "cases"
+    (cases_dir / "c1").mkdir(parents=True)
+    (cases_dir / "c1" / "case.json").write_text('{"kind": "call", "calls": [{"name": "old"}]}\n', encoding="utf-8")
+    monkeypatch.setattr(sa.dm, "CASES", cases_dir)
+
+    inputs = tmp_path / "in.json"
+    inputs.write_text('[{"name": "old"}, {"name": "new1"}]', encoding="utf-8")
+    assert sa.apply_inputs("c1", inputs) == 1
+    updated = json.loads((cases_dir / "c1" / "case.json").read_text(encoding="utf-8"))
+    assert [c["name"] for c in updated["calls"]] == ["old", "new1"]
+
+    work = tmp_path / "work"
+    work.mkdir()
+    (work / "attempts.json").write_text(
+        json.dumps(
+            {
+                "m1": [{"result": "inert-image", "fact": "image byte(s) [0] never read"}],
+                "m2": [{"result": "no-entry-path", "fact": "p99() is reached from no entry point"}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    recorded: dict[str, dict[str, object]] = {}
+    monkeypatch.setattr(sa, "cmd_facts", lambda c, w: 0)
+    monkeypatch.setattr(sa.dm, "stated", lambda c: {})
+    monkeypatch.setattr(sa.dm, "load", lambda: {"c1": {"survived": [{"id": "m1"}, {"id": "m2"}]}})
+    monkeypatch.setattr(sa.dm, "state", lambda c, t, a: recorded.update(t) or 0)
+    assert sa.cmd_auto_state("c1", work) == 0
+    assert recorded["m1"]["verdict"] == "equivalent"
+    assert recorded["m2"]["verdict"] == "unreachable"
+    assert recorded["m1"]["tried"] == ["inert-image"]
+
+
+def test_eib_time_and_date_unread_are_settled():
+    t = _EIBTXT.replace(
+        "private final Field f143_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
+        "private final Field f143_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);\n"
+        "    private final Field f144_EIBTIME = Field.packed(s_DFHEIBLK, 8, 7, 0, true);",
+    )
+    before = "        Cobol.store(f144_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);"
+    t = t.replace("    }\n", before + "\n    }\n", 1)
+    after = before.replace("* 10000L", "/ 10000L")
+    assert _eib_settled(t, before, after)
+
+
+# ---- refusal text and exception construction (#7955) ----
+_PF = '        throw new DetCics.PastFrom("COMMAREA past EIBCALEN (" + calen + " bytes): not modelled");'
+_EXC = """\
+public class P {
+    private static final class Goback extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        Goback() {
+            super(null, null, false, false);
+        }
+    }
+    void run() {
+        try {
+            go();
+        } catch (Goback g) {
+            // normal end
+        }
+    }
+}
+"""
+_EXC_BEFORE = "super(null, null, false, false);"
+
+
+def _exc(text=_EXC, after="/* default */"):
+    return _plumb(text, "            " + _EXC_BEFORE, "            " + after)
+
+
+def test_refusal_text_edit_inside_the_message_is_settled():
+    t = "class P {\n    void f() {\n" + _PF + "\n    }\n}\n"
+    got = _plumb(t, _PF, _PF.replace("not modelled", "not modeled"))
+    assert got and got["result"] == "refusal-text"
+    assert got["result"] in dm.ATTACK_SETTLED
+
+
+def test_refusal_text_negatives():
+    t = "class P {\n    void f() {\n" + _PF + "\n    }\n}\n"
+    assert _plumb(t, _PF, _PF.replace("calen", "calen + 1")) is None  # code changed
+    assert _plumb(t, _PF, _PF.replace("EIBCALEN", "EIBCALEM")) is None  # the kind() key lost
+    assert _plumb(t, _PF, _PF.replace("not modelled", "stack overflow, possible PERFORM depth exceeded")) is None
+
+
+def test_refusal_text_keys_are_the_ones_x6_judged_reads():
+    import equivalence_cics as ec
+
+    assert sa._PERFORM_DEPTH_TEXT == ec.PERFORM_DEPTH
+    assert "EIBCALEN" in Path(ec.__file__).read_text(encoding="utf-8")
+
+
+def test_exception_ctor_deleted_is_settled():
+    got = _exc()
+    assert got and got["result"] == "exception-ctor"
+    assert got["result"] in dm.ATTACK_SETTLED
+
+
+def test_exception_ctor_negatives():
+    assert _exc(after="super(null, null, true, true);") is None  # not a deletion
+    assert _exc(_EXC.replace("// normal end", "log(g.getMessage());")) is None  # a handler reads it
+    assert _exc(_EXC.replace("// normal end", "throw g;")) is None  # a non-empty handler
+    assert _exc(_EXC.replace("go();", "go(); Goback x = null;")) is None  # another use of the class
+    assert (
+        _exc(_EXC.replace("        }\n    }\n    void", "        }\n        int z;\n    }\n    void")) is None
+    )  # shape
+
+
+# ---- RETURN raw area: cut to LENGTH, so a bigger or smaller area at or above LENGTH is the same bytes
+
+_RET = (
+    '        task.returnTransid("HX01".strip(), out_WsCa(f_WS_CA.storage(), f_WS_CA.offset()), 1,'
+    " Cobol.commarea(f_WS_CA, 1).bytes);"
+)
+
+
+def test_return_area_cut_is_settled_only_while_both_sizes_cover_the_length():
+    text = "class P {\n" + _RET + "\n}\n"
+    got = _plumb(text, _RET, _RET.replace("commarea(f_WS_CA, 1)", "commarea(f_WS_CA, 2)"))
+    assert got and got["result"] == "return-area-cut"
+    assert _plumb(text, _RET, _RET.replace("commarea(f_WS_CA, 1)", "commarea(f_WS_CA, 0)")) is None  # under LENGTH
+    assert _plumb(text, _RET, _RET.replace(", 1, Cobol", ", 2, Cobol")) is None  # the LENGTH itself moved
+    assert _plumb(text, _RET, _RET.replace("commarea(f_WS_CA", "commarea(f_OTHER")) is None
+
+
+def test_a_cics_attack_is_proven_through_the_facades_too_8599(tmp_path):
+    cf = tmp_path / "case.json"
+    cics = sa.attack_flags("cics", cf, "none")
+    assert "--no-facades" not in cics and cics[:2] == ("--case-file", str(cf))
+    assert "--no-facades" in sa.attack_flags("batch", cf, "all")
+    assert sa.attack_flags("batch", cf, "all")[-3:] == ("--faults", "all", "--one-jvm")
+
+
+# ---- EIBCALEN: the entry chain's calen local feeds only an unread EIBCALEN (#7955)
+_CALEN_TXT = _EIBTXT.replace(
+    "        if (f122_EIBAID.get() == 1) { f121_EIBCALEN.get(); }\n",
+    "        if (f122_EIBAID.get() == 1) { f142_EIBRESP.get(); }\n"
+    "        int calen = 0;\n"
+    "        if (ca instanceof AWs) {\n"
+    "            calen = DetCics.eibCalen(task, 20);\n"
+    "        } else if (ca instanceof BWs) {\n"
+    "            calen = DetCics.eibCalen(task, 4);\n"
+    "        }\n"
+    "        if (calen == 0 && task.linkArea() != null) {\n"
+    "            calen = DetCics.eibCalen(task, task.linkArea().length);\n"
+    "        }\n"
+    "        Cobol.store(f121_EIBCALEN, BigDecimal.valueOf(calen), false, CS);\n",
+)
+_CL = "            calen = DetCics.eibCalen(task, 20);"
+_CI = "        int calen = 0;"
+_CT = "        if (calen == 0 && task.linkArea() != null) {"
+
+
+def _calen(text, before, after):
+    got = _plumb(text, before, after)
+    return bool(got) and got["result"] == "eib-calen-unread"
+
+
+def test_eib_calen_chain_start_and_test_are_settled_while_eibcalen_is_unread():
+    assert _calen(_CALEN_TXT, _CL, _CL.replace("20", "21"))
+    assert _calen(_CALEN_TXT, _CL, _CL.replace("20", "0"))
+    assert _calen(_CALEN_TXT, _CL, "        /* " + _CL.strip() + " */")
+    assert _calen(_CALEN_TXT, _CI, _CI.replace("= 0", "= 1"))
+    assert _calen(_CALEN_TXT, _CT, _CT.replace("== 0", "== 1"))
+    single = "            calen = DetCics.eibCalen(task, 4);"  # both chain arms, single digit
+    assert _calen(_CALEN_TXT, single, single.replace("4", "5"))
+
+
+def test_eib_calen_is_not_settled_when_anything_reads_it_or_the_edit_leaves_the_class():
+    read = _CALEN_TXT.replace("f142_EIBRESP.get(); }", "f142_EIBRESP.get(); f121_EIBCALEN.get(); }")
+    assert not _calen(read, _CL, _CL.replace("20", "21"))  # EIBCALEN is read
+    msg = _CALEN_TXT.replace("void run() {", 'void run() { say("n=" + calen);')
+    assert not _calen(msg, _CL, _CL.replace("20", "21"))  # calen is read elsewhere (the PastFrom shape)
+    assert not _calen(_CALEN_TXT, _CL, _CL.replace("(task, 20)", "(task, 20 + 1)"))
+    assert not _calen(_CALEN_TXT, _CT, _CT.replace("&&", "||"))  # the guard that keeps linkArea() non-null
+    assert not _calen(_CALEN_TXT, _CL, _CL.replace("calen =", "calen +="))
+
+
+_LINK = "            calen = DetCics.eibCalen(task, task.linkArea().length);"
+
+
+def test_eib_calen_link_area_fallback_deleted_is_settled_9630():
+    assert _calen(_CALEN_TXT, _LINK, "            /* " + _LINK.strip() + " */")
+    assert not _calen(_CALEN_TXT, _LINK, _LINK.replace("length", "length + 1"))  # a changed fallback is not settled
+    read = _CALEN_TXT.replace("f142_EIBRESP.get(); }", "f142_EIBRESP.get(); f121_EIBCALEN.get(); }")
+    assert not _calen(read, _LINK, "            /* " + _LINK.strip() + " */")
+
+
+_CABACK_TXT = (
+    "class P {\n"
+    "    private Runnable caBack = () -> { };\n"
+    "    void runTask() {\n"
+    "        caBack = () -> { };\n"
+    "        caBack.run();\n"
+    "    }\n"
+    "}\n"
+)
+_CB = "        caBack.run();"
+
+
+def _caback(text, before, after):
+    got = _plumb(text, before, after)
+    return bool(got) and got["result"] == "caback-noop"
+
+
+def test_caback_run_deleted_is_settled_only_while_caback_is_always_the_noop_9630():
+    assert _caback(_CABACK_TXT, _CB, "        /* caBack.run(); */")
+    assert not _caback(_CABACK_TXT, _CB, "        caBack.run(); caBack.run();")  # not a deletion
+    live = _CABACK_TXT.replace(
+        "caBack = () -> { };\n        caBack.run", "caBack = () -> { copyBack(); };\n        caBack.run"
+    )
+    assert not _caback(live, _CB, "        /* caBack.run(); */")  # a real assignment makes it a copy-back
+    other = _CABACK_TXT.replace("        caBack.run();", "        caBack = this::copy;\n        caBack.run();")
+    assert not _caback(other, _CB, "        /* caBack.run(); */")
+
+
+_TAIL = _PLUMB.replace(
+    "        perform(0, 1);\n    }",
+    "        perform(0, 1);\n        if (!task.ended()) {\n            caBack.run();\n            task.returnTransid(null, null);\n        }\n    }",
+).replace(
+    "        perform(1, 1);\n        if (true)",
+    '        perform(1, 1);\n        task.returnTransid("X", null);\n        if (true)',
+)
+
+
+def _after_end(text, before="            caBack.run();", after="            /* caBack.run(); */"):
+    got = _plumb(text, before, after)
+    return bool(got) and got["result"] == "caback-after-end"
+
+
+def test_caback_tail_deleted_is_settled_while_every_goback_ends_the_task_9630():
+    assert _after_end(_TAIL)
+    xctl = _TAIL.replace(
+        "    private int p1() {\n        return 2;",
+        '    private int p1() {\n        String xr1 = task.xctl("Y", null);\n        if ("NORMAL".equals(xr1)) throw new Goback();\n        return 2;',
+    )
+    assert _after_end(xctl)
+    assert not _after_end(_TAIL.replace('        task.returnTransid("X", null);\n', ""))  # a Goback that ends nothing
+    assert not _after_end(xctl.replace("task.xctl", "task.link"))
+    assert not _after_end(_TAIL.replace("    int rc()", "    Goback g() { throw abended(); }\n    int rc()"))
+    assert not _after_end(_TAIL, after="            caBack.run(); caBack.run();")  # not a deletion
+    assert not _after_end(_TAIL.replace("if (!task.ended()) {", "if (task.ended()) {"))  # another guard
+    assert not _after_end(
+        _TAIL.replace("perform(1, 1);\n        task.returnTransid", "perform(1, 5);\n        task.returnTransid")
+    )
+
+
+def test_input_layout_reads_a_program_the_case_carries_8885(tmp_path, monkeypatch):
+    """`program_source: @case/<file>` (a lowered JCL SORT step) is in no corpus: input_layout found no file for it."""
+    import equivalence_common as common
+    import strengthen as st
+
+    monkeypatch.setattr(common, "CASES", tmp_path / "cases")
+    cdir = tmp_path / "cases" / "c"
+    cdir.mkdir(parents=True)
+    (cdir / "P.cbl").write_text(
+        "       IDENTIFICATION DIVISION.\n"
+        "       PROGRAM-ID. P.\n"
+        "       ENVIRONMENT DIVISION.\n"
+        "       INPUT-OUTPUT SECTION.\n"
+        "       FILE-CONTROL.\n"
+        "           SELECT I1-FILE ASSIGN TO SORTIN.\n"
+        "       DATA DIVISION.\n"
+        "       FILE SECTION.\n"
+        "       FD  I1-FILE.\n"
+        "       01  I1-REC PIC X(10).\n"
+        "       WORKING-STORAGE SECTION.\n"
+        "       01  W-REC.\n"
+        "           05  ACCT PIC 9(5).\n"
+        "           05  NAME PIC X(5).\n"
+        "       PROCEDURE DIVISION.\n"
+        "           READ I1-FILE INTO W-REC.\n"
+        "           GOBACK.\n",
+        encoding="latin-1",
+    )
+    case = {"name": "c", "program_source": "@case/P.cbl", "datasets": {"SORTIN": {"input": "x", "reclen": 10}}}
+    fields = st.input_layout(case, tmp_path / "corpus", "SORTIN")
+    assert [(f["name"], f["offset"], f["bytes"]) for f in fields] == [("ACCT", 0, 5), ("NAME", 5, 5)]
+    case["datasets"]["NOPE"] = {"input": "x", "reclen": 10}
+    assert st.input_layout(case, tmp_path / "corpus", "NOPE") is None  # no SELECT for it: None, not a crash
+
+
+# ---- the PERFORM stack / HANDLE CONDITION plumbing of a handler-free program (#7955) ---------------------------------
+FLOW_PORT = """\
+public class PcimmbService {
+    private final java.util.Map<String, Integer> handlers = new java.util.HashMap<>();
+    private static final java.util.Map<String, Integer> PARAGRAPHS = java.util.Map.ofEntries(
+            java.util.Map.entry("LOG-B", 1),
+            java.util.Map.entry("MAIN-PARA", 0)
+    );
+
+    private static int paragraph(String name) { return DetCics.paragraph(PARAGRAPHS, name); }
+    private int condition(String cond) { return DetCics.resolveCondition(handlers, task, cond, PARAGRAPHS, this::abended); }
+
+    /** GOBACK / STOP RUN. */
+    private static final class Goback extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        Goback() {
+            super(null, null, false, false);
+        }
+    }
+
+    /** The active PERFORMs' last paragraphs, outermost first. */
+    private int[] performThru = new int[64];
+    private int performDepth = 0;
+
+    /** Control reached the end of an outer active PERFORM's range: that PERFORM returns (`depth`). */
+    private static final class PerformExit extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+        final int depth;
+
+        PerformExit(int depth) {
+            super(null, null, false, false);
+            this.depth = depth;
+        }
+    }
+
+    /** PERFORM from THRU thru. When control falls off the end of a paragraph, the innermost active PERFORM
+     *  whose range ends there returns -- this one, or an outer one a GO TO reached the end of, abandoning
+     *  the PERFORMs inside it (GnuCOBOL, as IBM: test_det_programs.py, GOTOOUT). */
+    private void perform(int from, int thru) {
+        int mine = performDepth;
+        if (mine == performThru.length) {
+            performThru = java.util.Arrays.copyOf(performThru, mine * 2);
+        }
+        performThru[performDepth++] = thru;
+        try {
+            int i = from;
+            while (true) {
+                int next = run(i);
+                boolean jumped = (next & GOTO) != 0;
+                next &= ~GOTO;
+                if (!jumped) {
+                    if (i == thru) {
+                        return;
+                    }
+                    for (int d = mine - 1; d >= 0; d--) {
+                        if (performThru[d] == i) {
+                            throw new PerformExit(d);
+                        }
+                    }
+                }
+                if (next >= 2) {
+                    throw new Goback();
+                }
+                i = next;
+            }
+        } catch (PerformExit e) {
+            if (e.depth != mine) {
+                throw e;
+            }
+        } finally {
+            performDepth = mine;
+        }
+    }
+
+    private int run(int i) {
+        switch (i) {
+            case 0: return p0();
+            case 1: return p1();
+            default: throw new IllegalStateException("paragraph " + i);
+        }
+    }
+
+    /** MAIN-PARA. */
+    private int p0() {
+        f1_WS_CALEN = Cobol.zoned(Cobol.num(f18_EIBCALEN, CS), 2, 0, false, false, CS);
+        Cobol.move(f1_WS_CALEN, f6_BLOG_CALEN, CS);
+        Cobol.move(f9_CA_TEXT, f4_BLOG_TEXT, CS);
+        if (Cobol.compare(f8_CA_STAGE, "1", CS) == 0) {
+            Cobol.move("B1 ", f3_BLOG_TAG, CS);
+            perform(1, 1);
+            Cobol.move("2", f8_CA_STAGE, CS);
+            caBack.run();
+            task.returnTransid("PC52".strip(), out_PcimmaWsCa(f7_DFHCOMMAREA.storage(), f7_DFHCOMMAREA.offset()), 8, Cobol.commarea(f7_DFHCOMMAREA, 8).bytes);
+            if (true) throw new Goback();
+        } else {
+            Cobol.move("B2 ", f3_BLOG_TAG, CS);
+            perform(1, 1);
+            caBack.run();
+            task.returnTransid(null, null);
+            if (true) throw new Goback();
+        }
+        return 1;
+    }
+
+    /** LOG-B. */
+    private int p1() {
+        CicsTask.TsResult ts1 = task.writeqTs("PCLOG".strip(), DetCics.toRegion(DetCics.padded(f2_WS_BLOG, 15, "WRITEQ TS", CS), CS, REGION));
+        Cobol.store(f39_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts1.resp())), false, CS);
+        Cobol.store(f40_EIBRESP2, BigDecimal.valueOf(0), false, CS);
+        if (DetCics.resp(ts1.resp()) != 0) {
+            int to = condition(DetCics.condition(DetCics.resp(ts1.resp())));
+            if (to >= 0) return GOTO | to;
+        }
+        return 2;
+    }
+
+}
+"""
+
+
+def _flow_mutant(needle, after):
+    line = next(k for k, ln in enumerate(FLOW_PORT.splitlines(), 1) if needle in ln)
+    before = FLOW_PORT.splitlines()[line - 1]
+    return {"id": "ffff000001", "op": "ROR", "file": "service/X.java", "line": line, "before": before, "after": after}
+
+
+def test_a_program_with_no_handler_label_settles_its_perform_plumbing():
+    # condition() passes the (never filled) handler map to DetCics.resolveCondition, and p0 ends in an IF / ELSE whose
+    # two branches both throw Goback: the `return 1;` after it is dead, so perform(0, 1) never returns to its tail
+    spans = sa.methods(FLOW_PORT)
+    assert sa._no_label_flow(FLOW_PORT, spans) is not None
+    fact = sa.flow_plumbing(FLOW_PORT, spans, _flow_mutant("if (performThru[d] == i) {", "if (performThru[d] != i) {"))
+    assert fact and fact["result"] == "flow-plumbing"
+    fact = sa.flow_plumbing(FLOW_PORT, spans, _flow_mutant("if (to >= 0) return", "if (to >= 1) return GOTO | to;"))
+    assert fact and fact["result"] == "flow-plumbing"
+
+
+def test_a_handle_abend_label_or_a_handler_put_keeps_the_plumbing_open():
+    spans = sa.methods(FLOW_PORT)
+    assert sa._no_label_flow(FLOW_PORT.replace("int to = ", 'task.handleAbend("X"); int to = '), spans) is None
+    put = FLOW_PORT.replace("int to = ", 'handlers.put("A", 1); int to = ')
+    assert sa._no_label_flow(put, sa.methods(put)) is None
+
+
+def test_a_paragraph_that_can_return_is_not_a_throwing_paragraph():
+    lines = FLOW_PORT.splitlines()
+    spans = sa.methods(FLOW_PORT)
+    assert sa._paragraph_kind(lines, *spans["p0"][0]) == "throws"
+    assert sa._paragraph_kind(lines, *spans["p1"][0]) == "falls"
+    first = FLOW_PORT.replace("            if (true) throw new Goback();\n        } else {", "        } else {", 1)
+    assert sa._paragraph_kind(first.splitlines(), *sa.methods(first)["p0"][0]) == "falls"
+
+
+_DFHCA_TXT = (
+    "class P {\n"
+    "    private final Storage s_DFHCOMMAREA = new Storage(IMAGE_s_DFHCOMMAREA.length);\n"
+    "    private final Field f1_DFHCOMMAREA = Field.group(s_DFHCOMMAREA, 0, 32767);\n"
+    "    private Runnable caBack = () -> { };\n"
+    "    void runTask() {\n"
+    "        in_X(x, s_DFHCOMMAREA, 0);\n"
+    "        caBack = () -> fill_X(x, s_DFHCOMMAREA, 0);\n"
+    "        Cobol.move(f1_DFHCOMMAREA.ref(1, Integer.valueOf(160)), f2_A, CS);\n"
+    "        caBack.run();\n"
+    "    }\n"
+    "}\n"
+)
+
+
+def _dfhca(text):
+    got = _plumb(text, _CB, "        /* caBack.run(); */")
+    return bool(got) and got["result"] == "caback-commarea-unwritten"
+
+
+def test_caback_deleted_is_settled_while_the_linkage_area_is_only_read_9630():
+    assert _dfhca(_DFHCA_TXT)
+    assert not _dfhca(
+        _DFHCA_TXT.replace(
+            "Cobol.move(f1_DFHCOMMAREA.ref(1, Integer.valueOf(160)), f2_A, CS);",
+            "Cobol.move(f2_A, f1_DFHCOMMAREA, CS);",
+        )
+    )  # a target
+    assert not _dfhca(
+        _DFHCA_TXT.replace(
+            "        caBack.run();", "        Cobol.store(f1_DFHCOMMAREA, x, false, CS);\n        caBack.run();"
+        )
+    )
+    assert not _dfhca(
+        _DFHCA_TXT.replace("        caBack.run();", "        s_DFHCOMMAREA.bytes[0] = 1;\n        caBack.run();")
+    )
+    assert not _dfhca(
+        _DFHCA_TXT.replace(
+            "        caBack.run();",
+            "        Field.zoned(s_DFHCOMMAREA, 0, 1, 0, false, false, false);\n        caBack.run();",
+        )
+    )
+
+
+# the runTask det emits since #10975: the binding is cobolrt's CommareaBinding, one typed() for each DTO
+_BOUND_TYPED = (
+    "                .typed(X.class, 160, (dto, area) -> in_X(dto, area, 0), (dto, area) -> fill_X(dto, area, 0))\n"
+)
+_BOUND_HOLE = '                .typed(Y.class, 0, (dto, area) -> { throw new Hole("C9"); }, (dto, area) -> { })\n'
+
+
+def _bound(*links):
+    old = "        in_X(x, s_DFHCOMMAREA, 0);\n        caBack = () -> fill_X(x, s_DFHCOMMAREA, 0);\n"
+    head = "        CommareaBinding ca = CommareaBinding.of(task, s_DFHCOMMAREA, CS)\n"
+    new = head + "".join(links) + "                .bind();\n        caBack = ca::toCaller;\n        ca.run(() -> {\n"
+    body = "        Cobol.store(f1_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS);\n" + new
+    return _DFHCA_TXT.replace(old, body).replace("        caBack.run();\n", "        });\n        caBack.run();\n")
+
+
+@pytest.mark.parametrize(
+    "links",
+    [
+        (),
+        (_BOUND_TYPED,),
+        (_BOUND_TYPED, _BOUND_TYPED.replace("X", "Z")),
+        (_BOUND_HOLE,),
+        (_BOUND_TYPED, "                .layouts()\n"),
+    ],
+    ids=["no-dto", "typed", "two-dtos", "hole", "layouts"],
+)
+def test_caback_deleted_is_settled_through_the_shared_commarea_binding_10910(links):
+    text = _bound(*links)
+    assert "CommareaBinding.of(" in text and "in_X(x," not in text  # the fixture is the new shape
+    assert _dfhca(text)
+    for write in (
+        "Cobol.move(f2_A, f1_DFHCOMMAREA, CS);",
+        "Cobol.store(f1_DFHCOMMAREA, x, false, CS);",
+        "s_DFHCOMMAREA.bytes[0] = 1;",
+        "Field.zoned(s_DFHCOMMAREA, 0, 1, 0, false, false, false);",
+    ):
+        assert not _dfhca(text.replace("        caBack.run();", f"        {write}\n        caBack.run();")), write
+
+
+@pytest.mark.parametrize(
+    "use",
+    [
+        "CommareaBinding.of(other, s_DFHCOMMAREA, CS).bind().toCaller();",
+        "Other.of(task, s_DFHCOMMAREA, CS);",
+        "helper(task, s_DFHCOMMAREA, CS);",
+        "CommareaBinding.of(task, s_DFHCOMMAREA, CS).bind().fill(s_DFHCOMMAREA);",
+    ],
+)
+def test_the_binding_head_excuses_no_other_use_of_the_area_10910(use):
+    text = _bound(_BOUND_TYPED)
+    assert not _dfhca(text.replace("        caBack.run();", f"        {use}\n        caBack.run();"))
+
+
+# ---- paragraphCount() raised above the paragraph count (#9630) ----------------------------------------------------
+def _count_port(*paragraphs, performs=("perform(0, 1);",), extra=""):
+    """A port of `paragraphs` (each a list of statements) behind the generated paragraph switch."""
+    n = len(paragraphs)
+    cases = "".join(f"            case {i}: return p{i}();\n" for i in range(n))
+    calls = "".join(f"        {c}\n" for c in performs)
+    methods = "".join(
+        f"    private int p{i}() {{\n" + "".join(f"        {s}\n" for s in body) + "    }\n\n"
+        for i, body in enumerate(paragraphs)
+    )
+    return (
+        "class P extends DetProgram {\n"
+        f"{extra}    public void runTask() {{\n{calls}    }}\n\n"
+        f"    @Override\n    protected int paragraphCount() {{ return {n}; }}\n\n"
+        "    @Override\n    protected int run(int i) {\n        switch (i) {\n"
+        f'{cases}            default: throw new IllegalStateException("paragraph " + i);\n'
+        f"        }}\n    }}\n\n{methods}}}\n"
+    )
+
+
+def _count_fact(text, n=2, to=3):
+    line = next(k for k, ln in enumerate(text.splitlines(), 1) if "int paragraphCount()" in ln)
+    mutant = {
+        "line": line,
+        "before": f"protected int paragraphCount() {{ return {n}; }}",
+        "after": f"protected int paragraphCount() {{ return {to}; }}",
+    }
+    return sa.paragraph_count_unread(text, sa.methods(text), mutant)
+
+
+_THROWS = "if (true) throw new Goback();"
+_GOES = "if (true) return GOTO | 0;"
+
+
+@pytest.mark.parametrize(
+    "port",
+    [
+        _count_port(["return 1;"], [_THROWS, "return 2;"]),  # ends in RETURN / GOBACK
+        _count_port(["return 1;"], [_GOES, "return 2;"]),  # ends in an unconditional GO TO
+        _count_port([_GOES, "return 1;"], [_THROWS, "return 2;"]),  # GO TO elsewhere, last paragraph throws
+        _count_port(["return 1;"], ["return 2;"]),  # falls off, but only as a PERFORM's thru
+        _count_port(["perform(1, 1);", "return 1;"], ["return 2;"]),
+    ],
+)
+def test_a_raised_paragraph_count_no_path_can_see_is_settled(port):
+    assert _count_fact(port)["result"] == "flow-plumbing"
+
+
+@pytest.mark.parametrize(
+    "port",
+    [
+        # falling last paragraph, and a way to reach it that is not a PERFORM's thru
+        _count_port(["return 1;"], ["return 2;"], performs=("perform(1, 0);",)),  # descending range
+        _count_port(["perform(1, 0);", "return 1;"], ["return 2;"]),
+        _count_port([_GOES, "return 1;"], ["return 2;"]),  # a GO TO
+        _count_port(["return 1;"], ["return 2;"], performs=("perform(a, b);",)),  # ranges not literal
+        _count_port(["return 1;"], ["return 2;"], extra="    void h() { handlers.put(1, 2); }\n\n"),  # a label
+        _count_port(["return 2;"], ["return 2;"]),  # not sequential
+        # a `return 2;` outside the tail, or behind a conditional exit
+        _count_port(["if (x) return 2;", "return 1;"], [_THROWS, "return 2;"], performs=("perform(1, 0);",)),
+        _count_port(["return 1;"], ["if (x) throw new Goback();", "return 2;"], performs=("perform(1, 0);",)),
+        # a second reader, and a dispatcher of its own
+        _count_port(["return 1;"], [_THROWS, "return 2;"], extra="    int c() { return paragraphCount(); }\n\n"),
+        _count_port(["return 1;"], [_THROWS, "return 2;"], extra="    private void perform(int a, int b) { }\n\n"),
+        _count_port(["return next();"], [_THROWS, "return 2;"]),  # a return this does not read
+    ],
+)
+def test_a_raised_paragraph_count_is_left_open_on_any_doubt(port):
+    assert _count_fact(port) is None
+
+
+def test_a_lowered_or_open_paragraph_count_is_left_open():
+    port = _count_port(["return 1;"], [_THROWS, "return 2;"])
+    assert _count_fact(port, to=1) is None
+    assert _count_fact(port.replace("            case 1: return p1();\n", "")) is None
+
+
+def test_the_runtime_reads_paragraph_count_only_at_the_next_check():
+    """What `paragraph_count_unread` rests on."""
+    src = Path(__file__).resolve().parents[2] / "gitgalaxy/tools/cobol_to_java/det/cobolrt"
+    reads = [
+        line.strip()
+        for f in src.rglob("*.java")
+        for line in f.read_text(encoding="utf-8").splitlines()
+        if "paragraphCount()" in line and "protected int paragraphCount()" not in line
+    ]
+    assert reads == ["if (next >= paragraphCount()) {"]
+
+
+def test_a_method_the_runtime_calls_back_is_not_dead():
+    """An override (`run`, `paragraphCount`) or a `this::name` reference is never called by name in the port (#9630)."""
+    text = (
+        "class P extends DetProgram {\n"
+        "    public void runTask() {\n        go(this::abended);\n    }\n\n"
+        "    @Override\n    protected int paragraphCount() { return 1; }\n\n"
+        "    private Goback abended() { return new Goback(); }\n\n"
+        "    private void unused() { }\n}\n"
+    )
+    live = sa.live_methods(text)
+    assert {"runTask", "paragraphCount", "abended"} <= live and "unused" not in live

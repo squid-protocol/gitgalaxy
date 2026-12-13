@@ -1,7 +1,7 @@
 {
   "fixture": "flow_jcl (in this file)",
   "issue": 8413,
-  "written_from": "IBM z/OS MVS JCL Reference (SA23-1385) and z/OS DFSMS Using Data Sets, read by section, not page (page numbers are not cited): the DD statement DSNAME parameter (generation data group relative numbers), the DISP parameter (normal / abnormal-termination dispositions, PASS), the EXEC COND parameter, and DFSMS 'Generation data groups' (relative generation resolution at job start, roll-in at job end, LIMIT). The expected answers were written before any evaluator ran on them.",
+  "written_from": "IBM z/OS MVS JCL Reference (SA23-1385) and z/OS DFSMS Using Data Sets, read by section, not page (page numbers are not cited): the DD statement DSNAME parameter (generation data group relative numbers), the DISP parameter (normal / abnormal-termination dispositions, PASS), the EXEC COND parameter, and DFSMS 'Generation data groups' (relative generation resolution at job start, roll-in at job end, LIMIT). The expected answers were written before any evaluator ran on them. Read again 2026-11-19 from the local JCL User's Guide (ieab500_v3r1.txt, Appendix A, 'DSNAME Parameter - GDGBIAS=JOB', p. 236) and the JCL Reference (GDGBIAS parameter, p. 403: GDGBIAS=JOB is the default): the relationship between a relative and an absolute generation is fixed at the first reference in the job, a generation created by (+1) is read in a later step by the same (+1), cannot be read in its own step, and 'at the end of the job' the relative numbers of the group are updated. That answers the old assumption A1 (roll-in at the end of the job); A2 is still assumed. Read again 2026-11-20 for GDGBIAS=STEP (User's Guide Appendix A, 'Relative generation numbers' p. 235, 'DSNAME Parameter - GDGBIAS=STEP' pp. 236-237 and 238-239, Example 7 p. 246; JCL Reference JOB: GDGBIAS pp. 403-404): the relationship is established at the first reference in each job step and the catalog is updated at the end of the job step. Restarted jobs (User's Guide 'Restarting a job with generation data sets' p. 243; JCL Reference JOB: RESTART, 'Generation data sets in restarted jobs' pp. 431-432) are a later slice. Read again 2026-11-21 for the rest of the checklist line (User's Guide, Appendix A): 'Disposition of SMS-managed generation data sets' p. 237 (DISP=(NEW,PASS): 'At job termination, the deferred generation data set is scratched and uncataloged'), the GDGBIAS=STEP note on wraparound p. 237 (G9999Vyy then G0001Vyy), and Examples 1 and 2 of 'Creating an SMS-managed generation data set' pp. 243-244 (three (+n) added in one step, retrieved by (-2) (-1) (0)).",
   "scenario_input": "catalog (or catalog_from: another scenario's catalog_after): per GDG base, limit and the cataloged absolute generations, oldest first. given: per step that starts, {rc: n} or {abend: code}.",
   "scenario_answer": "expect: per STEP.DDNAME of each step that runs, the absolute generation number the DD names. catalog_after: per base the cataloged generations, oldest first, after the job ends.",
   "flow_jcl": [
@@ -55,7 +55,353 @@
     "//P1       EXEC PGM=MAKE",
     "//POUT     DD DSN=PAY.GDG(+1),DISP=(NEW,PASS)",
     "//P2       EXEC PGM=ADD",
-    "//PIN      DD DSN=PAY.GDG(+1),DISP=(OLD,CATLG)"
+    "//PIN      DD DSN=PAY.GDG(+1),DISP=(OLD,CATLG)",
+    "//*",
+    "//MODJOB   JOB (ACCT),'GDG MOD',CLASS=A,MSGCLASS=X",
+    "//M1       EXEC PGM=MAKE",
+    "//MOUT     DD DSN=PAY.GDG(+1),DISP=(MOD,CATLG)",
+    "//M2       EXEC PGM=ADD",
+    "//MADD     DD DSN=PAY.GDG(0),DISP=(MOD,CATLG)",
+    "//*",
+    "//MODABJOB JOB (ACCT),'GDG MOD ABEND',CLASS=A,MSGCLASS=X",
+    "//N1       EXEC PGM=MAKE",
+    "//NOUT     DD DSN=PAY.GDG(+1),DISP=(MOD,CATLG,DELETE)",
+    "//*",
+    "//SKIPJOB  JOB (ACCT),'GDG SKIP',CLASS=A,MSGCLASS=X",
+    "//S1       EXEC PGM=MAKE",
+    "//SOUT     DD DSN=PAY.GDG(+2),DISP=(NEW,CATLG)",
+    "//*",
+    "//KEEPJOB  JOB (ACCT),'GDG KEEP',CLASS=A,MSGCLASS=X",
+    "//K1       EXEC PGM=MAKE",
+    "//KOUT     DD DSN=PAY.GDG(+1),DISP=(NEW,KEEP)",
+    "//K2       EXEC PGM=USE",
+    "//KIN      DD DSN=PAY.GDG(+1),DISP=SHR",
+    "//*",
+    "//DELAFTER JOB (ACCT),'GDG DEL AFTER',CLASS=A,MSGCLASS=X",
+    "//Q1       EXEC PGM=RPT",
+    "//Q1IN     DD DSN=PAY.GDG(-1),DISP=OLD",
+    "//Q2       EXEC PGM=IEFBR14",
+    "//Q2DEL    DD DSN=PAY.GDG,DISP=(OLD,DELETE)",
+    "//Q3       EXEC PGM=MAKE",
+    "//Q3OUT    DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//*",
+    "//DELFIRST JOB (ACCT),'GDG DEL FIRST',CLASS=A,MSGCLASS=X",
+    "//R1       EXEC PGM=IEFBR14",
+    "//R1DEL    DD DSN=PAY.GDG,DISP=(OLD,DELETE)",
+    "//R2       EXEC PGM=MAKE",
+    "//R2OUT    DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//R3       EXEC PGM=MAKE",
+    "//R3OUT    DD DSN=PAY.GDG(+2),DISP=(NEW,CATLG)",
+    "//*",
+    "//DELOLDJB JOB (ACCT),'GDG DEL OLDEST',CLASS=A,MSGCLASS=X",
+    "//O1       EXEC PGM=PURGE",
+    "//ODEL     DD DSN=PAY.GDG(-2),DISP=(OLD,DELETE)",
+    "//O2       EXEC PGM=RPT",
+    "//OCUR     DD DSN=PAY.GDG(0),DISP=SHR",
+    "//OPRV     DD DSN=PAY.GDG(-1),DISP=SHR",
+    "//*",
+    "//* #8413 slice 5: GDGBIAS=STEP, and GDG DDs inside procedure steps.",
+    "//STPJOB   JOB (ACCT),'GDG STEP',CLASS=A,MSGCLASS=X,GDGBIAS=STEP",
+    "//S1       EXEC PGM=MAKE",
+    "//A        DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//S2       EXEC PGM=USE",
+    "//B        DD DSN=PAY.GDG(0),DISP=OLD",
+    "//*",
+    "//JOBBJOB  JOB (ACCT),'GDG JOB BIAS',CLASS=A,MSGCLASS=X,GDGBIAS=JOB",
+    "//S1       EXEC PGM=MAKE",
+    "//A        DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//S2       EXEC PGM=USE",
+    "//B        DD DSN=PAY.GDG(0),DISP=OLD",
+    "//*",
+    "//STEP2JB  JOB (ACCT),'GDG STEP TWICE',CLASS=A,MSGCLASS=X,GDGBIAS=STEP",
+    "//T1       EXEC PGM=MAKE",
+    "//T1OUT    DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//T2       EXEC PGM=MAKE",
+    "//T2OUT    DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//T3       EXEC PGM=USE",
+    "//T3CUR    DD DSN=PAY.GDG(0),DISP=SHR",
+    "//T3PRV    DD DSN=PAY.GDG(-1),DISP=SHR",
+    "//*",
+    "//STPLIM   JOB (ACCT),'GDG STEP LIMIT',CLASS=A,MSGCLASS=X,GDGBIAS=STEP",
+    "//L1       EXEC PGM=MAKE",
+    "//LOUT     DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//L2       EXEC PGM=USE",
+    "//LCUR     DD DSN=PAY.GDG(0),DISP=SHR",
+    "//LOLD     DD DSN=PAY.GDG(-2),DISP=SHR",
+    "//*",
+    "//STPABN   JOB (ACCT),'GDG STEP ABEND',CLASS=A,MSGCLASS=X,GDGBIAS=STEP",
+    "//B1       EXEC PGM=MAKE",
+    "//BOUT1    DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//B2       EXEC PGM=MAKE",
+    "//BOUT2    DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG,DELETE)",
+    "//*",
+    "//PRCJOB   JOB (ACCT),'GDG PROC JOB',CLASS=A,MSGCLASS=X",
+    "//GP       PROC",
+    "//M1       EXEC PGM=MAKE",
+    "//OUT      DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//R1       EXEC PGM=USE",
+    "//IN       DD DSN=PAY.GDG(+1),DISP=SHR",
+    "//         PEND",
+    "//C1       EXEC GP",
+    "//C2       EXEC PGM=USE2",
+    "//Z        DD DSN=PAY.GDG(0),DISP=SHR",
+    "//*",
+    "//PRCSTP   JOB (ACCT),'GDG PROC STEP',CLASS=A,MSGCLASS=X,GDGBIAS=STEP",
+    "//GQ       PROC",
+    "//M1       EXEC PGM=MAKE",
+    "//OUT      DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//R1       EXEC PGM=USE",
+    "//IN       DD DSN=PAY.GDG(0),DISP=SHR",
+    "//         PEND",
+    "//C1       EXEC GQ",
+    "//C2       EXEC GQ",
+    "//*",
+    "//RSTEP    JOB (ACCT),'GDG RESTART',CLASS=A,MSGCLASS=X,",
+    "//         RESTART=STEP3",
+    "//STEP1    EXEC PGM=MAKE",
+    "//O1       DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//STEP2    EXEC PGM=MAKE",
+    "//O2       DD DSN=PAY.GDG(+2),DISP=(NEW,CATLG)",
+    "//STEP3    EXEC PGM=USE",
+    "//CUR      DD DSN=PAY.GDG(0),DISP=SHR",
+    "//PRV      DD DSN=PAY.GDG(-1),DISP=SHR",
+    "//*",
+    "//RSTEPN   JOB (ACCT),'GDG RESTART',CLASS=A,MSGCLASS=X,",
+    "//         RESTART=STEP3",
+    "//STEP1    EXEC PGM=MAKE",
+    "//O1       DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//STEP2    EXEC PGM=MAKE",
+    "//O2       DD DSN=PAY.GDG(+2),DISP=(NEW,CATLG)",
+    "//STEP3    EXEC PGM=MAKE",
+    "//NEW      DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//STEP4    EXEC PGM=USE",
+    "//SAME     DD DSN=PAY.GDG(+1),DISP=OLD",
+    "//CUR      DD DSN=PAY.GDG(0),DISP=SHR",
+    "//*",
+    "//RSTAR    JOB (ACCT),'GDG RESTART',CLASS=A,MSGCLASS=X,",
+    "//         RESTART=*",
+    "//STEP1    EXEC PGM=MAKE",
+    "//O1       DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//STEP2    EXEC PGM=USE",
+    "//CUR      DD DSN=PAY.GDG(0),DISP=SHR",
+    "//*",
+    "//RSTOLD   JOB (ACCT),'GDG RESTART',CLASS=A,MSGCLASS=X,",
+    "//         RESTART=STEP3",
+    "//STEP1    EXEC PGM=MAKE",
+    "//O1       DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//STEP2    EXEC PGM=MAKE",
+    "//O2       DD DSN=PAY.GDG(+2),DISP=(NEW,CATLG)",
+    "//STEP3    EXEC PGM=USE",
+    "//OLD1     DD DSN=PAY.GDG(+1),DISP=SHR",
+    "//*",
+    "//RCHK     JOB (ACCT),'GDG RESTART',CLASS=A,MSGCLASS=X,",
+    "//         RESTART=(STEP3,CHK1)",
+    "//SYSCHK   DD DSN=CHKPT,UNIT=3390,DISP=OLD",
+    "//STEP1    EXEC PGM=MAKE",
+    "//O1       DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//STEP2    EXEC PGM=MAKE",
+    "//O2       DD DSN=PAY.GDG(+2),DISP=(NEW,CATLG)",
+    "//STEP3    EXEC PGM=USE",
+    "//A1       DD DSN=PAY.GDG(+1),DISP=SHR",
+    "//A2       DD DSN=PAY.GDG(+2),DISP=SHR",
+    "//N3       DD DSN=PAY.GDG(+3),DISP=(NEW,CATLG)",
+    "//STEP4    EXEC PGM=USE",
+    "//B3       DD DSN=PAY.GDG(+3),DISP=OLD",
+    "//*",
+    "//RCHKEP   JOB (ACCT),'GDG RESTART',CLASS=A,MSGCLASS=X,",
+    "//         RESTART=(STEP3,CHK1)",
+    "//SYSCHK   DD DSN=CHKPT,UNIT=3390,DISP=OLD",
+    "//STEP1    EXEC PGM=MAKE",
+    "//O1       DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//STEP2    EXEC PGM=MAKE",
+    "//O2       DD DSN=PAY.GDG(+2),DISP=(NEW,CATLG)",
+    "//STEP3    EXEC PGM=USE",
+    "//A2       DD DSN=PAY.GDG(+2),DISP=SHR",
+    "//N3       DD DSN=PAY.GDG(+3),DISP=(NEW,CATLG,KEEP)",
+    "//STEP4    EXEC PGM=USE,COND=EVEN",
+    "//B3       DD DSN=PAY.GDG(+3),DISP=OLD",
+    "//PASSNRJB JOB (ACCT),'GDG PASS UNRCVD',CLASS=A,MSGCLASS=X",
+    "//Q1       EXEC PGM=MAKE",
+    "//QOUT     DD DSN=PAY.GDG(+1),DISP=(NEW,PASS)",
+    "//Q2       EXEC PGM=USE",
+    "//QCUR     DD DSN=PAY.GDG(0),DISP=SHR",
+    "//*",
+    "//WRAPJOB  JOB (ACCT),'GDG WRAP',CLASS=A,MSGCLASS=X",
+    "//W1       EXEC PGM=MAKE",
+    "//WOUT     DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//W2       EXEC PGM=USE",
+    "//WNEW     DD DSN=PAY.GDG(+1),DISP=SHR",
+    "//WCUR     DD DSN=PAY.GDG(0),DISP=SHR",
+    "//WPRV     DD DSN=PAY.GDG(-1),DISP=SHR",
+    "//*",
+    "//WRAPRD   JOB (ACCT),'GDG AFTER WRAP',CLASS=A,MSGCLASS=X",
+    "//X1       EXEC PGM=USE",
+    "//XCUR     DD DSN=PAY.GDG(0),DISP=SHR",
+    "//XPRV     DD DSN=PAY.GDG(-1),DISP=SHR",
+    "//*",
+    "//ADD3JOB  JOB (ACCT),'GDG ADD THREE',CLASS=A,MSGCLASS=X",
+    "//STEPA    EXEC PGM=PROCESS",
+    "//DD1      DD DSN=NEW.GDG(+1),DISP=(NEW,CATLG)",
+    "//DD2      DD DSN=NEW.GDG(+2),DISP=(NEW,CATLG)",
+    "//DD3      DD DSN=NEW.GDG(+3),DISP=(NEW,CATLG)",
+    "//*",
+    "//RD3JOB   JOB (ACCT),'GDG READ THREE',CLASS=A,MSGCLASS=X",
+    "//STEP1    EXEC PGM=REPORT9",
+    "//DDA      DD DSN=NEW.GDG(-2),DISP=OLD",
+    "//DDB      DD DSN=NEW.GDG(-1),DISP=OLD",
+    "//DDC      DD DSN=NEW.GDG(0),DISP=OLD",
+    "//*",
+    "//*",
+    "//ALLJOB   JOB (ACCT),'GDG ALL',CLASS=A,MSGCLASS=X",
+    "//A1       EXEC PGM=RPT",
+    "//DEF      DD DSN=PAY.GDG,DISP=SHR",
+    "//LIF      DD DSN=PAY.GDG,DISP=SHR,GDGORDER=LIFO",
+    "//FIF      DD DSN=PAY.GDG,DISP=SHR,GDGORDER=FIFO",
+    "//USE      DD DSN=PAY.GDG,DISP=SHR,GDGORDER=USECATLG",
+    "//*",
+    "//CATJOB   JOB (ACCT),'GDG CONCAT',CLASS=A,MSGCLASS=X",
+    "//C1       EXEC PGM=RPT",
+    "//IN       DD DSN=PAY.GDG(0),DISP=SHR",
+    "//         DD DSN=PAY.GDG(-1),DISP=SHR",
+    "//         DD DSN=AUD.GDG(0),DISP=SHR",
+    "//*",
+    "//* #8413 slice 8: which (+1) a job creates when IF / THEN / ELSE or",
+    "//* COND=ONLY decides whether the creating step runs.",
+    "//IFGJOB   JOB (ACCT),'GDG IF ELSE',CLASS=A,MSGCLASS=X",
+    "//I1       EXEC PGM=CHK",
+    "//   IF (I1.RC = 0) THEN",
+    "//I2       EXEC PGM=MAKE",
+    "//IOUT     DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//   ELSE",
+    "//I3       EXEC PGM=MAKE",
+    "//JOUT     DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//   ENDIF",
+    "//I4       EXEC PGM=USE",
+    "//KIN      DD DSN=PAY.GDG(0),DISP=SHR",
+    "//*",
+    "//IFONLY   JOB (ACCT),'GDG IF ONLY',CLASS=A,MSGCLASS=X",
+    "//F1       EXEC PGM=CHK",
+    "//   IF (F1.RC = 0) THEN",
+    "//F2       EXEC PGM=MAKE",
+    "//FOUT     DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//   ENDIF",
+    "//*",
+    "//ONLYJOB  JOB (ACCT),'GDG COND ONLY',CLASS=A,MSGCLASS=X",
+    "//C1       EXEC PGM=MAKE",
+    "//COUT     DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG,DELETE)",
+    "//C2       EXEC PGM=CLEAN,COND=ONLY",
+    "//CCUR     DD DSN=PAY.GDG(0),DISP=SHR",
+    "//C3       EXEC PGM=MAKE,COND=EVEN",
+    "//DOUT     DD DSN=PAY.GDG(+2),DISP=(NEW,CATLG)",
+    "//*",
+    "//ABIFJOB  JOB (ACCT),'GDG IF ABEND',CLASS=A,MSGCLASS=X",
+    "//G1       EXEC PGM=MAKE",
+    "//GOUT     DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG,DELETE)",
+    "//   IF (G1.ABEND) THEN",
+    "//G2       EXEC PGM=FIXUP",
+    "//GCUR     DD DSN=PAY.GDG(0),DISP=SHR",
+    "//   ELSE",
+    "//G3       EXEC PGM=USE",
+    "//GNEW     DD DSN=PAY.GDG(+1),DISP=SHR",
+    "//   ENDIF",
+    "//*",
+    "//*",
+    "//* #8413 slice 9: RUN and not-equal IF tests that decide which",
+    "//* (+1) a job creates, and a PASSed (+1) received with DELETE.",
+    "//RUNJOB   JOB (ACCT),'GDG IF RUN',CLASS=A,MSGCLASS=X",
+    "//N1       EXEC PGM=CHK",
+    "//N2       EXEC PGM=CHK2,COND=(4,LT,N1)",
+    "//   IF (N2.RUN) THEN",
+    "//N3       EXEC PGM=MAKE",
+    "//NOUT     DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//   ELSE",
+    "//N4       EXEC PGM=MAKE",
+    "//MOUT     DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//   ENDIF",
+    "//N5       EXEC PGM=USE",
+    "//NCUR     DD DSN=PAY.GDG(0),DISP=SHR",
+    "//*",
+    "//NEJOB    JOB (ACCT),'GDG IF NE',CLASS=A,MSGCLASS=X",
+    "//E1       EXEC PGM=CHK",
+    "//   IF (E1.RC NE 0) THEN",
+    "//E2       EXEC PGM=MAKE",
+    "//EOUT     DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//   ENDIF",
+    "//E3       EXEC PGM=USE",
+    "//ECUR     DD DSN=PAY.GDG(0),DISP=SHR",
+    "//*",
+    "//PDJOB    JOB (ACCT),'GDG PASS DELETE',CLASS=A,MSGCLASS=X",
+    "//D1       EXEC PGM=MAKE",
+    "//DOUT     DD DSN=PAY.GDG(+1),DISP=(NEW,PASS)",
+    "//D2       EXEC PGM=USE",
+    "//DIN      DD DSN=PAY.GDG(+1),DISP=(OLD,DELETE)",
+    "//D3       EXEC PGM=USE2",
+    "//DCUR     DD DSN=PAY.GDG(0),DISP=SHR",
+    "//*",
+    "//UNCNEW   JOB (ACCT),'GDG NEW UNCATLG',CLASS=A,MSGCLASS=X",
+    "//U1       EXEC PGM=MAKE",
+    "//UOUT     DD DSN=PAY.GDG(+1),DISP=(NEW,UNCATLG)",
+    "//U2       EXEC PGM=USE",
+    "//UIN      DD DSN=PAY.GDG(+1),DISP=SHR",
+    "//*",
+    "//UNCOLD   JOB (ACCT),'GDG OLD UNCATLG',CLASS=A,MSGCLASS=X",
+    "//V1       EXEC PGM=TRIM",
+    "//VOLD     DD DSN=PAY.GDG(-2),DISP=(OLD,UNCATLG)",
+    "//V2       EXEC PGM=USE",
+    "//VCUR     DD DSN=PAY.GDG(0),DISP=SHR",
+    "//VPRV     DD DSN=PAY.GDG(-1),DISP=SHR",
+    "//*",
+    "//ABSJOB   JOB (ACCT),'GDG ABSOLUTE',CLASS=A,MSGCLASS=X",
+    "//A1       EXEC PGM=MAKE",
+    "//AOUT     DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//A2       EXEC PGM=USE",
+    "//AOLD     DD DSN=PAY.GDG.G0006V00,DISP=SHR",
+    "//ACUR     DD DSN=PAY.GDG(0),DISP=SHR",
+    "//*",
+    "//ABSDEL   JOB (ACCT),'GDG ABSOLUTE DELETE',CLASS=A,MSGCLASS=X",
+    "//B1       EXEC PGM=TRIM",
+    "//BOLD     DD DSN=PAY.GDG.G0006V00,DISP=(OLD,DELETE)",
+    "//*",
+    "//ABSNEW   JOB (ACCT),'GDG ABSOLUTE NEW',CLASS=A,MSGCLASS=X",
+    "//C1       EXEC PGM=MAKE",
+    "//COUT     DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//C2       EXEC PGM=USE",
+    "//CNEW     DD DSN=PAY.GDG.G0009V00,DISP=SHR",
+    "//*",
+    "//* #8413 slice 10: a PASSed (+1) received with KEEP or UNCATLG.",
+    "//PKJOB    JOB (ACCT),'GDG PASS KEEP',CLASS=A,MSGCLASS=X",
+    "//K1       EXEC PGM=MAKE",
+    "//KOUT     DD DSN=PAY.GDG(+1),DISP=(NEW,PASS)",
+    "//K2       EXEC PGM=USE",
+    "//KIN      DD DSN=PAY.GDG(+1),DISP=(OLD,KEEP)",
+    "//K3       EXEC PGM=USE2",
+    "//KCUR     DD DSN=PAY.GDG(0),DISP=SHR",
+    "//*",
+    "//PUJOB    JOB (ACCT),'GDG PASS UNCATLG',CLASS=A,MSGCLASS=X",
+    "//L1       EXEC PGM=MAKE",
+    "//LOUT     DD DSN=PAY.GDG(+1),DISP=(NEW,PASS)",
+    "//L2       EXEC PGM=USE",
+    "//LIN      DD DSN=PAY.GDG(+1),DISP=(OLD,UNCATLG)",
+    "//L3       EXEC PGM=USE2",
+    "//LCUR     DD DSN=PAY.GDG(0),DISP=SHR",
+    "//*",
+    "//* #8413 slice 11: an IF that tests a procedure step (C1.M1.RC).",
+    "//IFPJOB   JOB (ACCT),'GDG IF PROC STEP',CLASS=A,MSGCLASS=X",
+    "//GP       PROC",
+    "//M1       EXEC PGM=MAKE",
+    "//OUT      DD DSN=PAY.GDG(+1),DISP=(NEW,CATLG)",
+    "//         PEND",
+    "//S0       EXEC PGM=GATE",
+    "//   IF (S0.RC = 0) THEN",
+    "//C1       EXEC GP",
+    "//   ENDIF",
+    "//   IF (C1.M1.RC = 0) THEN",
+    "//T1       EXEC PGM=USE",
+    "//TIN      DD DSN=PAY.GDG(+1),DISP=SHR",
+    "//   ELSE",
+    "//E1       EXEC PGM=USE2",
+    "//ECUR     DD DSN=PAY.GDG(0),DISP=SHR",
+    "//   ENDIF"
   ],
   "scenarios": [
     {
@@ -427,16 +773,2371 @@
         }
       },
       "basis": "Generation data group LIMIT: the group holds at most LIMIT generations (3). Rolling 8 in makes the oldest, 5, drop out of the catalog; whether 5 is also scratched (deleted) depends on the group's SCRATCH / NOSCRATCH attribute and is not answered here. Relative numbers in the job are unchanged by the limit."
+    },
+    {
+      "id": "mod-plus-one-creates-a-generation",
+      "job": "MODJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "M1": {
+          "rc": 0
+        },
+        "M2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "M1.MOUT": 8,
+        "M2.MADD": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "basis": "DISP, generation data sets (User's Guide, Appendix A, 'DISP parameter'): if you code MOD for a generation data set and the specified relative generation does not exist in the catalog, the system changes the status to NEW. (+1) is not cataloged, so M1's MOUT is a NEW generation, 8, cataloged at job end. M2's MADD names (0), which exists (7), so it stays MOD: it names 7 and creates nothing, and the group's relative numbers are unchanged until job end."
+    },
+    {
+      "id": "mod-plus-one-abend-is-a-new-generation-deleted",
+      "job": "MODABJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "N1": {
+          "abend": "S0C7"
+        }
+      },
+      "expect": {
+        "N1.NOUT": 8
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "assumed": "A3",
+      "basis": "DISP MOD on the absent (+1) is changed to NEW (see mod-plus-one-creates-a-generation), so the DD names generation 8; N1 abends and the abnormal disposition DELETE applies, so 8 is not cataloged."
+    },
+    {
+      "id": "plus-two-alone-skips-a-number",
+      "job": "SKIPJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "S1": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "S1.SOUT": 9
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            9
+          ]
+        }
+      },
+      "basis": "z/OS DFSMS Using Data Sets, chapter 29 'Processing generation data groups', 'Relative generation number': the absolute number assigned depends on the number last assigned (7) and the relative number (+2), and 'if you have a single step job, and the generation being cataloged is a +2, one generation number is skipped' (8). So S1.SOUT names 9 and 9 is cataloged at job end; 8 is never cataloged."
+    },
+    {
+      "id": "rel-read-after-skipped-number",
+      "job": "RDJOB",
+      "catalog_from": "plus-two-alone-skips-a-number",
+      "given": {
+        "R1": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "R1.I0": 9,
+        "R1.I1": 7,
+        "R1.I2": 6
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            9
+          ]
+        }
+      },
+      "assumed": "A4",
+      "basis": "z/OS DFSMS Using Data Sets, chapter 29 'Processing generation data groups', 'Relative generation number': a relative number 'tells the system the location of an entry representing a previously cataloged generation'. The catalog holds 5, 6, 7, 9, so (0) = 9 and (-1) is the entry before it, 7, not the missing 8; (-2) = 6. ASSUMED (A4): the manual says 'location of an entry' but never works an example across a skipped number."
+    },
+    {
+      "id": "empty-rolls-off-every-generation-at-limit",
+      "job": "MAKEJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 3,
+          "empty": true,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "C1": {
+          "rc": 0
+        },
+        "C2": {
+          "rc": 0
+        },
+        "C3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "C1.OUT": 8,
+        "C2.NEW": 8,
+        "C2.CUR": 7,
+        "C3.PRV": 6
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 3,
+          "empty": true,
+          "generations": [
+            8
+          ]
+        }
+      },
+      "basis": "z/OS DFSMS Using Data Sets, chapter 29 'Processing generation data groups', 'Rolling In a Generation Data Set': 'If a GDG is defined using DEFINE GENERATIONDATAGROUP EMPTY, and is at its limit, then, when a new generation data set is rolled in, all the currently active generation data sets are rolled off.' The group holds 3 of its limit 3, so the roll-in at the end-of-job step leaves only 8. The names in the job are resolved at job start, as in create-then-read-same-job."
+    },
+    {
+      "id": "empty-below-limit-rolls-off-nothing",
+      "job": "MAKEJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 3,
+          "empty": true,
+          "generations": [
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "C1": {
+          "rc": 0
+        },
+        "C2": {
+          "rc": 0
+        },
+        "C3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "C1.OUT": 8,
+        "C2.NEW": 8,
+        "C2.CUR": 7,
+        "C3.PRV": 6
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 3,
+          "empty": true,
+          "generations": [
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "basis": "z/OS DFSMS Using Data Sets, chapter 29 'Processing generation data groups', 'Rolling In a Generation Data Set': EMPTY empties the group only when it 'is at its limit'. It holds 2 of 3, so 8 is rolled in and nothing rolls off."
+    },
+    {
+      "id": "new-keep-is-a-deferred-roll-in",
+      "job": "KEEPJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "K1": {
+          "rc": 0
+        },
+        "K2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "K1.KOUT": 8,
+        "K2.KIN": 8
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ],
+          "deferred_rollin": [
+            8
+          ]
+        }
+      },
+      "assumed": "A5",
+      "basis": "z/OS DFSMS Using Data Sets, chapter 29 'Processing generation data groups', 'Rolling In a Generation Data Set': 'Generation data sets can be in a deferred roll-in state if ... they are allocated with a DISP=(NEW,KEEP)', and 'Refer to generation data sets that are in a deferred roll-in state by their relative number, such as (+1), within the job that allocates it.' So K2 reads (+1) = 8, the generation K1 kept; 8 is not rolled into the active group at job end (the active generations stay 5, 6, 7) and waits, to be named by its absolute number in a later job. ASSUMED (A5): the group is system-managed, which is the case the manual's deferred roll-in text describes."
+    },
+    {
+      "id": "delete-whole-group-then-plus-one-keeps-the-anchor",
+      "job": "DELAFTER",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "given": {
+        "Q1": {
+          "rc": 0
+        },
+        "Q2": {
+          "rc": 0
+        },
+        "Q3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "Q1.Q1IN": 7,
+        "Q3.Q3OUT": 9
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            9
+          ]
+        }
+      },
+      "basis": "z/OS MVS JCL User's Guide, Appendix A 'Generation data sets', 'Deleting and uncataloging generation data sets' (the manual's first worked example, GDGBIAS=JOB, generations G0006, G0007, G0008 exist): 'the absolute generation number that is referenced by relative generation number in STEP1 (DD1) is G0007V00. The system establishes the relative/absolute relationship that it maintains throughout the job. In STEP2, all generation data sets are to be deleted, which occurs at STEP2 termination. In STEP3, the system assigns the absolute generation number G0009V00 to the new generation data set'. So Q1IN names 7, Q2DEL (a DD of the base name) deletes 6, 7 and 8 at step end, Q3OUT names 9, and 9 is the only cataloged generation after the job."
+    },
+    {
+      "id": "delete-whole-group-before-any-relative-reference-restarts-at-one",
+      "job": "DELFIRST",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "given": {
+        "R1": {
+          "rc": 0
+        },
+        "R2": {
+          "rc": 0
+        },
+        "R3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "R2.R2OUT": 1,
+        "R3.R3OUT": 2
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            1,
+            2
+          ]
+        }
+      },
+      "basis": "z/OS MVS JCL User's Guide, Appendix A 'Generation data sets', 'Deleting and uncataloging generation data sets' (the manual's second worked example: 'the JCL is set up to delete all generation data sets at the beginning of the job'): 'the system establishes the relative/absolute relationship in STEP2, the first time that a relative generation number is used in the job. The system then assigns absolute generation number G0001V00 to the data set referenced in DD2 and absolute generation number G0002V00 to the data set referenced in DD3.' So R2OUT names 1, R3OUT names 2, and both are rolled in at job end."
+    },
+    {
+      "id": "delete-the-oldest-generation-keeps-the-anchor",
+      "job": "DELOLDJB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "given": {
+        "O1": {
+          "rc": 0
+        },
+        "O2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "O1.ODEL": 6,
+        "O2.OCUR": 8,
+        "O2.OPRV": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            7,
+            8
+          ]
+        }
+      },
+      "assumed": "A6",
+      "basis": "z/OS MVS JCL User's Guide, Appendix A 'Generation data sets', 'Deleting and uncataloging generation data sets': 'If a DD statement in a multiple-step job tries to delete or uncatalog any generation data set except the oldest in a GDG, catalog management can lose orientation within the data group', so deleting the oldest is the form the manual leaves safe. O1 names (-2) = 6 (the oldest of 6, 7, 8) and establishes the relationship, which 'the system maintains throughout the job' (the same text as the first worked example): O2 still reads (0) = 8 and (-1) = 7, and 6 is gone from the catalog at O1 termination. ASSUMED (A6): the manual works no example that deletes a single generation, so that the entry is removed and nothing else changes is read from the DISP text, not from an example."
+    },
+    {
+      "id": "step-bias-create-then-read-zero",
+      "job": "STPJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "S1": {
+          "rc": 0
+        },
+        "S2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "S1.A": 8,
+        "S2.B": 8
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "basis": "z/OS MVS JCL User's Guide (SA23-0393 / ieab500), Appendix A, 'Relative generation numbers' p. 235: 'When you are using GDGBIAS=STEP, relative references to a generation data set are resolved on a job step basis. The system establishes the relationship between the relative generation number and the absolute generation number when the generation data set is first referenced in each job step. Each job step that references the generation data set establishes a new relationship.' (the same text: z/OS MVS JCL Reference (SA23-1385 / ieab600), JOB, GDGBIAS, p. 404). 'DSNAME Parameter - GDGBIAS=STEP' pp. 236-237: 'At the end of the job step, the system updates the catalog with the relative generation numbers of all generations in the group to reflect the additions.' Example 7 p. 246 (GDGBIAS=STEP, STEP1 DD A DSNAME=GDG01(+1),DISP=(NEW,CATLG); STEP2 DD B DSNAME=GDG01(0)): 'DD statement A - create 1st generation (and catalog at end of step). DD statement B - reference 1st generation.' With 5, 6, 7 cataloged, A creates 8, rolled in at the end of S1; S2 first references the group, so its (0) is the newest generation then cataloged, 8 (under the job basis the same (0) is 7: see job-bias-named-is-the-default)."
+    },
+    {
+      "id": "job-bias-named-is-the-default",
+      "job": "JOBBJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "S1": {
+          "rc": 0
+        },
+        "S2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "S1.A": 8,
+        "S2.B": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "basis": "z/OS MVS JCL Reference (SA23-1385 / ieab600), JOB, GDGBIAS, pp. 403-404: JOB 'establishes the relationship between the relative generation number and the absolute generation number when the generation data set is first referenced in the job. This relationship is consistent throughout the job.' 'If no GDGBIAS parameter is specified ... GDGBIAS=JOB is used' (when the job class names no default). The same JCL as step-bias-create-then-read-zero with GDGBIAS=JOB: A first references the group (0 = 7), so B's (0) is still 7, and 8 is added at the end of the job (UG p. 236). Naming JOB is the same as naming nothing."
+    },
+    {
+      "id": "step-bias-two-steps-each-create-a-plus-one",
+      "job": "STEP2JB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "T1": {
+          "rc": 0
+        },
+        "T2": {
+          "rc": 0
+        },
+        "T3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "T1.T1OUT": 8,
+        "T2.T2OUT": 9,
+        "T3.T3CUR": 9,
+        "T3.T3PRV": 8
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        }
+      },
+      "basis": "z/OS MVS JCL User's Guide (SA23-0393 / ieab500), Appendix A, 'Relative generation numbers' p. 235: 'When you are using GDGBIAS=STEP, relative references to a generation data set are resolved on a job step basis. The system establishes the relationship between the relative generation number and the absolute generation number when the generation data set is first referenced in each job step. Each job step that references the generation data set establishes a new relationship.' (the same text: z/OS MVS JCL Reference (SA23-1385 / ieab600), JOB, GDGBIAS, p. 404). 'DSNAME Parameter - GDGBIAS=STEP' pp. 236-237: 'At the end of the job step, the system updates the catalog with the relative generation numbers of all generations in the group to reflect the additions.' 'Each job step that references the generation data set establishes a new relationship': T1's (+1) is 8 and 8 is rolled into the group at the end of T1; T2 establishes a new relationship against the catalog that now ends at 8, so its (+1) is 9 (under GDGBIAS=JOB the second (+1) would be the same generation as the first, UG p. 235, so the JOB basis must write (+2): the refused list names the job-basis twin). T3 sees 5, 6, 7, 8, 9: (0) = 9, (-1) = 8."
+    },
+    {
+      "id": "step-bias-limit-rolls-off-at-step-end",
+      "job": "STPLIM",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 3,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "L1": {
+          "rc": 0
+        },
+        "L2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "L1.LOUT": 8,
+        "L2.LCUR": 8,
+        "L2.LOLD": 6
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 3,
+          "generations": [
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "basis": "z/OS MVS JCL User's Guide (SA23-0393 / ieab500), Appendix A, 'Relative generation numbers' p. 235: 'When you are using GDGBIAS=STEP, relative references to a generation data set are resolved on a job step basis. The system establishes the relationship between the relative generation number and the absolute generation number when the generation data set is first referenced in each job step. Each job step that references the generation data set establishes a new relationship.' (the same text: z/OS MVS JCL Reference (SA23-1385 / ieab600), JOB, GDGBIAS, p. 404). 'DSNAME Parameter - GDGBIAS=STEP' pp. 236-237: 'At the end of the job step, the system updates the catalog with the relative generation numbers of all generations in the group to reflect the additions.' The roll-in happens at step termination (UG 'Disposition of SMS-managed generation data sets' p. 237: 'At step termination, the deferred generation data set is rolled into the GDG base'), so with LIMIT 3 generation 5 is rolled off before L2 starts (the roll-off of the oldest at the limit is as in limit-rolls-off-oldest). L2's group is 6, 7, 8: (0) = 8 and (-2) = 6; under the job basis (-2) would still be 5."
+    },
+    {
+      "id": "step-bias-abend-in-step-two-keeps-the-step-one-generation",
+      "job": "STPABN",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "B1": {
+          "rc": 0
+        },
+        "B2": {
+          "abend": "S0C7"
+        }
+      },
+      "expect": {
+        "B1.BOUT1": 8,
+        "B2.BOUT2": 9
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "assumed": "A2",
+      "basis": "z/OS MVS JCL User's Guide (SA23-0393 / ieab500), Appendix A, 'Relative generation numbers' p. 235: 'When you are using GDGBIAS=STEP, relative references to a generation data set are resolved on a job step basis. The system establishes the relationship between the relative generation number and the absolute generation number when the generation data set is first referenced in each job step. Each job step that references the generation data set establishes a new relationship.' (the same text: z/OS MVS JCL Reference (SA23-1385 / ieab600), JOB, GDGBIAS, p. 404). 'DSNAME Parameter - GDGBIAS=STEP' pp. 236-237: 'At the end of the job step, the system updates the catalog with the relative generation numbers of all generations in the group to reflect the additions.' B1's 8 is rolled in when B1 ends, before B2 starts; B2's (+1) is a new relationship, 9. B2 abends under DISP=(NEW,CATLG,DELETE): the abnormal disposition applies (DISP, abnormal termination) so 9 is deleted, not cataloged. The job ends with 5, 6, 7, 8: under the job basis the roll-in waits for the job end and the same JCL is not asked."
+    },
+    {
+      "id": "proc-step-gdg-dds-are-job-steps",
+      "job": "PRCJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "C1.M1": {
+          "rc": 0
+        },
+        "C1.R1": {
+          "rc": 0
+        },
+        "C2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "C1.M1.OUT": 8,
+        "C1.R1.IN": 8,
+        "C2.Z": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "assumed": "A7",
+      "basis": "z/OS MVS JCL User's Guide (SA23-0393 / ieab500), Appendix A, p. 235 (GDGBIAS=JOB, the default, REF p. 404): the relationship is fixed at the first reference in the job and 'any subsequent reference to (+1) throughout the job' is the same absolute generation. The first reference is the DD OUT of procedure step M1 (called as C1): (+1) = 8; R1's (+1) names the same generation; the job's later step C2 still reads (0) as 7 and 8 is added at the end of the job. ASSUMED (A7): the manual states GDGBIAS for 'a job step' and is silent on a procedure's steps; they are executed as steps of the job (JCL Reference, DD: 'a job step, in a cataloged procedure step, or in an in-stream procedure step')."
+    },
+    {
+      "id": "proc-called-twice-under-step-bias",
+      "job": "PRCSTP",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "C1.M1": {
+          "rc": 0
+        },
+        "C1.R1": {
+          "rc": 0
+        },
+        "C2.M1": {
+          "rc": 0
+        },
+        "C2.R1": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "C1.M1.OUT": 8,
+        "C1.R1.IN": 8,
+        "C2.M1.OUT": 9,
+        "C2.R1.IN": 9
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        }
+      },
+      "assumed": "A7",
+      "basis": "z/OS MVS JCL User's Guide (SA23-0393 / ieab500), Appendix A, 'Relative generation numbers' p. 235: 'When you are using GDGBIAS=STEP, relative references to a generation data set are resolved on a job step basis. The system establishes the relationship between the relative generation number and the absolute generation number when the generation data set is first referenced in each job step. Each job step that references the generation data set establishes a new relationship.' (the same text: z/OS MVS JCL Reference (SA23-1385 / ieab600), JOB, GDGBIAS, p. 404). 'DSNAME Parameter - GDGBIAS=STEP' pp. 236-237: 'At the end of the job step, the system updates the catalog with the relative generation numbers of all generations in the group to reflect the additions.' Each procedure step is a job step for the new relationship (ASSUMED A7, as in proc-step-gdg-dds-are-job-steps): C1.M1 creates (+1) = 8 and 8 is rolled in at its end; C1.R1 first references the group and reads (0) = 8; the second call C2 runs the same procedure text: C2.M1's (+1) is 9 and C2.R1's (0) is 9. The procedure's JCL is the same for both calls; the answers differ because the catalog at each step differs."
+    },
+    {
+      "id": "restart-step-present-numbers",
+      "job": "RSTEP",
+      "restart": true,
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 6,
+          "generations": [
+            6,
+            7,
+            8,
+            9
+          ]
+        }
+      },
+      "given": {
+        "STEP3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "STEP3.CUR": 9,
+        "STEP3.PRV": 8
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 6,
+          "generations": [
+            6,
+            7,
+            8,
+            9
+          ]
+        }
+      },
+      "basis": "z/OS MVS JCL User's Guide (SA23-0393 / ieab500), Appendix A, 'Restarting a job with generation data sets' p. 243 'For step restart', and z/OS MVS JCL Reference (SA23-1385 / ieab600), JOB: RESTART, 'Generation data sets in restarted jobs' p. 431 (JCL Reference p. 431): 'if the last generation data set created and cataloged was assigned a generation number of +2, it would be referred to as 0 in the restart step and in steps following the restart step. ... the generation data set assigned number of +1 when created would be referred to as -1.' The first run (catalog 6, 7) created and cataloged 8 (+1) and 9 (+2) in STEP1 and STEP2, so the restart, which begins at STEP3, finds 6, 7, 8, 9 cataloged: its (0) is 9 and its (-1) is 8. STEP1 and STEP2 do not run again."
+    },
+    {
+      "id": "restart-step-creates-and-rereads",
+      "job": "RSTEPN",
+      "restart": true,
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 6,
+          "generations": [
+            6,
+            7,
+            8,
+            9
+          ]
+        }
+      },
+      "given": {
+        "STEP3": {
+          "rc": 0
+        },
+        "STEP4": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "STEP3.NEW": 10,
+        "STEP4.SAME": 10,
+        "STEP4.CUR": 9
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 6,
+          "generations": [
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      },
+      "basis": "z/OS MVS JCL User's Guide (SA23-0393 / ieab500), Appendix A, 'Restarting a job with generation data sets' p. 243: after a step restart the generations cataloged before the restart step are named by their present numbers. The restart finds 6, 7, 8, 9 cataloged, so a (+1) created in the restart step STEP3 is 10 (DSNAME: (+1) is the next generation after the most recent); STEP4's (+1) is the same generation (the relationship is fixed at the first reference in the job, GDGBIAS=JOB default, User's Guide p. 236), and its (0) is still 9 until the job ends, when 10 is rolled in."
+    },
+    {
+      "id": "restart-star-is-the-first-step",
+      "job": "RSTAR",
+      "restart": true,
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 6,
+          "generations": [
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "STEP1": {
+          "rc": 0
+        },
+        "STEP2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "STEP1.O1": 8,
+        "STEP2.CUR": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 6,
+          "generations": [
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "basis": "z/OS MVS JCL Reference (SA23-1385 / ieab600), JOB: RESTART, 'Generation data sets in restarted jobs' p. 431: RESTART=* restarts at the first step, so no step runs before the restart step and nothing was created and cataloged for the restart to renumber; the job resolves its generations against the catalog as it stands, 6, 7: (+1) is 8 and (0) is 7 until the job ends (User's Guide p. 236, GDGBIAS=JOB), as in an ordinary run."
+    },
+    {
+      "id": "restart-checkpoint-same-numbers",
+      "job": "RCHK",
+      "restart": true,
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 6,
+          "generations": [
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "STEP3": {
+          "rc": 0
+        },
+        "STEP4": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "STEP3.A1": 8,
+        "STEP3.A2": 9,
+        "STEP3.N3": 10,
+        "STEP4.B3": 10
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 6,
+          "generations": [
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      },
+      "assumed": "A9",
+      "basis": "z/OS MVS JCL User's Guide (SA23-0393 / ieab500), Appendix A, 'Restarting a job with generation data sets' p. 243 'For checkpoint restart': 'you can, during checkpoint restart, refer to these data sets and generation data sets created and cataloged in steps before the restart step by the same relative generation numbers that were used to create them.' RESTART=(STEP3,CHK1) with a SYSCHK DD is a deferred checkpoint restart (JCL Reference, JOB: RESTART examples 2-4); the manual states the same-numbers rule under 'checkpoint restart' and gives deferred restart only a volume-serial note, so applying it to the deferred form is ASSUMED A9. The original run began with 6, 7 cataloged: STEP1's (+1) is 8 and STEP2's (+2) is 9, both cataloged before the restart step, and the restart step names them by (+1) and (+2) again: 8 and 9. STEP3 creates (+3) = 10 and STEP4 reads it as (+3)."
+    },
+    {
+      "id": "restart-checkpoint-keep-by-creating-number",
+      "job": "RCHKEP",
+      "restart": true,
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 6,
+          "generations": [
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "STEP3": {
+          "abend": "S0C4"
+        },
+        "STEP4": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "STEP3.A2": 9,
+        "STEP3.N3": 10,
+        "STEP4.B3": 10
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 6,
+          "generations": [
+            6,
+            7,
+            8,
+            9
+          ],
+          "deferred_rollin": [
+            10
+          ]
+        }
+      },
+      "assumed": "A9",
+      "basis": "z/OS MVS JCL User's Guide (SA23-0393 / ieab500), Appendix A, 'Restarting a job with generation data sets' p. 243 'For checkpoint restart' and z/OS MVS JCL Reference (SA23-1385 / ieab600), JOB: RESTART, 'Generation data sets in restarted jobs' p. 431 (p. 432): 'If generation data sets created in the restart step were kept instead of cataloged, that is, DISP=(NEW,CATLG,KEEP) was coded, then refer to them by the same relative generation numbers used to create them.' STEP3 abends, so its abnormal disposition KEEP applies (DISP) and generation 10 is kept, not cataloged (it stays in deferred roll-in, DFSMS Using Data Sets); STEP4 (COND=EVEN runs after the abend) names it by the number that created it, (+3) = 10. Generations 8 and 9 were cataloged by the steps before the restart step. ASSUMED A9 as for the previous scenario."
+    },
+    {
+      "id": "pass-never-received-is-scratched-at-job-end",
+      "job": "PASSNRJB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "Q1": {
+          "rc": 0
+        },
+        "Q2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "Q1.QOUT": 8,
+        "Q2.QCUR": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "assumed": "A5",
+      "basis": "DISP=(NEW,PASS): 'At job termination, the deferred generation data set is scratched and uncataloged' (User's Guide, Appendix A, Disposition of SMS-managed generation data sets). Q1 creates (+1) = 8 and passes it; no later step receives it, so at the end of the job 8 is scratched and never rolled into the group: the catalog is unchanged and (0) in Q2 is still 7. This answers the old refusal of a PASSed generation never received."
+    },
+    {
+      "id": "wraparound-after-9999-takes-generation-1",
+      "job": "WRAPJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            9998,
+            9999
+          ]
+        }
+      },
+      "given": {
+        "W1": {
+          "rc": 0
+        },
+        "W2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "W1.WOUT": 1,
+        "W2.WNEW": 1,
+        "W2.WCUR": 9999,
+        "W2.WPRV": 9998
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            9998,
+            9999,
+            1
+          ]
+        }
+      },
+      "basis": "User's Guide, Appendix A, DSNAME Parameter: 'If the relative generation number makes the absolute generation number exceed G9999Vyy, wraparound occurs ... if you create a new generation data set with a relative generation number, such as (+1), and an absolute generation number of G9999Vyy exists in the GDG base, the wraparound generates number G0001Vyy.' With 9998 and 9999 cataloged, (+1) = 1, read again by W2 as (+1); (0) and (-1) are still 9999 and 9998 as the job began. Generation 1 is cataloged after them."
+    },
+    {
+      "id": "after-a-wraparound-zero-is-the-wrapped-generation",
+      "job": "WRAPRD",
+      "catalog_from": "wraparound-after-9999-takes-generation-1",
+      "given": {
+        "X1": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "X1.XCUR": 1,
+        "X1.XPRV": 9999
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            9998,
+            9999,
+            1
+          ]
+        }
+      },
+      "assumed": "A10",
+      "basis": "The wrapped generation 1 is the most recent one created, so (0) names it and (-1) names 9999 (assumption A10: the manual states the wrap number, not the order of the index across it). Reading changes nothing."
+    },
+    {
+      "id": "one-step-adds-three-generations-next-job-reads-them",
+      "job": "ADD3JOB",
+      "catalog": {
+        "NEW.GDG": {
+          "limit": 5,
+          "generations": []
+        }
+      },
+      "given": {
+        "STEPA": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "STEPA.DD1": 1,
+        "STEPA.DD2": 2,
+        "STEPA.DD3": 3
+      },
+      "catalog_after": {
+        "NEW.GDG": {
+          "limit": 5,
+          "generations": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "basis": "User's Guide, Appendix A, Example 1: 'DD statements that are used to add three SMS-managed data sets to a GDG', (+1), (+2), (+3) in one step. In a group that holds nothing the first addition is G0001, so they are 1, 2, 3, all rolled in at the end of the job, oldest first."
+    },
+    {
+      "id": "next-job-reads-minus-two-minus-one-zero",
+      "job": "RD3JOB",
+      "catalog_from": "one-step-adds-three-generations-next-job-reads-them",
+      "given": {
+        "STEP1": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "STEP1.DDA": 1,
+        "STEP1.DDB": 2,
+        "STEP1.DDC": 3
+      },
+      "catalog_after": {
+        "NEW.GDG": {
+          "limit": 5,
+          "generations": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "basis": "User's Guide, Appendix A, Example 2: the DD statements 'needed to retrieve the SMS-managed generation data sets created in the first example, when the GDG contains no other generation data sets': (-2), (-1), (0) name the first, second and third generation, 1, 2, 3."
+    },
+    {
+      "id": "gdg-all-reads-newest-first-by-default",
+      "job": "ALLJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            3,
+            4
+          ]
+        }
+      },
+      "given": {
+        "A1": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "A1.DEF": [
+          4,
+          3
+        ],
+        "A1.LIF": [
+          4,
+          3
+        ],
+        "A1.FIF": [
+          3,
+          4
+        ],
+        "A1.USE": [
+          4,
+          3
+        ]
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            3,
+            4
+          ]
+        }
+      },
+      "basis": "z/OS MVS JCL User's Guide, Appendix A, 'Retrieving all generation data sets' (pp. 240-241): DSN=PAYROLL with no generation number is a GDG ALL request, allocated as (0) then (-1) when the catalog entry says LIFO, which is the default and what GDGORDER=LIFO names. GDGORDER=FIFO allocates (-1) then (0), oldest first, 'regardless of the catalog definition'. USECATLG (the default) follows the catalog entry, here LIFO. A read changes no catalog."
+    },
+    {
+      "id": "gdg-all-follows-a-fifo-catalog-entry",
+      "job": "ALLJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            3,
+            4
+          ],
+          "gdgorder": "FIFO"
+        }
+      },
+      "given": {
+        "A1": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "A1.DEF": [
+          3,
+          4
+        ],
+        "A1.LIF": [
+          4,
+          3
+        ],
+        "A1.FIF": [
+          3,
+          4
+        ],
+        "A1.USE": [
+          3,
+          4
+        ]
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            3,
+            4
+          ],
+          "gdgorder": "FIFO"
+        }
+      },
+      "basis": "z/OS MVS JCL User's Guide, Appendix A, 'Retrieving all generation data sets' (pp. 240-241): 'if the GDG named PAYROLL is defined to be retrieved in FIFO order, the allocation is (-1) then (0)'. A DD with no GDGORDER, and one with USECATLG, take the catalog's FIFO; GDGORDER=LIFO overrides the catalog."
+    },
+    {
+      "id": "concatenated-generations-are-read-in-the-order-coded",
+      "job": "CATJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        },
+        "AUD.GDG": {
+          "limit": 5,
+          "generations": [
+            1,
+            2
+          ]
+        }
+      },
+      "given": {
+        "C1": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "C1.IN": [
+          7,
+          6,
+          2
+        ]
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        },
+        "AUD.GDG": {
+          "limit": 5,
+          "generations": [
+            1,
+            2
+          ]
+        }
+      },
+      "basis": "z/OS MVS JCL User's Guide, Appendix A, 'Retrieving all generation data sets' (pp. 240-241) (the DD1 example): an unnamed DD concatenates onto the DD above it and the data sets are read in the order coded (relative positions +000, +001, ...). (0) is 7, (-1) is 6 and AUD.GDG(0) is 2, read in that order, not sorted. Only the DDs that name a generation group are listed."
+    },
+    {
+      "id": "if-then-creates-the-plus-one",
+      "job": "IFGJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "I1": {
+          "rc": 0
+        },
+        "I2": {
+          "rc": 0
+        },
+        "I4": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "I2.IOUT": 8,
+        "I4.KIN": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "basis": "IF / THEN / ELSE / ENDIF statement and DD DSNAME (generation data groups) of the z/OS MVS JCL Reference, read by section: the IF test is true (I1 ended with RC 0), so the THEN step I2 runs and the ELSE step I3 is not executed and allocates none of its DDs. I2 creates (+1), the number after the newest, 7: generation 8. I4 reads (0), still 7 because a generation created in the job is rolled in only at the job's end (User's Guide, Appendix A, GDGBIAS=JOB). The job ends with 8 cataloged."
+    },
+    {
+      "id": "if-else-creates-the-plus-one",
+      "job": "IFGJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "I1": {
+          "rc": 8
+        },
+        "I3": {
+          "rc": 0
+        },
+        "I4": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "I3.JOUT": 8,
+        "I4.KIN": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "basis": "IF / THEN / ELSE / ENDIF statement and DD DSNAME (generation data groups) of the z/OS MVS JCL Reference, read by section: the IF test is false (RC 8), so the ELSE step I3 runs and I2 is not executed. I3's (+1) is the same generation 8 I2's would have been: the number depends on the catalog when the job began, not on which step of the IF made it. I4 reads 7."
+    },
+    {
+      "id": "if-false-creates-nothing",
+      "job": "IFONLY",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "F1": {
+          "rc": 8
+        }
+      },
+      "expect": {},
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "basis": "IF / THEN / ELSE / ENDIF statement and DD DSNAME (generation data groups) of the z/OS MVS JCL Reference, read by section: F1 ends with RC 8, the IF test is false and there is no ELSE: F2 is not executed, so its (+1) is never allocated and the group is unchanged."
+    },
+    {
+      "id": "if-false-leaves-the-number-for-the-next-job",
+      "job": "IFONLY",
+      "catalog_from": "if-false-creates-nothing",
+      "given": {
+        "F1": {
+          "rc": 0
+        },
+        "F2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "F2.FOUT": 8
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "basis": "IF / THEN / ELSE / ENDIF statement and DD DSNAME (generation data groups) of the z/OS MVS JCL Reference, read by section: the next run of the job finds the group unchanged (5, 6, 7), so with the test true F2's (+1) is generation 8: a bypassed creator consumes no number."
+    },
+    {
+      "id": "cond-only-runs-after-an-abend-and-sees-the-old-zero",
+      "job": "ONLYJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "C1": {
+          "abend": "S0C7"
+        },
+        "C2": {
+          "rc": 0
+        },
+        "C3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "C1.COUT": 8,
+        "C2.CCUR": 7,
+        "C3.DOUT": 9
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            9
+          ]
+        }
+      },
+      "basis": "EXEC COND=ONLY and DISP of the z/OS MVS JCL Reference: C1 abends, so COND=ONLY step C2 runs and COND=EVEN step C3 runs. C1's COUT is (NEW,CATLG,DELETE): the abnormal disposition deletes generation 8, never cataloged. C2 reads (0), 7. C3's (+2) is two past the newest at the job's first reference, 7, so generation 9, and is cataloged; 8 is skipped (a (+2) alone skips a number, DFSMS Using Data Sets)."
+    },
+    {
+      "id": "cond-only-is-bypassed-when-no-step-abended",
+      "job": "ONLYJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "C1": {
+          "rc": 0
+        },
+        "C3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "C1.COUT": 8,
+        "C3.DOUT": 9
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        }
+      },
+      "basis": "EXEC COND=ONLY: C2 runs only if a previous step abended; none did, so C2 is bypassed and allocates nothing. C1 ends normally and catalogs generation 8; C3 (COND=EVEN runs after a normal end too) creates 9."
+    },
+    {
+      "id": "if-abend-true-reads-the-old-zero",
+      "job": "ABIFJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "G1": {
+          "abend": "S0C7"
+        },
+        "G2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "G1.GOUT": 8,
+        "G2.GCUR": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "basis": "IF / THEN / ELSE / ENDIF statement and DD DSNAME (generation data groups) of the z/OS MVS JCL Reference, read by section: G1 abends, so (G1.ABEND) is true: the THEN step G2 runs and ELSE step G3 is not executed. G1's (+1), 8, is deleted by the abnormal disposition and never cataloged; G2 reads (0), 7."
+    },
+    {
+      "id": "if-abend-false-reads-the-plus-one-just-made",
+      "job": "ABIFJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "G1": {
+          "rc": 0
+        },
+        "G3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "G1.GOUT": 8,
+        "G3.GNEW": 8
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "basis": "IF / THEN / ELSE / ENDIF statement and DD DSNAME (generation data groups) of the z/OS MVS JCL Reference, read by section: G1 ends normally, (G1.ABEND) is false, so the ELSE step G3 runs. Its (+1) names the generation G1 created, 8, which G1 cataloged at its normal disposition."
+    },
+    {
+      "id": "if-run-true-creates-in-the-then",
+      "job": "RUNJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "N1": {
+          "rc": 0
+        },
+        "N2": {
+          "rc": 0
+        },
+        "N3": {
+          "rc": 0
+        },
+        "N5": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "N3.NOUT": 8,
+        "N5.NCUR": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "basis": "IF / THEN / ELSE / ENDIF statement of the z/OS MVS JCL Reference, read by section: N1 ends RC 0 so the COND on N2 (4 < RC of N1) is false and N2 starts; the relational expression N2.RUN is true, so THEN step N3 runs and the ELSE step N4 does not. N3's (+1) is 8 (one after the newest, 7). N5 reads (0), still 7 because a generation created in the job is rolled in only at the job's end (User's Guide, Appendix A, GDGBIAS=JOB)."
+    },
+    {
+      "id": "if-run-false-after-a-bypassed-step-creates-in-the-else",
+      "job": "RUNJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "N1": {
+          "rc": 8
+        },
+        "N4": {
+          "rc": 0
+        },
+        "N5": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "N4.MOUT": 8,
+        "N5.NCUR": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "basis": "IF / THEN / ELSE / ENDIF statement of the z/OS MVS JCL Reference, read by section: N1 ends RC 8 so the COND on N2 (4 < 8) is true and N2 is bypassed; a bypassed step did not start executing, so N2.RUN is false (the RUN keyword is true when the step began execution), the ELSE step N4 runs and N3 does not. N4's (+1) is the same generation 8 N3's would have been: the number depends on the group when the job began, not on which step of the IF made it. N5 reads 7."
+    },
+    {
+      "id": "if-not-equal-true-creates-the-plus-one",
+      "job": "NEJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "E1": {
+          "rc": 4
+        },
+        "E2": {
+          "rc": 0
+        },
+        "E3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "E2.EOUT": 8,
+        "E3.ECUR": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "basis": "IF / THEN / ELSE / ENDIF statement of the z/OS MVS JCL Reference, read by section: the comparison operator NE (not equal) is a relational operator of the IF statement. E1 ends RC 4, 4 NE 0 is true, so E2 runs and creates (+1) = 8, rolled in at the end of the job; E3 reads (0), still 7."
+    },
+    {
+      "id": "if-not-equal-false-creates-nothing",
+      "job": "NEJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "E1": {
+          "rc": 0
+        },
+        "E3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "E3.ECUR": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "basis": "IF / THEN / ELSE / ENDIF statement of the z/OS MVS JCL Reference, read by section: E1 ends RC 0, 0 NE 0 is false and there is no ELSE, so E2 is not executed and creates nothing: the group is unchanged and E3 reads (0) = 7."
+    },
+    {
+      "id": "pass-then-delete-never-rolls-in",
+      "job": "PDJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "D1": {
+          "rc": 0
+        },
+        "D2": {
+          "rc": 0
+        },
+        "D3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "D1.DOUT": 8,
+        "D2.DIN": 8,
+        "D3.DCUR": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "assumed": "A11",
+      "basis": "DISP, PASS and DELETE: D1 creates (+1) = 8 and passes it; D2 receives it by the same (+1) (a generation created in the job is named by the number that created it, User's Guide Appendix A, GDGBIAS=JOB) with (OLD,DELETE), so the data set is deleted at the end of D2. The generation was deferred (never rolled in) and is now deleted, so the group is unchanged and D3's (0) is still 7."
+    },
+    {
+      "id": "pass-then-delete-leaves-the-number-for-the-next-job",
+      "job": "IFONLY",
+      "catalog_from": "pass-then-delete-never-rolls-in",
+      "given": {
+        "F1": {
+          "rc": 0
+        },
+        "F2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "F2.FOUT": 8
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "assumed": "A11",
+      "basis": "The group is unchanged after the PASS-then-DELETE job (5, 6, 7), so the next job's (+1) is generation 8 again (the number of a generation deleted before roll-in is not consumed, as for a generation deleted after an abend, A2)."
+    },
+    {
+      "id": "new-uncatlg-is-rejected-and-treated-as-keep",
+      "job": "UNCNEW",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "U1": {
+          "rc": 0
+        },
+        "U2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "U1.UOUT": 8,
+        "U2.UIN": 8
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ],
+          "deferred_rollin": [
+            8
+          ]
+        }
+      },
+      "assumed": "A5",
+      "basis": "z/OS MVS JCL Reference (SA23-1385), DD statement, DISP, UNCATLG: 'By default, if the system retrieves volume information from the catalog, UNCATLG is processed. If not, the UNCATLG request is rejected and UNCATLG is treated as KEEP. Volume information is not retrieved from the catalog when VOLUME=REF or VOLUME=SER is specified on the DD statement, or for new data sets.' and 'With SMS, UNCATLG is ignored for SMS-managed data sets ... (KEEP is implied)'. Either way a (NEW,UNCATLG) generation is a NEW,KEEP one: U2 reads (+1) = 8, the generation U1 made, and 8 waits in deferred roll-in, not rolled into the active group (the same answer as new-keep-is-a-deferred-roll-in, A5)."
+    },
+    {
+      "id": "old-uncatlg-of-the-oldest-sms-is-ignored",
+      "job": "UNCOLD",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            6,
+            7,
+            8
+          ],
+          "sms": true
+        }
+      },
+      "given": {
+        "V1": {
+          "rc": 0
+        },
+        "V2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "V1.VOLD": 6,
+        "V2.VCUR": 8,
+        "V2.VPRV": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            6,
+            7,
+            8
+          ],
+          "sms": true
+        }
+      },
+      "basis": "z/OS MVS JCL Reference (SA23-1385), DD statement, DISP, UNCATLG: 'Indicates that the system is to delete the entry pointing to the data set in the catalog ... The data set is kept. With SMS, UNCATLG is ignored for SMS-managed data sets and VSAM data sets (KEEP is implied).' User's Guide, Appendix A, 'Deleting and uncataloging generation data sets': 'Note that uncataloging is not supported for SMS-managed data sets', and uncataloging the oldest generation is the form the manual leaves safe (any other 'catalog management can lose orientation within the data group'). V1 names (-2) = 6, the oldest of 6, 7, 8, and fixes the relationship, which the system maintains throughout the job, so V2 still reads (0) = 8 and (-1) = 7. The group is SMS-managed (the catalog entry is given sms: true), so UNCATLG is ignored, KEEP is implied, and 6 stays cataloged."
+    },
+    {
+      "id": "old-uncatlg-of-the-oldest-non-sms-leaves-the-group",
+      "job": "UNCOLD",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            6,
+            7,
+            8
+          ],
+          "sms": false
+        }
+      },
+      "given": {
+        "V1": {
+          "rc": 0
+        },
+        "V2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "V1.VOLD": 6,
+        "V2.VCUR": 8,
+        "V2.VPRV": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            7,
+            8
+          ],
+          "sms": false
+        }
+      },
+      "assumed": "A12",
+      "basis": "z/OS MVS JCL Reference (SA23-1385), DD statement, DISP, UNCATLG: 'Indicates that the system is to delete the entry pointing to the data set in the catalog ... The data set is kept. With SMS, UNCATLG is ignored for SMS-managed data sets and VSAM data sets (KEEP is implied).' User's Guide, Appendix A, 'Deleting and uncataloging generation data sets': 'Note that uncataloging is not supported for SMS-managed data sets', and uncataloging the oldest generation is the form the manual leaves safe (any other 'catalog management can lose orientation within the data group'). V1 names (-2) = 6, the oldest of 6, 7, 8, and fixes the relationship, which the system maintains throughout the job, so V2 still reads (0) = 8 and (-1) = 7. The group is not SMS-managed (sms: false) and the DD gives no VOLUME, so the system retrieves volume information from the catalog and 'UNCATLG is processed': the catalog entry for 6 is deleted at V1's end and the data set is kept (off the group; this model tracks the group's entries only). ASSUMED (A12): that the other generations keep their entries and numbers is read from the DISP text, as A6 does for DELETE."
+    },
+    {
+      "id": "absolute-name-names-its-own-generation",
+      "job": "ABSJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "given": {
+        "A1": {
+          "rc": 0
+        },
+        "A2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "A1.AOUT": 9,
+        "A2.AOLD": 6,
+        "A2.ACUR": 8
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            6,
+            7,
+            8,
+            9
+          ]
+        }
+      },
+      "assumed": "A13",
+      "basis": "z/OS MVS JCL Reference (SA23-1385), DD statement, DSNAME: a generation data set can be named by its absolute name, 'dsname.GxxxxVyy', as well as relatively (z/OS DFSMS Using Data Sets, Appendix A, 'Absolute generation and version number'; GxxxxVyy is the generation and version number the system assigns). An absolute name is the data set itself, not a position in the index: A2 reads G0006V00, which is generation 6 whatever A1 did to the relative numbers; the (+1) A1 made is 9, rolled in at job end, and (0) at A2 is still 8: the relative numbers were fixed at A1's first reference and hold for the job (User's Guide p. 235), so the new 9 is named only by (+1). Nothing is rolled off (limit 5, 4 held). ASSUMED (A13): the DD names a data set directly, so reading it neither changes nor is changed by the job's relative numbers; the manual states the absolute name and the job-long relationship separately."
+    },
+    {
+      "id": "pass-then-keep-is-a-deferred-roll-in",
+      "job": "PKJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "K1": {
+          "rc": 0
+        },
+        "K2": {
+          "rc": 0
+        },
+        "K3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "K1.KOUT": 8,
+        "K2.KIN": 8,
+        "K3.KCUR": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ],
+          "deferred_rollin": [
+            8
+          ]
+        }
+      },
+      "assumed": "A5",
+      "basis": "DISP, PASS and KEEP: K1 creates (+1) = 8 and passes it; K2 receives it by the same (+1) with (OLD,KEEP), so the data set is kept at the end of K2 instead of being scratched at job end. A kept generation is a NEW,KEEP one (new-keep-is-a-deferred-roll-in, A5): it waits in deferred roll-in and is not in the active group, so K3's (0) is still 7."
+    },
+    {
+      "id": "pass-then-uncatlg-is-a-deferred-roll-in",
+      "job": "PUJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "L1": {
+          "rc": 0
+        },
+        "L2": {
+          "rc": 0
+        },
+        "L3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "L1.LOUT": 8,
+        "L2.LIN": 8,
+        "L3.LCUR": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ],
+          "deferred_rollin": [
+            8
+          ]
+        }
+      },
+      "assumed": "A14",
+      "basis": "z/OS MVS JCL Reference (SA23-1385), DD statement, DISP, UNCATLG: 'By default, if the system retrieves volume information from the catalog, UNCATLG is processed. If not, the UNCATLG request is rejected and UNCATLG is treated as KEEP.' The generation L1 created and passed was never cataloged, so its volume information comes from the pass, not the catalog: L2's UNCATLG is rejected and treated as KEEP (as for new-uncatlg-is-rejected-and-treated-as-keep), 8 waits in deferred roll-in and L3's (0) is still 7."
+    },
+    {
+      "id": "if-proc-step-true-reads-the-plus-one-it-made",
+      "job": "IFPJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "S0": {
+          "rc": 0
+        },
+        "C1.M1": {
+          "rc": 0
+        },
+        "T1": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "C1.M1.OUT": 8,
+        "T1.TIN": 8
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "basis": "IF / THEN / ELSE / ENDIF statement and DD DSNAME (generation data groups) of the z/OS MVS JCL Reference, read by section; the IF tests the procedure step as stepname.procstepname (C1.M1). S0 ends 0, so C1 runs; C1.M1 ends 0, the THEN step T1 runs and its (+1) is the generation M1 created, 8; 8 is cataloged at step end."
+    },
+    {
+      "id": "if-proc-step-false-runs-the-else-and-reads-the-same-zero",
+      "job": "IFPJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "S0": {
+          "rc": 0
+        },
+        "C1.M1": {
+          "rc": 8
+        },
+        "E1": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "C1.M1.OUT": 8,
+        "E1.ECUR": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "basis": "IF / THEN / ELSE / ENDIF statement and DD DSNAME (generation data groups) of the z/OS MVS JCL Reference, read by section; the IF tests the procedure step as stepname.procstepname (C1.M1). C1.M1 ends 8, so (C1.M1.RC = 0) is false: ELSE step E1 runs, T1 is bypassed. M1 ended normally, so its NEW,CATLG generation 8 is cataloged; the relationship was fixed at M1's (+1) = 8, so E1's (0) is 7 (UG p. 235)."
+    },
+    {
+      "id": "if-proc-step-that-did-not-execute-is-false",
+      "job": "IFPJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "S0": {
+          "rc": 4
+        },
+        "E1": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "E1.ECUR": 7
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "basis": "IF / THEN / ELSE / ENDIF statement and DD DSNAME (generation data groups) of the z/OS MVS JCL Reference, read by section; the IF tests the procedure step as stepname.procstepname (C1.M1). S0 ends 4, so the IF around C1 is false and the procedure is bypassed; the JCL User's Guide says the result of testing a step or procedure step that did not execute is false, so ELSE step E1 runs and reads (0) = 7. M1 never ran, so no generation was created."
+    },
+    {
+      "id": "limit-roll-off-scratch-deletes-the-oldest",
+      "job": "MAKEJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 3,
+          "scratch": true,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "C1": {
+          "rc": 0
+        },
+        "C2": {
+          "rc": 0
+        },
+        "C3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "C1.OUT": 8,
+        "C2.NEW": 8,
+        "C2.CUR": 7,
+        "C3.PRV": 6
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 3,
+          "scratch": true,
+          "generations": [
+            6,
+            7,
+            8
+          ],
+          "rolled_off": {
+            "scratched": [
+              5
+            ]
+          }
+        }
+      },
+      "assumed": "A13",
+      "basis": "z/OS DFSMS Using Data Sets, 'Generation data groups' (generation data group attributes, 'Controlling Expiration of a Rolled-Off Generation Data Set'): 'When a GDG contains its maximum number of active generation data sets, and a new generation data set is rolled in at the end-of-job step, the oldest generation data set is rolled off and is no longer active.' 'The parameters you specify on the DEFINE GENERATIONDATAGROUP command determines what happens to rolled off generation data sets. For example, if you specify the SCRATCH parameter, the generation data set is scratched when it is rolled off. If you specify the NOSCRATCH parameter, the rolled off generation data set is recataloged as rolled off and is disassociated with its GDG.' LIMIT 3 with 5, 6, 7 cataloged: rolling 8 in at the end of the job rolls 5 off, and the group's SCRATCH attribute means 5 is scratched (deleted), not kept. The relative numbers are those of limit-rolls-off-oldest."
+    },
+    {
+      "id": "limit-roll-off-noscratch-recatalogs-the-oldest",
+      "job": "MAKEJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 3,
+          "scratch": false,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "C1": {
+          "rc": 0
+        },
+        "C2": {
+          "rc": 0
+        },
+        "C3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "C1.OUT": 8,
+        "C2.NEW": 8,
+        "C2.CUR": 7,
+        "C3.PRV": 6
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 3,
+          "scratch": false,
+          "generations": [
+            6,
+            7,
+            8
+          ],
+          "rolled_off": {
+            "recataloged": [
+              5
+            ]
+          }
+        }
+      },
+      "assumed": "A13",
+      "basis": "z/OS DFSMS Using Data Sets, 'Generation data groups' (generation data group attributes, 'Controlling Expiration of a Rolled-Off Generation Data Set'): 'When a GDG contains its maximum number of active generation data sets, and a new generation data set is rolled in at the end-of-job step, the oldest generation data set is rolled off and is no longer active.' 'The parameters you specify on the DEFINE GENERATIONDATAGROUP command determines what happens to rolled off generation data sets. For example, if you specify the SCRATCH parameter, the generation data set is scratched when it is rolled off. If you specify the NOSCRATCH parameter, the rolled off generation data set is recataloged as rolled off and is disassociated with its GDG.' Same job and catalog, group attribute NOSCRATCH: 5 leaves the group as before, but it is not deleted: it is recataloged as rolled off, disassociated from the group (it stays a data set, no longer one of the group's generations)."
+    },
+    {
+      "id": "empty-roll-off-scratch-deletes-every-generation",
+      "job": "MAKEJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 3,
+          "empty": true,
+          "scratch": true,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "C1": {
+          "rc": 0
+        },
+        "C2": {
+          "rc": 0
+        },
+        "C3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "C1.OUT": 8,
+        "C2.NEW": 8,
+        "C2.CUR": 7,
+        "C3.PRV": 6
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 3,
+          "empty": true,
+          "scratch": true,
+          "generations": [
+            8
+          ],
+          "rolled_off": {
+            "scratched": [
+              5,
+              6,
+              7
+            ]
+          }
+        }
+      },
+      "assumed": "A13",
+      "basis": "z/OS DFSMS Using Data Sets, 'Generation data groups' (generation data group attributes, 'Controlling Expiration of a Rolled-Off Generation Data Set'): 'When a GDG contains its maximum number of active generation data sets, and a new generation data set is rolled in at the end-of-job step, the oldest generation data set is rolled off and is no longer active.' 'The parameters you specify on the DEFINE GENERATIONDATAGROUP command determines what happens to rolled off generation data sets. For example, if you specify the SCRATCH parameter, the generation data set is scratched when it is rolled off. If you specify the NOSCRATCH parameter, the rolled off generation data set is recataloged as rolled off and is disassociated with its GDG.' EMPTY at the limit rolls off all the currently active generations (5, 6, 7) when 8 is rolled in, and SCRATCH scratches each of them."
+    },
+    {
+      "id": "noscratch-below-the-limit-rolls-off-nothing",
+      "job": "MAKEJOB",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 5,
+          "scratch": false,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "C1": {
+          "rc": 0
+        },
+        "C2": {
+          "rc": 0
+        },
+        "C3": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "C1.OUT": 8,
+        "C2.NEW": 8,
+        "C2.CUR": 7,
+        "C3.PRV": 6
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 5,
+          "scratch": false,
+          "generations": [
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      },
+      "assumed": "A13",
+      "basis": "z/OS DFSMS Using Data Sets, 'Generation data groups' (generation data group attributes, 'Controlling Expiration of a Rolled-Off Generation Data Set'): 'When a GDG contains its maximum number of active generation data sets, and a new generation data set is rolled in at the end-of-job step, the oldest generation data set is rolled off and is no longer active.' 'The parameters you specify on the DEFINE GENERATIONDATAGROUP command determines what happens to rolled off generation data sets. For example, if you specify the SCRATCH parameter, the generation data set is scratched when it is rolled off. If you specify the NOSCRATCH parameter, the rolled off generation data set is recataloged as rolled off and is disassociated with its GDG.' LIMIT 5 holds 4 generations after 8 is rolled in: nothing is rolled off, so SCRATCH / NOSCRATCH has no generation to act on and the answer carries no rolled_off entry."
+    },
+    {
+      "id": "step-bias-roll-off-scratch-at-step-end",
+      "job": "STPLIM",
+      "catalog": {
+        "PAY.GDG": {
+          "limit": 3,
+          "scratch": true,
+          "generations": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "given": {
+        "L1": {
+          "rc": 0
+        },
+        "L2": {
+          "rc": 0
+        }
+      },
+      "expect": {
+        "L1.LOUT": 8,
+        "L2.LCUR": 8,
+        "L2.LOLD": 6
+      },
+      "catalog_after": {
+        "PAY.GDG": {
+          "limit": 3,
+          "scratch": true,
+          "generations": [
+            6,
+            7,
+            8
+          ],
+          "rolled_off": {
+            "scratched": [
+              5
+            ]
+          }
+        }
+      },
+      "assumed": "A13",
+      "basis": "z/OS DFSMS Using Data Sets, 'Generation data groups' (generation data group attributes, 'Controlling Expiration of a Rolled-Off Generation Data Set'): 'When a GDG contains its maximum number of active generation data sets, and a new generation data set is rolled in at the end-of-job step, the oldest generation data set is rolled off and is no longer active.' 'The parameters you specify on the DEFINE GENERATIONDATAGROUP command determines what happens to rolled off generation data sets. For example, if you specify the SCRATCH parameter, the generation data set is scratched when it is rolled off. If you specify the NOSCRATCH parameter, the rolled off generation data set is recataloged as rolled off and is disassociated with its GDG.' GDGBIAS=STEP (UG Appendix A p. 237) rolls 8 in at the end of step L1, which is when 5 is rolled off and scratched."
     }
   ],
   "assumed": [
     {
-      "id": "A1",
-      "text": "A new generation is rolled into the catalog at the end of the job, not at the end of its creating step (deferred roll-in); the answers for (0) / (-1) after a (+1) in the same job depend on it."
+      "id": "A13",
+      "text": "A DD that names a generation by its absolute name (GnnnnV00) neither changes nor is changed by the job's relative-number relationship. The manuals state the absolute name and the job-long relationship separately and do not say how they combine."
     },
     {
       "id": "A2",
       "text": "A generation whose creating step abends under (NEW,CATLG,DELETE) is not cataloged, and under (NEW,CATLG) is, per the DISP text; the absolute number is still consumed by that job only (the next job reuses it)."
+    },
+    {
+      "id": "A3",
+      "text": "After the system changes MOD to NEW on a (+n) generation, the step-end disposition is read from the coded DISP as it is for a DISP=NEW dataset; the manual states the status change but not that the abnormal-termination subparameter then applies as for NEW."
+    },
+    {
+      "id": "A4",
+      "text": "A negative relative number counts entries of the generation index, so a number skipped by a (+2) is not counted: with 5, 6, 7, 9 cataloged, (-1) is 7."
+    },
+    {
+      "id": "A5",
+      "text": "The GDG is system-managed; the manual states the deferred roll-in of NEW,KEEP only for that case."
+    },
+    {
+      "id": "A6",
+      "text": "Deleting the oldest generation by relative number (DISP=(OLD,DELETE) of (-n) where it is the oldest) removes that one catalog entry at step end and leaves the other generations' absolute numbers unchanged; the manual states only the warning for any other generation."
+    },
+    {
+      "id": "A7",
+      "text": "A procedure's step counts as a job step for GDGBIAS: the relationship is established (STEP) at its first reference of a group, and the catalog is updated at its end. The manual states GDGBIAS for 'a job step' and is silent on a procedure step; the system executes a procedure's steps as steps of the job."
+    },
+    {
+      "id": "A8",
+      "text": "A JOB statement with no GDGBIAS= resolves on a job basis. The manual (JCL Reference p. 404) makes JOB the default only for a job class that names no default; the class default is installation-defined and is not in the repository."
+    },
+    {
+      "id": "A9",
+      "text": "The same-relative-numbers rule the manuals state for checkpoint restart is applied to a deferred checkpoint restart, RESTART=(stepname,checkid) with a SYSCHK DD: the manuals give the deferred form only a volume-serial note under this heading. The catalog given for such a scenario is the catalog as the original run began, so the original relative numbers name the same generations; the steps before the restart step are taken as run to normal end."
+    },
+    {
+      "id": "A10",
+      "text": "After a wraparound the generations stay in the order they were created: G0001 made after G9999 is the most recent, so (0) names it and (-1) names G9999. The manual states the wraparound number (User's Guide p. 237) and that (0) is the most recent generation, but not the order of the index across the wrap."
+    },
+    {
+      "id": "A11",
+      "text": "A PASSed new generation received by a later step with DISP=(OLD,DELETE) is deleted without ever being rolled into the group, like a PASSed generation never received (User's Guide p. 237: scratched and uncataloged at job end); the manual states the DELETE of a received PASSed generation for data sets in general, not for a deferred generation, and so does not say the number is free for the next job."
+    },
+    {
+      "id": "A12",
+      "text": "DISP=(OLD,UNCATLG) of the oldest generation of a group that is not SMS-managed removes only that entry from the group, as A6 does for DELETE; the manuals work no example that uncatalogs one generation, and state the SMS case ('ignored, KEEP implied') only in the DISP text. The group's SMS state is a field of the catalog entry given (sms: true / false): a group that does not give it is refused by name."
+    },
+    {
+      "id": "A14",
+      "text": "A PASSed new generation received with DISP=(OLD,UNCATLG) takes its volume information from the pass, not the catalog, so UNCATLG is rejected and treated as KEEP (JCL Reference, DISP: UNCATLG, 'for new data sets'); the manual states the rule for a NEW data set and does not name a passed one. With SMS the text says UNCATLG is ignored and KEEP implied: the answer is KEEP either way."
     }
   ],
   "refused": [
@@ -449,12 +3150,72 @@
       "why": "a JCL or catalog error, not a step-flow answer"
     },
     {
-      "construct": "a PASSed generation never received by a later step",
-      "why": "the manual's disposition of an unreceived passed dataset is not answered here"
+      "construct": "DISP=MOD of (0) / (-n) with that generation not cataloged, or MOD (+n) after the same (+n) was passed",
+      "why": "the manual says the status becomes NEW but gives no absolute number for (0) / (-n), and a MOD of a generation created earlier in the job is not stated"
     },
     {
-      "construct": "DISP=(NEW,KEEP) or UNCATLG generations, absolute names (G0007V00), roll-in of EMPTY / SCRATCH groups, DISP=MOD (+1)",
-      "why": "not covered by this slice"
+      "construct": "the (+1) number of a job that follows one that left a generation in deferred roll-in (NEW,KEEP)",
+      "why": "the manual says the number depends on 'the number last assigned' but not whether a deferred generation counts"
+    },
+    {
+      "construct": "a job that never reaches the end-of-job step (a CATLG generation left in deferred roll-in)",
+      "why": "the manual lists it as a deferred-roll-in cause; the step-flow model only ends jobs normally"
+    },
+    {
+      "construct": "DISP=(OLD,DELETE) of a generation other than the oldest",
+      "why": "the manual says catalog management can lose orientation within the data group: the outcome is not stated"
+    },
+    {
+      "construct": "a (0) / (-n) read of a generation deleted earlier in the job",
+      "why": "the generation is gone from the catalog; the manual warns not to refer to older generations after a delete and states no outcome"
+    },
+    {
+      "construct": "a DISP=(OLD,DELETE) of the whole group in a job that also created a generation earlier",
+      "why": "the manual does not say whether a generation created earlier in the job (rolled in only at job end) is part of the group deleted"
+    },
+    {
+      "construct": "two calls of a procedure whose step creates (+1), under GDGBIAS=JOB (or no GDGBIAS)",
+      "why": "UG p. 235 says each addition in the job takes the next number (+1, +2, ...): the second call's (+1) names the same generation; refused as two steps creating the same (+n)"
+    },
+    {
+      "construct": "GDGBIAS=STEP with a PASSed or KEEP-deferred generation of a group that a later step references",
+      "why": "the manual states the step-end catalog update for a cataloged generation only; a generation still passed or deferred is not part of the catalog the later step's relationship is built from"
+    },
+    {
+      "construct": "a GDGBIAS value other than JOB or STEP",
+      "why": "invalid; the JCL Reference lists only {JOB|STEP}"
+    },
+    {
+      "construct": "a GDG DD of a procedure step that the call overrides (stepname.ddname), a symbolic DSN, a procedure that is not in-stream, or a nested call",
+      "why": "this slice reads the in-stream procedure's own DD rows; the overridden or substituted DSN is not answered here"
+    },
+    {
+      "construct": "a step restart whose restart step or a later step reads a generation by the number that created it in a step before the restart step, for example (+1)",
+      "why": "JCL Reference p. 431: 'do not use the original relative generation numbers' there; the manual states no outcome, so the (+1) is refused as read before any step creates it"
+    },
+    {
+      "construct": "a checkpoint restart (RESTART=(step,checkid)) of a job with GDGBIAS=STEP, or whose steps before the restart step do not create their (+n) with NEW / MOD",
+      "why": "the manuals state the checkpoint rule by the numbers that created the generations, not how a per-step relationship is rebuilt; refused by name"
+    },
+    {
+      "construct": "a GDG ALL read (the group named with no generation number) in a job that creates a generation of that group",
+      "why": "the manual says GDG ALL concatenates 'all existing data sets in the GDG' but not whether a generation created earlier in the same job, not yet rolled in, is among them; refused by name"
+    },
+    {
+      "construct": "a GDG ALL read of a group with no cataloged generation, or a GDGORDER other than LIFO, FIFO or USECATLG",
+      "why": "the manual states no outcome for an empty group, and names only these three GDGORDER keywords"
+    },
+    {
+      "construct": "DISP=(OLD,UNCATLG) of a generation of a group whose SMS state the catalog entry does not give, or of a generation other than the oldest",
+      "why": "the manual states UNCATLG as ignored for SMS-managed data sets and processed otherwise, so the answer depends on a fact the job does not carry; and for any generation but the oldest it says 'catalog management can lose orientation within the data group' without stating an outcome"
+    },
+    {
+      "construct": "the SCRATCH / NOSCRATCH fate of a rolled-off generation",
+      "why": "the group's roll-off is modeled on the catalog entries only; the data set's own fate is not an input of this model"
+    },
+    {
+      "construct": "a DD naming a generation by absolute name (GnnnnVnn) that is not cataloged when its step starts, was made or deleted earlier in the job, has a version other than V00, or whose DD creates, deletes or uncatalogs",
+      "why": "the manual names the data set directly but states no step-flow outcome for an uncataloged or job-created generation, and no version rule beyond V00 here; DELETE or UNCATLG by absolute name is not answered (the orientation warning is stated for relative references)"
     }
   ]
 }

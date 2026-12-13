@@ -12,7 +12,7 @@ import json
 import shlex
 import shutil
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import pytest
 
@@ -51,6 +51,20 @@ def test_the_prompt_carries_the_ticket(project):
     assert "   14 |        PROCEDURE DIVISION." in user and "TR-AMT" in user
 
 
+def test_the_prompt_names_classes_with_slashes_and_sends_each_once_on_windows(project, monkeypatch):
+    """#10511: a ticket's paths are '/'-separated; a runtime helper's path must be spelled the same on Windows."""
+    ticket = pr.load_ticket(project, "POSTIT")
+    helper = "src/main/java/com/gitgalaxy/modernized/batch/Sysout.java"
+    ticket["generated"]["imports"].append({"class": "com.gitgalaxy.modernized.batch.Sysout", "file": helper})
+    monkeypatch.setattr(pr, "Path", PureWindowsPath)  # so every OS sees what `str(path)` gives on Windows
+    _, user = pr.build_prompt(project, ticket)
+    heading = "## Generated class it may use: "
+    sent = [line[len(heading) :] for line in user.splitlines() if line.startswith(heading)]
+    assert helper in sent and "src/main/java/com/gitgalaxy/modernized/batch/CobolAbend.java" in sent
+    assert not [f for f in sent if "\\" in f]
+    assert len(sent) == len(set(sent))
+
+
 def test_extract_java_takes_the_last_java_block_and_the_notes():
     assert pr.extract_java(ANSWER) == ("package com.gitgalaxy.modernized.service;\n// ported\n", "none")
     assert pr.extract_java("no code here") == (None, "")
@@ -64,6 +78,7 @@ def test_the_loop_proposes_proves_and_needs_a_person(project, tmp_path):
                     "--command", _fake_backend(tmp_path)]) == 0  # fmt: skip
     port = proj / "ai_agent_jobs/ports/POSTIT/overlay/service/PostitService.java"
     assert port.read_text().endswith("// ported\n")
+    assert pr.events(proj)[-1]["port"] == "ai_agent_jobs/ports/POSTIT/overlay/service/PostitService.java"
     assert (proj / "src/main/java/com/gitgalaxy/modernized/service/PostitService.java").read_text() == generated
     assert pr.status(proj)["tickets"]["POSTIT"]["state"] == "proposed"
 
@@ -188,7 +203,7 @@ def _echo_model(tmp_path: Path) -> str:
     script = tmp_path / "echo.py"
     script.write_text("import re, sys\nt = open(sys.argv[1]).read()\n"
                       "m = re.search(r'```java\\n(.*?)```', t, re.S)\n"
-                      "body = m.group(1).replace('*/\\n', '*/\\n    // refined\\n', 1)\n"
+                      "body = re.sub(r'(\\) \\{\\n)', r'\\1        // refined\\n', m.group(1), count=1)\n"
                       "print('```java\\n' + body + '```')\n")  # fmt: skip
     return f"{shlex.quote(sys.executable)} {shlex.quote(str(script))} {{prompt_file}}"
 
@@ -302,3 +317,131 @@ def test_prove_logs_whether_the_oracle_compiled_the_reference(project, tmp_path)
     assert prove("compiled", 0)["oracle"] == "compiled"
     assert prove("failed", 1)["oracle"] == "compile-failed"
     assert prove("none", 1)["oracle"] == "unknown"
+
+
+@pytest.mark.parametrize("sub", ["run", "submit", "prove", "review", "status", "refine"])
+def test_offline_is_refused_by_name_for_every_subcommand(sub, project, monkeypatch):
+    """#8624: the flag in any position, and the env var, stop the runner before any request or file write."""
+    monkeypatch.delenv("GITGALAXY_OFFLINE", raising=False)
+    with pytest.raises(SystemExit, match="port_runner refuses --offline"):
+        pr.main([sub, str(project), "--offline"])
+    with pytest.raises(SystemExit, match="port_runner refuses --offline"):
+        pr.main(["--offline", sub, str(project)])
+    monkeypatch.setenv("GITGALAXY_OFFLINE", "1")
+    with pytest.raises(SystemExit, match="port_runner refuses --offline"):
+        pr.main([sub, str(project)])
+
+
+def test_the_bare_prompt_carries_source_and_api_but_none_of_the_scaffold(project, tmp_path):
+    """#10581: the model-only leg gets the COBOL, the class to fill and what it imports -- no rules, facts or worklist."""
+    ticket = pr.load_ticket(project, "POSTIT")
+    system, user = pr.build_bare_prompt(project, ticket)
+    assert "```java fenced block" in system and "COMPUTE / ADD / SUBTRACT" not in system
+    assert "public int runBatch(List<Dd> dds, String parm)" in user
+    assert "## Java class it may use: src/main/java/com/gitgalaxy/modernized/batch/Dd.java" in user
+    assert "TR-AMT" in user and "Verified facts" not in user and "Worklist" not in user
+    assert "batch/CobolAbend.java" not in user  # an extra runtime helper is scaffold, not API
+    src = tmp_path / "estate"
+    (src / ticket["source"]["program"]["file"]).parent.mkdir(parents=True, exist_ok=True)
+    (src / ticket["source"]["program"]["file"]).write_text("RAW-SOURCE-MARKER\n", encoding="utf-8")
+    _, raw = pr.build_bare_prompt(project, ticket, src)
+    assert "RAW-SOURCE-MARKER" in raw and "   14 |        PROCEDURE DIVISION." not in raw
+
+
+def test_an_anthropic_call_keeps_its_stop_reason_and_usage(monkeypatch, tmp_path):
+    """#10581: a cut-off answer is told from a finished one, and a run's spend is exact."""
+    out = {"content": [{"type": "text", "text": "x"}], "stop_reason": "max_tokens",
+           "usage": {"input_tokens": 10, "output_tokens": 32000}}  # fmt: skip
+    monkeypatch.setattr(pr, "_post", lambda *a, **k: out)
+    monkeypatch.setenv("GG_TEST_KEY", "k")
+    import argparse
+
+    opts = argparse.Namespace(model="m", max_tokens=5, base_url=None, api_key_env="GG_TEST_KEY", timeout=5)
+    assert pr.ask("anthropic", "s", "u", opts, tmp_path) == "x"
+    assert pr.LAST_CALL == {"stop_reason": "max_tokens", "usage": {"input_tokens": 10, "output_tokens": 32000}}
+
+
+def _sse(*events):
+    out = []
+    for e in events:  # the wire is line by line: event, data, blank
+        out += [f"event: {e['type']}\n".encode(), f"data: {json.dumps(e)}\n".encode(), b"\n"]
+    return out
+
+
+class _FakeStream:
+    def __init__(self, lines):
+        self.lines = lines
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def __iter__(self):
+        return iter(self.lines)
+
+
+def _fake_opener(monkeypatch, lines, seen=None):
+    class _Opener:
+        def open(self, req, timeout=None):
+            if seen is not None:
+                seen.update(body=json.loads(req.data), timeout=timeout, headers=dict(req.header_items()))
+            return _FakeStream(lines)
+
+    monkeypatch.setattr(pr.urllib.request, "build_opener", lambda *a: _Opener())
+
+
+_STREAM_OK = _sse(
+    {"type": "message_start", "message": {"usage": {"input_tokens": 10, "output_tokens": 1}}},
+    {"type": "ping"},
+    {"type": "content_block_delta", "delta": {"type": "text_delta", "text": "ab"}},
+    {"type": "content_block_delta", "delta": {"type": "text_delta", "text": "cd"}},
+    {"type": "message_delta", "delta": {"stop_reason": "end_turn"}, "usage": {"output_tokens": 70000}},
+    {"type": "message_stop"},
+)
+
+
+def test_a_64000_token_anthropic_call_streams_and_folds_the_events(monkeypatch, tmp_path):
+    """#10651: the model legs ask for 64000 tokens, which the API only serves streamed."""
+    import argparse
+
+    seen: dict = {}
+    _fake_opener(monkeypatch, _STREAM_OK, seen)
+    monkeypatch.setenv("GG_TEST_KEY", "k")
+    opts = argparse.Namespace(model="m", max_tokens=64000, base_url=None, api_key_env="GG_TEST_KEY", timeout=5)
+    assert pr.ask("anthropic", "s", "u", opts, tmp_path) == "abcd"
+    assert seen["body"]["stream"] is True and seen["body"]["max_tokens"] == 64000
+    assert pr.LAST_CALL == {"stop_reason": "end_turn", "usage": {"input_tokens": 10, "output_tokens": 70000}}
+
+
+def test_streaming_is_automatic_only_for_a_long_answer_and_can_be_forced():
+    import argparse
+
+    def mk(**kw):
+        return argparse.Namespace(**{"max_tokens": 5, **kw})
+
+    assert not pr.streams(mk()) and pr.streams(mk(max_tokens=64000))
+    assert pr.streams(mk(stream=True)) and not pr.streams(mk(max_tokens=64000, stream=False))
+
+
+def test_a_stream_that_errors_or_stops_early_is_refused_not_returned_short(monkeypatch):
+    err = _sse({"type": "content_block_delta", "delta": {"type": "text_delta", "text": "ab"}},
+               {"type": "error", "error": {"type": "overloaded_error", "message": "x"}})  # fmt: skip
+    _fake_opener(monkeypatch, err)
+    with pytest.raises(SystemExit, match="overloaded_error"):
+        pr._post_stream("https://api.anthropic.com/v1/messages", {}, {}, 5)
+    _fake_opener(monkeypatch, _STREAM_OK[:-3])
+    with pytest.raises(SystemExit, match="before message_stop"):
+        pr._post_stream("https://api.anthropic.com/v1/messages", {}, {}, 5)
+    with pytest.raises(SystemExit, match="https"):
+        pr._post_stream("http://example.com/v1/messages", {}, {}, 5)
+
+
+def test_the_default_max_tokens_clears_the_32000_cutoff_and_so_streams(monkeypatch):
+    """#10581: both rehearsal cut-offs stopped at 32000; the CLI default is now the 64000 model-leg cap."""
+    seen = []
+    monkeypatch.setattr(pr, "cmd_run", lambda o: seen.append(o) or 0)
+    assert pr.main(["run", ".", "--ticket", "K", "--backend", "anthropic"]) == 0
+    assert pr.DEFAULT_MAX_TOKENS == seen[0].max_tokens == 64000
+    assert seen[0].stream is None and pr.streams(seen[0])

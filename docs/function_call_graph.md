@@ -20,7 +20,7 @@ Every (caller, callee name) pair goes down the ladder until one step matches:
 |---|---|---|
 | `class` | a method of the caller's own class, or an ancestor's (via `self`/`this`/a bare call) | scoped |
 | `qualified` | `Store.make()` / `Store::make()`: a method of the named class | scoped |
-| `typed` | `x.save()` where the same function shows `x`'s class (`x = Store()`, `def f(x: Store)`, `with Store() as x`): a method of that class or its nearest ancestor. Python and Java, and (#8161, X3) C++, Go, Rust and TypeScript/JavaScript from parameters, locals, constructions and struct/class fields (core/receiver_types.py); the evidence is `function_data.calls_out_receiver_types` | scoped |
+| `typed` | `x.save()` where the same function shows `x`'s class (`x = Store()`, `def f(x: Store)`, `with Store() as x`): a method of that class or its nearest ancestor. Python and Java, and (#8161, X3) C++, Go, Rust and TypeScript/JavaScript from parameters, locals, constructions and struct/class fields (core/receiver_types.py); the evidence is `function_data.calls_out_receiver_types`. Zig (#10126) types only receivers rooted in `std`, and such a receiver (or a written `std.x.f(`) gets no edge | scoped |
 | `file` | defined in the caller's own file. For an explicit receiver other than `this`/`self` (`members.entrySet()`), not when the definition is on the caller's own class (or an ancestor) and another visible file, imported or in the caller's package directory, also defines the name on a class: that call is a `receiver` row (#3837) | scoped |
 | `import` | defined in a file the caller imports, or its own directory for an untyped receiver | scoped |
 | `unique` | the only definition of the name in the repository | unique |
@@ -79,8 +79,8 @@ rather than no edge or one guess (`docs/calls_out_rule_contract.md`, "Edge kinds
 |---|---|---|---|
 | `call` | caller -> callee | every C-style language, and the per-language paradigms | the callee runs when the caller does |
 | `transfer` | paragraph -> paragraph | COBOL `GO TO` (#3362) | control reaches the target without returning |
-| `decorator` | decorated function -> decorator | Python (`decorated_by`) | the decorator's wrapper runs around every call to the function (`@retry(3)`, `@provide_bucket_name`), or registers it (`@app.post(...)`) |
-| `reference` | function -> function it uses as a value | Python (`references_to`) | a callback the framework or caller will invoke: `Depends(get_db)`, `key=sort_key`, `callback=self.on_done`, `return wrapper` |
+| `decorator` | decorated function -> decorator | Python, JavaScript, TypeScript (`decorated_by`) | the decorator's wrapper runs around every call to the function (`@retry(3)`, `@provide_bucket_name`), or registers it (`@app.post(...)`) |
+| `reference` | function -> function it uses as a value | Python (`references_to`); C initializer tables, field assignments and callback arguments (#9042) | a callback the framework or caller will invoke: `Depends(get_db)`, `key=sort_key`, `callback=self.on_done`, `return wrapper`, `{.open = my_open}` |
 | `ctor` | function -> the constructor it runs | C++ (`ctor_forms`, #8161 P3) | a construction the text does not write as a call: `T x;`, `T x{a, b};`, `T x = "lit";`, `std::make_unique<T>(a)`; only a repository class with a constructor of its own, chosen by argument count. A written one (`T x(a)`, `T(a)`, `new T(a)`) stays a `call` (C3) |
 
 A `reference` row exists only when the name reaches a function through a scoped step
@@ -93,6 +93,32 @@ Python also records the code a module runs at import (`app = FastAPI()`,
 `@app.post("/items")`, `if __name__ == "__main__": main()`) as a calls-only
 `__global_context__` unit: a synthetic caller with no weight, persisted in
 `synthetic_unit_data` so a delta scan resolves it like a fresh scan.
+
+C gets the same kind of unit for one thing: a function named as a whole entry of a file-scope aggregate initializer
+(a dispatch or vtable table) is a `reference` row from the file's `__global_context__`. Inside a function, a name
+that is the whole right side of a field assignment (`x->f = func;`, `x.f = &func;`) or a whole entry of a local
+aggregate initializer, or a whole argument of a call (`uv_close(h, close_cb)`, `atexit(&cleanup)`), is a `reference`
+row from that function, unless the name is its parameter or local, or a variable or macro of the file. Either way the row is kept on the `file` step, or on `import` only when exactly one
+visible file defines the name. A bare C call through a parameter or variable of the same name stays external.
+The arguments of `offsetof`, `container_of`, the `va_*` macros, a function-like macro of the file and a call that takes
+a `struct` or `union` type are not read, since they name fields and types.
+
+Where the field is written (an assignment or a `.f = func` designator) the master DB also keeps a
+`fptr_binding_data` row: the unit, the struct type when the text states it, the field, the name and the line. It is
+a reading of the text, not a resolution: most stored values are constants, `names_function = 1` marks the rows whose
+name some unit of the repo has, and the file's `reference` rows say which function it is.
+Positional table entries and arguments have no binding.
+
+A call through a field (`x->f()`, `x.f()`) never gets an edge: its target is a runtime value. When the text declares
+the struct type of `x`, each implementation bound to that (type, field) whose binding has a resolved `reference` row
+is listed in `fcall_dispatch_candidates`, and the call keeps its external or other row as before. No candidates means
+nothing was read, not that nothing is called. A receiver declared two ways, or a struct name two files define, has no
+type.
+
+Not read: a scalar `cb_t h = fn;` or `fp = fn;`, ternaries, an argument in extra parentheses, a call at file scope,
+names built or wrapped by a macro, call chains (`a->b->f()`), a receiver type spelled differently from its binding,
+and C++ (a `.h` classed as C++ included) or Objective-C. `docs/c_indirect_calls_design.md` (#9042) has the entry
+shapes, each shape's guard and the measurements.
 
 ## What the call graph adds to a parser
 
@@ -189,12 +215,33 @@ so on for `javascript`, `java`, `rust`, `go`, `c`, `cpp`).
   it does not). Nothing reads them into PageRank, fan-in or the file graph: the confident graph is
   unchanged, and a consumer takes the union (every row) or one platform's view (`platform IN (..)` plus
   the NULL rows). Same cascade as `fcall_data` (hangs off the calling file).
+- `fptr_binding_data` (#9042, C): where a field is written (`x->f = name;` or a `.f = name` designator): the file,
+  `unit_name` and `unit_start_line`, `struct_type` (when the text states it), `field`, `implementation` (the name as
+  written), `line` and `names_function`. A reading of the text: most rows store constants.
+- `fcall_dispatch_candidates` (#9042, C): what a call through a typed field may run: `src_file_id`, `src_func_id`,
+  `callee` (the field), `struct_type`, `dst_file_id`, `dst_func_id`, and the binding's `binding_file_id` and
+  `binding_line`. Never read into fan-in, PageRank, the file graph or the call-resolution rates. It is a table of its
+  own, not `fcall_candidates` rows.
+- `fcall_external`: the external calls, aggregated. A call the resolver could not tie to a definition in the
+  repository (standard library, macros, third-party packages, built-ins; resolution class `external`, step
+  `none`) is not a `fcall_data` row. One row per (calling file, callee name): `src_file_id`, `callee` and
+  `callers`, the number of calling functions (or top-level slices) in that file that make the call. Only
+  `call` kind, never a reference. Nothing reads them into PageRank, fan-in or the file graph, and the
+  confident graph and `fcall_rate_data` are unchanged (the rate table still counts every external
+  caller-callee pair; this table holds the same calls, one row per file and name). Same cascade as
+  `fcall_data` (hangs off the calling file). A consumer uses them to scope a rename or removal of a name the
+  repository does not define (`free` to a wrapper) and to list the libraries a file leans on.
 - `fcall_rate_data` (#3331): scoped / unique / ambiguous / external counts per
   language and for the repository (`language = '*'`). The brief's section 15
   shows the same figures.
+- The brief's sections 16 (reach) and 17 (libraries) (#8529) read the finished `*_master.db` (`gitgalaxy reach`, `gitgalaxy libsurface`; wiki 08-24 and 08-25): they add no table and no column, are absent when the scan wrote no database, and never stop the brief from being written.
 - `function_data` (#3330):
   - `func_pagerank`: PageRank over the confident links.
-  - `func_fan_in` / `func_fan_out`: distinct confident callers and callees.
+  - `func_fan_in` / `func_fan_out`: distinct confident callers and callees. These are structural counts, not
+    validated fix-risk predictors. In an exploratory study (temporal-crucible `docs/fix_radius_orchestrators.md`, 30 repositories in C, Go and Java),
+    fan-out carried a small size-adjusted lift in change and fix counts (partial Spearman about +0.10, positive in
+    all 29 repositories with a result), also with no fix label at all; fan-in did not (median about -0.03) and reads as
+    the cost of changing a function. `func_pagerank` was not tested.
   - The transitive blast radius is a query (below), not a column. An all-nodes
     reachability pass is O(N^2) and exceeded any reasonable budget on real
     repositories.

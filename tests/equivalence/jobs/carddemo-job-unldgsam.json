@@ -1,0 +1,10 @@
+{
+  "kind": "job",
+  "job": "UNLDGSAM",
+  "steps": [
+    {
+      "case": "carddemo-dbunldgs"
+    }
+  ],
+  "notes": "#10497: CardDemo job UNLDGSAM (app/app-authorization-ims-db2-mq/jcl/UNLDGSAM.JCL), its program step STEP01 (DBUNLDGS, a DL/I batch unload into two GSAM databases) run as the step case carddemo-dbunldgs. The step case commits no port (det sweep): the harness translates it with the det translator for the job's Java side. The GSAM model is assumed (register I5). COMP-5 byte order is a declared difference, as in the step case. DL/I is the harness stub (register family I), not IMS. Assumption: the JCL wiring is this file, not a read job (register F4)."
+}

@@ -17,6 +17,8 @@ on:
       - "gitgalaxy/core/prism.py"
       - "gitgalaxy/standards/language_standards/**"
       - "tests/tools/call_graph_accuracy.py"
+      - "tests/tools/graph_ledger.py"  # #10127: call_graph_accuracy imports both
+      - "tests/tools/tree_sitter_accuracy_audit.py"
       - "tests/call_graph_accuracy_baseline.json"
       - ".github/workflows/call-graph-accuracy-audit.yml"
       - "tests/crucible_pins.toml"  # #4825: read by this workflow (workflow_inputs.py)
@@ -52,7 +54,7 @@ jobs:
       - name: Plan the audit
         id: plan
         run: |
-          git fetch --no-tags origin main:refs/remotes/origin/main 2>/dev/null || true
+          tests/tools/ci_retry.sh 3 5 -- git fetch --no-tags origin main:refs/remotes/origin/main 2>/dev/null || true
           python3 tests/tools/accuracy_audit_plan.py --audit call-graph --event "$GITHUB_EVENT_NAME" --base origin/main \
             --github-output "$GITHUB_OUTPUT" | tee plan.json
           {
@@ -89,9 +91,9 @@ jobs:
         if: needs.plan.outputs.run != 'false'
         run: |
           cd gitgalaxy
-          python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
-          pip install --no-build-isolation -e .
-          pip install --require-hashes -r ci/requirements/treesitter.txt
+          tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e .
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/treesitter.txt
 
       - name: Fetch Language Crucible corpus (pinned in tests/crucible_pins.toml)
         if: needs.plan.outputs.run != 'false'

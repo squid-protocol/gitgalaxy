@@ -1,0 +1,1623 @@
+# COBOL import and call shapes (#10127): COPY and EXEC SQL INCLUDE; CALL, PERFORM, SORT procedures, GO TO and
+# EXEC CICS LINK / XCTL. Every source here is ours. `expect` is what IBM Enterprise COBOL and CICS do;
+# `status` is what the engine draws today, checked by graph_shapes.py; a gap names its `observed` edges.
+
+[[case]]
+id = "IMP-COBOL-001"
+kind = "import"
+title = "COPY a member"
+shape = "import:copy"
+status = "supported"
+expect = ["app.cbl -> CUST.cpy"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY CUST.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+"CUST.cpy" = '''
+       01  CUST-REC PIC X(10).
+'''
+
+[[case]]
+id = "IMP-COBOL-002"
+kind = "import"
+title = "COPY a literal"
+shape = "import:copy+literal"
+status = "supported"
+expect = ["app.cbl -> CUST.cpy"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY 'CUST'.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+"CUST.cpy" = '''
+       01  CUST-REC PIC X(10).
+'''
+
+[[case]]
+id = "IMP-COBOL-003"
+kind = "import"
+title = "COPY a member OF a library"
+shape = "import:copy+library"
+status = "supported"
+expect = ["app.cbl -> CUST.cpy"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY CUST OF MYLIB.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+"CUST.cpy" = '''
+       01  CUST-REC PIC X(10).
+'''
+
+[[case]]
+id = "IMP-COBOL-004"
+kind = "import"
+title = "COPY with REPLACING pseudo-text"
+shape = "import:copy+replacing"
+status = "supported"
+expect = ["app.cbl -> CUST.cpy"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY CUST REPLACING ==:P:== BY ==WS==.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+"CUST.cpy" = '''
+       01  CUST-REC PIC X(10).
+'''
+
+[[case]]
+id = "IMP-COBOL-005"
+kind = "import"
+title = "COPY with SUPPRESS"
+shape = "import:copy+suppress"
+status = "supported"
+expect = ["app.cbl -> CUST.cpy"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY CUST SUPPRESS.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+"CUST.cpy" = '''
+       01  CUST-REC PIC X(10).
+'''
+
+[[case]]
+id = "IMP-COBOL-006"
+kind = "import"
+title = "COPY after an entry on the same line"
+shape = "import:copy"
+status = "supported"
+expect = ["app.cbl -> CUST.cpy"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A PIC X. COPY CUST.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+"CUST.cpy" = '''
+       01  CUST-REC PIC X(10).
+'''
+
+[[case]]
+id = "IMP-COBOL-007"
+kind = "import"
+title = "EXEC SQL INCLUDE"
+shape = "import:include"
+status = "supported"
+expect = ["app.cbl -> CUST.cpy"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       EXEC SQL INCLUDE CUST END-EXEC.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+"CUST.cpy" = '''
+       01  CUST-REC PIC X(10).
+'''
+
+[[case]]
+id = "IMP-COBOL-008"
+kind = "import"
+title = "EXEC SQL INCLUDE of a literal, over three lines"
+shape = "import:include+literal"
+status = "supported"
+expect = ["app.cbl -> CUST.cpy"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       EXEC SQL
+           INCLUDE 'CUST'
+       END-EXEC.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+"CUST.cpy" = '''
+       01  CUST-REC PIC X(10).
+'''
+
+[[case]]
+id = "IMP-COBOL-009"
+kind = "import"
+title = "COPY inside a literal"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A PIC X(20) VALUE 'COPY CUST.'.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+"CUST.cpy" = '''
+       01  CUST-REC PIC X(10).
+'''
+
+[[case]]
+id = "IMP-COBOL-010"
+kind = "import"
+title = "COPY in comment lines"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+      * COPY CUST.
+       *> EXEC SQL INCLUDE CUST END-EXEC.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+"CUST.cpy" = '''
+       01  CUST-REC PIC X(10).
+'''
+
+[[case]]
+id = "IMP-COBOL-011"
+kind = "import"
+title = "data names that contain COPY"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-COPY PIC X.
+       01  COPY-CUST PIC X.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+"CUST.cpy" = '''
+       01  CUST-REC PIC X(10).
+'''
+
+[[case]]
+id = "CALL-COBOL-001"
+kind = "call"
+title = "CALL a literal"
+shape = "call:call+literal"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL 'SUB'.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-002"
+kind = "call"
+title = "CALL USING"
+shape = "call:call+literal+using"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL 'SUB' USING WS-P END-CALL.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-003"
+kind = "call"
+title = "CALL with ON EXCEPTION"
+shape = "call:call+literal+on-exception"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL 'SUB'
+               ON EXCEPTION CONTINUE
+           END-CALL.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-004"
+kind = "call"
+title = "CALL an identifier"
+shape = "call:call+identifier"
+status = "out-of-contract"
+why = "the called name is a data item's value at run time; the contract has no data flow (calls_out C1)"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
+observed = []
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL WS-P.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-005"
+kind = "call"
+title = "PERFORM a paragraph"
+shape = "call:perform"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM P2.
+       P2.
+           CONTINUE.
+       P3.
+           EXIT.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-006"
+kind = "call"
+title = "PERFORM THRU"
+shape = "call:perform+thru"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM P2 THRU P3.
+       P2.
+           CONTINUE.
+       P3.
+           EXIT.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-007"
+kind = "call"
+title = "PERFORM n TIMES"
+shape = "call:perform+times"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM P2 3 TIMES.
+       P2.
+           CONTINUE.
+       P3.
+           EXIT.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-008"
+kind = "call"
+title = "PERFORM UNTIL"
+shape = "call:perform+until"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM P2 UNTIL WS-I = 2.
+       P2.
+           CONTINUE.
+       P3.
+           EXIT.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-009"
+kind = "call"
+title = "PERFORM VARYING"
+shape = "call:perform+varying"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM P2 VARYING WS-I FROM 1 BY 1
+               UNTIL WS-I > 3.
+       P2.
+           CONTINUE.
+       P3.
+           EXIT.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-010"
+kind = "call"
+title = "PERFORM a paragraph OF a section"
+shape = "call:perform+qualified"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM P2 OF S2.
+       S2 SECTION.
+       P2.
+           CONTINUE.
+       P3.
+           EXIT.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-011"
+kind = "call"
+title = "SORT INPUT PROCEDURE"
+shape = "call:sort-procedure+input"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           SORT SW ON ASCENDING KEY SK
+               INPUT PROCEDURE IS P2
+               GIVING OUT-FILE.
+       P2.
+           CONTINUE.
+       P3.
+           CONTINUE.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-012"
+kind = "call"
+title = "MERGE OUTPUT PROCEDURE"
+shape = "call:sort-procedure+output"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P3"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           MERGE SW ON ASCENDING KEY SK
+               USING A-FILE B-FILE
+               OUTPUT PROCEDURE IS P3.
+       P2.
+           CONTINUE.
+       P3.
+           CONTINUE.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-013"
+kind = "call"
+title = "GO TO a paragraph"
+shape = "call:go-to"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2 [transfer]"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GO TO P2.
+       P2.
+           CONTINUE.
+       P3.
+           EXIT.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-014"
+kind = "call"
+title = "GO without TO"
+shape = "call:go-to+without-to"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2 [transfer]"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GO P2.
+       P2.
+           CONTINUE.
+       P3.
+           EXIT.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-015"
+kind = "call"
+title = "GO TO DEPENDING ON"
+shape = "call:go-to+depending"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2 [transfer]", "app.cbl:MAIN-PARA -> app.cbl:P3 [transfer]"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GO TO P2 P3 DEPENDING ON WS-I.
+       P2.
+           CONTINUE.
+       P3.
+           EXIT.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-016"
+kind = "call"
+title = "EXEC CICS LINK a literal"
+shape = "call:cics-link+literal"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           EXEC CICS LINK PROGRAM('SUB')
+           END-EXEC.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-017"
+kind = "call"
+title = "EXEC CICS XCTL a literal"
+shape = "call:cics-xctl+literal"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB [transfer]"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           EXEC CICS XCTL PROGRAM('SUB')
+           END-EXEC.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-018"
+kind = "call"
+title = "EXEC CICS LINK an identifier"
+shape = "call:cics-link+identifier"
+status = "out-of-contract"
+why = "the called name is a data item's value at run time; the contract has no data flow (calls_out C1)"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
+observed = []
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           EXEC CICS LINK PROGRAM(WS-P)
+           END-EXEC.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-019"
+kind = "call"
+title = "CALL an identifier USING"
+shape = "call:call+identifier+using"
+status = "out-of-contract"
+why = "the called name is a data item's value at run time; the contract has no data flow (calls_out C1)"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
+observed = []
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL WS-P USING WS-I.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-020"
+kind = "call"
+title = "CALL a literal USING with ON EXCEPTION"
+shape = "call:call+literal+on-exception+using"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL 'SUB' USING WS-P
+               ON EXCEPTION CONTINUE
+           END-CALL.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-021"
+kind = "call"
+title = "CALL an identifier USING with ON EXCEPTION"
+shape = "call:call+identifier+on-exception+using"
+status = "out-of-contract"
+why = "the called name is a data item's value at run time; the contract has no data flow (calls_out C1)"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
+observed = []
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL WS-P USING WS-I
+               ON EXCEPTION CONTINUE
+           END-CALL.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-022"
+kind = "call"
+title = "PERFORM THRU n TIMES"
+shape = "call:perform+thru+times"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM P2 THRU P3 2 TIMES.
+       P2.
+           CONTINUE.
+       P3.
+           EXIT.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-023"
+kind = "call"
+title = "PERFORM THRU UNTIL"
+shape = "call:perform+thru+until"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM P2 THRU P3 UNTIL WS-I = 2.
+       P2.
+           CONTINUE.
+       P3.
+           EXIT.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-024"
+kind = "call"
+title = "PERFORM THRU VARYING"
+shape = "call:perform+thru+varying"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM P2 THRU P3 VARYING WS-I FROM 1 BY 1
+               UNTIL WS-I > 3.
+       P2.
+           CONTINUE.
+       P3.
+           EXIT.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-025"
+kind = "call"
+title = "SORT OUTPUT PROCEDURE THRU"
+shape = "call:sort-procedure+output+thru"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           SORT SW ON ASCENDING KEY SK
+               USING A-FILE
+               OUTPUT PROCEDURE IS P2 THRU P3.
+       P2.
+           CONTINUE.
+       P3.
+           CONTINUE.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-026"
+kind = "call"
+title = "EXEC CICS XCTL an identifier"
+shape = "call:cics-xctl+identifier"
+status = "out-of-contract"
+why = "the called name is a data item's value at run time; the contract has no data flow (calls_out C1)"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB [transfer]"]
+observed = []
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           EXEC CICS XCTL PROGRAM(WS-P)
+           END-EXEC.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-027"
+kind = "call"
+title = "calls inside literals"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY "CALL 'SUB'".
+           DISPLAY 'PERFORM P2.'.
+       P2.
+           CONTINUE.
+       P3.
+           EXIT.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-028"
+kind = "call"
+title = "calls in comments"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-P PIC X(8) VALUE 'SUB'.
+       01  WS-I PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+      * CALL 'SUB'.
+       MAIN-PARA.
+           *> PERFORM P2.
+           GOBACK.
+       P2.
+           CONTINUE.
+       P3.
+           EXIT.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-029"
+kind = "call"
+title = "data names that contain CALL and PERFORM"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-CALL PIC 9.
+       01  PERFORM-COUNT PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           MOVE 1 TO WS-CALL.
+           MOVE 2 TO PERFORM-COUNT.
+       P2.
+           CONTINUE.
+       P3.
+           EXIT.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-030"
+kind = "call"
+title = "CALL a nested program by its PROGRAM-ID"
+shape = "call:call+literal"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:INNER"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL 'INNER'.
+           GOBACK.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INNER.
+       PROCEDURE DIVISION.
+       INNER-PARA.
+           GOBACK.
+       END PROGRAM INNER.
+       END PROGRAM APP.
+'''
+
+[[case]]
+id = "CALL-COBOL-031"
+kind = "call"
+title = "CALL an alternate ENTRY point of another program"
+shape = "call:call+literal"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL 'SUBENT'.
+           GOBACK.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+       ALT-PARA.
+           ENTRY 'SUBENT'.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-032"
+kind = "call"
+title = "EXEC CICS LINK with COMMAREA, LENGTH and RESP over several lines"
+shape = "call:cics-link+literal"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-CA PIC X(100).
+       01  WS-RESP PIC S9(8) COMP.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           EXEC CICS LINK
+               PROGRAM('SUB')
+               COMMAREA(WS-CA)
+               LENGTH(LENGTH OF WS-CA)
+               RESP(WS-RESP)
+           END-EXEC.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-033"
+kind = "call"
+title = "EXEC CICS XCTL a double-quoted literal with a COMMAREA"
+shape = "call:cics-xctl+literal"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB [transfer]"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-CA PIC X(100).
+       01  WS-RESP PIC S9(8) COMP.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           EXEC CICS XCTL PROGRAM("SUB") COMMAREA(WS-CA)
+           END-EXEC.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-034"
+kind = "call"
+title = "LINK and XCTL one program from two paragraphs"
+shape = "call:cics-link+literal"
+status = "supported"
+expect = ["app.cbl:ASK-PARA -> SUB.cbl:SUB", "app.cbl:LEAVE-PARA -> SUB.cbl:SUB [transfer]"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-CA PIC X(100).
+       01  WS-RESP PIC S9(8) COMP.
+       PROCEDURE DIVISION.
+       ASK-PARA.
+           EXEC CICS LINK PROGRAM('SUB')
+           END-EXEC.
+       LEAVE-PARA.
+           EXEC CICS XCTL PROGRAM('SUB')
+           END-EXEC.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-040"
+kind = "call"
+title = "PERFORM THRU runs the paragraphs between its two ends"
+shape = "call:perform+thru"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P-MID", "app.cbl:MAIN-PARA -> app.cbl:P3"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM P2 THRU P3.
+           GOBACK.
+       P2.
+           CONTINUE.
+       P-MID.
+           CONTINUE.
+       P3.
+           CONTINUE.
+'''
+
+[[case]]
+id = "CALL-COBOL-041"
+kind = "call"
+title = "PERFORM qualified THRU qualified"
+shape = "call:perform+qualified+thru"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       MAIN-SECT SECTION.
+       MAIN-PARA.
+           PERFORM P2 OF WORK-SECT THROUGH P3 IN WORK-SECT.
+           GOBACK.
+       WORK-SECT SECTION.
+       P2.
+           CONTINUE.
+       P3.
+           CONTINUE.
+'''
+
+[[case]]
+id = "CALL-COBOL-042"
+kind = "call"
+title = "PERFORM THRU in a comment or a literal"
+decoy = "comment"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P1"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+      *    PERFORM P1 THRU P3.
+           DISPLAY 'PERFORM P1 THRU P3'.
+           PERFORM P1.
+           GOBACK.
+       P1.
+           CONTINUE.
+       P2.
+           CONTINUE.
+       P3.
+           CONTINUE.
+'''
+
+[[case]]
+id = "CALL-COBOL-043"
+kind = "call"
+title = "SORT INPUT PROCEDURE THRU and OUTPUT PROCEDURE in one statement"
+shape = "call:sort-procedure+input+thru"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3", "app.cbl:MAIN-PARA -> app.cbl:P4"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-I PIC 9 VALUE 1.
+       01  WS-DOC PIC X(80).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           SORT SORT-FILE ON ASCENDING KEY SORT-KEY
+               INPUT PROCEDURE P2 THRU P3
+               OUTPUT PROCEDURE
+                   P4.
+           STOP RUN.
+       P2.
+           CONTINUE.
+       P3.
+           CONTINUE.
+       P4.
+           CONTINUE.
+'''
+
+[[case]]
+id = "CALL-COBOL-044"
+kind = "call"
+title = "GO DEPENDING ON without TO, over two lines"
+shape = "call:go-to+depending+without-to"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2 [transfer]", "app.cbl:MAIN-PARA -> app.cbl:P3 [transfer]"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-I PIC 9 VALUE 1.
+       01  WS-DOC PIC X(80).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GO P2
+              P3 DEPENDING ON WS-I.
+       P2.
+           CONTINUE.
+       P3.
+           EXIT.
+'''
+
+[[case]]
+id = "IMP-COBOL-012"
+kind = "import"
+title = "++INCLUDE (CA Panvalet) draws the copybook, never the same-named program"
+shape = "import:panvalet"
+status = "supported"
+expect = ["app.cbl -> copy/CUSTREC.cpy"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       ++INCLUDE CUSTREC.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+"copy/CUSTREC.cpy" = '''
+       01  CUST-REC PIC X(10).
+'''
+"src/CUSTREC.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CUSTREC.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "IMP-COBOL-013"
+kind = "import"
+title = "-INC (CA Librarian) in column 1 draws the copybook, never the same-named program"
+shape = "import:librarian"
+status = "supported"
+expect = ["app.cbl -> copy/CUSTREC.cpy"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+-INC CUSTREC
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+"copy/CUSTREC.cpy" = '''
+       01  CUST-REC PIC X(10).
+'''
+"src/CUSTREC.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CUSTREC.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "IMP-COBOL-014"
+kind = "import"
+title = "commented-out ++INCLUDE and -INC load nothing"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+      * ++INCLUDE CUSTREC
+      *-INC CUSTREC
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+"copy/CUSTREC.cpy" = '''
+       01  CUST-REC PIC X(10).
+'''
+
+[[case]]
+id = "CALL-COBOL-045"
+kind = "call"
+title = "CALL an ENTRY point USING data"
+shape = "call:call+literal+using"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-REC PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL 'SUBENT' USING WS-REC.
+           GOBACK.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LK-REC PIC X(10).
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+       ALT-PARA.
+           ENTRY 'SUBENT' USING LK-REC.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-046"
+kind = "call"
+title = "CALL an ENTRY point of the second program in one member"
+shape = "call:call+literal"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> LIB.cbl:SUBB"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL "SUBENT".
+           GOBACK.
+'''
+"LIB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBA.
+       PROCEDURE DIVISION.
+       A-PARA.
+           GOBACK.
+       END PROGRAM SUBA.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBB.
+       PROCEDURE DIVISION.
+       B-PARA.
+           GOBACK.
+       ALT-PARA.
+           ENTRY "SUBENT".
+           GOBACK.
+       END PROGRAM SUBB.
+'''

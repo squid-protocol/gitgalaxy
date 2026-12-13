@@ -1,11 +1,13 @@
 ---
-description: "This folder holds two unrelated things that happen to share a name and a path. This README is"
+description: "Tree-sitter accuracy data for GitGalaxy's structural extraction, and where the local self-scan database lives."
 ---
 # Self-Scan: Tree-sitter Accuracy Data
 
-This folder holds two unrelated things that happen to share a name and a path. This README is
-about the one that's committed to the repo: GitGalaxy's structural-extraction accuracy measured
-against tree-sitter. The other is `gitgalaxy_master.db` — a gitignored, locally-regenerated
+[GitGalaxy](../../README.md) / [docs](../README.md) / **self_scan**
+
+This folder holds the committed accuracy data that measures GitGalaxy's structural extraction against tree-sitter, and it is also where the local self-scan database is written.
+
+The two are unrelated. This README is about the accuracy data. The database is `gitgalaxy_master.db` — a gitignored, locally-regenerated
 SQLite snapshot of *this repo's own* code (function/class counts, complexity, blast radius),
 produced by `tests/tools/self_scan.py` for LLM coding sessions to query cheaply (see
 `.claude/skills/self-scan-query/SKILL.md`). If you ran that script and see a `.db` file next to
@@ -21,7 +23,7 @@ to trust if the two ever disagree.
 
 [`tree-sitter-language-pack`](https://pypi.org/project/tree-sitter-language-pack/) parses every
 file in the pinned [`language-crucible`](https://github.com/squid-protocol/language-crucible)
-corpus (`v1.7.0` as of this writing — see `tests/crucible_pins.toml` for
+corpus (`v1.9.0` as of this writing — see `tests/crucible_pins.toml` for
 the current pin — ~120 real, disconnected subdirectories of production code: Godot's C++,
 Roslyn's C#, curl, tokio, and more) into a real AST, per baselined language. That AST becomes the
 reconciled ground truth for that language: real function/class names, their positions, and their
@@ -108,7 +110,7 @@ caused real CI failures when skipped.
 
 ```bash
 # from the gitgalaxy repo root -- check tests/crucible_pins.toml first (`python tests/tools/crucible_pins.py get language`); the tag below drifts out of date as that pin gets bumped.
-git clone --branch v1.7.0 --depth 1 https://github.com/squid-protocol/language-crucible.git ../language-crucible
+git clone --branch v1.9.0 --depth 1 https://github.com/squid-protocol/language-crucible.git ../language-crucible
 pip install tree-sitter-language-pack
 
 python tests/tools/tree_sitter_accuracy_audit.py --all --ci   # baseline-gated pass/fail, no writes
@@ -135,5 +137,4 @@ twice with no engine change in between won't manufacture a duplicate row.
   [#1183](https://github.com/squid-protocol/gitgalaxy/issues/1183),
   [#1184](https://github.com/squid-protocol/gitgalaxy/issues/1184)) plus one still open
   ([#1193](https://github.com/squid-protocol/gitgalaxy/issues/1193)).
-- Root [`README.md`](../../README.md#proof-not-just-claims), item 4 under "Proof, Not Just
-  Claims" — where this data is cited from.
+- Root [`README.md`](../../README.md#how-we-validated-it), under "How we validated it" — where this data is cited from.

@@ -23,7 +23,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `script/common/utils/common.sh` (Severe Blind Bottleneck - High Blast Radius with 100% Documentation Risk)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH INJECTION CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface:** Files such as `app/controllers/developer_keys_controller.rb` and `app/controllers/accounts_controller.rb` possess a 100% Exposure score for Exploit Generation. Because this LMS manages sensitive educational data and LTI (Learning Tools Interoperability) integrations, you MUST ensure strict input sanitization, CSRF protection, and permission validation on all controller endpoints.

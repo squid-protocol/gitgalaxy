@@ -23,7 +23,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `Bugzilla/Search.pm` (Generates dynamic SQL; extremely high cognitive load and DB complexity).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH SQL/HTML CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (WITH SQL/HTML CAVEATS).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation Surface:** Files such as `Bugzilla/CGI.pm`, `Bugzilla/Attachment.pm`, and `Bugzilla/Component.pm` possess a 100% Exposure score for Exploit Generation Surface. Because Bugzilla inherently handles untrusted user input, file uploads, and CGI parameters, you MUST ensure strict input sanitization using `Bugzilla::Util::html_quote` or `trick_taint` to prevent Cross-Site Scripting (XSS) and SQL Injection (SQLi).

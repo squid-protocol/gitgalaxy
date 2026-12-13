@@ -1,0 +1,32 @@
+{
+  "kind": "job",
+  "job": "TRANTYPE",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "steps": [
+    {
+      "case": "carddemo-trantype-idcams",
+      "idcams": {
+        "deck": "@corpus/app/jcl/TRANTYPE.jcl",
+        "dds": {
+          "TRANTYPE": {
+            "reclen": 60
+          },
+          "TTYPVSAM": {
+            "cluster": "AWS.M2.CARDDEMO.TRANTYPE.VSAM.KSDS",
+            "reclen": 60,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 2
+              }
+            ]
+          }
+        }
+      },
+      "inputs": {
+        "TRANTYPE": "@corpus/app/data/EBCDIC/AWS.M2.CARDDEMO.TRANTYPE.PS"
+      }
+    }
+  ],
+  "notes": "#10497: TRANTYPE as the JCL ships it, every step IDCAMS, fed the shipped EBCDIC file. No COBOL runs: the oracle is det/idcams_model.py and cobolrt/job/Idcams.java must agree with it. The cluster DD starts as an existing empty cluster (a re-run), so the first-run DELETE of an absent KSDS is not covered."
+}

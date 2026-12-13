@@ -133,6 +133,25 @@ def test_agc_assembly_signature_positive_and_negative(signature, positive, negat
         )
 
 
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("# REF: GSOP 4.2", 2),
+        ("#REF: x", 1),
+        ("\t# REF: x", 1),
+        ("# REF: x\n# REF: y", 2),
+        ("X#REF: x", 0),
+        ("# REFERENCE", 0),
+        ("# SPEC - 12", 1),
+        ("# PCR 5", 1),
+        ("# just a note", 0),
+    ],
+)
+def test_agc_assembly_spec_exposure_ref_marker_7863(text, expected):
+    """#7863: a leading \\b before `#` can never match after whitespace; the REF member uses a lookbehind."""
+    assert len(AGC_RULES["spec_exposure"].findall(text)) == expected
+
+
 def test_agc_assembly_dependency_capture_extracts_bank_and_setloc():
     pattern = AGC_RULES["_dependency_capture"]
     m = pattern.search("\tSETLOC\tFOO")

@@ -108,6 +108,7 @@ A translator fix is never a hand edit of a port.
       `equivalence_cics.py` templates).
 
 **A new case:**
+- [ ] One program per PR; the cap exception is the orchestrator's to grant, never yours (worker rules, #8422).
 - [ ] `tests/equivalence/<case>/case.json`, plus a NOTICE naming the corpus licence and what was derived.
 - [ ] Scenarios that reach the error paths: file statuses, RESP conditions, SQLCODEs (+100, -803, -811,
       constraints), and faults. A Db2 case gets one SQL-fault task per statement it executes by default
@@ -242,7 +243,10 @@ A translator fix is never a hand edit of a port.
   and `equivalence.py run CASE --record` (`evidence.json`) (#6217). A PR adding a proven det case adds its ledger entry; the
   det-sweep summary lists expected NOT PROVEN cases, the real failure is the `coverage ledger: unexpected` line (#6161). After
   merging main run `pr_gates --ratchets --only-ratchets det-mutation`; stale ledgers need `det_mutation.py run --sample 0`
-  (refresh refuses) and dropping killed ids from the survivors file (#6024, #6165).
+  (refresh refuses) and dropping killed ids from the survivors file (#6024, #6165). `det_mutation.py run` defaults to
+  `--sample 150` and overwrites a full-sample ledger: pass `--sample 0`. A `refresh` after a survivors-text edit re-runs every
+  survivor (~30 min/case): start it with `bg-job.sh`, since a foreground `heavy-run.sh` hits the 10-min cap (#8092).
+- **Never edit `tests/equivalence/det_sweep_durations.json`** (#8422): the nightly owns it and a case with no entry weighs the median in `proof_sweep.py --shard`; no test or gate fails on it, and an added line conflicts with sibling PRs.
 - **Case-draw traps (2).** A new LINKed-program scenario with no COMMAREA or a stated `commarea_length` fails the java-facade
   side: run `evidence.py prove <case>` before the long mutation run (#6024). A case with run-time-built file names needs
   `install_symbols` incl. `ID`; a KeyError on a dataset name is a file-lineage fix in galaxy_ir, not the case (#5972). A port's
@@ -253,9 +257,95 @@ A translator fix is never a hand edit of a port.
   repeated identical approve collides on the PAUTDTL1 key at the fixed clock (I004): only a path writing nothing to IMS can
   repeat. A `STRING ... WITH POINTER` whose pointer is never reset overruns a bounded buffer within a few loop iterations (#6153).
 - **`det_port.py check` needs every pinned corpus at its ref:** use a private corpora dir, don't move the shared cache (#6087).
-- **A new Java method in a catalogued runtime family** fails `test_cobolrt_rules` until `docs/language_status/cobolrt_rules.json` names it; count that file in the 5-file limit (#6222). **Adding a line to a det port reseeds the 150-mutant sample:** drop stale survivor claims as `det_mutation.py check` says, and resolve `mutation_testing.md` conflicts by regenerating with `mutation_scores.py table` (#6233).
+- **A new Java method in a catalogued runtime family** fails `test_cobolrt_rules` until `docs/language_status/cobolrt_rules.json` names it; count that file in the file cap (#6222). **Adding a line to a det port reseeds the 150-mutant sample:** drop stale survivor claims as `det_mutation.py check` says, and resolve `mutation_testing.md` conflicts by regenerating with `mutation_scores.py table` (#6233).
   `progress_report.gather()` in a test reads the translator (~12 s): use `build()` with stubs (#5948).
 - **A det failure saying "coverage moved" on cases your PR doesn't touch is main drift:** merge main and take main's `det_sweep_coverage/*.json`; never re-sweep and commit ledgers on the PR branch (conflicts with evidence-refresh) (#6777).
 - **`dto_for`'s fallback to the program's own contract is wrong for a LINK:** a LINK area of another size with no DTO travels as bytes, and a translation that "builds whole" can still fail Java-side with `#5053 ... no layout converts`: read `java_failed` in `report.json` (#7009).
 - **`test_zuidstck_model_5945` needs every zecs-zecs001 scenario TOD unique in its first 12 hex digits:** re-check after merging main when a sibling PR adds scenarios (#7009).
 - **Lowered HLASM programs are EBCDIC by data** (translate tables, `CLI X'..'`): a COBOL -> HLASM boundary needs its inputs in cp037, or both legs agree on a path z/OS never takes (#7009).
+- **A forge test must hand `job_sysin` to the forge** (the `sysin` argument of `_plan` in `test_jcl_forged_job_proc.py`),
+  or SYSTSIN decks are invisible and `st.parm` stays None (#10096).
+- **`churn selfcheck` counts a regenerated committed port (`tests/equivalence/*/port/`) as hand-written,** so a runtime
+  signature change that moves ports can read as over the file cap (#10101).
+- **An all-case `det_port.py check` can outlast the tool time limit:** pass the affected case names as arguments (#10108).
+
+**Running proofs**
+- `equivalence.py run` takes `--keep DIR`, not `--work` (check `--help` before queuing for a slot). With no committed port
+  it ends `refuted`: time det ports with `det_port.py run --translate-only`, then `--port DIR/CASE/port` (#9988, #10001).
+- `det_port.py run` takes program case dirs under `tests/equivalence/` only; a job step name raises FileNotFoundError (#9088).
+- Behind main, `det_port.py check --base-ref $(git merge-base HEAD origin/main)`, or sibling merges read as your moves (#10154).
+- FILLER-only differences show as `outputs.<DD>.filler_differs` in the step report; raw byte equality hides them (#9396).
+- A step the chain never reached is absent from `report.json` steps: derive "ran" from the case's steps minus
+  `ibm_stop.not_reached` (#9081). `//STEP.PROCSTEP.DD` overrides are not in `galaxy_ir.job_dds`; `job_flow` files them
+  under the PROC step name.
+- A change to what the golden manifest carries must reach `_run_ports` (project, prove-mutant) and `_export_case` (#8283).
+- Before speeding up a step in `tests/tools/equivalence*.py`, check `evidence.HARNESS`: an edit there stales proof
+  records and mutation scores (#9992). Any byte of `tests/equivalence/ims/ggdli.c`, a comment included, stales IMS
+  records (#10011).
+- A conflicted `case.json` is rebuilt with `json.dumps(obj, indent=2, ensure_ascii=True) + "\n"`, which round-trips the
+  committed file, not hand-merged (#7140).
+- A new family-U entry in `infeasible_outcomes` also goes in the pinned set of
+  `tests/cobol_mainframe/test_zecs_ttl_path_6839.py` (#9996).
+
+**Runtime and spec**
+- A new method in a catalogued `cobolrt` family file (`DetFiles.java` plumbing included) or in the batch forge's
+  `_RUNTIME` classes needs its rules / visibility entry: run `python tests/tools/cobolrt_api.py generate`,
+  `test_cobolrt_api.py` and `test_cobolrt_rules.py`. Grepping tests for the forge's name does not select them
+  (#7035, #10053, #10132).
+- Dropping a `required(...)` group from a CICS command spec raises KeyError in `equivalence_cics.py` `_rule`: grep
+  `_rule(key, "required"` first (#7137).
+- Offline Maven: surefire 3.1.2 is cached (3.2.x fails to resolve); compiler plugin 3.1 needs
+  `maven.compiler.source` / `target`, not `release` (#8284).
+
+**Oracle and fixtures**
+- GnuCOBOL does not reset SORT-RETURN after a good sort and ignores a 16: measure before modelling IBM's register (#7018).
+- cobc: REDEFINES directly follows its base item; `SD` is a reserved word; `FUNCTION ORD` is a det-port hole (compare with
+  a hex literal) (#8668). An underscore in PROGRAM-ID silently drops data types in the det parser (#8929).
+- Keep a second runtime copy of an oracle model honest with a row-for-row parity test over one scenario list (C driver +
+  Java probe). Agreement between twins built from one unquoted description is not evidence about IBM: quote the manual
+  before writing expected output (#9668, #10049). IBM IMS manuals are on the owner's box as text in
+  `/home/joe/gitgalaxy/ibm-manuals/` (lines wrap: collapse whitespace before grep).
+- A `ggdli.c` struct or stack change can expose an uninitialised read: compile with
+  `cobc -A -ftrivial-auto-var-init=pattern` to make it repeatable (#10080).
+- A fixture JSON in `tests/equivalence/jcl/*/` with a `scenarios` key is read by `capability_ledger.jcl_answer_sets` and
+  needs `given`; non-engine cases use another key, and new answer kinds go inside `scenarios` with a marker key
+  (#8847, #8851). Never `mv expected.txt` in `tests/equivalence/vsam/fixture/`: RRDLVL's file lives there (#8849).
+- COTRTLIC: filter-not-OK, filter-changed with a selection and count-failed leave WS-INFO-MSG blank at 2500 (X8): spend no
+  scenarios there; PF10 / PF7 with an unchanged `U` row meets `WS-RETURN-MSG-OFF false` with no input error (#6560).
+## Lessons (inbox, 2026-12)
+
+**Runtime and `check`**
+- Adding a generated runtime class makes `det_port.py check` mark every port without it CHANGED although no translated
+  file differs: read the file names in its log before planning a re-proof (#10502). A `check` takes over 9 minutes per
+  style: start it with `tests/tools/box/bg-job.sh` (#10728).
+- Keep new `cobolrt` helpers package-private: a new public member fails `test_cobolrt_api.py` (#10521). A comment saying
+  `register <ID>` fails `test_cobolrt_rules.py` unless a rule of that file's family carries the ID (#10577).
+- Write a new placeholder in a Java template as a comment (`/*{name}*/`): `tests/tools/cobolrt_api.py` parses batch
+  forge templates with only `{pkg}` filled (#10546). On a `git archive` export, `git init && git add -A -f` before
+  `test_cobolrt_api.py`, else 1 false failure and 2 errors (#10548).
+- A forge change that adds a JCL job kind keeps this invariant: a ported SORT service imports `CobolRecords`, which only
+  an estate with COBOL skeletons emits (`test_batch_sort_estate_4268.py`) (#10507). A `run_forged` test on a one-JCL
+  estate needs `utility_jobs`, or it fails with `KeyError: ('base_pkg', 'batch')` (#10820).
+- A new forge TODO text needs a category in `cobol_to_java_worklist.py`. A new ASSUMED register entry needs a z/OS probe
+  or a reason in `NOT_PROBED_IDS` (`tests/tools/test_zos_probes.py`; `pr_gates --fast` may not select it) (#10514, #10775).
+- To compile-check generated batch jobs run `cobol-refractor` with `--scan` or `--galaxy-db`; without one no JobConfig
+  class is emitted and `mvn compile` still passes (#10528).
+
+**JCL, IDCAMS and Db2 harness**
+- `Idcams.main` keeps its DD map across `STEP` lines (only `RESET` clears it): override earlier DDs with `DUMMY`.
+  Separate JCL steps are separate IDCAMS runs, and a DD's cluster is defined in an earlier step (#10512, #10534).
+- A step model for a utility reading an in-stream DD needs the DD in `job_flow._CONTROL_DDS`; hand-written-fact tests
+  pass without it, so add one test through a real scan (#10514).
+- A new alternate-index, path or BLDINDEX refusal needs a `CASES` row in `test_idcams_aix_refusals_8881.py` (#10521,
+  #10534). IDCAMS reads SYSIN to column 72: a long one-line test deck fails as an unbalanced parenthesis (#10521).
+- `equivalence_db2._clp` treats an `SQLnnnnN` line as failure, including EXPORT's success `SQL3105N`: call it with
+  `check=False` and look for that code (#10793).
+- `s2_job_proofs.py --case NAME --write` rewrites the record with only the cases it ran: to add one, merge its
+  `run_job_case` row into the loaded record and rebuild with `build_payload` (#10523, #10793).
+
+**Survivors and CI**
+- A stricter harness does not re-judge stated survivor claims: re-judge them in the same PR with
+  `mutation.py run CASE --only DIR --port <det port>`. Mutant `proof/report.md` files hold NUL bytes: use `grep -a`
+  (#10553).
+- A red `det` where many cases say `no result (its shard did not report)` is a failed shard: read that shard's
+  annotations first (they can say INFRASTRUCTURE while the shepherd digest says "real") (#10577).

@@ -150,7 +150,8 @@ behaviors are, however, deliberately documented in the test suite rather than fi
    (comments/strings) are very hard for naive regex"* — an explicit acknowledgement of this gap
    (recurring bug class 3: string/comment lookalikes). In the other direction, `dead_code` and
    `macros` are *supposed* to match inside `<!-- -->` — that is their entire purpose.
-2. **`dead_code` / `macros` were authored against un-stripped raw text.**
+2. **`dead_code` / `macros` were authored against un-stripped raw text.** (`macros` now also counts SSI
+   directives on the raw text via `raw_directive_rules`, #9556, so a stripped comment still counts.)
    `test_html_dead_code_and_macros_rely_on_unstripped_comments` documents that both rules search
    for the literal `<!--` prefix directly against raw source and cites [#733](https://github.com/squid-protocol/gitgalaxy/issues/733)
    (html was mistagged `line_exclusive`, so `<!-- -->` comments were never stripped). #733 has

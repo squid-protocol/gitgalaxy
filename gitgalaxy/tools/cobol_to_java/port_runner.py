@@ -18,7 +18,7 @@
 #   openai     any OpenAI-compatible chat endpoint (vLLM, Ollama, Azure, a gateway): --base-url, --model,
 #              --api-key-env (the NAME of the variable holding the key; the key is never stored,
 #              goes only over https -- or plain http to localhost -- and never follows a redirect)
-#   anthropic  the Anthropic Messages API: --model, --api-key-env
+#   anthropic  the Anthropic Messages API: --model, --api-key-env; --stream (automatic for a long --max-tokens)
 #   command    any CLI that reads the prompt file and prints the answer: --command, with {prompt_file}
 #              and {prompt_dir} placeholders (an in-house model, `agy -p`, `ollama run` ...)
 #   det        no model: the deterministic translator (cobol_to_java/det) writes the port from the COBOL
@@ -51,12 +51,13 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from gitgalaxy.core.source_text import decode_bytes, read_source
 from gitgalaxy.tools.cobol_to_java import proof_reach
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_port_tickets import count_tokens
+from gitgalaxy.tools.readiness import offline
 
 PORTS = Path("ai_agent_jobs") / "ports"
 
@@ -76,6 +77,7 @@ _RUNTIME_HELPERS = (
     "entity/vsam/CobolRecords.java",
     "entity/vsam/CobolEdit.java",
     "repository/db2/Db2Dates.java",  # #3828
+    "repository/db2/Db2Faults.java",  # #10482: the harness's SQL fault hook (the porting rules)
     "util/CobolCompare.java",  # #3986
 )
 
@@ -113,8 +115,8 @@ def build_prompt(project: Path, ticket: dict[str, Any]) -> tuple[str, str]:
         "```",
     ]
     files = [g["file"] for g in ticket["generated"]["imports"]]
-    root = Path(tg["file"]).parent.parent  # the package root: the runtime helpers every port may need
-    runtime = [str(root / r) for r in _RUNTIME_HELPERS]
+    root = PurePosixPath(tg["file"]).parent.parent  # the package root: the runtime helpers every port may need
+    runtime = [(root / r).as_posix() for r in _RUNTIME_HELPERS]
     files += [f for f in runtime if (project / f).is_file() and f not in files]
     for f in files:
         parts += ["", f"## Generated class it may use: {f}", "```java", _read(project / f), "```"]
@@ -124,6 +126,35 @@ def build_prompt(project: Path, ticket: dict[str, Any]) -> tuple[str, str]:
     parts += ["", "## Verified facts (the engine's skeleton; field-testing status per section)", "```json",
               json.dumps(ticket["facts"], indent=1, sort_keys=True), "```", "", "## Worklist items", ""]  # fmt: skip
     parts += [f"- {w['id']} ({w['category']}) {w['file']}:{w['line']}: {w['text']}" for w in ticket["worklist"]]
+    return system, "\n".join(parts) + "\n"
+
+
+def build_bare_prompt(project: Path, ticket: dict[str, Any], source_root: Path | None = None) -> tuple[str, str]:
+    """(system, user) for the model-only comparison leg (#10581): what a team with only an LLM would send.
+
+    The COBOL source and copybooks (raw from --source-root when given, else the ticket's listings), the generated
+    service to fill and the classes it imports -- the API surface the port must compile against, or the harness
+    cannot run it at all. Left out on purpose: the porting rules, the engine's verified facts, the worklist and
+    the extra runtime helpers. That difference IS the scaffold this leg measures the model without."""
+    tg, prog = ticket["target"], ticket["program"]
+    jobs = project / "ai_agent_jobs"
+    system = "\n".join([
+        "You port one COBOL program to Java. Fill in the given Java class so that it behaves exactly like the",
+        "COBOL program: same outputs for the same inputs. Use the other given classes as they are.",
+        "",
+        "Answer with exactly one ```java fenced block holding the complete file.",
+    ])  # fmt: skip
+    parts = [f"# Port {prog['key']} ({prog['language']}, {prog['file']})", "",
+             f"## The Java class to fill: {tg['file']}", "```java", _read(project / tg["file"]), "```"]  # fmt: skip
+    for f in [g["file"] for g in ticket["generated"]["imports"]]:
+        parts += ["", f"## Java class it may use: {f}", "```java", _read(project / f), "```"]
+    for s in [ticket["source"]["program"], *ticket["source"]["copybooks"]]:
+        raw = source_root / s["file"] if source_root else None
+        if raw is not None and raw.is_file():
+            text = _read(raw)
+        else:
+            text = _read(jobs / s["listing"]) if s.get("listing") else "(source not available)"
+        parts += ["", f"## COBOL source: {s['file']}", "```", text, "```"]
     return system, "\n".join(parts) + "\n"
 
 
@@ -197,6 +228,59 @@ def _post(url: str, payload: dict[str, Any], headers: dict[str, str], timeout: i
         return json.loads(resp.read().decode())
 
 
+def _post_stream(url: str, payload: dict[str, Any], headers: dict[str, str], timeout: int) -> dict[str, Any]:
+    """POST with `stream: true` and fold the Server-Sent Events into the one message a plain call returns
+    (content, stop_reason, usage). A long answer (the 64000-token model legs, #10651) needs it: the API
+    refuses a non-streaming request that may run past ten minutes. `timeout` bounds each read, not the whole
+    answer; an `error` event or a stream that ends before `message_stop` raises, never a short answer."""
+    headers = {"Content-Type": "application/json", "Accept": "text/event-stream", **headers}
+    req = urllib.request.Request(  # noqa: S310
+        check_url(url), data=json.dumps({**payload, "stream": True}).encode(), headers=headers
+    )
+    opener = urllib.request.build_opener(_NoRedirect)
+    text: list[str] = []
+    usage: dict[str, Any] = {}
+    stop_reason: str | None = None
+    done = False
+    # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
+    with opener.open(req, timeout=timeout) as resp:
+        for raw in resp:
+            line = raw.decode("utf-8", "replace").strip()
+            if not line.startswith("data:"):
+                continue
+            try:
+                ev = json.loads(line[5:].strip())
+            except ValueError:
+                continue
+            kind = ev.get("type")
+            if kind == "message_start":
+                usage.update((ev.get("message") or {}).get("usage") or {})
+            elif kind == "content_block_delta":
+                delta = ev.get("delta") or {}
+                if delta.get("type") == "text_delta":
+                    text.append(delta.get("text", ""))
+            elif kind == "message_delta":
+                stop_reason = (ev.get("delta") or {}).get("stop_reason") or stop_reason
+                usage.update(ev.get("usage") or {})
+            elif kind == "message_stop":
+                done = True
+            elif kind == "error":
+                raise SystemExit(f"the backend stream failed: {json.dumps(ev.get('error'))[:500]}")
+    if not done:
+        raise SystemExit("the backend stream ended before message_stop (a cut connection, not a finished answer)")
+    return {"content": [{"type": "text", "text": "".join(text)}], "stop_reason": stop_reason, "usage": usage}
+
+
+DEFAULT_MAX_TOKENS = 64000  # #10581: two rehearsal answers were cut off at the old 32000; the longer answer streams
+STREAM_ABOVE_TOKENS = 21333  # the API's non-streaming limit: a request that may take over ten minutes must stream
+
+
+def streams(opts: argparse.Namespace) -> bool:
+    """--stream / --no-stream, else automatic: stream when max_tokens could run past the non-streaming limit."""
+    explicit = getattr(opts, "stream", None)
+    return explicit if explicit is not None else opts.max_tokens > STREAM_ABOVE_TOKENS
+
+
 def _key(env: str | None) -> str:
     if not env:
         return ""
@@ -206,8 +290,14 @@ def _key(env: str | None) -> str:
     return value
 
 
+# What the last `ask` learned besides the text (#10581): the provider's stop reason and token usage, logged with
+# the attempt so a cut-off answer is told from a finished one and a run's spend is exact, not estimated.
+LAST_CALL: dict[str, Any] = {}
+
+
 def ask(backend: str, system: str, user: str, opts: argparse.Namespace, work: Path) -> str:
     """The backend's answer text."""
+    LAST_CALL.clear()
     if backend == "openai":
         key = _key(opts.api_key_env)
         body = {"model": opts.model, "temperature": 0,
@@ -220,9 +310,10 @@ def ask(backend: str, system: str, user: str, opts: argparse.Namespace, work: Pa
     if backend == "anthropic":
         body = {"model": opts.model, "max_tokens": opts.max_tokens, "system": system,
                 "messages": [{"role": "user", "content": user}]}  # fmt: skip
-        out = _post((opts.base_url or "https://api.anthropic.com").rstrip("/") + "/v1/messages", body,
+        out = (_post_stream if streams(opts) else _post)((opts.base_url or "https://api.anthropic.com").rstrip("/") + "/v1/messages", body,
                     {"x-api-key": _key(opts.api_key_env or "ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01"},
                     opts.timeout)  # fmt: skip
+        LAST_CALL.update({"stop_reason": out.get("stop_reason"), "usage": out.get("usage")})
         return "".join(b.get("text", "") for b in out.get("content", []))
     if backend == "command":
         prompt = work / "prompt.md"
@@ -272,8 +363,18 @@ def load_ticket(project: Path, key: str) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def write_paragraph_methods(java_path: Path, pmap: dict[str, str] | None) -> Path | None:
+    """#8488: the translator's paragraph -> method map, as `<Service>.paragraph_methods.json` beside the service
+    (what `construct_map.read_provenance` reads). Paragraph order is kept; an empty map writes nothing."""
+    if not pmap:
+        return None
+    side = java_path.with_name(java_path.stem + ".paragraph_methods.json")
+    side.write_text(json.dumps(dict(pmap), indent=2) + "\n", encoding="utf-8")
+    return side
+
+
 def _store(project: Path, ticket: dict[str, Any], java: str, attempt: int,
-           extra: dict[str, str] | None = None) -> Path:  # fmt: skip
+           extra: dict[str, str] | None = None, pmap: dict[str, str] | None = None) -> Path:  # fmt: skip
     """The proposed port as an overlay: ports/<KEY>/overlay/service/<Service>.java -- the tree a proof lays over
     the generated project, nothing else in it but `extra` (a deterministic port's runtime, {relative path: text})
     -- and a copy per attempt under ports/<KEY>/attempts/. The overlay holds only the latest attempt."""
@@ -282,11 +383,14 @@ def _store(project: Path, ticket: dict[str, Any], java: str, attempt: int,
     if overlay.exists():
         shutil.rmtree(overlay)
     dest = overlay / "service" / f"{ticket['target']['service']}.java"
-    for rel, text in {**(extra or {}), str(dest.relative_to(overlay)): java}.items():
+    for rel, text in {**(extra or {}), dest.relative_to(overlay).as_posix(): java}.items():
         (overlay / rel).parent.mkdir(parents=True, exist_ok=True)
         (overlay / rel).write_text(text, encoding="utf-8")
     (base / "attempts").mkdir(parents=True, exist_ok=True)
-    (base / "attempts" / f"{attempt:03d}_{ticket['target']['service']}.java").write_text(java, encoding="utf-8")
+    attempt_java = base / "attempts" / f"{attempt:03d}_{ticket['target']['service']}.java"
+    attempt_java.write_text(java, encoding="utf-8")
+    write_paragraph_methods(dest, pmap)
+    write_paragraph_methods(attempt_java, pmap)
     return dest
 
 
@@ -317,6 +421,7 @@ def det_port(project: Path, ticket: dict[str, Any], source_root: Path, work: Pat
     copybook directories are the ticket's copybooks' own, then symbolic maps generated from the estate's BMS.
     `strict_copy` (#4486): refuse a SYSLIB collision instead of taking the first library's member; the stats'
     `warnings` name each collision taken."""
+    from gitgalaxy.tools.cobol_to_java.det import beans
     from gitgalaxy.tools.cobol_to_java.det import program as P
     from gitgalaxy.tools.cobol_to_java.det.engine_layout import EngineLayouts
     from gitgalaxy.tools.cobol_to_java.det.source import bms_copybooks
@@ -350,7 +455,10 @@ def det_port(project: Path, ticket: dict[str, Any], source_root: Path, work: Pat
              "holes": len(r.stats["holes"]), "style": style, "typed": typed, "groups": groups}  # fmt: skip
     if r.stats.get("warnings"):
         stats["warnings"] = list(r.stats["warnings"])
-    return r.java, P.runtime_files(m.group(1), P.has_batch(project)), stats
+    if r.stats.get("paragraph_methods"):
+        stats["paragraph_methods"] = dict(r.stats["paragraph_methods"])
+    java, stores = beans.split(r.java)  # #10913 (proto `beans`): the file stores as a bean; a no-op otherwise
+    return java, {**P.project_runtime(m.group(1), project), **stores}, stats
 
 
 def cmd_run(opts: argparse.Namespace) -> int:
@@ -366,9 +474,9 @@ def cmd_run(opts: argparse.Namespace) -> int:
         port_java, runtime, stats = det_port(
             project, ticket, opts.source_root.resolve(), work, opts.style, opts.typed, opts.groups, opts.strict_copy
         )
-        dest = _store(project, ticket, port_java, attempt, runtime)
+        dest = _store(project, ticket, port_java, attempt, runtime, stats.get("paragraph_methods"))
         log_event(project, {"event": "proposed", "ticket": opts.ticket, "attempt": attempt, "backend": "det",
-                            "model": _translator_version(), "started": started, "port": str(dest.relative_to(project)),
+                            "model": _translator_version(), "started": started, "port": dest.relative_to(project).as_posix(),
                             "notes": "", "translation": stats})  # fmt: skip
         holes = f", {stats['holes']} statement(s) left as holes" if stats["holes"] else ""
         print(f"{opts.ticket}: deterministic port {dest.relative_to(project)} (attempt {attempt}): "
@@ -378,7 +486,12 @@ def cmd_run(opts: argparse.Namespace) -> int:
         return 0
     work = project / PORTS / opts.ticket / "attempts" / f"{attempt:03d}_work"
     work.mkdir(parents=True, exist_ok=True)
-    system, user = build_prompt(project, ticket)
+    prompt_kind = getattr(opts, "prompt", "scaffold")
+    if prompt_kind == "bare":
+        src = opts.source_root.resolve() if opts.source_root else None
+        system, user = build_bare_prompt(project, ticket, src)
+    else:
+        system, user = build_prompt(project, ticket)
     fed_from = None
     if opts.feedback:
         fed_from, section = feedback(project, opts.ticket)
@@ -421,18 +534,21 @@ def cmd_run(opts: argparse.Namespace) -> int:
         print(f"{opts.ticket}: the backend failed with an error: {e}")
         return 1
     (work / "answer.md").write_text(answer, encoding="utf-8")
+    call = {k: v for k, v in LAST_CALL.items() if v is not None}
+    if prompt_kind != "scaffold":
+        call["prompt"] = prompt_kind
     java, notes = extract_java(answer)
     model = opts.model or (shlex.split(opts.command)[0] if opts.command else None)
     if java is None:
         log_event(project, {"event": "no-port", "ticket": opts.ticket, "attempt": attempt, "backend": opts.backend,
-                            "model": model, "started": started})  # fmt: skip
+                            "model": model, "started": started, **call})  # fmt: skip
         print(f"{opts.ticket}: the backend returned no Java (see {work / 'answer.md'})")
         return 1
     dest = _store(project, ticket, java, attempt)
     log_event(project, {"event": "proposed", "ticket": opts.ticket, "attempt": attempt, "backend": opts.backend,
-                        "model": model, "started": started, "port": str(dest.relative_to(project)), "notes": notes,
+                        "model": model, "started": started, "port": dest.relative_to(project).as_posix(), "notes": notes,
                         "ticket_sha256": ticket_hash(project, opts.ticket), "prompt_tokens": prompt_tokens,
-                        "feedback_from": fed_from})  # fmt: skip
+                        "feedback_from": fed_from, **call})  # fmt: skip
     print(f"{opts.ticket}: proposed port {dest.relative_to(project)} (attempt {attempt}); prove it, then review it")
     return 0
 
@@ -443,7 +559,7 @@ def cmd_submit(opts: argparse.Namespace) -> int:
     attempt = _attempt(project, opts.ticket)
     dest = _store(project, ticket, opts.file.read_text(encoding="utf-8"), attempt)
     log_event(project, {"event": "proposed", "ticket": opts.ticket, "attempt": attempt, "backend": "manual",
-                        "model": f"person:{opts.by}", "port": str(dest.relative_to(project)), "notes": opts.note or ""})  # fmt: skip
+                        "model": f"person:{opts.by}", "port": dest.relative_to(project).as_posix(), "notes": opts.note or ""})  # fmt: skip
     print(f"{opts.ticket}: port by {opts.by} recorded as {dest.relative_to(project)} (attempt {attempt})")
     return 0
 
@@ -484,14 +600,67 @@ def cmd_prove(opts: argparse.Namespace) -> int:
         summary = {dd: f"{o['equal']}/{o['records']}" for dd, o in r.get("outputs", {}).items()}
     proven = proc.returncode == 0
     unproven = unproven_methods(project, ticket, overlay)
-    log_event(project, {"event": "proven" if proven else "proof-failed", "ticket": opts.ticket, "attempt": attempt,
-                        "summary": summary, "exit": proc.returncode, "unproven": unproven,
-                        "oracle": oracle_status(report_dir)})  # fmt: skip
+    fid = fidelity_stamp(ticket, overlay, getattr(opts, "source_root", None))
+    ev: dict[str, Any] = {
+        "event": "proven" if proven else "proof-failed",
+        "ticket": opts.ticket,
+        "attempt": attempt,
+        "summary": summary,
+        "exit": proc.returncode,
+        "unproven": unproven,
+        "oracle": oracle_status(report_dir),
+    }
+    if fid is not None:
+        ev["fidelity"] = fid
+    log_event(project, ev)
     print(f"{opts.ticket} attempt {attempt}: {'PROVEN' if proven else 'NOT proven'} {summary or ''}")
     if unproven:
         print(f"{opts.ticket}: proven through {' / '.join(proof_reach.PROOF_ROOTS)} only -- {len(unproven)} ported "
               f"method(s) no proof runs (#4255): {', '.join(unproven)}")  # fmt: skip
+    if fid is not None:
+        print(
+            f"{opts.ticket}: structural fidelity {fid['mean_fidelity']:.3f} "
+            f"({fid['within_tolerance'] * 100:.0f}% within tolerance, {fid['paired']}/{fid['cobol_paragraphs']} paragraphs)"
+        )
+        if fid["outliers"]:
+            out_s = ", ".join(f"{o['para']}->{o['method']} ({o['fidelity']:.2f})" for o in fid["outliers"])
+            print(f"{opts.ticket}: fidelity outliers to review: {out_s}")
     return 0 if proven else 1
+
+
+def fidelity_stamp(ticket: dict[str, Any], overlay: Path, source_root: Path | None) -> dict[str, Any] | None:
+    """Compute per-paragraph structural fidelity stamp against the COBOL source when ``source_root`` is supplied."""
+    if source_root is None or not ticket.get("source"):
+        return None
+    cobol_src = source_root.resolve() / ticket["source"]
+    java_svc = overlay / "service" / f"{ticket['target']['service']}.java"
+    if not cobol_src.is_file() or not java_svc.is_file():
+        return None
+    try:
+        from tests.tools.translation_fidelity import pair_program, parse_cobol_paragraphs, parse_java_methods
+    except ImportError:
+        return None
+    paras = parse_cobol_paragraphs(cobol_src)
+    methods = parse_java_methods(java_svc)
+    if not paras or not methods:
+        return None
+    pairs = pair_program(paras, methods)
+    if not pairs:
+        return None
+    mean_fid = sum(x.fidelity for x in pairs) / len(pairs)
+    tol_share = sum(1 for x in pairs if x.within_tolerance) / len(pairs)
+    outliers = [
+        {"para": x.cobol_para, "method": x.java_method, "fidelity": round(x.fidelity, 4)}
+        for x in sorted(pairs, key=lambda x: x.fidelity)[:5]
+        if not x.within_tolerance
+    ]
+    return {
+        "cobol_paragraphs": len(paras),
+        "paired": len(pairs),
+        "mean_fidelity": round(mean_fid, 4),
+        "within_tolerance": round(tol_share, 4),
+        "outliers": outliers,
+    }
 
 
 def unproven_methods(project: Path, ticket: dict[str, Any], overlay: Path) -> list[str]:
@@ -553,20 +722,37 @@ def cmd_refine(opts: argparse.Namespace) -> int:
         print(f"{opts.ticket} {step['method']}: {step.get('verdict')} ({step['attempts']} attempt(s))", flush=True)
 
     started = _now()
+    cobol_source = None
+    if getattr(opts, "source_root", None) and ticket.get("source"):
+        cand = opts.source_root.resolve() / ticket["source"]
+        if cand.is_file():
+            cobol_source = cand
+    fcheck = (
+        R.structural_fidelity_guard(cobol_source, min_fidelity=opts.min_fidelity)
+        if getattr(opts, "min_fidelity", None) is not None
+        else None
+    )
     record = R.refine(service, ask_model, prove, work, only=opts.only.split(",") if opts.only else None,
                       skip=opts.skip.split(",") if opts.skip else None, largest=opts.largest, retries=opts.retries,
-                      on_step=on_step)  # fmt: skip
-    extra = {str(p.relative_to(port)): p.read_text(encoding="utf-8") for p in sorted(port.rglob("*.java"))
+                      on_step=on_step, fidelity_check=fcheck)  # fmt: skip
+    extra = {p.relative_to(port).as_posix(): p.read_text(encoding="utf-8") for p in sorted(port.rglob("*.java"))
              if p != service}  # fmt: skip
     dest = _store(project, ticket, service.read_text(encoding="utf-8"), attempt, extra)
     kept = sum(1 for s in record["steps"] if s.get("verdict") == "kept")
     log_event(project, {"event": "proposed", "ticket": opts.ticket, "attempt": attempt, "backend": opts.backend,
-                        "model": model, "started": started, "port": str(dest.relative_to(project)), "notes": "",
+                        "model": model, "started": started, "port": dest.relative_to(project).as_posix(), "notes": "",
                         "refined_from": base, "refinement": {"kept": kept, "steps": len(record["steps"]),
                         "before": record["before"], "after": record["after"], "seconds": record["seconds"]}})  # fmt: skip
     print(f"{opts.ticket}: {kept}/{len(record['steps'])} methods refactored and proven; Cobol.* calls "
           f"{record['before']['cobol_calls']} -> {record['after']['cobol_calls']}; proving attempt {attempt} again")  # fmt: skip
-    return cmd_prove(argparse.Namespace(project=opts.project, ticket=opts.ticket, command=opts.prove_command))
+    return cmd_prove(
+        argparse.Namespace(
+            project=opts.project,
+            ticket=opts.ticket,
+            command=opts.prove_command,
+            source_root=getattr(opts, "source_root", None),
+        )
+    )
 
 
 def cmd_review(opts: argparse.Namespace) -> int:
@@ -611,6 +797,8 @@ def status(project: Path) -> dict[str, Any]:
                 s["summary"] = e["summary"]
             if "unproven" in e:  # #4255: what the latest proof of this attempt cannot reach
                 s["unproven"] = e["unproven"]
+            if "fidelity" in e:
+                s["fidelity"] = e["fidelity"]
             m = model_of.get((t, e["attempt"]), "?")
             if e["event"] in ("proven", "approved", "rejected"):
                 models.setdefault(m, {"proposed": 0, "proven": 0, "approved": 0, "rejected": 0})[e["event"]] += 1
@@ -640,6 +828,9 @@ def cmd_status(opts: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # #8624: the LLM backends call out to a model endpoint, so the runner cannot honour the offline guarantee: refuse by name.
+    if offline.requested(sys.argv[1:] if argv is None else argv):
+        raise SystemExit("port_runner refuses --offline / GITGALAXY_OFFLINE=1: it can call a model API (network)")
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="ask a backend to port a ticket")
@@ -662,8 +853,21 @@ def main(argv: list[str] | None = None) -> int:
         x.add_argument("--api-key-env", help="the NAME of the environment variable holding the key")
         x.add_argument("--command", help="command backend: argv with {prompt_file} / {prompt_dir}")
         x.add_argument("--timeout", type=int, default=3600)
-        x.add_argument("--max-tokens", type=int, default=32000)
-    r.add_argument("--source-root", type=Path, help="det: the COBOL estate the project was generated from")
+        x.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS)
+        x.add_argument("--stream", action=argparse.BooleanOptionalAction, default=None,
+                       help="anthropic: stream the answer (default: when --max-tokens exceeds the API's "
+                            "non-streaming limit; the 64000-token trial legs always do, #10651)")  # fmt: skip
+    r.add_argument("--source-root", type=Path,
+                   help="det: the COBOL estate the project was generated from; --prompt bare: where the raw source is read")  # fmt: skip
+    r.add_argument("--prompt", choices=("scaffold", "bare"), default="scaffold",
+                   help="model backends: the full ticket (scaffold), or only the source and the classes the port "
+                        "compiles against (bare: the model-only comparison leg, #10581)")  # fmt: skip
+    p.add_argument(
+        "--source-root", type=Path, help="prove: optional COBOL estate root to record structural fidelity stamp"
+    )
+    f.add_argument("--source-root", type=Path, help="refine: optional COBOL estate root for paragraph fidelity guard")
+    f.add_argument("--min-fidelity", type=float, default=None,
+                   help="refine: reject rewrites that drop Javadoc provenance, branches, or fall below this fidelity")  # fmt: skip
     r.add_argument("--style", choices=("dispatch", "structured"), default="structured",
                    help="det: paragraphs as named methods where the program allows (structured), or a dispatcher")  # fmt: skip
     r.add_argument(

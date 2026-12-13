@@ -1,0 +1,60 @@
+{
+ "kind": "cics",
+ "corpus": "aws-mainframe-modernization-carddemo",
+ "program": "COTRN01C",
+ "program_source": "app/cbl/COTRN01C.cbl",
+ "copy_dirs": [
+  "app/cpy",
+  "app/cpy-bms"
+ ],
+ "transid": "CT01",
+ "clock": "2022/07/18 10:30:15.00",
+ "datasets": {
+  "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS": {
+   "input": "app/data/ASCII/dailytran.txt",
+   "entity": "TranRecord",
+   "copybook": "app/cpy/CVTRA05Y.cpy",
+   "record": "TRAN-RECORD"
+  }
+ },
+ "commarea": {
+  "segments": [
+   {
+    "copybook": "app/cbl/COTRN01C.cbl",
+    "record": "CARDDEMO-COMMAREA"
+   }
+  ]
+ },
+ "screens": {
+  "COTRN1A": {
+   "copybook": "app/cpy-bms/COTRN01.CPY",
+   "input": "COTRN1AI",
+   "output": "COTRN1AO"
+  }
+ },
+ "scenarios": [
+  {
+   "name": "link-first-entry",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CT00",
+    "CDEMO-FROM-PROGRAM": "COTRN00C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 0,
+    "CDEMO-CT01-TRN-SELECTED": "0000000000683580"
+   },
+   "why": "#9630: the `first-entry-with-selected-transaction` input, entered by LINK (the case is `linked`): COTRN01C runs as a LINKed program, so its DFHCOMMAREA is the caller's and the COMMAREA hand-back (caBack) runs"
+  },
+  {
+   "name": "link-bytes-full-area-with-tail",
+   "aid": "DFHENTER",
+   "link_bytes": true,
+   "commarea_hex": "434D3030434F4D454E303143434230305152535455565758595A5B5C5D5E5F6055303435363738393031324C4D4E4F505152535455565758595A5B5C5D5E5F604142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F604142434445464748494A4B4C4D4E4F5051525354555638393031323334353637384230313233343536373839303132333435535455565758595A5B5C5D5E5F60303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303638333538304A5B6AA1C0D0E0FF0115",
+   "why": "#9630: COTRN01C as a LINKed program handed its COMMAREA as raw bytes (`link_bytes`): the area is 228 bytes, the 218 of its layout and ten past them, so the port's raw-link caBack (`System.arraycopy` of the typed area back into the caller's bytes, which keeps the tail) runs; carddemo-tranview is a terminal transaction and its typed model port has no byte[] entry"
+  }
+ ],
+ "notes": "COTRN01C as a LINKed program: the COMMAREA sibling of carddemo-tranview, which is a terminal transaction (CT01). No CardDemo program LINKs COTRN01C by this entry, but any program may, with a COMMAREA, and the det port's raw LINK-entry code is reached only by such an entry (the same shape as carddemo-billpay-linked and carddemo-userlist-linked, #6166). Run it through the det port (`det_port.py run carddemo-tranview-linked --work DIR`), never plain `equivalence.py run`: that runs the forge stub, whose runTask is the unported TODO body. Datasets are carddemo-tranview's.",
+ "linked": true,
+ "startcode": "D"
+}

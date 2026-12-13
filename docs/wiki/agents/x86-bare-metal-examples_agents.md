@@ -23,7 +23,7 @@ The following files are load-bearing "God Nodes." They possess high cumulative r
 * `rtc.S` & `serial.S` (High I/O Latency Risks. Direct hardware port manipulation and polling).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH RAW MEMORY CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** Operations within `intel-protected/startup.asm` and memory mapping examples (`bios_detect_memory.S`) natively rely on direct, raw memory manipulation, segment register loading (CS, DS, GS), and hardware I/O port interactions (`in`, `out` instructions). Ensure all memory offsets and descriptor tables (GDT/IDT) are meticulously calculated. A misaligned pointer or incorrect segment limit will instantly crash the virtual or physical machine.

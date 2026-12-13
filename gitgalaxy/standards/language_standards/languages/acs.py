@@ -35,20 +35,21 @@ DEFINITION: dict[str, Any] = {
     # Rationale: C-style `//` and `/* */` comments.
     "lexical_family": "standard_block",
     "rules": {
-        "_scope_filters": {"branch": "outside_literals"},
+        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         "calls_out": CALLS_OUT_C_STYLE,
         # keywords and special forms, never calls
         "_calls_out_ignore": frozenset({"if", "while", "until", "for", "switch", "return", "script", "function"}),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: decisions that split flow (`?:`, `&&`, `||` included; `case` labels are arms).
-        "branch": re.compile(r"\b(?:if|else|switch|case|while|until|for|do)\b|&&|\|\||\?", re.I),
-        # 2. args: the parameter list a script or function DECLARES (`script 1 (int a)` / `function int F(int a)`).
+        "branch": re.compile(r"\b(?:if|else|switch|case|while|until|for|do)\b|\?", re.I),
+        "short_circuit": re.compile(r"&&|\|\|"),
+        # 2. args (Calls & Signatures With Arguments): the parameter list a script or function DECLARES (`script 1 (int a)` / `function int F(int a)`).
         "args": re.compile(
             r"^[ \t]*(?:script[ \t]+" + _SCRIPT_NAME + r"|" + _FUNC_HEAD + r")[ \t]*"
             r"(\([^)\n]{0,300}\))",
             re.M | re.I,
         ),
-        # 3. structural_boundaries: unconditional transfers; `terminate` / `restart` end or rerun a script.
+        # 3. structural_boundaries (Structural Keywords): unconditional transfers; `terminate` / `restart` end or rerun a script.
         "structural_boundaries": re.compile(r"\b(?:return|break|continue|goto|terminate|restart)\b", re.I),
         # 4. func_start: a `script` or `function` header. A call statement never starts with either keyword.
         "func_start": re.compile(
@@ -58,19 +59,19 @@ DEFINITION: dict[str, Any] = {
         # 5. class_start: no classes (structs do not exist; scripts are the unit).
         "class_start": None,
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety: range clamps and validity guards.
+        # 6. safety (Defensive Checks: assert/try/guards): range clamps and validity guards.
         "safety": re.compile(
             r"\b(?:Clamp|Min|Max|CheckActorClass|IsTIDUsed|PlayerIsSpectator|GetPlayerInfo)[ \t]*\(", re.I
         ),
-        # 7. safety_bypasses: no escape hatch from the VM sandbox exists.
+        # 7. safety_bypasses (Unsafe Constructs: none): no escape hatch from the VM sandbox exists.
         "safety_bypasses": None,
         # 8. high_risk_execution: no process, shell or dynamic-eval facility exists in the sandboxed VM.
         "high_risk_execution": None,
         # 9. io: console variables and commands, the only channel out of the VM (variable slots are state, not io).
         "io": re.compile(r"\b(?:GetCVar|GetCVarString|SetCVar|GetUserCVar|SetUserCVar|ConsoleCommand)[ \t]*\(", re.I),
-        # 10. api: scripts are reachable from outside by number or name; a `function` is file-local unless imported.
+        # 10. api (Public / Exported Surface): scripts are reachable from outside by number or name; a `function` is file-local unless imported.
         "api": re.compile(r"^[ \t]*script[ \t]+" + _SCRIPT_NAME, re.M | re.I),
-        # 11. state_mutation: a statement writing into existing state (a typed declaration is not a write).
+        # 11. state_mutation (State Mutation): a statement writing into existing state (a typed declaration is not a write).
         "state_mutation": re.compile(
             r"(?:^|[;{}])[ \t]*[A-Za-z_]\w*(?:\[[^\]\n]{0,80}\])*"
             r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])(?![^\n(]{0,300},[ \t]*(?=\n|\Z))"
@@ -120,7 +121,8 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:Sin|Cos|Sqrt|FixedSqrt|VectorAngle|VectorLength|FixedMul|FixedDiv|Random|RandomFixed|Abs)[ \t]*\(",
             re.I,
         ),
-        # 23. reflection_metaprogramming: actor-class lookups by name.
+        # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto):
+        # actor-class lookups by name.
         "reflection_metaprogramming": re.compile(
             r"\b(?:CheckActorClass|CheckClass|GetActorClass|GetWeapon|PlayerClass)[ \t]*\(", re.I
         ),

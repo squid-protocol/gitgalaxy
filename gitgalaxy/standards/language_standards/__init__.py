@@ -31,36 +31,45 @@ for the same metrics tracked over time across pushes to main.
 <!-- TREE_SITTER_ACCURACY_TABLE:BEGIN -->
 | Language | Func Recall | Func Precision | Class Recall | Class Precision |
 | -------- | ----------- | -------------- | ------------ | --------------- |
-| Apex | 100.0% | 100.0% | 100.0% | 100.0% |
+| Ada | 100.0% | 99.3% | N/A | N/A |
+| Apex | 90.8% | 80.5% | 100.0% | 84.2% |
 | C | 100.0% | 99.5% | 100.0% | 100.0% |
 | Cpp | 100.0% | 100.0% | 100.0% | 100.0% |
-| Csharp | 100.0% | 100.0% | 100.0% | 100.0% |
+| Crystal | 98.2% | 90.1% | 100.0% | 94.7% |
+| Csharp | 98.9% | 99.9% | 100.0% | 98.9% |
 | Css | 100.0% | 100.0% | N/A | N/A |
-| Dart | 100.0% | 100.0% | 100.0% | 100.0% |
-| Fortran | 100.0% | 100.0% | 100.0% | 100.0% |
+| Dart | 99.8% | 99.3% | 100.0% | 96.4% |
+| Embedded_Python | 100.0% | 100.0% | 100.0% | 100.0% |
+| Erlang | 100.0% | 100.0% | 100.0% | 100.0% |
+| Fortran | 100.0% | 100.0% | 100.0% | 93.3% |
+| Fsharp | 100.0% | 100.0% | N/A | 0.0% |
 | Go | 100.0% | 100.0% | 100.0% | 100.0% |
-| Haskell | 100.0% | 99.3% | 100.0% | 100.0% |
+| Haskell | 94.1% | 99.4% | 98.4% | 75.0% |
 | Html | 100.0% | 100.0% | N/A | N/A |
 | Java | 100.0% | 100.0% | 100.0% | 100.0% |
-| Javascript | 100.0% | 98.1% | 100.0% | 100.0% |
-| Kotlin | 100.0% | 100.0% | 100.0% | 100.0% |
+| Javascript | 99.0% | 98.4% | 100.0% | 100.0% |
+| Julia | 97.8% | 99.5% | 100.0% | 100.0% |
+| Kotlin | 79.3% | 79.3% | 100.0% | 89.7% |
 | Lua | 100.0% | 100.0% | N/A | 0.0% |
-| Makefile | 100.0% | 100.0% | N/A | N/A |
-| Matlab | 100.0% | 100.0% | N/A | N/A |
-| Objective-C | 100.0% | 99.4% | 100.0% | 100.0% |
+| Makefile | 42.9% | 100.0% | N/A | N/A |
+| Matlab | 100.0% | 100.0% | 100.0% | 100.0% |
+| Nim | 100.0% | 93.3% | 100.0% | 100.0% |
+| Objective-C | 96.3% | 96.7% | 100.0% | 86.8% |
 | Perl | 100.0% | 100.0% | 100.0% | 100.0% |
-| Php | 100.0% | 99.9% | 100.0% | 100.0% |
+| Php | 100.0% | 100.0% | 100.0% | 100.0% |
 | Powershell | 100.0% | 100.0% | 100.0% | 100.0% |
 | Python | 100.0% | 99.6% | 100.0% | 100.0% |
-| Ruby | 98.5% | 100.0% | 100.0% | 100.0% |
+| R | 98.4% | 96.9% | N/A | N/A |
+| Ruby | 98.7% | 99.6% | 100.0% | 98.9% |
 | Rust | 100.0% | 100.0% | 100.0% | 100.0% |
-| Scala | 100.0% | 100.0% | 100.0% | 100.0% |
-| Shell | 84.2% | 98.1% | N/A | N/A |
-| Solidity | 100.0% | 94.3% | 100.0% | 100.0% |
-| Swift | 100.0% | 99.2% | 100.0% | 100.0% |
-| Tcl | 100.0% | 96.6% | N/A | N/A |
+| Scala | 99.0% | 100.0% | 97.9% | 100.0% |
+| Shell | 99.3% | 98.4% | N/A | N/A |
+| Solidity | 100.0% | 95.1% | 100.0% | 100.0% |
+| Sqlite | N/A | N/A | 100.0% | 97.8% |
+| Swift | 96.9% | 96.0% | 100.0% | 100.0% |
+| Tcl | 100.0% | 98.0% | N/A | N/A |
 | Typescript | 99.8% | 100.0% | 100.0% | 100.0% |
-| Zig | 100.0% | 100.0% | 100.0% | 100.0% |
+| Zig | 100.0% | 100.0% | 99.6% | 100.0% |
 <!-- TREE_SITTER_ACCURACY_TABLE:END -->
 """
 
@@ -80,6 +89,7 @@ from .languages import batch as _batch
 from .languages import blp as _blp
 from .languages import bms as _bms
 from .languages import c as _c
+from .languages import clist as _clist
 from .languages import cobol as _cobol
 from .languages import cpp as _cpp
 from .languages import crystal as _crystal
@@ -195,6 +205,7 @@ LANGUAGE_DEFINITIONS: dict[str, Any] = {
     "perl": _perl.DEFINITION,
     "haskell": _haskell.DEFINITION,
     "embedded_python": _embedded_python.DEFINITION,
+    "clist": _clist.DEFINITION,
     "cobol": _cobol.DEFINITION,
     "zig": _zig.DEFINITION,
     "apex": _apex.DEFINITION,

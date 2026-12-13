@@ -57,7 +57,7 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
-        "_scope_filters": {"branch": "outside_literals"},
+        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_DART,  # #3359 C1; #6454 `f<T>(x)`, `C<T?>()`
         # #3359 (contract C2): keywords and special forms, never calls
@@ -80,10 +80,14 @@ DEFINITION: dict[str, Any] = {
         # #6097: `break`/`continue` are unconditional transfers, so they sit in structural_boundaries beside
         # `return` (branch_rule_contract.md, #2832), as in C.
         "branch": re.compile(
-            r"\b(if|else|switch|case|default|for|while|do|when)\b|&&|\|\||\?\?|\?",
+            # #8906: a ternary's `?` (whitespace before it, as dart format writes it) and `??`
+            # count once. A nullable type `T?`, `?.`, `?..` and `?[` are not decisions. Known
+            # undercount: an unspaced `a?b:c`.
+            r"\b(if|else|switch|case|default|for|while|do|when)\b|\?\?|(?<=\s)\?(?![.\[?=])",
             re.I,
         ),
-        # 2. args (Parameters / Coupling)
+        "short_circuit": re.compile(r"&&|\|\|"),
+        # 2. args (Calls & Signatures With Arguments)
         # Captures parameters in function, method, and lambda signatures.
         # #1209: parameter-list span wrapped in its own capture group in
         # both alternatives (was only reachable via group(0), the whole
@@ -121,7 +125,7 @@ DEFINITION: dict[str, Any] = {
             + r"$]*)(?:[ \t\n]*<[^>]*>)?[ \t\n]*(\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))(?=[ \t\n]*(?:\{|=>|:|async|sync))|(\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))[ \t\n]*=>",
             re.I | re.M,
         ),
-        # 3. linear: Sequential I/O & Network Boundaries. Structural boundaries. EXCLUDES access modifiers and const/final.
+        # 3. structural_boundaries (Structural Keywords): structural boundaries. EXCLUDES access modifiers and const/final.
         "structural_boundaries": re.compile(
             r"\b(var|late|return|break|continue|yield|await|class|mixin|extension|enum|typedef|import|export|part|library|base|sealed|interface|macro)\b|=>",
             re.I,
@@ -397,7 +401,7 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety: Defensive Programming. Null safety boundaries, type assertions, and required parameters.
+        # 6. safety (Defensive Checks: assert/try/guards): Null safety boundaries, type assertions, and required parameters.
         # BUG FIX: `@immutable` and `@mustCallSuper` both start with `@`
         # (non-word), so the shared leading \b could only fire when a
         # word char immediately preceded the `@` -- never true for how
@@ -415,7 +419,7 @@ DEFINITION: dict[str, Any] = {
             r"|@immutable|@mustCallSuper|\?\?|\?.",
             re.I,
         ),
-        # 7. safety_neg: Safety Bypasses. Actively bypassing sound null safety or static analysis.
+        # 7. safety_bypasses (Unsafe Constructs: sound null safety or static analysis)
         "safety_bypasses": re.compile(
             r"!\s*[;,\n)\.\]]|\bdynamic\b|//\s*ignore(?:_for_file)?:\s*[" + ID_CONTINUE + r"]+"
         ),
@@ -428,7 +432,7 @@ DEFINITION: dict[str, Any] = {
             # made prose `file` a hit.
             r"\b(File|Directory|HttpClient|HttpServer|ServerSocket|WebSocket|Uri\.parse|HtmlDocument|HttpRequest|HttpResponse|HTRequest|Nexus|ENQUIRE)\b",
         ),
-        # 10. api: Public Surface Area. Exposed visibility (Lack of _ prefix) and routing decorators.
+        # 10. api (Public / Exported Surface). Exposed visibility (Lack of _ prefix) and routing decorators.
         # BUG FIX #2730 (api contract), two halves:
         #  * `@pragma` is a compiler hint (`@pragma('vm:prefer-inline')`),
         #    not a visibility marker -- 34 of the crucible corpus's 174
@@ -538,7 +542,11 @@ DEFINITION: dict[str, Any] = {
         # #2898: the paren-block arm matched `if (...) {` and every parameter list
         # (3282 crucible hits). An anonymous function's list sits in expression
         # position -- directly after `(`/`,`/`=`/`:`/`[` -- a statement keyword's never does.
-        "closures": re.compile(r"=>|(?:^|(?<=[,(=:\[]))\s*\(\s*[^)]{0,300}\)\s*(?:async\*?|sync\*?)?[ \t]*\{"),
+        # #8906: the `=>` of a declaration (named function, getter, operator, switch arm) is its
+        # own body, not an anonymous callable: `=>` counts only after an expression-position list.
+        "closures": re.compile(
+            r"(?:^|(?<=[,(=:\[?])|(?<=\breturn))\s*\(\s*[^)]{0,300}\)\s*(?:async\*?|sync\*?)?[ \t]*(?:\{|=>)"
+        ),
         # 18. globals: Global / Shared State. Static class fields and environmental bindings.
         # BUG FIX (#2651): Anchored to true column-0 (no indentation) to prevent
         # function-local var/const declarations from being incorrectly counted as globals.
@@ -571,8 +579,9 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto). Reflection, Native Bridges, and code generation markers.
+        # #8862: `reflect` counts only as a call (`reflect(x)`), not the word in a string or comment.
         "reflection_metaprogramming": re.compile(
-            r'\b(MethodChannel|EventChannel|dart:mirrors|reflect|reflectClass|noSuchMethod|dart:js_interop)\b|part\s+[\'"][^\'"]+\.(?:g|freezed)\.dart[\'"]',
+            r'\b(MethodChannel|EventChannel|dart:mirrors|reflectClass|noSuchMethod|dart:js_interop)\b|\breflect\s*\(|part\s+[\'"][^\'"]+\.(?:g|freezed)\.dart[\'"]',
             re.I,
         ),
         # 24. import: Dependency Inclusions. Dependency resolution and library partitions.
@@ -680,13 +689,16 @@ DEFINITION: dict[str, Any] = {
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort) Aborting context.
         "panics_and_aborts": re.compile(r"\b(throw|rethrow|exit|exitCode|Process\.killPid)\b", re.I),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses) (Forced waits/delays).
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay) (Forced waits/delays).
         "thread_sleeps": re.compile(r"\b(sleep|delay|setTimeout|setInterval)\s*\(", re.I),
         # 43. bitwise_ops (Bitwise Operations)
-        "bitwise_ops": re.compile(r"(?<!&)&(?!&)|(?<!\|)\|(?!\|)|<<|>>|\^|~(?!=|/)"),
+        # #8866: a `>>` closing a generic list is not a shift.
+        "bitwise_ops": re.compile(
+            r"(?<!&)&(?!&)|(?<!\|)\|(?!\|)|<<|(?:(?<=[\s)\]])>>>?|(?<=\w)>>>?(?=\w))|\^|~(?!=|/)"
+        ),
         # 44. sync_locks (Resource Management & Stability) Coordinated threading.
         "sync_locks": re.compile(r"\b(Mutex|Lock|synchronized|Semaphore|Completer)\b", re.I),
-        # 45. immutability_locks (Immutability Constraints) Immutability.
+        # 45. immutability_locks (Immutability (const/readonly/final)) Immutability.
         # BUG FIX: `@immutable` starts with `@` (non-word), so the
         # shared leading \b could only fire when a word char
         # immediately preceded it -- never true for how annotations are

@@ -1,0 +1,14 @@
+context = "legacy/mainframe"
+
+[ceiling]
+parsers = "None. AGC has no tree-sitter grammar; yaYUL (the Virtual AGC assembler) assembles the listings but emits no call graph, and Universal Ctags only lists labels."
+corpus = "The Apollo 11 flight software (chrislgarry/Apollo-11): Comanche055 (Command Module) and Luminary099 (Lunar Module), about 130,000 lines in 175 files. There is no other public AGC estate of size."
+reference_analyser = "None independent of LLM readers."
+best_method = "Blind LLM reads of the source against a written contract (#9971, owner rulings 2026-12-02): Claude and Gemini readers who saw neither each other nor the engine wrote answer keys for 173 of the 175 files (29 read by both models), and the engine was graded against every key (tests/llm_read_baseline_agc_assembly.json, method llm-read). No human AGC programmer has signed any field."
+why = "A 1960s flight computer with two instruction sets (basic machine code and the interpretive language), bank switching, and jump tables; one historical code base and no maintained tooling."
+status = "unconfirmed"
+
+[stat_notes]
+functions = "Routines under the #9971 contract (a label something calls, names as an address, jumps to from another file, lists in a jump table, or declares in a formal PROGRAM NAME header), scored against blind Claude and Gemini readers on Apollo 11 files. Readers' comment-only promotions are out of scope by design."
+answer_key = "The blind readers' keys are AGC's answer key: no separately written reader or parser exists to draft one. Three fields (routines, call sites, jump sites), every fact at tier llm_verified because each is one model's reading of the source. The 29 files both models read are not counted cross-verified: that tier needs every reader-vs-reader disagreement settled against the source, which was done only for a few files. Precision is not given for the whole key because the baseline records the engine's reported count only for routines."
+calls = "Call sites (TC, interpretive CALL/STCALL/RTB, dispatch-helper address words, DCA X / DXCH Z through a 2CADR constant) scored site by site against the same blind readers; each program directory is its own namespace."

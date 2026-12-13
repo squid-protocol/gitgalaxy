@@ -21,6 +21,12 @@ it was the corpus's largest open-defect metric: 11 of 45 comparable cells
 
 ## Corollaries
 
+**0 · Boolean operators are `short_circuit`'s (#8862).** `&&`/`||`, `and`/`or`,
+`-and`/`-or` skip their right operand but open no construct with arms; they moved
+to the `short_circuit` family (`docs/short_circuit_rule_contract.md`), and the
+cyclomatic-style total is the computed composite `decision_points = branch +
+short_circuit`. Negation (`not`, `-not`) is neither.
+
 **1 · A handler is not a decision.** `catch`/`rescue`/`except`/`finally`/
 `ensure`/`trap`, the guarded-region opener (`try`, `@try`, ABAP `TRY.`, ruby
 `begin`, swift's do-catch `do`) and the raiser (`throw`) mark where control
@@ -74,13 +80,26 @@ translation of GenApp's LGACDB01 (`Lgacdb01.insertCustomer`, one if/else)
 scored complexity 21, 19 of it the `?` placeholders in its two INSERT strings.
 The 18 brace-family languages (apex, c, cpp, csharp, dart, go, groovy, java,
 javascript, kotlin, objective-c, php, rust, scala, solidity, swift, typescript,
-zig) opt `branch` into the `outside_literals` scope filter, which for them
+zig) opted `branch` into the `outside_literals` scope filter first; since
+2026-11-29 that filter is the default for every code-stream family rule of those
+languages and python (`gitgalaxy/standards/string_evidence.py`). It drops a match
+whose first non-blank character is inside a literal, so a rule whose match only
+starts in code and runs on into a string argument (`open("f")`) still counts. For them it
 shields with the brace slicer's own literal syntax (char literals, raw and
 verbatim strings, text blocks, template literals; a rust lifetime is not a
 literal). The pins are `tests/extraction/languages/test_branch_literals.py`,
 through the real extractor, since a bare regex never sees the filter. A
-JS/TS template literal's `${a ? b : c}` is shielded with its literal: a known,
-accepted undercount.
+JS/TS template literal's `${a ? b : c}` (and a kotlin/scala/dart/groovy `${...}`, a
+python f-string `{...}`) is code: the filter keeps the hole's text, so its `?` counts.
+
+**Perl (#8908).** Perl is not one of the 18, but its `branch`, `decorators` and `bitwise_ops` opt into the
+`perl_literals` scope filter (`detector._build_perl_safe_stream`): a string, or a `m//`, `s///`, `qr//`, `tr`, `q`/`qq`
+or bare `/.../` regex literal, is not code, so `(?:a|b)` and `"dbi:mysql:host"` count nothing. A ternary counts once, at
+its `?`; a `:` is never a decision. Pins: `tests/extraction/languages/test_perl_branch_literals_8908.py`.
+
+**Python's ternary (#9624).** `a if c else b` is one decision, counted at its `if`; `else` counts only as an arm opener (`else` then `:`: if, for, while, try), never as the ternary's else. Pins: `tests/extraction/languages/test_python_strict.py` (`_BRANCH_COUNT_CASES`), python and embedded_python.
+
+**Rust's `?` (#8868).** The try operator is a conditional early return (Ok continues, Err leaves; it desugars to a `match`), so it is a decision and counts; corollary 3 excludes only unconditional transfers. A `?Sized` bound and a `?` in a literal do not count. The Rust oracle reads `try_expression` as a branch.
 
 **Java's `:` and `?`.** A ternary is one decision, counted at its `?` (the
 "value-selection" dual below; java also counted its `:`, so every ternary read
@@ -91,6 +110,21 @@ enhanced-for and `assert` separators. A generic wildcard (`<?>`,
 Likewise `??` is one value-selection decision: typescript, javascript, dart,
 swift and apex listed `\?` before `\?\?`, so the single `?` arm won and `a ?? b`
 read 2.
+Dart's bare `?` is anchored on a ternary position (whitespace before it, not `?.`, `?[`, `?..`): a nullable type `T?` and null-aware access are not decisions (#8906); an unspaced `a?b:c` is a known undercount.
+
+**Erlang's clause arrow (#8923).** A function's own head-to-body `->` is not a decision (`inc(X) -> X + 1.` is 0). A
+`case`/`if`/`receive`/`try` is one hit, each arm (an indented `->` line outside a `fun`) is one hit, and `of` is not
+counted. A clause head after a `;` line is an arm-opener by pattern, so the second and later clauses of a multi-clause
+function count (a three-clause function is 2). A `fun(X) -> ...` arrow is not an arm. Limit: a multi-line clause head
+whose guard `->` sits on an indented line counts once. A `-spec` / `-type` attribute directly above a function is that
+function's `decorators` hit.
+
+**Swift's `?`, `for`, `case` and `default` (#8895).** Swift counts the ternary `?`
+only where it has whitespace on both sides: an optional type (`Int?`), a chain
+(`x?.y`), `try?` and `as?` are not decisions. `for` is a loop, not an argument
+label (`func f(for item:)`, `f(for: x)`). `case` is a switch arm only when a
+depth-0 `:` ends its pattern (an enum `case a, b(x: Int)` is a declaration), and
+`default` only before a `:`.
 
 ## Deliberate duals and deferred residue
 
@@ -106,7 +140,8 @@ read 2.
   matching corollary 3. Python already carried `break`/`continue` in its
   boundaries, so it needed no move. **Still deferred:** the two-keyword loop
   headers (C-family `do…while` counts 2; ada `while … loop` counts 2), which the
-  regex slicer cannot collapse with the condition sitting between the keywords.
+  regex slicer cannot collapse with the condition sitting between the keywords. Java and JavaScript are the exceptions: by owner ruling a `do … while` counts ONCE, at its `do`,
+  because its closing `} while (…)` tail is recognisable by the `}` before it (#9795/#9796 planted run; JavaScript #9832). JavaScript also does not count a property named like a keyword (`config.default`, `obj.case`, `Symbol.for`, #9833) or a class method named like one (`if(cond) {` directly in a class body, #9834: the `outside_literals_js_class_member` scope filter).
 - **Two DOOM-study disagreements closed (#6097).** Scheme counts each `case` clause head (`[(1 2) ...]`, a bracketed
   datum list: a lone symbol, or literals first) as one arm, as C counts each `case X:` (a `cond` clause is still not
   counted, nor a paren-style `((1 2) ...)` clause: Scheme `cond`/`case` clause arms are an open sibling gap). Dart's
@@ -145,7 +180,7 @@ the four control files, target 3 + 0 + 0 + 0). "—" = no crucible presence.
 | groovy | 552 → 533 | 3 | try/catch/finally |
 | haskell | 252 → 174 | 3 | then/of; re-plant added a case |
 | html | 11 | 3 | clean |
-| java | 487 → 351 | 3 | try/catch/finally; break/continue → boundaries, `::` method-refs excluded (#2832/#2833) |
+| java | 487 → 351 | 3 | try/catch/finally; break/continue → boundaries, `::` method-refs excluded (#2832/#2833); #8867: `catch` stays out (corollary 1), `&&`/`||` now count |
 | javascript | 5235 → 4957 | 3 | try/catch/finally; break/continue → boundaries (#2832) |
 | jcl | 81 → 52 | 3 | ENDIF; re-plant added a second IF |
 | kotlin | 45 → 43 | 3 | try/catch/finally relocated; break/continue → boundaries (#2832) |
@@ -166,7 +201,7 @@ the four control files, target 3 + 0 + 0 + 0). "—" = no crucible presence.
 | shell | 9737 → 3411 | 5 → 3 | then/fi/esac/done/do, test brackets; re-plant added else + while; break/continue → boundaries (#2832) |
 | solidity | 69 | 3 | try/catch relocated; break/continue → boundaries, no corpus incidence (#2832) |
 | sqlite | 161 → 45 | 5 → 3 | THEN/END relocated; one CASE = CASE + its arms |
-| swift | 871 → 759 | 4 → 3 | catch/try/throws/defer/do; else anchored on `}`; C3 `.default` accessor dropped (#2859) |
+| swift | 871 → 759 | 4 → 3 | catch/try/throws/defer/do; else anchored on `}`; C3 `.default` accessor dropped (#2859); #8895: optional `?`, `for` labels, enum `case` out |
 | tcl | 2330 → 2124 | 4 → 3 | catch/try/trap/finally |
 | typescript | 14879 → 14137 | 3 | try/catch/finally (+ safety mirror); break/continue → boundaries (#2832) |
 | yacc | 93 | 3 | clean (`\|` is yacc's real alternation decision) |
@@ -179,3 +214,9 @@ manifest moves, the re-plants, the retirement of
 `branch-counts-non-decision-keywords`, `typescript-type-keywords-count-as-safety`,
 `ada-end-if-branch-inflation` and `shell-test-brackets-in-branch`, and the
 edits to `fortran-goto-dual-branch-highrisk` and `batch4-dual-keyword-overlaps`.
+
+## JavaScript: optional chaining is not a decision (holdout, 2026-12-02)
+
+`a?.b`, `a?.[i]` and `f?.()` choose no path and have no arms, so they are not a branch; `a ?? b` and the ternary are
+(value selection, above). ECMAScript's optional-chaining punctuator is `?.` NOT followed by a digit, so `x ?.5 : 1` is a
+ternary whose true arm is `.5` and counts once (#9931, #9932).

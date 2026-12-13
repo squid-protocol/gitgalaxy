@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes." They possess extreme cumulativ
 * `wp-includes/pluggable.php` (Functions intended to be overridden by plugins; highly fragile).
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (WITH CRITICAL INJECTION/EXPLOIT CAVEATS).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts. 
+**Status: SECURE PERIMETER (WITH CRITICAL INJECTION/EXPLOIT CAVEATS).** No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Exploit Generation & Weaponizable Injection:** Files managing database access, formatting, and extensibility (`wp-includes/wp-db.php`, `wp-includes/formatting.php`, `wp-includes/kses.php`, `wp-includes/functions.php`) possess 100% Exposure for Exploit Generation and Weaponizable Injection. Because WordPress serves untrusted HTTP inputs and executes dynamic queries, you MUST ensure strict data sanitization. Use `wpdb->prepare()` for all SQL queries. Use `esc_html()`, `esc_attr()`, `esc_url()`, and `wp_kses()` for all outputs. Failure to do so will introduce SQLi or XSS vulnerabilities.

@@ -14,6 +14,48 @@ from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: comp
 
 from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
 
+# MATLAB separator between `import` and/or space-separated import arguments, with optional `...` line continuations.
+# Disjoint leading characters (`[ \t]` vs `.`) keep scaling strictly linear on long whitespace/token runs.
+_ML_IMPORT_SEP = r"(?:[ \t]+(?:\.\.\.[^\n]*\r?\n[ \t]*){0,10}|(?:\.\.\.[^\n]*\r?\n[ \t]*){1,10})"
+_ML_IMPORT_ARG = r"[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*){0,20}(?:\.\*)?"
+
+
+def _separate_matlab_concat_elements(text: str) -> str:
+    """`_calls_out_rewrite`: inside `[...]` / `{...}` horizontal concatenation, whitespace between an
+    identifier and `(` (`[a (b+c)]`) separates two elements (`[a, (b+c)]`), never calls `a(...)`."""
+    if "[" not in text and "{" not in text:
+        return text
+    out = list(text)
+    delims: list[str] = []
+    n = len(out)
+    i = 0
+    while i < n:
+        ch = out[i]
+        if ch in "([{":
+            if ch == "(" and delims and delims[-1] in "[{" and i > 0 and out[i - 1] in " \t":
+                j = i - 1
+                while j > 0 and out[j - 1] in " \t":
+                    j -= 1
+                if j > 0 and (out[j - 1].isalnum() or out[j - 1] == "_"):
+                    out[i - 1] = ","
+            delims.append(ch)
+        elif ch == ")" and delims:
+            if delims[-1] == "(":
+                delims.pop()
+        elif ch == "]" and delims:
+            while delims and delims[-1] == "(":
+                delims.pop()
+            if delims and delims[-1] == "[":
+                delims.pop()
+        elif ch == "}" and delims:
+            while delims and delims[-1] == "(":
+                delims.pop()
+            if delims and delims[-1] == "{":
+                delims.pop()
+        i += 1
+    return "".join(out)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "MATLAB R2024b",
@@ -43,17 +85,29 @@ DEFINITION: dict[str, Any] = {
     # Rationale: (CORRECTION) Uses '%' for lines and '%{ %}' for blocks. Mapping this to
     # hybrid_dash would cause the engine to look for '--', missing the math entirely.
     "lexical_family": "line_exclusive",
+    # Prism's `line_exclusive` `%` stripper erases `%{` and `%}` lines individually, leaving block-comment bodies behind.
+    # Read raw source for import extraction and mask `%{ ... %}`, `%` comments, and string literals in `extract_raw_imports`.
+    "import_capture_raw": True,
+    "import_whitespace_separated": True,
+    "imports_follow_matlab_packages": True,
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
+        "_calls_out_rewrite": _separate_matlab_concat_elements,
         "_calls_out_ignore": frozenset(
             {
                 "error",
+                "elseif",
+                "parfor",
+                "case",
+                "spmd",
+                "arguments",
             }
         ),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
-        # branch: MATLAB control flow. EXCLUDES 'error' and 'rethrow' (bailout_hits).
-        "branch": re.compile(r"\b(?:if|elseif|else|switch|case|otherwise|for|while)\b|&&|\|\||~="),
+        # branch: MATLAB control flow. EXCLUDES 'error' and 'rethrow' (Error Exits).
+        "branch": re.compile(r"\b(?:if|elseif|else|switch|case|otherwise|for|while)\b|~="),
+        "short_circuit": re.compile(r"&&|\|\|"),
         # args: Captures standard function inputs and return signatures `function [out1, out2] = myFun(in1, in2)`.
         # CRITICAL GUARDRAIL: Safely bounds `\([^)]*\)` and `\[[^\]]*\]`.
         # #1209: the trailing input-parameter parens wrapped in its own
@@ -68,7 +122,7 @@ DEFINITION: dict[str, Any] = {
         "args": re.compile(
             r"\bfunction(?:[ \t\n]|\.\.\.[^\n]*\n)+(?:\[[^\]]*\](?:[ \t\n]|\.\.\.[^\n]*\n)*=(?:[ \t\n]|\.\.\.[^\n]*\n)*|[a-zA-Z_]\w*(?:[ \t\n]|\.\.\.[^\n]*\n)*=(?:[ \t\n]|\.\.\.[^\n]*\n)*)?([a-zA-Z_]\w*)(?:[ \t\n]|\.\.\.[^\n]*\n)*(\([^)]*\))|@(?:[ \t\n]|\.\.\.[^\n]*\n)*(\([^)]*\))"
         ),
-        # linear: Structural boundaries defining straight-line execution.
+        # structural_boundaries (Structural Keywords): classdef/properties/methods/return/end and the like.
         # CRITICAL GUARDRAIL: Access modifiers (private, protected) explicitly omitted.
         "structural_boundaries": re.compile(
             r"\b(?:classdef|properties|methods|events|enumeration|return|global|persistent|continue|break|end)\b"
@@ -95,11 +149,11 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # safety: Defensive programming, modern argument validation (`arguments` block), and type/shape checks.
+        # safety (Defensive Checks: assert/try/guards): modern argument validation (`arguments` block), and type/shape checks.
         "safety": re.compile(
             r"\b(?:try|catch|narginchk|nargoutchk|validateattributes|validatestring|mustBe[A-Za-z_]\w*|assert|isa|isempty|isnumeric|ischar|isstruct|isfield|iscell|islogical|arguments)\b"
         ),
-        # safety_neg: Actively bypasses safety via dynamic strings or manipulating the caller workspace.
+        # safety_bypasses (Unsafe Constructs: dynamic eval, caller-workspace writes, warnings off)
         "safety_bypasses": re.compile(r'\b(?:eval|evalin|assignin|evalc)\b|\bwarning[ \t]*\([ \t]*[\'"]off[\'"]'),
         # danger: Destructive workspace actions and OS bypasses.
         # CRITICAL GUARDRAIL: Raw terminal prints (`disp`) strictly routed to print_hits.
@@ -232,7 +286,17 @@ DEFINITION: dict[str, Any] = {
         ),
         # import: Namespace/Class loading.
         "import": re.compile(r"^[ \t]*import[ \t]+[a-zA-Z0-9_.*]+", re.M),
-        "_dependency_capture": re.compile(r"^[ \t]*import(?:[ \t]|\.\.\.[^\n]*\n)+([a-zA-Z0-9_.*]+)", re.M),
+        "_dependency_capture": re.compile(
+            r"^[ \t]*import"
+            + _ML_IMPORT_SEP
+            + r"("
+            + _ML_IMPORT_ARG
+            + r"(?:"
+            + _ML_IMPORT_SEP
+            + _ML_IMPORT_ARG
+            + r"){0,20})",
+            re.M,
+        ),
         # ownership: Standard MATLAB comment authorship signatures.
         # #2882 contract: C2 `Copyright` out; `Authors:` joins
         "ownership": re.compile(
@@ -250,7 +314,9 @@ DEFINITION: dict[str, Any] = {
         # independently in embedded_python, css, and tcl in this epic.
         # Confirmed via scaling sweep (~4x per doubling before the fix).
         # Bounded both quantifiers, consistent with the established fix.
-        "spec_exposure": re.compile(r"\[(?:[ \t]*SPEC[ \t]*-[ \t]*\d{1,10}|spec|audit)[^\]]{0,300}\]", re.I),
+        "spec_exposure": re.compile(
+            r"\[(?:[ \t]*SPEC[ \t]*-[ \t]*\d{1,10}|(?:spec|audit)(?!\w)(?![ \t]*[,=]))[^\]]{0,300}\]", re.I
+        ),
         # ssr_boundaries: Web App compiler hooks.
         "ssr_boundaries": re.compile(r"\b(?:webwindow|htmlTree)\b"),
         # events: MATLAB Object-Oriented Event triggering.
@@ -286,20 +352,20 @@ DEFINITION: dict[str, Any] = {
         # "error" is always a method-call chain, never the standalone
         # builtin, so excluded via a negative lookbehind.
         "panics_and_aborts": re.compile(r"\b(?:throw|rethrow|MException|throwAsCaller)\b|(?<!\.)\berror\b"),
-        # 42. thread_sleeps (Thread Blocking / Synchronous Pauses)
+        # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\bpause[ \t]*\("),
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(r"\b(?:bitand|bitor|bitxor|bitcmp|bitshift|bitset|bitget)\b"),
         # sync_locks: Managing parallel data queues and thread pooling barriers.
         "sync_locks": re.compile(r"\b(?:labBarrier|labSend|labReceive|labBroadcast)\b"),
-        # 45. immutability_locks (Immutability Constraints)
+        # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\bConstant\b"),
         # cleanup: Garbage collection and explicit file/handle destruction.
         "cleanup": re.compile(
             r"(?:^|[,;])[ \t]*(?:clear|clearvars|close|fclose|delete)\b(?![ \t]*=(?!=))|\b(?:delete|close|fclose|onCleanup)[ \t]*\(",
             re.M,
         ),  # #2888 C3: command form at statement position or call form; a bare token mid-expression is a name
-        # 47. encapsulation (Encapsulation / Access Modifiers)
+        # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"Access[ \t]*=[ \t]*(?:private|protected)"),
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(r"\b(?:addlistener|event\.listener|event\.proplistener)\b"),

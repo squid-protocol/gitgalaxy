@@ -5,7 +5,7 @@ updates:
     schedule:
       interval: "weekly"
     cooldown:
-      default-days: 7
+      default-days: 7  # do not adopt a release in its first week
     labels:
       - "github-actions"
     groups:
@@ -22,9 +22,20 @@ updates:
     schedule:
       interval: "weekly"
     cooldown:
-      default-days: 7
+      default-days: 7  # do not adopt a release in its first week
     labels:
       - "python"
+
+  # #10127: the pinned static ReDoS analyser (tests/tools/redos_recheck.py). A bump PR runs the Small Audits step,
+  # whose canary fails if the new release answers wrongly.
+  - package-ecosystem: "npm"
+    directory: "/ci/recheck"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7  # do not adopt a release in its first week
+    labels:
+      - "dependencies"
 
   # #4918: the hash-pinned install sets our own workflows use (ci/requirements/*.in -> *.txt, regenerated
   # with tests/tools/pin_ci_requirements.sh). One grouped PR so a bump of a shared dependency lands in
@@ -34,7 +45,7 @@ updates:
     schedule:
       interval: "weekly"
     cooldown:
-      default-days: 7
+      default-days: 7  # do not adopt a release in its first week
     labels:
       - "python"
     groups:
@@ -46,7 +57,7 @@ updates:
       # which collapses multi-version matrix splits across Python >= 3.11.
       # These packages are managed via tests/tools/pin_requirements.py instead.
       - dependency-name: "numpy"
-      - dependency-name: "xgboost"
-      # #8481: 1.24.0 moves the php / powershell accuracy baselines and the srb2 call-graph golden, and a
-      # lockfile-only PR runs neither check. Held at 1.22.1 until that issue takes the bump with its goldens.
-      - dependency-name: "tree-sitter-language-pack"
+      # pymdown-extensions 13.x needs Python >= 3.11.5, and the project floor is 3.11 (pyproject requires-python), so
+      # the docs lock cannot resolve it (relock failed on #8761). Held at 12.x until the floor moves to 3.11.5.
+      - dependency-name: "pymdown-extensions"
+        versions: [">=13"]

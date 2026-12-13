@@ -13,7 +13,7 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
-from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
+from .._shared_patterns import CALLS_OUT_FSHARP, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
 
 _NAME = r"([" + ID_START + r"][" + ID_CONTINUE + r"']*)"
 _MODS = (
@@ -21,14 +21,16 @@ _MODS = (
 )
 _GENERIC = r"(?:<[^>\n]{0,200}>)?"
 # What opens a named, parameterised unit: `let` / `and` (module functions and local helpers; a capitalised
-# name there is a type's `and Foo(x) =`, never a function) or a `member` / `override` / `default`
+# `and` name is a type's `and Foo(x) =`, never a function, but `let ACCEPTED x =` is one, #9200) or a `member` / `override` / `default`
 # (an optional self identifier, `this.`, steps over; `member val` is a field, not a method).
 _UNIT_PREFIX = (
-    r"(?:(?:let|and)[ \t]+"
+    r"(?:(?:let[ \t]+"
+    + _MODS
+    + r"|and[ \t]+"
     + _MODS
     + r"(?!["
     + CAPITAL
-    + r"])"
+    + r"]))"
     + r"|(?:static[ \t]+)?(?:member|override|default)[ \t]+(?!val\b)"
     + _MODS
     + r"(?:["
@@ -72,12 +74,13 @@ DEFINITION: dict[str, Any] = {
         re.M,
     ),
     "shebangs": [],
-    # F# uses `//` line comments and nested `(* *)` blocks. No family has the `(*` `*)` pair yet, so `//` is
-    # stripped and a `(* *)` block stays in the code stream (docs/language_status/fsharp.md, limitations).
-    "lexical_family": "recursive_block",
+    # F# uses `//` line comments and nested `(* *)` blocks: the `recursive_block_fsharp` family (#9558).
+    "lexical_family": "recursive_block_fsharp",
+    # #10126: `open` names a declared module, never a file (core/fsharp_modules.py).
+    "imports_follow_fsharp_declarations": True,
     "rules": {
-        "calls_out": CALLS_OUT_C_STYLE,
-        # Keywords that take a parenthesised operand: never calls.
+        "calls_out": CALLS_OUT_FSHARP,
+        # Keywords that a `(` or an argument can follow: never calls.
         "_calls_out_ignore": frozenset(
             {
                 "if",
@@ -125,6 +128,21 @@ DEFINITION: dict[str, Any] = {
                 "open",
                 "val",
                 "mutable",
+                "interface",
+                "rec",
+                "extern",
+                "delegate",
+                "struct",
+                "class",
+                "base",
+                "global",
+                "inline",
+                "private",
+                "internal",
+                "public",
+                "null",
+                "true",
+                "false",
             }
         ),
         # A keyword, `->` or `|` inside a string literal is not a decision.
@@ -156,10 +174,15 @@ DEFINITION: dict[str, Any] = {
         ),
         # func_start: a `let` / `let rec` / `let inline` / `and` binding, or a `member` / `override` / `default`,
         # that takes at least one parameter (a bare `let x = 1` and `member val` are values; a `let x : int = 3`
-        # annotation and a property's `with get` are not parameter lists). Capitalised `let` / `and` names are a
-        # type's primary constructor. Multi-line parameter lists and operator names (`let (+) a b`) are not seen.
+        # annotation and a property's `with get` are not parameter lists). A capitalised `and` name is a
+        # type's primary constructor (a capitalised `let` is a function). A parameter list that starts on the next, indented line (`let f\n    (x: int) =`, Fantomas style, #9200) is seen; operator names (`let (+) a b`) are not.
         "func_start": re.compile(
-            r"^[ \t]*" + _UNIT_PREFIX + _NAME + r"(?=" + _GENERIC + r"(?![ \t]+with\b)(?:\(|[ \t]+[^\s=:|]))",
+            r"^[ \t]*"
+            + _UNIT_PREFIX
+            + _NAME
+            + r"(?="
+            + _GENERIC
+            + r"(?![ \t]+with\b)(?:\(|[ \t]+[^\s=:|]|[ \t]*\r?\n[ \t]+\())",
             re.M,
         ),
         # class_start: `type` (record, union, class, interface, abbreviation), `module`, `namespace`,
@@ -170,13 +193,13 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # safety: try, the handled-absence arm (`None ->`) and the Option / Result / TryX combinators.
+        # safety (Defensive Checks: assert/try/guards): try, the handled-absence arm (`None ->`) and the Option / Result / TryX combinators.
         "safety": re.compile(
             r"\b(?:try|TryParse|TryGetValue|tryParse|tryFind|tryHead|tryItem|tryPick|"
             r"Option\.(?:defaultValue|defaultWith|bind|map|orElse|ofObj)|Result\.(?:bind|map|mapError))\b"
             r"|\bNone[ \t]*->"
         ),
-        # safety_bypasses: partial accessors, a defaulted null and warning suppression.
+        # safety_bypasses (Unsafe Constructs: partial accessors, warning suppression): partial accessors, a defaulted null and warning suppression.
         "safety_bypasses": re.compile(
             r"\b(?:Option\.get|List\.(?:head|tail|last|item|exactlyOne)|Seq\.(?:head|last|item|exactlyOne)"
             r"|Array\.(?:head|last|exactlyOne)|Unchecked\.defaultof)\b|^[ \t]*#nowarn\b",

@@ -29,10 +29,10 @@ DOCKERFILE_RULES = LANGUAGE_DEFINITIONS["dockerfile"]["rules"]
 
 _DOCKERFILE_DEEP_CASES = [
     # --- branch ---
-    ("branch", "RUN command1 \\\n && command2", "ENV MY_VAR=iffy"),
+    ("short_circuit", "RUN command1 \\\n && command2", "ENV MY_VAR=iffy"),
     ("branch", 'RUN if [ -z "$foo" ]; then \\', "RUN echo diff"),
     ("branch", "RUN while true; do sleep 1; done", 'LABEL specific="value"'),
-    ("branch", "RUN command || exit 1", "RUN echo '|'"),
+    ("short_circuit", "RUN command || exit 1", "RUN echo '|'"),
     ("branch", 'RUN case "$1" in start) ;; esac', "ENV casey=1"),
     # --- args ---
     ("args", "ARG VERSION=latest", "ENV ARG=1"),
@@ -87,8 +87,8 @@ _DOCKERFILE_SIMPLE_CASES = [
     ("scientific", "FROM nvidia/cuda:12.0-base", "FROM python:3.12"),
     (
         "reflection_metaprogramming",
+        "ONBUILD RUN pip install -r requirements.txt",
         "RUN --mount=type=cache,target=/root/.cache pip install -r requirements.txt",
-        "RUN pip install -r requirements.txt",
     ),
     ("import", "FROM golang:1.22 AS builder", "RUN go build ."),
     ("ownership", "MAINTAINER Jane Doe <jane@example.com>", "LABEL version=1.0"),
@@ -141,7 +141,7 @@ def test_dockerfile_signature_positive_and_negative(signature, positive, negativ
 def test_dockerfile_dependency_capture_extracts_base_image_and_build_stage():
     """
     `_dependency_capture` is the capture-group sibling of `import`, used by
-    the Network Graph / Supply Chain Firewall to extract the exact base
+    the Network Graph / Import Policy Gate to extract the exact base
     image (group 1, from `FROM`) or build-stage name (group 2, from
     `COPY --from=`) rather than just detecting presence. Covers plain
     `FROM`, `FROM` with a BuildKit flag (`--platform=`) before the image,
@@ -180,8 +180,7 @@ def test_dockerfile_lexical_family_no_block_terminator_state_to_confuse():
     comment delimiters at all), none of its structural regexes track
     open/close block-comment state -- every keyword-presence rule matches
     via flat line-anchored scanning, not depth-tracking. Docker's one real
-    multi-line construct is BuildKit's `<<EOF ... EOF` heredoc (mapped to
-    `reflection_metaprogramming`); since the engine performs no
+    multi-line construct is BuildKit's `<<EOF ... EOF` heredoc; since the engine performs no
     special-casing of heredoc bodies either, a stray instruction-shaped
     line or a bare `EOF` closing token inside one is scanned exactly the
     same as anywhere else in the file -- there is no block-state tracker

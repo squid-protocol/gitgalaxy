@@ -180,6 +180,7 @@ def build_example(slug: str, corpus_name: str, what: str, out: Path, work: Path,
     langs = tuple(lang for lang in CODE_LANGUAGES if lang in entry.get("languages", []))
     src_m, java_m = scan_metrics(src_db, langs), scan_metrics(java_db, ("java",))
     (dest / "scan_comparison.md").write_text(comparison_markdown(slug, src_m, java_m, langs), encoding="utf-8")
+    reports_meta = build_reports_package(slug, corpus, dest, langs)
     (dest / "PROVENANCE.md").write_text(f"""# {slug}: provenance
 
 - **Source:** [{entry['url']}]({entry['url']}) at commit `{entry['ref']}` ({what}).
@@ -205,10 +206,59 @@ def build_example(slug: str, corpus_name: str, what: str, out: Path, work: Path,
   `java-compile` CI builds this corpus in 17 target configurations.
 """, encoding="utf-8")  # fmt: skip
     return {"slug": slug, "corpus": entry, "what": what, "metrics": {"source": src_m, "java": java_m},
-            "legal": [f.name for f in legal], **example_summary(dest / "java")}  # fmt: skip
+            "legal": [f.name for f in legal], "reports": reports_meta, **example_summary(dest / "java")}  # fmt: skip
+
+
+def build_reports_package(slug: str, corpus: Path, dest: Path, langs: tuple[str, ...]) -> dict[str, Any]:
+    """Emit the full reports/ package for an example: readiness (+ redacted) and translation_fidelity."""
+    rdir = dest / "reports"
+    rdir.mkdir(parents=True, exist_ok=True)
+    meta: dict[str, Any] = {}
+    try:
+        from gitgalaxy.tools.readiness import assess
+
+        for fname, extra in (("readiness.json", []), ("readiness_redacted.json", ["--redact"])):
+            out_p = rdir / fname
+            rc = assess.main([str(corpus), *extra, "--out", str(out_p)])
+            if rc == 0 and out_p.is_file():
+                meta[fname] = True
+    except Exception:
+        pass
+    if "cobol" in langs:
+        try:
+            import translation_fidelity as tf
+
+            fid = tf.evaluate_fidelity(corpus, dest / "java", trace_path=dest / "java" / "traceability.json", draws=50)
+            (rdir / "translation_fidelity.json").write_text(json.dumps(fid, indent=2) + "\n", encoding="utf-8")
+            if "error" not in fid:
+                lines = [
+                    f"# {slug}: structural translation fidelity",
+                    "",
+                    f"- **Paired paragraphs:** `{fid['total_paired']}` across `{fid['evaluated_programs']}` programs",
+                    f"- **Observed fidelity:** `{fid['observed_fidelity']:.3f}` (`within_tolerance = {fid['within_tolerance_share'] * 100:.1f}%`)",
+                    f"- **Shuffled null:** `{fid['shuffled_null']:.3f}` (`gap = {fid['gap_vs_shuffled']:+.3f}`)",
+                    f"- **Unrelated null:** `{fid['unrelated_null']:.3f}` (`gap = {fid['gap_vs_unrelated']:+.3f}`)",
+                    "",
+                ]
+                (rdir / "translation_fidelity.md").write_text("\n".join(lines), encoding="utf-8")
+                meta["fidelity"] = fid["observed_fidelity"]
+        except Exception:
+            pass
+    return meta
 
 
 # ---- equivalence ---------------------------------------------------------------------
+def sysout_cell(report: dict[str, Any]) -> str:
+    """The SYSOUT column of an equivalence README: a batch program with no output files is proven on its SYSOUT
+    alone, and "0 / 0 records" would hide that."""
+    if report.get("java_failed"):
+        return "the Java side did not build or run"
+    so = report.get("sysout") or {}
+    if not so.get("compared"):
+        return "-"
+    return f"{so.get('equal', 0)} / {so.get('lines', 0)}"
+
+
 def build_equivalence(out: Path, work: Path, finished: Path | None) -> list[dict[str, Any]]:
     import equivalence as eq
 
@@ -228,8 +278,16 @@ def build_equivalence(out: Path, work: Path, finished: Path | None) -> list[dict
             if not finished:
                 cmd = [sys.executable, str(Path(eq.__file__)), "run", name, "--keep", str(run_dir)]
                 subprocess.run(cmd + (["--generated-only"] if mode == "generated" else []), check=False)  # noqa: S603
-            shutil.copy(run_dir / "report.md", dest / f"report_{mode}.md")
             runs[mode] = json.loads((run_dir / "report.json").read_text())
+            if (run_dir / "report.md").is_file():
+                shutil.copy(run_dir / "report.md", dest / f"report_{mode}.md")
+            else:  # the Java side did not build or run (e.g. a stub with no MQ runtime): say so, records 0 equal
+                (dest / f"report_{mode}.md").write_text(
+                    f"# {case['program']} ({mode}): the Java side did not build or run\n\n"
+                    + str(runs[mode].get("feedback", ""))[-3000:]
+                    + "\n",
+                    encoding="utf-8",
+                )
         shutil.copytree(case_file.parent / "port", dest / "port")
         shutil.copy(case_file, dest / "case.json")
         for extra in case_file.parent.iterdir():  # the case data and the source's LICENSE / NOTICE files
@@ -237,16 +295,17 @@ def build_equivalence(out: Path, work: Path, finished: Path | None) -> list[dict
                 shutil.copy(extra, dest / extra.name)
         tally = {m: (sum(o["equal"] for o in r["outputs"].values()), sum(o["records"] for o in r["outputs"].values()))
                  for m, r in runs.items()}  # fmt: skip
+        sysout = {m: sysout_cell(r) for m, r in runs.items()}
         (dest / "README.md").write_text(f"""# {case['program']}: COBOL vs Java, record by record
 
 `{case['program_source']}` from [{case['corpus']}]({mc.select([case['corpus']])[0]['url']}), run as
 job {case.get('job')} step {case.get('step')} (`PARM='{case.get('parm')}'`), on the same inputs as COBOL under
 GnuCOBOL and as the generated Java, every output record diffed field by field, decimals exact.
 
-| Java side | records equal |
-|---|---|
-| as generated (the stub) | {tally['generated'][0]} / {tally['generated'][1]} |
-| generated + the hand port in `port/` | **{tally['ported'][0]} / {tally['ported'][1]}** |
+| Java side | records equal | SYSOUT lines equal |
+|---|---|---|
+| as generated (the stub) | {tally['generated'][0]} / {tally['generated'][1]} | {sysout['generated']} |
+| generated + the hand port in `port/` | **{tally['ported'][0]} / {tally['ported'][1]}** | {sysout['ported']} |
 
 - `report_ported.md`, `report_generated.md`: the two runs, every differing field.
 - `port/`: the ported service (it replaces the generated one); each block names the COBOL paragraph it ports.
@@ -315,8 +374,11 @@ per-program work, and the equivalence harness below is how it is proven.
 
 Each `examples/<name>/` has:
 - `java/`: the Spring project, as generated;
+- `reports/`: offline readiness & redacted blocker reports (`readiness.json`, `readiness_redacted.json`), plus `translation_fidelity.{{json, md}}` structural checks;
 - `PROVENANCE.md`: source commit, licence, generator commit, commands;
 - `scan_comparison.md`: the source estate and the Java, scanned by the same engine.
+
+For an offline readiness & blocker-report walkthrough on your own estate (zero source leakage via `gitgalaxy assess --redact`), reach out to `joe@gitgalaxy.io`. First blind estate validation (`example-health-apis`, 28 programs, deterministic `det` only): **23/28 (82%)** proven first try (`28/28` post-fix).
 
 ## Behavioural equivalence
 

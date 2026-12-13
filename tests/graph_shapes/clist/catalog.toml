@@ -1,0 +1,416 @@
+# CLIST graph shapes (#10127). Every source here is ours. `status` is what the engine draws today.
+# CLIST has no `_dependency_capture`: `%name` and `EXEC` run another member, and no import edge is drawn for them.
+
+[[case]]
+id = "IMP-CLST-001"
+kind = "import"
+title = "%name runs another member"
+shape = "import:run-member"
+status = "out-of-contract"
+why = "CLIST states no import rule (`_dependency_capture`: None; docs/language_status/clist.md, 'No import graph')"
+expect = ["main.clist -> OTHER.clist"]
+observed = []
+[case.files]
+"main.clist" = '''
+PROC 0
+%OTHER
+'''
+"OTHER.clist" = '''
+PROC 0
+  WRITE other
+'''
+
+[[case]]
+id = "IMP-CLST-002"
+kind = "import"
+title = "%name with arguments"
+shape = "import:run-member+with-args"
+status = "out-of-contract"
+why = "CLIST states no import rule (`_dependency_capture`: None; docs/language_status/clist.md, 'No import graph')"
+expect = ["main.clist -> OTHER.clist"]
+observed = []
+[case.files]
+"main.clist" = '''
+PROC 0
+%OTHER DSN(A) LIST
+'''
+"OTHER.clist" = '''
+PROC 0
+  WRITE other
+'''
+
+[[case]]
+id = "IMP-CLST-003"
+kind = "import"
+title = "%name in lower case"
+shape = "import:run-member+lower-case"
+status = "out-of-contract"
+why = "CLIST states no import rule (`_dependency_capture`: None; docs/language_status/clist.md, 'No import graph')"
+expect = ["main.clist -> OTHER.clist"]
+observed = []
+[case.files]
+"main.clist" = '''
+PROC 0
+%other
+'''
+"OTHER.clist" = '''
+PROC 0
+  WRITE other
+'''
+
+[[case]]
+id = "IMP-CLST-004"
+kind = "import"
+title = "%name after THEN"
+shape = "import:run-member+in-if"
+status = "out-of-contract"
+why = "CLIST states no import rule (`_dependency_capture`: None; docs/language_status/clist.md, 'No import graph')"
+expect = ["main.clist -> OTHER.clist"]
+observed = []
+[case.files]
+"main.clist" = '''
+PROC 0
+IF &A = 1 THEN %OTHER
+'''
+"OTHER.clist" = '''
+PROC 0
+  WRITE other
+'''
+
+[[case]]
+id = "IMP-CLST-005"
+kind = "import"
+title = "%name as a command operand"
+shape = "import:run-member+operand"
+status = "out-of-contract"
+why = "CLIST states no import rule (`_dependency_capture`: None; docs/language_status/clist.md, 'No import graph')"
+expect = ["main.clist -> OTHER.clist"]
+observed = []
+[case.files]
+"main.clist" = '''
+PROC 0
+ISPEXEC SELECT CMD(%OTHER)
+'''
+"OTHER.clist" = '''
+PROC 0
+  WRITE other
+'''
+
+[[case]]
+id = "IMP-CLST-006"
+kind = "import"
+title = "EXEC of a quoted data set member"
+shape = "import:exec+member+quoted"
+status = "out-of-contract"
+why = "CLIST states no import rule (`_dependency_capture`: None; docs/language_status/clist.md, 'No import graph')"
+expect = ["main.clist -> OTHER.clist"]
+observed = []
+[case.files]
+"main.clist" = '''
+PROC 0
+EXEC 'USER.CLIST(OTHER)'
+'''
+"OTHER.clist" = '''
+PROC 0
+  WRITE other
+'''
+
+[[case]]
+id = "IMP-CLST-007"
+kind = "import"
+title = "EXEC of a member of a data set"
+shape = "import:exec+member"
+status = "out-of-contract"
+why = "CLIST states no import rule (`_dependency_capture`: None; docs/language_status/clist.md, 'No import graph')"
+expect = ["main.clist -> OTHER.clist"]
+observed = []
+[case.files]
+"main.clist" = '''
+PROC 0
+EXEC CLIST(OTHER)
+'''
+"OTHER.clist" = '''
+PROC 0
+  WRITE other
+'''
+
+[[case]]
+id = "IMP-CLST-008"
+kind = "import"
+title = "EX, the abbreviation"
+shape = "import:exec+abbreviated+member"
+status = "out-of-contract"
+why = "CLIST states no import rule (`_dependency_capture`: None; docs/language_status/clist.md, 'No import graph')"
+expect = ["main.clist -> OTHER.clist"]
+observed = []
+[case.files]
+"main.clist" = '''
+PROC 0
+EX (OTHER)
+'''
+"OTHER.clist" = '''
+PROC 0
+  WRITE other
+'''
+
+[[case]]
+id = "IMP-CLST-009"
+kind = "import"
+title = "EXEC of a member named by a variable"
+shape = "import:exec+member+variable"
+status = "supported"
+expect = []
+[case.files]
+"main.clist" = '''
+PROC 0
+EXEC CLIST(&MEM)
+'''
+"OTHER.clist" = '''
+PROC 0
+  WRITE other
+'''
+
+[[case]]
+id = "IMP-CLST-010"
+kind = "import"
+title = "a variable that spells a member"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.clist" = '''
+PROC 0
+SET OTHER = &OTHER
+'''
+"OTHER.clist" = '''
+PROC 0
+  WRITE other
+'''
+
+[[case]]
+id = "IMP-CLST-011"
+kind = "import"
+title = "%name in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.clist" = '''
+PROC 0
+/* %OTHER */
+'''
+"OTHER.clist" = '''
+PROC 0
+  WRITE other
+'''
+
+[[case]]
+id = "IMP-CLST-012"
+kind = "import"
+title = "%name in a quoted operand"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.clist" = '''
+PROC 0
+ISPEXEC SETMSG MSG('%OTHER')
+'''
+"OTHER.clist" = '''
+PROC 0
+  WRITE other
+'''
+
+[[case]]
+id = "CALL-CLST-001"
+kind = "call"
+title = "SYSCALL of a sub-procedure"
+shape = "call:syscall"
+status = "supported"
+expect = ["main.clist:ping -> main.clist:pong", "main.clist:pong -> main.clist:ping"]
+[case.files]
+"main.clist" = '''
+PROC 0
+ping: PROC 0
+  SYSCALL pong
+END
+pong: PROC 0
+  SYSCALL ping
+END
+'''
+
+[[case]]
+id = "CALL-CLST-002"
+kind = "call"
+title = "SYSCALL with arguments"
+shape = "call:syscall+with-args"
+status = "supported"
+expect = ["main.clist:ping -> main.clist:pong", "main.clist:pong -> main.clist:ping"]
+[case.files]
+"main.clist" = '''
+PROC 0
+ping: PROC 0
+  SYSCALL pong A B
+END
+pong: PROC 0
+  SYSCALL ping
+END
+'''
+
+[[case]]
+id = "CALL-CLST-003"
+kind = "call"
+title = "SYSCALL after THEN"
+shape = "call:syscall+in-if"
+status = "supported"
+expect = ["main.clist:ping -> main.clist:pong", "main.clist:pong -> main.clist:ping"]
+[case.files]
+"main.clist" = '''
+PROC 0
+ping: PROC 0
+  IF &A = 1 THEN SYSCALL pong
+END
+pong: PROC 0
+  SYSCALL ping
+END
+'''
+
+[[case]]
+id = "CALL-CLST-004"
+kind = "call"
+title = "SYSCALL in a WHEN arm"
+shape = "call:syscall+in-select"
+status = "supported"
+expect = ["main.clist:ping -> main.clist:pong", "main.clist:pong -> main.clist:ping"]
+[case.files]
+"main.clist" = '''
+PROC 0
+ping: PROC 0
+  SELECT
+    WHEN (&A = 1) SYSCALL pong
+  END
+END
+pong: PROC 0
+  SYSCALL ping
+END
+'''
+
+[[case]]
+id = "CALL-CLST-005"
+kind = "call"
+title = "SYSCALL in another case than the label"
+shape = "call:syscall+lower-case"
+status = "gap"
+issue = 10127
+expect = ["main.clist:PING -> main.clist:PONG", "main.clist:PONG -> main.clist:PING"]
+observed = ["main.clist:PONG -> main.clist:PING"]
+[case.files]
+"main.clist" = '''
+PROC 0
+PING: PROC 0
+  syscall pong
+END
+PONG: PROC 0
+  SYSCALL PING
+END
+'''
+
+[[case]]
+id = "CALL-CLST-006"
+kind = "call"
+title = "SYSCALL continued over two lines"
+shape = "call:syscall+continuation"
+status = "gap"
+issue = 10127
+expect = ["main.clist:ping -> main.clist:pong", "main.clist:pong -> main.clist:ping"]
+observed = ["main.clist:pong -> main.clist:ping"]
+[case.files]
+"main.clist" = '''
+PROC 0
+ping: PROC 0
+  SYSCALL +
+    pong
+END
+pong: PROC 0
+  SYSCALL ping
+END
+'''
+
+[[case]]
+id = "CALL-CLST-007"
+kind = "call"
+title = "text in a comment"
+decoy = "comment"
+status = "supported"
+expect = ["main.clist:pong -> main.clist:ping"]
+[case.files]
+"main.clist" = '''
+PROC 0
+ping: PROC 0
+  /* SYSCALL pong */ SET &A = 1
+END
+pong: PROC 0
+  SYSCALL ping
+END
+'''
+
+[[case]]
+id = "CALL-CLST-008"
+kind = "call"
+title = "SYSCALL in WRITE text"
+decoy = "string"
+status = "gap"
+issue = 10127
+expect = ["main.clist:pong -> main.clist:ping"]
+observed = ["main.clist:ping -> main.clist:pong", "main.clist:pong -> main.clist:ping"]
+[case.files]
+"main.clist" = '''
+PROC 0
+ping: PROC 0
+  WRITE SYSCALL pong
+END
+pong: PROC 0
+  SYSCALL ping
+END
+'''
+
+[[case]]
+id = "CALL-CLST-009"
+kind = "call"
+title = "GOTO is no call"
+decoy = "name"
+status = "supported"
+expect = ["main.clist:pong -> main.clist:ping"]
+[case.files]
+"main.clist" = '''
+PROC 0
+ping: PROC 0
+  GOTO pong
+END
+pong: PROC 0
+  SYSCALL ping
+END
+'''
+
+[[case]]
+id = "CALL-CLST-010"
+kind = "call"
+title = "%name that a local label also spells"
+decoy = "name"
+status = "gap"
+issue = 10127
+expect = ["main.clist:pong -> main.clist:ping"]
+observed = ["main.clist:ping -> main.clist:pong", "main.clist:pong -> main.clist:ping"]
+[case.files]
+"main.clist" = '''
+PROC 0
+ping: PROC 0
+  %pong
+END
+pong: PROC 0
+  SYSCALL ping
+END
+'''
+"pong.clist" = '''
+PROC 0
+'''

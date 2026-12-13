@@ -112,16 +112,16 @@ jobs:
           args=(--event "$EVENT" --github-output "$GITHUB_OUTPUT")
           if [ "$EVENT" = "pull_request" ]; then
             # the PR's files from the API, whole or not at all (as suite-plan in smoke-test.yml): a short list is `run`
-            labels=$(gh api "repos/$REPO/issues/$PR/labels" --jq '[.[].name] | join(",")' || echo "shepherd:full")
-            mapfile -t files < <(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' || true)
-            count=$(gh api "repos/$REPO/pulls/$PR" --jq .changed_files || echo 0)
+            labels=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api "repos/$REPO/issues/$PR/labels" --jq '[.[].name] | join(",")' || echo "shepherd:full")
+            mapfile -t files < <(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' || true)
+            count=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api "repos/$REPO/pulls/$PR" --jq .changed_files || echo 0)
             args+=(--labels "$labels" --files)
             if [ "${#files[@]}" -ge "$count" ]; then args+=("${files[@]}"); fi
           fi
           if [ "$EVENT" = "push" ]; then
             # the files this push brought in, whole or not at all (the compare API lists at most 300): a short list is `run`
             # an empty list (API failure, too many files) is `run`: the planner fails open
-            mapfile -t files < <(gh api "repos/$REPO/compare/$BEFORE...$AFTER" --jq 'if (.files | length) < 300 then .files[] | .filename, (.previous_filename // empty) else empty end' || true)
+            mapfile -t files < <(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api "repos/$REPO/compare/$BEFORE...$AFTER" --jq 'if (.files | length) < 300 then .files[] | .filename, (.previous_filename // empty) else empty end' || true)
             args+=(--files "${files[@]}")
           fi
           python3 tests/tools/equivalence_e2e_plan.py "${args[@]}" > e2e-plan.json || { printf 'mode=run\ndb2=run\n' >> "$GITHUB_OUTPUT"; echo '{"mode": "run", "db2": "run", "reason": "the planner failed"}' > e2e-plan.json; }
@@ -143,7 +143,7 @@ jobs:
         run: |
           waiting=""
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then waiting=$(python3 tests/tools/ci_layout.py --print-waiting || true); fi
-          if ! out=$(python3 tests/tools/suite_shard_plan.py --e2e ${waiting:+--waiting "$waiting"}); then
+          if ! out=$(python3 tests/tools/suite_shard_plan.py --e2e --history-runs 10 ${waiting:+--waiting "$waiting"}); then
             echo "::warning::the shard plan failed: the three shards and 45 min"
             out=$(printf 'matrix={"group":[1,2,3]}\nsplits=3\ntimeout=45')
           fi
@@ -205,7 +205,7 @@ jobs:
           tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/test.txt
           # the det translator's parser: without it every det test importorskips and "passes"
           tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/treesitter.txt
-          pip install --no-build-isolation -e .
+          tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e .
 
       - name: Cache tree-sitter language pack
         id: tree_sitter_language_pack
@@ -236,7 +236,7 @@ jobs:
           key: mainframe-corpora-${{ hashFiles('tests/cobol_mainframe/corpora.json') }}
 
       - name: Setup JDK 17
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
@@ -254,14 +254,34 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
-          key: cics-crucible-m2-${{ hashFiles('gitgalaxy/tools/cobol_to_java/cobol_to_java_build_forge.py') }}
+          key: equivalence-shard-m2-${{ hashFiles('gitgalaxy/tools/cobol_to_java/cobol_to_java_build_forge.py', 'tests/tools/equivalence_db2.py') }}
           restore-keys: |
+            equivalence-shard-m2-
+            equivalence-db2-m2-
             cics-crucible-m2-
             java-compile-m2-
 
-      # #7561: a restored cache can carry Maven's cached "not found" markers; one would fail a resolvable dependency
-      - name: Drop cached Maven resolution misses
-        run: find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
+      # #8723: Central throttled the runner past the in-test -U retry (#8375) and a shard failed on the Spring Boot parent POM.
+      # #10034: also IBM's jcc driver, which a shard's Db2-backed proofs (cbsa-updacc) add; a 429 on it turned main red.
+      # Each artifact already in the local repository costs nothing; a missing one is fetched once, retried with backoff.
+      # A cached "not found" marker (#7561) or a `_remote.repositories` naming another job's repository (#8215) would send
+      # Maven back to Central, so both go first.
+      - name: Fetch the Spring Boot parent POM and the Db2 JDBC driver, retried (#8723, #10034)
+        run: |
+          find ~/.m2/repository \( -name '*.lastUpdated' -o -name '_remote.repositories' \) -delete 2>/dev/null || true
+          version=$(PYTHONPATH=. python3 -c "from gitgalaxy.tools.cobol_to_java.java_target import SpringBoot; print(SpringBoot().version)")
+          jcc=$(sed -n 's/^JCC = ("\([^"]*\)", "\([^"]*\)", "\([^"]*\)")$/\1:\2:\3/p' tests/tools/equivalence_db2.py)
+          if [ -z "$version" ] || [ -z "$jcc" ]; then echo "::error::could not read the Spring Boot or jcc version"; exit 1; fi
+          IFS=: read -r jg ja jv <<< "$jcc"
+          parent=~/.m2/repository/org/springframework/boot/spring-boot-starter-parent/${version}/spring-boot-starter-parent-${version}.pom
+          driver=~/.m2/repository/${jg//.//}/${ja}/${jv}/${ja}-${jv}.jar
+          if [ ! -f "$parent" ]; then
+            tests/tools/ci_retry.sh 4 15 -- mvn -B -q -U dependency:get "-Dartifact=org.springframework.boot:spring-boot-starter-parent:${version}:pom"
+          fi
+          if [ ! -f "$driver" ]; then
+            tests/tools/ci_retry.sh 4 15 -- mvn -B -q -U dependency:get "-Dartifact=${jcc}"
+          fi
+          ls -l "$parent" "$driver"
 
       # Same image cache as cics-crucible.yml runner-tests (one entry per Dockerfile hash); the fingerprint check is the pin (#4309).
       - name: Cache the GnuCOBOL oracle image
@@ -283,7 +303,7 @@ jobs:
           echo "GITGALAXY_ORACLE_PREBUILT=1" >> "$GITHUB_ENV"  # the harness need not rebuild it per proof
 
       # no --deselect here: the shard files all gate (the last one, the facade test, was fixed in #5954 slice 6)
-      # one pytest line: tests/test_env_gated_tests_run_in_ci_5954.py reads the paths and --ignore flags off it, and expands
+      # one pytest line: tests/tools/test_env_gated_tests_run_in_ci_5954.py reads the paths and --ignore flags off it, and expands
       # the selector (#6664: only the files whose result can differ from ground-truth's, tests/tools/equivalence_e2e_select.py).
       # The split weighs tests by tests/equivalence_e2e_durations.json: .test_durations is recorded by ground-truth, where
       # these tests skip, so it weighs them ~0 s (refresh: docs/ci_env_gated_tests.md).
@@ -347,7 +367,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
-          key: cics-crucible-m2-${{ hashFiles('gitgalaxy/tools/cobol_to_java/cobol_to_java_build_forge.py') }}
+          key: equivalence-shard-m2-${{ hashFiles('gitgalaxy/tools/cobol_to_java/cobol_to_java_build_forge.py', 'tests/tools/equivalence_db2.py') }}
 
       # #6675: main only (a PR's save is scoped to its ref, which nothing else reads); only on a miss
       - name: Save the GnuCOBOL oracle image to the cache
@@ -432,7 +452,7 @@ jobs:
           tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
           tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/test.txt
           tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/treesitter.txt
-          pip install --no-build-isolation -e .
+          tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e .
 
       - name: Cache tree-sitter language pack
         id: tree_sitter_language_pack
@@ -463,7 +483,7 @@ jobs:
           key: mainframe-corpora-${{ hashFiles('tests/cobol_mainframe/corpora.json') }}
 
       - name: Setup JDK 17
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
@@ -474,16 +494,42 @@ jobs:
           sudo rm -rf /usr/lib/jvm/java-17-openjdk-amd64
           sudo ln -s "$JAVA_HOME" /usr/lib/jvm/java-17-openjdk-amd64
 
+      # #9696: this job's own key. The cics-crucible-m2 entry it used to hit exactly is saved by jobs that never build a
+      # Db2 port, so it never held IBM's JDBC driver (jcc) and every run fetched it from Central -- which throttles a
+      # shared runner (429) past the in-test retry and failed 8 Db2 tests at once (run 46331970422).
       - name: Cache Maven dependencies
         id: maven_dependencies
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
-          key: cics-crucible-m2-${{ hashFiles('gitgalaxy/tools/cobol_to_java/cobol_to_java_build_forge.py') }}
+          key: equivalence-db2-m2-${{ hashFiles('gitgalaxy/tools/cobol_to_java/cobol_to_java_build_forge.py', 'tests/tools/equivalence_db2.py') }}
           restore-keys: |
+            equivalence-db2-m2-
             cics-crucible-m2-
             det-sweep-m2-
             java-compile-m2-
+
+      # #8723: Central throttled the runner past the in-test -U retry (#8375) and a shard failed on the Spring Boot parent POM.
+      # #9696: also IBM's jcc driver the Db2 ports add, and on every run (an exact hit of another job's key missed jcc):
+      # each artifact already in the local repository costs nothing; a missing one is fetched once, retried with backoff.
+      # #8215: a restored artifact whose `_remote.repositories` names another job's repository reads "present, but
+      # unavailable" and sends Maven back to Central (the parent POM did so on an exact hit); without the file it is local.
+      - name: Fetch the Spring Boot parent POM and the Db2 JDBC driver, retried (#8723, #9696)
+        run: |
+          find ~/.m2/repository \( -name '*.lastUpdated' -o -name '_remote.repositories' \) -delete 2>/dev/null || true
+          version=$(PYTHONPATH=. python3 -c "from gitgalaxy.tools.cobol_to_java.java_target import SpringBoot; print(SpringBoot().version)")
+          jcc=$(sed -n 's/^JCC = ("\([^"]*\)", "\([^"]*\)", "\([^"]*\)")$/\1:\2:\3/p' tests/tools/equivalence_db2.py)
+          if [ -z "$version" ] || [ -z "$jcc" ]; then echo "::error::could not read the Spring Boot or jcc version"; exit 1; fi
+          IFS=: read -r jg ja jv <<< "$jcc"
+          parent=~/.m2/repository/org/springframework/boot/spring-boot-starter-parent/${version}/spring-boot-starter-parent-${version}.pom
+          driver=~/.m2/repository/${jg//.//}/${ja}/${jv}/${ja}-${jv}.jar
+          if [ ! -f "$parent" ]; then
+            tests/tools/ci_retry.sh 4 15 -- mvn -B -q -U dependency:get "-Dartifact=org.springframework.boot:spring-boot-starter-parent:${version}:pom"
+          fi
+          if [ ! -f "$driver" ]; then
+            tests/tools/ci_retry.sh 4 15 -- mvn -B -q -U dependency:get "-Dartifact=${jcc}"
+          fi
+          ls -l "$parent" "$driver"
 
       - name: Cache the GnuCOBOL oracle image
         id: image
@@ -537,7 +583,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
-          key: cics-crucible-m2-${{ hashFiles('gitgalaxy/tools/cobol_to_java/cobol_to_java_build_forge.py') }}
+          key: equivalence-db2-m2-${{ hashFiles('gitgalaxy/tools/cobol_to_java/cobol_to_java_build_forge.py', 'tests/tools/equivalence_db2.py') }}
 
       # #6675: main only (a PR's save is scoped to its ref, which nothing else reads); only on a miss
       - name: Save the GnuCOBOL oracle image to the cache

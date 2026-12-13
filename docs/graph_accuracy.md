@@ -27,6 +27,43 @@ that baseline in the same PR.
 | Import edges | `tests/tools/import_graph_accuracy.py` | each language's import statements (Python `ast`, tree-sitter), resolved by the language's own rule | pinned real repos, `tests/import_graph_corpus.json` | `tests/import_graph_accuracy_baseline.json` | `graph-accuracy-audit.yml` |
 | Span anchoring | `tests/tools/span_anchor_audit.py` | the declaration line in the raw source | language-crucible | `tests/span_anchor_baseline.json` | `graph-accuracy-audit.yml` |
 
+**Shape-family gate (#3641 step 1).** The Level-1 call and the import baselines also hold, per language, the
+count of each disagreement shape family (`families`: `fp:callback-attribution`, `fn:...`). `--ci` fails a family
+that grew past the baseline by more than 3 occurrences or 0.5% of its side's total (whichever is larger), a new
+family counting from 0, even when precision and recall stay inside tolerance, so a trade of one shape for another
+is visible. Every baseline row with a disagreement now carries `families` (the last 7 call and 12 import rows were
+backfilled by `--regenerate`, and `test_every_baseline_row_is_family_gated` keeps it so); the gate still skips a row
+that has none, so a new language's row needs a `--regenerate` before it is gated.
+
+A Level-1 `fn:` family is read from the call node and its callee field (`cause_family`): `bare-name-call`,
+`receiver-qualified-call`, `constructor-call`, `computed-callee-call` (the callee is an expression's value, such as
+`table[k](x)` or `(*fp)(x)`) or `no-callee-field`. A grammar that spells these differently is mapped by exact
+`<call node>/<field type>` pair, and solidity's `expression` wrapper and haskell's curried `apply` are read through
+to the callee. A pair nothing maps is `other-call-shape`. Cause labels, and so ledger entry keys, are the raw
+pair.
+
+**Level-2 shape families (#3641 step 1).** `call_graph_resolution.py` gates its families the same way, per language
+and lane. `fp:` is a confident link the reference judges wrong or external (`family_fp`), `fn:` a reference edge no
+confident link reaches (`family_fn`). A family is how the call is written (`bare-name-call`,
+`receiver-qualified-call`, `self-receiver-call`, `scoped-call`, `chained-call`, `constructor-call`, `spread-call`,
+`template-call`, `other-call-shape`), never the callee's name, or why there is no shape to read:
+`wrong-overload`, `caller-not-extracted`, `not-extracted` (Level 1's miss), `callee-not-written` (no line spells the
+call). The site is the reference's own call line where it reports one, else the caller's first call of that name.
+`callgraph_triage.py <lang> --split` goes one level deeper into a single bucket.
+PHP's `new Name;` and `new \Ns\Name(` are `constructor-call`. PHP's gate is local only (no scip-php in the audit
+workflow), so a `--ci` run there needs `php` 8.4 and `composer` on PATH (the `php` and `composer:2` container images do).
+
+**Shapes real source uses (#3641 step 4).** [`graph_shape_mining.md`](graph_shape_mining.md) lists, for Python,
+JavaScript, TypeScript and Ruby, every import and call shape of the pinned local corpora by frequency, and marks those
+with no entry in the [shape catalog](../tests/graph_shapes/README.md). It is a small sample: The Stack v2 / Software
+Heritage has not been mined. It counts how code is written and measures no edge.
+
+**Level-1 coverage limits (#3641 step 2).** F# counts the head of an application and the applied side of `|>` /
+`<|`, including a union case applied to a value (`Some x`); its low recall is the engine's C-style rule not reading
+`f x`. Value bindings and argument-less members are no units (C8). The Crystal grammar misreads some stdlib macro
+code, so a few of its misses are not calls. The engine's make rule reads only `$(call name,...)`, and no make unit
+matched on the pinned crucible holds one, so make has no row.
+
 Every step appends its table to the workflow's job summary, so the current numbers are on the
 PR's checks page. The committed baselines hold the numbers on `main`.
 
@@ -106,6 +143,29 @@ A disagreement is a lead, not a verdict. Check it against the source before quot
 see (`__import__('x')`) counts against precision even when the engine got it right, and PHP
 references to same-namespace classes that no `use` statement names are not statements, so an
 engine edge for one counts as a false positive.
+
+### Import coverage: the gap map (#3641 step 2)
+
+Every tree-sitter-comparable language with an import statement that names files has a baseline row.
+(Languages outside that set are not this sweep's: the mainframe ones are scored by their own ledger.)
+The rows added last are listed here; the numbers move, so read them from `tests/import_graph_accuracy_baseline.json`.
+No burned mainframe estate needs any of these gaps. Each is what the pinned repos showed.
+
+| language | what the engine misses or gets wrong |
+|---|---|
+| fsharp | an external namespace matches a repo file by its last segment (`open Newtonsoft.Json` draws an edge to `Json.fs`); a module whose name differs from its file name is not found; a namespace `open` draws an edge to a like-named file (the open C# shape, contract C7) |
+| scheme | none measured on the pinned sample (precision and recall 100%): every import set, `include` / `include-library-declarations` and the load words are read, and a library resolves to the file that declares it, not the file named for it (#10109, #10300). Open: Racket `lib` / `planet` paths, Guile renamers, `load` with a computed path, and a path-qualified import resolving to a same-named file that declares another library (catalog IMP-SC-027) |
+| embedded_python | `from . import x` resolves to the package's `__init__.py`, not the submodule `x` (the capture is narrower than python's) |
+| sqlite | no disagreement on the pinned repos, which only use `.read`; the sample is small |
+| css | unquoted `.sass` imports, `*.import.scss` files, `meta.load-css()` and configured load paths are not read; outside Sass a target is read as a URL, so a package or bundler search path draws no edge |
+| html | `<base href>` is not read; a file name holding a comma or ` as ` is split at capture; inline `import` statements and import maps are not read; `<link rel>` values that load nothing (`canonical`, `alternate`) are captured too |
+| ada | a unit declared by several files draws an edge only when the path or the `.gpr` `Source_Dirs` pick one: no edge for a source shared by projects that take different files, or under a project with computed or external directories, `Naming`, or excluded or listed source files; a build defined outside the repo's `.gpr` files is not seen |
+| makefile | no disagreement on the pinned repo |
+| hcl | no disagreement on the pinned repo (#10126): a relative module `source` is an edge to each `.tf` file of the folder (contract C7, R and HCL exception); a registry address or git URL draws none; `.hcl` and `.tfvars` files in the folder are not targets, and a `source` in Terragrunt `terraform {}` blocks is not captured |
+| r | no disagreement on the pinned repo (#10126): `library(pkg)` of a package whose `DESCRIPTION` is in the repo is an edge to each `R/*.R` file; `source()` of a script is not captured by the engine, and a package built from a `DESCRIPTION` outside the scan has no edge |
+
+Not measured, with the reason: apex has only the reflective `Type.forName(`, which names a class at run
+time; dockerfile's capture names images and build stages, not files in the repo.
 
 ## Call resolution in TypeScript
 
@@ -219,6 +279,78 @@ python tests/tools/callgraph_refs.py <lang> <repo> > native.json
 python tests/tools/scip_callgraph.py compare native.json scip.json
 ```
 
+`compare` splits each side's one-sided edges by why the other side lacks them: the caller is
+not a def there, the callee is not, or both are defs and there is no edge.
+
+### The SCIP pilot for TypeScript, JavaScript and Python (#3641)
+
+**Verdict (2026-12-02): neither indexer replaces a reference.** tsc 6.0.2 and pyan3 2.9.0 stay.
+The rule was fixed before the numbers were read: replace only if the new edges hold up in
+source **and** the indexer covers at least 90% of the incumbent's correct edges. The JS/TS
+precision gap that #3641 recorded (79.5% / 86.2% against tree-sitter) was closed by other
+work; SCIP had no part in it. These are one-off measurements, not a gate.
+
+Pinned: `@sourcegraph/scip-typescript@0.6.2` and `@sourcegraph/scip-python@0.6.8` (npm).
+Corpora: the pinned zod, express, axios and flask of `tests/import_graph_corpus.json`, and
+the language-crucible Python folders. Index a **copy**: the indexers read or need a
+`tsconfig.json` (give it an explicit `files` list) and write beside the source.
+
+```sh
+scip-typescript index --output index.scip        # in the copy
+scip-python index . --project-name p --environment env.json --output index.scip   # env.json: []
+```
+
+**TypeScript and JavaScript** (reference: tsc, `allowJs` for JavaScript):
+
+| corpus | tsc edges | SCIP edges | in both | only tsc: caller / callee / no edge | only SCIP | SCIP covers |
+|---|---|---|---|---|---|---|
+| zod | 2661 | 1206 | 1169 | 1226 / 164 / 102 | 37 | 43.9% |
+| axios | 499 | 143 | 117 | 331 / 45 / 6 | 26 | 23.4% |
+| express | 29 | 1 | 1 | 23 / 5 / 0 | 0 | 3.4% |
+
+All 63 SCIP-only edges (37 zod, 26 axios) are calls tsc has too, at the same line, under a
+nested function inside the caller SCIP names. scip-typescript gives a local function a
+`local` symbol with no `enclosing_range`, so its calls go to the surrounding method. It adds
+no call here, and names the caller less precisely. The zod figures are not comparable with
+#3783's (another indexer version and `tsconfig.json`).
+
+**Python** (reference: pyan3):
+
+| corpus | pyan3 edges | SCIP edges | in both | only pyan3 | only SCIP |
+|---|---|---|---|---|---|
+| flask | 749 | 863 | 311 | 438 | 552 |
+| fastapi | 1758 | 825 | 688 | 1070 | 137 |
+| the other 18 folders | 1807 | 1300 | 1181 | 626 | 119 |
+
+- **SCIP finds real calls pyan3 misses.** 808 edges are SCIP's only; 758 of them are between
+  two functions pyan3 also defines. Two deterministic samples of 24 of those were correct, 24 of
+  24 each: calls through a module attribute (`flask.jsonify(...)`), construction of an imported
+  class (`FastAPI()`), decorator factories called inside a test body.
+- **Most pyan3-only edges are not calls in the caller's body.** Of the 2,000 with both ends
+  known: 822 are in the caller's decorator, 629 name the callee without calling it (165 of
+  those targets are a `@property`, which does run), 292 never name it in the caller, 152 are
+  only in the signature and 105 are called in the body. Samples of the last group are mostly
+  pyan3 errors (the built-in `open`, `unittest.mock.patch` and `app.get` linked to same-named
+  repo functions); SCIP does miss inherited constructors and some instance-method calls.
+- **Why it still does not replace pyan3.** `call_graph_resolution.py` also judges the engine's
+  decorator and reference links against the reference's edges, and a call-only SCIP contract
+  has neither. Coverage of pyan3's *correct* edges is not established: the raw figure is
+  50.5% (2,180 of 4,314), and how far the rest are real calls rests on samples, not on a
+  ruled ledger.
+- **Use it as a second opinion:** `compare` a pyan3 contract with a scip-python one when a
+  Python link is in dispute.
+
+**Traps** (the adapter handles the first two):
+- scip-python marks only the first `def` of a name as its definition, so an `@overload`
+  implementation or a property setter has no extent.
+- A nested function can get the enclosing method's symbol.
+- A repo module named like a standard-library one (twisted has its own `http` module) is indexed as the
+  library's: 5 defs where pyan3 finds 148.
+- A `src/` layout needs `pyrightconfig.json` with `{"extraPaths": ["src"]}`, and flask's
+  `pyproject.toml` failed to parse. With both fixed in a copy, flask went from 307 edges to 855.
+- Not followed: an inherited `__init__`, and a call in a nested function's parameter default
+  (it is given to the nested function; Python runs it in the outer one).
+
 ## Call resolution in Go (#3782)
 
 Go is scored against the call graph of `golang.org/x/tools` 0.37.0, built by
@@ -253,6 +385,144 @@ resolution recall 80.0% -> 83.9%; ambiguous precision 58.0% -> 48.4%, as the eas
 became confident ones. Not yet read: a package clause that differs from its directory (`package
 lib` in `lib2/`), which still falls back to the import-stem match.
 
+### The SCIP pilot for Go (#10127)
+
+**Verdict (2026-12-05): scip-go does not replace go-callgraph.** It adds no edge, and it
+cannot follow a call through an interface or a func value. The rule is the one of the pilot
+above: replace only if the new edges hold up in source **and** the indexer covers at least
+90% of the incumbent's correct edges. A one-off measurement, not a gate.
+
+Pinned: `scip-go` v0.2.10 (`github.com/scip-code/scip-go/cmd/scip-go`), go1.26.10, against
+go-callgraph on `golang.org/x/tools` 0.37.0 (VTA). Corpora: the pinned cobra and gin of
+`tests/import_graph_corpus.json`. Index a **copy**:
+
+```sh
+scip-go --output index.scip                                          # in the copy
+python tests/tools/scip_callgraph.py contract index.scip <copy> --lang go > scip.json
+python tests/tools/scip_callgraph.py compare <go-callgraph.json> scip.json
+```
+
+| corpus | defs (go-callgraph / scip-go) | go-callgraph edges | scip-go edges | in both | only scip-go | raw coverage | external calls |
+|---|---|---|---|---|---|---|---|
+| cobra | 594 / 594 | 1636 | 1519 | 1519 | 0 | 92.8% | 1021 / 977 |
+| gin | 1319 / 1294 | 3070 | 2330 | 2330 | 0 | 75.9% | 3113 / 3000 |
+
+- **Every scip-go edge is a go-callgraph edge.** It is an independent confirmation of those
+  edges and finds none that VTA misses.
+- **cobra clears the bar** even if every missing edge is real. 113 of its 117 are calls of a
+  func value (`c.Run(c, args)`).
+- **gin does not.** Its 740 missing edges: 379 calls of a func value, 253 through a repo
+  interface, 68 through an outside interface (`w.WriteHeader` on an `http.ResponseWriter`), 34
+  `err.Error()` and 6 from `testdata`. To reach 90%, no more than 258 of them could be real.
+- **Samples of 24, ordered by a hash of the edge, judged in source:** 23 of 24 repo-interface
+  edges name a method that can run there (one is possible by type only), and 8 of 24
+  func-value edges do. Those two buckets alone then hold about 370 real calls, so coverage of
+  correct edges is about 86% at most. This is a sample estimate, not a ruled ledger. The
+  outside-interface and `err.Error()` buckets were not ruled.
+- **go-callgraph over-approximates func values.** 151 of the 379 are one line,
+  `value.handlers[0](nil)` in `tree_test.go`. Every tree that line sees is built from
+  `fakeHandler`, so at most one of the 151 targets can run there. All 11 of them in the sample
+  were wrong. The other 5 wrong ones are handlers a test registers and never runs.
+
+**Traps** (the adapter handles the first two):
+- A generic call `f[T](x)` has its type arguments between the name and the `(` (34 gin edges).
+- Every `func init()` of a package shares one symbol.
+- `scip-go` does not index `testdata` packages: gin's 25 missing defs are all in one such file.
+
+### The SCIP pilot for C and C++ (#10127)
+
+**Verdict (2026-12-05): scip-clang clears the bar on all three corpora; it adds edges libclang
+lacks, and it needs more adapter work than any earlier lane.** The rule is the one of the pilots
+above: replace only if the new edges hold up in source **and** the indexer covers at least 90%
+of the incumbent's correct edges. A one-off measurement, not a gate; nothing in the engine, the
+reference or a golden changed. Whether to retire `clang_callgraph.py` is the owner's call.
+
+Pinned: `scip-clang` v0.4.3 (x86_64 release binary), libclang 18.1.1 (`clang_callgraph.py`),
+host gcc/g++ for the builtin headers (no clang on the box). Corpora: the pinned hiredis and libuv
+(C) and fmt (C++) of `tests/import_graph_corpus.json`. Index a **copy**; scip-clang needs a
+compilation database, which the adapter writes with the flags libclang parses with:
+
+```sh
+python tests/tools/scip_callgraph.py compdb <copy> --lang c > compdb.json   # or --lang cpp
+scip-clang --compdb-path=compdb.json --index-output-path=index.scip          # in the copy
+python tests/tools/scip_callgraph.py contract index.scip <copy> --lang c > scip.json
+python tests/tools/scip_callgraph.py compare <clang_callgraph.json> scip.json
+```
+
+| corpus | defs (libclang / scip) | libclang edges | scip-clang edges | in both | raw coverage | share of scip edges libclang has |
+|---|---|---|---|---|---|---|
+| hiredis | 584 / 584 | 981 | 1066 | 980 | 99.9% | 91.9% |
+| libuv | 3376 / 3231 | 11392 | 11447 | 10747 | 94.3% | 93.9% |
+| fmt (with vendored gtest) | 4231 / 3022 | 9039 | 9935 | 8208 | 90.8% | 82.6% |
+| fmt (without it) | 2745 / 1601 | 2901 | 4090 | 2732 | 94.2% | 66.8% |
+
+- **Coverage is raw, so a lower bound** on the share of libclang's correct edges. fmt with
+  vendored gtest is marginal (90.8%); without gtest it is 94.2%.
+- **Source check:** 24 scip-only edges (8 per corpus, a fixed-seed hash order) were read in
+  source: 23 are real calls. The one debatable is a template specialisation linked to the
+  primary template. scip-clang also sees what libclang's single parse cannot: a `#ifdef _WIN32`
+  body, a call in a template that is only instantiated elsewhere.
+- **Residual gaps:** macro-generated definitions (libuv `RB_GENERATE_STATIC`,
+  `UV_LOOP_WATCHER_DEFINE`: the braces are in the macro, so no def); libclang's implicit
+  conversion ctor / operator edges (no source token); scip-clang merges one file's platform
+  builds, so a few scip-only edges hold for the Windows build only.
+
+**Traps** (the adapter handles all of them, with tests in `test_scip_callgraph.py`):
+- scip-clang writes no enclosing range, so a def's extent comes from source (C braces, ctor
+  `: a{0} {` initialisers, raw strings, `= default` is no body).
+- A reference inside a macro's arguments lands on the macro-name token; a name only *passed*
+  there (`CHECK(start(h, on_close))` passes `on_close`) is no call.
+- A class-template ctor/dtor definition is spelled `` Box#`Box<T>`(h) `` while its references are
+  `Box#Box(h)`; a `using ns::f;` creates a bodyless global symbol that swallows `f`'s calls.
+- A def macro (`TEST_IMPL(kill) {`) sits at the macro token: named by its argument; a wrapper
+  macro that expands to a second function (`*_iouring`) gets no extent of its own.
+- Per-platform files define one external name; a call links the bodies of its own build only
+  (a Windows-only caller links Windows bodies; a file naming `_WIN32` links all). One compdb
+  entry is written per platform build a file names, with `-D_MSC_VER=1800` for Windows-only sources.
+
+### The SCIP pilot for Ruby (#10127)
+
+**Verdict (2026-12-06): scip-ruby is a usable Level-2 reference for Ruby, and it is a lower bound.** Ruby
+has no incumbent reference (Level 1 only, against tree-sitter), so the comparison side is the engine's own call
+graph, with a source check of both sides' disagreements. A one-off measurement, not a gate: nothing in the
+engine, the baselines or a golden changed, and Ruby is not a gate lane. Whether to build the lane is the owner's call.
+
+Pinned: `scip-ruby` 0.5.1 (`scip-ruby-x86_64-linux` release binary, sha256
+`3b0eec58c00d2c742e182fc9070a048d933ff6485098bcc3e3c8b28fbcf32c8e`, Sorbet 0.6 inside; no Ruby install needed). Corpus: the pinned
+`rack/rack` (`a9833c8f`) of `tests/import_graph_corpus.json` (95 `.rb` files, `lib/` and `test/`). Index a **copy**:
+
+```sh
+scip-ruby --index-file index.scip --gem-metadata rack@3.2 .          # in the copy; 0.3 s
+python tests/tools/scip_callgraph.py contract index.scip <copy> --lang ruby > scip.json
+python tests/tools/scip_callgraph.py compare <engine-contract.json> scip.json
+```
+
+| | defs | edges | in both | share of the side's edges |
+|---|---|---|---|---|
+| gitgalaxy (engine) | 817 | 694 | 351 | 50.6% |
+| scip-ruby | 779 | 530 | 351 | 66.2% |
+
+- **scip-ruby's extra edges are real.** 24 scip-only edges (a fixed-seed hash order) were read in source: all 24
+  are calls (paren-less `forwarded_priority.each`, `hash[k] = v` as `[]=`, `include?` resolved through an alias, a call
+  in a default argument, `self.new(...)` as `initialize`).
+- **The engine-only edges are mostly name matches.** Of 24 engine-only edges read in source, about 5 are real
+  (`req.POST`, `@h.update` on a `Rack::Headers`, `parser.result`, `default_query_parser.new_depth_limit`); the rest link
+  `headers.each`, `params.map`, `lines.size`, `body.bytesize`, `@env.has_key?` or `@condition.call` to a same-named rack
+  method although the receiver is an array, hash, string or lambda. That puts the engine's correct edges near 420 and
+  scip-ruby's raw coverage of them near 83% (a sample estimate, not a ruled ledger).
+- **scip-ruby misses calls on a receiver Sorbet cannot type** (an instance variable assigned elsewhere): the five real
+  engine-only edges are of that kind. It is a precision reference, and its recall is a lower bound.
+- **Engine gaps this found** (no gate or burned estate needs them): no def at all for `lib/rack/directory.rb` (scip-ruby
+  has 10); a `def self.[](...)` operator def is named `self`, and `def []`, `[]=`, `<<`, `=~` are missing; the engine counts
+  the inline JavaScript of `show_exceptions.rb` and workflow YAML steps as defs.
+
+**Traps** (the adapter, `scip_lang.py`, handles them; tests in `test_scip_lang.py`):
+- scip-ruby writes an `enclosing_range` for an `attr_accessor` line, a `let` and a spec block (`<it '...'>`) as well as a
+  `def ... end`; only a range that starts with `def` is a body.
+- It writes no symbol kinds, and a reference to a method is a call with no `(` (`obj.name`, `name?`, `puts x`); a symbol
+  literal (`:name`, `method(:name)`) is not one.
+- A singleton method is `` Mod#`<Class:Mod>`#name(). ``; the engine names it `name`.
+
 ## Call resolution in C (#3784)
 
 C is scored against **libclang** (`tests/tools/clang_callgraph.py`, the pip `libclang==18.1.1`
@@ -271,12 +541,117 @@ call graph. Directories named `win` are not parsed (they need `<windows.h>`).
 25.3%, resolution recall 58.8%, 2,790 confident links unmapped.
 
 **What the reference cannot see:** it parses one preprocessor configuration (Linux), so code under
-another platform's branch has no reference def (its engine links are `unmapped`); Windows-only sources are a second link group since #3784 (below). And
+another platform's branch has no reference def (its engine links are `unmapped`); Windows-only sources are a second link group since #3784 (below). The libclang adapter also skips calls through function pointers and dispatch tables (`cft->do_connect(...)`, `conn->scheme->run->connect_it(...)`), so the C recall gate does not score indirect calls at all: before #9042, a hand-checked sample on curl (`01798a0`, #8956) found 20/20 sampled dispatch call sites (10 `cft->`, 10 `->run->`) landed in `fcall_external` (0 linked, 0 wrong) and 0/10 dispatch-table initializers produced edges to their implementations (33/36 sampled implementations had `func_fan_in = 0`). And
 the recall gap has engine-side causes the reference is right about: libuv's `TEST_IMPL(name)` functions
 (612 reference defs the engine does not extract) and libuv's docs code directory (113 defs, files the engine does not ingest).
 Headers libclang cannot find (the bundled build has no compiler headers) leave some types unknown, but a
 call to a declared function still resolves.
 
+**Miss triage on hiredis + libuv (#9327, libclang 18.1.1).** Recall 53.0% -> 56.1% (resolution recall 55.2% ->
+58.5%), 13,286 -> 12,544 reference edges, confident links unchanged (7,040 -> 7,041 judged, precision and strict
+precision 100.0% / 100.0%). The gain is reference-side: two adapter defects scored one engine link as several misses.
+The engine did not change.
+
+- A def's key is its start line, and a leading `__attribute__((destructor))` under `#if defined(__GNUC__) && !defined(_WIN32)`
+  moved libuv's `uv_library_shutdown` from line 1131 (Linux parse) to 1133 (Windows parse): two def keys, every edge scored
+  twice (465 `confident_other_target`). The adapter now keys a def by its name's own line.
+- A caller in a translation unit that defines the callee externally (`linux.c` calling `uv_get_free_memory`) was also linked to
+  every other platform's copy (132 edges). The unit's own def now wins; a caller with no def of its own still links every variant.
+
+| bucket (missed edges) | before | after | status |
+|---|---|---|---|
+| `ambiguous/tie` | 4,724 | 4,729 | per-platform definitions, kept as `variant` edges by design (#8161) |
+| `confident_other_target` | 836 | 103 | residual: hiredis `hi_malloc` / `hi_free` (`static inline` in `alloc.h` against `alloc.c` under `#if`; both defensible), `uv_barrier_wait` |
+| `caller_unmapped` | 375 | 363 | open: functions a multi-function macro defines (`TEST_FS_IMPL`, `UV_LOOP_WATCHER_DEFINE`, X-macros) |
+| `resolved_outside` | 129 | 129 | open: the callees of the same macro-defined functions (`uv_idle_init`, `uv__run_check`) |
+| `not_extracted/other` | 137 | 137 | open: macro aliases (`uv__stream_fd` -> `uv___stream_fd`) and `RB_GENERATE` tree functions |
+
+The open rows are one class, a def written by macro expansion, which needs expanding a macro's definition into units
+(related to the macro-body work in #6770). Calls through function pointers are in no bucket: the adapter skips them (#9042; see "C function pointers" below).
+
+**Declaration-wrapper macros (#9327, second slice).** `#define HEAP_EXPORT(declaration) __attribute__((unused)) static declaration`
+takes a whole declaration, so `HEAP_EXPORT(void heap_init(struct heap* heap)) {` never matched `func_start` (its macro branch
+accepts plain identifiers only) and libuv's `heap-inl.h` lost the unit. The detector now blanks the wrapper's `HEAP_EXPORT(` and
+closing `)` (same length) when the file defines it as `[attrs] [static] <param>` in every variant, so the inner declarator names
+the unit. C recall 57.6% -> 57.8%, resolution recall 58.5% -> 58.7%, strict precision 100.0% -> 100.0% (7,227 -> 7,248 judged).
+The next buckets, with counts from the same run: the standalone function generators (`UV_LOOP_WATCHER_DEFINE`, `RB_GENERATE`:
+about 129 `resolved_outside` and 78 `caller_unmapped` edges) stay out on purpose, since #9293 weighed them as `extra_functions`
+in the tree-sitter and DOOM-rosetta audits; the 4,854 `ambiguous/tie` rows are the by-design variant edges; `hi_malloc` (103)
+and the `#if`-variant aliases such as `uv__stream_fd` (99) are configuration choices of the reference parse.
+
+**Macro-named defs are not by-name call targets (#9327, third slice, reference side).** The adapter names `TEST_IMPL(kill) {`
+(which defines `run_test_kill`) `kill`, as the engine does, and then linked every libc `kill` / `uname` / `dlerror` /
+`clock_gettime` / `getaddrinfo` / `gettimeofday` call to that test unit by name: 22 false reference edges (14 of them the
+`ambiguous/unseen` bucket, 8 of them also linked by the engine). A def whose compiler symbol differs from its engine name no
+longer takes calls by name. The engine did not change: 12,544 -> 12,522 reference edges, recall 57.8% -> 57.8% (7,242 -> 7,234
+linked, `ambiguous/unseen` 14 -> 0), judged confident links 7,248 -> 7,234, strict precision 100.0% -> 99.9% (the 8 `external`
+are real: the resolver's `unique` step links a bare `kill(...)` to the only repo def of that name, a macro-named test unit;
+the old reference made the same false link, so it scored `agree`). Open, engine side: those 8 edges (a unit named by a macro
+argument is not callable under that name) and 13 `not_extracted/same_name` (`TEST_FS_IMPL(fs_file_sync)` calling the static
+helper `fs_file_sync`: two units, one name, one file, a tie after #9574).
+
+**Macro-named units are not by-name call targets (#9327, fourth slice, engine side).** The detector tags a unit written
+`MACRO(arg) {` whose repo `#define` pastes `arg` into the symbol (`run_test_##name`, found through the same sig-template and
+body-function tables as slice 2) with `def_shape` `macro`. The resolver's index skips that shape as a target (the unit stays
+a caller), and the detector keeps the unit's own-name calls: `TEST_FS_IMPL(fs_file_sync) { fs_file_sync(); }` calls the
+static helper, it is not recursion. Both slice-3 leftovers close: `external` 8 -> 0 and `not_extracted/same_name` 13 -> 0;
+recall 57.8% -> 57.9%, judged confident links 7,234 -> 7,249, strict precision 99.9% -> 100.0%.
+
+**Remaining C buckets, counted, and one rejected fix (#9327, fifth slice, no engine change).** Run on hiredis + libuv at
+libclang 18.1.1, 12,522 reference edges, recall 57.9%. Every remaining bucket is by design, a reference configuration
+choice, or a known-open class:
+
+| bucket | edges | what it is |
+|---|---|---|
+| `ambiguous/tie` | 4,876 | per-platform definitions kept as `variant` edges (#8161) |
+| `resolved_outside` | 111 | callees of macro-generated functions (`UV_LOOP_WATCHER_DEFINE`: `uv_idle_*`, `uv_prepare_*`, `uv_check_*`), kept out by #9293 |
+| `not_extracted/other` | 99 | `uv__stream_fd` `#if` alias (20), `RB_GENERATE` tree functions (about 40), `RETURN_SKIP_IN_APPCONTAINER` (5) |
+| `confident_other_target` | 94 | hiredis `hi_free` / `hi_malloc` / `hi_calloc` / `hi_strdup` (32, `alloc.h` static inline against `alloc.c`), libuv `uv_barrier_*` (31), `uv_sem_*`, os390 (the rest): one name defined under `#if` / `#else` |
+| `caller_unmapped` | 78 | callers a macro generates (`X(n)` in benchmark-udp-pummel, `DEFINE_GLOBALS_AND_CBS`, `SOCKOPT_SETTER`, `UV_LOOP_WATCHER_DEFINE`) |
+
+**Rejected: a tie for a name one file defines twice, on the `unique` / `import` / `proximate` rungs** (#9574 did it for the
+caller's own file). It removed the 31 `uv_barrier_*` confident wrong picks, but the same 41 edges were `agree` rows
+(`agree` 7,249 -> 7,208, recall 57.9% -> 57.6%, `ambiguous/tie` +83): the first arm is the one the reference scores in
+about as many edges as it does not, so a tie only trades links for links. It also contradicts the pinned behaviour of
+`test_c_variants_in_another_file_do_not_tie_the_caller_elsewhere`. Not shipped; choosing the arm needs the `#if`
+condition, which the engine does not evaluate.
+
+
+### C function pointers (#9042): reported, not gated
+
+The engine records four things about C function pointers (`docs/function_call_graph.md`, "Edge kinds"). The libclang
+call graph above scores none of them, so no gated metric measures them and the C baseline does not hold them.
+
+- A bare call through a parameter or variable stays external instead of linking a function of the same name. It adds
+  no row, so it has no count.
+- A function used as a value (a table initializer, a field assignment, a local initializer, a callback argument) is a
+  `reference` row.
+- A field written with a name is a `fptr_binding_data` row.
+- A call through a typed field may get `fcall_dispatch_candidates` rows, never an edge.
+
+`call_graph_resolution.py c` counts the last three on its pinned repos and prints them under its tables (`--json`:
+`c_pointer_rows`). A row with an end in a file the reference does not score is left out. These are counts, not
+precision: a drop or a rise fails nothing.
+
+| hiredis + libuv, libclang 18.1.1 | rows |
+|---|---|
+| `reference` rows from file-scope tables, `file` / `import` step | 17 / 6 |
+| `reference` rows from functions, `file` / `import` step | 1,387 / 2 |
+| field bindings (of them, naming a function) | 423 (102) |
+| dispatch candidates (caller/callee pairs) | 7 (6) |
+
+Precision was measured once per slice, not by this gate. `reference` rows were compared with libclang by
+`tests/tools/c_fptr_measure.py`, and every candidate row was read in source:
+
+| shape | hiredis + libuv rows | correct | wrong | unjudged | PR |
+|---|---|---|---|---|---|
+| file-scope initializer entries | 23 | 23 | 0 | 0 | #10137 |
+| field assignments and local initializers | 91 | 72 | 0 | 19 | #10144 |
+| callback arguments | 1,298 | 1,227 | 0 | 71 | #10157 |
+| dispatch candidates (read in source) | 7 | 7 | 0 | 0 | #10151 |
+
+Unjudged rows are ones libclang gave no verdict on, not rows shown correct. The curl measurements, what each shape
+does not read and the hand samples are in `docs/c_indirect_calls_design.md`.
 
 ## Call resolution in C++ (#3784)
 
@@ -449,7 +824,7 @@ the engine scan: zod's reference loads in about 1 second, where building it take
 
 | tool | question it answers |
 |---|---|
-| `callgraph_triage.py <lang>` | Where is the gap? Every missed reference edge goes into one bucket (`not_extracted/in_string`, `ambiguous/receiver`, `resolved_outside`, …), and every confident link gets a precision verdict. Buckets are ranked by count, with source lines, and add up exactly to the recall gap. `--split <bucket>` breaks one bucket down by call-site shape and receiver (`z.x()`, `...f()`, `new X()`), and `--json` adds each sample's source line. |
+| `callgraph_triage.py <lang>` | Where is the gap? Every missed reference edge goes into one bucket (`not_extracted/in_string`, `not_extracted/implicit_conversion`, C/C++ `not_extracted/operator_syntax` / `macro_expanded` / `implicit_construction`, `ambiguous/receiver`, `resolved_outside`, …), and every confident link gets a precision verdict. Buckets are ranked by count, with source lines, and add up exactly to the recall gap. `--split <bucket>` breaks one bucket down by call-site shape and receiver (`z.x()`, `...f()`, `new X()`), and `--json` adds each sample's source line. |
 | `explain_call.py <db\|repo> <file>:<function> [callee]` | Why did one call resolve the way it did? It re-runs the real resolver on the scan's own inputs, checks the result against the recorded rows, and lists every candidate with its `def_shape` and whether a bare call or a receiver can reach it. |
 | `callgraph_check.py` | Is the PR ready? It runs the per-language gates, the focused tests, crucible, the tree-sitter audit and the lint audits, one line per step, with logs on disk. A missing tool or pin fails the run, and `--regenerate` rewrites baselines only when everything passes. |
 
@@ -457,6 +832,9 @@ Two skills turn these into a routine. `callgraph-language-onboarding` is the che
 adding a language's reference, and `callgraph-miss-sweep` is the fix loop: triage, then the
 known-pattern table, then source verification, then the fix, then the net-change rule. The
 Haiku `callgraph-triage-scout` agent does their mechanical runs.
+The graph-shape catalog's `gap` cases have their own loop, `graph-shape-gaps`: one issue per
+mechanism, sized by how often the corpus pool writes the shape, fixed across the languages that
+share the code path, and each fix adds cases for the most frequent untested shapes it covers.
 
 A fresh Claude Code on the web session installs all of this at CI's pins through
 `.claude/hooks/session-start.sh`. That covers pyan3, typescript 6.0.2, the test and lint
@@ -570,6 +948,8 @@ PYTHONPATH="$PWD" python tests/tools/call_graph_resolution.py csharp --ci       
 PYTHONPATH="$PWD" python tests/tools/call_graph_resolution.py kotlin --ci       # a JDK 21 (scip-java v0.13.2 is fetched)
 PYTHONPATH="$PWD" python tests/tools/call_graph_resolution.py php --ci          # php 8.4 + composer (scip-php 0.0.2 is fetched)
 PYTHONPATH="$PWD" python tests/tools/span_anchor_audit.py --ci
+python tests/tools/call_graph_accuracy.py --buckets 2             # Level-1 FP/FN by cause, then rolled up into shape families with their share (#3641); the largest family per side is restated as a headline ("62% of JS FPs are fp:callback-attribution")
+python tests/tools/import_graph_accuracy.py --buckets 2           # + FP/FN by cause and import-token shape (relative-path, dotted-module, ...) with their share (#3641)
 python tests/tools/callgraph_triage.py typescript --samples 3     # ranked buckets of misses and wrong links
 python tests/tools/callgraph_check.py                             # the whole chain, one line per step
 # after an intended improvement: the same commands with --regenerate, committed with the fix

@@ -2,7 +2,7 @@
 
 A real scan of a small estate: NIGHTLY (IEFBR14 -> SORT with in-stream cards -> a program
 step with COND=(4,LT) reading a GDG generation -> a cataloged PROC running IEBGENER),
-plus a build job (IGYCRCTL), a runner (IKJEFT01) and a utility-only job (IDCAMS).
+plus a build job (IGYCRCTL), a runner (IKJEFT01) and a utility-only job (IDCAMS, generated since #10492).
 Pinned: GalaxyIR.job_dds (DDs by step order, PROC DDs, GDG split), the classification
 listing, the job config (steps, tasklets, COND, DDs), the program's batch entry, the
 manifest, the worklist and the audit. The generated Java compiles in java_target_matrix;
@@ -113,7 +113,14 @@ def test_the_jobs_become_spring_batch_jobs(scanned, tmp_path):
     listing = {j["job"]: j for j in json.loads((java / "src/main/resources/batch/jcl-jobs.json").read_text())}
     assert {n: j["kind"] for n, j in listing.items()} == {
         "NIGHTLY": "application", "COMPILE": "build", "DB2RUN": "runner", "LOAD": "utility"}  # fmt: skip
-    assert listing["NIGHTLY"]["generated"] == "NightlyJobConfig" and listing["LOAD"]["generated"] is None
+    assert listing["NIGHTLY"]["generated"] == "NightlyJobConfig"
+    # #10492: a job of modelled utilities only is generated; IDCAMS with no SYSIN is a named TODO, never skipped
+    assert listing["LOAD"]["generated"] == "LoadJobConfig"
+    load = (src / "batch/LoadJobConfig.java").read_text(encoding="utf-8")
+    assert (
+        'steps.utility("DEF", "DEF", null, null, null, "IDCAMS", "DEF runs IDCAMS, which has no single in-stream SYSIN'
+        in load
+    )
 
     cfg = (src / "batch/NightlyJobConfig.java").read_text(encoding="utf-8")
     assert 'return new JobBuilder("NIGHTLY", jobRepository)' in cfg
@@ -142,11 +149,34 @@ def test_the_jobs_become_spring_batch_jobs(scanned, tmp_path):
     assert "run by no JCL step in this estate" in orphan and "public int runBatch(List<Dd> dds" in orphan
     assert "runBatch" not in (src / "service/SubpgmService.java").read_text(encoding="utf-8")
     audit = (java / "java_migration_audit.txt").read_text(encoding="utf-8")
-    assert "  • Batch jobs (#3622)       : 4 JCL jobs -- 1 application (generated: 4 steps, 1 utility steps to " \
-           "port), 1 runner, 1 utility, 1 build" in audit  # fmt: skip
+    assert "  • Batch jobs (#3622)       : 4 JCL jobs -- 2 generated (1 application, 1 utility; 5 steps, 2 utility " \
+           "steps to port), 1 runner, 1 utility, 1 build" in audit  # fmt: skip
 
     manifest = json.loads((java / "traceability.json").read_text(encoding="utf-8"))
     run = next(a for a in manifest["artifacts"] if a["symbol"] == "NightlyJobConfig#RUN")
     assert run["facts"][0]["source"] == "jcl/NIGHTLY.jcl:10" and run["facts"][0]["ledger_field"] == "JCL job flow"
     cats = {i["category"] for i in json.loads((java / "migration_worklist.json").read_text())["items"]}
     assert {"batch-utility", "business-logic"} <= cats  # SORT1; POSTIT's main line
+
+
+def test_job_dds_read_a_proc_call_override_dd_8886(tmp_path):
+    """`//GEN.SYSUT1 DD` after the EXEC replaces the PROC's SYSUT1 (in place) and a DD the PROC lacks is added."""
+    repo = tmp_path / "estate"
+    files = {
+        "jcl/OVR.jcl": "//OVR      JOB (ACCT),'OVR'\n//CP       EXEC COPYP\n"
+        "//GEN.SYSUT1 DD DSN=APP.OTHER.IN,DISP=SHR\n//GEN.EXTRA  DD DSN=APP.EXTRA,DISP=SHR\n",
+        "proc/COPYP.prc": COPYP,
+    }
+    for rel, text in files.items():
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_text(text, encoding="utf-8")
+    rows = [r for r in load_galaxy_ir(scan_to_db(repo, tmp_path / "scan")).job_dds() if r["job"] == "OVR"]
+    got = [(r["step"], r["proc_step"], r["dd"], r["dsn"], r["source"]) for r in rows]
+    assert got == [
+        ("CP", "GEN", "SYSUT1", "APP.OTHER.IN", "jcl/OVR.jcl"),  # replaced where the PROC had it
+        ("CP", "GEN", "SYSUT2", "APP.TRANS.BACKUP", "proc/COPYP.prc"),
+        ("CP", "GEN", "SYSPRINT", None, "proc/COPYP.prc"),  # #4891: a DD naming no dataset is a row too
+        ("CP", "GEN", "SYSIN", None, "proc/COPYP.prc"),
+        ("CP", "GEN", "EXTRA", "APP.EXTRA", "jcl/OVR.jcl"),  # added
+    ]
+    assert [r.get("kind") for r in rows] == [None, None, "SYSOUT", "DUMMY", None]

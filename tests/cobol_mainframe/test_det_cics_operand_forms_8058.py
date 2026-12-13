@@ -22,7 +22,7 @@ AUDITED = {
     ("cics.py", "commarea_bytes", "area"): 1,
     ("cics.py", "commarea_out", "area"): 1,
     ("cics.py", "constant", "area"): 1,
-    ("cics.py", "constant_int", "area"): 1,
+    ("cics.py", "constant_int", "area"): 2,
     ("cics.py", "field", "area"): 1,
     ("cics.py", "in_dfhcommarea", "area"): 1,
     ("cics.py", "linkage_record", "area"): 1,

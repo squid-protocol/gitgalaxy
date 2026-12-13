@@ -11,7 +11,12 @@ from typing import Any
 
 import equivalence_cics as ec
 
-from gitgalaxy.tools.cobol_to_java.det.cics_web import METHOD_WORDS, code_page_pair_refusal
+from gitgalaxy.tools.cobol_to_java.det.cics_web import (
+    METHOD_WORDS,
+    code_page_pair_refusal,
+    code_page_read_refusal,
+    send_region_default,
+)
 from gitgalaxy.tools.cobol_to_java.det.cvda import CVDA
 
 _HTTP_PEER_KEYS = {"scheme", "host", "port", "urimap", "path", "exchanges"}
@@ -213,7 +218,7 @@ def _web_send(opts: dict[str, str | None], labels: list[str] | None) -> list[str
         raise ec.Unsupported(_web_requires(key, "STATUSLEN", "STATUSTEXT"), [key])
     if "DOCSTATUS" in opts and "DOCTOKEN" not in opts:
         raise ec.Unsupported(_web_requires(key, "DOCSTATUS", "DOCTOKEN"), [key])
-    if (why := code_page_pair_refusal(opts, key)) is not None:
+    if (why := code_page_pair_refusal(opts, key, send_region_default(opts))) is not None:
         raise ec.Unsupported(why, [key])
     for o in (
         "FROMLENGTH",
@@ -460,6 +465,8 @@ def _web_forms(form: str, opts: dict[str, str | None], labels: list[str] | None)
     kind = next(k for k in _WEB_KIND if k in opts)
     key = f"WEB {form} {kind}"
     ec._check_spec(key, opts, ("WEB", form), lambda bad: [f"{key} {o}" for o in bad])
+    if form in ("READ", "STARTBROWSE") and (why := code_page_read_refusal(opts, key, kind)) is not None:
+        raise ec.Unsupported(why, [key])  # #8059 (X38): the identity code page only, as the translator
     item = f"MOVE {_WEB_KIND[kind]} TO GG-ITEM"
     if form == "ENDBROWSE":
         return [item] + ec._call("GGCWEBR", []) + ec._resp(opts, True, labels)
@@ -602,8 +609,8 @@ def _cobol_web(kv: dict[str, str], data: bytes, enc: str) -> dict[str, Any]:
     def text(h: str) -> str:
         return "" if h == "-" else bytes.fromhex(h).decode(enc)
 
-    body = kv.get("body") == "1"
-    out: dict[str, Any] = {"host": text(kv["host"]), "method": kv["method"], "path": text(kv["path"]), "query": text(kv["query"]),
+    body = kv.get("body") == "1"  # method '-' (#9630): a failed converse, no request went out
+    out: dict[str, Any] = {"host": text(kv["host"]), "method": "" if kv["method"] == "-" else kv["method"], "path": text(kv["path"]), "query": text(kv["query"]),
            "mediatype": text(kv["media"]) if body else None, "body": data.decode(enc) if body else None,
            "resp": int(kv["resp"]), "resp2": int(kv["resp2"])}  # fmt: skip
     if "headers" in kv:  # #7525: the session's headers (WEB WRITE HTTPHEADER SESSTOKEN), "name: value" a line

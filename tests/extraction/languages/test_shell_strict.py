@@ -122,7 +122,7 @@ _SHELL_SIMPLE_CASES = [
     # --- PHASE 5 ---
     ("telemetry", "logger 'message'", "true"),
     ("debug_prints", "echo 'debug info'", "true"),
-    ("panics_and_aborts", "abort", "echo done"),
+    ("panics_and_aborts", "exit 1", "return 1"),
     ("thread_sleeps", "sleep 5", "date"),
     ("sync_locks", "flock /tmp/lock", "echo lock"),
     ("immutability_locks", "readonly CONST=1", "local CONST=1"),
@@ -152,7 +152,7 @@ def test_shell_signature_positive_and_negative(signature, positive, negative):
 def test_shell_dependency_capture_extracts_sourced_path():
     """
     `_dependency_capture` is the capture-group sibling of `import`, used by
-    the Network Graph / Supply Chain Firewall to extract the exact sourced
+    the Network Graph / Import Policy Gate to extract the exact sourced
     path rather than just detecting presence.
     """
     pattern = SHELL_RULES["_dependency_capture"]
@@ -182,6 +182,23 @@ def test_shell_dependency_capture_keeps_literal_tail_after_a_closed_variable_quo
     ]:
         m = pattern.search(line)
         assert m and m.group(1) == want, line
+
+
+def test_shell_dependency_capture_reads_a_command_substitution_path_whole():
+    """#3641: `$(dirname "$0")/x.sh` holds spaces and quotes; the capture keeps the whole
+    word. A substitution with no literal path after it stays as before."""
+    pattern = SHELL_RULES["_dependency_capture"]
+    for line, want in [
+        ('. "$(dirname "$0")/x.sh"', '$(dirname "$0")/x.sh'),
+        ('. "$(cd "$(dirname "$0")" && pwd)/x.sh"', '$(cd "$(dirname "$0")" && pwd)/x.sh'),
+        (". `dirname $0`/x.sh", "`dirname $0`/x.sh"),
+        ('. "$(dirname "$0")"/x.sh', '$(dirname "$0")"/x.sh'),
+        (". $(which foo)", "$(which"),
+    ]:
+        m = pattern.search(line)
+        assert m and m.group(1) == want, line
+    for payload in (". $(" * 20000, ". $(" + "(" * 50000, ". $(" + "a()" * 30000, ". `" * 20000):
+        assert_redos_immune(pattern, payload)
 
 
 def test_shell_dead_code_single_comment_style_confirmed_no_second_style():
@@ -472,7 +489,8 @@ def test_shell_time_date_logic_flag_and_format_trailing_boundary_regression():
     pattern = SHELL_RULES["time_date_logic"]
     assert pattern.search("date +%Y-%m-%d"), "'date +FORMAT' form still didn't match"
     assert pattern.search("date -u"), "'date -u' flag form still didn't match"
-    assert pattern.search("sleep 5"), "bare sleep form regressed"
+    # #9338: a sleep is not a clock value (thread_sleeps owns it), so the old `sleep` alternative is gone.
+    assert not pattern.search("sleep 5"), "sleep is thread_sleeps', not time_date_logic"
     assert not pattern.search("updated_at=1"), "'update'-shaped word incorrectly matched"
 
 
@@ -544,9 +562,9 @@ def test_shell_ambiguity_sweep_shared_literals_are_not_bugs():
     - `safety` <-> `cleanup` on `trap '...' EXIT`: an EXIT trap is
       simultaneously defensive programming (guaranteed cleanup on exit) AND
       a resource-cleanup/teardown construct -- both are correct.
-    - `high_risk_execution` <-> `panics_and_aborts` on `kill`: sending a
-      signal is genuinely both a high-risk system call AND a
-      forceful-execution-interrupt construct.
+    - `high_risk_execution` <-> `panics_and_aborts` on `kill` was retired by
+      #9338: `kill` signals another process, it does not end this shell, so
+      only `exit` is an abort (a high-risk call stays high_risk_execution's).
     """
     structural_boundaries = SHELL_RULES["structural_boundaries"]
     encapsulation = SHELL_RULES["encapsulation"]
@@ -578,7 +596,7 @@ def test_shell_ambiguity_sweep_shared_literals_are_not_bugs():
 
     kill_call = "kill -HUP $pid"
     assert high_risk_execution.search(kill_call)
-    assert panics_and_aborts.search(kill_call)
+    assert not panics_and_aborts.search(kill_call)
 
 
 def test_shell_api_contract_2730():
@@ -606,3 +624,28 @@ def test_shell_api_contract_2730():
 
     # ReDoS detonation on an unterminated flag run.
     assert_redos_immune(api, "export " + "-f " * 40000, timeout_sec=3.0)
+
+
+def test_shell_recall_gaps_nameref_errexit_positional_default():
+    """#9475 recall gaps: a nameref in any flag cluster, `set -o errexit|nounset`, a non-\\w positional default."""
+    pointers = SHELL_RULES["pointers"]
+    for src in ("local -n ref=x", "declare -nx ref=x", "declare -rn ref=x", "typeset -n ref=x", "echo ${!ref}"):
+        assert pointers.search(src), src
+    for src in ("declare -a arr", "local -i n=1", "declare -x ref=x", "echo -n hi"):
+        assert not pointers.search(src), src
+    safety = SHELL_RULES["safety"]
+    for src in ("set -o errexit", "set -o nounset", "set -o pipefail", "set -e"):
+        assert safety.search(src), src
+    for src in ("set +o errexit", "set -o noclobber"):
+        assert not safety.search(src), src
+    di = SHELL_RULES["dependency_injection"]
+    for src in ("${1:-us-east-1}", "${1:-/tmp}", "${2:-a.b}", "${1:-production}"):
+        assert di.search(src), src
+    for src in ("${1:-}", "${3:-x}", "${1:-$x}", "${1:+x}"):
+        assert not di.search(src), src
+
+
+def test_shell_dependency_injection_redos_immunity():
+    pattern = SHELL_RULES["dependency_injection"]
+    assert_redos_immune(pattern, "${1:-" + "a" * 40000, timeout_sec=3.0)
+    assert_redos_immune(pattern, "${1:-a/" * 20000, timeout_sec=3.0)

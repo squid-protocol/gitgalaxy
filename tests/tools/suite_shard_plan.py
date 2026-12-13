@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import subprocess
 import sys
 from pathlib import Path
 
@@ -47,25 +48,165 @@ E2E_TIMEOUT_FLOOR, E2E_TIMEOUT_CEILING = 30, 45  # minutes
 # Gate: every leg is (os, python, SPEED over the Linux seconds). A leg's parts share GATE_MAX_PARTS of the pool each.
 GATE_SETUP_S = 480  # recalibrated #5919: Windows and macOS installs take ~8 min; 240 s planned one Ubuntu part and caps below the measured legs
 GATE_TARGET_S = 20 * 60
-GATE_MAX_PARTS = 4
+GATE_MAX_PARTS = (
+    5  # #10961: windows 3.11 ran 4 parts at 17-31 min against the 32 min ceiling; a slow leg splits further
+)
 GATE_TIMEOUT_FLOOR, GATE_TIMEOUT_CEILING = 20, 35
 STEP_MARGIN_MIN = 3  # step_timeout = leg timeout - 3 (#5764): expressions have no arithmetic
+# #8701: windows 3.12 planned at speed 1.3 got 2 parts (18 min planned) but part 1 measured 25 min; it now plans at 1.6 like 3.11 (3 parts).
+# #8701: the cap is already raised: SLOWEST_SEEN_MIN 25 x SEEN_HEADROOM gives windows 3.12 timeout 33 / step 30, 3+ min over
+# the 25:06 that failed. Lower that 25 only after 5 scheduled runs on the 3-part plan are measured (it was seen on 2 parts).
+# #8572: windows 3.12 part 1 ran 25 min on 2026-11-19 (all tests passed, the 25-min step cap killed it); 3.11 reached 21.
 # #5764: the slowest minutes seen per (os, python) part on the Gate's runs of 2026-10-14..20 (windows 3.11 was 25 min as 2
 # parts; as 3 parts it is an estimate: re-measure). A leg's cap keeps SEEN_HEADROOM over it whatever the durations say: a
 # cache on another basis than the committed file (2026-10-26: the wall-calibrated nightly planned every leg at the floor)
 # must not plan a cap below a time a leg has actually taken.
 SLOWEST_SEEN_MIN = {
-    ("windows-latest", "3.11"): 18,
-    ("windows-latest", "3.12"): 19,
+    ("windows-latest", "3.11"): 21,
+    ("windows-latest", "3.12"): 25,
     ("macos-latest", "3.11"): 16,
     ("macos-latest", "3.12"): 17,
 }
 SEEN_HEADROOM = 1.3
+# #9660: the step cap is the leg cap - STEP_MARGIN_MIN, so worst x 1.3 alone leaves 0.3 x worst - 3 min: under the 3 min
+# gate_leg_margin demands for any leg whose worst wall is under 20 min (ubuntu 3.11 part 2: 18.1 min, cap 21, margin 2.9).
+# The step cap itself is floored at worst + GATE_MIN_MARGIN_MIN + GATE_MARGIN_SLACK_MIN.
+GATE_MIN_MARGIN_MIN = 3  # gate_leg_margin's --min-margin default (a test pins them equal)
+GATE_MARGIN_SLACK_MIN = 1
+# 2026-11-23 (#8701): SLOWEST_SEEN_MIN above is a hand-typed table that a person re-typed after every red night (#8944,
+# #8975: bump, fail, bump). It is now only the cold-start default. The plan reads the real wall minutes of each
+# (os, python, parts) leg over the latest HISTORY_RUNS Gate runs of main: with HISTORY_MIN_OBS or more observations the
+# MEASURED worst wall x SEEN_HEADROOM is the cap's floor, and a leg measured slower than SPLIT_ABOVE_MIN at n parts is
+# planned with one more part (up to the pool cap), so a slow leg is rebalanced before its cap is raised past the ceiling.
+# A cut leg counts at its cap (gate_leg_margin.is_measured), so a leg that was killed raises its own next cap. History
+# that cannot be read never fails the plan: the table is used.
+# #10235: the runs are the nightly AND the post-merge dispatches (about 10 a day; windows 3.12 part 3 of 3 was cut at
+# 24 min while the plan read nightlies only). 20 runs is about two days. A part count with too few observations of its
+# own (a busy queue halves the parts; a leg just rebalanced) is judged from the walls measured at MORE parts, scaled up
+# (`split_wall`), and a split that measured walls ask for is bounded by GATE_MAX_PARTS, not the busy cap.
+# #10552: that leg's CAP is also never sized below the walls measured at fewer parts (`worst_wall`).
+HISTORY_RUNS = 20
+HISTORY_MIN_OBS = 3
+SPLIT_ABOVE_MIN = GATE_TARGET_S / 60 * 1.15
 LEGS = (
     ("ubuntu-latest", "3.11", 1.0), ("ubuntu-latest", "3.12", 1.0),
-    ("windows-latest", "3.11", 1.6), ("windows-latest", "3.12", 1.3),
+    ("windows-latest", "3.11", 1.6), ("windows-latest", "3.12", 1.6),
     ("macos-latest", "3.11", 1.3), ("macos-latest", "3.12", 1.3),
 )  # fmt: skip
+
+
+def leg_walls(jobs_by_run: list[list[dict]]) -> dict[tuple[str, str, int], list[float]]:
+    """(os, python, parts) -> the wall minutes of every measured `Full Suite` step of that leg in the runs' jobs."""
+    import gate_leg_margin as glm  # only the plan job with history needs it, and its sparse checkout
+
+    out: dict[tuple[str, str, int], list[float]] = {}
+    for jobs in jobs_by_run:
+        for job in jobs:
+            leg = glm.parse_leg(job.get("name", ""))
+            if (
+                not leg
+                or not job.get("completed_at")
+                or job.get("conclusion") == "skipped"
+                or not glm.is_measured(job, leg)
+            ):
+                continue
+            out.setdefault((leg["os"], leg["python"], leg["splits"]), []).append(glm.step_minutes(job))
+    return out
+
+
+# full-suite-gate.yml drops ubuntu-latest 3.12 from nightly/post-merge main runs (#5953),
+# so its history bucket is empty; fall back to ubuntu-latest 3.11 on the same OS (#10425).
+HISTORY_FALLBACK_PY: dict[tuple[str, str], str] = {
+    ("ubuntu-latest", "3.12"): "3.11",
+}
+
+
+def _seen_walls(
+    os_name: str, py: str, splits: int, history: dict[tuple[str, str, int], list[float]] | None
+) -> list[float]:
+    """Measured walls for `(os_name, py, splits)`, using `HISTORY_FALLBACK_PY` for legs omitted from main runs."""
+    hist = history or {}
+    exact = hist.get((os_name, py, splits), [])
+    if len(exact) >= HISTORY_MIN_OBS:
+        return exact
+    fb_py = HISTORY_FALLBACK_PY.get((os_name, py))
+    if fb_py is not None:
+        fb = hist.get((os_name, fb_py, splits), [])
+        if len(fb) >= HISTORY_MIN_OBS:
+            return fb
+    return exact
+
+
+def worst_wall(os_name: str, py: str, splits: int, history: dict[tuple[str, str, int], list[float]] | None) -> float:
+    """The worst wall (minutes) that sizes the cap of a leg at `splits` parts; 0 when there is nothing to go on.
+
+    HISTORY_MIN_OBS or more walls at `splits` (or a sibling Python on the same OS) speak for themselves. Otherwise it
+    is the slower of SLOWEST_SEEN_MIN and the walls measured at FEWER parts (the sibling's when the leg has none): a
+    part count the plan has only just chosen must not get a shorter cap than the plan it replaces (#10552)."""
+    seen = _seen_walls(os_name, py, splits, history)
+    if len(seen) >= HISTORY_MIN_OBS:
+        return max(seen)
+    fewer = 0.0
+    for version in (py, HISTORY_FALLBACK_PY.get((os_name, py))):
+        fewer = max(
+            (
+                max(walls)
+                for (o, p, parts), walls in (history or {}).items()
+                if (o, p) == (os_name, version) and parts < splits and len(walls) >= HISTORY_MIN_OBS
+            ),
+            default=0.0,
+        )
+        if fewer:
+            break
+    return max(fewer, SLOWEST_SEEN_MIN.get((os_name, py), 0))
+
+
+def step_floor(os_name: str, py: str, splits: int, history: dict[tuple[str, str, int], list[float]] | None) -> int:
+    """The lowest step cap (minutes) the planner writes for a leg at `splits` parts; 0 when it has nothing to go on.
+
+    Built on `worst_wall`. gate_leg_margin's `--replan` asks this too, so the report and the plan cannot disagree
+    (#10204, #10425)."""
+    worst = worst_wall(os_name, py, splits, history)
+    return math.ceil(worst + GATE_MIN_MARGIN_MIN + GATE_MARGIN_SLACK_MIN) if worst else 0
+
+
+def split_wall(os_name: str, py: str, splits: int, history: dict[tuple[str, str, int], list[float]] | None) -> float:
+    """The measured worst wall (minutes) that says whether `splits` parts are too few; 0 with nothing measured.
+
+    HISTORY_MIN_OBS or more observations at `splits` (or a sibling Python on the same OS) speak for themselves.
+    Otherwise the walls measured at more parts imply `worst x parts / splits` (#10235). SLOWEST_SEEN_MIN is never
+    read here: the table splits nothing."""
+    seen = _seen_walls(os_name, py, splits, history)
+    if len(seen) >= HISTORY_MIN_OBS:
+        return max(seen)
+    implied = (
+        max(walls) * parts / splits
+        for (o, p, parts), walls in (history or {}).items()
+        if (o, p) == (os_name, py) and parts > splits and len(walls) >= HISTORY_MIN_OBS
+    )
+    exact_implied = max(implied, default=0.0)
+    if exact_implied > 0.0:
+        return exact_implied
+    fb_py = HISTORY_FALLBACK_PY.get((os_name, py))
+    if fb_py is None:
+        return 0.0
+    fb_implied = (
+        max(walls) * parts / splits
+        for (o, p, parts), walls in (history or {}).items()
+        if (o, p) == (os_name, fb_py) and parts > splits and len(walls) >= HISTORY_MIN_OBS
+    )
+    return max(fb_implied, default=0.0)
+
+
+def load_history(runs: int = HISTORY_RUNS) -> dict[tuple[str, str, int], list[float]]:
+    """Measured leg walls over the latest Gate runs of main; {} (and a note on stderr) when they cannot be read."""
+    try:
+        import gate_leg_margin as glm
+
+        return leg_walls(glm.main_jobs(runs))
+    except (ImportError, OSError, ValueError, KeyError, subprocess.CalledProcessError) as e:
+        print(f"history: unavailable ({type(e).__name__}); leg caps use the committed table", file=sys.stderr)
+        return {}
 
 
 def load_durations(path: Path | None = None) -> dict[str, float]:
@@ -88,15 +229,21 @@ def smoke_plan(durations: dict[str, float], waiting: int | None = None) -> dict:
     return {"matrix": {"group": list(range(1, n + 1))}, "splits": n, "timeout": t}
 
 
-def e2e_plan(durations: dict[str, float], waiting: int | None = None) -> dict:
+def e2e_plan(durations: dict[str, float], waiting: int | None = None, walls: list[float] | None = None) -> dict:
     """{"matrix": {"group": [1..N]}, "splits": N, "timeout": minutes} for the Equivalence E2E shards."""
     cap = sp.pool_cap(E2E_MAX_SHARDS, waiting)
     n = max(1, sp.shards_for(durations, E2E_SETUP_S, E2E_JOBS, E2E_TARGET_S, cap))
     t = sp.timeout_minutes(durations, n, E2E_SETUP_S, E2E_JOBS, E2E_TIMEOUT_FLOOR, E2E_TIMEOUT_CEILING)
+    if walls:
+        t = sp.measured_timeout_minutes(t, walls, floor=E2E_TIMEOUT_FLOOR, ceiling=E2E_TIMEOUT_CEILING)
     return {"matrix": {"group": list(range(1, n + 1))}, "splits": n, "timeout": t}
 
 
-def gate_plan(durations: dict[str, float], waiting: int | None = None) -> dict:
+def gate_plan(
+    durations: dict[str, float],
+    waiting: int | None = None,
+    history: dict[tuple[str, str, int], list[float]] | None = None,
+) -> dict:
     """{"matrix": [leg, ...]}: every leg of every part, the shape the Gate's `include` has today. A Windows leg runs
     `even` (the Linux seconds mislead there, #4906), so its tests weigh the same."""
     cap = sp.pool_cap(GATE_MAX_PARTS, waiting)
@@ -106,8 +253,13 @@ def gate_plan(durations: dict[str, float], waiting: int | None = None) -> dict:
         even = os_name.startswith("windows")
         weight = {k: (mean if even else v) * speed for k, v in durations.items()}
         n = max(1, sp.shards_for(weight, GATE_SETUP_S, JOBS, GATE_TARGET_S, cap))
+        while n < GATE_MAX_PARTS and split_wall(os_name, py, n, history) > SPLIT_ABOVE_MIN:
+            n += 1  # measured too slow at n parts: one more part, not a longer cap
         t = sp.timeout_minutes(weight, n, GATE_SETUP_S, JOBS, GATE_TIMEOUT_FLOOR, GATE_TIMEOUT_CEILING)
-        t = min(GATE_TIMEOUT_CEILING, max(t, math.ceil(SLOWEST_SEEN_MIN.get((os_name, py), 0) * SEEN_HEADROOM)))
+        worst = worst_wall(os_name, py, n, history)
+        floor = step_floor(os_name, py, n, history)
+        margin_floor = floor + STEP_MARGIN_MIN if floor else 0
+        t = min(GATE_TIMEOUT_CEILING, max(t, math.ceil(worst * SEEN_HEADROOM), margin_floor))
         for part in range(1, n + 1):
             leg = {"os": os_name, "python-version": py, "part": part, "splits": n}
             if even:
@@ -124,10 +276,24 @@ def main(argv: list[str] | None = None) -> int:
     what.add_argument("--e2e", action="store_true", help="the Equivalence E2E shards")
     ap.add_argument("--durations", type=Path, help="the durations file (default: .test_durations)")
     ap.add_argument("--waiting", type=int, help="queued PR jobs (halves the part cap past ci_shard_plan.BUSY_ABOVE)")
+    ap.add_argument(
+        "--history-runs",
+        type=int,
+        default=0,
+        help="--gate / --e2e: read this many recent completed runs' measured shard walls (0 = off)",
+    )
     args = ap.parse_args(argv)
     try:
         d = load_durations(args.durations or (E2E_DURATIONS if args.e2e else None))
-        p = (smoke_plan if args.smoke else e2e_plan if args.e2e else gate_plan)(d, args.waiting)
+        if args.gate:
+            p = gate_plan(d, args.waiting, load_history(args.history_runs) if args.history_runs else None)
+        elif args.e2e:
+            walls = (
+                sp.recent_job_walls("equivalence-e2e.yml", "shard ", args.history_runs) if args.history_runs else None
+            )
+            p = e2e_plan(d, args.waiting, walls)
+        else:
+            p = smoke_plan(d, args.waiting)
     except sp.PlanError as e:
         print(f"::error::{e}", file=sys.stderr)
         return 1

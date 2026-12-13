@@ -21,7 +21,7 @@ The following file is a load-bearing "God Node." It possesses extreme cumulative
     * *Note:* This file is considered a severe "Blind Bottleneck" with a Severity Score of 33333.3 (High Blast Radius × 100% Documentation Risk). Modifying this file is flying blind without explicit context.
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER.** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER.** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 * **Security Posture:** While no explicit injection surfaces were detected in the scanned matter, you must treat all hardware configuration strings and network bridging commands within `baremetal.sh` as highly sensitive. Do not expose these configurations to untrusted external inputs.
 
 ## 5. Environmental Tooling (The Oracle)

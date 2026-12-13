@@ -57,7 +57,7 @@ a filed defect. After that, a red dot is a defect by construction.
 
 | layer | question | fact today |
 |---|---|---|
-| **0 · stream** | what text a rule sees | comments stripped by lexical family (`prism.py`); string literals never masked, for any rule, any language (#2535). Uniform, correct, and written down nowhere a rule author would read it — the corpus discovered it by decoy migration (rosetta #17, #71, #73). |
+| **0 · stream** | what text a rule sees | comments stripped by lexical family (`prism.py`); string literals masked by default for every code-stream rule in the string-masked languages (2026-11-29; never masked before, #2535), still unmasked elsewhere. Written down nowhere a rule author would read it until the stream contract — the corpus discovered it by decoy migration (rosetta #17, #71, #73). |
 | **1 · count** | what one hit means | 2 of ~56 signals have a contract (`api`, `args`). Six proximity pairs in `spatial_correlation.py` add to `counts[...]` in place — recorded `state_mutation` is raw + 2 × cascading hits. A weighted count cannot be held equal by a corpus that plants two mutations; the ledger's `state-flux-branch-weighting` (11 cells) is this. |
 | **2 · score** | how counts combine | `_calc_state_flux` subtracts declarations from writes; `control_flow_ratio` divides by an unplanted vocabulary tally; `raw_arch_api` bands per-file against per-function. Five open issues (#2705, #2770, #2771, #2772, #2655's residue) are the same defect: no stated unit per input. |
 
@@ -69,7 +69,7 @@ counts["state_mutation"] += cascading_flux * 2   # +2 on top of the raw hit = x3
 mitigations["amplified_cascading_flux"] = ... + cascading_flux
 
 # gitgalaxy/metrics/signal_processor.py:1786
-net_volatility = max(0.0, raw_flux - (freeze_hits * 0.5))   # writes minus declarations
+net_volatility = max(0.0, raw_flux - (freeze_hits * 0.5))   # writes minus declarations (freeze_hits = Immutability: const/readonly/final)
 ```
 
 #2631 documented the ×3 and made the raw count recoverable (`raw = recorded − 2 × amplified`),

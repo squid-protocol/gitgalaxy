@@ -1,0 +1,14 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "health-hcmapl01",
+  "entries": [
+    {
+      "unit": "NO-ADD",
+      "line": 179,
+      "kind": "EVALUATE",
+      "outcome": "WHEN@180",
+      "family": "C",
+      "reason": "EVALUATE CA-RETURN-CODE / When 70 in NO-ADD (HCMAPL01.cbl:179-180): NO-ADD is entered only by the GO TO after EXEC CICS LINK HCMABA01 when CA-RETURN-CODE > 0. HCMABA01 MOVEs '00' to CA-RETURN-CODE (HCMABA01.cbl:97) before anything it returns from, the LINK passes 32500 bytes so its EIBCALEN 0 ABEND is not taken, and the only values it or the programs it LINKs (HCMADB01, HCMADB02) then MOVE to CA-RETURN-CODE are '00' (HCMADB01.cbl:127, HCMADB02.cbl:149), '98' (HCMABA01.cbl:107, HCMADB01.cbl:137, HCMADB02.cbl:159) and '90' (HCMADB01.cbl:190, HCMADB02.cbl:284); no statement in the three writes the record as a group. 70 is never one of them. branch_solver reports a witness for this outcome because it does not carry the linked programs' values. This supersedes the health-hcmapl01 case note that left the outcome open."
+    }
+  ]
+}

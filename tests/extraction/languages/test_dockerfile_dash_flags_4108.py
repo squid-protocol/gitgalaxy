@@ -16,6 +16,11 @@ FIRES = [
     ("telemetry", "ENV LOG_LEVEL=info"),
     ("test_skip", "RUN npx jest --passWithNoTests"),
     ("test_skip", "RUN npm install --no-audit"),
+    # #7863: `-D` is a word char, so a bare leading \b never matched `-DskipTests`.
+    ("test_skip", "RUN mvn package -DskipTests"),
+    ("test_skip", "RUN mvn package -DskipTests=true"),
+    ("test_skip", "RUN mvn package -Dmaven.test.skip=true"),
+    ("test_skip", "RUN build skipTests"),
 ]
 NO_FIRE = [
     ("memory_alloc", "RUN echo x--memory=1"),
@@ -23,6 +28,9 @@ NO_FIRE = [
     ("telemetry", "CMD app x--log-level debug"),
     ("test_skip", "RUN app --no-auditing"),
     ("test_skip", "RUN app x--no-audit"),
+    ("test_skip", "RUN mvn xskipTests"),
+    ("test_skip", "RUN mvn x-DskipTests"),
+    ("test_skip", "RUN mvn -DskipTestsX"),
 ]
 
 

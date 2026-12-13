@@ -24,7 +24,7 @@ The following files are load-bearing "God Nodes" possessing extreme cumulative r
 * `Luminary099/R31.agc` (House of Cards / Blind Bottleneck)
 
 ## 4. Threat & Security Boundaries
-**Status: SECURE PERIMETER (HISTORICAL ARCHIVE).** Structural XGBoost Threat Intelligence audits have flagged 0 malicious artifacts and 0 Agentic RCE funnels. 
+**Status: SECURE PERIMETER (HISTORICAL ARCHIVE).** Structural audits have flagged 0 Agentic RCE funnels. No malware claim: the malware classifier never ran with a trained model and was removed (2026-11-19, research pending, #8430). 
 
 **CRITICAL WARNINGS:**
 1. **Raw Memory Manipulation:** Almost the entirely of the repository relies on raw memory manipulation, direct bank switching, and hardware-level register access (e.g., `PINBALL_NOUN_TABLES.agc` and `POWERED_FLIGHT_SUBROUTINES.agc`). Treat all variables as direct physical memory addresses.

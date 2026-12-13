@@ -1,0 +1,3 @@
+INSERT INTO HCZMSA1.patient (patientId, userName, firstName, lastName, dateOfBirth, insCardNumber, address, city, postcode, phoneMobile, emailAddress) VALUES (1, 'SEEDUSER1', 'Seed', 'One', '1980-01-01', '1234567890', '1 Seed Way', 'London', 'AB1 2CD', '07700900001', 'seed@example.org');
+INSERT INTO HCZMSA1.patient (patientId, userName, firstName, lastName, dateOfBirth, insCardNumber, address, city, postcode, phoneMobile, emailAddress) VALUES (3, 'SEEDUSER3', 'Seed', 'Three', '1982-03-03', '1234567893', '3 Seed Way', 'London', 'AB3 2CD', '07700900003', 'seed3@example.org');
+INSERT INTO HCZMSA1.medication (patientId, drugName, strength, amount, route, frequency, identifier, type) VALUES (3, 'Lisinopril', '10mg', 30, 'Oral', 'Once daily', 'LIS-0003', 'RX');

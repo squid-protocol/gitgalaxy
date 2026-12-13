@@ -710,12 +710,9 @@ def louvain_modularity(index: GraphIndex, seed: int = 42, budget: WorkBudget | N
     return _modularity(undirected, _louvain(undirected, seed, 1e-7, budget))
 
 
-_bit_count = getattr(int, "bit_count", None)  # Python >= 3.10; the package supports 3.9
-
-
 def _popcount(bits: int) -> int:
     """The number of set bits in a Python int."""
-    return _bit_count(bits) if _bit_count is not None else bin(bits).count("1")
+    return bits.bit_count()
 
 
 def reach_counts(index: GraphIndex, budget: WorkBudget | None = None) -> tuple[list[int], list[int]]:

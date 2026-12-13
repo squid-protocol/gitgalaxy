@@ -2,6 +2,7 @@ package __PACKAGE__.cobolrt;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** #3827: a number rendered through a numeric-edited PICTURE as COBOL renders it -- Z / * zero suppression,
  *  9, the `.` and `,` insertion characters (which one is the decimal point follows DECIMAL-POINT IS COMMA),
@@ -16,6 +17,98 @@ final class Editing {
     /** The PICTURE's editing symbols; any other character is its currency symbol (#3933). */
     private static final String EDITING = "9Z*.,+-CRDBV0/$";
 
+    private static final ConcurrentHashMap<String, ParsedPic> PIC_CACHE = new ConcurrentHashMap<>();
+
+    private static final class ParsedPic {
+        final String pic;
+        final char symbol;
+        final char decChar;
+        final int decIdx;
+        final char floating;
+        final int floatStart;
+        final int floatEnd;
+        final int digits;
+        final int scale;
+        final boolean allFloating;
+        final boolean hasZOrStar;
+        final boolean hasStar;
+
+        ParsedPic(String rawPic, boolean decimalComma) {
+            String expanded = expand(rawPic);
+            char sym = '$';
+            for (int i = 0; i < expanded.length(); i++) {
+                if (EDITING.indexOf(expanded.charAt(i)) == -1) {
+                    sym = expanded.charAt(i);
+                    break;
+                }
+            }
+            this.symbol = sym;
+            this.pic = sym == '$' ? expanded : expanded.replace(sym, '$');
+            this.decChar = decimalComma ? ',' : '.';
+            int di = this.pic.indexOf('V');
+            if (di == -1) di = this.pic.indexOf(this.decChar);
+            if (di == -1) di = this.pic.length();
+            this.decIdx = di;
+
+            char fl = 0;
+            int fs = -1;
+            int fe = -1;
+            for (char f : new char[] {'$', '+', '-'}) {
+                int a = this.pic.indexOf(f);
+                if (a == -1) continue;
+                int b = a;
+                int n = 1;
+                for (int i = a + 1; i < this.pic.length(); i++) {
+                    char c = this.pic.charAt(i);
+                    if (c == f) {
+                        b = i;
+                        n++;
+                    } else if (",.B0/".indexOf(c) == -1) {
+                        break;
+                    }
+                }
+                if (n >= 2) {
+                    fl = f;
+                    fs = a;
+                    fe = b;
+                    break;
+                }
+            }
+            this.floating = fl;
+            this.floatStart = fs;
+            this.floatEnd = fe;
+
+            int dig = 0;
+            int sc = 0;
+            boolean af = fl != 0;
+            boolean hz = false;
+            boolean hs = false;
+            for (int i = 0; i < this.pic.length(); i++) {
+                char c = this.pic.charAt(i);
+                if (c == 'Z') hz = true;
+                else if (c == '*') hs = true;
+                boolean floatDigit = fl != 0 && c == fl && i > fs && i <= fe;
+                if (c == '9' || c == 'Z' || c == '*' || floatDigit) {
+                    dig++;
+                    if (i > di) sc++;
+                    if (!floatDigit) af = false;
+                }
+            }
+            this.digits = dig;
+            this.scale = sc;
+            this.allFloating = af;
+            this.hasZOrStar = hz || hs;
+            this.hasStar = hs;
+        }
+    }
+
+    private static ParsedPic parsePic(String pic, boolean decimalComma) {
+        String key = (decimalComma ? "C:" : "P:") + pic;
+        ParsedPic cached = PIC_CACHE.get(key);
+        if (cached != null) return cached;
+        return PIC_CACHE.computeIfAbsent(key, k -> new ParsedPic(pic, decimalComma));
+    }
+
     static String format(String pic, BigDecimal value, boolean decimalComma, String currency) {
         return format(pic, value, decimalComma, currency, null, false);
     }
@@ -26,74 +119,26 @@ final class Editing {
     // [rule RT-EDIT-CURRENCY-SIGN] [rule RT-EDIT-FLOATING-INSERTION] [rule RT-EDIT-NONDIGIT-SENDER] [rule RT-EDIT-NUMERIC-EDITING]
     static String format(String pic, BigDecimal value, boolean decimalComma, String currency, String rawDigits,
                          boolean negative) {
-        pic = expand(pic);
-        if (value == null) return pic.replaceAll("[9Z*]", "0");
-        // #3933: the currency symbol -- `$`, or the declared sign / PICTURE SYMBOL -- stands for the whole
-        // currency string; it is read as `$` below
-        char symbol = '$';
-        for (int i = 0; i < pic.length(); i++) {
-            if (EDITING.indexOf(pic.charAt(i)) == -1) {
-                symbol = pic.charAt(i);
-                break;
-            }
-        }
-        String cur = currency != null ? currency : String.valueOf(symbol);
-        pic = pic.replace(symbol, '$');
-        boolean neg = rawDigits != null ? negative : value.compareTo(BigDecimal.ZERO) < 0;
+        ParsedPic pp = parsePic(pic, decimalComma);
+        if (value == null) return expand(pic).replaceAll("[9Z*]", "0");
+        pic = pp.pic;
+        String cur = currency != null ? currency : String.valueOf(pp.symbol);
+        boolean neg = rawDigits != null ? negative : value.signum() < 0;
         BigDecimal abs = value.abs();
 
-        int digits = 0;
-        int scale = 0;
-        char decChar = decimalComma ? ',' : '.';
-
-        int decIdx = pic.indexOf('V');
-        if (decIdx == -1) decIdx = pic.indexOf(decChar);
-        if (decIdx == -1) decIdx = pic.length();
-
-        // #3933: a floating insertion string -- two or more of `$`, `+` or `-`, with only the insertion
-        // characters , . B 0 / between them (IBM Enterprise COBOL Language Reference, PICTURE clause,
-        // "Floating insertion editing"). Its first symbol is the sign / currency position only; each other
-        // one is a digit position.
-        char floating = 0;
-        int floatStart = -1;
-        int floatEnd = -1;
-        for (char f : new char[] {'$', '+', '-'}) {
-            int a = pic.indexOf(f);
-            if (a == -1) continue;
-            int b = a;
-            int n = 1;
-            for (int i = a + 1; i < pic.length(); i++) {
-                char c = pic.charAt(i);
-                if (c == f) {
-                    b = i;
-                    n++;
-                } else if (",.B0/".indexOf(c) == -1) {
-                    break;
-                }
-            }
-            if (n >= 2) {
-                floating = f;
-                floatStart = a;
-                floatEnd = b;
-                break;
-            }
-        }
-
-        boolean allFloating = floating != 0;
-        for (int i = 0; i < pic.length(); i++) {
-            char c = pic.charAt(i);
-            boolean floatDigit = floating != 0 && c == floating && i > floatStart && i <= floatEnd;
-            if (c == '9' || c == 'Z' || c == '*' || floatDigit) {
-                digits++;
-                if (i > decIdx) scale++;
-                if (!floatDigit) allFloating = false;
-            }
-        }
+        int digits = pp.digits;
+        int scale = pp.scale;
+        char decChar = pp.decChar;
+        int decIdx = pp.decIdx;
+        char floating = pp.floating;
+        int floatStart = pp.floatStart;
+        int floatEnd = pp.floatEnd;
+        boolean allFloating = pp.allFloating;
 
         String raw = rawDigits != null ? rawDigits
                 : abs.setScale(scale, RoundingMode.HALF_UP).toPlainString().replace(".", "");
-        while (raw.length() < digits) raw = "0" + raw;
-        if (raw.length() > digits) raw = raw.substring(raw.length() - digits);
+        if (raw.length() < digits) raw = "0".repeat(digits - raw.length()) + raw;
+        else if (raw.length() > digits) raw = raw.substring(raw.length() - digits);
 
         // one output string per PICTURE position: a floating symbol is placed after the positions it passes
         String[] cells = new String[pic.length()];

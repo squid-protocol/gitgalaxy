@@ -86,7 +86,24 @@ _RUST_SIMPLE_CASES = [
     ("serialization_parsing", "serde_json::from_str(s)", "let x = 1;"),
     ("regex_execution", "Regex::new(pattern)", "let x = 1;"),
     ("time_date_logic", "std::time::Instant::now()", "let x = 1;"),
+    ("time_date_logic", "Instant::now()", "let x = 1;"),
+    ("time_date_logic", "Duration::from_secs(1)", "let x = 1;"),
+    ("time_date_logic", "SystemTime::now()", "let x = 1;"),
+    ("time_date_logic", "Instant::now()", "MyInstant::now()"),
+    ("panics_and_aborts", "unreachable!()", "let unreachable_code = 1;"),
+    ("panics_and_aborts", "unimplemented!()", "let unimplemented_x = 1;"),
     ("ipc_rpc_bridges", 'std::process::Command::new("ls")', "let x = 1;"),
+    ("panics_and_aborts", "exit(1)", "let exit_code = 1;"),
+    ("panics_and_aborts", "exit(1)", "fn exit(code: i32) {}"),
+    ("panics_and_aborts", "exit(1)", "app.exit(1)"),
+    ("thread_sleeps", "sleep(Duration::from_secs(1))", "let sleeper = 1;"),
+    ("thread_sleeps", "time::sleep(d).await", "let sleeper = 1;"),
+    ("thread_sleeps", "thread::sleep(d)", "fn sleep(d: u64) {}"),
+    ("thread_sleeps", "sleep(d)", "worker.sleep(d)"),
+    ("io", "TcpStream::connect(addr)", "let tcp_stream_x = 1;"),
+    ("io", "TcpListener::bind(addr)", "let x = 1;"),
+    ("io", "OpenOptions::new()", "let x = 1;"),
+    ("io", "io::stdout().flush()", "let x = 1;"),
 ]
 
 
@@ -273,6 +290,62 @@ def test_rust_bitwise_ops_vs_closures_no_false_collision():
     assert not closures.search(shift)
 
 
+def test_rust_bitwise_ops_counts_binary_and_or_in_operator_position_9340():
+    """#9340: `&` / `|` / `&=` / `|=` count between operands; references, closure pipes and or-patterns do not."""
+    rule = RUST_RULES["bitwise_ops"]
+    counts = [
+        "let m = a & b;",
+        "let m = x | y;",
+        "flags |= F;",
+        "mask &= k;",
+        "let m = (a) & mask;",
+        "let m = v[i] | 1;",
+        "let m = x as u32 & 0xff;",
+        "v.iter().map(|a| a | 1)",
+        "let r = ((i128::from(a)) >> 64) as i64;",
+    ]
+    for line in counts:
+        assert rule.search(line), line
+    ignored = [
+        "let r = &x;",
+        "f(&mut y);",
+        "for a in &v {",
+        "return &x;",
+        "let r = &*p;",
+        "fn f(x: &str) {}",
+        "let f = |a| a + 1;",
+        "let f = move |x| x;",
+        "if a && b {}",
+        "if a || b {}",
+        "Some(1) | Some(2) => 1,",
+        "fn f() -> Poll<io::Result<()>> {",
+        "let v: Vec<Vec<T>> = x;",
+    ]
+    for line in ignored:
+        assert not rule.search(line), line
+
+
+def test_rust_io_skips_error_and_address_type_paths_9340():
+    """#9340: `std::io::Error`, `IoSlice`, `std::net::SocketAddr`, `Shutdown` move no data; the operations still count."""
+    rule = RUST_RULES["io"]
+    for line in (
+        "fn f() -> std::io::Result<usize> {",
+        "fn f() -> Result<(), std::io::Error> {",
+        "bufs: &[std::io::IoSlice<'_>],",
+        "addr: std::net::SocketAddr,",
+        "s.shutdown_std(std::net::Shutdown::Write);",
+    ):
+        assert not rule.search(line), line
+    for line in (
+        "let f = std::fs::File::open(p)?;",
+        "let s = TcpStream::connect(a).await?;",
+        "let d = UnixDatagram::bind(p)?;",
+        "let l = std::net::TcpListener::bind(a)?;",
+        "let i = std::io::stdin();",
+    ):
+        assert rule.search(line), line
+
+
 def test_rust_explicit_casts_vs_pointers_no_false_collision():
     """
     Known ambiguity pattern from the issue template (already found in C:
@@ -291,6 +364,26 @@ def test_rust_explicit_casts_vs_pointers_no_false_collision():
     raw_ptr = "let p: *const i32 = &x;"
     assert pointers.search(raw_ptr)
     assert not explicit_casts.search(raw_ptr)
+
+
+def test_rust_explicit_casts_raw_pointer_cast_and_encapsulation_pub_in_path_9471():
+    """#9471: `as *const T` / `as *mut T` is a cast; `pub(in path)` is a restricted-visibility marker."""
+    casts = RUST_RULES["explicit_casts"]
+    for line in ("let p = x as *const u8;", "let p = x as *mut T;", "f(&mut v as *mut _)", "x as  *const u8"):
+        assert casts.search(line), line
+    for line in ("use a::b as c;", "<T as Trait>::f()", "let p: *const u8 = q;", "x as *constant", "alias *const u8"):
+        assert not casts.search(line), line
+    encap = RUST_RULES["encapsulation"]
+    for line in ("pub(in crate::a) fn f() {}", "pub(in super::b::c) struct S;", "pub(in  a) const X: u8 = 1;"):
+        assert encap.search(line), line
+    for line in (
+        "pub fn f() {}",
+        "pub(in) fn f() {}",
+        "my_pub(in a) fn f() {}",
+        "pub(inx) fn f() {}",
+        "pub(in a b) fn f() {}",
+    ):
+        assert not encap.search(line), line
 
 
 def test_rust_intentional_double_classification_sweep():
@@ -390,7 +483,8 @@ def test_rust_branch_deep_cases():
     assert branch.search("if let Some(x) = y {")
     assert branch.search("while let Ok(x) = stream.next().await {")
     assert branch.search("foo()?.bar()")
-    assert branch.search("x && y || z")
+    assert not branch.search("x && y || z")  # short_circuit now (#8862)
+    assert RUST_RULES["short_circuit"].search("x && y || z")
     assert branch.search("break 'outer;")
     assert branch.search("continue 'inner;")
     assert branch.search("} else if {")
@@ -399,6 +493,9 @@ def test_rust_branch_deep_cases():
     assert not branch.search("let r#if = true;")
     assert not branch.search("'loop: {")  # The 'loop itself shouldn't trigger branch
     assert not branch.search("T: ?Sized")
+    # #8868: `?` is a conditional early return, a branch; a `?` in a string or a `?Sized` bound is not
+    assert branch.search("let v = read(path)?;")
+    assert not branch.search("fn f<T: ?Sized>(x: &T) {}")
 
 
 def test_rust_args_deep_cases():

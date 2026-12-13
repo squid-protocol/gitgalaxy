@@ -1517,6 +1517,11 @@ class Walk:
             if "RESP" not in t and "NOHANDLE" not in t:
                 self._branch_to(self.handlers["cics"], after, gotos)
             if re.match(r"EXEC CICS (RETURN|XCTL|ABEND)\b", t):
+                # RETURN / XCTL that fail (IMMEDIATE below the highest logical level, an unknown program, a bad
+                # COMMAREA length) give control back to the next statement when the program asked for RESP / NOHANDLE
+                # (a bare one raises the condition: the handler branches above, or the task abends). ABEND never returns.
+                if re.match(r"EXEC CICS (RETURN|XCTL)\b", t) and re.search(r"\b(RESP|NOHANDLE)\b", t):
+                    return after, gotos
                 return None, gotos
         elif t.startswith("EXEC SQL"):
             after = self.sqlcode(after, s.line)
@@ -2005,10 +2010,12 @@ def evaluate_arms(source: Path) -> dict[int, list[str]]:
 def corpus_root(name: str) -> Path:
     import mainframe_corpus as mc  # noqa: PLC0415
 
-    if name in getattr(mc, "CRUCIBLE_CORPORA", {}):
+    if name == "cics-crucible":
         import cics_crucible as ccr  # noqa: PLC0415
 
         return Path(ccr.crucible_path(None))
+    if name in getattr(mc, "CRUCIBLE_CORPORA", {}):  # estate-crucible: its pin's checkout
+        return mc.clone_path(mc.select([name])[0])
     return mc.cache_root() / name
 
 

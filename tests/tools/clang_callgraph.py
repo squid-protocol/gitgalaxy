@@ -46,6 +46,10 @@ C++ (`cpp`) differs in four ways:
 * Internal linkage is `static` or an anonymous namespace: that callee is the
   translation unit's own definition.
 
+A header function's calls are the union over every parse in C++ too (#9328). In a C++20 module unit libclang gives
+a declaration `export`ed inside a namespace a USR without that namespace, so a call walked there matches no
+definition and reads as `external`; walking only the first includer let that one parse decide for the whole repo.
+
 Every edge also has a KIND, from its call sites' cursors (#8161; report-only, the
 gate's per-kind recall): `named` (the source text names the callee), `ctor`,
 `dtor`, `conversion` (the callee is a constructor, destructor or conversion
@@ -118,6 +122,42 @@ _KIND_RANK = {k: i for i, k in enumerate(CALL_KINDS)}
 _OPERATOR = re.compile(r"^operator\W")
 
 
+_LINE_BREAK = re.compile(r"\r\n|\n|\r")
+
+
+def engine_member_name(spelling: str, member_kind: bool) -> str:
+    """The engine's name for a constructor / destructor / conversion operator / member template.
+
+    libclang spells a constructor of a class template with the class's argument list, `S<C, N>`, whether it is a
+    plain constructor or a constructor template (kind FUNCTION_TEMPLATE, which the old kind test missed: fmt's
+    `format_string_checker<Char, ...>`, `fstring<T...>`, `value<Context>`, #9328). An operator's own `<` stays
+    (`operator<`); a conversion operator is spelled `operator char *`, the engine writes `operator char*`.
+    """
+    if not member_kind:
+        return spelling
+    if spelling.startswith("operator"):
+        if spelling[8:9] not in (" ", "\t"):
+            return spelling  # `operator<`, `operator()`: a symbol operator, never cut
+        return re.sub(r"\s+(?=[*&])", "", spelling.split("<")[0])
+    return spelling.split("<")[0]
+
+
+def split_lines(text: str) -> list[str]:
+    """Lines as clang numbers them: break on \\n, \\r\\n and \\r only.
+
+    `str.splitlines` also breaks on \\x85, \\x0c, \\x1c-\\x1e and \\u2028, which a latin-1 decode of
+    UTF-8 text yields from continuation bytes, shifting every later line number (#9328).
+    """
+    lines = _LINE_BREAK.split(text)
+    if lines and lines[-1] == "":
+        lines.pop()
+    return lines
+
+
+def source_lines_of(name: str) -> list[str]:
+    return split_lines(Path(name).read_bytes().decode("latin-1"))
+
+
 class _CallKinds:
     """Classifies call sites by what libclang's cursors expose: the callee's cursor kind, and whether the call sits
     in a macro expansion (a MACRO_INSTANTIATION cursor of a TU parsed with the detailed processing record) whose
@@ -140,7 +180,7 @@ class _CallKinds:
         lines = self.lines.get(name)
         if lines is None:
             try:
-                lines = self.lines[name] = Path(name).read_bytes().decode("latin-1").splitlines()
+                lines = self.lines[name] = source_lines_of(name)
             except OSError:
                 lines = self.lines[name] = []
         chunk = lines[line - 1 : end_line]
@@ -252,14 +292,25 @@ def build(repo: Path, lang: str = "c") -> dict[str, Any]:
         loc = cursor.extent.start
         lines = source_lines.get(loc.file.name)
         if lines is None:
-            lines = source_lines[loc.file.name] = Path(loc.file.name).read_bytes().decode("latin-1").splitlines()
+            lines = source_lines[loc.file.name] = source_lines_of(loc.file.name)
         hit = IMPL_MACRO.match(lines[loc.line - 1]) if 0 < loc.line <= len(lines) else None
         return hit.group(1) if hit and cursor.spelling.endswith(hit.group(1)) else cursor.spelling
+
+    symbol: dict[tuple[str, str, int], str] = {}  # def key -> the symbol the compiler names it (not the macro's arg)
+    first_start: dict[tuple[str, str, int], int] = {}  # (file, name, the name's line) -> the start line first seen
 
     def key_of(cursor) -> tuple[str, str, int] | None:
         loc = cursor.extent.start
         rel = _rel(repo, loc.file.name if loc.file else None)
-        return (rel, macro_name(cursor), loc.line) if rel else None
+        if not rel:
+            return None
+        name = macro_name(cursor)
+        # A leading `__attribute__((destructor))` under `#if defined(__GNUC__) && !defined(_WIN32)` starts the
+        # extent two lines early in the Linux parse and not in the Windows one: one function, two start lines, two
+        # keys, and every edge scored twice (libuv's `uv_library_shutdown`, 465 phantom misses, #9327). The
+        # name's own line is the same in every parse, so the first parse's start stands for all of them.
+        name_line = cursor.location.line if cursor.location.file else loc.line
+        return (rel, name, first_start.setdefault((rel, name, name_line), loc.line))
 
     for src in sources:
         text = src.read_bytes().decode("latin-1")
@@ -283,6 +334,7 @@ def build(repo: Path, lang: str = "c") -> dict[str, Any]:
                 if caller is None:
                     continue
                 defs[caller].add(group)
+                symbol[caller] = top.spelling
                 linkage[caller] = top.storage_class != cindex.StorageClass.STATIC
                 # a header function met again through another .c file is walked again: its macros and types
                 # can differ per includer, so its calls are the union over every parse
@@ -313,6 +365,11 @@ def build(repo: Path, lang: str = "c") -> dict[str, Any]:
     for k, groups in defs.items():
         if not linkage[k]:
             continue
+        # a def the engine names for its macro (`TEST_IMPL(clock_gettime) {` defines `run_test_clock_gettime`) is no
+        # by-name call target: libc's `clock_gettime` is not a call to it, and the macro's own `run_test_*` wrappers
+        # are expansion, not source calls (#9327)
+        if symbol[k] != k[1]:
+            continue
         for g in (BASE,) if BASE in groups else groups:
             by_group[g][k[1]].append(k)
         if BASE in groups and "unix" not in k[0].split("/")[:-1]:
@@ -331,6 +388,10 @@ def build(repo: Path, lang: str = "c") -> dict[str, Any]:
             found = by_group[WINDOWS].get(name) or shared_by_name.get(name, ())
         else:  # another Unix flavour links its own definitions, falling back to the shared ones
             found = by_group[group].get(name) or by_group[BASE].get(name, ())
+        # a translation unit's own external definition is the one its call links to: another platform's copy of the
+        # name (libuv's `uv_get_free_memory` in `linux.c`, `darwin.c`, ...) is a different build, never this caller's
+        # (#9327: 132 edges from a `linux.c` caller to the other platforms' copies)
+        found = [t for t in found if t[0] == caller[0]] or found
         # one function written as several `#if` variants in a file is one unit to the engine: link them all
         targets = [v for t in found if t != caller for v in variants[t[:2]]]
         if not targets and name not in named:
@@ -437,7 +498,7 @@ def _build_cpp(repo: Path) -> dict[str, Any]:
             return None
         lines = source_lines.get(loc.file.name)
         if lines is None:
-            lines = source_lines[loc.file.name] = Path(loc.file.name).read_bytes().decode("latin-1").splitlines()
+            lines = source_lines[loc.file.name] = source_lines_of(loc.file.name)
         hit = GTEST_MACRO.search(lines[loc.line - 1]) if 0 < loc.line <= len(lines) else None
         return hit.group(1) if hit else None
 
@@ -447,10 +508,9 @@ def _build_cpp(repo: Path) -> dict[str, Any]:
         if test:
             return test
         # a partial specialization's constructor is spelled with its arguments: `buffer<T *, U>`
-        name = (
-            cursor.spelling.split("<")[0]
-            if cursor.kind in (kinds.CONSTRUCTOR, kinds.DESTRUCTOR, kinds.CONVERSION_FUNCTION)
-            else cursor.spelling
+        name = engine_member_name(
+            cursor.spelling,
+            cursor.kind in (kinds.CONSTRUCTOR, kinds.DESTRUCTOR, kinds.CONVERSION_FUNCTION, kinds.FUNCTION_TEMPLATE),
         )
         owner, written_in = cursor.semantic_parent, cursor.lexical_parent
         if (
@@ -471,9 +531,9 @@ def _build_cpp(repo: Path) -> dict[str, Any]:
 
     defs: set[tuple[str, str, int]] = set()
     by_usr: dict[str, tuple[str, str, int]] = {}
-    calls: list[tuple[tuple[str, str, int], str, tuple[str, ...], int, str]] = []  # caller, usr, names, line, kind
+    # (caller, usr, names, line, kind), ordered and de-duplicated: a header function is met once per includer
+    calls: dict[tuple[tuple[str, str, int], str, tuple[str, ...], int, str], None] = {}
     static_edges: dict[tuple[tuple, tuple], int] = {}
-    seen_callers: set[tuple[str, str, int]] = set()
 
     def visit(top) -> None:
         if top.kind in scope_kinds:
@@ -489,9 +549,6 @@ def _build_cpp(repo: Path) -> dict[str, Any]:
         usr = top.get_usr()
         if usr and not internal(top):
             by_usr.setdefault(usr, caller)
-        if caller in seen_callers:  # a header function met again through another source file
-            return
-        seen_callers.add(caller)
         for node in top.walk_preorder():
             if node.kind != kinds.CALL_EXPR:
                 continue
@@ -507,7 +564,8 @@ def _build_cpp(repo: Path) -> dict[str, Any]:
                     static_edges.setdefault((caller, callee), node.location.line)
                     call_kinds.note((caller, callee), kind)
             else:
-                calls.append((caller, target.get_usr(), (target.spelling, name_of(target)), node.location.line, kind))
+                names = (target.spelling, name_of(target))
+                calls[(caller, target.get_usr(), names, node.location.line, kind)] = None
 
     for src in sources:
         tu = index.parse(str(src), args=args, options=cindex.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD)

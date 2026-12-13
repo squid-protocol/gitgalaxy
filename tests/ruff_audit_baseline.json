@@ -69,6 +69,5 @@
   "gitgalaxy/tools/cobol_to_java/det/sql.py: ISC004 @75f8f9f83945#0": "Unparenthesized implicit string concatenation in collection",
   "gitgalaxy/tools/cobol_to_java/det/sql.py: ISC004 @ac07f1ad755c#0": "Unparenthesized implicit string concatenation in collection",
   "gitgalaxy/tools/cobol_to_java/det/sql.py: ISC004 @cd921d219caf#0": "Unparenthesized implicit string concatenation in collection",
-  "gitgalaxy/tools/cobol_to_java/port_runner.py: ISC004 @5d2dab4c7799#0": "Unparenthesized implicit string concatenation in collection",
-  "gitgalaxy/tools/terabyte_log_scanning/pii_leak_hunter.py: I001 @c28f83898b96#0": "Import block is un-sorted or un-formatted"
+  "gitgalaxy/tools/cobol_to_java/port_runner.py: ISC004 @5d2dab4c7799#0": "Unparenthesized implicit string concatenation in collection"
 }

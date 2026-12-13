@@ -109,10 +109,7 @@ def test_lookalike_text_does_not_fire(scans, language):
     assert count == 0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="sibling gap (#2899 string-literal shape): crystal's rule matches `Dir.cd` / `ENV[..] =` inside a string literal",
-)
 def test_mutation_text_inside_a_string_literal_does_not_fire(tmp_path):
+    """Was a strict xfail (#2899 string-literal shape); crystal's literal shield (batch 2, 2026-11-30) closes it."""
     got = _scan(tmp_path, {"s.cr": 'puts "Dir.cd is not called"\n'})
     assert got["s.cr"][1] == 0

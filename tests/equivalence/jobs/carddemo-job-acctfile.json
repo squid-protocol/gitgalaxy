@@ -1,0 +1,32 @@
+{
+  "kind": "job",
+  "job": "ACCTFILE",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "steps": [
+    {
+      "case": "carddemo-acctfile-idcams",
+      "idcams": {
+        "deck": "@corpus/app/jcl/ACCTFILE.jcl",
+        "dds": {
+          "ACCTDATA": {
+            "reclen": 300
+          },
+          "ACCTVSAM": {
+            "cluster": "AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS",
+            "reclen": 300,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 11
+              }
+            ]
+          }
+        }
+      },
+      "inputs": {
+        "ACCTDATA": "@corpus/app/data/EBCDIC/AWS.M2.CARDDEMO.ACCTDATA.PS"
+      }
+    }
+  ],
+  "notes": "#10497: ACCTFILE as the JCL ships it, every step IDCAMS, fed the shipped EBCDIC file. No COBOL runs: the oracle is det/idcams_model.py and cobolrt/job/Idcams.java must agree with it. The cluster DD starts as an existing empty cluster (a re-run), so the first-run DELETE of an absent KSDS is not covered."
+}

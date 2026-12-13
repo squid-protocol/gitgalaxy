@@ -1932,6 +1932,193 @@
       "refused_by_name": false,
       "new_class": false,
       "summary": "A DISPLAY in a LINKed program is not captured on the Java side of a CICS equivalence run: an estate with no batch package generates the standalone Sysout (cobolrt/standalone/Sysout.java, writes System.out), while equivalence_cics reads the per-scenario file named by the gitgalaxy.sysout property, which only the batch Sysout appends to. HCT1PL01's inquire scenarios (HCITDB01 `display 'in get threshold info'`, patient id, SQLCODE) therefore show COBOL lines against Java None with every event equal. health-hct1pl01 sets sysout false (its events, the RETURN COMMAREA bytes and the table are compared). Fix: have the generated test redirect System.out into the scenario's .sysout (or make the standalone Sysout honour gitgalaxy.sysout). Sibling gaps: any CICS case whose chain DISPLAYs on an estate without a batch package (none burned so far; CardDemo / CBSA programs have not been swept for it)."
+    },
+    {
+      "id": "P129",
+      "estate": "example-health-apis",
+      "after_round": 9,
+      "side": "harness",
+      "class": "db2",
+      "programs": [
+        "hcimdb01",
+        "hcipdb01",
+        "hcivdb01",
+        "hcm1bi01",
+        "hcmaba01",
+        "hcp1ba01",
+        "hcp1bi01",
+        "hct1bi01",
+        "hct1pl01",
+        "hcv1ba01",
+        "hcv1bi01",
+        "hcv1pl01"
+      ],
+      "issue": 10482,
+      "fixed_by": "#10489",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "A model-written port cannot take a planned SQL fault: the CICS harness's sqlFaultPlan reached a fault only through the det runtime's cobolrt.sql.DetSql (by reflection), which a model port's generated project does not carry, and the port ticket named no hook. Every scenario with a planned SQL fault (-913, -904, -803, +100 at a named statement) therefore failed as `faults fired differ or none fired` with java [] however correct the port (the Blind 1 model leg, #8372). Fix: the Db2 forge generates repository.db2.Db2Faults (withFaults / at(PROGRAM, line), the gitgalaxy.sqlfaults.* properties for batch), a Db2 program's ticket carries the rule to call it before every EXEC SQL, and the harness hands the plan to either hook and counts a service calling Db2Faults.at as having the seam. Sibling gaps: DL/I faults (DetDli) and MQ (DetMq) have the same det-only hook; no burned-estate model port needs them yet."
+    },
+    {
+      "id": "P130",
+      "estate": "example-health-apis",
+      "after_round": 9,
+      "side": "runtime",
+      "class": "cics-command",
+      "programs": [
+        "hcitdb01",
+        "hct1bi01",
+        "hct1pl01",
+        "hcv1pl01"
+      ],
+      "issue": 10483,
+      "fixed_by": "#10502",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "A porting rule named a generated class the ticket's project did not have. Rule 8 writes DISPLAY as Sysout.display(...) (batch/Sysout.java), but a CICS-only project got no batch package, so a model-written port either failed to compile on the import or left DISPLAY out and differed on SYSOUT (the Blind 1 model leg, #8372). Fix: Sysout, CobolAbend and MainframeClock are generated for every project with a program."
+    },
+    {
+      "id": "P131",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "vsam",
+      "programs": [],
+      "issue": 10497,
+      "fixed_by": "#10521",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "The DUSRSECJ job could not be a job case: the harness ran no IEFBR14 or IEBGENER step, and both IDCAMS implementations refused DEFINE CLUSTER with REUSE or a cluster-level CISZ. Fix: leading utility steps carry sequential datasets by DSN into the IDCAMS steps, and the two parameters are accepted (an alternate index over a REUSE cluster stays refused). Later slice of the same issue: the harness also refused every IMS step, so CBPAUP0J, LOADPADB, UNLDGSAM and UNLDPADB had no job case (fixed: an IMS step is accepted alone as its JCL job's own step). A third slice: MNTTRDB2 was refused the same way for its Db2 step (fixed: a Db2 step is accepted alone as its JCL job's own step, its tables created on the real Db2 first). A fourth slice: TRANEXTR (IBM DSNTIAUL under IKJEFT01) has a job case that runs the whole job, the model against the generated Spring job on one real Db2 (equal on both sides, but on ASSUMED record bytes, register F7: not proven, S2 records it ASSUMED); the batch forge now lowers the modelled DSNTIAUL shape into the generated Spring job (every other shape stays a db2-sql hole), and the job case runs that job as its Java side. Still blocked: DBPAUTP0 (IMS HD unload, DFSURGU0) cannot be proven: its only output is the unload dataset and IBM publishes no field layout for it (register I6, observed and ASSUMED); s2_job_proofs lists it in unprovable_jobs as unpublished_output."
+    },
+    {
+      "id": "P132",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "vsam",
+      "programs": [],
+      "issue": null,
+      "fixed_by": "#10523",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "The CARDFILE, CUSTFILE and TRANFILE jobs could not be job cases: the harness refused their two SDSF steps, which close and re-open CICS files around the IDCAMS load. Fix: an SDSF step of CEMT SET FILE state commands runs on neither side and is reported as not issued (register X79, assumed); any other SDSF step is still refused."
+    },
+    {
+      "id": "P133",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "vsam",
+      "programs": [],
+      "issue": null,
+      "fixed_by": "#10534",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "The ESDSRRDS job could not be a job case: both IDCAMS implementations refused DEFINE CLUSTER NUMBERED, and the harness needed a key on every cluster DD, one dataset per DD name and one JCL step per sequential DD. Fix: NUMBERED is a fixed-length RRDS (register F6, record placement assumed), an ESDS or RRDS DD declares its organization, a DD can be declared per step, and a sequential DD no step changes may serve two steps."
+    },
+    {
+      "id": "P134",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "vsam",
+      "programs": [],
+      "issue": null,
+      "fixed_by": "#10543",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "The DEFGDGD job could not be a job case: both IDCAMS implementations refused DEFINE GENERATIONDATAGROUP, and the harness refused COND= and an IEBGENER step after an IDCAMS step. Fix: both take the GDG define (register F6), and the harness accepts COND=(0,NE) and writes the first generation of a base defined above (no Java side for the copy)."
+    },
+    {
+      "id": "P135",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "oracle-model",
+      "programs": [],
+      "issue": 8888,
+      "fixed_by": "#10497",
+      "refused_by_name": true,
+      "new_class": false,
+      "summary": "#10497: INTRDRJ1 was not a job case: it copies AWS.M2.CARDEMO.FTP.TEST, which the estate does not ship and gives no record length for, and submits INTRDRJ2 with IEBGENER to SYSOUT=(A,INTRDR), and the harness refused any internal-reader DD. Now carddemo-job-intrdrj1 models a last IEBGENER step that submits one declared library member (IBM z/OS JES Application Programming SA32-0987, Internal reader facility): the next case step runs the submitted job on what the submitter left; JES running it is assumed, and everything else about the internal reader stays refused by name. Made-up data and a made-up record length (80), as the owner ruling of 2026-12-08 allows."
+    },
+    {
+      "id": "P136",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "transaction-forge",
+      "class": "ims-mq",
+      "programs": [
+        "DBUNLDGS",
+        "PAUDBUNL"
+      ],
+      "issue": 10494,
+      "fixed_by": "#10573",
+      "refused_by_name": true,
+      "new_class": false,
+      "summary": "CardDemo's UNLDGSAM and UNLDPADB steps forged as utility holes: their DFSRRC00 PARM has N at position 14, and det/ims_region.py refused every value past the PSB. Position 14 of a DLI / DBB region is DBRC= (IMS 15.5 System Definition pp.615, 642, 543). Fix: that exact value is accepted by name (register F4); BMP position 14 (IMSID) and every other option stay refused."
+    },
+    {
+      "id": "P137",
+      "estate": "example-health-apis",
+      "after_round": 9,
+      "side": "harness",
+      "class": "commarea-bytes",
+      "programs": [
+        "HCAPDB01",
+        "HCAPDB02",
+        "HCATDB01",
+        "HCAVDB01"
+      ],
+      "issue": 10580,
+      "fixed_by": "#10584",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "A model-written port passed a COMMAREA that is not base64 and the CICS harness raised binascii.Error: no report, so four programs of the #8372 model leg were booked not judged. Fix: a COMMAREA the harness cannot read (not base64, bytes with no form in the data page, a JSON array / number / boolean) fails its scenario with the reason."
+    },
+    {
+      "id": "P138",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "oracle-model",
+      "programs": [],
+      "issue": 4890,
+      "fixed_by": null,
+      "refused_by_name": true,
+      "new_class": false,
+      "summary": "CardDemo PRTCATBL has a job case on an ASSUMED outcome (#10497, owner 2026-12-09), never proven. The OUTREC builds 41 bytes against SORTOUT LRECL=40 (pinned in test_job_case_utilities_10497.py); the only cited IBM rule (ICE043A reason 9, register F4) is an OUTREC shorter than the LRECL, so IBM states no outcome for a longer one. The sort step declares assume outrec_over_lrecl and the job reports ASSUMED."
+    },
+    {
+      "id": "P139",
+      "estate": null,
+      "found_by": "sibling sweep",
+      "after_round": 8,
+      "side": "harness",
+      "class": "commarea-bytes",
+      "programs": [
+        "hcmrestw",
+        "hcprestw",
+        "hctrestw"
+      ],
+      "issue": 9631,
+      "fixed_by": null,
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "The REST trio's LINK HCM1BI01 COMMAREA(item) LENGTH(32500) over a 7280-byte item read 25076 bytes of adjacent storage in the GnuCOBOL stub (Java holds zeros), so the LINK event compare differed; the stub now reports the item size and the compare reads the item only (register X80). Still blocking the trio: HCM1BU01 is not in the corpus and the case data is not written."
+    },
+    {
+      "id": "P140",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "oracle-model",
+      "programs": [],
+      "issue": 10493,
+      "fixed_by": null,
+      "refused_by_name": true,
+      "new_class": false,
+      "summary": "CardDemo FTPJCLS (one PGM=FTP step: a PUT of a dataset to a remote server) cannot be a job case: the batch forge refuses the step by name (#10493), the harness has no FTP step, and no oracle runs the server, so there is no second side to compare. s2_job_proofs lists it in unprovable_jobs as no_oracle (#10497); the step is never counted equal for leaving the mainframe datasets unchanged."
     }
   ]
 }

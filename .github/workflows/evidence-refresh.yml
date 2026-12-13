@@ -1,71 +1,53 @@
 name: Evidence Refresh
 
-# #4048: re-prove every evidence record that has gone stale, and open a PR with the refreshed records.
+# #4048: re-prove every evidence record that has gone stale, and open a PR when a claim changes.
+#
+# #8033: A PR OPENS ONLY WHEN A CLAIM CHANGES, NEVER FOR A FINGERPRINT-ONLY RUN. "Claims on main, receipts on
+# `generated`": a re-run that moves only input fingerprints and times writes nothing on main. It writes a RECEIPT, which
+# publish-report puts on the `generated` branch and readers fetch (docs/language_status/evidence_records.md):
+#   tests/equivalence/evidence_receipts.json      evidence records
+#   tests/equivalence/det_sweep_receipts.json     det-sweep coverage ledger (one file per case, det_sweep_coverage/: #4789)
+#   tests/equivalence/det_mutation_receipts.json  det mutation ledgers
+# What a receipt cannot hold (a moved claim, or a moved case, corpus or port) is written to
+# the record or ledger, and goes in the bot PR from auto/evidence-refresh-full onto main. No such change, no PR.
 #
 # The staleness policy (owner decision, #4048 Q1): a change to a port, its case, its corpus pin or its declared
 # differences fails the PR that makes it (tests/cobol_mainframe/test_evidence.py), so that PR re-proves the record.
 # A change to the harness, the oracle or the generator stales EVERY record at once; the record then shows as stale
 # (never as proven), and this job re-proves it: `evidence.py refresh --stale` runs each stale record's proof on the
-# committed port and case, writes the new proof (proven or not); its page is published from main by evidence-pages.yml (#4825).
+# committed port and case. A record's page is published from main by evidence-pages.yml (#4825).
 #
-# #4703: the rendered evidence report (docs/language_status/evidence_report/) is derived output. It is regenerated HERE, on
-# main, and not in feature PRs (which would conflict on the same generated files); per-PR CI only prints the level deltas
-# (smoke-test.yml, advisory) and the release gate (publish.yml) requires `evidence_report.py --check --live` clean.
-# This job runs on every push to main, nightly, and on demand. It always works from the CURRENT main, and its
-# concurrency group lets a running refresh finish and keeps only the newest push queued behind it (a refresh takes
-# ~1 h; cancelling on every push starved it on busy merge days, so no refresh ever completed). When nothing changed it opens no PR. Otherwise it
-# opens (or updates) the bot PR from auto/evidence-refresh onto main and enables squash auto-merge on it. The report
-# files stay content-deterministic (so --check compares content), so the commit it was refreshed at ("as of commit
-# <sha>") is stamped on the bot's commit and PR, not inside the files.
+# WHEN: nightly and on demand only (`on:` below, #4825); no push runs it. It always works from the CURRENT main, and a
+# dispatch stands down while the open bot PR's checks are still running, unless `force` is set (#6693).
 #
-# #4963: the rendered report is no longer in that PR: it is published to the `generated` branch (publish-report job).
+# #4703 / #4963: the rendered evidence report (docs/language_status/evidence_report/) is derived output. It is regenerated
+# HERE and published to the `generated` branch, never committed; per-PR CI only prints the level deltas (smoke-test.yml,
+# advisory) and the release gate (publish.yml, release_evidence_gate.py) requires a refresh of this job merged, or stamped
+# in the receipts when it had nothing for main, at most 7 days before the tag. The CICS spec status page (#4789) is
+# published by generated-docs.yml (#5057).
 #
-# Earlier bot PRs failed twice: #4640 was opened against a feature branch (the base is now pinned to main) and #4649
-# went dirty while parallel PRs kept conflicting on the report (those PRs no longer commit it).
-#
-# #4789: the same for the CICS spec status page (docs/language_status/cics_spec_status.md), never in a PR; since #5057
-# generated-docs.yml renders and publishes it after every merge (this job no longer touches it).
-# #8033: a harness / oracle change that moves no number no longer rewrites the coverage ledger here: those entries get a
-# RECEIPT (tests/equivalence/det_sweep_receipts.json, published to the `generated` branch by publish-report; readers
-# fetch it), so the bot PR carries only entries whose claim or case / corpus changed.
-# The det-sweep coverage ledger is one file per case (tests/equivalence/det_sweep_coverage/<CASE>.json), so a case PR and
-# this bot (or two case PRs) touch only the files of the cases they swept.
-#
-# Auto-merge happens only when every proof step succeeded. A run where a proof or the sweep failed still opens the PR,
-# but leaves it for a person (and the job fails). Approvals are never touched (only `evidence.py approve`, run by a
-# person at a terminal, writes one).
+# Auto-merge (squash) happens only when every proof step succeeded. A run where a proof or the sweep failed still opens the
+# PR if there is a change, but leaves it for a person (and the job fails). Approvals are never touched (only
+# `evidence.py approve`, run by a person at a terminal, writes one).
 #
 # #4733: the Db2 cases (most of GenApp, several CBSA programs) need IBM's Db2 container, so they run in their own job,
-# `db2`: the Db2 half of the det sweep (`proof_sweep.py --det-only --db2-only`, for the coverage ledger) and the re-proof of
-# the stale Db2 evidence records, on one runner with the Db2 image pinned by digest (tests/tools/equivalence_db2.py IMAGE,
-# docs/language_status/oracle_assumptions.md). The job uploads its sweep.json and the records it wrote; `refresh` (which
-# `needs: db2`) merges them in before it rewrites the ledger (det_coverage_ledger.py update takes both sweeps), re-renders the
-# pages and builds the reports, so one bot PR carries the whole sweep. CADENCE: the Db2 job runs on the NIGHTLY schedule and
-# on a manual dispatch with db2 = true (the default), not on every push to main: it adds its own time (image pull, Db2 start,
-# the sweep, the records: see the job's summary for the measured time) ahead of the ~1 h refresh, and merge-heavy days push
-# many times. A push-triggered refresh skips the job, leaves the Db2 half of the ledger and the Db2 records as the last
-# nightly wrote them, and the report shows them as stale, not as zero, once their inputs move (#4730). The non-Db2 path is
-# the same on every trigger. A Db2 job that fails (no Db2, a lost proof) does not stop the non-Db2 refresh, but the run
-# fails and the bot PR is left for a person, as for any failed proof.
+# `db2`: the Db2 half of the det sweep (`proof_sweep.py --det-only --db2-only`) and the re-proof of the stale Db2 evidence
+# records, with the Db2 image pinned by digest (tests/tools/equivalence_db2.py IMAGE,
+# docs/language_status/oracle_assumptions.md). `refresh` (which `needs: db2`) merges its sweep and records before it
+# rewrites the ledger and builds the reports, so one bot PR carries the whole sweep. It runs nightly and on a dispatch with
+# db2 = true (the default). A Db2 job that fails (no Db2, a lost proof) does not stop the non-Db2 refresh, but the run
+# fails and the bot PR is left for a person.
 #
-# #4743: two LANES. GitHub keeps ONE pending run per concurrency group and a newer run cancels the older pending one even with
-# cancel-in-progress: false, so with one group every queued nightly / dispatched Db2 run was cancelled by the next push's run
-# (runs 37874905643 by #4742's). Now: the PUSH lane (event push) and the FULL lane (schedule, workflow_dispatch) have their own
-# concurrency groups (a push run can no longer replace a full run), their own bot branches (auto/evidence-refresh and
-# auto/evidence-refresh-full: neither force-pushes over the other's PR) and a hand-over in the `lane` job so the two never have
-# PRs open together, which would conflict on the rendered report:
-#   - a full run closes the open push-lane bot PR before it starts (the full run re-proves everything the push run does, plus Db2);
-#   - a push run does nothing at all while a full run is queued or running, and re-checks just before it opens its PR (a push
-#     run already under way when the full run started). The full PR's merge is itself a push to main, so the push lane then
-#     refreshes whatever moved meanwhile. Nothing is lost: both lanes always work from the CURRENT main, and
-#     det_coverage_ledger.py update rewrites only the cases a sweep proved (a push run leaves the Db2 entries as main has them).
+# The "Push lane" steps and the `github.event_name == 'push'` conditions (`concurrency` too) are left from the push lane
+# #4825 removed (#4743); no push event reaches them.
+#
 # #4744: SPEED. Measured on completed push-lane refreshes (runs 37859714260, 37866635888), one 4-vCPU runner, sequential: det
 # sweep 2111-2753 s, stale-record re-proofs 2002-2579 s, ~1 min checkout + report. Now the proofs run in parallel jobs and a
 # short `refresh` job merges them: `sweep` (planned shards of proof_sweep.py --shard, --no-ratchet), `records` (planned shards of
-# evidence.py refresh --stale --shard) and, on the full lane, `db2`, all of the ONE commit the `lane` job pinned. `refresh`
+# evidence.py refresh --stale --shard) and `db2`, all of the ONE commit the `lane` job pinned. `refresh`
 # downloads their outputs, puts the records in place, re-renders the pages, applies the det_sweep_baseline ratchet to the
 # MERGED sweep (proof_sweep.py --aggregate: a case with no result, i.e. a shard that died, fails it), rewrites the ledger from
-# it, rebuilds the reports and opens the PR. Nothing is weakened: the same proofs, the same ratchet, the same failure and
+# it, rebuilds the reports and opens the PR when there is a change. Nothing is weakened: the same proofs, the same ratchet, the same failure and
 # auto-merge rules (a failed proof, a failed or missing shard, a failed Db2 job: the PR is opened, never auto-merged, the run
 # fails). Expected wall time: ~5 min setup + the slowest shard (~11 min sweep, ~7-10 min records) + ~8 min `refresh`
 # (setup, merge, report, PR): ~25 min instead of 75-100.
@@ -108,6 +90,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       actions: read
+      contents: read  # the sparse checkout of the plan tools
     outputs:
       defer: ${{ steps.push_gate.outputs.defer || steps.full_gate.outputs.defer }}
       sha: ${{ steps.pin.outputs.sha }}  # #4744: the one commit every job of this run works from
@@ -117,6 +100,8 @@ jobs:
       sweep_timeout: ${{ steps.db2parts.outputs.sweep_timeout }}
       records_matrix: ${{ steps.db2parts.outputs.records_matrix }}
       records_timeout: ${{ steps.db2parts.outputs.records_timeout }}
+      det_mutation_cap: ${{ steps.detcap.outputs.cap }}  # job_cap_plan.py: worst measured wall x 1.3, never under the literal 150
+      det_mutation_step_cap: ${{ steps.detcap.outputs.step_cap }}
     env:
       REPO: ${{ github.repository }}
       EVENT: ${{ github.event_name }}
@@ -128,7 +113,19 @@ jobs:
         id: pin
         env:
           GH_TOKEN: ${{ github.token }}
-        run: echo "sha=$(gh api "repos/$REPO/commits/main" --jq .sha)" >> "$GITHUB_OUTPUT"
+        # #9031: a rate-limit 403 here failed a whole refresh. No checkout exists yet (so no ci_retry.sh): retry inline.
+        # The pin is required, so a read that still fails after the retries fails the job.
+        run: |
+          for attempt in 1 2 3; do
+            if sha=$(gh api "repos/$REPO/commits/main" --jq .sha) && [ -n "$sha" ]; then
+              echo "sha=$sha" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "pin read failed (attempt $attempt of 3)" >&2
+            [ "$attempt" -lt 3 ] && sleep $((attempt * 20))
+          done
+          echo "INFRASTRUCTURE: could not read main's head from the GitHub API after 3 tries" >&2
+          exit 1
 
       # #5882: the Db2 parts scale with the Db2 cases as det-sweep's full sweep does (det_sweep_plan.py db2_shards_for):
       # only the plan tool and the case.json files, at the pinned commit
@@ -139,8 +136,11 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            tests/tools/ci_retry.sh
             tests/tools/det_sweep_plan.py
             tests/tools/ci_shard_plan.py
+            tests/tools/job_cap_plan.py
+            tests/tools/ci_rerun_stats.py
             tests/equivalence/det_sweep_durations.json
             tests/equivalence/*/case.json
             tests/equivalence/*/evidence.json
@@ -160,12 +160,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          head=$(gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:auto/evidence-refresh-full&per_page=1" --jq '.[0].head.sha // ""')
+          head=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 3 20 -- gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:auto/evidence-refresh-full&per_page=1" --jq '.[0].head.sha // ""')
           if [ -z "$head" ]; then
             echo "defer=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          running=$(gh api "repos/$REPO/commits/$head/check-runs?per_page=100" \
+          running=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 3 20 -- gh api "repos/$REPO/commits/$head/check-runs?per_page=100" \
             --jq '[.check_runs[] | select(.status != "completed")] | length')
           if [ "$running" -gt 0 ]; then
             echo "defer=true" >> "$GITHUB_OUTPUT"
@@ -180,7 +180,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          active=$(gh api "repos/$REPO/actions/workflows/evidence-refresh.yml/runs?per_page=50" \
+          active=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 3 20 -- gh api "repos/$REPO/actions/workflows/evidence-refresh.yml/runs?per_page=50" \
             --jq '[.workflow_runs[] | select(.status != "completed" and .event != "push")] | length')
           if [ "$active" -gt 0 ]; then
             echo "defer=true" >> "$GITHUB_OUTPUT"
@@ -195,7 +195,7 @@ jobs:
       - name: Mint the squid-shepherd App token
         id: app-token
         continue-on-error: true
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           app-id: ${{ secrets.SHEPHERD_APP_ID }}
           private-key: ${{ secrets.SHEPHERD_APP_KEY }}
@@ -205,10 +205,16 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.AUTOMATION_PAT }}
         run: |
-          prs=$(gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:auto/evidence-refresh&per_page=10" --jq '.[].number')
+          # #9031: best-effort. A rate-limit 403 here failed a whole refresh; the full run's own PR supersedes the push
+          # lane's anyway, so after the retries a failure is a warning and the next full run closes the stale PR.
+          if ! prs=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 3 20 -- gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:auto/evidence-refresh&per_page=10" --jq '.[].number'); then
+            echo "::warning title=Evidence refresh::could not list the push lane's open bot PR (API error); it is left for the next full run (#9031)"
+            exit 0
+          fi
           for pr in $prs; do
-            gh pr close "$pr" --repo "$REPO" --delete-branch \
-              --comment "Superseded by a full (${EVENT}) evidence refresh, which re-proves everything this one did, plus the Db2 cases (#4743)."
+            tests/tools/ci_retry.sh 3 20 -- gh pr close "$pr" --repo "$REPO" --delete-branch \
+              --comment "Superseded by a full (${EVENT}) evidence refresh, which re-proves everything this one did, plus the Db2 cases (#4743)." \
+              || echo "::warning title=Evidence refresh::could not close the push lane's bot PR #$pr (API error); it is left for the next full run (#9031)"
           done
 
   # #4733: the Db2 half of the sweep and the Db2 records. Its own runners: IBM's Db2 Community container needs --privileged
@@ -220,6 +226,19 @@ jobs:
   # #5114: the split is pinned, not restored: no job here reads the durations cache (det-sweep.yml's `plan` chooses its
   # durations once and shares them); every shard balances by the committed det_sweep_durations.json of the ONE commit
   # the `lane` job pinned, so all shards cut the same slices. tests/tools/test_shard_split_pinned.py holds that.
+      # 2026-11-23 (#8701): det-mutation's cap was a literal 150 while its worst measured run was ~125 min (1.2x): a slow
+      # runner night ends in a cancelled job, which fails the whole refresh. The cap now follows the measured wall (x 1.3),
+      # never below 150 so det_mutation.py's own 130-min budget still ends the work first. No history = the literal.
+      - name: Plan det-mutation's cap from its measured wall time
+        id: detcap
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 tests/tools/job_cap_plan.py --workflow evidence-refresh.yml --job det-mutation --floor 150 --ceiling 240 \
+            --fallback 150 --step-margin 12 --github-output "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
+
   db2-part:
     name: db2 ${{ matrix.part }}
     needs: lane
@@ -267,9 +286,9 @@ jobs:
 
       - name: Install GitGalaxy
         run: |
-          python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
-          pip install --require-hashes -r gitgalaxy/ci/requirements/treesitter.txt
-          pip install --no-build-isolation -e "./gitgalaxy[translator]"
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r gitgalaxy/ci/requirements/treesitter.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e "./gitgalaxy[translator]"
 
       # #8100: the grammar pack downloads its manifest from GitHub on first use; a timeout there failed the 2026-11-08
       # run (15 Db2 cases translated nothing). Restore the pack, then fetch it once with retries.
@@ -295,7 +314,7 @@ jobs:
           key: tree-sitter-${{ runner.os }}-${{ hashFiles('gitgalaxy/ci/requirements/treesitter.txt') }}
 
       - name: Setup JDK 17
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
@@ -304,11 +323,28 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
-          key: evidence-m2-${{ hashFiles('gitgalaxy/gitgalaxy/tools/cobol_to_java/cobol_to_java_build_forge.py') }}
+          key: evidence-db2-m2-${{ hashFiles('gitgalaxy/gitgalaxy/tools/cobol_to_java/cobol_to_java_build_forge.py', 'gitgalaxy/tests/tools/equivalence_db2.py') }}
           restore-keys: |
+            evidence-db2-m2-
             evidence-m2-
             cics-crucible-m2-
             java-compile-m2-
+
+      # #10034: IBM's jcc driver the Db2 ports add; a throttled Central (429) fails a proof mid-run. Fetched only when the
+      # restored repository lacks it, retried with backoff, and kept under this job's own key (a key shared with jobs that
+      # build no Db2 port can be saved without it).
+      - name: Fetch the Db2 JDBC driver, retried (#10034)
+        run: |
+          cd gitgalaxy
+          find ~/.m2/repository \( -name '*.lastUpdated' -o -name '_remote.repositories' \) -delete 2>/dev/null || true
+          jcc=$(sed -n 's/^JCC = ("\([^"]*\)", "\([^"]*\)", "\([^"]*\)")$/\1:\2:\3/p' tests/tools/equivalence_db2.py)
+          if [ -z "$jcc" ]; then echo "::error::could not read the jcc version"; exit 1; fi
+          IFS=: read -r jg ja jv <<< "$jcc"
+          driver=~/.m2/repository/${jg//.//}/${ja}/${jv}/${ja}-${jv}.jar
+          if [ ! -f "$driver" ]; then
+            tests/tools/ci_retry.sh 4 15 -- mvn -B -q -U dependency:get "-Dartifact=${jcc}"
+          fi
+          ls -l "$driver"
 
       - name: Cache the pinned corpora
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -395,9 +431,11 @@ jobs:
           KEYS: ${{ github.event.inputs.keys }}
         run: |
           cd gitgalaxy
+          # #8033: with the published receipts a record that only moved fingerprints is not stale, and stays so
+          python tests/tools/generated_branch.py fetch tests/equivalence/evidence_receipts.json
           start=$(date +%s)
           # shellcheck disable=SC2086 -- KEYS is a space-separated list on purpose
-          python tests/tools/evidence.py refresh --stale --only-db2 --crucible ../cics-crucible --work "$RUNNER_TEMP/db2-evidence" $KEYS \
+          python tests/tools/evidence.py refresh --stale --receipts --only-db2 --crucible ../cics-crucible --work "$RUNNER_TEMP/db2-evidence" $KEYS \
             | tee "$RUNNER_TEMP/db2-refresh.txt"
           echo "records_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
 
@@ -416,6 +454,10 @@ jobs:
           git ls-files -z --modified --others --exclude-standard -- 'tests/equivalence/*/evidence.json' \
               'tests/cics_crucible/ports/*/*/evidence.json' \
             | while IFS= read -r -d '' f; do mkdir -p "$out/records/$(dirname "$f")"; cp "$f" "$out/records/$f"; done
+          # #8033: the receipts (git-ignored, so not listed above), outside records/, which takes evidence.json only
+          if [ -f tests/equivalence/evidence_receipts.json ]; then
+            mkdir -p "$out/receipts"; cp tests/equivalence/evidence_receipts.json "$out/receipts/db2.json"
+          fi
           find "$out" -type f | sort
 
       - name: Summary
@@ -441,6 +483,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: db2-part-${{ strategy.job-index }}
+          overwrite: true  # #8215: a rerun's result replaces the failed attempt's (det-sweep.yml)
           path: ${{ runner.temp }}/db2-out
           if-no-files-found: ignore
           retention-days: 3
@@ -448,6 +491,7 @@ jobs:
       - name: Keep the Db2 proofs' logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        continue-on-error: true  # advisory record (#8424)
         with:
           name: db2-sweep-logs-${{ strategy.job-index }}
           path: |
@@ -495,8 +539,8 @@ jobs:
 
       - name: Install GitGalaxy
         run: |
-          python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
-          pip install --no-build-isolation -e "./gitgalaxy"
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e "./gitgalaxy"
 
       - name: Take the parts' results
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -548,7 +592,7 @@ jobs:
           for f in "$RUNNER_TEMP"/db2-in/*/sweep/sweep.json; do
             i=$((i + 1)); mkdir -p "$out/sweep/shard-$i"; cp "$f" "$out/sweep/shard-$i/sweep.json"
           done
-          for d in "$RUNNER_TEMP"/db2-in/*/records; do cp -r "$d" "$out/"; done
+          for d in "$RUNNER_TEMP"/db2-in/*/records "$RUNNER_TEMP"/db2-in/*/receipts; do cp -r "$d" "$out/"; done
           find "$out" -type f | sort
 
       - name: Summary
@@ -614,11 +658,11 @@ jobs:
 
       - name: Install GitGalaxy
         run: |
-          python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
           # [translator]: tree-sitter-language-pack, which the det translator parses COBOL with. Without it every det
           # proof fails to translate and the sweep proves 0/40 (#4270), as run 37661913700 did.
-          pip install --require-hashes -r gitgalaxy/ci/requirements/treesitter.txt
-          pip install --no-build-isolation -e "./gitgalaxy[translator]"
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r gitgalaxy/ci/requirements/treesitter.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e "./gitgalaxy[translator]"
 
       # #8100: the grammar pack downloads its manifest from GitHub on first use; a timeout there failed the 2026-11-08
       # run (15 Db2 cases translated nothing). Restore the pack, then fetch it once with retries.
@@ -644,7 +688,7 @@ jobs:
           key: tree-sitter-${{ runner.os }}-${{ hashFiles('gitgalaxy/ci/requirements/treesitter.txt') }}
 
       - name: Setup JDK 17
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
@@ -719,6 +763,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: refresh-sweep-shard-${{ strategy.job-index }}
+          overwrite: true  # #8215: a rerun's result replaces the failed attempt's (det-sweep.yml)
           path: ${{ runner.temp }}/sweep/sweep.json
           if-no-files-found: ignore
           retention-days: 3
@@ -726,6 +771,7 @@ jobs:
       - name: Keep the proofs' logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        continue-on-error: true  # advisory record (#8424)
         with:
           name: refresh-sweep-logs-${{ strategy.job-index }}
           path: |
@@ -787,11 +833,11 @@ jobs:
 
       - name: Install GitGalaxy
         run: |
-          python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
           # [translator]: tree-sitter-language-pack, which the det translator parses COBOL with. Without it every det
           # proof fails to translate and the sweep proves 0/40 (#4270), as run 37661913700 did.
-          pip install --require-hashes -r gitgalaxy/ci/requirements/treesitter.txt
-          pip install --no-build-isolation -e "./gitgalaxy[translator]"
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r gitgalaxy/ci/requirements/treesitter.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e "./gitgalaxy[translator]"
 
       # #8100: the grammar pack downloads its manifest from GitHub on first use; a timeout there failed the 2026-11-08
       # run (15 Db2 cases translated nothing). Restore the pack, then fetch it once with retries.
@@ -817,7 +863,7 @@ jobs:
           key: tree-sitter-${{ runner.os }}-${{ hashFiles('gitgalaxy/ci/requirements/treesitter.txt') }}
 
       - name: Setup JDK 17
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
@@ -876,10 +922,11 @@ jobs:
           KEYS: ${{ github.event.inputs.keys }}
         run: |
           cd gitgalaxy
+          python tests/tools/generated_branch.py fetch tests/equivalence/evidence_receipts.json  # #8033, as the Db2 records
           start=$(date +%s)
           # the Db2 records are the db2 job's (#4733): no Db2 container here
           # shellcheck disable=SC2086 -- KEYS is a space-separated list on purpose
-          python tests/tools/evidence.py refresh --stale --skip-db2 --shard "${{ matrix.shard }}" --crucible ../cics-crucible \
+          python tests/tools/evidence.py refresh --stale --receipts --skip-db2 --shard "${{ matrix.shard }}" --crucible ../cics-crucible \
             --work "$RUNNER_TEMP/evidence" $KEYS | tee "$RUNNER_TEMP/refresh.txt"
           echo "seconds: $(( $(date +%s) - start ))" >> "$RUNNER_TEMP/refresh.txt"
 
@@ -888,12 +935,16 @@ jobs:
         shell: bash
         run: |
           out="$RUNNER_TEMP/records-out"
-          mkdir -p "$out/records"
+          mkdir -p "$out/records" "$out/receipts"
           cd gitgalaxy
           # only the evidence records the proofs wrote (the refresh job re-renders the pages from them)
           git ls-files -z --modified --others --exclude-standard -- 'tests/equivalence/*/evidence.json' \
               'tests/cics_crucible/ports/*/*/evidence.json' \
             | while IFS= read -r -d '' f; do mkdir -p "$out/records/$(dirname "$f")"; cp "$f" "$out/records/$f"; done
+          # #8033: this shard's receipts (git-ignored), outside records/, which takes evidence.json only
+          if [ -f tests/equivalence/evidence_receipts.json ]; then
+            cp tests/equivalence/evidence_receipts.json "$out/receipts/shard-${{ strategy.job-index }}.json"
+          fi
           find "$out" -type f | sort
 
       - name: Summary
@@ -911,6 +962,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: refresh-records-${{ strategy.job-index }}
+          overwrite: true  # #8215: a rerun's result replaces the failed attempt's (det-sweep.yml)
           path: ${{ runner.temp }}/records-out
           if-no-files-found: ignore
           retention-days: 3
@@ -931,11 +983,14 @@ jobs:
     # not when the lane job says a push run stands down for a full run (#4743)
     if: ${{ needs.lane.result == 'success' && needs.lane.outputs.defer != 'true' }}
     runs-on: ubuntu-latest
+    # #8590: a shard lost to the runner (exit 143) must not turn the run red: the refresh job reads each shard's marker and
+    # fails the run for a failed claim (steps.shardloss.outputs.failed), so the job's own result is not the signal
+    continue-on-error: true
     # Three shards (det_mutation.py refresh --shard, balanced by recorded survivors): one runner timed out on 5 of the 10
     # runs to 2026-11-07 (COSGN00C alone re-ran 718 survivors, ~100 min), and a cancelled job fails the refresh, so its PR
     # never gets auto-merge. Each shard's budget (130 of 150 min, counted from the start) leaves a case it cannot finish
     # for the next run (a warning) instead of running into the limit.
-    timeout-minutes: 150
+    timeout-minutes: ${{ fromJSON(needs.lane.outputs.det_mutation_cap || '150') }}  # job_cap_plan.py; the literal is the fallback
     strategy:
       fail-fast: false
       matrix:
@@ -978,11 +1033,11 @@ jobs:
 
       - name: Install GitGalaxy
         run: |
-          python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
           # [translator]: tree-sitter-language-pack, which the det translator parses COBOL with. Without it every det
           # proof fails to translate and the sweep proves 0/40 (#4270), as run 37661913700 did.
-          pip install --require-hashes -r gitgalaxy/ci/requirements/treesitter.txt
-          pip install --no-build-isolation -e "./gitgalaxy[translator]"
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r gitgalaxy/ci/requirements/treesitter.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e "./gitgalaxy[translator]"
 
       # #8100: the grammar pack downloads its manifest from GitHub on first use; a timeout there failed the 2026-11-08
       # run (15 Db2 cases translated nothing). Restore the pack, then fetch it once with retries.
@@ -1008,7 +1063,7 @@ jobs:
           key: tree-sitter-${{ runner.os }}-${{ hashFiles('gitgalaxy/ci/requirements/treesitter.txt') }}
 
       - name: Setup JDK 17
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
@@ -1062,14 +1117,21 @@ jobs:
       - name: Renew the stale det mutation ledgers (#5862)
         id: detmut
         continue-on-error: true
+        # #8509: a hung refresh ends here, inside the job's 150 min, so the always() stage and upload steps below still keep
+        # the ledgers it renewed; past the job limit the whole job is cancelled and every renewed ledger is lost
+        timeout-minutes: ${{ fromJSON(needs.lane.outputs.det_mutation_step_cap || '138') }}  # the job's cap - 12
         shell: bash  # -eo pipefail: the refresh's exit status, not tee's
         run: |
           cd gitgalaxy
           set +e
           # this shard's stale ledgers; no case starts that cannot finish within 130 of the job's 150 minutes (counted from
-          # the start); a moved port is run again (oldest ledger first) in what is left; the rest wait for the next night
-          python -u tests/tools/det_mutation.py refresh --shard "${{ matrix.shard }}/3" --run-moved --budget-min 130 \
-            --work "$RUNNER_TEMP/detmut" | tee "$RUNNER_TEMP/detmut.txt"
+          # the start); a moved port is run again (oldest ledger first) in what is left; the rest wait for the next night.
+          # --skip-db2 (#9209): this job has no Db2 container, so a Db2 case's baseline proof is refuted (exit 1)
+          # #8033: start from the published receipts, so a case re-checked on an earlier night is not stale again
+          python tests/tools/generated_branch.py fetch tests/equivalence/det_mutation_receipts.json \
+            || echo "::warning title=det mutation::the published receipts could not be fetched; their cases are checked again"
+          python -u tests/tools/det_mutation.py refresh --shard "${{ matrix.shard }}/3" --run-moved --budget-min 130 --skip-db2 \
+            --receipts --work "$RUNNER_TEMP/detmut" | tee "$RUNNER_TEMP/detmut.txt"
           rc=${PIPESTATUS[0]}
           if [ "$rc" -eq 2 ]; then
             echo "::warning title=det mutation::a det port moved since its ledger was cut and the run budget ended first: it is run again on the next night (see the summary)"
@@ -1083,9 +1145,15 @@ jobs:
         run: |
           out="$RUNNER_TEMP/detmut-out"
           mkdir -p "$out/records"
+          # #8509: the marker reaches the artifact only when the job's own steps ran to here. A runner lost mid-refresh has
+          # none (no always() step runs), which the refresh job reads as "lost to infra", not "a claim failed"
+          echo "${{ steps.detmut.outcome }}" > "$out/shard-${{ matrix.shard }}.done"
           cd gitgalaxy
           git ls-files -z --modified --others --exclude-standard -- 'tests/equivalence/det_mutation/*.json' \
             | while IFS= read -r -d '' f; do mkdir -p "$out/records/$(dirname "$f")"; cp "$f" "$out/records/$f"; done
+          # #8033: git ignores the receipts file, so the listing above never names it
+          receipts=tests/equivalence/det_mutation_receipts.json
+          if [ -f "$receipts" ]; then mkdir -p "$out/receipts"; cp "$receipts" "$out/receipts/shard-${{ matrix.shard }}.json"; fi
           find "$out" -type f | sort
 
       - name: Summary
@@ -1103,6 +1171,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: refresh-detmut-${{ matrix.shard }}
+          overwrite: true  # #8215: a rerun's result replaces the failed attempt's (det-sweep.yml)
           path: ${{ runner.temp }}/detmut-out
           if-no-files-found: ignore
           retention-days: 3
@@ -1173,11 +1242,11 @@ jobs:
 
       - name: Install GitGalaxy
         run: |
-          python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
           # [translator]: tree-sitter-language-pack, which the det translator parses COBOL with. Without it every det
           # proof fails to translate and the sweep proves 0/40 (#4270), as run 37661913700 did.
-          pip install --require-hashes -r gitgalaxy/ci/requirements/treesitter.txt
-          pip install --no-build-isolation -e "./gitgalaxy[translator]"
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r gitgalaxy/ci/requirements/treesitter.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e "./gitgalaxy[translator]"
 
       # #8100: the grammar pack downloads its manifest from GitHub on first use; a timeout there failed the 2026-11-08
       # run (15 Db2 cases translated nothing). Restore the pack, then fetch it once with retries.
@@ -1215,7 +1284,7 @@ jobs:
           PYTHONPATH="$PWD" python tests/tools/mainframe_corpus.py fetch
 
       - name: Setup JDK 17 (the translation survey)
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
@@ -1360,17 +1429,78 @@ jobs:
           path: ${{ runner.temp }}/detmut-in
         continue-on-error: true
 
+      # #8509: a det-mutation runner killed by the platform (shutdown signal, exit 143) skips every always() step, so its
+      # shard has no marker and no ledgers; its stale cases wait for the next night, as a case past the budget does.
+      # Only a failed job with at least one marker present, and every present marker "success", counts as lost: a failed
+      # claim still uploads its marker ("failure") and keeps failing the run.
+      - name: Tell a det mutation shard lost to the runner from a failed claim (#8509)
+        id: shardloss
+        if: always()
+        shell: bash
+        env:
+          SHARDS: "1 2 3"
+          MARKER_DIR: ${{ runner.temp }}/detmut-in
+          DETMUT_RESULT: ${{ needs.det-mutation.result }}
+        run: |
+          # #8590: det-mutation is continue-on-error, so its result no longer says a claim failed: only the markers do.
+          # failed = a marker that is not "success", no marker at all, or a job that did not run (as before #8590)
+          present=0; missing=""; bad=0
+          for n in $SHARDS; do
+            f="$MARKER_DIR/shard-$n.done"
+            if [ -f "$f" ]; then
+              present=$((present + 1))
+              [ "$(cat "$f")" = "success" ] || bad=1
+            else
+              missing="$missing $n"
+            fi
+          done
+          lost=false; failed=false
+          if [ "$DETMUT_RESULT" = "skipped" ] || [ "$present" -eq 0 ] || [ "$bad" -ne 0 ]; then
+            failed=true
+          elif [ -n "$missing" ]; then
+            lost=true
+            echo "::warning title=det mutation::shard(s)$missing lost to the runner (no ledgers kept); their stale cases are run again on the next night"
+          fi
+          echo "lost=$lost" >> "$GITHUB_OUTPUT"
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+
       - name: Put the renewed det mutation ledgers in place (#5862)
         if: steps.detmut_in.outcome == 'success'
         shell: bash
         run: |
           in="$RUNNER_TEMP/detmut-in/records/tests/equivalence/det_mutation"
-          if [ -d "$in" ]; then
-            # only ledger JSON, as regular files: nothing else from an artifact reaches the tree
-            bad=$(find "$RUNNER_TEMP/detmut-in" -type f ! -name '*.json' -o -type l)
+          # only ledger and receipts JSON and the shard-N.done markers (#8509), as regular files: nothing else from an
+          # artifact reaches the tree. The markers sit beside records/ and receipts/ in the same artifact dir.
+          if [ -d "$RUNNER_TEMP/detmut-in" ]; then
+            bad=$(find "$RUNNER_TEMP/detmut-in" -type f ! -name '*.json' ! -name 'shard-*.done' -o -type l)
             if [ -n "$bad" ]; then echo "::error title=det mutation::unexpected files in the artifact: $bad"; exit 1; fi
+          fi
+          if [ -d "$in" ]; then
             cp -r "$in"/. gitgalaxy/tests/equivalence/det_mutation/
           fi
+
+      # #8033: the published receipts plus the shards', pruned to what the ledgers just put in place still need. Always:
+      # the report below reads them even on a run that renewed nothing.
+      - name: Merge the det mutation receipts (#8033)
+        if: always()
+        shell: bash
+        run: |
+          cd gitgalaxy
+          python tests/tools/generated_branch.py fetch tests/equivalence/det_mutation_receipts.json
+          shopt -s nullglob
+          found=("$RUNNER_TEMP"/detmut-in/receipts/*.json)
+          if [ "${#found[@]}" -gt 0 ]; then python tests/tools/det_mutation.py receipts "${found[@]}"; fi
+
+      # #8033: before the report is built, so a record that only moved fingerprints reads as current in it.
+      - name: Merge the evidence record receipts (#8033)
+        if: always()
+        shell: bash
+        run: |
+          cd gitgalaxy
+          python tests/tools/generated_branch.py fetch tests/equivalence/evidence_receipts.json
+          shopt -s nullglob
+          found=("$RUNNER_TEMP"/db2-in/receipts/*.json "$RUNNER_TEMP"/records-in/receipts/*.json)
+          if [ "${#found[@]}" -gt 0 ]; then python tests/tools/evidence.py receipts "${found[@]}"; fi
 
       - name: Take the det sweep shards' results (#4744)
         id: sweep_in
@@ -1455,6 +1585,15 @@ jobs:
           path: gitgalaxy/tests/equivalence/det_sweep_receipts.json
           retention-days: 1
 
+      # #8033: the det mutation ledgers' receipts, the same way.
+      - name: Keep the det mutation receipts for the publish job
+        if: always() && steps.report.outcome == 'success' && hashFiles('gitgalaxy/tests/equivalence/det_mutation_receipts.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: detmut-receipts
+          path: gitgalaxy/tests/equivalence/det_mutation_receipts.json
+          retention-days: 1
+
       # #4054: the estate roll-up (E0-E4 from the evidence records, lines from the corpora checked out above). It is written
       # outside the repository and published on its own path: evidence_report.py treats any extra file under evidence_report/
       # as stray. A failure here never blocks the L0-L5 report above.
@@ -1494,8 +1633,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          active=$(gh api "repos/$REPO/actions/workflows/evidence-refresh.yml/runs?per_page=50" \
-            --jq '[.workflow_runs[] | select(.status != "completed" and .event != "push")] | length')
+          # #9031: best-effort. A read that fails after the retries publishes (a duplicate bot PR is closed by the next full run).
+          if ! active=$(CI_RETRY_CAPTURE=1 gitgalaxy/tests/tools/ci_retry.sh 3 20 -- gh api "repos/$REPO/actions/workflows/evidence-refresh.yml/runs?per_page=50" \
+            --jq '[.workflow_runs[] | select(.status != "completed" and .event != "push")] | length'); then
+            echo "::warning title=Evidence refresh::could not list the workflow runs (API error); publishing the push lane's PR (#9031)"
+            active=0
+          fi
           if [ "$active" -gt 0 ]; then
             echo "publish=false" >> "$GITHUB_OUTPUT"
             echo "A full refresh started while this one ran: no PR from the push lane (the full PR carries it)." >> "$GITHUB_STEP_SUMMARY"
@@ -1509,7 +1652,7 @@ jobs:
       - name: Mint the squid-shepherd App token
         id: app-token
         continue-on-error: true
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           app-id: ${{ secrets.SHEPHERD_APP_ID }}
           private-key: ${{ secrets.SHEPHERD_APP_KEY }}
@@ -1517,29 +1660,40 @@ jobs:
       - name: Advance gitgalaxy to latest origin/main before staging the bot PR
         # The sweep, records, det-mutation and Db2 jobs take ~30-45 min on the pinned commit; merges to main in the
         # meantime otherwise leave the bot PR conflicting or behind on the files those merges touched. Re-home the
-        # refreshed JSON files onto current origin/main so the PR is clean against main.
+        # refreshed JSON files onto current origin/main so the PR is clean against main. #8033: only the files THIS RUN
+        # changed -- copying every pinned one back reverted whatever main had merged meanwhile. A file both changed
+        # keeps main's copy (the next run redoes it); a file the run removed stays removed.
+        id: advance
         if: steps.late_gate.outputs.publish != 'false'
         run: |
           stage="$RUNNER_TEMP/pr-stage"
           mkdir -p "$stage"
-          (
-            cd gitgalaxy
-            shopt -s nullglob
-            files=(
-              tests/equivalence/det_sweep_coverage/*.json
-              tests/equivalence/det_mutation/*.json
-              tests/equivalence/*/evidence.json
-              tests/cics_crucible/ports/*/*/evidence.json
-            )
-            if [ "${#files[@]}" -gt 0 ]; then
-              cp --parents "${files[@]}" "$stage/"
-            fi
-            git fetch -q origin main
-            git reset -q --hard origin/main
-            if [ -d "$stage/tests" ]; then
-              cp -r "$stage"/. .
-            fi
+          cd gitgalaxy
+          specs=(
+            'tests/equivalence/det_sweep_coverage/*.json'
+            'tests/equivalence/det_mutation/*.json'
+            'tests/equivalence/*/evidence.json'
+            'tests/cics_crucible/ports/*/*/evidence.json'
           )
+          git fetch -q origin main
+          removed=()
+          skipped=0
+          while IFS= read -r -d '' f; do
+            if ! git diff --quiet HEAD origin/main -- "$f"; then
+              echo "::warning title=Evidence refresh::$f changed on main during the run: main's copy is kept"
+              skipped=$((skipped + 1))
+            elif [ -e "$f" ]; then
+              cp --parents "$f" "$stage/"
+            else
+              removed+=("$f")
+            fi
+          done < <(git ls-files -z --modified --others --exclude-standard -- "${specs[@]}" | sort -zu)
+          git reset -q --hard origin/main
+          if [ -d "$stage/tests" ]; then
+            cp -r "$stage"/. .
+          fi
+          if [ "${#removed[@]}" -gt 0 ]; then rm -f -- "${removed[@]}"; fi
+          echo "skipped=$skipped" >> "$GITHUB_OUTPUT"
 
       - name: Open or update the bot PR with the refreshed records
         id: cpr
@@ -1556,11 +1710,13 @@ jobs:
             Refreshed as of commit ${{ steps.asof.outputs.sha }} (main at the time of the run).
 
             Automated re-proof of the evidence records (#4048) that a harness, oracle or generator change made stale.
-            Each record's proof was run again on the committed port and case; the records and
-            the records are rewritten from those runs (their pages are published from main to the `generated` branch by evidence-pages.yml, #4825). A proof that now fails is recorded as
-            not proven. The evidence reports (docs/language_status/evidence_report/) are re-rendered from them (#4703) and published to the `generated` branch, not committed (#4963),
-            the det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/, one file per case: #4789) from the
-            sweep. The CICS spec status page is published to the `generated` branch by generated-docs.yml (#5057).
+            This PR carries changed claims only: a re-run that moved only fingerprints is a receipt on the `generated`
+            branch, not a change here (#8033). A proof that now fails is recorded as not proven. Record pages are
+            published from main by evidence-pages.yml (#4825). The evidence reports (docs/language_status/evidence_report/)
+            are re-rendered (#4703) and published to the `generated` branch, not committed (#4963). The det-sweep coverage
+            ledger (tests/equivalence/det_sweep_coverage/, one file per case: #4789) and the det mutation ledgers
+            (tests/equivalence/det_mutation/) come from the same run. The CICS spec status page is published by
+            generated-docs.yml (#5057).
             Approvals are never written by this job. Auto-merge (squash) is enabled when every proof succeeded.
           branch: auto/evidence-refresh${{ github.event_name != 'push' && '-full' || '' }}  # a lane's own branch (#4743)
           delete-branch: true
@@ -1570,9 +1726,32 @@ jobs:
             tests/equivalence/*/evidence.json
             tests/cics_crucible/ports/*/*/evidence.json
 
+      # #8033: a full run that proved everything and had nothing to put on main opens no PR, so the release gate
+      # (release_evidence_gate.py) would find nothing recent: the published receipts name the commit it measured.
+      - name: Stamp a full refresh that needed nothing on main (#8033)
+        if: >-
+          github.event_name != 'push' && !github.event.inputs.keys && steps.cpr.outcome == 'success' &&
+          (steps.cpr.outputs.pull-request-number == '' || steps.cpr.outputs.pull-request-operation == 'closed') &&
+          steps.advance.outputs.skipped == '0' && steps.report.outcome == 'success' && needs.records.result == 'success' &&
+          steps.shardloss.outputs.failed == 'false' && needs.sweep.result == 'success' &&
+          steps.ledger_sweep.outcome == 'success' && needs.db2.result == 'success' && steps.feed.outcome != 'failure'
+        env:
+          SHA: ${{ steps.asof.outputs.sha }}
+        run: |
+          cd gitgalaxy
+          python tests/tools/evidence.py receipts --refreshed "$SHA"
+
+      - name: Keep the evidence record receipts for the publish job
+        if: always() && steps.report.outcome == 'success' && hashFiles('gitgalaxy/tests/equivalence/evidence_receipts.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-receipts
+          path: gitgalaxy/tests/equivalence/evidence_receipts.json
+          retention-days: 1
+
       - name: Enable squash auto-merge on the bot PR
         # Only after a clean run: a proof that failed is recorded as not proven and needs a person (#4048).
-        if: steps.cpr.outputs.pull-request-number != '' && steps.cpr.outputs.pull-request-operation != 'closed' && needs.records.result == 'success' && needs.det-mutation.result == 'success' && needs.sweep.result == 'success' && steps.ledger_sweep.outcome == 'success' && (needs.db2.result == 'success' || needs.db2.result == 'skipped')
+        if: steps.cpr.outputs.pull-request-number != '' && steps.cpr.outputs.pull-request-operation != 'closed' && needs.records.result == 'success' && steps.shardloss.outputs.failed == 'false' && needs.sweep.result == 'success' && steps.ledger_sweep.outcome == 'success' && (needs.db2.result == 'success' || needs.db2.result == 'skipped')
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.AUTOMATION_PAT }}
           PR: ${{ steps.cpr.outputs.pull-request-number }}
@@ -1588,7 +1767,7 @@ jobs:
           echo "::warning title=Evidence refresh::auto-merge could not be enabled (checks never registered); PR #$PR left open"
 
       - name: Fail when a re-proof failed
-        if: needs.records.result != 'success' || needs.det-mutation.result != 'success' || needs.sweep.result != 'success' || steps.ledger_sweep.outcome == 'failure' || steps.feed.outcome == 'failure' || needs.db2.result == 'failure'
+        if: needs.records.result != 'success' || steps.shardloss.outputs.failed != 'false' || needs.sweep.result != 'success' || steps.ledger_sweep.outcome == 'failure' || steps.feed.outcome == 'failure' || needs.db2.result == 'failure'
         run: |
           echo "::error title=Evidence refresh::a record's proof, the det sweep, the Db2 job or the blocker-feed leak scan failed or could not run -- see the summary"
           exit 1
@@ -1652,6 +1831,44 @@ jobs:
             --message "det-sweep coverage receipts as of main $SHA" \
             tests/equivalence/det_sweep_receipts.json
 
+      # #8033: the det mutation receipts, when the refresh job wrote some.
+      - name: Download the det mutation receipts
+        id: detmut_receipts
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: detmut-receipts
+          path: main/tests/equivalence
+
+      - name: Publish the det mutation receipts to the generated branch
+        if: steps.detmut_receipts.outcome == 'success'
+        env:
+          SHA: ${{ needs.refresh.outputs.sha }}
+        run: |
+          cd main
+          python tests/tools/generated_branch.py publish --stamp detmut-receipts \
+            --message "det mutation receipts as of main $SHA" \
+            tests/equivalence/det_mutation_receipts.json
+
+      # #8033: the evidence record receipts, when the refresh job wrote some.
+      - name: Download the evidence record receipts
+        id: record_receipts
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: evidence-receipts
+          path: main/tests/equivalence
+
+      - name: Publish the evidence record receipts to the generated branch
+        if: steps.record_receipts.outcome == 'success'
+        env:
+          SHA: ${{ needs.refresh.outputs.sha }}
+        run: |
+          cd main
+          python tests/tools/generated_branch.py publish --stamp evidence-receipts \
+            --message "evidence record receipts as of main $SHA" \
+            tests/equivalence/evidence_receipts.json
+
       # #4054: the estate roll-up, when the refresh job built one (a missing artifact skips, never fails, the report above).
       - name: Download the estate roll-up
         id: estate
@@ -1700,8 +1917,8 @@ jobs:
 
       - name: Install GitGalaxy
         run: |
-          python -m pip install --require-hashes -r main/ci/requirements/bootstrap.txt
-          pip install --no-build-isolation -e ./main
+          main/tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r main/ci/requirements/bootstrap.txt
+          main/tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e ./main
 
       - name: Take the refresh job's survey
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -1742,6 +1959,7 @@ jobs:
       - name: Keep the preview
         if: github.ref != 'refs/heads/main'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        continue-on-error: true  # advisory record (#8424)
         with:
           name: blockers-generated-preview
           path: ${{ runner.temp }}/generated-preview/

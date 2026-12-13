@@ -1,5 +1,5 @@
 # ==============================================================================
-# GitGalaxy Core: receiver typing for C++, Go, Rust and TypeScript/JavaScript (#8161, X3)
+# GitGalaxy Core: receiver typing for C++, Go, Rust, TypeScript/JavaScript and Zig (#8161, X3)
 #
 # PURPOSE:
 # `x.m()` on a receiver the scan cannot type is at best the ambiguous `receiver`
@@ -26,7 +26,7 @@
 import re
 from collections.abc import Callable, Iterable, Iterator
 
-TYPED_LANGS = frozenset({"cpp", "go", "rust", "typescript", "javascript"})
+TYPED_LANGS = frozenset({"cpp", "go", "rust", "typescript", "javascript", "zig"})
 
 _Found = dict[str, str | None]
 
@@ -142,13 +142,36 @@ def _rs_leaf(m: re.Match[str]) -> str:
     return t
 
 
+_RS_GENERIC_BOUND = re.compile(
+    r"(?:[<,]|where)[ \t\r\n]*+(?P<tp>[A-Z])[ \t]*+:[ \t]*+(?:'\w{1,32}[ \t]*+\+[ \t]*+)?"
+    r"(?P<p>" + _RS_PATH + r")(?P<tr_>[A-Z]\w{1,127})"
+)
+
+
 def _rust_declared(text: str) -> _Found:
     found: _Found = {}
+    # Map single-letter generic type params to their first trait bound (`<F: Float>`, `where V: de::Visitor<'de>`).
+    # Keep foreign path prefixes (`de::Visitor`, `io::Write`, `fmt::Display`) so they never collide with a
+    # same-named repo struct and are guarded as external; bare/crate/self/super bounds resolve via `typed`.
+    bounds: dict[str, str] = {}
+    header_end = text.find("{")
+    header = text[:header_end] if 0 < header_end < 2000 else text[:600]
+    for m in _RS_GENERIC_BOUND.finditer(header):
+        p = m.group("p")
+        tr_ = m.group("tr_")
+        if p and not p.startswith(("crate::", "self::", "super::")):
+            bounds.setdefault(m.group("tp"), f"{p}{tr_}")
+        else:
+            bounds.setdefault(m.group("tp"), tr_)
     for m in _RS_PARAM.finditer(text):
         if m.group("n") != "self":
-            _note(found, m.group("n"), _rs_leaf(m) or None)
+            leaf = _rs_leaf(m)
+            leaf = bounds.get(leaf, leaf) if len(leaf) == 1 else leaf
+            _note(found, m.group("n"), leaf or None)
     for m in _RS_LET_TYPED.finditer(text):
-        _note(found, m.group("n"), _rs_leaf(m) or None)
+        leaf = _rs_leaf(m)
+        leaf = bounds.get(leaf, leaf) if len(leaf) == 1 else leaf
+        _note(found, m.group("n"), leaf or None)
     typed_lets = set()
     for m in _RS_LET.finditer(text):
         if m.group("call") is not None:
@@ -479,16 +502,56 @@ _CPP_BODY_OPEN = re.compile(r"\)(?:[ \t\r\n]|const|noexcept|override|final|volat
 _CPP_FOR_AUTO = re.compile(
     r"\bfor[ \t]*\([ \t]*(?:const[ \t]+)?auto[ \t]*[*&]{0,2}[ \t]*(?P<n>" + _CPP_IDENT + r")[ \t]*:(?!:)"
 )
+_CPP_CONST_AUTO = re.compile(r"\bconst[ \t]+auto[ \t]*[*&]{0,2}[ \t]*(?P<n>" + _CPP_IDENT + r")\b")
+_CPP_CONST_WORD = re.compile(r"\bconst\b")
+
+
+def cpp_const_receivers(text: str, receivers: Iterable[str]) -> list[str]:
+    """Return sorted receiver variable names declared `const` in a C++ function's header/body."""
+    wanted = {r for r in receivers if r and "." not in r}
+    if not wanted:
+        return []
+    const_names: set[str] = set()
+    for m in _CPP_DECL.finditer(text):
+        n = m.group("n")
+        if n not in wanted:
+            continue
+        t = m.group("t")
+        if t in _CPP_NOT_TYPES or n in _CPP_NOT_TYPES or t[0].isdigit():
+            continue
+        prefix = m.group(0)[: m.start("t") - m.start()]
+        if _CPP_CONST_WORD.search(prefix) or _CPP_CONST_WORD.search(m.group("m")):
+            const_names.add(n)
+    for m in _CPP_CONST_AUTO.finditer(text):
+        n = m.group("n")
+        if n in wanted:
+            const_names.add(n)
+    return sorted(const_names)
+
+
+_CPP_STD_NS = re.compile(r"\bstd[ \t]*::")
 
 
 def _cpp_decl_type(m: re.Match[str]) -> str | None:
-    """The class a declaration's object is (or points to); None for an array."""
+    """The class a declaration's object is (or points to); None for an array.
+
+    Explicit `std::` namespace qualification is preserved (`std::string_view`, `std::string`) so the resolver
+    does not confuse stdlib types with same-named repository classes (e.g. `fmt::string_view`).
+    """
     if m.group("after") == "[":
         return None
     t, g = m.group("t"), m.group("g")
     if t in _CPP_POINTER_WRAPPERS and g:
         inner = re.match(r"<[ \t]*(?:const[ \t]+)?" + _CPP_SCOPE + r"(" + _CPP_IDENT + r")[ \t]*>", g)
-        return inner.group(1) if inner else None
+        if not inner:
+            return None
+        inner_t = inner.group(1)
+        if _CPP_STD_NS.search(g[: inner.start(1)]):
+            return f"std::{inner_t}"
+        return inner_t
+    prefix = m.group(0)[: m.start("t") - m.start()]
+    if _CPP_STD_NS.search(prefix):
+        return f"std::{t}"
     return t
 
 
@@ -540,6 +603,115 @@ def _cpp_fields(code: str) -> _Found:
     return found
 
 
+# ------------------------------------------------------------------------------ Zig
+# #10126: only a standard-library type is answered (`std.Io.Group`). The resolver cannot yet link a Zig receiver
+# to a repo type, so every other receiver is left out and resolves as before.
+_ZIG_NAME = r"[A-Za-z_]\w{0,127}"
+_ZIG_PATH = _ZIG_NAME + r"(?:\." + _ZIG_NAME + r"){0,8}"
+# `name: ?*const T`; group `t` is the written type's path (absent for a type this cannot read, `[]T`, `struct {`)
+_ZIG_ANNOTATED = re.compile(
+    r"(?<![\w.@])(?P<n>" + _ZIG_NAME + r")[ \t]*+:[ \t\r\n]*+"
+    r"(?:(?:\?|\*|const[ \t]++|volatile[ \t]++)[ \t]*+){0,6}+(?P<t>@This\(\)|" + _ZIG_PATH + r")?"
+)
+_ZIG_BOUND = re.compile(
+    r"\b(?:const|var)[ \t]++(?P<n>" + _ZIG_NAME + r")[ \t\r\n]*+=[ \t\r\n]*+(?:try[ \t]++)?(?P<t>" + _ZIG_PATH + r")?"
+)
+_ZIG_CAPTURE = re.compile(r"\|[ \t]*+\*?(" + _ZIG_NAME + r")(?:[ \t]*+,[ \t]*+\*?(" + _ZIG_NAME + r"))?[ \t]*+\|")
+# decl literals and constructors that return their own type
+_ZIG_CTOR = re.compile(r"\.(?:(?:empty|init)(?=[ \t]*+;)|init\w{0,64}[ \t]*+(?=\())")
+_ZIG_THIS = re.compile(r"\bconst[ \t]++(" + _ZIG_NAME + r")[ \t]*+=[ \t]*+@This\(\)")
+_ZIG_FN_BODY_OPEN = re.compile(r"\bfn\b[^;{]{0,800}\{")
+_ZIG_FIELD = re.compile(
+    r"(?m)(?:^|[{,])[ \t]*+(?P<n>" + _ZIG_NAME + r")[ \t]*+:[ \t\r\n]*+"
+    r"(?:(?:\?|\*|const[ \t]++)[ \t]*+){0,6}+(?P<t>" + _ZIG_PATH + r")?"
+)
+
+
+def _zig_constructed(text: str, m: re.Match[str]) -> str | None:
+    """The type `const x = <path>...;` constructs: `T{..}`, `T.init..(..)`, `T(..).empty`; else None."""
+    parts = (m.group("t") or "").split(".")
+    # the last capitalised segment: `std.Io.Group` is `Group`, not `Io`
+    cap = next((k for k in reversed(range(len(parts))) if parts[k][:1].isupper()), None)
+    if cap is None:
+        return None
+    name = ".".join(parts[: cap + 1])
+    i = m.start("t") + len(name)
+    if text.startswith("(", i):
+        i = _close(text, i, 1000)
+    if i < 0:
+        return None
+    ctor = _ZIG_CTOR.match(text, i)
+    if ctor:
+        i = ctor.end()
+    if text.startswith(("(", "{"), i):
+        i = _close(text, i, 1000)
+    elif not ctor:
+        return None
+    # the construction is the whole initializer: `T.init(a).pop()` is something else
+    return name if i > 0 and text[i : i + 200].lstrip().startswith((";", "catch")) else None
+
+
+def _zig_declared(text: str) -> _Found:
+    found: _Found = {}
+    for m in _ZIG_ANNOTATED.finditer(text):
+        _note(found, m.group("n"), m.group("t"))
+    for m in _ZIG_BOUND.finditer(text):
+        _note(found, m.group("n"), _zig_constructed(text, m))
+    for m in _ZIG_CAPTURE.finditer(text):
+        for n in m.groups():
+            if n:
+                _note(found, n, None)
+    return found
+
+
+def _zig_std(path: str | None, aliases: dict[str, str]) -> str:
+    """`path` spelled from the standard library (through a file alias), or ""."""
+    head, dot, rest = (path or "").partition(".")
+    full = f"{aliases[head]}{dot}{rest}" if head in aliases else path or ""
+    # `std.meta.Child(T)` and friends name the caller's own type
+    return full if full.startswith("std.") and not full.startswith("std.meta.") else ""
+
+
+def _zig_fields(code: str) -> _Found:
+    """The file's struct fields, plus `@alias:N` (`const N = std.A.B;`) and `@this:N` (`const N = @This();`)."""
+    found: _Found = {}
+    aliases: dict[str, str] = {}
+    for m in _ZIG_BOUND.finditer(code):
+        path = m.group("t") or ""
+        head, _, rest = path.partition(".")
+        base = "std" if head == "std" else aliases.get(head)
+        whole = base and code[m.end() : m.end() + 40].lstrip().startswith(";")
+        target = (f"{base}.{rest}" if rest else base) if whole else None
+        _note(found, "@alias:" + m.group("n"), target)
+        if target:
+            aliases[m.group("n")] = target
+    for m in _ZIG_THIS.finditer(code):
+        found["@this:" + m.group(1)] = "1"
+    for m in _ZIG_FIELD.finditer(_blank_parens(_blank_bodies(code, _ZIG_FN_BODY_OPEN))):
+        _note(found, m.group("n"), m.group("t"))
+    return found
+
+
+def _zig_receiver_types(text: str, receivers: Iterable[str], fields: _Found) -> dict[str, str]:
+    local = _zig_declared(text)
+    aliases = {k[len("@alias:") :]: v for k, v in fields.items() if k.startswith("@alias:") and v}
+    own_types = {"@This()"} | {k[len("@this:") :] for k in fields if k.startswith("@this:")}
+    out: dict[str, str] = {}
+    for r in receivers:
+        head, _, rest = r.partition(".")
+        if not rest and head in local:
+            cls = _zig_std(local[head], aliases)
+        elif head == "self" or head in local:
+            # a field of the file's own type: `self.group`, `server.group` where `server: *Server`
+            mine = head == "self" or local[head] in own_types
+            cls = _zig_std(fields.get(rest), aliases) if mine and "." not in rest else ""
+        else:
+            cls = _zig_std(r, aliases) if head in aliases else ""
+        if cls:
+            out[r] = cls
+    return out
+
+
 # ------------------------------------------------------------------------------ entry points
 _DECLARED: dict[str, Callable[[str], _Found]] = {
     "rust": _rust_declared,
@@ -547,6 +719,7 @@ _DECLARED: dict[str, Callable[[str], _Found]] = {
     "typescript": _ts_declared,
     "javascript": _ts_declared,
     "cpp": _cpp_declared,
+    "zig": _zig_declared,
 }
 _FIELDS: dict[str, Callable[[str], _Found]] = {
     "rust": _rust_fields,
@@ -554,6 +727,7 @@ _FIELDS: dict[str, Callable[[str], _Found]] = {
     "typescript": _ts_fields,
     "javascript": _ts_fields,
     "cpp": _cpp_fields,
+    "zig": _zig_fields,
 }
 # the receiver prefix that names the caller's own object (`self.cfg`, `this.cfg_`; Go's receiver var is `self`)
 _OWN_PREFIXES = ("self.", "this.")
@@ -574,6 +748,8 @@ def receiver_types(lang: str, text: str, receivers: Iterable[str], fields: _Foun
     typed by `fields` (`file_field_types`). A receiver with no single known class maps to "", which hides any
     other answer for it. Go keeps a package qualifier (`pkg.T`) for the resolver to follow.
     """
+    if lang == "zig":
+        return _zig_receiver_types(text, receivers, fields or {})
     declared = _DECLARED[lang]
     local = declared(text)
     out: dict[str, str] = {}

@@ -256,7 +256,13 @@ int GGCLINK(gg_cics *c, char *area) {
     else if (lvl + 1 >= MAX_LEVELS) { c->resp = INVREQ; }
     else if (injected("LINK", program, &fresp, &fresp2)) { c->resp = fresp; c->resp2 = fresp2; }  /* #4648: as XCTL's */
     snprintf(ev, sizeof ev, "LINK target=%s len=%d area=%d resp=%d resp2=%d", program, len, has, c->resp, c->resp2);
-    event(ev, has ? area : NULL, has && len > 0 && len <= 32763 ? len : 0);
+    /* X80: a LENGTH past the area's own size reads storage the program never declared (IBM: undefined); say where the
+     * item ends so the event keeps only its bytes */
+    int kept = has && len > 0 && len <= 32763 ? len : 0;
+    if (has && c->num > 0 && len > c->num) {
+        kept = c->num; /* the event's bytes stop at the item's end */
+    }
+    event(ev, has ? area : NULL, kept);
     /* #6271 (X70): a planned abend (`LINK PROGRAM 1 -1 0 ABCODE`) went to the exit or ended the task: the callee never runs */
     if (c->resp != NORMAL || c->go_to != 0 || terminated) return 0;
     const char *linker = current_program();

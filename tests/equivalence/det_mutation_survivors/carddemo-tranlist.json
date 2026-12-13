@@ -75,15 +75,6 @@
    "reason": "f395_ERRMSGL is an output-only error message length descriptor; cursor is placed on input fields, never ERRMSG."
   },
   {
-   "id": "dbde6970da",
-   "op": "CON",
-   "line": 432,
-   "before": "private final Field f462_TRNID01O = Field.alphanumeric(s_COTRN0AI, 215, 16, false);",
-   "after": "private final Field f462_TRNID01O = Field.alphanumeric(s_COTRN0AI, 215, 17, false);",
-   "verdict": "equivalent",
-   "reason": "f462_TRNID01O length increment adds a trailing space/NUL which is stripped on terminal output."
-  },
-  {
    "id": "1be674ac7c",
    "op": "CON",
    "line": 464,
@@ -91,15 +82,6 @@
    "after": "private final Field f526_TDATE03H = Field.alphanumeric(s_COTRN0AI, 432, 2, false);",
    "verdict": "equivalent",
    "reason": "f526_TDATE03H BMS highlight attribute byte is default and unobservable in screen comparisons."
-  },
-  {
-   "id": "a2c95c2d21",
-   "op": "CON",
-   "line": 486,
-   "before": "private final Field f570_TAMT004O = Field.alphanumeric(s_COTRN0AI, 580, 12, false);",
-   "after": "private final Field f570_TAMT004O = Field.alphanumeric(s_COTRN0AI, 580, 13, false);",
-   "verdict": "equivalent",
-   "reason": "f570_TAMT004O length increment adds a trailing space/NUL which is stripped on terminal output."
   },
   {
    "id": "f890eca574",
@@ -210,6 +192,18 @@
    "reason": "PF1 key mapping in runTask is never reached as PF1 is never pressed in any test scenario."
   },
   {
+   "id": "04d27280dd",
+   "op": "DEL",
+   "line": 943,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "the tail's caBack.run() runs only when the task has not ended, and every Goback follows a RETURN or a successful XCTL (each ends the task) or the never-entered PERFORM tail: the guard is always false, the deleted call is never seen (caback-after-end)",
+   "tried": [
+    "caback-after-end"
+   ]
+  },
+  {
    "id": "0af35e6ed8",
    "op": "DEL",
    "line": 956,
@@ -276,24 +270,6 @@
    "reason": "On PF7, CDEMO-CT00-TRNID-FIRST is non-blank; both SPACES and LOW-VALUES checks evaluate to false so changing || to && preserves the else branch."
   },
   {
-   "id": "8267774811",
-   "op": "COR",
-   "line": 1407,
-   "before": "if ((isTransactNotEof() && isErrFlgOff())) {",
-   "after": "if ((isTransactNotEof() || isErrFlgOff())) {",
-   "verdict": "equivalent",
-   "reason": "isTransactNotEof() and isErrFlgOff() are both true after startbr; changing && to || evaluates to true either way."
-  },
-  {
-   "id": "f544a47b1f",
-   "op": "NEG",
-   "line": 1407,
-   "before": "if ((isTransactNotEof() && isErrFlgOff())) {",
-   "after": "if (!((isTransactNotEof() && isErrFlgOff()))) {",
-   "verdict": "equivalent",
-   "reason": "INITIALIZE-TRAN-DATA before the row loading loop is redundant as all 10 rows are immediately populated or erased."
-  },
-  {
    "id": "3c38d41d59",
    "op": "BDM",
    "line": 1452,
@@ -330,87 +306,6 @@
    "reason": "In p5(), isTransactNotEof() && isErrFlgOff() and CDEMO-CT00-PAGE-NUM > 1 are both true, so changing && to || evaluates to true either way."
   },
   {
-   "id": "3b38461501",
-   "op": "NEG",
-   "line": 1665,
-   "before": "} else if ((Cobol.num(f12_WS_IDX, CS).compareTo(D3) == 0)) {",
-   "after": "} else if (!((Cobol.num(f12_WS_IDX, CS).compareTo(D3) == 0))) {",
-   "verdict": "equivalent",
-   "reason": "Row blanking for row 3 in INITIALIZE-TRAN-DATA is overwritten by POPULATE-TRAN-DATA."
-  },
-  {
-   "id": "a3546cec2d",
-   "op": "NEG",
-   "line": 1674,
-   "before": "} else if ((Cobol.num(f12_WS_IDX, CS).compareTo(D4) == 0)) {",
-   "after": "} else if (!((Cobol.num(f12_WS_IDX, CS).compareTo(D4) == 0))) {",
-   "verdict": "equivalent",
-   "reason": "Row blanking for row 4 in INITIALIZE-TRAN-DATA is overwritten by POPULATE-TRAN-DATA."
-  },
-  {
-   "id": "1dd2144828",
-   "op": "NEG",
-   "line": 1692,
-   "before": "} else if ((Cobol.num(f12_WS_IDX, CS).compareTo(D6) == 0)) {",
-   "after": "} else if (!((Cobol.num(f12_WS_IDX, CS).compareTo(D6) == 0))) {",
-   "verdict": "equivalent",
-   "reason": "Row blanking for row 6 in INITIALIZE-TRAN-DATA is overwritten by POPULATE-TRAN-DATA."
-  },
-  {
-   "id": "c4c5ad312b",
-   "op": "ROR",
-   "line": 1692,
-   "before": "} else if ((Cobol.num(f12_WS_IDX, CS).compareTo(D6) == 0)) {",
-   "after": "} else if ((Cobol.num(f12_WS_IDX, CS).compareTo(D6) != 0)) {",
-   "verdict": "equivalent",
-   "reason": "Row blanking for row 6 in INITIALIZE-TRAN-DATA is overwritten by POPULATE-TRAN-DATA."
-  },
-  {
-   "id": "4fa4f69dad",
-   "op": "DEL",
-   "line": 1696,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f262_TDATE06I, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f262_TDATE06I, CS); */",
-   "verdict": "equivalent",
-   "reason": "Row blanking for row 6 date in INITIALIZE-TRAN-DATA is overwritten by POPULATE-TRAN-DATA."
-  },
-  {
-   "id": "ef9de98587",
-   "op": "DEL",
-   "line": 1718,
-   "before": "Cobol.moveFigurative(Figurative.SPACES, f334_TAMT008I, CS);",
-   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f334_TAMT008I, CS); */",
-   "verdict": "equivalent",
-   "reason": "Row blanking for row 8 amount in INITIALIZE-TRAN-DATA is overwritten by POPULATE-TRAN-DATA."
-  },
-  {
-   "id": "66e11702f4",
-   "op": "LIT",
-   "line": 1792,
-   "before": "DetCics.subfields(sub10, \"PAGENUM\", f83_PAGENUML, f86_PAGENUMA, f440_PAGENUMC, f442_PAGENUMH, CS);",
-   "after": "DetCics.subfields(sub10, \"XAGENUM\", f83_PAGENUML, f86_PAGENUMA, f440_PAGENUMC, f442_PAGENUMH, CS);",
-   "verdict": "equivalent",
-   "reason": "PAGENUM has default display attributes so subfield mapping has no effect on screen output."
-  },
-  {
-   "id": "407d1f8421",
-   "op": "LIT",
-   "line": 1814,
-   "before": "DetCics.subfields(sub10, \"TAMT002\", f149_TAMT002L, f152_TAMT002A, f506_TAMT002C, f508_TAMT002H, CS);",
-   "after": "DetCics.subfields(sub10, \"XAMT002\", f149_TAMT002L, f152_TAMT002A, f506_TAMT002C, f508_TAMT002H, CS);",
-   "verdict": "equivalent",
-   "reason": "TAMT002 has default display attributes so subfield mapping has no effect on screen output."
-  },
-  {
-   "id": "403b8537e0",
-   "op": "LIT",
-   "line": 1878,
-   "before": "DetCics.subfields(sub10, \"TRNID09\", f341_TRNID09L, f344_TRNID09A, f698_TRNID09C, f700_TRNID09H, CS);",
-   "after": "DetCics.subfields(sub10, \"XRNID09\", f341_TRNID09L, f344_TRNID09A, f698_TRNID09C, f700_TRNID09H, CS);",
-   "verdict": "equivalent",
-   "reason": "TRNID09 has default display attributes so subfield mapping has no effect on screen output."
-  },
-  {
    "id": "0a3ac1f370",
    "op": "ROR",
    "line": 1903,
@@ -418,30 +313,6 @@
    "after": "if (to < 0) return GOTO | to;",
    "verdict": "unreachable",
    "reason": "Condition check is inside if (planned12[0] != 0), which is false in all deterministic test runs."
-  },
-  {
-   "id": "05ac03936b",
-   "op": "LIT",
-   "line": 1930,
-   "before": "DetCics.subfields(sub14, \"SEL0001\", f95_SEL0001L, f98_SEL0001A, f452_SEL0001C, f454_SEL0001H, CS);",
-   "after": "DetCics.subfields(sub14, \"XEL0001\", f95_SEL0001L, f98_SEL0001A, f452_SEL0001C, f454_SEL0001H, CS);",
-   "verdict": "equivalent",
-   "reason": "SEL0001 map subfields: COTRN00C never sets a cursor (-1) or attribute byte on f95_SEL0001L, f98_SEL0001A, f452_SEL0001C, or f454_SEL0001H on any path; the subfield name registers nothing with SEND MAP",
-   "tried": [
-    "subfield-unset"
-   ]
-  },
-  {
-   "id": "063fed6459",
-   "op": "LIT",
-   "line": 2020,
-   "before": "DetCics.subfields(sub14, \"SEL0010\", f365_SEL0010L, f368_SEL0010A, f722_SEL0010C, f724_SEL0010H, CS);",
-   "after": "DetCics.subfields(sub14, \"XEL0010\", f365_SEL0010L, f368_SEL0010A, f722_SEL0010C, f724_SEL0010H, CS);",
-   "verdict": "equivalent",
-   "reason": "SEL0010 map subfields: COTRN00C never sets a cursor (-1) or attribute byte on f365_SEL0010L, f368_SEL0010A, f722_SEL0010C, or f724_SEL0010H on any path; the subfield name registers nothing with SEND MAP",
-   "tried": [
-    "subfield-unset"
-   ]
   },
   {
    "id": "1020c89c3f",

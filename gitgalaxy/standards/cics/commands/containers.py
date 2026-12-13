@@ -70,9 +70,11 @@ _CICS_DEFINED = RuntimeRefusal(
     c="naming a CICS-defined (DFH...) container or channel",
 )
 # #5005 (X42): PUT CONTAINER's page gives INVREQ RESP2 30 / CHANNELERR 3 too. DBB epscsmrd.cbl writes DFHREQUEST, DFH-BODY and
-# DFH-DATA back (the pipeline's containers), so those three names run as ordinary ones; any other DFH container, and any DFH channel, is refused.
+# DFH-DATA back (the pipeline's containers), so those three names run as ordinary ones; so do DFHWS-DATA and DFHRESPONSE, the web-service
+# pipeline containers example-health-apis' REST wrappers PUT (#9631: IBM has programs populate DFHWS-DATA and update DFHWS-USERID by PUT
+# CONTAINER, so a PUT to them is not a read-only write; assumed); any other DFH container, and any DFH channel, is refused.
 _CICS_DEFINED_PUT = RuntimeRefusal(
-    "a PUT to a container or channel named DFH... other than DFHREQUEST, DFH-BODY and DFH-DATA: it may be a CICS-defined "
+    "a PUT to a container or channel named DFH... other than DFHREQUEST, DFH-BODY, DFH-DATA, DFHWS-DATA and DFHRESPONSE: it may be a CICS-defined "
     "read-only one (INVREQ RESP2 30, CHANNELERR RESP2 3), and IBM lists none",
     "X42",
     java="PUT CONTAINER naming a CICS-defined (DFH...) container or channel",

@@ -1,6 +1,6 @@
 {
  "format": "estate-crucible-baseline/1",
- "pinned_ref": "v0.7.0",
+ "pinned_ref": "v0.11.0",
  "key_generator": {
   "version": "0.4.0",
   "seed": 1,
@@ -102,7 +102,7 @@
   "H-0093": "PASS",
   "H-0094": "PASS",
   "H-0095": "PASS",
-  "H-0096": "FAIL",
+  "H-0096": "PASS",
   "H-0097": "PASS",
   "H-0098": "PASS",
   "H-0099": "PASS",
@@ -114,53 +114,89 @@
   "H-0105": "PASS",
   "H-0106": "PASS",
   "H-0107": "PASS",
-  "H-0108": "PASS"
+  "H-0108": "PASS",
+  "H-0109": "PASS",
+  "H-0110": "PASS",
+  "H-0111": "PASS",
+  "H-0112": "PASS",
+  "H-0113": "PASS",
+  "H-0114": "PASS",
+  "H-0115": "PASS",
+  "H-0116": "PASS",
+  "H-0117": "PASS",
+  "H-0118": "PASS",
+  "H-0119": "PASS",
+  "H-0120": "PASS",
+  "H-0121": "PASS",
+  "H-0122": "PASS",
+  "H-0123": "PASS",
+  "H-0124": "PASS",
+  "H-0125": "PASS",
+  "H-0129": "PASS",
+  "H-0130": "PASS",
+  "H-0131": "PASS",
+  "H-0132": "PASS",
+  "H-0133": "PASS",
+  "H-0134": "PASS",
+  "H-0135": "PASS",
+  "H-0136": "PASS",
+  "H-0137": "PASS",
+  "H-0138": "PASS",
+  "H-0139": "PASS",
+  "H-0140": "PASS",
+  "H-0141": "PASS",
+  "H-0142": "PASS",
+  "H-0143": "PASS",
+  "H-0144": "PASS",
+  "H-0145": "PASS",
+  "H-0146": "PASS",
+  "H-0147": "PASS"
  },
  "channels": {
   "programs": {
-   "pass": 67,
+   "pass": 94,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "units": {
-   "pass": 194,
+   "pass": 264,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "edges": {
-   "pass": 196,
+   "pass": 330,
    "fail": 0,
    "missing": 1,
-   "phantom": 1,
+   "phantom": 2,
    "unscored": 0
   },
   "call_sites": {
-   "pass": 148,
+   "pass": 271,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "copies": {
-   "pass": 90,
+   "pass": 144,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "data_items": {
-   "pass": 730,
+   "pass": 1186,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "layouts": {
-   "pass": 323,
+   "pass": 593,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
@@ -181,18 +217,18 @@
    "unscored": 0
   },
   "jcl_steps": {
-   "pass": 79,
+   "pass": 111,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "jcl_dds": {
-   "pass": 249,
+   "pass": 362,
    "fail": 0,
-   "missing": 0,
+   "missing": 2,
    "phantom": 0,
-   "unscored": 0
+   "unscored": 3
   },
   "jcl_outputs": {
    "pass": 3,
@@ -202,23 +238,23 @@
    "unscored": 0
   },
   "jcl_utility_cards": {
-   "pass": 65,
+   "pass": 80,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
-   "unscored": 0
+   "unscored": 12
   },
   "dli_calls": {
-   "pass": 2,
+   "pass": 5,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "ims_gen": {
-   "pass": 0,
+   "pass": 14,
    "fail": 0,
-   "missing": 4,
+   "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
@@ -230,56 +266,56 @@
    "unscored": 0
   },
   "csd_resources": {
-   "pass": 46,
+   "pass": 50,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "transactions": {
-   "pass": 7,
+   "pass": 8,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "cics_resources": {
-   "pass": 9,
+   "pass": 11,
    "fail": 2,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "jcl_datasets": {
-   "pass": 140,
+   "pass": 209,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "file_control": {
-   "pass": 21,
+   "pass": 33,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "entry_points": {
-   "pass": 67,
+   "pass": 94,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "file_edges": {
-   "pass": 47,
+   "pass": 73,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "data_moves": {
-   "pass": 234,
+   "pass": 392,
    "fail": 0,
    "missing": 0,
    "phantom": 5,
@@ -293,7 +329,7 @@
    "unscored": 0
   },
   "gaps": {
-   "pass": 64,
+   "pass": 153,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
@@ -315,12 +351,26 @@
   "data_moves|apps/INVT/cobol/INVTRLD.cbl|ADD WS-BUMP -> RELOAD @33": "phantom",
   "data_moves|apps/INVT/cobol/INVTRLD.cbl|ADD WS-BUMP -> SERVICE @33": "phantom",
   "data_moves|apps/INVT/cobol/INVTRLD.cbl|ADD WS-BUMP -> STK-AREA @33": "phantom",
-  "edges|apps/AIXA/cobol/AIXARRS.cbl|2000-COPY.calls_out_to 2100-REPLACE": "phantom",
+  "edges|apps/ACCT/cobol/ACCTPOST.cbl|ACCTPOST.calls_out_to 1000-EXIT": "phantom",
+  "edges|apps/ACCT/cobol/ACCTPOST.cbl|ACCTPOST.calls_out_to 2000-EXIT": "phantom",
   "edges|apps/HKEP/cobol/HKEPWALK.cbl|1000-SCAN -perform-> 1000-SCAN @31": "missing",
-  "ims_gen|apps/HKEP/asm/HKEPDBD.asm|DBD HKEPDB @2": "missing",
-  "ims_gen|apps/HKEP/asm/HKEPDBD.asm|SEGM GATE @5": "missing",
-  "ims_gen|apps/HKEP/asm/HKEPDBD.asm|SEGM KEEP @3": "missing",
-  "ims_gen|apps/HKEP/asm/HKEPDBD.asm|SEGM WALL @4": "missing",
+  "jcl_dds|apps/AIXA/jcl/AIXARU2.jcl|UR9191.UXRWR @58": "missing",
+  "jcl_dds|apps/AIXA/jcl/AIXARU2.jcl|UX9090.UXOUT @51": "missing",
+  "jcl_dds|apps/MQSA/jcl/MQSALNK.jcl|LKBKO20.SYSLIN @24": "unscored",
+  "jcl_dds|apps/MQSA/jcl/MQSALNK.jcl|LKCBF30.SYSLIN @35": "unscored",
+  "jcl_dds|apps/MQSA/jcl/MQSALNK.jcl|LKRRS10.SYSLIN @12": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKBKO20.SYSLIN INCLUDE @25": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKBKO20.SYSLIN INCLUDE @26": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKBKO20.SYSLIN NAME @27": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKCBF30.SYSLIN ENTRY @39": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKCBF30.SYSLIN INCLUDE @36": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKCBF30.SYSLIN INCLUDE @37": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKCBF30.SYSLIN INCLUDE @38": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKCBF30.SYSLIN NAME @40": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKRRS10.SYSLIN INCLUDE @13": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKRRS10.SYSLIN INCLUDE @14": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKRRS10.SYSLIN INCLUDE @15": "unscored",
+  "jcl_utility_cards|apps/MQSA/jcl/MQSALNK.jcl|LKRRS10.SYSLIN NAME @16": "unscored",
   "layouts|apps/ACCT/cobol/ACCTPOST.cbl|ACCT-OUT-REC @32 overlays": "unscored",
   "layouts|apps/ACCT/cobol/ACCTPOST.cbl|WS-ACCOUNT @46 overlays": "unscored",
   "layouts|apps/ACCT/cobol/ACCTPOST.cbl|WS-DATE-AREA @44 overlays": "unscored",
@@ -329,5 +379,5 @@
   "sql_statements|apps/CUST/cobol/CUSTDBIO.cbl|CALL @38 procedure PRODPROC.CUSTBAL": "unscored",
   "sql_statements|apps/CUST/cobol/CUSTDBIO.cbl|CALL @42 procedure CUSTAUDT": "unscored"
  },
- "checks_total": 2843
+ "checks_total": 4556
 }

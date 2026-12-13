@@ -56,6 +56,37 @@ def test_other_forms_are_refused_by_name(parm, named):
     assert "1 utility steps to port" in _forge(parm).audit_line()
 
 
+# #10494, IBM IMS 15.5 System Definition: position 14 of the DLIBATCH (p.642) and DBBBATCH (p.615) PARM is DBRC=, and
+# DBRC=N (p.543, "DBRC= parameter for procedures") changes no DL/I call. In IMSBATCH (p.663) position 14 is IMSID.
+def _at(region: str, position: int, value: str) -> str:
+    return f"{region},POSTIT,POSTPSB" + "," * (position - 3) + value
+
+
+@pytest.mark.parametrize("region", ["DLI", "DBB"])
+def test_dbrc_n_at_position_14_is_accepted(region):
+    parm = _at(region, 14, "N")
+    assert ims_region.parse(parm) == ims_region.Region(region, "POSTIT", "POSTPSB")
+    line = _tasklet(_forge(parm))
+    assert "steps.program" in line and "runBatch(DDS_BMP, null)" in line
+
+
+@pytest.mark.parametrize(
+    ("parm", "position"),
+    [
+        (_at("BMP", 14, "N"), 14),
+        (_at("DLI", 14, "Y"), 14),
+        (_at("DBB", 14, "C"), 14),
+        (_at("DLI", 13, "N"), 13),
+        (_at("DLI", 15, "N"), 15),
+        (_at("DLI", 14, "N") + ",Y", 15),
+        ("DLI,POSTIT,POSTPSB,7" + "," * 10 + "N", 4),
+    ],
+)
+def test_no_other_option_is_accepted_with_it(parm, position):
+    with pytest.raises(dfsort.Refused, match=f"PARM position {position} "):
+        ims_region.parse(parm)
+
+
 def test_a_program_the_parm_does_not_name_is_refused():
     line = _tasklet(_forge("BMP,OTHERPG,POSTPSB"))
     assert "steps.utility" in line and "runs OTHERPG in its PARM, not POSTIT" in line

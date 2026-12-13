@@ -5,7 +5,7 @@ import pytest
 from _timing import assert_cpu_below
 
 # IMPORTANT: Adjust this path to match exactly where your file is located
-import gitgalaxy.tools.terabyte_log_scanning.pii_leak_hunter as pii_module
+import gitgalaxy.tools.log_scanning.pii_leak_hunter as pii_module
 
 
 # ==============================================================================

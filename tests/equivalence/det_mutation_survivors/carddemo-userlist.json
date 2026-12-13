@@ -254,28 +254,6 @@
    ]
   },
   {
-   "id": "6b538809b9",
-   "op": "CON",
-   "line": 466,
-   "before": "private final Field f535_FNAME03O = Field.alphanumeric(s_COUSR0AI, 392, 20, false);",
-   "after": "private final Field f535_FNAME03O = Field.alphanumeric(s_COUSR0AI, 392, 21, false);",
-   "verdict": "equivalent",
-   "reason": "an O-field one byte longer than its PIC X(20): the 21st byte at offset 412 is LNAME03L (0x00), so the decoded string has a trailing NUL which equivalence_cics._same rstrip(\" \\x00\") strips; the screen values are identical; attacked with 11 further scenarios (blank / NUL search id, PF7 with a NUL first id, PF8, PF7, select update, row 6, rows-sent-back PF8, no COMMAREA, full COMMAREA, invalid key, AID STRF): survived, the port equals the COBOL",
-   "tried": [
-    "u-enter-blank-id",
-    "u-full",
-    "u-invalid",
-    "u-nocomm",
-    "u-pf7",
-    "u-pf7-nul-first",
-    "u-pf8",
-    "u-row6",
-    "u-select-u",
-    "u-sentback-pf8",
-    "u-strf"
-   ]
-  },
-  {
    "id": "265362bb98",
    "op": "CON",
    "line": 488,
@@ -283,28 +261,6 @@
    "after": "private final Field f579_SEL0005C = Field.alphanumeric(s_COUSR0AI, 535, 2, false);",
    "verdict": "equivalent",
    "reason": "COUSR00C never writes to SEL0005C (it remains LOW-VALUES in s_COUSR0AI), and DetCics.subfields inspects only the single byte at color.offset() (b != 0 && b != space), never reading beyond the first byte or using the field's length.; attacked with 11 further scenarios (blank / NUL search id, PF7 with a NUL first id, PF8, PF7, select update, row 6, rows-sent-back PF8, no COMMAREA, full COMMAREA, invalid key, AID STRF): survived, the port equals the COBOL",
-   "tried": [
-    "u-enter-blank-id",
-    "u-full",
-    "u-invalid",
-    "u-nocomm",
-    "u-pf7",
-    "u-pf7-nul-first",
-    "u-pf8",
-    "u-row6",
-    "u-select-u",
-    "u-sentback-pf8",
-    "u-strf"
-   ]
-  },
-  {
-   "id": "bbe7170f41",
-   "op": "CON",
-   "line": 544,
-   "before": "private final Field f691_LNAME08O = Field.alphanumeric(s_COUSR0AI, 844, 20, false);",
-   "after": "private final Field f691_LNAME08O = Field.alphanumeric(s_COUSR0AI, 844, 21, false);",
-   "verdict": "equivalent",
-   "reason": "an O-field one byte longer than its PIC X(20): the 21st byte at offset 864 is SEL0009L (0x00), so the decoded string has a trailing NUL which equivalence_cics._same rstrip(\" \\x00\") strips; the screen values are identical; attacked with 11 further scenarios (blank / NUL search id, PF7 with a NUL first id, PF8, PF7, select update, row 6, rows-sent-back PF8, no COMMAREA, full COMMAREA, invalid key, AID STRF): survived, the port equals the COBOL",
    "tried": [
     "u-enter-blank-id",
     "u-full",
@@ -818,90 +774,6 @@
     "u-select-u",
     "u-sentback-pf8",
     "u-strf"
-   ]
-  },
-  {
-   "id": "51b9efddd3",
-   "op": "LIT",
-   "line": 1790,
-   "before": "DetCics.subfields(sub11, \"CURDATE\", f66_CURDATEL, f69_CURDATEA, f423_CURDATEC, f425_CURDATEH, CS);",
-   "after": "DetCics.subfields(sub11, \"XURDATE\", f66_CURDATEL, f69_CURDATEA, f423_CURDATEC, f425_CURDATEH, CS);",
-   "verdict": "equivalent",
-   "reason": "DetCics.subfields records the key CURDATE only when its L is -1 or its A/C/H byte is set (non-zero, non-space); COUSR00C.cbl moves -1 only to USRIDINL, never writes CURDATE's length, attribute, colour or highlight, and MOVE LOW-VALUES TO COUSR0AO leaves them X'00', so no key is recorded under either name; attacked with ten scenarios (typed fields, AID MSRE, selects on rows 2, 4, 10, failed XCTLs): survived, the port equals the COBOL",
-   "tried": [
-    "a-curdate",
-    "a-errmsg",
-    "a-fname8-attr",
-    "a-full-p2",
-    "a-msre",
-    "a-pf3-fail",
-    "a-sel-fail",
-    "a-sel2-attr",
-    "a-sel2-u",
-    "a-usr10-attr"
-   ]
-  },
-  {
-   "id": "10ee8bc61e",
-   "op": "LIT",
-   "line": 1812,
-   "before": "DetCics.subfields(sub11, \"SEL0002\", f132_SEL0002L, f135_SEL0002A, f489_SEL0002C, f491_SEL0002H, CS);",
-   "after": "DetCics.subfields(sub11, \"XEL0002\", f132_SEL0002L, f135_SEL0002A, f489_SEL0002C, f491_SEL0002H, CS);",
-   "verdict": "equivalent",
-   "reason": "DetCics.subfields records the key SEL0002 only when its L is -1 or its A/C/H byte is set (non-zero, non-space); COUSR00C.cbl moves -1 only to USRIDINL, never writes SEL0002's length, attribute, colour or highlight, and MOVE LOW-VALUES TO COUSR0AO leaves them X'00', so no key is recorded under either name; attacked with ten scenarios (typed fields, AID MSRE, selects on rows 2, 4, 10, failed XCTLs): survived, the port equals the COBOL",
-   "tried": [
-    "a-curdate",
-    "a-errmsg",
-    "a-fname8-attr",
-    "a-full-p2",
-    "a-msre",
-    "a-pf3-fail",
-    "a-sel-fail",
-    "a-sel2-attr",
-    "a-sel2-u",
-    "a-usr10-attr"
-   ]
-  },
-  {
-   "id": "051a09c037",
-   "op": "LIT",
-   "line": 1876,
-   "before": "DetCics.subfields(sub11, \"FNAME08\", f324_FNAME08L, f327_FNAME08A, f681_FNAME08C, f683_FNAME08H, CS);",
-   "after": "DetCics.subfields(sub11, \"XNAME08\", f324_FNAME08L, f327_FNAME08A, f681_FNAME08C, f683_FNAME08H, CS);",
-   "verdict": "equivalent",
-   "reason": "DetCics.subfields records the key FNAME08 only when its L is -1 or its A/C/H byte is set (non-zero, non-space); COUSR00C.cbl moves -1 only to USRIDINL, never writes FNAME08's length, attribute, colour or highlight, and MOVE LOW-VALUES TO COUSR0AO leaves them X'00', so no key is recorded under either name; attacked with ten scenarios (typed fields, AID MSRE, selects on rows 2, 4, 10, failed XCTLs): survived, the port equals the COBOL",
-   "tried": [
-    "a-curdate",
-    "a-errmsg",
-    "a-fname8-attr",
-    "a-full-p2",
-    "a-msre",
-    "a-pf3-fail",
-    "a-sel-fail",
-    "a-sel2-attr",
-    "a-sel2-u",
-    "a-usr10-attr"
-   ]
-  },
-  {
-   "id": "78079844a3",
-   "op": "LIT",
-   "line": 2025,
-   "before": "DetCics.subfields(sub15, \"USRID10\", f378_USRID10L, f381_USRID10A, f735_USRID10C, f737_USRID10H, CS);",
-   "after": "DetCics.subfields(sub15, \"XSRID10\", f378_USRID10L, f381_USRID10A, f735_USRID10C, f737_USRID10H, CS);",
-   "verdict": "equivalent",
-   "reason": "DetCics.subfields records the key USRID10 only when its L is -1 or its A/C/H byte is set (non-zero, non-space); COUSR00C.cbl moves -1 only to USRIDINL, never writes USRID10's length, attribute, colour or highlight, and MOVE LOW-VALUES TO COUSR0AO leaves them X'00', so no key is recorded under either name; attacked with ten scenarios (typed fields, AID MSRE, selects on rows 2, 4, 10, failed XCTLs): survived, the port equals the COBOL",
-   "tried": [
-    "a-curdate",
-    "a-errmsg",
-    "a-fname8-attr",
-    "a-full-p2",
-    "a-msre",
-    "a-pf3-fail",
-    "a-sel-fail",
-    "a-sel2-attr",
-    "a-sel2-u",
-    "a-usr10-attr"
    ]
   },
   {

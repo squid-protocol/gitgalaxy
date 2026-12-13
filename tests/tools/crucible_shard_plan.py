@@ -74,13 +74,15 @@ DOOM_MAX_SHARDS = 6
 DOOM_TIMEOUT_FLOOR, DOOM_TIMEOUT_CEILING = 20, 30
 
 
-def cics_plan(case_ids: list[str], waiting: int | None = None) -> dict:
+def cics_plan(case_ids: list[str], waiting: int | None = None, walls: list[float] | None = None) -> dict:
     """{"matrix": {"include": [{"shard": i, "total": N}]}, "timeout": minutes, "shards": N} for the cases."""
     w, missing = sp.weights(case_ids, CASE_SECONDS)
     sp.check_measured(missing, len(w))
     cap = sp.pool_cap(CICS_MAX_SHARDS, waiting)
     n = max(1, sp.shards_for(w, CICS_SETUP_S, CICS_JOBS, CICS_TARGET_S, cap))
     t = sp.timeout_minutes(w, n, CICS_SETUP_S, CICS_JOBS, CICS_TIMEOUT_FLOOR, CICS_TIMEOUT_CEILING)
+    if walls:
+        t = sp.measured_timeout_minutes(t, walls, floor=CICS_TIMEOUT_FLOOR, ceiling=CICS_TIMEOUT_CEILING)
     return {"matrix": {"include": [{"shard": i, "total": n} for i in range(1, n + 1)]}, "timeout": t, "shards": n}
 
 
@@ -93,7 +95,9 @@ def pack(weight: dict[str, float], n: int) -> list[list[str]]:
     return [sorted(b[1]) for b in bins]
 
 
-def doom_plan(loc: dict[str, int], ports: list[str], waiting: int | None = None) -> dict:
+def doom_plan(
+    loc: dict[str, int], ports: list[str], waiting: int | None = None, walls: list[float] | None = None
+) -> dict:
     """The DOOM-rosetta matrix: `loc` is each golden's LOC, `ports` the manifest's names."""
     known = {p: float(loc[p]) / DOOM_LOC_PER_S for p in ports if p in loc}
     w, missing = sp.weights(ports, known)
@@ -101,6 +105,8 @@ def doom_plan(loc: dict[str, int], ports: list[str], waiting: int | None = None)
     cap = sp.pool_cap(DOOM_MAX_SHARDS, waiting)
     n = max(1, sp.shards_for(w, DOOM_SETUP_S, 1, DOOM_TARGET_S, cap))
     t = sp.timeout_minutes(w, n, DOOM_SETUP_S, 1, DOOM_TIMEOUT_FLOOR, DOOM_TIMEOUT_CEILING)
+    if walls:
+        t = sp.measured_timeout_minutes(t, walls, floor=DOOM_TIMEOUT_FLOOR, ceiling=DOOM_TIMEOUT_CEILING)
     # LOC-balanced as before: unmeasured ports weigh the median in LOC terms too
     by_loc = {p: w[p] * DOOM_LOC_PER_S for p in w}
     include = [
@@ -137,16 +143,27 @@ def main(argv: list[str] | None = None) -> int:
     what.add_argument("--doom", action="store_true", help="the DOOM-rosetta manifest and goldens")
     ap.add_argument("--waiting", type=int, help="queued PR jobs (halves the shard cap past ci_shard_plan.BUSY_ABOVE)")
     ap.add_argument("--root", type=Path, default=REPO_ROOT, help="the checkout holding tests/ (doom)")
+    ap.add_argument(
+        "--history-runs",
+        type=int,
+        default=0,
+        help="read this many recent completed workflow runs' measured shard walls (0 = off)",
+    )
     args = ap.parse_args(argv)
     try:
         if args.cics:
-            p = cics_plan(case_ids(args.cics), args.waiting)
+            walls = (
+                sp.recent_job_walls("cics-crucible.yml", "measure ", args.history_runs) if args.history_runs else None
+            )
+            p = cics_plan(case_ids(args.cics), args.waiting, walls)
         else:
             tests = args.root / "tests"
+            walls = sp.recent_job_walls("doom-rosetta.yml", "shard ", args.history_runs) if args.history_runs else None
             p = doom_plan(
                 golden_loc(tests / "golden_doom_rosetta"),
                 manifest_ports(tests / "doom_rosetta" / "manifest.csv"),
                 args.waiting,
+                walls,
             )
     except sp.PlanError as e:
         print(f"::error::{e}", file=sys.stderr)

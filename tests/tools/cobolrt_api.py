@@ -194,6 +194,8 @@ def forge_units() -> list[Unit]:
     ]  # fmt: skip
     for name, text in sorted(batch._RUNTIME.items()):
         variants = (FORGE_BATCH,) if name in SPRING_ONLY else (FORGE_BATCH, FORGE_FILES)
+        if name in batch._PROGRAM_RUNTIME:  # #10483: in every project with a program
+            variants += (FORGE_ALWAYS,)
         units.append(Unit(origin(batch), text.replace("{pkg}", f"{pkg}.{batch.SUBPACKAGE}"), variants))
     return units
 
@@ -856,7 +858,8 @@ def classify_java(rel: str, head: str = "") -> str | None:
     port = (re.match(r"tests/equivalence/[^/]+/port/service/", rel)
             or re.match(r"tests/cics_crucible/(fixture/)?(det-)?ports/[^/]+/[^/]+/overlay/service/", rel)
             or re.match(r"tests/cobol_mainframe/port_invariance/[^/]+/java/", rel)
-            or re.match(r"docs/benchmarks/det-refine-[^/]+/", rel))  # fmt: skip
+            or re.match(r"tests/java_targets/[^/]+/port/", rel)  # hand-written Java-like targets (#10822)
+            or re.match(r"docs/benchmarks/(?:det-refine|exit-route)-[^/]+/", rel))  # fmt: skip
     if port:
         return DET_PORT if "gitgalaxy-det-port" in head else MODEL_PORT
     return None

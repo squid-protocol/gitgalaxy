@@ -53,6 +53,8 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(TOOLS))
 
+from gitgalaxy.tools.readiness import offline  # noqa: E402
+
 import equivalence as eq  # noqa: E402
 import porting_loop as pl  # noqa: E402
 
@@ -597,7 +599,14 @@ def main(argv: list[str] | None = None) -> int:
                    f"the rounds (default file: {SCORES.relative_to(REPO_ROOT)})")  # fmt: skip
     rp = sub.add_parser("report")
     rp.add_argument("work", type=Path)
-    args = ap.parse_args(argv)
+    raw = list(sys.argv[1:] if argv is None else argv)
+    wants_offline = offline.requested(raw)
+    args = ap.parse_args([a for a in raw if a != "--offline"])
+    if wants_offline:
+        # #8624: `run` calls a model (claude -p or a --backend-command): refuse by name. `report` runs under the guard.
+        if args.cmd == "run":
+            raise SystemExit("strengthen run refuses --offline / GITGALAXY_OFFLINE=1: it calls a model API (network)")
+        offline.enable_if_requested(raw)
     if args.cmd == "report":
         data = json.loads((args.work / "strengthen.json").read_text(encoding="utf-8"))
         print(report_md(data))
@@ -627,14 +636,17 @@ def input_layout(case: dict[str, Any], corpus: Path, dd: str) -> list[dict[str, 
     spec = case["datasets"][dd]
     if spec.get("copybook"):
         return common.layout_fields(corpus, spec["copybook"], spec.get("record"))
-    src = (corpus / case["program_source"]).read_bytes().decode("latin-1")
+    # #8885: a program the case carries (`@case/<file>`, a lowered JCL SORT step) is in no corpus: resolve it as the
+    # runner does; `corpus / <absolute path>` is that path, so layout_fields takes it unchanged.
+    own = str(common.program_file(case, corpus)) if case["program_source"].startswith("@case/") else None
+    src = common.program_file(case, corpus).read_bytes().decode("latin-1")
     files = {assign.upper(): f.upper() for f, assign in _SELECT.findall(src)}
     fname = files.get(dd.upper())
     record = next((r.upper() for f, r in _READ_INTO.findall(src) if f.upper() == fname), None) if fname else None
     if record is None:
         return None
     level01 = re.compile(rf"^.{{6}}\s*01\s+{re.escape(record)}\s*\.", re.I | re.M)
-    candidates = [case["program_source"]] + [
+    candidates = [own or case["program_source"]] + [
         str(p.relative_to(corpus)) for d in case.get("copy_dirs", []) for p in sorted((corpus / d).glob("*"))
         if p.is_file()
     ]  # fmt: skip

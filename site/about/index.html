@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Joe Esquibel | GitGalaxy</title>
+<meta name="description" content="Joe Esquibel, Ph.D.: biology professor and pharmacology researcher who builds GitGalaxy, a code scanner that reads source code the way BLAST reads DNA, and studies such as DOOM's DNA.">
+<link rel="canonical" href="https://gitgalaxy.io/about/">
+<meta name="theme-color" content="#010103">
+<meta name="author" content="Joe Esquibel">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="About Joe Esquibel | GitGalaxy">
+<meta property="og:description" content="Biology professor and pharmacology researcher who builds GitGalaxy and studies how code is wired together.">
+<meta property="og:url" content="https://gitgalaxy.io/about/">
+<meta property="profile:first_name" content="Joe">
+<meta property="profile:last_name" content="Esquibel">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "url": "https://gitgalaxy.io/about/",
+  "mainEntity": {
+    "@type": "Person",
+    "@id": "https://gitgalaxy.io/about/#joe",
+    "name": "Joe Esquibel",
+    "alternateName": ["Joseph Esquibel", "squid-protocol", "joe-esquibel"],
+    "honorificSuffix": "Ph.D.",
+    "url": "https://gitgalaxy.io/about/",
+    "email": "mailto:joe@gitgalaxy.io",
+    "jobTitle": "Professor of Biology",
+    "worksFor": {"@type": "CollegeOrUniversity", "name": "Lansing Community College", "url": "https://lcc.edu/"},
+    "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Wisconsin-Madison"},
+    "description": "Biology professor and pharmacology researcher; builder of GitGalaxy, an LLM-free code scanner for program analysis and legacy modernization.",
+    "knowsAbout": ["Program analysis", "Static analysis", "Legacy modernization", "COBOL to Java translation", "Software evolution", "Pharmacology", "Cell biology", "Science education"],
+    "sameAs": [
+      "https://github.com/squid-protocol",
+      "https://news.ycombinator.com/user?id=joe-esquibel",
+      "https://news.ycombinator.com/user?id=squid-protocol",
+      "https://www.youtube.com/@squid-protocol",
+      "https://www.linkedin.com/in/joe-esquibel-87466347",
+      "https://pypi.org/user/squid-protocol/",
+      "https://pubmed.ncbi.nlm.nih.gov/?term=esquibel+joseph",
+      "https://molpharm.wisc.edu/staff/esquibel-phd-joseph/"
+    ]
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/" aria-current="page">About</a>
+<a href="https://squid-protocol.github.io/gitgalaxy/">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<h1>Joe Esquibel, Ph.D.</h1>
+<p class="lede">Independent R&amp;D engineer: program analysis, legacy modernization, and computational research. Builder of GitGalaxy.</p>
+
+<p>I'm a tenured biology professor and pharmacology researcher, an experimenter by nature, who taught myself software engineering over about twenty years of increasingly computational work. Now I build tools for hard technical problems, where the standard tools aren't quite enough and the interesting part is finding the right abstraction.</p>
+
+<p>Email <a href="mailto:joe@gitgalaxy.io">joe@gitgalaxy.io</a>. I'm open to R&amp;D contracts, modernization work, and commercial licensing of GitGalaxy.</p>
+
+<h2>Find me elsewhere</h2>
+<ul class="entries">
+<li><a class="title" rel="me" href="https://github.com/squid-protocol">GitHub: squid-protocol</a><span class="desc">All my code, studies and the raw data behind them.</span></li>
+<li><a class="title" rel="me" href="https://news.ycombinator.com/user?id=joe-esquibel">Hacker News: joe-esquibel</a><span class="desc">Including <a href="https://news.ycombinator.com/item?id=50339183">Show HN: The DNA of DOOM</a>. Older posts are under <a rel="me" href="https://news.ycombinator.com/user?id=squid-protocol">squid-protocol</a>.</span></li>
+<li><a class="title" rel="me" href="https://www.youtube.com/@squid-protocol">YouTube: @squid-protocol</a><span class="desc">GitGalaxy walkthroughs and demos of the things I build.</span></li>
+<li><a class="title" rel="me" href="https://www.linkedin.com/in/joe-esquibel-87466347">LinkedIn</a></li>
+<li><a class="title" rel="me" href="https://pypi.org/project/gitgalaxy/">PyPI: gitgalaxy</a><span class="desc"><code>pip install gitgalaxy</code></span></li>
+<li><a class="title" href="https://pubmed.ncbi.nlm.nih.gov/?term=esquibel+joseph">Research papers (PubMed)</a><span class="desc">Published as Joseph Esquibel.</span></li>
+</ul>
+
+<h2>GitGalaxy: BLAST for source code</h2>
+<p>As a scientist I used BLAST every day. It finds a gene's relatives across millions of DNA sequences in seconds by matching short words, without first working out what the gene does. <a href="https://github.com/squid-protocol/gitgalaxy">GitGalaxy</a> applies the same idea to code. It breaks every function, in every language, into the same structural words, with no compiler, no build, and no AI model. That makes code comparable across languages, repositories and decades, and it works on code that doesn't even build.</p>
+<p>One scan of a repository gives you an architecture brief for engineers and AI agents, a call and import graph, SARIF, a CycloneDX SBOM, and a queryable SQLite knowledge graph. It reads 59 languages down to the function. The <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/known_blind_spots.md">known blind spots</a> are published next to the results. <a href="/">The viewer on this site</a> draws a scan as a 3D galaxy.</p>
+
+<h2>Studies</h2>
+<ul class="entries">
+<li><a class="title" href="https://github.com/squid-protocol/doom-dna">DOOM's DNA</a><span class="desc">How much of the original game's design survives when DOOM is ported to another language? The Scheme and Go translations kept as much of the wiring as the closest C copy; Java, Kotlin and C# kept none. <a href="https://squid-protocol.github.io/gitgalaxy/museum-of-code/teardown-of-doom/">Read the study</a> &middot; <a href="https://github.com/squid-protocol/doom-dna">doom-dna repository</a> &middot; <a href="https://blog.adafruit.com/2026/11/03/dooms-dna-how-modern-code-keeps-its-family-resemblance">Adafruit write-up</a> &middot; <a href="https://news.ycombinator.com/item?id=50339183">Hacker News discussion</a></span></li>
+<li><a class="title" href="https://squid-protocol.github.io/gitgalaxy/museum-of-code/agent-habits/">Every Model Has a Tell</a><span class="desc">Three AI coding models built programs for the same ten jobs; measured by structure alone, each kept its own handwriting.</span></li>
+<li><a class="title" href="https://github.com/squid-protocol/temporal-crucible">Does code structure predict defects?</a><span class="desc">A pre-registered test. It doesn't; change history does.</span></li>
+<li><a class="title" href="https://github.com/squid-protocol/historical-call-graph-gif">historical-call-graph-gif</a><span class="desc">Turns a repository's history into an animated map of its call graph.</span></li>
+</ul>
+
+<h2>Current R&amp;D: CICS and COBOL to Java, with the evidence</h2>
+<p>Most AI modernization asks a model to translate a whole legacy application and hopes for the best. I'm building the opposite: a translator that ports CICS and batch COBOL by fixed rules, with no AI model writing the Java. Each ported program is then checked against the original COBOL on the same inputs for byte-identical output, and gets an evidence level from L0 (inventoried) to L5 (every surviving mutant accounted for).</p>
+<p>The question behind it: how much of software transformation can be made deterministic before probabilistic AI is introduced?</p>
+<p><a href="https://github.com/squid-protocol/squid-bot">squid-bot</a> is the system that runs the fleet of AI coding agents building GitGalaxy: it starts agents only when the machine, CI and budget can take them, screens every change, and merges only green ones.</p>
+
+<h2>Science and teaching</h2>
+<p>My Ph.D. is in molecular pharmacology from the University of Wisconsin-Madison, where I studied the proteins that drive vesicle fusion and secretion (SNAREs, Munc13-4 and CAPS). I teach biology at Lansing Community College. A decade in the classroom trained me to break complicated systems into models people can follow, and to keep asking "what evidence would convince us?" (<a href="https://github.com/squid-protocol/teaching-portfolio">teaching portfolio</a>).</p>
+<p>I still build for the classroom: <a href="https://glucose.fastmathfacts.io/">Cellular Respiration: The Game</a>, <a href="https://sixthsense.fastmathfacts.io/">Sixth Sense</a> and <a href="https://fastmathfacts.io/">Fast Math Facts</a>.</p>
+
+<h2>Other things I've built</h2>
+<ul class="entries">
+<li><a class="title" href="https://www.helpingfarmersfarm.com">Helping Farmers Farm</a><span class="desc">Volunteer scheduling, farm management and digital waivers for work-share CSA farms, used by a farm for over three years.</span></li>
+<li><a class="title" href="https://github.com/squid-protocol/meow-turtle">Meow Turtle</a><span class="desc">Distributed control over RS-485: an async Python digital-twin host driving bare-metal MicroPython nodes in a small-parts sorter.</span></li>
+<li><a class="title" href="https://github.com/squid-protocol/sorting_evolution_algorithm">Sorting evolution</a><span class="desc">Genetic algorithms over headless physics simulation to design the vibrating sorters Meow Turtle runs.</span></li>
+</ul>
+
+<blockquote>If I make an interesting claim, I want the machinery needed to investigate it to be public.</blockquote>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

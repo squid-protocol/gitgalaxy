@@ -68,6 +68,7 @@ HINTS = (
 )  # fmt: skip
 _METHOD = re.compile(r"(?m)^    (?:public|private|protected)[^;{=\n]*?\b(\w+)\(")
 _CALL = re.compile(r"(?:\b(\w+)\.)?\b(\w+)\s*\(")  # (receiver, name)
+_METHOD_REF = re.compile(r"\bthis::(\w+)")
 _CONSTANT = re.compile(r"\bstatic final [\w<>\[\], ]+\s+(\w+)\s*=")
 
 
@@ -107,7 +108,11 @@ def live_methods(text: str) -> set[str]:
     lines = text.splitlines()
     body = {n: "\n".join("\n".join(lines[a - 1 : b]) for a, b in ss) for n, ss in spans.items()}
     public = {m.group(1) for m in _METHOD.finditer(text) if m.group(0).lstrip().startswith("public")}
-    live = {n for n in spans if n in ENTRY_POINTS or n in public}
+    # an override and a `this::name` reference are called by the runtime, never by name in the port (#9630)
+    called_back = {
+        m.group(1) for m in _METHOD.finditer(text) if text[: m.start()].rstrip().endswith("@Override")
+    } | set(_METHOD_REF.findall(text))
+    live = {n for n in spans if n in ENTRY_POINTS or n in public or n in called_back}
     todo = list(live)
     while todo:
         for receiver, name in _CALL.findall(body.get(todo.pop(), "")):
@@ -130,6 +135,7 @@ def port_fact(text: str, mutant: dict[str, Any]) -> dict[str, str] | None:
         return {"result": "constant-unused", "fact": f"{constant.group(1)} is declared and never read"}
     for infra in (
         local_unread,
+        local_assign_unread,
         never_populated,
         store_dominates_read,
         subfield_unset,
@@ -137,11 +143,20 @@ def port_fact(text: str, mutant: dict[str, Any]) -> dict[str, str] | None:
         dead_after_throw,
         flow_plumbing,
         perform_plumbing,
+        paragraph_count_unread,
         annotation_text,
         inert_image,
+        cobol_store_dominated,
         map_length_scale,
         goto_flag_bit,
+        return_area_cut,
         eib_resp_unread,
+        eib_calen_unread,
+        caback_noop,
+        caback_after_end,
+        caback_commarea_unwritten,
+        refusal_text,
+        exception_ctor,
     ):
         fact = infra(text, spans, mutant)
         if fact:
@@ -190,6 +205,41 @@ def local_unread(text: str, spans: dict[str, list[tuple[int, int]]], mutant: dic
     return {
         "result": "local-unread",
         "fact": f"{var} is a local map only ever put into: nothing reads it or passes it on",
+    }
+
+
+_CX_ASSIGN = re.compile(r"^\s*(calen)\s*=\s*cx\(\s*\w+\s*,\s*\d+\s*\)\s*;\s*$")
+
+
+def local_assign_unread(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """`calen = cx(task, N);` whose local `calen` is never read after `at` in its method before being overwritten or returning."""
+    before, after = mutant.get("before") or "", mutant.get("after") or ""
+    m = _CX_ASSIGN.match(before)
+    at = int(mutant["line"])
+    where = _span(spans, at)
+    if not m or not where or not _comment_or(_CX_ASSIGN, after):
+        return None
+    var = m.group(1)
+    lines = text.splitlines()
+    decl = re.compile(rf"\bint\s+{var}\b")
+    if not any(decl.search(ln) for ln in lines[where[0] - 1 : at]):
+        return None
+    depth = _depth_starts(text)
+    base_depth = depth[at - 1]
+    for s in range(at + 1, where[1] + 1):
+        ln = lines[s - 1]
+        if depth[s - 1] <= base_depth and _CX_ASSIGN.match(ln) and "->" not in ln:
+            return {
+                "result": "local-unread",
+                "fact": f"local {var} at line {at} is overwritten at line {s} before any read",
+            }
+        if _word(var, ln):
+            return None
+    return {
+        "result": "local-unread",
+        "fact": f"local {var} assigned at line {at} is never read in the rest of its method",
     }
 
 
@@ -278,9 +328,11 @@ def store_dominates_read(
 
 
 def _field_bytes(kind: str, size: int) -> int | None:
-    """Bytes a Field declaration covers: `size` is the length (alphanumeric / group) or the digits (binary)."""
-    if kind in ("alphanumeric", "group"):
+    """Bytes a Field declaration covers: `size` is the length (alphanumeric / group / zoned), digits (binary / packed)."""
+    if kind in ("alphanumeric", "group", "zoned"):
         return size
+    if kind == "packed":
+        return (size // 2) + 1
     if kind == "binary":
         return 2 if size <= 4 else 4 if size <= 9 else 8
     return None
@@ -414,7 +466,10 @@ def dead_after_throw(
     line = int(mutant["line"])
     if not _RETURN.match(before) or not (_RETURN.match(after) or after.strip().startswith("/*")) or line < 2:
         return None
-    if text.splitlines()[line - 2].strip() != _THROW:
+    lines = text.splitlines()
+    if line - 2 >= len(lines):  # a mutant line past the text (the entry is not in this port file): no fact
+        return None
+    if lines[line - 2].strip() != _THROW:
         return None
     return {
         "result": "dead-after-throw",
@@ -435,7 +490,37 @@ def _paragraph_kind(lines: list[str], a: int, b: int) -> str | None:
         return None
     if not all(_GUARD.match(x) for x in body[:-2] if re.match(r"^\s*(?:if \([^)]*\) )?return\b", x)):
         return None
-    return "throws" if body[-3] == "        " + _THROW else "falls"
+    if body[-3] == "        " + _THROW:
+        return "throws"
+    # an IF / ELSE whose two branches each end with the throw: the `return n;` after it is dead
+    if body[-3] == "        }" and body[-4] == "            " + _THROW:
+        els = next((k for k in range(len(body) - 4, -1, -1) if body[k] == "        } else {"), None)
+        if els is not None and body[els - 1] == "            " + _THROW:
+            return "throws"
+    return "falls"
+
+
+def _no_labels(text: str) -> bool:
+    """No HANDLE CONDITION / HANDLE ABEND label can exist: `handlers` is never put into, there is no `handleAbend`,
+    and `to` (condition()'s answer) is read only by the guard that then never holds. False on any doubt."""
+    lines = text.splitlines()
+    if "handleAbend" in text:
+        return False
+    for ln in lines:
+        rest = re.sub(
+            r"\bhandlers\.(?:get|clear|remove)\(|Map<[^>]*>\s+handlers\s*=|\bresolveCondition\(handlers,", "", ln
+        )
+        if _word("handlers", rest):
+            return False
+        if re.search(r"\bint to = ", ln) and "condition(" not in ln:
+            return False
+        if (
+            _word("to", _LITERAL.sub('""', ln))  # a `to` inside a string literal is text, not a read
+            and not ln.lstrip().startswith(("*", "/*", "//"))
+            and not (_GUARD.match(ln) or re.search(r"\bint to = ", ln))
+        ):
+            return False  # `to` is read only by the dead jump
+    return True
 
 
 def _no_label_flow(text: str, spans: dict[str, list[tuple[int, int]]]) -> dict[str, Any] | None:
@@ -444,20 +529,8 @@ def _no_label_flow(text: str, spans: dict[str, list[tuple[int, int]]]) -> dict[s
     holds; and every `perform(a, b)` starts at a paragraph that throws or has a == b, so `run(i)` never returns to
     `perform()` with `i != thru`, and the loop's tail (`for d`, `next >= 4`, `PerformExit`) is never entered."""
     lines = text.splitlines()
-    if "handleAbend" in text:
+    if not _no_labels(text):
         return None
-    for ln in lines:
-        rest = re.sub(r"\bhandlers\.(?:get|clear|remove)\(|Map<[^>]*>\s+handlers\s*=", "", ln)
-        if _word("handlers", rest):
-            return None
-        if re.search(r"\bint to = ", ln) and "condition(" not in ln:
-            return None
-        if (
-            _word("to", ln)
-            and not ln.lstrip().startswith(("*", "/*", "//"))
-            and not (_GUARD.match(ln) or re.search(r"\bint to = ", ln))
-        ):
-            return None  # `to` is read only by the dead jump
     paras = {n: ss[0] for n, ss in spans.items() if re.fullmatch(r"p\d+", n) and len(ss) == 1}
     kinds = {int(n[1:]): _paragraph_kind(lines, *ab) for n, ab in paras.items()}
     if not kinds or None in kinds.values():
@@ -538,7 +611,11 @@ def flow_plumbing(text: str, spans: dict[str, list[tuple[int, int]]], mutant: di
     elif owner == "perform":
         kind = "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does"
     elif owner == "paragraph" or "java.util.Map.entry(" in before:
-        if text.count("paragraph(") == 2 and text.count("PARAGRAPHS") == 2:
+        # the map is read by paragraph() and, via condition(), by resolveCondition: which looks a label up only when the
+        # task has a HANDLE ABEND label, and `_no_label_flow` (below) refuses a program that sets one
+        old_shape = text.count("paragraph(") == 2 and text.count("PARAGRAPHS") == 2
+        resolved = text.count("paragraph(") == 1 and text.count("PARAGRAPHS") == 3 and "resolveCondition(handlers, task, cond, PARAGRAPHS," in text  # fmt: skip
+        if old_shape or resolved:
             kind = "paragraph() is called only for a HANDLE ABEND label, and the program has none"
     elif _PERFORM_CALL.search(before) and owner and re.fullmatch(r"p\d+", owner):
         a, b = _PERFORM_CALL.search(before), _PERFORM_CALL.search(after)
@@ -633,6 +710,77 @@ def perform_plumbing(
     return {"result": "flow-plumbing", "fact": kind}
 
 
+_COUNT = re.compile(r"^\s*protected int paragraphCount\(\) \{ return (\d+); \}\s*$")
+_ANY_RETURN = re.compile(r"\breturn\b[^;]*;")
+_PLAIN_RETURN = re.compile(r"^return (\d+);$")
+_GOTO_RETURN = re.compile(r"^return GOTO \| (?:(\d+)|to|paragraph\(\w+\));$")
+_EXIT_ABOVE = re.compile(r"^        if \(true\) (?:throw new Goback\(\)|return GOTO \| (?:\d+|paragraph\(\w+\)));$")
+
+
+def paragraph_count_unread(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """`paragraphCount()` raised above the paragraph count n. Its one reader is the runtime's
+    `if (next >= paragraphCount()) throw new Goback();` (DetProgram.perform), so only `next == n` could tell. A GO TO
+    target is always below n, so that takes a paragraph ending with a live `return n;`, with no PERFORM ending there.
+    Settled when (A) every `return n;` is dead, or (B) flow is only sequential (no GO TO, no label) and every
+    PERFORM has from <= thru, so the last paragraph is reached only as a PERFORM's thru. None on any doubt."""
+    before = _COUNT.match(mutant.get("before") or "")
+    after = _COUNT.match(mutant.get("after") or "")
+    if not before or not after or int(after.group(1)) <= int(before.group(1)):
+        return None
+    n = int(before.group(1))
+    lines = text.splitlines()
+    if len(re.findall(r"\bparagraphCount\b", text)) != 1 or re.search(r"\bvoid perform\(", text):
+        return None  # another reader, or a dispatcher of its own
+    cases = [m for m in map(_CASE.match, lines) if m]
+    if sorted((int(m.group(1)), int(m.group(2))) for m in cases) != [(i, i) for i in range(n)]:
+        return None
+    paras = {n_: ss for n_, ss in spans.items() if re.fullmatch(r"p\d+", n_)}
+    if set(paras) != {f"p{i}" for i in range(n)} or any(len(ss) != 1 for ss in paras.values()):
+        return None
+    if any(int(k) >= n for k in re.findall(r'java\.util\.Map\.entry\("[^"]*", (\d+)\)', text)):
+        return None
+    live_end = False  # a `return n;` some path reaches
+    sequential = True
+    for name, ((a, b),) in paras.items():
+        i = int(name[1:])
+        if any("catch (Goback" in x for x in lines[a - 1 : b]):
+            return None
+        for k in range(a, b):
+            code = _LITERAL.sub('""', lines[k]).split("//")[0]
+            if code.lstrip().startswith(("*", "/*")):
+                continue
+            for stmt in _ANY_RETURN.findall(code):
+                plain, goto = _PLAIN_RETURN.match(stmt), _GOTO_RETURN.match(stmt)
+                if goto:
+                    if goto.group(1) is not None and int(goto.group(1)) >= n:
+                        return None
+                    sequential = sequential and bool(_GUARD.match(code))
+                    continue
+                if not plain or int(plain.group(1)) > n:
+                    return None
+                dead = k == b - 2 and (
+                    bool(_EXIT_ABOVE.match(lines[k - 1])) or _paragraph_kind(lines, a, b) == "throws"
+                )
+                if not dead:
+                    live_end = live_end or int(plain.group(1)) == n
+                    sequential = sequential and int(plain.group(1)) == i + 1
+    if not live_end:
+        why = f"no paragraph can end with `return {n};`, and every GO TO target is below {n}"
+    else:
+        calls = [ln for ln in lines if re.search(r"\bperform\(", ln)]
+        ranges = [(int(m.group(1)), int(m.group(2))) for ln in calls for m in _PERFORM_CALL.finditer(ln)]
+        literal = all(len(_PERFORM_CALL.findall(ln)) == len(re.findall(r"\bperform\(", ln)) for ln in calls)
+        if not (sequential and literal and _no_labels(text) and all(a <= b < n for a, b in ranges)):
+            return None
+        why = (
+            f"flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph "
+            f"{n - 1} is reached only as a PERFORM's thru, which returns before the count is read"
+        )
+    return {"result": "flow-plumbing", "fact": f"`next == {n}` never reaches `next >= paragraphCount()`: {why}"}
+
+
 def annotation_text(
     text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
 ) -> dict[str, str] | None:
@@ -642,6 +790,64 @@ def annotation_text(
     if before.strip().startswith('@SuppressWarnings("') and after.strip().startswith('@SuppressWarnings("'):
         return {"result": "annotation-text", "fact": "a @SuppressWarnings value only silences javac lint warnings: it has no runtime effect"}  # fmt: skip
     return None
+
+
+# ---- refusal text and exception construction (#7955) ----
+_PAST_FROM = re.compile(r"^(\s*throw new DetCics\.PastFrom\()(.*)(\);\s*)$")
+# equivalence_cics.PERFORM_DEPTH: x6_judged's kind() tests it first, then "EIBCALEN"; pinned by a test
+_PERFORM_DEPTH_TEXT = "stack overflow, possible PERFORM depth exceeded"
+_EXC_CLASS = re.compile(r"^\s*private static final class (\w+) extends RuntimeException \{\s*$")
+
+
+def refusal_text(text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]) -> dict[str, str] | None:
+    """A changed character in a `DetCics.PastFrom("COMMAREA past EIBCALEN (" + calen + " bytes): not modelled")`
+    literal. The message is only written to <scenario>.x6 and read by `equivalence_cics.x6_judged`, whose `kind()`
+    tells the refusals apart by the substrings PERFORM_DEPTH and "EIBCALEN" (the text is reported, never compared).
+    The edit leaves the code as it was and keeps "EIBCALEN" in the message and PERFORM_DEPTH out of it."""
+    b, a = _PAST_FROM.match(mutant.get("before") or ""), _PAST_FROM.match(mutant.get("after") or "")
+    if not b or not a or b.group(2) == a.group(2):
+        return None
+    if _LITERAL.sub('""', b.group(2)) != _LITERAL.sub('""', a.group(2)):
+        return None  # the edit left the literals: it changed code
+    said_b, said_a = "".join(_LITERAL.findall(b.group(2))), "".join(_LITERAL.findall(a.group(2)))
+    if "EIBCALEN" not in said_b or "EIBCALEN" not in said_a or _PERFORM_DEPTH_TEXT in said_b + said_a:
+        return None
+    return {"result": "refusal-text", "fact": "a PastFrom message is written to <scenario>.x6 and only classified by x6_judged (EIBCALEN kept, PERFORM_DEPTH absent): the refusal kind and the judged events are the same"}  # fmt: skip
+
+
+def exception_ctor(text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]) -> dict[str, str] | None:
+    """The constructor of the port's control-flow exception (`Goback extends RuntimeException`, built
+    `super(null, null, false, false)`) deleted. The default constructor differs only in a writable stack trace and
+    suppression, which nothing reads: the class has no other member, no line asks any exception for its message, cause,
+    trace or suppressed list, and every handler of it is empty (comments only)."""
+    if (mutant.get("before") or "").strip() != "super(null, null, false, false);" or not (mutant.get("after") or "").strip().startswith("/*"):  # fmt: skip
+        return None
+    lines = text.splitlines()
+    line = int(mutant["line"])
+    if line < 5 or line + 2 > len(lines) or lines[line].strip() != "}" or lines[line + 1].strip() != "}":
+        return None
+    cls = _EXC_CLASS.match(lines[line - 5])
+    members = [ln.strip() for ln in lines[line - 4 : line - 2]]
+    if len(members) != 2 or not members[0].startswith("private static final long serialVersionUID") or members[1]:
+        return None
+    ctor = re.match(rf"^\s*{re.escape(cls.group(1))}\(\) \{{\s*$", lines[line - 2]) if cls else None
+    if not cls or not ctor:
+        return None
+    name = cls.group(1)
+    if re.search(r"\b(?:getMessage|getLocalizedMessage|getCause|initCause|getStackTrace|printStackTrace|setStackTrace|fillInStackTrace|addSuppressed|getSuppressed|toString)\(", text):  # fmt: skip
+        return None
+    for i, ln in enumerate(lines):
+        if re.search(rf"\bcatch \((?:final )?{name} \w+\)", ln):
+            body = []
+            for nxt in lines[i + 1 :]:
+                if nxt.strip().startswith("}"):
+                    break
+                body.append(nxt.strip())
+            if any(b and not b.startswith("//") for b in body):
+                return None
+        elif re.search(rf"\b{name}\b", ln) and i + 1 not in (line - 4, line - 1) and not re.search(rf"\bnew {name}\(\)|\b{name} abended\(|^\s*private static final class {name} ", ln):  # fmt: skip
+            return None
+    return {"result": "exception-ctor", "fact": f"{name} carries nothing a handler reads (empty catch bodies, no message / cause / trace call anywhere): the stack-trace and suppression flags are never seen"}  # fmt: skip
 
 
 _READ_ONLY = r"Cobol\.(?:num|text)\({n}, CS\)|Cobol\.move\({n}, "
@@ -662,13 +868,84 @@ def _storage_users(text: str, storage: str) -> list[str] | None:
     return names
 
 
+_COBOL_STORE = re.compile(r"^\s*Cobol\.store\(\s*(f\d+_\w+)\s*,")
+_COBOL_MOVE = re.compile(r"^\s*Cobol\.move\(\s*(.+?)\s*,\s*(f\d+_\w+)\s*,\s*CS\s*\);\s*$")
+
+
+def _storage_field_ranges(lines: list[str], storage: str) -> dict[str, tuple[int, int]] | None:
+    """Map field name -> [start, end) byte offsets on `storage`, or None if any field size is unknown."""
+    ranges: dict[str, tuple[int, int]] = {}
+    for ln in lines:
+        d = _FIELD_LINE.match(ln)
+        if d and d.group(3) == storage:
+            size = _field_bytes(d.group(2), int(d.group(5)))
+            if size is None:
+                return None
+            off = int(d.group(4))
+            ranges[d.group(1)] = (off, off + size)
+    return ranges
+
+
+def _pure_cobol_store(line: str, overlapping: set[str]) -> str | None:
+    """Target field name if `line` is `Cobol.store(G, rhs, ...)` or `Cobol.move(src, G, CS)` whose source reads no field in `overlapping`."""
+    if "->" in line:
+        return None
+    m = _COBOL_STORE.match(line)
+    if m:
+        rhs = line.split(",", 1)[1] if "," in line else ""
+        if "perform(" in rhs or any(_word(f, rhs) for f in overlapping):
+            return None
+        return m.group(1)
+    mv = _COBOL_MOVE.match(line)
+    if mv:
+        src, dst = mv.group(1), mv.group(2)
+        if "perform(" in src or any(_word(f, src) for f in overlapping):
+            return None
+        return dst
+    return None
+
+
+def _all_reads_dominated(
+    text: str, spans: dict[str, list[tuple[int, int]]], lines: list[str], storage: str, changed: list[int]
+) -> bool:
+    """True when every read of every field on `storage` overlapping `changed` is dominated by a top-level
+    `Cobol.store(G, ...)` in the same method that covers that field's byte range."""
+    ranges = _storage_field_ranges(lines, storage)
+    if ranges is None:
+        return False
+    covering = {name: (a, b) for name, (a, b) in ranges.items() if any(a <= o < b for o in changed)}
+    if not covering:
+        return True
+    depth = _depth_starts(text)
+    all_names = set(ranges)
+    # Precompute pure top-level stores per line: line_no -> stored_field
+    stores: dict[int, str] = {}
+    for i, ln in enumerate(lines, 1):
+        if depth[i - 1] == 2:
+            target = _pure_cobol_store(ln, all_names)
+            if target and target in ranges:
+                stores[i] = target
+    for name, (fa, fb) in covering.items():
+        for r, ln in enumerate(lines, 1):
+            if not _word(name, ln) or _FIELD_LINE.match(ln):
+                continue
+            if _pure_cobol_store(ln, all_names) == name:
+                continue
+            where = _span(spans, r)
+            if not where or "->" in ln:
+                return False
+            if not any(where[0] < s < r and ranges[g][0] <= fa and ranges[g][1] >= fb for s, g in stores.items()):
+                return False
+    return True
+
+
 def inert_image(text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]) -> dict[str, str] | None:
     """A storage's initial image, when nothing observes what the image sets:
     - the image copy (`System.arraycopy(IMAGE_s_X, ...)`) deleted: a no-op when the image is all X'00' (a new Storage
       is zero-filled) and every item on the storage is only read (`Cobol.num` / `Cobol.text` / first argument of a
-      move), so nothing ever changes the storage;
-    - a changed byte of the image (the literal line edited): no item declared on the storage covers it, or every item
-      that does is named nowhere but its declaration."""
+      move), OR every read of any field on the storage is dominated by a top-level `Cobol.store` in its own method;
+    - a changed byte of the image (the literal line edited): no item declared on the storage covers it, every item
+      that does is named nowhere but its declaration, or every read of covering items is dominated by `Cobol.store`."""
     before, after = mutant.get("before") or "", mutant.get("after") or ""
     line = int(mutant["line"])
     lines = text.splitlines()
@@ -677,13 +954,22 @@ def inert_image(text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict
         storage = copy.group(1)
         names = _storage_users(text, storage)
         img = _image(text, storage)
-        if names is None or img is None or any(img):
+        if names is None or img is None:
             return None
-        for n in names:
-            for ln in lines:
-                if _word(n, ln) and not _FIELD_LINE.match(ln) and _word(n, re.sub(_READ_ONLY.format(n=re.escape(n)), "", ln)):  # fmt: skip
-                    return None
-        return {"result": "inert-image", "fact": f"{storage} is all X'00' and its items are only read: restoring it changes nothing"}  # fmt: skip
+        if not any(img):
+            readonly = True
+            for n in names:
+                for ln in lines:
+                    if _word(n, ln) and not _FIELD_LINE.match(ln) and _word(n, re.sub(_READ_ONLY.format(n=re.escape(n)), "", ln)):  # fmt: skip
+                        readonly = False
+                        break
+                if not readonly:
+                    break
+            if readonly:
+                return {"result": "inert-image", "fact": f"{storage} is all X'00' and its items are only read: restoring it changes nothing"}  # fmt: skip
+        if _all_reads_dominated(text, spans, lines, storage, list(range(len(img)))):
+            return {"result": "inert-image", "fact": f"every read of {storage}'s items follows a top-level Cobol.store in its own method; initial image is never read"}  # fmt: skip
+        return None
     literal = re.match(r'^\s*"[A-Za-z0-9+/=]*"\)*;?,?\s*$', before)
     if not literal or line < 2 or not re.match(r'^\s*"[A-Za-z0-9+/=]*"\)*;?,?\s*$', after):
         return None
@@ -706,9 +992,60 @@ def inert_image(text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict
                 return None
             if any(int(d.group(4)) <= o < int(d.group(4)) + size for o in changed):
                 covering.add(d.group(1))
-    if any(sum(1 for ln in lines if _word(n, ln)) != 1 for n in covering):
+    if all(sum(1 for ln in lines if _word(n, ln)) == 1 for n in covering):
+        return {"result": "inert-image", "fact": f"image byte(s) {changed} of {owner} lie in no item the program names"}
+    if _all_reads_dominated(text, spans, lines, owner, changed):
+        return {"result": "inert-image", "fact": f"every read of image byte(s) {changed} of {owner} follows a top-level Cobol.store in its own method"}  # fmt: skip
+    return None
+
+
+def cobol_store_dominated(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """A `Cobol.store(fX, ...)` deleted or mutated whose target field is unconditionally overwritten by a subsequent
+    `Cobol.store(G, ...)` at the same block depth in the same method before any read, call, or exit."""
+    before, after = mutant.get("before") or "", mutant.get("after") or ""
+    m = _COBOL_STORE.match(before)
+    mv = None if m else _COBOL_MOVE.match(before)
+    if m:
+        if not _comment_or(_COBOL_STORE, after):
+            return None
+        target = m.group(1)
+    elif mv:
+        if not _comment_or(_COBOL_MOVE, after):
+            return None
+        target = mv.group(2)
+    else:
         return None
-    return {"result": "inert-image", "fact": f"image byte(s) {changed} of {owner} lie in no item the program names"}
+    at = int(mutant["line"])
+    where = _span(spans, at)
+    if not where or "->" in before:
+        return None
+    lines = text.splitlines()
+    owner = next(
+        (d.group(3) for ln in lines if (d := _FIELD_LINE.match(ln)) and d.group(1) == target),
+        None,
+    )
+    if owner is None or _storage_users(text, owner) is None:
+        return None
+    ranges = _storage_field_ranges(lines, owner)
+    if ranges is None or target not in ranges:
+        return None
+    fa, fb = ranges[target]
+    overlapping = {n for n, (a, b) in ranges.items() if a < fb and b > fa}
+    depth = _depth_starts(text)
+    base_depth = depth[at - 1]
+    for s in range(at + 1, where[1]):
+        ln = lines[s - 1]
+        if depth[s - 1] < base_depth:
+            return None
+        if depth[s - 1] == base_depth and "->" not in ln:
+            g = _pure_cobol_store(ln, overlapping)
+            if g and g in ranges and ranges[g][0] <= fa and ranges[g][1] >= fb:
+                return {"result": "store-dominates-read", "fact": f"{target} at line {at} is unconditionally overwritten by {g} at line {s} before any read"}  # fmt: skip
+        if any(_word(f, ln) for f in overlapping) or any(kw in ln for kw in ("perform(", "return", "throw")):
+            return None
+    return None
 
 
 _BINARY_FULL = re.compile(r"^(\s*private final Field (\w+) = Field\.binary\((\w+), (\d+), (\d+), )(\d+)(, (?:true|false), (?:true|false)\);\s*)$")  # fmt: skip
@@ -751,6 +1088,24 @@ def map_length_scale(
     return {"result": "map-length-scale", "fact": f"{name} is only stored as a text length and read as == -1, which no scale makes true"}  # fmt: skip
 
 
+_RETURN_AREA = re.compile(r"^(\s*\w+\.returnTransid\(.*, )(\d+)(, Cobol\.commarea\(\w+, )(\d+)(\)\.bytes\);\s*)$")
+
+
+def return_area_cut(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """The size of `Cobol.commarea(F, N).bytes` passed as a RETURN's raw area: the forge's `areaOf` cuts the area to the
+    RETURN's LENGTH literal L (the next task's EIBCALEN), so a size N that stays >= L on both sides gives the same
+    first L bytes (a record's own bytes, then the same opaque tail) and nothing past L is carried."""
+    b, a = _RETURN_AREA.match(mutant.get("before") or ""), _RETURN_AREA.match(mutant.get("after") or "")
+    if not b or not a or b.group(1) != a.group(1) or b.group(3) != a.group(3) or b.group(5) != a.group(5):
+        return None
+    length, was, now = int(b.group(2)), int(b.group(4)), int(a.group(4))
+    if was == now or was < length or now < length or b.group(2) != a.group(2):
+        return None
+    return {"result": "return-area-cut", "fact": f"RETURN LENGTH({length}) cuts the area to {length} bytes, so commarea size {was} vs {now} (both >= {length}) carries the same bytes"}  # fmt: skip
+
+
 _GOTO_DECL = re.compile(r"^\s*private static final int GOTO = (\d+) << (\d+);\s*$")
 _GOTO_USE = re.compile(
     r"^\s*(?:(?:if \((?:true|to >= 0)\) )?return GOTO \| [\w.\[\]]+;|case \d+: return GOTO \| \d+;"
@@ -784,6 +1139,7 @@ def goto_flag_bit(text: str, spans: dict[str, list[tuple[int, int]]], mutant: di
 
 _EIB = "s_DFHEIBLK"
 _EIB_STORE = re.compile(r"^(\s*)Cobol\.store\((f\d+_\w+), BigDecimal\.valueOf\((-?\w+(?:\[[01]\])?)\), (?:true|false), CS\);\s*$")  # fmt: skip
+_EIB_TIME_DATE_STORE = re.compile(r"^(\s*)Cobol\.store\((f\d+_EIB(?:TIME|DATE)), BigDecimal\.valueOf\(([^;]+)\), (?:true|false), CS\);\s*$")  # fmt: skip
 _RESP_LOCAL = re.compile(r"^(\s*int )(resp\d+)( = )(.+);\s*$")
 _RESP_KEEP = re.compile(r"^\s*(f\d+_\w+) = Cobol\.binary\(BigDecimal\.valueOf\((resp\d+)\), \d+, (?:true|false), (?:true|false), CS\);\s*$")  # fmt: skip
 _RESP_TOKENS = re.compile(r"planned\d+\[[01]\]|received\d+\.isPresent\(\)")
@@ -833,7 +1189,7 @@ def eib_resp_unread(
     bytes no read EIB item covers (inside the image). The stores drop high digits, so no value can fail."""
     before, after = mutant.get("before") or "", mutant.get("after") or ""
     state = None
-    store, decl = _EIB_STORE.match(before), _FIELD_LINE.match(before)
+    store, decl = _EIB_STORE.match(before) or _EIB_TIME_DATE_STORE.match(before), _FIELD_LINE.match(before)
     local, keep = _RESP_LOCAL.match(before), _RESP_KEEP.match(before)
     if not (store or decl or local or keep):
         return None
@@ -843,7 +1199,7 @@ def eib_resp_unread(
     unread, read, size = state
     fact = None
     if store and store.group(2) in unread:
-        again = _EIB_STORE.match(after)
+        again = _EIB_STORE.match(after) or _EIB_TIME_DATE_STORE.match(after)
         if after.strip().startswith("/*") or (again and again.group(2) == store.group(2)):
             fact = f"{store.group(2)} is only stored into and no read EIB item shares its bytes: the stored value is never seen"  # fmt: skip
     elif decl and decl.group(1) in unread:
@@ -876,6 +1232,156 @@ def eib_resp_unread(
     if not fact:
         return None
     return {"result": "eib-resp-unread", "fact": fact}
+
+
+# ---- EIBCALEN: the entry chain's `calen` local, stored into an item nothing reads (#7955) ----
+_CALEN_CHAIN = re.compile(r"^(\s*)calen = DetCics\.eibCalen\(task, (\d{1,4})\);\s*$")
+_CALEN_INIT = re.compile(r"^(\s*)int calen = (\d);\s*$")
+_CALEN_IF = re.compile(r"^(\s*)if \(calen == (\d) && task\.linkArea\(\) != null\) \{\s*$")
+_CALEN_LINK = re.compile(r"^\s*calen = DetCics\.eibCalen\(task, task\.linkArea\(\)\.length\);\s*$")
+_CALEN_STORE = re.compile(r"^\s*Cobol\.store\((f\d+_EIBCALEN), BigDecimal\.valueOf\(calen\), (?:true|false), CS\);\s*$")
+_CALEN_USES = (_CALEN_CHAIN, _CALEN_INIT, _CALEN_IF, _CALEN_LINK, _CALEN_STORE)
+
+
+def eib_calen_unread(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """The `runTask` entry chain `calen = DetCics.eibCalen(task, N)` (one per COMMAREA class the task may carry), its
+    `int calen = 0` start and the `calen == 0` test before the link-area fallback: `calen` only ever reaches
+    `Cobol.store(fN_EIBCALEN, ...)`, and nothing reads EIBCALEN, so a changed constant (the same shape), a deleted
+    assignment or another start value is never seen. `DetCics.eibCalen` only reads the task's EIBCALEN, and the fallback
+    is guarded by `linkArea() != null`, so no edit in the class can throw or change a branch outside `calen`."""
+    before, after = mutant.get("before") or "", mutant.get("after") or ""
+    kinds = [m for m in (_CALEN_CHAIN.match(before), _CALEN_INIT.match(before), _CALEN_IF.match(before)) if m]
+    link = _CALEN_LINK.match(before) and after.strip().startswith("/*")  # the guarded link-area fallback, deleted
+    if not kinds and not link:
+        return None
+    state = _eib_unread(text)
+    if state is None:
+        return None
+    store = [m for ln in text.splitlines() if (m := _CALEN_STORE.match(ln))]
+    if len(store) != 1 or store[0].group(1) not in state[0]:
+        return None
+    for ln in text.splitlines():
+        if _word("calen", ln) and not any(p.match(ln) for p in _CALEN_USES):
+            return None
+    if link:
+        return {"result": "eib-calen-unread", "fact": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted link-area fallback (guarded by linkArea() != null, which only reads the length) is never seen"}  # fmt: skip
+    first = kinds[0]
+    if after.strip().startswith("/*") and _CALEN_CHAIN.match(before):
+        return {"result": "eib-calen-unread", "fact": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen"}  # fmt: skip
+    same = next((p for p in (_CALEN_CHAIN, _CALEN_INIT, _CALEN_IF) if p.match(before) and p.match(after)), None)
+    if same is None or same.match(after).group(1) != first.group(1):  # type: ignore[union-attr]
+        return None
+    if re.sub(r"\d+", "N", before) != re.sub(r"\d+", "N", after):
+        return None
+    return {"result": "eib-calen-unread", "fact": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen"}  # fmt: skip
+
+
+# ---- caBack never assigned past its no-op (#9630) ----
+_CABACK_DECL = re.compile(r"^\s*private Runnable caBack = \(\) -> \{ \};\s*$")
+_CABACK_ASSIGN = re.compile(r"\bcaBack\s*=(?!=)")
+_CABACK_NOOP = re.compile(r"^\s*caBack = \(\) -> \{ \};\s*$")
+_CABACK_RUN = re.compile(r"^\s*caBack\.run\(\);\s*$")
+
+
+def caback_noop(text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]) -> dict[str, str] | None:
+    """`caBack.run();` deleted in a port whose `caBack` (the copy-the-COMMAREA-back hook of a program with a COMMAREA)
+    is declared `() -> { }` and only ever assigned that same no-op (a program with no LINKAGE COMMAREA): the call does
+    nothing, so deleting it shows nothing. Any other assignment of `caBack`, in any form, and the fact is withheld."""
+    if not _CABACK_RUN.match(mutant.get("before") or "") or not (mutant.get("after") or "").strip().startswith("/*"):
+        return None
+    lines = text.splitlines()
+    if sum(1 for ln in lines if _CABACK_DECL.match(ln)) != 1:
+        return None
+    for ln in lines:
+        if _CABACK_ASSIGN.search(ln) and not _CABACK_DECL.match(ln) and not _CABACK_NOOP.match(ln):
+            return None
+    return {"result": "caback-noop", "fact": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen"}  # fmt: skip
+
+
+_GOBACK_THROW = re.compile(r"\bthrow new Goback\(\)")
+_RETURN_THROW = re.compile(r"^\s*if \(true\) throw new Goback\(\);\s*$")
+_XCTL_THROW = re.compile(r'^\s*if \("NORMAL"\.equals\((xr\d+)\)\) throw new Goback\(\);\s*$')
+
+
+def caback_after_end(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """The `caBack.run();` deleted from the runTask tail `if (!task.ended()) { caBack.run(); task.returnTransid(null, null); }`
+    (a GOBACK is a RETURN): it runs only when a Goback left the task un-ended. Every `throw new Goback()` of the port
+    follows a plain `task.returnTransid(..)` (ends the task) or a `task.xctl(..)` that answered NORMAL (ends it), or is
+    the PERFORM loop's fall-off tail, which `_no_label_flow` shows is never entered; and the port has no `abended()`
+    throw. So the tail's guard is always false and the deleted call is never seen. Anything else and the fact is withheld."""
+    if not _CABACK_RUN.match(mutant.get("before") or "") or not (mutant.get("after") or "").strip().startswith("/*"):
+        return None
+    lines = text.splitlines()
+    at = int(mutant["line"])
+    if (
+        at < 2
+        or at >= len(lines)
+        or lines[at - 2].strip() != "if (!task.ended()) {"
+        or not lines[at].strip().startswith("task.returnTransid(null, null);")
+    ):
+        return None
+    if any("throw abended()" in ln for ln in lines) or _no_label_flow(text, spans) is None:
+        return None
+    perform = spans.get("perform")
+    if not perform or len(perform) != 1:
+        return None
+    for k, ln in enumerate(lines, 1):
+        if not _GOBACK_THROW.search(ln):
+            continue
+        if perform[0][0] <= k <= perform[0][1]:
+            continue  # the PERFORM loop's own tail
+        prev = next((lines[j].strip() for j in range(k - 2, -1, -1) if lines[j].strip()), "")
+        if _RETURN_THROW.match(ln) and re.match(r"task\.returnTransid\(.*\);$", prev):
+            continue
+        m = _XCTL_THROW.match(ln)
+        if m and re.match(rf"String {m.group(1)} = task\.xctl\(.*\);$", prev):
+            continue
+        return None
+    return {"result": "caback-after-end", "fact": "the tail's caBack.run() runs only when the task has not ended, and every Goback follows a RETURN or a successful XCTL (each ends the task) or the never-entered PERFORM tail: the guard is always false, the deleted call is never seen"}  # fmt: skip
+
+
+_DFHCA_FIELD = re.compile(r"^\s*private final Field (\w+) = Field\.\w+\(s_DFHCOMMAREA\b")
+_DFHCA_PLUMB = re.compile(
+    r"in_\w+\(\w+, s_DFHCOMMAREA, 0\)|fill_\w+\(\w+, s_DFHCOMMAREA, 0\)"
+    r"|DetCics\.(?:loadCommarea|restoreCommarea)\(s_DFHCOMMAREA, "
+    r"|s_DFHCOMMAREA\.bytes\.length|s_DFHCOMMAREA\.bytes = java\.util\.Arrays\.copyOf\(caWhole, calen\)"
+    r"|= s_DFHCOMMAREA\.bytes;|s_DFHCOMMAREA\.beyond (?:= null|!= null)"
+    r"|System\.arraycopy\(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA\.bytes, 0, IMAGE_s_DFHCOMMAREA\.length\)"
+    r"|System\.arraycopy\(s_DFHCOMMAREA\.(?:bytes|beyond), 0, raw, "
+    r"|IMAGE_s_DFHCOMMAREA|Storage s_DFHCOMMAREA = new Storage\("
+    r"|CommareaBinding\.of\(task, s_DFHCOMMAREA, "  # #10910: cobolrt's binding (det/program.py `_cics_parts`)
+)
+
+
+def caback_commarea_unwritten(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """`caBack.run();` deleted in a port whose LINKAGE area (`s_DFHCOMMAREA`) the program never writes: the hand-back
+    copies the area back to the caller's, so with the area unchanged it hands back the bytes the caller passed. Withheld
+    unless every use of `s_DFHCOMMAREA` is the loading / restoring plumbing or a Field declared over it, and every
+    such Field appears only as the SOURCE (first argument) of a `Cobol.move(`; any other use, in any form, is a write."""
+    if not _CABACK_RUN.match(mutant.get("before") or "") or not (mutant.get("after") or "").strip().startswith("/*"):
+        return None
+    lines = text.splitlines()
+    names = [m.group(1) for m in (_DFHCA_FIELD.match(ln) for ln in lines) if m]
+    if not names or "s_DFHCOMMAREA" not in text:
+        return None
+    for ln in lines:
+        if "s_DFHCOMMAREA" in _DFHCA_PLUMB.sub("", ln) and not _DFHCA_FIELD.match(ln):
+            return None
+    for name in names:
+        for ln in lines:
+            if _DFHCA_FIELD.match(ln):
+                continue
+            for m in re.finditer(rf"\b{re.escape(name)}\b", ln):
+                src = re.compile(rf"Cobol\.move\({re.escape(name)}(?:\.ref\([^;]*?\))?, (?!{re.escape(name)}\b)")
+                if m.start() < 11 or not src.match(ln, m.start() - 11):
+                    return None
+    return {"result": "caback-commarea-unwritten", "fact": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: the deleted call is never seen"}  # fmt: skip
 
 
 # ---- the likeliest wrong verdicts -------------------------------------------------------------------------------
@@ -927,6 +1433,14 @@ def judge(base: dict[str, Any], mutant: dict[str, Any]) -> str:
     if base["verdict"] != "proven":
         return "port-differs"
     return {"proven": "survived", "refuted": "killed", "timeout": "killed"}.get(mutant["verdict"], "refused")
+
+
+def attack_flags(kind: str, case_file: Path, faults: str) -> tuple[str, ...]:
+    """The `equivalence.py run` flags of an attack's proofs. A CICS case is proven through its deployed entry points too
+    (the baseline's facade side, #4449): `--no-facades` would let a mutant in facade-only code (`handleLink`,
+    `lastLinkBytes`, which `live_methods` counts as live) survive an attack falsely (#8599). Other kinds have no facade."""
+    flags = ("--case-file", str(case_file), "--faults", faults, "--one-jvm")
+    return flags if kind == "cics" else ("--case-file", str(case_file), "--no-facades", *flags[2:])
 
 
 def attack_case(case: dict[str, Any], proposals: list[dict[str, Any]], ca_names: set[str] | None) -> dict[str, Any]:
@@ -1106,17 +1620,33 @@ def find_mutants(case: str, port: Path, ids: list[str]) -> dict[str, Any]:
     return out
 
 
+def _default_jobs() -> int:
+    import os
+
+    return min(os.cpu_count() or 4, 4)
+
+
 def attack(
-    case_name: str, ids: list[str], inputs: Path, work: Path, timeout: float, jobs: int = 1, base: str | None = None
+    case_name: str,
+    ids: list[str],
+    inputs: Path,
+    work: Path,
+    timeout: float,
+    jobs: int | None = None,
+    base: str | None = None,
 ) -> dict[str, dict[str, Any]]:
     import equivalence as eq
     import mainframe_corpus as mc
     import mutation as mu
     import strengthen as st
 
+    if jobs is None:
+        jobs = _default_jobs()
+
     # `base`: a sibling case of the same program (#6166: carddemo-userlist-linked enters COUSR00C by LINK, `linked` being
     # a case-level flag): its case.json carries the entry mode, the inputs go on it, the mutants are the case's own.
-    case = eq.load_case(base or case_name)
+    target_case = base or case_name
+    case = eq.load_case(target_case)
     if base and base != case_name and case.get("corpus") != eq.load_case(case_name).get("corpus"):
         raise SystemExit(f"{base}: not a sibling of {case_name} (another corpus entry)")
     kind = case.get("kind", "batch")
@@ -1137,43 +1667,285 @@ def attack(
     here.mkdir(parents=True, exist_ok=True)
     cf = here / "case.json"
     cf.write_text(json.dumps({k: v for k, v in trial.items() if k != "name"}, indent=1) + "\n", encoding="utf-8")
-    flags = ("--case-file", str(cf), "--no-facades", "--faults", faults)
+    flags = attack_flags(kind, cf, faults)
     print(f"{case_name}: proving the port on {len(proposals)} new input(s); the trial case: {cf}", flush=True)
-    base = mu.prove(case_name, port, here / "baseline", 3600, flags)
+    base_res = mu.prove(case_name, port, here / "baseline", 3600, flags)
     names = [p["name"] for p in proposals]
     results: dict[str, dict[str, Any]] = {}
-    classpath = mu.baseline_classpath(here / "baseline", here) if base["verdict"] == "proven" else ""
+    today = time.strftime("%Y-%m-%d")
 
-    def evaluate_one(item: tuple[str, Any]) -> tuple[str, Any, dict[str, Any]]:
+    if base_res["verdict"] != "proven":
+        verdict = judge(base_res, {"verdict": "error"})
+        detail = (base_res.get("why") or str((base_res.get("report") or {}).get("feedback") or ""))[:400]
+        for i, m in mutants.items():
+            record: dict[str, Any] = {"inputs": names, "date": today, "result": verdict, "detail": detail}
+            results[i] = record
+            print(f"  {i} {m.op} {m.file}:{m.line}: {record['result']}", flush=True)
+        add_attempts(work, results)
+        return results
+
+    import concurrent.futures
+    import os
+    import shutil
+    import threading
+
+    classpath = mu.baseline_classpath(here / "baseline", here)
+    java_env = mu._java_env()
+    javac_bin = mu._javac_session_bin(java_env)
+    compile_lock = threading.Lock()
+    javac_sessions: list[Any] = []
+    local_javac = threading.local()
+
+    def compile_one(item: tuple[str, Any]) -> tuple[str, Any, bool, str]:
+        i, m = item
+        mdir = here / i
+        mport = mu.write_mutant(port, m, mdir / "port")
+        out_dir = mdir / "classes"
+        if javac_bin is not None:
+            sess = getattr(local_javac, "sess", None)
+            if sess is None:
+                sess = mu.JavacSession(javac_bin, java_env)
+                local_javac.sess = sess
+                with compile_lock:
+                    javac_sessions.append(sess)
+            compiled = sess.compile(mport, classpath, out_dir, mu.mutant_sources(mport, m.file, classpath))
+            if compiled is not None:
+                return i, m, compiled[0], compiled[1]
+            with compile_lock:
+                if sess in javac_sessions:
+                    javac_sessions.remove(sess)
+            local_javac.sess = None
+            sess.close()
+        ok, why = mu.compiles(mport, classpath, out_dir, only_file=m.file)
+        return i, m, ok, why
+
+    live_items: list[tuple[str, Any]] = []
+    try:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(jobs, max(len(mutants), 1)))) as pool:
+            for i, m, ok, why in pool.map(compile_one, mutants.items()):
+                if ok:
+                    live_items.append((i, m))
+                else:
+                    record = {"inputs": names, "date": today, "result": "stillborn", "detail": why[:400]}
+                    results[i] = record
+                    print(f"  {i} {m.op} {m.file}:{m.line}: stillborn", flush=True)
+    finally:
+        for sess in javac_sessions:
+            sess.close()
+
+    direct = mu._DirectContext.build(target_case, cf, here / "baseline", base_res, one_jvm=True, full=False)
+    calib: list[float] = []
+    kill_counts: collections.Counter[str] = collections.Counter()
+    state_lock = threading.Lock()
+    work_iter = iter(live_items)
+
+    def fallback_one(i: str, m: Any) -> dict[str, Any]:
+        import inspect
+
+        mdir = here / i
+        prove_flags = (*flags, "--reuse", str(here / "baseline"), "--first-difference", "--one-jvm")
+        if "env" in inspect.signature(mu.prove).parameters:
+            env = dict(os.environ, **{mu.PRECOMPILED_OVERLAY_ENV: str(mdir / "classes")})
+            res = mu.prove(case_name, mdir / "port", mdir / "proof", timeout, prove_flags, env=env)
+        else:
+            res = mu.prove(case_name, mdir / "port", mdir / "proof", timeout, prove_flags)
+        return {"inputs": names, "date": today, "result": judge(base_res, res), "killed_by": res.get("killed_by", [])}
+
+    def run_worker(worker_id: int) -> None:
+        worker = mu._MutantWorker(worker_id, here, direct) if direct is not None else None
+        if worker is not None and direct is not None and live_items:
+            seconds = mu.calibrate(direct, worker, here / f".calibrate-{worker_id}", timeout,
+                                   record_cov=(worker_id == 0))
+            if seconds is None:
+                worker.reset()
+                shutil.rmtree(worker.classes_dir.parent, ignore_errors=True)
+                worker = None
+            else:
+                with state_lock:
+                    calib.append(seconds)
+        try:
+            while True:
+                with state_lock:
+                    item = next(work_iter, None)
+                    ranks = dict(kill_counts)
+                if item is None:
+                    break
+                i, m = item
+                mdir = here / i
+                record: dict[str, Any] | None = None
+                if worker is not None and direct is not None:
+                    with state_lock:
+                        m_limit = mu.direct_limit(timeout, calib)
+                    res = direct.run_mutant(worker, m, mdir, m_limit, False, ranks)
+                    if res is not None and res.get("verdict") in ("survived", "killed", "timeout"):
+                        verdict = "survived" if res["verdict"] == "survived" else "killed"
+                        record = {"inputs": names, "date": today, "result": verdict, "killed_by": res.get("killed_by", [])}
+                    else:
+                        shutil.rmtree(mdir / "proof", ignore_errors=True)
+                if record is None:
+                    record = fallback_one(i, m)
+                if record["result"] == "killed":
+                    shutil.rmtree(mdir / "proof", ignore_errors=True)
+                with state_lock:
+                    results[i] = record
+                    for kb in record.get("killed_by", []):
+                        kill_counts[kb] += 1
+                    print(f"  {i} {m.op} {m.file}:{m.line}: {record['result']}", flush=True)
+        finally:
+            if worker is not None:
+                worker.reset()
+                shutil.rmtree(worker.classes_dir.parent, ignore_errors=True)
+
+    if live_items:
+        n_workers = max(1, min(jobs, len(live_items)))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=n_workers) as pool:
+            futs = [pool.submit(run_worker, wid) for wid in range(n_workers)]
+            for fut in concurrent.futures.as_completed(futs):
+                fut.result()
+    add_attempts(work, results)
+    return results
+
+
+def _stage_java_inputs(trial: dict[str, Any], corpus: Path, inputs_dir: Path) -> None:
+    """Write batch dataset `.in` files into `inputs_dir` without invoking Docker/GnuCOBOL."""
+    import equivalence as eq  # noqa: PLC0415
+    import equivalence_inputs  # noqa: PLC0415
+
+    inputs_dir.mkdir(parents=True, exist_ok=True)
+    enc = eq.data_encoding(trial)
+    generated = equivalence_inputs.generate_inputs(trial, corpus)
+    for dd, spec in trial.get("datasets", {}).items():
+        if dd in generated:
+            (inputs_dir / f"{dd}.in").write_bytes(generated[dd])
+        elif "input" in spec:
+            (inputs_dir / f"{dd}.in").write_bytes(
+                eq._fixed(eq._input_path(trial, corpus, spec["input"]), spec["reclen"], enc)
+            )
+
+
+def screen(
+    case_name: str,
+    ids: list[str],
+    inputs: Path,
+    work: Path,
+    jobs: int = 1,
+    base: str | None = None,
+    promote: bool = False,
+    timeout: float = 600,
+) -> dict[str, dict[str, Any]]:
+    """Java-only divergence screener: run baseline Java vs each mutant Java on `inputs` without Docker/COBOL.
+    With `promote=True`, automatically runs full `attack()` on any mutant that diverges from baseline Java."""
+    import concurrent.futures  # noqa: PLC0415
+    import equivalence as eq  # noqa: PLC0415
+    import equivalence_java as ej  # noqa: PLC0415
+    import mainframe_corpus as mc  # noqa: PLC0415
+    import mutation as mu  # noqa: PLC0415
+    import strengthen as st  # noqa: PLC0415
+
+    case = eq.load_case(base or case_name)
+    if base and base != case_name and case.get("corpus") != eq.load_case(case_name).get("corpus"):
+        raise SystemExit(f"{base}: not a sibling of {case_name} (another corpus entry)")
+    kind = case.get("kind", "batch")
+    if kind != "batch" and kind not in st.KINDS:
+        raise SystemExit(f"{case_name}: kind {kind}: `screen` handles batch, {', '.join(sorted(st.KINDS))}")
+    (corpus_entry,) = mc.select([case["corpus"]])
+    corpus = mc.require_clone(corpus_entry)
+    proposals = json.loads(inputs.read_text(encoding="utf-8"))
+    stamp = time.strftime("%Y%m%dT%H%M%S")
+    here = work / "screen" / stamp
+    if kind == "batch":
+        trial = batch_trial(case, corpus, proposals, here)
+        faults_list = trial.get("faults", []) if trial.get("faults") else []
+    else:
+        trial, _ = attack_case(case, proposals, st.commarea_names(case, corpus)), "none"
+        faults_list = []
+    port = det_port(case_name, work)
+    mutants = find_mutants(case_name, port, ids)
+    here.mkdir(parents=True, exist_ok=True)
+    inputs_dir = here / "inputs"
+    _stage_java_inputs(trial, corpus, inputs_dir)
+    envs = [ej.environment(trial.get("environment", "default"))]
+    faults_arg = tuple(
+        (
+            f["name"],
+            eq.fault_plan(f),
+            "\n".join(f.get("sql_plan", [])),
+            ej.run_parm(f.get("parm", "")) if f.get("parm") is not None else "",
+            f.get("sysin", "") if f.get("sysin") is not None else "",
+            None,
+        )
+        for f in faults_list
+    )
+    entries = tuple(ej.entry_names(trial))
+    print(f"{case_name}: screening {len(mutants)} mutant(s) on {len(proposals)} input(s) (Java-only)", flush=True)
+    base_runs = ej.run_java_environments(
+        trial,
+        corpus,
+        here / "baseline",
+        inputs_dir,
+        envs,
+        port=True,
+        port_dir=port,
+        faults=faults_arg,
+        entries=entries,
+        one_jvm=True,
+    )
+    classpath = mu.baseline_classpath(here / "baseline", here)
+    names = [p["name"] for p in proposals]
+    results: dict[str, dict[str, Any]] = {}
+
+    def screen_one(item: tuple[str, Any]) -> tuple[str, Any, dict[str, Any]]:
         i, m = item
         record: dict[str, Any] = {"inputs": names, "date": time.strftime("%Y-%m-%d")}
         mdir = here / i
-        if base["verdict"] != "proven":
-            record["result"] = judge(base, {"verdict": "error"})
-            record["detail"] = (base.get("why") or str((base.get("report") or {}).get("feedback") or ""))[:400]
+        ok, why = mu.compiles(mu.write_mutant(port, m, mdir / "port"), classpath, mdir / "classes", only_file=m.file)
+        if not ok:
+            record.update(result="stillborn", detail=why[:400])
+            return i, m, record
+        diverged_on: list[str] = []
+
+        def diverges(name: str, outs: dict[str, bytes]) -> bool:
+            if outs != base_runs.get(name):
+                diverged_on.append(name)
+                return True
+            return False
+
+        ej.run_java_environments(
+            trial,
+            corpus,
+            mdir / "java",
+            inputs_dir,
+            envs,
+            port=True,
+            port_dir=mdir / "port",
+            faults=faults_arg,
+            stop=diverges,
+            entries=entries,
+            one_jvm=True,
+        )
+        if diverged_on:
+            record.update(result="diverged", diverged_on=diverged_on)
         else:
-            ok, why = mu.compiles(mu.write_mutant(port, m, mdir / "port"), classpath, mdir / "classes")
-            if not ok:
-                record.update(result="stillborn", detail=why[:400])
-            else:
-                res = mu.prove(case_name, mdir / "port", mdir / "proof", timeout,
-                               (*flags, "--reuse", str(here / "baseline"), "--first-difference"))  # fmt: skip
-                record.update(result=judge(base, res), killed_by=res.get("killed_by", []))
+            record.update(result="survived-java")
         return i, m, record
 
-    if jobs > 1 and base["verdict"] == "proven":
-        import concurrent.futures
-
+    if jobs > 1:
         with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-            for i, m, record in pool.map(evaluate_one, mutants.items()):
+            for i, m, record in pool.map(screen_one, mutants.items()):
                 results[i] = record
                 print(f"  {i} {m.op} {m.file}:{m.line}: {record['result']}", flush=True)
     else:
         for i, m in mutants.items():
-            _, _, record = evaluate_one((i, m))
+            _, _, record = screen_one((i, m))
             results[i] = record
             print(f"  {i} {m.op} {m.file}:{m.line}: {record['result']}", flush=True)
-    add_attempts(work, results)
+
+    diverged_ids = [i for i, r in results.items() if r["result"] == "diverged"]
+    if promote and diverged_ids:
+        print(f"{case_name}: promoting {len(diverged_ids)} diverged mutant(s) to full COBOL+Java `try`", flush=True)
+        promoted = attack(case_name, diverged_ids, inputs, work, timeout, jobs, base)
+        for i, rec in promoted.items():
+            results[i] = rec
     return results
 
 
@@ -1382,6 +2154,198 @@ def cmd_packet(case: str, mid: str, work: Path) -> int:
     return 0
 
 
+def _norm_snippet(text: str) -> str:
+    """Normalize generated field/temp numbers (`f123_` -> `fN_`, trailing digits on temps) for cross-case clustering."""
+    s = " ".join(text.strip().split())
+    s = re.sub(r"\bf\d+_", "fN_", s)
+    return re.sub(r"\b(cont|planned|web|file|ts|td|rec)(\d+)\b", r"\1N", s)
+
+
+def cmd_clusters(cases: list[str], limit: int) -> int:
+    """Group open survivors by normalized (op, before, after) across cases to find high-leverage patterns."""
+    import collections  # noqa: PLC0415
+
+    ledger = dm.load()
+    survivors = dm.load_survivors()
+    scope = set(cases) if cases else None
+    groups: dict[tuple[str, str, str], list[tuple[str, str]]] = collections.defaultdict(list)
+    for case, entry in sorted(ledger.items()):
+        if scope is not None and case not in scope:
+            continue
+        triaged = {s["id"] for s in survivors.get(case, [])}
+        for s in entry.get("survived", []):
+            if s["id"] in triaged:
+                continue
+            key = (
+                str(s.get("op", "")),
+                _norm_snippet(str(s.get("before", ""))),
+                _norm_snippet(str(s.get("after", ""))),
+            )
+            groups[key].append((case, s["id"]))
+    ranked_groups = sorted(groups.items(), key=lambda kv: (-len(kv[1]), -len({c for c, _ in kv[1]}), kv[0]))
+    for (op, bef, aft), items in ranked_groups[:limit]:
+        case_count = len({c for c, _ in items})
+        sample_cases = ", ".join(f"{c}:{i}" for c, i in items[:4])
+        print(f"{len(items):5d} ({case_count:3d} cases) {op:4s} {bef[:65]} -> {aft[:45]}  [{sample_cases}]")
+    return 0
+
+
+_FAULT_HINT = re.compile(
+    r"EIBRESP|RESP\b|STATUS|STAT[12]\b|SQLCODE|AT_END|END_OF_FILE|NOTFND|DUPREC|LENGERR|IO_STAT|FILE_STATUS",
+    re.IGNORECASE,
+)
+
+
+def cmd_fault_candidates(cases: list[str], limit: int) -> int:
+    """Rank cases that have uncovered branches in det_sweep_coverage and open fault-related survivors."""
+    ledger = dm.load()
+    survivors = dm.load_survivors()
+    cov_dir = dm.CASES / "det_sweep_coverage"
+    scope = set(cases) if cases else None
+    rows: list[tuple[int, int, str, int, int, list[str]]] = []
+    for case, entry in sorted(ledger.items()):
+        if scope is not None and case not in scope:
+            continue
+        cov_file = cov_dir / f"{case}.json"
+        if not cov_file.is_file():
+            continue
+        cov = json.loads(cov_file.read_text(encoding="utf-8"))
+        br = cov.get("branches") or {}
+        uncov = int(br.get("total", 0)) - int(br.get("covered", 0))
+        if uncov <= 0:
+            continue
+        triaged = {s["id"] for s in survivors.get(case, [])}
+        hits = [
+            s
+            for s in entry.get("survived", [])
+            if s["id"] not in triaged and _FAULT_HINT.search(str(s.get("before", "")))
+        ]
+        if hits:
+            rows.append(
+                (
+                    len(hits),
+                    uncov,
+                    case,
+                    int(br.get("covered", 0)),
+                    int(br.get("total", 0)),
+                    [h["id"] for h in hits[:5]],
+                )
+            )
+    rows.sort(reverse=True)
+    for hit_n, uncov, case, cov_n, tot_n, sample_ids in rows[:limit]:
+        print(
+            f"{hit_n:4d} fault-survivors  {uncov:3d} uncov branches ({cov_n}/{tot_n})  {case:30s}  [{', '.join(sample_ids)}]"
+        )
+    return 0
+
+
+_UNREACHABLE_RESULTS = {"no-entry-path", "solver-dead"}
+
+
+def cmd_auto_state(case: str, work: Path, dry_run: bool = False) -> int:
+    """Run `facts` for `case` and automatically apply `det_mutation.py state` for every settled survivor."""
+    cmd_facts(case, work)
+    attempts = load_attempts(work)
+    stated = dm.stated(case)
+    entry = dm.load().get(case) or {}
+    triage: dict[str, dict[str, Any]] = {}
+    for s in entry.get("survived", []):
+        mid = s["id"]
+        if mid in stated:
+            continue
+        recs = [a for a in attempts.get(mid, []) if a.get("result") in dm.ATTACK_SETTLED]
+        if not recs:
+            continue
+        rec = recs[-1]
+        res = str(rec["result"])
+        fact = str(rec.get("fact") or res)
+        verdict = "unreachable" if res in _UNREACHABLE_RESULTS else "equivalent"
+        reason = f"{fact} ({res})"
+        if len(reason) < dm.MIN_REASON:
+            reason = f"{reason}: settled by static port/COBOL fact"
+        triage[mid] = {"verdict": verdict, "reason": reason, "tried": [res]}
+    if not triage:
+        print(f"{case}: auto-state found 0 new settled survivors")
+        return 0
+    if dry_run:
+        print(f"{case}: auto-state dry-run would triage {len(triage)} survivor(s): {', '.join(list(triage)[:8])}")
+        return 0
+    rc = dm.state(case, triage, attempts)
+    if rc == 0:
+        print(f"{case}: auto-state triaged {len(triage)} survivor(s)")
+    return rc
+
+
+def cmd_facts_all(cases: list[str], work: Path, auto_state: bool = False, limit: int | None = None) -> int:
+    """Batch `facts` (and optionally `auto-state`) grouped by corpus so each corpus is translated once."""
+    import collections  # noqa: PLC0415
+    import subprocess  # noqa: PLC0415
+
+    ledger = dm.load()
+    survivors = dm.load_survivors()
+    scope = set(cases) if cases else None
+    by_corpus: dict[str, list[str]] = collections.defaultdict(list)
+    for case, entry in sorted(ledger.items()):
+        if scope is not None and case not in scope:
+            continue
+        triaged = {s["id"] for s in survivors.get(case, [])}
+        if not any(s["id"] not in triaged for s in entry.get("survived", [])):
+            continue
+        spec = json.loads((dm.CASES / case / "case.json").read_text(encoding="utf-8"))
+        by_corpus[spec["corpus"]].append(case)
+    ran = 0
+    rc = 0
+    for corpus, corpus_cases in sorted(by_corpus.items()):
+        batch = corpus_cases[: limit - ran] if limit is not None else corpus_cases
+        if not batch:
+            break
+        cwork = work / corpus
+        try:
+            dm.translate(batch, cwork)
+        except subprocess.CalledProcessError as e:
+            print(f"{corpus}: translate failed (exit {e.returncode}), skipping {len(batch)} case(s)")
+            rc = 1
+            ran += len(batch)
+            continue
+        for case in batch:
+            rc |= cmd_auto_state(case, cwork) if auto_state else cmd_facts(case, cwork)
+            ran += 1
+    return rc
+
+
+def apply_inputs(case_name: str, inputs: Path) -> int:
+    """Append proposals from `inputs` into `tests/equivalence/<case>/case.json` (`calls`, `scenarios`, or `faults`)."""
+    case_path = dm.CASES / case_name / "case.json"
+    case = json.loads(case_path.read_text(encoding="utf-8"))
+    proposals = json.loads(inputs.read_text(encoding="utf-8"))
+    kind = case.get("kind", "batch")
+    if kind == "call":
+        key = "calls"
+    elif kind == "cics":
+        key = "scenarios"
+    elif all(
+        isinstance(p, dict) and ("plan" in p or "sql_plan" in p or "sysin" in p or "parm" in p) for p in proposals
+    ):
+        key = "faults"
+    else:
+        print(
+            f"{case_name}: `--apply` supports `call`, `cics`, or batch fault proposals; add batch dataset inputs manually"
+        )
+        return 0
+    existing = case.setdefault(key, [])
+    seen = {e.get("name") for e in existing if isinstance(e, dict)}
+    added = 0
+    for p in proposals:
+        if p.get("name") not in seen:
+            existing.append(p)
+            seen.add(p.get("name"))
+            added += 1
+    if added:
+        case_path.write_text(json.dumps(case, indent=1) + "\n", encoding="utf-8")
+        print(f"{case_name}: appended {added} entry(s) to {case_path.relative_to(dm.CASES.parent.parent)} ({key})")
+    return added
+
+
 def cmd_lint(cases: list[str]) -> int:
     bad = 0
     ledger = dm.load()
@@ -1419,10 +2383,36 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--inputs", type=Path, required=True, help="a JSON array of inputs in the case's format")
     t.add_argument("--work", type=Path, required=True)
     t.add_argument("--timeout", type=float, default=600, help="seconds per mutant")
-    t.add_argument("--jobs", type=int, default=1, help="parallel mutants to prove")
+    t.add_argument("--jobs", type=int, default=_default_jobs(), help="parallel mutants to prove")
     t.add_argument("--as", dest="base", metavar="SIBLING", help="enter it the way this sibling case does (e.g. LINK)")
+    t.add_argument("--apply", action="store_true", help="append winning inputs into the case's case.json")
+    sc = sub.add_parser("screen")
+    sc.add_argument("case")
+    sc.add_argument("ids", help="mutant ids, comma separated")
+    sc.add_argument("--inputs", type=Path, required=True, help="a JSON array of inputs in the case's format")
+    sc.add_argument("--work", type=Path, required=True)
+    sc.add_argument("--jobs", type=int, default=1, help="parallel mutants to screen")
+    sc.add_argument("--as", dest="base", metavar="SIBLING", help="enter it the way this sibling case does (e.g. LINK)")
+    sc.add_argument("--promote", action="store_true", help="run full COBOL+Java `try` on any mutant that diverges")
+    sc.add_argument("--apply", action="store_true", help="with --promote, append winning inputs into case.json")
+    sc.add_argument("--timeout", type=float, default=600, help="seconds per mutant if --promote is used")
+    au = sub.add_parser("auto-state")
+    au.add_argument("case")
+    au.add_argument("--work", type=Path, required=True)
+    au.add_argument("--dry-run", action="store_true")
+    fa = sub.add_parser("facts-all")
+    fa.add_argument("cases", nargs="*")
+    fa.add_argument("--work", type=Path, required=True)
+    fa.add_argument("--auto-state", action="store_true")
+    fa.add_argument("--limit", type=int, default=None)
     li = sub.add_parser("lint")
     li.add_argument("cases", nargs="*")
+    cl = sub.add_parser("clusters")
+    cl.add_argument("cases", nargs="*")
+    cl.add_argument("--limit", type=int, default=30)
+    fc = sub.add_parser("fault-candidates")
+    fc.add_argument("cases", nargs="*")
+    fc.add_argument("--limit", type=int, default=30)
     args = ap.parse_args(argv)
     if args.cmd == "next":
         return cmd_next(args.cases, args.limit)
@@ -1432,14 +2422,48 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_packet(args.case, args.id, args.work.resolve())
     if args.cmd == "lint":
         return cmd_lint(args.cases)
+    if args.cmd == "clusters":
+        return cmd_clusters(args.cases, args.limit)
+    if args.cmd == "fault-candidates":
+        return cmd_fault_candidates(args.cases, args.limit)
+    if args.cmd == "auto-state":
+        return cmd_auto_state(args.case, args.work.resolve(), args.dry_run)
+    if args.cmd == "facts-all":
+        return cmd_facts_all(args.cases, args.work.resolve(), args.auto_state, args.limit)
+    if args.cmd == "screen":
+        results = screen(
+            args.case,
+            args.ids.split(","),
+            args.inputs,
+            args.work.resolve(),
+            args.jobs,
+            args.base,
+            args.promote,
+            args.timeout,
+        )
+        div = [i for i, r in results.items() if r["result"] == "diverged"]
+        if div:
+            print(f"diverged (Java-only): {', '.join(div)} — re-run with --promote or `try` to confirm on COBOL")
+        wins = [i for i, r in results.items() if r["result"] == "killed"]
+        if wins:
+            if args.apply:
+                apply_inputs(args.base or args.case, args.inputs)
+            else:
+                print(
+                    f"killed {', '.join(wins)}: add the input to tests/equivalence/{args.base or args.case}/case.json and re-run the ledger"
+                )
+        return 0
     results = attack(
         args.case, args.ids.split(","), args.inputs, args.work.resolve(), args.timeout, args.jobs, args.base
     )
     wins = [i for i, r in results.items() if r["result"] == "killed"]
     if wins:
-        print(
-            f"killed {', '.join(wins)}: add the input to tests/equivalence/{args.base or args.case}/case.json and re-run the ledger"
-        )
+        if args.apply:
+            apply_inputs(args.base or args.case, args.inputs)
+        else:
+            print(
+                f"killed {', '.join(wins)}: add the input to tests/equivalence/{args.base or args.case}/case.json and re-run the ledger"
+            )
     if any(r["result"] == "port-differs" for r in results.values()):
         print(
             "port-differs: the port is not equal to the COBOL on this input. Stop and report it: that is a real finding"

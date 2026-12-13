@@ -1,0 +1,312 @@
+# HCL import shapes (#10127): the `source` of a Terraform / OpenTofu `module` block. HCL has no calls. Every source here is ours.
+# `status` is what the engine draws today, checked by graph_shapes.py; a gap names its `observed` edges.
+
+[[case]]
+id = "IMP-HCL-001"
+kind = "import"
+title = "module with a local path source"
+shape = "import:module+local"
+status = "supported"
+expect = ["main.tf -> modules/vpc/main.tf", "main.tf -> modules/vpc/variables.tf"]
+[case.files]
+"main.tf" = '''
+module "vpc" {
+  source = "./modules/vpc"
+}
+'''
+"modules/vpc/main.tf" = '''
+output "id" {
+  value = 1
+}
+'''
+"modules/vpc/variables.tf" = '''
+variable "cidr" {}
+'''
+"modules/vpc/README.md" = '''
+# vpc
+'''
+"modules/vpc/inner/deep.tf" = '''
+output "id" {
+  value = 1
+}
+'''
+
+[[case]]
+id = "IMP-HCL-002"
+kind = "import"
+title = "module with a parent path source"
+shape = "import:module+parent"
+status = "supported"
+expect = ["env/main.tf -> shared/main.tf"]
+[case.files]
+"env/main.tf" = '''
+module "net" {
+  source = "../shared"
+}
+'''
+"shared/main.tf" = '''
+output "id" {
+  value = 1
+}
+'''
+
+[[case]]
+id = "IMP-HCL-003"
+kind = "import"
+title = "module whose source is the current directory"
+shape = "import:module+dot"
+status = "supported"
+expect = ["main.tf -> extra.tf"]
+[case.files]
+"main.tf" = '''
+module "self" {
+  source = "."
+}
+'''
+"extra.tf" = '''
+output "id" {
+  value = 1
+}
+'''
+
+[[case]]
+id = "IMP-HCL-004"
+kind = "import"
+title = "module from the registry"
+shape = "import:module+registry"
+status = "supported"
+expect = []
+[case.files]
+"main.tf" = '''
+module "vpc" {
+  source  = "terraform-aws-modules/vpc/aws"
+  version = "5.0.0"
+}
+'''
+"vpc/main.tf" = '''
+output "id" {
+  value = 1
+}
+'''
+
+[[case]]
+id = "IMP-HCL-005"
+kind = "import"
+title = "module from a git address"
+shape = "import:module+git"
+status = "supported"
+expect = []
+[case.files]
+"main.tf" = '''
+module "vpc" {
+  source = "git::https://example.com/org/vpc.git?ref=v1"
+}
+'''
+"vpc/main.tf" = '''
+output "id" {
+  value = 1
+}
+'''
+
+[[case]]
+id = "IMP-HCL-006"
+kind = "import"
+title = "module from a hosting shorthand"
+shape = "import:module+host"
+status = "supported"
+expect = []
+[case.files]
+"main.tf" = '''
+module "vpc" {
+  source = "github.com/org/vpc"
+}
+'''
+"vpc/main.tf" = '''
+output "id" {
+  value = 1
+}
+'''
+
+[[case]]
+id = "IMP-HCL-007"
+kind = "import"
+title = "module from an https archive"
+shape = "import:module+url"
+status = "supported"
+expect = []
+[case.files]
+"main.tf" = '''
+module "vpc" {
+  source = "https://example.com/vpc.zip"
+}
+'''
+"vpc/main.tf" = '''
+output "id" {
+  value = 1
+}
+'''
+
+[[case]]
+id = "IMP-HCL-008"
+kind = "import"
+title = "several module blocks"
+shape = "import:module+local"
+status = "supported"
+expect = ["main.tf -> a/main.tf", "main.tf -> b/main.tf"]
+[case.files]
+"main.tf" = '''
+module "a" {
+  source = "./a"
+}
+
+module "b" {
+  source = "./b"
+}
+'''
+"a/main.tf" = '''
+output "id" {
+  value = 1
+}
+'''
+"b/main.tf" = '''
+output "id" {
+  value = 1
+}
+'''
+
+[[case]]
+id = "IMP-HCL-009"
+kind = "import"
+title = "module with an attribute before source"
+shape = "import:module+after-attrs+local"
+status = "supported"
+expect = ["main.tf -> m/main.tf"]
+[case.files]
+"main.tf" = '''
+module "m" {
+  count  = 2
+  source = "./m"
+}
+'''
+"m/main.tf" = '''
+output "id" {
+  value = 1
+}
+'''
+
+[[case]]
+id = "IMP-HCL-010"
+kind = "import"
+title = "module with a nested object before source"
+shape = "import:module+after-nested+local"
+status = "supported"
+expect = ["main.tf -> m/main.tf"]
+[case.files]
+"main.tf" = '''
+module "m" {
+  providers = { aws = aws.east }
+  source    = "./m"
+}
+'''
+"m/main.tf" = '''
+output "id" {
+  value = 1
+}
+'''
+
+[[case]]
+id = "IMP-HCL-011"
+kind = "import"
+title = "module whose source holds an interpolation"
+shape = "import:module+interpolated"
+status = "out-of-contract"
+why = "an interpolated source is no literal path: the engine reads literal sources only, so it names no directory"
+expect = ["main.tf -> m/main.tf"]
+observed = []
+[case.files]
+"main.tf" = '''
+module "m" {
+  source = "${path.module}/m"
+}
+'''
+"m/main.tf" = '''
+output "id" {
+  value = 1
+}
+'''
+
+[[case]]
+id = "IMP-HCL-012"
+kind = "import"
+title = "a comment that looks like a module block"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"main.tf" = '''
+# module "m" {
+#   source = "./m"
+# }
+'''
+"m/main.tf" = '''
+output "id" {
+  value = 1
+}
+'''
+
+[[case]]
+id = "IMP-HCL-013"
+kind = "import"
+title = "a string that looks like a module block"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"main.tf" = '''
+variable "doc" {
+  default = "module \"m\" { source = \"./m\" }"
+}
+'''
+"m/main.tf" = '''
+output "id" {
+  value = 1
+}
+'''
+
+[[case]]
+id = "IMP-HCL-014"
+kind = "import"
+title = "a source attribute of a resource block"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.tf" = '''
+resource "aws_s3_object" "o" {
+  source = "./m"
+}
+'''
+"m/main.tf" = '''
+output "id" {
+  value = 1
+}
+'''
+
+[[case]]
+id = "IMP-HCL-015"
+kind = "import"
+title = "a module block with no source"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.tf" = '''
+module "m" {
+  version = "1"
+}
+'''
+"m/main.tf" = '''
+output "id" {
+  value = 1
+}
+'''

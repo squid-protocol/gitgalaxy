@@ -1,8 +1,7 @@
 """#8016: kernel / BSD / Windows C vocabulary in the C sync_locks, io, alloc, cleanup rules."""
 
-import time
-
 import pytest
+from _timing import REDOS_LIMIT_S, assert_cpu_below
 
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
@@ -38,8 +37,6 @@ _POS = [
     ("memory_alloc", "p = kmalloc(8, GFP_KERNEL);"),
     ("memory_alloc", "p = kzalloc(8, GFP_KERNEL);"),
     ("memory_alloc", "p = devm_kzalloc(dev, 8, GFP_KERNEL);"),
-    ("memory_alloc", "vfree(p);"),
-    ("memory_alloc", "kfree(p);"),
     ("cleanup", "kfree(p);"),
     ("cleanup", "vfree(p);"),
     ("cleanup", "kmem_cache_free(c, p);"),
@@ -78,15 +75,13 @@ def test_string_literal_names_are_not_calls():
 
 def test_existing_vocabulary_still_matches():
     assert R["sync_locks"].search("pthread_mutex_lock(&m);")
-    assert R["memory_alloc"].search("free(p);")
+    assert R["cleanup"].search("free(p);")
     assert R["io"].search('fopen("f", "r");')
 
 
 def test_kernel_vocab_redos_immune():
     for sig in ("sync_locks", "io", "memory_alloc", "cleanup"):
-        t = time.perf_counter()
-        R[sig].search("spin_lock_" * 5000 + "readl" * 5000)
-        assert time.perf_counter() - t < 1.0
+        assert_cpu_below(lambda: R[sig].search("spin_lock_" * 5000 + "readl" * 5000), REDOS_LIMIT_S, what=sig)
 
 
 def test_apmu_enable_shape_reads_lock_and_io():

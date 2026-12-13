@@ -187,6 +187,87 @@ on the fixed code. cbsa-inqacc fell from 131 killed / 0 survived to **63 killed 
 scenario declares a SQL or CICS fault, so the abend path and the ABNDPROC record are never run; 11 equivalent; 14
 unreachable: widths beyond the DB2 column, and the facade entry no proof calls). The four GenApp cases did not move except genapp-lgupdb01 (67 -> 68 killed).
 
+**A cheaper Spring context per run (2026-11-18, #8599).** Each run of a proof starts a Spring context of its own (the
+generated test is `@DirtiesContext`, so a session JVM's runs do not share state), and on a warm session JVM that was
+93% of a mutant run: 1.05 s of readcust's 1.14 s per run (7 runs a survivor: the main run and 6 faults), the program
+itself ~0.08 s. Every generated test (batch, CICS, CALL) now starts with `equivalence_java.SPRING_TEST_PROPERTIES`: JPA
+repositories built on first use (`spring.data.jpa.repositories.bootstrap-mode=lazy`) and no web layer
+(`spring.main.web-application-type=none`; the test calls the service, never a controller, and no generated class names
+a servlet type). Measured on nyx, the same recorded survivors, verdicts unchanged: a readcust run 1.14 -> 0.73 s, an
+UPDCUST run (64 scenarios) 1.84 -> 1.35 s; lazy beans (`spring.main.lazy-initialization`) and quieter logging gained
+nothing. Whole proofs (`det_port.py run`, readcust, UPDCUST, ABNDPROC, dateutil, zecs003: batch with faults, CICS,
+LINK-bytes facades, CALL, CICS WEB): all proven, their Java runs 81.0 -> 62.8 s. A context these properties break fails
+its baseline proof, not a mutant. Reusing one context across runs would cut the rest, but the context is built with
+the run's own properties (`gitgalaxy.datasets.directory`), so that is a change to the isolation model, not a setting.
+**The in-process CICS path judges the java-facade side too (2026-11-18, #8599).** A CICS baseline is proven twice:
+through `runTask`, and once more through the program's deployed entry points (`run_case(facades=True)`, #4449). A
+separate-run mutant proof does both. The in-process worker (`_DirectContext`, fast+one-jvm, non-Db2 / non-IMS) ran
+only the `runTask` side, so a mutant in facade-only code (`handleLink`, `handleTransaction`, `lastLinkBytes`) survived
+in process where a separate run killed it (ABNDPROC `661ba858a8`, COR on `lastLinkBytes`). When the baseline has a facade
+side, the worker now runs it after a passing `runTask` side, in the same session JVM under its own class loader
+(`-Gepoch=<id>:facade`), and judges it with `judge_facade`, as `run_case` judges the baseline. A failure is a kill
+named `<scenario> [java-facade]`; `killers` names those for a separate run too.
+
+**Stopping the in-process CICS path at the first kill does not pay (measured 2026-11-22, #8599).** The path runs every
+scenario in one session call and then judges. Tried: split a mutant's proof into two session runs, the 8 scenarios
+with the most kills first (each in a scenario-subset input directory, judged on its own: `evaluate_cics_outputs` is
+per scenario, so the verdict is the union), the rest only when those pass. `det_mutation.py run cbsa-updcust --sample 0
+--jobs 2` (684 mutants, load 2-3, same box, same port, run back to back): **681 s with the split against 556 s without
+(+22%)**, all 684 verdicts identical (`mutation.py compare`: 684 agree, 0 differ). The split loses because a scenario is
+cheap (about 13 ms of a `runTask` in the session log) and the Spring context a run starts is not: the 397 killed
+mutants save a few tens of milliseconds, the 263 survivors (40%) each pay a second context. So the unit of saving is
+the context, not the scenario; an early exit would have to avoid a whole run (a first run of one scenario would pay the
+same context). Not kept: the code is reverted and this paragraph is the record, so the idea is not re-proposed without
+a case whose scenarios cost more than a context (n=1 case; the others are unmeasured). Also from this run, the
+re-measure the #8599 checklist asks for: 556 s here against the 545 s of 2026-11-21 on the same case.
+
+**A baseline proof is kept in its `--work` dir (2026-11-21, #8599).** `mutation.run` proved the baseline every time: a
+`det_mutation.py refresh` or `run` after an earlier run in the same `--work`, or a re-run after a crash, paid it again
+(13-60 s a case). `baseline_proof` now writes `baseline.key.json` beside `baseline/` after a *proven* proof, and reuses the
+directory when the key matches: sha256 of the port's every file, the `--case-file` bytes, the case's evidence digest
+(harness, oracle, generator, case and corpus fingerprints) and the engine hash. A moved input, an unproven or missing
+report, or inputs that cannot be read prove it again; a refuted baseline is never kept. The proof is not loosened: a kept
+baseline is the one a fresh proof of the same inputs would make. Not shared *between* cases: each case has its own port
+and report, so the sharing is across runs of one case, not across a batch's cases.
+
+**Compiled classes are not shared between cases either (2026-12-09, #8599).** `equivalence_java._javac_build` keeps
+classes only for a project whose every source, jar, option and JDK match (#10660). Two CBSA cases share 229 of 233
+sources, which suggests compiling that shared set once, but the set cannot be fixed by a path: the runtime
+(`det/cobolrt/**`) is not self-contained. Compiled alone against the pom's jars (JDK 17, `-proc:none`) its 56 sources
+fail with 57 `cannot find symbol` errors (`CicsSpec`, `CicsTask`, ... live in the generated main package), so a split by
+directory would compile against sources it left out. A sound split needs a dependency-closed set (a source's classes are
+a function of its own bytes only if everything it names is in the set, and constants and Lombok output flow through
+the names), which no check here proves. Not built, so no proof is loosened: the per-case javac (~10 s of a CICS case)
+stays.
+
+**The batch in-process runner reads the baseline's COBOL outputs (2026-12-02, #8599).** `_DirectContext.build` ran the
+baseline's COBOL again, once for the main run and once for every fault run, each a container with its own cobc and gcc
+compile, although the baseline had just left those outputs in its work directory. It now reads them
+(`baseline_cobol_outputs`, pinned equal to `equivalence.run_cobol`'s return), as the CICS branch already did. It also no
+longer overwrites the baseline's `run.sh` files. Measured on the smallest batch case, carddemo-readxref (6 fault runs),
+`--files 'service/*.java' --sample 20 --seed 1 --jobs 2`, fast+one-jvm, load about 1, one run each (n=1):
+
+| code | warm-up | whole run |
+|---|---|---|
+| before | 17.6 s | 144 s |
+| after | 8.5 s | 132 s |
+
+`mutation.py compare`: 20 judged by both, 20 agree. Only the warm-up change is attributable to this; the whole-run
+totals include the baseline proof and one run each says little about their noise. Cases with more or fewer fault runs
+were not measured. The "warm-up" figures in the per-phase tables below predate this change for batch cases.
+
+**`survivor_attack.py try` proves a CICS attack through the facades too (#8599).** It ran every proof with `--no-facades`
+while `live_methods` counts `handleLink` / `lastLinkBytes` as live, so an attack on a facade-only survivor could report
+`survived` where the facade side kills it. `attack_flags` now drops `--no-facades` for a CICS case (batch and the other
+kinds have no facade). Not re-run on the oracle here: the 360 survivors auto-triaged in #8485 are still to be re-attacked.
+
+cbsa-abndproc's 212 recorded survivors (fast+one-jvm, seed 0; 195 still in the port), re-judged in process: **8 now
+die**, 187 survive (2.2 s a survivor, the facade side included). The 8 and 6 random survivors, re-judged with
+`--no-one-jvm`: **14 of 14 agree**, with the same scenarios in `killed_by` (2 s in process, 31-54 s as separate runs).
+None of the 8 was a stated `equivalent` / `unreachable` claim. The ledgers' harness fingerprint is information, not
+staleness, so a recorded false survivor stays until its case is re-run: 112 CICS ledgers can use the in-process path, with
+30,800 survivors between them.
+
 **The 17 crucible ports get a fast mode (2026-10-21, #4047).** `mutation_crucible.py` already ran every scenario of a
 side in one JVM (`mvn test`, one JVM per side); what each mutant repeated was the refactor and cobol-to-java generate.
 Fast mode (the default; `--full` opts out) generates the case's Java project once, in the baseline proof, and each mutant
@@ -260,6 +341,196 @@ LIT, NEG, RET, ROR; menu: AOR, CON, COR, DEL, LIT, NEG, ROR). A survivor costs a
 **Entry runs have nothing burned to be validated on.** No committed `tests/equivalence/*/case.json` has `entries`;
 `test_mutation_one_jvm_scope_4047.py` fails the day one does, so that case is compared against `--full` (and recorded
 here) before the default covers it. Entry runs stay covered by unit tests. Db2 and IMS cases always use a JVM per run.
+
+**Where a run's time goes, and two cuts (2026-11-18, #8599).** `det_mutation.py run`, fast+one-jvm, `--jobs 2`, on nyx
+(a laptop, load ~2), with `GITGALAXY_LICENSE_KEY=COMMUNITY_FREE_TIER` as CI sets it. Without it every tool start sleeps
+5 s, three times a case: 175 s instead of 141 s for UPDCUST's first row. Phase times come from the run's log:
+
+| run | translate | baseline proof | javac check | prove | total |
+|---|---|---|---|---|---|
+| cbsa-updcust `--sample 60 --seed 1`, origin/main | 20 s | 39 s | 41 s (60 mutants) | 40 s (57) | 141 s |
+| the same, with both cuts | 5 s (warm cache) | 30 s | 14 s | 44 s | 94 s |
+| carddemo-readcust `--sample 80 --seed 3`, origin/main | 34 s | 77 s | 53 s (80) | 436 s (75) | 600 s |
+| the same, with both cuts | 6 s (warm cache) | 63 s | 15 s | 200 s | 312 s |
+
+Translation is already cached (`equivalence_cache`, by engine, corpus and `GITGALAXY_*` environment): a warm one is ~5 s,
+so re-translating an unchanged port costs little. The two cuts:
+
+- **The javac check compiles the program, not the runtime** (`mutation.mutant_sources`). A mutant used to compile every
+  `.java` file of the port, the cobolrt copy too (UPDCUST: 52 files, 13,776 lines, for a 752-line program). Mutants are
+  cut from `service/*.java`; the runtime never refers to the program, and the baseline's compiled runtime is on the
+  classpath, so the program's files are compiled against it. All of them, not only the mutated one: a mutated
+  `static final` constant is inlined into its callers. The overlay manifest lists only what was compiled, since
+  overlay adoption drops the baseline classes of every source it lists (the separate-run fallback's single-file compile
+  listed every source, which would have dropped the runtime's classes).
+- **An in-process proof's time limit comes from the unmutated port** (`mutation.direct_limit`). Each in-process worker
+  first runs the unmutated port (an empty overlay); it must survive, or the worker proves its mutants as separate runs.
+  Its time T0 sets the limit: 5 x the slowest worker's T0, at least 30 s, at most the separate-run limit
+  (`max(300, 3 x baseline)`). A mutant that loops for ever held its worker for 300 s or more; the committed ledgers
+  hold 201 such timeouts in 60,576 mutants. readcust's one timeout now ends at 61 s. A timeout is caught, like a kill,
+  so a mutant only changes verdict if it would survive but runs over 5 x T0. The warm-up also moves the first
+  mutant's JIT cost out of its proof.
+
+Validation: each cut against origin/main in the same mode (fast+one-jvm), same seed: **140 of 140 verdicts identical**
+(UPDCUST 60, CICS; readcust 80, batch, with faults and a timeout), killed, survived, stillborn and timeout alike. Not
+compared against `--full`: neither cut changes how a mutant is judged, only what is compiled and how long a looping
+mutant may run. Still open on #8599: the baseline proof (30-60 s a case, half of it the Java CICS run), the CICS
+in-process path running every scenario before it judges, and the java-facade false survivors.
+
+**The same split on a full enumeration and on a loaded box (2026-11-19, #8599).** `det_mutation.py run`, fast+one-jvm,
+`--jobs 2`, `GITGALAXY_LICENSE_KEY=COMMUNITY_FREE_TIER`, on nyx at origin/main with the two cuts above (a70f86d74), each
+row one run (n=1). Seconds from the run's log, each line stamped with its time since the start; "load" is the 1-minute
+load average over the run (12 cores):
+
+| run | load | translate | baseline proof | javac check | warm-up | prove | total |
+|---|---|---|---|---|---|---|---|
+| cbsa-updcust `--sample 60 --seed 1`, quiet | 2-3 | 2.7 | 13.1 | 7.2 (60) | 4.4 | 11.2 (57) | 39.4 |
+| the same, 12 busy loops beside it | 7-12 | 4.6 | 28.8 | 14.3 (60) | 8.6 | 25.1 (57) | 82.6 |
+| cbsa-updcust `--sample 0` (690 mutants) | 2-3 | 2.8 | 13.0 | 68.9 (690) | 4.3 | 145.0 (666) | 234.8 |
+| carddemo-readcust `--sample 0` (249 mutants, 8 timeouts) | 2-3 | 15.8 (cold) | 26.0 | 20.6 (249) | 13.4 | 288.3 (237) | 364.1 |
+
+"Warm-up" is the time from the stillborn line to the first verdict: the in-process workers' unmutated calibration run.
+What it says:
+
+- **The fixed cost per case is translate + baseline proof + warm-up: about 20 s for UPDCUST (13 of it the baseline) and
+  55 s for readcust (39 once the translation is cached).** It is half of a 60-mutant run (51%, quiet and loaded alike)
+  and 9% of a full UPDCUST enumeration (20 s of 235) and 15% of readcust's (11% warm). The issue's "three quarters of a
+  run is fixed overhead" holds for a `--sample 60` run only; a full enumeration is dominated by the per-mutant part.
+- **The per-mutant cost is the javac check (0.1 s a mutant) plus the proof (0.22 s on UPDCUST, 1.2 s on readcust, which also holds 8 timeouts and whose
+  batch port runs many fault scenarios per mutant).** At full enumeration the proof is 62% (UPDCUST) and 79% (readcust)
+  of the run, so per-mutant work (early exit, ordering kills first, cheaper contexts: #8643) now matters more than the
+  baseline.
+- **A loaded box stretches every phase about 2x (82.6 s against 39.4 s at load 7-12), not one phase**: the baseline
+  proof 2.2x, the javac check 2.0x, the proof 2.2x. The split is stable, so the quiet-box numbers can be compared
+  across changes; wall time on a busy box cannot (compare phases, not totals).
+- **The same `--sample 60` run, repeated (n=3 per load, 2026-11-23, #8599).** cbsa-updcust `--sample 60 --seed 1 --jobs 2`,
+  fast+one-jvm, origin/main, wall seconds of the whole `det_mutation.py run` (the logs carry no per-phase stamps, so the
+  baseline proof is the one phase quoted). Quiet = load 3-5 at start; loaded = 12 busy loops beside it (load 19-23).
+
+  | load | runs (total s) | baseline proof s | median total |
+  |---|---|---|---|
+  | quiet | 52 (cold translate), 38, 38 | 12, 17, 12 | 38 |
+  | loaded | 113, 105, 120 | 31, 37, 30 | 113 |
+
+  The warm quiet runs repeat to the second (38, 38; the 39.4 s of 2026-11-19 agrees), and the first run pays about 14 s
+  of cold translation. The loaded runs spread 105-120 s (14%) and are about 3x the quiet median here, against 2.1x at
+  the 2026-11-19 load of 7-12: the stretch grows with load, and the baseline proof stretches 2.5-3x (12 to 30-37 s), as much
+  as the whole run. The n=1 caveat on this table is lifted for the
+  `--sample 60` row only; the full-enumeration rows stay n=1 (556 s, 684 mutants, was the second `--sample 0` run).
+- **The full enumerations, repeated (n=2 more each, 2026-11-24, #8599).** `det_mutation.py run <case> --sample 0 --seed 0
+  --jobs 2`, fast+one-jvm, `GITGALAXY_LICENSE_KEY=COMMUNITY_FREE_TIER`, origin/main, run back to back through
+  `heavy-run.sh`, on a box with other agents running (1-minute load 10.4 at the first start, 3-5 for the rest). Wall
+  seconds of the whole command (the logs carry no per-phase stamps, so the baseline proof is the one phase quoted):
+
+  | run | load at start | mutants (timeouts) | baseline proof s | total s |
+  |---|---|---|---|---|
+  | cbsa-updcust | 10.4, 4.9 | 684 (1), 684 (1) | 22, 13 | 291, 253 |
+  | carddemo-readcust | 5.1, 4.6 | 249 (8), 249 (8) | 25, 24 | 315, 303 |
+
+  Both cases give the same mutant counts and the same timeouts on both runs (UPDCUST enumerates 684, not the 690 of
+  2026-11-19, and the earlier 556 s run enumerated 684 too). UPDCUST took 253-291 s, against 235 s for the first
+  `--sample 0` run and 556 s for the second: the full-enumeration total is not a stable number on a shared box (a
+  2.2x spread across three runs of one case), and the 291 s run began at load 10.4 with a 22 s baseline (13 s once
+  the box was quieter). readcust is steadier, 303-315 s against 364 s for its first run (that one paid a 15.8 s cold
+  translation). The baseline proof is 4-9% of a full enumeration (13-22 s of 253-291 on UPDCUST, 24-25 s of 303-315 on
+  readcust), which agrees with the 2026-11-19 reading that a full run is dominated by the per-mutant part. Not
+  measured here: per-phase stamps for these runs.
+- **The full enumerations on a loaded box (n=3 each, 2026-11-26, #8599).** The same command
+  (`det_mutation.py run <case> --sample 0 --seed 0 --jobs 2`, fast+one-jvm, origin/main, through `heavy-run.sh`) with 12
+  busy loops beside it, the six runs alternating between the two cases in one session. The box already carried other
+  agents: 1-minute load 8 at the first start, 15-16 at every later one. Wall seconds of the whole command; the baseline
+  proof is the "baseline N s" figure the run prints:
+
+  | run | mutants chosen | baseline proof s | total s | median total | quiet median (above) | ratio |
+  |---|---|---|---|---|---|---|
+  | cbsa-updcust | 684, 684, 684 | 39, 28, 29 | 625, 594, 587 | 594 | 253-291 (n=2) | about 2.2x |
+  | carddemo-readcust | 249, 249, 249 | 55, 55, 55 | 632, 599, 608 | 608 | 303-315 (n=2) | about 2.0x |
+
+  The loaded totals spread 6% on UPDCUST and 5% on readcust, far tighter than the 2.2x spread of the quiet-ish UPDCUST
+  runs (235 / 253-291 / 556 s), so the stretch under a steady load is stable while the total on an unmanaged shared box is
+  not. The baseline proof is 5-7% (UPDCUST) and 9% (readcust) of a loaded full enumeration: the same share as when
+  quiet, so the full-enumeration split is the same at both loads (per-mutant work is about 90%). The baseline stretches
+  2-4x (13-22 s quiet, 28-39 s loaded on UPDCUST; 24-25 s against 55 s on readcust), at least as much as the whole run.
+  This closes the n=1 gap on the full-enumeration and loaded rows; the split of the loaded run into phases is not
+  measured (no per-phase stamps in these logs).
+- **Re-translating an unchanged case was only half skipped, now it is skipped (#8599).** The estate scan and the
+  refactor were already cached (`equivalence_cache`), but the program's own translation (2.7-2.8 s warm on UPDCUST,
+  15.8 s cold on readcust) ran again for every case of a `refresh` batch, including a case-only change (its
+  scenarios or notes). `det_port.port_case` now keeps the translated port under `~/.cache/gitgalaxy-equivalence/port`
+  keyed by the corpus state, every engine file, the case without its `scenarios` and `notes`, the layers and the
+  bytes of the four tools that shape the port; an unchanged fingerprint copies the port in, a failed translation is
+  never cached. The saving is that translation per case; the baseline proof (13-26 s a case) is not touched. Still
+  open: sharing the baseline proof across cases, early exit in the CICS in-process path, and the other items in the
+  #8599 checklist.
+- **Neither CI lane re-proves a current ledger (checked 2026-11-20, #8599).** The PR job `detmut` runs
+  `det_mutation.py stale-check --vs origin/main`, which only hashes fingerprints for the cases the PR changes (no
+  translation, no Docker, no `mutation.py run`). The nightly `refresh` selects only ledgers whose blocking inputs moved
+  or whose generator / harness / oracle drifted, and a current one returns "nothing stale" before `_run_translate`.
+  The cost that remains is by design: a drifted ledger is translated once to compare the port's bytes, then renewed.
+  Pinned by `test_a_current_ledger_is_never_translated_or_proven_again_8599`.
+- **Sharing the baseline proof across cases of one batch has nothing to share (checked 2026-11-21, #8599).** The baseline
+  proof is of one port against one case's scenarios. The 131 recorded ledgers carry 131 distinct `inputs.port` hashes (no
+  two cases translate to the same port bytes), so no baseline is reusable between cases; a proof is only reusable across
+  runs of the same case (the kept baseline above). The scan and the refactor are the shared part and already are
+  (`equivalence_cache`, keyed by corpus state). Not a loosening: a baseline proof is never skipped for a port it was not
+  made on. Still open on #8599 and needing box time, not code: the re-attack of the 360 survivors auto-triaged in #8485
+  through the facades (`survivor_attack.py try` now includes them), and the `compare --require-agree` spot-check.
+- **Hot-first in the CICS in-process path does not pay on UPDCUST: measured, not shipped (2026-11-21, #8599).** The
+  in-process runner sends all 64 scenarios to the session JVM in one call and judges afterwards. The candidate ran the
+  six scenarios with the most kills first (frozen after 10 scenario kills, and kills counted only after the unmutated
+  port passed the same subset in process), judged them, and ran the rest only for a survivor. `det_mutation.py run
+  cbsa-updcust --sample 0 --jobs 2`, fast+one-jvm, nyx, one run each against a control with the pass switched off:
+  **690 of 690 verdicts identical** (397 killed, 268 survived, 24 stillborn, 1 timeout), but the candidate was slower,
+  691 s against 545 s (box load 3.1 against 1.4, so the gap is partly load). The per-mutant seconds say why: killed
+  mutants took 329 s against 335 s (a 2% saving: a call's cost is the Spring context start, ~1 s, not the scenarios,
+  ~0.02 s each), while the 268 survivors paid a second session call each (614 s against 394 s). Early exit inside
+  one call needs the session JVM to stop at the first differing scenario, which means judging in Java; a second call
+  never wins while a call costs the context start. Not a gap in a case with few scenarios and a slow program; no such
+  CICS ledger is known. The change was dropped; the checklist line stays open for that Java-side form.
+
+**What two cases of one estate still repeat in a baseline proof (measured 2026-12-02, #8599).** `equivalence.py run`
+of the det ports of `cbsa-updcust` then `cbsa-inqcust`, corpus caches warm, nyx, one run each, both proven. UPDCUST took
+36.6 s and INQCUST 28.8 s. Of that, `java_cics` was 22.2 / 22.5 s: `java_javac` 11.2 / 11.5 s, `java_direct` (two runs)
+8.4 / 8.5 s, `java_generate` 2.5 / 2.5 s. `cobol_cics` was 1.6 / 1.9 s and is per case. The two generated projects hold
+233 Java files each and **229 are byte-identical** (the three services and `EquivalenceRunTest.java` differ), yet each
+proof generates and compiles all of them. Only CBSA was measured. The generate half is now kept (next bullet); the
+javac half is not:
+
+- **Generate: kept per estate (built 2026-12-02, #8599).** `equivalence_cache.generate` keeps the generated project
+  under `~/.cache/gitgalaxy-equivalence/generated`, keyed by the corpus state, every engine file, the Python version,
+  the `GITGALAXY_*` environment, the target name and config, the clean room's name and `java_target_matrix.py`. The
+  proof (`equivalence_java.prepare_project`) and `det_port.estate` use it. A generation that reports a failed schema,
+  IR or job, or that records its work directory, is returned and never kept. Checked on the CBSA (306 files) and
+  CardDemo (500 files) projects: the cache-miss and cache-hit outputs are byte-identical to a fresh generation. A hit
+  takes 0.03-0.05 s against 1.8-3.4 s. In det-port proofs (nyx, load 1.5-2.4), `java_generate` went from 2.5 s to
+  0.2 s: UPDCUST 27.4 / 27.4 s with the entry removed, 25.1 / 25.0 s with it (n=2), and INQCUST used the entry UPDCUST
+  built. `mutation.py compare --require-agree 20` of `cbsa-updcust` (`--sample 20 --seed 1`), every cache off against
+  the cache on and warm: 20 of 20 agree (10 killed, 10 survived each). The cost: the edit is in `evidence.HARNESS`, so
+  proof records show a stale harness until the nightly refresh re-proves them, and `mutation_section` reads `harness`
+  too (`det_mutation.py` ledgers do not block on it).
+- **javac (about 10 s, main sources; tests 1.5 s).** Three alternating runs on UPDCUST's project: current flags 9.8 /
+  10.6 / 10.7 s, a CDS archive of the compiler's classes 9.9 / 10.5 / 10.4 s (same class files), `-Xms512m -Xmn256m`
+  9.8 / 9.8 / 9.6 s (load rose from 2 to 5 during the runs; class files not compared). Neither was kept. Reusing the
+  229 shared files' classes across cases is not done: an unchanged file's class can depend on a changed one (inlined
+  constants, signatures, Lombok), so it needs a proof of equal output first. What is kept (#8599): a build whose main and
+  test source bytes, classpath jars (size and mtime), javac options and JDK all match an earlier build takes that
+  build's class files (`equivalence_java._class_cache_dir`, under the equivalence cache's `classes/`, newest 6; off with
+  `GITGALAXY_EQUIV_CACHE=off`). Same inputs to a deterministic javac: `test_equivalence_javac_build.py` compares the
+  kept classes with a fresh compile byte for byte. It saves the ~10 s only where the whole project is unchanged (a
+  re-run of one case's port); two cases still compile their differing ports, and the partial reuse is not done.
+
+**A two-case batch, measured with the project and class caches in place (2026-12-09, #8599).** `det_mutation.py run
+cbsa-updcust cbsa-inqcust --sample 10 --seed 1 --jobs 2`, nyx, load about 1, n=1. Translating both (239 scenarios) is
+one `det_port.py run --translate-only` call and the estate scan is the once-per-corpus `equivalence_cache.refactor`, so
+neither repeats per case. The two baseline proofs (47 s and 28 s wall) each spent `java_javac` 12.0 / 12.2 s,
+`java_direct` 8.6 / 8.6 s (two runs), `cobol_cics` 1.7 / 2.1 s and `java_generate` 0.2 / 0.2 s (a hit on the entry the
+first case built). So what a batch still repeats per case is javac of the whole project (the class cache cannot hit:
+each case's three services differ) and two `java_direct` JVM starts, about 20 of ~28 s. Sharing the baseline proof
+across cases is therefore not a driver change: it needs `equivalence.py run` to judge several cases from one build
+(a harness change, which stales proof records) or javac of only the files that differ, which needs the equal-output
+proof above. Neither was built and no default moved, so no `compare` gate applied. The checklist line stays open for
+that harness form. (The run was cut at 10 min by the tool's limit during INQCUST's mutants; the figures above are the
+baselines' own `phases.json`.)
 
 ## Scores
 

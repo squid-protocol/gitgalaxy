@@ -67,8 +67,7 @@ Gates are off by default. A gate that trips makes the scan exit `1` after every 
 
 | Flag | Promise |
 | :--- | :--- |
-| `--fail-on-secrets` | Fails on a detected hardcoded secret that is not marked as mitigated. Detection is regex-based and does not see lines of 250 or more characters (`SecurityLens._armor` blanks them), so a secret on such a line does not trip the gate. |
-| `--fail-on-malware` | Fails if ML threat inference flags a file. Inference needs `numpy`, `pandas` and `xgboost` (the `full` extra) and a model file, `gitgalaxy_malware_xgb_multiclass.json`, in `gitgalaxy/security/` or `gitgalaxy/utilities/`. The model does not ship with GitGalaxy. Without all of these the gate cannot fire, and the scan exits `0`. Because no model ships, the `--fail-on-malware` gate in the shipped pipeline templates (`templates/`, the "SARIF + ML Malware Gate" job) is a no-op: that job still writes SARIF, but its malware gate never trips. |
+| `--fail-on-secrets` | Fails on a detected hardcoded secret that is not marked as mitigated. Detection is regex-based, and lines of 250 or more characters are read too. A file the scan excludes is not judged: for example an `.ini` or `.toml` file (unsupported extension), or a file with a line over 500 characters among its first 100 (the saturation gate, which has exceptions for prose, data and recognised source). |
 | `--max-risk-exposure N` | Fails if any file's highest risk vector is at or above `N` percent. `0.0` disables it. |
 | `--max-systemic-threat N` | Fails if any file's structural magnitude times normalized blast radius is at or above `N`. `0.0` disables it. Limits set before #3112 must be re-tuned. |
 
@@ -78,9 +77,11 @@ Gates are off by default. A gate that trips makes the scan exit `1` after every 
 
 | Flag | Promise |
 | :--- | :--- |
+| `--offline` | Refuse every network call (also `GITGALAXY_OFFLINE=1`). The tiktoken encoding download is refused by name, so token mass is NULL and the run is labelled Zero-Dependency Mode (`gitgalaxy/tools/readiness/offline.py`). |
 | `--paranoid` | Makes the `secrets_risk` vector more sensitive: its threshold drops from 3.0 to 0.5, its slope rises from 1.0 to 2.0, and the 2.0 cap on its carelessness amplifiers is lifted. No other vector or threshold changes. |
-| `--ai-guardrails` | Enables Phase 5 (Zero-Trust AI Guardrails: `dev_agent_firewall.py` and `ai_appsec_sensor.py`). Off by default: without it the columns `agentic_isolation_risk`, `requires_hitl`, `hallucination_zone`, `silent_mutation_risk` and `appsec_god_mode` record `NULL` ("not evaluated"; `0` means "evaluated, no risk found") and no `GG-AGENT-GUARDRAIL` SARIF results are emitted. The engine never turns this on by itself. |
-| `--shadow-patch-detected` | A manual flag: you assert that a shadow patch happened. GitGalaxy compares no hashes or versions. It acts only inside ML threat inference, where it forces every file with `file_impact` above 0.5 to the Stealer / Trojan class at score 100. No model ships, so inference never runs and in a shipped build this flag does nothing (`gitgalaxy/security/security_auditor.py`). |
+| `--ai-guardrails` | Enables Phase 5 (AI Guardrails: `dev_agent_firewall.py` and `ai_appsec_sensor.py`). Off by default: without it the columns `agentic_isolation_risk`, `requires_hitl`, `hallucination_zone`, `silent_mutation_risk` and `appsec_god_mode` record `NULL` ("not evaluated"; `0` means "evaluated, no risk found") and no `GG-AGENT-GUARDRAIL` SARIF results are emitted. The engine never turns this on by itself. |
+| `--shadow-patch-detected` | A manual flag: you assert that a shadow patch happened. GitGalaxy compares no hashes or versions. When set, every file with `file_impact` above 0.5 gets an alert ("SHADOW PATCH (manually asserted ...)"). It assigns no threat class, no score and no `is_ml_threat`, and it works without a model (`gitgalaxy/security/security_auditor.py`). |
+| `--shadow-patch-base REF` | Real shadow-patch detection against a git ref (#8431): a tracked file whose content changed since `REF` while the `version` of its nearest `package.json`, `pyproject.toml` (`[project]`) or `Cargo.toml` stayed the same is recorded in its `telemetry["shadow_patch"]`. No report or database output carries that field yet, and an `--incremental` scan does not run the check. It needs no model and assigns no threat class or score (`gitgalaxy/security/shadow_patch.py`). |
 | `--spec-alignment` | Measures and reports the Spec Alignment vector. Off by default; only useful if your code carries spec tags. |
 
 ### Mainframe and estate inputs
@@ -128,6 +129,7 @@ The SBOM audit keeps a hash cache at `<target>/.gitgalaxy/dependency_cache.db` b
 | `GALAXYSCOPE_MAX_WORKERS` | **No** | Extraction worker count. `1` forces a serial scan. Defaults to `os.cpu_count() - 1`, minimum 1. |
 | `GG_JOB_CORES` | **No** | Worker count used when `GALAXYSCOPE_MAX_WORKERS` is unset, for a job holding a share of a shared machine. |
 | `GITGALAXY_DISABLE_GIT_HISTORY` | **No** | `1` skips git history, so the history-based values are not measured. |
+| `GITGALAXY_FILE_COST_OUT` | **No** | Set to a file name to write each parsed file's worker CPU seconds and outcome there as JSON, for the scan-cost gate (`tests/tools/scan_cost_gate.py`, #11022). Off when unset. |
 | `GITGALAXY_HISTORY_NOW` | **No** | Epoch seconds to use as "today" for the one-year history window, for reproducible fixtures. |
 | `GITGALAXY_HISTORY_ASOF` | **No** | `1` measures history as of the checked-out commit: the one-year window ends at HEAD's commit time, the whole window is read every time (no time or coverage cut-off), and a file with no commit in the window is dated by its last commit. For scanning old commits, for example to predict later fixes from earlier history. `GITGALAXY_HISTORY_NOW`, if set, still sets the window's end. Config key: `CHRONOMETER_CONFIG.HISTORY_AS_OF_HEAD`. |
 | `GITGALAXY_PREFETCH` | **No** | Read-ahead over the source files: `on`, `off`, or `auto` (the default). |

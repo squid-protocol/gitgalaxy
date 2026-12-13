@@ -84,17 +84,21 @@ def test_weights_fill_unmeasured_with_the_median():
     assert missing == ["a", "b"] and w == {"a": 1.0, "b": 1.0}
 
 
-@pytest.mark.parametrize(("missing", "total", "fails"), [
-    (0, 70, False), (2, 5, False),  # the grace allowance, even when it is over the fraction
-    (3, 70, False), (17, 70, False), (18, 70, True), (31, 70, True),  # the 31-of-70 of #5882
+@pytest.mark.parametrize(("missing", "total", "outcome"), [
+    (0, 70, "ok"), (2, 5, "ok"),  # the grace allowance, even when it is over the fraction
+    (3, 70, "ok"), (17, 70, "ok"),
+    (18, 70, "warns"), (31, 70, "warns"), (35, 70, "warns"),  # over MAX_UNMEASURED: a warning, the plan still runs (the 31-of-70 of #5882)
+    (36, 70, "fails"), (60, 70, "fails"),  # over FAIL_UNMEASURED: the durations are not being fed at all
 ])  # fmt: skip
-def test_unmeasured_fails_loudly_past_the_grace(missing, total, fails):
+def test_unmeasured_warns_then_fails_past_the_grace(missing, total, outcome, capsys):
+    """2026-11-23: one 25% cliff failed every PR that added three cases to a file the nightly never writes back."""
     names = [f"c{i}" for i in range(missing)]
-    if fails:
+    if outcome == "fails":
         with pytest.raises(sp.PlanError, match="no measured duration"):
             sp.check_measured(names, total)
     else:
         sp.check_measured(names, total)
+        assert ("::warning::" in capsys.readouterr().err) is (outcome == "warns")
 
 
 def test_headroom_plans_below_the_target_and_adds_a_shard_at_the_boundary():
@@ -317,3 +321,27 @@ def test_evidence_plan_runs_from_the_lane_sparse_tree(tmp_path):
     assert set(kv) == {k for k, v in lane_outs.items() if "steps.db2parts" in v}
     assert json.loads(kv["records_matrix"])[0].startswith("1/")
     assert 25 <= int(json.loads(kv["sweep_timeout"])) <= plan.EVIDENCE_CEILING
+
+
+def test_measured_timeout_minutes_raises_from_history_and_respects_bounds():
+    # Fewer than min_obs observations leaves the static base untouched.
+    assert sp.measured_timeout_minutes(20, [25.0, 26.0], floor=20, ceiling=45) == 20
+    # 3+ observations raise above worst * 1.3 and worst + 4, clamped to ceiling.
+    assert sp.measured_timeout_minutes(20, [18.0, 21.0, 19.0], floor=20, ceiling=45) == 28  # ceil(21 * 1.3) = 28
+    assert sp.measured_timeout_minutes(20, [38.0, 40.0, 39.0], floor=20, ceiling=45) == 45  # ceiling
+    # Never lowers below base even when measured walls are fast.
+    assert sp.measured_timeout_minutes(25, [5.0, 6.0, 7.0], floor=20, ceiling=45) == 25
+
+
+def test_doom_plan_raises_timeout_from_measured_shard_walls():
+    import crucible_shard_plan as csp
+
+    ports = [f"p{i}" for i in range(8)]
+    loc = {p: 100_000 for p in ports}
+    base = csp.doom_plan(loc, ports)
+    raised = csp.doom_plan(loc, ports, walls=[21.0, 22.0, 20.5])
+    assert raised["timeout"] >= 29  # ceil(22 * 1.3) = 29, capped at DOOM_TIMEOUT_CEILING=30
+    assert raised["timeout"] >= base["timeout"]
+    assert "--doom --history-runs 10" in (ROOT / ".github" / "workflows" / "doom-rosetta.yml").read_text(
+        encoding="utf-8"
+    )

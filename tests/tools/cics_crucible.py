@@ -131,7 +131,7 @@ REPO_ROOT = HERE_TOOLS.parents[1]
 sys.path.insert(0, str(HERE_TOOLS))
 sys.path.insert(0, str(REPO_ROOT / "tests"))
 sys.path.insert(0, str(REPO_ROOT))
-from maven_exe import JVM_SHORT_RUN_FLAGS, maven_utf8_env, mvn_executable, run_decoded  # noqa: E402
+from maven_exe import JVM_SHORT_RUN_FLAGS, maven_utf8_env, mvn_executable, run_decoded, run_maven_retrying_resolution  # noqa: E402
 
 import cics_crucible_compare as cc  # noqa: E402
 import cobol_coverage as cov  # noqa: E402
@@ -168,7 +168,9 @@ CONDITION_ABCODE = {"NOTFND": "AEIM", "LENGERR": "AEIV", "ITEMERR": "AEIZ", "QID
                     # #4951: container browse -- GETNEXT / ENDBROWSE CONTAINER's TOKENERR, ILLOGIC and END
                     "NOTAUTH": "AEY7", "TOKENERR": "AEZL", "ILLOGIC": "AEIU", "END": "AEXK",
                     # #7955: IBM abend codes AEYB / AEI8 ("INVMPSZ / TSIOERR condition not handled")
-                    "INVMPSZ": "AEYB", "TSIOERR": "AEI8"}  # fmt: skip
+                    "INVMPSZ": "AEYB", "TSIOERR": "AEI8",
+                    # #9116: IBM abend code AEIR ("NOSPACE condition not handled")
+                    "NOSPACE": "AEIR"}  # fmt: skip
 SEND_OPTIONS = ("ERASE", "ERASEAUP", "MAPONLY", "DATAONLY", "FREEKB", "ALARM", "FRSET", "CURSOR", "WAIT", "LAST")
 
 # What each scenario side records (see cics_crucible_compare.Capabilities).
@@ -503,7 +505,9 @@ def maven(project: Path, args: list[str], offline: bool, log: Path) -> tuple[boo
     if env["JAVA_HOME"]:
         env["PATH"] = str(Path(env["JAVA_HOME"]) / "bin") + os.pathsep + env["PATH"]
     cmd = [mvn_executable(env), "-q", "-B", *(["-o"] if offline else []), *args]
-    proc = run_decoded(cmd, cwd=project, env=maven_utf8_env(env), check=False)
+    # #8674: a resolution failure is the network's answer: one -U rerun with backoff (nothing to fetch with -o)
+    run = run_decoded if offline else run_maven_retrying_resolution
+    proc = run(cmd, cwd=project, env=maven_utf8_env(env), check=False)
     log.write_text(proc.stdout + proc.stderr, encoding="utf-8")
     errors = [ln for ln in (proc.stdout + proc.stderr).splitlines() if "ERROR" in ln or "error:" in ln]
     return proc.returncode == 0, "\n".join(errors[:20]) or _tail(proc.stdout + proc.stderr, 20)
@@ -1967,6 +1971,9 @@ def java_send_map(screen: Screen, e: dict[str, Any]) -> tuple[dict[str, Any], An
         program = {}
         for f in screen.bms.named():
             v, sub = (values or {}).get(f.name), subs.get(f.name) or {}
+            # #7955: CicsTask records X'00' and X'40' (a space) as values now; BMS reads X'00' as "not given" here
+            # and sends X'40' as the attribute it is (the stub's own symbolic map holds it too)
+            sub = {k: x for k, x in sub.items() if k == "length" or x != 0x00}
             data = cics_bms.ebcdic(str(v)) if v not in (None, "") else None
             program[f.name] = cics_bms.ProgramField(length=sub.get("length"), attr=sub.get("attr"),
                                                      color=sub.get("color"), hilight=sub.get("hilight"),

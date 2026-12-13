@@ -47,7 +47,7 @@ The choice between an AST and GitGalaxy is not a competition; it is a question o
 
 Use an **AST toolchain** (like SonarQube or Roslyn) when you need to safely automate variable renaming, enforce strict type-checking, or trace exact data-flow paths for targeted vulnerability patching. 
 
-Use **GitGalaxy** when you need to survey a multi-million-line polyglot enterprise repository in minutes (Kubernetes, 2.46M lines, took about 65 s; [README](../../README.md#every-size-in-seconds)). Use it to quickly surface over-permissioned AI agents, map global blast radiuses, hunt for structural anomalies in third-party supply chains, or visualize the architectural debt of a 30-year-old mainframe monolith without installing a single compiler.
+Use **GitGalaxy** when you need to survey a multi-million-line polyglot enterprise repository in minutes (Kubernetes, 2.51M lines, took about 106 s in a single run on 2026-11-06; [README](../../README.md#every-size-in-seconds)). Use it to quickly surface over-permissioned AI agents, map global blast radiuses, hunt for structural anomalies in third-party supply chains, or visualize the architectural debt of a 30-year-old mainframe monolith without installing a single compiler.
 
 ---
 

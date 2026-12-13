@@ -45,20 +45,21 @@ DEFINITION: dict[str, Any] = {
     # ZScript identifiers are case-insensitive (`Actor` == `actor`), as in apex.
     "identifier_case": "insensitive",
     "rules": {
-        "_scope_filters": {"branch": "outside_literals"},
+        "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         "calls_out": CALLS_OUT_C_STYLE,
         # keywords and special forms, never calls
         "_calls_out_ignore": frozenset({"if", "while", "until", "for", "foreach", "switch", "return", "new", "states"}),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: decisions that split flow (`?:`, `&&`, `||` included; `case` labels are arms).
-        "branch": re.compile(r"\b(?:if|else|switch|case|while|until|for|foreach|do)\b|&&|\|\||\?", re.I),
+        "branch": re.compile(r"\b(?:if|else|switch|case|while|until|for|foreach|do)\b|\?", re.I),
+        "short_circuit": re.compile(r"&&|\|\|"),
         # 2. args: the parameter list a method DECLARES (a call site consumes, it does not publish).
         "args": re.compile(
             r"^[ \t]*" + _MODS + _RET + r"([A-Za-z_]\w*)[ \t]*"
             r"(\((?:[^)(]|\((?:[^)(]|\([^)(]*\))*\))*\))(?=[ \t\n]*(?:const[ \t\n]+)?\{)",
             re.M | re.I,
         ),
-        # 3. structural_boundaries: unconditional transfers. Access modifiers excluded.
+        # 3. structural_boundaries (Structural Keywords): unconditional transfers. Access modifiers excluded.
         "structural_boundaries": re.compile(r"\b(?:return|break|continue)\b", re.I),
         # 4. func_start: methods with a body. Bodiless `native`/`abstract` declarations end in `;` and are not
         # executable logic; a call statement never has a `{` after its `)`.
@@ -74,9 +75,9 @@ DEFINITION: dict[str, Any] = {
             re.M | re.I,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
-        # 6. safety: range clamps and validity guards.
+        # 6. safety (Defensive Checks: assert/try/guards): range clamps and validity guards.
         "safety": re.compile(r"\b(?:clamp|isValid|isActorPlayer)[ \t]*\(", re.I),
-        # 7. safety_bypasses: stepping out of the play/ui scope sandbox.
+        # 7. safety_bypasses (Unsafe Constructs: play/ui scope escapes): stepping out of the play/ui scope sandbox.
         "safety_bypasses": re.compile(r"\b(?:clearscope|virtualscope)\b", re.I),
         # 8. high_risk_execution: no process, shell or dynamic-eval facility exists in the sandboxed VM.
         "high_risk_execution": None,

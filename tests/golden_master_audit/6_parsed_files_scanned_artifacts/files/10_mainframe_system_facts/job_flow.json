@@ -2808,6 +2808,12 @@
           "Step Ordinal": 2
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 22,
+          "Step": "STEP20"
+        },
+        {
           "DD": "SYSUT2",
           "DISP": "SHR",
           "DSN": "&HLQ..DB2.JCL.INSTALL(EMPTY)",
@@ -3017,6 +3023,12 @@
           "Step Ordinal": 2
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 21,
+          "Step": "STEP20"
+        },
+        {
           "DD": "SYSUT2",
           "DISP": "SHR",
           "DSN": "&HLQ..CICSBSA.BUILDJCL(EMPTY)",
@@ -3139,6 +3151,12 @@
           "Step Ordinal": 2
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 21,
+          "Step": "STEP20"
+        },
+        {
           "DD": "SYSUT2",
           "DISP": "SHR",
           "DSN": "&HLQ..CICSBSA.BMS(EMPTY)",
@@ -3224,6 +3242,12 @@
           "Step Ordinal": 2
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 21,
+          "Step": "STEP20"
+        },
+        {
           "DD": "SYSUT2",
           "DISP": "SHR",
           "DSN": "&HLQ..CICSBSA.COBOL(EMPTY)",
@@ -3271,6 +3295,12 @@
           "Step Ordinal": 2
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 21,
+          "Step": "STEP20"
+        },
+        {
           "DD": "SYSUT2",
           "DISP": "SHR",
           "DSN": "&HLQ..CICSBSA.DSECT(EMPTY)",
@@ -3316,6 +3346,12 @@
           "Program": "ICEGENER",
           "Step": "STEP20",
           "Step Ordinal": 2
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 21,
+          "Step": "STEP20"
         },
         {
           "DD": "SYSUT2",
@@ -6964,6 +7000,12 @@
           "Kind": "INSTREAM",
           "Line": 14,
           "Step": "EYU9XDBT"
+        },
+        {
+          "DD": "RESDEFS",
+          "Kind": "INSTREAM",
+          "Line": 55,
+          "Step": "EYU9XDBT"
         }
       ],
       "jcl/cics-genapp/db2bind.jcl": [
@@ -7569,6 +7611,12 @@
           "Step Ordinal": 3
         },
         {
+          "DD": "EYUXDPRM",
+          "Kind": "INSTREAM",
+          "Line": 44,
+          "Step": "DREPINIT"
+        },
+        {
           "DD": "STEPLIB",
           "DISP": "SHR",
           "DSN": "<CPSMHLQ>.SEYUAUTH",
@@ -8079,6 +8127,12 @@
           "Step": "CMAS"
         },
         {
+          "DD": "EYUPARM",
+          "Kind": "INSTREAM",
+          "Line": 21,
+          "Step": "CMAS"
+        },
+        {
           "DD": "DFHCXRF",
           "Kind": "SYSOUT",
           "Line": 26,
@@ -8407,6 +8461,18 @@
           "Step": "GENAPP1"
         },
         {
+          "DD": "EYUWUI",
+          "Kind": "INSTREAM",
+          "Line": 20,
+          "Step": "GENAPP1"
+        },
+        {
+          "DD": "EYUPARM",
+          "Kind": "INSTREAM",
+          "Line": 32,
+          "Step": "GENAPP1"
+        },
+        {
           "DD": "DFHCXRF",
           "Kind": "SYSOUT",
           "Line": 42,
@@ -8581,6 +8647,12 @@
           "Proc": "DFHLS2WS",
           "Step": "LS2WS",
           "Step Ordinal": 1
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 19,
+          "Step": "INPUT"
         }
       ],
       "jcl/cics-genapp/wsaap01.jcl": [
@@ -8597,11 +8669,23 @@
           "Step Ordinal": 1
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 20,
+          "Step": "INPUT"
+        },
+        {
           "Kind": "STEP",
           "Line": 36,
           "Proc": "DFHLS2WS",
           "Step": "LS2WS",
           "Step Ordinal": 2
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 42,
+          "Step": "INPUT"
         },
         {
           "Kind": "STEP",
@@ -8611,11 +8695,23 @@
           "Step Ordinal": 3
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 64,
+          "Step": "INPUT"
+        },
+        {
           "Kind": "STEP",
           "Line": 80,
           "Proc": "DFHLS2WS",
           "Step": "LS2WS",
           "Step Ordinal": 4
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 86,
+          "Step": "INPUT"
         }
       ],
       "jcl/cics-genapp/wsaic01.jcl": [
@@ -8630,6 +8726,12 @@
           "Proc": "DFHLS2WS",
           "Step": "LS2WS",
           "Step Ordinal": 1
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 19,
+          "Step": "INPUT"
         }
       ],
       "jcl/cics-genapp/wsaip01.jcl": [
@@ -8646,11 +8748,23 @@
           "Step Ordinal": 1
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 21,
+          "Step": "INPUT"
+        },
+        {
           "Kind": "STEP",
           "Line": 37,
           "Proc": "DFHLS2WS",
           "Step": "LS2WSH",
           "Step Ordinal": 2
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 43,
+          "Step": "INPUT"
         },
         {
           "Kind": "STEP",
@@ -8660,6 +8774,12 @@
           "Step Ordinal": 3
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 65,
+          "Step": "INPUT"
+        },
+        {
           "Kind": "STEP",
           "Line": 81,
           "Proc": "DFHLS2WS",
@@ -8667,11 +8787,23 @@
           "Step Ordinal": 4
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 87,
+          "Step": "INPUT"
+        },
+        {
           "Kind": "STEP",
           "Line": 103,
           "Proc": "DFHLS2WS",
           "Step": "LS2WSB",
           "Step Ordinal": 5
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 109,
+          "Step": "INPUT"
         }
       ],
       "jcl/cics-genapp/wsauc01.jcl": [
@@ -8686,6 +8818,12 @@
           "Proc": "DFHLS2WS",
           "Step": "LS2WS",
           "Step Ordinal": 1
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 19,
+          "Step": "INPUT"
         }
       ],
       "jcl/cics-genapp/wsaup01.jcl": [
@@ -8702,11 +8840,23 @@
           "Step Ordinal": 1
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 20,
+          "Step": "INPUT"
+        },
+        {
           "Kind": "STEP",
           "Line": 36,
           "Proc": "DFHLS2WS",
           "Step": "LS2WS",
           "Step Ordinal": 2
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 42,
+          "Step": "INPUT"
         },
         {
           "Kind": "STEP",
@@ -8716,11 +8866,23 @@
           "Step Ordinal": 3
         },
         {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 64,
+          "Step": "INPUT"
+        },
+        {
           "Kind": "STEP",
           "Line": 80,
           "Proc": "DFHLS2WS",
           "Step": "LS2WS",
           "Step Ordinal": 4
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 86,
+          "Step": "INPUT"
         }
       ],
       "jcl/cics-genapp/wsavc01.jcl": [
@@ -8735,6 +8897,12 @@
           "Proc": "DFHLS2WS",
           "Step": "LS2WSVS",
           "Step Ordinal": 1
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 19,
+          "Step": "INPUT"
         }
       ],
       "jcl/cics-genapp/wsavp01.jcl": [
@@ -8749,6 +8917,12 @@
           "Proc": "DFHLS2WS",
           "Step": "LS2WSVS",
           "Step Ordinal": 1
+        },
+        {
+          "DD": "SYSUT1",
+          "Kind": "INSTREAM",
+          "Line": 19,
+          "Step": "INPUT"
         }
       ]
     },
@@ -11729,6 +11903,13 @@
           "Step": "LKED"
         },
         {
+          "DD": "SYSLIN",
+          "In Proc": "IGYWCL",
+          "Kind": "UNCARRIED",
+          "Line": 36,
+          "Step": "LKED"
+        },
+        {
           "DD": "SYSLMOD",
           "DISP": "SHR",
           "DSN": "&SYSUID..LOAD(&SRC)",
@@ -11954,6 +12135,13 @@
           "In Proc": "IGYWCLG",
           "Kind": "DD",
           "Line": 37,
+          "Step": "LKED"
+        },
+        {
+          "DD": "SYSLIN",
+          "In Proc": "IGYWCLG",
+          "Kind": "UNCARRIED",
+          "Line": 38,
           "Step": "LKED"
         },
         {

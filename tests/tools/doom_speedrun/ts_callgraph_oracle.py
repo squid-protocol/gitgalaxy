@@ -55,8 +55,9 @@ TEXT_NODES = {
 }  # fmt: skip
 
 
-# #8161: the code holes inside a string node (Python f-string `interpolation`, JS `template_substitution`)
-INTERPOLATION_NODES = frozenset({"interpolation", "template_substitution"})
+# #8161: the code holes inside a string node (Python f-string `interpolation`, JS `template_substitution`,
+# Kotlin `${..}` `interpolated_expression`, #3641)
+INTERPOLATION_NODES = frozenset({"interpolation", "template_substitution", "interpolated_expression"})
 
 
 # Kotlin stdlib scope / iteration functions called with only a trailing lambda (``x.run { .. }``, ``3.times { .. }``):

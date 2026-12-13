@@ -124,7 +124,7 @@ DEFINITION: dict[str, Any] = {
         # globals+state_mutation shape): one macro is both a screen construct
         # and the declaration of the map's parameter surface.
         "args": re.compile(r"^(" + _NAME + r")[ \t]+DFHMDF\b", re.M | re.I),
-        # structural_boundaries: the assembler's own structural vocabulary -- the
+        # structural_boundaries (Structural Keywords): the assembler's own structural vocabulary -- the
         # END statement that closes the source member, the listing directives
         # (TITLE/PRINT/EJECT/SPACE), and the DFHMSD TYPE=FINAL closer (the
         # mapset's closing bracket; a closer is a boundary token, not a second
@@ -147,9 +147,9 @@ DEFINITION: dict[str, Any] = {
         # first operand (TYPE=&SYSPARM / TYPE=(DSECT,...) / TYPE=MAP).
         "class_start": re.compile(r"^(" + _NAME + r")[ \t]+DFHMSD\b(?![^\n]{0,200}\bTYPE=FINAL\b)", re.M | re.I),
         # --- PHASE 2: SAFETY & EXECUTION RISK ---
-        # safety: no runtime failure handling exists in a screen definition.
+        # safety (Defensive Checks: none): no runtime failure handling exists in a screen definition.
         "safety": None,
-        # safety_bypasses: no type system or error channel to bypass.
+        # safety_bypasses (Unsafe Constructs: none): no type system or error channel to bypass.
         "safety_bypasses": None,
         # high_risk_execution: a map executes nothing (#2878: no site hands
         # control out of the program's own semantics -- there is no program).

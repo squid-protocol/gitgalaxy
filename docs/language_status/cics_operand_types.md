@@ -65,7 +65,7 @@ done in #8066 (IBM topic names below are `summary-<command>` under CICS TS 6.x);
 
 Each entry is `function` (kind, count): `area` is the strict path, `value` is `value_text`.
 
-- `cics.py`: `_value_name` (area 1), `commarea_bytes` (area 1), `commarea_out` (area 1), `constant` (area 1), `constant_int` (area 1), `field` (area 1), `in_dfhcommarea` (area 1), `linkage_record` (area 1), `outcome` (area 2), `pointer` (area 1), `read_field` (area 1), `size` (area 1), `value_text` (area 1)
+- `cics.py`: `_value_name` (area 1), `commarea_bytes` (area 1), `commarea_out` (area 1), `constant` (area 1), `constant_int` (area 2), `field` (area 1), `in_dfhcommarea` (area 1), `linkage_record` (area 1), `outcome` (area 2), `pointer` (area 1), `read_field` (area 1), `size` (area 1), `value_text` (area 1)
 - `cics_conditions.py`: `assign` (area 2)
 - `cics_containers.py`: `channel_command` (area 1), `container` (area 4), `container_browse` (area 2)
 - `cics_counters.py`: `_cint` (area 1), `_clong` (area 1), `_cstore` (area 2)

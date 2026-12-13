@@ -30,6 +30,57 @@
    "reason": "GOTO bitmask constant is never set or checked because ZECS003 contains no GO TO statements."
   },
   {
+   "id": "07cc70c93c",
+   "op": "LIT",
+   "line": 36,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused",
+    "lb-exact-adr",
+    "lb-exact13",
+    "lb-long20",
+    "lb-short3",
+    "lb-short3-expired",
+    "lb-tail-adr-replicate",
+    "no-commarea"
+   ]
+  },
+  {
+   "id": "54f69f7dfe",
+   "op": "LIT",
+   "line": 38,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.BIN, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.BIN, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "Line 38 is the CobolProfile constant of the generated service (code page name IBM037 -> XBM037). The port settles it: PROFILE is declared and never read in the service or in cobolrt, and no harness or runtime file reads it by name; the record charset comes from CobolRecords.charset(). Same shape as the ZECSNC / ZECSPLT / GETSCODE verdicts (#10755, #10816). Two fault inputs on the COBOL oracle did not separate it.",
+   "tried": [
+    "adr-replicate-delete-zk-fault",
+    "fault-delete-zf"
+   ]
+  },
+  {
+   "id": "596fe968d6",
+   "op": "LIT",
+   "line": 38,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.BIN, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\");",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.BIN, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\");",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused",
+    "lb-exact-adr",
+    "lb-exact13",
+    "lb-long20",
+    "lb-short3",
+    "lb-short3-expired",
+    "lb-tail-adr-replicate",
+    "no-commarea"
+   ]
+  },
+  {
    "id": "e1d2d7da14",
    "op": "LIT",
    "line": 39,
@@ -1614,22 +1665,116 @@
    "reason": "Field scale for f158_GG_RETURN_CODE; GG_RETURN_CODE is only accessed by standalone batch runProgram()."
   },
   {
-   "id": "52ae1bbfc2",
-   "op": "CON",
-   "line": 350,
-   "before": "k.setZfZeroes(Cobol.num(Field.binary(s, 12, 8, 0, false, false), CS).intValue());",
-   "after": "k.setZfZeroes(Cobol.num(Field.binary(s, 12, 8, 1, false, false), CS).intValue());",
+   "id": "db732fe82d",
+   "op": "COR",
+   "line": 358,
+   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
+   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
    "verdict": "equivalent",
-   "reason": "Field descriptor length/scale in id_ZfRecord key builder; ZF-RECORD lookup in store uses search() rather than findById()."
+   "reason": "undefinableFile(name) is also tested independently in fileFault, so every command on an undefinable name faults FILENOTFOUND before the store is consulted; || to && only changes whether an unused store or Store.undefined is built for such a name.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
   },
   {
-   "id": "92ebc0ae90",
-   "op": "CON",
-   "line": 350,
-   "before": "k.setZfZeroes(Cobol.num(Field.binary(s, 12, 8, 0, false, false), CS).intValue());",
-   "after": "k.setZfZeroes(Cobol.num(Field.binary(s, 12, 9, 0, false, false), CS).intValue());",
+   "id": "9072433948",
+   "op": "DEL",
+   "line": 361,
+   "before": "claimInstance(name);",
+   "after": "/* claimInstance(name); */",
    "verdict": "equivalent",
-   "reason": "Field descriptor length/scale in id_ZfRecord key builder; ZF-RECORD lookup in store uses search() rather than findById()."
+   "reason": "claimInstance(name) has an empty body in this generated port, so deleting its call at the ZC@ID@FILE/KEY region-instance claim changes no state the task or store can observe.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "4d782e2c4b",
+   "op": "LIT",
+   "line": 363,
+   "before": "case \"ZC@ID@FILE\" -> new DetCics.Store<ZfRecord>(() -> zfRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getId().getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZfRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@FILE\", () -> { e.getId().setVsamInstance(n.stripTrailing()); zfRecordRepository.save(e); }), e -> task.write(\"ZC@ID@FILE\", () -> zfRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> { var p = ZfRecord.fromRecord(rec, CS); p.getId().setVsamInstance(n.stripTrailing()); return zfRecordRepository.findById(p.getId()); }).withLengths(CicsTask.recordLengths(\"ZfRecord\", n));",
+   "after": "case \"ZC@ID@FILE\" -> new DetCics.Store<ZfRecord>(() -> zfRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getId().getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZfRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@FILE\", () -> { e.getId().setVsamInstance(n.stripTrailing()); zfRecordRepository.save(e); }), e -> task.write(\"XC@ID@FILE\", () -> zfRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> { var p = ZfRecord.fromRecord(rec, CS); p.getId().setVsamInstance(n.stripTrailing()); return zfRecordRepository.findById(p.getId()); }).withLengths(CicsTask.recordLengths(\"ZfRecord\", n));",
+   "verdict": "equivalent",
+   "reason": "task.write(label, ...) only compares the label with the names of run-time non-recoverable files, which are at most 8 characters; the FILE write label ZC@ID@FILE (second site) and its mutant are 10 characters, so neither can equal a real file name and both are treated the same.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "9680c9257c",
+   "op": "LIT",
+   "line": 363,
+   "before": "case \"ZC@ID@FILE\" -> new DetCics.Store<ZfRecord>(() -> zfRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getId().getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZfRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@FILE\", () -> { e.getId().setVsamInstance(n.stripTrailing()); zfRecordRepository.save(e); }), e -> task.write(\"ZC@ID@FILE\", () -> zfRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> { var p = ZfRecord.fromRecord(rec, CS); p.getId().setVsamInstance(n.stripTrailing()); return zfRecordRepository.findById(p.getId()); }).withLengths(CicsTask.recordLengths(\"ZfRecord\", n));",
+   "after": "case \"ZC@ID@FILE\" -> new DetCics.Store<ZfRecord>(() -> zfRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getId().getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZfRecord.fromRecord(b, CS), e -> task.write(\"XC@ID@FILE\", () -> { e.getId().setVsamInstance(n.stripTrailing()); zfRecordRepository.save(e); }), e -> task.write(\"ZC@ID@FILE\", () -> zfRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> { var p = ZfRecord.fromRecord(rec, CS); p.getId().setVsamInstance(n.stripTrailing()); return zfRecordRepository.findById(p.getId()); }).withLengths(CicsTask.recordLengths(\"ZfRecord\", n));",
+   "verdict": "equivalent",
+   "reason": "task.write(label, ...) only compares the label with the names of run-time non-recoverable files, which are at most 8 characters; the FILE write label ZC@ID@FILE and its mutant are 10 characters, so neither can equal a real file name and both are treated the same.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "2a6e3e6b49",
+   "op": "LIT",
+   "line": 364,
+   "before": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(() -> zkRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@KEY\", () -> { e.setVsamInstance(n.stripTrailing()); zkRecordRepository.save(e); }), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withLengths(CicsTask.recordLengths(\"ZkRecord\", n));",
+   "after": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(() -> zkRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@KEY\", () -> { e.setVsamInstance(n.stripTrailing()); zkRecordRepository.save(e); }), e -> task.write(\"XC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withLengths(CicsTask.recordLengths(\"ZkRecord\", n));",
+   "verdict": "equivalent",
+   "reason": "task.write(label, ...) only compares the label with the names of run-time non-recoverable files, which are at most 8 characters; the KEY write label ZC@ID@KEY (second site) and its mutant are 10 characters, so neither can equal a real file name and both are treated the same.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "e95679c339",
+   "op": "LIT",
+   "line": 364,
+   "before": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(() -> zkRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@KEY\", () -> { e.setVsamInstance(n.stripTrailing()); zkRecordRepository.save(e); }), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withLengths(CicsTask.recordLengths(\"ZkRecord\", n));",
+   "after": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(() -> zkRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"XC@ID@KEY\", () -> { e.setVsamInstance(n.stripTrailing()); zkRecordRepository.save(e); }), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withLengths(CicsTask.recordLengths(\"ZkRecord\", n));",
+   "verdict": "equivalent",
+   "reason": "task.write(label, ...) only compares the label with the names of run-time non-recoverable files, which are at most 8 characters; the KEY write label ZC@ID@KEY and its mutant are 10 characters, so neither can equal a real file name and both are treated the same.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "f6a1d4d6f2",
+   "op": "LIT",
+   "line": 364,
+   "before": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(() -> zkRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@KEY\", () -> { e.setVsamInstance(n.stripTrailing()); zkRecordRepository.save(e); }), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withLengths(CicsTask.recordLengths(\"ZkRecord\", n));",
+   "after": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(() -> zkRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@KEY\", () -> { e.setVsamInstance(n.stripTrailing()); zkRecordRepository.save(e); }), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withLengths(CicsTask.recordLengths(\"XkRecord\", n));",
+   "verdict": "equivalent",
+   "reason": "The ZkRecord lengths map only truncates records returned by a read (cut in search/find) and records store() lengths; ZECS003 never READs or WRITEs the ZK file, only tests existence and removes by key, so the map key is never consulted.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
   },
   {
    "id": "0ce2853417",
@@ -1684,51 +1829,6 @@
    "after": "@SuppressWarnings(\"Xnchecked\")",
    "verdict": "equivalent",
    "reason": "Compiler annotation string mutation has no runtime effect."
-  },
-  {
-   "id": "93b106357f",
-   "op": "LIT",
-   "line": 380,
-   "before": "case \"ZC@ID@FILE\" -> new DetCics.Store<ZfRecord>(zfRecordRepository::findAll, e -> e.toRecord(CS), b -> ZfRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@FILE\", () -> zfRecordRepository.save(e)), e -> task.write(\"ZC@ID@FILE\", () -> zfRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> zfRecordRepository.findById(id_ZfRecord(rec))).withLengths(CicsTask.recordLengths(\"ZfRecord\"));",
-   "after": "case \"ZC@ID@FILE\" -> new DetCics.Store<ZfRecord>(zfRecordRepository::findAll, e -> e.toRecord(CS), b -> ZfRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@FILE\", () -> zfRecordRepository.save(e)), e -> task.write(\"XC@ID@FILE\", () -> zfRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> zfRecordRepository.findById(id_ZfRecord(rec))).withLengths(CicsTask.recordLengths(\"ZfRecord\"));",
-   "verdict": "case-gap",
-   "reason": "the task.write tag of the ZC01FILE delete is wrong, so 3100's DELETE GENERIC would count as recoverable and a backout would restore it. The CSD defines ZC##FILE and ZC##KEY RECOVERY(NONE), which the case does not state. Stating it with an abend after DELETE GENERIC makes the port differ from the COBOL (ZC01KEY left different), so no case change settles it until that is decided"
-  },
-  {
-   "id": "eae8383da3",
-   "op": "LIT",
-   "line": 380,
-   "before": "case \"ZC@ID@FILE\" -> new DetCics.Store<ZfRecord>(zfRecordRepository::findAll, e -> e.toRecord(CS), b -> ZfRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@FILE\", () -> zfRecordRepository.save(e)), e -> task.write(\"ZC@ID@FILE\", () -> zfRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> zfRecordRepository.findById(id_ZfRecord(rec))).withLengths(CicsTask.recordLengths(\"ZfRecord\"));",
-   "after": "case \"ZC@ID@FILE\" -> new DetCics.Store<ZfRecord>(zfRecordRepository::findAll, e -> e.toRecord(CS), b -> ZfRecord.fromRecord(b, CS), e -> task.write(\"XC@ID@FILE\", () -> zfRecordRepository.save(e)), e -> task.write(\"ZC@ID@FILE\", () -> zfRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> zfRecordRepository.findById(id_ZfRecord(rec))).withLengths(CicsTask.recordLengths(\"ZfRecord\"));",
-   "verdict": "case-gap",
-   "reason": "the task.write tag of the ZC01FILE save is wrong, so it would leave the non-recoverable path. ZECS003 never writes the file; only the store's save is mutated. The CSD defines ZC##FILE and ZC##KEY RECOVERY(NONE), which the case does not state. Stating it with an abend after DELETE GENERIC makes the port differ from the COBOL (ZC01KEY left different), so no case change settles it until that is decided"
-  },
-  {
-   "id": "07e99ad17e",
-   "op": "LIT",
-   "line": 381,
-   "before": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(zkRecordRepository::findAll, e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.save(e)), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withFindById(rec -> zkRecordRepository.findById(id_ZkRecord(rec))).withLengths(CicsTask.recordLengths(\"ZkRecord\"));",
-   "after": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(zkRecordRepository::findAll, e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.save(e)), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withFindById(rec -> zkRecordRepository.findById(id_ZkRecord(rec))).withLengths(CicsTask.recordLengths(\"XkRecord\"));",
-   "verdict": "equivalent",
-   "reason": "task.write journaling tag string or max keylength descriptor mutation has no effect on database record storage."
-  },
-  {
-   "id": "5e725c91e8",
-   "op": "LIT",
-   "line": 381,
-   "before": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(zkRecordRepository::findAll, e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.save(e)), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withFindById(rec -> zkRecordRepository.findById(id_ZkRecord(rec))).withLengths(CicsTask.recordLengths(\"ZkRecord\"));",
-   "after": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(zkRecordRepository::findAll, e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"XC@ID@KEY\", () -> zkRecordRepository.save(e)), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withFindById(rec -> zkRecordRepository.findById(id_ZkRecord(rec))).withLengths(CicsTask.recordLengths(\"ZkRecord\"));",
-   "verdict": "case-gap",
-   "reason": "the task.write tag of the ZC01KEY save is wrong; ZECS003 never writes this file, only the store's save is mutated. The CSD defines ZC##FILE and ZC##KEY RECOVERY(NONE), which the case does not state. Stating it with an abend after DELETE GENERIC makes the port differ from the COBOL (ZC01KEY left different), so no case change settles it until that is decided"
-  },
-  {
-   "id": "a557eb71ed",
-   "op": "LIT",
-   "line": 381,
-   "before": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(zkRecordRepository::findAll, e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.save(e)), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withFindById(rec -> zkRecordRepository.findById(id_ZkRecord(rec))).withLengths(CicsTask.recordLengths(\"ZkRecord\"));",
-   "after": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(zkRecordRepository::findAll, e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.save(e)), e -> task.write(\"XC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withFindById(rec -> zkRecordRepository.findById(id_ZkRecord(rec))).withLengths(CicsTask.recordLengths(\"ZkRecord\"));",
-   "verdict": "case-gap",
-   "reason": "the task.write tag of the ZC01KEY delete is wrong, so 3100's key DELETE would count as recoverable and a backout would restore it. The CSD defines ZC##FILE and ZC##KEY RECOVERY(NONE), which the case does not state. Stating it with an abend after DELETE GENERIC makes the port differ from the COBOL (ZC01KEY left different), so no case change settles it until that is decided"
   },
   {
    "id": "4db01dea51",
@@ -2163,112 +2263,30 @@
    "reason": "PARAGRAPHS map is only looked up by paragraph(name) for dynamic condition handling; dynamic condition dispatching is unused."
   },
   {
-   "id": "a64e6a1ebf",
-   "op": "NEG",
-   "line": 422,
-   "before": "if (i == null) {",
-   "after": "if (!(i == null)) {",
-   "verdict": "unreachable",
-   "reason": "paragraph(name) is only called by condition() for dynamic HANDLE CONDITION targets; condition handling is unused."
-  },
-  {
-   "id": "d260eaaf3c",
-   "op": "ROR",
-   "line": 422,
-   "before": "if (i == null) {",
-   "after": "if (i != null) {",
-   "verdict": "unreachable",
-   "reason": "paragraph(name) is only called by condition() for dynamic HANDLE CONDITION targets; condition handling is unused."
-  },
-  {
-   "id": "2cfd7068f6",
-   "op": "LIT",
+   "id": "239fd2e0f8",
+   "op": "AOR",
    "line": 423,
-   "before": "throw new IllegalStateException(\"no paragraph \" + name);",
-   "after": "throw new IllegalStateException(\"Xo paragraph \" + name);",
-   "verdict": "unreachable",
-   "reason": "paragraph(name) is only called by condition() for dynamic HANDLE CONDITION targets; condition handling is unused."
+   "before": "d.setCaType(Cobol.text(Field.alphanumeric(s, base + 0, 3, false), CS));",
+   "after": "d.setCaType(Cobol.text(Field.alphanumeric(s, base - 0, 3, false), CS));",
+   "verdict": "equivalent",
+   "reason": "base - 0 and base + 0 are both base: the offset operand is the literal 0 at this site, so the sign change cannot alter the address read or written.",
+   "tried": [
+    "dto-raw-long-type",
+    "dto-raw-long-uri"
+   ]
   },
   {
-   "id": "488e9b1ec1",
-   "op": "NEG",
-   "line": 435,
-   "before": "if (h != null) {",
-   "after": "if (!(h != null)) {",
+   "id": "a2dcef1d30",
+   "op": "DEL",
+   "line": 429,
+   "before": "fill_Zecs003Dfhcommarea(d, s, base);",
+   "after": "/* fill_Zecs003Dfhcommarea(d, s, base); */",
    "verdict": "unreachable",
-   "reason": "condition() is only invoked during CICS condition handling; all CICS commands in ZECS003 specify NOHANDLE."
-  },
-  {
-   "id": "a4ebcf8bb3",
-   "op": "ROR",
-   "line": 435,
-   "before": "if (h != null) {",
-   "after": "if (h == null) {",
-   "verdict": "unreachable",
-   "reason": "condition() is only invoked during CICS condition handling; all CICS commands in ZECS003 specify NOHANDLE."
-  },
-  {
-   "id": "e1fd8ad9d9",
-   "op": "NEG",
-   "line": 438,
-   "before": "if (DetCics.ignoredByDefault(cond)) {",
-   "after": "if (!(DetCics.ignoredByDefault(cond))) {",
-   "verdict": "unreachable",
-   "reason": "condition() is only invoked during CICS condition handling; all CICS commands in ZECS003 specify NOHANDLE."
-  },
-  {
-   "id": "1228ca7ae1",
-   "op": "CON",
-   "line": 439,
-   "before": "return -1;",
-   "after": "return -2;",
-   "verdict": "unreachable",
-   "reason": "condition() is only invoked during CICS condition handling; all CICS commands in ZECS003 specify NOHANDLE."
-  },
-  {
-   "id": "f95c0dd9ef",
-   "op": "LIT",
-   "line": 441,
-   "before": "Integer error = handlers.get(\"ERROR\");",
-   "after": "Integer error = handlers.get(\"XRROR\");",
-   "verdict": "unreachable",
-   "reason": "condition() is only invoked during CICS condition handling; all CICS commands in ZECS003 specify NOHANDLE."
-  },
-  {
-   "id": "90ce6f9472",
-   "op": "NEG",
-   "line": 442,
-   "before": "if (error != null) {",
-   "after": "if (!(error != null)) {",
-   "verdict": "unreachable",
-   "reason": "condition() is only invoked during CICS condition handling; all CICS commands in ZECS003 specify NOHANDLE."
-  },
-  {
-   "id": "c247a95e1c",
-   "op": "ROR",
-   "line": 442,
-   "before": "if (error != null) {",
-   "after": "if (error == null) {",
-   "verdict": "unreachable",
-   "reason": "condition() is only invoked during CICS condition handling; all CICS commands in ZECS003 specify NOHANDLE."
-  },
-  {
-   "id": "6b87e655e8",
-   "op": "NEG",
-   "line": 446,
-   "before": "if (label == null) {",
-   "after": "if (!(label == null)) {",
-   "verdict": "unreachable",
-   "reason": "condition() is only invoked during CICS condition handling; all CICS commands in ZECS003 specify NOHANDLE."
-  },
-  {
-   "id": "fad546d3dd",
-   "op": "ROR",
-   "line": 446,
-   "before": "if (label == null) {",
-   "after": "if (label != null) {",
-   "verdict": "unreachable",
-   "reason": "condition() is only invoked during CICS condition handling; all CICS commands in ZECS003 specify NOHANDLE."
+   "reason": "The mutant deletes the fill_Zecs003Dfhcommarea(d, s, base) call inside out_Zecs003Dfhcommarea, a generated typed-view helper nothing in the port calls (write-back goes through caBack, which a26df492ed covers); no input can run it.",
+   "tried": [
+    "dto-raw-long-type",
+    "dto-raw-long-uri"
+   ]
   },
   {
    "id": "ff9bea7e82",
@@ -2296,96 +2314,6 @@
    "after": "Cobol.move(d.getCaType() == null ? \"\" : d.getCaType(), Field.alphanumeric(s, base + 0, 4, false), CS);",
    "verdict": "unreachable",
    "reason": "in_Zecs003Dfhcommarea DTO field check; ZECS003 equivalence scenarios pass commarea: null or byte[]."
-  },
-  {
-   "id": "239fd2e0f8",
-   "op": "AOR",
-   "line": 465,
-   "before": "d.setCaType(Cobol.text(Field.alphanumeric(s, base + 0, 3, false), CS));",
-   "after": "d.setCaType(Cobol.text(Field.alphanumeric(s, base - 0, 3, false), CS));",
-   "verdict": "harness-gap",
-   "reason": "fill_Zecs003Dfhcommarea DTO setter; caller COMMAREA writeback uncompared by equivalence harness"
-  },
-  {
-   "id": "93cad285a8",
-   "op": "DEL",
-   "line": 465,
-   "before": "d.setCaType(Cobol.text(Field.alphanumeric(s, base + 0, 3, false), CS));",
-   "after": "/* d.setCaType(Cobol.text(Field.alphanumeric(s, base + 0, 3, false), CS)); */",
-   "verdict": "harness-gap",
-   "reason": "fill_Zecs003Dfhcommarea DTO setter; caller COMMAREA writeback uncompared by equivalence harness"
-  },
-  {
-   "id": "c037b75f0a",
-   "op": "DEL",
-   "line": 466,
-   "before": "d.setCaUriField01(Cobol.text(Field.alphanumeric(s, base + 3, 10, false), CS));",
-   "after": "/* d.setCaUriField01(Cobol.text(Field.alphanumeric(s, base + 3, 10, false), CS)); */",
-   "verdict": "harness-gap",
-   "reason": "fill_Zecs003Dfhcommarea DTO setter; caller COMMAREA writeback uncompared by equivalence harness"
-  },
-  {
-   "id": "a2dcef1d30",
-   "op": "DEL",
-   "line": 471,
-   "before": "fill_Zecs003Dfhcommarea(d, s, base);",
-   "after": "/* fill_Zecs003Dfhcommarea(d, s, base); */",
-   "verdict": "harness-gap",
-   "reason": "fill_Zecs003Dfhcommarea DTO setter; caller COMMAREA writeback uncompared by equivalence harness"
-  },
-  {
-   "id": "32277b0789",
-   "op": "ROR",
-   "line": 477,
-   "before": "if (s_DFHCOMMAREA.bytes != whole) {",
-   "after": "if (s_DFHCOMMAREA.bytes == whole) {",
-   "verdict": "equivalent",
-   "reason": "caWhole COMMAREA helper; exactCommarea is false in equivalence scenarios."
-  },
-  {
-   "id": "dcf2a8a00b",
-   "op": "NEG",
-   "line": 477,
-   "before": "if (s_DFHCOMMAREA.bytes != whole) {",
-   "after": "if (!(s_DFHCOMMAREA.bytes != whole)) {",
-   "verdict": "equivalent",
-   "reason": "caWhole COMMAREA helper; exactCommarea is false in equivalence scenarios."
-  },
-  {
-   "id": "6542185844",
-   "op": "CON",
-   "line": 478,
-   "before": "System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 0, s_DFHCOMMAREA.bytes.length);",
-   "after": "System.arraycopy(s_DFHCOMMAREA.bytes, 1, whole, 0, s_DFHCOMMAREA.bytes.length);",
-   "verdict": "equivalent",
-   "reason": "caWhole COMMAREA helper; exactCommarea is false in equivalence scenarios."
-  },
-  {
-   "id": "86451d4155",
-   "op": "CON",
-   "line": 478,
-   "before": "System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 0, s_DFHCOMMAREA.bytes.length);",
-   "after": "System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 1, s_DFHCOMMAREA.bytes.length);",
-   "verdict": "equivalent",
-   "reason": "caWhole COMMAREA helper; exactCommarea is false in equivalence scenarios."
-  },
-  {
-   "id": "dcba5cfbf5",
-   "op": "DEL",
-   "line": 478,
-   "before": "System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 0, s_DFHCOMMAREA.bytes.length);",
-   "after": "/* System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 0, s_DFHCOMMAREA.bytes.length); */",
-   "verdict": "equivalent",
-   "reason": "caWhole COMMAREA helper; exactCommarea is false in equivalence scenarios."
-  },
-  {
-   "id": "9be4e06f76",
-   "op": "DEL",
-   "line": 479,
-   "before": "s_DFHCOMMAREA.bytes = whole;",
-   "after": "/* s_DFHCOMMAREA.bytes = whole; */",
-   "verdict": "equivalent",
-   "reason": "caWhole COMMAREA helper; exactCommarea is false in equivalence scenarios."
   },
   {
    "id": "c220b728a9",
@@ -2546,15 +2474,6 @@
    "line": 521,
    "before": "System.arraycopy(IMAGE_s_CONVERSE_RESPONSE, 0, s_CONVERSE_RESPONSE.bytes, 0, IMAGE_s_CONVERSE_RESPONSE.length);",
    "after": "/* System.arraycopy(IMAGE_s_CONVERSE_RESPONSE, 0, s_CONVERSE_RESPONSE.bytes, 0, IMAGE_s_CONVERSE_RESPONSE.length); */",
-   "verdict": "equivalent",
-   "reason": "Initial state arraycopy is overwritten or unreferenced before any read."
-  },
-  {
-   "id": "17b1e6e4b2",
-   "op": "DEL",
-   "line": 524,
-   "before": "System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length);",
-   "after": "/* System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length); */",
    "verdict": "equivalent",
    "reason": "Initial state arraycopy is overwritten or unreferenced before any read."
   },
@@ -2784,6 +2703,23 @@
    "reason": "Initial working-storage field value in initialState() for an unreferenced variable or one overwritten before read."
   },
   {
+   "id": "dfd2629587",
+   "op": "CON",
+   "line": 563,
+   "before": "calen = DetCics.eibCalen(task, 13);",
+   "after": "calen = DetCics.eibCalen(task, 14);",
+   "verdict": "equivalent",
+   "reason": "ZECS003 never references EIBCALEN, and the guard calen < 13 is false for both 13 and 14, so the default EIBCALEN 13 vs 14 stored by eibCalen is never read; exact-length scenarios state the length themselves.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "typed-len13",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
    "id": "be1fc08862",
    "op": "DEL",
    "line": 566,
@@ -2829,13 +2765,34 @@
    "reason": "Initial working-storage field value in initialState() for an unreferenced variable or one overwritten before read."
   },
   {
-   "id": "be5f102446",
+   "id": "00789e24c0",
    "op": "DEL",
-   "line": 595,
-   "before": "caBack = () -> { };",
-   "after": "/* caBack = () -> { }; */",
+   "line": 576,
+   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
+   "after": "/* caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); }; */",
    "verdict": "equivalent",
-   "reason": "Reset of task state collections/callbacks in runTask() where initial state is already clean."
+   "reason": "Line 576 is the writeback of the program's DFHCOMMAREA bytes into the caller's raw link area. ZECS003.cbl only reads DFHCOMMAREA (CA-TYPE and CA-URI-FIELD-01 occur only in comparisons, lines 199, 200, 218, 293, 294; no MOVE, READ INTO or other store targets it), so the bytes written back are the bytes loaded and the caller's area is unchanged with or without the copy. Byte-array entries with tails (link-bytes-tail-sdr, lb-* scenarios) and two fault inputs on the COBOL oracle did not separate it.",
+   "tried": [
+    "adr-replicate-delete-zk-fault",
+    "fault-delete-zf"
+   ]
+  },
+  {
+   "id": "7f67de6d95",
+   "op": "DEL",
+   "line": 584,
+   "before": "caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); };",
+   "after": "/* caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); }; */",
+   "verdict": "unreachable",
+   "reason": "The branch is reached only with an area shorter than 13 bytes; every such path reads CA-URI-FIELD-01 (13th byte region) past the area in 2000-REPLICATE or the line 199 test and is refused as a past-end reference before any caBack run, and the finally already restores storage, so the restore assignment is never observed.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "typed-len13",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
   },
   {
    "id": "2a96cb27b5",
@@ -2919,6 +2876,19 @@
    "reason": "EIB task header fields populated on startup but never read or referenced in ZECS003 program logic."
   },
   {
+   "id": "66faac7426",
+   "op": "DEL",
+   "line": 604,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "unreachable",
+   "reason": "caBack.run() sits in the if (!task.ended()) fall-through after the paragraph run. ZECS003 has no GOBACK or STOP RUN: every exit is PERFORM 9000-RETURN, an EXEC CICS RETURN that ends the task (IBM: RETURN ends the task and returns control to CICS) and runs caBack at that site, so the fall-through is never entered.",
+   "tried": [
+    "dto-raw-long-type",
+    "dto-raw-long-uri"
+   ]
+  },
+  {
    "id": "8dedd380e4",
    "op": "DEL",
    "line": 604,
@@ -2973,155 +2943,11 @@
    "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
   },
   {
-   "id": "7cbffe22c9",
-   "op": "DEL",
-   "line": 612,
-   "before": "caBack = () -> fill_Zecs003Dfhcommarea(x, s_DFHCOMMAREA, 0);",
-   "after": "/* caBack = () -> fill_Zecs003Dfhcommarea(x, s_DFHCOMMAREA, 0); */",
-   "verdict": "harness-gap",
-   "reason": "fill_Zecs003Dfhcommarea DTO setter; caller COMMAREA writeback uncompared by equivalence harness"
-  },
-  {
-   "id": "164ab28faa",
-   "op": "CON",
-   "line": 613,
-   "before": "calen = cx(task, 13);",
-   "after": "calen = cx(task, 14);",
-   "verdict": "equivalent",
-   "reason": "cx() COMMAREA length helper; eibcalen is unchanged across scenarios."
-  },
-  {
-   "id": "c25080e78f",
-   "op": "DEL",
-   "line": 613,
-   "before": "calen = cx(task, 13);",
-   "after": "/* calen = cx(task, 13); */",
-   "verdict": "equivalent",
-   "reason": "cx() COMMAREA length helper; eibcalen is unchanged across scenarios."
-  },
-  {
    "id": "0d4ffc7e22",
    "op": "DEL",
    "line": 615,
    "before": "s_DFHCOMMAREA.beyond = null;",
    "after": "/* s_DFHCOMMAREA.beyond = null; */",
-   "verdict": "equivalent",
-   "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
-  },
-  {
-   "id": "849252bfe6",
-   "op": "CON",
-   "line": 618,
-   "before": "System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "after": "System.arraycopy(cb, 1, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "verdict": "equivalent",
-   "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
-  },
-  {
-   "id": "a5a1b4d1a1",
-   "op": "DEL",
-   "line": 618,
-   "before": "System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "after": "/* System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length)); */",
-   "verdict": "equivalent",
-   "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
-  },
-  {
-   "id": "d4eaaec0c5",
-   "op": "CON",
-   "line": 618,
-   "before": "System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "after": "System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 1, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "verdict": "equivalent",
-   "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
-  },
-  {
-   "id": "5c41a8a13b",
-   "op": "ROR",
-   "line": 619,
-   "before": "if (cb.length > s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (cb.length >= s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "equivalent",
-   "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
-  },
-  {
-   "id": "a16e99b2c9",
-   "op": "NEG",
-   "line": 619,
-   "before": "if (cb.length > s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (!(cb.length > s_DFHCOMMAREA.bytes.length)) {",
-   "verdict": "equivalent",
-   "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
-  },
-  {
-   "id": "d48365f2b3",
-   "op": "ROR",
-   "line": 619,
-   "before": "if (cb.length > s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (cb.length <= s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "equivalent",
-   "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
-  },
-  {
-   "id": "5cc27fe6f8",
-   "op": "DEL",
-   "line": 620,
-   "before": "s_DFHCOMMAREA.beyond = java.util.Arrays.copyOfRange(cb, s_DFHCOMMAREA.bytes.length, cb.length);",
-   "after": "/* s_DFHCOMMAREA.beyond = java.util.Arrays.copyOfRange(cb, s_DFHCOMMAREA.bytes.length, cb.length); */",
-   "verdict": "equivalent",
-   "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
-  },
-  {
-   "id": "64e32a3168",
-   "op": "DEL",
-   "line": 622,
-   "before": "calen = cx(task, cb.length);",
-   "after": "/* calen = cx(task, cb.length); */",
-   "verdict": "equivalent",
-   "reason": "cx() COMMAREA length helper; eibcalen is unchanged across scenarios."
-  },
-  {
-   "id": "44fbde3f3a",
-   "op": "DEL",
-   "line": 628,
-   "before": "s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "after": "/* s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null; */",
-   "verdict": "equivalent",
-   "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
-  },
-  {
-   "id": "81a08b2eed",
-   "op": "ROR",
-   "line": 628,
-   "before": "s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "after": "s_DFHCOMMAREA.beyond = raw.length <= keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "verdict": "equivalent",
-   "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
-  },
-  {
-   "id": "d931810256",
-   "op": "ROR",
-   "line": 628,
-   "before": "s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "after": "s_DFHCOMMAREA.beyond = raw.length >= keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "verdict": "equivalent",
-   "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
-  },
-  {
-   "id": "1aba983a13",
-   "op": "ROR",
-   "line": 633,
-   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (task.exactCommarea() && calen >= s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "equivalent",
-   "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
-  },
-  {
-   "id": "bf6a06336c",
-   "op": "NEG",
-   "line": 633,
-   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (!(task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length)) {",
    "verdict": "equivalent",
    "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
   },
@@ -3135,40 +2961,17 @@
    "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
   },
   {
-   "id": "fcc7c038b2",
-   "op": "COR",
-   "line": 633,
-   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (task.exactCommarea() || calen < s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "equivalent",
-   "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
-  },
-  {
-   "id": "6ee2dfbc67",
-   "op": "DEL",
-   "line": 634,
-   "before": "caWhole = s_DFHCOMMAREA.bytes;",
-   "after": "/* caWhole = s_DFHCOMMAREA.bytes; */",
-   "verdict": "equivalent",
-   "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
-  },
-  {
-   "id": "31a47f229b",
-   "op": "DEL",
-   "line": 635,
-   "before": "s_DFHCOMMAREA.bytes = java.util.Arrays.copyOf(caWhole, calen);",
-   "after": "/* s_DFHCOMMAREA.bytes = java.util.Arrays.copyOf(caWhole, calen); */",
-   "verdict": "equivalent",
-   "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
-  },
-  {
-   "id": "f7e7f31d46",
-   "op": "DEL",
+   "id": "f456562e74",
+   "op": "CON",
    "line": 638,
-   "before": "caBack = () -> { caWhole(whole); typed.run(); };",
-   "after": "/* caBack = () -> { caWhole(whole); typed.run(); }; */",
+   "before": "protected int paragraphCount() { return 23; }",
+   "after": "protected int paragraphCount() { return 24; }",
    "verdict": "equivalent",
-   "reason": "caWhole COMMAREA helper; exactCommarea is false in equivalence scenarios."
+   "reason": "Line 638 is paragraphCount(), read only by DetProgram.perform after a paragraph returns without GOTO and is not the PERFORM's thru paragraph: `if (next >= paragraphCount()) throw new Goback()`. ZECS003.cbl has no GO TO and no HANDLE CONDITION (every EXEC CICS carries NOHANDLE) and its main line ends with PERFORM 9000-RETURN THRU 9000-EXIT, where EXEC CICS RETURN throws Goback, so no paragraph falls through past the last one and the comparison with paragraphCount() never runs; the mutant (24 for 23) behaves the same. Two fault inputs on the COBOL oracle (a failing DELETE of ZC01FILE, a failing DELETE of ZC01KEY on the replicate path) did not separate it.",
+   "tried": [
+    "adr-replicate-delete-zk-fault",
+    "fault-delete-zf"
+   ]
   },
   {
    "id": "4d9c284ed9",
@@ -3189,24 +2992,6 @@
    "reason": "perform(0, 23) vs perform(0, 22); 9000-RETURN terminates execution via Goback() before paragraph 22 or 23."
   },
   {
-   "id": "24220439b0",
-   "op": "ROR",
-   "line": 648,
-   "before": "if (caWhole == null) {",
-   "after": "if (caWhole != null) {",
-   "verdict": "unreachable",
-   "reason": "IndexOutOfBoundsException handler and caWhole restoration; no out-of-bounds COMMAREA access occurs."
-  },
-  {
-   "id": "89f94c9f35",
-   "op": "NEG",
-   "line": 648,
-   "before": "if (caWhole == null) {",
-   "after": "if (!(caWhole == null)) {",
-   "verdict": "unreachable",
-   "reason": "IndexOutOfBoundsException handler and caWhole restoration; no out-of-bounds COMMAREA access occurs."
-  },
-  {
    "id": "47521fc0dc",
    "op": "LIT",
    "line": 651,
@@ -3223,15 +3008,6 @@
    "after": "throw new DetCics.PastFrom(\"XOMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
    "verdict": "unreachable",
    "reason": "IndexOutOfBoundsException handler and caWhole restoration; no out-of-bounds COMMAREA access occurs."
-  },
-  {
-   "id": "74d807d66a",
-   "op": "DEL",
-   "line": 654,
-   "before": "caWhole(caWhole);",
-   "after": "/* caWhole(caWhole); */",
-   "verdict": "equivalent",
-   "reason": "caWhole COMMAREA helper; exactCommarea is false in equivalence scenarios."
   },
   {
    "id": "5ac803cea4",
@@ -3259,60 +3035,6 @@
    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
    "verdict": "equivalent",
    "reason": "Cleanup of thread-local compiler flags in finally block has no effect on task result."
-  },
-  {
-   "id": "fd4d1da818",
-   "op": "LIT",
-   "line": 676,
-   "before": "CicsTask task = region.linked(\"ZECS003\", request, area);",
-   "after": "CicsTask task = region.linked(\"XECS003\", request, area);",
-   "verdict": "harness-gap",
-   "reason": "region.linked names XECS003 in the two-argument handleLink, a facade the ledger's --no-facades proof leaves out, and the facade side calls only the one-argument handleLink"
-  },
-  {
-   "id": "c3b236a0f7",
-   "op": "LIT",
-   "line": 677,
-   "before": "region.run(task, \"ZECS003\", this::runTask);",
-   "after": "region.run(task, \"XECS003\", this::runTask);",
-   "verdict": "harness-gap",
-   "reason": "region.run names XECS003 in the two-argument handleLink, a facade the ledger's --no-facades proof leaves out, and the facade side calls only the one-argument handleLink"
-  },
-  {
-   "id": "0b9d6ab9b2",
-   "op": "ROR",
-   "line": 679,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() && left == null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "harness-gap",
-   "reason": "lastLinkBytes copies only when left == null, an NPE for a program that took its bytes: a facade the ledger's --no-facades proof leaves out, and the facade side calls only the one-argument handleLink"
-  },
-  {
-   "id": "2b26e3d70d",
-   "op": "COR",
-   "line": 679,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "harness-gap",
-   "reason": "lastLinkBytes takes bytes when the program took none (|| for &&), an NPE when left is null: a facade the ledger's --no-facades proof leaves out, and the facade side calls only the one-argument handleLink"
-  },
-  {
-   "id": "99b36e37b9",
-   "op": "DEL",
-   "line": 679,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "/* lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null; */",
-   "verdict": "harness-gap",
-   "reason": "lastLinkBytes is never set by the two-argument handleLink, so lastLinkBytes() answers null: a facade the ledger's --no-facades proof leaves out, and the facade side calls only the one-argument handleLink"
-  },
-  {
-   "id": "c15988a524",
-   "op": "ROR",
-   "line": 689,
-   "before": "return lastLinkBytes == null ? null : java.util.Arrays.copyOf(lastLinkBytes, lastLinkBytes.length);",
-   "after": "return lastLinkBytes != null ? null : java.util.Arrays.copyOf(lastLinkBytes, lastLinkBytes.length);",
-   "verdict": "harness-gap",
-   "reason": "lastLinkBytes() returns null for the bytes and an NPE for none: a facade the ledger's --no-facades proof leaves out, and the facade side calls only the one-argument handleLink"
   },
   {
    "id": "2c1ac6d43f",
@@ -3558,6 +3280,86 @@
    "reason": "fileKey() regex matches ZC.+FILE and ZC.+KEY regardless of suffix characters; transaction ID suffix has no effect."
   },
   {
+   "id": "0c3389b454",
+   "op": "LIT",
+   "line": 818,
+   "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"XEAD RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "verdict": "unreachable",
+   "reason": "The PastFrom message is produced only when rec2.length < keylen5, but ZF-KEY-16 is PIC X(16) and keylen is 16, so the record is never shorter than the key.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "12b5271e31",
+   "op": "LIT",
+   "line": 818,
+   "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"XICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "verdict": "unreachable",
+   "reason": "The default Hole throw for an unmodelled file name is reached only when the READ names neither ZC??FILE nor ZC??KEY; ZF-FCT is always ZC??FILE, so it never runs and its message is never produced.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "659da75fad",
+   "op": "LIT",
+   "line": 818,
+   "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \"X no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "verdict": "unreachable",
+   "reason": "The ': no store' text belongs to the same default Hole throw, unreachable because ZF-FCT always matches ZC.+FILE.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "d7d1bd16cb",
+   "op": "LIT",
+   "line": 818,
+   "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"XC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "verdict": "unreachable",
+   "reason": "READ FILE(ZF-FCT) always names ZC??FILE (ZC + EIBTRNID(3:2) + FILE), which matches the first ZC.+FILE arm, so the ZC@ID@KEY case arm is never selected.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "ff43afdfe8",
+   "op": "CON",
+   "line": 818,
+   "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 256; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "verdict": "unreachable",
+   "reason": "The ZK keylen 255 arm sits behind the ZC@ID@KEY case, and READ FILE(ZF-FCT) never names a KEY file, so the arm never runs.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
    "id": "a9b9162eca",
    "op": "CON",
    "line": 821,
@@ -3583,51 +3385,6 @@
    "after": "Cobol.move(BigDecimal.valueOf(32701), f26_ZF_LENGTH, CS);",
    "verdict": "equivalent",
    "reason": "Read buffer length in 3000-READ-ZF; maximum record size accommodates the VSAM record regardless."
-  },
-  {
-   "id": "086931307a",
-   "op": "LIT",
-   "line": 874,
-   "before": "CicsTask.FileRead<byte[]> read1 = task.readSearch(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-   "after": "CicsTask.FileRead<byte[]> read1 = task.readSearch(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"XICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-   "verdict": "unreachable",
-   "reason": "Default branch throwing Hole in fileKey switch is unreachable for valid ZECS files."
-  },
-  {
-   "id": "0ca096dcb3",
-   "op": "LIT",
-   "line": 874,
-   "before": "CicsTask.FileRead<byte[]> read1 = task.readSearch(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-   "after": "CicsTask.FileRead<byte[]> read1 = task.readSearch(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"XEAD RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-   "verdict": "unreachable",
-   "reason": "Default branch throwing Hole in fileKey switch is unreachable for valid ZECS files."
-  },
-  {
-   "id": "22409e21fb",
-   "op": "CON",
-   "line": 874,
-   "before": "CicsTask.FileRead<byte[]> read1 = task.readSearch(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-   "after": "CicsTask.FileRead<byte[]> read1 = task.readSearch(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 256; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-   "verdict": "unreachable",
-   "reason": "Default branch throwing Hole in fileKey switch is unreachable for valid ZECS files."
-  },
-  {
-   "id": "260b5a0c82",
-   "op": "LIT",
-   "line": 874,
-   "before": "CicsTask.FileRead<byte[]> read1 = task.readSearch(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-   "after": "CicsTask.FileRead<byte[]> read1 = task.readSearch(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"XC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-   "verdict": "unreachable",
-   "reason": "Default branch throwing Hole in fileKey switch is unreachable for valid ZECS files."
-  },
-  {
-   "id": "ee2aeac24f",
-   "op": "LIT",
-   "line": 874,
-   "before": "CicsTask.FileRead<byte[]> read1 = task.readSearch(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-   "after": "CicsTask.FileRead<byte[]> read1 = task.readSearch(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \"X no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
-   "verdict": "unreachable",
-   "reason": "Default branch throwing Hole in fileKey switch is unreachable for valid ZECS files."
   },
   {
    "id": "0e980334c4",
@@ -3846,6 +3603,19 @@
    "reason": "3100-EXIT return statement; perform(7, 8) exits immediately when i == thru."
   },
   {
+   "id": "faadf5feb0",
+   "op": "DEL",
+   "line": 931,
+   "before": "Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(web16.resp2()), false, CS);",
+   "after": "/* Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(web16.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "ZECS003 reads EIBRESP2 nowhere (FE-RESP2 / KE-RESP2 are declared and never moved to; the only EIBRESP2 text is in two FILLER literals), and 7100's failed open (fault-web-open-ioerr: IOERR 42; fault-web-open-notfnd-active-active: NOTFND 20, X35 #9630) skips 7200 and 7300 through the EIBRESP test, so no command takes the stale RESP2 as input; the task ends at 8000's WEB SEND NOHANDLE, which overwrites EIB, and the harness events (every command's own RESP/RESP2, now including the failed converse) do not carry the program's EIB. Two inputs (IOERR 42 on type AS and NOTFND 20 on type AA) did not separate the mutant on the COBOL oracle.",
+   "tried": [
+    "try-open-ioerr-active-standby",
+    "try-open-notfnd-aa"
+   ]
+  },
+  {
    "id": "96f37daaa6",
    "op": "CON",
    "line": 937,
@@ -3862,15 +3632,6 @@
    "after": "return 12;",
    "verdict": "equivalent",
    "reason": "4000-EXIT return statement; perform(9, 10) exits immediately when i == thru."
-  },
-  {
-   "id": "bf0e16f325",
-   "op": "DEL",
-   "line": 953,
-   "before": "Cobol.store(f155_EIBRESP, BigDecimal.valueOf(doc12.resp()), false, CS);",
-   "after": "/* Cobol.store(f155_EIBRESP, BigDecimal.valueOf(doc12.resp()), false, CS); */",
-   "verdict": "harness-gap",
-   "reason": "7000 drops EIBRESP after DOCUMENT CREATE: if 1000's WEB SEND failed (ADR or /replicate), the stale condition skips RETRIEVE and sets ACTIVE-SINGLE, so nothing replicates. WEB SEND faults are not plannable and it always answers NORMAL here"
   },
   {
    "id": "090d9b9c1a",
@@ -4017,22 +3778,20 @@
    "reason": "7000-EXIT return statement; perform(11, 12) exits immediately when i == thru."
   },
   {
-   "id": "fdcca5bdbb",
-   "op": "DEL",
-   "line": 1009,
-   "before": "Cobol.store(f155_EIBRESP, BigDecimal.valueOf(web16.resp()), false, CS);",
-   "after": "/* Cobol.store(f155_EIBRESP, BigDecimal.valueOf(web16.resp()), false, CS); */",
-   "verdict": "harness-gap",
-   "reason": "7100 drops EIBRESP after WEB OPEN, so the 7200 and 7300 guards at 2000-REPLICATE would read the parse's NORMAL and converse on a dead session. A failed WEB OPEN cannot be stated: the stub refuses an unreachable peer by name (X35)"
-  },
-  {
-   "id": "faadf5feb0",
-   "op": "DEL",
-   "line": 1010,
-   "before": "Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(web16.resp2()), false, CS);",
-   "after": "/* Cobol.store(f156_EIBRESP2, BigDecimal.valueOf(web16.resp2()), false, CS); */",
-   "verdict": "harness-gap",
-   "reason": "7100 drops EIBRESP2 after WEB OPEN; ZECS003 never reads EIBRESP2, but the EIB a failed open leaves differs. The failure itself cannot be stated: the stub refuses an unreachable peer by name (X35)"
+   "id": "fb4328b3e6",
+   "op": "CON",
+   "line": 996,
+   "before": "CicsTask.WebResponse web22 = task.webConverse(Cobol.text(f93_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f79_WEB_METHOD).intValue(), Cobol.text(f102_WEB_PATH, CS), BigDecimal.valueOf(f80_WEB_PATH_LENGTH).intValue(), Cobol.text(f13_CLEAR_ALL, CS), BigDecimal.valueOf(f4_SEVEN).intValue(), null, 0, Cobol.text(f120_ZF_MEDIA, CS), BigDecimal.valueOf(f103_CONVERSE_LENGTH).intValue(), BigDecimal.valueOf(f100_WEB_STATUS_LENGTH).intValue(), CS);",
+   "after": "CicsTask.WebResponse web22 = task.webConverse(Cobol.text(f93_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f79_WEB_METHOD).intValue(), Cobol.text(f102_WEB_PATH, CS), BigDecimal.valueOf(f80_WEB_PATH_LENGTH).intValue(), Cobol.text(f13_CLEAR_ALL, CS), BigDecimal.valueOf(f4_SEVEN).intValue(), null, 1, Cobol.text(f120_ZF_MEDIA, CS), BigDecimal.valueOf(f103_CONVERSE_LENGTH).intValue(), BigDecimal.valueOf(f100_WEB_STATUS_LENGTH).intValue(), CS);",
+   "verdict": "equivalent",
+   "reason": "In webConverse the fromLength argument is used only when from != null; ZECS003's WEB CONVERSE passes from == null (no body), and cics_task_web guards every use of the length on from != null.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
   },
   {
    "id": "3f4e9983d6",
@@ -4186,15 +3945,6 @@
    "after": "/* Cobol.move(f73_REPLICATE, f102_WEB_PATH.ref(1, Integer.valueOf(10)), CS); */",
    "verdict": "equivalent",
    "reason": "WEB CONVERSE buffer handling and response processing; null count is 0 and converse body/response codes are normal."
-  },
-  {
-   "id": "216a8d339a",
-   "op": "CON",
-   "line": 1052,
-   "before": "CicsTask.WebResponse web22 = task.webConverse(Cobol.text(f93_SESSION_TOKEN, CS), BigDecimal.valueOf(f79_WEB_METHOD).intValue(), Cobol.text(f102_WEB_PATH, CS), BigDecimal.valueOf(f80_WEB_PATH_LENGTH).intValue(), Cobol.text(f13_CLEAR_ALL, CS), BigDecimal.valueOf(f4_SEVEN).intValue(), null, 0, Cobol.text(f120_ZF_MEDIA, CS), BigDecimal.valueOf(f103_CONVERSE_LENGTH).intValue(), BigDecimal.valueOf(f100_WEB_STATUS_LENGTH).intValue(), CS);",
-   "after": "CicsTask.WebResponse web22 = task.webConverse(Cobol.text(f93_SESSION_TOKEN, CS), BigDecimal.valueOf(f79_WEB_METHOD).intValue(), Cobol.text(f102_WEB_PATH, CS), BigDecimal.valueOf(f80_WEB_PATH_LENGTH).intValue(), Cobol.text(f13_CLEAR_ALL, CS), BigDecimal.valueOf(f4_SEVEN).intValue(), null, 1, Cobol.text(f120_ZF_MEDIA, CS), BigDecimal.valueOf(f103_CONVERSE_LENGTH).intValue(), BigDecimal.valueOf(f100_WEB_STATUS_LENGTH).intValue(), CS);",
-   "verdict": "equivalent",
-   "reason": "Response fields populated by WEB CONVERSE are never read or examined after converse."
   },
   {
    "id": "526748b1d6",
@@ -4420,33 +4170,6 @@
    "after": "return 24;",
    "verdict": "unreachable",
    "reason": "9000-EXIT is never reached as 9000-RETURN terminates execution via Goback()."
-  },
-  {
-   "id": "cde2b7289e",
-   "op": "AOR",
-   "line": 630,
-   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
-   "after": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length + keep); } typed.run(); };",
-   "verdict": "harness-gap",
-   "reason": "caller byte COMMAREA beyond/arraycopy writeback uncompared by equivalence harness"
-  },
-  {
-   "id": "0ed674b2d1",
-   "op": "CON",
-   "line": 630,
-   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
-   "after": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 1, raw, keep, raw.length - keep); } typed.run(); };",
-   "verdict": "harness-gap",
-   "reason": "caller byte COMMAREA beyond/arraycopy writeback uncompared by equivalence harness"
-  },
-  {
-   "id": "00789e24c0",
-   "op": "DEL",
-   "line": 630,
-   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
-   "after": "/* caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); }; */",
-   "verdict": "harness-gap",
-   "reason": "caller byte COMMAREA beyond/arraycopy writeback uncompared by equivalence harness"
   }
  ]
 }

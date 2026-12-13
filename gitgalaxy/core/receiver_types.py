@@ -116,12 +116,13 @@ _RS_LET = re.compile(
 )
 # `let x = <anything else>`: bound, with no type the scan reads
 _RS_LET_ANY = re.compile(r"\blet[ \t]+(?:mut[ \t]+)?(?P<n>[a-z_]\w{0,63})[ \t]*(?:=|;)")
-_RS_FOR = re.compile(r"\bfor[ \t]+(?P<p>[^{};]{1,200}?)[ \t]+in\b")
+# #3641: possessive blanks after `for` (linear); the second branch is the one match a shorter run could add
+_RS_FOR = re.compile(r"\bfor(?:[ \t]++|[ \t]+(?=[ \t]{2}in\b))(?P<p>[^{};]{1,200}?)[ \t]++in\b")
 _RS_CLOSURE = re.compile(r"(?:^|[(,=]|move)[ \t]*\|(?P<p>[^|;{}]{0,200})\|")
 _RS_NAME = re.compile(r"\b[a-z_]\w{0,63}\b")
 # an associated function that returns its own type, by Rust convention
-_RS_CTOR_FN = re.compile(r"(?:new|default|create|from|new_\w+|with_\w+|from_\w+)\Z")
-_RS_TAILS = re.compile(r"[ \t\r\n]*(?:\?[ \t\r\n]*)?(?:\.(?:unwrap|expect)[ \t]*\([^;]{0,200}\)[ \t\r\n]*)?;")
+_RS_CTOR_FN = re.compile(r"\A(?:new|default|create|from|new_\w+|with_\w+|from_\w+)\Z")
+_RS_TAILS = re.compile(r"[ \t\r\n]*+(?:\?[ \t\r\n]*+)?(?:\.(?:unwrap|expect)[ \t]*+\([^;]{0,200}\)[ \t\r\n]*+)?;")
 # smart pointers that deref to their argument: methods of `T` are callable on them
 _RS_DEREF_WRAPPERS = frozenset({"Box", "Rc", "Arc"})
 _RS_STRUCT_OPEN = re.compile(r"\bstruct[ \t]+[A-Za-z_]\w{0,127}[^;{]{0,400}\{")
@@ -232,7 +233,7 @@ _GO_IDENT = r"[A-Za-z_]\w{0,127}"
 _GO_TYPE = r"\*?[ \t]*(?:(?P<q>[a-z_]\w{0,63})\.)?(?P<t>" + _GO_IDENT + r")(?:\[[^\]\n]{0,120}\])?"
 _GO_TYPE_RE = re.compile(r"[ \t]*" + _GO_TYPE + r"[ \t]*\Z")
 _GO_FUNC_PARAMS = re.compile(
-    r"\bfunc\b[ \t]*(?:\([^()]{0,300}\)[ \t]*)?(?:" + _GO_IDENT + r")?[ \t]*(?:\[[^\]]{0,200}\])?[ \t]*\("
+    r"\bfunc\b[ \t]*+(?:\([^()]{0,300}\)[ \t]*+)?(?:" + _GO_IDENT + r"+[ \t]*+)?(?:\[[^\]]{0,200}\][ \t]*+)?\("
 )
 _GO_VAR = re.compile(
     r"\bvar[ \t]+(?P<n>" + _GO_IDENT + r"(?:[ \t]*,[ \t]*" + _GO_IDENT + r"){0,8})[ \t]+(?P<rest>[^\n;]{1,300})"
@@ -245,7 +246,7 @@ _GO_CTOR = re.compile(
     r"(?:&[ \t]*)?(?:(?P<q>[a-z_]\w{0,63})\.)?(?P<t>" + _GO_IDENT + r")(?:\[[^\]\n]{0,120}\])?[ \t]*(?P<lit>\{)"
     r"|new\([ \t]*\*?(?:(?P<nq>[a-z_]\w{0,63})\.)?(?P<nt>" + _GO_IDENT + r")[ \t]*\)"
 )
-_GO_TAILS = re.compile(r"[ \t]*(?:$|;|\)|,|//)", re.M)
+_GO_TAILS = re.compile(r"[ \t]*+(?:$|;|\)|,|//)", re.M)
 _GO_STRUCT_OPEN = re.compile(r"\btype[ \t]+" + _GO_IDENT + r"(?:\[[^\]]{0,200}\])?[ \t]+struct[ \t]*\{")
 _GO_FIELD = re.compile(
     r"[ \t]*(?P<n>" + _GO_IDENT + r"(?:[ \t]*,[ \t]*" + _GO_IDENT + r"){0,8})[ \t]+(?P<t>[^`;\n\"]{1,200}?)[ \t]*"
@@ -385,20 +386,23 @@ def _ts_params(text: str) -> Iterator[re.Match[str]]:
 
 
 _TS_DECL_TYPED = re.compile(
-    r"\b(?:let|const|var)[ \t]+(?P<n>" + _TS_IDENT + r")[ \t]*!?[ \t]*:[ \t]*" + _TS_TYPE + r"[ \t]*(?=[=;\n])"
+    r"\b(?:let|const|var)[ \t]++(?P<n>" + _TS_IDENT + r")[ \t]*+(?:![ \t]*+)?:[ \t]*+" + _TS_TYPE + r"[ \t]*(?=[=;\n])"
 )
 _TS_NEW = re.compile(
     r"(?:\b(?:let|const|var)[ \t]+|(?P<this>\bthis\.))?(?P<n>" + _TS_IDENT + r")[ \t]*(?::[^=;\n]{1,200})?=[ \t]*"
     r"new[ \t]+(?:" + _TS_IDENT + r"\.){0,4}(?P<t>[A-Z][\w$]{0,127})[ \t]*(?:<[^;=(){}]{0,200}?>)?[ \t]*(?P<call>\()"
 )
 _TS_DECL_ANY = re.compile(r"\b(?:let|const|var)[ \t]+(?P<n>" + _TS_IDENT + r")[ \t]*(?=[=;\n])")
-_TS_FOR = re.compile(r"\bfor[ \t]*\([ \t]*(?:let|const|var)[ \t]+(?P<p>[^;)]{1,200}?)[ \t]+(?:of|in)\b")
-_TS_TAILS = re.compile(r"[ \t]*(?:;|$|\)|,)", re.M)
+# #3641: possessive blanks (linear); the second branch is the one match a shorter run after the keyword could add
+_TS_FOR = re.compile(
+    r"\bfor[ \t]*+\([ \t]*+(?:let|const|var)(?:[ \t]++|[ \t]+(?=[ \t]{2}(?:of|in)\b))(?P<p>[^;)]{1,200}?)[ \t]++(?:of|in)\b"
+)
+_TS_TAILS = re.compile(r"[ \t]*+(?:;|$|\)|,)", re.M)
 _TS_CLASS_OPEN = re.compile(r"\bclass[ \t]+" + _TS_IDENT + r"[^{;]{0,400}\{")
 # a member's declared type at class level: `private cfg: Config;`, `cfg?: Config = ...`
 _TS_FIELD = re.compile(
-    r"^[ \t]*(?:(?:private|public|protected|readonly|static|declare|override|#)[ \t]*){0,4}"
-    r"(?P<n>#?" + _TS_IDENT + r")[ \t]*[?!]?[ \t]*:[ \t]*" + _TS_TYPE + r"[ \t]*(?=[;=\n])",
+    r"^[ \t]*+(?:(?:private|public|protected|readonly|static|declare|override|#)[ \t]*+){0,4}"
+    r"(?P<n>#?" + _TS_IDENT + r")[ \t]*+(?:[?!][ \t]*+)?:[ \t]*+" + _TS_TYPE + r"[ \t]*(?=[;=\n])",
     re.M,
 )
 _TS_METHOD_OPEN = re.compile(r"\)[ \t\r\n]*(?::[^{;]{0,300})?\{|=>[ \t\r\n]*\{")
@@ -443,7 +447,7 @@ def _ts_fields(code: str) -> _Found:
                 _note(found, f.group("n"), f.group("t"))
         # constructor parameter properties (`constructor(private readonly cfg: Config)`) and `this.x = new T(..)`
         for f in _ts_params(body):
-            if re.match(r"[ \t\r\n]*(?:private|public|protected|readonly)\b", body[f.start() : f.start("n")]):
+            if re.match(r"[ \t\r\n]*+(?:private|public|protected|readonly)\b", body[f.start() : f.start("n")]):
                 _note(found, f.group("n"), f.group("t"))
         for f in _TS_NEW.finditer(body):
             if f.group("this") and _ends_statement(body, _close(body, f.start("call")), _TS_TAILS):
@@ -476,7 +480,7 @@ _CPP_DECL = re.compile(
     r"(?P<n>" + _CPP_IDENT + r")[ \t]*+(?P<after>\[|[;=,)({]|:(?!:))"
 )
 _CPP_AUTO = re.compile(
-    r"\bauto[ \t]*[*&]{0,2}[ \t]*(?P<n>" + _CPP_IDENT + r")[ \t]*(?:=[ \t]*(?P<rhs>[^;]{1,300})|[({])"
+    r"\bauto[ \t]*+[*&]{0,2}+[ \t]*+(?P<n>" + _CPP_IDENT + r")[ \t]*+(?:=[ \t]*(?P<rhs>[^;]{1,300})|[({])"
 )
 _CPP_RHS = re.compile(
     r"(?:new[ \t]+)?"
@@ -498,11 +502,17 @@ _CPP_NOT_TYPES = frozenset(
      "while", "for", "switch", "auto", "decltype", "static_cast", "const_cast", "reinterpret_cast",
      "dynamic_cast", "noexcept", "override", "final", "inline", "extern", "enum", "union", "void"}
 )  # fmt: skip
-_CPP_BODY_OPEN = re.compile(r"\)(?:[ \t\r\n]|const|noexcept|override|final|volatile|&&?|->[^{;]{0,200}){0,40}\{")
-_CPP_FOR_AUTO = re.compile(
-    r"\bfor[ \t]*\([ \t]*(?:const[ \t]+)?auto[ \t]*[*&]{0,2}[ \t]*(?P<n>" + _CPP_IDENT + r")[ \t]*:(?!:)"
+# #3641: a match always ends at the first `{` (no item crosses `{` or `;`), so only whether one exists matters. The
+# lookahead drops a `)` whose `{` is past `;` or further than 40 items can reach; an arrow item that reaches the `{`
+# within its 200 is the final item, taken whole; only a longer one keeps the old backtracking. Was exponential.
+_CPP_BODY_OPEN = re.compile(
+    r"\)(?=[^{;]{0,8080}\{)(?:[ \t\r\n]|const|noexcept|override|final|volatile|&&?+"
+    r"|->(?:[^{;]{0,200}+(?=\{)|(?=[^{;]{201})[^{;]{0,200})){0,40}\{"
 )
-_CPP_CONST_AUTO = re.compile(r"\bconst[ \t]+auto[ \t]*[*&]{0,2}[ \t]*(?P<n>" + _CPP_IDENT + r")\b")
+_CPP_FOR_AUTO = re.compile(
+    r"\bfor[ \t]*+\([ \t]*+(?:const[ \t]++)?auto[ \t]*+[*&]{0,2}+[ \t]*+(?P<n>" + _CPP_IDENT + r")[ \t]*+:(?!:)"
+)
+_CPP_CONST_AUTO = re.compile(r"\bconst[ \t]++auto[ \t]*+[*&]{0,2}+[ \t]*+(?P<n>" + _CPP_IDENT + r")\b")
 _CPP_CONST_WORD = re.compile(r"\bconst\b")
 
 

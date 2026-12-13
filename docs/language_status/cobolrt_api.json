@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 157, "types_public": 119, "members": 1422, "members_public": 912, "members_internal": 510},
+  "summary": {"types": 157, "types_public": 119, "members": 1423, "members_public": 913, "members_internal": 510},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "generated", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -1438,6 +1438,7 @@
       {"id": "cobolrt.cics.DetMq.mqput1(CicsTask,Field,Field,Field,Field,Field,Field,Field,Field)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "generated", "harness"]}
     ]},
     {"id": "cobolrt.dli.DetDli", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/dli/DetDli.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "generated", "harness", "runtime"], "members": [
+      {"id": "cobolrt.dli.DetDli.call(Field,Field)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.dli.DetDli.call(Field,Field,Field,Field...)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "generated", "harness", "runtime"]},
       {"id": "cobolrt.dli.DetDli.checkpoint(Field)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter", "generated", "harness"]},
       {"id": "cobolrt.dli.DetDli.enter(Field...)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "generated", "harness"]},

@@ -202,15 +202,9 @@ class TerminalCommands:
             return None
         typed = [x for x in view.walk() if id(x) in self.g.lifted]
         ids = {id(x) for x in typed}
-        for option, value in opts.items():
-            if option == "INTO" or not value:
-                continue
-            try:
-                used = self.g.resolve(self.ref(value))
-            except (CicsError, Untranslatable):
-                continue  # a literal
-            if (self.g.variant.get(id(used.record or used)) or (None,))[0] == fk[0]:
-                return None
+        names = {x.name for v in self.g.variant_views[fk[0]].values() for x in v.walk()} - {"FILLER"}
+        if any(o != "INTO" and v and names & set(re.findall(r"[A-Z0-9-]+", v.upper())) for o, v in opts.items()):
+            return None
         obj = ""
         for name, k in slots:
             for suffix, kind in (("I", "X"), ("L", "BIN")):

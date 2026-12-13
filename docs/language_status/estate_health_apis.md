@@ -78,11 +78,17 @@ not claimed that z/OS stops there.
 
 ## Not here
 
-* **HCP1BU01** (patient update): out of scope, `LGCMAREA` absent from the clone.
+* **HCP1BU01** (patient update): out of scope as a program, `LGCMAREA` absent from the clone (the borrow below serves
+  HCPRESTW's case only).
 * **REST wrapper PUT paths** (HCPRESTW, HCTRESTW): GET and POST succeed against the seeded tables and both programs run
-  every paragraph, with 19 of 21 net branches (three arms stated infeasible, family R: the `IF` after the closing `RETURN`
-  and after `ASSIGN CHANNEL`). The two arms left in each follow the update LINK. HCPRESTW LINKs HCP1BU01, which cannot be
-  built (`LGCMAREA` above); HCTRESTW LINKs HCT1BU01, which the estate does not hold. Both stay L3 (#9631). HCMRESTW now
+  every paragraph (three arms each are stated infeasible, family R: the `IF` after the closing `RETURN` and after
+  `ASSIGN CHANNEL`). HCPRESTW's case now runs the PUT update too and takes all 21 net branch outcomes: HCP1BU01 builds
+  with `LGCMAREA` borrowed from cics-genapp for that case only (owner ruling 2026-12-12, evidence policy section 11,
+  register X81). That program accepts only request id `01UCUS` and HCPRESTW sends `01UPAT`, so the update returns a code
+  HCPRESTW ignores and changes no row; its own LINKs (`LGUCDB01`, `LGSTSQ`, neither in the estate) are not reached.
+  **HCPRESTW stays below L4** even so: the callee-holes rule (evidence policy section 4) counts those two absent programs,
+  reached or not, and the owner gave no waiver (2026-12-12).
+  HCTRESTW LINKs HCT1BU01, which the estate does not hold: 19 of 21 net branches, L3 (#9631). HCMRESTW now
   has every net branch outcome taken, but the net bar leaves out two paragraphs and 8 branch outcomes stated undefined by
   IBM (family U: its POST and PUT paths read the medication list at subscript 0, and its GET path needs the `HCIMDB01`
   store below) and 3 stated unreachable (family R). Those are not proven runs. It LINKs HCM1BA01 and HCM1BU01, which the

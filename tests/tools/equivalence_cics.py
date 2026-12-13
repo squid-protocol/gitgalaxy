@@ -844,6 +844,12 @@ def _link_item_bytes(source: str, bodies: list[str], copy_dirs: list[Path]) -> d
     return out
 
 
+def as_load_module(source: str, name: str) -> str:
+    """`source` with its PROGRAM-ID the load module name `name`: CICS LINKs a PROGRAM resource, whatever the
+    PROGRAM-ID inside says (#9631: the health estate's HCP1BU01 is GenApp's LGUCUS01 by PROGRAM-ID)."""
+    return re.sub(r"(?im)^(.{6} +PROGRAM-ID\.?\s+['\"]?)[A-Z0-9#@$-]+", lambda m: m.group(1) + name, source, count=1)
+
+
 def translate(source: str, copy_dirs: list[Path] | None = None) -> tuple[str, bool]:
     """A fixed-format CICS program -> (the program the stub runtime runs, whether it takes a
     COMMAREA through LINKAGE). Raises Unsupported naming each command it cannot model. #5119 (X56): an OS/VS COBOL
@@ -2276,12 +2282,12 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
             what = " ".join(child_region_resource(x_source).split()[1:]).upper()
             raise Unsupported(f"{extra['program']}: a RUN TRANSID child's {what} (a region resource): its order "
                               "against its parent's and its siblings' commands is not modelled", ["RUN TRANSID"])  # fmt: skip
-        x_translated, x_ca = translate(x_source, [src])
         name = extra["program"].upper()
+        x_translated, x_ca = translate(as_load_module(x_source, name), [src])
         (src / f"{name}.cbl").write_text(x_translated, encoding=staged)
         subs.append(f"src/{name}.cbl")
         linked[name] = x_ca
-        linked_programs_cov.append({"name": name, "source": common.program_file(case, corpus, extra["program_source"]), "original": x_text,
+        linked_programs_cov.append({"name": name, "source": common.program_file(case, corpus, extra["program_source"]), "original": as_load_module(x_text, name),
                                     "compiled": x_translated, "compiled_name": f"{name}.cbl"})  # fmt: skip
     if case_child_programs(case):  # #4950: a RUN TRANSID child runs its program through the dispatcher
         (src / "EQCICSDR.cbl").write_text(cics_driver(case["program"], has_commarea, True), encoding="ascii")

@@ -47,7 +47,15 @@ def test_bankdata_parm_runs_reach_the_guards_the_one_case_parm_cannot():
     assert len(runs) >= 3 and all(not f.get("plan") and f.get("why") for f in runs.values())
     start_end = {n: [int(x) for x in f["parm"].split(",")[:3]] for n, f in runs.items()}
     assert any(end < start for start, end, _ in start_end.values())  # END < START (l.397)
+    assert any(end == start for start, end, _ in start_end.values())  # the END < START boundary
     assert any(step == 0 for _, _, step in start_end.values())  # step = 0 (l.403)
     assert any(end - start + 1 > 1000 for start, end, _ in start_end.values())  # a COMMIT-COUNT > 1000 (l.579)
     entry = json.loads((EQUIVALENCE / "det_sweep_coverage" / "cbsa-bankdata.json").read_text(encoding="utf-8"))
     assert entry["branches"]["covered"] > 20 and entry["scenarios"] > 6
+
+
+def test_bankdata_parm_is_delimited_both_ways():
+    # UNSTRING ... DELIMITED BY SPACE OR ',' (l.385): the case PARM uses spaces (a JVM argline run PARM cannot), the runs commas
+    case = _case("cbsa-bankdata")
+    assert len(case["parm"].split(" ")) == 4
+    assert any("," in f.get("parm", "") for f in case["faults"])

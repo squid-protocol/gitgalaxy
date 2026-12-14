@@ -31,12 +31,28 @@ h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
 h2 { font-size: 1.25rem; margin: 2.4em 0 0.6em; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
 h3 { font-size: 1.05rem; margin: 1.8em 0 0.4em; }
 .lede { color: var(--muted); margin: 0 0 24px; }
-.meta { font: 13px var(--mono); color: var(--muted); margin: 0 0 28px; }
+.meta { font: 13px var(--mono); color: var(--muted); margin: 0 0 28px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.badge-draft {
+  display: inline-block; font: 600 11px var(--mono); letter-spacing: 1px; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 4px; border: 1px solid rgba(255, 196, 0, 0.55);
+  color: #ffd166; background: rgba(255, 196, 0, 0.08); vertical-align: middle;
+}
+.draft-banner {
+  margin: 0 0 28px; padding: 12px 16px; border-left: 3px solid #ffd166;
+  background: rgba(255, 196, 0, 0.06); color: var(--muted); font-size: 15px; border-radius: 0 6px 6px 0;
+}
+.draft-banner strong { color: #ffd166; }
+.series-nav {
+  margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 15px;
+}
+.series-nav a { text-decoration: none; }
+.series-nav span { display: block; font: 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
 ul.entries { list-style: none; padding: 0; margin: 0; }
 ul.entries li { padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
 ul.entries .title { font-weight: 600; }
 ul.entries .desc { display: block; color: var(--muted); font-size: 15px; }
-ul.entries .date { font: 12px var(--mono); color: var(--muted); }
+ul.entries .date { font: 12px var(--mono); color: var(--muted); margin-right: 8px; }
 pre, code { font-family: var(--mono); font-size: 0.9em; }
 pre { background: var(--panel); border: 1px solid var(--border); padding: 14px 16px; overflow-x: auto; border-radius: 6px; }
 :not(pre) > code { background: var(--panel); padding: 2px 6px; border-radius: 4px; }

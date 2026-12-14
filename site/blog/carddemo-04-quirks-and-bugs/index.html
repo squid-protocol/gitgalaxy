@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04. 12 Quirks and Edge-Case Bugs in AWS CardDemo (And Why a Translator Has to Preserve Them) | GitGalaxy</title>
+<meta name="description" content="Twelve quirks and edge-case defects surfaced in CardDemo—grouped by COBOL semantics, record layout, application logic, and setup fixtures—and why migration has to preserve them first.">
+<link rel="canonical" href="https://gitgalaxy.io/blog/carddemo-04-quirks-and-bugs/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="04. 12 Quirks and Edge-Case Bugs in AWS CardDemo (And Why a Translator Has to Preserve Them) | GitGalaxy">
+<meta property="og:description" content="Twelve quirks and edge-case defects surfaced in CardDemo—grouped by COBOL semantics, record layout, application logic, and setup fixtures—and why migration has to preserve them first.">
+<meta property="og:url" content="https://gitgalaxy.io/blog/carddemo-04-quirks-and-bugs/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"04. 12 Quirks and Edge-Case Bugs in AWS CardDemo (And Why a Translator Has to Preserve Them)","datePublished":"2026-12-14","description":"Twelve quirks and edge-case defects surfaced in CardDemo—grouped by COBOL semantics, record layout, application logic, and setup fixtures—and why migration has to preserve them first.","mainEntityOfPage":"https://gitgalaxy.io/blog/carddemo-04-quirks-and-bugs/","author":{"@type":"Person","name":"Joe Esquibel"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/" aria-current="page">Blog</a>
+<a href="/about/">About</a>
+<a href="https://squid-protocol.github.io/gitgalaxy/">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<h1>04. 12 Quirks and Edge-Case Bugs in AWS CardDemo (And Why a Translator Has to Preserve Them)</h1>
+<p class="meta"><time datetime="2026-12-14">2026-12-14</time> <span class="badge-draft">Draft</span></p>
+<div class="draft-banner">
+<strong>Draft.</strong> These posts are drafts and still changing. Every file link and line number points to <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>).
+</div>
+
+<p>AWS did the mainframe modernization community a real service by open-sourcing <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo">CardDemo</a> under Apache-2.0. It is one of the very few public repositories that looks like a genuine mainframe estate—CICS screens, VSAM files, JCL, Db2, IMS, MQ, and Assembler all wired together.</p>
+<p>When we translated CardDemo to Java and built an equivalence harness to run the original COBOL side-by-side (under GnuCOBOL, a CICS stub, and a real Db2 instance), we didn't stop at happy-path runs. We injected CICS/VSAM faults, pushed branch coverage toward 100%, and ran mutation testing on the translated Java.</p>
+<p>Along the way, that deep pass surfaced a dozen edge-case behaviors and small defects inside the sample application itself. None of this is a knock on CardDemo—in fact, real production mainframes are full of these exact patterns. What makes them interesting is <strong>what kind</strong> of issue each one is, and what happens when a migration tool encounters them.</p>
+<h2 id="at-a-glance-four-kinds-of-findings">At a Glance: Four Kinds of Findings</h2>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>What It Means</th>
+<th>Examples in CardDemo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>COBOL Semantics</strong></td>
+<td>Classic COBOL language behavior (<code>NEXT SENTENCE</code>, table bounds, <code>PIC</code> sizing)</td>
+<td><code>CBTRN03C</code>, <code>COMEN01C</code>, <code>COCRDLIC</code></td>
+</tr>
+<tr>
+<td><strong>Data &amp; Record Layout</strong></td>
+<td>Local record definitions drifting from shared copybooks or unpopulated fields</td>
+<td><code>COCRDUPC</code>, <code>COACTUPC</code></td>
+</tr>
+<tr>
+<td><strong>Application &amp; Error Logic</strong></td>
+<td>Unhandled fault branches, loop-exit conditions, overwritten messages, duplicate <code>DISPLAY</code>s</td>
+<td><code>COACTUPC</code>, <code>COACTVWC</code>, <code>COCRDLIC</code>, <code>COUSR00C</code>, <code>CBCUS01C</code>, <code>CBACT03C</code>, <code>CBTRN01C</code></td>
+</tr>
+<tr>
+<td><strong>Setup &amp; Sample Data</strong></td>
+<td>Reference lookup tables and ASCII/EBCDIC fixtures out of sync with validation rules</td>
+<td><code>CSLKPCDY.cpy</code>, <code>acctdata.txt</code> vs. <code>ACCTDATA.PS</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-cobol-semantics">1. COBOL Semantics</h2>
+<h3 id="1-next-sentence-exits-the-whole-loop-cbtrn03ccbl">1. <code>NEXT SENTENCE</code> exits the whole loop (<code>CBTRN03C.cbl</code>)</h3>
+<p>In <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN03C.cbl#L170-L178"><code>app/cbl/CBTRN03C.cbl#L170-L178</code></a>, the main loop checks each transaction's date against the report window:</p>
+<pre><code class="language-cobol">           PERFORM UNTIL END-OF-FILE = 'Y'
+             IF END-OF-FILE = 'N'
+                PERFORM 1000-TRANFILE-GET-NEXT
+                IF TRAN-PROC-TS (1:10) &gt;= WS-START-DATE
+                   AND TRAN-PROC-TS (1:10) &lt;= WS-END-DATE
+                   CONTINUE
+                ELSE
+                   NEXT SENTENCE
+                END-IF
+</code></pre>
+<p>In COBOL, <code>NEXT SENTENCE</code> jumps to the statement after the next period (<code>.</code>)—which sits after <code>END-PERFORM.</code>. In normal batch runs, the upstream JCL <code>SORT INCLUDE</code> filters out-of-range dates first, so this stays hidden. If an out-of-range record reaches <code>CBTRN03C</code> directly, the loop terminates early without printing grand totals.</p>
+<h3 id="2-out-of-range-menu-options-still-subscript-the-menu-table-comen01ccbl">2. Out-of-range menu options still subscript the menu table (<code>COMEN01C.cbl</code>)</h3>
+<p>In <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COMEN01C.cbl#L127-L138"><code>app/cbl/COMEN01C.cbl#L127-L138</code></a>, invalid option numbers (<code>0</code> or <code>&gt; 11</code>) set <code>WS-ERR-FLG = 'Y'</code>, and then the next <code>IF</code> immediately indexes <code>CDEMO-MENU-OPT-USRTYPE(WS-OPTION)</code> without checking <code>IF NOT ERR-FLG-ON</code>. Under default <code>NOSSRANGE</code>, COBOL reads adjacent working storage rather than throwing an exception.</p>
+<h3 id="3-single-digit-page-counter-wraps-after-page-9-cocrdliccbl">3. Single-digit page counter wraps after page 9 (<code>COCRDLIC.cbl</code>)</h3>
+<p>In <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COCRDLIC.cbl#L237"><code>app/cbl/COCRDLIC.cbl#L237</code></a>, <code>WS-CA-SCREEN-NUM</code> is <code>PIC 9(1)</code>. CardDemo's sample data has 50 cards (8 pages), so it stays latent until page 10 wraps to <code>0</code>.</p>
+<h2 id="2-data-record-layout">2. Data &amp; Record Layout</h2>
+<h3 id="4-unpopulated-cvv-field-on-card-update-cocrdupccbl">4. Unpopulated CVV field on card update (<code>COCRDUPC.cbl</code>)</h3>
+<p>In <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COCRDUPC.cbl#L1461-L1466"><code>app/cbl/COCRDUPC.cbl#L1461-L1466</code></a>, <code>9200-WRITE-PROCESSING</code> moves <code>CCUP-NEW-CVV-CD</code> (declared at <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COCRDUPC.cbl#L306">line 306</a> and never assigned) into <code>CARD-UPDATE-CVV-CD</code> (<code>PIC 9(3)</code>), writing spaces over the card's existing CVV on a confirmed update.</p>
+<h3 id="5-acct-update-record-omits-acct-addr-zip-coactupccbl">5. <code>ACCT-UPDATE-RECORD</code> omits <code>ACCT-ADDR-ZIP</code> (<code>COACTUPC.cbl</code>)</h3>
+<p>In <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COACTUPC.cbl#L418-L433"><code>app/cbl/COACTUPC.cbl#L418-L433</code></a>, the local <code>ACCT-UPDATE-RECORD</code> omits the 10-byte <code>ACCT-ADDR-ZIP</code> field present in <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy"><code>CVACT01Y.cpy</code></a>, shifting <code>ACCT-UPDATE-GROUP-ID</code> into the <code>ACCT-ADDR-ZIP</code> bytes and blanking <code>ACCT-GROUP-ID</code>.</p>
+<h2 id="3-application-error-handling-logic">3. Application &amp; Error-Handling Logic</h2>
+<h3 id="6-unhandled-customer-lock-failure-status-coactupccbl">6. Unhandled customer lock-failure status (<code>COACTUPC.cbl</code>)</h3>
+<p>If the customer <code>READ ... UPDATE</code> fails (<a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COACTUPC.cbl#L3939">line 3939</a>), <code>COULD-NOT-LOCK-CUST-FOR-UPDATE</code> has no <code>WHEN</code> branch in <code>2000-DECIDE-ACTION</code> (<a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COACTUPC.cbl#L2606-L2615">lines 2606–2615</a>), falling into <code>WHEN OTHER</code> and displaying <code>"Changes committed to database"</code> when nothing was rewritten.</p>
+<h3 id="7-missing-account-still-enters-edit-mode-coactupccbl">7. Missing account still enters edit mode (<code>COACTUPC.cbl</code>)</h3>
+<p>When an account lookup returns <code>NOTFND</code>, <code>9000-READ-ACCT</code> does not set the 88-level message flag that the caller tests, so control continues on to read the customer and open the edit screen with zeroed balances.</p>
+<h3 id="8-overwritten-blank-input-message-coactvwccbl">8. Overwritten blank-input message (<code>COACTVWC.cbl</code>)</h3>
+<p>In <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COACTVWC.cbl#L122-L124"><code>app/cbl/COACTVWC.cbl#L122-L124</code></a>, mutation testing showed <code>"Account number not provided"</code> is unconditionally overwritten in the same paragraph by <code>"No input received"</code>.</p>
+<h3 id="9-browse-start-and-endbr-edge-cases-cocrdliccbl-cousr00ccbl">9. Browse-start and <code>ENDBR</code> edge cases (<code>COCRDLIC.cbl</code> &amp; <code>COUSR00C.cbl</code>)</h3>
+<p>Filtered browse in <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COCRDLIC.cbl"><code>COCRDLIC.cbl</code></a> starts from the current page's first card rather than the file start; and in both <code>COCRDLIC</code> and <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COUSR00C.cbl"><code>COUSR00C.cbl</code></a>, a <code>NOTFND</code>/error on <code>STARTBR</code> followed by an unguarded <code>ENDBR</code> abends with <code>INVREQ</code>.</p>
+<h3 id="10-duplicate-display-and-extra-eof-iteration-cbcus01c-cbact03c-cbtrn01c">10. Duplicate <code>DISPLAY</code> and extra EOF iteration (<code>CBCUS01C</code>, <code>CBACT03C</code>, <code>CBTRN01C</code>)</h3>
+<p><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBCUS01C.cbl#L78-L96"><code>CBCUS01C.cbl</code></a> and <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBACT03C.cbl#L78-L96"><code>CBACT03C.cbl</code></a> each <code>DISPLAY</code> every record twice (lines 78 and 96); and <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN01C.cbl"><code>CBTRN01C.cbl</code></a> runs one extra lookup iteration at EOF using the last transaction's card number.</p>
+<h2 id="4-setup-reference-data-fixtures">4. Setup, Reference Data &amp; Fixtures</h2>
+<h3 id="11-statezip-table-format-vs-validation-logic-cslkpcdycpy-coactupccbl">11. State/ZIP table format vs. validation logic (<code>CSLKPCDY.cpy</code> &amp; <code>COACTUPC.cbl</code>)</h3>
+<p><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CSLKPCDY.cpy#L1296"><code>app/cpy/CSLKPCDY.cpy#L1296</code></a> stores digits 2–3 for leading-zero states (<code>'VT50'</code>), while <code>COACTUPC</code> checks digits 1–2 (<code>'05'</code>), rejecting real New England ZIPs like <code>VT 05401</code>. In addition, the sample <code>custdata.txt</code> fixture uses synthetic state/ZIP pairs that do not match the table.</p>
+<h3 id="12-ascii-vs-ebcdic-sample-fixture-divergence-acctdatatxt-vs-acctdataps">12. ASCII vs. EBCDIC sample fixture divergence (<code>acctdata.txt</code> vs. <code>ACCTDATA.PS</code>)</h3>
+<p>On Record 49, <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/data/EBCDIC/AWS.M2.CARDDEMO.ACCTDATA.PS"><code>app/data/EBCDIC/AWS.M2.CARDDEMO.ACCTDATA.PS</code></a> has <code>ACCT-ADDR-ZIP = "ZEROAPR   "</code>, whereas <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/data/ASCII/acctdata.txt"><code>app/data/ASCII/acctdata.txt</code></a> has <code>"A000000000"</code>.</p>
+<h2 id="the-modernization-lesson-preserve-first-fix-second">The Modernization Lesson: Preserve First, Fix Second</h2>
+<p>In a real migration, <strong>separating translation from bug-fixing is essential</strong>:</p>
+<ol>
+<li><strong>First, prove behavioral equivalence.</strong> Reproduce the original system—including its quirks, edge cases, and fault behavior—so cutover carries zero undocumented behavioral drift.</li>
+<li><strong>Second, fix defects intentionally.</strong> Once equivalence is proven, fixing <code>COCRDUPC</code>'s CVV mapping or adding <code>WHEN COULD-NOT-LOCK-CUST-FOR-UPDATE</code> becomes a small, reviewable, single-purpose PR with its own ticket and test—not an accidental side effect of translation.</li>
+</ol>
+<nav class="series-nav" aria-label="Series navigation">
+  <div><span>Previous</span><a href="/blog/carddemo-03-mapping-dependencies/">&larr; 03. Mapping Mainframe Dependencies</a></div>
+  <div><span>Next</span><a href="/blog/carddemo-05-translating-to-java/">05. Translating CardDemo to Java &rarr;</a></div>
+</nav>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

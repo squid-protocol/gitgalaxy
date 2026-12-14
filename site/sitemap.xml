@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://gitgalaxy.io/</loc></url>
-<url><loc>https://gitgalaxy.io/blog/</loc></url>
+<url><loc>https://gitgalaxy.io/blog/</loc><lastmod>2026-12-14</lastmod></url>
 <url><loc>https://gitgalaxy.io/about/</loc></url>
+<url><loc>https://gitgalaxy.io/blog/carddemo-07-the-hard-14/</loc><lastmod>2026-12-14</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/carddemo-06-proving-equivalence/</loc><lastmod>2026-12-14</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/carddemo-05-translating-to-java/</loc><lastmod>2026-12-14</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/carddemo-04-quirks-and-bugs/</loc><lastmod>2026-12-14</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/carddemo-03-mapping-dependencies/</loc><lastmod>2026-12-14</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/carddemo-02-day1-assessment/</loc><lastmod>2026-12-14</lastmod></url>
+<url><loc>https://gitgalaxy.io/blog/carddemo-01-teardown/</loc><lastmod>2026-12-14</lastmod></url>
 </urlset>

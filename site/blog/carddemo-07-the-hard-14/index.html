@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07. The Hard 14: Assembler, Control Blocks, IMS, and MQ | GitGalaxy</title>
+<meta name="description" content="A line-by-line look at the 14 CardDemo programs that stayed at L0: 6 IMS DB programs, 3 MQ services missing vendor copybooks, 3 z/OS control-block and Assembler programs, and 2 single-hole near-misses.">
+<link rel="canonical" href="https://gitgalaxy.io/blog/carddemo-07-the-hard-14/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="07. The Hard 14: Assembler, Control Blocks, IMS, and MQ | GitGalaxy">
+<meta property="og:description" content="A line-by-line look at the 14 CardDemo programs that stayed at L0: 6 IMS DB programs, 3 MQ services missing vendor copybooks, 3 z/OS control-block and Assembler programs, and 2 single-hole near-misses.">
+<meta property="og:url" content="https://gitgalaxy.io/blog/carddemo-07-the-hard-14/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"07. The Hard 14: Assembler, Control Blocks, IMS, and MQ","datePublished":"2026-12-14","description":"A line-by-line look at the 14 CardDemo programs that stayed at L0: 6 IMS DB programs, 3 MQ services missing vendor copybooks, 3 z/OS control-block and Assembler programs, and 2 single-hole near-misses.","mainEntityOfPage":"https://gitgalaxy.io/blog/carddemo-07-the-hard-14/","author":{"@type":"Person","name":"Joe Esquibel"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/" aria-current="page">Blog</a>
+<a href="/about/">About</a>
+<a href="https://squid-protocol.github.io/gitgalaxy/">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<h1>07. The Hard 14: Assembler, Control Blocks, IMS, and MQ</h1>
+<p class="meta"><time datetime="2026-12-14">2026-12-14</time> <span class="badge-draft">Draft</span></p>
+<div class="draft-banner">
+<strong>Draft.</strong> These posts are drafts and still changing. Every hole count, refusal reason, and file link comes from GitGalaxy's evidence report on <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>).
+</div>
+
+<p>In Post 5, we saw that <strong>30 of CardDemo's 44 COBOL programs</strong> translate whole with zero holes—and <strong>26</strong> already run equivalent against our GnuCOBOL + CICS + Db2 oracle.</p>
+<p>In any honest mainframe modernization report, the most valuable page is not the 30 programs that sailed through. It is the <strong>14 programs that stayed at L0</strong>. Because our deterministic translator refuses to guess, every blocker across those 14 programs is named explicitly—<strong>3 whole-program refusals</strong> and <strong>68 individual <code>Hole</code>s</strong>.</p>
+<h2 id="the-14-l0-programs-by-blocker-category">The 14 L0 Programs by Blocker Category</h2>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th style="text-align: right;">Programs</th>
+<th>Exact Blockers Reported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. IMS DB (<code>EXEC DLI</code> / <code>CBLTDLI</code>)</strong></td>
+<td style="text-align: right;">6</td>
+<td><code>CBPAUP0C</code> (11 holes), <code>COPAUS0C</code> (14), <code>COPAUS1C</code> (15), <code>DBUNLDGS</code> (5), <code>PAUDBLOD</code> (4), <code>PAUDBUNL</code> (3)</td>
+</tr>
+<tr>
+<td><strong>2. IBM MQ &amp; Missing Vendor Copybooks</strong></td>
+<td style="text-align: right;">3</td>
+<td><code>COPAUA0C</code> (<code>CMQODV</code>), <code>COACCT01</code> (<code>CMQGMOV</code>), <code>CODATE01</code> (<code>CMQGMOV</code>) — refused whole</td>
+</tr>
+<tr>
+<td><strong>3. z/OS Control Blocks, <code>ALTER</code> &amp; Assembler</strong></td>
+<td style="text-align: right;">3</td>
+<td><code>CBSTM03A</code> (9 holes), <code>CBSTM03B</code> (3), <code>COBSWAIT</code> (2)</td>
+</tr>
+<tr>
+<td><strong>4. One-Hole Near-Misses</strong></td>
+<td style="text-align: right;">2</td>
+<td><code>COTRTLIC</code> (1 hole: dynamic <code>CALL</code>), <code>COPAUS2C</code> (1 hole: <code>ASKTIME NOHANDLE</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-ims-db-hierarchical-databases-dont-map-one-to-one-6-programs">1. IMS DB: Hierarchical Databases Don't Map One-to-One (6 Programs)</h2>
+<p>Six L0 programs live in <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-authorization-ims-db2-mq"><code>app/app-authorization-ims-db2-mq/</code></a> and talk to <strong>IMS DB</strong>: <code>CBPAUP0C</code>, <code>COPAUS0C</code>, and <code>COPAUS1C</code> via <code>EXEC DLI</code> / <code>DIBSTAT</code>, and <code>DBUNLDGS</code>, <code>PAUDBLOD</code>, and <code>PAUDBUNL</code> via <code>ENTRY 'DLITCBL'</code> + <code>CALL 'CBLTDLI'</code>. Most of their COBOL still translates cleanly (<code>COPAUS0C</code> translates 356 of 370 statements), leaving only the IMS boundaries explicitly marked for an architectural decision (hierarchical segments to relational or document storage).</p>
+<h2 id="2-ibm-mq-missing-vendor-copybooks-3-programs-refused-whole">2. IBM MQ &amp; Missing Vendor Copybooks (3 Programs Refused Whole)</h2>
+<p><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-authorization-ims-db2-mq/cbl/COPAUA0C.cbl"><code>COPAUA0C.cbl</code></a> (<code>missing copybook CMQODV</code>), <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-vsam-mq/cbl/COACCT01.cbl"><code>COACCT01.cbl</code></a> (<code>missing copybook CMQGMOV</code>), and <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-vsam-mq/cbl/CODATE01.cbl"><code>CODATE01.cbl</code></a> (<code>missing copybook CMQGMOV</code>) depend on IBM MQ product copybooks from mainframe <code>SYSLIB</code> libraries that are not in the repository. Without the exact copybook bytes, refusing by name is the only honest answer.</p>
+<h2 id="3-zos-control-blocks-alter-and-assembler-3-programs">3. z/OS Control Blocks, <code>ALTER</code>, and Assembler (3 Programs)</h2>
+<ul>
+<li><strong><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBSTM03A.CBL"><code>CBSTM03A.CBL</code></a> (415/424 statements, 9 holes):</strong> Uses <code>SET ADDRESS OF</code> pointer chains to walk z/OS control blocks (<code>PSA</code> → <code>TCB</code> → <code>TIOT</code>) and uses legacy <code>ALTER</code> (self-modifying <code>GO TO</code> targets).</li>
+<li><strong><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBSTM03B.CBL"><code>CBSTM03B.CBL</code></a> (50/53 statements, 3 holes):</strong> I/O subprogram for <code>CBSTM03A</code> on <code>TRNX-FILE</code>.</li>
+<li><strong><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COBSWAIT.cbl"><code>COBSWAIT.cbl</code></a> (2/4 statements, 2 holes):</strong> Reads <code>SYSIN</code> and calls <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/asm/MVSWAIT.asm"><code>app/asm/MVSWAIT.asm</code></a>, an HLASM timer routine.</li>
+</ul>
+<h2 id="4-two-one-hole-near-misses-why-l0-is-strict">4. Two "One-Hole" Near-Misses (Why L0 Is Strict)</h2>
+<ul>
+<li><strong><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-transaction-type-db2/cbl/COTRTLIC.cbl"><code>COTRTLIC.cbl</code></a> (631/632 statements, 1 hole):</strong> Passes <strong>27 of 27 live Db2 scenarios</strong>, held at L0 by one dynamic <code>CALL</code> to <code>DSNTIAC</code>.</li>
+<li><strong><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-authorization-ims-db2-mq/cbl/COPAUS2C.cbl"><code>COPAUS2C.cbl</code></a> (55/56 statements, 1 hole):</strong> Passes <strong>5 of 5 scenarios</strong> at 100% paragraph and branch coverage, held at L0 by one <code>EXEC CICS ASKTIME NOHANDLE</code> hole.</li>
+</ul>
+<p>Keeping both at L0 is intentional: <strong>L1 means zero holes, no exceptions.</strong> That is what a real modernization plan looks like: not a promise that everything converts magically, but a clear map separating what can be <strong>translated and proven automatically</strong> from the exact handful of architectural boundaries that deserve human engineering.</p>
+<nav class="series-nav" aria-label="Series navigation">
+  <div><span>Previous</span><a href="/blog/carddemo-06-proving-equivalence/">&larr; 06. Proving Equivalence Without a Mainframe</a></div>
+  <div><span>Series</span><a href="/blog/">Back to GitGalaxy Blog</a></div>
+</nav>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

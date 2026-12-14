@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03. Mapping Mainframe Dependencies by Example: Calls, Copybooks, JCL, Orphans, and Dynamic Dispatch | GitGalaxy</title>
+<meta name="description" content="Concrete CardDemo examples of program-to-program calls, shared copybooks, JCL-to-dataset-to-program wiring, indirect data coupling, orphaned paragraphs, and dynamic dispatch.">
+<link rel="canonical" href="https://gitgalaxy.io/blog/carddemo-03-mapping-dependencies/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="03. Mapping Mainframe Dependencies by Example: Calls, Copybooks, JCL, Orphans, and Dynamic Dispatch | GitGalaxy">
+<meta property="og:description" content="Concrete CardDemo examples of program-to-program calls, shared copybooks, JCL-to-dataset-to-program wiring, indirect data coupling, orphaned paragraphs, and dynamic dispatch.">
+<meta property="og:url" content="https://gitgalaxy.io/blog/carddemo-03-mapping-dependencies/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"03. Mapping Mainframe Dependencies by Example: Calls, Copybooks, JCL, Orphans, and Dynamic Dispatch","datePublished":"2026-12-14","description":"Concrete CardDemo examples of program-to-program calls, shared copybooks, JCL-to-dataset-to-program wiring, indirect data coupling, orphaned paragraphs, and dynamic dispatch.","mainEntityOfPage":"https://gitgalaxy.io/blog/carddemo-03-mapping-dependencies/","author":{"@type":"Person","name":"Joe Esquibel"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/" aria-current="page">Blog</a>
+<a href="/about/">About</a>
+<a href="https://squid-protocol.github.io/gitgalaxy/">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<h1>03. Mapping Mainframe Dependencies by Example: Calls, Copybooks, JCL, Orphans, and Dynamic Dispatch</h1>
+<p class="meta"><time datetime="2026-12-14">2026-12-14</time> <span class="badge-draft">Draft</span></p>
+<div class="draft-banner">
+<strong>Draft.</strong> These posts are drafts and still changing. Every file path, line number, and query result comes from <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>) and a full-precision GitGalaxy scan.
+</div>
+
+<p>In a modern TypeScript or Java codebase, finding dependencies mostly means reading <code>import</code> statements and method calls.</p>
+<p>On a mainframe, <code>CALL</code> is only one of half a dozen ways two pieces of code depend on each other. Programs hand control across CICS transactions via <code>XCTL</code>, submit batch jobs through an internal reader, share fixed-byte layouts through copybooks, and pass state silently through VSAM datasets and Db2 tables without ever naming each other in code.</p>
+<p>Using concrete examples straight from AWS CardDemo, here is how you untangle all six layers of mainframe dependencies—and where static analysis hits real edge cases like orphaned paragraphs and dynamic dispatch.</p>
+<h2 id="1-program-to-program-relationships-five-different-mechanisms">1. Program-to-Program Relationships (Five Different Mechanisms)</h2>
+<p>Even inside a 44-program sample app, CardDemo uses <strong>five distinct mechanisms</strong> for one program to invoke another:</p>
+<table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>Concrete CardDemo Example</th>
+<th>What Happens at Runtime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Static COBOL <code>CALL</code></strong></td>
+<td><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBSTM03A.CBL#L351"><code>CBSTM03A.CBL#L351</code></a> → <code>CALL 'CBSTM03B' USING WS-M03B-AREA</code></td>
+<td>Direct subroutine call inside the same batch step (also <code>COACTUPC</code> → <code>CALL 'CSUTLDTC'</code>, <code>CBACT01C</code> → <code>CALL 'COBDATFT'</code>, <code>COBSWAIT</code> → <code>CALL 'MVSWAIT'</code>)</td>
+</tr>
+<tr>
+<td><strong>CICS <code>LINK</code></strong></td>
+<td><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-authorization-ims-db2-mq/cbl/COPAUS1C.cbl#L248-L250"><code>COPAUS1C.cbl#L248-L250</code></a> → <code>EXEC CICS LINK PROGRAM(WS-PGM-AUTH-FRAUD)</code></td>
+<td>Calls <code>COPAUS2C</code> (Db2 fraud insert) and <strong>returns</strong> to <code>COPAUS1C</code></td>
+</tr>
+<tr>
+<td><strong>CICS <code>XCTL</code></strong></td>
+<td><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COCRDLIC.cbl#L402-L404"><code>COCRDLIC.cbl#L402-L404</code></a> → <code>EXEC CICS XCTL PROGRAM(LIT-MENUPGM)</code></td>
+<td>Transfers control to <code>COMEN01C</code> <strong>without returning</strong></td>
+</tr>
+<tr>
+<td><strong>CICS <code>RETURN TRANSID</code></strong></td>
+<td>Every interactive screen (<code>COSGN00C</code>, <code>COACTUPC</code>, ...)</td>
+<td>Ends the task and names the next CICS transaction ID wired in <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/csd/CARDDEMO.CSD"><code>CARDDEMO.CSD</code></a></td>
+</tr>
+<tr>
+<td><strong>Online-to-Batch <code>INTRDR</code></strong></td>
+<td><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CORPT00C.cbl"><code>CORPT00C.cbl</code></a> → writes <code>TRNRPT00</code> (<code>EXEC TRANREPT</code>) to the Internal Reader</td>
+<td>An online 3270 screen submits a batch JCL job (<code>CBTRN03C</code>) asynchronously</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-shared-copybooks-compile-time-layout-coupling">2. Shared Copybooks (Compile-Time &amp; Layout Coupling)</h2>
+<p>In COBOL, <code>COPY</code> statements inline shared record layouts at compile time, making copybooks the highest blast-radius files in the repository:</p>
+<ul>
+<li><strong><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/COCOM01Y.cpy"><code>app/cpy/COCOM01Y.cpy</code></a></strong> (<code>CARDDEMO-COMMAREA</code>) has <strong>21 inbound importers</strong>—every interactive CICS screen depends on its exact byte layout to pass session state across <code>XCTL</code> and <code>RETURN</code>.</li>
+<li><strong><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy"><code>app/cpy/CVACT01Y.cpy</code></a></strong> (the 300-byte <code>ACCOUNT-RECORD</code>) has <strong>14 inbound importers spanning all four subsystems</strong>: Core Online (<code>COACTVWC</code>, <code>COACTUPC</code>, <code>COBIL00C</code>, <code>COTRN02C</code>), Core Batch (<code>CBACT01C</code>, <code>CBACT04C</code>, <code>CBTRN01C</code>, <code>CBTRN02C</code>, <code>CBSTM03A</code>, <code>CBEXPORT</code>, <code>CBIMPORT</code>), IMS/Db2/MQ (<code>COPAUA0C</code>, <code>COPAUS0C</code>), and VSAM/MQ (<code>COACCT01</code>).</li>
+</ul>
+<p>None of those 14 programs <code>CALL</code> each other—yet resizing one field in <code>CVACT01Y.cpy</code> touches all 14.</p>
+<h2 id="3-jcl-jobs-datasets-programs-the-three-hop-wiring">3. JCL Jobs → Datasets → Programs (The Three-Hop Wiring)</h2>
+<p>A COBOL batch program never hardcodes a physical filename. Wiring a batch job to its data takes <strong>three hops</strong> across COBOL and JCL.</p>
+<p>Take <strong><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/jcl/POSTTRAN.jcl"><code>app/jcl/POSTTRAN.jcl</code></a></strong>:</p>
+<ol>
+<li><strong>JCL Step → Program:</strong> Line 23 runs <code>STEP15 EXEC PGM=CBTRN02C</code>.</li>
+<li><strong>JCL DD → Physical z/OS Dataset (<code>DSN</code>):</strong> Lines 28–41 bind six logical DD names to physical datasets:
+   - <code>TRANFILE</code> → <code>AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS</code> (<code>DISP=SHR</code>)
+   - <code>DALYTRAN</code> → <code>AWS.M2.CARDDEMO.DALYTRAN.PS</code> (<code>DISP=SHR</code>)
+   - <code>XREFFILE</code> → <code>AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS</code> (<code>DISP=SHR</code>)
+   - <code>DALYREJS</code> → <code>AWS.M2.CARDDEMO.DALYREJS</code> (<code>DISP=NEW</code>)
+   - <code>ACCTFILE</code> → <code>AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS</code> (<code>DISP=SHR</code>)
+   - <code>TCATBALF</code> → <code>AWS.M2.CARDDEMO.TCATBALF.VSAM.KSDS</code> (<code>DISP=SHR</code>)</li>
+<li><strong>COBOL <code>SELECT ... ASSIGN TO</code> → DD Name:</strong> Inside <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/CBTRN02C.cbl"><code>CBTRN02C.cbl</code></a>, <code>SELECT ACCOUNT-FILE ASSIGN TO ACCTFILE</code> links the internal COBOL handle to the JCL DD, and <code>OPEN I-O</code> confirms it both reads and mutates <code>ACCTDATA.VSAM.KSDS</code>.</li>
+</ol>
+<p>Online CICS programs follow a parallel three-hop chain: <code>EXEC CICS READ DATASET('CXACAIX')</code> in <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COACTUPC.cbl"><code>COACTUPC.cbl</code></a> → <code>DEFINE FILE(CXACAIX)</code> in <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/csd/CARDDEMO.CSD"><code>CARDDEMO.CSD</code></a> → <code>IDCAMS DEFINE PATH</code> / <code>DEFINE AIX (KEYS(11 25))</code> in <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/jcl/XREFFILE.jcl"><code>XREFFILE.jcl</code></a>.</p>
+<h2 id="4-direct-vs-indirect-dependencies">4. Direct vs. Indirect Dependencies</h2>
+<pre><code class="language-text">  Direct Control (XCTL)             Indirect Data Coupling (Zero CALL/XCTL)
+  ─────────────────────             ───────────────────────────────────────
+  COSGN00C ─► COMEN01C ─► COBIL00C ──(REWRITE)──► ACCTDATA.VSAM.KSDS ─ ─► POSTTRAN (CBTRN02C)
+                                   ──(WRITE)────► TRANSACT.VSAM.KSDS ─ ─► INTCALC  (CBACT04C)
+                                                                     ─ ─► TRANREPT (CBTRN03C)
+                                                                     ─ ─► CREASTMT (CBSTM03A)
+
+  Cross-Database Bridge (Db2 → VSAM):
+  COTRTUPC ─(SQL UPDATE)─► Db2 TRANSACTION_TYPE ─(TRANEXTR/DSNTIAUL)─► TRANTYPE VSAM ─► CBTRN03C
+</code></pre>
+<ul>
+<li><strong>Direct dependency:</strong> <code>COSGN00C</code> → <code>COMEN01C</code> → <code>COBIL00C</code>. Visible immediately from <code>XCTL</code>.</li>
+<li><strong>Indirect data dependency:</strong> <code>COBIL00C</code> (online Bill Payment) zeroes an account's balance in <code>ACCTDAT</code> and writes a payment record to <code>TRANSACT</code>. Hours later, <code>CBTRN02C</code>, <code>CBACT04C</code>, <code>CBTRN03C</code>, and <code>CBSTM03A</code> all consume those exact records with zero direct call edges between them.</li>
+<li><strong>Indirect cross-database dependency:</strong> <code>COTRTUPC</code> updates Db2 <code>TRANSACTION_TYPE</code>; nightly <code>TRANEXTR</code> dumps it to <code>TRANTYPE</code> VSAM, which <code>CBTRN03C</code> reads.</li>
+</ul>
+<h2 id="5-orphaned-code-and-the-entry-point-trap">5. Orphaned Code (And the Entry-Point Trap)</h2>
+<p>Querying GitGalaxy's <code>function_data</code> call graph on CardDemo immediately surfaces concrete orphaned paragraphs with <strong>zero <code>PERFORM</code> or <code>GO TO</code> callers</strong> anywhere in their file:</p>
+<ul>
+<li><strong><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COCRDLIC.cbl"><code>COCRDLIC.cbl</code></a>:</strong> <code>SEND-PLAIN-TEXT</code> (<a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COCRDLIC.cbl#L1422">line 1422</a>) and <code>SEND-LONG-TEXT</code> (<a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COCRDLIC.cbl#L1441">line 1441</a>)—never invoked.</li>
+<li><strong><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COCRDSLC.cbl"><code>COCRDSLC.cbl</code></a>:</strong> <code>9150-GETCARD-BYACCT</code> (<a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COCRDSLC.cbl#L779">line 779</a>) and <code>SEND-LONG-TEXT</code> (<a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COCRDSLC.cbl#L820">line 820</a>)—leftover lookup and display routines with zero callers.</li>
+<li><strong><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COACTUPC.cbl"><code>COACTUPC.cbl</code></a>:</strong> <code>1230-EDIT-ALPHANUM-REQD</code> (<a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COACTUPC.cbl#L1955">line 1955</a>) and <code>1240-EDIT-ALPHANUM-OPT</code> (<a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COACTUPC.cbl#L2061">line 2061</a>)—unreferenced validation paragraphs.</li>
+</ul>
+<p><strong>The entry-point trap:</strong> A naive "zero inbound callers" query also flags <code>0000-MAIN</code> in every program, and at the program level flags top-level CICS transactions or batch jobs unless you cross-reference <code>CARDDEMO.CSD</code> (<code>DEFINE TRANSACTION</code>) and JCL (<code>EXEC PGM=</code>). Good orphan detection always subtracts declared entry points—and checks dynamic callers—before calling anything dead.</p>
+<h2 id="6-dynamic-calls-where-literals-disappear">6. Dynamic Calls (Where Literals Disappear)</h2>
+<p>CardDemo includes three real-world flavors of dynamic dispatch:</p>
+<ol>
+<li><strong>Constant-backed dynamic <code>CALL</code>:</strong> <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-transaction-type-db2/cpy/CSDB2RPY.cpy#L57"><code>CSDB2RPY.cpy#L57</code></a> executes <code>CALL LIT-DSNTIAC USING DFHEIBLK</code>—syntactically a dynamic <code>CALL</code> via identifier, even though <code>LIT-DSNTIAC</code> is a <code>WORKING-STORAGE</code> constant (<code>VALUE 'DSNTIAC'</code>).</li>
+<li><strong>Table-driven CICS <code>XCTL</code>:</strong> <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COMEN01C.cbl#L156-L158"><code>COMEN01C.cbl#L156-L158</code></a> executes <code>EXEC CICS XCTL PROGRAM(CDEMO-MENU-OPT-PGMNAME(WS-OPTION))</code>. Resolving it statically requires reading the 11-entry <code>VALUE</code> table in <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/COMEN02Y.cpy"><code>COMEN02Y.cpy</code></a> to enumerate all 11 candidate targets.</li>
+<li><strong>Caller-supplied <code>COMMAREA</code> return <code>XCTL</code>:</strong> <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COCRDUPC.cbl#L473-L475"><code>COCRDUPC.cbl#L473-L475</code></a> and <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-transaction-type-db2/cbl/COTRTLIC.cbl#L620-L622"><code>COTRTLIC.cbl#L620-L622</code></a> execute <code>EXEC CICS XCTL PROGRAM(CDEMO-TO-PROGRAM)</code>—populated inside <code>CARDDEMO-COMMAREA</code> by whichever screen navigated there, requiring inter-procedural tracking across callers.</li>
+</ol>
+<p>Combining all six layers into one queryable graph turns 44 seemingly disconnected COBOL files into a complete impact map.</p>
+<nav class="series-nav" aria-label="Series navigation">
+  <div><span>Previous</span><a href="/blog/carddemo-02-day1-assessment/">&larr; 02. Day 1 on a Mainframe Estate</a></div>
+  <div><span>Next</span><a href="/blog/carddemo-04-quirks-and-bugs/">04. 12 Quirks and Edge-Case Bugs in CardDemo &rarr;</a></div>
+</nav>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

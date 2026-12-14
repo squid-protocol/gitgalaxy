@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05. Translating CardDemo to Java: Deterministic Translation and the L0–L5 Evidence Ladder | GitGalaxy</title>
+<meta name="description" content="Separating behavior (deterministic byte-exact Java) from readability (method-by-method LLM refinement under proof), and where all 44 CardDemo programs land on the L0–L5 evidence ladder.">
+<link rel="canonical" href="https://gitgalaxy.io/blog/carddemo-05-translating-to-java/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="05. Translating CardDemo to Java: Deterministic Translation and the L0–L5 Evidence Ladder | GitGalaxy">
+<meta property="og:description" content="Separating behavior (deterministic byte-exact Java) from readability (method-by-method LLM refinement under proof), and where all 44 CardDemo programs land on the L0–L5 evidence ladder.">
+<meta property="og:url" content="https://gitgalaxy.io/blog/carddemo-05-translating-to-java/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"05. Translating CardDemo to Java: Deterministic Translation and the L0–L5 Evidence Ladder","datePublished":"2026-12-14","description":"Separating behavior (deterministic byte-exact Java) from readability (method-by-method LLM refinement under proof), and where all 44 CardDemo programs land on the L0–L5 evidence ladder.","mainEntityOfPage":"https://gitgalaxy.io/blog/carddemo-05-translating-to-java/","author":{"@type":"Person","name":"Joe Esquibel"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/" aria-current="page">Blog</a>
+<a href="/about/">About</a>
+<a href="https://squid-protocol.github.io/gitgalaxy/">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<h1>05. Translating CardDemo to Java: Deterministic Translation and the L0–L5 Evidence Ladder</h1>
+<p class="meta"><time datetime="2026-12-14">2026-12-14</time> <span class="badge-draft">Draft</span></p>
+<div class="draft-banner">
+<strong>Draft.</strong> These posts are drafts and still changing. Translation and evidence numbers are measured on <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>).
+</div>
+
+<p>Most COBOL-to-Java tools start with the same pitch: hand a COBOL program to an AI model, ask for clean Java, and hope the tests pass.</p>
+<p>In practice, that fuses two very different problems into one gamble: <strong>deciding what the program does</strong> and <strong>deciding how the Java should read</strong>. GitGalaxy flips the order. <strong>Behavior is decided once, deterministically, with no AI model.</strong> Readability comes <em>after</em> equivalence is proven—and every step is gated by an automated proof.</p>
+<h2 id="1-the-three-stage-pipeline">1. The Three-Stage Pipeline</h2>
+<p><a href="/blog/media/translation-flow-loop.gif"><img src="/blog/media/translation-flow-loop.gif" alt="Animation of one real run of the CICS to Java pipeline on the CardDemo estate: its kinds of file funnel into the GitGalaxy scan, a blocker report loop counts down the programs still blocked, then verified facts, the Spring Boot project and the Java runtime feed the deterministic Java, which keeps the COBOL as comments, a model rewrites one program into plain Java, and three loops turn: the equivalence harness with its evidence ladder, the rewrite loop and the mutation loop, with what the harness finds looping back to fix the translator and improve the deterministic Java, and with the run's real clock along the bottom"></a></p>
+<p class="lede"><strong>CICS to Java Translation Workflow — data from the CardDemo estate.</strong> Every count comes from that run, and the bar is its real clock. <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/media/README.md#one-estate-cics-to-java">How it is made</a>.</p>
+
+<pre><code class="language-text">  Original COBOL ──► (1) det_port.py (no LLM) ──► (2) Equivalence Proof (GnuCOBOL + CICS + Db2)
+                         Byte-exact Storage/Field      Every scenario + injected faults
+                                                                  │
+                                                                  ▼ proven
+                     (3) Make Readable Under Proof ──► Re-Prove Every Method ──► Human Sign-Off
+                         (--style structured --typed   Pass -&gt; Keep              (port_runner review)
+                          or det_refine.py, 1 method)  Fail -&gt; Retry / Revert
+</code></pre>
+<h3 id="stage-1-faithful-by-construction-det_portpy-no-llm">Stage 1: Faithful by Construction (<code>det_port.py</code>, no LLM)</h3>
+<p>Given the same COBOL source, the deterministic translator emits the exact same Java 17 service every time: <code>WORKING-STORAGE</code>, <code>LINKAGE</code>, <code>FD</code> records, and BMS maps become byte-exact <code>Storage</code> arrays (<code>byte[]</code>) with <code>Field</code> views; COBOL rules (<code>MOVE</code>, truncation, padding, overpunch signs) live once in a plain Java 17 runtime (<code>cobolrt</code>); paragraphs route through a dispatcher so <code>GO TO</code> and <code>PERFORM ... THRU</code> work identically; and <strong>any unsupported statement becomes an explicit <code>throw new Hole("line N: ...")</code></strong>—never a guess.</p>
+<h3 id="stage-2-prove-equivalence-first">Stage 2: Prove Equivalence First</h3>
+<p>Before any model touches a line of Java, the harness runs the original COBOL (GnuCOBOL <code>-std=ibm -fsign=EBCDIC</code> + CICS stub + live IBM Db2) alongside the generated Java on the same inputs and injected faults.</p>
+<h3 id="stage-3-make-it-readable-under-proof">Stage 3: Make It Readable <em>Under Proof</em></h3>
+<ol>
+<li><strong>Deterministic cleanup (<code>--style structured --typed</code>):</strong> Cuts batch runtime calls by <strong>36%</strong> with zero LLM involvement.</li>
+<li><strong>Method-by-method LLM refinement (<code>det_refine.py</code>):</strong> Hands <strong>one paragraph method at a time</strong> to a model for Javadoc, named 88-level predicates, and helper extraction. After every method, the harness re-proves; if behavior changed, it retries once with the diff or reverts.</li>
+</ol>
+<h3 id="case-study-refactoring-coactupc-under-proof">Case Study: Refactoring <code>COACTUPC</code> Under Proof</h3>
+<p>CardDemo's heaviest program (<a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COACTUPC.cbl"><code>app/cbl/COACTUPC.cbl</code></a>: <strong>4,236 lines, 66 <code>GO TO</code>s, 109 paragraph methods</strong>) translated <strong>1,415/1,415 statements with 0 holes</strong>. Then <code>det_refine.py</code> refined all <strong>109 methods</strong> one by one: <strong>109 kept</strong> (98 first-try, 11 on retry, <strong>0 reverted</strong>), cutting <code>Cobol.*</code> runtime calls from <strong>3,614 to 1,347 (−63%)</strong>. When <strong>83 held-out per-field scenarios</strong> were added later, the refined port passed all <strong>137 scenarios (405 of 405 events equal)</strong> unchanged.</p>
+<h2 id="2-the-l0l5-evidence-ladder">2. The L0–L5 Evidence Ladder</h2>
+<blockquote>
+<p><strong>Honest disclosure:</strong> CardDemo is a <strong>burned estate</strong> for us—we developed the translator and harness against it. These numbers measure how far the pipeline reaches on a development estate, not a blind benchmark.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Name</th>
+<th style="text-align: right;">CardDemo Programs</th>
+<th>Notable Programs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>L4</strong></td>
+<td><strong>Branch coverage</strong> <em>(100% para + net branch)</em></td>
+<td style="text-align: right;"><strong>11</strong></td>
+<td><code>COSGN00C</code>, <code>COADM01C</code>, <code>COBIL00C</code>, <code>COCRDSLC</code>, <code>COTRN00C</code>–<code>02C</code>, <code>COUSR00C</code>–<code>03C</code></td>
+</tr>
+<tr>
+<td><strong>L3</strong></td>
+<td><strong>Paragraph coverage</strong> <em>(100% live para)</em></td>
+<td style="text-align: right;"><strong>3</strong></td>
+<td><code>COCRDLIC</code> (45 scenarios, 99.3% net branches), <code>COMEN01C</code> (96.7%), <code>CORPT00C</code> (98.1%)</td>
+</tr>
+<tr>
+<td><strong>L2</strong></td>
+<td><strong>Executed equivalent</strong> <em>(all scenarios equal)</em></td>
+<td style="text-align: right;"><strong>12</strong></td>
+<td><code>COACTUPC</code> (137 scenarios), <code>COACTVWC</code> (20), <code>COTRTUPC</code> (34 Db2), plus 9 batch programs</td>
+</tr>
+<tr>
+<td><strong>L1</strong></td>
+<td><strong>Translated whole</strong> <em>(0 holes)</em></td>
+<td style="text-align: right;"><strong>4</strong></td>
+<td><code>COBTUPDT</code>, <code>CBEXPORT</code>, <code>CBIMPORT</code>, <code>COCRDUPC</code> <em>(held at L1 by the CVV-spaces quirk from Post 4)</em></td>
+</tr>
+<tr>
+<td><strong>L0</strong></td>
+<td><strong>Inventoried</strong> <em>(holes or refused)</em></td>
+<td style="text-align: right;"><strong>14</strong></td>
+<td>6 IMS DB, 3 MQ missing vendor copybooks, 3 control-block/Assembler, 2 single-hole near-misses</td>
+</tr>
+<tr>
+<td><strong>L5</strong></td>
+<td><strong>Mutants accounted for</strong></td>
+<td style="text-align: right;"><strong>0</strong></td>
+<td>Pipeline wired; estate-wide measurement next</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Totals across 44 programs:</strong> <strong>30 translated whole</strong>, <strong>26 at L2+</strong>, <strong>14 at L3+</strong>, <strong>11 at L4</strong>, <strong>0 stale</strong>.</p>
+<h2 id="3-what-the-evidence-report-explicitly-does-not-prove">3. What the Evidence Report Explicitly Does <em>Not</em> Prove</h2>
+<p>Every evidence report prints six migration dimensions as <strong>unmeasured</strong>: <strong>data migration</strong>, <strong>JCL streams</strong>, <strong>external interfaces</strong>, <strong>performance</strong>, <strong>security (RACF/CICS)</strong>, and <strong>cutover</strong>. Every verdict is scoped precisely to GnuCOBOL + our CICS stub + live Db2 for Linux under a published oracle-assumptions register—never a blanket claim about IBM z/OS.</p>
+<nav class="series-nav" aria-label="Series navigation">
+  <div><span>Previous</span><a href="/blog/carddemo-04-quirks-and-bugs/">&larr; 04. 12 Quirks and Edge-Case Bugs</a></div>
+  <div><span>Next</span><a href="/blog/carddemo-06-proving-equivalence/">06. Proving Equivalence Without a Mainframe &rarr;</a></div>
+</nav>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

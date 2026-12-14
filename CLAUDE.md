@@ -58,7 +58,7 @@ carries no unrelated work, and run the relevant audits / `crucible_check.py` bef
 ## Scratch files & working directory
 
 Throwaway scripts, repro cases, debug output and generated artifacts never go in the repo tree, even temporarily
-(~130 were committed and purged twice, #1091). Use `/tmp/gitgalaxy-scratch/claude/` (agy: `/tmp/gitgalaxy-scratch/antigravity/`)
+(#1091). Use `/tmp/gitgalaxy-scratch/claude/` (agy: `/tmp/gitgalaxy-scratch/antigravity/`)
 or your harness Scratchpad Directory. A file that must live in-repo temporarily is prefixed `scratch_` (`.gitignore`
 catches it) and deleted before the task ends.
 

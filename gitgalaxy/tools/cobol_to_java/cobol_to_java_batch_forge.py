@@ -1269,9 +1269,11 @@ class BatchForge:
             return {}
         from gitgalaxy.tools.cobol_to_java.det import program as P
 
-        out: dict[tuple[str, ...], dict[str, str]] = {
-            ("base_pkg", "service"): {st.sort_service: st.sort_java for st in ported}
-        }
+        services: dict[str, str] = {}
+        for st in ported:
+            services[st.sort_service], extra = beans.split(st.sort_java)  # #10913
+            services.update({rel.removeprefix("service/").removesuffix(".java"): text for rel, text in extra.items()})
+        out: dict[tuple[str, ...], dict[str, str]] = {("base_pkg", "service"): services}
         for rel, text in P.runtime_files(self.package, batch=True).items():
             if rel.startswith(("cobolrt/cics/", "cobolrt/sql/")):
                 continue

@@ -383,3 +383,16 @@ def test_apply_dir_writes_one_ports_factory_for_the_project(on, tmp_path):
         "PortsFactory.java",
         "UpdService.java",
     ]
+
+
+@pytest.mark.parametrize("switch", ["ports,beans", "ports"])
+def test_the_det_sort_services_of_the_batch_forge_are_wired(monkeypatch, switch):
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", switch)
+    steps = [SimpleNamespace(sort_service=n, sort_java=ported("file").replace("InqService", n)) for n in ("A", "B")]
+    forge = SimpleNamespace(package="x", applications=[SimpleNamespace(steps=steps)])
+    services = BatchForge._sort_sources(forge)[("base_pkg", "service")]
+    if switch == "ports":
+        assert services == {st.sort_service: st.sort_java for st in steps}
+        return
+    assert sorted(services) == ["A", "B", "PortsFactory"]
+    assert "public A(PortsFactory portsFactory, MainframeClock clock) {" in services["A"]

@@ -263,15 +263,14 @@ def test_coverage_45_full_entries_and_the_name_only_api_commands():
     by_status: dict[str, list[str]] = {}
     for c in COMMANDS.values():
         by_status.setdefault(c.status, []).append(c.key)
-    assert len(by_status["modelled"]) == 107 and not by_status.get("engine-only")  # #6876: LOAD / RELEASE are modelled
+    assert len(by_status["modelled"]) == 108 and not by_status.get("engine-only")  # SOAPFAULT CREATE modelled (X84)
     # IBM's CICS TS 6.x command summary: 259 API command names, 57 with full entries (+ INQUIRE PROGRAM, SPI; #4767: WEB
-    # OPEN / CONVERSE / CLOSE / PARSE URL / SEND / EXTRACT / RECEIVE / READ + WRITE HTTPHEADER; #4940: READ FORMFIELD / QUERYPARM and the nine WEB browse forms; #4941: RETRIEVE; #4951: MOVE CONTAINER, STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER; #4950: FREE CHILD; #4972: EXTRACT WEB, EXTRACT TCPIP; #5005: DELETE CHANNEL, QUERY CHANNEL, GET64 / PUT64 CONTAINER; #4771: GETMAIN / FREEMAIN; #5078: UNLOCK; #5079: READQ TD, DELETEQ TD, ADDRESS, POST, WAIT EVENT, WAIT EXTERNAL, WAITCICS, CONVERSE; #5039: REWIND COUNTER, UPDATE COUNTER; #5859: VERIFY PASSWORD, no longer name-only), 9 forms of a modelled command (api.py's docstring), the other 150 name-only
-    assert len(by_status["refused"]) == 150
+    # OPEN / CONVERSE / CLOSE / PARSE URL / SEND / EXTRACT / RECEIVE / READ + WRITE HTTPHEADER; #4940: READ FORMFIELD / QUERYPARM and the nine WEB browse forms; #4941: RETRIEVE; #4951: MOVE CONTAINER, STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER; #4950: FREE CHILD; #4972: EXTRACT WEB, EXTRACT TCPIP; #5005: DELETE CHANNEL, QUERY CHANNEL, GET64 / PUT64 CONTAINER; #4771: GETMAIN / FREEMAIN; #5078: UNLOCK; #5079: READQ TD, DELETEQ TD, ADDRESS, POST, WAIT EVENT, WAIT EXTERNAL, WAITCICS, CONVERSE; #5039: REWIND COUNTER, UPDATE COUNTER; #5859: VERIFY PASSWORD, no longer name-only; #6492/X84: SOAPFAULT CREATE), 9 forms of a modelled command (api.py's docstring), the other 149 name-only
+    assert len(by_status["refused"]) == 149
     for key in by_status["refused"]:
         c = COMMANDS[key]
         assert c.why and not c.options and not c.outcomes, key
-        # #5235: a name-only entry may name its refused options (SOAPFAULT CREATE), nothing else may
-        assert not c.refused or key == "SOAPFAULT CREATE", key
+        assert not c.refused, key
 
 
 def test_a_whole_command_refusal_names_its_reason():

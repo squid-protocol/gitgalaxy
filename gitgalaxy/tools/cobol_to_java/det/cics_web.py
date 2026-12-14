@@ -122,6 +122,8 @@ class WebCommands:
             return self.web_request(key, opts, ind)
         if key == "EXTRACT TCPIP":  # #4972 (X38): the connection the run states
             return self.extract_tcpip(key, opts, ind)
+        if key == "SOAPFAULT CREATE":  # register X84 (ASSUMED, #6492): SOAP fault event model
+            return self.soapfault_create(key, opts, ind)
         return None
 
     def document(self, key: str, opts: dict, ind: str) -> list[str]:
@@ -577,4 +579,23 @@ class WebCommands:
             call = f'task.webStartBrowse("{kind}", {text(kind)}, Integer.valueOf({self.int_(req("NAMELENGTH"))}))'
         else:
             call = f'task.webStartBrowse("{kind}", null, null)'
+        return [f"{ind}int[] {r} = {call};", *self.outcome(opts, f"{r}[0]", f"{r}[1]", ind)]
+
+    def soapfault_create(self, key: str, opts: dict, ind: str) -> list[str]:
+        """EXEC CICS SOAPFAULT CREATE {CLIENT|SERVER|SENDER|RECEIVER} FAULTSTRING(area) [FAULTSTRLEN(n)]
+        [DETAIL(area) DETAILLENGTH(n)] (IBM CICS TS; register X84, ASSUMED, oracle-unbacked, #6492)."""
+        g = self.g
+        r = g.tmpname("soap")
+        codes = [c for c in ("CLIENT", "SERVER", "SENDER", "RECEIVER") if c in opts]
+        if len(codes) != 1:
+            raise CicsError(_msg(key, "one_of", "CLIENT"))
+        if not opts.get("FAULTSTRING"):
+            raise CicsError(_msg(key, "required", "FAULTSTRING"))
+        if ("DETAIL" in opts) != ("DETAILLENGTH" in opts):
+            raise CicsError(_requires(key, "DETAIL", "DETAILLENGTH"))
+        fstr = self.value_text(_arg(opts["FAULTSTRING"]))
+        flen = self.int_(_arg(opts["FAULTSTRLEN"])) if "FAULTSTRLEN" in opts else "-1"
+        det = self.value_text(_arg(opts["DETAIL"])) if "DETAIL" in opts else "null"
+        dlen = self.int_(_arg(opts["DETAILLENGTH"])) if "DETAILLENGTH" in opts else "-1"
+        call = f'task.soapfaultCreate("{codes[0]}", {fstr}, {flen}, {det}, {dlen})'
         return [f"{ind}int[] {r} = {call};", *self.outcome(opts, f"{r}[0]", f"{r}[1]", ind)]

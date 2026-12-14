@@ -22,8 +22,8 @@ MODELLED = ["GET CONTAINER", "PUT CONTAINER", "DELETE CONTAINER", "START", "RETR
 REFUSED: dict[str, str] = {}
 
 
-# Burned-estate commands the spec refuses on purpose: web services are out of scope of #4270 (X65).
-OUT_OF_SCOPE = {"SOAPFAULT CREATE"}
+# Burned-estate commands the spec refuses on purpose (empty since SOAPFAULT CREATE moved to modelled/X84).
+OUT_OF_SCOPE: set[str] = set()
 # The spec's entry for a form the census reads from its first words: SEND is SEND TEXT, GET DCOUNTER is GET COUNTER's.
 FORMS = {"SEND": "SEND TEXT", "GET DCOUNTER": "GET COUNTER"}
 
@@ -87,10 +87,8 @@ def test_every_command_a_burned_estate_issues_is_modelled_with_no_refused_option
 
 
 def test_soapfault_create_names_the_options_dbb_epscsmrd_issues_5235():
-    """#5235: SOAPFAULT CREATE stays refused whole (web services, X65) but the spec names IBM's options, so CLIENT /
-    FAULTSTRING / FAULTSTRLEN are known words, not unknown ones."""
+    """SOAPFAULT CREATE is modelled (ASSUMED, register X84, #6492) for CLIENT/SERVER/SENDER/RECEIVER + FAULTSTRING/FAULTSTRLEN."""
     cmd = COMMANDS["SOAPFAULT CREATE"]
-    assert cmd.status == "refused" and not cmd.options
-    assert {"CLIENT", "FAULTSTRING", "FAULTSTRLEN"} <= set(cmd.refused)
+    assert cmd.status == "modelled" and cmd.register == "X84"
+    assert {"CLIENT", "FAULTSTRING", "FAULTSTRLEN"} <= set(cmd.options)
     assert cmd.ibm.url.endswith("summary-soapfault-create")
-    assert cmd.whole_message("SOAPFAULT CREATE").startswith("EXEC CICS SOAPFAULT CREATE not modelled (")

@@ -1161,6 +1161,59 @@ WEB_BROWSE = tuple(
     for form in ("STARTBROWSE", "READNEXT", "ENDBROWSE")
 )
 
+SOAPFAULT_CREATE = Command(
+    key="SOAPFAULT CREATE",
+    ibm=ibm("EXEC CICS SOAPFAULT CREATE", "summary-soapfault-create"),
+    status="modelled",
+    register="X84",
+    options={
+        "CLIENT": Arg("flag"),
+        "SERVER": Arg("flag"),
+        "SENDER": Arg("flag"),
+        "RECEIVER": Arg("flag"),
+        "FAULTSTRING": Arg("area_in"),
+        "FAULTSTRLEN": Arg("value"),
+        "DETAIL": Arg("area_in"),
+        "DETAILLENGTH": Arg("value"),
+        **RESP_OPTIONS,
+    },
+    refused={
+        o: Refusal(
+            "SOAPFAULT CREATE option is not modelled (ASSUMED slice covers fault code, FAULTSTRING and DETAIL)", "X84"
+        )
+        for o in (
+            "FAULTCODE",
+            "FAULTCODESTR",
+            "FAULTCODELEN",
+            "NATLANG",
+            "ROLE",
+            "ROLELENGTH",
+            "FAULTACTOR",
+            "FAULTACTLEN",
+            "FROMCCSID",
+        )
+    },
+    default_refusal=Refusal(
+        "only CLIENT / SERVER / SENDER / RECEIVER, FAULTSTRING / FAULTSTRLEN and DETAIL / DETAILLENGTH are modelled",
+        "X84",
+    ),
+    groups=(
+        one_of(
+            "CLIENT",
+            "SERVER",
+            "SENDER",
+            "RECEIVER",
+            msg="SOAPFAULT CREATE needs one of CLIENT, SERVER, SENDER, RECEIVER",
+        ),
+        required("FAULTSTRING", msg="SOAPFAULT CREATE without FAULTSTRING"),
+        requires(("DETAIL",), ("DETAILLENGTH",), msg="SOAPFAULT CREATE DETAIL without DETAILLENGTH", both_ways=True),
+    ),
+    outcomes=(
+        Outcome("NORMAL", 0, "the SOAP fault is recorded as a SOAPFAULT-CREATE event (ASSUMED, #6492)"),
+        Outcome("LENGERR", 1, "FAULTSTRLEN or DETAILLENGTH is negative", raised_by=("FAULTSTRLEN", "DETAILLENGTH")),
+    ),
+)
+
 COMMANDS = (
     WEB_OPEN,
     WEB_CONVERSE,
@@ -1177,4 +1230,5 @@ COMMANDS = (
     WEB_READ_FORMFIELD,
     WEB_READ_QUERYPARM,
     *WEB_BROWSE,
+    SOAPFAULT_CREATE,
 )

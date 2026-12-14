@@ -124,6 +124,8 @@
     "StringSpec.java",
     "JsonGenerate.java",
     "JsonParse.java",
+    "XmlGenerate.java",
+    "XmlParse.java",
     "CobolDataException.java"
    ],
    "done": true,
@@ -156,6 +158,25 @@
     "text",
     "number",
     "quote",
+    "escape",
+    "unescape",
+    "parseXmlDecl",
+    "extractPseudoAttr",
+    "parseComment",
+    "parsePI",
+    "parseElement",
+    "readName",
+    "emit",
+    "setFields",
+    "storePadded",
+    "startsWith",
+    "skipWs",
+    "isWs",
+    "tail",
+    "attribute",
+    "content",
+    "textValue",
+    "isAttribute",
     "render",
     "accept",
     "fill",
@@ -776,6 +797,46 @@
    "options": [],
    "register": [
     "X76"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-CBL-XML-GENERATE",
+   "family": "CBL",
+   "title": "XML GENERATE from a group of DISPLAY, COMP / COMP-3 / COMP-5 / COMP-1 items and tables, with WITH XML-DECLARATION, WITH ATTRIBUTES, NAME OF, TYPE OF (ATTRIBUTE / ELEMENT / CONTENT) and SUPPRESS ... WHEN: names as written, XML 1.0 entity escaping, trailing blanks trimmed, numbers as edited, bytes written to the receiver and counted; receiver overflow sets XML-CODE 400 under ON EXCEPTION / XML-CODE (else a Hole); ENCODING, NAMESPACE, COMP-2, non-ASCII and non-digit numeric data are refused or a Hole (oracle-unbacked, #6492)",
+   "methods": [
+    "generate",
+    "tryGenerate"
+   ],
+   "ibm": {
+    "doc": "cobol-lr",
+    "section": "XML GENERATE statement"
+   },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference SC27-8713-03, XML GENERATE statement; Programming Guide SC27-8714-03, XML GENERATE exceptions: code 400 = receiver too small). ASSUMED, oracle-unbacked (GnuCOBOL 3.1.2 has no XML GENERATE statement; queued for z/OS calibration on #6492). Declared in X82",
+   "options": [],
+   "register": [
+    "X82"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-CBL-XML-PARSE",
+   "family": "CBL",
+   "title": "XML PARSE with PROCESSING PROCEDURE, XML-EVENT (PIC X(30)), XML-TEXT (PIC X(256)) and XML-CODE (S9(9) BINARY): drives the COBOL processing procedure for each XML 1.0 event in document order, -1 terminates parsing, malformed XML delivers EXCEPTION (XML-CODE 100) under ON EXCEPTION / XML-CODE (else a Hole); ENCODING, RETURNING NATIONAL, VALIDATING, DOCTYPE, CDATA, namespaces and non-ASCII are refused or a Hole (oracle-unbacked, #6492)",
+   "methods": [
+    "parse",
+    "tryParse"
+   ],
+   "ibm": {
+    "doc": "cobol-lr",
+    "section": "XML PARSE statement"
+   },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference SC27-8713-03, XML PARSE statement, XML special registers, XML events). ASSUMED, oracle-unbacked (GnuCOBOL 3.1.2 has no XML PARSE statement; queued for z/OS calibration on #6492). Declared in X83",
+   "options": [],
+   "register": [
+    "X83"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"

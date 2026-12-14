@@ -674,6 +674,31 @@
    "reason": "copies GG-RETURN-CODE's initial image into its storage; commented out leaves it zeroed, and GETSCODE never references RETURN-CODE and the task path never returns it"
   },
   {
+   "id": "386da830ba",
+   "op": "CON",
+   "line": 172,
+   "before": ".typed(GetscodeDfhcommarea.class, 6, (dto, area) -> in_GetscodeDfhcommarea(dto, area, 0), (dto, area) -> fill_GetscodeDfhcommarea(dto, area, 0))",
+   "after": ".typed(GetscodeDfhcommarea.class, 7, (dto, area) -> in_GetscodeDfhcommarea(dto, area, 0), (dto, area) -> fill_GetscodeDfhcommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "the typed size only sets EIBCALEN when the task states none, EIBCALEN is never read and both sizes are positive: the other size is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "a0e70bd7f8",
+   "op": "CON",
+   "line": 172,
+   "before": ".typed(GetscodeDfhcommarea.class, 6, (dto, area) -> in_GetscodeDfhcommarea(dto, area, 0), (dto, area) -> fill_GetscodeDfhcommarea(dto, area, 0))",
+   "after": ".typed(GetscodeDfhcommarea.class, 6, (dto, area) -> in_GetscodeDfhcommarea(dto, area, 1), (dto, area) -> fill_GetscodeDfhcommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "The offset moves the typed caller's 6 SORTCODE bytes one byte up inside DFHCOMMAREA's storage. GETSCODE's MOVE to SORTCODE replaces all of bytes 0..5 before the write-back reads them, and byte 6 is read by nothing.",
+   "tried": [
+    "dto-entry-distinct-digits",
+    "dto-entry-one-digit"
+   ]
+  },
+  {
    "id": "f3cc924b64",
    "op": "CON",
    "line": 173,
@@ -686,6 +711,18 @@
     "dto-calen-5",
     "dto-calen-6-letters",
     "dto-long-sortcode"
+   ]
+  },
+  {
+   "id": "400add94c9",
+   "op": "DEL",
+   "line": 175,
+   "before": "Cobol.store(f13_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS);",
+   "after": "/* Cobol.store(f13_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f13_EIBCALEN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {

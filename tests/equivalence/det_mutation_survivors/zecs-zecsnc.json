@@ -1058,6 +1058,18 @@
    "reason": "Scalar initialization in initialState() on line 264; field is assigned or overwritten dynamically before use."
   },
   {
+   "id": "0de3bbf693",
+   "op": "DEL",
+   "line": 265,
+   "before": "caBack = ca::toCaller;",
+   "after": "/* caBack = ca::toCaller; */",
+   "verdict": "equivalent",
+   "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
+   "tried": [
+    "caback-commarea-unwritten"
+   ]
+  },
+  {
    "id": "86a2627f57",
    "op": "DEL",
    "line": 268,

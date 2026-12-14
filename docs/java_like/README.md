@@ -121,6 +121,21 @@ ALTER (a `switch` on the altered target), a GO TO to its own paragraph and a GO 
 A CICS service takes a `CicsTaskFactory` bean: its facades get the task region from it, and with `ports` it binds each
 task's `CicsPorts`. The adapter stays an inner class (it reads the program's storage; typed records first, #10920).
 
+## Datasets in application.yml (`beans`, #10913 slice 3)
+
+Under `beans`, the generated `application.yml` lists `gitgalaxy.datasets.names`: each flat dataset the estate's JCL names,
+mapped to itself. `DatasetResolver` reads the map through an `@Autowired` setter, so a location is changed in
+configuration, not in generated Java. A relative value is under `gitgalaxy.datasets.directory`; an absolute one is used
+as it is. Temporaries, referbacks, names with an unresolved symbol, generation groups and load libraries are not listed,
+and a generation of a group given a configured location is refused by name. A VSAM dataset is served from its
+repository, so its entry changes nothing for the reads and writes that go there.
+
+Proof (burned CardDemo): the generated POSTTRAN and INTCALC jobs equal the COBOL chain with the switch on. With
+`DALYTRAN.PS` pointed elsewhere in the `yml`, POSTTRAN differs, so the configured value is what the job reads.
+
+Still open: relocating generation groups; file paths for CICS TD queues; a harness that constructs `DatasetResolver`
+by hand (`equivalence_forged_spring.py`, the warm mutant path) does not apply the map.
+
 ## Likeness score after the `jumps` promotion (measured 2026-12-12, #10901)
 
 All 244 programs of the equivalence cases (one case each), translated only, Java-like profile, `GITGALAXY_DET_PROTO`

@@ -21,7 +21,9 @@ so such a pattern is judged like any other.
 
 The sweep (#10127) covers what a change run cannot: a pattern nobody touched. `--sweep` judges every current pattern
 as a new one (nothing to be "no worse than") and fails on an exact failing verdict that tests/redos_recheck_baseline.json
-does not list, keyed by (flags, source) so a moved pattern is the same entry. A fuzz estimate is never listed: its
+does not list, keyed by (flags, source) so a moved pattern is the same entry. The identifier classes of
+language_standards/identifiers.py are built from the interpreter's `unicodedata`, so the key writes each by name
+(`<ID_START>`): a Python or Unicode upgrade does not turn every such entry into one new and one stale. A fuzz estimate is never listed: its
 confirmation is a wall-clock threshold, which flips on a loaded runner. It is a two-way ratchet: a listed pattern
 that no longer fails (safe, advisory or gone) also fails, so the baseline only shrinks (`--write-baseline` regenerates
 it). It fails too when more than 2% of the patterns went over the time budget (a partial sweep is not a pass); it runs
@@ -58,7 +60,9 @@ from __future__ import annotations
 
 import argparse
 import ast
+import functools
 import importlib
+import importlib.util
 import json
 import os
 import pkgutil
@@ -77,6 +81,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 BASELINE = REPO_ROOT / "tests" / "redos_recheck_baseline.json"
 PACKAGE = "gitgalaxy"
 REGISTRY = "gitgalaxy.standards.language_standards"
+IDENTIFIERS = REPO_ROOT / "gitgalaxy" / "standards" / "language_standards" / "identifiers.py"
+IDENTIFIER_CLASSES = ("ID_START", "ID_CONTINUE", "VIRAMA", "CAPITAL", "SMALL")
 RECHECK_DIR = REPO_ROOT / "ci" / "recheck"
 FLAG_MASK = int(re.I | re.M | re.S | re.X)
 SEARCH_FLAG_ARG = {
@@ -788,8 +794,24 @@ def every_pattern(repo: Path) -> tuple[list[dict], list[str]]:
     return changed({}, found["patterns"]), found["problems"] + run_time_notes([], found["run_time"])
 
 
+@functools.cache
+def identifier_classes() -> tuple[tuple[str, str], ...]:
+    """(name, class contents) of each `unicodedata`-built class in identifiers.py, longest first."""
+    # By path: the module is stdlib only, and importing the package would load every language definition.
+    spec = importlib.util.spec_from_file_location("_redos_identifiers", IDENTIFIERS)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    found = [(name, getattr(module, name)) for name in IDENTIFIER_CLASSES]
+    return tuple(sorted(found, key=lambda pair: -len(pair[1])))
+
+
 def baseline_key(entry: dict) -> str:
-    return f"{entry['flags']}:{entry['source']}"
+    """(flags, source), each identifier class written by its name so a Unicode upgrade keeps the key (#11021)."""
+    source = entry["source"]
+    for name, contents in identifier_classes():
+        source = source.replace(contents, f"<{name}>")
+    return f"{entry['flags']}:{source}"
 
 
 def main(argv: list[str] | None = None, runner: Callable[[list[dict]], list[dict]] = run_recheck) -> int:

@@ -506,6 +506,46 @@
           "NAMEI": "JONES"
         }
       }
+    },
+    {
+      "name": "plain-entry-echo",
+      "why": "#9630: the facade entered by handleTransaction(transid, request): the request object's COMMAREA is copied in and compared after the task",
+      "terminal": "HX01 A",
+      "commarea": {
+        "WS-CA": "Q"
+      },
+      "plain_entry": true,
+      "aid": "DFHENTER",
+      "receive": {
+        "HXM1": {
+          "NAMEI": "JONES"
+        }
+      }
+    },
+    {
+      "name": "plain-entry-clear",
+      "why": "#9630: the same overload on CLEAR, another WS-CA byte in the request object",
+      "terminal": "HX01 A",
+      "commarea": {
+        "WS-CA": "S"
+      },
+      "plain_entry": true,
+      "aid": "DFHCLEAR"
+    },
+    {
+      "name": "echo-lutype2",
+      "why": "#9630: RECEIVE MAP on an LUTYPE2 terminal raises EOC: RESP is not NORMAL, so ECHO-SCREEN takes the 'NO INPUT' arm with the input mapped",
+      "terminal": "HX01 A",
+      "device": "LUTYPE2",
+      "commarea": {
+        "WS-CA": "S"
+      },
+      "aid": "DFHENTER",
+      "receive": {
+        "HXM1": {
+          "NAMEI": "JONES"
+        }
+      }
     }
   ]
 }

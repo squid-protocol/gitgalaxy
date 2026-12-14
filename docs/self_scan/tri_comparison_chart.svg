@@ -1195,10 +1195,10 @@
 <text class="lang-label" x="20" y="2123.5">rexx</text>
 <rect class="bar-track" x="154" y="2103" width="88" height="34" rx="2"/>
 <rect x="154" y="2103" width="88.0" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="198.0" y="2111">136</text>
+<text class="bar-value-label" x="198.0" y="2111">141</text>
 <rect class="bar-track" x="286" y="2103" width="88" height="34" rx="2"/>
 <rect x="286" y="2103" width="2.0" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="330.0" y="2111">0/136</text>
+<text class="bar-value-label" x="330.0" y="2111">0/141</text>
 <rect class="bar-track" x="418" y="2103" width="88" height="34" rx="2"/>
 <rect class="bar-track" x="550" y="2103" width="88" height="34" rx="2"/>
 <rect class="bar-track" x="682" y="2103" width="88" height="34" rx="2"/>

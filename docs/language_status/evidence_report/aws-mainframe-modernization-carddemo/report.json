@@ -3153,10 +3153,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "87fa46654235977266eac657551bf1d06e809332",
+   "sha": "fbd873f8f58256fd1a550467e5e3a21f1f400430",
    "translator": {
-    "files": 215,
-    "sha256": "9d4c0f2c4a0d8dd154765ad139eec2b6a84c43be6b388ec59e9fe948f8306d54"
+    "files": 223,
+    "sha256": "29153a3187dd0f53bc36e8f427f279265e05c04873a0d5807ae91ba0d64715f9"
    }
   },
   "sweeps": {}
@@ -11840,7 +11840,7 @@
        "fault_runs": 14,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:f9e2b53f712d0405a47d09b85139f38a32dbf8b28b7fc4897870df896feacf9f",
+       "oracle_image": "sha256:ac838e34fe97bb5919b894f732d232e26da0a74053fe9c3962e991b2cd40aaf2",
        "oracle_matches_pin": true,
        "records_compared": 175,
        "records_equal": 175,
@@ -11947,7 +11947,7 @@
       "fault_runs": 14,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:f9e2b53f712d0405a47d09b85139f38a32dbf8b28b7fc4897870df896feacf9f",
+      "oracle_image": "sha256:ac838e34fe97bb5919b894f732d232e26da0a74053fe9c3962e991b2cd40aaf2",
       "oracle_matches_pin": true,
       "records_compared": 175,
       "records_equal": 175,
@@ -12601,7 +12601,7 @@
        "fault_runs": 14,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:f9e2b53f712d0405a47d09b85139f38a32dbf8b28b7fc4897870df896feacf9f",
+       "oracle_image": "sha256:ac838e34fe97bb5919b894f732d232e26da0a74053fe9c3962e991b2cd40aaf2",
        "oracle_matches_pin": true,
        "records_compared": 175,
        "records_equal": 175,
@@ -15768,20 +15768,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 1,
+    "accounted": 0,
     "chosen": 131,
     "current": true,
-    "det_port": "raw 58% (74/128 caught; 131 of 953 mutants, seed 0); 53 of 54 survivors unaccounted",
-    "killed": 74,
+    "det_port": "raw 59% (76/128 caught; 131 of 980 mutants, seed 0); 52 of 52 survivors unaccounted",
+    "killed": 76,
     "l5": false,
-    "mutants": 953,
-    "score": 0.5781,
+    "mutants": 980,
+    "score": 0.5938,
     "stale_inputs": [],
-    "survived": 54,
-    "unaccounted": 53
+    "survived": 52,
+    "unaccounted": 52
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 58% (74/128 caught; 131 of 953 mutants, seed 0); 53 of 54 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 59% (76/128 caught; 131 of 980 mutants, seed 0); 52 of 52 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -16211,20 +16211,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 2,
+    "accounted": 0,
     "chosen": 123,
     "current": true,
-    "det_port": "raw 58% (71/122 caught; 123 of 814 mutants, seed 0); 49 of 51 survivors unaccounted",
+    "det_port": "raw 58% (71/122 caught; 123 of 841 mutants, seed 0); 51 of 51 survivors unaccounted",
     "killed": 71,
     "l5": false,
-    "mutants": 814,
+    "mutants": 841,
     "score": 0.582,
     "stale_inputs": [],
     "survived": 51,
-    "unaccounted": 49
+    "unaccounted": 51
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 58% (71/122 caught; 123 of 814 mutants, seed 0); 49 of 51 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 58% (71/122 caught; 123 of 841 mutants, seed 0); 51 of 51 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -27190,8 +27190,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 87fa46654235977266eac657551bf1d06e809332",
-   "python tests/tools/evidence_report.py aws-mainframe-modernization-carddemo --baseline --sha 87fa46654235977266eac657551bf1d06e809332",
+   "python tests/tools/cics_census.py survey --baseline --sha fbd873f8f58256fd1a550467e5e3a21f1f400430",
+   "python tests/tools/evidence_report.py aws-mainframe-modernization-carddemo --baseline --sha fbd873f8f58256fd1a550467e5e3a21f1f400430",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases carddemo-acctupdate,carddemo-acctview,carddemo-acctview-generated,carddemo-adminmenu,carddemo-adminmenu-generated,carddemo-adminmenu-linked,carddemo-billpay,carddemo-billpay-generated,carddemo-billpay-linked,carddemo-cardlist,carddemo-cardupdate,carddemo-cardview,carddemo-cardview-generated,carddemo-cbpaup0c,carddemo-cbstm03a,carddemo-cbstm03b,carddemo-coacct01,carddemo-cobswait,carddemo-cobtupdt,carddemo-cobtupdt-generated,carddemo-codate01,carddemo-copaua0c,carddemo-copaus0c,carddemo-copaus1c,carddemo-copaus2c,carddemo-copaus2c-generated,carddemo-cotrtlic,carddemo-cotrtlic-generated,carddemo-cotrtupc,carddemo-dailyval,carddemo-dateutil,carddemo-dbunldgs,carddemo-intcalc,carddemo-intcalc-generated,carddemo-menu,carddemo-menu-generated,carddemo-paudblod,carddemo-paudbunl,carddemo-posttran,carddemo-posttran-generated,carddemo-readacct,carddemo-readcard,carddemo-readcard-generated,carddemo-readcust,carddemo-readcust-generated,carddemo-readxref,carddemo-readxref-generated,carddemo-report,carddemo-report-generated,carddemo-signon,carddemo-signon-generated,carddemo-tranadd,carddemo-tranlist,carddemo-tranview,carddemo-tranview-generated,carddemo-tranview-linked,carddemo-trnrpt,carddemo-useradd,carddemo-useradd-generated,carddemo-userdel,carddemo-userdel-generated,carddemo-userlist,carddemo-userlist-linked,carddemo-userupd,carddemo-userupd-generated  # Db2 cases (8) need the Db2 container",
    "python tests/tools/evidence.py prove carddemo-acctview carddemo-acctview-generated carddemo-adminmenu carddemo-adminmenu-generated carddemo-billpay carddemo-billpay-generated carddemo-cardlist carddemo-cardview carddemo-cbpaup0c carddemo-cbstm03a carddemo-copaua0c carddemo-copaus0c carddemo-copaus1c carddemo-dailyval carddemo-dateutil carddemo-intcalc carddemo-menu carddemo-menu-generated carddemo-posttran carddemo-readacct carddemo-readcard carddemo-readcust carddemo-readxref carddemo-report carddemo-signon carddemo-signon-generated carddemo-tranadd carddemo-tranlist carddemo-tranview carddemo-tranview-generated carddemo-trnrpt carddemo-useradd carddemo-userdel carddemo-userlist carddemo-userupd",
@@ -27209,21 +27209,21 @@
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [
    "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
-   "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005",
-   "sha256:f9e2b53f712d0405a47d09b85139f38a32dbf8b28b7fc4897870df896feacf9f"
+   "sha256:ac838e34fe97bb5919b894f732d232e26da0a74053fe9c3962e991b2cd40aaf2",
+   "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
   "record_status_from": "evidence.py status at build time",
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "87fa46654235977266eac657551bf1d06e809332",
+   "sha": "fbd873f8f58256fd1a550467e5e3a21f1f400430",
    "translator": {
-    "files": 215,
-    "sha256": "9d4c0f2c4a0d8dd154765ad139eec2b6a84c43be6b388ec59e9fe948f8306d54"
+    "files": 223,
+    "sha256": "29153a3187dd0f53bc36e8f427f279265e05c04873a0d5807ae91ba0d64715f9"
    }
   },
-  "translator_commit": "87fa46654235977266eac657551bf1d06e809332",
+  "translator_commit": "fbd873f8f58256fd1a550467e5e3a21f1f400430",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -27266,6 +27266,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "9d4c0f2c4a0d8dd154765ad139eec2b6a84c43be6b388ec59e9fe948f8306d54"
+  "fingerprint": "29153a3187dd0f53bc36e8f427f279265e05c04873a0d5807ae91ba0d64715f9"
  }
 }

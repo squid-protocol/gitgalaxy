@@ -64,6 +64,7 @@
 /K	tests/cobol_mainframe
 /LAYCPY.cpy	tests/cobol_mainframe
 /LAYTOY.cbl	tests/cobol_mainframe
+/LICENSE	tests/core_engine
 /LICENSE.txt	tests/core_engine
 /MAIN.cbl	tests/cobol_mainframe
 /MAINLN.cbl	tests/cobol_mainframe
@@ -162,6 +163,7 @@
 /encrypted.dat	tests/security_auditing
 /estate	tests/cobol_mainframe
 /f*.py	tests/security_auditing
+/foo	tests/core_engine
 /gitgalaxy	tests/cobol_mainframe,tests/core_engine,tests/dead_key_audit.py,tests/mypy_audit.py,tests/ruff_audit.py,tests/test_source_reads.py,tests/tools/equivalence_cache.py,tests/tools/equivalence_env.py,tests/tools/test_det_unmask.py
 /gnucobol-db2.Dockerfile	tests/cobol_mainframe
 /gnucobol.Dockerfile	tests/cobol_mainframe
@@ -175,6 +177,7 @@
 /jobs	tests/cobol_mainframe
 /lib	tests/cobol_mainframe,tests/core_engine
 /libdir	tests/cobol_mainframe
+/linked	tests/core_engine
 /locked.dat	tests/security_auditing
 /logo.png	tests/core_engine,tests/security_auditing
 /m.c	tests/tools/test_callgraph_oracle.py,tests/tools/test_fix_ripple_study.py
@@ -332,6 +335,7 @@ det_survey.md	tests/tools/test_progress_report.py,tests/tools/test_status_page_s
 distribution.md	tests/tools/doom_speedrun,tests/tools/test_doom_distribution.py
 doc.md	tests/cobol_mainframe,tests/core_engine
 docs/**	tests/tools/post_merge_dispatch.py,tests/tools/test_post_merge_dispatch.py
+docs//api/page0.html	tests/core_engine
 docs/GATING.md	tests/tools/rosetta_audit.py
 docs/PAYCALC.py	tests/extraction
 docs/README.sh	tests/core_engine
@@ -340,6 +344,13 @@ docs/a.py	tests/tools/test_context_pack.py,tests/tools/test_doom_speedrun.py
 docs/a.py/	tests/tools/test_doom_speedrun.py
 docs/a/b.json	tests/tools/test_post_merge_dispatch.py
 docs/agents/baselines-register.md	tests/tools/generated_docs.py,tests/tools/test_generated_branch.py
+docs/api/	tests/core_engine
+docs/api/inner/more.html	tests/core_engine
+docs/api/page	tests/core_engine
+docs/api/page*.html	tests/core_engine
+docs/api/page0.html	tests/core_engine
+docs/api/style.css	tests/core_engine
+docs/api/style.css/	tests/core_engine
 docs/api_rule_contract.md	gitgalaxy
 docs/architecture.md	tests/core_engine
 docs/args_rule_contract.md	gitgalaxy

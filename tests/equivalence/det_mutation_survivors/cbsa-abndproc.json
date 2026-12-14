@@ -1484,6 +1484,18 @@
    "reason": "handlers.clear() at task entry: ABNDPROC has no HANDLE CONDITION, HANDLE ABEND or IGNORE CONDITION, so the handlers map is never filled and clearing an empty map changes nothing"
   },
   {
+   "id": "6b8b9b590d",
+   "op": "CON",
+   "line": 305,
+   "before": ".typed(AbndprocDfhcommarea.class, 681, (dto, area) -> in_AbndprocDfhcommarea(dto, area, 0), (dto, area) -> fill_AbndprocDfhcommarea(dto, area, 0))",
+   "after": ".typed(AbndprocDfhcommarea.class, 682, (dto, area) -> in_AbndprocDfhcommarea(dto, area, 0), (dto, area) -> fill_AbndprocDfhcommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "the typed size only sets EIBCALEN when the task states none, EIBCALEN is never read and both sizes are positive: the other size is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "e20e6c81ea",
    "op": "DEL",
    "line": 305,
@@ -1511,6 +1523,19 @@
    "reason": "the port's own store into EIBTRNID (the deleted statement): ABNDPROC never references EIBTRNID (it reads RESP through WS-CICS-RESP and RESP2 through WS-CICS-RESP2, set by the RESP options of the WRITE), so the value stored there reaches no output, file record, COMMAREA or abend"
   },
   {
+   "id": "4b251ec94c",
+   "op": "DEL",
+   "line": 307,
+   "before": "caBack = ca::toCaller;",
+   "after": "/* caBack = ca::toCaller; */",
+   "verdict": "equivalent",
+   "reason": "ABNDPROC only reads DFHCOMMAREA (MOVE DFHCOMMAREA TO WS-ABND-AREA), so the write-back this binding runs returns the caller the bytes and values it passed in. The batch entry never assigns caBack and is unaffected.",
+   "tried": [
+    "dto-entry-short-texts",
+    "link-short-texts"
+   ]
+  },
+  {
    "id": "3690e49060",
    "op": "AOR",
    "line": 308,
@@ -1527,6 +1552,18 @@
    "after": "Cobol.store(f75_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
    "verdict": "equivalent",
    "reason": "ABNDPROC's PROCEDURE DIVISION (A010, GET-ME-OUT-OF-HERE) reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; the EIB (no EIB field is referenced) is never read in a task, so its EIBDATE cannot show"
+  },
+  {
+   "id": "e6d9e9c9cf",
+   "op": "DEL",
+   "line": 308,
+   "before": "Cobol.store(f81_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS);",
+   "after": "/* Cobol.store(f81_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f81_EIBCALEN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
   },
   {
    "id": "1263a6bd57",

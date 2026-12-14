@@ -2765,6 +2765,18 @@
    "reason": "Initial working-storage field value in initialState() for an unreferenced variable or one overwritten before read."
   },
   {
+   "id": "2be3f08c03",
+   "op": "CON",
+   "line": 573,
+   "before": ".typed(Zecs003Dfhcommarea.class, 13, (dto, area) -> in_Zecs003Dfhcommarea(dto, area, 0), (dto, area) -> fill_Zecs003Dfhcommarea(dto, area, 0))",
+   "after": ".typed(Zecs003Dfhcommarea.class, 14, (dto, area) -> in_Zecs003Dfhcommarea(dto, area, 0), (dto, area) -> fill_Zecs003Dfhcommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "the typed size only sets EIBCALEN when the task states none, EIBCALEN is never read and both sizes are positive: the other size is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "00789e24c0",
    "op": "DEL",
    "line": 576,
@@ -2775,6 +2787,18 @@
    "tried": [
     "adr-replicate-delete-zk-fault",
     "fault-delete-zf"
+   ]
+  },
+  {
+   "id": "1de5ee0ff3",
+   "op": "DEL",
+   "line": 576,
+   "before": "Cobol.store(f134_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS);",
+   "after": "/* Cobol.store(f134_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f134_EIBCALEN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {

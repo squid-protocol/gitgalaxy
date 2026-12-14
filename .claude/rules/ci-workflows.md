@@ -41,3 +41,6 @@ workflows (`shepherd-*.yml`), which still need the owner's OK per PR. Workflow t
 **An oracle tool installed by apt (`universal-ctags`) pins its runner image, never `ubuntu-latest`** (#8158): the label moved
 noble -> resolute (ctags 5.9 -> 6.2.1) and every doom-rosetta golden diff went red on every PR, while main (which does not run
 the check) looked green. `test_a_job_that_installs_ctags_runs_on_a_pinned_image` pins it.
+
+**A job whose result is compared with a committed file uses `setup-python`:** `ubuntu-latest` moves its default `python3`
+without a repo change (#11042).

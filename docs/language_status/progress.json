@@ -1,5 +1,5 @@
 {
- "commit": "55f7a0d74",
+ "commit": "ed64e5874",
  "components": {
   "capabilities": {
    "groups": [
@@ -763,17 +763,17 @@
      "closed": 1,
      "closed_caught": 358,
      "closed_survived": 257,
-     "equivalent": 862,
+     "equivalent": 859,
      "l5": 1,
      "measured": 4,
      "mutants": 2202,
      "programs": 7,
      "raw_pct": 51.9,
      "ready": 0,
-     "sampled": 2201,
+     "sampled": 2202,
      "sampled_pct": 100.0,
      "survived": 1022,
-     "unreachable": 328
+     "unreachable": 325
     }
    },
    "test_estates": {
@@ -782,7 +782,7 @@
      "closed": 3,
      "closed_caught": 259,
      "closed_survived": 264,
-     "equivalent": 4020,
+     "equivalent": 4018,
      "l5": 3,
      "measured": 69,
      "mutants": 32796,
@@ -800,17 +800,17 @@
     "closed": 18,
     "closed_caught": 2487,
     "closed_survived": 1789,
-    "equivalent": 7699,
+    "equivalent": 7696,
     "l5": 18,
     "measured": 75,
     "mutants": 92142,
     "programs": 158,
     "raw_pct": 46.3,
     "ready": 0,
-    "sampled": 36614,
+    "sampled": 36615,
     "sampled_pct": 39.7,
     "survived": 19188,
-    "unreachable": 1434
+    "unreachable": 1431
    }
   },
   "mutation": {
@@ -1126,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-14T03:16:03Z",
+  "as_of": "2026-12-14T04:20:55Z",
   "core": {
    "closed": 282,
    "open": 11,

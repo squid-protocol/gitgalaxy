@@ -12,6 +12,255 @@
  "case": "cruc-hc-file-read-set",
  "survivors": [
   {
+   "id": "06d025cd3e",
+   "op": "LIT",
+   "line": 54,
+   "before": "\"ICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "first byte of WS-INPUT's initial image: the program reads only WS-INPUT(6:1), after RECEIVE, so byte 1 is never seen",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "020e89aa87",
+   "op": "LIT",
+   "line": 62,
+   "before": "\"ICAgIFI9MDAgUz0wMDAgSz0gICAgIEQ9ICAgICAgICAgICAgICAgIA==\"));",
+   "after": "\"XCAgIFI9MDAgUz0wMDAgSz0gICAgIEQ9ICAgICAgICAgICAgICAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "first byte of WS-CLOG's initial image: every WRITEQ TS follows a MOVE to CLOG-TAG, which overwrites that byte",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "788cba5777",
+   "op": "LIT",
+   "line": 68,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "equivalent",
+   "reason": "initial image of RETURN-CODE: only runProgram() reads it, and a CICS task never enters there",
+   "tried": [
+    "backward-endbr-invreq",
+    "backward-readprev-ioerr",
+    "backward-startbr-ioerr",
+    "bwd-readprev-ioerr",
+    "forward-endbr-invreq",
+    "forward-file-not-in-region",
+    "forward-startbr-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "notfound-endbr-invreq",
+    "notfound-first-startbr-ioerr",
+    "notfound-k025-present",
+    "notfound-startbr-ioerr",
+    "read-file-not-in-region",
+    "read-notopen",
+    "read-second-ioerr",
+    "read-send-text-invreq",
+    "read-writeq-ioerr",
+    "read-writeq-nospace",
+    "short-input"
+   ]
+  },
+  {
+   "id": "7ca157173b",
+   "op": "COR",
+   "line": 116,
+   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
+   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
+   "verdict": "equivalent",
+   "reason": "store(): HCRS is a definable file name, and in a region without it the task answers FILENOTFOUND before the store is consulted (tried read and forward with the file not in the region)",
+   "tried": [
+    "backward-endbr-invreq",
+    "backward-readprev-ioerr",
+    "backward-startbr-ioerr",
+    "bwd-readprev-ioerr",
+    "forward-endbr-invreq",
+    "forward-file-not-in-region",
+    "forward-startbr-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "notfound-endbr-invreq",
+    "notfound-first-startbr-ioerr",
+    "notfound-k025-present",
+    "notfound-startbr-ioerr",
+    "read-file-not-in-region",
+    "read-notopen",
+    "read-second-ioerr",
+    "read-send-text-invreq",
+    "read-writeq-ioerr",
+    "read-writeq-nospace",
+    "short-input"
+   ]
+  },
+  {
+   "id": "4aacb4e5db",
+   "op": "LIT",
+   "line": 120,
+   "before": "case \"HCRS\" -> new DetCics.Store<LsRec>(lsRecRepository::findAll, e -> e.toRecord(CS), b -> LsRec.fromRecord(b, CS), e -> task.write(\"HCRS\", () -> lsRecRepository.save(e)), e -> task.write(\"HCRS\", () -> lsRecRepository.delete(e)), 0, 4, CS).withLengths(CicsTask.recordLengths(\"LsRec\"));",
+   "after": "case \"HCRS\" -> new DetCics.Store<LsRec>(lsRecRepository::findAll, e -> e.toRecord(CS), b -> LsRec.fromRecord(b, CS), e -> task.write(\"HCRS\", () -> lsRecRepository.save(e)), e -> task.write(\"XCRS\", () -> lsRecRepository.delete(e)), 0, 4, CS).withLengths(CicsTask.recordLengths(\"LsRec\"));",
+   "verdict": "equivalent",
+   "reason": "name passed to task.write in the store's delete callback: HCRDST issues no DELETE, so the callback never runs",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "af4995601f",
+   "op": "LIT",
+   "line": 120,
+   "before": "case \"HCRS\" -> new DetCics.Store<LsRec>(lsRecRepository::findAll, e -> e.toRecord(CS), b -> LsRec.fromRecord(b, CS), e -> task.write(\"HCRS\", () -> lsRecRepository.save(e)), e -> task.write(\"HCRS\", () -> lsRecRepository.delete(e)), 0, 4, CS).withLengths(CicsTask.recordLengths(\"LsRec\"));",
+   "after": "case \"HCRS\" -> new DetCics.Store<LsRec>(lsRecRepository::findAll, e -> e.toRecord(CS), b -> LsRec.fromRecord(b, CS), e -> task.write(\"HCRS\", () -> lsRecRepository.save(e)), e -> task.write(\"HCRS\", () -> lsRecRepository.delete(e)), 0, 4, CS).withLengths(CicsTask.recordLengths(\"XsRec\"));",
+   "verdict": "equivalent",
+   "reason": "recordLengths name: HCRS is fixed 16-byte, and both LsRec and the renamed key give no variable lengths",
+   "tried": [
+    "backward-endbr-invreq",
+    "backward-readprev-ioerr",
+    "backward-startbr-ioerr",
+    "bwd-readprev-ioerr",
+    "forward-endbr-invreq",
+    "forward-file-not-in-region",
+    "forward-startbr-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "notfound-endbr-invreq",
+    "notfound-first-startbr-ioerr",
+    "notfound-k025-present",
+    "notfound-startbr-ioerr",
+    "read-file-not-in-region",
+    "read-notopen",
+    "read-second-ioerr",
+    "read-send-text-invreq",
+    "read-writeq-ioerr",
+    "read-writeq-nospace",
+    "short-input"
+   ]
+  },
+  {
+   "id": "efadbcbb37",
+   "op": "CON",
+   "line": 129,
+   "before": "java.util.Map.entry(\"NOTFND-PARA\", 4),",
+   "after": "java.util.Map.entry(\"NOTFND-PARA\", 5),",
+   "verdict": "equivalent",
+   "reason": "PARAGRAPHS entry for NOTFND-PARA: the map resolves only HANDLE labels and HCRDST has no HANDLE",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "cbf98fc050",
+   "op": "LIT",
+   "line": 132,
+   "before": "java.util.Map.entry(\"READ-PARA\", 1),",
+   "after": "java.util.Map.entry(\"XEAD-PARA\", 1),",
+   "verdict": "equivalent",
+   "reason": "PARAGRAPHS key for READ-PARA: looked up only for a HANDLE label, and the program declares none",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "038607e8b3",
+   "op": "DEL",
+   "line": 193,
+   "before": "Cobol.store(f24_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f24_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "store into EIBTASKN, which HCRDST never references",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "25cf404f00",
+   "op": "ROR",
+   "line": 197,
+   "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
+   "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
+   "verdict": "unreachable",
+   "reason": "flipped AID null check: it differs only for a null AID (switch(null)). A null AID is built only by the region's LINK entry, and no program LINKs HCRDST: its CSD defines it as the program of terminal transaction HC83, and the service has no handleLink",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "5fc7223014",
+   "op": "NEG",
+   "line": 202,
+   "before": "if (ca instanceof CaaddrWsArea) {",
+   "after": "if (!(ca instanceof CaaddrWsArea)) {",
+   "verdict": "equivalent",
+   "reason": "negated shape test for CaaddrWsArea: the task has no COMMAREA, so it now takes that arm, but it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "bba80026de",
+   "op": "NEG",
+   "line": 204,
+   "before": "} else if (ca instanceof CabllDfhcommarea) {",
+   "after": "} else if (!(ca instanceof CabllDfhcommarea)) {",
+   "verdict": "equivalent",
+   "reason": "negated shape test for CabllDfhcommarea: the task has no COMMAREA, so it now takes that arm, but it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
    "id": "588cf39bb9",
    "op": "DEL",
    "line": 208,
@@ -21,6 +270,123 @@
    "reason": "heldKey is a map nothing puts into: clear() and get() see it empty (never-populated)",
    "tried": [
     "never-populated"
+   ]
+  },
+  {
+   "id": "c40e094db5",
+   "op": "NEG",
+   "line": 210,
+   "before": "} else if (ca instanceof CaboffWsSrc) {",
+   "after": "} else if (!(ca instanceof CaboffWsSrc)) {",
+   "verdict": "equivalent",
+   "reason": "negated shape test for CaboffWsSrc: the task has no COMMAREA, so it now takes that arm, but it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "backward-endbr-invreq",
+    "backward-readprev-ioerr",
+    "backward-startbr-ioerr",
+    "bwd-readprev-ioerr",
+    "forward-endbr-invreq",
+    "forward-file-not-in-region",
+    "forward-startbr-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "notfound-endbr-invreq",
+    "notfound-first-startbr-ioerr",
+    "notfound-k025-present",
+    "notfound-startbr-ioerr",
+    "read-file-not-in-region",
+    "read-notopen",
+    "read-second-ioerr",
+    "read-send-text-invreq",
+    "read-writeq-ioerr",
+    "read-writeq-nospace",
+    "short-input"
+   ]
+  },
+  {
+   "id": "3c18abf4e7",
+   "op": "DEL",
+   "line": 211,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "/* calen = DetCics.eibCalen(task, 10); */",
+   "verdict": "equivalent",
+   "reason": "deleted calen assignment on line 211: it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "eib-calen-unread",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "56e037f686",
+   "op": "NEG",
+   "line": 212,
+   "before": "} else if (ca instanceof CabrerrWsData) {",
+   "after": "} else if (!(ca instanceof CabrerrWsData)) {",
+   "verdict": "equivalent",
+   "reason": "negated shape test for CabrerrWsData: the task has no COMMAREA, so it now takes that arm, but it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "e31179fa15",
+   "op": "CON",
+   "line": 213,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "changed calen assignment on line 213: it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "eib-calen-unread",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "978959e5bb",
+   "op": "NEG",
+   "line": 214,
+   "before": "} else if (ca instanceof CaccsidWsAsc) {",
+   "after": "} else if (!(ca instanceof CaccsidWsAsc)) {",
+   "verdict": "equivalent",
+   "reason": "negated shape test for CaccsidWsAsc: the task has no COMMAREA, so it now takes that arm, but it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "backward-endbr-invreq",
+    "backward-readprev-ioerr",
+    "backward-startbr-ioerr",
+    "bwd-readprev-ioerr",
+    "forward-endbr-invreq",
+    "forward-file-not-in-region",
+    "forward-startbr-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "notfound-endbr-invreq",
+    "notfound-first-startbr-ioerr",
+    "notfound-k025-present",
+    "notfound-startbr-ioerr",
+    "read-file-not-in-region",
+    "read-notopen",
+    "read-second-ioerr",
+    "read-send-text-invreq",
+    "read-writeq-ioerr",
+    "read-writeq-nospace",
+    "short-input"
    ]
   },
   {
@@ -57,6 +423,24 @@
    "reason": "f22_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "1682418148",
+   "op": "DEL",
+   "line": 215,
+   "before": "calen = DetCics.eibCalen(task, 6);",
+   "after": "/* calen = DetCics.eibCalen(task, 6); */",
+   "verdict": "equivalent",
+   "reason": "deleted calen assignment on line 215: it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "eib-calen-unread",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
    ]
   },
   {
@@ -120,6 +504,332 @@
    ]
   },
   {
+   "id": "74c2093774",
+   "op": "NEG",
+   "line": 216,
+   "before": "} else if (ca instanceof CachanWsBin) {",
+   "after": "} else if (!(ca instanceof CachanWsBin)) {",
+   "verdict": "equivalent",
+   "reason": "negated shape test for CachanWsBin: the task has no COMMAREA, so it now takes that arm, but it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "fe492041a6",
+   "op": "NEG",
+   "line": 218,
+   "before": "} else if (ca instanceof CachanWsMore) {",
+   "after": "} else if (!(ca instanceof CachanWsMore)) {",
+   "verdict": "equivalent",
+   "reason": "negated shape test for CachanWsMore: the task has no COMMAREA, so it now takes that arm, but it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "7d247c1109",
+   "op": "DEL",
+   "line": 219,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "/* calen = DetCics.eibCalen(task, 3); */",
+   "verdict": "equivalent",
+   "reason": "deleted calen assignment on line 219: it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "eib-calen-unread",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "f76a8f3c21",
+   "op": "NEG",
+   "line": 220,
+   "before": "} else if (ca instanceof CachanWsReq) {",
+   "after": "} else if (!(ca instanceof CachanWsReq)) {",
+   "verdict": "equivalent",
+   "reason": "negated shape test for CachanWsReq: the task has no COMMAREA, so it now takes that arm, but it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "backward-endbr-invreq",
+    "backward-readprev-ioerr",
+    "backward-startbr-ioerr",
+    "bwd-readprev-ioerr",
+    "forward-endbr-invreq",
+    "forward-file-not-in-region",
+    "forward-startbr-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "notfound-endbr-invreq",
+    "notfound-first-startbr-ioerr",
+    "notfound-k025-present",
+    "notfound-startbr-ioerr",
+    "read-file-not-in-region",
+    "read-notopen",
+    "read-second-ioerr",
+    "read-send-text-invreq",
+    "read-writeq-ioerr",
+    "read-writeq-nospace",
+    "short-input"
+   ]
+  },
+  {
+   "id": "8d907e4f45",
+   "op": "NEG",
+   "line": 222,
+   "before": "} else if (ca instanceof CachsubWsReply) {",
+   "after": "} else if (!(ca instanceof CachsubWsReply)) {",
+   "verdict": "equivalent",
+   "reason": "negated shape test for CachsubWsReply: the task has no COMMAREA, so it now takes that arm, but it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "7c6e4b5d40",
+   "op": "DEL",
+   "line": 223,
+   "before": "calen = DetCics.eibCalen(task, 11);",
+   "after": "/* calen = DetCics.eibCalen(task, 11); */",
+   "verdict": "equivalent",
+   "reason": "deleted calen assignment on line 223: it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "eib-calen-unread",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "116c17bd53",
+   "op": "NEG",
+   "line": 226,
+   "before": "} else if (ca instanceof CachxbWsOwn) {",
+   "after": "} else if (!(ca instanceof CachxbWsOwn)) {",
+   "verdict": "equivalent",
+   "reason": "negated shape test for CachxbWsOwn: the task has no COMMAREA, so it now takes that arm, but it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "3363493fb1",
+   "op": "CON",
+   "line": 229,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "changed calen assignment on line 229: it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "eib-calen-unread",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "ecc602d099",
+   "op": "NEG",
+   "line": 232,
+   "before": "} else if (ca instanceof GtasgnWsCa) {",
+   "after": "} else if (!(ca instanceof GtasgnWsCa)) {",
+   "verdict": "equivalent",
+   "reason": "negated shape test for GtasgnWsCa: the task has no COMMAREA, so it now takes that arm, but it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "bfc1c3321a",
+   "op": "NEG",
+   "line": 234,
+   "before": "} else if (ca instanceof HcrparWsV1) {",
+   "after": "} else if (!(ca instanceof HcrparWsV1)) {",
+   "verdict": "equivalent",
+   "reason": "negated shape test for HcrparWsV1: the task has no COMMAREA, so it now takes that arm, but it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "9315bf39c4",
+   "op": "NEG",
+   "line": 236,
+   "before": "} else if (ca instanceof HcrparWsV2) {",
+   "after": "} else if (!(ca instanceof HcrparWsV2)) {",
+   "verdict": "equivalent",
+   "reason": "negated shape test for HcrparWsV2: the task has no COMMAREA, so it now takes that arm, but it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "b3b491513e",
+   "op": "DEL",
+   "line": 239,
+   "before": "calen = DetCics.eibCalen(task, 30);",
+   "after": "/* calen = DetCics.eibCalen(task, 30); */",
+   "verdict": "equivalent",
+   "reason": "deleted calen assignment on line 239: it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "eib-calen-unread",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "d82bda7c2a",
+   "op": "NEG",
+   "line": 244,
+   "before": "} else if (ca instanceof PcrcbWsExtra) {",
+   "after": "} else if (!(ca instanceof PcrcbWsExtra)) {",
+   "verdict": "equivalent",
+   "reason": "negated shape test for PcrcbWsExtra: the task has no COMMAREA, so it now takes that arm, but it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "d74a741a1a",
+   "op": "DEL",
+   "line": 245,
+   "before": "calen = DetCics.eibCalen(task, 5);",
+   "after": "/* calen = DetCics.eibCalen(task, 5); */",
+   "verdict": "equivalent",
+   "reason": "deleted calen assignment on line 245: it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "eib-calen-unread",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "bae5fe0183",
+   "op": "CON",
+   "line": 247,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "changed calen assignment on line 247: it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "eib-calen-unread",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "3fb2a2084d",
+   "op": "NEG",
+   "line": 250,
+   "before": "} else if (ca instanceof PcrclWsLinked) {",
+   "after": "} else if (!(ca instanceof PcrclWsLinked)) {",
+   "verdict": "equivalent",
+   "reason": "negated shape test for PcrclWsLinked: the task has no COMMAREA, so it now takes that arm, but it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "backward-endbr-invreq",
+    "backward-readprev-ioerr",
+    "backward-startbr-ioerr",
+    "bwd-readprev-ioerr",
+    "forward-endbr-invreq",
+    "forward-file-not-in-region",
+    "forward-startbr-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "notfound-endbr-invreq",
+    "notfound-first-startbr-ioerr",
+    "notfound-k025-present",
+    "notfound-startbr-ioerr",
+    "read-file-not-in-region",
+    "read-notopen",
+    "read-second-ioerr",
+    "read-send-text-invreq",
+    "read-writeq-ioerr",
+    "read-writeq-nospace",
+    "short-input"
+   ]
+  },
+  {
+   "id": "92b9952aa2",
+   "op": "DEL",
+   "line": 251,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "deleted calen assignment on line 251: it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "eib-calen-unread",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
    "id": "2ee771fc86",
    "op": "DEL",
    "line": 252,
@@ -129,6 +839,38 @@
    "reason": "local calen assigned at line 252 is never read in the rest of its method (local-unread)",
    "tried": [
     "local-unread"
+   ]
+  },
+  {
+   "id": "283c9a2879",
+   "op": "ROR",
+   "line": 253,
+   "before": "if (calen == 0 && task.linkArea() != null) {",
+   "after": "if (calen != 0 && task.linkArea() != null) {",
+   "verdict": "equivalent",
+   "reason": "the link-area fallback test on line 253: it can only change which number goes into EIBCALEN, and HCRDST never reads EIBCALEN",
+   "tried": [
+    "backward-endbr-invreq",
+    "backward-readprev-ioerr",
+    "backward-startbr-ioerr",
+    "bwd-readprev-ioerr",
+    "forward-endbr-invreq",
+    "forward-file-not-in-region",
+    "forward-startbr-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "notfound-endbr-invreq",
+    "notfound-first-startbr-ioerr",
+    "notfound-k025-present",
+    "notfound-startbr-ioerr",
+    "read-file-not-in-region",
+    "read-notopen",
+    "read-second-ioerr",
+    "read-send-text-invreq",
+    "read-writeq-ioerr",
+    "read-writeq-nospace",
+    "short-input"
    ]
   },
   {
@@ -153,6 +895,40 @@
    "reason": "local calen assigned at line 254 is never read in the rest of its method (local-unread)",
    "tried": [
     "local-unread"
+   ]
+  },
+  {
+   "id": "4263a3e687",
+   "op": "LIT",
+   "line": 307,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "unreachable",
+   "reason": "text of the default arm of the paragraph switch: perform() is only given ranges inside paragraphs 0-7",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "03fc6bf1aa",
+   "op": "CON",
+   "line": 316,
+   "before": "f2_WS_INLEN = Cobol.binary(BigDecimal.valueOf(received1.length()), 4, true, false, CS);",
+   "after": "f2_WS_INLEN = Cobol.binary(BigDecimal.valueOf(received1.length()), 5, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "digit count of the WS-INLEN store: RECEIVE is capped at the 8-byte WS-INPUT, so 4 and 5 digits hold the same value",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
    ]
   },
   {
@@ -189,6 +965,136 @@
    "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "e93a8b9091",
+   "op": "CON",
+   "line": 342,
+   "before": "if (planned3[0] == 0) task.sendText(text2.substring(0, Math.min(text2.length(), 8)), 8, \"ERASE\");",
+   "after": "if (planned3[0] == 0) task.sendText(text2.substring(0, Math.min(text2.length(), 9)), 8, \"ERASE\");",
+   "verdict": "equivalent",
+   "reason": "SEND TEXT substring bound 8 to 9: WS-DONE is 8 bytes, so min() gives 8 either way",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "72acd4677f",
+   "op": "ROR",
+   "line": 347,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "'to > 0' after SEND TEXT: the failing SEND TEXT abends inside condition(), so this line is not reached",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "98656ebf2a",
+   "op": "ROR",
+   "line": 347,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "'to < 0' after SEND TEXT: condition() throws for every SEND TEXT error, so the comparison is never evaluated",
+   "tried": [
+    "backward-endbr-invreq",
+    "backward-readprev-ioerr",
+    "backward-startbr-ioerr",
+    "bwd-readprev-ioerr",
+    "forward-endbr-invreq",
+    "forward-file-not-in-region",
+    "forward-startbr-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "notfound-endbr-invreq",
+    "notfound-first-startbr-ioerr",
+    "notfound-k025-present",
+    "notfound-startbr-ioerr",
+    "read-file-not-in-region",
+    "read-notopen",
+    "read-second-ioerr",
+    "read-send-text-invreq",
+    "read-writeq-ioerr",
+    "read-writeq-nospace",
+    "short-input"
+   ]
+  },
+  {
+   "id": "f6a8232b96",
+   "op": "NEG",
+   "line": 347,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "negated HANDLE test after SEND TEXT: with no HANDLE and no plannable ignored condition, condition() always abends before this line",
+   "tried": [
+    "backward-endbr-invreq",
+    "backward-readprev-ioerr",
+    "backward-startbr-ioerr",
+    "bwd-readprev-ioerr",
+    "forward-endbr-invreq",
+    "forward-file-not-in-region",
+    "forward-startbr-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "notfound-endbr-invreq",
+    "notfound-first-startbr-ioerr",
+    "notfound-k025-present",
+    "notfound-startbr-ioerr",
+    "read-file-not-in-region",
+    "read-notopen",
+    "read-second-ioerr",
+    "read-send-text-invreq",
+    "read-writeq-ioerr",
+    "read-writeq-nospace",
+    "short-input"
+   ]
+  },
+  {
+   "id": "ebac556f2d",
+   "op": "LIT",
+   "line": 380,
+   "before": "DetCics.setBlockAt(task, f19_LS_REC, \"READ \" + \"HCRS\".stripTrailing(), read6.record(), false);",
+   "after": "DetCics.setBlockAt(task, f19_LS_REC, \"XEAD \" + \"HCRS\".stripTrailing(), read6.record(), false);",
+   "verdict": "equivalent",
+   "reason": "block label of the READ SET record: it only identifies the block, LS-REC is re-pointed at the new one, and no old pointer or SYNCPOINT sees the difference",
+   "tried": [
+    "backward-endbr-invreq",
+    "backward-readprev-ioerr",
+    "backward-startbr-ioerr",
+    "bwd-readprev-ioerr",
+    "forward-endbr-invreq",
+    "forward-file-not-in-region",
+    "forward-startbr-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "notfound-endbr-invreq",
+    "notfound-first-startbr-ioerr",
+    "notfound-k025-present",
+    "notfound-startbr-ioerr",
+    "read-file-not-in-region",
+    "read-notopen",
+    "read-second-ioerr",
+    "read-send-text-invreq",
+    "read-writeq-ioerr",
+    "read-writeq-nospace",
+    "short-input"
    ]
   },
   {
@@ -240,6 +1146,160 @@
    ]
   },
   {
+   "id": "e12f416da4",
+   "op": "DEL",
+   "line": 398,
+   "before": "Cobol.store(f49_EIBRESP, BigDecimal.valueOf(read8.resp()), false, CS);",
+   "after": "/* Cobol.store(f49_EIBRESP, BigDecimal.valueOf(read8.resp()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBRESP store after READ: the program tests WS-RESP, never EIBRESP",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "736eb98be3",
+   "op": "DEL",
+   "line": 399,
+   "before": "Cobol.store(f50_EIBRESP2, BigDecimal.valueOf(read8.resp2()), false, CS);",
+   "after": "/* Cobol.store(f50_EIBRESP2, BigDecimal.valueOf(read8.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBRESP2 store after READ: the log takes RESP2 from WS-RESP2, not from the EIB",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "9f4ed3a93c",
+   "op": "CON",
+   "line": 400,
+   "before": "f4_WS_RESP = Cobol.binary(BigDecimal.valueOf(read8.resp()), 8, true, false, CS);",
+   "after": "f4_WS_RESP = Cobol.binary(BigDecimal.valueOf(read8.resp()), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-RESP digit count after READ: RESP codes are far below 10^8, so the stored binary value is the same",
+   "tried": [
+    "backward-endbr-invreq",
+    "backward-readprev-ioerr",
+    "backward-startbr-ioerr",
+    "bwd-readprev-ioerr",
+    "forward-endbr-invreq",
+    "forward-file-not-in-region",
+    "forward-startbr-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "notfound-endbr-invreq",
+    "notfound-first-startbr-ioerr",
+    "notfound-k025-present",
+    "notfound-startbr-ioerr",
+    "read-file-not-in-region",
+    "read-notopen",
+    "read-second-ioerr",
+    "read-send-text-invreq",
+    "read-writeq-ioerr",
+    "read-writeq-nospace",
+    "short-input"
+   ]
+  },
+  {
+   "id": "c9ae5b0164",
+   "op": "CON",
+   "line": 419,
+   "before": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(task.resp2()), 8, true, false, CS);",
+   "after": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(task.resp2()), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-RESP2 digit count after the forward STARTBR: RESP2 values are far below 10^8",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "bc677d072e",
+   "op": "LIT",
+   "line": 433,
+   "before": "if (rec14 != null) DetCics.setBlockAt(task, f19_LS_REC, \"BROWSE \" + \"HCRS\".stripTrailing(), rec14, true);",
+   "after": "if (rec14 != null) DetCics.setBlockAt(task, f19_LS_REC, \"XROWSE \" + \"HCRS\".stripTrailing(), rec14, true);",
+   "verdict": "equivalent",
+   "reason": "block label after the forward READNEXT SET: LS-REC is re-pointed on each read and the program keeps no earlier address",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "5946302f18",
+   "op": "DEL",
+   "line": 450,
+   "before": "Cobol.store(f50_EIBRESP2, BigDecimal.valueOf(task.resp2()), false, CS);",
+   "after": "/* Cobol.store(f50_EIBRESP2, BigDecimal.valueOf(task.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBRESP2 store after the forward STARTBR: EIBRESP2 is never referenced; still unseen with that STARTBR raising IOERR",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "fwd-startbr-ioerr",
+    "nf-first-ioerr",
+    "nf-startbr2-resp2",
+    "read-second-ioerr",
+    "send-text-termerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "a7597fcb4b",
+   "op": "LIT",
+   "line": 484,
+   "before": "if (rec21 != null) DetCics.setBlockAt(task, f19_LS_REC, \"BROWSE \" + \"HCRS\".stripTrailing(), rec21, true);",
+   "after": "if (rec21 != null) DetCics.setBlockAt(task, f19_LS_REC, \"XROWSE \" + \"HCRS\".stripTrailing(), rec21, true);",
+   "verdict": "equivalent",
+   "reason": "block label after the backward READPREV SET: a different key for the same single pointer, whose contents are the record just read",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "6ac5399e43",
+   "op": "CON",
+   "line": 493,
+   "before": "Cobol.move(f7_WS_N, f10_CLOG_TAG.ref(2, Integer.valueOf(1)), CS);",
+   "after": "Cobol.move(f7_WS_N, f10_CLOG_TAG.ref(2, Integer.valueOf(2)), CS);",
+   "verdict": "equivalent",
+   "reason": "CLOG-TAG(2:1) widened to 2 bytes in the backward loop: WS-N is one digit and the pad space lands on a byte MOVE 'B  ' already made a space",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
    "id": "05ee5fdb1f",
    "op": "DEL",
    "line": 511,
@@ -261,6 +1321,91 @@
    "reason": "f49_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "b8d05f897f",
+   "op": "LIT",
+   "line": 558,
+   "before": "if (rec32 != null) DetCics.setBlockAt(task, f19_LS_REC, \"BROWSE \" + \"HCRS\".stripTrailing(), rec32, true);",
+   "after": "if (rec32 != null) DetCics.setBlockAt(task, f19_LS_REC, \"XROWSE \" + \"HCRS\".stripTrailing(), rec32, true);",
+   "verdict": "equivalent",
+   "reason": "block label after mode N's READNEXT SET: nothing holds or releases the block by that name",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "bbde613088",
+   "op": "CON",
+   "line": 578,
+   "before": "return 5;",
+   "after": "return 6;",
+   "verdict": "equivalent",
+   "reason": "NOTFND-PARA's return index: it is only run by perform(4,4), which stops at paragraph 4 whatever comes next",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "34dd80b071",
+   "op": "ROR",
+   "line": 627,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "'to < 0' after WRITEQ TS: no WRITEQ TS condition returns from condition(), so the comparison never runs",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "876413d62c",
+   "op": "ROR",
+   "line": 627,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "'to > 0' after WRITEQ TS: a failed WRITEQ TS abends inside condition(), there being no HANDLE",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
+   ]
+  },
+  {
+   "id": "f9417cd046",
+   "op": "CON",
+   "line": 629,
+   "before": "return 8;",
+   "after": "return 9;",
+   "verdict": "equivalent",
+   "reason": "LOG-W's return index: it is only run by perform(7,7), which returns after paragraph 7 whatever the next index",
+   "tried": [
+    "bwd-readprev-ioerr",
+    "fwd-endbr-invreq",
+    "fwd-readnext-ioerr",
+    "nf-first-ioerr",
+    "read-second-ioerr",
+    "short-input"
    ]
   }
  ]

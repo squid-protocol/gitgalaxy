@@ -53,6 +53,48 @@
       "commarea": null,
       "terminal": "HC83 N",
       "why": "STARTBR GTEQ past the last key (NOTFND), STARTBR EQUAL on absent K025 (NOTFND) and on K030, READNEXT, ENDBR (42:WHEN N)"
+    },
+    {
+      "name": "backward-startbr-ioerr",
+      "commarea": null,
+      "terminal": "HC83 B",
+      "faults": [{"cmd": "STARTBR", "file": "HCRS", "nth": 1, "resp": "IOERR"}],
+      "why": "#9630: the backward browse's STARTBR fails"
+    },
+    {
+      "name": "notfound-endbr-invreq",
+      "commarea": null,
+      "terminal": "HC83 N",
+      "faults": [{"cmd": "ENDBR", "file": "HCRS", "nth": 1, "resp": "INVREQ"}],
+      "why": "#9630: mode N's ENDBR fails"
+    },
+    {
+      "name": "notfound-k025-present",
+      "commarea": null,
+      "terminal": "HC83 N",
+      "datasets": {"CRUCIBLE.HC.RFILE": {"append": "@case/k025.txt"}},
+      "why": "#9630: K025 exists, so STARTBR EQUAL on it is NORMAL"
+    },
+    {
+      "name": "forward-startbr-ioerr",
+      "commarea": null,
+      "terminal": "HC83 F",
+      "faults": [{"cmd": "STARTBR", "file": "HCRS", "nth": 1, "resp": "IOERR"}],
+      "why": "#9630: the forward browse's STARTBR fails, so F0 logs a non-zero RESP2"
+    },
+    {
+      "name": "notfound-second-startbr-ioerr",
+      "commarea": null,
+      "terminal": "HC83 N",
+      "faults": [{"cmd": "STARTBR", "file": "HCRS", "nth": 2, "resp": "IOERR"}],
+      "why": "#9630: mode N's second STARTBR raises IOERR, not NOTFND"
+    },
+    {
+      "name": "send-text-invreq",
+      "commarea": null,
+      "terminal": "HC83 Z",
+      "faults": [{"cmd": "SEND-TEXT", "nth": 1, "resp": "INVREQ"}],
+      "why": "#9630: SEND TEXT fails"
     }
   ]
 }

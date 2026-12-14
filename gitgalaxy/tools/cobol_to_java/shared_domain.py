@@ -23,8 +23,8 @@ same record as a declaration in another file: a level 01 group as another progra
 group only as a copybook's (a hand copy). The copybook declaration stands for such a class; a class only programs
 declare is marked `declared: program` (`copybook` then holds the program) and goes in `domain.common`.
 
-The plan's `adapters` (`shared_adapters`) give each file, CICS file, queue and Db2 table the programs use one
-interface in `domain.adapter`.
+The plan's `adapters` (`shared_adapters`) give each file, CICS file, queue, Db2 table, LINKed program and BMS map
+the programs use one interface in `domain.adapter`.
 """
 
 from __future__ import annotations

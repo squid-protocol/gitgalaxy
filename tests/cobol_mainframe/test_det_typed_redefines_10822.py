@@ -392,3 +392,121 @@ def test_numeric_targets_keep_one_string_and_a_signed_view_stays_bytes(tmp_path:
     reasons = set(res.stats["lift_reasons"])
     assert {"WS-KEY-X", "WS-SEQ-X"} <= reasons
     assert not reasons & {"WS-AMT-X", "WS-AMT-N", "WS-KEY", "WS-SEQ", "WS-SEQ-T"}
+
+
+def _program(data: str, procedure: str) -> str:
+    head = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SGN.\n       DATA DIVISION.\n"
+    return f"{head}       WORKING-STORAGE SECTION.\n{data}       PROCEDURE DIVISION.\n       MAIN-PARA.\n{procedure}           GOBACK.\n"
+
+
+# "20261210" read as a signed number has its sign byte rewritten ("2026121{"), which its parts must show
+PARTS = """             10 WS-YYYY          PIC X(4) VALUE "2026".
+             10 WS-MMDD          PIC X(4) VALUE "1210".
+"""
+INNER = f"""       01 WS-HOLD.
+          05 WS-GRP.
+{PARTS}          05 WS-NUM REDEFINES WS-GRP PIC S9(8).
+       01 WS-TOT                 PIC S9(9) VALUE 0.
+"""
+SHOW = """           DISPLAY WS-YYYY "/" WS-MMDD
+"""
+SIGNED_ALIASES = {
+    "inner": _program(
+        INNER,
+        f"           ADD WS-NUM TO WS-TOT\n{SHOW}           MOVE WS-NUM TO WS-TOT\n{SHOW}           DISPLAY WS-TOT\n",
+    ),
+    "nested": _program(
+        f"""       01 WS-HOLD.
+          05 WS-GRP.
+           07 WS-SUB.
+{PARTS}          05 WS-NUM REDEFINES WS-GRP PIC S9(8).
+       01 WS-TOT                 PIC S9(9) VALUE 0.
+""",
+        f"           ADD WS-NUM TO WS-TOT\n{SHOW}",
+    ),
+    "record": _program(
+        """       01 WS-GRP.
+          05 WS-YYYY             PIC X(4) VALUE "2026".
+          05 WS-MMDD             PIC X(4) VALUE "1210".
+       01 WS-NUM REDEFINES WS-GRP PIC S9(8).
+       01 WS-TOT                 PIC S9(9) VALUE 0.
+""",
+        f"           ADD WS-NUM TO WS-TOT\n{SHOW}",
+    ),
+    "signed-target": _program(
+        """       01 WS-NUM                 PIC S9(8).
+       01 WS-GRP REDEFINES WS-NUM.
+          05 WS-YYYY             PIC X(4).
+          05 WS-MMDD             PIC X(4).
+       01 WS-TOT                 PIC S9(9) VALUE 0.
+""",
+        f'           MOVE "20261210" TO WS-GRP\n           ADD WS-NUM TO WS-TOT\n{SHOW}',
+    ),
+    "leading-separate": _program(
+        """       01 WS-HOLD.
+          05 WS-GRP.
+             10 WS-YYYY          PIC X VALUE "0".
+             10 WS-MMDD          PIC X(4) VALUE "1210".
+          05 WS-NUM REDEFINES WS-GRP
+                                 PIC S9(4) SIGN LEADING SEPARATE.
+""",
+        f'           IF WS-NUM > 0 DISPLAY "POS" END-IF\n{SHOW}',
+    ),
+    "scaled-condition": _program(
+        f"""       01 WS-HOLD.
+          05 WS-GRP.
+{PARTS}          05 WS-NUM REDEFINES WS-GRP PIC S9(6)V99.
+""",
+        f'           IF WS-NUM > 0 DISPLAY "POS" END-IF\n{SHOW}',
+    ),
+}
+
+
+@pytest.mark.parametrize("shape", list(SIGNED_ALIASES))
+def test_a_signed_alias_keeps_the_bytes_it_covers(tmp_path: Path, shape: str) -> None:
+    """Reading a signed view rewrites its sign byte: the items over its bytes stay bytes, so they show the rewrite."""
+    src = SIGNED_ALIASES[shape]
+    p0, typed = _run(tmp_path, "SGN", src)
+    assert typed == p0
+    (tmp_path / "t").mkdir()
+    res = P.translate(_write_named(tmp_path / "t", "SGN", src), [], STUB, "com.example", project=tmp_path / "t",
+                      typed=True, groups=True, style="structured")  # fmt: skip
+    assert not set(res.stats.get("lift_reasons", {})) & {"WS-YYYY", "WS-MMDD", "WS-NUM"}
+
+
+SIGNED_CONTROLS = _program(
+    """       01 WS-A.
+          05 WS-GRP-U.
+             10 WS-U1            PIC X(4) VALUE "2026".
+             10 WS-U2            PIC X(4) VALUE "1210".
+          05 WS-NUM-U REDEFINES WS-GRP-U PIC 9(8).
+       01 WS-B.
+          05 WS-GRP-N.
+             10 WS-N1            PIC X(4) VALUE "2026".
+             10 WS-N2            PIC X(4) VALUE "1210".
+          05 WS-NOBODY REDEFINES WS-GRP-N PIC S9(8).
+       01 WS-GRP-S.
+          05 WS-S1               PIC X(4) VALUE "2026".
+          05 WS-S2               PIC X(4) VALUE "1210".
+       01 WS-SHORT REDEFINES WS-GRP-S PIC S9(4).
+       01 WS-TOT                 PIC S9(9) VALUE 0.
+""",
+    """           ADD WS-NUM-U TO WS-TOT
+           DISPLAY WS-U1 "/" WS-U2
+           DISPLAY WS-N1 "/" WS-N2
+           ADD WS-SHORT TO WS-TOT
+           DISPLAY WS-S1 "/" WS-S2 " " WS-TOT
+""",
+)
+
+
+def test_bytes_no_signed_read_reaches_stay_typed(tmp_path: Path) -> None:
+    """An unsigned alias, a signed view no word names, and the parts past a shorter signed view are typed as before."""
+    p0, typed = _run(tmp_path, "SGN", SIGNED_CONTROLS)
+    assert typed == p0
+    (tmp_path / "t").mkdir()
+    res = P.translate(_write_named(tmp_path / "t", "SGN", SIGNED_CONTROLS), [], STUB, "com.example",
+                      project=tmp_path / "t", typed=True, groups=True, style="structured")  # fmt: skip
+    reasons = set(res.stats["lift_reasons"])
+    assert {"WS-U1", "WS-U2", "WS-N1", "WS-N2", "WS-S2"} <= reasons
+    assert "WS-S1" not in reasons

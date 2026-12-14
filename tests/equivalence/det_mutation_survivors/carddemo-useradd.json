@@ -4859,6 +4859,21 @@
    ]
   },
   {
+   "id": "4aa5843b5b",
+   "op": "COR",
+   "line": 396,
+   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
+   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
+   "verdict": "equivalent",
+   "reason": "the name is the literal WS-USRSEC-FILE 'USRSEC', so undefinableFile (empty or holding a space) is false and the mutant never hands back the undefined store. They differ only for a region that does not install USRSEC, and there every WRITE command returns FILENOTFOUND from fileFault before it calls a lookup or a save on the store; the eagerly computed exists flag is then ignored. An undefined_files USRSEC input survives",
+   "tried": [
+    "lutype2-enter",
+    "plain-enter",
+    "plain-pf3",
+    "usrsec-not-installed"
+   ]
+  },
+  {
    "id": "964e089d10",
    "op": "LIT",
    "line": 396,
@@ -5808,6 +5823,21 @@
    ]
   },
   {
+   "id": "e0ffb7ebea",
+   "op": "CON",
+   "line": 589,
+   "before": ".typed(CarddemoCommarea.class, 160, (dto, area) -> in_CarddemoCommarea(dto, area, 0), (dto, area) -> fill_CarddemoCommarea(dto, area, 0))",
+   "after": ".typed(CarddemoCommarea.class, 161, (dto, area) -> in_CarddemoCommarea(dto, area, 0), (dto, area) -> fill_CarddemoCommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "the size 160+1 only sets EIBCALEN when the task states no length. COUSR01C uses EIBCALEN in IF EIBCALEN = 0 (false either way) and in MOVE DFHCOMMAREA(1:EIBCALEN) TO CARDDEMO-COMMAREA, whose 160-byte receiver truncates the extra byte; the RETURN and XCTL COMMAREA is CARDDEMO-COMMAREA, so the byte reaches no output",
+   "tried": [
+    "lutype2-enter",
+    "plain-enter",
+    "plain-pf3",
+    "usrsec-not-installed"
+   ]
+  },
+  {
    "id": "f23136129b",
    "op": "LIT",
    "line": 589,
@@ -6574,19 +6604,6 @@
    ]
   },
   {
-   "id": "d39f6806eb",
-   "op": "LIT",
-   "line": 671,
-   "before": "region.run(task, \"COUSR01C\", this::runTask);",
-   "after": "region.run(task, \"XOUSR01C\", this::runTask);",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 671: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "b6e2c87c5a",
    "op": "CON",
    "line": 679,
@@ -7163,6 +7180,21 @@
    "reason": "Paragraph return statement at line 875: single-paragraph perform perform(k, k) terminates when p(k) returns regardless of whether return code is k+1 or k+2",
    "tried": [
     "attack-first-entry"
+   ]
+  },
+  {
+   "id": "3c5db324a6",
+   "op": "DEL",
+   "line": 912,
+   "before": "resp8 = task.mapInputResp();",
+   "after": "/* resp8 = task.mapInputResp(); */",
+   "verdict": "equivalent",
+   "reason": "RECEIVE MAP's RESP is stored in WS-RESP-CD and EIBRESP only (mapInputResp is 6, EOC, on a LUTYPE2 end-of-chain input, else 0). COUSR01C never reads EIBRESP and reads WS-RESP-CD only after a later file command has stored its own RESP in it, so the value from RECEIVE is never read. LUTYPE2 inputs with a filled and a blank COUSR1A survive",
+   "tried": [
+    "lutype2-enter",
+    "plain-enter",
+    "plain-pf3",
+    "usrsec-not-installed"
    ]
   },
   {

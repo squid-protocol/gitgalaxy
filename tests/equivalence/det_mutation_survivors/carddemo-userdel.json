@@ -4625,6 +4625,22 @@
    ]
   },
   {
+   "id": "b3d2ee783b",
+   "op": "COR",
+   "line": 393,
+   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
+   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
+   "verdict": "equivalent",
+   "reason": "the name is the literal WS-USRSEC-FILE 'USRSEC', so undefinableFile (empty or holding a space) is false and the mutant never hands back the undefined store. They differ only for a region that does not install USRSEC, and there every READ UPDATE and DELETE command returns FILENOTFOUND from fileFault before it calls a lookup or a save on the store; the eagerly computed exists flag is then ignored. An undefined_files USRSEC input survives",
+   "tried": [
+    "lutype2-blank-entry",
+    "lutype2-enter",
+    "plain-enter",
+    "plain-pf3",
+    "usrsec-not-installed"
+   ]
+  },
+  {
    "id": "c432bfad20",
    "op": "CON",
    "line": 393,
@@ -5730,6 +5746,22 @@
    ]
   },
   {
+   "id": "5916376429",
+   "op": "CON",
+   "line": 599,
+   "before": ".typed(Cousr03cCarddemoCommarea.class, 194, (dto, area) -> in_Cousr03cCarddemoCommarea(dto, area, 0), (dto, area) -> fill_Cousr03cCarddemoCommarea(dto, area, 0))",
+   "after": ".typed(Cousr03cCarddemoCommarea.class, 195, (dto, area) -> in_Cousr03cCarddemoCommarea(dto, area, 0), (dto, area) -> fill_Cousr03cCarddemoCommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "the size 194+1 only sets EIBCALEN when the task states no length. COUSR03C uses EIBCALEN in IF EIBCALEN = 0 (false either way) and in MOVE DFHCOMMAREA(1:EIBCALEN) TO CARDDEMO-COMMAREA, whose 194-byte receiver truncates the extra byte; the RETURN and XCTL COMMAREA is CARDDEMO-COMMAREA, so the byte reaches no output",
+   "tried": [
+    "lutype2-blank-entry",
+    "lutype2-enter",
+    "plain-enter",
+    "plain-pf3",
+    "usrsec-not-installed"
+   ]
+  },
+  {
    "id": "e5ea1e5c7a",
    "op": "LIT",
    "line": 599,
@@ -6508,19 +6540,6 @@
    ]
   },
   {
-   "id": "e80d029b1b",
-   "op": "LIT",
-   "line": 681,
-   "before": "region.run(task, \"COUSR03C\", this::runTask);",
-   "after": "region.run(task, \"XOUSR03C\", this::runTask);",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 681: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "98fa08c316",
    "op": "CON",
    "line": 689,
@@ -7127,6 +7146,22 @@
    "tried": [
     "attack-lookup-valid-user",
     "attack-pf3-back"
+   ]
+  },
+  {
+   "id": "deaba3c6e2",
+   "op": "DEL",
+   "line": 942,
+   "before": "resp8 = task.mapInputResp();",
+   "after": "/* resp8 = task.mapInputResp(); */",
+   "verdict": "equivalent",
+   "reason": "RECEIVE MAP's RESP is stored in WS-RESP-CD and EIBRESP only (mapInputResp is 6, EOC, on a LUTYPE2 end-of-chain input, else 0). COUSR03C never reads EIBRESP and reads WS-RESP-CD only after a later file command has stored its own RESP in it, so the value from RECEIVE is never read. LUTYPE2 inputs with a filled and a blank COUSR3A survive",
+   "tried": [
+    "lutype2-blank-entry",
+    "lutype2-enter",
+    "plain-enter",
+    "plain-pf3",
+    "usrsec-not-installed"
    ]
   },
   {

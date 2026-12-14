@@ -227,13 +227,14 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W3 | MQ | the queue manager and its local queues are case facts; MSGDLVSQ(PRIORITY), DEFPRTY / DEFPSIST stated (default 0 / NO) | ASSUMED | yes (carddemo-codate01, #4892) |
 | W4 | MQ | a generated MsgId is GGMQ + a 20-digit counter; a stated message's is GGMQSTATED + its number; handles 1, 2, 3 ... | ASSUMED | yes (carddemo-codate01, #4892) |
 | W5 | MQ | gets / puts under syncpoint joined to the CICS UOW (z/OS default: in it); BackoutCount counted; MQCMIT / MQBACK / MQBEGIN refused | ASSUMED | yes (carddemo-codate01, #4892) |
-| W6 | MQ | MQCONN / MQCONNX (CNO v1) / MQDISC / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE / MQCMIT / MQBACK from CICS or batch; every other MQI call refused by name | REFUSED | yes (carddemo-codate01, #4892) |
+| W6 | MQ | MQCONN / MQCONNX (CNO v1) / MQDISC / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE / MQCMIT / MQBACK / MQINQ from CICS or batch; every other MQI call refused by name | REFUSED | yes (carddemo-codate01, #4892) |
 | W7 | MQ | CONVERT with the message's own CCSID and encoding (MQCCSI_Q_MGR: the queue manager's, stated, default 37) is a no-op; any conversion refused | REFUSED | yes (carddemo-codate01, #4892) |
 | W8 | MQ | DEFAULT_CONTEXT: PutApplType MQAT_CICS, PutDate / PutTime the case clock as GMT, UserIdentifier / AccountingToken / PutApplName placeholders; NO_CONTEXT blank | ASSUMED | yes (carddemo-codate01, #4892) |
 | W9 | MQ | estate-crucible MQSA / MQBR carry stand-in MQ copybooks (MQSMD, MQSOD, MQSGMO, MQSPMO, MQSCNO, MQSSD and the rest) written from public IBM MQ 9.3 / 9.4 documentation, with the planted MQI calls beyond OPEN / GET / PUT1 / CLOSE; MQBEGIN and MQSTAT are not planted (no z/OS statement); none of it is translator support | ASSUMED | no (level estate only: no engine or translator path reads these copybooks as MQ support; W1 / W6 stand for the translator) |
 | W10 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java) and translator (det/mq.py) accept MQCONN and MQDISC as IBM documents them for a CICS application: MQCONN answers MQHC_DEF_HCONN, a repeat is MQCC_WARNING / MQRC_ALREADY_CONNECTED, MQDISC changes nothing; an Hconn other than 0 is MQRC_HCONN_ERROR on every call | ASSUMED | yes (translator and runtime models; no burned CICS program calls MQCONN / MQDISC) |
 | W11 | MQ | under MODE BATCH in mq.cfg, oracle (ggmq.c), runtime (QueueManager.java / BatchMq.java) and translator (det/mq.py) support batch MQCONN, MQDISC, MQOPEN, MQGET, MQPUT, MQPUT1, MQCLOSE, MQCMIT and MQBACK (2/2012 under CICS), normal-end commit and abnormal-end backout | ASSUMED | yes (translator and runtime models; no burned batch program calls MQ yet) |
 | W12 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java / BatchMq.java) and translator (det/mq.py) support MQCONNX with MQCNO v1 (MQCNO_NONE / MQCNO_STANDARD_BINDING only) and MQMD v2 with default grouping fields; stand-in copybooks CMQCNOV, CMQMD2V, CMQPDV, CMQSTSV, CMQCBDV and CMQSDV are shipped from IBM MQ 9.4 field tables | ASSUMED | yes (translator, runtime models and stand-in copybooks; no burned program calls MQCONNX yet) |
+| W13 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java / BatchMq.java) and translator (det/mq.py) support MsgId/CorrelId matching, MQPMO_NEW_MSG_ID/NEW_CORREL_ID, MQOO_BROWSE + BROWSE_FIRST/NEXT/MSG_UNDER_CURSOR, MQINQ (queue depth and attributes), v2 MQOD/MQGMO/MQPMO (no distribution lists), and CMQ*L linkage + CMQDLHV stand-in copybooks | ASSUMED | yes (translator, runtime models and stand-in copybooks) |
 | J1 | Java | VSAM files on H2, not the target database | ASSUMED | — |
 | M1 | method | The scenarios are ours, not production traffic | — | — |
 | M2 | method | SQL faults: injected on both sides at a statement (#4173), the SQLCA as the stub sets it | MATCHED (ASSUMED SQLCA) | yes (17 Db2 cases) |
@@ -8228,15 +8229,16 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
 
 ### W6. MQI outside the modelled calls — batch MQ, the other verbs, a connection handle
 - **Modelled.** MQCONN, MQCONNX (MQCNO v1 with MQCNO_NONE / MQCNO_STANDARD_BINDING, W12), MQDISC, MQOPEN, MQGET
-  (destructive), MQPUT, MQPUT1, MQCLOSE, MQCMIT and MQBACK from CICS (`cobolrt.cics.DetMq`, W10) or batch
-  (`cobolrt.mq.BatchMq`, W11), every parameter BY REFERENCE, each MQLONG a fullword BINARY item
-  (`gitgalaxy/standards/mq.py`, `det/mq.py`). Under CICS no MQCONN is needed and Hconn is MQHC_DEF_HCONN (0); any other
-  Hconn is MQRC_HCONN_ERROR in the models (W10). Under batch, MQCONN / MQCONNX is required and returns handles 1, 2, ...
-  (W11, W12).
-- **Refused by name.** A CALL of MQBEGIN, MQINQ / MQSET, MQSUB / MQSUBRQ, MQCB / MQCTL, MQSTAT and the
+  (destructive, browse, MsgId/CorrelId match, W13), MQPUT, MQPUT1, MQCLOSE, MQCMIT, MQBACK and MQINQ (queue depth and
+  modelled attributes, W13) from CICS (`cobolrt.cics.DetMq`, W10) or batch (`cobolrt.mq.BatchMq`, W11), every parameter
+  BY REFERENCE, each scalar MQLONG a fullword BINARY item (`gitgalaxy/standards/mq.py`, `det/mq.py`). Under CICS no
+  MQCONN is needed and Hconn is MQHC_DEF_HCONN (0); any other Hconn is MQRC_HCONN_ERROR in the models (W10). Under
+  batch, MQCONN / MQCONNX is required and returns handles 1, 2, ... (W11, W12).
+- **Refused by name.** A CALL of MQBEGIN, MQSET, MQSUB / MQSUBRQ, MQCB / MQCTL, MQSTAT and the
   message-handle calls is a translation hole naming why; a COMP-5 or halfword MQLONG is a hole (a native binary item
   is little-endian on the oracle). Every option bit outside the modelled set (including MQCNO options beyond 0), Report
-  options, MQMD v2 grouping/segmentation, and MQCLOSE options other than MQCO_NONE stop the run by name on both sides.
+  options, MQMD v2 grouping/segmentation, distribution lists, unmodelled MQINQ selectors, and MQCLOSE options other than
+  MQCO_NONE stop the run by name on both sides.
 - **Burned estates (#5278).** The MQI calls the burned programs make are MQOPEN, MQGET, MQPUT1 and MQCLOSE (CardDemo
   CODATE01, COACCT01, COPAUA0C), all modelled; none calls MQINQ or MQSET (`test_det_mq.py`). COPAUA0C is not held
   by MQ.
@@ -8413,6 +8415,37 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   `PIC X(4) VALUE LOW-VALUES` matching 31-bit z/OS COBOL storage layout; `MQCONNX` options beyond `0` and `MQMD` v2
   grouping/segmentation stop the run by name instead of returning an IBM reason code. Oracle-unbacked.
 
+### W13. Enterprise MQI features — MsgId/CorrelId matching, queue browsing, MQINQ, v2 OD/GMO/PMO, and CMQ*L / CMQDLHV copybooks (#4892, #5259)
+- **What is modelled.** Both twins (`tests/equivalence/mq/ggmq.c`, `det/cobolrt/mq/QueueManager.java`), byte-for-byte equal
+  in `test_det_mq.py`, plus `DetMq.java`, `BatchMq.java`, `standards/mq.py` and `det/mq.py`:
+  - **MsgId / CorrelId matching and generation.** `MQPUT` / `MQPUT1` accept `MQPMO_NEW_MSG_ID` (`64`, generates
+    `GGMQ...`) and `MQPMO_NEW_CORREL_ID` (`128`, generates `GGCI...`). `MQGET` matches non-zero `MsgId` / `CorrelId`
+    under `MQGMO` v1, and under `MQGMO` v2 honors `MatchOptions` (`MQMO_NONE`, `MQMO_MATCH_MSG_ID`,
+    `MQMO_MATCH_CORREL_ID`; other match bits refused) and writes `ReturnedLength`.
+  - **Queue browsing.** `MQOPEN` accepts `MQOO_BROWSE` (`8`). `MQGET` accepts `MQGMO_BROWSE_FIRST` (`16`),
+    `MQGMO_BROWSE_NEXT` (`32`), and `MQGMO_MSG_UNDER_CURSOR` (`256`), maintaining a per-handle browse cursor in delivery
+    order (`before()`). Returns `2/2036` (`MQRC_NOT_OPEN_FOR_BROWSE`), `2/2034` (`MQRC_NO_MSG_UNDER_CURSOR`), and
+    `2/2046` (`MQRC_OPTIONS_ERROR`) for invalid browse combinations (e.g. `BROWSE` with `SYNCPOINT`).
+  - **`MQINQ` (10 parameters).** `MQOPEN` accepts `MQOO_INQUIRE` (`32`). `MQINQ` answers `MQIA_CURRENT_Q_DEPTH` (`3`),
+    `MQIA_DEF_PRIORITY` (`6`), `MQIA_DEF_PERSISTENCE` (`5`), `MQIA_Q_TYPE` (`20`, `MQQT_LOCAL = 1`),
+    `MQIA_CODED_CHAR_SET_ID` (`2`), `MQCA_Q_NAME` (`2016`), and `MQCA_Q_MGR_NAME` (`2015`); validates handle/options
+    (`2019`, `2038`), negative counts (`2065`, `2021`, `2006`), and short-buffer warnings (`1/2022`, `1/2008`). Other
+    selectors are refused by name.
+  - **Version-2 `MQOD` / `MQGMO` / `MQPMO` and `CMQ*L` / `CMQDLHV` copybooks.** `MQOD` v2 and `MQPMO` v2 are accepted
+    when `RecsPresent == 0` (distribution lists refused). Linkage copybooks (`CMQMDL`, `CMQMD2L`, `CMQODL`, `CMQGMOL`,
+    `CMQPMOL`, `CMQCNOL`) and dead-letter header (`CMQDLHV`, 172 bytes) are shipped from IBM MQ 9.4 field tables.
+- **IBM's text (MQ 9.4 *Developing applications reference*: MQGET, MQPUT, MQINQ, MQOD, MQGMO, MQPMO, MQDLH;
+  https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqinq-inquire-about-object-attributes,
+  https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqget-get-message,
+  https://www.ibm.com/docs/en/ibm-mq/9.4?topic=reference-mqgmo-get-message-options,
+  https://www.ibm.com/docs/en/ibm-mq/9.4?topic=reference-mqdlh-dead-letter-header).**
+  `BROWSE_NEXT` with no cursor behaves like `BROWSE_FIRST`; `MSG_UNDER_CURSOR` retrieves destructively the message at
+  the handle's browse cursor; `MQINQ` returns `MQCC_WARNING` with `2022`/`2008` when `IntAttrCount` or `CharAttrLength`
+  is smaller than requested.
+- **What we assume (declared difference).** Generated `CorrelId` format (`GGCI` + 20-digit counter, parallel to W4's
+  `GGMQ` `MsgId`); `MQINQ` selectors outside the 7 modelled attributes and distribution lists (`RecsPresent != 0`) stop
+  the run by name. Oracle-unbacked.
+
 ## The Java side
 
 ### J1. Files on H2 — ASSUMED
@@ -8515,4 +8548,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 158 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 159 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

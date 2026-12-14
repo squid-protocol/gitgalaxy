@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `87fa46654` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `63befa129` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -113,7 +113,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Data and messaging | VSAM alternate index | Partial | no denominator | keyed access through a path |
 | Data and messaging | VSAM ESDS | Partial | no denominator | browse by relative byte address under CICS |
 | Data and messaging | VSAM RRDS | Refused | no denominator | relative record access (refused by name, not missing) |
-| Data and messaging | IBM MQ | Partial | 10 of 25 calls modelled | 0 of 7 rules match IBM; CICS calls only |
+| Data and messaging | IBM MQ | Partial | 11 of 25 calls modelled | 0 of 8 rules match IBM; CICS calls only |
 | Data and messaging | IMS DL/I | Partial | 3 of 17 rules match IBM | calls run on our own model, so no rule matches yet |
 | Batch | DFSORT | Partial | no denominator | SORT, MERGE, COPY, INCLUDE, OMIT, OUTREC; 4 key formats (6 sort equivalence cases) |
 | Batch | IDCAMS, IEBGENER | Partial | no denominator | REPRO and plain copies; other commands refused |
@@ -125,7 +125,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
 
-z/OS: 0 of 206 rules measured. Register of named limits: 158 entries, 74 refuse by name.
+z/OS: 0 of 207 rules measured. Register of named limits: 159 entries, 74 refuse by name.
 
 ## 2. Components
 
@@ -133,7 +133,7 @@ z/OS: 0 of 206 rules measured. Register of named limits: 158 entries, 74 refuse 
 |---|---|---|---|
 | Translator | 154 programs translated whole | 158 burned programs | docs/language_status/evidence_report/<estate>/report.json (evidence_report.py, generated branch) |
 | CICS commands | 60 modelled on both runtimes | 68 commands a burned program uses (7 unlisted or unparsed forms, counted as not modelled) | docs/language_status/cics_spec_status.json (cics_spec_status.py) |
-| COBOL runtime rules | 105 MATCHED, 29 DIFFERS, 58 ASSUMED, 14 REFUSED; 0 measured on z/OS | 206 rules | docs/language_status/cobolrt_rules.json |
+| COBOL runtime rules | 105 MATCHED, 29 DIFFERS, 59 ASSUMED, 14 REFUSED; 0 measured on z/OS | 207 rules | docs/language_status/cobolrt_rules.json |
 | Mutation, hand ports (not the translator) | 3559 killed = 86.8% adjusted (68.0% raw) | 4100 adjusted, 5232 raw mutants over 59 ports | docs/language_status/mutation_scores.json |
 | CICS crucible | 127 programs, 309 scenarios | pinned at `v0.19.0 (d0e7ebe9)` | tests/cics_crucible/coverage.json |
 | Estate crucible | 142 of 144 horrors pass | pinned at `v0.11.0` | tests/estate_crucible/baseline.json |
@@ -157,8 +157,18 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-not measured: no issues cache and no GITHUB_TOKEN.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-14T16:21:35Z.
+
+- `scope:core`: 11 open, 282 closed.
+- Milestone 28: 0 open, 51 closed.
+- Last 7 days: 10 opened, 11 closed, net +1 closed.
+- ETA (open / net closure rate): **77 days**.
 
 ## 5. Gap Atlas
 
-not measured: no issues cache and no GITHUB_TOKEN.
+Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and each one is a new entry.
+
+- `scope:frontier`: 0 found in the last 7 days, 236 in total (75 open, 161 closed).
+- Milestone 30 (Gap Atlas): 38 issues.
+- `scope:sweep`: 14 open, 127 closed.
+- `scope:infra`: 43 open, 572 closed.

@@ -35,8 +35,8 @@ from gitgalaxy.standards.mq import STAND_INS  # noqa: F401 -- the harness stages
 MDLEN = 324
 MODEL = Path(__file__).resolve().parents[1] / "equivalence" / "mq" / "ggmq.c"
 MQ_CALL = re.compile(r"(?i)\bCALL\s+['\"]MQ")
-EVENTS = ("MQCONN", "MQCONNX", "MQDISC", "MQOPEN", "MQCLOSE", "MQGET", "MQPUT", "MQPUT1", "MQCMIT", "MQBACK")
-FAULT_VERBS = ("MQOPEN", "MQCLOSE", "MQGET", "MQPUT", "MQPUT1", "MQCMIT", "MQBACK")
+EVENTS = ("MQCONN", "MQCONNX", "MQDISC", "MQOPEN", "MQCLOSE", "MQGET", "MQPUT", "MQPUT1", "MQCMIT", "MQBACK", "MQINQ")
+FAULT_VERBS = ("MQOPEN", "MQCLOSE", "MQGET", "MQPUT", "MQPUT1", "MQCMIT", "MQBACK", "MQINQ")
 # IBM MQ reason codes a call may fail with whatever the queues hold (a planned fault's reasons), and the verbs each fits
 FAULT_REASONS = {
     2009: ("MQRC_CONNECTION_BROKEN", FAULT_VERBS),

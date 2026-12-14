@@ -88,4 +88,10 @@ public final class DetMq {
     public static void mqback(CicsTask task, Field hconn, Field cc, Field rc) {
         qm(task, "MQBACK").mqback(r(hconn), r(cc), r(rc));
     }
+
+    public static void mqinq(CicsTask task, Field hconn, Field hobj, Field selCount, Field selectors, Field intCount,
+            Field intAttrs, Field charLen, Field charAttrs, Field cc, Field rc) {
+        qm(task, "MQINQ").mqinq(r(hconn), r(hobj), r(selCount), r(selectors), r(intCount), r(intAttrs), r(charLen),
+                r(charAttrs), r(cc), r(rc));
+    }
 }

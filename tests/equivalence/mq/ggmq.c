@@ -45,7 +45,7 @@ static int qmgr_ccsid = 37;
 static msg_t *msgs = NULL;
 static int nmsgs = 0, cap = 0;
 static long seqc = 0, msgidc = 0;
-static struct { int q, opts, open; } handles[MAXH];
+static struct { int q, opts, open, browse; } handles[MAXH];
 static int nh = 0, loaded = 0;
 /* the calls the case plans to fail (mq.cfg `FAULT VERB NTH REASON`): the nth call of that verb answers the reason, unperformed */
 #define MAXF 32
@@ -239,8 +239,8 @@ static void ev(const char *verb, const char *queue, int cc, int rc, const char *
     ggcics_event(line, (const char *)data, len);
 }
 
-/* IBM: MQCC_WARNING for the two truncation reasons and ALREADY_CONNECTED (MQCONN) modelled, MQCC_FAILED for every other reason */
-static int comp(int r) { return r == 0 ? 0 : (r == 2079 || r == 2080 || r == 2002) ? 1 : 2; }
+/* IBM: MQCC_WARNING for truncation, ALREADY_CONNECTED, and MQINQ short-buffer warnings; MQCC_FAILED for every other */
+static int comp(int r) { return r == 0 ? 0 : (r == 2079 || r == 2080 || r == 2002 || r == 2008 || r == 2022) ? 1 : 2; }
 
 static void done(unsigned char *cc, unsigned char *rc, int r) {
     put32(cc, comp(r));
@@ -270,11 +270,13 @@ static int handle(const unsigned char *hobj) {
     return h >= 1 && h <= nh && handles[h - 1].open ? h - 1 : -1;
 }
 
-/* MQOD checks shared by MQOPEN and MQPUT1: the queue named, or -1 with rc 2085 */
+/* MQOD checks shared by MQOPEN and MQPUT1: version 1 or 2 (no distribution list), queue index or -1 (2085) */
 static int resolve_od(const char *call, const unsigned char *od, char *name) {
     char qm[49];
     if (memcmp(od, "OD  ", 4) != 0) refuse(call, "an MQOD whose StrucId is not 'OD  ' (MQRC_OD_ERROR)");
-    if (be32(od + 4) != 1) refuse(call, "an MQOD version other than 1");
+    int v = be32(od + 4);
+    if (v != 1 && v != 2) refuse(call, "an MQOD version other than 1 or 2");
+    if (v == 2 && be32(od + 168) != 0) refuse(call, "an MQOD version-2 distribution list (RecsPresent != 0)");
     if (be32(od + 8) != 1) refuse(call, "an ObjectType other than MQOT_Q");
     name48(od + 12, name);
     name48(od + 60, qm);
@@ -283,10 +285,12 @@ static int resolve_od(const char *call, const unsigned char *od, char *name) {
 }
 
 #define OO_INPUT (1 | 2 | 4)
+#define OO_BROWSE 8
 #define OO_OUTPUT 16
+#define OO_INQUIRE 32
 #define OO_SAVE_ALL 128
 #define OO_PASS (256 | 512)
-#define OO_MODELLED (OO_INPUT | OO_OUTPUT | OO_SAVE_ALL | OO_PASS | 8192)
+#define OO_MODELLED (OO_INPUT | OO_BROWSE | OO_OUTPUT | OO_INQUIRE | OO_SAVE_ALL | OO_PASS | 8192)
 
 /* MQOPEN (Hconn, ObjDesc, Options, Hobj, CompCode, Reason) */
 int MQOPEN(unsigned char *hconn, unsigned char *od, unsigned char *options, unsigned char *hobj, unsigned char *cc,
@@ -301,13 +305,14 @@ int MQOPEN(unsigned char *hconn, unsigned char *od, unsigned char *options, unsi
         ev("MQOPEN", name, comp(fr), fr, extra, NULL, 0);
         return 0;
     }
-    if (o & ~OO_MODELLED) refuse("MQOPEN", "an option other than INPUT-*, OUTPUT, SAVE-ALL-CONTEXT, PASS-*-CONTEXT, FAIL-IF-QUIESCING");
+    if (o & ~OO_MODELLED) refuse("MQOPEN", "an option other than INPUT-*, BROWSE, OUTPUT, INQUIRE, SAVE-ALL-CONTEXT, PASS-*-CONTEXT, FAIL-IF-QUIESCING");
     int q = resolve_od("MQOPEN", od, name);
     int inputs = !!(o & 1) + !!(o & 2) + !!(o & 4);
     int r = 0;
-    /* IBM MQOPEN Options: one MQOO_INPUT_* at most; at least an input or output option here; SAVE_ALL_CONTEXT needs
-     * an input option, PASS_*_CONTEXT needs MQOO_OUTPUT (MQRC_OPTIONS_ERROR 2046) */
-    if (inputs > 1 || (!inputs && !(o & OO_OUTPUT)) || ((o & OO_SAVE_ALL) && !inputs) || ((o & OO_PASS) && !(o & OO_OUTPUT)))
+    /* IBM MQOPEN Options: one MQOO_INPUT_* at most; at least an input, output, browse or inquire option;
+     * SAVE_ALL_CONTEXT needs an input option, PASS_*_CONTEXT needs MQOO_OUTPUT (MQRC_OPTIONS_ERROR 2046) */
+    if (inputs > 1 || (!inputs && !(o & (OO_OUTPUT | OO_BROWSE | OO_INQUIRE))) || ((o & OO_SAVE_ALL) && !inputs)
+        || ((o & OO_PASS) && !(o & OO_OUTPUT)))
         r = 2046;
     else if (q < 0)
         r = 2085; /* MQRC_UNKNOWN_OBJECT_NAME */
@@ -320,6 +325,7 @@ int MQOPEN(unsigned char *hconn, unsigned char *od, unsigned char *options, unsi
         handles[nh].q = q;
         handles[nh].opts = o;
         handles[nh].open = 1;
+        handles[nh].browse = -1;
         put32(hobj, ++nh); /* W4: handles are 1, 2, 3 ... in the order opened */
     }
     done(cc, rc, r);
@@ -352,9 +358,12 @@ int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, u
 #define GMO_WAIT 1
 #define GMO_SYNC 2
 #define GMO_NOSYNC 4
+#define GMO_BROWSE_FIRST 16
+#define GMO_BROWSE_NEXT 32
 #define GMO_TRUNC 64
+#define GMO_UNDER_CURSOR 256
 #define GMO_CONVERT 16384
-#define GMO_MODELLED (GMO_WAIT | GMO_SYNC | GMO_NOSYNC | GMO_TRUNC | 8192 | GMO_CONVERT)
+#define GMO_MODELLED (GMO_WAIT | GMO_SYNC | GMO_NOSYNC | GMO_BROWSE_FIRST | GMO_BROWSE_NEXT | GMO_TRUNC | GMO_UNDER_CURSOR | 8192 | GMO_CONVERT)
 
 static const unsigned char zero24[24];
 
@@ -383,20 +392,38 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
         return 0;
     }
     int mdv = check_md("MQGET", md);
-    if (memcmp(gmo, "GMO ", 4) != 0 || be32(gmo + 4) != 1) refuse("MQGET", "an MQGMO other than version 1");
+    if (memcmp(gmo, "GMO ", 4) != 0) refuse("MQGET", "an MQGMO whose StrucId is not 'GMO ' (MQRC_GMO_ERROR)");
+    int gmov = be32(gmo + 4);
+    if (gmov != 1 && gmov != 2) refuse("MQGET", "an MQGMO other than version 1 or 2");
+    int match_opts = gmov == 2 ? be32(gmo + 72) : 3;
+    if (match_opts & ~3) refuse("MQGET", "an MQGMO MatchOptions other than NONE, MATCH-MSG-ID, MATCH-CORREL-ID");
     int o = be32(gmo + 8), h = handle(hobj), q = h >= 0 ? handles[h].q : -1, bl = be32(buflen), r = 0;
-    if (o & ~GMO_MODELLED) refuse("MQGET", "an option other than WAIT, SYNCPOINT, NO-SYNCPOINT, ACCEPT-TRUNCATED-MSG, FAIL-IF-QUIESCING, CONVERT");
+    if (o & ~GMO_MODELLED) refuse("MQGET", "an option other than WAIT, SYNCPOINT, NO-SYNCPOINT, BROWSE-FIRST, BROWSE-NEXT, ACCEPT-TRUNCATED-MSG, MSG-UNDER-CURSOR, FAIL-IF-QUIESCING, CONVERT");
+    int is_browse = !!(o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT));
+    int browse_bits = !!(o & GMO_BROWSE_FIRST) + !!(o & GMO_BROWSE_NEXT) + !!(o & GMO_UNDER_CURSOR);
     msg_t *m = NULL;
-    if (h < 0) r = 2019;                                  /* MQRC_HOBJ_ERROR */
-    else if (!(handles[h].opts & OO_INPUT)) r = 2037;     /* MQRC_NOT_OPEN_FOR_INPUT */
-    else if ((o & GMO_SYNC) && (o & GMO_NOSYNC)) r = 2046; /* MQRC_OPTIONS_ERROR */
-    else if (bl < 0) r = 2005;                            /* MQRC_BUFFER_LENGTH_ERROR */
-    else {
-        /* a version-1 MQGMO matches on the MQMD's MsgId and CorrelId (IBM MQGMO MatchOptions) */
-        if (memcmp(md + 48, zero24, 24) != 0 || memcmp(md + 72, zero24, 24) != 0)
-            refuse("MQGET", "a get matching a MsgId or CorrelId (MQMI_NONE / MQCI_NONE expected)");
-        for (int i = 0; i < nmsgs; i++)
-            if (msgs[i].q == q && msgs[i].state == AVAIL && (!m || before(&msgs[i], m))) m = &msgs[i];
+    int m_idx = -1;
+    if (h < 0) r = 2019;                                                 /* MQRC_HOBJ_ERROR */
+    else if (is_browse && !(handles[h].opts & OO_BROWSE)) r = 2036;      /* MQRC_NOT_OPEN_FOR_BROWSE */
+    else if (!is_browse && !(handles[h].opts & OO_INPUT)) r = 2037;      /* MQRC_NOT_OPEN_FOR_INPUT */
+    else if (((o & GMO_SYNC) && (o & GMO_NOSYNC)) || browse_bits > 1 || ((o & GMO_SYNC) && is_browse))
+        r = 2046;                                                        /* MQRC_OPTIONS_ERROR */
+    else if (bl < 0) r = 2005;                                           /* MQRC_BUFFER_LENGTH_ERROR */
+    else if (o & GMO_UNDER_CURSOR) {
+        int bi = handles[h].browse;
+        if (bi < 0 || bi >= nmsgs || msgs[bi].q != q || msgs[bi].state != AVAIL) r = 2034; /* MQRC_NO_MSG_UNDER_CURSOR */
+        else { m = &msgs[bi]; m_idx = bi; }
+    } else {
+        int want_mid = (match_opts & 1) && memcmp(md + 48, zero24, 24) != 0;
+        int want_cid = (match_opts & 2) && memcmp(md + 72, zero24, 24) != 0;
+        int after_idx = (o & GMO_BROWSE_NEXT) ? handles[h].browse : -1;
+        for (int i = 0; i < nmsgs; i++) {
+            if (msgs[i].q != q || msgs[i].state != AVAIL) continue;
+            if (want_mid && memcmp(msgs[i].md + 48, md + 48, 24) != 0) continue;
+            if (want_cid && memcmp(msgs[i].md + 72, md + 72, 24) != 0) continue;
+            if (after_idx >= 0 && !before(&msgs[after_idx], &msgs[i])) continue;
+            if (!m || before(&msgs[i], m)) { m = &msgs[i]; m_idx = i; }
+        }
         if (!m) {
             if ((o & GMO_WAIT) && be32(gmo + 12) == -1) refuse("MQGET", "MQWI_UNLIMITED on a queue no producer fills (W2)");
             if ((o & GMO_WAIT) && be32(gmo + 12) < -1) refuse("MQGET", "a negative WaitInterval (MQRC_WAIT_INTERVAL_ERROR)");
@@ -423,12 +450,17 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
         if (copied) memcpy(buffer, m->data, (size_t)copied);
         put32(datalen, m->len);
         pad(gmo + 24, qnames[q], 48); /* ResolvedQName */
+        if (gmov == 2) put32(gmo + 96, copied); /* ReturnedLength */
+        if (is_browse) handles[h].browse = m_idx;
         if (m->len > bl && !(o & GMO_TRUNC)) {
             r = 2080; /* MQRC_TRUNCATED_MSG_FAILED: the message stays on the queue */
         } else {
             r = m->len > bl ? 2079 : 0; /* MQRC_TRUNCATED_MSG_ACCEPTED */
-            /* on z/OS a get with neither SYNCPOINT option is in the unit of work (IBM MQGMO_SYNCPOINT) */
-            m->state = (o & GMO_NOSYNC) ? GONE : GET_PENDING;
+            if (!is_browse) {
+                /* on z/OS a get with neither SYNCPOINT option is in the unit of work (IBM MQGMO_SYNCPOINT) */
+                m->state = (o & GMO_NOSYNC) ? GONE : GET_PENDING;
+                if (o & GMO_UNDER_CURSOR) handles[h].browse = -1;
+            }
         }
     }
     done(cc, rc, r);
@@ -440,8 +472,10 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
 #define PMO_SYNC 2
 #define PMO_NOSYNC 4
 #define PMO_DEFAULT 32
+#define PMO_NEW_MSG_ID 64
+#define PMO_NEW_CORREL_ID 128
 #define PMO_NOCONTEXT 16384
-#define PMO_MODELLED (PMO_SYNC | PMO_NOSYNC | PMO_DEFAULT | 8192 | PMO_NOCONTEXT)
+#define PMO_MODELLED (PMO_SYNC | PMO_NOSYNC | PMO_DEFAULT | PMO_NEW_MSG_ID | PMO_NEW_CORREL_ID | 8192 | PMO_NOCONTEXT)
 
 /* the clock's date and time (PutDate YYYYMMDD, PutTime HHMMSSTH): the run's pinned clock, taken as GMT (W8) */
 static void put_clock(unsigned char *date, unsigned char *time) {
@@ -461,9 +495,12 @@ static int put(const char *call, int q, unsigned char *md, unsigned char *pmo, u
                unsigned char *buffer) {
     char id[32];
     check_md(call, md);
-    if (memcmp(pmo, "PMO ", 4) != 0 || be32(pmo + 4) != 1) refuse(call, "an MQPMO other than version 1");
+    if (memcmp(pmo, "PMO ", 4) != 0) refuse(call, "an MQPMO whose StrucId is not 'PMO ' (MQRC_PMO_ERROR)");
+    int pmov = be32(pmo + 4);
+    if (pmov != 1 && pmov != 2) refuse(call, "an MQPMO other than version 1 or 2");
+    if (pmov == 2 && be32(pmo + 128) != 0) refuse(call, "an MQPMO version-2 distribution list (RecsPresent != 0)");
     int o = be32(pmo + 8), bl = be32(buflen);
-    if (o & ~PMO_MODELLED) refuse(call, "an option other than SYNCPOINT, NO-SYNCPOINT, DEFAULT-CONTEXT, NO-CONTEXT, FAIL-IF-QUIESCING");
+    if (o & ~PMO_MODELLED) refuse(call, "an option other than SYNCPOINT, NO-SYNCPOINT, DEFAULT-CONTEXT, NEW-MSG-ID, NEW-CORREL-ID, NO-CONTEXT, FAIL-IF-QUIESCING");
     if ((o & PMO_SYNC) && (o & PMO_NOSYNC)) return 2046;
     if ((o & PMO_DEFAULT) && (o & PMO_NOCONTEXT)) return 2046;
     if (bl < 0) return 2005;
@@ -471,9 +508,13 @@ static int put(const char *call, int q, unsigned char *md, unsigned char *pmo, u
     int pri = be32(md + 40), per = be32(md + 44);
     if (pri < -1 || pri > 9) refuse(call, "a Priority outside -1..9 (MQRC_PRIORITY_ERROR)");
     if (per < 0 || per > 2) refuse(call, "a Persistence other than 0, 1, 2 (MQRC_PERSISTENCE_ERROR)");
-    if (memcmp(md + 48, zero24, 24) == 0) { /* MQMI_NONE: the queue manager makes a unique MsgId (W4) */
+    if ((o & PMO_NEW_MSG_ID) || memcmp(md + 48, zero24, 24) == 0) { /* MQMI_NONE / NEW_MSG_ID: unique MsgId (W4, W13) */
         snprintf(id, sizeof id, "GGMQ%020ld", ++msgidc);
         memcpy(md + 48, id, 24);
+    }
+    if (o & PMO_NEW_CORREL_ID) {
+        snprintf(id, sizeof id, "GGCI%020ld", ++msgidc);
+        memcpy(md + 72, id, 24);
     }
     if (o & PMO_NOCONTEXT) { /* IBM MQPMO_NO_CONTEXT: both kinds of context are blank */
         memset(md + 196, ' ', 12);
@@ -630,5 +671,59 @@ int MQBACK(unsigned char *hconn, unsigned char *cc, unsigned char *rc) {
     if (r == 0) ggmq_uow_end(1);
     done(cc, rc, r);
     ev("MQBACK", "", comp(r), r, "", NULL, 0);
+    return 0;
+}
+
+/* MQINQ (Hconn, Hobj, SelectorCount, Selectors, IntAttrCount, IntAttrs, CharAttrLength, CharAttrs, CompCode, Reason)
+ * -- W13. Inquires queue depth and modelled queue / queue-manager attributes. */
+int MQINQ(unsigned char *hconn, unsigned char *hobj, unsigned char *selcount, unsigned char *selectors,
+          unsigned char *intcount, unsigned char *intattrs, unsigned char *charlen, unsigned char *charattrs,
+          unsigned char *cc, unsigned char *rc) {
+    load("MQINQ");
+    int fr = hconn_reason(hconn, planned("MQINQ"));
+    if (fr) {
+        int fh = handle(hobj);
+        done(cc, rc, fr);
+        ev("MQINQ", qname(fh >= 0 ? handles[fh].q : -1), comp(fr), fr, "", NULL, 0);
+        return 0;
+    }
+    int h = handle(hobj), q = h >= 0 ? handles[h].q : -1;
+    int sc = be32(selcount), ic = be32(intcount), cl = be32(charlen), r = 0;
+    if (h < 0) r = 2019;                                   /* MQRC_HOBJ_ERROR */
+    else if (!(handles[h].opts & OO_INQUIRE)) r = 2038;    /* MQRC_NOT_OPEN_FOR_INQUIRE */
+    else if (sc < 0) r = 2065;                             /* MQRC_SELECTOR_COUNT_ERROR */
+    else if (ic < 0) r = 2021;                             /* MQRC_INT_ATTR_COUNT_ERROR */
+    else if (cl < 0) r = 2006;                             /* MQRC_CHAR_ATTR_LENGTH_ERROR */
+    else {
+        int ii = 0, ci = 0;
+        for (int i = 0; i < sc; i++) {
+            int sel = be32(selectors + 4 * i);
+            if (sel == 2 || sel == 3 || sel == 5 || sel == 6 || sel == 20) {
+                int val = 0;
+                if (sel == 2) val = qmgr_ccsid;
+                else if (sel == 3) {
+                    for (int k = 0; k < nmsgs; k++)
+                        if (msgs[k].q == q && msgs[k].state == AVAIL) val++;
+                } else if (sel == 5) val = qpers[q];
+                else if (sel == 6) val = qprio[q];
+                else val = 1; /* MQQT_LOCAL */
+                if (ii < ic) put32(intattrs + 4 * ii, val);
+                else if (!r) r = 2022; /* MQRC_INT_ATTR_COUNT_TOO_SMALL */
+                ii++;
+            } else if (sel == 2016 || sel == 2015) {
+                unsigned char tmp[48];
+                pad(tmp, sel == 2016 ? qnames[q] : qmgr, 48);
+                int avail = cl - ci;
+                int take = avail < 48 ? (avail > 0 ? avail : 0) : 48;
+                if (take > 0) memcpy(charattrs + ci, tmp, (size_t)take);
+                if (avail < 48 && !r) r = 2008; /* MQRC_CHAR_ATTRS_TOO_SHORT */
+                ci += take;
+            } else {
+                refuse("MQINQ", "an MQINQ selector other than CURRENT_Q_DEPTH, DEF_PRIORITY, DEF_PERSISTENCE, Q_TYPE, CODED_CHAR_SET_ID, Q_NAME, Q_MGR_NAME");
+            }
+        }
+    }
+    done(cc, rc, r);
+    ev("MQINQ", qname(q), comp(r), r, "", NULL, 0);
     return 0;
 }

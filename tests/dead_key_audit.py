@@ -92,6 +92,15 @@ ALLOWLIST = {
     # into an operand dict, never a literal in this repo.
     "FIELDS": "DFSORT SORT / MERGE FIELDS= operand, parsed from a step's SYSIN (#4268)",
     "FORMAT": "DFSORT FORMAT= operand of SORT / MERGE / INCLUDE / OMIT, parsed from a step's SYSIN (#4268)",
+    # IMS MFS source-deck keyword operands (det/mfs.py _kv, #4893): parsed from FMT/DFLD and MSG/MFLD statements in
+    # an MFS deck, never written by a dict literal in this repo.
+    "ATTR": "IMS MFS MFLD ATTR= operand parsed from an MFS deck (det/mfs.py _kv, #4893)",
+    "FILL": "IMS MFS MSG / MFLD FILL= operand parsed from an MFS deck (det/mfs.py _kv, #4893)",
+    "JUST": "IMS MFS MFLD JUST= operand parsed from an MFS deck (det/mfs.py _kv, #4893)",
+    "LTH": "IMS MFS DFLD / MFLD LTH= operand parsed from an MFS deck (det/mfs.py _kv, #4893)",
+    "NXT": "IMS MFS MSG NXT= operand parsed from an MFS deck (det/mfs.py _kv, #4893)",
+    "POS": "IMS MFS DFLD POS= operand parsed from an MFS deck (det/mfs.py _kv, #4893)",
+    "SOR": "IMS MFS MSG SOR= operand parsed from an MFS deck (det/mfs.py _kv, #4893)",
     # --copy-libraries declaration fields (core/copy_libraries.py, #4265): the producer is the user's
     # JSON / YAML file, never a literal in this repo.
     "libraries": "--copy-libraries declaration: library-name -> directories, read from the user's file (#4265)",

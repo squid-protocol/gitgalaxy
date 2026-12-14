@@ -2624,10 +2624,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "d66805c0e6dbeabf0e06427af12fe61d6230318b",
+   "sha": "87fa46654235977266eac657551bf1d06e809332",
    "translator": {
-    "files": 207,
-    "sha256": "3395eee163d7c3e96a320947f385cedc602b0fbb435b8bd17794ba8b56791f3f"
+    "files": 215,
+    "sha256": "9d4c0f2c4a0d8dd154765ad139eec2b6a84c43be6b388ec59e9fe948f8306d54"
    }
   },
   "sweeps": {}
@@ -7455,8 +7455,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha d66805c0e6dbeabf0e06427af12fe61d6230318b",
-   "python tests/tools/evidence_report.py cics-async-api-credit-card-application-example --baseline --sha d66805c0e6dbeabf0e06427af12fe61d6230318b",
+   "python tests/tools/cics_census.py survey --baseline --sha 87fa46654235977266eac657551bf1d06e809332",
+   "python tests/tools/evidence_report.py cics-async-api-credit-card-application-example --baseline --sha 87fa46654235977266eac657551bf1d06e809332",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases asynccc-asyncpnt,asynccc-crdtchk,asynccc-csstats2,asynccc-csstatus,asynccc-getaddr,asynccc-getname,asynccc-getpol,asynccc-getspnd,asynccc-seqpnt,asynccc-updcsdb",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -7477,13 +7477,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "d66805c0e6dbeabf0e06427af12fe61d6230318b",
+   "sha": "87fa46654235977266eac657551bf1d06e809332",
    "translator": {
-    "files": 207,
-    "sha256": "3395eee163d7c3e96a320947f385cedc602b0fbb435b8bd17794ba8b56791f3f"
+    "files": 215,
+    "sha256": "9d4c0f2c4a0d8dd154765ad139eec2b6a84c43be6b388ec59e9fe948f8306d54"
    }
   },
-  "translator_commit": "d66805c0e6dbeabf0e06427af12fe61d6230318b",
+  "translator_commit": "87fa46654235977266eac657551bf1d06e809332",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -7526,6 +7526,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "3395eee163d7c3e96a320947f385cedc602b0fbb435b8bd17794ba8b56791f3f"
+  "fingerprint": "9d4c0f2c4a0d8dd154765ad139eec2b6a84c43be6b388ec59e9fe948f8306d54"
  }
 }

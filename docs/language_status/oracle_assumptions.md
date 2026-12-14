@@ -222,6 +222,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | I5 | IMS | EXEC DLI beyond SCHD / TERM / GU / GN / GNP / ISRT / REPL / DLET and a BMP's CHKP ID, MPP programs, a GSAM PCB that reads, EXEC DLI on a GSAM PCB, other calls (XRST, ROLB, CHKP with an option but ID, ...), command codes but F / L / P / C / D / N / Q / U / V / -, the # (independent AND) operator, AIBTDLI, CEETDLI in a BMP, HDAM order, secondary indexes, logical relationships, load mode beyond a lone L / LS PCB | REFUSED | — |
 | I6 | IMS | an HD reorganization unload (DFSURGU0) read by the record layout observed in CardDemo's; the segment counts its trailer records must match what was read | ASSUMED | yes (carddemo-paudbunl: 22 roots, 202 children) |
 | I7 | IMS | det/dli.py, DetDli.java and ggdli.c model IMS MPP / BMP message calls on the I/O PCB and Alternate TP PCBs (TPPCB in psb.cfg): GU / GN over tm.in (QC / QD), ISRT (QF / QH, optional 8-byte MFS MODNAME), PURG (2-arg and 3-arg), CHNG on modifiable Alternate TP PCBs (A1 / AD), and tm.out output queues | ASSUMED | yes (translator and runtime models; no burned MPP program yet) |
+| I8 | IMS | equivalence_ims.py parses PCB TYPE=TP (MODIFY=YES / NAME= / LTERM=) into psb.cfg TPPCB lines and formats tm.in; DetDli.java and ggdli.c model conversational SPA (GU returns SPA, GN returns input segments, first ISRT updates or terminates SPA); det/mfs.py parses MFS FMT/DFLD/MID/MOD decks and maps screen fields to/from LLZZ segments | ASSUMED | yes (translator/harness helpers and runtime models) |
 | W1 | MQ | CMQV / CMQODV / CMQMDV / CMQGMOV / CMQPMOV / CMQTML: stand-ins from IBM's docs, version-1 layouts, only the constants the model gives meaning to | ASSUMED | yes (carddemo-codate01, #4892) |
 | W2 | MQ | MQGMO_WAIT on an empty queue: 2033 at once (no concurrent producer); MQWI_UNLIMITED refused | ASSUMED | yes (carddemo-codate01, #4892) |
 | W3 | MQ | the queue manager and its local queues are case facts; MSGDLVSQ(PRIORITY), DEFPRTY / DEFPSIST stated (default 0 / NO) | ASSUMED | yes (carddemo-codate01, #4892) |
@@ -8066,6 +8067,31 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   (pinned clock not injected into I/O PCB); `tm.in` / `tm.out` hex queue format is the harness's stated fact format.
   Oracle-unbacked.
 
+### I8. IMS TM Slice 2 — PSB TYPE=TP parsing, conversational SPA, and MFS MID/MOD buffer mapping (#4893)
+- **What is modelled.**
+  - **PSB `TYPE=TP` (`tests/tools/equivalence_ims.py`).** When `bmp=True`, `PCB TYPE=TP,MODIFY=YES` emits `TPPCB *` and
+    `PCB TYPE=TP,NAME=dest` (or `LTERM=dest`) emits `TPPCB dest` in `psb.cfg`; non-BMP PSBs keep refusing `TYPE=TP`.
+    `tm_in_cfg(...)` formats `MSG` and `SPA` lines for `tm.in`.
+  - **Conversational SPA (`DetDli.java` and `tests/equivalence/ims/ggdli.c`).** A `SPA <lterm|-> <mod|-> <spa-hex>
+    [<seg1-hex> ...]` line in `tm.in` delivers the SPA on `GU` (LLZZ + 8-byte `TRANCODE` + scratchpad data) and input
+    segments on `GN`. The first `ISRT` on the I/O PCB updates the SPA (`LL < 12` returns `'QF'`; blank `TRANCODE` ends
+    the conversation and writes `SPA - <spa-hex>` to `tm.out`; non-blank writes `SPA <trancode> <spa-hex>`), after
+    which subsequent `ISRT`s send normal `OUT` terminal messages.
+  - **MFS MID/MOD parser & LLZZ mapper (`gitgalaxy/tools/cobol_to_java/det/mfs.py`).** Parses IBM MFS `FMT`/`DFLD`/
+    `FMTEND` and `MSG TYPE=INPUT|OUTPUT`/`SEG`/`MFLD`/`MSGEND` (with 80-column continuations, `POS`, `LTH`, `JUST=L|R`,
+    `FILL`, `ATTR=YES`, literals). `format_input` builds `LLZZ` input segments from screen-field dicts; `parse_output`
+    decodes `LLZZ` output segments (skipping 2-byte dynamic 3270 attribute prefixes when `ATTR=YES`) into screen-field
+    dicts.
+- **IBM's text (IMS 15.4 *Application Programming* and *System Utilities*: PSBGEN `PCB TYPE=TP`, "Conversational
+  processing and the SPA", and "Message Format Service (MFS) language utility";
+  https://www.ibm.com/docs/en/ims/15.4?topic=processing-conversational-programs,
+  https://www.ibm.com/docs/en/ims/15.4?topic=utility-mfs-language-statements).**
+  In a conversational MPP, `GU` on the I/O PCB retrieves the SPA first, `GN` retrieves the message segments, and the
+  first `ISRT` to the I/O PCB returns the SPA (blanking `TRANCODE` terminates the conversation).
+- **What we assume (declared difference).** MFS device-dependent 3270 cursor/PF-key control (`PFK=`, `EATTR=`, `DOF`/
+  `DIF` binary control blocks) is not modelled; `det/mfs.py` operates directly on logical field dicts and `LLZZ`
+  segments. Deferred program switch (`ISRT` of SPA to an alternate PCB) stays unmodelled. Oracle-unbacked.
+
 ## IBM MQ (ggmq.c)
 
 ### W1. The MQ copybooks — GitGalaxy-written stand-ins of the version-1 structures and the modelled constants only
@@ -8548,4 +8574,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 159 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 160 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

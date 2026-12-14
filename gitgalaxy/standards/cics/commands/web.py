@@ -1178,7 +1178,9 @@ SOAPFAULT_CREATE = Command(
         **RESP_OPTIONS,
     },
     refused={
-        o: Refusal("SOAPFAULT CREATE option is not modelled (ASSUMED slice covers fault code, FAULTSTRING and DETAIL)", "X84")
+        o: Refusal(
+            "SOAPFAULT CREATE option is not modelled (ASSUMED slice covers fault code, FAULTSTRING and DETAIL)", "X84"
+        )
         for o in (
             "FAULTCODE",
             "FAULTCODESTR",
@@ -1196,7 +1198,13 @@ SOAPFAULT_CREATE = Command(
         "X84",
     ),
     groups=(
-        one_of("CLIENT", "SERVER", "SENDER", "RECEIVER", msg="SOAPFAULT CREATE needs one of CLIENT, SERVER, SENDER, RECEIVER"),
+        one_of(
+            "CLIENT",
+            "SERVER",
+            "SENDER",
+            "RECEIVER",
+            msg="SOAPFAULT CREATE needs one of CLIENT, SERVER, SENDER, RECEIVER",
+        ),
         required("FAULTSTRING", msg="SOAPFAULT CREATE without FAULTSTRING"),
         requires(("DETAIL",), ("DETAILLENGTH",), msg="SOAPFAULT CREATE DETAIL without DETAILLENGTH", both_ways=True),
     ),

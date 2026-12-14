@@ -3654,7 +3654,9 @@ class Gen:
         for r, kind in d.get("types", []):
             ti = self.resolve(r)
             if ti.category == "GROUP":
-                raise Untranslatable(f"{what}: TYPE OF {ti.name} IS {kind} names a group (IBM needs an elementary item)")
+                raise Untranslatable(
+                    f"{what}: TYPE OF {ti.name} IS {kind} names a group (IBM needs an elementary item)"
+                )
             xml_types[id(ti)] = kind
         # #7524: SUPPRESS item WHEN figurative ... (an elementary item) and SUPPRESS EVERY [NUMERIC | NONNUMERIC] WHEN ...
         named_when: dict[int, list[str]] = {}
@@ -4001,7 +4003,9 @@ class Gen:
             body = self.perform_call(sec[0], sec[-1], ind + "    ")
         else:
             body = self.perform_call(self.para_index[t], self.para_index[thru], ind + "    ")
-        ev = self.field_expr(E.Ref("XML-EVENT")) if "GG-XML-EVENT" in self.items or "XML-EVENT" in self.items else "null"
+        ev = (
+            self.field_expr(E.Ref("XML-EVENT")) if "GG-XML-EVENT" in self.items or "XML-EVENT" in self.items else "null"
+        )
         tx = self.field_expr(E.Ref("XML-TEXT")) if "GG-XML-TEXT" in self.items or "XML-TEXT" in self.items else "null"
         has_code = "GG-XML-CODE" in self.items or "XML-CODE" in self.items
         cd = self.field_expr(E.Ref("XML-CODE")) if has_code else "null"

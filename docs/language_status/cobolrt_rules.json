@@ -391,6 +391,10 @@
     "lastInSubtree",
     "ancestorOfType",
     "initMask",
+    "initTpMask",
+    "loadTm",
+    "flushTp",
+    "flushAllTp",
     "area",
     "ssa",
     "execPcb",
@@ -4340,6 +4344,25 @@
     "I5"
    ],
    "status": "MATCHED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-DLI-TM",
+   "family": "DLI",
+   "title": "IMS TM message calls on I/O PCB and Alternate TP PCBs: GU / GN (QC / QD), ISRT (QF / QH, optional MFS MODNAME), PURG (2-arg and 3-arg), CHNG (A1 / AD)",
+   "methods": [
+    "tmCall"
+   ],
+   "ibm": {
+    "doc": "ims-apis",
+    "section": "GU / GN / ISRT / PURG / CHNG (message processing)"
+   },
+   "ibm_note": "IBM IMS 15.4 message processing calls and status codes (QC, QD, QF, QH, A1, AD); MFS MID/MOD screen formatting beyond MODNAME and SPA conversations stay unmodelled (I7)",
+   "options": [],
+   "register": [
+    "I7"
+   ],
+   "status": "ASSUMED",
    "calibration": "uncalibrated"
   },
   {

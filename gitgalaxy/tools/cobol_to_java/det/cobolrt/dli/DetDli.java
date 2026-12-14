@@ -83,6 +83,18 @@ public final class DetDli {
         boolean large; // #10046: a GSAM PCB on a large format data set
         String dbname;
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
+        boolean tp; // #4893 (I7): IMS TM PCB (I/O PCB or Alternate TP PCB)
+        boolean isIo; // true only for the I/O PCB
+        boolean modifiable; // true for a modifiable Alternate TP PCB (TPPCB *)
+        String tpDest = "";
+        String tpMod = "";
+        final List<byte[]> tpBuf = new ArrayList<>();
+    }
+
+    private static final class TmMsg {
+        String dest;
+        String mod;
+        final List<byte[]> segs = new ArrayList<>();
     }
 
     private static final class Ssa {
@@ -117,6 +129,15 @@ public final class DetDli {
     private static final List<String> DBS = new ArrayList<>();
     private static final List<Node> ROOTS = new ArrayList<>(); // per database, a virtual node over its roots
     private static final List<Pcb> PCBS = new ArrayList<>();
+    private static Pcb ioPcb; // #4893 (I7): bound by enterBmp for IMS TM message calls
+    private static final List<TmMsg> TM_IN = new ArrayList<>();
+    private static final List<TmMsg> TM_OUT = new ArrayList<>();
+    private static int tmNext;
+    private static int tmCur = -1;
+    private static int tmSeg;
+    private static int tmSeq;
+    private static boolean tmPresent;
+    private static final java.util.HexFormat HEX = java.util.HexFormat.of().withUpperCase();
 
     private static UnsupportedOperationException refuse(String what) {
         return new UnsupportedOperationException("CBLTDLI: " + what + " is not modelled");
@@ -315,6 +336,15 @@ public final class DetDli {
         PCBS.clear();
         for (String line : Files.readAllLines(dir().resolve("psb.cfg"), StandardCharsets.ISO_8859_1)) {
             String[] w = line.trim().split("\\s+");
+            if (w[0].equals("TPPCB") && w.length >= 2) {
+                Pcb p = new Pcb();
+                p.tp = true;
+                p.db = -1;
+                p.modifiable = w[1].equals("*");
+                p.tpDest = p.modifiable ? "" : w[1];
+                PCBS.add(p);
+                continue;
+            }
             boolean gsam = w[0].equals("GSAM");
             if (!gsam && !w[0].equals("PCB")) {
                 continue;
@@ -474,11 +504,19 @@ public final class DetDli {
         scheduled = false;
         faultsLoaded = false;
         ioPcbs = 0;
+        ioPcb = null;
         SEGS.clear();
         FLDS.clear();
         DBS.clear();
         ROOTS.clear();
         PCBS.clear();
+        TM_IN.clear();
+        TM_OUT.clear();
+        tmNext = 0;
+        tmCur = -1;
+        tmSeg = 0;
+        tmSeq = 0;
+        tmPresent = false;
     }
 
     /** EXEC DLI TERM: the PSB is released (the databases keep what was written); DIBSTAT blank. */
@@ -521,6 +559,13 @@ public final class DetDli {
         for (int i = 0; i < areas.length; i++) {
             Pcb p = PCBS.get(i);
             p.mask = areas[i];
+            if (p.tp) {
+                if (p.mask.length() < 12) {
+                    throw refuse("an alternate TP PCB mask shorter than 12 bytes");
+                }
+                initTpMask(p);
+                continue;
+            }
             if (p.mask.length() < 36 + p.keylen) {
                 if (!bmp) {
                     throw refuse("a PCB mask shorter than the PCB (36 bytes and the KEYLEN)");
@@ -532,14 +577,91 @@ public final class DetDli {
         }
     }
 
+    private static void initTpMask(Pcb p) {
+        byte[] b = p.mask.storage().bytes;
+        int o = p.mask.offset();
+        int n = p.isIo ? Math.min(36, p.mask.length()) : 12;
+        Arrays.fill(b, o, o + n, (byte) ' ');
+        if (!p.tpDest.isEmpty()) {
+            text(p.mask, 0, 8, p.tpDest);
+        }
+        if (p.isIo && p.mask.length() >= 24) {
+            fullword(p.mask, 12, 0);
+            fullword(p.mask, 16, 0);
+            fullword(p.mask, 20, 0);
+        }
+    }
+
+    private static void loadTm() throws IOException {
+        TM_IN.clear();
+        TM_OUT.clear();
+        tmNext = 0;
+        tmCur = -1;
+        tmSeg = 0;
+        tmSeq = 0;
+        tmPresent = false;
+        Path p = dir().resolve("tm.in");
+        if (!Files.isRegularFile(p)) {
+            return;
+        }
+        tmPresent = true;
+        for (String line : Files.readAllLines(p, StandardCharsets.US_ASCII)) {
+            String[] w = line.trim().split("\\s+");
+            if (w.length >= 4 && w[0].equals("MSG")) {
+                TmMsg m = new TmMsg();
+                m.dest = w[1].equals("-") ? "" : w[1];
+                m.mod = w[2].equals("-") ? "" : w[2];
+                for (int i = 3; i < w.length; i++) {
+                    m.segs.add(HEX.parseHex(w[i]));
+                }
+                TM_IN.add(m);
+            }
+        }
+    }
+
+    private static void flushTp(Pcb p) {
+        if (p == null || p.tpBuf.isEmpty()) {
+            return;
+        }
+        TmMsg out = new TmMsg();
+        out.dest = p.tpDest;
+        out.mod = p.tpMod;
+        out.segs.addAll(p.tpBuf);
+        TM_OUT.add(out);
+        p.tpBuf.clear();
+        p.tpMod = "";
+        tmPresent = true;
+    }
+
+    private static void flushAllTp() {
+        flushTp(ioPcb);
+        for (Pcb p : PCBS) {
+            if (p.tp) {
+                flushTp(p);
+            }
+        }
+    }
+
     /**
-     * The entry of a BMP that issues EXEC DLI (register I5, #5857): PROCEDURE DIVISION USING io-pcb db-pcb ... (the PSB is
-     * CMPAT=YES: IMS passes the I/O PCB first), so PCB(n) counts the I/O PCB and the PSB is scheduled from the start.
-     * The DB PCBs are bound as {@link #enter} does (a mask shorter than the PCB, a PIC X the program never names, is replaced by the runtime's own); the I/O PCB's mask is not read or written, and a DB command on
-     * PCB(1) stops the run by name.
+     * The entry of a BMP / MPP (register I5, I7): PROCEDURE DIVISION USING io-pcb [alt-pcb ...] [db-pcb ...] (the PSB
+     * is CMPAT=YES: IMS passes the I/O PCB first), so PCB(n) counts the I/O PCB and the PSB is scheduled from the start.
+     * Binds the I/O PCB for IMS TM message calls (GU / GN / ISRT / PURG) and loads optional tm.in input messages.
      */
     public static void enterBmp(Field io, Field... areas) {
         bind(true, areas);
+        ioPcb = new Pcb();
+        ioPcb.tp = true;
+        ioPcb.isIo = true;
+        ioPcb.db = -1;
+        ioPcb.mask = io;
+        if (io.length() >= 36) {
+            initTpMask(ioPcb);
+        }
+        try {
+            loadTm();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
         scheduled = true;
         ioPcbs = 1;
     }
@@ -781,6 +903,20 @@ public final class DetDli {
                 if (p.gsam) {
                     Files.write(Path.of(out).resolve(p.dbname + ".out"), p.out.toByteArray());
                 }
+            }
+            flushAllTp();
+            if (tmPresent) {
+                List<String> lines = new ArrayList<>();
+                for (TmMsg m : TM_OUT) {
+                    StringBuilder sb = new StringBuilder("OUT ");
+                    sb.append(m.dest.isEmpty() ? "-" : m.dest).append(' ')
+                        .append(m.mod.isEmpty() ? "-" : m.mod);
+                    for (byte[] seg : m.segs) {
+                        sb.append(' ').append(HEX.formatHex(seg));
+                    }
+                    lines.add(sb.toString());
+                }
+                Files.write(Path.of(out).resolve("tm.out"), lines, StandardCharsets.US_ASCII);
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -1322,6 +1458,9 @@ public final class DetDli {
     }
 
     private static Pcb findPcb(Field mask) {
+        if (ioPcb != null && ioPcb.mask.storage() == mask.storage() && ioPcb.mask.offset() == mask.offset()) {
+            return ioPcb;
+        }
         for (Pcb p : PCBS) {
             if (p.mask.storage() == mask.storage() && p.mask.offset() == mask.offset()) {
                 return p;
@@ -1900,15 +2039,139 @@ public final class DetDli {
         }
     }
 
-    /** CALL 'CBLTDLI' USING function pcb io-area [ssa ...]. A successful REPL keeps the hold (IBM: more than one REPL or DLET
-     *  after one get-hold, with no intervening call on the PCB); every other call ends it. */
+    /** IMS TM message call on an I/O PCB or Alternate TP PCB (register I7, #4893; twin of ggdli.c's tm_call):
+     *  GU / GN on I/O PCB, ISRT / PURG on I/O or Alternate TP PCB (with optional 8-byte MFS MODNAME), CHNG on
+     *  modifiable Alternate TP PCB. */
+    // [rule RT-DLI-TM]
+    static void tmCall(Pcb p, String fn, Field io, Field[] extra) {
+        if (fn.equals("GU  ")) {
+            if (!p.isIo) {
+                status(p, "AD");
+                return;
+            }
+            if (io == null) {
+                throw refuse("an IMS TM GU with no I/O area");
+            }
+            flushAllTp();
+            if (tmNext >= TM_IN.size()) {
+                tmCur = -1;
+                tmSeg = 0;
+                status(p, "QC");
+                return;
+            }
+            tmCur = tmNext++;
+            tmSeg = 1;
+            tmSeq++;
+            TmMsg msg = TM_IN.get(tmCur);
+            p.tpDest = msg.dest;
+            byte[] seg = msg.segs.get(0);
+            System.arraycopy(seg, 0, io.storage().bytes, io.offset(), seg.length);
+            if (p.mask.length() >= 36) {
+                text(p.mask, 0, 8, msg.dest);
+                fullword(p.mask, 20, tmSeq);
+                text(p.mask, 24, 8, msg.mod);
+            }
+            status(p, "  ");
+            return;
+        }
+        if (fn.equals("GN  ")) {
+            if (!p.isIo) {
+                status(p, "AD");
+                return;
+            }
+            if (io == null) {
+                throw refuse("an IMS TM GN with no I/O area");
+            }
+            if (tmCur < 0 || tmSeg >= TM_IN.get(tmCur).segs.size()) {
+                status(p, "QD");
+                return;
+            }
+            byte[] seg = TM_IN.get(tmCur).segs.get(tmSeg++);
+            System.arraycopy(seg, 0, io.storage().bytes, io.offset(), seg.length);
+            status(p, "  ");
+            return;
+        }
+        if (fn.equals("ISRT") || fn.equals("PURG")) {
+            if (fn.equals("PURG")) {
+                flushTp(p);
+                if (io == null) {
+                    status(p, "  ");
+                    return;
+                }
+            } else if (io == null) {
+                throw refuse("an IMS TM ISRT with no I/O area");
+            }
+            if (!p.isIo && p.tpDest.isEmpty()) {
+                status(p, "QH");
+                return;
+            }
+            byte[] b = io.storage().bytes;
+            int off = io.offset();
+            int ll = (b[off] & 0xFF) << 8 | (b[off + 1] & 0xFF);
+            if (ll < 5) {
+                status(p, "QF");
+                return;
+            }
+            if (p.tpBuf.isEmpty() && extra.length >= 1) {
+                Field mf = extra[0];
+                p.tpMod = new String(mf.storage().bytes, mf.offset(), Math.min(8, mf.length()),
+                    StandardCharsets.ISO_8859_1).trim();
+            }
+            p.tpBuf.add(Arrays.copyOfRange(b, off, off + ll));
+            status(p, "  ");
+            return;
+        }
+        if (fn.equals("CHNG")) {
+            if (!p.modifiable) {
+                status(p, "AD");
+                return;
+            }
+            if (io == null) {
+                throw refuse("an IMS TM CHNG with no destination name");
+            }
+            String dest = new String(io.storage().bytes, io.offset(), Math.min(8, io.length()),
+                StandardCharsets.ISO_8859_1).replace('\0', ' ').trim();
+            if (dest.isEmpty()) {
+                status(p, "A1");
+                return;
+            }
+            flushTp(p);
+            p.tpDest = dest;
+            text(p.mask, 0, 8, dest);
+            status(p, "  ");
+            return;
+        }
+        status(p, "AD");
+    }
+
+    /** 2-argument CALL 'CBLTDLI' USING function pcb (e.g., IMS TM PURG without an I/O area, register I7). */
     // [rule RT-DLI-CALL]
-    public static void call(Field function, Field pcb, Field io, Field... ssas) {
-        if (PCBS.isEmpty()) {
+    public static void call(Field function, Field pcb) {
+        if (PCBS.isEmpty() && ioPcb == null) {
             throw refuse("a call before the program's DL/I entry");
         }
         Pcb p = findPcb(pcb);
         String fn = new String(function.storage().bytes, function.offset(), 4, StandardCharsets.ISO_8859_1);
+        if (p.tp) {
+            tmCall(p, fn, null, new Field[0]);
+            return;
+        }
+        throw refuse("a call with no I/O area");
+    }
+
+    /** CALL 'CBLTDLI' USING function pcb io-area [ssa ...]. A successful REPL keeps the hold (IBM: more than one REPL or DLET
+     *  after one get-hold, with no intervening call on the PCB); every other call ends it. */
+    // [rule RT-DLI-CALL]
+    public static void call(Field function, Field pcb, Field io, Field... ssas) {
+        if (PCBS.isEmpty() && ioPcb == null) {
+            throw refuse("a call before the program's DL/I entry");
+        }
+        Pcb p = findPcb(pcb);
+        String fn = new String(function.storage().bytes, function.offset(), 4, StandardCharsets.ISO_8859_1);
+        if (p.tp) {
+            tmCall(p, fn, io, ssas);
+            return;
+        }
         Node held = p.hold;
         p.hold = null;
         List<Node> heldPath = p.holdPath;

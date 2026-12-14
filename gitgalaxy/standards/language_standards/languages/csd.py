@@ -110,6 +110,8 @@ DEFINITION: dict[str, Any] = {
     "boundary_extraction": "csd",
     # Resource names resolve to PDS members / CICS resources, case-insensitive.
     "case_insensitive_imports": True,
+    # IMP-CSD-006: DESCRIPTION(...) holds free prose that may spell PROGRAM(X).
+    "import_capture_blank": r"(?i)\bDESCRIPTION[ \t]*\((?:[^()]*|\([^()]*\))*\)",
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_UNSUPPORTED,

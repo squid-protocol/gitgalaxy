@@ -1458,6 +1458,26 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                     raw_content=content_buffer,
                     positional_comment_stream=positional_comment_stream,
                 )
+                if lang_id == "rexx" and not logic_data.get("functions"):
+                    # CALL-REXX-017..026: a label-less REXX exec is callable by its file stem.
+                    stem = Path(rel_path).stem
+                    if stem:
+                        n_lines = max(1, content_buffer.count("\n") + 1)
+                        logic_data["functions"] = [
+                            {
+                                "name": stem,
+                                "start_line": 1,
+                                "end_line": n_lines,
+                                "loc": n_lines,
+                                "magnitude": 0.0,
+                                "mag": 0.0,
+                                "impact": 0.0,
+                                "is_synthetic_slice": False,
+                                "calls_only": False,
+                                "calls_out_to": [],
+                                "calls_out_qualifiers": {},
+                            }
+                        ]
                 if is_file_profiling:
                     phase_times["5_Optical_Detector"] = time.perf_counter() - t_detector_phase
 
@@ -1705,6 +1725,14 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                     )
                     if lang_defs.get(lang_id, {}).get("imports_follow_reference_directives"):
                         raw_imports.update(reference_directive_tokens(content_buffer))
+                    if lang_defs.get(lang_id, {}).get("imports_follow_rexx_include"):
+                        raw_imports.update(
+                            m.group(1)
+                            for m in re.finditer(
+                                r"(?i)/\*[ \t]*%INCLUDE[ \t]+([A-Z@#$][\w@#$]{0,63})\b",
+                                cast(str, refraction.get("comment_stream", "")),
+                            )
+                        )
                     if lang_defs.get(lang_id, {}).get("import_library_qualifier"):
                         import_libraries = extract_import_libraries(import_regex, cast(str, import_source))
                 except Exception:

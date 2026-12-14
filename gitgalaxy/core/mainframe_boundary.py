@@ -2600,6 +2600,66 @@ def sql_external_calls(code_stream: str, shielded: Callable[[int], bool] | None 
     return rows
 
 
+# CALL-REXX-019..026: TSO / ISPF / ADDRESS LINKMVS / ATTCHMVS host-command invocations.
+_REXX_HOST_PATTERNS = (
+    # ADDRESS LINKMVS|ATTCHMVS|LINKPGM|ATTCHPGM "MAINPGM ..."
+    re.compile(
+        r"(?im)^[ \t]*ADDRESS[ \t]+(?:LINKMVS|ATTCHMVS|LINKPGM|ATTCHPGM)[ \t]+['\"][ \t]*([A-Z"
+        + NATIONAL
+        + r"@#$][\w@#$]{0,7})\b"
+    ),
+    # ADDRESS ISPEXEC "SELECT PGM(MAINPGM)" or "ISPEXEC SELECT PGM(MAINPGM)"
+    re.compile(
+        r"(?im)^[ \t]*(?:ADDRESS[ \t]+ISPEXEC[ \t]+['\"][^'\"]*?|['\"][ \t]*ISPEXEC[ \t]+[^'\"]*?)"
+        r"\bSELECT[ \t]+[^'\"\n]*?\bPGM[ \t]*\([ \t]*([A-Z" + NATIONAL + r"@#$][\w@#$]{0,7})[ \t]*\)"
+    ),
+    # ADDRESS ISPEXEC "SELECT CMD(%SUBPGM)" or "ISPEXEC SELECT CMD(%SUBPGM)"
+    re.compile(
+        r"(?im)^[ \t]*(?:ADDRESS[ \t]+ISPEXEC[ \t]+['\"][^'\"]*?|['\"][ \t]*ISPEXEC[ \t]+[^'\"]*?)"
+        r"\bSELECT[ \t]+[^'\"\n]*?\bCMD[ \t]*\([ \t]*%?([A-Z" + NATIONAL + r"@#$][\w@#$]{0,7})\b"
+    ),
+    # ADDRESS TSO "EXEC 'USER1.EXEC(SUBPGM)'" or "EXEC 'USER1.EXEC(SUBPGM)'"
+    re.compile(
+        r"(?im)^[ \t]*(?:ADDRESS[ \t]+TSO[ \t]+)?[\"'][ \t]*(?:EXEC|EX)[ \t]+['\"][^'\"\n]*?\(([A-Z"
+        + NATIONAL
+        + r"@#$][\w@#$]{0,7})\)['\"]"
+    ),
+    # ADDRESS TSO "CALL 'USER1.LOAD(MAINPGM)'" or "CALL 'USER1.LOAD(MAINPGM)'"
+    re.compile(
+        r"(?im)^[ \t]*(?:ADDRESS[ \t]+TSO[ \t]+)?[\"'][ \t]*CALL[ \t]+['\"][^'\"\n]*?\(([A-Z"
+        + NATIONAL
+        + r"@#$][\w@#$]{0,7})\)['\"]"
+    ),
+    # Standalone TSO "%SUBPGM" invocation
+    re.compile(r"(?im)^[ \t]*[\"'][ \t]*%([A-Z" + NATIONAL + r"@#$][\w@#$]{0,7})(?:[ \t][^\"'\n]*)?[\"'][ \t]*$"),
+)
+
+
+def _rexx_host_calls(code_stream: str) -> list[dict[str, Any]]:
+    """REXX host-command invocations (TSO EXEC/%member/CALL, ADDRESS LINKMVS/ATTCHMVS, ISPF SELECT)."""
+    newlines = [i for i, ch in enumerate(code_stream) if ch == "\n"]
+    rows: list[dict[str, Any]] = []
+    seen: set[tuple[int, str]] = set()
+    for rx in _REXX_HOST_PATTERNS:
+        for m in rx.finditer(code_stream):
+            target = m.group(1).upper()
+            line = bisect.bisect_left(newlines, m.start()) + 1
+            if (line, target) in seen:
+                continue
+            seen.add((line, target))
+            rows.append(
+                {
+                    "verb": "REXX_HOST",
+                    "form": "literal",
+                    "operand": target,
+                    "target": target,
+                    "line": line,
+                }
+            )
+    rows.sort(key=lambda r: (r["line"], r["target"]))
+    return rows
+
+
 def extract_boundary(dialect: str, code_stream: str) -> dict[str, list[dict[str, Any]]]:
     """The named invocation, dataset, record-layout and transaction facts for one mainframe file.
 
@@ -2705,7 +2765,7 @@ def extract_boundary(dialect: str, code_stream: str) -> dict[str, list[dict[str,
         # COBOL walkers read (core/hlasm_cics.py); operands resolve through DC constants.
         stream, dc = cics_stream(code_stream), dc_values(code_stream)
         return {
-            "calls": _cobol_calls(stream, dc, cics_only=True),
+            "calls": _cobol_calls(stream, dc, cics_only=True, loads=True),
             "datasets": [],
             "records": [],
             "transactions": cics_macro_table_transactions(code_stream),
@@ -2715,6 +2775,13 @@ def extract_boundary(dialect: str, code_stream: str) -> dict[str, list[dict[str,
             "cics_resources": _cics_resources(stream, dc, "hlasm"),
             "cics_tasks": _cics_tasks(stream, dc, [], "hlasm"),
             "uow_handlers": _uow_handlers(stream, dc),
+        }
+    if dialect == "rexx":
+        return {
+            "calls": _rexx_host_calls(code_stream),
+            "datasets": [],
+            "records": [],
+            "transactions": [],
         }
     if dialect == "csd":
         return {

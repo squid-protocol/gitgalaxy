@@ -3960,7 +3960,7 @@
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": "Declarative / Non-Code",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": "Declarative / Non-Code",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": "Declarative / Non-Code",
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": "Declarative / Non-Code",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": "Many-Argument Workhorses Files",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": "Many-Argument Workhorses Files",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": "Declarative / Non-Code",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": "Declarative / Non-Code",
@@ -3969,14 +3969,14 @@
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": "Declarative / Non-Code",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": "Declarative / Non-Code",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": "Declarative / Non-Code",
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": "Declarative / Non-Code",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": "State Mutators Files",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": "Many-Argument Workhorses Files",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": "Declarative / Non-Code",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": "Many-Argument Workhorses Files"
     },
     "rexx/genapp_rexx": {
       "rexx/genapp_rexx/base_exec_cust1.rexx": "Declarative / Non-Code",
-      "rexx/genapp_rexx/base_exec_mac1.rexx": "Declarative / Non-Code"
+      "rexx/genapp_rexx/base_exec_mac1.rexx": "State Mutators Files"
     },
     "rexx/hercules_390_hyperion": {
       "rexx/hercules_390_hyperion/COPYRIGHT": "Data / Markup / Trivial",
@@ -4010,7 +4010,7 @@
       "rexx/ibm_z_zos/wjsdvino.rexx": "Interface Declarations Files",
       "rexx/ibm_z_zos/wjssh.rexx": "Many-Argument Workhorses Files",
       "rexx/ibm_z_zos/wjssmfr.rexx": "Large Core Modules",
-      "rexx/ibm_z_zos/wjsst92.rexx": "Declarative / Non-Code"
+      "rexx/ibm_z_zos/wjsst92.rexx": "Many-Argument Workhorses Files"
     },
     "ruby": {
       "ruby/SOURCES.md": "Data / Markup / Trivial"

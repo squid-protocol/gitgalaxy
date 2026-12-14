@@ -48111,6 +48111,9 @@
       }
     },
     "rexx/dbb_mortgage_rexx": {
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": {
+        "IDE_GitISPFClient_sbgzexec_bgzabout@1": 0
+      },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": {
         "GetBrCMD@395": 0
       },
@@ -48126,11 +48129,17 @@
         "runShell@73": 0,
         "setsize@178": 1
       },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": {
+        "IDE_GitISPFClient_sbgzexec_bgzconf@1": 0
+      },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": {
         "GetPMCMD@488": 0,
         "getDeps@517": 0,
         "getMetaData@598": 0,
         "startDaemon@633": 1
+      },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": {
+        "IDE_GitISPFClient_sbgzexec_bgzprefs@1": 0
       },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": {
         "GetCMD@623": 0
@@ -48141,6 +48150,11 @@
         "GetUDCMD@899": 0,
         "Getuss@623": 0,
         "XLATBITS@879": 1
+      }
+    },
+    "rexx/genapp_rexx": {
+      "rexx/genapp_rexx/base_exec_mac1.rexx": {
+        "base_exec_mac1@1": 0
       }
     },
     "rexx/hercules_hyperion": {
@@ -48296,6 +48310,9 @@
         "queryfilt@220": 0,
         "queryloop@235": 0,
         "todcvt@351": 0
+      },
+      "rexx/ibm_z_zos/wjsst92.rexx": {
+        "wjsst92@1": 0
       }
     },
     "ruby/homebrew_ruby": {

@@ -12,7 +12,7 @@ from typing import Any
 
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
-from .._shared_patterns import CALLS_OUT_CALL_VERB, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
 
 # #2504: REXX -- z/OS TSO/E REXX and classic (SAA) REXX, plus the ooRexx
 # directive surface (`::requires` / `::routine` / `::class` / `::method`),
@@ -49,6 +49,29 @@ _NOT_A_TARGET = r"(?<!SIGNAL\s)(?<!SIGNAL\s\s)(?<!CALL\s)(?<!CALL\s\s)"
 _CONDS = r"(?:ERROR|FAILURE|HALT|NOVALUE|SYNTAX|LOSTDIGITS|NOTREADY|ANY|USER[ \t]+" + _NAME + r"{1,64})"
 
 
+# CALL-REXX-014: quoted `SIGNAL 'HELPER'` names a label through a string literal (blanked by literal_shields).
+_REXX_QUOTED_SIGNAL = re.compile(r"(?i)(?<![\w@#$])SIGNAL[ \t]+['\"]([A-Z@#$][\w@#$]{0,249})['\"]")
+
+
+def _rexx_file_calls(code: str, sats: list[Any]) -> None:
+    """Add quoted `SIGNAL 'label'` targets to their enclosing unit's `calls_out_to` (CALL-REXX-014)."""
+    if "SIGNAL" not in code.upper():
+        return
+    for sat in sats:
+        start, end = sat.get("start_idx"), sat.get("end_idx")
+        if not isinstance(start, int) or not isinstance(end, int):
+            continue
+        callees = sat.setdefault("calls_out_to", [])
+        qualifiers = sat.setdefault("calls_out_qualifiers", {})
+        seen = {c.upper() for c in callees}
+        for m in _REXX_QUOTED_SIGNAL.finditer(code, start, end):
+            name = m.group(1)
+            if name.upper() not in seen:
+                seen.add(name.upper())
+                callees.append(name)
+                qualifiers[name] = [""]
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "z/OS TSO/E REXX (SAA) + Open Object Rexx 5.0 directives",
@@ -63,7 +86,7 @@ DEFINITION: dict[str, Any] = {
     # extension alone; routing resolves through the internal_discriminator
     # below (the classic OS/2-and-z/OS rule: a .cmd that opens with `/*` is
     # REXX), ecosystem gravity, or the lexical scan.
-    "extensions": [".rexx", ".exec", ".cmd"],
+    "extensions": [".rexx", ".rex", ".exec", ".cmd"],
     "exact_matches": [],
     # ECOSYSTEM ANCHORS: the mainframe sources a REXX exec lives beside -- the
     # JCL that runs it (IRXJCL/IKJEFT01) and sibling execs in the same library.
@@ -99,6 +122,12 @@ DEFINITION: dict[str, Any] = {
     # External execs and ::REQUIRES members resolve to PDS members / host
     # filesystems where case is not significant.
     "case_insensitive_imports": True,
+    # IMP-REXX-001: `/*%INCLUDE member */` sits in a comment block.
+    "imports_follow_rexx_include": True,
+    # CALL-REXX-001: top-level main-line code before the first label calls internal routines.
+    "module_level_unit": True,
+    # CALL-REXX-019..026: TSO/ISPF/ADDRESS LINKMVS/ATTCHMVS host-command invocations.
+    "boundary_extraction": "rexx",
     # Collision resolution for `.cmd` (the hlasm-vs-assembly `.asm` mechanism):
     # a `.cmd` whose FIRST token is `/*` is REXX by the platform's own loader
     # rule (OS/2's and z/OS's actual dispatch test), and PARSE / ADDRESS /
@@ -119,7 +148,19 @@ DEFINITION: dict[str, Any] = {
     # function form `probe_io(x)`, and `SIGNAL label`. The #2866 census applies.
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
-        "calls_out": CALLS_OUT_CALL_VERB,
+        # CALL-REXX-008..027: CALL, CALL/SIGNAL ON ... NAME, SIGNAL label, function references `name(`,
+        # and ooRexx message sends `~method`.
+        "_calls_out_file_pass": _rexx_file_calls,
+        "calls_out": re.compile(
+            r"(?i)(?<![\w@#$~])(?:"
+            r"CALL[ \t]+(?:ON[ \t]+[A-Z]+[ \t]+NAME[ \t]+|(?!ON\b|OFF\b|VALUE\b))([A-Z@#$][\w@#$]*)"
+            r"|SIGNAL[ \t]+(?:ON[ \t]+[A-Z]+[ \t]+NAME[ \t]+|(?!ON\b|OFF\b|VALUE\b))([A-Z@#$][\w@#$]*)"
+            r"|(?!(?:IF|THEN|ELSE|WHEN|OTHERWISE|SELECT|DO|WHILE|UNTIL|FOREVER|END|RETURN|EXIT|SAY|PARSE|ARG"
+            r"|PULL|PUSH|QUEUE|ADDRESS|SIGNAL|CALL|PROCEDURE|EXPOSE|TRACE|INTERPRET|NUMERIC|OPTIONS|DROP"
+            r"|ITERATE|LEAVE|NOP|WITH|TO|BY|FOR|UPPER|LOWER|VAR|VALUE|SOURCE|VERSION|EXTERNAL|LINEIN|LINEOUT"
+            r"|CHARIN|CHAROUT|STREAM|OUTTRAP|SYSVAR|MVSVAR|RANDOM|SYMBOL|SOURCELINE)\b)([A-Z@#$][\w@#$]*)\("
+            r")|(?<!\.environment)(?<!\.local)~([A-Z@#$][\w@#$]*)",
+        ),
         "_calls_out_ignore": frozenset({"on", "off", "error"}),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # branch (#2822): IF / ELSE and the SELECT group's WHEN / OTHERWISE

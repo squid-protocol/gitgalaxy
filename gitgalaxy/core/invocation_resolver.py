@@ -77,7 +77,7 @@ UNIT_DECLARED_PROGRAM_LANGUAGES = ("hlasm",)
 # names an ENTRY, the outermost procedure's label (DSF's `CALL P9956_BER_G_CICS`
 # reaches the member R0019956.pli that defines it). Internal procedures are
 # never indexed: calling one stays a function-level edge.
-MEMBER_NAMED_PROGRAM_LANGUAGES = ("pli",)
+MEMBER_NAMED_PROGRAM_LANGUAGES = ("pli", "rexx")
 
 # #5736: a SQL `CALL name` names a routine another SQL file creates, never a COBOL
 # program: sites from these languages resolve against a SQL-only index.
@@ -88,8 +88,8 @@ _EXEC_VERBS = ("EXEC PGM",)
 
 # #10724: the CICS program transfers, with the `fcall_data` kind each one is. No
 # `calls_out` carries them (EXEC blocks are masked there), so `unit_call_sites`
-# draws their unit-level row. LINK returns; XCTL does not.
-_UNIT_ROW_KINDS = {"LINK": "call", "XCTL": "transfer"}
+# draws their unit-level row. LINK and LOAD return; XCTL does not.
+_UNIT_ROW_KINDS = {"LINK": "call", "XCTL": "transfer", "LOAD": "call", "REXX_HOST": "call"}
 
 
 def _declared_programs(f: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
@@ -380,14 +380,19 @@ def unit_call_sites(
         return path, name, line, nfc(callee.upper())
 
     seen = {key(s["src_path"], s["src_name"], s["src_line"], str(s["callee"])) for s in fcall_sites}
+
     # `call` first: a unit that both LINKs and XCTLs one program keeps the `call` row.
+    # Also include aliased PL/I CALLs (FETCH ... TITLE / EXTERNAL('name'), where target != operand).
+    def _is_unit_site(s: dict[str, Any]) -> bool:
+        if s.get("form") != "literal" or not s.get("resolved_path"):
+            return False
+        if s.get("verb") in _UNIT_ROW_KINDS:
+            return True
+        return s.get("verb") == "CALL" and bool(s.get("target")) and s.get("target") != s.get("operand")
+
     wanted = sorted(
-        (
-            s
-            for s in sites
-            if s.get("verb") in _UNIT_ROW_KINDS and s.get("form") == "literal" and s.get("resolved_path")
-        ),
-        key=lambda s: _UNIT_ROW_KINDS[s["verb"]] != "call",
+        (s for s in sites if _is_unit_site(s)),
+        key=lambda s: _UNIT_ROW_KINDS.get(s["verb"], "call") != "call",
     )
     rows: list[dict[str, Any]] = []
     for site in wanted:
@@ -417,7 +422,7 @@ def unit_call_sites(
                 "src_line": src_line,
                 "src_synthetic": bool(caller.get("is_synthetic_slice")),
                 "callee": callee,
-                "kind": _UNIT_ROW_KINDS[site["verb"]],
+                "kind": _UNIT_ROW_KINDS.get(site["verb"], "call"),
                 "qualifier": "",
                 "step": step,
                 "resolution": resolution,
@@ -430,6 +435,108 @@ def unit_call_sites(
                 "dst_class_name": None,
             }
         )
+    # CALL-PLI-020: EXEC SQL CALL [schema.]proc in embedded SQL (already extracted into sql_statements).
+    for f in parsed_files:
+        src_path = f.get("path", "")
+        for stmt in f.get("sql_statements", []) or []:
+            if stmt.get("verb") != "CALL" or not stmt.get("routine"):
+                continue
+            callee = str(stmt["routine"]).rsplit(".", 1)[-1].strip()
+            name = nfc(callee.upper())
+            if not name or name not in paths:
+                continue
+            dst_path = _pick_program(sorted(paths[name]), callee, src_path)
+            if not dst_path or dst_path == src_path or (dst_path, name) not in declared:
+                continue
+            caller = _enclosing_unit(f, int(stmt.get("line") or 0))
+            if caller is None:
+                continue
+            src_name, src_line = str(caller.get("name") or ""), int(caller.get("start_line") or 0)
+            row_key = key(src_path, src_name, src_line, callee)
+            if row_key in seen:
+                continue
+            seen.add(row_key)
+            dst_kind, dst = declared[(dst_path, name)]
+            if len(paths[name]) == 1:
+                step, resolution = "unique", "unique"
+            elif nfc(Path(dst_path).stem.upper()) == name:
+                step, resolution = "proximate", "unique"
+            else:
+                step, resolution = "nearest", "ambiguous"
+            rows.append(
+                {
+                    "src_path": src_path,
+                    "src_name": src_name,
+                    "src_line": src_line,
+                    "src_synthetic": bool(caller.get("is_synthetic_slice")),
+                    "callee": callee,
+                    "kind": "call",
+                    "qualifier": "",
+                    "step": step,
+                    "resolution": resolution,
+                    "candidates": len(paths[name]),
+                    "dst_path": dst_path,
+                    "dst_name": str(dst.get("name") or ""),
+                    "dst_line": int(dst.get("start_line") or 0),
+                    "dst_kind": dst_kind,
+                    "dst_class_path": None,
+                    "dst_class_name": None,
+                }
+            )
+    # CALL-HLASM-015: EXEC CICS START TRANSID('TRN1') routed through a CSD DEFINE TRANSACTION -> PROGRAM.
+    tx_map: dict[str, tuple[str, str]] = {}
+    for txn in resolve_transactions(parsed_files):
+        tid = nfc(str(txn.get("transid") or "").upper())
+        pgm = nfc(str(txn.get("program") or "").upper())
+        rpath = txn.get("resolved_path")
+        if tid and pgm and rpath:
+            tx_map.setdefault(tid, (rpath, pgm))
+    if tx_map:
+        for site in sites:
+            if site.get("verb") != "START TRANSID" or site.get("form") != "literal" or not site.get("target"):
+                continue
+            hit = tx_map.get(nfc(str(site["target"]).upper()))
+            if not hit:
+                continue
+            dst_path, name = hit
+            src_path = site["src_path"]
+            if dst_path == src_path or (dst_path, name) not in declared:
+                continue
+            caller = _enclosing_unit(by_path[src_path], int(site.get("line") or 0))
+            if caller is None:
+                continue
+            src_name, src_line = str(caller.get("name") or ""), int(caller.get("start_line") or 0)
+            row_key = key(src_path, src_name, src_line, name)
+            if row_key in seen:
+                continue
+            seen.add(row_key)
+            dst_kind, dst = declared[(dst_path, name)]
+            if len(paths[name]) == 1:
+                step, resolution = "unique", "unique"
+            elif nfc(Path(dst_path).stem.upper()) == name:
+                step, resolution = "proximate", "unique"
+            else:
+                step, resolution = "nearest", "ambiguous"
+            rows.append(
+                {
+                    "src_path": src_path,
+                    "src_name": src_name,
+                    "src_line": src_line,
+                    "src_synthetic": bool(caller.get("is_synthetic_slice")),
+                    "callee": name,
+                    "kind": "call",
+                    "qualifier": "",
+                    "step": step,
+                    "resolution": resolution,
+                    "candidates": len(paths[name]),
+                    "dst_path": dst_path,
+                    "dst_name": str(dst.get("name") or ""),
+                    "dst_line": int(dst.get("start_line") or 0),
+                    "dst_kind": dst_kind,
+                    "dst_class_path": None,
+                    "dst_class_name": None,
+                }
+            )
     return rows
 
 

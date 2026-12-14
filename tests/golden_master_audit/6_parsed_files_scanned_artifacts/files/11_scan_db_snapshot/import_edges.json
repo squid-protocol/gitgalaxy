@@ -5219,6 +5219,11 @@
         "fcall:r/rlang_package/cnd-signal.R"
       ]
     },
+    "rexx/ibm_z_zos": {
+      "rexx/ibm_z_zos/rangelks.rexx": [
+        "fcall:rexx/ibm_z_zos/i.rexx"
+      ]
+    },
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": [
         "import:hlasm/che4z_hlasm/output.hlasm"

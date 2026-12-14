@@ -3953,7 +3953,7 @@
       "rexx/SOURCES.md": "Static: Literature & Documentation"
     },
     "rexx/dbb_mortgage_rexx": {
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": "Macro-Heavy Files",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": "State Mutators-Led Files",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": "Macro-Heavy Files",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": "Guard/Const-Heavy Files",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": "Pointer/Const-Heavy Modules",
@@ -3969,14 +3969,14 @@
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": "Macro-Heavy Files",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": "Mixed Snippets",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": "Macro-Heavy Files",
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": "Macro-Heavy Files",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": "State Mutators-Led Files",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": "Uniform Guard/Const-Heavy Files",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": "Macro-Heavy Files",
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": "Branchy Pointer/Const-Heavy Files"
     },
     "rexx/genapp_rexx": {
       "rexx/genapp_rexx/base_exec_cust1.rexx": "Macro-Heavy Files",
-      "rexx/genapp_rexx/base_exec_mac1.rexx": "Macro-Heavy Files"
+      "rexx/genapp_rexx/base_exec_mac1.rexx": "State Mutators-Led Files"
     },
     "rexx/hercules_390_hyperion": {
       "rexx/hercules_390_hyperion/COPYRIGHT": "Static: Literature & Documentation",
@@ -3999,8 +3999,8 @@
       "rexx/ibm_z_zos/colonies.rexx": "Mixed Snippets",
       "rexx/ibm_z_zos/devinfo.rexx": "Branchy Pointer/Const-Heavy Files",
       "rexx/ibm_z_zos/domchk.rexx": "Const/Guard-Heavy Files",
-      "rexx/ibm_z_zos/ftpget.rexx": "Closure-Heavy Files",
-      "rexx/ibm_z_zos/i.rexx": "State Mutators-Led Files",
+      "rexx/ibm_z_zos/ftpget.rexx": "Spiky Guard/Const-Heavy Files",
+      "rexx/ibm_z_zos/i.rexx": "Annotation/Test-Heavy Files",
       "rexx/ibm_z_zos/jobwait.rexx": "Mixed Snippets",
       "rexx/ibm_z_zos/rangelks.rexx": "Const/Guard-Heavy Files",
       "rexx/ibm_z_zos/rangelks2.rexx": "Pointer/Const-Heavy Modules",

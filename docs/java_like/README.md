@@ -248,7 +248,9 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 - **entry points**: the service's public method signatures (`runTask`, `handleLink`, `runBatch`, ...);
 - **records**: the LINKAGE records the idiomatic passes made, with their COBOL offsets and lengths;
 - **effects**, each with its COBOL line: EXEC CICS commands with every option (and which options the cases compare),
-  EXEC SQL statements with their host variables, FILE-CONTROL files, DISPLAY (SYSOUT);
+  EXEC SQL statements with their host variables, FILE-CONTROL files, DISPLAY (SYSOUT). Effects are read from the
+  program as the translator expands it, so those inside COPY and SQL INCLUDE members are listed, with the member's file
+  and line (an Assembler source is read as written);
 - **quirks**: byte-exact behaviour to reproduce on purpose, each with its COBOL line and a case that compares it,
   curated in `tests/equivalence/contract/quirks.json`. A quoted line that no longer matches the source stops the run;
 - **rulings**: the owner rulings that apply to the program, from `tests/equivalence/contract/rulings.json`;

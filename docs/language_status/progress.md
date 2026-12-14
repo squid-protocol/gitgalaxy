@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `d74819ca0` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `46e9f8adb` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -20,14 +20,14 @@ Entries that no longer hold (the program is above L0): dbb-mortgage-application/
 
 | Estate | Programs | L0 | L1 | L2 | L3 | L4 | L5 | L2+ | L4+ | L5 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 2 | 0 | 0 | 0 | 36 | 6 | 42 (95.5%) | 42 (95.5%) | 6 |
+| `aws-mainframe-modernization-carddemo` | 44 | 2 | 0 | 0 | 0 | 33 | 9 | 42 (95.5%) | 42 (95.5%) | 9 |
 | `cics-async-api-credit-card-application-example` | 10 | 0 | 0 | 0 | 0 | 3 | 7 | 10 (100.0%) | 10 (100.0%) | 7 |
-| `cics-banking-sample-application-cbsa` | 31 | 0 | 0 | 0 | 0 | 27 | 4 | 31 (100.0%) | 31 (100.0%) | 4 |
+| `cics-banking-sample-application-cbsa` | 31 | 0 | 0 | 0 | 0 | 23 | 8 | 31 (100.0%) | 31 (100.0%) | 8 |
 | `cics-genapp` | 31 | 0 | 0 | 0 | 0 | 31 | 0 | 31 (100.0%) | 31 (100.0%) | 0 |
 | `dbb-mortgage-application` | 6 | 1 | 0 | 0 | 0 | 5 | 0 | 5 (83.3%) | 5 (83.3%) | 0 |
 | `example-health-apis` | 29 | 1 | 0 | 0 | 2 | 26 | 0 | 28 (96.6%) | 26 (89.7%) | 0 |
-| `zecs` | 7 | 0 | 0 | 0 | 0 | 6 | 1 | 7 (100.0%) | 7 (100.0%) | 1 |
-| **Total** | 158 | 4 | 0 | 0 | 2 | 134 | 18 | 154 (97.5%) | 152 (96.2%) | 18 |
+| `zecs` | 7 | 0 | 0 | 0 | 0 | 3 | 4 | 7 (100.0%) | 7 (100.0%) | 4 |
+| **Total** | 158 | 4 | 0 | 0 | 2 | 124 | 28 | 154 (97.5%) | 152 (96.2%) | 28 |
 
 L0 inventoried, L1 translated whole, L2 executed equal, L3 every paragraph, L4 every net branch, L5 every
 surviving translator mutant accounted for (`definition_of_done.md`).
@@ -36,7 +36,7 @@ Test estates, written to break the translator and so never in the denominator ab
 
 | Test estate | Programs | L0 | L1 | L2 | L3 | L4 | L5 |
 |---|---|---|---|---|---|---|---|
-| `cics-crucible` | 139 | 3 | 51 | 0 | 0 | 82 | 3 |
+| `cics-crucible` | 139 | 3 | 51 | 0 | 0 | 79 | 6 |
 
 ## System ladder (S0-S4)
 
@@ -79,15 +79,15 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 25 | 6 | 0 | 52.8% (5913 of 11208) | 40.6% (11634 of 28642) | 2210 | 208 |
+| `aws-mainframe-modernization-carddemo` | 44 | 25 | 9 | 0 | 52.9% (5931 of 11210) | 40.6% (11634 of 28642) | 2210 | 208 |
 | `cics-async-api-credit-card-application-example` | 10 | 10 | 7 | 0 | 71.7% (3282 of 4575) | 100.0% (4605 of 4605) | 787 | 69 |
-| `cics-banking-sample-application-cbsa` | 31 | 23 | 4 | 0 | 42.8% (3454 of 8064) | 17.8% (8313 of 46791) | 2900 | 829 |
+| `cics-banking-sample-application-cbsa` | 31 | 23 | 8 | 0 | 43.0% (3469 of 8065) | 17.8% (8313 of 46791) | 2900 | 829 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 26.9% (2468 of 9172) | 100.0% (9285 of 9285) | 1014 | 0 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 53.5% (304 of 568) | 100.0% (576 of 576) | 6 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
-| `zecs` | 7 | 4 | 1 | 0 | 51.9% (1101 of 2123) | 100.0% (2202 of 2202) | 859 | 325 |
-| **Total** | 158 | 75 | 18 | 0 | 46.3% (16522 of 35710) | 39.8% (36615 of 92101) | 7776 | 1431 |
-| `cics-crucible` (test estate, not in the total) | 139 | 69 | 3 | 0 | 31.1% (6114 of 19663) | 60.6% (19866 of 32796) | 4021 | 322 |
+| `zecs` | 7 | 4 | 4 | 0 | 52.2% (1109 of 2124) | 100.0% (2202 of 2202) | 859 | 325 |
+| **Total** | 158 | 75 | 28 | 0 | 46.4% (16563 of 35714) | 39.8% (36615 of 92101) | 7776 | 1431 |
+| `cics-crucible` (test estate, not in the total) | 139 | 69 | 6 | 0 | 31.2% (6126 of 19663) | 60.6% (19866 of 32796) | 4021 | 322 |
 
 ## Capability ledger
 
@@ -100,6 +100,8 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | COBOL language | Runtime spec tables | Works | no denominator | 8 tables, 71 rules, 153 test vectors, 162 matrix cells (part of the rules above: depth, not extra rules) |
 | COBOL language | Copybook search | Works | no denominator | 17 member layouts the engine and translator both resolve (extensionless and program-extension members, lowercase, nested COPY, OF library, deep directories) |
 | COBOL language | JSON GENERATE / PARSE | Partial | no denominator | translated from IBM's text; GnuCOBOL has no JSON, so no oracle backs it (register X77: ASSUMED) |
+| COBOL language | OS/VS BLL & dynamic CALL | Works | no denominator | BLL cells & SERVICE RELOAD (Era 1) lowered to pointers; dynamic CALL identifier |
+| COBOL language | Idiomatic Java & Spring | Partial | no denominator | structured control flow, typed REDEFINES views, Spring PortsFactory beans, contract schema v6 |
 | Code pages and national text | EBCDIC code pages | Works | 20 of 20 in the Java too | 15 single-byte national pages, 5 double-byte (US, European, Arabic, Hebrew, Greek, Turkish; Japanese, Chinese, Korean) |
 | Code pages and national text | Cultural dialects | Works | no denominator | 10 source dialects in 7 EBCDIC pages (comma decimal point, pound / euro / rupee signs, lakh grouping, rounding, Lilian dates; 0 failing cells (Cultural Gauntlet)) |
 | Code pages and national text | Multicultural test estate | Works | 15 of 15 traps read right | members as raw exported mainframe bytes (EBCDIC incl. Arabic and Japanese DBCS, Shift-JIS, UTF-8 with and without BOM) |
@@ -110,17 +112,21 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Data and messaging | Db2 embedded SQL | Partial | 12 of 14 rules match IBM | 8 verbs refused by name (18 more IBM statement keywords, beyond the modelled ones, each refused by name, never dropped) |
 | Data and messaging | LE callable services | Partial | 13 of 21 rules match IBM | date, time and condition services |
 | Data and messaging | VSAM KSDS | Works | no denominator | keyed read, write and browse, in 16 equivalence cases |
-| Data and messaging | VSAM alternate index | Partial | no denominator | keyed access through a path |
-| Data and messaging | VSAM ESDS | Partial | no denominator | browse by relative byte address under CICS |
-| Data and messaging | VSAM RRDS | Refused | no denominator | relative record access (refused by name, not missing) |
-| Data and messaging | IBM MQ | Partial | 11 of 25 calls modelled | 0 of 8 rules match IBM; CICS calls only |
-| Data and messaging | IMS DL/I | Partial | 3 of 17 rules match IBM | calls run on our own model, so no rule matches yet |
-| Batch | DFSORT | Partial | no denominator | SORT, MERGE, COPY, INCLUDE, OMIT, OUTREC; 4 key formats (6 sort equivalence cases) |
-| Batch | IDCAMS, IEBGENER | Partial | no denominator | REPRO and plain copies; other commands refused |
+| Data and messaging | VSAM alternate index | Partial | no denominator | keyed access through a path; IDCAMS DEFINE ALTERNATEINDEX, PATH & BLDINDEX |
+| Data and messaging | VSAM ESDS | Partial | no denominator | browse by relative byte address under CICS; IDCAMS DEFINE NONINDEXED & REPRO |
+| Data and messaging | VSAM RRDS | Refused | no denominator | relative record access under CICS (CICS RRN refused by name; IDCAMS DEFINE NUMBERED & REPRO modelled for batch (register F6)) |
+| Data and messaging | IBM MQ | Partial | 11 of 25 calls modelled | CICS and batch calls (19 stand-in copybooks); 0 of 8 rules match IBM |
+| Data and messaging | IMS DL/I & TM | Partial | 3 of 17 rules match IBM | batch CBLTDLI / CEETDLI, CICS EXEC DLI, IMS TM slice 1 (I/O & TP PCBs) |
+| Batch | DFSORT | Partial | no denominator | SORT, MERGE, COPY, INCLUDE, OMIT, INREC, SUM, OUTREC (EDIT), SYMNAMES; 4 key formats (6 sort equivalence cases) |
+| Batch | IDCAMS | Works | 6 of 6 rules match IBM | REPRO, DELETE, DEFINE, SET, IF, BLDINDEX (KSDS/ESDS/RRDS/AIX/PATH/GDG); other commands refused |
+| Batch | IEBGENER, IEFBR14 | Partial | no denominator | plain copies (IEBGENER / ICEGENER, in-stream DD *) and DISP create / delete (IEFBR14) |
+| Batch | TSO batch (IKJEFT01) | Partial | no denominator | DSN SYSTEM / RUN PROGRAM / PARMS / END; other subcommands refused by name |
+| Batch | Db2 unload (DSNTIAUL) | Partial | 1 of 2 rules match IBM | PARMS('SQL') SELECT unload to SYSRECnn; other modes refused by name |
+| Batch | IMS batch region (DFSRRC00) | Partial | no denominator | DLI, DBB and BMP region controller (DBRC=N); other options refused by name |
 | Batch | JCL step flow | Works | 184 of 184 IBM-written scenarios | run or bypass per step (COND), CardDemo's 8 COND jobs: 34 of 34 answers (answers written from IBM's manuals before the evaluator ran; plus 56 ASSUMED scenarios (a stated assumption, not IBM text), 56 reproduced) |
-| Batch | JCL on MVS 3.8J (tier 2) | Works | 102 of 104 scenarios agreeing on the box | dataflow/scenarios.json: 6 of 6 agree (file has 7); fixture/scenarios.json: 8 of 8 agree (file has 14); gdg/scenarios.json: 18 of 20 agree (file has 67); proc/scenarios.json: 15 of 15 agree (file has 46); restart/scenarios.json: 21 of 21 agree (file has 25); carddemo/scenarios.json: 34 of 34 agree (file has 34); 170 scenarios in 12 answer files not run on the box (not checked on 3.8J: IF / THEN / ELSE, JCLLIB, INCLUDE, SET, modern DFSORT / ICETOOL, Enterprise COBOL, CICS) |
+| Batch | JCL on MVS 3.8J (tier 2) | Partial | 102 of 104 scenarios agreeing on the box | dataflow/scenarios.json: 6 of 6 agree (file has 7); fixture/scenarios.json: 8 of 8 agree (file has 14); gdg/scenarios.json: 18 of 20 agree (file has 67); proc/scenarios.json: 15 of 15 agree (file has 46); restart/scenarios.json: 21 of 21 agree (file has 25); carddemo/scenarios.json: 34 of 34 agree (file has 34); 170 scenarios in 12 answer files not run on the box (not checked on 3.8J: IF / THEN / ELSE, JCLLIB, INCLUDE, SET, modern DFSORT / ICETOOL, Enterprise COBOL, CICS) |
 | Batch | JCL in the real codebases | Partial | 8 of 20 COND jobs answer-checked | 151 jobs read in 222 JCL members; 20 depend on COND / IF (sizes recorded from the pinned corpora (estate_size.py)) |
-| Batch | JCL job execution | Partial | no denominator | 38 multi-step job case (the programs' steps are wired by the case, not yet run from the JCL) |
+| Batch | JCL job execution | Partial | no denominator | 38 multi-step job cases (3 forged from JCL) (Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)) |
 | Other languages | HLASM assembler | Partial | no denominator | 21 opcodes, the zECS subset |
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
@@ -157,7 +163,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-14T16:23:42Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-14T16:49:40Z.
 
 - `scope:core`: 11 open, 282 closed.
 - Milestone 28: 0 open, 51 closed.

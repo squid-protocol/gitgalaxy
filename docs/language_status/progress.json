@@ -1,5 +1,5 @@
 {
- "commit": "d74819ca0",
+ "commit": "46e9f8adb",
  "components": {
   "capabilities": {
    "groups": [
@@ -54,6 +54,28 @@
      "group": "COBOL language",
      "have": "translated from IBM's text; GnuCOBOL has no JSON, so no oracle backs it (register X77: ASSUMED)",
      "name": "JSON GENERATE / PARSE",
+     "note": "",
+     "of": null,
+     "state": "partial",
+     "unit": ""
+    },
+    {
+     "done": null,
+     "found": "",
+     "group": "COBOL language",
+     "have": "BLL cells & SERVICE RELOAD (Era 1) lowered to pointers; dynamic CALL identifier",
+     "name": "OS/VS BLL & dynamic CALL",
+     "note": "",
+     "of": null,
+     "state": "works",
+     "unit": ""
+    },
+    {
+     "done": null,
+     "found": "",
+     "group": "COBOL language",
+     "have": "structured control flow, typed REDEFINES views, Spring PortsFactory beans, contract schema v6",
+     "name": "Idiomatic Java & Spring",
      "note": "",
      "of": null,
      "state": "partial",
@@ -173,7 +195,7 @@
      "done": null,
      "found": "",
      "group": "Data and messaging",
-     "have": "keyed access through a path",
+     "have": "keyed access through a path; IDCAMS DEFINE ALTERNATEINDEX, PATH & BLDINDEX",
      "name": "VSAM alternate index",
      "note": "",
      "of": null,
@@ -184,7 +206,7 @@
      "done": null,
      "found": "",
      "group": "Data and messaging",
-     "have": "browse by relative byte address under CICS",
+     "have": "browse by relative byte address under CICS; IDCAMS DEFINE NONINDEXED & REPRO",
      "name": "VSAM ESDS",
      "note": "",
      "of": null,
@@ -195,9 +217,9 @@
      "done": null,
      "found": "",
      "group": "Data and messaging",
-     "have": "relative record access",
+     "have": "relative record access under CICS",
      "name": "VSAM RRDS",
-     "note": "refused by name, not missing",
+     "note": "CICS RRN refused by name; IDCAMS DEFINE NUMBERED & REPRO modelled for batch (register F6)",
      "of": null,
      "state": "refused",
      "unit": ""
@@ -206,7 +228,7 @@
      "done": 11,
      "found": "",
      "group": "Data and messaging",
-     "have": "0 of 8 rules match IBM; CICS calls only",
+     "have": "CICS and batch calls (19 stand-in copybooks); 0 of 8 rules match IBM",
      "name": "IBM MQ",
      "note": "",
      "of": 25,
@@ -217,8 +239,8 @@
      "done": 3,
      "found": "",
      "group": "Data and messaging",
-     "have": "calls run on our own model, so no rule matches yet",
-     "name": "IMS DL/I",
+     "have": "batch CBLTDLI / CEETDLI, CICS EXEC DLI, IMS TM slice 1 (I/O & TP PCBs)",
+     "name": "IMS DL/I & TM",
      "note": "",
      "of": 17,
      "state": "partial",
@@ -228,9 +250,31 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "SORT, MERGE, COPY, INCLUDE, OMIT, OUTREC; 4 key formats",
+     "have": "SORT, MERGE, COPY, INCLUDE, OMIT, INREC, SUM, OUTREC (EDIT), SYMNAMES; 4 key formats",
      "name": "DFSORT",
      "note": "6 sort equivalence cases",
+     "of": null,
+     "state": "partial",
+     "unit": ""
+    },
+    {
+     "done": 6,
+     "found": "",
+     "group": "Batch",
+     "have": "REPRO, DELETE, DEFINE, SET, IF, BLDINDEX (KSDS/ESDS/RRDS/AIX/PATH/GDG); other commands refused",
+     "name": "IDCAMS",
+     "note": "",
+     "of": 6,
+     "state": "works",
+     "unit": "rules match IBM"
+    },
+    {
+     "done": null,
+     "found": "",
+     "group": "Batch",
+     "have": "plain copies (IEBGENER / ICEGENER, in-stream DD *) and DISP create / delete (IEFBR14)",
+     "name": "IEBGENER, IEFBR14",
+     "note": "",
      "of": null,
      "state": "partial",
      "unit": ""
@@ -239,8 +283,30 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "REPRO and plain copies; other commands refused",
-     "name": "IDCAMS, IEBGENER",
+     "have": "DSN SYSTEM / RUN PROGRAM / PARMS / END; other subcommands refused by name",
+     "name": "TSO batch (IKJEFT01)",
+     "note": "",
+     "of": null,
+     "state": "partial",
+     "unit": ""
+    },
+    {
+     "done": 1,
+     "found": "",
+     "group": "Batch",
+     "have": "PARMS('SQL') SELECT unload to SYSRECnn; other modes refused by name",
+     "name": "Db2 unload (DSNTIAUL)",
+     "note": "",
+     "of": 2,
+     "state": "partial",
+     "unit": "rules match IBM"
+    },
+    {
+     "done": null,
+     "found": "",
+     "group": "Batch",
+     "have": "DLI, DBB and BMP region controller (DBRC=N); other options refused by name",
+     "name": "IMS batch region (DFSRRC00)",
      "note": "",
      "of": null,
      "state": "partial",
@@ -265,7 +331,7 @@
      "name": "JCL on MVS 3.8J (tier 2)",
      "note": "not checked on 3.8J: IF / THEN / ELSE, JCLLIB, INCLUDE, SET, modern DFSORT / ICETOOL, Enterprise COBOL, CICS",
      "of": 104,
-     "state": "works",
+     "state": "partial",
      "unit": "scenarios agreeing on the box"
     },
     {
@@ -283,9 +349,9 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "38 multi-step job case",
+     "have": "38 multi-step job cases (3 forged from JCL)",
      "name": "JCL job execution",
-     "note": "the programs' steps are wired by the case, not yet run from the JCL",
+     "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
      "state": "partial",
      "unit": ""
@@ -657,20 +723,20 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 5913,
-     "closed": 6,
-     "closed_caught": 620,
-     "closed_survived": 178,
+     "caught": 5931,
+     "closed": 9,
+     "closed_caught": 2594,
+     "closed_survived": 1817,
      "equivalent": 2210,
-     "l5": 6,
+     "l5": 9,
      "measured": 25,
      "mutants": 28642,
      "programs": 44,
-     "raw_pct": 52.8,
+     "raw_pct": 52.9,
      "ready": 0,
      "sampled": 11634,
      "sampled_pct": 40.6,
-     "survived": 5295,
+     "survived": 5279,
      "unreachable": 208
     },
     "cics-async-api-credit-card-application-example": {
@@ -691,20 +757,20 @@
      "unreachable": 69
     },
     "cics-banking-sample-application-cbsa": {
-     "caught": 3454,
-     "closed": 4,
-     "closed_caught": 911,
-     "closed_survived": 883,
+     "caught": 3469,
+     "closed": 8,
+     "closed_caught": 1507,
+     "closed_survived": 1439,
      "equivalent": 2900,
-     "l5": 4,
+     "l5": 8,
      "measured": 23,
      "mutants": 46791,
      "programs": 31,
-     "raw_pct": 42.8,
+     "raw_pct": 43.0,
      "ready": 0,
      "sampled": 8313,
      "sampled_pct": 17.8,
-     "survived": 4610,
+     "survived": 4596,
      "unreachable": 829
     },
     "cics-genapp": {
@@ -759,57 +825,57 @@
      "unreachable": 0
     },
     "zecs": {
-     "caught": 1101,
-     "closed": 1,
-     "closed_caught": 358,
-     "closed_survived": 257,
+     "caught": 1109,
+     "closed": 4,
+     "closed_caught": 1109,
+     "closed_survived": 1015,
      "equivalent": 859,
-     "l5": 1,
+     "l5": 4,
      "measured": 4,
      "mutants": 2202,
      "programs": 7,
-     "raw_pct": 51.9,
+     "raw_pct": 52.2,
      "ready": 0,
      "sampled": 2202,
      "sampled_pct": 100.0,
-     "survived": 1022,
+     "survived": 1015,
      "unreachable": 325
     }
    },
    "test_estates": {
     "cics-crucible": {
-     "caught": 6114,
-     "closed": 3,
-     "closed_caught": 259,
-     "closed_survived": 264,
+     "caught": 6126,
+     "closed": 6,
+     "closed_caught": 838,
+     "closed_survived": 941,
      "equivalent": 4021,
-     "l5": 3,
+     "l5": 6,
      "measured": 69,
      "mutants": 32796,
      "programs": 139,
-     "raw_pct": 31.1,
+     "raw_pct": 31.2,
      "ready": 0,
      "sampled": 19866,
      "sampled_pct": 60.6,
-     "survived": 13549,
+     "survived": 13537,
      "unreachable": 322
     }
    },
    "total": {
-    "caught": 16522,
-    "closed": 18,
-    "closed_caught": 2487,
-    "closed_survived": 1789,
+    "caught": 16563,
+    "closed": 28,
+    "closed_caught": 5808,
+    "closed_survived": 4742,
     "equivalent": 7776,
-    "l5": 18,
+    "l5": 28,
     "measured": 75,
     "mutants": 92101,
     "programs": 158,
-    "raw_pct": 46.3,
+    "raw_pct": 46.4,
     "ready": 0,
     "sampled": 36615,
     "sampled_pct": 39.8,
-    "survived": 19188,
+    "survived": 19151,
     "unreachable": 1431
    }
   },
@@ -1126,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-14T16:23:42Z",
+  "as_of": "2026-12-14T16:49:40Z",
   "core": {
    "closed": 282,
    "open": 11,
@@ -1553,14 +1619,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 6,
+    "l5": 9,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 36,
-     "L5": 6
+     "L4": 33,
+     "L5": 9
     },
     "netted": {
      "infeasible_netted": 157,
@@ -1860,14 +1926,14 @@
     "l2_plus_pct": 100.0,
     "l4_plus": 31,
     "l4_plus_pct": 100.0,
-    "l5": 4,
+    "l5": 8,
     "levels": {
      "L0": 0,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 27,
-     "L5": 4
+     "L4": 23,
+     "L5": 8
     },
     "netted": {
      "infeasible_netted": 123,
@@ -2169,14 +2235,14 @@
     "l2_plus_pct": 100.0,
     "l4_plus": 7,
     "l4_plus_pct": 100.0,
-    "l5": 1,
+    "l5": 4,
     "levels": {
      "L0": 0,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 6,
-     "L5": 1
+     "L4": 3,
+     "L5": 4
     },
     "netted": {
      "infeasible_netted": 173,
@@ -2246,14 +2312,14 @@
     "l2_plus_pct": 61.2,
     "l4_plus": 85,
     "l4_plus_pct": 61.2,
-    "l5": 3,
+    "l5": 6,
     "levels": {
      "L0": 3,
      "L1": 51,
      "L2": 0,
      "L3": 0,
-     "L4": 82,
-     "L5": 3
+     "L4": 79,
+     "L5": 6
     },
     "netted": {
      "infeasible_netted": 23,
@@ -2270,14 +2336,14 @@
    "l2_plus_pct": 97.5,
    "l4_plus": 152,
    "l4_plus_pct": 96.2,
-   "l5": 18,
+   "l5": 28,
    "levels": {
     "L0": 4,
     "L1": 0,
     "L2": 0,
     "L3": 2,
-    "L4": 134,
-    "L5": 18
+    "L4": 124,
+    "L5": 28
    },
    "netted": {
     "infeasible_netted": 504,

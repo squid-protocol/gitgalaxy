@@ -16,7 +16,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | CICS: EXEC CICS data movement | `cics/CommareaBinding.java`, `cics/DetCics.java`, `cics/DetJustify.java` | 27 | yes |
 | SQL: embedded SQL | `sql/DetSql.java` | 14 | yes |
 | LE: Language Environment callable services | `le/Ceecond.java`, `le/Ceencod.java`, `le/Ceedate.java`, `le/Ceedatm.java`, `le/Ceedays.java`, `le/Ceedywk.java`, `le/Ceegmt.java`, `le/Ceegmto.java`, `le/Ceeisec.java`, `le/Ceeloct.java`, `le/Ceeqcen.java`, `le/Ceeseci.java`, `le/Ceesecs.java`, `le/Ceeutc.java`, `le/Cobdatft.java`, `le/Dsntiac.java`, `le/LeTime.java`, `le/Mvswait.java`, `le/Zuidstck.java` | 21 | yes |
-| DLI: IMS DL/I database calls | `dli/DetDli.java` | 16 | yes |
+| DLI: IMS DL/I database calls | `dli/DetDli.java` | 17 | yes |
 | MQ: IBM MQ (MQI from CICS and batch) | `mq/QueueManager.java`, `mq/BatchMq.java`, `cics/DetMq.java` | 7 | yes |
 | DATA: items and storage | `Field.java`, `Storage.java`, `Lossless.java`, `Figurative.java`, `Hole.java`, `RuleTelemetry.java`, `CobolProfile.java`, `CobolRuntime.java` | 5 | yes |
 | SORT: SORT / MERGE and collating sequences | `Sort.java`, `SortSpec.java` | 7 | yes |
@@ -26,7 +26,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | IDC: IDCAMS step (job harness) | `job/Idcams.java` | 6 | yes |
 | DSNT: DSNTIAUL unload step (job harness) | `job/Dsntiaul.java` | 2 | yes |
 
-205 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 57 ASSUMED; 0 measured on z/OS (#4702).
+206 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 58 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -293,6 +293,7 @@ A batch DL/I program's CALL 'CBLTDLI' through a DB PCB on a stated database: the
 | RT-DLI-ISRT | ISRT: the segment under the parent its SSAs (or current position) locate, among its twins by sequence field; II for a key its twins hold, GE for a parent not found; with command code D, a path insert from the root (each D-coded level kept or created from its slice of the I/O area); on a load-mode PCB (PROCOPT L / LS) the segment is appended in sequence, LB / LC / LD / LE for a duplicate, out-of-sequence, parentless or type-order violation | `ims-apis` ISRT call | - | I1 (ASSUMED); I3 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-DLI-CHANGE | REPL / DLET on the segment a get-hold call returned: more than one REPL, or a DLET after a REPL, may follow one get-hold; DJ with no hold, DA when the I/O area changed the sequence field; DLET removes the segment's dependents; a hold IBM does not state is refused | `ims-apis` REPL call; DLET call | - | I1 (ASSUMED); I3 (ASSUMED) | MATCHED | uncalibrated |
 | RT-DLI-CALL | CALL 'CBLTDLI' USING function pcb io-area [ssa ...]: the PCB the program was passed, the function's dispatch (AD for an unknown function, AM for one PROCOPT does not allow), any other DL/I call refused | `ims-codes` DL/I status codes | - | I1 (ASSUMED); I5 (REFUSED) | MATCHED | uncalibrated |
+| RT-DLI-TM | IMS TM message calls on I/O PCB and Alternate TP PCBs: GU / GN (QC / QD), ISRT (QF / QH, optional MFS MODNAME), PURG (2-arg and 3-arg), CHNG (A1 / AD) | `ims-apis` GU / GN / ISRT / PURG / CHNG (message processing) | - | I7 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-DLI-GSAM | A GSAM PCB in load mode: ISRT appends one record of the DBD's length to the output file, any other CALL function is AM, and the PCB mask's segment level is blank; an ISRT with a record search argument (RSA), with more arguments than an I/O area and an RSA, with an I/O area shorter than the record, or an OPEN or CLSE call is refused, as is every EXEC DLI command on the PCB | `ims-codes` DL/I status codes | - | I5 (REFUSED) | ASSUMED | uncalibrated |
 | RT-DLI-SCHD | EXEC DLI SCHD PSB under CICS: the databases load at the first SCHD, the PSB's PCBs start with no position, DIBSTAT blank; a PSB already scheduled is TC (with NODHABEND), else refused; a planned TC (#5233) schedules the PSB first; at most 2500 database PCBs in a PSB, one more refused | `ims-apis` EXEC DLI SCHD / TERM | - | I5 (REFUSED) | ASSUMED | uncalibrated |
 | RT-DLI-TERM | EXEC DLI TERM: the scheduled PSB is released (the databases keep what was written), DIBSTAT blank; a TERM with no PSB scheduled is refused | `ims-apis` EXEC DLI SCHD / TERM | - | I5 (REFUSED) | ASSUMED | uncalibrated |

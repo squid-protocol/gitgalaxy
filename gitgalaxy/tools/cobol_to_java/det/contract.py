@@ -7,8 +7,9 @@ module derives the part of that contract the translator and the COBOL source alr
 - ``records``: the LINKAGE records the idiomatic passes made (name, COBOL layout offsets and lengths);
 - ``effects``: every external effect in the program as the translator expanded it (COPY and EXEC SQL INCLUDE members
   included), each with its line and, from a member, the member's file: EXEC CICS commands with their options, EXEC SQL
-  statements with their host variables, FILE-CONTROL files, and DISPLAY (SYSOUT). An Assembler source is read as written
-  (its lowered lines do not number like the source);
+  statements with their host variables, EXEC DLI commands, CALL statements (literal or identifier target, each USING
+  argument with its BY mode, RETURNING, the condition phrase), FILE-CONTROL files, and DISPLAY (SYSOUT). An Assembler
+  source is read as written (its lowered lines do not number like the source), and no COBOL CALL is read from it;
 - ``quirks``: byte-exact behaviour the port reproduces on purpose, from a curated file, each with its COBOL line and a
   case that compares it. A quirk whose quoted line no longer matches the source is refused by name;
 - ``rulings``: the owner rulings that apply to the program, from a register;
@@ -30,16 +31,18 @@ import re
 from pathlib import Path
 from typing import Any
 
+from gitgalaxy.core.cics_macro_level import ASSEMBLER_SUFFIXES
 from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
+from gitgalaxy.tools.cobol_to_java.det.stmt import _STATEMENT_WORDS
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
                     "QUEUE", "QNAME", "ITEM", "ABCODE", "CHANNEL", "CONTAINER", "MAP", "MAPSET", "RESP")  # fmt: skip
 
-_EXEC = re.compile(r"\bEXEC\s+(CICS|SQL)\b(.*?)\bEND-EXEC\b", re.I | re.S)
+_EXEC = re.compile(r"\bEXEC\s+(CICS|SQL|DLI)\b(.*?)\bEND-EXEC\b", re.I | re.S)
 _SELECT = re.compile(
     r"(?<![A-Z0-9-])SELECT\s+(?:OPTIONAL\s+)?([A-Z0-9-]+)\s+ASSIGN\s+(?:TO\s+)?(\S+?)\s*(?:\.|\s)", re.I
 )
@@ -49,6 +52,13 @@ _LITERAL = re.compile("'[^'\\n]*'|\"[^\"\\n]*\"")
 _HOST = re.compile(r":([A-Za-z][A-Za-z0-9-]*)")
 # a DCLGEN table declaration: the precompiler reads it and nothing runs
 _DECLARE_TABLE = re.compile(r"\ADECLARE\s+[A-Z0-9_#@$.-]+\s+TABLE\b", re.I)
+# one token of the code: a literal (with its X / N / Z prefix; one left open runs to the end of its line, so a
+# continued literal's words are not code), a parenthesis, the separator period, or a word. Commas and semicolons are
+# skipped. The alternatives share no first character inside the repeat (ReDoS recheck).
+_TOKEN = re.compile(r"""(?:NX|BX|[XNZGB])?(?:'[^'\n]*'?|"[^"\n]*"?)|[()]|\.(?!\S)|(?:[^\s'"(),;.]|\.(?=\S))+""", re.I)
+# the words that end a CALL's argument list: the next statement, or a phrase of this one or of an enclosing one
+_CALL_ENDS = _STATEMENT_WORDS | {".", "ON", "OVERFLOW", "EXCEPTION", "RETURNING", "GIVING", "THEN", "XML", "JSON",
+                                 "ALLOCATE", "FREE", "INVOKE", "GENERATE", "INITIATE", "TERMINATE", "SERVICE"}  # fmt: skip
 
 
 def _joined(bodies: list[str]) -> tuple[str, list[int]]:
@@ -108,17 +118,98 @@ def _sql_effect(line: int, body: str) -> dict[str, Any]:
     }
 
 
-def _scan(text: str, starts: list[int]) -> list[dict[str, Any]]:
-    """Every external effect in `text`, in text order; ``line`` is the 1-based line of `text`."""
-    found: list[tuple[int, str, dict[str, Any]]] = []
+def _dli_effect(line: int, body: str) -> dict[str, Any]:
+    stmt = " ".join(body.split())
+    return {"kind": "dli", "line": line, "verb": stmt.split(" ", 1)[0].upper(), "text": stmt}
+
+
+def _operand(words: list[str], upper: list[str], i: int) -> tuple[str, int]:
+    """The CALL operand at token `i` (a literal, or a data name with its ADDRESS OF / LENGTH OF, OF / IN qualifiers,
+    subscripts and reference modification) and the index after it."""
+    out: list[str] = []
+    while i + 1 < len(words) and (upper[i] in ("ADDRESS", "LENGTH", "FUNCTION")):
+        step = 2 if upper[i + 1] == "OF" else 1
+        out += upper[i : i + step]
+        i += step
+    if i >= len(words):
+        return " ".join(out), i
+    out.append(words[i])
+    i += 1
+    while i < len(words):
+        if upper[i] in ("OF", "IN") and i + 1 < len(words):
+            out += [upper[i], words[i + 1]]
+            i += 2
+        elif words[i] == "(":
+            depth = 0
+            start = i
+            while i < len(words):
+                depth += (words[i] == "(") - (words[i] == ")")
+                i += 1
+                if not depth:
+                    break
+            out[-1] += "(" + " ".join(words[start + 1 : i - 1]) + ")"
+        else:
+            break
+    return " ".join(out), i
+
+
+def _call_effect(line: int, words: list[str], upper: list[str], i: int) -> dict[str, Any]:
+    """The CALL whose target is token `i`."""
+    target, i = _operand(words, upper, i)
+    effect: dict[str, Any] = {"kind": "call", "line": line}
+    if target.endswith(("'", '"')):
+        effect["program"] = target[target.index(target[-1]) + 1 : -1]
+    else:
+        effect["identifier"] = target
+    using: list[dict[str, str]] = []
+    returning = phrase = None
+    if i < len(words) and upper[i] == "USING":
+        i += 1
+        mode = "REFERENCE"  # a BY phrase holds for the arguments after it
+        while i < len(words) and upper[i] not in _CALL_ENDS and not upper[i].startswith("END-"):
+            if upper[i] in ("BY", "REFERENCE", "CONTENT", "VALUE"):
+                mode = mode if upper[i] == "BY" else upper[i]
+                i += 1
+                continue
+            item, i = _operand(words, upper, i)
+            using.append({"by": mode, "item": item})
+    if i < len(words) and upper[i] in ("RETURNING", "GIVING"):
+        returning, i = _operand(words, upper, i + 1)
+    ahead = upper[i : i + 3]
+    negated = ahead[:1] == ["NOT"]
+    ahead = ahead[negated:]
+    if ahead[:1] == ["ON"]:
+        ahead = ahead[1:]
+    if ahead and ahead[0] in ("EXCEPTION", "OVERFLOW"):
+        phrase = ("NOT " if negated else "") + "ON " + ahead[0]
+    return {**effect, "using": using, "returning": returning, "condition_phrase": phrase}
+
+
+def _calls(rest: str, starts: list[int]) -> list[tuple[int, int, dict[str, Any]]]:
+    """Every CALL statement of `rest` (EXEC blocks blanked) as (line, offset, effect)."""
+    tokens = list(_TOKEN.finditer(rest))
+    words = [m.group(0) for m in tokens]
+    upper = [w.upper() for w in words]
+    out = []
+    for i, word in enumerate(upper[:-1]):
+        if word == "CALL":
+            line = _line_of(starts, tokens[i].start())
+            out.append((line, tokens[i].start(), _call_effect(line, words, upper, i + 1)))
+    return out
+
+
+def _scan(text: str, starts: list[int], cobol: bool = True) -> list[dict[str, Any]]:
+    """Every external effect in `text`, in text order; ``line`` is the 1-based line of `text`. `cobol` False (an
+    Assembler source) reads no CALL: its CALL is a macro, not the COBOL statement."""
+    found: list[tuple[int, int, dict[str, Any]]] = []
     masked = list(text)
     for m in _EXEC.finditer(text):
         line = _line_of(starts, m.start())
         body = m.group(2)
-        cics = m.group(1).upper() == "CICS"
-        if cics or not _DECLARE_TABLE.match(body.strip()):
-            effect = _cics_effect(line, body) if cics else _sql_effect(line, body)
-            found.append((line, effect["kind"], effect))
+        kind = m.group(1).upper()
+        if kind != "SQL" or not _DECLARE_TABLE.match(body.strip()):
+            read = {"CICS": _cics_effect, "SQL": _sql_effect, "DLI": _dli_effect}[kind]
+            found.append((line, m.start(), read(line, body)))
         for i in range(m.start(), m.end()):  # no DISPLAY / SELECT inside an EXEC block is a COBOL statement
             if masked[i] != "\n":
                 masked[i] = " "
@@ -126,20 +217,23 @@ def _scan(text: str, starts: list[int]) -> list[dict[str, Any]]:
     for m in _SELECT.finditer(rest):
         org = _ORG.search(rest[m.end() : m.end() + 400].split(" SELECT ")[0])
         line = _line_of(starts, m.start())
-        found.append((line, "file", {"kind": "file", "line": line, "select": m.group(1).upper(),
+        found.append((line, m.start(), {"kind": "file", "line": line, "select": m.group(1).upper(),
                                      "assign": m.group(2).strip("'\".").upper(),
                                      "organization": org.group(1).upper() if org else "SEQUENTIAL"}))  # fmt: skip
     bare = _LITERAL.sub(lambda m: "_" * len(m.group(0)), rest)  # a literal that says "display" is no statement
     for m in _DISPLAY.finditer(bare):
         operand = " ".join(rest[m.start(1) : m.end(1)].split()).rstrip(".")
         line = _line_of(starts, m.start())
-        found.append((line, "sysout", {"kind": "sysout", "line": line, "operand": operand[:120]}))
+        found.append((line, m.start(), {"kind": "sysout", "line": line, "operand": operand[:120]}))
+    if cobol:
+        found += _calls(rest, starts)
     return [effect for _, _, effect in sorted(found, key=lambda f: (f[0], f[1]))]
 
 
-def source_effects(source: str) -> list[dict[str, Any]]:
-    """Every external effect in one fixed-format COBOL source text, in source order (no COPY is expanded)."""
-    return _scan(*_code_text(source))
+def source_effects(source: str, cobol: bool = True) -> list[dict[str, Any]]:
+    """Every external effect in one fixed-format COBOL source text, in source order (no COPY is expanded). `cobol`
+    False for an Assembler source (no CALL is read)."""
+    return _scan(*_code_text(source), cobol=cobol)
 
 
 def expanded_effects(lines: list | tuple, program: str) -> list[dict[str, Any]]:
@@ -431,7 +525,9 @@ def build_contract(
         "source": source_name,
         "entry_points": COMP._public_entry_signatures(service, java),
         "records": records,
-        "effects": expanded_effects(source_lines, program) if source_lines else source_effects(source),
+        "effects": expanded_effects(source_lines, program)
+        if source_lines
+        else source_effects(source, Path(source_name).suffix.lower() not in ASSEMBLER_SUFFIXES),
         "host_variables": list(host_variables),
         "dtos": list(dtos),
         "files": list(files),
@@ -458,9 +554,21 @@ def _effect_line(e: dict[str, Any]) -> str:
     if e["kind"] == "sql":
         hv = ", ".join(e["host_variables"]) or "none"
         return f"- {where}: SQL {e['statement']}: `{e['text']}` (host variables: {hv})"
+    if e["kind"] == "dli":
+        return f"- {where}: DLI {e['verb']}: `{e['text']}`"
+    if e["kind"] == "call":
+        return f"- {where}: {_call_text(e)}"
     if e["kind"] == "file":
         return f"- {where}: file `{e['select']}` assigned to `{e['assign']}`, {e['organization']}"
     return f"- {where}: SYSOUT `DISPLAY {e['operand']}`"
+
+
+def _call_text(e: dict[str, Any]) -> str:
+    target = f"`'{e['program']}'`" if "program" in e else f"dynamic, the program named in `{e['identifier']}`"
+    using = ", ".join(f"BY {a['by']} `{a['item']}`" for a in e["using"]) or "nothing"
+    returning = f", RETURNING `{e['returning']}`" if e["returning"] else ""
+    phrase = f", with {e['condition_phrase']}" if e["condition_phrase"] else ""
+    return f"CALL {target} USING {using}{returning}{phrase}"
 
 
 def _ruling_line(date: str, ruling: str, issue: int | None = None, **entry: Any) -> str:

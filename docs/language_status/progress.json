@@ -1,5 +1,5 @@
 {
- "commit": "b0dbbed87",
+ "commit": "bb7d1c0c4",
  "components": {
   "capabilities": {
    "groups": [
@@ -695,7 +695,7 @@
      "closed": 4,
      "closed_caught": 911,
      "closed_survived": 883,
-     "equivalent": 2861,
+     "equivalent": 2900,
      "l5": 4,
      "measured": 23,
      "mutants": 46791,
@@ -800,7 +800,7 @@
     "closed": 18,
     "closed_caught": 2487,
     "closed_survived": 1789,
-    "equivalent": 7737,
+    "equivalent": 7776,
     "l5": 18,
     "measured": 75,
     "mutants": 92101,
@@ -1126,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-14T08:07:41Z",
+  "as_of": "2026-12-14T10:32:37Z",
   "core": {
    "closed": 282,
    "open": 11,

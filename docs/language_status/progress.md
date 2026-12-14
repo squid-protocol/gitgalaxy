@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `b0dbbed87` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `bb7d1c0c4` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -81,12 +81,12 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 |---|---|---|---|---|---|---|---|---|
 | `aws-mainframe-modernization-carddemo` | 44 | 25 | 6 | 0 | 52.8% (5913 of 11208) | 40.6% (11634 of 28642) | 2210 | 208 |
 | `cics-async-api-credit-card-application-example` | 10 | 10 | 7 | 0 | 71.7% (3282 of 4575) | 100.0% (4605 of 4605) | 787 | 69 |
-| `cics-banking-sample-application-cbsa` | 31 | 23 | 4 | 0 | 42.8% (3454 of 8064) | 17.8% (8313 of 46791) | 2861 | 829 |
+| `cics-banking-sample-application-cbsa` | 31 | 23 | 4 | 0 | 42.8% (3454 of 8064) | 17.8% (8313 of 46791) | 2900 | 829 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 26.9% (2468 of 9172) | 100.0% (9285 of 9285) | 1014 | 0 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 53.5% (304 of 568) | 100.0% (576 of 576) | 6 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 1 | 0 | 51.9% (1101 of 2123) | 100.0% (2202 of 2202) | 859 | 325 |
-| **Total** | 158 | 75 | 18 | 0 | 46.3% (16522 of 35710) | 39.8% (36615 of 92101) | 7737 | 1431 |
+| **Total** | 158 | 75 | 18 | 0 | 46.3% (16522 of 35710) | 39.8% (36615 of 92101) | 7776 | 1431 |
 | `cics-crucible` (test estate, not in the total) | 139 | 69 | 3 | 0 | 31.1% (6114 of 19663) | 60.6% (19866 of 32796) | 4021 | 322 |
 
 ## Capability ledger
@@ -157,7 +157,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-14T08:07:41Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-14T10:32:37Z.
 
 - `scope:core`: 11 open, 282 closed.
 - Milestone 28: 0 open, 51 closed.

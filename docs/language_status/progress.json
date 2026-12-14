@@ -1,5 +1,5 @@
 {
- "commit": "d1de56858",
+ "commit": "5ba45facd",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 160,
+    "entries": 163,
     "refused": 74
    },
    "rows": [
@@ -22,7 +22,7 @@
      "have": "statements, numerics, editing, functions, files",
      "name": "Statements and data",
      "note": "",
-     "of": 111,
+     "of": 113,
      "state": "partial",
      "unit": "rules match IBM"
     },
@@ -126,7 +126,7 @@
      "unit": "modelled on both runtimes"
     },
     {
-     "done": 107,
+     "done": 108,
      "found": "",
      "group": "CICS",
      "have": "every command IBM's reference lists",
@@ -137,13 +137,13 @@
      "unit": "modelled; the rest refused by name"
     },
     {
-     "done": 981,
+     "done": 1000,
      "found": "",
      "group": "CICS",
-     "have": "177 refused by name",
+     "have": "169 refused by name",
      "name": "Command options",
      "note": "",
-     "of": 1158,
+     "of": 1169,
      "state": "partial",
      "unit": "accepted"
     },
@@ -392,7 +392,7 @@
    ],
    "zos": {
     "measured": 0,
-    "of": 207
+    "of": 209
    }
   },
   "cics": {
@@ -412,15 +412,15 @@
    "spec": {
     "engine_only": 0,
     "entries": 257,
-    "full": 107,
-    "name_only": 150
+    "full": 108,
+    "name_only": 149
    },
    "unlisted_or_unparsed": 7
   },
   "cobolrt_rules": {
    "families": {
     "CBL": {
-     "ASSUMED": 5,
+     "ASSUMED": 7,
      "DIFFERS": 14,
      "MATCHED": 28,
      "REFUSED": 3
@@ -497,9 +497,9 @@
     }
    },
    "measured_on_zos": 0,
-   "rules": 207,
+   "rules": 209,
    "status": {
-    "ASSUMED": 59,
+    "ASSUMED": 61,
     "DIFFERS": 29,
     "MATCHED": 105,
     "REFUSED": 14
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-14T19:53:43Z",
+  "as_of": "2026-12-14T20:01:36Z",
   "core": {
    "closed": 281,
    "open": 12,

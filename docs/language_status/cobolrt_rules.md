@@ -8,7 +8,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 
 | family | files | rules | catalogued |
 |---|---|---|---|
-| CBL: statements and data movement | `Cobol.java`, `DetProgram.java`, `MoveSpec.java`, `CompareSpec.java`, `ArithSpec.java`, `StringSpec.java`, `JsonGenerate.java`, `JsonParse.java`, `CobolDataException.java` | 50 | yes |
+| CBL: statements and data movement | `Cobol.java`, `DetProgram.java`, `MoveSpec.java`, `CompareSpec.java`, `ArithSpec.java`, `StringSpec.java`, `JsonGenerate.java`, `JsonParse.java`, `XmlGenerate.java`, `XmlParse.java`, `CobolDataException.java` | 52 | yes |
 | NUM: numeric storage codecs | `Codec.java`, `Zoned.java` | 13 | yes |
 | HFP: COMP-1 / COMP-2 as hexadecimal floating point | `Hfp.java`, `HfpSpec.java` | 14 | yes |
 | EDIT: numeric editing | `Editing.java`, `EditingSpec.java` | 5 | yes |
@@ -26,7 +26,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | IDC: IDCAMS step (job harness) | `job/Idcams.java` | 6 | yes |
 | DSNT: DSNTIAUL unload step (job harness) | `job/Dsntiaul.java` | 2 | yes |
 
-207 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 59 ASSUMED; 0 measured on z/OS (#4702).
+209 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 61 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -76,6 +76,8 @@ MOVE, arithmetic stores and intermediates, comparisons, class tests, DISPLAY, ST
 | RT-CBL-ZERO-DIVISOR-NAN | A zero divisor raises the size error and makes the intermediate libcob's NaN: NaN in, NaN out through + - * and unary minus, and a store of NaN leaves the receiver unchanged | `cobol-lr` SIZE ERROR phrases | - | C14 (MATCHED (det runtime = oracle) / DIFFERS (oracle vs z/OS)) | DIFFERS | uncalibrated |
 | RT-CBL-DIVIDE-INTERMEDIATE | An intermediate quotient as cob_decimal_div forms it: scale a.scale - b.scale, the dividend shifted 38 digits more, truncated (38 + max(scale, 0) decimal places) | `cobol-pg` Intermediate results and arithmetic precision | ARITH | C2 (MATCHED (det runtime = oracle) / DIFFERS (oracle, GnuCOBOL's departures)) | DIFFERS | uncalibrated |
 | RT-CBL-JSON-GENERATE | JSON GENERATE from a group of DISPLAY, COMP / COMP-3 / COMP-5 / COMP-1 items and fixed tables (an array per table), CONVERTING ... TO JSON BOOLEAN (true on a match, else false): names as written, members in storage order, trailing blanks trimmed, numbers as edited, bytes written to the receiver and counted; a receiver too small is the exception condition under ON EXCEPTION (else a Hole), SUPPRESS ... WHEN / EVERY leaves out an item whose value is ZERO / SPACE / LOW-VALUE / HIGH-VALUE, non-digit numeric data is a Hole (the oracle has no JSON statement) | `cobol-lr` JSON GENERATE statement | - | X76 (ASSUMED) | ASSUMED | uncalibrated |
+| RT-CBL-XML-GENERATE | XML GENERATE from a group of DISPLAY, COMP / COMP-3 / COMP-5 / COMP-1 items and tables, with WITH XML-DECLARATION, WITH ATTRIBUTES, NAME OF, TYPE OF (ATTRIBUTE / ELEMENT / CONTENT) and SUPPRESS ... WHEN: names as written, XML 1.0 entity escaping, trailing blanks trimmed, numbers as edited, bytes written to the receiver and counted; receiver overflow sets XML-CODE 400 under ON EXCEPTION / XML-CODE (else a Hole); ENCODING, NAMESPACE, COMP-2, non-ASCII and non-digit numeric data are refused or a Hole (oracle-unbacked, #6492) | `cobol-lr` XML GENERATE statement | - | X82 (ASSUMED) | ASSUMED | uncalibrated |
+| RT-CBL-XML-PARSE | XML PARSE with PROCESSING PROCEDURE, XML-EVENT (PIC X(30)), XML-TEXT (PIC X(256)) and XML-CODE (S9(9) BINARY): drives the COBOL processing procedure for each XML 1.0 event in document order, -1 terminates parsing, malformed XML delivers EXCEPTION (XML-CODE 100) under ON EXCEPTION / XML-CODE (else a Hole); ENCODING, RETURNING NATIONAL, VALIDATING, DOCTYPE, CDATA, namespaces and non-ASCII are refused or a Hole (oracle-unbacked, #6492) | `cobol-lr` XML PARSE statement | - | X83 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-CBL-JSON-PARSE | JSON PARSE INTO a group of DISPLAY, COMP, COMP-3 and COMP-5 items: members matched by name (case-sensitive), strings left-justified and blank padded, numbers stored by decimal alignment; malformed text, a mistyped or non-fitting value is the exception condition under ON EXCEPTION (else a Hole); non-ASCII text, a repeated name, extra decimals, a negative for an unsigned item and an exponent are a Hole (the oracle has no JSON statement) | `cobol-lr` JSON PARSE statement | - | X77 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-CBL-DIVIDE-REMAINDER | DIVIDE ... REMAINDER: dividend less divisor times the quotient truncated to the first GIVING receiver's scale (not to its high-order digits); a NaN quotient leaves the remainder receiver unchanged | `cobol-lr` DIVIDE statement (REMAINDER phrase) | - | C14 (MATCHED (det runtime = oracle) / DIFFERS (oracle vs z/OS)) | ASSUMED | uncalibrated |
 | RT-CBL-DIVIDE-IN-FUNCTION-ARGUMENT | A division inside an intrinsic function's argument (cob_intr_binop): a zero divisor gives 0 with the size error raised, never NaN | `cobol-lr` SIZE ERROR phrases | - | C14 (MATCHED (det runtime = oracle) / DIFFERS (oracle vs z/OS)) | DIFFERS | uncalibrated |

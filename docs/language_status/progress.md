@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `d1de56858` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `5ba45facd` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -96,7 +96,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 
 | Group | Capability | State | Count | What exists |
 |---|---|---|---|---|
-| COBOL language | Statements and data | Partial | 62 of 111 rules match IBM | statements, numerics, editing, functions, files |
+| COBOL language | Statements and data | Partial | 62 of 113 rules match IBM | statements, numerics, editing, functions, files |
 | COBOL language | Runtime spec tables | Works | no denominator | 8 tables, 71 rules, 153 test vectors, 162 matrix cells (part of the rules above: depth, not extra rules) |
 | COBOL language | Copybook search | Works | no denominator | 17 member layouts the engine and translator both resolve (extensionless and program-extension members, lowercase, nested COPY, OF library, deep directories) |
 | COBOL language | JSON GENERATE / PARSE | Partial | no denominator | translated from IBM's text; GnuCOBOL has no JSON, so no oracle backs it (register X77: ASSUMED) |
@@ -106,8 +106,8 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Code pages and national text | Cultural dialects | Works | no denominator | 10 source dialects in 7 EBCDIC pages (comma decimal point, pound / euro / rupee signs, lakh grouping, rounding, Lilian dates; 0 failing cells (Cultural Gauntlet)) |
 | Code pages and national text | Multicultural test estate | Works | 15 of 15 traps read right | members as raw exported mainframe bytes (EBCDIC incl. Arabic and Japanese DBCS, Shift-JIS, UTF-8 with and without BOM) |
 | CICS | Commands the estates use | Partial | 60 of 68 modelled on both runtimes | programs in the burned estates |
-| CICS | All CICS commands | Partial | 107 of 257 modelled; the rest refused by name | every command IBM's reference lists |
-| CICS | Command options | Partial | 981 of 1158 accepted | 177 refused by name |
+| CICS | All CICS commands | Partial | 108 of 257 modelled; the rest refused by name | every command IBM's reference lists |
+| CICS | Command options | Partial | 1000 of 1169 accepted | 169 refused by name |
 | CICS | Macro resource tables | Reads only | no denominator | FCT, PCT, PPT, DCT, TST, SIT, SRT, JCT, TCT, MCT, PLT, DSNCRCT (12 tables read into the resource map; not run) |
 | Data and messaging | Db2 embedded SQL | Partial | 12 of 14 rules match IBM | 8 verbs refused by name (18 more IBM statement keywords, beyond the modelled ones, each refused by name, never dropped) |
 | Data and messaging | LE callable services | Partial | 13 of 21 rules match IBM | date, time and condition services |
@@ -131,7 +131,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
 
-z/OS: 0 of 207 rules measured. Register of named limits: 160 entries, 74 refuse by name.
+z/OS: 0 of 209 rules measured. Register of named limits: 163 entries, 74 refuse by name.
 
 ## 2. Components
 
@@ -139,14 +139,14 @@ z/OS: 0 of 207 rules measured. Register of named limits: 160 entries, 74 refuse 
 |---|---|---|---|
 | Translator | 154 programs translated whole | 158 burned programs | docs/language_status/evidence_report/<estate>/report.json (evidence_report.py, generated branch) |
 | CICS commands | 60 modelled on both runtimes | 68 commands a burned program uses (7 unlisted or unparsed forms, counted as not modelled) | docs/language_status/cics_spec_status.json (cics_spec_status.py) |
-| COBOL runtime rules | 105 MATCHED, 29 DIFFERS, 59 ASSUMED, 14 REFUSED; 0 measured on z/OS | 207 rules | docs/language_status/cobolrt_rules.json |
+| COBOL runtime rules | 105 MATCHED, 29 DIFFERS, 61 ASSUMED, 14 REFUSED; 0 measured on z/OS | 209 rules | docs/language_status/cobolrt_rules.json |
 | Mutation, hand ports (not the translator) | 3559 killed = 86.8% adjusted (68.0% raw) | 4100 adjusted, 5232 raw mutants over 59 ports | docs/language_status/mutation_scores.json |
 | CICS crucible | 127 programs, 309 scenarios | pinned at `v0.19.0 (d0e7ebe9)` | tests/cics_crucible/coverage.json |
 | Estate crucible | 142 of 144 horrors pass | pinned at `v0.11.0` | tests/estate_crucible/baseline.json |
 
 CICS commands not modelled on both runtimes: `(unlisted) ASKTIME NOHANDLE`, `(unlisted) GET`, `(unlisted) INQUIRE`, `(unlisted) INQUIRE URIMAP`, `(unlisted) SET`, `(unlisted) SYNCPOINT NOHANDLE`, `(unparsed)`, `SOAPFAULT CREATE`.
 
-Frontier context, not the denominator above: the whole CICS spec has 257 entries, 107 full, 0 engine-only and 150 refused by name.
+Frontier context, not the denominator above: the whole CICS spec has 257 entries, 108 full, 0 engine-only and 149 refused by name.
 
 ## 3. Eras
 
@@ -163,7 +163,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-14T19:53:43Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-14T20:01:36Z.
 
 - `scope:core`: 12 open, 281 closed.
 - Milestone 28: 0 open, 51 closed.

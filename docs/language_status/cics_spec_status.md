@@ -6,7 +6,7 @@ Per command the spec (`gitgalaxy/standards/cics`, design: [cics_command_spec.md]
 
 Census use is `programs (burned / non-burned)`, counts only. A spec key is the det translator's: `parse_exec` + `command_key`, then the name-only entry `whole_refusal` finds.
 
-**257 entries:** 107 full, 0 engine-only, 150 name-only.
+**257 entries:** 108 full, 0 engine-only, 149 name-only.
 
 ## Spec PRs (cics_command_spec.md section 7)
 
@@ -133,6 +133,7 @@ Census use is `programs (burned / non-burned)`, counts only. A spec key is the d
 | WEB STARTBROWSE QUERYPARM | full | yes (6 options, 2 refused by name) | yes | X38 | http_request | 0 | — |
 | WEB READNEXT QUERYPARM | full | yes (7 options) | yes | X38 | http_request | 0 | — |
 | WEB ENDBROWSE QUERYPARM | full | yes (4 options) | yes | X38 | http_request | 0 | — |
+| SOAPFAULT CREATE | full | yes (11 options, 9 refused by name) | refused whole | X84 | — | 1 (1 / 0) | — |
 
 ## Name-only entries a census program uses
 
@@ -140,7 +141,6 @@ Refused whole by the translator and the stub, with the entry's reason. Ranked by
 
 | command | census use | crucible cases |
 |---|---|---|
-| SOAPFAULT CREATE | 1 (1 / 0) | — |
 
 149 more name-only entries no census program uses.
 

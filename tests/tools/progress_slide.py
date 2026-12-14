@@ -728,42 +728,69 @@ def render(prog: dict[str, Any]) -> str:
             ladder_row(TEST_ESTATE_NAMES.get(key, key), e)
         for lv in levels:
             s.text(PAD, y + 18, lv["name"], cls="t1", size=14.5, weight=500)
-            s.text(PAD, y + 35, f"Level {lv['region']} · {lv['about']}", cls="t3", size=12.5)
+            s.text(PAD, y + 35, f"Level {lv['region']} · {lv['about']}", cls="t3", size=12)
             n = lv["programs"]
             built = f"built {lv['built']} of {lv['constructs']} planned constructs ({lv['built_pct'] or 0:.0f}%)"
-            if n:
-                s.rect(bar_x, y + 5, bar_w, bar_h, "lv0", rx=4, title=f"{lv['name']}: {n} programs at L0")
-                s.text(bar_x + 10, y + 23, f"L0 · {n} program{'s' * (n != 1)}, {lv['jobs']} job{'s' * (lv['jobs'] != 1)}",
-                       cls="on-light", size=12, weight=700)  # fmt: skip
-                s.text(bar_x + bar_w - 10, y + 23, built, cls="on-light", size=11.5, weight=600, anchor="end")
-            else:
-                s.rect(bar_x, y + 5, bar_w, bar_h, "track", rx=4, title=f"{lv['name']}: no program at the pin yet")
-                s.text(bar_x + 10, y + 23, "no program yet", cls="t2", size=12, weight=600)
-                s.text(bar_x + bar_w - 10, y + 23, built, cls="t2", size=11.5, weight=600, anchor="end")
             fr = lv.get("first_run")
             tr = (fr or {}).get("translate")
             now = lv.get("latest_translate")
             # the first-time number is measured once (rule 5) and never replaced; a later re-measure is development data
-            # and is shown beside it, both translate-only: nothing run or proven
+            # and is shown beside it, both translate-only (L0/L1): nothing run or proven
+            run = now or tr
             if now:
                 left = f"translated {now['whole']} of {now['programs']} whole"
                 right = f"first run {fr['date']}: {tr['whole']} of {tr['programs']}" if tr else "no first run"
-                tip = (f"{lv['name']}: {now['whole']} of {now['programs']} programs whole, {now['translated']} of "
-                       f"{now['statements']} statements ({now['date']}, {now['key']}, development data); first run "
-                       + (f"{fr['date']}: {tr['whole']} of {tr['programs']} whole. " if tr else "pending. ")
-                       + "Translate only: nothing run or proven")  # fmt: skip
             elif tr:
                 left = f"translated {tr['whole']} of {tr['programs']} whole"
                 right = f"first run {fr['date']}"
-                tip = (f"{lv['name']}: first run {fr['date']}: {tr['whole']} of {tr['programs']} programs whole, "
-                       f"{tr['holes']} with holes. Translate only: nothing run or proven")  # fmt: skip
             else:
                 left, right = "Translate not yet run", "first run pending"
-                tip = f"{lv['name']}: translation first run pending"
-            s.rect(r_x, y + 5, r_w, bar_h, "track", rx=4, title=tip)
-            s.text(r_x + 10, y + 23, left, cls="t2", size=12, weight=600)
-            s.text(r_x + r_w - 10, y + 23, right, cls="t3", size=11.5, anchor="end")
-            y += 46
+            if run and run.get("programs"):
+                l1_n = run["whole"]
+                l0_n = run["programs"] - l1_n
+                stacked(
+                    s,
+                    bar_x,
+                    y + 5,
+                    bar_w,
+                    bar_h,
+                    [l0_n, l1_n],
+                    ["lv0", "lv1"],
+                    [
+                        f"{lv['name']}: {l0_n} at L0 (not whole)",
+                        f"{lv['name']}: {l1_n} at L1 Translates whole (translate only)",
+                    ],
+                    label_cls=["on-light", "on-light"],
+                    names=["L0", "L1"],
+                    min_w=22,
+                )
+            elif n:
+                s.rect(bar_x, y + 5, bar_w, bar_h, "lv0", rx=4, title=f"{lv['name']}: {n} programs at L0")
+                s.text(bar_x + 12, y + 23, f"L0 · {n} program{'s' * (n != 1)}", cls="on-light", size=12.5, weight=700)
+            else:
+                s.rect(bar_x, y + 5, bar_w, bar_h, "track", rx=4, title=f"{lv['name']}: no program at the pin yet")
+                s.text(bar_x + 12, y + 23, "no program yet", cls="t2", size=12.5, weight=600)
+            s.text(bar_x, y + bar_h + 19, left, cls="t3", size=11.5)
+            s.text(bar_x + bar_w, y + bar_h + 19, right, cls="t3", size=11.5, anchor="end")
+            # Right bar: S0-S4 batch job status for this practice level
+            jobs_n = lv.get("jobs") or 0
+            if jobs_n:
+                s.rect(
+                    r_x,
+                    y + 5,
+                    r_w,
+                    bar_h,
+                    "sy0",
+                    rx=4,
+                    title=f"{lv['name']}: {jobs_n} job{'s' * (jobs_n != 1)} at S0 (jobs inventoried; S1–S4 not measured yet)",
+                )
+                s.text(r_x + 12, y + 23, f"S0 · {jobs_n} job{'s' * (jobs_n != 1)}", cls="on-light", size=12.5, weight=700)
+                s.text(r_x + r_w - 12, y + 23, "S1–S4 not measured yet", cls="on-light", size=11.5, weight=600, anchor="end")
+            else:
+                s.rect(r_x, y + 5, r_w, bar_h, "track", rx=4, title=f"{lv['name']}: no JCL job at the pin")
+                s.text(r_x + 12, y + 23, "No JCL jobs", cls="t3", size=12.5)
+            s.text(r_x, y + bar_h + 19, built, cls="t3", size=11.5)
+            y += 54
     y += 40
 
     # ---------------------------------------------------------------- results by age of code

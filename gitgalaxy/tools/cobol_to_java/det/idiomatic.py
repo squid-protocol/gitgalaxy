@@ -528,6 +528,32 @@ def plain_figurative_equality(java: str) -> tuple[str, int]:
     return "\n".join(out) + ("\n" if java.endswith("\n") else ""), count
 
 
+# Two items by name: `CS)` right after the second, so no PROGRAM COLLATING SEQUENCE argument.
+_FIELD_EQ = re.compile(r"\bCobol\.compare\((\w+), (\w+), CS\) ([=!])= 0\b")
+
+
+def plain_field_equality(java: str) -> tuple[str, int]:
+    """Rewrite ``Cobol.compare(a, b, CS) == 0`` (or ``!= 0``) to ``java.util.Arrays.equals(a.raw(), b.raw())``.
+
+    For two alphanumeric items of one fixed width the runtime compares exactly their bytes, with no padding. Bytes,
+    not ``Cobol.text(...).equals``: a UTF-8 record charset reads different invalid bytes as the same U+FFFD. Anything
+    else (another item category, unequal widths, a subscript or reference modification, an ordering) is kept."""
+    lines = java.splitlines()
+    widths = {m[1]: int(m[2]) for m in map(_ALNUM_DECL.match, lines) if m}
+    count = 0
+
+    def plain(m: re.Match[str]) -> str:
+        nonlocal count
+        a, b, op = m[1], m[2], m[3]
+        if a not in widths or widths[a] != widths.get(b):
+            return m[0]
+        count += 1
+        return f"{'!' if op == '!' else ''}java.util.Arrays.equals({a}.raw(), {b}.raw())"
+
+    out = [ln if ln.lstrip().startswith(("//", "*", "/*")) else _FIELD_EQ.sub(plain, ln) for ln in lines]
+    return "\n".join(out) + ("\n" if java.endswith("\n") else ""), count
+
+
 def _java_record_type(it: L.Item) -> str:
     if it.category == "NUMERIC" and it.usage in ("BINARY", "COMP-5") and it.scale == 0 and (it.signed or it.size < 8):
         return "long"

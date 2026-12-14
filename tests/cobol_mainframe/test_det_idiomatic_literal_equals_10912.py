@@ -1,4 +1,5 @@
-"""#10912: under the idiomatic profile, (in)equality of a PIC X item with a literal or a figurative constant is the text's `equals`."""
+"""#10912: under the idiomatic profile, (in)equality of a PIC X item with a literal or figurative constant is the
+text's `equals`, and with an item of its width `Arrays.equals` on their bytes."""
 
 from __future__ import annotations
 
@@ -59,12 +60,47 @@ def test_every_comparison_on_a_line_is_rewritten() -> None:
         'Cobol.compare(f1_A, "A", CS, COLL) == 0',  # collating sequence
         'Cobol.compare(f1_A, "A", CS) > 0',
         'Cobol.compare(f1_A, "A", CS) <= 0',
-        "Cobol.compare(f1_A, f5_J, CS) == 0",
     ],
 )
 def test_everything_else_keeps_the_runtime(expr: str) -> None:
     body = f"        if ({expr}) {{"
     assert _rewrite(body) == (body, 0)
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        ("Cobol.compare(f1_A, f5_J, CS) == 0", "java.util.Arrays.equals(f1_A.raw(), f5_J.raw())"),
+        ("Cobol.compare(f5_J, f1_A, CS) != 0", "!java.util.Arrays.equals(f5_J.raw(), f1_A.raw())"),
+        ("!(Cobol.compare(f1_A, f5_J, CS) == 0)", "!(java.util.Arrays.equals(f1_A.raw(), f5_J.raw()))"),
+    ],
+)
+def test_equality_of_two_items_of_one_width_compares_their_bytes(before: str, after: str) -> None:
+    java, count = IDIOM.plain_field_equality(f"{DECLS}        if ({before}) {{\n")
+    assert (java, count) == (f"{DECLS}        if ({after}) {{\n", 1)
+
+
+@pytest.mark.parametrize(
+    "expr",
+    [
+        "Cobol.compare(f1_A, f6_F, CS) == 0",  # unequal width
+        "Cobol.compare(f1_A, f2_N, CS) == 0",  # numeric
+        "Cobol.compare(f3_G, f1_A, CS) == 0",  # group
+        "Cobol.compare(f1_A, f4_E, CS) == 0",  # numeric-edited
+        "Cobol.compare(f1_A, f9_X, CS) == 0",  # no declaration seen (a lifted String, a constant)
+        "Cobol.compare(f9_X, f1_A, CS) == 0",
+        "Cobol.compare(f1_A.at(1), f5_J, CS) == 0",
+        "Cobol.compare(f1_A, f5_J.ref(1, 4), CS) == 0",
+        "Cobol.compare(f1_A, f5_J, CS, COLL) == 0",
+        "Cobol.compare(f1_A, f5_J, CS) > 0",
+        "Cobol.compare(f1_A, f5_J, CS) <= 0",
+        "Cobol.compareText(f1_A, f5_J, CS) == 0",  # lifted Strings
+        "// Cobol.compare(f1_A, f5_J, CS) == 0",
+    ],
+)
+def test_other_pairs_keep_the_runtime(expr: str) -> None:
+    java = f"{DECLS}        {expr}\n"
+    assert IDIOM.plain_field_equality(java) == (java, 0)
 
 
 def test_a_comment_is_not_rewritten() -> None:
@@ -120,11 +156,15 @@ COBOL = """       IDENTIFICATION DIVISION.
        01 WS-CODE     PIC X(4) VALUE "AB".
           88 CODE-OK  VALUE "OK".
        01 WS-OUT      PIC X VALUE SPACE.
+       01 WS-GROUP.
+          05 WS-LEFT  PIC X(4).
+          05 WS-RIGHT PIC X(4).
        PROCEDURE DIVISION.
        MAIN-PARA.
            IF WS-CODE = "AB" MOVE "1" TO WS-OUT END-IF
            IF CODE-OK MOVE "2" TO WS-OUT END-IF
            IF WS-CODE = SPACES MOVE "3" TO WS-OUT END-IF
+           IF WS-LEFT NOT = WS-RIGHT MOVE "4" TO WS-OUT END-IF
            GOBACK.
 """
 
@@ -141,6 +181,8 @@ def test_translation_rewrites_only_in_the_idiomatic_profile(tmp_path: Path, idio
     if idiomatic:
         assert res.stats["idiomatic"]["literal_equals"] == 2  # the IF and the 88-level condition-name
         assert res.stats["idiomatic"]["figurative_equals"] == 1
+        assert res.stats["idiomatic"]["field_equals"] == 1
+        assert "!(java.util.Arrays.equals(" in res.java
 
 
 HARNESS = """import com.example.cobolrt.Cobol;
@@ -184,6 +226,41 @@ public class Diff {
                     }
                 }
             }
+        }
+        for (String name : new String[] {"ISO-8859-1", "IBM037", "IBM1047", "UTF-8"}) {
+            Charset cs = Cobol.recordCharset(Charset.forName(name));
+            // two items in their own storages, then two overlapping views of one storage
+            for (boolean shared : new boolean[] {false, true}) {
+                Storage sa = new Storage(4);
+                Storage sb = shared ? sa : new Storage(4);
+                Field a = Field.alphanumeric(sa, 0, 3, false);
+                Field b = Field.alphanumeric(sb, shared ? 1 : 0, 3, true);
+                for (int at = 0; at < 3; at++) {
+                    for (int x = 0; x < 256; x++) {
+                        for (int y = 0; y < 256; y++) {
+                            java.util.Arrays.fill(sa.bytes, (byte) 'A');
+                            java.util.Arrays.fill(sb.bytes, (byte) 'A');
+                            sa.bytes[at] = (byte) x;
+                            sb.bytes[at + (shared ? 1 : 0)] = (byte) y;
+                            boolean old = Cobol.compare(a, b, cs) == 0;
+                            if (old != java.util.Arrays.equals(a.raw(), b.raw())) {
+                                throw new AssertionError(name + " bytes " + x + "," + y + " at " + at + " " + shared);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // why the bytes and not the texts: UTF-8 reads X'80' and X'81' alike
+        Charset utf8 = Cobol.recordCharset(Charset.forName("UTF-8"));
+        Storage p = new Storage(1);
+        Storage q = new Storage(1);
+        p.bytes[0] = (byte) 0x80;
+        q.bytes[0] = (byte) 0x81;
+        Field a = Field.alphanumeric(p, 0, 1, false);
+        Field b = Field.alphanumeric(q, 0, 1, false);
+        if (Cobol.compare(a, b, utf8) == 0 || !Cobol.text(a, utf8).equals(Cobol.text(b, utf8))) {
+            throw new AssertionError("UTF-8 text equality");
         }
         System.out.print("same");
     }

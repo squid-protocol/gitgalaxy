@@ -272,5 +272,184 @@ def test_ggdli_c_syntax_compiles_cleanly():
     if not shutil.which("gcc"):
         pytest.skip("needs gcc")
     dli_c = ROOT / "tests/equivalence/ims/ggdli.c"
-    assert "tm_call(" in dli_c.read_text(encoding="utf-8")
-    assert "TPPCB" in dli_c.read_text(encoding="utf-8")
+    text = dli_c.read_text(encoding="utf-8")
+    assert "tm_call(" in text and "TPPCB" in text and "tm_in_spa" in text
+
+
+def test_psb_type_tp_and_tm_in_cfg():
+    """I8: equivalence_ims.psb(bmp=True) parses TYPE=TP PCBs into TPPCB lines; non-BMP still refuses TYPE=TP."""
+    import equivalence_ims as ei
+
+    psb_src = "\n".join(
+        [
+            "         PCB     TYPE=TP,MODIFY=YES",
+            "         PCB     TYPE=TP,NAME=PRT01",
+            "         PSBGEN  LANG=COBOL,PSBNAME=MPPPSB,CMPAT=YES",
+            "         END",
+        ]
+    )
+    pcbs = ei.psb(psb_src, "MPPPSB.psb", {}, bmp=True)
+    assert pcbs == [{"tp": True, "dest": "*", "sensegs": []}, {"tp": True, "dest": "PRT01", "sensegs": []}]
+    _, psb_cfg = ei.config({}, pcbs)
+    assert psb_cfg == "TPPCB *\nTPPCB PRT01\n"
+    with pytest.raises(ei.Unsupported, match="TYPE=TP"):
+        ei.psb(psb_src.replace(",CMPAT=YES", ""), "MPPPSB.psb", {}, bmp=False)
+    tm_in = ei.tm_in_cfg([{"lterm": "TERM01", "mod": "MOD1", "spa": _llzz("TRN1    DATA"), "segments": [_llzz("IN1")]}])
+    assert tm_in.startswith("SPA TERM01 MOD1 ") and _llzz("IN1").hex().upper() in tm_in
+
+
+SPA_PROBE = r"""
+import p.cobolrt.Field;
+import p.cobolrt.Storage;
+import p.cobolrt.dli.DetDli;
+import java.nio.charset.StandardCharsets;
+
+public class SpaProbe {
+    static Field str(String s) {
+        byte[] b = s.getBytes(StandardCharsets.ISO_8859_1);
+        Storage st = new Storage(b.length);
+        System.arraycopy(b, 0, st.bytes, 0, b.length);
+        return Field.group(st, 0, b.length);
+    }
+    static Field llzz(String s) {
+        byte[] p = s.getBytes(StandardCharsets.ISO_8859_1);
+        int ll = 4 + p.length;
+        Storage st = new Storage(Math.max(ll, 40));
+        st.bytes[0] = (byte) (ll >>> 8);
+        st.bytes[1] = (byte) ll;
+        System.arraycopy(p, 0, st.bytes, 4, p.length);
+        return Field.group(st, 0, st.bytes.length);
+    }
+    static String st(Field pcb) {
+        return new String(pcb.storage().bytes, pcb.offset() + 10, 2, StandardCharsets.ISO_8859_1);
+    }
+    static String txt(Field f, int off, int len) {
+        return new String(f.storage().bytes, f.offset() + off, len, StandardCharsets.ISO_8859_1);
+    }
+    public static void main(String[] a) {
+        DetDli.reset();
+        Field ioPcb = Field.group(new Storage(36), 0, 36);
+        DetDli.enterBmp(ioPcb);
+        Field io = Field.group(new Storage(64), 0, 64);
+        DetDli.call(str("GU  "), ioPcb, io);
+        System.out.println("SPA_GU=" + st(ioPcb) + " trn=" + txt(io, 4, 8).trim() + " data=" + txt(io, 12, 4));
+        DetDli.call(str("GN  "), ioPcb, io);
+        System.out.println("SPA_GN1=" + st(ioPcb) + " msg=" + txt(io, 4, 5));
+        DetDli.call(str("GN  "), ioPcb, io);
+        System.out.println("SPA_GN2=" + st(ioPcb));
+        // Short SPA (< 12) -> QF
+        DetDli.call(str("ISRT"), ioPcb, llzz("SHORT"));
+        System.out.println("SPA_QF=" + st(ioPcb));
+        // Valid SPA update (blank TRANCODE ends conversation) + terminal reply
+        DetDli.call(str("ISRT"), ioPcb, llzz("        DONE"));
+        System.out.println("SPA_ISRT=" + st(ioPcb));
+        DetDli.call(str("ISRT"), ioPcb, llzz("BYE!"), str("MODEND  "));
+        System.out.println("MSG_ISRT=" + st(ioPcb));
+        DetDli.leave();
+    }
+}
+"""
+
+
+@pytest.mark.slow(reason="javac-compiles DetDli and runs a conversational SPA JVM probe")
+@pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+def test_conversational_spa_end_to_end(tmp_path):
+    """I8: GU returns SPA, GN returns terminal input, first ISRT updates/ends SPA, next ISRT sends terminal reply."""
+    import equivalence_ims as ei
+
+    src = tmp_path / "src"
+    (src / "p/cobolrt/dli").mkdir(parents=True)
+    for rel in ("Field.java", "Storage.java", "Editing.java", "EditingSpec.java", "dli/DetDli.java"):
+        (src / "p/cobolrt" / rel).write_text((RT / rel).read_text(encoding="utf-8").replace("__PACKAGE__", "p"))
+    (src / "SpaProbe.java").write_text(SPA_PROBE, encoding="utf-8")
+    jdk = _jdk()
+    javac_run(
+        [
+            str(jdk / "javac"),
+            "-encoding",
+            "UTF-8",
+            "-nowarn",
+            "-d",
+            str(tmp_path / "classes"),
+            *map(str, src.rglob("*.java")),
+        ],
+        check=True,
+    )
+    dli_dir = tmp_path / "dli"
+    dli_dir.mkdir()
+    (dli_dir / "dbd.cfg").write_text("", encoding="ascii")
+    (dli_dir / "psb.cfg").write_text("", encoding="ascii")
+    (dli_dir / "tm.in").write_text(
+        ei.tm_in_cfg(
+            [{"lterm": "TERM02", "mod": "MODSPA", "spa": _llzz("CONV1   STEP"), "segments": [_llzz("HELLO")]}]
+        ),
+        encoding="ascii",
+    )
+    out = subprocess.run(  # noqa: S603
+        [
+            str(jdk / "java"),
+            "-Dfile.encoding=UTF-8",
+            "-Dstdout.encoding=UTF-8",
+            f"-Dgitgalaxy.dli.dir={dli_dir}",
+            f"-Dgitgalaxy.dli.out={dli_dir}",
+            "-cp",
+            str(tmp_path / "classes"),
+            "SpaProbe",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    ).stdout.splitlines()
+    assert out == [
+        "SPA_GU=   trn=CONV1 data=STEP",
+        "SPA_GN1=   msg=HELLO",
+        "SPA_GN2=QD",
+        "SPA_QF=QF",
+        "SPA_ISRT=  ",
+        "MSG_ISRT=  ",
+    ]
+    tm_out = (dli_dir / "tm.out").read_text(encoding="ascii").splitlines()
+    assert tm_out == [
+        f"SPA - {_llzz('        DONE').hex().upper()}",
+        f"OUT TERM02 MODEND {_llzz('BYE!').hex().upper()}",
+    ]
+
+
+def test_mfs_mid_mod_parse_and_llzz_round_trip():
+    """I8: det/mfs.py parses FMT/DFLD/MID/MOD decks and maps screen fields to/from LLZZ segments."""
+    from gitgalaxy.tools.cobol_to_java.det import mfs
+
+    deck = "\n".join(
+        [
+            "* SAMPLE MFS FORMAT FOR ACCOUNT INQUIRY",
+            "ACCTFMT  FMT",
+            "         DEV   TYPE=(3270,2),FEAT=IGNORE",
+            "         DIV   TYPE=INOUT",
+            "         DPAGE",
+            "ACCTNO   DFLD  POS=(04,20),LTH=6",
+            "ACCTNAME DFLD  POS=(06,20),LTH=12",
+            "STATUS   DFLD  POS=(08,20),LTH=8",
+            "         FMTEND",
+            "ACCTMID  MSG   TYPE=INPUT,SOR=(ACCTFMT,IGNORE),NXT=ACCTMOD",
+            "         SEG",
+            "         MFLD  'INQ ',LTH=4",
+            "         MFLD  ACCTNO,LTH=6,JUST=R,FILL=C'0'",
+            "         MSGEND",
+            "ACCTMOD  MSG   TYPE=OUTPUT,SOR=(ACCTFMT,IGNORE),NXT=ACCTMID",
+            "         SEG",
+            "         MFLD  ACCTNAME,LTH=12,ATTR=YES",
+            "         MFLD  STATUS,LTH=8",
+            "         MSGEND",
+        ]
+    )
+    unit = mfs.parse(deck)
+    assert "ACCTFMT" in unit.formats and unit.formats["ACCTFMT"]["ACCTNO"].lth == 6
+    segs = mfs.format_input(unit, "ACCTMID", {"ACCTNO": "42"})
+    assert segs == [_llzz("INQ 000042")]
+
+    # Output segment: 2-byte dynamic attr + 12-byte ACCTNAME + 8-byte STATUS
+    out_payload = b"\x00\x00" + b"ALICE       " + b"ACTIVE  "
+    out_seg = struct.pack(">HH", 4 + len(out_payload), 0) + out_payload
+    screen = mfs.parse_output(unit, "ACCTMOD", [out_seg])
+    assert screen == {"ACCTNAME": "ALICE", "STATUS": "ACTIVE"}

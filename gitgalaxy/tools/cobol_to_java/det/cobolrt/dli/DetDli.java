@@ -92,8 +92,10 @@ public final class DetDli {
     }
 
     private static final class TmMsg {
+        boolean isSpa;
         String dest;
         String mod;
+        byte[] spa;
         final List<byte[]> segs = new ArrayList<>();
     }
 
@@ -136,6 +138,7 @@ public final class DetDli {
     private static int tmCur = -1;
     private static int tmSeg;
     private static int tmSeq;
+    private static boolean tmInSpa; // true after GU returned a conversational SPA, until first ISRT updates it (I8)
     private static boolean tmPresent;
     private static final java.util.HexFormat HEX = java.util.HexFormat.of().withUpperCase();
 
@@ -516,6 +519,7 @@ public final class DetDli {
         tmCur = -1;
         tmSeg = 0;
         tmSeq = 0;
+        tmInSpa = false;
         tmPresent = false;
     }
 
@@ -599,6 +603,7 @@ public final class DetDli {
         tmCur = -1;
         tmSeg = 0;
         tmSeq = 0;
+        tmInSpa = false;
         tmPresent = false;
         Path p = dir().resolve("tm.in");
         if (!Files.isRegularFile(p)) {
@@ -607,12 +612,20 @@ public final class DetDli {
         tmPresent = true;
         for (String line : Files.readAllLines(p, StandardCharsets.US_ASCII)) {
             String[] w = line.trim().split("\\s+");
-            if (w.length >= 4 && w[0].equals("MSG")) {
+            if (w.length >= 4 && (w[0].equals("MSG") || w[0].equals("SPA"))) {
                 TmMsg m = new TmMsg();
+                m.isSpa = w[0].equals("SPA");
                 m.dest = w[1].equals("-") ? "" : w[1];
                 m.mod = w[2].equals("-") ? "" : w[2];
-                for (int i = 3; i < w.length; i++) {
-                    m.segs.add(HEX.parseHex(w[i]));
+                if (m.isSpa) {
+                    m.spa = HEX.parseHex(w[3]);
+                    for (int i = 4; i < w.length; i++) {
+                        m.segs.add(HEX.parseHex(w[i]));
+                    }
+                } else {
+                    for (int i = 3; i < w.length; i++) {
+                        m.segs.add(HEX.parseHex(w[i]));
+                    }
                 }
                 TM_IN.add(m);
             }
@@ -908,6 +921,10 @@ public final class DetDli {
             if (tmPresent) {
                 List<String> lines = new ArrayList<>();
                 for (TmMsg m : TM_OUT) {
+                    if (m.isSpa) {
+                        lines.add("SPA " + (m.dest.isEmpty() ? "-" : m.dest) + " " + HEX.formatHex(m.spa));
+                        continue;
+                    }
                     StringBuilder sb = new StringBuilder("OUT ");
                     sb.append(m.dest.isEmpty() ? "-" : m.dest).append(' ')
                         .append(m.mod.isEmpty() ? "-" : m.mod);
@@ -2060,11 +2077,19 @@ public final class DetDli {
                 return;
             }
             tmCur = tmNext++;
-            tmSeg = 1;
             tmSeq++;
             TmMsg msg = TM_IN.get(tmCur);
             p.tpDest = msg.dest;
-            byte[] seg = msg.segs.get(0);
+            byte[] seg;
+            if (msg.isSpa) {
+                tmSeg = 0;
+                tmInSpa = true;
+                seg = msg.spa;
+            } else {
+                tmSeg = 1;
+                tmInSpa = false;
+                seg = msg.segs.get(0);
+            }
             System.arraycopy(seg, 0, io.storage().bytes, io.offset(), seg.length);
             if (p.mask.length() >= 36) {
                 text(p.mask, 0, 8, msg.dest);
@@ -2108,6 +2133,21 @@ public final class DetDli {
             byte[] b = io.storage().bytes;
             int off = io.offset();
             int ll = (b[off] & 0xFF) << 8 | (b[off + 1] & 0xFF);
+            if (p.isIo && tmInSpa) {
+                if (ll < 12) {
+                    status(p, "QF");
+                    return;
+                }
+                TmMsg spaOut = new TmMsg();
+                spaOut.isSpa = true;
+                spaOut.dest = new String(b, off + 4, 8, StandardCharsets.ISO_8859_1).replace('\0', ' ').trim();
+                spaOut.spa = Arrays.copyOfRange(b, off, off + ll);
+                TM_OUT.add(spaOut);
+                tmInSpa = false;
+                tmPresent = true;
+                status(p, "  ");
+                return;
+            }
             if (ll < 5) {
                 status(p, "QF");
                 return;

@@ -100,7 +100,10 @@ typedef struct {
     int tp_nbuf, tp_cap;
 } Pcb;
 typedef struct {
+    int is_spa;
     char dest[9], mod[9];
+    unsigned char *spa;
+    int spa_len;
     unsigned char **segs;
     int *lens;
     int nsegs;
@@ -119,7 +122,7 @@ static Pcb io_pcb; /* #4893 (I7): bound by GGDLIBMP for IMS TM message calls */
 static int has_io_pcb;
 static TmMsg *tm_in, *tm_out;
 static int n_tm_in, cap_tm_in, n_tm_out, cap_tm_out;
-static int tm_next, tm_cur = -1, tm_seg, tm_seq, tm_present;
+static int tm_next, tm_cur = -1, tm_seg, tm_seq, tm_in_spa, tm_present;
 static int nseg, nfld, ndb, npcb, loaded, refused;
 static int bmp; /* 1 in a BMP entered by GGDLIBMP: PCB numbers of an EXEC DLI count the I/O PCB (#5857) */
 
@@ -392,7 +395,7 @@ static void init_tp_mask(Pcb *p, int len) {
 }
 
 static void load_tm(void) {
-    n_tm_in = n_tm_out = tm_next = tm_seg = tm_seq = tm_present = 0;
+    n_tm_in = n_tm_out = tm_next = tm_seg = tm_seq = tm_in_spa = tm_present = 0;
     tm_cur = -1;
     FILE *f = open_in("tm.in");
     if (!f) return;
@@ -400,15 +403,21 @@ static void load_tm(void) {
     static char line[65536];
     while (fgets(line, sizeof line, f)) {
         char *tok = strtok(line, " \t\r\n");
-        if (!tok || strcmp(tok, "MSG") != 0) continue;
+        if (!tok || (strcmp(tok, "MSG") != 0 && strcmp(tok, "SPA") != 0)) continue;
+        int is_spa = strcmp(tok, "SPA") == 0;
         char *dest = strtok(NULL, " \t\r\n");
         char *mod = strtok(NULL, " \t\r\n");
         if (!dest || !mod) continue;
         tm_in = grow(tm_in, n_tm_in, &cap_tm_in, sizeof *tm_in);
         TmMsg *m = &tm_in[n_tm_in++];
         memset(m, 0, sizeof *m);
+        m->is_spa = is_spa;
         if (strcmp(dest, "-") != 0) snprintf(m->dest, 9, "%.8s", dest);
         if (strcmp(mod, "-") != 0) snprintf(m->mod, 9, "%.8s", mod);
+        if (is_spa) {
+            char *sh = strtok(NULL, " \t\r\n");
+            if (sh) m->spa_len = tm_unhex(sh, &m->spa);
+        }
         int scap = 0;
         char *hx;
         while ((hx = strtok(NULL, " \t\r\n")) != NULL) {
@@ -512,6 +521,12 @@ static void write_dbs(void) {
         FILE *f = fopen(path, "w");
         if (!f) refuse("an unwritable GGDLI_OUT");
         for (int i = 0; i < n_tm_out; i++) {
+            if (tm_out[i].is_spa) {
+                fprintf(f, "SPA %s ", tm_out[i].dest[0] ? tm_out[i].dest : "-");
+                for (int k = 0; k < tm_out[i].spa_len; k++) fprintf(f, "%02X", tm_out[i].spa[k]);
+                fputc('\n', f);
+                continue;
+            }
             fprintf(f, "OUT %s %s", tm_out[i].dest[0] ? tm_out[i].dest : "-", tm_out[i].mod[0] ? tm_out[i].mod : "-");
             for (int j = 0; j < tm_out[i].nsegs; j++) {
                 fputc(' ', f);
@@ -1454,11 +1469,18 @@ static void tm_call(Pcb *p, const char *fn, P *args, int n) {
         flush_all_tp();
         if (tm_next >= n_tm_in) { tm_cur = -1; tm_seg = 0; status(p, "QC"); return; }
         tm_cur = tm_next++;
-        tm_seg = 1;
         tm_seq++;
         TmMsg *m = &tm_in[tm_cur];
         snprintf(p->tp_dest, 9, "%.8s", m->dest);
-        memcpy(args[2], m->segs[0], (size_t)m->lens[0]);
+        if (m->is_spa) {
+            tm_seg = 0;
+            tm_in_spa = 1;
+            memcpy(args[2], m->spa, (size_t)m->spa_len);
+        } else {
+            tm_seg = 1;
+            tm_in_spa = 0;
+            memcpy(args[2], m->segs[0], (size_t)m->lens[0]);
+        }
         memset(p->mask, ' ', 8);
         if (m->dest[0]) memcpy(p->mask, m->dest, strlen(m->dest));
         put_fullword(p->mask + 20, tm_seq);
@@ -1485,6 +1507,26 @@ static void tm_call(Pcb *p, const char *fn, P *args, int n) {
         }
         if (!p->is_io && !p->tp_dest[0]) { status(p, "QH"); return; }
         int ll = (args[2][0] << 8) | args[2][1];
+        if (p->is_io && tm_in_spa) {
+            if (ll < 12) { status(p, "QF"); return; }
+            tm_out = grow(tm_out, n_tm_out, &cap_tm_out, sizeof *tm_out);
+            TmMsg *sm = &tm_out[n_tm_out++];
+            memset(sm, 0, sizeof *sm);
+            sm->is_spa = 1;
+            char tb[9];
+            int k = 8;
+            memcpy(tb, args[2] + 4, 8);
+            tb[8] = '\0';
+            while (k > 0 && (tb[k - 1] == ' ' || tb[k - 1] == '\0')) tb[--k] = '\0';
+            snprintf(sm->dest, 9, "%.8s", tb);
+            sm->spa = malloc((size_t)ll);
+            memcpy(sm->spa, args[2], (size_t)ll);
+            sm->spa_len = ll;
+            tm_in_spa = 0;
+            tm_present = 1;
+            status(p, "  ");
+            return;
+        }
         if (ll < 5) { status(p, "QF"); return; }
         if (p->tp_nbuf == 0 && n >= 4) {
             char mb[9];

@@ -149,7 +149,7 @@ def extract_mq_calls(
                 break
             args.append(a.group(1).upper())
             pos = a.end()
-            of = re.match(rf"[ \t\n]{{1,200}}OF[ \t\n]{{1,200}}{_NAME}", code_stream[pos : pos + 500], re.I)
+            of = re.match(rf"\A[ \t\n]{{1,200}}OF[ \t\n]{{1,200}}{_NAME}", code_stream[pos : pos + 500], re.I)
             if of:
                 pos += of.end()
         events.append((m.start(), "call", (verb, args)))

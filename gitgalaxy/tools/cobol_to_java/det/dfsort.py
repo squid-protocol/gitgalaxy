@@ -335,12 +335,12 @@ def _build(stmt: str, operand: str, syms: dict[str, Field | Const]) -> tuple[Fie
     nxt, i = 1, 0  # the next free output byte
     while i < len(tokens):
         t = tokens[i]
-        at = re.match(r"(\d+):(.*)", t)
+        at = re.match(r"\A(\d+):(.*)", t)
         if at:
             if int(at.group(1)) != nxt:
                 raise Refused(f"{stmt} position {at.group(1)}: with the next free byte at {nxt} (gaps and overlaps)")
             t = tokens[i] = at.group(2).strip()
-        fill = re.fullmatch(r"(\d*)([XZ])", t.upper())  # nX / nZ; a bare X or Z is one byte
+        fill = re.fullmatch(r"\A(\d*)([XZ])", t.upper())  # nX / nZ; a bare X or Z is one byte
         sym = syms.get(t.upper())
         lit = sym if isinstance(sym, Const) else (None if t.isdigit() or sym else _const(t))
         item: Field | Const | Fill | Edit

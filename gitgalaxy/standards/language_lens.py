@@ -153,8 +153,9 @@ _PLI_INCLUDE_BODY = re.compile(r"^[ \t]*(?:" + "|".join(_PLI_STATEMENTS) + ")", 
 # The lexical scan labels such a member `go`, so these languages (which have no internal_discriminator) prove it here.
 # COBOL: a division or section header, or a level-numbered data item with a PICTURE / USAGE clause (a copybook).
 # The optional 6-digit sequence area is fixed-format columns 1-6.
-_COBOL_SEQ = "^[ \t]*(?:" + r"\d{6}" + ")?[ \t]*"
-_COBOL_GAP = r"[ \t]+"
+# possessive blanks: one way to read the sequence area and the gaps, linear on a long blank line (#3641)
+_COBOL_SEQ = "^[ \t]*+(?:" + r"\d{6}" + "[ \t]*+)?"
+_COBOL_GAP = r"[ \t]++"
 _COBOL_DIVISIONS = (
     "(?:" + "|".join(("IDENTIFICATION", "ID", "ENVIRONMENT", "DATA", "PROCEDURE")) + ")" + _COBOL_GAP + "DIVISION"
 )
@@ -191,13 +192,13 @@ _COBOL_CLAUSES = "|".join(
 # sequence area) or by the period that ends a group header (`01  FAKE-REC.`), so a group-only, 88-level or VALUE-only member
 # counts, not just one with a PIC on the item's own line.
 _COBOL_LEVEL = r"(?:0[1-9]|[1-4]\d|66|77|88)"
-_COBOL_CLAUSE_GAP = r"(?:[ \t]+|[ \t]*\r?\n[ \t]*(?:\d{6})?[ \t]*)"
+_COBOL_CLAUSE_GAP = r"(?:[ \t]++|[ \t]*+\r?\n[ \t]*+(?:\d{6}[ \t]*+)?)"
 _COBOL_ITEM = (
     _COBOL_LEVEL
     + _COBOL_GAP
     + "[A-Za-z0-9-]{1,30}"
     + "(?:"
-    + r"[ \t]*\."
+    + r"[ \t]*+\."
     + "|"
     + _COBOL_CLAUSE_GAP
     + "(?:"
@@ -215,7 +216,7 @@ _COBOL_STRONG_BODY = re.compile(
     re.M | re.I,
 )
 # a group header (`01  WORK-VARIABLES.`) counts only beside a strong line: alone it is any numbered list entry
-_COBOL_GROUP_HEADER = re.compile(_COBOL_SEQ + _COBOL_LEVEL + _COBOL_GAP + r"[A-Za-z0-9-]{1,30}[ \t]*\.[ \t]*$", re.M)
+_COBOL_GROUP_HEADER = re.compile(_COBOL_SEQ + _COBOL_LEVEL + _COBOL_GAP + r"[A-Za-z0-9-]{1,30}[ \t]*+\.[ \t]*+$", re.M)
 _COBOL_MEMBER_NAME = re.compile("[A-Za-z0-9#@$_-]{1,30}")
 # #8111: a PROCEDURE DIVISION fragment (`PARA-1.` then `PERFORM` / `DISPLAY` statements) has no division, section or item
 # line; in a COBOL library directory a paragraph header beside two indented verb statements is evidence enough
@@ -381,7 +382,7 @@ def _dbb_properties(path: str) -> dict[str, str]:
             continue
         if not line:
             continue
-        match = re.match(r"([^=:\s]+)\s*[=:]?\s*(.*)$", line)
+        match = re.match(r"\A([^=:\s]++)\s*+(?:[=:]\s*+)?(.*)$", line)
         if match and "::" not in match.group(2):
             props[match.group(1)] = match.group(2).strip()
     return props
@@ -532,7 +533,7 @@ _CLIST_MEMBER_SHAPES = (
     re.compile(r"^[ \t]*PROC[ \t]+\d+\b", re.M | re.I),
     re.compile(r"^[ \t]*CONTROL[ \t]+(?:NO)?(?:MSG|LIST|SYMLIST|CONLIST|PROMPT|FLUSH|MAIN|END)\b", re.M | re.I),
     re.compile(r"^[ \t]*(?:\w+:[ \t]*)?SET[ \t]+&[A-Z@#$][\w@#$]*[ \t]*=", re.M | re.I),
-    re.compile(r"^[ \t]*(?:WRITE|WRITENR|READ|READDVAL)[ \t]+.*&[A-Z@#$]", re.M | re.I),
+    re.compile(r"^[ \t]*(?:WRITE|WRITENR|READ|READDVAL)[ \t].*&[A-Z@#$]", re.M | re.I),  # [ \t].* == [ \t]+.*
     re.compile(r"&SYS[A-Z]{2,12}\b", re.I),
 )
 _CLIST_MEMBER_MIN_SHAPES = 2

@@ -197,7 +197,7 @@ DEFINITION: dict[str, Any] = {
         # 10. api (Public / Exported Surface)
         # Exposed surface area (Views and Virtual Tables).
         "api": re.compile(
-            r"^[ \t]*CREATE\s+(?:TEMP|TEMPORARY)?\s*(?:VIEW|VIRTUAL\s+TABLE)\s+",
+            r"^[ \t]*CREATE\s+(?:(?:TEMP|TEMPORARY)\s*)?(?:VIEW|VIRTUAL\s+TABLE)\s+",  # blanks read once (#3641)
             re.I | re.M,
         ),
         # 11. flux (State Mutation)
@@ -308,7 +308,7 @@ DEFINITION: dict[str, Any] = {
         # 25. ownership (Authorship Metadata)
         # #2882 contract: C2 `Copyright:` out; `/** @author */` blocks join
         "ownership": re.compile(
-            r"^[ \t]*(?:--+|/\*+|\*+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$|@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"(?m)^[ \t]*(?:--+|/\*+|\*+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S(?:(?<=[,;{(])[ \t]|[^\n]*?(?:[^ \t\n,;{(]|[,;{(][ \t]))??)(?<![,;{(])[ \t]*(?:(?:\*/|-->)[ \t]*)?$|@author:?[ \t]+(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---
@@ -356,8 +356,11 @@ DEFINITION: dict[str, Any] = {
             re.I | re.M,
         ),
         # # 40. explicit_casts (Explicit Type Casting)
+        # #3641: db2_sql's / postgresql's linear form (one flat run, then up to 10 bounded paren groups). The old
+        # `(?:[^()]{0,500}|\([^()]{0,500}\)){0,500}` split one run between iterations every possible way: >2 s per
+        # line on real templated SQL in the corpus. Same matches on every corpus CAST line the old form finished.
         "explicit_casts": re.compile(
-            r"\bCAST[ \t]*\((?:[^()]{0,500}|\([^()]{0,500}\)){0,500}[ \t]+AS[ \t]+[a-zA-Z_]+\s*\)", re.I
+            r"\bCAST[ \t]*\([^()]{0,500}(?:\([^()]{0,300}\)[^()]{0,300}){0,10}[ \t]+AS[ \t]+[a-zA-Z_]+\s*\)", re.I
         ),
         # 41. panics_and_aborts (Error Exits: ABORT/RAISE/EXIT/QUIT, .exit/.quit)
         "panics_and_aborts": re.compile(r"\b(ABORT|RAISE|EXIT|QUIT)\b|^[ \t]*\.(?:exit|quit)\b", re.I | re.M),

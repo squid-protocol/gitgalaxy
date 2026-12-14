@@ -63,7 +63,7 @@ _EIB = {
 # DCOUNTER options CICS reads or writes as an unsigned doubleword: an XL8 operand there is a number, not bytes
 _DOUBLEWORD_OPTIONS = {"VALUE", "MINIMUM", "MAXIMUM", "INCREMENT", "COMPAREMIN", "COMPAREMAX"}
 _SYMBOL = re.compile(r"[A-Z][A-Z0-9_]{0,29}$", re.I)
-_DYN = re.compile(r"([^()]*)\(([^(),]*)(?:,([^(),]*))?\)")  # d(b), d(,b), d(l,b), SYM(x)
+_DYN = re.compile(r"\A([^()]*)\(([^(),]*)(?:,([^(),]*))?\)")  # d(b), d(,b), d(l,b), SYM(x)
 _ASRA = "EXEC CICS ABEND ABCODE('ASRA') NODUMP END-EXEC"  # (a program check: the address names no storage of ours)
 _SPAN = 65536  # an address is region * _SPAN + offset: the region is a top-level storage unit (docs, "Address model")
 # The scratch cells of the address model, each emitted only when a lowering uses it: name -> PICTURE
@@ -418,7 +418,7 @@ class _Lowering:
         cics = [s for s in code if s.op == "EXEC"]
         for s in cics:  # an XL8 a DCOUNTER option names is an unsigned doubleword number
             if re.search(r"\bDCOUNTER\b", s.operands, re.I):
-                for opt, arg in re.findall(r"([A-Z]+)\s*\(([^()]*)\)", s.operands, re.I):
+                for opt, arg in re.findall(r"(?<![A-Z])([A-Z]++)\s*+\(([^()]*+)\)", s.operands, re.I):
                     it = self.items.get(arg.strip().upper())
                     if opt.upper() in _DOUBLEWORD_OPTIONS and it and it.typ == "X" and it.length == 8:
                         it.doubleword = True
@@ -969,7 +969,7 @@ class _Lowering:
         return self.ref(item, disp, length), self.ref(other, od, length)
 
     def _exec(self, s: Stmt) -> list[str]:
-        text = re.sub(r"\s+\(", "(", s.operands.strip())
+        text = re.sub(r"(?<!\s)\s++\(", "(", s.operands.strip())
         if not re.match(r"CICS\b", text, re.I):
             raise self.refuse(s, f"EXEC {text.split()[0] if text else ''}")
         tok = re.compile(r"([A-Z0-9]+)(?:\(((?:'[^']*'|[^()'])*)\))?", re.I)

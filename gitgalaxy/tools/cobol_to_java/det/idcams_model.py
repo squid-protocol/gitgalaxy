@@ -80,7 +80,7 @@ from .idcams import _REFUSED, _commands
 # A comma separates operands like a blank (`RECORDSIZE(350,350)`, IBM "Continuing commands and comments" / the
 # delimiter rules): it is never part of a token.
 _TOKEN = re.compile(r"(>=|<=|\^=|" + chr(0xAC) + r"=|=|>|<|\(|\)|[^\s()=<>^," + chr(0xAC) + r"]+)")
-_NAME = re.compile(r"[A-Z#@$][A-Z0-9#@$-]{0,7}(?:\.[A-Z#@$][A-Z0-9#@$-]{0,7})*$")
+_NAME = re.compile(r"\A[A-Z#@$][A-Z0-9#@$-]{0,7}(?:\.[A-Z#@$][A-Z0-9#@$-]{0,7})*$")
 _COMPARE = {"=": "=", "EQ": "=", "^=": "!", "NE": "!", ">": ">", "GT": ">", ">=": "G", "GE": "G", "<": "<", "LT": "<",
             "<=": "L", "LE": "L"}  # fmt: skip
 _COMPARE[chr(0xAC) + "="] = "!"

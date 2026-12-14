@@ -91,7 +91,7 @@ def _code_lines(content: str) -> list[str]:
             len(line) >= 7
             and line[6] == " "
             and re.fullmatch(r"[0-9A-Z ]{6}", line[:6])
-            and not re.match(r"\s*(?:0[1-9]|[1-4][0-9]|66|77|88)\s", line[:7])
+            and not re.match(r"\A\s*(?:0[1-9]|[1-4][0-9]|66|77|88)\s", line[:7])
         ):
             line = " " * 6 + line[6:]
         out.append(line)

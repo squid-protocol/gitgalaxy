@@ -170,8 +170,9 @@ DEFINITION: dict[str, Any] = {
             r"|^[ \t]*(?:import|include)[ \t]*\r?\n((?:(?:[ \t]+[^\n]*|[ \t]*)\r?\n?){1,40})",
             re.M,
         ),
+        # #3641: the capture walks ws-run + char tokens and the tails are possessive: linear, same matches
         "ownership": re.compile(
-            r"#[ \t]*(?:@author|Authors?|Created[ \t]+by|Maintainers?|Owners?)[ \t]*:?[ \t]*(\S[^\n]*?)[ \t]*$",
+            r"#[ \t]*(?:@author|Authors?|Created[ \t]+by|Maintainers?|Owners?)[ \t]*+:?[ \t]*+(\S(?:[ \t]*+[^ \t\n])*+)[ \t]*+$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---
@@ -200,7 +201,8 @@ DEFINITION: dict[str, Any] = {
             r"|toFloat|toBiggestInt)\b|\bcast\["
         ),
         "panics_and_aborts": re.compile(r"\b(?:raise|quit|raiseAssert|sysFatal|panic|abort|unreachable)\b"),
-        "thread_sleeps": re.compile(r"\b(?:sleep|sleepAsync|usleep|nanosleep)[ \t]*\(?[ \t]*[0-9]"),
+        # #3641: possessive blanks around the optional `(`: linear, same matches
+        "thread_sleeps": re.compile(r"\b(?:sleep|sleepAsync|usleep|nanosleep)[ \t]*+\(?[ \t]*+[0-9]"),
         "bitwise_ops": re.compile(r"\b(?:shl|shr|ashr|xor|rotateLeftBits|rotateRightBits|countSetBits|popcount)\b"),
         "sync_locks": re.compile(
             r"\b(?:withLock|initLock|deinitLock|tryAcquire|initCond|deinitCond|AtomicFlag|Lock|Cond|MultiLock|RwLock)\b"

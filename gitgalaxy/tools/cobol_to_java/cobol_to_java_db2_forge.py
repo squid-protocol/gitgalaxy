@@ -79,12 +79,12 @@ def set_as_values(statement: str) -> str | None:
     """`SET :A = e1, :B = e2` or `SET (:A, :B) = (e1, e2)` as the query `VALUES (e1, e2)` (DB2 SQL Reference,
     SET assignment statement: the host variables take the values in order), or None for another form."""
     s = " ".join(statement.split())
-    m = re.fullmatch(r"SET\s*\(([^)]*)\)\s*=\s*\((.*)\)", s, re.I)
+    m = re.fullmatch(r"\ASET\s*\(([^)]*)\)\s*=\s*\((.*)\)", s, re.I)
     if m:
         return f"VALUES ({m.group(2).strip()})"
     exprs = []
     for part in _split_top(s[3:].strip() if s.upper().startswith("SET") else ""):
-        a = re.fullmatch(r":[^\s=]+(?:\s*(?:INDICATOR\s*)?:[^\s=]+)?\s*=\s*(.+)", part.strip(), re.I)
+        a = re.fullmatch(r"\A:[^\s=]++(?:\s*+(?:INDICATOR\s*+)?:[^\s=]++)?\s*=\s*(.+)", part.strip(), re.I)
         if not a:
             return None
         exprs.append(a.group(1).strip())
@@ -152,7 +152,7 @@ def to_jdbc(statement: str, verb: str) -> tuple[str, list[tuple[str, str]], list
             notes.append("each row also returns GG_RID, its row id, for a positioned UPDATE / DELETE")
     pos = re.search(r"\bWHERE\s+CURRENT\s+OF\s+[A-Z0-9_-]+", sql, re.I)
     if pos:
-        tm = re.match(r"\s*(?:UPDATE|DELETE\s+FROM)\s+([A-Z0-9_.$#@]+)", sql, re.I)
+        tm = re.match(r"\A\s*(?:UPDATE|DELETE\s+FROM)\s+([A-Z0-9_.$#@]+)", sql, re.I)
         if tm:  # JDBC has no cursor position here: the row FETCH last returned, by its row id
             sql = f"{sql[: pos.start()]}WHERE RID_BIT({tm.group(1)}) = :ggRid{sql[pos.end() :]}"
             params["GG-RID"] = "ggRid"

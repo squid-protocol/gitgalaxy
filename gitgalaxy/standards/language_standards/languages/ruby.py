@@ -207,11 +207,12 @@ DEFINITION: dict[str, Any] = {
             # Upgraded the trailing lookahead to safely handle newlines before `(`.
             # Upgraded name parsing to support operator overloads, unicode, and explicit namespace contexts.
             # =====================================================================
+            # `define_method[ \t\n]*(?:\([ \t\n]*)?`: one blank run unless a `(` splits it, linear (#3641)
             r"^[ \t]*(?:def[ \t\n]+(?:(?:[^\W\d]["
             + ID_CONTINUE
             + r"]*(?:::[^\W\d]["
             + ID_CONTINUE
-            + r']*)*\.|self\.)[ \t\n]*)?|define(?:_singleton)?_method[ \t\n]*\(?[ \t\n]*[:\'"]?)([^\W\d]['
+            + r']*)*\.|self\.)[ \t\n]*)?|define(?:_singleton)?_method[ \t\n]*(?:\([ \t\n]*)?[:\'"]?)([^\W\d]['
             + ID_CONTINUE
             + r']*[=!?]?|\[\]=?|<<|>>|<=>|===?|!=|=~|!~|<=?|>=?|[+\-*/%&|^~`!])(?=[ \t\n]*[)(]|[\'"]?[ \t\n]*(?:\{|do)|[ \t\n]|$)',
             re.M,
@@ -379,7 +380,8 @@ DEFINITION: dict[str, Any] = {
         # start). Only the `do`-based forms ever matched; the brace
         # block and stabby lambda -- two of Ruby's most common closure
         # forms -- never did.
-        "closures": re.compile(r"\bdo\s*\|[^|]*\||\bdo\b|\{\s*\|[^|]*\||->\s*(?:\([^)]*\))?[ \t]*\{"),
+        # `->\s*(?:(...)[ \t]*)?\{`: the blanks before `{` read once, not by `\s*` and `[ \t]*` both (#3641)
+        "closures": re.compile(r"\bdo\s*\|[^|]*\||\bdo\b|\{\s*\|[^|]*\||->\s*(?:\([^)]*\)[ \t]*)?\{"),
         # 18. globals (Global / Shared State)
         "globals": re.compile(
             r"\$[" + ID_START + r"][" + ID_CONTINUE + r"]*|\b(ENV|ARGV|ARGF|STDIN|STDOUT|STDERR|RUBY_VERSION)\b"
@@ -456,7 +458,7 @@ DEFINITION: dict[str, Any] = {
         # 25. ownership (Authorship Metadata)
         # #2882 contract: C2 `Copyright:` out; YARD @author joins
         "ownership": re.compile(
-            r"^[ \t]*(?:#+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$|@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"(?m)^[ \t]*(?:#+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S(?:(?<=[,;{(])[ \t]|[^\n]*?(?:[^ \t\n,;{(]|[,;{(][ \t]))??)(?<![,;{(])[ \t]*(?:(?:\*/|-->)[ \t]*)?$|@author:?[ \t]+(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---
@@ -570,7 +572,7 @@ DEFINITION: dict[str, Any] = {
             r"\bbefore_action[ \t]+:authenticate_[" + ID_CONTINUE + r"]+!?"
             r"|(?<!def )(?<!def\t)(?<!self\.)\bauthenticate_[" + ID_CONTINUE + r"]+!"
             r"|\buser_signed_in\?"
-            r"|\bcan\?[ \t]*\(?[ \t]*:"
+            r"|\bcan\?[ \t]*(?:\([ \t]*)?:"  # one blank run unless a `(` splits it, linear (#3641)
             r"|\bauthorize[ \t]+[@:][" + ID_CONTINUE + r"]"
             r"|\.valid_password\?\("
         ),

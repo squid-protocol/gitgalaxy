@@ -40,8 +40,9 @@ _MAX_SEGMENTS = 32
 _MAX_MANIFEST_BYTES = 1_000_000
 _MAX_STATEMENT_LINES = 64
 
-_HEADER = re.compile(r"\[\[?[ \t]*([^\[\]]{1,200}?)[ \t]*\]\]?")
-_KEY_VALUE = re.compile(r"([A-Za-z0-9_\-.\"' ]{1,200}?)[ \t]*=[ \t]*(.*)", re.S)
+# the atomic lead takes all blanks before a name, all but one before `]` (the one the name then is): linear (#3641)
+_HEADER = re.compile(r"\[\[?(?>[ \t]*(?=[^\[\] \t])|[ \t]*(?=[ \t]))([^\[\]]{1,200}?)[ \t]*\]\]?")
+_KEY_VALUE = re.compile(r"\A([A-Za-z0-9_\-.\"' ]{1,200}?)[ \t]*=[ \t]*(.*)", re.S)
 _STRING = re.compile(r"\"((?:[^\"\\\n]|\\.){0,1000})\"|'([^'\n]{0,1000})'")
 _INLINE_PAIR = re.compile(
     r"([A-Za-z0-9_\-]{1,100})[ \t]*=[ \t]*(?:\"((?:[^\"\\\n]|\\.){0,1000})\"|'([^'\n]{0,1000})'|(true|false))"

@@ -3322,7 +3322,7 @@ class GalaxyIR:
         out = []
         for f in sorted(self.files.values(), key=lambda x: x.file_path):
             for st in f.sql_statements:
-                if st.table or st.verb != "SET" or not re.match(r"\s*SET\s*\(?\s*:", st.statement or "", re.I):
+                if st.table or st.verb != "SET" or not re.match(r"\A\s*SET\s*+\(?\s*:", st.statement or "", re.I):
                     continue  # SET CURRENT ... (a special register) sets no host variable
                 row = {"file": f.file_path, "line": st.line, "verb": st.verb, "access": None, "cursor": None,
                        "host_variables": list(st.host_variables), "statement": st.statement}  # fmt: skip
@@ -4567,7 +4567,7 @@ class GalaxyIR:
         in it. None for `LENGTH OF x`, an expression, or a data-name with no numeric VALUE. (A COMPUTE
         whose expression names no data item -- `COMPUTE L = LENGTH OF X` -- leaves no data move row, so
         such a VALUE must not be trusted alone: callers use it only where it exceeds the area.)"""
-        m = re.search(r"(?<![A-Z0-9-])LENGTH\(\s*([^()]*?)\s*\)", attributes or "", re.I)
+        m = re.search(r"(?<![A-Z0-9-])LENGTH\(\s*+((?:[^()]*?[^()\s])??)\s*+\)", attributes or "", re.I)
         if not m:
             return None
         arg = m.group(1)
@@ -4586,7 +4586,7 @@ class GalaxyIR:
             return None
         for op in ef.cics_resources:
             if (op.record_clause or "").upper() in ("INTO", "SET"):
-                m2 = re.search(r"(?<![A-Z0-9-])LENGTH\(\s*([^()]*?)\s*\)", op.attributes or "", re.I)
+                m2 = re.search(r"(?<![A-Z0-9-])LENGTH\(\s*+((?:[^()]*?[^()\s])??)\s*+\)", op.attributes or "", re.I)
                 if m2 and (_operand_name(m2.group(1))[0] or "").upper() == name.upper():
                     return None
         return int(value.lstrip("+"))
@@ -5461,7 +5461,7 @@ class GalaxyIR:
                 members.setdefault(nfc(Path(f.file_path).stem.upper()), []).append(f)
 
         def entry(job_file: str, job_name: str, step_name: str | None, r: EngineJobFlow) -> dict | None:
-            m = re.fullmatch(r"[^()]+\(([^()]+)\)", (r.dsn or "").strip())
+            m = re.fullmatch(r"\A[^()]+\(([^()]+)\)", (r.dsn or "").strip())
             if not m:
                 return None
             member = m.group(1).upper()
@@ -6806,12 +6806,12 @@ _CALLEE_LANGUAGES = frozenset({"hlasm", "assembly", "pli", "rexx", "c", "cpp", "
 
 # #3498: programs and copybooks IBM or the runtime supply -- never a gap.
 _SYSTEM_PROGRAM = re.compile(
-    r"(?:IDCAMS|IEB|IEF|IEH|IKJ|ICE|SORT|DFSORT|SYNCSORT|IEW|IGY|ASMA|IBMZ|CEE|DFH|DSN|DFS|ADR|IDC|IRX|EZA|IGZ|ILBO"
+    r"\A(?:IDCAMS|IEB|IEF|IEH|IKJ|ICE|SORT|DFSORT|SYNCSORT|IEW|IGY|ASMA|IBMZ|CEE|DFH|DSN|DFS|ADR|IDC|IRX|EZA|IGZ|ILBO"
     r"|CSQ|IOEAGFMT|BPXBATCH|AMASPZAP|IMS|DLI|CBLTDLI|AIBTDLI|PLITDLI|MQ)[A-Z0-9@#$]*$"
 )
 # #4468: a symbolic map generated from BMS source (`map.bms#MAPSET`), not a file in the estate
 _SYMBOLIC_MAP = re.compile(r"\.bms#[^/]*$", re.I)
-_SYSTEM_COPYBOOK = re.compile(r"(?:DFH|CMQ|SQLCA|SQLDA|DSN|CEE|IGZ|DLI|DFS)[A-Z0-9@#$]*$")
+_SYSTEM_COPYBOOK = re.compile(r"\A(?:DFH|CMQ|SQLCA|SQLDA|DSN|CEE|IGZ|DLI|DFS)[A-Z0-9@#$]*$")
 
 # #3492: file I/O that moves a whole record between the FD buffer and an area.
 _RECORD_IO_VERBS = frozenset({"READ", "RETURN", "WRITE", "REWRITE", "RELEASE"})
@@ -6820,8 +6820,8 @@ _RECORD_IO_VERBS = frozenset({"READ", "RETURN", "WRITE", "REWRITE", "RELEASE"})
 # CICS EIB and IMS DIB fields, the SQLCA, the DFHBMSCA / DFHAID constants, and
 # the COBOL special registers.
 _SYSTEM_NAME = re.compile(
-    r"(?:EIB|DIB|DFH)[A-Z0-9-]*$|SQL(?:CODE|STATE|ERRM|ERRMC|ERRML|ERRD|ERRP|WARN[0-9A]?|CA|EXT)$"
-    r"|(?:RETURN-CODE|SORT-RETURN|TALLY|WHEN-COMPILED|DEBUG-ITEM|XML-CODE|JSON-CODE)$"
+    r"\A(?:(?:EIB|DIB|DFH)[A-Z0-9-]*$|SQL(?:CODE|STATE|ERRM|ERRMC|ERRML|ERRD|ERRP|WARN[0-9A]?|CA|EXT)$"
+    r"|(?:RETURN-CODE|SORT-RETURN|TALLY|WHEN-COMPILED|DEBUG-ITEM|XML-CODE|JSON-CODE)$)"
 )
 
 

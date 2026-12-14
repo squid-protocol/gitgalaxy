@@ -267,7 +267,7 @@ def _data_only(lines: list[Line]) -> list[Line]:
                 if done:
                     break
             continue
-        hdr = re.match(r"(\s*I-O-CONTROL\s*\.)\s+(?=(?:APPLY|RERUN|SAME|MULTIPLE)\b)", out[k].text, re.I)
+        hdr = re.match(r"\A(\s*I-O-CONTROL\s*\.)\s+(?=(?:APPLY|RERUN|SAME|MULTIPLE)\b)", out[k].text, re.I)
         if hdr:  # #8412: `I-O-CONTROL. RERUN ...` on one row: blank the header, the clause is read past below
             out[k].text = " " * hdr.end(1) + out[k].text[hdr.end(1) :]
             t = out[k].text.strip().upper()
@@ -286,9 +286,9 @@ def _data_only(lines: list[Line]) -> list[Line]:
                 if ended:
                     break
             continue
-        if re.match(r"[A-Z0-9-]+\s+SECTION\s*\.$", t):
+        if re.match(r"\A[A-Z0-9-]+\s+SECTION\s*\.$", t):
             nxt = next((x.text.strip().upper() for x in out[k + 1 :] if x.text.strip()), "")
-            if re.match(r"([A-Z0-9-]+\s+SECTION|[A-Z]+\s+DIVISION)\b", nxt):
+            if re.match(r"\A([A-Z0-9-]+\s+SECTION|[A-Z]+\s+DIVISION)\b", nxt):
                 out[k].text = ""
         k += 1
     return out
@@ -305,7 +305,7 @@ def parse(lines: list[Line]) -> list[Item]:
     data = _data_only(lines)
     text, rows = as_fixed_rows(data)
     # the PROCEDURE DIVISION is not needed (and EXEC blocks there are not this grammar's): stop before it
-    m = re.search(r"^ {7}\s*PROCEDURE\s+DIVISION\b", text, re.I | re.M)
+    m = re.search(r"(?<!^ {7}\n)^ {7}\s*PROCEDURE\s+DIVISION\b", text, re.I | re.M)
     head = text[: m.start()] if m else text
     src = (head + "       PROCEDURE DIVISION.\n           GOBACK.\n").encode("latin-1")
     tree = _parser().parse(ascii_for_grammar(src))
@@ -439,7 +439,7 @@ def _item(node, src: bytes, section: str, fd: str | None) -> Item:
         elif t == "value_clause":
             it.values = [_value(v, src) for v in c.children if v.type == "value_item"]
             # #7524: the grammar drops all but one literal of `WHEN SET TO FALSE [IS] lit`: read it from the text
-            m = re.search(r"\bWHEN\s+SET\s+TO\s+FALSE\b(?:\s+IS\b)?\s*(.*)$", _txt(node, src), re.I | re.S)
+            m = re.search(r"\bWHEN\s+SET\s+TO\s+FALSE\b(?:\s++IS\b)?\s*+(.*)$", _txt(node, src), re.I | re.S)
             if m:
                 tail = m.group(1).strip().rstrip(".")
                 one = re.fullmatch(r"(['\"])(.)\1", tail, re.S)

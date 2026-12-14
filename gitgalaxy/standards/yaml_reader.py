@@ -28,8 +28,11 @@ import re
 from typing import Any
 
 _INT = re.compile(r"[-+]?[0-9]+")  # 1.2 core: `017` is 17 (not octal)
-_FLOAT = re.compile(r"[-+]?(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?|[-+]?[0-9]+[eE][-+]?[0-9]+")
-_KEY = re.compile(r"""("(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|[^\s#'"\[\]{},:][^:#]*?)\s*:(?:\s+|$)""")
+_FLOAT = re.compile(r"\A(?:[-+]?(?:[0-9]+\.[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?|[-+]?[0-9]+[eE][-+]?[0-9]+)")
+# \A (only .match is used); a plain key ends at its last non-blank before `:`, read without backtracking (#3641)
+_KEY = re.compile(
+    r"""\A("(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|[^\s#'"\[\]{},:](?:[^:#\s]|\s++(?=[^:#\s]))*+)\s*:(?:\s+|$)"""
+)
 _UNSUPPORTED_START = {"&": "anchors", "*": "aliases", "!": "tags", "|": "block scalars", ">": "block scalars",
                       "{": "flow mappings", "?": "complex keys", "%": "directives", "@": "reserved indicators",
                       "`": "reserved indicators"}  # fmt: skip

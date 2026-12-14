@@ -284,7 +284,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
         # line. A trivial single-char-class search can't backtrack at all.
         self.UNTERMINATED_QUOTE_TAIL_PATTERN = re.compile(r"[\"'`]")
         self.CARRY_QUOTE_CLOSE_PATTERNS: dict[str, re.Pattern] = {
-            q: re.compile(rf"(?:\\.|[^{re.escape(q)}\\])*{re.escape(q)}") for q in ('"', "'", "`")
+            q: re.compile(rf"\A(?:\\.|[^{re.escape(q)}\\])*{re.escape(q)}") for q in ('"', "'", "`")
         }
 
         # --- TIER 2: REGEX PRE-COMPILATION ---

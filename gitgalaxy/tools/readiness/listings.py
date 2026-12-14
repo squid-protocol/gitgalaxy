@@ -77,7 +77,7 @@ def fixed_format_text(text: str) -> str:
 
 def program_id(text: str) -> str | None:
     """The upper-cased PROGRAM-ID of a program (fixed or free format), or None."""
-    m = re.search(r"\bPROGRAM-ID\s*\.?\s+([A-Z0-9_$#@-]+)", fixed_format_text(text))
+    m = re.search(r"\bPROGRAM-ID(?:\s*+\.)?\s++([A-Z0-9_$#@-]+)", fixed_format_text(text))
     return m.group(1) if m else None
 
 

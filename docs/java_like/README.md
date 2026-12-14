@@ -121,6 +121,12 @@ ALTER (a `switch` on the altered target), a GO TO to its own paragraph and a GO 
 A CICS service takes a `CicsTaskFactory` bean: its facades get the task region from it, and with `ports` it binds each
 task's `CicsPorts`. The adapter stays an inner class (it reads the program's storage; typed records first, #10920).
 
+## SQL and file ports (`beans` with `ports`, #10913 slice 4)
+
+A batch, called or CICS service with `SqlPorts` or `FilePorts` takes a `PortsFactory` bean, and binds each interface to
+its own adapter through it. Replace the bean to wrap a program's statements. The adapters stay inner classes (#10920).
+`DliPorts` and `MqPorts` are still built by the service.
+
 ## Datasets in application.yml (`beans`, #10913 slice 3)
 
 Under `beans`, the generated `application.yml` lists `gitgalaxy.datasets.names`: each flat dataset the estate's JCL names,

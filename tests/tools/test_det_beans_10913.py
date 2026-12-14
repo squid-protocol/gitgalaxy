@@ -1,5 +1,5 @@
 """#10913, proto `beans` (det/beans.py): a det service's file stores, CICS task region and ports as beans;
-datasets in application.yml."""
+datasets in application.yml; the SQL and file ports."""
 
 from types import SimpleNamespace
 
@@ -7,6 +7,7 @@ import pytest
 
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_batch_forge import _RUNTIME, BatchForge
 from gitgalaxy.tools.cobol_to_java.det import beans
+from gitgalaxy.tools.cobol_to_java.det.ports import Ports
 
 CUSTOMER = (
     '            case "CUSTOMER" -> new DetCics.Store<Customer>(customerRepository::findAll, e -> e.toRecord(CS), '
@@ -288,3 +289,97 @@ def test_only_flat_catalogued_datasets_are_named():
     assert BatchForge.dataset_names(forge) == ["A.FLAT", "B.FLAT"]
     forge.applications = []
     assert BatchForge.dataset_names(forge) == []
+
+
+# -- slice 4: the SQL and file ports -----------------------------------------------------------------------------------
+
+_BODY = ["        run();"]
+
+
+def ported(*families: str, params: str = "MainframeClock clock", cics: bool = False) -> str:
+    """A service with the port members exactly as det/ports.py writes them."""
+    ports = Ports()
+    if "sql" in families:
+        ports.sql("EXEC SQL COMMIT END-EXEC", _BODY, 1, "        ")
+    if "file" in families:
+        ports.file("OPEN", "IN-FILE", _BODY, "        ")
+    if "dli" in families:
+        ports.dli("CBLTDLI", "PCB", _BODY, "        ")
+    if "mq" in families:
+        ports.mq("MQOPEN", _BODY, "        ")
+    members = "\n".join(ports.members())
+    if cics:
+        return online(params=params).replace(
+            "    private final CicsPorts ports", f"{members}\n    private final CicsPorts ports"
+        )
+    return (
+        "package x.service;\n\n"
+        "public class InqService extends DetProgram {\n\n"
+        f"{members}\n"
+        f"    public InqService({params}) {{\n"
+        "        this.clock = clock;\n"
+        "    }\n"
+        "}\n"
+    )
+
+
+_BOUND = {
+    "sql": "        this.sqlPorts = portsFactory.ports(SqlPorts.class, new SqlAdapter());\n",
+    "file": "        this.filePorts = portsFactory.ports(FilePorts.class, new FileAdapter());\n",
+}
+
+
+@pytest.mark.parametrize("families", [("sql",), ("file",), ("sql", "file")])
+def test_the_sql_and_file_ports_come_from_the_factory(on, families):
+    java, files = beans.split(ported(*families))
+    assert list(files) == ["service/PortsFactory.java"]
+    assert "public InqService(PortsFactory portsFactory, MainframeClock clock) {\n" in java
+    for family, bound in _BOUND.items():
+        assert (bound in java) == (family in families)
+    assert " = new SqlAdapter();" not in java.replace(_BOUND["sql"], "")
+    assert " = new FileAdapter();" not in java.replace(_BOUND["file"], "")
+    assert java.count("private final class") == len(families)  # the adapters stay inner classes
+    factory = files["service/PortsFactory.java"]
+    assert "package x.service;" in factory and "@Component\npublic class PortsFactory {" in factory
+
+
+def test_a_constructor_with_no_parameters_takes_the_ports_factory_alone(on):
+    java, _ = beans.split(ported("file", params=""))
+    assert "public InqService(PortsFactory portsFactory) {" in java
+
+
+def test_a_cics_service_takes_both_factories(on):
+    java, files = beans.split(ported("sql", cics=True))
+    assert "public InqService(PortsFactory portsFactory, CicsTaskFactory cicsTasks, MainframeClock clock) {" in java
+    assert _BOUND["sql"] in java and "cicsTasks.ports(CicsPorts.class, new CicsAdapter());" in java
+    assert sorted(files) == ["service/CicsTaskFactory.java", "service/PortsFactory.java"]
+
+
+def test_the_dli_and_mq_ports_are_left_as_translated(on):
+    java = ported("dli", "mq")
+    assert beans.split(java) == (java, {})
+
+
+@pytest.mark.parametrize("anchor", ["    public InqService(MainframeClock clock) {\n", "package x.service;\n"])
+def test_ports_without_an_anchor_are_as_translated(on, anchor):
+    java = ported("sql", "file").replace(anchor, "")
+    assert beans.split(java) == (java, {})
+
+
+@pytest.mark.parametrize("switch", ["", "ports"])
+def test_beans_off_leaves_the_ports(monkeypatch, switch):
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", switch)
+    java = ported("sql", "file")
+    assert beans.split(java) == (java, {})
+
+
+def test_apply_dir_writes_one_ports_factory_for_the_project(on, tmp_path):
+    (tmp_path / "service").mkdir()
+    for name in ("InqService", "UpdService"):
+        (tmp_path / "service" / f"{name}.java").write_bytes(ported("sql").replace("InqService", name).encode("utf-8"))
+    beans.apply_dir(tmp_path / "service")
+    assert sorted(p.name for p in (tmp_path / "service").iterdir()) == [
+        "InqService.java",
+        "PortsFactory.java",
+        "UpdService.java",
+    ]

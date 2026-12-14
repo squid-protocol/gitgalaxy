@@ -842,36 +842,35 @@ def _dead_views(records: list, used: set[str]) -> set[int]:
     return dead
 
 
-def _elementary_pair_aliases(rec: L.Item) -> tuple[set[int], set[int]]:
-    """(redefiners, redefined) of the elementary pairs (#10822): a plain item REDEFINES a plain ALPHANUMERIC DISPLAY item
-    of the same size (`X(9)` and its `9(9)` view). The redefined String is the one typed -- any bytes round-trip through
-    it, which a number over non-digits or a sign overpunch would not (carddemo-acctupdate / cardupdate diffed) -- and the
-    redefiner is its synced alias."""
-    out: set[int] = set()
-    targets: set[int] = set()
+def _elementary_pair_aliases(rec: L.Item, dead: set[int]) -> tuple[set[int], set[int]]:
+    """(aliases, holders) of the elementary pairs (#10822): a plain item and the plain items of its size that REDEFINE it.
+    One of them, plain ALPHANUMERIC DISPLAY, is the holder and the only one typed -- the redefined item if it is one, else
+    the first redefiner of a DISPLAY number. Any bytes round-trip through its String, which a number over non-digits or a
+    sign overpunch would not (carddemo-acctupdate / cardupdate diffed). Every other view (a signed number, one with 88s)
+    is a synced alias of the holder's bytes. A view no word names is not a view here."""
+    families: dict[int, list[L.Item]] = {}  # id(redefined item) -> it and the same-size plain items redefining it
     for x in rec.walk():
-        if (
-            not x.redefines
-            or x.parent is None
-            or not _alias_view(x)
-            or not x.pic
-            or x.conditions
-            or "S" in x.pic.upper()
-        ):
-            continue  # an 88 under the redefiner reads its bytes unsynced (cardupdate isValidMonth); a signed view diffed (acctupdate)
+        if not x.redefines or x.parent is None:
+            continue
         t = next((y for y in x.parent.children if y.name == x.redefines), None)
-        if (
-            t is not None
-            and _alias_view(t)
-            and t.pic
-            and not t.redefines
-            and t.size == x.size
-            and t.category in ("ALPHANUMERIC", "ALPHABETIC")
-            and t.usage == "DISPLAY"
-        ):
-            out.add(id(x))
-            targets.add(id(t))
-    return out, targets
+        if t is None or t.redefines or not (_alias_view(t) and _alias_view(x) and t.pic and x.pic and t.size == x.size):
+            continue
+        if id(t) not in dead and id(x) not in dead:
+            families.setdefault(id(t), [t]).append(x)
+
+    def text(v: L.Item) -> bool:
+        return v.category in ("ALPHANUMERIC", "ALPHABETIC") and v.usage == "DISPLAY"
+
+    aliases: set[int] = set()
+    holders: set[int] = set()
+    for views in families.values():
+        t = views[0]
+        holder = next((v for v in views if text(v)), None)
+        if holder is None or (holder is not t and (t.category, t.usage) != ("NUMERIC", "DISPLAY")):
+            continue
+        holders.add(id(holder))
+        aliases.update(id(v) for v in views if v is not holder)
+    return aliases, holders
 
 
 def _alias_view(v: L.Item) -> bool:
@@ -896,6 +895,7 @@ def redefines_aliases(records: list, used: set[str], lifted: dict[int, str]) -> 
 
     by_name = {r.name: r for r in records if not r.redefines}
     families: dict[str, list] = {}
+    inner: dict[int, list] = {}  # below the 01 level: a redefined item and every item redefining it, linked as one
     for r in records:
         if r.redefines and r.redefines in by_name:
             families.setdefault(r.redefines, [by_name[r.redefines]]).append(r)
@@ -903,8 +903,8 @@ def redefines_aliases(records: list, used: set[str], lifted: dict[int, str]) -> 
             if x.redefines and x.parent is not None:
                 target = next((t for t in x.parent.children if t.name == x.redefines), None)
                 if target is not None:
-                    link([target, x])
-    for views in families.values():
+                    inner.setdefault(id(target), [target]).append(x)
+    for views in [*inner.values(), *families.values()]:
         link(views)
     return out
 
@@ -1025,7 +1025,7 @@ def liftable_with_reasons(
                     pair[id(v)] = id(target) if target is not None else id(x)
         if rec.name in top_redef_end:
             spans.append((0, top_redef_end[rec.name], 0))
-        ee_alias, ee_target = _elementary_pair_aliases(rec) if used is not None else (set(), set())
+        ee_alias, ee_holder = _elementary_pair_aliases(rec, dead) if used is not None else (set(), set())
         for it in rec.walk():
             if it.children or not it.pic or it.name == "FILLER" or it.justified or names[it.name] > 1:
                 continue
@@ -1039,12 +1039,12 @@ def liftable_with_reasons(
                 continue
             mine = {id(x) for x in chain}
             if id(it) in ee_alias:
-                continue  # the redefining half of an elementary pair: the other half is typed, this one its alias
+                continue  # an alias view of an elementary pair: its holder is typed
             if any(id(x) in dead for x in chain):
                 continue  # an unnamed view's own items: nothing names them, and its bytes stay the other view's
             lo, hi = it.offset, it.offset + it.size
             groups_of = {
-                pair[id(c)] for c in chain if (c.children or (c is it and id(it) in ee_target)) and id(c) in pair
+                pair[id(c)] for c in chain if (c.children or (c is it and id(it) in ee_holder)) and id(c) in pair
             }
             if any(
                 s < hi

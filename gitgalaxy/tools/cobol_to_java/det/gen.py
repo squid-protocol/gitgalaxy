@@ -2152,7 +2152,7 @@ class Gen:
         parent = cn.parent
         if parent is None:
             raise Untranslatable(f"88 {cn.name}: no parent item")
-        self.check_lift(parent)  # an 88 on a group holding a lifted item
+        packed = self.check_lift(parent)  # an 88 on a synced group, or on an alias of typed bytes (#10822)
         if parent.category != "FLOAT" and self.overlaps_float(parent):
             raise Untranslatable(f"88 {cn.name}: its item's bytes hold a COMP-1 / COMP-2 item ({FLOAT_BYTES})")
         if parent.usage != "COMP-5" and self.overlaps_float(parent, self.comp5_extents):
@@ -2163,6 +2163,8 @@ class Gen:
         levels = _occurs_chain(parent)
         if len(levels) != len(subscripts):
             raise Untranslatable(f"88 {cn.name}: {len(subscripts)} subscripts for {len(levels)} OCCURS levels")
+        if packed:
+            f = f"\x00PACK:{f}\x00"  # resolved by after_statement (a test packs, SET TO TRUE also unpacks)
         for lvl, sub in zip(levels, subscripts, strict=True):
             f += f".at({self.int_expr(sub)}, {lvl.size})"
         return f
@@ -2197,7 +2199,7 @@ class Gen:
             outer_need, outer_rel = self.view_need, self.view_release
             self.view_need, self.view_release = {}, {}
             try:
-                body = self._cond_body(cn, subscripts)
+                body = self._method_packs(self._cond_body(cn, subscripts))
                 mine = (
                     [x for ks in self.view_need.values() for xs in ks.values() for x in xs],
                     dict(self.view_release),
@@ -2220,6 +2222,18 @@ class Gen:
             known = self.cond_methods[id(cn)] = (name, body, cn)
         return f"{known[0]}()"
 
+    def _method_packs(self, body: str) -> str:
+        """A condition method packs for itself: every call, from any statement, reads the typed fields as they are."""
+
+        def pack(m: re.Match) -> str:
+            name = m.group(1)
+            if name in self.alias_group:
+                self.alias_helpers[name] = self.ids[self.alias_group[name]]
+                return f"packed_{name}()"
+            return f"pack_{name}()"
+
+        return re.sub("\x00PACK:([^\x00]*)\x00", pack, body)
+
     def cond_method_lines(self) -> list[str]:
         """The condition-name methods, in order of first use: each traces to its 88 and the item it tests."""
         out = []
@@ -2239,7 +2253,8 @@ class Gen:
                 else:
                     tests.append(self.rel("=", item, self.value_node(v)))
             return "(" + " || ".join(tests) + ")" if len(tests) > 1 else tests[0]
-        f = self.cond_field(cn, subscripts)
+        with self.reading():  # a test never writes: no unpack after its statement
+            f = self.cond_field(cn, subscripts)
         if cn.parent is not None and cn.parent.category == "FLOAT":  # Cobol.compare: in floating point (long)
             for v in cn.values:
                 for x in v[1:] if v[0] == "range" else [v]:

@@ -238,16 +238,15 @@ PAIR = """       IDENTIFICATION DIVISION.
 
 
 def test_an_elementary_redefines_pair_types_the_redefined_item(tmp_path: Path) -> None:
-    """`X(4)` and its `9(4)` view, both named: the redefined String is typed, the redefiner its synced alias; a `9(5)`
-    target (a sign or non-digit bytes would not round-trip a number, carddemo-acctupdate) and a pair of different sizes
-    stay bytes."""
+    """`X(4)` and its `9(4)` view, both named: the String is typed, the number view its synced alias -- also when the
+    String is the redefiner of a `9(5)`; a pair of different sizes stays bytes."""
     p0, typed = _run(tmp_path, "PAIR", PAIR)
     assert typed == p0
     (tmp_path / "t").mkdir()
     res = P.translate(_write_named(tmp_path / "t", "PAIR", PAIR), [], STUB, "com.example", project=tmp_path / "t",
                       typed=True, groups=True, style="structured")  # fmt: skip
     reasons = res.stats["lift_reasons"]
-    assert "WS-ID" not in reasons and "WS-ID-X" not in reasons  # a numeric target stays bytes
+    assert "WS-ID" not in reasons and "WS-ID-X" in reasons  # a numeric target: its X view holds the value
     assert (
         "WS-NAME" in reasons and "WS-NAME-N" not in reasons
     )  # the redefined String is typed, its number view an alias
@@ -279,3 +278,113 @@ def test_the_pair_alias_needs_a_used_set(tmp_path: Path) -> None:
     L.layout(rc)
     kinds = P.liftable_with_reasons(records, set(), rc)[0]
     assert not {it.name for r in records for it in r.walk() if id(it) in kinds} & {"WS-KEY", "WS-NAME", "WS-KEY-N"}
+
+
+COND = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COND.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-A.
+          05 WS-MON              PIC X(2) VALUE "00".
+          05 WS-MON-N REDEFINES WS-MON PIC 9(2).
+             88 MON-OK           VALUE 1 THRU 12.
+       01 WS-GRP.
+          88 GRP-BLANK           VALUE SPACES.
+          88 GRP-ABC             VALUE "ABCDEF".
+          05 WS-G1               PIC X(3) VALUE "ABC".
+          05 WS-G2               PIC X(3) VALUE "DEF".
+       01 WS-I                   PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY WS-MON WS-G1 WS-G2
+           MOVE "07" TO WS-MON
+           IF MON-OK DISPLAY "OK" END-IF
+           MOVE "13" TO WS-MON
+           IF NOT MON-OK DISPLAY "BAD" END-IF
+           SET MON-OK TO TRUE
+           DISPLAY WS-MON
+           IF GRP-ABC DISPLAY "ABC" END-IF
+           MOVE "XXX" TO WS-G1
+           EVALUATE TRUE
+              WHEN GRP-ABC DISPLAY "STALE"
+              WHEN OTHER DISPLAY "NOT ABC"
+           END-EVALUATE
+           PERFORM UNTIL GRP-BLANK
+              ADD 1 TO WS-I
+              DISPLAY "LOOP " WS-I
+              IF WS-I = 2
+                 MOVE SPACES TO WS-G1
+                 MOVE SPACES TO WS-G2
+              END-IF
+           END-PERFORM
+           SET GRP-ABC TO TRUE
+           DISPLAY WS-G1 "|" WS-G2
+           IF GRP-ABC DISPLAY "AGAIN" END-IF
+           GOBACK.
+"""
+
+
+def test_an_88_reads_and_sets_the_synced_bytes(tmp_path: Path) -> None:
+    """An 88 on a synced group or on an alias of a typed String: its test packs first, SET TO TRUE unpacks."""
+    p0, typed = _run(tmp_path, "COND", COND)
+    assert typed == p0
+    assert "OK\nBAD\n01\nABC\nNOT ABC\nLOOP 1\nLOOP 2\nABC|DEF\nAGAIN\n" in typed
+    (tmp_path / "t").mkdir()
+    res = P.translate(_write_named(tmp_path / "t", "COND", COND), [], STUB, "com.example", project=tmp_path / "t",
+                      typed=True, groups=True, style="structured")  # fmt: skip
+    assert {"WS-MON", "WS-G1", "WS-G2"} <= set(res.stats["lift_reasons"])
+
+
+VIEWS = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VIEWS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-A.
+          05 WS-AMT-X            PIC X(6) VALUE "00012{".
+          05 WS-AMT-N REDEFINES WS-AMT-X PIC S9(4)V99.
+       01 WS-B.
+          05 WS-KEY              PIC 9(5) VALUE 42.
+          05 WS-KEY-X REDEFINES WS-KEY PIC X(5).
+       01 WS-C.
+          05 WS-SEQ              PIC 9(3) VALUE 7.
+          05 WS-SEQ-X REDEFINES WS-SEQ PIC X(3).
+          05 WS-SEQ-S REDEFINES WS-SEQ PIC S9(3).
+       01 WS-OUT                 PIC -9(7).99.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY WS-AMT-X "|" WS-KEY-X "|" WS-SEQ-X
+           MOVE -12.34 TO WS-AMT-N
+           DISPLAY WS-AMT-X
+           ADD 20 TO WS-AMT-N
+           MOVE WS-AMT-N TO WS-OUT
+           DISPLAY WS-OUT "|" WS-AMT-X
+           MOVE "AB CD " TO WS-AMT-X
+           DISPLAY WS-AMT-X
+           ADD 1 TO WS-KEY
+           DISPLAY WS-KEY-X
+           MOVE "00099" TO WS-KEY-X
+           ADD 1 TO WS-KEY
+           DISPLAY WS-KEY "|" WS-KEY-X
+           INITIALIZE WS-B
+           DISPLAY WS-KEY-X
+           MOVE "12345ZZZ" TO WS-B
+           DISPLAY WS-KEY-X
+           MOVE -5 TO WS-SEQ-S
+           DISPLAY WS-SEQ-X
+           MOVE 8 TO WS-SEQ
+           DISPLAY WS-SEQ-X
+           GOBACK.
+"""
+
+
+def test_signed_views_and_numeric_targets_keep_one_string(tmp_path: Path) -> None:
+    """A signed number view over an X item, and a number with an X view: the X item holds the value, every write through
+    the other view reaches it, byte for byte. A second view of the same number is one more alias."""
+    p0, typed = _run(tmp_path, "VIEWS", VIEWS)
+    assert typed == p0
+    (tmp_path / "t").mkdir()
+    res = P.translate(_write_named(tmp_path / "t", "VIEWS", VIEWS), [], STUB, "com.example", project=tmp_path / "t",
+                      typed=True, groups=True, style="structured")  # fmt: skip
+    reasons = set(res.stats["lift_reasons"])
+    assert {"WS-AMT-X", "WS-KEY-X", "WS-SEQ-X"} <= reasons
+    assert not reasons & {"WS-AMT-N", "WS-KEY", "WS-SEQ", "WS-SEQ-S"}

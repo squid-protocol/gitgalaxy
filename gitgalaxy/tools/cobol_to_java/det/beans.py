@@ -1,4 +1,4 @@
-"""#10913, proto `beans`: a CICS det service's file stores, task region and ports as Spring beans.
+"""#10913, proto `beans`: a det service's file stores, task region and ports as Spring beans.
 
 Stores: a translated service builds the `DetCics.Store` of each file it names over the file's repository. Those
 `case` arms move into `<Name>FileStores`, a `@Component` that takes the repositories by constructor. It is all or
@@ -12,6 +12,9 @@ its bodies read the program's storage.
 Datasets (slice 3): application.yml carries `gitgalaxy.datasets.names`, each DSN the JCL names mapped to itself, and
 `DatasetResolver` reads it through an `@Autowired` setter. A value moves that flat dataset; a generation of a group
 with a configured location is refused by name.
+
+SQL and file ports (slice 4, batch, called and CICS programs): with proto `ports`, the service takes `PortsFactory`
+by constructor and binds `SqlPorts` / `FilePorts` to its own adapter through it.
 
 A text pass over the finished Java. The harness facades (runTask / handleLink / handleTransaction) keep their
 signatures."""
@@ -58,6 +61,10 @@ _REGION = "CicsTask.Region region = CicsTask.region();"
 _PORTS_FIELD = "    private final CicsPorts ports = new CicsAdapter();\n"
 _TASK_SET = re.compile(r"^( +)this\.task = task;\n", re.M)
 _FACTORY = "CicsTaskFactory"
+
+# the SQL and file ports as det/ports.Ports.members writes them: (interface, field, adapter)
+_DATA_PORTS = (("SqlPorts", "sqlPorts", "SqlAdapter"), ("FilePorts", "filePorts", "FileAdapter"))
+_PORTS_FACTORY = "PortsFactory"
 
 _LOCATION = """    private Environment environment;
 
@@ -136,7 +143,8 @@ def split(java: str) -> tuple[str, dict[str, str]]:
         return java, {}
     java, stores = _stores(java)
     java, factory = _task(java)
-    return java, {**stores, **factory}
+    java, data = _data(java)
+    return java, {**stores, **factory, **data}
 
 
 def _task(java: str) -> tuple[str, dict[str, str]]:
@@ -187,6 +195,47 @@ public class {_FACTORY} {{
     }}
 
     /** The CICS ports of one task; {{@code adapter}} is the program's own, the commands as translated. */
+    public <P> P ports(Class<P> type, P adapter) {{
+        return adapter;
+    }}
+}}
+"""
+
+
+def _data(java: str) -> tuple[str, dict[str, str]]:
+    """The SQL and file ports through `PortsFactory`; a service with neither, or no anchor, is as it was."""
+    cls = re.search(r"^public class (\w+)\b", java, re.M)
+    package = re.search(r"^package ([\w.]+)\.service;", java, re.M)
+    if not (cls and package):
+        return java, {}
+    service = cls.group(1)
+    out, binds = java, []
+    for interface, field, adapter in _DATA_PORTS:
+        built = f"    private final {interface} {field} = new {adapter}();\n"
+        if built in out:
+            out = out.replace(built, f"    private final {interface} {field};\n")
+            binds.append(f"        this.{field} = portsFactory.ports({interface}.class, new {adapter}());\n")
+    ctor = re.search(rf"^    public {service}\((.*)\) \{{\n", out, re.M)
+    if ctor is None or not binds:
+        return java, {}
+    params = ", ".join([f"{_PORTS_FACTORY} portsFactory", *filter(None, [ctor.group(1)])])
+    head = f"    public {service}({params}) {{\n" + "".join(binds)
+    out = out[: ctor.start()] + head + out[ctor.end() :]
+    return out, {f"service/{_PORTS_FACTORY}.java": _ports_factory(package.group(1))}
+
+
+def _ports_factory(package: str) -> str:
+    """One per project: the same text whichever service asked for it."""
+    return f"""// gitgalaxy-det-port: the SQL and file ports of the services (#10913)
+package {package}.service;
+
+import org.springframework.stereotype.Component;
+
+/** What a service's SQL and file ports are taken from. Replace this bean to wrap a program's statements. */
+@Component
+public class {_PORTS_FACTORY} {{
+
+    /** The ports of one program; {{@code adapter}} is the program's own, the statements as translated. */
     public <P> P ports(Class<P> type, P adapter) {{
         return adapter;
     }}

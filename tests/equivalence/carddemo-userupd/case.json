@@ -700,6 +700,24 @@
     }
    },
    "why": "#4628 (det-port mutant 6e5feb8a81): a user id shorter than 8 characters ends the 'User x has been updated' message at its first space (STRING DELIMITED BY SPACE); every other record's id fills all eight"
+  },
+  {
+   "name": "enter-looks-up-user-through-the-facade",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CA00",
+    "CDEMO-FROM-PROGRAM": "COADM01C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1
+   },
+   "receive": {
+    "COUSR2A": {
+     "USRIDINI": "USER0003"
+    }
+   },
+   "plain_entry": true,
+   "why": "#9630: the facade is entered by handleTransaction and the request object is copied in at offset 0 (MOVE DFHCOMMAREA(1:EIBCALEN) TO CARDDEMO-COMMAREA), so the object compared after the task holds the fields the program read"
   }
  ],
  "notes": "CardDemo's update-user screen (transaction CU02, program COUSR02C): entered from the user list with a selected user it reads the user FOR UPDATE and shows it; ENTER looks a user up, PF5 validates the five fields and REWRITEs the record when one changed ('Please modify to update ...' otherwise), PF3 saves and returns, PF4 clears, PF12 returns to the admin menu. Each scenario's USRSEC file is compared after the task. usrsec.txt is CardDemo's own DUSRSECJ in-stream data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own."

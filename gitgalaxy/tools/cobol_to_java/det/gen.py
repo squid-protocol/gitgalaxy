@@ -324,6 +324,8 @@ class Gen:
             ref = E.Ref("GG-RETURN-CODE")
         if ref.name == "JSON-CODE" and not self.items.get(ref.name):
             ref = E.Ref("GG-JSON-CODE")
+        if ref.name == "XML-CODE" and not self.items.get(ref.name):
+            ref = E.Ref("GG-XML-CODE")
         if ref.name == "JSON-STATUS" and not self.items.get(ref.name):
             ref = E.Ref("GG-JSON-STATUS")
         if ref.name == "SORT-RETURN" and not self.items.get(ref.name):
@@ -2838,6 +2840,8 @@ class Gen:
             return [c, *self.string(s, ind)]
         if k == "JSONGEN":
             return [c, *self.json_generate(s, ind)]
+        if k == "XMLGEN":
+            return [c, *self.xml_generate(s, ind)]
         if k == "JSONPARSE":
             return [c, *self.json_parse(s, ind)]
         if k == "UNSTRING":
@@ -3639,6 +3643,13 @@ class Gen:
             else:
                 omitted = lit is None
         suppressed = {id(self.resolve(r)) for r in d["suppress"]}
+        xml_attrs_default = bool(d.get("with_attributes"))
+        xml_types: dict[int, str] = {}
+        for r, kind in d.get("types", []):
+            ti = self.resolve(r)
+            if ti.category == "GROUP":
+                raise Untranslatable(f"{what}: TYPE OF {ti.name} IS {kind} names a group (IBM needs an elementary item)")
+            xml_types[id(ti)] = kind
         # #7524: SUPPRESS item WHEN figurative ... (an elementary item) and SUPPRESS EVERY [NUMERIC | NONNUMERIC] WHEN ...
         named_when: dict[int, list[str]] = {}
         for r, vals in d["when"]:
@@ -3798,7 +3809,20 @@ class Gen:
                 raise Untranslatable(f"{what}: SUPPRESS ... WHEN on {it.name}, an item in a table (not modelled)")
             wh = "".join(f", {jstr(v)}" for v in dict.fromkeys(vals))
             kind = ("floating" if it.category == "FLOAT" and cls == "JsonParse" else "number") if numeric else "text"
-            return f"__PACKAGE__.cobolrt.{cls}.{kind}({jstr(name)}, {f}{wh})"
+            expr = f"__PACKAGE__.cobolrt.{cls}.{kind}({jstr(name)}, {f}{wh})"
+            if cls == "XmlGenerate":
+                xtype = xml_types.get(id(it))
+                if xtype is None and xml_attrs_default and not idx and it.occurs == 1:
+                    xtype = "ATTRIBUTE"
+                if xtype == "ATTRIBUTE":
+                    if idx or it.occurs != 1:
+                        raise Untranslatable(f"{what}: TYPE OF {it.name} IS ATTRIBUTE on a table item (not modelled)")
+                    expr = f"__PACKAGE__.cobolrt.XmlGenerate.attribute({expr})"
+                elif xtype == "CONTENT":
+                    if idx or it.occurs != 1:
+                        raise Untranslatable(f"{what}: TYPE OF {it.name} IS CONTENT on a table item (not modelled)")
+                    expr = f"__PACKAGE__.cobolrt.XmlGenerate.content({expr})"
+            return expr
 
         def node(it: L.Item, top: bool, idx: tuple[int, ...]) -> str | None:
             """The Java node of `it`, or None when IBM leaves it out (FILLER, REDEFINES, SUPPRESSed, an empty group)."""
@@ -3917,6 +3941,35 @@ class Gen:
             if code:
                 jc = self.field_expr(E.Ref("JSON-CODE"))
                 out.append(f"{ind}Cobol.store({jc}, BigDecimal.valueOf({v} < 0 ? 1 : 0), false, CS);")
+            if "EXCEPTION" in s.phrases:
+                out += [f"{ind}if ({v} < 0) {{", *self.block(s.phrases["EXCEPTION"], ind + "    "), f"{ind}}}"]
+            if "NOT-EXCEPTION" in s.phrases:
+                out += [f"{ind}if ({v} >= 0) {{", *self.block(s.phrases["NOT-EXCEPTION"], ind + "    "), f"{ind}}}"]
+            return out
+        if d["count"] is None:
+            return [f"{ind}{call};"]
+        n = self.field_expr(d["count"])
+        return [f"{ind}Cobol.store({n}, BigDecimal.valueOf({call}), false, CS);"]
+
+    def xml_generate(self, s: S.Stmt, ind: str) -> list[str]:
+        """XML GENERATE from a group of DISPLAY / binary / packed / COMP-1 items (Enterprise COBOL 6.4 LR, X82)."""
+        d = s.data
+        root = self.json_tree(d, "XmlGenerate", "XML GENERATE", d["src"])
+        into = self.field_expr(d["into"])
+        decl = "true" if d.get("xml_decl") else "false"
+        call = f"__PACKAGE__.cobolrt.XmlGenerate.generate({into}, {root}, CS, {decl})"
+        code = "GG-XML-CODE" in self.items
+        if code or "EXCEPTION" in s.phrases or "NOT-EXCEPTION" in s.phrases:
+            v = self.tmpname("xmlbytes")
+            out = [f"{ind}int {v} = __PACKAGE__.cobolrt.XmlGenerate.tryGenerate({into}, {root}, CS, {decl});"]
+            if d["count"] is not None:
+                n = self.field_expr(d["count"])
+                out.append(f"{ind}if ({v} >= 0) Cobol.store({n}, BigDecimal.valueOf({v}), false, CS);")
+            if code:
+                xc = self.field_expr(E.Ref("XML-CODE"))
+                out.append(
+                    f"{ind}Cobol.store({xc}, BigDecimal.valueOf({v} < 0 ? __PACKAGE__.cobolrt.XmlGenerate.CODE_TOO_SMALL : 0), false, CS);"
+                )
             if "EXCEPTION" in s.phrases:
                 out += [f"{ind}if ({v} < 0) {{", *self.block(s.phrases["EXCEPTION"], ind + "    "), f"{ind}}}"]
             if "NOT-EXCEPTION" in s.phrases:

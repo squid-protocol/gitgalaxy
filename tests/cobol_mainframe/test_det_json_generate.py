@@ -141,8 +141,8 @@ def test_phrases_scope_to_their_own_statement(tmp_path):
 
 
 def test_xml_and_parse_phrases_stay_in_their_hole(tmp_path):
-    r = _translate(tmp_path, "XML GENERATE OUT FROM REC ON EXCEPTION DISPLAY 'X' END-XML")
-    assert len(r.stats["holes"]) == 1 and "XML GENERATE" in str(r.stats["holes"][0])
+    r = _translate(tmp_path, "XML PARSE OUT PROCESSING PROCEDURE P", "    ON EXCEPTION DISPLAY 'X' END-XML")
+    assert len(r.stats["holes"]) == 1 and "XML PARSE" in str(r.stats["holes"][0])
 
 
 def test_name_omitted_on_the_source_makes_an_anonymous_object(tmp_path):

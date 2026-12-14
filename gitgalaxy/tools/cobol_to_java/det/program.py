@@ -1440,6 +1440,16 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         js = L.Item(1, "GG-JSON-STATUS", "WORKING-STORAGE", pic="S9(9)", usage="BINARY")
         L.layout(js)
         records.append(js)
+    # XML-CODE (PICTURE S9(9) USAGE BINARY, IBM LR), set by XML GENERATE (register X82) -- only when named in a program
+    # with an XML statement, so no other port's storage changes
+    if (
+        any(s.kind == "XMLGEN" for p in proc.paragraphs for s in S.walk(p.body))
+        and any(re.search(r"\bXML-CODE\b", ln.text, re.I) for ln in lines)
+        and not any(it.name == "XML-CODE" for r in records for it in r.walk())
+    ):
+        xc = L.Item(1, "GG-XML-CODE", "WORKING-STORAGE", pic="S9(9)", usage="BINARY")
+        L.layout(xc)
+        records.append(xc)
     svc_m = re.search(r"public class (\w+)", stub)
     if svc_m is None:
         raise ValueError("the stub has no public class")

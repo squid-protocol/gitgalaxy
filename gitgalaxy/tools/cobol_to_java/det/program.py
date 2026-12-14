@@ -1440,16 +1440,34 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         js = L.Item(1, "GG-JSON-STATUS", "WORKING-STORAGE", pic="S9(9)", usage="BINARY")
         L.layout(js)
         records.append(js)
-    # XML-CODE (PICTURE S9(9) USAGE BINARY, IBM LR), set by XML GENERATE (register X82) -- only when named in a program
-    # with an XML statement, so no other port's storage changes
+    # XML-CODE (PICTURE S9(9) USAGE BINARY, IBM LR), set by XML GENERATE / XML PARSE (registers X82 / X83)
+    xml_stmts = any(s.kind in ("XMLGEN", "XMLPARSE") for p in proc.paragraphs for s in S.walk(p.body))
     if (
-        any(s.kind == "XMLGEN" for p in proc.paragraphs for s in S.walk(p.body))
+        xml_stmts
         and any(re.search(r"\bXML-CODE\b", ln.text, re.I) for ln in lines)
         and not any(it.name == "XML-CODE" for r in records for it in r.walk())
     ):
         xc = L.Item(1, "GG-XML-CODE", "WORKING-STORAGE", pic="S9(9)", usage="BINARY")
         L.layout(xc)
         records.append(xc)
+    # XML-EVENT (PIC X(30), IBM LR) and XML-TEXT (PIC X(256) fixed buffer, register X83), set by XML PARSE
+    has_xml_parse = any(s.kind == "XMLPARSE" for p in proc.paragraphs for s in S.walk(p.body))
+    if (
+        has_xml_parse
+        and any(re.search(r"\bXML-EVENT\b", ln.text, re.I) for ln in lines)
+        and not any(it.name == "XML-EVENT" for r in records for it in r.walk())
+    ):
+        xe = L.Item(1, "GG-XML-EVENT", "WORKING-STORAGE", pic="X(30)")
+        L.layout(xe)
+        records.append(xe)
+    if (
+        has_xml_parse
+        and any(re.search(r"\bXML-TEXT\b", ln.text, re.I) for ln in lines)
+        and not any(it.name == "XML-TEXT" for r in records for it in r.walk())
+    ):
+        xt = L.Item(1, "GG-XML-TEXT", "WORKING-STORAGE", pic="X(256)")
+        L.layout(xt)
+        records.append(xt)
     svc_m = re.search(r"public class (\w+)", stub)
     if svc_m is None:
         raise ValueError("the stub has no public class")

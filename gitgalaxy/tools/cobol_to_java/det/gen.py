@@ -326,6 +326,10 @@ class Gen:
             ref = E.Ref("GG-JSON-CODE")
         if ref.name == "XML-CODE" and not self.items.get(ref.name):
             ref = E.Ref("GG-XML-CODE")
+        if ref.name == "XML-EVENT" and not self.items.get(ref.name):
+            ref = E.Ref("GG-XML-EVENT")
+        if ref.name == "XML-TEXT" and not self.items.get(ref.name):
+            ref = E.Ref("GG-XML-TEXT")
         if ref.name == "JSON-STATUS" and not self.items.get(ref.name):
             ref = E.Ref("GG-JSON-STATUS")
         if ref.name == "SORT-RETURN" and not self.items.get(ref.name):
@@ -2842,6 +2846,8 @@ class Gen:
             return [c, *self.json_generate(s, ind)]
         if k == "XMLGEN":
             return [c, *self.xml_generate(s, ind)]
+        if k == "XMLPARSE":
+            return [c, *self.xml_parse(s, ind)]
         if k == "JSONPARSE":
             return [c, *self.json_parse(s, ind)]
         if k == "UNSTRING":
@@ -3979,6 +3985,39 @@ class Gen:
             return [f"{ind}{call};"]
         n = self.field_expr(d["count"])
         return [f"{ind}Cobol.store({n}, BigDecimal.valueOf({call}), false, CS);"]
+
+    def xml_parse(self, s: S.Stmt, ind: str) -> list[str]:
+        """XML PARSE identifier-1 PROCESSING PROCEDURE proc-1 [THRU proc-2] (Enterprise COBOL 6.4 LR, X83)."""
+        d = s.data
+        src = self.field_expr(d["src"])
+        t = d["proc"]
+        if t not in self.para_index:
+            raise Untranslatable(f"XML PARSE PROCESSING PROCEDURE {t}: undeclared paragraph")
+        thru = d["thru"] or t
+        if thru not in self.para_index:
+            raise Untranslatable(f"XML PARSE PROCESSING PROCEDURE THRU {thru}: undeclared paragraph")
+        if self.p.proc.paragraphs[self.para_index[t]].section == t and d["thru"] is None:
+            sec = [i for i, p in enumerate(self.p.proc.paragraphs) if p.section == t]
+            body = self.perform_call(sec[0], sec[-1], ind + "    ")
+        else:
+            body = self.perform_call(self.para_index[t], self.para_index[thru], ind + "    ")
+        ev = self.field_expr(E.Ref("XML-EVENT")) if "GG-XML-EVENT" in self.items or "XML-EVENT" in self.items else "null"
+        tx = self.field_expr(E.Ref("XML-TEXT")) if "GG-XML-TEXT" in self.items or "XML-TEXT" in self.items else "null"
+        has_code = "GG-XML-CODE" in self.items or "XML-CODE" in self.items
+        cd = self.field_expr(E.Ref("XML-CODE")) if has_code else "null"
+        phrases = "EXCEPTION" in s.phrases or "NOT-EXCEPTION" in s.phrases
+        fn = "tryParse" if (has_code or phrases) else "parse"
+        v = self.tmpname("xmlcode")
+        out = [
+            f"{ind}int {v} = __PACKAGE__.cobolrt.XmlParse.{fn}({src}, {ev}, {tx}, {cd}, CS, () -> {{",
+            *body,
+            f"{ind}}});",
+        ]
+        if "EXCEPTION" in s.phrases:
+            out += [f"{ind}if ({v} != 0) {{", *self.block(s.phrases["EXCEPTION"], ind + "    "), f"{ind}}}"]
+        if "NOT-EXCEPTION" in s.phrases:
+            out += [f"{ind}if ({v} == 0) {{", *self.block(s.phrases["NOT-EXCEPTION"], ind + "    "), f"{ind}}}"]
+        return out
 
     def json_parse(self, s: S.Stmt, ind: str) -> list[str]:
         """#7524: JSON PARSE of an alphanumeric item INTO a group of DISPLAY alphanumeric / numeric items (X77).

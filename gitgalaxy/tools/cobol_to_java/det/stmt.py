@@ -537,7 +537,7 @@ def _json_open(stack: list[_Frame], below: int, name: str, closed: set[int]) -> 
     """True when a JSON GENERATE / PARSE in a scope outside frame `below` is open and has not got the phrase `name`."""
     for m in range(below - 1, -1, -1):
         o = _open_last(stack[m], closed)
-        if o is not None and o.kind in ("JSONGEN", "JSONPARSE", "XMLGEN") and name not in o.phrases:
+        if o is not None and o.kind in ("JSONGEN", "JSONPARSE", "XMLGEN", "XMLPARSE") and name not in o.phrases:
             return True
     return False
 
@@ -1361,12 +1361,12 @@ def _json_exception_start(words: list[str], i: int, j: int) -> int | None:
 
 
 def _json_head_models(head: str) -> bool:
-    """True when the statement before its exception phrases is a JSON GENERATE / PARSE or XML GENERATE the model
+    """True when the statement before its exception phrases is a JSON / XML GENERATE / PARSE the model
     translates (else the whole statement, phrases included, stays one hole text)."""
     try:
         toks = E.tokenize(head)
         if toks[0].upper() == "XML":
-            _xml_generate(unwrap(head), 0)
+            (_xml_generate if toks[1].upper() == "GENERATE" else _xml_parse)(unwrap(head), 0)
         else:
             (_json_generate if toks[1].upper() == "GENERATE" else _json_parse)(unwrap(head), 0)
     except E.ExprError:
@@ -1440,7 +1440,7 @@ def _markup_placeholders(text: str, markups: dict[int, str]) -> str:
         start, end = toks[i].start(), toks[j - 1].end()
         cut = (
             _json_exception_start(words, i, j)
-            if words[i : i + 2] in (["JSON", "GENERATE"], ["JSON", "PARSE"], ["XML", "GENERATE"])
+            if words[i : i + 2] in (["JSON", "GENERATE"], ["JSON", "PARSE"], ["XML", "GENERATE"], ["XML", "PARSE"])
             else None
         )
         if cut is not None and _json_head_models(text[start : toks[cut].start()]):
@@ -1809,9 +1809,40 @@ def _xml_generate(text: str, line: int) -> Stmt:
     )
 
 
+def _xml_parse(text: str, line: int) -> Stmt:
+    """XML PARSE identifier-1 PROCESSING PROCEDURE [IS] proc-1 [{THRU | THROUGH} proc-2] [END-XML]
+    (Enterprise COBOL 6.4 Language Reference, XML PARSE; register X83, ASSUMED, oracle-unbacked).
+    ENCODING, RETURNING NATIONAL, and VALIDATING raise ExprError and stay named holes."""
+    p = E.Parser(E.tokenize(text)[2:])
+    src = p.ref()
+    proc: str | None = None
+    thru: str | None = None
+    while not p.done():
+        u = p.up()
+        if u == "PROCESSING":
+            p.take()
+            if not p.accept("PROCEDURE"):
+                raise E.ExprError("PROCESSING without PROCEDURE")
+            p.accept("IS")
+            if p.done():
+                raise E.ExprError("PROCESSING PROCEDURE without procedure name")
+            proc = p.take().upper()
+            if p.accept("THRU") or p.accept("THROUGH"):
+                if p.done():
+                    raise E.ExprError("THRU without procedure name")
+                thru = p.take().upper()
+        elif u == "END-XML":
+            p.take()
+        else:
+            raise E.ExprError(f"{u} phrase")
+    if proc is None:
+        raise E.ExprError("no PROCESSING PROCEDURE")
+    return Stmt("XMLPARSE", line, text, {"src": src, "proc": proc, "thru": thru})
+
+
 def _markup(text: str, line: int) -> Stmt:
     """JSON PARSE / JSON GENERATE (Enterprise COBOL 6.1+) and XML PARSE / XML GENERATE: a hole by name when outside
-    the modelled slices (X76 / X77 / X82)."""
+    the modelled slices (X76 / X77 / X82 / X83)."""
     if text.split()[0].upper() == "SET":
         return Stmt("HOLE", line, text, {"why": "SET TO ENTRY: procedure / function pointers are not modelled"})
     verb = " ".join(text.split()[:2]).upper()
@@ -1830,10 +1861,10 @@ def _markup(text: str, line: int) -> Stmt:
             except E.ExprError as e:
                 why += f" (this shape: {e})"
         return Stmt("HOLE", line, text, {"why": why})
-    if verb == "XML GENERATE":
+    if verb in ("XML GENERATE", "XML PARSE"):
         why = f"{verb} ({era}): not modelled"
         try:
-            return _xml_generate(text, line)
+            return (_xml_generate if verb == "XML GENERATE" else _xml_parse)(text, line)
         except E.ExprError as e:
             why += f" (this shape: {e})"
         return Stmt("HOLE", line, text, {"why": why})

@@ -95,6 +95,7 @@ case re-judges its survivors. A stated verdict the new input kills makes `check`
 ## Traps
 
 **`try` inputs.** One refused input refuses the whole batch: read `attacks/<ts>/baseline.log` (and the `bg-job.sh` log).
+- `port-differs` also means an injected fault never fired: check the input first (#10984).
 - A name is new, lowercase kebab-case (#9467). `"aid": null` is rejected, so a mutant that differs only on a null AID
   cannot be killed.
 - A fault's command is hyphenated (`RECEIVE-MAP`) and needs `map`; it takes no MAPFAIL. A fault needs an IBM RESP2 value,
@@ -108,6 +109,11 @@ case re-judges its survivors. A stated verdict the new input kills makes `check`
 - `survivor_attack.py screen` fails the baseline Java build on the cruc-pc estate: use `try` (#9255).
 
 **Ledgers.**
+- A new scenario that closes a harness gap can also kill mutants stated `equivalent`: `det_mutation.py run CASE
+  --sample 0` and drop those entries (`record` exits 1 until you do, #10968). That run also drops a sibling case's kills:
+  re-run `det_mutation.py sibling CASE SIBLING` after it (#10982).
+- `live_methods` follows calls by name: anything the runtime calls back (an override, `this::name`) must be a root, or
+  "dead method" is a false unreachable verdict (#10970).
 - `det_mutation.py refresh` requires `--work DIR`. A translator line move or a stale ledger leaves survivor ids wrong
   (`facts` then raises IndexError in `dead_after_throw`): `refresh --run-moved` first, and before trusting an L5, since
   the table and `stale-check` can read clean (#7767, #9481, #9666).

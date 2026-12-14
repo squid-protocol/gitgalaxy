@@ -640,6 +640,18 @@
    "reason": "GETCOMPY's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), and never references RETURN-CODE; neither image can show (DFHEIBLK and GG-RETURN-CODE are not compared)"
   },
   {
+   "id": "3ac07eb04d",
+   "op": "CON",
+   "line": 167,
+   "before": ".typed(GetcompyDfhcommarea.class, 40, (dto, area) -> in_GetcompyDfhcommarea(dto, area, 0), (dto, area) -> fill_GetcompyDfhcommarea(dto, area, 0))",
+   "after": ".typed(GetcompyDfhcommarea.class, 41, (dto, area) -> in_GetcompyDfhcommarea(dto, area, 0), (dto, area) -> fill_GetcompyDfhcommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "the typed size only sets EIBCALEN when the task states none, EIBCALEN is never read and both sizes are positive: the other size is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "6ac3f8872b",
    "op": "DEL",
    "line": 167,
@@ -647,6 +659,19 @@
    "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
    "verdict": "equivalent",
    "reason": "GETCOMPY's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), and never references RETURN-CODE; neither image can show (DFHEIBLK and GG-RETURN-CODE are not compared)"
+  },
+  {
+   "id": "d5211b4a9d",
+   "op": "CON",
+   "line": 167,
+   "before": ".typed(GetcompyDfhcommarea.class, 40, (dto, area) -> in_GetcompyDfhcommarea(dto, area, 0), (dto, area) -> fill_GetcompyDfhcommarea(dto, area, 0))",
+   "after": ".typed(GetcompyDfhcommarea.class, 40, (dto, area) -> in_GetcompyDfhcommarea(dto, area, 1), (dto, area) -> fill_GetcompyDfhcommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "The offset moves the typed caller's 40 bytes one byte up inside DFHCOMMAREA's storage. GETCOMPY's one statement before RETURN is MOVE of a literal to COMPANY-NAME, which replaces all of bytes 0..39 before the write-back reads them, and byte 40 is read by nothing.",
+   "tried": [
+    "dto-entry-distinct-bytes",
+    "dto-entry-one-char"
+   ]
   },
   {
    "id": "8bc6861653",
@@ -659,6 +684,18 @@
    "tried": [
     "atk-dto-xyz",
     "atk-short-10"
+   ]
+  },
+  {
+   "id": "c2cec6d152",
+   "op": "DEL",
+   "line": 170,
+   "before": "Cobol.store(f12_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS);",
+   "after": "/* Cobol.store(f12_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f12_EIBCALEN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {

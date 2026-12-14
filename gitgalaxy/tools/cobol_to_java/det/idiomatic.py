@@ -10,6 +10,8 @@ Four semantics-preserving passes that make generated Java read and classify like
    parameters to leaf helper methods, and emit Java 17 ``record`` DTOs for ``01`` storage groups.
 5. ``plain_literal_equality`` (#10912): an alphanumeric item compared for (in)equality with a literal is
    the item's text ``equals`` the literal padded to the item's width.
+6. ``plain_figurative_equality`` (#10912): the same for SPACES, ZEROS and LOW-VALUES, the character repeated to the
+   item's width.
 """
 
 from __future__ import annotations
@@ -489,6 +491,40 @@ def plain_literal_equality(java: str) -> tuple[str, int]:
         return f'{"!" if op == "!" else ""}Cobol.text({name}, CS).equals("{padded}")'
 
     out = [ln if ln.lstrip().startswith(("//", "*", "/*")) else _LITERAL_EQ.sub(plain, ln) for ln in lines]
+    return "\n".join(out) + ("\n" if java.endswith("\n") else ""), count
+
+
+# The figurative constants whose character the record charset decodes the same way in every code page the runtime
+# takes: the space, the digit zero and X'00'. HIGH-VALUES (X'FF') and QUOTES are kept.
+_FIGURATIVE_CHARS = {"SPACES": " ", "ZEROS": "0", "LOW_VALUES": "\\0"}
+_FIGURATIVE_EQ = re.compile(
+    r"\bCobol\.compareFigurative\((\w+), Figurative\.(" + "|".join(_FIGURATIVE_CHARS) + r"), CS\) ([=!])= 0\b"
+)
+
+
+def plain_figurative_equality(java: str) -> tuple[str, int]:
+    """Rewrite ``Cobol.compareFigurative(item, Figurative.SPACES, CS) == 0`` (or ``!= 0``; also ZEROS and LOW_VALUES)
+    to ``Cobol.text(item, CS).equals(" ".repeat(width))``.
+
+    A figurative constant is its character repeated to the item's length, so for an alphanumeric item of fixed width
+    (in)equality with it is equality of the item's text. Exact from the code alone, so it needs no rule telemetry.
+    Anything else (another item category, a subscript or reference modification, an ordering, a collating sequence)
+    is kept."""
+    lines = java.splitlines()
+    widths = {m[1]: int(m[2]) for m in map(_ALNUM_DECL.match, lines) if m}
+    count = 0
+
+    def plain(m: re.Match[str]) -> str:
+        nonlocal count
+        name, figure, op = m[1], m[2], m[3]
+        if name not in widths:
+            return m[0]
+        count += 1
+        char, width = _FIGURATIVE_CHARS[figure], widths[name]
+        value = f'"{char}"' if width == 1 else f'"{char}".repeat({width})'
+        return f"{'!' if op == '!' else ''}Cobol.text({name}, CS).equals({value})"
+
+    out = [ln if ln.lstrip().startswith(("//", "*", "/*")) else _FIGURATIVE_EQ.sub(plain, ln) for ln in lines]
     return "\n".join(out) + ("\n" if java.endswith("\n") else ""), count
 
 

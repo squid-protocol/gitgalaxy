@@ -1,4 +1,4 @@
-"""#10912: under the idiomatic profile, (in)equality of a PIC X item with a literal is the text's `equals`."""
+"""#10912: under the idiomatic profile, (in)equality of a PIC X item with a literal or a figurative constant is the text's `equals`."""
 
 from __future__ import annotations
 
@@ -72,6 +72,47 @@ def test_a_comment_is_not_rewritten() -> None:
     assert _rewrite(body) == (body, 0)
 
 
+def _rewrite_figurative(expr: str) -> tuple[str, int]:
+    java, count = IDIOM.plain_figurative_equality(DECLS + expr + "\n")
+    return java[len(DECLS) :].rstrip("\n"), count
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        ("(f1_A, Figurative.SPACES, CS) == 0", 'Cobol.text(f1_A, CS).equals(" ".repeat(4))'),
+        ("(f1_A, Figurative.SPACES, CS) != 0", '!Cobol.text(f1_A, CS).equals(" ".repeat(4))'),
+        ("(f1_A, Figurative.LOW_VALUES, CS) == 0", 'Cobol.text(f1_A, CS).equals("\\0".repeat(4))'),
+        ("(f5_J, Figurative.ZEROS, CS) == 0", 'Cobol.text(f5_J, CS).equals("0".repeat(4))'),
+        ("(f6_C, Figurative.SPACES, CS) == 0", 'Cobol.text(f6_C, CS).equals(" ")'),
+    ],
+)
+def test_equality_with_a_figurative_is_equals(before: str, after: str) -> None:
+    one = "    private final Field f6_C = Field.alphanumeric(s_C, 0, 1, false);\n"
+    java, count = IDIOM.plain_figurative_equality(DECLS + one + f"        if (Cobol.compareFigurative{before}) {{\n")
+    assert java.endswith(f"        if ({after}) {{\n") and count == 1
+
+
+@pytest.mark.parametrize(
+    "expr",
+    [
+        "(f2_N, Figurative.ZEROS, CS) == 0",  # numeric
+        "(f3_G, Figurative.SPACES, CS) == 0",  # group
+        "(f4_E, Figurative.SPACES, CS) == 0",  # numeric-edited
+        "(f1_A.at(1), Figurative.SPACES, CS) == 0",
+        "(f1_A.ref(1, 2), Figurative.SPACES, CS) == 0",
+        "(f1_A, Figurative.HIGH_VALUES, CS) == 0",  # X'FF' decodes by code page
+        "(f1_A, Figurative.QUOTES, CS) == 0",
+        "(f1_A, Figurative.SPACES, CS, COLL) == 0",
+        "(f1_A, Figurative.SPACES, CS) > 0",
+        "(f1_A, Figurative.LOW_VALUES, CS) <= 0",
+    ],
+)
+def test_other_figurative_comparisons_keep_the_runtime(expr: str) -> None:
+    body = f"        if (Cobol.compareFigurative{expr}) {{"
+    assert _rewrite_figurative(body) == (body, 0)
+
+
 COBOL = """       IDENTIFICATION DIVISION.
        PROGRAM-ID. LITEQ.
        DATA DIVISION.
@@ -83,6 +124,7 @@ COBOL = """       IDENTIFICATION DIVISION.
        MAIN-PARA.
            IF WS-CODE = "AB" MOVE "1" TO WS-OUT END-IF
            IF CODE-OK MOVE "2" TO WS-OUT END-IF
+           IF WS-CODE = SPACES MOVE "3" TO WS-OUT END-IF
            GOBACK.
 """
 
@@ -95,12 +137,15 @@ def test_translation_rewrites_only_in_the_idiomatic_profile(tmp_path: Path, idio
     stub = "package com.example.service;\n\npublic class LiteqService {\n}\n"
     res = P.translate(source, [], stub, "com.example", idiomatic=idiomatic)
     assert ("Cobol.compare(" in res.java) is not idiomatic
+    assert ("Cobol.compareFigurative(" in res.java) is not idiomatic
     if idiomatic:
         assert res.stats["idiomatic"]["literal_equals"] == 2  # the IF and the 88-level condition-name
+        assert res.stats["idiomatic"]["figurative_equals"] == 1
 
 
 HARNESS = """import com.example.cobolrt.Cobol;
 import com.example.cobolrt.Field;
+import com.example.cobolrt.Figurative;
 import com.example.cobolrt.Storage;
 import java.nio.charset.Charset;
 
@@ -121,6 +166,20 @@ public class Diff {
                         boolean old = Cobol.compare(f, lit, cs) == 0;
                         if (old != Cobol.text(f, cs).equals(padded)) {
                             throw new AssertionError(name + " '" + lit + "' byte " + b + " at " + at);
+                        }
+                    }
+                }
+            }
+            for (Figurative fig : new Figurative[] {Figurative.SPACES, Figurative.ZEROS, Figurative.LOW_VALUES}) {
+                String ch = fig == Figurative.SPACES ? " " : fig == Figurative.ZEROS ? "0" : "\\0";
+                byte[] base = ch.repeat(3).getBytes(cs);
+                for (int at = 0; at < 3; at++) {
+                    for (int b = 0; b < 256; b++) {
+                        System.arraycopy(base, 0, s.bytes, 0, 3);
+                        s.bytes[at] = (byte) b;
+                        boolean old = Cobol.compareFigurative(f, fig, cs) == 0;
+                        if (old != Cobol.text(f, cs).equals(ch.repeat(3))) {
+                            throw new AssertionError(name + " " + fig + " byte " + b + " at " + at);
                         }
                     }
                 }

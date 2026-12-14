@@ -285,7 +285,9 @@ DEFINITION: dict[str, Any] = {
         + r"{1,8}\b[\s\S]{0,4000}?^[ \t]+MEND\b"
         + r"|^"
         + _ID
-        + r"{1,63}[ \t]+(?:DS|DC)[ \t]+[0-9]{0,4}(?:[FHDEXBPZAVY]|CL[0-9]|XL[0-9]|PL[0-9]|BL[0-9])(?![A-Za-z0-9_])",
+        + r"{1,63}[ \t]+(?:DS|DC)[ \t]+[0-9]{0,4}(?:[FHDEXBPZAVY]|CL[0-9]|XL[0-9]|PL[0-9]|BL[0-9])(?![A-Z"
+        + NATIONAL
+        + r"a-z0-9_])",
         re.M | re.I,
     ),
     # Rationale (how_to Step 4 item 8): HLASM is fixed-form -- a `*` in column

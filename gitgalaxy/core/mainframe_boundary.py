@@ -2604,28 +2604,34 @@ def sql_external_calls(code_stream: str, shielded: Callable[[int], bool] | None 
 _REXX_HOST_PATTERNS = (
     # ADDRESS LINKMVS|ATTCHMVS|LINKPGM|ATTCHPGM "MAINPGM ..."
     re.compile(
-        r"(?im)^[ \t]*ADDRESS[ \t]+(?:LINKMVS|ATTCHMVS|LINKPGM|ATTCHPGM)[ \t]+['\"][ \t]*([A-Z@#$][\w@#$]{0,7})\b"
+        r"(?im)^[ \t]*ADDRESS[ \t]+(?:LINKMVS|ATTCHMVS|LINKPGM|ATTCHPGM)[ \t]+['\"][ \t]*([A-Z"
+        + NATIONAL
+        + r"@#$][\w@#$]{0,7})\b"
     ),
     # ADDRESS ISPEXEC "SELECT PGM(MAINPGM)" or "ISPEXEC SELECT PGM(MAINPGM)"
     re.compile(
         r"(?im)^[ \t]*(?:ADDRESS[ \t]+ISPEXEC[ \t]+['\"][^'\"]*?|['\"][ \t]*ISPEXEC[ \t]+[^'\"]*?)"
-        r"\bSELECT[ \t]+[^'\"\n]*?\bPGM[ \t]*\([ \t]*([A-Z@#$][\w@#$]{0,7})[ \t]*\)"
+        r"\bSELECT[ \t]+[^'\"\n]*?\bPGM[ \t]*\([ \t]*([A-Z" + NATIONAL + r"@#$][\w@#$]{0,7})[ \t]*\)"
     ),
     # ADDRESS ISPEXEC "SELECT CMD(%SUBPGM)" or "ISPEXEC SELECT CMD(%SUBPGM)"
     re.compile(
         r"(?im)^[ \t]*(?:ADDRESS[ \t]+ISPEXEC[ \t]+['\"][^'\"]*?|['\"][ \t]*ISPEXEC[ \t]+[^'\"]*?)"
-        r"\bSELECT[ \t]+[^'\"\n]*?\bCMD[ \t]*\([ \t]*%?([A-Z@#$][\w@#$]{0,7})\b"
+        r"\bSELECT[ \t]+[^'\"\n]*?\bCMD[ \t]*\([ \t]*%?([A-Z" + NATIONAL + r"@#$][\w@#$]{0,7})\b"
     ),
     # ADDRESS TSO "EXEC 'USER1.EXEC(SUBPGM)'" or "EXEC 'USER1.EXEC(SUBPGM)'"
     re.compile(
-        r"(?im)^[ \t]*(?:ADDRESS[ \t]+TSO[ \t]+)?[\"'][ \t]*(?:EXEC|EX)[ \t]+['\"][^'\"\n]*?\(([A-Z@#$][\w@#$]{0,7})\)['\"]"
+        r"(?im)^[ \t]*(?:ADDRESS[ \t]+TSO[ \t]+)?[\"'][ \t]*(?:EXEC|EX)[ \t]+['\"][^'\"\n]*?\(([A-Z"
+        + NATIONAL
+        + r"@#$][\w@#$]{0,7})\)['\"]"
     ),
     # ADDRESS TSO "CALL 'USER1.LOAD(MAINPGM)'" or "CALL 'USER1.LOAD(MAINPGM)'"
     re.compile(
-        r"(?im)^[ \t]*(?:ADDRESS[ \t]+TSO[ \t]+)?[\"'][ \t]*CALL[ \t]+['\"][^'\"\n]*?\(([A-Z@#$][\w@#$]{0,7})\)['\"]"
+        r"(?im)^[ \t]*(?:ADDRESS[ \t]+TSO[ \t]+)?[\"'][ \t]*CALL[ \t]+['\"][^'\"\n]*?\(([A-Z"
+        + NATIONAL
+        + r"@#$][\w@#$]{0,7})\)['\"]"
     ),
     # Standalone TSO "%SUBPGM" invocation
-    re.compile(r"(?im)^[ \t]*[\"'][ \t]*%([A-Z@#$][\w@#$]{0,7})(?:[ \t][^\"'\n]*)?[\"'][ \t]*$"),
+    re.compile(r"(?im)^[ \t]*[\"'][ \t]*%([A-Z" + NATIONAL + r"@#$][\w@#$]{0,7})(?:[ \t][^\"'\n]*)?[\"'][ \t]*$"),
 )
 
 

@@ -68,6 +68,7 @@ EXPECTED = {
     ("cobhost.cbl", "TOASM", "ASMSUB.asm", "ASMSUB", "transfer"),
     ("cobhost.cbl", "BOTH", "COBSUB.cbl", "COBSUB", "call"),  # one row; `call` over `transfer`
     ("cobhost.cbl", "CALLTOO", "COBSUB.cbl", "COBSUB", "call"),  # CALL's own row, not a second one
+    ("cobhost.cbl", "LOADS", "COBSUB.cbl", "COBSUB", "call"),  # #10722: LOAD draws a call row too
     ("plihost.pli", "PLIHOST", "COBSUB.cbl", "COBSUB", "call"),
     ("plihost.pli", "PLIHOST", "PLISUB.pli", "PLISUB", "transfer"),
     ("asmhost.asm", "ASMHOST", "COBSUB.cbl", "COBSUB", "call"),

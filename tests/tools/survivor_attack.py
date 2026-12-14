@@ -152,6 +152,7 @@ def port_fact(text: str, mutant: dict[str, Any]) -> dict[str, str] | None:
         return_area_cut,
         eib_resp_unread,
         eib_calen_unread,
+        commarea_size_unread,
         caback_noop,
         caback_after_end,
         caback_commarea_unwritten,
@@ -1138,7 +1139,7 @@ def goto_flag_bit(text: str, spans: dict[str, list[tuple[int, int]]], mutant: di
 
 
 _EIB = "s_DFHEIBLK"
-_EIB_STORE = re.compile(r"^(\s*)Cobol\.store\((f\d+_\w+), BigDecimal\.valueOf\((-?\w+(?:\[[01]\])?)\), (?:true|false), CS\);\s*$")  # fmt: skip
+_EIB_STORE = re.compile(r"^(\s*)Cobol\.store\((f\d+_\w+), BigDecimal\.valueOf\((-?\w+(?:\[[01]\])?|ca\.calen\(\))\), (?:true|false), CS\);\s*$")  # fmt: skip
 _EIB_TIME_DATE_STORE = re.compile(r"^(\s*)Cobol\.store\((f\d+_EIB(?:TIME|DATE)), BigDecimal\.valueOf\(([^;]+)\), (?:true|false), CS\);\s*$")  # fmt: skip
 _RESP_LOCAL = re.compile(r"^(\s*int )(resp\d+)( = )(.+);\s*$")
 _RESP_KEEP = re.compile(r"^\s*(f\d+_\w+) = Cobol\.binary\(BigDecimal\.valueOf\((resp\d+)\), \d+, (?:true|false), (?:true|false), CS\);\s*$")  # fmt: skip
@@ -1278,6 +1279,33 @@ def eib_calen_unread(
     return {"result": "eib-calen-unread", "fact": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen"}  # fmt: skip
 
 
+# ---- CommareaBinding's typed DTO size, while EIBCALEN is never read (#9630) ----
+_TYPED_SIZE = re.compile(r"^\s*(\.typed\(\w+\.class, )([1-9]\d*)(, .*)$")
+_BOUND_CALEN_STORE = re.compile(r"^\s*Cobol\.store\((f\d+_EIBCALEN), BigDecimal\.valueOf\(ca\.calen\(\)\), (?:true|false), CS\);\s*$")  # fmt: skip
+
+
+def commarea_size_unread(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """`.typed(X.class, N, ..)` with another positive size, in a port whose only use of `ca.calen()` is a store into an
+    EIBCALEN nothing reads. In `CommareaBinding` the size only sets `calen` when the task states no EIBCALEN. `calen`
+    then reaches that store, the `layouts() && calen == 0` test (both sizes are positive) and the exact-length view,
+    which needs `task.exactCommarea()`: a runner states that only beside a stated EIBCALEN (`commarea_length`), and then
+    `calen` is that length whatever the size. So no run can tell the two sizes apart."""
+    old = _TYPED_SIZE.match(mutant.get("before") or "")
+    new = _TYPED_SIZE.match(mutant.get("after") or "")
+    if not old or not new or old.group(1, 3) != new.group(1, 3) or old.group(2) == new.group(2):
+        return None
+    state = _eib_unread(text)
+    if state is None:
+        return None
+    uses = [ln for ln in text.splitlines() if _word("calen", ln)]
+    stores = [_BOUND_CALEN_STORE.match(ln) for ln in uses]
+    if not uses or not all(m and m.group(1) in state[0] for m in stores):
+        return None
+    return {"result": "eib-calen-unread", "fact": "the typed size only sets EIBCALEN when the task states none, EIBCALEN is never read and both sizes are positive: the other size is never seen"}  # fmt: skip
+
+
 # ---- caBack never assigned past its no-op (#9630) ----
 _CABACK_DECL = re.compile(r"^\s*private Runnable caBack = \(\) -> \{ \};\s*$")
 _CABACK_ASSIGN = re.compile(r"\bcaBack\s*=(?!=)")
@@ -1357,18 +1385,28 @@ _DFHCA_PLUMB = re.compile(
 )
 
 
+_CABACK_BIND = re.compile(r"^\s*caBack = ca::toCaller;\s*$")
+
+
 def caback_commarea_unwritten(
     text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
 ) -> dict[str, str] | None:
-    """`caBack.run();` deleted in a port whose LINKAGE area (`s_DFHCOMMAREA`) the program never writes: the hand-back
+    """`caBack.run();`, or the one `caBack = ca::toCaller;` that binds it, deleted in a port whose LINKAGE area (`s_DFHCOMMAREA`) the program never writes: the hand-back
     copies the area back to the caller's, so with the area unchanged it hands back the bytes the caller passed. Withheld
     unless every use of `s_DFHCOMMAREA` is the loading / restoring plumbing or a Field declared over it, and every
     such Field appears only as the SOURCE (first argument) of a `Cobol.move(`; any other use, in any form, is a write."""
-    if not _CABACK_RUN.match(mutant.get("before") or "") or not (mutant.get("after") or "").strip().startswith("/*"):
+    before = mutant.get("before") or ""
+    bind = _CABACK_BIND.match(before) is not None
+    if not (bind or _CABACK_RUN.match(before)) or not (mutant.get("after") or "").strip().startswith("/*"):
         return None
     lines = text.splitlines()
+    if bind:
+        # any other live assignment would be what caBack.run() runs instead: only the binding and the no-op may exist
+        live = [ln for ln in lines if _CABACK_ASSIGN.search(ln) and not _CABACK_DECL.match(ln) and not _CABACK_NOOP.match(ln)]  # fmt: skip
+        if len(live) != 1 or not _CABACK_BIND.match(live[0]):
+            return None
     names = [m.group(1) for m in (_DFHCA_FIELD.match(ln) for ln in lines) if m]
-    if not names or "s_DFHCOMMAREA" not in text:
+    if "s_DFHCOMMAREA" not in text:  # no `names`: the program declares no item over the area at all
         return None
     for ln in lines:
         if "s_DFHCOMMAREA" in _DFHCA_PLUMB.sub("", ln) and not _DFHCA_FIELD.match(ln):
@@ -1381,7 +1419,7 @@ def caback_commarea_unwritten(
                 src = re.compile(rf"Cobol\.move\({re.escape(name)}(?:\.ref\([^;]*?\))?, (?!{re.escape(name)}\b)")
                 if m.start() < 11 or not src.match(ln, m.start() - 11):
                     return None
-    return {"result": "caback-commarea-unwritten", "fact": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: the deleted call is never seen"}  # fmt: skip
+    return {"result": "caback-commarea-unwritten", "fact": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen"}  # fmt: skip
 
 
 # ---- the likeliest wrong verdicts -------------------------------------------------------------------------------

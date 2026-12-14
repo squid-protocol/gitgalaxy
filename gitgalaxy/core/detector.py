@@ -3459,7 +3459,13 @@ def _python_property_reads(text: str, called: set[str], own_name: str) -> list[s
     return list(out)
 
 
-def _python_references(text: str, called: set[str], own_name: str) -> list[tuple[str, str]]:
+def _python_references(
+    text: str,
+    called: set[str],
+    own_name: str,
+    *,
+    qualified_called: set[str] | None = None,
+) -> list[tuple[str, str]]:
     """(name, qualifier) for each function name `text` uses as a value, first-seen order.
 
     A candidate is a bare name or `self.x`/`cls.x`, not followed by `(`, `.` or
@@ -3472,10 +3478,13 @@ def _python_references(text: str, called: set[str], own_name: str) -> list[tuple
     """
     local = _python_locals(text)
     signatures = _python_signatures(text)
+    qual_called = called if qualified_called is None else qualified_called
     out: dict[tuple[str, str], None] = {}
     for m in _REF_CANDIDATE.finditer(text):
         prefix, name = m.group(1), m.group(2)
-        if name in _PY_NON_REFERENCES or name == own_name or name in called:
+        if name in _PY_NON_REFERENCES or name == own_name:
+            continue
+        if (not prefix and name in called) or (prefix and name in qual_called):
             continue
         if not prefix and name in local:
             continue
@@ -3607,14 +3616,12 @@ def _ts_leading_decorators(raw_lines: list[str], func_line: int) -> int:
     return count
 
 
-def _python_decorators(safe_code: str, def_idx: int) -> list[tuple[str, str]]:
-    """(leaf, qualifier) for each decorator applied to the def at `def_idx`, outermost first.
+def _python_decorator_block(safe_code: str, def_idx: int) -> tuple[list[tuple[str, str]], str]:
+    """(decorators, dec_args_text) for the contiguous decorator block above `def_idx`.
 
-    Reads the contiguous block of decorator lines directly above the def, at the
-    def's own indentation, argument lines included (`@app.get(\n  "/x",\n)`), in
-    the index-aligned shielded text so a bracket inside a string cannot unbalance
-    it. `@app.post(...)` -> ("post", "app"); `@provide_bucket_name` ->
-    ("provide_bucket_name", ""). Bounded to `_DECORATOR_LOOKBACK_LINES` lines.
+    `decorators` is [(leaf, qualifier), ...], outermost first.
+    `dec_args_text` is the block with `@name` prefixes blanked (newlines kept) when
+    any decorator has arguments `(`, else "".
     """
     line_start = safe_code.rfind("\n", 0, def_idx) + 1
     line_end = safe_code.find("\n", def_idx)
@@ -3640,12 +3647,26 @@ def _python_decorators(safe_code: str, def_idx: int) -> list[tuple[str, str]]:
 
     for i, line in enumerate(lines):
         if line.startswith(indent) and line[len(indent) : len(indent) + 1] == "@" and reaches_def(lines[i:]):
+            block_text = "\n".join(lines[i:])
             out = []
-            for m in _DECORATOR_NAME.finditer("\n".join(lines[i:])):
+            for m in _DECORATOR_NAME.finditer(block_text):
                 parts = m.group(1).rstrip(".").split(".")
                 out.append((parts[-1], ".".join(parts[:-1])))
-            return out
-    return []
+            args_text = _DECORATOR_NAME.sub(lambda m: " " * len(m.group(0)), block_text) if "(" in block_text else ""
+            return out, args_text
+    return [], ""
+
+
+def _python_decorators(safe_code: str, def_idx: int) -> list[tuple[str, str]]:
+    """(leaf, qualifier) for each decorator applied to the def at `def_idx`, outermost first.
+
+    Reads the contiguous block of decorator lines directly above the def, at the
+    def's own indentation, argument lines included (`@app.get(\n  "/x",\n)`), in
+    the index-aligned shielded text so a bracket inside a string cannot unbalance
+    it. `@app.post(...)` -> ("post", "app"); `@provide_bucket_name` ->
+    ("provide_bucket_name", ""). Bounded to `_DECORATOR_LOOKBACK_LINES` lines.
+    """
+    return _python_decorator_block(safe_code, def_idx)[0]
 
 
 # Module-level Python text: blanked `class Name` headers (a class statement is
@@ -3667,6 +3688,7 @@ _RECV_ASSIGN = re.compile(
 )
 # #8161 (Y1): a module-level (column 0) binding `name = ...` / `name: T = ...`
 _PY_MODULE_ASSIGN = re.compile(r"(?m)^(" + _PY_NAME + r")[ \t]*(?::[^=\n]{1,200})?=(?!=)")
+_RECV_SELF_ASSIGN = re.compile(r"(?m)^[ \t]*(self\." + _PY_NAME + r")[ \t]*(?::[^=\n]{1,120})?=(?!=)")
 _RECV_CTOR = re.compile(r"(?:await[ \t]+)?(" + _RECV_DOTTED + r")[ \t]*\(")
 _RECV_WITH = re.compile(
     r"\bwith[ \t]+(?:await[ \t]+)?(" + _RECV_DOTTED + r")[ \t]*\([^\n]{0,300}?\bas[ \t]+(" + _PY_NAME + r")"
@@ -3676,6 +3698,14 @@ _RECV_WITH = re.compile(
 _RECV_FOR = re.compile(r"\bfor(?:[ \t]++|[ \t]+(?=[ \t]{2}in\b))([^\n]{1,200}?)[ \t]++in\b")
 _RECV_HEADER = re.compile(r"\bdef[ \t]+[" + ID_CONTINUE + r"]+[ \t]*\(([^)]{0,2000})\)", re.S)
 _RECV_PARAM = re.compile(r"(?:^|,)[ \t\n]*\*{0,2}(" + _PY_NAME + r")[ \t]*:[ \t]*[\"']?(" + _RECV_DOTTED + r")")
+_PY_RETURN_TYPE = re.compile(
+    r"\A(?:async[ \t]+)?def[ \t]+["
+    + ID_CONTINUE
+    + r"]+[ \t]*\([^)]{0,2000}\)[ \t]*->[ \t]*[\"']?("
+    + _RECV_DOTTED
+    + r")[\"']?[ \t]*:",
+    re.S,
+)
 
 
 def _python_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
@@ -6586,6 +6616,10 @@ class StructuralExtractor:
         # #3642 (C8): (unit, its block, its rules) for each unit one segment's
         # slicing scanned for calls; _function_slice resolves them.
         self._call_scans: list[tuple[FunctionNode, str, dict[str, Any]]] | None = None
+        # The file's literal shields and keyword-method scans, by their arguments: each is a pure function of them, and
+        # the file-level passes (coding_analysis per rule, the slicer, splice) ask for the same text several times.
+        # Reset per file in `splice`.
+        self._shield_memo: dict[tuple[Any, ...], Any] = {}
         # #5699: units (name, start line) that call their own bare name; a method of one keeps the call
         self._bare_self_units: set[tuple[str, int]] = set()
         # #5699: the subset of those whose header names a receiver (Go `func (s *S) f(`): a method with no enclosing class
@@ -6794,6 +6828,7 @@ class StructuralExtractor:
         """
         self.raw_content_lines = raw_content.splitlines() if raw_content else []
         self._shielded_segments = {}
+        self._shield_memo = {}
         # The positional comment passes call re/str methods on this stream directly
         # (outside the doc pass's try). A caller with a stubbed Prism hands in a
         # non-str; read that as "no positional surface", as "" already is.
@@ -8849,7 +8884,7 @@ class StructuralExtractor:
                         class_methods = rule_name == "func_start" and seg_lang in ("javascript", "typescript")
                         if class_methods and _TS_JS_KEYWORD_METHOD.search(seg_code):
                             safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
-                            matches = _ts_js_merge_matches(matches, _ts_js_keyword_methods(safe_seg, seg_lang))
+                            matches = _ts_js_merge_matches(matches, self._ts_js_keyword_methods(safe_seg, seg_lang))
                         # #10124: the file-level `args` count includes the same keyword-named method headers.
                         if (
                             rule_name == "args"
@@ -8857,7 +8892,9 @@ class StructuralExtractor:
                             and _TS_JS_KEYWORD_METHOD.search(seg_code)
                         ):
                             safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
-                            matches = _ts_js_merge_args_matches(matches, _ts_js_keyword_methods(safe_seg, seg_lang))
+                            matches = _ts_js_merge_args_matches(
+                                matches, self._ts_js_keyword_methods(safe_seg, seg_lang)
+                            )
                         # #10124: drop control statements, as the slicer does; `args` counts them too.
                         if (
                             rule_name in ("func_start", "args")
@@ -9076,6 +9113,16 @@ class StructuralExtractor:
     # galaxyscope:ignore sec_high_risk_execution
 
     def _apply_literal_shield(self, text: str, lang_id: str | None = None) -> str:
+        """`_shield_literals` once per (text, language) per file: it is pure, and the file's text is shielded by
+        splice, the slicer and the call scan alike."""
+        key = ("literal", text, lang_id)
+        memo = self._shield_memo
+        shielded = memo.get(key)
+        if shielded is None:
+            shielded = memo[key] = self._shield_literals(text, lang_id)
+        return cast(str, shielded)
+
+    def _shield_literals(self, text: str, lang_id: str | None = None) -> str:
         """
         The Smarter Atomic Literal Shield: Handles C++ Raw Strings, Python Triple Quotes,
         and safely isolates Heredocs to prevent Quote Desynchronization.
@@ -10398,6 +10445,28 @@ class StructuralExtractor:
     def _build_brace_safe_stream(
         self, code: str, lang_id: str, keep_interpolations: bool = False, blank_directives: bool = True
     ) -> str:
+        """`_brace_safe_stream` once per arguments per file: it is pure, and coding_analysis (per rule), the slicer,
+        splice and the `outside_literals` filter each build the same file's stream."""
+        key = ("brace", code, lang_id, keep_interpolations, blank_directives)
+        memo = self._shield_memo
+        safe = memo.get(key)
+        if safe is None:
+            safe = memo[key] = self._brace_safe_stream(code, lang_id, keep_interpolations, blank_directives)
+        return cast(str, safe)
+
+    def _ts_js_keyword_methods(self, safe: str, lang_id: str) -> list[tuple[re.Match[str], str]]:
+        """`_ts_js_keyword_methods` once per (brace-safe stream, language) per file: coding_analysis's func_start and
+        args counts and the slicer each scan the same stream. A fresh list each time; the matches are immutable."""
+        key = ("keyword_methods", safe, lang_id)
+        memo = self._shield_memo
+        found = memo.get(key)
+        if found is None:
+            found = memo[key] = _ts_js_keyword_methods(safe, lang_id)
+        return list(found)
+
+    def _brace_safe_stream(
+        self, code: str, lang_id: str, keep_interpolations: bool = False, blank_directives: bool = True
+    ) -> str:
         """
         Shields string/char literals and (for C-family languages) dead
         #if/#else macro branches so a brace-balance scan isn't fooled by a
@@ -11119,7 +11188,7 @@ class StructuralExtractor:
         keyword_params: dict[int, str] = {}  # by where the name ends
         object_owners: _TsJsObjectOwners | None = None  # #10124: built at the first object member
         if lang_id in ("javascript", "typescript"):
-            keyword_methods = _ts_js_keyword_methods(safe_code, lang_id)
+            keyword_methods = self._ts_js_keyword_methods(safe_code, lang_id)
             matches = _ts_js_drop_statements(_ts_js_merge_matches(matches, keyword_methods), safe_code, lang_id)
             keyword_params = {m.end(1): params for m, params in keyword_methods}
         member_starts: dict[int, int] = {}  # #10124: same-line decorated members, by where the name ends
@@ -13064,13 +13133,15 @@ class StructuralExtractor:
             )
 
             if lang_id and self.languages.get(lang_id, {}).get("decorator_edges"):
-                decorators = _python_decorators(safe_code, start_idx)
+                decorators, dec_args_text = _python_decorator_block(safe_code, start_idx)
                 sat["decorated_by"] = list(dict.fromkeys(leaf for leaf, _ in decorators))
                 sat["decorated_by_qualifiers"] = {}
                 for leaf, qualifier in decorators:
                     seen = sat["decorated_by_qualifiers"].setdefault(leaf, [])
                     if qualifier not in seen:
                         seen.append(qualifier)
+                if dec_args_text:
+                    self._merge_python_decorator_args(sat, dec_args_text, rules, name)
                 # #8857: the decorator lines sit above the def, outside the
                 # [start_idx, end_idx) span the hit_vector is bisected from.
                 if decorators:
@@ -13130,6 +13201,58 @@ class StructuralExtractor:
 
         return satellites, sum_fxn_impact
 
+    def _merge_python_decorator_args(
+        self, sat: FunctionNode, dec_args_text: str, rules: dict[str, Any], name: str
+    ) -> None:
+        """Extract function references from a Python decorator's argument list.
+
+        The calls in it (`Depends(get_db)`) run once, when the enclosing scope defines the function, not when the
+        function runs: the module- or class-level unit already carries them, so they are only read here to tell a
+        called name from a referenced one, never added to this unit's `calls_out_to` (the tree-sitter oracle puts
+        them outside the function, #11000).
+        """
+        own_leaf = _UNIT_NAME_SEPARATORS.split(name)[-1]
+        invocation_pattern = rules.get("calls_out")
+        calls_out: list[str] = list(sat.get("calls_out_to") or [])
+        quals: dict[str, list[str]] = dict(sat.get("calls_out_qualifiers") or {})
+        if isinstance(invocation_pattern, re.Pattern):
+            lang_ignore = rules.get("_calls_out_ignore") or frozenset()
+            global_exempt = _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS.get(self.primary_lang_id, frozenset())
+            seps = _qualifier_separators(self.primary_lang_id)
+            group_idx = 1 if invocation_pattern.groups >= 1 else 0
+            for m in invocation_pattern.finditer(dec_args_text):
+                callee = m.group(group_idx)
+                pos = m.start(group_idx)
+                if (
+                    not callee
+                    or callee == own_leaf
+                    or (callee in _CALLS_OUT_GLOBAL_IGNORE and callee not in global_exempt)
+                    or callee in lang_ignore
+                ):
+                    continue
+                qualifier = _call_qualifier(dec_args_text, pos, seps)
+                if callee not in calls_out:
+                    calls_out.append(callee)
+                seen_q = quals.setdefault(callee, [])
+                if qualifier not in seen_q:
+                    seen_q.append(qualifier)
+
+        if self.languages.get(self.primary_lang_id, {}).get("reference_edges"):
+            bare_invoked = {c for c in calls_out if "" in quals.get(c, ())}
+            self_invoked = {c for c in calls_out if "self" in quals.get(c, ()) or "cls" in quals.get(c, ())}
+            refs_to: list[str] = list(sat.get("references_to") or [])
+            ref_quals: dict[str, list[str]] = dict(sat.get("references_qualifiers") or {})
+            for ref, qualifier in _python_references(
+                dec_args_text, bare_invoked, own_leaf, qualified_called=self_invoked
+            ):
+                if ref not in refs_to:
+                    refs_to.append(ref)
+                seen_rq = ref_quals.setdefault(ref, [])
+                if qualifier not in seen_rq:
+                    seen_rq.append(qualifier)
+            sat["references_to"] = refs_to
+            sat["references_qualifiers"] = ref_quals
+
     def _module_level_unit(
         self, code: str, satellites: list[FunctionNode], rules: dict[str, Any], offset: int
     ) -> FunctionNode | None:
@@ -13155,6 +13278,11 @@ class StructuralExtractor:
             offset + 1,
             offset + code.count("\n") + 1,
             rules,
+            # A module has no parameter list, and a calls-only unit is in no function count. The generic args search
+            # ran the language's `args` rule over the blanked module text -- mostly runs of spaces, where JavaScript's
+            # rule backtracks for seconds per file (react: 13 s on a 156-line file, 60 s timeouts dropping files).
+            args_count_override=0,
+            calls_only=True,
         )
         # Calls only: no weight of its own, so no file's magnitude or impact
         # moves, and mass/report consumers skip it (`calls_only`).
@@ -15915,6 +16043,7 @@ class StructuralExtractor:
         args_count_override: int | None = None,
         exclude_spans: list[tuple[int, int]] | None = None,
         name_is_macro_argument: bool = False,
+        calls_only: bool = False,
     ) -> tuple[FunctionNode, float]:
         """
         Calculates the structural weight, algorithmic complexity, and hit vector
@@ -15945,6 +16074,10 @@ class StructuralExtractor:
         existence detector, see language_standards.py's own comment), which can never
         represent "how many parameters" from one match. Only ABAP's `_slice_by_labels`
         caller passes this today, via its own dedicated counter.
+
+        `calls_only`: the unit is a calls-only bucket (the module unit). No reader takes its `token_mass` (the
+        function table and every per-function statistic skip `calls_only` units, and `synthetic_unit_data` keeps
+        only its call fields), so the tokenizer pass over the whole module text is skipped and it is None.
         """
         args_pattern = rules.get("args")
 
@@ -16023,7 +16156,9 @@ class StructuralExtractor:
         # header, so the arity derivation below stays valid (the filtered hit count is one per list, not an arity).
         if scoped_args_filter and scoped_args_filter != "outside_literals":
             args_count = hit_vector.get("args", 0)
-        elif args_pattern and hasattr(args_pattern, "search"):
+        # The override (#1918, below) replaces whatever this derives, so with one the search is skipped outright: it
+        # only computes args_count, and on the blanked module text it could run for seconds (JavaScript's `args`).
+        elif args_count_override is None and args_pattern and hasattr(args_pattern, "search"):
             try:
                 arg_match = args_pattern.search(args_search_text if args_search_text is not None else block)
                 if arg_match:
@@ -16298,6 +16433,8 @@ class StructuralExtractor:
         # invocation families name their callee with a verb or by position and
         # carry no qualifier: their map stays empty, meaning "not captured".
         qualifiers_seen: dict[str, list[str]] = {}
+        bare_invoked: set[str] = set()
+        self_invoked: set[str] = set()
         expr_chains_seen: dict[str, list[str]] = {}
         # #3835: argument counts per callee, where overloads are chosen by them
         arities_seen: dict[str, list[int]] = {}
@@ -16500,6 +16637,11 @@ class StructuralExtractor:
                         marked = VARIABLE_QUALIFIER  # #10128: `(*fp)(` is whatever the pointer holds
                     if marked not in seen:
                         seen.append(marked)
+                    if not is_decl:
+                        if not marked:
+                            bare_invoked.add(callee)
+                        elif marked in ("self", "cls"):
+                            self_invoked.add(callee)
                     if marked == "<expr>" and not is_send:
                         chain = extract_expr_chain(
                             safe_block,
@@ -16772,6 +16914,8 @@ class StructuralExtractor:
         kt_scope_text: str | None = None
         if receiver_text is not None and self.languages.get(self.primary_lang_id, {}).get("calls_out_receiver_types"):
             receivers = {q for c in calls_out for q in qualifiers_seen.get(c, ()) if q and q != "<expr>"}
+            if self.primary_lang_id in ("python", "embedded_python"):
+                receivers |= {m.group(1) for m in _RECV_SELF_ASSIGN.finditer(receiver_text)}
             if self.primary_lang_id == "cpp":
                 # Also type the base of 1-hop dotted C++ receivers (`pipe.read_end` -> `pipe`) and chains.
                 receivers |= {q.partition(".")[0] for q in receivers if "." in q}
@@ -16858,11 +17002,21 @@ class StructuralExtractor:
 
         references: list[tuple[str, str]] = []
         property_reads: list[str] = []
+        return_type: str | None = None
         if receiver_text is not None and self.languages.get(self.primary_lang_id, {}).get("reference_edges"):
             # `invoked`, not every capture: a nested `def f(` header is not a call,
-            # and `return f` is then a reference to it
-            references = _python_references(receiver_text, invoked, _UNIT_NAME_SEPARATORS.split(name)[-1])
+            # and `return f` is then a reference to it. Separate bare vs self/cls
+            # calls so `d.cancel()` does not hide a bare `canceller=cancel` reference.
+            references = _python_references(
+                receiver_text,
+                bare_invoked,
+                _UNIT_NAME_SEPARATORS.split(name)[-1],
+                qualified_called=self_invoked,
+            )
             property_reads = _python_property_reads(receiver_text, invoked, _UNIT_NAME_SEPARATORS.split(name)[-1])
+            ret_m = _PY_RETURN_TYPE.match(receiver_text)
+            if ret_m:
+                return_type = ret_m.group(1).rsplit(".", 1)[-1]
         reference_quals: dict[str, list[str]] = {}
         for ref, qualifier in references:
             seen_q = reference_quals.setdefault(ref, [])
@@ -16903,6 +17057,7 @@ class StructuralExtractor:
             },
             "references_qualifiers": reference_quals,
             "calls_out_receiver_types": receiver_types,
+            "return_type": return_type,
             "transfers_to": transfers,
             "calls_out_qualifiers": {c: qualifiers_seen[c] for c in calls_out if c in qualifiers_seen},
             "calls_out_arities": {c: arities_seen[c] for c in calls_out if arities_seen.get(c)},
@@ -16930,7 +17085,7 @@ class StructuralExtractor:
             "hit_vector": hit_vector,
             "keyword_density": round(keyword_density, 3),
             "coding_loc": coding_loc,
-            "token_mass": get_token_mass(block),
+            "token_mass": None if calls_only else get_token_mass(block),
         }
         if ctor_forms:
             sat["ctor_forms"] = ctor_forms

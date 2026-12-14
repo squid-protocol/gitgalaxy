@@ -252,7 +252,12 @@ DEFINITION: dict[str, Any] = {
         # object literal methods (foo: function), and ES6 methods.
         "func_start": re.compile(
             r"(?:"
-            r"\b(?:async\s+)?function\s*\*?\s+[" + ID_START + r"$][" + ID_CONTINUE + r"$]*(?=\s*\()|"
+            # The `*` of `function*` owns the blanks before it: `\s*\*?\s+` split the blank run after a bare
+            # `function` every way before failing, quadratic in the run -- and the module unit's text (#10172) leaves
+            # every top-level `function` keyword followed by its blanked body (react: 1.5 s on one file). Same
+            # language (`\s* \*? \s+` = `(\s*\*)? \s+`), no group, and the name starts at the first char that is
+            # neither blank nor `*`, so every match is unchanged.
+            r"\b(?:async\s+)?function(?:\s*\*)?\s+[" + ID_START + r"$][" + ID_CONTINUE + r"$]*(?=\s*\()|"
             # =====================================================================
             # [ THE VERTICAL ASSIGNMENT SHIELD ] (Hard-learned lesson from Pathological Fuzzer)
             # PURPOSE: JavaScript developers frequently format complex asynchronous

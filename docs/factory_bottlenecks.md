@@ -36,6 +36,23 @@ Each of these misled someone on 2026-11-01.
 
 ## Entries, newest first
 
+### The det port's jumps out of program.py (2026-12-14): open PR (Part of #7444)
+
+- **Hypothesis:** `det/program.py` held 7 of 63 plan-held runs in the week to 12-14. Its GO TO structuring family
+  (`structurable`, `jump_plan`, `exit_gotos`, `handle_exits` and their helpers) is the one seam whose commits rarely
+  leave it, so in its own module a jumps slice no longer waits on a typed-lifting, variants or CICS slice.
+- **Change:** the family (26 top-level names, 517 lines) moved byte for byte to `det/jumps.py`; `program.py` imports
+  every name back, so `program.structurable` and the rest still resolve. No registry: no chain every slice edits.
+- **Measurement:** of the 7 jumps commits to `program.py` since 11-16, 3 edited only the family (3f6256ef07,
+  98086f35a1, 0e2a4db7b5). 135404cf42's host lines were the one-time move of the setup into `jump_plan`. The other
+  3 also edited `_translate`'s Java emission (the Leave class, the depth guard), which stays in the generator. Not yet
+  replayed against holds.
+- **Verdict:** open PR.
+- **Follow-up:** re-measure `program.py` holds in the 12-21 conflict job. The variants family (`variant_code`,
+  `record_views`) is the next seam, but each of its 3 commits also edited `_translate` (12 to 17 lines), so moving it
+  alone would not end the holds. `gitgalaxy/core/detector.py` (9 holds) needs its 8 literal workflow path filters
+  turned into a glob before a family module can leave it.
+
 ### Full CI run twice on one commit (2026-12-06): measured, not built (#7497)
 
 - **Hypothesis:** when the shepherd drops a head it cancels the runs, `shepherd:retrying` re-runs them and

@@ -1079,6 +1079,18 @@
    "reason": "ZC-LENGTH (f8_ZC_LENGTH) is defined in WORKING-STORAGE but never referenced in PROCEDURE DIVISION."
   },
   {
+   "id": "d5bb9383a2",
+   "op": "CON",
+   "line": 214,
+   "before": ".typed(ZecspltDfhcommarea.class, 1, (dto, area) -> in_ZecspltDfhcommarea(dto, area, 0), (dto, area) -> fill_ZecspltDfhcommarea(dto, area, 0))",
+   "after": ".typed(ZecspltDfhcommarea.class, 2, (dto, area) -> in_ZecspltDfhcommarea(dto, area, 0), (dto, area) -> fill_ZecspltDfhcommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "the typed size only sets EIBCALEN when the task states none, EIBCALEN is never read and both sizes are positive: the other size is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "d18f7ef3da",
    "op": "DEL",
    "line": 215,
@@ -1090,6 +1102,30 @@
     "entry-only-1",
     "link-3-two-maps",
     "link-bytes-3"
+   ]
+  },
+  {
+   "id": "2fe6ddf158",
+   "op": "DEL",
+   "line": 216,
+   "before": "caBack = ca::toCaller;",
+   "after": "/* caBack = ca::toCaller; */",
+   "verdict": "equivalent",
+   "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
+   "tried": [
+    "caback-commarea-unwritten"
+   ]
+  },
+  {
+   "id": "9cde2192dc",
+   "op": "DEL",
+   "line": 217,
+   "before": "Cobol.store(f32_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS);",
+   "after": "/* Cobol.store(f32_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f32_EIBCALEN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {

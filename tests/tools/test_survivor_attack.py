@@ -1747,3 +1747,60 @@ def test_a_method_the_runtime_calls_back_is_not_dead():
     )
     live = sa.live_methods(text)
     assert {"runTask", "paragraphCount", "abended"} <= live and "unused" not in live
+
+
+# ---- #9630: the CommareaBinding entry shape (#10975) ----
+_BOUND_TXT = _EIBTXT.replace(
+    "f121_EIBCALEN.get(); }",
+    "f142_EIBRESP.get(); }\n"
+    "        CommareaBinding ca = CommareaBinding.of(task, s_DFHCOMMAREA, CS)\n"
+    "                .typed(X.class, 13, a, b)\n"
+    "                .bind();\n"
+    "        Cobol.store(f121_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS);",
+)
+_TS = "                .typed(X.class, 13, a, b)"
+_BS = "        Cobol.store(f121_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS);"
+
+
+def _result(text, before, after):
+    got = _plumb(text, before, after)
+    return got["result"] if got else None
+
+
+def test_bound_eibcalen_store_and_typed_size_are_settled_while_eibcalen_is_unread_9630():
+    assert _result(_BOUND_TXT, _BS, "        /* " + _BS.strip() + " */") == "eib-resp-unread"
+    assert _result(_BOUND_TXT, _TS, _TS.replace("13", "14")) == "eib-calen-unread"
+    assert _result(_BOUND_TXT, _TS, _TS.replace("13", "12")) == "eib-calen-unread"
+
+
+def test_bound_eibcalen_shapes_are_withheld_when_the_length_can_be_seen_9630():
+    read = _BOUND_TXT.replace("f142_EIBRESP.get(); }", "f142_EIBRESP.get(); f121_EIBCALEN.get(); }")
+    assert _result(read, _BS, "        /* " + _BS.strip() + " */") is None
+    assert _result(read, _TS, _TS.replace("13", "14")) is None
+    other = _BOUND_TXT.replace(_BS, _BS + "\n        say(ca.calen());")
+    assert _result(other, _TS, _TS.replace("13", "14")) is None
+    assert _result(_BOUND_TXT.replace(_BS + "\n", ""), _TS, _TS.replace("13", "14")) is None  # no use to vouch for
+    assert _result(_BOUND_TXT, _TS, _TS.replace("13", "0")) is None  # 0 changes the layouts() test
+    assert _result(_BOUND_TXT, _TS, _TS.replace("a, b", "b, b")) is None
+
+
+_BIND = "        caBack = ca::toCaller;"
+_DFHCA_BOUND = _DFHCA_TXT.replace("        caBack = () -> fill_X(x, s_DFHCOMMAREA, 0);", _BIND)
+
+
+def _unbound(text):
+    return _result(text, _BIND, "        /* caBack = ca::toCaller; */") == "caback-commarea-unwritten"
+
+
+def test_caback_binding_deleted_is_settled_while_the_linkage_area_is_unwritten_9630():
+    assert _unbound(_DFHCA_BOUND)
+    write = _DFHCA_BOUND.replace(_BIND, _BIND + "\n        s_DFHCOMMAREA.bytes[0] = 1;")
+    assert not _unbound(write)
+    target = _DFHCA_BOUND.replace("f2_A, CS)", "f1_DFHCOMMAREA, CS)")
+    assert not _unbound(target)
+    nameless = _DFHCA_BOUND.replace("    private final Field f1_DFHCOMMAREA = Field.group(s_DFHCOMMAREA, 0, 32767);\n", "")
+    nameless = nameless.replace("        Cobol.move(f1_DFHCOMMAREA.ref(1, Integer.valueOf(160)), f2_A, CS);\n", "")
+    assert _unbound(nameless)  # no item over the area: nothing can write it
+    assert not _unbound(nameless.replace(_BIND, _BIND + "\n        fill(s_DFHCOMMAREA);"))
+    second = _DFHCA_BOUND.replace(_BIND, _BIND + "\n        caBack = this::copy;")
+    assert not _unbound(second)

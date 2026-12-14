@@ -90,7 +90,21 @@ typedef struct {
     unsigned char *out;
     size_t outlen;
     int prevknown;    /* `at` is the previous segment for GA / GK */
+    int tp;           /* #4893 (I7): IMS TM PCB (I/O PCB or Alternate TP PCB) */
+    int is_io;        /* 1 only for the I/O PCB */
+    int modifiable;   /* 1 for a modifiable Alternate TP PCB (TPPCB *) */
+    char tp_dest[9];
+    char tp_mod[9];
+    unsigned char **tp_buf;
+    int *tp_len;
+    int tp_nbuf, tp_cap;
 } Pcb;
+typedef struct {
+    char dest[9], mod[9];
+    unsigned char **segs;
+    int *lens;
+    int nsegs;
+} TmMsg;
 typedef struct {
     char name[9];
     Node root; /* a virtual node: its children are the root segments */
@@ -101,6 +115,11 @@ static Fld *flds;
 static Db *dbs;
 static int capseg, capfld, capdb;
 static Pcb pcbs[MAXPCB];
+static Pcb io_pcb; /* #4893 (I7): bound by GGDLIBMP for IMS TM message calls */
+static int has_io_pcb;
+static TmMsg *tm_in, *tm_out;
+static int n_tm_in, cap_tm_in, n_tm_out, cap_tm_out;
+static int tm_next, tm_cur = -1, tm_seg, tm_seq, tm_present;
 static int nseg, nfld, ndb, npcb, loaded, refused;
 static int bmp; /* 1 in a BMP entered by GGDLIBMP: PCB numbers of an EXEC DLI count the I/O PCB (#5857) */
 
@@ -272,6 +291,17 @@ static void read_psb(void) {
     npcb = 0;
     while (fgets(line, sizeof line, f)) {
         int n = sscanf(line, "%7s %63s %63s %d %63s %1s", kind, a, b, &k, fmt, more);
+        if (n >= 2 && !strcmp(kind, "TPPCB")) {
+            if (npcb == MAXPCB) refuse("more than 2500 database PCBs in a PSB");
+            Pcb *p = &pcbs[npcb];
+            memset(p, 0, sizeof *p);
+            p->db = -1;
+            p->tp = 1;
+            p->modifiable = !strcmp(a, "*");
+            if (!p->modifiable) snprintf(p->tp_dest, 9, "%.8s", a);
+            npcb++;
+            continue;
+        }
         if (n < 4) continue;
         int gsam = !strcmp(kind, "GSAM");
         if (!gsam && strcmp(kind, "PCB")) continue;
@@ -337,17 +367,106 @@ int GGDLINIT(void) { /* its arguments are read from libcob: a PSB's PCB count is
     return 0;
 }
 
-/* A BMP's driver (#5857, the twin of DetDli.enterBmp): argument 1 is the I/O PCB, the rest the DB PCBs in PSB order. */
+/* ---- IMS TM helpers (register I7, #4893) ---------------------------------------------------------------------- */
+static int tm_unhex(const char *h, unsigned char **out) {
+    int n = (int)strlen(h) / 2;
+    unsigned char *buf = malloc(n > 0 ? (size_t)n : 1);
+    for (int i = 0; i < n; i++) {
+        unsigned v = 0;
+        sscanf(h + 2 * i, "%2x", &v);
+        buf[i] = (unsigned char)v;
+    }
+    *out = buf;
+    return n;
+}
+
+static void init_tp_mask(Pcb *p, int len) {
+    int n = p->is_io ? (len < 36 ? len : 36) : 12;
+    memset(p->mask, ' ', (size_t)n);
+    if (p->tp_dest[0]) memcpy(p->mask, p->tp_dest, strlen(p->tp_dest));
+    if (p->is_io && len >= 24) {
+        put_fullword(p->mask + 12, 0);
+        put_fullword(p->mask + 16, 0);
+        put_fullword(p->mask + 20, 0);
+    }
+}
+
+static void load_tm(void) {
+    n_tm_in = n_tm_out = tm_next = tm_seg = tm_seq = tm_present = 0;
+    tm_cur = -1;
+    FILE *f = open_in("tm.in");
+    if (!f) return;
+    tm_present = 1;
+    static char line[65536];
+    while (fgets(line, sizeof line, f)) {
+        char *tok = strtok(line, " \t\r\n");
+        if (!tok || strcmp(tok, "MSG") != 0) continue;
+        char *dest = strtok(NULL, " \t\r\n");
+        char *mod = strtok(NULL, " \t\r\n");
+        if (!dest || !mod) continue;
+        tm_in = grow(tm_in, n_tm_in, &cap_tm_in, sizeof *tm_in);
+        TmMsg *m = &tm_in[n_tm_in++];
+        memset(m, 0, sizeof *m);
+        if (strcmp(dest, "-") != 0) snprintf(m->dest, 9, "%.8s", dest);
+        if (strcmp(mod, "-") != 0) snprintf(m->mod, 9, "%.8s", mod);
+        int scap = 0;
+        char *hx;
+        while ((hx = strtok(NULL, " \t\r\n")) != NULL) {
+            if (m->nsegs == scap) {
+                scap = scap ? scap * 2 : 4;
+                m->segs = realloc(m->segs, (size_t)scap * sizeof *m->segs);
+                m->lens = realloc(m->lens, (size_t)scap * sizeof *m->lens);
+            }
+            m->lens[m->nsegs] = tm_unhex(hx, &m->segs[m->nsegs]);
+            m->nsegs++;
+        }
+    }
+    fclose(f);
+}
+
+static void flush_tp(Pcb *p) {
+    if (!p || !p->tp_nbuf) return;
+    tm_out = grow(tm_out, n_tm_out, &cap_tm_out, sizeof *tm_out);
+    TmMsg *m = &tm_out[n_tm_out++];
+    memset(m, 0, sizeof *m);
+    snprintf(m->dest, 9, "%.8s", p->tp_dest);
+    snprintf(m->mod, 9, "%.8s", p->tp_mod);
+    m->segs = p->tp_buf;
+    m->lens = p->tp_len;
+    m->nsegs = p->tp_nbuf;
+    p->tp_buf = NULL;
+    p->tp_len = NULL;
+    p->tp_nbuf = p->tp_cap = 0;
+    p->tp_mod[0] = '\0';
+    tm_present = 1;
+}
+
+static void flush_all_tp(void) {
+    if (has_io_pcb) flush_tp(&io_pcb);
+    for (int i = 0; i < npcb; i++)
+        if (pcbs[i].tp) flush_tp(&pcbs[i]);
+}
+
+/* A BMP / MPP driver (#5857, I7, twin of DetDli.enterBmp): arg 1 is the I/O PCB, the rest alt/DB PCBs in PSB order. */
 static int scheduled;
 int GGDLIBMP(void) {
     load();
     read_psb();
     if (npcb + 1 > MAXAREAS) refuse("an entry of more than 192 PCB areas"); /* the I/O PCB is one */
     if (cob_get_num_params() != npcb + 1) refuse("a BMP whose USING does not list the I/O PCB and one area per PCB of the PSB");
+    memset(&io_pcb, 0, sizeof io_pcb);
+    io_pcb.db = -1;
+    io_pcb.tp = 1;
+    io_pcb.is_io = 1;
+    io_pcb.mask = cob_get_param_data(1);
+    has_io_pcb = 1;
+    if (cob_get_param_size(1) >= 36) init_tp_mask(&io_pcb, (int)cob_get_param_size(1));
     for (int i = 0; i < npcb; i++) {
         pcbs[i].mask = cob_get_param_data(i + 2);
-        init_mask(&pcbs[i]);
+        if (pcbs[i].tp) init_tp_mask(&pcbs[i], 12);
+        else init_mask(&pcbs[i]);
     }
+    load_tm();
     bmp = 1;
     scheduled = 1;
     return 0;
@@ -384,6 +503,22 @@ static void write_dbs(void) {
         FILE *f = fopen(path, "wb");
         if (!f) refuse("an unwritable GGDLI_OUT");
         if (pcbs[i].outlen) fwrite(pcbs[i].out, 1, pcbs[i].outlen, f);
+        fclose(f);
+    }
+    flush_all_tp();
+    if (tm_present) {
+        char path[4096];
+        snprintf(path, sizeof path, "%s/tm.out", out);
+        FILE *f = fopen(path, "w");
+        if (!f) refuse("an unwritable GGDLI_OUT");
+        for (int i = 0; i < n_tm_out; i++) {
+            fprintf(f, "OUT %s %s", tm_out[i].dest[0] ? tm_out[i].dest : "-", tm_out[i].mod[0] ? tm_out[i].mod : "-");
+            for (int j = 0; j < tm_out[i].nsegs; j++) {
+                fputc(' ', f);
+                for (int k = 0; k < tm_out[i].lens[j]; k++) fprintf(f, "%02X", tm_out[i].segs[j][k]);
+            }
+            fputc('\n', f);
+        }
         fclose(f);
     }
 }
@@ -867,6 +1002,7 @@ static int allows(const Pcb *p, char what) {
 }
 
 static Pcb *find_pcb(unsigned char *mask) {
+    if (has_io_pcb && io_pcb.mask == mask) return &io_pcb;
     for (int i = 0; i < npcb; i++)
         if (pcbs[i].mask == mask) return &pcbs[i];
     refuse("a PCB the program was not passed");
@@ -1310,6 +1446,86 @@ static void gsam_call(Pcb *p, const char *fn, P *args, int n) {
     status(p, "  ");
 }
 
+/* IMS TM call on I/O PCB or Alternate TP PCB (register I7, #4893; twin of DetDli.tmCall) */
+static void tm_call(Pcb *p, const char *fn, P *args, int n) {
+    if (!strcmp(fn, "GU  ")) {
+        if (!p->is_io) { status(p, "AD"); return; }
+        if (n < 3) refuse("an IMS TM GU with no I/O area");
+        flush_all_tp();
+        if (tm_next >= n_tm_in) { tm_cur = -1; tm_seg = 0; status(p, "QC"); return; }
+        tm_cur = tm_next++;
+        tm_seg = 1;
+        tm_seq++;
+        TmMsg *m = &tm_in[tm_cur];
+        snprintf(p->tp_dest, 9, "%.8s", m->dest);
+        memcpy(args[2], m->segs[0], (size_t)m->lens[0]);
+        memset(p->mask, ' ', 8);
+        if (m->dest[0]) memcpy(p->mask, m->dest, strlen(m->dest));
+        put_fullword(p->mask + 20, tm_seq);
+        memset(p->mask + 24, ' ', 8);
+        if (m->mod[0]) memcpy(p->mask + 24, m->mod, strlen(m->mod));
+        status(p, "  ");
+        return;
+    }
+    if (!strcmp(fn, "GN  ")) {
+        if (!p->is_io) { status(p, "AD"); return; }
+        if (n < 3) refuse("an IMS TM GN with no I/O area");
+        if (tm_cur < 0 || tm_seg >= tm_in[tm_cur].nsegs) { status(p, "QD"); return; }
+        memcpy(args[2], tm_in[tm_cur].segs[tm_seg], (size_t)tm_in[tm_cur].lens[tm_seg]);
+        tm_seg++;
+        status(p, "  ");
+        return;
+    }
+    if (!strcmp(fn, "ISRT") || !strcmp(fn, "PURG")) {
+        if (!strcmp(fn, "PURG")) {
+            flush_tp(p);
+            if (n < 3) { status(p, "  "); return; }
+        } else if (n < 3) {
+            refuse("an IMS TM ISRT with no I/O area");
+        }
+        if (!p->is_io && !p->tp_dest[0]) { status(p, "QH"); return; }
+        int ll = (args[2][0] << 8) | args[2][1];
+        if (ll < 5) { status(p, "QF"); return; }
+        if (p->tp_nbuf == 0 && n >= 4) {
+            char mb[9];
+            int k = 8;
+            memcpy(mb, args[3], 8);
+            mb[8] = '\0';
+            while (k > 0 && (mb[k - 1] == ' ' || mb[k - 1] == '\0')) mb[--k] = '\0';
+            snprintf(p->tp_mod, 9, "%.8s", mb);
+        }
+        if (p->tp_nbuf == p->tp_cap) {
+            p->tp_cap = p->tp_cap ? p->tp_cap * 2 : 4;
+            p->tp_buf = realloc(p->tp_buf, (size_t)p->tp_cap * sizeof *p->tp_buf);
+            p->tp_len = realloc(p->tp_len, (size_t)p->tp_cap * sizeof *p->tp_len);
+        }
+        unsigned char *cp = malloc((size_t)ll);
+        memcpy(cp, args[2], (size_t)ll);
+        p->tp_buf[p->tp_nbuf] = cp;
+        p->tp_len[p->tp_nbuf] = ll;
+        p->tp_nbuf++;
+        status(p, "  ");
+        return;
+    }
+    if (!strcmp(fn, "CHNG")) {
+        if (!p->modifiable) { status(p, "AD"); return; }
+        if (n < 3) refuse("an IMS TM CHNG with no destination name");
+        char db[9];
+        int k = 8;
+        memcpy(db, args[2], 8);
+        db[8] = '\0';
+        while (k > 0 && (db[k - 1] == ' ' || db[k - 1] == '\0')) db[--k] = '\0';
+        if (!db[0]) { status(p, "A1"); return; }
+        flush_tp(p);
+        snprintf(p->tp_dest, 9, "%.8s", db);
+        memset(p->mask, ' ', 8);
+        memcpy(p->mask, db, strlen(db));
+        status(p, "  ");
+        return;
+    }
+    status(p, "AD");
+}
+
 static int do_call(P *args, int n) {
     load();
     if (n < 2) refuse("a call with fewer than a function and a PCB");
@@ -1317,6 +1533,10 @@ static int do_call(P *args, int n) {
     char fn[5];
     memcpy(fn, args[0], 4);
     fn[4] = 0;
+    if (p->tp) {
+        tm_call(p, fn, args, n);
+        return 0;
+    }
     Node *held = p->hold;
     p->hold = NULL;
     Node *hpath[MAXSSA];

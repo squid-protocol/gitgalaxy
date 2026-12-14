@@ -412,6 +412,17 @@ def mutant_sources(mutant_port: Path, mutated: str, classpath: str) -> list[Path
     return program if program and len(program) < len(every) else every
 
 
+def _needs_annotation_processing(compiled: list[Path]) -> bool:
+    """True when any source mentions Lombok (hand-ported services may use @Slf4j/@Data; det ports never do)."""
+    for p in compiled:
+        try:
+            if b"lombok" in p.read_bytes():
+                return True
+        except OSError:
+            return True
+    return False
+
+
 def compiles(mutant_port: Path, classpath: str, out: Path, only_file: str | None = None) -> tuple[bool, str]:
     import javac_server  # noqa: PLC0415
 
@@ -424,10 +435,11 @@ def compiles(mutant_port: Path, classpath: str, out: Path, only_file: str | None
         compiled = sorted(mutant_port.rglob("*.java"))
         sp = ()
     sources = [str(p) for p in compiled]
+    proc_opts = () if _needs_annotation_processing(compiled) else ("-proc:none",)
     javac_exe = str(Path(_java_env()["JAVA_HOME"]) / "bin" / "javac")
     try:
         proc = javac_server.javac(
-            [javac_exe, *JAVAC_OPTIONS, "-d", str(out), "-cp", classpath, *sp, *sources],
+            [javac_exe, *JAVAC_OPTIONS, *proc_opts, "-d", str(out), "-cp", classpath, *sp, *sources],
             capture_output=True, text=True, encoding="utf-8", check=False, timeout=JAVAC_MUTANT_TIMEOUT,
         )
     except subprocess.TimeoutExpired:
@@ -453,6 +465,11 @@ public class MutantJavacSession {{
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
         String outDir;
         while ((outDir = in.readLine()) != null && !outDir.equals("quit")) {{
+            boolean noProc = false;
+            if (outDir.startsWith("noproc\\t")) {{
+                noProc = true;
+                outDir = outDir.substring(7);
+            }}
             String cp = in.readLine();
             if (cp == null) break;
             List<String> sources = new ArrayList<>();
@@ -463,7 +480,8 @@ public class MutantJavacSession {{
             DiagnosticCollector<JavaFileObject> diags = new DiagnosticCollector<>();
             boolean ok;
             try (StandardJavaFileManager fm = compiler.getStandardFileManager(null, Locale.ROOT, StandardCharsets.UTF_8)) {{
-                List<String> opts = List.of("-g", "-parameters", "--release", "17", "-encoding", "UTF-8", "-nowarn", "-d", outDir, "-cp", cp);
+                List<String> opts = new ArrayList<>(List.of("-g", "-parameters", "--release", "17", "-encoding", "UTF-8", "-nowarn", "-d", outDir, "-cp", cp));
+                if (noProc) opts.add("-proc:none");
                 Iterable<? extends JavaFileObject> units = fm.getJavaFileObjectsFromStrings(sources);
                 ok = Boolean.TRUE.equals(compiler.getTask(null, fm, diags, opts, null, units).call());
             }}
@@ -529,9 +547,10 @@ class JavacSession:
         out.mkdir(parents=True, exist_ok=True)
         compiled = compiled if compiled is not None else sorted(mutant_port.rglob("*.java"))
         sources = [str(p) for p in compiled]
+        prefix = "" if _needs_annotation_processing(compiled) else "noproc\t"
         assert self.proc.stdin is not None
         try:
-            self.proc.stdin.write(f"{out}\n{classpath}\n" + "\n".join(sources) + "\n\n")
+            self.proc.stdin.write(f"{prefix}{out}\n{classpath}\n" + "\n".join(sources) + "\n\n")
             self.proc.stdin.flush()
         except OSError:
             return None
@@ -705,6 +724,82 @@ def baseline_cobol_outputs(case: dict[str, Any], work: Path, fault: dict[str, An
     return outs
 
 
+class CoverageMap:
+    """Baseline bytecode line-hit map for service/*.java: lets us skip executing mutants on unreached executable lines
+    and route mutants only to the runs/scenarios that actually execute their line."""
+
+    def __init__(
+        self,
+        instrumented: dict[str, set[int]],
+        hit: dict[str, set[int]],
+        run_hits: dict[str, dict[str, set[int]]],
+        scenario_hits: dict[str, dict[str, set[int]]],
+    ) -> None:
+        self.instrumented = instrumented
+        self.hit = hit
+        self.run_hits = run_hits
+        self.scenario_hits = scenario_hits
+
+    @classmethod
+    def from_reports(cls, reports: dict[str, Path]) -> CoverageMap | None:
+        instrumented: dict[str, set[int]] = {}
+        hit: dict[str, set[int]] = {}
+        run_hits: dict[str, dict[str, set[int]]] = {}
+        scenario_hits: dict[str, dict[str, set[int]]] = {}
+        found_any = False
+        for run_name, path in reports.items():
+            if not path.is_file():
+                continue
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            found_any = True
+            for fname, lines in (data.get("instrumented") or {}).items():
+                instrumented.setdefault(fname, set()).update(int(x) for x in lines)
+            rh: dict[str, set[int]] = {}
+            for fname, lines in (data.get("hit") or {}).items():
+                s = {int(x) for x in lines}
+                hit.setdefault(fname, set()).update(s)
+                rh[fname] = s
+            run_hits[run_name] = rh
+            if run_name == "task":
+                for sc_name, fmap in (data.get("scenarios") or {}).items():
+                    scenario_hits[sc_name] = {fname: {int(x) for x in lines} for fname, lines in fmap.items()}
+        if not found_any or not instrumented:
+            return None
+        return cls(instrumented, hit, run_hits, scenario_hits)
+
+    @staticmethod
+    def _enabled() -> bool:
+        return os.environ.get("GITGALAXY_MUTATION_NO_COV", "") != "1"
+
+    def is_unreached(self, m: Mutant) -> bool:
+        if not self._enabled() or not m.file:
+            return False
+        fname = Path(m.file).name
+        inst = self.instrumented.get(fname)
+        return inst is not None and m.line in inst and m.line not in self.hit.get(fname, set())
+
+    def run_reached(self, run_name: str, m: Mutant) -> bool:
+        if not self._enabled() or not m.file or run_name not in self.run_hits:
+            return True
+        fname = Path(m.file).name
+        inst = self.instrumented.get(fname)
+        if inst is None or m.line not in inst:
+            return True
+        return m.line in self.run_hits[run_name].get(fname, set())
+
+    def active_scenarios(self, m: Mutant) -> list[str] | None:
+        if not self._enabled() or not self.scenario_hits or not m.file:
+            return None
+        fname = Path(m.file).name
+        inst = self.instrumented.get(fname)
+        if inst is None or m.line not in inst:
+            return None
+        return [sc for sc, fmap in self.scenario_hits.items() if m.line in fmap.get(fname, set())]
+
+
 class _DirectContext:
     """In-process Batch / CICS runner backed by persistent `--mutant-session` JVMs (fast+one-jvm non-Db2/non-IMS)."""
 
@@ -714,7 +809,10 @@ class _DirectContext:
                  cobol_batch: dict[str, bytes] | None = None, cobol_faults: dict[str, dict[str, bytes]] | None = None,
                  fault_props: dict[str, str] | None = None, cics_in: Path | None = None, cics_cobol_work: Path | None = None,
                  cics_files: list[dict[str, Any]] | None = None, cics_cobol: dict[str, Any] | None = None,
-                 cics_shape: Any = None, cics_ret_read: Any = None, cics_facade: bool = False) -> None:  # fmt: skip
+                 cics_shape: Any = None, cics_ret_read: Any = None, cics_facade: bool = False,
+                 cics_baseline_out: Path | None = None, cics_facade_baseline_out: Path | None = None,
+                 call_cobol: bytes | None = None, call_dto: bool = False,
+                 call_java_root: Path | None = None, call_types: list[str] | None = None) -> None:  # fmt: skip
         self.kind = kind
         self.cics_facade = cics_facade  # #8599: the baseline was proven through the deployed entry points too
         self.case = case
@@ -735,6 +833,13 @@ class _DirectContext:
         self.cics_cobol = cics_cobol or {}
         self.cics_shape = cics_shape
         self.cics_ret_read = cics_ret_read
+        self.cics_baseline_out = cics_baseline_out
+        self.cics_facade_baseline_out = cics_facade_baseline_out
+        self.call_cobol = call_cobol
+        self.call_dto = call_dto
+        self.call_java_root = call_java_root
+        self.call_types = call_types or []
+        self.coverage: CoverageMap | None = None
 
     @classmethod
     def build(cls, case_name: str, case_file: Path | None, baseline_work: Path, base: dict[str, Any],
@@ -750,7 +855,7 @@ class _DirectContext:
 
         case = eq.load_case(case_name, case_file)
         if (case.get("db2") or case.get("ims") or case.get("entries") or case.get("environments")
-                or case.get("kind") in ("job", "call")):  # fmt: skip
+                or case.get("kind") == "job"):  # fmt: skip
             return None
         (pom,) = sorted((baseline_work / "java").glob("*/pom.xml"))[:1] or [None]
         if pom is None:
@@ -811,11 +916,39 @@ class _DirectContext:
             cobol = {sc["name"]: ec.outputs(cobol_work / "scenarios" / sc["name"] / "out", case, corpus,
                                             ca_fields or ec.return_fields(corpus, case, True))
                      for sc in kept}  # fmt: skip
+            base_out = baseline_work / "java" / "out"
+            facade_base_out = baseline_work / "facade" / "out"
             return cls(
                 kind="cics", case=case, corpus=corpus, project=project, base_classes=base_classes,
                 env_default=env0, base_jvm_flags=base_flags, shell=shell, inputs=cics_in,
                 cics_in=cics_in, cics_cobol_work=cobol_work, cics_files=files, cics_cobol=cobol,
                 cics_shape=shape, cics_ret_read=ret_read, cics_facade=report.get("facade") is not None,
+                cics_baseline_out=base_out if base_out.is_dir() else None,
+                cics_facade_baseline_out=facade_base_out if facade_base_out.is_dir() else None,
+            )
+
+        if case.get("kind") == "call":
+            import equivalence_call as ecall
+
+            call_in = baseline_work / "java" / "in"
+            cobol_out = baseline_work / "cobol" / "CALLS.out"
+            if not (call_in / "calls.json").is_file() or not cobol_out.is_file():
+                return None
+            is_dto = bool(ecall.dto_items(case))
+            java_root: Path | None = None
+            call_types: list[str] = []
+            if is_dto:
+                jr_f = baseline_work / "java" / "java_root.txt"
+                ht_f = baseline_work / "java" / "handle_call_types.json"
+                if not jr_f.is_file() or not ht_f.is_file():
+                    return None
+                java_root = Path(jr_f.read_text(encoding="utf-8"))
+                call_types = json.loads(ht_f.read_text(encoding="utf-8"))
+            return cls(
+                kind="call", case=case, corpus=corpus, project=project, base_classes=base_classes,
+                env_default=env0, base_jvm_flags=base_flags, shell=shell, inputs=call_in,
+                call_cobol=cobol_out.read_bytes(), call_dto=is_dto,
+                call_java_root=java_root, call_types=call_types,
             )
 
         inputs = baseline_work / "cobol"
@@ -851,7 +984,7 @@ class _DirectContext:
         )
 
     def _run_batch_area(self, worker: _MutantWorker, m_id: str, area: Path, timeout: float,
-                        extra_props: str = "") -> tuple[int, dict[str, bytes] | None]:  # fmt: skip
+                        extra_props: str = "", cov: str | None = None) -> tuple[int, dict[str, bytes] | None]:  # fmt: skip
         datasets, out = area / "datasets", area / "out"
         datasets.mkdir(parents=True, exist_ok=True)
         out.mkdir(parents=True, exist_ok=True)
@@ -873,7 +1006,10 @@ class _DirectContext:
         session = worker._ensure()
         if session is None:
             return -1, None
-        proc = session.run(argline, timeout, epoch=m_id, cp=worker.cp)
+        if cov is not None:
+            proc = session.run(argline, timeout, epoch=m_id, cp=worker.cp, cov=cov)
+        else:
+            proc = session.run(argline, timeout, epoch=m_id, cp=worker.cp)
         if proc.returncode == 124:
             worker.reset()
             return 124, None
@@ -893,7 +1029,7 @@ class _DirectContext:
         return 0, read
 
     def _run_facade(self, session: Any, worker: _MutantWorker, m_id: str, area: Path,
-                    timeout: float) -> dict[str, Any] | str | None:  # fmt: skip
+                    timeout: float, cov: str | None = None) -> dict[str, Any] | str | None:  # fmt: skip
         """#8599: every scenario once more through the program's deployed entry points (`-Dequivalence.facades=true`,
         equivalence_cics._run_facade's run), judged by `judge_facade` as `run_case` judges the baseline. Without it a
         mutant in facade-only code (handleLink, handleTransaction, lastLinkBytes) survived in process where a separate
@@ -906,7 +1042,10 @@ class _DirectContext:
         datasets.mkdir(parents=True, exist_ok=True)
         argline = (f"{self.base_jvm_flags} -Dequivalence.in={self.cics_in} -Dequivalence.out={out} "
                    f"-Dequivalence.datasets={datasets} -Dequivalence.facades=true")  # fmt: skip
-        proc = session.run(argline, timeout, epoch=f"{m_id}:facade", cp=worker.cp)
+        if cov is not None:
+            proc = session.run(argline, timeout, epoch=f"{m_id}:facade", cp=worker.cp, cov=cov)
+        else:
+            proc = session.run(argline, timeout, epoch=f"{m_id}:facade", cp=worker.cp)
         if proc.returncode == 124:
             return "timeout"
         if "the session JVM" in proc.stderr:
@@ -928,7 +1067,9 @@ class _DirectContext:
                                self.cics_cobol_work, quiet=True)  # fmt: skip
 
     def run_mutant(self, worker: _MutantWorker, m: Mutant, mw: Path, limit: float, keep: bool,
-                   fault_ranks: dict[str, int]) -> dict[str, Any] | None:  # fmt: skip
+                   fault_ranks: dict[str, int], cov_dir: Path | None = None) -> dict[str, Any] | None:  # fmt: skip
+        if cov_dir is None and self.coverage is not None and self.coverage.is_unreached(m):
+            return {"verdict": "survived", "seconds": 0, "killed_by": [], "skipped_by_coverage": True}
         classes = mw / "classes"
         if not classes.is_dir():
             return None
@@ -943,42 +1084,112 @@ class _DirectContext:
         try:
             proof = mw / "proof"
             if self.kind == "cics":
-                out, datasets = proof / "java" / "out", proof / "java" / "datasets"
-                out.mkdir(parents=True, exist_ok=True)
-                datasets.mkdir(parents=True, exist_ok=True)
+                need_task = cov_dir is not None or self.coverage is None or self.coverage.run_reached("task", m)
+                need_facade = self.cics_facade and (
+                    cov_dir is not None or self.coverage is None or self.coverage.run_reached("facade", m)
+                )
                 session = worker._ensure()
                 if session is None:
                     return None
-                argline = (
-                    f"{self.base_jvm_flags} -Dequivalence.in={self.cics_in} "
-                    f"-Dequivalence.out={out} -Dequivalence.datasets={datasets}"
-                )
-                proc = session.run(argline, limit, epoch=m.id, cp=worker.cp)
-                secs = round(time.time() - started)
-                if proc.returncode == 124:
-                    poisoned = True
-                    worker.reset()
-                    return {"verdict": "timeout", "seconds": secs}
-                if "the session JVM" in proc.stderr:
-                    poisoned = True
-                    worker.reset()
-                    return None
-                if proc.returncode != 0:
-                    return {"verdict": "killed", "seconds": secs, "killed_by": ["java"]}
-                import equivalence_cics as ec
+                if need_task:
+                    out, datasets = proof / "java" / "out", proof / "java" / "datasets"
+                    out.mkdir(parents=True, exist_ok=True)
+                    datasets.mkdir(parents=True, exist_ok=True)
+                    extra_cics = ""
+                    active_sc: list[str] | None = None
+                    if cov_dir is None and self.coverage is not None:
+                        active_sc = self.coverage.active_scenarios(m)
+                        if active_sc is not None and len(active_sc) < len(self.case["scenarios"]):
+                            extra_cics += f" -Dequivalence.scenarios.only={','.join(active_sc)}"
+                    if cov_dir is None and fault_ranks:
+                        hot = [k for k, _ in sorted(fault_ranks.items(), key=lambda kv: -kv[1])
+                               if not k.endswith("[java-facade]") and k not in ("main", "java")]
+                        if hot:
+                            extra_cics += f" -Dequivalence.scenarios.order={','.join(hot)}"
+                    use_early = (
+                        cov_dir is None
+                        and self.cics_baseline_out is not None
+                        and os.environ.get("GITGALAXY_MUTATION_NO_EARLY_EXIT", "") != "1"
+                    )
+                    base_prop = f" -Dequivalence.baseline.out={self.cics_baseline_out}" if use_early else ""
+                    argline = (
+                        f"{self.base_jvm_flags} -Dequivalence.in={self.cics_in} "
+                        f"-Dequivalence.out={out} -Dequivalence.datasets={datasets}{extra_cics}{base_prop}"
+                    )
+                    task_cov = str(cov_dir / "task.json") if cov_dir is not None else None
+                    if task_cov is not None:
+                        proc = session.run(argline, limit, epoch=m.id, cp=worker.cp, cov=task_cov)
+                    else:
+                        proc = session.run(argline, limit, epoch=m.id, cp=worker.cp)
+                    secs = round(time.time() - started)
+                    if proc.returncode == 124:
+                        poisoned = True
+                        worker.reset()
+                        return {"verdict": "timeout", "seconds": secs}
+                    if "the session JVM" in proc.stderr:
+                        poisoned = True
+                        worker.reset()
+                        return None
+                    if proc.returncode != 0:
+                        return {"verdict": "killed", "seconds": secs, "killed_by": ["java"]}
+                    import equivalence_cics as ec
 
-                assert self.cics_cobol_work is not None
-                java = ec._java_events(self.case, out, self.cics_shape, self.cics_ret_read)
-                ok, outs = ec.evaluate_cics_outputs(
-                    self.case, self.corpus, self.cics_cobol_work, out, self.cics_files,
-                    self.cics_cobol, java, quiet=True,
-                )
-                if not ok:
-                    return {"verdict": "killed", "seconds": secs,
-                            "killed_by": killers({"kind": "cics", "outputs": outs})}  # fmt: skip
-                if self.cics_facade:  # #8599: the java-facade side, as the baseline was proven (run_case facades)
+                    assert self.cics_cobol_work is not None
+                    stopped_file = out / "_stopped_at"
+                    stopped_early = stopped_file.is_file()
+                    eval_case = self.case
+                    eval_cobol = self.cics_cobol
+                    if stopped_early or (active_sc is not None and len(active_sc) < len(self.case["scenarios"])):
+                        ran_names = {p.stem for p in out.glob("*.json") if not p.name.endswith(".entries.json")}
+                        eval_case = {**self.case, "scenarios": [sc for sc in self.case["scenarios"] if sc["name"] in ran_names]}
+                        eval_cobol = {k: v for k, v in self.cics_cobol.items() if k in ran_names}
+                    java = ec._java_events(eval_case, out, self.cics_shape, self.cics_ret_read)
+                    ok, outs = ec.evaluate_cics_outputs(
+                        eval_case, self.corpus, self.cics_cobol_work, out, self.cics_files,
+                        eval_cobol, java, quiet=True,
+                    )
+                    if not ok:
+                        return {"verdict": "killed", "seconds": secs,
+                                "killed_by": killers({"kind": "cics", "outputs": outs})}  # fmt: skip
+                    if stopped_early:
+                        # Byte-diff was in a normalized field (not a real kill): re-run without early exit to judge all scenarios
+                        stopped_file.unlink(missing_ok=True)
+                        argline_full = (
+                            f"{self.base_jvm_flags} -Dequivalence.in={self.cics_in} "
+                            f"-Dequivalence.out={out} -Dequivalence.datasets={datasets}{extra_cics}"
+                        )
+                        left = max(1.0, deadline - time.monotonic())
+                        proc = session.run(argline_full, left, epoch=f"{m.id}:full", cp=worker.cp)
+                        secs = round(time.time() - started)
+                        if proc.returncode == 124:
+                            poisoned = True
+                            worker.reset()
+                            return {"verdict": "timeout", "seconds": secs}
+                        if "the session JVM" in proc.stderr:
+                            poisoned = True
+                            worker.reset()
+                            return None
+                        if proc.returncode != 0:
+                            return {"verdict": "killed", "seconds": secs, "killed_by": ["java"]}
+                        if active_sc is not None and len(active_sc) < len(self.case["scenarios"]):
+                            active_set = set(active_sc)
+                            eval_case_full = {**self.case, "scenarios": [sc for sc in self.case["scenarios"] if sc["name"] in active_set]}
+                            eval_cobol_full = {k: v for k, v in self.cics_cobol.items() if k in active_set}
+                        else:
+                            eval_case_full = self.case
+                            eval_cobol_full = self.cics_cobol
+                        java = ec._java_events(eval_case_full, out, self.cics_shape, self.cics_ret_read)
+                        ok, outs = ec.evaluate_cics_outputs(
+                            eval_case_full, self.corpus, self.cics_cobol_work, out, self.cics_files,
+                            eval_cobol_full, java, quiet=True,
+                        )
+                        if not ok:
+                            return {"verdict": "killed", "seconds": secs,
+                                    "killed_by": killers({"kind": "cics", "outputs": outs})}  # fmt: skip
+                if need_facade:  # #8599: the java-facade side, as the baseline was proven (run_case facades)
                     left = max(1.0, deadline - time.monotonic())
-                    judged = self._run_facade(session, worker, m.id, proof / "facade", left)
+                    facade_cov = str(cov_dir / "facade.json") if cov_dir is not None else None
+                    judged = self._run_facade(session, worker, m.id, proof / "facade", left, cov=facade_cov)
                     secs = round(time.time() - started)
                     if judged == "timeout":
                         poisoned = True
@@ -990,25 +1201,79 @@ class _DirectContext:
                         return None
                     if not judged["proven"]:
                         return {"verdict": "killed", "seconds": secs, "killed_by": facade_killers(judged)}
+                return {"verdict": "survived", "seconds": round(time.time() - started), "killed_by": []}
+
+            if self.kind == "call":
+                import equivalence_call as ecall
+                import equivalence_common as ecommon
+
+                out, datasets = proof / "java" / "out", proof / "java" / "datasets"
+                out.mkdir(parents=True, exist_ok=True)
+                datasets.mkdir(parents=True, exist_ok=True)
+                for dd, spec in (self.case.get("datasets") or {}).items():
+                    if "input" in spec and not spec.get("entity") and (self.inputs / f"{dd}.in").is_file():
+                        shutil.copy(self.inputs / f"{dd}.in", datasets / dd)
+                session = worker._ensure()
+                if session is None:
+                    return None
+                argline = (
+                    f"{self.base_jvm_flags} -Dequivalence.in={self.inputs} "
+                    f"-Dequivalence.out={out} -Dequivalence.datasets={datasets}"
+                )
+                call_cov = str(cov_dir / "main.json") if cov_dir is not None else None
+                if call_cov is not None:
+                    proc = session.run(argline, limit, epoch=m.id, cp=worker.cp, cov=call_cov)
+                else:
+                    proc = session.run(argline, limit, epoch=m.id, cp=worker.cp)
+                secs = round(time.time() - started)
+                if proc.returncode == 124:
+                    poisoned = True
+                    worker.reset()
+                    return {"verdict": "timeout", "seconds": secs}
+                if "the session JVM" in proc.stderr:
+                    poisoned = True
+                    worker.reset()
+                    return None
+                if proc.returncode != 0:
+                    return {"verdict": "killed", "seconds": secs, "killed_by": ["java"]}
+                assert self.call_cobol is not None
+                if self.call_dto:
+                    assert self.call_java_root is not None
+                    jbytes = (out / "CALLS.json").read_bytes() if (out / "CALLS.json").is_file() else b"[]"
+                    diff = ecall.compare_dto(self.case, self.corpus, self.call_cobol, jbytes,
+                                             self.call_java_root, self.call_types)
+                else:
+                    jbytes = (out / "CALLS.out").read_bytes() if (out / "CALLS.out").is_file() else b""
+                    diff = ecommon.diff_records(self.call_cobol, jbytes, ecall.reclen(self.case),
+                                                ecall.record_fields(self.case), self.case.get("code_page", "cp037"),
+                                                ecommon.data_encoding(self.case))
+                ok = diff["equal"] == diff["records"] == len(self.case["calls"]) and not diff["diffs"]
+                if not ok:
+                    return {"verdict": "killed", "seconds": secs, "killed_by": ["CALLS"]}
                 return {"verdict": "survived", "seconds": secs, "killed_by": []}
 
             import equivalence as eq
 
-            rc, java = self._run_batch_area(worker, m.id, proof / "java", max(1.0, deadline - time.monotonic()))
-            secs = round(time.time() - started)
-            if rc == 124:
-                poisoned = True
-                return {"verdict": "timeout", "seconds": secs}
-            if rc < 0:
-                poisoned = True
-                return None
-            if rc != 0:
-                return {"verdict": "killed", "seconds": secs, "killed_by": ["java"]}
-            assert java is not None
-            if not eq.compare_run(self.case, self.corpus, self.cobol_batch, java)["ok"]:
-                return {"verdict": "killed", "seconds": secs, "killed_by": ["main"]}
+            if cov_dir is not None or self.coverage is None or self.coverage.run_reached("main", m):
+                main_cov = str(cov_dir / "main.json") if cov_dir is not None else None
+                rc, java = self._run_batch_area(worker, m.id, proof / "java", max(1.0, deadline - time.monotonic()),
+                                                cov=main_cov)
+                secs = round(time.time() - started)
+                if rc == 124:
+                    poisoned = True
+                    return {"verdict": "timeout", "seconds": secs}
+                if rc < 0:
+                    poisoned = True
+                    return None
+                if rc != 0:
+                    return {"verdict": "killed", "seconds": secs, "killed_by": ["java"]}
+                assert java is not None
+                if not eq.compare_run(self.case, self.corpus, self.cobol_batch, java)["ok"]:
+                    return {"verdict": "killed", "seconds": secs, "killed_by": ["main"]}
             ordered = sorted(enumerate(self.faults), key=lambda it: (-fault_ranks.get(it[1]["name"], 0), it[0]))
             for _, f in ordered:
+                if cov_dir is None and self.coverage is not None and not self.coverage.run_reached(f"fault:{f['name']}", m):
+                    continue
                 rem = deadline - time.monotonic()
                 if rem <= 0:
                     poisoned = True
@@ -1016,7 +1281,8 @@ class _DirectContext:
                     return {"verdict": "timeout", "seconds": round(time.time() - started)}
                 f_area = proof / "java" / "faults" / f["name"]
                 f_props = f"{self.fault_props[f['name']]} -Dgitgalaxy.faults.log={f_area / 'out' / 'FAULTS'}"
-                rc, f_java = self._run_batch_area(worker, m.id, f_area, rem, f_props)
+                f_cov = str(cov_dir / f"fault_{f['name']}.json") if cov_dir is not None else None
+                rc, f_java = self._run_batch_area(worker, m.id, f_area, rem, f_props, cov=f_cov)
                 secs = round(time.time() - started)
                 if rc == 124:
                     poisoned = True
@@ -1058,15 +1324,35 @@ def direct_limit(limit: float, calib: list[float]) -> float:
     return min(limit, max(DIRECT_LIMIT_FLOOR, DIRECT_LIMIT_FACTOR * max(calib)))
 
 
-def calibrate(direct: _DirectContext, worker: _MutantWorker, mw: Path, limit: float) -> float | None:
+def calibrate(direct: _DirectContext, worker: _MutantWorker, mw: Path, limit: float,
+              record_cov: bool = False) -> float | None:  # fmt: skip
     """Run the unmutated port (an empty overlay) on the worker; its seconds, or None when it does not survive: the
     in-process runner would then disagree with the proven baseline, and none of its verdicts can be trusted. Also
-    warms the worker's JVM, which the first mutant paid for before."""
+    warms the worker's JVM, which the first mutant paid for before. When `record_cov` is True, records baseline
+    bytecode line-hits on `direct.coverage`."""
     (mw / "classes").mkdir(parents=True, exist_ok=True)
     unmutated = Mutant(id=CALIBRATE_ID, file="", line=0, op="none", before="", after="")
+    cov_dir = mw / "cov" if (record_cov and CoverageMap._enabled()) else None
     started = time.monotonic()
     try:
-        res = direct.run_mutant(worker, unmutated, mw, limit, False, {})
+        res = (
+            direct.run_mutant(worker, unmutated, mw, limit, False, {}, cov_dir=cov_dir)
+            if cov_dir is not None
+            else direct.run_mutant(worker, unmutated, mw, limit, False, {})
+        )
+        if res is not None and res["verdict"] == "survived" and cov_dir is not None and cov_dir.is_dir():
+            reports: dict[str, Path] = {}
+            if direct.kind == "cics":
+                reports["task"] = cov_dir / "task.json"
+                if direct.cics_facade:
+                    reports["facade"] = cov_dir / "facade.json"
+            else:
+                reports["main"] = cov_dir / "main.json"
+                for f in direct.faults:
+                    reports[f"fault:{f['name']}"] = cov_dir / f"fault_{f['name']}.json"
+            cov_map = CoverageMap.from_reports(reports)
+            if cov_map is not None:
+                direct.coverage = cov_map
     finally:
         seconds = time.monotonic() - started
         shutil.rmtree(mw, ignore_errors=True)
@@ -1218,7 +1504,8 @@ def run(case: str, work: Path, jobs: int, n: int | None, seed: int, ops: set[str
         nonlocal done, last_save
         worker = _MutantWorker(worker_id, work, direct) if direct is not None else None
         if worker is not None and direct is not None and live:
-            seconds = calibrate(direct, worker, work / "mutants" / f".calibrate-{worker_id}", limit)
+            seconds = calibrate(direct, worker, work / "mutants" / f".calibrate-{worker_id}", limit,
+                                record_cov=(worker_id == 0))
             if seconds is None:  # the in-process runner does not reproduce the proven baseline: the slow path only
                 print(f"{case}: worker {worker_id}: the unmutated port does not survive in process: "
                       "proving its mutants as separate runs", flush=True)  # fmt: skip

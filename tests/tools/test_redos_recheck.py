@@ -566,3 +566,45 @@ def test_shards_are_dealt_and_rejoined_in_order(monkeypatch, tmp_path):
     monkeypatch.setattr(rr, "_run_shard", lambda _pkg, shard: [{"echo": i["source"]} for i in shard])
     items = [{"source": f"p{n}", "flags": ""} for n in range(8)]
     assert [v["echo"] for v in rr.run_recheck(items)] == [i["source"] for i in items]
+
+
+# ---------------------------------------------------------------- keys survive a Unicode upgrade (#11021)
+
+
+@pytest.mark.parametrize("name", rr.IDENTIFIER_CLASSES)
+def test_a_baseline_key_names_each_identifier_class(name):
+    contents = dict(rr.identifier_classes())[name]
+    assert rr.baseline_key(entry(f"^[{contents}]+x", flags=8)) == f"8:^[<{name}>]+x"
+
+
+def test_a_baseline_key_names_the_classes_of_a_composed_pattern():
+    classes = dict(rr.identifier_classes())
+    source = f"([{classes['ID_START']}$][{classes['ID_CONTINUE']}]*)[^{classes['CAPITAL']}]"
+    assert rr.baseline_key(entry(source)) == "0:([<ID_START>$][<ID_CONTINUE>]*)[^<CAPITAL>]"
+
+
+def test_two_unicode_versions_give_one_key(monkeypatch):
+    keys = []
+    for contents in ("a-z", "a-z\U000105c0-\U000105f3"):
+        monkeypatch.setattr(rr, "identifier_classes", lambda c=contents: (("ID_START", c),))
+        keys.append(rr.baseline_key(entry(f"[{contents}]+$")))
+    assert keys == ["0:[<ID_START>]+$"] * 2
+
+
+def test_a_pattern_without_an_identifier_class_keeps_its_key():
+    assert rr.baseline_key(entry(r"\s*[A-Za-z_]\w*$", flags=2)) == r"2:\s*[A-Za-z_]\w*$"
+
+
+def test_no_committed_baseline_key_holds_an_expanded_unicode_class():
+    failing = json.loads(rr.BASELINE.read_text(encoding="utf-8"))["failing"]
+    # U+00AA is the first non-ASCII letter: every expanded identifier class but VIRAMA holds it, on any Unicode.
+    assert [key[:80] for key in failing if "\u00aa" in key] == []
+
+
+def test_the_sweep_runs_the_pr_gates_python():
+    pinned = {}
+    for name in ("small-audits.yml", "redos-recheck-sweep.yml"):
+        text = (rr.REPO_ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
+        pinned[name] = set(re.findall(r'python-version: "([^"]+)"', text))
+        assert "python3 tests/tools/redos_recheck.py" not in text  # the image's own interpreter
+    assert pinned["redos-recheck-sweep.yml"] == pinned["small-audits.yml"] != set()

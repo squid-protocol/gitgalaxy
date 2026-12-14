@@ -391,6 +391,10 @@
     "lastInSubtree",
     "ancestorOfType",
     "initMask",
+    "initTpMask",
+    "loadTm",
+    "flushTp",
+    "flushAllTp",
     "area",
     "ssa",
     "execPcb",
@@ -403,13 +407,14 @@
   {
    "id": "MQ",
    "prefix": "MQ",
-   "title": "IBM MQ (MQI from CICS)",
+   "title": "IBM MQ (MQI from CICS and batch)",
    "files": [
     "mq/QueueManager.java",
+    "mq/BatchMq.java",
     "cics/DetMq.java"
    ],
    "done": true,
-   "about": "The queue manager a CICS task's MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE reach, and the glue that joins it to the task (#4892).",
+   "about": "The queue manager CICS (DetMq) and batch (BatchMq) MQCONN / MQDISC / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE / MQCMIT / MQBACK calls reach (#4892, #5259).",
    "plumbing": [
     "be32",
     "put32",
@@ -424,7 +429,8 @@
     "done",
     "r",
     "event",
-    "planned"
+    "planned",
+    "clear"
    ]
   },
   {
@@ -4341,6 +4347,25 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-DLI-TM",
+   "family": "DLI",
+   "title": "IMS TM message calls on I/O PCB and Alternate TP PCBs: GU / GN (QC / QD), ISRT (QF / QH, optional MFS MODNAME), PURG (2-arg and 3-arg), CHNG (A1 / AD)",
+   "methods": [
+    "tmCall"
+   ],
+   "ibm": {
+    "doc": "ims-apis",
+    "section": "GU / GN / ISRT / PURG / CHNG (message processing)"
+   },
+   "ibm_note": "IBM IMS 15.4 message processing calls and status codes (QC, QD, QF, QH, A1, AD); MFS MID/MOD screen formatting beyond MODNAME and SPA conversations stay unmodelled (I7)",
+   "options": [],
+   "register": [
+    "I7"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-DLI-GSAM",
    "family": "DLI",
    "title": "A GSAM PCB in load mode: ISRT appends one record of the DBD's length to the output file, any other CALL function is AM, and the PCB mask's segment level is blank; an ISRT with a record search argument (RSA), with more arguments than an I/O area and an RSA, with an I/O area shorter than the record, or an OPEN or CLSE call is refused, as is every EXEC DLI command on the PCB",
@@ -4814,7 +4839,7 @@
   {
    "id": "RT-MQ-CONNECTION",
    "family": "MQ",
-   "title": "Only a CICS MQI call is modelled: MQCONN / MQDISC are accepted, any Hconn other than MQHC_DEF_HCONN (0) is MQRC_HCONN_ERROR, any other MQI verb is refused by name",
+   "title": "MQCONN / MQDISC and Hconn validation: under CICS (W10) default Hconn 0 is valid and MQDISC is inert; under MODE BATCH (W11) MQCONN returns handles 1, 2, ... and MQDISC closes handles, commits UOW and invalidates Hconn; any other Hconn is MQRC_HCONN_ERROR and unmodelled MQI verbs are refused by name",
    "methods": [
     "hconnReason",
     "mqconn",
@@ -4826,7 +4851,8 @@
    "options": [],
    "register": [
     "W6",
-    "W10"
+    "W10",
+    "W11"
    ],
    "status": "REFUSED",
    "calibration": "uncalibrated"
@@ -4923,19 +4949,22 @@
   {
    "id": "RT-MQ-UNIT-OF-WORK",
    "family": "MQ",
-   "title": "The MQ unit of work is the CICS task's: SYNCPOINT commits, SYNCPOINT ROLLBACK and an abend back out (BackoutCount raised), the task's end commits",
+   "title": "The MQ unit of work: under CICS (W5) SYNCPOINT commits, SYNCPOINT ROLLBACK and abend back out, task end commits; under MODE BATCH (W11) MQCMIT / MQDISC / normal end commit, MQBACK / abend back out, and CICS MQCMIT / MQBACK answer MQRC_ENVIRONMENT_ERROR (2012)",
    "methods": [
     "uowEnd",
-    "end"
+    "end",
+    "mqcmit",
+    "mqback"
    ],
    "ibm": {
     "doc": "mq-dev",
     "section": "Syncpoints in CICS Transaction Server for z/OS applications"
    },
-   "ibm_note": "SYNCPOINT, SYNCPOINT ROLLBACK, the normal-end commit, the abnormal-end backout and BackoutCount are as IBM says; the z/OS cap of 255 on BackoutCount is not applied, and the joint syncpoint with ggcics.c is the oracle's (W5)",
+   "ibm_note": "SYNCPOINT, SYNCPOINT ROLLBACK, batch MQCMIT / MQBACK / MQDISC, the normal-end commit, the abnormal-end backout and BackoutCount are as IBM says; the z/OS cap of 255 on BackoutCount is not applied, and the joint syncpoint with ggcics.c is the oracle's (W5, W11)",
    "options": [],
    "register": [
-    "W5"
+    "W5",
+    "W11"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"

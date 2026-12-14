@@ -35,17 +35,18 @@ from gitgalaxy.standards.mq import STAND_INS  # noqa: F401 -- the harness stages
 MDLEN = 324
 MODEL = Path(__file__).resolve().parents[1] / "equivalence" / "mq" / "ggmq.c"
 MQ_CALL = re.compile(r"(?i)\bCALL\s+['\"]MQ")
-EVENTS = ("MQOPEN", "MQCLOSE", "MQGET", "MQPUT", "MQPUT1")
+EVENTS = ("MQCONN", "MQDISC", "MQOPEN", "MQCLOSE", "MQGET", "MQPUT", "MQPUT1", "MQCMIT", "MQBACK")
+FAULT_VERBS = ("MQOPEN", "MQCLOSE", "MQGET", "MQPUT", "MQPUT1", "MQCMIT", "MQBACK")
 # IBM MQ reason codes a call may fail with whatever the queues hold (a planned fault's reasons), and the verbs each fits
 FAULT_REASONS = {
-    2009: ("MQRC_CONNECTION_BROKEN", EVENTS),
+    2009: ("MQRC_CONNECTION_BROKEN", FAULT_VERBS),
     2035: ("MQRC_NOT_AUTHORIZED", ("MQOPEN", "MQPUT1")),
     2016: ("MQRC_GET_INHIBITED", ("MQGET",)),
     2051: ("MQRC_PUT_INHIBITED", ("MQPUT", "MQPUT1")),
-    2161: ("MQRC_Q_MGR_QUIESCING", EVENTS),
-    2162: ("MQRC_Q_MGR_STOPPING", EVENTS),
+    2161: ("MQRC_Q_MGR_QUIESCING", FAULT_VERBS),
+    2162: ("MQRC_Q_MGR_STOPPING", FAULT_VERBS),
 }
-COMPARED = ("cc", "rc", "len", "options", "hobj", "msgid")
+COMPARED = ("cc", "rc", "len", "options", "hobj", "hconn", "msgid")
 
 
 def _l(v: int) -> bytes:
@@ -114,6 +115,12 @@ def _data(msg: dict[str, Any], enc: str) -> bytes:
 def cfg(st: dict[str, Any], enc: str) -> str:
     """mq.cfg, as both models read it."""
     lines = [f"QMGR {st['qmgr']} {st.get('ccsid', 37)}"]
+    mode = st.get("mode")
+    if mode is not None:
+        if mode not in ("cics", "batch"):
+            raise ValueError(f"{mode!r}: mq mode must be 'cics' or 'batch'")
+        if mode == "batch":
+            lines.append("MODE BATCH")
     n = 0
     for name, q in st["queues"].items():
         if not re.fullmatch(r"[A-Za-z0-9._/%]{1,48}", name):
@@ -188,7 +195,7 @@ def start_opt_text(rec: dict[str, Any]) -> str | None:
 def cobol_event(verb: str, kv: dict[str, str], data: bytes) -> dict[str, Any]:
     """An MQI call ggmq.c logged, as QueueManager records it."""
     e: dict[str, Any] = {"event": verb, "queue": kv.get("queue", ""), "cc": int(kv["cc"]), "rc": int(kv["rc"])}
-    for key in ("len", "options", "hobj"):
+    for key in ("len", "options", "hobj", "hconn"):
         if key in kv:
             e[key] = int(kv[key])
     if "msgid" in kv:

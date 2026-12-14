@@ -63,7 +63,7 @@ from gitgalaxy.core.jcl_flow import flow_refusal, job_cond_refusal
 from gitgalaxy.core.jcl_runners import systsin_programs
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_common import TraceLog, java_path, status_text
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
-from gitgalaxy.tools.cobol_to_java.det import dfsort, dsntiaul, idcams, idcams_model, ims_region, tso
+from gitgalaxy.tools.cobol_to_java.det import beans, dfsort, dsntiaul, idcams, idcams_model, ims_region, tso
 from gitgalaxy.tools.cobol_to_java.java_target import JavaTarget, record_charset_java
 
 SUBPACKAGE = "batch"
@@ -254,6 +254,9 @@ _IF_NAME = re.compile(r"(?<![A-Z0-9@#$.])([A-Z@#$][A-Z0-9@#$]*)(?=\.(?:RC|RUN|AB
 # A JCL symbol still in a value: `&NAME`. `&&` is taken first, left to right (a temporary dataset's `&&NAME`, or a
 # literal ampersand), so the third of `&&&NAME` still opens a symbol.
 _SYMBOL = re.compile(r"&&|(&[A-Z@#$][A-Z0-9@#$]*)", re.I)
+
+
+_ABSOLUTE_GENERATION = re.compile(r"\.G\d{4}V\d{2}$")
 
 
 def _symbol_in(value: object) -> str | None:
@@ -1205,6 +1208,8 @@ class BatchForge:
             if not (self.file_runtime_only and name in _SPRING_BATCH_RUNTIME)
             and not (program_only and name not in _PROGRAM_RUNTIME)
         }
+        if "DatasetResolver" in out:
+            out["DatasetResolver"] = beans.resolver(out["DatasetResolver"])  # #10913
         if self.file_runtime_only or program_only:
             return {("base_pkg", SUBPACKAGE): out}
         if self.target.features.rest_controllers:
@@ -1213,6 +1218,22 @@ class BatchForge:
             out[j.cls] = self._job_source(j)
         used = [n for n, on in (("Idcams", idcams_used), ("Dsntiaul", dsntiaul_used)) if on]
         return {("base_pkg", SUBPACKAGE): out, **self._sort_sources(), **self._model_sources(used)}
+
+    def dataset_names(self) -> list[str]:
+        """#10913: the flat datasets the estate's DD statements name, for application.yml. Temporaries, referbacks,
+        names with a symbol (never in estate_dds), generation groups and load libraries (JOBLIB / STEPLIB only) are
+        left out."""
+        if not self.enabled or not (self.applications or self.file_runtime_only):
+            return []
+        return sorted(
+            dsn
+            for dsn, rows in self.estate_dds.items()
+            if any(str(d.get("dd") or "").upper() not in ("JOBLIB", "STEPLIB") for d in rows)
+            and not dsn.startswith(("&&", "*."))
+            and dsn != "NULLFILE"
+            and dsn not in self.gdg_bases
+            and not _ABSOLUTE_GENERATION.search(dsn)  # BASE.G0001V00: a generation, by its own name
+        )
 
     @staticmethod
     def _optional_part(text: str, model: str, used: bool) -> str:

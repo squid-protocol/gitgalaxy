@@ -4,19 +4,21 @@
     "File Composition Distribution"
   ],
   "value": {
-    "Callbacks & Closures Files": "1.0% (44)",
-    "Compute Cores Files": "2.4% (102)",
+    "Annotated / Decorated Methods Files": "3.1% (132)",
+    "C Struct Operations Files": "0.2% (7)",
+    "Callbacks & Closures Files": "1.4% (57)",
+    "Compute Cores Files": "2.5% (104)",
     "Data / Markup / Trivial": "19.4% (818)",
-    "Declarative / Non-Code": "19.6% (827)",
-    "Encapsulated Accessors Files": "2.3% (95)",
-    "Generic / Templated Code Files": "2.1% (87)",
-    "Interface Declarations Files": "10.9% (458)",
-    "Large Core Modules": "11.1% (468)",
-    "Large Core Modules (2)": "8.6% (364)",
-    "Large Core Modules (3)": "10.1% (427)",
-    "Many-Argument Workhorses Files": "3.1% (130)",
-    "Parameter Forwarders Files": "5.0% (210)",
-    "State Mutators Files": "3.4% (143)",
-    "Type Conversions Files": "1.0% (41)"
+    "Declarative / Non-Code": "18.5% (780)",
+    "Defensive Guards Files": "6.0% (254)",
+    "Encapsulated Accessors Files": "1.2% (49)",
+    "Generic / Templated Code Files": "1.6% (69)",
+    "Interface Declarations Files": "13.6% (572)",
+    "Large Core Modules": "15.1% (637)",
+    "Many-Argument Workhorses Files": "5.3% (225)",
+    "Parameter Forwarders Files": "3.1% (130)",
+    "State Mutators Files": "5.0% (210)",
+    "Test Methods Files": "2.8% (119)",
+    "Type Conversions Files": "1.2% (51)"
   }
 }

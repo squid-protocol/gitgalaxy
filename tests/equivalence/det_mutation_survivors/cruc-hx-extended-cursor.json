@@ -2305,6 +2305,20 @@
    ]
   },
   {
+   "id": "777202b53b",
+   "op": "CON",
+   "line": 273,
+   "before": ".typed(HxextWsCa.class, 1, (dto, area) -> in_HxextWsCa(dto, area, 0), (dto, area) -> fill_HxextWsCa(dto, area, 0))",
+   "after": ".typed(HxextWsCa.class, 2, (dto, area) -> in_HxextWsCa(dto, area, 0), (dto, area) -> fill_HxextWsCa(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "The typed size only sets EIBCALEN when the task states no COMMAREA length, and HXEXT's single use of EIBCALEN is IF EIBCALEN = 0: both 1 and 2 are non-zero.",
+   "tried": [
+    "dto-entry-q",
+    "dto-entry-q-pf5",
+    "lutype2-good-entry"
+   ]
+  },
+  {
    "id": "9fc9c26a2c",
    "op": "LIT",
    "line": 274,
@@ -2317,6 +2331,18 @@
     "x-dfhpa1",
     "x-dfhpen",
     "x-dfhpf3"
+   ]
+  },
+  {
+   "id": "7dd9577640",
+   "op": "DEL",
+   "line": 275,
+   "before": "caBack = ca::toCaller;",
+   "after": "/* caBack = ca::toCaller; */",
+   "verdict": "equivalent",
+   "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
+   "tried": [
+    "caback-commarea-unwritten"
    ]
   },
   {
@@ -3118,6 +3144,20 @@
     "long-acct",
     "pa1-f",
     "pf3-f"
+   ]
+  },
+  {
+   "id": "20a478b849",
+   "op": "DEL",
+   "line": 383,
+   "before": "resp7 = task.mapInputResp();",
+   "after": "/* resp7 = task.mapInputResp(); */",
+   "verdict": "equivalent",
+   "reason": "The deleted assignment only changes resp7 on a received map, and resp7 feeds WS-RESP and EIBRESP, which no HXEXT statement reads (WS-RESP appears only in its declaration and the RESP() option). The RECEIVE MAP event takes its response from the task itself.",
+   "tried": [
+    "dto-entry-q",
+    "dto-entry-q-pf5",
+    "lutype2-good-entry"
    ]
   },
   {

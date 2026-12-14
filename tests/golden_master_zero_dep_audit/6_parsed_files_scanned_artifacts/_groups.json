@@ -43,13 +43,14 @@
       },
       "Directory Group Magnitude": 1526.16,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "11.8%",
-        "file_cluster_12": "5.9%",
-        "file_cluster_15": "35.3%",
-        "file_cluster_17": "5.9%",
-        "file_cluster_2": "29.4%",
-        "file_cluster_4": "5.9%",
-        "file_cluster_6": "5.9%"
+        "Annotation/Test-Heavy Files": "5.9%",
+        "Closure-Heavy Files": "5.9%",
+        "Const/Pointer-Heavy Files": "5.9%",
+        "Const/Pointer-Heavy Modules": "11.8%",
+        "Macro-Heavy Files": "11.8%",
+        "Mixed Snippets": "47.1%",
+        "Spiky Guard/Const-Heavy Files": "5.9%",
+        "Unreferenced-Heavy Files": "5.9%"
       },
       "File Count": 17,
       "Files": [
@@ -90,10 +91,12 @@
       },
       "Directory Group Magnitude": 1771.44,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Unclassified": "12.5%",
-        "file_cluster_11": "25.0%",
-        "file_cluster_15": "50.0%",
-        "file_cluster_2": "12.5%"
+        "Closure-Heavy Files": "12.5%",
+        "Const/Guard-Heavy Files": "12.5%",
+        "Macro-Heavy Files": "12.5%",
+        "Mixed Snippets": "12.5%",
+        "Spiky Guard/Const-Heavy Files": "37.5%",
+        "Unclassified": "12.5%"
       },
       "File Count": 8,
       "Files": [
@@ -125,11 +128,12 @@
       },
       "Directory Group Magnitude": 1031.06,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "20.0%",
-        "file_cluster_15": "10.0%",
-        "file_cluster_2": "50.0%",
-        "file_cluster_3": "10.0%",
-        "file_cluster_8": "10.0%"
+        "Branchy Pointer/Const-Heavy Files": "10.0%",
+        "Guard/Test-Heavy Files": "20.0%",
+        "Macro-Heavy Files": "20.0%",
+        "Mixed Snippets": "30.0%",
+        "Pointer/Const-Heavy Modules": "10.0%",
+        "Spiky Guard/Const-Heavy Files": "10.0%"
       },
       "File Count": 10,
       "Files": [
@@ -163,10 +167,10 @@
       },
       "Directory Group Magnitude": 1939.8,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "10.0%",
-        "file_cluster_15": "70.0%",
-        "file_cluster_2": "10.0%",
-        "file_cluster_5": "10.0%"
+        "Closure-Heavy Files": "20.0%",
+        "Const/Guard-Heavy Files": "10.0%",
+        "Mixed Snippets": "10.0%",
+        "Spiky Guard/Const-Heavy Files": "60.0%"
       },
       "File Count": 10,
       "Files": [
@@ -226,11 +230,14 @@
       },
       "Directory Group Magnitude": 8412.38,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Closure-Heavy Files": "7.4%",
+        "Const/Guard-Heavy Files": "7.4%",
+        "Const/Pointer-Heavy Modules": "40.7%",
+        "Mixed Snippets": "7.4%",
+        "Pointer/Const-Heavy Files": "3.7%",
+        "Spiky Guard/Const-Heavy Files": "25.9%",
         "Static: Literature & Documentation": "3.7%",
-        "file_cluster_15": "48.1%",
-        "file_cluster_4": "40.7%",
-        "file_cluster_6": "3.7%",
-        "file_cluster_8": "3.7%"
+        "Unreferenced-Heavy Files": "3.7%"
       },
       "File Count": 27,
       "Files": [
@@ -281,12 +288,10 @@
       },
       "Directory Group Magnitude": 705.78,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "39.1%",
-        "file_cluster_11": "8.7%",
-        "file_cluster_13": "4.3%",
-        "file_cluster_15": "30.4%",
-        "file_cluster_17": "4.3%",
-        "file_cluster_2": "13.0%"
+        "Annotation/Test-Heavy Files": "26.1%",
+        "Closure-Heavy Files": "13.0%",
+        "Const/Pointer-Heavy Files": "21.7%",
+        "Mixed Snippets": "39.1%"
       },
       "File Count": 23,
       "Files": [
@@ -358,11 +363,11 @@
       },
       "Directory Group Magnitude": 4931.46,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "16.7%",
-        "file_cluster_11": "16.7%",
-        "file_cluster_12": "16.7%",
-        "file_cluster_15": "41.7%",
-        "file_cluster_4": "8.3%"
+        "Annotation/Test-Heavy Files": "8.3%",
+        "Closure-Heavy Files": "41.7%",
+        "Const/Pointer-Heavy Modules": "8.3%",
+        "Mixed Snippets": "25.0%",
+        "Static: Literature & Documentation": "16.7%"
       },
       "File Count": 12,
       "Files": [
@@ -398,11 +403,12 @@
       },
       "Directory Group Magnitude": 2900.12,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "9.1%",
-        "file_cluster_12": "27.3%",
-        "file_cluster_15": "36.4%",
-        "file_cluster_2": "18.2%",
-        "file_cluster_9": "9.1%"
+        "Annotation/Test-Heavy Files": "27.3%",
+        "Closure-Heavy Files": "18.2%",
+        "Const/Guard-Heavy Files": "18.2%",
+        "Spiky Guard/Const-Heavy Files": "18.2%",
+        "State Mutators-Led Files": "9.1%",
+        "Static: Literature & Documentation": "9.1%"
       },
       "File Count": 11,
       "Files": [
@@ -437,13 +443,14 @@
       },
       "Directory Group Magnitude": 2946.76,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "7.7%",
-        "file_cluster_15": "23.1%",
-        "file_cluster_2": "15.4%",
-        "file_cluster_4": "7.7%",
-        "file_cluster_6": "7.7%",
-        "file_cluster_8": "23.1%",
-        "file_cluster_9": "15.4%"
+        "Annotation/Test-Heavy Files": "7.7%",
+        "Const/Guard-Heavy Files": "7.7%",
+        "Const/Pointer-Heavy Modules": "15.4%",
+        "Guard/Const-Heavy Files": "7.7%",
+        "Mixed Snippets": "7.7%",
+        "Pointer/Const-Heavy Files": "23.1%",
+        "Spiky Guard/Const-Heavy Files": "23.1%",
+        "Static: Literature & Documentation": "7.7%"
       },
       "File Count": 13,
       "Files": [
@@ -505,12 +512,12 @@
       },
       "Directory Group Magnitude": 197.54,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Annotation/Test-Heavy Files": "12.5%",
+        "Generic/Annotation-Heavy Files": "12.5%",
+        "Guard/Test-Heavy Files": "25.0%",
+        "Macro-Heavy Files": "25.0%",
         "Static: Literature & Documentation": "12.5%",
-        "Unclassified": "12.5%",
-        "file_cluster_0": "25.0%",
-        "file_cluster_13": "12.5%",
-        "file_cluster_2": "25.0%",
-        "file_cluster_7": "12.5%"
+        "Unclassified": "12.5%"
       },
       "File Count": 8,
       "Files": [
@@ -542,10 +549,10 @@
       },
       "Directory Group Magnitude": 854.34,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "66.7%",
-        "file_cluster_15": "8.3%",
-        "file_cluster_2": "8.3%",
-        "file_cluster_5": "16.7%"
+        "Generic/Annotation-Heavy Files": "41.7%",
+        "Guard/Test-Heavy Files": "8.3%",
+        "Mixed Snippets": "41.7%",
+        "Spiky Guard/Const-Heavy Files": "8.3%"
       },
       "File Count": 12,
       "Files": [
@@ -606,8 +613,9 @@
       },
       "Directory Group Magnitude": 1723.28,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "76.9%",
-        "file_cluster_2": "23.1%"
+        "Closure-Heavy Files": "61.5%",
+        "Mixed Snippets": "15.4%",
+        "State Mutators-Led Files": "23.1%"
       },
       "File Count": 13,
       "Files": [
@@ -644,8 +652,9 @@
       },
       "Directory Group Magnitude": 175.6,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "66.7%",
-        "file_cluster_2": "33.3%"
+        "Closure-Heavy Files": "33.3%",
+        "Const/Pointer-Heavy Files": "33.3%",
+        "State Mutators-Led Files": "33.3%"
       },
       "File Count": 3,
       "Files": [
@@ -672,10 +681,10 @@
       },
       "Directory Group Magnitude": 1540.52,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Unclassified": "20.0%",
-        "file_cluster_14": "20.0%",
-        "file_cluster_15": "40.0%",
-        "file_cluster_4": "20.0%"
+        "Closure-Heavy Files": "20.0%",
+        "Const/Pointer-Heavy Modules": "20.0%",
+        "Mixed Snippets": "40.0%",
+        "Unclassified": "20.0%"
       },
       "File Count": 5,
       "Files": [
@@ -704,10 +713,10 @@
       },
       "Directory Group Magnitude": 200.8,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "6.7%",
-        "file_cluster_15": "13.3%",
-        "file_cluster_2": "73.3%",
-        "file_cluster_7": "6.7%"
+        "Closure-Heavy Files": "13.3%",
+        "Const/Pointer-Heavy Files": "6.7%",
+        "Macro-Heavy Files": "46.7%",
+        "Mixed Snippets": "33.3%"
       },
       "File Count": 15,
       "Files": [
@@ -746,7 +755,7 @@
       },
       "Directory Group Magnitude": 147.28,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 14,
       "Files": [
@@ -784,8 +793,9 @@
       },
       "Directory Group Magnitude": 531.24,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "35.0%",
-        "file_cluster_2": "65.0%"
+        "Macro-Heavy Files": "5.0%",
+        "Mixed Snippets": "10.0%",
+        "State Mutators-Led Files": "85.0%"
       },
       "File Count": 20,
       "Files": [
@@ -829,13 +839,13 @@
       },
       "Directory Group Magnitude": 898.22,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Closure-Heavy Files": "23.5%",
+        "Const/Pointer-Heavy Modules": "5.9%",
+        "Macro-Heavy Files": "5.9%",
+        "Mixed Snippets": "17.6%",
+        "State Mutators-Led Files": "29.4%",
         "Static: Literature & Documentation": "5.9%",
-        "file_cluster_1": "11.8%",
-        "file_cluster_11": "11.8%",
-        "file_cluster_12": "5.9%",
-        "file_cluster_15": "52.9%",
-        "file_cluster_17": "5.9%",
-        "file_cluster_4": "5.9%"
+        "Uniform Guard/Const-Heavy Files": "11.8%"
       },
       "File Count": 17,
       "Files": [
@@ -876,10 +886,10 @@
       },
       "Directory Group Magnitude": 500.26,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Const/Pointer-Heavy Files": "4.0%",
+        "Mixed Snippets": "84.0%",
         "Static: Literature & Documentation": "4.0%",
-        "Unclassified": "8.0%",
-        "file_cluster_17": "4.0%",
-        "file_cluster_2": "84.0%"
+        "Unclassified": "8.0%"
       },
       "File Count": 25,
       "Files": [
@@ -928,9 +938,9 @@
       },
       "Directory Group Magnitude": 46.86,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "50.0%",
-        "file_cluster_15": "25.0%",
-        "file_cluster_17": "25.0%"
+        "Const/Pointer-Heavy Files": "25.0%",
+        "Mixed Snippets": "50.0%",
+        "State Mutators-Led Files": "25.0%"
       },
       "File Count": 4,
       "Files": [
@@ -958,9 +968,10 @@
       },
       "Directory Group Magnitude": 246.42,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "10.0%",
-        "file_cluster_15": "80.0%",
-        "file_cluster_17": "10.0%"
+        "Closure-Heavy Files": "25.0%",
+        "Const/Pointer-Heavy Files": "5.0%",
+        "Mixed Snippets": "55.0%",
+        "State Mutators-Led Files": "15.0%"
       },
       "File Count": 20,
       "Files": [
@@ -1004,10 +1015,11 @@
       },
       "Directory Group Magnitude": 1330.34,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "5.3%",
-        "file_cluster_11": "15.8%",
-        "file_cluster_15": "73.7%",
-        "file_cluster_2": "5.3%"
+        "Closure-Heavy Files": "73.7%",
+        "Macro-Heavy Files": "5.3%",
+        "Mixed Snippets": "10.5%",
+        "State Mutators-Led Files": "5.3%",
+        "Static: Literature & Documentation": "5.3%"
       },
       "File Count": 19,
       "Files": [
@@ -1050,10 +1062,10 @@
       },
       "Directory Group Magnitude": 364.76,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "11.1%",
-        "file_cluster_15": "5.6%",
-        "file_cluster_17": "11.1%",
-        "file_cluster_2": "72.2%"
+        "Closure-Heavy Files": "11.1%",
+        "Macro-Heavy Files": "44.4%",
+        "Mixed Snippets": "33.3%",
+        "State Mutators-Led Files": "11.1%"
       },
       "File Count": 18,
       "Files": [
@@ -1095,10 +1107,9 @@
       },
       "Directory Group Magnitude": 279.58,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "40.9%",
-        "file_cluster_15": "4.5%",
-        "file_cluster_2": "50.0%",
-        "file_cluster_7": "4.5%"
+        "Closure-Heavy Files": "22.7%",
+        "Const/Pointer-Heavy Files": "27.3%",
+        "Mixed Snippets": "50.0%"
       },
       "File Count": 22,
       "Files": [
@@ -1144,7 +1155,7 @@
       },
       "Directory Group Magnitude": 1729.42,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "100.0%"
+        "Closure-Heavy Files": "100.0%"
       },
       "File Count": 10,
       "Files": [
@@ -1178,11 +1189,10 @@
       },
       "Directory Group Magnitude": 238.78,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "4.3%",
-        "file_cluster_11": "8.7%",
-        "file_cluster_12": "4.3%",
-        "file_cluster_15": "34.8%",
-        "file_cluster_2": "47.8%"
+        "Closure-Heavy Files": "21.7%",
+        "Mixed Snippets": "43.5%",
+        "State Mutators-Led Files": "30.4%",
+        "Static: Literature & Documentation": "4.3%"
       },
       "File Count": 23,
       "Files": [
@@ -1229,10 +1239,9 @@
       },
       "Directory Group Magnitude": 49.52,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "28.6%",
-        "file_cluster_12": "28.6%",
-        "file_cluster_15": "28.6%",
-        "file_cluster_2": "14.3%"
+        "Closure-Heavy Files": "14.3%",
+        "Mixed Snippets": "42.9%",
+        "State Mutators-Led Files": "42.9%"
       },
       "File Count": 7,
       "Files": [
@@ -1288,7 +1297,7 @@
       },
       "Directory Group Magnitude": 0.02,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -1313,7 +1322,8 @@
       },
       "Directory Group Magnitude": 0.03,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "50.0%",
+        "State Mutators-Led Files": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -1364,7 +1374,7 @@
       },
       "Directory Group Magnitude": 83.48,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 5,
       "Files": [
@@ -1418,7 +1428,7 @@
       },
       "Directory Group Magnitude": 11.01,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 21,
       "Files": [
@@ -1463,8 +1473,8 @@
       },
       "Directory Group Magnitude": 4.08,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "10.0%",
-        "file_cluster_2": "90.0%"
+        "State Mutators-Led Files": "90.0%",
+        "Static: Literature & Documentation": "10.0%"
       },
       "File Count": 10,
       "Files": [
@@ -1498,8 +1508,7 @@
       },
       "Directory Group Magnitude": 0.68,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "50.0%",
-        "file_cluster_2": "50.0%"
+        "State Mutators-Led Files": "100.0%"
       },
       "File Count": 2,
       "Files": [
@@ -1525,7 +1534,7 @@
       },
       "Directory Group Magnitude": 1.68,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "State Mutators-Led Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -1575,7 +1584,7 @@
       },
       "Directory Group Magnitude": 77.9,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_9": "100.0%"
+        "Guard/Const-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -1600,9 +1609,9 @@
       },
       "Directory Group Magnitude": 22536.14,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_16": "12.5%",
-        "file_cluster_4": "75.0%",
-        "file_cluster_7": "12.5%"
+        "Const/Pointer-Heavy Modules": "62.5%",
+        "State Mutators-Led Files": "12.5%",
+        "Unreferenced-Heavy Files": "25.0%"
       },
       "File Count": 8,
       "Files": [
@@ -1634,14 +1643,13 @@
       },
       "Directory Group Magnitude": 2813.3,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Closure-Heavy Files": "15.4%",
+        "Const/Guard-Heavy Files": "7.7%",
+        "Macro-Heavy Files": "23.1%",
+        "Mixed Snippets": "7.7%",
+        "Pointer/Const-Heavy Modules": "23.1%",
         "Static: Literature & Documentation": "15.4%",
-        "file_cluster_12": "15.4%",
-        "file_cluster_15": "7.7%",
-        "file_cluster_17": "23.1%",
-        "file_cluster_2": "7.7%",
-        "file_cluster_6": "7.7%",
-        "file_cluster_7": "7.7%",
-        "file_cluster_8": "15.4%"
+        "Unreferenced-Heavy Files": "7.7%"
       },
       "File Count": 13,
       "Files": [
@@ -1678,7 +1686,7 @@
       },
       "Directory Group Magnitude": 4.5,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "State Mutators-Led Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -1703,10 +1711,11 @@
       },
       "Directory Group Magnitude": 6539.54,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "8.3%",
-        "file_cluster_16": "16.7%",
-        "file_cluster_17": "50.0%",
-        "file_cluster_6": "25.0%"
+        "Closure-Heavy Files": "8.3%",
+        "Const/Pointer-Heavy Files": "41.7%",
+        "Mixed Snippets": "8.3%",
+        "Pointer/Const-Heavy Modules": "25.0%",
+        "Unreferenced-Heavy Files": "16.7%"
       },
       "File Count": 12,
       "Files": [
@@ -1742,9 +1751,9 @@
       },
       "Directory Group Magnitude": 9261.08,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_15": "25.0%",
-        "file_cluster_6": "25.0%"
+        "Pointer/Const-Heavy Modules": "25.0%",
+        "Spiky Guard/Const-Heavy Files": "25.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 4,
       "Files": [
@@ -1797,10 +1806,10 @@
       },
       "Directory Group Magnitude": 362.38,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "82.0%",
-        "file_cluster_2": "14.0%",
-        "file_cluster_7": "2.0%",
-        "file_cluster_9": "2.0%"
+        "Closure-Heavy Files": "10.0%",
+        "Guard/Const-Heavy Files": "2.0%",
+        "Mixed Snippets": "86.0%",
+        "State Mutators-Led Files": "2.0%"
       },
       "File Count": 50,
       "Files": [
@@ -1874,9 +1883,10 @@
       },
       "Directory Group Magnitude": 489.5,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "50.0%",
-        "file_cluster_8": "25.0%",
-        "file_cluster_9": "25.0%"
+        "Const/Guard-Heavy Files": "25.0%",
+        "Guard/Const-Heavy Files": "25.0%",
+        "Pointer/Const-Heavy Files": "25.0%",
+        "Spiky Guard/Const-Heavy Files": "25.0%"
       },
       "File Count": 4,
       "Files": [
@@ -1904,15 +1914,14 @@
       },
       "Directory Group Magnitude": 10182.67,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "4.0%",
-        "file_cluster_11": "14.7%",
-        "file_cluster_12": "1.3%",
-        "file_cluster_2": "61.3%",
-        "file_cluster_3": "1.3%",
-        "file_cluster_4": "12.0%",
-        "file_cluster_6": "1.3%",
-        "file_cluster_7": "1.3%",
-        "file_cluster_9": "2.7%"
+        "Branchy Pointer/Const-Heavy Files": "1.3%",
+        "Closure-Heavy Files": "9.3%",
+        "Const/Guard-Heavy Files": "5.3%",
+        "Const/Pointer-Heavy Modules": "12.0%",
+        "Macro-Heavy Files": "58.7%",
+        "Pointer/Const-Heavy Modules": "1.3%",
+        "Spiky Guard/Const-Heavy Files": "8.0%",
+        "Static: Literature & Documentation": "4.0%"
       },
       "File Count": 75,
       "Files": [
@@ -2011,7 +2020,8 @@
       },
       "Directory Group Magnitude": 133.67,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "66.7%",
+        "Spiky Guard/Const-Heavy Files": "33.3%"
       },
       "File Count": 3,
       "Files": [
@@ -2038,8 +2048,8 @@
       },
       "Directory Group Magnitude": 24.51,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "40.0%",
-        "file_cluster_2": "60.0%"
+        "Macro-Heavy Files": "60.0%",
+        "Static: Literature & Documentation": "40.0%"
       },
       "File Count": 5,
       "Files": [
@@ -2068,13 +2078,13 @@
       },
       "Directory Group Magnitude": 612.53,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Closure-Heavy Files": "1.4%",
+        "Const/Guard-Heavy Files": "4.3%",
+        "Macro-Heavy Files": "7.1%",
+        "Mixed Snippets": "71.4%",
+        "State Mutators-Led Files": "10.0%",
         "Static: Literature & Documentation": "1.4%",
-        "Unclassified": "4.3%",
-        "file_cluster_11": "50.0%",
-        "file_cluster_15": "1.4%",
-        "file_cluster_2": "30.0%",
-        "file_cluster_7": "8.6%",
-        "file_cluster_9": "4.3%"
+        "Unclassified": "4.3%"
       },
       "File Count": 70,
       "Files": [
@@ -2168,11 +2178,11 @@
       },
       "Directory Group Magnitude": 46987.34,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "0.7%",
-        "file_cluster_11": "23.2%",
-        "file_cluster_12": "30.5%",
-        "file_cluster_2": "0.7%",
-        "file_cluster_7": "45.0%"
+        "Closure-Heavy Files": "41.7%",
+        "Mixed Snippets": "6.0%",
+        "Spiky Guard/Const-Heavy Files": "1.3%",
+        "State Mutators-Led Files": "50.3%",
+        "Static: Literature & Documentation": "0.7%"
       },
       "File Count": 151,
       "Files": [
@@ -2347,12 +2357,13 @@
       },
       "Directory Group Magnitude": 9606.97,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Unclassified": "1.5%",
-        "file_cluster_11": "28.8%",
-        "file_cluster_12": "10.6%",
-        "file_cluster_2": "53.0%",
-        "file_cluster_3": "1.5%",
-        "file_cluster_4": "4.5%"
+        "Branchy Pointer/Const-Heavy Files": "1.5%",
+        "Const/Pointer-Heavy Modules": "3.0%",
+        "Macro-Heavy Files": "50.0%",
+        "Mixed Snippets": "9.1%",
+        "Spiky Guard/Const-Heavy Files": "22.7%",
+        "State Mutators-Led Files": "12.1%",
+        "Unclassified": "1.5%"
       },
       "File Count": 66,
       "Files": [
@@ -2442,12 +2453,14 @@
       },
       "Directory Group Magnitude": 3255.36,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "2.2%",
-        "file_cluster_11": "46.7%",
-        "file_cluster_2": "31.1%",
-        "file_cluster_4": "4.4%",
-        "file_cluster_7": "8.9%",
-        "file_cluster_9": "6.7%"
+        "Annotation/Test-Heavy Files": "13.3%",
+        "Const/Guard-Heavy Files": "13.3%",
+        "Const/Pointer-Heavy Modules": "4.4%",
+        "Macro-Heavy Files": "26.7%",
+        "Mixed Snippets": "15.6%",
+        "Spiky Guard/Const-Heavy Files": "8.9%",
+        "State Mutators-Led Files": "15.6%",
+        "Static: Literature & Documentation": "2.2%"
       },
       "File Count": 45,
       "Files": [
@@ -2516,7 +2529,8 @@
       },
       "Directory Group Magnitude": 50.68,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "100.0%"
+        "Mixed Snippets": "50.0%",
+        "Spiky Guard/Const-Heavy Files": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -2542,8 +2556,13 @@
       },
       "Directory Group Magnitude": 925.48,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "28.9%",
-        "file_cluster_2": "71.1%"
+        "Annotation/Test-Heavy Files": "2.2%",
+        "Closure-Heavy Files": "4.4%",
+        "Const/Guard-Heavy Files": "4.4%",
+        "Macro-Heavy Files": "64.4%",
+        "Mixed Snippets": "8.9%",
+        "Spiky Guard/Const-Heavy Files": "4.4%",
+        "State Mutators-Led Files": "11.1%"
       },
       "File Count": 45,
       "Files": [
@@ -2612,8 +2631,8 @@
       },
       "Directory Group Magnitude": 337.54,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "71.4%",
-        "file_cluster_12": "28.6%"
+        "Annotation/Test-Heavy Files": "42.9%",
+        "State Mutators-Led Files": "57.1%"
       },
       "File Count": 7,
       "Files": [
@@ -2644,7 +2663,7 @@
       },
       "Directory Group Magnitude": 419.31,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 31,
       "Files": [
@@ -2699,10 +2718,11 @@
       },
       "Directory Group Magnitude": 313.02,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "11.1%",
-        "file_cluster_11": "11.1%",
-        "file_cluster_2": "66.7%",
-        "file_cluster_3": "11.1%"
+        "Branchy Pointer/Const-Heavy Files": "11.1%",
+        "Closure-Heavy Files": "11.1%",
+        "Macro-Heavy Files": "55.6%",
+        "Mixed Snippets": "11.1%",
+        "Static: Literature & Documentation": "11.1%"
       },
       "File Count": 9,
       "Files": [
@@ -2735,13 +2755,13 @@
       },
       "Directory Group Magnitude": 37032.9,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "14.3%",
-        "file_cluster_15": "14.3%",
-        "file_cluster_2": "14.3%",
-        "file_cluster_3": "14.3%",
-        "file_cluster_4": "14.3%",
-        "file_cluster_6": "14.3%",
-        "file_cluster_8": "14.3%"
+        "Branchy Pointer/Const-Heavy Files": "14.3%",
+        "Const/Pointer-Heavy Modules": "14.3%",
+        "Macro-Heavy Files": "14.3%",
+        "Pointer/Const-Heavy Files": "14.3%",
+        "Pointer/Const-Heavy Modules": "14.3%",
+        "Spiky Guard/Const-Heavy Files": "14.3%",
+        "Static: Literature & Documentation": "14.3%"
       },
       "File Count": 7,
       "Files": [
@@ -2772,9 +2792,10 @@
       },
       "Directory Group Magnitude": 520.58,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "16.7%",
-        "file_cluster_2": "33.3%",
-        "file_cluster_7": "50.0%"
+        "Annotation/Test-Heavy Files": "16.7%",
+        "Macro-Heavy Files": "33.3%",
+        "Spiky Guard/Const-Heavy Files": "16.7%",
+        "State Mutators-Led Files": "33.3%"
       },
       "File Count": 6,
       "Files": [
@@ -2804,8 +2825,9 @@
       },
       "Directory Group Magnitude": 399.74,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "87.5%",
-        "file_cluster_6": "12.5%"
+        "Macro-Heavy Files": "75.0%",
+        "Pointer/Const-Heavy Modules": "12.5%",
+        "Spiky Guard/Const-Heavy Files": "12.5%"
       },
       "File Count": 8,
       "Files": [
@@ -2862,10 +2884,12 @@
       },
       "Directory Group Magnitude": 9019.84,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "33.3%",
-        "file_cluster_12": "25.0%",
-        "file_cluster_15": "16.7%",
-        "file_cluster_4": "25.0%"
+        "Closure-Heavy Files": "8.3%",
+        "Const/Guard-Heavy Files": "8.3%",
+        "Const/Pointer-Heavy Files": "8.3%",
+        "Const/Pointer-Heavy Modules": "16.7%",
+        "Spiky Guard/Const-Heavy Files": "25.0%",
+        "Static: Literature & Documentation": "33.3%"
       },
       "File Count": 12,
       "Files": [
@@ -2901,14 +2925,12 @@
       },
       "Directory Group Magnitude": 21059.72,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Const/Pointer-Heavy Files": "37.5%",
+        "Const/Pointer-Heavy Modules": "18.8%",
+        "Pointer/Const-Heavy Files": "6.2%",
+        "Pointer/Const-Heavy Modules": "6.2%",
         "Static: Literature & Documentation": "18.8%",
-        "file_cluster_11": "6.2%",
-        "file_cluster_15": "18.8%",
-        "file_cluster_17": "6.2%",
-        "file_cluster_4": "31.2%",
-        "file_cluster_5": "6.2%",
-        "file_cluster_6": "6.2%",
-        "file_cluster_8": "6.2%"
+        "Unreferenced-Heavy Files": "12.5%"
       },
       "File Count": 16,
       "Files": [
@@ -2948,12 +2970,12 @@
       },
       "Directory Group Magnitude": 2756.62,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_1": "14.3%",
-        "file_cluster_15": "14.3%",
-        "file_cluster_2": "28.6%",
-        "file_cluster_4": "14.3%",
-        "file_cluster_7": "14.3%",
-        "file_cluster_8": "14.3%"
+        "Closure-Heavy Files": "14.3%",
+        "Const/Pointer-Heavy Files": "14.3%",
+        "Const/Pointer-Heavy Modules": "14.3%",
+        "Pointer/Const-Heavy Files": "14.3%",
+        "State Mutators-Led Files": "28.6%",
+        "Uniform Guard/Const-Heavy Files": "14.3%"
       },
       "File Count": 7,
       "Files": [
@@ -2984,10 +3006,10 @@
       },
       "Directory Group Magnitude": 1135.0,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "14.3%",
-        "file_cluster_15": "28.6%",
-        "file_cluster_17": "14.3%",
-        "file_cluster_4": "42.9%"
+        "Const/Pointer-Heavy Files": "28.6%",
+        "Const/Pointer-Heavy Modules": "42.9%",
+        "Spiky Guard/Const-Heavy Files": "14.3%",
+        "Unreferenced-Heavy Files": "14.3%"
       },
       "File Count": 7,
       "Files": [
@@ -3018,8 +3040,8 @@
       },
       "Directory Group Magnitude": 181.94,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "50.0%",
-        "file_cluster_4": "50.0%"
+        "Const/Guard-Heavy Files": "50.0%",
+        "Const/Pointer-Heavy Modules": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -3070,13 +3092,12 @@
       },
       "Directory Group Magnitude": 2752.08,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_10": "16.7%",
-        "file_cluster_12": "5.6%",
-        "file_cluster_15": "44.4%",
-        "file_cluster_16": "16.7%",
-        "file_cluster_17": "5.6%",
-        "file_cluster_2": "5.6%",
-        "file_cluster_4": "5.6%"
+        "Annotation/Test-Heavy Files": "5.6%",
+        "Closure-Heavy Files": "11.1%",
+        "Closure/Test-Heavy Files": "16.7%",
+        "Mixed Snippets": "5.6%",
+        "Spiky Guard/Const-Heavy Files": "55.6%",
+        "State Mutators-Led Files": "5.6%"
       },
       "File Count": 18,
       "Files": [
@@ -3118,12 +3139,11 @@
       },
       "Directory Group Magnitude": 835.18,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "16.7%",
-        "file_cluster_10": "25.0%",
-        "file_cluster_11": "25.0%",
-        "file_cluster_15": "8.3%",
-        "file_cluster_16": "16.7%",
-        "file_cluster_2": "8.3%"
+        "Annotation/Test-Heavy Files": "16.7%",
+        "Closure-Heavy Files": "8.3%",
+        "Closure/Test-Heavy Files": "25.0%",
+        "Mixed Snippets": "25.0%",
+        "Spiky Guard/Const-Heavy Files": "25.0%"
       },
       "File Count": 12,
       "Files": [
@@ -3184,8 +3204,8 @@
       },
       "Directory Group Magnitude": 116.3,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "33.3%",
-        "file_cluster_2": "66.7%"
+        "State Mutators-Led Files": "66.7%",
+        "Static: Literature & Documentation": "33.3%"
       },
       "File Count": 6,
       "Files": [
@@ -3215,8 +3235,8 @@
       },
       "Directory Group Magnitude": 80.28,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_2": "50.0%"
+        "State Mutators-Led Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -3242,8 +3262,8 @@
       },
       "Directory Group Magnitude": 13.14,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_2": "50.0%"
+        "State Mutators-Led Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -3294,13 +3314,13 @@
       },
       "Directory Group Magnitude": 689.78,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "7.7%",
-        "file_cluster_10": "7.7%",
-        "file_cluster_13": "15.4%",
-        "file_cluster_16": "46.2%",
-        "file_cluster_2": "7.7%",
-        "file_cluster_8": "7.7%",
-        "file_cluster_9": "7.7%"
+        "Annotation/Test-Heavy Files": "23.1%",
+        "Guard/Const-Heavy Files": "7.7%",
+        "Mixed Snippets": "23.1%",
+        "Pointer/Const-Heavy Files": "7.7%",
+        "Spiky Guard/Const-Heavy Files": "15.4%",
+        "State Mutators-Led Files": "15.4%",
+        "Static: Literature & Documentation": "7.7%"
       },
       "File Count": 13,
       "Files": [
@@ -3337,14 +3357,12 @@
       },
       "Directory Group Magnitude": 263.94,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "25.0%",
-        "file_cluster_11": "8.3%",
-        "file_cluster_13": "8.3%",
-        "file_cluster_15": "8.3%",
-        "file_cluster_16": "16.7%",
-        "file_cluster_17": "8.3%",
-        "file_cluster_2": "16.7%",
-        "file_cluster_8": "8.3%"
+        "Annotation/Test-Heavy Files": "8.3%",
+        "Const/Pointer-Heavy Files": "25.0%",
+        "Generic/Annotation-Heavy Files": "8.3%",
+        "Mixed Snippets": "33.3%",
+        "Pointer/Const-Heavy Files": "8.3%",
+        "State Mutators-Led Files": "16.7%"
       },
       "File Count": 12,
       "Files": [
@@ -3380,12 +3398,11 @@
       },
       "Directory Group Magnitude": 16124.7,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "14.3%",
-        "file_cluster_11": "14.3%",
-        "file_cluster_12": "14.3%",
-        "file_cluster_16": "14.3%",
-        "file_cluster_4": "14.3%",
-        "file_cluster_6": "28.6%"
+        "Const/Pointer-Heavy Files": "14.3%",
+        "Const/Pointer-Heavy Modules": "28.6%",
+        "Pointer/Const-Heavy Modules": "14.3%",
+        "Spiky Guard/Const-Heavy Files": "28.6%",
+        "Static: Literature & Documentation": "14.3%"
       },
       "File Count": 7,
       "Files": [
@@ -3416,9 +3433,11 @@
       },
       "Directory Group Magnitude": 1940.3,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "7.7%",
-        "file_cluster_0": "84.6%",
-        "file_cluster_4": "7.7%"
+        "Const/Guard-Heavy Files": "7.7%",
+        "Const/Pointer-Heavy Modules": "7.7%",
+        "Generic/Annotation-Heavy Files": "38.5%",
+        "Spiky Guard/Const-Heavy Files": "38.5%",
+        "Static: Literature & Documentation": "7.7%"
       },
       "File Count": 13,
       "Files": [
@@ -3480,7 +3499,8 @@
       },
       "Directory Group Magnitude": 106.42,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Const/Pointer-Heavy Files": "66.7%",
+        "State Mutators-Led Files": "33.3%"
       },
       "File Count": 3,
       "Files": [
@@ -3507,8 +3527,8 @@
       },
       "Directory Group Magnitude": 2.84,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "66.7%",
-        "file_cluster_7": "33.3%"
+        "Macro-Heavy Files": "66.7%",
+        "State Mutators-Led Files": "33.3%"
       },
       "File Count": 3,
       "Files": [
@@ -3535,7 +3555,7 @@
       },
       "Directory Group Magnitude": 1.17,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 2,
       "Files": [
@@ -3561,11 +3581,10 @@
       },
       "Directory Group Magnitude": 22.74,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Mixed Snippets": "20.0%",
+        "Spiky Guard/Const-Heavy Files": "40.0%",
         "Static: Literature & Documentation": "20.0%",
-        "Unclassified": "20.0%",
-        "file_cluster_10": "20.0%",
-        "file_cluster_12": "20.0%",
-        "file_cluster_2": "20.0%"
+        "Unclassified": "20.0%"
       },
       "File Count": 5,
       "Files": [
@@ -3594,8 +3613,8 @@
       },
       "Directory Group Magnitude": 10.42,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "16.7%",
-        "file_cluster_2": "83.3%"
+        "Macro-Heavy Files": "83.3%",
+        "Static: Literature & Documentation": "16.7%"
       },
       "File Count": 6,
       "Files": [
@@ -3625,7 +3644,8 @@
       },
       "Directory Group Magnitude": 1.18,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Const/Pointer-Heavy Files": "50.0%",
+        "Macro-Heavy Files": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -3651,8 +3671,8 @@
       },
       "Directory Group Magnitude": 23.66,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "20.0%",
-        "file_cluster_2": "80.0%"
+        "Macro-Heavy Files": "80.0%",
+        "Mixed Snippets": "20.0%"
       },
       "File Count": 5,
       "Files": [
@@ -3681,8 +3701,8 @@
       },
       "Directory Group Magnitude": 2.24,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "33.3%",
-        "file_cluster_7": "66.7%"
+        "Macro-Heavy Files": "33.3%",
+        "State Mutators-Led Files": "66.7%"
       },
       "File Count": 3,
       "Files": [
@@ -3759,13 +3779,13 @@
       },
       "Directory Group Magnitude": 1160.1,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "16.7%",
-        "file_cluster_12": "25.0%",
-        "file_cluster_15": "8.3%",
-        "file_cluster_16": "8.3%",
-        "file_cluster_2": "16.7%",
-        "file_cluster_6": "16.7%",
-        "file_cluster_8": "8.3%"
+        "Annotation/Test-Heavy Files": "25.0%",
+        "Const/Guard-Heavy Files": "8.3%",
+        "Const/Pointer-Heavy Files": "8.3%",
+        "Const/Pointer-Heavy Modules": "8.3%",
+        "Mixed Snippets": "16.7%",
+        "Pointer/Const-Heavy Modules": "16.7%",
+        "Spiky Guard/Const-Heavy Files": "16.7%"
       },
       "File Count": 12,
       "Files": [
@@ -3801,11 +3821,12 @@
       },
       "Directory Group Magnitude": 419.74,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "16.7%",
-        "file_cluster_10": "8.3%",
-        "file_cluster_11": "33.3%",
-        "file_cluster_2": "33.3%",
-        "file_cluster_5": "8.3%"
+        "Annotation/Test-Heavy Files": "8.3%",
+        "Closure-Heavy Files": "16.7%",
+        "Const/Guard-Heavy Files": "8.3%",
+        "Const/Pointer-Heavy Files": "8.3%",
+        "Generic/Annotation-Heavy Files": "8.3%",
+        "State Mutators-Led Files": "50.0%"
       },
       "File Count": 12,
       "Files": [
@@ -3841,9 +3862,8 @@
       },
       "Directory Group Magnitude": 16778.1,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "28.6%",
-        "file_cluster_4": "42.9%",
-        "file_cluster_5": "28.6%"
+        "Const/Pointer-Heavy Modules": "28.6%",
+        "Spiky Guard/Const-Heavy Files": "71.4%"
       },
       "File Count": 7,
       "Files": [
@@ -3899,7 +3919,7 @@
       },
       "Directory Group Magnitude": 8.76,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 6,
       "Files": [
@@ -3929,9 +3949,9 @@
       },
       "Directory Group Magnitude": 600.16,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "20.0%",
-        "file_cluster_14": "10.0%",
-        "file_cluster_2": "70.0%"
+        "Macro-Heavy Files": "50.0%",
+        "Mixed Snippets": "30.0%",
+        "Static: Literature & Documentation": "20.0%"
       },
       "File Count": 10,
       "Files": [
@@ -3990,14 +4010,15 @@
       },
       "Directory Group Magnitude": 2630.6,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "10.0%",
-        "file_cluster_12": "10.0%",
-        "file_cluster_13": "3.3%",
-        "file_cluster_15": "36.7%",
-        "file_cluster_16": "3.3%",
-        "file_cluster_2": "16.7%",
-        "file_cluster_4": "13.3%",
-        "file_cluster_9": "6.7%"
+        "Annotation/Test-Heavy Files": "6.7%",
+        "Closure-Heavy Files": "16.7%",
+        "Const/Guard-Heavy Files": "13.3%",
+        "Const/Pointer-Heavy Modules": "6.7%",
+        "Guard/Const-Heavy Files": "6.7%",
+        "Guard/Test-Heavy Files": "20.0%",
+        "Macro-Heavy Files": "3.3%",
+        "Mixed Snippets": "6.7%",
+        "Spiky Guard/Const-Heavy Files": "20.0%"
       },
       "File Count": 30,
       "Files": [
@@ -4051,12 +4072,9 @@
       },
       "Directory Group Magnitude": 485.5,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_10": "8.3%",
-        "file_cluster_11": "16.7%",
-        "file_cluster_12": "8.3%",
-        "file_cluster_15": "50.0%",
-        "file_cluster_2": "8.3%",
-        "file_cluster_9": "8.3%"
+        "Annotation/Test-Heavy Files": "50.0%",
+        "Const/Guard-Heavy Files": "33.3%",
+        "Guard/Test-Heavy Files": "16.7%"
       },
       "File Count": 12,
       "Files": [
@@ -4092,8 +4110,8 @@
       },
       "Directory Group Magnitude": 217.02,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "50.0%",
-        "file_cluster_15": "50.0%"
+        "Const/Guard-Heavy Files": "50.0%",
+        "Guard/Test-Heavy Files": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -4119,11 +4137,13 @@
       },
       "Directory Group Magnitude": 728.54,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "10.0%",
-        "file_cluster_11": "20.0%",
-        "file_cluster_12": "10.0%",
-        "file_cluster_15": "40.0%",
-        "file_cluster_4": "20.0%"
+        "Annotation/Test-Heavy Files": "10.0%",
+        "Closure-Heavy Files": "30.0%",
+        "Const/Guard-Heavy Files": "10.0%",
+        "Const/Pointer-Heavy Modules": "20.0%",
+        "Guard/Test-Heavy Files": "10.0%",
+        "Mixed Snippets": "10.0%",
+        "Static: Literature & Documentation": "10.0%"
       },
       "File Count": 10,
       "Files": [
@@ -4157,8 +4177,8 @@
       },
       "Directory Group Magnitude": 28.54,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "50.0%",
-        "file_cluster_9": "50.0%"
+        "Closure-Heavy Files": "50.0%",
+        "Guard/Const-Heavy Files": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -4184,8 +4204,8 @@
       },
       "Directory Group Magnitude": 201.04,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "50.0%",
-        "file_cluster_2": "50.0%"
+        "Const/Guard-Heavy Files": "25.0%",
+        "State Mutators-Led Files": "75.0%"
       },
       "File Count": 4,
       "Files": [
@@ -4238,9 +4258,10 @@
       },
       "Directory Group Magnitude": 3455.48,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_13": "6.2%",
-        "file_cluster_15": "43.8%",
-        "file_cluster_16": "50.0%"
+        "Annotation/Test-Heavy Files": "56.2%",
+        "Closure-Heavy Files": "18.8%",
+        "Mixed Snippets": "6.2%",
+        "Spiky Guard/Const-Heavy Files": "18.8%"
       },
       "File Count": 16,
       "Files": [
@@ -4280,9 +4301,8 @@
       },
       "Directory Group Magnitude": 116.52,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_10": "50.0%",
-        "file_cluster_12": "25.0%",
-        "file_cluster_2": "25.0%"
+        "Closure/Test-Heavy Files": "75.0%",
+        "Mixed Snippets": "25.0%"
       },
       "File Count": 4,
       "Files": [
@@ -4310,11 +4330,10 @@
       },
       "Directory Group Magnitude": 1324.9,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "7.1%",
-        "file_cluster_11": "7.1%",
-        "file_cluster_15": "35.7%",
-        "file_cluster_16": "42.9%",
-        "file_cluster_2": "7.1%"
+        "Annotation/Test-Heavy Files": "21.4%",
+        "Mixed Snippets": "7.1%",
+        "Spiky Guard/Const-Heavy Files": "64.3%",
+        "Static: Literature & Documentation": "7.1%"
       },
       "File Count": 14,
       "Files": [
@@ -4377,12 +4396,13 @@
       },
       "Directory Group Magnitude": 3669.22,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "64.3%",
-        "file_cluster_13": "7.1%",
-        "file_cluster_15": "7.1%",
-        "file_cluster_6": "7.1%",
-        "file_cluster_7": "7.1%",
-        "file_cluster_8": "7.1%"
+        "Annotation/Test-Heavy Files": "14.3%",
+        "Closure-Heavy Files": "7.1%",
+        "Const/Guard-Heavy Files": "21.4%",
+        "Pointer/Const-Heavy Files": "7.1%",
+        "Pointer/Const-Heavy Modules": "7.1%",
+        "Spiky Guard/Const-Heavy Files": "35.7%",
+        "State Mutators-Led Files": "7.1%"
       },
       "File Count": 14,
       "Files": [
@@ -4445,10 +4465,11 @@
       },
       "Directory Group Magnitude": 3081.62,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "62.5%",
-        "file_cluster_12": "6.2%",
-        "file_cluster_15": "18.8%",
-        "file_cluster_4": "12.5%"
+        "Const/Guard-Heavy Files": "6.2%",
+        "Const/Pointer-Heavy Modules": "12.5%",
+        "Generic/Annotation-Heavy Files": "6.2%",
+        "Mixed Snippets": "6.2%",
+        "Spiky Guard/Const-Heavy Files": "68.8%"
       },
       "File Count": 16,
       "Files": [
@@ -4488,9 +4509,10 @@
       },
       "Directory Group Magnitude": 2197.52,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "75.0%",
-        "file_cluster_13": "8.3%",
-        "file_cluster_4": "16.7%"
+        "Annotation/Test-Heavy Files": "25.0%",
+        "Generic/Annotation-Heavy Files": "16.7%",
+        "Mixed Snippets": "8.3%",
+        "Spiky Guard/Const-Heavy Files": "50.0%"
       },
       "File Count": 12,
       "Files": [
@@ -4551,11 +4573,11 @@
       },
       "Directory Group Magnitude": 572.98,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "8.3%",
-        "file_cluster_11": "41.7%",
-        "file_cluster_2": "33.3%",
-        "file_cluster_4": "8.3%",
-        "file_cluster_9": "8.3%"
+        "Annotation/Test-Heavy Files": "33.3%",
+        "Const/Guard-Heavy Files": "8.3%",
+        "Const/Pointer-Heavy Modules": "8.3%",
+        "Mixed Snippets": "41.7%",
+        "Spiky Guard/Const-Heavy Files": "8.3%"
       },
       "File Count": 12,
       "Files": [
@@ -4591,10 +4613,9 @@
       },
       "Directory Group Magnitude": 391.46,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "16.7%",
-        "file_cluster_15": "16.7%",
-        "file_cluster_2": "58.3%",
-        "file_cluster_9": "8.3%"
+        "Annotation/Test-Heavy Files": "66.7%",
+        "Guard/Const-Heavy Files": "8.3%",
+        "Mixed Snippets": "25.0%"
       },
       "File Count": 12,
       "Files": [
@@ -4630,14 +4651,14 @@
       },
       "Directory Group Magnitude": 49929.4,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Branchy Pointer/Const-Heavy Files": "13.3%",
+        "Const/Pointer-Heavy Modules": "20.0%",
+        "Mixed Snippets": "13.3%",
+        "Pointer/Const-Heavy Files": "6.7%",
+        "Pointer/Const-Heavy Modules": "6.7%",
+        "State Mutators-Led Files": "6.7%",
         "Static: Literature & Documentation": "6.7%",
-        "file_cluster_1": "26.7%",
-        "file_cluster_14": "6.7%",
-        "file_cluster_3": "13.3%",
-        "file_cluster_4": "13.3%",
-        "file_cluster_6": "13.3%",
-        "file_cluster_7": "13.3%",
-        "file_cluster_8": "6.7%"
+        "Uniform Guard/Const-Heavy Files": "26.7%"
       },
       "File Count": 15,
       "Files": [
@@ -4676,14 +4697,15 @@
       },
       "Directory Group Magnitude": 6702.0,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Branchy Pointer/Const-Heavy Files": "18.2%",
+        "Const/Pointer-Heavy Files": "9.1%",
+        "Const/Pointer-Heavy Modules": "9.1%",
+        "Guard/Const-Heavy Files": "18.2%",
+        "Mixed Snippets": "9.1%",
+        "Pointer/Const-Heavy Files": "9.1%",
+        "Pointer/Const-Heavy Modules": "9.1%",
         "Static: Literature & Documentation": "9.1%",
-        "file_cluster_1": "9.1%",
-        "file_cluster_17": "9.1%",
-        "file_cluster_2": "9.1%",
-        "file_cluster_3": "18.2%",
-        "file_cluster_4": "9.1%",
-        "file_cluster_8": "18.2%",
-        "file_cluster_9": "18.2%"
+        "Uniform Guard/Const-Heavy Files": "9.1%"
       },
       "File Count": 11,
       "Files": [
@@ -4743,14 +4765,14 @@
       },
       "Directory Group Magnitude": 1670.94,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "31.8%",
-        "file_cluster_10": "18.2%",
-        "file_cluster_12": "4.5%",
-        "file_cluster_13": "9.1%",
-        "file_cluster_15": "13.6%",
-        "file_cluster_4": "9.1%",
-        "file_cluster_6": "4.5%",
-        "file_cluster_9": "9.1%"
+        "Annotation/Test-Heavy Files": "9.1%",
+        "Closure/Test-Heavy Files": "9.1%",
+        "Const/Guard-Heavy Files": "18.2%",
+        "Const/Pointer-Heavy Modules": "13.6%",
+        "Generic/Annotation-Heavy Files": "18.2%",
+        "Mixed Snippets": "9.1%",
+        "Spiky Guard/Const-Heavy Files": "18.2%",
+        "State Mutators-Led Files": "4.5%"
       },
       "File Count": 22,
       "Files": [
@@ -4821,11 +4843,11 @@
       },
       "Directory Group Magnitude": 9689.12,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "12.5%",
-        "file_cluster_11": "12.5%",
-        "file_cluster_15": "25.0%",
-        "file_cluster_4": "37.5%",
-        "file_cluster_8": "12.5%"
+        "Const/Pointer-Heavy Modules": "37.5%",
+        "Pointer/Const-Heavy Modules": "12.5%",
+        "Spiky Guard/Const-Heavy Files": "25.0%",
+        "State Mutators-Led Files": "12.5%",
+        "Static: Literature & Documentation": "12.5%"
       },
       "File Count": 8,
       "Files": [
@@ -4857,7 +4879,7 @@
       },
       "Directory Group Magnitude": 114.3,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_13": "100.0%"
+        "Closure-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -4882,10 +4904,9 @@
       },
       "Directory Group Magnitude": 2429.76,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "28.6%",
-        "file_cluster_2": "14.3%",
-        "file_cluster_4": "42.9%",
-        "file_cluster_6": "14.3%"
+        "Const/Pointer-Heavy Files": "14.3%",
+        "Const/Pointer-Heavy Modules": "28.6%",
+        "Spiky Guard/Const-Heavy Files": "57.1%"
       },
       "File Count": 7,
       "Files": [
@@ -4916,7 +4937,7 @@
       },
       "Directory Group Magnitude": 33.58,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "100.0%"
+        "Const/Guard-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -4966,10 +4987,13 @@
       },
       "Directory Group Magnitude": 250.54,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "11.1%",
-        "file_cluster_0": "33.3%",
-        "file_cluster_12": "44.4%",
-        "file_cluster_16": "11.1%"
+        "Annotation/Test-Heavy Files": "22.2%",
+        "Const/Guard-Heavy Files": "11.1%",
+        "Const/Pointer-Heavy Files": "11.1%",
+        "Generic/Annotation-Heavy Files": "11.1%",
+        "Spiky Guard/Const-Heavy Files": "11.1%",
+        "State Mutators-Led Files": "22.2%",
+        "Static: Literature & Documentation": "11.1%"
       },
       "File Count": 9,
       "Files": [
@@ -5002,8 +5026,10 @@
       },
       "Directory Group Magnitude": 509.1,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "12.5%",
-        "file_cluster_7": "87.5%"
+        "Closure/Test-Heavy Files": "8.3%",
+        "Macro-Heavy Files": "58.3%",
+        "Mixed Snippets": "29.2%",
+        "State Mutators-Led Files": "4.2%"
       },
       "File Count": 24,
       "Files": [
@@ -5051,12 +5077,12 @@
       },
       "Directory Group Magnitude": 302.34,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "10.0%",
-        "file_cluster_10": "10.0%",
-        "file_cluster_12": "10.0%",
-        "file_cluster_2": "50.0%",
-        "file_cluster_7": "10.0%",
-        "file_cluster_9": "10.0%"
+        "Closure-Heavy Files": "10.0%",
+        "Closure/Test-Heavy Files": "10.0%",
+        "Guard/Const-Heavy Files": "10.0%",
+        "Macro-Heavy Files": "40.0%",
+        "State Mutators-Led Files": "20.0%",
+        "Static: Literature & Documentation": "10.0%"
       },
       "File Count": 10,
       "Files": [
@@ -5090,8 +5116,8 @@
       },
       "Directory Group Magnitude": 1062.28,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "33.3%",
-        "file_cluster_5": "66.7%"
+        "Const/Pointer-Heavy Files": "33.3%",
+        "Generic/Annotation-Heavy Files": "66.7%"
       },
       "File Count": 3,
       "Files": [
@@ -5118,12 +5144,13 @@
       },
       "Directory Group Magnitude": 427.3,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "16.7%",
-        "file_cluster_10": "8.3%",
-        "file_cluster_12": "16.7%",
-        "file_cluster_13": "16.7%",
-        "file_cluster_5": "33.3%",
-        "file_cluster_7": "8.3%"
+        "Annotation/Test-Heavy Files": "4.2%",
+        "Closure/Test-Heavy Files": "45.8%",
+        "Const/Guard-Heavy Files": "4.2%",
+        "Const/Pointer-Heavy Files": "8.3%",
+        "Generic/Annotation-Heavy Files": "25.0%",
+        "Mixed Snippets": "8.3%",
+        "Spiky Guard/Const-Heavy Files": "4.2%"
       },
       "File Count": 24,
       "Files": [
@@ -5171,14 +5198,13 @@
       },
       "Directory Group Magnitude": 364.18,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Unclassified": "4.0%",
-        "file_cluster_0": "8.0%",
-        "file_cluster_12": "8.0%",
-        "file_cluster_13": "8.0%",
-        "file_cluster_14": "8.0%",
-        "file_cluster_2": "52.0%",
-        "file_cluster_5": "4.0%",
-        "file_cluster_7": "8.0%"
+        "Closure/Test-Heavy Files": "8.0%",
+        "Const/Guard-Heavy Files": "4.0%",
+        "Generic/Annotation-Heavy Files": "4.0%",
+        "Macro-Heavy Files": "44.0%",
+        "Mixed Snippets": "8.0%",
+        "State Mutators-Led Files": "28.0%",
+        "Unclassified": "4.0%"
       },
       "File Count": 25,
       "Files": [
@@ -5227,13 +5253,9 @@
       },
       "Directory Group Magnitude": 408.1,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "6.7%",
-        "file_cluster_12": "3.3%",
-        "file_cluster_13": "13.3%",
-        "file_cluster_16": "3.3%",
-        "file_cluster_17": "3.3%",
-        "file_cluster_2": "66.7%",
-        "file_cluster_9": "3.3%"
+        "Const/Guard-Heavy Files": "3.3%",
+        "Const/Pointer-Heavy Files": "3.3%",
+        "Guard/Test-Heavy Files": "93.3%"
       },
       "File Count": 30,
       "Files": [
@@ -5287,14 +5309,11 @@
       },
       "Directory Group Magnitude": 199.28,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "15.0%",
-        "file_cluster_10": "10.0%",
-        "file_cluster_13": "15.0%",
-        "file_cluster_15": "20.0%",
-        "file_cluster_16": "5.0%",
-        "file_cluster_2": "25.0%",
-        "file_cluster_5": "5.0%",
-        "file_cluster_7": "5.0%"
+        "Closure-Heavy Files": "15.0%",
+        "Closure/Test-Heavy Files": "10.0%",
+        "Const/Pointer-Heavy Files": "5.0%",
+        "Mixed Snippets": "55.0%",
+        "State Mutators-Led Files": "15.0%"
       },
       "File Count": 20,
       "Files": [
@@ -5338,11 +5357,11 @@
       },
       "Directory Group Magnitude": 531.86,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "3.3%",
-        "file_cluster_10": "23.3%",
-        "file_cluster_2": "53.3%",
-        "file_cluster_4": "3.3%",
-        "file_cluster_7": "16.7%"
+        "Closure/Test-Heavy Files": "40.0%",
+        "Const/Pointer-Heavy Modules": "3.3%",
+        "Macro-Heavy Files": "13.3%",
+        "Mixed Snippets": "40.0%",
+        "Static: Literature & Documentation": "3.3%"
       },
       "File Count": 30,
       "Files": [
@@ -5396,11 +5415,11 @@
       },
       "Directory Group Magnitude": 417.92,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Closure/Test-Heavy Files": "8.0%",
+        "Macro-Heavy Files": "76.0%",
+        "State Mutators-Led Files": "8.0%",
         "Static: Literature & Documentation": "4.0%",
-        "Unclassified": "4.0%",
-        "file_cluster_10": "16.0%",
-        "file_cluster_2": "72.0%",
-        "file_cluster_7": "4.0%"
+        "Unclassified": "4.0%"
       },
       "File Count": 25,
       "Files": [
@@ -5449,9 +5468,9 @@
       },
       "Directory Group Magnitude": 249.9,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "6.7%",
-        "file_cluster_10": "13.3%",
-        "file_cluster_2": "80.0%"
+        "Closure/Test-Heavy Files": "13.3%",
+        "Macro-Heavy Files": "80.0%",
+        "Static: Literature & Documentation": "6.7%"
       },
       "File Count": 15,
       "Files": [
@@ -5490,8 +5509,8 @@
       },
       "Directory Group Magnitude": 810.52,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "50.0%",
-        "file_cluster_5": "50.0%"
+        "Annotation/Test-Heavy Files": "25.0%",
+        "Spiky Guard/Const-Heavy Files": "75.0%"
       },
       "File Count": 4,
       "Files": [
@@ -5519,12 +5538,13 @@
       },
       "Directory Group Magnitude": 362.92,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "11.8%",
-        "file_cluster_10": "5.9%",
-        "file_cluster_12": "11.8%",
-        "file_cluster_13": "41.2%",
-        "file_cluster_5": "5.9%",
-        "file_cluster_7": "23.5%"
+        "Annotation/Test-Heavy Files": "11.8%",
+        "Closure/Test-Heavy Files": "23.5%",
+        "Const/Guard-Heavy Files": "5.9%",
+        "Const/Pointer-Heavy Files": "11.8%",
+        "Generic/Annotation-Heavy Files": "29.4%",
+        "Mixed Snippets": "5.9%",
+        "State Mutators-Led Files": "11.8%"
       },
       "File Count": 17,
       "Files": [
@@ -5565,12 +5585,10 @@
       },
       "Directory Group Magnitude": 349.26,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_10": "4.2%",
-        "file_cluster_11": "54.2%",
-        "file_cluster_12": "8.3%",
-        "file_cluster_13": "20.8%",
-        "file_cluster_2": "8.3%",
-        "file_cluster_7": "4.2%"
+        "Annotation/Test-Heavy Files": "8.3%",
+        "Guard/Test-Heavy Files": "83.3%",
+        "Mixed Snippets": "4.2%",
+        "State Mutators-Led Files": "4.2%"
       },
       "File Count": 24,
       "Files": [
@@ -5618,14 +5636,10 @@
       },
       "Directory Group Magnitude": 331.8,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "3.3%",
-        "file_cluster_10": "10.0%",
-        "file_cluster_11": "16.7%",
-        "file_cluster_12": "6.7%",
-        "file_cluster_13": "43.3%",
-        "file_cluster_15": "3.3%",
-        "file_cluster_2": "13.3%",
-        "file_cluster_7": "3.3%"
+        "Annotation/Test-Heavy Files": "6.7%",
+        "Closure/Test-Heavy Files": "3.3%",
+        "Guard/Test-Heavy Files": "80.0%",
+        "Mixed Snippets": "10.0%"
       },
       "File Count": 30,
       "Files": [
@@ -5679,9 +5693,10 @@
       },
       "Directory Group Magnitude": 576.98,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "3.6%",
-        "file_cluster_10": "7.1%",
-        "file_cluster_2": "89.3%"
+        "Closure/Test-Heavy Files": "3.6%",
+        "Macro-Heavy Files": "78.6%",
+        "State Mutators-Led Files": "14.3%",
+        "Static: Literature & Documentation": "3.6%"
       },
       "File Count": 28,
       "Files": [
@@ -5758,11 +5773,11 @@
       },
       "Directory Group Magnitude": 259.86,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "25.0%",
-        "file_cluster_10": "16.7%",
-        "file_cluster_11": "8.3%",
-        "file_cluster_13": "41.7%",
-        "file_cluster_15": "8.3%"
+        "Closure-Heavy Files": "16.7%",
+        "Closure/Test-Heavy Files": "16.7%",
+        "Generic/Annotation-Heavy Files": "8.3%",
+        "Mixed Snippets": "25.0%",
+        "State Mutators-Led Files": "33.3%"
       },
       "File Count": 12,
       "Files": [
@@ -5798,12 +5813,12 @@
       },
       "Directory Group Magnitude": 777.06,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "36.4%",
-        "file_cluster_0": "9.1%",
-        "file_cluster_15": "18.2%",
-        "file_cluster_17": "9.1%",
-        "file_cluster_2": "18.2%",
-        "file_cluster_4": "9.1%"
+        "Generic/Annotation-Heavy Files": "9.1%",
+        "Macro-Heavy Files": "9.1%",
+        "Mixed Snippets": "18.2%",
+        "Spiky Guard/Const-Heavy Files": "18.2%",
+        "State Mutators-Led Files": "9.1%",
+        "Static: Literature & Documentation": "36.4%"
       },
       "File Count": 11,
       "Files": [
@@ -5838,11 +5853,10 @@
       },
       "Directory Group Magnitude": 1884.18,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "9.1%",
-        "file_cluster_12": "9.1%",
-        "file_cluster_15": "36.4%",
-        "file_cluster_4": "36.4%",
-        "file_cluster_6": "9.1%"
+        "Const/Pointer-Heavy Modules": "27.3%",
+        "Spiky Guard/Const-Heavy Files": "45.5%",
+        "State Mutators-Led Files": "18.2%",
+        "Static: Literature & Documentation": "9.1%"
       },
       "File Count": 11,
       "Files": [
@@ -5877,13 +5891,10 @@
       },
       "Directory Group Magnitude": 644.52,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "8.3%",
-        "file_cluster_10": "25.0%",
-        "file_cluster_13": "16.7%",
-        "file_cluster_15": "8.3%",
-        "file_cluster_2": "8.3%",
-        "file_cluster_4": "8.3%",
-        "file_cluster_7": "25.0%"
+        "Closure/Test-Heavy Files": "33.3%",
+        "Mixed Snippets": "33.3%",
+        "Spiky Guard/Const-Heavy Files": "16.7%",
+        "State Mutators-Led Files": "16.7%"
       },
       "File Count": 12,
       "Files": [
@@ -5944,9 +5955,9 @@
       },
       "Directory Group Magnitude": 1060.42,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Mixed Snippets": "73.3%",
         "Unclassified": "23.3%",
-        "file_cluster_11": "53.3%",
-        "file_cluster_2": "23.3%"
+        "Unreferenced-Heavy Files": "3.3%"
       },
       "File Count": 30,
       "Files": [
@@ -6026,8 +6037,8 @@
       },
       "Directory Group Magnitude": 14.6,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "50.0%",
-        "file_cluster_9": "50.0%"
+        "Guard/Const-Heavy Files": "50.0%",
+        "Mixed Snippets": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -6053,10 +6064,11 @@
       },
       "Directory Group Magnitude": 157.54,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Const/Pointer-Heavy Files": "17.6%",
+        "Macro-Heavy Files": "52.9%",
+        "State Mutators-Led Files": "11.8%",
         "Static: Literature & Documentation": "5.9%",
-        "Unclassified": "11.8%",
-        "file_cluster_17": "35.3%",
-        "file_cluster_2": "47.1%"
+        "Unclassified": "11.8%"
       },
       "File Count": 17,
       "Files": [
@@ -6097,8 +6109,8 @@
       },
       "Directory Group Magnitude": 78.04,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_1": "50.0%",
-        "file_cluster_9": "50.0%"
+        "Guard/Const-Heavy Files": "50.0%",
+        "Uniform Guard/Const-Heavy Files": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -6124,8 +6136,8 @@
       },
       "Directory Group Magnitude": 33.92,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_17": "50.0%",
-        "file_cluster_2": "50.0%"
+        "Const/Pointer-Heavy Files": "50.0%",
+        "Mixed Snippets": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -6176,7 +6188,7 @@
       },
       "Directory Group Magnitude": 43.46,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 3,
       "Files": [
@@ -6228,8 +6240,7 @@
       },
       "Directory Group Magnitude": 0.12,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_13": "80.0%",
-        "file_cluster_2": "20.0%"
+        "Mixed Snippets": "100.0%"
       },
       "File Count": 5,
       "Files": [
@@ -6258,8 +6269,7 @@
       },
       "Directory Group Magnitude": 0.05,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_10": "50.0%",
-        "file_cluster_2": "50.0%"
+        "Mixed Snippets": "100.0%"
       },
       "File Count": 2,
       "Files": [
@@ -6285,9 +6295,9 @@
       },
       "Directory Group Magnitude": 22.64,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "20.0%",
-        "file_cluster_13": "60.0%",
-        "file_cluster_7": "20.0%"
+        "Mixed Snippets": "60.0%",
+        "State Mutators-Led Files": "20.0%",
+        "Static: Literature & Documentation": "20.0%"
       },
       "File Count": 5,
       "Files": [
@@ -6316,9 +6326,8 @@
       },
       "Directory Group Magnitude": 5.65,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "25.0%",
-        "file_cluster_13": "25.0%",
-        "file_cluster_2": "50.0%"
+        "Mixed Snippets": "75.0%",
+        "Static: Literature & Documentation": "25.0%"
       },
       "File Count": 4,
       "Files": [
@@ -6346,9 +6355,9 @@
       },
       "Directory Group Magnitude": 1.08,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "20.0%",
-        "file_cluster_12": "40.0%",
-        "file_cluster_2": "40.0%"
+        "Mixed Snippets": "40.0%",
+        "State Mutators-Led Files": "40.0%",
+        "Static: Literature & Documentation": "20.0%"
       },
       "File Count": 5,
       "Files": [
@@ -6377,11 +6386,10 @@
       },
       "Directory Group Magnitude": 1.39,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "14.3%",
-        "file_cluster_12": "14.3%",
-        "file_cluster_13": "14.3%",
-        "file_cluster_15": "14.3%",
-        "file_cluster_2": "42.9%"
+        "Closure/Test-Heavy Files": "14.3%",
+        "Macro-Heavy Files": "14.3%",
+        "Mixed Snippets": "57.1%",
+        "Static: Literature & Documentation": "14.3%"
       },
       "File Count": 7,
       "Files": [
@@ -6412,9 +6420,9 @@
       },
       "Directory Group Magnitude": 17.24,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "25.0%",
-        "file_cluster_13": "25.0%",
-        "file_cluster_2": "50.0%"
+        "Macro-Heavy Files": "25.0%",
+        "Mixed Snippets": "50.0%",
+        "Static: Literature & Documentation": "25.0%"
       },
       "File Count": 4,
       "Files": [
@@ -6442,8 +6450,10 @@
       },
       "Directory Group Magnitude": 0.12,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_10": "50.0%",
-        "file_cluster_2": "50.0%"
+        "Closure/Test-Heavy Files": "33.3%",
+        "Macro-Heavy Files": "33.3%",
+        "Mixed Snippets": "16.7%",
+        "State Mutators-Led Files": "16.7%"
       },
       "File Count": 6,
       "Files": [
@@ -6473,8 +6483,8 @@
       },
       "Directory Group Magnitude": 5.58,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_2": "50.0%"
+        "Const/Pointer-Heavy Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -6500,8 +6510,8 @@
       },
       "Directory Group Magnitude": 17.5,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_13": "50.0%"
+        "Mixed Snippets": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -6527,8 +6537,8 @@
       },
       "Directory Group Magnitude": 1.03,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_2": "50.0%"
+        "Mixed Snippets": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -6554,8 +6564,7 @@
       },
       "Directory Group Magnitude": 0.93,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_13": "60.0%",
-        "file_cluster_2": "40.0%"
+        "Mixed Snippets": "100.0%"
       },
       "File Count": 5,
       "Files": [
@@ -6584,7 +6593,7 @@
       },
       "Directory Group Magnitude": 0.32,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "100.0%"
+        "State Mutators-Led Files": "100.0%"
       },
       "File Count": 5,
       "Files": [
@@ -6613,10 +6622,9 @@
       },
       "Directory Group Magnitude": 1.48,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "16.7%",
-        "file_cluster_10": "16.7%",
-        "file_cluster_13": "16.7%",
-        "file_cluster_2": "50.0%"
+        "Mixed Snippets": "66.7%",
+        "Spiky Guard/Const-Heavy Files": "16.7%",
+        "Static: Literature & Documentation": "16.7%"
       },
       "File Count": 6,
       "Files": [
@@ -6646,8 +6654,8 @@
       },
       "Directory Group Magnitude": 7.73,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "25.0%",
-        "file_cluster_13": "75.0%"
+        "Mixed Snippets": "75.0%",
+        "Static: Literature & Documentation": "25.0%"
       },
       "File Count": 4,
       "Files": [
@@ -6700,7 +6708,7 @@
       },
       "Directory Group Magnitude": 365.62,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "100.0%"
+        "Guard/Test-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -6725,8 +6733,8 @@
       },
       "Directory Group Magnitude": 18.7,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_5": "50.0%"
+        "Mixed Snippets": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -6752,8 +6760,8 @@
       },
       "Directory Group Magnitude": 81.14,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_0": "50.0%"
+        "Generic/Annotation-Heavy Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -6779,9 +6787,11 @@
       },
       "Directory Group Magnitude": 1633.74,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "12.5%",
-        "file_cluster_11": "12.5%",
-        "file_cluster_5": "75.0%"
+        "Annotation/Test-Heavy Files": "12.5%",
+        "Generic/Annotation-Heavy Files": "50.0%",
+        "Mixed Snippets": "12.5%",
+        "Spiky Guard/Const-Heavy Files": "12.5%",
+        "Static: Literature & Documentation": "12.5%"
       },
       "File Count": 8,
       "Files": [
@@ -6838,8 +6848,8 @@
       },
       "Directory Group Magnitude": 43.6,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_10": "50.0%"
+        "Annotation/Test-Heavy Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -6865,7 +6875,7 @@
       },
       "Directory Group Magnitude": 11.52,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "100.0%"
+        "Mixed Snippets": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -6890,10 +6900,11 @@
       },
       "Directory Group Magnitude": 2910.02,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Const/Pointer-Heavy Modules": "12.5%",
+        "Pointer/Const-Heavy Modules": "37.5%",
+        "Spiky Guard/Const-Heavy Files": "12.5%",
         "Static: Literature & Documentation": "12.5%",
-        "file_cluster_1": "25.0%",
-        "file_cluster_4": "25.0%",
-        "file_cluster_6": "37.5%"
+        "Uniform Guard/Const-Heavy Files": "25.0%"
       },
       "File Count": 8,
       "Files": [
@@ -6925,9 +6936,9 @@
       },
       "Directory Group Magnitude": 159.5,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_10": "42.9%",
-        "file_cluster_2": "42.9%",
-        "file_cluster_9": "14.3%"
+        "Closure/Test-Heavy Files": "42.9%",
+        "Guard/Const-Heavy Files": "14.3%",
+        "Macro-Heavy Files": "42.9%"
       },
       "File Count": 7,
       "Files": [
@@ -6958,10 +6969,10 @@
       },
       "Directory Group Magnitude": 10416.32,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_4": "33.3%",
-        "file_cluster_6": "33.3%",
-        "file_cluster_8": "16.7%",
-        "file_cluster_9": "16.7%"
+        "Const/Pointer-Heavy Modules": "33.3%",
+        "Guard/Const-Heavy Files": "16.7%",
+        "Pointer/Const-Heavy Files": "16.7%",
+        "Pointer/Const-Heavy Modules": "33.3%"
       },
       "File Count": 6,
       "Files": [
@@ -6991,7 +7002,7 @@
       },
       "Directory Group Magnitude": 39.46,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_9": "100.0%"
+        "Guard/Const-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -7016,9 +7027,10 @@
       },
       "Directory Group Magnitude": 8490.7,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "57.1%",
-        "file_cluster_2": "14.3%",
-        "file_cluster_4": "28.6%"
+        "Closure-Heavy Files": "14.3%",
+        "Const/Pointer-Heavy Modules": "28.6%",
+        "Mixed Snippets": "14.3%",
+        "Spiky Guard/Const-Heavy Files": "42.9%"
       },
       "File Count": 7,
       "Files": [
@@ -7074,7 +7086,7 @@
       },
       "Directory Group Magnitude": 15.76,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Mixed Snippets": "100.0%"
       },
       "File Count": 3,
       "Files": [
@@ -7101,9 +7113,9 @@
       },
       "Directory Group Magnitude": 286.88,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "49.5%",
-        "file_cluster_15": "3.0%",
-        "file_cluster_2": "47.5%"
+        "Annotation/Test-Heavy Files": "3.0%",
+        "Mixed Snippets": "56.6%",
+        "State Mutators-Led Files": "40.4%"
       },
       "File Count": 99,
       "Files": [
@@ -7226,10 +7238,11 @@
       },
       "Directory Group Magnitude": 263.84,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "3.3%",
-        "file_cluster_11": "20.0%",
-        "file_cluster_15": "10.0%",
-        "file_cluster_2": "66.7%"
+        "Annotation/Test-Heavy Files": "10.0%",
+        "Macro-Heavy Files": "16.7%",
+        "Mixed Snippets": "36.7%",
+        "State Mutators-Led Files": "33.3%",
+        "Static: Literature & Documentation": "3.3%"
       },
       "File Count": 30,
       "Files": [
@@ -7283,7 +7296,7 @@
       },
       "Directory Group Magnitude": 3.12,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Mixed Snippets": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -7308,9 +7321,10 @@
       },
       "Directory Group Magnitude": 181.1,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "76.7%",
-        "file_cluster_15": "4.7%",
-        "file_cluster_2": "18.6%"
+        "Annotation/Test-Heavy Files": "2.3%",
+        "Closure-Heavy Files": "2.3%",
+        "Mixed Snippets": "25.6%",
+        "State Mutators-Led Files": "69.8%"
       },
       "File Count": 43,
       "Files": [
@@ -7377,9 +7391,8 @@
       },
       "Directory Group Magnitude": 98.88,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "40.0%",
-        "file_cluster_15": "10.0%",
-        "file_cluster_2": "50.0%"
+        "Mixed Snippets": "90.0%",
+        "State Mutators-Led Files": "10.0%"
       },
       "File Count": 10,
       "Files": [
@@ -7438,7 +7451,7 @@
       },
       "Directory Group Magnitude": 18.02,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -7463,7 +7476,7 @@
       },
       "Directory Group Magnitude": 46.8,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 3,
       "Files": [
@@ -7515,15 +7528,16 @@
       },
       "Directory Group Magnitude": 8664.58,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "3.2%",
-        "file_cluster_12": "25.8%",
-        "file_cluster_13": "3.2%",
-        "file_cluster_15": "29.0%",
-        "file_cluster_2": "6.5%",
-        "file_cluster_4": "19.4%",
-        "file_cluster_6": "3.2%",
-        "file_cluster_8": "3.2%",
-        "file_cluster_9": "6.5%"
+        "Const/Guard-Heavy Files": "9.7%",
+        "Const/Pointer-Heavy Files": "6.5%",
+        "Const/Pointer-Heavy Modules": "16.1%",
+        "Macro-Heavy Files": "6.5%",
+        "Mixed Snippets": "3.2%",
+        "Pointer/Const-Heavy Files": "3.2%",
+        "Pointer/Const-Heavy Modules": "3.2%",
+        "Spiky Guard/Const-Heavy Files": "45.2%",
+        "State Mutators-Led Files": "3.2%",
+        "Static: Literature & Documentation": "3.2%"
       },
       "File Count": 31,
       "Files": [
@@ -7603,13 +7617,12 @@
       },
       "Directory Group Magnitude": 240.96,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "14.3%",
-        "file_cluster_0": "14.3%",
-        "file_cluster_10": "14.3%",
-        "file_cluster_13": "14.3%",
-        "file_cluster_15": "14.3%",
-        "file_cluster_2": "14.3%",
-        "file_cluster_4": "14.3%"
+        "Closure-Heavy Files": "14.3%",
+        "Closure/Test-Heavy Files": "14.3%",
+        "Const/Pointer-Heavy Modules": "14.3%",
+        "Generic/Annotation-Heavy Files": "14.3%",
+        "Mixed Snippets": "28.6%",
+        "Static: Literature & Documentation": "14.3%"
       },
       "File Count": 7,
       "Files": [
@@ -7640,12 +7653,11 @@
       },
       "Directory Group Magnitude": 332.2,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "5.9%",
-        "file_cluster_0": "29.4%",
-        "file_cluster_12": "5.9%",
-        "file_cluster_13": "11.8%",
-        "file_cluster_2": "5.9%",
-        "file_cluster_5": "41.2%"
+        "Generic/Annotation-Heavy Files": "23.5%",
+        "Guard/Test-Heavy Files": "47.1%",
+        "Mixed Snippets": "17.6%",
+        "State Mutators-Led Files": "5.9%",
+        "Static: Literature & Documentation": "5.9%"
       },
       "File Count": 17,
       "Files": [
@@ -7686,11 +7698,9 @@
       },
       "Directory Group Magnitude": 190.68,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "6.7%",
-        "file_cluster_0": "33.3%",
-        "file_cluster_13": "26.7%",
-        "file_cluster_5": "13.3%",
-        "file_cluster_7": "20.0%"
+        "Generic/Annotation-Heavy Files": "33.3%",
+        "Guard/Test-Heavy Files": "60.0%",
+        "Static: Literature & Documentation": "6.7%"
       },
       "File Count": 15,
       "Files": [
@@ -7754,15 +7764,17 @@
       },
       "Directory Group Magnitude": 18320.44,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "31.6%",
-        "file_cluster_12": "1.0%",
-        "file_cluster_15": "7.1%",
-        "file_cluster_16": "8.2%",
-        "file_cluster_2": "36.7%",
-        "file_cluster_4": "5.1%",
-        "file_cluster_6": "3.1%",
-        "file_cluster_8": "1.0%",
-        "file_cluster_9": "6.1%"
+        "Closure-Heavy Files": "7.1%",
+        "Const/Guard-Heavy Files": "6.1%",
+        "Const/Pointer-Heavy Files": "5.1%",
+        "Const/Pointer-Heavy Modules": "6.1%",
+        "Guard/Const-Heavy Files": "3.1%",
+        "Macro-Heavy Files": "17.3%",
+        "Mixed Snippets": "3.1%",
+        "Pointer/Const-Heavy Modules": "3.1%",
+        "Spiky Guard/Const-Heavy Files": "7.1%",
+        "State Mutators-Led Files": "39.8%",
+        "Unreferenced-Heavy Files": "2.0%"
       },
       "File Count": 98,
       "Files": [
@@ -7909,15 +7921,15 @@
       },
       "Directory Group Magnitude": 9384.1,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_10": "7.0%",
-        "file_cluster_11": "9.3%",
-        "file_cluster_12": "20.9%",
-        "file_cluster_14": "2.3%",
-        "file_cluster_15": "30.2%",
-        "file_cluster_2": "14.0%",
-        "file_cluster_4": "2.3%",
-        "file_cluster_7": "7.0%",
-        "file_cluster_9": "7.0%"
+        "Annotation/Test-Heavy Files": "44.2%",
+        "Closure-Heavy Files": "7.0%",
+        "Closure/Test-Heavy Files": "7.0%",
+        "Const/Guard-Heavy Files": "4.7%",
+        "Const/Pointer-Heavy Modules": "2.3%",
+        "Guard/Const-Heavy Files": "4.7%",
+        "Macro-Heavy Files": "11.6%",
+        "Spiky Guard/Const-Heavy Files": "14.0%",
+        "State Mutators-Led Files": "4.7%"
       },
       "File Count": 43,
       "Files": [
@@ -7984,10 +7996,11 @@
       },
       "Directory Group Magnitude": 660.6,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_10": "42.9%",
-        "file_cluster_15": "28.6%",
-        "file_cluster_2": "14.3%",
-        "file_cluster_4": "14.3%"
+        "Annotation/Test-Heavy Files": "14.3%",
+        "Closure/Test-Heavy Files": "42.9%",
+        "Const/Pointer-Heavy Modules": "14.3%",
+        "Mixed Snippets": "14.3%",
+        "State Mutators-Led Files": "14.3%"
       },
       "File Count": 7,
       "Files": [
@@ -8018,12 +8031,13 @@
       },
       "Directory Group Magnitude": 2040.0,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "5.9%",
-        "file_cluster_10": "5.9%",
-        "file_cluster_11": "11.8%",
-        "file_cluster_15": "23.5%",
-        "file_cluster_2": "41.2%",
-        "file_cluster_4": "11.8%"
+        "Closure-Heavy Files": "23.5%",
+        "Const/Guard-Heavy Files": "11.8%",
+        "Const/Pointer-Heavy Modules": "11.8%",
+        "Macro-Heavy Files": "35.3%",
+        "Mixed Snippets": "5.9%",
+        "Spiky Guard/Const-Heavy Files": "5.9%",
+        "Static: Literature & Documentation": "5.9%"
       },
       "File Count": 17,
       "Files": [
@@ -8064,12 +8078,14 @@
       },
       "Directory Group Magnitude": 742.56,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Closure-Heavy Files": "11.1%",
+        "Closure/Test-Heavy Files": "51.9%",
+        "Const/Guard-Heavy Files": "3.7%",
+        "Guard/Const-Heavy Files": "3.7%",
+        "Mixed Snippets": "14.8%",
+        "State Mutators-Led Files": "3.7%",
         "Static: Literature & Documentation": "7.4%",
-        "Unclassified": "3.7%",
-        "file_cluster_10": "51.9%",
-        "file_cluster_11": "3.7%",
-        "file_cluster_15": "25.9%",
-        "file_cluster_9": "7.4%"
+        "Unclassified": "3.7%"
       },
       "File Count": 27,
       "Files": [
@@ -8120,12 +8136,15 @@
       },
       "Directory Group Magnitude": 404.6,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "9.1%",
-        "file_cluster_10": "22.7%",
-        "file_cluster_14": "13.6%",
-        "file_cluster_15": "18.2%",
-        "file_cluster_2": "27.3%",
-        "file_cluster_7": "9.1%"
+        "Annotation/Test-Heavy Files": "4.5%",
+        "Closure-Heavy Files": "13.6%",
+        "Closure/Test-Heavy Files": "36.4%",
+        "Const/Guard-Heavy Files": "4.5%",
+        "Guard/Const-Heavy Files": "4.5%",
+        "Macro-Heavy Files": "4.5%",
+        "Mixed Snippets": "18.2%",
+        "State Mutators-Led Files": "4.5%",
+        "Static: Literature & Documentation": "9.1%"
       },
       "File Count": 22,
       "Files": [
@@ -8196,8 +8215,8 @@
       },
       "Directory Group Magnitude": 257.74,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_2": "50.0%"
+        "Macro-Heavy Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -8223,8 +8242,7 @@
       },
       "Directory Group Magnitude": 85.16,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "20.0%",
-        "file_cluster_2": "80.0%"
+        "State Mutators-Led Files": "100.0%"
       },
       "File Count": 5,
       "Files": [
@@ -8253,8 +8271,8 @@
       },
       "Directory Group Magnitude": 138.58,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_2": "50.0%"
+        "State Mutators-Led Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -8280,8 +8298,9 @@
       },
       "Directory Group Magnitude": 153.7,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "10.0%",
-        "file_cluster_2": "90.0%"
+        "Macro-Heavy Files": "10.0%",
+        "State Mutators-Led Files": "80.0%",
+        "Static: Literature & Documentation": "10.0%"
       },
       "File Count": 10,
       "Files": [
@@ -8315,8 +8334,7 @@
       },
       "Directory Group Magnitude": 67.1,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "50.0%",
-        "file_cluster_2": "50.0%"
+        "State Mutators-Led Files": "100.0%"
       },
       "File Count": 2,
       "Files": [
@@ -8342,8 +8360,8 @@
       },
       "Directory Group Magnitude": 241.02,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "93.3%",
-        "file_cluster_6": "6.7%"
+        "Pointer/Const-Heavy Modules": "6.7%",
+        "State Mutators-Led Files": "93.3%"
       },
       "File Count": 15,
       "Files": [
@@ -8407,9 +8425,8 @@
       },
       "Directory Group Magnitude": 107.52,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "16.7%",
-        "file_cluster_2": "66.7%",
-        "file_cluster_7": "16.7%"
+        "Macro-Heavy Files": "83.3%",
+        "Mixed Snippets": "16.7%"
       },
       "File Count": 6,
       "Files": [
@@ -8439,8 +8456,8 @@
       },
       "Directory Group Magnitude": 8.82,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_2": "50.0%"
+        "Mixed Snippets": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -8466,9 +8483,11 @@
       },
       "Directory Group Magnitude": 395.62,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "16.7%",
-        "file_cluster_11": "16.7%",
-        "file_cluster_2": "66.7%"
+        "Annotation/Test-Heavy Files": "16.7%",
+        "Macro-Heavy Files": "16.7%",
+        "Mixed Snippets": "16.7%",
+        "State Mutators-Led Files": "33.3%",
+        "Static: Literature & Documentation": "16.7%"
       },
       "File Count": 6,
       "Files": [
@@ -8599,10 +8618,10 @@
       },
       "Directory Group Magnitude": 4736.94,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "14.3%",
-        "file_cluster_15": "14.3%",
-        "file_cluster_3": "42.9%",
-        "file_cluster_8": "28.6%"
+        "Annotation/Test-Heavy Files": "14.3%",
+        "Branchy Pointer/Const-Heavy Files": "42.9%",
+        "Pointer/Const-Heavy Files": "28.6%",
+        "Static: Literature & Documentation": "14.3%"
       },
       "File Count": 7,
       "Files": [
@@ -8633,12 +8652,12 @@
       },
       "Directory Group Magnitude": 3102.34,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Const/Guard-Heavy Files": "9.1%",
+        "Mixed Snippets": "9.1%",
+        "Pointer/Const-Heavy Files": "9.1%",
+        "Pointer/Const-Heavy Modules": "9.1%",
         "Static: Literature & Documentation": "9.1%",
-        "file_cluster_1": "54.5%",
-        "file_cluster_2": "9.1%",
-        "file_cluster_6": "9.1%",
-        "file_cluster_8": "9.1%",
-        "file_cluster_9": "9.1%"
+        "Uniform Guard/Const-Heavy Files": "54.5%"
       },
       "File Count": 11,
       "Files": [
@@ -8673,13 +8692,13 @@
       },
       "Directory Group Magnitude": 3282.08,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Annotation/Test-Heavy Files": "7.7%",
+        "Branchy Pointer/Const-Heavy Files": "15.4%",
+        "Const/Guard-Heavy Files": "7.7%",
+        "Mixed Snippets": "7.7%",
+        "Pointer/Const-Heavy Modules": "7.7%",
         "Static: Literature & Documentation": "7.7%",
-        "file_cluster_1": "46.2%",
-        "file_cluster_15": "7.7%",
-        "file_cluster_2": "7.7%",
-        "file_cluster_3": "15.4%",
-        "file_cluster_6": "7.7%",
-        "file_cluster_9": "7.7%"
+        "Uniform Guard/Const-Heavy Files": "46.2%"
       },
       "File Count": 13,
       "Files": [
@@ -8741,7 +8760,7 @@
       },
       "Directory Group Magnitude": 30.2,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 2,
       "Files": [
@@ -8767,7 +8786,7 @@
       },
       "Directory Group Magnitude": 16.94,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -8817,17 +8836,16 @@
       },
       "Directory Group Magnitude": 5772.94,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "3.2%",
-        "file_cluster_0": "35.5%",
-        "file_cluster_11": "3.2%",
-        "file_cluster_12": "6.5%",
-        "file_cluster_13": "3.2%",
-        "file_cluster_16": "19.4%",
-        "file_cluster_2": "3.2%",
-        "file_cluster_4": "6.5%",
-        "file_cluster_5": "12.9%",
-        "file_cluster_6": "3.2%",
-        "file_cluster_9": "3.2%"
+        "Annotation/Test-Heavy Files": "3.2%",
+        "Closure-Heavy Files": "3.2%",
+        "Const/Guard-Heavy Files": "3.2%",
+        "Const/Pointer-Heavy Files": "16.1%",
+        "Const/Pointer-Heavy Modules": "6.5%",
+        "Generic/Annotation-Heavy Files": "12.9%",
+        "Mixed Snippets": "6.5%",
+        "Pointer/Const-Heavy Modules": "3.2%",
+        "Spiky Guard/Const-Heavy Files": "41.9%",
+        "Static: Literature & Documentation": "3.2%"
       },
       "File Count": 31,
       "Files": [
@@ -8907,7 +8925,7 @@
       },
       "Directory Group Magnitude": 108.64,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 7,
       "Files": [
@@ -8938,8 +8956,8 @@
       },
       "Directory Group Magnitude": 35.9,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "33.3%",
-        "file_cluster_2": "66.7%"
+        "Macro-Heavy Files": "66.7%",
+        "Static: Literature & Documentation": "33.3%"
       },
       "File Count": 3,
       "Files": [
@@ -8966,8 +8984,8 @@
       },
       "Directory Group Magnitude": 141.3,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_1": "25.0%",
-        "file_cluster_2": "75.0%"
+        "Macro-Heavy Files": "75.0%",
+        "Uniform Guard/Const-Heavy Files": "25.0%"
       },
       "File Count": 4,
       "Files": [
@@ -9020,13 +9038,12 @@
       },
       "Directory Group Magnitude": 3826.8,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "46.7%",
-        "file_cluster_13": "6.7%",
-        "file_cluster_15": "6.7%",
-        "file_cluster_17": "13.3%",
-        "file_cluster_4": "6.7%",
-        "file_cluster_5": "6.7%",
-        "file_cluster_7": "13.3%"
+        "Closure-Heavy Files": "6.7%",
+        "Const/Pointer-Heavy Files": "6.7%",
+        "Mixed Snippets": "6.7%",
+        "Spiky Guard/Const-Heavy Files": "53.3%",
+        "State Mutators-Led Files": "13.3%",
+        "Unreferenced-Heavy Files": "13.3%"
       },
       "File Count": 15,
       "Files": [
@@ -9065,12 +9082,11 @@
       },
       "Directory Group Magnitude": 191.28,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "14.3%",
-        "file_cluster_0": "14.3%",
-        "file_cluster_11": "28.6%",
-        "file_cluster_15": "14.3%",
-        "file_cluster_2": "14.3%",
-        "file_cluster_9": "14.3%"
+        "Const/Guard-Heavy Files": "14.3%",
+        "Const/Pointer-Heavy Files": "28.6%",
+        "Macro-Heavy Files": "14.3%",
+        "State Mutators-Led Files": "28.6%",
+        "Static: Literature & Documentation": "14.3%"
       },
       "File Count": 7,
       "Files": [
@@ -9101,12 +9117,12 @@
       },
       "Directory Group Magnitude": 582.0,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "10.0%",
-        "file_cluster_15": "30.0%",
-        "file_cluster_17": "20.0%",
-        "file_cluster_2": "20.0%",
-        "file_cluster_4": "10.0%",
-        "file_cluster_8": "10.0%"
+        "Const/Pointer-Heavy Files": "10.0%",
+        "Const/Pointer-Heavy Modules": "10.0%",
+        "Mixed Snippets": "40.0%",
+        "Pointer/Const-Heavy Files": "10.0%",
+        "Spiky Guard/Const-Heavy Files": "10.0%",
+        "Unreferenced-Heavy Files": "20.0%"
       },
       "File Count": 10,
       "Files": [
@@ -9140,11 +9156,10 @@
       },
       "Directory Group Magnitude": 2561.4,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "16.7%",
-        "file_cluster_12": "16.7%",
-        "file_cluster_15": "33.3%",
-        "file_cluster_17": "16.7%",
-        "file_cluster_4": "16.7%"
+        "Const/Guard-Heavy Files": "16.7%",
+        "Const/Pointer-Heavy Files": "33.3%",
+        "Const/Pointer-Heavy Modules": "16.7%",
+        "Unreferenced-Heavy Files": "33.3%"
       },
       "File Count": 6,
       "Files": [
@@ -9199,14 +9214,16 @@
       },
       "Directory Group Magnitude": 1428.28,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "3.2%",
-        "file_cluster_0": "51.6%",
-        "file_cluster_11": "3.2%",
-        "file_cluster_13": "6.5%",
-        "file_cluster_15": "9.7%",
-        "file_cluster_2": "19.4%",
-        "file_cluster_4": "3.2%",
-        "file_cluster_7": "3.2%"
+        "Annotation/Test-Heavy Files": "6.5%",
+        "Closure-Heavy Files": "3.2%",
+        "Closure/Test-Heavy Files": "6.5%",
+        "Const/Guard-Heavy Files": "3.2%",
+        "Const/Pointer-Heavy Modules": "3.2%",
+        "Macro-Heavy Files": "3.2%",
+        "Mixed Snippets": "61.3%",
+        "Spiky Guard/Const-Heavy Files": "6.5%",
+        "State Mutators-Led Files": "3.2%",
+        "Static: Literature & Documentation": "3.2%"
       },
       "File Count": 31,
       "Files": [
@@ -9286,8 +9303,8 @@
       },
       "Directory Group Magnitude": 21.66,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_15": "50.0%"
+        "Guard/Test-Heavy Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -9313,8 +9330,8 @@
       },
       "Directory Group Magnitude": 5142.38,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "20.0%",
-        "file_cluster_4": "80.0%"
+        "Closure-Heavy Files": "20.0%",
+        "Const/Pointer-Heavy Modules": "80.0%"
       },
       "File Count": 5,
       "Files": [
@@ -9343,10 +9360,10 @@
       },
       "Directory Group Magnitude": 14928.76,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "16.7%",
-        "file_cluster_2": "33.3%",
-        "file_cluster_6": "33.3%",
-        "file_cluster_8": "16.7%"
+        "Macro-Heavy Files": "33.3%",
+        "Pointer/Const-Heavy Files": "16.7%",
+        "Pointer/Const-Heavy Modules": "33.3%",
+        "Static: Literature & Documentation": "16.7%"
       },
       "File Count": 6,
       "Files": [
@@ -9376,9 +9393,10 @@
       },
       "Directory Group Magnitude": 982.22,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "60.0%",
-        "file_cluster_2": "20.0%",
-        "file_cluster_8": "20.0%"
+        "Closure-Heavy Files": "40.0%",
+        "Mixed Snippets": "20.0%",
+        "Pointer/Const-Heavy Modules": "20.0%",
+        "Spiky Guard/Const-Heavy Files": "20.0%"
       },
       "File Count": 5,
       "Files": [
@@ -9407,9 +9425,10 @@
       },
       "Directory Group Magnitude": 8273.64,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "25.0%",
-        "file_cluster_4": "25.0%",
-        "file_cluster_6": "50.0%"
+        "Closure-Heavy Files": "12.5%",
+        "Const/Pointer-Heavy Modules": "50.0%",
+        "Pointer/Const-Heavy Modules": "25.0%",
+        "Spiky Guard/Const-Heavy Files": "12.5%"
       },
       "File Count": 8,
       "Files": [
@@ -9466,11 +9485,9 @@
       },
       "Directory Group Magnitude": 1907.32,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_10": "14.3%",
-        "file_cluster_11": "14.3%",
-        "file_cluster_15": "14.3%",
-        "file_cluster_16": "14.3%",
-        "file_cluster_4": "42.9%"
+        "Annotation/Test-Heavy Files": "14.3%",
+        "Const/Pointer-Heavy Modules": "42.9%",
+        "Spiky Guard/Const-Heavy Files": "42.9%"
       },
       "File Count": 7,
       "Files": [
@@ -9501,11 +9518,9 @@
       },
       "Directory Group Magnitude": 4945.0,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "12.5%",
-        "file_cluster_11": "12.5%",
-        "file_cluster_12": "12.5%",
-        "file_cluster_15": "50.0%",
-        "file_cluster_16": "12.5%"
+        "Annotation/Test-Heavy Files": "12.5%",
+        "Spiky Guard/Const-Heavy Files": "75.0%",
+        "Static: Literature & Documentation": "12.5%"
       },
       "File Count": 8,
       "Files": [
@@ -9537,8 +9552,8 @@
       },
       "Directory Group Magnitude": 23.88,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_11": "50.0%"
+        "Closure-Heavy Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -9564,12 +9579,10 @@
       },
       "Directory Group Magnitude": 4348.1,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "12.5%",
-        "file_cluster_11": "25.0%",
-        "file_cluster_12": "12.5%",
-        "file_cluster_15": "12.5%",
-        "file_cluster_16": "25.0%",
-        "file_cluster_4": "12.5%"
+        "Annotation/Test-Heavy Files": "25.0%",
+        "Const/Pointer-Heavy Modules": "12.5%",
+        "Spiky Guard/Const-Heavy Files": "50.0%",
+        "Static: Literature & Documentation": "12.5%"
       },
       "File Count": 8,
       "Files": [
@@ -9601,10 +9614,10 @@
       },
       "Directory Group Magnitude": 5514.82,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "14.3%",
-        "file_cluster_4": "42.9%",
-        "file_cluster_6": "28.6%",
-        "file_cluster_9": "14.3%"
+        "Const/Guard-Heavy Files": "14.3%",
+        "Const/Pointer-Heavy Modules": "42.9%",
+        "Pointer/Const-Heavy Modules": "28.6%",
+        "Spiky Guard/Const-Heavy Files": "14.3%"
       },
       "File Count": 7,
       "Files": [
@@ -9635,7 +9648,7 @@
       },
       "Directory Group Magnitude": 24.92,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -9660,11 +9673,12 @@
       },
       "Directory Group Magnitude": 14050.32,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "12.5%",
-        "file_cluster_15": "12.5%",
-        "file_cluster_2": "25.0%",
-        "file_cluster_4": "37.5%",
-        "file_cluster_8": "12.5%"
+        "Const/Pointer-Heavy Modules": "37.5%",
+        "Macro-Heavy Files": "12.5%",
+        "Mixed Snippets": "12.5%",
+        "Pointer/Const-Heavy Modules": "12.5%",
+        "Spiky Guard/Const-Heavy Files": "12.5%",
+        "Static: Literature & Documentation": "12.5%"
       },
       "File Count": 8,
       "Files": [
@@ -9872,12 +9886,13 @@
       },
       "Directory Group Magnitude": 979.72,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Branchy Pointer/Const-Heavy Files": "8.3%",
+        "Closure-Heavy Files": "8.3%",
+        "Const/Guard-Heavy Files": "8.3%",
+        "Guard/Const-Heavy Files": "16.7%",
+        "Mixed Snippets": "25.0%",
         "Static: Literature & Documentation": "16.7%",
-        "file_cluster_1": "16.7%",
-        "file_cluster_12": "33.3%",
-        "file_cluster_2": "8.3%",
-        "file_cluster_3": "8.3%",
-        "file_cluster_9": "16.7%"
+        "Uniform Guard/Const-Heavy Files": "16.7%"
       },
       "File Count": 12,
       "Files": [
@@ -9913,11 +9928,11 @@
       },
       "Directory Group Magnitude": 1471.24,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Guard/Const-Heavy Files": "30.8%",
+        "Macro-Heavy Files": "15.4%",
+        "Mixed Snippets": "7.7%",
         "Static: Literature & Documentation": "7.7%",
-        "file_cluster_1": "38.5%",
-        "file_cluster_12": "7.7%",
-        "file_cluster_2": "15.4%",
-        "file_cluster_9": "30.8%"
+        "Uniform Guard/Const-Heavy Files": "38.5%"
       },
       "File Count": 13,
       "Files": [
@@ -9954,9 +9969,9 @@
       },
       "Directory Group Magnitude": 279.08,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "25.0%",
-        "file_cluster_11": "50.0%",
-        "file_cluster_2": "25.0%"
+        "Const/Guard-Heavy Files": "50.0%",
+        "Mixed Snippets": "25.0%",
+        "Static: Literature & Documentation": "25.0%"
       },
       "File Count": 4,
       "Files": [
@@ -10009,8 +10024,8 @@
       },
       "Directory Group Magnitude": 68.14,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_13": "37.5%",
-        "file_cluster_2": "62.5%"
+        "Macro-Heavy Files": "62.5%",
+        "Mixed Snippets": "37.5%"
       },
       "File Count": 8,
       "Files": [
@@ -10042,8 +10057,7 @@
       },
       "Directory Group Magnitude": 934.7,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "57.1%",
-        "file_cluster_7": "42.9%"
+        "Mixed Snippets": "100.0%"
       },
       "File Count": 7,
       "Files": [
@@ -10099,14 +10113,14 @@
       },
       "Directory Group Magnitude": 2388.2,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_10": "4.0%",
-        "file_cluster_12": "8.0%",
-        "file_cluster_13": "8.0%",
-        "file_cluster_2": "48.0%",
-        "file_cluster_4": "8.0%",
-        "file_cluster_6": "4.0%",
-        "file_cluster_7": "16.0%",
-        "file_cluster_9": "4.0%"
+        "Annotation/Test-Heavy Files": "8.0%",
+        "Closure/Test-Heavy Files": "12.0%",
+        "Const/Guard-Heavy Files": "4.0%",
+        "Const/Pointer-Heavy Modules": "8.0%",
+        "Guard/Const-Heavy Files": "4.0%",
+        "Macro-Heavy Files": "48.0%",
+        "Mixed Snippets": "12.0%",
+        "Pointer/Const-Heavy Modules": "4.0%"
       },
       "File Count": 25,
       "Files": [
@@ -10155,18 +10169,18 @@
       },
       "Directory Group Magnitude": 13622.66,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "2.9%",
-        "file_cluster_10": "2.9%",
-        "file_cluster_12": "2.9%",
-        "file_cluster_13": "5.9%",
-        "file_cluster_15": "8.8%",
-        "file_cluster_2": "44.1%",
-        "file_cluster_3": "2.9%",
-        "file_cluster_4": "8.8%",
-        "file_cluster_6": "2.9%",
-        "file_cluster_7": "8.8%",
-        "file_cluster_8": "2.9%",
-        "file_cluster_9": "5.9%"
+        "Annotation/Test-Heavy Files": "2.9%",
+        "Branchy Pointer/Const-Heavy Files": "2.9%",
+        "Closure/Test-Heavy Files": "8.8%",
+        "Const/Guard-Heavy Files": "11.8%",
+        "Const/Pointer-Heavy Modules": "8.8%",
+        "Guard/Const-Heavy Files": "2.9%",
+        "Macro-Heavy Files": "47.1%",
+        "Mixed Snippets": "2.9%",
+        "Pointer/Const-Heavy Files": "2.9%",
+        "Pointer/Const-Heavy Modules": "2.9%",
+        "Spiky Guard/Const-Heavy Files": "2.9%",
+        "Static: Literature & Documentation": "2.9%"
       },
       "File Count": 34,
       "Files": [
@@ -10224,10 +10238,11 @@
       },
       "Directory Group Magnitude": 397.2,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "6.7%",
-        "file_cluster_10": "13.3%",
-        "file_cluster_12": "6.7%",
-        "file_cluster_2": "73.3%"
+        "Closure/Test-Heavy Files": "13.3%",
+        "Const/Guard-Heavy Files": "6.7%",
+        "Macro-Heavy Files": "60.0%",
+        "Mixed Snippets": "13.3%",
+        "Static: Literature & Documentation": "6.7%"
       },
       "File Count": 15,
       "Files": [
@@ -10266,16 +10281,17 @@
       },
       "Directory Group Magnitude": 4440.42,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "3.8%",
-        "file_cluster_0": "3.8%",
-        "file_cluster_10": "3.8%",
-        "file_cluster_11": "3.8%",
-        "file_cluster_12": "15.4%",
-        "file_cluster_15": "3.8%",
-        "file_cluster_2": "50.0%",
-        "file_cluster_6": "7.7%",
-        "file_cluster_8": "3.8%",
-        "file_cluster_9": "3.8%"
+        "Annotation/Test-Heavy Files": "7.7%",
+        "Closure-Heavy Files": "7.7%",
+        "Closure/Test-Heavy Files": "3.8%",
+        "Const/Guard-Heavy Files": "7.7%",
+        "Const/Pointer-Heavy Modules": "3.8%",
+        "Guard/Const-Heavy Files": "3.8%",
+        "Macro-Heavy Files": "46.2%",
+        "Mixed Snippets": "7.7%",
+        "Pointer/Const-Heavy Files": "3.8%",
+        "Pointer/Const-Heavy Modules": "3.8%",
+        "Static: Literature & Documentation": "3.8%"
       },
       "File Count": 26,
       "Files": [
@@ -10325,12 +10341,14 @@
       },
       "Directory Group Magnitude": 1177.0,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "3.8%",
-        "file_cluster_10": "11.5%",
-        "file_cluster_11": "3.8%",
-        "file_cluster_12": "11.5%",
-        "file_cluster_15": "7.7%",
-        "file_cluster_2": "61.5%"
+        "Annotation/Test-Heavy Files": "3.8%",
+        "Closure-Heavy Files": "3.8%",
+        "Closure/Test-Heavy Files": "23.1%",
+        "Const/Guard-Heavy Files": "3.8%",
+        "Macro-Heavy Files": "50.0%",
+        "Mixed Snippets": "7.7%",
+        "Spiky Guard/Const-Heavy Files": "3.8%",
+        "Static: Literature & Documentation": "3.8%"
       },
       "File Count": 26,
       "Files": [
@@ -10405,7 +10423,7 @@
       },
       "Directory Group Magnitude": 46.46,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 3,
       "Files": [
@@ -10457,7 +10475,7 @@
       },
       "Directory Group Magnitude": 15.24,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -10507,9 +10525,10 @@
       },
       "Directory Group Magnitude": 3656.52,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "25.0%",
-        "file_cluster_12": "50.0%",
-        "file_cluster_4": "25.0%"
+        "Const/Guard-Heavy Files": "25.0%",
+        "Const/Pointer-Heavy Modules": "25.0%",
+        "Spiky Guard/Const-Heavy Files": "25.0%",
+        "Static: Literature & Documentation": "25.0%"
       },
       "File Count": 4,
       "Files": [
@@ -10537,9 +10556,8 @@
       },
       "Directory Group Magnitude": 497.6,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "20.0%",
-        "file_cluster_12": "40.0%",
-        "file_cluster_5": "40.0%"
+        "Generic/Annotation-Heavy Files": "80.0%",
+        "Static: Literature & Documentation": "20.0%"
       },
       "File Count": 5,
       "Files": [
@@ -10568,8 +10586,8 @@
       },
       "Directory Group Magnitude": 55.44,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_13": "50.0%"
+        "Guard/Test-Heavy Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -10595,11 +10613,10 @@
       },
       "Directory Group Magnitude": 13003.42,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "33.3%",
-        "file_cluster_13": "16.7%",
-        "file_cluster_15": "16.7%",
-        "file_cluster_4": "16.7%",
-        "file_cluster_7": "16.7%"
+        "Const/Pointer-Heavy Modules": "16.7%",
+        "Spiky Guard/Const-Heavy Files": "16.7%",
+        "State Mutators-Led Files": "33.3%",
+        "Static: Literature & Documentation": "33.3%"
       },
       "File Count": 6,
       "Files": [
@@ -10629,7 +10646,7 @@
       },
       "Directory Group Magnitude": 66.5,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_13": "100.0%"
+        "Guard/Test-Heavy Files": "100.0%"
       },
       "File Count": 2,
       "Files": [
@@ -10682,13 +10699,15 @@
       },
       "Directory Group Magnitude": 3599.3,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_14": "34.8%",
-        "file_cluster_15": "4.3%",
-        "file_cluster_17": "4.3%",
-        "file_cluster_2": "8.7%",
-        "file_cluster_5": "34.8%",
-        "file_cluster_7": "8.7%",
-        "file_cluster_8": "4.3%"
+        "Annotation/Test-Heavy Files": "8.7%",
+        "Closure-Heavy Files": "8.7%",
+        "Const/Guard-Heavy Files": "4.3%",
+        "Const/Pointer-Heavy Modules": "4.3%",
+        "Generic/Annotation-Heavy Files": "17.4%",
+        "Mixed Snippets": "39.1%",
+        "Pointer/Const-Heavy Modules": "4.3%",
+        "Spiky Guard/Const-Heavy Files": "8.7%",
+        "State Mutators-Led Files": "4.3%"
       },
       "File Count": 23,
       "Files": [
@@ -10735,15 +10754,13 @@
       },
       "Directory Group Magnitude": 9372.56,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Unclassified": "0.5%",
-        "file_cluster_0": "10.7%",
-        "file_cluster_11": "2.0%",
-        "file_cluster_12": "6.3%",
-        "file_cluster_13": "60.0%",
-        "file_cluster_15": "6.8%",
-        "file_cluster_2": "4.9%",
-        "file_cluster_5": "5.9%",
-        "file_cluster_7": "2.9%"
+        "Annotation/Test-Heavy Files": "74.1%",
+        "Generic/Annotation-Heavy Files": "6.3%",
+        "Guard/Test-Heavy Files": "13.7%",
+        "Mixed Snippets": "0.5%",
+        "Spiky Guard/Const-Heavy Files": "0.5%",
+        "State Mutators-Led Files": "4.4%",
+        "Unclassified": "0.5%"
       },
       "File Count": 205,
       "Files": [
@@ -10972,8 +10989,8 @@
       },
       "Directory Group Magnitude": 48.7,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_15": "50.0%"
+        "Annotation/Test-Heavy Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -10999,9 +11016,8 @@
       },
       "Directory Group Magnitude": 198.88,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "25.0%",
-        "file_cluster_12": "25.0%",
-        "file_cluster_15": "50.0%"
+        "Annotation/Test-Heavy Files": "75.0%",
+        "Static: Literature & Documentation": "25.0%"
       },
       "File Count": 4,
       "Files": [
@@ -11029,7 +11045,8 @@
       },
       "Directory Group Magnitude": 201.64,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_5": "100.0%"
+        "Annotation/Test-Heavy Files": "66.7%",
+        "Const/Guard-Heavy Files": "33.3%"
       },
       "File Count": 3,
       "Files": [
@@ -11056,8 +11073,9 @@
       },
       "Directory Group Magnitude": 79.54,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "66.7%",
-        "file_cluster_2": "33.3%"
+        "Annotation/Test-Heavy Files": "33.3%",
+        "Closure-Heavy Files": "33.3%",
+        "State Mutators-Led Files": "33.3%"
       },
       "File Count": 3,
       "Files": [
@@ -11084,18 +11102,19 @@
       },
       "Directory Group Magnitude": 17241.98,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Annotation/Test-Heavy Files": "5.3%",
+        "Branchy Pointer/Const-Heavy Files": "5.3%",
+        "Closure-Heavy Files": "5.3%",
+        "Const/Guard-Heavy Files": "5.3%",
+        "Const/Pointer-Heavy Modules": "10.5%",
+        "Guard/Const-Heavy Files": "5.3%",
+        "Macro-Heavy Files": "5.3%",
+        "Pointer/Const-Heavy Modules": "10.5%",
+        "Spiky Guard/Const-Heavy Files": "21.1%",
+        "State Mutators-Led Files": "5.3%",
         "Static: Literature & Documentation": "10.5%",
         "Unclassified": "5.3%",
-        "file_cluster_11": "5.3%",
-        "file_cluster_12": "21.1%",
-        "file_cluster_15": "5.3%",
-        "file_cluster_2": "5.3%",
-        "file_cluster_3": "5.3%",
-        "file_cluster_4": "10.5%",
-        "file_cluster_6": "10.5%",
-        "file_cluster_7": "10.5%",
-        "file_cluster_8": "5.3%",
-        "file_cluster_9": "5.3%"
+        "Unreferenced-Heavy Files": "5.3%"
       },
       "File Count": 19,
       "Files": [
@@ -11138,7 +11157,7 @@
       },
       "Directory Group Magnitude": 12.88,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "100.0%"
+        "State Mutators-Led Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -11163,8 +11182,8 @@
       },
       "Directory Group Magnitude": 36.34,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_2": "50.0%"
+        "Mixed Snippets": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -11190,9 +11209,9 @@
       },
       "Directory Group Magnitude": 45.34,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "33.3%",
-        "file_cluster_15": "33.3%",
-        "file_cluster_2": "33.3%"
+        "Mixed Snippets": "33.3%",
+        "State Mutators-Led Files": "33.3%",
+        "Static: Literature & Documentation": "33.3%"
       },
       "File Count": 3,
       "Files": [
@@ -11219,7 +11238,8 @@
       },
       "Directory Group Magnitude": 47.52,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "100.0%"
+        "Closure-Heavy Files": "50.0%",
+        "State Mutators-Led Files": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -11245,7 +11265,7 @@
       },
       "Directory Group Magnitude": 1000.0,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 2,
       "Files": [
@@ -11271,9 +11291,9 @@
       },
       "Directory Group Magnitude": 135.52,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "33.3%",
-        "file_cluster_15": "33.3%",
-        "file_cluster_7": "33.3%"
+        "Closure-Heavy Files": "33.3%",
+        "Mixed Snippets": "33.3%",
+        "Static: Literature & Documentation": "33.3%"
       },
       "File Count": 3,
       "Files": [
@@ -11300,8 +11320,7 @@
       },
       "Directory Group Magnitude": 4602.28,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "75.0%",
-        "file_cluster_5": "25.0%"
+        "Spiky Guard/Const-Heavy Files": "100.0%"
       },
       "File Count": 4,
       "Files": [
@@ -11329,12 +11348,11 @@
       },
       "Directory Group Magnitude": 530.92,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "16.7%",
-        "file_cluster_13": "16.7%",
-        "file_cluster_14": "16.7%",
-        "file_cluster_2": "16.7%",
-        "file_cluster_4": "16.7%",
-        "file_cluster_7": "16.7%"
+        "Closure-Heavy Files": "16.7%",
+        "Const/Pointer-Heavy Modules": "16.7%",
+        "Mixed Snippets": "16.7%",
+        "State Mutators-Led Files": "33.3%",
+        "Static: Literature & Documentation": "16.7%"
       },
       "File Count": 6,
       "Files": [
@@ -11389,11 +11407,14 @@
       },
       "Directory Group Magnitude": 988.84,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "6.2%",
-        "file_cluster_15": "50.0%",
-        "file_cluster_2": "18.8%",
-        "file_cluster_4": "18.8%",
-        "file_cluster_9": "6.2%"
+        "Closure-Heavy Files": "25.0%",
+        "Const/Guard-Heavy Files": "18.8%",
+        "Const/Pointer-Heavy Modules": "18.8%",
+        "Macro-Heavy Files": "6.2%",
+        "Mixed Snippets": "6.2%",
+        "Spiky Guard/Const-Heavy Files": "6.2%",
+        "State Mutators-Led Files": "12.5%",
+        "Static: Literature & Documentation": "6.2%"
       },
       "File Count": 16,
       "Files": [
@@ -11433,11 +11454,13 @@
       },
       "Directory Group Magnitude": 2584.66,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "6.2%",
-        "file_cluster_12": "6.2%",
-        "file_cluster_15": "75.0%",
-        "file_cluster_4": "6.2%",
-        "file_cluster_6": "6.2%"
+        "Annotation/Test-Heavy Files": "18.8%",
+        "Closure-Heavy Files": "25.0%",
+        "Const/Guard-Heavy Files": "6.2%",
+        "Const/Pointer-Heavy Modules": "6.2%",
+        "Pointer/Const-Heavy Modules": "6.2%",
+        "Spiky Guard/Const-Heavy Files": "31.2%",
+        "Static: Literature & Documentation": "6.2%"
       },
       "File Count": 16,
       "Files": [
@@ -11503,12 +11526,13 @@
       },
       "Directory Group Magnitude": 3998.04,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_1": "5.0%",
-        "file_cluster_15": "5.0%",
-        "file_cluster_2": "75.0%",
-        "file_cluster_3": "5.0%",
-        "file_cluster_6": "5.0%",
-        "file_cluster_9": "5.0%"
+        "Branchy Pointer/Const-Heavy Files": "5.0%",
+        "Guard/Const-Heavy Files": "5.0%",
+        "Macro-Heavy Files": "50.0%",
+        "Mixed Snippets": "25.0%",
+        "Pointer/Const-Heavy Modules": "5.0%",
+        "Spiky Guard/Const-Heavy Files": "5.0%",
+        "Uniform Guard/Const-Heavy Files": "5.0%"
       },
       "File Count": 20,
       "Files": [
@@ -11552,7 +11576,7 @@
       },
       "Directory Group Magnitude": 111.46,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 2,
       "Files": [
@@ -11578,8 +11602,8 @@
       },
       "Directory Group Magnitude": 28.58,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_2": "50.0%"
+        "Macro-Heavy Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -11605,10 +11629,10 @@
       },
       "Directory Group Magnitude": 614.04,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "14.3%",
-        "file_cluster_11": "14.3%",
-        "file_cluster_2": "57.1%",
-        "file_cluster_7": "14.3%"
+        "Macro-Heavy Files": "57.1%",
+        "Spiky Guard/Const-Heavy Files": "14.3%",
+        "State Mutators-Led Files": "14.3%",
+        "Static: Literature & Documentation": "14.3%"
       },
       "File Count": 7,
       "Files": [
@@ -11639,14 +11663,16 @@
       },
       "Directory Group Magnitude": 4172.72,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "5.3%",
-        "file_cluster_11": "10.5%",
-        "file_cluster_12": "10.5%",
-        "file_cluster_15": "26.3%",
-        "file_cluster_2": "10.5%",
-        "file_cluster_3": "5.3%",
-        "file_cluster_6": "10.5%",
-        "file_cluster_9": "21.1%"
+        "Branchy Pointer/Const-Heavy Files": "5.3%",
+        "Closure-Heavy Files": "5.3%",
+        "Const/Guard-Heavy Files": "26.3%",
+        "Guard/Const-Heavy Files": "15.8%",
+        "Macro-Heavy Files": "5.3%",
+        "Mixed Snippets": "15.8%",
+        "Pointer/Const-Heavy Modules": "10.5%",
+        "Spiky Guard/Const-Heavy Files": "5.3%",
+        "State Mutators-Led Files": "5.3%",
+        "Static: Literature & Documentation": "5.3%"
       },
       "File Count": 19,
       "Files": [
@@ -11714,12 +11740,15 @@
       },
       "Directory Group Magnitude": 276.38,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "7.7%",
-        "file_cluster_10": "38.5%",
-        "file_cluster_11": "23.1%",
-        "file_cluster_15": "15.4%",
-        "file_cluster_2": "7.7%",
-        "file_cluster_8": "7.7%"
+        "Annotation/Test-Heavy Files": "15.4%",
+        "Closure-Heavy Files": "7.7%",
+        "Closure/Test-Heavy Files": "30.8%",
+        "Guard/Test-Heavy Files": "7.7%",
+        "Macro-Heavy Files": "7.7%",
+        "Pointer/Const-Heavy Modules": "7.7%",
+        "Spiky Guard/Const-Heavy Files": "7.7%",
+        "State Mutators-Led Files": "7.7%",
+        "Static: Literature & Documentation": "7.7%"
       },
       "File Count": 13,
       "Files": [
@@ -11756,11 +11785,12 @@
       },
       "Directory Group Magnitude": 730.16,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "12.5%",
-        "file_cluster_10": "25.0%",
-        "file_cluster_11": "12.5%",
-        "file_cluster_12": "12.5%",
-        "file_cluster_15": "37.5%"
+        "Annotation/Test-Heavy Files": "12.5%",
+        "Closure-Heavy Files": "12.5%",
+        "Closure/Test-Heavy Files": "37.5%",
+        "Mixed Snippets": "12.5%",
+        "Spiky Guard/Const-Heavy Files": "12.5%",
+        "Static: Literature & Documentation": "12.5%"
       },
       "File Count": 8,
       "Files": [
@@ -11792,8 +11822,8 @@
       },
       "Directory Group Magnitude": 77.42,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_10": "50.0%"
+        "Closure/Test-Heavy Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -11819,10 +11849,14 @@
       },
       "Directory Group Magnitude": 300.4,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_10": "16.7%",
-        "file_cluster_11": "41.7%",
-        "file_cluster_15": "33.3%",
-        "file_cluster_2": "8.3%"
+        "Annotation/Test-Heavy Files": "16.7%",
+        "Closure-Heavy Files": "8.3%",
+        "Closure/Test-Heavy Files": "16.7%",
+        "Const/Guard-Heavy Files": "8.3%",
+        "Const/Pointer-Heavy Files": "8.3%",
+        "Mixed Snippets": "16.7%",
+        "Spiky Guard/Const-Heavy Files": "16.7%",
+        "State Mutators-Led Files": "8.3%"
       },
       "File Count": 12,
       "Files": [
@@ -11883,10 +11917,10 @@
       },
       "Directory Group Magnitude": 1650.3,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "22.2%",
-        "file_cluster_0": "55.6%",
-        "file_cluster_13": "11.1%",
-        "file_cluster_5": "11.1%"
+        "Generic/Annotation-Heavy Files": "44.4%",
+        "Guard/Test-Heavy Files": "22.2%",
+        "Spiky Guard/Const-Heavy Files": "11.1%",
+        "Static: Literature & Documentation": "22.2%"
       },
       "File Count": 9,
       "Files": [
@@ -11919,8 +11953,9 @@
       },
       "Directory Group Magnitude": 65.42,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_0": "50.0%"
+        "Generic/Annotation-Heavy Files": "25.0%",
+        "State Mutators-Led Files": "25.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 4,
       "Files": [
@@ -11948,10 +11983,10 @@
       },
       "Directory Group Magnitude": 1376.26,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "28.6%",
-        "file_cluster_14": "28.6%",
-        "file_cluster_6": "28.6%",
-        "file_cluster_8": "14.3%"
+        "Generic/Annotation-Heavy Files": "14.3%",
+        "Mixed Snippets": "42.9%",
+        "Pointer/Const-Heavy Files": "14.3%",
+        "Pointer/Const-Heavy Modules": "28.6%"
       },
       "File Count": 7,
       "Files": [
@@ -11982,9 +12017,11 @@
       },
       "Directory Group Magnitude": 2874.42,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "22.2%",
-        "file_cluster_0": "66.7%",
-        "file_cluster_4": "11.1%"
+        "Generic/Annotation-Heavy Files": "22.2%",
+        "Guard/Test-Heavy Files": "11.1%",
+        "Macro-Heavy Files": "11.1%",
+        "Spiky Guard/Const-Heavy Files": "33.3%",
+        "Static: Literature & Documentation": "22.2%"
       },
       "File Count": 9,
       "Files": [
@@ -12017,12 +12054,12 @@
       },
       "Directory Group Magnitude": 649.8,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "12.5%",
-        "file_cluster_0": "12.5%",
-        "file_cluster_13": "25.0%",
-        "file_cluster_16": "12.5%",
-        "file_cluster_4": "25.0%",
-        "file_cluster_8": "12.5%"
+        "Closure-Heavy Files": "12.5%",
+        "Const/Pointer-Heavy Modules": "25.0%",
+        "Generic/Annotation-Heavy Files": "12.5%",
+        "Pointer/Const-Heavy Files": "12.5%",
+        "State Mutators-Led Files": "25.0%",
+        "Static: Literature & Documentation": "12.5%"
       },
       "File Count": 8,
       "Files": [
@@ -12054,11 +12091,9 @@
       },
       "Directory Group Magnitude": 1602.32,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "69.2%",
-        "file_cluster_10": "7.7%",
-        "file_cluster_13": "7.7%",
-        "file_cluster_2": "7.7%",
-        "file_cluster_5": "7.7%"
+        "Generic/Annotation-Heavy Files": "53.8%",
+        "Guard/Test-Heavy Files": "23.1%",
+        "Mixed Snippets": "23.1%"
       },
       "File Count": 13,
       "Files": [
@@ -12095,7 +12130,7 @@
       },
       "Directory Group Magnitude": 28.76,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_16": "100.0%"
+        "State Mutators-Led Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -12120,10 +12155,9 @@
       },
       "Directory Group Magnitude": 4239.16,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "40.0%",
-        "file_cluster_13": "20.0%",
-        "file_cluster_5": "20.0%",
-        "file_cluster_6": "20.0%"
+        "Const/Pointer-Heavy Modules": "20.0%",
+        "Generic/Annotation-Heavy Files": "60.0%",
+        "Mixed Snippets": "20.0%"
       },
       "File Count": 5,
       "Files": [
@@ -12177,12 +12211,14 @@
       },
       "Directory Group Magnitude": 714.36,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "33.3%",
-        "file_cluster_10": "8.3%",
-        "file_cluster_3": "8.3%",
-        "file_cluster_5": "33.3%",
-        "file_cluster_6": "8.3%",
-        "file_cluster_9": "8.3%"
+        "Annotation/Test-Heavy Files": "16.7%",
+        "Branchy Pointer/Const-Heavy Files": "8.3%",
+        "Closure/Test-Heavy Files": "8.3%",
+        "Generic/Annotation-Heavy Files": "25.0%",
+        "Guard/Const-Heavy Files": "8.3%",
+        "Macro-Heavy Files": "8.3%",
+        "Mixed Snippets": "16.7%",
+        "Pointer/Const-Heavy Modules": "8.3%"
       },
       "File Count": 12,
       "Files": [
@@ -12218,10 +12254,10 @@
       },
       "Directory Group Magnitude": 80.82,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "50.0%",
-        "file_cluster_13": "20.0%",
-        "file_cluster_17": "10.0%",
-        "file_cluster_2": "20.0%"
+        "Generic/Annotation-Heavy Files": "10.0%",
+        "Macro-Heavy Files": "10.0%",
+        "Mixed Snippets": "60.0%",
+        "State Mutators-Led Files": "20.0%"
       },
       "File Count": 10,
       "Files": [
@@ -12255,10 +12291,10 @@
       },
       "Directory Group Magnitude": 5925.54,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "14.3%",
-        "file_cluster_4": "28.6%",
-        "file_cluster_5": "42.9%",
-        "file_cluster_9": "14.3%"
+        "Const/Guard-Heavy Files": "14.3%",
+        "Const/Pointer-Heavy Modules": "28.6%",
+        "Generic/Annotation-Heavy Files": "14.3%",
+        "Spiky Guard/Const-Heavy Files": "42.9%"
       },
       "File Count": 7,
       "Files": [
@@ -12314,10 +12350,10 @@
       },
       "Directory Group Magnitude": 22371.86,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "14.3%",
-        "file_cluster_10": "42.9%",
-        "file_cluster_4": "28.6%",
-        "file_cluster_6": "14.3%"
+        "Const/Pointer-Heavy Modules": "28.6%",
+        "Pointer/Const-Heavy Modules": "14.3%",
+        "Spiky Guard/Const-Heavy Files": "42.9%",
+        "Static: Literature & Documentation": "14.3%"
       },
       "File Count": 7,
       "Files": [
@@ -12348,11 +12384,12 @@
       },
       "Directory Group Magnitude": 288.86,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "9.1%",
-        "file_cluster_10": "63.6%",
-        "file_cluster_17": "9.1%",
-        "file_cluster_2": "9.1%",
-        "file_cluster_4": "9.1%"
+        "Annotation/Test-Heavy Files": "9.1%",
+        "Closure/Test-Heavy Files": "36.4%",
+        "Const/Pointer-Heavy Modules": "9.1%",
+        "Macro-Heavy Files": "18.2%",
+        "State Mutators-Led Files": "18.2%",
+        "Static: Literature & Documentation": "9.1%"
       },
       "File Count": 11,
       "Files": [
@@ -12412,13 +12449,12 @@
       },
       "Directory Group Magnitude": 386.86,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Closure-Heavy Files": "4.8%",
+        "Macro-Heavy Files": "23.8%",
+        "Mixed Snippets": "57.1%",
+        "State Mutators-Led Files": "4.8%",
         "Static: Literature & Documentation": "4.8%",
-        "Unclassified": "4.8%",
-        "file_cluster_11": "4.8%",
-        "file_cluster_12": "4.8%",
-        "file_cluster_14": "4.8%",
-        "file_cluster_2": "57.1%",
-        "file_cluster_7": "19.0%"
+        "Unclassified": "4.8%"
       },
       "File Count": 21,
       "Files": [
@@ -12463,12 +12499,12 @@
       },
       "Directory Group Magnitude": 1906.72,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "11.1%",
-        "file_cluster_12": "11.1%",
-        "file_cluster_15": "33.3%",
-        "file_cluster_2": "11.1%",
-        "file_cluster_5": "22.2%",
-        "file_cluster_8": "11.1%"
+        "Annotation/Test-Heavy Files": "11.1%",
+        "Const/Guard-Heavy Files": "11.1%",
+        "Mixed Snippets": "22.2%",
+        "Pointer/Const-Heavy Modules": "11.1%",
+        "Spiky Guard/Const-Heavy Files": "33.3%",
+        "Static: Literature & Documentation": "11.1%"
       },
       "File Count": 9,
       "Files": [
@@ -12501,11 +12537,13 @@
       },
       "Directory Group Magnitude": 1488.24,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "4.3%",
-        "file_cluster_12": "13.0%",
-        "file_cluster_2": "47.8%",
-        "file_cluster_7": "26.1%",
-        "file_cluster_9": "8.7%"
+        "Annotation/Test-Heavy Files": "4.3%",
+        "Closure-Heavy Files": "8.7%",
+        "Guard/Const-Heavy Files": "8.7%",
+        "Macro-Heavy Files": "4.3%",
+        "Mixed Snippets": "65.2%",
+        "Spiky Guard/Const-Heavy Files": "4.3%",
+        "Static: Literature & Documentation": "4.3%"
       },
       "File Count": 23,
       "Files": [
@@ -12552,11 +12590,11 @@
       },
       "Directory Group Magnitude": 1825.76,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "5.3%",
-        "file_cluster_12": "5.3%",
-        "file_cluster_14": "42.1%",
-        "file_cluster_2": "15.8%",
-        "file_cluster_7": "31.6%"
+        "Closure-Heavy Files": "21.1%",
+        "Const/Pointer-Heavy Modules": "5.3%",
+        "Macro-Heavy Files": "10.5%",
+        "Mixed Snippets": "52.6%",
+        "State Mutators-Led Files": "10.5%"
       },
       "File Count": 19,
       "Files": [
@@ -12599,12 +12637,12 @@
       },
       "Directory Group Magnitude": 1802.96,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "3.4%",
-        "file_cluster_11": "17.2%",
-        "file_cluster_12": "17.2%",
-        "file_cluster_14": "20.7%",
-        "file_cluster_2": "27.6%",
-        "file_cluster_7": "13.8%"
+        "Closure-Heavy Files": "6.9%",
+        "Const/Guard-Heavy Files": "6.9%",
+        "Macro-Heavy Files": "3.4%",
+        "Mixed Snippets": "10.3%",
+        "State Mutators-Led Files": "69.0%",
+        "Static: Literature & Documentation": "3.4%"
       },
       "File Count": 29,
       "Files": [
@@ -12657,8 +12695,8 @@
       },
       "Directory Group Magnitude": 355.6,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_14": "50.0%"
+        "Closure-Heavy Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -12684,12 +12722,11 @@
       },
       "Directory Group Magnitude": 659.6,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "4.3%",
-        "file_cluster_11": "4.3%",
-        "file_cluster_14": "56.5%",
-        "file_cluster_17": "4.3%",
-        "file_cluster_2": "17.4%",
-        "file_cluster_7": "13.0%"
+        "Closure-Heavy Files": "13.0%",
+        "Macro-Heavy Files": "8.7%",
+        "Mixed Snippets": "69.6%",
+        "State Mutators-Led Files": "4.3%",
+        "Static: Literature & Documentation": "4.3%"
       },
       "File Count": 23,
       "Files": [
@@ -12736,9 +12773,11 @@
       },
       "Directory Group Magnitude": 937.68,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_14": "68.0%",
-        "file_cluster_2": "24.0%",
-        "file_cluster_7": "8.0%"
+        "Closure-Heavy Files": "16.0%",
+        "Const/Guard-Heavy Files": "4.0%",
+        "Guard/Const-Heavy Files": "4.0%",
+        "Macro-Heavy Files": "8.0%",
+        "Mixed Snippets": "68.0%"
       },
       "File Count": 25,
       "Files": [
@@ -12787,13 +12826,14 @@
       },
       "Directory Group Magnitude": 3396.84,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "3.7%",
-        "file_cluster_12": "11.1%",
-        "file_cluster_15": "3.7%",
-        "file_cluster_2": "37.0%",
-        "file_cluster_4": "7.4%",
-        "file_cluster_6": "3.7%",
-        "file_cluster_7": "33.3%"
+        "Annotation/Test-Heavy Files": "18.5%",
+        "Closure-Heavy Files": "3.7%",
+        "Const/Pointer-Heavy Modules": "11.1%",
+        "Macro-Heavy Files": "11.1%",
+        "Mixed Snippets": "37.0%",
+        "Pointer/Const-Heavy Modules": "3.7%",
+        "Spiky Guard/Const-Heavy Files": "7.4%",
+        "State Mutators-Led Files": "7.4%"
       },
       "File Count": 27,
       "Files": [
@@ -12844,10 +12884,11 @@
       },
       "Directory Group Magnitude": 586.0,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "4.3%",
-        "file_cluster_14": "39.1%",
-        "file_cluster_2": "43.5%",
-        "file_cluster_7": "13.0%"
+        "Closure-Heavy Files": "8.7%",
+        "Macro-Heavy Files": "30.4%",
+        "Mixed Snippets": "52.2%",
+        "State Mutators-Led Files": "4.3%",
+        "Static: Literature & Documentation": "4.3%"
       },
       "File Count": 23,
       "Files": [
@@ -12894,10 +12935,13 @@
       },
       "Directory Group Magnitude": 1278.18,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "12.5%",
-        "file_cluster_14": "12.5%",
-        "file_cluster_2": "31.2%",
-        "file_cluster_7": "43.8%"
+        "Annotation/Test-Heavy Files": "12.5%",
+        "Closure-Heavy Files": "12.5%",
+        "Const/Guard-Heavy Files": "6.2%",
+        "Const/Pointer-Heavy Modules": "6.2%",
+        "Macro-Heavy Files": "18.8%",
+        "Mixed Snippets": "37.5%",
+        "Spiky Guard/Const-Heavy Files": "6.2%"
       },
       "File Count": 16,
       "Files": [
@@ -12937,10 +12981,12 @@
       },
       "Directory Group Magnitude": 393.14,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "6.7%",
-        "file_cluster_14": "40.0%",
-        "file_cluster_2": "40.0%",
-        "file_cluster_7": "13.3%"
+        "Annotation/Test-Heavy Files": "6.7%",
+        "Closure-Heavy Files": "13.3%",
+        "Macro-Heavy Files": "20.0%",
+        "Mixed Snippets": "46.7%",
+        "State Mutators-Led Files": "6.7%",
+        "Static: Literature & Documentation": "6.7%"
       },
       "File Count": 15,
       "Files": [
@@ -12979,11 +13025,13 @@
       },
       "Directory Group Magnitude": 514.46,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "25.0%",
-        "file_cluster_12": "12.5%",
-        "file_cluster_14": "4.2%",
-        "file_cluster_2": "45.8%",
-        "file_cluster_7": "12.5%"
+        "Annotation/Test-Heavy Files": "4.2%",
+        "Closure-Heavy Files": "8.3%",
+        "Const/Guard-Heavy Files": "4.2%",
+        "Guard/Test-Heavy Files": "25.0%",
+        "Macro-Heavy Files": "16.7%",
+        "Mixed Snippets": "16.7%",
+        "State Mutators-Led Files": "25.0%"
       },
       "File Count": 24,
       "Files": [
@@ -13031,10 +13079,10 @@
       },
       "Directory Group Magnitude": 340.42,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "7.1%",
-        "file_cluster_14": "42.9%",
-        "file_cluster_2": "42.9%",
-        "file_cluster_7": "7.1%"
+        "Closure-Heavy Files": "7.1%",
+        "Macro-Heavy Files": "14.3%",
+        "Mixed Snippets": "71.4%",
+        "Static: Literature & Documentation": "7.1%"
       },
       "File Count": 14,
       "Files": [
@@ -13097,9 +13145,10 @@
       },
       "Directory Group Magnitude": 470.82,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "14.3%",
-        "file_cluster_16": "57.1%",
-        "file_cluster_7": "28.6%"
+        "Annotation/Test-Heavy Files": "42.9%",
+        "Const/Pointer-Heavy Files": "14.3%",
+        "Mixed Snippets": "14.3%",
+        "Spiky Guard/Const-Heavy Files": "28.6%"
       },
       "File Count": 7,
       "Files": [
@@ -13130,11 +13179,8 @@
       },
       "Directory Group Magnitude": 234.82,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_11": "20.0%",
-        "file_cluster_12": "20.0%",
-        "file_cluster_15": "30.0%",
-        "file_cluster_16": "20.0%",
-        "file_cluster_2": "10.0%"
+        "Annotation/Test-Heavy Files": "30.0%",
+        "Mixed Snippets": "70.0%"
       },
       "File Count": 10,
       "Files": [
@@ -13168,11 +13214,13 @@
       },
       "Directory Group Magnitude": 901.04,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Annotation/Test-Heavy Files": "25.0%",
+        "Const/Guard-Heavy Files": "8.3%",
+        "Const/Pointer-Heavy Files": "8.3%",
+        "Guard/Const-Heavy Files": "8.3%",
+        "Mixed Snippets": "16.7%",
         "Static: Literature & Documentation": "8.3%",
-        "file_cluster_12": "33.3%",
-        "file_cluster_2": "8.3%",
-        "file_cluster_7": "41.7%",
-        "file_cluster_9": "8.3%"
+        "Unreferenced-Heavy Files": "25.0%"
       },
       "File Count": 12,
       "Files": [
@@ -13233,7 +13281,7 @@
       },
       "Directory Group Magnitude": 603.7,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_8": "100.0%"
+        "Pointer/Const-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -13258,8 +13306,8 @@
       },
       "Directory Group Magnitude": 8.88,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_2": "50.0%"
+        "Macro-Heavy Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -13285,8 +13333,8 @@
       },
       "Directory Group Magnitude": 35.82,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_11": "50.0%"
+        "State Mutators-Led Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -13312,8 +13360,8 @@
       },
       "Directory Group Magnitude": 4.14,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_2": "50.0%"
+        "Macro-Heavy Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -13339,8 +13387,8 @@
       },
       "Directory Group Magnitude": 53.78,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "25.0%",
-        "file_cluster_2": "75.0%"
+        "Mixed Snippets": "75.0%",
+        "Static: Literature & Documentation": "25.0%"
       },
       "File Count": 4,
       "Files": [
@@ -13368,7 +13416,7 @@
       },
       "Directory Group Magnitude": 6.08,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_7": "100.0%"
+        "Mixed Snippets": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -13418,7 +13466,8 @@
       },
       "Directory Group Magnitude": 4.68,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "50.0%",
+        "Mixed Snippets": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -13444,9 +13493,9 @@
       },
       "Directory Group Magnitude": 10.54,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "33.3%",
-        "file_cluster_14": "33.3%",
-        "file_cluster_2": "33.3%"
+        "Macro-Heavy Files": "33.3%",
+        "Mixed Snippets": "33.3%",
+        "Static: Literature & Documentation": "33.3%"
       },
       "File Count": 3,
       "Files": [
@@ -13473,9 +13522,9 @@
       },
       "Directory Group Magnitude": 216.52,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "5.3%",
-        "file_cluster_12": "5.3%",
-        "file_cluster_7": "89.5%"
+        "Macro-Heavy Files": "15.8%",
+        "Mixed Snippets": "78.9%",
+        "Static: Literature & Documentation": "5.3%"
       },
       "File Count": 19,
       "Files": [
@@ -13518,10 +13567,9 @@
       },
       "Directory Group Magnitude": 314.54,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "9.1%",
-        "file_cluster_14": "18.2%",
-        "file_cluster_2": "63.6%",
-        "file_cluster_7": "9.1%"
+        "Macro-Heavy Files": "63.6%",
+        "Mixed Snippets": "27.3%",
+        "Static: Literature & Documentation": "9.1%"
       },
       "File Count": 11,
       "Files": [
@@ -13556,8 +13604,8 @@
       },
       "Directory Group Magnitude": 0.85,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Unclassified": "25.0%",
-        "file_cluster_2": "75.0%"
+        "Macro-Heavy Files": "75.0%",
+        "Unclassified": "25.0%"
       },
       "File Count": 4,
       "Files": [
@@ -13585,7 +13633,7 @@
       },
       "Directory Group Magnitude": 46.72,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Mixed Snippets": "100.0%"
       },
       "File Count": 16,
       "Files": [
@@ -13625,9 +13673,9 @@
       },
       "Directory Group Magnitude": 61.62,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "20.0%",
-        "file_cluster_2": "40.0%",
-        "file_cluster_7": "40.0%"
+        "Macro-Heavy Files": "40.0%",
+        "Mixed Snippets": "40.0%",
+        "Static: Literature & Documentation": "20.0%"
       },
       "File Count": 5,
       "Files": [
@@ -13656,9 +13704,9 @@
       },
       "Directory Group Magnitude": 262.14,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "8.3%",
-        "file_cluster_12": "8.3%",
-        "file_cluster_2": "83.3%"
+        "Macro-Heavy Files": "8.3%",
+        "Mixed Snippets": "83.3%",
+        "Static: Literature & Documentation": "8.3%"
       },
       "File Count": 12,
       "Files": [
@@ -13694,9 +13742,9 @@
       },
       "Directory Group Magnitude": 252.06,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "14.3%",
-        "file_cluster_14": "71.4%",
-        "file_cluster_7": "14.3%"
+        "Macro-Heavy Files": "71.4%",
+        "Mixed Snippets": "14.3%",
+        "Static: Literature & Documentation": "14.3%"
       },
       "File Count": 7,
       "Files": [
@@ -13752,10 +13800,10 @@
       },
       "Directory Group Magnitude": 1269.7,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "28.6%",
-        "file_cluster_10": "14.3%",
-        "file_cluster_15": "28.6%",
-        "file_cluster_2": "28.6%"
+        "Annotation/Test-Heavy Files": "28.6%",
+        "Generic/Annotation-Heavy Files": "28.6%",
+        "Macro-Heavy Files": "28.6%",
+        "Spiky Guard/Const-Heavy Files": "14.3%"
       },
       "File Count": 7,
       "Files": [
@@ -13786,12 +13834,11 @@
       },
       "Directory Group Magnitude": 274.0,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "25.0%",
-        "file_cluster_10": "8.3%",
-        "file_cluster_11": "8.3%",
-        "file_cluster_15": "25.0%",
-        "file_cluster_2": "16.7%",
-        "file_cluster_9": "16.7%"
+        "Annotation/Test-Heavy Files": "16.7%",
+        "Closure-Heavy Files": "25.0%",
+        "Const/Guard-Heavy Files": "8.3%",
+        "Guard/Const-Heavy Files": "8.3%",
+        "Mixed Snippets": "41.7%"
       },
       "File Count": 12,
       "Files": [
@@ -13827,14 +13874,15 @@
       },
       "Directory Group Magnitude": 955.24,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "7.7%",
-        "file_cluster_0": "15.4%",
-        "file_cluster_10": "15.4%",
-        "file_cluster_15": "23.1%",
-        "file_cluster_16": "15.4%",
-        "file_cluster_3": "7.7%",
-        "file_cluster_6": "7.7%",
-        "file_cluster_9": "7.7%"
+        "Annotation/Test-Heavy Files": "23.1%",
+        "Branchy Pointer/Const-Heavy Files": "7.7%",
+        "Closure-Heavy Files": "7.7%",
+        "Closure/Test-Heavy Files": "23.1%",
+        "Const/Guard-Heavy Files": "7.7%",
+        "Const/Pointer-Heavy Modules": "7.7%",
+        "Guard/Const-Heavy Files": "7.7%",
+        "Spiky Guard/Const-Heavy Files": "7.7%",
+        "Static: Literature & Documentation": "7.7%"
       },
       "File Count": 13,
       "Files": [
@@ -13871,12 +13919,12 @@
       },
       "Directory Group Magnitude": 693.42,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "7.7%",
-        "file_cluster_0": "23.1%",
-        "file_cluster_11": "15.4%",
-        "file_cluster_13": "30.8%",
-        "file_cluster_16": "15.4%",
-        "file_cluster_2": "7.7%"
+        "Annotation/Test-Heavy Files": "23.1%",
+        "Closure-Heavy Files": "7.7%",
+        "Generic/Annotation-Heavy Files": "7.7%",
+        "Mixed Snippets": "38.5%",
+        "Spiky Guard/Const-Heavy Files": "15.4%",
+        "Static: Literature & Documentation": "7.7%"
       },
       "File Count": 13,
       "Files": [
@@ -13913,12 +13961,12 @@
       },
       "Directory Group Magnitude": 660.4,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "33.3%",
-        "file_cluster_10": "33.3%",
-        "file_cluster_13": "8.3%",
-        "file_cluster_15": "8.3%",
-        "file_cluster_2": "8.3%",
-        "file_cluster_4": "8.3%"
+        "Annotation/Test-Heavy Files": "25.0%",
+        "Closure/Test-Heavy Files": "8.3%",
+        "Const/Pointer-Heavy Modules": "8.3%",
+        "Generic/Annotation-Heavy Files": "25.0%",
+        "Mixed Snippets": "25.0%",
+        "Spiky Guard/Const-Heavy Files": "8.3%"
       },
       "File Count": 12,
       "Files": [
@@ -13979,7 +14027,7 @@
       },
       "Directory Group Magnitude": 24.68,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 2,
       "Files": [
@@ -14005,8 +14053,8 @@
       },
       "Directory Group Magnitude": 39.26,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "33.3%",
-        "file_cluster_2": "66.7%"
+        "Macro-Heavy Files": "66.7%",
+        "Static: Literature & Documentation": "33.3%"
       },
       "File Count": 3,
       "Files": [
@@ -14033,7 +14081,7 @@
       },
       "Directory Group Magnitude": 12.6,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -14058,7 +14106,7 @@
       },
       "Directory Group Magnitude": 15.2,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -14108,14 +14156,15 @@
       },
       "Directory Group Magnitude": 3781.0,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_1": "5.3%",
-        "file_cluster_12": "21.1%",
-        "file_cluster_15": "10.5%",
-        "file_cluster_3": "5.3%",
-        "file_cluster_4": "10.5%",
-        "file_cluster_6": "26.3%",
-        "file_cluster_8": "10.5%",
-        "file_cluster_9": "10.5%"
+        "Annotation/Test-Heavy Files": "5.3%",
+        "Branchy Pointer/Const-Heavy Files": "5.3%",
+        "Closure-Heavy Files": "15.8%",
+        "Const/Guard-Heavy Files": "15.8%",
+        "Const/Pointer-Heavy Modules": "10.5%",
+        "Guard/Const-Heavy Files": "5.3%",
+        "Mixed Snippets": "5.3%",
+        "Pointer/Const-Heavy Modules": "31.6%",
+        "Uniform Guard/Const-Heavy Files": "5.3%"
       },
       "File Count": 19,
       "Files": [
@@ -14158,13 +14207,13 @@
       },
       "Directory Group Magnitude": 2884.78,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "11.1%",
-        "file_cluster_15": "22.2%",
-        "file_cluster_2": "22.2%",
-        "file_cluster_3": "11.1%",
-        "file_cluster_4": "11.1%",
-        "file_cluster_6": "11.1%",
-        "file_cluster_7": "11.1%"
+        "Branchy Pointer/Const-Heavy Files": "11.1%",
+        "Const/Guard-Heavy Files": "11.1%",
+        "Const/Pointer-Heavy Modules": "11.1%",
+        "Macro-Heavy Files": "22.2%",
+        "Pointer/Const-Heavy Modules": "11.1%",
+        "Spiky Guard/Const-Heavy Files": "22.2%",
+        "State Mutators-Led Files": "11.1%"
       },
       "File Count": 9,
       "Files": [
@@ -14197,10 +14246,10 @@
       },
       "Directory Group Magnitude": 5332.46,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "33.3%",
-        "file_cluster_12": "33.3%",
-        "file_cluster_2": "16.7%",
-        "file_cluster_4": "16.7%"
+        "Const/Pointer-Heavy Modules": "33.3%",
+        "Macro-Heavy Files": "16.7%",
+        "Spiky Guard/Const-Heavy Files": "16.7%",
+        "Static: Literature & Documentation": "33.3%"
       },
       "File Count": 6,
       "Files": [
@@ -14405,7 +14454,7 @@
       },
       "Directory Group Magnitude": 39.14,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 2,
       "Files": [
@@ -14431,7 +14480,7 @@
       },
       "Directory Group Magnitude": 47.68,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 2,
       "Files": [
@@ -14532,7 +14581,7 @@
       },
       "Directory Group Magnitude": 110.2,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_7": "100.0%"
+        "Closure/Test-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -14557,11 +14606,11 @@
       },
       "Directory Group Magnitude": 19512.48,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "16.7%",
-        "file_cluster_15": "16.7%",
-        "file_cluster_2": "16.7%",
-        "file_cluster_4": "16.7%",
-        "file_cluster_8": "33.3%"
+        "Closure-Heavy Files": "16.7%",
+        "Const/Pointer-Heavy Modules": "16.7%",
+        "Macro-Heavy Files": "16.7%",
+        "Pointer/Const-Heavy Files": "33.3%",
+        "Static: Literature & Documentation": "16.7%"
       },
       "File Count": 6,
       "Files": [
@@ -14591,7 +14640,7 @@
       },
       "Directory Group Magnitude": 19.72,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_10": "100.0%"
+        "Annotation/Test-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -14616,9 +14665,9 @@
       },
       "Directory Group Magnitude": 133.16,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "33.3%",
-        "file_cluster_15": "33.3%",
-        "file_cluster_9": "33.3%"
+        "Const/Guard-Heavy Files": "33.3%",
+        "Spiky Guard/Const-Heavy Files": "33.3%",
+        "Static: Literature & Documentation": "33.3%"
       },
       "File Count": 3,
       "Files": [
@@ -14645,7 +14694,7 @@
       },
       "Directory Group Magnitude": 271.54,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "100.0%"
+        "Closure/Test-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -14670,10 +14719,9 @@
       },
       "Directory Group Magnitude": 1669.36,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "20.0%",
-        "file_cluster_0": "20.0%",
-        "file_cluster_14": "20.0%",
-        "file_cluster_5": "40.0%"
+        "Const/Pointer-Heavy Files": "20.0%",
+        "Generic/Annotation-Heavy Files": "60.0%",
+        "Static: Literature & Documentation": "20.0%"
       },
       "File Count": 5,
       "Files": [
@@ -14702,8 +14750,7 @@
       },
       "Directory Group Magnitude": 21.98,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "50.0%",
-        "file_cluster_2": "50.0%"
+        "Annotation/Test-Heavy Files": "100.0%"
       },
       "File Count": 2,
       "Files": [
@@ -14729,7 +14776,7 @@
       },
       "Directory Group Magnitude": 41.18,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "100.0%"
+        "State Mutators-Led Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -14754,12 +14801,10 @@
       },
       "Directory Group Magnitude": 3228.68,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "36.4%",
-        "file_cluster_12": "9.1%",
-        "file_cluster_2": "9.1%",
-        "file_cluster_4": "9.1%",
-        "file_cluster_5": "27.3%",
-        "file_cluster_7": "9.1%"
+        "Const/Pointer-Heavy Modules": "9.1%",
+        "Mixed Snippets": "18.2%",
+        "Spiky Guard/Const-Heavy Files": "36.4%",
+        "Static: Literature & Documentation": "36.4%"
       },
       "File Count": 11,
       "Files": [
@@ -14794,10 +14839,9 @@
       },
       "Directory Group Magnitude": 78174.33,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "28.6%",
-        "file_cluster_0": "14.3%",
-        "file_cluster_4": "42.9%",
-        "file_cluster_6": "14.3%"
+        "Const/Pointer-Heavy Files": "14.3%",
+        "Const/Pointer-Heavy Modules": "57.1%",
+        "Static: Literature & Documentation": "28.6%"
       },
       "File Count": 7,
       "Files": [
@@ -14828,12 +14872,11 @@
       },
       "Directory Group Magnitude": 8180.02,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "18.2%",
-        "file_cluster_12": "9.1%",
-        "file_cluster_15": "9.1%",
-        "file_cluster_2": "9.1%",
-        "file_cluster_5": "45.5%",
-        "file_cluster_6": "9.1%"
+        "Const/Pointer-Heavy Files": "9.1%",
+        "Macro-Heavy Files": "9.1%",
+        "Pointer/Const-Heavy Modules": "9.1%",
+        "Spiky Guard/Const-Heavy Files": "54.5%",
+        "Static: Literature & Documentation": "18.2%"
       },
       "File Count": 11,
       "Files": [
@@ -14868,8 +14911,8 @@
       },
       "Directory Group Magnitude": 17.92,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "50.0%",
-        "file_cluster_2": "50.0%"
+        "Macro-Heavy Files": "50.0%",
+        "Static: Literature & Documentation": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -14920,10 +14963,9 @@
       },
       "Directory Group Magnitude": 83.16,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Guard/Test-Heavy Files": "42.9%",
         "Static: Literature & Documentation": "14.3%",
-        "Unclassified": "42.9%",
-        "file_cluster_0": "28.6%",
-        "file_cluster_13": "14.3%"
+        "Unclassified": "42.9%"
       },
       "File Count": 7,
       "Files": [
@@ -14983,7 +15025,7 @@
       },
       "Directory Group Magnitude": 15.44,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -15035,8 +15077,8 @@
       },
       "Directory Group Magnitude": 72.5,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "50.0%",
-        "file_cluster_2": "50.0%"
+        "Const/Guard-Heavy Files": "50.0%",
+        "Mixed Snippets": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -15187,9 +15229,9 @@
       },
       "Directory Group Magnitude": 415.44,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Const/Guard-Heavy Files": "33.3%",
         "Static: Literature & Documentation": "33.3%",
-        "file_cluster_12": "33.3%",
-        "file_cluster_4": "33.3%"
+        "Unreferenced-Heavy Files": "33.3%"
       },
       "File Count": 3,
       "Files": [
@@ -15216,15 +15258,12 @@
       },
       "Directory Group Magnitude": 2669.78,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "7.7%",
-        "file_cluster_0": "15.4%",
-        "file_cluster_11": "7.7%",
-        "file_cluster_15": "7.7%",
-        "file_cluster_17": "7.7%",
-        "file_cluster_2": "23.1%",
-        "file_cluster_4": "15.4%",
-        "file_cluster_6": "7.7%",
-        "file_cluster_9": "7.7%"
+        "Const/Guard-Heavy Files": "7.7%",
+        "Const/Pointer-Heavy Modules": "23.1%",
+        "Mixed Snippets": "46.2%",
+        "Spiky Guard/Const-Heavy Files": "7.7%",
+        "State Mutators-Led Files": "7.7%",
+        "Static: Literature & Documentation": "7.7%"
       },
       "File Count": 13,
       "Files": [
@@ -15261,10 +15300,10 @@
       },
       "Directory Group Magnitude": 3859.46,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Branchy Pointer/Const-Heavy Files": "25.0%",
+        "Spiky Guard/Const-Heavy Files": "25.0%",
         "Static: Literature & Documentation": "25.0%",
-        "file_cluster_1": "25.0%",
-        "file_cluster_3": "25.0%",
-        "file_cluster_4": "25.0%"
+        "Uniform Guard/Const-Heavy Files": "25.0%"
       },
       "File Count": 4,
       "Files": [
@@ -15292,8 +15331,8 @@
       },
       "Directory Group Magnitude": 1375.96,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "33.3%",
-        "file_cluster_9": "66.7%"
+        "Guard/Const-Heavy Files": "66.7%",
+        "State Mutators-Led Files": "33.3%"
       },
       "File Count": 3,
       "Files": [
@@ -15320,8 +15359,9 @@
       },
       "Directory Group Magnitude": 62.38,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "33.3%",
-        "file_cluster_2": "66.7%"
+        "Mixed Snippets": "33.3%",
+        "State Mutators-Led Files": "33.3%",
+        "Static: Literature & Documentation": "33.3%"
       },
       "File Count": 3,
       "Files": [
@@ -15398,7 +15438,7 @@
       },
       "Directory Group Magnitude": 29.78,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 2,
       "Files": [
@@ -15424,7 +15464,7 @@
       },
       "Directory Group Magnitude": 26.76,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 2,
       "Files": [
@@ -15450,7 +15490,7 @@
       },
       "Directory Group Magnitude": 12.6,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -15475,7 +15515,7 @@
       },
       "Directory Group Magnitude": 31.28,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 2,
       "Files": [
@@ -15501,7 +15541,7 @@
       },
       "Directory Group Magnitude": 8.44,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -15526,7 +15566,7 @@
       },
       "Directory Group Magnitude": 50.26,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 3,
       "Files": [
@@ -15553,9 +15593,11 @@
       },
       "Directory Group Magnitude": 222.62,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "18.2%",
-        "file_cluster_17": "9.1%",
-        "file_cluster_2": "72.7%"
+        "Const/Pointer-Heavy Files": "45.5%",
+        "Macro-Heavy Files": "9.1%",
+        "Mixed Snippets": "27.3%",
+        "Spiky Guard/Const-Heavy Files": "9.1%",
+        "State Mutators-Led Files": "9.1%"
       },
       "File Count": 11,
       "Files": [
@@ -15590,7 +15632,7 @@
       },
       "Directory Group Magnitude": 47.84,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "State Mutators-Led Files": "100.0%"
       },
       "File Count": 3,
       "Files": [
@@ -15617,7 +15659,7 @@
       },
       "Directory Group Magnitude": 20.94,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_2": "100.0%"
+        "Macro-Heavy Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -15642,11 +15684,11 @@
       },
       "Directory Group Magnitude": 570.52,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "7.1%",
-        "file_cluster_11": "21.4%",
-        "file_cluster_12": "35.7%",
-        "file_cluster_2": "28.6%",
-        "file_cluster_9": "7.1%"
+        "Const/Guard-Heavy Files": "7.1%",
+        "Mixed Snippets": "7.1%",
+        "Spiky Guard/Const-Heavy Files": "7.1%",
+        "State Mutators-Led Files": "71.4%",
+        "Static: Literature & Documentation": "7.1%"
       },
       "File Count": 14,
       "Files": [
@@ -15709,10 +15751,11 @@
       },
       "Directory Group Magnitude": 3749.46,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Static: Literature & Documentation": "20.0%",
-        "file_cluster_12": "40.0%",
-        "file_cluster_4": "20.0%",
-        "file_cluster_6": "20.0%"
+        "Closure-Heavy Files": "20.0%",
+        "Pointer/Const-Heavy Modules": "20.0%",
+        "Spiky Guard/Const-Heavy Files": "20.0%",
+        "State Mutators-Led Files": "20.0%",
+        "Static: Literature & Documentation": "20.0%"
       },
       "File Count": 5,
       "Files": [
@@ -15741,12 +15784,11 @@
       },
       "Directory Group Magnitude": 3058.78,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "12.5%",
-        "file_cluster_12": "37.5%",
-        "file_cluster_2": "12.5%",
-        "file_cluster_4": "12.5%",
-        "file_cluster_5": "12.5%",
-        "file_cluster_7": "12.5%"
+        "Annotation/Test-Heavy Files": "25.0%",
+        "Const/Pointer-Heavy Modules": "25.0%",
+        "Macro-Heavy Files": "12.5%",
+        "Spiky Guard/Const-Heavy Files": "25.0%",
+        "State Mutators-Led Files": "12.5%"
       },
       "File Count": 8,
       "Files": [
@@ -15778,14 +15820,12 @@
       },
       "Directory Group Magnitude": 4927.1,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_0": "8.3%",
-        "file_cluster_12": "8.3%",
-        "file_cluster_15": "16.7%",
-        "file_cluster_2": "8.3%",
-        "file_cluster_4": "16.7%",
-        "file_cluster_6": "8.3%",
-        "file_cluster_7": "25.0%",
-        "file_cluster_9": "8.3%"
+        "Annotation/Test-Heavy Files": "8.3%",
+        "Closure-Heavy Files": "16.7%",
+        "Const/Guard-Heavy Files": "8.3%",
+        "Const/Pointer-Heavy Modules": "25.0%",
+        "Spiky Guard/Const-Heavy Files": "33.3%",
+        "State Mutators-Led Files": "8.3%"
       },
       "File Count": 12,
       "Files": [
@@ -15821,9 +15861,9 @@
       },
       "Directory Group Magnitude": 39447.56,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "50.0%",
-        "file_cluster_4": "16.7%",
-        "file_cluster_6": "33.3%"
+        "Const/Pointer-Heavy Modules": "16.7%",
+        "Pointer/Const-Heavy Modules": "33.3%",
+        "Spiky Guard/Const-Heavy Files": "50.0%"
       },
       "File Count": 6,
       "Files": [
@@ -15853,7 +15893,7 @@
       },
       "Directory Group Magnitude": 69.94,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_15": "100.0%"
+        "State Mutators-Led Files": "100.0%"
       },
       "File Count": 1,
       "Files": [
@@ -15878,10 +15918,11 @@
       },
       "Directory Group Magnitude": 8723.38,
       "Ecosystem Fingerprint (Archetypes)": {
-        "file_cluster_12": "25.0%",
-        "file_cluster_2": "12.5%",
-        "file_cluster_4": "50.0%",
-        "file_cluster_6": "12.5%"
+        "Annotation/Test-Heavy Files": "12.5%",
+        "Const/Pointer-Heavy Modules": "50.0%",
+        "Pointer/Const-Heavy Modules": "12.5%",
+        "Spiky Guard/Const-Heavy Files": "12.5%",
+        "State Mutators-Led Files": "12.5%"
       },
       "File Count": 8,
       "Files": [

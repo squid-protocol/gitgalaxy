@@ -15,6 +15,7 @@ import builtins
 import concurrent.futures
 import functools
 import importlib.util
+import json
 import logging
 import multiprocessing
 import os
@@ -355,7 +356,9 @@ def _init_worker(
             "detector_cache": detector_cache,
             "word_tokenizer": re.compile(r"\b\w+\b"),
             # --- NEW: Boot the Analysis Engines into worker memory ---
-            "chronometer": Chronometer(root, parent_logger=worker_logger, resolved_config=config),
+            # No Chronometer here: history metrics come from the parent's one (GalaxyScope.chronometer). A worker copy
+            # was never read, yet its constructor walks the git history -- once per worker, so since the activity pass
+            # (#8585) every scan repeated a full-history walk ~12 times and ran ~2.5x slower.
             "signal": SignalProcessor(aperture_config=config, parent_logger=worker_logger),
             "security": SecurityLens(),
             # --------------------------------------------------------
@@ -1165,6 +1168,9 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
 
     # ---> START THE CLOCK FOR THE MICRO-PROFILER <---
     t_start = time.time()
+    # This worker thread's CPU, for the scan-cost gate (#11022): unlike the wall clock above it is not stretched by
+    # the other workers sharing the machine, so a base/head comparison on one runner reads the code, not the load.
+    c_start = time.thread_time()
 
     root = _worker_state["root"]
     full_path_str = str(root / rel_path)
@@ -1844,6 +1850,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             observation["size_bytes"] = filter_res.get("size_bytes", 0)
             observation["identity_confidence"] = detection_result.get("intensity", 0.0)
             observation["processing_time"] = time.time() - t_start
+            observation["cpu_time"] = time.thread_time() - c_start
             return observation
         finally:
             # IMPORTANT: Clear the timeout failsafe immediately upon success!
@@ -1952,6 +1959,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
     # ---> RECORD THE FINAL TIME <---
     total_time = time.time() - t_start
     observation["processing_time"] = total_time
+    observation["cpu_time"] = time.thread_time() - c_start
 
     # ---> NEW: REAL-TIME SLOW FILE ALERT <---
     if total_time > 10.0:
@@ -3279,6 +3287,10 @@ class Orchestrator:
                 for rel_path in dispatch_order
             }
 
+            # #11022: GITGALAXY_FILE_COST_OUT=<path> records each file's worker CPU and outcome for the scan-cost gate
+            # (tests/tools/scan_cost_gate.py). Off by default: one dict entry per file, written once after the loop.
+            file_cost_out = os.environ.get("GITGALAXY_FILE_COST_OUT")
+            file_costs: dict[str, list[Any]] | None = {} if file_cost_out else None
             # THE STARVATION MONITOR (Event-Driven Generator)
             # as_completed yields instantly upon future completion, averting O(N^2) polling wait states.
             try:
@@ -3297,6 +3309,8 @@ class Orchestrator:
                     try:
                         res = future.result()
                         status = res["status"]
+                        if file_costs is not None:
+                            file_costs[rel_path] = [status, round(res.get("cpu_time", 0.0), 4), res.get("reason")]
 
                         if status == "success":
                             self.ram_cache[rel_path] = res["data"]
@@ -3387,6 +3401,8 @@ class Orchestrator:
         # into a stable, path-sorted dict once here so the entire rest of
         # the pipeline sees a deterministic sequence regardless of thread
         # scheduling.
+        if file_costs is not None and file_cost_out:
+            Path(file_cost_out).write_text(json.dumps(dict(sorted(file_costs.items())), indent=0), encoding="utf-8")
         self.ram_cache = dict(sorted(self.ram_cache.items()))
         self.file_speed_telemetry["phase_totals"] = dict(sorted(self.file_speed_telemetry["phase_totals"].items()))
         self.splicing_telemetry["regex_totals"] = dict(sorted(self.splicing_telemetry["regex_totals"].items()))

@@ -4974,6 +4974,25 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-MQ-INQ",
+   "family": "MQ",
+   "title": "MQINQ: inquires queue depth (MQIA_CURRENT_Q_DEPTH), queue defaults (priority, persistence, type), CCSID, queue name and queue manager name; other selectors refused by name",
+   "methods": [
+    "mqinq"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQINQ - Inquire about object attributes"
+   },
+   "ibm_note": "IBM MQ 9.4 MQINQ selectors and short-buffer warnings (2022 / 2008); unmodelled selectors are refused by name (W13)",
+   "options": [],
+   "register": [
+    "W13"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-MVS-CONTROL-BLOCKS",
    "family": "MVS",
    "title": "SET ADDRESS OF a record TO a pointer into the PSA (a NULL pointer is address 0), the TCB (PSATNEW) or the TIOT (TCBTIO), and the pointer moved along its block through a numeric item it REDEFINES: the blocks laid from the stated job step at IBM's offsets; a record or an advance past what is laid is refused",

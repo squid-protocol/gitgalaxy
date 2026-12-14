@@ -691,7 +691,7 @@
       "cobol/aws-mainframe-modernization-carddemo/CSSTRPFY.cpy": 1.887,
       "cobol/aws-mainframe-modernization-carddemo/CSUSR01Y.cpy": 0.0,
       "cobol/aws-mainframe-modernization-carddemo/CSUTLDPY.cpy": 1.308,
-      "cobol/aws-mainframe-modernization-carddemo/CSUTLDTC.cbl": 0.671,
+      "cobol/aws-mainframe-modernization-carddemo/CSUTLDTC.cbl": 0.647,
       "cobol/aws-mainframe-modernization-carddemo/CSUTLDWY.cpy": -0.382,
       "cobol/aws-mainframe-modernization-carddemo/CUSTREC.cpy": -0.507,
       "cobol/aws-mainframe-modernization-carddemo/CVACT01Y.cpy": -0.014,
@@ -987,7 +987,7 @@
       "cobol/cics-banking-sample-application-cbsa/DELACC.cpy": -0.597,
       "cobol/cics-banking-sample-application-cbsa/DELACCZ.cpy": -0.648,
       "cobol/cics-banking-sample-application-cbsa/DELCUS.cbl": -0.663,
-      "cobol/cics-banking-sample-application-cbsa/DELCUS.cpy": -0.373,
+      "cobol/cics-banking-sample-application-cbsa/DELCUS.cpy": -0.411,
       "cobol/cics-banking-sample-application-cbsa/GETCOMPY.cbl": -0.822,
       "cobol/cics-banking-sample-application-cbsa/GETCOMPY.cpy": 0.0,
       "cobol/cics-banking-sample-application-cbsa/GETSCODE.cbl": -0.853,
@@ -3960,7 +3960,7 @@
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": -0.199,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": 0.135,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": 0.276,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": -0.08,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": -0.045,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": 1.729,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": 0.234,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": 0.21,
@@ -3969,14 +3969,14 @@
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": 0.239,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": 0.036,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": 0.057,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": 0.336,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": 0.042,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": -0.748,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": -0.113,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": -0.633
     },
     "rexx/genapp_rexx": {
       "rexx/genapp_rexx/base_exec_cust1.rexx": -0.052,
-      "rexx/genapp_rexx/base_exec_mac1.rexx": -0.491
+      "rexx/genapp_rexx/base_exec_mac1.rexx": -0.507
     },
     "rexx/hercules_390_hyperion": {
       "rexx/hercules_390_hyperion/COPYRIGHT": 0.0,
@@ -4000,7 +4000,7 @@
       "rexx/ibm_z_zos/devinfo.rexx": -0.281,
       "rexx/ibm_z_zos/domchk.rexx": 1.902,
       "rexx/ibm_z_zos/ftpget.rexx": 0.72,
-      "rexx/ibm_z_zos/i.rexx": 2.027,
+      "rexx/ibm_z_zos/i.rexx": 2.11,
       "rexx/ibm_z_zos/jobwait.rexx": 0.338,
       "rexx/ibm_z_zos/rangelks.rexx": -0.259,
       "rexx/ibm_z_zos/rangelks2.rexx": -1.201,
@@ -4010,7 +4010,7 @@
       "rexx/ibm_z_zos/wjsdvino.rexx": -0.076,
       "rexx/ibm_z_zos/wjssh.rexx": -0.564,
       "rexx/ibm_z_zos/wjssmfr.rexx": 0.165,
-      "rexx/ibm_z_zos/wjsst92.rexx": 0.027
+      "rexx/ibm_z_zos/wjsst92.rexx": -0.59
     },
     "ruby": {
       "ruby/SOURCES.md": 0.0

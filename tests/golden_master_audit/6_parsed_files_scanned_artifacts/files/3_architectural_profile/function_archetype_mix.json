@@ -12957,7 +12957,9 @@
       "rexx/SOURCES.md": {}
     },
     "rexx/dbb_mortgage_rexx": {
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": {},
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": {
+        "State Mutators": 1
+      },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": {},
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": {
         "Many-Argument Workhorses": 1
@@ -12970,7 +12972,9 @@
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": {},
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": {},
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": {},
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": {},
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": {
+        "Many-Argument Workhorses": 1
+      },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": {
         "Compute Cores": 1,
         "Interface Declarations": 1,
@@ -12983,7 +12987,9 @@
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": {},
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": {},
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": {},
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": {},
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": {
+        "State Mutators": 1
+      },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": {
         "Many-Argument Workhorses": 1
       },
@@ -12995,7 +13001,9 @@
     },
     "rexx/genapp_rexx": {
       "rexx/genapp_rexx/base_exec_cust1.rexx": {},
-      "rexx/genapp_rexx/base_exec_mac1.rexx": {}
+      "rexx/genapp_rexx/base_exec_mac1.rexx": {
+        "State Mutators": 1
+      }
     },
     "rexx/hercules_390_hyperion": {
       "rexx/hercules_390_hyperion/COPYRIGHT": {},
@@ -13096,7 +13104,9 @@
         "State Mutators": 1,
         "Type Conversions": 4
       },
-      "rexx/ibm_z_zos/wjsst92.rexx": {}
+      "rexx/ibm_z_zos/wjsst92.rexx": {
+        "Many-Argument Workhorses": 1
+      }
     },
     "ruby": {
       "ruby/SOURCES.md": {}

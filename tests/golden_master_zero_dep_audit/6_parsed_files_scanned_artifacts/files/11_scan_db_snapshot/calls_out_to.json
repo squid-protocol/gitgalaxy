@@ -186692,30 +186692,90 @@
       }
     },
     "rexx/dbb_mortgage_rexx": {
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": {
+        "IDE_GitISPFClient_sbgzexec_bgzabout@1": []
+      },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": {
         "GetBrCMD@395": []
       },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": {
-        "BuildDYN@109": [],
-        "DispPanel@140": [],
-        "Fit2Line@162": [],
-        "GenShadowLine@487": [],
+        "BuildDYN@109": [
+          "length",
+          "fit2line",
+          "LastPos",
+          "Substr"
+        ],
+        "DispPanel@140": [
+          "substr"
+        ],
+        "Fit2Line@162": [
+          "length",
+          "copies"
+        ],
+        "GenShadowLine@487": [
+          "Length",
+          "C2X",
+          "Substr",
+          "Reverse",
+          "Pos",
+          "ProcessColorCode",
+          "Translate"
+        ],
         "ProcessColorCode@554": [],
         "ReadASCII@154": [],
-        "ReadOutput@301": [],
-        "Scroll@188": [],
-        "runShell@73": [
-          "ReadOutput"
+        "ReadOutput@301": [
+          "X2C",
+          "Pos",
+          "BGZCNVRT",
+          "Substr",
+          "Translate",
+          "SUBSTR",
+          "GenShadowLine",
+          "length"
         ],
-        "setsize@178": []
+        "Scroll@188": [
+          "max",
+          "Strip",
+          "min",
+          "Substr",
+          "trunc",
+          "Length"
+        ],
+        "runShell@73": [
+          "bpxwunix",
+          "ReadOutput",
+          "pos"
+        ],
+        "setsize@178": [
+          "length",
+          "left"
+        ]
+      },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": {
+        "IDE_GitISPFClient_sbgzexec_bgzconf@1": []
       },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": {
         "GetPMCMD@488": [],
         "getDeps@517": [
-          "getMetaData"
+          "pos",
+          "Substr",
+          "lastpos",
+          "translate",
+          "wordpos",
+          "getMetaData",
+          "Pos",
+          "strip"
         ],
-        "getMetaData@598": [],
-        "startDaemon@633": []
+        "getMetaData@598": [
+          "word",
+          "BGZCMD"
+        ],
+        "startDaemon@633": [
+          "isfcalls"
+        ]
+      },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": {
+        "IDE_GitISPFClient_sbgzexec_bgzprefs@1": []
       },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": {
         "GetCMD@623": []
@@ -186723,40 +186783,112 @@
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": {
         "DISPUSS@65": [
           "Getuss",
+          "translate",
+          "Word",
+          "Length",
+          "BGZEDIT",
           "GetLSinf",
           "GetUss",
+          "LENGTH",
+          "Substr",
+          "GetUDCMD",
+          "strip",
           "Dispuss",
           "GetUSS",
           "bpxwunix",
+          "BGZCMD",
           "BGZADD",
+          "BGZCOMIT",
           "BGZCOMMP",
-          "BGZDBBUB"
+          "Pos",
+          "length",
+          "BGZDBBUB",
+          "Lastpos",
+          "RIGHT"
         ],
         "GetLSinf@816": [
-          "bpxwunix"
+          "bpxwunix",
+          "left",
+          "substr",
+          "pos",
+          "Strip",
+          "Lastpos",
+          "Substr",
+          "right"
         ],
         "GetUDCMD@899": [],
         "Getuss@623": [
-          "bpxwunix"
+          "BGZENCOD",
+          "RIGHT",
+          "KEYS",
+          "NAMES",
+          "bpxwunix",
+          "left",
+          "substr",
+          "pos",
+          "Strip",
+          "right",
+          "BGZCMD",
+          "Substr",
+          "length",
+          "verify",
+          "Lastpos"
         ],
-        "XLATBITS@879": []
+        "XLATBITS@879": [
+          "Substr",
+          "Translate",
+          "substr"
+        ]
+      }
+    },
+    "rexx/genapp_rexx": {
+      "rexx/genapp_rexx/base_exec_mac1.rexx": {
+        "base_exec_mac1@1": []
       }
     },
     "rexx/hercules_hyperion": {
       "rexx/hercules_hyperion/cmpsc.rexx": {
-        "defsym_filename@579": [],
-        "defsym_value@572": [],
+        "defsym_filename@579": [
+          "defsym_value",
+          "left"
+        ],
+        "defsym_value@572": [
+          "strip",
+          "pos"
+        ],
         "delfile@623": [
+          "SysIsFile",
           "SysFileDelete"
         ],
-        "dirnamefmt@629": [],
+        "dirnamefmt@629": [
+          "pos",
+          "changestr",
+          "qualify",
+          "SysIsFileDirectory",
+          "right"
+        ],
         "do_test@376": [
           "panel_command",
+          "defsym_filename",
+          "defsym_value",
+          "right",
+          "d2x",
+          "strip",
+          "test_wait",
           "logmsg",
+          "x2d",
           "delfile"
         ],
-        "fullpath@614": [],
-        "help@645": [],
+        "fullpath@614": [
+          "qualify",
+          "SysIsFileDirectory",
+          "dirnamefmt",
+          "SysIsFile"
+        ],
+        "help@645": [
+          "strip",
+          "changestr"
+        ],
         "herror@677": [
           "logmsg"
         ],
@@ -186765,7 +186897,9 @@
         ],
         "isnum@610": [],
         "logmsg@605": [],
-        "panel_command@592": [],
+        "panel_command@592": [
+          "awscmd"
+        ],
         "test_wait@490": [
           "SysSleep",
           "panel_command",
@@ -186775,24 +186909,48 @@
       "rexx/hercules_hyperion/hcommand.rexx": {
         "herror@177": [],
         "hfailure@182": [],
-        "show_results@165": [],
-        "technique_10@158": [
-          "awscmd"
+        "show_results@165": [
+          "datatype",
+          "length",
+          "right"
         ],
-        "technique_1@107": [],
-        "technique_2@113": [],
-        "technique_3@119": [],
-        "technique_4@125": [],
-        "technique_5@131": [],
-        "technique_6@137": [],
+        "technique_10@158": [
+          "awscmd",
+          "show_results"
+        ],
+        "technique_1@107": [
+          "show_results"
+        ],
+        "technique_2@113": [
+          "show_results"
+        ],
+        "technique_3@119": [
+          "awscmd",
+          "show_results"
+        ],
+        "technique_4@125": [
+          "awscmd",
+          "show_results"
+        ],
+        "technique_5@131": [
+          "awscmd",
+          "show_results"
+        ],
+        "technique_6@137": [
+          "awscmd",
+          "show_results"
+        ],
         "technique_7@143": [
-          "awscmd"
+          "awscmd",
+          "show_results"
         ],
         "technique_8@148": [
-          "awscmd"
+          "awscmd",
+          "show_results"
         ],
         "technique_9@153": [
-          "awscmd"
+          "awscmd",
+          "show_results"
         ]
       }
     },
@@ -186801,76 +186959,165 @@
         "err@94": [
           "msg"
         ],
-        "makepath@107": [],
-        "makevpath@124": [],
+        "makepath@107": [
+          "right",
+          "substr",
+          "length"
+        ],
+        "makevpath@124": [
+          "length",
+          "substr",
+          "right"
+        ],
         "msg@101": []
       },
       "rexx/ibm_z_zos/bpxput.rexx": {
         "err@117": [
           "msg"
         ],
-        "makepath@130": [],
-        "makevpath@147": [],
+        "makepath@130": [
+          "right",
+          "substr",
+          "length"
+        ],
+        "makevpath@147": [
+          "length",
+          "substr",
+          "right"
+        ],
         "msg@124": []
       },
       "rexx/ibm_z_zos/bpxwtabs.rexx": {
-        "exptabs@70": [],
-        "instabs@99": []
+        "exptabs@70": [
+          "substr",
+          "length",
+          "strip"
+        ],
+        "instabs@99": [
+          "min",
+          "length",
+          "strip",
+          "substr"
+        ]
       },
       "rexx/ibm_z_zos/colonies.rexx": {
-        "fetch@91": [],
+        "fetch@91": [
+          "x2c",
+          "right",
+          "c2d",
+          "max",
+          "substr",
+          "length"
+        ],
         "ofs@86": []
       },
       "rexx/ibm_z_zos/devinfo.rexx": {
-        "Channel_Summary@526": [],
+        "Channel_Summary@526": [
+          "pos",
+          "datatype"
+        ],
         "DEVINW@66": [
           "Initialize",
+          "left",
+          "center",
+          "strip",
+          "words",
+          "word",
+          "wordpos",
           "GetPhysical_Chp"
         ],
-        "Find_Specific_DDs@613": [],
+        "Find_Specific_DDs@613": [
+          "bpxwdyn"
+        ],
         "GetPhysical_Chp@410": [
+          "word",
           "Issue_Command",
+          "words",
+          "pos",
+          "strip",
+          "translate",
           "Channel_Summary"
         ],
-        "GetSSID_Info@845": [],
-        "Get_Cmd_Output@640": [],
-        "Getdev_Info@668": [],
+        "GetSSID_Info@845": [
+          "pos",
+          "word",
+          "words",
+          "length"
+        ],
+        "Get_Cmd_Output@640": [
+          "GETMSG"
+        ],
+        "Getdev_Info@668": [
+          "pos",
+          "word",
+          "words",
+          "translate",
+          "strip",
+          "length"
+        ],
         "Initialize@246": [
+          "words",
+          "word",
+          "pos",
           "Find_Specific_DDs",
+          "left",
+          "center",
           "Issue_Command",
+          "length",
           "Getdev_Info",
           "GetSSID_Info"
         ],
-        "Issue_Command@623": []
+        "Issue_Command@623": [
+          "MSG"
+        ]
       },
       "rexx/ibm_z_zos/domchk.rexx": {
         "LOGMSGS@317": [],
         "PROCESS_DOM_MAIN@148": [
-          "LOGMSGS"
+          "LOGMSGS",
+          "format",
+          "AXRCMD",
+          "pos",
+          "space",
+          "substr",
+          "left"
         ],
         "Process_DOM_Check_End@113": [
+          "HZSLSTOP",
           "LOGMSGS"
         ],
         "Process_DOM_Check_Parms@126": [
           "LOGMSGS"
         ],
         "Process_DOM_Check_Report@218": [
-          "LOGMSGS"
+          "LOGMSGS",
+          "left",
+          "copies",
+          "HZSLFMSG"
         ],
         "Process_DOM_Check_Start@68": [
+          "DATE",
+          "word",
+          "TIME",
+          "HZSLSTRT",
           "LOGMSGS"
         ]
       },
       "rexx/ibm_z_zos/ftpget.rexx": {
-        "ftpcleanup@149": [],
+        "ftpcleanup@149": [
+          "ftpapi"
+        ],
         "ftperr@110": [
           "say",
+          "ftpapi",
           "ftpcleanup"
         ],
         "help@154": [
           "say"
         ],
-        "say@158": [],
+        "say@158": [
+          "length"
+        ],
         "senddata@124": [
           "say"
         ]
@@ -186878,40 +187125,129 @@
       "rexx/ibm_z_zos/i.rexx": {
         "halt@81": [],
         "nosu@106": [],
-        "su@89": []
+        "su@89": [
+          "pos",
+          "translate",
+          "nosu"
+        ]
       },
       "rexx/ibm_z_zos/rangelks.rexx": {
-        "dump@351": [],
-        "fetch@329": [],
+        "dump@351": [
+          "length",
+          "c2x",
+          "substr",
+          "translate",
+          "xrange",
+          "right",
+          "d2x"
+        ],
+        "fetch@329": [
+          "x2c",
+          "right",
+          "c2d",
+          "max",
+          "c2x",
+          "halt",
+          "substr",
+          "length"
+        ],
         "getofs@242": [],
         "loadgfs@247": [
-          "fetch"
+          "fetch",
+          "x2c",
+          "right",
+          "ofs",
+          "bitand"
         ],
         "loadsysnames@264": [
-          "fetch"
+          "fetch",
+          "x2c",
+          "c2x",
+          "ofs",
+          "c2d",
+          "bitand",
+          "substr"
         ],
         "loadvfs@310": [
-          "fetch"
+          "getofs",
+          "fetch",
+          "ofs",
+          "bitand"
         ],
         "ofs@237": [],
         "runvnodes@116": [
+          "c2x",
+          "storage",
+          "d2x",
+          "x2d",
+          "fetch",
           "loadsysnames",
           "loadgfs",
           "loadvfs",
+          "ofs",
+          "strip",
+          "c2d",
+          "pos",
           "dump",
-          "fetch",
+          "bitand",
           "testlk"
         ],
-        "testlk@63": []
+        "testlk@63": [
+          "right",
+          "c2x",
+          "x2d",
+          "substr",
+          "d2x",
+          "strip",
+          "c2d",
+          "bpxwunix"
+        ]
       },
       "rexx/ibm_z_zos/rangelks2.rexx": {
-        "dump@281": [],
-        "dumplocks@73": [
-          "dump"
+        "dump@281": [
+          "length",
+          "c2x",
+          "substr",
+          "translate",
+          "xrange",
+          "right",
+          "d2x"
         ],
-        "fetch@256": [],
+        "dumplocks@73": [
+          "pos",
+          "dump",
+          "c2d",
+          "substr",
+          "c2x",
+          "bitand",
+          "right",
+          "length",
+          "bpxwunix",
+          "x2d",
+          "d2x",
+          "strip",
+          "left"
+        ],
+        "fetch@256": [
+          "x2c",
+          "right",
+          "c2d",
+          "max",
+          "c2x",
+          "substr",
+          "length"
+        ],
         "loadsysnames@178": [
-          "fetch"
+          "c2x",
+          "storage",
+          "d2x",
+          "x2d",
+          "fetch",
+          "x2c",
+          "ofs",
+          "c2d",
+          "bitand",
+          "substr"
         ],
         "ofs@173": []
       },
@@ -186920,7 +187256,8 @@
       },
       "rexx/ibm_z_zos/wjsacl.rexx": {
         "copyacl@303": [
-          "say"
+          "say",
+          "length"
         ],
         "help@410": [
           "say"
@@ -186932,15 +187269,22 @@
           "say",
           "listacl"
         ],
-        "optflag@225": [],
+        "optflag@225": [
+          "pos",
+          "strip",
+          "substr"
+        ],
         "say@216": [
           "axrwto"
         ],
         "setdir@239": [
-          "say"
+          "say",
+          "pos"
         ],
         "setfile@275": [
-          "say"
+          "length",
+          "say",
+          "pos"
         ]
       },
       "rexx/ibm_z_zos/wjscrck.rexx": {
@@ -186953,33 +187297,56 @@
           "rpt"
         ],
         "dump@328": [
-          "put"
+          "put",
+          "length",
+          "c2x",
+          "substr",
+          "translate",
+          "xrange",
+          "right",
+          "d2x"
         ],
         "fsp@234": [
+          "substr",
+          "bitand",
+          "c2d",
           "put",
           "rpt"
         ],
         "gotrecord@224": [
+          "c2d",
+          "substr",
           "fsp",
           "put"
         ],
-        "put@308": [],
-        "rpt@316": [],
+        "put@308": [
+          "length"
+        ],
+        "rpt@316": [
+          "length"
+        ],
         "say@120": [
           "axrwto"
         ],
         "server@143": [
+          "substr",
+          "translate",
           "ckerr",
           "say",
+          "userid",
+          "time",
           "config",
           "dump",
+          "c2d",
           "gotrecord"
         ],
         "start@79": [
-          "say"
+          "say",
+          "bpxwunix"
         ],
         "stop@102": [
           "say",
+          "length",
           "ckerr"
         ]
       },
@@ -186991,14 +187358,17 @@
       "rexx/ibm_z_zos/wjssh.rexx": {
         "brstem@71": [
           "axrwto",
+          "length",
           "bpxwdyn"
         ]
       },
       "rexx/ibm_z_zos/wjssmfr.rexx": {
         "brout@147": [
-          "brstem"
+          "brstem",
+          "done"
         ],
         "brstem@524": [
+          "length",
           "bpxwdyn"
         ],
         "buildpan@558": [
@@ -187006,42 +187376,98 @@
           "getsrc",
           "mkmem"
         ],
-        "checksel@248": [],
+        "checksel@248": [
+          "c2d",
+          "substr",
+          "wordpos",
+          "translate",
+          "words",
+          "pos",
+          "word",
+          "strip",
+          "c2x"
+        ],
         "cleanup@612": [
           "bpxwdyn"
         ],
         "done@142": [],
         "dump@499": [
-          "put"
+          "length",
+          "c2x",
+          "substr",
+          "put",
+          "right",
+          "d2x"
         ],
         "formatrec@286": [
+          "substr",
           "formatsec"
         ],
         "formatsec@301": [
           "dump",
-          "put"
+          "substr",
+          "left",
+          "right",
+          "strip",
+          "put",
+          "todcvt",
+          "c2d",
+          "length",
+          "c2x",
+          "x2b"
         ],
         "getargs@362": [
           "buildpan",
           "cleanup",
+          "translate",
+          "pos",
           "put",
-          "brstem"
+          "brstem",
+          "words",
+          "word"
         ],
-        "gethdr@198": [],
-        "getsrc@591": [],
+        "gethdr@198": [
+          "c2x",
+          "substr",
+          "c2d",
+          "x2b",
+          "right"
+        ],
+        "getsrc@591": [
+          "word",
+          "strip"
+        ],
         "loadmaps@169": [
-          "outtrap"
+          "x2d",
+          "words",
+          "word",
+          "outtrap",
+          "queued"
         ],
-        "mkmem@580": [],
-        "put@482": [],
+        "mkmem@580": [
+          "left",
+          "translate"
+        ],
+        "put@482": [
+          "strip"
+        ],
         "queryfilt@220": [
           "put",
           "queryloop"
         ],
         "queryloop@235": [
-          "put"
+          "put",
+          "right",
+          "left",
+          "strip"
         ],
-        "todcvt@351": []
+        "todcvt@351": [
+          "c2x",
+          "c2d"
+        ]
+      },
+      "rexx/ibm_z_zos/wjsst92.rexx": {
+        "wjsst92@1": []
       }
     },
     "ruby/homebrew_ruby": {

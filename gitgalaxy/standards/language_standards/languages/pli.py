@@ -10,10 +10,10 @@
 
 from typing import Any
 
-from gitgalaxy.core.pli_calls import blank_pli_array_subscripts
+from gitgalaxy.core.pli_calls import pli_function_ref_callees
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
-from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+from .._shared_patterns import CALLS_OUT_CALL_VERB, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
 
 # PL/I identifiers are letters, digits, `_`, `@`, `#` and `$` (IBM Enterprise PL/I
 # Language Reference, "Identifiers"), and real mainframe source also carries national
@@ -130,31 +130,11 @@ DEFINITION: dict[str, Any] = {
     "imports_are_source_members": True,
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
-        # CALL-PLI-007 / CALL-PLI-008: PL/I invokes procedures both via `CALL name` and as function
-        # references `name(...)`. Keywords, data attributes, and condition names are excluded from the
-        # parenthesised branch so declarations and control statements do not fire as calls.
-        "calls_out": re.compile(
-            r"(?i)(?<![\w@#$%])(?:"
-            r"CALL[ \t]+['\"]?((?:[^\W\d]|[@#$])[\w@#$]*)"
-            r"|(?!(?:IF|ELSE|WHEN|WHILE|UNTIL|SELECT|DO|DCL|DECLARE|PROC|PROCEDURE|ENTRY|RETURNS|OPTIONS|INIT|INITIAL"
-            r"|CHAR|CHARACTER|FIXED|FLOAT|DEC|DECIMAL|BIN|BINARY|BIT|PIC|PICTURE|VARYING|VAR|VARYINGZ|STATIC|AUTO"
-            r"|AUTOMATIC|BASED|CONTROLLED|DEFINED|DEF|LIKE|AREA|FILE|TITLE|EXTERNAL|EXT|INTERNAL|INT|VALUE|ALIGNED"
-            r"|UNALIGNED|DIM|DIMENSION|PARAMETER|PARM|BYVALUE|BYADDR|NONASSIGNABLE|NONASGN|ASSIGNABLE|OPTIONAL"
-            r"|GENERIC|UNION|TYPE|ORDINAL|HANDLE|POINTER|PTR|OFFSET|BUILTIN|FORMAT|LABEL|CONDITION|COND|ENDFILE"
-            r"|ENDPAGE|KEY|NAME|RECORD|TRANSMIT|UNDEFINEDFILE|UNDF|PUT|GET|OPEN|CLOSE|READ|WRITE|REWRITE|DELETE"
-            r"|LOCATE|DISPLAY|ALLOC|ALLOCATE|FREE|FETCH|RELEASE|RETURN|SIGNAL|RESIGNAL|DELAY|STOP|EXIT|ON|GOTO|GO"
-            r"|SKIP|LINE|PAGE|EDIT|LIST|DATA|STRING|COPY|FROM|INTO|SET|KEYFROM|KEYTO|IGNORE|EVENT|TASK|PRIORITY|WAIT"
-            r"|ATTACH|DETACH|BEGIN|END|PACKAGE|EXPORTS|RESERVES|SUBSCRIPTRANGE|SUBRG|STRINGRANGE|STRG|STRINGSIZE"
-            r"|STRZ|SIZE|FIXEDOVERFLOW|FOFL|OVERFLOW|OFL|UNDERFLOW|UFL|ZERODIVIDE|ZDIV|CONVERSION|CONV|INVALIDOP"
-            r"|NOSUBSCRIPTRANGE|NOSUBRG|NOSTRINGRANGE|NOSTRG|NOSTRINGSIZE|NOSTRZ|NOSIZE|NOFIXEDOVERFLOW|NOFOFL"
-            r"|NOOVERFLOW|NOOFL|NOUNDERFLOW|NOUFL|NOZERODIVIDE|NOZDIV|NOCONVERSION|NOCONV|NOINVALIDOP)\b)"
-            r"((?:[^\W\d]|[@#$])[\w@#$]*)[ \t]*\("
-            r")",
-        ),
+        "calls_out": CALLS_OUT_CALL_VERB,
         # #4304: `EXEC SQL CALL MYSCHEMA.GETCUST (:A);` is a Db2 stored-procedure call, not a PL/I CALL. Every
         # `EXEC <word> ... ;` command (SQL, CICS, DLI) is blanked before calls_out scans the unit. Bounded body.
         "_calls_out_masked_blocks": re.compile(r"(?i)(?<![\w@#$])EXEC[ \t\r\n]+[A-Z]+(?![\w@#$])[^;]{0,2000};"),
-        "_calls_out_rewrite": blank_pli_array_subscripts,
+        "_calls_out_file_pass": pli_function_ref_callees,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # branch: IF / ELSE, the SELECT group and its WHEN / OTHERWISE arms, and the loop
         # openers (DO WHILE / UNTIL / LOOP / FOREVER and the iterative `DO I = ...`). A

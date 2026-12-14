@@ -4000,7 +4000,7 @@
       "rexx/ibm_z_zos/devinfo.rexx": 0,
       "rexx/ibm_z_zos/domchk.rexx": 0,
       "rexx/ibm_z_zos/ftpget.rexx": 0,
-      "rexx/ibm_z_zos/i.rexx": 0,
+      "rexx/ibm_z_zos/i.rexx": 1,
       "rexx/ibm_z_zos/jobwait.rexx": 0,
       "rexx/ibm_z_zos/rangelks.rexx": 0,
       "rexx/ibm_z_zos/rangelks2.rexx": 0,

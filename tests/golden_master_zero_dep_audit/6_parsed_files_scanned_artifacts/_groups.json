@@ -11514,7 +11514,7 @@
         "Cognitive Load Exposure": "50.82%",
         "Commented Logic Exposure": "1.68%",
         "Concurrency Exposure": "0.0%",
-        "Documentation Exposure": "25.0%",
+        "Documentation Exposure": "40.0%",
         "Error & Exception Exposure": "76.72%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
@@ -11524,14 +11524,15 @@
         "Testing Exposure": "10.08%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 3998.04,
+      "Directory Group Magnitude": 3955.54,
       "Ecosystem Fingerprint (Archetypes)": {
         "Branchy Pointer/Const-Heavy Files": "5.0%",
         "Guard/Const-Heavy Files": "5.0%",
-        "Macro-Heavy Files": "50.0%",
+        "Macro-Heavy Files": "40.0%",
         "Mixed Snippets": "25.0%",
         "Pointer/Const-Heavy Modules": "5.0%",
         "Spiky Guard/Const-Heavy Files": "5.0%",
+        "State Mutators-Led Files": "10.0%",
         "Uniform Guard/Const-Heavy Files": "5.0%"
       },
       "File Count": 20,
@@ -11564,7 +11565,7 @@
         "Cognitive Load Exposure": "38.03%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
-        "Documentation Exposure": "0.0%",
+        "Documentation Exposure": "50.0%",
         "Error & Exception Exposure": "63.61%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
@@ -11574,9 +11575,10 @@
         "Testing Exposure": "2.3%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 111.46,
+      "Directory Group Magnitude": 96.46,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Macro-Heavy Files": "100.0%"
+        "Macro-Heavy Files": "50.0%",
+        "State Mutators-Led Files": "50.0%"
       },
       "File Count": 2,
       "Files": [
@@ -11651,7 +11653,7 @@
         "Cognitive Load Exposure": "63.11%",
         "Commented Logic Exposure": "1.0%",
         "Concurrency Exposure": "0.0%",
-        "Documentation Exposure": "39.91%",
+        "Documentation Exposure": "42.54%",
         "Error & Exception Exposure": "76.01%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "47.37%",
@@ -11661,17 +11663,16 @@
         "Testing Exposure": "30.86%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 4172.72,
+      "Directory Group Magnitude": 4157.72,
       "Ecosystem Fingerprint (Archetypes)": {
+        "Annotation/Test-Heavy Files": "5.3%",
         "Branchy Pointer/Const-Heavy Files": "5.3%",
-        "Closure-Heavy Files": "5.3%",
         "Const/Guard-Heavy Files": "26.3%",
         "Guard/Const-Heavy Files": "15.8%",
         "Macro-Heavy Files": "5.3%",
         "Mixed Snippets": "15.8%",
         "Pointer/Const-Heavy Modules": "10.5%",
-        "Spiky Guard/Const-Heavy Files": "5.3%",
-        "State Mutators-Led Files": "5.3%",
+        "Spiky Guard/Const-Heavy Files": "10.5%",
         "Static: Literature & Documentation": "5.3%"
       },
       "File Count": 19,

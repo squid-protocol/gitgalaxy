@@ -174,7 +174,7 @@ def test_pli_schema_completeness():
     missing = set(_BASELINE_KEYS) - set(PLI_RULES)
     assert not missing, f"pli rules dict is missing baseline keys entirely (not even None): {missing}"
     extra = set(PLI_RULES) - set(_BASELINE_KEYS)
-    assert extra == {"_calls_out_masked_blocks", "_calls_out_rewrite", "_visibility_export_list"}, (
+    assert extra == {"_calls_out_file_pass", "_calls_out_masked_blocks", "_visibility_export_list"}, (
         f"unexpected non-baseline keys: {extra}"
     )
 
@@ -537,23 +537,19 @@ def test_pli_calls_out_strict():
     pli = LANGUAGE_DEFINITIONS["pli"]
     calls_out = pli["rules"]["calls_out"]
 
-    def _names(text: str) -> list[str]:
-        return [next(g for g in m.groups() if g) for m in calls_out.finditer(text)]
-
     # 1. Signature Tests (Positive matches)
-    assert _names("CALL PROBE_BRANCH(1);") == ["PROBE_BRANCH"]
-    assert _names("(STRINGRANGE): CALL NOTE_FIVE(2);") == ["NOTE_FIVE"]
-    assert _names("ON ERROR CALL NOTE_FOUR(1);") == ["NOTE_FOUR"]
-    assert _names("CALL 'SUBPROG'") == ["SUBPROG"]
-    assert _names("I = HELPER();") == ["HELPER"]
+    assert calls_out.findall("CALL PROBE_BRANCH(1);") == ["PROBE_BRANCH"]
+    assert calls_out.findall("(STRINGRANGE): CALL NOTE_FIVE(2);") == ["NOTE_FIVE"]
+    assert calls_out.findall("ON ERROR CALL NOTE_FOUR(1);") == ["NOTE_FOUR"]
+    assert calls_out.findall("CALL 'SUBPROG'") == ["SUBPROG"]
 
     # 2. Negative Tests
-    assert _names("FILE(SYSPRINT)") == []
-    assert _names("OPTIONS(MAIN)") == []
-    assert _names("INIT(0)") == []
-    assert _names("WHILE(1)") == []
+    assert calls_out.findall("FILE(SYSPRINT)") == []
+    assert calls_out.findall("OPTIONS(MAIN)") == []
+    assert calls_out.findall("INIT(0)") == []
+    assert calls_out.findall("WHILE(1)") == []
 
-    assert calls_out.groups == 2
+    assert calls_out.groups == 1
 
     # 3. ReDoS Scale Testing
     payload = "CALL " + ("A" * 10000)

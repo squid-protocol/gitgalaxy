@@ -48111,58 +48111,72 @@
       }
     },
     "rexx/dbb_mortgage_rexx": {
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": {
+        "IDE_GitISPFClient_sbgzexec_bgzabout@1": 0
+      },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": {
-        "GetBrCMD@395": 0
+        "GetBrCMD@395": 1
       },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": {
         "BuildDYN@109": 0,
         "DispPanel@140": 0,
-        "Fit2Line@162": 0,
-        "GenShadowLine@487": 0,
-        "ProcessColorCode@554": 0,
+        "Fit2Line@162": 1,
+        "GenShadowLine@487": 1,
+        "ProcessColorCode@554": 1,
         "ReadASCII@154": 0,
         "ReadOutput@301": 1,
         "Scroll@188": 0,
-        "runShell@73": 0,
+        "runShell@73": 1,
         "setsize@178": 0
       },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": {
+        "IDE_GitISPFClient_sbgzexec_bgzconf@1": 0
+      },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": {
-        "GetPMCMD@488": 0,
-        "getDeps@517": 0,
+        "GetPMCMD@488": 1,
+        "getDeps@517": 1,
         "getMetaData@598": 1,
         "startDaemon@633": 0
       },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": {
+        "IDE_GitISPFClient_sbgzexec_bgzprefs@1": 0
+      },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": {
-        "GetCMD@623": 0
+        "GetCMD@623": 1
       },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": {
-        "DISPUSS@65": 0,
+        "DISPUSS@65": 1,
         "GetLSinf@816": 1,
-        "GetUDCMD@899": 0,
+        "GetUDCMD@899": 1,
         "Getuss@623": 1,
         "XLATBITS@879": 0
       }
     },
+    "rexx/genapp_rexx": {
+      "rexx/genapp_rexx/base_exec_mac1.rexx": {
+        "base_exec_mac1@1": 0
+      }
+    },
     "rexx/hercules_hyperion": {
       "rexx/hercules_hyperion/cmpsc.rexx": {
-        "defsym_filename@579": 0,
-        "defsym_value@572": 0,
+        "defsym_filename@579": 1,
+        "defsym_value@572": 2,
         "delfile@623": 1,
-        "dirnamefmt@629": 0,
-        "do_test@376": 0,
-        "fullpath@614": 0,
-        "help@645": 0,
+        "dirnamefmt@629": 1,
+        "do_test@376": 1,
+        "fullpath@614": 1,
+        "help@645": 1,
         "herror@677": 0,
         "hfailure@683": 0,
-        "isnum@610": 0,
-        "logmsg@605": 4,
-        "panel_command@592": 2,
-        "test_wait@490": 0
+        "isnum@610": 1,
+        "logmsg@605": 5,
+        "panel_command@592": 3,
+        "test_wait@490": 1
       },
       "rexx/hercules_hyperion/hcommand.rexx": {
         "herror@177": 0,
         "hfailure@182": 0,
-        "show_results@165": 0,
+        "show_results@165": 10,
         "technique_10@158": 0,
         "technique_1@107": 0,
         "technique_2@113": 0,
@@ -48177,24 +48191,24 @@
     },
     "rexx/ibm_z_zos": {
       "rexx/ibm_z_zos/bpxget.rexx": {
-        "err@94": 0,
-        "makepath@107": 0,
-        "makevpath@124": 0,
-        "msg@101": 1
+        "err@94": 1,
+        "makepath@107": 1,
+        "makevpath@124": 1,
+        "msg@101": 2
       },
       "rexx/ibm_z_zos/bpxput.rexx": {
-        "err@117": 0,
-        "makepath@130": 0,
-        "makevpath@147": 0,
-        "msg@124": 1
+        "err@117": 1,
+        "makepath@130": 1,
+        "makevpath@147": 1,
+        "msg@124": 2
       },
       "rexx/ibm_z_zos/bpxwtabs.rexx": {
-        "exptabs@70": 0,
-        "instabs@99": 0
+        "exptabs@70": 1,
+        "instabs@99": 1
       },
       "rexx/ibm_z_zos/colonies.rexx": {
-        "fetch@91": 0,
-        "ofs@86": 0
+        "fetch@91": 1,
+        "ofs@86": 1
       },
       "rexx/ibm_z_zos/devinfo.rexx": {
         "Channel_Summary@526": 1,
@@ -48209,54 +48223,54 @@
       },
       "rexx/ibm_z_zos/domchk.rexx": {
         "LOGMSGS@317": 5,
-        "PROCESS_DOM_MAIN@148": 0,
-        "Process_DOM_Check_End@113": 0,
-        "Process_DOM_Check_Parms@126": 0,
-        "Process_DOM_Check_Report@218": 0,
-        "Process_DOM_Check_Start@68": 0
+        "PROCESS_DOM_MAIN@148": 1,
+        "Process_DOM_Check_End@113": 1,
+        "Process_DOM_Check_Parms@126": 1,
+        "Process_DOM_Check_Report@218": 1,
+        "Process_DOM_Check_Start@68": 1
       },
       "rexx/ibm_z_zos/ftpget.rexx": {
-        "ftpcleanup@149": 1,
-        "ftperr@110": 0,
-        "help@154": 0,
-        "say@158": 3,
-        "senddata@124": 0
+        "ftpcleanup@149": 2,
+        "ftperr@110": 1,
+        "help@154": 1,
+        "say@158": 4,
+        "senddata@124": 1
       },
       "rexx/ibm_z_zos/i.rexx": {
-        "halt@81": 0,
-        "nosu@106": 0,
-        "su@89": 0
+        "halt@81": 1,
+        "nosu@106": 1,
+        "su@89": 1
       },
       "rexx/ibm_z_zos/rangelks.rexx": {
         "dump@351": 1,
         "fetch@329": 4,
-        "getofs@242": 0,
+        "getofs@242": 1,
         "loadgfs@247": 1,
         "loadsysnames@264": 1,
         "loadvfs@310": 1,
-        "ofs@237": 0,
-        "runvnodes@116": 0,
+        "ofs@237": 4,
+        "runvnodes@116": 1,
         "testlk@63": 1
       },
       "rexx/ibm_z_zos/rangelks2.rexx": {
         "dump@281": 1,
-        "dumplocks@73": 0,
+        "dumplocks@73": 1,
         "fetch@256": 1,
-        "loadsysnames@178": 0,
-        "ofs@173": 0
+        "loadsysnames@178": 1,
+        "ofs@173": 1
       },
       "rexx/ibm_z_zos/which.rexx": {
-        "ISMEMBER@84": 0
+        "ISMEMBER@84": 1
       },
       "rexx/ibm_z_zos/wjsacl.rexx": {
-        "copyacl@303": 0,
-        "help@410": 0,
+        "copyacl@303": 1,
+        "help@410": 1,
         "listacl@371": 1,
-        "listacls@350": 0,
-        "optflag@225": 0,
-        "say@216": 6,
-        "setdir@239": 0,
-        "setfile@275": 0
+        "listacls@350": 1,
+        "optflag@225": 1,
+        "say@216": 7,
+        "setdir@239": 1,
+        "setfile@275": 1
       },
       "rexx/ibm_z_zos/wjscrck.rexx": {
         "ckerr@269": 2,
@@ -48266,36 +48280,39 @@
         "gotrecord@224": 1,
         "put@308": 3,
         "rpt@316": 2,
-        "say@120": 5,
-        "server@143": 0,
-        "start@79": 0,
-        "stop@102": 0
+        "say@120": 6,
+        "server@143": 1,
+        "start@79": 1,
+        "stop@102": 1
       },
       "rexx/ibm_z_zos/wjsdvino.rexx": {
-        "say@74": 0
+        "say@74": 1
       },
       "rexx/ibm_z_zos/wjssh.rexx": {
-        "brstem@71": 0
+        "brstem@71": 1
       },
       "rexx/ibm_z_zos/wjssmfr.rexx": {
-        "brout@147": 0,
-        "brstem@524": 2,
+        "brout@147": 1,
+        "brstem@524": 3,
         "buildpan@558": 1,
-        "checksel@248": 0,
+        "checksel@248": 1,
         "cleanup@612": 1,
-        "done@142": 0,
-        "dump@499": 1,
-        "formatrec@286": 0,
+        "done@142": 1,
+        "dump@499": 2,
+        "formatrec@286": 1,
         "formatsec@301": 1,
-        "getargs@362": 0,
-        "gethdr@198": 0,
+        "getargs@362": 1,
+        "gethdr@198": 1,
         "getsrc@591": 1,
-        "loadmaps@169": 0,
+        "loadmaps@169": 1,
         "mkmem@580": 1,
-        "put@482": 5,
-        "queryfilt@220": 0,
+        "put@482": 6,
+        "queryfilt@220": 1,
         "queryloop@235": 1,
-        "todcvt@351": 0
+        "todcvt@351": 1
+      },
+      "rexx/ibm_z_zos/wjsst92.rexx": {
+        "wjsst92@1": 0
       }
     },
     "ruby/homebrew_ruby": {

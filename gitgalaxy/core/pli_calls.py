@@ -54,25 +54,44 @@ _DCL_EXTERNAL = re.compile(
     r"\bEXT(?:ERNAL)?[ \t]*\([ \t]*['\"]([^'\"\n]{1,64})['\"][ \t]*\)",
     re.I,
 )
-# CALL-PLI-024: a dimensioned variable `DCL A(4) FIXED;` is an array, so `A(2)` is a subscript, not a call.
-_DCL_ARRAY = re.compile(
-    r"(?<![\w@#$%.])(?:DCL|DECLARE)[ \t\r\n]+((?![0-9])" + _ID + r"{1,64})[ \t]*\([^;]{0,200};",
+# CALL-PLI-008: `DCL SUB ENTRY ...;` declares an external entry callable as a function `SUB(...)`.
+_DCL_ENTRY = re.compile(
+    r"(?<![\w@#$%.])(?:DCL|DECLARE)[ \t\r\n]+((?![0-9])" + _ID + r"{1,64})\b[^;]{0,200}?\bENTRY\b",
     re.I,
 )
 _BLOCK_LIMIT = 2000  # characters one EXEC CICS statement may run over
 
 
-def blank_pli_array_subscripts(text: str) -> str:
-    """Blank `<name>(` references to variables declared with dimensions (arrays) in `text` (CALL-PLI-024)."""
-    arrays: set[str] = set()
-    for m in _DCL_ARRAY.finditer(text):
-        if not re.search(r"\bENTRY\b", m.group(0), re.I):
-            arrays.add(m.group(1).upper())
-    if not arrays:
-        return text
-    names = "|".join(re.escape(n) for n in sorted(arrays))
-    rx = re.compile(rf"(?i)(?<![\w@#$%.])(?<!CALL\s)(?:{names})[ \t]*\(")
-    return rx.sub(lambda m: " " * len(m.group(0)), text)
+def pli_function_ref_callees(code: str, sats: list[Any]) -> None:
+    """Add parenthesised function calls `name(...)` for internal PROCs and declared ENTRY names (CALL-PLI-007/008).
+
+    Only names defined as a PROC/ENTRY in this file or explicitly declared `DCL name ... ENTRY` are matched, so
+    PL/I built-ins (`LENGTH`, `SUBSTR`), I/O attributes (`ENV`, `BLKSIZE`), format items (`A`, `X`, `R`), and
+    array subscripts (`DCL SUB(4); SUB(2)`) never fire as false calls.
+    """
+    clean = blank_sequence_fields(code)
+    callable_names = internal_names(clean) | {m.group(1).upper() for m in _DCL_ENTRY.finditer(clean)}
+    if not callable_names:
+        return
+    names = "|".join(re.escape(n) for n in sorted(callable_names))
+    rx = re.compile(rf"(?i)(?<![\w@#$%.])({names})[ \t]*\(")
+    for sat in sats:
+        start, end = sat.get("start_idx"), sat.get("end_idx")
+        if not isinstance(start, int) or not isinstance(end, int):
+            continue
+        callees = sat.setdefault("calls_out_to", [])
+        qualifiers = sat.setdefault("calls_out_qualifiers", {})
+        seen = {c.upper() for c in callees}
+        for m in rx.finditer(clean, start, end):
+            # Skip `DCL name(...)` / `DECLARE name(...)` / `PROC(` / `ENTRY(` headers.
+            prefix = clean[max(start, m.start() - 20) : m.start()]
+            if re.search(r"(?i)\b(?:DCL|DECLARE|CALL)\s+$", prefix):
+                continue
+            name = m.group(1)
+            if name.upper() not in seen:
+                seen.add(name.upper())
+                callees.append(name)
+                qualifiers[name] = [""]
 
 
 def _statement_end(code: str, start: int) -> int:

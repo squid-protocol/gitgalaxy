@@ -159,7 +159,7 @@ DEFINITION: dict[str, Any] = {
             r"|PULL|PUSH|QUEUE|ADDRESS|SIGNAL|CALL|PROCEDURE|EXPOSE|TRACE|INTERPRET|NUMERIC|OPTIONS|DROP"
             r"|ITERATE|LEAVE|NOP|WITH|TO|BY|FOR|UPPER|LOWER|VAR|VALUE|SOURCE|VERSION|EXTERNAL|LINEIN|LINEOUT"
             r"|CHARIN|CHAROUT|STREAM|OUTTRAP|SYSVAR|MVSVAR|RANDOM|SYMBOL|SOURCELINE)\b)([A-Z@#$][\w@#$]*)\("
-            r")|~([A-Z@#$][\w@#$]*)",
+            r")|(?<!\.environment)(?<!\.local)~([A-Z@#$][\w@#$]*)",
         ),
         "_calls_out_ignore": frozenset({"on", "off", "error"}),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---

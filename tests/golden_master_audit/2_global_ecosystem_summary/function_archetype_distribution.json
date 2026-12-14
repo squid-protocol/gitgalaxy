@@ -13,9 +13,9 @@
     "Encapsulated Accessors": "4.3% (2675)",
     "Generic / Templated Code": "5.4% (3372)",
     "Interface Declarations": "14.9% (9281)",
-    "Many-Argument Workhorses": "10.7% (6652)",
+    "Many-Argument Workhorses": "10.7% (6654)",
     "Parameter Forwarders": "11.8% (7337)",
-    "State Mutators": "15.0% (9319)",
+    "State Mutators": "15.0% (9322)",
     "Test Methods": "1.6% (1012)",
     "Type Conversions": "3.7% (2288)"
   }

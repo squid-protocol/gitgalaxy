@@ -141,9 +141,11 @@ def test_the_runtime_agrees_for_every_byte(tmp_path: Path) -> None:
         text = jf.read_text(encoding="utf-8").replace("__PACKAGE__", "com.example")
         (rt / jf.relative_to(P.RUNTIME)).write_text(text, encoding="utf-8")
     (tmp_path / "Diff.java").write_text(HARNESS, encoding="utf-8")
-    flags = ["-encoding", "UTF-8", "-d", str(tmp_path / "out"), "-sourcepath", str(tmp_path)]
-    built = subprocess.run(["javac", *flags, str(tmp_path / "Diff.java")], capture_output=True, text=True,
-                           encoding="utf-8", check=False)  # fmt: skip
+    built = subprocess.run(
+        ["javac", "-encoding", "UTF-8", "-d", str(tmp_path / "out"), "-sourcepath", str(tmp_path),
+         str(tmp_path / "Diff.java")],
+        capture_output=True, text=True, encoding="utf-8", check=False,
+    )  # fmt: skip
     assert built.returncode == 0, built.stderr
     run = subprocess.run(
         ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(tmp_path / "out"), "Diff"],

@@ -9,11 +9,16 @@ Task (slice 2): the service takes `CicsTaskFactory` by constructor. Its facades 
 under proto `ports` it binds each task's `CicsPorts` to the service's adapter. The adapter stays an inner class:
 its bodies read the program's storage.
 
+Datasets (slice 3): application.yml carries `gitgalaxy.datasets.names`, each DSN the JCL names mapped to itself, and
+`DatasetResolver` reads it through an `@Autowired` setter. A value moves that flat dataset; a generation of a group
+with a configured location is refused by name.
+
 A text pass over the finished Java. The harness facades (runTask / handleLink / handleTransaction) keep their
 signatures."""
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -53,6 +58,74 @@ _REGION = "CicsTask.Region region = CicsTask.region();"
 _PORTS_FIELD = "    private final CicsPorts ports = new CicsAdapter();\n"
 _TASK_SET = re.compile(r"^( +)this\.task = task;\n", re.M)
 _FACTORY = "CicsTaskFactory"
+
+_LOCATION = """    private Environment environment;
+
+    /** application.yml `gitgalaxy.datasets.names`: the location of a dataset, by its DSN. */
+    @Autowired
+    public void setEnvironment(Environment environment) {
+        this.environment = environment;
+    }
+
+    private String configured(String dsn) {
+        String value = environment == null ? null : environment.getProperty("gitgalaxy.datasets.names[" + dsn + "]");
+        return value == null || value.isBlank() ? null : value;
+    }
+
+    /** A relative location is under `gitgalaxy.datasets.directory`; an absolute one is taken as it is. */
+    private Path located(String dsn) {
+        String value = configured(dsn);
+        return root.resolve(value == null ? dsn : value);
+    }
+
+"""
+_VALUE_IMPORT = "import org.springframework.beans.factory.annotation.Value;\n"
+# (the resolver text, what replaces it, how often it occurs)
+_RESOLVER = (
+    (_VALUE_IMPORT, "import org.springframework.beans.factory.annotation.Autowired;\n" + _VALUE_IMPORT, 1),
+    (
+        "import org.springframework.stereotype.Component;\n",
+        "import org.springframework.core.env.Environment;\nimport org.springframework.stereotype.Component;\n",
+        1,
+    ),
+    ("    public DatasetResolver(@Value(", _LOCATION + "    public DatasetResolver(@Value(", 1),
+    (
+        ": root.resolve(dd.dsn());\n        if (dd.generation() == null) {\n            return base;\n        }\n",
+        ": located(dd.dsn());\n        if (dd.generation() == null) {\n            return base;\n        }\n"
+        "        if (configured(dd.dsn()) != null) {\n"
+        '            throw refused(dd, "is a generation of a group with a configured location "\n'
+        '                    + "(gitgalaxy.datasets.names), which is not modelled");\n'
+        "        }\n",
+        1,
+    ),
+    ("numbers(root.resolve(dsn))", "numbers(located(dsn))", 1),
+    ("numbers(root.resolve(dd.dsn()))", "numbers(located(dd.dsn()))", 2),
+)
+
+
+def resolver(java: str) -> str:
+    """The batch runtime's DatasetResolver reading configured dataset locations; as it is when the switch is off."""
+    if not proto("beans"):
+        return java
+    for old, new, count in _RESOLVER:
+        if java.count(old) != count:
+            raise ValueError(f"DatasetResolver: expected {count} of {old!r}, found {java.count(old)}")
+        java = java.replace(old, new)
+    return java
+
+
+def datasets_yml(yml: str, names: list[str]) -> str:
+    """application.yml with `gitgalaxy.datasets.names`; as it is when the switch is off or no dataset is named.
+    Keys are in brackets, so that Spring keeps `$ # @ ( )` and the dots of a DSN."""
+    if not proto("beans") or not names:
+        return yml
+    block = "  # Where each dataset is: a path under gitgalaxy.datasets.directory, or an absolute one.\n"
+    block += "  datasets:\n    names:\n"
+    block += "".join(f"      {json.dumps(f'[{n}]')}: {json.dumps(n)}\n" for n in names)
+    top = re.search(r"^gitgalaxy:\n", yml, re.M)
+    if top is None:
+        return f"{yml}\ngitgalaxy:\n{block}"
+    return yml[: top.end()] + block + yml[top.end() :]
 
 
 def split(java: str) -> tuple[str, dict[str, str]]:

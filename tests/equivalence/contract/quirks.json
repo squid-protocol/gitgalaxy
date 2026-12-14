@@ -273,7 +273,676 @@
           "witness": "main"
         }
       ]
+    },
+    {
+      "id": "cbsa-abend-time-minutes-twice",
+      "title": "The abend record time is built as HH:MM:MM, so the minutes appear twice and the seconds never",
+      "keep": "Every ABND-TIME in these programs is hours, minutes, minutes. Keep it; do not put the seconds in.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CAC.cbl",
+          "line": 289,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cac",
+          "witness": "first-entry-plain-return-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CAC.cbl",
+          "line": 396,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cac",
+          "witness": "mapfail"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CAC.cbl",
+          "line": 814,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cac",
+          "witness": "link-creacc-pgmiderr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CAC.cbl",
+          "line": 1006,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cac",
+          "witness": "first-entry-send-map-invmpsz"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CAC.cbl",
+          "line": 1158,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cac",
+          "witness": "validation-failure-send-map-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CAC.cbl",
+          "line": 1236,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cac",
+          "witness": "pf12-send-text-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CCA.cbl",
+          "line": 259,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cca",
+          "witness": "first-entry-plain-return-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CCA.cbl",
+          "line": 368,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cca",
+          "witness": "mapfail"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CCA.cbl",
+          "line": 469,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cca",
+          "witness": "link-inqacccu-pgmiderr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CCA.cbl",
+          "line": 656,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cca",
+          "witness": "first-entry-send-map-invmpsz"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CCA.cbl",
+          "line": 809,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cca",
+          "witness": "validation-failure-send-map-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CCA.cbl",
+          "line": 888,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cca",
+          "witness": "pf12-send-text-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CCS.cbl",
+          "line": 310,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1ccs",
+          "witness": "first-entry-plain-return-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CCS.cbl",
+          "line": 441,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1ccs",
+          "witness": "mapfail-uctran-set-termiderr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CCS.cbl",
+          "line": 536,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1ccs",
+          "witness": "mapfail"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CCS.cbl",
+          "line": 1010,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1ccs",
+          "witness": "link-crecust-pgmiderr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CCS.cbl",
+          "line": 1160,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1ccs",
+          "witness": "first-entry-uctran-set-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CCS.cbl",
+          "line": 1321,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1ccs",
+          "witness": "first-entry-send-map-invmpsz"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CCS.cbl",
+          "line": 1477,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1ccs",
+          "witness": "validation-failure-send-map-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CCS.cbl",
+          "line": 1557,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1ccs",
+          "witness": "pf12-send-text-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CRA.cbl",
+          "line": 297,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cra",
+          "witness": "first-entry-plain-return-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CRA.cbl",
+          "line": 404,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cra",
+          "witness": "mapfail"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CRA.cbl",
+          "line": 545,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cra",
+          "witness": "link-dbcrfun-pgmiderr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CRA.cbl",
+          "line": 683,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cra",
+          "witness": "first-entry-send-map-invmpsz"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CRA.cbl",
+          "line": 832,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cra",
+          "witness": "bad-sign-send-map-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1CRA.cbl",
+          "line": 910,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1cra",
+          "witness": "pf12-send-text-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1DAC.cbl",
+          "line": 329,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1dac",
+          "witness": "first-entry-plain-return-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1DAC.cbl",
+          "line": 460,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1dac",
+          "witness": "mapfail"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1DAC.cbl",
+          "line": 587,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1dac",
+          "witness": "link-inqacc-pgmiderr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1DAC.cbl",
+          "line": 861,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1dac",
+          "witness": "first-entry-send-map-invmpsz"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1DAC.cbl",
+          "line": 1015,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1dac",
+          "witness": "validation-failure-send-map-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1DAC.cbl",
+          "line": 1094,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1dac",
+          "witness": "pf12-send-text-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1DCS.cbl",
+          "line": 360,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1dcs",
+          "witness": "first-entry-plain-return-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1DCS.cbl",
+          "line": 558,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1dcs",
+          "witness": "inquire-uctran-set-terminal-termiderr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1DCS.cbl",
+          "line": 633,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1dcs",
+          "witness": "mapfail"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1DCS.cbl",
+          "line": 867,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1dcs",
+          "witness": "link-inqcust-pgmiderr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1DCS.cbl",
+          "line": 1003,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1dcs",
+          "witness": "link-delcus-pgmiderr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1DCS.cbl",
+          "line": 1189,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1dcs",
+          "witness": "link-updcust-pgmiderr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1DCS.cbl",
+          "line": 1445,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1dcs",
+          "witness": "first-entry-send-map-invmpsz"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1DCS.cbl",
+          "line": 1600,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1dcs",
+          "witness": "bad-title-send-map-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1DCS.cbl",
+          "line": 1702,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1dcs",
+          "witness": "first-entry-set-terminal-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1DCS.cbl",
+          "line": 1867,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1dcs",
+          "witness": "pf12-send-text-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1TFN.cbl",
+          "line": 281,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1tfn",
+          "witness": "first-entry-plain-return-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1TFN.cbl",
+          "line": 390,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1tfn",
+          "witness": "mapfail"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1TFN.cbl",
+          "line": 530,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1tfn",
+          "witness": "link-xfrfun-pgmiderr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1TFN.cbl",
+          "line": 706,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1tfn",
+          "witness": "first-entry-send-map-invmpsz"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1TFN.cbl",
+          "line": 855,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1tfn",
+          "witness": "validation-failure-send-map-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1TFN.cbl",
+          "line": 933,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1tfn",
+          "witness": "pf12-send-text-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1UAC.cbl",
+          "line": 329,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1uac",
+          "witness": "first-entry-plain-return-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1UAC.cbl",
+          "line": 453,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1uac",
+          "witness": "mapfail"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1UAC.cbl",
+          "line": 801,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1uac",
+          "witness": "link-inqacc-pgmiderr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1UAC.cbl",
+          "line": 988,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1uac",
+          "witness": "link-updacc-pgmiderr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1UAC.cbl",
+          "line": 1109,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1uac",
+          "witness": "first-entry-send-map-invmpsz"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1UAC.cbl",
+          "line": 1261,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1uac",
+          "witness": "bad-type-send-map-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNK1UAC.cbl",
+          "line": 1340,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnk1uac",
+          "witness": "pf12-send-text-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNKMENU.cbl",
+          "line": 204,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnkmenu",
+          "witness": "first-entry-plain-return-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNKMENU.cbl",
+          "line": 316,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnkmenu",
+          "witness": "receive-map-invmpsz"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNKMENU.cbl",
+          "line": 420,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnkmenu",
+          "witness": "option-1-return-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNKMENU.cbl",
+          "line": 492,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnkmenu",
+          "witness": "option-2-return-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNKMENU.cbl",
+          "line": 565,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnkmenu",
+          "witness": "option-3-return-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNKMENU.cbl",
+          "line": 638,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnkmenu",
+          "witness": "option-4-return-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNKMENU.cbl",
+          "line": 711,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnkmenu",
+          "witness": "option-5-return-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNKMENU.cbl",
+          "line": 784,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnkmenu",
+          "witness": "option-6-return-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNKMENU.cbl",
+          "line": 857,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnkmenu",
+          "witness": "option-7-return-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNKMENU.cbl",
+          "line": 931,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnkmenu",
+          "witness": "option-a-return-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNKMENU.cbl",
+          "line": 1013,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnkmenu",
+          "witness": "first-entry-send-map-invmpsz"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNKMENU.cbl",
+          "line": 1165,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnkmenu",
+          "witness": "mapfail-dataonly-send-map-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BNKMENU.cbl",
+          "line": 1244,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-bnkmenu",
+          "witness": "pf12-send-text-tsioerr"
+        }
+      ]
+    },
+    {
+      "id": "cbsa-leading-space-is-blank",
+      "title": "A value that starts with a space counts as blank, whatever follows the space",
+      "keep": "Test the first byte as well as SPACES. Do not trim the value before testing it.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/UPDCUST.cbl",
+          "line": 262,
+          "text": "IF (COMM-NAME = SPACES OR COMM-NAME(1:1) = ' ') AND",
+          "case": "cbsa-updcust",
+          "witness": "name-and-address-blank"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/UPDCUST.cbl",
+          "line": 272,
+          "text": "IF (COMM-NAME = SPACES OR COMM-NAME(1:1) = ' ') AND",
+          "case": "cbsa-updcust",
+          "witness": "name-leading-space"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/UPDCUST.cbl",
+          "line": 277,
+          "text": "IF (COMM-ADDR = SPACES OR COMM-ADDR(1:1) = ' ') AND",
+          "case": "cbsa-updcust",
+          "witness": "address-leading-space"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/UPDACC.cbl",
+          "line": 267,
+          "text": "IF (COMM-ACC-TYPE = SPACES OR COMM-ACC-TYPE(1:1) = ' ')",
+          "case": "cbsa-updacc",
+          "witness": "type-starts-with-space"
+        }
+      ]
+    },
+    {
+      "id": "cbsa-title-nine-bytes",
+      "title": "The title is the first word of the name cut to nine bytes, so a longer word can pass as a valid title",
+      "keep": "Keep the nine-byte truncation before the title is checked: 'Professorial' is accepted as 'Professor'.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/UPDCUST.cbl",
+          "line": 117,
+          "text": "01 WS-UNSTR-TITLE PIC X(9) VALUE ' '.",
+          "case": "cbsa-updcust",
+          "witness": "title-truncated-to-professor"
+        }
+      ]
+    },
+    {
+      "id": "cbsa-sortcode-overwrites-commarea",
+      "title": "The program's own sort code replaces the caller's sort code in the commarea",
+      "keep": "Overwrite COMM-SCODE before it is used and return it that way. Do not honour or restore the caller's value.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/UPDCUST.cbl",
+          "line": 140,
+          "text": "MOVE SORTCODE TO COMM-SCODE",
+          "case": "cbsa-updcust",
+          "witness": "other-sortcode-ignored"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/UPDACC.cbl",
+          "line": 161,
+          "text": "MOVE SORTCODE TO COMM-SCODE.",
+          "case": "cbsa-updacc",
+          "witness": "foreign-sort-code-blank-type"
+        }
+      ]
+    },
+    {
+      "id": "cbsa-fixed-statement-dates",
+      "title": "Every generated account gets the literal statement dates 2021-07-01 (last) and 2021-08-01 (next)",
+      "keep": "Keep the literal dates. Do not derive them from the run date or the opened date.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BANKDATA.cbl",
+          "line": 769,
+          "text": "MOVE '2021' TO",
+          "case": "cbsa-bankdata",
+          "witness": "main"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/BANKDATA.cbl",
+          "line": 777,
+          "text": "MOVE '2021' TO",
+          "case": "cbsa-bankdata",
+          "witness": "main"
+        }
+      ]
     }
   ],
-  "exempt": {}
+  "exempt": {
+    "src/base/cobol_src/BNK1CAC.cbl:1081": "abend time built as HH:MM:MM like the curated sites, but no scenario of case cbsa-bnk1cac writes this block's abend record ('SM010 - SEND MAP DATAONLY Fail')",
+    "src/base/cobol_src/BNK1CCA.cbl:731": "abend time built as HH:MM:MM like the curated sites, but no scenario of case cbsa-bnk1cca writes this block's abend record ('SM010 - SEND MAP DATAONLY FAIL.')",
+    "src/base/cobol_src/BNK1CCS.cbl:1243": "abend time built as HH:MM:MM like the curated sites, but no scenario of case cbsa-bnk1ccs writes this block's abend record ('RTD010 - SET TERMINAL UC FAIL')",
+    "src/base/cobol_src/BNK1CCS.cbl:1399": "abend time built as HH:MM:MM like the curated sites, but no scenario of case cbsa-bnk1ccs writes this block's abend record ('SM010 - SEND MAP DATAONLY FAIL')",
+    "src/base/cobol_src/BNK1CRA.cbl:757": "abend time built as HH:MM:MM like the curated sites, but no scenario of case cbsa-bnk1cra writes this block's abend record ('SM010 - SEND MAP DATAONLY FAIL.')",
+    "src/base/cobol_src/BNK1DAC.cbl:940": "abend time built as HH:MM:MM like the curated sites, but no scenario of case cbsa-bnk1dac writes this block's abend record ('SM010 - SEND MAP DATAONLY FAIL.')",
+    "src/base/cobol_src/BNK1DCS.cbl:1522": "abend time built as HH:MM:MM like the curated sites, but no scenario of case cbsa-bnk1dcs writes this block's abend record ('SM010 - SEND MAP DATAONLY FAIL')",
+    "src/base/cobol_src/BNK1DCS.cbl:1786": "abend time built as HH:MM:MM like the curated sites, but no scenario of case cbsa-bnk1dcs writes this block's abend record ('RTD010 - SET TERMINAL UC FAIL')",
+    "src/base/cobol_src/BNK1TFN.cbl:780": "abend time built as HH:MM:MM like the curated sites, but no scenario of case cbsa-bnk1tfn writes this block's abend record ('SM010 - SEND MAP DATAONLY FAIL.')",
+    "src/base/cobol_src/BNK1UAC.cbl:1185": "abend time built as HH:MM:MM like the curated sites, but no scenario of case cbsa-bnk1uac writes this block's abend record ('SM010 - SEND MAP DATAONLY FAIL.')",
+    "src/base/cobol_src/BNKMENU.cbl:1088": "abend time built as HH:MM:MM like the curated sites, but no scenario of case cbsa-bnkmenu writes this block's abend record ('SMM010 - SEND MAP DATAONLY FAIL.')",
+    "src/base/cobol_src/BANKDATA.cbl:990": "the initials alphabet reads ...IJLKM... (L and K swapped); case cbsa-bankdata's seeded draws take neither letter, so no output compares it"
+  }
 }

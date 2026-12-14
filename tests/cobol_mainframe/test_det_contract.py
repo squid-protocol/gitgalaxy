@@ -235,6 +235,33 @@ def test_class_sweep_every_genapp_program_with_the_shape_is_curated(quirk: str, 
     assert have and have - listed == set()
 
 
+CBSA = "cics-banking-sample-application-cbsa"
+#: the third operand of STRING HH ':' MM ':' MM: the minutes again where the seconds belong
+ABEND_TIME = re.compile(r"GRP-MM\s+DELIMITED BY SIZE,\s+':'\s+DELIMITED BY SIZE,\s+(?=WS-TIME-NOW-GRP-MM\b)")
+
+
+def test_class_sweep_every_bnk_abend_time_is_curated_or_exempt() -> None:
+    root = _corpus(CBSA)
+    have = set()
+    for path in (root / "src" / "base" / "cobol_src").glob("BNK*.cbl"):
+        code = K._code_text(read_source(path).text)[0]
+        name = path.relative_to(root).as_posix()
+        have |= {f"{name}:{code.count(chr(10), 0, m.end()) + 1}" for m in ABEND_TIME.finditer(code)}
+    sites = {f"{s['source']}:{s['line']}" for i, s in SITES if i == "cbsa-abend-time-minutes-twice"}
+    assert sites and sites <= have
+    assert have - sites - set(QUIRKS["exempt"]) == set()
+
+
+def test_every_exemption_names_a_real_line_with_a_reason_and_is_not_also_curated() -> None:
+    root = _corpus(CBSA)
+    sites = {f"{s['source']}:{s['line']}" for _, s in SITES}
+    assert QUIRKS["exempt"]
+    for key, reason in QUIRKS["exempt"].items():
+        source, _, line = key.rpartition(":")
+        assert reason.strip() and key not in sites, key
+        assert read_source(root / source).text.split("\n")[int(line) - 1][6:72].strip(), key
+
+
 HOSTS = """\
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DEMO.

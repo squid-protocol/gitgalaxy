@@ -234,7 +234,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 25
+   "tests": 26
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -243,7 +243,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 32
+   "tests": 33
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -252,7 +252,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 33
+   "tests": 34
   },
   {
    "corpus": "cics-async-api-credit-card-application-example",
@@ -909,7 +909,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 12
+   "tests": 13
   },
   {
    "corpus": "cics-banking-sample-application-cbsa",
@@ -1816,7 +1816,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 25
+   "tests": 26
   },
   "carddemo-userdel": {
    "generated": [],
@@ -1825,7 +1825,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 33
+   "tests": 34
   },
   "carddemo-userlist": {
    "generated": [],
@@ -1843,7 +1843,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 32
+   "tests": 33
   },
   "cbsa-abndproc": {
    "generated": [],
@@ -2767,7 +2767,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 12
+   "tests": 13
   }
  },
  "blockers": [

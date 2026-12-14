@@ -146,15 +146,21 @@ def parse(source: str) -> MfsUnit:
             cur_fmt = None
         elif op == "DFLD" and cur_fmt is not None:
             pos, kw = _kv(operands)
-            lit = pos[0][1:-1].replace("''", "'") if pos and pos[0].startswith("'") and pos[0].endswith("'") else None
+            dfld_lit = (
+                pos[0][1:-1].replace("''", "'") if pos and pos[0].startswith("'") and pos[0].endswith("'") else None
+            )
             row, col = 0, 0
             if "POS" in kw:
                 pm = re.findall(r"\d+", kw["POS"])
                 if len(pm) >= 2:
                     row, col = int(pm[0]), int(pm[1])
-            lth = int(kw["LTH"]) if "LTH" in kw and kw["LTH"].isdigit() else (len(lit) if lit is not None else 0)
+            lth = (
+                int(kw["LTH"])
+                if "LTH" in kw and kw["LTH"].isdigit()
+                else (len(dfld_lit) if dfld_lit is not None else 0)
+            )
             if label:
-                cur_fmt[label] = Dfld(name=label, row=row, col=col, lth=lth, literal=lit)
+                cur_fmt[label] = Dfld(name=label, row=row, col=col, lth=lth, literal=dfld_lit)
         elif op == "MSG":
             _, kw = _kv(operands)
             mtype = kw.get("TYPE", "INPUT").upper()
@@ -176,28 +182,28 @@ def parse(source: str) -> MfsUnit:
                 cur_msg.segments.append(cur_seg)
             pos, kw = _kv(operands)
             dfld: str | None = None
-            lit: str | None = None
+            mfld_lit: str | None = None
             if pos:
                 first = pos[0]
                 if first.startswith("'") and first.endswith("'"):
-                    lit = first[1:-1].replace("''", "'")
+                    mfld_lit = first[1:-1].replace("''", "'")
                 elif first.startswith("(") and first.endswith(")"):
                     inner = _split_top(first[1:-1])
                     if inner:
                         dfld = inner[0].upper()
                     if len(inner) >= 2 and inner[1].startswith("'") and inner[1].endswith("'"):
-                        lit = inner[1][1:-1].replace("''", "'")
+                        mfld_lit = inner[1][1:-1].replace("''", "'")
                 else:
                     dfld = first.upper()
             lth = int(kw["LTH"]) if "LTH" in kw and kw["LTH"].isdigit() else 0
             if lth == 0 and dfld and cur_msg.sor in unit.formats and dfld in unit.formats[cur_msg.sor]:
                 lth = unit.formats[cur_msg.sor][dfld].lth
-            if lth == 0 and lit is not None:
-                lth = len(lit)
+            if lth == 0 and mfld_lit is not None:
+                lth = len(mfld_lit)
             just = kw.get("JUST", "L").upper()[:1]
             fill = _parse_fill(kw.get("FILL", ""), cur_msg.fill)
             attr = kw.get("ATTR", "NO").upper() == "YES"
-            cur_seg.append(Mfld(dfld=dfld, literal=lit, lth=lth, just=just, fill=fill, attr=attr))
+            cur_seg.append(Mfld(dfld=dfld, literal=mfld_lit, lth=lth, just=just, fill=fill, attr=attr))
         elif op == "MSGEND":
             cur_msg = None
             cur_seg = None

@@ -1,5 +1,5 @@
 {
- "commit": "d8b1753f0",
+ "commit": "36708a68c",
  "components": {
   "capabilities": {
    "groups": [
@@ -695,17 +695,17 @@
      "closed": 4,
      "closed_caught": 911,
      "closed_survived": 883,
-     "equivalent": 2846,
+     "equivalent": 2861,
      "l5": 4,
      "measured": 23,
-     "mutants": 46832,
+     "mutants": 46791,
      "programs": 31,
      "raw_pct": 42.8,
      "ready": 0,
      "sampled": 8313,
      "sampled_pct": 17.8,
      "survived": 4610,
-     "unreachable": 827
+     "unreachable": 829
     },
     "cics-genapp": {
      "caught": 2468,
@@ -800,17 +800,17 @@
     "closed": 18,
     "closed_caught": 2487,
     "closed_survived": 1789,
-    "equivalent": 7696,
+    "equivalent": 7711,
     "l5": 18,
     "measured": 75,
-    "mutants": 92142,
+    "mutants": 92101,
     "programs": 158,
     "raw_pct": 46.3,
     "ready": 0,
     "sampled": 36615,
-    "sampled_pct": 39.7,
+    "sampled_pct": 39.8,
     "survived": 19188,
-    "unreachable": 1431
+    "unreachable": 1433
    }
   },
   "mutation": {
@@ -1126,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-14T06:12:46Z",
+  "as_of": "2026-12-14T07:14:14Z",
   "core": {
    "closed": 282,
    "open": 11,
@@ -1472,16 +1472,16 @@
     "total": 195
    },
    {
-    "closed": 11,
+    "closed": 12,
     "number": 47,
-    "open": 14,
+    "open": 13,
     "title": "Jobol to Java in 1 Easy Step \u2728 \u2014 Proven Det Port, LLM Cleanup, Re-Proved",
     "total": 25
    }
   ],
   "sweep": {
-   "closed": 126,
-   "open": 15,
+   "closed": 127,
+   "open": 14,
    "total": 141
   },
   "title_counts": {

@@ -156,8 +156,14 @@ public class Driver {
         encoding="utf-8",
     )
     java_files = [*sorted(pkg_dir.glob("*.java")), driver]
-    javac_run([str(jdk / "javac"), *(str(f) for f in java_files)], cwd=tmp_path, check=True)
-    res = subprocess.run([str(jdk / "java"), "-cp", str(tmp_path), "Driver"], capture_output=True, text=True, check=True)
+    javac_run([str(jdk / "javac"), "-encoding", "UTF-8", *(str(f) for f in java_files)], cwd=tmp_path, check=True)
+    res = subprocess.run(
+        [str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(tmp_path), "Driver"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    )
     lines = dict(ln.split("=", 1) for ln in res.stdout.strip().splitlines())
     assert lines["RC"] == "0"
     assert (

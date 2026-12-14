@@ -786,8 +786,8 @@ def test_a_literal_cut_at_column_72_is_refused_as_a_source_defect():
         (("JSON PARSE A INTO R WITH DETAIL NAME OF C IS 'c' SUPPRESS D WHEN SPACES ON EXCEPTION DISPLAY 'BAD' MOVE 1 TO B",
           "    NOT ON EXCEPTION DISPLAY 'OK'", "END-JSON"), "JSON PARSE"),
         (("JSON GENERATE A FROM R COUNT IN B WITH ENCODING 1208",), "JSON GENERATE"),
-        (("XML GENERATE A FROM R COUNT IN B ON EXCEPTION DISPLAY 'X'", "END-XML"), "XML GENERATE"),
-        (("XML PARSE A PROCESSING PROCEDURE P2",), "XML PARSE"),
+        (("XML GENERATE A FROM R COUNT IN B ENCODING 1208 ON EXCEPTION DISPLAY 'X'", "END-XML"), "XML GENERATE"),
+        (("XML PARSE A ENCODING 1208 PROCESSING PROCEDURE P2",), "XML PARSE"),
     ],
 )  # fmt: skip
 def test_json_and_xml_statements_are_holes_by_name(stmt, verb):

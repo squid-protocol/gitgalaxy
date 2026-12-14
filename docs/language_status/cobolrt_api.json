@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 157, "types_public": 119, "members": 1426, "members_public": 915, "members_internal": 511},
+  "summary": {"types": 160, "types_public": 119, "members": 1440, "members_public": 915, "members_internal": 525},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -347,6 +347,7 @@
       {"id": "cics.CicsTask.setTdQueueOpenStatus(String,long)", "kind": "method", "returns": "int[]", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cics.CicsTask.setTdQueueTriggerLevel(String,long)", "kind": "method", "returns": "int[]", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
       {"id": "cics.CicsTask.setUctranst(String,long)", "kind": "method", "returns": "int[]", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cics.CicsTask.soapfaultCreate(String,String,int,String,int)", "kind": "method", "returns": "int[]", "visibility": "internal", "evidence": ["emitter", "harness"]},
       {"id": "cics.CicsTask.start(String,String,int,byte[],String,boolean)", "kind": "method", "returns": "cics.CicsTask.StartResult", "visibility": "public", "evidence": ["emitter-dynamic", "model-port", "harness"]},
       {"id": "cics.CicsTask.startAt(String,String,int,byte[],String,boolean)", "kind": "method", "returns": "cics.CicsTask.StartResult", "visibility": "public", "evidence": ["model-port", "harness"]},
       {"id": "cics.CicsTask.startBrowseContainer(String)", "kind": "method", "returns": "cics.CicsTask.ContainerResult", "visibility": "public", "evidence": ["emitter", "harness"]},
@@ -1266,6 +1267,25 @@
       {"id": "cobolrt.StringSpec.isPointerValid(int,int)", "kind": "method", "static": true, "returns": "boolean", "visibility": "internal", "evidence": []},
       {"id": "cobolrt.StringSpec.phraseTypeName(int)", "kind": "method", "static": true, "returns": "String", "visibility": "internal", "evidence": []},
       {"id": "cobolrt.StringSpec.ruleId(String)", "kind": "method", "static": true, "returns": "String", "visibility": "internal", "evidence": ["harness"]}
+    ]},
+    {"id": "cobolrt.XmlGenerate", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/XmlGenerate.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "internal", "evidence": ["emitter", "emitter-dynamic", "signature", "harness", "runtime"], "members": [
+      {"id": "cobolrt.XmlGenerate.CODE_TOO_SMALL", "kind": "field", "static": true, "returns": "int", "visibility": "internal", "evidence": ["emitter"]},
+      {"id": "cobolrt.XmlGenerate.array(String,Node...)", "kind": "method", "static": true, "returns": "cobolrt.XmlGenerate.Node", "visibility": "internal", "evidence": ["emitter-dynamic", "harness"]},
+      {"id": "cobolrt.XmlGenerate.attribute(Node)", "kind": "method", "static": true, "returns": "cobolrt.XmlGenerate.Node", "visibility": "internal", "evidence": ["emitter", "harness"]},
+      {"id": "cobolrt.XmlGenerate.content(Node)", "kind": "method", "static": true, "returns": "cobolrt.XmlGenerate.Node", "visibility": "internal", "evidence": ["emitter", "harness"]},
+      {"id": "cobolrt.XmlGenerate.generate(Field,Node,Charset,boolean)", "kind": "method", "static": true, "returns": "int", "visibility": "internal", "evidence": ["emitter", "harness"]},
+      {"id": "cobolrt.XmlGenerate.group(String,Node...)", "kind": "method", "static": true, "returns": "cobolrt.XmlGenerate.Node", "visibility": "internal", "evidence": ["emitter-dynamic", "harness"]},
+      {"id": "cobolrt.XmlGenerate.number(String,Field,String...)", "kind": "method", "static": true, "returns": "cobolrt.XmlGenerate.Node", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.XmlGenerate.table(String,int,int,String,Node...)", "kind": "method", "static": true, "returns": "cobolrt.XmlGenerate.Node", "visibility": "internal", "evidence": ["emitter-dynamic", "harness"]},
+      {"id": "cobolrt.XmlGenerate.text(String,Field,String...)", "kind": "method", "static": true, "returns": "cobolrt.XmlGenerate.Node", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.XmlGenerate.tryGenerate(Field,Node,Charset,boolean)", "kind": "method", "static": true, "returns": "int", "visibility": "internal", "evidence": ["emitter", "harness", "runtime"]}
+    ]},
+    {"id": "cobolrt.XmlGenerate.Node", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/XmlGenerate.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "internal", "evidence": ["signature", "harness", "runtime"], "members": [
+    ]},
+    {"id": "cobolrt.XmlParse", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/XmlParse.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "internal", "evidence": ["emitter-dynamic", "harness", "runtime"], "members": [
+      {"id": "cobolrt.XmlParse.CODE_MALFORMED", "kind": "field", "static": true, "returns": "int", "visibility": "internal", "evidence": []},
+      {"id": "cobolrt.XmlParse.parse(Field,Field,Field,Field,Charset,Runnable)", "kind": "method", "static": true, "returns": "int", "visibility": "internal", "evidence": ["emitter-dynamic", "harness"]},
+      {"id": "cobolrt.XmlParse.tryParse(Field,Field,Field,Field,Charset,Runnable)", "kind": "method", "static": true, "returns": "int", "visibility": "internal", "evidence": ["emitter-dynamic", "harness", "runtime"]}
     ]},
     {"id": "cobolrt.batch.DetFiles", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/batch/DetFiles.java", "variants": ["det-batch", "sort-job"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness"], "members": [
     ]},

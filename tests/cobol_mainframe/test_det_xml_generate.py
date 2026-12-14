@@ -181,9 +181,15 @@ public class Driver {
 """,
         encoding="utf-8",
     )
-    java_files = sorted(pkg_dir.glob("*.java")) + [driver]
-    javac_run([str(jdk / "javac"), *(str(f) for f in java_files)], cwd=tmp_path, check=True)
-    res = subprocess.run([str(jdk / "java"), "-cp", str(tmp_path), "Driver"], capture_output=True, text=True, check=True)
+    java_files = [*sorted(pkg_dir.glob("*.java")), driver]
+    javac_run([str(jdk / "javac"), "-encoding", "UTF-8", *(str(f) for f in java_files)], cwd=tmp_path, check=True)
+    res = subprocess.run(
+        [str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(tmp_path), "Driver"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    )
     lines = dict(ln.split("=", 1) for ln in res.stdout.strip().splitlines())
     want_plain = "<REC><CUST-NAME>A&amp;B &lt;1&gt;</CUST-NAME><AMT>-12.50</AMT><ADDR><CITY>Rome</CITY></ADDR></REC>"
     want_attr = '<?xml version="1.0" encoding="UTF-8"?><REC who="A&amp;B &lt;1&gt;"><AMT>-12.50</AMT><ADDR>Rome</ADDR></REC>'

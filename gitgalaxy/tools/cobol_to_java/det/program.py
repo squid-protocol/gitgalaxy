@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from gitgalaxy.core.aperture import DET_PORT_MARKER
+from gitgalaxy.core.cics_macro_level import ASSEMBLER_SUFFIXES
 from gitgalaxy.tools.cobol_to_java.det import bll as B
 from gitgalaxy.tools.cobol_to_java.det import cics as C
 from gitgalaxy.tools.cobol_to_java.det import cics_filecontrol as FC
@@ -83,6 +84,7 @@ class Result:
     record_layouts: tuple[COMP.RecordLayout, ...] = ()
     sql_hosts: tuple[dict, ...] = ()  # #10921: the contract's SQL host variables (det.sql.Sql.host_layouts)
     file_layouts: tuple[dict, ...] = ()  # #10921: the contract's file records (det.contract.file_layouts)
+    source_lines: tuple = ()  # #10921: the expanded source the contract reads effects from (none for Assembler)
 
 
 IMAGE_PIECE = 400  # base64 characters per line of a storage image
@@ -2377,7 +2379,9 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             stats["lift_reasons"] = dict(sorted(lift_reasons.items()))
     sql_hosts = tuple(gen.sql.host_layouts()) if gen.sql is not None else ()  # (#10921: after the Java is emitted)
     files = tuple(CT.file_layouts(prog.files, records))
-    return Result(java, service, stats, siblings_out, record_layouts, sql_hosts, files)
+    lowered_asm = program.suffix.lower() in ASSEMBLER_SUFFIXES  # (their lines number the lowered text)
+    expanded = () if lowered_asm else tuple(source_lines)
+    return Result(java, service, stats, siblings_out, record_layouts, sql_hosts, files, expanded)
 
 
 def _record_io(proc: S.Procedure, fd: G.FileDef, records: list) -> bool:

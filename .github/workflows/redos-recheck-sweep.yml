@@ -28,9 +28,16 @@ jobs:
         with:
           persist-credentials: false
 
+      # #11021: the PR gate's version (small-audits.yml). The runner image's own python3 moves with ubuntu-latest, and
+      # the patterns (their identifier classes come from unicodedata) and Python's regex parser move with it.
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
       # --ignore-scripts: no install script of the dependency (or of what it pulls in) runs on the runner.
       - name: Install recheck (pinned)
         run: tests/tools/ci_retry.sh 4 10 -- npm ci --ignore-scripts --prefix ci/recheck
 
       - name: Sweep every existing regex pattern
-        run: python3 tests/tools/redos_recheck.py --sweep
+        run: python tests/tools/redos_recheck.py --sweep

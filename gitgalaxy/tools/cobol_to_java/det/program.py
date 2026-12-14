@@ -846,8 +846,10 @@ def _elementary_pair_aliases(rec: L.Item, dead: set[int]) -> tuple[set[int], set
     """(aliases, holders) of the elementary pairs (#10822): a plain item and the plain items of its size that REDEFINE it.
     One of them, plain ALPHANUMERIC DISPLAY, is the holder and the only one typed -- the redefined item if it is one, else
     the first redefiner of a DISPLAY number. Any bytes round-trip through its String, which a number over non-digits or a
-    sign overpunch would not (carddemo-acctupdate / cardupdate diffed). Every other view (a signed number, one with 88s)
-    is a synced alias of the holder's bytes. A view no word names is not a view here."""
+    sign overpunch would not (carddemo-acctupdate / cardupdate diffed). Every other view (an unsigned number, one with
+    88s) is a synced alias of the holder's bytes. A family with a signed DISPLAY number stays bytes: reading one
+    rewrites its sign byte (PUT_SIGN, #4662), which would leave the holder's String stale (carddemo-acctupdate). A view
+    no word names is not a view here."""
     families: dict[int, list[L.Item]] = {}  # id(redefined item) -> it and the same-size plain items redefining it
     for x in rec.walk():
         if not x.redefines or x.parent is None:
@@ -865,6 +867,8 @@ def _elementary_pair_aliases(rec: L.Item, dead: set[int]) -> tuple[set[int], set
     holders: set[int] = set()
     for views in families.values():
         t = views[0]
+        if any(v.category == "NUMERIC" and v.usage == "DISPLAY" and v.signed for v in views):
+            continue
         holder = next((v for v in views if text(v)), None)
         if holder is None or (holder is not t and (t.category, t.usage) != ("NUMERIC", "DISPLAY")):
             continue

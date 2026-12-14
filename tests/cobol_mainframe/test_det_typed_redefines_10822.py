@@ -348,7 +348,7 @@ VIEWS = """       IDENTIFICATION DIVISION.
        01 WS-C.
           05 WS-SEQ              PIC 9(3) VALUE 7.
           05 WS-SEQ-X REDEFINES WS-SEQ PIC X(3).
-          05 WS-SEQ-S REDEFINES WS-SEQ PIC S9(3).
+          05 WS-SEQ-T REDEFINES WS-SEQ PIC 9V99.
        01 WS-OUT                 PIC -9(7).99.
        PROCEDURE DIVISION.
        MAIN-PARA.
@@ -369,22 +369,26 @@ VIEWS = """       IDENTIFICATION DIVISION.
            DISPLAY WS-KEY-X
            MOVE "12345ZZZ" TO WS-B
            DISPLAY WS-KEY-X
-           MOVE -5 TO WS-SEQ-S
+           MOVE 1.5 TO WS-SEQ-T
            DISPLAY WS-SEQ-X
            MOVE 8 TO WS-SEQ
            DISPLAY WS-SEQ-X
+           MOVE "000000" TO WS-AMT-X
+           MOVE WS-AMT-N TO WS-OUT
+           DISPLAY WS-AMT-X
            GOBACK.
 """
 
 
-def test_signed_views_and_numeric_targets_keep_one_string(tmp_path: Path) -> None:
-    """A signed number view over an X item, and a number with an X view: the X item holds the value, every write through
-    the other view reaches it, byte for byte. A second view of the same number is one more alias."""
+def test_numeric_targets_keep_one_string_and_a_signed_view_stays_bytes(tmp_path: Path) -> None:
+    """A number with an X view: the X item holds the value, every write through the other view reaches it, byte for
+    byte; a second view of the same number is one more alias. A signed view keeps its pair in bytes: reading it rewrites
+    the sign byte (the last MOVE: "000000" reads back as "00000{"), which a typed String would miss."""
     p0, typed = _run(tmp_path, "VIEWS", VIEWS)
     assert typed == p0
     (tmp_path / "t").mkdir()
     res = P.translate(_write_named(tmp_path / "t", "VIEWS", VIEWS), [], STUB, "com.example", project=tmp_path / "t",
                       typed=True, groups=True, style="structured")  # fmt: skip
     reasons = set(res.stats["lift_reasons"])
-    assert {"WS-AMT-X", "WS-KEY-X", "WS-SEQ-X"} <= reasons
-    assert not reasons & {"WS-AMT-N", "WS-KEY", "WS-SEQ", "WS-SEQ-S"}
+    assert {"WS-KEY-X", "WS-SEQ-X"} <= reasons
+    assert not reasons & {"WS-AMT-X", "WS-AMT-N", "WS-KEY", "WS-SEQ", "WS-SEQ-T"}

@@ -1782,48 +1782,6 @@
    ]
   },
   {
-   "id": "9ea209bd0e",
-   "op": "ROR",
-   "line": 179,
-   "before": "if (d == null) {",
-   "after": "if (d != null) {",
-   "verdict": "equivalent",
-   "reason": "DTO plumbing (in_/fill_ HxextWsCa) reads and writes only the DFHCOMMAREA storage, which the program never references: WS-CA is separate working storage returned by RETURN COMMAREA(WS-CA). A DTO entry carrying Q (image value E) with ENTER and PF5 gave the same answer on the oracle.",
-   "tried": [
-    "t-ca0-enter",
-    "t-clear",
-    "t-dto-pf3",
-    "t-link-1000",
-    "t-link-1000-pf5",
-    "t-no-acct",
-    "t-pf3",
-    "t-pf6",
-    "t-short-acct",
-    "t-wide"
-   ]
-  },
-  {
-   "id": "f3766d34e5",
-   "op": "NEG",
-   "line": 179,
-   "before": "if (d == null) {",
-   "after": "if (!(d == null)) {",
-   "verdict": "equivalent",
-   "reason": "DTO plumbing (in_/fill_ HxextWsCa) reads and writes only the DFHCOMMAREA storage, which the program never references: WS-CA is separate working storage returned by RETURN COMMAREA(WS-CA). A DTO entry carrying Q (image value E) with ENTER and PF5 gave the same answer on the oracle.",
-   "tried": [
-    "t-ca0-enter",
-    "t-clear",
-    "t-dto-pf3",
-    "t-link-1000",
-    "t-link-1000-pf5",
-    "t-no-acct",
-    "t-pf3",
-    "t-pf6",
-    "t-short-acct",
-    "t-wide"
-   ]
-  },
-  {
    "id": "7837801c93",
    "op": "DEL",
    "line": 180,
@@ -1871,48 +1829,6 @@
    "line": 182,
    "before": "Cobol.move(d.getWsCa() == null ? \"\" : d.getWsCa(), Field.alphanumeric(s, base + 0, 1, false), CS);",
    "after": "Cobol.move(d.getWsCa() == null ? \"\" : d.getWsCa(), Field.alphanumeric(s, base - 0, 1, false), CS);",
-   "verdict": "equivalent",
-   "reason": "DTO plumbing (in_/fill_ HxextWsCa) reads and writes only the DFHCOMMAREA storage, which the program never references: WS-CA is separate working storage returned by RETURN COMMAREA(WS-CA). A DTO entry carrying Q (image value E) with ENTER and PF5 gave the same answer on the oracle.",
-   "tried": [
-    "t-ca0-enter",
-    "t-clear",
-    "t-dto-pf3",
-    "t-link-1000",
-    "t-link-1000-pf5",
-    "t-no-acct",
-    "t-pf3",
-    "t-pf6",
-    "t-short-acct",
-    "t-wide"
-   ]
-  },
-  {
-   "id": "c028a4f043",
-   "op": "ROR",
-   "line": 182,
-   "before": "Cobol.move(d.getWsCa() == null ? \"\" : d.getWsCa(), Field.alphanumeric(s, base + 0, 1, false), CS);",
-   "after": "Cobol.move(d.getWsCa() != null ? \"\" : d.getWsCa(), Field.alphanumeric(s, base + 0, 1, false), CS);",
-   "verdict": "equivalent",
-   "reason": "DTO plumbing (in_/fill_ HxextWsCa) reads and writes only the DFHCOMMAREA storage, which the program never references: WS-CA is separate working storage returned by RETURN COMMAREA(WS-CA). A DTO entry carrying Q (image value E) with ENTER and PF5 gave the same answer on the oracle.",
-   "tried": [
-    "t-ca0-enter",
-    "t-clear",
-    "t-dto-pf3",
-    "t-link-1000",
-    "t-link-1000-pf5",
-    "t-no-acct",
-    "t-pf3",
-    "t-pf6",
-    "t-short-acct",
-    "t-wide"
-   ]
-  },
-  {
-   "id": "d5675c784d",
-   "op": "CON",
-   "line": 182,
-   "before": "Cobol.move(d.getWsCa() == null ? \"\" : d.getWsCa(), Field.alphanumeric(s, base + 0, 1, false), CS);",
-   "after": "Cobol.move(d.getWsCa() == null ? \"\" : d.getWsCa(), Field.alphanumeric(s, base + 1, 1, false), CS);",
    "verdict": "equivalent",
    "reason": "DTO plumbing (in_/fill_ HxextWsCa) reads and writes only the DFHCOMMAREA storage, which the program never references: WS-CA is separate working storage returned by RETURN COMMAREA(WS-CA). A DTO entry carrying Q (image value E) with ENTER and PF5 gave the same answer on the oracle.",
    "tried": [
@@ -2010,6 +1926,19 @@
     "t-pf6",
     "t-short-acct",
     "t-wide"
+   ]
+  },
+  {
+   "id": "d962a015dd",
+   "op": "DEL",
+   "line": 224,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "HXEXT: runTask rebinds `caBack = ca::toCaller` straight after CommareaBinding, and every caBack.run() (abended(), the RETURN, the GOBACK tail) is in code reached only after that line, so the value the deleted reset at line 224 would have left from an earlier task is never run",
+   "tried": [
+    "twice-first",
+    "twice-second-nocomm"
    ]
   },
   {
@@ -3058,27 +2987,6 @@
    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
    "verdict": "equivalent",
    "reason": "swap restore: the next run swaps STD/NOPFD in at entry and one program is in the JVM, so the restored default is never read.",
-   "tried": [
-    "t-ca0-enter",
-    "t-clear",
-    "t-dto-pf3",
-    "t-link-1000",
-    "t-link-1000-pf5",
-    "t-no-acct",
-    "t-pf3",
-    "t-pf6",
-    "t-short-acct",
-    "t-wide"
-   ]
-  },
-  {
-   "id": "2083bb7f2c",
-   "op": "LIT",
-   "line": 337,
-   "before": "region.run(task, \"HXEXT\", this::runTask);",
-   "after": "region.run(task, \"XXEXT\", this::runTask);",
-   "verdict": "equivalent",
-   "reason": "region name: HXEXT has no LINK, XCTL or ABEND naming itself.",
    "tried": [
     "t-ca0-enter",
     "t-clear",

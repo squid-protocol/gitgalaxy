@@ -235,6 +235,33 @@ def test_class_sweep_every_genapp_program_with_the_shape_is_curated(quirk: str, 
     assert have and have - listed == set()
 
 
+CBSA = "cics-banking-sample-application-cbsa"
+#: the third operand of STRING HH ':' MM ':' MM: the minutes again where the seconds belong
+ABEND_TIME = re.compile(r"GRP-MM\s+DELIMITED BY SIZE,\s+':'\s+DELIMITED BY SIZE,\s+(?=WS-TIME-NOW-GRP-MM\b)")
+
+
+def test_class_sweep_every_bnk_abend_time_is_curated_or_exempt() -> None:
+    root = _corpus(CBSA)
+    have = set()
+    for path in (root / "src" / "base" / "cobol_src").glob("BNK*.cbl"):
+        code = K._code_text(read_source(path).text)[0]
+        name = path.relative_to(root).as_posix()
+        have |= {f"{name}:{code.count(chr(10), 0, m.end()) + 1}" for m in ABEND_TIME.finditer(code)}
+    sites = {f"{s['source']}:{s['line']}" for i, s in SITES if i == "cbsa-abend-time-minutes-twice"}
+    assert sites and sites <= have
+    assert have - sites - set(QUIRKS["exempt"]) == set()
+
+
+def test_every_exemption_names_a_real_line_with_a_reason_and_is_not_also_curated() -> None:
+    root = _corpus(CBSA)
+    sites = {f"{s['source']}:{s['line']}" for _, s in SITES}
+    assert QUIRKS["exempt"]
+    for key, reason in QUIRKS["exempt"].items():
+        source, _, line = key.rpartition(":")
+        assert reason.strip() and key not in sites, key
+        assert read_source(root / source).text.split("\n")[int(line) - 1][6:72].strip(), key
+
+
 HOSTS = """\
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DEMO.
@@ -662,4 +689,117 @@ def test_cotrtlic_lists_the_sql_of_its_procedure_copybook() -> None:
     dirs = [program.parent.parent / d for d in ("cpy", "cpy-bms", "dcl")]
     lines = program_lines(program, [*dirs, app / "cpy", app / "cpy-bms", C.COPY])
     effects = K.expanded_effects(lines, str(program))
-    assert [(e["statement"], e["line"]) for e in effects if e.get("copybook") == "CSDB2RPY.cpy"] == [("SELECT", 23)]
+    member = [e for e in effects if e.get("copybook") == "CSDB2RPY.cpy" and e["kind"] in ("sql", "call")]
+    assert [(e["kind"], e["line"]) for e in member] == [("sql", 23), ("call", 57)]
+    assert member[1]["identifier"] == "LIT-DSNTIAC"
+
+
+def _calls_of(code: str) -> list[dict]:
+    src = "".join(f"           {line}\n" for line in code.splitlines())
+    return [e for e in K.source_effects(src) if e["kind"] == "call"]
+
+
+def _args(effect: dict) -> list[tuple[str, str]]:
+    return [(a["by"], a["item"]) for a in effect["using"]]
+
+
+def test_call_static_and_dynamic_targets() -> None:
+    a, b, c = _calls_of("CALL 'SUB1'.\nCALL \"SUB2\"\n    USING WS-A.\nCALL WS-PGM OF WS-TAB (WS-I) USING WS-A.")
+    assert (a["line"], a["program"], a["using"], a["returning"], a["condition_phrase"]) == (1, "SUB1", [], None, None)
+    assert b["program"] == "SUB2" and _args(b) == [("REFERENCE", "WS-A")]
+    assert c["line"] == 4 and c["identifier"] == "WS-PGM OF WS-TAB(WS-I)" and "program" not in c
+
+
+def test_call_by_modes_persist_and_operands_keep_their_qualifiers() -> None:
+    (e,) = _calls_of(
+        "CALL 'S' USING WS-A, BY CONTENT LENGTH OF WS-B 'LIT CALL X'\n"
+        "    BY VALUE 4 WS-C IN WS-D(1 : 2)\n"
+        "    BY REFERENCE ADDRESS OF WS-E OMITTED\n"
+        "    RETURNING WS-RC."
+    )
+    assert _args(e) == [
+        ("REFERENCE", "WS-A"),
+        ("CONTENT", "LENGTH OF WS-B"),
+        ("CONTENT", "'LIT CALL X'"),
+        ("VALUE", "4"),
+        ("VALUE", "WS-C IN WS-D(1 : 2)"),
+        ("REFERENCE", "ADDRESS OF WS-E"),
+        ("REFERENCE", "OMITTED"),
+    ]
+    assert e["returning"] == "WS-RC"
+
+
+@pytest.mark.parametrize(
+    "tail, phrase",
+    [
+        ("ON EXCEPTION MOVE 1 TO X END-CALL.", "ON EXCEPTION"),
+        ("EXCEPTION MOVE 1 TO X.", "ON EXCEPTION"),
+        ("ON OVERFLOW MOVE 1 TO X.", "ON OVERFLOW"),
+        ("NOT ON EXCEPTION MOVE 1 TO X END-CALL.", "NOT ON EXCEPTION"),
+        ("END-CALL.", None),
+        ("NOT AT END MOVE 1 TO X.", None),
+        ("ON SIZE ERROR MOVE 1 TO X.", None),
+        ("ELSE MOVE 1 TO X.", None),
+        ("MOVE 1 TO X.", None),
+    ],
+)
+def test_call_argument_list_ends_and_names_its_condition_phrase(tail: str, phrase: str | None) -> None:
+    (e,) = _calls_of(f"CALL 'S' USING WS-A\n    {tail}")
+    assert _args(e) == [("REFERENCE", "WS-A")] and e["condition_phrase"] == phrase
+
+
+def test_call_in_a_comment_literal_or_data_name_is_no_call() -> None:
+    src = (
+        "      * CALL 'NO1'.\n"
+        "           DISPLAY 'CALL NO2' END-CALL-X 9000-CALL-SUB.  *> CALL 'NO3'\n"
+        "           DISPLAY 'A LONG LITERAL THAT GOES ON\n"
+        "      -    'CALL NO4'.\n"
+        "           DISPLAY 'A' CALL 'YES' USING X'00' N'CALL NO5'.\n"
+    )
+    eff = K.source_effects(src)
+    (call,) = [e for e in eff if e["kind"] == "call"]
+    assert call["program"] == "YES" and _args(call) == [("REFERENCE", "X'00'"), ("REFERENCE", "N'CALL NO5'")]
+    assert [e["kind"] for e in eff if e["line"] == 5] == ["sysout", "call"]  # text order on one line
+
+
+def test_assembler_source_gives_no_call_but_keeps_its_commands() -> None:
+    src = "         CALL  SUBPGM,(A,B)\n         EXEC CICS RETURN END-EXEC\n"
+    assert [e["kind"] for e in K.build_contract("Demo", JAVA, src, "X.ASM")["effects"]] == ["cics"]
+    assert [e["kind"] for e in K.build_contract("Demo", JAVA, src, "x.cbl")["effects"]] == ["call", "cics"]
+
+
+def test_exec_dli_is_an_effect_and_both_kinds_render() -> None:
+    src = (
+        "           EXEC DLI GU USING PCB(1) SEGMENT(ROOT)\n"
+        "               INTO(WS-SEG) END-EXEC.\n"
+        "           CALL 'CBLTDLI' USING FUNC-GN BY CONTENT WS-A RETURNING WS-RC\n"
+        "               ON EXCEPTION CONTINUE END-CALL.\n"
+        "           CALL WS-PGM.\n"
+    )
+    dli = K.source_effects(src)[0]
+    assert (dli["kind"], dli["verb"], dli["line"]) == ("dli", "GU", 1)
+    c = K.build_contract("Demo", JAVA, src, "x.cbl")
+    assert K.to_json(c) == K.to_json(K.build_contract("Demo", JAVA, src, "x.cbl"))
+    md = K.render_markdown(c)
+    assert "- line 1: DLI GU: `GU USING PCB(1) SEGMENT(ROOT) INTO(WS-SEG)`" in md
+    assert (
+        "- line 3: CALL `'CBLTDLI'` USING BY REFERENCE `FUNC-GN`, BY CONTENT `WS-A`, RETURNING `WS-RC`, "
+        "with ON EXCEPTION" in md
+    )
+    assert "- line 5: CALL dynamic, the program named in `WS-PGM` USING nothing" in md
+
+
+def test_call_from_a_member_keeps_its_line_and_member() -> None:
+    from gitgalaxy.tools.cobol_to_java.det.source import Line
+
+    lines = [Line("    PERFORM P.", "DEMO.cbl", 9), Line("    CALL 'SUB' USING A.", "lib/CALLS.cpy", 3)]
+    (e,) = K.expanded_effects(lines, "DEMO.cbl")
+    assert (e["program"], e["line"], e["copybook"]) == ("SUB", 3, "CALLS.cpy")
+
+
+def test_calls_of_a_pinned_program_are_listed() -> None:
+    root = _corpus("aws-mainframe-modernization-carddemo")
+    path = root / "app/app-authorization-ims-db2-mq/cbl/PAUDBUNL.CBL"
+    calls = [e for e in K.source_effects(read_source(path).text) if e["kind"] == "call"]
+    assert [e["program"] for e in calls] == ["CBLTDLI", "CBLTDLI"]  # "GNP CALL FAILED" is a literal
+    assert [a["item"] for a in calls[0]["using"]][0] == "FUNC-GN"

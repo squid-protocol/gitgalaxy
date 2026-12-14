@@ -121,11 +121,11 @@ ALTER (a `switch` on the altered target), a GO TO to its own paragraph and a GO 
 A CICS service takes a `CicsTaskFactory` bean: its facades get the task region from it, and with `ports` it binds each
 task's `CicsPorts`. The adapter stays an inner class (it reads the program's storage; typed records first, #10920).
 
-## SQL and file ports (`beans` with `ports`, #10913 slice 4)
+## SQL, file, DL/I and MQ ports (`beans` with `ports`, #10913 slices 4 and 5)
 
-A batch, called, CICS or forged DFSORT step service with `SqlPorts` or `FilePorts` takes a `PortsFactory` bean, and binds each interface to
-its own adapter through it. Replace the bean to wrap a program's statements. The adapters stay inner classes (#10920).
-`DliPorts` and `MqPorts` are still built by the service.
+A batch, called, CICS or forged DFSORT step service with `SqlPorts`, `FilePorts`, `DliPorts` or `MqPorts` takes a
+`PortsFactory` bean, and binds each interface to its own adapter through it. Replace the bean to wrap a program's calls.
+The adapters stay inner classes (#10920).
 
 ## Datasets in application.yml (`beans`, #10913 slice 3)
 
@@ -223,9 +223,10 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   #10822 progress: an elementary REDEFINES pair of one size, both views named, types one `X` item as a String (the
   redefined item, or the redefiner of a DISPLAY number); every other same-size view, unsigned or with 88s, is its synced
   alias (`pack_` before a use, `unpack_` after a write). An 88 on an alias or a synced group packs before its test. A
-  pair with no `X` view, or with a signed DISPLAY view (reading it rewrites the sign byte), stays bytes.
-  #10912 progress: under `--idiomatic`, (in)equality of an elementary `PIC X` item with a literal is
-  `Cobol.text(item, CS).equals("...")`, the literal padded to the item's width.
+  pair with no `X` view, or with a signed DISPLAY view (reading it rewrites the sign byte), stays bytes, and so do
+  the bytes under a signed DISPLAY alias of a group.
+  #10912 progress: under `--idiomatic`, (in)equality of an elementary `PIC X` item with a literal, SPACES, ZEROS or
+  LOW-VALUES is `Cobol.text(item, CS).equals(...)`, the value padded or repeated to the item's width.
 - **C. Cleanup-pass work** (det only if it falls out cheaply): #10907 domain records and enums, #10908
   constructors and lists, #10909 house idioms, #10911 inlining, #10915 naming and class boundaries.
 - **D. Det control-flow tail (low):** #10902, #10903, #10904 — the cleanup pass can restructure these under the proof.
@@ -250,7 +251,9 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 - **entry points**: the service's public method signatures (`runTask`, `handleLink`, `runBatch`, ...);
 - **records**: the LINKAGE records the idiomatic passes made, with their COBOL offsets and lengths;
 - **effects**, each with its COBOL line: EXEC CICS commands with every option (and which options the cases compare),
-  EXEC SQL statements with their host variables, FILE-CONTROL files, DISPLAY (SYSOUT). Effects are read from the
+  EXEC SQL statements with their host variables, EXEC DLI commands, CALL statements (literal or identifier target, USING
+  arguments with their BY modes, RETURNING, the condition phrase; none for Assembler sources), FILE-CONTROL files,
+  DISPLAY (SYSOUT). Effects are read from the
   program as the translator expands it, so those inside COPY and SQL INCLUDE members are listed, with the member's file
   and line (an Assembler source is read as written);
 - **quirks**: byte-exact behaviour to reproduce on purpose, each with its COBOL line and a case that compares it,

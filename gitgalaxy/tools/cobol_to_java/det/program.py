@@ -869,7 +869,7 @@ def _elementary_pair_aliases(rec: L.Item, dead: set[int]) -> tuple[set[int], set
     holders: set[int] = set()
     for views in families.values():
         t = views[0]
-        if any(v.category == "NUMERIC" and v.usage == "DISPLAY" and v.signed for v in views):
+        if any(_signed_zoned(v) for v in views):
             continue
         holder = next((v for v in views if text(v)), None)
         if holder is None or (holder is not t and (t.category, t.usage) != ("NUMERIC", "DISPLAY")):
@@ -882,6 +882,17 @@ def _elementary_pair_aliases(rec: L.Item, dead: set[int]) -> tuple[set[int], set
 def _alias_view(v: L.Item) -> bool:
     """A REDEFINES view that is one plain item (#10822): no children, no OCCURS -- an alias of the other view's bytes."""
     return not v.children and v.occurs <= 1 and not v.depending
+
+
+def _signed_zoned(v: L.Item) -> bool:
+    """A signed zoned item (any sign position): reading it rewrites its sign byte (PUT_SIGN, #4662)."""
+    return v.category == "NUMERIC" and v.usage == "DISPLAY" and v.signed
+
+
+def _synced_alias(v: L.Item) -> bool:
+    """A plain view that can stay an alias of a group's typed bytes (#10822): not signed zoned, whose read rewrites a
+    byte that no unpack follows -- the typed field would keep the old one."""
+    return _alias_view(v) and not _signed_zoned(v)
 
 
 def redefines_aliases(records: list, used: set[str], lifted: dict[int, str]) -> dict[int, L.Item]:
@@ -971,7 +982,8 @@ def liftable_with_reasons(
     names stops blocking -- only the one named view of those bytes is typed; any use of a group holding them is
     synced or a lift violation, as for any lifted item. A named view that is one plain item (no children, no OCCURS)
     does not block a group view of the same REDEFINES either: it is an alias of that group's bytes, and every use of
-    it is synced as a use of the group (:func:`redefines_aliases`, gen.check_lift)."""
+    it is synced as a use of the group (:func:`redefines_aliases`, gen.check_lift). A signed zoned one does block the
+    bytes it covers: a read rewrites its sign byte."""
     names = Counter(it.name for r in records for it in r.walk())
     dead = _dead_views(records, used) if used is not None else set()
     out: dict[int, str] = {}
@@ -989,7 +1001,7 @@ def liftable_with_reasons(
                 continue  # (proto `variants`: a named view of a variant family does not block the other views)
             if used is not None and id(r) in dead:
                 continue  # (#10822: an unnamed redefining record does not block its target's items)
-            if used is not None and _alias_view(r) and any(t.name == r.redefines and t.children for t in records):
+            if used is not None and _synced_alias(r) and any(t.name == r.redefines and t.children for t in records):
                 continue  # (#10822: a plain item redefining a group record is an alias of its bytes, synced)
             end = r.size * r.occurs
             if end > top_redef_end.get(r.redefines, 0):
@@ -1011,7 +1023,7 @@ def liftable_with_reasons(
             elif (
                 used is None
                 or id(rec) in dead
-                or any(o is not None and id(o) not in dead and not (rec.children and _alias_view(o)) for o in others)
+                or any(o is not None and id(o) not in dead and not (rec.children and _synced_alias(o)) for o in others)
             ):
                 continue
         # each REDEFINES view's bytes, and the view: an item is blocked by a view over its bytes it is not inside,
@@ -1060,7 +1072,7 @@ def liftable_with_reasons(
                     or (
                         v not in mine
                         and v not in dead
-                        and not (v in view_item and _alias_view(view_item[v]) and pair[v] in groups_of)
+                        and not (v in view_item and _synced_alias(view_item[v]) and pair[v] in groups_of)
                     )
                 )
                 for s, e, v in spans

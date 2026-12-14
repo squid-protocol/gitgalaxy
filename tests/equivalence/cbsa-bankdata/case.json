@@ -7,7 +7,7 @@
   ],
   "job": "BANKDATA",
   "step": "STEP1",
-  "parm": "1,3,1,0000000000000007",
+  "parm": "1 3 1 0000000000000007",
   "clock": "2026/10/01 10:30:15.00",
   "datasets": {
     "VSAM": {
@@ -83,6 +83,11 @@
       "name": "parm-step-zero",
       "parm": "1,3,0,0000000000000007",
       "why": "PARM step 0 (l.403): RETURN-CODE 12 and GOBACK before the file is opened or a row is deleted"
+    },
+    {
+      "name": "parm-end-equals-start",
+      "parm": "2,2,1,0000000000000007",
+      "why": "PARM end customer equals start customer 2: IF END-KEY < START-KEY (l.397) is false at the boundary, so one customer is written"
     },
     {
       "name": "parm-over-1000-customers",

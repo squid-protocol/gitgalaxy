@@ -12,6 +12,66 @@
  "case": "cbsa-bankdata",
  "survivors": [
   {
+   "id": "6cdb66b14f",
+   "op": "LIT",
+   "line": 158,
+   "before": "\"MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "WS-ACCOUNT-INT-RATES: the changed initial byte is in element 1, which INITIALISE-ARRAYS overwrites with MOVE 2.10 (l.1161) before POPULATE-ACC reads any WS-ACCOUNT-INT-RATE(WS-CNT)",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
+   "id": "c462f5e54f",
+   "op": "CON",
+   "line": 265,
+   "before": "private final Field f46_HV_ACCOUNT_LAST_STMT_YEAR = Field.alphanumeric(s_HOST_ACCOUNT_ROW, 60, 4, false);",
+   "after": "private final Field f46_HV_ACCOUNT_LAST_STMT_YEAR = Field.alphanumeric(s_HOST_ACCOUNT_ROW, 60, 5, false);",
+   "verdict": "equivalent",
+   "reason": "the fifth byte written is the first byte of HV-ACCOUNT-NEXT-STMT-DAY, which the later MOVE '01' in POPULATE-ACC overwrites before the INSERT",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
+   "id": "b2ab44cfa1",
+   "op": "DEL",
+   "line": 414,
+   "before": "System.arraycopy(IMAGE_s_WS_ACCOUNT_OPENED_YEAR, 0, s_WS_ACCOUNT_OPENED_YEAR.bytes, 0, IMAGE_s_WS_ACCOUNT_OPENED_YEAR.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_ACCOUNT_OPENED_YEAR, 0, s_WS_ACCOUNT_OPENED_YEAR.bytes, 0, IMAGE_s_WS_ACCOUNT_OPENED_YEAR.length); */",
+   "verdict": "equivalent",
+   "reason": "WS-ACCOUNT-OPENED-YEAR is computed by GENERATE-OPENED-DATE before its only read, so its initial image is never seen",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
+   "id": "dd5dde0185",
+   "op": "DEL",
+   "line": 437,
+   "before": "System.arraycopy(IMAGE_s_WS_ACCOUNT_TYPES, 0, s_WS_ACCOUNT_TYPES.bytes, 0, IMAGE_s_WS_ACCOUNT_TYPES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_ACCOUNT_TYPES, 0, s_WS_ACCOUNT_TYPES.bytes, 0, IMAGE_s_WS_ACCOUNT_TYPES.length); */",
+   "verdict": "equivalent",
+   "reason": "INITIALISE-ARRAYS moves all five WS-ACCOUNT-TYPE elements, the whole 40 bytes, before POPULATE-ACC reads one",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
+   "id": "fe31f6945b",
+   "op": "DEL",
+   "line": 449,
+   "before": "System.arraycopy(IMAGE_s_WS_WEEKDAYS, 0, s_WS_WEEKDAYS.bytes, 0, IMAGE_s_WS_WEEKDAYS.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_WEEKDAYS, 0, s_WS_WEEKDAYS.bytes, 0, IMAGE_s_WS_WEEKDAYS.length); */",
+   "verdict": "equivalent",
+   "reason": "WS-WEEKDAYS is read only in CALC-DAY-OF-WEEK, a section never PERFORMed, so its initial image is never seen",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
    "id": "5c00b6ebda",
    "op": "DEL",
    "line": 456,
@@ -45,6 +105,192 @@
    "reason": "every read of f168_ACCOUNT_INT_RATES_COUNT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "b6150b1e6a",
+   "op": "AOR",
+   "line": 531,
+   "before": "System.arraycopy(parmText, 0, s_PARM_BUFFER.bytes, 2, Math.min(parmText.length, s_PARM_BUFFER.bytes.length - 2));",
+   "after": "System.arraycopy(parmText, 0, s_PARM_BUFFER.bytes, 2, Math.min(parmText.length, s_PARM_BUFFER.bytes.length + 2));",
+   "verdict": "equivalent",
+   "reason": "the bound differs only for a PARM longer than the 256-byte PARM field; z/OS JCL limits EXEC PARM to 100 characters (IBM z/OS MVS JCL Reference, EXEC PARM parameter)",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
+   "id": "4d8233b532",
+   "op": "AOR",
+   "line": 679,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f2_CUSTOMER_RECORD.storage(), f2_CUSTOMER_RECORD.offset() + 0, 4, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f2_CUSTOMER_RECORD.storage(), f2_CUSTOMER_RECORD.offset() - 0, 4, false), CS);",
+   "verdict": "equivalent",
+   "reason": "adding 0 and subtracting 0 give the same record offset",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
+   "id": "359436f4d8",
+   "op": "LIT",
+   "line": 727,
+   "before": "Cobol.string(f8_CUSTOMER_ADDRESS, null, CS, Cobol.StringPart.size(f150_HOUSE_NUMBER), Cobol.StringPart.size(\" \", CS), Cobol.StringPart.delimited(f95_STREET_NAME_TREE.at(BigDecimal.valueOf(f97_STREET_NAME_T_PTR).intValue(), 20), \" \", CS), Cobol.StringPart.size(\" \", CS), Cobol.StringPart.delimited(f99_STREET_NAME_ROAD.at(BigDecimal.valueOf(f101_STREET_NAME_R_PTR).intValue(), 20), \" \", CS), Cobol.StringPart.size(\", \", CS), Cobol.StringPart.delimited(f103_TOWN.at(BigDecimal.valueOf(f105_TOWN_PTR).intValue(), 20), \" \", CS));",
+   "after": "Cobol.string(f8_CUSTOMER_ADDRESS, null, CS, Cobol.StringPart.size(f150_HOUSE_NUMBER), Cobol.StringPart.size(\" \", CS), Cobol.StringPart.delimited(f95_STREET_NAME_TREE.at(BigDecimal.valueOf(f97_STREET_NAME_T_PTR).intValue(), 20), \" \", CS), Cobol.StringPart.size(\" \", CS), Cobol.StringPart.delimited(f99_STREET_NAME_ROAD.at(BigDecimal.valueOf(f101_STREET_NAME_R_PTR).intValue(), 20), \" \", CS), Cobol.StringPart.size(\", \", CS), Cobol.StringPart.delimited(f103_TOWN.at(BigDecimal.valueOf(f105_TOWN_PTR).intValue(), 20), \"X\", CS));",
+   "verdict": "equivalent",
+   "reason": "no TOWN entry holds an uppercase X, so the whole PIC X(20) entry is moved; it differs only by trailing spaces written over CUSTOMER-ADDRESS, already SPACES",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
+   "id": "d4e66ec937",
+   "op": "DEL",
+   "line": 862,
+   "before": "perform(27, 27);",
+   "after": "/* perform(27, 27); */",
+   "verdict": "equivalent",
+   "reason": "the Finishing PERFORM TIMESTAMP only fills TIMESTAMP's own work fields and shows them on a commented debug line",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
+   "id": "1e513cd188",
+   "op": "CON",
+   "line": 1056,
+   "before": "f233_NUMBER_OF_ACCOUNTS = Cobol.zoned(v36, 8, 0, false, false, CS);",
+   "after": "f233_NUMBER_OF_ACCOUNTS = Cobol.zoned(v36, 9, 0, false, false, CS);",
+   "verdict": "case-gap",
+   "reason": "a ninth digit of NUMBER-OF-ACCOUNTS shows only beyond 99999999 accounts, more customers than a test run can create",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
+   "id": "3fe453f5bb",
+   "op": "NEG",
+   "line": 1101,
+   "before": "if (true) return GOTO | 14;",
+   "after": "if (!(true)) return GOTO | 14;",
+   "verdict": "case-gap",
+   "reason": "skipping GO TO GOD999 shows only when the OPENED-DATE-ATTEMPTS > 100 test after it is true, which needs 100 failed date draws",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
+   "id": "0c63cad9e4",
+   "op": "ROR",
+   "line": 1104,
+   "before": "if (f178_OPENED_DATE_ATTEMPTS.compareTo(D100) > 0) {",
+   "after": "if (f178_OPENED_DATE_ATTEMPTS.compareTo(D100) >= 0) {",
+   "verdict": "case-gap",
+   "reason": "> against >= 100 differs when exactly 100 draws fail in a row, which no seed found so far produces"
+  },
+  {
+   "id": "6f8ca132be",
+   "op": "DEL",
+   "line": 1110,
+   "before": "Cobol.move(f12_CUSTOMER_BIRTH_MONTH, f36_HV_ACCOUNT_OPENED_MONTH, CS);",
+   "after": "/* Cobol.move(f12_CUSTOMER_BIRTH_MONTH, f36_HV_ACCOUNT_OPENED_MONTH, CS); */",
+   "verdict": "case-gap",
+   "reason": "inside IF OPENED-DATE-ATTEMPTS > 100: needs 100 failed date draws in a row (practically unreachable; ruling section 9 nets branches, not mutants)"
+  },
+  {
+   "id": "af51b4e783",
+   "op": "LIT",
+   "line": 1235,
+   "before": "Cobol.move(\"Zsa Zsa\", f91_FORENAME.at(50, 20), CS);",
+   "after": "Cobol.move(\"Xsa Zsa\", f91_FORENAME.at(50, 20), CS);",
+   "verdict": "equivalent",
+   "reason": "FORENAME(50) is never read: FORENAMES-PTR = ((50 - 1) * RANDOM) + 1 truncates to 1..49 because FUNCTION RANDOM is below 1 (IBM Enterprise COBOL Language Reference, RANDOM)",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
+   "id": "62858df651",
+   "op": "DEL",
+   "line": 1563,
+   "before": "Cobol.move(D5_25, f167_WS_ACCOUNT_INT_RATE.at(5, 6), CS);",
+   "after": "/* Cobol.move(D5_25, f167_WS_ACCOUNT_INT_RATE.at(5, 6), CS); */",
+   "verdict": "equivalent",
+   "reason": "element 5 is never read: NO-OF-ACCOUNTS = ((5 - 1) * RANDOM) + 1 truncates to 1..4 since FUNCTION RANDOM is below 1 (IBM Enterprise COBOL Language Reference, RANDOM)",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
+   "id": "4a05dc09c8",
+   "op": "LIT",
+   "line": 1696,
+   "before": "f194_TIMESTAMP_FUNCTION = \"Deleting from CONTROL table             \";",
+   "after": "f194_TIMESTAMP_FUNCTION = \"Xeleting from CONTROL table             \";",
+   "verdict": "equivalent",
+   "reason": "TIMESTAMP-FUNCTION is read only by the DISPLAY on a D line in TIMESTAMP, a comment because WITH DEBUGGING MODE is commented out (l.39)",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
+   "id": "0d71391bf9",
+   "op": "ROR",
+   "line": 1714,
+   "before": "if (Cobol.num(f59_SQLCODE, CS).compareTo(D0) < 0) {",
+   "after": "if (Cobol.num(f59_SQLCODE, CS).compareTo(D0) <= 0) {",
+   "verdict": "equivalent",
+   "reason": "the second CONTROL delete's sign test sits under the same NOT = 0 guard, so < 0 and <= 0 agree for every SQLCODE reaching it",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
+   "id": "ee48294b23",
+   "op": "CON",
+   "line": 1747,
+   "before": "return 21;",
+   "after": "return 22;",
+   "verdict": "equivalent",
+   "reason": "paragraph DBR999 ends the PERFORM range of DELETE-DB2-ROWS, so control returns to the caller and the next-paragraph number is ignored",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
+   "id": "c3a04a9ce9",
+   "op": "CON",
+   "line": 1765,
+   "before": "f207_WS_TODAY_INT = Cobol.zoned(v46, 8, 0, false, false, CS);",
+   "after": "f207_WS_TODAY_INT = Cobol.zoned(v46, 8, 1, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "INTEGER-OF-DATE is at most 3067671, seven digits, so one decimal place in an eight-digit receiver keeps every value",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
+   "id": "68f779b592",
+   "op": "ROR",
+   "line": 1796,
+   "before": "if (Cobol.num(f252_WS_DT_REM, CS).compareTo(D0) == 0) {",
+   "after": "if (Cobol.num(f252_WS_DT_REM, CS).compareTo(D0) != 0) {",
+   "verdict": "unreachable",
+   "reason": "the changed comparison is inside CALC-DAY-OF-WEEK, which no PERFORM or GO TO names",
+   "tried": [
+    "parm-forty-customers"
+   ]
+  },
+  {
+   "id": "ecb4cc8a8d",
+   "op": "NEG",
+   "line": 1796,
+   "before": "if (Cobol.num(f252_WS_DT_REM, CS).compareTo(D0) == 0) {",
+   "after": "if (!(Cobol.num(f252_WS_DT_REM, CS).compareTo(D0) == 0)) {",
+   "verdict": "unreachable",
+   "reason": "the IF WS-DT-REM = 0 test belongs to CALC-DAY-OF-WEEK, a section no PERFORM or GO TO names",
+   "tried": [
+    "parm-forty-customers"
    ]
   }
  ]

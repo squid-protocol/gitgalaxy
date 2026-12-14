@@ -116,6 +116,18 @@
    ]
   },
   {
+   "id": "426f4d001e",
+   "op": "LIT",
+   "line": 58,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "c54c8a4192",
    "op": "LIT",
    "line": 58,
@@ -126,6 +138,18 @@
    "tried": [
     "attack-pf3-back",
     "attack-update-valid-user"
+   ]
+  },
+  {
+   "id": "16b031a3a4",
+   "op": "LIT",
+   "line": 59,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
    ]
   },
   {
@@ -4620,6 +4644,22 @@
    ]
   },
   {
+   "id": "8e1fda9039",
+   "op": "COR",
+   "line": 401,
+   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
+   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
+   "verdict": "equivalent",
+   "reason": "the name is the literal WS-USRSEC-FILE 'USRSEC', so undefinableFile (empty or holding a space) is false and the mutant never hands back the undefined store. They differ only for a region that does not install USRSEC, and there every READ UPDATE and REWRITE command returns FILENOTFOUND from fileFault before it calls a lookup or a save on the store; the eagerly computed exists flag is then ignored. An undefined_files USRSEC input survives",
+   "tried": [
+    "lutype2-blank-entry",
+    "lutype2-enter",
+    "plain-enter",
+    "plain-pf3",
+    "usrsec-not-installed"
+   ]
+  },
+  {
    "id": "cbb4f241c5",
    "op": "LIT",
    "line": 401,
@@ -5660,6 +5700,22 @@
    ]
   },
   {
+   "id": "bb3e727f49",
+   "op": "CON",
+   "line": 607,
+   "before": ".typed(Cousr02cCarddemoCommarea.class, 194, (dto, area) -> in_Cousr02cCarddemoCommarea(dto, area, 0), (dto, area) -> fill_Cousr02cCarddemoCommarea(dto, area, 0))",
+   "after": ".typed(Cousr02cCarddemoCommarea.class, 195, (dto, area) -> in_Cousr02cCarddemoCommarea(dto, area, 0), (dto, area) -> fill_Cousr02cCarddemoCommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "the size 194+1 only sets EIBCALEN when the task states no length. COUSR02C uses EIBCALEN in IF EIBCALEN = 0 (false either way) and in MOVE DFHCOMMAREA(1:EIBCALEN) TO CARDDEMO-COMMAREA, whose 194-byte receiver truncates the extra byte; the RETURN and XCTL COMMAREA is CARDDEMO-COMMAREA, so the byte reaches no output",
+   "tried": [
+    "lutype2-blank-entry",
+    "lutype2-enter",
+    "plain-enter",
+    "plain-pf3",
+    "usrsec-not-installed"
+   ]
+  },
+  {
    "id": "cb4e27a234",
    "op": "LIT",
    "line": 607,
@@ -5683,6 +5739,18 @@
    "tried": [
     "attack-pf3-back",
     "attack-update-valid-user"
+   ]
+  },
+  {
+   "id": "1b3055506b",
+   "op": "DEL",
+   "line": 609,
+   "before": "caBack = ca::toCaller;",
+   "after": "/* caBack = ca::toCaller; */",
+   "verdict": "equivalent",
+   "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
+   "tried": [
+    "caback-commarea-unwritten"
    ]
   },
   {
@@ -5813,6 +5881,18 @@
    "tried": [
     "attack-pf3-back",
     "attack-update-valid-user"
+   ]
+  },
+  {
+   "id": "6f3f664bb4",
+   "op": "DEL",
+   "line": 619,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
+   "tried": [
+    "caback-commarea-unwritten"
    ]
   },
   {
@@ -6388,16 +6468,15 @@
    ]
   },
   {
-   "id": "50820b0d39",
-   "op": "LIT",
-   "line": 689,
-   "before": "region.run(task, \"COUSR02C\", this::runTask);",
-   "after": "region.run(task, \"XOUSR02C\", this::runTask);",
+   "id": "d27f3e795d",
+   "op": "CON",
+   "line": 697,
+   "before": "protected int paragraphCount() { return 11; }",
+   "after": "protected int paragraphCount() { return 12; }",
    "verdict": "equivalent",
-   "reason": "runTask terminal task bookkeeping: CICS task initialization and exception handling for terminal transaction",
+   "reason": "`next == 11` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 10 is reached only as a PERFORM's thru, which returns before the count is read (flow-plumbing)",
    "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
+    "flow-plumbing"
    ]
   },
   {
@@ -6593,6 +6672,18 @@
    "tried": [
     "attack-pf3-back",
     "attack-update-valid-user"
+   ]
+  },
+  {
+   "id": "71616c1b63",
+   "op": "DEL",
+   "line": 794,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
+   "tried": [
+    "caback-commarea-unwritten"
    ]
   },
   {
@@ -6996,6 +7087,22 @@
    "tried": [
     "attack-pf3-back",
     "attack-update-valid-user"
+   ]
+  },
+  {
+   "id": "d15cb3bcfb",
+   "op": "DEL",
+   "line": 1031,
+   "before": "resp8 = task.mapInputResp();",
+   "after": "/* resp8 = task.mapInputResp(); */",
+   "verdict": "equivalent",
+   "reason": "RECEIVE MAP's RESP is stored in WS-RESP-CD and EIBRESP only (mapInputResp is 6, EOC, on a LUTYPE2 end-of-chain input, else 0). COUSR02C never reads EIBRESP and reads WS-RESP-CD only after a later file command has stored its own RESP in it, so the value from RECEIVE is never read. LUTYPE2 inputs with a filled and a blank COUSR2A survive",
+   "tried": [
+    "lutype2-blank-entry",
+    "lutype2-enter",
+    "plain-enter",
+    "plain-pf3",
+    "usrsec-not-installed"
    ]
   },
   {

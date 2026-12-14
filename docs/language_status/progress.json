@@ -1,5 +1,5 @@
 {
- "commit": "024af859c",
+ "commit": "d8f117e24",
  "components": {
   "capabilities": {
    "groups": [
@@ -1126,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-13T22:24:12Z",
+  "as_of": "2026-12-14T01:34:39Z",
   "core": {
    "closed": 282,
    "open": 11,
@@ -1164,8 +1164,8 @@
    "total": 38
   },
   "infra": {
-   "closed": 571,
-   "open": 44,
+   "closed": 572,
+   "open": 43,
    "total": 615
   },
   "measured": true,
@@ -1332,9 +1332,9 @@
     "total": 30
    },
    {
-    "closed": 24,
+    "closed": 25,
     "number": 27,
-    "open": 2,
+    "open": 1,
     "title": "Save Integrity \ud83d\udcbe \u2014 Same Code, Same Answer",
     "total": 26
    },
@@ -1472,16 +1472,16 @@
     "total": 195
    },
    {
-    "closed": 9,
+    "closed": 10,
     "number": 47,
-    "open": 16,
+    "open": 15,
     "title": "Jobol to Java in 1 Easy Step \u2728 \u2014 Proven Det Port, LLM Cleanup, Re-Proved",
     "total": 25
    }
   ],
   "sweep": {
-   "closed": 124,
-   "open": 17,
+   "closed": 125,
+   "open": 16,
    "total": 141
   },
   "title_counts": {

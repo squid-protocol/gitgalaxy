@@ -1,5 +1,5 @@
 {
- "commit": "f2e68f2b0",
+ "commit": "702201231",
  "components": {
   "capabilities": {
    "groups": [
@@ -723,20 +723,20 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 5931,
+     "caught": 5933,
      "closed": 9,
      "closed_caught": 2594,
      "closed_survived": 1817,
      "equivalent": 2210,
      "l5": 9,
      "measured": 25,
-     "mutants": 28670,
+     "mutants": 28724,
      "programs": 44,
      "raw_pct": 52.9,
      "ready": 0,
      "sampled": 11634,
-     "sampled_pct": 40.6,
-     "survived": 5279,
+     "sampled_pct": 40.5,
+     "survived": 5277,
      "unreachable": 208
     },
     "cics-async-api-credit-card-application-example": {
@@ -862,20 +862,20 @@
     }
    },
    "total": {
-    "caught": 16563,
+    "caught": 16565,
     "closed": 28,
     "closed_caught": 5808,
     "closed_survived": 4742,
     "equivalent": 7776,
     "l5": 28,
     "measured": 75,
-    "mutants": 92129,
+    "mutants": 92183,
     "programs": 158,
     "raw_pct": 46.4,
     "ready": 0,
     "sampled": 36615,
     "sampled_pct": 39.7,
-    "survived": 19151,
+    "survived": 19149,
     "unreachable": 1431
    }
   },
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-14T20:04:11Z",
+  "as_of": "2026-12-14T22:31:38Z",
   "core": {
    "closed": 281,
    "open": 12,

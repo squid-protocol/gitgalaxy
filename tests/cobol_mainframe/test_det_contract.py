@@ -134,7 +134,7 @@ def test_write_contract_writes_both_files(tmp_path: Path) -> None:
 
     src = tmp_path / "DEMO.cbl"
     src.write_text(CICS, encoding="utf-8")
-    res = SimpleNamespace(service="Demo", java=JAVA, record_layouts=(), sql_hosts=(), file_layouts=())
+    res = SimpleNamespace(service="Demo", java=JAVA, record_layouts=(), sql_hosts=(), file_layouts=(), source_lines=())
     det_port.write_contract(tmp_path / "port", res, src, "no-such-corpus", "DEMO.cbl", tmp_path)
     assert json.loads((tmp_path / "port/contract/Demo.json").read_text(encoding="utf-8"))["source"] == "DEMO.cbl"
     assert (
@@ -518,3 +518,148 @@ def test_a_contract_without_files_entities_or_screens_says_none() -> None:
     md = K.render_markdown(c)
     for title in ("File records (every byte of each 01)", "VSAM entities", "BMS screens"):
         assert f"## {title}\n\n- none" in md
+
+
+# #10921 slice 5: effects inside copybooks. The contract reads the translator's expanded lines.
+
+HEAD = """\
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-A PIC X(10).
+"""
+
+
+def _expanded(tmp_path: Path, program: str, members: dict[str, str]) -> list[dict]:
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det.source import program_lines
+
+    src = tmp_path / "DEMO.cbl"
+    src.write_text(program, encoding="utf-8")
+    for name, text in members.items():
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    return K.expanded_effects(program_lines(src, []), str(src))
+
+
+def _where(effects: list[dict]) -> list[tuple]:
+    return [(e["kind"], e.get("copybook"), e["line"]) for e in effects]
+
+
+def test_copy_brings_cics_sql_and_display_in_program_order(tmp_path: Path) -> None:
+    program = (
+        HEAD
+        + """\
+       PROCEDURE DIVISION.
+           DISPLAY 'FIRST'.
+           COPY PROCS.
+           EXEC CICS RETURN END-EXEC.
+"""
+    )
+    member = """\
+      * EXEC CICS ABEND END-EXEC.
+           EXEC CICS WRITEQ TS QUEUE('QQ') FROM(WS-A) END-EXEC.
+           EXEC SQL DELETE FROM T WHERE A = :WS-A END-EXEC.
+           DISPLAY 'IN MEMBER'.
+"""
+    effects = _expanded(tmp_path, program, {"PROCS.cpy": member})
+    assert _where(effects) == [
+        ("sysout", None, 7),
+        ("cics", "PROCS.cpy", 2),
+        ("sql", "PROCS.cpy", 3),
+        ("sysout", "PROCS.cpy", 4),
+        ("cics", None, 9),
+    ]
+    assert effects[2]["host_variables"] == ["WS-A"]
+
+
+@pytest.mark.parametrize(
+    "include",
+    [
+        "           EXEC SQL INCLUDE SQLPROC END-EXEC.\n",
+        "           EXEC SQL\n               INCLUDE SQLPROC\n           END-EXEC.\n",
+    ],
+    ids=["one-line", "split"],
+)
+def test_sql_include_of_procedure_code(tmp_path: Path, include: str) -> None:
+    member = "           EXEC SQL COMMIT END-EXEC.\n"
+    effects = _expanded(tmp_path, HEAD + "       PROCEDURE DIVISION.\n" + include, {"SQLPROC.cpy": member})
+    assert [(e["statement"], e["copybook"], e["line"]) for e in effects] == [("COMMIT", "SQLPROC.cpy", 1)]
+
+
+def test_nested_replacing_and_twice(tmp_path: Path) -> None:
+    program = (
+        HEAD
+        + """\
+       PROCEDURE DIVISION.
+           COPY OUTER REPLACING ==QNAME== BY =='ONE'==.
+           COPY OUTER REPLACING ==QNAME== BY =='TWO'==.
+"""
+    )
+    members = {
+        "OUTER.cpy": "           COPY INNER.\n           EXEC CICS DELETEQ TS QUEUE(QNAME) END-EXEC.\n",
+        "INNER.cpy": "           DISPLAY 'INNER'.\n",
+    }
+    effects = _expanded(tmp_path, program, members)
+    assert _where(effects) == [("sysout", "INNER.cpy", 1), ("cics", "OUTER.cpy", 2)] * 2
+    assert [e["options"]["QUEUE"] for e in effects if e["kind"] == "cics"] == ["'ONE'", "'TWO'"]
+
+
+def test_file_control_from_a_copybook(tmp_path: Path) -> None:
+    program = """\
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DEMO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           COPY SELECTS.
+       PROCEDURE DIVISION.
+           GOBACK.
+"""
+    member = "           SELECT IN-FILE ASSIGN TO INFILE\n               ORGANIZATION IS INDEXED.\n"
+    (effect,) = _expanded(tmp_path, program, {"SELECTS.cpy": member})
+    assert (effect["select"], effect["organization"], effect["copybook"], effect["line"]) == (
+        "IN-FILE",
+        "INDEXED",
+        "SELECTS.cpy",
+        1,
+    )
+
+
+def test_a_table_declaration_and_a_literal_are_no_effect() -> None:
+    src = """\
+           EXEC SQL DECLARE CARD.T TABLE (A CHAR(1) NOT NULL) END-EXEC.
+           EXEC SQL DECLARE C1 CURSOR FOR SELECT A FROM T END-EXEC.
+           MOVE 'No more pages to display' TO WS-MSG.
+           DISPLAY 'DO NOT DISPLAY ME'.
+"""
+    effects = K.source_effects(src)
+    assert [(e["kind"], e.get("statement"), e.get("operand")) for e in effects] == [
+        ("sql", "DECLARE", None),
+        ("sysout", None, "'DO NOT DISPLAY ME'"),
+    ]
+
+
+def test_build_contract_and_markdown_name_the_copybook(tmp_path: Path) -> None:
+    lines = [SimpleNamespace(text="    EXEC CICS RETURN END-EXEC.", file="x/PROCS.cpy", line=4)]
+    c = K.build_contract("Demo", JAVA, "", "demo.cbl", source_lines=lines, program="x/demo.cbl")
+    assert "line 4 of `PROCS.cpy`: CICS `RETURN`" in K.render_markdown(c)
+    # with no expanded lines (an Assembler source) the source text is read as written
+    raw = K.build_contract("Demo", JAVA, CICS, "demo.asm")
+    assert raw["effects"] == K.source_effects(CICS)
+
+
+def test_cotrtlic_lists_the_sql_of_its_procedure_copybook() -> None:
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import cics as C
+    from gitgalaxy.tools.cobol_to_java.det.source import program_lines
+
+    corpus = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", ".mainframe_corpora"))
+    app = corpus / "aws-mainframe-modernization-carddemo" / "app"
+    program = app / "app-transaction-type-db2" / "cbl" / "COTRTLIC.cbl"
+    if not program.is_file():
+        pytest.skip("the CardDemo corpus is not fetched")
+    dirs = [program.parent.parent / d for d in ("cpy", "cpy-bms", "dcl")]
+    lines = program_lines(program, [*dirs, app / "cpy", app / "cpy-bms", C.COPY])
+    effects = K.expanded_effects(lines, str(program))
+    assert [(e["statement"], e["line"]) for e in effects if e.get("copybook") == "CSDB2RPY.cpy"] == [("SELECT", 23)]

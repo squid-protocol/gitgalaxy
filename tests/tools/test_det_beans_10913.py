@@ -1,7 +1,11 @@
-"""#10913, proto `beans` (det/beans.py): a det service's file stores, CICS task region and ports as beans."""
+"""#10913, proto `beans` (det/beans.py): a det service's file stores, CICS task region and ports as beans;
+datasets in application.yml."""
+
+from types import SimpleNamespace
 
 import pytest
 
+from gitgalaxy.tools.cobol_to_java.cobol_to_java_batch_forge import _RUNTIME, BatchForge
 from gitgalaxy.tools.cobol_to_java.det import beans
 
 CUSTOMER = (
@@ -235,3 +239,52 @@ def test_apply_dir_writes_one_factory_for_the_project(on, tmp_path):
         "InqService.java",
         "UpdService.java",
     ]
+
+
+# -- slice 3: datasets in application.yml -----------------------------------------------------------------------------
+
+CULTURE = 'server:\n  port: 1\n\ngitgalaxy:\n  # culture\n  culture:\n    zone: "UTC"\n'
+DATASETS = ["A.B.CUSTOMER", "A.LIB(MEM1)", "A.$X.#Y.@Z"]
+
+
+def test_the_datasets_switch_off_leaves_the_resolver_and_yml(monkeypatch):
+    monkeypatch.delenv("GITGALAXY_DET_PROTO", raising=False)
+    assert beans.resolver(_RUNTIME["DatasetResolver"]) == _RUNTIME["DatasetResolver"]
+    assert beans.datasets_yml(CULTURE, DATASETS) == CULTURE
+
+
+@pytest.mark.parametrize("yml", ["server:\n  port: 1\n", CULTURE])
+def test_the_datasets_are_listed_under_one_gitgalaxy_key(on, yml):
+    yaml = pytest.importorskip("yaml")
+    out = yaml.safe_load(beans.datasets_yml(yml, DATASETS))
+    assert out["gitgalaxy"]["datasets"]["names"] == {f"[{n}]": n for n in DATASETS}
+    assert beans.datasets_yml(yml, DATASETS).count("\ngitgalaxy:\n") == 1
+    assert ("culture" in out["gitgalaxy"]) == ("culture" in yml)
+
+
+def test_no_dataset_leaves_the_yml(on):
+    assert beans.datasets_yml(CULTURE, []) == CULTURE
+
+
+def test_the_real_resolver_reads_the_configured_location(on):
+    java = beans.resolver(_RUNTIME["DatasetResolver"])
+    assert "public void setEnvironment(Environment environment)" in java
+    assert 'public DatasetResolver(@Value("${gitgalaxy.datasets.directory:datasets}") String root)' in java
+    assert "root.resolve(dd.dsn())" not in java and "numbers(root.resolve" not in java
+    assert "with a configured location" in java
+
+
+def test_a_resolver_without_an_anchor_is_refused(on):
+    with pytest.raises(ValueError, match="DatasetResolver"):
+        beans.resolver(_RUNTIME["DatasetResolver"].replace("numbers(root.resolve(dsn))", "numbers(x)"))
+
+
+def test_only_flat_catalogued_datasets_are_named():
+    dsns = ["B.FLAT", "A.FLAT", "&&TEMP", "*.STEP1.DD1", "NULLFILE", "A.GDG", "A.GDG.G0001V00"]
+    rows = {dsn: [{"dd": "IN"}] for dsn in dsns} | {"A.LOADLIB": [{"dd": "STEPLIB"}, {"dd": "JOBLIB"}]}
+    forge = SimpleNamespace(
+        enabled=True, applications=[1], file_runtime_only=False, estate_dds=rows, gdg_bases={"A.GDG"}
+    )
+    assert BatchForge.dataset_names(forge) == ["A.FLAT", "B.FLAT"]
+    forge.applications = []
+    assert BatchForge.dataset_names(forge) == []

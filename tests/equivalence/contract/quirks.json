@@ -823,6 +823,342 @@
           "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
           "case": "cbsa-bnkmenu",
           "witness": "pf12-send-text-tsioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/CRDTAGY1.cbl",
+          "line": 159,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-crdtagy1",
+          "witness": "delay-expired"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/CRDTAGY2.cbl",
+          "line": 158,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-crdtagy2",
+          "witness": "delay-invreq-abndfile-disabled"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/CRDTAGY3.cbl",
+          "line": 158,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-crdtagy3",
+          "witness": "delay-invreq-abndfile-disabled"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/CRDTAGY4.cbl",
+          "line": 159,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-crdtagy4",
+          "witness": "delay-expired"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/CRDTAGY5.cbl",
+          "line": 158,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-crdtagy5",
+          "witness": "delay-invreq-abndfile-disabled"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/CREACC.cbl",
+          "line": 484,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-creacc",
+          "witness": "control-select-fails"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/CREACC.cbl",
+          "line": 562,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-creacc",
+          "witness": "control-update-fails"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/CREACC.cbl",
+          "line": 650,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-creacc",
+          "witness": "count-select-fails"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/CREACC.cbl",
+          "line": 727,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-creacc",
+          "witness": "count-update-fails"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/CREACC.cbl",
+          "line": 1034,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-creacc",
+          "witness": "proctran-insert-fails"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/CRECUST.cbl",
+          "line": 1225,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-crecust",
+          "witness": "create-customer--sql-crecust-1168"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/DBCRFUN.cbl",
+          "line": 595,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-dbcrfun",
+          "witness": "proctran-insert-fails-rollback-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/DBCRFUN.cbl",
+          "line": 782,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-dbcrfun",
+          "witness": "rollback-invreq-then-abndproc-afcr-rollback-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/DELACC.cbl",
+          "line": 579,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-delacc",
+          "witness": "delete-current--sql-delacc-521"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/DELCUS.cbl",
+          "line": 417,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-delcus",
+          "witness": "read-ioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/DELCUS.cbl",
+          "line": 543,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-delcus",
+          "witness": "delete-ioerr"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/DELCUS.cbl",
+          "line": 693,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-delcus",
+          "witness": "three-accounts--sql-delcus-636"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/INQACC.cbl",
+          "line": 300,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-inqacc",
+          "witness": "open-connection-lost"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/INQACC.cbl",
+          "line": 380,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-inqacc",
+          "witness": "cursor-close-fails"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/INQACC.cbl",
+          "line": 495,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-inqacc",
+          "witness": "null-statement-date"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/INQACC.cbl",
+          "line": 714,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-inqacc",
+          "witness": "open-fails-link-abndproc-abends-afct-rollback-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/INQACC.cbl",
+          "line": 789,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-inqacc",
+          "witness": "fetch-deadlock-abends-ad2z"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/INQACC.cbl",
+          "line": 902,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-inqacc",
+          "witness": "last-account-sentinel--sql-inqacc-843"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/INQACCCU.cbl",
+          "line": 297,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-inqacccu",
+          "witness": "open-fails-rollback-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/INQACCCU.cbl",
+          "line": 400,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-inqacccu",
+          "witness": "cursor-close-fails-rollback-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/INQACCCU.cbl",
+          "line": 539,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-inqacccu",
+          "witness": "fetch-fails-rollback-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/INQACCCU.cbl",
+          "line": 769,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-inqacccu",
+          "witness": "link-inqcust-abends-afct-rollback-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/INQCUST.cbl",
+          "line": 383,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-inqcust",
+          "witness": "last-customer-notfound-twice"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/INQCUST.cbl",
+          "line": 504,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-inqcust",
+          "witness": "read-abends-afcr-rollback-fails"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/XFRFUN.cbl",
+          "line": 343,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-xfrfun",
+          "witness": "same-account"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/XFRFUN.cbl",
+          "line": 439,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-xfrfun",
+          "witness": "to-not-found-read-second-main-rollback-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/XFRFUN.cbl",
+          "line": 552,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-xfrfun",
+          "witness": "from-null-date-read-first"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/XFRFUN.cbl",
+          "line": 643,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-xfrfun",
+          "witness": "from-null-date-read-second"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/XFRFUN.cbl",
+          "line": 713,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-xfrfun",
+          "witness": "from-not-found-read-second-rollback-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/XFRFUN.cbl",
+          "line": 858,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-xfrfun",
+          "witness": "to-not-found-read-first-else-rollback-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/XFRFUN.cbl",
+          "line": 1142,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-xfrfun",
+          "witness": "to-not-found-read-second-to-rollback-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/XFRFUN.cbl",
+          "line": 1239,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-xfrfun",
+          "witness": "to-select-deadlock-rollback-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/XFRFUN.cbl",
+          "line": 1317,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-xfrfun",
+          "witness": "to-select-minus-911-other-reason"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/XFRFUN.cbl",
+          "line": 1436,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-xfrfun",
+          "witness": "to-update-deadlock-rollback-invreq"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/XFRFUN.cbl",
+          "line": 1517,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-xfrfun",
+          "witness": "to-update-deadlock-retries-exhausted"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/XFRFUN.cbl",
+          "line": 1674,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-xfrfun",
+          "witness": "proctran-insert-storm-drain-923"
+        },
+        {
+          "corpus": "cics-banking-sample-application-cbsa",
+          "source": "src/base/cobol_src/XFRFUN.cbl",
+          "line": 1847,
+          "text": "WS-TIME-NOW-GRP-MM DELIMITED BY SIZE",
+          "case": "cbsa-xfrfun",
+          "witness": "same-account-abndproc-afcr-rollback-invreq"
         }
       ]
     },
@@ -943,6 +1279,8 @@
     "src/base/cobol_src/BNK1TFN.cbl:780": "abend time built as HH:MM:MM like the curated sites, but no scenario of case cbsa-bnk1tfn writes this block's abend record ('SM010 - SEND MAP DATAONLY FAIL.')",
     "src/base/cobol_src/BNK1UAC.cbl:1185": "abend time built as HH:MM:MM like the curated sites, but no scenario of case cbsa-bnk1uac writes this block's abend record ('SM010 - SEND MAP DATAONLY FAIL.')",
     "src/base/cobol_src/BNKMENU.cbl:1088": "abend time built as HH:MM:MM like the curated sites, but no scenario of case cbsa-bnkmenu writes this block's abend record ('SMM010 - SEND MAP DATAONLY FAIL.')",
-    "src/base/cobol_src/BANKDATA.cbl:990": "the initials alphabet reads ...IJLKM... (L and K swapped); case cbsa-bankdata's seeded draws take neither letter, so no output compares it"
+    "src/base/cobol_src/BANKDATA.cbl:990": "the initials alphabet reads ...IJLKM... (L and K swapped); case cbsa-bankdata's seeded draws take neither letter, so no output compares it",
+    "src/base/cobol_src/DELACC.cbl:309": "abend time built as HH:MM:MM like the curated sites, but the RAD010 ACCOUNT select abend needs an SQLCODE other than 0 or +100: the derived SQL fault at that SELECT gives +100, and no scenario of cbsa-delacc or cbsa-delacc-generated writes its record",
+    "src/base/cobol_src/XFRFUN.cbl:792": "abend time built as HH:MM:MM like the curated sites, but the block is behind the l.766 `COMM-FAIL-CODE NOT = '2'` outcome, stated infeasible in infeasible_outcomes/cbsa-xfrfun.json (family G)"
   }
 }

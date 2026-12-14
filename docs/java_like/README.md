@@ -99,7 +99,7 @@ one method per field shape ([stage map](../../tests/java_targets/carddemo-acctup
 | stage | switch | result |
 |---|---|---|
 | REDEFINES record variants | `variants` | MIXED: 13/13 proved; typed share 0.277 → 0.585, but lines +20% and runtime calls +15% (plumbing). Pivot: #10905. Slice 1 (#10905): `release<Family>()` only where the bytes used overlap a typed item of some view; after it 13/13 still proved, typed share 0.586, 861 view switches, 70.84 runtime calls per 100 lines over 42,650 lines (no before-run of the same sample was taken, so no delta is claimed). Slice 2: SEND MAP FROM a variant view makes that view current and reads its typed fields; over 5 SEND MAP programs (translate only) one `release` fewer each, runtime calls per 100 lines 78.17 → 76.54, typed share unchanged. Slice 6: RECEIVE MAP INTO a variant view assigns its typed text and length fields and makes that view current, with no `release` (a JUSTIFY field is placed in its bytes, then read back); the 9 spot cases whose output changed all proved, one `release` fewer each, runtime calls per 100 lines 76.92 → 75.51, lines +1%, typed share unchanged. It keeps the release where INTO is not a whole view, a typed map subfield is a number, a byte subfield overlaps a typed item of the view, or another operand of the command uses the family. Item 2, partial (#10905): each view is now a class under its family's `sealed interface`, holding its own typed fields with `decode()` / `encode()` in place of the `int` switch (mutable classes, not records: a MOVE sets one field and the bytes no field names must be kept). 15/15 proved with the switch on, typed share 0.264 → 0.606 over that sample (switch off → on); against the previous `variants` output (translate only, the 14 cases both translated) view switches and typed fields are unchanged and there are about 20 more lines per program with a view family: a shape change, not a smaller one Slice 5: a view no statement writes a typed field of (initialState's VALUEs aside) is a Java record, decoded whole by one call; its encode() writes nothing. 5 such views over the 13 spot cases (translate only: typed share unchanged, 861 view switches unchanged, 196 lines fewer). Written views stay classes: a MOVE sets one field. `RecordCodec` (#10837) is not used: its encode() blanks the bytes no field names. |
-| GO TO exits, HANDLE ABEND / CONDITION exits | `jumps` (promoted, default of `structured`, #10901) | BETTER: dispatcher programs 62 → 30 of 244; full 313/313 proved |
+| GO TO exits, HANDLE ABEND / CONDITION exits | `jumps` (promoted, default of `structured`, #10901) | BETTER: dispatcher programs 62 → 30 of 244; full 313/313 proved (all four shapes: 315/315 below) |
 | forward skips (labelled block break) | `jumps` (promoted, default of `structured`, #10901) | 13/13 proved; CardDemo THRU-EXIT skips lowered |
 | ending jumps (GO TO into a path that ends the task) | `jumps` (promoted, default of `structured`, #10901) | 30/30 of the still-dispatching cases proved; 27 → 26 |
 | GO TO out of a nested PERFORM (`Leave` caught at the outer PERFORM, #10902) | `jumps` + `det/leaves.py` | a GO TO to the last paragraph (exit) or first (restart, a Db2 deadlock retry) of an outer active PERFORM range, proved static; also a GO TO a SECTION whose first paragraph ends the program is a tail call. COACTUPC, COCRDUPC, XFRFUN leave the dispatcher; the three proved |
@@ -175,6 +175,25 @@ echo "[{\"name\": \"main\", \"dir\": \"$PWD/T\"}]" > manifest.json
 python tests/tools/java_likeness_score.py --manifest manifest.json --out OUT   # OUT/scores.json
 grep -rl 'protected int run(int i)' T | xargs -n1 basename | sort -u | wc -l  # programs with a dispatcher
 python tests/tools/java_spot.py --root S --label main --jobs 2                 # the spot proof
+```
+
+## Full proof of the Java-like profile with all four `jumps` shapes (2026-12-13, #10901)
+
+**315/315 cases proved** at main 5d763da93f: every `tests/equivalence/*/case.json`, profile `--style structured
+--typed --groups --idiomatic`, `--faults all` (main run, fault runs and SQL fault runs), `GITGALAXY_DET_PROTO` unset.
+No case skipped, unproved or with a hole (56,066 of 56,066 statements translated, counted per case). One service in
+these ports still has a paragraph dispatcher: `HcqreadService`.
+
+- The oracle is GnuCOBOL plus our CICS stubs (Db2 cases: a real Db2), not z/OS.
+- Cost on the 12-thread box: 16 batches of about 20 cases, `--jobs 2`, 65 minutes wall (6,556 s of proof time).
+- `det_port.py run` writes `summary.json` only when it ends, so batch it and keep each batch's file to resume:
+
+```sh
+eval "$(python tests/tools/equivalence_env.py --shell)"
+P="--style structured --typed --groups --idiomatic --faults all"
+# per batch of about 20 case names (`det_port.all_cases()`, dealt longest first with `det_port.proof_order`):
+tests/tools/box/heavy-run.sh python tests/tools/det_port.py run $BATCH --work W --jobs 2 $P
+cp W/summary.json results/$N.json   # checkpoint; a case is proved when its row has "proved": true
 ```
 
 ## The model, and the plan (owner, 2026-12-11)

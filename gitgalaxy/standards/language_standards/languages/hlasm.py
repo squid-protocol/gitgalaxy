@@ -335,7 +335,7 @@ DEFINITION: dict[str, Any] = {
         # keyword operands, so a bounded run of non-blank text ending in a comma may
         # precede it). `EPLOC=` and `SF=` name no literal program and do not match.
         "calls_out": re.compile(
-            r"(?:^(?:[A-Z" + NATIONAL + r"@#$][\w@#$]{0,63}[ \t]+)?[ \t]*" + _NAME + r"[ \t]+[^ \t\n]{0,120}=V\("
+            r"(?:^(?:[ \t]+|[A-Z" + NATIONAL + r"@#$][\w@#$]{0,63}[ \t]+|)" + _NAME + r"[ \t]+[^ \t\n]{0,120}=V\("
             r"|" + _STMT + r"DC[ \t]+[0-9]{0,4}V(?:L[0-9]{1,2})?\("
             r"|" + _STMT + r"CALL[ \t]+"
             r"|" + _STMT + r"(?:LINKX?|XCTLX?|LOAD|ATTACHX?)[ \t]+(?:[^ \t\n]{0,200}?,)?EP="

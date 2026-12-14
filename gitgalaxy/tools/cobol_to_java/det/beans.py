@@ -13,8 +13,8 @@ Datasets (slice 3): application.yml carries `gitgalaxy.datasets.names`, each DSN
 `DatasetResolver` reads it through an `@Autowired` setter. A value moves that flat dataset; a generation of a group
 with a configured location is refused by name.
 
-SQL and file ports (slice 4, batch, called and CICS programs): with proto `ports`, the service takes `PortsFactory`
-by constructor and binds `SqlPorts` / `FilePorts` to its own adapter through it.
+SQL, file, DL/I and MQ ports (slices 4 and 5, batch, called and CICS programs): with proto `ports`, the service takes
+`PortsFactory` by constructor and binds `SqlPorts` / `FilePorts` / `DliPorts` / `MqPorts` to its own adapter through it.
 
 A text pass over the finished Java. The harness facades (runTask / handleLink / handleTransaction) keep their
 signatures."""
@@ -25,6 +25,7 @@ import json
 import re
 from pathlib import Path
 
+from gitgalaxy.tools.cobol_to_java.det.ports import FAMILIES
 from gitgalaxy.tools.cobol_to_java.det.program import proto
 
 _SWITCH = re.compile(
@@ -62,8 +63,8 @@ _PORTS_FIELD = "    private final CicsPorts ports = new CicsAdapter();\n"
 _TASK_SET = re.compile(r"^( +)this\.task = task;\n", re.M)
 _FACTORY = "CicsTaskFactory"
 
-# the SQL and file ports as det/ports.Ports.members writes them: (interface, field, adapter)
-_DATA_PORTS = (("SqlPorts", "sqlPorts", "SqlAdapter"), ("FilePorts", "filePorts", "FileAdapter"))
+# every port but CICS's (bound per task), as det/ports.Ports.members writes them: (interface, field, adapter)
+_DATA_PORTS = tuple((i, field, a) for family, (i, a, field, _) in FAMILIES.items() if family != "cics")
 _PORTS_FACTORY = "PortsFactory"
 
 _LOCATION = """    private Environment environment;
@@ -203,7 +204,7 @@ public class {_FACTORY} {{
 
 
 def _data(java: str) -> tuple[str, dict[str, str]]:
-    """The SQL and file ports through `PortsFactory`; a service with neither, or no anchor, is as it was."""
+    """The SQL, file, DL/I and MQ ports through `PortsFactory`; a service with none, or no anchor, is as it was."""
     cls = re.search(r"^public class (\w+)\b", java, re.M)
     package = re.search(r"^package ([\w.]+)\.service;", java, re.M)
     if not (cls and package):
@@ -226,16 +227,16 @@ def _data(java: str) -> tuple[str, dict[str, str]]:
 
 def _ports_factory(package: str) -> str:
     """One per project: the same text whichever service asked for it."""
-    return f"""// gitgalaxy-det-port: the SQL and file ports of the services (#10913)
+    return f"""// gitgalaxy-det-port: the SQL, file, DL/I and MQ ports of the services (#10913)
 package {package}.service;
 
 import org.springframework.stereotype.Component;
 
-/** What a service's SQL and file ports are taken from. Replace this bean to wrap a program's statements. */
+/** What a service's SQL, file, DL/I and MQ ports are taken from. Replace this bean to wrap a program's calls. */
 @Component
 public class {_PORTS_FACTORY} {{
 
-    /** The ports of one program; {{@code adapter}} is the program's own, the statements as translated. */
+    /** The ports of one program; {{@code adapter}} is the program's own, the calls as translated. */
     public <P> P ports(Class<P> type, P adapter) {{
         return adapter;
     }}

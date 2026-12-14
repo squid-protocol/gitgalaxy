@@ -99,10 +99,8 @@ id = "IMP-CSD-006"
 kind = "import"
 title = "PROGRAM(...) written inside a DESCRIPTION value"
 decoy = "string"
-status = "gap"
-issue = 10127
+status = "supported"
 expect = []
-observed = ["csd/APP.csd -> cbl/MAINPGM.cbl"]
 [case.files]
 "csd/APP.csd" = '''
 DEFINE TRANSACTION(APPT) GROUP(APPG)

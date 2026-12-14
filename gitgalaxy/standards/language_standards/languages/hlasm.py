@@ -277,7 +277,15 @@ DEFINITION: dict[str, Any] = {
         + _ID
         + r"{0,63}[ \t]+(?:AIF|AGO|ANOP|MNOTE)"
         + _OPEND
-        + r"|^R[0-9]{1,2}[ \t]+EQU[ \t]+[0-9]{1,2}\b(?:[\s\S]*?^R[0-9]{1,2}[ \t]+EQU[ \t]+[0-9]{1,2}\b){2}",
+        + r"|^R[0-9]{1,2}[ \t]+EQU[ \t]+[0-9]{1,2}\b(?:[\s\S]*?^R[0-9]{1,2}[ \t]+EQU[ \t]+[0-9]{1,2}\b){2}"
+        # IMP-HLASM-002 / IMP-HLASM-009: macro member using COPY..MEND (armasm uses GET/INCLUDE) or
+        # data-only copybook defining HLASM DS/DC storage types (F/H/D/CLn/XLn/PLn).
+        + r"|^[ \t]+MACRO[ \t\r]*\n[\s\S]{0,4000}?^[ \t]+COPY[ \t]+"
+        + _ID
+        + r"{1,8}\b[\s\S]{0,4000}?^[ \t]+MEND\b"
+        + r"|^"
+        + _ID
+        + r"{1,63}[ \t]+(?:DS|DC)[ \t]+[0-9]{0,4}(?:[FHDEXBPZAVY]|CL[0-9]|XL[0-9]|PL[0-9]|BL[0-9])(?![A-Za-z0-9_])",
         re.M | re.I,
     ),
     # Rationale (how_to Step 4 item 8): HLASM is fixed-form -- a `*` in column
@@ -327,7 +335,7 @@ DEFINITION: dict[str, Any] = {
         # keyword operands, so a bounded run of non-blank text ending in a comma may
         # precede it). `EPLOC=` and `SF=` name no literal program and do not match.
         "calls_out": re.compile(
-            r"(?:=V\("
+            r"(?:^(?:[A-Z" + NATIONAL + r"@#$][\w@#$]{0,63}[ \t]+)?[ \t]*" + _NAME + r"[ \t]+[^ \t\n]{0,120}=V\("
             r"|" + _STMT + r"DC[ \t]+[0-9]{0,4}V(?:L[0-9]{1,2})?\("
             r"|" + _STMT + r"CALL[ \t]+"
             r"|" + _STMT + r"(?:LINKX?|XCTLX?|LOAD|ATTACHX?)[ \t]+(?:[^ \t\n]{0,200}?,)?EP="
@@ -634,8 +642,11 @@ DEFINITION: dict[str, Any] = {
         # source (bms verbatim). Macro invocation resolves through SYSLIB too,
         # but an invocation is a call, not a dependency statement.
         "import": re.compile(_STMT + r"COPY[ \t]+[A-Z" + NATIONAL + r"a-z@#$]", re.M | re.I),
-        # _dependency_capture: the copied member name.
-        "_dependency_capture": re.compile(_STMT + r"COPY[ \t]+(" + _ID + r"{1,8})\b", re.M | re.I),
+        # _dependency_capture: the copied member name (COPY or EXEC SQL INCLUDE).
+        "_dependency_capture": re.compile(
+            _STMT + r"(?:COPY|EXEC[ \t]+SQL[ \t]+INCLUDE)[ \t]+(" + _ID + r"{1,8})\b",
+            re.M | re.I,
+        ),
         # ownership (#2882 C1): an author/maintainer tag keyed on a `*`
         # comment line (bms verbatim).
         "ownership": re.compile(

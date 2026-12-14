@@ -25,8 +25,8 @@
 # ==============================================================================
 import bisect
 import re
-from typing import Any
 from collections.abc import Callable
+from typing import Any
 
 _ID = r"[\w@#$]"
 _EXEC_ANY = re.compile(r"(?<![\w@#$])EXEC[ \t\r\n]+[A-Z]+(?![\w@#$])", re.I)
@@ -41,7 +41,38 @@ _LABELLED_UNIT = re.compile(
 # The name may sit on the next line, past the 8-digit sequence field (columns
 # 73-80) that ends the CALL's own line; an identifier never starts with a digit.
 _CALL = re.compile(r"(?<![\w@#$%.])CALL(?:[ \t]*[0-9]{8})?[ \t\r\n]+((?![0-9])" + _ID + r"{1,64})(?![\w@#$])", re.I)
+# CALL-PLI-015: `FETCH SUB TITLE('REALMOD');` overrides the load module name.
+_FETCH_TITLE = re.compile(
+    r"(?<![\w@#$%.])FETCH[ \t\r\n]+((?![0-9])"
+    + _ID
+    + r"{1,64})[ \t\r\n]+TITLE[ \t]*\([ \t]*['\"]([^'\"\n]{1,64})['\"][ \t]*\)",
+    re.I,
+)
+# CALL-PLI-016: `DCL ALIAS EXTERNAL('SUB') ENTRY;` renames the external entry point.
+_DCL_EXTERNAL = re.compile(
+    r"(?<![\w@#$%.])(?:DCL|DECLARE)[ \t\r\n]+((?![0-9])" + _ID + r"{1,64})\b[^;]{0,200}?"
+    r"\bEXT(?:ERNAL)?[ \t]*\([ \t]*['\"]([^'\"\n]{1,64})['\"][ \t]*\)",
+    re.I,
+)
+# CALL-PLI-024: a dimensioned variable `DCL A(4) FIXED;` is an array, so `A(2)` is a subscript, not a call.
+_DCL_ARRAY = re.compile(
+    r"(?<![\w@#$%.])(?:DCL|DECLARE)[ \t\r\n]+((?![0-9])" + _ID + r"{1,64})[ \t]*\([^;]{0,200};",
+    re.I,
+)
 _BLOCK_LIMIT = 2000  # characters one EXEC CICS statement may run over
+
+
+def blank_pli_array_subscripts(text: str) -> str:
+    """Blank `<name>(` references to variables declared with dimensions (arrays) in `text` (CALL-PLI-024)."""
+    arrays: set[str] = set()
+    for m in _DCL_ARRAY.finditer(text):
+        if not re.search(r"\bENTRY\b", m.group(0), re.I):
+            arrays.add(m.group(1).upper())
+    if not arrays:
+        return text
+    names = "|".join(re.escape(n) for n in sorted(arrays))
+    rx = re.compile(rf"(?i)(?<![\w@#$%.])(?<!CALL\s)(?:{names})[ \t]*\(")
+    return rx.sub(lambda m: " " * len(m.group(0)), text)
 
 
 def _statement_end(code: str, start: int) -> int:
@@ -118,6 +149,13 @@ def pli_external_calls(code_stream: str, shielded: Callable[[int], bool] | None 
         return []
     code_stream = blank_sequence_fields(code_stream)  # DSF: `SKRIV_FEILLISTE:  R0015160` / `PROC;`
     local = internal_names(code_stream)
+    aliases: dict[str, str] = {}
+    for m in _DCL_EXTERNAL.finditer(code_stream):
+        if shielded is None or not shielded(m.start()):
+            aliases[m.group(1).upper()] = m.group(2).strip().upper()
+    for m in _FETCH_TITLE.finditer(code_stream):
+        if shielded is None or not shielded(m.start()):
+            aliases[m.group(1).upper()] = m.group(2).strip().upper()
     newlines = [i for i, ch in enumerate(code_stream) if ch == "\n"]
     # #4304 (PL/I side): a CALL inside `EXEC SQL|CICS|DLI ... ;` belongs to that command -- `EXEC SQL CALL
     # MYSCHEMA.GETCUST (:A);` is a Db2 stored procedure, not an entry named after its schema.
@@ -137,12 +175,13 @@ def pli_external_calls(code_stream: str, shielded: Callable[[int], bool] | None 
             continue
         if name in local or (shielded is not None and shielded(m.start())):
             continue
+        target = aliases.get(name, name)
         rows.append(
             {
                 "verb": "CALL",
                 "form": "literal",
                 "operand": name,
-                "target": name,
+                "target": target,
                 "line": bisect.bisect_left(newlines, m.start()) + 1,
             }
         )

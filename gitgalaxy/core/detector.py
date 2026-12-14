@@ -9777,6 +9777,10 @@ class StructuralExtractor:
                             )
                             sats.extend(entry)
                             impact += entry_impact
+                        if lang_id and self.languages.get(lang_id, {}).get("module_level_unit"):
+                            module_sat = self._module_level_unit(code, sats, rules, offset)
+                            if module_sat is not None and module_sat["calls_out_to"]:
+                                sats.append(module_sat)
                     elif lang_id == "m4":
                         mode_name = "Mode_F_M4_Brackets"
                         sats, impact = self._slice_by_m4_brackets(code, rules, offset, spatial_map)

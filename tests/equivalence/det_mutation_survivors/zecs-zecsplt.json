@@ -846,24 +846,6 @@
    "reason": "cx() is called only during commarea initialization; ZECSPLT has no commarea."
   },
   {
-   "id": "a5ee7c7430",
-   "op": "NEG",
-   "line": 168,
-   "before": "if (d == null) {",
-   "after": "if (!(d == null)) {",
-   "verdict": "unreachable",
-   "reason": "ZECSPLT is a PLTPI program executed without a COMMAREA in all scenarios; DTO commarea in_ and fill_ methods are never reached."
-  },
-  {
-   "id": "c28c74c5eb",
-   "op": "ROR",
-   "line": 168,
-   "before": "if (d == null) {",
-   "after": "if (d != null) {",
-   "verdict": "unreachable",
-   "reason": "in_ZecspltDfhcommarea is uncalled in ZECSPLT scenarios."
-  },
-  {
    "id": "10870ef072",
    "op": "DEL",
    "line": 169,
@@ -882,47 +864,11 @@
    "reason": "ZECSPLT is a PLTPI program executed without a COMMAREA in all scenarios; DTO commarea in_ and fill_ methods are never reached."
   },
   {
-   "id": "236ddde894",
-   "op": "ROR",
-   "line": 171,
-   "before": "Cobol.move(d.getDfhcommarea() == null ? \"\" : d.getDfhcommarea(), Field.alphanumeric(s, base + 0, 1, false), CS);",
-   "after": "Cobol.move(d.getDfhcommarea() != null ? \"\" : d.getDfhcommarea(), Field.alphanumeric(s, base + 0, 1, false), CS);",
-   "verdict": "unreachable",
-   "reason": "ZECSPLT is a PLTPI program executed without a COMMAREA in all scenarios; DTO commarea in_ and fill_ methods are never reached."
-  },
-  {
-   "id": "8e0be3d194",
-   "op": "CON",
-   "line": 171,
-   "before": "Cobol.move(d.getDfhcommarea() == null ? \"\" : d.getDfhcommarea(), Field.alphanumeric(s, base + 0, 1, false), CS);",
-   "after": "Cobol.move(d.getDfhcommarea() == null ? \"\" : d.getDfhcommarea(), Field.alphanumeric(s, base + 1, 1, false), CS);",
-   "verdict": "equivalent",
-   "reason": "Mathematical identity operation adding/subtracting 0 has identical value."
-  },
-  {
    "id": "932a103c20",
    "op": "CON",
    "line": 171,
    "before": "Cobol.move(d.getDfhcommarea() == null ? \"\" : d.getDfhcommarea(), Field.alphanumeric(s, base + 0, 1, false), CS);",
    "after": "Cobol.move(d.getDfhcommarea() == null ? \"\" : d.getDfhcommarea(), Field.alphanumeric(s, base + 0, 2, false), CS);",
-   "verdict": "equivalent",
-   "reason": "Mathematical identity operation adding/subtracting 0 has identical value."
-  },
-  {
-   "id": "0dca9b19f0",
-   "op": "CON",
-   "line": 175,
-   "before": "d.setDfhcommarea(Cobol.text(Field.alphanumeric(s, base + 0, 1, false), CS));",
-   "after": "d.setDfhcommarea(Cobol.text(Field.alphanumeric(s, base + 1, 1, false), CS));",
-   "verdict": "equivalent",
-   "reason": "Mathematical identity operation adding/subtracting 0 has identical value."
-  },
-  {
-   "id": "99c801c1ee",
-   "op": "CON",
-   "line": 175,
-   "before": "d.setDfhcommarea(Cobol.text(Field.alphanumeric(s, base + 0, 1, false), CS));",
-   "after": "d.setDfhcommarea(Cobol.text(Field.alphanumeric(s, base + 0, 2, false), CS));",
    "verdict": "equivalent",
    "reason": "Mathematical identity operation adding/subtracting 0 has identical value."
   },
@@ -970,6 +916,19 @@
    "after": "/* System.arraycopy(IMAGE_s_URI_MAP, 0, s_URI_MAP.bytes, 0, IMAGE_s_URI_MAP.length); */",
    "verdict": "equivalent",
    "reason": "Initial working-storage base64 image constants for unused structures or overwritten initial states."
+  },
+  {
+   "id": "41e9f6b423",
+   "op": "DEL",
+   "line": 200,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "ZECSPLT: runTask rebinds `caBack = ca::toCaller` straight after CommareaBinding, and every caBack.run() (abended(), the RETURN, the GOBACK tail) is in code reached only after that line, so the value the deleted reset at line 200 would have left from an earlier task is never run",
+   "tried": [
+    "twice-first",
+    "twice-second-nocomm"
+   ]
   },
   {
    "id": "e37680af95",
@@ -1581,15 +1540,6 @@
    "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
    "verdict": "equivalent",
    "reason": "Restoring thread-local compiler options in runTask finally block has no effect on subsequent tests in the isolated run."
-  },
-  {
-   "id": "cf03e4d79f",
-   "op": "LIT",
-   "line": 309,
-   "before": "region.run(task, \"ZECSPLT\", this::runTask);",
-   "after": "region.run(task, \"XECSPLT\", this::runTask);",
-   "verdict": "equivalent",
-   "reason": "The program name passed to region.run is used only for abend context logging; ZECSPLT never abends."
   },
   {
    "id": "60753a1b5c",

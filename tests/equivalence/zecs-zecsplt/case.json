@@ -7,7 +7,14 @@
  "transid": "ZPLT",
  "clock": "2026/10/01 10:30:15.00",
  "datasets": {},
- "commarea": null,
+ "commarea": {
+  "segments": [
+   {
+    "copybook": "Source/ZECSPLT.cbl",
+    "record": "DFHCOMMAREA"
+   }
+  ]
+ },
  "linked": false,
  "screens": {},
  "scenarios": [
@@ -202,6 +209,21 @@
     ]
    ],
    "why": "the byte[] entry alone, no LINK: the area the entry loads and gives back"
+  },
+  {
+   "name": "plain-entry-typed",
+   "commarea": {
+    "DFHCOMMAREA": "A"
+   },
+   "plain_entry": true,
+   "urimaps": [
+    [
+     "ZC01",
+     "ZC01",
+     "/a*"
+    ]
+   ],
+   "why": "#9630: the facade entered by handleTransaction(transid, request) with the typed DFHCOMMAREA: copied in at offset 0 and compared after the task (ZECSPLT never reads it)"
   }
  ],
  "notes": "zECS's start-up program (ZECSPLT: a PLTPI program, or transaction ZPLT in Source/CSDZECS.rdo). It browses the URIMAP definitions installed in the region (INQUIRE URIMAP START, NEXT until a condition, END; NOHANDLE throughout) and, for each one named 'ZC' + a two-character instance id with no suffix, STARTs that instance's expiration transaction ZX<id> FROM its alias transaction (LENGTH 4), writes 'zECS start ZX<id> for <transaction> <path>' to TD queue '@tdq' (CSSL is PIC X(4) VALUE '@tdq@': the install's placeholder, truncated) and to the console (WRITE OPERATOR). The installed definitions are a fact of the region, stated per scenario on both sides (\"urimaps\": the stub's $GGCICS_URIMAPS, CicsTask.withUrimaps; oracle_assumptions.md X32), following zECS's CSD template Source/CSDZC##.rdo (three URIMAPs per instance). The browse order IBM leaves open (X32): every scenario but two-instances has at most one zECS instance, so nothing compared depends on it; two-instances compares in the order stated, the same on both sides. Every transaction is defined (the case states no CSD transactions), so each START is NORMAL; its expiry is the case's clock + 0 (no INTERVAL). Derived from zECS (github.com/walmartlabs/zECS, Apache-2.0): LICENSE here is the corpus's own, NOTICE names the source and what was derived."

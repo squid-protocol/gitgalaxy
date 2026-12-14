@@ -1,8 +1,8 @@
 """One adapter interface per external resource an estate's programs use, for the shared domain plan (#10923).
 
 The translator's ports give every program its own interfaces, so `ACCTDAT` would get a different adapter in each.
-This reads each program's statements for the files (SELECT ... ASSIGN), CICS files, TS / TD queues and Db2 tables
-they work on. Like the rest of the plan it is advice to the cleanup passes: no translation changes.
+This reads each program's statements for the files (SELECT ... ASSIGN), CICS files, TS / TD queues, Db2 tables,
+programs (LINK / XCTL) and BMS maps (SEND MAP / RECEIVE MAP) they work on. Like the rest of the plan it is advice to the cleanup passes: no translation changes.
 
 A resource a command names with a data item is taken from the item's VALUE only when nothing in the program writes
 the item, its group or what redefines them; otherwise it is listed as unnamed, never guessed.
@@ -32,9 +32,14 @@ KINDS = {
     "ts-queue": ("Queue", "CICS temporary storage queue"),
     "td-queue": ("Queue", "CICS transient data queue"),
     "table": ("Table", "Db2 table"),
+    "program": ("Program", "CICS program"),
+    "bms-map": ("Screen", "BMS map (MAPSET.MAP)"),
 }
 _FILE_COMMANDS = ("READ", "WRITE", "REWRITE", "DELETE", "STARTBR", "READNEXT", "READPREV", "RESETBR", "ENDBR", "UNLOCK")
 _QUEUE_COMMANDS = ("WRITEQ", "READQ", "DELETEQ")
+_PROGRAM_COMMANDS = ("LINK", "XCTL")
+# the symbolic map area a map command uses when it names none: verb -> (the option naming one, the map name's suffix)
+_MAP_AREAS = {"SEND": ("FROM", "O"), "RECEIVE": ("INTO", "I")}
 # options whose argument a command only reads (a resource's name, or the data it sends)
 _READ_ONLY = ("FILE", "DATASET", "QUEUE", "QNAME", "PROGRAM", "MAP", "MAPSET", "TRANSID", "FROM")
 # statement kind -> the parts of it that receive data (None: any reference in it may)
@@ -137,6 +142,23 @@ class _Program:
         if value[0] != "lit" or self._overlaid(found[0]) & self.written:
             return None
         return str(value[1]).rstrip() or None
+
+    def map_use(self, words: list[str], opts: dict) -> tuple[str | None, str, tuple[str, ...]]:
+        """(MAPSET.MAP or None, what it is or what could not be read, its area) of a SEND MAP / RECEIVE MAP."""
+        option, suffix = _MAP_AREAS[words[0]]
+        named = opts.get("MAP") or ""
+        mapset = opts.get("MAPSET") or named  # IBM: MAPSET defaults to the map's name
+        name, group = self.resource(named), self.resource(mapset)
+        explicit = _DATA_NAME.match((opts.get(option) or "").strip())
+        if explicit:
+            areas: tuple[str, ...] = (explicit.group(1).upper(),)
+        else:  # IBM's default, the symbolic map, when the program declares it and the command sends data
+            default = f"{name}{suffix}".upper() if name else ""
+            sends = option not in opts and "MAPONLY" not in opts
+            areas = (default,) if sends and default in self.items else ()
+        if name and group:
+            return f"{group}.{name}", "", areas
+        return None, " ".join((mapset if name else named).split()).upper(), areas
 
     def resource(self, argument: str) -> str | None:
         """The resource a command's argument names: a literal, or a data item that only ever holds one."""
@@ -242,6 +264,14 @@ def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
             if not words:
                 continue
             option: str | None
+            if words[0] in _MAP_AREAS and opts.get("MAP"):
+                verb = f"{words[0]} MAP"
+                resource, missing, areas = program.map_use(words, opts)
+                if resource:
+                    uses.append(("bms-map", resource, verb, areas))
+                else:
+                    unnamed.append((verb, missing))
+                continue
             if words[0] in _FILE_COMMANDS:
                 option, kind = next((o for o in ("FILE", "DATASET") if o in opts), None), "cics-file"
                 verb = "READ UPDATE" if words[0] == "READ" and "UPDATE" in opts else words[0]
@@ -249,6 +279,8 @@ def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
                 option = next((o for o in ("QUEUE", "QNAME") if o in opts), None)
                 kind = "td-queue" if C.command_key(words, opts).endswith(" TD") else "ts-queue"
                 verb = words[0]
+            elif words[0] in _PROGRAM_COMMANDS:
+                option, kind, verb = "PROGRAM", "program", words[0]
             else:
                 continue
             argument = opts.get(option) if option else None
@@ -256,7 +288,9 @@ def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
                 continue
             resource = program.resource(argument)
             areas = tuple(
-                m.group(1).upper() for k in ("INTO", "FROM") if (m := _DATA_NAME.match((opts.get(k) or "").strip()))
+                m.group(1).upper()
+                for k in ("INTO", "FROM", "COMMAREA")
+                if (m := _DATA_NAME.match((opts.get(k) or "").strip()))
             )
             if resource:
                 uses.append((kind, resource, verb, areas))
@@ -305,7 +339,9 @@ def plan_adapters(
             for verb, op in sorted(ops.items())
         ]  # fmt: skip
         programs = sorted({p for op in operations for p in op["programs"]})
+        # a mapset holding the one map of its own name is named once
+        label = ".".join(dict.fromkeys(resource.split("."))) if kind == "bms-map" else resource
         adapters.append({"id": key, "kind": kind, "resource": resource,
-                         "java": name_class(key, resource, KINDS[kind][0]), "package": PACKAGE,
+                         "java": name_class(key, label, KINDS[kind][0]), "package": PACKAGE,
                          "operations": operations, "programs": programs, "shared": len(programs) > 1})  # fmt: skip
     return adapters

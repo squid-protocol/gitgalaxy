@@ -211,3 +211,106 @@ def test_a_program_whose_resources_cannot_be_read_is_listed(tmp_path, monkeypatc
     plan, _ = SD.seed(estate)
     assert plan["adapters_unread"] == [{"program": "cbl/A.cbl", "reason": "ValueError: no procedure"}]
     assert "**Resources not read:** `cbl/A.cbl`" in SD.prompt_section(plan, ["cbl/A.cbl"])
+
+
+def test_link_and_xctl_to_one_program_are_one_adapter_with_its_commarea(tmp_path):
+    estate = _estate(
+        tmp_path,
+        {
+            "cpy/ACCOUNT.cpy": ACCOUNT,
+            "cbl/A.cbl": _program(
+                "A",
+                ("COPY ACCOUNT.",),
+                ("    EXEC CICS LINK PROGRAM('ACCTSRV ') COMMAREA(ACCOUNT-RECORD)", "         END-EXEC."),
+            ),
+            "cbl/B.cbl": _program(
+                "B",
+                ("01 WS-PGM PIC X(8) VALUE 'ACCTSRV'.",),
+                ("    EXEC CICS XCTL PROGRAM(WS-PGM) END-EXEC.",),
+            ),
+            "cbl/C.cbl": _program("C", (), ("    EXEC CICS LINK PROGRAM('OTHER') CHANNEL('C1') END-EXEC.",)),
+        },
+    )
+    plan, _ = SD.seed(estate)
+    adapter = _adapters(plan)["program#ACCTSRV"]
+    assert adapter["java"] == "AcctsrvProgram" and adapter["shared"]
+    assert _verbs(adapter) == ["LINK", "XCTL"]
+    assert adapter["operations"][0]["areas"] == [{"cobol": "ACCOUNT-RECORD", "record": "Account"}]
+    assert adapter["operations"][1]["areas"] == []
+    assert _adapters(plan)["program#OTHER"]["operations"][0]["areas"] == []
+    assert plan["adapters_unnamed"] == []
+    assert "CICS program `ACCTSRV`." in SD.prompt_section(plan, ["cbl/A.cbl"])
+
+
+def test_maps_are_one_adapter_per_mapset_and_map_with_their_symbolic_areas(tmp_path):
+    symbolic = ("01 MENUI PIC X(8).", "01 MENUO PIC X(8).", "01 WS-AREA PIC X(8).")
+    estate = _estate(
+        tmp_path,
+        {
+            "cbl/A.cbl": _program(
+                "A",
+                symbolic,
+                (
+                    "    EXEC CICS SEND MAP('MENU') MAPSET('BANKSET') END-EXEC.",
+                    "    EXEC CICS RECEIVE MAP('MENU') MAPSET('BANKSET') END-EXEC.",
+                ),
+            ),
+            "cbl/B.cbl": _program(
+                "B",
+                (*symbolic, "01 WS-SET PIC X(7) VALUE 'BANKSET'."),
+                (
+                    "    EXEC CICS SEND MAP ('MENU') MAPSET(WS-SET)",
+                    "         FROM(WS-AREA) END-EXEC.",
+                    "    EXEC CICS RECEIVE MAP('MENU') MAPSET(WS-SET)",
+                    "         INTO(WS-AREA) END-EXEC.",
+                ),
+            ),
+            "cbl/C.cbl": _program(
+                "C",
+                symbolic,
+                (
+                    "    EXEC CICS SEND MAP('MENU') MAPONLY END-EXEC.",
+                    "    EXEC CICS SEND MAP('MENU') MAPSET('OTHSET') MAPONLY END-EXEC.",
+                    "    EXEC CICS SEND MAP('BARE') END-EXEC.",
+                    "    EXEC CICS SEND TEXT FROM(WS-AREA) END-EXEC.",
+                    "    EXEC CICS SEND CONTROL ERASE END-EXEC.",
+                ),
+            ),
+        },
+    )
+    plan, _ = SD.seed(estate)
+    adapters = _adapters(plan)
+    assert sorted(adapters) == ["bms-map#BANKSET.MENU", "bms-map#BARE.BARE", "bms-map#MENU.MENU",
+                                "bms-map#OTHSET.MENU"]  # fmt: skip
+    shared = adapters["bms-map#BANKSET.MENU"]
+    assert shared["java"] == "BanksetMenuScreen" and shared["programs"] == ["cbl/A.cbl", "cbl/B.cbl"]
+    assert _verbs(shared) == ["RECEIVE MAP", "SEND MAP"]
+    assert [op["java"] for op in shared["operations"]] == ["receiveMap", "sendMap"]
+    assert [[a["cobol"] for a in op["areas"]] for op in shared["operations"]] == [
+        ["MENUI", "WS-AREA"],
+        ["MENUO", "WS-AREA"],
+    ]
+    assert adapters["bms-map#MENU.MENU"]["java"] == "MenuScreen"
+    assert adapters["bms-map#MENU.MENU"]["operations"][0]["areas"] == []  # MAPONLY sends no data
+    assert adapters["bms-map#BARE.BARE"]["operations"][0]["areas"] == []  # no BAREO declared
+    assert plan["adapters_unnamed"] == []
+
+
+@pytest.mark.parametrize(
+    "command, what, names",
+    [
+        ("LINK PROGRAM(WS-NAME)", "LINK PROGRAM", "WS-NAME"),
+        ("XCTL PROGRAM(WS-NAME)", "XCTL PROGRAM", "WS-NAME"),
+        ("SEND MAP(WS-NAME) MAPSET('BANKSET')", "SEND MAP", "WS-NAME"),
+        ("SEND MAP(WS-NAME)", "SEND MAP", "WS-NAME"),
+        ("RECEIVE MAP('MENU') MAPSET(WS-NAME)", "RECEIVE MAP", "WS-NAME"),
+    ],
+    ids=["link", "xctl", "map", "map-without-mapset", "mapset"],
+)
+def test_a_program_or_map_named_at_run_time_is_never_guessed(tmp_path, command, what, names):
+    body = ("    MOVE WS-OTHER TO WS-NAME.", f"    EXEC CICS {command} END-EXEC.")
+    storage = ("01 WS-NAME PIC X(8) VALUE 'MENU'.", "01 WS-OTHER PIC X(8).")
+    estate = _estate(tmp_path, {"cbl/A.cbl": _program("A", storage, body)})
+    plan, _ = SD.seed(estate)
+    assert plan["adapters"] == []
+    assert plan["adapters_unnamed"] == [{"program": "cbl/A.cbl", "command": what, "names": names}]

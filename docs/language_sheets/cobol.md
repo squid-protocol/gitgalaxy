@@ -37,7 +37,7 @@ weakest review behind a field in each corpus; the mix column counts facts per ti
 | CICS resources | 3,699 | 3,699 | 3,699 | 448 cross_verified, 3,251 sample_verified |
 | unit extents | 2,923 | 2,922 | 2,923 | 186 cross_verified, 2,024 llm_verified, 713 draft |
 | copybook layouts | 2,759 | 2,759 | 2,759 | 628 cross_verified, 2,131 sample_verified |
-| intra-program edges | 2,717 | 2,709 | 2,709 | 178 cross_verified, 1,811 llm_verified, 728 draft |
+| intra-program edges | 2,717 | 2,709 | 2,710 | 178 cross_verified, 1,811 llm_verified, 728 draft |
 | units of work and handlers | 2,643 | 2,643 | 2,643 | 882 cross_verified, 1,761 sample_verified |
 | units | 2,527 | 2,527 | 2,527 | 2,527 cross_verified |
 | CICS RIDFLD | 781 | 781 | 781 | 92 cross_verified, 689 sample_verified |

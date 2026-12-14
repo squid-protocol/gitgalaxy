@@ -1,5 +1,5 @@
 {
- "commit": "46e9f8adb",
+ "commit": "d1de56858",
  "components": {
   "capabilities": {
    "groups": [
@@ -730,7 +730,7 @@
      "equivalent": 2210,
      "l5": 9,
      "measured": 25,
-     "mutants": 28642,
+     "mutants": 28670,
      "programs": 44,
      "raw_pct": 52.9,
      "ready": 0,
@@ -869,12 +869,12 @@
     "equivalent": 7776,
     "l5": 28,
     "measured": 75,
-    "mutants": 92101,
+    "mutants": 92129,
     "programs": 158,
     "raw_pct": 46.4,
     "ready": 0,
     "sampled": 36615,
-    "sampled_pct": 39.8,
+    "sampled_pct": 39.7,
     "survived": 19151,
     "unreachable": 1431
    }
@@ -1192,10 +1192,10 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-14T16:49:40Z",
+  "as_of": "2026-12-14T19:53:43Z",
   "core": {
-   "closed": 282,
-   "open": 11,
+   "closed": 281,
+   "open": 12,
    "total": 293
   },
   "core_last_window": {
@@ -1216,11 +1216,11 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "77 days",
+  "eta": "84 days",
   "frontier": {
-   "closed": 161,
+   "closed": 162,
    "found_last_window": 0,
-   "open": 75,
+   "open": 74,
    "total": 236
   },
   "frontier_milestone": {
@@ -1230,8 +1230,8 @@
    "total": 38
   },
   "infra": {
-   "closed": 572,
-   "open": 43,
+   "closed": 573,
+   "open": 42,
    "total": 615
   },
   "measured": true,
@@ -1440,11 +1440,11 @@
     "total": 21
    },
    {
-    "closed": 8,
+    "closed": 7,
     "number": 33,
-    "open": 8,
+    "open": 5,
     "title": "Training Montage 2 \ud83c\udfcb\ufe0f \u2014 Prepping for Blind Draw 2",
-    "total": 16
+    "total": 12
    },
    {
     "closed": 34,
@@ -1517,9 +1517,9 @@
     "total": 0
    },
    {
-    "closed": 146,
+    "closed": 147,
     "number": 44,
-    "open": 21,
+    "open": 20,
     "title": "Runtimes \u2699\ufe0f \u2014 cobolrt, the COBOL Runtime for Java",
     "total": 167
    },
@@ -1531,9 +1531,9 @@
     "total": 80
    },
    {
-    "closed": 181,
+    "closed": 182,
     "number": 46,
-    "open": 14,
+    "open": 13,
     "title": "Mainframe Coverage \ud83d\udda5\ufe0f \u2014 Languages, Dialects & Eras",
     "total": 195
    },
@@ -1556,7 +1556,7 @@
     "total": 155
    },
    "cobol": {
-    "closed": 160,
+    "closed": 162,
     "total": 169
    }
   },

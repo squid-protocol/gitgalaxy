@@ -23,10 +23,12 @@ statuses are read from the catalogs at render time.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | [ada](#ada) | 524 | 5 | 12 | 9.4% | 0.0% | 28.9% | 61.7% | 5 | 95.5% | 0.0% | 0.0% | 4.5% |
 | [apex](#apex) | 194 | 7 | 57 | 41.0% | 51.3% | 4.9% | 2.8% | 1 | 0.0% | 100% | 0.0% | 0.0% |
+| [bms](#bms) | 74 | 0 | 0 | - | - | - | - | 0 | - | - | - | - |
 | [c](#c) | 259,086 | 166 | 20 | 81.5% | 0.0% | 2.9% | 15.6% | 3 | 99.9% | 0.0% | 0.1% | 0.0% |
 | [cobol](#cobol) | 6,007 | 33 | 32 | 99.6% | 0.0% | 0.0% | 0.0% | 7 | 99.4% | 0.0% | 0.0% | 0.6% |
 | [cpp](#cpp) | 65,455 | 83 | 36 | 91.6% | 0.0% | 0.3% | 8.2% | 3 | 100% | 0.0% | 0.0% | 0.0% |
 | [crystal](#crystal) | 2,533 | 5 | 83 | 51.7% | 0.0% | 0.0% | 48.3% | 11 | 94.2% | 0.0% | 5.4% | 0.3% |
+| [csd](#csd) | 23 | 7 | 0 | - | - | - | - | 4 | 100% | 0.0% | 0.0% | 0.0% |
 | [csharp](#csharp) | 55,205 | 33 | 124 | 80.6% | 0.0% | 0.0% | 19.4% | 5 | 100% | 0.0% | 0.0% | 0.0% |
 | [dart](#dart) | 32,692 | 7 | 144 | 46.2% | 15.2% | 0.4% | 38.2% | 38 | 36.3% | 53.8% | 0.8% | 9.0% |
 | [elixir](#elixir) | 812 | 7 | 249 | 32.7% | 0.0% | 4.0% | 63.3% | 67 | 87.0% | 0.0% | 3.3% | 9.8% |
@@ -36,6 +38,7 @@ statuses are read from the catalogs at render time.
 | [go](#go) | 47,826 | 24 | 117 | 68.8% | 0.0% | 0.9% | 30.3% | 19 | 96.3% | 0.0% | 0.0% | 3.7% |
 | [groovy](#groovy) | 11,185 | 36 | 34 | 66.2% | 30.0% | 0.0% | 3.8% | 10 | 93.0% | 0.0% | 6.9% | 0.2% |
 | [haskell](#haskell) | 566 | 8 | 135 | 49.5% | 17.4% | 2.6% | 28.6% | 24 | 72.7% | 24.6% | 0.0% | 2.7% |
+| [hlasm](#hlasm) | 2,969 | 23 | 9 | 100% | 0.0% | 0.0% | 0.0% | 1 | 100% | 0.0% | 0.0% | 0.0% |
 | [java](#java) | 78,264 | 61 | 140 | 59.3% | 23.2% | 0.2% | 17.3% | 4 | 99.5% | 0.0% | 0.5% | 0.0% |
 | [javascript](#javascript) | 168,711 | 325 | 650 | 82.6% | 0.0% | 0.0% | 16.7% | 183 | 60.7% | 0.0% | 0.0% | 39.3% |
 | [jcl](#jcl) | 2,702 | 23 | 9 | 96.9% | 0.0% | 0.0% | 3.1% | 2 | 100% | 0.0% | 0.0% | 0.0% |
@@ -48,10 +51,11 @@ statuses are read from the catalogs at render time.
 | [ocaml](#ocaml) | 341 | 5 | 41 | 63.8% | 0.0% | 15.5% | 20.8% | 13 | 87.4% | 0.0% | 0.0% | 12.6% |
 | [perl](#perl) | 9,173 | 50 | 389 | 17.2% | 2.6% | 49.3% | 30.7% | 147 | 34.2% | 0.0% | 2.4% | 63.4% |
 | [php](#php) | 54,645 | 26 | 86 | 80.0% | 0.0% | 2.8% | 17.2% | 18 | 97.4% | 0.0% | 1.3% | 1.3% |
+| [pli](#pli) | 1,494 | 4 | 10 | 33.9% | 0.0% | 0.0% | 66.1% | 2 | 100% | 0.0% | 0.0% | 0.0% |
 | [powershell](#powershell) | 1,020 | 47 | 279 | 77.2% | 0.0% | 3.1% | 19.7% | 57 | 23.2% | 0.0% | 45.9% | 30.9% |
 | [python](#python) | 108,806 | 336 | 158 | 98.2% | 0.0% | 0.0% | 1.8% | 256 | 87.3% | 0.0% | 0.0% | 12.7% |
 | [r](#r) | 438 | 13 | 22 | 80.5% | 0.0% | 0.0% | 19.5% | 15 | 58.9% | 0.0% | 0.0% | 41.1% |
-| [rexx](#rexx) | 121 | 13 | 13 | 56.7% | 18.4% | 24.9% | 0.0% | 2 | 0.0% | 0.0% | 100% | 0.0% |
+| [rexx](#rexx) | 121 | 13 | 13 | 100% | 0.0% | 0.0% | 0.0% | 2 | 100% | 0.0% | 0.0% | 0.0% |
 | [ruby](#ruby) | 21,761 | 29 | 999 | 77.7% | 0.2% | 0.0% | 22.0% | 113 | 91.6% | 0.0% | 0.0% | 8.2% |
 | [rust](#rust) | 63,495 | 58 | 132 | 80.4% | 0.0% | 0.2% | 19.4% | 57 | 64.0% | 0.0% | 1.9% | 34.1% |
 | [scala](#scala) | 859 | 9 | 87 | 67.2% | 0.0% | 0.6% | 32.2% | 5 | 100% | 0.0% | 0.0% | 0.0% |
@@ -62,6 +66,35 @@ statuses are read from the catalogs at render time.
 | [tcl](#tcl) | 1,452 | 7 | 330 | 75.9% | 1.0% | 6.9% | 14.9% | 35 | 90.0% | 0.0% | 2.6% | 7.4% |
 | [typescript](#typescript) | 157,693 | 168 | 1078 | 75.6% | 0.0% | 0.0% | 24.1% | 247 | 44.6% | 0.0% | 0.0% | 55.4% |
 | [zig](#zig) | 7,035 | 27 | 81 | 51.0% | 0.0% | 21.9% | 27.1% | 27 | 38.8% | 0.0% | 0.2% | 61.0% |
+
+## Cross-language edges
+
+Edges whose caller and target are in different languages, plus CICS program transfers
+(`EXEC CICS LINK` / `XCTL` / `LOAD` / `START`). Percentages are by mined uses where available, else
+by catalog cases.
+
+![cross-language edges](cross_language.svg)
+
+| boundary | shapes | cases | uses | supported | partly | known gap | out of contract |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `groovy -> java` | 1 | 1 | 37,098 | 100% | 0.0% | 0.0% | 0.0% |
+| `jcl -> cobol` | 4 | 9 | 3,438 | 100% | 0.0% | 0.0% | 0.0% |
+| `fortran -> c` | 2 | 2 | 1,430 | 0.0% | 0.0% | 100% | 0.0% |
+| `pli -> pli (CICS)` | 3 | 3 | 1,402 | 100% | 0.0% | 0.0% | 0.0% |
+| `cobol -> cobol (CICS)` | 4 | 7 | 683 | 42.3% | 0.0% | 0.0% | 57.7% |
+| `csd -> cobol` | 4 | 5 | 335 | 100% | 0.0% | 0.0% | 0.0% |
+| `zig -> c` | 1 | 1 | 189 | 0.0% | 0.0% | 100% | 0.0% |
+| `rexx -> cobol` | 4 | 4 | 9 | 100% | 0.0% | 0.0% | 0.0% |
+| `html -> javascript` | 13 | 16 | - | 87.5% | 0.0% | 12.5% | 0.0% |
+| `yacc -> c` | 5 | 7 | - | 57.1% | 0.0% | 42.9% | 0.0% |
+| `hlasm -> hlasm (CICS)` | 5 | 5 | - | 80.0% | 0.0% | 0.0% | 20.0% |
+| `html -> css` | 3 | 3 | - | 100% | 0.0% | 0.0% | 0.0% |
+| `assembly -> c` | 2 | 2 | - | 0.0% | 0.0% | 100% | 0.0% |
+| `easytrieve -> cobol` | 2 | 2 | - | 0.0% | 0.0% | 100% | 0.0% |
+| `sqlite -> c` | 2 | 2 | - | 100% | 0.0% | 0.0% | 0.0% |
+| `dockerfile -> shell` | 1 | 1 | - | 0.0% | 0.0% | 0.0% | 100% |
+
+Known cross-language gaps: `fortran -> c`: IMP-FTN-015, IMP-FTN-016; `zig -> c`: IMP-ZIG-012; `html -> javascript`: IMP-HTML-024, IMP-HTML-025; `yacc -> c`: CALL-YACC-002, CALL-YACC-003, CALL-YACC-004; `assembly -> c`: IMP-ASM-007, IMP-ASM-008; `easytrieve -> cobol`: CALL-EZT-005, CALL-EZT-006.
 
 ## ada
 
@@ -126,6 +159,12 @@ Known gaps by uses:
 | `call:chained+in-accessor` | 5 | 2 | Known gap | CALL-APX-024 |
 
 Catalog shapes not seen in the mined sources: 3.
+
+## bms
+
+![bms](bms.svg)
+
+Catalog shapes not seen in the mined sources: 1.
 
 ## c
 
@@ -221,6 +260,10 @@ Known gaps by uses:
 |---|---:|---:|---|---|
 | `import:include+scoped` | 211 | 4 | Known gap | IMP-CR-010, IMP-CR-016 |
 | `import:extend+scoped` | 3 | 1 | Known gap | IMP-CR-012 |
+
+## csd
+
+![csd](csd.svg)
 
 ## csharp
 
@@ -471,6 +514,18 @@ Known gaps by uses:
 | `import:module` | 1,764 | 8 | Partly supported | IMP-HS-001, IMP-HS-014, IMP-HS-015, IMP-HS-016 |
 
 Catalog shapes not seen in the mined sources: 4.
+
+## hlasm
+
+![hlasm](hlasm.svg)
+
+Most-written untested shapes (most repositories first): the next catalog cases.
+
+| shape | uses | repos | family |
+|---|---:|---:|---|
+| `call:cics-start+identifier` | 1 | 1 | cics |
+
+Catalog shapes not seen in the mined sources: 15.
 
 ## java
 
@@ -806,6 +861,19 @@ Known gaps by uses:
 
 Catalog shapes not seen in the mined sources: 2.
 
+## pli
+
+![pli](pli.svg)
+
+Most-written untested shapes (most repositories first): the next catalog cases.
+
+| shape | uses | repos | family |
+|---|---:|---:|---|
+| `call:function+undeclared` | 45,340 | 3 | function |
+| `call:cics-xctl+identifier` | 55 | 2 | cics |
+
+Catalog shapes not seen in the mined sources: 15.
+
 ## powershell
 
 ![powershell](powershell.svg)
@@ -891,20 +959,6 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 | shape | uses | repos | family |
 |---|---:|---:|---|
 | `call:function+builtin+string` | 4 | 1 | routine |
-
-Known gaps by uses:
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:function` | 2,119 | 8 | Known gap | CALL-REXX-008, CALL-REXX-009, CALL-REXX-018 |
-| `call:call` | 1,670 | 8 | Partly supported | CALL-REXX-001, CALL-REXX-002, CALL-REXX-003, CALL-REXX-004, CALL-REXX-017 |
-| `call:signal` | 83 | 3 | Known gap | CALL-REXX-013 |
-| `call:signal-on` | 43 | 2 | Known gap | CALL-REXX-016 |
-| `call:host-link` | 8 | 1 | Known gap | CALL-REXX-023 |
-| `call:host-select+cmd` | 5 | 2 | Known gap | CALL-REXX-026 |
-| `call:host-link+attach` | 1 | 1 | Known gap | CALL-REXX-024 |
-| `import:include` | 4 | 2 | Known gap | IMP-REXX-001 |
-| `import:requires` | 2 | 2 | Known gap | IMP-REXX-002 |
 
 Catalog shapes not seen in the mined sources: 9.
 

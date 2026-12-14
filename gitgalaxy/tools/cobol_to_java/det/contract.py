@@ -5,8 +5,10 @@ module derives the part of that contract the translator and the COBOL source alr
 
 - ``entry_points``: the service's public method signatures (``runTask``, ``handleLink``, ``runBatch``, ...);
 - ``records``: the LINKAGE records the idiomatic passes made (name, COBOL layout offsets and lengths);
-- ``effects``: every external effect in the COBOL source, each with its line: EXEC CICS commands with their options,
-  EXEC SQL statements with their host variables, FILE-CONTROL files, and DISPLAY (SYSOUT);
+- ``effects``: every external effect in the program as the translator expanded it (COPY and EXEC SQL INCLUDE members
+  included), each with its line and, from a member, the member's file: EXEC CICS commands with their options, EXEC SQL
+  statements with their host variables, FILE-CONTROL files, and DISPLAY (SYSOUT). An Assembler source is read as written
+  (its lowered lines do not number like the source);
 - ``quirks``: byte-exact behaviour the port reproduces on purpose, from a curated file, each with its COBOL line and a
   case that compares it. A quirk whose quoted line no longer matches the source is refused by name;
 - ``rulings``: the owner rulings that apply to the program, from a register;
@@ -31,7 +33,7 @@ from typing import Any
 from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -43,23 +45,29 @@ _SELECT = re.compile(
 )
 _ORG = re.compile(r"\bORGANIZATION\s+(?:IS\s+)?([A-Z-]+)", re.I)
 _DISPLAY = re.compile(r"(?<![A-Z0-9-])DISPLAY(?![A-Z0-9-])(.*)", re.I)
+_LITERAL = re.compile("'[^'\\n]*'|\"[^\"\\n]*\"")
 _HOST = re.compile(r":([A-Za-z][A-Za-z0-9-]*)")
+# a DCLGEN table declaration: the precompiler reads it and nothing runs
+_DECLARE_TABLE = re.compile(r"\ADECLARE\s+[A-Z0-9_#@$.-]+\s+TABLE\b", re.I)
+
+
+def _joined(bodies: list[str]) -> tuple[str, list[int]]:
+    """Code lines (inline comments cut) as one text, with the offset of each line start."""
+    out: list[str] = []
+    starts: list[int] = []
+    pos = 0
+    for raw in bodies:
+        body = raw.split("*>")[0]
+        starts.append(pos)
+        out.append(body)
+        pos += len(body) + 1
+    return "\n".join(out), starts
 
 
 def _code_text(source: str) -> tuple[str, list[int]]:
     """Fixed-format source as one text of columns 8-72 (comment lines blank), with the offset of each line start, so a
     match position maps back to its source line."""
-    out: list[str] = []
-    starts: list[int] = []
-    pos = 0
-    for raw in source.splitlines():
-        indicator = raw[6:7]
-        body = "" if indicator in ("*", "/") else raw[7:72]
-        body = body.split("*>")[0]
-        starts.append(pos)
-        out.append(body)
-        pos += len(body) + 1
-    return "\n".join(out), starts
+    return _joined(["" if raw[6:7] in ("*", "/") else raw[7:72] for raw in source.splitlines()])
 
 
 def _line_of(starts: list[int], pos: int) -> int:
@@ -100,28 +108,49 @@ def _sql_effect(line: int, body: str) -> dict[str, Any]:
     }
 
 
-def source_effects(source: str) -> list[dict[str, Any]]:
-    """Every external effect in a COBOL source text, in source order."""
-    text, starts = _code_text(source)
-    effects: list[dict[str, Any]] = []
+def _scan(text: str, starts: list[int]) -> list[dict[str, Any]]:
+    """Every external effect in `text`, in text order; ``line`` is the 1-based line of `text`."""
+    found: list[tuple[int, str, dict[str, Any]]] = []
     masked = list(text)
     for m in _EXEC.finditer(text):
         line = _line_of(starts, m.start())
         body = m.group(2)
-        effects.append(_cics_effect(line, body) if m.group(1).upper() == "CICS" else _sql_effect(line, body))
+        cics = m.group(1).upper() == "CICS"
+        if cics or not _DECLARE_TABLE.match(body.strip()):
+            effect = _cics_effect(line, body) if cics else _sql_effect(line, body)
+            found.append((line, effect["kind"], effect))
         for i in range(m.start(), m.end()):  # no DISPLAY / SELECT inside an EXEC block is a COBOL statement
             if masked[i] != "\n":
                 masked[i] = " "
     rest = "".join(masked)
     for m in _SELECT.finditer(rest):
         org = _ORG.search(rest[m.end() : m.end() + 400].split(" SELECT ")[0])
-        effects.append({"kind": "file", "line": _line_of(starts, m.start()), "select": m.group(1).upper(),
-                        "assign": m.group(2).strip("'\".").upper(),
-                        "organization": org.group(1).upper() if org else "SEQUENTIAL"})  # fmt: skip
-    for m in _DISPLAY.finditer(rest):
-        operand = " ".join(m.group(1).split()).rstrip(".")
-        effects.append({"kind": "sysout", "line": _line_of(starts, m.start()), "operand": operand[:120]})
-    effects.sort(key=lambda e: (e["line"], e["kind"]))
+        line = _line_of(starts, m.start())
+        found.append((line, "file", {"kind": "file", "line": line, "select": m.group(1).upper(),
+                                     "assign": m.group(2).strip("'\".").upper(),
+                                     "organization": org.group(1).upper() if org else "SEQUENTIAL"}))  # fmt: skip
+    bare = _LITERAL.sub(lambda m: "_" * len(m.group(0)), rest)  # a literal that says "display" is no statement
+    for m in _DISPLAY.finditer(bare):
+        operand = " ".join(rest[m.start(1) : m.end(1)].split()).rstrip(".")
+        line = _line_of(starts, m.start())
+        found.append((line, "sysout", {"kind": "sysout", "line": line, "operand": operand[:120]}))
+    return [effect for _, _, effect in sorted(found, key=lambda f: (f[0], f[1]))]
+
+
+def source_effects(source: str) -> list[dict[str, Any]]:
+    """Every external effect in one fixed-format COBOL source text, in source order (no COPY is expanded)."""
+    return _scan(*_code_text(source))
+
+
+def expanded_effects(lines: list | tuple, program: str) -> list[dict[str, Any]]:
+    """Every external effect of the expanded program `lines` (``det.source.Line``), in the order the program reads them.
+    ``line`` is the line in the file that holds the effect; an effect from a member also names it (``copybook``)."""
+    effects = _scan(*_joined([ln.text for ln in lines]))
+    for e in effects:
+        at = lines[e["line"] - 1]
+        e["line"] = at.line
+        if at.file != program:
+            e["copybook"] = Path(at.file).name
     return effects
 
 
@@ -380,8 +409,12 @@ def build_contract(
     files: list | tuple = (),
     entities: list | tuple = (),
     screens: list | tuple = (),
+    source_lines: list | tuple = (),
+    program: str = "",
 ) -> dict:
-    """The contract of one translated program: `java` is its service class text, `source` its COBOL text."""
+    """The contract of one translated program: `java` is its service class text, `source` its COBOL text,
+    `source_lines` the translator's expanded lines of it and `program` the path they give its own lines. Without
+    lines (an Assembler source) only `source` is read."""
     records = [
         {
             "type": r.type_name,
@@ -398,7 +431,7 @@ def build_contract(
         "source": source_name,
         "entry_points": COMP._public_entry_signatures(service, java),
         "records": records,
-        "effects": source_effects(source),
+        "effects": expanded_effects(source_lines, program) if source_lines else source_effects(source),
         "host_variables": list(host_variables),
         "dtos": list(dtos),
         "files": list(files),
@@ -415,6 +448,8 @@ def to_json(contract: dict) -> str:
 
 def _effect_line(e: dict[str, Any]) -> str:
     where = f"line {e['line']}"
+    if "copybook" in e:
+        where += f" of `{e['copybook']}`"
     if e["kind"] == "cics":
         if e.get("verb") is None:
             return f"- {where}: CICS (unparsed, keep as is): `{e['text']}`"

@@ -152,7 +152,7 @@ DEFINITION: dict[str, Any] = {
         # and ooRexx message sends `~method`.
         "_calls_out_file_pass": _rexx_file_calls,
         "calls_out": re.compile(
-            r"(?i)(?<![\w@#$])(?:"
+            r"(?i)(?<![\w@#$~])(?:"
             r"CALL[ \t]+(?:ON[ \t]+[A-Z]+[ \t]+NAME[ \t]+|(?!ON\b|OFF\b|VALUE\b))([A-Z@#$][\w@#$]*)"
             r"|SIGNAL[ \t]+(?:ON[ \t]+[A-Z]+[ \t]+NAME[ \t]+|(?!ON\b|OFF\b|VALUE\b))([A-Z@#$][\w@#$]*)"
             r"|(?!(?:IF|THEN|ELSE|WHEN|OTHERWISE|SELECT|DO|WHILE|UNTIL|FOREVER|END|RETURN|EXIT|SAY|PARSE|ARG"

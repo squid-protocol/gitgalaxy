@@ -225,6 +225,8 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   alias (`pack_` before a use, `unpack_` after a write). An 88 on an alias or a synced group packs before its test. A
   pair with no `X` view, or with a signed DISPLAY view (reading it rewrites the sign byte), stays bytes, and so do
   the bytes under a signed DISPLAY alias of a group.
+  #10912 progress: under `--idiomatic`, (in)equality of an elementary `PIC X` item with a literal, SPACES, ZEROS or
+  LOW-VALUES is `Cobol.text(item, CS).equals(...)`, the value padded or repeated to the item's width.
 - **C. Cleanup-pass work** (det only if it falls out cheaply): #10907 domain records and enums, #10908
   constructors and lists, #10909 house idioms, #10911 inlining, #10915 naming and class boundaries.
 - **D. Det control-flow tail (low):** #10902, #10903, #10904 — the cleanup pass can restructure these under the proof.

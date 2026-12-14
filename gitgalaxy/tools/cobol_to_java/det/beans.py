@@ -91,11 +91,13 @@ _RESOLVER = (
     ("    public DatasetResolver(@Value(", _LOCATION + "    public DatasetResolver(@Value(", 1),
     (
         ": root.resolve(dd.dsn());\n        if (dd.generation() == null) {\n            return base;\n        }\n",
-        ": located(dd.dsn());\n        if (dd.generation() == null) {\n            return base;\n        }\n"
-        "        if (configured(dd.dsn()) != null) {\n"
-        '            throw refused(dd, "is a generation of a group with a configured location "\n'
-        '                    + "(gitgalaxy.datasets.names), which is not modelled");\n'
-        "        }\n",
+        (
+            ": located(dd.dsn());\n        if (dd.generation() == null) {\n            return base;\n        }\n"
+            "        if (configured(dd.dsn()) != null) {\n"
+            '            throw refused(dd, "is a generation of a group with a configured location "\n'
+            '                    + "(gitgalaxy.datasets.names), which is not modelled");\n'
+            "        }\n"
+        ),
         1,
     ),
     ("numbers(root.resolve(dsn))", "numbers(located(dsn))", 1),

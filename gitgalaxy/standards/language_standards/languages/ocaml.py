@@ -166,7 +166,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # #3641: the capture walks ws-run + char tokens and the tails are possessive: linear, same matches
         "ownership": re.compile(
-            r"\(\*+[ \t]*(?:@author|Authors?|Created[ \t]+by|Maintainers?|Owners?)[ \t]*+:?[ \t]*+(\S(?:[ \t]*+(?!(?:\*\))?[ \t]*+$)[^ \t\n])*+)[ \t]*+(?:\*\))?[ \t]*+$",
+            r"(?m)\(\*+[ \t]*(?:@author|Authors?|Created[ \t]+by|Maintainers?|Owners?)[ \t]*+:?[ \t]*+(\S(?:[ \t]*+(?!(?:\*\))?[ \t]*+$)[^ \t\n])*+)[ \t]*+(?:\*\))?[ \t]*+$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---

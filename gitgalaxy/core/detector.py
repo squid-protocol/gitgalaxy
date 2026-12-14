@@ -12789,7 +12789,7 @@ class StructuralExtractor:
     # chomping/indent indicators `+`/`-`/digits and a trailing `#` comment).
     _YAML_BLOCK_SCALAR_OPENER = re.compile(
         # #3641: the lookahead fails a line with no block-scalar colon in one pass (was quadratic on blank runs)
-        r"^(?=[^:\n#]*+:[ \t]*+[|>][+\-0-9]*+[ \t]*+(?:#[^\n]*)?$)"
+        r"^(?=[^:\n#]*+:[ \t]*+[|>][+\-0-9]*+[ \t]*+(?:#[^\n]*)?(?![^\n]))"
         r"(?P<indent>[ \t]*)(?:-[ \t]+)?[^:\n#]++:[ \t]*[|>][+\-0-9]*[ \t]*(?:#[^\n]*)?$"
     )
 

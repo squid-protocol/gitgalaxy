@@ -260,12 +260,7 @@ public final class QueueManager {
     private int activeHconn;    // CICS: 0 (MQHC_DEF_HCONN); batch: 1, 2, 3 ... while connected, -1 otherwise
     private int hconnSeq;       // batch: next deterministic Hconn (extends W4)
 
-    /** MQCONN (QMgrName, Hconn, CompCode, Reason) -- W10 (CICS) / W11 (batch).
-     *  CICS: QMgrName ignored, returns MQHC_DEF_HCONN (0), repeat is MQCC_WARNING / MQRC_ALREADY_CONNECTED (2002).
-     *  Batch: QMgrName blank or matching the case's queue manager, else 2/2058 (MQRC_Q_MGR_NAME_ERROR) and Hconn -1;
-     *  first connect returns deterministic handle 1, 2, 3 ...; repeat while connected is 1/2002 with the same handle. */
-    // [rule RT-MQ-CONNECTION]
-    public void mqconn(Ref qmgrName, Ref hconn, Ref cc, Ref rc) {
+    private void connectQmgr(String verb, Ref qmgrName, Ref hconn, Ref cc, Ref rc) {
         int r = 0;
         if (!batchMode) {
             r = connected ? 2002 : 0;  // MQRC_ALREADY_CONNECTED
@@ -286,7 +281,29 @@ public final class QueueManager {
             }
         }
         done(cc, rc, r);
-        sink.event("MQCONN", "queue", "", "cc", comp(r), "rc", r, "hconn", be32(hconn, 0));
+        sink.event(verb, "queue", "", "cc", comp(r), "rc", r, "hconn", be32(hconn, 0));
+    }
+
+    /** MQCONN (QMgrName, Hconn, CompCode, Reason) -- W10 (CICS) / W11 (batch). */
+    // [rule RT-MQ-CONNECTION]
+    public void mqconn(Ref qmgrName, Ref hconn, Ref cc, Ref rc) {
+        connectQmgr("MQCONN", qmgrName, hconn, cc, rc);
+    }
+
+    /** MQCONNX (QMgrName, ConnectOpts, Hconn, CompCode, Reason) -- W12. Only MQCNO version 1 with MQCNO_NONE (0) /
+     *  MQCNO_STANDARD_BINDING (0) is modelled; any other version, StrucId or option bit is refused by name. */
+    // [rule RT-MQ-CONNECTION]
+    public void mqconnx(Ref qmgrName, Ref cno, Ref hconn, Ref cc, Ref rc) {
+        if (!bytesAre(cno, 0, "CNO ")) {
+            throw refused("MQCONNX", "an MQCNO whose StrucId is not 'CNO ' (MQRC_CNO_ERROR)");
+        }
+        if (be32(cno, 4) != 1) {
+            throw refused("MQCONNX", "an MQCNO version other than 1");
+        }
+        if (be32(cno, 8) != 0) {
+            throw refused("MQCONNX", "an MQCNO option other than MQCNO_NONE / MQCNO_STANDARD_BINDING");
+        }
+        connectQmgr("MQCONNX", qmgrName, hconn, cc, rc);
     }
 
     /** MQDISC (Hconn, CompCode, Reason) -- W10 (CICS) / W11 (batch).
@@ -440,6 +457,23 @@ public final class QueueManager {
         sink.event("MQCLOSE", "queue", qname(q), "cc", comp(r), "rc", r);
     }
 
+    /** Check MQMD version 1 or 2 (W12): version-2 grouping/segmentation fields must be inert (defaults). */
+    private static int checkMd(String call, Ref md) {
+        if (!bytesAre(md, 0, "MD  ")) {
+            throw refused(call, "an MQMD whose StrucId is not 'MD  ' (MQRC_MD_ERROR)");
+        }
+        int v = be32(md, 4);
+        if (v != 1 && v != 2) {
+            throw refused(call, "an MQMD other than version 1 or 2");
+        }
+        if (v == 2) {
+            if (!zero(md, 324, 24) || be32(md, 348) != 1 || be32(md, 352) != 0 || be32(md, 356) != 0) {
+                throw refused(call, "MQMD version-2 grouping or segmentation");
+            }
+        }
+        return v;
+    }
+
     /** MQGET (Hconn, Hobj, MsgDesc, GetMsgOpts, BufferLength, Buffer, DataLength, CompCode, Reason) */
     // [rule RT-MQ-GET]
     public void mqget(Ref hconn, Ref hobj, Ref md, Ref gmo, Ref buflen, Ref buffer, Ref datalen, Ref cc, Ref rc) {
@@ -451,9 +485,7 @@ public final class QueueManager {
                     "data", "");
             return;
         }
-        if (!bytesAre(md, 0, "MD  ") || be32(md, 4) != 1) {
-            throw refused("MQGET", "an MQMD other than version 1");
-        }
+        int mdv = checkMd("MQGET", md);
         if (!bytesAre(gmo, 0, "GMO ") || be32(gmo, 4) != 1) {
             throw refused("MQGET", "an MQGMO other than version 1");
         }
@@ -505,6 +537,14 @@ public final class QueueManager {
             }
             copied = Math.min(m.data.length, bl);
             System.arraycopy(m.md, 0, md.b(), md.at(), MDLEN);
+            if (mdv == 2) {
+                put32(md, 4, 2);
+                fill(md, 324, 24, 0);
+                put32(md, 348, 1);
+                put32(md, 352, 0);
+                put32(md, 356, 0);
+                put32(md, 360, -1);
+            }
             System.arraycopy(m.data, 0, buffer.b(), buffer.at(), copied);
             put32(datalen, 0, m.data.length);
             pad(gmo, 24, qnames.get(q), 48);  // ResolvedQName
@@ -523,9 +563,7 @@ public final class QueueManager {
 
     /** the put both MQPUT and MQPUT1 make: the reason code, the message stored */
     private int put(String call, int q, Ref md, Ref pmo, Ref buflen, Ref buffer) {
-        if (!bytesAre(md, 0, "MD  ") || be32(md, 4) != 1) {
-            throw refused(call, "an MQMD other than version 1");
-        }
+        checkMd(call, md);
         if (!bytesAre(pmo, 0, "PMO ") || be32(pmo, 4) != 1) {
             throw refused(call, "an MQPMO other than version 1");
         }
@@ -577,6 +615,7 @@ public final class QueueManager {
         }
         byte[] stored = Arrays.copyOfRange(md.b(), md.at(), md.at() + MDLEN);
         Ref s = new Ref(stored, 0);
+        put32(s, 4, 1);  // stored queue image stays MQMD v1 (324 bytes)
         if (pri == -1) {
             put32(s, 40, qdefaults.get(q)[0]);  // MQPRI_PRIORITY_AS_Q_DEF
         }

@@ -2361,6 +2361,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                     for v in IDIOM.record_views(records)
                     if v.rec.section == "LINKAGE" and (lay := COMP.record_layout(v.type_name, v.rec, v.components))
                 )
+            java, idiom_stats["literal_equals"] = IDIOM.plain_literal_equality(java)
         if telemetry_counts is not None:
             java, rewrites = IDIOM.apply_exit_route(java, telemetry_counts)
             idiom_stats["exit_route_rewrites"] = len(rewrites)

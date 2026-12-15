@@ -41,6 +41,9 @@ import java.util.regex.Pattern;
  * One refusal can be lifted by a caller that states it ({@code run(..., Set.of("IDC1646I"))}, #10496), and the outcome
  * is then ASSUMED, never IBM's statement: a key whose record overflows RECORDSIZE keeps the first pointers
  * that fit, in base order, and BLDINDEX ends with code 4; {@code Result.assumed} names it. By default it is refused.
+ * The other is REPRO to a SYSOUT DD ({@code "SYSOUT-REPRO"}, #10086): the spool then holds the input's records unchanged
+ * at the input's record length ({@code Result.datasets}) and the step ends code 0; JES's real record format and length
+ * are not modelled, so it is ASSUMED too. Reading a SYSOUT DD stays refused.
  * The oracle is this model, not z/OS: docs/language_status/register/F6.md lists what it assumes.
  *
  * <p>{@code main} is the test driver: {@code Idcams spec-file}, a line protocol (see {@link #main}).
@@ -1003,6 +1006,9 @@ public final class Idcams {
             if (kind.endsWith("FILE")) {
                 Object dd = noDataset.get(name);
                 if (dd instanceof Sysout) {
+                    if (side.equals("OUT") && assume.contains("SYSOUT-REPRO")) {
+                        return dd; // ASSUMED (#10086): repro writes the spool
+                    }
                     throw new Refused("REPRO " + kind + "(" + name + ") is a SYSOUT DD (a spool file's record format and length come from JES, which is not modelled)");
                 }
                 if (dd != null) {
@@ -1091,7 +1097,7 @@ public final class Idcams {
             }
             List<byte[]> recs = new ArrayList<>(recordsOf(src));
             int n = reclen(src);
-            int m = dst instanceof Dummy ? n : reclen(dst); // a DUMMY output has no record length
+            int m = dst instanceof Dummy || dst instanceof Sysout ? n : reclen(dst); // a DUMMY / SYSOUT output has none here
             if (n != m) {
                 throw new Refused("the IDCAMS REPRO between record lengths " + n + " and " + m);
             }
@@ -1100,6 +1106,23 @@ public final class Idcams {
             }
             if (dst instanceof Dummy) {
                 // no I/O is performed: the records go nowhere
+            } else if (dst instanceof Sysout) {
+                String spool = ends.get("OUT")[1];
+                Sequential held = seqs.get(spool);
+                if (held != null && held.lrecl != n) {
+                    throw new Refused("the IDCAMS REPRO onto SYSOUT DD " + spool + " again with record length " + n
+                        + ", not " + held.lrecl);
+                }
+                if (held == null) {
+                    held = new Sequential(n, "OLD");
+                    seqs.put(spool, held);
+                }
+                held.records.addAll(recs); // a later REPRO to the same DD continues the spool
+                String note = "ASSUMED SYSOUT-REPRO " + spool + ": " + recs.size() + " records of " + n
+                    + " bytes, written unchanged as fixed-length records of the input's length (JES's real record "
+                    + "format and length are not modelled), code 0 (not IBM's statement, not proven)";
+                assumed.add(note);
+                log.add(note);
             } else if (dst instanceof Sequential s) {
                 if (!(s.disp.equals("OLD") || s.disp.equals("NEW"))) {
                     throw new Refused("the IDCAMS REPRO onto a DD with DISP=" + s.disp);
@@ -1207,10 +1230,10 @@ public final class Idcams {
         return run(sysin, catalog, dds, Set.of());
     }
 
-    /** {@code run} with the refusals named in {@code assume} (only IDC1646I) replaced by their ASSUMED outcome. Package
+    /** {@code run} with the refusals named in {@code assume} (IDC1646I, SYSOUT-REPRO) replaced by their ASSUMED outcome. Package
      * private: the proof harness reaches it through {@code main}, and generated jobs cannot. */
     static Result run(String sysin, Map<String, Entry> catalog, Map<String, Object> dds, Set<String> assume) {
-        if (!Set.of("IDC1646I").containsAll(assume)) {
+        if (!Set.of("IDC1646I", "SYSOUT-REPRO").containsAll(assume)) {
             throw new IllegalArgumentException("no assumed outcome for " + assume);
         }
         List<Stmt> stmts = parse(sysin);

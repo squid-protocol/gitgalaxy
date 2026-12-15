@@ -63,9 +63,12 @@ def test_the_equivalence_case_restates_the_crucible_scenarios():
     ours = json.loads((REPO / "tests/equivalence/cruc-ca-bll-cells" / CASE_FILE).read_text(encoding="utf-8"))
     theirs = json.loads((root / CASE_FILE).read_text(encoding="utf-8"))
     assert ours["program"] == "CABLL" and ours["transid"] == "CA0N"
-    assert sorted(s["name"] for s in ours["scenarios"]) == sorted(REPORTS)
-    assert {s["name"] for s in ours["scenarios"]} == {s["id"] for s in theirs["scenarios"]}
-    assert {s["name"]: s["terminal"] for s in ours["scenarios"]} == {"read-set-cell": "CA0N R", "long-record": "CA0N L"}
+    # the crucible's scenarios, restated; any other scenario is a det-mutation one (#9630: it names `targets`)
+    restated = [s for s in ours["scenarios"] if not s.get("targets")]
+    assert sorted(s["name"] for s in restated) == sorted(REPORTS)
+    assert all(s.get("targets") for s in ours["scenarios"] if s not in restated)
+    assert {s["name"] for s in restated} == {s["id"] for s in theirs["scenarios"]}
+    assert {s["name"]: s["terminal"] for s in restated} == {"read-set-cell": "CA0N R", "long-record": "CA0N L"}
 
 
 @pytest.mark.parametrize("scenario", sorted(REPORTS))

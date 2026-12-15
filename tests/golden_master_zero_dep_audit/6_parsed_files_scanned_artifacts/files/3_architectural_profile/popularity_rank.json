@@ -3191,8 +3191,8 @@
       "objective-c/worldwideweb/Anchor.m": 7,
       "objective-c/worldwideweb/HText.c": 0,
       "objective-c/worldwideweb/HyperManager.m": 1,
-      "objective-c/worldwideweb/HyperText.h": 5,
-      "objective-c/worldwideweb/HyperText.m": 1,
+      "objective-c/worldwideweb/HyperText.h": 4,
+      "objective-c/worldwideweb/HyperText.m": 4,
       "objective-c/worldwideweb/TcpAccess.m": 0
     },
     "ocaml": {

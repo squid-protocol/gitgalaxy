@@ -12,13 +12,214 @@
  "case": "cruc-hc-dcounters",
  "survivors": [
   {
+   "id": "24c40a26c6",
+   "op": "LIT",
+   "line": 48,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "0a08bb981a",
+   "op": "LIT",
+   "line": 62,
+   "before": "\"ICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "only WS-INPUT(6:1), byte 5, is read; the RECEIVE overwrites just the leading bytes of the area, so a different byte 0 of the initial image is never seen",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
+   "id": "561da0a5ac",
+   "op": "LIT",
+   "line": 66,
+   "before": "\"AAAAAAAAAAA=\"));",
+   "after": "\"XAAAAAAAAAA=\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_WS_START follows a top-level Cobol.store in its own method",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "c884a53c25",
+   "op": "LIT",
+   "line": 68,
+   "before": "\"AAAAAAAAAAA=\"));",
+   "after": "\"XAAAAAAAAAA=\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_WS_INC follows a top-level Cobol.store in its own method",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "c6ffb18bbc",
+   "op": "LIT",
+   "line": 84,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "unreachable",
+   "reason": "the RETURN-CODE image bytes are read only by the batch entry runProgram(), which a CICS task never calls",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
+   "id": "bbcf79eb45",
+   "op": "CON",
+   "line": 116,
+   "before": "private final Field f36_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
+   "after": "private final Field f36_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 9, 4, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTRNID or bytes 8-12 of DFHEIBLK",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "cabe4f7d15",
+   "op": "LIT",
+   "line": 150,
+   "before": "java.util.Map.entry(\"LOG-R\", 4),",
+   "after": "java.util.Map.entry(\"XOG-R\", 4),",
+   "verdict": "unreachable",
+   "reason": "the paragraph-name map is read only after a HANDLE ABEND exit label is returned, and this program has no HANDLE ABEND, so abendOnCondition returns null and the map is never consulted for LOG-R",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
+   "id": "08b396713b",
+   "op": "CON",
+   "line": 151,
+   "before": "java.util.Map.entry(\"LOG-V\", 3),",
+   "after": "java.util.Map.entry(\"LOG-V\", 4),",
+   "verdict": "unreachable",
+   "reason": "the paragraph-name map is read only after a HANDLE ABEND exit label is returned, and this program has no HANDLE ABEND, so abendOnCondition returns null and the map is never consulted for LOG-V",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
+   "id": "7060909370",
+   "op": "LIT",
+   "line": 153,
+   "before": "java.util.Map.entry(\"LIFE-PARA\", 1),",
+   "after": "java.util.Map.entry(\"XIFE-PARA\", 1),",
+   "verdict": "unreachable",
+   "reason": "the paragraph-name map is read only after a HANDLE ABEND exit label is returned, and this program has no HANDLE ABEND, so abendOnCondition returns null and the map is never consulted for LIFE-PARA",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
+   "id": "3ca9359be1",
+   "op": "DEL",
+   "line": 193,
+   "before": "f21_WS_HI = 0L;",
+   "after": "/* f21_WS_HI = 0L; */",
+   "verdict": "equivalent",
+   "reason": "WS-HI is assigned by the DIVIDE in HEX-VAL (divisor 16, never a size error) before every read of it, so its initial zero is never seen",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
+   "id": "879cb9cf38",
+   "op": "DEL",
+   "line": 218,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "caBack is initialised to the same no-op lambda at its declaration and nothing else assigns it (the program has no COMMAREA to write back), so the repeated assignment changes nothing",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
+   "id": "2af6aa9c7d",
+   "op": "DEL",
+   "line": 222,
+   "before": "Cobol.move(task.transid(), f36_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f36_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBTRNID (f36) is only ever stored into in this port and the COBOL never names it: the deleted move is never seen",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
+   "id": "05e923838b",
+   "op": "DEL",
+   "line": 224,
+   "before": "Cobol.store(f37_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f37_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBTASKN (f37) is only ever stored into in this port and the COBOL never names it: the deleted store is never seen",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
    "id": "c3097e8ea9",
    "op": "AOR",
-   "line": 249,
+   "line": 226,
    "before": "Cobol.store(f35_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
    "after": "Cobol.store(f35_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
    "verdict": "equivalent",
-   "reason": "f35_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "reason": "f35_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen",
    "tried": [
     "eib-resp-unread"
    ]
@@ -26,11 +227,11 @@
   {
    "id": "e31caf8426",
    "op": "AOR",
-   "line": 249,
+   "line": 226,
    "before": "Cobol.store(f35_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
    "after": "Cobol.store(f35_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
    "verdict": "equivalent",
-   "reason": "f35_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "reason": "f35_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen",
    "tried": [
     "eib-resp-unread"
    ]
@@ -38,11 +239,11 @@
   {
    "id": "ff379bd826",
    "op": "AOR",
-   "line": 249,
+   "line": 226,
    "before": "Cobol.store(f35_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
    "after": "Cobol.store(f35_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
    "verdict": "equivalent",
-   "reason": "f35_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "reason": "f35_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen",
    "tried": [
     "eib-resp-unread"
    ]
@@ -50,11 +251,11 @@
   {
    "id": "3581e7d6b8",
    "op": "AOR",
-   "line": 250,
+   "line": 227,
    "before": "Cobol.store(f34_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
    "after": "Cobol.store(f34_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
    "verdict": "equivalent",
-   "reason": "f34_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "reason": "f34_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen",
    "tried": [
     "eib-resp-unread"
    ]
@@ -62,11 +263,11 @@
   {
    "id": "495a5f730a",
    "op": "AOR",
-   "line": 250,
+   "line": 227,
    "before": "Cobol.store(f34_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
    "after": "Cobol.store(f34_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
    "verdict": "equivalent",
-   "reason": "f34_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "reason": "f34_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen",
    "tried": [
     "eib-resp-unread"
    ]
@@ -74,11 +275,11 @@
   {
    "id": "561946cd1d",
    "op": "AOR",
-   "line": 250,
+   "line": 227,
    "before": "Cobol.store(f34_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
    "after": "Cobol.store(f34_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
    "verdict": "equivalent",
-   "reason": "f34_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "reason": "f34_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen",
    "tried": [
     "eib-resp-unread"
    ]
@@ -86,13 +287,206 @@
   {
    "id": "950aae4627",
    "op": "AOR",
-   "line": 250,
+   "line": 227,
    "before": "Cobol.store(f34_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
    "after": "Cobol.store(f34_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
    "verdict": "equivalent",
-   "reason": "f34_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "reason": "f34_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "a6223bdee7",
+   "op": "NEG",
+   "line": 237,
+   "before": "} else if (ca instanceof CaboffWsOut) {",
+   "after": "} else if (!(ca instanceof CaboffWsOut)) {",
+   "verdict": "equivalent",
+   "reason": "negating the CaboffWsOut arm of the COMMAREA-class chain only picks which constant feeds calen, and calen only reaches the unread EIBCALEN store; this program takes no COMMAREA so no arm differs in any read output",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
+   "id": "1805e4f56c",
+   "op": "CON",
+   "line": 238,
+   "before": "calen = DetCics.eibCalen(task, 16);",
+   "after": "calen = DetCics.eibCalen(task, 17);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "20e3e378e8",
+   "op": "DEL",
+   "line": 238,
+   "before": "calen = DetCics.eibCalen(task, 16);",
+   "after": "/* calen = DetCics.eibCalen(task, 16); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "11a5fca9ad",
+   "op": "CON",
+   "line": 246,
+   "before": "calen = DetCics.eibCalen(task, 6);",
+   "after": "calen = DetCics.eibCalen(task, 7);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "13230f0e1b",
+   "op": "DEL",
+   "line": 248,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "1ba50ad442",
+   "op": "NEG",
+   "line": 251,
+   "before": "} else if (ca instanceof CachanWsReq) {",
+   "after": "} else if (!(ca instanceof CachanWsReq)) {",
+   "verdict": "equivalent",
+   "reason": "negating the CachanWsReq arm only picks which constant feeds calen, and calen only reaches the unread EIBCALEN store; no read data differs",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
+   "id": "0492f9275f",
+   "op": "DEL",
+   "line": 252,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "/* calen = DetCics.eibCalen(task, 10); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "1e7d4b22d8",
+   "op": "DEL",
+   "line": 258,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "/* calen = DetCics.eibCalen(task, 10); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "64a919f5fe",
+   "op": "NEG",
+   "line": 259,
+   "before": "} else if (ca instanceof CagcstWsPtr) {",
+   "after": "} else if (!(ca instanceof CagcstWsPtr)) {",
+   "verdict": "equivalent",
+   "reason": "negating the CagcstWsPtr arm only picks which constant feeds calen, and calen only reaches the unread EIBCALEN store; no read data differs",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
+   "id": "1236028b02",
+   "op": "CON",
+   "line": 262,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "1f01143b4d",
+   "op": "DEL",
+   "line": 264,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "130faeaea0",
+   "op": "DEL",
+   "line": 266,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "/* calen = DetCics.eibCalen(task, 10); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "b30d4a387a",
+   "op": "NEG",
+   "line": 269,
+   "before": "} else if (ca instanceof PcconfWsState) {",
+   "after": "} else if (!(ca instanceof PcconfWsState)) {",
+   "verdict": "equivalent",
+   "reason": "negating the PcconfWsState arm only picks which constant feeds calen, and calen only reaches the unread EIBCALEN store; no read data differs",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
+   "id": "1d986c3975",
+   "op": "NEG",
+   "line": 271,
+   "before": "} else if (ca instanceof PcrcaWsCarry) {",
+   "after": "} else if (!(ca instanceof PcrcaWsCarry)) {",
+   "verdict": "equivalent",
+   "reason": "negating the PcrcaWsCarry arm only picks which constant feeds calen, and calen only reaches the unread EIBCALEN store; no read data differs",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
    ]
   },
   {
@@ -120,6 +514,52 @@
    ]
   },
   {
+   "id": "5af6458d92",
+   "op": "NEG",
+   "line": 281,
+   "before": "} else if (ca instanceof PcrclWsLinked) {",
+   "after": "} else if (!(ca instanceof PcrclWsLinked)) {",
+   "verdict": "equivalent",
+   "reason": "negating the PcrclWsLinked arm only picks which constant feeds calen, and calen only reaches the unread EIBCALEN store; no read data differs",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
+   "id": "04a6697c23",
+   "op": "ROR",
+   "line": 284,
+   "before": "if (calen == 0 && task.linkArea() != null) {",
+   "after": "if (calen != 0 && task.linkArea() != null) {",
+   "verdict": "equivalent",
+   "reason": "the calen arm at the end of the instanceof chain only picks the value stored into EIBCALEN, which nothing reads; flipping its == 0 guard changes only that unread store",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
+   "id": "0975c19342",
+   "op": "DEL",
+   "line": 285,
+   "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
+   "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted link-area fallback (guarded by linkArea() != null, which only reads the length) is never seen",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "d25281cddc",
    "op": "CON",
    "line": 355,
@@ -141,6 +581,40 @@
    "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 8 (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "5442fb5dad",
+   "op": "DEL",
+   "line": 387,
+   "before": "Cobol.store(f62_EIBRESP, BigDecimal.valueOf((int) counter4[0]), false, CS);",
+   "after": "/* Cobol.store(f62_EIBRESP, BigDecimal.valueOf((int) counter4[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBRESP (f62) is only ever stored into in this port, and the COBOL never names EIBRESP: the deleted store at the QUERY step is never seen",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
+   "id": "692a51a674",
+   "op": "CON",
+   "line": 475,
+   "before": "Cobol.store(f63_EIBRESP2, BigDecimal.valueOf((int) counter11[1]), false, CS);",
+   "after": "Cobol.store(f63_EIBRESP2, BigDecimal.valueOf((int) counter11[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "EIBRESP2 (f63) is only ever stored into in this port, and the COBOL never names EIBRESP2: the changed counter index feeds only that unread store",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
    ]
   },
   {
@@ -189,6 +663,57 @@
    "reason": "f62_EIBRESP at line 646 is unconditionally overwritten by f62_EIBRESP at line 651 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "7ab5de9dfe",
+   "op": "DEL",
+   "line": 648,
+   "before": "Cobol.store(f63_EIBRESP2, BigDecimal.valueOf((int) counter24[1]), false, CS);",
+   "after": "/* Cobol.store(f63_EIBRESP2, BigDecimal.valueOf((int) counter24[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBRESP2 (f63) is only ever stored into, never read, at the DELETE step: the deleted store is never seen",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
+   "id": "993fc62b79",
+   "op": "DEL",
+   "line": 673,
+   "before": "Cobol.store(f62_EIBRESP, BigDecimal.valueOf((int) counter26[0]), false, CS);",
+   "after": "/* Cobol.store(f62_EIBRESP, BigDecimal.valueOf((int) counter26[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBRESP (f62) is only ever stored into, never read, after the final command: the deleted store is never seen",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
+   ]
+  },
+  {
+   "id": "6b9e1708c2",
+   "op": "DEL",
+   "line": 674,
+   "before": "Cobol.store(f63_EIBRESP2, BigDecimal.valueOf((int) counter26[1]), false, CS);",
+   "after": "/* Cobol.store(f63_EIBRESP2, BigDecimal.valueOf((int) counter26[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBRESP2 (f63) is only ever stored into, never read, after the final command: the deleted store is never seen",
+   "tried": [
+    "commarea-hex-life",
+    "dto-entry-life",
+    "link-bytes-life",
+    "lower-mode",
+    "pf3-life",
+    "short-input"
    ]
   },
   {

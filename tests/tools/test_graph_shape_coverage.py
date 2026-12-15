@@ -116,7 +116,7 @@ def test_pages_render_deterministically_and_parse(tmp_path):
     assert (
         sorted(first)
         == sorted(gsc.page_names(path))
-        == ["coverage.md", "coverage.svg", "cross_language.svg", "go.svg", "python.svg"]
+        == ["coverage.md", "coverage.svg", "cross_language.svg", "go.svg", "priority.md", "python.svg"]
     )
     for name, text in first.items():
         if name.endswith(".svg"):

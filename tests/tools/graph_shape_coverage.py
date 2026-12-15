@@ -824,6 +824,8 @@ def _fingerprint(snapshot: Path) -> str:
     h = hashlib.sha256(snapshot.read_bytes())
     for lang in catalog_langs():
         h.update(graph_shapes.catalog_path(lang).read_bytes())
+    for extra in ("tests/graph_shapes/priority.toml", "gitgalaxy/standards/archetype_brains/file_archetype_brain.json"):
+        h.update((REPO_ROOT / extra).read_bytes())
     return h.hexdigest()
 
 
@@ -839,13 +841,22 @@ def build(snapshot: Path = SNAPSHOT) -> dict[str, str]:
             "cross_language.svg": cross_language_svg(data["cross_language"], data["about"]),
         }
         files |= {f"{lang}.svg": language_svg(lang, d, data["about"]) for lang, d in data["languages"].items()}
+        import graph_shape_priority  # the ranking reads this module's load(); imported late for that cycle
+
+        files["priority.md"] = graph_shape_priority.page(snapshot)
         _BUILT[key] = files
     return dict(_BUILT[key])
 
 
 def page_names(snapshot: Path = SNAPSHOT) -> list[str]:
     langs = set(json.loads(snapshot.read_text(encoding="utf-8"))["languages"]) & set(catalog_langs())
-    return ["coverage.md", "coverage.svg", "cross_language.svg", *(f"{lang}.svg" for lang in sorted(langs))]
+    return [
+        "coverage.md",
+        "coverage.svg",
+        "cross_language.svg",
+        "priority.md",
+        *(f"{lang}.svg" for lang in sorted(langs)),
+    ]
 
 
 def main(argv: list[str] | None = None) -> int:

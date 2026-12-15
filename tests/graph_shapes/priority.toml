@@ -1,0 +1,37 @@
+# Knobs for tests/tools/graph_shape_priority.py: the order in which call/import-graph work is taken.
+# Every number that decides the order is here and nowhere else.
+#
+#   score of a slice = language weight x graph weight x share of that language's real uses the slice unlocks
+#
+# The language weight is the language's share of the corpus the archetype brains were trained on
+# (gitgalaxy/standards/archetype_brains/file_archetype_brain.json, provenance.language_mix), the same volume the
+# keyword-family order uses. A retrain moves it; nothing here needs editing.
+
+[uses]
+# A repository counts for at most this many uses of one shape, so a generated or vendored tree cannot decide the
+# order (graph-shape-gaps skill: "rank by repositories before occurrences").
+per_repo_cap = 200
+# A shape with some cases supported and some `gap`: the share of its uses still unsupported.
+partial_factor = 0.5
+
+[graphs]
+# What a share of call uses and a share of import uses are each worth. They sum to 1.
+calls = 0.5
+imports = 0.5
+
+[probe]
+# An untested shape may already work, so it is worth only the rate at which tested shapes turned out to be gaps.
+# A probe slice writes catalog cases for the most-written untested shapes of one language; a case that fails
+# becomes a `gap` and a fix slice at the next regeneration.
+heads = 5          # untested shapes per (language, graph) in one probe slice
+smoothing = 10000  # uses of prior (pooled over languages) mixed into each language's own gap rate
+
+[language_weight]
+# Share of the corpus used for a language the brain's mix does not name.
+unlisted = 0.0001
+# Owner policy floors (every COBOL / JCL defect is priority: high): these never rank below this share.
+[language_weight.floor]
+cobol = 0.005
+jcl = 0.005
+hlasm = 0.005
+pli = 0.005

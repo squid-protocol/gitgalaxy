@@ -26,7 +26,7 @@ PKG = "t"
 
 def _program(*stmts: str) -> str:
     lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. HNDL.", "DATA DIVISION.", "WORKING-STORAGE SECTION.",
-             "01 ROUTINE PROCEDURE-POINTER.", "01 TOKEN POINTER.", "01 FC PIC X(12).", "01 PGM PIC X(8) VALUE 'CEEHDLR'.",
+             "01 ROUTINE PROCEDURE-POINTER.", "01 TOKEN POINTER.", "01 FC PIC X(12).", "01 TOK PIC X(4).", "01 CND PIC X(12).", "01 PGM PIC X(8) VALUE 'CEEHDLR'.",
              "PROCEDURE DIVISION.", "MAIN-PARA.", *(f"    {s}" for s in stmts), "    STOP RUN."]  # fmt: skip
     return "\n".join(" " * 7 + ln for ln in lines) + "\n"
 
@@ -39,29 +39,22 @@ def _holes(src: str) -> list[str]:
     tmp = Path(tempfile.mkdtemp(prefix="t5106"))
     (tmp / "HNDL.cbl").write_text(src)
     project = tmp / "project"
-    tdp._batch_package(project / "src/main/java")
+    (project / "src/main/java" / PKG / "service").mkdir(parents=True)
     return P.translate(tmp / "HNDL.cbl", [], "public class HndlService {\n}\n", PKG, None, project).stats["holes"]
 
 
-@pytest.mark.parametrize(
-    ("stmt", "service"),
-    [
-        ("CALL 'CEEHDLR' USING ROUTINE TOKEN FC", "CEEHDLR"),
-        ("CALL 'CEEHDLU' USING ROUTINE FC", "CEEHDLU"),
-        ("CALL 'CEEHDLR' USING ROUTINE TOKEN FC RETURNING FC", "CEEHDLR"),
-        ("CALL PGM USING ROUTINE TOKEN FC", "CEEHDLR"),
-    ],
-)
-def test_a_condition_handler_call_is_refused_by_name(stmt, service):
+@pytest.mark.parametrize("stmt", ["CALL PGM USING ROUTINE TOKEN FC", "CALL PGM USING ROUTINE FC"])
+def test_a_dynamic_condition_handler_call_is_refused_by_name(stmt):
     holes = _holes(_program(stmt))
-    assert len(holes) == 1 and f"{service}:" in holes[0] and "not modelled" in holes[0], holes
-    if service == "CEEHDLR":  # the refusal names what a registration is missing, not "no condition is raised"
-        assert all(w in holes[0] for w in ("SET TO ENTRY", "dispatch", "RESUME / PERCOLATE")), holes
+    assert len(holes) == 1 and "CEEHDLR:" in holes[0] and "not modelled" in holes[0], holes
+    assert all(w in holes[0] for w in ("SET TO ENTRY", "dispatch", "RESUME / PERCOLATE")), holes
     assert [e["id"] for e in sm.classify(holes[0].split(": ", 1)[1], sm.load_map())] == ["le-condition-handling"]
 
 
-@pytest.mark.parametrize("service", ["CEEMGET", "CEESGL", "CEEMRCE", "CEE3SRP"])
-@pytest.mark.parametrize("form", ["static", "dynamic"])
+@pytest.mark.parametrize(
+    ("service", "form"),
+    [*((s, f) for s in ("CEEMGET", "CEEMRCE", "CEE3SRP") for f in ("static", "dynamic")), ("CEESGL", "dynamic")],
+)
 def test_the_other_le_condition_services_are_refused_by_name(service, form):
     call = f"CALL '{service}' USING FC TOKEN" if form == "static" else "CALL PGM USING FC TOKEN"
     src = _program(call).replace("VALUE 'CEEHDLR'", f"VALUE '{service}'")
@@ -70,9 +63,42 @@ def test_the_other_le_condition_services_are_refused_by_name(service, form):
     assert [e["id"] for e in sm.classify(holes[0].split(": ", 1)[1], sm.load_map())] == ["le-condition-handling"]
 
 
-def test_set_to_entry_stays_a_named_hole():
+def test_set_to_entry_of_no_handler_program_stays_a_named_hole():
     holes = _holes(_program("SET ROUTINE TO ENTRY 'EPSCSMRF'"))
-    assert len(holes) == 1 and "SET TO ENTRY" in holes[0], holes
+    assert len(holes) == 1 and "SET TO ENTRY" in holes[0] and "EPSCSMRF" in holes[0], holes
+    assert [e["id"] for e in sm.classify(holes[0].split(": ", 1)[1], sm.load_map())] == ["procedure-pointer"]
+
+
+# #11114 (register L8, ASSUMED): a handler program of this source, SET TO ENTRY and registered, signalled, unregistered
+_HANDLER = "01 A PIC X(12).|01 B PIC X(4).|01 C PIC S9(9) COMP-5.|01 D PIC X(12)."
+_LE = ("SET ROUTINE TO ENTRY 'SIB'", "CALL 'CEEHDLR' USING ROUTINE TOK FC", "CALL 'CEESGL' USING CND OMITTED FC",
+       "CALL 'CEEHDLU' USING ROUTINE FC")  # fmt: skip
+
+
+def test_a_handler_registration_and_a_signal_translate_onto_the_le_model():
+    r = _translated(_with_sibling(_LE, _HANDLER, " USING A B C D", "MOVE 10 TO C."))
+    assert r.stats["holes"] == [] and r.extra[0].stats["holes"] == [], (r.stats["holes"], r.extra[0].stats["holes"])
+    for want in ("Ceecond.task().hdlr(", "Ceecond.task().sgl(", "Ceecond.task().hdlu(", "Ceecond.enter()",
+                 "Ceecond.leave(", "Ceecond.handler(this::", "sibService.getObject().handleCall("):  # fmt: skip
+        assert want in r.java, want
+
+
+@pytest.mark.parametrize(
+    ("stmts", "linkage", "fragment"),
+    [
+        (("SET ROUTINE TO ENTRY 'SIB'", "CALL 'CEEHDLR' USING ROUTINE TOKEN FC"), _HANDLER, "token TOKEN is not"),
+        (("CALL 'CEESGL' USING CND TOK FC",), _HANDLER, "q_data"),
+        (("CALL 'CEEHDLU' USING ROUTINE FC RETURNING FC",), _HANDLER, "RETURNING"),
+        (_LE, _HANDLER.replace("COMP-5", "COMP"), "result code is"),  # ceecond.c passes a native int
+        (_LE, "01 A PIC X(12).|01 B POINTER.|01 C PIC S9(9) COMP-5.|01 D PIC X(12).", "LE handler"),
+        ((*_LE, "SET ROUTINE TO NULL"), _HANDLER, "used outside SET TO ENTRY"),
+    ],
+)
+def test_what_the_le_model_does_not_cover_stays_refused_by_name(stmts, linkage, fragment):
+    holes = _translated(_with_sibling(stmts, linkage, " USING A B C D")).stats["holes"]
+    assert holes, stmts
+    if fragment is not None:
+        assert any(fragment in h for h in holes), holes
 
 
 def _two_programs(*stmts: str, sibling: str = "SIB", nested: bool = False) -> str:
@@ -128,7 +154,7 @@ def test_the_siblings_translate_on_their_own_and_do_not_see_the_caller():
     tmp = Path(tempfile.mkdtemp(prefix="t5106s"))
     (tmp / "HNDL.cbl").write_text(_two_programs("CALL 'SIB' USING FC"))
     project = tmp / "project"
-    tdp._batch_package(project / "src/main/java")
+    (project / "src/main/java" / PKG / "service").mkdir(parents=True)
     r = P.translate(tmp / "HNDL.cbl", [], "public class SibService {\n}\n", PKG, None, project, unit="SIB")
     assert r.stats["holes"] == []  # SIB calls nothing: its own sibling set is HNDL, never a hole
 
@@ -159,9 +185,10 @@ def test_every_new_entry_has_an_owner():
         assert entries[key].get("issue"), key
 
 
-def _with_sibling(call: str, linkage: str = "", using: str = "", body: str = "GOBACK.") -> str:
-    """HNDL running `call`, then a batch-compiled sibling SIB with the given LINKAGE items, USING and body."""
-    own = _program(call).splitlines()
+def _with_sibling(call: str | tuple, linkage: str = "", using: str = "", body: str = "GOBACK.") -> str:
+    """HNDL running `call` (or each of a tuple), then a batch-compiled sibling SIB with the given LINKAGE items, USING
+    and body."""
+    own = _program(*((call,) if isinstance(call, str) else call)).splitlines()
     sib = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. SIB.", "DATA DIVISION.", "WORKING-STORAGE SECTION.", "01 W PIC X."]
     if linkage:
         sib += ["LINKAGE SECTION.", *linkage.split("|")]
@@ -177,7 +204,7 @@ def _translated(src: str):
     tmp = Path(tempfile.mkdtemp(prefix="t5106x"))
     (tmp / "HNDL.cbl").write_text(src)
     project = tmp / "project"
-    tdp._batch_package(project / "src/main/java")
+    (project / "src/main/java" / PKG / "service").mkdir(parents=True)
     return P.translate(tmp / "HNDL.cbl", [], "public class HndlService {\n}\n", PKG, None, project)
 
 
@@ -300,9 +327,9 @@ def test_a_sibling_calling_back_into_the_caller_is_refused_not_looped():
 
 
 def test_a_sibling_hole_is_reported_on_the_sibling_not_lost():
-    r = _translated(_with_sibling("CALL 'SIB'", body="CALL 'CEEHDLR' USING ROUTINE TOKEN FC."))
+    r = _translated(_with_sibling("CALL 'SIB'", body="CALL 'CEEMGET' USING W W."))
     assert r.stats["holes"] == []
-    assert len(r.extra[0].stats["holes"]) == 1 and "CEEHDLR" in r.extra[0].stats["holes"][0]
+    assert len(r.extra[0].stats["holes"]) == 1 and "CEEMGET" in r.extra[0].stats["holes"][0]
 
 
 def _writebacks(r) -> int:
@@ -473,7 +500,7 @@ def test_the_real_epscsmrd_resolves_its_translatable_sibling_and_names_the_other
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
     project = Path(tempfile.mkdtemp(prefix="t5106r")) / "project"
-    tdp._batch_package(project / "src/main/java")
+    (project / "src/main/java" / PKG / "service").mkdir(parents=True)
     holes = P.translate(src, [], "public class EpscsmrdService {\n}\n", PKG, None, project).stats["holes"]
     calls = {}
     for h in holes:
@@ -500,7 +527,7 @@ def _real_epscsmrd(unit: str | None = None) -> list[str]:
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
     project = Path(tempfile.mkdtemp(prefix="t5106u")) / "project"
-    tdp._batch_package(project / "src/main/java")
+    (project / "src/main/java" / PKG / "service").mkdir(parents=True)
     r = P.translate(
         src, [], "public class EpscsmrdService {\n}\n", PKG, None, project, **({"unit": unit} if unit else {})
     )
@@ -508,15 +535,15 @@ def _real_epscsmrd(unit: str | None = None) -> list[str]:
 
 
 def test_the_real_epscsmrd_registration_holes_are_each_owned_by_one_entry():
-    """The main program: the registration (CEEHDLR line 306) and its undo (CEEHDLU line 310) each name the service and
-    map to `le-condition-handling`; the pointer they take (SET TO ENTRY line 304) maps to `procedure-pointer`."""
+    """The main program: the registration (CEEHDLR line 306, its token a POINTER) names the service and maps to
+    `le-condition-handling`; the pointer it takes (SET TO ENTRY line 304: EPSCSMRF's TOKEN and RESULT are not an LE
+    handler's items the model takes) maps to `procedure-pointer`. Its undo (CEEHDLU line 310) translates onto the L8
+    model since #11114 (ASSUMED)."""
     holes = _real_epscsmrd()
     found = {re.match(r"line (\d+): ", h).group(1): h for h in holes if re.search(r"CEEHDL[RU]|SET TO ENTRY", h)}
-    assert sorted(found) == ["304", "306", "310"], holes
-    assert "CEEHDLR:" in found["306"] and "CEEHDLU:" in found["310"], found
-    assert _ids([found["304"], found["306"], found["310"]]) == [
-        ["procedure-pointer"], ["le-condition-handling"], ["le-condition-handling"],
-    ], found  # fmt: skip
+    assert sorted(found) == ["304", "306"], holes
+    assert "CEEHDLR:" in found["306"] and "EPSCSMRF" in found["304"], found
+    assert _ids([found["304"], found["306"]]) == [["procedure-pointer"], ["le-condition-handling"]], found
 
 
 def test_the_real_epscsmrd_handler_program_holds_two_ceemget_holes_only():
@@ -624,3 +651,120 @@ def test_a_dynamic_call_to_ceencod_refuses_a_native_order_argument_too():
     assert _ncod(call=call).stats["holes"] == []
     holes = _ncod({"MSGNO": "01 MSGNO PIC S9(4) COMP-5."}, call).stats["holes"]
     assert any("CALL CEENCOD: MSGNO holds " in h for h in holes), holes
+
+
+def _le_programs() -> dict[str, list[str]]:
+    """#11114: HNDL registers HAND (RESUME, 10) and PERCO (PERCOLATE, 20) and signals a user condition: unhandled, the
+    duplicate registration, LIFO dispatch through both, CEEHDLU twice and the percolation after it."""
+
+    def prog(name, ws, proc, using=""):
+        return ["IDENTIFICATION DIVISION.", f"PROGRAM-ID. {name}.", "DATA DIVISION.", *ws, f"PROCEDURE DIVISION{using}.",
+                *(f"    {s}" for x in proc for s in x.split("\n")), f"END PROGRAM {name}."]  # fmt: skip
+
+    def handler(name, rc):
+        ws = ["WORKING-STORAGE SECTION.", "01 H-SEV PIC 9(4).", "LINKAGE SECTION.", "01 A.", "   05 A-SEV PIC 9(4) COMP.",
+              "   05 FILLER PIC X(10).", "01 B PIC X(4).", "01 C PIC S9(9) COMP-5.", "01 D PIC X(12)."]  # fmt: skip
+        body = ["MOVE A-SEV TO H-SEV", f"DISPLAY '{name} tok=' B ' sev=' H-SEV", f"MOVE {rc} TO C", "GOBACK."]
+        return prog(name, ws, body, " USING A B C D")
+
+    def show(t):
+        return f"MOVE FC-SEV TO W-SEV\nMOVE FC-MSG TO W-MSG\nDISPLAY '{t} ' W-SEV ',' W-MSG"
+
+    sgl = "CALL 'CEESGL' USING CND OMITTED FC"
+    ws = ["WORKING-STORAGE SECTION.", "01 ROUTINE PROCEDURE-POINTER.", "01 PERC PROCEDURE-POINTER.",
+          "01 TOK PIC X(4) VALUE 'ABCD'.", "01 FC.", "   05 FC-SEV PIC 9(4) COMP.", "   05 FC-MSG PIC 9(4) COMP.",
+          "   05 FILLER PIC X(8).", "01 CND PIC X(12).", "01 W-SEV PIC 9(4).", "01 W-MSG PIC 9(4)."]  # fmt: skip
+    body = ["MOVE LOW-VALUES TO CND", "MOVE X'03' TO CND(2:1)", "MOVE X'1B' TO CND(5:1)", "MOVE 'USR' TO CND(6:3)",
+            sgl, show("unhandled"), "SET ROUTINE TO ENTRY 'HAND'", "CALL 'CEEHDLR' USING ROUTINE TOK FC", show("reg"),
+            "CALL 'CEEHDLR' USING ROUTINE TOK FC", show("dup"), sgl, show("resumed"),
+            "SET PERC TO ENTRY 'PERCO'", "CALL 'CEEHDLR' USING PERC OMITTED FC", show("reg2"), sgl, show("lifo"),
+            "CALL 'CEEHDLU' USING ROUTINE FC", show("unreg"), "CALL 'CEEHDLU' USING ROUTINE FC", show("unreg2"),
+            sgl, show("percolated"), "STOP RUN."]  # fmt: skip
+    return {"HNDL": prog("HNDL", ws, body), "HAND": handler("HAND", 10), "PERCO": handler("PERCO", 20)}
+
+
+def _fixed(lines: list[str]) -> str:
+    return "".join(" " * 7 + ln + "\n" for ln in lines)
+
+
+@pytest.mark.slow(
+    reason="#11114: GnuCOBOL with the L8 C model in docker, then three det ports compiled and run on a JDK"
+)
+@pytest.mark.parametrize("zos_comp5", [False, None])  # the handler's COMP-5 result little-endian, and as z/OS holds it
+def test_the_det_port_dispatches_le_conditions_as_the_l8_model_does_on_the_oracle(zos_comp5):
+    """Register L8 (ASSUMED, IBM's text): the det port's Ceecond against GnuCOBOL linked with ceecond.c / ggframes.c on
+    the same three programs: every feedback code and every handler run, in order."""
+    import os
+    import shutil
+    import subprocess
+
+    pytest.importorskip("tree_sitter_language_pack")
+    import test_det_programs as tdp
+
+    jdk = tdp._java()
+    if jdk is None or not shutil.which("docker"):
+        pytest.skip("needs a JDK 17 and docker")
+    if subprocess.run(["docker", "image", "inspect", tdp.IMAGE], capture_output=True, check=False).returncode:  # noqa: S603, S607
+        pytest.skip("needs the oracle image")
+    from javac_server import javac
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    progs = _le_programs()
+    work = Path(tempfile.mkdtemp(prefix="t11114"))
+    c = work / "c"
+    c.mkdir()
+    for n in ("ceecond.c", "ggframes.c"):
+        shutil.copy(ROOT / "tests/equivalence/le_conditions" / n, c / n)
+    for n, p in progs.items():
+        (c / f"{n.lower()}.cbl").write_text(_fixed(p))
+    (c / "run.sh").write_text("cobc -x -std=ibm -o p hndl.cbl hand.cbl perco.cbl ceecond.c ggframes.c -ldl && ./p\n")
+    uid = f"{os.getuid()}:{os.getgid()}" if hasattr(os, "getuid") else "0:0"
+    run = subprocess.run(["docker", "run", "--rm", "--user", uid, "-v", f"{c}:/work", "-w", "/work", tdp.IMAGE, "sh",  # noqa: S607
+                          "/work/run.sh"], capture_output=True, text=True, check=False)  # fmt: skip
+    assert run.returncode == 0, run.stdout + run.stderr
+    oracle = run.stdout
+    assert "dup 0001,0256" in oracle and "percolated 0000,0201" in oracle, oracle  # the model, not a no-op
+
+    j = work / "j"
+    j.mkdir()
+    (j / "HNDL.cbl").write_text("".join(_fixed(p) for p in progs.values()))
+    project = j / "project"
+    (project / "src/main/java" / PKG / "service").mkdir(parents=True)
+    r = P.translate(j / "HNDL.cbl", [], "public class HndlService {\n}\n", PKG, None, project, zos_comp5=zos_comp5)
+    assert r.stats["holes"] == [] and all(x.stats["holes"] == [] for x in r.extra)
+    order = "true" if zos_comp5 is None else "false"  # HAND holds COMP-5: big-endian under the default (z/OS) order
+    assert f"Ceecond.handler(this::leHandlerHandCall, {order})" in r.java
+
+    def plain(s: str) -> str:
+        return s.replace("import org.springframework.stereotype.Service;\n", "").replace("@Service\n", "")
+
+    src = j / "java"
+    files = {f"{PKG}/service/{x.service}.java": plain(x.java) for x in (r, *r.extra)}
+    files |= {
+        f"{PKG}/{k}": v for k, v in P.runtime_files(PKG, batch=False).items() if not k.startswith("cobolrt/cics/")
+    }
+    files["org/springframework/beans/factory/ObjectProvider.java"] = (
+        "package org.springframework.beans.factory;\npublic interface ObjectProvider<T> { T getObject(); }\n"
+    )
+    files.setdefault(f"{PKG}/call/CobolRef.java", (
+        f"package {PKG}.call;\npublic final class CobolRef<T> {{ private T v; public CobolRef(T v) {{ this.v = v; }}"
+        " public static <T> CobolRef<T> of(T v) { return new CobolRef<>(v); } public T get() { return v; }"
+        " public void set(T v) { this.v = v; } }\n"
+    ))  # fmt: skip
+    files[f"{PKG}/entity/vsam/CobolRecords.java"] = (
+        f"package {PKG}.entity.vsam;\npublic final class CobolRecords {{ public static java.nio.charset.Charset charset()"
+        " { return java.nio.charset.StandardCharsets.ISO_8859_1; } }\n"
+    )
+    files["Main.java"] = (
+        f"public class Main {{ public static void main(String[] a) {{ new {PKG}.service.HndlService("
+        f"() -> new {PKG}.service.HandService(), () -> new {PKG}.service.PercoService()).runProgram(); }} }}\n"
+    )
+    for rel, text in files.items():
+        (src / rel).parent.mkdir(parents=True, exist_ok=True)
+        (src / rel).write_text(text, encoding="utf-8")
+    javac([str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(j / "classes"),
+           *sorted(str(f) for f in src.rglob("*.java"))], check=True)  # fmt: skip
+    out = subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp",  # noqa: S603
+                          str(j / "classes"), "Main"], capture_output=True, check=False)  # fmt: skip
+    assert out.returncode == 0, out.stderr.decode("utf-8", "backslashreplace")
+    assert out.stdout.decode("utf-8") == oracle

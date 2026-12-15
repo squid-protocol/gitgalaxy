@@ -3756,7 +3756,14 @@
     "le/Ceecond.java:refusal",
     "le/Ceecond.java:putToken",
     "le/Ceecond.java:feedback",
-    "le/Ceecond.java:live"
+    "le/Ceecond.java:live",
+    "le/Ceecond.java:task",
+    "le/Ceecond.java:enter",
+    "le/Ceecond.java:leave",
+    "le/Ceecond.java:handler",
+    "le/Ceecond.java:put",
+    "le/Ceecond.java:get",
+    "le/Ceecond.java:call"
    ],
    "site": "le/Ceecond.java:hdlr",
    "ibm": {

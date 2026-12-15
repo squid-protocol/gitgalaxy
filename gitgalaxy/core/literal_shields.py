@@ -2458,6 +2458,9 @@ SPECS: dict[str, LitSpec] = {
         features=("clist_str",),
     ),
     "hlasm": LitSpec(features=("line_hlasm",)),
+    # JCL (#9640): a parameter value `'...'` doubles its quote (`''`) and is one statement line (a longer value continues on
+    # the next `//` line, each piece quoted on its own). `//*` in column 1 is a comment statement.
+    "jcl": LitSpec(quotes=(Q("'", esc=None, doubled=True, multiline=False),), line_comments=(("//*", "col1"),)),
 }
 
 

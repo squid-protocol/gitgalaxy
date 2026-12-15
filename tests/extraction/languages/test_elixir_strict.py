@@ -97,7 +97,8 @@ def test_arguments_are_counted():
 
 def test_dependencies_capture_the_module():
     caps = [m.group(1) for m in RULES["_dependency_capture"].finditer(SRC)]
-    assert caps == ["GenServer", "Doom", "Enum", "Logger"]
+    # #10700: a multi-alias is captured whole (`Doom.{Map, Thing}`) and expanded to `Doom.Map`, `Doom.Thing` later
+    assert caps == ["GenServer", "Doom.{Map, Thing}", "Enum", "Logger"]
 
 
 def test_a_do_colon_keyword_arg_does_not_unbalance_the_next_unit():

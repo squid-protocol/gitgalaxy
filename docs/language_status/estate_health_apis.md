@@ -97,7 +97,8 @@ not claimed that z/OS stops there.
   has every net branch outcome taken, but the net bar leaves out two paragraphs and 8 branch outcomes stated undefined by
   IBM (family U: its POST and PUT paths read the medication list at subscript 0, and its GET path needs the `HCIMDB01`
   store below) and 3 stated unreachable (family R). Those are not proven runs. It LINKs HCM1BA01 and HCM1BU01, which the
-  estate does not hold.
+  estate does not hold, so the report holds it at L3 under the callee-holes rule (evidence policy section 4, #4803;
+  `LEVEL_CAPS` in `tests/tools/evidence_report.py`), as it does HCPRESTW.
 * L3 and L4 work (paragraph and branch coverage) for these programs is a later slice of #8121. HCT1PL01 gained PF3,
   PF12, CLEAR and MAPFAIL scenarios and now runs every paragraph; its one open branch (`EIBCALEN > 0`) is a harness
   limit (a `layout_only` COMMAREA cannot state an incoming COMMAREA), not an infeasible outcome. HCM1PL01's medication

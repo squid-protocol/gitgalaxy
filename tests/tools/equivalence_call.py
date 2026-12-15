@@ -295,13 +295,16 @@ def run_cobol(case: dict[str, Any], corpus: Path, work: Path) -> bytes:
     stubs = [p for p in [*LE.glob("*.c"), FAULTS / "ggabend.c"] if p.is_file()]
     if program != plain:
         stubs.append(FAULTS / equivalence_binary64.STUB)
+    le_cond = common.le_condition_models(plain)  # #11114 (L8): ceecond.c + ggframes.c, only for a source calling them
+    stubs += le_cond
     for p in stubs:
         shutil.copy(p, src / p.name)
     flags = " ".join(["-std=ibm -fsign=EBCDIC", *option_flags, cov.TRACE_FLAG, "-I /work/src"])
     stage_inputs(case, corpus, work)
     loaders, dd_env = cobol_datasets(case, src, flags)  # #5561: the subprogram's own files
     script = ["set -e", "cd /work",
-              f"cobc -x {flags} -o call src/EQCALLDR.cbl src/PROGRAM.cbl {' '.join('src/' + p.name for p in stubs)}",
+              f"cobc -x {flags} -o call src/EQCALLDR.cbl src/PROGRAM.cbl {' '.join('src/' + p.name for p in stubs)}"
+              + (f" {common.LE_CONDITION_LIBS}" if le_cond else ""),
               *loaders,
               (f"{cov.trace_env('/work/' + cov.TRACE_NAME)}GG_ABEND=/work/ABEND OUTFILE=/work/CALLS.out {dd_env}./call "
                "> /work/stdout.txt 2>&1")]  # fmt: skip

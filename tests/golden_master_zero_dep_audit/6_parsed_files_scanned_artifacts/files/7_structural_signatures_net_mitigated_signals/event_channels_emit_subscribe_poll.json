@@ -1172,7 +1172,7 @@
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0,
       "cobol/gnucobol_internals/codegen.c": 0,
-      "cobol/gnucobol_internals/fileio.c": 3,
+      "cobol/gnucobol_internals/fileio.c": 0,
       "cobol/gnucobol_internals/numeric.c": 0,
       "cobol/gnucobol_internals/parser.y": 0,
       "cobol/gnucobol_internals/scanner.l": 0,
@@ -1485,7 +1485,7 @@
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 0,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 0,
-      "dockerfile/moby/builder/dockerfile/builder.go": 1,
+      "dockerfile/moby/builder/dockerfile/builder.go": 0,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/containerbackend.go": 0,
@@ -3567,7 +3567,7 @@
       "python/airflow/NOTICE": 0,
       "python/airflow/dag.py": 0,
       "python/airflow/s3.py": 0,
-      "python/airflow/scheduler_job_runner.py": 4
+      "python/airflow/scheduler_job_runner.py": 0
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0,
@@ -3600,7 +3600,7 @@
     "python/fastapi/fastapi": {
       "python/fastapi/fastapi/__init__.py": 0,
       "python/fastapi/fastapi/__main__.py": 0,
-      "python/fastapi/fastapi/applications.py": 2,
+      "python/fastapi/fastapi/applications.py": 0,
       "python/fastapi/fastapi/background.py": 0,
       "python/fastapi/fastapi/cli.py": 0,
       "python/fastapi/fastapi/concurrency.py": 0,
@@ -3613,7 +3613,7 @@
       "python/fastapi/fastapi/params.py": 0,
       "python/fastapi/fastapi/requests.py": 0,
       "python/fastapi/fastapi/responses.py": 0,
-      "python/fastapi/fastapi/routing.py": 13,
+      "python/fastapi/fastapi/routing.py": 0,
       "python/fastapi/fastapi/sse.py": 0,
       "python/fastapi/fastapi/staticfiles.py": 0,
       "python/fastapi/fastapi/templating.py": 0,
@@ -3643,7 +3643,7 @@
       "python/fastapi/tests/test_callable_endpoint.py": 0,
       "python/fastapi/tests/test_compat.py": 0,
       "python/fastapi/tests/test_computed_fields.py": 0,
-      "python/fastapi/tests/test_custom_middleware_exception.py": 3,
+      "python/fastapi/tests/test_custom_middleware_exception.py": 0,
       "python/fastapi/tests/test_custom_route_class.py": 0,
       "python/fastapi/tests/test_custom_schema_fields.py": 0,
       "python/fastapi/tests/test_custom_swagger_ui_redirect.py": 0,
@@ -3801,7 +3801,7 @@
       "python/fastapi/tests/test_starlette_exception.py": 0,
       "python/fastapi/tests/test_starlette_urlconvertors.py": 0,
       "python/fastapi/tests/test_stream_bare_type.py": 0,
-      "python/fastapi/tests/test_stream_cancellation.py": 1,
+      "python/fastapi/tests/test_stream_cancellation.py": 0,
       "python/fastapi/tests/test_stream_json_validation_error.py": 0,
       "python/fastapi/tests/test_strict_content_type_app_level.py": 0,
       "python/fastapi/tests/test_strict_content_type_nested.py": 0,
@@ -3826,7 +3826,7 @@
       "python/fastapi/tests/test_webhooks_security.py": 0,
       "python/fastapi/tests/test_wrapped_method_forward_reference.py": 0,
       "python/fastapi/tests/test_ws_dependencies.py": 0,
-      "python/fastapi/tests/test_ws_router.py": 5,
+      "python/fastapi/tests/test_ws_router.py": 0,
       "python/fastapi/tests/utils.py": 0
     },
     "python/homeassistant_anthropic": {
@@ -3896,7 +3896,7 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 0
     },
     "python/twisted": {
-      "python/twisted/defer.py": 1,
+      "python/twisted/defer.py": 0,
       "python/twisted/http.py": 0,
       "python/twisted/reflect.py": 0,
       "python/twisted/transport.py": 0

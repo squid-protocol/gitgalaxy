@@ -25478,7 +25478,6 @@
         "get_and_update_slice@1148": 0,
         "get_and_update_slice@1153": 0,
         "get_and_update_slice@1176": 0,
-        "is_probably_keyword@229": 0,
         "key!@627": 0,
         "key@538": 0,
         "normalize_range@1138": 0,
@@ -25487,7 +25486,6 @@
         "pop@475": 0,
         "pop@479": 0,
         "pop@483": 0,
-        "raise_undefined_behaviour@205": 0,
         "slice@1022": 0,
         "slice@1031": 0,
         "slice@1037": 0,
@@ -25629,7 +25627,6 @@
         "unquote@1501": 0,
         "unquote@1503": 0,
         "unquote@213": 0,
-        "unquote@237": 0,
         "unquote@256": 0,
         "unquote@260": 0,
         "unquote@266": 0,
@@ -25916,7 +25913,6 @@
         "validate_unit!@237": 0
       },
       "elixir/elixir_stdlib/calendar_naive_datetime.ex": {
-        "__duration__!@655": 0,
         "add@460": 0,
         "add@462": 0,
         "add@466": 0,

@@ -219,7 +219,7 @@
     "| cleanup | 4887 | 766 | 2 | `zig/zig/Sema.zig` |",
     "| guards | 68398 | 1873 | 20 | `zig/zig/Sema.zig` |",
     "| danger | 29178 | 1767 | 14 | `zig/zig/Sema.zig` |",
-    "| concurrency | 6172 | 620 | 2 | `typescript/playwright/frames.ts` |",
+    "| concurrency | 6173 | 620 | 2 | `typescript/playwright/frames.ts` |",
     "| connectivity | 29594 | 1614 | 12 | `typescript/typescript_compiler/types.ts` |",
     "| io | 9912 | 1085 | 4 | `fortran/wrf/regtest.csh` |",
     "| crypto | 19 | 11 | 0 | `python/twisted/transport.py` |",

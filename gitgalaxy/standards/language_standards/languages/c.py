@@ -384,7 +384,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(thrd_create|thrd_join|mtx_lock|pthread_create|pthread_mutex_lock|atomic_int|_Atomic|memory_order_[a-z]+|thread_local)\b"
+            r"\b(thrd_create|thrd_join|mtx_lock|pthread_create|pthread_join|pthread_mutex_lock|atomic_int|_Atomic|memory_order_[a-z]+|thread_local)\b"
             r"|\bInterlocked(?:Increment|Decrement|CompareExchange|Exchange)\w*\s*\("
         ),
         # 16. ui_framework (UI / View Components)

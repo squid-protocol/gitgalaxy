@@ -127,7 +127,7 @@
       "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 18
     },
     "java/springboot": {
-      "java/springboot/OnClassCondition.java": 12,
+      "java/springboot/OnClassCondition.java": 13,
       "java/springboot/SpringApplication.java": 7
     },
     "javascript/jquery": {

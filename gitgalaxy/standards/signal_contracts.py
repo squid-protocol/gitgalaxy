@@ -908,6 +908,7 @@ HELPER_KEYS: dict[str, str] = {
     "_dependency_capture": "capture group 1 = the exact dependency path string, for the import DAG",
     "_named_token_capture": "capture group(s) = the exact imported symbol names (AI/ML pack)",
     "_declaration_capture": "capture group 1 = a top-level name the file declares beyond its units (Kotlin properties), recorded as declared_names for declaration-import resolution (#3660)",
+    "_typed_receivers": "{rule: {regex_group: (type, ...)}} -- with the `typed_receiver` scope filter, a match counts only when the file declares the receiver the named group captured as one of the types (or a subclass in the file) (#9941, Java; #10894)",
     "_scope_filters": "{rule: filter_name} -- a structural filter detector.py applies after the regex (CRITICAL ENGINE RULE 17)",
     "_hyphenated_words": "True -- the language's words run through hyphens (COBOL); detector.py drops every rule match glued to a hyphenated word on either side (_glued_to_hyphen_word), so a keyword inside a name (WRITE-LINE, END-IF) is not counted",
     "_calls_out_masked_blocks": "regex of embedded blocks of another language that hold no call of this one (COBOL `EXEC ... END-EXEC`: `EXEC SQL CALL proc` is a DB2 stored procedure, #4304); detector.py blanks every match, line breaks kept, before calls_out scans the block; a named group `mask` blanks only that span (rust `matches!(x, PATTERN)`, #6454)",

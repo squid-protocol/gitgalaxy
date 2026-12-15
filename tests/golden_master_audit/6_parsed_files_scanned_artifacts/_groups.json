@@ -6772,9 +6772,9 @@
     "java/springboot": {
       "Average Risk Exposures": {
         "API Exposure": "4.16%",
-        "Cognitive Load Exposure": "15.08%",
+        "Cognitive Load Exposure": "15.23%",
         "Commented Logic Exposure": "0.0%",
-        "Concurrency Exposure": "13.24%",
+        "Concurrency Exposure": "13.53%",
         "Documentation Exposure": "59.72%",
         "Error & Exception Exposure": "48.81%",
         "Hardcoded Payload Artifacts": "0.0%",
@@ -6785,7 +6785,7 @@
         "Testing Exposure": "50.59%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1633.74,
+      "Directory Group Magnitude": 1634.74,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "12.5%",
         "Generic/Annotation-Heavy Files": "50.0%",

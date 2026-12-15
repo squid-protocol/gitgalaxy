@@ -116,6 +116,34 @@
           "resp": "TERMIDERR"
         }
       ]
+    },
+    {
+      "name": "own-terminal-zzzz",
+      "commarea": null,
+      "terminal": "HC41 U",
+      "termid": "ZZZZ",
+      "uctranst": "UCTRAN",
+      "why": "the task's own terminal is ZZZZ, so the calls that name ZZZZ reach it"
+    },
+    {
+      "name": "bad-cvda-unplanned",
+      "commarea": null,
+      "terminal": "HC41 U",
+      "termid": "T001",
+      "uctranst": "UCTRAN",
+      "why": "SET number 3 (CVDA 999) runs with no planned fault",
+      "faults": [
+        {
+          "cmd": "INQ-TERMINAL",
+          "nth": 4,
+          "resp": "TERMIDERR"
+        },
+        {
+          "cmd": "SET-TERMINAL",
+          "nth": 4,
+          "resp": "TERMIDERR"
+        }
+      ]
     }
   ]
 }

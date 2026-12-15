@@ -5,18 +5,18 @@
  "case": "cruc-hc-deedit-uctranst",
  "entry": {
   "program": "HCDEED",
-  "commit": "e30bb37f7ab78258b7d5fec3119ffe2117ac9d9a+uncommitted",
+  "commit": "eb1164602cff4402ca1797efd22dd517bfe24598+uncommitted",
   "date": "2026-12-15",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 738,
   "out_of_scope": 5,
   "chosen": 150,
-  "coverage": "proven on 6 scenarios, covering 7/7 paragraphs and 4/4 branches",
+  "coverage": "proven on 8 scenarios, covering 7/7 paragraphs and 4/4 branches",
   "counts": {
-   "killed": 67,
+   "killed": 69,
    "timeout": 0,
-   "survived": 81,
+   "survived": 79,
    "stillborn": 2,
    "error": 0,
    "pending": 0
@@ -39,6 +39,7 @@
    "2a94d56ca3",
    "2aeed1f2ef",
    "2beb098d3f",
+   "32d6799d16",
    "348df208a1",
    "480ebd4250",
    "488ed6afce",
@@ -57,6 +58,7 @@
    "87ce054e17",
    "8948272cb5",
    "8b668f8915",
+   "8ecfd9de19",
    "9562f8d2b6",
    "95fcccfff5",
    "9d0440fd84",
@@ -616,22 +618,6 @@
     "after": "/* Cobol.store(f60_EIBRESP2, BigDecimal.valueOf(term16[1]), false, CS); */"
    },
    {
-    "id": "32d6799d16",
-    "op": "ROR",
-    "file": "service/HcdeedService.java",
-    "line": 553,
-    "before": "int[] term17 = task.planned(\"SET-TERMINAL\", \"-\"); if (term17[0] == 0) term17 = task.setUctranst(Cobol.text(f35_EIBTRMID, CS).strip(), BigDecimal.valueOf(f7_WS_BAD).intValue());",
-    "after": "int[] term17 = task.planned(\"SET-TERMINAL\", \"-\"); if (term17[0] != 0) term17 = task.setUctranst(Cobol.text(f35_EIBTRMID, CS).strip(), BigDecimal.valueOf(f7_WS_BAD).intValue());"
-   },
-   {
-    "id": "8ecfd9de19",
-    "op": "LIT",
-    "file": "service/HcdeedService.java",
-    "line": 565,
-    "before": "int[] term18 = task.planned(\"INQ-TERMINAL\", \"-\"); if (term18[0] == 0) term18 = task.inquireUctranst(\"ZZZZ\".strip());",
-    "after": "int[] term18 = task.planned(\"INQ-TERMINAL\", \"-\"); if (term18[0] == 0) term18 = task.inquireUctranst(\"XZZZ\".strip());"
-   },
-   {
     "id": "83f94daea4",
     "op": "CON",
     "file": "service/HcdeedService.java",
@@ -748,7 +734,7 @@
    "port": "a06a817215622ac36bd0cdfd9a0651ac6cc9947f407c229c09a2c7f0e4500148",
    "runtime": "43ad8a3e9f39c5e0516061a7dd864fd5c0b299415b6a8e97b8ca3d2163e6f44f",
    "generator": "8628ec6916506848f77d4621886af77ba85bab705ea15344945d433fdef7feb5",
-   "case": "a2629bcd76533f2bd1789e0092be093c40df1148df304b24a1913716c12e0869",
+   "case": "962bad9dde64e67d335996e8d0673e9ab94d0856b497d517a400b118ae1d80b5",
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
    "harness": "4587bb1b224f9f21999aecf208d3a4770e0bd96e4054cd3f171ab122f98f4117",
    "oracle": "a916a1ff4ce6184fe3c8e81cb44eee2c80cb146873afb2008c52ac5ce1e5a810",

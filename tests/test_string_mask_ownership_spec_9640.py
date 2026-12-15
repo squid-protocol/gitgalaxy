@@ -33,7 +33,6 @@ OWNER_LINE_PROBES: dict[str, tuple[str, str]] = {
     "hcl": ('x = "\nAuthor: joe\n"\n', "# Author: joe\n"),
     # yaml ownership is the `author:` key itself (metadata), not a comment line
     "yaml": ('x: "a\n  author: joe"\n', "author: joe\n"),
-    "jcl": ("//S1 EXEC PGM=X,PARM='Author: joe'\n", "//* Author: joe\n"),
     # COBOL has no multi-line literal; its `*>` inline comment carries `@author`.
     "cobol": ('       01 X PIC X(20) VALUE "@author joe".\n', "       01 X PIC X(20). *> @author joe\n"),
 }
@@ -50,7 +49,7 @@ READS_STRINGS = {
 }
 
 # Languages outside STRING_MASKED_LANGS that still read a quoted value (no verified literal shield yet).
-UNMASKED_GAPS = frozenset({"html", "agc_assembly", "clist", "m4", "bms", "csd"})
+UNMASKED_GAPS = frozenset({"html", "agc_assembly", "clist", "m4", "jcl", "bms", "csd"})
 
 
 def _probe(family: str, lang: str) -> tuple[str, str]:

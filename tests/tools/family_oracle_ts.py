@@ -67,6 +67,45 @@ class Family(NamedTuple):
     rule: str
 
 
+_JS_LANGS = frozenset({"javascript", "typescript"})
+# The `test` family (docs/test_rule_contract.md), JavaScript and TypeScript: this oracle's own reading of jest / vitest / mocha /
+# jasmine / node:test / playwright / cypress. One site per chain or import line.
+_JS_TEST_FAMILY = (
+    "def_test",
+    "test",
+    (
+        "a site that engages a testing framework: a `describe` / `it` / `test` declaration (with `.only` / `.skip` / `.each` chains), a "
+        "`beforeEach`-style hook, `expect`, `assert.x(`, a framework object (jest, vitest, vi, mocha, cy, playwright) or a framework "
+        "import, one site per chain or import line (not the bare `assert(`: safety's, corollary 1)"
+    ),
+    "test",
+)
+_JS_TEST_DECLARATIONS = frozenset({"describe", "it", "test", "xdescribe", "xit", "xtest"})
+_JS_TEST_MODIFIERS = frozenset(
+    {
+        "only",
+        "skip",
+        "todo",
+        "each",
+        "concurrent",
+        "sequential",
+        "shuffle",
+        "failing",
+        "fails",
+        "runIf",
+        "skipIf",
+        "todoIf",
+    }
+)
+_JS_TEST_HOOKS = frozenset({"beforeEach", "afterEach", "beforeAll", "afterAll"})
+_JS_TEST_OBJECTS = frozenset({"jest", "vitest", "vi", "mocha", "cy", "playwright"})
+_JS_TEST_MODULES = frozenset(
+    {"@jest/globals", "vitest", "mocha", "chai", "sinon", "jasmine", "ava", "tape", "qunit", "node:test", "cypress"}
+    | {"jest", "@playwright/test"}
+)
+_JS_TEST_SCOPES = ("@testing-library/", "vitest/", "chai/")
+
+
 @dataclass(frozen=True)
 class Spec:
     ts_name: str
@@ -760,11 +799,65 @@ def _documented(spec: Spec, node) -> bool:
     return text.startswith(("/**", "/*!"))
 
 
+def _is_field(node, parent, name: str) -> bool:
+    """`node` is `parent`'s `name` child."""
+    return parent is not None and parent.child_by_field_name(name) == node
+
+
+def _js_test_module(source) -> bool:
+    """`source` (a string node) names a testing framework's module."""
+    if source is None or source.type != "string":
+        return False
+    mod = _text(source)[1:-1]
+    return mod in _JS_TEST_MODULES or mod.startswith(_JS_TEST_SCOPES)
+
+
+def _js_test_site(node) -> str | None:
+    """The `test` token `node` is a site of, else None.
+
+    A chain is counted at its root identifier, so `it.skipIf(c).each(t)("x", fn)` is one site and `re.test(s)` (a property, not a
+    root) is none.
+    """
+    if node.type == "import_statement":
+        return "import" if _js_test_module(node.child_by_field_name("source")) else None
+    if node.type == "call_expression" and _text(node.child_by_field_name("function")) == "require":
+        args = node.child_by_field_name("arguments")
+        first = next(iter(args.named_children), None) if args is not None else None
+        return "import" if _js_test_module(first) else None
+    if node.type != "identifier":
+        return None
+    name, parent = _text(node), node.parent
+    member = parent is not None and parent.type == "member_expression" and _is_field(node, parent, "object")
+    called = parent is not None and parent.type == "call_expression" and _is_field(node, parent, "function")
+    if name in _JS_TEST_HOOKS:
+        return name if called else None
+    if name in _JS_TEST_OBJECTS:
+        return name if member else None
+    if name == "expect":
+        return name if called or member else None
+    if name == "assert":
+        return "assert." if member and _is_field(parent, parent.parent, "function") else None
+    if name not in _JS_TEST_DECLARATIONS:
+        return None
+    cur = node
+    while cur.parent is not None:
+        p = cur.parent
+        if p.type == "call_expression" and _is_field(cur, p, "function"):
+            return name  # the declaration's own call, or the call of `.each` / `.skipIf`
+        if not (p.type == "member_expression" and _is_field(cur, p, "object")):
+            return None
+        if _text(p.child_by_field_name("property")) not in _JS_TEST_MODIFIERS:
+            return None
+        cur = p
+    return None
+
+
 class TreeSitterOracle:
     def __init__(self, spec: Spec) -> None:
         self.spec = spec
         self.exts = spec.exts
-        self.families = tuple(Family(*f) for f in _COMMON_FAMILIES if f[0] not in spec.skip_families)
+        rows = _COMMON_FAMILIES + ((_JS_TEST_FAMILY,) if spec.ts_name in _JS_LANGS else ())
+        self.families = tuple(Family(*f) for f in rows if f[0] not in spec.skip_families)
         self._parser: Any = None
 
     def index(self, text: str) -> dict:
@@ -815,6 +908,9 @@ class TreeSitterOracle:
             if not node.is_named:  # keyword and operator tokens (the `function` keyword is not a function)
                 continue
             t = node.type
+            site = _js_test_site(node) if spec.ts_name in _JS_LANGS else None
+            if site:
+                add("test", site)
             if t in spec.branch_types:
                 add("branch", t)
             elif t in ("binary_expression", "boolean_operator"):

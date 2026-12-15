@@ -352,6 +352,48 @@ def test_decorated_rust_function_is_keyed_by_its_first_attribute_line():
     assert ("f", 3) in index
 
 
+# #11121 `test`, JavaScript and TypeScript: one site per chain or import line
+_JS_TEST_CASES = [
+    ('describe("a", () => { it("b", () => {}); });', 2),  # nested callbacks count in the enclosing function
+    ('test.only("a", g); it.skip("b", g); xit("c", g); xdescribe("d", g);', 4),
+    ('it.each([1])("a %s", g); test.each`a\n${1}`("b", g);', 2),
+    ('it.skipIf(c)("a", g); describe.skipIf(c).each(t)("b", g);', 2),
+    ("beforeEach(g); afterAll(g);", 2),
+    ("expect(a).toBe(1); expect.assertions(1);", 2),
+    ("assert.equal(a, b); assert.deepStrictEqual(a, b);", 2),
+    ("jest.fn(); vi.spyOn(o, 'm'); cy.get('a').click();", 3),
+    ('const a = require("chai"); const b = require("@testing-library/react");', 2),
+    ("assert(a); console.assert(a);", 0),
+    ("re.test(s); x.it(1); o.describe(); o.expect(1);", 0),
+    ('// it("a")\n const s = "expect(x) jest.fn()";', 0),
+    ('const a = require("fs"); const jest = 1; it = 2; it.next();', 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize("lang", ["javascript", "typescript"])
+@pytest.mark.parametrize(("body", "want"), _JS_TEST_CASES)
+def test_js_oracle_counts_test_sites(lang, body, want):
+    assert _ts_counts(lang, f"function f() {{ {body}\n }}", "f").get("test", 0) == want
+
+
+@needs_ts
+@pytest.mark.parametrize("lang", ["javascript", "typescript"])
+def test_js_oracle_reads_a_framework_import_line_once(lang):
+    src = 'function f() { return 1; }\nimport { expect, it } from "vitest";'
+    oracle = ts_oracle.get_oracle(lang)
+    oracle.index(src)
+    root = oracle._parser.parse(src.encode()).root_node
+    assert oracle.count(root)[0]["test"] == 1
+
+
+def test_only_javascript_and_typescript_have_a_tree_sitter_test_family():
+    have = {
+        lang for lang in ts_oracle.languages() if "def_test" in {f.column for f in ts_oracle.get_oracle(lang).families}
+    }
+    assert have == {"javascript", "typescript"}
+
+
 def test_every_spec_lists_families_the_tool_can_score():
     for lang in ts_oracle.languages():
         columns = {f.column for f in ts_oracle.get_oracle(lang).families}
@@ -408,7 +450,7 @@ def test_every_tree_sitter_oracle_family_has_a_readings_row():
     import family_oracle_ts as ts
 
     doc = (Path(__file__).resolve().parents[2] / "docs" / "family_oracle_readings.md").read_text(encoding="utf-8")
-    for _col, _oracle, sentence, rule in ts._COMMON_FAMILIES:
+    for _col, _oracle, sentence, rule in (*ts._COMMON_FAMILIES, ts._JS_TEST_FAMILY):
         assert sentence.replace("|", "/") in doc, rule
     assert "Not yet realigned" not in doc
 

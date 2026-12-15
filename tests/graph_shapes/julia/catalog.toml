@@ -417,10 +417,8 @@ id = "CALL-JL-007"
 kind = "call"
 title = "macro call"
 shape = "call:macro"
-status = "gap"
-issue = 10703
-expect = ["app.jl:main -> app.jl:twice"]
-observed = []
+status = "supported"
+expect = ["app.jl:main -> app.jl:@twice"]
 [case.files]
 "app.jl" = '''
 macro twice(x)
@@ -437,10 +435,8 @@ id = "CALL-JL-008"
 kind = "call"
 title = "pipe into a function"
 shape = "call:pipe"
-status = "gap"
-issue = 10703
+status = "supported"
 expect = ["app.jl:main -> app.jl:helper"]
-observed = []
 [case.files]
 "app.jl" = '''
 helper(x) = x
@@ -455,10 +451,8 @@ id = "CALL-JL-009"
 kind = "call"
 title = "call in a string interpolation"
 shape = "call:name+in-string"
-status = "gap"
-issue = 10703
+status = "supported"
 expect = ["app.jl:main -> app.jl:helper"]
-observed = []
 [case.files]
 "app.jl" = '''
 helper(x) = x
@@ -567,6 +561,47 @@ function main()
         1,
         2,
     )
+end
+'''
+
+[[case]]
+id = "CALL-JL-021"
+kind = "call"
+title = "macro call and a function of the same name"
+shape = "call:macro"
+status = "supported"
+expect = ["app.jl:main -> app.jl:@twice"]
+[case.files]
+"app.jl" = '''
+twice(x) = x
+
+macro twice(x)
+    x
+end
+
+function main()
+    @twice 1
+end
+'''
+
+[[case]]
+id = "CALL-JL-022"
+kind = "call"
+title = "pipe into a module-qualified function"
+shape = "call:pipe"
+status = "supported"
+expect = ["app.jl:main -> util.jl:helper"]
+[case.files]
+"app.jl" = '''
+include("util.jl")
+
+function main()
+    1 |> Util.helper
+end
+'''
+"util.jl" = '''
+module Util
+helper(x) = x
 end
 '''
 

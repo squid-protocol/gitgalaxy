@@ -975,6 +975,21 @@ CALLS_OUT_OCAML = re.compile(
     re.M,
 )
 
+# #10704: Nim calls with `f(x)` and, without parentheses, as a command call `f x, y` / `m.f x` (an identifier, number,
+# string or char literal on the same line, after blanks). A reserved word is never a callee, and a word operator
+# (`and`, `in`, `of`, `as` ...) after a name is no argument, so `for i in xs`, `x and y`, `import util` and
+# `of Foo` draw nothing. The name must not follow a `'`, which would read `a'b` as a call.
+_NIM_RESERVED = (
+    "addr|and|as|asm|bind|block|break|case|cast|concept|const|continue|converter|defer|discard|distinct|div|do|elif"
+    "|else|end|enum|except|export|finally|for|from|func|if|import|in|include|interface|is|isnot|iterator|let|macro"
+    "|method|mixin|mod|nil|not|notin|object|of|or|out|proc|ptr|raise|ref|return|shl|shr|static|template|try|tuple"
+    "|type|using|var|when|while|xor|yield"
+)
+CALLS_OUT_NIM = re.compile(
+    rf"(?<![{ID_CONTINUE}'])(?!(?:{_NIM_RESERVED})(?![{ID_CONTINUE}]))([{ID_START}][{ID_CONTINUE}]*)"
+    rf"(?:[ \t]*\(|[ \t]+(?=(?!(?:{_NIM_RESERVED})(?![{ID_CONTINUE}]))[{ID_START}0-9\"'@]))"
+)
+
 # #10705: R calls `name(` and `pkg::name(`. A name behind `$` or `@` is a member (`x$f(`), and a language
 # keyword before `(` (`function(`, `if (`) is syntax; group 1 is the callee, as in CALLS_OUT_C_STYLE.
 CALLS_OUT_R = re.compile(
@@ -1003,6 +1018,7 @@ QUALIFIED_CALLS_OUT_PATTERNS = (
     CALLS_OUT_GO,
     CALLS_OUT_PYTHON,
     CALLS_OUT_LUA,
+    CALLS_OUT_NIM,
     CALLS_OUT_FSHARP,
     CALLS_OUT_OCAML,
     CALLS_OUT_R,

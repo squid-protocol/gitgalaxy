@@ -1570,7 +1570,7 @@
       "elixir/elixir_stdlib/calendar_date.ex": 2777.07,
       "elixir/elixir_stdlib/calendar_date_range.ex": 2836.5,
       "elixir/elixir_stdlib/calendar_duration.ex": 2630.43,
-      "elixir/elixir_stdlib/calendar_naive_datetime.ex": 2481.82,
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": 2481.81,
       "elixir/elixir_stdlib/calendar_time.ex": 2020.7,
       "elixir/elixir_stdlib/calendar_time_zone_database.ex": 2923.41,
       "elixir/elixir_stdlib/code_fragment.ex": 2741.99

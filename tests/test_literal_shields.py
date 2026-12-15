@@ -1052,6 +1052,7 @@ _ENGINE_REST: dict[str, tuple[str, str, str]] = {
     "dockerfile": ("branch", "RUN echo 'if [ x ]; then y; fi'\n", "RUN if [ x ]; then y; fi\n"),
     "makefile": ("io", 'all:\n\techo "cat /etc/passwd > out.txt"\n', "all:\n\tcat /etc/passwd > out.txt\n"),
     "assembly": ("branch", 'msg: .ascii "jne done"\n', "    cmp eax, 1\n    jne done\n"),
+    "jcl": ("planned_debt", "//S1 EXEC PGM=X,PARM='TODO'\n", "//* TODO\n"),
 }  # fmt: skip
 
 

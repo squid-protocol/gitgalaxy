@@ -6,10 +6,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from _timing import assert_cpu_below  # noqa: E402
+from _timing import assert_cpu_below
 
-from gitgalaxy.tools.cobol_to_java.det import contract as K  # noqa: E402
-from gitgalaxy.tools.cobol_to_java.det import mfs  # noqa: E402
+from gitgalaxy.tools.cobol_to_java.det import contract as K
+from gitgalaxy.tools.cobol_to_java.det import mfs
 
 
 def test_exec_blocks_read_as_before():

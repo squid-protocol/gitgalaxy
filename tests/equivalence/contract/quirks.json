@@ -1265,6 +1265,174 @@
           "witness": "main"
         }
       ]
+    },
+    {
+      "id": "record-displayed-twice",
+      "title": "Each record read is DISPLAYed twice: once by the read paragraph and again by the main loop",
+      "keep": "Keep both DISPLAY statements, so that SYSOUT holds every record twice.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "aws-mainframe-modernization-carddemo",
+          "source": "app/cbl/CBCUS01C.cbl",
+          "line": 78,
+          "text": "DISPLAY CUSTOMER-RECORD",
+          "case": "carddemo-readcust",
+          "witness": "main"
+        },
+        {
+          "corpus": "aws-mainframe-modernization-carddemo",
+          "source": "app/cbl/CBCUS01C.cbl",
+          "line": 96,
+          "text": "DISPLAY CUSTOMER-RECORD",
+          "case": "carddemo-readcust",
+          "witness": "main"
+        },
+        {
+          "corpus": "aws-mainframe-modernization-carddemo",
+          "source": "app/cbl/CBACT03C.cbl",
+          "line": 78,
+          "text": "DISPLAY CARD-XREF-RECORD",
+          "case": "carddemo-readxref",
+          "witness": "main"
+        },
+        {
+          "corpus": "aws-mainframe-modernization-carddemo",
+          "source": "app/cbl/CBACT03C.cbl",
+          "line": 96,
+          "text": "DISPLAY CARD-XREF-RECORD",
+          "case": "carddemo-readxref",
+          "witness": "main"
+        }
+      ]
+    },
+    {
+      "id": "report-ends-at-out-of-range-date",
+      "title": "NEXT SENTENCE on a date outside the range leaves the whole report loop, so no totals are written",
+      "keep": "Leave the report loop at the first out-of-range transaction, writing no more lines and no totals. Do not turn it into a skip of that record.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "aws-mainframe-modernization-carddemo",
+          "source": "app/cbl/CBTRN03C.cbl",
+          "line": 177,
+          "text": "NEXT SENTENCE",
+          "case": "carddemo-trnrpt",
+          "witness": "main"
+        }
+      ]
+    },
+    {
+      "id": "last-amount-added-at-eof",
+      "title": "At end of file the last TRAN-AMT, already counted, is added to the page and account totals again",
+      "keep": "Keep the ADD in the end-of-file branch, so the last amount counts twice in the totals.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "aws-mainframe-modernization-carddemo",
+          "source": "app/cbl/CBTRN03C.cbl",
+          "line": 200,
+          "text": "ADD TRAN-AMT TO WS-PAGE-TOTAL",
+          "case": "carddemo-trnrpt",
+          "witness": "tranfile-early-end"
+        }
+      ]
+    },
+    {
+      "id": "lookup-repeated-at-eof",
+      "title": "The read that finds end of file still looks up the previous record's card and account again",
+      "keep": "Do the lookup once more at end of file with the last record's values, including its DISPLAY output.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "aws-mainframe-modernization-carddemo",
+          "source": "app/cbl/CBTRN01C.cbl",
+          "line": 170,
+          "text": "MOVE 0 TO WS-XREF-READ-STATUS",
+          "case": "carddemo-dailyval",
+          "witness": "main"
+        }
+      ]
+    },
+    {
+      "id": "cvv-overwritten-with-blank",
+      "title": "The card update writes a CVV from a field that is only INITIALIZEd, so the stored CVV is replaced",
+      "keep": "Write the card record with the CVV taken from CCUP-NEW-CVV-CD, never assigned. Do not carry the old CVV over.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "aws-mainframe-modernization-carddemo",
+          "source": "app/cbl/COCRDUPC.cbl",
+          "line": 1464,
+          "text": "MOVE CCUP-NEW-CVV-CD TO CARD-CVV-CD-X",
+          "case": "carddemo-cardupdate",
+          "witness": "pf5-confirms-and-rewrites"
+        }
+      ]
+    },
+    {
+      "id": "zip-overwritten-by-group-id",
+      "title": "ACCT-UPDATE-RECORD has no ZIP field, so the group id is written where the ZIP code was",
+      "keep": "Write the account record in ACCT-UPDATE-RECORD's layout. Do not preserve the ZIP code.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "aws-mainframe-modernization-carddemo",
+          "source": "app/cbl/COACTUPC.cbl",
+          "line": 4002,
+          "text": "MOVE ACUP-NEW-GROUP-ID TO ACCT-UPDATE-GROUP-ID",
+          "case": "carddemo-acctupdate",
+          "witness": "pf5-confirms-and-rewrites"
+        }
+      ]
+    },
+    {
+      "id": "customer-lock-failure-reads-as-committed",
+      "title": "A failed customer lock is not tested by the EVALUATE, so the state becomes changes-done",
+      "keep": "Handle only the account lock, update-failed and data-changed conditions. A customer lock failure takes WHEN OTHER: the screen reports the commit and also the lock message, and nothing is rewritten.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "aws-mainframe-modernization-carddemo",
+          "source": "app/cbl/COACTUPC.cbl",
+          "line": 2614,
+          "text": "SET ACUP-CHANGES-OKAYED-AND-DONE TO TRUE",
+          "case": "carddemo-acctupdate",
+          "witness": "pf5-customer-lock-fails"
+        }
+      ]
+    },
+    {
+      "id": "blank-account-message-overwritten",
+      "title": "The blank-account prompt is replaced by 'No input received' by the cross-field edit",
+      "keep": "Set the no-input message after the account prompt, so the screen shows 'No input received'.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "aws-mainframe-modernization-carddemo",
+          "source": "app/cbl/COACTVWC.cbl",
+          "line": 641,
+          "text": "SET NO-SEARCH-CRITERIA-RECEIVED TO TRUE",
+          "case": "carddemo-acctview",
+          "witness": "blank-account-id"
+        }
+      ]
+    },
+    {
+      "id": "short-record-stale-key-tail",
+      "title": "A short cache record leaves the previous record's bytes in ZF-RECORD, and they end up in the key that is deleted",
+      "keep": "Keep the record area between reads: a shorter READ INTO overwrites only its own length. Do not clear or pad it.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "zecs",
+          "source": "Source/ZECS003.cbl",
+          "line": 280,
+          "text": "RIDFLD(ZF-ZK-KEY)",
+          "case": "zecs-zecs003",
+          "witness": "short-record-stale-zk"
+        }
+      ]
     }
   ],
   "exempt": {

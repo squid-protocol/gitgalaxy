@@ -1089,10 +1089,8 @@ id = "CALL-APX-023"
 kind = "call"
 title = "static call in a property accessor"
 shape = "call:selector+in-accessor"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["App.cls:<module> -> Helper.cls:go"]
-observed = []
 [case.files]
 "App.cls" = '''
 public class App {
@@ -1124,10 +1122,8 @@ id = "CALL-APX-024"
 kind = "call"
 title = "chained call in a property accessor"
 shape = "call:chained+in-accessor"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["App.cls:<module> -> Helper.cls:make", "App.cls:<module> -> Helper.cls:work"]
-observed = []
 [case.files]
 "App.cls" = '''
 public class App {
@@ -1159,10 +1155,8 @@ id = "CALL-APX-025"
 kind = "call"
 title = "bare call in a property accessor"
 shape = "call:name+in-accessor"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["App.cls:<module> -> App.cls:step"]
-observed = []
 [case.files]
 "App.cls" = '''
 public class App {
@@ -1195,10 +1189,8 @@ id = "CALL-APX-026"
 kind = "call"
 title = "new in a property accessor"
 shape = "call:new+in-accessor"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["App.cls:<module> -> Helper.cls:Helper"]
-observed = []
 [case.files]
 "App.cls" = '''
 public class App {
@@ -1258,10 +1250,8 @@ id = "CALL-APX-028"
 kind = "call"
 title = "new in a field initialiser"
 shape = "call:new+in-field-init"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["App.cls:<module> -> Helper.cls:Helper"]
-observed = []
 [case.files]
 "App.cls" = '''
 public class App {
@@ -1309,10 +1299,8 @@ id = "CALL-APX-030"
 kind = "call"
 title = "new in a static initialiser"
 shape = "call:new+in-static-init"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["App.cls:<module> -> Helper.cls:Helper"]
-observed = []
 [case.files]
 "App.cls" = '''
 public class App {

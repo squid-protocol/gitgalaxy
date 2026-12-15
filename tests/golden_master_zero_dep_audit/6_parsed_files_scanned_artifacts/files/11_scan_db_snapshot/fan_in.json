@@ -2463,8 +2463,8 @@
         "size@104": 0
       },
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": {
-        "FieldsMap@323": 0,
-        "GlobalDescribeMap@343": 0,
+        "FieldsMap@323": 1,
+        "GlobalDescribeMap@343": 1,
         "NamespacedAttributeMap@251": 0,
         "NamespacedAttributeMap@257": 0,
         "containsKey@281": 0,
@@ -2476,7 +2476,7 @@
         "get@348": 0,
         "get@351": 0,
         "getDescribe@140": 0,
-        "getDescribe@188": 1,
+        "getDescribe@188": 3,
         "getDescribe@201": 0,
         "getDescribe@209": 0,
         "getDescribe@217": 0,
@@ -2485,7 +2485,7 @@
         "getFieldSetsMap@153": 0,
         "getFields@150": 0,
         "getFieldsMap@147": 0,
-        "getGlobalDescribe@227": 0,
+        "getGlobalDescribe@227": 1,
         "getNameField@124": 0,
         "getObject@263": 0,
         "getObject@269": 2,
@@ -2540,7 +2540,7 @@
         "unsortedSelectFields@227": 0
       },
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": {
-        "ErrorFactory@392": 0,
+        "ErrorFactory@392": 1,
         "FieldError@443": 1,
         "ObjectError@453": 1,
         "addError@82": 0,
@@ -2598,7 +2598,7 @@
         "toString@75": 0
       },
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": {
-        "DataTransferObject@193": 0,
+        "DataTransferObject@193": 1,
         "Domain@178": 5,
         "generateDataTransferObjects@166": 1,
         "generateDomain@161": 3,
@@ -29147,7 +29147,7 @@
         "getLayout@955": 0,
         "getLifecycleActionsState@564": 0,
         "getListenerBuildOperationDecorator@1441": 0,
-        "getLogger@1105": 0,
+        "getLogger@1105": 1,
         "getLogging@1115": 0,
         "getModel@638": 0,
         "getModelRegistry@1346": 0,
@@ -32125,7 +32125,7 @@
     },
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": {
-        "AutoConfigurationEntry@547": 0,
+        "AutoConfigurationEntry@547": 1,
         "AutoConfigurationEntry@558": 1,
         "AutoConfigurationImportSelector@109": 0,
         "AutoConfigurationImportSelector@113": 1,

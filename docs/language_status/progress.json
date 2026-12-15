@@ -1,5 +1,5 @@
 {
- "commit": "c8a5d8434",
+ "commit": "6cbcd5eb3",
  "components": {
   "capabilities": {
    "groups": [
@@ -848,7 +848,7 @@
      "closed": 6,
      "closed_caught": 838,
      "closed_survived": 941,
-     "equivalent": 4060,
+     "equivalent": 4090,
      "l5": 6,
      "measured": 69,
      "mutants": 32796,
@@ -858,7 +858,7 @@
      "sampled": 19866,
      "sampled_pct": 60.6,
      "survived": 13537,
-     "unreachable": 324
+     "unreachable": 328
     }
    },
    "total": {
@@ -1192,16 +1192,16 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-15T09:22:32Z",
+  "as_of": "2026-12-15T11:03:45Z",
   "core": {
    "closed": 281,
    "open": 12,
    "total": 293
   },
   "core_last_window": {
-   "closed": 10,
+   "closed": 9,
    "net_closed": 6,
-   "opened": 4
+   "opened": 3
   },
   "core_milestone": {
    "closed": 51,

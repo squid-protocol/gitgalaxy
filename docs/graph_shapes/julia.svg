@@ -119,21 +119,19 @@
 <rect x="944.3" y="280.5" width="9.7" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+splat: 1 uses in 1 repos (receiver-qualified-call); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">All 76 shapes drawn.</text>
-<text class="head" x="20" y="332">Imports: 17 shapes, 111 uses. Supported 21.6%, partly 0.0%, known gap 33.3%, untested 45.0%</text>
-<rect x="64.0" y="340.0" width="190.9" height="16.0" rx="0" fill="#0aac23"><title>Supported: 24 of 111 uses (21.6%), 2 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">21.6%</text>
-<rect x="256.9" y="340.0" width="295.3" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 37 of 111 uses (33.3%), 3 shapes</title></rect>
-<text class="seg" x="260.9" y="352.0">33.3%</text>
-<rect x="554.2" y="340.0" width="399.8" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 50 of 111 uses (45.0%), 12 shapes</title></rect>
-<text class="small" x="558.2" y="352.0">45.0%</text>
+<text class="head" x="20" y="332">Imports: 17 shapes, 111 uses. Supported 81.1%, partly 0.0%, known gap 0.0%, untested 18.9%</text>
+<rect x="64.0" y="340.0" width="721.2" height="16.0" rx="0" fill="#0aac23"><title>Supported: 90 of 111 uses (81.1%), 6 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">81.1%</text>
+<rect x="787.2" y="340.0" width="166.8" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 21 of 111 uses (18.9%), 11 shapes</title></rect>
+<text class="small" x="791.2" y="352.0">18.9%</text>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
 <text class="axis" x="60" y="461.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="413.0" y2="413.0"/>
 <text class="axis" x="60" y="416.0" text-anchor="end">10</text>
 <line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
 <text class="axis" x="60" y="371.0" text-anchor="end">100</text>
-<rect x="64.0" y="388.5" width="42.6" height="69.5" rx="2" fill="#f18a59"><title>import:include+in-module: 35 uses in 1 repos (path-with-dirs); Known gap; IMP-JL-005</title></rect>
-<rect x="108.6" y="392.2" width="42.6" height="65.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:using+in-module+list: 29 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="64.0" y="388.5" width="42.6" height="69.5" rx="2" fill="#0aac23"><title>import:include+in-module: 35 uses in 1 repos (path-with-dirs); Supported; IMP-JL-005</title></rect>
+<rect x="108.6" y="392.2" width="42.6" height="65.8" rx="2" fill="#0aac23"><title>import:using+in-module+list: 29 uses in 1 repos (bare-name); Supported; IMP-JL-019</title></rect>
 <rect x="153.2" y="400.5" width="42.6" height="57.5" rx="2" fill="#0aac23"><title>import:using: 19 uses in 2 repos (bare-name); Supported; IMP-JL-008</title></rect>
 <rect x="197.8" y="417.4" width="42.6" height="40.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:using+in-module+selected: 8 uses in 1 repos (bare-name); Untested</title></rect>
 <rect x="242.4" y="426.5" width="42.6" height="31.5" rx="2" fill="#0aac23"><title>import:import: 5 uses in 2 repos (bare-name); Supported; IMP-JL-009</title></rect>
@@ -144,11 +142,11 @@
 <rect x="465.4" y="456.5" width="42.6" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+dotted+in-module+list+multiline: 1 uses in 1 repos (dotted-module); Untested</title></rect>
 <rect x="510.0" y="456.5" width="42.6" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+dotted+list+multiline: 1 uses in 1 repos (dotted-module); Untested</title></rect>
 <rect x="554.6" y="456.5" width="42.6" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+in-module: 1 uses in 1 repos (bare-name); Untested</title></rect>
-<rect x="599.2" y="456.5" width="42.6" height="1.5" rx="2" fill="#f18a59"><title>import:include: 1 uses in 1 repos (dotted-module); Known gap; IMP-JL-001, IMP-JL-002, IMP-JL-003</title></rect>
+<rect x="599.2" y="456.5" width="42.6" height="1.5" rx="2" fill="#0aac23"><title>import:include: 1 uses in 1 repos (dotted-module); Supported; IMP-JL-001, IMP-JL-002, IMP-JL-003</title></rect>
 <rect x="643.8" y="456.5" width="42.6" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:include+computed+in-try: 1 uses in 1 repos (bare-name); Untested</title></rect>
 <rect x="688.4" y="456.5" width="42.6" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:using+dotted+in-module+list+multiline: 1 uses in 1 repos (dotted-module); Untested</title></rect>
 <rect x="733.0" y="456.5" width="42.6" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:using+in-macro+in-module+list: 1 uses in 1 repos (bare-name); Untested</title></rect>
-<rect x="777.6" y="456.5" width="42.6" height="1.5" rx="2" fill="#f18a59"><title>import:using+list: 1 uses in 1 repos (bare-name); Known gap; IMP-JL-011</title></rect>
+<rect x="777.6" y="456.5" width="42.6" height="1.5" rx="2" fill="#0aac23"><title>import:using+list: 1 uses in 1 repos (bare-name); Supported; IMP-JL-011</title></rect>
 <line class="base" x1="64" x2="956" y1="458" y2="458"/>
 <text class="small" x="64" y="474">All 17 shapes drawn.</text>
 <text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>

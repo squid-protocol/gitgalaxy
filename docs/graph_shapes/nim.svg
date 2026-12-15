@@ -23,8 +23,8 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 12 shapes, 162,341 uses. Supported 0.0%, partly 0.0%, known gap 99.6%, untested 0.4%</text>
-<rect x="64.0" y="104.0" width="886.6" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 161,721 of 162,341 uses (99.6%), 8 shapes</title></rect>
+<text class="head" x="20" y="96">Calls: 12 shapes, 162,341 uses. Supported 99.6%, partly 0.0%, known gap 0.0%, untested 0.4%</text>
+<rect x="64.0" y="104.0" width="886.6" height="16.0" rx="0" fill="#0aac23"><title>Supported: 161,721 of 162,341 uses (99.6%), 8 shapes</title></rect>
 <text class="seg" x="68.0" y="116.0">99.6%</text>
 <rect x="952.6" y="104.0" width="1.4" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 620 of 162,341 uses (0.4%), 4 shapes</title></rect>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
@@ -39,14 +39,14 @@
 <text class="axis" x="60" y="165.0" text-anchor="end">10,000</text>
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">100,000</text>
-<rect x="64.0" y="132.0" width="42.6" height="150.0" rx="2" fill="#f18a59"><title>call:name: 99,956 uses in 3 repos (bare-name-call); Known gap; CALL-NIM-001</title></rect>
-<rect x="108.6" y="147.2" width="42.6" height="134.8" rx="2" fill="#f18a59"><title>call:name+command: 31,177 uses in 2 repos (other-call-shape); Known gap; CALL-NIM-002</title></rect>
-<rect x="153.2" y="153.7" width="42.6" height="128.3" rx="2" fill="#f18a59"><title>call:qualified: 18,871 uses in 3 repos (receiver-qualified-call); Known gap; CALL-NIM-003</title></rect>
-<rect x="197.8" y="168.4" width="42.6" height="113.6" rx="2" fill="#f18a59"><title>call:qualified+command: 6,131 uses in 2 repos (other-call-shape); Known gap; CALL-NIM-004</title></rect>
-<rect x="242.4" y="180.5" width="42.6" height="101.5" rx="2" fill="#f18a59"><title>call:name+multiline: 2,411 uses in 3 repos (bare-name-call); Known gap; CALL-NIM-006</title></rect>
-<rect x="287.0" y="185.2" width="42.6" height="96.8" rx="2" fill="#f18a59"><title>call:name+command+multiline: 1,683 uses in 3 repos (other-call-shape); Known gap; CALL-NIM-007</title></rect>
-<rect x="331.6" y="191.8" width="42.6" height="90.2" rx="2" fill="#f18a59"><title>call:qualified+chained: 1,012 uses in 3 repos (chained-call); Known gap; CALL-NIM-005</title></rect>
-<rect x="376.2" y="201.6" width="42.6" height="80.4" rx="2" fill="#f18a59"><title>call:qualified+multiline: 480 uses in 3 repos (receiver-qualified-call); Known gap; CALL-NIM-008</title></rect>
+<rect x="64.0" y="132.0" width="42.6" height="150.0" rx="2" fill="#0aac23"><title>call:name: 99,956 uses in 3 repos (bare-name-call); Supported; CALL-NIM-001</title></rect>
+<rect x="108.6" y="147.2" width="42.6" height="134.8" rx="2" fill="#0aac23"><title>call:name+command: 31,177 uses in 2 repos (other-call-shape); Supported; CALL-NIM-002</title></rect>
+<rect x="153.2" y="153.7" width="42.6" height="128.3" rx="2" fill="#0aac23"><title>call:qualified: 18,871 uses in 3 repos (receiver-qualified-call); Supported; CALL-NIM-003</title></rect>
+<rect x="197.8" y="168.4" width="42.6" height="113.6" rx="2" fill="#0aac23"><title>call:qualified+command: 6,131 uses in 2 repos (other-call-shape); Supported; CALL-NIM-004</title></rect>
+<rect x="242.4" y="180.5" width="42.6" height="101.5" rx="2" fill="#0aac23"><title>call:name+multiline: 2,411 uses in 3 repos (bare-name-call); Supported; CALL-NIM-006</title></rect>
+<rect x="287.0" y="185.2" width="42.6" height="96.8" rx="2" fill="#0aac23"><title>call:name+command+multiline: 1,683 uses in 3 repos (other-call-shape); Supported; CALL-NIM-007</title></rect>
+<rect x="331.6" y="191.8" width="42.6" height="90.2" rx="2" fill="#0aac23"><title>call:qualified+chained: 1,012 uses in 3 repos (chained-call); Supported; CALL-NIM-005</title></rect>
+<rect x="376.2" y="201.6" width="42.6" height="80.4" rx="2" fill="#0aac23"><title>call:qualified+multiline: 480 uses in 3 repos (receiver-qualified-call); Supported; CALL-NIM-008</title></rect>
 <rect x="420.8" y="204.2" width="42.6" height="77.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+command+multiline: 391 uses in 2 repos (other-call-shape); Untested</title></rect>
 <rect x="465.4" y="214.7" width="42.6" height="67.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+chained+multiline: 175 uses in 3 repos (chained-call); Untested</title></rect>
 <rect x="510.0" y="234.6" width="42.6" height="47.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+chained+command: 38 uses in 1 repos (other-call-shape); Untested</title></rect>

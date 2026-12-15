@@ -31,7 +31,7 @@ statuses are read from the catalogs at render time.
 | [csd](#csd) | 23 | 7 | 0 | - | - | - | - | 4 | 100% | 0.0% | 0.0% | 0.0% |
 | [csharp](#csharp) | 55,205 | 33 | 124 | 80.6% | 0.0% | 0.0% | 19.4% | 5 | 100% | 0.0% | 0.0% | 0.0% |
 | [dart](#dart) | 32,692 | 7 | 144 | 46.2% | 15.2% | 0.4% | 38.2% | 38 | 36.3% | 53.8% | 0.8% | 9.0% |
-| [elixir](#elixir) | 812 | 7 | 249 | 32.7% | 0.0% | 4.0% | 63.3% | 67 | 87.0% | 0.0% | 3.3% | 9.8% |
+| [elixir](#elixir) | 812 | 7 | 249 | 36.6% | 0.1% | 0.0% | 63.3% | 67 | 90.2% | 0.0% | 0.0% | 9.8% |
 | [erlang](#erlang) | 320 | 6 | 70 | 88.0% | 0.0% | 0.0% | 9.6% | 6 | 100% | 0.0% | 0.0% | 0.0% |
 | [fortran](#fortran) | 2,782 | 17 | 114 | 56.7% | 12.4% | 0.0% | 29.7% | 50 | 58.8% | 0.0% | 9.1% | 32.1% |
 | [fsharp](#fsharp) | 91 | 8 | 30 | 48.3% | 0.0% | 33.2% | 18.5% | 4 | 77.2% | 0.0% | 0.0% | 22.8% |
@@ -42,11 +42,11 @@ statuses are read from the catalogs at render time.
 | [java](#java) | 78,264 | 61 | 140 | 59.3% | 23.2% | 0.2% | 17.3% | 4 | 99.5% | 0.0% | 0.5% | 0.0% |
 | [javascript](#javascript) | 168,711 | 325 | 650 | 82.6% | 0.0% | 0.0% | 16.7% | 183 | 60.7% | 0.0% | 0.0% | 39.3% |
 | [jcl](#jcl) | 2,702 | 23 | 9 | 96.9% | 0.0% | 0.0% | 3.1% | 2 | 100% | 0.0% | 0.0% | 0.0% |
-| [julia](#julia) | 78 | 5 | 76 | 11.6% | 0.0% | 1.0% | 87.4% | 17 | 21.6% | 0.0% | 33.3% | 45.0% |
+| [julia](#julia) | 78 | 5 | 76 | 11.6% | 0.0% | 1.0% | 87.4% | 17 | 81.1% | 0.0% | 0.0% | 18.9% |
 | [kotlin](#kotlin) | 73,990 | 22 | 284 | 59.3% | 0.0% | 2.0% | 38.7% | 3 | 10.3% | 89.7% | 0.0% | 0.0% |
 | [lua](#lua) | 293 | 17 | 54 | 57.8% | 0.0% | 8.4% | 33.8% | 7 | 35.6% | 23.6% | 0.7% | 40.1% |
 | [matlab](#matlab) | 10,772 | 36 | 15 | 98.7% | 0.0% | 1.2% | 0.0% | 4 | 94.0% | 0.0% | 0.0% | 6.0% |
-| [nim](#nim) | 4,480 | 3 | 12 | 0.0% | 0.0% | 99.6% | 0.4% | 53 | 91.6% | 0.0% | 1.4% | 6.9% |
+| [nim](#nim) | 4,480 | 3 | 12 | 99.6% | 0.0% | 0.0% | 0.4% | 53 | 91.6% | 0.0% | 1.4% | 6.9% |
 | [objective-c](#objective-c) | 155,339 | 144 | 113 | 42.3% | 0.2% | 12.8% | 44.7% | 7 | 99.9% | 0.0% | 0.0% | 0.1% |
 | [ocaml](#ocaml) | 341 | 5 | 41 | 81.7% | 0.0% | 0.0% | 18.3% | 13 | 87.4% | 0.0% | 0.0% | 12.6% |
 | [perl](#perl) | 9,173 | 50 | 389 | 17.2% | 2.6% | 49.3% | 30.7% | 147 | 34.2% | 0.0% | 2.4% | 63.4% |
@@ -337,14 +337,7 @@ Known gaps by uses:
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:name+in-guard` | 3,466 | 5 | Known gap | CALL-EX-013 |
-| `call:name+in-interpolation` | 1,365 | 5 | Known gap | CALL-EX-015 |
-| `call:capture` | 380 | 4 | Known gap | CALL-EX-007, CALL-EX-008 |
-| `call:delegate` | 109 | 4 | Known gap | CALL-EX-011 |
-| `call:apply` | 40 | 3 | Known gap | CALL-EX-010 |
-| `call:pipe-bare` | 4 | 1 | Known gap | CALL-EX-006 |
-| `import:alias+multi` | 45 | 3 | Known gap | IMP-EX-005 |
-| `import:alias+module-self` | 5 | 2 | Known gap | IMP-EX-010 |
+| `call:delegate` | 109 | 4 | Partly supported | CALL-EX-011, CALL-EX-025 |
 
 ## erlang
 
@@ -613,11 +606,8 @@ Known gaps by uses:
 |---|---:|---:|---|---|
 | `call:macro` | 443 | 4 | Known gap | CALL-JL-007 |
 | `call:name+in-string` | 87 | 1 | Known gap | CALL-JL-009 |
-| `import:include+in-module` | 35 | 1 | Known gap | IMP-JL-005 |
-| `import:include` | 1 | 1 | Known gap | IMP-JL-001, IMP-JL-002, IMP-JL-003 |
-| `import:using+list` | 1 | 1 | Known gap | IMP-JL-011 |
 
-Catalog shapes not seen in the mined sources: 9.
+Catalog shapes not seen in the mined sources: 11.
 
 ## kotlin
 
@@ -723,16 +713,9 @@ Known gaps by uses:
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:name` | 99,956 | 3 | Known gap | CALL-NIM-001 |
-| `call:name+command` | 31,177 | 2 | Known gap | CALL-NIM-002 |
-| `call:qualified` | 18,871 | 3 | Known gap | CALL-NIM-003 |
-| `call:qualified+command` | 6,131 | 2 | Known gap | CALL-NIM-004 |
-| `call:name+multiline` | 2,411 | 3 | Known gap | CALL-NIM-006 |
-| `call:name+command+multiline` | 1,683 | 3 | Known gap | CALL-NIM-007 |
-| `call:qualified+chained` | 1,012 | 3 | Known gap | CALL-NIM-005 |
-| `call:qualified+multiline` | 480 | 3 | Known gap | CALL-NIM-008 |
 | `import:include+string` | 44 | 2 | Known gap | IMP-NIM-013 |
 | `import:import+except` | 13 | 1 | Known gap | IMP-NIM-008 |
+| `import:import+string` | 6 | 1 | Known gap | IMP-NIM-006 |
 
 ## objective-c
 

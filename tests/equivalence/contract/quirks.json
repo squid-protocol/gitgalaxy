@@ -1433,6 +1433,102 @@
           "witness": "short-record-stale-zk"
         }
       ]
+    },
+    {
+      "id": "listed-rate-loses-last-decimal",
+      "title": "The company list shows a rate without its last decimal",
+      "keep": "`WS-FORMAT-NUMBER(7:5)` cuts the edited rate before its last digit: 4.25 is listed as 4.2.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "dbb-mortgage-application",
+          "source": "zBuilder/MortgageApplication/cobol/epsmlist.cbl",
+          "line": 173,
+          "text": "MOVE WS-FORMAT-NUMBER(7:5)",
+          "case": "mortgage-mlist",
+          "witness": "list-two-companies"
+        }
+      ]
+    },
+    {
+      "id": "first-screen-erases-sql-error",
+      "title": "The first screen erases the SQL error message",
+      "keep": "`MOVE LOW-VALUES TO EPMENUO` runs after `A805-DUMMY-SQL-CALL`, so the message that paragraph put in MSGERRO is not sent.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "dbb-mortgage-application",
+          "source": "zBuilder/MortgageApplication/cobol/epscmort.cbl",
+          "line": 83,
+          "text": "MOVE LOW-VALUES TO EPMENUO",
+          "case": "mortgage-cmort",
+          "witness": "first-entry-dummy-select-fails"
+        }
+      ]
+    },
+    {
+      "id": "decimal-message-misspelled",
+      "title": "The decimal point message is misspelled",
+      "keep": "The caller receives `TOO MANY DEICMAL POINTS`.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "dbb-mortgage-application",
+          "source": "zBuilder/MortgageApplication/cobol/epsnbrvl.cbl",
+          "line": 34,
+          "text": "VALUE 'TOO MANY DEICMAL POINTS'.",
+          "case": "mortgage-nbrvl",
+          "witness": "too-many-points"
+        }
+      ]
+    },
+    {
+      "id": "non-numeric-reported-as-spaces",
+      "title": "A non-numeric character is reported as spaces",
+      "keep": "A character that is not numeric gets the same message as an embedded space, `SPACES IN NUMBER`.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "dbb-mortgage-application",
+          "source": "zBuilder/MortgageApplication/cobol/epsnbrvl.cbl",
+          "line": 158,
+          "text": "MOVE STATIC-ERROR-TABLE(2) TO EPSPARM-RETURN-ERROR",
+          "case": "mortgage-nbrvl",
+          "witness": "not-numeric"
+        }
+      ]
+    },
+    {
+      "id": "read-next-error-keeps-browsing",
+      "title": "A READ NEXT error does not end the list loop",
+      "keep": "The error message is set, `END-OF-FILE` stays `N`, and the browse reads on.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "dbb-mortgage-application",
+          "source": "zBuilder/MortgageApplication/cobol/epsmlist.cbl",
+          "line": 184,
+          "text": "MOVE 'ERROR WITH READ NEXT' TO EPCMP1O",
+          "case": "mortgage-mlist",
+          "witness": "readnext-ioerr"
+        }
+      ]
+    },
+    {
+      "id": "success-although-children-abended",
+      "title": "The application succeeds although child tasks abended",
+      "keep": "The result is set to success without testing any child's completion status.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "cics-async-api-credit-card-application-example",
+          "source": "src/ASYNCPNT.cbl",
+          "line": 362,
+          "text": "MOVE APPLICATION-SUCCESS TO APPLICATION-RESULT",
+          "case": "asynccc-asyncpnt",
+          "witness": "delay-invreq-children"
+        }
+      ]
     }
   ],
   "exempt": {

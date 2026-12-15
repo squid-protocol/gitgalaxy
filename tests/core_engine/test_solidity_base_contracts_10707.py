@@ -19,6 +19,8 @@ def _parents(header: str) -> list[str]:
         ("contract A is B(1, f(2)), ns.C, D(x) {}", ["B", "C", "D"]),
         ("contract A is\n    B,\n    C\n{}", ["B", "C"]),
         ("contract A is B, B {}", ["B"]),
+        ("contract A is ns . C, D {}", ["C", "D"]),
+        ("contract A isolated {}", []),
         ("interface A is B;", ["B"]),
     ],
 )

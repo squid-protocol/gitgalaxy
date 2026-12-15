@@ -13,7 +13,7 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
-from .._shared_patterns import CALLS_OUT_UNSUPPORTED, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
+from .._shared_patterns import CALLS_OUT_NIM, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
 
 # A Nim identifier (style-insensitive, but written with letters, digits and `_`).
 _NAME = r"[" + ID_START + r"][" + ID_CONTINUE + r"]*"
@@ -21,6 +21,7 @@ _NAME = r"[" + ID_START + r"][" + ID_CONTINUE + r"]*"
 _ROUTINE_NAME = r"(?:`[^`\n]{1,30}`|" + _NAME + r")"
 # The keyword that opens a routine definition.
 _ROUTINE = r"(?:proc|func|method|iterator|template|macro|converter)"
+
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -52,8 +53,8 @@ DEFINITION: dict[str, Any] = {
     "import_target_langs": frozenset({"nim"}),
     "import_target_extensions": frozenset({".nim"}),
     "rules": {
-        # A call-graph extractor is not built yet (#6572 sibling): declare it unsupported rather than guess.
-        "calls_out": CALLS_OUT_UNSUPPORTED,
+        # #10704: `f(x)` and the command call `f x`; keywords and word operators are never callees.
+        "calls_out": CALLS_OUT_NIM,
         # A keyword inside a string literal is not a decision.
         "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---

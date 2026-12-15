@@ -263,3 +263,49 @@ def test_one_line_proc_and_operator_names_9200():
     )
     names = sorted(f["name"] for f in _splice(src)["functions"])
     assert names == sorted(["multi", "oneLiner", "`+`", "`==`", "`[]`", "`$`", "`*`"])
+
+
+# --- #10704: calls_out (`f(x)`, the command call `f x`, `m.f x`) ---------------------------------------------------
+
+_CALLS_SRC = (
+    "proc run*(x: int, y: string): int =\n"
+    "  for i in 0 ..< x:\n"
+    "    if i in [1, 2] and x > 3: continue\n"
+    '    echo "hi", y\n'
+    "  case x\n"
+    "  of 1, 2: discard\n"
+    '  else: raise newException(ValueError, "x")\n'
+    "  var s = @[1]\n"
+    "  s.add 3\n"
+    "  util.twice 1\n"
+    '  let z = parseInt "5"\n'
+    "  let t = twice\n"
+    "  result = x * 2\n"
+)
+
+
+def test_nim_calls_out_paren_and_command_calls():
+    calls = _splice(_CALLS_SRC)["functions"][0]["calls_out_to"]
+    assert set(calls) == {"echo", "newException", "add", "twice", "parseInt"}
+
+
+def test_nim_calls_out_keywords_and_operators_are_no_calls():
+    src = (
+        "proc f(a: int): bool =\n"
+        "  if a in items and a is int or not a:\n"
+        "    return a div 2 == 1\n"
+        "  for k in keys: discard\n"
+        "  false\n"
+    )
+    assert _splice(src)["functions"][0]["calls_out_to"] == []
+
+
+def test_nim_calls_out_declarations_are_no_calls():
+    src = "type\n  Foo* = ref object of RootObj\n    name: string\n    a, b: int\n\nproc g*(x: Foo): int =\n  x.a\n"
+    funcs = _splice(src)["functions"]
+    assert funcs[0]["calls_out_to"] == []
+
+
+def test_nim_calls_out_redos_immune():
+    payloads = ["a" + " " * 20000 + "(", "a" + " " * 20000 + "b", "a " + "b " * 10000, "a." * 10000 + " 1"]
+    assert_redos_immune_all([(RULES["calls_out"], p) for p in payloads])

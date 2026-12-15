@@ -130,7 +130,8 @@ HARNESS = ("tests/tools/equivalence.py", "tests/tools/equivalence_common.py", "t
 CRUCIBLE_HARNESS = (*HARNESS, "tests/tools/cics_crucible.py", "tests/tools/cics_crucible_compare.py")
 ORACLE = ("tests/equivalence/gnucobol.Dockerfile", "tests/equivalence/gnucobol-db2.Dockerfile",
           "tests/equivalence/odbc_cli.pin",
-          "tests/equivalence/cics/**", "tests/equivalence/le/**", "tests/equivalence/faults/**",
+          "tests/equivalence/cics/**", "tests/equivalence/le/**", "tests/equivalence/le_conditions/**",
+          "tests/equivalence/faults/**",
           "tests/equivalence/db2/**", "tests/tools/equivalence_sql.py", "tests/equivalence/ims/ggdli.c")  # fmt: skip
 GENERATOR = ("gitgalaxy/tools/cobol_to_java/**",)  # #4048 Q2 (default): the Java generator, not the whole engine
 DET_SOURCE = "det-sweep"  # #4767: proof.source of a record built from the det-sweep ledger, not from a committed port
@@ -314,6 +315,13 @@ COMPONENTS: tuple[Component, ...] = (
         ("tests/equivalence/le/**",),
         lambda u: True,
         "the LE service models (CEEDAYS, COBDATFT) are linked into every batch, call and CICS program",
+    ),
+    Component(
+        "oracle:le-conditions",
+        "oracle",
+        ("tests/equivalence/le_conditions/**",),
+        lambda u: _names(u, "Ceecond"),
+        "#11114 (L8): ceecond.c and ggframes.c are linked only into a program that calls CEEHDLR / CEEHDLU / CEESGL",
     ),
     Component(
         "oracle:cics-stub",

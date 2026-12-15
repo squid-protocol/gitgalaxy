@@ -476,7 +476,8 @@ DEFINITION: dict[str, Any] = {
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
-            r"\b(plugin_register|vtable|struct\s+[" + ID_START + r"][" + ID_CONTINUE + r"]*_ops)\b"
+            # #10697: C has no IoC marker: a vtable or `struct *_ops` table is ordinary function-pointer polymorphism.
+            r"\bplugin_register\b"
         ),
         # 34. macros (Preprocessor Directives / Macros)
         "macros": re.compile(

@@ -11277,6 +11277,7 @@ class StructuralExtractor:
             ts_bodyless = False  # #3757: set by the typescript/javascript terminator scan
             java_bodyless = False  # #3836: set by the java terminator scan
             kotlin_bodyless = False  # bodyless Kotlin interface / abstract / expect fun
+            objc_bodyless = False  # #10706: an objc `@interface` / `@protocol` method declaration
 
             # #2933: scheme's func_start leads with `^[ \t\n]*` under re.M, whose
             # newline-inclusive class swallows the blank/blanked-comment lines
@@ -11686,6 +11687,9 @@ class StructuralExtractor:
                     end_idx = self._find_balanced_end(safe_code, term_idx, opener, closer)
                 elif term_kind == "semi":
                     end_idx = term_idx + 1
+                    # #10706: a declaration runs no code, so a send lands on the `@implementation`'s body in the
+                    # .m, never on the header's line (#3757's `signature`, as java's `java_bodyless`)
+                    objc_bodyless = True
                 else:
                     continue  # neither a body nor a bodyless `;` terminator ever showed up in the window
                 args_sig_end = term_idx + 1
@@ -12656,7 +12660,7 @@ class StructuralExtractor:
                 # no call of `kill` reaches it, so the resolver keeps it as a caller and not a by-name target.
                 # #9328: the same for a test macro (`TEST(chrono, weekday)`), which must not shadow `weekday`.
                 sat["def_shape"] = C_MACRO_NAMED_SHAPE
-            elif java_bodyless or (kotlin_bodyless and name != "constructor"):
+            elif java_bodyless or objc_bodyless or (kotlin_bodyless and name != "constructor"):
                 sat["def_shape"] = "signature"
             elif lang_id in ("c", "cpp") and _C_STATIC_WORD.search(_header_before_name(match.group(0), name)):
                 # #8161 (X4): a C/C++ `static` function has internal linkage: only its own translation unit (its

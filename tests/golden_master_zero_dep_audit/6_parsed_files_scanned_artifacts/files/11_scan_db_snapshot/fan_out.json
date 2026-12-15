@@ -39431,7 +39431,7 @@
         "windowWillClose@1099": 0
       },
       "objective-c/worldwideweb/TcpAccess.m": {
-        "accessName@35": 2,
+        "accessName@35": 5,
         "loadAnchor@92": 3,
         "name@27": 0
       }
@@ -54201,7 +54201,7 @@
         "burn@21": 0
       },
       "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": {
-        "supportsInterface@23": 1
+        "supportsInterface@23": 0
       },
       "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": {
         "name@16": 0,

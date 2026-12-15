@@ -3508,6 +3508,7 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": [
+        "fcall:objective-c/worldwideweb/HyperText.m",
         "import:objective-c/worldwideweb/HyperText.h"
       ],
       "objective-c/worldwideweb/HText.c": [
@@ -3516,6 +3517,7 @@
       "objective-c/worldwideweb/HyperManager.m": [
         "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
         "fcall:objective-c/worldwideweb/Anchor.m",
+        "fcall:objective-c/worldwideweb/HyperText.m",
         "import:objective-c/worldwideweb/HyperText.h"
       ],
       "objective-c/worldwideweb/HyperText.m": [
@@ -3527,7 +3529,7 @@
       "objective-c/worldwideweb/TcpAccess.m": [
         "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
         "fcall:objective-c/worldwideweb/Anchor.m",
-        "fcall:objective-c/worldwideweb/HyperText.h"
+        "fcall:objective-c/worldwideweb/HyperText.m"
       ]
     },
     "ocaml/janestreet_base": {
@@ -5455,11 +5457,6 @@
     "solidity/openzeppelin": {
       "solidity/openzeppelin/ReentrancyGuard.sol": [
         "import:solidity/openzeppelin/StorageSlot.sol"
-      ]
-    },
-    "solidity/openzeppelin_tokens": {
-      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": [
-        "fcall:solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol"
       ]
     },
     "sql/baseline": {

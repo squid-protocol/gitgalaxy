@@ -471,6 +471,7 @@ class GuideStarLens:
         }
 
         ignored_directories_lower = {d.lower() for d in self._gs_config.get("IGNORED_DIRECTORIES", set())}
+        include_vendor = bool(self._gs_config.get("INCLUDE_VENDOR", False))
 
         vendor_dirs = VendorDirectoryDetector(self.root)
         for root_dir, dirs, files in os.walk(self.root):
@@ -485,7 +486,10 @@ class GuideStarLens:
                     d.lower() in EVIDENCE_DIRECTORY_NAMES
                     and is_noise_directory(Path(root_dir) / d, ignored_directories_lower)
                 )
-                and not vendor_dirs.is_vendored((Path(root_dir) / d).relative_to(self.root).as_posix())
+                and (
+                    include_vendor
+                    or not vendor_dirs.is_vendored((Path(root_dir) / d).relative_to(self.root).as_posix())
+                )
             ]
 
             dir_path = Path(root_dir)

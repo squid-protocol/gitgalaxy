@@ -2241,6 +2241,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
         subs.append(f"src/{model.name}")
     le_cond = common.le_condition_models(  # #11114 (L8): ceecond.c + ggframes.c, only for a source calling the services
         source,
+        *(p["original"] for p in linked_programs_cov),  # the case's "subprograms", as batch (the list's only rows yet)
         *(
             common.read_program(case, common.program_file(case, corpus, e["program_source"]))[0]
             for e in case.get("programs", [])

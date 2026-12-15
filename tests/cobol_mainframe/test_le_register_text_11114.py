@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import equivalence_cics  # noqa: E402
 import equivalence_common as common  # noqa: E402
 import evidence  # noqa: E402
 
@@ -68,3 +69,30 @@ def test_the_condition_model_is_its_own_evidence_component():
     assert uses("Ceecond.task().hdlr(a, b);")
     assert not uses("Cobol.move(a, b);")
     assert "tests/equivalence/le_conditions/**" in evidence.ORACLE
+
+
+class _Staged(Exception):
+    """The runner reached its Docker step: run.sh is written."""
+
+
+def _cobol_program(name, body):
+    lines = ["IDENTIFICATION DIVISION.", f"PROGRAM-ID. {name}.", "PROCEDURE DIVISION.", *body]
+    return "".join(f"       {line}\n" for line in lines)
+
+
+@pytest.mark.parametrize("call, linked", [("CALL 'CEEHDLR' USING A B C.", True), ("CONTINUE.", False)])
+def test_the_cics_runner_links_the_model_for_a_subprogram_only_handler(tmp_path, monkeypatch, call, linked):
+    (tmp_path / "main.cbl").write_text(_cobol_program("MAINPGM", ["CALL 'SUBPGM'.", "GOBACK."]), encoding="ascii")
+    (tmp_path / "subpgm.cbl").write_text(_cobol_program("SUBPGM", [call, "GOBACK."]), encoding="ascii")
+    case = {"program": "MAINPGM", "program_source": "main.cbl", "subprograms": ["subpgm.cbl"],
+            "datasets": {}, "commarea": None, "scenarios": []}  # fmt: skip
+
+    def stop(work, *args, **kwargs):
+        raise _Staged
+
+    monkeypatch.setattr(common, "run_cobol_step", stop)
+    with pytest.raises(_Staged):
+        equivalence_cics.run_cobol_cics(case, tmp_path, tmp_path / "work", [])
+    script = (tmp_path / "work" / "run.sh").read_text(encoding="ascii")
+    for needle in ("src/ceecond.c", "src/ggframes.c", common.LE_CONDITION_LIBS + "\n"):
+        assert (needle in script.split("gcc -shared")[0]) is linked, needle

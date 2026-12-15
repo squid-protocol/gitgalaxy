@@ -601,7 +601,10 @@ DEFINITION: dict[str, Any] = {
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
-            r"\b(Depends|Provide|Inject|Container|dependency_injector|fastapi\.Depends)\b"
+            # #10697: `Depends(` only as a bare or `fastapi.` call (not `env.Depends(`, SCons), `Provide[...]` markers,
+            # the dependency_injector package and its declarative containers; not `collections.abc.Container`.
+            r"(?<![.\w])Depends\s*\(|\bfastapi\s*\.\s*Depends\b|(?<![.\w])Provide\s*\["
+            r"|(?<![.\w])Inject\b|\bdependency_injector\b|\b(?:Declarative|Dynamic)Container\b"
         ),
         # 34. macros
         "macros": None,  # Python lacks a C-style preprocessor.

@@ -140,7 +140,7 @@ _C_SIMPLE_CASES = [
     ("spec_exposure", "[SPEC-123]", "// just a note"),
     ("ssr_boundaries", "FCGI_Accept();", "x = 1;"),
     ("events", "epoll_wait(fd, events, 10, -1);", "x = 1;"),
-    ("dependency_injection", "struct foo_ops ops;", "x = 1;"),
+    ("dependency_injection", "plugin_register(&p);", "struct foo_ops ops;"),
     ("macros", "#define FOO 1", "int x = 1;"),
     ("pointers", "int *p = &x;", "int x = 1;"),
     ("memory_alloc", "malloc(10);", "x = 1;"),
@@ -364,8 +364,7 @@ def test_c_intentional_double_classification_sweep():
       claim these qualifiers
     - `goto end;` -> reflection_metaprogramming only: an unconditional
       transfer is not a decision (#2822 corollary 3, the #2545 return shape)
-    - `struct foo_ops ops;` -> class_start (any struct declaration) +
-      dependency_injection (the `_ops` vtable-style suffix)
+    - `struct foo_ops ops;` -> class_start only (#10697: an ops table is not IoC)
     """
     free_call = "free(p);"
     assert C_RULES["cleanup"].search(free_call)
@@ -407,7 +406,7 @@ def test_c_intentional_double_classification_sweep():
 
     ops_struct = "struct foo_ops ops;"
     assert C_RULES["class_start"].search(ops_struct)
-    assert C_RULES["dependency_injection"].search(ops_struct)
+    assert not C_RULES["dependency_injection"].search(ops_struct)
 
 
 def test_c_knr_ambiguity_trap_2():

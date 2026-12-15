@@ -624,13 +624,19 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
         # #6572: `import_capture_multiline_only` -- the pattern also walks the single-line literals
         # (to keep quote parity) and only a literal spanning lines is blanked.
         only_multiline = lang_def.get("import_capture_multiline_only")
+        # #10703: with `import_capture_multiline_only`, a match starting with this prefix (Julia `#` comment) is still blanked.
+        comment_prefix = lang_def.get("import_capture_blank_comment_prefix") or "\0"
         heredoc = lang_def.get("import_capture_heredoc")
         if heredoc:
             content = _blank_with_heredocs(blank, heredoc, content)
         else:
             content = re.sub(
                 blank,
-                lambda m: m.group() if only_multiline and "\n" not in m.group() else re.sub(r"[^\n]", " ", m.group()),
+                lambda m: (
+                    m.group()
+                    if only_multiline and "\n" not in m.group() and not m.group().startswith(comment_prefix)
+                    else re.sub(r"[^\n]", " ", m.group())
+                ),
                 content,
             )
     relative_groups = lang_def.get("relative_import_groups")

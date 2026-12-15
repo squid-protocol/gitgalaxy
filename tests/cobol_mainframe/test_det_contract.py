@@ -263,7 +263,7 @@ RECORD_DISPLAY = re.compile(r"(?<![A-Z0-9-])DISPLAY\s+([A-Z0-9-]+-RECORD)(?![A-Z
 def test_class_sweep_every_carddemo_record_displayed_twice_is_curated() -> None:
     root = _corpus(CARDDEMO)
     have = set()
-    for path in (root / "app").rglob("*.cbl"):
+    for path in root.rglob("*.cbl"):
         names = [n.upper() for n in RECORD_DISPLAY.findall(K._code_text(read_source(path).text)[0])]
         if len(names) != len(set(names)):
             have.add(path.relative_to(root).as_posix())

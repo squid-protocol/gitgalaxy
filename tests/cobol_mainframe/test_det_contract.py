@@ -198,9 +198,7 @@ def test_every_curated_site_names_a_case_that_translates_it_and_a_witness() -> N
         sources = [case["program_source"]] + [p["program_source"] for p in case.get("programs", [])]
         where = f"{quirk} {site['source']}"
         assert case["corpus"] == site["corpus"] and site["source"] in sources, where
-        witnesses = (
-            {"main"} | {s["name"] for s in case.get("scenarios", [])} | {f["name"] for f in case.get("faults", [])}
-        )
+        witnesses = {"main"} | {w["name"] for kind in ("scenarios", "faults", "calls") for w in case.get(kind, [])}
         # a derived SQL fault is named after the declared scenario it runs: <scenario>--sql-<program>-<line>
         derived = DERIVED_SQL_FAULT.fullmatch(site["witness"])
         assert (derived["base"] if derived else site["witness"]) in witnesses, where

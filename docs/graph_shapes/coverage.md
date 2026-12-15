@@ -48,7 +48,7 @@ statuses are read from the catalogs at render time.
 | [matlab](#matlab) | 10,772 | 36 | 15 | 98.7% | 0.0% | 1.2% | 0.0% | 4 | 94.0% | 0.0% | 0.0% | 6.0% |
 | [nim](#nim) | 4,480 | 3 | 12 | 0.0% | 0.0% | 99.6% | 0.4% | 53 | 91.6% | 0.0% | 1.4% | 6.9% |
 | [objective-c](#objective-c) | 155,339 | 144 | 113 | 42.3% | 0.2% | 12.8% | 44.7% | 7 | 99.9% | 0.0% | 0.0% | 0.1% |
-| [ocaml](#ocaml) | 341 | 5 | 41 | 63.8% | 0.0% | 15.5% | 20.8% | 13 | 87.4% | 0.0% | 0.0% | 12.6% |
+| [ocaml](#ocaml) | 341 | 5 | 41 | 81.7% | 0.0% | 0.0% | 18.3% | 13 | 87.4% | 0.0% | 0.0% | 12.6% |
 | [perl](#perl) | 9,173 | 50 | 389 | 17.2% | 2.6% | 49.3% | 30.7% | 147 | 34.2% | 0.0% | 2.4% | 63.4% |
 | [php](#php) | 54,645 | 26 | 86 | 80.0% | 0.0% | 2.8% | 17.2% | 18 | 97.4% | 0.0% | 1.3% | 1.3% |
 | [pli](#pli) | 1,494 | 4 | 10 | 33.9% | 0.0% | 0.0% | 66.1% | 2 | 100% | 0.0% | 0.0% | 0.0% |
@@ -61,7 +61,7 @@ statuses are read from the catalogs at render time.
 | [scala](#scala) | 859 | 9 | 87 | 67.2% | 0.0% | 0.6% | 32.2% | 5 | 100% | 0.0% | 0.0% | 0.0% |
 | [scheme](#scheme) | 530 | 12 | 12 | 41.7% | 22.3% | 20.1% | 15.8% | 20 | 93.7% | 0.0% | 0.0% | 6.3% |
 | [shell](#shell) | 10,471 | 260 | 335 | 84.0% | 0.0% | 3.0% | 13.0% | 97 | 21.0% | 0.0% | 0.0% | 79.0% |
-| [solidity](#solidity) | 707 | 6 | 62 | 39.9% | 54.1% | 4.8% | 1.1% | 14 | 82.9% | 15.1% | 0.0% | 2.0% |
+| [solidity](#solidity) | 707 | 6 | 62 | 94.4% | 0.7% | 3.7% | 1.1% | 14 | 82.9% | 15.1% | 0.0% | 2.0% |
 | [swift](#swift) | 23,998 | 27 | 184 | 72.3% | 0.0% | 1.5% | 26.2% | 4 | 99.7% | 0.0% | 0.0% | 0.3% |
 | [tcl](#tcl) | 1,452 | 7 | 330 | 75.9% | 1.0% | 6.9% | 14.9% | 35 | 90.0% | 0.0% | 2.6% | 7.4% |
 | [typescript](#typescript) | 157,693 | 168 | 1078 | 75.6% | 0.0% | 0.0% | 24.1% | 247 | 44.6% | 0.0% | 0.0% | 55.4% |
@@ -772,7 +772,6 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:qualified+in-lambda` | 327 | 4 | other-call-shape |
 | `call:name+multiline` | 213 | 4 | other-call-shape |
 | `call:expression` | 131 | 4 | other-call-shape |
 | `call:expression+in-lambda` | 33 | 3 | other-call-shape |
@@ -782,12 +781,7 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 | `call:name+labeled+multiline` | 162 | 2 | other-call-shape |
 | `call:qualified+labeled+multiline` | 135 | 2 | other-call-shape |
 | `import:include+in-module+in-signature` | 103 | 2 | bare-name |
-
-Known gaps by uses:
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:qualified` | 2,084 | 5 | Known gap | CALL-ML-003 |
+| `call:name+in-lambda+multiline` | 86 | 2 | other-call-shape |
 
 Catalog shapes not seen in the mined sources: 1.
 
@@ -1122,14 +1116,9 @@ Known gaps by uses:
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:name+in-function` | 18,081 | 6 | Partly supported | CALL-SOL-001, CALL-SOL-003, CALL-SOL-004 |
 | `call:member+in-function+receiver-chained` | 951 | 3 | Known gap | CALL-SOL-010 |
 | `call:modifier+bare+in-function` | 317 | 5 | Known gap | CALL-SOL-017 |
-| `call:member+in-function+receiver-super` | 251 | 4 | Known gap | CALL-SOL-006 |
 | `call:new+in-function` | 246 | 2 | Partly supported | CALL-SOL-014, CALL-SOL-015 |
-| `call:modifier+args+in-constructor` | 86 | 3 | Known gap | CALL-SOL-018 |
-| `call:name+outside-function` | 26 | 3 | Known gap | CALL-SOL-024 |
-| `call:base+in-inheritance` | 4 | 1 | Known gap | CALL-SOL-019 |
 | `import:import+relative` | 234 | 2 | Partly supported | IMP-SOL-001, IMP-SOL-011 |
 
 Catalog shapes not seen in the mined sources: 4.

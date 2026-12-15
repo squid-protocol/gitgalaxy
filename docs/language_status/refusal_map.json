@@ -263,7 +263,7 @@
       "features": [
         "cics_commands: SOAPFAULT CREATE"
       ],
-      "note": "CICS web services (SOAP / WS-Addressing): no model (WEB #4767 and DOCUMENT #4769 are the HTTP side). Refused by name, register X65, every SOAPFAULT CREATE option refused whole. The only burned user is DBB epscsmrd SEND-SOAP-FAULT (`SOAPFAULT CREATE CLIENT FAULTSTRING FAULTSTRLEN`, a web-service reply to the client); no cics-crucible event kind carries a fault, and epscsmrd stays held by the other boxes, so a model would prove no program.",
+      "note": "CICS web services (SOAP / WS-Addressing): `SOAPFAULT CREATE` with CLIENT / FAULTSTRING / FAULTSTRLEN is modelled since #11071 (ASSUMED, register X84); the other options (FAULTCODE, FAULTCODESTR, FAULTCODELEN, NATLANG, ROLE, FAULTACTOR, FROMCCSID) and `SOAPFAULT ADD` / `DELETE` stay refused by name (X65, X84) (WEB #4767 and DOCUMENT #4769 are the HTTP side). The only burned user is DBB epscsmrd SEND-SOAP-FAULT (`SOAPFAULT CREATE CLIENT FAULTSTRING FAULTSTRLEN`, a web-service reply to the client); no cics-crucible event kind carries a fault, and epscsmrd stays held by its other boxes (the LE handler, the POINTER token, CEE3SRP, national text), so the SOAPFAULT model alone proves no program (#11114).",
       "issue": 5106
     },
     {

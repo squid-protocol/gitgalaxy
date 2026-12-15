@@ -257,6 +257,7 @@ EmptyProject_galaxy_llm.md	tests/tools_recorders
 GUIDE.md	tests/core_engine
 L1.md	tests/cobol_mainframe
 L3.md	tests/cobol_mainframe
+L8.md	tests/cobol_mainframe
 LICENSE.md	tests/cobol_mainframe
 LINESEQ_port_ticket.md	tests/cobol_mainframe
 NOTES.md	tests/tools/crucible_case.py,tests/tools/crucible_release.py,tests/tools/test_crucible_case.py
@@ -488,6 +489,7 @@ docs/language_status/register/C18.md	tests/cobol_mainframe
 docs/language_status/register/C5.md	tests/cobol_mainframe
 docs/language_status/register/L1.md	tests/cobol_mainframe
 docs/language_status/register/L3.md	tests/cobol_mainframe
+docs/language_status/register/L8.md	tests/cobol_mainframe
 docs/language_status/register/Q4.md	tests/cobol_mainframe
 docs/language_status/register/Q5.md	tests/cobol_mainframe
 docs/language_status/register/X17.md	tests/cobol_mainframe
@@ -669,7 +671,7 @@ r.md	tests/cobol_mainframe,tests/tools/test_family_missing_keywords.py,tests/too
 readiness.md	tests/cobol_mainframe
 readme.md	tests/tools/test_readme_network.py
 recorders/README.md	tests/core_engine
-refusal_map.json	tests/tools/support_matrix.py
+refusal_map.json	tests/cobol_mainframe,tests/tools/support_matrix.py
 register/probe_a.md	tests/tools/test_pr_runner_cost.py
 register/probe_b.md	tests/tools/test_pr_runner_cost.py
 repo/b.md	tests/security_auditing

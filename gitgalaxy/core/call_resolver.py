@@ -67,6 +67,8 @@ from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTI
 
 # #6266: the qualifier the detector gives a C++ constructor's bare initializer-list entry (`: Base(a)`, `: type(t)`)
 INIT_LIST_QUALIFIER = "<init>"
+# #10702: languages whose `Mod.f` qualifier names a module by its file's stem, with no import statement needed.
+_MODULE_PATH_LANGS = frozenset({"ocaml"})
 # #10128: the qualifier of a C++ `operator T()` call written in an expression.
 CONVERSION_CALL_QUALIFIER = "<conv>"
 # #8161 (X4): the `def_shape` of a C/C++ `static` free function (internal linkage: its own translation unit only)
@@ -2855,6 +2857,12 @@ def _resolve_one(
         for d in exported if (exported or caller.lang == "typescript") else via:
             firsts.setdefault(d.path, d)
         via = list(firsts.values())
+        if via:
+            return "import", (_nearest_of(via, caller.parts) or min(via, key=lambda d: d.path))
+    if not local and caller.lang in _MODULE_PATH_LANGS:
+        # #10702: `Util.helper 1` names the module Util with no `open`: the file `util.ml` (its stem, case-folded).
+        # Only a free function of that one module answers; no such file in the scan is a library module (`List.map`).
+        via = [d for d in bucket.defs if d.owner_key is None and d.stem.casefold() == head.casefold()]
         if via:
             return "import", (_nearest_of(via, caller.parts) or min(via, key=lambda d: d.path))
     # #4991: `util.propertyKeyTypes.has(k)`: the receiver is a PROPERTY of the imported module (a

@@ -39565,13 +39565,13 @@
       },
       "ocaml/janestreet_base/backtrace.ml": {
         "get@31": 4,
-        "initialize_module@71": 0,
+        "initialize_module@71": 1,
         "sexp_of_t@40": 0,
         "to_string@35": 1,
         "to_string_list@39": 1
       },
       "ocaml/janestreet_base/binary_search.ml": {
-        "binary_search_segmented@105": 0,
+        "binary_search_segmented@105": 1,
         "find_first_satisfying@42": 3,
         "find_last_satisfying@54": 1,
         "find_range_near_first_satisfying@27": 1,

@@ -25527,7 +25527,7 @@
         "handle_cast@30": 9e-06,
         "init@10": 9e-06,
         "initial_call@38": 1.3e-05,
-        "run@53": 7.4e-05,
+        "run@53": 7.3e-05,
         "run@54": 9e-06
       },
       "elixir/elixir_stdlib/application.ex": {
@@ -32207,7 +32207,7 @@
         "getConverter@667": 2.8e-05,
         "getDepth@680": 9e-06,
         "getPlaceholdersResolver@663": 9e-06,
-        "getSources@685": 3e-05,
+        "getSources@685": 2.9e-05,
         "handleBindError@409": 2.1e-05,
         "handleBindResult@383": 2.1e-05,
         "increaseDepth@595": 1.9e-05,
@@ -39565,17 +39565,17 @@
       },
       "ocaml/janestreet_base/backtrace.ml": {
         "get@31": 5.9e-05,
-        "initialize_module@71": 9e-06,
+        "initialize_module@71": 1.7e-05,
         "sexp_of_t@40": 9e-06,
         "to_string@35": 2.4e-05,
         "to_string_list@39": 1.7e-05
       },
       "ocaml/janestreet_base/binary_search.ml": {
-        "binary_search_segmented@105": 9e-06,
-        "find_first_satisfying@42": 2.9e-05,
+        "binary_search_segmented@105": 1.7e-05,
+        "find_first_satisfying@42": 3.6e-05,
         "find_last_satisfying@54": 1.2e-05,
-        "find_range_near_first_satisfying@27": 2.2e-05,
-        "linear_search_first_satisfying@11": 2.2e-05
+        "find_range_near_first_satisfying@27": 2.7e-05,
+        "linear_search_first_satisfying@11": 2.7e-05
       },
       "ocaml/janestreet_base/blit.ml": {
         "possibly_unsafe_bytes_to_string@6": 1.1e-05
@@ -42350,7 +42350,7 @@
         "_wp_filter_build_unique_id@1000": 9e-06,
         "add_action@446": 2.8e-05,
         "add_filter@121": 4.1e-05,
-        "apply_filters@173": 0.000777,
+        "apply_filters@173": 0.000776,
         "apply_filters_deprecated@722": 1e-05,
         "apply_filters_ref_array@228": 2e-05,
         "current_action@647": 9e-06,
@@ -42687,7 +42687,7 @@
         "testAssembly@3163": 9e-06
       },
       "powershell/core/RegisterManifest.ps1": {
-        "Start-NativeExecution@30": 0.000188,
+        "Start-NativeExecution@30": 0.000187,
         "Test-Elevated@50": 9e-06
       },
       "powershell/core/Run-AttackSurfaceAnalyzer.ps1": {
@@ -59614,7 +59614,7 @@
         "recordPotentialCollisionWithReflectInGeneratedCode@44929": 1.2e-05,
         "recordPotentialCollisionWithWeakMapSetInGeneratedCode@44912": 1.2e-05,
         "recursiveTypeRelatedTo@23319": 1.2e-05,
-        "registerForUnusedIdentifiersCheck@44419": 3.5e-05,
+        "registerForUnusedIdentifiersCheck@44419": 3.4e-05,
         "registerForUnusedIdentifiersCheckDiagnostics@44422": 9e-06,
         "relateVariances@24124": 9e-06,
         "removeConstrainedTypeVariables@18239": 2.2e-05,

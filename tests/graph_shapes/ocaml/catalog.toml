@@ -1,7 +1,7 @@
 # OCaml import and call shapes (#10127). Every source here is ours.
 # The engine reads `open` / `include` of a module (the first path component that names a project file) and draws
 # no `#require` edge. Calls (#10702): `calls_out` takes application by juxtaposition, `|>` and `@@`; a call to a
-# module-qualified name with no `open` (CALL-ML-003) is the remaining gap. The call decoys guard the extractor.
+# module-qualified name with no `open` (CALL-ML-003) resolves by the module's file stem. The call decoys guard the extractor.
 
 [[case]]
 id = "IMP-ML-001"
@@ -280,10 +280,9 @@ id = "CALL-ML-003"
 kind = "call"
 title = "module-qualified call"
 shape = "call:qualified"
-status = "gap"
+status = "supported"
 issue = 10702
 expect = ["app.ml:main -> util.ml:helper"]
-observed = []
 [case.files]
 "app.ml" = '''
 let main () = Util.helper 1
@@ -432,4 +431,35 @@ expect = []
 let helper x = x
 
 let main () = helper
+'''
+
+[[case]]
+id = "CALL-ML-014"
+kind = "call"
+title = "module-qualified call inside a lambda"
+shape = "call:qualified+in-lambda"
+status = "supported"
+issue = 10702
+expect = ["app.ml:main -> util.ml:helper"]
+[case.files]
+"app.ml" = '''
+let main xs = List.map (fun x -> Util.helper x) xs
+'''
+"util.ml" = '''
+let helper x = x
+'''
+
+[[case]]
+id = "CALL-ML-015"
+kind = "call"
+title = "library module call is no project function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ml" = '''
+let main xs = List.map succ xs
+'''
+"util.ml" = '''
+let map x = x
 '''

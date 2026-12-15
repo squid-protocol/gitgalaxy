@@ -33,6 +33,12 @@
  *   frames percolates a condition CEESGL raised; the token bytes (case 1, control 1, facility "CEE" in EBCDIC, ISI
  *   zero, the L7 layout); ERRCOUNT is its default 0 (unlimited), so the error count never ends the enclave; of two
  *   registrations of one routine, CEEHDLU removes the later.
+ * Resume cursor (#11114, L8): CEE3SRP gives a token for the point after the call (COBOL: SERVICE LABEL; a per-frame serial,
+ *   freed with the frame); CEEMRCE, called from a handler, moves the resume cursor to it (CEE07V, sev 2 msg 255, for a
+ *   token CEE3SRP never gave), and the handler's result 10 resumes there: gg_le_resume_point() names it. Assumed: the
+ *   cursor is per CEESGL and survives percolation to a later handler. Refused by name: CEEMRCE outside a handler, a
+ *   freed point (IBM: unpredictable), a point of an earlier frame (unwinding exit DSA routines), a moved cursor no handler
+ *   resumed at, CEE3SRP inside a handler or with an omitted token, more than 64 live points.
  * Refused by name (exit 98, "... not modelled"): no frame source; an omitted fc on a service that does not succeed
  *   (IBM: the condition is then signalled); result codes 30 / 31 / 32 (promote) and 60 (fix-up and resume) and any
  *   other value; a condition signalled, or a handler (un)registered, inside a handler; T_I_U (severity 4, or an
@@ -55,12 +61,21 @@ static struct reg {
     unsigned char token[4];
 } regs[GG_LE_MAX];
 static int nregs, dispatching;
+/* Recovery points (CEE3SRP, #11114): the token is a serial that is never reused; a frame's points go with the frame. */
+static struct point {
+    void *frame;
+    unsigned serial;
+} points[GG_LE_MAX];
+static int npoints;
+static unsigned next_serial = 1, cursor, last_resume; /* cursor: the resume point CEEMRCE named (0: after the CEESGL) */
 
 /* Called with 4 (c_ctok, token, result_code, new_condition) just before a handler is entered: a runtime whose entry
  * reached through a pointer reads its argument count from global state (GnuCOBOL's cob_call_params) sets it here. */
 static void (*handler_hook)(int nparams);
 
-void gg_le_set_frames(gg_le_frames_fn fn) { frames_fn = fn; nregs = 0; dispatching = 0; }
+void gg_le_set_frames(gg_le_frames_fn fn) { frames_fn = fn; nregs = 0; dispatching = 0; npoints = 0; cursor = 0; last_resume = 0; }
+/* The recovery point the last CEESGL resumed at: a CEE3SRP token's serial, or 0 for after the CEESGL. */
+unsigned gg_le_resume_point(void) { return last_resume; }
 void gg_le_set_handler_hook(void (*hook)(int nparams)) { handler_hook = hook; }
 
 static void refuse(const char *service, const char *what) {
@@ -99,6 +114,13 @@ static int live(const char *service, void **chain) {
         if (on) regs[kept++] = regs[i];
     }
     nregs = kept;
+    kept = 0;
+    for (int i = 0; i < npoints; i++) {
+        int on = 0;
+        for (int j = 0; j < n && !on; j++) on = points[i].frame == chain[j];
+        if (on) points[kept++] = points[i];
+    }
+    npoints = kept;
     return n;
 }
 
@@ -146,6 +168,7 @@ int CEESGL(unsigned char *cond, unsigned char *qdata, unsigned char *fc) {
     (void)qdata; /* placed in the ISI for CEEGQDT, which is not modelled */
     if (dispatching) refuse("CEESGL", "a condition signalled inside a handler");
     int n = live("CEESGL", chain);
+    last_resume = cursor = 0;
     if (!cond) refuse("CEESGL", "an omitted cond_rep");
     int sev = (cond[4] >> 3) & 7, kase = cond[4] >> 6;
     if (kase == 1 && ((cond[0] << 8) | cond[1]) != sev) refuse("CEESGL", "a case-1 token whose two severities differ");
@@ -164,7 +187,13 @@ int CEESGL(unsigned char *cond, unsigned char *qdata, unsigned char *fc) {
             regs[i].fn(ctok, tok, rc, newc);
             dispatching = 0;
             memcpy(&result, rc, 4);
-            if (result == 10) { /* resume at the resume cursor: after this CEESGL */
+            if (result == 10) { /* resume at the resume cursor: after this CEESGL, or where CEEMRCE moved it */
+                if (cursor) {
+                    int here = 0;
+                    for (int k = 0; k < npoints; k++) here |= points[k].serial == cursor && points[k].frame == chain[0];
+                    if (!here) refuse("CEESGL", "resuming at a recovery point of an earlier stack frame");
+                }
+                last_resume = cursor;
                 feedback("CEESGL", fc, 0, 0);
                 return 0;
             }
@@ -176,11 +205,51 @@ int CEESGL(unsigned char *cond, unsigned char *qdata, unsigned char *fc) {
             }
         }
     }
+    if (cursor) refuse("CEESGL", "a moved resume cursor that no handler resumed at");
     if (fc && sev <= 3) {
         token(fc, 0, 201); /* CEE069: an unhandled condition was returned in a feedback code */
         return 0;
     }
     if (!fc && sev <= 1) return 0; /* a safe condition, ignored */
     refuse("CEESGL", "an unhandled condition promoted to T_I_U (thread termination)");
+    return 0;
+}
+
+/* CEE3SRP (Programming Reference, "CEE3SRP--Set resume point"): resume_token is an INT4 output naming the point after
+ * the call (the COBOL SERVICE LABEL); here a serial in 4 big-endian bytes. CEE390 (stack frame not found) cannot arise:
+ * the frame source always names the caller. */
+int CEE3SRP(unsigned char *resume_token, unsigned char *fc) {
+    void *chain[GG_LE_MAX];
+    if (dispatching) refuse("CEE3SRP", "setting a resume point inside a handler");
+    live("CEE3SRP", chain);
+    if (!resume_token) refuse("CEE3SRP", "an omitted resume_token");
+    if (npoints == GG_LE_MAX) refuse("CEE3SRP", "more than 64 live resume points");
+    points[npoints].frame = chain[0];
+    points[npoints].serial = next_serial;
+    npoints++;
+    for (int k = 0; k < 4; k++) resume_token[k] = (unsigned char)(next_serial >> (8 * (3 - k)));
+    next_serial++;
+    feedback("CEE3SRP", fc, 0, 0);
+    return 0;
+}
+
+/* CEEMRCE (Programming Reference, "CEEMRCE--Move resume cursor explicit"): from a user condition handler, move the
+ * resume cursor to the point CEE3SRP set; the handler's result_code 10 then resumes there. A token no CEE3SRP gave is
+ * CEE07V (severity 2, message 255). */
+int CEEMRCE(unsigned char *resume_token, unsigned char *fc) {
+    void *chain[GG_LE_MAX];
+    live("CEEMRCE", chain);
+    if (!dispatching) refuse("CEEMRCE", "a call outside a condition handler");
+    if (!resume_token) refuse("CEEMRCE", "an omitted resume_token");
+    unsigned serial = 0;
+    for (int k = 0; k < 4; k++) serial = (serial << 8) | resume_token[k];
+    for (int k = 0; k < npoints; k++) {
+        if (points[k].serial != serial) continue;
+        cursor = serial;
+        feedback("CEEMRCE", fc, 0, 0);
+        return 0;
+    }
+    if (serial >= 1 && serial < next_serial) refuse("CEEMRCE", "a resume point whose stack frame has returned (IBM: unpredictable)");
+    feedback("CEEMRCE", fc, 2, 255); /* CEE07V */
     return 0;
 }

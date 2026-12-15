@@ -22,6 +22,12 @@ import java.util.function.Supplier;
  * the next handler, 21 to the first handler of the frame before. Unhandled, a CEESGL with a feedback code of severity
  * 0 to 3 gives CEE069 and resumes; severity 0 and 1 without one are ignored.
  *
+ * Resume cursor (#11114): {@link #srp} (CEE3SRP) gives a token for the point after the call (COBOL: SERVICE LABEL; freed
+ * with its frame); {@link #mrce} (CEEMRCE), from a handler, moves the cursor to it (CEE07V for a token CEE3SRP never gave),
+ * and a handler result of 10 resumes there: {@link #resumePoint()} names it. Assumed: the cursor is per CEESGL and survives
+ * percolation to a later handler. Refused by name: CEEMRCE outside a handler, a freed point, a point of an earlier frame,
+ * a moved cursor no handler resumed at, CEE3SRP inside a handler or with an omitted token, more than 64 live points.
+ *
  * Refused by name (UnsupportedOperationException "... is not modelled", exit 98 in the oracle): no frame source; an
  * omitted fc on a service that does not succeed; result codes 30 / 31 / 32 / 60 and any other than 10 / 20 / 21; a
  * condition signalled, or a handler (un)registered, inside a handler; T_I_U (severity 4, or an unhandled 2 / 3 with no
@@ -103,9 +109,18 @@ public final class Ceecond {
         final byte[] token = new byte[4];
     }
 
+    private static final class Point {
+        Object frame;
+        int serial;
+    }
+
     private final Supplier<Object[]> frames;
     private final List<Reg> regs = new ArrayList<>();
+    private final List<Point> points = new ArrayList<>();
     private boolean dispatching;
+    private int nextSerial = 1;
+    private int cursor; // the resume point CEEMRCE named (0: after the CEESGL)
+    private int lastResume;
 
     /** `frames`: the live activations, innermost (the caller of the service) first; null: no frame source, all refused. */
     public Ceecond(Supplier<Object[]> frames) {
@@ -158,7 +173,20 @@ public final class Ceecond {
             }
             return true;
         });
+        points.removeIf(p -> {
+            for (Object f : chain) {
+                if (f == p.frame) {
+                    return false;
+                }
+            }
+            return true;
+        });
         return chain;
+    }
+
+    /** The recovery point the last CEESGL resumed at: a CEE3SRP token's serial, or 0 for after the CEESGL. */
+    public int resumePoint() {
+        return lastResume;
     }
 
     // [rule RT-LE-CONDITION-HANDLING]
@@ -209,6 +237,7 @@ public final class Ceecond {
             throw refusal("CEESGL", "a condition signalled inside a handler");
         }
         Object[] chain = live("CEESGL");
+        lastResume = cursor = 0;
         if (cond == null) {
             throw refusal("CEESGL", "an omitted cond_rep");
         }
@@ -235,7 +264,17 @@ public final class Ceecond {
                 } finally {
                     dispatching = false;
                 }
-                if (result[0] == 10) { // resume at the resume cursor: after this CEESGL
+                if (result[0] == 10) { // resume at the resume cursor: after this CEESGL, or where CEEMRCE moved it
+                    if (cursor != 0) {
+                        boolean here = false;
+                        for (Point p : points) {
+                            here |= p.serial == cursor && p.frame == chain[0];
+                        }
+                        if (!here) {
+                            throw refusal("CEESGL", "resuming at a recovery point of an earlier stack frame");
+                        }
+                    }
+                    lastResume = cursor;
                     feedback("CEESGL", fc, 0, 0);
                     return;
                 }
@@ -247,6 +286,9 @@ public final class Ceecond {
                 }
             }
         }
+        if (cursor != 0) {
+            throw refusal("CEESGL", "a moved resume cursor that no handler resumed at");
+        }
         if (fc != null && sev <= 3) {
             putToken(fc, 0, 201); // CEE069: an unhandled condition was returned in a feedback code
             return;
@@ -255,5 +297,59 @@ public final class Ceecond {
             return; // a safe condition, ignored
         }
         throw refusal("CEESGL", "an unhandled condition promoted to T_I_U (thread termination)");
+    }
+
+    // [rule RT-LE-CONDITION-HANDLING] (the resume-cursor pair, #11114)
+    /** CEE3SRP (Programming Reference, "CEE3SRP--Set resume point"): `token` (INT4, output) names the point after the call, here a serial in 4 big-endian bytes. */
+    public void srp(Field token, Field fc) {
+        if (dispatching) {
+            throw refusal("CEE3SRP", "setting a resume point inside a handler");
+        }
+        Object[] chain = live("CEE3SRP");
+        if (token == null) {
+            throw refusal("CEE3SRP", "an omitted resume_token");
+        }
+        if (points.size() == MAX) {
+            throw refusal("CEE3SRP", "more than 64 live resume points");
+        }
+        Point p = new Point();
+        p.frame = chain[0];
+        p.serial = nextSerial++;
+        points.add(p);
+        byte[] b = token.storage().bytes;
+        for (int k = 0; k < 4; k++) {
+            b[token.offset() + k] = (byte) (p.serial >> (8 * (3 - k)));
+        }
+        feedback("CEE3SRP", fc, 0, 0);
+    }
+
+    /**
+     * CEEMRCE (Programming Reference, "CEEMRCE--Move resume cursor explicit"): from a handler, move the resume cursor to
+     * the point CEE3SRP set; the handler's result_code 10 then resumes there ({@link #resumePoint()}). A token no CEE3SRP
+     * gave is CEE07V (severity 2, message 255).
+     */
+    public void mrce(Field token, Field fc) {
+        live("CEEMRCE");
+        if (!dispatching) {
+            throw refusal("CEEMRCE", "a call outside a condition handler");
+        }
+        if (token == null) {
+            throw refusal("CEEMRCE", "an omitted resume_token");
+        }
+        int serial = 0;
+        for (int k = 0; k < 4; k++) {
+            serial = (serial << 8) | (token.storage().bytes[token.offset() + k] & 0xFF);
+        }
+        for (Point p : points) {
+            if (p.serial == serial) {
+                cursor = serial;
+                feedback("CEEMRCE", fc, 0, 0);
+                return;
+            }
+        }
+        if (serial >= 1 && serial < nextSerial) {
+            throw refusal("CEEMRCE", "a resume point whose stack frame has returned (IBM: unpredictable)");
+        }
+        feedback("CEEMRCE", fc, 2, 255); // CEE07V
     }
 }

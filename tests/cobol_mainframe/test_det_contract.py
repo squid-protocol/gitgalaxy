@@ -255,6 +255,22 @@ def test_class_sweep_every_cbsa_abend_time_is_curated_or_exempt() -> None:
     assert have - sites - set(QUIRKS["exempt"]) == set()
 
 
+CARDDEMO = "aws-mainframe-modernization-carddemo"
+#: DISPLAY of a whole record: the sweep wants each program that has two of them for one record
+RECORD_DISPLAY = re.compile(r"(?<![A-Z0-9-])DISPLAY\s+([A-Z0-9-]+-RECORD)(?![A-Z0-9-])", re.I)
+
+
+def test_class_sweep_every_carddemo_record_displayed_twice_is_curated() -> None:
+    root = _corpus(CARDDEMO)
+    have = set()
+    for path in (root / "app").rglob("*.cbl"):
+        names = [n.upper() for n in RECORD_DISPLAY.findall(K._code_text(read_source(path).text)[0])]
+        if len(names) != len(set(names)):
+            have.add(path.relative_to(root).as_posix())
+    listed = {s["source"] for i, s in SITES if i == "record-displayed-twice"}
+    assert have and have == listed
+
+
 def test_every_abend_time_witness_runs_on_a_clock_that_shows_the_quirk() -> None:
     # HH:MM:MM and HH:MM:SS read the same when the pinned minutes equal the seconds
     for case in {s["case"] for i, s in SITES if i == "cbsa-abend-time-minutes-twice"}:

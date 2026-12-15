@@ -483,7 +483,8 @@ DEFINITION: dict[str, Any] = {
         "pointers": re.compile(r"(?i)\bpointer\b|[ \t]*=>[ \t]*"),
         # 36. memory_alloc (Manual Memory Management)
         # Dynamic memory allocation managed explicitly by the developer on the heap.
-        "memory_alloc": re.compile(r"\b(ALLOCATE|DEALLOCATE|MOVE_ALLOC|MALLOC|FREE)\b", re.I),
+        # #10892: DEALLOCATE / FREE are releases, counted by `cleanup`.
+        "memory_alloc": re.compile(r"\b(ALLOCATE|MOVE_ALLOC|MALLOC)\b", re.I),
         # 37. inline_asm (The Bare Metal)
         # Fortran delegates assembly to standard C linkage. Inline ASM is explicitly not supported natively in Fortran code.
         "inline_asm": None,
@@ -521,7 +522,7 @@ DEFINITION: dict[str, Any] = {
         "immutability_locks": re.compile(r"(?i)\bparameter\b|\bintent[ \t]*\([ \t]*in[ \t]*\)"),
         # 46. cleanup (Resource Cleanup / Teardown)
         # Explicit destruction of state or closing of streams .
-        "cleanup": re.compile(r"(?i)\b(?:close|deallocate|nullify)\b"),
+        "cleanup": re.compile(r"(?i)\b(?:close|deallocate|nullify)\b|\bfree\b(?=[ \t]*\()"),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Logic hidden from view via visibility modifiers .
         "encapsulation": re.compile(r"(?i)\bprivate\b"),

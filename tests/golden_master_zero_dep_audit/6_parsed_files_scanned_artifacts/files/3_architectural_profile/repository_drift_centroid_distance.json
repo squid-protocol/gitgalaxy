@@ -1665,7 +1665,7 @@
       "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": 6.5,
       "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": 4.52,
       "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": 6.425,
-      "fortran/fpm_fortran/src_fpm_environment.f90": 8.797,
+      "fortran/fpm_fortran/src_fpm_environment.f90": 8.777,
       "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": 6.939
     },
     "fortran/stdlib_fortran": {
@@ -1680,24 +1680,24 @@
       "fortran/stdlib_fortran/example_string_type_example_constructor_logical.f90": 4.219,
       "fortran/stdlib_fortran/example_stringlist_type_example_stringlist_type_constructor.f90": 6.806,
       "fortran/stdlib_fortran/example_system_example_make_directory.f90": 5.509,
-      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": 7.526
+      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": 7.518
     },
     "fortran/wrf": {
       "fortran/wrf/LICENSE.txt": 0.0,
       "fortran/wrf/cleanCMake.sh": 7.557,
       "fortran/wrf/configure_reader.py": 6.948,
       "fortran/wrf/gen_be_wrapper.ksh": 4.565,
-      "fortran/wrf/module_configure.F": 7.426,
-      "fortran/wrf/module_domain.F": 7.521,
-      "fortran/wrf/module_initialize_real.F": 8.637,
+      "fortran/wrf/module_configure.F": 7.412,
+      "fortran/wrf/module_domain.F": 7.469,
+      "fortran/wrf/module_initialize_real.F": 8.635,
       "fortran/wrf/module_physics_init.F": 13.645,
-      "fortran/wrf/module_sf_noahdrv.F": 7.181,
+      "fortran/wrf/module_sf_noahdrv.F": 7.183,
       "fortran/wrf/regtest.csh": 7.72,
       "fortran/wrf/regtest_hwrf.csh": 7.896,
       "fortran/wrf/regtest_nmmnest.csh": 7.825,
       "fortran/wrf/run_convert_e2c.ksh": 6.648,
       "fortran/wrf/sourcetree.py": 5.605,
-      "fortran/wrf/wrf_timeseries.F": 23.327
+      "fortran/wrf/wrf_timeseries.F": 23.326
     },
     "fortran/wrf_physics": {
       "fortran/wrf_physics/LICENSE.txt": 0.0,
@@ -1706,7 +1706,7 @@
       "fortran/wrf_physics/phys_module_cam_mp_modal_aero_initialize_data_phys.F": 5.485,
       "fortran/wrf_physics/phys_module_cu_camzm_driver.F": 13.811,
       "fortran/wrf_physics/phys_module_diag_pld.F": 8.557,
-      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": 9.535,
+      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": 9.517,
       "fortran/wrf_physics/phys_module_ltng_cpmpr92z.F": 9.275,
       "fortran/wrf_physics/phys_module_ra_clWRF_support.F": 9.967,
       "fortran/wrf_physics/phys_module_sf_myjsfc.F": 6.146,

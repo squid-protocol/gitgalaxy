@@ -268,6 +268,7 @@ jobs:
 
       - name: Generate and compile
         if: steps.same.outputs.identical != 'true'
+        timeout-minutes: 20  # #11083: one run hung here to the 40 min job cap; normal is under 8 min
         env:
           CORPUS: ${{ matrix.corpus }}
           CONFIGS: ${{ matrix.configs }}
@@ -287,6 +288,7 @@ jobs:
             "${ONLY[@]}"
 
       - name: Generate and compile (engine scan, verified skeleton)
+        timeout-minutes: 20  # #11083
         # report both paths even when the first fails; skipped when the Java is unchanged or Gradle is not the pinned one
         if: ${{ !cancelled() && steps.same.outputs.identical != 'true' && steps.gradle.outcome == 'success' }}
         env:

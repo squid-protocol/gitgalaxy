@@ -53,6 +53,69 @@
       "commarea": null,
       "terminal": "HC41 Z",
       "why": "takes the EVALUATE arm no crucible scenario reaches: a mode no WHEN names (falls through)"
+    },
+    {
+      "name": "send-text-invreq",
+      "commarea": null,
+      "terminal": "HC41 Z",
+      "why": "the closing SEND TEXT has no RESP: a planned INVREQ takes its default action (abend)",
+      "faults": [
+        {
+          "cmd": "SEND-TEXT",
+          "nth": 1,
+          "resp": "INVREQ"
+        }
+      ]
+    },
+    {
+      "name": "terminal-faults-early",
+      "commarea": null,
+      "terminal": "HC41 U",
+      "termid": "T001",
+      "uctranst": "UCTRAN",
+      "why": "TERMIDERR and INVREQ (planned, X26) on the first INQUIRE and SET TERMINAL calls, so each RESP and RESP2 is logged",
+      "faults": [
+        {
+          "cmd": "INQ-TERMINAL",
+          "nth": 1,
+          "resp": "TERMIDERR"
+        },
+        {
+          "cmd": "SET-TERMINAL",
+          "nth": 1,
+          "resp": "TERMIDERR"
+        },
+        {
+          "cmd": "INQ-TERMINAL",
+          "nth": 2,
+          "resp": "TERMIDERR"
+        },
+        {
+          "cmd": "SET-TERMINAL",
+          "nth": 2,
+          "resp": "INVREQ"
+        },
+        {
+          "cmd": "INQ-TERMINAL",
+          "nth": 3,
+          "resp": "TERMIDERR"
+        },
+        {
+          "cmd": "SET-TERMINAL",
+          "nth": 3,
+          "resp": "INVREQ"
+        },
+        {
+          "cmd": "INQ-TERMINAL",
+          "nth": 4,
+          "resp": "TERMIDERR"
+        },
+        {
+          "cmd": "SET-TERMINAL",
+          "nth": 4,
+          "resp": "TERMIDERR"
+        }
+      ]
     }
   ]
 }

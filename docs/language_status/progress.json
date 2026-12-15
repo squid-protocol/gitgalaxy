@@ -1,5 +1,5 @@
 {
- "commit": "0492d3afb",
+ "commit": "d9495c1a8",
  "components": {
   "capabilities": {
    "groups": [
@@ -848,17 +848,17 @@
      "closed": 6,
      "closed_caught": 838,
      "closed_survived": 941,
-     "equivalent": 4275,
+     "equivalent": 4336,
      "l5": 6,
      "measured": 69,
      "mutants": 32796,
      "programs": 139,
      "raw_pct": 31.2,
      "ready": 0,
-     "sampled": 19866,
+     "sampled": 19877,
      "sampled_pct": 60.6,
      "survived": 13537,
-     "unreachable": 349
+     "unreachable": 353
     }
    },
    "total": {
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-15T22:00:27Z",
+  "as_of": "2026-12-15T22:58:23Z",
   "core": {
    "closed": 281,
    "open": 13,
@@ -1543,6 +1543,13 @@
     "open": 13,
     "title": "Jobol to Java in 1 Easy Step \u2728 \u2014 Proven Det Port, LLM Cleanup, Re-Proved",
     "total": 25
+   },
+   {
+    "closed": 0,
+    "number": 48,
+    "open": 5,
+    "title": "Cross-Language BLAST Architectural Hardening",
+    "total": 5
    }
   ],
   "sweep": {
@@ -1557,7 +1564,7 @@
    },
    "cobol": {
     "closed": 162,
-    "total": 169
+    "total": 170
    }
   },
   "window_days": 7

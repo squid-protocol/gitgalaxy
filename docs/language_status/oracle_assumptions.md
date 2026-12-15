@@ -205,7 +205,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | L5 | LE | CEELOCT: Lilian day, seconds and YYYYMMDDHHMISS999 from the pinned clock, feedback all zero; the unwritten tail of IBM's longer Gregorian field and the float's representation assumed | ASSUMED | yes (CBSA CRECUST, cbsa-crecust, #4952) |
 | L6 | LE | LE date/time services: Lilian date / seconds semantics and the documented feedback codes; GMT is the pinned clock; the VSTRING output layout assumed; open conditions refused by name | MATCHED / ASSUMED / REFUSED | no (CBSA BANKDATA, the caller of CEEGMT and CEEDATM, has no equivalence case: its CUSTOMER-FILE and its Db2 estate are not a case yet) |
 | L7 | LE | CEELOCT's one IBM-listed failure, CEE2F3 (severity 3, message 2531), can be planned in a scenario's fault plan: the 12-byte token is written, the three outputs are left untouched; what IBM leaves in the outputs and the exact token bytes are assumed | ASSUMED | yes (CBSA CRECUST, cbsa-crecust scenario ceeloct-local-time-unavailable, #6882) |
-| L8 | LE | tests/equivalence/le_conditions/ceecond.c (and its Java twin cobolrt/le/Ceecond.java) models user-written condition handlers (register, unregister, signal, result codes 10 / 20 / 21, the unhandled defaults) from the LE Programming Reference and Guide; it refuses everything else by name; the det port calls the Java twin (#11114), but no proof rests on it | ASSUMED | no (linked into the det port, not into the harness; DBB epscsmrd, the one burned caller, keeps holes and stays refused by design, ladder rule 8) |
+| L8 | LE | tests/equivalence/le_conditions/ceecond.c (and its Java twin cobolrt/le/Ceecond.java) models user-written condition handlers (register, unregister, signal, result codes 10 / 20 / 21, the unhandled defaults) from the LE Programming Reference and Guide; it refuses everything else by name; the det port calls the Java twin (#11114), but no proof rests on it | ASSUMED | no (linked into the det port and the oracle harness; DBB epscsmrd, the one burned caller, keeps holes and stays refused by design, ladder rule 8) |
 | A1 | assembler | CardDemo's COBDATFT, translated instruction for instruction; load-module-dependent paths refused | MATCHED / REFUSED | yes (CardDemo READACCT) |
 | A2 | z/OS control blocks | a batch program's PSA -> TCB -> TIOT walk reads stand-in blocks built from the stated step; no step stated is refused | ASSUMED | yes (CardDemo CBSTM03A; det and oracle modelled, equivalence case pending) |
 | Q1 | Db2 | Db2 for Linux runs the SQL, not Db2 for z/OS | ASSUMED | yes |
@@ -6881,7 +6881,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   lists none). Without a plan the call never fails (L5).
 - **Not calibrated on z/OS.** No run on z/OS has compared the token or the outputs; the oracle is GnuCOBOL plus our stub.
 
-### L8. CEEHDLR / CEEHDLU / CEESGL — a condition-handling model written from IBM's manuals, linked into the det port, not yet into the harness
+### L8. CEEHDLR / CEEHDLU / CEESGL — a condition-handling model written from IBM's manuals, linked into the det port and the oracle harness
 - **What IBM documents** (z/OS 2.5 Language Environment Programming Reference, SA38-0683-50, "CEEHDLR--Register
   user-written condition handler", "CEEHDLU--Unregister user-written condition handler", "CEESGL--Signal a condition",
   "Invoking callable services", "ERRCOUNT"; Programming Guide, SA38-0682-50, "Handle cursor", "Resume cursor", Table 34
@@ -6965,8 +6965,13 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   both twins (the 64-point limit is not exercised) and requires equal stdout, exit code and refusal text. Not linked: `dyncall.REFUSED_BY_NAME` still refuses
   `CEE3SRP` / `CEEMRCE`, as nothing lowers a SERVICE LABEL (the `le-recovery-point` refusal) and a COBOL
   RETURN-CODE after a resume is "unpredictable" (IBM), so no translated program could be compared yet.
-- **Remaining slices.** The harness link line (ceecond.c and ggframes.c linked when a source calls the services, a new
-  evidence component, so `oracle:le` records stay current); SERVICE LABEL lowering and the CEE3SRP / CEEMRCE link into
+- **Harness link** (#11114). The three harness runners (batch `equivalence.py`, CICS `equivalence_cics.py`, CALL driver
+  `equivalence_call.py`) link `le_conditions/ceecond.c` and `ggframes.c`, with `-ldl`, when the program or a program it
+  CALLs holds a static `CALL 'CEEHDLR' / 'CEEHDLU' / 'CEESGL'` (`equivalence_common.le_condition_models`); a dynamic
+  `CALL id` is not matched and stays refused by name. ggframes.c interposes libcob's module enter / leave, so no other
+  program gets it. The files are the evidence component `oracle:le-conditions`, used by a port that names `Ceecond` and
+  by the CALL-interface cases. No proof rests on it yet: epscsmrd stays refused.
+- **Remaining slices.** SERVICE LABEL lowering and the CEE3SRP / CEEMRCE link into
   the det port; a POINTER / `ADDRESS OF` token (epscsmrd's RECOVERY-POINT is a POINTER, the model's token is 4 bytes);
   the resume into an XML PARSE processing procedure, CEEMGET (IGZ message text is IBM's),
   dynamic calls of the services, promote and fix-up, nested conditions and ERRCOUNT.

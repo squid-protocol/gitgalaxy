@@ -445,7 +445,7 @@ DEFINITION: dict[str, Any] = {
         # Kotlin/Native FFI boundaries.
         "pointers": re.compile(r"\b(?:CPointer|COpaquePointer|CFunction|CValue|CPointed)\b"),
         # 36. memory_alloc (Manual Memory Management)
-        "memory_alloc": re.compile(r"\b(?:memScoped|alloc|allocArray|nativeHeap\.alloc|nativeHeap\.free)\b"),
+        "memory_alloc": re.compile(r"\b(?:memScoped|alloc|allocArray|nativeHeap\.alloc)\b"),
         # 37. inline_asm
         "inline_asm": None,  # Usually bridged via C-headers in Native.
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
@@ -488,7 +488,7 @@ DEFINITION: dict[str, Any] = {
             r"\bconst\b(?=[ \t]+val\b)"
         ),  # #2772 C1: `val` is kotlin's ordinary binding; `const val` is the added compile-time lock
         # 46. cleanup (Resource Cleanup / Teardown)
-        "cleanup": re.compile(r"\b(close|dispose|shutdown|use|cleanup)\b\s*\("),
+        "cleanup": re.compile(r"\b(close|dispose|shutdown|use|cleanup)\b\s*\(|\bnativeHeap\.free\b"),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected|internal)\b"),
         # 48. listeners (Event Listeners / Observers)

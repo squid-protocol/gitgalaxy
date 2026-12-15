@@ -1158,7 +1158,8 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         "pointers": re.compile(r"\b(Ptr|ForeignPtr|FunPtr|StablePtr|peek|poke|castPtr|plusPtr|nullPtr|Storable)\b"),
-        "memory_alloc": re.compile(r"\b(malloc|mallocBytes|alloca|allocaBytes|free|Foreign\.Marshal)\b"),
+        # #10892: `free` is a release, counted by `cleanup`.
+        "memory_alloc": re.compile(r"\b(malloc|mallocBytes|alloca|allocaBytes|Foreign\.Marshal)\b"),
         "inline_asm": re.compile(r"\bforeign\s+import\s+(?:ccall|cplusplus|prim|capi)\b"),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # telemetry: Professional structured logging.

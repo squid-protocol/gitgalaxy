@@ -3152,10 +3152,10 @@
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": -1.336,
       "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": -1.15,
-      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": -1.515,
-      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": -0.099,
-      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 0.082,
-      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 0.085,
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": -1.477,
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": -0.066,
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 0.11,
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 0.117,
       "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": -0.92,
       "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": -0.314,
       "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": -0.787,
@@ -3188,11 +3188,11 @@
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": -0.772
     },
     "objective-c/worldwideweb": {
-      "objective-c/worldwideweb/Anchor.m": 1.71,
+      "objective-c/worldwideweb/Anchor.m": 1.731,
       "objective-c/worldwideweb/HText.c": -0.143,
-      "objective-c/worldwideweb/HyperManager.m": -0.241,
-      "objective-c/worldwideweb/HyperText.h": 0.534,
-      "objective-c/worldwideweb/HyperText.m": 0.257,
+      "objective-c/worldwideweb/HyperManager.m": -0.181,
+      "objective-c/worldwideweb/HyperText.h": 0.504,
+      "objective-c/worldwideweb/HyperText.m": 0.429,
       "objective-c/worldwideweb/TcpAccess.m": 1.156
     },
     "ocaml": {

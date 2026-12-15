@@ -1,58 +1,139 @@
 {
-  "kind": "cics",
-  "corpus": "cics-crucible",
-  "program": "HCRDST",
-  "program_source": "cases/condition-handling/hc-file-read-set/src/HCRDST.cbl",
-  "copy_dirs": [
-    "cases/condition-handling/hc-file-read-set/copy"
-  ],
-  "transid": "HC83",
-  "clock": "2026/10/01 10:30:15.00",
-  "datasets": {
-    "CRUCIBLE.HC.RFILE": {
-      "input": "@case/hcrs.txt",
-      "entity": "LsRec",
-      "vsam": {
-        "key_offset": 0,
-        "key_length": 4,
-        "reclen": 16,
-        "why": "hc-file-read-set: hcrs.txt records, 4-byte key, 16-byte records (CSD DEFINE FILE has a DSNAME, no IDCAMS)"
-      }
-    }
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCRDST",
+ "program_source": "cases/condition-handling/hc-file-read-set/src/HCRDST.cbl",
+ "copy_dirs": [
+  "cases/condition-handling/hc-file-read-set/copy"
+ ],
+ "transid": "HC83",
+ "clock": "2026/10/01 10:30:15.00",
+ "datasets": {
+  "CRUCIBLE.HC.RFILE": {
+   "input": "@case/hcrs.txt",
+   "append": "@case/hcrs-9630.txt",
+   "entity": "LsRec",
+   "vsam": {
+    "key_offset": 0,
+    "key_length": 4,
+    "reclen": 16,
+    "why": "hc-file-read-set: hcrs.txt records, 4-byte key, 16-byte records (CSD DEFINE FILE has a DSNAME, no IDCAMS)"
+   }
+  }
+ },
+ "commarea": null,
+ "screens": {},
+ "notes": "cics-crucible condition-handling / hc-file-read-set (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): READ SET over a seeded KSDS (K010..K050), the NORMAL and the NOTFND (RESP2 80) case. The browse modes F, B and N (STARTBR / READNEXT / READPREV SET, ENDFILE RESP2 90) are scenarios too. Scenarios restate the crucible's terminal steps; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "scenarios": [
+  {
+   "name": "read-set",
+   "commarea": null,
+   "terminal": "HC83 R",
+   "why": "READ SET of K030, of the absent K035 (NOTFND), of K050"
   },
-  "commarea": null,
-  "screens": {},
-  "notes": "cics-crucible condition-handling / hc-file-read-set (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): READ SET over a seeded KSDS (K010..K050), the NORMAL and the NOTFND (RESP2 80) case. The browse modes F, B and N (STARTBR / READNEXT / READPREV SET, ENDFILE RESP2 90) are scenarios too. Scenarios restate the crucible's terminal steps; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
-  "scenarios": [
+  {
+   "name": "unmatched-mode",
+   "commarea": null,
+   "terminal": "HC83 Z",
+   "why": "a mode no WHEN names: the EVALUATE falls through (42:none)"
+  },
+  {
+   "name": "browse-forward",
+   "commarea": null,
+   "terminal": "HC83 F",
+   "why": "STARTBR GTEQ K015, five READNEXT SET (K020..K050, then ENDFILE), ENDBR (42:WHEN F)"
+  },
+  {
+   "name": "browse-backward",
+   "commarea": null,
+   "terminal": "HC83 B",
+   "why": "STARTBR GTEQ K040, five READPREV SET back past K010 (ENDFILE), ENDBR (42:WHEN B)"
+  },
+  {
+   "name": "browse-notfound",
+   "commarea": null,
+   "terminal": "HC83 N",
+   "why": "STARTBR GTEQ past the last key (NOTFND), STARTBR EQUAL on absent K025 (NOTFND) and on K030, READNEXT, ENDBR (42:WHEN N)"
+  },
+  {
+   "name": "back-startbr-notopen",
+   "aid": "DFHENTER",
+   "commarea": null,
+   "terminal": "HC83 B",
+   "faults": [
     {
-      "name": "read-set",
-      "commarea": null,
-      "terminal": "HC83 R",
-      "why": "READ SET of K030, of the absent K035 (NOTFND), of K050"
-    },
-    {
-      "name": "unmatched-mode",
-      "commarea": null,
-      "terminal": "HC83 Z",
-      "why": "a mode no WHEN names: the EVALUATE falls through (42:none)"
-    },
-    {
-      "name": "browse-forward",
-      "commarea": null,
-      "terminal": "HC83 F",
-      "why": "STARTBR GTEQ K015, five READNEXT SET (K020..K050, then ENDFILE), ENDBR (42:WHEN F)"
-    },
-    {
-      "name": "browse-backward",
-      "commarea": null,
-      "terminal": "HC83 B",
-      "why": "STARTBR GTEQ K040, five READPREV SET back past K010 (ENDFILE), ENDBR (42:WHEN B)"
-    },
-    {
-      "name": "browse-notfound",
-      "commarea": null,
-      "terminal": "HC83 N",
-      "why": "STARTBR GTEQ past the last key (NOTFND), STARTBR EQUAL on absent K025 (NOTFND) and on K030, READNEXT, ENDBR (42:WHEN N)"
+     "cmd": "STARTBR",
+     "file": "HCRS",
+     "nth": 1,
+     "resp": "NOTOPEN"
     }
-  ]
+   ],
+   "targets": [
+    "a79718fdd5"
+   ],
+   "why": "STARTBR fails NOTOPEN: RESP logged"
+  },
+  {
+   "name": "nf-readnext-ok-endbr-ioerr",
+   "aid": "DFHENTER",
+   "commarea": null,
+   "terminal": "HC83 N",
+   "faults": [
+    {
+     "cmd": "ENDBR",
+     "file": "HCRS",
+     "nth": 1,
+     "resp": "IOERR",
+     "resp2": 120
+    }
+   ],
+   "targets": [
+    "c3877101a8"
+   ],
+   "why": "ENDBR IOERR with a RESP2"
+  },
+  {
+   "name": "nf-k025-present",
+   "aid": "DFHENTER",
+   "commarea": null,
+   "terminal": "HC83 N",
+   "faults": [],
+   "targets": [
+    "4459a0e2f0"
+   ],
+   "why": "K025 exists: the EQUAL STARTBR on it must find the record"
+  },
+  {
+   "name": "writeq-expired",
+   "aid": "DFHENTER",
+   "commarea": null,
+   "terminal": "HC83 R",
+   "faults": [
+    {
+     "cmd": "WRITEQ-TS",
+     "file": "HCLOG",
+     "nth": 1,
+     "resp": "EXPIRED"
+    }
+   ],
+   "targets": [
+    "9cf9ced017"
+   ],
+   "why": "EXPIRED is ignored by default"
+  },
+  {
+   "name": "recv-eoc-lutype2",
+   "aid": "DFHENTER",
+   "commarea": null,
+   "terminal": "HC83 F",
+   "device": "LUTYPE2",
+   "faults": [],
+   "targets": [
+    "a8537f5470",
+    "d639763d0c",
+    "9c9ec30c94"
+   ],
+   "why": "LUTYPE2 RECEIVE raises EOC, ignored by default: the program goes on to the F branch"
+  }
+ ]
 }

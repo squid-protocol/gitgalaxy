@@ -542,7 +542,7 @@ class ScopeParsingRegistry:
                 r"(?<![:.@$])\bfn\b(?![:?!])",
             ],
             "closers": [r"(?<![:.@$])\bend\b(?![:?!])"],
-            "function_opener": r"(?<![:.@$])\bdef(?:p|macrop?|guardp?)?\b(?![:?!])",
+            "function_opener": r"(?<![:.@$])\bdef(?:p|macrop?|guardp?|delegate)?\b(?![:?!])",
             # #8922: a head split before `when` / inside its parameter list / before `do:` is one head.
             "head_continuation": True,
             "class_opener": r"(?<![:.@$])\bdef(?:module|protocol|impl)\b(?![:?!])",
@@ -9555,7 +9555,7 @@ class StructuralExtractor:
                 return m.group(1)
         elif lang_key == "elixir":
             m = re.search(
-                r"\b(?:def|class|module|defmacro|defmodule|defp)\s+([a-zA-Z0-9_.:?!]+)",
+                r"\b(?:def|class|module|defmacrop?|defmodule|defp|defguardp?|defdelegate)\s+([a-zA-Z0-9_.:?!]+)",
                 line,
             )
             if m:

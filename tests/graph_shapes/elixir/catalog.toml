@@ -83,10 +83,8 @@ id = "IMP-EX-005"
 kind = "import"
 title = "multi-alias names two modules"
 shape = "import:alias+multi"
-status = "gap"
-issue = 10700
+status = "supported"
 expect = ["app.ex -> my_app/team.ex", "app.ex -> my_app/user.ex"]
-observed = []
 [case.files]
 "app.ex" = '''
 defmodule App do
@@ -184,10 +182,8 @@ id = "IMP-EX-010"
 kind = "import"
 title = "alias a child of the current module"
 shape = "import:alias+module-self"
-status = "gap"
-issue = 10700
+status = "supported"
 expect = ["my_app.ex -> my_app/user.ex"]
-observed = []
 [case.files]
 "my_app.ex" = '''
 defmodule MyApp do
@@ -418,10 +414,8 @@ id = "CALL-EX-006"
 kind = "call"
 title = "a pipe into a bare name"
 shape = "call:pipe-bare"
-status = "gap"
-issue = 10700
+status = "supported"
 expect = ["app.ex:run -> app.ex:step"]
-observed = []
 [case.files]
 "app.ex" = '''
 defmodule App do
@@ -438,10 +432,8 @@ id = "CALL-EX-007"
 kind = "call"
 title = "a captured local function"
 shape = "call:capture"
-status = "gap"
-issue = 10700
+status = "supported"
 expect = ["app.ex:run -> app.ex:step"]
-observed = []
 [case.files]
 "app.ex" = '''
 defmodule App do
@@ -458,10 +450,8 @@ id = "CALL-EX-008"
 kind = "call"
 title = "a captured remote function"
 shape = "call:capture"
-status = "gap"
-issue = 10700
+status = "supported"
 expect = ["app.ex:run -> helper.ex:help"]
-observed = []
 [case.files]
 "app.ex" = '''
 defmodule App do
@@ -499,10 +489,8 @@ id = "CALL-EX-010"
 kind = "call"
 title = "apply with a literal module and function"
 shape = "call:apply"
-status = "gap"
-issue = 10700
+status = "supported"
 expect = ["app.ex:run -> helper.ex:help"]
-observed = []
 [case.files]
 "app.ex" = '''
 defmodule App do
@@ -558,10 +546,8 @@ id = "CALL-EX-013"
 kind = "call"
 title = "a custom guard in a when clause"
 shape = "call:name+in-guard"
-status = "gap"
-issue = 10700
+status = "supported"
 expect = ["app.ex:run -> app.ex:is_small"]
-observed = []
 [case.files]
 "app.ex" = '''
 defmodule App do
@@ -594,10 +580,8 @@ id = "CALL-EX-015"
 kind = "call"
 title = "a call in a string interpolation"
 shape = "call:name+in-interpolation"
-status = "gap"
-issue = 10700
+status = "supported"
 expect = ["app.ex:run -> app.ex:step"]
-observed = []
 [case.files]
 "app.ex" = '''
 defmodule App do
@@ -781,5 +765,45 @@ defmodule App do
   @spec step(integer()) ::
           integer()
   defp step(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-025"
+kind = "call"
+title = "a delegated function under another name"
+shape = "call:delegate"
+status = "supported"
+expect = ["app.ex:help -> helper.ex:run"]
+[case.files]
+"app.ex" = '''
+defmodule App do
+  defdelegate help(x), to: Helper, as: :run
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def run(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-026"
+kind = "call"
+title = "an escaped interpolation is text (decoy: string)"
+shape = "call:in-interpolation"
+status = "supported"
+expect = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    "literal \#{help(x)} text"
+  end
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
 end
 '''

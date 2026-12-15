@@ -588,6 +588,26 @@ def reference_directive_tokens(content: str) -> set[str]:
     return tokens
 
 
+_LEADING_BLANK = re.compile(r"\s*")
+_ELIXIR_DEFMODULE = re.compile(r"^([ \t]*)defmodule[ \t]+([A-Z][\w.]*)[ \t]+do\b", re.M)
+
+
+def _enclosing_elixir_module(content: str, pos: int) -> str:
+    """#10700: the module a `__MODULE__` at `pos` names: the `defmodule`s above it that are indented less than its
+    line, joined (a nested `defmodule Inner` inside `Outer` is `Outer.Inner`). "" when none opens above it."""
+    blank = _LEADING_BLANK.match(content, pos)
+    pos = blank.end() if blank else pos  # a match may open on the blank before its keyword
+    line = content.rfind("\n", 0, pos) + 1
+    here = len(content[line:pos].expandtabs())
+    stack: list[tuple[int, str]] = []
+    for m in _ELIXIR_DEFMODULE.finditer(content, 0, line):
+        indent = len(m.group(1).expandtabs())
+        while stack and stack[-1][0] >= indent:
+            stack.pop()
+        stack.append((indent, m.group(2)))
+    return ".".join(name for indent, name in stack if indent < here)
+
+
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
     """The import tokens a language's `_dependency_capture` finds in `content`.
 
@@ -711,6 +731,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
             for item in items:
                 if quote:
                     item = item.replace(quote, "")
+                if item.startswith("__MODULE__") and lang_def.get("import_module_names_snake_path"):
+                    item = _enclosing_elixir_module(content, match.start()) + item[len("__MODULE__") :]
                 if inline_path:
                     item = rescope_to_file(item, inline_path)
                 if item:

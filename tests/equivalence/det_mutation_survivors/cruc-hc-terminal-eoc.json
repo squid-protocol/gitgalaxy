@@ -12,6 +12,118 @@
  "case": "cruc-hc-terminal-eoc",
  "survivors": [
   {
+   "id": "80f0c31bab",
+   "op": "LIT",
+   "line": 49,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "byte 0 of WS-TRAIL's initial image: every path to SEND-TRAIL first runs a STRING at pointer 1 that writes 'r', 'n', 'i' or 'e' there (HC04, HC05, HC06, or GOT-EOC), so the initial byte is replaced before the SEND TEXT reads WS-TRAIL",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "8d4714b0e5",
+   "op": "LIT",
+   "line": 53,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "byte 0 of WS-INPUT's initial image: WS-INPUT is read only as WS-INPUT(1:WS-INLEN), and RECEIVE sets WS-INLEN to the bytes it stored from byte 0 (always the transid first), so byte 0 is read only after RECEIVE has overwritten it",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "c340701d67",
+   "op": "LIT",
+   "line": 55,
+   "before": "\"MDA=\"));",
+   "after": "\"XDA=\"));",
+   "verdict": "equivalent",
+   "reason": "byte 0 of WS-RESP-D's initial image: WS-RESP-D is read only by the STRING in NOTE-INPUT and in GOT-EOC, and each reaches it after a MOVE of WS-RESP or EIBRESP into WS-RESP-D (HC04, HC06, GOT-EOC), which rewrites both bytes",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "bc53c65a84",
+   "op": "LIT",
+   "line": 57,
+   "before": "\"MDA=\"));",
+   "after": "\"XDA=\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_WS_LEN_D follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "77c5e30a9e",
+   "op": "LIT",
+   "line": 59,
+   "before": "\"AAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+   "after": "\"XAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_DFHEIBLK follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "3e6ad41eae",
+   "op": "LIT",
+   "line": 61,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "equivalent",
+   "reason": "byte 0 of GG-RETURN-CODE's initial image: the program never names RETURN-CODE and no output of the port carries it, so the compiler-supplied item is only initialised",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
    "id": "969c5c5ecd",
    "op": "CON",
    "line": 63,
@@ -48,6 +160,28 @@
    ]
   },
   {
+   "id": "3d2e685136",
+   "op": "CON",
+   "line": 81,
+   "before": "private final Field f37_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
+   "after": "private final Field f37_EIBRESP = Field.binary(s_DFHEIBLK, 76, 9, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBRESP is declared 9 digits instead of 8: every value stored into it is a RESP code 0-100 (RECEIVE or SEND TEXT) and is read back as such by MOVE EIBRESP TO WS-RESP-D into a 2-byte item, so the 9th digit never holds anything but zero",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
    "id": "061562b5b9",
    "op": "LIT",
    "line": 90,
@@ -60,6 +194,94 @@
    ]
   },
   {
+   "id": "5c15bee720",
+   "op": "LIT",
+   "line": 100,
+   "before": "java.util.Map.entry(\"NOTE-INPUT\", 3),",
+   "after": "java.util.Map.entry(\"XOTE-INPUT\", 3),",
+   "verdict": "equivalent",
+   "reason": "the paragraph-name table maps a name to an index only for a HANDLE ABEND LABEL lookup (DetCics.paragraph via resolveCondition), and HCEOC has no HANDLE ABEND, so the name NOTE-INPUT is never looked up",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "2da81ee8d3",
+   "op": "LIT",
+   "line": 101,
+   "before": "java.util.Map.entry(\"SEND-TRAIL\", 2),",
+   "after": "java.util.Map.entry(\"XEND-TRAIL\", 2),",
+   "verdict": "equivalent",
+   "reason": "SEND-TRAIL's entry in the paragraph-name table is consulted only by a HANDLE ABEND LABEL lookup; HCEOC arms none (its one HANDLE CONDITION names GOT-EOC by index), so this key is never read",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "0c5c67cde8",
+   "op": "LIT",
+   "line": 103,
+   "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
+   "after": "java.util.Map.entry(\"XAIN-PARA\", 0)",
+   "verdict": "equivalent",
+   "reason": "MAIN-PARA's entry in the paragraph-name table is consulted only by a HANDLE ABEND LABEL lookup, which the program does not contain, and nothing jumps to MAIN-PARA by name",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "73717ce08e",
+   "op": "DEL",
+   "line": 125,
+   "before": "System.arraycopy(IMAGE_s_WS_RESP_D, 0, s_WS_RESP_D.bytes, 0, IMAGE_s_WS_RESP_D.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_RESP_D, 0, s_WS_RESP_D.bytes, 0, IMAGE_s_WS_RESP_D.length); */",
+   "verdict": "equivalent",
+   "reason": "WS-RESP-D's initial image restore: the field is read only after MOVE WS-RESP / MOVE EIBRESP into it on every path that reads it (HC04, HC06 and GOT-EOC), so its initial bytes are never seen",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
    "id": "fe14cc0587",
    "op": "DEL",
    "line": 152,
@@ -69,6 +291,222 @@
    "reason": "every read of s_WS_LEN_D's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "77aaff913f",
+   "op": "ROR",
+   "line": 162,
+   "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
+   "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
+   "verdict": "equivalent",
+   "reason": "the AID switch has only a default arm that does nothing, so flipping the null test on task.aid() changes which expression is switched on and not any statement run",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "6f2dda7168",
+   "op": "NEG",
+   "line": 167,
+   "before": "if (ca instanceof CaaddrWsArea) {",
+   "after": "if (!(ca instanceof CaaddrWsArea)) {",
+   "verdict": "equivalent",
+   "reason": "line 167: negating this COMMAREA type test only moves which arm computes calen; calen is read solely by the store into EIBCALEN, which no HCEOC statement reads (the program names neither EIBCALEN nor DFHCOMMAREA and has an empty LINKAGE SECTION), so a task with or without a COMMAREA shows the same",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "5f69cf96fb",
+   "op": "CON",
+   "line": 172,
+   "before": "calen = DetCics.eibCalen(task, 16);",
+   "after": "calen = DetCics.eibCalen(task, 17);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "3f905cb6fc",
+   "op": "CON",
+   "line": 174,
+   "before": "calen = DetCics.eibCalen(task, 2);",
+   "after": "calen = DetCics.eibCalen(task, 3);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "f506499601",
+   "op": "NEG",
+   "line": 175,
+   "before": "} else if (ca instanceof CaboffWsSrc) {",
+   "after": "} else if (!(ca instanceof CaboffWsSrc)) {",
+   "verdict": "equivalent",
+   "reason": "line 175: negating this COMMAREA type test only moves which arm computes calen; calen is read solely by the store into EIBCALEN, which no HCEOC statement reads (the program names neither EIBCALEN nor DFHCOMMAREA and has an empty LINKAGE SECTION), so a task with or without a COMMAREA shows the same",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "14715ac054",
+   "op": "DEL",
+   "line": 176,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "/* calen = DetCics.eibCalen(task, 10); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "c876b603b1",
+   "op": "NEG",
+   "line": 179,
+   "before": "} else if (ca instanceof CaccsidWsAsc) {",
+   "after": "} else if (!(ca instanceof CaccsidWsAsc)) {",
+   "verdict": "equivalent",
+   "reason": "line 179: negating this COMMAREA type test only moves which arm computes calen; calen is read solely by the store into EIBCALEN, which no HCEOC statement reads (the program names neither EIBCALEN nor DFHCOMMAREA and has an empty LINKAGE SECTION), so a task with or without a COMMAREA shows the same",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "1046328d37",
+   "op": "CON",
+   "line": 180,
+   "before": "calen = DetCics.eibCalen(task, 6);",
+   "after": "calen = DetCics.eibCalen(task, 7);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "32fc820951",
+   "op": "NEG",
+   "line": 181,
+   "before": "} else if (ca instanceof CachanWsBin) {",
+   "after": "} else if (!(ca instanceof CachanWsBin)) {",
+   "verdict": "equivalent",
+   "reason": "line 181: negating this COMMAREA type test only moves which arm computes calen; calen is read solely by the store into EIBCALEN, which no HCEOC statement reads (the program names neither EIBCALEN nor DFHCOMMAREA and has an empty LINKAGE SECTION), so a task with or without a COMMAREA shows the same",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "4c165bb3ee",
+   "op": "CON",
+   "line": 182,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "calen = DetCics.eibCalen(task, 5);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "0fc3c20761",
+   "op": "CON",
+   "line": 184,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "calen = DetCics.eibCalen(task, 4);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "331ac9e634",
+   "op": "NEG",
+   "line": 185,
+   "before": "} else if (ca instanceof CachanWsReq) {",
+   "after": "} else if (!(ca instanceof CachanWsReq)) {",
+   "verdict": "equivalent",
+   "reason": "line 185: negating this COMMAREA type test only moves which arm computes calen; calen is read solely by the store into EIBCALEN, which no HCEOC statement reads (the program names neither EIBCALEN nor DFHCOMMAREA and has an empty LINKAGE SECTION), so a task with or without a COMMAREA shows the same",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "541c0cbcb2",
+   "op": "DEL",
+   "line": 186,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "/* calen = DetCics.eibCalen(task, 10); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
    ]
   },
   {
@@ -156,6 +594,214 @@
    ]
   },
   {
+   "id": "46b495accf",
+   "op": "CON",
+   "line": 188,
+   "before": "calen = DetCics.eibCalen(task, 11);",
+   "after": "calen = DetCics.eibCalen(task, 12);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "5d48b14046",
+   "op": "DEL",
+   "line": 190,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "e59a826b6c",
+   "op": "NEG",
+   "line": 191,
+   "before": "} else if (ca instanceof CachxbWsOwn) {",
+   "after": "} else if (!(ca instanceof CachxbWsOwn)) {",
+   "verdict": "equivalent",
+   "reason": "line 191: negating this COMMAREA type test only moves which arm computes calen; calen is read solely by the store into EIBCALEN, which no HCEOC statement reads (the program names neither EIBCALEN nor DFHCOMMAREA and has an empty LINKAGE SECTION), so a task with or without a COMMAREA shows the same",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "0e641e14ba",
+   "op": "CON",
+   "line": 192,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "calen = DetCics.eibCalen(task, 11);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "f9150ae93f",
+   "op": "NEG",
+   "line": 197,
+   "before": "} else if (ca instanceof GtasgnWsCa) {",
+   "after": "} else if (!(ca instanceof GtasgnWsCa)) {",
+   "verdict": "equivalent",
+   "reason": "line 197: negating this COMMAREA type test only moves which arm computes calen; calen is read solely by the store into EIBCALEN, which no HCEOC statement reads (the program names neither EIBCALEN nor DFHCOMMAREA and has an empty LINKAGE SECTION), so a task with or without a COMMAREA shows the same",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "5303b4fec7",
+   "op": "DEL",
+   "line": 198,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "243b3e5a79",
+   "op": "DEL",
+   "line": 200,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "/* calen = DetCics.eibCalen(task, 10); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "57b0defcd8",
+   "op": "CON",
+   "line": 200,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "calen = DetCics.eibCalen(task, 11);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "29276de8fd",
+   "op": "DEL",
+   "line": 204,
+   "before": "calen = DetCics.eibCalen(task, 30);",
+   "after": "/* calen = DetCics.eibCalen(task, 30); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "64a1c518d6",
+   "op": "CON",
+   "line": 204,
+   "before": "calen = DetCics.eibCalen(task, 30);",
+   "after": "calen = DetCics.eibCalen(task, 31);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "7094880cc1",
+   "op": "NEG",
+   "line": 207,
+   "before": "} else if (ca instanceof PcrcaWsModify) {",
+   "after": "} else if (!(ca instanceof PcrcaWsModify)) {",
+   "verdict": "equivalent",
+   "reason": "line 207: negating this COMMAREA type test only moves which arm computes calen; calen is read solely by the store into EIBCALEN, which no HCEOC statement reads (the program names neither EIBCALEN nor DFHCOMMAREA and has an empty LINKAGE SECTION), so a task with or without a COMMAREA shows the same",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "0b4589c0ff",
+   "op": "DEL",
+   "line": 210,
+   "before": "calen = DetCics.eibCalen(task, 5);",
+   "after": "/* calen = DetCics.eibCalen(task, 5); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "357944bfee",
+   "op": "NEG",
+   "line": 211,
+   "before": "} else if (ca instanceof PcrcbWsNew1) {",
+   "after": "} else if (!(ca instanceof PcrcbWsNew1)) {",
+   "verdict": "equivalent",
+   "reason": "line 211: negating this COMMAREA type test only moves which arm computes calen; calen is read solely by the store into EIBCALEN, which no HCEOC statement reads (the program names neither EIBCALEN nor DFHCOMMAREA and has an empty LINKAGE SECTION), so a task with or without a COMMAREA shows the same",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "17e6ec37e7",
+   "op": "DEL",
+   "line": 212,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "4401f20fc5",
    "op": "DEL",
    "line": 212,
@@ -168,6 +814,40 @@
    ]
   },
   {
+   "id": "c1f7b688f2",
+   "op": "NEG",
+   "line": 213,
+   "before": "} else if (ca instanceof PcrcbWsNew2) {",
+   "after": "} else if (!(ca instanceof PcrcbWsNew2)) {",
+   "verdict": "equivalent",
+   "reason": "line 213: negating this COMMAREA type test only moves which arm computes calen; calen is read solely by the store into EIBCALEN, which no HCEOC statement reads (the program names neither EIBCALEN nor DFHCOMMAREA and has an empty LINKAGE SECTION), so a task with or without a COMMAREA shows the same",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "2ce48526dd",
+   "op": "CON",
+   "line": 214,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "e7ff26a61c",
    "op": "DEL",
    "line": 216,
@@ -177,6 +857,28 @@
    "reason": "local calen assigned at line 216 is never read in the rest of its method (local-unread)",
    "tried": [
     "local-unread"
+   ]
+  },
+  {
+   "id": "634b2a33f9",
+   "op": "ROR",
+   "line": 218,
+   "before": "if (calen == 0 && task.linkArea() != null) {",
+   "after": "if (calen != 0 && task.linkArea() != null) {",
+   "verdict": "equivalent",
+   "reason": "line 218: the test only decides whether calen is taken from the LINK area's length; calen goes only into the unread EIBCALEN, and a task entered by a transaction has no LINK area, so the program's output is the same",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
    ]
   },
   {
@@ -237,6 +939,292 @@
    "reason": "local calen assigned at line 226 is never read in the rest of its method (local-unread)",
    "tried": [
     "local-unread"
+   ]
+  },
+  {
+   "id": "468c424c00",
+   "op": "DEL",
+   "line": 232,
+   "before": "Cobol.swapTruncBinary(truncBefore);",
+   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
+   "verdict": "equivalent",
+   "reason": "the restore of the TRUNC setting returns the run-wide COBOL profile to its prior value after the task; HCEOC's own stores are RESP codes and a length under 21 into COMP items, where STD and the default truncation give the same bytes, and no statement reads the profile after the task; every task sets TRUNC(STD) at entry",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "9b7a2d24eb",
+   "op": "LIT",
+   "line": 240,
+   "before": "region.run(task, \"HCEOC\", this::runTask);",
+   "after": "region.run(task, \"XCEOC\", this::runTask);",
+   "verdict": "equivalent",
+   "reason": "the program name given to region.run is read only to name the caller of a LINK or XCTL the program issues (invoker in CicsTask); HCEOC issues neither, so the name is never read",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "0841a9bf3b",
+   "op": "CON",
+   "line": 259,
+   "before": "protected int paragraphCount() { return 4; }",
+   "after": "protected int paragraphCount() { return 5; }",
+   "verdict": "equivalent",
+   "reason": "paragraphCount() is read only by DetProgram.perform after a paragraph returns without GOTO to compare the next index; HCEOC's jump targets are 1 and 2, and p3 ends the PERFORM range, so no comparison reaches 4 or 5",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "78cd1c8a62",
+   "op": "DEL",
+   "line": 294,
+   "before": "DetCics.received(f3_WS_INPUT, received2.data(), CS);",
+   "after": "/* DetCics.received(f3_WS_INPUT, received2.data(), CS); */",
+   "verdict": "equivalent",
+   "reason": "HC05 path: the received bytes stored into WS-INPUT are never read, since only NOTE-INPUT reads WS-INPUT and the HC05 branch goes to SEND-TRAIL after the 'n' STRING without PERFORM NOTE-INPUT",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "1985bf640c",
+   "op": "ROR",
+   "line": 300,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "HC05 RECEIVE: `to` is the HANDLE CONDITION target; the only label armed is GOT-EOC at index 1 (EOC), and an unarmed condition gives -1 or an abend, so `to` is never 0 and >0 equals >=0",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "f8067bac76",
+   "op": "CON",
+   "line": 313,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to >= 1) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "HC06 plain RECEIVE: no HANDLE CONDITION has run on this branch (only HC05 arms EOC), so `to` is -1 for EOC (ignored by default) or an abend is raised; it is never 0 or 1, and >=1 equals >=0 here",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "fb4b31423d",
+   "op": "CON",
+   "line": 324,
+   "before": "return 1;",
+   "after": "return 2;",
+   "verdict": "equivalent",
+   "reason": "`return 1` follows `if (true) return GOTO | 2` in the same paragraph, so it is dead code and its value is never returned",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "79737e39bc",
+   "op": "CON",
+   "line": 342,
+   "before": "if (planned5[0] == 0) task.sendText(text4.substring(0, Math.min(text4.length(), 40)), 40, \"ERASE\");",
+   "after": "if (planned5[1] == 0) task.sendText(text4.substring(0, Math.min(text4.length(), 40)), 40, \"ERASE\");",
+   "verdict": "equivalent",
+   "reason": "line 342: whether the SEND TEXT runs is decided by planned5[0]==0 or planned5[1]==0; the fault layer sources RESP2 only with a nonzero RESP (a fault with resp2 0 takes IBM's own RESP2), so the two are zero together",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "64c2cd8a02",
+   "op": "DEL",
+   "line": 343,
+   "before": "Cobol.store(f37_EIBRESP, BigDecimal.valueOf(planned5[0]), false, CS);",
+   "after": "/* Cobol.store(f37_EIBRESP, BigDecimal.valueOf(planned5[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "line 343: after the SEND TEXT the program RETURNs or abends and nothing reads EIBRESP again; GOT-EOC, the only other reader, is entered only on an EOC from a RECEIVE, and a SEND TEXT cannot be made to return EOC",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "53a6ee2bc0",
+   "op": "CON",
+   "line": 345,
+   "before": "if (planned5[0] != 0) {",
+   "after": "if (planned5[1] != 0) {",
+   "verdict": "equivalent",
+   "reason": "line 345: planned5[0] != 0 against planned5[1] != 0 decide the same, as RESP and RESP2 of a SEND TEXT are zero together (an injected fault with resp2 0 takes IBM's own nonzero RESP2)",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "e251973e23",
+   "op": "ROR",
+   "line": 347,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "SEND TEXT failure: `to` is the target of an armed HANDLE CONDITION for that RESP; only EOC (index 1) is ever armed and SEND TEXT cannot return EOC, so `to` is -1 or an abend and never 0",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "89b06b626f",
+   "op": "DEL",
+   "line": 351,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "the RETURN's task.returnTransid(null, null) in p2 is repeated by runTask's tail (`if (!task.ended()) { caBack.run(); task.returnTransid(null, null); }`) after Goback, so the same single RETURN event is issued once either way; HCEOC has no COMMAREA, so the second caBack.run() copies nothing",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "a6e7e522b3",
+   "op": "NEG",
+   "line": 352,
+   "before": "if (true) throw new Goback();",
+   "after": "if (!(true)) throw new Goback();",
+   "verdict": "equivalent",
+   "reason": "without the Goback throw p2 returns 3, which is the PERFORM's thru paragraph, so perform() returns normally; runTask's tail then finds the task already ended by the RETURN just issued (ended() is true) and issues nothing more, so the events are the same",
+   "tried": [
+    "eoc-resp-20",
+    "eoc-resp-ca",
+    "normal-default",
+    "normal-handled",
+    "normal-resp",
+    "normal-resp-20",
+    "send-invreq-r2-0",
+    "send-text-invreq-default",
+    "send-text-invreq-handled",
+    "send-text-invreq-normal",
+    "send-text-invreq-resp"
    ]
   },
   {

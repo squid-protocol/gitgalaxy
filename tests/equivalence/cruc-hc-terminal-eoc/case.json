@@ -31,6 +31,59 @@
       "terminal": "HC06 Z",
       "why": "neither RESP nor a handler: EOC's default action is to ignore it; the program goes on, EIBRESP 6",
       "transid": "HC06"
+    },
+    {
+      "name": "send-text-invreq-resp",
+      "commarea": null,
+      "terminal": "HC04 X",
+      "faults": [
+        {
+          "cmd": "SEND-TEXT",
+          "nth": 1,
+          "resp": "INVREQ",
+          "resp2": 200
+        }
+      ],
+      "why": "HC04 path: the closing SEND TEXT fails INVREQ, abend shows the planned command"
+    },
+    {
+      "name": "normal-resp",
+      "commarea": null,
+      "device": "3270",
+      "terminal": "HC04 X",
+      "why": "a plain 3270 RECEIVE returns NORMAL, not EOC: RESP(WS-RESP) is 0"
+    },
+    {
+      "name": "normal-handled",
+      "commarea": null,
+      "device": "3270",
+      "terminal": "HC05 Y",
+      "transid": "HC05",
+      "why": "HANDLE CONDITION EOC armed, but a 3270 RECEIVE is NORMAL: no jump, the 'n' trail"
+    },
+    {
+      "name": "normal-default",
+      "commarea": null,
+      "device": "3270",
+      "terminal": "HC06 Z",
+      "transid": "HC06",
+      "why": "no RESP, 3270 RECEIVE NORMAL: EIBRESP 0"
+    },
+    {
+      "name": "send-text-invreq-normal",
+      "commarea": null,
+      "device": "3270",
+      "terminal": "HC05 Y",
+      "transid": "HC05",
+      "faults": [
+        {
+          "cmd": "SEND-TEXT",
+          "nth": 1,
+          "resp": "INVREQ",
+          "resp2": 200
+        }
+      ],
+      "why": "the closing SEND TEXT fails on the NORMAL path"
     }
   ]
 }

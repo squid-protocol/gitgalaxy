@@ -460,6 +460,15 @@ TRAPS: dict[str, dict[str, str]] = {
         "string marker in a comment": "⟦* IT'S⟧\nIF A = B",
         "unterminated string stays on its line": "WS-S = ⟦'ABC⟧\nIF A = B",
     },
+    "jcl": {
+        "doubled quote and comment marker in a value": "//S1 EXEC PGM=X,PARM=⟦'IT''S //* X'⟧",
+        "a comment statement is a whole line": "⟦//* IT'S TODO 'X'⟧\n//S1 EXEC PGM=X",
+        "a delimiter statement is not a comment": "//S1 EXEC PGM=X\n/*\n//S2 EXEC PGM=Y ⟦'Z'⟧",
+        "//* after column 1 is not a comment": "//S1 EXEC PGM=X,PARM=A //* NOT B",
+        "continued value, each piece quoted on its own line": "//S1 EXEC PGM=X,PARM=⟦'AB,⟧\n//  ⟦'CD'⟧",
+        "an SQL string in the instream data": "//SYSIN DD *\nSET X = ⟦'A,B'⟧;\n/*",
+        "unterminated string stays on its line": "//S1 EXEC PGM=X,PARM=⟦'ABC⟧\n//S2 EXEC PGM=Y",
+    },
     "clist": {
         "doubled quote and comment marker in a quoted string": "SET &S = ⟦'IT''S /* X */'⟧",
         "&STR is data, its variables stay code": "SET &A = ⟦&STR(IF (B) ⟧&VAR⟦ END)⟧",
@@ -649,6 +658,18 @@ def test_prism_keeps_a_nested_interpolation_and_a_regex_hole_as_code(lang: str) 
     assert "re = /a(?<n>#{V})/i" in ref["code_stream"]
     assert "# real comment" not in ref["code_stream"]
     assert "# real comment" in ref["comment_stream"]
+
+
+def test_jcl_is_specced_and_trapped_but_not_shipped_yet(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The jcl spec (quoted values, `//*` comment statements) is registered here to show the engine effect; it is not in
+    `LITERAL_SHIELD_LANGS` until the pin tests in `tests/test_string_mask_*_9640.py` carry a jcl probe (#9640)."""
+    assert "jcl" in ls.SPECS
+    assert "jcl" not in se.LITERAL_SHIELD_LANGS
+    in_string, in_comment = "//S1 EXEC PGM=X,PARM='TODO'\n", "//* TODO\n"
+    assert _family_hits("jcl", "planned_debt", in_string) >= 1  # unmasked today
+    _register_heldback("jcl", monkeypatch)
+    assert _family_hits("jcl", "planned_debt", in_string) == 0
+    assert _family_hits("jcl", "planned_debt", in_comment) >= 1
 
 
 def test_easytrieve_and_clist_are_held_back() -> None:

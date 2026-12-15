@@ -96,7 +96,7 @@
     },
     "go/core": {
       "go/core/mgc.go": "3 instances",
-      "go/core/server.go": "9 instances"
+      "go/core/server.go": "11 instances"
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": "2 instances",

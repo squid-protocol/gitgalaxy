@@ -8,10 +8,8 @@ id = "IMP-JL-001"
 kind = "import"
 title = "include a file in the same directory"
 shape = "import:include"
-status = "gap"
-issue = 10703
+status = "supported"
 expect = ["app.jl -> util.jl"]
-observed = []
 [case.files]
 "app.jl" = '''
 include("util.jl")
@@ -25,10 +23,8 @@ id = "IMP-JL-002"
 kind = "import"
 title = "include a file in a subdirectory"
 shape = "import:include"
-status = "gap"
-issue = 10703
+status = "supported"
 expect = ["src/app.jl -> src/lib/util.jl"]
-observed = []
 [case.files]
 "src/app.jl" = '''
 include("lib/util.jl")
@@ -42,10 +38,8 @@ id = "IMP-JL-003"
 kind = "import"
 title = "include through the parent directory"
 shape = "import:include"
-status = "gap"
-issue = 10703
+status = "supported"
 expect = ["test/runtests.jl -> src/util.jl"]
-observed = []
 [case.files]
 "test/runtests.jl" = '''
 include("../src/util.jl")
@@ -59,10 +53,8 @@ id = "IMP-JL-004"
 kind = "import"
 title = "include a joinpath of the source directory"
 shape = "import:include+joinpath"
-status = "gap"
-issue = 10703
+status = "supported"
 expect = ["app.jl -> lib/util.jl"]
-observed = []
 [case.files]
 "app.jl" = '''
 include(joinpath(@__DIR__, "lib", "util.jl"))
@@ -76,10 +68,8 @@ id = "IMP-JL-005"
 kind = "import"
 title = "include inside a module body"
 shape = "import:include+in-module"
-status = "gap"
-issue = 10703
+status = "supported"
 expect = ["app.jl -> util.jl"]
-observed = []
 [case.files]
 "app.jl" = '''
 module App
@@ -95,10 +85,8 @@ id = "IMP-JL-006"
 kind = "import"
 title = "include into a named module"
 shape = "import:include+two-arguments"
-status = "gap"
-issue = 10703
+status = "supported"
 expect = ["app.jl -> util.jl"]
-observed = []
 [case.files]
 "app.jl" = '''
 include(Main, "util.jl")
@@ -112,10 +100,8 @@ id = "IMP-JL-007"
 kind = "import"
 title = "Base.include into a module"
 shape = "import:include+qualified+two-arguments"
-status = "gap"
-issue = 10703
+status = "supported"
 expect = ["app.jl -> util.jl"]
-observed = []
 [case.files]
 "app.jl" = '''
 Base.include(Main, "util.jl")
@@ -180,10 +166,8 @@ id = "IMP-JL-011"
 kind = "import"
 title = "using two modules in one statement"
 shape = "import:using+list"
-status = "gap"
-issue = 10703
+status = "supported"
 expect = ["app.jl -> Alpha.jl", "app.jl -> Beta.jl"]
-observed = ["app.jl -> Alpha.jl"]
 [case.files]
 "app.jl" = '''
 using Alpha, Beta
@@ -584,4 +568,63 @@ function main()
         2,
     )
 end
+'''
+
+[[case]]
+id = "IMP-JL-019"
+kind = "import"
+title = "using two modules in one statement inside a module"
+shape = "import:using+in-module+list"
+status = "supported"
+expect = ["app.jl -> Alpha.jl", "app.jl -> Beta.jl"]
+[case.files]
+"app.jl" = '''
+module App
+using Alpha, Beta
+end
+'''
+"Alpha.jl" = '''
+module Alpha
+end
+'''
+"Beta.jl" = '''
+module Beta
+end
+'''
+
+[[case]]
+id = "IMP-JL-020"
+kind = "import"
+title = "using a list of modules written over two lines"
+shape = "import:using+list+multiline"
+status = "supported"
+expect = ["app.jl -> Alpha.jl", "app.jl -> Beta.jl"]
+[case.files]
+"app.jl" = '''
+using Alpha,
+    Beta
+'''
+"Alpha.jl" = '''
+module Alpha
+end
+'''
+"Beta.jl" = '''
+module Beta
+end
+'''
+
+[[case]]
+id = "IMP-JL-021"
+kind = "import"
+title = "include of a computed path"
+shape = "import:include+computed"
+status = "supported"
+expect = []
+[case.files]
+"app.jl" = '''
+name = "util"
+include(string(name, ".jl"))
+'''
+"util.jl" = '''
+helper(x) = x
 '''

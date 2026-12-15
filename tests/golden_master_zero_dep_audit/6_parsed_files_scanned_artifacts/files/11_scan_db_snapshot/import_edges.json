@@ -2775,6 +2775,9 @@
       ]
     },
     "julia/dataframes_jl": {
+      "julia/dataframes_jl/DataFrames.jl": [
+        "import:julia/dataframes_jl/deprecated.jl"
+      ],
       "julia/dataframes_jl/abstractdataframe_io.jl": [
         "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
         "fcall:julia/dataframes_jl/abstractdataframe_show.jl",

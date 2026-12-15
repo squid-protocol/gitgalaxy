@@ -285,21 +285,20 @@
     "repos": "axios/axios, expressjs/express"
   },
   "julia": {
-    "engine_edges": 37,
+    "engine_edges": 164,
     "families": {
-      "fn:capture-missed/no-token": 2,
       "fn:truth-names-several-files/dotted-module": 1,
       "fp:target-is-test-file/bare-name": 1
     },
     "files": 253,
-    "fn": 3,
+    "fn": 1,
     "fp": 1,
-    "hub_overlap_at_10": 0.7,
+    "hub_overlap_at_10": 0.9,
     "hub_repos": 1,
-    "hub_spearman": 0.641,
-    "imports": 45,
-    "precision_pct": 97.3,
-    "recall_pct": 93.3,
+    "hub_spearman": 0.95,
+    "imports": 172,
+    "precision_pct": 99.4,
+    "recall_pct": 99.4,
     "repos": "JuliaGraphs/Graphs.jl"
   },
   "kotlin": {

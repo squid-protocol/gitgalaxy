@@ -210,9 +210,10 @@ RESOLUTION RULES (the language's, never the engine's)
               `import` of `A`, `A: x`, `A as B` or `A, B.C` (each path scored; after `:` only the first). A
               relative path (`using .Local`, `using ..Parent`) is the deepest component the repo declares as
               a module; an absolute path is the package entry file `src/<Name>.jl` (then its deepest declared
-              submodule), so `using Test` is the stdlib even if the repo declares a `module Test`. `include("f")`
-              is no import statement (contract: docs/import_rule_contract.md). `#=` `=#` (not nested) and `#`
-              comments, strings and char literals blanked first. Other packages match no file: external. A
+              submodule), so `using Test` is the stdlib even if the repo declares a `module Test`. A statement-level
+              `include("f.jl")`, `include(Mod, "f.jl")`, `Base.include(Mod, "f.jl")` or `include(joinpath(@__DIR__,
+              "a", "f.jl"))` names the file relative to the including file (#10703; a computed path names none).
+              `#=` `=#` (not nested) and `#` comments, strings and char literals blanked first. Other packages match no file: external. A
               reference to the file's own module is no edge.
 
   nim         by PATH: `import a/b` is `a/b.nim` relative to the importing file's directory, else under any root
@@ -2868,9 +2869,30 @@ def _jl_index(group: Group) -> dict[str, set[str]]:
     return group._cache["jl"]
 
 
+_JL_INCLUDE = re.compile(
+    r"^[ \t]*(?:Base\.)?include\([ \t]*(?:[^\W\d][\w.]*[ \t]*,[ \t]*)?"
+    r'(?:"([^"\n$\\]+)"|joinpath\([ \t]*@__DIR__[ \t]*,((?:[ \t]*"[^"\n$\\]*"[ \t]*,?)+)\))',
+    re.MULTILINE,
+)
+
+
+def _jl_include_targets(text: str, rel: str, group: Group) -> list[set[str]]:
+    """#10703: the file each statement-level `include` names, relative to the including file."""
+    # Comments and multi-line strings blanked; a one-line string literal is kept (it holds the path).
+    kept = _JL_BLANK.sub(
+        lambda m: m.group(0) if m.group(0)[0] == '"' and "\n" not in m.group(0) else re.sub(r"[^\n]", " ", m.group(0)),
+        text,
+    )
+    out = []
+    for m in _JL_INCLUDE.finditer(kept):
+        spec = m.group(1) or "/".join(re.findall(r'"([^"]*)"', m.group(2)))
+        out.append(group.exact(posixpath.normpath(posixpath.join(posixpath.dirname(rel), spec))) - {rel})
+    return out
+
+
 def julia_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     index = _jl_index(group)
-    out = []
+    out = _jl_include_targets(decode_bytes(src), rel, group)
     for m in _JL_USING.finditer(_jl_mask(decode_bytes(src))):
         clause = m.group(1)
         # `using A: x, y` / `import A: x` name only A; `using A, B.C` names each path.

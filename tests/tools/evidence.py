@@ -320,8 +320,9 @@ COMPONENTS: tuple[Component, ...] = (
         "oracle:le-conditions",
         "oracle",
         ("tests/equivalence/le_conditions/**",),
-        lambda u: _names(u, "Ceecond"),
-        "#11114 (L8): ceecond.c and ggframes.c are linked only into a program that calls CEEHDLR / CEEHDLU / CEESGL",
+        lambda u: u.kind == "call" or _names(u, "Ceecond"),
+        "#11114 (L8): ceecond.c and ggframes.c are linked only into a program that calls CEEHDLR / CEEHDLU / CEESGL: "
+        "a port naming Ceecond, and every CALL-interface case (the kind that holds the component when no port does)",
     ),
     Component(
         "oracle:cics-stub",

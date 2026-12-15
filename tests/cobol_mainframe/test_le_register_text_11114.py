@@ -65,9 +65,10 @@ def test_nothing_else_gets_the_frame_interposer(src):
 def test_the_condition_model_is_its_own_evidence_component():
     comp = next(c for c in evidence.COMPONENTS if c.name == "oracle:le-conditions")
     assert comp.paths == ("tests/equivalence/le_conditions/**",)
-    uses = lambda text: comp.uses(evidence.Use("batch", False, port_text=lambda: text))  # noqa: E731
+    uses = lambda text, kind="batch": comp.uses(evidence.Use(kind, False, port_text=lambda: text))  # noqa: E731
     assert uses("Ceecond.task().hdlr(a, b);")
     assert not uses("Cobol.move(a, b);")
+    assert uses("Cobol.move(a, b);", "call")  # the kind that holds it while no committed port names Ceecond
     assert "tests/equivalence/le_conditions/**" in evidence.ORACLE
 
 

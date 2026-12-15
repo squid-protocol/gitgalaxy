@@ -3560,10 +3560,14 @@
       "ocaml/janestreet_base/array_permute.ml": [
         "import:ocaml/janestreet_base/array0.ml"
       ],
+      "ocaml/janestreet_base/base.ml": [
+        "fcall:ocaml/janestreet_base/backtrace.ml"
+      ],
       "ocaml/janestreet_base/binary_search.ml": [
         "fcall:ocaml/janestreet_base/backtrace.ml"
       ],
       "ocaml/janestreet_base/binary_searchable.ml": [
+        "fcall:ocaml/janestreet_base/binary_search.ml",
         "import:ocaml/janestreet_base/binary_searchable_intf.ml"
       ],
       "ocaml/janestreet_base/binary_searchable.mli": [

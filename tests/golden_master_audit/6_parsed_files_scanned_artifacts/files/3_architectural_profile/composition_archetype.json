@@ -3212,7 +3212,7 @@
       "ocaml/janestreet_base/array_permute.mli": "Data / Markup / Trivial",
       "ocaml/janestreet_base/avltree.ml": "Large Core Modules",
       "ocaml/janestreet_base/avltree.mli": "Declarative / Non-Code",
-      "ocaml/janestreet_base/backtrace.ml": "Interface Declarations Files",
+      "ocaml/janestreet_base/backtrace.ml": "Large Core Modules",
       "ocaml/janestreet_base/backtrace.mli": "Declarative / Non-Code",
       "ocaml/janestreet_base/base.ml": "Declarative / Non-Code",
       "ocaml/janestreet_base/binary_search.ml": "Large Core Modules",

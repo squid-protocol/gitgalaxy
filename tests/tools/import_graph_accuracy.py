@@ -2871,7 +2871,7 @@ def _jl_index(group: Group) -> dict[str, set[str]]:
 
 _JL_INCLUDE = re.compile(
     r"^[ \t]*(?:Base\.)?include\([ \t]*(?:[^\W\d][\w.]*[ \t]*,[ \t]*)?"
-    r'(?:"([^"\n$\\]+)"|joinpath\([ \t]*@__DIR__[ \t]*,((?:[ \t]*"[^"\n$\\]*"[ \t]*,?)+)\))',
+    r'(?:"([^"\n$\\]+)"|joinpath\([ \t]*@__DIR__[ \t]*,([ \t]*"[^"\n$\\]*"(?:[ \t]*,[ \t]*"[^"\n$\\]*"){0,20}[ \t]*,?[ \t]*)\))',
     re.MULTILINE,
 )
 

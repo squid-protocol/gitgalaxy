@@ -25478,6 +25478,7 @@
         "get_and_update_slice@1148": "Encapsulated Accessors",
         "get_and_update_slice@1153": "Many-Argument Workhorses",
         "get_and_update_slice@1176": "Encapsulated Accessors",
+        "is_probably_keyword@229": "Branch-Dense Kernels",
         "key!@627": "Compute Cores",
         "key@538": "Compute Cores",
         "normalize_range@1138": "Branch-Dense Kernels",
@@ -25486,6 +25487,7 @@
         "pop@475": "Defensive Guards",
         "pop@479": "Defensive Guards",
         "pop@483": "Parameter Forwarders",
+        "raise_undefined_behaviour@205": "Many-Argument Workhorses",
         "slice@1022": "Callbacks & Closures",
         "slice@1031": "Encapsulated Accessors",
         "slice@1037": "Defensive Guards",
@@ -25627,6 +25629,7 @@
         "unquote@1501": "Encapsulated Accessors",
         "unquote@1503": "Many-Argument Workhorses",
         "unquote@213": "Encapsulated Accessors",
+        "unquote@237": "Encapsulated Accessors",
         "unquote@256": "Encapsulated Accessors",
         "unquote@260": "Encapsulated Accessors",
         "unquote@266": "Encapsulated Accessors",
@@ -25913,6 +25916,7 @@
         "validate_unit!@237": "Encapsulated Accessors"
       },
       "elixir/elixir_stdlib/calendar_naive_datetime.ex": {
+        "__duration__!@655": "Parameter Forwarders",
         "add@460": "Parameter Forwarders",
         "add@462": "Defensive Guards",
         "add@466": "Defensive Guards",

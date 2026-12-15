@@ -5583,7 +5583,11 @@
         "GenServer",
         "Logger",
         "Phoenix.PubSub",
-        "Phoenix.Socket"
+        "Phoenix.Socket",
+        "Phoenix.Socket.Broadcast",
+        "Phoenix.Socket.Message",
+        "Phoenix.Socket.PoolSupervisor",
+        "Phoenix.Socket.Reply"
       ],
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": [
         "GenServer"

@@ -101,9 +101,10 @@ def _call_names(text: str, skip: str = "") -> list[str]:
 
 
 # A comment, a heredoc or a string (a `~S` / `~R` sigil takes no interpolation: its opener is left to the match).
-_LITERAL = re.compile(r'#[^\n]*|(~[A-Z])?(?:"""[\s\S]*?"""|"(?:[^"\\\n]|\\.){0,2000}")')
-_DOC_ATTR = re.compile(r"[ \t]*@\w+[ \t]*\Z")
-_DEFDELEGATE = re.compile(r"[ \t]*defdelegate[ \t]+[a-z_][" + ID_CONTINUE + r"]*[?!]?(?:\([^)\n]*\))?")
+_LITERAL = re.compile(r'#[^\n]*|(~[A-Z])?(?:"""[\s\S]*?"""|(?<!\\)"(?:[^"\\\n]|\\.){0,2000}")')
+_DOC_ATTR = re.compile(r"@\w+\Z")  # matched against the stripped text before a literal
+_INDENT = re.compile(r"[ \t]*")
+_DEFDELEGATE = re.compile(r"defdelegate[ \t]+[a-z_][" + ID_CONTINUE + r"]*[?!]?(?:\([^)\n]*\))?")
 _DELEGATE_TO = re.compile(r"\bto:[ \t]*(__MODULE__|[A-Z][\w.]*)")
 _DELEGATE_AS = re.compile(r":?\bas:[ \t]*:(" + _NAME + r")")
 
@@ -139,11 +140,11 @@ def _elixir_file_calls(code: str, sats: list[Any]) -> None:
             text = m.group(0)
             if text[0] == "#" or m.group(1) or "#{" not in text:
                 continue
-            if _DOC_ATTR.search(code[code.rfind("\n", 0, m.start()) + 1 : m.start()]):
+            if _DOC_ATTR.match(code[code.rfind("\n", 0, m.start()) + 1 : m.start()].strip()):
                 continue  # `@doc """` text, not the code of the function above it
             for hole in _holes(text):
                 found += _call_names(hole, own)
-        head = _DEFDELEGATE.match(code, start, end)
+        head = _DEFDELEGATE.match(code, _INDENT.match(code, start, end).end(), end)
         if head:
             rest = code[head.end() : min(end, head.end() + 400)]
             rest = re.split(r"\n[ \t]*(?:@|def|end\b)", rest, maxsplit=1)[0]

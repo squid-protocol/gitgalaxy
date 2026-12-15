@@ -1558,19 +1558,19 @@
       "elixir/SOURCES.md": 0.0
     },
     "elixir/elixir_stdlib": {
-      "elixir/elixir_stdlib/access.ex": 1.338,
+      "elixir/elixir_stdlib/access.ex": 1.238,
       "elixir/elixir_stdlib/agent.ex": 1.329,
       "elixir/elixir_stdlib/agent_server.ex": 1.222,
       "elixir/elixir_stdlib/application.ex": 2.509,
       "elixir/elixir_stdlib/atom.ex": 1.626,
-      "elixir/elixir_stdlib/base.ex": 0.844,
+      "elixir/elixir_stdlib/base.ex": 0.808,
       "elixir/elixir_stdlib/behaviour.ex": 0.124,
       "elixir/elixir_stdlib/bitwise.ex": 1.843,
       "elixir/elixir_stdlib/calendar.ex": 0.932,
       "elixir/elixir_stdlib/calendar_date.ex": 1.07,
       "elixir/elixir_stdlib/calendar_date_range.ex": 0.923,
       "elixir/elixir_stdlib/calendar_duration.ex": 0.657,
-      "elixir/elixir_stdlib/calendar_naive_datetime.ex": 0.809,
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": 0.81,
       "elixir/elixir_stdlib/calendar_time.ex": 0.423,
       "elixir/elixir_stdlib/calendar_time_zone_database.ex": 0.55,
       "elixir/elixir_stdlib/code_fragment.ex": 0.641
@@ -1584,7 +1584,7 @@
     "elixir/phoenix_framework": {
       "elixir/phoenix_framework/LICENSE.md": 0.0,
       "elixir/phoenix_framework/channel.ex": 1.325,
-      "elixir/phoenix_framework/channel_server.ex": 0.292,
+      "elixir/phoenix_framework/channel_server.ex": 0.289,
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": -0.383,
       "elixir/phoenix_framework/code_reloader_proxy.ex": 0.763,
       "elixir/phoenix_framework/code_reloader_server.ex": 0.491,

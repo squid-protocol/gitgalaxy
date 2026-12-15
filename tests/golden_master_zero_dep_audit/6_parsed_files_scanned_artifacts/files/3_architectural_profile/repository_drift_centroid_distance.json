@@ -1558,19 +1558,19 @@
       "elixir/SOURCES.md": 0.0
     },
     "elixir/elixir_stdlib": {
-      "elixir/elixir_stdlib/access.ex": 5.613,
+      "elixir/elixir_stdlib/access.ex": 5.633,
       "elixir/elixir_stdlib/agent.ex": 5.296,
       "elixir/elixir_stdlib/agent_server.ex": 6.522,
       "elixir/elixir_stdlib/application.ex": 5.437,
       "elixir/elixir_stdlib/atom.ex": 5.392,
-      "elixir/elixir_stdlib/base.ex": 6.191,
+      "elixir/elixir_stdlib/base.ex": 6.197,
       "elixir/elixir_stdlib/behaviour.ex": 7.053,
       "elixir/elixir_stdlib/bitwise.ex": 5.873,
       "elixir/elixir_stdlib/calendar.ex": 7.492,
       "elixir/elixir_stdlib/calendar_date.ex": 6.233,
       "elixir/elixir_stdlib/calendar_date_range.ex": 6.827,
       "elixir/elixir_stdlib/calendar_duration.ex": 6.323,
-      "elixir/elixir_stdlib/calendar_naive_datetime.ex": 5.67,
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": 5.663,
       "elixir/elixir_stdlib/calendar_time.ex": 6.015,
       "elixir/elixir_stdlib/calendar_time_zone_database.ex": 5.467,
       "elixir/elixir_stdlib/code_fragment.ex": 6.579

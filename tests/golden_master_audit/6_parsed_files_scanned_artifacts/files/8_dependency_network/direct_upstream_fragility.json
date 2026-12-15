@@ -1584,7 +1584,7 @@
     "elixir/phoenix_framework": {
       "elixir/phoenix_framework/LICENSE.md": 0,
       "elixir/phoenix_framework/channel.ex": 2,
-      "elixir/phoenix_framework/channel_server.ex": 4,
+      "elixir/phoenix_framework/channel_server.ex": 8,
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": 1,
       "elixir/phoenix_framework/code_reloader_proxy.ex": 1,
       "elixir/phoenix_framework/code_reloader_server.ex": 3,

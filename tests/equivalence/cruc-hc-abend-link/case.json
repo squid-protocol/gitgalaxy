@@ -81,6 +81,21 @@
         ]
       },
       "why": "mode 'Q', HCNONE exists"
+    },
+    {
+      "name": "mode-item-empty",
+      "commarea": null,
+      "terminal": "HC02",
+      "ts": {"HCMODE": [""]},
+      "why": "HCMODE item 1 is empty: the READQ leaves WS-MODE at its VALUE (space), so the trail shows the initial image of WS-MODE"
+    },
+    {
+      "name": "send-text-invreq",
+      "commarea": null,
+      "terminal": "HC02",
+      "ts": {"HCMODE": ["N"]},
+      "faults": [{"cmd": "SEND-TEXT", "nth": 1, "resp": "INVREQ", "resp2": 200}],
+      "why": "the closing SEND TEXT fails INVREQ (resp2 200): the task abends, so the planned-command name of that SEND TEXT is visible"
     }
   ]
 }

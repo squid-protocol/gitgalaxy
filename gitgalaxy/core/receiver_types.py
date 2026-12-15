@@ -793,7 +793,9 @@ _OC_DECL = re.compile(
 _OC_PARAM = re.compile(
     r"\([ \t]*(?:const[ \t]+)?(?P<t>[A-Z][A-Za-z0-9_]{0,127})[ \t]*\*[ \t]*\)[ \t]*(?P<n>[A-Za-z_]\w{0,127})"
 )
-_OC_ANY_DECL = re.compile(r"\b(?:id|[A-Za-z_]\w{0,127}[ \t]*\*?)[ \t]+(?P<n>[A-Za-z_]\w{0,127})[ \t]*(?=[=;])")
+_OC_ANY_DECL = re.compile(
+    r"\b(?:id[ \t]+|[A-Za-z_]\w{0,127}(?:[ \t]*\*[ \t]*|[ \t]+))(?P<n>[A-Za-z_]\w{0,127})[ \t]*(?=[=;])"
+)
 
 
 def objc_receiver_types(text: str, receivers: Iterable[str]) -> dict[str, str]:

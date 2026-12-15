@@ -3188,9 +3188,9 @@
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": 7.885
     },
     "objective-c/worldwideweb": {
-      "objective-c/worldwideweb/Anchor.m": 7.102,
+      "objective-c/worldwideweb/Anchor.m": 7.087,
       "objective-c/worldwideweb/HText.c": 6.342,
-      "objective-c/worldwideweb/HyperManager.m": 6.787,
+      "objective-c/worldwideweb/HyperManager.m": 6.776,
       "objective-c/worldwideweb/HyperText.h": 7.973,
       "objective-c/worldwideweb/HyperText.m": 7.644,
       "objective-c/worldwideweb/TcpAccess.m": 7.742

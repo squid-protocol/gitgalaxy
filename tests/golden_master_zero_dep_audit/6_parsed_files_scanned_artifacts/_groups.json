@@ -5509,7 +5509,7 @@
       },
       "Directory Group Magnitude": 810.52,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Annotation/Test-Heavy Files": "25.0%",
+        "Generic/Annotation-Heavy Files": "25.0%",
         "Spiky Guard/Const-Heavy Files": "75.0%"
       },
       "File Count": 4,

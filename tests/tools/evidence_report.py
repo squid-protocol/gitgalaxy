@@ -653,6 +653,11 @@ LEVEL_CAPS: dict[tuple[str, str], tuple[str, str]] = {
         "held below L4 (evidence policy sections 4 and 11; owner, 2026-12-12, #9631): HCP1BU01, which it LINKs, LINKs "
         "LGUCDB01 and LGSTSQ, which the estate does not hold",
     ),
+    ("example-health-apis", "hcmrestw.cbl"): (
+        "L3",
+        "held below L4 (evidence policy section 4, callee holes, #4803; #9631): it LINKs HCM1BA01 and HCM1BU01, which "
+        "the estate does not hold, reached or not",
+    ),
 }
 
 

@@ -7,10 +7,8 @@ id = "CALL-REXX-001"
 kind = "call"
 title = "CALL of an internal routine from the main line"
 shape = "call:call"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx:<module> -> MAIN.rexx:helper"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 /* REXX */
@@ -128,10 +126,8 @@ id = "CALL-REXX-008"
 kind = "call"
 title = "function call of an internal routine"
 shape = "call:function"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx:run -> MAIN.rexx:helper"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 /* REXX */
@@ -147,10 +143,8 @@ id = "CALL-REXX-009"
 kind = "call"
 title = "function call inside a SAY expression"
 shape = "call:function"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx:run -> MAIN.rexx:helper"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 /* REXX */
@@ -197,10 +191,8 @@ id = "CALL-REXX-012"
 kind = "call"
 title = "CALL ON condition trap with a NAME"
 shape = "call:call-on"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx:run -> MAIN.rexx:helper"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 /* REXX */
@@ -216,10 +208,8 @@ id = "CALL-REXX-013"
 kind = "call"
 title = "SIGNAL to a label"
 shape = "call:signal"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx:run -> MAIN.rexx:helper"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 /* REXX */
@@ -235,10 +225,8 @@ id = "CALL-REXX-014"
 kind = "call"
 title = "SIGNAL to a quoted label"
 shape = "call:signal+string"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx:run -> MAIN.rexx:helper"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 /* REXX */
@@ -272,10 +260,8 @@ id = "CALL-REXX-016"
 kind = "call"
 title = "SIGNAL ON condition trap with a NAME"
 shape = "call:signal-on"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx:run -> MAIN.rexx:helper"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 /* REXX */
@@ -291,10 +277,8 @@ id = "CALL-REXX-017"
 kind = "call"
 title = "CALL of an external exec"
 shape = "call:call"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx:run -> SUBPGM.rexx:SUBPGM"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 /* REXX */
@@ -312,10 +296,8 @@ id = "CALL-REXX-018"
 kind = "call"
 title = "external function call"
 shape = "call:function"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx:run -> SUBPGM.rexx:SUBPGM"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 /* REXX */
@@ -333,10 +315,8 @@ id = "CALL-REXX-019"
 kind = "call"
 title = "TSO EXEC of a library member"
 shape = "call:host-exec"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx:run -> SUBPGM.rexx:SUBPGM"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 /* REXX */
@@ -354,10 +334,8 @@ id = "CALL-REXX-020"
 kind = "call"
 title = "TSO %member invocation"
 shape = "call:host-exec+percent"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx:run -> SUBPGM.rexx:SUBPGM"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 /* REXX */
@@ -390,10 +368,8 @@ id = "CALL-REXX-022"
 kind = "call"
 title = "TSO CALL of a load module"
 shape = "call:host-call"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx:run -> MAINPGM.cbl:MAINPGM"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 /* REXX */
@@ -412,10 +388,8 @@ id = "CALL-REXX-023"
 kind = "call"
 title = "ADDRESS LINKMVS to a program"
 shape = "call:host-link"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx:run -> MAINPGM.cbl:MAINPGM"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 /* REXX */
@@ -434,10 +408,8 @@ id = "CALL-REXX-024"
 kind = "call"
 title = "ADDRESS ATTCHMVS to a program"
 shape = "call:host-link+attach"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx:run -> MAINPGM.cbl:MAINPGM"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 /* REXX */
@@ -456,10 +428,8 @@ id = "CALL-REXX-025"
 kind = "call"
 title = "ISPF SELECT PGM"
 shape = "call:host-select+pgm"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx:run -> MAINPGM.cbl:MAINPGM"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 /* REXX */
@@ -478,10 +448,8 @@ id = "CALL-REXX-026"
 kind = "call"
 title = "ISPF SELECT CMD"
 shape = "call:host-select+cmd"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx:run -> SUBPGM.rexx:SUBPGM"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 /* REXX */
@@ -499,10 +467,8 @@ id = "CALL-REXX-027"
 kind = "call"
 title = "message send to a method of a class in the file"
 shape = "call:message"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx:run -> MAIN.rexx:fill"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 run:
@@ -571,10 +537,8 @@ id = "IMP-REXX-001"
 kind = "import"
 title = "%INCLUDE directive of a member"
 shape = "import:include"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx -> UTIL.rexx"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 /* REXX */
@@ -590,10 +554,8 @@ id = "IMP-REXX-002"
 kind = "import"
 title = "::REQUIRES of a package file"
 shape = "import:requires"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.rexx -> util.rex"]
-observed = []
 [case.files]
 "MAIN.rexx" = '''
 say 'x'

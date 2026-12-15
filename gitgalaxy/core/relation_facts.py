@@ -56,7 +56,7 @@ from gitgalaxy.core.data_moves import (
 from gitgalaxy.core.db2_declare_table import _blank_sequence_fields
 
 _PROCEDURE = re.compile(r"(?<![A-Z0-9-])PROCEDURE[ \t\n]{1,200}DIVISION(?![A-Z0-9-])", re.I)
-_LEVEL_NAME = re.compile(rf"\s{{0,200}}(\d{{1,2}})(?:\s{{1,200}}({_WORD}))?(?=\s|$)", re.I)
+_LEVEL_NAME = re.compile(rf"\A\s{{0,200}}(\d{{1,2}})(?:\s{{1,200}}({_WORD}))?(?=\s|$)", re.I)
 _PIC = re.compile(r"(?<![A-Z0-9-])PIC(?:TURE)?(?:\s{1,200}IS)?\s{1,200}(\S{1,200})", re.I)
 _NUMERIC_USAGE = re.compile(
     r"(?<![A-Z0-9-])(?:COMP(?:UTATIONAL)?(?:-[0-5X])?|BINARY|PACKED-DECIMAL|INDEX|POINTER)(?![A-Z0-9-])", re.I

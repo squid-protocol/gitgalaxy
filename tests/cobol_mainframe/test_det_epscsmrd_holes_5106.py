@@ -532,9 +532,8 @@ def test_the_real_epscsmrd_handler_program_holds_two_ceemget_holes_only():
 
 def test_the_real_epscsmrd_soapfault_hole_is_owned_by_soap_only():
     """The CICS lane (a stub with `runTask(CicsTask)`, as the forge's has) on DBB epscsmrd.cbl: SEND-SOAP-FAULT's
-    `EXEC CICS SOAPFAULT CREATE CLIENT FAULTSTRING ...` (line 276) is the one SOAP hole, refused whole by name and owned by
-    the `soap` entry alone. No model: GnuCOBOL has no web-service reply and no cics-crucible event kind carries a fault, so
-    one would have no oracle (see the entry's note)."""
+    `EXEC CICS SOAPFAULT CREATE CLIENT FAULTSTRING ...` (line 276) is now modelled (register X84, ASSUMED, #6492),
+    so epscsmrd has no SOAPFAULT hole."""
     import os
 
     pytest.importorskip("tree_sitter_language_pack")
@@ -554,8 +553,7 @@ def test_the_real_epscsmrd_soapfault_hole_is_owned_by_soap_only():
     )
     holes = P.translate(src, [], stub, "com.x", {}, project).stats["holes"]
     soap = [h for h in holes if "SOAPFAULT" in h]
-    assert len(soap) == 1 and soap[0].startswith("line 276: ") and "not modelled" in soap[0], holes
-    assert _ids(soap) == [["soap"]], soap
+    assert soap == [], holes
 
 
 # ---- #8062 (register L8): CEENCOD is a library stand-in (le/Ceencod.java, le/ceencod.c) and is no longer refused -----

@@ -46,7 +46,7 @@ _TOKEN = re.compile(
     r"""|(?P<word>[A-Z][A-Z0-9_-]*))""",
     re.I,
 )
-_DIRECTIVE = re.compile(r"\s*>>\s*(IF|ELSE|END-IF|DEFINE|EVALUATE|WHEN)\b(.*)", re.I | re.S)
+_DIRECTIVE = re.compile(r"\A\s*>>\s*(IF|ELSE|END-IF|DEFINE|EVALUATE|WHEN)\b(.*)", re.I | re.S)
 
 
 class ConditionalCompilation(ValueError):

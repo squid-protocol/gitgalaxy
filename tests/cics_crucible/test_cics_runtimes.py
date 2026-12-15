@@ -4013,6 +4013,55 @@ def test_a_planned_web_open_fault_fails_the_open_on_both_runtimes(tmp_path):
         assert why in line and line.endswith(": not modelled"), (line, why)
 
 
+# #9630 (X35): a planned WEB CLOSE fault (NOTOPEN 27, nameless): the close is not performed, the session stays open
+_X9630_CLOSE_STEPS = ["open-u ZCCLIENT", "close 0", "close 0", "close 0"]
+_X9630_CLOSE_EXPECTED = ["open 0/0 GGWS0001", "close 19/27", "close 0/0", "close 19/27"]
+
+
+@needs_cc
+@needs_javac
+def test_a_planned_web_close_fault_leaves_the_session_open_on_both_runtimes(tmp_path):
+    """#9630 (X35), IBM WEB CLOSE Conditions: NOTOPEN 27 "Invalid session token." planned on the first close: RESP / RESP2 as
+    planned, the event recorded, the session NOT closed (the next close succeeds; a third, with the token gone, is NOTOPEN 27
+    unplanned). The stub and CicsTask answer the same steps line for line."""
+    exe = _stub(tmp_path, _X35_MAIN)
+    cfg = tmp_path / "http.cfg"
+    _x35_cfg(cfg)
+    env = {**_stub_base_env(), "GGCICS_DIR": str(tmp_path), "GGCICS_OUT": str(tmp_path / "out"),
+           "GGCICS_HTTP": str(cfg)}  # fmt: skip
+    (tmp_path / "out").mkdir()
+    (tmp_path / "faults.cfg").write_text("WEB-CLOSE - 1 19 27\n", encoding="ascii")
+    out = subprocess.run([str(exe), *_X9630_CLOSE_STEPS], env=env, capture_output=True, text=True, check=True)  # noqa: S603
+    assert out.stdout.splitlines() == _X9630_CLOSE_EXPECTED
+    events = (tmp_path / "out" / "events.txt").read_text(encoding="latin-1").splitlines()
+    assert [e.split("WEB-CLOSE ")[1] for e in events if "WEB-CLOSE" in e] == [
+        "pgm= resp=19 resp2=27",
+        "pgm= resp=0 resp2=0",
+        "pgm= resp=19 resp2=27",
+    ]
+    peers = ", ".join(
+        f'new CicsTask.HttpPeer("{s}", "{h}", {p}, "{u}", "{up}", java.util.List.of())'
+        for s, h, p, u, up, _ in _X35_PEERS
+    )
+    body = f"""
+        CicsTask t = new CicsTask("ZC01", "ENTER", null, null).withHttpPeers(java.util.List.of({peers}))
+                .withFaults(java.util.List.of("WEB-CLOSE - 1 19 27"), null);
+        {_x35_java_steps(_X9630_CLOSE_STEPS)}
+        for (java.util.Map<String, Object> e : t.events()) {{
+            if (e.get("event").equals("WEB-CLOSE")) System.out.println("ev " + e.get("resp") + "/" + e.get("resp2"));
+        }}
+    }}
+    static void show(CicsTask.WebOpened o, java.util.List<String> tokens) {{
+        if (o.resp() == 0) tokens.add(o.sesstoken());
+        System.out.println("open " + o.resp() + "/" + o.resp2() + (o.resp() == 0 ? " " + o.sesstoken() : ""));
+    }}
+    static void unused() {{"""
+    lines = _cics_task(tmp_path / "java", body).splitlines()
+    n = len(_X9630_CLOSE_EXPECTED)
+    assert lines[:n] == _X9630_CLOSE_EXPECTED
+    assert lines[n:] == ["ev 19/27", "ev 0/0", "ev 19/27"]
+
+
 # ---- #7525 (register X38): WEB WRITE HTTPHEADER SESSTOKEN, the client form, on the stub and on CicsTask --------------------
 # one step a line: open-u NAME | wrt SESSION NAME VALUE NAMELENGTH VALUELENGTH | conv SESSION | close SESSION (9: a token never given)
 _X7525_STEPS = [

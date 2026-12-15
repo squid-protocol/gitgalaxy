@@ -5,18 +5,18 @@
  "case": "zecs-ecs001",
  "entry": {
   "program": "ECS001",
-  "commit": "07abd1c0db5d6681e9d5ee80c8404e1b51f3f0f5+uncommitted",
-  "date": "2026-12-11",
+  "commit": "3c5fbb1c84ecdb960e59260d6089eecd41ed9586+uncommitted",
+  "date": "2026-12-12",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 632,
   "out_of_scope": 5,
   "chosen": 632,
-  "coverage": "proven on 28 scenarios, covering 15/15 paragraphs and 19/20 branches",
+  "coverage": "proven on 31 scenarios, covering 15/15 paragraphs and 20/20 branches",
   "counts": {
-   "killed": 339,
+   "killed": 353,
    "timeout": 5,
-   "survived": 271,
+   "survived": 257,
    "stillborn": 17,
    "error": 0,
    "pending": 0
@@ -49,6 +49,7 @@
    "11d2ea26e2",
    "11e2454557",
    "12587ce71e",
+   "125c84b290",
    "1321845ef9",
    "139a357ca2",
    "157fbe9d3c",
@@ -63,6 +64,7 @@
    "1bd45381ed",
    "1dd6a16a44",
    "1df3cf8f3d",
+   "1ffc4b7eaf",
    "210629ff50",
    "215909f918",
    "216f826a91",
@@ -116,6 +118,7 @@
    "4a32998f1e",
    "4a60bf0950",
    "4a82e01d22",
+   "4aded4ef61",
    "4b8b217fe8",
    "4c2e8c9e8a",
    "4ce96180a8",
@@ -125,6 +128,7 @@
    "50acca959d",
    "50af36b8b3",
    "54c0489e36",
+   "56e327f742",
    "57b38b15f9",
    "57fbd59a0f",
    "5876f52a84",
@@ -135,7 +139,9 @@
    "5bc6aab249",
    "5bd7d0c1a8",
    "5c4666e983",
+   "5cfe37c090",
    "5d1dc49440",
+   "5d33555e5b",
    "5e002d5ce7",
    "5ec535fc41",
    "5f170ee30a",
@@ -161,6 +167,7 @@
    "6a165f50de",
    "6a1dcfce33",
    "6a465117f9",
+   "6b33c1e53c",
    "6bb5d0e27a",
    "6c7523fc19",
    "6c94959247",
@@ -169,6 +176,7 @@
    "6d906eda3a",
    "6e2d16892c",
    "6e3ad4f345",
+   "6e7fc3f08e",
    "6efd238a10",
    "6f26a0bcb6",
    "6fa2c3afc5",
@@ -196,8 +204,10 @@
    "7e9ff19f91",
    "7fedfaa1a7",
    "80daf23244",
+   "80ed6bdf64",
    "824b40a8b1",
    "8303f92783",
+   "8623e85d2c",
    "866689d270",
    "86a8190bc4",
    "87ab3cb6d1",
@@ -264,6 +274,7 @@
    "b26a87f515",
    "b36a527513",
    "b37ee353a2",
+   "b3aecad802",
    "b4ec0dd5a9",
    "b5be0e2094",
    "b5f2b61ca8",
@@ -271,6 +282,7 @@
    "b6a9930645",
    "b744fe8c5a",
    "ba2a68ad5f",
+   "ba8224437b",
    "ba95508e89",
    "baeb6e324a",
    "bba900efc1",
@@ -324,6 +336,7 @@
    "e0147dc240",
    "e05cbcecfe",
    "e0db4821d6",
+   "e0f10d0e89",
    "e1680dcfcf",
    "e170f22138",
    "e214f4b00c",
@@ -332,6 +345,7 @@
    "e3f08279c7",
    "e51db03e6a",
    "e5c31ce8b8",
+   "e6283499be",
    "e7354043ad",
    "e7c1a224f1",
    "e7c901284f",
@@ -2276,30 +2290,6 @@
     "after": "return 12;"
    },
    {
-    "id": "56e327f742",
-    "op": "DEL",
-    "file": "service/Ecs001Service.java",
-    "line": 669,
-    "before": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(web10[0]), false, CS);",
-    "after": "/* Cobol.store(f64_EIBRESP, BigDecimal.valueOf(web10[0]), false, CS); */"
-   },
-   {
-    "id": "ba8224437b",
-    "op": "CON",
-    "file": "service/Ecs001Service.java",
-    "line": 669,
-    "before": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(web10[0]), false, CS);",
-    "after": "Cobol.store(f64_EIBRESP, BigDecimal.valueOf(web10[1]), false, CS);"
-   },
-   {
-    "id": "6b33c1e53c",
-    "op": "DEL",
-    "file": "service/Ecs001Service.java",
-    "line": 670,
-    "before": "Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(web10[1]), false, CS);",
-    "after": "/* Cobol.store(f65_EIBRESP2, BigDecimal.valueOf(web10[1]), false, CS); */"
-   },
-   {
     "id": "a6fdadf783",
     "op": "CON",
     "file": "service/Ecs001Service.java",
@@ -2308,76 +2298,12 @@
     "after": "if (true) return GOTO | 13;"
    },
    {
-    "id": "e0f10d0e89",
-    "op": "DEL",
-    "file": "service/Ecs001Service.java",
-    "line": 678,
-    "before": "Cobol.moveFigurative(Figurative.SPACES, f21_TERM_DATA, CS);",
-    "after": "/* Cobol.moveFigurative(Figurative.SPACES, f21_TERM_DATA, CS); */"
-   },
-   {
-    "id": "6e7fc3f08e",
-    "op": "DEL",
-    "file": "service/Ecs001Service.java",
-    "line": 680,
-    "before": "Cobol.move(f64_EIBRESP, f26_CICS_MSG_RESP, CS);",
-    "after": "/* Cobol.move(f64_EIBRESP, f26_CICS_MSG_RESP, CS); */"
-   },
-   {
-    "id": "5d33555e5b",
-    "op": "DEL",
-    "file": "service/Ecs001Service.java",
-    "line": 682,
-    "before": "Cobol.move(f65_EIBRESP2, f28_CICS_MSG_RESP2, CS);",
-    "after": "/* Cobol.move(f65_EIBRESP2, f28_CICS_MSG_RESP2, CS); */"
-   },
-   {
-    "id": "5cfe37c090",
-    "op": "LIT",
-    "file": "service/Ecs001Service.java",
-    "line": 684,
-    "before": "Cobol.move(\"A5000: WEB_CLOSE ERROR:\", f24_CICS_MSG_TEXT, CS);",
-    "after": "Cobol.move(\"X5000: WEB_CLOSE ERROR:\", f24_CICS_MSG_TEXT, CS);"
-   },
-   {
-    "id": "4aded4ef61",
-    "op": "DEL",
-    "file": "service/Ecs001Service.java",
-    "line": 686,
-    "before": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 80), CS);",
-    "after": "/* Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 80), CS); */"
-   },
-   {
-    "id": "80ed6bdf64",
-    "op": "CON",
-    "file": "service/Ecs001Service.java",
-    "line": 686,
-    "before": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 80), CS);",
-    "after": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(2, 80), CS);"
-   },
-   {
     "id": "2ada1794c4",
     "op": "CON",
     "file": "service/Ecs001Service.java",
     "line": 686,
     "before": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 80), CS);",
     "after": "Cobol.move(f23_CICS_MSG, f22_TERM_LINES.at(1, 81), CS);"
-   },
-   {
-    "id": "1ffc4b7eaf",
-    "op": "DEL",
-    "file": "service/Ecs001Service.java",
-    "line": 688,
-    "before": "perform(15, 16);",
-    "after": "/* perform(15, 16); */"
-   },
-   {
-    "id": "125c84b290",
-    "op": "CON",
-    "file": "service/Ecs001Service.java",
-    "line": 688,
-    "before": "perform(15, 16);",
-    "after": "perform(16, 16);"
    },
    {
     "id": "e500ee3b97",
@@ -2468,30 +2394,6 @@
     "after": "return 16;"
    },
    {
-    "id": "8623e85d2c",
-    "op": "LIT",
-    "file": "service/Ecs001Service.java",
-    "line": 738,
-    "before": "int[] planned14 = task.planned(\"SEND-TEXT\", \"-\");",
-    "after": "int[] planned14 = task.planned(\"XEND-TEXT\", \"-\");"
-   },
-   {
-    "id": "e6283499be",
-    "op": "LIT",
-    "file": "service/Ecs001Service.java",
-    "line": 738,
-    "before": "int[] planned14 = task.planned(\"SEND-TEXT\", \"-\");",
-    "after": "int[] planned14 = task.planned(\"SEND-TEXT\", \"X\");"
-   },
-   {
-    "id": "b3aecad802",
-    "op": "CON",
-    "file": "service/Ecs001Service.java",
-    "line": 739,
-    "before": "if (planned14[0] == 0) task.sendText(text13.substring(0, Math.min(text13.length(), BigDecimal.valueOf(1920).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");",
-    "after": "if (planned14[1] == 0) task.sendText(text13.substring(0, Math.min(text13.length(), BigDecimal.valueOf(1920).intValue())), BigDecimal.valueOf(1920).intValue(), \"ERASE\");"
-   },
-   {
     "id": "c8c22e9cb2",
     "op": "CON",
     "file": "service/Ecs001Service.java",
@@ -2558,17 +2460,17 @@
   ],
   "inputs": {
    "port": "55e7f9cad4739323a884b60861046cba6f0ffebcb8a0f2079975f1a74b3b0a72",
-   "runtime": "69bfa84a988159ea9f15904d0bdeba7ceb4c7c8a1fd8f51a400f648cd08a1ead",
-   "generator": "4d38141ea8ec28b8a2c156e363c763b8f5a5c196c3d733d94310ea4669e28d88",
-   "case": "f295a96e892edefc310eaa9f173c5ef9a9c9dfb986317075a473a5f62fe0fea5",
+   "runtime": "ce374e45e548babd2633915c77228fc0f07fca36a30d8775f36a647d74813cd2",
+   "generator": "524a440b7e8dd3f7abf966cb0c4b4b1838e326a011d9709e3b881277f219741d",
+   "case": "17934ac09fc0a7c4d03c5165e4aeb25d24fd77135060086ed2cc20f5619fa089",
    "corpus": "09feecf8028c77a136bbff56380f9babddf0b2e28fbb6a7ad7ba456273989ff6",
-   "harness": "094e9561afde31b4cc45cb061cd7b9ea7debb1cecc927ebf0ce56dba8591d529",
-   "oracle": "107723770e3214bb8c8a9a33ef6f07b897d5cfd47e930b47d16ed5ed8db6cec2",
-   "survivors": "6747a819ebcebc72d83d369ddf36468ffed5b0abc695939766f901c928a594fe"
+   "harness": "962ef1908ed24234b9d2ef9f07417cc0fc3d30698e196cb8b30123bca6b83ffe",
+   "oracle": "894639d6a6e8bdbcd18e732a4fcf10b781dce7423781b87466051e94f70237ef",
+   "survivors": "e0adec617f2374cb3233f3abb9278172a56490fdedd22aa4b551fe3532e3d2ec"
   },
   "components": {
    "generator": {
-    "generator:core": "14c20b1a8767670b4b0bf811daad516bfe0ebf78b6c676d9b07d969cf1b56a6d",
+    "generator:core": "736fd71c931e26c3d5245c37908f1745578d6749f816177751e85b4eb53ca361",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "3edf20de88fad0599e488086c0de3795e8eead15a834a98fa8e9f5eebfb4ffb4",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
@@ -2593,11 +2495,11 @@
     "generator:det/source": "1d5fe79dcd2779dbb9d9d8ab8b79bc70645f7a355812d9a65b0642855b9071cc"
    },
    "harness": {
-    "harness:cics": "90c0827454bb89ff91b79f954be33074b7c9e3219f16e44a59e744ac77b6f098",
+    "harness:cics": "e0d0f1c54702effdb7e994c5fafc855679760de2b3ff693827df577a6b5e3a88",
     "harness:core": "62a341106e926712dd8f10b40631051bbe4a5f90b28bdb2a3347054ad68b3de5"
    },
    "oracle": {
-    "oracle:cics-stub": "0a8017ebc46a9bc7e101b22bda66d497c71f0bfea254ba2a5c7977d289b61f78",
+    "oracle:cics-stub": "05c91af70abdef3a9d5c46422c71c061ddcf37540375f6d8dd57250b13837702",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
    }

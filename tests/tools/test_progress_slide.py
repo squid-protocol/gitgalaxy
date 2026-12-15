@@ -112,16 +112,18 @@ def test_every_number_on_the_slide_is_the_progress_json_value(report):
     for w in want:
         assert w in texts, w
     assert f"{lad['total']['l4_plus']} / {lad['total']['programs']}" in texts  # the highlighted L4 tile
-    # each row's level bar carries its L4+ count (L5 programs count at L4 there), the L5 bar its L5 count
+    # each row's L0-L5 level bar carries L4 and L5 directly as distinct segments
     titles = _titles(ps.render(report))
-    assert f"All real codebases: {lad['total']['l4_plus']} at L4 Every branch or above" in titles
+    if lad["total"]["levels"]["L4"]:
+        assert f"All real codebases: {lad['total']['levels']['L4']} at L4 Every branch" in titles
+    if lad["total"]["levels"]["L5"]:
+        assert f"All real codebases: {lad['total']['levels']['L5']} at L5 Catches planted bugs" in titles
     for key, estate in lad["estates"].items():
         nm = ps.ESTATE_NAMES.get(key, key)
-        if estate["l4_plus"]:
-            assert f"{nm}: {estate['l4_plus']} at L4 Every branch or above" in titles
-        e5 = report["components"]["det_mutation"]["estates"].get(key)
-        if e5 and e5["l5"]:
-            assert f"{nm}: {e5['l5']} pass L5" in titles
+        if estate["levels"]["L4"]:
+            assert f"{nm}: {estate['levels']['L4']} at L4 Every branch" in titles
+        if estate["levels"]["L5"]:
+            assert f"{nm}: {estate['levels']['L5']} at L5 Catches planted bugs" in titles
     for era, row in report["eras"].items():
         if era != "none" and row["programs"]:
             assert f"{row['programs']} programs" in texts
@@ -298,7 +300,7 @@ def test_external_and_internal_estates_are_apart_and_the_levels_show_their_build
             assert "first run pending" in texts
     # a level that has no translate run says so instead of drawing a zero
     unrun = [lv for lv in report["components"]["crucibles"]["estate_crucible"]["levels"] if not lv["first_run"]]
-    assert texts.count("L5 not yet started") >= len(unrun)
+    assert texts.count("Translate not yet run") >= len(unrun)
     assert "not translated yet by design" not in " ".join(texts)
 
 
@@ -356,7 +358,7 @@ def test_the_house_style_is_dark_with_no_scheme_switch(report):
     svg = ps.render(report)
     assert "prefers-color-scheme" not in svg
     assert f".bg {{ fill: {ps.SURFACE}; }}" in svg
-    for colour in (*ps.LADDER_DARK, *ps.STATUS_DARK, *ps.L5_DARK):
+    for colour in (*ps.LADDER_DARK, *ps.STATUS_DARK, *ps.SY_DARK):
         assert colour in svg
 
 
@@ -399,7 +401,7 @@ def test_the_code_page_rows_are_counted_from_the_codecs_the_gauntlet_and_the_cru
     ) or not n
 
 
-# ---- #8888: an S bar under each training codebase ---------------------------------------------------------------------
+# ---- #8888: an S0-S4 bar beside each training codebase (50/50 split with L0-L5) --------------------------------------
 def test_each_training_codebase_has_an_s_bar_from_the_report(report):
     estates = report["ladder"]["estates"]
     svg = ps.render(report)
@@ -412,11 +414,19 @@ def test_each_training_codebase_has_an_s_bar_from_the_report(report):
         elif sy["jobs"]:
             n0 = sy["levels"]["S0"]
             assert f"{nm}: {n0} job{'s' * (n0 != 1)} at S0 (jobs inventoried)" in titles
-            what = "operating jobs" if sy["denominator"] == "operating" else "jobs"
-            assert any(f"S2 chain-proven: {sy['levels']['S2']} of {sy['of']} {what}" in t for t in texts)
+            what = "operating" if sy["denominator"] == "operating" else "jobs"
+            assert any(f"S2: {sy['levels']['S2']} / {sy['of']} {what}" in t for t in texts)
             drawn += 1
     assert drawn  # the committed estate sizes (tests/fixtures/estate_size.json) give the fixture estates their jobs
     assert "(S3, S4 not measured yet)" in texts  # said once, in the S key; never a 0 for them
+    # verify 50/50 equal width for the L0-L5 and S0-S4 legend cards
+    root = ET.fromstring(svg)
+    leg_cards = [
+        float(e.get("width", 0))
+        for e in root.iter("{http://www.w3.org/2000/svg}rect")
+        if e.get("class") == "card" and float(e.get("height", 0)) == 114.0
+    ]
+    assert len(leg_cards) == 2 and leg_cards[0] == leg_cards[1]
 
 
 def test_the_l5_tile_counts_only_finished_programs_and_says_how_many_wait(report):

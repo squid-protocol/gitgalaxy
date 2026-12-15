@@ -485,7 +485,7 @@ def build(rules: dict[str, Any], cics: dict[str, Any]) -> dict[str, Any]:
     from gitgalaxy.core.cics_macro_tables import _TABLES
     from gitgalaxy.standards import mq
     import cics_spec_status
-    from gitgalaxy.tools.cobol_to_java.det import dfsort, hlasm, sql
+    from gitgalaxy.tools.cobol_to_java.det import contract, dfsort, hlasm, idcams_model, sql
 
     rs = rules["rules"]
     tables, cmds = spec_tables(), cics_commands()
@@ -494,8 +494,14 @@ def build(rules: dict[str, Any], cics: dict[str, Any]) -> dict[str, Any]:
     le, le_of = family_counts(rs, ("LE",))
     dli, dli_of = family_counts(rs, ("DLI",))
     mq_rules, mq_of = family_counts(rs, ("MQ",))
+    idc, idc_of = family_counts(rs, ("IDC",))
+    dsnt, dsnt_of = family_counts(rs, ("DSNT",))
     mq_all = len(mq.CALLS) + len(mq.UNMODELLED)
-    jobs = len(list((CASES / "jobs").glob("*.json")))
+    mq_batch = (DET / "cobolrt" / "mq" / "BatchMq.java").is_file()
+    dli_tm = seen(DET / "dli.py", "bmp_pcbs", "partial") != "none"
+    job_files = list((CASES / "jobs").glob("*.json"))
+    jobs = len(job_files)
+    forged_jobs = sum(1 for f in job_files if f.name.endswith((".forged.json", "-forged.json")))
     jf = jcl_step_flow()
     cpg = code_pages()
     gnt = cultural_gauntlet()
@@ -514,6 +520,10 @@ def build(rules: dict[str, Any], cics: dict[str, Any]) -> dict[str, Any]:
 
     layouts, x77 = copy_layouts(), register_status("X77")
     sql_keywords = len(getattr(gap_prevalence, "_SQL_OTHER_VERBS", ()))
+    bll_ok = seen(DET / "bll.py", "def lower_text", "works") == "works"
+    dyn_ok = seen(DET / "dyncall.py", "def ", "works") == "works"
+    t2_agree = sum(v["agree"] for v in jf["tier2"]["checked"].values())
+    t2_ran = sum(v["ran"] for v in jf["tier2"]["checked"].values())
     rows = [
         row(
             "COBOL language",
@@ -547,6 +557,18 @@ def build(rules: dict[str, Any], cics: dict[str, Any]) -> dict[str, Any]:
             + (f" (register X77: {x77})" if x77 else ""),
             seen(DET / "gen.py", "def json_parse", "partial"),
             found="Gap found by the census rehearsal: 2 programs needed it (#7524)",
+        ),
+        row(
+            "COBOL language",
+            "OS/VS BLL & dynamic CALL",
+            "BLL cells & SERVICE RELOAD (Era 1) lowered to pointers; dynamic CALL identifier",
+            "works" if (bll_ok and dyn_ok) else "partial" if (bll_ok or dyn_ok) else "none",
+        ),
+        row(
+            "COBOL language",
+            "Idiomatic Java & Spring",
+            f"structured control flow, typed REDEFINES views, Spring PortsFactory beans, contract schema v{contract.SCHEMA_VERSION}",
+            seen(DET / "idiomatic.py", "def ", "partial"),
         ),
         row(
             "Code pages and national text",
@@ -641,26 +663,27 @@ def build(rules: dict[str, Any], cics: dict[str, Any]) -> dict[str, Any]:
         row(
             "Data and messaging",
             "VSAM alternate index",
-            "keyed access through a path",
+            "keyed access through a path; IDCAMS DEFINE ALTERNATEINDEX, PATH & BLDINDEX",
             seen(cics_py, "an alternate index", "partial"),
         ),  # fmt: skip
         row(
             "Data and messaging",
             "VSAM ESDS",
-            "browse by relative byte address under CICS",
+            "browse by relative byte address under CICS; IDCAMS DEFINE NONINDEXED & REPRO",
             seen(fc, "an ESDS browsed by relative byte address", "partial"),
         ),  # fmt: skip
         row(
             "Data and messaging",
             "VSAM RRDS",
-            "relative record access",
+            "relative record access under CICS",
             seen(fc, "RBA / RRN / XRBA: not modelled", "refused"),
-            note="refused by name, not missing",
+            note="CICS RRN refused by name; IDCAMS DEFINE NUMBERED & REPRO modelled for batch (register F6)",
         ),  # fmt: skip
         row(
             "Data and messaging",
             "IBM MQ",
-            f"{mq_rules} of {mq_of} rules match IBM; CICS calls only",
+            f"{'CICS and batch' if mq_batch else 'CICS'} calls ({len(mq.STAND_INS)} stand-in copybooks); "
+            f"{mq_rules} of {mq_of} rules match IBM",
             of_state(len(mq.CALLS), mq_all),
             len(mq.CALLS),
             mq_all,
@@ -668,8 +691,8 @@ def build(rules: dict[str, Any], cics: dict[str, Any]) -> dict[str, Any]:
         ),  # fmt: skip
         row(
             "Data and messaging",
-            "IMS DL/I",
-            "calls run on our own model, so no rule matches yet",
+            "IMS DL/I & TM",
+            "batch CBLTDLI / CEETDLI, CICS EXEC DLI" + (", IMS TM slice 1 (I/O & TP PCBs)" if dli_tm else ""),
             "partial" if dli_of and not dli else of_state(dli, dli_of),
             dli,
             dli_of,
@@ -678,15 +701,45 @@ def build(rules: dict[str, Any], cics: dict[str, Any]) -> dict[str, Any]:
         row(
             "Batch",
             "DFSORT",
-            f"SORT, MERGE, COPY, INCLUDE, OMIT, OUTREC; {len(dfsort.FORMATS)} key formats",
+            f"SORT, MERGE, COPY, INCLUDE, OMIT, INREC, SUM, OUTREC (EDIT), SYMNAMES; {len(dfsort.FORMATS)} key formats",
             seen(DET / "dfsort.py", "class Refused", "partial") if sorts else "none",
             note=f"{sorts} sort equivalence cases",
         ),  # fmt: skip
         row(
             "Batch",
-            "IDCAMS, IEBGENER",
-            "REPRO and plain copies; other commands refused",
-            seen(DET / "idcams.py", "REPRO", "partial"),
+            "IDCAMS",
+            f"{', '.join(idcams_model._HANDLED)} (KSDS/ESDS/RRDS/AIX/PATH/GDG); other commands refused",
+            of_state(idc, idc_of) if idc_of else seen(DET / "idcams.py", "REPRO", "partial"),
+            idc if idc_of else None,
+            idc_of or None,
+            "rules match IBM",
+        ),  # fmt: skip
+        row(
+            "Batch",
+            "IEBGENER, IEFBR14",
+            "plain copies (IEBGENER / ICEGENER, in-stream DD *) and DISP create / delete (IEFBR14)",
+            seen(FORGE, "IEBGENER", "partial"),
+        ),  # fmt: skip
+        row(
+            "Batch",
+            "TSO batch (IKJEFT01)",
+            "DSN SYSTEM / RUN PROGRAM / PARMS / END; other subcommands refused by name",
+            seen(DET / "tso.py", "def parse", "partial"),
+        ),  # fmt: skip
+        row(
+            "Batch",
+            "Db2 unload (DSNTIAUL)",
+            "PARMS('SQL') SELECT unload to SYSRECnn; other modes refused by name",
+            of_state(dsnt, dsnt_of) if dsnt_of else seen(DET / "dsntiaul.py", "def run", "partial"),
+            dsnt if dsnt_of else None,
+            dsnt_of or None,
+            "rules match IBM",
+        ),  # fmt: skip
+        row(
+            "Batch",
+            "IMS batch region (DFSRRC00)",
+            "DLI, DBB and BMP region controller (DBRC=N); other options refused by name",
+            seen(DET / "ims_region.py", "def parse", "partial"),
         ),  # fmt: skip
         row(
             "Batch",
@@ -708,9 +761,9 @@ def build(rules: dict[str, Any], cics: dict[str, Any]) -> dict[str, Any]:
             "Batch",
             "JCL on MVS 3.8J (tier 2)",
             tier2_have(jf["tier2"]),
-            "works" if jf["tier2"]["checked"] else "none",
-            done=sum(v["agree"] for v in jf["tier2"]["checked"].values()),
-            of=sum(v["ran"] for v in jf["tier2"]["checked"].values()),
+            of_state(t2_agree, t2_ran) if t2_ran else "none",
+            done=t2_agree,
+            of=t2_ran,
             unit="scenarios agreeing on the box",
             note="not checked on 3.8J: " + ", ".join(jf["tier2"]["cannot_test"]),
         ),
@@ -729,9 +782,9 @@ def build(rules: dict[str, Any], cics: dict[str, Any]) -> dict[str, Any]:
         row(
             "Batch",
             "JCL job execution",
-            f"{jobs} multi-step job case",
+            f"{jobs} multi-step job case{'s' * (jobs != 1)}" + (f" ({forged_jobs} forged from JCL)" if forged_jobs else ""),
             "partial" if jobs and FORGE.is_file() else "none",
-            note="the programs' steps are wired by the case, not yet run from the JCL",
+            note="Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
         ),  # fmt: skip
         row(
             "Other languages",

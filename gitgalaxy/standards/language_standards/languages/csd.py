@@ -110,6 +110,8 @@ DEFINITION: dict[str, Any] = {
     "boundary_extraction": "csd",
     # Resource names resolve to PDS members / CICS resources, case-insensitive.
     "case_insensitive_imports": True,
+    # IMP-CSD-006: DESCRIPTION(...) holds free prose that may spell PROGRAM(X).
+    "import_capture_blank": r"(?i)\bDESCRIPTION[ \t]*\((?:[^()]*|\([^()]*\))*\)",
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_UNSUPPORTED,
@@ -190,8 +192,8 @@ DEFINITION: dict[str, Any] = {
         # ownership (#2882 C1): an author/maintainer tag on a `*` comment line.
         "ownership": re.compile(
             r"^[ \t]*\*+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)"
-            r"[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*$"
-            r"|@author:?[ \t]+(\S[^\n]*?)[ \t]*$",
+            r"[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*$"
+            r"|@author:?[ \t]+(\S(?:[^\n]*?[^ \t\n])??)[ \t]*$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---

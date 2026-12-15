@@ -104,6 +104,18 @@ def _superseded(leg: dict, history: dict[tuple[str, str, int], list[float]]) -> 
     )
 
 
+def _split_pending(leg: dict, history: dict[tuple[str, str, int], list[float]]) -> bool:
+    """True when the next plan gives this leg one more part: measured over SPLIT_ABOVE_MIN at its part count, below the
+    part maximum. The planner rebalances such a leg instead of raising its cap, so its wall at the old count is not a
+    cap problem (#10961); a leg already at the maximum has nowhere to go and is judged as before."""
+    import suite_shard_plan as ssp  # lazy: it imports this module
+
+    return (
+        leg["splits"] < ssp.GATE_MAX_PARTS
+        and ssp.split_wall(leg["os"], leg["python"], leg["splits"], history) > ssp.SPLIT_ABOVE_MIN
+    )
+
+
 def margins(
     jobs_by_run: list[list[dict]], os_prefix: str = "", replan: bool = False
 ) -> dict[tuple, tuple[int, float, int]]:
@@ -132,6 +144,8 @@ def margins(
             key = (leg["os"], leg["python"], leg["part"])
             cap, wall, seen = rows.get(key, (leg["step_timeout"], 0.0, 0))
             passed = full_suite_step(job).get("conclusion") == "success"
+            if replan and passed and _split_pending(leg, history):
+                continue  # a cut step stays judged on its cap: it is the evidence the split is needed
             plan_key = (*key, leg["splits"])
             if passed:
                 passes.append((plan_key, leg["step_timeout"]))

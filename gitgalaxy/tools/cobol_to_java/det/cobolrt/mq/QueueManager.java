@@ -33,21 +33,30 @@ public final class QueueManager {
     private static final int GET_PENDING = 2;
     private static final int GONE = 3;
     private static final int OO_INPUT = 1 | 2 | 4;
+    private static final int OO_BROWSE = 8;
     private static final int OO_OUTPUT = 16;
+    private static final int OO_INQUIRE = 32;
     private static final int OO_SAVE_ALL = 128;
     private static final int OO_PASS = 256 | 512;
-    private static final int OO_MODELLED = OO_INPUT | OO_OUTPUT | OO_SAVE_ALL | OO_PASS | 8192;
+    private static final int OO_MODELLED = OO_INPUT | OO_BROWSE | OO_OUTPUT | OO_INQUIRE | OO_SAVE_ALL | OO_PASS | 8192;
     private static final int GMO_WAIT = 1;
     private static final int GMO_SYNC = 2;
     private static final int GMO_NOSYNC = 4;
+    private static final int GMO_BROWSE_FIRST = 16;
+    private static final int GMO_BROWSE_NEXT = 32;
     private static final int GMO_TRUNC = 64;
+    private static final int GMO_UNDER_CURSOR = 256;
     private static final int GMO_CONVERT = 16384;
-    private static final int GMO_MODELLED = GMO_WAIT | GMO_SYNC | GMO_NOSYNC | GMO_TRUNC | 8192 | GMO_CONVERT;
+    private static final int GMO_MODELLED = GMO_WAIT | GMO_SYNC | GMO_NOSYNC | GMO_BROWSE_FIRST | GMO_BROWSE_NEXT
+            | GMO_TRUNC | GMO_UNDER_CURSOR | 8192 | GMO_CONVERT;
     private static final int PMO_SYNC = 2;
     private static final int PMO_NOSYNC = 4;
     private static final int PMO_DEFAULT = 32;
+    private static final int PMO_NEW_MSG_ID = 64;
+    private static final int PMO_NEW_CORREL_ID = 128;
     private static final int PMO_NOCONTEXT = 16384;
-    private static final int PMO_MODELLED = PMO_SYNC | PMO_NOSYNC | PMO_DEFAULT | 8192 | PMO_NOCONTEXT;
+    private static final int PMO_MODELLED = PMO_SYNC | PMO_NOSYNC | PMO_DEFAULT | PMO_NEW_MSG_ID | PMO_NEW_CORREL_ID
+            | 8192 | PMO_NOCONTEXT;
     private static final HexFormat HEX = HexFormat.of().withUpperCase();
 
     private static final class Msg {
@@ -58,7 +67,7 @@ public final class QueueManager {
         byte[] data;
     }
 
-    private record Handle(int q, int opts, boolean[] open) {
+    private record Handle(int q, int opts, boolean[] open, int[] browse) {
     }
 
     private final List<String> qnames = new ArrayList<>();
@@ -85,6 +94,16 @@ public final class QueueManager {
             if (w[0].equals("QMGR") && w.length == 3) {
                 qmgr = w[1];
                 qmgrCcsid = Integer.parseInt(w[2]);
+            } else if (w[0].equals("MODE") && w.length == 2) {
+                if (w[1].equals("BATCH")) {
+                    batchMode = true;
+                    activeHconn = -1;
+                } else if (w[1].equals("CICS")) {
+                    batchMode = false;
+                    activeHconn = 0;
+                } else {
+                    throw refused("MQ", "a malformed mq.cfg MODE line");
+                }
             } else if (w[0].equals("Q") && w.length == 4) {
                 qnames.add(w[1]);
                 qdefaults.add(new int[] {Integer.parseInt(w[2]), Integer.parseInt(w[3])});
@@ -234,39 +253,115 @@ public final class QueueManager {
         return out;
     }
 
-    /** Hconn validity (W10): the only handle the model hands out or accepts is MQHC_DEF_HCONN (0), the CICS default
-     *  connection (also what MQCONN returns here); any other value is MQRC_HCONN_ERROR (2018, "Connection handle not
+    /** Hconn validity (W10 / W11): under CICS the only valid handle is MQHC_DEF_HCONN (0); under batch a live handle
+     *  returned by MQCONN (1, 2, 3 ...) is required. Any other value is MQRC_HCONN_ERROR (2018, "Connection handle not
      *  valid", listed on every call). A call that answers 2018 still counts as a call of its verb (planned). */
     // [rule RT-MQ-CONNECTION]
-    private static int hconnReason(Ref hconn, int plannedReason) {
-        return be32(hconn, 0) != 0 ? 2018 : plannedReason;
+    private int hconnReason(Ref hconn, int plannedReason) {
+        if (!batchMode) {
+            return be32(hconn, 0) != 0 ? 2018 : plannedReason;
+        }
+        return (!connected || be32(hconn, 0) != activeHconn) ? 2018 : plannedReason;
     }
 
-    private boolean connected;  // an MQCONN has been issued (W10)
+    private boolean batchMode;  // false = CICS (W10), true = z/OS batch (W11)
+    private boolean connected;  // CICS: an MQCONN was issued (W10); batch: currently connected (W11)
+    private int activeHconn;    // CICS: 0 (MQHC_DEF_HCONN); batch: 1, 2, 3 ... while connected, -1 otherwise
+    private int hconnSeq;       // batch: next deterministic Hconn (extends W4)
 
-    /** MQCONN (QMgrName, Hconn, CompCode, Reason): accepted under CICS, QMgrName ignored, the handle MQHC_DEF_HCONN, a
-     *  repeat MQCC_WARNING / MQRC_ALREADY_CONNECTED (IBM MQCONN usage 3, 6). The twin of ggmq.c's MQCONN. */
+    private void connectQmgr(String verb, Ref qmgrName, Ref hconn, Ref cc, Ref rc) {
+        int r = 0;
+        if (!batchMode) {
+            r = connected ? 2002 : 0;  // MQRC_ALREADY_CONNECTED
+            connected = true;
+            put32(hconn, 0, 0);
+        } else {
+            String qm = name48(qmgrName, 0);
+            if (!qm.isEmpty() && !qm.equals(qmgr)) {
+                r = 2058;  // MQRC_Q_MGR_NAME_ERROR
+                put32(hconn, 0, -1);  // MQHC_UNUSABLE_HCONN
+            } else if (connected) {
+                r = 2002;  // MQRC_ALREADY_CONNECTED
+                put32(hconn, 0, activeHconn);
+            } else {
+                connected = true;
+                activeHconn = ++hconnSeq;
+                put32(hconn, 0, activeHconn);
+            }
+        }
+        done(cc, rc, r);
+        sink.event(verb, "queue", "", "cc", comp(r), "rc", r, "hconn", be32(hconn, 0));
+    }
+
+    /** MQCONN (QMgrName, Hconn, CompCode, Reason) -- W10 (CICS) / W11 (batch). */
     // [rule RT-MQ-CONNECTION]
     public void mqconn(Ref qmgrName, Ref hconn, Ref cc, Ref rc) {
-        int r = connected ? 2002 : 0;  // MQRC_ALREADY_CONNECTED
-        connected = true;
-        put32(hconn, 0, 0);
-        done(cc, rc, r);
-        sink.event("MQCONN", "queue", "", "cc", comp(r), "rc", r, "hconn", 0);
+        connectQmgr("MQCONN", qmgrName, hconn, cc, rc);
     }
 
-    /** MQDISC (Hconn, CompCode, Reason): "no effect" from a CICS application (IBM MQDISC): the connection, the open
-     *  handles and the unit of work stay, and Hconn is left as it was (assumed; IBM: "undefined" on z/OS). */
+    /** MQCONNX (QMgrName, ConnectOpts, Hconn, CompCode, Reason) -- W12. Only MQCNO version 1 with MQCNO_NONE (0) /
+     *  MQCNO_STANDARD_BINDING (0) is modelled; any other version, StrucId or option bit is refused by name. */
+    // [rule RT-MQ-CONNECTION]
+    public void mqconnx(Ref qmgrName, Ref cno, Ref hconn, Ref cc, Ref rc) {
+        if (!bytesAre(cno, 0, "CNO ")) {
+            throw refused("MQCONNX", "an MQCNO whose StrucId is not 'CNO ' (MQRC_CNO_ERROR)");
+        }
+        if (be32(cno, 4) != 1) {
+            throw refused("MQCONNX", "an MQCNO version other than 1");
+        }
+        if (be32(cno, 8) != 0) {
+            throw refused("MQCONNX", "an MQCNO option other than MQCNO_NONE / MQCNO_STANDARD_BINDING");
+        }
+        connectQmgr("MQCONNX", qmgrName, hconn, cc, rc);
+    }
+
+    /** MQDISC (Hconn, CompCode, Reason) -- W10 (CICS) / W11 (batch).
+     *  CICS: no effect; handles, connection and unit of work stay, Hconn left as it was.
+     *  Batch: closes all open object handles (MQCO_NONE, usage 1), commits any open local unit of work (usage 2a),
+     *  invalidates the connection and sets Hconn to MQHC_UNUSABLE_HCONN (-1; assumed, IBM: undefined on z/OS). */
     // [rule RT-MQ-CONNECTION]
     public void mqdisc(Ref hconn, Ref cc, Ref rc) {
         int r = hconnReason(hconn, 0);
+        if (batchMode && r == 0) {
+            for (Handle h : handles) {
+                h.open()[0] = false;
+            }
+            uowEnd(false);
+            connected = false;
+            activeHconn = -1;
+            put32(hconn, 0, -1);  // MQHC_UNUSABLE_HCONN
+        }
         done(cc, rc, r);
         sink.event("MQDISC", "queue", "", "cc", comp(r), "rc", r);
     }
 
-    /** IBM: MQCC_WARNING for the two truncation reasons and ALREADY_CONNECTED modelled, MQCC_FAILED for every other reason */
+    /** MQCMIT (Hconn, CompCode, Reason) -- W11. IBM: z/OS batch commits the local unit of work (no-op 0/0 if none is
+     *  open); under CICS, returns MQCC_FAILED / MQRC_ENVIRONMENT_ERROR (2012). */
+    // [rule RT-MQ-UNIT-OF-WORK]
+    public void mqcmit(Ref hconn, Ref cc, Ref rc) {
+        int r = batchMode ? hconnReason(hconn, planned("MQCMIT")) : 2012;
+        if (r == 0) {
+            uowEnd(false);
+        }
+        done(cc, rc, r);
+        sink.event("MQCMIT", "queue", "", "cc", comp(r), "rc", r);
+    }
+
+    /** MQBACK (Hconn, CompCode, Reason) -- W11. IBM: z/OS batch backs out the local unit of work (deletes PUT_PENDING,
+     *  reinstates GET_PENDING with BackoutCount + 1; no-op 0/0 if none is open); under CICS, MQRC_ENVIRONMENT_ERROR (2012). */
+    // [rule RT-MQ-UNIT-OF-WORK]
+    public void mqback(Ref hconn, Ref cc, Ref rc) {
+        int r = batchMode ? hconnReason(hconn, planned("MQBACK")) : 2012;
+        if (r == 0) {
+            uowEnd(true);
+        }
+        done(cc, rc, r);
+        sink.event("MQBACK", "queue", "", "cc", comp(r), "rc", r);
+    }
+
+    /** IBM: MQCC_WARNING for truncation, ALREADY_CONNECTED, and MQINQ short-buffer warnings; MQCC_FAILED otherwise */
     private static int comp(int r) {
-        return r == 0 ? 0 : (r == 2079 || r == 2080 || r == 2002) ? 1 : 2;
+        return r == 0 ? 0 : (r == 2079 || r == 2080 || r == 2002 || r == 2008 || r == 2022) ? 1 : 2;
     }
 
     private static void done(Ref cc, Ref rc, int r) {
@@ -283,13 +378,17 @@ public final class QueueManager {
         return h >= 1 && h <= handles.size() && handles.get(h - 1).open()[0] ? h - 1 : -1;
     }
 
-    /** MQOD checks shared by MQOPEN and MQPUT1: the queue's index, or -1 (MQRC_UNKNOWN_OBJECT_NAME) */
+    /** MQOD checks shared by MQOPEN and MQPUT1: version 1 or 2 (no distribution list), queue index or -1 (2085) */
     private int resolveOd(String call, Ref od, String[] name) {
         if (!bytesAre(od, 0, "OD  ")) {
             throw refused(call, "an MQOD whose StrucId is not 'OD  ' (MQRC_OD_ERROR)");
         }
-        if (be32(od, 4) != 1) {
-            throw refused(call, "an MQOD version other than 1");
+        int v = be32(od, 4);
+        if (v != 1 && v != 2) {
+            throw refused(call, "an MQOD version other than 1 or 2");
+        }
+        if (v == 2 && be32(od, 168) != 0) {
+            throw refused(call, "an MQOD version-2 distribution list (RecsPresent != 0)");
         }
         if (be32(od, 8) != 1) {
             throw refused(call, "an ObjectType other than MQOT_Q");
@@ -313,17 +412,17 @@ public final class QueueManager {
             return;
         }
         if ((o & ~OO_MODELLED) != 0) {
-            throw refused("MQOPEN", "an option other than INPUT-*, OUTPUT, SAVE-ALL-CONTEXT, PASS-*-CONTEXT, "
-                    + "FAIL-IF-QUIESCING");
+            throw refused("MQOPEN", "an option other than INPUT-*, BROWSE, OUTPUT, INQUIRE, SAVE-ALL-CONTEXT, "
+                    + "PASS-*-CONTEXT, FAIL-IF-QUIESCING");
         }
         String[] name = new String[1];
         int q = resolveOd("MQOPEN", od, name);
         int inputs = ((o & 1) != 0 ? 1 : 0) + ((o & 2) != 0 ? 1 : 0) + ((o & 4) != 0 ? 1 : 0);
         int r = 0;
-        // IBM MQOPEN Options: one MQOO_INPUT_* at most; an input or output option here; SAVE_ALL_CONTEXT needs an
-        // input option, PASS_*_CONTEXT needs MQOO_OUTPUT (MQRC_OPTIONS_ERROR 2046)
-        if (inputs > 1 || (inputs == 0 && (o & OO_OUTPUT) == 0) || ((o & OO_SAVE_ALL) != 0 && inputs == 0)
-                || ((o & OO_PASS) != 0 && (o & OO_OUTPUT) == 0)) {
+        // IBM MQOPEN Options: one MQOO_INPUT_* at most; an input, output, browse or inquire option;
+        // SAVE_ALL_CONTEXT needs an input option, PASS_*_CONTEXT needs MQOO_OUTPUT (MQRC_OPTIONS_ERROR 2046)
+        if (inputs > 1 || (inputs == 0 && (o & (OO_OUTPUT | OO_BROWSE | OO_INQUIRE)) == 0)
+                || ((o & OO_SAVE_ALL) != 0 && inputs == 0) || ((o & OO_PASS) != 0 && (o & OO_OUTPUT) == 0)) {
             r = 2046;
         } else if (q < 0) {
             r = 2085;  // MQRC_UNKNOWN_OBJECT_NAME
@@ -340,7 +439,7 @@ public final class QueueManager {
             if (handles.size() == 64) {
                 throw refused("MQOPEN", "more than 64 object handles in a task");
             }
-            handles.add(new Handle(q, o, new boolean[] {true}));
+            handles.add(new Handle(q, o, new boolean[] {true}, new int[] {-1}));
             put32(hobj, 0, handles.size());  // W4: handles are 1, 2, 3 ... in the order opened
         }
         done(cc, rc, r);
@@ -371,6 +470,23 @@ public final class QueueManager {
         sink.event("MQCLOSE", "queue", qname(q), "cc", comp(r), "rc", r);
     }
 
+    /** Check MQMD version 1 or 2 (W12): version-2 grouping/segmentation fields must be inert (defaults). */
+    private static int checkMd(String call, Ref md) {
+        if (!bytesAre(md, 0, "MD  ")) {
+            throw refused(call, "an MQMD whose StrucId is not 'MD  ' (MQRC_MD_ERROR)");
+        }
+        int v = be32(md, 4);
+        if (v != 1 && v != 2) {
+            throw refused(call, "an MQMD other than version 1 or 2");
+        }
+        if (v == 2) {
+            if (!zero(md, 324, 24) || be32(md, 348) != 1 || be32(md, 352) != 0 || be32(md, 356) != 0) {
+                throw refused(call, "MQMD version-2 grouping or segmentation");
+            }
+        }
+        return v;
+    }
+
     /** MQGET (Hconn, Hobj, MsgDesc, GetMsgOpts, BufferLength, Buffer, DataLength, CompCode, Reason) */
     // [rule RT-MQ-GET]
     public void mqget(Ref hconn, Ref hobj, Ref md, Ref gmo, Ref buflen, Ref buffer, Ref datalen, Ref cc, Ref rc) {
@@ -382,11 +498,17 @@ public final class QueueManager {
                     "data", "");
             return;
         }
-        if (!bytesAre(md, 0, "MD  ") || be32(md, 4) != 1) {
-            throw refused("MQGET", "an MQMD other than version 1");
+        int mdv = checkMd("MQGET", md);
+        if (!bytesAre(gmo, 0, "GMO ")) {
+            throw refused("MQGET", "an MQGMO whose StrucId is not 'GMO ' (MQRC_GMO_ERROR)");
         }
-        if (!bytesAre(gmo, 0, "GMO ") || be32(gmo, 4) != 1) {
-            throw refused("MQGET", "an MQGMO other than version 1");
+        int gmov = be32(gmo, 4);
+        if (gmov != 1 && gmov != 2) {
+            throw refused("MQGET", "an MQGMO other than version 1 or 2");
+        }
+        int matchOpts = gmov == 2 ? be32(gmo, 72) : 3;
+        if ((matchOpts & ~3) != 0) {
+            throw refused("MQGET", "an MQGMO MatchOptions other than NONE, MATCH-MSG-ID, MATCH-CORREL-ID");
         }
         int o = be32(gmo, 8);
         int h = handle(hobj);
@@ -394,26 +516,54 @@ public final class QueueManager {
         int bl = be32(buflen, 0);
         int r = 0;
         if ((o & ~GMO_MODELLED) != 0) {
-            throw refused("MQGET", "an option other than WAIT, SYNCPOINT, NO-SYNCPOINT, ACCEPT-TRUNCATED-MSG, "
-                    + "FAIL-IF-QUIESCING, CONVERT");
+            throw refused("MQGET", "an option other than WAIT, SYNCPOINT, NO-SYNCPOINT, BROWSE-FIRST, BROWSE-NEXT, "
+                    + "ACCEPT-TRUNCATED-MSG, MSG-UNDER-CURSOR, FAIL-IF-QUIESCING, CONVERT");
         }
+        boolean isBrowse = (o & (GMO_BROWSE_FIRST | GMO_BROWSE_NEXT)) != 0;
+        int browseBits = ((o & GMO_BROWSE_FIRST) != 0 ? 1 : 0) + ((o & GMO_BROWSE_NEXT) != 0 ? 1 : 0)
+                + ((o & GMO_UNDER_CURSOR) != 0 ? 1 : 0);
         Msg m = null;
+        int mIdx = -1;
         if (h < 0) {
             r = 2019;  // MQRC_HOBJ_ERROR
-        } else if ((handles.get(h).opts() & OO_INPUT) == 0) {
+        } else if (isBrowse && (handles.get(h).opts() & OO_BROWSE) == 0) {
+            r = 2036;  // MQRC_NOT_OPEN_FOR_BROWSE
+        } else if (!isBrowse && (handles.get(h).opts() & OO_INPUT) == 0) {
             r = 2037;  // MQRC_NOT_OPEN_FOR_INPUT
-        } else if ((o & GMO_SYNC) != 0 && (o & GMO_NOSYNC) != 0) {
+        } else if (((o & GMO_SYNC) != 0 && (o & GMO_NOSYNC) != 0) || browseBits > 1
+                || ((o & GMO_SYNC) != 0 && isBrowse)) {
             r = 2046;  // MQRC_OPTIONS_ERROR
         } else if (bl < 0) {
             r = 2005;  // MQRC_BUFFER_LENGTH_ERROR
-        } else {
-            // a version-1 MQGMO matches on the MQMD's MsgId and CorrelId (IBM MQGMO MatchOptions)
-            if (!zero(md, 48, 24) || !zero(md, 72, 24)) {
-                throw refused("MQGET", "a get matching a MsgId or CorrelId (MQMI_NONE / MQCI_NONE expected)");
+        } else if ((o & GMO_UNDER_CURSOR) != 0) {
+            int bi = handles.get(h).browse()[0];
+            if (bi < 0 || bi >= msgs.size() || msgs.get(bi).q != q || msgs.get(bi).state != AVAIL) {
+                r = 2034;  // MQRC_NO_MSG_UNDER_CURSOR
+            } else {
+                m = msgs.get(bi);
+                mIdx = bi;
             }
-            for (Msg x : msgs) {
-                if (x.q == q && x.state == AVAIL && (m == null || before(x, m))) {
+        } else {
+            boolean wantMid = (matchOpts & 1) != 0 && !zero(md, 48, 24);
+            boolean wantCid = (matchOpts & 2) != 0 && !zero(md, 72, 24);
+            int afterIdx = (o & GMO_BROWSE_NEXT) != 0 ? handles.get(h).browse()[0] : -1;
+            for (int i = 0; i < msgs.size(); i++) {
+                Msg x = msgs.get(i);
+                if (x.q != q || x.state != AVAIL) {
+                    continue;
+                }
+                if (wantMid && !Arrays.equals(x.md, 48, 72, md.b(), md.at() + 48, md.at() + 72)) {
+                    continue;
+                }
+                if (wantCid && !Arrays.equals(x.md, 72, 96, md.b(), md.at() + 72, md.at() + 96)) {
+                    continue;
+                }
+                if (afterIdx >= 0 && !before(msgs.get(afterIdx), x)) {
+                    continue;
+                }
+                if (m == null || before(x, m)) {
                     m = x;
+                    mIdx = i;
                 }
             }
             if (m == null) {
@@ -436,15 +586,34 @@ public final class QueueManager {
             }
             copied = Math.min(m.data.length, bl);
             System.arraycopy(m.md, 0, md.b(), md.at(), MDLEN);
+            if (mdv == 2) {
+                put32(md, 4, 2);
+                fill(md, 324, 24, 0);
+                put32(md, 348, 1);
+                put32(md, 352, 0);
+                put32(md, 356, 0);
+                put32(md, 360, -1);
+            }
             System.arraycopy(m.data, 0, buffer.b(), buffer.at(), copied);
             put32(datalen, 0, m.data.length);
             pad(gmo, 24, qnames.get(q), 48);  // ResolvedQName
+            if (gmov == 2) {
+                put32(gmo, 96, copied);  // ReturnedLength
+            }
+            if (isBrowse) {
+                handles.get(h).browse()[0] = mIdx;
+            }
             if (m.data.length > bl && (o & GMO_TRUNC) == 0) {
                 r = 2080;  // MQRC_TRUNCATED_MSG_FAILED: the message stays on the queue
             } else {
                 r = m.data.length > bl ? 2079 : 0;  // MQRC_TRUNCATED_MSG_ACCEPTED
-                // on z/OS a get with neither SYNCPOINT option is in the unit of work (IBM MQGMO_SYNCPOINT)
-                m.state = (o & GMO_NOSYNC) != 0 ? GONE : GET_PENDING;
+                if (!isBrowse) {
+                    // on z/OS a get with neither SYNCPOINT option is in the unit of work (IBM MQGMO_SYNCPOINT)
+                    m.state = (o & GMO_NOSYNC) != 0 ? GONE : GET_PENDING;
+                    if ((o & GMO_UNDER_CURSOR) != 0) {
+                        handles.get(h).browse()[0] = -1;
+                    }
+                }
             }
         }
         done(cc, rc, r);
@@ -454,17 +623,22 @@ public final class QueueManager {
 
     /** the put both MQPUT and MQPUT1 make: the reason code, the message stored */
     private int put(String call, int q, Ref md, Ref pmo, Ref buflen, Ref buffer) {
-        if (!bytesAre(md, 0, "MD  ") || be32(md, 4) != 1) {
-            throw refused(call, "an MQMD other than version 1");
+        checkMd(call, md);
+        if (!bytesAre(pmo, 0, "PMO ")) {
+            throw refused(call, "an MQPMO whose StrucId is not 'PMO ' (MQRC_PMO_ERROR)");
         }
-        if (!bytesAre(pmo, 0, "PMO ") || be32(pmo, 4) != 1) {
-            throw refused(call, "an MQPMO other than version 1");
+        int pmov = be32(pmo, 4);
+        if (pmov != 1 && pmov != 2) {
+            throw refused(call, "an MQPMO other than version 1 or 2");
+        }
+        if (pmov == 2 && be32(pmo, 128) != 0) {
+            throw refused(call, "an MQPMO version-2 distribution list (RecsPresent != 0)");
         }
         int o = be32(pmo, 8);
         int bl = be32(buflen, 0);
         if ((o & ~PMO_MODELLED) != 0) {
-            throw refused(call, "an option other than SYNCPOINT, NO-SYNCPOINT, DEFAULT-CONTEXT, NO-CONTEXT, "
-                    + "FAIL-IF-QUIESCING");
+            throw refused(call, "an option other than SYNCPOINT, NO-SYNCPOINT, DEFAULT-CONTEXT, NEW-MSG-ID, "
+                    + "NEW-CORREL-ID, NO-CONTEXT, FAIL-IF-QUIESCING");
         }
         if ((o & PMO_SYNC) != 0 && (o & PMO_NOSYNC) != 0) {
             return 2046;
@@ -486,9 +660,13 @@ public final class QueueManager {
         if (per < 0 || per > 2) {
             throw refused(call, "a Persistence other than 0, 1, 2 (MQRC_PERSISTENCE_ERROR)");
         }
-        if (zero(md, 48, 24)) {  // MQMI_NONE: the queue manager makes a unique MsgId (W4)
+        if ((o & PMO_NEW_MSG_ID) != 0 || zero(md, 48, 24)) {  // MQMI_NONE / NEW_MSG_ID: unique MsgId (W4, W13)
             byte[] id = String.format("GGMQ%020d", ++msgidc).getBytes(StandardCharsets.US_ASCII);
             System.arraycopy(id, 0, md.b(), md.at() + 48, 24);
+        }
+        if ((o & PMO_NEW_CORREL_ID) != 0) {
+            byte[] id = String.format("GGCI%020d", ++msgidc).getBytes(StandardCharsets.US_ASCII);
+            System.arraycopy(id, 0, md.b(), md.at() + 72, 24);
         }
         if ((o & PMO_NOCONTEXT) != 0) {  // IBM MQPMO_NO_CONTEXT: both kinds of context are blank
             fill(md, 196, 12, ' ');
@@ -500,7 +678,7 @@ public final class QueueManager {
             fill(md, 196, 12, ' ');  // UserIdentifier: the placeholder, W8
             fill(md, 208, 32, 0);  // AccountingToken: the placeholder, W8
             fill(md, 240, 32, ' ');  // ApplIdentityData: blank
-            put32(md, 272, 1);  // PutApplType MQAT_CICS
+            put32(md, 272, batchMode ? 2 : 1);  // PutApplType MQAT_MVS (batch) or MQAT_CICS
             fill(md, 276, 28, ' ');  // PutApplName: the placeholder, W8
             pad(md, 304, putDate, 8);
             pad(md, 312, putTime, 8);
@@ -508,6 +686,7 @@ public final class QueueManager {
         }
         byte[] stored = Arrays.copyOfRange(md.b(), md.at(), md.at() + MDLEN);
         Ref s = new Ref(stored, 0);
+        put32(s, 4, 1);  // stored queue image stays MQMD v1 (324 bytes)
         if (pri == -1) {
             put32(s, 40, qdefaults.get(q)[0]);  // MQPRI_PRIORITY_AS_Q_DEF
         }
@@ -568,5 +747,83 @@ public final class QueueManager {
         int r = q < 0 ? 2085 : put("MQPUT1", q, md, pmo, buflen, buffer);
         done(cc, rc, r);
         putEvent("MQPUT1", name[0], r, md, buffer, be32(buflen, 0));
+    }
+
+    /** MQINQ (Hconn, Hobj, SelectorCount, Selectors, IntAttrCount, IntAttrs, CharAttrLength, CharAttrs, CompCode,
+     *  Reason) -- W13. Inquires queue depth and modelled queue / queue-manager attributes. */
+    // [rule RT-MQ-INQ]
+    public void mqinq(Ref hconn, Ref hobj, Ref selCount, Ref selectors, Ref intCount, Ref intAttrs, Ref charLen,
+            Ref charAttrs, Ref cc, Ref rc) {
+        int fr = hconnReason(hconn, planned("MQINQ"));
+        if (fr != 0) {
+            int fh = handle(hobj);
+            done(cc, rc, fr);
+            sink.event("MQINQ", "queue", qname(fh >= 0 ? handles.get(fh).q() : -1), "cc", comp(fr), "rc", fr);
+            return;
+        }
+        int h = handle(hobj);
+        int q = h >= 0 ? handles.get(h).q() : -1;
+        int sc = be32(selCount, 0);
+        int ic = be32(intCount, 0);
+        int cl = be32(charLen, 0);
+        int r = 0;
+        if (h < 0) {
+            r = 2019;  // MQRC_HOBJ_ERROR
+        } else if ((handles.get(h).opts() & OO_INQUIRE) == 0) {
+            r = 2038;  // MQRC_NOT_OPEN_FOR_INQUIRE
+        } else if (sc < 0) {
+            r = 2065;  // MQRC_SELECTOR_COUNT_ERROR
+        } else if (ic < 0) {
+            r = 2021;  // MQRC_INT_ATTR_COUNT_ERROR
+        } else if (cl < 0) {
+            r = 2006;  // MQRC_CHAR_ATTR_LENGTH_ERROR
+        } else {
+            int ii = 0;
+            int ci = 0;
+            for (int i = 0; i < sc; i++) {
+                int sel = be32(selectors, 4 * i);
+                if (sel == 2 || sel == 3 || sel == 5 || sel == 6 || sel == 20) {
+                    int val = 0;
+                    if (sel == 2) {
+                        val = qmgrCcsid;
+                    } else if (sel == 3) {
+                        for (Msg x : msgs) {
+                            if (x.q == q && x.state == AVAIL) {
+                                val++;
+                            }
+                        }
+                    } else if (sel == 5) {
+                        val = qdefaults.get(q)[1];
+                    } else if (sel == 6) {
+                        val = qdefaults.get(q)[0];
+                    } else {
+                        val = 1;  // MQQT_LOCAL
+                    }
+                    if (ii < ic) {
+                        put32(intAttrs, 4 * ii, val);
+                    } else if (r == 0) {
+                        r = 2022;  // MQRC_INT_ATTR_COUNT_TOO_SMALL
+                    }
+                    ii++;
+                } else if (sel == 2016 || sel == 2015) {
+                    byte[] tmp = new byte[48];
+                    pad(new Ref(tmp, 0), 0, sel == 2016 ? qnames.get(q) : qmgr, 48);
+                    int avail = cl - ci;
+                    int take = Math.max(0, Math.min(48, avail));
+                    if (take > 0) {
+                        System.arraycopy(tmp, 0, charAttrs.b(), charAttrs.at() + ci, take);
+                    }
+                    if (avail < 48 && r == 0) {
+                        r = 2008;  // MQRC_CHAR_ATTRS_TOO_SHORT
+                    }
+                    ci += take;
+                } else {
+                    throw refused("MQINQ", "an MQINQ selector other than CURRENT_Q_DEPTH, DEF_PRIORITY, "
+                            + "DEF_PERSISTENCE, Q_TYPE, CODED_CHAR_SET_ID, Q_NAME, Q_MGR_NAME");
+                }
+            }
+        }
+        done(cc, rc, r);
+        sink.event("MQINQ", "queue", qname(q), "cc", comp(r), "rc", r);
     }
 }

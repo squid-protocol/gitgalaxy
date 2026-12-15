@@ -7,8 +7,9 @@ Two steps, because the counting is slow and the statuses change with every catal
              record, per language, each shape key's occurrences, the repositories that write it and its family, in
              docs/graph_shapes/pool_counts.json (committed). Hours over the whole corpus pool; run it by hand.
     render   join that snapshot with the live catalogs (tests/graph_shapes/<lang>/catalog.toml) into
-             docs/graph_shapes/coverage.md, coverage.svg and one <lang>.svg per language. A pure function of
-             committed files: generated_docs.py renders it on every push to main and publishes it to `generated`.
+             docs/graph_shapes/coverage.md, coverage.svg, cross_language.svg and one <lang>.svg per language. A pure
+             function of committed files: generated_docs.py renders it on every push to main and publishes it to
+             `generated`.
 
 A shape's status comes from the catalog cases that carry its key:
 
@@ -356,7 +357,125 @@ def load(snapshot: Path = SNAPSHOT) -> dict[str, Any]:
                 "unseen": unseen,
             }
         out["languages"][lang] = lang_out
+    out["cross_language"] = cross_language(out)
     return out
+
+
+# Same-language include/macro suffixes that collide with another language's extractor suffix.
+_SAME_LANG_SUFFIXES: dict[str, frozenset[str]] = {
+    "assembly": frozenset({".inc"}),
+    "cobol": frozenset({".cpy"}),
+    "easytrieve": frozenset({".mac"}),
+    "fortran": frozenset({".inc"}),
+    "hlasm": frozenset({".mac"}),
+    "jcl": frozenset({".prc", ".proc"}),
+    "pli": frozenset({".inc", ".plinc"}),
+}
+
+
+def _file_language(path_str: str, catalog_lang: str) -> str | None:
+    """Best catalog language for a fixture file path, or None for non-source assets (images, archives, data)."""
+    import graph_shape_miner as miner
+
+    p = Path(path_str)
+    suffix = p.suffix.lower()
+    if suffix in _SAME_LANG_SUFFIXES.get(catalog_lang, frozenset()):
+        return catalog_lang
+    sufs, _ = miner.EXTRACTORS.get(catalog_lang, ((), None))
+    if sufs and miner.named_by(p, sufs):
+        return catalog_lang
+    matches = [
+        lang for lang, (s, _) in miner.EXTRACTORS.items() if lang not in miner.PROFILE_ROUTED and miner.named_by(p, s)
+    ]
+    if len(matches) == 1:
+        return matches[0]
+    if suffix == ".h" and "c" in matches:
+        return "c"
+    if suffix in (".cbl", ".cob") and "cobol" in matches:
+        return "cobol"
+    return matches[0] if matches else None
+
+
+def _edge_files(edge: str) -> tuple[str, str] | None:
+    if " -> " not in edge:
+        return None
+    lhs, rhs = edge.split(" -> ", 1)
+    src = lhs.split(":", 1)[0]
+    rhs_clean = re.sub(r"\s+\[[^\]]+\]$", "", rhs)
+    dst = rhs_clean.split(":", 1)[0]
+    return src, dst
+
+
+def cross_language(data: dict[str, Any]) -> list[dict[str, Any]]:
+    """Edges across languages (plus CICS program transfers), joined with mined pool counts."""
+    by_boundary: dict[str, dict[str, Any]] = {}
+    for lang in catalog_langs():
+        mined_rows: dict[str, dict[str, Any]] = {}
+        if lang in data["languages"]:
+            for graph in GRAPHS:
+                for r in data["languages"][lang][graph]["rows"]:
+                    mined_rows[r["key"]] = r
+        statuses = shape_status(lang)
+        for case in graph_shapes.load_catalog(lang):
+            if case.get("decoy"):
+                continue
+            shape = case.get("shape", "")
+            boundaries: set[str] = set()
+            for edge in case.get("expect") or []:
+                files = _edge_files(edge)
+                if files is None:
+                    continue
+                src_lang = _file_language(files[0], lang)
+                dst_lang = _file_language(files[1], lang)
+                if src_lang is None or dst_lang is None:
+                    continue
+                if src_lang != dst_lang:
+                    boundaries.add(f"{src_lang} -> {dst_lang}")
+                elif shape.startswith("call:cics-"):
+                    boundaries.add(f"{src_lang} -> {dst_lang} (CICS)")
+            for boundary in boundaries:
+                entry = by_boundary.setdefault(
+                    boundary,
+                    {"boundary": boundary, "shapes": {}, "cases": {}, "gap_ids": set()},
+                )
+                norm_st = "supported" if case["status"] == "truth-bug" else case["status"]
+                entry["cases"][case["id"]] = norm_st
+                if norm_st == "gap":
+                    entry["gap_ids"].add(case["id"])
+                if shape:
+                    st, ids = statuses.get(shape, (norm_st, [case["id"]]))
+                    mr = mined_rows.get(shape)
+                    entry["shapes"][(lang, shape)] = {
+                        "lang": lang,
+                        "key": shape,
+                        "status": st,
+                        "ids": ids,
+                        "count": mr["count"] if mr else 0,
+                        "repos": mr["repos"] if mr else 0,
+                    }
+
+    rows: list[dict[str, Any]] = []
+    for entry in by_boundary.values():
+        uses: Counter[str] = Counter()
+        shape_counts: Counter[str] = Counter()
+        for s in entry["shapes"].values():
+            uses[s["status"]] += s["count"]
+            shape_counts[s["status"]] += 1
+        case_counts = Counter(entry["cases"].values())
+        rows.append(
+            {
+                "boundary": entry["boundary"],
+                "shapes": shape_counts,
+                "shape_total": len(entry["shapes"]),
+                "cases": case_counts,
+                "case_total": len(entry["cases"]),
+                "uses": uses,
+                "total": sum(uses.values()),
+                "gap_ids": sorted(entry["gap_ids"]),
+            }
+        )
+    rows.sort(key=lambda r: (-r["total"], -r["case_total"], r["boundary"]))
+    return rows
 
 
 def _pct(part: float, whole: float) -> str:
@@ -540,6 +659,68 @@ def overview_svg(data: dict[str, Any]) -> str:
     )
 
 
+def cross_language_svg(rows: list[dict[str, Any]], about: dict[str, Any]) -> str:
+    W, row, top = 980, 22, 92
+    name_w, meta_w, gap = 185, 165, 16
+    bar_w = W - 20 - name_w - gap - meta_w - 20
+    parts = [
+        '<text class="title" x="20" y="28">Cross-language and CICS edges: catalog coverage by boundary</text>',
+        (
+            '<text class="sub" x="20" y="46">Edges whose caller and target are in different languages, plus CICS '
+            "program transfers. Bar = share of mined uses (or catalog cases when unmined).</text>"
+        ),
+        *_legend(20, 66),
+        f'<text class="head" x="20" y="{top - 6}">Boundary</text>',
+        f'<text class="head" x="{20 + name_w}" y="{top - 6}">Status</text>',
+        f'<text class="head" x="{20 + name_w + bar_w + gap}" y="{top - 6}">Volume</text>',
+    ]
+    y = top
+    if not rows:
+        parts.append(f'<text class="small" x="20" y="{y + 12}">no cross-language cases in the catalogs</text>')
+        y += row
+    for r in rows:
+        parts.append(f'<text class="small" x="20" y="{y + 12}">{escape(r["boundary"])}</text>')
+        if r["total"]:
+            strip_g = {"uses": r["uses"], "shapes": r["shapes"], "total": r["total"]}
+            meta = f"{r['total']:,} uses · {r['case_total']} cases"
+        else:
+            strip_g = {"uses": r["cases"], "shapes": r["shapes"], "total": r["case_total"]}
+            meta = f"{r['case_total']} cases (unmined)"
+        parts += _strip(20 + name_w, y, bar_w, 14, strip_g)
+        parts.append(f'<text class="small" x="{20 + name_w + bar_w + gap}" y="{y + 12}">{escape(meta)}</text>')
+        y += row
+    H = y + 22
+    parts.append(
+        f'<text class="axis" x="20" y="{y + 12}">Supported = the catalog fixture passes, not a measured '
+        f"accuracy. Counts: {escape(str(about.get('sources', '')))}.</text>"
+    )
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
+        f'aria-label="cross-language graph shape coverage">\n{_STYLE}\n'
+        f'<rect class="surface" width="{W}" height="{H}"/>\n' + "\n".join(parts) + "\n</svg>\n"
+    )
+
+
+def cross_language_table(rows: list[dict[str, Any]]) -> str:
+    out = [
+        "| boundary | shapes | cases | uses | supported | partly | known gap | out of contract |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for r in rows:
+        counts = r["uses"] if r["total"] else r["cases"]
+        whole = r["total"] if r["total"] else r["case_total"]
+        uses_cell = f"{r['total']:,}" if r["total"] else "-"
+        cells = [
+            f"`{r['boundary']}`",
+            str(r["shape_total"]),
+            str(r["case_total"]),
+            uses_cell,
+            *(_pct(counts.get(s, 0), whole) for s in ("supported", "partial", "gap", "out-of-contract")),
+        ]
+        out.append("| " + " | ".join(cells) + " |")
+    return "\n".join(out) + "\n"
+
+
 # ------------------------------------------------------------------------------------------------ markdown
 
 
@@ -590,6 +771,22 @@ def markdown(data: dict[str, Any]) -> str:
         "",
         table(data),
     ]
+    cross = data.get("cross_language") or []
+    if cross:
+        out += [
+            "## Cross-language edges",
+            "",
+            "Edges whose caller and target are in different languages, plus CICS program transfers",
+            "(`EXEC CICS LINK` / `XCTL` / `LOAD` / `START`). Percentages are by mined uses where available, else",
+            "by catalog cases.",
+            "",
+            "![cross-language edges](cross_language.svg)",
+            "",
+            cross_language_table(cross),
+        ]
+        gap_lines = [f"`{r['boundary']}`: {', '.join(r['gap_ids'])}" for r in cross if r["gap_ids"]]
+        if gap_lines:
+            out += ["Known cross-language gaps: " + "; ".join(gap_lines) + ".", ""]
     for lang, d in data["languages"].items():
         out += [f"## {lang}", "", f"![{lang}]({lang}.svg)", ""]
         todo = [r for graph in GRAPHS for r in d[graph]["rows"] if r["status"] == "untested"]
@@ -636,7 +833,11 @@ def build(snapshot: Path = SNAPSHOT) -> dict[str, str]:
     key = _fingerprint(snapshot)
     if key not in _BUILT:
         data = load(snapshot)
-        files = {"coverage.md": markdown(data), "coverage.svg": overview_svg(data)}
+        files = {
+            "coverage.md": markdown(data),
+            "coverage.svg": overview_svg(data),
+            "cross_language.svg": cross_language_svg(data["cross_language"], data["about"]),
+        }
         files |= {f"{lang}.svg": language_svg(lang, d, data["about"]) for lang, d in data["languages"].items()}
         _BUILT[key] = files
     return dict(_BUILT[key])
@@ -644,7 +845,7 @@ def build(snapshot: Path = SNAPSHOT) -> dict[str, str]:
 
 def page_names(snapshot: Path = SNAPSHOT) -> list[str]:
     langs = set(json.loads(snapshot.read_text(encoding="utf-8"))["languages"]) & set(catalog_langs())
-    return ["coverage.md", "coverage.svg", *(f"{lang}.svg" for lang in sorted(langs))]
+    return ["coverage.md", "coverage.svg", "cross_language.svg", *(f"{lang}.svg" for lang in sorted(langs))]
 
 
 def main(argv: list[str] | None = None) -> int:

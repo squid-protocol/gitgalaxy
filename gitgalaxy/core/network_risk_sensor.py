@@ -231,7 +231,7 @@ _URL_SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]{0,63}:")
 _URL_TEMPLATE = re.compile(r"\A[%$@{]|[<{]")
 _SASS_EXTERNAL = re.compile(r"[/~@]|[A-Za-z][\w+.-]{0,63}:")
 
-_ELIXIR_ACRONYM_EDGE = re.compile(r"([A-Z]+)([A-Z][a-z])")
+_ELIXIR_ACRONYM_EDGE = re.compile(r"(?<![A-Z])([A-Z]+)([A-Z][a-z])")  # (?<![A-Z]): one start per run
 _ELIXIR_WORD_EDGE = re.compile(r"([a-z\d])([A-Z])")
 
 
@@ -2104,6 +2104,12 @@ class NetworkRiskSensor:
         if src_lang not in ("hcl", "r") or not isinstance(token, str):
             return None
         if src_lang == "r":
+            if token.lower().endswith(".r"):
+                # #10705: `source("lib/util.R")` is a script file, relative to the importer.
+                spec = nfc(token).replace("\\", "/")
+                base = posixpath.normpath(posixpath.join(posixpath.dirname(curr_path.replace("\\", "/")), spec))
+                target = self._by_norm_path.get(base)
+                return [target] if target and target != curr_path else []
             if self._r_packages is None:
                 return []
             paths = list(self._by_norm_path.values())

@@ -15,6 +15,7 @@ GitHub or by tools and tests.
 | `agents/` | Agent protocols and SOPs (decoys, planted tests, baselines, self-scan orientation). Start from `CLAUDE.md` and the skills under `.claude/skills/`; they link here. | Hand-written |
 | [`language_status/`](language_status/README.md) | The COBOL/CICS porting evidence program: estate ladders, blind-trial records, the `register/` of oracle assumptions, and machine-read JSON sources such as `cobolrt_rules.json`. | Mixed: JSON sources are committed, pages are generated |
 | [`self_scan/`](self_scan/README.md) | Accuracy and history data from scanning GitGalaxy and the crucibles (tri-comparison, graph coverage, ground truth). Some files are seeds whose live copy is on the `generated` branch. | Mostly CI |
+| [`java_like/`](java_like/README.md) | Findings and plan for making the proven det-port Java read like Java a team would keep (milestone #47, epic #10900). | Hand-written |
 | `language_sheets/` | One evidence sheet per language. | Generated (published, not committed) |
 | [`research/`](research/README.md) | Studies, registrations and the third-party material policy. | Hand-written |
 | [`java_like/`](java_like/README.md) | Findings and plan for making the proven det-port Java read like Java a team would keep. | Hand-written |

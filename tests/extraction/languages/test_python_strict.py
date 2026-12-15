@@ -1647,3 +1647,8 @@ def test_python_listeners_indented_decorators_through_the_detector_9605():
         "    @dispatch.receiver(post_save)\n    def d(self):\n        pass\n"
     )
     test_python_listeners_through_the_detector_9605(src, 4)
+
+
+def test_python_listeners_subscribe_string_is_not_a_call_10699():
+    assert not PY_RULES["listeners"].search("patch.object(Websocket, 'subscribe', fake)")
+    assert PY_RULES["listeners"].search("hub.subscribe(topic)")

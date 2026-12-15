@@ -432,3 +432,47 @@ def test_dto_raw_overlays_uncut_text_on_a_dto_entry_scenario_9630():
     ):
         with pytest.raises(ec.Unsupported, match="dto_raw"):
             ec.dto_raw_overlay(bad, ca, shape, fields)
+
+
+def test_plain_entry_asks_for_the_overload_with_no_bytes_9630():
+    """#9630: `plain_entry` picks handleTransaction(transid, request). Absent is off; refused by name when it is not
+    true, on a LINKed program, or beside bytes that overload cannot take. The Java never falls back."""
+    top = {"program": "P"}
+    assert ec.plain_entry(top, {"name": "s"}) is False
+    for commarea in (None, {"MN-VISITS": 3}):
+        assert ec.plain_entry(top, {"name": "s", "commarea": commarea, "plain_entry": True}) is True
+    for case, extra in (
+        (top, {"plain_entry": False}),
+        (top, {"plain_entry": "yes"}),
+        ({**top, "linked": True}, {"plain_entry": True}),
+        (top, {"plain_entry": True, "commarea_hex": "F0"}),
+        (top, {"plain_entry": True, "link_bytes": True}),
+    ):
+        with pytest.raises(ec.Unsupported, match="plain_entry"):
+            ec.plain_entry(case, {"name": "s", **extra})
+    source = Path(ec.__file__).read_text("utf-8")
+    assert 'region.plainEntry = sc.path("plain_entry").asBoolean(false);' in source
+    assert "has no handleTransaction(transid, request) that takes the COMMAREA" in source
+
+
+def test_no_aid_only_where_no_program_can_read_one_9630(tmp_path):
+    """#9630: `no_aid` gives the port's LINK-entered task no AID while the COBOL keeps one, so it is refused unless the
+    case is LINKed, the task has no terminal, and no program source of the case names EIBAID, DFHAID or HANDLE AID."""
+    (tmp_path / "quiet.cbl").write_text("       MOVE EIBCALEN TO X.\n", "utf-8")
+    case = {"program": "P", "program_source": "quiet.cbl", "linked": True}
+    sc = {"name": "s", "termid": "", "no_aid": True}
+    assert ec.no_aid(case, {"name": "s"}, tmp_path) is False
+    assert ec.no_aid(case, sc, tmp_path) is True
+    for bad_case, bad in (
+        (case, {**sc, "no_aid": False}),
+        (case, {"name": "s", "no_aid": True}),
+        ({**case, "linked": False}, sc),
+    ):
+        with pytest.raises(ec.Unsupported, match="no_aid"):
+            ec.no_aid(bad_case, bad, tmp_path)
+    for read in ("EVALUATE EIBAID", "COPY DFHAID.", "EXEC CICS HANDLE  AID END-EXEC"):
+        (tmp_path / "reads.cbl").write_text(f"       {read}\n", "utf-8")
+        with pytest.raises(ec.Unsupported, match="reads the AID"):
+            ec.no_aid({**case, "programs": [{"program_source": "reads.cbl"}]}, sc, tmp_path)
+    source = Path(ec.__file__).read_text("utf-8")
+    assert 'sc.path("no_aid").asBoolean(false) ? null : sc.get("aid").asText()' in source

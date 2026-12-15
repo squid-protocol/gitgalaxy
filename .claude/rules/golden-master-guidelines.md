@@ -27,7 +27,8 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
   another pass it explicitly (`heavy-run.sh env PYTHONPATH=<checkout> python ...`), or the tool imports that other
   engine (#10057).
 * The box's local `keyword-rosetta` checkout (the `pr_gates` default) can be months old and report false regressions:
-  audit against an export of its `origin/main` via `KEYWORD_ROSETTA_PATH` (#10068).
+  audit against a git worktree of its `origin/main` via `KEYWORD_ROSETTA_PATH` (#10068), not a `git archive` export:
+  the fidelity-table freshness test fails on corpus sha "unknown" (#10999).
 * `crucible_check.py` from a worktree needs `LANGUAGE_CRUCIBLE_PATH`, `CICS_CRUCIBLE_PATH` and `ESTATE_CRUCIBLE_PATH` set
   to the sibling checkouts (`/srv/storage_16tb/projects/gitgalaxy/<name>` on the owner's box; run `sync-pins.sh` first).
   A background shell loses them: pass them explicitly (#5426, #5435, #5471).

@@ -60,7 +60,8 @@ COPY_PATTERN = re.compile(
     + _SEQ_AREA
     + r"[ \t]*(?:"
     + r"COPY\s+[\'\"]?(?P<name>[A-Z0-9_\-]+)[\'\"]?(?:\s+(?:IN|OF)\s+(?P<lib>[A-Z0-9_\-]+))?"
-    + r"(?:\s+REPLACING\s+(?P<rep>[^.]+?))?\s*(?:[0-9]{6}[ \t]*)?\."
+    # (?=\s[^.]*\.): REPLACING needs a period ahead; \s*+: linear on a long unterminated tail (#3641)
+    + r"(?:\s+REPLACING(?=\s[^.]*\.)\s+(?P<rep>[^.]+?))?\s*+(?:[0-9]{6}[ \t]*)?\."
     + r"|EXEC\s+SQL\s+(?:\S{6}\s+)?INCLUDE\s+(?P<inc>[A-Z0-9_\-]+)(?:\s+(?:\S{6}\s+)?END-EXEC)?\.?"
     + r")",
     re.MULTILINE | re.IGNORECASE,
@@ -307,7 +308,7 @@ def unit_headers(proc_div: str) -> list[str]:
 # epscsmrd.cbl: eleven siblings, two nested, every one opening with MAINLINE SECTION).
 _ID_DIVISION = re.compile(r"(?:IDENTIFICATION|ID)[ \t]+DIVISION[ \t]*\.")
 _END_PROGRAM = re.compile(r"END[ \t]+PROGRAM\b")
-_PROGRAM_NAME = re.compile(r"PROGRAM-ID[ \t]*\.?\s+['\"]?([A-Z0-9][A-Z0-9\-]*)")
+_PROGRAM_NAME = re.compile(r"PROGRAM-ID(?:[ \t]*+\.)?\s++['\"]?([A-Z0-9][A-Z0-9\-]*)")  # one blank run: linear (#3641)
 
 
 def split_programs(content: str) -> list[dict] | None:
@@ -426,7 +427,7 @@ def _evaluate_is_terminal(sentence: str) -> bool:
     transfer never falls through (#3510: CICS GENAPP LGTESTP4 NO-ADD, `WHEN 70 ...
     GO TO ERROR-OUT  WHEN OTHER ... GO TO ERROR-OUT`, so NO-UPD after it is dead).
     A branch holding a nested IF / EVALUATE is not claimed."""
-    m = re.fullmatch(rf"{_V}EVALUATE\s(.*)\sEND-EVALUATE", sentence)
+    m = re.fullmatch(rf"\A{_V}EVALUATE\s(.*)\sEND-EVALUATE", sentence)
     if not m or re.search(rf"{_V}(?:EVALUATE|IF)\b", m.group(1)):
         return False
     branches = re.split(rf"{_V}WHEN\s", m.group(1))[1:]

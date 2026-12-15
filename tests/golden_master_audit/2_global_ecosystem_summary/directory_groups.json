@@ -3840,7 +3840,7 @@
         "verification": 59.9
       },
       "file_count": 31,
-      "total_mass": 8825.08
+      "total_mass": 8664.58
     },
     "kotlin": {
       "avg_exposures": {
@@ -5873,7 +5873,7 @@
         "verification": 31.41
       },
       "file_count": 16,
-      "total_mass": 991.74
+      "total_mass": 988.84
     },
     "r/rlang_package": {
       "avg_exposures": {
@@ -5882,7 +5882,7 @@
         "cognitive_load": 9.41,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 40.81,
+        "documentation": 40.9,
         "safety_score": 34.44,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -5892,7 +5892,7 @@
         "verification": 50.78
       },
       "file_count": 16,
-      "total_mass": 2583.16
+      "total_mass": 2584.66
     },
     "rexx": {
       "avg_exposures": {
@@ -5920,7 +5920,7 @@
         "cognitive_load": 50.82,
         "concurrency": 0.0,
         "dead_code": 1.68,
-        "documentation": 25.0,
+        "documentation": 40.0,
         "safety_score": 76.72,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -5930,7 +5930,7 @@
         "verification": 10.08
       },
       "file_count": 20,
-      "total_mass": 3998.04
+      "total_mass": 3955.54
     },
     "rexx/genapp_rexx": {
       "avg_exposures": {
@@ -5939,7 +5939,7 @@
         "cognitive_load": 38.03,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 0.0,
+        "documentation": 50.0,
         "safety_score": 63.61,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -5949,7 +5949,7 @@
         "verification": 2.3
       },
       "file_count": 2,
-      "total_mass": 111.46
+      "total_mass": 96.46
     },
     "rexx/hercules_390_hyperion": {
       "avg_exposures": {
@@ -5996,7 +5996,7 @@
         "cognitive_load": 63.11,
         "concurrency": 0.0,
         "dead_code": 1.0,
-        "documentation": 39.91,
+        "documentation": 42.54,
         "safety_score": 76.01,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -6006,7 +6006,7 @@
         "verification": 30.86
       },
       "file_count": 19,
-      "total_mass": 4172.72
+      "total_mass": 4157.72
     },
     "ruby": {
       "avg_exposures": {

@@ -585,3 +585,18 @@ def test_java_io_invocation_alternatives_redos_immune():
     assert_redos_immune(pattern, "Files.read" + "a" * 40000, timeout_sec=3.0)
     assert_redos_immune(pattern, ".readLine" + " " * 40000, timeout_sec=3.0)
     assert_redos_immune(pattern, "new Socket" + " " * 40000, timeout_sec=3.0)
+
+
+@pytest.mark.parametrize(
+    "src",
+    ["v.indexVersionCreated().onOrAfter(V_8)", "cond.onType(OsInfo.class)", "verify(m).onTextInputKeyEvent(e)"],
+)
+def test_java_listeners_generic_on_call_is_not_a_registration_10699(src):
+    assert not LANGUAGE_DEFINITIONS["java"]["rules"]["listeners"].search(src)
+
+
+@pytest.mark.parametrize(
+    "src", ["b.addActionListener(l);", "v.setOnClickListener(l);", 'emitter.on("evt", h);', "b.setOnAction(h);"]
+)
+def test_java_listeners_registrations_count_10699(src):
+    assert LANGUAGE_DEFINITIONS["java"]["rules"]["listeners"].search(src)

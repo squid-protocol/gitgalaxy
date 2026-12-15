@@ -33,30 +33,19 @@ FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-ser
 
 # Ladder: L0 neutral (inventoried only), then categorical slots yellow, magenta, violet, aqua, blue (searched: passes
 # adjacent CVD + normal-vision both modes). These hues mean a ladder level and nothing else on the slide.
-# L5's swatch is the L5 bar's "pass" shade, so L5 is one colour everywhere on the slide
 LADDER_LIGHT = ["#a3a29b", "#eda100", "#e87ba4", "#6250d6", "#1baf7a", "#1d3f6e"]
 LADDER_DARK = ["#6b6a64", "#c98500", "#d55181", "#9085e9", "#199e70", "#2f5e9e"]
+LADDER_LABEL_CLS = ["on-light", "on-light", "on-light", "on-dark", "on-light", "on-dark"]
 # Runtime rule status, most settled to least: slate, light slate, brick, sand -- none a ladder hue, and the two warm
 # statuses are no longer neighbours (round-three review: DIFFERS orange next to REFUSED amber failed the ΔE floor)
 STATUSES = ["MATCHED", "ASSUMED", "DIFFERS", "REFUSED"]
 STATUS_LIGHT = ["#2e4a62", "#9aa9b7", "#b4533a", "#e3c9a8"]
 STATUS_DARK = ["#3f6584", "#a9b6c2", "#c0624a", "#d9bf9c"]
 STATUS_LABEL_CLS = ["on-dark", "on-light", "on-dark", "on-light"]
-
-# L5 is a different kind of test (planted bugs, not coverage), so its states get their own single-hue ramp, darkest =
-# passing; "not yet tested" is the neutral track
-L5_STATES = [
-    ("pass", "pass L5"),
-    ("not yet counted", "pass, not yet counted"),
-    ("bugs open", "tested, planted bugs still open"),
-    ("not yet tested", "not yet tested"),
-]
-L5_LIGHT = ["#1d3f6e", "#4f78ad", "#a9bdd8"]
 SURFACE = "#0f1117"  # the README films' background
-L5_DARK = ["#2f5e9e", "#5a82b8", "#a9bdd8"]
 
 # The system ladder (#8888) is a second axis, per job: S0 shares L0's neutral (inventoried only), S1-S4 one cyan ramp,
-# lightest = wired, darkest = a whole cycle proven. None is a ladder, status or L5 hue.
+# lightest = wired, darkest = a whole cycle proven. None is a ladder or status hue.
 S_STATES = [
     ("S0", "jobs inventoried"),
     ("S1", "wired: the generated job leaves no hole"),
@@ -64,7 +53,13 @@ S_STATES = [
     ("S3", "chain proven from the JCL"),
     ("S4", "operating cycle proven"),
 ]
-S_SHORT = [("S0", "inventoried"), ("S1", "wired"), ("S2", "chain proven"), ("S3", "from the JCL"), ("S4", "full cycle")]
+S_LEGEND = [
+    ("S0", "Inventoried", "jobs counted"),
+    ("S1", "Wired", "no holes in job"),
+    ("S2", "Chain proven", "hand-wired steps"),
+    ("S3", "From JCL", "proven from JCL"),
+    ("S4", "Full cycle", "cycle proven"),
+]
 SY_DARK = [LADDER_DARK[0], "#8fd3de", "#2aa6bb", "#1b7f91", "#105a67"]
 SY_LABEL_CLS = ["on-light", "on-light", "on-dark", "on-dark", "on-dark"]
 
@@ -75,6 +70,14 @@ LEVELS = [
     ("L3", "Every paragraph", "tests run every paragraph"),
     ("L4", "Every branch", "tests take every branch"),
     ("L5", "Catches planted bugs", "planted bugs caught"),
+]
+LEVELS_LEGEND = [
+    ("L0", "Read", "scanned only"),
+    ("L1", "Translates", "whole to Java"),
+    ("L2", "Same output", "equal on cases"),
+    ("L3", "Every para", "all paragraphs"),
+    ("L4", "Every branch", "all branches"),
+    ("L5", "Planted bugs", "bugs caught"),
 ]
 LEVELS_IDX = {lv: i for i, (lv, _, _) in enumerate(LEVELS)}
 ERAS = [
@@ -102,9 +105,11 @@ FAMILY_NAMES = {
     "LE": "LE date / time",
     "HFP": "hex floating point",
     "MVS": "OS calls",
-    "DLI": "IMS database",
+    "DLI": "IMS DL/I & TM",
     "SQL": "Db2 SQL",
     "MQ": "IBM MQ",
+    "IDC": "IDCAMS",
+    "DSNT": "DSNTIAUL",
     "CICS": "CICS",
     "FILE": "files",
     "SORT": "sort",
@@ -243,8 +248,8 @@ def fresh_section(s: Svg, y: float, fr: dict[str, Any]) -> float:
     two cells wide. The census rehearsal is a row of the ladder below (census_row), not part of this section."""
     blind, planned = fr.get("blind") or [], fr.get("planned") or 0
     s.text(PAD, y, f"Blind trials: {len(blind)} of {planned} drawn", cls="t1", size=21, weight=700)
-    s.text(PAD, y + 24, "Measured from the first run on the estate, before any fix, then after each merged PR. Never in "
-           "the totals below. Public code may be in a model's training data; the translator uses no model.",
+    s.text(PAD, y + 24, "Measured from the first run on the estate, before any fix, then after each merged PR. First-contact "
+           "scores stay apart from the totals below; closed draws graduate into the ladder. The translator uses no model.",
            cls="t3", size=13.5)  # fmt: skip
     y += 46
 
@@ -439,8 +444,8 @@ def render(prog: dict[str, Any]) -> str:
     # ---------------------------------------------------------------- results: the four facts, then one row per estate
     section(
         f"Results: the {n_prog} training programs",
-        "Each row is one codebase. Left: how far its programs have climbed (an L5 program counts at L4 here). "
-        "Right: its planted-bug work (L5). Our own test estates sit below, never in a total.",
+        "Each row is one codebase. Left: how far its programs have climbed (L0–L5). "
+        "Right: its operating batch jobs on the system ladder (S0–S4). Our own test estates sit below, never in a total.",
     )
     for i, (big, p, lab, sub, sub2, hi) in enumerate(tiles):  # owner, 2026-11-13: the tiles belong to these results
         x = PAD + i * (tw + gap)
@@ -452,21 +457,64 @@ def render(prog: dict[str, Any]) -> str:
         if sub2:
             s.add(f'<line x1="{x + 18}" x2="{x + tw - 18}" y1="{y + 110}" y2="{y + 110}" class="rule-soft"/>')
             s.text(x + 18, y + 128, sub2, cls="t2", size=13, weight=600)
-    y += th + 34
-    name_w, gutter, row_h, bar_h = 210, 28, 44, 26
+    y += th + 30
+    name_w, gutter, bar_h = 210, 28, 26
     bar_x = PAD + name_w
-    bar_w = (W - 2 * PAD - name_w - gutter) * 0.56
+    bar_w = (W - 2 * PAD - name_w - gutter) / 2
     r_x = bar_x + bar_w + gutter
-    r_w = W - PAD - r_x
-    m5 = {k: det["estates"].get(k) for k in estates}
+    r_w = bar_w
 
-    def l5_bar(e5: dict[str, Any] | None, nm: str) -> None:
-        if not e5 or not e5.get("programs"):
-            s.rect(r_x, y + 5, r_w, bar_h, "track", rx=4, title=f"{nm}: no planted-bug run yet")
-            s.text(r_x + 12, y + 23, "L5 not yet started", cls="t2", size=13.5, weight=600)
-            return
-        opened = e5["measured"] - e5["l5"] - e5["ready"]
-        vals = [e5["l5"], e5["ready"], opened, e5["programs"] - e5["measured"]]
+    def _sum_system(es: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
+        sys_rows = [e["system"] for e in es.values() if e.get("system") and e["system"].get("jobs") is not None]
+        if not sys_rows:
+            return None
+        measured_lv: list[str] = []
+        for sr in sys_rows:
+            for lv_ in sr.get("measured") or []:
+                if lv_ not in measured_lv:
+                    measured_lv.append(lv_)
+        lv_sum: dict[str, int | None] = {}
+        for lv_, _ in S_STATES:
+            vals_ = [sr["levels"].get(lv_) for sr in sys_rows if sr["levels"].get(lv_) is not None]
+            lv_sum[lv_] = sum(vals_) if vals_ else None
+        has_op = any(sr.get("denominator") == "operating" for sr in sys_rows)
+        cls_sum = {
+            k: sum((sr.get("classes") or {}).get(k) or 0 for sr in sys_rows)
+            for k in ("operating", "build", "unclassified")
+        }
+        return {
+            "jobs": sum(sr["jobs"] for sr in sys_rows),
+            "of": sum(sr.get("of", sr["jobs"]) for sr in sys_rows),
+            "denominator": "operating" if has_op else "all jobs",
+            "levels": lv_sum,
+            "measured": measured_lv,
+            "classes": cls_sum if has_op else None,
+            "unprovable": {f"{i}:{k}": v for i, sr in enumerate(sys_rows) for k, v in (sr.get("unprovable") or {}).items()},
+            "assumed": {f"{i}:{k}": v for i, sr in enumerate(sys_rows) for k, v in (sr.get("assumed") or {}).items()},
+        }
+
+    def s_bar_right(sy: dict[str, Any] | None, nm: str) -> bool:
+        """#8888: the estate's operating JCL jobs on the S0-S4 ladder, equal width beside L0-L5. Returns True if a
+        sub-caption line was drawn underneath the bar."""
+        if sy is None:
+            s.rect(r_x, y + 5, r_w, bar_h, "track", rx=4, title=f"{nm}: no JCL jobs")
+            s.text(r_x + 12, y + 23, "No JCL jobs", cls="t3", size=12.5)
+            return False
+        if sy.get("jobs") is None:
+            s.rect(r_x, y + 5, r_w, bar_h, "track", rx=4, title=f"{nm}: JCL jobs not measured")
+            s.text(r_x + 12, y + 23, "Jobs: not measured", cls="t3", size=12.5)
+            return False
+        if sy["jobs"] == 0:
+            s.rect(r_x, y + 5, r_w, bar_h, "track", rx=4, title=f"{nm}: no JCL job in the estate")
+            s.text(r_x + 12, y + 23, "No JCL jobs", cls="t3", size=12.5)
+            return False
+        if sy.get("denominator") == "operating" and sy.get("of") == 0:  # #10208: every job is build / unclassified
+            cl = sy.get("classes") or {}
+            s.rect(r_x, y + 5, r_w, bar_h, "track", rx=4, title=f"{nm}: no operating batch job")
+            s.text(r_x + 12, y + 23, f"No operating jobs (of {sy['jobs']}: {cl.get('build') or 0} build, "
+                   f"{cl.get('unclassified') or 0} uncl.)", cls="t3", size=12)  # fmt: skip
+            return False
+        vals = [sy["levels"].get(lv) or 0 for lv, _ in S_STATES]
         stacked(
             s,
             r_x,
@@ -474,12 +522,38 @@ def render(prog: dict[str, Any]) -> str:
             r_w,
             bar_h,
             vals,
-            ["m0", "m1", "m2", "track"],
-            [f"{nm}: {v} {lab}" for v, (_, lab) in zip(vals, L5_STATES)],
-            label_cls=["on-dark", "on-dark", "on-light", "t2"],
-            names=[short for short, _ in L5_STATES],
+            [f"sy{i}" for i in range(len(S_STATES))],
+            [f"{nm}: {v} job{'s' * (v != 1)} at {lv} ({lab})" for v, (lv, lab) in zip(vals, S_STATES)],
+            label_cls=SY_LABEL_CLS,
+            names=[lv for lv, _ in S_STATES],
             min_w=22,
         )
+        s1_n = sy["levels"].get("S1")
+        s2_n = sy["levels"].get("S2") or 0
+        of = sy.get("of", sy["jobs"])
+        what = "operating" if sy.get("denominator") == "operating" else "jobs"
+        parts = []
+        if s1_n is not None:
+            parts.append(f"S1: {s1_n + s2_n}")
+        parts.append(f"S2: {s2_n} / {of} {what}")
+        cl = sy.get("classes") or {}
+        if sy.get("denominator") == "operating" and cl:
+            b_n, u_n = cl.get("build") or 0, cl.get("unclassified") or 0
+            extra = [f"{b_n} build" if b_n else "", f"{u_n} uncl." if u_n else ""]
+            extra = [x for x in extra if x]
+            if extra:
+                parts[-1] += f" ({', '.join(extra)})"
+        n_unp = len(sy.get("unprovable") or {})
+        n_asm = len(sy.get("assumed") or {})
+        if n_unp:
+            parts.append(f"{n_unp} unprovable")
+        if n_asm:
+            parts.append(f"{n_asm} assumed")
+        if sy.get("job_cases") and not s2_n:
+            n = len(sy["job_cases"])
+            parts.append(f"{n} case{'s' * (n != 1)} not in CI")
+        s.text(r_x, y + bar_h + 19, " · ".join(parts), cls="t3", size=11.5)
+        return True
 
     def size_line(z: dict[str, Any] | None) -> str:
         if not z:
@@ -490,10 +564,10 @@ def render(prog: dict[str, Any]) -> str:
             parts.append(f"{z['jcl_jobs']} jobs")
         return " · ".join(parts)
 
-    def ladder_row(nm: str, e: dict[str, Any], e5: dict[str, Any] | None, bold: bool = False) -> None:
+    def ladder_row(nm: str, e: dict[str, Any], bold: bool = False) -> None:
         nonlocal y
         lv = e["levels"]
-        vals = [lv["L0"], lv["L1"], lv["L2"], lv["L3"], lv["L4"] + lv["L5"]]
+        vals = [lv["L0"], lv["L1"], lv["L2"], lv["L3"], lv["L4"], lv["L5"]]
         sub = size_line(e.get("size"))
         if sub:
             s.text(PAD, y + 18, nm, cls="t1", size=14.5, weight=700 if bold else 500)
@@ -507,69 +581,14 @@ def render(prog: dict[str, Any]) -> str:
             bar_w,
             bar_h,
             vals,
-            [f"lv{i}" for i in range(5)],
-            [
-                f"{nm}: {v} at {LEVELS[i][0]} {LEVELS[i][1]}" + (" or above" if i == 4 else "")
-                for i, v in enumerate(vals)
-            ],
-            label_cls=["on-light", "on-light", "on-light", "on-dark", "on-light"],
-            names=[lv_ for lv_, _, _ in LEVELS[:5]],
+            [f"lv{i}" for i in range(6)],
+            [f"{nm}: {v} at {LEVELS[i][0]} {LEVELS[i][1]}" for i, v in enumerate(vals)],
+            label_cls=LADDER_LABEL_CLS,
+            names=[lv_ for lv_, _, _ in LEVELS],
             min_w=22,
         )
-        l5_bar(e5, nm)
-        y += row_h
-        if e.get("system"):
-            s_bar(e["system"], nm)
-
-    def s_bar(sy: dict[str, Any], nm: str) -> None:
-        """#8888: the estate's jobs on the S ladder, a thin bar under its program row; unmeasured levels say so."""
-        nonlocal y
-        h = 16
-        s.text(bar_x - 10, y + 12, "S", cls="t3", size=12, weight=700, anchor="end")
-        if sy.get("jobs") is None:
-            s.rect(bar_x, y, bar_w, h, "track", rx=3, title=f"{nm}: JCL jobs not measured")
-            s.text(r_x, y + 12, "Jobs: not measured", cls="t3", size=12)
-        elif sy["jobs"] == 0:
-            s.rect(bar_x, y, bar_w, h, "track", rx=3, title=f"{nm}: no JCL job in the estate")
-            s.text(r_x, y + 12, "No JCL jobs", cls="t3", size=12)
-        elif sy.get("denominator") == "operating" and sy.get("of") == 0:  # #10208: every job is build / unclassified
-            cl = sy.get("classes") or {}
-            s.rect(bar_x, y, bar_w, h, "track", rx=3, title=f"{nm}: no operating batch job")
-            s.text(r_x, y + 12, f"No operating jobs (of {sy['jobs']}: {cl.get('build') or 0} build, "
-                   f"{cl.get('unclassified') or 0} unclassified)", cls="t3", size=12)  # fmt: skip
-        else:
-            vals = [sy["levels"].get(lv) or 0 for lv, _ in S_STATES]
-            stacked(
-                s,
-                bar_x,
-                y,
-                bar_w,
-                h,
-                vals,
-                [f"sy{i}" for i in range(len(S_STATES))],
-                [f"{nm}: {v} job{'s' * (v != 1)} at {lv} ({lab})" for v, (lv, lab) in zip(vals, S_STATES)],
-                label_min=40,
-                label_cls=SY_LABEL_CLS,
-                names=[lv for lv, _ in S_STATES],
-                min_w=22,
-            )
-            s1_n = sy["levels"].get("S1")
-            s2_n = sy["levels"].get("S2") or 0
-            of = sy.get("of", sy["jobs"])
-            # #10208: the bar counts operating jobs only, cumulative (S2 needs S1); say the total next to every bar
-            what = "operating jobs" if sy.get("denominator") == "operating" else "jobs"
-            if s1_n is not None:
-                line = f"S1 wired: {s1_n + s2_n} · S2 chain-proven: {s2_n} of {of} {what}"
-            else:
-                line = f"S2 chain-proven: {s2_n} of {of} {what}"
-            cl = sy.get("classes") or {}
-            if sy.get("denominator") == "operating" and cl:
-                line += f" (of {sy['jobs']}: {cl.get('build') or 0} build, {cl.get('unclassified') or 0} unclassified)"
-            if sy.get("job_cases") and not s2_n:
-                n = len(sy["job_cases"])
-                line += f" · {n} job case{'s' * (n != 1)} written, not yet run in CI"
-            s.text(r_x, y + 12, line, cls="t3", size=12)
-        y += h + 12
+        has_cap = s_bar_right(e.get("system"), nm)
+        y += 54 if has_cap else 44
 
     def band(num: int, title: str, sub: str) -> None:
         nonlocal y
@@ -581,41 +600,35 @@ def render(prog: dict[str, Any]) -> str:
             s.text(PAD, y + 35 + 20 * k, line, cls="t3", size=13.5)
         y += 48 + 20 * sub.count("\n")
 
-    # how to read the rows: the six steps, defined once, right above the bars that use them (owner 2026-11-21: the key
-    # was at the top of the slide, a screen away from the rows)
-    lw = (W - 2 * PAD) / len(LEVELS)
-    for i, (lv, name, desc) in enumerate(LEVELS):
-        x = PAD + i * lw
-        s.rect(x, y - 2, 18, 18, f"lv{i}", rx=4, title=f"{lv} {name}: {desc}")
-        s.text(x + 26, y + 13, f"{lv} {name}", cls="t1", size=15, weight=700)
-        s.text(x + 26, y + 33, desc, cls="t3", size=13)
-    y += 66
-    # column heads, and the L5 legend (its own colours: L5 is a different kind of test)
-    s.text(bar_x, y + 4, "Levels L0-L4: how far each program has climbed", cls="t2", size=13.5, weight=700)
-    s.text(r_x, y + 4, "L5: the planted-bug test", cls="t2", size=13.5, weight=700)
-    lx = r_x
-    for i, (short, lab) in enumerate(L5_STATES):
-        s.rect(lx, y + 14, 12, 12, ["m0", "m1", "m2", "track"][i], rx=2)
-        s.text(lx + 17, y + 25, short, cls="t3", size=12.5)
-        lx += 17 + 7.2 * len(short) + 14
-    y += 40
-    # #8888: the S ladder's legend, under the column heads (its own colours: a second axis, per job, not per program)
-    # one line, like the L5 key: short names here, the full meaning in each bar segment's title
-    s.text(bar_x, y + 4, "S: operating batch jobs on the system ladder (a second axis, per job, the thin bar; "
-           "each level needs the one below)", cls="t2", size=13.5, weight=700)  # fmt: skip
-    lx = bar_x
-    y += 14
-    for i, (lv, short) in enumerate(S_SHORT):
-        s.rect(lx, y, 12, 12, f"sy{i}", rx=2)
-        txt = f"{lv} {short}"
-        s.text(lx + 17, y + 11, txt, cls="t3", size=12.5)
-        lx += 17 + 6.6 * len(txt) + 14
+    # Aligned 50/50 legends directly above their corresponding bar columns (L0-L5 left, S0-S4 right)
+    leg_h = 114
+    cell_w = (bar_w - 28) / 3
+    # Left legend card: Program ladder (L0-L5)
+    s.rect(bar_x, y, bar_w, leg_h, "card", rx=8)
+    s.text(bar_x + 14, y + 22, "Program ladder (L0–L5): per COBOL program", cls="t1", size=13.5, weight=700)
+    for i, (lv, short, sub) in enumerate(LEVELS_LEGEND):
+        r_, c_ = divmod(i, 3)
+        cx, cy = bar_x + 14 + c_ * cell_w, y + 36 + r_ * 38
+        _, full_name, full_desc = LEVELS[i]
+        s.rect(cx, cy, 13, 13, f"lv{i}", rx=3, title=f"{lv} {full_name}: {full_desc}")
+        s.text(cx + 19, cy + 11, f"{lv} {short}", cls="t1", size=12.5, weight=700)
+        s.text(cx + 19, cy + 26, sub, cls="t3", size=11.5)
+    # Right legend card: System ladder (S0-S4)
+    s.rect(r_x, y, r_w, leg_h, "card", rx=8)
+    s.text(r_x + 14, y + 22, "System ladder (S0–S4): per operating JCL job", cls="t1", size=13.5, weight=700)
+    for i, (lv, short, sub) in enumerate(S_LEGEND):
+        r_, c_ = divmod(i, 3)
+        cx, cy = r_x + 14 + c_ * cell_w, y + 36 + r_ * 38
+        s.rect(cx, cy, 13, 13, f"sy{i}", rx=3, title=f"{lv}: {S_STATES[i][1]}")
+        s.text(cx + 19, cy + 11, f"{lv} {short}", cls="t1", size=12.5, weight=700)
+        s.text(cx + 19, cy + 26, sub, cls="t3", size=11.5)
     s_measured = next((e["system"]["measured"] for e in estates.values() if e.get("system")), None)
     if s_measured is not None:  # said once here, not on every row: a level with no measure counts no job
         unmeasured = [lv for lv, _ in S_STATES if lv not in s_measured]
         if unmeasured:
-            s.text(lx + 6, y + 11, f"({', '.join(unmeasured)} not measured yet)", cls="t3", size=12.5)
-    y += 36
+            cx, cy = r_x + 14 + 2 * cell_w, y + 36 + 38
+            s.text(cx, cy + 16, f"({', '.join(unmeasured)} not measured yet)", cls="t3", size=11.5)
+    y += leg_h + 24
 
     band(
         1,
@@ -625,11 +638,14 @@ def render(prog: dict[str, Any]) -> str:
            if fresh.get("blind") else "no blind codebase has been measured yet."),
     )  # fmt: skip
     for key, e in sorted(estates.items(), key=lambda kv: -kv[1]["programs"]):
-        ladder_row(ESTATE_NAMES.get(key, key), e, m5.get(key))
+        ladder_row(ESTATE_NAMES.get(key, key), e)
     s.add(f'<line x1="{PAD + name_w}" x2="{W - PAD}" y1="{y + 4}" y2="{y + 4}" class="rule-soft"/>')
-    y += 8
-    ladder_row("All real codebases", {"levels": total, "programs": n_prog, "size": tot.get("size")}, det["total"],
-               bold=True)  # fmt: skip
+    y += 10
+    ladder_row(
+        "All real codebases",
+        {"levels": total, "programs": n_prog, "size": tot.get("size"), "system": _sum_system(estates)},
+        bold=True,
+    )
     notes = []
     if n_net:
         parts = [f"{net[f]} {lab}" for f, lab in progress_report.NETTED_CLASSES if net.get(f)]
@@ -709,45 +725,72 @@ def render(prog: dict[str, Any]) -> str:
             f"translate only, nothing proven. The scanner reads {lp} of their {lh} planted traps correctly.",
         )
         for key, e in tests.items():
-            ladder_row(TEST_ESTATE_NAMES.get(key, key), e, det.get("test_estates", {}).get(key))
+            ladder_row(TEST_ESTATE_NAMES.get(key, key), e)
         for lv in levels:
             s.text(PAD, y + 18, lv["name"], cls="t1", size=14.5, weight=500)
-            s.text(PAD, y + 35, f"Level {lv['region']} · {lv['about']}", cls="t3", size=12.5)
+            s.text(PAD, y + 35, f"Level {lv['region']} · {lv['about']}", cls="t3", size=12)
             n = lv["programs"]
             built = f"built {lv['built']} of {lv['constructs']} planned constructs ({lv['built_pct'] or 0:.0f}%)"
-            if n:
-                s.rect(bar_x, y + 5, bar_w, bar_h, "lv0", rx=4, title=f"{lv['name']}: {n} programs at L0")
-                s.text(bar_x + 12, y + 23, f"L0 · {n} program{'s' * (n != 1)}, {lv['jobs']} job{'s' * (lv['jobs'] != 1)}",
-                       cls="on-light", size=13.5, weight=700)  # fmt: skip
-                s.text(bar_x + bar_w - 12, y + 23, built, cls="on-light", size=13, weight=600, anchor="end")
-            else:
-                s.rect(bar_x, y + 5, bar_w, bar_h, "track", rx=4, title=f"{lv['name']}: no program at the pin yet")
-                s.text(bar_x + 12, y + 23, "no program yet", cls="t2", size=13.5, weight=600)
-                s.text(bar_x + bar_w - 12, y + 23, built, cls="t2", size=13, weight=600, anchor="end")
             fr = lv.get("first_run")
             tr = (fr or {}).get("translate")
             now = lv.get("latest_translate")
             # the first-time number is measured once (rule 5) and never replaced; a later re-measure is development data
-            # and is shown beside it, both translate-only: nothing run or proven
+            # and is shown beside it, both translate-only (L0/L1): nothing run or proven
+            run = now or tr
             if now:
                 left = f"translated {now['whole']} of {now['programs']} whole"
                 right = f"first run {fr['date']}: {tr['whole']} of {tr['programs']}" if tr else "no first run"
-                tip = (f"{lv['name']}: {now['whole']} of {now['programs']} programs whole, {now['translated']} of "
-                       f"{now['statements']} statements ({now['date']}, {now['key']}, development data); first run "
-                       + (f"{fr['date']}: {tr['whole']} of {tr['programs']} whole. " if tr else "pending. ")
-                       + "Translate only: nothing run or proven")  # fmt: skip
             elif tr:
                 left = f"translated {tr['whole']} of {tr['programs']} whole"
                 right = f"first run {fr['date']}"
-                tip = (f"{lv['name']}: first run {fr['date']}: {tr['whole']} of {tr['programs']} programs whole, "
-                       f"{tr['holes']} with holes. Translate only: nothing run or proven")  # fmt: skip
             else:
-                left, right = "L5 not yet started", "first run pending"
-                tip = f"{lv['name']}: translation first run pending"
-            s.rect(r_x, y + 5, r_w, bar_h, "track", rx=4, title=tip)
-            s.text(r_x + 12, y + 23, left, cls="t2", size=13.5, weight=600)
-            s.text(r_x + r_w - 12, y + 23, right, cls="t3", size=13, anchor="end")
-            y += 46
+                left, right = "Translate not yet run", "first run pending"
+            if run and run.get("programs"):
+                l1_n = run["whole"]
+                l0_n = run["programs"] - l1_n
+                stacked(
+                    s,
+                    bar_x,
+                    y + 5,
+                    bar_w,
+                    bar_h,
+                    [l0_n, l1_n],
+                    ["lv0", "lv1"],
+                    [
+                        f"{lv['name']}: {l0_n} at L0 (not whole)",
+                        f"{lv['name']}: {l1_n} at L1 Translates whole (translate only)",
+                    ],
+                    label_cls=["on-light", "on-light"],
+                    names=["L0", "L1"],
+                    min_w=22,
+                )
+            elif n:
+                s.rect(bar_x, y + 5, bar_w, bar_h, "lv0", rx=4, title=f"{lv['name']}: {n} programs at L0")
+                s.text(bar_x + 12, y + 23, f"L0 · {n} program{'s' * (n != 1)}", cls="on-light", size=12.5, weight=700)
+            else:
+                s.rect(bar_x, y + 5, bar_w, bar_h, "track", rx=4, title=f"{lv['name']}: no program at the pin yet")
+                s.text(bar_x + 12, y + 23, "no program yet", cls="t2", size=12.5, weight=600)
+            s.text(bar_x, y + bar_h + 19, left, cls="t3", size=11.5)
+            s.text(bar_x + bar_w, y + bar_h + 19, right, cls="t3", size=11.5, anchor="end")
+            # Right bar: S0-S4 batch job status for this practice level
+            jobs_n = lv.get("jobs") or 0
+            if jobs_n:
+                s.rect(
+                    r_x,
+                    y + 5,
+                    r_w,
+                    bar_h,
+                    "sy0",
+                    rx=4,
+                    title=f"{lv['name']}: {jobs_n} job{'s' * (jobs_n != 1)} at S0 (jobs inventoried; S1–S4 not measured yet)",
+                )
+                s.text(r_x + 12, y + 23, f"S0 · {jobs_n} job{'s' * (jobs_n != 1)}", cls="on-light", size=12.5, weight=700)
+                s.text(r_x + r_w - 12, y + 23, "S1–S4 not measured yet", cls="on-light", size=11.5, weight=600, anchor="end")
+            else:
+                s.rect(r_x, y + 5, r_w, bar_h, "track", rx=4, title=f"{lv['name']}: no JCL job at the pin")
+                s.text(r_x + 12, y + 23, "No JCL jobs", cls="t3", size=12.5)
+            s.text(r_x, y + bar_h + 19, built, cls="t3", size=11.5)
+            y += 54
     y += 40
 
     # ---------------------------------------------------------------- results by age of code
@@ -982,7 +1025,6 @@ def render(prog: dict[str, Any]) -> str:
     .on-dark {{ fill: #ffffff; }} .on-light {{ fill: #0b0b0b; }}
     {"".join(f".lv{i} {{ fill: {c}; }} " for i, c in enumerate(LADDER_DARK))}
     {"".join(f".s{i} {{ fill: {c}; }} " for i, c in enumerate(STATUS_DARK))}
-    {"".join(f".m{i} {{ fill: {c}; }} " for i, c in enumerate(L5_DARK))}
     {"".join(f".sy{i} {{ fill: {c}; }} " for i, c in enumerate(SY_DARK))}
     .st-good {{ fill: #3ccf98; }} .st-warn {{ fill: none; stroke: #c98500; stroke-width: 2; }}
     .st-warn-fill {{ fill: #c98500; }} .st-none {{ fill: none; stroke: #8a8984; stroke-width: 2; }}

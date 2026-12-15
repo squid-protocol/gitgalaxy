@@ -6,6 +6,11 @@
       "kind": "defect",
       "summary": "The key's MOVE-truncation reader does not apply COPY ... REPLACING, so it cannot size a record that exists only under its replaced name; the engine (after #4457) reports these real truncations (SAM1 WS-CUST-REC 387 -> WS-CUST-CONTACT-REC 69)."
     },
+    "answer_key_pli_omits_function_ref": {
+      "issue": 10722,
+      "kind": "deliberate",
+      "summary": "The PL/I answer key records only CALL statements as intra-program edges, not parenthesised function references to internal procedures (DSF R0013101.pli line 556: `IF P020_PERSON_IKKE_I_B01 (...)`). The engine now captures parenthesised calls to internal PROCs and declared ENTRY names (CALL-PLI-007/008)."
+    },
     "engine_dead_is_unreferenced_by_name": {
       "issue": 2806,
       "kind": "deliberate",
@@ -2887,6 +2892,7 @@
         "engine | intra-program edges | src/GML/FO04F1X1.cobol | LES -> GO TO LES | fn": "engine_drops_self_transfer",
         "engine | intra-program edges | src/GML/FO04F1X1.cobol | LES-KORT -> GO TO LES-KORT | fn": "engine_drops_self_transfer",
         "engine | intra-program edges | src/GML/FO04F1X1.cobol | LES-PARAM -> GO TO LES-PARAM | fn": "engine_drops_self_transfer",
+        "engine | intra-program edges | src/GML/R0013101.pli | R001310 -> CALL P020_PERSON_IKKE_I_B01 | fp": "answer_key_pli_omits_function_ref",
         "engine | intra-program edges | src/GML/R001BYDL.cobol | 1000 -> GO TO 1000 | fn": "engine_drops_self_transfer",
         "engine | unit extents | src/GML/R001NN11.pli | P105_BEHANDLE_A1 L43-69 | fn": "engine_unit_end_counts_noncode_lines",
         "engine | unit extents | src/GML/R001NN11.pli | P105_BEHANDLE_A1 L43-77 | fp": "engine_unit_end_counts_noncode_lines"
@@ -3213,7 +3219,7 @@
         },
         "intra-program edges": {
           "engine": {
-            "got": 225,
+            "got": 226,
             "tp": 225,
             "truth": 232
           },

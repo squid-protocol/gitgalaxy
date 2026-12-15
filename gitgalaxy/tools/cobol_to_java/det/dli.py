@@ -64,13 +64,13 @@ class BmpPcbs(list):
 
 
 def bmp_pcbs(proc: S.Procedure) -> BmpPcbs | None:
-    """The PCBs of a non-CICS program entered by PROCEDURE DIVISION USING io-pcb db-pcb ... that issues EXEC DLI, else
-    None (a program with a USING and EXEC DLI but no ENTRY 'DLITCBL'). Needs at least the I/O PCB and one DB PCB."""
+    """The PCBs of a non-CICS BMP or MPP program entered by PROCEDURE DIVISION USING io-pcb [alt/db-pcb ...] that
+    issues EXEC DLI (needs >= 2 PCBs: I/O + DB) or CALL 'CBLTDLI' (allows 1-PCB I/O-only MPPs, register I7)."""
     using = proc.division_using if proc.division_using else proc.using
     stmts = [x for q in proc.paragraphs for x in S.walk(q.body)]
-    if len(using) < 2 or not (
-        uses_exec(x.text for x in stmts if x.kind == "EXEC") or any(x.kind == "CALL" and _is_cbltdli(x) for x in stmts)
-    ):
+    has_exec = uses_exec(x.text for x in stmts if x.kind == "EXEC")
+    has_cbltdli = any(x.kind == "CALL" and _is_cbltdli(x) for x in stmts)
+    if not ((has_cbltdli and len(using) >= 1) or (has_exec and len(using) >= 2)):
         return None
     out = BmpPcbs(u.upper() for u in using[1:])
     out.io = using[0].upper()
@@ -97,11 +97,13 @@ def call(gen: Any, s: S.Stmt, ind: str) -> list[str]:
     args = s.data["args"]
     if s.phrases:
         raise Untranslatable(f"CALL {name}: ON EXCEPTION / OVERFLOW phrases are not modelled")
-    # #10046: IBM's explicit GSAM OPEN / CLSE may leave the I/O area out; the function is a data item, so not named
-    if len(args) == 2:
+    # #10046: IBM's explicit GSAM OPEN / CLSE may leave the I/O area out (batch ENTRY 'DLITCBL' stays refused);
+    # in a BMP / MPP (BmpPcbs, register I7) a 2-arg call is valid for IMS TM PURG without an I/O area.
+    if len(args) == 2 and not isinstance(pcbs, BmpPcbs):
         raise Untranslatable(f"CALL {name}: a call with no I/O area is not modelled (IBM lets GSAM's explicit OPEN "
                              "and CLSE calls leave it out)")  # fmt: skip
-    if not 3 <= len(args) <= 18:
+    min_args = 2 if isinstance(pcbs, BmpPcbs) else 3
+    if not min_args <= len(args) <= 18:
         raise Untranslatable(f"CALL {name}: a function, a PCB, an I/O area and up to 15 SSAs expected")
     if any(m != "REFERENCE" or not isinstance(a, E.Ref) for m, a in args):
         raise Untranslatable(f"CALL {name}: items BY REFERENCE expected")
@@ -109,17 +111,18 @@ def call(gen: Any, s: S.Stmt, ind: str) -> list[str]:
     first = gen.resolve(refs[0])
     if (getattr(first, "usage", None) or "").upper() in BINARY:
         raise Untranslatable(f"CALL {name}: the parameter-count form (a binary count first) is not modelled")
-    if isinstance(pcbs, BmpPcbs) and refs[1].name.upper() == pcbs.io:
-        raise Untranslatable(f"CALL {name}: the I/O PCB {refs[1].name} (IMS TM message calls) is not modelled")
-    if refs[1].name.upper() not in pcbs or refs[1].subscripts or refs[1].refmod is not None:
+    valid_pcb = refs[1].name.upper() in pcbs or (isinstance(pcbs, BmpPcbs) and refs[1].name.upper() == pcbs.io)
+    if not valid_pcb or refs[1].subscripts or refs[1].refmod is not None:
         raise Untranslatable(f"CALL {name}: the PCB {refs[1].name} is not one IMS passed at ENTRY '{ENTRY}'")
     fields = ", ".join(gen.field_expr(r) for r in refs)
     rc = gen.field_expr(E.Ref("RETURN-CODE"))
-    return [f"{ind}DetDli.call({fields});", f"{ind}Cobol.store({rc}, BigDecimal.ZERO, false, CS);"]
+    lines = [f"{ind}DetDli.call({fields});", f"{ind}Cobol.store({rc}, BigDecimal.ZERO, false, CS);"]
+    return lines if gen.ports is None else gen.ports.dli("CBLTDLI", refs[1].name, lines, ind)  # #10906
 
 
 # ---- EXEC DLI under CICS (#5278): SCHD PSB, TERM, the gets and the writes; the other commands stay holes by name ------------------
-_EXEC_DLI = re.compile(r"(?is)\s*EXEC\s+DLI\s+(.*?)\s*(?:END-EXEC\s*\.?)?\s*$")
+# the body ends at a non-blank (or is empty), possessive blanks: linear (#3641)
+_EXEC_DLI = re.compile(r"(?is)\A\s*EXEC\s+DLI\s++((?:.*?\S)??)\s*+(?:END-EXEC\s*+\.?)?\s*+$")
 _ID = "[A-Z0-9" + "-]"  # a COBOL name: built from parts, a dense regex literal trips X-Ray's entropy check
 _SCHD = re.compile(
     r"(?is)SCHD\s+PSB\s*\(\s*"
@@ -136,7 +139,7 @@ _NOT = chr(0xAC)  # the EBCDIC "not" sign
 _OPS = {"=": "EQ", ">": "GT", "<": "LT", ">=": "GE", "<=": "LE", _NOT + "=": "NE", "=" + _NOT: "NE"}
 _OPS.update({w: w for w in ("EQ", "GT", "LT", "GE", "LE", "NE")})
 _WHERE = re.compile(
-    r"(?is)\s*(?P<f>" + _ID + r"{1,8})\s*(?P<op>[<>=" + _NOT + r"]{1,2}|[EGLN][QTEA]|[EGLN]E)\s*(?P<v>\S+)\s*"
+    r"(?is)\A\s*(?P<f>" + _ID + r"{1,8})\s*(?P<op>[<>=" + _NOT + r"]{1,2}|[EGLN][QTEA]|[EGLN]E)\s*(?P<v>\S+)\s*"
 )
 
 
@@ -218,7 +221,7 @@ def _get(gen: Any, verb: str, rest: str, ind: str) -> list[str]:
 
 def uses_exec(texts: Any) -> bool:
     """Whether any of the EXEC statements' texts is EXEC DLI (the program then has the DIB, IBM's DLI interface block)."""
-    return any(re.match(r"(?is)\s*EXEC\s+DLI\b", t) for t in texts)
+    return any(re.match(r"(?is)\A\s*EXEC\s+DLI\b", t) for t in texts)
 
 
 def dib_records() -> list:
@@ -234,6 +237,17 @@ def dib_records() -> list:
 
 
 def command(gen: Any, text: str, ind: str) -> list[str]:
+    """One EXEC DLI command's Java; under proto `ports` as a call on the port (#10906)."""
+    lines = _command(gen, text, ind)
+    m = _EXEC_DLI.match(text)
+    if gen.ports is None or m is None:
+        return lines
+    body = m.group(1)
+    segment = re.search(r"(?i)\bSEGMENT\s*\(\s*(" + _ID + r"+)\s*\)", body)
+    return gen.ports.dli(f"DLI {body.split()[0]}", segment and segment.group(1), lines, ind)
+
+
+def _command(gen: Any, text: str, ind: str) -> list[str]:
     """One EXEC DLI command of a CICS program: SCHD PSB(...) [NODHABEND] and TERM, DIBSTAT answered."""
     from gitgalaxy.tools.cobol_to_java.det.cics_common import Untranslatable, jstr
 

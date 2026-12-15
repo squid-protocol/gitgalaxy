@@ -333,7 +333,8 @@ def test_verdict_policy():
         }
     )
     entries = [entry(s) for s in ("ok", "quad+", "cube+", "unk+", "late+")] + [entry("(?:p++)+")]
-    assert outcomes(entries, runner) == ["safe", "warn", "fail", "unknown", "over-budget", "warn"]
+    # Quadratic fails since the #3641 linear sweep (FAIL_RANK 2); the possessive form stays advisory (warn).
+    assert outcomes(entries, runner) == ["safe", "fail", "fail", "unknown", "over-budget", "warn"]
 
 
 def test_fails_only_when_worse_than_what_it_replaced():
@@ -361,8 +362,8 @@ def test_a_fuzz_estimate_fails_only_when_python_is_slow_on_the_attack(monkeypatc
 
 
 def test_previous_patterns_are_analysed_only_for_would_be_failures():
-    runner = fake({"quad+": poly(2)})
-    rr.judge([entry("quad+", previous=[("before+", 0)])], runner)
+    runner = fake({"lin+": poly(rr.FAIL_RANK - 1)})
+    rr.judge([entry("lin+", previous=[("before+", 0)])], runner)
     assert "before+" not in runner.asked
 
 
@@ -453,7 +454,8 @@ def test_an_unchanged_tree_still_runs_the_canary(repo, capsys, monkeypatch):
 def test_the_real_analyser_agrees_with_the_policy():
     entries = [entry(r"^(a+)+$"), entry(r"^abc$"), entry(r"(?s)\A\s*x"), entry("\U0001f600+x"), entry(r"a*a*a*$")]
     entries += [entry(r"^(?i:(a+)+)$"), entry(r"(?m:^)(?i:abc)(?s:.)(?m:$)"), entry(r"^(x)?(?(1)y|z)$")]
-    assert outcomes(entries, rr.run_recheck) == ["fail", "safe", "safe", "warn", "fail", "fail", "safe", "safe"]
+    # `\U0001f600+x` is quadratic in Python too (an unanchored search retries every start of a long emoji run).
+    assert outcomes(entries, rr.run_recheck) == ["fail", "safe", "safe", "fail", "fail", "fail", "safe", "safe"]
 
 
 def test_a_catastrophic_pattern_built_in_a_function_turns_the_run_red(repo, capsys, monkeypatch):
@@ -564,3 +566,45 @@ def test_shards_are_dealt_and_rejoined_in_order(monkeypatch, tmp_path):
     monkeypatch.setattr(rr, "_run_shard", lambda _pkg, shard: [{"echo": i["source"]} for i in shard])
     items = [{"source": f"p{n}", "flags": ""} for n in range(8)]
     assert [v["echo"] for v in rr.run_recheck(items)] == [i["source"] for i in items]
+
+
+# ---------------------------------------------------------------- keys survive a Unicode upgrade (#11021)
+
+
+@pytest.mark.parametrize("name", rr.IDENTIFIER_CLASSES)
+def test_a_baseline_key_names_each_identifier_class(name):
+    contents = dict(rr.identifier_classes())[name]
+    assert rr.baseline_key(entry(f"^[{contents}]+x", flags=8)) == f"8:^[<{name}>]+x"
+
+
+def test_a_baseline_key_names_the_classes_of_a_composed_pattern():
+    classes = dict(rr.identifier_classes())
+    source = f"([{classes['ID_START']}$][{classes['ID_CONTINUE']}]*)[^{classes['CAPITAL']}]"
+    assert rr.baseline_key(entry(source)) == "0:([<ID_START>$][<ID_CONTINUE>]*)[^<CAPITAL>]"
+
+
+def test_two_unicode_versions_give_one_key(monkeypatch):
+    keys = []
+    for contents in ("a-z", "a-z\U000105c0-\U000105f3"):
+        monkeypatch.setattr(rr, "identifier_classes", lambda c=contents: (("ID_START", c),))
+        keys.append(rr.baseline_key(entry(f"[{contents}]+$")))
+    assert keys == ["0:[<ID_START>]+$"] * 2
+
+
+def test_a_pattern_without_an_identifier_class_keeps_its_key():
+    assert rr.baseline_key(entry(r"\s*[A-Za-z_]\w*$", flags=2)) == r"2:\s*[A-Za-z_]\w*$"
+
+
+def test_no_committed_baseline_key_holds_an_expanded_unicode_class():
+    failing = json.loads(rr.BASELINE.read_text(encoding="utf-8"))["failing"]
+    # U+00AA is the first non-ASCII letter: every expanded identifier class but VIRAMA holds it, on any Unicode.
+    assert [key[:80] for key in failing if "\u00aa" in key] == []
+
+
+def test_the_sweep_runs_the_pr_gates_python():
+    pinned = {}
+    for name in ("small-audits.yml", "redos-recheck-sweep.yml"):
+        text = (rr.REPO_ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
+        pinned[name] = set(re.findall(r'python-version: "([^"]+)"', text))
+        assert "python3 tests/tools/redos_recheck.py" not in text  # the image's own interpreter
+    assert pinned["redos-recheck-sweep.yml"] == pinned["small-audits.yml"] != set()

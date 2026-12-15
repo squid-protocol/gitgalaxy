@@ -46,7 +46,7 @@ SYSTEM_LOG_QUEUES = frozenset({
     "CESE", "CESO", "CCPI", "CDBC", "CPLI", "CPLD", "CMIG", "CRPO", "CADL", "CAIL", "CRDI", "CSPK", "CEJL",
 })  # fmt: skip
 _INTERNAL_READERS = ("INREADER", "INTRDR")
-_TD_ATTR = re.compile(r"\b(TYPEFILE|OPENTIME|INDIRECTNAME|SYSID|REMOTENAME)\(\s*([^)\s]*)\s*\)", re.IGNORECASE)
+_TD_ATTR = re.compile(r"\b(TYPEFILE|OPENTIME|INDIRECTNAME|SYSID|REMOTENAME)\(\s*+([^)\s]*+)\s*+\)", re.IGNORECASE)
 _INDIRECT_HOPS = 8  # a longer INDIRECTNAME chain is taken as a loop, as the CicsTask runtime does
 _SYMBOL = re.compile(r"^@\w*@$|^&\w+")  # an installation-time symbol, not a queue's name
 

@@ -14,12 +14,19 @@ TERMINAL_JAVA = """\
         return receive(map, null, type);
     }
 
-    /** RECEIVE MAP(map) MAPSET(mapset), recorded as an event with its RESP (NORMAL, or MAPFAIL when empty). */
+    /** RECEIVE MAP(map) MAPSET(mapset), recorded as an event with its RESP: MAPFAIL when empty, else mapInputResp's. */
     public <T> Optional<T> receive(String map, String mapset, Class<T> type) {
         mapInputAfterUctranstSet();
         Optional<T> screen = Optional.ofNullable(received.get(map)).map(type::cast);
-        event("RECEIVE-MAP", "map", map, "mapset", mapset, "resp", screen.isPresent() ? "NORMAL" : "MAPFAIL");
+        event("RECEIVE-MAP", "map", map, "mapset", mapset, "resp", !screen.isPresent() ? "MAPFAIL" : mapInputResp() == 0 ? "NORMAL" : "EOC");
         return screen;
+    }
+
+    /** The RESP of a RECEIVE MAP that received data: EOC (6) on an LUTYPE2 terminal, else NORMAL (0). IBM, EXEC CICS
+     *  RECEIVE MAP: EOC "applies only to logical units", "Default action: ignore the condition"; the map is filled as
+     *  for NORMAL (ASSUMED, X15). */
+    public int mapInputResp() {
+        return root().endOfChain ? 6 : 0;
     }
 
     /** What the operator typed on a cleared screen with the key that started the task (#4005), which an

@@ -31,7 +31,7 @@ KEY = "unpinned_install"
 MAX_FINDINGS = 100
 # A finding is never reported for an unpinned install of one of these first-party shapes.
 _SHA = re.compile(r"^[0-9a-f]{40}$")
-_USES = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^\s'\"#]+)")
+_USES = re.compile(r"^\s*+(?:-\s*+)?uses:\s*+['\"]?([^\s'\"#]+)")
 _PIP = re.compile(r"\bpip3?[ \t]+install\b")
 _NPM = re.compile(r"\b(npm|pnpm|yarn)[ \t]+(?:(?:install|i|add)\b|dlx\b)|\bnpx[ \t]")
 _GEM = re.compile(r"\bgem[ \t]+install\b")

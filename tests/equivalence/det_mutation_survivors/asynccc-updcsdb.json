@@ -1353,6 +1353,18 @@
    ]
   },
   {
+   "id": "d5540cb505",
+   "op": "CON",
+   "line": 206,
+   "before": "protected int paragraphCount() { return 1; }",
+   "after": "protected int paragraphCount() { return 2; }",
+   "verdict": "equivalent",
+   "reason": "UPDCSDB: `next == 1` never reaches `next >= paragraphCount()`: no paragraph can end with `return 1;`, and every GO TO target is below 1 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "efa6ddbfd9",
    "op": "DEL",
    "line": 210,

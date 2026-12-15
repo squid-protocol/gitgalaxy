@@ -89,7 +89,7 @@ def parse(systsin: str) -> Run:
             if seen_dsn:
                 raise Refused("a second DSN command")
             seen_dsn = True
-            m = re.fullmatch(rf"\s*SYSTEM\s*\(\s*({_NAME})\s*\)\s*", rest, re.IGNORECASE)
+            m = re.fullmatch(rf"\A\s*SYSTEM\s*\(\s*({_NAME})\s*\)\s*", rest, re.IGNORECASE)
             if rest.strip() and not m:
                 raise Refused(f"the DSN operand {rest.strip()[:20]!r} ({_OTHER})")
             ssid = m.group(1).upper() if m else None

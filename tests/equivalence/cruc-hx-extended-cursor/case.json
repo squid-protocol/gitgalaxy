@@ -542,6 +542,32 @@
           "AMOUNTI": "0000125"
         }
       }
+    },
+    {
+      "name": "plain-entry-good",
+      "terminal": "HX02 A",
+      "commarea": {
+        "WS-CA": "E"
+      },
+      "plain_entry": true,
+      "aid": "DFHENTER",
+      "receive": {
+        "HXM2": {
+          "ACCTI": "123456",
+          "AMOUNTI": "0000125"
+        }
+      },
+      "why": "#9630: the facade entered by handleTransaction(transid, request): the request object's COMMAREA is copied in at offset 0 and compared after the task"
+    },
+    {
+      "name": "plain-entry-pf5",
+      "terminal": "HX02 A",
+      "commarea": {
+        "WS-CA": "F"
+      },
+      "plain_entry": true,
+      "aid": "DFHPF5",
+      "why": "#9630: the same overload on PF5, WS-CA 'F' in the request object"
     }
   ]
 }

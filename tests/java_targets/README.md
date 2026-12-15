@@ -13,3 +13,7 @@ to prove it again (lay its `port/` over a det port of the case, then run `tests/
 | [`cbsa-inqcust/`](cbsa-inqcust/README.md) | CBSA INQCUST, a CICS customer inquiry | 30/30 scenarios, and 30/30 through the REST facade |
 | [`carddemo-readacct/`](carddemo-readacct/README.md) | CardDemo READACCT (CBACT01C), a batch account extract | 16/16 runs (main run and 15 fault runs) |
 | [`genapp-lgucus01/`](genapp-lgucus01/README.md) | GenApp update customer: LGUCUS01, LGUCDB01, LGUCVS01, LGSTSQ | 56/56 scenarios over four cases, and 56/56 through the facade |
+| [`carddemo-sort-sorttest/`](carddemo-sort-sorttest/README.md) | CardDemo SORTTEST STEP05R (DFSORTST), a DFSORT include-and-sort step | 2/2 runs (SORTOUT 20/20 records, and the `sortin-eof` fault run) |
+| [`carddemo-job-trantype/`](carddemo-job-trantype/README.md) | CardDemo job TRANTYPE, three IDCAMS steps (delete, define, load a KSDS) | compared with the IDCAMS model, 12 cases over four same-shape jobs (no compiler oracle: GnuCOBOL has no IDCAMS) |
+| [`carddemo-acctupdate/`](carddemo-acctupdate/README.md) | CardDemo COACTUPC, a CICS account-update screen (BMS) | 249/249 scenarios, and 249/249 through the REST facade |
+| [`carddemo-codate01/`](carddemo-codate01/README.md) | CardDemo CODATE01, a triggered MQ service under CICS | 17/17 scenarios, and 17/17 through the facade |

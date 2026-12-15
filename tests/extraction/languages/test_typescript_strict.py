@@ -574,3 +574,24 @@ def test_regex_execution_covers_regex_methods_and_literals_8868():
     for line in _REGEX_NEGATIVES_8868:
         assert not rule.search(line), line
     assert not TYPESCRIPT_RULES["test"].search("re.test(s)")
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "<span>Blocked on child</span>",
+        "function ref(on?: boolean): void;",
+        "Effect.runPromise(Effect.provide(effect, layer));",
+    ],
+)
+def test_typescript_listeners_ignores_bare_words_10752(line):
+    """#10752: `on` / `effect` as words (JSX text, a parameter, a variable) are not registrations."""
+    assert not TYPESCRIPT_RULES["listeners"].search(line)
+
+
+@pytest.mark.parametrize(
+    "line",
+    ['emitter.on("data", h);', "watch(src, cb);", "useEffect(() => {}, []);", "el.addEventListener('x', f);"],
+)
+def test_typescript_listeners_keeps_call_forms_10752(line):
+    assert TYPESCRIPT_RULES["listeners"].search(line)

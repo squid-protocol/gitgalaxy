@@ -178,7 +178,8 @@ _SECOND_OPTIONS = {
 
 def parse_exec(text: str) -> tuple[list[str], dict[str, str | None]]:
     """EXEC CICS VERB [VERB2] OPT(arg) OPT ... END-EXEC -> ([verb words], {option: arg text or None})."""
-    body = re.sub(r"(?is)^\s*EXEC\s+CICS\s+|\s*END-EXEC\s*\.?\s*$", "", text).strip()
+    # END-EXEC from the start of its blank run (or right after the EXEC CICS), possessive: linear (#3641)
+    body = re.sub(r"(?is)^\s*EXEC\s+CICS\s+|(?:(?<!\s)\s*+|(?<=\s))END-EXEC\s*+\.?\s*+$", "", text).strip()
     words: list[str] = []
     opts: dict[str, str | None] = {}
     i = 0
@@ -228,10 +229,10 @@ def parse_exec(text: str) -> tuple[list[str], dict[str, str | None]]:
 # ---- the generated DTOs ----------------------------------------------------------------------------------------
 _PROP = re.compile(r"//\s*(.+?)\n(?:\s*//\s*OCCURS\s+(\d+)\s+TIMES\n)?\s*private\s+([\w.<>]+)\s+(\w+);")
 _LIST = re.compile(r"List<(\w+)>")
-_LEAF = re.compile(r"([A-Z0-9-]+):\s*PIC\s+(\S+?)(?:\s+(COMP-3|COMP-5|COMP-4|COMP|BINARY|PACKED-DECIMAL|DISPLAY))?,"
+_LEAF = re.compile(r"(?<![A-Z0-9-])([A-Z0-9-]++):\s*PIC\s+(\S+?)(?:\s+(COMP-3|COMP-5|COMP-4|COMP|BINARY|PACKED-DECIMAL|DISPLAY))?,"
                    r"\s*offset\s+(\d+),\s*(\d+)\s+bytes(?:\s*\(([^)]+)\))?")  # fmt: skip
 _PART = re.compile(r"offset\s+(\d+),\s*(\d+)\s+bytes\s*->\s*([A-Z0-9-]+)")
-_POINTER = re.compile(r"([A-Z0-9-]+):\s*POINTER,\s*offset\s+(\d+),\s*(\d+)\s+bytes(?:\s*\(([^)]+)\))?")
+_POINTER = re.compile(r"(?<![A-Z0-9-])([A-Z0-9-]++):\s*POINTER,\s*offset\s+(\d+),\s*(\d+)\s+bytes(?:\s*\(([^)]+)\))?")
 POINTER_BYTES = 8  # GnuCOBOL's on x86-64, and so the port's storage; IBM's is 4 (oracle_assumptions.md C9)
 IBM_POINTER_BYTES = 4  # Enterprise COBOL's (AMODE 31), as the generated DTOs lay a POINTER out
 _DTO_RECORD = re.compile(r"COBOL record [A-Z0-9-]+ \([^)]*\), (\d+) bytes")

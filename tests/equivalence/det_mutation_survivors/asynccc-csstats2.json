@@ -342,6 +342,18 @@
    ]
   },
   {
+   "id": "ac4ad52c53",
+   "op": "CON",
+   "line": 223,
+   "before": "protected int paragraphCount() { return 1; }",
+   "after": "protected int paragraphCount() { return 2; }",
+   "verdict": "equivalent",
+   "reason": "CSSTATS2: `next == 1` never reaches `next >= paragraphCount()`: no paragraph can end with `return 1;`, and every GO TO target is below 1 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "03b5f7a22b",
    "op": "DEL",
    "line": 284,

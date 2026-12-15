@@ -38,7 +38,9 @@ def _consistent_brains():
     """The shipped brains with every cross-level label mismatch repaired."""
     b = _brains()
     b["composition_file"]["stoich_archetypes"] = list(b["function"]["cluster_names"])
-    comp = list(b["composition_file"]["centroids"])
+    # Repo brains roll up code files only, so their inputs never include non-code labels.
+    noncode = ap.noncode_file_archetypes(b["composition_file"])
+    comp = [c for c in b["composition_file"]["centroids"] if c not in noncode]
     # Keep the repo brain's width (its centroids are fixed); every input a real label.
     b["composition_repo"]["comp_archetypes"] = [
         comp[i % len(comp)] for i in range(len(b["composition_repo"]["comp_archetypes"]))
@@ -84,14 +86,14 @@ def test_trained_baseline_exists_for_the_record():
 
 
 def test_shipped_status_is_honest_today():
-    """Pins the known state of the v2.9.0-corpus brains so a fix (or a new break)
-    shows up here: the composition brain reads stale function labels (DEGRADED),
-    and the repo brain reads labels the composition brain never emits (INVALID)."""
+    """Pins the known state of the shipped brains so a new break shows up here. The
+    v2.13.0-corpus retrain (#4111) chains every level by name: no level is DEGRADED
+    or INVALID, and nothing is withheld (the v2.9.0 brains had composition_file
+    DEGRADED and composition_repo INVALID)."""
     levels = ac.validation_status()["levels"]
-    assert levels["composition_repo"]["state"] == "INVALID"
-    assert levels["composition_repo"]["withheld"]
-    assert levels["composition_file"]["state"] == "DEGRADED"
-    assert not levels["composition_file"]["withheld"]
+    for lvl in ap.LEVELS:
+        assert levels[lvl]["state"] == "VALIDATED", (lvl, levels[lvl])
+        assert not levels[lvl]["withheld"], lvl
 
 
 # ------------------------------------------------------------------ structural checks
@@ -127,9 +129,15 @@ def test_invalid_propagates_up_the_tower():
     assert ap.withheld_levels(b) == {"file", "composition_file", "composition_repo"}
 
 
-def test_unnamed_clusters_are_a_note_not_a_downgrade():
+def test_shipped_file_clusters_are_named():
     probs = ap.structural_problems(_consistent_brains())
-    assert _severities(probs, "file") == ["NOTE"]  # shipped k=18 model is file_cluster_N
+    assert _severities(probs, "file") == []  # names carried by the v2.13.0 retrain (#4111)
+
+
+def test_unnamed_clusters_are_a_note_not_a_downgrade():
+    b = _consistent_brains()
+    b["file"]["cluster_names"] = [f"file_cluster_{i}" for i in range(len(b["file"]["cluster_names"]))]
+    assert _severities(ap.structural_problems(b), "file") == ["NOTE"]
 
 
 # ------------------------------------------------------------------ states
@@ -204,8 +212,23 @@ def _repo_files(n=60):
     ]
 
 
-def test_invalid_repo_level_is_withheld():
+def _invalid_repo_brains():
+    """Consistent brains whose repo level reads no label the file brain emits (INVALID)."""
+    b = _consistent_brains()
+    width = len(b["composition_repo"]["comp_archetypes"])
+    b["composition_repo"]["comp_archetypes"] = [f"Not A File Archetype {i}" for i in range(width)]
+    return _rebake(b)
+
+
+def test_invalid_repo_level_is_withheld(monkeypatch):
+    b = _invalid_repo_brains()
+    monkeypatch.setattr(analysis_lens, "REPO_ARCHETYPE_BRAIN", b["composition_repo"])
+    monkeypatch.setattr(analysis_lens, "FILE_ARCHETYPE_BRAIN", b["composition_file"])
     assert ac.classify_repo(_repo_files()) == (ap.WITHHELD_LABEL, 0.0)
+
+
+def test_shipped_repo_level_is_not_withheld():
+    assert "composition_repo" not in ac.withheld_levels()
 
 
 def test_valid_repo_level_classifies(monkeypatch):
@@ -214,6 +237,42 @@ def test_valid_repo_level_classifies(monkeypatch):
     monkeypatch.setattr(analysis_lens, "FILE_ARCHETYPE_BRAIN", b["composition_file"])
     name, _ = ac.classify_repo(_repo_files())
     assert name not in (None, ap.WITHHELD_LABEL)
+
+
+_MAINFRAME_RULE = {
+    "label": "Mainframe / COBOL & Config",
+    "languages": ["cobol", "jcl", "pli", "abap", "hlasm", "rexx", "easytrieve"],
+    "min_code_loc_share": 0.5,
+}
+
+
+def _mixed_repo(cobol_files, other_files):
+    files = _repo_files(cobol_files + other_files)
+    for i, f in enumerate(files):
+        f["lang_id"] = "cobol" if i < cobol_files else "python"
+    return files
+
+
+def test_language_override_names_a_mostly_mainframe_repo(monkeypatch):
+    """Owner 2026-12-13: Mainframe is a per-repo language rule carried in the brain, not a cluster name."""
+    b = _consistent_brains()
+    repo = copy.deepcopy(b["composition_repo"])
+    repo["language_overrides"] = [_MAINFRAME_RULE]
+    monkeypatch.setattr(analysis_lens, "REPO_ARCHETYPE_BRAIN", repo)
+    monkeypatch.setattr(analysis_lens, "FILE_ARCHETYPE_BRAIN", b["composition_file"])
+    assert ac.classify_repo(_mixed_repo(40, 20)) == ("Mainframe / COBOL & Config", 0.0)
+    below, _ = ac.classify_repo(_mixed_repo(20, 40))  # one third COBOL: the nearest centroid decides
+    assert below not in (None, ap.WITHHELD_LABEL, "Mainframe / COBOL & Config")
+    assert below in repo["centroids"]
+
+
+def test_a_brain_without_overrides_classifies_by_centroid(monkeypatch):
+    b = _consistent_brains()
+    b["composition_repo"].pop("language_overrides", None)
+    monkeypatch.setattr(analysis_lens, "REPO_ARCHETYPE_BRAIN", b["composition_repo"])
+    monkeypatch.setattr(analysis_lens, "FILE_ARCHETYPE_BRAIN", b["composition_file"])
+    name, _ = ac.classify_repo(_mixed_repo(60, 0))
+    assert name in b["composition_repo"]["centroids"]
 
 
 def test_withholding_ignores_the_drift_record(monkeypatch):
@@ -289,7 +348,7 @@ def test_record_only_moves_on_real_change():
 
 
 def test_reports_render():
-    st = ac.validation_status()
+    st = ap.validation_status(_invalid_repo_brains(), analysis_lens.ARCHETYPE_VALIDATION)
     md = archetype_drift.render_status(st)
     assert "composition_repo" in md and "INVALID" in md
     assert "Clearing it" in archetype_drift.render_issue(st)
@@ -367,3 +426,22 @@ def test_workflow_selects_its_retrain_issue_through_find_issue():
     assert 'archetype_drift.py find-issue --issues ../issues.json --title "$RETRAIN_TITLE"' in text
     assert "--json number,title,body,author > ../issues.json" in text
     assert ".[0]" not in text
+
+
+def test_brain_declared_noncode_labels_are_not_repo_inputs():
+    """A file brain may name extra non-code labels (qualified k-means twins such as
+    'Linear Declarative / Non-Code'); repo roll-ups must skip them, and a repo brain
+    that still reads one is flagged (#4111)."""
+    b = _consistent_brains()
+    extra = b["composition_repo"]["comp_archetypes"][0]
+    b["composition_file"]["noncode_archetypes"] = [extra]
+    assert extra in ap.noncode_file_archetypes(b["composition_file"])
+    assert "Data / Markup / Trivial" in ap.noncode_file_archetypes(b["composition_file"])
+    probs = ap.structural_problems(_rebake(b))
+    assert "DEGRADED" in _severities(probs, "composition_repo")
+    other = next(c for c in b["composition_repo"]["comp_archetypes"] if c != extra)
+    b["composition_repo"]["comp_archetypes"] = [
+        other if c == extra else c for c in b["composition_repo"]["comp_archetypes"]
+    ]
+    probs = ap.structural_problems(_rebake(b))
+    assert not [s for s in _severities(probs, "composition_repo") if s in ("INVALID", "DEGRADED")]

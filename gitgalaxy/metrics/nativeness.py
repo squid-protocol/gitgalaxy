@@ -33,7 +33,8 @@ from gitgalaxy.standards import analysis_lens
 _BASELINES_PATH = Path(__file__).resolve().parents[1] / "standards" / "archetype_brains" / "nativeness_baselines.json"
 
 _EXCLUDED_ARCHETYPES = frozenset(
-    set(archetype_classifier.NONCODE_FILE_ARCHETYPES) | {archetype_parity.WITHHELD_LABEL, "", "Unknown", "Unclassified"}
+    set(archetype_classifier.noncode_file_archetypes())
+    | {archetype_parity.WITHHELD_LABEL, "", "Unknown", "Unclassified"}
 )
 
 # Verdict thresholds (nativeness_score = 1 - sqrt(JSD_base2), in [0, 1]).

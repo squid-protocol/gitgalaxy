@@ -71,9 +71,9 @@ def repositories(java_root: Path | None) -> dict[tuple[str, int], Method]:
         for m in _DOC.finditer(text):
             doc = m.group(0)
             params = {}
-            pm = re.search(r"Parameters:\s*(.*?)\.\s*(?:\n|\*)", doc, re.S)
+            pm = re.search(r"Parameters:\s*+(.*?)\.\s*(?:\n|\*)", doc, re.S)
             if pm:
-                for p, h in re.findall(r"(\w+)\s*=\s*:([A-Z0-9-]+)", pm.group(1)):
+                for p, h in re.findall(r"(?<!\w)(\w++)\s*+=\s*+:([A-Z0-9-]+)", pm.group(1)):
                     params[h.upper()] = p
             meth = Method(f.stem, m.group(5), m.group(1).strip().split()[0], params)
             if "CURSOR" in m.group(1):
@@ -94,13 +94,13 @@ def _set_parts(sql: str) -> tuple[list[str], list[str]]:
     """SET's host variables and expressions, in order: `SET :A = e1, :B = e2` or `SET (:A, :B) = (e1, e2)`."""
     from gitgalaxy.tools.cobol_to_java.cobol_to_java_db2_forge import _split_top
 
-    m = re.fullmatch(r"SET\s*\(([^)]*)\)\s*=\s*\((.*)\)", sql.strip(), re.I | re.S)
+    m = re.fullmatch(r"\ASET\s*\(([^)]*)\)\s*=\s*\((.*)\)", sql.strip(), re.I | re.S)
     if m:
         targets, exprs = _split_top(m.group(1)), _split_top(m.group(2))
     else:
         targets, exprs = [], []
         for part in _split_top(sql.strip()[3:]):
-            a = re.fullmatch(r"\s*(:[^=]+?)\s*=\s*(.+)", part, re.S)
+            a = re.fullmatch(r"\A\s*+(:(?:[^=]*?[^=\s]|\s))\s*=\s*(.+)", part, re.S)
             if not a:
                 raise SqlError(f"EXEC SQL SET {part.strip()[:40]}")
             targets.append(a.group(1))
@@ -132,8 +132,9 @@ _IMMEDIATE = re.compile(r"EXECUTE\s+IMMEDIATE\s+'((?:[^']|'')*)'", re.I)
 _PREPARE = re.compile(r"PREPARE\s+([A-Z0-9_-]+)\s+FROM\s+'((?:[^']|'')*)'", re.I)
 # (#4269: ... USING :H1, :H2 binds the prepared text's parameter markers, one host variable each)
 _EXECUTE = re.compile(r"EXECUTE\s+([A-Z0-9_-]+)(?:\s+USING\s+(.+))?", re.I)
-_IMMEDIATE_INSERT = re.compile(r"INSERT\s+INTO\s.*\bVALUES\b.*", re.I | re.S)
+_IMMEDIATE_INSERT = re.compile(r"\AINSERT\s+INTO\s.*\bVALUES\b.*", re.I | re.S)
 _QUOTED = re.compile(r"'(?:[^']|'')*'")
+_EXEC_SQL = re.compile(r"\bEXEC\s+SQL\b(.*?)\bEND-EXEC\b", re.I | re.S)
 # #4269: a scroll cursor's FETCH (IBM Db2 for z/OS SQL Reference, FETCH): [INSENSITIVE | SENSITIVE] [orientation] [FROM]
 # cursor INTO ...; NEXT is what a plain FETCH means. ABSOLUTE / RELATIVE take an integer constant or a host variable.
 _FETCH = re.compile(
@@ -188,6 +189,7 @@ class Sql:
         self.program = program.upper()
         self.methods = repositories(java_root)
         self.repos: dict[str, str] = {}  # repository class -> its field
+        self.source = source  # the program's expanded text (#10921: the contract's host variables are read from it)
         # #4269: the cursors declared WITH HOLD (the program's text, its copybooks included): a COMMIT keeps them open
         self.hold = {m.group(1).upper() for m in _HOLD.finditer(source)}
         # #4269: the cursors declared SCROLL -> (sensitive, WITH HOLD); a FETCH orientation is for these only
@@ -207,7 +209,7 @@ class Sql:
         """#4269: walk the program's EXEC statements in source order, WHENEVER scoping each executable EXEC SQL."""
         state: dict[str, str] = {}
         for s in stmts:
-            m = re.match(r"(?is)\s*EXEC\s+SQL\b(.*?)\bEND-EXEC\b", s.text)
+            m = re.match(r"(?is)\A\s*EXEC\s+SQL\b(.*?)\bEND-EXEC\b", s.text)
             if not m:
                 continue
             sql = _norm(m.group(1))
@@ -232,7 +234,7 @@ class Sql:
 
     # -- host variables ------------------------------------------------------------------------------------
     def _ref(self, name: str) -> E.Ref:
-        parts = re.split(r"\s+(?:OF|IN)\s+", name.strip(), flags=re.I)
+        parts = re.split(r"(?<!\s)\s++(?:OF|IN)\s+", name.strip(), flags=re.I)
         return (
             E.Ref(parts[0].upper(), qualifiers=[q.upper() for q in parts[1:]])
             if len(parts) > 1
@@ -261,6 +263,42 @@ class Sql:
                 out += self._elementary(k)
         return out
 
+    def host_layouts(self) -> list[dict]:
+        """#10921: every host variable an EXEC SQL statement of the program names (its copybooks', SQL INCLUDEs' and
+        cursor declarations' included), with the width the statement moves. One that cannot be resolved is listed
+        with the reason, never dropped."""
+        found: dict[str, dict] = {}
+        for block in _EXEC_SQL.finditer(self.source):
+            for m in _HOST.finditer(_QUOTED.sub("''", block.group(1))):
+                name = _norm(m.group(1)).upper()
+                entry = found.setdefault(name, {"name": name, "indicators": []})
+                if m.group(2) and m.group(2).upper() not in entry["indicators"]:
+                    entry["indicators"].append(m.group(2).upper())
+        for name, entry in found.items():
+            try:
+                entry.update(self._layout(self._item(self._ref(name))))
+            except Exception as e:  # missing, ambiguous or unmodelled: the reason, so the variable is not lost
+                entry["unresolved"] = str(e)
+        return [found[name] for name in sorted(found)]
+
+    def _layout(self, it: L.Item) -> dict:
+        """One host variable's declaration: a VARCHAR pair, a host structure's members, or an elementary item."""
+        out: dict = {"occurs": it.occurs, "bytes": it.size}  # (bytes: one occurrence)
+        if self._varchar(it):
+            return {**out, "category": "VARCHAR", "text_bytes": it.children[1].size}
+        if it.pic is None and it.children:
+            members = [{"name": k.name, **self._layout(k)} for k in it.children if k.name != "FILLER"]
+            return {**out, "category": "GROUP", "members": members}
+        return {
+            **out,
+            "category": it.category,
+            "pic": it.pic,
+            "usage": it.usage,
+            "digits": it.digits,
+            "scale": it.scale,
+            "signed": it.signed,
+        }
+
     def _field(self, it: L.Item) -> str:
         return self.g.field_expr(E.Ref(it.name, qualifiers=[it.parent.name] if it.parent else []))
 
@@ -278,7 +316,7 @@ class Sql:
         """The statement's input host variables into `var`, by the generator's parameter names."""
         out = [f"{ind}java.util.Map<String, Object> {var} = new java.util.HashMap<>();"]
         for m in _HOST.finditer(text):
-            name = re.split(r"\s+(?:OF|IN)\s+", m.group(1), flags=re.I)[0].upper()
+            name = re.split(r"(?<!\s)\s++(?:OF|IN)\s+", m.group(1), flags=re.I)[0].upper()
             param = meth.params.get(name)
             if param is None:
                 raise SqlError(f"the generated method {meth.name} has no parameter for :{name}")
@@ -328,6 +366,7 @@ class Sql:
         finally:
             self.g.sql_handoff = False
         out = self._command(text, line, ind)
+        self.statement_lines = len(out)  # #10906: what follows tests the outcome
         if out and getattr(self.g.cics, "handle_abend", False):
             # #6271 (X73): a scenario's planned Db2 abend (AD2Z) at this statement went to this program's HANDLE ABEND
             # exit, or unwound past this level; checked before the WHENEVER tests, as the stub's GGCSQLAB is
@@ -342,7 +381,7 @@ class Sql:
 
     def _whenever_tests(self, text: str, line: int, ind: str) -> list[str]:
         """#4269: the SQLCA tests of the WHENEVER actions in force at this statement, in IBM's order."""
-        body = re.match(r"(?is)\s*EXEC\s+SQL\b(.*?)\bEND-EXEC\b", text)
+        body = re.match(r"(?is)\A\s*EXEC\s+SQL\b(.*?)\bEND-EXEC\b", text)
         key = (line, _norm(body.group(1)).upper() if body else "")
         if key not in self.whenever:
             return []
@@ -374,7 +413,7 @@ class Sql:
         return out
 
     def _command(self, text: str, line: int, ind: str) -> list[str]:
-        body = re.match(r"(?is)\s*EXEC\s+SQL\b(.*?)\bEND-EXEC\b", text)
+        body = re.match(r"(?is)\A\s*EXEC\s+SQL\b(.*?)\bEND-EXEC\b", text)
         if not body:
             raise SqlError("EXEC SQL without END-EXEC")
         sql = _norm(body.group(1))
@@ -382,7 +421,7 @@ class Sql:
         verb = u.split()[0] if u else ""
         if verb in ("INCLUDE", "DECLARE"):
             return []
-        assigns = verb == "SET" and re.match(r"SET\s*\(?\s*:", sql, re.I)  # SET :H = expr (not SET CURRENT ...)
+        assigns = verb == "SET" and re.match(r"\ASET\s*+\(?\s*:", sql, re.I)  # SET :H = expr (not SET CURRENT ...)
         if verb == "WHENEVER":
             if not _WHENEVER.fullmatch(sql):
                 raise SqlError(f"EXEC SQL {u[:50]}")  # WHENEVER with a form not modelled
@@ -426,7 +465,7 @@ class Sql:
                 f"{ind}DetSql.update(SQLCA_AREA, {at}, () -> {call}({n}), {'true' if searched else 'false'}, CS);",
             ]
         if verb in ("SELECT", "WITH") and meth.verb != "CURSOR":
-            m = re.match(r"(.*?)\bINTO\b(.*?)\bFROM\b(.*)", sql, re.I | re.S)
+            m = re.match(r"\A(?>(.*?)\bINTO\b)(.*?)\bFROM\b(.*)", sql, re.I | re.S)
             if not m:
                 raise SqlError("SELECT without INTO")
             row = self.g.tmpname("sqlRow")
@@ -499,7 +538,7 @@ class Sql:
         tables: list[L.Item] = []
         inds: list[L.Item | None] = []
         for h in _HOST.finditer(sql[: m.start()]):
-            name = re.split(r"\s+(?:OF|IN)\s+", h.group(1), flags=re.I)[0].upper()
+            name = re.split(r"(?<!\s)\s++(?:OF|IN)\s+", h.group(1), flags=re.I)[0].upper()
             param = meth.params.get(name)
             if param is None:
                 raise SqlError(f"the generated method {meth.name} has no parameter for :{name}")

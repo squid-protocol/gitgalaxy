@@ -113,7 +113,11 @@ def test_pages_render_deterministically_and_parse(tmp_path):
     gsc._BUILT.clear()  # build caches by input: clear it, so the second render really renders
     second = gsc.build(path)
     assert first == second
-    assert sorted(first) == sorted(gsc.page_names(path)) == ["coverage.md", "coverage.svg", "go.svg", "python.svg"]
+    assert (
+        sorted(first)
+        == sorted(gsc.page_names(path))
+        == ["coverage.md", "coverage.svg", "cross_language.svg", "go.svg", "python.svg"]
+    )
     for name, text in first.items():
         if name.endswith(".svg"):
             ET.fromstring(text)  # well-formed
@@ -240,3 +244,104 @@ def test_mining_leaves_the_alarm_handler_as_it_found_it(tmp_path, monkeypatch, o
         assert mine_one(sentinel) == (sentinel, (0.0, 0.0))
     finally:
         signal.signal(signal.SIGALRM, original)
+
+
+def test_cross_language_panel_joins_boundaries_and_renders(tmp_path, monkeypatch):
+    cases = {
+        "jcl": [
+            {
+                "id": "CALL-JCL-001",
+                "shape": "call:exec-pgm",
+                "status": "supported",
+                "expect": ["RUN.jcl -> A.cbl [exec]"],
+            },
+            {
+                "id": "CALL-JCL-009",
+                "status": "supported",
+                "decoy": "comment",
+                "expect": ["RUN.jcl -> A.cbl [exec]"],
+            },
+        ],
+        "cobol": [
+            {
+                "id": "CALL-COBOL-016",
+                "shape": "call:cics-link+literal",
+                "status": "supported",
+                "expect": ["app.cbl:MAIN -> SUB.cbl:SUB"],
+            },
+            {
+                "id": "CALL-COBOL-001",
+                "shape": "call:call+literal",
+                "status": "supported",
+                "expect": ["app.cbl:MAIN -> SUB.cbl:SUB"],
+            },
+        ],
+        "rexx": [
+            {
+                "id": "CALL-REXX-022",
+                "shape": "call:host-call",
+                "status": "gap",
+                "expect": ["MAIN.rexx:run -> MAINPGM.cbl:MAINPGM"],
+            },
+        ],
+        "html": [
+            {
+                "id": "IMP-HTML-015",
+                "shape": "import:link+other-rel+relative",
+                "status": "supported",
+                "expect": ["index.html -> icon.svg"],
+            },
+        ],
+    }
+    monkeypatch.setattr(gsc.graph_shapes, "load_catalog", lambda lang: cases[lang])
+    monkeypatch.setattr(gsc, "catalog_langs", lambda: sorted(cases))
+    snap = {
+        "about": {"sources": "a test pool", "repositories": 2, "parser_pack": "1.24.0", "max_file_bytes": 2_000_000},
+        "languages": {
+            "jcl": {
+                "files": 4,
+                "repos": 2,
+                "errors": 0,
+                "crashed": 0,
+                "skipped_large": 0,
+                "shapes": {"call:exec-pgm": [120, 2, "program-call"]},
+            },
+            "cobol": {
+                "files": 3,
+                "repos": 2,
+                "errors": 0,
+                "crashed": 0,
+                "skipped_large": 0,
+                "shapes": {"call:cics-link+literal": [40, 2, "cics"]},
+            },
+        },
+    }
+    path = tmp_path / "pool_counts.json"
+    path.write_text(gsc._dump(snap), encoding="utf-8")
+
+    data = gsc.load(path)
+    boundaries = {r["boundary"]: r for r in data["cross_language"]}
+    assert sorted(boundaries) == ["cobol -> cobol (CICS)", "jcl -> cobol", "rexx -> cobol"]
+    assert boundaries["jcl -> cobol"]["case_total"] == 1  # decoy is skipped
+    assert boundaries["jcl -> cobol"]["total"] == 120
+    assert boundaries["cobol -> cobol (CICS)"]["total"] == 40
+    assert boundaries["rexx -> cobol"]["total"] == 0 and boundaries["rexx -> cobol"]["gap_ids"] == ["CALL-REXX-022"]
+
+    built = gsc.build(path)
+    ET.fromstring(built["cross_language.svg"])
+    assert "jcl -&gt; cobol" in built["cross_language.svg"]
+    assert "cobol -&gt; cobol (CICS)" in built["cross_language.svg"]
+    assert "## Cross-language edges" in built["coverage.md"]
+    assert "Known cross-language gaps: `rexx -> cobol`: CALL-REXX-022." in built["coverage.md"]
+
+
+def test_legacy_languages_and_cross_language_panel_are_published():
+    names = set(gsc.page_names())
+    assert "cross_language.svg" in names
+    for lang in ("bms", "cobol", "csd", "hlasm", "jcl", "pli", "rexx"):
+        assert f"{lang}.svg" in names
+    built = gsc.build()
+    ET.fromstring(built["cross_language.svg"])
+    assert "| `jcl -> cobol` |" in built["coverage.md"]
+    assert "| `cobol -> cobol (CICS)` |" in built["coverage.md"]
+    assert "| `csd -> cobol` |" in built["coverage.md"]

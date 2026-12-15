@@ -57,10 +57,8 @@ id = "IMP-PLI-004"
 kind = "import"
 title = "%INCLUDE of two members in one directive"
 shape = "import:include+list"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.pli -> MEMB.plinc", "MAIN.pli -> OTHER.plinc"]
-observed = ["MAIN.pli -> MEMB.plinc"]
 [case.files]
 "MAIN.pli" = '''
  MAIN: PROC OPTIONS(MAIN);
@@ -180,10 +178,8 @@ id = "IMP-PLI-011"
 kind = "import"
 title = "%INCLUDE written in a string"
 decoy = "string"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = []
-observed = ["MAIN.pli -> MEMB.plinc"]
 [case.files]
 "MAIN.pli" = '''
  MAIN: PROC OPTIONS(MAIN);
@@ -340,10 +336,8 @@ id = "CALL-PLI-007"
 kind = "call"
 title = "function reference to an internal procedure"
 shape = "call:function+internal"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.pli:MAIN -> MAIN.pli:HELPER"]
-observed = []
 [case.files]
 "MAIN.pli" = '''
  MAIN: PROC OPTIONS(MAIN);
@@ -359,10 +353,8 @@ id = "CALL-PLI-008"
 kind = "call"
 title = "function reference to a declared external entry"
 shape = "call:function+external"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.pli:MAIN -> SUB.pli:SUB"]
-observed = []
 [case.files]
 "MAIN.pli" = '''
  MAIN: PROC OPTIONS(MAIN);
@@ -486,10 +478,8 @@ id = "CALL-PLI-015"
 kind = "call"
 title = "FETCH with TITLE loads another module"
 shape = "call:fetch+title"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.pli:MAIN -> REALMOD.pli:REALMOD"]
-observed = []
 [case.files]
 "MAIN.pli" = '''
  MAIN: PROC OPTIONS(MAIN);
@@ -508,10 +498,8 @@ id = "CALL-PLI-016"
 kind = "call"
 title = "EXTERNAL('name') renames the entry"
 shape = "call:call+external"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.pli:MAIN -> SUB.pli:SUB"]
-observed = []
 [case.files]
 "MAIN.pli" = '''
  MAIN: PROC OPTIONS(MAIN);
@@ -586,10 +574,8 @@ id = "CALL-PLI-020"
 kind = "call"
 title = "EXEC SQL CALL of a stored procedure"
 shape = "call:sql-call+literal"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.pli:MAIN -> SUB.pli:SUB"]
-observed = []
 [case.files]
 "MAIN.pli" = '''
  MAIN: PROC OPTIONS(MAIN);

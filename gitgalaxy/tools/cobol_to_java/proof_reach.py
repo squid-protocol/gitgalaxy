@@ -41,7 +41,7 @@ PROOF_ROOTS = ("runTask", "handleCall", "withCallAreas", "runBatch")
 # #5082: what the deterministic translator (det/) writes into a port besides the program's paragraphs -- the entry
 # points a proof does not drive (runProgram: the program run on its own; handleTransaction / handleLink / handleChannel:
 # the generated facades over runTask), the run-unit plumbing (initialState, perform, runAll, run, paragraph, condition,
-# aid, abended, caWhole, cx, dd, store, lastAnswerBytes, lastLinkBytes) and the contract-DTO codecs (in_X / out_X / fill_X). Their text
+# aid, abended, cx, dd, store, lastAnswerBytes, lastLinkBytes) and the contract-DTO codecs (in_X / out_X / fill_X). Their text
 # is the translator's, the same in every port ("translated by rule, statement for statement", DET_PORT_MARKER), so a
 # helper no proof method calls is proven by the cells that reach its class, not a behaviour a porter added. Only a
 # method of a marked file with one of these names is one: any other method of it, and every method of a file without
@@ -49,7 +49,7 @@ PROOF_ROOTS = ("runTask", "handleCall", "withCallAreas", "runBatch")
 # det/ emits.
 DET_HELPERS = frozenset({
     "runProgram", "handleTransaction", "handleLink", "handleChannel", "lastAnswerBytes", "lastLinkBytes", "initialState", "perform",
-    "runAll", "run", "paragraph", "condition", "aid", "abended", "caWhole", "cx", "dd", "store",
+    "runAll", "run", "paragraph", "condition", "aid", "abended", "cx", "dd", "store",
 })  # fmt: skip
 _DET_CODEC = re.compile(r"(?:in|out|fill)_[A-Z]\w*")
 _DET_MARKER = re.compile(r"^[ \t]*" + re.escape(DET_PORT_MARKER), re.M)
@@ -74,13 +74,13 @@ _NOT_A_TYPE = {"new", "return", "else", "throw", "case", "yield", "assert", "do"
 _NOT_A_NAME = {"if", "for", "while", "switch", "catch", "synchronized", "try", "do", "else", "return", "new"}
 _ANNOTATIONS = r"(?P<ann>(?:@[\w.$]+(?:\s*\([^()]*\))?\s*)*)"
 _MODS = r"(?P<mods>(?:(?:public|protected|private|static|final|synchronized|abstract|native|default|strictfp)\s+)*)"
-_PARAMS = r"\s*\((?P<params>[^()]*(?:\([^()]*\)[^()]*)*)\)\s*(?:throws\s+[\w.$,\s]+)?"
+_PARAMS = r"\s*\((?P<params>[^()]*(?:\([^()]*\)[^()]*)*)\)\s*(?:throws\s[\w.$,\s]+)?"
 _DECL = re.compile(
     _ANNOTATIONS + _MODS + r"(?:<[^<>]*(?:<[^<>]*>[^<>]*)*>\s*)?"
     r"(?P<type>[\w.$]+(?:\s*<[^()]*>)?(?:\s*\[\s*\])*)\s+(?P<name>[A-Za-z_$][\w$]*)" + _PARAMS
 )
 # A constructor `Name(...)`, and a record's compact constructor `Name`, when Name is a class of the file.
-_CTOR = re.compile(_ANNOTATIONS + _MODS + r"(?P<name>[A-Z][\w$]*)(?:" + _PARAMS + r")?")
+_CTOR = re.compile(r"\A" + _ANNOTATIONS + _MODS + r"(?P<name>[A-Z][\w$]*)(?:" + _PARAMS + r")?")
 _CALL = re.compile(
     r"(?<![\w$])(?:(?P<recv>[A-Za-z_$][\w$]*)\s*\.\s*)?(?<![\w$])(?P<name>[A-Za-z_$][\w$]*)\s*\(|::\s*(?P<ref>[\w$]+)"
 )
@@ -89,7 +89,7 @@ _CLASS = re.compile(r"\b(?:class|record|enum|interface)\s+(?P<name>[A-Z][\w$]*)"
 # What the forge puts in a handler it generates and leaves to the porter (cobol_to_java_*_forge.py): a log line, a
 # bare return, return null / the request / 0, return ResponseEntity...; each matched against one statement.
 _STUB_STATEMENT = re.compile(
-    r"(?:log|logger|LOG)\s*\.\s*\w+\s*\(.*\)|return(?:\s+(?:null|request|0))?|return\s+ResponseEntity\s*\..*",
+    r"\A(?:(?:log|logger|LOG)\s*\.\s*\w+\s*\(.*\)|return(?:\s+(?:null|request|0))?|return\s+ResponseEntity\s*\..*)",
     re.S,
 )
 

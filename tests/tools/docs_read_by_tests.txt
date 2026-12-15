@@ -59,10 +59,12 @@
 /FORMS.jcl	tests/cobol_mainframe
 /GENJOB.jcl	tests/cobol_mainframe
 /IFOXJOB.jcl	tests/cobol_mainframe
+/ItemsRepository.java	tests/cobol_mainframe
 /J.jcl	tests/cobol_mainframe
 /K	tests/cobol_mainframe
 /LAYCPY.cpy	tests/cobol_mainframe
 /LAYTOY.cbl	tests/cobol_mainframe
+/LICENSE	tests/core_engine
 /LICENSE.txt	tests/core_engine
 /MAIN.cbl	tests/cobol_mainframe
 /MAINLN.cbl	tests/cobol_mainframe
@@ -145,7 +147,7 @@
 /copy2.cbl	tests/tools/test_cics_census_listing_8112.py
 /corporate_header.txt	tests/cobol_mainframe
 /coverage.json	tests/cobol_mainframe
-/cpy	tests/cobol_mainframe
+/cpy	tests/cobol_mainframe,tests/tools/test_cobol_source_line.py
 /csd	tests/cobol_mainframe
 /custom17	tests/tools/test_equivalence_env.py
 /custom_notes.internal	tests/security_auditing
@@ -161,6 +163,7 @@
 /encrypted.dat	tests/security_auditing
 /estate	tests/cobol_mainframe
 /f*.py	tests/security_auditing
+/foo	tests/core_engine
 /gitgalaxy	tests/cobol_mainframe,tests/core_engine,tests/dead_key_audit.py,tests/mypy_audit.py,tests/ruff_audit.py,tests/test_source_reads.py,tests/tools/equivalence_cache.py,tests/tools/equivalence_env.py,tests/tools/test_det_unmask.py
 /gnucobol-db2.Dockerfile	tests/cobol_mainframe
 /gnucobol.Dockerfile	tests/cobol_mainframe
@@ -174,6 +177,7 @@
 /jobs	tests/cobol_mainframe
 /lib	tests/cobol_mainframe,tests/core_engine
 /libdir	tests/cobol_mainframe
+/linked	tests/core_engine
 /locked.dat	tests/security_auditing
 /logo.png	tests/core_engine,tests/security_auditing
 /m.c	tests/tools/test_callgraph_oracle.py,tests/tools/test_fix_ripple_study.py
@@ -316,6 +320,7 @@ cics_operand_types_counters.md	tests/cobol_mainframe
 cics_spec_status.json	tests/cobol_mainframe,tests/tools/cics_spec_status.py,tests/tools/progress_report.py
 cics_spec_status.md	tests/tools/cics_spec_status.py,tests/tools/test_generated_docs.py
 clean_check.md	tests/tools/doom_speedrun
+cleanup_brief.md	tests/tools/java_cleanup.py
 cobolrt_api.json	tests/tools/cobolrt_api.py
 cobolrt_rules.json	gitgalaxy,tests/cobol_mainframe,tests/tools/cobolrt_exit_report.py,tests/tools/cobolrt_rules.py,tests/tools/evidence.py,tests/tools/progress_report.py,tests/tools/support_matrix.py
 cobolrt_rules.md	tests/tools/cobolrt_rules.py
@@ -330,6 +335,7 @@ det_survey.md	tests/tools/test_progress_report.py,tests/tools/test_status_page_s
 distribution.md	tests/tools/doom_speedrun,tests/tools/test_doom_distribution.py
 doc.md	tests/cobol_mainframe,tests/core_engine
 docs/**	tests/tools/post_merge_dispatch.py,tests/tools/test_post_merge_dispatch.py
+docs//api/page0.html	tests/core_engine
 docs/GATING.md	tests/tools/rosetta_audit.py
 docs/PAYCALC.py	tests/extraction
 docs/README.sh	tests/core_engine
@@ -338,6 +344,13 @@ docs/a.py	tests/tools/test_context_pack.py,tests/tools/test_doom_speedrun.py
 docs/a.py/	tests/tools/test_doom_speedrun.py
 docs/a/b.json	tests/tools/test_post_merge_dispatch.py
 docs/agents/baselines-register.md	tests/tools/generated_docs.py,tests/tools/test_generated_branch.py
+docs/api/	tests/core_engine
+docs/api/inner/more.html	tests/core_engine
+docs/api/page	tests/core_engine
+docs/api/page*.html	tests/core_engine
+docs/api/page0.html	tests/core_engine
+docs/api/style.css	tests/core_engine
+docs/api/style.css/	tests/core_engine
 docs/api_rule_contract.md	gitgalaxy
 docs/architecture.md	tests/core_engine
 docs/args_rule_contract.md	gitgalaxy
@@ -386,6 +399,7 @@ docs/high_risk_execution_rule_contract.md	gitgalaxy
 docs/immutability_locks_rule_contract.md	gitgalaxy
 docs/import_rule_contract.md	gitgalaxy
 docs/io_rule_contract.md	gitgalaxy
+docs/java_like/cleanup_brief.md	tests/tools/java_cleanup.py
 docs/jcl_oracle_mvs38j.md	tests/tools/capability_ledger.py
 docs/language_sheets/	tests/tools/generated_docs.py,tests/tools/language_sheets.py,tests/tools/test_generated_branch.py
 docs/language_sheets/notes/	tests/tools/language_sheets.py
@@ -649,7 +663,7 @@ port_blockers.md	tests/cobol_mainframe,tests/tools/port_blockers.py
 port_order.md	gitgalaxy
 porting_loop.md	tests/tools/test_status_page_snapshots.py
 progress.md	tests/tools/test_generated_docs.py
-prompt.md	gitgalaxy,tests/tools/strengthen.py,tests/tools/test_maven_exe_4939.py
+prompt.md	gitgalaxy,tests/tools/java_cleanup.py,tests/tools/strengthen.py,tests/tools/test_java_cleanup.py,tests/tools/test_maven_exe_4939.py
 quote.md	tests/core_engine
 r.md	tests/cobol_mainframe,tests/tools/test_family_missing_keywords.py,tests/tools/test_graph_shapes.py
 readiness.md	tests/cobol_mainframe

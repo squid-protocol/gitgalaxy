@@ -27,7 +27,14 @@ from gitgalaxy.standards import analysis_lens
 
 logger = logging.getLogger(__name__)
 
-NONCODE_FILE_ARCHETYPES = {"Declarative / Non-Code", "Data / Markup / Trivial"}
+# Default non-code labels; the set in force also includes the loaded file brain's own
+# ``noncode_archetypes`` (see archetype_parity.noncode_file_archetypes).
+NONCODE_FILE_ARCHETYPES = set(archetype_parity.DEFAULT_NONCODE_FILE_ARCHETYPES)
+
+
+def noncode_file_archetypes() -> frozenset[str]:
+    return archetype_parity.noncode_file_archetypes(analysis_lens.FILE_ARCHETYPE_BRAIN)
+
 
 # Quantile-range runtime canary (#3125, mechanism c). Each brain ships the frozen
 # reference quantiles a feature was trained over; a scan whose observed values
@@ -237,18 +244,34 @@ def classify_repo(parsed_files: list[dict[str, Any]]):
         return archetype_parity.WITHHELD_LABEL, 0.0
 
     comp_counts: dict[str, int] = {}
+    noncode_labels = noncode_file_archetypes()
     noncode = 0
     total_loc = 0.0
     pageranks = []
     for f in parsed_files:
         tel = f.get("telemetry", {}) or {}
         fa = tel.get("composition_file_archetype")
-        if fa in NONCODE_FILE_ARCHETYPES:
+        if fa in noncode_labels:
             noncode += 1
         elif fa:
             comp_counts[fa] = comp_counts.get(fa, 0) + 1
         total_loc += float(f.get("coding_loc", 0) or 0)
         pageranks.append(float((tel.get("network_metrics", {}) or {}).get("pagerank_score", 0.0) or 0.0))
+
+    # Language overrides carried by the brain (owner 2026-12-13): a repo whose code is mostly one family of
+    # languages is named for it whatever its nearest centroid, e.g. "Mainframe / COBOL & Config" for COBOL/JCL/PL/I/
+    # ABAP/HLASM/REXX/Easytrieve estates. Keyed on the repo's own coding-LOC share, not on a cluster name, so a
+    # retrain that renames or splits clusters cannot silently disable it (the old rule keyed on a cluster name did).
+    overrides = b.get("language_overrides") or []
+    if overrides and total_loc > 0:
+        loc_by_lang: dict[str, float] = {}
+        for f in parsed_files:
+            lang = str(f.get("lang_id", "")).lower()
+            loc_by_lang[lang] = loc_by_lang.get(lang, 0.0) + float(f.get("coding_loc", 0) or 0)
+        for rule in overrides:
+            share = sum(loc_by_lang.get(lang, 0.0) for lang in rule["languages"]) / total_loc
+            if share >= rule["min_code_loc_share"]:
+                return rule["label"], 0.0
 
     total_code = sum(comp_counts.values())
     comp = [

@@ -421,6 +421,7 @@ def det_port(project: Path, ticket: dict[str, Any], source_root: Path, work: Pat
     copybook directories are the ticket's copybooks' own, then symbolic maps generated from the estate's BMS.
     `strict_copy` (#4486): refuse a SYSLIB collision instead of taking the first library's member; the stats'
     `warnings` name each collision taken."""
+    from gitgalaxy.tools.cobol_to_java.det import beans
     from gitgalaxy.tools.cobol_to_java.det import program as P
     from gitgalaxy.tools.cobol_to_java.det.engine_layout import EngineLayouts
     from gitgalaxy.tools.cobol_to_java.det.source import bms_copybooks
@@ -456,7 +457,8 @@ def det_port(project: Path, ticket: dict[str, Any], source_root: Path, work: Pat
         stats["warnings"] = list(r.stats["warnings"])
     if r.stats.get("paragraph_methods"):
         stats["paragraph_methods"] = dict(r.stats["paragraph_methods"])
-    return r.java, P.project_runtime(m.group(1), project), stats
+    java, stores = beans.split(r.java)  # #10913 (proto `beans`): the file stores as a bean; a no-op otherwise
+    return java, {**P.project_runtime(m.group(1), project), **stores}, stats
 
 
 def cmd_run(opts: argparse.Namespace) -> int:

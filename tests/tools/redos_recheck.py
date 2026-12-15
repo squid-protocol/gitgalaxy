@@ -21,7 +21,9 @@ so such a pattern is judged like any other.
 
 The sweep (#10127) covers what a change run cannot: a pattern nobody touched. `--sweep` judges every current pattern
 as a new one (nothing to be "no worse than") and fails on an exact failing verdict that tests/redos_recheck_baseline.json
-does not list, keyed by (flags, source) so a moved pattern is the same entry. A fuzz estimate is never listed: its
+does not list, keyed by (flags, source) so a moved pattern is the same entry. The identifier classes of
+language_standards/identifiers.py are built from the interpreter's `unicodedata`, so the key writes each by name
+(`<ID_START>`): a Python or Unicode upgrade does not turn every such entry into one new and one stale. A fuzz estimate is never listed: its
 confirmation is a wall-clock threshold, which flips on a loaded runner. It is a two-way ratchet: a listed pattern
 that no longer fails (safe, advisory or gone) also fails, so the baseline only shrinks (`--write-baseline` regenerates
 it). It fails too when more than 2% of the patterns went over the time budget (a partial sweep is not a pass); it runs
@@ -48,9 +50,12 @@ nothing. A case-blind backreference in such a pattern cannot be written and is l
 recheck's fuzz checker (lookarounds, backreferences, large counts) is an estimate, so it fails only when Python's `re` is
 slow on its attack string.
 
-A change FAILS only on an exact verdict that is exponential, or polynomial of degree 3 or more, and worse than the
-pattern it replaced. recheck counts the unanchored search itself, so one unbounded repeat found anywhere in a string is
-already degree 2: that, unknown, advisory, not analysed and over budget are printed by name and never fail.
+A change FAILS only on an exact verdict that is exponential, or polynomial of degree 2 (quadratic) or more, and worse
+than the pattern it replaced. recheck counts the unanchored search itself, so one unbounded repeat that can start
+anywhere in a string is already degree 2, and it is in Python too (`re.search` retries every start): a new rule bounds
+the repeat (`{0,N}`), anchors it, or leads with a literal. Until the #3641 linear sweep the line was degree 3 and
+quadratic only warned; the patterns still quadratic then are listed in the baseline and may only leave it. Unknown,
+advisory, not analysed and over budget are printed by name and never fail.
 Exit codes: 0 pass, 1 a failing pattern, 2 the analyser is missing or failed its canary (it can never pass silently).
 """
 
@@ -58,7 +63,9 @@ from __future__ import annotations
 
 import argparse
 import ast
+import functools
 import importlib
+import importlib.util
 import json
 import os
 import pkgutil
@@ -77,6 +84,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 BASELINE = REPO_ROOT / "tests" / "redos_recheck_baseline.json"
 PACKAGE = "gitgalaxy"
 REGISTRY = "gitgalaxy.standards.language_standards"
+IDENTIFIERS = REPO_ROOT / "gitgalaxy" / "standards" / "language_standards" / "identifiers.py"
+IDENTIFIER_CLASSES = ("ID_START", "ID_CONTINUE", "VIRAMA", "CAPITAL", "SMALL")
 RECHECK_DIR = REPO_ROOT / "ci" / "recheck"
 FLAG_MASK = int(re.I | re.M | re.S | re.X)
 SEARCH_FLAG_ARG = {
@@ -96,7 +105,8 @@ JOBS = 1  # node processes; --sweep raises it with --jobs
 SWEEP_BUDGET_S = 3000
 SWEEP_MAX_OVER_BUDGET = 0.02  # a sweep that left more of the registry unread than this is not a pass
 CONFIRM_SLOW_S, CONFIRM_TIMEOUT_S = 0.5, 10
-FAIL_RANK = 3  # polynomial degree; exponential ranks above any degree
+# Polynomial degree that fails (2 = quadratic; 3 until the #3641 linear sweep); exponential ranks above any degree.
+FAIL_RANK = 2
 EXPONENTIAL = 1000
 STAND_IN = "NAME"  # what re.escape() of a run-time value reads as
 CANARY = ({"source": "^(a+)+$", "flags": ""}, {"source": "^abc$", "flags": ""})
@@ -788,8 +798,24 @@ def every_pattern(repo: Path) -> tuple[list[dict], list[str]]:
     return changed({}, found["patterns"]), found["problems"] + run_time_notes([], found["run_time"])
 
 
+@functools.cache
+def identifier_classes() -> tuple[tuple[str, str], ...]:
+    """(name, class contents) of each `unicodedata`-built class in identifiers.py, longest first."""
+    # By path: the module is stdlib only, and importing the package would load every language definition.
+    spec = importlib.util.spec_from_file_location("_redos_identifiers", IDENTIFIERS)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    found = [(name, getattr(module, name)) for name in IDENTIFIER_CLASSES]
+    return tuple(sorted(found, key=lambda pair: -len(pair[1])))
+
+
 def baseline_key(entry: dict) -> str:
-    return f"{entry['flags']}:{entry['source']}"
+    """(flags, source), each identifier class written by its name so a Unicode upgrade keeps the key (#11021)."""
+    source = entry["source"]
+    for name, contents in identifier_classes():
+        source = source.replace(contents, f"<{name}>")
+    return f"{entry['flags']}:{source}"
 
 
 def main(argv: list[str] | None = None, runner: Callable[[list[dict]], list[dict]] = run_recheck) -> int:

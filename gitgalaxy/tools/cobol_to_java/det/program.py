@@ -16,21 +16,52 @@ from collections import Counter
 from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from gitgalaxy.core.aperture import DET_PORT_MARKER
+from gitgalaxy.core.cics_macro_level import ASSEMBLER_SUFFIXES
 from gitgalaxy.tools.cobol_to_java.det import bll as B
 from gitgalaxy.tools.cobol_to_java.det import cics as C
 from gitgalaxy.tools.cobol_to_java.det import cics_filecontrol as FC
 from gitgalaxy.tools.cobol_to_java.det import comments as CM
 from gitgalaxy.tools.cobol_to_java.det import companions as COMP
+from gitgalaxy.tools.cobol_to_java.det import contract as CT
 from gitgalaxy.tools.cobol_to_java.det import dli as DLI
 from gitgalaxy.tools.cobol_to_java.det import dyncall
 from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det import gen as G
 from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
 from gitgalaxy.tools.cobol_to_java.det import layout as L
+from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
+from gitgalaxy.tools.cobol_to_java.det.jumps import (  # noqa: F401 -- re-exported: tests read the family as program.<name>
+    _HANDLE_LABELS,
+    _NO_RAISE,
+    _PUSH_POP,
+    _TASK_ENDS,
+    JumpPlan,
+    _decided,
+    _empty_para,
+    _empty_structured_paras,
+    _ends,
+    _lists,
+    _next_names,
+    _plan,
+    _terminal_goto_targets,
+    constant_flags,
+    cycle_blocker,
+    ending_gotos,
+    ending_paths,
+    exit_gotos,
+    handle_exits,
+    jump_plan,
+    perform_ranges,
+    performs_cyclically,
+    range_exit_reentry,
+    skip_gotos,
+    skips_nest,
+    structurable,
+)
 from gitgalaxy.tools.cobol_to_java.det.source import (
     Line,
     alphabet_keywords,
@@ -51,6 +82,9 @@ class Result:
     extra: list[Result] = field(default_factory=list)  # #5106: the sibling programs' services this one CALLs
     # the idiomatic passes' LINKAGE records with their COBOL layouts: the companions' typed entries (companions.py)
     record_layouts: tuple[COMP.RecordLayout, ...] = ()
+    sql_hosts: tuple[dict, ...] = ()  # #10921: the contract's SQL host variables (det.sql.Sql.host_layouts)
+    file_layouts: tuple[dict, ...] = ()  # #10921: the contract's file records (det.contract.file_layouts)
+    source_lines: tuple = ()  # #10921: the expanded source the contract reads effects from (none for Assembler)
 
 
 IMAGE_PIECE = 400  # base64 characters per line of a storage image
@@ -268,368 +302,6 @@ def eib_records() -> list:
 
 
 PERFORM_STACK = 255  # libcob's COB_STACK_SIZE: the nested PERFORMs `-fstack-check` allows
-
-
-def performs_cyclically(proc: S.Procedure) -> bool:
-    """Whether a paragraph can PERFORM itself, through any chain of PERFORMs (a recursive PERFORM: C20). Such a port
-    can recurse without end, so its dispatcher stops at the depth GnuCOBOL's stack check does (PerformDepthExceeded)."""
-    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
-    edges: list[set[int]] = []
-    for p in proc.paragraphs:
-        out: set[int] = set()
-        for s in S.walk(p.body):
-            t = s.data.get("target") if s.kind == "PERFORM" else None
-            if t not in index:
-                continue
-            thru = s.data.get("thru") or t
-            if thru not in index:
-                continue
-            if proc.paragraphs[index[t]].section == t and s.data.get("thru") is None:
-                out.update(i for i, q in enumerate(proc.paragraphs) if q.section == t)
-            else:
-                out.update(range(index[t], index[thru] + 1))
-        edges.append(out)
-    state = [0] * len(edges)  # 0 new, 1 on the stack, 2 done
-
-    def cyclic(i: int) -> bool:
-        state[i] = 1
-        for j in edges[i]:
-            if state[j] == 1 or (state[j] == 0 and cyclic(j)):
-                return True
-        state[i] = 2
-        return False
-
-    return any(state[i] == 0 and cyclic(i) for i in range(len(edges)))
-
-
-def _terminal_goto_targets(proc: S.Procedure) -> set[str]:
-    """Paragraphs whose final top-level statement unconditionally ends the program (GOBACK / STOP RUN / EXIT PROGRAM)."""
-    out: set[str] = set()
-    for p in proc.paragraphs:
-        if p.section == p.name or not p.body:
-            continue
-        last = p.body[-1]
-        if last.kind in ("GOBACK", "STOP") or (
-            last.kind == "EXIT" and (last.data.get("what") or [])[:1] == ["PROGRAM"]
-        ):
-            out.add(p.name)
-    return out
-
-
-def perform_ranges(proc: S.Procedure) -> list[tuple[int, int]]:
-    """Every PERFORM's paragraph range (first, last), a SECTION's being its paragraphs."""
-    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
-    out: list[tuple[int, int]] = []
-    for p in proc.paragraphs:
-        for s in S.walk(p.body):
-            t = s.data.get("target") if s.kind == "PERFORM" else None
-            if t not in index:
-                continue
-            thru = s.data.get("thru") or t
-            if thru not in index:
-                continue
-            if proc.paragraphs[index[t]].section == t and s.data.get("thru") is None:
-                members = [i for i, q in enumerate(proc.paragraphs) if q.section == t]
-                out.append((min(members), max(members)))
-            else:
-                out.append((index[t], index[thru]))
-    return out
-
-
-def _empty_para(p) -> bool:
-    return all(s.kind in ("EXIT", "CONTINUE") and not (s.data.get("what") or []) for s in p.body)
-
-
-def exit_gotos(proc: S.Procedure, ranges: list[tuple[int, int]]) -> set[tuple[int, int]]:
-    """proto `jumps`: the GO TOs that are a return from their paragraph -- (from, to) where `to` follows `from` with
-    only empty paragraphs between, and every PERFORM range holding `from` reaches `to` (so no PERFORM ends between
-    them: control goes on at `to` either way)."""
-    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
-    out: set[tuple[int, int]] = set()
-    for i, p in enumerate(proc.paragraphs):
-        for s in S.walk(p.body):
-            if s.kind != "GOTO":
-                continue
-            t = s.data.get("targets") or []
-            if s.data.get("depending") is not None or len(t) != 1 or t[0] not in index:
-                continue
-            j = index[t[0]]
-            if j <= i or not all(_empty_para(proc.paragraphs[k]) for k in range(i + 1, j)):
-                continue
-            if all(b >= j for a, b in ranges if a <= i <= b):
-                out.add((i, j))
-    return out
-
-
-def skip_gotos(proc: S.Procedure, ranges: list[tuple[int, int]], returns: set[tuple[int, int]]) -> set[tuple[int, int]]:
-    """proto `jumps`: forward GO TOs past paragraphs that run otherwise -- (from, to), `to` after `from`, where every
-    PERFORM range holding `from` reaches `to` (CardDemo's `PERFORM X THRU X-EXIT` with a GO TO X-EXIT in X). Each
-    sequence of paragraph calls holding `from` skips to `to` (a labelled block: Gen.sequence)."""
-    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
-    out: set[tuple[int, int]] = set()
-    for i, p in enumerate(proc.paragraphs):
-        for s in S.walk(p.body):
-            if s.kind != "GOTO" or s.data.get("depending") is not None or len(s.data.get("targets") or []) != 1:
-                continue
-            j = index.get(s.data["targets"][0], -1)
-            if j > i and (i, j) not in returns and all(b >= j for a, b in ranges if a <= i <= b):
-                out.add((i, j))
-    return out
-
-
-def skips_nest(skips: set[tuple[int, int]], spans: list[tuple[int, int]]) -> bool:
-    """Whether, in every sequence `spans` of paragraph calls, the skips' blocks (from the first paragraph skipping to
-    a target up to that target) nest, and each target is in the sequence."""
-    for a, b in spans:
-        firsts: dict[int, int] = {}
-        for s, t in skips:
-            if a <= s <= b:
-                if t > b:
-                    return False
-                firsts[t] = min(firsts.get(t, s), s)
-        blocks = sorted(((s, t) for t, s in firsts.items()), key=lambda x: (x[0], -x[1]))
-        for k, (_s1, t1) in enumerate(blocks):
-            for s2, t2 in blocks[k + 1 :]:
-                if s2 < t1 < t2:
-                    return False
-    return True
-
-
-_TASK_ENDS = re.compile(r"(?is)^\s*EXEC\s+CICS\s+(RETURN|XCTL|ABEND)\b")
-_NO_RAISE = re.compile(r"(?is)\b(RESP|NOHANDLE)\b")  # a RETURN / XCTL that fails goes on (cics_program: rr[0] != 0)
-
-
-def ending_paths(proc: S.Procedure, ranges: list[tuple[int, int]], consts: dict[str, str]) -> dict[int, int]:
-    """proto `jumps`: each paragraph whose fall-through surely ends the task or program, with the last paragraph it
-    runs -- the path passes no PERFORM range's end (control could go back to a PERFORMer), and a GO TO into another
-    such path counts as an end (a fixpoint: LGTEST's NO-DATA -> ERROR-OUT -> ENDIT-STARTIT)."""
-    terminal = _terminal_goto_targets(proc)
-    ends = {b for _, b in ranges}
-    n = len(proc.paragraphs)
-    out: dict[int, int] = {}
-    while True:  # each pass from scratch, so a path is the shortest once its GO TOs count (names only grow)
-        names = terminal | {proc.paragraphs[j].name for j in out}
-        new: dict[int, int] = {}
-        for j in range(n):
-            k = j
-            while k < n and not _ends(proc.paragraphs[k].body, names, consts):
-                k = n if k in ends else k + 1
-            if k < n:
-                new[j] = k
-        if new == out:
-            return out
-        out = new
-
-
-def ending_gotos(proc: S.Procedure, paths: dict[int, int], returns: set[tuple[int, int]]) -> set[tuple[int, int]]:
-    """proto `jumps`: the GO TOs (from, to) into a path that ends the task (ending_paths), not already a return: the
-    GO TO calls the path's paragraphs and returns (control never comes back)."""
-    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
-    out: set[tuple[int, int]] = set()
-    for i, p in enumerate(proc.paragraphs):
-        for s in S.walk(p.body):
-            if s.kind != "GOTO" or s.data.get("depending") is not None or len(s.data.get("targets") or []) != 1:
-                continue
-            j = index.get(s.data["targets"][0], -1)
-            if j in paths and (i, j) not in returns:
-                out.add((i, j))
-    return out
-
-
-def _lists(stmts: list):
-    """Each statement with the list it is in and its place there, nested lists too."""
-    for k, s in enumerate(stmts):
-        yield stmts, k, s
-        for sub in (s.body, s.orelse, *(b for _, b in s.whens), *s.phrases.values()):
-            yield from _lists(sub)
-
-
-def constant_flags(proc: S.Procedure, records: list) -> dict[str, str]:
-    """proto `jumps`: the one-character flags that hold their VALUE wherever control goes on -- a standalone
-    `01 F PIC X VALUE 'c'` that nothing redefines, read only by IF / EVALUATE / DISPLAY / a MOVE's source, and set to
-    another literal only where the rest of its statement list surely ends the task (CBSA's WS-STORM-DRAIN)."""
-    redefined = {it.redefines for r in records for it in r.walk() if it.redefines}
-    out: dict[str, str] = {}
-    for r in records:
-        if r.parent is not None or r.children or r.name in redefined or r.redefines or r.level == 88:
-            continue
-        if (r.pic or "").upper() not in ("X", "X(1)") or len(r.values) != 1 or r.values[0][0] != "lit":
-            continue
-        out[r.name] = r.values[0][1]
-    if not out:
-        return out
-    for p in proc.paragraphs:
-        for lst, k, s in _lists(p.body):
-            for name in [n for n in out if re.search(rf"(?i)(?<![\w-]){re.escape(n)}(?![\w-])", s.text)]:
-                if s.kind in ("IF", "EVALUATE", "DISPLAY"):
-                    continue
-                if s.kind == "MOVE":
-                    to = [x.name for x in s.data.get("to") or []]
-                    if name not in to:
-                        continue
-                    lit = getattr(s.data.get("from"), "value", None)
-                    # (only the task ending counts: a CALLed program's GOBACK keeps its WORKING-STORAGE for the next CALL)
-                    if (
-                        to == [name]
-                        and isinstance(lit, str)
-                        and (lit == out[name] or _ends(lst[k + 1 :], set(), task_only=True))
-                    ):
-                        continue
-                out.pop(name)
-    return out
-
-
-def _decided(cond, consts: dict[str, str]) -> bool | None:
-    """An IF condition `F = 'c'` on a constant flag: its value, else None."""
-    if consts and type(cond).__name__ == "Rel" and cond.op == "=":
-        for a, b in ((cond.left, cond.right), (cond.right, cond.left)):
-            name, lit = getattr(a, "name", None), getattr(b, "value", None)
-            if (
-                name in consts
-                and isinstance(lit, str)
-                and not getattr(a, "subscripts", None)
-                and not getattr(a, "refmod", None)
-            ):
-                return consts[name] == lit
-    return None
-
-
-def _ends(stmts: list, terminal: set[str], consts: dict[str, str] | None = None, task_only: bool = False) -> bool:
-    """Whether every path through `stmts` ends the task or program (RETURN / XCTL / ABEND, GOBACK, STOP RUN, EXIT
-    PROGRAM, a GO TO a paragraph that ends in one); `consts` decide an IF on a constant flag; `task_only`: only
-    the task's end (EXEC CICS RETURN / XCTL / ABEND) counts."""
-    for s in stmts:
-        if s.kind == "IF":
-            d = _decided(s.data.get("cond"), consts or {})
-            if d is not None and _ends(s.body if d else s.orelse, terminal, consts, task_only):
-                return True
-        if not task_only and (
-            s.kind in ("GOBACK", "STOP") or (s.kind == "EXIT" and (s.data.get("what") or [])[:1] == ["PROGRAM"])
-        ):
-            return True
-        if s.kind == "EXEC" and _TASK_ENDS.match(s.text) and not _NO_RAISE.search(s.text):
-            return True
-        if s.kind == "GOTO" and s.data.get("depending") is None and (s.data.get("targets") or [None])[0] in terminal:
-            return True
-        if (
-            s.kind == "IF"
-            and s.orelse
-            and _ends(s.body, terminal, consts, task_only)
-            and _ends(s.orelse, terminal, consts, task_only)
-        ):
-            return True
-        if (
-            s.kind == "EVALUATE"
-            and any(c is None for c, _ in s.whens)
-            and all(_ends(b, terminal, consts, task_only) for _, b in s.whens)
-        ):
-            return True
-    return False
-
-
-_HANDLE_LABELS = re.compile(r"(?is)^\s*EXEC\s+CICS\s+HANDLE\s+(ABEND|CONDITION)\b(.*?)(END-EXEC|$)")
-
-
-def handle_exits(proc: S.Procedure, ranges: list[tuple[int, int]], records: list) -> dict[int, int] | None:
-    """proto `jumps`: the HANDLE ABEND / CONDITION labels, each with the last paragraph its fall-through runs before
-    the task surely ends -- None when a label's path might instead reach the end of a PERFORM (control would go back
-    into the PERFORMer, which a jump to the top cannot model) or the program has another HANDLE."""
-    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
-    terminal = _terminal_goto_targets(proc)
-    consts = constant_flags(proc, records)
-    ends = {b for _, b in ranges}
-    labels: set[int] = set()
-    for p in proc.paragraphs:
-        for s in S.walk(p.body):
-            if s.kind != "EXEC" or not re.search(r"(?is)\bHANDLE\b", s.text):
-                continue
-            m = _HANDLE_LABELS.match(s.text)
-            if not m:
-                return None  # HANDLE AID, ...
-            if m.group(1).upper() == "ABEND":
-                names = re.findall(r"(?i)\bLABEL\s*\(\s*([A-Z0-9-]+)\s*\)", m.group(2))
-            else:
-                names = re.findall(r"(?i)\b[A-Z0-9]+\s*\(\s*([A-Z0-9-]+)\s*\)", m.group(2))
-            for n in names:
-                if n.upper() not in index:
-                    return None
-                labels.add(index[n.upper()])
-    out: dict[int, int] = {}
-    for start in sorted(labels):
-        k = start
-        while k < len(proc.paragraphs):
-            if _ends(proc.paragraphs[k].body, terminal, consts):
-                break
-            if k in ends:
-                return None
-            k += 1
-        out[start] = min(k, len(proc.paragraphs) - 1)
-    return out
-
-
-def structurable(proc: S.Procedure, records: list | None = None) -> bool:
-    """Whether paragraphs (and SECTIONs) can be plain methods called in order: no non-terminal GO TO (nor ALTER),
-    no EXEC CICS HANDLE / SQL WHENEVER ... GO TO, no EXIT SECTION, and no cyclic PERFORM (C20 depth guard).
-    Terminal GO TOs to paragraphs ending in GOBACK / STOP RUN / EXIT PROGRAM are emitted as direct tail calls.
-    proto `jumps` also takes GO TOs that are a return (exit_gotos) and HANDLE labels whose path ends the task
-    (handle_exits)."""
-    if performs_cyclically(proc):
-        return False
-    terminal = _terminal_goto_targets(proc)
-    jumps = proto("jumps")
-    ranges = perform_ranges(proc) if jumps else []
-    returns = exit_gotos(proc, ranges) if jumps else set()
-    paths = ending_paths(proc, ranges, constant_flags(proc, records or [])) if jumps else {}
-    endings = ending_gotos(proc, paths, returns) if jumps else set()
-    skips = skip_gotos(proc, ranges, returns | endings) if jumps else set()
-    if skips:
-        exits = handle_exits(proc, ranges, records or []) or {}
-        spans = [*ranges, (0, len(proc.paragraphs) - 1), *exits.items(), *((j, paths[j]) for _, j in endings)]
-        if not skips_nest(skips, spans):
-            return False
-    execs = " ".join(s.text for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "EXEC")
-    if jumps and re.search(r"(?is)\bHANDLE\b", execs) and handle_exits(proc, ranges, records or []) is None:
-        return False
-    index = {p.name: i for i, p in enumerate(proc.paragraphs)}
-    for i, p in enumerate(proc.paragraphs):
-        for s in S.walk(p.body):
-            if s.kind == "GOTO":
-                t = s.data.get("targets") or []
-                if (
-                    s.data.get("depending") is None
-                    and len(t) == 1
-                    and (i, index.get(t[0], -1)) in returns | skips | endings
-                ):
-                    continue
-                if s.data.get("depending") is not None or len(t) != 1 or t[0] not in terminal:
-                    return False
-                continue
-            if s.kind in ("EXIT", "HOLE") and re.match(r"(?i)^\s*EXIT\s+SECTION\b", s.text):
-                return False
-            if s.kind == "EXEC" and re.search(r"(?is)\bWHENEVER\b.*\bGO\s*TO\b", s.text):
-                return False
-            if s.kind == "EXEC" and not jumps and re.search(r"(?is)\bHANDLE\b", s.text):
-                return False
-            if s.kind == "ALTER" or (s.kind == "HOLE" and re.match(r"(?i)\s*ALTER\b", s.text)):
-                return False
-    return True
-
-
-def _empty_structured_paras(proc: S.Procedure) -> set[int]:
-    """Indices of empty SECTION headers / EXIT-only paragraphs, pure no-ops in structured mode: no call is emitted to
-    them, but each keeps its method and Javadoc (#8488)."""
-    goto_targets: set[str] = set()
-    for p in proc.paragraphs:
-        for s in S.walk(p.body):
-            if s.kind == "GOTO":
-                goto_targets.update(s.data.get("targets") or [])
-    pruned: set[int] = set()
-    for i, p in enumerate(proc.paragraphs):
-        if p.name in goto_targets:
-            continue
-        if all(s.kind in ("EXIT", "CONTINUE") and not (s.data.get("what") or []) for s in p.body):
-            pruned.add(i)
-    return pruned
 
 
 def _dto_size(gp, cls: str) -> int:
@@ -1032,7 +704,7 @@ def zos_comp5_refusal(gen: G.Gen, proc, calls: list, sibling_services: set[str])
             # #7845: a container is a byte store (DetCics.containerData / put copy the field's storage as held), so a
             # COMP-5 item crosses in the order the program holds it -- z/OS's, here. Only a code-page conversion
             # (FROMCCSID / INTOCCSID / CONVERTST) rewrites bytes, and would garble the item's binary: that stays refused
-            if re.match(r"(?is)\s*EXEC\s+CICS\s+(PUT|GET)(64)?\s+CONTAINER\b", st.text) and _CONTAINER_CONVERT.search(
+            if re.match(r"(?is)\A\s*EXEC\s+CICS\s+(PUT|GET)(64)?\s+CONTAINER\b", st.text) and _CONTAINER_CONVERT.search(
                 st.text
             ):
                 for m in _CONTAINER_AREA.finditer(st.text):
@@ -1052,7 +724,7 @@ def _container_comp5(gen: G.Gen, text: str, option: str) -> str | None:
     """#7646: why a CONTAINER's FROM / INTO area cannot be held big-endian -- its bytes cover a COMP-5 item (as a group
     holding it or a REDEFINES overlay), and the container's reader or writer is a program in the oracle's order -- or
     None. A text item that covers none (SEQPNT's account number, its RETURN-DATA) passes."""
-    names = re.split(r"(?i)\s+(?:OF|IN)\s+", text.strip())
+    names = re.split(r"(?i)(?<!\s)\s++(?:OF|IN)\s+", text.strip())
     try:
         it = gen.resolve(E.Ref(name=names[0].upper(), qualifiers=[n.upper() for n in names[1:]]))
     except G.Untranslatable:  # unresolved: the plain path names it
@@ -1172,9 +844,55 @@ def _dead_views(records: list, used: set[str]) -> set[int]:
     return dead
 
 
+def _elementary_pair_aliases(rec: L.Item, dead: set[int]) -> tuple[set[int], set[int]]:
+    """(aliases, holders) of the elementary pairs (#10822): a plain item and the plain items of its size that REDEFINE it.
+    One of them, plain ALPHANUMERIC DISPLAY, is the holder and the only one typed -- the redefined item if it is one, else
+    the first redefiner of a DISPLAY number. Any bytes round-trip through its String, which a number over non-digits or a
+    sign overpunch would not (carddemo-acctupdate / cardupdate diffed). Every other view (an unsigned number, one with
+    88s) is a synced alias of the holder's bytes. A family with a signed DISPLAY number stays bytes: reading one
+    rewrites its sign byte (PUT_SIGN, #4662), which would leave the holder's String stale (carddemo-acctupdate). A view
+    no word names is not a view here."""
+    families: dict[int, list[L.Item]] = {}  # id(redefined item) -> it and the same-size plain items redefining it
+    for x in rec.walk():
+        if not x.redefines or x.parent is None:
+            continue
+        t = next((y for y in x.parent.children if y.name == x.redefines), None)
+        if t is None or t.redefines or not (_alias_view(t) and _alias_view(x) and t.pic and x.pic and t.size == x.size):
+            continue
+        if id(t) not in dead and id(x) not in dead:
+            families.setdefault(id(t), [t]).append(x)
+
+    def text(v: L.Item) -> bool:
+        return v.category in ("ALPHANUMERIC", "ALPHABETIC") and v.usage == "DISPLAY"
+
+    aliases: set[int] = set()
+    holders: set[int] = set()
+    for views in families.values():
+        t = views[0]
+        if any(_signed_zoned(v) for v in views):
+            continue
+        holder = next((v for v in views if text(v)), None)
+        if holder is None or (holder is not t and (t.category, t.usage) != ("NUMERIC", "DISPLAY")):
+            continue
+        holders.add(id(holder))
+        aliases.update(id(v) for v in views if v is not holder)
+    return aliases, holders
+
+
 def _alias_view(v: L.Item) -> bool:
     """A REDEFINES view that is one plain item (#10822): no children, no OCCURS -- an alias of the other view's bytes."""
     return not v.children and v.occurs <= 1 and not v.depending
+
+
+def _signed_zoned(v: L.Item) -> bool:
+    """A signed zoned item (any sign position): reading it rewrites its sign byte (PUT_SIGN, #4662)."""
+    return v.category == "NUMERIC" and v.usage == "DISPLAY" and v.signed
+
+
+def _synced_alias(v: L.Item) -> bool:
+    """A plain view that can stay an alias of a group's typed bytes (#10822): not signed zoned, whose read rewrites a
+    byte that no unpack follows -- the typed field would keep the old one."""
+    return _alias_view(v) and not _signed_zoned(v)
 
 
 def redefines_aliases(records: list, used: set[str], lifted: dict[int, str]) -> dict[int, L.Item]:
@@ -1185,7 +903,7 @@ def redefines_aliases(records: list, used: set[str], lifted: dict[int, str]) -> 
     out: dict[int, L.Item] = {}
 
     def link(views: list) -> None:
-        groups = [g for g in views if g.children and any(id(x) in lifted for x in g.walk())]
+        groups = [g for g in views if any(id(x) in lifted for x in g.walk())]  # (a typed elementary view too)
         if len(groups) != 1:
             return
         for v in views:
@@ -1194,6 +912,7 @@ def redefines_aliases(records: list, used: set[str], lifted: dict[int, str]) -> 
 
     by_name = {r.name: r for r in records if not r.redefines}
     families: dict[str, list] = {}
+    inner: dict[int, list] = {}  # below the 01 level: a redefined item and every item redefining it, linked as one
     for r in records:
         if r.redefines and r.redefines in by_name:
             families.setdefault(r.redefines, [by_name[r.redefines]]).append(r)
@@ -1201,8 +920,8 @@ def redefines_aliases(records: list, used: set[str], lifted: dict[int, str]) -> 
             if x.redefines and x.parent is not None:
                 target = next((t for t in x.parent.children if t.name == x.redefines), None)
                 if target is not None:
-                    link([target, x])
-    for views in families.values():
+                    inner.setdefault(id(target), [target]).append(x)
+    for views in [*inner.values(), *families.values()]:
         link(views)
     return out
 
@@ -1263,7 +982,8 @@ def liftable_with_reasons(
     names stops blocking -- only the one named view of those bytes is typed; any use of a group holding them is
     synced or a lift violation, as for any lifted item. A named view that is one plain item (no children, no OCCURS)
     does not block a group view of the same REDEFINES either: it is an alias of that group's bytes, and every use of
-    it is synced as a use of the group (:func:`redefines_aliases`, gen.check_lift)."""
+    it is synced as a use of the group (:func:`redefines_aliases`, gen.check_lift). A signed zoned one does block the
+    bytes it covers: a read rewrites its sign byte."""
     names = Counter(it.name for r in records for it in r.walk())
     dead = _dead_views(records, used) if used is not None else set()
     out: dict[int, str] = {}
@@ -1281,7 +1001,7 @@ def liftable_with_reasons(
                 continue  # (proto `variants`: a named view of a variant family does not block the other views)
             if used is not None and id(r) in dead:
                 continue  # (#10822: an unnamed redefining record does not block its target's items)
-            if used is not None and _alias_view(r) and any(t.name == r.redefines and t.children for t in records):
+            if used is not None and _synced_alias(r) and any(t.name == r.redefines and t.children for t in records):
                 continue  # (#10822: a plain item redefining a group record is an alias of its bytes, synced)
             end = r.size * r.occurs
             if end > top_redef_end.get(r.redefines, 0):
@@ -1303,7 +1023,7 @@ def liftable_with_reasons(
             elif (
                 used is None
                 or id(rec) in dead
-                or any(o is not None and id(o) not in dead and not (rec.children and _alias_view(o)) for o in others)
+                or any(o is not None and id(o) not in dead and not (rec.children and _synced_alias(o)) for o in others)
             ):
                 continue
         # each REDEFINES view's bytes, and the view: an item is blocked by a view over its bytes it is not inside,
@@ -1323,6 +1043,7 @@ def liftable_with_reasons(
                     pair[id(v)] = id(target) if target is not None else id(x)
         if rec.name in top_redef_end:
             spans.append((0, top_redef_end[rec.name], 0))
+        ee_alias, ee_holder = _elementary_pair_aliases(rec, dead) if used is not None else (set(), set())
         for it in rec.walk():
             if it.children or not it.pic or it.name == "FILLER" or it.justified or names[it.name] > 1:
                 continue
@@ -1335,10 +1056,14 @@ def liftable_with_reasons(
             if any(x.occurs > 1 for x in chain) or (used is None and any(x.redefines for x in chain)):
                 continue
             mine = {id(x) for x in chain}
+            if id(it) in ee_alias:
+                continue  # an alias view of an elementary pair: its holder is typed
             if any(id(x) in dead for x in chain):
                 continue  # an unnamed view's own items: nothing names them, and its bytes stay the other view's
             lo, hi = it.offset, it.offset + it.size
-            groups_of = {pair[id(c)] for c in chain if c.children and id(c) in pair}
+            groups_of = {
+                pair[id(c)] for c in chain if (c.children or (c is it and id(it) in ee_holder)) and id(c) in pair
+            }
             if any(
                 s < hi
                 and lo < e
@@ -1347,7 +1072,7 @@ def liftable_with_reasons(
                     or (
                         v not in mine
                         and v not in dead
-                        and not (v in view_item and _alias_view(view_item[v]) and pair[v] in groups_of)
+                        and not (v in view_item and _synced_alias(view_item[v]) and pair[v] in groups_of)
                     )
                 )
                 for s, e, v in spans
@@ -1372,16 +1097,17 @@ def liftable_with_reasons(
                 reasons[id(it)] = (
                     f"{rec.section} elementary unscaled {it.usage} fitting signed 64-bit, no overlap -> long{via}"
                 )
-            elif it.category == "NUMERIC" and it.usage in ("PACKED", "DISPLAY") and id(rec) not in variants:
+            elif it.category == "NUMERIC" and it.usage in ("PACKED", "DISPLAY"):
                 # (proto `variants`: a view switch unpacks bytes another view wrote -- maybe no number -- so a variant
-                # view's zoned / packed items stay byte storage until the #10822 boundary decode)
+                # view decodes them at that boundary, #10822, and its initial bytes need not be a number)
+                variant = id(rec) in variants
                 image = images.setdefault(id(rec), L.image(rec))
-                if L.decode_number(it, image[it.offset : it.offset + it.size]) is not None:
-                    out[id(it)] = "NUM"  # (initial bytes that are no number of it: not lifted)
+                if variant or L.decode_number(it, image[it.offset : it.offset + it.size]) is not None:
+                    out[id(it)] = "NUM"  # (else initial bytes that are no number of it: not lifted)
                     sign_note = " SIGN SEPARATE" if it.sign_separate else ""
+                    valid = "decoded at the view boundary" if variant else "with valid initial value, no overlap"
                     reasons[id(it)] = (
-                        f"{rec.section} elementary NUMERIC {it.usage}{sign_note} with valid initial value, "
-                        f"no overlap -> BigDecimal{via}"
+                        f"{rec.section} elementary NUMERIC {it.usage}{sign_note} {valid} -> BigDecimal{via}"
                     )
     return out, reasons
 
@@ -1714,6 +1440,34 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         js = L.Item(1, "GG-JSON-STATUS", "WORKING-STORAGE", pic="S9(9)", usage="BINARY")
         L.layout(js)
         records.append(js)
+    # XML-CODE (PICTURE S9(9) USAGE BINARY, IBM LR), set by XML GENERATE / XML PARSE (registers X82 / X83)
+    xml_stmts = any(s.kind in ("XMLGEN", "XMLPARSE") for p in proc.paragraphs for s in S.walk(p.body))
+    if (
+        xml_stmts
+        and any(re.search(r"\bXML-CODE\b", ln.text, re.I) for ln in lines)
+        and not any(it.name == "XML-CODE" for r in records for it in r.walk())
+    ):
+        xc = L.Item(1, "GG-XML-CODE", "WORKING-STORAGE", pic="S9(9)", usage="BINARY")
+        L.layout(xc)
+        records.append(xc)
+    # XML-EVENT (PIC X(30), IBM LR) and XML-TEXT (PIC X(256) fixed buffer, register X83), set by XML PARSE
+    has_xml_parse = any(s.kind == "XMLPARSE" for p in proc.paragraphs for s in S.walk(p.body))
+    if (
+        has_xml_parse
+        and any(re.search(r"\bXML-EVENT\b", ln.text, re.I) for ln in lines)
+        and not any(it.name == "XML-EVENT" for r in records for it in r.walk())
+    ):
+        xe = L.Item(1, "GG-XML-EVENT", "WORKING-STORAGE", pic="X(30)")
+        L.layout(xe)
+        records.append(xe)
+    if (
+        has_xml_parse
+        and any(re.search(r"\bXML-TEXT\b", ln.text, re.I) for ln in lines)
+        and not any(it.name == "XML-TEXT" for r in records for it in r.walk())
+    ):
+        xt = L.Item(1, "GG-XML-TEXT", "WORKING-STORAGE", pic="X(256)")
+        L.layout(xt)
+        records.append(xt)
     svc_m = re.search(r"public class (\w+)", stub)
     if svc_m is None:
         raise ValueError("the stub has no public class")
@@ -1736,19 +1490,14 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         r = roots[id(rec)]
         sizes[id(r)] = max(sizes.get(id(r), 0), rec.size * rec.occurs)
 
-    structured = style == "structured" and structurable(proc, records)
+    plan = jump_plan(proc, records) if style == "structured" else None
+    structured = plan is not None
     gen = G.Gen(prog, structured)
+    gen.ports = ports_mod.for_program()  # #10906 (proto `ports`)
     gen.comments = CM.read(program, engine)  # #10815
     if structured:
         gen.pruned_paras = _empty_structured_paras(proc)
-        if proto("jumps"):
-            ranges = perform_ranges(proc)
-            gen.exit_gotos = exit_gotos(proc, ranges)
-            gen.handle_exits = handle_exits(proc, ranges, records) or {}
-            gen.ending_paths = ending_paths(proc, ranges, constant_flags(proc, records))
-            endings = ending_gotos(proc, gen.ending_paths, gen.exit_gotos)
-            gen.ending_paths = {j: k for j, k in gen.ending_paths.items() if any(t == j for _, t in endings)}
-            gen.skips = skip_gotos(proc, ranges, gen.exit_gotos | endings)
+        vars(gen).update(vars(plan))  # `guarded` too: perform_call counts each PERFORM
     gen.zos_comp5 = L.COMP5_BIG.get()
     comp5_idle = COMP5_AUTO.get()  # the default switch acts only where a COMP-5 item is held (#7709)
     gen.siblings = siblings
@@ -1788,6 +1537,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     if comp5_idle and not gen.comp5_held:
         gen.zos_comp5 = False  # #7709: the default acts only where a COMP-5 item is held; the SQLCA's order follows it
     lift_reasons_by_id: dict[int, str] = {}
+    view_members: dict[int, list[str]] = {}  # proto `variants`: the typed items a view's class declares
     if typed:
         gen.sync_groups = groups
         used = used_words(lines, records)
@@ -1804,6 +1554,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 for x in rec.walk():
                     if id(x) in gen.lifted:  # a typed item's bytes, for a statement that uses them (family released)
                         gen.variant_bytes[id(x)] = gen.factory(x, st, str(x.offset))
+        view_members = qualify_view_items(gen)
     gen.alphabets, gen.program_collating = alphabets(lines)
     _pcs_figuratives(records, gen)
     gen.copy_dirs = [program.parent, *copy_dirs, C.COPY]
@@ -1819,9 +1570,9 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         gen.cics.region = C.region_page(engine.page(program) if engine is not None else None)  # #4528
         # #4414: HANDLE AID / PUSH HANDLE anywhere in the program, before its input commands are translated
         execs = [s.text for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "EXEC"]
-        gen.cics.handle_aid = any(re.match(r"(?is)\s*EXEC\s+CICS\s+HANDLE\s+AID\b", t) for t in execs)
-        gen.cics.handle_abend = any(re.match(r"(?is)\s*EXEC\s+CICS\s+HANDLE\s+ABEND\b", t) for t in execs)
-        gen.cics.push_handle = any(re.match(r"(?is)\s*EXEC\s+CICS\s+(PUSH|POP)\s+HANDLE\b", t) for t in execs)
+        gen.cics.handle_aid = any(re.match(r"(?is)\A\s*EXEC\s+CICS\s+HANDLE\s+AID\b", t) for t in execs)
+        gen.cics.handle_abend = any(re.match(r"(?is)\A\s*EXEC\s+CICS\s+HANDLE\s+ABEND\b", t) for t in execs)
+        gen.cics.push_handle = any(re.match(r"(?is)\A\s*EXEC\s+CICS\s+(PUSH|POP)\s+HANDLE\b", t) for t in execs)
         # #5126 (X64): EIBDS is set by a file control command only in a program that reads it (a port that never does
         # keeps its text)
         plain = [s.text for p in proc.paragraphs for s in S.walk(p.body) if s.kind != "EXEC"]
@@ -1831,7 +1582,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         gen.dto_codecs = gen.cics
     elif project is not None:
         gen.dto_codecs_factory = lambda: C.Cics(gen, C.Generated(project, stub), package)
-    if any(re.match(r"(?is)\s*EXEC\s+SQL\b", s.text) for p in proc.paragraphs for s in S.walk(p.body)
+    if any(re.match(r"(?is)\A\s*EXEC\s+SQL\b", s.text) for p in proc.paragraphs for s in S.walk(p.body)
            if s.kind == "EXEC"):  # fmt: skip
         from gitgalaxy.tools.cobol_to_java.det.sql import Sql
 
@@ -2000,6 +1751,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         gen.cur = i
         body = [x.replace("__PACKAGE__", package) for x in gen.paragraph(p, "        ")]
         notes = "".join(f"    // {c}".rstrip() + "\n" for c in gen.comments.for_paragraph(p.line, p.name))  # #10815
+        if i in gen.again:  # det/loops.py: a GO TO back to its start is `continue again`
+            body = ["        again: while (true) {", *("    " + x for x in body), "            break;", "        }"]
         if structured:
             para_code.append(
                 f"{notes}    /** {p.name}. */\n    private void {gen.method(i)}() {{\n" + "\n".join(body) + "\n    }\n"
@@ -2007,6 +1760,11 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         else:
             para_code.append(f"{notes}    /** {p.name}. */\n    private int p{i}() {{\n" + "\n".join(body) +
                              f"\n        return {i + 1};\n    }}\n")  # fmt: skip
+
+    # #10905: a view's number no statement reads or sets gains nothing typed, and would release its family: bytes
+    for x in [x for views in gen.variant_views.values() for v in views.values() for x in v.walk()]:
+        if gen.lifted.get(id(x)) == "NUM" and id(x) not in gen.view_named:
+            gen.violate(x)
 
     if gen.violations:  # a lifted item used through its bytes: translate again without lifting it
         raise G.LiftViolation(gen.violations)
@@ -2053,10 +1811,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     field_notes: dict[str, list[str]] = {}  # #10815: a field's id -> the comments before its item
     lifted_decls: list[str] = []
     sync_methods = sync_code(gen, records, roots)
-    view_decls, view_methods, view_inits = variant_code(gen, roots)
-    sync_methods += view_methods
-    inits += view_inits
-    if gen.skips:  # proto jumps: the GO TO a paragraph left with, for the call sequence to skip to (Gen.sequence)
+    if gen.skips:  # jumps: the GO TO a paragraph left with, for the call sequence to skip to (Gen.sequence)
         lifted_decls.append("    private int goTo = -1;")
         inits.append("        goTo = -1;")
     for rec in records:
@@ -2069,19 +1824,32 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 continue
             name = gen.ids[id(it)]
             img = image[it.offset : it.offset + it.size]
-            lifted_decls += [f"    // {c}".rstrip() for c in gen.comments.for_item(it)]  # #10815
+            item_notes = [f"    // {c}".rstrip() for c in gen.comments.for_item(it)]  # #10815
+            if id(it) in view_members:  # declared by its view's class (variant_code); its VALUE is set here
+                view_members[id(it)] = item_notes
+            else:
+                lifted_decls += item_notes
             if kind == "X":
-                lifted_decls.append(f"    private String {name};  // {it.name} PIC {it.pic}")
+                if id(it) not in view_members:
+                    lifted_decls.append(f"    private String {name};  // {it.name} PIC {it.pic}")
                 inits.append(f"        {name} = {G.jstr(img.decode('latin-1'))};")
             elif kind == "NUM":  # the VALUE's number (a numeric item lifted holds numbers only)
                 value = L.decode_number(it, img)
-                lifted_decls.append(f"    private BigDecimal {name};  // {it.name} PIC {it.pic} {it.usage}")
-                inits.append(f'        {name} = new BigDecimal("{value}");')
+                if id(it) not in view_members:
+                    lifted_decls.append(f"    private BigDecimal {name};  // {it.name} PIC {it.pic} {it.usage}")
+                number = "null" if value is None else f'new BigDecimal("{value}")'  # (None: a variant view only)
+                if id(it) in view_members and value is not None:  # its bytes are the image: encode() leaves them
+                    number = f"{name}_read = {number}"
+                inits.append(f"        {name} = {number};")
             else:
                 ivalue = int.from_bytes(img, L.comp5_order() if it.usage == "COMP-5" else "big", signed=it.signed)
-                lifted_decls.append(f"    private long {name};  // {it.name} PIC {it.pic} {it.usage}")
+                if id(it) not in view_members:
+                    lifted_decls.append(f"    private long {name};  // {it.name} PIC {it.pic} {it.usage}")
                 inits.append(f"        {name} = {ivalue}L;")
+    view_decls, view_methods, view_inits, view_forms = variant_code(gen, roots, view_members)
     lifted_decls += view_decls
+    sync_methods += view_methods
+    inits += view_inits
     for rec in records:
         if id(rec) in gen.lifted:
             continue
@@ -2262,20 +2030,23 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     )
     # the PERFORM stack, GO TO bit and Goback live in cobolrt (DetProgram, #8486): a port keeps only the switch that
     # maps a paragraph number to its method
+    depth_limit = (
+        [
+            "    {",
+            f"        performLimit = {PERFORM_STACK};  // C20: a PERFORM nested past GnuCOBOL's stack check stops the run",
+            "    }",
+            "",
+        ]
+        if performs_cyclically(proc)
+        else []
+    )
+    # a recursive structured program counts its PERFORMs itself, the whole program being the first (as the dispatcher's)
+    entry = ["        resetPerform();", "        enterPerform();"] if gen.guarded else []
     dispatcher = [
         "    @Override",
         f"    protected int paragraphCount() {{ return {n_para}; }}",
         "",
-        *(
-            [
-                "    {",
-                f"        performLimit = {PERFORM_STACK};  // C20: a PERFORM nested past GnuCOBOL's stack check stops the run",
-                "    }",
-                "",
-            ]
-            if performs_cyclically(proc)
-            else []
-        ),
+        *depth_limit,
         "    @Override",
         "    protected int run(int i) {",
         "        switch (i) {",
@@ -2323,6 +2094,11 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             [
                 f"import {pkg}.cics.CicsTask;",
                 f"import {pkg}.cobolrt.cics.DetCics;",
+                *(
+                    [f"import {pkg}.cobolrt.cics.CommareaBinding;"]
+                    if any("CommareaBinding.of(" in ln for ln in cics_entry)
+                    else []
+                ),
                 # #4413: a package the generated project lacks (an estate with no screens: terminal I/O only) is
                 # not imported -- javac refuses an import-on-demand of a package that does not exist
                 *(
@@ -2371,6 +2147,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         "",
         *[ln for code in gen.id_methods.values() if code for ln in code],
         *cics_members,
+        *([x.replace("__PACKAGE__", package) for x in gen.ports.members()] if gen.ports is not None else []),
         *call_codecs,
         *file_decls,
         # FUNCTION RANDOM: the run unit's sequence, the oracle's generator (oracle_assumptions.md C12)
@@ -2467,8 +2244,10 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             dispatcher
             if not structured
             else [
+                *(depth_limit if gen.guarded else []),
                 "    /** The PROCEDURE DIVISION: its paragraphs in order (each falls into the next). */",
                 "    private void runAll() {",
+                *entry,
                 *gen.sequence(0, n_para - 1, "        "),
                 "    }",
                 "",
@@ -2521,6 +2300,23 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 "",
             ]
         ),
+        *(
+            [
+                "    /** A GO TO out of a nested PERFORM: the PERFORM it ends (or restarts) at paragraph `to` catches it. */",
+                "    private static final class Leave extends RuntimeException {",
+                "        private static final long serialVersionUID = 1L;",
+                "        final int to;",
+                "",
+                "        Leave(int to) {",
+                "            super(null, null, false, false);",
+                "            this.to = to;",
+                "        }",
+                "    }",
+                "",
+            ]
+            if structured and gen.leaves
+            else []
+        ),
         *para_code,
         *gen.cond_method_lines(),
         "}",
@@ -2551,6 +2347,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     if gen.sqlca_bytes and comp5_idle and not gen.zos_comp5:  # (the first pass of the default switch, #7646)
         raise SqlcaBytesRead(program.name)
     java = drop_unused_fields(java)
+    java = read_variant_numbers(java, [gen.ids[i] for i in view_members if gen.lifted[i] == "NUM"])
+    java = record_views(java, view_forms)  # #10905: a view no statement writes is a record
     if structured and typed:  # #10822: the Java-like profile's camelCase Fields too (P0 / P1 unchanged)
         java = drop_unused_fields(java, set(gen.ids.values()))
     page = engine.page(program) if engine is not None else None  # #4462: the card read in the declared code page
@@ -2609,6 +2407,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                     for v in IDIOM.record_views(records)
                     if v.rec.section == "LINKAGE" and (lay := COMP.record_layout(v.type_name, v.rec, v.components))
                 )
+            java, idiom_stats["literal_equals"] = IDIOM.plain_literal_equality(java)
+            java, idiom_stats["figurative_equals"] = IDIOM.plain_figurative_equality(java)
         if telemetry_counts is not None:
             java, rewrites = IDIOM.apply_exit_route(java, telemetry_counts)
             idiom_stats["exit_route_rewrites"] = len(rewrites)
@@ -2623,7 +2423,11 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                     lift_reasons[it.name] = lift_reasons_by_id[id(it)]
         if lift_reasons:
             stats["lift_reasons"] = dict(sorted(lift_reasons.items()))
-    return Result(java, service, stats, siblings_out, record_layouts)
+    sql_hosts = tuple(gen.sql.host_layouts()) if gen.sql is not None else ()  # (#10921: after the Java is emitted)
+    files = tuple(CT.file_layouts(prog.files, records))
+    lowered_asm = program.suffix.lower() in ASSEMBLER_SUFFIXES  # (their lines number the lowered text)
+    expanded = () if lowered_asm else tuple(source_lines)
+    return Result(java, service, stats, siblings_out, record_layouts, sql_hosts, files, expanded)
 
 
 def _record_io(proc: S.Procedure, fd: G.FileDef, records: list) -> bool:
@@ -2635,7 +2439,7 @@ def _record_io(proc: S.Procedure, fd: G.FileDef, records: list) -> bool:
                 return True
             if s.kind in ("WRITE", "REWRITE") and s.data["record"].name in names:
                 return True
-            if s.kind == "HOLE" and re.match(rf"(?i)\s*DELETE\s+{re.escape(fd.select)}\b", s.text):
+            if s.kind == "HOLE" and re.match(rf"(?i)\A\s*DELETE\s+{re.escape(fd.select)}\b", s.text):
                 return True
     return False
 
@@ -2652,6 +2456,7 @@ def sync_code(gen: G.Gen, records: list, roots: dict) -> list[str]:
         fid = gen.ids[gid]
         st = _storage_name(roots[id(owner[gid])])
         pack, unpack = [], []
+        ret = gen.factory(g, st, str(g.offset)) if id(g) in gen.lifted else fid  # a typed elementary view: its bytes
         for x in inside:
             name, f = gen.ids[id(x)], gen.factory(x, st, str(x.offset))
             kind = gen.lifted[id(x)]
@@ -2667,7 +2472,7 @@ def sync_code(gen: G.Gen, records: list, roots: dict) -> list[str]:
                 if gid in gen.initialized:
                     unpack.append(f"        {name} = Cobol.num({f}, CS);")
         out += [f"    /** {g.name}'s bytes, its typed fields written into them first. */",
-                f"    private Field pack_{fid}() {{", *pack, f"        return {fid};", "    }", ""]  # fmt: skip
+                f"    private Field pack_{fid}() {{", *pack, f"        return {ret};", "    }", ""]  # fmt: skip
         if unpack:
             out += [f"    /** {g.name}'s typed fields, read back from its bytes (after a statement wrote them). */",
                     f"    private void unpack_{fid}() {{", *unpack, "    }", ""]  # fmt: skip
@@ -2677,53 +2482,227 @@ def sync_code(gen: G.Gen, records: list, roots: dict) -> list[str]:
     return out
 
 
-def variant_code(gen: G.Gen, roots: dict) -> tuple[list[str], list[str], list[str]]:
-    """proto `variants`: per family some statement switched, its current-view field and methods (declarations, methods,
-    initialState lines). View k's typed fields are current while `<family>View == k`; -1: the bytes are. The target
-    view (0) is current at the start: its typed fields hold its VALUEs, as its bytes do."""
-    decls, methods, inits = [], [], []
-    for fam in sorted(gen.views_used, key=lambda f: gen.release_method(f)):
+def read_variant_numbers(java: str, names: list[str]) -> str:
+    """proto `variants` (#10905): every read of a variant view's number (`recBView.bCount`) goes through its accessor,
+    which refuses bytes that decoded to no number; an assignment to the field, and a comment line, stay as they are."""
+    if not names:
+        return java
+    read = re.compile(rf"(?<![\w.])(?:{'|'.join(map(re.escape, names))})(?![\w(])(?!\s*=(?!=))")
+    return "".join(
+        ln if ln.lstrip().startswith("//") else read.sub(lambda m: f"{m.group(0)}Value()", ln)
+        for ln in java.splitlines(keepends=True)
+    )
+
+
+class ViewForms(NamedTuple):
+    """proto `variants` (#10905): one variant view's Java as a class, and as the record it may be instead."""
+
+    obj: str  # the service's field holding the view
+    cls: str
+    now: str  # its family's "whose fields are current"
+    as_class: str
+    as_record: str  # the record and the service method that decodes one
+    names: list[str]  # the X and BIN typed fields
+    numbers: list[str]  # the NUM fields (read through <name>Value(): read_variant_numbers)
+    shown: dict[str, str]  # a field DISPLAY reads -> the Field over its bytes
+    slots: int  # what the record's constructor takes: a long is two
+
+
+# a record component may not be named after these methods of Object, nor after the family interface's encode()
+_NOT_COMPONENTS = frozenset(
+    {"clone", "encode", "finalize", "getClass", "hashCode", "notify", "notifyAll", "toString", "wait"}
+)
+_MAX_SLOTS = 254  # the JVM's limit on a constructor's parameters
+_INITIAL_STATE = "    private void initialState() {\n"
+
+
+def record_views(java: str, views: list[ViewForms]) -> str:
+    """proto `variants` (#10905 item 2): a view whose typed fields no statement writes (initialState's VALUEs aside:
+    the bytes hold them) is a record, decoded whole by one call. Its bytes are what it holds, so encode() writes
+    nothing and DISPLAY reads them as they are. A view some statement writes stays a class: a MOVE sets one field.
+    Not RecordCodec (#10837): its encode() blanks the bytes no field names, and it does not read as the port does."""
+    for v in views:
+        start = java.index(_INITIAL_STATE)
+        end = java.index("\n    }\n", start) + 1
+        head, init, tail = java[:start], java[start:end], java[end:]
+        every = [*v.names, *v.numbers]
+        members = {*every, *(f"{n}Value" for n in v.numbers)}
+        if len(members) != len(every) + len(v.numbers) or members & _NOT_COMPONENTS or v.slots > _MAX_SLOTS:
+            continue
+        of = rf"(?<![\w.]){v.obj}\.(?:{'|'.join(map(re.escape, every))})(?!\w)"
+        write = re.compile(rf"{of}\s*(?:(?:[-+*/]|<<|>>>?)?=(?!=)|\+\+|--)")
+        if any(write.search(ln) for ln in (head + tail).splitlines() if not ln.lstrip().startswith(("//", "*", "/*"))):
+            continue
+        current = f"        {v.now} = {v.obj};\n"
+        was_current = current in init
+        init = re.sub(rf"(?m)^        {v.obj}\.\w+ = .*\n", "", init.replace(current, ""))
+        init += f"        {v.obj} = decode{v.cls}();\n" + (current if was_current else "")
+        java = head + init + tail
+        if v.as_class not in java:  # a pass rewrote the class's text: a record beside its reads would not compile
+            raise AssertionError(f"variant view class {v.cls} not found")
+        java = java.replace(v.as_class, v.as_record)
+        java = java.replace(f"    private final {v.cls} {v.obj} = new {v.cls}();", f"    private {v.cls} {v.obj};")
+        java = java.replace(f"        {v.obj}.decode();\n", f"        {v.obj} = decode{v.cls}();\n")
+        for name, over in v.shown.items():
+            java = java.replace(f"{v.obj}.{name}Field()", over)
+        if v.names:
+            read = re.compile(rf"(?<![\w.])({v.obj}\.(?:{'|'.join(map(re.escape, v.names))}))(?![\w(])")
+            java = "".join(
+                ln if ln.lstrip().startswith("//") else read.sub(r"\1()", ln) for ln in java.splitlines(keepends=True)
+            )
+    return java
+
+
+def qualify_view_items(gen: G.Gen) -> dict[int, list[str]]:
+    """proto `variants`: each typed item of a variant view is named through its view's object (`demoaoView.nameo`), so
+    every use of it -- a statement, a group's pack / unpack, SEND MAP, its VALUE -- reads the view's own field. Returns
+    {id(item): []}, to be filled with the comments its declaration carries (variant_code)."""
+    members: dict[int, list[str]] = {}
+    for _fam, views in sorted(gen.variant_views.items(), key=lambda kv: min(kv[1])):
+        for _k, v in sorted(views.items()):
+            typed = [x for x in v.walk() if id(x) in gen.lifted]
+            obj = _view_object(gen, v)
+            for x in typed:
+                gen.ids[id(x)] = f"{obj}.{gen.ids[id(x)]}"
+                members[id(x)] = []
+    return members
+
+
+def _view_object(gen: G.Gen, v: L.Item) -> str:
+    """The Java name of a view's object: not the view's own id, which names the Field over its bytes."""
+    name = (gen.ids.get(id(v)) or G.jname(v.name)) + "View"
+    while name in gen.taken_names:
+        name += "_"
+    return name
+
+
+def variant_code(
+    gen: G.Gen, roots: dict, members: dict[int, list[str]]
+) -> tuple[list[str], list[str], list[str], list[ViewForms]]:
+    """proto `variants`: per family with a typed item, a sealed interface over its views and one class a view, holding
+    that view's typed fields with decode() (from the bytes) and encode() (into them; bytes no field names are kept).
+    Where a statement switched the family: the current view and the methods that move it (declarations, methods,
+    initialState lines). A view's fields are current while `<family>Now` is its object; null: the bytes are. The target
+    view (0) is current at the start: its typed fields hold its VALUEs, as its bytes do. Each view is returned in its
+    record form too, for the one no statement writes (record_views)."""
+    decls, methods, inits, forms = [], [], [], []
+    live = {
+        fam
+        for fam, views in gen.variant_views.items()
+        if any(id(x) in members for v in views.values() for x in v.walk())
+    }
+    for fam in sorted(live | gen.views_used, key=gen.release_method):
         target = gen.variant_target[fam]
         base = gen.release_method(fam)[len("release") :]
-        state = base[:1].lower() + base[1:] + "View"
-        views = gen.variant_views.get(fam, {})
-        packs, unpacks = {}, {}
-        for k, v in sorted(views.items()):
+        low = base[:1].lower() + base[1:]
+        family, now = f"{base}Views", f"{low}Now"
+        views = sorted(gen.variant_views.get(fam, {}).items())
+        objects = {k: _view_object(gen, v) for k, v in views}
+        classes = {k: o[:1].upper() + o[1:] for k, o in objects.items()}
+        decls += [f"    /** {target.name}'s REDEFINES views: one set of bytes, read and written by one view at a time. */",
+                  f"    private sealed interface {family} permits {', '.join(classes.values())} {{",
+                  "        void encode();", "    }", ""]  # fmt: skip
+        for k, v in views:
             st = _storage_name(roots[id(v)])
-            pk, up = [], []
+            fields, down, up = [], [], []
+            parts, args, values, shown = [], [], [], {}  # the record form
+            names: list[str] = []
+            numbers: list[str] = []
             for x in v.walk():
-                kind = gen.lifted.get(id(x))
-                if kind is None:
+                if id(x) not in members:
                     continue
-                name, f = gen.ids[id(x)], gen.factory(x, st, str(x.offset))
+                kind = gen.lifted[id(x)]
+                name, f = gen.ids[id(x)].split(".", 1)[1], gen.factory(x, st, str(x.offset))
+                fields += ["    " + ln for ln in members[id(x)]]
+                notes = ["    " + ln for ln in members[id(x)]]
+                jtype = {"X": "String", "NUM": "BigDecimal"}.get(kind, "long")
+                usage = "" if kind == "X" else f" {x.usage}"
+                parts.append((notes, f"{jtype} {name}", f"{x.name} PIC {x.pic}{usage}"))
+                (numbers if kind == "NUM" else names).append(name)
+                if id(x) in gen.view_shown:
+                    shown[name] = f
                 if kind == "X":
-                    pk.append(f"Cobol.putText({f}, {name}, CS);")
-                    up.append(f"{name} = Cobol.text({f}, CS);")
-                else:  # BIN (a variant view's NUM items stay byte storage: record_variants)
-                    pk.append(f"Cobol.putBinary({f}, {name});")
-                    up.append(f"{name} = Cobol.num({f}, CS).longValue();")
-            packs[k], unpacks[k] = pk, up
-        names = ", ".join(f"{k} {v.name}" for k, v in sorted(views.items()))
-        decls.append(
-            f"    private int {state};  // {target.name}'s REDEFINES views ({names}): whose typed fields are current; -1 its bytes"
-        )
-        inits.append(f"        {state} = 0;")
+                    fields.append(f"        String {name};  // {x.name} PIC {x.pic}")
+                    up.append(f"Cobol.putText({f}, {name}, CS);")
+                    down.append(f"{name} = Cobol.text({f}, CS);")
+                    args.append(f"Cobol.text({f}, CS)")
+                elif kind == "NUM":  # decoded here (#10822); bytes written only for a number set since
+                    read = f"{name}_read"
+                    fields += [
+                        f"        BigDecimal {name};  // {x.name} PIC {x.pic} {x.usage}",
+                        f"        BigDecimal {read};  // as decode() left it; null: the bytes are no number", "",
+                        f"        BigDecimal {name}Value() {{",
+                        f"            BigDecimal v = Cobol.valid({name}, {G.jstr(x.name)});",
+                        "            // (never the decoded object itself: stored back, it is a number set)",
+                        f"            return v == {read} ? new BigDecimal(v.toString()) : v;",
+                        "        }",
+                    ]  # fmt: skip
+                    if id(x) in gen.view_shown:  # DISPLAY: the bytes, without giving up the view
+                        fields += ["", f"        Field {name}Field() {{",
+                                   f"            Field f = {f};",
+                                   f"            if ({name} != {read}) {{",
+                                   f"                Cobol.store(f, {name}, false, CS);",
+                                   f"                {read} = {name};",
+                                   "            }", "            return f;", "        }"]  # fmt: skip
+                    up += [f"if ({name} != {read}) {{", f"    Cobol.store({f}, {name}, false, CS);", "}"]
+                    # a copy: reading a signed zoned item rewrites its sign byte (as GnuCOBOL's arithmetic does)
+                    copy = re.sub(r"^(Field\.\w+\()[^,]+, \d+, ", rf"\g<1>Storage.of({f}.raw()), 0, ", f)
+                    args.append(f"Cobol.decoded({copy}, CS)")
+                    values += ["", f"        BigDecimal {name}Value() {{",
+                               f"            return new BigDecimal(Cobol.valid({name}, {G.jstr(x.name)}).toString());",
+                               "        }"]  # fmt: skip
+                    down += [f"{read} = Cobol.decoded({copy}, CS);",
+                             f"{read} = {read} == null ? null : new BigDecimal({read}.toString());",
+                             f"{name} = {read};"]  # fmt: skip
+                else:  # BIN
+                    fields.append(f"        long {name};  // {x.name} PIC {x.pic} {x.usage}")
+                    if id(x) in gen.view_shown:  # DISPLAY: the bytes, without giving up the view
+                        fields += ["", f"        Field {name}Field() {{",
+                                   f"            Field f = {f};",
+                                   f"            Cobol.putBinary(f, {name});",
+                                   "            return f;", "        }"]  # fmt: skip
+                    up.append(f"Cobol.putBinary({f}, {name});")
+                    down.append(f"{name} = Cobol.num({f}, CS).longValue();")
+                    args.append(f"Cobol.num({f}, CS).longValue()")
+            title = f"    /** {target.name} seen as {v.name}. */"
+            as_class = [title, f"    private final class {classes[k]} implements {family} {{", *fields]
+            for method, body in (("decode", down), ("encode", up)):
+                as_class += ["", *(["        @Override"] if method == "encode" else []),
+                             f"        public void {method}() {{", *[f"            {ln}" for ln in body], "        }"]  # fmt: skip
+            as_class += ["    }", ""]
+            decls += as_class
+            if not parts:
+                continue
+            as_record = [title, f"    private record {classes[k]}("]
+            for i, (notes, component, comment) in enumerate(parts):
+                comma = "," if i + 1 < len(parts) else ""
+                as_record += [*notes, f"            {component}{comma}  // {comment}"]
+            as_record += [f"    ) implements {family} {{", "        @Override", "        public void encode() {",
+                          "            // never written: the bytes are what it holds", "        }", *values, "    }", "",
+                          f"    private {classes[k]} decode{classes[k]}() {{", f"        return new {classes[k]}("]  # fmt: skip
+            as_record += [f"            {a}{',' if i + 1 < len(args) else ');'}" for i, a in enumerate(args)]
+            as_record += ["    }", ""]
+            forms.append(ViewForms(objects[k], classes[k], now, "\n".join(as_class), "\n".join(as_record), names,
+                                   numbers, shown, sum(2 if p[1].startswith("long ") else 1 for p in parts)))  # fmt: skip
+        decls += [f"    private final {classes[k]} {objects[k]} = new {classes[k]}();" for k, _v in views]
+        if fam not in gen.views_used:
+            continue
+        decls.append(f"    private {family} {now};  // whose fields are current; null: the bytes are")
+        if 0 in objects:  # no statement names the target: it has no view, and the bytes are current at the start
+            inits.append(f"        {now} = {objects[0]};")
         flush = gen.release_method(fam).replace("release", "flush", 1)
         methods += [f"    /** {target.name}'s bytes, the current view's typed fields written into them. */",
-                    f"    private void {flush}() {{", f"        switch ({state}) {{"]  # fmt: skip
-        for k, pk in sorted(packs.items()):
-            if pk:
-                methods += [f"            case {k} -> {{", *[f"                {ln}" for ln in pk], "            }"]
-        methods += ["            default -> { }", "        }", "    }", "",
+                    f"    private void {flush}() {{", f"        if ({now} != null) {{", f"            {now}.encode();",
+                    "        }", "    }", "",
                     f"    /** {target.name}'s bytes current (a statement uses them as bytes). */",
-                    f"    private void {gen.release_method(fam)}() {{", f"        {flush}();", f"        {state} = -1;",
+                    f"    private void {gen.release_method(fam)}() {{", f"        {flush}();", f"        {now} = null;",
                     "    }", ""]  # fmt: skip
-        for k, v in sorted(views.items()):
+        for k, v in views:
             methods += [f"    /** {target.name} seen as {v.name}: its typed fields current. */",
-                        f"    private void {gen.view_method(fam, k)}() {{", f"        if ({state} == {k}) {{",
-                        "            return;", "        }", f"        {flush}();",
-                        *[f"        {ln}" for ln in unpacks[k]], f"        {state} = {k};", "    }", ""]  # fmt: skip
-    return decls, methods, inits
+                        f"    private void {gen.view_method(fam, k)}() {{", f"        if ({now} == {objects[k]}) {{",
+                        "            return;", "        }", f"        {flush}();", f"        {objects[k]}.decode();",
+                        f"        {now} = {objects[k]};", "    }", ""]  # fmt: skip
+    return decls, methods, inits, forms
 
 
 def _storage_name(rec: L.Item) -> str:
@@ -2749,6 +2728,8 @@ def _cics_parts(gen: G.Gen, records: list, roots: dict, proc: S.Procedure,
     ca_in: list[str] = []
     if dfhca is not None:
         st = _storage_name(roots[id(dfhca)])
+        # #10910: the binding is cobolrt's CommareaBinding, one typed() for each DTO the task may carry
+        ca_in = [f"        CommareaBinding ca = CommareaBinding.of(task, {st}, CS)"]
         for cls in [x for x in dict.fromkeys([cx.gp.contract, *cx.gp.records.values()]) if x]:
             # the DTO the task may carry: the program's contract, or a record's own DTO the harness passes
             if cls != cx.gp.contract and cls not in cx.codecs:
@@ -2760,61 +2741,18 @@ def _cics_parts(gen: G.Gen, records: list, roots: dict, proc: S.Procedure,
                     continue
                 # the program's own COMMAREA cannot be carried (a POINTER under an OCCURS, register C9): the task
                 # stops by name when it gets one, rather than run as if there were no COMMAREA
-                kw = "if" if not ca_in else "} else if"
-                ca_in += [f"        {kw} (ca instanceof {cls}) {{",
-                          f"            throw new Hole({G.jstr(f'the COMMAREA {cls}: {e}')});"]  # fmt: skip
+                hole = G.jstr(f"the COMMAREA {cls}: {e}")
+                ca_in.append(f"                .typed({cls}.class, 0, (dto, area) -> {{ throw new Hole({hole}); }}, (dto, area) -> {{ }})")  # fmt: skip
                 continue
-            kw = "if" if not ca_in else "} else if"
-            ca_in += [f"        {kw} (ca instanceof {cls} x) {{", f"            in_{cls}(x, {st}, 0);",
-                      f"            caBack = () -> fill_{cls}(x, {st}, 0);",
-                      f"            calen = DetCics.eibCalen(task, {cx.gp.dto(cls).size});"]  # fmt: skip
-        if ca_in:
-            ca_in.append("        }")
-        # #4501: a COMMAREA a det caller's RETURN / XCTL passed with a LENGTH past the DTO is its bytes (DetCics
-        # .commareaOut): the first ones are DFHCOMMAREA, EIBCALEN is the whole length, and the rest are bytes this
-        # program does not define (opaque: not addressable here). #4679: they stay past the record (Storage.beyond),
-        # so a further RETURN / XCTL / LINK of DFHCOMMAREA with that LENGTH passes them on.
-        ca_in += [f"        {st}.beyond = null;",
-                  "        if (ca instanceof byte[] cb0) {",
-                  "            byte[] cb = DetCics.commareaIn(cb0, CS);",
-                  f"            DetCics.loadCommarea({st}, cb);",
-                  "            calen = DetCics.eibCalen(task, cb.length);",
-                  "        }"]  # fmt: skip
+            ca_in.append(f"                .typed({cls}.class, {cx.gp.dto(cls).size}, (dto, area) -> in_{cls}(dto, area, 0), "
+                         f"(dto, area) -> fill_{cls}(dto, area, 0))")  # fmt: skip
         # #5053: a COMMAREA of another program's DTO (a RETURN TRANSID into a program the stub types `Object`: pc-wizard's
         # PCWIZ into PCCONF) is read through its layout -- the bytes of the record, in this port's page, as the program
         # reading another program's record through its own sees them (the facades' task.returned conversion, #4449)
         if cx.gp.contract is None:  # (a stub that types its COMMAREA takes no other class: the harness passes its own)
-            ca_in += ["        if (calen == 0 && ca != null && !(ca instanceof byte[])) {",
-                      "            byte[] cb = DetCics.layoutBytes(ca);",
-                      f"            DetCics.loadCommarea({st}, cb);",
-                      "            calen = DetCics.eibCalen(task, cb.length);",
-                      "        }"]  # fmt: skip
-        # #4181 follow-up: a det caller's LINK passes its COMMAREA's bytes (by reference): they are DFHCOMMAREA, every
-        # byte -- the ones the contract DTO does not name too -- and what the program leaves there goes back to them
-        # #4679: bytes of a LINK LENGTH past the record are kept past it (Storage.beyond) and go back with the rest
-        ca_in += ["        byte[] raw = task.linkArea();",
-                  "        if (raw != null) {",
-                  f"            DetCics.loadCommarea({st}, raw);",
-                  f"            int keep = {st}.bytes.length;",
-                  "            Runnable typed = caBack;",
-                  # #7485: the bytes go to the link area BEFORE the typed fill: fill_ reads signed DISPLAY fields through
-                  # Cobol.num, which does GnuCOBOL's PUT_SIGN, so a read of a field the program never touched (spaces)
-                  # would rewrite its sign byte in the storage the caller gets back
-                  (f"            caBack = () -> {{ System.arraycopy({st}.bytes, 0, raw, 0, Math.min(raw.length, keep)); "
-                   f"if ({st}.beyond != null) {{ System.arraycopy({st}.beyond, 0, raw, keep, raw.length - keep); }} typed.run(); }};"),
-                  "        }"]  # fmt: skip
-        # #4270 (oracle_assumptions.md X23): a level-1 COMMAREA the runner says is exactly EIBCALEN bytes, shorter than
-        # the record (a scenario's `commarea_length`), is all DFHCOMMAREA holds for the task: a reference past it fails
-        # (IndexOutOfBounds, refused below as DetCics.PastFrom), as the stub's guard page stops the COBOL side there.
-        # The record's other bytes come back before the COMMAREA is written to the task's object.
-        ca_in += ["        byte[] caWhole = null;",
-                  f"        if (task.exactCommarea() && calen < {st}.bytes.length) {{",
-                  f"            caWhole = {st}.bytes;",
-                  f"            {st}.bytes = java.util.Arrays.copyOf(caWhole, calen);",
-                  "            Runnable typed = caBack;",
-                  "            byte[] whole = caWhole;",
-                  f"            caBack = () -> {{ DetCics.restoreCommarea({st}, whole); typed.run(); }};",
-                  "        }"]  # fmt: skip
+            ca_in.append("                .layouts()")
+        ca_in += ["                .bind();",
+                  "        caBack = ca::toCaller;"]  # fmt: skip
     else:
         # #4270 (GenApp's LGTESTP1-4: no DFHCOMMAREA, `IF EIBCALEN > 0 GO TO A-GAIN`): a program with no LINKAGE
         # COMMAREA still has EIBCALEN, the length of the area its task started with (the RETURN TRANSID COMMAREA it
@@ -2950,32 +2888,20 @@ def _cics_parts(gen: G.Gen, records: list, roots: dict, proc: S.Procedure,
         *aid_cases,
         "            default -> { }",
         "        }",
-        "        Object ca = task.hasCommarea() ? task.commarea(Object.class) : null;",
-        "        int calen = 0;",
+        *(
+            ["        Object ca = task.hasCommarea() ? task.commarea(Object.class) : null;", "        int calen = 0;"]
+            if dfhca is None
+            else []
+        ),
         *ca_in,
-        f"        Cobol.store({gen.eib('EIBCALEN')}, BigDecimal.valueOf(calen), false, CS);",
-        "        try {",
-        *(["            try {"] if dfhca is not None else []),
+        f"        Cobol.store({gen.eib('EIBCALEN')}, BigDecimal.valueOf({'calen' if dfhca is None else 'ca.calen()'}), false, CS);",
+        *(["        ca.run(() -> {"] if dfhca is not None else []),
+        f"        {'    ' if dfhca is not None else ''}try {{",
         f"            {'    ' if dfhca is not None else ''}{'runAll()' if gen.structured else f'perform(0, {len(proc.paragraphs) - 1})'};",
         f"        {'    ' if dfhca is not None else ''}}} catch (Goback g) {{",
         f"            {'    ' if dfhca is not None else ''}// RETURN / XCTL / an abend ended the program",
-        *(
-            [
-                "            }",
-                "        } catch (IndexOutOfBoundsException e) {",
-                "            if (caWhole == null) {",
-                "                throw e;",
-                "            }",
-                '            throw new DetCics.PastFrom("COMMAREA past EIBCALEN (" + calen + " bytes): not modelled");',
-                "        } finally {",
-                "            if (caWhole != null) {",
-                f"                DetCics.restoreCommarea({_storage_name(roots[id(dfhca)])}, caWhole);",
-                "            }",
-            ]
-            if dfhca is not None
-            else []
-        ),
-        "        }",
+        f"        {'    ' if dfhca is not None else ''}}}",
+        *(["        });"] if dfhca is not None else []),
         "        if (!task.ended()) {",
         "            caBack.run();",
         "            task.returnTransid(null, null);  // a GOBACK is a RETURN",
@@ -3114,7 +3040,7 @@ def facades(stub: str, passes_bytes: bool = False, shapes: dict[str, tuple[int, 
         # through lastAnswerBytes(), out) -- each rebuilt on its own
         for fm in re.finditer(rf"public (\S+) {meth}\(([^)]*)\)", stub):
             ret, params = fm.group(1), fm.group(2)
-            req = re.search(r"(\w+) request\b", params)
+            req = re.search(r"(?<!\w)(\w++) request\b", params)
             arg = "request" if req else "null"
             area = re.search(r"byte\[\] (\w+)", params)
             if name is None:

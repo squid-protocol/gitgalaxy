@@ -896,3 +896,37 @@ def test_csharp_mode_b_slicer_compound_assignment_file_shape_3320():
     blocks, _ = splicer._slice_by_braces(source, "csharp", rules, 0, {})
     assert len(blocks) == 2
     assert_cpu_below(lambda: splicer._slice_by_braces(source, "csharp", rules, 0, {}), 5.0, what="Mode B slicer")
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "bodyLineCount += 1;",
+        "context.PositionTicks += Math.Max(a, b);",
+        "_currentIndex += 1;",
+        "currentIndex += attributeNodeCount;",
+        "offset += wd.offset;",
+        "folderSize += (ulong)file.Length;",
+        'name += "x";',
+        "CreateMatcher(PinyinMode.On)",
+    ],
+)
+def test_csharp_listeners_ignores_arithmetic_and_enum_on_10752(line):
+    """#10752: arithmetic/string `+=` and an enum member `.On` are not handler registrations."""
+    assert not CSHARP_RULES["listeners"].search(line)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "button.Click += OnClick;",
+        "x.PropertyChanged += (s, e) => Refresh();",
+        "MyEvent += Handler;",
+        "a.B += new FooEventHandler(Bar);",
+        "x.Y += delegate { Go(); };",
+        'hub.On<string>("Msg", h);',
+        "obs.Subscribe(x => f(x));",
+    ],
+)
+def test_csharp_listeners_keeps_real_registrations_10752(line):
+    assert CSHARP_RULES["listeners"].search(line)

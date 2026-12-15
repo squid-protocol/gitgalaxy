@@ -49,7 +49,7 @@ def _hits(family: str, src: str) -> int:
 GO_FAMILIES: dict[str, str] = {
     "api": "func ServeHTTP(w http.ResponseWriter, r *http.Request) {",
     "encapsulation": "func helper(x int) int {",
-    "listeners": "msgs := make(<-chan string)",
+    "listeners": "signal.Notify(sigs, os.Interrupt)",
     "macros": "//go:generate mockgen",
     "safety_bypasses": "_, err = os.Open(name)",
     "scientific": "y := math.Sqrt(x)",
@@ -140,7 +140,7 @@ def test_go_string_literal_behaviour(family: str, snippet: str):
         ("encapsulation", "var counter int\n"),
         ("encapsulation", "const maxN = 3\n"),
         ("encapsulation", "func (s *S) helper() {\n"),
-        ("listeners", "func f(c <-chan int) {}\n"),
+        ("listeners", "signal.Notify(c, os.Interrupt)\n"),
         ("listeners", 'bus.On("e", h)\n'),
         ("listeners", 'bus.Subscribe("t", h)\n'),
         ("safety_bypasses", "_ = x\n"),
@@ -170,6 +170,8 @@ def test_go_every_authentic_arm_fires(family: str, src: str):
         ("listeners", "bus.OnX(h)\n"),
         ("listeners", "x := <-channel\n"),
         ("listeners", "x := <-chans\n"),
+        # #10699: a receive-only channel TYPE registers nothing
+        ("listeners", "func f(c <-chan int) {}\n"),
         ("safety_bypasses", 'reimport . "fmt"\n'),
         ("safety_bypasses", "_, myerr = f()\n"),
         ("safety_bypasses", "a_ == b\n"),

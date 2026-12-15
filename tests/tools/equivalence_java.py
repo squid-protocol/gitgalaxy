@@ -635,6 +635,569 @@ TEST_FILE = f"src/test/java/{PKG_DIR}/EquivalenceRunTest.java"
 RUN_DONE = "@@EQUIVALENCE-RUN-DONE@@"  # --one-jvm: the line the session JVM ends each run's output with, then 0 / 1
 PRECOMPILED_OVERLAY_ENV = "GITGALAXY_PRECOMPILED_OVERLAY"  # precompiled mutant classes dir adopted by _compile_overlay
 PRECOMPILED_MANIFEST = ".gitgalaxy-overlay.json"  # sha256 + javac options manifest inside PRECOMPILED_OVERLAY_ENV
+WARM_RUNNER_SRC = """import java.io.*;
+import java.lang.reflect.*;
+import java.net.*;
+import java.nio.file.*;
+import java.util.*;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.repository.Repository;
+import org.springframework.transaction.PlatformTransactionManager;
+
+/** Keeps one Spring Boot ApplicationContext alive across mutant runs on a worker JVM.
+ *  Each run loads service.*, cobolrt.*, and EquivalenceRunTest child-first in a disposable URLClassLoader,
+ *  wiring fresh DatasetResolver / CobolFiles and reusing the warm H2/Hibernate/JPA beans. */
+public class EquivalenceWarmRunner {
+    private static final String PKG = "com.gitgalaxy.modernized";
+    private static final String SVC_PREFIX = PKG + ".service.";
+    private static final String RT_PREFIX = PKG + ".cobolrt.";
+    private static final String TEST_CLS = PKG + ".EquivalenceRunTest";
+
+    private static URLClassLoader baseLoader;
+    private static ConfigurableApplicationContext warmCtx;
+    private static boolean disabled = false;
+
+    private static final class FallbackException extends RuntimeException {
+        FallbackException(String msg) { super(msg); }
+    }
+
+    public static void shutdown() {
+        if (warmCtx != null) {
+            try { warmCtx.close(); } catch (Throwable ignored) {}
+            warmCtx = null;
+        }
+        if (baseLoader != null) {
+            try { baseLoader.close(); } catch (Throwable ignored) {}
+            baseLoader = null;
+        }
+    }
+
+    private static URL[] toUrls(String[] parts) throws MalformedURLException {
+        URL[] urls = new URL[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            urls[i] = Path.of(parts[i]).toUri().toURL();
+        }
+        return urls;
+    }
+
+    private static Class<?> findAppClass(String classesDir, ClassLoader loader) throws Exception {
+        Path pkgDir = Path.of(classesDir, PKG.split("\\\\."));
+        if (!Files.isDirectory(pkgDir)) return null;
+        try (var stream = Files.list(pkgDir)) {
+            for (Path p : stream.toList()) {
+                String fn = p.getFileName().toString();
+                if (!fn.endsWith("Application.class") || fn.contains("$")) continue;
+                String clsName = PKG + "." + fn.substring(0, fn.length() - 6);
+                Class<?> c = Class.forName(clsName, false, loader);
+                for (var ann : c.getAnnotations()) {
+                    if (ann.annotationType().getName().equals("org.springframework.boot.autoconfigure.SpringBootApplication")) {
+                        return c;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean ensureWarmContext(String[] cpParts) {
+        if (disabled) return false;
+        if (warmCtx != null) return true;
+        ClassLoader prev = Thread.currentThread().getContextClassLoader();
+        try {
+            URL[] urls = toUrls(cpParts);
+            baseLoader = new URLClassLoader(urls, EquivalenceMain.class.getClassLoader());
+            Thread.currentThread().setContextClassLoader(baseLoader);
+            Class<?> testCls = Class.forName(TEST_CLS, false, baseLoader);
+            SpringBootTest sbt = testCls.getAnnotation(SpringBootTest.class);
+            if (sbt == null) { disabled = true; return false; }
+            for (Field f : testCls.getDeclaredFields()) {
+                if (!f.isAnnotationPresent(Autowired.class)) continue;
+                Class<?> ft = f.getType();
+                boolean ok = ft.getName().startsWith(SVC_PREFIX)
+                        || Repository.class.isAssignableFrom(ft)
+                        || PlatformTransactionManager.class.isAssignableFrom(ft);
+                if (!ok) { disabled = true; return false; }
+            }
+            Class<?> appCls = findAppClass(cpParts[0], baseLoader);
+            if (appCls == null) { disabled = true; return false; }
+            Map<String, Object> props = new LinkedHashMap<>();
+            for (String p : sbt.properties()) {
+                int eq = p.indexOf('=');
+                if (eq > 0) {
+                    String k = p.substring(0, eq).trim();
+                    String v = p.substring(eq + 1).trim();
+                    if (!v.contains("${")) {
+                        props.put(k, v);
+                    }
+                }
+            }
+            SpringApplication app = new SpringApplication(appCls);
+            app.setWebApplicationType(WebApplicationType.NONE);
+            app.setLogStartupInfo(false);
+            app.setDefaultProperties(props);
+            warmCtx = app.run();
+            return true;
+        } catch (Throwable t) {
+            disabled = true;
+            shutdown();
+            return false;
+        } finally {
+            Thread.currentThread().setContextClassLoader(prev);
+        }
+    }
+
+    private static final class WarmChildLoader extends URLClassLoader {
+        private final boolean wantCov;
+
+        WarmChildLoader(URL[] urls, ClassLoader parent, boolean wantCov) {
+            super(urls, parent);
+            this.wantCov = wantCov;
+        }
+
+        private static boolean isChildFirst(String name) {
+            return name.startsWith(SVC_PREFIX)
+                    || name.startsWith(RT_PREFIX)
+                    || name.equals(TEST_CLS)
+                    || name.startsWith(TEST_CLS + "$");
+        }
+
+        @Override
+        protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+            synchronized (getClassLoadingLock(name)) {
+                Class<?> c = findLoadedClass(name);
+                if (c == null && isChildFirst(name)) {
+                    try {
+                        c = findClass(name);
+                    } catch (ClassNotFoundException ignored) {
+                        c = null;
+                    }
+                }
+                if (c == null) {
+                    c = getParent().loadClass(name);
+                }
+                if (resolve) resolveClass(c);
+                return c;
+            }
+        }
+
+        @Override
+        protected Class<?> findClass(String name) throws ClassNotFoundException {
+            String res = name.replace('.', '/') + ".class";
+            URL url = findResource(res);
+            if (url == null) throw new ClassNotFoundException(name);
+            try (InputStream is = url.openStream()) {
+                byte[] raw = is.readAllBytes();
+                if (wantCov && name.startsWith(SVC_PREFIX)) {
+                    raw = (byte[]) Class.forName("EquivalenceLineCov")
+                            .getDeclaredMethod("instrument", byte[].class)
+                            .invoke(null, (Object) raw);
+                }
+                return defineClass(name, raw, 0, raw.length);
+            } catch (Throwable t) {
+                throw new ClassNotFoundException(name, t);
+            }
+        }
+    }
+
+    private static Object newFresh(String clsName, Class<?>[] paramTypes, Object[] args) throws Exception {
+        try {
+            Class<?> c = Class.forName(clsName, true, baseLoader);
+            return c.getDeclaredConstructor(paramTypes).newInstance(args);
+        } catch (ClassNotFoundException e) {
+            return null;
+        }
+    }
+
+    private static Object instantiateService(
+            Class<?> svcCls,
+            ClassLoader child,
+            Map<Class<?>, Object> cache,
+            Object freshDatasets,
+            Object freshFiles) throws Exception {
+        Object existing = cache.get(svcCls);
+        if (existing != null) return existing;
+        Constructor<?>[] ctors = svcCls.getDeclaredConstructors();
+        Constructor<?> chosen = null;
+        for (Constructor<?> c : ctors) {
+            if (c.isAnnotationPresent(Autowired.class)) { chosen = c; break; }
+        }
+        if (chosen == null) {
+            if (ctors.length == 1) {
+                chosen = ctors[0];
+            } else {
+                for (Constructor<?> c : ctors) {
+                    if (chosen == null || c.getParameterCount() > chosen.getParameterCount()) chosen = c;
+                }
+            }
+        }
+        if (chosen == null) throw new FallbackException("no ctor for " + svcCls.getName());
+        chosen.setAccessible(true);
+        Class<?>[] pTypes = chosen.getParameterTypes();
+        Type[] gTypes = chosen.getGenericParameterTypes();
+        Object[] args = new Object[pTypes.length];
+        for (int i = 0; i < pTypes.length; i++) {
+            args[i] = resolveDep(pTypes[i], gTypes[i], child, cache, freshDatasets, freshFiles);
+        }
+        Object inst = chosen.newInstance(args);
+        cache.put(svcCls, inst);
+        for (Field f : svcCls.getDeclaredFields()) {
+            if (f.isAnnotationPresent(Autowired.class)) {
+                f.setAccessible(true);
+                f.set(inst, resolveDep(f.getType(), f.getGenericType(), child, cache, freshDatasets, freshFiles));
+            }
+        }
+        return inst;
+    }
+
+    private static Object resolveDep(
+            Class<?> pType,
+            Type gType,
+            ClassLoader child,
+            Map<Class<?>, Object> cache,
+            Object freshDatasets,
+            Object freshFiles) throws Exception {
+        String name = pType.getName();
+        if (name.equals(PKG + ".batch.DatasetResolver") && freshDatasets != null) {
+            return freshDatasets;
+        }
+        if (name.equals(PKG + ".batch.CobolFiles") && freshFiles != null) {
+            return freshFiles;
+        }
+        if (name.startsWith(SVC_PREFIX)) {
+            return instantiateService(pType, child, cache, freshDatasets, freshFiles);
+        }
+        if (ObjectProvider.class.isAssignableFrom(pType) && gType instanceof ParameterizedType pt) {
+            Type arg = pt.getActualTypeArguments()[0];
+            if (arg instanceof Class<?> targetCls && targetCls.getName().startsWith(SVC_PREFIX)) {
+                return new ObjectProvider<Object>() {
+                    private Object get() {
+                        try { return instantiateService(targetCls, child, cache, freshDatasets, freshFiles); }
+                        catch (Exception e) { throw new RuntimeException(e); }
+                    }
+                    @Override public Object getObject(Object... a) { return get(); }
+                    @Override public Object getIfAvailable() { return get(); }
+                    @Override public Object getIfUnique() { return get(); }
+                    @Override public Object getObject() { return get(); }
+                };
+            }
+            if (arg instanceof Class<?> targetCls) {
+                return warmCtx.getBeanProvider(targetCls);
+            }
+        }
+        try {
+            return warmCtx.getBean(pType);
+        } catch (Throwable t) {
+            throw new FallbackException("cannot resolve " + name + ": " + t);
+        }
+    }
+
+    /** Returns Boolean.TRUE (passed), Boolean.FALSE (test threw), or null (not eligible: fall back to JUnit). */
+    public static Boolean runOnce(String[] cpParts, boolean wantCov) {
+        if (!ensureWarmContext(cpParts)) return null;
+        if (wantCov) {
+            try { Class.forName("EquivalenceLineCov").getMethod("resetAll").invoke(null); }
+            catch (Throwable ignored) {}
+        }
+        ClassLoader prev = Thread.currentThread().getContextClassLoader();
+        WarmChildLoader child = null;
+        try {
+            child = new WarmChildLoader(toUrls(cpParts), baseLoader, wantCov);
+            Thread.currentThread().setContextClassLoader(child);
+            try {
+                Class<?> ct = Class.forName(PKG + ".cics.CicsTask", false, baseLoader);
+                Field rl = ct.getField("RECORD_LENGTHS");
+                Object m = rl.get(null);
+                if (m instanceof Map<?, ?> map) map.clear();
+            } catch (Throwable ignored) {}
+            Class<?> testCls = Class.forName(TEST_CLS, true, child);
+            Constructor<?> testCtor = testCls.getDeclaredConstructor();
+            testCtor.setAccessible(true);
+            Object test = testCtor.newInstance();
+            Object freshDatasets = newFresh(
+                    PKG + ".batch.DatasetResolver",
+                    new Class<?>[] {String.class},
+                    new Object[] {System.getProperty("equivalence.datasets", "datasets")});
+            Object freshFiles = newFresh(
+                    PKG + ".batch.CobolFiles",
+                    new Class<?>[] {String.class, String.class},
+                    new Object[] {
+                        System.getProperty("gitgalaxy.faults.plan", ""),
+                        System.getProperty("gitgalaxy.faults.log", "")
+                    });
+            Map<Class<?>, Object> svcCache = new HashMap<>();
+            List<JpaRepository<?, ?>> repos = new ArrayList<>();
+            for (Field f : testCls.getDeclaredFields()) {
+                if (!f.isAnnotationPresent(Autowired.class)) continue;
+                f.setAccessible(true);
+                Class<?> ft = f.getType();
+                if (ft.getName().startsWith(SVC_PREFIX)) {
+                    f.set(test, instantiateService(ft, child, svcCache, freshDatasets, freshFiles));
+                } else {
+                    Object bean = warmCtx.getBean(ft);
+                    f.set(test, bean);
+                    if (bean instanceof JpaRepository<?, ?> jr) repos.add(jr);
+                }
+            }
+            for (JpaRepository<?, ?> jr : repos) {
+                jr.deleteAll();
+            }
+            Method runMethod = testCls.getDeclaredMethod("run");
+            runMethod.setAccessible(true);
+            try {
+                runMethod.invoke(test);
+                System.out.println("Tests run: 1, Failures: 0");
+                return Boolean.TRUE;
+            } catch (InvocationTargetException ite) {
+                Throwable cause = ite.getCause() != null ? ite.getCause() : ite;
+                cause.printStackTrace(System.out);
+                System.out.println("Tests run: 1, Failures: 1");
+                return Boolean.FALSE;
+            }
+        } catch (FallbackException fe) {
+            return null;
+        } catch (Throwable t) {
+            t.printStackTrace(System.out);
+            return null;
+        } finally {
+            Thread.currentThread().setContextClassLoader(prev);
+            if (child != null) {
+                try { child.close(); } catch (Throwable ignored) {}
+            }
+        }
+    }
+}
+"""
+
+LINE_COV_SRC = """import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+import org.springframework.asm.*;
+
+/** Bytecode line-hit recorder for com.gitgalaxy.modernized.service.* using spring-core's bundled ASM. */
+public class EquivalenceLineCov {
+    private static final String PREFIX = "com.gitgalaxy.modernized.service.";
+    private static final Object LOCK = new Object();
+    private static final List<String> FILES = new ArrayList<>();
+    private static final List<Integer> LINES = new ArrayList<>();
+    private static final Map<String, Integer> KEY_TO_ID = new HashMap<>();
+    private static volatile boolean[] hits = new boolean[4096];
+    private static volatile String currentScenario = null;
+    private static final Map<String, BitSet> scenarioHits = new LinkedHashMap<>();
+
+    public static void resetAll() {
+        synchronized (LOCK) {
+            FILES.clear();
+            LINES.clear();
+            KEY_TO_ID.clear();
+            hits = new boolean[4096];
+            currentScenario = null;
+            scenarioHits.clear();
+        }
+    }
+
+    public static void resetHits() {
+        synchronized (LOCK) {
+            Arrays.fill(hits, false);
+            currentScenario = null;
+            scenarioHits.clear();
+        }
+    }
+
+    public static void markScenario(String name) {
+        currentScenario = name;
+        if (name != null) {
+            synchronized (LOCK) {
+                scenarioHits.computeIfAbsent(name, k -> new BitSet());
+            }
+        }
+    }
+
+    static int register(String file, int line) {
+        String key = file + ":" + line;
+        synchronized (LOCK) {
+            Integer existing = KEY_TO_ID.get(key);
+            if (existing != null) return existing;
+            int id = FILES.size();
+            FILES.add(file);
+            LINES.add(line);
+            KEY_TO_ID.put(key, id);
+            if (id >= hits.length) {
+                hits = Arrays.copyOf(hits, hits.length * 2);
+            }
+            return id;
+        }
+    }
+
+    public static void hit(int id) {
+        boolean[] h = hits;
+        if (id >= 0 && id < h.length) {
+            h[id] = true;
+        }
+        String sc = currentScenario;
+        if (sc != null) {
+            BitSet bs = scenarioHits.get(sc);
+            if (bs != null) bs.set(id);
+        }
+    }
+
+    public static void writeReport(String outPath) throws IOException {
+        Map<String, TreeSet<Integer>> inst = new TreeMap<>();
+        Map<String, TreeSet<Integer>> hitMap = new TreeMap<>();
+        Map<String, Map<String, TreeSet<Integer>>> scMap = new LinkedHashMap<>();
+        synchronized (LOCK) {
+            boolean[] h = hits;
+            for (int i = 0; i < FILES.size(); i++) {
+                String f = FILES.get(i);
+                int ln = LINES.get(i);
+                inst.computeIfAbsent(f, k -> new TreeSet<>()).add(ln);
+                if (i < h.length && h[i]) {
+                    hitMap.computeIfAbsent(f, k -> new TreeSet<>()).add(ln);
+                }
+            }
+            for (Map.Entry<String, BitSet> e : scenarioHits.entrySet()) {
+                Map<String, TreeSet<Integer>> fm = new TreeMap<>();
+                BitSet bs = e.getValue();
+                for (int i = bs.nextSetBit(0); i >= 0 && i < FILES.size(); i = bs.nextSetBit(i + 1)) {
+                    fm.computeIfAbsent(FILES.get(i), k -> new TreeSet<>()).add(LINES.get(i));
+                }
+                scMap.put(e.getKey(), fm);
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("{\\"instrumented\\":");
+        appendMap(sb, inst);
+        sb.append(",\\"hit\\":");
+        appendMap(sb, hitMap);
+        sb.append(",\\"scenarios\\":{");
+        boolean firstSc = true;
+        for (Map.Entry<String, Map<String, TreeSet<Integer>>> e : scMap.entrySet()) {
+            if (!firstSc) sb.append(',');
+            firstSc = false;
+            appendStr(sb, e.getKey());
+            sb.append(':');
+            appendMap(sb, e.getValue());
+        }
+        sb.append("}}\\n");
+        Path p = Path.of(outPath);
+        if (p.getParent() != null) Files.createDirectories(p.getParent());
+        Files.writeString(p, sb.toString(), StandardCharsets.UTF_8);
+    }
+
+    private static void appendStr(StringBuilder sb, String s) {
+        sb.append('"');
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '\\\\' || c == '"') sb.append('\\\\');
+            sb.append(c);
+        }
+        sb.append('"');
+    }
+
+    private static void appendMap(StringBuilder sb, Map<String, TreeSet<Integer>> m) {
+        sb.append('{');
+        boolean first = true;
+        for (Map.Entry<String, TreeSet<Integer>> e : m.entrySet()) {
+            if (!first) sb.append(',');
+            first = false;
+            appendStr(sb, e.getKey());
+            sb.append(":[");
+            boolean fl = true;
+            for (int ln : e.getValue()) {
+                if (!fl) sb.append(',');
+                fl = false;
+                sb.append(ln);
+            }
+            sb.append(']');
+        }
+        sb.append('}');
+    }
+
+    public static URLClassLoader newClassLoader(URL[] urls, ClassLoader parent) {
+        return new URLClassLoader(urls, parent) {
+            @Override
+            protected Class<?> findClass(String name) throws ClassNotFoundException {
+                if (!name.startsWith(PREFIX)) {
+                    return super.findClass(name);
+                }
+                String res = name.replace('.', '/') + ".class";
+                try (InputStream is = getResourceAsStream(res)) {
+                    if (is == null) return super.findClass(name);
+                    byte[] raw = is.readAllBytes();
+                    byte[] inst = instrument(raw);
+                    return defineClass(name, inst, 0, inst.length);
+                } catch (IOException e) {
+                    throw new ClassNotFoundException(name, e);
+                }
+            }
+        };
+    }
+
+    static byte[] instrument(byte[] raw) {
+        ClassReader cr = new ClassReader(raw);
+        ClassWriter cw = new ClassWriter(cr, ClassWriter.COMPUTE_MAXS);
+        cr.accept(new ClassVisitor(Opcodes.ASM9, cw) {
+            private String sourceFile = "";
+
+            @Override
+            public void visitSource(String source, String debug) {
+                this.sourceFile = source != null ? source : "";
+                super.visitSource(source, debug);
+            }
+
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String desc, String sig, String[] ex) {
+                MethodVisitor mv = super.visitMethod(access, name, desc, sig, ex);
+                if (mv == null || sourceFile.isEmpty()
+                        || "<init>".equals(name) || "<clinit>".equals(name)
+                        || (access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) != 0) {
+                    return mv;
+                }
+                final String sf = sourceFile;
+                return new MethodVisitor(Opcodes.ASM9, mv) {
+                    private int pendingLine = -1;
+
+                    private void flushProbe() {
+                        if (pendingLine >= 0) {
+                            int id = register(sf, pendingLine);
+                            pendingLine = -1;
+                            super.visitLdcInsn(id);
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, "EquivalenceLineCov", "hit", "(I)V", false);
+                        }
+                    }
+
+                    @Override public void visitLineNumber(int line, Label start) {
+                        pendingLine = line;
+                        super.visitLineNumber(line, start);
+                    }
+                    @Override public void visitInsn(int op) { flushProbe(); super.visitInsn(op); }
+                    @Override public void visitIntInsn(int op, int operand) { flushProbe(); super.visitIntInsn(op, operand); }
+                    @Override public void visitVarInsn(int op, int var) { flushProbe(); super.visitVarInsn(op, var); }
+                    @Override public void visitTypeInsn(int op, String t) { flushProbe(); super.visitTypeInsn(op, t); }
+                    @Override public void visitFieldInsn(int op, String o, String n, String d) { flushProbe(); super.visitFieldInsn(op, o, n, d); }
+                    @Override public void visitMethodInsn(int op, String o, String n, String d, boolean itf) { flushProbe(); super.visitMethodInsn(op, o, n, d, itf); }
+                    @Override public void visitInvokeDynamicInsn(String n, String d, Handle h, Object... a) { flushProbe(); super.visitInvokeDynamicInsn(n, d, h, a); }
+                    @Override public void visitJumpInsn(int op, Label l) { flushProbe(); super.visitJumpInsn(op, l); }
+                    @Override public void visitLdcInsn(Object v) { flushProbe(); super.visitLdcInsn(v); }
+                    @Override public void visitIincInsn(int v, int inc) { flushProbe(); super.visitIincInsn(v, inc); }
+                    @Override public void visitTableSwitchInsn(int min, int max, Label d, Label... l) { flushProbe(); super.visitTableSwitchInsn(min, max, d, l); }
+                    @Override public void visitLookupSwitchInsn(Label d, int[] k, Label[] l) { flushProbe(); super.visitLookupSwitchInsn(d, k, l); }
+                    @Override public void visitMultiANewArrayInsn(String d, int n) { flushProbe(); super.visitMultiANewArrayInsn(d, n); }
+                };
+            }
+        }, 0);
+        return cw.toByteArray();
+    }
+}
+"""
+
 RUNNER = f"""import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder;
 import org.junit.platform.launcher.core.LauncherFactory;
 import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
@@ -703,6 +1266,7 @@ public class EquivalenceMain {{
             set.clear();
             String epoch = null;
             String cp = null;
+            String covOut = null;
             for (String kv : line.split("\\t")) {{
                 if (kv.isEmpty()) continue;
                 if (kv.startsWith("-Gepoch=")) {{
@@ -713,6 +1277,10 @@ public class EquivalenceMain {{
                     cp = kv.substring(5);
                     continue;
                 }}
+                if (kv.startsWith("-Gcov=")) {{
+                    covOut = kv.substring(6);
+                    continue;
+                }}
                 int eq = kv.indexOf('=');
                 String k = eq < 0 ? kv : kv.substring(0, eq);
                 System.setProperty(k, eq < 0 ? "" : kv.substring(eq + 1));
@@ -720,25 +1288,62 @@ public class EquivalenceMain {{
             }}
             boolean ok;
             if (mutantMode) {{
-                if (cp != null && (curLoader == null || epoch == null || !epoch.equals(curEpoch))) {{
-                    if (curLoader != null) {{
-                        clearSpringCaches(curLoader);
-                        curLoader.close();
+                boolean wantCov = covOut != null && !covOut.isEmpty();
+                Boolean warmOk = null;
+                if (cp != null && !"0".equals(System.getProperty("gitgalaxy.warm.context", "1"))) {{
+                    try {{
+                        String[] parts = cp.split(java.util.regex.Pattern.quote(java.io.File.pathSeparator));
+                        Class<?> wr = Class.forName("EquivalenceWarmRunner");
+                        warmOk = (Boolean) wr.getMethod("runOnce", String[].class, boolean.class)
+                                .invoke(null, parts, wantCov);
+                    }} catch (Throwable ignored) {{
+                        warmOk = null;
                     }}
-                    String[] parts = cp.split(java.util.regex.Pattern.quote(java.io.File.pathSeparator));
-                    java.net.URL[] urls = new java.net.URL[parts.length];
-                    for (int i = 0; i < parts.length; i++) {{
-                        urls[i] = java.nio.file.Path.of(parts[i]).toUri().toURL();
-                    }}
-                    curLoader = new java.net.URLClassLoader(urls, EquivalenceMain.class.getClassLoader());
-                    curEpoch = epoch;
                 }}
-                ClassLoader prev = Thread.currentThread().getContextClassLoader();
-                Thread.currentThread().setContextClassLoader(curLoader);
-                try {{
-                    ok = runOnce(curLoader);
-                }} finally {{
-                    Thread.currentThread().setContextClassLoader(prev);
+                if (warmOk != null) {{
+                    ok = warmOk.booleanValue();
+                }} else {{
+                    if (cp != null && (curLoader == null || epoch == null || !epoch.equals(curEpoch))) {{
+                        if (curLoader != null) {{
+                            clearSpringCaches(curLoader);
+                            curLoader.close();
+                        }}
+                        String[] parts = cp.split(java.util.regex.Pattern.quote(java.io.File.pathSeparator));
+                        java.net.URL[] urls = new java.net.URL[parts.length];
+                        for (int i = 0; i < parts.length; i++) {{
+                            urls[i] = java.nio.file.Path.of(parts[i]).toUri().toURL();
+                        }}
+                        if (wantCov) {{
+                            try {{
+                                Class<?> covCls = Class.forName("EquivalenceLineCov");
+                                covCls.getMethod("resetAll").invoke(null);
+                                curLoader = (java.net.URLClassLoader) covCls
+                                        .getMethod("newClassLoader", java.net.URL[].class, ClassLoader.class)
+                                        .invoke(null, urls, EquivalenceMain.class.getClassLoader());
+                            }} catch (Throwable t) {{
+                                curLoader = new java.net.URLClassLoader(urls, EquivalenceMain.class.getClassLoader());
+                            }}
+                        }} else {{
+                            curLoader = new java.net.URLClassLoader(urls, EquivalenceMain.class.getClassLoader());
+                        }}
+                        curEpoch = epoch;
+                    }} else if (wantCov) {{
+                        try {{
+                            Class.forName("EquivalenceLineCov").getMethod("resetHits").invoke(null);
+                        }} catch (Throwable ignored) {{}}
+                    }}
+                    ClassLoader prev = Thread.currentThread().getContextClassLoader();
+                    Thread.currentThread().setContextClassLoader(curLoader);
+                    try {{
+                        ok = runOnce(curLoader);
+                    }} finally {{
+                        Thread.currentThread().setContextClassLoader(prev);
+                    }}
+                }}
+                if (wantCov) {{
+                    try {{
+                        Class.forName("EquivalenceLineCov").getMethod("writeReport", String.class).invoke(null, covOut);
+                    }} catch (Throwable ignored) {{}}
                 }}
             }} else {{
                 ok = runOnce(null);
@@ -751,6 +1356,9 @@ public class EquivalenceMain {{
             clearSpringCaches(curLoader);
             curLoader.close();
         }}
+        try {{
+            Class.forName("EquivalenceWarmRunner").getMethod("shutdown").invoke(null);
+        }} catch (Throwable ignored) {{}}
         System.exit(0);
     }}
 }}
@@ -774,19 +1382,36 @@ def _launcher(classpath: list[str]) -> Path | None:
 
 
 def _runner(launcher: Path, java_bin: Path, classpath: str, shell: dict[str, str]) -> Path:
-    """EquivalenceMain, compiled once per launcher version and runner source (shared by every mutant's proof)."""
+    """EquivalenceMain (and EquivalenceLineCov / EquivalenceWarmRunner when Spring is on the classpath), compiled once
+    per launcher version and runner source (shared by every mutant's proof)."""
     import hashlib
     import tempfile
 
-    key = hashlib.sha256((str(launcher) + RUNNER).encode()).hexdigest()[:12]
+    has_spring_asm = "spring-core" in classpath
+    has_spring_boot = has_spring_asm and "spring-boot-test" in classpath and "spring-data-jpa" in classpath
+    key = hashlib.sha256((
+        str(launcher)
+        + RUNNER
+        + (LINE_COV_SRC if has_spring_asm else "")
+        + (WARM_RUNNER_SRC if has_spring_boot else "")
+    ).encode()).hexdigest()[:12]
     runner = Path(tempfile.gettempdir()) / f"gitgalaxy-equivalence-runner-{key}"
-    if (runner / "EquivalenceMain.class").is_file():
+    if ((runner / "EquivalenceMain.class").is_file()
+            and (not has_spring_asm or (runner / "EquivalenceLineCov.class").is_file())
+            and (not has_spring_boot or (runner / "EquivalenceWarmRunner.class").is_file())):
         return runner
     build = Path(tempfile.mkdtemp(prefix="equivalence-runner-"))
     (build / "EquivalenceMain.java").write_text(RUNNER, encoding="utf-8")
+    sources = [str(build / "EquivalenceMain.java")]
+    if has_spring_asm:
+        (build / "EquivalenceLineCov.java").write_text(LINE_COV_SRC, encoding="utf-8")
+        sources.append(str(build / "EquivalenceLineCov.java"))
+    if has_spring_boot:
+        (build / "EquivalenceWarmRunner.java").write_text(WARM_RUNNER_SRC, encoding="utf-8")
+        sources.append(str(build / "EquivalenceWarmRunner.java"))
     try:
         subprocess.run([str(java_bin / "javac"), *JAVAC_JVM_OPTIONS, "-encoding", "UTF-8", "-nowarn", "-d", str(build), "-cp", classpath,  # noqa: S603
-                        str(build / "EquivalenceMain.java")], env=shell, check=True, capture_output=True,
+                        *sources], env=shell, check=True, capture_output=True,
                        timeout=JAVAC_RUNNER_TIMEOUT)  # fmt: skip
     except subprocess.TimeoutExpired as exc:
         shutil.rmtree(build, ignore_errors=True)
@@ -840,7 +1465,7 @@ class JvmSession:
         self._lines.put(None)
 
     def run(self, argline: str, timeout: float, epoch: str | None = None,
-            cp: str | None = None) -> subprocess.CompletedProcess[str]:  # fmt: skip
+            cp: str | None = None, cov: str | None = None) -> subprocess.CompletedProcess[str]:  # fmt: skip
         """One run with the properties of `argline`: the JVM's output for it, and 0 / 1 (124 on a timeout, the JVM
         killed; the JVM's own status if it ended without finishing the run)."""
         assert self.proc.stdin is not None
@@ -849,6 +1474,8 @@ class JvmSession:
             tokens.append(f"-Gepoch={epoch}")
         if cp is not None:
             tokens.append(f"-Gcp={cp}")
+        if cov is not None:
+            tokens.append(f"-Gcov={cov}")
         tokens.extend(a[2:] for a in split_argline(argline) if a.startswith("-D"))
         props = "\t".join(tokens)
         out: list[str] = []
@@ -915,8 +1542,9 @@ def start_mutant_session(
     framework_cp = os.pathsep.join(
         e for e in full.split(os.pathsep) if e and Path(e).resolve() not in (base_classes, test_classes)
     )
+    warm_flag = ["-Dgitgalaxy.warm.context=0"] if os.environ.get("GITGALAXY_MUTATION_NO_WARM_CTX") == "1" else []
     cmd = [str(java_bin / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", *JVM_SHORT_RUN_FLAGS.split(),
-           *split_argline(jvm_args(env)), "-cp", framework_cp, "EquivalenceMain", "--mutant-session"]  # fmt: skip
+           *warm_flag, *split_argline(jvm_args(env)), "-cp", framework_cp, "EquivalenceMain", "--mutant-session"]  # fmt: skip
     return JvmSession(cmd, cwd or project, shell), base_classes, test_classes
 
 

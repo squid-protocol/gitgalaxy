@@ -10,7 +10,8 @@ shapes lie outside them, and this module resolves each from the file's own decla
   `package.Name(...)`;
 * a method call on a value whose type only a declaration shows: `t.In(loc)` on a `time.Time`, `v.NumField()` on a
   `reflect.Value`, `wg.Wait()` on a `sync.WaitGroup`, `db.Query(q)` on a `*sql.DB`, `t.Errorf(..)` on a `*testing.T`,
-  `c.hits.Add(1)` on an `atomic.Int64` field, `l.Info(..)` on a `*zap.Logger`, `re.Match(b)` on a `*regexp.Regexp`;
+  `c.hits.Add(1)` on an `atomic.Int64` field, `l.Info(..)` or `l.Fatal(..)` on a `*zap.Logger`, `re.Match(b)` on a
+  `*regexp.Regexp`;
 * a conversion to a type the same file declares (`Celsius(f)`, `Handler(fn)`): owner ruling Q21, 2026-12-02.
 
 A value is bound to a kind by a declaration of its type (a parameter, a `var`, a struct field: `t time.Time`,
@@ -183,6 +184,11 @@ _TESTING = frozenset(
         "Chdir",
     }
 )
+# the calls on a testing value that stop the running test whatever happened before (panics_and_aborts, ruling 2026-12-11).
+# Error / Errorf / Fail let the test go on; SkipNow and the Skips are test_skip's
+_TESTING_FATAL = frozenset({"Fatal", "Fatalf", "FailNow"})
+# a logger's calls that end the process or panic (zap, logrus, zerolog; zap's DPanic panics only in development)
+_LOGGER_FATAL = re.compile(r"(?:Fatal|Panic)(?:f|ln|w)?")
 # time.Time: arithmetic, formatting, a zone call, an epoch conversion, a derived calendar position. A plain field read
 # (Year, Month, Day, Hour, Minute, Second, Nanosecond, Date, Clock), a comparison and String are not.
 _TIME_METHODS = frozenset(
@@ -250,8 +256,9 @@ _LOGGER_DERIVE = dict.fromkeys(
     ),
     "logger",
 )
-_LOGGER_TYPES = re.compile(r"\w*(?:Logger|Entry|Event)")
-_LOGGER_NAME = re.compile(r"(?<![\w])(?:[A-Za-z_]\w*\.)*((?:[A-Za-z_]\w*)?[Ll]ogger\w*)(?=[ \t]*\.)")
+_LOGGER_TYPES = re.compile(r"\A\w*(?:Logger|Entry|Event)")
+# the name is the whole word holding `logger`: found by a lookahead, then read once (#3641)
+_LOGGER_NAME = re.compile(r"(?<![\w])(?:[A-Za-z_]\w*+\.)*((?=[Ll]ogger|[A-Za-z_]\w*?[Ll]ogger)\w++)(?=[ \t]*\.)")
 
 
 @dataclass(frozen=True)
@@ -384,7 +391,12 @@ _KIND_LIST = (
         frozenset({"Int32", "Int64", "Uint32", "Uint64", "Uintptr", "Bool", "Pointer", "Value"}),
         methods={"sync_locks": _ATOMIC_ALL, "state_mutation": _ATOMIC_WRITES},
     ),
-    _Kind("testing.T", "testing", frozenset({"T", "B", "F", "TB"}), methods={"test": _TESTING}),
+    _Kind(
+        "testing.T",
+        "testing",
+        frozenset({"T", "B", "F", "TB"}),
+        methods={"test": _TESTING, "panics_and_aborts": _TESTING_FATAL},
+    ),
     _Kind(
         "regexp.Regexp",
         "regexp",
@@ -423,7 +435,7 @@ _KIND_LIST = (
             ),
             "logger",
         ),
-        methods={"telemetry": _LOG_LEVEL},
+        methods={"telemetry": _LOG_LEVEL, "panics_and_aborts": _LOGGER_FATAL},
         derive=_LOGGER_DERIVE,
         name_re=_LOGGER_NAME,
     ),
@@ -445,7 +457,7 @@ _NEW = re.compile(r"new[ \t]*\([ \t]*\*?([A-Za-z_]\w*)\.([A-Z]\w*)[ \t]*\)")
 _QUAL = re.compile(r"[&*]?([A-Za-z_]\w*)\.([A-Za-z_]\w*)[ \t]*([({])")
 _QUAL_CALL = re.compile(r"(?<![\w.])([A-Za-z_]\w*)\.([A-Za-z_]\w*)[ \t]*\(")
 _FIELD_LINE = re.compile(r"(?m)^[ \t]+([A-Za-z_]\w*(?:[ \t]*,[ \t]*[A-Za-z_]\w*)*)[ \t]+([^\n/`]+)")
-_FIELD_TYPE = re.compile(r"\*?[ \t]*([A-Za-z_]\w*)\.([A-Z]\w*)")
+_FIELD_TYPE = re.compile(r"\A\*?[ \t]*([A-Za-z_]\w*)\.([A-Z]\w*)")
 _ITEM = re.compile(r"(?m)^(?:func|type|var|const|import)\b")
 _MAX_WALK = 4000
 
@@ -675,7 +687,7 @@ def _conversion_hits(safe: str) -> list[tuple[int, int]]:
     out = []
     for m in call.finditer(safe):
         line_start = safe.rfind("\n", 0, m.start()) + 1
-        if re.match(r"[ \t]*(?:func|type)\b", safe[line_start : m.start()]):  # a declaration, not a conversion
+        if re.match(r"\A[ \t]*+(?:func|type)\b", safe[line_start : m.start()]):  # a declaration, not a conversion
             continue
         out.append((m.start(), m.end()))
     return out

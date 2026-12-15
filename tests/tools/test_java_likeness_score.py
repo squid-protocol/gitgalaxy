@@ -143,3 +143,56 @@ def test_constants_and_enum_values_are_not_cobol_names(tmp_path: Path) -> None:
 def test_runtime_types_come_from_cobolrt() -> None:
     names = jls.runtime_types()
     assert {"Cobol", "Field", "Funcs", "StringPart", "Clause", "Sysout", "DetSql", "CobolRecords"} <= names
+
+
+PORT = """\
+package com.example.service;
+
+/** A Port: the class keyword in this comment, and "enum x" in a string, are not declarations. */
+public interface AcctServicePort {
+    String NAME = "enum x";
+
+    void handle(byte[] area);
+
+    default int link(String program) {
+        return 0;
+    }
+
+    interface Files {
+        void read(String name);
+    }
+}
+"""
+
+
+def _archetype_db(tmp: Path, labels: dict[str, str]) -> Path:
+    import sqlite3
+
+    db = tmp / "t.db"
+    con = sqlite3.connect(str(db))
+    con.execute(
+        "CREATE TABLE file_data (file_path TEXT, language TEXT, composition_file_archetype TEXT, composition_file_z REAL)"
+    )
+    con.executemany("INSERT INTO file_data VALUES (?, 'java', ?, 1.0)", list(labels.items()))
+    con.commit()
+    con.close()
+    return db
+
+
+def test_interface_only_file_reads_as_an_interface() -> None:
+    assert jls.is_interface_only(PORT)
+    assert not jls.is_interface_only(PLAIN)
+    assert not jls.is_interface_only("public interface A { class Impl {} }")
+    assert not jls.is_interface_only("public interface A { enum K { X } }")
+    assert not jls.is_interface_only("public interface A { record R(int x) {} }")
+    assert not jls.is_interface_only("public class A { private int n; }")
+
+
+def test_archetype_mix_remaps_interface_only_files_and_keeps_the_rest(tmp_path: Path) -> None:
+    tree = _tree(tmp_path / "t", {"APort.java": PORT, "B.java": PLAIN})
+    db = _archetype_db(tmp_path, {"APort.java": "State Mutators Files", "B.java": "State Mutators Files"})
+    r = jls.archetypes(db, tree)
+    assert r["archetype_mix"] == {"State Mutators Files": 1, jls.INTERFACE_LABEL: 1}
+    assert r["interface_remapped"] == 1
+    # without a tree the engine's labels stand
+    assert jls.archetypes(db)["archetype_mix"] == {"State Mutators Files": 2}

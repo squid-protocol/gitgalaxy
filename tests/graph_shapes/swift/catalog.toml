@@ -266,3 +266,92 @@ status = "supported"
 expect = ["Sources/Main.swift:go -> Sources/Main.swift:helper"]
 [case.files]
 "Sources/Main.swift" = "class Main {\n    func helper() {}\n    func go() {\n        let f = { helper() }\n        f()\n    }\n}\n"
+
+[[case]]
+id = "CALL-SW-018"
+kind = "call"
+title = "call through a receiver inside a closure"
+shape = "call:selector+in-lambda"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Helper.swift:inst"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go(_ h: Helper) {\n        let f = { h.inst() }\n        f()\n    }\n}\n"
+"Sources/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n}\n"
+
+[[case]]
+id = "CALL-SW-019"
+kind = "call"
+title = "implicit-member call (leading dot) in a method"
+shape = "call:implicit-member+in-method"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Helper.swift:make"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go() {\n        let h: Helper = .make()\n        _ = h\n    }\n}\n"
+"Sources/Helper.swift" = "public struct Helper {\n    public static func make() -> Helper { fatalError() }\n}\n"
+
+[[case]]
+id = "CALL-SW-020"
+kind = "call"
+title = "call through a receiver with arguments over several lines"
+shape = "call:selector+in-method+multiline"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Helper.swift:inst"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go(_ h: Helper) {\n        h.inst(\n            1,\n            2)\n    }\n}\n"
+"Sources/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst(_ a: Int, _ b: Int) -> Int { return a }\n}\n"
+
+[[case]]
+id = "CALL-SW-021"
+kind = "call"
+title = "implicit-member call in a closure"
+shape = "call:implicit-member+in-lambda"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Helper.swift:make"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go() {\n        let f = { () -> Helper in .make() }\n        _ = f\n    }\n}\n"
+"Sources/Helper.swift" = "public struct Helper {\n    public static func make() -> Helper { fatalError() }\n}\n"
+
+[[case]]
+id = "CALL-SW-022"
+kind = "call"
+title = "bare call with arguments over several lines in a closure"
+shape = "call:name+in-lambda+multiline"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Main.swift:helper"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func helper(_ a: Int, _ b: Int) {}\n    func go() {\n        let f = { helper(\n            1,\n            2) }\n        f()\n    }\n}\n"
+
+[[case]]
+id = "CALL-SW-023"
+kind = "call"
+title = "call through a receiver with a trailing closure"
+shape = "call:selector+in-method+trailing-closure"
+status = "supported"
+expect = ["Sources/Main.swift:go -> Sources/Helper.swift:each"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    func go(_ h: Helper) {\n        h.each { }\n    }\n}\n"
+"Sources/Helper.swift" = "public class Helper {\n    public init() {}\n    public func each(_ f: () -> Void) {}\n}\n"
+
+[[case]]
+id = "CALL-SW-024"
+kind = "call"
+title = "implicit-member call outside any function"
+shape = "call:implicit-member"
+status = "gap"
+issue = 10708
+expect = ["Sources/Main.swift:<module> -> Sources/Helper.swift:make"]
+observed = []
+[case.files]
+"Sources/Main.swift" = "let h: Helper = .make()\n"
+"Sources/Helper.swift" = "public struct Helper {\n    public static func make() -> Helper { fatalError() }\n}\n"
+
+[[case]]
+id = "CALL-SW-025"
+kind = "call"
+title = "call through a receiver in an initializer"
+shape = "call:selector+in-init"
+status = "supported"
+expect = ["Sources/Main.swift:init -> Sources/Helper.swift:inst"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    init(_ h: Helper) {\n        h.inst()\n    }\n}\n"
+"Sources/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n}\n"

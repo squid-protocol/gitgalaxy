@@ -747,7 +747,19 @@ DEFINITION: dict[str, Any] = {
         # `subscribe`/`on` never matched idiomatic C# PascalCase
         # (Rx.NET's `.Subscribe(...)`, SignalR's `.On<T>(...)`) --
         # same shape as the `cleanup` fix above.
-        "listeners": re.compile(r"\b(on|addEventListener|subscribe|EventHandler)\b|\+=", re.I),
+        # #10752: `+=` counts only as a handler registration (a lambda, `delegate`, `new XxxHandler(...)`,
+        # an event-named target, or a handler-named method group), never arithmetic/string `+=`; `On` only
+        # in call form `.On(` / `.On<T>(` (`PinyinMode.On` is an enum member), case-sensitive.
+        "listeners": re.compile(
+            r"\b(?:addEventListener|[Ss]ubscribe|EventHandler)\b"
+            r"|\.On\s*(?:<[^<>()]*>)?\("
+            r"|\+=\s*(?:new\s+[\w.]*Handler\b|delegate\b|async\b|\w+\s*=>"
+            r"|\(\s*[\w\s,.<>\[\]?]*\)\s*=>"
+            r"|(?:[\w.]*\.)?(?:On[A-Z]\w*|Handle\w*|\w*(?:Handler|Callback|Listener))\s*;)"
+            r"|\b\w*(?:Click|Changed|Changing|Closed|Closing|Opened|Opening|Loaded|Unloaded|Event|Events|Completed"
+            r"|Received|Raised|Exited|Started|Stopped|Failed|Tick|Pressed|Released|Updated|Created|Deleted"
+            r"|Disposed|Connected|Disconnected|Activated|Deactivated|Shown|Hidden|Selected)\s*\+=\s*[A-Za-z_]"
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX (real coverage gap): missing xUnit's `[Fact(Skip =
         # "...")]` / `[Theory(Skip = "...")]` form entirely -- the

@@ -45,6 +45,9 @@ paths:
   use `gitgalaxy.core.source_text.decode_bytes` (#6521).
 * **`read_source` returns a `SourceText`, not a `str`:** pass `.text`. `str()` of it is a repr, so a measurement script
   silently reads 0 hits (#9985).
+* **COBOL / JCL text past column 72 is cut silently** (test input, inline or generated): one statement per line, continue a
+  long `COND`. It shows as `expecting ORDER` from a SORT, a stale binary after a `sed` edit, or an unsubstituted-symbol
+  refusal from an over-long qualifier (#5887, #7033, #10043, #10162, #10367).
 * **A before/after delta over a Python corpus includes `.pyx` and `.pyi`:** they scan as python, so a `*.py` glob misses
   golden drift (#9985).
 * **`dead_key_audit` flags a constant dict subscript that is read only once** (#5627). It also reads a quoted annotation
@@ -52,9 +55,6 @@ paths:
 * **`tree_sitter_accuracy_audit.py` takes `--lang <name>`, not `--language`** (#5503).
 * **C evaluation order:** `memcpy(b, f(&n), n)` reads `n` before `f` runs; take the pointer into a local first (ASan
   catches it) (#5887).
-* **Fixed-format COBOL test input past column 72 is silently truncated by `_code`:** one statement per line in lowering
-  tests (#5887).
-* **Inline JCL in a test is cut at column 72 too:** use a continuation line for a long `COND` (#10043).
 * **Test a JCL IF operator through the parser (`evaluate_if`), not the `_IF_OPS` table:** the table lists `!=` but the
   tokenizer refuses it (#10043).
 * **Count maps summed by key are a `Counter`, not `{}`** (a bare dict crashed `--oracle` without tree_sitter, #5533).
@@ -70,8 +70,9 @@ paths:
   old scan dir (valid only when `gitgalaxy/` has no diff) (#5617).
 * **`tests/fixtures/evidence_report/*` snapshots lag the live translator:** read current holes with `generated_branch.py
   show` (#5775).
-* **The shared venv has no pytest-xdist** (`-n4` exits 4); a serial full suite takes ~20 min: poll `full.exit` (#5960).
-  A serial `tests/tools` run alone has passed the 10-minute foreground limit: start it with `bg-job.sh` (#10084).
+* **Long suites:** the shared venv has no pytest-xdist (`-n4` exits 4). All of `tests/tools/` takes about 22 minutes, a
+  serial full suite about as long, and `pr_gates --fast` after a `galaxyscope.py` change about 24: use
+  `tests/tools/box/bg-job.sh` with a timeout of at least 3600000 ms (#5960, #10084, #10595, #10732).
 * **Name the test files; don't select them with `grep -rl <common word> tests`** (`shield` matched a large part of the
   suite and ran past 10 minutes, #10082).
 * **`git archive` honors `working-tree-encoding`:** use `git show rev:path` for raw committed bytes (#6126). Aperture silently
@@ -86,6 +87,8 @@ paths:
   lands empty (#6323).
 * **A fixture whose bytes a test compares is written with `write_bytes`:** `write_text` writes CRLF on Windows, so an
   `== b"...\n"` assert passes on every PR and turns main red (#10000).
+* **The Windows matrix leg reds new tools and tests:** report paths with `.as_posix()`, sort every directory listing, do
+  not rely on `SIGALRM` (absent), and let a socket guard accept each loopback connection (#10733, #10962).
 * **A test that shells out to a platform tool (rsync, sed, find, cp, chmod) carries a platform guard** (`skipif` on `sys.platform`, or `shutil.which`), and a fixture never relies on two names differing only by case: PRs run Linux only, so an unguarded one turns main red on macOS / Windows, and the PR is selected for the implied matrix. Rule: `docs/agents/full-suite-matrix.md`, "Implied matrix" (#8425).
 
 ## CI and workflow traps
@@ -124,9 +127,6 @@ paths:
   `test_ground_truth_plan.py` (#9979). `test_source_reads` rejects `errors="ignore"` and `"replace"` (box scripts too:
   use `backslashreplace`; corpus files: `source_text.read_source(path).text`) (#7077, #8457). doc-refs wants a script's
   full repo path.
-* **COBOL / JCL test text past column 72 is cut silently:** a SORT line fails as `expecting ORDER`, a `sed` edit can leave
-  a stale binary running, and an over-long substituted qualifier (over 8 characters) reads as an unsubstituted symbol in
-  a refusal (#7033, #7035, #10162).
 * **`call_graph_accuracy.py --regenerate --ledger` rewrites other languages' baseline rows** and reorders examples:
   scope both files to your language before committing (#6550).
 * **An oracle can lag or mislead.** A new engine resolution rule can drop `import_graph_accuracy` precision until the
@@ -154,7 +154,6 @@ paths:
   `crucible_pins.py bump estate` does not mention `levels.json`, and the levels-members test skips without a clone at the
   new tag: run it with `ESTATE_CRUCIBLE_PATH` on one (#9980). Writing `\uXXXX` through a heredoc can leave raw invisible
   characters (ruff RUF001): rewrite with Python (#8207).
-* **`git diff` shows golden JSON as binary:** use `git diff --text` (#9717).
 * **A strict test for a rule a sibling PR adds fails until that PR merges:** check `merged_at` (#8650).
 * **WebFetch cannot read large ibm.com/docs JCL topic pages:** ask for a local excerpt instead of retrying.
 
@@ -172,7 +171,7 @@ paths:
   ones (#10115). `assert_redos_immune` takes one payload per call, and a `.match` pattern still needs `\A` (#10195).
   `embedded_python`'s `_dependency_capture` is line-anchored (#10156). `redos_recheck.py` needs
   `npm ci --ignore-scripts --prefix ci/recheck` in a fresh worktree (#10156).
-* **Golden-master JSON parts show as binary in `git diff`:** parse the JSON to inspect drift (#10214). A shared
+* **Golden-master JSON parts show as binary in `git diff`:** use `git diff --text` or parse them (#9717, #10214). A shared
   on-disk cache read by pytest-xdist workers needs more than a per-key lock: pruning can remove a globbed path
   before use (#10231).
 
@@ -188,7 +187,7 @@ paths:
   chained method, never a constructor argument (#10193).
 * **DLICMD's `W-Q` is `PIC 99`:** DL/I fixture calls past Q99 print Q00 onward, so number expected lines modulo 100 (#10179).
 * **The Java port does not raise on `STOP RUN` with RC 16:** assert the oracle's rc and accept empty port output or an
-  exception (#10367). Generated COBOL/JCL past column 72 loses its tail silently (#10367).
+  exception (#10367).
 * **A new Java method in `DetDli.java`** must be listed under a rule's `methods` in `cobolrt_rules.json` or
   `test_the_catalogue_matches_the_runtime` fails (#10321).
 * **Check a "Not done" note in `docs/language_status/register/*.md` against the code path** before building a fix (#10222).
@@ -207,9 +206,6 @@ paths:
 * **`assert_scales_linearly`:** size the `small` input to cost 50 ms of CPU or more, and size by input bytes, not a
   structural count (indented nesting grows bytes with depth squared) (#10391, #10869).
 * **`GITGALAXY_TEST_TIMES` needs an existing parent directory,** or conftest raises `FileNotFoundError` (#10486).
-* **All of `tests/tools/` takes about 22 minutes:** run it with `tests/tools/box/bg-job.sh` and a timeout of at least
-  3600000 ms (#10486, #10551, #10732). `pr_gates --fast` after a `galaxyscope.py` change runs its affected-tests step for
-  about 24 minutes: background it too (#10595).
 * **The pre-review check runs `pr_gates --fast` with `/usr/bin/python3`, a short PATH and no `JAVA_HOME`:** if it is red
   while your run is green, reproduce that way (`env -i`) before blaming your PR (#10510, #10566).
 * **`python -c` puts the cwd first on the import path:** run a control against an exported copy from inside that copy
@@ -224,3 +220,33 @@ paths:
   (#10811).
 * **The pinned ruff flags ISC004** on a one-element list holding an implicitly concatenated f-string: parenthesise the
   string (#10489).
+* **A committed baseline keyed on a built regex embeds no `unicodedata` output** (the table differs by interpreter,
+  #11042).
+
+## Det port, cobolrt and CICS case traps (2026-12-14)
+
+* **Moving emitted code into the cobolrt runtime breaks tests** that pin `det/program.py` source text or list det helper
+  names (`proof_reach.DET_HELPERS`): grep tests for the moved call before counting files (#10975).
+* **A new `cobolrt` class or family method** needs `cobolrt_rules.json` (file and method names) and `cobolrt_api.json`
+  (`public` if emitted code calls it). `cobolrt_api.py generate` without `--generated`, or from a worktree with no
+  translator output, rewrites the evidence lists: splice only your entries into main's copy (#10975, #11010).
+* **A det pass that rewrites finished Java by method** does not see statements moved into a port adapter: prove `ports`
+  changes with `java_spot.py`; unit tests miss it (#10977).
+* **`variants` families:** a redefining 01's `.record` is the redefined base, so look the view up in `gen.variant` by the
+  01's own id; view 0 can be absent, so index by key (#10969, #11005).
+* **DISPLAY of a binary item in a REDEFINES view keeps byte storage:** MOVE it elsewhere if a test needs a lifted `long`
+  (#11005). `Cobol.decoded` rewrites a signed zoned item's sign byte: decode `Storage.of(field.raw())` to keep it (#11013).
+* **Probing the translator:** `GITGALAXY_EQUIV_CACHE=off`, or cached translations hide debug output (#10969). After
+  changing what it calls, check `det_dispatch_reasons.py` still prints (it patches `det/program`, #11010).
+* **A refusal test for a jump analysis puts the jump on a reachable path:** dead code is accepted (#10973).
+* **`shared_domain.py`:** a date triple's group can hold FILLER, so `.get` each field's part, never by index (#11008).
+* **CICS cases:** no terminal is `"termid": ""` (`terminal` is the text typed, #10982). LINK resolves the load-module
+  name, not PROGRAM-ID: build and count coverage under it (#11004). A failed XCTL reaches HANDLE ABEND through
+  `task.abendOnCondition`; use its returned label (#10988). A hand-written target's "not given" scalar fills the item's
+  width, not the map field's (#10988).
+* **A borrowed `copy_dirs` copybook from another corpus is invisible to the engine's layout scan** (#11004).
+* **Batch datasets resolve by DD name and VSAM from repositories:** a relocation control needs a forged job case on a
+  sequential dataset (#11039). `proof_sweep.py --work DIR` writes det cases under `DIR/det/` (#10994).
+* **A test writing a file name like `XRepository.java`** adds a `docs_read_by_tests.txt` row
+  (`change_classifier.py --write`, #10971). A key that exists only in a JSON file trips `dead_key_audit` on one
+  subscript: pass the record as `**kwargs` to a typed function (#10983).

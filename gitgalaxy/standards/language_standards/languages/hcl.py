@@ -151,8 +151,9 @@ DEFINITION: dict[str, Any] = {
             _MODULE + _BODY + r"^[ \t]*source[ \t]*=[ \t]*\"([^\"\n]+)\"",
             re.M,
         ),
+        # #3641: the capture walks ws-run + char tokens and the tails are possessive: linear, same matches
         "ownership": re.compile(
-            r"^[ \t]*(?:#|//)+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*$",
+            r"^[ \t]*(?:#|//)+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[ \t]*+[^ \t\n])*+)[ \t]*+$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---

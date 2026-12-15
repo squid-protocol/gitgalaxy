@@ -15,6 +15,7 @@ import builtins
 import concurrent.futures
 import functools
 import importlib.util
+import json
 import logging
 import multiprocessing
 import os
@@ -355,7 +356,9 @@ def _init_worker(
             "detector_cache": detector_cache,
             "word_tokenizer": re.compile(r"\b\w+\b"),
             # --- NEW: Boot the Analysis Engines into worker memory ---
-            "chronometer": Chronometer(root, parent_logger=worker_logger, resolved_config=config),
+            # No Chronometer here: history metrics come from the parent's one (GalaxyScope.chronometer). A worker copy
+            # was never read, yet its constructor walks the git history -- once per worker, so since the activity pass
+            # (#8585) every scan repeated a full-history walk ~12 times and ran ~2.5x slower.
             "signal": SignalProcessor(aperture_config=config, parent_logger=worker_logger),
             "security": SecurityLens(),
             # --------------------------------------------------------
@@ -675,7 +678,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
             dots = match.group(relative_groups[0])
             names = next((match.group(i) for i in relative_groups[1:] if match.group(i)), "")
             for item in names.split(","):
-                name = re.split(r"\s+as\s+", item.strip())[0].strip()
+                name = re.split(r"(?<!\s)\s+as\s+", item.strip())[0].strip()
                 if name.isidentifier():
                     tokens.add(dots + name)
             continue
@@ -691,7 +694,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
                 items = _expand_import_selectors(extracted_path)
             else:
                 items = [
-                    re.split(r"\s+as\s+", item)[0].strip()
+                    re.split(r"(?<!\s)\s+as\s+", item)[0].strip()
                     for item in extracted_path.replace("{", "").replace("}", "").split(",")
                 ]
             if lang_def.get("import_strip_quotes"):
@@ -1140,7 +1143,12 @@ def _expand_import_selectors(text: str, depth: int = 0) -> list[str]:
         else:
             open_idx, close_ch = -1, ""
         if open_idx == -1 or depth > 8:
-            leaf = re.split(r"\s+as\s+|\s*=>\s*", part)[0].replace("{", "").replace("}", "").strip()
+            leaf = (
+                re.split(r"(?<!\s)(?:\s+as\s+|\s*=>\s*)|(?<=\s)=>\s*", part)[0]
+                .replace("{", "")
+                .replace("}", "")
+                .strip()
+            )
             if leaf:
                 out.append(leaf)
             continue
@@ -1160,6 +1168,9 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
 
     # ---> START THE CLOCK FOR THE MICRO-PROFILER <---
     t_start = time.time()
+    # This worker thread's CPU, for the scan-cost gate (#11022): unlike the wall clock above it is not stretched by
+    # the other workers sharing the machine, so a base/head comparison on one runner reads the code, not the load.
+    c_start = time.thread_time()
 
     root = _worker_state["root"]
     full_path_str = str(root / rel_path)
@@ -1452,6 +1463,26 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                     raw_content=content_buffer,
                     positional_comment_stream=positional_comment_stream,
                 )
+                if lang_id == "rexx" and not logic_data.get("functions"):
+                    # CALL-REXX-017..026: a label-less REXX exec is callable by its file stem.
+                    stem = Path(rel_path).stem
+                    if stem:
+                        n_lines = max(1, content_buffer.count("\n") + 1)
+                        logic_data["functions"] = [
+                            {
+                                "name": stem,
+                                "start_line": 1,
+                                "end_line": n_lines,
+                                "loc": n_lines,
+                                "magnitude": 0.0,
+                                "mag": 0.0,
+                                "impact": 0.0,
+                                "is_synthetic_slice": False,
+                                "calls_only": False,
+                                "calls_out_to": [],
+                                "calls_out_qualifiers": {},
+                            }
+                        ]
                 if is_file_profiling:
                     phase_times["5_Optical_Detector"] = time.perf_counter() - t_detector_phase
 
@@ -1699,6 +1730,14 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                     )
                     if lang_defs.get(lang_id, {}).get("imports_follow_reference_directives"):
                         raw_imports.update(reference_directive_tokens(content_buffer))
+                    if lang_defs.get(lang_id, {}).get("imports_follow_rexx_include"):
+                        raw_imports.update(
+                            m.group(1)
+                            for m in re.finditer(
+                                r"(?i)/\*[ \t]*%INCLUDE[ \t]+([A-Z@#$][\w@#$]{0,63})\b",
+                                cast(str, refraction.get("comment_stream", "")),
+                            )
+                        )
                     if lang_defs.get(lang_id, {}).get("import_library_qualifier"):
                         import_libraries = extract_import_libraries(import_regex, cast(str, import_source))
                 except Exception:
@@ -1741,7 +1780,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                             if extracted_group:
                                 # Split by comma and strip 'as' aliases to isolate the pure token
                                 for token in extracted_group.split(","):
-                                    clean_token = re.split(r"\s+as\s+", token)[0].strip()
+                                    clean_token = re.split(r"(?<!\s)\s+as\s+", token)[0].strip()
                                     if clean_token:
                                         named_tokens.add(clean_token)
                     except Exception:
@@ -1839,6 +1878,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             observation["size_bytes"] = filter_res.get("size_bytes", 0)
             observation["identity_confidence"] = detection_result.get("intensity", 0.0)
             observation["processing_time"] = time.time() - t_start
+            observation["cpu_time"] = time.thread_time() - c_start
             return observation
         finally:
             # IMPORTANT: Clear the timeout failsafe immediately upon success!
@@ -1947,6 +1987,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
     # ---> RECORD THE FINAL TIME <---
     total_time = time.time() - t_start
     observation["processing_time"] = total_time
+    observation["cpu_time"] = time.thread_time() - c_start
 
     # ---> NEW: REAL-TIME SLOW FILE ALERT <---
     if total_time > 10.0:
@@ -3274,6 +3315,10 @@ class Orchestrator:
                 for rel_path in dispatch_order
             }
 
+            # #11022: GITGALAXY_FILE_COST_OUT=<path> records each file's worker CPU and outcome for the scan-cost gate
+            # (tests/tools/scan_cost_gate.py). Off by default: one dict entry per file, written once after the loop.
+            file_cost_out = os.environ.get("GITGALAXY_FILE_COST_OUT")
+            file_costs: dict[str, list[Any]] | None = {} if file_cost_out else None
             # THE STARVATION MONITOR (Event-Driven Generator)
             # as_completed yields instantly upon future completion, averting O(N^2) polling wait states.
             try:
@@ -3292,6 +3337,8 @@ class Orchestrator:
                     try:
                         res = future.result()
                         status = res["status"]
+                        if file_costs is not None:
+                            file_costs[rel_path] = [status, round(res.get("cpu_time", 0.0), 4), res.get("reason")]
 
                         if status == "success":
                             self.ram_cache[rel_path] = res["data"]
@@ -3382,6 +3429,8 @@ class Orchestrator:
         # into a stable, path-sorted dict once here so the entire rest of
         # the pipeline sees a deterministic sequence regardless of thread
         # scheduling.
+        if file_costs is not None and file_cost_out:
+            Path(file_cost_out).write_text(json.dumps(dict(sorted(file_costs.items())), indent=0), encoding="utf-8")
         self.ram_cache = dict(sorted(self.ram_cache.items()))
         self.file_speed_telemetry["phase_totals"] = dict(sorted(self.file_speed_telemetry["phase_totals"].items()))
         self.splicing_telemetry["regex_totals"] = dict(sorted(self.splicing_telemetry["regex_totals"].items()))

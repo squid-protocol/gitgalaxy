@@ -425,6 +425,7 @@ def _score(reference: str, repos, samples: int = 0) -> dict[str, Any]:
     variant_counts: collections.Counter = collections.Counter()
     recall_variant_hits = 0
     labelled = False
+    pyan_denom: collections.Counter = collections.Counter()
     families: collections.Counter = collections.Counter()
     bucketed = False
     for repo_name, ref, db, *root in repos:
@@ -544,6 +545,27 @@ def _score(reference: str, repos, samples: int = 0) -> dict[str, Any]:
         named = {e for e in mapped_edges if e[1][1] in extracted.get(e[0], ())}
         named_total += len(named)
         named_hits += len(named & mine)
+        if reference == "pyan3":
+            for e in mapped_edges:
+                ks, kd = e
+                if e in mine:
+                    pyan_denom["linked_call"] += 1
+                elif e in mine_dec:
+                    pyan_denom["linked_decorator"] += 1
+                elif e in mine_ref:
+                    pyan_denom["linked_reference"] += 1
+                elif e in mine_amb:
+                    pyan_denom["ambiguous_call"] += 1
+                elif (ks, (kd[0], kd[1])) in mine_overload:
+                    # Same (file, name) linked at a different line (e.g. @property getter vs @prop.setter)
+                    pyan_denom["artifact_line_mismatch"] += 1
+                elif kd[1] == "__init__" and "__init__" not in extracted.get(ks, ()):
+                    # pyan3 links methods using `self` to Class.__init__ without an instantiation call
+                    pyan_denom["artifact_init_self"] += 1
+                elif kd[1] in extracted.get(ks, ()):
+                    pyan_denom["missed_unlinked"] += 1
+                else:
+                    pyan_denom["missed_unextracted"] += 1
         for g in totals:
             totals[g].update(repo_counts[g])
         per_repo[repo_name] = {g: dict(c) for g, c in repo_counts.items()}
@@ -608,6 +630,11 @@ def _score(reference: str, repos, samples: int = 0) -> dict[str, Any]:
         labelled_hits = sum(n for k, n in ref_kind_hits.items() if k != "named")
         kinds["recall_named_pct"] = share(ref_kind_hits["named"], ref_kind_edges["named"])
         kinds["recall_labelled_kinds_pct"] = share(labelled_hits, labelled_edges)
+    if reference == "pyan3" and pyan_denom:
+        artifacts = pyan_denom["artifact_init_self"] + pyan_denom["artifact_line_mismatch"]
+        adj_denom = recall_total - artifacts
+        kinds["pyan_denominator"] = dict(pyan_denom)
+        kinds["recall_adjusted_pct"] = share(recall_all_hits, adj_denom)
 
     if bucketed:
         # the family counts sum to family_fp (strict-precision misses) and family_fn (recall misses)
@@ -906,6 +933,20 @@ def render_kinds(full: dict[str, Any], label: str) -> str:
             *(
                 f"| {k} | {m['edges']} | {m['linked']} | {m['missed']} | {pct(m['recall_pct'])} |"
                 for k, m in rk.items()
+            ),
+        ]
+    pd = full.get("pyan_denominator")
+    if pd:
+        lines += [
+            (
+                f"\npyan3 denominator breakdown (not gated; artifact-adjusted recall all kinds "
+                f"{pct(full.get('recall_adjusted_pct'))}):"
+            ),
+            "| category | edges | share |",
+            "|---|---|---|",
+            *(
+                f"| {k} | {v} | {pct(round(100.0 * v / full['pyan_edges'], 1) if full.get('pyan_edges') else None)} |"
+                for k, v in sorted(pd.items(), key=lambda kv: (-kv[1], kv[0]))
             ),
         ]
     p = full.get("c_pointer_rows")

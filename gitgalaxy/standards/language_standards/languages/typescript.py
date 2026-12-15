@@ -1046,7 +1046,7 @@ DEFINITION: dict[str, Any] = {
         # 25. ownership (Authorship Metadata)
         # #2882 contract: C1 colon-less `Created by` matched vscode's prose eleven times; `author: T;` interface fields are not tags
         "ownership": re.compile(
-            r"@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?:/\*+|\*+|//+!?)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"(?m)@author:?[ \t]+(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?:/\*+|\*+|//+!?)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S(?:(?<=[,;{(])[ \t]|[^\n]*?(?:[^ \t\n,;{(]|[,;{(][ \t]))??)(?<![,;{(])[ \t]*(?:(?:\*/|-->)[ \t]*)?$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---
@@ -1113,7 +1113,8 @@ DEFINITION: dict[str, Any] = {
         # operator: `null` / `undefined` / primitive-type operands and two bare PascalCase names (a union of types) are skipped.
         "bitwise_ops": re.compile(
             r"<<|(?:(?<=[\s)\]])>>|(?<=\w)>>(?=\w))|\^|~"
-            r"|(?:(?<![\w.$])(?!(?:[A-Z]\w*[a-z]\w*|[A-Z])[ \t]+[&|][ \t]+(?:[A-Z]\w*[a-z]\w*|[A-Z])(?![\w.(]))[\w$.]+|[)\]])[ \t]+[&|]=?"
+            # `[A-Z](?=\w*[a-z])\w*+`: a PascalCase word read once, not split at each lower-case letter (#3641)
+            r"|(?:(?<![\w.$])(?!(?:[A-Z](?=\w*[a-z])\w*+|[A-Z])[ \t]+[&|][ \t]+(?:[A-Z](?=\w*[a-z])\w*+|[A-Z])(?![\w.(]))[\w$.]+|[)\]])[ \t]+[&|]=?"
             r"(?=[ \t]+(?!(?:null|undefined|void|never|unknown|any|string|number|boolean|object|bigint|symbol|true|false)\b)[\w(~!$])"
         ),
         # 44. sync_locks (Resource Management & Stability)
@@ -1143,7 +1144,11 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\b(on|addEventListener|subscribe|watch|effect)\b"),
+        # #10752: `on` / `watch` / `effect` only in call form (`.on(`, `watch(`, `useEffect(`), never as a word
+        # (JSX text "Blocked on child", a parameter `on?: boolean`, an `effect` variable).
+        "listeners": re.compile(
+            r"\b(?:addEventListener|subscribe)\b|\.on\s*\(|(?<!function )\b(?:watch|watchEffect|useEffect|effect)\s*\("
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         "test_skip": re.compile(r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe|mock|stub)\b"),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---

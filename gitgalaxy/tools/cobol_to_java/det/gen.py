@@ -18,6 +18,7 @@ from gitgalaxy.tools.cobol_to_java.det import dli
 from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import osvs as O
+from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
 from gitgalaxy.tools.cobol_to_java.det.cics_common import (
     LIBRARY,
@@ -158,6 +159,9 @@ class Gen:
         self.exit_gotos: set[tuple[int, int]] = set()  # proto jumps: GO TOs that are a return (program.exit_gotos)
         self.handle_exits: dict[int, int] = {}  # proto jumps: HANDLE label -> last paragraph before the task ends
         self.skips: set[tuple[int, int]] = set()  # proto jumps: forward GO TOs past running paragraphs (skip_gotos)
+        self.leaves: set[tuple[int, int]] = set()  # GO TOs out of a nested PERFORM, thrown as Leave (det/leaves.py)
+        self.leave_ranges: dict[tuple[int, int], set[int]] = {}  # PERFORM range -> the Leave targets its sites catch
+        self.guarded = False  # structured with a recursive PERFORM: each PERFORM is counted (C20)
         self.ending_paths: dict[int, int] = {}  # proto jumps: GO TO target -> last paragraph before the task ends
         self.lines: list[str] = []
         self.stats: dict[str, Any] = {"statements": 0, "translated": 0, "holes": []}
@@ -225,10 +229,16 @@ class Gen:
             for it in rec.walk():
                 for c in it.conditions:
                     self.conds.setdefault(c.name, []).append(c)
+        self.paragraphs = prog.proc.paragraphs
         self.para_index = {p.name: i for i, p in enumerate(prog.proc.paragraphs)}
         # #5560 ALTER: paragraph index -> its GO TO's target slot (a Java int field), for each paragraph an ALTER names
         # whose only statement is a GO TO without DEPENDING (IBM, ALTER: a paragraph of one sentence, one GO TO)
         self.alter_slots: dict[int, str] = {}
+        # det/loops.py (program.JumpPlan): the loop head, its arms that return, the paragraphs that loop, each altered GO TO's targets
+        self.head: int | None = None
+        self.arms: set[int] = set()
+        self.again: set[int] = set()
+        self.alter_targets: dict[int, list[str]] = {}
         self.alter_fields: list[str] = []
         for para in prog.proc.paragraphs:
             for st in S.walk(para.body):
@@ -270,6 +280,8 @@ class Gen:
         self.variant_bytes: dict[int, str] = {}  # a variant view's typed item -> a Field over its bytes
         self._live: dict[int, bool] = {}
         self.views_used: set[int] = set()  # families some statement switched or released (their methods are emitted)
+        self.view_named: set[int] = set()  # variant-view items some statement reads or sets by name (#10905)
+        self.view_shown: set[int] = set()  # variant-view numbers DISPLAY reads through the view (#10905)
         self.cond_views: dict[int, tuple[list, dict]] = {}  # an 88 method's own view needs, re-registered at each use
         self.touched: dict[int, bool] = {}  # this statement's synced groups -> written (else only read)
         self._reading = 0  # > 0 while an operand is only read
@@ -281,6 +293,7 @@ class Gen:
         self.uses_set_address = False  # #4767: a CICS SET ADDRESS OF aliases a storage; initialState() undoes it
         self.uses_mvs = False  # #5856: a batch pointer addresses a z/OS control block (DetMvs, register A2)
         self.uses_random = False  # FUNCTION RANDOM: the program keeps a run unit's sequence (Funcs.Random)
+        self.ports: Any = None  # #10906 (proto `ports`): det/ports.Ports, set by program.py before translation
         self.callees: dict[str, str] = {}  # CALLed program -> the ObjectProvider field of its service
         self.entry_tested = False  # #5106: a condition read the `present` flags
         self.entry_items: dict[str, int] = {}  # #5106: a sibling's USING item -> its position (ADDRESS OF = NULL)
@@ -311,6 +324,12 @@ class Gen:
             ref = E.Ref("GG-RETURN-CODE")
         if ref.name == "JSON-CODE" and not self.items.get(ref.name):
             ref = E.Ref("GG-JSON-CODE")
+        if ref.name == "XML-CODE" and not self.items.get(ref.name):
+            ref = E.Ref("GG-XML-CODE")
+        if ref.name == "XML-EVENT" and not self.items.get(ref.name):
+            ref = E.Ref("GG-XML-EVENT")
+        if ref.name == "XML-TEXT" and not self.items.get(ref.name):
+            ref = E.Ref("GG-XML-TEXT")
         if ref.name == "JSON-STATUS" and not self.items.get(ref.name):
             ref = E.Ref("GG-JSON-STATUS")
         if ref.name == "SORT-RETURN" and not self.items.get(ref.name):
@@ -946,7 +965,7 @@ class Gen:
                         r = r[0] if isinstance(r, tuple) else r
                         if isinstance(r, E.Ref):
                             self._written.add(r.name)
-                    if s.kind == "EXEC" and re.match(r"(?is)\s*EXEC\s+CICS\b", s.text):
+                    if s.kind == "EXEC" and re.match(r"(?is)\A\s*EXEC\s+CICS\b", s.text):
                         from gitgalaxy.tools.cobol_to_java.det.cics import CicsError, parse_exec
 
                         try:
@@ -1006,6 +1025,35 @@ class Gen:
             out.append(f"{ind}{slot} = {self.para_index[target]};")
         return out
 
+    def goto_one(self, name: str, ind: str) -> list[str]:
+        """The statements of one GO TO target (no DEPENDING), without the source comment; a DEPENDING case reuses it (#10904)."""
+        if self.structured and self.cur == self.para_index[name] and self.cur in self.again:  # det/loops.py
+            return [f"{ind}if (true) continue again;"]
+        if self.structured and self.para_index[name] == self.head:  # an arm comes back to the loop head
+            return [f"{ind}if (true) return;"]
+        if self.structured and (self.cur, self.para_index[name]) in self.exit_gotos:
+            return [f"{ind}if (true) return;"]
+        if self.structured and (self.cur, self.para_index[name]) in self.leaves:
+            return [f"{ind}if (true) throw new Leave({self.para_index[name]});"]
+        if self.structured and (self.cur, self.para_index[name]) in self.skips:
+            return [f"{ind}if (true) {{ goTo = {self.para_index[name]}; return; }}"]
+        j = self.para_index[name]
+        if self.structured and j in self.ending_paths:  # proto jumps: the path ends the task; no way back
+            calls = self.sequence(j, self.ending_paths[j], ind + "    ")
+            after = "continue again;" if self.cur == self.head and j in self.arms else "return;"
+            if len(calls) == 1:
+                return [f"{ind}if (true) {{ {calls[0].strip()} {after} }}"]
+            return [f"{ind}if (true) {{", *calls, f"{ind}    {after}", f"{ind}}}"]
+        if self.structured:
+            while (
+                not self.paragraphs[j].body
+                and self.paragraphs[j].section == self.paragraphs[j].name
+                and j + 1 < len(self.paragraphs)
+            ):
+                j += 1  # a SECTION's name: its empty header runs nothing, the first paragraph is the tail call (#10902)
+            return [f"{ind}if (true) {{ {self.method(j)}(); return; }}"]
+        return [f"{ind}if (true) return GOTO | {self.para_index[name]};"]
+
     def method(self, i: int) -> str:
         """The Java method of paragraph i: p{i} (dispatcher), else the paragraph's name in camelCase."""
         if not self.structured:
@@ -1028,7 +1076,23 @@ class Gen:
         skipped ones keep their methods)."""
         if not self.structured:
             return [f"{ind}perform({a}, {b});"]
-        return self.sequence(a, b, ind)
+        if self.guarded:  # C20: no try/finally -- a guarded program catches nothing that resumes (no GO TO / HANDLE)
+            return [f"{ind}enterPerform();", *self.sequence(a, b, ind), f"{ind}exitPerform();"]
+        tos = self.leave_ranges.get((a, b))
+        if not tos:
+            return self.sequence(a, b, ind)
+        # #10902: a GO TO out of a nested PERFORM ends this range (to its last paragraph) or restarts it (its first)
+        inner = self.sequence(a, b, ind + "        ")
+        catch = [f"{ind}    if (e.to != {a}) {{", f"{ind}        throw e;", f"{ind}    }}"]
+        if b in tos and a not in tos:
+            return [f"{ind}try {{", *[x[4:] for x in inner], f"{ind}}} catch (Leave e) {{",
+                    f"{ind}    if (e.to != {b}) {{", f"{ind}        throw e;", f"{ind}    }}", f"{ind}}}"]  # fmt: skip
+        if a in tos and b not in tos:
+            return [f"{ind}while (true) {{", f"{ind}    try {{", *inner, f"{ind}        break;",
+                    f"{ind}    }} catch (Leave e) {{", *catch, f"{ind}    }}", f"{ind}}}"]  # fmt: skip
+        return [f"{ind}while (true) {{", f"{ind}    try {{", *inner, f"{ind}        break;",
+                f"{ind}    }} catch (Leave e) {{", f"{ind}        if (e.to == {b}) {{", f"{ind}            break;",
+                f"{ind}        }}", *catch, f"{ind}    }}", f"{ind}}}"]  # fmt: skip
 
     def sequence(self, a: int, b: int, ind: str) -> list[str]:
         """Paragraphs a..b called in order (the empty ones not); proto jumps: a paragraph's GO TO past the ones after it
@@ -1084,10 +1148,15 @@ class Gen:
             return False
         grp = self.alias_of.get(id(it))
         if grp is not None and self.ids.get(id(it)) is not None:  # #10822: the alias's bytes are the group's
-            if not self.check_lift(grp):
+            if not (self.sync_group(grp) if id(grp) in self.lifted else self.check_lift(grp)):
                 return False
             self.alias_group[self.ids[id(it)]] = id(grp)
             return True
+        return self.sync_group(it)
+
+    def sync_group(self, it: L.Item) -> bool:
+        """Sync `it` (a group holding typed items, or a typed elementary view of a REDEFINES pair, #10822): its bytes are
+        packed first and unpacked after a write -- or the typed items stay bytes (a lift violation) when groups are not synced."""
         inside = [x for x in it.walk() if id(x) in self.lifted]
         if not inside:
             return False
@@ -1137,8 +1206,12 @@ class Gen:
         if not self.touched:
             return lines
         compound = s.kind in self.COMPOUND
-        out, before = [], []
+        out, before, moved = [], [], []
         for ln in lines:
+            if self.ports is not None and (call := ports_mod.CALL_MARK.search(ln)):  # #10906: a port's adapter body
+                tokens, body = self.ports.packs[call.group(1)]
+                ln = ln[: call.start()] + "\x00END\x00" + tokens
+                moved += body
             for g in self.touched:
                 fid = self.ids[g]
                 token = f"\x00PACK:{fid}\x00"
@@ -1155,13 +1228,13 @@ class Gen:
                     ln = ln.replace(token, f"packed_{alias}()" if compound else alias)
                     if not compound and fid not in before:
                         before.append(fid)
-            out.append(ln)
+            out.append(ln.split("\x00END\x00")[0])
         at = 1 if out and out[0].lstrip().startswith("//") else 0  # after the statement's own COBOL comment
         out[at:at] = [f"{ind}pack_{fid}();" for fid in before]
         written = [self.synced[t] for t, w in self.touched.items() if w and not compound]
         if not written:
             return out
-        code = [ln for ln in lines if not ln.lstrip().startswith("//")]  # (the COBOL comments say RETURN)
+        code = [ln for ln in [*lines, *moved] if not ln.lstrip().startswith("//")]  # (the COBOL comments say RETURN)
         transfers = any(re.search(r"\b(?:return|throw)\b|\bjump\(", ln) for ln in code)
         # A statement with phrases of its own (READ ... INVALID KEY / AT END, ON SIZE ERROR, ON OVERFLOW ...) runs
         # them before its end -- before the unpack: they would read stale typed fields, and the unpack would undo
@@ -1194,29 +1267,59 @@ class Gen:
                 # a loop's condition is evaluated again after a body that may switch views: the bytes it reads (or a
                 # typed item's) stay byte storage in every view -- no typed field shadows them, so no switch is due
                 used = [*self.view_release.get(fam, []), *(x for xs in ks.values() for x in xs)]
-                spans = [(x.offset, x.offset + x.size * max(x.occurs, 1)) for x in used]
-                for v in self.variant_views.get(fam, {}).values():
-                    for x in v.walk():
-                        lo, hi = x.offset, x.offset + x.size
-                        if id(x) in self.lifted and any(a < hi and lo < b for a, b in spans):
-                            self.violate(x)
+                for x in self.typed_overlapping(fam, used):
+                    self.violate(x)
                 continue
-            if (ks and fam in self.view_release) or len(ks) > 1:
-                for xs in ks.values():
-                    for x in xs:
-                        self.violate(x)
+            bytes_used = self.view_release.get(fam, [])
+            if len(ks) > 1:
+                conflict = True
+            elif ks:  # a view and the bytes: no conflict unless the bytes overlap a typed item (or a use of the view)
+                view_used = [x for xs in ks.values() for x in xs]
+                conflict = bool(bytes_used) and (
+                    bool(self.typed_overlapping(fam, bytes_used)) or self.spans_overlap(bytes_used, view_used)
+                )
+            else:
+                conflict = False
+            if conflict:
+                viewed = [x for xs in ks.values() for x in xs]
+                # #10905: a typed number goes back to its bytes first -- the text items may then stay typed
+                numbers = [x for x in [*viewed, *bytes_used] if self.lifted.get(id(x)) == "NUM"]
+                for x in numbers or viewed:
+                    self.violate(x)
                 continue
-            self.views_used.add(fam)
             if ks:
                 (k,) = ks
+                self.views_used.add(fam)
                 pre.append(f"{ind}{self.view_method(fam, k)}();")
-            else:
+            elif self.typed_overlapping(fam, bytes_used):
+                # (bytes overlapping no typed item of any view are shadowed by nothing: no release is due)
+                self.views_used.add(fam)
                 pre.append(f"{ind}{self.release_method(fam)}();")
         if not pre:
             return lines
         out = list(lines)
         at = 1 if out and out[0].lstrip().startswith("//") else 0
         out[at:at] = pre
+        return out
+
+    @staticmethod
+    def use_spans(used: list[L.Item]) -> list[tuple[int, int]]:
+        """Offset spans of items used; a subscripted or reference-modified use counts as the whole item (OCCURS too)."""
+        return [(x.offset, x.offset + x.size * max(x.occurs, 1)) for x in used]
+
+    def spans_overlap(self, a: list[L.Item], b: list[L.Item]) -> bool:
+        sb = self.use_spans(b)
+        return any(lo < d and c < hi for lo, hi in self.use_spans(a) for c, d in sb)
+
+    def typed_overlapping(self, fam: int, used: list[L.Item]) -> list[L.Item]:
+        """The typed (lifted) items, in any view of the family, whose bytes overlap those of the items used."""
+        spans = self.use_spans(used)
+        out = []
+        for v in self.variant_views.get(fam, {}).values():
+            for x in v.walk():
+                lo, hi = x.offset, x.offset + x.size * max(x.occurs, 1)
+                if id(x) in self.lifted and any(a < hi and lo < b for a, b in spans):
+                    out.append(x)
         return out
 
     def view_method(self, fam: int, k: int) -> str:
@@ -1262,6 +1365,7 @@ class Gen:
         """proto `variants`: a typed item of a variant view used by this statement -- the view must be current."""
         fk = self._family_of(it)
         if fk is not None:
+            self.view_named.add(id(it))
             self.view_need.setdefault(fk[0], {}).setdefault(fk[1], []).append(it)
 
     def lift_text(self, e, n: int) -> str | None:
@@ -2054,7 +2158,7 @@ class Gen:
         parent = cn.parent
         if parent is None:
             raise Untranslatable(f"88 {cn.name}: no parent item")
-        self.check_lift(parent)  # an 88 on a group holding a lifted item
+        packed = self.check_lift(parent)  # an 88 on a synced group, or on an alias of typed bytes (#10822)
         if parent.category != "FLOAT" and self.overlaps_float(parent):
             raise Untranslatable(f"88 {cn.name}: its item's bytes hold a COMP-1 / COMP-2 item ({FLOAT_BYTES})")
         if parent.usage != "COMP-5" and self.overlaps_float(parent, self.comp5_extents):
@@ -2065,6 +2169,8 @@ class Gen:
         levels = _occurs_chain(parent)
         if len(levels) != len(subscripts):
             raise Untranslatable(f"88 {cn.name}: {len(subscripts)} subscripts for {len(levels)} OCCURS levels")
+        if packed:
+            f = f"\x00PACK:{f}\x00"  # resolved by after_statement (a test packs, SET TO TRUE also unpacks)
         for lvl, sub in zip(levels, subscripts, strict=True):
             f += f".at({self.int_expr(sub)}, {lvl.size})"
         return f
@@ -2099,7 +2205,7 @@ class Gen:
             outer_need, outer_rel = self.view_need, self.view_release
             self.view_need, self.view_release = {}, {}
             try:
-                body = self._cond_body(cn, subscripts)
+                body = self._method_packs(self._cond_body(cn, subscripts))
                 mine = (
                     [x for ks in self.view_need.values() for xs in ks.values() for x in xs],
                     dict(self.view_release),
@@ -2122,6 +2228,18 @@ class Gen:
             known = self.cond_methods[id(cn)] = (name, body, cn)
         return f"{known[0]}()"
 
+    def _method_packs(self, body: str) -> str:
+        """A condition method packs for itself: every call, from any statement, reads the typed fields as they are."""
+
+        def pack(m: re.Match) -> str:
+            name = m.group(1)
+            if name in self.alias_group:
+                self.alias_helpers[name] = self.ids[self.alias_group[name]]
+                return f"packed_{name}()"
+            return f"pack_{name}()"
+
+        return re.sub("\x00PACK:([^\x00]*)\x00", pack, body)
+
     def cond_method_lines(self) -> list[str]:
         """The condition-name methods, in order of first use: each traces to its 88 and the item it tests."""
         out = []
@@ -2141,7 +2259,8 @@ class Gen:
                 else:
                     tests.append(self.rel("=", item, self.value_node(v)))
             return "(" + " || ".join(tests) + ")" if len(tests) > 1 else tests[0]
-        f = self.cond_field(cn, subscripts)
+        with self.reading():  # a test never writes: no unpack after its statement
+            f = self.cond_field(cn, subscripts)
         if cn.parent is not None and cn.parent.category == "FLOAT":  # Cobol.compare: in floating point (long)
             for v in cn.values:
                 for x in v[1:] if v[0] == "range" else [v]:
@@ -2538,6 +2657,13 @@ class Gen:
             t = s.data["targets"]
             slot = self.alter_slots.get(self.cur)
             if slot is not None and s.data["depending"] is None:  # the altered GO TO reads its slot (#5560)
+                if self.structured:  # #10904: a switch over every target the slot can hold
+                    sw = [c, f"{ind}switch ({slot}) {{"]
+                    for name in self.alter_targets[self.cur]:
+                        sw.append(f"{ind}    case {self.para_index[name]}:")
+                        sw.extend(self.goto_one(name, ind + "        "))
+                    why = "GO TO with no operand reached before any ALTER"
+                    return [*sw, f'{ind}    default: throw new Hole("{why}");', f"{ind}}}"]
                 return [
                     c,
                     f'{ind}if ({slot} < 0) throw new Hole("GO TO with no operand reached before any ALTER");',
@@ -2546,24 +2672,16 @@ class Gen:
             if s.data["depending"] is None:
                 if len(t) != 1 or t[0] not in self.para_index:
                     raise Untranslatable(f"GO TO {t}")
-                if self.structured and (self.cur, self.para_index[t[0]]) in self.exit_gotos:
-                    return [c, f"{ind}if (true) return;"]
-                if self.structured and (self.cur, self.para_index[t[0]]) in self.skips:
-                    return [c, f"{ind}if (true) {{ goTo = {self.para_index[t[0]]}; return; }}"]
-                j = self.para_index[t[0]]
-                if self.structured and j in self.ending_paths:  # proto jumps: the path ends the task; no way back
-                    calls = self.sequence(j, self.ending_paths[j], ind + "    ")
-                    if len(calls) == 1:
-                        return [c, f"{ind}if (true) {{ {calls[0].strip()} return; }}"]
-                    return [c, f"{ind}if (true) {{", *calls, f"{ind}    return;", f"{ind}}}"]
-                if self.structured:
-                    return [c, f"{ind}if (true) {{ {self.method(self.para_index[t[0]])}(); return; }}"]
-                return [c, f"{ind}if (true) return GOTO | {self.para_index[t[0]]};"]
+                return [c, *self.goto_one(t[0], ind)]
             sw = [c, f"{ind}switch ({self.int_expr(s.data['depending'])}) {{"]
             for i, name in enumerate(t, 1):
                 if name not in self.para_index:
                     raise Untranslatable(f"GO TO {name}: undeclared paragraph")
-                sw.append(f"{ind}    case {i}: return GOTO | {self.para_index[name]};")
+                if self.structured:  # #10904: each case is the single-target jump (return / ending path / tail call)
+                    sw.append(f"{ind}    case {i}:")
+                    sw.extend(self.goto_one(name, ind + "        "))
+                else:
+                    sw.append(f"{ind}    case {i}: return GOTO | {self.para_index[name]};")
             return [*sw, f"{ind}    default: break;", f"{ind}}}"]
         if k == "ENTRY":  # #4462 (stmt._entry): the program's first statement is its entry, else not modelled
             if s.data.get("first"):
@@ -2726,6 +2844,10 @@ class Gen:
             return [c, *self.string(s, ind)]
         if k == "JSONGEN":
             return [c, *self.json_generate(s, ind)]
+        if k == "XMLGEN":
+            return [c, *self.xml_generate(s, ind)]
+        if k == "XMLPARSE":
+            return [c, *self.xml_parse(s, ind)]
         if k == "JSONPARSE":
             return [c, *self.json_parse(s, ind)]
         if k == "UNSTRING":
@@ -2738,7 +2860,10 @@ class Gen:
             words = s.text.split()
             if len(words) > 1 and words[1].upper() == "SQL" and self.sql is not None:
                 try:  # (the translator's own error class, by its instance: no import of det.sql here)
-                    return [c, *self.sql.command(s.text, s.line, ind)]
+                    cmd = self.sql.command(s.text, s.line, ind)
+                    if self.ports is not None:  # #10906 (proto `ports`)
+                        cmd = self.ports.sql(s.text, cmd, self.sql.statement_lines, ind)
+                    return [c, *cmd]
                 except (self.sql.Error, E.ExprError, KeyError) as e:
                     raise Untranslatable(f"EXEC SQL: {e}") from e
             if len(words) > 1 and words[1].upper() == "DLI":  # #5278: SCHD / TERM under CICS (det/dli.py)
@@ -2751,7 +2876,8 @@ class Gen:
             from gitgalaxy.tools.cobol_to_java.det.cics import CicsError
 
             try:
-                return [c, *self.cics.command(s.text, ind)]
+                cmd = self.cics.command(s.text, ind)
+                return [c, *(self.ports.wrap(s.text, cmd, ind) if self.ports is not None else cmd)]
             except (CicsError, E.ExprError, KeyError) as e:
                 raise Untranslatable(f"EXEC CICS: {e}") from e
         raise Untranslatable(f"{k} not translated")
@@ -2873,6 +2999,10 @@ class Gen:
         lo = self.lift(o)
         if lo and lo[0] == "X":
             return lo[1]
+        # proto `variants`: a number of a view displays the current view's bytes
+        if lo and lo[0] in ("NUM", "BIN") and self._family_of(lo[2]) is not None:
+            self.view_shown.add(id(lo[2]))
+            return f"Cobol.displayText({lo[1]}Field(), CS)"
         if isinstance(o, E.Ref):
             it = self.resolve(o)
             if it.p_scaled and o.refmod is None:  # GnuCOBOL: PIC 99PP VALUE 1200 as `0012`; IBM: its digits
@@ -3519,6 +3649,15 @@ class Gen:
             else:
                 omitted = lit is None
         suppressed = {id(self.resolve(r)) for r in d["suppress"]}
+        xml_attrs_default = bool(d.get("with_attributes"))
+        xml_types: dict[int, str] = {}
+        for r, kind in d.get("types", []):
+            ti = self.resolve(r)
+            if ti.category == "GROUP":
+                raise Untranslatable(
+                    f"{what}: TYPE OF {ti.name} IS {kind} names a group (IBM needs an elementary item)"
+                )
+            xml_types[id(ti)] = kind
         # #7524: SUPPRESS item WHEN figurative ... (an elementary item) and SUPPRESS EVERY [NUMERIC | NONNUMERIC] WHEN ...
         named_when: dict[int, list[str]] = {}
         for r, vals in d["when"]:
@@ -3678,7 +3817,20 @@ class Gen:
                 raise Untranslatable(f"{what}: SUPPRESS ... WHEN on {it.name}, an item in a table (not modelled)")
             wh = "".join(f", {jstr(v)}" for v in dict.fromkeys(vals))
             kind = ("floating" if it.category == "FLOAT" and cls == "JsonParse" else "number") if numeric else "text"
-            return f"__PACKAGE__.cobolrt.{cls}.{kind}({jstr(name)}, {f}{wh})"
+            expr = f"__PACKAGE__.cobolrt.{cls}.{kind}({jstr(name)}, {f}{wh})"
+            if cls == "XmlGenerate":
+                xtype = xml_types.get(id(it))
+                if xtype is None and xml_attrs_default and not idx and it.occurs == 1:
+                    xtype = "ATTRIBUTE"
+                if xtype == "ATTRIBUTE":
+                    if idx or it.occurs != 1:
+                        raise Untranslatable(f"{what}: TYPE OF {it.name} IS ATTRIBUTE on a table item (not modelled)")
+                    expr = f"__PACKAGE__.cobolrt.XmlGenerate.attribute({expr})"
+                elif xtype == "CONTENT":
+                    if idx or it.occurs != 1:
+                        raise Untranslatable(f"{what}: TYPE OF {it.name} IS CONTENT on a table item (not modelled)")
+                    expr = f"__PACKAGE__.cobolrt.XmlGenerate.content({expr})"
+            return expr
 
         def node(it: L.Item, top: bool, idx: tuple[int, ...]) -> str | None:
             """The Java node of `it`, or None when IBM leaves it out (FILLER, REDEFINES, SUPPRESSed, an empty group)."""
@@ -3806,6 +3958,70 @@ class Gen:
             return [f"{ind}{call};"]
         n = self.field_expr(d["count"])
         return [f"{ind}Cobol.store({n}, BigDecimal.valueOf({call}), false, CS);"]
+
+    def xml_generate(self, s: S.Stmt, ind: str) -> list[str]:
+        """XML GENERATE from a group of DISPLAY / binary / packed / COMP-1 items (Enterprise COBOL 6.4 LR, X82)."""
+        d = s.data
+        root = self.json_tree(d, "XmlGenerate", "XML GENERATE", d["src"])
+        into = self.field_expr(d["into"])
+        decl = "true" if d.get("xml_decl") else "false"
+        call = f"__PACKAGE__.cobolrt.XmlGenerate.generate({into}, {root}, CS, {decl})"
+        code = "GG-XML-CODE" in self.items
+        if code or "EXCEPTION" in s.phrases or "NOT-EXCEPTION" in s.phrases:
+            v = self.tmpname("xmlbytes")
+            out = [f"{ind}int {v} = __PACKAGE__.cobolrt.XmlGenerate.tryGenerate({into}, {root}, CS, {decl});"]
+            if d["count"] is not None:
+                n = self.field_expr(d["count"])
+                out.append(f"{ind}if ({v} >= 0) Cobol.store({n}, BigDecimal.valueOf({v}), false, CS);")
+            if code:
+                xc = self.field_expr(E.Ref("XML-CODE"))
+                out.append(
+                    f"{ind}Cobol.store({xc}, BigDecimal.valueOf({v} < 0 ? __PACKAGE__.cobolrt.XmlGenerate.CODE_TOO_SMALL : 0), false, CS);"
+                )
+            if "EXCEPTION" in s.phrases:
+                out += [f"{ind}if ({v} < 0) {{", *self.block(s.phrases["EXCEPTION"], ind + "    "), f"{ind}}}"]
+            if "NOT-EXCEPTION" in s.phrases:
+                out += [f"{ind}if ({v} >= 0) {{", *self.block(s.phrases["NOT-EXCEPTION"], ind + "    "), f"{ind}}}"]
+            return out
+        if d["count"] is None:
+            return [f"{ind}{call};"]
+        n = self.field_expr(d["count"])
+        return [f"{ind}Cobol.store({n}, BigDecimal.valueOf({call}), false, CS);"]
+
+    def xml_parse(self, s: S.Stmt, ind: str) -> list[str]:
+        """XML PARSE identifier-1 PROCESSING PROCEDURE proc-1 [THRU proc-2] (Enterprise COBOL 6.4 LR, X83)."""
+        d = s.data
+        src = self.field_expr(d["src"])
+        t = d["proc"]
+        if t not in self.para_index:
+            raise Untranslatable(f"XML PARSE PROCESSING PROCEDURE {t}: undeclared paragraph")
+        thru = d["thru"] or t
+        if thru not in self.para_index:
+            raise Untranslatable(f"XML PARSE PROCESSING PROCEDURE THRU {thru}: undeclared paragraph")
+        if self.p.proc.paragraphs[self.para_index[t]].section == t and d["thru"] is None:
+            sec = [i for i, p in enumerate(self.p.proc.paragraphs) if p.section == t]
+            body = self.perform_call(sec[0], sec[-1], ind + "    ")
+        else:
+            body = self.perform_call(self.para_index[t], self.para_index[thru], ind + "    ")
+        ev = (
+            self.field_expr(E.Ref("XML-EVENT")) if "GG-XML-EVENT" in self.items or "XML-EVENT" in self.items else "null"
+        )
+        tx = self.field_expr(E.Ref("XML-TEXT")) if "GG-XML-TEXT" in self.items or "XML-TEXT" in self.items else "null"
+        has_code = "GG-XML-CODE" in self.items or "XML-CODE" in self.items
+        cd = self.field_expr(E.Ref("XML-CODE")) if has_code else "null"
+        phrases = "EXCEPTION" in s.phrases or "NOT-EXCEPTION" in s.phrases
+        fn = "tryParse" if (has_code or phrases) else "parse"
+        v = self.tmpname("xmlcode")
+        out = [
+            f"{ind}int {v} = __PACKAGE__.cobolrt.XmlParse.{fn}({src}, {ev}, {tx}, {cd}, CS, () -> {{",
+            *body,
+            f"{ind}}});",
+        ]
+        if "EXCEPTION" in s.phrases:
+            out += [f"{ind}if ({v} != 0) {{", *self.block(s.phrases["EXCEPTION"], ind + "    "), f"{ind}}}"]
+        if "NOT-EXCEPTION" in s.phrases:
+            out += [f"{ind}if ({v} == 0) {{", *self.block(s.phrases["NOT-EXCEPTION"], ind + "    "), f"{ind}}}"]
+        return out
 
     def json_parse(self, s: S.Stmt, ind: str) -> list[str]:
         """#7524: JSON PARSE of an alphanumeric item INTO a group of DISPLAY alphanumeric / numeric items (X77).
@@ -4007,8 +4223,8 @@ class Gen:
                 if fd.handle is None:
                     raise Untranslatable(f"{name}: {fd.why}")
                 call = f"{v}.open({jstr(mode or 'INPUT')})" if k == "OPEN" else f"{v}.close()"
-                out.append(f"{ind}String {st} = {call};")
-                out += self.status(fd, st, ind)
+                cmd = [f"{ind}String {st} = {call};", *self.status(fd, st, ind)]
+                out += self.file_port(k, fd, cmd, ind)
             return out
         if k == "READ":
             fd = self.p.files.get(s.data["file"])
@@ -4036,6 +4252,7 @@ class Gen:
                 out.append(f'{ind}if ({st}.startsWith("0")) {{')
                 out.append(f"{ind}    Cobol.move({rec}, {self.field_expr(s.data['into'])}, CS);")
                 out.append(f"{ind}}}")
+            out = self.file_port(k, fd, out, ind, st if s.phrases else "")
             out += self.io_phrases(s, st, ind, at_end="10", invalid=("21", "22", "23", "24"))
             return out
         if k in ("WRITE", "REWRITE"):
@@ -4059,11 +4276,16 @@ class Gen:
                 out.append(f"{ind}String {st} = {v}.{k.lower()}({rec_item.size});")
             out += self.status(fd, st, ind)
             out += self.unhandled_io(fd, s, st, ind, (), ("21", "22", "23", "24"))
+            out = self.file_port(k, fd, out, ind, st if s.phrases else "")
             out += self.io_phrases(s, st, ind, at_end=None, invalid=("21", "22", "23", "24"))
             return out
         if k == "START":
             raise Untranslatable("START")
         raise Untranslatable(k)
+
+    def file_port(self, verb: str, fd: FileDef, lines: list[str], ind: str, after: str = "") -> list[str]:
+        """#10906 (proto `ports`): one file verb's lines as a port call (unchanged with the switch off)."""
+        return lines if self.ports is None else self.ports.file(verb, fd.select, lines, ind, after)
 
     # ---- SORT / MERGE / RELEASE / RETURN (IBM Enterprise COBOL for z/OS 6.4 Language Reference) ----------------
     def sort_file(self, name: str) -> FileDef:
@@ -4391,7 +4613,7 @@ JAVA_RESERVED = {"abstract", "assert", "boolean", "break", "byte", "case", "catc
 # the service's own members a paragraph method must not shadow
 METHODS_TAKEN = {"initialState", "perform", "run", "runTask", "runBatch", "runProgram", "handleCall", "handleTransaction", "handleLink", "lastLinkBytes",
                  "store", "condition", "paragraph", "dd", "cx", "task", "files", "datasets", "clock", "handlers",
-                 "stores", "heldKey", "caBack", "fields0", "fields1", "fields2", "fields3"}  # fmt: skip
+                 "stores", "heldKey", "caBack", "resetPerform", "enterPerform", "exitPerform", "fields0", "fields1", "fields2", "fields3"}  # fmt: skip
 
 
 JSON_TABLE_LEAVES = 256  # #7524: the most items and table elements one JSON GENERATE statement is expanded to

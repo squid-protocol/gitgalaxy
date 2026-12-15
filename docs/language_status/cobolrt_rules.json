@@ -124,6 +124,8 @@
     "StringSpec.java",
     "JsonGenerate.java",
     "JsonParse.java",
+    "XmlGenerate.java",
+    "XmlParse.java",
     "CobolDataException.java"
    ],
    "done": true,
@@ -133,6 +135,8 @@
     "run",
     "perform",
     "resetPerform",
+    "enterPerform",
+    "exitPerform",
     "cmpSlices",
     "decimalComma",
     "group",
@@ -154,6 +158,25 @@
     "text",
     "number",
     "quote",
+    "escape",
+    "unescape",
+    "parseXmlDecl",
+    "extractPseudoAttr",
+    "parseComment",
+    "parsePI",
+    "parseElement",
+    "readName",
+    "emit",
+    "setFields",
+    "storePadded",
+    "startsWith",
+    "skipWs",
+    "isWs",
+    "tail",
+    "attribute",
+    "content",
+    "textValue",
+    "isAttribute",
     "render",
     "accept",
     "fill",
@@ -289,6 +312,7 @@
    "prefix": "CICS",
    "title": "EXEC CICS data movement",
    "files": [
+    "cics/CommareaBinding.java",
     "cics/DetCics.java",
     "cics/DetJustify.java"
    ],
@@ -313,7 +337,13 @@
     "resolveCondition",
     "abended",
     "copyBytes",
-    "noStore"
+    "noStore",
+    "of",
+    "layouts",
+    "bind",
+    "calen",
+    "run",
+    "toCaller"
    ]
   },
   {
@@ -382,6 +412,10 @@
     "lastInSubtree",
     "ancestorOfType",
     "initMask",
+    "initTpMask",
+    "loadTm",
+    "flushTp",
+    "flushAllTp",
     "area",
     "ssa",
     "execPcb",
@@ -394,13 +428,14 @@
   {
    "id": "MQ",
    "prefix": "MQ",
-   "title": "IBM MQ (MQI from CICS)",
+   "title": "IBM MQ (MQI from CICS and batch)",
    "files": [
     "mq/QueueManager.java",
+    "mq/BatchMq.java",
     "cics/DetMq.java"
    ],
    "done": true,
-   "about": "The queue manager a CICS task's MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE reach, and the glue that joins it to the task (#4892).",
+   "about": "The queue manager CICS (DetMq) and batch (BatchMq) MQCONN / MQDISC / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE / MQCMIT / MQBACK calls reach (#4892, #5259).",
    "plumbing": [
     "be32",
     "put32",
@@ -415,7 +450,10 @@
     "done",
     "r",
     "event",
-    "planned"
+    "planned",
+    "clear",
+    "connectQmgr",
+    "checkMd"
    ]
   },
   {
@@ -759,6 +797,46 @@
    "options": [],
    "register": [
     "X76"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-CBL-XML-GENERATE",
+   "family": "CBL",
+   "title": "XML GENERATE from a group of DISPLAY, COMP / COMP-3 / COMP-5 / COMP-1 items and tables, with WITH XML-DECLARATION, WITH ATTRIBUTES, NAME OF, TYPE OF (ATTRIBUTE / ELEMENT / CONTENT) and SUPPRESS ... WHEN: names as written, XML 1.0 entity escaping, trailing blanks trimmed, numbers as edited, bytes written to the receiver and counted; receiver overflow sets XML-CODE 400 under ON EXCEPTION / XML-CODE (else a Hole); ENCODING, NAMESPACE, COMP-2, non-ASCII and non-digit numeric data are refused or a Hole (oracle-unbacked, #6492)",
+   "methods": [
+    "generate",
+    "tryGenerate"
+   ],
+   "ibm": {
+    "doc": "cobol-lr",
+    "section": "XML GENERATE statement"
+   },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference SC27-8713-03, XML GENERATE statement; Programming Guide SC27-8714-03, XML GENERATE exceptions: code 400 = receiver too small). ASSUMED, oracle-unbacked (GnuCOBOL 3.1.2 has no XML GENERATE statement; queued for z/OS calibration on #6492). Declared in X82",
+   "options": [],
+   "register": [
+    "X82"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-CBL-XML-PARSE",
+   "family": "CBL",
+   "title": "XML PARSE with PROCESSING PROCEDURE, XML-EVENT (PIC X(30)), XML-TEXT (PIC X(256)) and XML-CODE (S9(9) BINARY): drives the COBOL processing procedure for each XML 1.0 event in document order, -1 terminates parsing, malformed XML delivers EXCEPTION (XML-CODE 100) under ON EXCEPTION / XML-CODE (else a Hole); ENCODING, RETURNING NATIONAL, VALIDATING, DOCTYPE, CDATA, namespaces and non-ASCII are refused or a Hole (oracle-unbacked, #6492)",
+   "methods": [
+    "parse",
+    "tryParse"
+   ],
+   "ibm": {
+    "doc": "cobol-lr",
+    "section": "XML PARSE statement"
+   },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference SC27-8713-03, XML PARSE statement, XML special registers, XML events). ASSUMED, oracle-unbacked (GnuCOBOL 3.1.2 has no XML PARSE statement; queued for z/OS calibration on #6492). Declared in X83",
+   "options": [],
+   "register": [
+    "X83"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"
@@ -1833,6 +1911,8 @@
     "unpunchChar",
     "unpunchNeg",
     "get",
+    "read",
+    "isDirty",
     "putSign"
    ],
    "site": "get@1",
@@ -4330,6 +4410,25 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-DLI-TM",
+   "family": "DLI",
+   "title": "IMS TM message calls on I/O PCB and Alternate TP PCBs: GU / GN (QC / QD), ISRT (QF / QH, optional MFS MODNAME), PURG (2-arg and 3-arg), CHNG (A1 / AD)",
+   "methods": [
+    "tmCall"
+   ],
+   "ibm": {
+    "doc": "ims-apis",
+    "section": "GU / GN / ISRT / PURG / CHNG (message processing)"
+   },
+   "ibm_note": "IBM IMS 15.4 message processing calls and status codes (QC, QD, QF, QH, A1, AD); MFS MID/MOD screen formatting beyond MODNAME and SPA conversations stay unmodelled (I7)",
+   "options": [],
+   "register": [
+    "I7"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-DLI-GSAM",
    "family": "DLI",
    "title": "A GSAM PCB in load mode: ISRT appends one record of the DBD's length to the output file, any other CALL function is AM, and the PCB mask's segment level is blank; an ISRT with a record search argument (RSA), with more arguments than an I/O area and an RSA, with an I/O area shorter than the record, or an OPEN or CLSE call is refused, as is every EXEC DLI command on the PCB",
@@ -4803,10 +4902,11 @@
   {
    "id": "RT-MQ-CONNECTION",
    "family": "MQ",
-   "title": "Only a CICS MQI call is modelled: MQCONN / MQDISC are accepted, any Hconn other than MQHC_DEF_HCONN (0) is MQRC_HCONN_ERROR, any other MQI verb is refused by name",
+   "title": "MQCONN / MQCONNX (CNO v1) / MQDISC and Hconn validation: under CICS (W10) default Hconn 0 is valid and MQDISC is inert; under MODE BATCH (W11) MQCONN / MQCONNX return handles 1, 2, ... and MQDISC closes handles, commits UOW and invalidates Hconn; any other Hconn is MQRC_HCONN_ERROR and unmodelled options/verbs are refused by name",
    "methods": [
     "hconnReason",
     "mqconn",
+    "mqconnx",
     "mqdisc",
     "refused"
    ],
@@ -4815,7 +4915,9 @@
    "options": [],
    "register": [
     "W6",
-    "W10"
+    "W10",
+    "W11",
+    "W12"
    ],
    "status": "REFUSED",
    "calibration": "uncalibrated"
@@ -4912,19 +5014,41 @@
   {
    "id": "RT-MQ-UNIT-OF-WORK",
    "family": "MQ",
-   "title": "The MQ unit of work is the CICS task's: SYNCPOINT commits, SYNCPOINT ROLLBACK and an abend back out (BackoutCount raised), the task's end commits",
+   "title": "The MQ unit of work: under CICS (W5) SYNCPOINT commits, SYNCPOINT ROLLBACK and abend back out, task end commits; under MODE BATCH (W11) MQCMIT / MQDISC / normal end commit, MQBACK / abend back out, and CICS MQCMIT / MQBACK answer MQRC_ENVIRONMENT_ERROR (2012)",
    "methods": [
     "uowEnd",
-    "end"
+    "end",
+    "mqcmit",
+    "mqback"
    ],
    "ibm": {
     "doc": "mq-dev",
     "section": "Syncpoints in CICS Transaction Server for z/OS applications"
    },
-   "ibm_note": "SYNCPOINT, SYNCPOINT ROLLBACK, the normal-end commit, the abnormal-end backout and BackoutCount are as IBM says; the z/OS cap of 255 on BackoutCount is not applied, and the joint syncpoint with ggcics.c is the oracle's (W5)",
+   "ibm_note": "SYNCPOINT, SYNCPOINT ROLLBACK, batch MQCMIT / MQBACK / MQDISC, the normal-end commit, the abnormal-end backout and BackoutCount are as IBM says; the z/OS cap of 255 on BackoutCount is not applied, and the joint syncpoint with ggcics.c is the oracle's (W5, W11)",
    "options": [],
    "register": [
-    "W5"
+    "W5",
+    "W11"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MQ-INQ",
+   "family": "MQ",
+   "title": "MQINQ: inquires queue depth (MQIA_CURRENT_Q_DEPTH), queue defaults (priority, persistence, type), CCSID, queue name and queue manager name; other selectors refused by name",
+   "methods": [
+    "mqinq"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQINQ - Inquire about object attributes"
+   },
+   "ibm_note": "IBM MQ 9.4 MQINQ selectors and short-buffer warnings (2022 / 2008); unmodelled selectors are refused by name (W13)",
+   "options": [],
+   "register": [
+    "W13"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"

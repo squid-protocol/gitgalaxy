@@ -73,10 +73,11 @@ class Post:
         if not SLUG_RE.match(self.slug) or self.slug in RESERVED:
             raise SystemExit(f"{path.name}: bad or reserved slug '{self.slug}'")
         self.draft = bool(meta.get("draft", False))
+        self.status = str(meta.get("status") or "").strip().lower()
+        self.series = str(meta.get("series") or "").strip()
+        self.series_order = int(meta.get("series_order") or 0)
         self.canonical = meta.get("canonical") or f"{SITE_URL}/blog/{self.slug}/"
-        self.body_html = markdown.markdown(
-            m.group(2), extensions=["fenced_code", "tables", "toc", "sane_lists"]
-        )
+        self.body_html = markdown.markdown(m.group(2), extensions=["fenced_code", "tables", "toc", "sane_lists"])
 
     @property
     def url(self) -> str:
@@ -84,11 +85,7 @@ class Post:
 
 
 def load_posts() -> list[Post]:
-    posts = [
-        Post(p)
-        for p in sorted(POSTS.glob("*.md"))
-        if not p.name.startswith(("_", "README"))
-    ]
+    posts = [Post(p) for p in sorted(POSTS.glob("*.md")) if not p.name.startswith(("_", "README"))]
     posts = [p for p in posts if not p.draft]
     slugs = [p.slug for p in posts]
     if len(slugs) != len(set(slugs)):
@@ -153,9 +150,10 @@ def render_post(p: Post) -> str:
         '"author":{"@type":"Person","name":"Joe Esquibel"}}'
     )
     head = f'<script type="application/ld+json">{ld}</script>\n'
+    badge = ' <span class="badge-draft">Draft</span>' if p.status == "draft" else ""
     body = (
         f"<article>\n<h1>{esc(p.title)}</h1>\n"
-        f'<p class="meta"><time datetime="{p.date.isoformat()}">{p.date.isoformat()}</time></p>\n'
+        f'<p class="meta"><time datetime="{p.date.isoformat()}">{p.date.isoformat()}</time>{badge}</p>\n'
         f"{p.body_html}\n</article>\n"
     )
     return shell(
@@ -176,22 +174,38 @@ def _json(value: str) -> str:
 
 def render_index(posts: list[Post], groups: list[dict], base: str) -> str:
     parts = [f"<h1>{esc(BLOG_TITLE)}</h1>\n", f'<p class="lede">{esc(BLOG_DESC)}</p>\n']
-    if posts:
+    standalone = [p for p in posts if not p.series]
+    series_map: dict[str, list[Post]] = {}
+    for p in posts:
+        if p.series:
+            series_map.setdefault(p.series, []).append(p)
+
+    def _entry_li(p: Post) -> str:
+        badge = ' <span class="badge-draft">Draft</span>' if p.status == "draft" else ""
+        return (
+            f'<li><span class="date">{p.date.isoformat()}</span>{badge}<br>'
+            f'<a class="title" href="/blog/{esc(p.slug)}/">{esc(p.title)}</a>'
+            f'<span class="desc">{esc(p.description)}</span></li>\n'
+        )
+
+    if standalone:
         parts.append('<h2>Posts</h2>\n<ul class="entries">\n')
-        for p in posts:
-            parts.append(
-                f'<li><span class="date">{p.date.isoformat()}</span><br>'
-                f'<a class="title" href="/blog/{esc(p.slug)}/">{esc(p.title)}</a>'
-                f'<span class="desc">{esc(p.description)}</span></li>\n'
-            )
+        parts.extend(_entry_li(p) for p in standalone)
+        parts.append("</ul>\n")
+    for series_name, sp in series_map.items():
+        sp_sorted = sorted(sp, key=lambda x: (x.series_order, x.slug))
+        has_draft = any(x.status == "draft" for x in sp_sorted)
+        s_badge = ' <span class="badge-draft">Draft</span>' if has_draft else ""
+        parts.append(f'<h2>{esc(series_name)}{s_badge}</h2>\n<ul class="entries">\n')
+        parts.extend(_entry_li(p) for p in sp_sorted)
         parts.append("</ul>\n")
     for g in groups:
         parts.append(f'<h2>{esc(g["title"])}</h2>\n<ul class="entries">\n')
-        for it in g["items"]:
-            parts.append(
-                f'<li><a class="title" href="{esc(base + it["path"])}">{esc(it["title"])}</a>'
-                f'<span class="desc">{esc(it["description"])}</span></li>\n'
-            )
+        parts.extend(
+            f'<li><a class="title" href="{esc(base + it["path"])}">{esc(it["title"])}</a>'
+            f'<span class="desc">{esc(it["description"])}</span></li>\n'
+            for it in g["items"]
+        )
         parts.append("</ul>\n")
     return shell(
         BLOG_TITLE + " | GitGalaxy",
@@ -204,9 +218,7 @@ def render_index(posts: list[Post], groups: list[dict], base: str) -> str:
 
 def render_feed(posts: list[Post]) -> str:
     def rfc822(d: dt.date) -> str:
-        return format_datetime(
-            dt.datetime(d.year, d.month, d.day, 12, tzinfo=dt.timezone.utc)
-        )
+        return format_datetime(dt.datetime(d.year, d.month, d.day, 12, tzinfo=dt.UTC))
 
     items = "".join(
         f'<item><title>{esc(p.title)}</title><link>{esc(p.url)}</link><guid isPermaLink="true">{esc(p.url)}</guid>'
@@ -229,10 +241,7 @@ def render_sitemap(posts: list[Post]) -> str:
     ]
     urls += [(p.url, p.date) for p in posts]
     body = "".join(
-        f"<url><loc>{esc(u)}</loc>"
-        + (f"<lastmod>{d.isoformat()}</lastmod>" if d else "")
-        + "</url>\n"
-        for u, d in urls
+        f"<url><loc>{esc(u)}</loc>" + (f"<lastmod>{d.isoformat()}</lastmod>" if d else "") + "</url>\n" for u, d in urls
     )
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n'
 

@@ -1,7 +1,7 @@
 """zECS small-estate slice (#6072): the scenarios added to zecs-zecs000, zecs-zecs003 and zecs-ecs001.
 
-JSON-only checks: each added scenario exists and sets up what its name says, and the ECS001 infeasible
-entries name a family and a reason.
+JSON-only checks: each added scenario exists and sets up what its name says, and the ECS001 WEB CLOSE fault
+scenarios plan the NOTOPEN condition.
 """
 
 import json
@@ -45,12 +45,12 @@ def test_ecs001_terminal_input_exceeds_the_receive_area():
     assert len(typed) > 24 * 80
 
 
-def test_ecs001_infeasible_entries_name_a_family_and_a_reason():
-    entries = json.loads((EQUIV / "infeasible_outcomes" / "zecs-ecs001.json").read_text(encoding="utf-8"))["entries"]
-    assert {e["line"] for e in entries} == {353}
-    for e in entries:
-        assert e["family"] in "GCR"
-        assert e["reason"]
+def test_ecs001_web_close_outcome_is_reached_not_stated_infeasible():
+    """#9630: A5000's `IF EIBRESP = NORMAL` false arm (line 353) is run by planned WEB CLOSE NOTOPEN faults."""
+    assert not (EQUIV / "infeasible_outcomes" / "zecs-ecs001.json").exists()
+    sc = _scenarios("zecs-ecs001")
+    for name in ("fault-web-close-notopen-get", "fault-web-close-notopen-put-lines"):
+        assert sc[name]["faults"] == [{"cmd": "WEB-CLOSE", "resp": "NOTOPEN"}]
 
 
 def test_zecs001_clear_star_xctls_with_the_zecs003_area():

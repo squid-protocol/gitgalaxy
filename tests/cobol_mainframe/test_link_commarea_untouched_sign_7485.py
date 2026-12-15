@@ -137,10 +137,13 @@ def test_the_link_area_is_copied_before_the_typed_fill(tmp_path, project, field)
     """The generated write-back copies the storage to the link area, then fills the DTO (never the reverse)."""
     pytest.importorskip("tree_sitter_language_pack")
     sys.path.insert(0, str(TOOLS))
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
     _, _, java = _translate(tmp_path, field, project)
-    line = next(x for x in java["SGNCALEE"].splitlines() if "caBack = () -> { System.arraycopy(" in x)
-    assert line.index("System.arraycopy(") < line.index("typed.run()"), line
-    assert "caBack = () -> { typed.run();" not in java["SGNCALEE"]
+    assert "caBack = ca::toCaller;" in java["SGNCALEE"]  # #10910: the write-back is cobolrt's CommareaBinding
+    binding = P.runtime_files("x", batch=False)["cobolrt/cics/CommareaBinding.java"]
+    back = binding[binding.index("back = () -> {\n                System.arraycopy(") :]
+    assert back.index("System.arraycopy(s.bytes, 0, raw") < back.index("typed.run();"), back
     # the sending side: the DTO is read from a copy of the area, so the bytes passed by reference are not rewritten
     assert "= out_SgncaleeDfhcommarea(Cobol.commarea(" in java["SGNCALLR"]
 

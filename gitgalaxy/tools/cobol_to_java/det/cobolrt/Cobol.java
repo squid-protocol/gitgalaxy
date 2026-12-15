@@ -381,6 +381,8 @@ public final class Cobol {
         // a digit position travels as it is (COCRDUPC's CVV, register C11).
         if (to.kind == Field.Kind.NUMERIC_DISPLAY && sameZonedShape(from, to)) {
             RuleTelemetry.hit("RT-CBL-MOVE-SAME-ZONED-SHAPE");
+            // #10821: the copy never reads the digits, so look (telemetry only) to keep a dirty sender's site
+            if (RuleTelemetry.isEnabled() && Zoned.isDirty(from, cs)) RuleTelemetry.hit("RT-CBL-MOVE-NONDIGIT");
             System.arraycopy(from.st.bytes, from.at(), to.st.bytes, to.at(), from.len);
             return;
         }
@@ -454,6 +456,7 @@ public final class Cobol {
     // [rule RT-CBL-MOVE-NONDIGIT-TO-BINARY]
     private static boolean nonDigitToBinary(Field from, Zoned.Raw raw, Field to, Charset cs) {
         if (!raw.dirty) return false;
+        RuleTelemetry.hit("RT-CBL-MOVE-NONDIGIT-TO-BINARY");  // #10821: a dirty sender must block its site
         if (from.scale < 0 || from.scale > from.digits) {  // #4692: cobc hangs on a left-P sender, no rule for a right-P
             throw new UnsupportedOperationException("MOVE of a zoned item holding a non-digit with a P scaling "
                     + "position (IBM documents no result, register C11) is not modelled");

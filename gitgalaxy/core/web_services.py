@@ -40,7 +40,8 @@ from typing import Any
 _ASSISTANTS = {"DFHLS2WS": "provider", "DFHLS2JS": "provider", "DFHWS2LS": "requester", "DFHJS2LS": "requester"}
 _STEP = r"^//[A-Z0-9@#$<>]*\s+EXEC\s+(?:PROC=|PGM=)?"  # a JCL EXEC statement's head
 _EXEC = re.compile(_STEP + "(" + "|".join(_ASSISTANTS) + r")\b", re.I)
-_PARAM = re.compile(r"^\s*([A-Z][A-Z0-9-]{1,30})\s*=\s*(.*?)\s*$", re.I)
+# the value runs to its last non-blank, read without the lazy-value / trailing-blank backtracking (#3641)
+_PARAM = re.compile(r"^\s*+([A-Z][A-Z0-9-]{1,30})\s*+=\s*+((?:\S|[^\S\n]++(?=\S))*+)\s*$", re.I)
 _FIELDS = {
     "PGMNAME": "program", "URI": "uri", "REQMEM": "request", "RESPMEM": "response", "PGMINT": "interface",
     "CONTID": "container", "WSBIND": "binding", "WSDL": "document", "JSON-SCHEMA": "document",

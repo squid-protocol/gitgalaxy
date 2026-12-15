@@ -38,7 +38,7 @@ The rules live in `customer/` and `errorlog/`, which use no cobolrt. Bytes appea
 | `service/Lgucvs01Service.java` | `@Service` entry plus the KSDSCUST adapter (READ UPDATE INTO / REWRITE); a failed step abends LGV1 / LGV2 | yes (boundary) |
 | `service/LgstsqService.java` | `@Service` entry; ASSIGN / RECEIVE / WRITEQ TD + TS / SEND TEXT around `ErrorQueueEntry` | yes (boundary) |
 | `service/CustomerCommarea.java` | the LGCMAREA codec (32500 bytes) implementing `UpdateRequest`; the three programs' DTOs | yes (boundary) |
-| `service/CommareaBinding.java` | the COMMAREA for one task: DTO, raw bytes, LINK area, exact length, handed back on return or abend | yes (boundary) |
+| `service/CommareaBinding.java` | the COMMAREA for one task: DTO, raw bytes, LINK area, exact length, handed back on return or abend. The target's own class; det now has the same shape as `cobolrt.cics.CommareaBinding` | yes (boundary) |
 | `service/GenappTask.java` | one program's LINK, ABEND and RETURN, plus GenApp's shared WRITE-ERROR-MESSAGE (dated line, then `COMMAREA=` + 90 bytes) | yes (boundary) |
 | `service/TaskEnded.java` | the program ended (RETURN or abend); nothing of it runs after | no |
 
@@ -57,6 +57,8 @@ These are the same `java_likeness_score.code_markers` metrics as the INQCUST tab
 | byte-backed field share | 0.44 | 0.42 | 0 |
 
 The target scores 0.8 "COBOL-style names" per 100 lines. The metric is counting Java enum constants such as `FILE_READ_FAILED`; the target has no COBOL names.
+
+The det figures were measured before #10975 moved the COMMAREA binding into `cobolrt`, and have not been re-measured.
 
 Both det ports translate 129/129 statements and prove the case. In P2, LGUCUS01 is still a paragraph dispatcher (`int run(int)` with GO TO END-PROGRAM); the jumps proto makes it structured. Neither det port moves the rules out of the bytes.
 
@@ -88,7 +90,7 @@ Each piece of the target is mapped to the det stage that would make it. "Existin
 | piece of the target | det stage | status |
 |---|---|---|
 | `@Service` entries with `runTask` / `handleLink` / `lastLinkBytes` and the compile-option swap | entry emission | existing (same contract, same code) |
-| COMMAREA bind: DTO / raw / LINK area / exact length / hand back on return and abend (`CommareaBinding`) | det emits this inline in every program's `runTask` | existing as code; needs a shared runtime helper. This is a refactor, not design: the target's version is the det logic written once. |
+| COMMAREA bind: DTO / raw / LINK area / exact length / hand back on return and abend (`CommareaBinding`) | det emits one `cobolrt.cics.CommareaBinding` chain in each `runTask` that has a DFHCOMMAREA | existing (#10975): the binding logic is in the runtime, written once |
 | LGCMAREA codec typed at the boundary (`CustomerCommarea`: header + customer view of REQUEST-SPECIFIC) | #10822 boundary decode | in flight. It needs to pick the REDEFINES view a program actually uses; LGUCDB01 uses only the customer view. |
 | Structured control flow (no paragraph dispatcher in LGUCUS01) | `jumps` proto | in flight (dispatch 0.46 → 0.16 here; LGUCUS01 is structured) |
 | Domain records from the COMMAREA fields (`CustomerDetails`, `UpdateRequest`) | variants / boundary decode give typed fields; lifting them into a record a rule reads | needs design: which fields form one record, named from the copybook group (`CA-CUSTOMER-REQUEST`) |

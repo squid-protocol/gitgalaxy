@@ -15,6 +15,9 @@ Existing targets to copy from: `tests/java_targets/cbsa-inqcust/` (CICS, VSAM), 
 - A shape the existing targets do not cover (#10914 lists the next ones: a BMS screen program, DL/I or MQ, a batch
   job with SORT / IDCAMS). Size: a few hundred to ~2,000 COBOL lines per session.
 - Burned estates only (repo rule `.claude/rules/mainframe-evidence-policy.md`).
+- DL/I and MQ cases are ordinary cases, the ones whose `case.json` has an `ims` or `mq` block: look before writing one.
+  `tests/equivalence/ims/` and `mq/` hold only the harness stubs. The next MQ target is `carddemo-codate01`
+  (request / reply under CICS).
 
 ## Steps
 1. **Worktree and env.** Branch `proto/target-<case>` in `$PRIMARY/../gitgalaxy-worktrees/target-<case>`; env as in
@@ -33,12 +36,15 @@ Existing targets to copy from: `tests/java_targets/cbsa-inqcust/` (CICS, VSAM), 
    Keep IBM-exact behaviour, source defects included (make them explicit and say so in the README). A deviation
    needs an owner ruling, never a quiet "fix" (examples: GenApp's 1900 date is kept; boundary decode on invalid
    numbers is the one ruled deviation, #10822).
-5. **Prove.** Copy `W/<case>/port`, drop the generated service files you replace, lay the target over the copy:
+5. **Prove.** One command does the overlay below and prints the first failing run and field (brief:
+   `docs/java_like/cleanup_brief.md`): `python3 tests/tools/java_cleanup.py prove <case> --clean tests/java_targets/<case>/port --work W`
+   (it also logs iterations and, from the session transcript, tokens and dollars since the last `brief` or `prove`, #10922: run `brief` first). By hand: copy `W/<case>/port`, drop the generated service files you replace, lay the target over the copy:
    `python3 tests/tools/equivalence.py run <case> --port <copy>`. Also the `-generated` sibling case if there is one.
    Iterate until every scenario passes; never edit the case or the harness to make it pass.
 6. **Measure** with `tests/tools/java_likeness_score.py` `code_markers` on the target's `port/` and on the det
    service files it replaces: code lines, runtime calls / 100 lines, dispatch markers / 100 lines, byte-backed field
    share, methods over 60 lines.
+   `code_markers` takes a directory Path, not file contents: copy the det service into a scratch dir to measure it (#10947).
 7. **README** (`tests/java_targets/<case>/README.md`): layout table (file, role, uses cobolrt?), the comparison
    table, prove steps, surprises, and the **stage map**: each target piece → the det stage that does or could
    produce it, marked exists / in flight (with issue) / needs design / needs judgement. The stage map is the main

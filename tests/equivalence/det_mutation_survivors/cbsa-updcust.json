@@ -108,6 +108,18 @@
    "reason": "UPDCUST's PROCEDURE DIVISION never reads DESIRED-CUST-KEY, so its VALUE cannot show"
   },
   {
+   "id": "602b8bed4f",
+   "op": "LIT",
+   "line": 57,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE's zonedata mode: UPDCUST's port declares the PROFILE constant and no statement of it reads it",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "7b164cd176",
    "op": "LIT",
    "line": 57,
@@ -1461,6 +1473,27 @@
    "reason": "UPDCUST's PROCEDURE DIVISION never reads CUSTOMER-KY, so its VALUE cannot show"
   },
   {
+   "id": "221147f2f4",
+   "op": "DEL",
+   "line": 323,
+   "before": "f36_WS_CUST_REC_LEN = 0L;",
+   "after": "/* f36_WS_CUST_REC_LEN = 0L; */",
+   "verdict": "equivalent",
+   "reason": "WS-CUST-REC-LEN: the only reader is the REWRITE LENGTH, and COMPUTE WS-CUST-REC-LEN = LENGTH OF WS-CUST-DATA stores it just before on the same path",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
    "id": "fcfb8e8ee0",
    "op": "DEL",
    "line": 323,
@@ -1477,6 +1510,48 @@
    "after": "/* System.arraycopy(IMAGE_s_WS_UNSTR_TITLE, 0, s_WS_UNSTR_TITLE.bytes, 0, IMAGE_s_WS_UNSTR_TITLE.length); */",
    "verdict": "equivalent",
    "reason": "UPDCUST's PROCEDURE DIVISION never reads WS-UNSTR-TITLE, so its VALUE cannot show"
+  },
+  {
+   "id": "e3d4e7077f",
+   "op": "LIT",
+   "line": 324,
+   "before": "f46_WS_ORIG_DATE_DD_X = \"  \";",
+   "after": "f46_WS_ORIG_DATE_DD_X = \"X \";",
+   "verdict": "equivalent",
+   "reason": "WS-ORIG-DATE-DD-X: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "46b1e59d19",
+   "op": "LIT",
+   "line": 325,
+   "before": "f48_WS_ORIG_DATE_MM_X = \"  \";",
+   "after": "f48_WS_ORIG_DATE_MM_X = \"X \";",
+   "verdict": "equivalent",
+   "reason": "WS-ORIG-DATE-MM-X: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
   },
   {
    "id": "4997326274",
@@ -1506,6 +1581,48 @@
    "reason": "UPDCUST's PROCEDURE DIVISION never reads WS-TIME-DATA, so its VALUE cannot show"
   },
   {
+   "id": "ced06e2dfb",
+   "op": "LIT",
+   "line": 326,
+   "before": "f50_WS_ORIG_DATE_YYYY_X = \"    \";",
+   "after": "f50_WS_ORIG_DATE_YYYY_X = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "WS-ORIG-DATE-YYYY-X: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "4c7b6cc862",
+   "op": "LIT",
+   "line": 327,
+   "before": "f51_REJ_REASON = \"  \";",
+   "after": "f51_REJ_REASON = \"X \";",
+   "verdict": "equivalent",
+   "reason": "REJ-REASON: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
    "id": "9751ef2a4b",
    "op": "DEL",
    "line": 327,
@@ -1533,6 +1650,48 @@
    "reason": "UPDCUST's PROCEDURE DIVISION never reads ABNDINFO-REC, so its VALUE cannot show"
   },
   {
+   "id": "c08cd69885",
+   "op": "LIT",
+   "line": 328,
+   "before": "f53_WS_TEST_KEY = \"    \";",
+   "after": "f53_WS_TEST_KEY = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "WS-TEST-KEY: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "4650e13c8a",
+   "op": "LIT",
+   "line": 330,
+   "before": "f56_WS_CUSTOMER_RANGE_TOP = \" \";",
+   "after": "f56_WS_CUSTOMER_RANGE_TOP = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-CUSTOMER-RANGE-TOP: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
    "id": "a31c17ef5c",
    "op": "DEL",
    "line": 330,
@@ -1540,6 +1699,69 @@
    "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */",
    "verdict": "equivalent",
    "reason": "DFHEIBLK image: no EIB field is read in UPDCUST, so its initial bytes cannot show"
+  },
+  {
+   "id": "08ba708bba",
+   "op": "LIT",
+   "line": 331,
+   "before": "f57_WS_CUSTOMER_RANGE_MIDDLE = \" \";",
+   "after": "f57_WS_CUSTOMER_RANGE_MIDDLE = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-CUSTOMER-RANGE-MIDDLE: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "a68a4b0a59",
+   "op": "LIT",
+   "line": 332,
+   "before": "f58_WS_CUSTOMER_RANGE_BOTTOM = \" \";",
+   "after": "f58_WS_CUSTOMER_RANGE_BOTTOM = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-CUSTOMER-RANGE-BOTTOM: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "0c83a6125e",
+   "op": "LIT",
+   "line": 333,
+   "before": "f60_WS_SORT_DIV1 = \"  \";",
+   "after": "f60_WS_SORT_DIV1 = \"X \";",
+   "verdict": "equivalent",
+   "reason": "WS-SORT-DIV1: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
   },
   {
    "id": "c65e85967c",
@@ -1551,6 +1773,27 @@
    "reason": "initialState(): all storage fields are either overwritten before read or unreferenced in the PROCEDURE DIVISION"
   },
   {
+   "id": "abb8de2433",
+   "op": "LIT",
+   "line": 334,
+   "before": "f61_WS_SORT_DIV2 = \"  \";",
+   "after": "f61_WS_SORT_DIV2 = \"X \";",
+   "verdict": "equivalent",
+   "reason": "WS-SORT-DIV2: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
    "id": "da2d924270",
    "op": "DEL",
    "line": 334,
@@ -1558,6 +1801,174 @@
    "after": "/* f5_WS_CICS_RESP2 = 0L; */",
    "verdict": "equivalent",
    "reason": "initialState(): all storage fields are either overwritten before read or unreferenced in the PROCEDURE DIVISION"
+  },
+  {
+   "id": "0c3d7172de",
+   "op": "LIT",
+   "line": 335,
+   "before": "f62_WS_SORT_DIV3 = \"  \";",
+   "after": "f62_WS_SORT_DIV3 = \"X \";",
+   "verdict": "equivalent",
+   "reason": "WS-SORT-DIV3: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "fd4d784716",
+   "op": "LIT",
+   "line": 338,
+   "before": "f66_STORM_DRAIN_CONDITION = \"                    \";",
+   "after": "f66_STORM_DRAIN_CONDITION = \"X                   \";",
+   "verdict": "equivalent",
+   "reason": "STORM-DRAIN-CONDITION: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "37448789fc",
+   "op": "LIT",
+   "line": 339,
+   "before": "f68_WS_TITLE_VALID = \" \";",
+   "after": "f68_WS_TITLE_VALID = \"X\";",
+   "verdict": "equivalent",
+   "reason": "initial WS-TITLE-VALID: MOVE ' ' TO WS-TITLE-VALID runs before the EVALUATE on every path, ahead of its only reader",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "1562d2082a",
+   "op": "LIT",
+   "line": 340,
+   "before": "f75_WS_ABEND_PGM = \"ABNDPROC\";",
+   "after": "f75_WS_ABEND_PGM = \"XBNDPROC\";",
+   "verdict": "equivalent",
+   "reason": "WS-ABEND-PGM: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "724010d315",
+   "op": "LIT",
+   "line": 343,
+   "before": "f80_ABND_APPLID = \"        \";",
+   "after": "f80_ABND_APPLID = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "ABND-APPLID: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "44a1507b64",
+   "op": "LIT",
+   "line": 344,
+   "before": "f81_ABND_TRANID = \"    \";",
+   "after": "f81_ABND_TRANID = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "ABND-TRANID: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "2dd7208505",
+   "op": "LIT",
+   "line": 345,
+   "before": "f82_ABND_DATE = \"          \";",
+   "after": "f82_ABND_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "ABND-DATE: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "7da778478b",
+   "op": "LIT",
+   "line": 346,
+   "before": "f83_ABND_TIME = \"        \";",
+   "after": "f83_ABND_TIME = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "ABND-TIME: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
   },
   {
    "id": "d021d88ac5",
@@ -1570,6 +1981,69 @@
    "tried": [
     "eibcalen-0-calen-try",
     "eibcalen-260-calen-try"
+   ]
+  },
+  {
+   "id": "d70997ea24",
+   "op": "LIT",
+   "line": 347,
+   "before": "f84_ABND_CODE = \"    \";",
+   "after": "f84_ABND_CODE = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "ABND-CODE: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "470ee8a44d",
+   "op": "LIT",
+   "line": 348,
+   "before": "f85_ABND_PROGRAM = \"        \";",
+   "after": "f85_ABND_PROGRAM = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "ABND-PROGRAM: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "ca95206fb1",
+   "op": "LIT",
+   "line": 352,
+   "before": "f89_ABND_FREEFORM = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
+   "after": "f89_ABND_FREEFORM = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \";",
+   "verdict": "equivalent",
+   "reason": "ABND-FREEFORM: the initialiser is its only access in the whole port; UPDCUST's PROCEDURE DIVISION never names it, so no statement, record or CICS command reads the changed bytes",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
    ]
   },
   {
@@ -1772,6 +2246,18 @@
    ]
   },
   {
+   "id": "dfb92ab017",
+   "op": "CON",
+   "line": 388,
+   "before": ".typed(UpdcustDfhcommarea.class, 261, (dto, area) -> in_UpdcustDfhcommarea(dto, area, 0), (dto, area) -> fill_UpdcustDfhcommarea(dto, area, 0))",
+   "after": ".typed(UpdcustDfhcommarea.class, 262, (dto, area) -> in_UpdcustDfhcommarea(dto, area, 0), (dto, area) -> fill_UpdcustDfhcommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "the typed size 261 only supplies EIBCALEN when a task states none; UPDCUST never reads EIBCALEN and 261 and 262 are both positive",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "7d78bf6cc9",
    "op": "ROR",
    "line": 389,
@@ -1792,6 +2278,18 @@
     "raw-entry-direct-1985",
     "raw-entry-direct-1986",
     "raw-entry-direct-2000"
+   ]
+  },
+  {
+   "id": "aadb08053e",
+   "op": "DEL",
+   "line": 391,
+   "before": "Cobol.store(f117_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS);",
+   "after": "/* Cobol.store(f117_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN is stored into f117_EIBCALEN and never read, and no EIB item the program reads shares its bytes",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {
@@ -1867,6 +2365,27 @@
    "reason": "UPDCUST references only EIBCALEN (and EIBRESP/RESP2 the commands set); unreferenced EIB fields or task setups cannot show"
   },
   {
+   "id": "95d73f5331",
+   "op": "CON",
+   "line": 456,
+   "before": "protected int paragraphCount() { return 12; }",
+   "after": "protected int paragraphCount() { return 13; }",
+   "verdict": "equivalent",
+   "reason": "only next == 12 could differ from >= 12 against >= 13, and no paragraph returns that: the PERFORM ranges end at 11 or below and every GO TO target is 5",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
    "id": "1227f631aa",
    "op": "DEL",
    "line": 459,
@@ -1885,6 +2404,27 @@
    "reason": "UPDCUST's sections run in their source order; range-end checks are identical"
   },
   {
+   "id": "0ea4b22473",
+   "op": "LIT",
+   "line": 495,
+   "before": "f68_WS_TITLE_VALID = \" \";",
+   "after": "f68_WS_TITLE_VALID = \"X\";",
+   "verdict": "equivalent",
+   "reason": "the pre-EVALUATE blank is overwritten: every arm of EVALUATE WS-UNSTR-TITLE, WHEN OTHER included, stores Y or N before IF WS-TITLE-VALID = 'N' reads it",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
    "id": "c10e21c88f",
    "op": "DEL",
    "line": 495,
@@ -1892,6 +2432,69 @@
    "after": "/* super(null, null, false, false); */",
    "verdict": "equivalent",
    "reason": "Goback's super(null, null, false, false) only turns off the stack trace and message; the exception is caught by type"
+  },
+  {
+   "id": "857ca81d15",
+   "op": "LIT",
+   "line": 499,
+   "before": "f68_WS_TITLE_VALID = \"Y\";",
+   "after": "f68_WS_TITLE_VALID = \"X\";",
+   "verdict": "equivalent",
+   "reason": "the Professor branch stores X instead of Y in WS-TITLE-VALID, whose one reader is IF WS-TITLE-VALID = 'N'; X and Y both fail that test",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "7af9b3b11f",
+   "op": "LIT",
+   "line": 502,
+   "before": "f68_WS_TITLE_VALID = \"Y\";",
+   "after": "f68_WS_TITLE_VALID = \"X\";",
+   "verdict": "equivalent",
+   "reason": "the Mr branch stores X instead of Y in WS-TITLE-VALID, whose one reader is IF WS-TITLE-VALID = 'N'; X and Y both fail that test",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "c9065c22b8",
+   "op": "LIT",
+   "line": 505,
+   "before": "f68_WS_TITLE_VALID = \"Y\";",
+   "after": "f68_WS_TITLE_VALID = \"X\";",
+   "verdict": "equivalent",
+   "reason": "the Mrs branch stores X instead of Y in WS-TITLE-VALID, whose one reader is IF WS-TITLE-VALID = 'N'; X and Y both fail that test",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
   },
   {
    "id": "229e6e08ff",
@@ -1921,6 +2524,48 @@
    "reason": "performThru grows only at a PERFORM nesting depth of 64; UPDCUST nests at most 2"
   },
   {
+   "id": "9948c6932d",
+   "op": "LIT",
+   "line": 508,
+   "before": "f68_WS_TITLE_VALID = \"Y\";",
+   "after": "f68_WS_TITLE_VALID = \"X\";",
+   "verdict": "equivalent",
+   "reason": "the Miss branch stores X instead of Y in WS-TITLE-VALID, whose one reader is IF WS-TITLE-VALID = 'N'; X and Y both fail that test",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "af6713cddb",
+   "op": "LIT",
+   "line": 511,
+   "before": "f68_WS_TITLE_VALID = \"Y\";",
+   "after": "f68_WS_TITLE_VALID = \"X\";",
+   "verdict": "equivalent",
+   "reason": "the Ms branch stores X instead of Y in WS-TITLE-VALID, whose one reader is IF WS-TITLE-VALID = 'N'; X and Y both fail that test",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
    "id": "c24a3582de",
    "op": "NEG",
    "line": 512,
@@ -1946,6 +2591,48 @@
    "after": "boolean jumped = (next & GOTO) == 0;",
    "verdict": "equivalent",
    "reason": "GOTO mask: UPDCUST uses GOTO | 5 to jump to UCV999, which is handled identically with modified mask bits"
+  },
+  {
+   "id": "afd584ffaa",
+   "op": "LIT",
+   "line": 514,
+   "before": "f68_WS_TITLE_VALID = \"Y\";",
+   "after": "f68_WS_TITLE_VALID = \"X\";",
+   "verdict": "equivalent",
+   "reason": "the Dr branch stores X instead of Y in WS-TITLE-VALID, whose one reader is IF WS-TITLE-VALID = 'N'; X and Y both fail that test",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
+   "id": "5b4d37fffb",
+   "op": "LIT",
+   "line": 517,
+   "before": "f68_WS_TITLE_VALID = \"Y\";",
+   "after": "f68_WS_TITLE_VALID = \"X\";",
+   "verdict": "equivalent",
+   "reason": "the Drs branch stores X instead of Y in WS-TITLE-VALID, whose one reader is IF WS-TITLE-VALID = 'N'; X and Y both fail that test",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
   },
   {
    "id": "6a6292ebf0",
@@ -1984,6 +2671,27 @@
    "reason": "switch case 11, default, or PerformExit catch in perform() are unreachable"
   },
   {
+   "id": "9327c77f00",
+   "op": "LIT",
+   "line": 520,
+   "before": "f68_WS_TITLE_VALID = \"Y\";",
+   "after": "f68_WS_TITLE_VALID = \"X\";",
+   "verdict": "equivalent",
+   "reason": "the Lord branch stores X instead of Y in WS-TITLE-VALID, whose one reader is IF WS-TITLE-VALID = 'N'; X and Y both fail that test",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
    "id": "fa738252ae",
    "op": "ROR",
    "line": 522,
@@ -1991,6 +2699,27 @@
    "after": "if (next > 12) {",
    "verdict": "unreachable",
    "reason": "next is never >= 12: GMOOH010 unconditionally throws Goback and ends the program before paragraph 8..11 can execute"
+  },
+  {
+   "id": "00ffde24ef",
+   "op": "LIT",
+   "line": 523,
+   "before": "f68_WS_TITLE_VALID = \"Y\";",
+   "after": "f68_WS_TITLE_VALID = \"X\";",
+   "verdict": "equivalent",
+   "reason": "the Sir branch stores X instead of Y in WS-TITLE-VALID, whose one reader is IF WS-TITLE-VALID = 'N'; X and Y both fail that test",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
   },
   {
    "id": "b77bc289ea",
@@ -2002,6 +2731,27 @@
    "reason": "next is never >= 12: GMOOH010 unconditionally throws Goback and ends the program before paragraph 8..11 can execute"
   },
   {
+   "id": "61aa284e20",
+   "op": "LIT",
+   "line": 526,
+   "before": "f68_WS_TITLE_VALID = \"Y\";",
+   "after": "f68_WS_TITLE_VALID = \"X\";",
+   "verdict": "equivalent",
+   "reason": "the Lady branch stores X instead of Y in WS-TITLE-VALID, whose one reader is IF WS-TITLE-VALID = 'N'; X and Y both fail that test",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
+  },
+  {
    "id": "e5bea68d17",
    "op": "ROR",
    "line": 528,
@@ -2009,6 +2759,27 @@
    "after": "if (e.depth == mine) {",
    "verdict": "unreachable",
    "reason": "PerformExit is thrown only when control reaches the end of an outer active PERFORM range from inside an inner one; the outer range ends at PTD999 (11), which never runs, so no PerformExit is ever thrown and this catch never runs"
+  },
+  {
+   "id": "60d76851a3",
+   "op": "LIT",
+   "line": 529,
+   "before": "f68_WS_TITLE_VALID = \"Y\";",
+   "after": "f68_WS_TITLE_VALID = \"X\";",
+   "verdict": "equivalent",
+   "reason": "the the blank title branch stores X instead of Y in WS-TITLE-VALID, whose one reader is IF WS-TITLE-VALID = 'N'; X and Y both fail that test",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
   },
   {
    "id": "d241d642aa",
@@ -2216,6 +2987,27 @@
    "after": "return 4;",
    "verdict": "equivalent",
    "reason": "paragraph sequential fall-through returns identical next paragraph index"
+  },
+  {
+   "id": "dbd8a3ed4a",
+   "op": "CON",
+   "line": 643,
+   "before": "f36_WS_CUST_REC_LEN = Cobol.binary(v3, 4, true, false, CS);",
+   "after": "f36_WS_CUST_REC_LEN = Cobol.binary(v3, 5, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the stored value is the constant LENGTH OF WS-CUST-DATA, 259: keeping 5 digits rather than 4 truncates nothing either way",
+   "tried": [
+    "read-fails-after-title",
+    "title-bad-after-good-shape",
+    "title-blank-address-only",
+    "title-dr-rewrite-fails",
+    "title-drs-both-leading-space",
+    "title-lower-invalid",
+    "title-miss-blank-address",
+    "title-miss-long-name",
+    "title-mr-not-found",
+    "title-sir-rewrite-long"
+   ]
   },
   {
    "id": "6ab15409f9",

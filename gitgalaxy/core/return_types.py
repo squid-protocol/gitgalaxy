@@ -289,17 +289,18 @@ def _normalize_type(raw: str, parent_class: str | None = None) -> str | None:
 
 
 _PY_HEADER = re.compile(r"^[ \t]*(?:async[ \t]+)?def[ \t]+" + _IDENT + r"[ \t]*\(")
+# possessive blanks: each gap read one way, linear on a long blank run (#3641)
 _TS_HEADER = re.compile(
-    r"^[ \t]*(?:export[ \t]+)?(?:default[ \t]+)?(?:async[ \t]+)?(?:function[ \t]+\*?[ \t]*)?"
-    r"(?:" + _IDENT + r"[ \t]*)?(?:<[^>()]{0,200}>)?[ \t]*\("
+    r"^[ \t]*+(?:export[ \t]++)?(?:default[ \t]++)?(?:async[ \t]++)?(?:function[ \t]++\*?[ \t]*+)?"
+    r"(?:" + _IDENT + r"[ \t]*+)?(?:<[^>()]{0,200}>)?[ \t]*+\("
 )
 _GO_HEADER = re.compile(
-    r"^[ \t]*func[ \t]*(?:\([^()]{0,300}\)[ \t]*)?" + _IDENT + r"[ \t]*(?:\[[^\]]{0,200}\])?[ \t]*\("
+    r"^[ \t]*+func[ \t]*+(?:\([^()]{0,300}\)[ \t]*+)?" + _IDENT + r"[ \t]*+(?:\[[^\]]{0,200}\])?[ \t]*+\("
 )
 _RS_HEADER = re.compile(
-    r"^[ \t]*(?:pub(?:\([^)]{0,60}\))?[ \t]+)?(?:async[ \t]+)?(?:unsafe[ \t]+)?(?:const[ \t]+)?fn[ \t]+"
+    r"^[ \t]*+(?:pub(?:\([^)]{0,60}\))?[ \t]++)?(?:async[ \t]++)?(?:unsafe[ \t]++)?(?:const[ \t]++)?fn[ \t]++"
     + _IDENT
-    + r"[ \t]*(?:<[^()]{0,200}>)?[ \t]*\("
+    + r"[ \t]*+(?:<[^()]{0,200}>)?[ \t]*+\("
 )
 _KT_HEADER = re.compile(
     r"^[ \t]*(?:[a-z]+[ \t]+){0,6}fun[ \t]+(?:<[^()]{0,200}>[ \t]+)?"
@@ -310,7 +311,7 @@ _KT_HEADER = re.compile(
 def _extract_after_arrow(text: str, start: int, stop_chars: str) -> str | None:
     """Scan from `start` for `-> <type>` before any char in `stop_chars`."""
     tail = text[start : start + 400]
-    m = re.match(r"[ \t]*->[ \t]*([^\n" + re.escape(stop_chars) + r"]{1,200})", tail)
+    m = re.match(r"\A[ \t]*->[ \t]*([^\n" + re.escape(stop_chars) + r"]{1,200})", tail)
     if not m:
         return None
     return m.group(1).strip()
@@ -335,7 +336,7 @@ def _extract_ts(text: str, parent_class: str | None) -> str | None:
     if end < 0:
         return None
     tail = text[end : end + 300]
-    cm = re.match(r"[ \t]*:[ \t]*([^\n{;=]{1,200}?)[ \t]*(?:\{|=>|;|\n)", tail)
+    cm = re.match(r"\A[ \t]*+:(?>[ \t]*(?=[^\n{;= \t])|[ \t]*(?=[ \t]))([^\n{;=]{1,200}?)[ \t]*+(?:\{|=>|;|\n)", tail)
     if not cm:
         return None
     return _normalize_type(cm.group(1), parent_class)
@@ -388,7 +389,7 @@ def _extract_kotlin(text: str, parent_class: str | None) -> str | None:
     if end < 0:
         return None
     tail = cleaned[end : end + 300]
-    cm = re.match(r"[ \t]*:[ \t]*([^\n{=]{1,200}?)[ \t]*(?:\{|=|\n)", tail)
+    cm = re.match(r"\A[ \t]*+:(?>[ \t]*(?=[^\n{= \t])|[ \t]*(?=[ \t]))([^\n{=]{1,200}?)[ \t]*+(?:\{|=|\n)", tail)
     if not cm:
         return None
     return _normalize_type(cm.group(1), parent_class)

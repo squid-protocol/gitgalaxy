@@ -844,6 +844,12 @@ def _link_item_bytes(source: str, bodies: list[str], copy_dirs: list[Path]) -> d
     return out
 
 
+def as_load_module(source: str, name: str) -> str:
+    """`source` with its PROGRAM-ID the load module name `name`: CICS LINKs a PROGRAM resource, whatever the
+    PROGRAM-ID inside says (#9631: the health estate's HCP1BU01 is GenApp's LGUCUS01 by PROGRAM-ID)."""
+    return re.sub(r"(?im)^(.{6} +PROGRAM-ID\.?\s+['\"]?)[A-Z0-9#@$-]+", lambda m: m.group(1) + name, source, count=1)
+
+
 def translate(source: str, copy_dirs: list[Path] | None = None) -> tuple[str, bool]:
     """A fixed-format CICS program -> (the program the stub runtime runs, whether it takes a
     COMMAREA through LINKAGE). Raises Unsupported naming each command it cannot model. #5119 (X56): an OS/VS COBOL
@@ -2276,12 +2282,12 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
             what = " ".join(child_region_resource(x_source).split()[1:]).upper()
             raise Unsupported(f"{extra['program']}: a RUN TRANSID child's {what} (a region resource): its order "
                               "against its parent's and its siblings' commands is not modelled", ["RUN TRANSID"])  # fmt: skip
-        x_translated, x_ca = translate(x_source, [src])
         name = extra["program"].upper()
+        x_translated, x_ca = translate(as_load_module(x_source, name), [src])
         (src / f"{name}.cbl").write_text(x_translated, encoding=staged)
         subs.append(f"src/{name}.cbl")
         linked[name] = x_ca
-        linked_programs_cov.append({"name": name, "source": common.program_file(case, corpus, extra["program_source"]), "original": x_text,
+        linked_programs_cov.append({"name": name, "source": common.program_file(case, corpus, extra["program_source"]), "original": as_load_module(x_text, name),
                                     "compiled": x_translated, "compiled_name": f"{name}.cbl"})  # fmt: skip
     if case_child_programs(case):  # #4950: a RUN TRANSID child runs its program through the dispatcher
         (src / "EQCICSDR.cbl").write_text(cics_driver(case["program"], has_commarea, True), encoding="ascii")
@@ -3274,6 +3280,7 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
         final String program;
         final boolean linkedEntry;
         boolean rawArea;  // #6166: a scenario's "link_bytes": the LINK caller passes its COMMAREA as raw bytes (byte[], no DTO)
+        boolean plainEntry;  // #9630
         final List<Map<String, Object>> entries = new ArrayList<>();
         CicsTask top;  // the scenario's task, until handleTransaction asks the region for it
         CicsTask linked;  // the level a LINK runs, until handleLink asks for it
@@ -3430,7 +3437,16 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
             boolean carriesBytes = false;
             // #4965: the byte-carrying overload when the service has one (no bytes of a previous task in: the
             // scenario's COMMAREA is the DTO), else the DTO one
-            if (commarea == null && oneB != null) {
+            if (plainEntry) {
+                // #9630: the scenario asks for the overload with no bytes; never fall back to another one
+                if (two == null || (commarea != null && !two.getParameterTypes()[1].isInstance(commarea))) {
+                    throw new FacadeRefused("plain_entry: " + program
+                            + " has no handleTransaction(transid, request) that takes the COMMAREA");
+                }
+                used = two;
+                entry(program, "handleTransaction");
+                got = call(two, service, scenario.transid(), commarea);
+            } else if (commarea == null && oneB != null) {
                 used = oneB;
                 carriesBytes = true;
                 entry(program, "handleTransaction");
@@ -4099,9 +4115,64 @@ class EquivalenceRunTest {{
         return hooked || plan.isEmpty();
     }}
 
+    static final java.lang.reflect.Method COV_MARK_SCENARIO = resolveCovMark();
+    private static java.lang.reflect.Method resolveCovMark() {{
+        try {{
+            return Class.forName("EquivalenceLineCov").getMethod("markScenario", String.class);
+        }} catch (Throwable ignored) {{
+            return null;
+        }}
+    }}
+
+    private static boolean scenarioDiffersFromBaseline(Path out, Path baselineOut, String scName, boolean facades) throws IOException {{
+        String[] exts = facades
+                ? new String[] {{".json", ".sysout", ".faults", ".x6", ".hole", ".entries.json", ".refused"}}
+                : new String[] {{".json", ".sysout", ".faults", ".x6", ".hole"}};
+        for (String ext : exts) {{
+            Path a = out.resolve(scName + ext);
+            Path b = baselineOut.resolve(scName + ext);
+            boolean ea = Files.exists(a), eb = Files.exists(b);
+            if (ea != eb) return true;
+            if (ea && !java.util.Arrays.equals(Files.readAllBytes(a), Files.readAllBytes(b))) return true;
+        }}
+        String prefix = scName + ".";
+        try (var stream = Files.list(out)) {{
+            for (Path a : stream.toList()) {{
+                String fn = a.getFileName().toString();
+                if (!fn.startsWith(prefix) || !fn.endsWith(".out")) continue;
+                Path b = baselineOut.resolve(fn);
+                if (!Files.exists(b) || !java.util.Arrays.equals(Files.readAllBytes(a), Files.readAllBytes(b))) {{
+                    return true;
+                }}
+            }}
+        }}
+        return false;
+    }}
+
     @Test
     void run() throws IOException {{
+        String onlyProp = System.getProperty("equivalence.scenarios.only", "");
+        java.util.Set<String> onlySet = onlyProp.isEmpty() ? null : new java.util.HashSet<>(java.util.Arrays.asList(onlyProp.split(",")));
+        String orderProp = System.getProperty("equivalence.scenarios.order", "");
+        String baseOutProp = System.getProperty("equivalence.baseline.out", "");
+        Path baselineOut = baseOutProp.isEmpty() ? null : Path.of(baseOutProp);
+        List<JsonNode> scList = new ArrayList<>();
         for (JsonNode sc : json.readTree(in.resolve("scenarios.json").toFile())) {{
+            if (onlySet == null || onlySet.contains(sc.get("name").asText())) {{
+                scList.add(sc);
+            }}
+        }}
+        if (!orderProp.isEmpty() && scList.size() > 1) {{
+            Map<String, Integer> rank = new java.util.HashMap<>();
+            String[] ord = orderProp.split(",");
+            for (int i = 0; i < ord.length; i++) rank.put(ord[i], i);
+            scList.sort(java.util.Comparator.comparingInt(n -> rank.getOrDefault(n.get("name").asText(), Integer.MAX_VALUE)));
+        }}
+        for (JsonNode sc : scList) {{
+            String scName = sc.get("name").asText();
+            if (COV_MARK_SCENARIO != null) {{
+                try {{ COV_MARK_SCENARIO.invoke(null, scName); }} catch (Throwable ignored) {{}}
+            }}
             // the fired-fault log is appended to: a --reuse copy of the baseline's out dir would log every fault twice
             Files.deleteIfExists(out.resolve(sc.get("name").asText() + ".faults"));
             // each task starts from the files as loaded, and what it leaves is compared (file updates)
@@ -4124,7 +4195,7 @@ class EquivalenceRunTest {{
             Path sysout = out.resolve(sc.get("name").asText() + ".sysout");
             Files.deleteIfExists(sysout);
             System.setProperty("gitgalaxy.sysout", sysout.toString());
-{tod_stmt}            CicsTask task = new CicsTask(sc.path("transid").asText("{case["transid"]}"), sc.get("aid").asText(), commarea, calen, received)
+{tod_stmt}            CicsTask task = new CicsTask(sc.path("transid").asText("{case["transid"]}"), sc.path("no_aid").asBoolean(false) ? null : sc.get("aid").asText(), commarea, calen, received)
                     .withClock(java.time.LocalDateTime.parse(sc.path("clock").asText("{ej._clock(case)}")))  // EIBTIME / ASKTIME: the scenario's clock, else the case's
                     .withRegion({region_java})  // ASSIGN APPLID / SYSID
                     .withRegionFiles(new java.util.HashSet<>(java.util.List.of({region_files_java})))  // #7487: the files the region defines
@@ -4246,6 +4317,7 @@ class EquivalenceRunTest {{
             // #7954: a typed LINK given no area (dto_entry) enters the same byte overload with a null area, so
             // lastLinkBytes() must answer null (the one-argument handleLink never reaches it)
             region.rawArea = sc.path("link_bytes").asBoolean(false) || sc.path("dto_entry").asBoolean(false);
+            region.plainEntry = sc.path("plain_entry").asBoolean(false);
 {csd_java}
             if (sc.hasNonNull("undefined_files")) {{  // #7954 (X10): files this scenario's region does not install
                 java.util.Set<String> installed = new java.util.HashSet<>(java.util.List.of({region_files_java}));
@@ -4365,6 +4437,13 @@ class EquivalenceRunTest {{
                     Files.writeString(out.resolve(sc.get("name").asText() + ".refused"), region.refused);
                 }}
             }}
+            if (baselineOut != null && scenarioDiffersFromBaseline(out, baselineOut, scName, facades)) {{
+                Files.writeString(out.resolve("_stopped_at"), scName);
+                break;
+            }}
+        }}
+        if (COV_MARK_SCENARIO != null) {{
+            try {{ COV_MARK_SCENARIO.invoke(null, (Object) null); }} catch (Throwable ignored) {{}}
         }}
     }}
 
@@ -4611,7 +4690,7 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
             m: {f.removesuffix("I"): v for f, v in typed.items()} for m, typed in (sc.get("receive") or {}).items()
         }
         scenarios.append({"name": sc["name"], "aid": sc.get("aid", "DFHENTER").removeprefix("DFH"),
-                          "commarea": ca, "area": area, **({"raw_commarea": True} if raw_names_of(sc) or layout_only(case) else {}), **({"link_bytes": True} if sc.get("link_bytes") else {}), **({"dto_entry": True} if sc.get("dto_entry") else {}), **({"undefined_files": undefined_files(case, sc, files)} if sc.get("undefined_files") else {}), "receive": receive, "faults": cics_faults.fault_lines(sc), "sql_faults": sc.get("sql_plan", []),
+                          "commarea": ca, "area": area, **({"raw_commarea": True} if raw_names_of(sc) or layout_only(case) else {}), **({"link_bytes": True} if sc.get("link_bytes") else {}), **({"dto_entry": True} if sc.get("dto_entry") else {}), **({"plain_entry": True} if plain_entry(case, sc) else {}), **({"no_aid": True} if no_aid(case, sc, corpus) else {}), **({"undefined_files": undefined_files(case, sc, files)} if sc.get("undefined_files") else {}), "receive": receive, "faults": cics_faults.fault_lines(sc), "sql_faults": sc.get("sql_plan", []),
                           "dli_faults": cics_faults.dli_fault_lines(case, sc),
                           "sql_unjudged": sql_unjudged(sc.get("sql_plan", []), seams),
                           "derived": bool(sc.get("derived")), "commarea_length": commarea_length(sc, ca_read),
@@ -4648,6 +4727,40 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
     finally:
         if sessions:
             sessions.close()
+
+
+def plain_entry(case: dict[str, Any], sc: dict[str, Any]) -> bool:
+    """#9630: `"plain_entry": true` enters the facade by handleTransaction(transid, request), the overload with no
+    byte[] beside the DTO; the default takes the byte-carrying one, so that overload's own run never showed. The request
+    object is compared after the task (`caller_object_diff`). Refused by name where it could not carry the scenario's
+    COMMAREA: a LINKed program, or bytes (commarea_hex, link_bytes)."""
+    if sc.get("plain_entry") is None:
+        return False
+    name = sc.get("name")
+    if sc["plain_entry"] is not True or case.get("linked"):
+        raise Unsupported(f'scenario {name}: "plain_entry" is true, on a program entered by handleTransaction',
+                          ["COMMAREA"])  # fmt: skip
+    for other in ("commarea_hex", "link_bytes"):
+        if sc.get(other) is not None:
+            raise Unsupported(f'scenario {name}: "plain_entry" with "{other}": that overload takes no bytes',
+                              ["COMMAREA"])  # fmt: skip
+    return True
+
+
+def no_aid(case: dict[str, Any], sc: dict[str, Any], corpus: Path) -> bool:
+    """#9630: `"no_aid": true` gives the port's task no AID (CicsTask.aid() null), as the region's LINK entry builds it
+    (Region.linked). The COBOL side keeps the scenario's AID, so it is allowed only where no program of the case can
+    read one: a LINKed case, a task with no terminal, no EIBAID / DFHAID / HANDLE AID in any program source."""
+    if sc.get("no_aid") is None:
+        return False
+    name = sc.get("name")
+    if sc["no_aid"] is not True or not case.get("linked") or sc.get("termid") != "":
+        raise Unsupported(f'scenario {name}: "no_aid" is true, on a LINKed case and a task with "termid": ""', ["EIBAID"])  # fmt: skip
+    for source in [case["program_source"], *(p["program_source"] for p in case.get("programs") or [])]:
+        text = common.read_program(case, common.program_file(case, corpus, source))[0]
+        if re.search(r"\b(EIBAID|DFHAID|HANDLE\s+AID)\b", text, re.IGNORECASE):
+            raise Unsupported(f'scenario {name}: "no_aid" on a case whose program reads the AID ({source})', ["EIBAID"])
+    return True
 
 
 def _java_untyped_commarea(case: dict[str, Any], sc: dict[str, Any], ca_fields: list[dict[str, Any]]) -> dict[str, Any]:
@@ -5201,6 +5314,8 @@ def feedback_md(case: dict[str, Any], report: dict[str, Any], limit: int = 6) ->
                 "events equal", ""]  # fmt: skip
         if o.get("refused"):
             out.append(f"- the facade refused: {o['refused']}")
+        if o.get("caller_object"):
+            out.append(f"- the request object the caller passed differs: {o['caller_object']}")
         for x in o["diffs"][:limit]:
             if "fields" not in x:
                 out.append(f"- event {x['event']}: COBOL `{x.get('cobol')}`, Java `{x.get('java')}`")
@@ -5329,6 +5444,26 @@ def caller_bytes_diff(sc: dict[str, Any], cobol_out: Path, java_events: list[dic
     return None if want == got else {"cobol": want.hex().upper(), "java": got.hex().upper()}
 
 
+def caller_object_diff(case: dict[str, Any], sc: dict[str, Any], res: dict[str, Any],
+                       java_events: list[dict[str, Any]]) -> dict[str, Any] | None:  # fmt: skip
+    """#9630: the request object a Java caller passed to handleTransaction(transid, request) (`plain_entry`) once the
+    task ended: the port writes DFHCOMMAREA back into it, so it is judged field by field, as a LINKed program's
+    COMMAREA is, against what the GnuCOBOL run left in DFHCOMMAREA (`linked_commarea`; z/OS shows a terminal task's
+    final storage to nobody, so this is the facade's by-reference contract). `java_events`: the facade run's, before
+    linked_result drops the COMMAREA. None when they agree, the scenario is not `plain_entry`, a side abended (no
+    caller sees it) or the task left no area (EIBCALEN 0). No Java COMMAREA event for an area left is a difference."""
+    want = res.get("linked_commarea")
+    if not plain_entry(case, sc) or want is None:
+        return None
+    ran = cics_compare.cobol_events(res)
+    if any(e.get("event") == "ABEND" for e in [*ran, *java_events]):
+        return None
+    left = [e for e in java_events if e.get("event") == "COMMAREA"]
+    d = cics_compare.compare_events([{"event": "COMMAREA", "commarea": want}], left[-1:],
+                                    exact_bytes=bool(case.get("exact_bytes")))  # fmt: skip
+    return None if d["equal"] == d["events"] else d["diffs"][0]
+
+
 def judge_facade(case: dict[str, Any], corpus: Path, files: list[dict[str, Any]], cobol: dict[str, Any],
                  facade: dict[str, Any], refused: dict[str, str], cobol_work: Path,
                  quiet: bool = False) -> dict[str, Any]:  # fmt: skip
@@ -5385,6 +5520,15 @@ def judge_facade(case: dict[str, Any], corpus: Path, files: list[dict[str, Any]]
                 print(
                     f"{case['program']} {name} [java-facade]: the bytes left in the caller's COMMAREA differ: {moved}"
                 )
+        # #9630: a task judged up to a point has no end state to compare
+        kept = (
+            None if sc.get("prefix_link") or x6 else caller_object_diff(case, sc, res, facade["events"].get(name, []))
+        )
+        if kept:  # only when non-empty (python-test-traps.md)
+            o["caller_object"] = kept
+            ok = False
+            if not quiet:
+                print(f"{case['program']} {name} [java-facade]: the caller's request object differs: {kept}")
         if not sc.get("prefix_link") and not x6:
             changed = compare_files(case, corpus, files, res.get("files", {}), out, name)
             changed.update(compare_db2(case, res.get("db2", {}), out, name, clock))

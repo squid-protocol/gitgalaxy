@@ -34,7 +34,7 @@ from pathlib import Path, PurePosixPath
 
 HEADER_SUFFIXES = (".h", ".hpp", ".hh", ".hxx")
 _TEXT_SUFFIXES = (".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".hh", ".hxx")
-_INCLUDE = re.compile(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]', re.M)
+_INCLUDE = re.compile(r'(?:(?<!\n)|(?<=[^\n]\n))^\s*#\s*include\s*[<"]([^>"]+)[>"]', re.M)
 CALL_GRAPH = "call graph"
 INCLUDE_COUNT = "include count"
 _ROLE_TESTS = re.compile(r"(^|/)(tests?|examples?|fuzz\w*|docs?|bench\w*)(/|$)")

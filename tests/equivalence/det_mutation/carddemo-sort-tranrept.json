@@ -5,19 +5,19 @@
  "case": "carddemo-sort-tranrept",
  "entry": {
   "program": "DFSORTST",
-  "commit": "917c86b00eda213e010c0910266bb0ae6a2b94f8+uncommitted",
-  "date": "2026-12-10",
+  "commit": "168a4083b16bbb12ac1aa8c41721e54026336a6e+uncommitted",
+  "date": "2026-12-11",
   "mode": "fast",
   "seed": 0,
-  "mutants": 216,
+  "mutants": 180,
   "out_of_scope": 41,
-  "chosen": 216,
+  "chosen": 180,
   "coverage": "proven on 2 runs, covering 1/1 paragraphs and 0/0 branches",
   "counts": {
-   "killed": 95,
+   "killed": 86,
    "timeout": 7,
-   "survived": 102,
-   "stillborn": 12,
+   "survived": 77,
+   "stillborn": 10,
    "error": 0,
    "pending": 0
   },
@@ -25,7 +25,6 @@
    "00c8223ebf",
    "0338a9a201",
    "0ab28f3232",
-   "0b7c4ea0a1",
    "103f682191",
    "110e5dfd9f",
    "140700b3ba",
@@ -38,7 +37,6 @@
    "25065f1a24",
    "2676c921a3",
    "2edb7eab87",
-   "2ede0f6f09",
    "34be5c0c8c",
    "361783923d",
    "37ca37acb5",
@@ -56,7 +54,6 @@
    "533e7d554f",
    "53e8c4e204",
    "57183ae9ad",
-   "5918504765",
    "5f1a9ba6ef",
    "605523590e",
    "6245c07f62",
@@ -80,11 +77,8 @@
    "a8d8c8c9ce",
    "aa39848cf8",
    "aa4ec71543",
-   "ad05057d2f",
    "b0863d78c5",
    "b1f50f4b80",
-   "b284e01e99",
-   "b618f4ab05",
    "b6a26a34d2",
    "b6f8877a84",
    "b822d6d297",
@@ -112,13 +106,10 @@
    "dccfc1116b",
    "dee3a1ad0b",
    "e08320984e",
-   "e23a687144",
    "e5970c6586",
    "e934023d30",
-   "eaa44bd6f6",
    "ec3ad0befb",
    "ec530215b5",
-   "edc57a8ce0",
    "ef5220c28c",
    "ef5c629601",
    "efd04bbeae",
@@ -132,30 +123,12 @@
    "a08ab311d4",
    "a67ee533c7",
    "a925308eb4",
-   "accf7f4438",
    "c3a55cde9b",
-   "cc00971b7c",
    "eac4b4c7a7",
    "fa682e70b8",
    "fd306df4e9"
   ],
   "survived": [
-   {
-    "id": "8056e28eb8",
-    "op": "CON",
-    "file": "service/DfsortstService.java",
-    "line": 42,
-    "before": "private static final int GOTO = 1 << 20;",
-    "after": "private static final int GOTO = 2 << 20;"
-   },
-   {
-    "id": "8e6b4d6967",
-    "op": "CON",
-    "file": "service/DfsortstService.java",
-    "line": 42,
-    "before": "private static final int GOTO = 1 << 20;",
-    "after": "private static final int GOTO = 1 << 21;"
-   },
    {
     "id": "983b484ad5",
     "op": "LIT",
@@ -501,22 +474,6 @@
     "after": "/* initialState(); */"
    },
    {
-    "id": "c0bb7dc405",
-    "op": "DEL",
-    "file": "service/DfsortstService.java",
-    "line": 146,
-    "before": "performDepth = 0;",
-    "after": "/* performDepth = 0; */"
-   },
-   {
-    "id": "2ca9d1de95",
-    "op": "CON",
-    "file": "service/DfsortstService.java",
-    "line": 146,
-    "before": "performDepth = 0;",
-    "after": "performDepth = 1;"
-   },
-   {
     "id": "67ed3b5687",
     "op": "DEL",
     "file": "service/DfsortstService.java",
@@ -541,18 +498,10 @@
     "after": "perform(0, 3);"
    },
    {
-    "id": "3210be69c8",
-    "op": "DEL",
-    "file": "service/DfsortstService.java",
-    "line": 217,
-    "before": "super(null, null, false, false);",
-    "after": "/* super(null, null, false, false); */"
-   },
-   {
     "id": "ad7594d7a3",
     "op": "DEL",
     "file": "service/DfsortstService.java",
-    "line": 230,
+    "line": 221,
     "before": "initialState();",
     "after": "/* initialState(); */"
    },
@@ -560,7 +509,7 @@
     "id": "914b65c4a9",
     "op": "LIT",
     "file": "service/DfsortstService.java",
-    "line": 232,
+    "line": 223,
     "before": "O_FILE = new DetFiles.Sequential(files, \"SORTOUT\", () -> datasets.path(dd(dds, \"SORTOUT\")), s_O_REC, 0, 350);",
     "after": "O_FILE = new DetFiles.Sequential(files, \"XORTOUT\", () -> datasets.path(dd(dds, \"SORTOUT\")), s_O_REC, 0, 350);"
    },
@@ -568,7 +517,7 @@
     "id": "9c3c4f2c15",
     "op": "CON",
     "file": "service/DfsortstService.java",
-    "line": 234,
+    "line": 225,
     "before": "perform(0, 2);",
     "after": "perform(0, 3);"
    },
@@ -576,7 +525,7 @@
     "id": "08aaa03187",
     "op": "DEL",
     "file": "service/DfsortstService.java",
-    "line": 240,
+    "line": 231,
     "before": "Cobol.swapTruncBinary(truncBefore);",
     "after": "/* Cobol.swapTruncBinary(truncBefore); */"
    },
@@ -584,191 +533,15 @@
     "id": "584b78c2de",
     "op": "DEL",
     "file": "service/DfsortstService.java",
-    "line": 241,
+    "line": 232,
     "before": "Cobol.swapNumprocPfd(pfdBefore);",
     "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
-   },
-   {
-    "id": "f244e76278",
-    "op": "CON",
-    "file": "service/DfsortstService.java",
-    "line": 246,
-    "before": "private int[] performThru = new int[64];",
-    "after": "private int[] performThru = new int[65];"
-   },
-   {
-    "id": "375237a224",
-    "op": "CON",
-    "file": "service/DfsortstService.java",
-    "line": 247,
-    "before": "private int performDepth = 0;",
-    "after": "private int performDepth = 1;"
-   },
-   {
-    "id": "82a8bb35a8",
-    "op": "DEL",
-    "file": "service/DfsortstService.java",
-    "line": 255,
-    "before": "super(null, null, false, false);",
-    "after": "/* super(null, null, false, false); */"
-   },
-   {
-    "id": "fc0bd1a39b",
-    "op": "DEL",
-    "file": "service/DfsortstService.java",
-    "line": 266,
-    "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-    "after": "/* performThru = java.util.Arrays.copyOf(performThru, mine * 2); */"
-   },
-   {
-    "id": "27ed76ca5b",
-    "op": "AOR",
-    "file": "service/DfsortstService.java",
-    "line": 266,
-    "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-    "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);"
-   },
-   {
-    "id": "a81e2c6386",
-    "op": "CON",
-    "file": "service/DfsortstService.java",
-    "line": 266,
-    "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-    "after": "performThru = java.util.Arrays.copyOf(performThru, mine * 3);"
-   },
-   {
-    "id": "7f5cbaa3ac",
-    "op": "AOR",
-    "file": "service/DfsortstService.java",
-    "line": 279,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine + 1; d >= 0; d--) {"
-   },
-   {
-    "id": "674344ca89",
-    "op": "CON",
-    "file": "service/DfsortstService.java",
-    "line": 279,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 2; d >= 0; d--) {"
-   },
-   {
-    "id": "27f5b81778",
-    "op": "ROR",
-    "file": "service/DfsortstService.java",
-    "line": 279,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 1; d < 0; d--) {"
-   },
-   {
-    "id": "5f621546d5",
-    "op": "ROR",
-    "file": "service/DfsortstService.java",
-    "line": 279,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 1; d > 0; d--) {"
-   },
-   {
-    "id": "f8dc8f4b2d",
-    "op": "CON",
-    "file": "service/DfsortstService.java",
-    "line": 279,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 1; d >= 1; d--) {"
-   },
-   {
-    "id": "495f801f09",
-    "op": "AOR",
-    "file": "service/DfsortstService.java",
-    "line": 279,
-    "before": "for (int d = mine - 1; d >= 0; d--) {",
-    "after": "for (int d = mine - 1; d >= 0; d++) {"
-   },
-   {
-    "id": "c2d393ac4b",
-    "op": "NEG",
-    "file": "service/DfsortstService.java",
-    "line": 280,
-    "before": "if (performThru[d] == i) {",
-    "after": "if (!(performThru[d] == i)) {"
-   },
-   {
-    "id": "5ca81b31aa",
-    "op": "ROR",
-    "file": "service/DfsortstService.java",
-    "line": 280,
-    "before": "if (performThru[d] == i) {",
-    "after": "if (performThru[d] != i) {"
-   },
-   {
-    "id": "2c995bc660",
-    "op": "NEG",
-    "file": "service/DfsortstService.java",
-    "line": 285,
-    "before": "if (next >= 3) {",
-    "after": "if (!(next >= 3)) {"
-   },
-   {
-    "id": "dcd68fa69d",
-    "op": "ROR",
-    "file": "service/DfsortstService.java",
-    "line": 285,
-    "before": "if (next >= 3) {",
-    "after": "if (next < 3) {"
-   },
-   {
-    "id": "b0d650ecea",
-    "op": "ROR",
-    "file": "service/DfsortstService.java",
-    "line": 285,
-    "before": "if (next >= 3) {",
-    "after": "if (next > 3) {"
-   },
-   {
-    "id": "9c63b99c41",
-    "op": "CON",
-    "file": "service/DfsortstService.java",
-    "line": 285,
-    "before": "if (next >= 3) {",
-    "after": "if (next >= 4) {"
-   },
-   {
-    "id": "26c6ad1d1d",
-    "op": "DEL",
-    "file": "service/DfsortstService.java",
-    "line": 288,
-    "before": "i = next;",
-    "after": "/* i = next; */"
-   },
-   {
-    "id": "5134a07015",
-    "op": "NEG",
-    "file": "service/DfsortstService.java",
-    "line": 291,
-    "before": "if (e.depth != mine) {",
-    "after": "if (!(e.depth != mine)) {"
-   },
-   {
-    "id": "66d146adff",
-    "op": "ROR",
-    "file": "service/DfsortstService.java",
-    "line": 291,
-    "before": "if (e.depth != mine) {",
-    "after": "if (e.depth == mine) {"
-   },
-   {
-    "id": "df5be19c40",
-    "op": "DEL",
-    "file": "service/DfsortstService.java",
-    "line": 295,
-    "before": "performDepth = mine;",
-    "after": "/* performDepth = mine; */"
    },
    {
     "id": "a812494cd9",
     "op": "LIT",
     "file": "service/DfsortstService.java",
-    "line": 304,
+    "line": 245,
     "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
     "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);"
    },
@@ -776,7 +549,7 @@
     "id": "97597ba36d",
     "op": "LIT",
     "file": "service/DfsortstService.java",
-    "line": 311,
+    "line": 252,
     "before": "sort_S_FILE = new Sort(\"S-FILE\", 366, false, CS, Sort.Collating.ebcdic(\"EB\", CS),",
     "after": "sort_S_FILE = new Sort(\"X-FILE\", 366, false, CS, Sort.Collating.ebcdic(\"EB\", CS),"
    },
@@ -784,7 +557,7 @@
     "id": "32b165ee43",
     "op": "CON",
     "file": "service/DfsortstService.java",
-    "line": 311,
+    "line": 252,
     "before": "sort_S_FILE = new Sort(\"S-FILE\", 366, false, CS, Sort.Collating.ebcdic(\"EB\", CS),",
     "after": "sort_S_FILE = new Sort(\"S-FILE\", 367, false, CS, Sort.Collating.ebcdic(\"EB\", CS),"
    },
@@ -792,7 +565,7 @@
     "id": "b1e4c5e1ca",
     "op": "LIT",
     "file": "service/DfsortstService.java",
-    "line": 311,
+    "line": 252,
     "before": "sort_S_FILE = new Sort(\"S-FILE\", 366, false, CS, Sort.Collating.ebcdic(\"EB\", CS),",
     "after": "sort_S_FILE = new Sort(\"S-FILE\", 366, false, CS, Sort.Collating.ebcdic(\"XB\", CS),"
    },
@@ -800,7 +573,7 @@
     "id": "98b7600aa7",
     "op": "CON",
     "file": "service/DfsortstService.java",
-    "line": 312,
+    "line": 253,
     "before": "new Sort.Key(r -> Field.zoned(r, 0, 16, 0, true, false, false), true));",
     "after": "new Sort.Key(r -> Field.zoned(r, 0, 17, 0, true, false, false), true));"
    },
@@ -808,7 +581,7 @@
     "id": "5016323a4a",
     "op": "CON",
     "file": "service/DfsortstService.java",
-    "line": 312,
+    "line": 253,
     "before": "new Sort.Key(r -> Field.zoned(r, 0, 16, 0, true, false, false), true));",
     "after": "new Sort.Key(r -> Field.zoned(r, 0, 16, 1, true, false, false), true));"
    },
@@ -816,7 +589,7 @@
     "id": "1faf5b2da6",
     "op": "DEL",
     "file": "service/DfsortstService.java",
-    "line": 316,
+    "line": 257,
     "before": "sort_S_FILE = null;",
     "after": "/* sort_S_FILE = null; */"
    },
@@ -824,7 +597,7 @@
     "id": "b0aa5b45b8",
     "op": "DEL",
     "file": "service/DfsortstService.java",
-    "line": 317,
+    "line": 258,
     "before": "Sort.finished(f45_GG_SORT_RETURN, CS);",
     "after": "/* Sort.finished(f45_GG_SORT_RETURN, CS); */"
    },
@@ -832,7 +605,7 @@
     "id": "e0b57df9e4",
     "op": "CON",
     "file": "service/DfsortstService.java",
-    "line": 320,
+    "line": 261,
     "before": "return 1;",
     "after": "return 2;"
    },
@@ -840,7 +613,7 @@
     "id": "deabd3f0c2",
     "op": "LIT",
     "file": "service/DfsortstService.java",
-    "line": 326,
+    "line": 267,
     "before": "String st1 = O_FILE.open(\"OUTPUT\");",
     "after": "String st1 = O_FILE.open(\"XUTPUT\");"
    },
@@ -848,7 +621,7 @@
     "id": "222d2d99c2",
     "op": "LIT",
     "file": "service/DfsortstService.java",
-    "line": 328,
+    "line": 269,
     "before": "f7_W_EOF = \"N\";",
     "after": "f7_W_EOF = \"X\";"
    },
@@ -856,7 +629,7 @@
     "id": "03b2df4f1f",
     "op": "LIT",
     "file": "service/DfsortstService.java",
-    "line": 332,
+    "line": 273,
     "before": "String st2 = Sort.active(sort_S_FILE, \"RETURN S-FILE outside an output procedure\").returnInto(f3_S_REC, f45_GG_SORT_RETURN, CS) ? \"00\" : \"10\";",
     "after": "String st2 = Sort.active(sort_S_FILE, \"XETURN S-FILE outside an output procedure\").returnInto(f3_S_REC, f45_GG_SORT_RETURN, CS) ? \"00\" : \"10\";"
    },
@@ -864,7 +637,7 @@
     "id": "ec6fe90349",
     "op": "CON",
     "file": "service/DfsortstService.java",
-    "line": 340,
+    "line": 281,
     "before": "String st3 = O_FILE.write(350);",
     "after": "String st3 = O_FILE.write(351);"
    },
@@ -872,7 +645,7 @@
     "id": "e1560ed86d",
     "op": "LIT",
     "file": "service/DfsortstService.java",
-    "line": 341,
+    "line": 282,
     "before": "if (!st3.startsWith(\"0\")) throw new Hole(\"WRITE O-FILE: FILE STATUS \" + st3 + \" with no FILE STATUS, handling phrase or declarative: IBM abends (not modelled)\");",
     "after": "if (!st3.startsWith(\"0\")) throw new Hole(\"XRITE O-FILE: FILE STATUS \" + st3 + \" with no FILE STATUS, handling phrase or declarative: IBM abends (not modelled)\");"
    },
@@ -880,7 +653,7 @@
     "id": "9eeae207f2",
     "op": "LIT",
     "file": "service/DfsortstService.java",
-    "line": 341,
+    "line": 282,
     "before": "if (!st3.startsWith(\"0\")) throw new Hole(\"WRITE O-FILE: FILE STATUS \" + st3 + \" with no FILE STATUS, handling phrase or declarative: IBM abends (not modelled)\");",
     "after": "if (!st3.startsWith(\"0\")) throw new Hole(\"WRITE O-FILE: FILE STATUS \" + st3 + \"Xwith no FILE STATUS, handling phrase or declarative: IBM abends (not modelled)\");"
    },
@@ -888,7 +661,7 @@
     "id": "762fd54863",
     "op": "CON",
     "file": "service/DfsortstService.java",
-    "line": 346,
+    "line": 287,
     "before": "return 2;",
     "after": "return 3;"
    },
@@ -896,7 +669,7 @@
     "id": "5b9fb50f56",
     "op": "LIT",
     "file": "service/DfsortstService.java",
-    "line": 354,
+    "line": 295,
     "before": "f7_W_EOF = \"N\";",
     "after": "f7_W_EOF = \"X\";"
    },
@@ -904,7 +677,7 @@
     "id": "c6413f5174",
     "op": "LIT",
     "file": "service/DfsortstService.java",
-    "line": 359,
+    "line": 300,
     "before": "if (!st6.startsWith(\"0\") && !st6.equals(\"10\")) throw new Hole(\"READ I1-FILE: FILE STATUS \" + st6 + \" with no FILE STATUS, handling phrase or declarative: IBM abends (not modelled)\");",
     "after": "if (!st6.startsWith(\"0\") && !st6.equals(\"10\")) throw new Hole(\"XEAD I1-FILE: FILE STATUS \" + st6 + \" with no FILE STATUS, handling phrase or declarative: IBM abends (not modelled)\");"
    },
@@ -912,7 +685,7 @@
     "id": "0d00541629",
     "op": "LIT",
     "file": "service/DfsortstService.java",
-    "line": 359,
+    "line": 300,
     "before": "if (!st6.startsWith(\"0\") && !st6.equals(\"10\")) throw new Hole(\"READ I1-FILE: FILE STATUS \" + st6 + \" with no FILE STATUS, handling phrase or declarative: IBM abends (not modelled)\");",
     "after": "if (!st6.startsWith(\"0\") && !st6.equals(\"10\")) throw new Hole(\"READ I1-FILE: FILE STATUS \" + st6 + \"Xwith no FILE STATUS, handling phrase or declarative: IBM abends (not modelled)\");"
    },
@@ -920,7 +693,7 @@
     "id": "b1fc97d422",
     "op": "CON",
     "file": "service/DfsortstService.java",
-    "line": 373,
+    "line": 314,
     "before": "Cobol.move(f8_W_REC.ref(263, Integer.valueOf(16)), f4_K1_X, CS);",
     "after": "Cobol.move(f8_W_REC.ref(263, Integer.valueOf(17)), f4_K1_X, CS);"
    },
@@ -928,7 +701,7 @@
     "id": "f5892e2e14",
     "op": "LIT",
     "file": "service/DfsortstService.java",
-    "line": 375,
+    "line": 316,
     "before": "Sort.active(sort_S_FILE, \"RELEASE S-REC outside an input procedure\").release(f3_S_REC, f45_GG_SORT_RETURN, CS);",
     "after": "Sort.active(sort_S_FILE, \"XELEASE S-REC outside an input procedure\").release(f3_S_REC, f45_GG_SORT_RETURN, CS);"
    },
@@ -936,7 +709,7 @@
     "id": "10fedcb244",
     "op": "CON",
     "file": "service/DfsortstService.java",
-    "line": 381,
+    "line": 322,
     "before": "return 3;",
     "after": "return 4;"
    },
@@ -944,7 +717,7 @@
     "id": "176d1217ba",
     "op": "LIT",
     "file": "service/DfsortstService.java",
-    "line": 41,
+    "line": 42,
     "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
     "after": "public static final String COBOLRT_VERSION = \"X.1.0\";"
    },
@@ -955,21 +728,38 @@
     "line": 43,
     "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
     "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);"
+   },
+   {
+    "id": "0c5b9c3912",
+    "op": "DEL",
+    "file": "service/DfsortstService.java",
+    "line": 146,
+    "before": "resetPerform();",
+    "after": "/* resetPerform(); */"
+   },
+   {
+    "id": "c0cb72846d",
+    "op": "CON",
+    "file": "service/DfsortstService.java",
+    "line": 237,
+    "before": "protected int paragraphCount() { return 3; }",
+    "after": "protected int paragraphCount() { return 4; }"
    }
   ],
   "inputs": {
-   "port": "25ed6b3fac5cf25a78429f90c16878cb1704cd514a4c0a955b7e67f05c92bcc5",
-   "runtime": "7fcfd8c7c305ba004834e83ec94532651d81b51f086d3cc162e4ca57330e70e9",
-   "generator": "f7a13883301027f1181a0c5e0d8a841a8cc2b811be80db0e5873e1d38c78b09b",
+   "port": "6a7315223e5c39a22157ac036152b56b22fdf197c17dd61904b0ec5f0350e07b",
+   "runtime": "3c6f3f513c475763b39d007e735b8fe6457d36d0d70495ea1347a3e81a0cbfbb",
+   "generator": "e8ce7130a5fb3beb64d20ce0d680388f9b6ee2e2a484d4b81bc340fda245f5b9",
    "case": "107f3a4ce60bb132b717d2335fab8ec1289878742a016c296b17a3c765a2558c",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-   "harness": "699aa3d851d013cbaee839f7accced4e57fe92bdc435399259cc15b6c01c1f84",
-   "oracle": "9ccd5af218806507e868fae60e8654811b7e79466c5fcf6162985fc315f4f333",
-   "survivors": "4aaeadac64194bbea2e5cd0888f56c43504f345dfe2accdf1c9d8e682fedfa12"
+   "harness": "094e9561afde31b4cc45cb061cd7b9ea7debb1cecc927ebf0ce56dba8591d529",
+   "oracle": "582f7b04da936d72b5583ff862c708869da65f8f33b2c2c235f4736b1d93cfc7",
+   "survivors": "cb3c6027e46c3ae615e92b314c5b8cd1917acdc095c0fe1b769956c4c34b6b63"
   },
   "components": {
    "generator": {
-    "generator:cobolrt/Cobol.java": "38f66dfd193ab30f65e3aa04002486a2134017e0f95b54d6e5bad3d7ae7f5b4e",
+    "generator:cobolrt/Cobol.java": "c5d06b608ff708e254a6f7cc5b537b0372832fcae32c9fe113750caa9e0bc8d8",
+    "generator:cobolrt/CobolDataException.java": "182ffa3fa36fe906b28566801e9a7fd7631fb5e8dd282402cd4ea2825c459b91",
     "generator:cobolrt/CobolProfile.java": "23eb67a406877bf9faa2ef41e391e47a9761c86347f0bbc2d8755d4588624518",
     "generator:cobolrt/Codec.java": "2a3e22ff504b6f209d8ac047ed24688bd150a0b256ff42cab11d63e32ffc6356",
     "generator:cobolrt/Editing.java": "e3ee0c8b1a9d8c853efeeac164b835b7303855a397a6224bfc8cfb6ff5ca52f1",
@@ -979,7 +769,7 @@
     "generator:cobolrt/Hfp.java": "196c5981aad77f0ce4172f27931e116be97f1d8c2967990153efc2394bba8696",
     "generator:cobolrt/Hole.java": "ef69982f0dadcfd31c7396b6dc5ad16712b01cdbde71b007fe90ce14bd116c0f",
     "generator:cobolrt/Lossless.java": "6b510bebf0c87c1beb6aec682d8bb5039291afdff4ef806dcf56cce7808485f9",
-    "generator:cobolrt/RuleTelemetry.java": "ca1d4f0d939b9f925d0f03cd7b5128ee8b161904fe52b781f7f6e17e64df2cf9",
+    "generator:cobolrt/RuleTelemetry.java": "f733e9cb01c8c770c01d7acb574b1e073139abb499e9581b6937836b4236d8de",
     "generator:cobolrt/Sort.java": "fb513d7be182ca87009b642480fdde49fd2218d181c83cec05d8aac5729173be",
     "generator:cobolrt/Storage.java": "d0e3bd4d16857a5e0188c0200f59e27e8a5579404fefc808449b9b59d79ca58f",
     "generator:cobolrt/Zoned.java": "614ce9e271d21343be132d13cf47e3f159a24231eae99682ef15f10414024a01",
@@ -987,14 +777,14 @@
     "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
     "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
-    "generator:core": "6faf41e37cad552ce3e909276b27ac9f142994d43ade2f7f49aad75ff68d498f",
+    "generator:core": "4f7bbb22302cc1f83d280126fa68b136ac09ae09e8d535f47fa59266ef79b85d",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/hlasm": "c7117c636ab25d2ccb7b4e2d7f23766ddacb9c9f7600c2fd6d894a49a60f4748",
     "generator:det/replace": "63b00b343ede85ea6ee431a521c5094d52bf03a347cd30bd56d30d821f0bae9c",
     "generator:det/source": "1d5fe79dcd2779dbb9d9d8ab8b79bc70645f7a355812d9a65b0642855b9071cc"
    },
    "harness": {
-    "harness:core": "46fd34b777436b58ee92ae3accc71d6ac1e71a50a17e2ec66b1f546e6d31c8dd"
+    "harness:core": "62a341106e926712dd8f10b40631051bbe4a5f90b28bdb2a3347054ad68b3de5"
    },
    "oracle": {
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
@@ -1002,12 +792,14 @@
     "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
    }
   },
-  "every": "002c64666f 00c8223ebf 0338a9a201 03b2df4f1f 08aaa03187 0ab28f3232 0b7c4ea0a1 0d00541629 0d7c85bfcf 103f682191 10fedcb244 110e5dfd9f 140700b3ba 176d1217ba 1853734acb 19c2891ac3 1af0cb3c2f 1d5a61de45 1faf5b2da6 2112e9ee68 21400a8257 222d2d99c2 24cf703bd4 25065f1a24 256bb1d66b 2676c921a3 26c6ad1d1d 278047766f 27ed76ca5b 27f5b81778 28335473c6 286c9e35f2 2a7f17b9de 2c5594df2b 2c995bc660 2ca9d1de95 2edb7eab87 2ede0f6f09 31e9cce0a6 3210be69c8 32b165ee43 33ed042de8 34be5c0c8c 361783923d 375237a224 37ca37acb5 3d12bd8073 3d6ec996be 3dad14f93e 3dea7619f3 41779fbb86 41fe96fc3c 44c9c104ac 45f337c7d1 4720f1be13 495f801f09 4994997a3c 4cc5c01b40 4cd44f3515 4fac9771bd 5016323a4a 505d8e135e 5134a07015 53299bfe0a 533e7d554f 53e8c4e204 57183ae9ad 584b78c2de 5918504765 5997affe6a 5b9fb50f56 5ca81b31aa 5eaac76e4e 5f1a9ba6ef 5f621546d5 605523590e 611a6a64c5 6245c07f62 66d146adff 674344ca89 67ed3b5687 683e637279 689e34c714 68cb47177f 697e412ff1 6d60b7f89d 7037c7d5df 7559ba39a7 75d46265c1 762fd54863 7a46faebfe 7a4ac2a302 7becdac4d4 7da4d1086c 7f5cbaa3ac 8056e28eb8 82a8bb35a8 84d722e771 85a50973d6 85bf2a1667 88bce82ecd 89bc2539ec 8a198e709f 8cbe366ee4 8e6b4d6967 8e9b21423c 90fd205c55 914b65c4a9 928897ba74 92998736d8 95bdbd41bd 97386cb1e0 97597ba36d 983b484ad5 98b7600aa7 99c6533219 9c3c4f2c15 9c63b99c41 9eeae207f2 a08ab311d4 a1f30617c7 a3a3c82260 a4895fcf51 a5fd956213 a67ee533c7 a812494cd9 a81e2c6386 a8d8c8c9ce a925308eb4 aa39848cf8 aa4ec71543 accf7f4438 ad05057d2f ad7594d7a3 adf7ef6748 b0863d78c5 b0aa5b45b8 b0d650ecea b0e23caf79 b1e4c5e1ca b1f50f4b80 b1fc97d422 b284e01e99 b4e92c75e7 b618f4ab05 b6a26a34d2 b6f8877a84 b822d6d297 b94616996f baa6cab46b bc90d7dd2d bd957df16b bdb476ed98 bdb8f23b19 be0a3b3bc0 be1636dc95 be40fa410f bf83287ded c0bb7dc405 c1cff91642 c1e0ad9c5c c2d393ac4b c3a55cde9b c47de91b2f c50858bc8f c50be100d5 c6413f5174 c9e7e60a20 ca0fc60ae5 cc00971b7c cebcc3fab1 d40e1d06e8 d480b1763c d48f59ada8 d6e65b1c7d d8687adba4 d89353546c d93bd87e40 da51f87f5b da5ad111eb dad6a5b657 dc81352e35 dccfc1116b dcd68fa69d deabd3f0c2 dee3a1ad0b df5be19c40 e08320984e e0b57df9e4 e1560ed86d e23a687144 e5970c6586 e65dbb81ea e934023d30 eaa44bd6f6 eac4b4c7a7 ec3ad0befb ec530215b5 ec6fe90349 edc57a8ce0 ef5220c28c ef5c629601 efd04bbeae f1a9b71495 f244e76278 f5892e2e14 f89e024406 f8dc8f4b2d fa682e70b8 faffd4ea2b fbaed07eed fc0bd1a39b fd306df4e9 fd7733a44c fdba398b72 ffd94851cb",
+  "every": "002c64666f 00c8223ebf 0338a9a201 03b2df4f1f 08aaa03187 0ab28f3232 0c5b9c3912 0d00541629 0d7c85bfcf 103f682191 10fedcb244 110e5dfd9f 140700b3ba 176d1217ba 1853734acb 19c2891ac3 1af0cb3c2f 1d5a61de45 1faf5b2da6 2112e9ee68 21400a8257 222d2d99c2 24cf703bd4 25065f1a24 256bb1d66b 2676c921a3 278047766f 28335473c6 286c9e35f2 2a7f17b9de 2c5594df2b 2edb7eab87 31e9cce0a6 32b165ee43 33ed042de8 34be5c0c8c 361783923d 37ca37acb5 3d12bd8073 3d6ec996be 3dad14f93e 3dea7619f3 41779fbb86 41fe96fc3c 44c9c104ac 45f337c7d1 4720f1be13 4994997a3c 4cc5c01b40 4cd44f3515 4fac9771bd 5016323a4a 505d8e135e 53299bfe0a 533e7d554f 53e8c4e204 57183ae9ad 584b78c2de 5997affe6a 5b9fb50f56 5eaac76e4e 5f1a9ba6ef 605523590e 611a6a64c5 6245c07f62 67ed3b5687 683e637279 689e34c714 68cb47177f 697e412ff1 6d60b7f89d 7037c7d5df 7559ba39a7 75d46265c1 762fd54863 7a46faebfe 7a4ac2a302 7becdac4d4 7da4d1086c 84d722e771 85a50973d6 85bf2a1667 88bce82ecd 89bc2539ec 8a198e709f 8cbe366ee4 8e9b21423c 90fd205c55 914b65c4a9 928897ba74 92998736d8 95bdbd41bd 97386cb1e0 97597ba36d 983b484ad5 98b7600aa7 99c6533219 9c3c4f2c15 9eeae207f2 a08ab311d4 a1f30617c7 a3a3c82260 a4895fcf51 a5fd956213 a67ee533c7 a812494cd9 a8d8c8c9ce a925308eb4 aa39848cf8 aa4ec71543 ad7594d7a3 adf7ef6748 b0863d78c5 b0aa5b45b8 b0e23caf79 b1e4c5e1ca b1f50f4b80 b1fc97d422 b4e92c75e7 b6a26a34d2 b6f8877a84 b822d6d297 b94616996f baa6cab46b bc90d7dd2d bd957df16b bdb476ed98 bdb8f23b19 be0a3b3bc0 be1636dc95 be40fa410f bf83287ded c0cb72846d c1cff91642 c1e0ad9c5c c3a55cde9b c47de91b2f c50858bc8f c50be100d5 c6413f5174 c9e7e60a20 ca0fc60ae5 cebcc3fab1 d40e1d06e8 d480b1763c d48f59ada8 d6e65b1c7d d8687adba4 d89353546c d93bd87e40 da51f87f5b da5ad111eb dad6a5b657 dc81352e35 dccfc1116b deabd3f0c2 dee3a1ad0b e08320984e e0b57df9e4 e1560ed86d e5970c6586 e65dbb81ea e934023d30 eac4b4c7a7 ec3ad0befb ec530215b5 ec6fe90349 ef5220c28c ef5c629601 efd04bbeae f1a9b71495 f5892e2e14 f89e024406 fa682e70b8 faffd4ea2b fbaed07eed fd306df4e9 fd7733a44c fdba398b72 ffd94851cb",
   "refreshed": {
-   "from": "2026-12-05",
-   "survivors_rerun": 0,
-   "fresh": 1,
-   "stale": []
+   "from": "2026-12-10",
+   "survivors_rerun": 75,
+   "fresh": 2,
+   "stale": [
+    "survivors"
+   ]
   }
  }
 }

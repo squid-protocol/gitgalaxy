@@ -119,6 +119,14 @@ deterministic snapshot of a full scan of the corpus, stored as per-section JSON 
 against the snapshot, field by field, down to signature counts per file. The `crucible-audit` GitHub Actions job runs
 it in both modes on every non-draft pull request that touches the engine or the fixtures.
 
+The `scan-cost` job in the same workflow (#11022) checks how long the scan takes instead of what it outputs. It scans
+the crucible, a synthetic stress corpus and a synthetic 30,000-commit repository with the base engine and with the PR,
+on the same runner. It fails when a file the base parsed is dropped (timeout or crash), when a file costs 3x its base
+CPU, or when whole-scan CPU goes over 1.15x the base. To run it locally, use
+`python tests/tools/scan_cost_gate.py prepare --out /tmp/gate`, then `run --base-engine <checkout> --head-engine .`
+with `--target`/`--history-target`. When a corpus scan finds a new slow shape, add a synthetic file for it to
+`make_stress`.
+
 **A failing diff means GitGalaxy's output changed on real code.** That is a regression (fix the engine) or a
 deliberate improvement (re-bless both fixtures with `python tests/tools/crucible_check.py --update --yes`). The command
 regenerates each fixture in its own CI-matched venv. Never copy a fixture by hand, and never run

@@ -575,3 +575,12 @@ def test_every_sharded_pytest_run_in_every_workflow_balances_by_least_duration()
                 seen.append(wf.name)
                 assert "--splitting-algorithm least_duration" in line, (wf.name, line.strip())
     assert {"full-suite-gate.yml", "smoke-test.yml", "equivalence-e2e.yml", "mainframe-ground-truth.yml"} <= set(seen)
+
+
+@pytest.mark.parametrize("py", WINDOWS_PYTHONS)
+def test_a_windows_leg_measured_slow_at_four_parts_gets_a_fifth(durations, py):
+    """#10961: 4 parts walled 17-31 min under a 32 min ceiling cap; the planner splits further instead of stalling."""
+    hist = plan.leg_walls(_runs("windows-latest", py, 4, [31.0, 28.0, 26.0]))
+    got = _leg(plan.gate_plan(durations, history=hist), "windows-latest", py)
+    assert got["splits"] == 5 and got["step_timeout"] == got["timeout"] - plan.STEP_MARGIN_MIN
+    assert got["timeout"] <= plan.GATE_TIMEOUT_CEILING

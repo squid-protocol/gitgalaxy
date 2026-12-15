@@ -28,10 +28,8 @@ id = "IMP-HLASM-002"
 kind = "import"
 title = "COPY inside a macro definition"
 shape = "import:copy"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["OUTER.mac -> MEMB.mac"]
-observed = []
 [case.files]
 "MAIN.asm" = '''
 MAIN     CSECT
@@ -82,10 +80,8 @@ id = "IMP-HLASM-004"
 kind = "import"
 title = "EXEC SQL INCLUDE of a member"
 shape = "import:sql-include"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.asm -> MEMB.mac"]
-observed = []
 [case.files]
 "MAIN.asm" = '''
 MAIN     CSECT
@@ -186,10 +182,8 @@ id = "IMP-HLASM-009"
 kind = "import"
 title = "COPY of a .mac member that holds only data definitions"
 shape = "import:copy"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.asm -> MEMB.mac"]
-observed = []
 [case.files]
 "MAIN.asm" = '''
 MAIN     CSECT
@@ -468,8 +462,8 @@ id = "CALL-HLASM-012"
 kind = "call"
 title = "EXEC CICS LINK with a name in a field"
 shape = "call:cics-link+identifier"
-status = "gap"
-issue = 10722
+status = "out-of-contract"
+why = "the program name is a data field's value at run time; the contract has no data flow (calls_out C1, #10724)"
 expect = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
 observed = []
 [case.files]
@@ -517,10 +511,8 @@ id = "CALL-HLASM-014"
 kind = "call"
 title = "EXEC CICS LOAD of a program"
 shape = "call:cics-load+literal"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
-observed = []
 [case.files]
 "MAIN.asm" = '''
 MAIN     CSECT
@@ -542,10 +534,8 @@ id = "CALL-HLASM-015"
 kind = "call"
 title = "EXEC CICS START of a transaction the CSD maps to a program"
 shape = "call:cics-start+literal"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
-observed = []
 [case.files]
 "MAIN.asm" = '''
 MAIN     CSECT
@@ -744,10 +734,8 @@ id = "CALL-HLASM-025"
 kind = "call"
 title = "call spellings in the remarks of an instruction"
 decoy = "comment"
-status = "gap"
-issue = 10722
+status = "supported"
 expect = []
-observed = ["MAIN.asm:MAIN -> SUB.asm:SUB"]
 [case.files]
 "MAIN.asm" = '''
 MAIN     CSECT

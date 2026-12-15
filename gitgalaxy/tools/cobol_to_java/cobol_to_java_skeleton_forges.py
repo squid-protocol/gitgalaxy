@@ -32,6 +32,7 @@ from gitgalaxy.tools.cobol_to_java.cobol_to_java_repository_forge import Reposit
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_screen_forge import ScreenForge
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_transaction_forge import CicsForge, CicsProgram, load_skeletons
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_uow_forge import UowForge
+from gitgalaxy.tools.cobol_to_java.det import beans
 from gitgalaxy.tools.cobol_to_java.java_target import JavaTarget
 
 
@@ -104,6 +105,12 @@ class SkeletonForges:
             path = java_dirs["resources"] / rel
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
+        yml = java_dirs["resources"] / "application.yml"
+        if yml.is_file():  # #10913: written by the build forge before this
+            old = yml.read_text(encoding="utf-8")
+            new = beans.datasets_yml(old, self.batch.dataset_names())
+            if new != old:
+                yml.write_text(new, encoding="utf-8")
         return {"entities": len(self.repos.stores), "dtos": len(self.cics.dtos)}
 
     def summary(self) -> str:

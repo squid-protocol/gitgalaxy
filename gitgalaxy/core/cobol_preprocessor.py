@@ -209,13 +209,14 @@ def gather_copy(texts: list[str], i: int, start: int) -> tuple[str, int]:
     return stmt, j
 
 
-_SQL_INCLUDE = re.compile(r"\s*EXEC\s+SQL\s+INCLUDE\s+([A-Z0-9#@$-]+)\s+END-EXEC\s*\.?\s*$", re.I)
+# (?<!\s) + possessives: one start per blank run, no backtracking between adjacent repeats; linear (#3641)
+_SQL_INCLUDE = re.compile(r"(?<!\s)\s*+EXEC\s++SQL\s++INCLUDE\s++([A-Z0-9#@$-]++)\s++END-EXEC(?>\s*\.?\s*)$", re.I)
 
 
 def sql_include_as_copy(texts: list[str], i: int) -> tuple[str, int] | None:
     """`EXEC SQL INCLUDE member END-EXEC` starting at line `i` is a COPY of the member (Db2's precompiler includes it the
     same way): (`COPY member.`, index of the block's last line), or None for any other EXEC SQL block."""
-    if not re.match(r"\s*EXEC\s+SQL\b", texts[i], re.I):
+    if not re.match(r"\A\s*+EXEC\s++SQL\b", texts[i], re.I):
         return None
     j, block = i, texts[i]
     while not re.search(r"\bEND-EXEC\b", block, re.I) and j + 1 < len(texts):

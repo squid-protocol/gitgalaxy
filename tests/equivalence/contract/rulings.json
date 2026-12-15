@@ -1,0 +1,17 @@
+{
+  "rulings": [
+    {
+      "id": "boundary-decode",
+      "issue": 10822,
+      "date": "2026-12-11",
+      "ruling": "A record written from outside is decoded into typed fields; invalid numeric bytes raise a data exception on use. P0 stays IBM-exact."
+    },
+    {
+      "id": "genapp-1900-date",
+      "issue": null,
+      "date": "2026-12-11",
+      "corpus": "cics-genapp",
+      "ruling": "GenApp dates every incident 01/01/1900 (ABSTIME kept in S9(8) COMP): kept as is."
+    }
+  ]
+}

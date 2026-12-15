@@ -283,7 +283,7 @@ _CALL_IDENTIFIER = re.compile(
 
 # #4304: any EXEC ... END-EXEC block (SQL, CICS, DLI, ...): a CALL inside one is not a COBOL CALL.
 # A block never runs across another EXEC, so a missing END-EXEC masks nothing beyond it.
-_EXEC_BLOCK = re.compile(r"(?<![\w-])EXEC\s+\w+(?:(?!(?<![\w-])EXEC\s)[\s\S])*?(?<![\w-])END-EXEC(?![\w-])", re.I)
+_EXEC_BLOCK = re.compile(r"(?<![\w-])EXEC\s+\w++(?:(?!(?<![\w-])EXEC\s)[\s\S])*?(?<![\w-])END-EXEC(?![\w-])", re.I)
 
 # An `EXEC CICS LINK`/`XCTL`/`LOAD` block, up to its END-EXEC (#6876: LOAD PROGRAM names a program the
 # task loads and never runs, an edge to it all the same; its LENGTH is the image's, not a COMMAREA's). The body bound is
@@ -449,7 +449,8 @@ _PIC_CLAUSE = re.compile(r"\bPIC(?:TURE)?[ \t\u3000]+(?:IS[ \t\u3000]+)?([^\s;]+
 # The keyword is delimited by COBOL name-character boundaries, not `\b`: `-` is a
 # name character, so `\bBINARY\b` otherwise matches inside `TWO-BYTES-BINARY`
 # (the name in a `REDEFINES TWO-BYTES-BINARY` clause) and mislabels a group item.
-_NATIONAL_PICTURE = re.compile(r"[NGB0/()0-9]*[NG][NGB0/()0-9]*")  # #3816: N / G with national editing only
+# #3816: N / G with national editing only (fullmatch: a lookahead finds the N / G, one possessive pass reads it; #3641)
+_NATIONAL_PICTURE = re.compile(r"\A(?=[B/()0-9]*[NG])[NGB/()0-9]*+")
 # #3816: USAGE NATIONAL, looked for only inside the entry's own text (see _cobol_records)
 _NATIONAL_USAGE = re.compile(
     r"(?<![A-Z"
@@ -1353,7 +1354,7 @@ _PLI_FRAGMENT = re.compile(r"\d{1,3}[ \t\r\n]+(?:[^\W\d]|[@#$(*])")
 # Fixed-format source carries a sequence number in columns 73-80 (navikt/DSF:
 # `00000110`). Blanked in place so offsets and line numbers are unchanged. A line
 # over 80 columns is free-format and left alone.
-_PLI_SEQ_FIELD = re.compile(r"[ \t\u3000]*[A-Z" + NATIONAL + r"]{0,4}[0-9]{2,8}[ \t\u3000]*", re.I)
+_PLI_SEQ_FIELD = re.compile(r"\A[ \t\u3000]*[A-Z" + NATIONAL + r"]{0,4}[0-9]{2,8}[ \t\u3000]*", re.I)
 # PRISM removes a comment but not the sequence number after it, so a line such as
 # `2 X CHAR(1), /* note */ 00000160` leaves the number at a column other than 73.
 # It then sits alone before a newline at the start of the next item or statement --
@@ -2405,7 +2406,7 @@ def _pli_calls(code_stream: str, values: dict[str, str]) -> list[dict[str, Any]]
 # A procedure statement: one or more `label:` prefixes, PROC / PROCEDURE, then its
 # parameter list (#3720). Labels are bounded names, so the repeat cannot backtrack.
 _PLI_PROC_STMT = re.compile(
-    r"((?:(?:[^\W\d]|[@#$])[\w@#$]*[ \t\r\n]*:[ \t\r\n]*)+)PROC(?:EDURE)?(?![\w@#$])[ \t\r\n]*", re.I
+    r"\A((?:(?:[^\W\d]|[@#$])[\w@#$]*[ \t\r\n]*:[ \t\r\n]*)+)PROC(?:EDURE)?(?![\w@#$])[ \t\r\n]*", re.I
 )
 
 
@@ -2600,6 +2601,66 @@ def sql_external_calls(code_stream: str, shielded: Callable[[int], bool] | None 
     return rows
 
 
+# CALL-REXX-019..026: TSO / ISPF / ADDRESS LINKMVS / ATTCHMVS host-command invocations.
+_REXX_HOST_PATTERNS = (
+    # ADDRESS LINKMVS|ATTCHMVS|LINKPGM|ATTCHPGM "MAINPGM ..."
+    re.compile(
+        r"(?im)^[ \t]*ADDRESS[ \t]+(?:LINKMVS|ATTCHMVS|LINKPGM|ATTCHPGM)[ \t]+['\"][ \t]*([A-Z"
+        + NATIONAL
+        + r"@#$][\w@#$]{0,7})\b"
+    ),
+    # ADDRESS ISPEXEC "SELECT PGM(MAINPGM)" or "ISPEXEC SELECT PGM(MAINPGM)"
+    re.compile(
+        r"(?im)^[ \t]*(?:ADDRESS[ \t]+ISPEXEC[ \t]+['\"][^'\"]*?|['\"][ \t]*ISPEXEC[ \t]+[^'\"]*?)"
+        r"\bSELECT[ \t]+[^'\"\n]*?\bPGM[ \t]*\([ \t]*([A-Z" + NATIONAL + r"@#$][\w@#$]{0,7})[ \t]*\)"
+    ),
+    # ADDRESS ISPEXEC "SELECT CMD(%SUBPGM)" or "ISPEXEC SELECT CMD(%SUBPGM)"
+    re.compile(
+        r"(?im)^[ \t]*(?:ADDRESS[ \t]+ISPEXEC[ \t]+['\"][^'\"]*?|['\"][ \t]*ISPEXEC[ \t]+[^'\"]*?)"
+        r"\bSELECT[ \t]+[^'\"\n]*?\bCMD[ \t]*\([ \t]*%?([A-Z" + NATIONAL + r"@#$][\w@#$]{0,7})\b"
+    ),
+    # ADDRESS TSO "EXEC 'USER1.EXEC(SUBPGM)'" or "EXEC 'USER1.EXEC(SUBPGM)'"
+    re.compile(
+        r"(?im)^[ \t]*(?:ADDRESS[ \t]+TSO[ \t]+)?[\"'][ \t]*(?:EXEC|EX)[ \t]+['\"][^'\"\n]*?\(([A-Z"
+        + NATIONAL
+        + r"@#$][\w@#$]{0,7})\)['\"]"
+    ),
+    # ADDRESS TSO "CALL 'USER1.LOAD(MAINPGM)'" or "CALL 'USER1.LOAD(MAINPGM)'"
+    re.compile(
+        r"(?im)^[ \t]*(?:ADDRESS[ \t]+TSO[ \t]+)?[\"'][ \t]*CALL[ \t]+['\"][^'\"\n]*?\(([A-Z"
+        + NATIONAL
+        + r"@#$][\w@#$]{0,7})\)['\"]"
+    ),
+    # Standalone TSO "%SUBPGM" invocation
+    re.compile(r"(?im)^[ \t]*[\"'][ \t]*%([A-Z" + NATIONAL + r"@#$][\w@#$]{0,7})(?:[ \t][^\"'\n]*)?[\"'][ \t]*$"),
+)
+
+
+def _rexx_host_calls(code_stream: str) -> list[dict[str, Any]]:
+    """REXX host-command invocations (TSO EXEC/%member/CALL, ADDRESS LINKMVS/ATTCHMVS, ISPF SELECT)."""
+    newlines = [i for i, ch in enumerate(code_stream) if ch == "\n"]
+    rows: list[dict[str, Any]] = []
+    seen: set[tuple[int, str]] = set()
+    for rx in _REXX_HOST_PATTERNS:
+        for m in rx.finditer(code_stream):
+            target = m.group(1).upper()
+            line = bisect.bisect_left(newlines, m.start()) + 1
+            if (line, target) in seen:
+                continue
+            seen.add((line, target))
+            rows.append(
+                {
+                    "verb": "REXX_HOST",
+                    "form": "literal",
+                    "operand": target,
+                    "target": target,
+                    "line": line,
+                }
+            )
+    rows.sort(key=lambda r: (r["line"], r["target"]))
+    return rows
+
+
 def extract_boundary(dialect: str, code_stream: str) -> dict[str, list[dict[str, Any]]]:
     """The named invocation, dataset, record-layout and transaction facts for one mainframe file.
 
@@ -2705,7 +2766,7 @@ def extract_boundary(dialect: str, code_stream: str) -> dict[str, list[dict[str,
         # COBOL walkers read (core/hlasm_cics.py); operands resolve through DC constants.
         stream, dc = cics_stream(code_stream), dc_values(code_stream)
         return {
-            "calls": _cobol_calls(stream, dc, cics_only=True),
+            "calls": _cobol_calls(stream, dc, cics_only=True, loads=True),
             "datasets": [],
             "records": [],
             "transactions": cics_macro_table_transactions(code_stream),
@@ -2715,6 +2776,13 @@ def extract_boundary(dialect: str, code_stream: str) -> dict[str, list[dict[str,
             "cics_resources": _cics_resources(stream, dc, "hlasm"),
             "cics_tasks": _cics_tasks(stream, dc, [], "hlasm"),
             "uow_handlers": _uow_handlers(stream, dc),
+        }
+    if dialect == "rexx":
+        return {
+            "calls": _rexx_host_calls(code_stream),
+            "datasets": [],
+            "records": [],
+            "transactions": [],
         }
     if dialect == "csd":
         return {

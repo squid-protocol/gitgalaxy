@@ -92,6 +92,15 @@ ALLOWLIST = {
     # into an operand dict, never a literal in this repo.
     "FIELDS": "DFSORT SORT / MERGE FIELDS= operand, parsed from a step's SYSIN (#4268)",
     "FORMAT": "DFSORT FORMAT= operand of SORT / MERGE / INCLUDE / OMIT, parsed from a step's SYSIN (#4268)",
+    # IMS MFS source-deck keyword operands (det/mfs.py _kv, #4893): parsed from FMT/DFLD and MSG/MFLD statements in
+    # an MFS deck, never written by a dict literal in this repo.
+    "ATTR": "IMS MFS MFLD ATTR= operand parsed from an MFS deck (det/mfs.py _kv, #4893)",
+    "FILL": "IMS MFS MSG / MFLD FILL= operand parsed from an MFS deck (det/mfs.py _kv, #4893)",
+    "JUST": "IMS MFS MFLD JUST= operand parsed from an MFS deck (det/mfs.py _kv, #4893)",
+    "LTH": "IMS MFS DFLD / MFLD LTH= operand parsed from an MFS deck (det/mfs.py _kv, #4893)",
+    "NXT": "IMS MFS MSG NXT= operand parsed from an MFS deck (det/mfs.py _kv, #4893)",
+    "POS": "IMS MFS DFLD POS= operand parsed from an MFS deck (det/mfs.py _kv, #4893)",
+    "SOR": "IMS MFS MSG SOR= operand parsed from an MFS deck (det/mfs.py _kv, #4893)",
     # --copy-libraries declaration fields (core/copy_libraries.py, #4265): the producer is the user's
     # JSON / YAML file, never a literal in this repo.
     "libraries": "--copy-libraries declaration: library-name -> directories, read from the user's file (#4265)",
@@ -131,6 +140,11 @@ ALLOWLIST = {
     "inherits": "archetype_validation.json level key, written by tests/tools/archetype_drift.py (#4100)",
     "brain_fingerprints": "archetype_validation.json key, written by tests/tools/archetype_drift.py (#4100)",
     "engine_version": "archetype_validation.json trained.* key, written by tests/tools/archetype_drift.py (#4100)",
+    # Archetype brain keys (#4111): stored in the shipped standards/archetype_brains/*.json, written by the freeze
+    # step of the train-archetypes pipeline, not by Python under gitgalaxy/.
+    "language_overrides": "repo_archetype_brain.json composition_repo key, read by archetype_classifier (#4111)",
+    "min_code_loc_share": "repo_archetype_brain.json language_overrides[] rule key, read by archetype_classifier (#4111)",
+    "noncode_archetypes": "file_archetype_brain.json composition_file key, read by archetype_parity (#4111)",
     # The AI agent a Java service ticket goes to returns {"diagnosis", "java_code"}
     # (cobol_to_java_agent_forge's system prompt); the guardrail (#3652) reads it.
     "java_code": "AI agent ticket result, written by the agent (cobol_to_java_guardrail.py, #3652)",
@@ -239,6 +253,7 @@ ALLOWLIST = {
     "galaxyscope": "top-level section name in a user's .galaxyscope.yml project config file",
     "GITGALAXY_LICENSE_KEY": "environment variable (os.environ.get), not a repo-produced dict",
     "GITGALAXY_DISABLE_GIT_HISTORY": "environment variable (os.environ.get), not a repo-produced dict (#2976)",
+    "GITGALAXY_FILE_COST_OUT": "environment variable (os.environ.get) set by tests/tools/scan_cost_gate.py, not a repo-produced dict (#11022)",
     "GITGALAXY_ASSESS_OFFLINE": "environment variable (os.environ.get) set by the assess subprocess env in tools/readiness/offline.py, not a repo-produced dict (#5235)",
     "GITGALAXY_DET_PROTO": "environment variable (os.environ.get): the det translator's opt-in prototype stages (det/program.proto), set by the person running det_port.py / java_spot.py, not a repo-produced dict (#10822)",
     "GALAXYSCOPE_MAX_WORKERS": "environment variable (os.environ.get), not a repo-produced dict (#2988)",

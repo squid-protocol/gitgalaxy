@@ -94,6 +94,16 @@
     "call:this-ctor+in-ctor+multiline": [1, 1, "bare-name-call"]
    }
   },
+  "bms": {
+   "crashed": 0,
+   "errors": 0,
+   "files": 74,
+   "repos": 0,
+   "skipped_large": 0,
+   "skipped_slow": 0,
+   "shapes": {
+   }
+  },
   "c": {
    "crashed": 0,
    "errors": 0,
@@ -324,6 +334,20 @@
     "call:chained+in-default": [2, 1, "chained-call"],
     "call:self+in-block+multiline": [1, 1, "self-receiver-call"],
     "import:require+star": [1, 1, "path-with-dirs"]
+   }
+  },
+  "csd": {
+   "crashed": 0,
+   "errors": 0,
+   "files": 23,
+   "repos": 7,
+   "skipped_large": 0,
+   "skipped_slow": 0,
+   "shapes": {
+    "import:define-program": [200, 7, "resource-definition"],
+    "import:program-attribute+continued+transaction": [126, 6, "resource-definition"],
+    "import:program-attribute+continued+urimap": [6, 2, "resource-definition"],
+    "import:program-attribute+transaction": [3, 1, "resource-definition"]
    }
   },
   "csharp": {
@@ -1645,6 +1669,26 @@
     "import:qualified+as+in-cpp+list": [1, 1, "dotted-module"],
     "import:qualified+as+list+multiline": [1, 1, "dotted-module"],
     "import:qualified+as+multiline": [1, 1, "dotted-module"]
+   }
+  },
+  "hlasm": {
+   "crashed": 0,
+   "errors": 0,
+   "files": 2969,
+   "repos": 23,
+   "skipped_large": 2,
+   "skipped_slow": 0,
+   "shapes": {
+    "call:macro": [61434, 22, "macro"],
+    "call:macro+inline": [655, 6, "macro"],
+    "call:macro+system": [297, 8, "macro"],
+    "call:branch-link": [214, 5, "branch"],
+    "call:call": [75, 4, "program-call"],
+    "import:copy": [7, 5, "include"],
+    "call:call+register": [4, 1, "program-call"],
+    "call:load+ep": [3, 1, "program-call"],
+    "call:branch-link+register": [2, 2, "branch"],
+    "call:cics-start+identifier": [1, 1, "cics"]
    }
   },
   "java": {
@@ -4082,6 +4126,28 @@
     "call:other+in-fn+multiline": [3, 3, "other-call-shape"],
     "call:selector+in-closure+multiline+nullsafe": [2, 2, "self-receiver-call"],
     "call:self": [1, 1, "self-receiver-call"]
+   }
+  },
+  "pli": {
+   "crashed": 0,
+   "errors": 0,
+   "files": 1494,
+   "repos": 4,
+   "skipped_large": 0,
+   "skipped_slow": 0,
+   "shapes": {
+    "call:function+undeclared": [45340, 3, "function"],
+    "import:include": [7740, 4, "include"],
+    "call:call+undeclared": [7536, 1, "routine"],
+    "call:function+builtin": [7301, 4, "function"],
+    "call:call+internal": [6105, 4, "routine"],
+    "call:cics-link+literal": [859, 2, "cics"],
+    "call:call+external": [731, 3, "routine"],
+    "call:cics-xctl+literal": [543, 2, "cics"],
+    "call:call+builtin": [157, 1, "routine"],
+    "call:function+internal": [60, 1, "function"],
+    "call:cics-xctl+identifier": [55, 2, "cics"],
+    "import:include+ddname": [6, 2, "include"]
    }
   },
   "powershell": {

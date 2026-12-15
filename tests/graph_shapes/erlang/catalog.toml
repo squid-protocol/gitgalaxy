@@ -1,6 +1,6 @@
 # Erlang import and call shapes (#10127). Every source here is ours.
-# The engine draws no Erlang call edges: its profile declares `calls_out` unsupported (no extractor yet). So each
-# call with a target is a gap, and the call decoys guard the extractor that has not been written.
+# #10701: the profile's `calls_out` reads `name(` and `mod:name(` (the module is the qualifier). A variable or macro
+# module draws nothing; a function named as a value, `apply/3` and `spawn/3` are out of contract (C1).
 
 [[case]]
 id = "IMP-ERL-001"
@@ -231,10 +231,8 @@ id = "CALL-ERL-001"
 kind = "call"
 title = "local call"
 shape = "call:local"
-status = "gap"
-issue = 10701
+status = "supported"
 expect = ["app.erl:run -> app.erl:help"]
-observed = []
 [case.files]
 "app.erl" = '''
 -module(app).
@@ -247,10 +245,8 @@ id = "CALL-ERL-002"
 kind = "call"
 title = "remote call"
 shape = "call:remote"
-status = "gap"
-issue = 10701
+status = "supported"
 expect = ["app.erl:run -> lib.erl:help"]
-observed = []
 [case.files]
 "app.erl" = '''
 -module(app).
@@ -267,10 +263,8 @@ id = "CALL-ERL-003"
 kind = "call"
 title = "call through ?MODULE"
 shape = "call:self-module"
-status = "gap"
-issue = 10701
+status = "supported"
 expect = ["app.erl:run -> app.erl:help"]
-observed = []
 [case.files]
 "app.erl" = '''
 -module(app).
@@ -283,10 +277,8 @@ id = "CALL-ERL-004"
 kind = "call"
 title = "call of an imported function"
 shape = "call:local"
-status = "gap"
-issue = 10701
+status = "supported"
 expect = ["app.erl:run -> lib.erl:help"]
-observed = []
 [case.files]
 "app.erl" = '''
 -module(app).
@@ -335,8 +327,8 @@ id = "CALL-ERL-007"
 kind = "call"
 title = "macro that expands to a call"
 shape = "call:macro"
-status = "gap"
-issue = 10701
+status = "out-of-contract"
+why = "a macro is read by the name written (`?HELP`); the engine does not preprocess, so the call in its `-define` body is not drawn at the use"
 expect = ["app.erl:run -> lib.erl:help"]
 observed = []
 [case.files]
@@ -356,8 +348,8 @@ id = "CALL-ERL-008"
 kind = "call"
 title = "local fun reference"
 shape = "call:fun-ref"
-status = "gap"
-issue = 10701
+status = "out-of-contract"
+why = "a function named as a value (`fun help/1`) is a reference, not an invocation (contract C1); the function that takes it makes the call"
 expect = ["app.erl:run -> app.erl:help"]
 observed = []
 [case.files]
@@ -372,8 +364,8 @@ id = "CALL-ERL-009"
 kind = "call"
 title = "external fun reference"
 shape = "call:external-fun-ref"
-status = "gap"
-issue = 10701
+status = "out-of-contract"
+why = "a function named as a value (`fun lib:help/1`) is a reference, not an invocation (contract C1); the function that takes it makes the call"
 expect = ["app.erl:run -> lib.erl:help"]
 observed = []
 [case.files]
@@ -392,8 +384,8 @@ id = "CALL-ERL-010"
 kind = "call"
 title = "apply with a module, function and arguments"
 shape = "call:apply"
-status = "gap"
-issue = 10701
+status = "out-of-contract"
+why = "`apply/3` is a call to the dispatcher; the target it names as data is not recorded (contract C1, dynamic dispatch)"
 expect = ["app.erl:run -> lib.erl:help"]
 observed = []
 [case.files]
@@ -412,8 +404,8 @@ id = "CALL-ERL-011"
 kind = "call"
 title = "spawn with a module, function and arguments"
 shape = "call:spawn-mfa"
-status = "gap"
-issue = 10701
+status = "out-of-contract"
+why = "`spawn/3` is a call to the dispatcher; the target it names as data is not recorded (contract C1, dynamic dispatch)"
 expect = ["app.erl:run -> app.erl:help"]
 observed = []
 [case.files]
@@ -428,10 +420,8 @@ id = "CALL-ERL-012"
 kind = "call"
 title = "call inside an anonymous fun"
 shape = "call:local+in-fun"
-status = "gap"
-issue = 10701
+status = "supported"
 expect = ["app.erl:run -> app.erl:help"]
-observed = []
 [case.files]
 "app.erl" = '''
 -module(app).
@@ -444,10 +434,8 @@ id = "CALL-ERL-013"
 kind = "call"
 title = "call in a list comprehension"
 shape = "call:remote+in-comprehension"
-status = "gap"
-issue = 10701
+status = "supported"
 expect = ["app.erl:run -> lib.erl:help"]
-observed = []
 [case.files]
 "app.erl" = '''
 -module(app).
@@ -464,10 +452,8 @@ id = "CALL-ERL-014"
 kind = "call"
 title = "call as a record field default"
 shape = "call:remote+in-record-default"
-status = "gap"
-issue = 10701
+status = "supported"
 expect = ["app.erl:<module> -> lib.erl:help"]
-observed = []
 [case.files]
 "app.erl" = '''
 -module(app).
@@ -529,6 +515,58 @@ expect = []
 -module(app).
 -spec run(lib:help()) -> ok.
 run(_) -> ok.
+'''
+"lib.erl" = '''
+-module(lib).
+-export([help/1]).
+help(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-018"
+kind = "call"
+title = "remote call split over lines"
+shape = "call:remote+multiline"
+status = "supported"
+expect = ["app.erl:run -> lib.erl:help"]
+[case.files]
+"app.erl" = '''
+-module(app).
+run(X) ->
+    lib:help(
+      X).
+'''
+"lib.erl" = '''
+-module(lib).
+-export([help/1]).
+help(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-019"
+kind = "call"
+title = "local call in a guard"
+shape = "call:local+in-guard"
+status = "supported"
+expect = ["app.erl:run -> app.erl:ok"]
+[case.files]
+"app.erl" = '''
+-module(app).
+run(X) when ok(X) -> X.
+ok(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-020"
+kind = "call"
+title = "remote call inside an anonymous fun"
+shape = "call:remote+in-fun"
+status = "supported"
+expect = ["app.erl:run -> lib.erl:help"]
+[case.files]
+"app.erl" = '''
+-module(app).
+run(L) -> lists:map(fun(X) -> lib:help(X) end, L).
 '''
 "lib.erl" = '''
 -module(lib).

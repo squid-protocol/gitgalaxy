@@ -222,6 +222,13 @@ class EngineLayouts:
         except ValueError:
             return None
 
+    def outside(self, rec: Item, lines: list, unexpanded: list) -> bool:
+        """Did the translator expand every COPY member the engine left `unexpanded` in `rec` from a library outside
+        the estate (a case's `copy_dirs` into another corpus, #9631)? Then there is no engine layout to hold it to."""
+        used = (lines[x.line - 1].file for x in rec.walk() if 0 < x.line <= len(lines))
+        outside = {Path(f).stem.upper() for f in used if self.rel(f) is None}
+        return bool(unexpanded) and all(str(m).upper() in outside for m in unexpanded)
+
     def apply(self, records: list[Item], lines: list) -> list[Item]:
         """`records` (layout.parse of `lines`) with the engine's layouts taken; LayoutDisagrees where one cannot be
         consumed. `consumed` / `own` are this call's."""
@@ -236,6 +243,9 @@ class EngineLayouts:
                 self.own.append(rec.name)
                 continue
             where = f"{rel}:{src.line}: {rec.level:02d} {rec.name}"
+            if lay.get("bytes") is None and self.outside(rec, lines, lay.get("unexpanded") or []):
+                self.own.append(rec.name)  # #9631: a member the scan of the estate never saw
+                continue
             adopt(rec, lay, where)
             self.consumed.append(rec.name)
         return records

@@ -80,7 +80,7 @@ _USE = re.compile(
     r"DISPLAY|IF|EVALUATE|WHEN|STRING|UNSTRING|INSPECT|ACCEPT|READ|WRITE|SET|MOVE)\b)",
     re.I | re.S,
 )
-_ADD = re.compile(rf"\bADD\s+4096\s*,?\s+({_NAME})\s+GIVING\s+({_NAME})", re.I)
+_ADD = re.compile(rf"\bADD\s+4096(?:\s*+,)?\s++({_NAME})\s+GIVING\s+({_NAME})", re.I)
 _OPTION = re.compile(rf"\b({_NAME})\s*\(\s*({_NAME})\s*\)", re.I)
 _PARAGRAPH = re.compile(rf"^ {{0,3}}({_NAME})(\s+SECTION)?\s*\.", re.I)
 _PROCEDURE = re.compile(r"^\s*PROCEDURE\s+DIVISION\b", re.I)

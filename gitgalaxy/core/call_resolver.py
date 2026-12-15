@@ -2655,6 +2655,7 @@ def _resolve_one(
     cache: _Cache,
     typed: dict[str, list[str]] | None = None,
     typed_scope: dict[str, set[str]] | None = None,
+    qualified_lineage: Callable[[str], list[str]] | None = None,
 ) -> tuple[str, _Definition | None]:
     """One (caller, callee, qualifier) lookup. `qualifier` None = not captured. `typed_scope` (#8161, Go) names the
     only files a typed receiver's class may be defined in (`x *pkg.T`: the package `pkg` binds)."""
@@ -2835,6 +2836,11 @@ def _resolve_one(
     d = owned(_key(last, caller.lang))
     if d is not None:
         return "qualified", d
+    if qualified_lineage is not None:
+        for owner_key in qualified_lineage(last)[1:]:
+            d = owned(owner_key)
+            if d is not None:
+                return "qualified", d
     local = head in caller.shadowed  # a variable of that name hides the module (CALL-PY-048)
     if not local and caller.aliases and qualifier in caller.aliases:
         # #3788: `import * as processors from "./json-schema-processors.js"`: the alias names that
@@ -3578,6 +3584,32 @@ def resolve_calls(
                 class_files.setdefault(key, set()).add(d.path)
     static_memo: dict[tuple[int, str], _Bucket] = {}
 
+    repo_class_self_types: dict[tuple[str, str], dict[str, str]] = {}
+    func_return_types: dict[tuple[str, str], str] = {}
+    for pf in parsed_files:
+        plang = str(pf.get("lang_id") or "").lower()
+        if plang not in ("python", "embedded_python"):
+            continue
+        pgroup = _group(plang)
+        for unit in pf.get("functions", []) or []:
+            pcls = unit.get("parent_class_name")
+            if pcls:
+                cls_map = repo_class_self_types.setdefault((pgroup, _key(str(pcls), plang)), {})
+                for q, c in (unit.get("calls_out_receiver_types") or {}).items():
+                    if q.startswith("self."):
+                        if q in cls_map and cls_map[q] != c:
+                            cls_map[q] = ""
+                        else:
+                            cls_map.setdefault(q, c)
+            rtype = unit.get("return_type")
+            uname = _leaf(str(unit.get("name") or ""))[0]
+            if rtype and uname and _is_class(index, pgroup, str(rtype), plang):
+                rkey = (pgroup, _key(uname, plang))
+                if rkey in func_return_types and func_return_types[rkey] != rtype:
+                    func_return_types[rkey] = ""
+                else:
+                    func_return_types.setdefault(rkey, str(rtype))
+
     for f in parsed_files:
         src_path = f.get("path", "")
         lang = str(f.get("lang_id", "")).lower()
@@ -3633,6 +3665,8 @@ def resolve_calls(
         }
         # A module's own receiver types (`app = FastAPI()` at top level) hold in
         # every function of the file that does not bind that name itself.
+        # Similarly, `self.<attr>` types set in a class's methods (`self.router = APIRouter()`)
+        # hold across other methods of that class and its subclasses.
         module_types: dict[str, str] = {}
         for unit in f.get("functions", []) or []:
             # #10124: not JS/TS, which records no shadowing: a module binding's type stays with the module unit.
@@ -3640,6 +3674,10 @@ def resolve_calls(
                 # `@...` keys are C type facts (#9042), no receiver of anything
                 held = unit.get("calls_out_receiver_types") or {}
                 module_types.update({q: c for q, c in held.items() if not q.startswith("@")})
+
+        def qual_lineage(cls_name: str, _g: str = group, _l: str = lang) -> list[str]:
+            return _lineage(cls_name, _g, _l, parents) if _is_class(index, _g, cls_name, _l) else []
+
         for func in f.get("functions", []) or []:
             # #3362: calls, then unconditional transfers (COBOL GO TO). A transfer
             # resolves by the same ladder (it names a unit the same way) but is
@@ -3697,7 +3735,13 @@ def resolve_calls(
             # knows (a factory function's name is not a class, and is ignored)
             # knows. A name the function binds itself with no known class ("")
             # hides the module's type for it rather than inheriting it.
-            receiver_types = {**module_types, **(func.get("calls_out_receiver_types") or {})}
+            pcls = func.get("parent_class_name")
+            self_types: dict[str, str] = {}
+            if pcls and lang in ("python", "embedded_python"):
+                # `self.<attr>` types set in any method of the class or a base hold in every method
+                for owner_key in reversed(_lineage(str(pcls), group, lang, parents)):
+                    self_types.update(repo_class_self_types.get((group, owner_key), {}))
+            receiver_types = {**module_types, **self_types, **(func.get("calls_out_receiver_types") or {})}
             chains: dict[str, str] = {}  # local -> the constructor chain it is bound to, as written
             if lang in _NEW_MESSAGE_LANGS:
                 chains = {q: str(c) for q, c in receiver_types.items() if c and not q.startswith("@")}
@@ -3729,6 +3773,14 @@ def resolve_calls(
                             receiver_types[fname] = ftype
             if lang == "cpp" and class_alias_targets:
                 receiver_types = {q: class_alias_targets.get(str(c), c) if c else c for q, c in receiver_types.items()}
+            if lang in ("python", "embedded_python"):
+                # a factory's `-> ClassName` annotation types what it returns (`app = create_app()`)
+                receiver_types = {
+                    q: c
+                    if not c or q.startswith("@") or _is_class(index, group, str(c), lang)
+                    else func_return_types.get((group, _key(str(c), lang))) or c
+                    for q, c in receiver_types.items()
+                }
             typed = {
                 q: _lineage(c, group, lang, parents)
                 for q, c in receiver_types.items()
@@ -3881,6 +3933,7 @@ def resolve_calls(
                     _receiver_types: dict[str, str] = receiver_types,
                     _where: _Cref | None = cref,
                     _chains: dict[str, str] = chains,
+                    _qual_lineage: Callable[[str], list[str]] = qual_lineage,
                 ) -> tuple[str, _Definition | None, str | None]:
                     if (
                         _lang in _NEW_MESSAGE_LANGS
@@ -3971,7 +4024,7 @@ def resolve_calls(
                         ops = index.get((_group, _key("operator " + _callee, _lang)))
                         st, d = _resolve_one(ops, _caller, _lineage, None, cache)
                         return (st, d, q) if st in ("class", "receiver") else ("none", None, q)
-                    st, d = _resolve_one(_bucket, _caller, _lineage, q, cache, _typed, _typed_scope)
+                    st, d = _resolve_one(_bucket, _caller, _lineage, q, cache, _typed, _typed_scope, _qual_lineage)
                     return st, d, q
 
                 step, dst, used = _resolve_option(options[0])

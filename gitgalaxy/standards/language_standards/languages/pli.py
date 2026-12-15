@@ -10,6 +10,7 @@
 
 from typing import Any
 
+from gitgalaxy.core.pli_calls import pli_function_ref_callees
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 
 from .._shared_patterns import CALLS_OUT_CALL_VERB, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
@@ -115,6 +116,8 @@ DEFINITION: dict[str, Any] = {
     # %INCLUDE member names resolve to PDS members, which are case-insensitive:
     # `%INCLUDE p0019908;` binds the same member as `%INCLUDE P0019908;`.
     "case_insensitive_imports": True,
+    # IMP-PLI-011: `%INCLUDE` inside a string literal is data, not a directive. Keep quoted paths right after INCLUDE.
+    "import_capture_blank": r"(?i)(?<!INCLUDE[ \t])(?<!INCLUDE[ \t][ \t])(?:'(?:''|[^'\n]){0,4000}'|\"(?:\"\"|[^\"\n]){0,4000}\")",
     # #3199: this language's import statement names a library MEMBER that the
     # compiler pastes into the importing compilation unit (PL/I `%INCLUDE`). A member is
     # source in this same language by construction, so when a copied name is
@@ -131,6 +134,7 @@ DEFINITION: dict[str, Any] = {
         # #4304: `EXEC SQL CALL MYSCHEMA.GETCUST (:A);` is a Db2 stored-procedure call, not a PL/I CALL. Every
         # `EXEC <word> ... ;` command (SQL, CICS, DLI) is blanked before calls_out scans the unit. Bounded body.
         "_calls_out_masked_blocks": re.compile(r"(?i)(?<![\w@#$])EXEC[ \t\r\n]+[A-Z]+(?![\w@#$])[^;]{0,2000};"),
+        "_calls_out_file_pass": pli_function_ref_callees,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # branch: IF / ELSE, the SELECT group and its WHEN / OTHERWISE arms, and the loop
         # openers (DO WHILE / UNTIL / LOOP / FOREVER and the iterative `DO I = ...`). A
@@ -465,16 +469,18 @@ DEFINITION: dict[str, Any] = {
             r"(?:" + _ID + r"{1,8}[ \t]*\([ \t]*(" + _ID + r"{1,64})[ \t]*\)"
             r"|\([ \t]*(" + _ID + r"{1,64})[ \t]*\)"
             r"|['\"]([^'\"\n]{1,200})['\"]"
-            r"|(" + _ID + r"{1,64}))"
+            r"|(" + _ID + r"{1,64}(?:[ \t]*,[ \t]*" + _ID + r"{1,64})*))"
             r"|" + _LIBRARY_DIRECTIVE + r"[ \t]+(" + _ID + r"{1,64})",
             re.I | re.M,
         ),
         # ownership (#2882): an author/maintainer tag inside a /* */ or // comment -- the
         # C family's rule, since PL/I shares its comment syntax.
+        # #3641: `(?<![ \t])` -- the lazy name never ends in a blank (the shorter name already matched), so the
+        # trailing-blank tail is tried once per blank run; `(?:(?:\*/|-->)[ \t]*)?` reads the blanks once. Linear.
         "ownership": re.compile(
-            r"@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/)?[ \t]*$"
+            r"@author:?[ \t]+(\S[^\n]*?)(?<![ \t])[ \t]*(?:\*/[ \t]*)?$"
             r"|^[ \t]*(?:/\*+|\*+|//+)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)"
-            r"[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/)?[ \t]*$",
+            r"[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![ \t])[ \t]*(?:\*/[ \t]*)?$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---

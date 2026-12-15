@@ -252,7 +252,12 @@ DEFINITION: dict[str, Any] = {
         # object literal methods (foo: function), and ES6 methods.
         "func_start": re.compile(
             r"(?:"
-            r"\b(?:async\s+)?function\s*\*?\s+[" + ID_START + r"$][" + ID_CONTINUE + r"$]*(?=\s*\()|"
+            # The `*` of `function*` owns the blanks before it: `\s*\*?\s+` split the blank run after a bare
+            # `function` every way before failing, quadratic in the run -- and the module unit's text (#10172) leaves
+            # every top-level `function` keyword followed by its blanked body (react: 1.5 s on one file). Same
+            # language (`\s* \*? \s+` = `(\s*\*)? \s+`), no group, and the name starts at the first char that is
+            # neither blank nor `*`, so every match is unchanged.
+            r"\b(?:async\s+)?function(?:\s*\*)?\s+[" + ID_START + r"$][" + ID_CONTINUE + r"$]*(?=\s*\()|"
             # =====================================================================
             # [ THE VERTICAL ASSIGNMENT SHIELD ] (Hard-learned lesson from Pathological Fuzzer)
             # PURPOSE: JavaScript developers frequently format complex asynchronous
@@ -357,12 +362,14 @@ DEFINITION: dict[str, Any] = {
         # is an operator the language checks nothing about, so it is not a site (owner ruling 2026-12-02, Q19).
         # #9851: an empty `catch` body (comments are already blanked, so a comment-only body is empty too) and a no-op
         # `.catch(() => {})` swallow the error. #9850: the comment pragmas are counted from the raw text (`raw_directive_rules`).
+        # #3641: possessive blank and name runs in the empty-catch arms (the next token is never a blank): linear, same
+        # matches
         "safety_bypasses": re.compile(
             # #9930: `with` is the statement (`with (obj) {`) and `void` the operator, not a property of that name. Owner
             # ruling 2026-12-02 (Q19, Q20): loose equality (`==`, `!=`) and `rejectUnauthorized: false` are not bypasses.
             r"(?<![.$])\bwith(?=[ \t]*\()|(?<![.$])\bvoid\b|eslint-disable|@ts-nocheck"
-            r"|\bcatch\b[ \t\n]*(?:\([^()]*\))?[ \t\n]*\{[ \t\n]*\}"
-            r"|\.catch\([ \t\n]*(?:async[ \t\n]+)?(?:function[ \t\n]*\*?[ \t\n]*[\w$]*[ \t\n]*\([^()]*\)|\([^()]*\)[ \t\n]*=>|[\w$]+[ \t\n]*=>)[ \t\n]*\{[ \t\n]*\}[ \t\n]*\)"
+            r"|\bcatch\b[ \t\n]*+(?:\([^()]*\))?[ \t\n]*+\{[ \t\n]*+\}"
+            r"|\.catch\([ \t\n]*+(?:async[ \t\n]++)?(?:function[ \t\n]*+\*?[ \t\n]*+[\w$]*+[ \t\n]*+\([^()]*\)|\([^()]*\)[ \t\n]*+=>|[\w$]++[ \t\n]*+=>)[ \t\n]*+\{[ \t\n]*+\}[ \t\n]*+\)"
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Catastrophic vulnerabilities. EXCLUDES console.log (print_hits) and TODO (debt).
@@ -604,7 +611,7 @@ DEFINITION: dict[str, Any] = {
         # 25. ownership (Authorship Metadata)
         # #2882 contract: C1 colon-less `Created by` matched prose four times; `owner: x,` object fields are not tags
         "ownership": re.compile(
-            r"@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?:/\*+|\*+|//+!?)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"(?m)@author:?[ \t]+(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?:/\*+|\*+|//+!?)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S(?:(?<=[,;{(])[ \t]|[^\n]*?(?:[^ \t\n,;{(]|[,;{(][ \t]))??)(?<![,;{(])[ \t]*(?:(?:\*/|-->)[ \t]*)?$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---
@@ -813,8 +820,9 @@ DEFINITION: dict[str, Any] = {
         # #9835: the unit's own `name = function` / `name: function` header (see `closures`): the unit's text opens with an
         # anonymous function expression (the `closures` hit the unit does not count).
         "_unit_header_hits": {
+            # #3641: possessive leading blanks (the next token is never a blank): linear, same matches
             "closures": re.compile(
-                r"[ \t\n]*(?:async[ \t]+)?(?:\[[^\]\n]+\]|[" + ID_START + r"$][" + ID_CONTINUE + r"$]*"
+                r"[ \t\n]*+(?:async[ \t]+)?(?:\[[^\]\n]+\]|[" + ID_START + r"$][" + ID_CONTINUE + r"$]*"
                 r"(?:\.[" + ID_START + r"$][" + ID_CONTINUE + r"$]*)*(?:\[[^\]\n]+\])?)"
                 r"[ \t\n]*[=:][ \t\n]*(?:async[ \t\n]+)?(?=function\s*\*?\s*\()"
             )

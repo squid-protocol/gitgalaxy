@@ -913,6 +913,43 @@ def test_score_reports_per_step_per_fcall_kind_and_reference_kinds(monkeypatch):
     assert "reference_kinds" not in cgr._score("pyan3", [("r", plain, None)])
 
 
+def test_pyan_denominator_categorizes_artifacts_and_adjusted_recall(monkeypatch):
+    a, b, init_fn, prop_getter, prop_setter = (
+        ("x.py", "a", 1),
+        ("x.py", "b", 5),
+        ("x.py", "__init__", 10),
+        ("x.py", "prop", 20),
+        ("x.py", "prop", 25),
+    )
+    raw = {
+        "defs": [list(a), list(b), list(init_fn), list(prop_getter), list(prop_setter)],
+        "edges": [
+            [list(a), list(b)],  # linked_call
+            [list(a), list(init_fn)],  # artifact_init_self (a doesn't call __init__)
+            [list(a), list(prop_setter)],  # artifact_line_mismatch (engine linked prop_getter at 20)
+        ],
+        "external": [],
+        "files": 1,
+    }
+    ref = callgraph_refs.load_contract(raw)
+    _fake_db(
+        monkeypatch,
+        [
+            ("x.py", "a", 1, "b", "file", "x.py", "b", 5, "call"),
+            ("x.py", "a", 1, "prop", "class", "x.py", "prop", 20, "call"),
+        ],
+    )
+    monkeypatch.setattr(cgr, "_extracted", lambda _db: {a: {"b", "prop"}})
+    out = cgr._score("pyan3", [("r", ref, None)])
+    assert out["pyan_denominator"] == {
+        "linked_call": 1,
+        "artifact_init_self": 1,
+        "artifact_line_mismatch": 1,
+    }
+    assert out["recall_adjusted_pct"] == 100.0
+    assert "pyan3 denominator breakdown" in cgr.render_kinds(out, "python")
+
+
 # ----------------------------------------------------------------------------- shape families (#3641 step 1)
 
 

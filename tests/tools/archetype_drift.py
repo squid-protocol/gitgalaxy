@@ -155,12 +155,8 @@ def measure(baseline: dict[str, Any], current: dict[str, Any], thresholds: dict[
     common = sorted(set(base) & set(cur))
     thr = thresholds["validated"]
     comp = _label_level(base, cur, common, "composition", thr)
-    code = [
-        p
-        for p in common
-        if base[p]["composition"] not in ac.NONCODE_FILE_ARCHETYPES
-        and cur[p]["composition"] not in ac.NONCODE_FILE_ARCHETYPES
-    ]
+    noncode = ac.noncode_file_archetypes()
+    code = [p for p in common if base[p]["composition"] not in noncode and cur[p]["composition"] not in noncode]
     if code:
         comp["fit_shift"] = round(
             sum(cur[p]["composition_z"] for p in code) / len(code)

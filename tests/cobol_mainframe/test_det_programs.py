@@ -2338,8 +2338,8 @@ def _byte_storage(java: str, name: str) -> bool:
 
 def test_typed_lifts_only_what_every_use_allows(tmp_path):
     """TYPED's lifts, without running anything: NAME is read by reference modification, G1 / G2 sit in a group that
-    is moved whole and OUTN is DISPLAYed (a numeric item's external form), so they stay byte storage; the rest are
-    typed fields."""
+    is moved whole, so they stay byte storage; the rest are typed fields. OUTN is DISPLAYed, which renders a typed
+    number from its value (#10822), so it is typed too."""
     pytest.importorskip("tree_sitter_language_pack")  # the translator's parser (not in every CI job)
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
@@ -2348,9 +2348,10 @@ def test_typed_lifts_only_what_every_use_allows(tmp_path):
     r = P.translate(tmp_path / "TYPED.cbl", [], "public class TypedService {\n}\n", PKG, None, tmp_path / "project",
                     style="structured", typed=True)  # fmt: skip
     for decl in ("private String flag;", "private String src;", "private long cnt;", "private long wrap;",
-                 "private BigDecimal amt;", "private BigDecimal pamt;", "private String gcopy;"):  # fmt: skip
+                 "private BigDecimal amt;", "private BigDecimal pamt;", "private String gcopy;",
+                 "private BigDecimal outn;"):  # fmt: skip
         assert decl in r.java, decl
-    for name in ("name", "g2", "g1", "outn"):  # bytes; or, named nowhere in the class, its Field dropped (#10822)
+    for name in ("name", "g2", "g1"):  # bytes; or, named nowhere in the class, its Field dropped (#10822)
         assert _byte_storage(r.java, name) or not re.search(rf"\b{name}\b", r.java), name
 
 

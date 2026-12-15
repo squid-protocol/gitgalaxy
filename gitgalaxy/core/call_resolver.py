@@ -1251,6 +1251,7 @@ _CONSTRUCTOR_NAMES: dict[str, tuple[str, ...]] = {
     "php": ("__construct",),
     "ruby": ("initialize",),
     "swift": ("init",),
+    "solidity": ("constructor",),
 }
 _CLASS_NAMED_CONSTRUCTOR_LANGS = frozenset({"java", "csharp", "cpp", "dart", "apex", "objective-c"})
 
@@ -4141,16 +4142,18 @@ def resolve_calls(
                     # so no bare call reaches the unit itself): recursion through the name, as before (#5699)
                     recursive.append(callee)
                     continue
-                if init_only and str(callee) in (foreign_aliases or {}).get(src_path, ()):
+                # #10707: a Solidity header entry is a base constructor or a modifier (`lock(2)`), never a data member
+                drop_init = init_only and lang != "solidity"
+                if drop_init and str(callee) in (foreign_aliases or {}).get(src_path, ()):
                     recursive.append(callee)  # `: Base(n)` of `using Base = std::vector<T>`: the library's constructor
                     continue
                 if (
-                    init_only
+                    drop_init
                     and str(callee) not in class_aliases
                     and not (bucket is not None and any(d.kind == "class" for d in bucket.defs))
                     and (dst is None or (dst.kind != "class" and dst.owner_key != _key(str(callee), lang)))
                 ) or (
-                    init_only
+                    drop_init
                     and bucket is not None
                     and _init_entry_not_a_base(
                         bucket, str(callee), lang, src_path, caller.dir, imports, closures, step, class_aliases
@@ -4161,7 +4164,12 @@ def resolve_calls(
                 cls = None
                 if dst is not None and dst.kind == "class":
                     # A constructor call reaches the class's constructor method.
-                    ctor = _constructor_of(index, dst, lang, imports=imports)
+                    # #10707: Solidity's `Helper(x)` is otherwise a cast; only a constructor-header entry runs the constructor
+                    ctor = (
+                        None
+                        if lang == "solidity" and not init_only
+                        else _constructor_of(index, dst, lang, imports=imports)
+                    )
                     if ctor is not None:
                         cls, dst = dst, ctor
                 if kind == "ctor" and (cls is None or dst is None):

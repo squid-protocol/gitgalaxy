@@ -54201,7 +54201,7 @@
         "burn@21": 0
       },
       "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": {
-        "supportsInterface@23": 0
+        "supportsInterface@23": 1
       },
       "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": {
         "name@16": 0,

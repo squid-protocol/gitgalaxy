@@ -187,10 +187,8 @@ id = "CALL-SOL-003"
 kind = "call"
 title = "call of an inherited function"
 shape = "call:name+in-function"
-status = "gap"
-issue = 10707
+status = "supported"
 expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
-observed = []
 [case.files]
 "contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main is Helper {\n    function go() public {\n        run();\n    }\n}\n"
 "contracts/Helper.sol" = "contract Helper {\n    function run() public {\n        \n    }\n}\n"
@@ -221,10 +219,8 @@ id = "CALL-SOL-006"
 kind = "call"
 title = "call through super"
 shape = "call:member+in-function+receiver-super"
-status = "gap"
-issue = 10707
+status = "supported"
 expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
-observed = []
 [case.files]
 "contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main is Helper {\n    function go() public {\n        super.run();\n    }\n}\n"
 "contracts/Helper.sol" = "contract Helper {\n    function run() public {\n        \n    }\n}\n"
@@ -578,3 +574,39 @@ expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
 [case.files]
 "contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    function go() public {\n        Helper.run(\n        );\n    }\n}\n"
 "contracts/Helper.sol" = "library Helper {\n    function run() internal pure returns (uint) {\n        return 1;\n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-035"
+kind = "call"
+title = "call of a function two contracts up the base chain"
+shape = "call:name+in-function"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Root.sol:run"]
+[case.files]
+"contracts/Main.sol" = "import \"./Mid.sol\";\n\ncontract Main is Mid {\n    function go() public {\n        run();\n    }\n}\n"
+"contracts/Mid.sol" = "import \"./Root.sol\";\n\ncontract Mid is Root {\n    function other() public {\n        \n    }\n}\n"
+"contracts/Root.sol" = "contract Root {\n    function run() public {\n        \n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-036"
+kind = "call"
+title = "call of a function of the second base, base list with constructor arguments"
+shape = "call:name+in-function"
+status = "supported"
+expect = ["contracts/Main.sol:go -> contracts/Second.sol:run"]
+[case.files]
+"contracts/Main.sol" = "import \"./First.sol\";\nimport \"./Second.sol\";\n\ncontract Main is First(1, 2), Second {\n    function go() public {\n        run();\n    }\n}\n"
+"contracts/First.sol" = "contract First {\n    constructor(uint a, uint b) {}\n}\n"
+"contracts/Second.sol" = "contract Second {\n    function run() public {\n        \n    }\n}\n"
+
+[[case]]
+id = "CALL-SOL-037"
+kind = "call"
+title = "a contract that does not inherit draws no edge to another contract's function"
+decoy = "name"
+shape = "call:name+in-function"
+status = "supported"
+expect = []
+[case.files]
+"contracts/Main.sol" = "import \"./Helper.sol\";\n\ncontract Main {\n    function go() public {\n        run();\n    }\n}\n"
+"contracts/Helper.sol" = "contract Helper {\n    function run() public {\n        \n    }\n}\n"

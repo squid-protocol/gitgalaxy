@@ -54215,7 +54215,7 @@
         "_setDefaultRoyalty@92": 9e-06,
         "_setTokenRoyalty@120": 9e-06,
         "royaltyInfo@57": 9e-06,
-        "supportsInterface@52": 9e-06
+        "supportsInterface@52": 1.7e-05
       }
     },
     "solidity/solady_utils": {

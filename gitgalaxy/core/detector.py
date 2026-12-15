@@ -2255,6 +2255,45 @@ def _kotlin_apply_spans(text: str) -> list[tuple[int, int, str, str | None]]:
     return spans
 
 
+def _solidity_class_parents(stream: str, name_end: int, body_end: int) -> list[str]:
+    """#10707: the base contracts of a Solidity header (`contract C is A, B(1, x), ns.D {`), names only, leaf form.
+
+    The base list runs from `is` to the body's `{`; a base's constructor arguments are dropped by balancing parens.
+    Scanned character by character (no backtracking regex), so the cost is linear in the header.
+    """
+    limit = min(len(stream), body_end, name_end + 3000)
+    i = name_end
+    while i < limit and stream[i].isspace():
+        i += 1
+    if stream[i : i + 2] != "is" or (i + 2 < limit and (stream[i + 2].isalnum() or stream[i + 2] in "_$")):
+        return []
+    i += 2
+    depth = 0
+    parents: list[str] = []
+    name = ""  # the dotted name being read at paren depth 0
+    done = False  # the name ended (whitespace or a paren): the rest of the entry is arguments
+    while i < limit:
+        ch = stream[i]
+        if ch in ",{;" and depth == 0:
+            if name:
+                parents.append(name.rsplit(".", 1)[-1])
+            name, done = "", False
+            if ch != ",":
+                break
+        elif ch == "(":
+            depth += 1
+            done = True
+        elif ch == ")":
+            depth = max(depth - 1, 0)
+        elif depth == 0 and not done:
+            if ch.isalnum() or ch in "_$.":
+                name += ch
+            elif ch.isspace():
+                done = bool(name) and not name.endswith(".") and stream[i + 1 : i + 2] != "."
+        i += 1
+    return list(dict.fromkeys(p for p in parents if p and p[0] not in "0123456789"))
+
+
 def _kotlin_class_parents(stream: str, name_end: int, body_end: int) -> list[str]:
     """Extract Kotlin supertype names from a class/interface/object header after the name,
     stepping over `<...>` type parameters and `(...)` primary constructors (`class ClassName(...) : TypeName(...), Comparable<ClassName> {`)."""
@@ -7373,6 +7412,8 @@ class StructuralExtractor:
                     classes[-1]["inheritance"] = _crystal_class_ancestors(
                         class_safe_stream, start_idx, match.end(), end_idx
                     )
+                elif self.primary_lang_id == "solidity" and not inheritance:
+                    classes[-1]["inheritance"] = _solidity_class_parents(class_safe_stream, match.end(), end_idx)
                 elif self.primary_lang_id == "kotlin" and not inheritance and name != "Anonymous_Class":
                     classes[-1]["inheritance"] = _kotlin_class_parents(class_safe_stream, match.end(), end_idx)
                 elif self.primary_lang_id == "cpp" and name != "Anonymous_Class":

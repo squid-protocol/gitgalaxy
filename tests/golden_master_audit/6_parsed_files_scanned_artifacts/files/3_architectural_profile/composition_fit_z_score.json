@@ -4519,7 +4519,7 @@
       "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": -0.06,
       "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": -0.458,
       "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": 0.0,
-      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": 0.985
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": 1.164
     },
     "solidity/solady_utils": {
       "solidity/solady_utils/LICENSE.txt": 0.0,

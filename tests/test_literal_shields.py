@@ -660,14 +660,12 @@ def test_prism_keeps_a_nested_interpolation_and_a_regex_hole_as_code(lang: str) 
     assert "# real comment" in ref["comment_stream"]
 
 
-def test_jcl_is_specced_and_trapped_but_not_shipped_yet(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The jcl spec (quoted values, `//*` comment statements) is registered here to show the engine effect; it is not in
-    `LITERAL_SHIELD_LANGS` until the pin tests in `tests/test_string_mask_*_9640.py` carry a jcl probe (#9640)."""
+def test_jcl_is_specced_trapped_and_shipped() -> None:
+    """The jcl spec (quoted values, `//*` comment statements) is shipped: registered and in `LITERAL_SHIELD_LANGS`,
+    with the jcl probe in the `tests/test_string_mask_*_9640.py` pins (#9640)."""
     assert "jcl" in ls.SPECS
-    assert "jcl" not in se.LITERAL_SHIELD_LANGS
+    assert "jcl" in se.LITERAL_SHIELD_LANGS
     in_string, in_comment = "//S1 EXEC PGM=X,PARM='TODO'\n", "//* TODO\n"
-    assert _family_hits("jcl", "planned_debt", in_string) >= 1  # unmasked today
-    _register_heldback("jcl", monkeypatch)
     assert _family_hits("jcl", "planned_debt", in_string) == 0
     assert _family_hits("jcl", "planned_debt", in_comment) >= 1
 
@@ -1052,6 +1050,7 @@ _ENGINE_REST: dict[str, tuple[str, str, str]] = {
     "dockerfile": ("branch", "RUN echo 'if [ x ]; then y; fi'\n", "RUN if [ x ]; then y; fi\n"),
     "makefile": ("io", 'all:\n\techo "cat /etc/passwd > out.txt"\n', "all:\n\tcat /etc/passwd > out.txt\n"),
     "assembly": ("branch", 'msg: .ascii "jne done"\n', "    cmp eax, 1\n    jne done\n"),
+    "jcl": ("planned_debt", "//S1 EXEC PGM=X,PARM='TODO'\n", "//* TODO\n"),
 }  # fmt: skip
 
 

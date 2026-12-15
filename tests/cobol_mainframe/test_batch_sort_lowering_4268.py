@@ -504,3 +504,31 @@ def test_the_cluster_recordsize_must_agree_with_the_dcb_and_the_fd():
 def test_the_cluster_recordsize_that_contradicts_an_fd_refuses():
     st = _fd_forge_built({"record_contains": [80, 80]}, members={"D": _define()["DEFJOB"].replace("80 80", "100 100")})
     assert st.lowered is None and "not taken" in (st.refused or "")
+
+
+# #4890 [c:5a884043]: variable-length (V / VB) SORTIN and SORTOUT. A RECFM that is not fixed refuses on every DD of the
+# step, with or without a stated LRECL, with or without OUTREC (the RDW is not modelled), never lowered as fixed records.
+@pytest.mark.parametrize("recfm", ["VB", "V", "VBS", "U"])
+def test_a_variable_sortin_with_no_lrecl_is_refused_not_lowered_as_fixed(recfm):
+    dds = [{"dd": "SORTIN", "dsn": "A", "recfm": recfm}, {"dd": "SORTOUT", "dsn": "C", **FB80}]
+    f = _forge(dds)
+    assert _step(f).lowered is None
+    assert f"the input DD states RECFM={recfm}, not fixed-length records" in _line(f)
+
+
+@pytest.mark.parametrize("outrec", ["", " OUTREC FIELDS=(1,10)\n"])
+@pytest.mark.parametrize("sortout", [{"recfm": "VB"}, {"lrecl": 84, "recfm": "VB"}, {"lrecl": 84, "recfm": "V"}])
+def test_a_variable_sortout_is_refused_with_or_without_outrec(sortout, outrec):
+    dds = [{"dd": "SORTIN", "dsn": "A", **FB80}, {"dd": "SORTOUT", "dsn": "C", **sortout}]
+    f = _forge(dds, " SORT FIELDS=(1,4,CH,A)\n" + outrec)
+    assert _step(f).lowered is None
+    assert f"SORTOUT states RECFM={sortout['recfm']}, not fixed-length records" in _line(f)
+
+
+def test_a_variable_member_of_a_concatenation_is_refused_whatever_its_position():
+    dds = [
+        {"dd": "SORTIN", "dsn": "A", **FB80},
+        {"dd": "SORTIN", "dsn": "B", "recfm": "VB"},
+        {"dd": "SORTOUT", "dsn": "C"},
+    ]
+    assert "RECFM=VB, not fixed-length records" in _line(_forge(dds))

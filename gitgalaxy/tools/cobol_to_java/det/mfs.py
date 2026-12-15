@@ -68,7 +68,7 @@ def _unfold(source: str) -> list[tuple[str, str, str]]:
         logical.append(buf)
     out: list[tuple[str, str, str]] = []
     for line in logical:
-        m = re.match(r"^([A-Za-z0-9@#$]{1,8})?\s+([A-Za-z]+)(?:\s+(.*))?$", line)
+        m = re.match(r"^([A-Za-z0-9@#$]{1,8})?[ \t]+([A-Za-z]+)(?:[ \t]+(\S.*)?)?$", line)
         if m:
             out.append(((m.group(1) or "").upper(), m.group(2).upper(), (m.group(3) or "").strip()))
     return out

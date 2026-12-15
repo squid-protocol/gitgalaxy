@@ -345,6 +345,19 @@
    "reason": "an OPID key no longer sets EIBAID, which keeps its initial byte (a space); COADM01C tests EIBAID only against DFHENTER and DFHPF3, so a space takes WHEN OTHER exactly as OPID does"
   },
   {
+   "id": "0d344ce325",
+   "op": "CON",
+   "line": 649,
+   "before": ".typed(CarddemoCommarea.class, 160, (dto, area) -> in_CarddemoCommarea(dto, area, 0), (dto, area) -> fill_CarddemoCommarea(dto, area, 0))",
+   "after": ".typed(CarddemoCommarea.class, 161, (dto, area) -> in_CarddemoCommarea(dto, area, 0), (dto, area) -> fill_CarddemoCommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "the size 160+1 only sets EIBCALEN when the task states no length. COADM01C uses EIBCALEN in IF EIBCALEN = 0 (false either way) and in MOVE DFHCOMMAREA(1:EIBCALEN) TO CARDDEMO-COMMAREA, whose 160-byte receiver truncates the extra byte; the RETURN and XCTL COMMAREA is CARDDEMO-COMMAREA, so the byte reaches no output",
+   "tried": [
+    "attack-unstated-length-option-2",
+    "attack-unstated-length-pf3"
+   ]
+  },
+  {
    "id": "35b5929892",
    "op": "LIT",
    "line": 649,

@@ -4243,10 +4243,10 @@
     "elixir/elixir_stdlib": {
       "Average Risk Exposures": {
         "API Exposure": "1.76%",
-        "Cognitive Load Exposure": "14.76%",
+        "Cognitive Load Exposure": "14.75%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "9.24%",
-        "Documentation Exposure": "88.54%",
+        "Documentation Exposure": "88.44%",
         "Error & Exception Exposure": "5.99%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
@@ -4256,7 +4256,7 @@
         "Testing Exposure": "50.9%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 3455.48,
+      "Directory Group Magnitude": 3456.98,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "56.2%",
         "Closure-Heavy Files": "18.8%",
@@ -5509,7 +5509,7 @@
       },
       "Directory Group Magnitude": 810.52,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Annotation/Test-Heavy Files": "25.0%",
+        "Generic/Annotation-Heavy Files": "25.0%",
         "Spiky Guard/Const-Heavy Files": "75.0%"
       },
       "File Count": 4,
@@ -6772,9 +6772,9 @@
     "java/springboot": {
       "Average Risk Exposures": {
         "API Exposure": "4.16%",
-        "Cognitive Load Exposure": "15.08%",
+        "Cognitive Load Exposure": "15.23%",
         "Commented Logic Exposure": "0.0%",
-        "Concurrency Exposure": "13.24%",
+        "Concurrency Exposure": "13.53%",
         "Documentation Exposure": "59.72%",
         "Error & Exception Exposure": "48.81%",
         "Hardcoded Payload Artifacts": "0.0%",
@@ -6785,7 +6785,7 @@
         "Testing Exposure": "50.59%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1633.74,
+      "Directory Group Magnitude": 1634.74,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "12.5%",
         "Generic/Annotation-Heavy Files": "50.0%",

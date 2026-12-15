@@ -508,11 +508,9 @@ id = "CALL-OC-024"
 kind = "call"
 title = "two classes define the selector, the receiver's type names one"
 shape = "call:send-name+in-fn"
-status = "gap"
+status = "supported"
 issue = 10706
-why = "two @implementation bodies define the selector and the receiver's declared type is not read, so the send is ambiguous and draws no edge"
 expect = ["App.m:run -> Helper.m:assist"]
-observed = []
 [case.files]
 "App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
 "App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    Helper *h = nil;\n    [h assist];\n}\n@end\n"
@@ -583,3 +581,67 @@ expect = ["App.m:run -> App.m:assist"]
 [case.files]
 "App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
 "App.m" = "#import \"App.h\"\n@implementation App\n- (void)assist:(int)a {\n    return;\n}\n- (void)run {\n    [self assist:1];\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-030"
+kind = "call"
+title = "two classes define the selector, the typed parameter names one"
+shape = "call:send-name+in-fn"
+status = "supported"
+issue = 10706
+expect = ["App.m:run -> Helper.m:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n#import \"Other.h\"\n@implementation App\n- (void)run:(Helper *)h {\n    [h assist];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
+"Other.h" = "#import <Foundation/Foundation.h>\n@interface Other : NSObject\n- (void)assist;\n@end\n"
+"Other.m" = "#import \"Other.h\"\n@implementation Other\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-031"
+kind = "call"
+title = "two classes define the selector, the typed local names the second"
+shape = "call:send-name+in-fn"
+status = "supported"
+issue = 10706
+expect = ["App.m:run -> Other.m:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n#import \"Other.h\"\n@implementation App\n- (void)run {\n    Other *h = nil;\n    [h assist];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
+"Other.h" = "#import <Foundation/Foundation.h>\n@interface Other : NSObject\n- (void)assist;\n@end\n"
+"Other.m" = "#import \"Other.h\"\n@implementation Other\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-032"
+kind = "call"
+title = "two classes define the selector, an id receiver names neither"
+shape = "call:send-name+in-fn"
+status = "supported"
+issue = 10706
+expect = []
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n#import \"Other.h\"\n@implementation App\n- (void)run {\n    id h = nil;\n    [h assist];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
+"Other.h" = "#import <Foundation/Foundation.h>\n@interface Other : NSObject\n- (void)assist;\n@end\n"
+"Other.m" = "#import \"Other.h\"\n@implementation Other\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-033"
+kind = "call"
+title = "two classes define the selector, the receiver is declared as both"
+shape = "call:send-name+in-fn"
+status = "supported"
+issue = 10706
+expect = []
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n#import \"Other.h\"\n@implementation App\n- (void)run {\n    Helper *h = nil;\n    Other *h = nil;\n    [h assist];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
+"Other.h" = "#import <Foundation/Foundation.h>\n@interface Other : NSObject\n- (void)assist;\n@end\n"
+"Other.m" = "#import \"Other.h\"\n@implementation Other\n- (void)assist {\n    return;\n}\n@end\n"

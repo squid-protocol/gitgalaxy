@@ -238,8 +238,27 @@ def test_dependencies_capture_the_module():
         "A.B",
         "Base.Iterators",
         "..Parent",
-        "A",
+        "A, B",  # #10703: the whole list; the importer splits it
     ]
+
+
+def test_include_calls_are_file_imports_10703():
+    from gitgalaxy.galaxyscope import extract_raw_imports
+
+    rx = RULES["_dependency_capture"]
+    got = extract_raw_imports(
+        rx,
+        'include("a.jl")\nBase.include(Main, "b/c.jl")\n    include(joinpath(@__DIR__, "..", "d.jl"))\n'
+        "using X, Y as Z\nimport P,\n   Q\n",
+        JL,
+    )
+    assert got == {"./a.jl", "./b/c.jl", "../d.jl", "X", "Y", "P", "Q"}
+    # a computed path, a call that is not at statement start, a string and a comment name no file
+    text = (
+        'include(path)\ninclude(joinpath(dir, "e.jl"))\nx = include("f.jl")\ns = "include(\\"g.jl\\")"\n'
+        '# include("h.jl")\n#=\ninclude("i.jl")\n=#\n'
+    )
+    assert extract_raw_imports(rx, text, JL) == set()
 
 
 def test_import_capture_blank_hides_comments_docstrings_and_strings():

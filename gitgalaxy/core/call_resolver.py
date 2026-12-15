@@ -2717,6 +2717,13 @@ def _resolve_one(
     if caller.lang == "objective-c":
         # #5639: a send's receiver is recorded as its qualifier, but objc methods carry no owner here, so
         # the receiver (`self`, an ivar) cannot narrow a lookup; resolved by selector name, as before.
+        # #10706: except a local or parameter the unit declares as a repo class (`Helper *h`): that class's method
+        # (or its nearest ancestor's) answers, and only when none does the selector name decides.
+        if typed and qualifier in typed:
+            for owner_key in typed[qualifier]:
+                d = owned(owner_key)
+                if d is not None:
+                    return "typed", d
         qualifier = None
 
     if qualifier is not None and qualifier.startswith("!"):

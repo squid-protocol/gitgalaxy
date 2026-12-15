@@ -840,14 +840,13 @@ def test_a_source_with_no_program_id_is_refused_as_not_a_program():
 
 def test_set_a_pointer_to_an_entry_is_a_hole_by_name():
     """DBB MortgageApplication epscsmrd's `SET ROUTINE TO ENTRY 'EPSCSMRF'` (the grammar has no SET ... TO ENTRY: the
-    PROCEDURE DIVISION was refused): a hole by name, the statements after it read."""
+    PROCEDURE DIVISION was refused): the literal form names an LE handler routine and is lowered (#11114); any other
+    form (an identifier) stays a hole by name, and the statements after it read."""
     pytest.importorskip("tree_sitter_language_pack")
     from gitgalaxy.tools.cobol_to_java.det import stmt as ST
 
     body = ST.parse(_lines("01  ROUTINE PROCEDURE-POINTER.", "01  F FUNCTION-POINTER.", "01  A PIC X.",
                            "PROCEDURE DIVISION.", "    SET ROUTINE TO ENTRY 'EPSCSMRF'", "    SET F TO ENTRY A",
                            "    MOVE 'X' TO A", "    GOBACK.")).paragraphs[0].body  # fmt: skip
-    assert [s.kind for s in body] == ["HOLE", "HOLE", "MOVE", "GOBACK"]
-    assert (
-        body[0].text.strip() == "SET ROUTINE TO ENTRY 'EPSCSMRF'" and "pointers are not modelled" in body[0].data["why"]
-    )
+    assert [s.kind for s in body] == ["SETENTRY", "HOLE", "MOVE", "GOBACK"]
+    assert body[1].text.strip() == "SET F TO ENTRY A" and "pointers are not modelled" in body[1].data["why"]

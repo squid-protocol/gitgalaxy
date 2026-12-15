@@ -213,6 +213,17 @@ class Gen:
         self.arith_extend = False
         self.float_extents: dict[int, list] = {}  # storage root id -> [(item, first extent, full extent, tables)]
         self.zos_comp5 = False  # #7646: COMP-5 big-endian as z/OS does (declared difference)
+        # #11114 (register L8, ASSUMED): LE condition handlers. program.py fills le_entries (SET TO ENTRY target -> the
+        # sibling service field of a handler-shaped program of this source) and the refusals; le_slots / le_frame are
+        # what the statements used (a procedure-pointer slot per item, an LE frame per activation of this program)
+        self.le_entries: dict[str, str] = {}
+        self.le_entry_why: dict[str, str] = {}
+        self.le_entry_big: set[str] = set()  # handler programs holding COMP-5 big-endian (zos_comp5): result_code order
+        self.le_ptr_why: dict[str, str] = {}
+        self.le_slots: dict[str, str] = {}
+        self.le_proc_ptrs: set[str] = set()
+        self.le_frame = False
+        self.le_handlers: dict[int, tuple[str, str]] = {}  # SETENTRY statement -> (target, pointer item)
         self.comp_sqlca = False  # #8121: the SQLCA is declared COMP (IBM copybook): DetSql writes it big-endian
         self.comp5_extents: dict[int, list] = {}  # the same for COMP-5 items of 2+ bytes (#4271, register C7)
         self.comp5_held: dict[
@@ -2246,7 +2257,95 @@ class Gen:
         for name, body, cn in self.cond_methods.values():
             parent = cn.parent.name if cn.parent is not None else "?"
             out += [f"    /** 88 {cn.name} of {parent}. */", f"    private boolean {name}() {{ return {body}; }}", ""]
+        return out + self.le_member_lines()
+
+    def le_member_lines(self) -> list[str]:
+        """#11114 (register L8, ASSUMED): one procedure-pointer slot per item SET TO ENTRY, and one handler per target
+        (one object, so CEEHDLR's twice-registered test and CEEHDLU's match see the same routine): the four handler
+        items cross to the sibling program as its BY REFERENCE byte items, and back."""
+        cee = "__PACKAGE__.cobolrt.le.Ceecond"
+        out = []
+        for ptr, slot in self.le_slots.items():
+            out += [f"    /** PROCEDURE-POINTER {ptr}: the handler SET TO ENTRY (null until then). */",
+                    f"    private {cee}.Handler {slot};", ""]  # fmt: skip
+        for target in sorted({t for t, _ in self.le_handlers.values()}):
+            fld = self.le_entries[target]
+            refs = ", ".join(f"a{k}" for k in range(4))
+            name = self.le_handler_name(target)
+            big = "true" if target in self.le_entry_big else "false"
+            out += [f"    /** ENTRY '{target}': the sibling program as an LE condition handler. */",
+                    f"    private final {cee}.Handler {name} = {cee}.handler(this::{name}Call, {big});", "",
+                    f"    private void {name}Call(byte[][] items) {{"]  # fmt: skip
+            out += [f"        CobolRef<byte[]> a{k} = CobolRef.of(items[{k}]);" for k in range(4)]
+            out.append(f"        this.{fld}.getObject().handleCall({refs});")
+            out += [f"        items[{k}] = a{k}.get();" for k in range(4)]
+            out += ["    }", ""]
         return out
+
+    @staticmethod
+    def le_handler_name(target: str) -> str:
+        return "leHandler" + re.sub(r"[^A-Za-z0-9]", "_", target.title().replace("-", ""))
+
+    # the head of every SET TO ENTRY refusal (refusal_map `procedure-pointer` matches it)
+    _ENTRY_HOLE = "SET TO ENTRY: procedure / function pointers are modelled only as an LE handler;"
+
+    def set_entry(self, s: S.Stmt, ind: str) -> list[str]:
+        """#11114: `SET p TO ENTRY 'NAME'`, NAME a handler-shaped sibling program (register L8, ASSUMED)."""
+        ptr, target = s.data["ptr"], s.data["target"]
+        if target not in self.le_entries:
+            why = self.le_entry_why.get(target, "only a sibling handler program of this source is modelled")
+            raise Untranslatable(f"{self._ENTRY_HOLE} {ptr} TO ENTRY '{target}': {why} (register L8)")
+        if ptr in self.le_ptr_why:
+            raise Untranslatable(f"{self._ENTRY_HOLE} {self.le_ptr_why[ptr]} (register L8)")
+        self.le_handlers[id(s)] = (target, ptr)
+        return [f"{ind}{self.le_slot(ptr)} = {self.le_handler_name(target)};"]
+
+    def le_slot(self, ptr: str) -> str:
+        return self.le_slots.setdefault(ptr, "lePtr" + re.sub(r"[^A-Za-z0-9]", "_", ptr.title().replace("-", "")))
+
+    def le_call(self, prog: str, s: S.Stmt, ind: str) -> list[str]:
+        """#11114: CEEHDLR / CEEHDLU / CEESGL on Ceecond (register L8, ASSUMED: IBM's text, the C model the twin of)."""
+        args = s.data["args"]
+        want = {"CEEHDLR": 3, "CEEHDLU": 2, "CEESGL": 3}[prog]
+        if len(args) != want or any(m != "REFERENCE" for m, _ in args):
+            raise Untranslatable(f"CALL {prog}: {want} items BY REFERENCE expected (another form is not modelled)")
+        if s.data.get("returning") is not None:
+            raise Untranslatable(f"CALL {prog}: RETURNING is not modelled")
+
+        def item(a, size: int, what: str, omit: bool = True) -> str:
+            if a is None:
+                if not omit:
+                    raise Untranslatable(f"CALL {prog}: an omitted {what} is not modelled")
+                return "null"
+            if not isinstance(a, E.Ref) or a.subscripts or a.refmod is not None:
+                raise Untranslatable(f"CALL {prog}: the {what} is not an unsubscripted data item")
+            it = self.resolve(a)
+            if it.usage in ("POINTER", "PROCEDURE-POINTER", "FUNCTION-POINTER") or (it.size or 0) < size:
+                raise Untranslatable(f"CALL {prog}: the {what} {a.name} is not a {size}-byte data item")
+            return self.field_expr(a)
+
+        out_args = []
+        if prog in ("CEEHDLR", "CEEHDLU"):
+            r = args[0][1]
+            if not isinstance(r, E.Ref) or r.subscripts or r.refmod is not None:
+                raise Untranslatable(f"CALL {prog}: the routine is not a PROCEDURE-POINTER item")
+            ptr = self.resolve(r)
+            if ptr.name in self.le_ptr_why:
+                raise Untranslatable(f"CALL {prog}: {self.le_ptr_why[ptr.name]} (register L8)")
+            # (layout reads the usage as POINTER: program._le_pointers names them)
+            if ptr.name not in self.le_proc_ptrs:
+                raise Untranslatable(f"CALL {prog}: the routine {r.name} is not a PROCEDURE-POINTER item")
+            out_args.append(self.le_slot(ptr.name))
+            if prog == "CEEHDLR":
+                out_args.append(item(args[1][1], 4, "token"))
+        else:
+            out_args.append(item(args[0][1], 12, "condition token", omit=False))
+            if args[1][1] is not None:
+                raise Untranslatable("CALL CEESGL: q_data (a qualifying-data area) is not modelled")
+        out_args.append(item(args[-1][1], 12, "feedback code"))
+        self.le_frame = True
+        meth = {"CEEHDLR": "hdlr", "CEEHDLU": "hdlu", "CEESGL": "sgl"}[prog]
+        return [f"{ind}__PACKAGE__.cobolrt.le.Ceecond.task().{meth}({', '.join(out_args)});"]
 
     def _cond_body(self, cn: L.Item, subscripts=()) -> str:
         if cn.parent is not None and id(cn.parent) in self.lifted and not subscripts:
@@ -2631,6 +2730,8 @@ class Gen:
         c = f"{ind}// {_comment(s.text)}"
         if k == "HOLE":
             raise Untranslatable(s.data.get("why", "not parsed"))
+        if k == "SETENTRY":
+            return [c, *self.set_entry(s, ind)]
         if _holds_wide(s):  # #4272: never translated with the stand-in byte (source.narrowed)
             raise Untranslatable(WIDE_WHY)
         if k in ("SORT", "MERGE"):
@@ -3566,6 +3667,8 @@ class Gen:
             target = self.field_expr(ret_ref)
             out.append(f"{ind}Cobol.store({target}, BigDecimal.valueOf({rc}), false, CS);")
             return out
+        if prog in ("CEEHDLR", "CEEHDLU", "CEESGL"):  # #11114: LE condition handling (register L8, ASSUMED)
+            return self.le_call(prog, s, ind)
         if prog in (*dli.CALLS, *dli.REFUSED_BY_NAME):  # #4893: IMS DL/I (det/dli.py, register family I)
             if prog not in dli.CALLS:
                 raise Untranslatable(dli.REFUSED_BY_NAME[prog])

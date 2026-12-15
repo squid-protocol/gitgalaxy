@@ -12,6 +12,86 @@
  "case": "cruc-hc-abend-link-sub",
  "survivors": [
   {
+   "id": "8f47a8f8ab",
+   "op": "LIT",
+   "line": 49,
+   "before": "\"ICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "The mutant changes the first byte of the initial WS-JUNK image (8 spaces). WS-JUNK is only the INTO target of READQ TS and no statement reads it, so no byte of it reaches the COMMAREA, an event or an abend.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "b21fd77b97",
+   "op": "LIT",
+   "line": 53,
+   "before": "\"ICAgIA==\"));",
+   "after": "\"XCAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "The mutant changes the first byte of the initial WS-ABCODE image. WS-ABCODE is set whole by ASSIGN ABCODE before MOVE WS-ABCODE TO CA-RESULT, the only read, so the initial value never shows.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "087c3b5346",
+   "op": "LIT",
+   "line": 55,
+   "before": "\"ICAgICAgICAgICAgICAAACAgICAAAAAAAAAAAAAA\"));",
+   "after": "\"XCAgICAgICAgICAgICAAACAgICAAAAAAAAAAAAAA\"));",
+   "verdict": "equivalent",
+   "reason": "The mutant changes byte 0 of the initial DFHCOMMAREA image, CA-MODE. A bound COMMAREA overwrites it; with none, ' ' and the changed byte both fall to the OTHER arm and nothing is returned (nocommarea scenario: survived).",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "51a1a22be0",
+   "op": "LIT",
+   "line": 57,
+   "before": "\"AAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+   "after": "\"XAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+   "verdict": "equivalent",
+   "reason": "The mutant changes byte 0 of the initial DFHEIBLK image, which is inside EIBTIME. runTask stores EIBTIME on every task and no statement reads it, so the initial byte is never seen.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
    "id": "6adf06376b",
    "op": "CON",
    "line": 66,
@@ -48,6 +128,26 @@
    ]
   },
   {
+   "id": "38b53687af",
+   "op": "CON",
+   "line": 71,
+   "before": "private final Field f7_CA_TRAIL = Field.alphanumeric(s_DFHCOMMAREA, 1, 9, false);",
+   "after": "private final Field f7_CA_TRAIL = Field.alphanumeric(s_DFHCOMMAREA, 1, 10, false);",
+   "verdict": "equivalent",
+   "reason": "The mutant widens the CA-TRAIL field from 9 to 10 bytes. The program only writes CA-TRAIL through one-byte reference modifications at fixed offsets and never reads or moves the whole item, so its length changes nothing.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
    "id": "774423beaf",
    "op": "LIT",
    "line": 90,
@@ -72,6 +172,146 @@
    ]
   },
   {
+   "id": "47bfe43db5",
+   "op": "CON",
+   "line": 100,
+   "before": "java.util.Map.entry(\"SUB-MAIN\", 0)",
+   "after": "java.util.Map.entry(\"SUB-MAIN\", 1)",
+   "verdict": "equivalent",
+   "reason": "The mutant changes the index stored for SUB-MAIN in the paragraph map. The only label ever resolved is SUB-ABEND (HANDLE ABEND), so the SUB-MAIN entry is never read.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "5ad96507d9",
+   "op": "LIT",
+   "line": 100,
+   "before": "java.util.Map.entry(\"SUB-MAIN\", 0)",
+   "after": "java.util.Map.entry(\"XUB-MAIN\", 0)",
+   "verdict": "equivalent",
+   "reason": "The mutant renames the SUB-MAIN key in the paragraph map. paragraph() is only called with the HANDLE ABEND label SUB-ABEND, so the SUB-MAIN key is never looked up.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "97110e93f7",
+   "op": "AOR",
+   "line": 116,
+   "before": "Cobol.move(d.getCaMode() == null ? \"\" : d.getCaMode(), Field.alphanumeric(s, base + 0, 1, false), CS);",
+   "after": "Cobol.move(d.getCaMode() == null ? \"\" : d.getCaMode(), Field.alphanumeric(s, base - 0, 1, false), CS);",
+   "verdict": "equivalent",
+   "reason": "base - 0 and base + 0 are the same offset: an arithmetic identity on the DTO CA-MODE slice, so every input gives the same bytes.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "c66730dacb",
+   "op": "AOR",
+   "line": 124,
+   "before": "d.setCaMode(Cobol.text(Field.alphanumeric(s, base + 0, 1, false), CS));",
+   "after": "d.setCaMode(Cobol.text(Field.alphanumeric(s, base - 0, 1, false), CS));",
+   "verdict": "equivalent",
+   "reason": "base - 0 and base + 0 are the same offset: an arithmetic identity on the DTO CA-MODE read, so every input gives the same value.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "f6b5b45be5",
+   "op": "DEL",
+   "line": 147,
+   "before": "System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length); */",
+   "verdict": "equivalent",
+   "reason": "Without the arraycopy the DFHCOMMAREA bytes start at X'00' instead of the VALUE image. Only bytes inside the caller's COMMAREA length are read or returned, and those are bound from the caller; with none, CA-MODE ' ' and X'00' both take the OTHER arm and nothing is returned.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "20fc8db49b",
+   "op": "DEL",
+   "line": 173,
+   "before": "handlers.clear();",
+   "after": "/* handlers.clear(); */",
+   "verdict": "equivalent",
+   "reason": "handlers.clear() empties a map that is already empty: each scenario is one task on a fresh service instance, and HANDLE ABEND is the only writer, so there is no earlier task to leave a label behind.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "dd76827c19",
+   "op": "DEL",
+   "line": 178,
+   "before": "Cobol.store(f15_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f15_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBTASKN is stored on every task and read by no statement or runtime reader (the same dead window as the stated CON at line 66), so omitting the store changes nothing visible.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
    "id": "e5b1234c99",
    "op": "DEL",
    "line": 184,
@@ -81,6 +321,106 @@
    "reason": "s_GG_RETURN_CODE is all X'00' and its items are only read: restoring it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "2c9b6a5c84",
+   "op": "CON",
+   "line": 186,
+   "before": ".typed(HcsubDfhcommarea.class, 20, (dto, area) -> in_HcsubDfhcommarea(dto, area, 0), (dto, area) -> fill_HcsubDfhcommarea(dto, area, 0))",
+   "after": ".typed(HcsubDfhcommarea.class, 21, (dto, area) -> in_HcsubDfhcommarea(dto, area, 0), (dto, area) -> fill_HcsubDfhcommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "The typed COMMAREA length 20 -> 21 adds one byte after CA-SPARE that no field covers; EIBCALEN is stored but read by no statement, and every scenario (DTO, link bytes of 4, 20 and 25) agrees with the unmutated port.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "8f2145b944",
+   "op": "CON",
+   "line": 192,
+   "before": "perform(0, 1);",
+   "after": "perform(0, 2);",
+   "verdict": "equivalent",
+   "reason": "perform(0, 2) runs one more paragraph only if paragraph 1 returns normally. SUB-ABEND ends in RETURN (Goback) and SUB-MAIN ends in RETURN, GOTO SUB-ABEND or an abend, so the end bound is never consulted.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "104d95d586",
+   "op": "DEL",
+   "line": 198,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "unreachable",
+   "reason": "The fallback RETURN after ca.run() runs only if the task has not ended. SUB-MAIN and SUB-ABEND both end in returnTransid or an abend, so task.ended() is always true there and no input reaches line 198.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "700744101a",
+   "op": "DEL",
+   "line": 202,
+   "before": "Cobol.swapTruncBinary(truncBefore);",
+   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
+   "verdict": "equivalent",
+   "reason": "The deleted swap restores the TRUNC mode after the task. Every program of the cics-crucible estate is compiled with the same TRUNC(STD) (estate_options/cics-crucible.json), so a caller that runs after the LINK sees the same mode either way.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "e939f5b317",
+   "op": "DEL",
+   "line": 203,
+   "before": "Cobol.swapNumprocPfd(pfdBefore);",
+   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
+   "verdict": "equivalent",
+   "reason": "The deleted swap restores the NUMPROC mode after the task. Every program of the cics-crucible estate is compiled with the same NUMPROC (estate_options/cics-crucible.json), so a caller that runs after the LINK sees the same mode either way.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
    ]
   },
   {
@@ -180,6 +520,66 @@
    ]
   },
   {
+   "id": "2f0d2714a9",
+   "op": "CON",
+   "line": 232,
+   "before": "protected int paragraphCount() { return 2; }",
+   "after": "protected int paragraphCount() { return 3; }",
+   "verdict": "equivalent",
+   "reason": "paragraphCount is the bound of the paragraph loop; no paragraph 2 exists and both paragraphs end in RETURN, GOTO or an abend, so a bound of 3 is never consulted.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "e4946a9480",
+   "op": "LIT",
+   "line": 239,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "unreachable",
+   "reason": "The IllegalStateException message sits in the default arm of run(i), reached only for a paragraph index of 2 or more; the program has two paragraphs (0 and 1), so no input reaches it.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "51e10481ed",
+   "op": "CON",
+   "line": 246,
+   "before": "Cobol.move(\"s\", f7_CA_TRAIL.ref(1, Integer.valueOf(1)), CS);",
+   "after": "Cobol.move(\"s\", f7_CA_TRAIL.ref(1, Integer.valueOf(2)), CS);",
+   "verdict": "harness-gap",
+   "reason": "The mutant moves the 's' of CA-TRAIL(1:1) to a 2-byte slice (writes a blank into trail(2:1)); the later x/n/h write hides it except on the abended path of mode Q with no queue, where the COMMAREA bytes are not compared (a LINK of 23 bytes shows the oracle keeps them and the port does not, port-differs, reported rather than added).",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
    "id": "4e152aa9a2",
    "op": "DEL",
    "line": 252,
@@ -189,6 +589,86 @@
    "reason": "f19_EIBCALEN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "9317693bef",
+   "op": "ROR",
+   "line": 255,
+   "before": "if (ts3.length() >= 0) Cobol.store(f2_WS_JLEN, BigDecimal.valueOf(ts3.length()), false, CS);",
+   "after": "if (ts3.length() > 0) Cobol.store(f2_WS_JLEN, BigDecimal.valueOf(ts3.length()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "The mutant skips the WS-JLEN store when the item length is 0 (q-empty-item, n-empty-item). WS-JLEN is read only as the LENGTH input before the READQ, so the stored value is never seen.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "f083bc7bb0",
+   "op": "NEG",
+   "line": 255,
+   "before": "if (ts3.length() >= 0) Cobol.store(f2_WS_JLEN, BigDecimal.valueOf(ts3.length()), false, CS);",
+   "after": "if (!(ts3.length() >= 0)) Cobol.store(f2_WS_JLEN, BigDecimal.valueOf(ts3.length()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-JLEN is read only as the LENGTH input of the READQ TS commands, before the store; each path runs one READQ, so the value stored afterwards is never read, whatever the condition.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "c29d868c0b",
+   "op": "DEL",
+   "line": 256,
+   "before": "Cobol.store(f40_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts3.resp())), false, CS);",
+   "after": "/* Cobol.store(f40_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts3.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBRESP is only stored into: bytes 76..79 of DFHEIBLK are in no EIB item any statement reads (the same dead window as the stated CON at line 69), so omitting the store changes nothing visible.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "ca8ff89572",
+   "op": "ROR",
+   "line": 260,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "The comparison runs only when READQ TS (mode Q, no RESP) gets a non-zero response with no HANDLE CONDITION in the program. resolveCondition then either abends the task (nothing returns) or returns a handler index >= 0, so a negative `to` never reaches the test.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
    ]
   },
   {
@@ -213,6 +693,106 @@
    "reason": "a PastFrom message is written to <scenario>.x6 and only classified by x6_judged (EIBCALEN kept, PERFORM_DEPTH absent): the refusal kind and the judged events are the same (refusal-text)",
    "tried": [
     "refusal-text"
+   ]
+  },
+  {
+   "id": "71f74902ce",
+   "op": "CON",
+   "line": 268,
+   "before": "Cobol.move(\"h\", f7_CA_TRAIL.ref(2, Integer.valueOf(1)), CS);",
+   "after": "Cobol.move(\"h\", f7_CA_TRAIL.ref(3, Integer.valueOf(1)), CS);",
+   "verdict": "harness-gap",
+   "reason": "The mutant writes 'h' at trail(3:1) instead of trail(2:1) before EXEC CICS ABEND in mode A; the handler overwrites byte 3 and the difference is only in bytes of the COMMAREA, which the harness drops when the task has an ABEND event (equivalence_cics_compare.linked_result).",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "21093fb932",
+   "op": "NEG",
+   "line": 272,
+   "before": "if (true) return GOTO | paragraph(exit4);",
+   "after": "if (!(true)) return GOTO | paragraph(exit4);",
+   "verdict": "harness-gap",
+   "reason": "The mutant skips the transfer to the HANDLE ABEND label after the ABEND, so CA-RESULT is not set from the abend code; the difference is only in COMMAREA bytes, which the harness drops when the task has an ABEND event.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "875e773b92",
+   "op": "LIT",
+   "line": 274,
+   "before": "Cobol.move(\"x\", f7_CA_TRAIL.ref(3, Integer.valueOf(1)), CS);",
+   "after": "Cobol.move(\"X\", f7_CA_TRAIL.ref(3, Integer.valueOf(1)), CS);",
+   "verdict": "unreachable",
+   "reason": "The MOVE 'x' TO CA-TRAIL(3:1) in mode A follows EXEC CICS ABEND, which never returns (`if (true) return GOTO | ...`), so no input runs the changed literal.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "0628907df3",
+   "op": "DEL",
+   "line": 307,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "harness-gap",
+   "reason": "The mutant skips the COMMAREA copy-back inside SUB-ABEND's RETURN; the fallback in runTask has the same effect only when the task has not ended, so the caller's COMMAREA differs, but the harness drops the final COMMAREA when the task has an ABEND event.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
+   ]
+  },
+  {
+   "id": "8e6270c917",
+   "op": "DEL",
+   "line": 308,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "After SUB-ABEND's RETURN the Goback leaves runTask, whose fallback (!task.ended() then caBack.run() and returnTransid) performs the same two actions, so deleting the returnTransid inside SUB-ABEND gives the same events and the same COMMAREA return.",
+   "tried": [
+    "count-max",
+    "count-neg",
+    "lb-hex-21",
+    "lb-hex-a-short",
+    "lower-q",
+    "n-empty-item",
+    "n-long-item",
+    "nocommarea",
+    "q-empty-item"
    ]
   },
   {

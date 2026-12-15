@@ -1570,7 +1570,7 @@
       "elixir/elixir_stdlib/calendar_date.ex": 161.04,
       "elixir/elixir_stdlib/calendar_date_range.ex": -9.93,
       "elixir/elixir_stdlib/calendar_duration.ex": 189.85,
-      "elixir/elixir_stdlib/calendar_naive_datetime.ex": 7.7,
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": 7.69,
       "elixir/elixir_stdlib/calendar_time.ex": 68.27,
       "elixir/elixir_stdlib/calendar_time_zone_database.ex": 26.99,
       "elixir/elixir_stdlib/code_fragment.ex": 60.89
@@ -2371,7 +2371,7 @@
       "java/springboot/Binder.java": -65.68,
       "java/springboot/JarLauncher.java": 6.34,
       "java/springboot/LICENSE.txt": -160.76,
-      "java/springboot/OnClassCondition.java": -134.67,
+      "java/springboot/OnClassCondition.java": -134.68,
       "java/springboot/ServletWebServerApplicationContext.java": -53.6,
       "java/springboot/SpringApplication.java": -57.51,
       "java/springboot/WebMvcAutoConfiguration.java": -69.84

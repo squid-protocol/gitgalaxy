@@ -1,7 +1,9 @@
 package __PACKAGE__.cobolrt.le;
 
 import __PACKAGE__.cobolrt.Field;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -27,6 +29,13 @@ import java.util.function.Supplier;
  *
  * A routine is a {@link Handler} (null: a null entry), a frame is any object, one per live activation, innermost first
  * ({@code frames}); an omitted fc or token is a null Field.
+ *
+ * The det port (#11114) reaches it through {@link #task()}: one instance per thread (run unit), whose frames are the
+ * activations of the programs that call these services, each pushed by {@link #enter()} on entry and popped by
+ * {@link #leave(Object)} on return (one new object per activation: ggframes.c's serial per cob_module enter). A program
+ * that calls none of them pushes no frame; it can hold no registration, so a CEESGL passes its frame by as an empty one.
+ * A handler is a sibling program entered with the four items as bytes ({@link #handler(Entry)}); its result_code is a
+ * 4-byte COMP-5 item in the order the oracle's native int has (little-endian), as ceecond.c reads it.
  */
 public final class Ceecond {
     /** A user-written condition handler: handler(c_ctok, token, result_code, new_condition). */
@@ -34,7 +43,59 @@ public final class Ceecond {
         void handle(byte[] cCtok, byte[] token, int[] resultCode, byte[] newCondition);
     }
 
+    /** A handler program's CALL entry over its four items' bytes; each array holds what the program left there. */
+    public interface Entry {
+        void call(byte[][] items);
+    }
+
     private static final int MAX = 64;
+    private static final ThreadLocal<Deque<Object>> STACK = ThreadLocal.withInitial(ArrayDeque::new);
+    private static final ThreadLocal<Ceecond> TASK = ThreadLocal.withInitial(() -> new Ceecond(() -> STACK.get().toArray()));
+
+    /** The run unit's instance (this thread's), its frames the activations {@link #enter()} pushed. */
+    public static Ceecond task() {
+        return TASK.get();
+    }
+
+    /** A new activation of a program that calls these services: its frame, innermost from now on. */
+    public static Object enter() {
+        Object frame = new Object();
+        STACK.get().push(frame);
+        return frame;
+    }
+
+    /** The activation `frame` returns (or is left by an exception): its frame, and with it its registrations, go. */
+    public static void leave(Object frame) {
+        STACK.get().removeFirstOccurrence(frame);
+    }
+
+    /**
+     * `entry` as a handler: c_ctok, token and new_condition as their bytes, result_code as a 4-byte int held in the
+     * handler program's COMP-5 order (`bigEndian`: z/OS order, as LE reads it; else the oracle's little-endian).
+     */
+    public static Handler handler(Entry entry, boolean bigEndian) {
+        return (cCtok, token, resultCode, newCondition) -> {
+            byte[] r = new byte[4];
+            put(r, resultCode[0], bigEndian);
+            byte[][] items = {cCtok, token, r, newCondition};
+            entry.call(items);
+            resultCode[0] = get(items[2], bigEndian);
+        };
+    }
+
+    private static void put(byte[] b, int v, boolean big) {
+        for (int k = 0; k < 4; k++) {
+            b[big ? 3 - k : k] = (byte) (v >> (8 * k));
+        }
+    }
+
+    private static int get(byte[] b, boolean big) {
+        int v = 0;
+        for (int k = 0; k < 4; k++) {
+            v |= (b[big ? 3 - k : k] & 0xFF) << (8 * k);
+        }
+        return v;
+    }
 
     private static final class Reg {
         Object frame;

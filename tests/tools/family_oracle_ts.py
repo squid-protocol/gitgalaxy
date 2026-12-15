@@ -105,6 +105,55 @@ _JS_TEST_MODULES = frozenset(
 )
 _JS_TEST_SCOPES = ("@testing-library/", "vitest/", "chai/")
 
+# The `test` family, Go: the standard `testing` package, testify, gomock, gomega / ginkgo, gotest.tools and gocheck.
+_GO_TEST_FAMILY = (
+    "def_test",
+    "test",
+    (
+        "a site that engages a testing framework: a function taking `testing.T` / `B` / `F` / `M` / `TB` or a no-argument "
+        "`TestX` suite method (one per declaration), a failing, case or fixture call on a testing value (`t.Errorf`, `t.Run`, "
+        "`t.Cleanup`), or a call through a testing framework's imported package (`assert.X(`), one site per chain"
+    ),
+    "test",
+)
+# A failing assertion, a case declaration (Run, Fuzz, the seed Add) or a fixture. Logging, skipping, Helper, Parallel,
+# Name and the timers engage nothing the contract names.
+_GO_TEST_CALLS = frozenset(
+    {
+        "Error",
+        "Errorf",
+        "Fatal",
+        "Fatalf",
+        "Fail",
+        "FailNow",
+        "Run",
+        "Fuzz",
+        "Add",
+        "Cleanup",
+        "Setenv",
+        "TempDir",
+        "Chdir",
+    }
+)
+_GO_TEST_PACKAGES = frozenset(
+    {
+        "testing",
+        "testing/quick",
+        "github.com/stretchr/testify/assert",
+        "github.com/stretchr/testify/require",
+        "github.com/stretchr/testify/mock",
+        "github.com/stretchr/testify/suite",
+        "github.com/golang/mock/gomock",
+        "go.uber.org/mock/gomock",
+        "github.com/onsi/gomega",
+        "github.com/onsi/ginkgo",
+        "github.com/onsi/ginkgo/v2",
+        "gotest.tools/assert",
+        "gotest.tools/v3/assert",
+        "gopkg.in/check.v1",
+    }
+)
+
 
 @dataclass(frozen=True)
 class Spec:
@@ -852,11 +901,87 @@ def _js_test_site(node) -> str | None:
     return None
 
 
+def _go_test_packages(node) -> dict[str, str]:
+    """Local name -> import path of the testing-framework packages the file of `node` imports (`testing` always bound)."""
+    while node.parent is not None:
+        node = node.parent
+    out = {"testing": "testing"}
+    stack = [c for c in node.children if c.type == "import_declaration"]
+    while stack:
+        n = stack.pop()
+        if n.type != "import_spec":
+            stack.extend(n.children)
+            continue
+        path = _text(n.child_by_field_name("path"))[1:-1]
+        if path not in _GO_TEST_PACKAGES:
+            continue
+        parts = path.split("/")
+        default = parts[-2] if re.fullmatch(r"v\d+", parts[-1]) else parts[-1].split(".v")[0]
+        out[_text(n.child_by_field_name("name")) or default] = path
+    return out
+
+
+def _go_testing_params(fn, packages: dict[str, str]) -> list[tuple[str, list[str]]]:
+    """(testing type, names) of each parameter of `fn` typed `testing.T` / `B` / `F` / `M` / `TB`, pointer or not."""
+    params = fn.child_by_field_name("parameters")
+    out: list[tuple[str, list[str]]] = []
+    for p in params.named_children if params is not None else ():
+        typ = p.child_by_field_name("type")
+        if typ is not None and typ.type == "pointer_type":
+            typ = next(iter(typ.named_children), None)
+        if typ is None or typ.type != "qualified_type":
+            continue
+        kind = _text(typ.child_by_field_name("name"))
+        if packages.get(_text(typ.child_by_field_name("package"))) == "testing" and kind in ("T", "B", "F", "M", "TB"):
+            out.append((kind, [_text(n) for n in p.children_by_field_name("name")]))
+    return out
+
+
+def _go_test_values(fn, packages: dict[str, str]) -> set[str]:
+    """The names `fn` or a literal inside it declares as a testing value (not `M`: `m.Run()` is the declared harness entry)."""
+    names: set[str] = set()
+    stack = [fn]
+    while stack:
+        node = stack.pop()
+        stack.extend(node.children)
+        if node.type in ("function_declaration", "method_declaration", "func_literal"):
+            names.update(n for kind, ns in _go_testing_params(node, packages) if kind != "M" for n in ns)
+    return names
+
+
+def _go_test_declaration(fn, packages: dict[str, str]) -> str | None:
+    """The site `fn`'s own signature is: a testing parameter, or a testify suite's `func (s *S) TestX()`."""
+    if _go_testing_params(fn, packages):
+        return "declaration"
+    params = fn.child_by_field_name("parameters")
+    if fn.type != "method_declaration" or (params is not None and params.named_children):
+        return None
+    m = re.match(r"(?:Test|Benchmark|Fuzz)", _text(fn.child_by_field_name("name")))
+    if m is None or m.string[m.end() : m.end() + 1].islower():
+        return None
+    return "suite-method"
+
+
+def _go_test_call(node, packages: dict[str, str], values: set[str]) -> str | None:
+    """The `test` token a call is a site of: a testing value's method or a framework package's function."""
+    fn = node.child_by_field_name("function")
+    if fn is None or fn.type != "selector_expression":
+        return None
+    operand = fn.child_by_field_name("operand")
+    if operand is None or operand.type != "identifier":
+        return None
+    name, method = _text(operand), _text(fn.child_by_field_name("field"))
+    if name in values:
+        return f"t.{method}" if method in _GO_TEST_CALLS else None
+    return f"{name}." if name in packages else None
+
+
 class TreeSitterOracle:
     def __init__(self, spec: Spec) -> None:
         self.spec = spec
         self.exts = spec.exts
         rows = _COMMON_FAMILIES + ((_JS_TEST_FAMILY,) if spec.ts_name in _JS_LANGS else ())
+        rows += (_GO_TEST_FAMILY,) if spec.ts_name == "go" else ()
         self.families = tuple(Family(*f) for f in rows if f[0] not in spec.skip_families)
         self._parser: Any = None
 
@@ -901,6 +1026,15 @@ class TreeSitterOracle:
             if tok:
                 tokens[key][tok] += 1
 
+        go_packages: dict[str, str] = {}
+        go_values: set[str] = set()
+        if spec.ts_name == "go":
+            go_packages = _go_test_packages(fn)
+            go_values = _go_test_values(fn, go_packages)
+            declared = _go_test_declaration(fn, go_packages)
+            if declared:
+                add("test", declared)
+
         stack = list(fn.children)
         while stack:
             node = stack.pop()
@@ -909,6 +1043,8 @@ class TreeSitterOracle:
                 continue
             t = node.type
             site = _js_test_site(node) if spec.ts_name in _JS_LANGS else None
+            if spec.ts_name == "go" and t == "call_expression":
+                site = _go_test_call(node, go_packages, go_values)
             if site:
                 add("test", site)
             if t in spec.branch_types:

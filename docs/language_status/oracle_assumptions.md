@@ -6949,9 +6949,26 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   used outside SET TO ENTRY / CEEHDLR / CEEHDLU; `SET TO ENTRY` of an identifier or a program outside the source.
   DBB epscsmrd keeps its handler holes: it passes `ADDRESS OF` a record as a POINTER token and its handler's result is
   `BINARY`.
+- **The resume-cursor pair** (#11114; `Ceecond.srp` / `mrce` / `resumePoint`, same rule `RT-LE-CONDITION-HANDLING`, and
+  `CEE3SRP` / `CEEMRCE` in `ceecond.c`). Programming Reference (z/OS 2.5, SA38-0683-50): CEE3SRP "sets the resume point
+  at the next instruction" (in COBOL, the SERVICE LABEL) and returns a resume_token; CEEMRCE, called from a user
+  condition handler with that token, moves the resume cursor to it, and the handler's result_code 10 then resumes
+  there; an unrecognised label gives CEE07V (severity 2, message 255); the machine state block is freed when its frame
+  returns and its later use is "unpredictable". Assumed, beyond (1) to (8): (9) the token is a serial number, four
+  big-endian bytes, 1 up; (10) the cursor belongs to one CEESGL, starts unmoved, and survives a percolation to a later
+  handler (a result 20 or 21); (11) a token never issued gives CEE07V, with the cursor unmoved. Refused by name (exit
+  98): CEE3SRP or CEEMRCE with no frame source or an omitted resume_token; CEEMRCE outside a handler; CEE3SRP inside a
+  handler; a token whose frame has returned (IBM: unpredictable); a result 10 that resumes at a point of an earlier
+  frame than the handler's signalling one (it needs exit-DSA unwinding, which IBM documents and the model does not
+  have); a moved cursor that no handler resumed at; more than 64 live points. CEE390 (frame not found) is
+  unreachable: the frame source always names the caller. `test_le_resume_cursor_11114.py` drives 16 scenarios through
+  both twins (the 64-point limit is not exercised) and requires equal stdout, exit code and refusal text. Not linked: `dyncall.REFUSED_BY_NAME` still refuses
+  `CEE3SRP` / `CEEMRCE`, as nothing lowers a SERVICE LABEL (the `le-recovery-point` refusal) and a COBOL
+  RETURN-CODE after a resume is "unpredictable" (IBM), so no translated program could be compared yet.
 - **Remaining slices.** The harness link line (ceecond.c and ggframes.c linked when a source calls the services, a new
-  evidence component, so `oracle:le` records stay current); a POINTER / `ADDRESS OF` token; CEEMRCE / CEE3SRP (moving
-  the resume cursor, and the resume into an XML PARSE processing procedure), CEEMGET (IGZ message text is IBM's),
+  evidence component, so `oracle:le` records stay current); SERVICE LABEL lowering and the CEE3SRP / CEEMRCE link into
+  the det port; a POINTER / `ADDRESS OF` token (epscsmrd's RECOVERY-POINT is a POINTER, the model's token is 4 bytes);
+  the resume into an XML PARSE processing procedure, CEEMGET (IGZ message text is IBM's),
   dynamic calls of the services, promote and fix-up, nested conditions and ERRCOUNT.
   Other epscsmrd holes, not LE: its two GETMAINs without INITIMG (X47: refused, IBM gives no default contents) and EPSCSMRI's
   national text (refused at the source, #4462; C11). `SOAPFAULT CREATE` is modelled by #11071 (X84).

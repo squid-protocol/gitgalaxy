@@ -124844,6 +124844,7 @@
           "string",
           "batch_compacttype",
           "eltype",
+          "@sprintf",
           "print",
           "ismissing",
           "strip",
@@ -124909,11 +124910,15 @@
         "show@395": [
           "_verify_kwargs_for_html",
           "parent",
+          "nrow",
+          "ncol",
           "_show"
         ],
         "show@402": [
           "_verify_kwargs_for_html",
           "parent",
+          "nrow",
+          "ncol",
           "_show"
         ],
         "show@530": [],
@@ -124943,6 +124948,7 @@
           "enumerate",
           "findall",
           "join",
+          "@assert",
           "Symbol",
           "hasproperty",
           "repeated",
@@ -125054,6 +125060,7 @@
           "enumerate",
           "firstindex",
           "_onebased_check_error",
+          "@assert",
           "_columns"
         ],
         "mapcols@463": [
@@ -125122,6 +125129,7 @@
           "ncol",
           "_merge_matching_table_note_metadata!",
           "length",
+          "@assert",
           "columnindex",
           "findfirst",
           "allocatecolumn",
@@ -125137,12 +125145,16 @@
         ],
         "show@339": [
           "parent",
+          "nrow",
+          "ncol",
           "_show"
         ],
         "show@354": [],
         "show@365": [],
         "show@376": [
           "parent",
+          "nrow",
+          "ncol",
           "_show"
         ],
         "show@391": [],
@@ -125157,11 +125169,15 @@
         "size@81": [
           "parent"
         ],
-        "summary@188": [],
+        "summary@188": [
+          "length"
+        ],
         "summary@189": [
           "print"
         ],
-        "summary@20": [],
+        "summary@20": [
+          "length"
+        ],
         "summary@21": [
           "print"
         ],
@@ -125218,6 +125234,7 @@
         "_unstack@559": [
           "find_group_row",
           "length",
+          "@assert",
           "groupcols",
           "_names",
           "any",
@@ -125355,6 +125372,7 @@
           "index",
           "only",
           "unique!",
+          "@assert",
           "hasproperty",
           "groupby",
           "check_aggregate",
@@ -125375,6 +125393,7 @@
       "julia/dataframes_jl/abstractdataframe_selectionfast.jl": {
         "_fast_row_aggregate_collect@137": [
           "length",
+          "@assert",
           "all",
           "fun",
           "_populate_v!"
@@ -125433,6 +125452,7 @@
           "disallowmissing"
         ],
         "_populate_v!@130": [
+          "@inbounds",
           "copy"
         ],
         "_sum_fast@159": [
@@ -125564,6 +125584,7 @@
       },
       "julia/dataframes_jl/abstractdataframe_show.jl": {
         "Anonymous_Block_[Truncated]@147": [
+          "@static",
           "pkgversion",
           "_check_consistency",
           "names",
@@ -125645,6 +125666,7 @@
           "ArgumentError"
         ],
         "batch_compacttype@66": [
+          "@assert",
           "length",
           "map",
           "get!",
@@ -125728,15 +125750,23 @@
           "is_complex",
           "index",
           "_getcol",
+          "@assert",
           "push!",
           "allunique"
         ],
         "_sortperm@613": [],
         "_sortperm@615": [],
-        "col_ordering@122": [],
-        "col_ordering@124": [],
+        "col_ordering@122": [
+          "@inline"
+        ],
+        "col_ordering@124": [
+          "@inline",
+          "@inbounds"
+        ],
         "col_ordering@148": [],
-        "col_ordering@149": [],
+        "col_ordering@149": [
+          "@inbounds"
+        ],
         "defalg@314": [],
         "defalg@318": [
           "isbitstype"
@@ -125761,7 +125791,8 @@
           "ArgumentError"
         ],
         "is_complex@754": [
-          "haskey"
+          "haskey",
+          "@assert"
         ],
         "issorted@409": [
           "All",
@@ -125777,14 +125808,18 @@
         "lt@129": [
           "length",
           "unstable_lt",
+          "@inbounds",
           "col_ordering",
           "first",
           "DFPerm",
           "ord_tail",
           "tail"
         ],
-        "ord_tail@123": [],
+        "ord_tail@123": [
+          "@inline"
+        ],
         "ord_tail@125": [
+          "@inline",
           "tail"
         ],
         "order@70": [],
@@ -125847,6 +125882,7 @@
           "_sortperm"
         ],
         "sort@519": [
+          "@inline",
           "All",
           "sortperm",
           "view"
@@ -125870,6 +125906,7 @@
         "to_scalar@416": [],
         "unstable_lt@151": [
           "col_ordering",
+          "@inbounds",
           "lt"
         ]
       },
@@ -125882,12 +125919,14 @@
         "_and@3": [],
         "_and@5": [
           "findfirst",
+          "@assert",
           "ismissing",
           "throw",
           "ArgumentError"
         ],
         "_and_long@20": [],
         "_and_long@22": [
+          "@assert",
           "ismissing",
           "throw",
           "ArgumentError"
@@ -125896,6 +125935,7 @@
         "_and_long_missing@50": [],
         "_and_long_missing@51": [],
         "_and_long_missing@53": [
+          "@assert",
           "throw",
           "ArgumentError"
         ],
@@ -125908,12 +125948,14 @@
         "_and_missing@38": [],
         "_and_missing@40": [
           "findfirst",
+          "@assert",
           "throw",
           "ArgumentError"
         ],
         "_get_subset_conditions@109": [
           "select",
           "parent",
+          "@assert",
           "ncol",
           "length",
           "eachcol",
@@ -125936,6 +125978,7 @@
           "Symbol",
           "first",
           "last",
+          "@assert",
           "assert_bool_vec",
           "throw",
           "ArgumentError",
@@ -125943,17 +125986,20 @@
         ],
         "assert_bool_vec@62": [],
         "assert_bool_vec@64": [
+          "@nospecialize",
           "fun",
           "throw",
           "ArgumentError"
         ],
         "subset!@472": [
+          "@nospecialize",
           "_preprocess_subset_args",
           "isempty",
           "_get_subset_conditions",
           "deleteat!"
         ],
         "subset!@480": [
+          "@nospecialize",
           "parent",
           "_preprocess_subset_args",
           "isempty",
@@ -125965,11 +126011,14 @@
           "_get_subset_conditions",
           "deleteat!",
           "fill",
+          "@inbounds",
+          "@assert",
           "sum",
           "cumsum",
           "eachindex"
         ],
         "subset@278": [
+          "@nospecialize",
           "_preprocess_subset_args",
           "isempty",
           "axes",
@@ -125977,6 +126026,7 @@
           "view"
         ],
         "subset@290": [
+          "@nospecialize",
           "parent",
           "_preprocess_subset_args",
           "isempty",
@@ -125988,7 +126038,9 @@
           "_get_subset_conditions",
           "view",
           "length",
+          "@assert",
           "fill",
+          "@inbounds",
           "sum",
           "cumsum",
           "eachindex",
@@ -126025,16 +126077,20 @@
           "last",
           "any",
           "row_group_slots!",
-          "Val"
+          "Val",
+          "@inbounds",
+          "@assert"
         ],
         "unique!@376": [],
         "unique!@378": [],
         "unique!@380": [],
         "unique@295": [
+          "@inline",
           "nonunique",
           "view"
         ],
         "unique@301": [
+          "@inline",
           "nonunique",
           "view"
         ]
@@ -126049,7 +126105,9 @@
           "enumerate",
           "_names",
           "nthreads",
+          "@sync",
           "eachindex",
+          "@spawn",
           "_preprocess_column",
           "firstindex",
           "_onebased_check_error",
@@ -126132,6 +126190,7 @@
           "firstindex",
           "_onebased_check_error",
           "length",
+          "@assert",
           "corrupt_msg"
         ],
         "_check_consistency@499": [
@@ -126150,6 +126209,7 @@
           "nrow",
           "deleteat!",
           "length",
+          "@assert",
           "findall",
           "corrupt_msg"
         ],
@@ -126170,6 +126230,7 @@
           "ArgumentError"
         ],
         "_replace_columns!@1447": [
+          "@assert",
           "ncol",
           "nrow",
           "copy!",
@@ -126186,7 +126247,9 @@
         "_threaded_getindex@565": [
           "length",
           "nthreads",
+          "@sync",
           "eachindex",
+          "@spawn",
           "DataFrame"
         ],
         "_try_select_no_copy@1559": [
@@ -126202,6 +126265,7 @@
           "last",
           "fill!",
           "allocatecolumn",
+          "@assert",
           "length",
           "all",
           "Int",
@@ -126297,42 +126361,58 @@
           "_drop_all_nonnote_metadata!"
         ],
         "getindex@508": [
+          "@inline",
           "_columns",
-          "axes",
-          "throw",
-          "BoundsError"
-        ],
-        "getindex@522": [
-          "index",
+          "@boundscheck",
           "axes",
           "throw",
           "BoundsError",
+          "@inbounds"
+        ],
+        "getindex@522": [
+          "@inline",
+          "index",
+          "@boundscheck",
+          "axes",
+          "throw",
+          "BoundsError",
+          "@inbounds",
           "_columns"
         ],
         "getindex@532": [
+          "@inline",
           "index",
+          "@boundscheck",
           "axes",
           "throw",
           "BoundsError",
+          "@inbounds",
           "_columns"
         ],
-        "getindex@540": [],
+        "getindex@540": [
+          "@inline"
+        ],
         "getindex@544": [
           "index",
           "copy",
           "_columns"
         ],
         "getindex@550": [
+          "@inline",
           "_columns",
+          "@boundscheck",
           "axes",
           "throw",
-          "BoundsError"
+          "BoundsError",
+          "@inbounds"
         ],
         "getindex@558": [
           "index",
           "_columns"
         ],
         "getindex@581": [
+          "@inline",
+          "@boundscheck",
           "axes",
           "throw",
           "BoundsError",
@@ -126348,6 +126428,8 @@
           "_copy_all_note_metadata!"
         ],
         "getindex@607": [
+          "@inline",
+          "@boundscheck",
           "axes",
           "throw",
           "BoundsError",
@@ -126360,7 +126442,9 @@
           "_threaded_getindex",
           "_copy_all_note_metadata!"
         ],
-        "getindex@625": [],
+        "getindex@625": [
+          "@inline"
+        ],
         "getindex@629": [],
         "getindex@633": [],
         "hcat!@1198": [
@@ -126490,6 +126574,7 @@
           "insert_single_entry!"
         ],
         "setindex!@705": [
+          "@eval",
           "index",
           "length",
           "throw",
@@ -126498,11 +126583,13 @@
           "_drop_all_nonnote_metadata!"
         ],
         "setindex!@724": [
+          "@eval",
           "index",
           "copy",
           "_drop_all_nonnote_metadata!"
         ],
         "setindex!@742": [
+          "@eval",
           "index",
           "view",
           "_names",
@@ -126512,6 +126599,7 @@
           "_drop_all_nonnote_metadata!"
         ],
         "setindex!@759": [
+          "@eval",
           "index",
           "view",
           "_names",
@@ -126520,6 +126608,7 @@
           "enumerate"
         ],
         "setindex!@779": [
+          "@eval",
           "index",
           "size",
           "length",
@@ -126547,6 +126636,7 @@
           "symdiff",
           "isempty",
           "findall",
+          "@assert",
           "join",
           "setdiff",
           "nrow",
@@ -126565,6 +126655,7 @@
           "repeated",
           "length",
           "deleteat!",
+          "@error",
           "rethrow"
         ],
         "_dfr_row_inserter!@846": [
@@ -126581,6 +126672,7 @@
           "pop!",
           "popfirst!",
           "deleteat!",
+          "@assert",
           "_names",
           "AssertionError",
           "pushhelper!",
@@ -126598,6 +126690,7 @@
           "enumerate",
           "zip",
           "_columns",
+          "@assert",
           "eltype",
           "promote_type",
           "push!",
@@ -126610,10 +126703,13 @@
           "pop!",
           "popfirst!",
           "deleteat!",
+          "@error",
+          "_names",
           "rethrow",
           "_drop_all_nonnote_metadata!"
         ],
         "_row_inserter!@909": [
+          "@assert",
           "throw",
           "ArgumentError",
           "join",
@@ -126643,6 +126739,7 @@
           "push!",
           "pushfirst!",
           "insert!",
+          "@error",
           "rethrow",
           "similar",
           "firstindex",
@@ -126654,6 +126751,7 @@
           "columnindex"
         ],
         "append!@106": [
+          "@nospecialize",
           "throw",
           "ArgumentError",
           "foldl",
@@ -126683,7 +126781,9 @@
           "nrow",
           "_row_inserter!"
         ],
-        "inserthelper!@843": [],
+        "inserthelper!@843": [
+          "@noinline"
+        ],
         "prepend!@214": [],
         "prepend!@218": [
           "throw",
@@ -126691,12 +126791,14 @@
           "DataFrame"
         ],
         "prepend!@227": [
+          "@nospecialize",
           "throw",
           "ArgumentError",
           "foldr",
           "collect"
         ],
         "push!@1103": [
+          "@nospecialize",
           "throw",
           "ArgumentError",
           "count",
@@ -126711,6 +126813,7 @@
         "push!@819": [],
         "push!@887": [],
         "pushfirst!@1120": [
+          "@nospecialize",
           "throw",
           "ArgumentError",
           "count",
@@ -126724,8 +126827,12 @@
         ],
         "pushfirst!@824": [],
         "pushfirst!@893": [],
-        "pushfirsthelper!@840": [],
-        "pushhelper!@837": []
+        "pushfirsthelper!@840": [
+          "@noinline"
+        ],
+        "pushhelper!@837": [
+          "@noinline"
+        ]
       },
       "julia/dataframes_jl/dataframerow_dataframerow.jl": {
         "Array@410": [
@@ -126733,11 +126840,13 @@
         ],
         "Array@411": [],
         "Base@458": [
+          "@eval",
           "_equal_names",
           "all",
           "zip"
         ],
         "Base@468": [
+          "@eval",
           "length",
           "throw",
           "ArgumentError",
@@ -126753,6 +126862,7 @@
           "parent"
         ],
         "DataFrameRow@101": [
+          "@boundscheck",
           "axes",
           "throw",
           "BoundsError",
@@ -126760,11 +126870,13 @@
           "SubIndex",
           "parent",
           "parentcols",
+          "@inbounds",
           "rows"
         ],
         "DataFrameRow@113": [],
         "DataFrameRow@116": [],
         "DataFrameRow@91": [
+          "@boundscheck",
           "axes",
           "throw",
           "BoundsError",
@@ -126925,6 +127037,7 @@
           "getfield"
         ],
         "setindex!@228": [
+          "@eval",
           "index",
           "length",
           "throw",
@@ -126940,6 +127053,7 @@
           "zip",
           "findall",
           "collect",
+          "join",
           "pairs",
           "_drop_all_nonnote_metadata!"
         ],
@@ -126981,6 +127095,7 @@
         "show@34": [
           "_verify_kwargs_for_html",
           "parentindices",
+          "length",
           "_show",
           "view",
           "parent"
@@ -127101,6 +127216,7 @@
       },
       "julia/dataframes_jl/groupeddataframe_complextransforms.jl": {
         "_combine_multicol@8": [
+          "@assert",
           "only",
           "length",
           "fillfirst!",
@@ -127108,6 +127224,7 @@
           "wrap"
         ],
         "_combine_rows_with_first!@244": [
+          "@assert",
           "length",
           "fill_row!",
           "isthreadsafe",
@@ -127118,6 +127235,7 @@
           "ReentrantLock",
           "fill",
           "enumerate",
+          "@spawn_or_run_task",
           "_combine_rows_with_first_task!",
           "first",
           "last",
@@ -127136,14 +127254,17 @@
           "eltype",
           "promote_type",
           "allocatecolumn",
-          "copyto!"
+          "copyto!",
+          "@assert"
         ],
         "_combine_tables_with_first!@357": [
           "length",
+          "@assert",
           "_ncol",
           "append_rows!",
           "append_const!",
           "_nrow",
+          "@inbounds",
           "wrap_table",
           "do_call",
           "isempty",
@@ -127158,6 +127279,7 @@
           "copyto!"
         ],
         "_combine_with_first@24": [
+          "@assert",
           "length",
           "eltype",
           "eachcol",
@@ -127201,16 +127323,21 @@
         "append_rows!@338": [
           "throw",
           "ArgumentError",
+          "propertynames",
+          "@inbounds",
           "_get_col",
           "eltype",
           "promote_type"
         ],
         "do_append!@330": [
+          "@inline",
           "append!"
         ],
         "fill_row!@105": [
           "throw",
           "ArgumentError",
+          "propertynames",
+          "@inbounds",
           "getcolumn",
           "eltype",
           "promote_type"
@@ -127255,6 +127382,7 @@
           "Aggregate"
         ],
         "copyto_widen!@138": [
+          "@inbounds",
           "eachindex",
           "promote_type",
           "allocatecolumn",
@@ -127262,6 +127390,7 @@
         ],
         "groupreduce!@152": [
           "safepoint",
+          "@inbounds",
           "condf",
           "eltype",
           "f",
@@ -127277,6 +127406,7 @@
           "eltype",
           "throw",
           "ErrorException",
+          "@inbounds",
           "initf",
           "nonmissingtype",
           "adjust",
@@ -127284,6 +127414,7 @@
           "ArgumentError",
           "nameof",
           "parentmodule",
+          "@assert",
           "copy",
           "isconcretetype",
           "copyto_widen!",
@@ -127293,6 +127424,7 @@
         "groupreduce@230": [],
         "groupreduce@235": [],
         "groupreduce_init@112": [
+          "@assert",
           "isnothing",
           "nonmissingtype",
           "similar",
@@ -127332,11 +127464,13 @@
           "zip"
         ],
         "Base@700": [
+          "@eval",
           "_equal_names",
           "all",
           "zip"
         ],
         "Base@712": [
+          "@eval",
           "length",
           "throw",
           "ArgumentError",
@@ -127437,35 +127571,42 @@
         ],
         "corrupt_msg@290": [],
         "filter@1181": [
+          "@inline",
           "f",
           "DataFrame"
         ],
         "filter@1186": [
+          "@inline",
           "_filter_helper_gdf",
           "parent",
           "DataFrame"
         ],
         "filter@1193": [
+          "@inline",
           "index",
           "parent",
           "DataFrame"
         ],
         "filter@1199": [
+          "@inline",
           "index",
           "parent",
           "DataFrame"
         ],
         "filter@1205": [
+          "@inline",
           "index",
           "parent",
           "DataFrame"
         ],
         "filter@1211": [
+          "@inline",
           "_filter_helper_gdf",
           "parent",
           "DataFrame"
         ],
         "filter@1232": [
+          "@inline",
           "index",
           "parent",
           "select",
@@ -127497,6 +127638,7 @@
           "zeros",
           "length",
           "eachindex",
+          "@inbounds",
           "GroupedDataFrame",
           "copy",
           "ReentrantLock"
@@ -127520,6 +127662,7 @@
           "to_indices"
         ],
         "getproperty@298": [
+          "@assert",
           "length",
           "getfield",
           "nrow",
@@ -127720,9 +127863,15 @@
           "BoundsError",
           "findall"
         ],
-        "to_indices@916": [],
-        "to_indices@919": [],
-        "to_indices@922": [],
+        "to_indices@916": [
+          "@inline"
+        ],
+        "to_indices@919": [
+          "@inline"
+        ],
+        "to_indices@922": [
+          "@inline"
+        ],
         "valuecols@509": [
           "issubset",
           "_names",
@@ -127748,6 +127897,7 @@
           "string",
           "groupcols",
           "write",
+          "nameof",
           "size",
           "repr",
           "MIME",
@@ -127763,6 +127913,7 @@
           "string",
           "groupcols",
           "write",
+          "nameof",
           "size",
           "repr",
           "MIME",
@@ -127793,6 +127944,7 @@
           "html_escape",
           "groupcols",
           "write",
+          "nameof",
           "first",
           "_show",
           "latex_escape",
@@ -127809,7 +127961,9 @@
         "_agg2idx_map_helper@200": [
           "fill",
           "length",
-          "enumerate"
+          "@inbounds",
+          "enumerate",
+          "@assert"
         ],
         "_combine@669": [
           "isempty",
@@ -127823,6 +127977,7 @@
         ],
         "_combine_prepare@26": [
           "isempty",
+          "@assert",
           "throw",
           "ArgumentError",
           "push!",
@@ -127835,6 +127990,7 @@
           "findfirst",
           "throw",
           "ArgumentError",
+          "collect",
           "normalize_selection",
           "index",
           "parent",
@@ -127843,6 +127999,7 @@
           "_names",
           "_combine",
           "_copy_table_note_metadata!",
+          "@assert",
           "ncol",
           "length",
           "enumerate",
@@ -127863,6 +128020,7 @@
           "gen_groups"
         ],
         "_combine_process_agg@224": [
+          "@assert",
           "isagg",
           "last",
           "first",
@@ -127878,6 +128036,7 @@
         ],
         "_combine_process_callable@371": [
           "only",
+          "@assert",
           "length",
           "cs_i",
           "similar",
@@ -127891,6 +128050,7 @@
           "push!"
         ],
         "_combine_process_groupindices@257": [
+          "@assert",
           "first",
           "isempty",
           "last",
@@ -127908,12 +128068,14 @@
           "throw",
           "ArgumentError",
           "haskey",
+          "@assert",
           "TransformationResult",
           "copy",
           "only",
           "push!"
         ],
         "_combine_process_pair@611": [
+          "@assert",
           "columntable",
           "select",
           "ntuple",
@@ -127926,6 +128088,7 @@
         ],
         "_combine_process_pair_astable@512": [
           "only",
+          "@assert",
           "_combine_with_first",
           "wrap",
           "length",
@@ -127944,6 +128107,7 @@
           "push!"
         ],
         "_combine_process_pair_symbol@424": [
+          "@assert",
           "only",
           "throw",
           "ArgumentError",
@@ -127955,12 +128119,15 @@
           "parent"
         ],
         "_combine_process_proprow@286": [
+          "@assert",
           "first",
           "isempty",
           "last",
           "getfield",
           "zeros",
           "length",
+          "@inbounds",
+          "@simd",
           "popfirst!",
           "sum"
         ],
@@ -127969,12 +128136,18 @@
           "eachcol"
         ],
         "combine@844": [
+          "@nospecialize",
           "throw",
           "ArgumentError"
         ],
-        "combine@854": [],
-        "combine@861": [],
+        "combine@854": [
+          "@nospecialize"
+        ],
+        "combine@861": [
+          "@nospecialize"
+        ],
         "expand_res_astable@494": [
+          "@noinline",
           "all",
           "throw",
           "ArgumentError",
@@ -127985,6 +128158,7 @@
         ],
         "fillfirst!@146": [
           "getfield",
+          "@inbounds",
           "eachindex",
           "nrow",
           "condf",
@@ -127995,7 +128169,8 @@
         ],
         "gen_groups@12": [
           "zeros",
-          "length"
+          "length",
+          "@inbounds"
         ],
         "isspecialtransform@599": [
           "first",
@@ -128003,28 +128178,36 @@
           "last"
         ],
         "prepare_idx_keeprows@652": [
-          "zip"
+          "zip",
+          "@assert"
         ],
         "reorder_cols!@824": [
           "similar",
           "zip",
+          "@inbounds",
+          "@assert",
           "length",
           "TransformationResult"
         ],
         "select!@929": [
+          "@nospecialize",
           "throw",
           "ArgumentError"
         ],
         "select!@937": [
+          "@nospecialize",
           "parent",
           "select",
-          "_replace_columns!"
+          "_replace_columns!",
+          "@assert"
         ],
         "select@882": [
+          "@nospecialize",
           "throw",
           "ArgumentError"
         ],
         "select@892": [
+          "@nospecialize",
           "_combine_prepare",
           "map",
           "broadcast_pair",
@@ -128032,21 +128215,26 @@
           "_dealias_dataframe!"
         ],
         "transform!@955": [
+          "@nospecialize",
           "throw",
           "ArgumentError"
         ],
         "transform!@963": [
+          "@nospecialize",
           "parent",
           "select",
           "select!",
           "propertynames",
-          "_replace_columns!"
+          "_replace_columns!",
+          "@assert"
         ],
         "transform@906": [
+          "@nospecialize",
           "throw",
           "ArgumentError"
         ],
         "transform@916": [
+          "@nospecialize",
           "select",
           "select!",
           "parent",
@@ -128059,11 +128247,13 @@
           "IndexLinear"
         ],
         "IntegerRefpool@116": [
+          "@assert",
           "typemax"
         ],
         "_reduce_or!@264": [
           "length",
           "view",
+          "@spawn",
           "fetch"
         ],
         "allunique@133": [],
@@ -128073,22 +128263,29 @@
         ],
         "compute_indices@476": [
           "zeros",
+          "@inbounds",
           "length",
           "copyto!",
           "enumerate",
           "popfirst!"
         ],
         "getindex@103": [
+          "@inline",
+          "@boundscheck",
           "checkbounds",
+          "@inbounds",
           "eltype",
           "Int"
         ],
         "getindex@125": [
+          "@inline",
+          "@boundscheck",
           "checkbounds",
           "Int"
         ],
         "hashrows@59": [
           "length",
+          "@static",
           "UInt",
           "fill",
           "enumerate",
@@ -128100,11 +128297,15 @@
           "length",
           "refarray",
           "firstindex",
+          "@spawn_for_chunks",
           "eachindex",
+          "@inbounds",
           "hash"
         ],
         "hashrows_col!@3": [
+          "@spawn_for_chunks",
           "eachindex",
+          "@inbounds",
           "hash",
           "length",
           "ismissing"
@@ -128140,15 +128341,18 @@
           "last"
         ],
         "row_group_slots!@211": [
+          "@assert",
           "length",
           "hashrows",
           "max",
           "leading_zeros",
           "zeros",
+          "@inbounds",
           "eachindex",
           "isequal_row"
         ],
         "row_group_slots!_[Truncated]@283": [
+          "@assert",
           "all",
           "length",
           "map",
@@ -128179,6 +128383,9 @@
           "firstindex",
           "sortperm",
           "invpermute!",
+          "@sync",
+          "@spawn",
+          "@inbounds",
           "sum",
           "Int",
           "_reduce_or!",
@@ -128195,6 +128402,7 @@
           "IndexLinear"
         ],
         "OnCol@18": [
+          "@assert",
           "length",
           "all",
           "firstindex",
@@ -128203,18 +128411,23 @@
         "OnColRow@8": [],
         "_innerjoin_dup@379": [
           "length",
+          "@inbounds",
           "get",
+          "@assert",
           "_innerjoin_postprocess"
         ],
         "_innerjoin_dup_int@403": [
           "length",
+          "@inbounds",
           "Int",
+          "@assert",
           "_innerjoin_postprocess_int"
         ],
         "_innerjoin_postprocess@446": [
           "zeros",
           "sizehint!",
           "compute_join_indices!",
+          "@inbounds",
           "enumerate",
           "get",
           "resize!"
@@ -128223,6 +128436,7 @@
           "zeros",
           "sizehint!",
           "compute_join_indices!",
+          "@inbounds",
           "enumerate",
           "Int",
           "resize!"
@@ -128237,6 +128451,7 @@
           "checked_add",
           "checked_mul",
           "resize!",
+          "@inbounds",
           "isless"
         ],
         "_innerjoin_unsorted@278": [
@@ -128261,6 +128476,7 @@
           "_innerjoin_unsorted",
           "Int",
           "zeros",
+          "@inbounds",
           "enumerate",
           "_innerjoin_dup_int",
           "sizehint!",
@@ -128268,6 +128484,7 @@
         ],
         "_prehash@40": [
           "resize!",
+          "@static",
           "UInt",
           "fill!",
           "reverse",
@@ -128275,28 +128492,35 @@
         ],
         "_semijoin_dup@706": [
           "length",
+          "@inbounds",
           "get",
+          "@assert",
           "_semijoin_postprocess"
         ],
         "_semijoin_dup_int@733": [
           "length",
+          "@inbounds",
           "Int",
+          "@assert",
           "_semijoin_postprocess_int"
         ],
         "_semijoin_postprocess@761": [
           "zeros",
           "compute_join_indices!",
+          "@inbounds",
           "enumerate",
           "get"
         ],
         "_semijoin_postprocess_int@783": [
           "zeros",
           "compute_join_indices!",
+          "@inbounds",
           "enumerate",
           "Int"
         ],
         "_semijoin_sorted@569": [
           "length",
+          "@assert",
           "find_next_range",
           "isequal",
           "isless"
@@ -128304,10 +128528,12 @@
         "_semijoin_unsorted@609": [
           "length",
           "_prehash",
+          "@assert",
           "sizehint!",
           "min",
           "typemax",
           "push!",
+          "@inbounds",
           "enumerate",
           "haskey",
           "_semijoin_dup",
@@ -128323,11 +128549,13 @@
           "_semijoin_unsorted",
           "Int",
           "zeros",
+          "@inbounds",
           "enumerate",
           "_semijoin_dup_int"
         ],
         "check_mapping_allowed@98": [],
         "compute_join_indices!@430": [
+          "@inbounds",
           "cumsum!",
           "enumerate",
           "push!",
@@ -128351,7 +128579,9 @@
           "error"
         ],
         "find_next_range@206": [
+          "@inline",
           "length",
+          "@inbounds",
           "isequal"
         ],
         "find_semi_rows@814": [
@@ -128366,16 +128596,28 @@
           "error"
         ],
         "getindex@31": [
+          "@inline",
+          "@boundscheck",
           "checkbounds",
           "OnColRow"
         ],
-        "hash@37": [],
-        "isequal@56": [],
+        "hash@37": [
+          "@inline",
+          "@inbounds"
+        ],
+        "isequal@56": [
+          "@inline",
+          "@inbounds"
+        ],
         "isequal@66": [],
         "isless@71": [
+          "@inline",
+          "@inbounds",
           "isequal"
         ],
-        "isless@86": [],
+        "isless@86": [
+          "@inline"
+        ],
         "map2refs@107": [
           "refpool",
           "firstindex",
@@ -128385,7 +128627,9 @@
           "Val",
           "Int"
         ],
-        "map_refarray@103": [],
+        "map_refarray@103": [
+          "@noinline"
+        ],
         "prepare_on_col@91": [
           "throw",
           "ArgumentError"
@@ -128405,22 +128649,28 @@
           "check_mapping_allowed",
           "map2refs",
           "zip",
+          "@assert",
           "nonmissingtype",
           "eltype",
           "isconcretetype",
           "prepare_on_col"
         ],
-        "size@29": []
+        "size@29": [
+          "@inline"
+        ]
       },
       "julia/dataframes_jl/join_inplace.jl": {
         "_map_leftjoin_ixs@171": [
           "zeros",
+          "@inbounds",
           "zip",
           "throw",
           "ArgumentError"
         ],
         "compose_joined_rcol!@184": [
+          "@assert",
           "length",
+          "@inbounds",
           "enumerate"
         ],
         "leftjoin!@97": [
@@ -128472,6 +128722,7 @@
           "axes",
           "throw",
           "DimensionMismatch",
+          "@inbounds",
           "eachindex",
           "CartesianIndex"
         ],
@@ -128529,6 +128780,7 @@
           "CartesianIndex",
           "similar",
           "copyto_widen!",
+          "@assert",
           "_merge_matching_table_note_metadata!",
           "all",
           "colmetadatakeys",
@@ -128540,6 +128792,7 @@
         ],
         "copyto!@194": [
           "index",
+          "@assert",
           "is_column_insertion_allowed",
           "materialize",
           "similar",
@@ -128684,14 +128937,21 @@
           "BoundsError",
           "ArgumentError"
         ],
-        "SubIndex@564": [],
+        "SubIndex@564": [
+          "@inline"
+        ],
         "SubIndex@567": [],
-        "_getindex_cols@240": [],
+        "_getindex_cols@240": [
+          "@inline"
+        ],
         "_getindex_cols@241": [
+          "@inline",
           "findall",
           "names"
         ],
-        "_getindex_cols@243": [],
+        "_getindex_cols@243": [
+          "@inline"
+        ],
         "_levenshtein@299": [
           "collect",
           "length",
@@ -128704,8 +128964,10 @@
         "_norm_eq@341": [
           "get",
           "zip",
+          "@assert",
           "throw",
           "ArgumentError",
+          "UInt32",
           "AssertionError"
         ],
         "add_names@454": [
@@ -128746,15 +129008,21 @@
           "max",
           "searchsortedlast"
         ],
-        "getindex@183": [],
-        "getindex@186": [],
+        "getindex@183": [
+          "@inline"
+        ],
+        "getindex@186": [
+          "@inline"
+        ],
         "getindex@189": [
+          "@inline",
           "length",
           "throw",
           "BoundsError",
           "Int"
         ],
         "getindex@196": [
+          "@inline",
           "isempty",
           "extrema",
           "throw",
@@ -128764,6 +129032,7 @@
           "ArgumentError"
         ],
         "getindex@209": [
+          "@inline",
           "isempty",
           "extrema",
           "throw",
@@ -128772,39 +129041,57 @@
           "allunique",
           "ArgumentError"
         ],
-        "getindex@222": [],
+        "getindex@222": [
+          "@inline"
+        ],
         "getindex@224": [
+          "@inline",
           "OneTo",
           "length"
         ],
-        "getindex@225": [],
+        "getindex@225": [
+          "@inline"
+        ],
         "getindex@228": [
+          "@inline",
           "eltype",
           "unique",
           "setdiff"
         ],
-        "getindex@234": [],
-        "getindex@236": [],
-        "getindex@237": [],
+        "getindex@234": [
+          "@inline"
+        ],
+        "getindex@236": [
+          "@inline"
+        ],
+        "getindex@237": [
+          "@inline"
+        ],
         "getindex@245": [
+          "@inline",
           "isempty",
           "operator",
           "_getindex_cols",
           "Ref"
         ],
         "getindex@250": [
+          "@inline",
           "any",
           "throw",
           "ArgumentError"
         ],
-        "getindex@258": [],
+        "getindex@258": [
+          "@inline"
+        ],
         "getindex@261": [
+          "@inline",
           "length",
           "throw",
           "BoundsError",
           "_findall"
         ],
         "getindex@267": [
+          "@inline",
           "isempty",
           "throw",
           "ArgumentError",
@@ -128812,14 +129099,19 @@
           "all",
           "Symbol"
         ],
-        "getindex@294": [],
+        "getindex@294": [
+          "@inline"
+        ],
         "getindex@440": [
+          "@inline",
           "lookupname"
         ],
         "getindex@441": [
+          "@inline",
           "Symbol"
         ],
         "getindex@443": [
+          "@inline",
           "allunique",
           "throw",
           "ArgumentError"
@@ -128867,6 +129159,7 @@
         "length@33": [],
         "length@570": [],
         "lookupname@421": [
+          "@inline",
           "get",
           "normalized_match_test",
           "fuzzymatch",
@@ -128895,17 +129188,24 @@
           "keys",
           "_norm_eq",
           "throw",
-          "ArgumentError"
+          "ArgumentError",
+          "@assert"
         ],
         "parentcols@489": [
+          "@inline",
           "OneTo",
           "length"
         ],
-        "parentcols@490": [],
-        "parentcols@504": [],
+        "parentcols@490": [
+          "@inline"
+        ],
+        "parentcols@504": [
+          "@inline"
+        ],
         "parentcols@506": [],
         "parentcols@508": [],
         "parentcols@511": [
+          "@boundscheck",
           "length",
           "throw",
           "ArgumentError"
@@ -128947,7 +129247,9 @@
           "push!",
           "length",
           "haskey",
-          "pop!"
+          "pop!",
+          "first",
+          "keys"
         ],
         "summary@10": [
           "print"
@@ -129016,6 +129318,7 @@
         ],
         "_merge_matching_table_note_metadata!@773": [
           "emptymetadata!",
+          "@assert",
           "firstindex",
           "all",
           "metadatakeys",
@@ -129059,13 +129362,15 @@
           "parent",
           "colmetadatakeys",
           "throw",
-          "ArgumentError"
+          "ArgumentError",
+          "string"
         ],
         "colmetadatakeys@421": [
           "index",
           "getfield",
           "haskey",
-          "keys"
+          "keys",
+          "@assert"
         ],
         "colmetadatakeys@431": [
           "getfield",
@@ -129080,6 +129385,7 @@
           "parent",
           "getfield",
           "haskey",
+          "@assert",
           "pairs"
         ],
         "colmetadatakeys@455": [
@@ -129193,12 +129499,14 @@
         ],
         "metadatakeys@150": [
           "getfield",
-          "keys"
+          "keys",
+          "@assert"
         ],
         "metadatakeys@158": [],
         "metadatakeys@161": [
           "parent",
           "getfield",
+          "@assert",
           "pairs"
         ],
         "metadatasupport@10": [],

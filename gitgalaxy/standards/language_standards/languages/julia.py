@@ -58,7 +58,7 @@ _FUNC_START = re.compile(
     + _NAME
     + r")(?:\{[^}\n]*\})?\("
     + _PARAMS
-    + r"\)[ \t]*(?:::[^=\n]+?)?[ \t]*(?:where[ \t]+[^=\n]+?[ \t]*)?=(?![=>]))",
+    + r"\)[ \t]*(?:(?:::|where[ \t])[^=\n]+)?=(?![=>]))",
     re.M,
 )
 
@@ -84,7 +84,14 @@ CALLS_OUT_JULIA = re.compile(
 )
 
 # The head of a `macro name` definition: its unit is named `@name`, the way a call writes it.
-_MACRO_HEAD = re.compile(r"[ \t]*macro[ \t]+")
+_MACRO_HEAD = re.compile(r"macro[ \t]")
+
+
+def _skip_blanks(code: str, i: int) -> int:
+    """Index of the first character at or after `i` that is not a space or tab (linear, unlike a `[ \\t]*` regex head)."""
+    while i < len(code) and code[i] in " \t":
+        i += 1
+    return i
 
 
 def _julia_file_calls(code: str, sats: list[Any]) -> None:
@@ -96,7 +103,7 @@ def _julia_file_calls(code: str, sats: list[Any]) -> None:
             isinstance(start, int)
             and isinstance(name, str)
             and not name.startswith("@")
-            and _MACRO_HEAD.match(code, start)
+            and _MACRO_HEAD.match(code, _skip_blanks(code, start))
         ):
             sat["name"] = "@" + name
 
@@ -155,8 +162,8 @@ DEFINITION: dict[str, Any] = {
         # #9200: both `args` groups capture the bare parameter list (no wrapping paren), so a nested call in a default
         # (`x=f(a)`) is not mistaken for the wrapper.
         "_args_bare_body_groups": {1, 2},
-        # #10703: a parenthesised call, bare, `Mod.fun(` or broadcast `f.(`; macros, pipes and calls inside a
-        # string interpolation come later.
+        # #10703: a parenthesised call, bare, `Mod.fun(` or broadcast `f.(`, a macro call `@m` (callee
+        # named `@m`), a `|> f` pipe target and a call inside a string interpolation hole (pre-shield keeps the hole).
         "calls_out": CALLS_OUT_JULIA,
         "_calls_out_rewrite": _julia_calls_out_rewrite,
         "_calls_out_ignore": _CALLS_OUT_KEYWORDS,

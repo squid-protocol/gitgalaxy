@@ -38,7 +38,8 @@ followed by a comma is missed (D057 in `field_testing.json`, draft tier, not fix
 ## Equivalence cases (#8121)
 
 *2026-11-11.* The L2 goal is the 28 eligible programs (owner ruling 2026-11-08: HCP1BU01 COPYs `LGCMAREA`, which the
-clone does not ship, so it is out of scope by the missing-source rule). Each program has a case under
+clone does not ship, so it is out of scope by the missing-source rule; the owner reversed that on 2026-12-15 for HCP1BU01
+only, as HCPRESTW's LINK target, see "Not here"). Each program has a case under
 `tests/equivalence/health-<program>/`, landed one family per PR. Levels are read from the evidence report on the
 `generated` branch, never from this page. Read it with:
 `python tests/tools/generated_branch.py show docs/language_status/evidence_report/example-health-apis/report.md`.
@@ -78,8 +79,11 @@ not claimed that z/OS stops there.
 
 ## Not here
 
-* **HCP1BU01** (patient update): out of scope as a program, `LGCMAREA` absent from the clone (the borrow below serves
-  HCPRESTW's case only).
+* **HCP1BU01** (patient update): out of scope as a program in the ladder (it does not build as published: `LGCMAREA` is
+  absent from the clone). Owner ruling 2026-12-15 reversed the 2026-11-08 out-of-scope ruling for this use only: HCPRESTW's
+  case borrows `LGCMAREA` from cics-genapp (Eclipse Public License 2.0, checked 2026-12-15) through the last `copy_dirs`
+  entry, read from the sibling checkout at run time and never copied into this repo. Nothing else is borrowed
+  (`test_borrowed_copybook_9631.py`).
 * **REST wrapper PUT paths** (HCPRESTW, HCTRESTW): GET and POST succeed against the seeded tables and both programs run
   every paragraph (three arms each are stated infeasible, family R: the `IF` after the closing `RETURN` and after
   `ASSIGN CHANNEL`). HCPRESTW's case now runs the PUT update too and takes all 21 net branch outcomes: HCP1BU01 builds
@@ -88,7 +92,8 @@ not claimed that z/OS stops there.
   HCPRESTW ignores and changes no row; its own LINKs (`LGUCDB01`, `LGSTSQ`, neither in the estate) are not reached.
   **HCPRESTW stays below L4** even so: the callee-holes rule (evidence policy section 4) counts those two absent programs,
   reached or not, and the owner gave no waiver (2026-12-12).
-  HCTRESTW LINKs HCT1BU01, which the estate does not hold: 19 of 21 net branches, L3 (#9631). HCMRESTW now
+  HCTRESTW LINKs HCT1BU01, whose source is in no corpus, so nothing can be borrowed: 19 of 21 net branches, a stated
+  L3 boundary (#9631). HCMRESTW now
   has every net branch outcome taken, but the net bar leaves out two paragraphs and 8 branch outcomes stated undefined by
   IBM (family U: its POST and PUT paths read the medication list at subscript 0, and its GET path needs the `HCIMDB01`
   store below) and 3 stated unreachable (family R). Those are not proven runs. It LINKs HCM1BA01 and HCM1BU01, which the

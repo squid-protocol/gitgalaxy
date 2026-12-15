@@ -7,7 +7,10 @@ refusal: #4447 / #4404). A handler call is never a silent no-op: it translates t
 
 from __future__ import annotations
 
+import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -548,16 +551,12 @@ def _real_epscsmrd(unit: str | None = None) -> list[str]:
     return r.stats["holes"]
 
 
-def test_the_real_epscsmrd_registration_holes_are_each_owned_by_one_entry():
-    """The main program: the registration (CEEHDLR line 306, its token a POINTER) names the service and maps to
-    `le-condition-handling`; the pointer it takes (SET TO ENTRY line 304: EPSCSMRF's TOKEN and RESULT are not an LE
-    handler's items the model takes) maps to `procedure-pointer`. Its undo (CEEHDLU line 310) translates onto the L8
-    model since #11114 (ASSUMED)."""
+def test_the_real_epscsmrd_registration_translates_on_the_batch_lane():
+    """The main program: SET TO ENTRY (line 304), SET TOKEN TO ADDRESS OF a LOCAL-STORAGE record (305), CEEHDLR with
+    that POINTER (306) and CEEHDLU (310) translate onto the L8 model (#11114, ASSUMED). In a CICS unit the POINTER
+    token stays refused, so epscsmrd stays refused_by_design."""
     holes = _real_epscsmrd()
-    found = {re.match(r"line (\d+): ", h).group(1): h for h in holes if re.search(r"CEEHDL[RU]|SET TO ENTRY", h)}
-    assert sorted(found) == ["304", "306"], holes
-    assert "CEEHDLR:" in found["306"] and "EPSCSMRF" in found["304"], found
-    assert _ids([found["304"], found["306"]]) == [["procedure-pointer"], ["le-condition-handling"]], found
+    assert not [h for h in holes if re.search(r"CEEHDL[RU]|SET TO ENTRY|SET-POINTER", h)], holes
 
 
 def test_the_real_epscsmrd_handler_program_holds_two_ceemget_holes_only():
@@ -801,4 +800,175 @@ def test_the_det_port_dispatches_le_conditions_as_the_l8_model_does_on_the_oracl
     err = out.stderr.decode("utf-8", "backslashreplace")
     assert (out.returncode == 0) == (last == 21), err
     assert last == 21 or refusal in err, err
+    assert out.stdout.decode("utf-8") == oracle
+
+
+# -- #11114 (register L8, ASSUMED): a POINTER item as CEEHDLR's token, in a batch unit --------------------------
+# The class: an LE condition token that is an address. `SET p TO ADDRESS OF x`, p registered with a handler, and the
+# handler's `SET ADDRESS OF record TO token` (DBB epscsmrd's shape).
+
+
+def _translated_program(progs: dict[str, list[str]], stub: str = "public class HndlService {\n}\n"):
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    tmp = Path(tempfile.mkdtemp(prefix="t11114p"))
+    (tmp / "HNDL.cbl").write_text("".join(_fixed(p) for p in progs.values()))
+    project = tmp / "project"
+    (project / "src/main/java" / PKG / "service").mkdir(parents=True)
+    return P.translate(tmp / "HNDL.cbl", [], stub, PKG, None, project)
+
+
+def _le_program(name: str, data: list[str], body: list[str], using: str = "") -> list[str]:
+    return ["IDENTIFICATION DIVISION.", f"PROGRAM-ID. {name}.", "DATA DIVISION.", *data,
+            f"PROCEDURE DIVISION{using}.", *(f"    {s}" for s in body), f"END PROGRAM {name}."]  # fmt: skip
+
+
+def _ptr_handler(name: str, code: int, token: str = "01 B POINTER.") -> list[str]:
+    data = ["LINKAGE SECTION.", "01 A PIC X(12).", token, "01 C PIC S9(9) BINARY.", "01 D PIC X(12).",
+            "01 R.", "   05 R-TXT PIC X(8)."]  # fmt: skip
+    body = ["SET ADDRESS OF R TO B", f"DISPLAY '{name} saw=' R-TXT", f"MOVE 'BY{name}' TO R-TXT",
+            f"MOVE {code} TO C", "GOBACK."]  # fmt: skip
+    return _le_program(name, data, body, " USING A B C D")
+
+
+_PTR_DATA = ["WORKING-STORAGE SECTION.", "01 ROUTINE PROCEDURE-POINTER.", "01 PERC PROCEDURE-POINTER.",
+         "01 TOKEN POINTER.", "01 TOKEN2 POINTER.", "01 ERR-A.", "   05 A-TXT PIC X(8).", "   05 A-REST PIC X(4).",
+         "01 GRP.", "   05 G-HEAD PIC X(3).", "   05 ERR-B PIC X(8).", "01 TBL.", "   05 ELEM PIC X(8) OCCURS 3.",
+         "01 FC PIC X(12).", "01 CND PIC X(12).", "LOCAL-STORAGE SECTION.", "01 LOC-ERR.", "   05 L-TXT PIC X(8)."]  # fmt: skip
+_PTR_SIGNAL = "CALL 'CEESGL' USING CND OMITTED FC"
+_PTR_SHOW = "DISPLAY A-TXT '|' A-REST '|' GRP"
+
+
+def _programs(body: list[str], **handlers: list[str]) -> dict[str, list[str]]:
+    return {"HNDL": _le_program("HNDL", _PTR_DATA, body), **(handlers or {"HAND": _ptr_handler("HAND", 10)})}
+
+
+_PTR_DATA = ["WORKING-STORAGE SECTION.", "01 ROUTINE PROCEDURE-POINTER.", "01 PERC PROCEDURE-POINTER.",
+         "01 TOKEN POINTER.", "01 TOKEN2 POINTER.", "01 ERR-A.", "   05 A-TXT PIC X(8).", "   05 A-REST PIC X(4).",
+         "01 GRP.", "   05 G-HEAD PIC X(3).", "   05 ERR-B PIC X(8).", "01 TBL.", "   05 ELEM PIC X(8) OCCURS 3.",
+         "01 FC PIC X(12).", "01 CND PIC X(12).", "LOCAL-STORAGE SECTION.", "01 LOC-ERR.", "   05 L-TXT PIC X(8)."]  # fmt: skip
+_PTR_SIGNAL = "CALL 'CEESGL' USING CND OMITTED FC"
+_PTR_SHOW = "DISPLAY A-TXT '|' A-REST '|' GRP"
+
+
+def _programs(body: list[str], **handlers: list[str]) -> dict[str, list[str]]:
+    return {"HNDL": _le_program("HNDL", _PTR_DATA, body), **(handlers or {"HAND": _ptr_handler("HAND", 10)})}
+
+
+def _fixed(lines: list[str]) -> str:
+    return "".join(" " * 7 + ln + "\n" for ln in lines)
+
+
+_PTR_REGISTER = ["SET ROUTINE TO ENTRY 'HAND'", "CALL 'CEEHDLR' USING ROUTINE TOKEN FC"]
+
+
+def test_a_pointer_token_translates_to_handles_and_owns_no_hole():
+    r = _translated_program(_programs(["SET TOKEN TO ADDRESS OF ERR-A", *_PTR_REGISTER, _PTR_SIGNAL, "STOP RUN."]))
+    assert r.stats["holes"] == [] and r.extra[0].stats["holes"] == [], (r.stats["holes"], r.extra[0].stats["holes"])
+    assert "DetMvs.addressOf(" in r.java and "Ceecond.task().hdlrAddress(" in r.java
+    assert "DetMvs.setAddress(" in r.extra[0].java and ".unalias();" in r.extra[0].java
+
+
+@pytest.mark.parametrize(
+    ("body", "token", "fragment"),
+    [
+        (_PTR_REGISTER, "01 B PIC X(4).", "token TOKEN is not what the LE handler HAND takes"),
+        (["SET ROUTINE TO ENTRY 'HAND'", "CALL 'CEEHDLR' USING ROUTINE ERR-B FC"], "01 B POINTER.", "takes (a POINTER"),
+        (["SET TOKEN TO ADDRESS OF ELEM", *_PTR_REGISTER], "01 B POINTER.", "a table element"),
+        ([*_PTR_REGISTER, "CALL 'CEESGL' USING CND OMITTED TOKEN"], "01 B POINTER.", "feedback code TOKEN"),
+        ([*_PTR_REGISTER, "CALL 'CEESGL' USING TOKEN OMITTED FC"], "01 B POINTER.", "condition token TOKEN"),
+        ([*_PTR_REGISTER, "EXEC CICS RETURN END-EXEC"], "01 B POINTER.", "in a CICS unit"),
+    ],
+)
+def test_what_a_pointer_token_does_not_cover_stays_refused_by_name(body, token, fragment):
+    progs = _programs([*body, "STOP RUN."], HAND=_ptr_handler("HAND", 10, token))
+    cics = "public class HndlService {\n    public void runTask(CicsTask task) {}\n}\n"
+    stub = {"stub": cics} if "EXEC CICS" in " ".join(body) else {}
+    holes = _translated_program(progs, **stub).stats["holes"]
+    assert any(fragment in h for h in holes), holes
+
+
+def test_a_batch_unit_that_registers_no_handler_still_refuses_set_pointer():
+    r = _translated_program({"HNDL": _le_program("HNDL", _PTR_DATA, ["SET TOKEN TO ADDRESS OF ERR-A", "CALL 'X' USING TOKEN",
+                                                      "STOP RUN."])})  # fmt: skip
+    assert any("SET ADDRESS OF (pointers)" in h for h in r.stats["holes"]), r.stats["holes"]
+
+
+# two registrations with their own tokens (a whole 01 record; a subordinate item): PERCO runs first and percolates
+_PTR_BODY = [
+    "MOVE LOW-VALUES TO CND", "MOVE X'03' TO CND(2:1)", "MOVE X'1B' TO CND(5:1)", "MOVE 'USR' TO CND(6:3)",
+    "MOVE 'ALPHA' TO A-TXT", "MOVE 'zzzz' TO A-REST", "MOVE '<<<' TO G-HEAD", "MOVE 'BRAVO' TO ERR-B",
+    "SET TOKEN TO ADDRESS OF ERR-A", "SET TOKEN2 TO ADDRESS OF ERR-B", *_PTR_REGISTER, _PTR_SIGNAL, _PTR_SHOW,
+    "SET PERC TO ENTRY 'PERCO'", "CALL 'CEEHDLR' USING PERC TOKEN2 FC", "MOVE 'CHARLIE' TO ERR-B", _PTR_SIGNAL, _PTR_SHOW,
+    "MOVE 'DELTA' TO L-TXT", "SET TOKEN2 TO ADDRESS OF LOC-ERR", "CALL 'CEEHDLR' USING PERC TOKEN2 FC", _PTR_SIGNAL,
+    "DISPLAY L-TXT", "STOP RUN.",
+]  # fmt: skip
+
+
+@pytest.mark.slow(reason="#11114: GnuCOBOL with the L8 C model in docker, then the det port compiled and run on a JDK")
+def test_the_handler_reaches_the_caller_s_storage_as_on_the_oracle():
+    import test_det_programs as tdp
+
+    jdk = tdp._java()
+    if jdk is None or not shutil.which("docker"):
+        pytest.skip("needs a JDK 17 and docker")
+    if subprocess.run(["docker", "image", "inspect", tdp.IMAGE], capture_output=True, check=False).returncode:  # noqa: S603, S607
+        pytest.skip("needs the oracle image")
+    from javac_server import javac
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    progs = _programs(_PTR_BODY, HAND=_ptr_handler("HAND", 10), PERCO=_ptr_handler("PERCO", 20))
+    work = Path(tempfile.mkdtemp(prefix="t11114o"))
+    c = work / "c"
+    c.mkdir()
+    for n in ("ceecond.c", "ggframes.c"):
+        shutil.copy(ROOT / "tests/equivalence/le_conditions" / n, c / n)
+    for n, p in progs.items():
+        (c / f"{n.lower()}.cbl").write_text(_fixed(p))
+    (c / "run.sh").write_text("cobc -x -std=ibm -o p hndl.cbl hand.cbl perco.cbl ceecond.c ggframes.c -ldl && ./p\n")
+    uid = f"{os.getuid()}:{os.getgid()}" if hasattr(os, "getuid") else "0:0"
+    run = subprocess.run(["docker", "run", "--rm", "--user", uid, "-v", f"{c}:/work", "-w", "/work", tdp.IMAGE, "sh",  # noqa: S607
+                          "/work/run.sh"], capture_output=True, text=True, check=False)  # fmt: skip
+    assert run.returncode == 0, run.stdout + run.stderr
+    oracle = run.stdout
+    assert "PERCO saw=DELTA" in oracle, oracle  # LOCAL-STORAGE, where DBB epscsmrd keeps its record
+    assert "HAND saw=ALPHA" in oracle and "PERCO saw=CHARLIE" in oracle and "BYHAND" in oracle, oracle
+
+    r = _translated_program(progs)
+    assert r.stats["holes"] == [] and all(x.stats["holes"] == [] for x in r.extra)
+
+    def plain(s: str) -> str:
+        return s.replace("import org.springframework.stereotype.Service;\n", "").replace("@Service\n", "")
+
+    j = work / "java"
+    files = {f"{PKG}/service/{x.service}.java": plain(x.java) for x in (r, *r.extra)}
+    files |= {
+        f"{PKG}/{k}": v for k, v in P.runtime_files(PKG, batch=False).items() if not k.startswith("cobolrt/cics/")
+    }
+    files["org/springframework/beans/factory/ObjectProvider.java"] = (
+        "package org.springframework.beans.factory;\npublic interface ObjectProvider<T> { T getObject(); }\n"
+    )
+    files.setdefault(f"{PKG}/call/CobolRef.java", (
+        f"package {PKG}.call;\npublic final class CobolRef<T> {{ private T v; public CobolRef(T v) {{ this.v = v; }}"
+        " public static <T> CobolRef<T> of(T v) { return new CobolRef<>(v); } public T get() { return v; }"
+        " public void set(T v) { this.v = v; } }\n"
+    ))  # fmt: skip
+    files[f"{PKG}/entity/vsam/CobolRecords.java"] = (
+        f"package {PKG}.entity.vsam;\npublic final class CobolRecords {{ public static java.nio.charset.Charset charset()"
+        " { return java.nio.charset.StandardCharsets.ISO_8859_1; } }\n"
+    )
+    args = ", ".join(f"() -> new {PKG}.service.{x.service}()" for x in r.extra)
+    files["Main.java"] = (
+        f"public class Main {{ public static void main(String[] a) {{ new {PKG}.service.HndlService({args})"
+        ".runProgram(); } }\n"
+    )
+    for rel, text in files.items():
+        (j / rel).parent.mkdir(parents=True, exist_ok=True)
+        (j / rel).write_text(text, encoding="utf-8")
+    javac([str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(work / "classes"),
+           *sorted(str(f) for f in j.rglob("*.java"))], check=True)  # fmt: skip
+    out = subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp",  # noqa: S603
+                          str(work / "classes"), "Main"], capture_output=True, check=False)  # fmt: skip
+    assert out.returncode == 0, out.stderr.decode("utf-8", "backslashreplace")
     assert out.stdout.decode("utf-8") == oracle

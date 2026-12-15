@@ -46,15 +46,46 @@ public final class DetMvs {
             throw new UnsupportedOperationException("SET ADDRESS OF an item that is not a whole 01 record: not modelled");
         }
         long handle = pointerValue(ptr);
-        byte[] block = block(handle, cs);
+        boolean own = handle >>> 32 >= OWN;
+        byte[] block = own ? ownBlock(handle) : block(handle, cs);
         int at = (int) handle;
         if (at < 0 || block.length - at < record.length()) {
             throw new UnsupportedOperationException("SET ADDRESS OF " + record.length() + " bytes at offset " + at
                 + " of a " + block.length + "-byte control block: past the fields the stand-in lays (register A2)");
         }
-        record.storage().bytes = block;
-        record.storage().base = at;
+        if (own) {
+            record.storage().alias(block, at);
+        } else {
+            record.storage().bytes = block;
+            record.storage().base = at;
+        }
     }
+
+    /** SET ptr TO ADDRESS OF item, for an LE handler's token (register L8, ASSUMED): a handle of the item's bytes, in
+     *  a block range apart from the control blocks. It is no address: only SET ADDRESS OF reads it. */
+    // [rule RT-LE-CONDITION-HANDLING]
+    public static synchronized void addressOf(Field ptr, Field item) {
+        byte[] bytes = item.storage().bytes;
+        Integer n = OWN_IDS.get(bytes);
+        if (n == null) {
+            n = OWN_BLOCKS.size();
+            OWN_BLOCKS.add(bytes);
+            OWN_IDS.put(bytes, n);
+        }
+        setPointer(ptr, (OWN + n) << 32 | item.offset());
+    }
+
+    private static synchronized byte[] ownBlock(long handle) {
+        long n = (handle >>> 32) - OWN;
+        if (n >= OWN_BLOCKS.size()) {
+            throw new UnsupportedOperationException("a pointer to no item SET ADDRESS OF gave a handle (register L8)");
+        }
+        return OWN_BLOCKS.get((int) n);
+    }
+
+    private static final long OWN = 0x40000000L;
+    private static final List<byte[]> OWN_BLOCKS = new java.util.ArrayList<>();
+    private static final java.util.Map<byte[], Integer> OWN_IDS = new java.util.IdentityHashMap<>();
 
     /** `ADD n TO view` / `COMPUTE view = view + n` over a numeric item a POINTER shares bytes with: the pointer addresses
      *  the same control block n bytes further on (or back). Refused: a result outside the block. */

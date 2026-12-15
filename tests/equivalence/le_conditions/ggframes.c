@@ -32,6 +32,7 @@
 typedef int (*gg_le_frames_fn)(void **chain, int max);
 void gg_le_set_frames(gg_le_frames_fn fn);
 void gg_le_set_handler_hook(void (*hook)(int nparams));
+void gg_le_set_token_size_hook(int (*hook)(void));
 
 #define GG_ACT_MAX 4096
 
@@ -96,8 +97,12 @@ static void handler_params(int nparams) {
     if (g) g->cob_call_params = nparams;
 }
 
+/* The size of the item CALL "CEEHDLR" passed as its token (its second argument). */
+static int token_size(void) { return cob_get_param_size(2); }
+
 /* Runs at load, so the model has its frame source before the first CALL "CEEHDLR". */
 __attribute__((constructor)) static void install(void) {
     gg_le_set_frames(frames);
     gg_le_set_handler_hook(handler_params);
+    gg_le_set_token_size_hook(token_size);
 }

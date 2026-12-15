@@ -10689,7 +10689,7 @@
         "INSPT@193": 9e-06,
         "OPEN-FILES@183": 9e-06,
         "PASS@194": 6e-05,
-        "PRINT-DETAIL@198": 0.000278,
+        "PRINT-DETAIL@198": 0.000277,
         "SECT-IF125A@302": 9e-06,
         "TERMINATE-CCVS@191": 9e-06,
         "WRITE-LINE@251": 0.000214,
@@ -54215,7 +54215,7 @@
         "_setDefaultRoyalty@92": 9e-06,
         "_setTokenRoyalty@120": 9e-06,
         "royaltyInfo@57": 9e-06,
-        "supportsInterface@52": 9e-06
+        "supportsInterface@52": 1.7e-05
       }
     },
     "solidity/solady_utils": {

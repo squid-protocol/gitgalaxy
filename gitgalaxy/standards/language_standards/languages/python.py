@@ -580,7 +580,12 @@ DEFINITION: dict[str, Any] = {
         "events": re.compile(
             # #9603: a signal name directly followed by `.send`/`.emit` is one publish site; the verb owns the hit.
             r"\b(?:Signal|receiver|post_save|pre_save|blinker)\b(?!\s*\.\s*(?:send|emit)\b)"
-            r"|\b(?:asyncio\.Event|EventDispatcher|(?<!def )(?:emit|send))\b"  # #9594: `def emit(` declares
+            r"|\b(?:asyncio\.Event|EventDispatcher)\b"
+            # #10698: bare `.send(` counts on an event receiver only (a signal, bus, emitter, dispatcher or hub name, bounded);
+            # a socket, transport, process or generator `.send(` is I/O. `emit` stays: Qt/pyee/logging emitters. #9594: `def emit(` declares.
+            r"|(?i:signal|event|emitter|bus|dispatcher|hub|pubsub|sio|socketio|post_save|pre_save|post_delete|pre_delete|receiver|blinker)"
+            r"\w{0,30}\s*\.\s*send\s*\("
+            r"|(?<!def )(?<!\.)\bemit\b|\.\s*emit\b"
             # #9601: `<recv>.publish(...)` / `<recv>.dispatch(...)` are publish sites (call form only; `def publish(` is not).
             r"|\.\s*(?:publish|dispatch)\s*\("
             # #9602: a broker or bus client construction (call form). Generic names (`Producer`, `Connection`, `connect`,

@@ -580,7 +580,14 @@ DEFINITION: dict[str, Any] = {
         # 31. ssr_boundaries (Server-Side Rendering)
         "ssr_boundaries": re.compile(r"\b(html/template|ExecuteTemplate|http\.ResponseWriter|Render|gin\.Context)\b"),
         # 32. events (Event Emitters / Pub-Sub)
-        "events": re.compile(r"\b(EventBus|Publish|Subscribe|kafka\.|rabbitmq\.|Emit|OnEvent)\b"),
+        "events": re.compile(
+            # #10698: `Publish`/`Emit` only called on a bus or broker receiver (`expvar.Publish`, `enc.Emit` are not events);
+            # kafka./rabbitmq. only as a client constructor or type, not any identifier of the package.
+            r"\b(?:EventBus|Subscribe|OnEvent)\b"
+            r"|(?i:bus|broker|event|emitter|dispatcher|pubsub|topic|publisher|hub|nats|stream)\w{0,30}\s*\.\s*(?:Publish|Emit)\w{0,10}\s*\("
+            r"|\b(?:nc|js|ps)\s*\.\s*Publish\w{0,10}\s*\("
+            r"|\b(?:kafka|rabbitmq)\.(?:New\w{0,30}|Dial\w{0,10}|Writer|Reader|Producer|Consumer|Connection|Channel)\b"
+        ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
             r"\b(wire\.Build|wire\.NewSet|fx\.New|fx\.Provide|fx\.Invoke|dig\.Provide|do\.Provide)\b"

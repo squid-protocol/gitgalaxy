@@ -4243,10 +4243,10 @@
     "elixir/elixir_stdlib": {
       "Average Risk Exposures": {
         "API Exposure": "1.76%",
-        "Cognitive Load Exposure": "14.75%",
+        "Cognitive Load Exposure": "14.76%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "9.24%",
-        "Documentation Exposure": "88.44%",
+        "Documentation Exposure": "88.54%",
         "Error & Exception Exposure": "5.99%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
@@ -4256,7 +4256,7 @@
         "Testing Exposure": "50.9%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 3456.98,
+      "Directory Group Magnitude": 3455.48,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "56.2%",
         "Closure-Heavy Files": "18.8%",

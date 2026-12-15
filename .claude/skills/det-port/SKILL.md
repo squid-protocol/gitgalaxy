@@ -253,6 +253,14 @@ A translator fix is never a hand edit of a port.
   abendOn-style switch defaulting to INVREQ hides omitted conditions: a fault scenario (ILLOGIC, NOTAUTH) finds it (#6053).
   `equivalence.py run <case> --keep DIR` leaves COBOL oracle traces in `DIR/cobol/scenarios/<name>/`: use them to back an
   `unreachable` claim, and check the RETURN before claiming a branch unreachable (#6032).
+  `equivalence.py run CASE --cobol-only --keep DIR` runs the oracle alone and keeps each scenario's ABNDFILE: enough to witness
+  an abend-path quirk without building a port (#11057).
+- **`det_survey.py` / old-vs-new traps (#11044).** `det_survey.py` defaults to the dispatch style: a same-output proof for
+  structured-style code needs `--style structured`, or it cannot fail. It writes ports under `<work>/<corpus>/ports/`, not
+  `<work>/ports`. To compare an old tree with a new one run each tree's own `tests/tools` script: they put their own repo
+  root first on `sys.path`, so `PYTHONPATH` cannot swap engines.
+- **Signed zoned items (#11050).** In GnuCOBOL and the det runtime a read of a signed zoned item can rewrite its sign byte: a
+  sync scheme that unpacks only after writes is wrong for a signed view.
 - **IMS cases.** `ims_gen_macros` needs a DBDGEN line; a new runtime method needs a `cobolrt_rules.json` entry (#6087). A
   repeated identical approve collides on the PAUTDTL1 key at the fixed clock (I004): only a path writing nothing to IMS can
   repeat. A `STRING ... WITH POINTER` whose pointer is never reset overruns a bounded buffer within a few loop iterations (#6153).

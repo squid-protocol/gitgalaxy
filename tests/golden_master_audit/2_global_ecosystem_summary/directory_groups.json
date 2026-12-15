@@ -2098,10 +2098,10 @@
       "avg_exposures": {
         "api_exposure": 1.76,
         "churn": 0.0,
-        "cognitive_load": 14.75,
+        "cognitive_load": 14.76,
         "concurrency": 9.24,
         "dead_code": 0.0,
-        "documentation": 88.44,
+        "documentation": 88.54,
         "safety_score": 5.99,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -2111,7 +2111,7 @@
         "verification": 50.9
       },
       "file_count": 16,
-      "total_mass": 3456.98
+      "total_mass": 3455.48
     },
     "elixir/elixir_tests": {
       "avg_exposures": {

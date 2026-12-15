@@ -2239,6 +2239,17 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
     for model in sorted(LE_MODELS.glob("*.c")) if subs or calls_le else []:
         shutil.copy(model, src / model.name)
         subs.append(f"src/{model.name}")
+    le_cond = common.le_condition_models(  # #11114 (L8): ceecond.c + ggframes.c, only for a source calling the services
+        source,
+        *(p["original"] for p in linked_programs_cov),  # the case's "subprograms", as batch (the list's only rows yet)
+        *(
+            common.read_program(case, common.program_file(case, corpus, e["program_source"]))[0]
+            for e in case.get("programs", [])
+        ),
+    )
+    for model in le_cond:
+        shutil.copy(model, src / model.name)
+        subs.append(f"src/{model.name}")
     refuse_dli_call_interface(source)
     if DLI_CALL.search(source):  # #5278 (register I5): the DL/I model, its databases stated in the case's "ims"
         if not case.get("ims"):
@@ -2300,6 +2311,8 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
         f"cobc -x -std=ibm -fsign=EBCDIC -fstatic-call {cov.TRACE_FLAG} {''.join(f + ' ' for f in option_flags)}"
         f"-I /work/src -o task src/EQCICSDR.cbl src/PROGRAM.cbl {''.join(s + ' ' for s in subs)}src/ggcics.c"
     )
+    if le_cond:
+        compile_task += f" {common.LE_CONDITION_LIBS}"
     if db2:
         compile_task += f" src/ggsql.c {equivalence_db2.COBOL_LINK}"
     script = [

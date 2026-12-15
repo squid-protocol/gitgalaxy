@@ -397,12 +397,21 @@ def run_cobol(
     for stub in ("ggabend.c", "ggfault.c", "ggdisplay.c"):
         shutil.copy(FAULTS_DIR / stub, src / stub)
     models = sorted(LE_MODELS.glob("*.c"))
+    # #11114: the LE condition model, only for a source that calls CEEHDLR / CEEHDLU / CEESGL
+    models += equivalence_common.le_condition_models(
+        source, *(read_program(case, corpus / r)[0] for r in case.get("subprograms", []))
+    )
     for m in models:
         shutil.copy(m, src / m.name)
     # #4023: traced; CEE3ABD is the abend stub, which records the abend instead of failing the CALL
     sql = f" src/ggsql.c {equivalence_db2.COBOL_LINK}" if db2 else ""
     sql += " src/ggdli.c" if ims else ""
     le = "".join(f" src/{m.name}" for m in models)
+    le += (
+        f" {equivalence_common.LE_CONDITION_LIBS}"
+        if any(m.parent == equivalence_common.LE_CONDITION_MODELS for m in models)
+        else ""
+    )
     if _shared_program_matches(shared, src):
         shutil.copy2(shared / "program", work / "program")
     else:

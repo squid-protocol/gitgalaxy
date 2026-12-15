@@ -116,15 +116,26 @@ def test_pages_render_deterministically_and_parse(tmp_path):
     assert (
         sorted(first)
         == sorted(gsc.page_names(path))
-        == ["coverage.md", "coverage.svg", "cross_language.svg", "go.svg", "priority.md", "python.svg"]
+        == [
+            "coverage.md",
+            "coverage.svg",
+            "cross_language.svg",
+            "go.md",
+            "go.svg",
+            "group-01.svg",
+            "priority.md",
+            "python.md",
+            "python.svg",
+        ]
     )
     for name, text in first.items():
         if name.endswith(".svg"):
             ET.fromstring(text)  # well-formed
     md = first["coverage.md"]
-    assert "| [python](#python) |" in md
-    assert "`call:in-lambda`" in md  # the most-written untested shape is listed as the next case to write
-    assert "Catalog shapes not seen in the mined sources: 1." in md
+    assert "| [python](python.md) |" in md
+    page = first["python.md"]
+    assert "`call:in-lambda`" in page  # the most-written untested shape is listed as the next case to write
+    assert "Catalog shapes not seen in the mined sources: 1." in page
     assert "a test pool" in first["python.svg"]
 
 
@@ -345,3 +356,20 @@ def test_legacy_languages_and_cross_language_panel_are_published():
     assert "| `jcl -> cobol` |" in built["coverage.md"]
     assert "| `cobol -> cobol (CICS)` |" in built["coverage.md"]
     assert "| `csd -> cobol` |" in built["coverage.md"]
+
+
+def test_languages_come_in_groups_of_five_with_a_page_each():
+    data = gsc.load()
+    built = gsc.build()
+    names = gsc.group_names(data)
+    assert len(names) == -(-len(data["languages"]) // gsc.GROUP) and set(names) <= set(built)
+    seen = []
+    for i, name in enumerate(names):
+        ET.fromstring(built[name])
+        chunk = gsc.language_order(data)[i * gsc.GROUP : (i + 1) * gsc.GROUP]
+        seen += chunk
+        assert all(f"{lang}.md" in built and f"]({lang}.md)" in built["coverage.md"] for lang in chunk)
+    assert sorted(seen) == sorted(data["languages"])
+    page = built["c.md"]
+    assert page.startswith("# c: call and import graph coverage") and "![c](c.svg)" in page
+    assert sorted(built) == sorted(gsc.page_names())

@@ -170,7 +170,12 @@ def ranked(snapshot: Path = gsc.SNAPSHOT, cfg_path: Path = CONFIG, brain: Path =
 # ------------------------------------------------------------------------------------------------ output
 
 
-def _pp(x: float) -> str:
+def pct(share: float) -> str:
+    """A slice's share of its own language's uses (comparable across languages, unlike a raw count)."""
+    return f"{100 * share:.1f}%" if share >= 0.001 else "<0.1%"
+
+
+def pp(x: float) -> str:
     return f"{x:.3f}" if x < 1 else f"{x:.2f}"
 
 
@@ -180,7 +185,7 @@ def _shape_list(s: dict[str, Any], n: int = 3) -> str:
     return ", ".join(keys) + (f" and {more} more" if more > 0 else "")
 
 
-def _what(s: dict[str, Any]) -> str:
+def what(s: dict[str, Any]) -> str:
     if s["kind"] == "probe":
         return f"probe: write catalog cases for the {len(s['shapes'])} most-written untested shapes ({_shape_list(s)})"
     ids = s["ids"]
@@ -198,7 +203,7 @@ def language_table(r: dict[str, Any]) -> str:
         "|---|---:|---:|---:|",
     ]
     for lang, v in rows[:25]:
-        out.append(f"| {lang} | {100 * r['weights'][lang]:.2f}% | {_pp(v['fix'])} | {_pp(v['probe'])} |")
+        out.append(f"| {lang} | {100 * r['weights'][lang]:.2f}% | {pp(v['fix'])} | {pp(v['probe'])} |")
     return "\n".join(out)
 
 
@@ -207,12 +212,15 @@ def rank_markdown(r: dict[str, Any], top: int = 40) -> str:
     total = sum(s["score"] for s in sl) or 1.0
     run = 0.0
     out = [
-        "| # | score | cumulative | language | graph | work |",
-        "|---:|---:|---:|---|---|---|",
+        "| # | score | % of language uses | cumulative | language | graph | work |",
+        "|---:|---:|---:|---:|---|---|---|",
     ]
     for i, s in enumerate(sl[:top], 1):
         run += s["score"]
-        out.append(f"| {i} | {_pp(s['score'])} | {100 * run / total:.0f}% | {s['lang']} | {s['graph']} | {_what(s)} |")
+        out.append(
+            f"| {i} | {pp(s['score'])} | {pct(s['share'])} | {100 * run / total:.0f}% | {s['lang']} | {s['graph']} | "
+            f"{what(s)} |"
+        )
     return "\n".join(out)
 
 
@@ -237,7 +245,7 @@ def page(snapshot: Path = gsc.SNAPSHOT) -> str:
             "",
             (
                 "- **score** = language weight x graph weight x the share of that language's uses of calls (or imports) "
-                "the slice unlocks, in percentage points of all corpus-weighted uses."
+                "the slice unlocks (the **% of language uses** column, a percentage of that language's own uses, so comparable across languages), in percentage points of all corpus-weighted uses."
             ),
             (
                 "- **language weight** = the language's share of the corpus the archetype brains trained on, so C outranks "
@@ -254,7 +262,7 @@ def page(snapshot: Path = gsc.SNAPSHOT) -> str:
             ),
             "",
             (
-                f"Total on the table: {_pp(fix)} points of known gaps and {_pp(probe)} points of expected gaps behind "
+                f"Total on the table: {pp(fix)} points of known gaps and {pp(probe)} points of expected gaps behind "
                 "untested shapes."
             ),
             "",
@@ -277,7 +285,8 @@ def issue_body(r: dict[str, Any], top: int = 40, keep: str = "") -> str:
     for s in sl:
         mark = "x" if s["id"] in done else " "
         lines.append(
-            f"- [{mark}] **{s['lang']} {s['graph']}** (score {_pp(s['score'])}): {_what(s)} <!--gp:{s['id']}-->"
+            f"- [{mark}] **{s['lang']} {s['graph']}** ({pct(s['share'])} of its {s['graph']}, score {pp(s['score'])}): "
+            f"{what(s)} <!--gp:{s['id']}-->"
         )
     return "\n".join(
         [

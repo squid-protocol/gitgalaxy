@@ -5459,6 +5459,11 @@
         "import:solidity/openzeppelin/StorageSlot.sol"
       ]
     },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": [
+        "fcall:solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol"
+      ]
+    },
     "sql/baseline": {
       "sql/baseline/schema.php": [
         "fcall:php/wordpress/formatting.php",

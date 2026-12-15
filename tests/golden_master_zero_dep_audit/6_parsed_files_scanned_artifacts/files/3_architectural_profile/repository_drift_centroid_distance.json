@@ -4517,7 +4517,7 @@
       "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": 5.713,
       "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": 6.415,
       "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": 6.746,
-      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": 5.134,
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": 5.097,
       "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": 6.215,
       "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": 6.073
     },

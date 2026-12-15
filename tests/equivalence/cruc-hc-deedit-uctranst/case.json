@@ -53,6 +53,122 @@
       "commarea": null,
       "terminal": "HC41 Z",
       "why": "takes the EVALUATE arm no crucible scenario reaches: a mode no WHEN names (falls through)"
+    },
+    {
+      "name": "send-text-invreq",
+      "commarea": null,
+      "terminal": "HC41 Z",
+      "why": "the closing SEND TEXT has no RESP: a planned INVREQ takes its default action (abend)",
+      "faults": [
+        {
+          "cmd": "SEND-TEXT",
+          "nth": 1,
+          "resp": "INVREQ"
+        }
+      ]
+    },
+    {
+      "name": "terminal-faults-early",
+      "commarea": null,
+      "terminal": "HC41 U",
+      "termid": "T001",
+      "uctranst": "UCTRAN",
+      "why": "TERMIDERR and INVREQ (planned, X26) on the first INQUIRE and SET TERMINAL calls, so each RESP and RESP2 is logged",
+      "faults": [
+        {
+          "cmd": "INQ-TERMINAL",
+          "nth": 1,
+          "resp": "TERMIDERR"
+        },
+        {
+          "cmd": "SET-TERMINAL",
+          "nth": 1,
+          "resp": "TERMIDERR"
+        },
+        {
+          "cmd": "INQ-TERMINAL",
+          "nth": 2,
+          "resp": "TERMIDERR"
+        },
+        {
+          "cmd": "SET-TERMINAL",
+          "nth": 2,
+          "resp": "INVREQ"
+        },
+        {
+          "cmd": "INQ-TERMINAL",
+          "nth": 3,
+          "resp": "TERMIDERR"
+        },
+        {
+          "cmd": "SET-TERMINAL",
+          "nth": 3,
+          "resp": "INVREQ"
+        },
+        {
+          "cmd": "INQ-TERMINAL",
+          "nth": 4,
+          "resp": "TERMIDERR"
+        },
+        {
+          "cmd": "SET-TERMINAL",
+          "nth": 4,
+          "resp": "TERMIDERR"
+        }
+      ]
+    },
+    {
+      "name": "own-terminal-zzzz",
+      "commarea": null,
+      "terminal": "HC41 U",
+      "termid": "ZZZZ",
+      "uctranst": "UCTRAN",
+      "why": "the task's own terminal is ZZZZ, so the calls that name ZZZZ reach it"
+    },
+    {
+      "name": "bad-cvda-unplanned",
+      "commarea": null,
+      "terminal": "HC41 U",
+      "termid": "T001",
+      "uctranst": "UCTRAN",
+      "why": "SET number 3 (CVDA 999) runs with no planned fault",
+      "faults": [
+        {
+          "cmd": "INQ-TERMINAL",
+          "nth": 4,
+          "resp": "TERMIDERR"
+        },
+        {
+          "cmd": "SET-TERMINAL",
+          "nth": 4,
+          "resp": "TERMIDERR"
+        }
+      ]
+    },
+    {
+      "name": "set1-fails-inq2-ok",
+      "commarea": null,
+      "terminal": "HC41 U",
+      "termid": "T001",
+      "uctranst": "UCTRAN",
+      "why": "SET number 1 fails and INQUIRE number 2 succeeds, so U3 logs the INQUIRE response, not the SET one",
+      "faults": [
+        {
+          "cmd": "SET-TERMINAL",
+          "nth": 1,
+          "resp": "TERMIDERR"
+        },
+        {
+          "cmd": "INQ-TERMINAL",
+          "nth": 4,
+          "resp": "TERMIDERR"
+        },
+        {
+          "cmd": "SET-TERMINAL",
+          "nth": 4,
+          "resp": "TERMIDERR"
+        }
+      ]
     }
   ]
 }

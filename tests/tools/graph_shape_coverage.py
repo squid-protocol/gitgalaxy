@@ -68,12 +68,12 @@ STATUS_LABEL = {
     "out-of-contract": "Out of contract",
     "untested": "Untested",
 }
-# Status palette (dataviz reference: good / warning / serious), a muted slate and an outlined grey, on the house
-# dark surface of graph_coverage_chart.py.
+# Status palette: the house good/bad scheme of family_validity_chart.py (blue good, red bad, grey neutral), with a mid
+# blue for "partly supported", on the house dark surface of graph_coverage_chart.py (owner 2026-12-15).
 FILL = {
-    "supported": "#0aac23",
-    "partial": "#fbb315",
-    "gap": "#f18a59",
+    "supported": "#4f9be8",
+    "partial": "#2f6aa8",
+    "gap": "#e5534b",
     "out-of-contract": "#6b6f7b",
     "untested": "#2a2d36",
 }

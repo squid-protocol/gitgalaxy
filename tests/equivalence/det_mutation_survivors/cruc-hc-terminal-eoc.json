@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -1005,6 +1005,22 @@
     "send-text-invreq-handled",
     "send-text-invreq-normal",
     "send-text-invreq-resp"
+   ]
+  },
+  {
+   "id": "e6421ebb5a",
+   "op": "CON",
+   "line": 279,
+   "before": "f4_WS_INLEN = Cobol.binary(BigDecimal.valueOf(received1.length()), 4, true, false, CS);",
+   "after": "f4_WS_INLEN = Cobol.binary(BigDecimal.valueOf(received1.length()), 5, true, false, CS);",
+   "verdict": "undefined-by-ibm",
+   "reason": "Only an over-long input shows it. The HC04 RECEIVE of a 10001-byte input raises LENGERR and reports LENGTH 10001 into WS-INLEN, PIC S9(4) BINARY. The oracle (GnuCOBOL, TRUNC(STD)) and the port read the item as 1; the mutant keeps 10001, so NOTE-INPUT reads WS-INPUT(1:WS-INLEN) past the 20-byte item. A length outside the item's PICTURE and the field read through it are counted as undefined by IBM (owner ruling 2026-12-15). The input stays out of the case.",
+   "undefined": {
+    "item": "WS-INLEN PIC S9(4) BINARY",
+    "input": "over-long RECEIVE of 10001 bytes (out-of-range field read)"
+   },
+   "tried": [
+    "over-long-10001"
    ]
   },
   {

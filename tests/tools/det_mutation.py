@@ -131,8 +131,9 @@ VERDICTS = {
     "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
     "unreachable": "no input of the program reaches the changed code",
     # accounted, but NOT killed and not equivalent: only an input IBM leaves undefined kills it (owner ruling 2026-11-03,
-    # #7495 / #7607, extending mainframe-evidence-policy rule 7 from branch outcomes to mutants)
-    UNDEFINED: "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+    # #7495 / #7607, extending mainframe-evidence-policy rule 7 from branch outcomes to mutants; 2026-12-15 adds the over-long input)
+    UNDEFINED: "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), "
+    "kills it, and IBM documents no result for that",
     # triaged but NOT accounted for: the survivor is a real weakness of the proof, kept with what would kill it
     "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
     "case-gap": "an input the case lacks would kill it (open: strengthen the case)",
@@ -561,8 +562,8 @@ def describe(s: dict[str, Any] | None) -> str:
            else f"{s['unaccounted']} of {s['survived']} survivors unaccounted"
            + (f", {len(s['refuted'])} stated claims refuted" if s["refuted"] else ""))  # fmt: skip
     if s.get("undefined_by_ibm"):
-        acc += (f", of which {len(s['undefined_by_ibm'])} undefined by IBM (owner ruling 2026-11-03; not killed, not "
-                f"equivalent): {'; '.join(s['undefined_by_ibm'])}")  # fmt: skip
+        acc += (f", of which {len(s['undefined_by_ibm'])} undefined by IBM (owner rulings 2026-11-03, 2026-12-15; not killed, "
+                f"not equivalent): {'; '.join(s['undefined_by_ibm'])}")  # fmt: skip
     line = (f"raw {score} ({s['killed']}/{s['killed'] + s['survived']} caught; {s['chosen']} of {s['mutants']} "
             f"mutants, seed {s['seed']}); {acc}")  # fmt: skip
     if s.get("current") is False:
@@ -597,7 +598,7 @@ def problems_in_survivors(survivors: dict[str, list[dict[str, Any]]]) -> list[st
                 u = e.get("undefined")
                 if not isinstance(u, dict) or not all(str(u.get(k) or "").strip() for k in ("item", "input")):
                     out.append(f"det mutation survivors: {case}: {e['id']}: `{UNDEFINED}` needs undefined.item and "
-                               "undefined.input (the numeric item and the non-digit input that kills it)")  # fmt: skip
+                               "undefined.input (the item and the non-digit or over-long input that kills it)")  # fmt: skip
             if e["id"] in seen:
                 out.append(f"det mutation survivors: {case}: {e['id']} listed twice")
             seen.add(e["id"])
@@ -1373,7 +1374,9 @@ def attempt_problems(verdict: str, attempts: list[dict[str, Any]]) -> list[str]:
         return []
     results = {a.get("result") for a in attempts}
     if verdict == UNDEFINED:  # the kill on the oracle IS the evidence: IBM leaves that input undefined
-        return [] if "killed" in results else ["no killing attack on record: `try` the non-digit input that kills it"]
+        return (
+            [] if "killed" in results else ["no killing attack on record: `try` the non-digit or over-long input first"]
+        )
     if "killed" in results:
         return ["an attack killed it: add that input to the case instead of stating a verdict"]
     if "port-differs" in results:

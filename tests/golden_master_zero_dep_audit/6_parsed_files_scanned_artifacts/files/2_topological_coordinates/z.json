@@ -1570,7 +1570,7 @@
       "elixir/elixir_stdlib/calendar_date.ex": 2777.07,
       "elixir/elixir_stdlib/calendar_date_range.ex": 2836.5,
       "elixir/elixir_stdlib/calendar_duration.ex": 2630.43,
-      "elixir/elixir_stdlib/calendar_naive_datetime.ex": 2481.82,
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": 2481.81,
       "elixir/elixir_stdlib/calendar_time.ex": 2020.7,
       "elixir/elixir_stdlib/calendar_time_zone_database.ex": 2923.41,
       "elixir/elixir_stdlib/code_fragment.ex": 2741.99
@@ -2371,7 +2371,7 @@
       "java/springboot/Binder.java": 11548.54,
       "java/springboot/JarLauncher.java": 11763.02,
       "java/springboot/LICENSE.txt": 10765.6,
-      "java/springboot/OnClassCondition.java": 11257.09,
+      "java/springboot/OnClassCondition.java": 11257.07,
       "java/springboot/ServletWebServerApplicationContext.java": 10949.96,
       "java/springboot/SpringApplication.java": 11299.0,
       "java/springboot/WebMvcAutoConfiguration.java": 10934.72
@@ -3953,30 +3953,30 @@
       "rexx/SOURCES.md": 9807.09
     },
     "rexx/dbb_mortgage_rexx": {
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": 10249.97,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": 10234.06,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": 8716.66,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": 9040.75,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": 9383.7,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": 8555.17,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": 9955.05,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": 9112.86,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": 9402.52,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": 9046.9,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": 9721.25,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": 9562.1,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": 8614.5,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": 10023.33,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx": 9751.94,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": 8650.93,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx": 8967.03,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": 9273.19,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": 8801.65,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": 9525.94,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": 9707.84,
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": 9284.74,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": 8417.16,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": 8668.72,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": 8710.23,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": 9878.87,
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": 9117.8
     },
     "rexx/genapp_rexx": {
       "rexx/genapp_rexx/base_exec_cust1.rexx": 9636.4,
-      "rexx/genapp_rexx/base_exec_mac1.rexx": 9701.49
+      "rexx/genapp_rexx/base_exec_mac1.rexx": 9694.77
     },
     "rexx/hercules_390_hyperion": {
       "rexx/hercules_390_hyperion/COPYRIGHT": 11387.06,
@@ -4010,7 +4010,7 @@
       "rexx/ibm_z_zos/wjsdvino.rexx": 4538.49,
       "rexx/ibm_z_zos/wjssh.rexx": 5222.28,
       "rexx/ibm_z_zos/wjssmfr.rexx": 5099.18,
-      "rexx/ibm_z_zos/wjsst92.rexx": 5233.82
+      "rexx/ibm_z_zos/wjsst92.rexx": 5233.41
     },
     "ruby": {
       "ruby/SOURCES.md": 7297.49

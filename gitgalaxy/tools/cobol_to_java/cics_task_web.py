@@ -1240,4 +1240,23 @@ WEB_REQUEST_JAVA = """\
         return new WebParsed(0, 0, padded, host, port, path, query);
     }
 
+    /** EXEC CICS SOAPFAULT CREATE {CLIENT|SERVER|SENDER|RECEIVER} FAULTSTRING(area) [FAULTSTRLEN(n)]
+     *  [DETAIL(area) DETAILLENGTH(n)] (IBM CICS TS; register X65, ASSUMED, oracle-unbacked, #6492): records a
+     *  SOAPFAULT-CREATE event with the fault code, string, and optional detail. LENGERR (22, 1) on negative length. */
+    public int[] soapfaultCreate(String code, String faultString, int faultStrLen, String detail, int detailLen) {
+        if (faultStrLen < -1 || (detail != null && detailLen < -1)) {
+            return new int[] {22, 1};
+        }
+        if (faultStrLen > faultString.length()) {
+            throw refused("SOAPFAULT CREATE FAULTSTRLEN beyond its area");
+        }
+        if (detail != null && detailLen > detail.length()) {
+            throw refused("SOAPFAULT CREATE DETAILLENGTH beyond its area");
+        }
+        String fs = faultStrLen < 0 ? faultString.stripTrailing() : faultString.substring(0, faultStrLen);
+        String dt = detail == null ? null : (detailLen < 0 ? detail.stripTrailing() : detail.substring(0, detailLen));
+        event("SOAPFAULT-CREATE", "code", code, "faultstring", fs, "detail", dt, "resp", 0, "resp2", 0);
+        return new int[] {0, 0};
+    }
+
 """

@@ -1388,7 +1388,7 @@ def test_python_safety_bypasses_any_cast_identifiers_not_hits_9608(src):
 _DECLARED_NAMES_9594 = [
     ("thread_sleeps", "sleep", "sleep(1)"),
     ("events", "emit", "self.emit(record)"),
-    ("events", "send", "chan.send(m)"),
+    ("events", "send", "bus.send(m)"),
     ("listeners", "subscribe", "hub.subscribe(topic)"),
     ("listeners", "on_event", "x.on_event(h)"),
     ("listeners", "add_listener", "x.add_listener(h)"),

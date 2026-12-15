@@ -74,13 +74,13 @@ _NOT_A_TYPE = {"new", "return", "else", "throw", "case", "yield", "assert", "do"
 _NOT_A_NAME = {"if", "for", "while", "switch", "catch", "synchronized", "try", "do", "else", "return", "new"}
 _ANNOTATIONS = r"(?P<ann>(?:@[\w.$]+(?:\s*\([^()]*\))?\s*)*)"
 _MODS = r"(?P<mods>(?:(?:public|protected|private|static|final|synchronized|abstract|native|default|strictfp)\s+)*)"
-_PARAMS = r"\s*\((?P<params>[^()]*(?:\([^()]*\)[^()]*)*)\)\s*(?:throws\s+[\w.$,\s]+)?"
+_PARAMS = r"\s*\((?P<params>[^()]*(?:\([^()]*\)[^()]*)*)\)\s*(?:throws\s[\w.$,\s]+)?"
 _DECL = re.compile(
     _ANNOTATIONS + _MODS + r"(?:<[^<>]*(?:<[^<>]*>[^<>]*)*>\s*)?"
     r"(?P<type>[\w.$]+(?:\s*<[^()]*>)?(?:\s*\[\s*\])*)\s+(?P<name>[A-Za-z_$][\w$]*)" + _PARAMS
 )
 # A constructor `Name(...)`, and a record's compact constructor `Name`, when Name is a class of the file.
-_CTOR = re.compile(_ANNOTATIONS + _MODS + r"(?P<name>[A-Z][\w$]*)(?:" + _PARAMS + r")?")
+_CTOR = re.compile(r"\A" + _ANNOTATIONS + _MODS + r"(?P<name>[A-Z][\w$]*)(?:" + _PARAMS + r")?")
 _CALL = re.compile(
     r"(?<![\w$])(?:(?P<recv>[A-Za-z_$][\w$]*)\s*\.\s*)?(?<![\w$])(?P<name>[A-Za-z_$][\w$]*)\s*\(|::\s*(?P<ref>[\w$]+)"
 )
@@ -89,7 +89,7 @@ _CLASS = re.compile(r"\b(?:class|record|enum|interface)\s+(?P<name>[A-Z][\w$]*)"
 # What the forge puts in a handler it generates and leaves to the porter (cobol_to_java_*_forge.py): a log line, a
 # bare return, return null / the request / 0, return ResponseEntity...; each matched against one statement.
 _STUB_STATEMENT = re.compile(
-    r"(?:log|logger|LOG)\s*\.\s*\w+\s*\(.*\)|return(?:\s+(?:null|request|0))?|return\s+ResponseEntity\s*\..*",
+    r"\A(?:(?:log|logger|LOG)\s*\.\s*\w+\s*\(.*\)|return(?:\s+(?:null|request|0))?|return\s+ResponseEntity\s*\..*)",
     re.S,
 )
 

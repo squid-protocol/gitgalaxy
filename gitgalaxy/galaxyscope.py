@@ -588,6 +588,26 @@ def reference_directive_tokens(content: str) -> set[str]:
     return tokens
 
 
+_LEADING_BLANK = re.compile(r"\s*")
+_ELIXIR_DEFMODULE = re.compile(r"^([ \t]*)defmodule[ \t]+([A-Z][\w.]*)[ \t]+do\b", re.M)
+
+
+def _enclosing_elixir_module(content: str, pos: int) -> str:
+    """#10700: the module a `__MODULE__` at `pos` names: the `defmodule`s above it that are indented less than its
+    line, joined (a nested `defmodule Inner` inside `Outer` is `Outer.Inner`). "" when none opens above it."""
+    blank = _LEADING_BLANK.match(content, pos)
+    pos = blank.end() if blank else pos  # a match may open on the blank before its keyword
+    line = content.rfind("\n", 0, pos) + 1
+    here = len(content[line:pos].expandtabs())
+    stack: list[tuple[int, str]] = []
+    for m in _ELIXIR_DEFMODULE.finditer(content, 0, line):
+        indent = len(m.group(1).expandtabs())
+        while stack and stack[-1][0] >= indent:
+            stack.pop()
+        stack.append((indent, m.group(2)))
+    return ".".join(name for indent, name in stack if indent < here)
+
+
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
     """The import tokens a language's `_dependency_capture` finds in `content`.
 
@@ -624,13 +644,19 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
         # #6572: `import_capture_multiline_only` -- the pattern also walks the single-line literals
         # (to keep quote parity) and only a literal spanning lines is blanked.
         only_multiline = lang_def.get("import_capture_multiline_only")
+        # #10703: with `import_capture_multiline_only`, a match starting with this prefix (Julia `#` comment) is still blanked.
+        comment_prefix = lang_def.get("import_capture_blank_comment_prefix") or "\0"
         heredoc = lang_def.get("import_capture_heredoc")
         if heredoc:
             content = _blank_with_heredocs(blank, heredoc, content)
         else:
             content = re.sub(
                 blank,
-                lambda m: m.group() if only_multiline and "\n" not in m.group() else re.sub(r"[^\n]", " ", m.group()),
+                lambda m: (
+                    m.group()
+                    if only_multiline and "\n" not in m.group() and not m.group().startswith(comment_prefix)
+                    else re.sub(r"[^\n]", " ", m.group())
+                ),
                 content,
             )
     relative_groups = lang_def.get("relative_import_groups")
@@ -678,7 +704,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
             dots = match.group(relative_groups[0])
             names = next((match.group(i) for i in relative_groups[1:] if match.group(i)), "")
             for item in names.split(","):
-                name = re.split(r"\s+as\s+", item.strip())[0].strip()
+                name = re.split(r"(?<!\s)\s+as\s+", item.strip())[0].strip()
                 if name.isidentifier():
                     tokens.add(dots + name)
             continue
@@ -694,7 +720,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
                 items = _expand_import_selectors(extracted_path)
             else:
                 items = [
-                    re.split(r"\s+as\s+", item)[0].strip()
+                    re.split(r"(?<!\s)\s+as\s+", item)[0].strip()
                     for item in extracted_path.replace("{", "").replace("}", "").split(",")
                 ]
             if lang_def.get("import_strip_quotes"):
@@ -705,6 +731,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
             for item in items:
                 if quote:
                     item = item.replace(quote, "")
+                if item.startswith("__MODULE__") and lang_def.get("import_module_names_snake_path"):
+                    item = _enclosing_elixir_module(content, match.start()) + item[len("__MODULE__") :]
                 if inline_path:
                     item = rescope_to_file(item, inline_path)
                 if item:
@@ -1143,7 +1171,12 @@ def _expand_import_selectors(text: str, depth: int = 0) -> list[str]:
         else:
             open_idx, close_ch = -1, ""
         if open_idx == -1 or depth > 8:
-            leaf = re.split(r"\s+as\s+|\s*=>\s*", part)[0].replace("{", "").replace("}", "").strip()
+            leaf = (
+                re.split(r"(?<!\s)(?:\s+as\s+|\s*=>\s*)|(?<=\s)=>\s*", part)[0]
+                .replace("{", "")
+                .replace("}", "")
+                .strip()
+            )
             if leaf:
                 out.append(leaf)
             continue
@@ -1458,6 +1491,26 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                     raw_content=content_buffer,
                     positional_comment_stream=positional_comment_stream,
                 )
+                if lang_id == "rexx" and not logic_data.get("functions"):
+                    # CALL-REXX-017..026: a label-less REXX exec is callable by its file stem.
+                    stem = Path(rel_path).stem
+                    if stem:
+                        n_lines = max(1, content_buffer.count("\n") + 1)
+                        logic_data["functions"] = [
+                            {
+                                "name": stem,
+                                "start_line": 1,
+                                "end_line": n_lines,
+                                "loc": n_lines,
+                                "magnitude": 0.0,
+                                "mag": 0.0,
+                                "impact": 0.0,
+                                "is_synthetic_slice": False,
+                                "calls_only": False,
+                                "calls_out_to": [],
+                                "calls_out_qualifiers": {},
+                            }
+                        ]
                 if is_file_profiling:
                     phase_times["5_Optical_Detector"] = time.perf_counter() - t_detector_phase
 
@@ -1705,6 +1758,14 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                     )
                     if lang_defs.get(lang_id, {}).get("imports_follow_reference_directives"):
                         raw_imports.update(reference_directive_tokens(content_buffer))
+                    if lang_defs.get(lang_id, {}).get("imports_follow_rexx_include"):
+                        raw_imports.update(
+                            m.group(1)
+                            for m in re.finditer(
+                                r"(?i)/\*[ \t]*%INCLUDE[ \t]+([A-Z@#$][\w@#$]{0,63})\b",
+                                cast(str, refraction.get("comment_stream", "")),
+                            )
+                        )
                     if lang_defs.get(lang_id, {}).get("import_library_qualifier"):
                         import_libraries = extract_import_libraries(import_regex, cast(str, import_source))
                 except Exception:
@@ -1747,7 +1808,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                             if extracted_group:
                                 # Split by comma and strip 'as' aliases to isolate the pure token
                                 for token in extracted_group.split(","):
-                                    clean_token = re.split(r"\s+as\s+", token)[0].strip()
+                                    clean_token = re.split(r"(?<!\s)\s+as\s+", token)[0].strip()
                                     if clean_token:
                                         named_tokens.add(clean_token)
                     except Exception:

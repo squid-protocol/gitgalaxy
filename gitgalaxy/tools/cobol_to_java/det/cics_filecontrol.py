@@ -52,7 +52,7 @@ def instance_accessors(java_root: Any, entity: str) -> tuple[str, str] | None:
     text = path.read_text(encoding="utf-8")
     if "private String vsamInstance" in text:
         return "{r}.getVsamInstance()", "{r}.setVsamInstance({i})"
-    m = re.search(r"@EmbeddedId\s*\n(?:\s*@[^\n]*\n)*\s*private\s+([\w.]+)\s+id;", text)
+    m = re.search(r"@EmbeddedId[^\S\n]*+\n(?:\s*+@[^\n]*+\n)*\s*+private\s++([\w.]+)\s++id;", text)
     if m is None:
         return None
     key = next(java_root.rglob(f"entity/vsam/{m.group(1)}.java"), None)
@@ -442,7 +442,7 @@ class FileControlCommands:
         as SET ADDRESS OF rec TO ptr would (setBlockAt). Any other record is refused by name."""
         import re
 
-        m = re.fullmatch(r"(?is)\s*ADDRESS\s+OF\s+([A-Z][A-Z0-9-]*)\s*", text)
+        m = re.fullmatch(r"(?is)\A\s*ADDRESS\s+OF\s+([A-Z][A-Z0-9-]*)\s*", text)
         if m is None:
             return self.pointer(text), "setBlock"
         try:

@@ -25478,6 +25478,7 @@
         "get_and_update_slice@1148": "Encapsulated Accessors",
         "get_and_update_slice@1153": "Many-Argument Workhorses",
         "get_and_update_slice@1176": "Encapsulated Accessors",
+        "is_probably_keyword@229": "Branch-Dense Kernels",
         "key!@627": "Compute Cores",
         "key@538": "Compute Cores",
         "normalize_range@1138": "Branch-Dense Kernels",
@@ -25486,6 +25487,7 @@
         "pop@475": "Defensive Guards",
         "pop@479": "Defensive Guards",
         "pop@483": "Parameter Forwarders",
+        "raise_undefined_behaviour@205": "Many-Argument Workhorses",
         "slice@1022": "Callbacks & Closures",
         "slice@1031": "Encapsulated Accessors",
         "slice@1037": "Defensive Guards",
@@ -25627,6 +25629,7 @@
         "unquote@1501": "Encapsulated Accessors",
         "unquote@1503": "Many-Argument Workhorses",
         "unquote@213": "Encapsulated Accessors",
+        "unquote@237": "Encapsulated Accessors",
         "unquote@256": "Encapsulated Accessors",
         "unquote@260": "Encapsulated Accessors",
         "unquote@266": "Encapsulated Accessors",
@@ -25913,6 +25916,7 @@
         "validate_unit!@237": "Encapsulated Accessors"
       },
       "elixir/elixir_stdlib/calendar_naive_datetime.ex": {
+        "__duration__!@655": "Parameter Forwarders",
         "add@460": "Parameter Forwarders",
         "add@462": "Defensive Guards",
         "add@466": "Defensive Guards",
@@ -48111,6 +48115,9 @@
       }
     },
     "rexx/dbb_mortgage_rexx": {
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": {
+        "IDE_GitISPFClient_sbgzexec_bgzabout@1": "State Mutators"
+      },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": {
         "GetBrCMD@395": "Many-Argument Workhorses"
       },
@@ -48126,11 +48133,17 @@
         "runShell@73": "Many-Argument Workhorses",
         "setsize@178": "Compute Cores"
       },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": {
+        "IDE_GitISPFClient_sbgzexec_bgzconf@1": "Many-Argument Workhorses"
+      },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": {
         "GetPMCMD@488": "Compute Cores",
         "getDeps@517": "Many-Argument Workhorses",
         "getMetaData@598": "Interface Declarations",
         "startDaemon@633": "Many-Argument Workhorses"
+      },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": {
+        "IDE_GitISPFClient_sbgzexec_bgzprefs@1": "State Mutators"
       },
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": {
         "GetCMD@623": "Many-Argument Workhorses"
@@ -48141,6 +48154,11 @@
         "GetUDCMD@899": "Many-Argument Workhorses",
         "Getuss@623": "Many-Argument Workhorses",
         "XLATBITS@879": "Compute Cores"
+      }
+    },
+    "rexx/genapp_rexx": {
+      "rexx/genapp_rexx/base_exec_mac1.rexx": {
+        "base_exec_mac1@1": "State Mutators"
       }
     },
     "rexx/hercules_hyperion": {
@@ -48296,6 +48314,9 @@
         "queryfilt@220": "Compute Cores",
         "queryloop@235": "Compute Cores",
         "todcvt@351": "Type Conversions"
+      },
+      "rexx/ibm_z_zos/wjsst92.rexx": {
+        "wjsst92@1": "Many-Argument Workhorses"
       }
     },
     "ruby/homebrew_ruby": {

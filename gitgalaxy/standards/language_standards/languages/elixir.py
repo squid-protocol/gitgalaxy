@@ -17,7 +17,9 @@ from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
 
 # An Elixir name: lowercase or `_` start, then word characters, with an optional `?` / `!` suffix.
 _FN = r"[a-z_][" + ID_CONTINUE + r"]*[?!]?"
-# A module alias: `Foo`, `Foo.Bar.Baz`, `__MODULE__`.
+# The `.{Bar, Baz}` of a multi-alias.
+_MULTI = r"(?:\.[ \t]*\{[^{}]{1,2000}\})"
+# A module alias: `Foo`, `Foo.Bar.Baz`.
 _MOD = r"[A-Z][" + ID_CONTINUE + r"]*(?:\.[A-Z][" + ID_CONTINUE + r"]*)*"
 
 _SIGIL_BLANK = "".join(
@@ -47,10 +49,21 @@ _CALLS_OUT_KEYWORDS = frozenset(
 )  # fmt: skip
 
 # A bare name before `(` (not after `.`, `:`, `@`, `&` or a name character), or the name after `Mod.` / `var.`.
-# The `?` / `!` suffix belongs to the name. A pipe or capture (`&step/1`, `|> step`) has no `(` and draws nothing yet.
+# The `?` / `!` suffix belongs to the name. Four more spellings name a callee: `apply(Mod, :fun, args)` (the atom),
+# a pipe into a name with no parentheses (`x |> step`, `x |> Mod.step`), and, through the rewrite below, a capture
+# (`&step/1`, `&Mod.step/1`). Alternatives, one group each: apply, bare, remote, pipe.
+_NAME = r"[a-z_][" + ID_CONTINUE + r"]*[?!]?"
 CALLS_OUT_ELIXIR = re.compile(
-    r"(?<![" + ID_CONTINUE + r".:@&?!\x01])([a-z_][" + ID_CONTINUE + r"]*[?!]?)(?=\()"
-    r"|(?<=[" + ID_CONTINUE + r"]\.)([a-z_][" + ID_CONTINUE + r"]*[?!]?)(?=\()"
+    r"(?<!["
+    + ID_CONTINUE
+    + r".:@&?!\x01])apply\([ \t\n]*[A-Z_]["
+    + ID_CONTINUE
+    + r".]*[ \t\n]*,[ \t\n]*:("
+    + _NAME
+    + r")"
+    r"|(?<![" + ID_CONTINUE + r".:@&?!\x01])(" + _NAME + r")(?=\()"
+    r"|(?<=[" + ID_CONTINUE + r"]\.)(" + _NAME + r")(?=\()"
+    r"|\|>[ \t]*+(?:[A-Z][" + ID_CONTINUE + r"]*+\.)*+(" + _NAME + r")(?![" + ID_CONTINUE + r"?!.(:\x01])"
 )
 
 # `@spec` / `@callback` / `@type` ... name types, never calls: blank the attribute and its more-indented continuation
@@ -73,10 +86,84 @@ _VARIABLE_RECEIVER = re.compile(
 )
 
 
+# `&step/1` and `&Mod.step/1` capture a function: read as the call `step(1` (same length), so the name is a callee.
+_CAPTURE = re.compile(r"(?<![&" + ID_CONTINUE + r"])&((?:[A-Z][" + ID_CONTINUE + r"]*+\.)*+" + _NAME + r")/(\d++)")
+
+
+def _call_names(text: str, skip: str = "") -> list[str]:
+    """The callees a run of Elixir code names, in order, one each (the keywords and `skip` left out)."""
+    found: list[str] = []
+    for m in CALLS_OUT_ELIXIR.finditer(_elixir_calls_out_rewrite(text)):
+        name = next((g for g in m.groups() if g), "")
+        if name and name != skip and name not in _CALLS_OUT_KEYWORDS and name not in found:
+            found.append(name)
+    return found
+
+
+# A comment, a heredoc or a string (a `~S` / `~R` sigil takes no interpolation: its opener is left to the match).
+_LITERAL = re.compile(r'#[^\n]*|(~[A-Z])?(?:"""[\s\S]*?"""|(?<!\\)"(?:[^"\\\n]|\\.){0,2000}")')
+_DOC_ATTR = re.compile(r"@\w+\Z")  # matched against the stripped text before a literal
+_INDENT = re.compile(r"[ \t]*")
+_DEFDELEGATE = re.compile(r"defdelegate[ \t]+[a-z_][" + ID_CONTINUE + r"]*[?!]?(?:\([^)\n]*\))?")
+_DELEGATE_TO = re.compile(r"\bto:[ \t]*(__MODULE__|[A-Z][\w.]*)")
+_DELEGATE_AS = re.compile(r":?\bas:[ \t]*:(" + _NAME + r")")
+
+
+def _holes(literal: str) -> list[str]:
+    """The `#{...}` interpolation bodies of a string literal (an escaped `\\#{` is text)."""
+    out: list[str] = []
+    i = 0
+    while (i := literal.find("#{", i)) != -1:
+        if i and literal[i - 1] == "\\":
+            i += 2
+            continue
+        depth, j = 1, i + 2
+        while j < len(literal) and depth:
+            depth += (literal[j] == "{") - (literal[j] == "}")
+            j += 1
+        out.append(literal[i + 2 : j - 1 if depth == 0 else j])
+        i = j
+    return out
+
+
+def _elixir_file_calls(code: str, sats: list[Any]) -> None:
+    """The callees the string shield and the declaration hide (#10700): the calls inside a string's `#{...}`, and
+    the function a `defdelegate` hands its call to (`as:` names it, else its own name). Each unit's span only."""
+    for sat in sats:
+        start, end = sat.get("start_idx"), sat.get("end_idx")
+        if not isinstance(start, int) or not isinstance(end, int):
+            continue
+        callees = sat.setdefault("calls_out_to", [])
+        own = str(sat.get("name", ""))
+        found: list[str] = []
+        for m in _LITERAL.finditer(code, start, end):
+            text = m.group(0)
+            if text[0] == "#" or m.group(1) or "#{" not in text:
+                continue
+            if _DOC_ATTR.match(code[code.rfind("\n", 0, m.start()) + 1 : m.start()].strip()):
+                continue  # `@doc """` text, not the code of the function above it
+            for hole in _holes(text):
+                found += _call_names(hole, own)
+        blank = _INDENT.match(code, start, end)
+        head = _DEFDELEGATE.match(code, blank.end() if blank else start, end)
+        if head:
+            rest = code[head.end() : min(end, head.end() + 400)]
+            rest = re.split(r"\n[ \t]*(?:@|def|end\b)", rest, maxsplit=1)[0]
+            target = _DELEGATE_TO.search(rest)
+            if target:
+                as_name = _DELEGATE_AS.search(rest)
+                callee = as_name.group(1) if as_name else own
+                found.append(callee)
+        for name in found:
+            if name not in callees:
+                callees.append(name)
+
+
 def _elixir_calls_out_rewrite(text: str) -> str:
     """`_calls_out_rewrite`: blank a type attribute, so `@spec run(integer) :: :ok` calls nothing, and mark the
     name called on a variable. Line breaks are kept."""
     text = _TYPE_ATTR.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+    text = _CAPTURE.sub(lambda m: " " + m.group(1) + "(" + m.group(2), text)
     return _VARIABLE_RECEIVER.sub(lambda m: m.group(0) + "\x01", text)
 
 
@@ -115,6 +202,7 @@ DEFINITION: dict[str, Any] = {
         "calls_out": CALLS_OUT_ELIXIR,
         "_calls_out_rewrite": _elixir_calls_out_rewrite,
         "_calls_out_ignore": _CALLS_OUT_KEYWORDS,
+        "_calls_out_file_pass": _elixir_file_calls,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # #8922: `->` counts once per arm line; the arrow of an `fn` line and of an `@spec` type is no arm-opener.
         "branch": re.compile(
@@ -125,7 +213,7 @@ DEFINITION: dict[str, Any] = {
         "short_circuit": re.compile(r"(?<!&)&&(?!&)|\|\||\band\b|\bor\b"),
         # args: group 1 is the parenthesised parameter list of a `def` / `defp` / `defmacro` / `defmacrop`.
         "args": re.compile(
-            r"\b(?:def|defp|defmacro|defmacrop|defguard|defguardp)[ \t]+" + _FN + r"[ \t]*\(([^)\n]*)\)"
+            r"\b(?:def|defp|defmacro|defmacrop|defguard|defguardp|defdelegate)[ \t]+" + _FN + r"[ \t]*\(([^)\n]*)\)"
         ),
         "structural_boundaries": re.compile(
             r"\b(?:defmodule|defprotocol|defimpl|def|defp|defmacro|defmacrop|defguard|defguardp|defstruct|defdelegate"
@@ -133,7 +221,9 @@ DEFINITION: dict[str, Any] = {
         ),
         # func_start: a function, private function, macro or guard clause head. Clauses of one function each match.
         "func_start": re.compile(
-            r"^[ \t]*(?:def|defp|defmacro|defmacrop|defguard|defguardp)[ \t]+(?:unquote\()?(" + _FN + r")(?=[ \t(,]|$)",
+            r"^[ \t]*(?:def|defp|defmacro|defmacrop|defguard|defguardp|defdelegate)[ \t]+(?:unquote\()?("
+            + _FN
+            + r")(?=[ \t(,]|$)",
             re.M,
         ),
         # class_start: a module, protocol or protocol implementation. Group 1 is the module name.
@@ -184,7 +274,7 @@ DEFINITION: dict[str, Any] = {
             r"^[ \t]*@(?:impl|spec|callback|behaviour|type|typep|opaque|derive|deprecated)\b", re.M
         ),
         "generics": re.compile(
-            r"^[ \t]*@(?:spec|callback|type|typep|opaque)[ \t]+[^\n]*\b(?:list|map|keyword|tuple)\(", re.M
+            r"^[ \t]*@(?:spec|callback|type|typep|opaque)[ \t][^\n]*\b(?:list|map|keyword|tuple)\(", re.M
         ),
         "comprehensions": re.compile(r"\bfor[ \t]+[a-z_][\w]*[ \t]*<-|\bEnum\.(?:map|filter|reduce|flat_map|reject)\b"),
         "scientific": re.compile(r"\b(?:Nx|Axon|Explorer|Scholar|Decimal)\b|(?<![\w:]):math\b"),
@@ -192,11 +282,17 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:quote|unquote|unquote_splicing|defmacrop?|__using__|__before_compile__|__CALLER__|Macro\.[a-z_]+"
             r"|Module\.(?:create|put_attribute|get_attribute)|apply|function_exported\?|Code\.ensure_loaded\??)\b"
         ),
-        "import": re.compile(r"^[ \t]*(?:import|alias|require|use)[ \t]+[A-Z:]", re.M),
-        # Group 1 is the module; a multi-alias `alias Foo.{Bar, Baz}` names its prefix `Foo`.
-        "_dependency_capture": re.compile(r"^[ \t]*(?:import|alias|require|use)[ \t]+(" + _MOD + r")", re.M),
+        "import": re.compile(r"^[ \t]*(?:import|alias|require|use)[ \t]+(?:[A-Z:]|__MODULE__)", re.M),
+        # Group 1 is the module, or the whole `Foo.{Bar, Baz}` of a multi-alias (the importer expands it, #10700);
+        # `__MODULE__.Child` is read as the enclosing module's child (galaxyscope).
+        "_dependency_capture": re.compile(
+            r"^[ \t]*(?:import|alias|require|use)[ \t]+("
+            r"__MODULE__\.(?:" + _MOD + _MULTI + r"?|\{[^{}]{1,2000}\})"
+            r"|" + _MOD + _MULTI + r"?)",
+            re.M,
+        ),
         "ownership": re.compile(
-            r"^[ \t]*#+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*$",
+            r"^[ \t]*#+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---

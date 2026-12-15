@@ -26,22 +26,22 @@
     ],
     "lowest": [
       {
-        "file": "tester.tcl",
-        "impact": 1.1,
-        "loc": 3,
-        "name": "wal_is_wal_mode"
+        "file": "IDE_GitISPFClient_sbgzexec_bgzprefs.rexx",
+        "impact": 0.0,
+        "loc": 53,
+        "name": "IDE_GitISPFClient_sbgzexec_bgzprefs"
       },
       {
-        "file": "testrunner.tcl",
-        "impact": 1.1,
-        "loc": 3,
-        "name": "clock_milliseconds"
+        "file": "base_exec_mac1.rexx",
+        "impact": 0.0,
+        "loc": 65,
+        "name": "base_exec_mac1"
       },
       {
-        "file": "testrunner.tcl",
-        "impact": 1.1,
-        "loc": 3,
-        "name": "explain_tests"
+        "file": "wjsst92.rexx",
+        "impact": 0.0,
+        "loc": 416,
+        "name": "wjsst92"
       }
     ]
   }

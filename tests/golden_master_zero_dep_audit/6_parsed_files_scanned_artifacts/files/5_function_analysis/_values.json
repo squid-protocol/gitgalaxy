@@ -330513,6 +330513,20 @@
         },
         {
           "Control Flow Branches": 3,
+          "Control Flow Ratio": "42.9%",
+          "End Line": 227,
+          "Function Name": "raise_undefined_behaviour",
+          "Has Header Comment": 0,
+          "Input Parameters": 3,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 23,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 6,
+          "Start Line": 205,
+          "Structural Impact": 9.2
+        },
+        {
+          "Control Flow Branches": 3,
           "Control Flow Ratio": "50.0%",
           "End Line": 761,
           "Function Name": "all",
@@ -330790,6 +330804,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1176,
           "Structural Impact": 3.1
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 229,
+          "Function Name": "is_probably_keyword",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 229,
+          "Structural Impact": 2.9
         },
         {
           "Control Flow Branches": 0,
@@ -332900,6 +332928,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 4,
           "Start Line": 1491,
           "Structural Impact": 7.5
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 244,
+          "Function Name": "unquote",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 7,
+          "Start Line": 237,
+          "Structural Impact": 6.1
         },
         {
           "Control Flow Branches": 3,
@@ -337757,6 +337799,20 @@
           "Lines of Code (LOC)": 10,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 322,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 655,
+          "Function Name": "__duration__!",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 655,
           "Structural Impact": 1.5
         },
         {
@@ -608700,7 +608756,22 @@
       "rexx/SOURCES.md": []
     },
     "rexx/dbb_mortgage_rexx": {
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": [],
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 29,
+          "Function Name": "IDE_GitISPFClient_sbgzexec_bgzabout",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 29,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1,
+          "Structural Impact": 0.0
+        }
+      ],
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": [],
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": [
         {
@@ -608863,7 +608934,22 @@
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": [],
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": [],
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": [],
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": [],
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 76,
+          "Function Name": "IDE_GitISPFClient_sbgzexec_bgzconf",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 76,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1,
+          "Structural Impact": 0.0
+        }
+      ],
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": [
         {
           "Control Flow Branches": 11,
@@ -608929,7 +609015,22 @@
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": [],
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": [],
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": [],
-      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": [],
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 53,
+          "Function Name": "IDE_GitISPFClient_sbgzexec_bgzprefs",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 53,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1,
+          "Structural Impact": 0.0
+        }
+      ],
       "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": [
         {
           "Control Flow Branches": 16,
@@ -609022,7 +609123,22 @@
     },
     "rexx/genapp_rexx": {
       "rexx/genapp_rexx/base_exec_cust1.rexx": [],
-      "rexx/genapp_rexx/base_exec_mac1.rexx": []
+      "rexx/genapp_rexx/base_exec_mac1.rexx": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 65,
+          "Function Name": "base_exec_mac1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 65,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1,
+          "Structural Impact": 0.0
+        }
+      ]
     },
     "rexx/hercules_390_hyperion": {
       "rexx/hercules_390_hyperion/COPYRIGHT": [],
@@ -610684,7 +610800,22 @@
           "Structural Impact": 1.2
         }
       ],
-      "rexx/ibm_z_zos/wjsst92.rexx": []
+      "rexx/ibm_z_zos/wjsst92.rexx": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 416,
+          "Function Name": "wjsst92",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 416,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1,
+          "Structural Impact": 0.0
+        }
+      ]
     },
     "ruby": {
       "ruby/SOURCES.md": []

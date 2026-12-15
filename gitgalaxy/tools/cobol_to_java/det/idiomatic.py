@@ -381,6 +381,31 @@ def _dc_literals(lines: list[str]) -> dict[str, str]:
     return out
 
 
+def _past_closing_paren(line: str, start: int) -> int | None:
+    """The index just past the ``)`` that closes a call whose arguments begin at ``start``; None if the line has none."""
+    depth = 1
+    in_str: str | None = None
+    j = start
+    while j < len(line) and depth > 0:
+        c = line[j]
+        if in_str is not None:
+            if c == "\\" and j + 1 < len(line):
+                j += 2
+                continue
+            if c == in_str:
+                in_str = None
+            j += 1
+            continue
+        if c in ('"', "'"):
+            in_str = c
+        elif c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+        j += 1
+    return j if depth == 0 else None
+
+
 def _rewrite_binary_call(line: str, call_prefix: str, java_method: str, dc_lits: dict[str, str]) -> tuple[str, bool]:
     """Rewrite `Cobol.add(a, b)` -> `(a).add(b)` using linear-time balanced-paren scanning."""
     pos = 0
@@ -390,27 +415,8 @@ def _rewrite_binary_call(line: str, call_prefix: str, java_method: str, dc_lits:
         if idx < 0:
             return line, changed
         arg_start = idx + len(call_prefix)
-        depth = 1
-        in_str: str | None = None
-        j = arg_start
-        while j < len(line) and depth > 0:
-            c = line[j]
-            if in_str is not None:
-                if c == "\\" and j + 1 < len(line):
-                    j += 2
-                    continue
-                if c == in_str:
-                    in_str = None
-                j += 1
-                continue
-            if c in ('"', "'"):
-                in_str = c
-            elif c == "(":
-                depth += 1
-            elif c == ")":
-                depth -= 1
-            j += 1
-        if depth != 0:
+        j = _past_closing_paren(line, arg_start)
+        if j is None:
             return line, changed
         args = _split_top_level_args(line[arg_start : j - 1])
         if args is not None and len(args) == 2:
@@ -497,34 +503,57 @@ def plain_literal_equality(java: str) -> tuple[str, int]:
 # The figurative constants whose character the record charset decodes the same way in every code page the runtime
 # takes: the space, the digit zero and X'00'. HIGH-VALUES (X'FF') and QUOTES are kept.
 _FIGURATIVE_CHARS = {"SPACES": " ", "ZEROS": "0", "LOW_VALUES": "\\0"}
-_FIGURATIVE_EQ = re.compile(
-    r"\bCobol\.compareFigurative\((\w+), Figurative\.(" + "|".join(_FIGURATIVE_CHARS) + r"), CS\) ([=!])= 0\b"
-)
+_FIGURATIVE_CALL = "Cobol.compareFigurative("
+_EQUALS_ZERO = re.compile(r" ([=!])= 0\b")
 
 
 def plain_figurative_equality(java: str) -> tuple[str, int]:
-    """Rewrite ``Cobol.compareFigurative(item, Figurative.SPACES, CS) == 0`` (or ``!= 0``; also ZEROS and LOW_VALUES)
-    to ``Cobol.text(item, CS).equals(" ".repeat(width))``.
+    """Rewrite ``Cobol.compareFigurative(operand, Figurative.SPACES, CS) == 0`` (or ``!= 0``; also LOW_VALUES, and
+    ZEROS on a PIC X item) to an equality of the operand's text.
 
-    A figurative constant is its character repeated to the item's length, so for an alphanumeric item of fixed width
-    (in)equality with it is equality of the item's text. Exact from the code alone, so it needs no rule telemetry.
-    Anything else (another item category, a subscript or reference modification, an ordering, a collating sequence)
-    is kept."""
+    A figurative constant is its character repeated to the operand's length. A fixed-width alphanumeric item named
+    directly gives ``Cobol.text(item, CS).equals(" ".repeat(width))``. For SPACES and LOW_VALUES the runtime compares
+    the raw bytes whatever the operand is (a group, a subscript, a reference modification, a zoned number), so any
+    other operand, evaluated once as before, gives ``Cobol.text(operand, CS).matches(" *")``. ZEROS on such an
+    operand is kept (a numeric item compares as a number), as are HIGH-VALUES, QUOTES, an ordering and a collating
+    sequence. A reference modification of negative length, which IBM leaves undefined, compared equal in the runtime
+    and throws here. Exact from the code alone, so it needs no rule telemetry."""
     lines = java.splitlines()
     widths = {m[1]: int(m[2]) for m in map(_ALNUM_DECL.match, lines) if m}
     count = 0
 
-    def plain(m: re.Match[str]) -> str:
-        nonlocal count
-        name, figure, op = m[1], m[2], m[3]
-        if name not in widths:
-            return m[0]
-        count += 1
-        char, width = _FIGURATIVE_CHARS[figure], widths[name]
-        value = f'"{char}"' if width == 1 else f'"{char}".repeat({width})'
-        return f"{'!' if op == '!' else ''}Cobol.text({name}, CS).equals({value})"
+    def plain(operand: str, figure: str) -> str | None:
+        char = _FIGURATIVE_CHARS.get(figure.removeprefix("Figurative."))
+        if char is None:
+            return None
+        if operand in widths:
+            value = f'"{char}"' if widths[operand] == 1 else f'"{char}".repeat({widths[operand]})'
+            return f"Cobol.text({operand}, CS).equals({value})"
+        if char == "0":
+            return None
+        return f'Cobol.text({operand}, CS).matches("{char}*")'
 
-    out = [ln if ln.lstrip().startswith(("//", "*", "/*")) else _FIGURATIVE_EQ.sub(plain, ln) for ln in lines]
+    out: list[str] = []
+    for line in lines:
+        pos = 0 if not line.lstrip().startswith(("//", "*", "/*")) else len(line)
+        while (idx := line.find(_FIGURATIVE_CALL, pos)) >= 0:
+            start = idx + len(_FIGURATIVE_CALL)
+            pos = start
+            end = _past_closing_paren(line, start)
+            if end is None:
+                break
+            args = _split_top_level_args(line[start : end - 1])
+            test = _EQUALS_ZERO.match(line, end)
+            if args is None or len(args) != 3 or args[2] != "CS" or test is None:
+                continue
+            repl = plain(args[0], args[1])
+            if repl is None:
+                continue
+            repl = f"!{repl}" if test[1] == "!" else repl
+            line = line[:idx] + repl + line[test.end() :]
+            pos = idx + len(repl)
+            count += 1
+        out.append(line)
     return "\n".join(out) + ("\n" if java.endswith("\n") else ""), count
 
 

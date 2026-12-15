@@ -209,7 +209,7 @@ def _gdg_defines(deck: str) -> list[tuple[str, int, bool, bool]]:
     commands = re.sub(r"[ \t][-+]\n", " ", text).upper().split("\n")
     out = []
     for command in commands:
-        if not re.match(r"\s*(?:DEF|DEFINE)\s+(?:GENERATIONDATAGROUP|GDG)\b", command):
+        if not re.match(r"\A\s*(?:DEF|DEFINE)\s+(?:GENERATIONDATAGROUP|GDG)\b", command):
             continue
         name = re.search(r"\bNAME\s*\(\s*([A-Z0-9#$@.\-]+)\s*\)", command)
         limit = re.search(r"\b(?:LIMIT|LIM)\s*\(\s*(\d{1,4})\s*\)", command)
@@ -227,7 +227,7 @@ def _cluster_sizes(deck: str) -> list[tuple[str, int, int]]:
     commands = re.sub(r"[ \t][-+]\n", " ", text).upper().split("\n")
     out: list[tuple[str, int, int]] = []
     for command in commands:
-        if not re.match(r"\s*(?:DEF|DEFINE)\s+(?:CLUSTER|CL)\b", command):
+        if not re.match(r"\A\s*(?:DEF|DEFINE)\s+(?:CLUSTER|CL)\b", command):
             continue
         name = re.search(r"\bNAME\s*\(\s*([A-Z0-9#$@.\-]+)\s*\)", command)
         if not name:
@@ -869,7 +869,7 @@ class BatchForge:
         was supplied for that member (the step then stays refused by name). /* ... */ comment lines are IDCAMS comments."""
         for d in st.dds:
             dsn = (d.get("dsn") or "") if d.get("dd") == dd else ""
-            m = re.fullmatch(r"([^()]*)\(([A-Za-z0-9@#$]{1,8})\)", dsn)
+            m = re.fullmatch(r"\A([^()]*)\(([A-Za-z0-9@#$]{1,8})\)", dsn)
             if not m:
                 continue
             # A key spelled `LIBRARY(MEMBER)` (the library text exactly as the step names it, e.g. `&CNTLLIB`) matches only
@@ -1027,6 +1027,20 @@ class BatchForge:
         out_elsewhere = [] if rebuilt else [d for d in same_dataset(out) if d not in elsewhere]
         # #4890: and the FD of a program of ANOTHER job that opens the input dataset (a VSAM file's records are as long
         # as the FDs of the programs that read it say; the DCB tier above needs a DCB the other jobs do not state)
+        # #4890 [c:5a884043]: a RECFM that is not fixed refuses on any DD of the SORT (input, its dataset elsewhere, SORTOUT
+        # with or without OUTREC, the dataset in other jobs) even when it states no LRECL: variable records carry a 4-byte
+        # RDW the fixed-record SORT does not model, so the lowered program would read and write the wrong bytes
+        for where, rows in (
+            ("the input DD", own),
+            ("the same dataset elsewhere in the job", elsewhere),
+            ("SORTOUT", out),
+            ("the same dataset in other jobs of the estate", self._other_jobs_dds(unit, own)),
+        ):
+            bad = sorted(
+                {r for r in (str(d["recfm"]).upper() for d in rows if d.get("recfm")) if not r.startswith("F")}
+            )
+            if bad:
+                return f"{where} states RECFM={'/'.join(bad)}, not fixed-length records"
         fd = self._fd_reclen(unit, elsewhere + out_elsewhere + self._other_jobs_rows(unit, own))
         if isinstance(fd, str):
             return fd

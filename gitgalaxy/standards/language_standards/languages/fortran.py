@@ -301,7 +301,7 @@ DEFINITION: dict[str, Any] = {
         "io": re.compile(
             # #2841 contract C2: CLOSE is cleanup's hit.
             r"\b(?:OPEN|READ|INQUIRE|REWIND|BACKSPACE|ENDFILE|FLUSH|FORMAT)\b|"
-            r"\bWRITE\s*\(\s*(?!\*|6\b)[^,]+,",
+            r"\bWRITE\s*\((?:\s|(?!\*|6\b)[^,\s])[^,]*,",
             re.I,
         ),
         # 10. api (Public / Exported Surface)
@@ -443,14 +443,14 @@ DEFINITION: dict[str, Any] = {
             re.IGNORECASE | re.MULTILINE,
         ),
         "_dependency_capture": re.compile(
-            r"^[ \t]*(?:USE(?:\s+|\s*(?:,[^:]*)?::\s*)([a-zA-Z0-9_]+)|INCLUDE[ \t\n]*['\"]([^'\"]+)['\"]|SUBMODULE\s*\(\s*([^):]+)[^)]*\))",
+            r"^[ \t]*(?:USE(?:\s+|\s*(?:,[^:]*)?::\s*)([a-zA-Z0-9_]+)|INCLUDE[ \t\n]*['\"]([^'\"]+)['\"]|SUBMODULE\s*\((?=[^)]*\))\s*([^):]+)[^)]*\))",
             re.IGNORECASE | re.MULTILINE,
         ),
         # 25. ownership (Authorship Metadata)
         # Identifying the developer, maintainer, or copyright holder natively.
         # #2882 contract: C1 the keyed line tolerates indentation; `Developer:` joins the family; C2 `Copyright` never counted here
         "ownership": re.compile(
-            r"^[ \t]*(?:!+|[cCdD*](?=[ \t]))[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$|@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"(?m)^[ \t]*(?:!+|[cCdD*](?=[ \t]))[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S(?:(?<=[,;{(])[ \t]|[^\n]*?(?:[^ \t\n,;{(]|[,;{(][ \t]))??)(?<![,;{(])[ \t]*(?:(?:\*/|-->)[ \t]*)?$|@author:?[ \t]+(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---
@@ -483,7 +483,8 @@ DEFINITION: dict[str, Any] = {
         "pointers": re.compile(r"(?i)\bpointer\b|[ \t]*=>[ \t]*"),
         # 36. memory_alloc (Manual Memory Management)
         # Dynamic memory allocation managed explicitly by the developer on the heap.
-        "memory_alloc": re.compile(r"\b(ALLOCATE|DEALLOCATE|MOVE_ALLOC|MALLOC|FREE)\b", re.I),
+        # #10892: DEALLOCATE / FREE are releases, counted by `cleanup`.
+        "memory_alloc": re.compile(r"\b(ALLOCATE|MOVE_ALLOC|MALLOC)\b", re.I),
         # 37. inline_asm (The Bare Metal)
         # Fortran delegates assembly to standard C linkage. Inline ASM is explicitly not supported natively in Fortran code.
         "inline_asm": None,
@@ -521,7 +522,7 @@ DEFINITION: dict[str, Any] = {
         "immutability_locks": re.compile(r"(?i)\bparameter\b|\bintent[ \t]*\([ \t]*in[ \t]*\)"),
         # 46. cleanup (Resource Cleanup / Teardown)
         # Explicit destruction of state or closing of streams .
-        "cleanup": re.compile(r"(?i)\b(?:close|deallocate|nullify)\b"),
+        "cleanup": re.compile(r"(?i)\b(?:close|deallocate|nullify)\b|\bfree\b(?=[ \t]*\()"),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Logic hidden from view via visibility modifiers .
         "encapsulation": re.compile(r"(?i)\bprivate\b"),

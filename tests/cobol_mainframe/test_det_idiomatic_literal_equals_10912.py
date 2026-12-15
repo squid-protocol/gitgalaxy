@@ -133,10 +133,11 @@ def test_equality_with_a_figurative_is_equals(before: str, after: str) -> None:
     "expr",
     [
         "(f2_N, Figurative.ZEROS, CS) == 0",  # numeric
-        "(f3_G, Figurative.SPACES, CS) == 0",  # group
-        "(f4_E, Figurative.SPACES, CS) == 0",  # numeric-edited
-        "(f1_A.at(1), Figurative.SPACES, CS) == 0",
-        "(f1_A.ref(1, 2), Figurative.SPACES, CS) == 0",
+        "(f3_G, Figurative.ZEROS, CS) == 0",  # group
+        "(f1_A.ref(1, 2), Figurative.ZEROS, CS) == 0",
+        "(f1_A.ref(1, 2), Figurative.HIGH_VALUES, CS) == 0",
+        "(f1_A.ref(1, 2), Figurative.SPACES, CS) > 0",
+        "(f1_A.ref(1, 2), Figurative.SPACES, CS, COLL) == 0",
         "(f1_A, Figurative.HIGH_VALUES, CS) == 0",  # X'FF' decodes by code page
         "(f1_A, Figurative.QUOTES, CS) == 0",
         "(f1_A, Figurative.SPACES, CS, COLL) == 0",
@@ -146,6 +147,47 @@ def test_equality_with_a_figurative_is_equals(before: str, after: str) -> None:
 )
 def test_other_figurative_comparisons_keep_the_runtime(expr: str) -> None:
     body = f"        if (Cobol.compareFigurative{expr}) {{"
+    assert _rewrite_figurative(body) == (body, 0)
+
+
+@pytest.mark.parametrize(
+    "operand",
+    [
+        "f3_G",  # group
+        "f2_N",  # zoned number
+        "f4_E",  # numeric-edited
+        "pack_f3_G()",  # a group helper of --groups
+        "f1_A.at(1, 2)",  # subscript
+        "f1_A.ref(1, null)",
+        "f1_A.ref(Cobol.num(f2_N, CS).intValue(), Integer.valueOf(1))",  # nested calls and commas
+    ],
+)
+@pytest.mark.parametrize(("figure", "char"), [("SPACES", " "), ("LOW_VALUES", "\\0")])
+@pytest.mark.parametrize(("test", "bang"), [("==", ""), ("!=", "!")])
+def test_equality_of_any_operand_with_spaces_or_low_values_matches_its_text(
+    operand: str, figure: str, char: str, test: str, bang: str
+) -> None:
+    before = f"        if (Cobol.compareFigurative({operand}, Figurative.{figure}, CS) {test} 0) {{"
+    after = f'        if ({bang}Cobol.text({operand}, CS).matches("{char}*")) {{'
+    assert _rewrite_figurative(before) == (after, 1)
+
+
+def test_every_figurative_comparison_on_a_line_is_judged() -> None:
+    before = (
+        "if (Cobol.compareFigurative(f3_G, Figurative.SPACES, CS) > 0 || "
+        "Cobol.compareFigurative(f1_A.at(1, 2), Figurative.LOW_VALUES, CS) == 0 || "
+        "Cobol.compareFigurative(f1_A, Figurative.SPACES, CS) != 0) {"
+    )
+    after = (
+        "if (Cobol.compareFigurative(f3_G, Figurative.SPACES, CS) > 0 || "
+        'Cobol.text(f1_A.at(1, 2), CS).matches("\\0*") || !Cobol.text(f1_A, CS).equals(" ".repeat(4))) {'
+    )
+    assert _rewrite_figurative(before) == (after, 2)
+
+
+@pytest.mark.parametrize("line", ["// ", "     * "])
+def test_a_commented_figurative_comparison_is_kept(line: str) -> None:
+    body = f"{line}Cobol.compareFigurative(f3_G, Figurative.SPACES, CS) == 0"
     assert _rewrite_figurative(body) == (body, 0)
 
 
@@ -165,6 +207,8 @@ COBOL = """       IDENTIFICATION DIVISION.
            IF CODE-OK MOVE "2" TO WS-OUT END-IF
            IF WS-CODE = SPACES MOVE "3" TO WS-OUT END-IF
            IF WS-LEFT NOT = WS-RIGHT MOVE "4" TO WS-OUT END-IF
+           IF WS-GROUP = LOW-VALUES MOVE "5" TO WS-OUT END-IF
+           IF WS-CODE(2:2) NOT = SPACES MOVE "6" TO WS-OUT END-IF
            GOBACK.
 """
 
@@ -180,7 +224,7 @@ def test_translation_rewrites_only_in_the_idiomatic_profile(tmp_path: Path, idio
     assert ("Cobol.compareFigurative(" in res.java) is not idiomatic
     if idiomatic:
         assert res.stats["idiomatic"]["literal_equals"] == 2  # the IF and the 88-level condition-name
-        assert res.stats["idiomatic"]["figurative_equals"] == 1
+        assert res.stats["idiomatic"]["figurative_equals"] == 3  # the item, the group, the reference modification
         assert res.stats["idiomatic"]["field_equals"] == 1
         assert "!(java.util.Arrays.equals(" in res.java
 
@@ -245,6 +289,34 @@ public class Diff {
                             boolean old = Cobol.compare(a, b, cs) == 0;
                             if (old != java.util.Arrays.equals(a.raw(), b.raw())) {
                                 throw new AssertionError(name + " bytes " + x + "," + y + " at " + at + " " + shared);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // any view against SPACES and LOW-VALUES: the runtime reads its bytes whatever it is
+        for (String name : new String[] {"ISO-8859-1", "IBM037", "IBM1047", "UTF-8"}) {
+            Charset cs = Cobol.recordCharset(Charset.forName(name));
+            Storage s = new Storage(8);
+            Field[] views = {
+                Field.group(s, 0, 3),
+                Field.zoned(s, 0, 3, 0, false, false, false),
+                Field.alphanumeric(s, 0, 8, false).ref(3, 3),
+                Field.alphanumeric(s, 0, 3, false).at(2, 3),
+                Field.alphanumeric(s, 0, 8, false).ref(3, 0),
+            };
+            for (Field v : views) {
+                for (Figurative fig : new Figurative[] {Figurative.SPACES, Figurative.LOW_VALUES}) {
+                    String regex = fig == Figurative.SPACES ? " *" : "\\0*";
+                    byte fill = (fig == Figurative.SPACES ? " " : "\\0").getBytes(cs)[0];
+                    for (int at = 0; at < s.bytes.length; at++) {
+                        for (int b = 0; b < 256; b++) {
+                            java.util.Arrays.fill(s.bytes, fill);
+                            s.bytes[at] = (byte) b;
+                            boolean old = Cobol.compareFigurative(v, fig, cs) == 0;
+                            if (old != Cobol.text(v, cs).matches(regex)) {
+                                throw new AssertionError(name + " " + fig + " byte " + b + " at " + at);
                             }
                         }
                     }

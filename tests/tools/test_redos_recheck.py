@@ -333,7 +333,8 @@ def test_verdict_policy():
         }
     )
     entries = [entry(s) for s in ("ok", "quad+", "cube+", "unk+", "late+")] + [entry("(?:p++)+")]
-    assert outcomes(entries, runner) == ["safe", "warn", "fail", "unknown", "over-budget", "warn"]
+    # Quadratic fails since the #3641 linear sweep (FAIL_RANK 2); the possessive form stays advisory (warn).
+    assert outcomes(entries, runner) == ["safe", "fail", "fail", "unknown", "over-budget", "warn"]
 
 
 def test_fails_only_when_worse_than_what_it_replaced():
@@ -361,8 +362,8 @@ def test_a_fuzz_estimate_fails_only_when_python_is_slow_on_the_attack(monkeypatc
 
 
 def test_previous_patterns_are_analysed_only_for_would_be_failures():
-    runner = fake({"quad+": poly(2)})
-    rr.judge([entry("quad+", previous=[("before+", 0)])], runner)
+    runner = fake({"lin+": poly(rr.FAIL_RANK - 1)})
+    rr.judge([entry("lin+", previous=[("before+", 0)])], runner)
     assert "before+" not in runner.asked
 
 
@@ -453,7 +454,8 @@ def test_an_unchanged_tree_still_runs_the_canary(repo, capsys, monkeypatch):
 def test_the_real_analyser_agrees_with_the_policy():
     entries = [entry(r"^(a+)+$"), entry(r"^abc$"), entry(r"(?s)\A\s*x"), entry("\U0001f600+x"), entry(r"a*a*a*$")]
     entries += [entry(r"^(?i:(a+)+)$"), entry(r"(?m:^)(?i:abc)(?s:.)(?m:$)"), entry(r"^(x)?(?(1)y|z)$")]
-    assert outcomes(entries, rr.run_recheck) == ["fail", "safe", "safe", "warn", "fail", "fail", "safe", "safe"]
+    # `\U0001f600+x` is quadratic in Python too (an unanchored search retries every start of a long emoji run).
+    assert outcomes(entries, rr.run_recheck) == ["fail", "safe", "safe", "fail", "fail", "fail", "safe", "safe"]
 
 
 def test_a_catastrophic_pattern_built_in_a_function_turns_the_run_red(repo, capsys, monkeypatch):

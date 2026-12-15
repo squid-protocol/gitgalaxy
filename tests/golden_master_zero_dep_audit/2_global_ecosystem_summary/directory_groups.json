@@ -2098,10 +2098,10 @@
       "avg_exposures": {
         "api_exposure": 1.76,
         "churn": 0.0,
-        "cognitive_load": 14.76,
+        "cognitive_load": 14.75,
         "concurrency": 9.24,
         "dead_code": 0.0,
-        "documentation": 88.54,
+        "documentation": 88.44,
         "safety_score": 5.99,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -2111,7 +2111,7 @@
         "verification": 50.9
       },
       "file_count": 16,
-      "total_mass": 3455.48
+      "total_mass": 3456.98
     },
     "elixir/elixir_tests": {
       "avg_exposures": {
@@ -3447,8 +3447,8 @@
       "avg_exposures": {
         "api_exposure": 4.16,
         "churn": 0.0,
-        "cognitive_load": 15.08,
-        "concurrency": 13.24,
+        "cognitive_load": 15.23,
+        "concurrency": 13.53,
         "dead_code": 0.0,
         "documentation": 59.72,
         "safety_score": 48.81,
@@ -3460,7 +3460,7 @@
         "verification": 50.59
       },
       "file_count": 8,
-      "total_mass": 1633.74
+      "total_mass": 1634.74
     },
     "javascript": {
       "avg_exposures": {
@@ -5920,7 +5920,7 @@
         "cognitive_load": 50.82,
         "concurrency": 0.0,
         "dead_code": 1.68,
-        "documentation": 25.0,
+        "documentation": 40.0,
         "safety_score": 76.72,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -5930,7 +5930,7 @@
         "verification": 10.08
       },
       "file_count": 20,
-      "total_mass": 3998.04
+      "total_mass": 3955.54
     },
     "rexx/genapp_rexx": {
       "avg_exposures": {
@@ -5939,7 +5939,7 @@
         "cognitive_load": 38.03,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 0.0,
+        "documentation": 50.0,
         "safety_score": 63.61,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -5949,7 +5949,7 @@
         "verification": 2.3
       },
       "file_count": 2,
-      "total_mass": 111.46
+      "total_mass": 96.46
     },
     "rexx/hercules_390_hyperion": {
       "avg_exposures": {
@@ -5996,7 +5996,7 @@
         "cognitive_load": 63.11,
         "concurrency": 0.0,
         "dead_code": 1.0,
-        "documentation": 39.91,
+        "documentation": 42.54,
         "safety_score": 76.01,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -6006,7 +6006,7 @@
         "verification": 30.86
       },
       "file_count": 19,
-      "total_mass": 4172.72
+      "total_mass": 4157.72
     },
     "ruby": {
       "avg_exposures": {

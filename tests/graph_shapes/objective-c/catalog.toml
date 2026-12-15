@@ -259,11 +259,8 @@ id = "CALL-OC-005"
 kind = "call"
 title = "message to super, defined by the parent class"
 shape = "call:send-super+in-fn"
-status = "gap"
-issue = 10707
-why = "a method inherited from the parent class is not followed"
+status = "supported"
 expect = ["App.m:run -> Base.m:assist"]
-observed = []
 [case.files]
 "App.h" = "#import \"Base.h\"\n#import <Foundation/Foundation.h>\n@interface App : Base\n- (void)run;\n@end\n"
 "App.m" = "#import \"App.h\"\n@implementation App\n- (void)run {\n    [super assist];\n}\n@end\n"
@@ -275,11 +272,8 @@ id = "CALL-OC-006"
 kind = "call"
 title = "message to self, inherited from the parent class"
 shape = "call:send-self+in-fn"
-status = "gap"
-issue = 10706
-why = "a method inherited from the parent class is not followed"
+status = "supported"
 expect = ["App.m:run -> Base.m:assist"]
-observed = []
 [case.files]
 "App.h" = "#import \"Base.h\"\n#import <Foundation/Foundation.h>\n@interface App : Base\n- (void)run;\n@end\n"
 "App.m" = "#import \"App.h\"\n@implementation App\n- (void)run {\n    [self assist];\n}\n@end\n"
@@ -291,11 +285,8 @@ id = "CALL-OC-007"
 kind = "call"
 title = "class method"
 shape = "call:send-class+in-fn"
-status = "gap"
-issue = 10706
-why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+status = "supported"
 expect = ["App.m:run -> Helper.m:assist"]
-observed = ["App.m:run -> Helper.h:assist"]
 [case.files]
 "App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
 "App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    [Helper assist];\n}\n@end\n"
@@ -307,11 +298,8 @@ id = "CALL-OC-008"
 kind = "call"
 title = "message to a typed local"
 shape = "call:send-name+in-fn"
-status = "gap"
-issue = 10706
-why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+status = "supported"
 expect = ["App.m:run -> Helper.m:assist"]
-observed = ["App.m:run -> Helper.h:assist"]
 [case.files]
 "App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
 "App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    Helper *h = nil;\n    [h assist];\n}\n@end\n"
@@ -323,11 +311,8 @@ id = "CALL-OC-009"
 kind = "call"
 title = "message to a typed parameter"
 shape = "call:send-name+in-fn"
-status = "gap"
-issue = 10706
-why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+status = "supported"
 expect = ["App.m:run -> Helper.m:assist"]
-observed = ["App.m:run -> Helper.h:assist"]
 [case.files]
 "App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
 "App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run:(Helper *)h {\n    [h assist];\n}\n@end\n"
@@ -339,11 +324,8 @@ id = "CALL-OC-010"
 kind = "call"
 title = "alloc then init: the nested send"
 shape = "call:send-chained+in-fn"
-status = "gap"
-issue = 10706
-why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+status = "supported"
 expect = ["App.m:run -> Helper.m:init"]
-observed = ["App.m:run -> Helper.h:init"]
 [case.files]
 "App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
 "App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    (void)[[Helper alloc] init];\n}\n@end\n"
@@ -355,11 +337,8 @@ id = "CALL-OC-011"
 kind = "call"
 title = "message to the result of a class method"
 shape = "call:send-chained+in-fn"
-status = "gap"
-issue = 10706
-why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+status = "supported"
 expect = ["App.m:run -> Helper.m:assist", "App.m:run -> Helper.m:shared"]
-observed = ["App.m:run -> Helper.h:assist", "App.m:run -> Helper.h:shared"]
 [case.files]
 "App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
 "App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    [[Helper shared] assist];\n}\n@end\n"
@@ -371,11 +350,8 @@ id = "CALL-OC-012"
 kind = "call"
 title = "message to a property"
 shape = "call:send-member+in-fn"
-status = "gap"
-issue = 10706
-why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+status = "supported"
 expect = ["App.m:run -> Helper.m:assist"]
-observed = ["App.m:run -> Helper.h:assist"]
 [case.files]
 "App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@property (nonatomic, strong) Helper *helper;\n@end\n"
 "App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    [self.helper assist];\n}\n@end\n"
@@ -387,11 +363,8 @@ id = "CALL-OC-013"
 kind = "call"
 title = "keyword selector with two parts"
 shape = "call:send-name+in-fn+keyword"
-status = "gap"
-issue = 10706
-why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+status = "supported"
 expect = ["App.m:run -> Helper.m:assist"]
-observed = ["App.m:run -> Helper.h:assist"]
 [case.files]
 "App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
 "App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    Helper *h = nil;\n    [h assist:1 with:2];\n}\n@end\n"
@@ -403,11 +376,8 @@ id = "CALL-OC-014"
 kind = "call"
 title = "keyword selector across lines"
 shape = "call:send-class+in-fn+keyword+multiline"
-status = "gap"
-issue = 10706
-why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+status = "supported"
 expect = ["App.m:run -> Helper.m:assist"]
-observed = ["App.m:run -> Helper.h:assist"]
 [case.files]
 "App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
 "App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    [Helper assist:1\n            with:2];\n}\n@end\n"
@@ -419,11 +389,8 @@ id = "CALL-OC-015"
 kind = "call"
 title = "category method on self"
 shape = "call:send-self+in-fn"
-status = "gap"
-issue = 10706
-why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+status = "supported"
 expect = ["App.m:run -> App+Extra.m:assist"]
-observed = ["App.m:run -> App+Extra.h:assist"]
 [case.files]
 "App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
 "App+Extra.h" = "#import \"App.h\"\n@interface App (Extra)\n- (void)assist;\n@end\n"
@@ -528,11 +495,8 @@ id = "CALL-OC-023"
 kind = "call"
 title = "message to a cast receiver"
 shape = "call:send-other+in-fn"
-status = "gap"
-issue = 10706
-why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
+status = "supported"
 expect = ["App.m:run -> Helper.m:assist"]
-observed = ["App.m:run -> Helper.h:assist"]
 [case.files]
 "App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
 "App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    id o = nil;\n    [(Helper *)o assist];\n}\n@end\n"
@@ -544,11 +508,9 @@ id = "CALL-OC-024"
 kind = "call"
 title = "two classes define the selector, the receiver's type names one"
 shape = "call:send-name+in-fn"
-status = "gap"
+status = "supported"
 issue = 10706
-why = "the edge reaches the method's declaration in the @interface header, not its definition in the .m"
 expect = ["App.m:run -> Helper.m:assist"]
-observed = ["App.m:run -> Helper.h:assist"]
 [case.files]
 "App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
 "App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n@implementation App\n- (void)run {\n    Helper *h = nil;\n    [h assist];\n}\n@end\n"
@@ -619,3 +581,67 @@ expect = ["App.m:run -> App.m:assist"]
 [case.files]
 "App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
 "App.m" = "#import \"App.h\"\n@implementation App\n- (void)assist:(int)a {\n    return;\n}\n- (void)run {\n    [self assist:1];\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-030"
+kind = "call"
+title = "two classes define the selector, the typed parameter names one"
+shape = "call:send-name+in-fn"
+status = "supported"
+issue = 10706
+expect = ["App.m:run -> Helper.m:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n#import \"Other.h\"\n@implementation App\n- (void)run:(Helper *)h {\n    [h assist];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
+"Other.h" = "#import <Foundation/Foundation.h>\n@interface Other : NSObject\n- (void)assist;\n@end\n"
+"Other.m" = "#import \"Other.h\"\n@implementation Other\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-031"
+kind = "call"
+title = "two classes define the selector, the typed local names the second"
+shape = "call:send-name+in-fn"
+status = "supported"
+issue = 10706
+expect = ["App.m:run -> Other.m:assist"]
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n#import \"Other.h\"\n@implementation App\n- (void)run {\n    Other *h = nil;\n    [h assist];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
+"Other.h" = "#import <Foundation/Foundation.h>\n@interface Other : NSObject\n- (void)assist;\n@end\n"
+"Other.m" = "#import \"Other.h\"\n@implementation Other\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-032"
+kind = "call"
+title = "two classes define the selector, an id receiver names neither"
+shape = "call:send-name+in-fn"
+status = "supported"
+issue = 10706
+expect = []
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n#import \"Other.h\"\n@implementation App\n- (void)run {\n    id h = nil;\n    [h assist];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
+"Other.h" = "#import <Foundation/Foundation.h>\n@interface Other : NSObject\n- (void)assist;\n@end\n"
+"Other.m" = "#import \"Other.h\"\n@implementation Other\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "CALL-OC-033"
+kind = "call"
+title = "two classes define the selector, the receiver is declared as both"
+shape = "call:send-name+in-fn"
+status = "supported"
+issue = 10706
+expect = []
+[case.files]
+"App.h" = "#import <Foundation/Foundation.h>\n@interface App : NSObject\n- (void)run;\n@end\n"
+"App.m" = "#import \"App.h\"\n#import \"Helper.h\"\n#import \"Other.h\"\n@implementation App\n- (void)run {\n    Helper *h = nil;\n    Other *h = nil;\n    [h assist];\n}\n@end\n"
+"Helper.h" = "#import <Foundation/Foundation.h>\n@interface Helper : NSObject\n- (void)assist;\n@end\n"
+"Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
+"Other.h" = "#import <Foundation/Foundation.h>\n@interface Other : NSObject\n- (void)assist;\n@end\n"
+"Other.m" = "#import \"Other.h\"\n@implementation Other\n- (void)assist {\n    return;\n}\n@end\n"

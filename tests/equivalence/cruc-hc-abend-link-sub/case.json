@@ -89,6 +89,220 @@
         ]
       },
       "why": "mode Q with the queue present: the READQ completes, trail x"
+    },
+    {
+      "name": "dto-n",
+      "commarea": {
+        "CA-MODE": "N",
+        "CA-TRAIL": "ABCDEFGHIJ",
+        "CA-RESULT": "WXYZ",
+        "CA-COUNT": 7,
+        "CA-SPARE": "SP"
+      },
+      "aid": "DFHENTER",
+      "why": "the typed DTO entry, mode N, every COMMAREA field set: the in_/out_ copies of all five fields are compared, and the area HCSUB leaves (it is a LINK target) is compared whole",
+      "dto_entry": true
+    },
+    {
+      "name": "dto-a",
+      "commarea": {
+        "CA-MODE": "A",
+        "CA-TRAIL": "ABCDEFGHIJ",
+        "CA-RESULT": "WXYZ",
+        "CA-COUNT": 7,
+        "CA-SPARE": "SP"
+      },
+      "aid": "DFHENTER",
+      "why": "typed DTO entry, mode A: its own HANDLE ABEND, recovery by RETURN",
+      "dto_entry": true
+    },
+    {
+      "name": "dto-q",
+      "commarea": {
+        "CA-MODE": "Q",
+        "CA-TRAIL": "ABCDEFGHIJ",
+        "CA-RESULT": "WXYZ",
+        "CA-COUNT": 7,
+        "CA-SPARE": "SP"
+      },
+      "aid": "DFHENTER",
+      "why": "typed DTO entry, mode Q with the queue present",
+      "dto_entry": true,
+      "ts": {
+        "HCNONE": [
+          "JUNK"
+        ]
+      }
+    },
+    {
+      "name": "dto-overlong",
+      "commarea": {
+        "CA-MODE": "N",
+        "CA-TRAIL": "ABCDEFGHIJ",
+        "CA-RESULT": "WXYZ",
+        "CA-COUNT": 7,
+        "CA-SPARE": "SP"
+      },
+      "aid": "DFHENTER",
+      "why": "the typed DTO carries more text than the record holds: the cut text is what the program sees and leaves",
+      "dto_entry": true,
+      "dto_raw": {
+        "CA-MODE": "NN",
+        "CA-TRAIL": "ABCDEFGHIJKL",
+        "CA-RESULT": "WXYZVU"
+      }
+    },
+    {
+      "name": "lb-n",
+      "commarea": {
+        "CA-MODE": "N",
+        "CA-TRAIL": "ABCDEFGHIJ",
+        "CA-RESULT": "WXYZ",
+        "CA-COUNT": 7,
+        "CA-SPARE": "SP"
+      },
+      "aid": "DFHENTER",
+      "why": "the LINK caller passes the COMMAREA as bytes, mode N: the area it holds afterwards",
+      "link_bytes": true
+    },
+    {
+      "name": "lb-a",
+      "commarea": {
+        "CA-MODE": "A",
+        "CA-TRAIL": "ABCDEFGHIJ",
+        "CA-RESULT": "WXYZ",
+        "CA-COUNT": 7,
+        "CA-SPARE": "SP"
+      },
+      "aid": "DFHENTER",
+      "why": "as lb-n, mode A",
+      "link_bytes": true
+    },
+    {
+      "name": "lb-q",
+      "commarea": {
+        "CA-MODE": "Q",
+        "CA-TRAIL": "ABCDEFGHIJ",
+        "CA-RESULT": "WXYZ",
+        "CA-COUNT": 7,
+        "CA-SPARE": "SP"
+      },
+      "aid": "DFHENTER",
+      "why": "as lb-n, mode Q with the queue present",
+      "link_bytes": true,
+      "ts": {
+        "HCNONE": [
+          "JUNK"
+        ]
+      }
+    },
+    {
+      "name": "lb-hex-short",
+      "aid": "DFHENTER",
+      "link_bytes": true,
+      "commarea_hex": "4E414243",
+      "why": "the LINK caller passes four bytes (the area is shorter than the 20 the program declares)"
+    },
+    {
+      "name": "lb-hex-1",
+      "aid": "DFHENTER",
+      "link_bytes": true,
+      "commarea_hex": "4E",
+      "why": "the LINK caller passes one byte"
+    },
+    {
+      "name": "n-empty-item",
+      "commarea": {
+        "CA-MODE": "N",
+        "CA-TRAIL": "ABCDEFGHIJ",
+        "CA-RESULT": "WXYZ",
+        "CA-COUNT": 7,
+        "CA-SPARE": "SP"
+      },
+      "aid": "DFHENTER",
+      "why": "mode N, the queue exists and its item is empty: length 0 comes back",
+      "ts": {
+        "HCNONE": [
+          ""
+        ]
+      }
+    },
+    {
+      "name": "q-empty-item",
+      "commarea": {
+        "CA-MODE": "Q",
+        "CA-TRAIL": "ABCDEFGHIJ",
+        "CA-RESULT": "WXYZ",
+        "CA-COUNT": 7,
+        "CA-SPARE": "SP"
+      },
+      "aid": "DFHENTER",
+      "why": "mode Q, the queue exists and its item is empty",
+      "ts": {
+        "HCNONE": [
+          ""
+        ]
+      }
+    },
+    {
+      "name": "n-long-item",
+      "commarea": {
+        "CA-MODE": "N",
+        "CA-TRAIL": "ABCDEFGHIJ",
+        "CA-RESULT": "WXYZ",
+        "CA-COUNT": 7,
+        "CA-SPARE": "SP"
+      },
+      "aid": "DFHENTER",
+      "why": "mode N, the item is longer than the 8-byte WS-JUNK",
+      "ts": {
+        "HCNONE": [
+          "ABCDEFGHIJKLMNOP"
+        ]
+      }
+    },
+    {
+      "name": "lower-q",
+      "commarea": {
+        "CA-MODE": "q",
+        "CA-TRAIL": "ABCDEFGHIJ",
+        "CA-RESULT": "WXYZ",
+        "CA-COUNT": 7,
+        "CA-SPARE": "SP"
+      },
+      "aid": "DFHENTER",
+      "why": "a lower-case mode matches no WHEN: the OTHER branch"
+    },
+    {
+      "name": "count-max",
+      "commarea": {
+        "CA-MODE": "N",
+        "CA-TRAIL": "",
+        "CA-RESULT": "",
+        "CA-COUNT": 32767,
+        "CA-SPARE": ""
+      },
+      "aid": "DFHENTER",
+      "why": "CA-COUNT at its binary maximum plus one"
+    },
+    {
+      "name": "count-neg",
+      "commarea": {
+        "CA-MODE": "N",
+        "CA-TRAIL": "",
+        "CA-RESULT": "",
+        "CA-COUNT": -5,
+        "CA-SPARE": ""
+      },
+      "aid": "DFHENTER",
+      "why": "CA-COUNT negative: the ADD works on the signed value"
+    },
+    {
+      "name": "nocommarea",
+      "aid": "DFHENTER",
+      "commarea": null,
+      "why": "no COMMAREA (EIBCALEN 0) on entry"
     }
-  ]
+  ],
+  "linked": true
 }

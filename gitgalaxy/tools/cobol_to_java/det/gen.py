@@ -213,6 +213,17 @@ class Gen:
         self.arith_extend = False
         self.float_extents: dict[int, list] = {}  # storage root id -> [(item, first extent, full extent, tables)]
         self.zos_comp5 = False  # #7646: COMP-5 big-endian as z/OS does (declared difference)
+        # #11114 (register L8, ASSUMED): LE condition handlers. program.py fills le_entries (SET TO ENTRY target -> the
+        # sibling service field of a handler-shaped program of this source) and the refusals; le_slots / le_frame are
+        # what the statements used (a procedure-pointer slot per item, an LE frame per activation of this program)
+        self.le_entries: dict[str, str] = {}
+        self.le_entry_why: dict[str, str] = {}
+        self.le_entry_big: set[str] = set()  # handler programs holding COMP-5 big-endian (zos_comp5): result_code order
+        self.le_ptr_why: dict[str, str] = {}
+        self.le_slots: dict[str, str] = {}
+        self.le_proc_ptrs: set[str] = set()
+        self.le_frame = False
+        self.le_handlers: dict[int, tuple[str, str]] = {}  # SETENTRY statement -> (target, pointer item)
         self.comp_sqlca = False  # #8121: the SQLCA is declared COMP (IBM copybook): DetSql writes it big-endian
         self.comp5_extents: dict[int, list] = {}  # the same for COMP-5 items of 2+ bytes (#4271, register C7)
         self.comp5_held: dict[
@@ -324,6 +335,12 @@ class Gen:
             ref = E.Ref("GG-RETURN-CODE")
         if ref.name == "JSON-CODE" and not self.items.get(ref.name):
             ref = E.Ref("GG-JSON-CODE")
+        if ref.name == "XML-CODE" and not self.items.get(ref.name):
+            ref = E.Ref("GG-XML-CODE")
+        if ref.name == "XML-EVENT" and not self.items.get(ref.name):
+            ref = E.Ref("GG-XML-EVENT")
+        if ref.name == "XML-TEXT" and not self.items.get(ref.name):
+            ref = E.Ref("GG-XML-TEXT")
         if ref.name == "JSON-STATUS" and not self.items.get(ref.name):
             ref = E.Ref("GG-JSON-STATUS")
         if ref.name == "SORT-RETURN" and not self.items.get(ref.name):
@@ -959,7 +976,7 @@ class Gen:
                         r = r[0] if isinstance(r, tuple) else r
                         if isinstance(r, E.Ref):
                             self._written.add(r.name)
-                    if s.kind == "EXEC" and re.match(r"(?is)\s*EXEC\s+CICS\b", s.text):
+                    if s.kind == "EXEC" and re.match(r"(?is)\A\s*EXEC\s+CICS\b", s.text):
                         from gitgalaxy.tools.cobol_to_java.det.cics import CicsError, parse_exec
 
                         try:
@@ -2240,7 +2257,95 @@ class Gen:
         for name, body, cn in self.cond_methods.values():
             parent = cn.parent.name if cn.parent is not None else "?"
             out += [f"    /** 88 {cn.name} of {parent}. */", f"    private boolean {name}() {{ return {body}; }}", ""]
+        return out + self.le_member_lines()
+
+    def le_member_lines(self) -> list[str]:
+        """#11114 (register L8, ASSUMED): one procedure-pointer slot per item SET TO ENTRY, and one handler per target
+        (one object, so CEEHDLR's twice-registered test and CEEHDLU's match see the same routine): the four handler
+        items cross to the sibling program as its BY REFERENCE byte items, and back."""
+        cee = "__PACKAGE__.cobolrt.le.Ceecond"
+        out = []
+        for ptr, slot in self.le_slots.items():
+            out += [f"    /** PROCEDURE-POINTER {ptr}: the handler SET TO ENTRY (null until then). */",
+                    f"    private {cee}.Handler {slot};", ""]  # fmt: skip
+        for target in sorted({t for t, _ in self.le_handlers.values()}):
+            fld = self.le_entries[target]
+            refs = ", ".join(f"a{k}" for k in range(4))
+            name = self.le_handler_name(target)
+            big = "true" if target in self.le_entry_big else "false"
+            out += [f"    /** ENTRY '{target}': the sibling program as an LE condition handler. */",
+                    f"    private final {cee}.Handler {name} = {cee}.handler(this::{name}Call, {big});", "",
+                    f"    private void {name}Call(byte[][] items) {{"]  # fmt: skip
+            out += [f"        CobolRef<byte[]> a{k} = CobolRef.of(items[{k}]);" for k in range(4)]
+            out.append(f"        this.{fld}.getObject().handleCall({refs});")
+            out += [f"        items[{k}] = a{k}.get();" for k in range(4)]
+            out += ["    }", ""]
         return out
+
+    @staticmethod
+    def le_handler_name(target: str) -> str:
+        return "leHandler" + re.sub(r"[^A-Za-z0-9]", "_", target.title().replace("-", ""))
+
+    # the head of every SET TO ENTRY refusal (refusal_map `procedure-pointer` matches it)
+    _ENTRY_HOLE = "SET TO ENTRY: procedure / function pointers are modelled only as an LE handler;"
+
+    def set_entry(self, s: S.Stmt, ind: str) -> list[str]:
+        """#11114: `SET p TO ENTRY 'NAME'`, NAME a handler-shaped sibling program (register L8, ASSUMED)."""
+        ptr, target = s.data["ptr"], s.data["target"]
+        if target not in self.le_entries:
+            why = self.le_entry_why.get(target, "only a sibling handler program of this source is modelled")
+            raise Untranslatable(f"{self._ENTRY_HOLE} {ptr} TO ENTRY '{target}': {why} (register L8)")
+        if ptr in self.le_ptr_why:
+            raise Untranslatable(f"{self._ENTRY_HOLE} {self.le_ptr_why[ptr]} (register L8)")
+        self.le_handlers[id(s)] = (target, ptr)
+        return [f"{ind}{self.le_slot(ptr)} = {self.le_handler_name(target)};"]
+
+    def le_slot(self, ptr: str) -> str:
+        return self.le_slots.setdefault(ptr, "lePtr" + re.sub(r"[^A-Za-z0-9]", "_", ptr.title().replace("-", "")))
+
+    def le_call(self, prog: str, s: S.Stmt, ind: str) -> list[str]:
+        """#11114: CEEHDLR / CEEHDLU / CEESGL on Ceecond (register L8, ASSUMED: IBM's text, the C model the twin of)."""
+        args = s.data["args"]
+        want = {"CEEHDLR": 3, "CEEHDLU": 2, "CEESGL": 3}[prog]
+        if len(args) != want or any(m != "REFERENCE" for m, _ in args):
+            raise Untranslatable(f"CALL {prog}: {want} items BY REFERENCE expected (another form is not modelled)")
+        if s.data.get("returning") is not None:
+            raise Untranslatable(f"CALL {prog}: RETURNING is not modelled")
+
+        def item(a, size: int, what: str, omit: bool = True) -> str:
+            if a is None:
+                if not omit:
+                    raise Untranslatable(f"CALL {prog}: an omitted {what} is not modelled")
+                return "null"
+            if not isinstance(a, E.Ref) or a.subscripts or a.refmod is not None:
+                raise Untranslatable(f"CALL {prog}: the {what} is not an unsubscripted data item")
+            it = self.resolve(a)
+            if it.usage in ("POINTER", "PROCEDURE-POINTER", "FUNCTION-POINTER") or (it.size or 0) < size:
+                raise Untranslatable(f"CALL {prog}: the {what} {a.name} is not a {size}-byte data item")
+            return self.field_expr(a)
+
+        out_args = []
+        if prog in ("CEEHDLR", "CEEHDLU"):
+            r = args[0][1]
+            if not isinstance(r, E.Ref) or r.subscripts or r.refmod is not None:
+                raise Untranslatable(f"CALL {prog}: the routine is not a PROCEDURE-POINTER item")
+            ptr = self.resolve(r)
+            if ptr.name in self.le_ptr_why:
+                raise Untranslatable(f"CALL {prog}: {self.le_ptr_why[ptr.name]} (register L8)")
+            # (layout reads the usage as POINTER: program._le_pointers names them)
+            if ptr.name not in self.le_proc_ptrs:
+                raise Untranslatable(f"CALL {prog}: the routine {r.name} is not a PROCEDURE-POINTER item")
+            out_args.append(self.le_slot(ptr.name))
+            if prog == "CEEHDLR":
+                out_args.append(item(args[1][1], 4, "token"))
+        else:
+            out_args.append(item(args[0][1], 12, "condition token", omit=False))
+            if args[1][1] is not None:
+                raise Untranslatable("CALL CEESGL: q_data (a qualifying-data area) is not modelled")
+        out_args.append(item(args[-1][1], 12, "feedback code"))
+        self.le_frame = True
+        meth = {"CEEHDLR": "hdlr", "CEEHDLU": "hdlu", "CEESGL": "sgl"}[prog]
+        return [f"{ind}__PACKAGE__.cobolrt.le.Ceecond.task().{meth}({', '.join(out_args)});"]
 
     def _cond_body(self, cn: L.Item, subscripts=()) -> str:
         if cn.parent is not None and id(cn.parent) in self.lifted and not subscripts:
@@ -2625,6 +2730,8 @@ class Gen:
         c = f"{ind}// {_comment(s.text)}"
         if k == "HOLE":
             raise Untranslatable(s.data.get("why", "not parsed"))
+        if k == "SETENTRY":
+            return [c, *self.set_entry(s, ind)]
         if _holds_wide(s):  # #4272: never translated with the stand-in byte (source.narrowed)
             raise Untranslatable(WIDE_WHY)
         if k in ("SORT", "MERGE"):
@@ -2838,6 +2945,10 @@ class Gen:
             return [c, *self.string(s, ind)]
         if k == "JSONGEN":
             return [c, *self.json_generate(s, ind)]
+        if k == "XMLGEN":
+            return [c, *self.xml_generate(s, ind)]
+        if k == "XMLPARSE":
+            return [c, *self.xml_parse(s, ind)]
         if k == "JSONPARSE":
             return [c, *self.json_parse(s, ind)]
         if k == "UNSTRING":
@@ -3550,6 +3661,8 @@ class Gen:
             target = self.field_expr(ret_ref)
             out.append(f"{ind}Cobol.store({target}, BigDecimal.valueOf({rc}), false, CS);")
             return out
+        if prog in ("CEEHDLR", "CEEHDLU", "CEESGL"):  # #11114: LE condition handling (register L8, ASSUMED)
+            return self.le_call(prog, s, ind)
         if prog in (*dli.CALLS, *dli.REFUSED_BY_NAME):  # #4893: IMS DL/I (det/dli.py, register family I)
             if prog not in dli.CALLS:
                 raise Untranslatable(dli.REFUSED_BY_NAME[prog])
@@ -3639,6 +3752,15 @@ class Gen:
             else:
                 omitted = lit is None
         suppressed = {id(self.resolve(r)) for r in d["suppress"]}
+        xml_attrs_default = bool(d.get("with_attributes"))
+        xml_types: dict[int, str] = {}
+        for r, kind in d.get("types", []):
+            ti = self.resolve(r)
+            if ti.category == "GROUP":
+                raise Untranslatable(
+                    f"{what}: TYPE OF {ti.name} IS {kind} names a group (IBM needs an elementary item)"
+                )
+            xml_types[id(ti)] = kind
         # #7524: SUPPRESS item WHEN figurative ... (an elementary item) and SUPPRESS EVERY [NUMERIC | NONNUMERIC] WHEN ...
         named_when: dict[int, list[str]] = {}
         for r, vals in d["when"]:
@@ -3798,7 +3920,20 @@ class Gen:
                 raise Untranslatable(f"{what}: SUPPRESS ... WHEN on {it.name}, an item in a table (not modelled)")
             wh = "".join(f", {jstr(v)}" for v in dict.fromkeys(vals))
             kind = ("floating" if it.category == "FLOAT" and cls == "JsonParse" else "number") if numeric else "text"
-            return f"__PACKAGE__.cobolrt.{cls}.{kind}({jstr(name)}, {f}{wh})"
+            expr = f"__PACKAGE__.cobolrt.{cls}.{kind}({jstr(name)}, {f}{wh})"
+            if cls == "XmlGenerate":
+                xtype = xml_types.get(id(it))
+                if xtype is None and xml_attrs_default and not idx and it.occurs == 1:
+                    xtype = "ATTRIBUTE"
+                if xtype == "ATTRIBUTE":
+                    if idx or it.occurs != 1:
+                        raise Untranslatable(f"{what}: TYPE OF {it.name} IS ATTRIBUTE on a table item (not modelled)")
+                    expr = f"__PACKAGE__.cobolrt.XmlGenerate.attribute({expr})"
+                elif xtype == "CONTENT":
+                    if idx or it.occurs != 1:
+                        raise Untranslatable(f"{what}: TYPE OF {it.name} IS CONTENT on a table item (not modelled)")
+                    expr = f"__PACKAGE__.cobolrt.XmlGenerate.content({expr})"
+            return expr
 
         def node(it: L.Item, top: bool, idx: tuple[int, ...]) -> str | None:
             """The Java node of `it`, or None when IBM leaves it out (FILLER, REDEFINES, SUPPRESSed, an empty group)."""
@@ -3926,6 +4061,70 @@ class Gen:
             return [f"{ind}{call};"]
         n = self.field_expr(d["count"])
         return [f"{ind}Cobol.store({n}, BigDecimal.valueOf({call}), false, CS);"]
+
+    def xml_generate(self, s: S.Stmt, ind: str) -> list[str]:
+        """XML GENERATE from a group of DISPLAY / binary / packed / COMP-1 items (Enterprise COBOL 6.4 LR, X82)."""
+        d = s.data
+        root = self.json_tree(d, "XmlGenerate", "XML GENERATE", d["src"])
+        into = self.field_expr(d["into"])
+        decl = "true" if d.get("xml_decl") else "false"
+        call = f"__PACKAGE__.cobolrt.XmlGenerate.generate({into}, {root}, CS, {decl})"
+        code = "GG-XML-CODE" in self.items
+        if code or "EXCEPTION" in s.phrases or "NOT-EXCEPTION" in s.phrases:
+            v = self.tmpname("xmlbytes")
+            out = [f"{ind}int {v} = __PACKAGE__.cobolrt.XmlGenerate.tryGenerate({into}, {root}, CS, {decl});"]
+            if d["count"] is not None:
+                n = self.field_expr(d["count"])
+                out.append(f"{ind}if ({v} >= 0) Cobol.store({n}, BigDecimal.valueOf({v}), false, CS);")
+            if code:
+                xc = self.field_expr(E.Ref("XML-CODE"))
+                out.append(
+                    f"{ind}Cobol.store({xc}, BigDecimal.valueOf({v} < 0 ? __PACKAGE__.cobolrt.XmlGenerate.CODE_TOO_SMALL : 0), false, CS);"
+                )
+            if "EXCEPTION" in s.phrases:
+                out += [f"{ind}if ({v} < 0) {{", *self.block(s.phrases["EXCEPTION"], ind + "    "), f"{ind}}}"]
+            if "NOT-EXCEPTION" in s.phrases:
+                out += [f"{ind}if ({v} >= 0) {{", *self.block(s.phrases["NOT-EXCEPTION"], ind + "    "), f"{ind}}}"]
+            return out
+        if d["count"] is None:
+            return [f"{ind}{call};"]
+        n = self.field_expr(d["count"])
+        return [f"{ind}Cobol.store({n}, BigDecimal.valueOf({call}), false, CS);"]
+
+    def xml_parse(self, s: S.Stmt, ind: str) -> list[str]:
+        """XML PARSE identifier-1 PROCESSING PROCEDURE proc-1 [THRU proc-2] (Enterprise COBOL 6.4 LR, X83)."""
+        d = s.data
+        src = self.field_expr(d["src"])
+        t = d["proc"]
+        if t not in self.para_index:
+            raise Untranslatable(f"XML PARSE PROCESSING PROCEDURE {t}: undeclared paragraph")
+        thru = d["thru"] or t
+        if thru not in self.para_index:
+            raise Untranslatable(f"XML PARSE PROCESSING PROCEDURE THRU {thru}: undeclared paragraph")
+        if self.p.proc.paragraphs[self.para_index[t]].section == t and d["thru"] is None:
+            sec = [i for i, p in enumerate(self.p.proc.paragraphs) if p.section == t]
+            body = self.perform_call(sec[0], sec[-1], ind + "    ")
+        else:
+            body = self.perform_call(self.para_index[t], self.para_index[thru], ind + "    ")
+        ev = (
+            self.field_expr(E.Ref("XML-EVENT")) if "GG-XML-EVENT" in self.items or "XML-EVENT" in self.items else "null"
+        )
+        tx = self.field_expr(E.Ref("XML-TEXT")) if "GG-XML-TEXT" in self.items or "XML-TEXT" in self.items else "null"
+        has_code = "GG-XML-CODE" in self.items or "XML-CODE" in self.items
+        cd = self.field_expr(E.Ref("XML-CODE")) if has_code else "null"
+        phrases = "EXCEPTION" in s.phrases or "NOT-EXCEPTION" in s.phrases
+        fn = "tryParse" if (has_code or phrases) else "parse"
+        v = self.tmpname("xmlcode")
+        out = [
+            f"{ind}int {v} = __PACKAGE__.cobolrt.XmlParse.{fn}({src}, {ev}, {tx}, {cd}, CS, () -> {{",
+            *body,
+            f"{ind}}});",
+        ]
+        if "EXCEPTION" in s.phrases:
+            out += [f"{ind}if ({v} != 0) {{", *self.block(s.phrases["EXCEPTION"], ind + "    "), f"{ind}}}"]
+        if "NOT-EXCEPTION" in s.phrases:
+            out += [f"{ind}if ({v} == 0) {{", *self.block(s.phrases["NOT-EXCEPTION"], ind + "    "), f"{ind}}}"]
+        return out
 
     def json_parse(self, s: S.Stmt, ind: str) -> list[str]:
         """#7524: JSON PARSE of an alphanumeric item INTO a group of DISPLAY alphanumeric / numeric items (X77).

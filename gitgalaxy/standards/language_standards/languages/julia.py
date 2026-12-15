@@ -19,6 +19,25 @@ from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
 _NAME = r"[^\W\d][" + ID_CONTINUE + r"]*!?"
 # A module path as written after `using` / `import`: `Foo`, `Foo.Bar`, `.Local`, `..Parent`.
 _MODPATH = r"\.*[^\W\d][" + ID_CONTINUE + r"]*(?:\.[^\W\d][" + ID_CONTINUE + r"]*)*"
+# #10703: `using A, B as C` names every module of the list (the importer splits on `,` and drops `as` aliases).
+_USING_IMPORT = (
+    r"^[ \t]*(?:using|import)[ \t]+("
+    + _MODPATH
+    + r"(?:[ \t]+as[ \t]+"
+    + _NAME
+    + r")?(?:[ \t]*,\s{0,80}"
+    + _MODPATH
+    + r"(?:[ \t]+as[ \t]+"
+    + _NAME
+    + r")?){0,40})"
+)
+# #10703: a statement-level `include("f.jl")`, `include(Mod, "f.jl")` or `Base.include(Mod, "f.jl")` (group 2: the file,
+# relative to the including file) and `include(joinpath(@__DIR__, "a", "f.jl"))` (group 3: the quoted segments).
+# A computed path (`include(path)`, `joinpath(dir, ...)`) names no file the source states, so it is no edge.
+_INCLUDE_CALL = (
+    r"^[ \t]*(?:Base\.)?include\([ \t]*(?:[^\W\d][\w.]{0,100}[ \t]*,[ \t]*)?"
+    r'(?:"([^"\n$\\]{1,300})"|joinpath\([ \t]*@__DIR__[ \t]*,((?:[ \t]*"[^"\n$\\]{0,300}"[ \t]*,?){1,20})\))'
+)
 # Leading macro calls on a definition line: `@inline function f`, `Base.@propagate_inbounds function f`.
 _MACROS = r"(?:(?:[A-Za-z_]\w*\.)?@[A-Za-z_]\w*[ \t]+)*"
 # #9200: a short-form definition's parameter list: may span lines and holds one level of nested parens (`x=f(a)`).
@@ -83,6 +102,9 @@ DEFINITION: dict[str, Any] = {
     "exact_matches": [],
     "discriminators": [],
     "shebangs": ["julia"],
+    # #10703: `include` names a file relative to the including file (a captured path / quoted segments, like Ruby's).
+    "module_path_capture_group": 2,
+    "module_path_segments_group": 3,
     # `#` line comments; `#= ... =#` block comments are blanked for import capture below.
     "lexical_family": "line_exclusive",
     # #6572: a `#= ... =#` block comment, a `"""` docstring / string, a `"..."` string (Julia strings may span lines)
@@ -95,6 +117,11 @@ DEFINITION: dict[str, Any] = {
     + r"'(?:[^'\\\n]|\\.)'"
     + r"|#[^\n]*"
     + r'|"(?:[^"\\]|\\[\s\S]){0,20000}"',
+    # #10703: an `include("f.jl")` path is a single-line literal: only a literal spanning lines is blanked.
+    "import_capture_multiline_only": True,
+    "import_capture_blank_comment_prefix": "#",
+    # prism leaves a `#= ... =#` block comment's inner lines in the code stream; the blank pattern removes it from the raw text.
+    "import_capture_raw": True,
     "rules": {
         # #9200: both `args` groups capture the bare parameter list (no wrapping paren), so a nested call in a default
         # (`x=f(a)`) is not mistaken for the wrapper.
@@ -171,7 +198,9 @@ DEFINITION: dict[str, Any] = {
             r"|remotecall(?:_fetch)?|Distributed)\b"
         ),
         "ui_framework": re.compile(r"\b(?:Makie|GLMakie|CairoMakie|Gtk|QML|Blink|Pluto|Plots|Gadfly|Stipple)\b"),
-        "closures": re.compile(r"->|\bdo\b(?:[ \t]+[\w, ()]+)?[ \t]*$", re.M),
+        # #3641: the blank/argument tail is read possessively (blank run, then argument run, then trailing blanks):
+        # linear, same matches
+        "closures": re.compile(r"->|\bdo\b(?:[ \t]++(?:[\w, ()]++[ \t]*+)?)?$", re.M),
         "globals": re.compile(r"^[ \t]*(?:global|const)[ \t]+[A-Za-z_]|\bENV\[|\bARGS\b|\bglobal[ \t]+\w", re.M),
         "decorators": re.compile(
             r"^[ \t]*@(?:inline|noinline|generated|kwdef|enum|deprecate|propagate_inbounds|assume_effects|nospecialize|doc)\b",
@@ -188,11 +217,11 @@ DEFINITION: dict[str, Any] = {
             r"|\b(?:fieldnames|fieldtypes|getfield|setfield!|hasmethod|methods|propertynames|invokelatest|nameof)\("
         ),
         "import": re.compile(r"^[ \t]*(?:using|import)[ \t]+\.*[^\W\d]", re.M),
-        # Group 1 is the first module path; `using .Local` names `.Local`, `import A: b` names `A`, and
-        # `using A, B` names only `A`.
-        "_dependency_capture": re.compile(r"^[ \t]*(?:using|import)[ \t]+(" + _MODPATH + r")", re.M),
+        # Group 1 is the module path list (`using .Local` names `.Local`, `import A: b` names `A`, `using A, B` names
+        # both); groups 2 / 3 are an `include` call's file path / `joinpath(@__DIR__, ...)` segments (#10703).
+        "_dependency_capture": re.compile(_USING_IMPORT + "|" + _INCLUDE_CALL, re.M),
         "ownership": re.compile(
-            r"^[ \t]*#+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*$",
+            r"^[ \t]*#+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---

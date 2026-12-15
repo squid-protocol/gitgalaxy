@@ -76,6 +76,10 @@ public final class BatchMq {
         qm("MQCONN").mqconn(r(qmgrName), r(hconn), r(cc), r(rc));
     }
 
+    public static void mqconnx(Field qmgrName, Field cno, Field hconn, Field cc, Field rc) {
+        qm("MQCONNX").mqconnx(r(qmgrName), r(cno), r(hconn), r(cc), r(rc));
+    }
+
     public static void mqdisc(Field hconn, Field cc, Field rc) {
         qm("MQDISC").mqdisc(r(hconn), r(cc), r(rc));
     }
@@ -109,5 +113,11 @@ public final class BatchMq {
 
     public static void mqback(Field hconn, Field cc, Field rc) {
         qm("MQBACK").mqback(r(hconn), r(cc), r(rc));
+    }
+
+    public static void mqinq(Field hconn, Field hobj, Field selCount, Field selectors, Field intCount, Field intAttrs,
+            Field charLen, Field charAttrs, Field cc, Field rc) {
+        qm("MQINQ").mqinq(r(hconn), r(hobj), r(selCount), r(selectors), r(intCount), r(intAttrs), r(charLen),
+                r(charAttrs), r(cc), r(rc));
     }
 }

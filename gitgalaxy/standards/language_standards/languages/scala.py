@@ -80,7 +80,8 @@ _SCALA_BARE_BRACE = re.compile(
     r"(?<![.@$`'#\w])(?P<pat>[^\W\d]\w*)(?=(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){1,160}\])?[ \t]*(?P<brace>\{))"
 )
 _SCALA_OPENS = re.compile(r"(?:[{;(=]|=>|<-|(?<![.\w])(?:else|then|yield|do|try|finally|return))\Z")
-_SCALA_HEAD_CLOSED = re.compile(r"[ \t]*(?:\}[ \t]*)?(?:else[ \t]+)?(?:if|while|for)\b.*\)\Z")
+# `.match` only; the possessive blanks are exact (#3641)
+_SCALA_HEAD_CLOSED = re.compile(r"[ \t]*+(?:\}[ \t]*+)?(?:else[ \t]+)?(?:if|while|for)\b.*\)\Z")
 _SCALA_TEMPLATE_COLON = re.compile(r"\b(?:class|object|trait|enum|given|package)\b[^=]*:\Z")  # Scala 3 body
 _SCALA_UNFINISHED = re.compile(r"(?:[,:.&|+\-*/<>!^%~?#@\[]|(?<![.\w])(?:extends|with|derives|new))\Z")
 _SCALA_TYPE_ALIAS = re.compile(r"\btype[ \t]+[^\W\d]")
@@ -150,7 +151,8 @@ _SCALA_BRACKET = re.compile(r"[()\[\]{}]")
 _SCALA_TEMPLATE_HEAD = re.compile(r"(?<![.\w])(?:package|class|object|trait|enum|given|type|extends|with|derives)\b")
 _SCALA_BARE_EQUALS = re.compile(r"=(?!>)")
 _SCALA_LIST_OPEN = re.compile(r"(?:,|(?<![.\w])(?:extends|with|derives))\Z")
-_SCALA_LIST_ITEM = re.compile(r"[ \t]*(?:\)[ \t]*)?,")  # `, p.C:` / `), p.C:`
+# `.match` only, possessive is exact (#3641)
+_SCALA_LIST_ITEM = re.compile(r"[ \t]*+(?:\)[ \t]*+)?,")  # `, p.C:` / `), p.C:`
 _SCALA_NOT_COLON_NAMES = frozenset(_SCALA_NOT_BARE.split("|")) | {"self"}
 
 
@@ -592,7 +594,7 @@ DEFINITION: dict[str, Any] = {
         # requirement meant the real Scaladoc tag never matched.
         # #2882 contract: C2 `Copyright:` out; a person's name is not a rule (C1)
         "ownership": re.compile(
-            r"@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?:/\*+|\*+|//+!?)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"(?m)@author:?[ \t]+(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?:/\*+|\*+|//+!?)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S(?:(?<=[,;{(])[ \t]|[^\n]*?(?:[^ \t\n,;{(]|[,;{(][ \t]))??)(?<![,;{(])[ \t]*(?:(?:\*/|-->)[ \t]*)?$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---
@@ -684,7 +686,8 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": re.compile(
             r"[\w)\]][ \t]*(?:(?<!&)&(?!&)|\^|<<|>>>?)[ \t]*[\w(~]"
             r"|(?m:^(?![ \t]*case\b)[^\n]*?[\w)\]][ \t]+(?<!\|)\|(?!\|)[ \t]+[\w(~])"
-            r"|(?m:^[ \t]*case\b[^\n]*?\bif\b[^\n]*?[\w)\]][ \t]+(?<!\|)\|(?!\|)[ \t]+[\w(~])"
+            # `(?>...\bif\b)`: only the first guard `if` can lead to a `|` (a later one sees fewer), linear (#3641)
+            r"|(?m:^[ \t]*case\b(?>[^\n]*?\bif\b)[^\n]*?[\w)\]][ \t]+(?<!\|)\|(?!\|)[ \t]+[\w(~])"
             r"|(?<![\w)\]])(?<![\w)\]][ \t])~[ \t]*[\w(]"
         ),
         # 44. sync_locks (Resource Management & Stability) Coordinated threading.

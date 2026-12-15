@@ -22,6 +22,7 @@ CASES = TESTS / "equivalence"
 QUIRKS = json.loads((CASES / "contract" / "quirks.json").read_text(encoding="utf-8"))
 RULINGS = json.loads((CASES / "contract" / "rulings.json").read_text(encoding="utf-8"))
 SITES = [(q["id"], s) for q in QUIRKS["quirks"] for s in q["sites"]]
+DERIVED_SQL_FAULT = re.compile(r"(?P<base>.+?)--sql-[a-z0-9]+-\d+")
 
 CICS = """\
        IDENTIFICATION DIVISION.
@@ -200,7 +201,9 @@ def test_every_curated_site_names_a_case_that_translates_it_and_a_witness() -> N
         witnesses = (
             {"main"} | {s["name"] for s in case.get("scenarios", [])} | {f["name"] for f in case.get("faults", [])}
         )
-        assert site["witness"] in witnesses, where
+        # a derived SQL fault is named after the declared scenario it runs: <scenario>--sql-<program>-<line>
+        derived = DERIVED_SQL_FAULT.fullmatch(site["witness"])
+        assert (derived["base"] if derived else site["witness"]) in witnesses, where
 
 
 def _corpus(name: str) -> Path:
@@ -240,16 +243,24 @@ CBSA = "cics-banking-sample-application-cbsa"
 ABEND_TIME = re.compile(r"GRP-MM\s+DELIMITED BY SIZE,\s+':'\s+DELIMITED BY SIZE,\s+(?=WS-TIME-NOW-GRP-MM\b)")
 
 
-def test_class_sweep_every_bnk_abend_time_is_curated_or_exempt() -> None:
+def test_class_sweep_every_cbsa_abend_time_is_curated_or_exempt() -> None:
     root = _corpus(CBSA)
     have = set()
-    for path in (root / "src" / "base" / "cobol_src").glob("BNK*.cbl"):
+    for path in (root / "src" / "base" / "cobol_src").glob("*.cbl"):
         code = K._code_text(read_source(path).text)[0]
         name = path.relative_to(root).as_posix()
         have |= {f"{name}:{code.count(chr(10), 0, m.end()) + 1}" for m in ABEND_TIME.finditer(code)}
     sites = {f"{s['source']}:{s['line']}" for i, s in SITES if i == "cbsa-abend-time-minutes-twice"}
     assert sites and sites <= have
     assert have - sites - set(QUIRKS["exempt"]) == set()
+
+
+def test_every_abend_time_witness_runs_on_a_clock_that_shows_the_quirk() -> None:
+    # HH:MM:MM and HH:MM:SS read the same when the pinned minutes equal the seconds
+    for case in {s["case"] for i, s in SITES if i == "cbsa-abend-time-minutes-twice"}:
+        clock = json.loads((CASES / case / "case.json").read_text(encoding="utf-8"))["clock"]
+        minutes, seconds = clock.split()[1].split(".")[0].split(":")[1:]
+        assert minutes != seconds, case
 
 
 def test_every_exemption_names_a_real_line_with_a_reason_and_is_not_also_curated() -> None:

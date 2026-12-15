@@ -105,7 +105,7 @@ def _declared_arrays(stmt: str) -> set[str]:
         all_arrays = bool(re.match(r"(?i)dimension\b", stmt))
     names: set[str] = set()
     for part in _split_top(entities):
-        m2 = re.match(r"[ \t]*(" + _NAME + r")[ \t]*(\()?", part)
+        m2 = re.match(r"\A[ \t]*+(" + _NAME + r")[ \t]*(\()?", part)
         if m2 and (m2.group(2) or all_arrays):
             names.add(m2.group(1).casefold())
     return names

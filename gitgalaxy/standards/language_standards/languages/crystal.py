@@ -225,7 +225,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         "concurrency": re.compile(r"\b(?:spawn|Fiber|Channel|Mutex|WaitGroup|Atomic|Future|Thread)\b"),
         "ui_framework": re.compile(r"\b(?:Gtk|Gdk|Glimmer|Crystal::UI|ECR\.embed|embed_ecr)\b"),
-        "closures": re.compile(r"\bdo\b|\{[ \t]*\|[^|\n]*\||->[ \t]*(?:\([^)\n]*\))?[ \t]*\{|&\.[a-z_]"),
+        "closures": re.compile(r"\bdo\b|\{[ \t]*\|[^|\n]*\||->[ \t]*(?:\([^)\n]*\)[ \t]*)?\{|&\.[a-z_]"),
         "globals": re.compile(r"\b(?:ENV|ARGV|ARGF|PROGRAM_NAME|STDIN|STDOUT|STDERR)\b|\$[~?]"),
         # decorators: annotations, `@[Link("c")]`, `@[Flags]`.
         "decorators": re.compile(r"@\[[A-Z][^\]\n]{0,200}\]"),
@@ -249,8 +249,8 @@ DEFINITION: dict[str, Any] = {
         # Group 1: a `require` path. Group 2: a mixed-in module. One leading anchor serves both.
         "_dependency_capture": re.compile(r"^[ \t]*(?:require[ \t]+\"([^\"\n]+)\"|" + _MIXIN + r")", re.M),
         "ownership": re.compile(
-            r"^[ \t]*#+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*$"
-            r"|@author:?[ \t]+(\S[^\n]*?)[ \t]*$",
+            r"^[ \t]*#+[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*$"
+            r"|@author:?[ \t]+(\S(?:[^\n]*?[^ \t\n])??)[ \t]*$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---

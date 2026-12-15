@@ -24,7 +24,7 @@ child task); the named-counter commands are refused by det/cics.py with its own 
 from __future__ import annotations
 
 from gitgalaxy.standards.cics.commands.shared import ibm
-from gitgalaxy.standards.cics.model import Command, Refusal
+from gitgalaxy.standards.cics.model import Command
 
 _BTS = "business transaction services (BTS processes, activities, events, timers) are not modelled"
 _DTP = "distributed transaction processing (APPC / LUTYPE6.1 / MRO conversations) is not modelled"
@@ -235,38 +235,7 @@ _REGISTER = {
     "DUMP TRANSACTION": "X46",
 }
 
-# #5235: IBM's SOAPFAULT CREATE options (EXEC CICS SOAPFAULT CREATE), named so the spec knows every word of the command
-# DBB epscsmrd issues (CLIENT, FAULTSTRING, FAULTSTRLEN); the whole command stays refused (web services, X65)
-_SOAPFAULT_CREATE_OPTIONS = (
-    "CLIENT",
-    "SERVER",
-    "SENDER",
-    "RECEIVER",
-    "FAULTCODE",
-    "FAULTCODESTR",
-    "FAULTCODELEN",
-    "FAULTSTRING",
-    "FAULTSTRLEN",
-    "NATLANG",
-    "ROLE",
-    "ROLELENGTH",
-    "FAULTACTOR",
-    "FAULTACTLEN",
-    "DETAIL",
-    "DETAILLENGTH",
-    "FROMCCSID",
-)
-_SOAPFAULT_CREATE = Command(
-    key="SOAPFAULT CREATE",
-    ibm=ibm("EXEC CICS SOAPFAULT CREATE", "summary-soapfault-create"),
-    status="refused",
-    why=_WEB_SERVICE,
-    register="X65",
-    refused={o: Refusal(_WEB_SERVICE, "X65", whole=True) for o in _SOAPFAULT_CREATE_OPTIONS},
-)
-
 COMMANDS = (
-    _SOAPFAULT_CREATE,
     *(
         Command(
             key=name,

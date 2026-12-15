@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02. Day 1 on a Mainframe Estate: What a Modernization Team Wants to Know First | GitGalaxy</title>
+<meta name="description" content="The six scoping questions a modernization lead asks in Week 1—and how a single 2.4-second zero-compile GitGalaxy scan of CardDemo answers them.">
+<link rel="canonical" href="https://gitgalaxy.io/blog/carddemo-02-day1-assessment/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="02. Day 1 on a Mainframe Estate: What a Modernization Team Wants to Know First | GitGalaxy">
+<meta property="og:description" content="The six scoping questions a modernization lead asks in Week 1—and how a single 2.4-second zero-compile GitGalaxy scan of CardDemo answers them.">
+<meta property="og:url" content="https://gitgalaxy.io/blog/carddemo-02-day1-assessment/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"02. Day 1 on a Mainframe Estate: What a Modernization Team Wants to Know First","datePublished":"2026-12-14","description":"The six scoping questions a modernization lead asks in Week 1—and how a single 2.4-second zero-compile GitGalaxy scan of CardDemo answers them.","mainEntityOfPage":"https://gitgalaxy.io/blog/carddemo-02-day1-assessment/","author":{"@type":"Person","name":"Joe Esquibel"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/" aria-current="page">Blog</a>
+<a href="/about/">About</a>
+<a href="https://squid-protocol.github.io/gitgalaxy/">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<h1>02. Day 1 on a Mainframe Estate: What a Modernization Team Wants to Know First</h1>
+<p class="meta"><time datetime="2026-12-14">2026-12-14</time> <span class="badge-draft">Draft</span></p>
+<div class="draft-banner">
+<strong>Draft.</strong> These posts are drafts and still changing. All metrics come from a single 2.4-second, zero-compile full-precision GitGalaxy scan of <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>).
+</div>
+
+<p>When a modernization team inherits a mainframe repository on Day 1, they are not trying to rewrite COBOL yet. They are trying to answer six scoping questions before anyone commits a budget, promises a timeline, or picks a first migration wave:</p>
+<ol>
+<li><strong>What do we actually have—and what is missing from the repo?</strong></li>
+<li><strong>How big is it (for humans and for AI tools)?</strong></li>
+<li><strong>Where are the blast-radius hubs?</strong></li>
+<li><strong>Which programs are the hardest or most fragile to touch?</strong></li>
+<li><strong>What compiler and runtime facts are stated versus assumed?</strong></li>
+<li><strong>How do we slice this into migration waves?</strong></li>
+</ol>
+<p>With one command—<code>galaxyscope &lt;repo&gt;</code>—GitGalaxy builds a queryable SQLite knowledge graph, an architecture brief, a SARIF security report, a CycloneDX SBOM, and a 3D topology map in <strong>2.37 seconds</strong>, with no mainframe compiler required. Here is what a modernization lead learns about AWS CardDemo in the first five minutes.</p>
+<h2 id="1-what-do-we-actually-haveand-whats-missing">1. "What Do We Actually Have—and What's Missing?"</h2>
+<p>Before estimating effort, you need an honest inventory of both what was scanned and what was skipped:</p>
+<ul>
+<li><strong>329 tracked artifacts</strong> total: <strong>240 scanned</strong> (72.9%) across <strong>9 languages</strong> (COBOL, JCL, BMS, HLASM, Db2 SQL, CICS CSD, Shell, Markdown, Plaintext) and <strong>89 excluded</strong>—every exclusion itemized by extension and reason (12 EBCDIC <code>.ps</code> data files, 11 <code>.png</code> screenshots, 8 <code>.ctl</code> load cards, 50 extensionless marker/data files, 2 <code>.zip</code>, <code>.drawio</code>, <code>.ca7</code>, <code>.controlm</code>, <code>.awk</code>).</li>
+<li><strong>Four distinct subsystems</strong> visible immediately from the directory and fact tables: Core CICS/VSAM/Batch, optional Db2 (<code>31</code> SQL table refs, <code>22</code> embedded SQL statements), optional IMS/Db2/MQ (<code>39</code> IMS DBD/PSB gens, <code>35</code> DL/I calls, <code>22</code> MQ calls), and optional VSAM/MQ.</li>
+<li><strong>Missing vendor libraries surfaced on Day 1:</strong> The translator immediately flags that <code>COPAUA0C</code>, <code>COACCT01</code>, and <code>CODATE01</code> depend on IBM MQ system copybooks (<code>CMQODV</code>, <code>CMQGMOV</code>) that are <strong>not in the repository</strong>. Instead of discovering missing <code>SYSLIB</code> dependencies three months into a sprint, you have an exact shopping list for the mainframe sysprog on Day 1.</li>
+</ul>
+<h2 id="2-how-big-is-itfor-humans-and-for-ai">2. "How Big Is It—for Humans and for AI?"</h2>
+<p>Line counts alone lie on mainframes because of comment headers, copybooks, and 3270 map boilerplate. GitGalaxy separates total lines, coding lines, structural units, and exact <code>tiktoken</code> token mass:</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th style="text-align: right;">CardDemo Measurement</th>
+<th>Why a Lead Cares</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Total lines / Coding LOC</strong></td>
+<td style="text-align: right;">58,260 / 41,272</td>
+<td>Separates real logic from comment blocks and JCL/data padding</td>
+</tr>
+<tr>
+<td><strong>Functions / Paragraphs</strong></td>
+<td style="text-align: right;">1,102</td>
+<td>True unit count of behavioral blocks to test and review</td>
+</tr>
+<tr>
+<td><strong>COBOL Record/Field Defs</strong></td>
+<td style="text-align: right;">11,262</td>
+<td>Size of the data-layout surface (copybooks + working storage)</td>
+</tr>
+<tr>
+<td><strong>BMS 3270 Screen Fields</strong></td>
+<td style="text-align: right;">1,208</td>
+<td>Size of the UI migration surface across 21 screens</td>
+</tr>
+<tr>
+<td><strong>JCL Job-Flow Links / Datasets</strong></td>
+<td style="text-align: right;">576 / 371</td>
+<td>Size of the batch orchestration surface</td>
+</tr>
+<tr>
+<td><strong>Exact Token Mass (<code>tiktoken</code>)</strong></td>
+<td style="text-align: right;"><strong>593,094 tokens</strong></td>
+<td>Too large to fit in a single 200K LLM context window—even for a "small" sample app</td>
+</tr>
+</tbody>
+</table>
+<p>And token mass is heavily skewed: <strong>one file (<code>COACTUPC.cbl</code>) accounts for 47,957 tokens</strong> (over 8% of the entire repo), followed by <code>COTRTUPC.cbl</code> (27,399) and <code>COTRTLIC.cbl</code> (23,464). A uniform "per-program" estimate will badly underprice the top five screens.</p>
+<h2 id="3-where-are-the-blast-radius-hubs">3. "Where Are the Blast-Radius Hubs?"</h2>
+<p>The import and copybook graph tells you which files you cannot safely change in isolation:</p>
+<ul>
+<li><strong>Graph shape:</strong> <code>0.0%</code> cyclic density (a clean DAG), modularity <code>0.4681</code>, average path length <code>1.33</code>, and <strong>47 articulation points</strong>.</li>
+<li><strong>Top 5 Structural Pillars (highest inbound connections):</strong> <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/COCOM01Y.cpy"><code>COCOM01Y.cpy</code></a> (21 inbound), <code>COTTL01Y.cpy</code> (21), <code>CSDAT01Y.cpy</code> (21), <code>CSMSG01Y.cpy</code> (21), <code>CSUSR01Y.cpy</code> (14).</li>
+<li><strong>Cross-subsystem data pillar:</strong> <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cpy/CVACT01Y.cpy"><code>CVACT01Y.cpy</code></a> (300-byte account record) is imported by <strong>14 programs across all four subsystems</strong> (online, batch, IMS/MQ, VSAM/MQ).</li>
+</ul>
+<p><strong>Day-1 takeaway:</strong> Freeze the copybook contract early. Any team modernizing a single screen in isolation has to treat <code>COCOM01Y</code> and <code>CVACT01Y</code> as shared API contracts.</p>
+<h2 id="4-which-programs-are-the-hardest-to-touch">4. "Which Programs Are the Hardest to Touch?"</h2>
+<p>GitGalaxy's Structural Surface Profile and magnitude rankings point straight at the outliers before anyone reads a single file:</p>
+<ul>
+<li><strong>Heaviest control-flow &amp; mutation concentration:</strong> <code>COACTUPC.cbl</code> (4,237 LOC, 403 branches, 700 state mutations, 18 outbound dependencies; top paragraphs <code>1100-RECEIVE-MAP</code> at 387 LOC and <code>3300-SETUP-SCREEN-ATTRS</code> at 451 LOC), followed by <code>COTRTLIC.cbl</code> (2,099 LOC, 216 branches) and <code>COCRDUPC.cbl</code> (1,561 LOC, 170 branches).</li>
+<li><strong>Highest I/O surface:</strong> <code>CBSTM03A.CBL</code> (97 I/O signals)—which also hides z/OS control-block pointer chains (<code>PSA</code>/<code>TCB</code>/<code>TIOT</code>) and <code>ALTER</code> statements.</li>
+<li><strong>Highest debt/low-level markers:</strong> <code>app/asm/MVSWAIT.asm</code> (81.8%) and <code>app/asm/COBDATFT.asm</code> (68.5%)—the two raw Assembler routines.</li>
+<li><strong>Dead-code candidates to verify:</strong> Unreferenced paragraphs flagged in <code>COCRDLIC</code> (<code>SEND-PLAIN-TEXT</code>, <code>SEND-LONG-TEXT</code>), <code>COCRDSLC</code> (<code>9150-GETCARD-BYACCT</code>, <code>SEND-LONG-TEXT</code>), and <code>COACTUPC</code> (<code>1230-EDIT-ALPHANUM-REQD</code>, <code>1240-EDIT-ALPHANUM-OPT</code>).</li>
+<li><strong>Security / SAST triage:</strong> 68 SARIF findings exported, including a rule-based Credential Material flag on <code>PAUDBLOD.CBL</code> (97.5%) and <code>COTRTUPC.cbl</code> (19.0%) for quick human review.</li>
+</ul>
+<h2 id="5-what-runtime-compiler-facts-are-stated-vs-assumed">5. "What Runtime &amp; Compiler Facts Are Stated vs. Assumed?"</h2>
+<p>Two COBOL compilers—or the same compiler with <code>TRUNC(STD)</code> vs. <code>TRUNC(OPT)</code>—can produce different numbers from the exact same source code. On Day 1, GitGalaxy's <code>estate_options</code> resolver reads CardDemo's compile PROCs (<code>samples/proc/BUILDBAT.prc</code>, <code>BUILDONL.prc</code>) and hands the team a two-column checklist:</p>
+<ul>
+<li><strong>Confirmed from the repo (59 values):</strong> <code>Enterprise COBOL 6.3</code>, <code>CICS</code>, <code>NODYNAM</code>, <code>RENT</code>, <code>NOSEQ</code>, plus per-program overrides on 11 programs.</li>
+<li><strong>Assumed IBM defaults (19 estate values; 264 result-changing program options):</strong> <code>TRUNC(STD)</code>, <code>NUMPROC(NOPFD)</code>, <code>ARITH(COMPAT)</code>, <code>CODEPAGE(1140)</code>, <code>INTDATE(ANSI)</code>, <code>NOSSRANGE</code>, <code>ZONEDATA(PFD)</code>.</li>
+</ul>
+<p>That second list becomes an immediate questionnaire for the mainframe operations team: <em>"Confirm these 10 installation defaults on your production LPAR before we lock the target runtime."</em></p>
+<h2 id="6-how-do-we-slice-this-into-migration-waves">6. "How Do We Slice This Into Migration Waves?"</h2>
+<p>Putting the scan graph, blocker report, and complexity rankings together produces a defensible Day-1 wave plan:</p>
+<pre><code class="language-text">  ┌──────────────────────────┐    ┌──────────────────────────┐    ┌──────────────────────────┐
+  │ Wave 1: Core CICS/Batch  │    │ Wave 2: Heavy UI &amp; Db2   │    │ Wave 3: Arch. Edges      │
+  │ ~20 programs | 0 holes   │───►│ ~10 programs | High load │───►│ 14 L0 programs           │
+  │ Sign-on, Menus, Users,   │    │ COACTUPC (4.2K LOC),     │    │ 6 IMS DB, 3 MQ (missing  │
+  │ Bill Pay, Trans, Batch   │    │ COACTVWC, COCRDLIC/UPC,  │    │ SYSLIB), 3 Control-Block │
+  │                          │    │ Db2 Tran Types           │    │ &amp; HLASM, 2 near-misses   │
+  └──────────────────────────┘    └──────────────────────────┘    └──────────────────────────┘
+</code></pre>
+<h2 id="7-what-a-day-1-scan-cannot-tell-you">7. What a Day-1 Scan <em>Cannot</em> Tell You</h2>
+<p>An honest assessment is just as clear about its blind spots. A static repository scan cannot measure production data quality, runtime volumes and batch-window SLAs, RACF policies outside the repo, or whether the existing COBOL itself has latent bugs. What it <em>does</em> give you—in under three seconds, without touching a mainframe—is a verified map of the territory, a ranked risk list, a missing-artifact checklist, and a realistic wave plan grounded in the actual code.</p>
+<nav class="series-nav" aria-label="Series navigation">
+  <div><span>Previous</span><a href="/blog/carddemo-01-teardown/">&larr; 01. CardDemo Teardown</a></div>
+  <div><span>Next</span><a href="/blog/carddemo-03-mapping-dependencies/">03. Mapping Mainframe Dependencies by Example &rarr;</a></div>
+</nav>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

@@ -66,25 +66,45 @@ def md(**f) -> bytes:
     ])  # fmt: skip
 
 
-def od(name: str, qmgr: str = "", objtype: int = 1, version: int = 1) -> bytes:
-    return b"".join([_c("OD  ", 4), _l(version), _l(objtype), _c(name, 48), _c(qmgr, 48), _c("CSQ.*", 48), _c("", 12)])
+def md2(**f) -> bytes:
+    gid = f.pop("groupid", b"")
+    seq = f.pop("msgseqnumber", 1)
+    off = f.pop("offset", 0)
+    flags = f.pop("msgflags", 0)
+    orig = f.pop("originallength", -1)
+    gid_b = gid if isinstance(gid, bytes) else gid.encode()
+    return md(version=2, **f) + b"".join([gid_b + b"\0" * (24 - len(gid_b)), _l(seq), _l(off), _l(flags), _l(orig)])
 
 
-def gmo(options: int = 0, wait: int = 0, version: int = 1) -> bytes:
-    return b"".join([_c("GMO ", 4), _l(version), _l(options), _l(wait), _l(0), _l(0), _c("", 48)])
+def cno(options: int = 0, version: int = 1, strucid: str = "CNO ") -> bytes:
+    return b"".join([_c(strucid, 4), _l(version), _l(options)])
 
 
-def pmo(options: int = 0, version: int = 1) -> bytes:
-    return b"".join(
+def od(name: str, qmgr: str = "", objtype: int = 1, version: int = 1, recs: int = 0) -> bytes:
+    base = b"".join([_c("OD  ", 4), _l(version), _l(objtype), _c(name, 48), _c(qmgr, 48), _c("CSQ.*", 48), _c("", 12)])
+    return (
+        base if version == 1 else base + b"".join([_l(recs), _l(0), _l(0), _l(0), _l(0), _l(0), b"\0" * 4, b"\0" * 4])
+    )
+
+
+def gmo(options: int = 0, wait: int = 0, version: int = 1, match: int = 3) -> bytes:
+    base = b"".join([_c("GMO ", 4), _l(version), _l(options), _l(wait), _l(0), _l(0), _c("", 48)])
+    return base if version == 1 else base + b"".join([_l(match), b"   \0", b"\0" * 16, _l(-1)])
+
+
+def pmo(options: int = 0, version: int = 1, recs: int = 0) -> bytes:
+    base = b"".join(
         [_c("PMO ", 4), _l(version), _l(options), _l(-1), _l(0), _l(0), _l(0), _l(0), _c("", 48), _c("", 48)]
     )
+    return base if version == 1 else base + b"".join([_l(recs), _l(0), _l(0), _l(0), b"\0" * 4, b"\0" * 4])
 
 
 # MQI constants (IBM MQ documentation, "Constants"), as CMQV.cpy declares them
 INPUT_AS_Q_DEF, INPUT_SHARED, INPUT_EXCLUSIVE, OUTPUT, SAVE_ALL, PASS_ALL, FIQ = 1, 2, 4, 16, 128, 512, 8192
 BROWSE, INQUIRE = 8, 32
-G_WAIT, G_SYNC, G_NOSYNC, G_TRUNC, G_CONVERT, G_BROWSE_FIRST = 1, 2, 4, 64, 16384, 16
-P_SYNC, P_NOSYNC, P_DEFAULT, P_NOCONTEXT, P_NEW_MSG_ID = 2, 4, 32, 16384, 64
+G_WAIT, G_SYNC, G_NOSYNC, G_TRUNC, G_CONVERT = 1, 2, 4, 64, 16384
+G_BROWSE_FIRST, G_BROWSE_NEXT, G_UNDER_CURSOR = 16, 32, 256
+P_SYNC, P_NOSYNC, P_DEFAULT, P_NOCONTEXT, P_NEW_MSG_ID, P_NEW_CORREL_ID = 2, 4, 32, 16384, 64, 128
 
 
 def q(name: str, *msgs: str, priority: int = 0, persistence: int = 0, **_) -> tuple[str, dict]:
@@ -109,12 +129,18 @@ def CLOSE(h, options=0):
     return ("CLOSE", str(h), str(options))
 
 
-def GET(h, options=0, buflen=100, m=None, wait=0, gversion=1):
-    return ("GET", str(h), (m or md()).hex(), gmo(options, wait, gversion).hex(), str(buflen))
+def GET(h, options=0, buflen=100, m=None, wait=0, gversion=1, match=3):
+    return ("GET", str(h), (m or md()).hex(), gmo(options, wait, gversion, match).hex(), str(buflen))
 
 
-def PUT(h, data, options=0, m=None, pversion=1):
-    return ("PUT", str(h), (m or md(format="MQSTR")).hex(), pmo(options, pversion).hex(), data.encode().hex() or "-")
+def PUT(h, data, options=0, m=None, pversion=1, recs=0):
+    return (
+        "PUT",
+        str(h),
+        (m or md(format="MQSTR")).hex(),
+        pmo(options, pversion, recs).hex(),
+        data.encode().hex() or "-",
+    )
 
 
 def PUT1(name, data, options=0, m=None, **k):
@@ -129,6 +155,16 @@ def PUT1(name, data, options=0, m=None, **k):
 
 def UOW(rollback):
     return ("UOW", str(rollback))
+
+
+def CONNX(qmgr: str, options: int = 0, version: int = 1, strucid: str = "CNO "):
+    return ("CONNX", qmgr, cno(options, version, strucid).hex())
+
+
+def INQ(h: int, selectors: list[int], intcount: int, charlen: int, selcount: int | None = None):
+    sc = len(selectors) if selcount is None else selcount
+    sel_hex = b"".join(_l(s) for s in selectors).hex() or "-"
+    return ("INQ", str(h), str(sc), sel_hex, str(intcount), str(charlen))
 
 
 SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
@@ -154,11 +190,52 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
             (OPEN("A", OUTPUT, qmgr="CSQ1"), "0/0"),  # this queue manager, named
         ],
     ),
-    ("open-browse-refused", state(q("A")), [(OPEN("A", BROWSE), REFUSED)]),
-    ("open-inquire-refused", state(q("A")), [(OPEN("A", INQUIRE | OUTPUT), REFUSED)]),
+    (
+        "browse-and-under-cursor",  # W13: MQOO_BROWSE + BROWSE_FIRST / BROWSE_NEXT / MSG_UNDER_CURSOR
+        state(q("A", "m1", "m2", "m3")),
+        [
+            (OPEN("A", INPUT_SHARED), "0/0"),
+            (GET(1, G_BROWSE_FIRST), "2/2036"),  # MQRC_NOT_OPEN_FOR_BROWSE
+            (OPEN("A", BROWSE | INPUT_SHARED), "0/0"),
+            (GET(2, G_UNDER_CURSOR | G_NOSYNC), "2/2034"),  # MQRC_NO_MSG_UNDER_CURSOR
+            (GET(2, G_BROWSE_FIRST | G_SYNC), "2/2046"),  # BROWSE + SYNCPOINT invalid
+            (GET(2, G_BROWSE_NEXT), "0/0"),  # no cursor yet -> behaves as BROWSE_FIRST (m1)
+            (GET(2, G_BROWSE_NEXT), "0/0"),  # advances to m2
+            (GET(2, G_UNDER_CURSOR | G_NOSYNC), "0/0"),  # destructively removes m2
+            (GET(2, G_UNDER_CURSOR | G_NOSYNC), "2/2034"),  # cursor cleared
+            (GET(2, G_BROWSE_FIRST), "0/0"),  # m1 still there
+            (GET(2, G_BROWSE_NEXT), "0/0"),  # m3 (m2 was removed)
+            (GET(2, G_BROWSE_NEXT), "2/2033"),  # end of queue
+            (("END",), None),
+        ],
+    ),
+    (
+        "inquire-queue-attrs",  # W13: MQOO_INQUIRE + MQINQ depth, defaults, CCSID, names, errors, warnings
+        state(q("A", "m1", "m2", priority=4, persistence=1)),
+        [
+            (OPEN("A", OUTPUT), "0/0"),
+            (INQ(1, [3], 1, 0), "2/2038"),  # MQRC_NOT_OPEN_FOR_INQUIRE
+            (OPEN("A", INQUIRE), "0/0"),
+            (INQ(2, [], 0, 0, selcount=-1), "2/2065"),  # MQRC_SELECTOR_COUNT_ERROR
+            (INQ(2, [3], -1, 0), "2/2021"),  # MQRC_INT_ATTR_COUNT_ERROR
+            (INQ(2, [3], 1, -1), "2/2006"),  # MQRC_CHAR_ATTR_LENGTH_ERROR
+            (INQ(2, [3, 6, 5, 20, 2, 2016, 2015], 5, 96), "0/0"),  # all 7 modelled selectors
+            (INQ(2, [3, 6], 1, 0), "1/2022"),  # MQRC_INT_ATTR_COUNT_TOO_SMALL
+            (INQ(2, [2016], 0, 10), "1/2008"),  # MQRC_CHAR_ATTRS_TOO_SHORT
+            (INQ(2, [999], 1, 0), REFUSED),  # unmodelled selector
+        ],
+    ),
     ("open-remote-qmgr-refused", state(q("A")), [(OPEN("A", OUTPUT, qmgr="OTHER"), REFUSED)]),
     ("open-not-a-queue-refused", state(q("A")), [(OPEN("A", OUTPUT, objtype=5), REFUSED)]),
-    ("open-od-v2-refused", state(q("A")), [(OPEN("A", OUTPUT, version=2), REFUSED)]),
+    (
+        "od-v2-and-distlist-refused",  # W13: MQOD v2 with RecsPresent=0 ok; RecsPresent!=0 or v3 refused
+        state(q("A")),
+        [
+            (OPEN("A", OUTPUT, version=2, recs=0), "0/0"),
+            (OPEN("A", OUTPUT, version=2, recs=1), REFUSED),
+        ],
+    ),
+    ("open-od-v3-refused", state(q("A")), [(OPEN("A", OUTPUT, version=3), REFUSED)]),
     (
         "get-fifo-and-empty",
         state(q("A", "one", "two")),
@@ -213,22 +290,21 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
         ],
     ),
     (
-        "get-match-refused",
-        state(q("A", "x")),
+        "get-match-msgid-and-correlid",  # W13: MsgId/CorrelId matching (v1 & v2 MatchOptions) + NEW_MSG_ID/NEW_CORREL_ID
+        state(q("A")),
         [
-            (OPEN("A", INPUT_SHARED), "0/0"),
-            (GET(1, m=md(msgid=b"WANTED")), REFUSED),
+            (OPEN("A", OUTPUT | INPUT_SHARED), "0/0"),
+            (PUT(1, "first", P_NOSYNC, m=md(format="MQSTR", msgid=b"ID1", correlid=b"COR1")), "0/0"),
+            (PUT(1, "second", P_NOSYNC, m=md(format="MQSTR", msgid=b"ID2", correlid=b"COR2")), "0/0"),
+            (PUT(1, "third", P_NOSYNC | P_NEW_MSG_ID | P_NEW_CORREL_ID, m=md(format="MQSTR", msgid=b"OLD")), "0/0"),
+            (GET(1, G_NOSYNC, m=md(correlid=b"COR2")), "0/0"),  # matches second by CorrelId
+            (GET(1, G_NOSYNC, m=md(msgid=b"MISSING")), "2/2033"),  # no match
+            (GET(1, G_NOSYNC, m=md(msgid=b"ID1"), gversion=2, match=1), "0/0"),  # v2 MATCH_MSG_ID
+            (GET(1, G_NOSYNC, m=md(msgid=b"IGNORED"), gversion=2, match=0), "0/0"),  # v2 MQMO_NONE gets third
+            (("END",), None),
         ],
     ),
-    (
-        "get-browse-refused",
-        state(q("A", "x")),
-        [
-            (OPEN("A", INPUT_SHARED), "0/0"),
-            (GET(1, G_BROWSE_FIRST), REFUSED),
-        ],
-    ),
-    ("get-gmo-v2-refused", state(q("A", "x")), [(OPEN("A", INPUT_SHARED), "0/0"), (GET(1, gversion=2), REFUSED)]),
+    ("get-gmo-v3-refused", state(q("A", "x")), [(OPEN("A", INPUT_SHARED), "0/0"), (GET(1, gversion=3), REFUSED)]),
     (
         "get-convert-same-ccsid",
         state(q("A", "x")),
@@ -270,9 +346,17 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
             (PUT(2, "x", P_DEFAULT | P_NOCONTEXT), "2/2046"),
         ],
     ),
-    ("put-new-msg-id-refused", state(q("A")), [(OPEN("A", OUTPUT), "0/0"), (PUT(1, "x", P_NEW_MSG_ID), REFUSED)]),
     ("put-report-refused", state(q("A")), [(OPEN("A", OUTPUT), "0/0"), (PUT(1, "x", m=md(report=1)), REFUSED)]),
-    ("put-pmo-v2-refused", state(q("A")), [(OPEN("A", OUTPUT), "0/0"), (PUT(1, "x", pversion=2), REFUSED)]),
+    (
+        "pmo-v2-and-distlist-refused",  # W13: MQPMO v2 with RecsPresent=0 ok; RecsPresent!=0 refused
+        state(q("A")),
+        [
+            (OPEN("A", OUTPUT), "0/0"),
+            (PUT(1, "x", P_NOSYNC, pversion=2, recs=0), "0/0"),
+            (PUT(1, "y", P_NOSYNC, pversion=2, recs=1), REFUSED),
+        ],
+    ),
+    ("put-pmo-v3-refused", state(q("A")), [(OPEN("A", OUTPUT), "0/0"), (PUT(1, "x", pversion=3), REFUSED)]),
     (
         "put-msgid-and-context",
         state(q("A", priority=3, persistence=1)),
@@ -469,6 +553,49 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
             (("END",), None),
         ],
     ),
+    (
+        "batch-connx-ok",  # W12: MQCONNX with MQCNO v1 and MQCNO_NONE connects like MQCONN
+        state(q("A", "hi"), mode="batch"),
+        [
+            (CONNX("OTHER"), "2/2058"),
+            (CONNX("-"), "0/0"),
+            (CONNX("CSQ1"), "1/2002"),
+            (OPEN("A", INPUT_SHARED), "0/0"),
+            (GET(1, G_NOSYNC), "0/0"),
+            (("DISC",), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "cics-connx-ok",  # W12: MQCONNX under CICS behaves like CICS MQCONN (W10)
+        state(q("A")),
+        [
+            (CONNX("ANY"), "0/0"),
+            (CONNX("CSQ1"), "1/2002"),
+            (("DISC",), "0/0"),
+        ],
+    ),
+    ("connx-bad-strucid-refused", state(q("A"), mode="batch"), [(CONNX("CSQ1", strucid="BAD "), REFUSED)]),
+    ("connx-v2-refused", state(q("A"), mode="batch"), [(CONNX("CSQ1", version=2), REFUSED)]),
+    ("connx-options-refused", state(q("A"), mode="batch"), [(CONNX("CSQ1", options=1), REFUSED)]),
+    (
+        "md-v2-put-and-get",  # W12: MQMD version 2 with default grouping fields succeeds on PUT and GET
+        state(q("A")),
+        [
+            (OPEN("A", OUTPUT | INPUT_SHARED), "0/0"),
+            (PUT(1, "v2msg", P_NOSYNC, m=md2(format="MQSTR")), "0/0"),
+            (GET(1, G_NOSYNC, m=md2()), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "md-v2-grouping-refused",  # W12: non-default MQMD v2 grouping/segmentation stays refused
+        state(q("A")),
+        [
+            (OPEN("A", OUTPUT), "0/0"),
+            (PUT(1, "grp", P_NOSYNC, m=md2(msgflags=8)), REFUSED),
+        ],
+    ),
 ]
 
 C_DRIVER = r"""
@@ -484,9 +611,12 @@ int MQPUT(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsign
 int MQPUT1(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*,
            unsigned char*);
 int MQCONN(unsigned char*, unsigned char*, unsigned char*, unsigned char*);
+int MQCONNX(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*);
 int MQDISC(unsigned char*, unsigned char*, unsigned char*);
 int MQCMIT(unsigned char*, unsigned char*, unsigned char*);
 int MQBACK(unsigned char*, unsigned char*, unsigned char*);
+int MQINQ(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*,
+          unsigned char*, unsigned char*, unsigned char*, unsigned char*);
 void ggmq_uow_end(int);
 static void hx(const unsigned char *p, int n) { for (int i = 0; i < n; i++) printf("%02X", p[i]); }
 void ggcics_event(const char *line, const char *data, int len) {
@@ -517,9 +647,27 @@ int main(void) {
             MQCONN((unsigned char *)qm, hconn, cc, rc);
             printf("CONN %d/%d hconn=%d\n", g(cc), g(rc), g(hconn)); continue;
         }
+        if (!strcmp(verb, "CONNX")) {
+            char qm[49]; memset(qm, ' ', 48);
+            if (strcmp(a, "-") != 0) memcpy(qm, a, strlen(a) < 48 ? strlen(a) : 48);
+            unhex(b, x1);
+            MQCONNX((unsigned char *)qm, x1, hconn, cc, rc);
+            printf("CONNX %d/%d hconn=%d\n", g(cc), g(rc), g(hconn)); continue;
+        }
         if (!strcmp(verb, "DISC")) { MQDISC(hconn, cc, rc); printf("DISC %d/%d hconn=%d\n", g(cc), g(rc), g(hconn)); continue; }
         if (!strcmp(verb, "CMIT")) { MQCMIT(hconn, cc, rc); printf("CMIT %d/%d\n", g(cc), g(rc)); continue; }
         if (!strcmp(verb, "BACK")) { MQBACK(hconn, cc, rc); printf("BACK %d/%d\n", g(cc), g(rc)); continue; }
+        if (!strcmp(verb, "INQ")) {
+            unsigned char sc_b[4], ic_b[4], cl_b[4], ia[256], ca[512];
+            int h_v = atoi(a), sc_v = atoi(b), ic_v = atoi(d), cl_v = 0;
+            sscanf(line, "%*s %*s %*s %*s %*s %d", &cl_v);
+            l(hobj, h_v); l(sc_b, sc_v); l(ic_b, ic_v); l(cl_b, cl_v);
+            unhex(c, x1);
+            memset(ia, 0, sizeof ia); memset(ca, '.', sizeof ca);
+            MQINQ(hconn, hobj, sc_b, x1, ic_b, ia, cl_b, ca, cc, rc);
+            printf("INQ %d/%d ia=", g(cc), g(rc)); hx(ia, ic_v > 0 ? ic_v * 4 : 0);
+            printf(" ca="); hx(ca, cl_v > 0 ? cl_v : 0); printf("\n"); continue;
+        }
         if (!strcmp(verb, "UOW")) { ggmq_uow_end(atoi(a)); printf("UOW\n"); continue; }
         if (!strcmp(verb, "END")) { exit(0); }
         if (!strcmp(verb, "OPEN")) {
@@ -595,6 +743,17 @@ public class Probe {
                         qm.mqconn(r(qmName), r(hconn), r(cc), r(rc));
                         System.out.println("CONN " + g(cc) + "/" + g(rc) + " hconn=" + g(hconn));
                     }
+                    case "CONNX" -> {
+                        byte[] qmName = new byte[48];
+                        java.util.Arrays.fill(qmName, (byte) ' ');
+                        if (!t[1].equals("-")) {
+                            byte[] raw = t[1].getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+                            System.arraycopy(raw, 0, qmName, 0, Math.min(raw.length, 48));
+                        }
+                        byte[] cnoBytes = x(t[2]);
+                        qm.mqconnx(r(qmName), r(cnoBytes), r(hconn), r(cc), r(rc));
+                        System.out.println("CONNX " + g(cc) + "/" + g(rc) + " hconn=" + g(hconn));
+                    }
                     case "DISC" -> {
                         qm.mqdisc(r(hconn), r(cc), r(rc));
                         System.out.println("DISC " + g(cc) + "/" + g(rc) + " hconn=" + g(hconn));
@@ -606,6 +765,17 @@ public class Probe {
                     case "BACK" -> {
                         qm.mqback(r(hconn), r(cc), r(rc));
                         System.out.println("BACK " + g(cc) + "/" + g(rc));
+                    }
+                    case "INQ" -> {
+                        int hv = Integer.parseInt(t[1]), scv = Integer.parseInt(t[2]);
+                        byte[] sels = x(t[3]);
+                        int icv = Integer.parseInt(t[4]), clv = Integer.parseInt(t[5]);
+                        byte[] ia = new byte[256], ca = new byte[512];
+                        java.util.Arrays.fill(ca, (byte) '.');
+                        qm.mqinq(r(hconn), r(l(hv)), r(l(scv)), r(sels), r(l(icv)), r(ia), r(l(clv)), r(ca), r(cc), r(rc));
+                        System.out.println("INQ " + g(cc) + "/" + g(rc) + " ia="
+                                + H.formatHex(ia, 0, Math.max(icv, 0) * 4) + " ca="
+                                + H.formatHex(ca, 0, Math.max(clv, 0)));
                     }
                     case "UOW" -> { qm.uowEnd(t[1].equals("1")); System.out.println("UOW"); }
                     case "END" -> {
@@ -902,17 +1072,18 @@ def _copybook(name: str) -> list[tuple[str, str, str | None]]:
 
 
 def _image(name: str) -> bytes:
-    """The bytes a stand-in's VALUE clauses give its structure (S9(9) BINARY big-endian, X(n) padded with spaces)."""
+    """The bytes a stand-in's VALUE clauses give its structure (S9(9) BINARY big-endian, X(n) padded with spaces;
+    linkage copybooks with no VALUE clause produce zero-filled bytes of exact length)."""
     out = b""
     for _, pic, value in _copybook(name):
         if pic == "S9(9)":
-            out += _l(int(value))
+            out += _l(int(value) if value is not None else 0)
             continue
         n = int(re.fullmatch(r"X\((\d+)\)", pic).group(1))
-        if value == "SPACES":
-            out += b" " * n
-        elif value == "LOW-VALUES":
+        if value is None or value == "LOW-VALUES":
             out += b"\0" * n
+        elif value == "SPACES":
+            out += b" " * n
         else:
             out += _c(value.strip("'"), n)
     return out
@@ -925,10 +1096,17 @@ def test_each_stand_in_is_ibms_version_1_structure(name, length):
 
 def test_the_stand_ins_hold_ibms_initial_values():
     assert _image("CMQMDV") == md()
+    assert _image("CMQMD2V") == md2()
     assert _image("CMQODV") == od("")
     assert _image("CMQGMOV") == gmo()
     assert _image("CMQPMOV") == pmo()
     assert _image("CMQTML") == EQ.mqtm({"appltype": 0}, "latin-1")
+    assert _image("CMQCNOV") == cno()
+    assert _image("CMQPDV")[:8] == b"PD  " + _l(1)
+    assert _image("CMQSTSV")[:8] == b"STAT" + _l(1)
+    assert _image("CMQCBDV")[:8] == b"CBD " + _l(1)
+    assert _image("CMQSDV")[:8] == b"SD  " + _l(1)
+    assert _image("CMQDLHV")[:8] == b"DLH " + _l(1)
 
 
 def test_cmqv_declares_only_the_modelled_constants_with_ibms_values():
@@ -939,13 +1117,17 @@ def test_cmqv_declares_only_the_modelled_constants_with_ibms_values():
     assert values["MQRC-NO-MSG-AVAILABLE"] == "2033" and values["MQCC-WARNING"] == "1"
     assert (
         values["MQOO-INPUT-SHARED"] == "2"
+        and values["MQOO-BROWSE"] == "8"
         and values["MQOO-OUTPUT"] == "16"
+        and values["MQOO-INQUIRE"] == "32"
         and values["MQOO-FAIL-IF-QUIESCING"] == "8192"
     )
     assert values["MQGMO-SYNCPOINT"] == "2" and values["MQGMO-WAIT"] == "1" and values["MQGMO-CONVERT"] == "16384"
+    assert values["MQGMO-BROWSE-FIRST"] == "16" and values["MQGMO-BROWSE-NEXT"] == "32"
     assert values["MQPMO-SYNCPOINT"] == "2" and values["MQPMO-DEFAULT-CONTEXT"] == "32"
+    assert values["MQPMO-NEW-MSG-ID"] == "64" and values["MQPMO-NEW-CORREL-ID"] == "128"
+    assert values["MQIA-CURRENT-Q-DEPTH"] == "3" and values["MQCA-Q-NAME"] == "2016"
     assert values["MQFMT-STRING"] == "'MQSTR   '" and values["MQMI-NONE"] == "LOW-VALUES"
-    assert not any(n.startswith(("MQOO-BROWSE", "MQGMO-BROWSE", "MQPMO-NEW", "MQOO-INQUIRE")) for n in values)
 
 
 @pytest.mark.parametrize("name", SPEC.STAND_INS)
@@ -1012,6 +1194,9 @@ def test_a_cics_mqopen_is_a_runtime_call_with_every_item_by_reference():
     assert mq.call(g, "MQCONN", _args("OD", "HC", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.cics.DetMq.mqconn(task, f_OD, f_HC, f_CC, f_RC);"
     ]
+    assert mq.call(g, "MQCONNX", _args("OD", "OD", "HC", "CC", "RC"), "  ") == [
+        "  __PACKAGE__.cobolrt.cics.DetMq.mqconnx(task, f_OD, f_OD, f_HC, f_CC, f_RC);"
+    ]
     assert mq.call(g, "MQDISC", _args("HC", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.cics.DetMq.mqdisc(task, f_HC, f_CC, f_RC);"
     ]
@@ -1031,6 +1216,9 @@ def test_batch_mq_calls_route_to_batch_mq_runtime():
     assert mq.call(g, "MQCONN", _args("OD", "HC", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.mq.BatchMq.mqconn(f_OD, f_HC, f_CC, f_RC);"
     ]
+    assert mq.call(g, "MQCONNX", _args("OD", "OD", "HC", "CC", "RC"), "  ") == [
+        "  __PACKAGE__.cobolrt.mq.BatchMq.mqconnx(f_OD, f_OD, f_HC, f_CC, f_RC);"
+    ]
     assert mq.call(g, "MQOPEN", _args("HC", "OD", "OPT", "HO", "CC", "RC"), "  ") == [
         "  __PACKAGE__.cobolrt.mq.BatchMq.mqopen(f_HC, f_OD, f_OPT, f_HO, f_CC, f_RC);"
     ]
@@ -1048,12 +1236,12 @@ def test_batch_mq_calls_route_to_batch_mq_runtime():
 @pytest.mark.parametrize("prog, args, why", [
     ("MQOPEN", ("HC", "OD", "OPT", "HO", "CC"), "6 items BY REFERENCE"),  # arity
     ("MQCONN", ("OD", "HC", "CC"), "4 items BY REFERENCE"),  # arity
+    ("MQCONNX", ("OD", "OD", "HC", "CC"), "5 items BY REFERENCE"),  # arity
     ("MQCMIT", ("HC", "CC"), "3 items BY REFERENCE"),  # arity
     ("MQCLOSE", ("HC", "HO", "C5", "CC", "RC"), "not a fullword BINARY item"),  # COMP-5: native on the oracle
     ("MQCLOSE", ("HC", "HO", "HALF", "CC", "RC"), "not a fullword BINARY item"),
     ("MQCMIT", ("C5", "CC", "RC"), "not a fullword BINARY item"),
-    ("MQINQ", ("HC", "HO"), "object attributes"),
-    ("MQCONNX", ("OD", "HC", "CC", "RC"), "batch MQ"),
+    ("MQSET", ("HC", "HO"), "object attributes"),
     ("MQBEGIN", ("HC", "OD", "CC", "RC"), "a unit of work of MQ's own"),
 ])  # fmt: skip
 def test_what_the_runtime_does_not_model_is_a_named_hole(prog, args, why):
@@ -1101,12 +1289,15 @@ def test_batch_cobol_mq_program_translates_with_zero_holes(tmp_path):
                 "           COPY CMQV.",
                 "       01  MQ-OD.",
                 "           COPY CMQODV.",
+                "       01  MQ-CNO.",
+                "           COPY CMQCNOV.",
                 "       01  MQ-MD.",
-                "           COPY CMQMDV.",
+                "           COPY CMQMD2V.",
                 "       01  MQ-PMO.",
                 "           COPY CMQPMOV.",
                 "       PROCEDURE DIVISION.",
-                "           CALL 'MQCONN' USING WS-QMGR WS-HCONN WS-CC WS-RC.",
+                "           CALL 'MQCONNX' USING WS-QMGR MQ-CNO WS-HCONN",
+                "                                WS-CC WS-RC.",
                 "           MOVE 'OUT.Q' TO MQOD-OBJECTNAME.",
                 "           MOVE MQOO-OUTPUT TO WS-OPTS.",
                 "           CALL 'MQOPEN' USING WS-HCONN MQ-OD WS-OPTS WS-HOBJ",
@@ -1128,7 +1319,7 @@ def test_batch_cobol_mq_program_translates_with_zero_holes(tmp_path):
     res = P.translate(cbl, [COPY], stub, "pkg", None, tmp_path / "out")
     assert not res.stats["holes"], res.stats["holes"]
     java_src = res.java
-    for verb in ("mqconn", "mqopen", "mqput", "mqcmit", "mqclose", "mqdisc"):
+    for verb in ("mqconnx", "mqopen", "mqput", "mqcmit", "mqclose", "mqdisc"):
         assert f"pkg.cobolrt.mq.BatchMq.{verb}(" in java_src, verb
     assert "DetMq" not in java_src
 
@@ -1289,7 +1480,7 @@ def test_no_burned_program_names_an_mq_unit_of_work_call():
 
 
 REST_MQ_VERBS = (
-    "MQINQ", "MQSET", "MQSUB", "MQSUBRQ", "MQCB", "MQCTL", "MQSTAT",
+    "MQSET", "MQSUB", "MQSUBRQ", "MQCB", "MQCTL", "MQSTAT",
     "MQCRTMH", "MQDLTMH", "MQSETMP", "MQINQMP", "MQDLTMP", "MQMHBUF", "MQBUFMH",
 )  # fmt: skip
 REST_MQ_NAME = re.compile(r"\b(?:" + "|".join(REST_MQ_VERBS) + r")\b", re.IGNORECASE)

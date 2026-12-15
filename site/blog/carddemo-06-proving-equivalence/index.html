@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06. Proving Equivalence Without a Mainframe (GnuCOBOL, Fault Injection, and Mutation Testing) | GitGalaxy</title>
+<meta name="description" content="How we prove COBOL-to-Java equivalence locally using pinned GnuCOBOL and Db2 containers, a CICS stub, fault injection, mutation testing, and a published oracle-assumptions register.">
+<link rel="canonical" href="https://gitgalaxy.io/blog/carddemo-06-proving-equivalence/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="06. Proving Equivalence Without a Mainframe (GnuCOBOL, Fault Injection, and Mutation Testing) | GitGalaxy">
+<meta property="og:description" content="How we prove COBOL-to-Java equivalence locally using pinned GnuCOBOL and Db2 containers, a CICS stub, fault injection, mutation testing, and a published oracle-assumptions register.">
+<meta property="og:url" content="https://gitgalaxy.io/blog/carddemo-06-proving-equivalence/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"06. Proving Equivalence Without a Mainframe (GnuCOBOL, Fault Injection, and Mutation Testing)","datePublished":"2026-12-14","description":"How we prove COBOL-to-Java equivalence locally using pinned GnuCOBOL and Db2 containers, a CICS stub, fault injection, mutation testing, and a published oracle-assumptions register.","mainEntityOfPage":"https://gitgalaxy.io/blog/carddemo-06-proving-equivalence/","author":{"@type":"Person","name":"Joe Esquibel"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/" aria-current="page">Blog</a>
+<a href="/about/">About</a>
+<a href="https://squid-protocol.github.io/gitgalaxy/">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<h1>06. Proving Equivalence Without a Mainframe (GnuCOBOL, Fault Injection, and Mutation Testing)</h1>
+<p class="meta"><time datetime="2026-12-14">2026-12-14</time> <span class="badge-draft">Draft</span></p>
+<div class="draft-banner">
+<strong>Draft.</strong> These posts are drafts and still changing. Oracle pins, coverage mechanics, and mutation numbers come from <a href="https://github.com/squid-protocol/gitgalaxy"><code>gitgalaxy</code></a> running against <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e">CardDemo</a> (commit <code>59cc6c2</code>).
+</div>
+
+<p>If you translate a COBOL program to Java and run a few unit tests you wrote yourself, all you have proved is that your Java agrees with your memory of the COBOL.</p>
+<p>To test equivalence seriously without renting an IBM z/OS LPAR for every CI commit, you need an <strong>independent executable oracle</strong>—and you have to be transparent about where that oracle matches a real mainframe and where it might not.</p>
+<p><a href="/blog/media/proof-ladder.gif"><img src="/blog/media/proof-ladder.gif" alt="Animation of the L0 to L5 evidence ladder on CardDemo: from inventoried COBOL, to deterministic translation with zero holes, to executed equivalence, paragraph coverage, branch coverage, and mutation testing"></a></p>
+<p class="lede"><strong>Climbing the evidence ladder on CardDemo.</strong> <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/media/README.md">How it is made</a>.</p>
+
+<h2 id="1-the-three-links-in-every-proof-claim">1. The Three Links in Every Proof Claim</h2>
+<ol>
+<li><strong>IBM z/OS ≈ our oracle.</strong> Pinned by container digest and documented in <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/language_status/oracle_assumptions.md"><code>oracle_assumptions.md</code></a>.</li>
+<li><strong>Our oracle = the Java port</strong>, on the scenarios and faults executed.</li>
+<li><strong>The scenarios actually exercise the program.</strong> Measured by paragraph coverage, branch coverage, and mutation testing.</li>
+</ol>
+<h3 id="what-the-pinned-oracle-contains">What the Pinned Oracle Contains</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Pinned Implementation</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>COBOL Compiler</strong></td>
+<td><code>cobc (GnuCOBOL) 3.1.2.0</code> (<code>-std=ibm -fsign=EBCDIC</code>) in <code>debian:bookworm-slim@sha256:3783cc01...</code></td>
+<td>Executes the original CardDemo COBOL</td>
+</tr>
+<tr>
+<td><strong>CICS Runtime Stub</strong></td>
+<td><code>equivalence_cics.py</code> + <code>ggcics.c</code></td>
+<td>Translates <code>EXEC CICS</code> per command; wires VSAM files &amp; alternate indexes from CSD + IDCAMS facts</td>
+</tr>
+<tr>
+<td><strong>Db2 Database</strong></td>
+<td>Real IBM Db2 Community Edition (<code>icr.io/db2_community/db2@sha256:2de81517...</code>)</td>
+<td>Both COBOL (IBM CLI) and Java (JDBC) run SQL against the same live Db2 instance</td>
+</tr>
+<tr>
+<td><strong>LE &amp; DISPLAY Shims</strong></td>
+<td><code>tests/equivalence/le/</code> (<code>CEEDAYS</code>, etc.) + <code>ggdisplay.c</code></td>
+<td>Models Language Environment calls and IBM <code>DISPLAY</code> formatting</td>
+</tr>
+<tr>
+<td><strong>Pinned Clock</strong></td>
+<td><code>COB_CURRENT_DATE</code> / <code>MainframeClock</code></td>
+<td>Freezes date/time so timestamped records match byte-for-byte</td>
+</tr>
+</tbody>
+</table>
+<p>If any container digest or harness file changes, every previously recorded evidence level is automatically flagged <strong>stale</strong> (<code>L3*</code>) until re-swept.</p>
+<h2 id="2-how-a-side-by-side-run-works">2. How a Side-by-Side Run Works</h2>
+<pre><code class="language-text">           Same Inputs &amp; Pinned Clock (VSAM / KSDS / COMMAREA / BMS Key / Db2 Seed)
+                                   │                       │
+                                   ▼                       ▼
+                    Original COBOL + CICS Stub     Translated Java 17
+                    (GnuCOBOL 3.1.2 + Live Db2)    (det_port + Live Db2)
+                                   │                       │
+                                   └───────────┬───────────┘
+                                               ▼
+                             Field-by-Field &amp; Event Comparator
+                     (Copybook records, CICS SEND MAP / XCTL / COMMAREA,
+                      Db2 tables, SYSOUT, RETURN-CODE / ABEND)
+</code></pre>
+<h2 id="3-fault-injection-where-real-differences-hide">3. Fault Injection: Where Real Differences Hide</h2>
+<p>Happy-path scenarios are easy to pass. Error paths are where translations quietly break. Our harness injects faults directly at the I/O and CICS seam—missing files (<code>OPEN</code> status <code>35</code>), <code>NOTFND</code>, <code>DUPKEY</code>, <code>ENDFILE</code>, record lock failures on <code>READ ... UPDATE</code> (which uncovered <code>COACTUPC</code>'s unhandled <code>COULD-NOT-LOCK-CUST-FOR-UPDATE</code> branch), and <code>ENDBR</code> / <code>INVREQ</code> sequences—comparing exact error messages, <code>FILE STATUS</code> / <code>EIBRESP</code>, abend codes, and rollback state.</p>
+<h2 id="4-coverage-and-mutation-testing">4. Coverage and Mutation Testing</h2>
+<p>To reach <strong>L3</strong> and <strong>L4</strong>, every unrun branch outcome is reviewed and justified in the evidence report (for example, <code>COADM01C</code>'s <code>WHEN 7..10</code> inside a loop bounded by <code>VALUE 6</code>). Beyond branch coverage, <strong>mutation testing</strong> mutates the translated Java (<code>AOR</code>, <code>ROR</code>, <code>COR</code>, <code>NEG</code>, <code>LIT</code>, <code>DEL</code>, <code>CON</code>) to test the test suite itself:</p>
+<table>
+<thead>
+<tr>
+<th>Case (<code>Program</code>)</th>
+<th style="text-align: right;">Mutants Sampled</th>
+<th style="text-align: right;">Killed</th>
+<th style="text-align: right;">Stillborn</th>
+<th style="text-align: right;">Survived</th>
+<th style="text-align: right;">Scenario Gaps (<code>case_gap</code>)</th>
+<th style="text-align: right;">Equivalent Mutants</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>carddemo-acctview</code> (<code>COACTVWC</code>)</td>
+<td style="text-align: right;">150 (of 328)</td>
+<td style="text-align: right;">105</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;"><strong>8</strong></td>
+<td style="text-align: right;"><strong>16</strong></td>
+</tr>
+<tr>
+<td><code>carddemo-dateutil</code> (<code>CSUTLDTC</code>)</td>
+<td style="text-align: right;">211 (of 211)</td>
+<td style="text-align: right;">145</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;"><strong>0</strong></td>
+<td style="text-align: right;"><strong>10</strong></td>
+</tr>
+<tr>
+<td><code>carddemo-menu</code> (<code>COMEN01C</code>)</td>
+<td style="text-align: right;">150 (of 331)</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;"><strong>7</strong></td>
+<td style="text-align: right;"><strong>36</strong></td>
+</tr>
+</tbody>
+</table>
+<p>On <code>COACTVWC</code>, those 24 survivors gave us <strong>8 concrete missing scenarios</strong> to add and <strong>16 equivalent mutants</strong>—including the overwritten <code>"Account number not provided"</code> message from Post 4.</p>
+<h2 id="5-publishing-the-assumptions-register">5. Publishing the Assumptions Register</h2>
+<p>Every known or suspected gap between our oracle and z/OS is cataloged with one of four statuses: <strong><code>MATCHED</code></strong> (configured/shimmed to IBM docs with a regression test), <strong><code>REFUSED</code></strong> (undocumented behavior stopped by name rather than guessed, such as <code>COACTUPC</code>'s trailing-blank <code>CEEDAYS</code> picture), <strong><code>DIFFERS</code></strong> (known difference like <code>COMP-5</code> endianness or 8-byte vs. 4-byte <code>POINTER</code>, explicitly noting whether any proof reaches it), or <strong><code>ASSUMED</code></strong> (believed to match IBM docs, not yet run on z/OS).</p>
+<nav class="series-nav" aria-label="Series navigation">
+  <div><span>Previous</span><a href="/blog/carddemo-05-translating-to-java/">&larr; 05. Translating CardDemo to Java</a></div>
+  <div><span>Next</span><a href="/blog/carddemo-07-the-hard-14/">07. The Hard 14: Assembler, Control Blocks, IMS, and MQ &rarr;</a></div>
+</nav>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

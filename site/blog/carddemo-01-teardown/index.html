@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01. CardDemo Teardown: Inside AWS&#x27;s Mainframe Sample App | GitGalaxy</title>
+<meta name="description" content="Putting AWS CardDemo on the workbench: 329 artifacts across 9 languages, online CICS screens, nightly batch, shared-data interdependencies, and what GitGalaxy recovers in 2.4 seconds without a compiler.">
+<link rel="canonical" href="https://gitgalaxy.io/blog/carddemo-01-teardown/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="01. CardDemo Teardown: Inside AWS&#x27;s Mainframe Sample App | GitGalaxy">
+<meta property="og:description" content="Putting AWS CardDemo on the workbench: 329 artifacts across 9 languages, online CICS screens, nightly batch, shared-data interdependencies, and what GitGalaxy recovers in 2.4 seconds without a compiler.">
+<meta property="og:url" content="https://gitgalaxy.io/blog/carddemo-01-teardown/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"01. CardDemo Teardown: Inside AWS's Mainframe Sample App","datePublished":"2026-12-14","description":"Putting AWS CardDemo on the workbench: 329 artifacts across 9 languages, online CICS screens, nightly batch, shared-data interdependencies, and what GitGalaxy recovers in 2.4 seconds without a compiler.","mainEntityOfPage":"https://gitgalaxy.io/blog/carddemo-01-teardown/","author":{"@type":"Person","name":"Joe Esquibel"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/" aria-current="page">Blog</a>
+<a href="/about/">About</a>
+<a href="https://squid-protocol.github.io/gitgalaxy/">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<h1>01. CardDemo Teardown: Inside AWS&#x27;s Mainframe Sample App</h1>
+<p class="meta"><time datetime="2026-12-14">2026-12-14</time> <span class="badge-draft">Draft</span></p>
+<div class="draft-banner">
+<strong>Draft.</strong> These posts are drafts and still changing. Every file count, line number, and scan metric comes from <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> (commit <code>59cc6c2</code>) and a full-precision GitGalaxy scan.
+</div>
+
+<p>If you want to test a mainframe modernization tool—a scanner, a COBOL-to-Java translator, or an equivalence harness—you eventually land on <strong>AWS CardDemo</strong>.</p>
+<p>CardDemo is an Apache-2.0 credit card management application built by AWS specifically to exercise discovery, migration, and refactoring tools. It is small enough to fit in a single repository, yet realistic enough that it doesn't let you cheat by treating "a mainframe app" as a folder of standalone COBOL files.</p>
+<p>Before we talk about Day-1 scoping, dependency graphs, or translating it to Java, let's put CardDemo on the workbench, open the chassis, and see what is actually inside.</p>
+<h2 id="1-what-is-actually-in-the-repository">1. What Is Actually in the Repository?</h2>
+<p>People tend to call CardDemo "a COBOL repo." On disk, COBOL programs are less than a seventh of the files.</p>
+<p>At commit <code>59cc6c2</code>, the repository holds <strong>329 Git-tracked artifacts</strong> organized into one core application (<code>app/</code>) and three optional extension modules:</p>
+<table>
+<thead>
+<tr>
+<th>Subsystem</th>
+<th>Path</th>
+<th>What It Adds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Core Online &amp; Batch</strong></td>
+<td><code>app/</code></td>
+<td>31 COBOL programs, 17 BMS screens, 38 JCL jobs, 2 HLASM routines, VSAM KSDS files with alternate indexes</td>
+</tr>
+<tr>
+<td><strong>Transaction Type Mgmt (Db2)</strong></td>
+<td><code>app/app-transaction-type-db2/</code></td>
+<td>3 COBOL programs (<code>COTRTLIC</code>, <code>COTRTUPC</code>, <code>COBTUPDT</code>), 2 BMS screens, Db2 DDL, DCLGENs, SQL cursors, load/extract JCL</td>
+</tr>
+<tr>
+<td><strong>Pending Authorizations (IMS + Db2 + MQ)</strong></td>
+<td><code>app/app-authorization-ims-db2-mq/</code></td>
+<td>8 COBOL programs, 2 BMS screens, 8 IMS DBD/PSB definitions, Db2 fraud table, MQ request/response triggers, purge batch</td>
+</tr>
+<tr>
+<td><strong>Account Extraction (VSAM + MQ)</strong></td>
+<td><code>app/app-vsam-mq/</code></td>
+<td>2 COBOL programs (<code>COACCT01</code>, <code>CODATE01</code>) serving date and account lookups over MQ</td>
+</tr>
+</tbody>
+</table>
+<p>Counted by artifact type across the whole repo:</p>
+<table>
+<thead>
+<tr>
+<th>Artifact Type</th>
+<th style="text-align: right;">Count</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Copybooks (<code>.cpy</code>)</strong></td>
+<td style="text-align: right;">62</td>
+<td>Shared record layouts, CICS <code>COMMAREA</code>, BMS map structures, common utility snippets</td>
+</tr>
+<tr>
+<td><strong>JCL Jobs &amp; PROCs (<code>.jcl</code>, <code>.prc</code>)</strong></td>
+<td style="text-align: right;">61</td>
+<td>Batch job streams (55 JCL, 6 PROCs), VSAM <code>IDCAMS</code>, <code>SORT</code>, Db2/IMS utilities, compile steps</td>
+</tr>
+<tr>
+<td><strong>COBOL Programs (<code>.cbl</code>)</strong></td>
+<td style="text-align: right;">44</td>
+<td>25 online CICS programs, 19 batch/utility programs</td>
+</tr>
+<tr>
+<td><strong>BMS Maps (<code>.bms</code>)</strong></td>
+<td style="text-align: right;">21</td>
+<td>3270 green-screen UI layouts (fields, cursor positions, color/highlight attributes)</td>
+</tr>
+<tr>
+<td><strong>Sample Data (<code>.ps</code>, <code>.txt</code>, etc.)</strong></td>
+<td style="text-align: right;">23</td>
+<td>Fixed-width fixtures in both <strong>EBCDIC</strong> (<code>app/data/EBCDIC/</code>) and <strong>ASCII</strong> (<code>app/data/ASCII/</code>)</td>
+</tr>
+<tr>
+<td><strong>Db2 Artifacts (<code>.ddl</code>, <code>.dcl</code>, <code>.ctl</code>)</strong></td>
+<td style="text-align: right;">17</td>
+<td>Table schemas, COBOL host-variable DCLGENs, load/unload control cards</td>
+</tr>
+<tr>
+<td><strong>IMS Definitions (<code>.dbd</code>, <code>.psb</code>)</strong></td>
+<td style="text-align: right;">8</td>
+<td>Hierarchical database and program specification blocks</td>
+</tr>
+<tr>
+<td><strong>CICS CSD (<code>.csd</code>)</strong></td>
+<td style="text-align: right;">4</td>
+<td>Resource definitions wiring transaction IDs (<code>CC00</code>, <code>CM00</code>, <code>CAUP</code>...) to programs, mapsets, and files</td>
+</tr>
+<tr>
+<td><strong>Assembler &amp; Macros (<code>.asm</code>, <code>.mac</code>)</strong></td>
+<td style="text-align: right;">4</td>
+<td><code>COBDATFT.asm</code> (date reformatting) and <code>MVSWAIT.asm</code> (batch sleep/wait timer)</td>
+</tr>
+<tr>
+<td><strong>Schedulers (<code>.controlm</code>, <code>.ca7</code>)</strong></td>
+<td style="text-align: right;">2</td>
+<td>Batch scheduling exports for Control-M and CA-7</td>
+</tr>
+</tbody>
+</table>
+<p>Notice what is <em>not</em> in that table: there is no unit-test suite. Like most legacy mainframe estates, the contract lives in the copybooks, the JCL, the CICS definitions, and the behavior of the running programs.</p>
+<h2 id="2-how-carddemo-works">2. How CardDemo Works</h2>
+<p>CardDemo splits cleanly into two worlds that share the same data files: an <strong>online CICS world</strong> for interactive 3270 terminals, and a <strong>nightly batch world</strong> orchestrated by JCL.</p>
+<h3 id="the-online-cics-world-pseudo-conversational-screens">The Online CICS World (Pseudo-Conversational Screens)</h3>
+<p>Every interactive session starts at CICS transaction <code>CC00</code> (<code>COSGN00C</code>), the sign-on screen. It checks credentials against the <code>USRSEC</code> VSAM file and hands control—via <code>EXEC CICS XCTL</code>—to either the <strong>User Menu</strong> (<code>CM00</code> / <code>COMEN01C</code>) or the <strong>Admin Menu</strong> (<code>CA00</code> / <code>COADM01C</code>).</p>
+<p>Because CICS is <strong>pseudo-conversational</strong>, a program does not sit idle waiting for a human to type. It sends a 3270 map (<code>SEND MAP</code>), saves its state into a shared byte buffer called <code>CARDDEMO-COMMAREA</code> (<code>app/cpy/COCOM01Y.cpy</code>), and exits (<code>RETURN TRANSID(...) COMMAREA(...)</code>). When the user presses Enter or a PF key, CICS starts a fresh task and hands the <code>COMMAREA</code> back.</p>
+<pre><code class="language-text">                      ┌──────────────────────────────┐
+                      │   CC00: COSGN00C (Sign-On)   │
+                      │         Reads USRSEC         │
+                      └──────┬────────────────┬──────┘
+           Regular User (XCTL)                Admin User (XCTL)
+                     ▼                                ▼
+     ┌───────────────────────────────┐  ┌──────────────────────────────┐
+     │  CM00: COMEN01C (Main Menu)   │  │ CA00: COADM01C (Admin Menu)  │
+     │       11 User Options         │  │       6 Admin Options        │
+     └───────────────┬───────────────┘  └──────────────┬───────────────┘
+                     │                                 │
+     ┌───────────────┴──────────────────┐   ┌──────────┴───────────────┐
+     │ Core User Screens (VSAM KSDS)    │   │ Core Admin (USRSEC)      │
+     │  • CAVW: COACTVWC  Account View  │   │  • CU00: COUSR00C  List  │
+     │  • CAUP: COACTUPC  Account Upd   │   │  • CU01: COUSR01C  Add   │
+     │  • CCLI: COCRDLIC  Card List ──► │   │  • CU02: COUSR02C  Upd   │
+     │  • CCDL: COCRDSLC  Card View     │   │  • CU03: COUSR03C  Del   │
+     │  • CCUP: COCRDUPC  Card Update   │   │                          │
+     │  • CT00–02: COTRN00C/01C/02C     │   │ Optional: Db2 Tran Types │
+     │  • CR00: CORPT00C  (INTRDR JCL)  │   │  • CTLI: COTRTLIC  List  │
+     │  • CB00: COBIL00C  Bill Pay      │   │  • CTTU: COTRTUPC  Edit  │
+     │                                  │   └──────────────────────────┘
+     │ Optional: IMS + Db2 + MQ         │
+     │  • CPVS: COPAUS0C  Auth Summary  │   Headless MQ Services:
+     │  • CPVD: COPAUS1C  Auth Detail   │    • CDRA: COACCT01 (VSAM-MQ)
+     │  • CP00: COPAUA0C  MQ Processor  │    • CDRD: CODATE01 (VSAM-MQ)
+     └──────────────────────────────────┘
+</code></pre>
+<h3 id="the-nightly-batch-pipeline">The Nightly Batch Pipeline</h3>
+<p>At night, the batch stream closes the VSAM files to CICS (<code>CLOSEFIL</code>), refreshes reference datasets, posts the day's incoming transactions, calculates interest, generates reports and customer statements, rebuilds alternate indexes, and reopens the files to CICS (<code>OPENFIL</code>):</p>
+<pre><code class="language-text">  CLOSEFIL ──► IDCAMS / Db2 Extract ──► CBTRN01C (Validate Daily Trans)
+  (Close CICS)   (Refresh Ref Files)                 │
+                                                     ▼
+                                       POSTTRAN: CBTRN02C
+                                       • Post to TRANSACT
+                                       • Update ACCTDAT &amp; TCATBALF
+                                       • Write DALYREJS
+                                            │             │
+                                            ▼             ▼
+                                  INTCALC: CBACT04C    TRANREPT: CBTRN03C
+                                  (Monthly Interest)   (Daily Tran Report)
+                                            │
+                                            ▼
+                                  COMBTRAN (SORT) ──► CREASTMT: CBSTM03A/B
+                                                      (Text + HTML Statements)
+                                                               │
+                                                               ▼
+                                       TRANIDX + OPENFIL ──► CBPAUP0J (IMS Purge)
+</code></pre>
+<p>A few batch programs reach outside vanilla COBOL: <code>CBACT01C</code> calls the HLASM routine <code>COBDATFT</code>, <code>COBSWAIT</code> calls <code>MVSWAIT</code>, and <code>CBSTM03A</code> dereferences z/OS system control blocks (<code>PSA</code>, <code>TCB</code>, <code>TIOT</code>) through COBOL <code>POINTER</code>s to inspect its own DD allocations.</p>
+<h3 id="where-online-and-batch-meet-shared-data-interdependencies">Where Online and Batch Meet: Shared-Data Interdependencies</h3>
+<p>On paper, CardDemo looks modular: separate online CICS programs for accounts, cards, transactions, and bill pay, plus separate batch jobs for posting, interest, and statements. In practice, <strong>almost everything is tightly coupled through the same shared VSAM files and fixed-byte copybooks</strong>:</p>
+<pre><code class="language-text">  Online CICS Programs                     Nightly Batch Programs
+  ────────────────────                     ──────────────────────
+  COACTVWC / COACTUPC (Account)            CBTRN01C / CBTRN02C (Post)
+  COCRDLIC / SLC / UPC (Cards)             CBACT04C (Interest Calc)
+  COTRN00C–02C &amp; COBIL00C (Tran/Bill)      CBTRN03C &amp; CBSTM03A (Rpt/Stmt)
+                │                                        │
+                └───────────────┬────────────────────────┘
+                                ▼
+              ┌────────────────────────────────────────────┐
+              │       Shared VSAM KSDS &amp; Copybooks         │
+              │  • CUSTDAT  (500B)  CVCUS01Y               │
+              │  • ACCTDAT  (300B)  CVACT01Y               │
+              │  • CARDDAT  (150B)  CVACT02Y               │
+              │  • CARDXREF  (50B)  CVACT03Y  (+ CXACAIX)  │
+              │  • TRANSACT (350B)  CVTRA05Y               │
+              │  • TCATBALF  (50B)  CVTRA01Y               │
+              │  • DISCGRP   (50B)  CVTRA02Y               │
+              └────────────────────────────────────────────┘
+</code></pre>
+<p>Every record layout is fixed-byte, with packed decimal (<code>COMP-3</code>) and zoned overpunch signs embedded directly in the bytes. That shared-data architecture creates four layers of complexity:</p>
+<ol>
+<li><strong>Multiple writers, no database schema enforcement.</strong> <code>ACCTDAT</code> (<code>CVACT01Y.cpy</code>) is updated interactively by <code>COACTUPC</code> and <code>COBIL00C</code>, <em>and</em> updated in batch by <code>CBTRN02C</code> and <code>CBACT04C</code>. <code>TRANSACT</code> (<code>CVTRA05Y.cpy</code>) is written by both online screens (<code>COTRN02C</code>, <code>COBIL00C</code>) and batch jobs (<code>CBTRN02C</code>, <code>CBACT04C</code>), then merged by <code>COMBTRAN</code> (<code>SORT</code>) before <code>CBTRN03C</code> and <code>CBSTM03A</code> read it. Referential integrity across <code>CUSTDAT</code>, <code>ACCTDAT</code>, <code>CARDDAT</code>, and <code>CARDXREF</code> (<code>CXACAIX</code>) is maintained purely by convention.</li>
+<li><strong>Online and batch contend for the same files.</strong> Because CICS and batch jobs cannot safely update the same VSAM clusters simultaneously, CardDemo's nightly batch stream brackets itself with <code>CLOSEFIL</code>, runs updates, rebuilds alternate indexes (<code>TRANIDX</code>), and runs <code>OPENFIL</code>.</li>
+<li><strong>Copybook drift breaks silently.</strong> Because each program compiles its own view of the bytes from a copybook (or a local copy of a record layout), changing a single field offset ripples across every online and batch consumer.</li>
+<li><strong>Even adding a modern database creates sync glue.</strong> In CardDemo's optional Db2 module (<code>app-transaction-type-db2</code>), online admin screens edit transaction types in Db2 tables, <strong>but nightly batch still reads VSAM</strong>—so <code>TRANEXTR</code> (<code>DSNTIAUL</code>) dumps Db2 back into flat VSAM files (<code>TRANTYPE</code>, <code>TRANCATG</code>) every night so the rest of the pipeline keeps working.</li>
+</ol>
+<p>This is why "just rewrite one screen as a microservice" rarely works cleanly on a mainframe estate. Before you can move a single program, you have to know every reader, writer, alternate index, JCL step, and copybook that shares its data.</p>
+<h2 id="3-what-gitgalaxy-sees-in-24-seconds-without-compiling-a-line">3. What GitGalaxy Sees in 2.4 Seconds (Without Compiling a Line)</h2>
+<p>To see how much of this architecture can be recovered automatically—without a mainframe, without Enterprise COBOL, and without running a build—we ran a full-precision <code>galaxyscope</code> scan:</p>
+<pre><code class="language-bash">galaxyscope aws-mainframe-modernization-carddemo
+</code></pre>
+<p>It finished in <strong>2.37 seconds</strong>, generating all six coordinated outputs—Markdown architecture brief, queryable SQLite knowledge graph, JSON audit manifest, SARIF 2.1.0 (68 findings), CycloneDX SBOM, and 3D topology payload—across <strong>240 of 329 artifacts</strong> (<strong>72.9%</strong> of the repo) and itemizing all <strong>89 excluded files</strong>.</p>
+<h3 id="scale-token-mass-and-mainframe-facts">Scale, Token Mass, and Mainframe Facts</h3>
+<ul>
+<li><strong>58,260 total lines</strong> (<strong>41,272 coding LOC</strong>) across <strong>1,102 functions/paragraphs</strong></li>
+<li><strong>593,094 exact tokens</strong> (<code>tiktoken</code>)—with <code>COACTUPC.cbl</code> alone at <strong>47,957 tokens</strong> (4,237 LOC), followed by <code>COTRTUPC.cbl</code> (27,399) and <code>COTRTLIC.cbl</code> (23,464).</li>
+<li><strong>Structured mainframe facts extracted straight to SQLite:</strong> <strong>11,262</strong> COBOL record/field definitions, <strong>1,208</strong> BMS screen fields, <strong>576</strong> JCL job-flow links, <strong>371</strong> dataset references, <strong>134</strong> CSD resource definitions, <strong>107</strong> CICS resource commands, <strong>54</strong> VSAM file-control ops, <strong>39</strong> IMS DBD/PSB gens, <strong>35</strong> DL/I calls, <strong>31</strong> SQL table refs, <strong>22</strong> embedded SQL statements, <strong>22</strong> MQ calls, and <strong>3</strong> <code>INTRDR</code> job submissions.</li>
+<li><strong>Top 5 Structural Pillars (highest inbound connections):</strong> <code>COCOM01Y.cpy</code> (21), <code>COTTL01Y.cpy</code> (21), <code>CSDAT01Y.cpy</code> (21), <code>CSMSG01Y.cpy</code> (21), <code>CSUSR01Y.cpy</code> (14).</li>
+<li><strong>Estate compile options:</strong> <code>estate_options</code> finds <strong>59 values</strong> in <code>samples/proc/</code> (<code>Enterprise COBOL 6.3</code>, <code>CICS</code>, <code>NODYNAM</code>, <code>RENT</code>, <code>NOSEQ</code>) and explicitly flags <strong>19 estate values / 264 program options</strong> as assumed IBM defaults (<code>TRUNC(STD)</code>, <code>NUMPROC(NOPFD)</code>, <code>ARITH(COMPAT)</code>).</li>
+</ul>
+<nav class="series-nav" aria-label="Series navigation">
+  <div><span>Series</span><a href="/blog/">All posts in Taking Apart AWS CardDemo</a></div>
+  <div><span>Next</span><a href="/blog/carddemo-02-day1-assessment/">02. Day 1 on a Mainframe Estate &rarr;</a></div>
+</nav>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

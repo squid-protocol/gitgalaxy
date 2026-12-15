@@ -19,6 +19,8 @@ from .._shared_patterns import CALLS_OUT_C_STYLE, GLOBAL_FRAGILE_DEBT, GLOBAL_PL
 _SOLIDITY_EVENT_OR_ERROR = re.compile(
     r"\b(?:emit|revert)[ \t]+(?:[A-Za-z_]\w*\.){0,4}(?P<pat>[A-Za-z_]\w*)(?=[ \t]*\()"
 )
+# `event Name(...)` / `error Name(...)` declare, they do not call (#10707: the contract-level unit sees them).
+_SOLIDITY_EVENT_OR_ERROR_DECL = re.compile(r"\b(?:event|error)[ \t]++(?P<pat>[A-Za-z_]\w*+)(?=[ \t]*+\()")
 # Solidity call options (`target.call{value: v, gas: g}(data)`): blank `{...}` (when it holds no
 # nested call) to spaces so `CALLS_OUT_C_STYLE` sees `call   (data)` with its receiver intact.
 _SOLIDITY_CALL_OPTIONS = re.compile(r"(?<=\w)\{[^{}()\n]{1,200}\}(?=[ \t]*\()")
@@ -64,6 +66,7 @@ def _blank_solidity_non_calls(text: str) -> str:
 
     text = _blank_solidity_assembly(text)
     text = _SOLIDITY_EVENT_OR_ERROR.sub(_blank, text)
+    text = _SOLIDITY_EVENT_OR_ERROR_DECL.sub(_blank, text)
     if "{" in text:
         text = _SOLIDITY_CALL_OPTIONS.sub(lambda m: " " * len(m.group(0)), text)
     return text
@@ -273,7 +276,7 @@ DEFINITION: dict[str, Any] = {
         # 25. ownership: Authorship indicators. Strictly targets SPDX license tags and authorship notes.
         # #2882 contract: C2 the SPDX license identifier is not who is responsible (the open cell, 4 vs 1) and its alternative had no group (C3); natspec @author and keyed lines
         "ownership": re.compile(
-            r"@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?:/\*+|\*+|//+!?)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"(?m)@author:?[ \t]+(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?:/\*+|\*+|//+!?)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S(?:(?<=[,;{(])[ \t]|[^\n]*?(?:[^ \t\n,;{(]|[,;{(][ \t]))??)(?<![,;{(])[ \t]*(?:(?:\*/|-->)[ \t]*)?$",
             re.I | re.M,
         ),
         # --- 🌌 PHASE 4: EXTENDED DIMENSIONS (Specialized Sub-Equations) ---

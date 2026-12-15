@@ -229,7 +229,9 @@ DEFINITION: dict[str, Any] = {
             + r"]+)(?:\[(?:[^\[\]]|\[[^\[\]]*\])*\])?[ \t]*(\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))|"
             r"\blambda\b[ \t]*([^:]*):|"
             r"^[ \t]*cp?def[ \t]+(?!(?:class|struct|enum|union|extern|packed|fused)\b)"
-            r"(?:(?:inline|public|readonly|api)[ \t]+){0,3}"
+            # `[ \t]++` after a modifier / type word: a blank given back is only re-read by the `[ \t]*` before
+            # the name, so possessive is exact and linear (#3641)
+            r"(?:(?:inline|public|readonly|api)[ \t]++){0,3}"
             r"(?:(?:["
             + ID_START
             + r"]["
@@ -242,7 +244,7 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*[ \t]*\}\})[ \t]+){0,2}"
+            + r"]*[ \t]*\}\})[ \t]++){0,2}"
             r"\*{0,2}[ \t]*([" + ID_CONTINUE + r"]+)[ \t]*(\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))",
             re.M,
         ),
@@ -286,7 +288,9 @@ DEFINITION: dict[str, Any] = {
             + r"]*(?:\[(?:[^\[\]]|\[[^\[\]]*\])*\])?[ \t]*\("
             r"|"
             r"^[ \t]*cp?def[ \t]+(?!(?:class|struct|enum|union|extern|packed|fused)\b)"
-            r"(?:(?:inline|public|readonly|api)[ \t]+){0,3}"
+            # `[ \t]++` after a modifier / type word: a blank given back is only re-read by the `[ \t]*` before
+            # the name, so possessive is exact and linear (#3641)
+            r"(?:(?:inline|public|readonly|api)[ \t]++){0,3}"
             r"(?:(?:["
             + ID_START
             + r"]["
@@ -299,7 +303,7 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*[ \t]*\}\})[ \t]+){0,2}"
+            + r"]*[ \t]*\}\})[ \t]++){0,2}"
             r"\*{0,2}[ \t]*[" + ID_START + r"][" + ID_CONTINUE + r"]*[ \t]*\(",
             re.M,
         ),
@@ -552,7 +556,7 @@ DEFINITION: dict[str, Any] = {
         # 25. ownership (Authorship Metadata)
         # #2882 contract: C1 `Author:` matched inside `.. moduleauthor::` by substring; the directive and the `:author:` docinfo field count by their own forms; `owner: T` annotations are not tags
         "ownership": re.compile(
-            r"^[ \t]*__author__[ \t]*=[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*\.\.[ \t]+(?:module|section)author::[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?:#+|:)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$|@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"(?m)^[ \t]*__author__[ \t]*=[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*\.\.[ \t]+(?:module|section)author::[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?:#+|:)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S(?:(?<=[,;{(])[ \t]|[^\n]*?(?:[^ \t\n,;{(]|[,;{(][ \t]))??)(?<![,;{(])[ \t]*(?:(?:\*/|-->)[ \t]*)?$|@author:?[ \t]+(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---
@@ -576,7 +580,12 @@ DEFINITION: dict[str, Any] = {
         "events": re.compile(
             # #9603: a signal name directly followed by `.send`/`.emit` is one publish site; the verb owns the hit.
             r"\b(?:Signal|receiver|post_save|pre_save|blinker)\b(?!\s*\.\s*(?:send|emit)\b)"
-            r"|\b(?:asyncio\.Event|EventDispatcher|(?<!def )(?:emit|send))\b"  # #9594: `def emit(` declares
+            r"|\b(?:asyncio\.Event|EventDispatcher)\b"
+            # #10698: bare `.send(` counts on an event receiver only (a signal, bus, emitter, dispatcher or hub name, bounded);
+            # a socket, transport, process or generator `.send(` is I/O. `emit` stays: Qt/pyee/logging emitters. #9594: `def emit(` declares.
+            r"|(?i:signal|event|emitter|bus|dispatcher|hub|pubsub|sio|socketio|post_save|pre_save|post_delete|pre_delete|receiver|blinker)"
+            r"\w{0,30}\s*\.\s*send\s*\("
+            r"|(?<!def )(?<!\.)\bemit\b|\.\s*emit\b"
             # #9601: `<recv>.publish(...)` / `<recv>.dispatch(...)` are publish sites (call form only; `def publish(` is not).
             r"|\.\s*(?:publish|dispatch)\s*\("
             # #9602: a broker or bus client construction (call form). Generic names (`Producer`, `Connection`, `connect`,
@@ -592,7 +601,10 @@ DEFINITION: dict[str, Any] = {
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
-            r"\b(Depends|Provide|Inject|Container|dependency_injector|fastapi\.Depends)\b"
+            # #10697: `Depends(` only as a bare or `fastapi.` call (not `env.Depends(`, SCons), `Provide[...]` markers,
+            # the dependency_injector package and its declarative containers; not `collections.abc.Container`.
+            r"(?<![.\w])Depends\s*\(|\bfastapi\s*\.\s*Depends\b|(?<![.\w])Provide\s*\["
+            r"|(?<![.\w])Inject\b|\bdependency_injector\b|\b(?:Declarative|Dynamic)Container\b"
         ),
         # 34. macros
         "macros": None,  # Python lacks a C-style preprocessor.
@@ -642,7 +654,8 @@ DEFINITION: dict[str, Any] = {
             # #9585: a type union is a chain of type terms. A `|` continuation whose operand is a number, a
             # group, a display, a unary operator or a call is a value, and so is a line holding two terms
             # separated only by blank space (`return a`, `if x else b`) or a number outside a subscript.
-            r"(?m:^(?![ \t]*(?:(?:async[ \t]+)?def\b|[\w.]+[ \t]*:[^=\n]*\||[^\n]*->"
+            # `(?![ \t]*+...)`: every branch reads the indent the same from its end, so possessive is exact (#3641)
+            r"(?m:^(?![ \t]*+(?:(?:async[ \t]+)?def\b|[\w.]+[ \t]*:[^=\n]*\||[^\n]*->"
             r"|[ \t]*\|(?![ \t]*(?:[\d({\[~+\-]|[\w.]+[ \t]*\())"
             # up to the first `|` (a later one adds nothing, and trying each is quadratic), then on to `,` / `=`
             r"|(?:(?!(?<=[\w\]])[ \t]+[\w\[]|(?<![\w.\[])\d)[\w.\[\], \t])*\|(?!=)"

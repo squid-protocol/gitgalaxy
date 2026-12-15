@@ -95,7 +95,7 @@ case re-judges its survivors. A stated verdict the new input kills makes `check`
 ## Traps
 
 **`try` inputs.** One refused input refuses the whole batch: read `attacks/<ts>/baseline.log` (and the `bg-job.sh` log).
-- `port-differs` also means an injected fault never fired: check the input first (#10984).
+- An injected fault that fired on neither side is `refused` (no information), not `port-differs`; one that fired on one side only is still `port-differs` (#10984, #9630).
 - A name is new, lowercase kebab-case (#9467). `"aid": null` is rejected, so a mutant that differs only on a null AID
   cannot be killed.
 - A fault's command is hyphenated (`RECEIVE-MAP`) and needs `map`; it takes no MAPFAIL. A fault needs an IBM RESP2 value,
@@ -118,6 +118,11 @@ case re-judges its survivors. A stated verdict the new input kills makes `check`
   (`facts` then raises IndexError in `dead_after_throw`): `refresh --run-moved` first, and before trusting an L5, since
   the table and `stale-check` can read clean (#7767, #9481, #9666).
 - A committed ledger can predate the generator: `det_mutation.py run CASE --sample 0` before taking ids from it (#9098).
+- A kill carried forward by `det_mutation.py refresh` can be stale: a full `run --sample 0` of a changed case may show the mutant
+  surviving (#11046). A case change can also redraw the sample: filter verdicts prepared for the old survivor list and attack
+  the new ids (#11052).
+- A verdict calling a `handleTransaction` facade mutant unreachable may only mean no scenario used `plain_entry`: after adding
+  one, rerun the full mutation run and drop what it kills (#11055).
 - After hand-dropping killed entries, `det_mutation.survivors_sha` renews the survivors fingerprint without a ~2 h
   refresh (#8306). A new survivors JSON must be `git add`ed before `check` passes (#9494).
 - A `sibling` run counts a timeout as a kill: read the verdict mix in `<work>/<sib>/mutation.json`; re-apply with

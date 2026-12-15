@@ -25,8 +25,8 @@
 # ==============================================================================
 import bisect
 import re
-from typing import Any
 from collections.abc import Callable
+from typing import Any
 
 _ID = r"[\w@#$]"
 _EXEC_ANY = re.compile(r"(?<![\w@#$])EXEC[ \t\r\n]+[A-Z]+(?![\w@#$])", re.I)
@@ -41,7 +41,57 @@ _LABELLED_UNIT = re.compile(
 # The name may sit on the next line, past the 8-digit sequence field (columns
 # 73-80) that ends the CALL's own line; an identifier never starts with a digit.
 _CALL = re.compile(r"(?<![\w@#$%.])CALL(?:[ \t]*[0-9]{8})?[ \t\r\n]+((?![0-9])" + _ID + r"{1,64})(?![\w@#$])", re.I)
+# CALL-PLI-015: `FETCH SUB TITLE('REALMOD');` overrides the load module name.
+_FETCH_TITLE = re.compile(
+    r"(?<![\w@#$%.])FETCH[ \t\r\n]+((?![0-9])"
+    + _ID
+    + r"{1,64})[ \t\r\n]+TITLE[ \t]*\([ \t]*['\"]([^'\"\n]{1,64})['\"][ \t]*\)",
+    re.I,
+)
+# CALL-PLI-016: `DCL ALIAS EXTERNAL('SUB') ENTRY;` renames the external entry point.
+_DCL_EXTERNAL = re.compile(
+    r"(?<![\w@#$%.])(?:DCL|DECLARE)[ \t\r\n]+((?![0-9])" + _ID + r"{1,64})\b[^;]{0,200}?"
+    r"\bEXT(?:ERNAL)?[ \t]*\([ \t]*['\"]([^'\"\n]{1,64})['\"][ \t]*\)",
+    re.I,
+)
+# CALL-PLI-008: `DCL SUB ENTRY ...;` declares an external entry callable as a function `SUB(...)`.
+_DCL_ENTRY = re.compile(
+    r"(?<![\w@#$%.])(?:DCL|DECLARE)[ \t\r\n]+((?![0-9])" + _ID + r"{1,64})\b[^;]{0,200}?\bENTRY\b",
+    re.I,
+)
 _BLOCK_LIMIT = 2000  # characters one EXEC CICS statement may run over
+
+
+def pli_function_ref_callees(code: str, sats: list[Any]) -> None:
+    """Add parenthesised function calls `name(...)` for internal PROCs and declared ENTRY names (CALL-PLI-007/008).
+
+    Only names defined as a PROC/ENTRY in this file or explicitly declared `DCL name ... ENTRY` are matched, so
+    PL/I built-ins (`LENGTH`, `SUBSTR`), I/O attributes (`ENV`, `BLKSIZE`), format items (`A`, `X`, `R`), and
+    array subscripts (`DCL SUB(4); SUB(2)`) never fire as false calls.
+    """
+    clean = blank_sequence_fields(code)
+    callable_names = internal_names(clean) | {m.group(1).upper() for m in _DCL_ENTRY.finditer(clean)}
+    if not callable_names:
+        return
+    names = "|".join(re.escape(n) for n in sorted(callable_names))
+    rx = re.compile(rf"(?i)(?<![\w@#$%.])({names})[ \t]*\(")
+    for sat in sats:
+        start, end = sat.get("start_idx"), sat.get("end_idx")
+        if not isinstance(start, int) or not isinstance(end, int):
+            continue
+        callees = sat.setdefault("calls_out_to", [])
+        qualifiers = sat.setdefault("calls_out_qualifiers", {})
+        seen = {c.upper() for c in callees}
+        for m in rx.finditer(clean, start, end):
+            # Skip `DCL name(...)` / `DECLARE name(...)` / `PROC(` / `ENTRY(` headers.
+            prefix = clean[max(start, m.start() - 20) : m.start()]
+            if re.search(r"(?i)\b(?:DCL|DECLARE|CALL)\s+$", prefix):
+                continue
+            name = m.group(1)
+            if name.upper() not in seen:
+                seen.add(name.upper())
+                callees.append(name)
+                qualifiers[name] = [""]
 
 
 def _statement_end(code: str, start: int) -> int:
@@ -118,6 +168,13 @@ def pli_external_calls(code_stream: str, shielded: Callable[[int], bool] | None 
         return []
     code_stream = blank_sequence_fields(code_stream)  # DSF: `SKRIV_FEILLISTE:  R0015160` / `PROC;`
     local = internal_names(code_stream)
+    aliases: dict[str, str] = {}
+    for m in _DCL_EXTERNAL.finditer(code_stream):
+        if shielded is None or not shielded(m.start()):
+            aliases[m.group(1).upper()] = m.group(2).strip().upper()
+    for m in _FETCH_TITLE.finditer(code_stream):
+        if shielded is None or not shielded(m.start()):
+            aliases[m.group(1).upper()] = m.group(2).strip().upper()
     newlines = [i for i, ch in enumerate(code_stream) if ch == "\n"]
     # #4304 (PL/I side): a CALL inside `EXEC SQL|CICS|DLI ... ;` belongs to that command -- `EXEC SQL CALL
     # MYSCHEMA.GETCUST (:A);` is a Db2 stored procedure, not an entry named after its schema.
@@ -137,12 +194,13 @@ def pli_external_calls(code_stream: str, shielded: Callable[[int], bool] | None 
             continue
         if name in local or (shielded is not None and shielded(m.start())):
             continue
+        target = aliases.get(name, name)
         rows.append(
             {
                 "verb": "CALL",
                 "form": "literal",
                 "operand": name,
-                "target": name,
+                "target": target,
                 "line": bisect.bisect_left(newlines, m.start()) + 1,
             }
         )

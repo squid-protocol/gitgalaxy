@@ -224,10 +224,8 @@ id = "CALL-JV-011"
 kind = "call"
 title = "call inside a static initialiser"
 shape = "call:name+in-static-init"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["Main.java:<module> -> Main.java:helper"]
-observed = []
 [case.files]
 "Main.java" = "public class Main {\n    static void helper() {}\n    static { helper(); }\n}\n"
 
@@ -236,10 +234,8 @@ id = "CALL-JV-012"
 kind = "call"
 title = "call in a field initialiser"
 shape = "call:name+in-field-init"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["Main.java:<module> -> Main.java:helper"]
-observed = []
 [case.files]
 "Main.java" = "public class Main {\n    static int helper() { return 1; }\n    int value = helper();\n}\n"
 

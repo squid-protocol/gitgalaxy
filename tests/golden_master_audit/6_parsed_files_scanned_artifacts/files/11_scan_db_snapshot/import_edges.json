@@ -245,6 +245,9 @@
       ]
     },
     "apex/fflib_apex_common": {
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": [
+        "fcall:apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls"
+      ],
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": [
         "fcall:apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls"
       ]
@@ -2775,6 +2778,9 @@
       ]
     },
     "julia/dataframes_jl": {
+      "julia/dataframes_jl/DataFrames.jl": [
+        "import:julia/dataframes_jl/deprecated.jl"
+      ],
       "julia/dataframes_jl/abstractdataframe_io.jl": [
         "fcall:julia/dataframes_jl/abstractdataframe_iteration.jl",
         "fcall:julia/dataframes_jl/abstractdataframe_show.jl",
@@ -3403,18 +3409,77 @@
       ]
     },
     "nim/nim_stdlib": {
+      "nim/nim_stdlib/algorithm.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/collections_sequtils.nim"
+      ],
       "nim/nim_stdlib/async.nim": [
         "import:nim/nim_stdlib/asyncfutures.nim",
         "import:nim/nim_stdlib/asyncmacro.nim"
       ],
+      "nim/nim_stdlib/asyncfutures.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim"
+      ],
       "nim/nim_stdlib/asynchttpserver.nim": [
+        "fcall:nim/nim_stdlib/asyncfutures.nim",
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/collections_deques.nim",
         "import:nim/nim_stdlib/asyncnet.nim"
       ],
       "nim/nim_stdlib/asyncmacro.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
         "import:nim/nim_stdlib/asyncfutures.nim"
+      ],
+      "nim/nim_stdlib/asyncnet.nim": [
+        "fcall:nim/nim_stdlib/collections_sequtils.nim"
       ],
       "nim/nim_stdlib/asyncstreams.nim": [
         "import:nim/nim_stdlib/asyncfutures.nim"
+      ],
+      "nim/nim_stdlib/base64.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/complex.nim"
+      ],
+      "nim/nim_stdlib/cgi.nim": [
+        "fcall:nim/nim_stdlib/asyncfile.nim",
+        "fcall:nim/nim_stdlib/collections_critbits.nim"
+      ],
+      "nim/nim_stdlib/collections_critbits.nim": [
+        "fcall:nim/nim_stdlib/collections_sequtils.nim"
+      ],
+      "nim/nim_stdlib/collections_deques.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/collections_sequtils.nim"
+      ],
+      "nim/nim_stdlib/collections_lists.nim": [
+        "fcall:nim/nim_stdlib/collections_sequtils.nim"
+      ],
+      "nim/nim_stdlib/collections_sequtils.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/collections_deques.nim"
+      ],
+      "nim/nim_stdlib/collections_setimpl.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/collections_deques.nim",
+        "fcall:nim/nim_stdlib/collections_hashcommon.nim"
+      ],
+      "nim/nim_stdlib/collections_sets.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/collections_hashcommon.nim",
+        "fcall:nim/nim_stdlib/collections_sequtils.nim",
+        "fcall:nim/nim_stdlib/collections_setimpl.nim"
+      ],
+      "nim/nim_stdlib/collections_sharedlist.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim"
+      ],
+      "nim/nim_stdlib/collections_sharedtables.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/collections_hashcommon.nim",
+        "fcall:nim/nim_stdlib/collections_tableimpl.nim"
+      ],
+      "nim/nim_stdlib/collections_tableimpl.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/collections_hashcommon.nim"
       ],
       "nim/nim_stdlib/colors.nim": [
         "import:nim/nim_stdlib/algorithm.nim"
@@ -3508,6 +3573,7 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": [
+        "fcall:objective-c/worldwideweb/HyperText.m",
         "import:objective-c/worldwideweb/HyperText.h"
       ],
       "objective-c/worldwideweb/HText.c": [
@@ -3516,6 +3582,7 @@
       "objective-c/worldwideweb/HyperManager.m": [
         "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
         "fcall:objective-c/worldwideweb/Anchor.m",
+        "fcall:objective-c/worldwideweb/HyperText.m",
         "import:objective-c/worldwideweb/HyperText.h"
       ],
       "objective-c/worldwideweb/HyperText.m": [
@@ -3527,7 +3594,7 @@
       "objective-c/worldwideweb/TcpAccess.m": [
         "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
         "fcall:objective-c/worldwideweb/Anchor.m",
-        "fcall:objective-c/worldwideweb/HyperText.h"
+        "fcall:objective-c/worldwideweb/HyperText.m"
       ]
     },
     "ocaml/janestreet_base": {
@@ -3558,10 +3625,14 @@
       "ocaml/janestreet_base/array_permute.ml": [
         "import:ocaml/janestreet_base/array0.ml"
       ],
+      "ocaml/janestreet_base/base.ml": [
+        "fcall:ocaml/janestreet_base/backtrace.ml"
+      ],
       "ocaml/janestreet_base/binary_search.ml": [
         "fcall:ocaml/janestreet_base/backtrace.ml"
       ],
       "ocaml/janestreet_base/binary_searchable.ml": [
+        "fcall:ocaml/janestreet_base/binary_search.ml",
         "import:ocaml/janestreet_base/binary_searchable_intf.ml"
       ],
       "ocaml/janestreet_base/binary_searchable.mli": [
@@ -5219,6 +5290,11 @@
         "fcall:r/rlang_package/cnd-signal.R"
       ]
     },
+    "rexx/ibm_z_zos": {
+      "rexx/ibm_z_zos/rangelks.rexx": [
+        "fcall:rexx/ibm_z_zos/i.rexx"
+      ]
+    },
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": [
         "import:hlasm/che4z_hlasm/output.hlasm"
@@ -5450,6 +5526,11 @@
     "solidity/openzeppelin": {
       "solidity/openzeppelin/ReentrancyGuard.sol": [
         "import:solidity/openzeppelin/StorageSlot.sol"
+      ]
+    },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": [
+        "fcall:solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol"
       ]
     },
     "sql/baseline": {

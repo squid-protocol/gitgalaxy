@@ -1046,7 +1046,7 @@ DEFINITION: dict[str, Any] = {
         # 25. ownership (Authorship Metadata)
         # #2882 contract: C1 colon-less `Created by` matched vscode's prose eleven times; `author: T;` interface fields are not tags
         "ownership": re.compile(
-            r"@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?:/\*+|\*+|//+!?)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"(?m)@author:?[ \t]+(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?:/\*+|\*+|//+!?)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S(?:(?<=[,;{(])[ \t]|[^\n]*?(?:[^ \t\n,;{(]|[,;{(][ \t]))??)(?<![,;{(])[ \t]*(?:(?:\*/|-->)[ \t]*)?$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---
@@ -1071,7 +1071,12 @@ DEFINITION: dict[str, Any] = {
         # on/once/off matched prose and identifiers.
         "events": re.compile(r"\.(?:emit|on|once|off)\s*\(|\b(dispatchEvent|EventEmitter|EventTarget)\b"),
         # 33. dependency_injection (Dependency Injection / IoC)
-        "dependency_injection": re.compile(r"\b(Inject|Injectable|Container|resolve|register|tsyringe|inversify)\b"),
+        "dependency_injection": re.compile(
+            # #10697: an injection annotation, a DI library name, or a call on a container receiver. Bare `resolve` /
+            # `register` / `Container` are ordinary words (Promise resolvers, path.resolve, serviceWorker.register).
+            r"@\s*Inject(?:able)?\b|\b(?:inversify|tsyringe)\b|\bnew\s+Container\s*\("
+            r"|\b\w*[Cc]ontainer\s*\.\s*(?:register|resolve|bind|rebind|load)\w{0,20}\s*\("
+        ),
         # 34. macros
         "macros": None,  # TypeScript uses transformer plugins/pre-processors, not standard inline macros.
         # 35. pointers
@@ -1113,7 +1118,8 @@ DEFINITION: dict[str, Any] = {
         # operator: `null` / `undefined` / primitive-type operands and two bare PascalCase names (a union of types) are skipped.
         "bitwise_ops": re.compile(
             r"<<|(?:(?<=[\s)\]])>>|(?<=\w)>>(?=\w))|\^|~"
-            r"|(?:(?<![\w.$])(?!(?:[A-Z]\w*[a-z]\w*|[A-Z])[ \t]+[&|][ \t]+(?:[A-Z]\w*[a-z]\w*|[A-Z])(?![\w.(]))[\w$.]+|[)\]])[ \t]+[&|]=?"
+            # `[A-Z](?=\w*[a-z])\w*+`: a PascalCase word read once, not split at each lower-case letter (#3641)
+            r"|(?:(?<![\w.$])(?!(?:[A-Z](?=\w*[a-z])\w*+|[A-Z])[ \t]+[&|][ \t]+(?:[A-Z](?=\w*[a-z])\w*+|[A-Z])(?![\w.(]))[\w$.]+|[)\]])[ \t]+[&|]=?"
             r"(?=[ \t]+(?!(?:null|undefined|void|never|unknown|any|string|number|boolean|object|bigint|symbol|true|false)\b)[\w(~!$])"
         ),
         # 44. sync_locks (Resource Management & Stability)

@@ -54,13 +54,18 @@ an alternate index over an RRDS, an alternate index over a REUSE cluster (REUSE 
 accepted and change nothing here), INDEXED without KEYS, no
 RECORDSIZE, a key outside the shortest record, DELETE of an entry list, a password or quoted string, `SET LASTCC`, a
 value over 16, REPRO FROMKEY / TOKEY / SKIP / COUNT / REPLACE / REUSE and the other parameters, REPRO of variable-length
-records, of zero records (a DUMMY input is one), onto a non-empty KSDS, or between two datasets of different record length, a SYSOUT DD (its record format and length are JES's, not modelled),
+records, of zero records (a DUMMY input is one), onto a non-empty KSDS, or between two datasets of different record length, a SYSOUT DD as input (and as output unless `SYSOUT-REPRO` is assumed; its record format and length are JES's, not modelled),
 a DD that is not a dataset of the step or whose cluster was deleted in the step, and DISP=MOD on an output.
 
 One refusal can be lifted by a caller that states it (`run(..., assume={"IDC1646I"})`, #10496, owner 2026-12-08), and
 what it then does is ASSUMED, never IBM's statement (register F4): a key whose record overflows RECORDSIZE keeps the
 first pointers that fit, in the order the base holds the records, and BLDINDEX ends with code 4. `Result.assumed` names
 each such outcome; a caller must not count it as proven. By default the step is refused.
+
+The second is REPRO to a SYSOUT DD (`assume={"SYSOUT-REPRO"}`, #10086): the spool then holds the input's records
+unchanged at the input's record length (`Result.datasets[dd]`) and the step ends code 0; a later REPRO to the same DD
+continues it. JES's record format and length for the spool are not modelled, so this is ASSUMED, never IBM's statement.
+Reading a SYSOUT DD stays refused.
 
 The oracle is this model, not z/OS: the register entry (docs/language_status/register/) lists what it assumes.
 """
@@ -80,7 +85,7 @@ from .idcams import _REFUSED, _commands
 # A comma separates operands like a blank (`RECORDSIZE(350,350)`, IBM "Continuing commands and comments" / the
 # delimiter rules): it is never part of a token.
 _TOKEN = re.compile(r"(>=|<=|\^=|" + chr(0xAC) + r"=|=|>|<|\(|\)|[^\s()=<>^," + chr(0xAC) + r"]+)")
-_NAME = re.compile(r"[A-Z#@$][A-Z0-9#@$-]{0,7}(?:\.[A-Z#@$][A-Z0-9#@$-]{0,7})*$")
+_NAME = re.compile(r"\A[A-Z#@$][A-Z0-9#@$-]{0,7}(?:\.[A-Z#@$][A-Z0-9#@$-]{0,7})*$")
 _COMPARE = {"=": "=", "EQ": "=", "^=": "!", "NE": "!", ">": ">", "GT": ">", ">=": "G", "GE": "G", "<": "<", "LT": "<",
             "<=": "L", "LE": "L"}  # fmt: skip
 _COMPARE[chr(0xAC) + "="] = "!"
@@ -114,7 +119,7 @@ _BASE_PTR = 4  # an ESDS base is pointed at by its 4-byte RBA (a KSDS base by it
 _MAX_LIMIT = 255  # LIMIT without EXTENDED
 _LIMIT = "LIMIT"
 _AIX_HEADER = 5  # bytes ahead of the alternate key in an alternate index record (ASSUMED, register F6)
-ASSUMABLE = frozenset({"IDC1646I"})  # refusals `run(assume=...)` may replace with an ASSUMED outcome
+ASSUMABLE = frozenset({"IDC1646I", "SYSOUT-REPRO"})  # refusals `run(assume=...)` may replace with an ASSUMED outcome
 # DEFINE CLUSTER / ALTERNATEINDEX allocation: accepted, no effect the model reads (abbreviation -> keyword)
 _ALLOC = {"VOLUMES": "VOLUMES", "VOL": "VOLUMES", "CYLINDERS": "CYLINDERS", "CYL": "CYLINDERS", "TRACKS": "TRACKS",
           "TRK": "TRACKS", "RECORDS": "RECORDS", "REC": "RECORDS", "MEGABYTES": "MEGABYTES", "MB": "MEGABYTES",
@@ -654,11 +659,13 @@ class _Step:
         self.end(cc, f"BLDINDEX {aix.name}: {len(base.records)} records, {len(groups)} keys")
 
     # -- REPRO -------------------------------------------------------------------------------------------------
-    def _endpoint(self, kind: str, name: str, side: str) -> Sequential | Cluster | Dummy:
+    def _endpoint(self, kind: str, name: str, side: str) -> Sequential | Cluster | Dummy | Sysout:
         if kind.endswith("FILE"):
             if name in self.no_dataset:
                 dd = self.no_dataset[name]
                 if isinstance(dd, Sysout):
+                    if side == "OUT" and "SYSOUT-REPRO" in self.assume:
+                        return dd  # ASSUMED (#10086): `repro` writes the spool
                     raise Refused(
                         f"REPRO {kind}({name}) is a SYSOUT DD (a spool file's record format and length come from JES, which is not modelled)"
                     )
@@ -719,18 +726,31 @@ class _Step:
         if len(ends) != 2:
             raise Refused("the IDCAMS REPRO without both an input and an output")
         src, dst = (self._endpoint(ends[s].split("\0")[0], ends[s].split("\0")[1], s) for s in sorted(ends))
+        spool = ends["OUT"].split("\0")[1]
         if src is dst:
             raise Refused("the IDCAMS REPRO of a dataset onto itself")
         source = cast("Sequential | Cluster", src)  # _endpoint refuses a DUMMY input
         recs = list(source.records)
         n = _reclen(source)
-        m = n if isinstance(dst, Dummy) else _reclen(dst)  # a DUMMY output has no record length
+        m = n if isinstance(dst, (Dummy, Sysout)) else _reclen(dst)  # a DUMMY / SYSOUT output has no record length here
         if n != m:
             raise Refused(f"the IDCAMS REPRO between record lengths {n} and {m}")
         if not recs:
             raise Refused("the IDCAMS REPRO of zero records (its condition code is not modelled)")
         if isinstance(dst, Dummy):
             pass  # no I/O is performed: the records go nowhere
+        elif isinstance(dst, Sysout):
+            held = self.seqs.get(spool)
+            if held is not None and held.lrecl != n:
+                raise Refused(f"the IDCAMS REPRO onto SYSOUT DD {spool} again with record length {n}, not {held.lrecl}")
+            if held is None:
+                held = self.seqs[spool] = Sequential(n, [])
+            held.records += recs  # a later REPRO to the same DD continues the spool
+            note = (f"ASSUMED SYSOUT-REPRO {spool}: {len(recs)} records of {n} bytes, written unchanged as fixed-length "
+                    "records of the input's length (JES's real record format and length are not modelled), code 0 "
+                    "(not IBM's statement, not proven)")  # fmt: skip
+            self.assumed.append(note)
+            self.log.append(note)
         elif isinstance(dst, Sequential):
             if dst.disp not in ("OLD", "NEW"):
                 raise Refused(f"the IDCAMS REPRO onto a DD with DISP={dst.disp}")

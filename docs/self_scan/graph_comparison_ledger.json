@@ -35201,7 +35201,6 @@
       "java": {},
       "javascript": {},
       "julia": {
-        "fn:capture-missed/no-token": 2,
         "fn:truth-names-several-files/dotted-module": 1,
         "fp:target-is-test-file/bare-name": 1
       },

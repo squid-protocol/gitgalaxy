@@ -72,6 +72,7 @@ AUDITED = {
     ("cics_web.py", "extract_tcpip", "area"): 1,
     ("cics_web.py", "put", "area"): 1,
     ("cics_web.py", "received", "area"): 1,
+    ("cics_web.py", "soapfault_create", "value"): 2,
     ("cics_web.py", "store", "area"): 2,
     ("cics_web.py", "text", "area"): 3,
     ("cics_web.py", "text", "value"): 1,

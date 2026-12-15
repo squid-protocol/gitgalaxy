@@ -513,6 +513,8 @@ DEFINITION: dict[str, Any] = {
         #     another spec, a blank or a comment line (a composite literal's
         #     elements carry commas, so they never qualify).
         # The lookahead is bounded ({0,1000} lines, each line class linear).
+        # #3641: each block line is matched atomically up to its own newline (one parse per line), so the {0,1000} line
+        # loop cannot go exponential; same matches
         "_dependency_capture": re.compile(
             r"^[ \t]*import[ \t]+(?:["
             + ID_START
@@ -536,7 +538,7 @@ DEFINITION: dict[str, Any] = {
             + r".]["
             + ID_CONTINUE
             + r'.]{0,63}[ \t]+)?["`]([\w.\-/~+]{1,256})["`][ \t]*(?:;[ \t]*)?(?://[^\n]{0,500})?$'
-            r"(?=(?:\n[ \t]*(?:(?:["
+            r"(?=(?:\n(?>[ \t]*(?:(?:["
             + ID_START
             + r".]["
             + ID_CONTINUE
@@ -544,7 +546,7 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r".]["
             + ID_CONTINUE
-            + r'.]{0,63}[ \t]+)?["`][^"`\n]{1,256}["`][ \t]*){0,20})?(?:;[ \t]*)?)?(?://[^\n]{0,500})?){0,1000}\n[ \t]*\))'
+            + r'.]{0,63}[ \t]+)?["`][^"`\n]{1,256}["`][ \t]*){0,20})?(?:;[ \t]*)?)?(?://[^\n]{0,500})?(?=\n))){0,1000}\n[ \t]*\))'
             r"|^[ \t]*(?:import[ \t]*\([ \t]*)?(?:["
             + ID_START
             + r".]["
@@ -555,7 +557,7 @@ DEFINITION: dict[str, Any] = {
         # 25. ownership (Authorship Metadata)
         # #2882 contract: C1 colon-optional `Owner` matched `owner as the given ReplicaSet`; a composite-literal `Owner: x,` is a field, not a tag
         "ownership": re.compile(
-            r"@author:?[ \t]+(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?:/\*+|\*+|//+!?)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)[ \t]*(?:\*/|-->)?[ \t]*$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S[^\n]*?)(?<![,;{(])[ \t]*(?:\*/|-->)?[ \t]*$",
+            r"(?m)@author:?[ \t]+(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?:/\*+|\*+|//+!?)[ \t]*(?:Authors?|Created[ \t]+by|Maintainers?|Owners?|Developers?|Contact)[ \t]*:(?![:=])[ \t]*(\S(?:[^\n]*?[^ \t\n])??)[ \t]*(?:(?:\*/|-->)[ \t]*)?$|^[ \t]*(?-i:(?:Author|AUTHOR)(?:s|S)?|Created[ \t]+by|CREATED[ \t]+BY|Maintainer(?:s)?|MAINTAINER(?:S)?|Owner(?:s)?|OWNER(?:S)?|Developer(?:s)?|DEVELOPER(?:S)?|Contact|CONTACT)[ \t]*:(?![:=])[ \t]*(\S(?:(?<=[,;{(])[ \t]|[^\n]*?(?:[^ \t\n,;{(]|[,;{(][ \t]))??)(?<![,;{(])[ \t]*(?:(?:\*/|-->)[ \t]*)?$",
             re.I | re.M,
         ),
         # --- PHASE 4: SPECIALIZED SUB-SYSTEMS ---
@@ -578,7 +580,14 @@ DEFINITION: dict[str, Any] = {
         # 31. ssr_boundaries (Server-Side Rendering)
         "ssr_boundaries": re.compile(r"\b(html/template|ExecuteTemplate|http\.ResponseWriter|Render|gin\.Context)\b"),
         # 32. events (Event Emitters / Pub-Sub)
-        "events": re.compile(r"\b(EventBus|Publish|Subscribe|kafka\.|rabbitmq\.|Emit|OnEvent)\b"),
+        "events": re.compile(
+            # #10698: `Publish`/`Emit` only called on a bus or broker receiver (`expvar.Publish`, `enc.Emit` are not events);
+            # kafka./rabbitmq. only as a client constructor or type, not any identifier of the package.
+            r"\b(?:EventBus|Subscribe|OnEvent)\b"
+            r"|(?i:bus|broker|event|emitter|dispatcher|pubsub|topic|publisher|hub|nats|stream)\w{0,30}\s*\.\s*(?:Publish|Emit)\w{0,10}\s*\("
+            r"|\b(?:nc|js|ps)\s*\.\s*Publish\w{0,10}\s*\("
+            r"|\b(?:kafka|rabbitmq)\.(?:New\w{0,30}|Dial\w{0,10}|Writer|Reader|Producer|Consumer|Connection|Channel)\b"
+        ),
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(
             r"\b(wire\.Build|wire\.NewSet|fx\.New|fx\.Provide|fx\.Invoke|dig\.Provide|do\.Provide)\b"
@@ -607,6 +616,7 @@ DEFINITION: dict[str, Any] = {
         # (`counter.Inc()`, `gauge.Dec()`, `hist.Observe(x)`) and a trace call (`tracer.Start(ctx, ..)`, `span.End()`,
         # `span.SetAttributes(..)`). #9827: calls on a logger VALUE (`s.logger.Errorf`, `l.Info` on a `*zap.Logger`,
         # `zap.L().Info`) are read by core/go_bound_calls.py.
+        # #3641: the tracer word is checked by a lookahead, then read once possessively: linear, same matches
         "telemetry": re.compile(
             # #9926: `zap.Error(err)` / `zap.String(..)` are FIELD constructors, not log calls, and zap has no package-level
             # level function (its calls are on a Logger value, read by go_bound_calls); slog's complete package set is
@@ -615,7 +625,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bslog\.(?:(?:Debug|Info|Warn|Error)(?:Context)?|Log(?:Attrs)?)\b"
             r"|\blog\.Print(?:f|ln)?\b"
             r"|\.(?:Inc|Dec)[ \t]*\([ \t]*\)|\.Observe[ \t]*\("
-            r"|\b\w*[Tt]racer\w*\.Start[ \t]*\("
+            r"|\b(?=\w*?[Tt]racer)\w*+\.Start[ \t]*\("
             r"|\b[sS]pan\w*\.(?:End|SetAttributes|SetStatus|RecordError|AddEvent|SetName)[ \t]*\("
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)

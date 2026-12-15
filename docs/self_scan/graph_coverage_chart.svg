@@ -763,29 +763,29 @@
 </g>
 <rect class="stripe" x="16" y="786" width="1212" height="34"/>
 <text class="lang" x="22" y="807.0">julia</text>
-<g><title>julia imports: precision 97.3% of 37, recall 93.3% of 45; corpus JuliaGraphs/Graphs.jl; small n</title>
+<g><title>julia imports: precision 99.4% of 164, recall 99.4% of 172; corpus JuliaGraphs/Graphs.jl</title>
 <text class="pr" x="120" y="800.5">Precision</text>
 <rect class="track" x="166" y="793" width="110" height="8" rx="2"/>
-<rect x="166" y="793" width="107.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="281" y="801">97.3%</text>
+<rect x="166" y="793" width="109.3" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="281" y="801">99.4%</text>
 <text class="pr" x="120" y="812.5">Recall</text>
 <rect class="track" x="166" y="805" width="110" height="8" rx="2"/>
-<rect x="166" y="805" width="102.6" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="281" y="813">93.3%</text>
-<text class="n" x="324" y="801">n=45 imports</text>
+<rect x="166" y="805" width="109.3" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="813">99.4%</text>
+<text class="n" x="324" y="801">n=172 imports</text>
 <text class="n" x="324" y="813">repos 1 · files 253</text>
 </g>
 <text class="none" x="426" y="806.0">not measured</text>
 <text class="none" x="732" y="806.0">not measured</text>
-<g><title>julia hubs: 70% / 0.64 (repos=1, small n) (overlap@10 / Spearman)</title>
+<g><title>julia hubs: 90% / 0.95 (repos=1, small n) (overlap@10 / Spearman)</title>
 <text class="pr" x="1038" y="800.5">overlap@10</text>
 <rect class="track" x="1090" y="793" width="110" height="8" rx="2"/>
-<rect x="1090" y="793" width="77.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
-<text class="val" x="1205" y="801">70%</text>
+<rect x="1090" y="793" width="99.0" height="8" rx="2" fill="#4a3aa7" opacity="0.35"/>
+<text class="val" x="1205" y="801">90%</text>
 <text class="pr" x="1038" y="812.5">Spearman</text>
 <rect class="track" x="1090" y="805" width="110" height="8" rx="2"/>
-<rect x="1090" y="805" width="70.5" height="8" rx="2" fill="#eda100" opacity="0.35"/>
-<text class="val" x="1205" y="813">0.64</text>
+<rect x="1090" y="805" width="104.5" height="8" rx="2" fill="#eda100" opacity="0.35"/>
+<text class="val" x="1205" y="813">0.95</text>
 <text class="n" x="1240" y="801">repos=1</text>
 </g>
 <text class="lang" x="22" y="841.0">kotlin</text>

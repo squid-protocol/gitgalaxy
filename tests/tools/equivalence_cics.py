@@ -4407,6 +4407,12 @@ class EquivalenceRunTest {{
                 waitedEvent.put("millis", task.waitedMillis());
                 events.add(waitedEvent);
             }}
+            if (task.uctranstLeft() != null) {{  // #9630 (X26): the terminal's UCTRANST after a SET, as the stub's event
+                Map<String, Object> uctranstEvent = new LinkedHashMap<>();
+                uctranstEvent.put("event", "UCTRANST-LEFT");
+                uctranstEvent.put("uctranst", task.uctranstLeft());
+                events.add(uctranstEvent);
+            }}
             if (task.currentChannel() != null) {{  // #4270 (X24): the containers left on the task's current channel
                 Map<String, Object> left = new LinkedHashMap<>();
                 left.put("event", "CONTAINERS");

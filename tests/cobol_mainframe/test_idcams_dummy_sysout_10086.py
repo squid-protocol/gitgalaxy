@@ -81,6 +81,15 @@ REFUSALS = {
     "sysout-in": "INFILE(IN1) is a SYSOUT DD",
     "sysout-out": "OUTFILE(NUL) is a SYSOUT DD",
 }
+ASSUME = ("SYSOUT-REPRO",)  # the caller's stated assumption: a REPRO to a SYSOUT DD runs, ASSUMED (register F6)
+TWICE = COPY + COPY
+SPOOL_SCENARIOS: dict[str, tuple[dict, dict, str]] = {
+    "spool-out-sequential": (catalog(), {"IN1": seq(*ROWS), "NUL": M.Sysout()}, COPY),
+    "spool-out-ksds": (catalog(), {"IN1": M.Vsam(KSDS), "NUL": M.Sysout()}, COPY),
+    "spool-out-twice": (catalog(), {"IN1": seq(*ROWS), "NUL": M.Sysout()}, TWICE),
+    "spool-in": (catalog(), {"IN1": M.Sysout(), "NUL": seq()}, COPY),  # a read of a SYSOUT DD stays refused
+    "spool-empty-source": (catalog(), {"IN1": seq(), "NUL": M.Sysout()}, COPY),
+}
 
 
 @pytest.mark.parametrize("name", RUNS)
@@ -101,6 +110,40 @@ def test_the_model_refuses_by_name(name):
     assert REFUSALS[name] in str(e.value)
 
 
+def test_a_repro_to_sysout_runs_only_as_a_stated_assumption():
+    cat, dds, deck = SPOOL_SCENARIOS["spool-out-sequential"]
+    with pytest.raises(Refused):
+        M.run(deck, cat, dds)  # by default: refused
+    r = M.run(deck, cat, dds, ASSUME)
+    assert r.rc == 0 and r.datasets["NUL"].records == ROWS and r.datasets["NUL"].lrecl == 8
+    assert len(r.assumed) == 1 and r.assumed[0].startswith("ASSUMED SYSOUT-REPRO NUL: 2 records of 8 bytes")
+    assert r.assumed[0] in r.log and "REPRO 2 records: condition code 0" in r.log
+    assert dds["NUL"] == M.Sysout()  # the caller's DDs are not changed
+
+
+def test_a_cluster_feeds_the_spool_and_a_second_repro_continues_it():
+    cat, dds, deck = SPOOL_SCENARIOS["spool-out-ksds"]
+    assert M.run(deck, cat, dds, ASSUME).datasets["NUL"].records == ROWS
+    cat, dds, deck = SPOOL_SCENARIOS["spool-out-twice"]
+    r = M.run(deck, cat, dds, ASSUME)
+    assert r.datasets["NUL"].records == ROWS * 2 and len(r.assumed) == 2
+
+
+@pytest.mark.parametrize(
+    ("name", "named"), [("spool-in", "INFILE(IN1) is a SYSOUT DD"), ("spool-empty-source", "of zero records")]
+)
+def test_the_assumption_lifts_only_the_sysout_output(name, named):
+    cat, dds, deck = SPOOL_SCENARIOS[name]
+    with pytest.raises(Refused) as e:
+        M.run(deck, cat, dds, ASSUME)
+    assert named in str(e.value)
+
+
+def test_an_unknown_assumption_is_rejected():
+    with pytest.raises(ValueError):
+        M.run(COPY, catalog(), {}, ("SYSOUT",))
+
+
 def test_the_java_twin_agrees(tmp_path):
     bin_dir = jdk_bin()
     if bin_dir is None:
@@ -113,11 +156,12 @@ def test_the_java_twin_agrees(tmp_path):
         check=True,
     )  # fmt: skip
     spec: list[str] = []
-    for name, (cat, dds, deck) in SCENARIOS.items():
+    everything = {**SCENARIOS, **SPOOL_SCENARIOS}
+    for name, (cat, dds, deck) in everything.items():
         path = tmp_path / f"{name}.txt"
         path.write_text(deck, encoding="utf-8")
         named = {k: v for k, v in dds.items() if not isinstance(v, (M.Dummy, M.Sysout))}
-        lines = _spec(cat, named, path).splitlines()
+        lines = _spec(cat, named, path, assume=ASSUME if name in SPOOL_SCENARIOS else ()).splitlines()
         extra = [f"{type(v).__name__.upper()} {k}" for k, v in dds.items() if k not in named]
         spec += [*lines[:-1], *extra, lines[-1]]  # the STEP line stays last
     (tmp_path / "spec").write_text("\n".join(spec) + "\n", encoding="utf-8")
@@ -129,9 +173,9 @@ def test_the_java_twin_agrees(tmp_path):
         timeout=120,
     ).stdout.decode("utf-8")  # fmt: skip
     blocks = got.split("--\n")[1:]
-    for name, block in zip(SCENARIOS, blocks, strict=True):
-        cat, dds, deck = SCENARIOS[name]
-        assert block.splitlines() == model_lines(deck, cat, dds), name
+    for name, block in zip(everything, blocks, strict=True):
+        cat, dds, deck = everything[name]
+        assert block.splitlines() == model_lines(deck, cat, dds, assume=ASSUME if name in SPOOL_SCENARIOS else ()), name
 
 
 FILE = "jcl/IDC.jcl"

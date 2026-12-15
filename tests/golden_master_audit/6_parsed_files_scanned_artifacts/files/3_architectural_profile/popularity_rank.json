@@ -180,7 +180,7 @@
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls": 0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": 0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": 1,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": 0,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": 1,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": 0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": 0,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": 0,

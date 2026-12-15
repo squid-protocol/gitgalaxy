@@ -56,6 +56,8 @@ from gitgalaxy.core.java_arg_types import mask_literals as java_mask_literals
 from gitgalaxy.core.java_arg_types import name_sites as java_name_sites
 from gitgalaxy.core.java_arg_types import param_types as java_param_types
 from gitgalaxy.core.java_arg_types import site_arg_types as java_site_arg_types
+from gitgalaxy.core.java_module_text import JAVA_MODULE_LANGS
+from gitgalaxy.core.java_module_text import module_text as java_module_text
 from gitgalaxy.core.network_risk_sensor import CASE_INSENSITIVE_IMPORT_LANGS
 from gitgalaxy.core.pli_calls import blank_sequence_fields
 from gitgalaxy.core.preproc_toggles import toggle_condition_value
@@ -9928,7 +9930,8 @@ class StructuralExtractor:
                         # #10124 (CALL-JS-008): the code outside every unit calls too. JS/TS only: the module
                         # text filter reads their syntax.
                         # #10707: Solidity too: `contract C is Base(1)` runs Base's constructor outside any function.
-                        if lang_id in _JS_MODULE_LANGS or lang_id == "solidity":
+                        # #10708: Java / Apex field and static initialisers and Apex accessors.
+                        if lang_id in _JS_MODULE_LANGS or lang_id == "solidity" or lang_id in JAVA_MODULE_LANGS:
                             module_sat = self._module_level_unit(code, sats, rules, offset)
                             if module_sat is not None and module_sat["calls_out_to"]:  # only for its edges (#4302)
                                 sats.append(module_sat)
@@ -13361,6 +13364,8 @@ class StructuralExtractor:
         text = self._module_text(code, satellites)
         if self._call_lang() in _JS_MODULE_LANGS:
             text = self._js_module_text(text)
+        elif self._call_lang() in JAVA_MODULE_LANGS:
+            text = java_module_text(text, self._build_brace_safe_stream(text, self.primary_lang_id))
         if not text.strip():
             return None
         loc = sum(1 for line in text.splitlines() if line.strip())

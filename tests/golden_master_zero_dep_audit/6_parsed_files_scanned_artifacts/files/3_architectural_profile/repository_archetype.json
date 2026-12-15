@@ -2011,7 +2011,7 @@
       "groovy/spock/DeepBlockRewriter.java": "Spiky Guard/Const-Heavy Files",
       "groovy/spock/SpecParser.java": "Spiky Guard/Const-Heavy Files",
       "groovy/spock/SpecRewriter.java": "Spiky Guard/Const-Heavy Files",
-      "groovy/spock/SpockTransform.java": "Annotation/Test-Heavy Files"
+      "groovy/spock/SpockTransform.java": "Generic/Annotation-Heavy Files"
     },
     "groovy/spock_core_groovy": {
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": "Const/Guard-Heavy Files",

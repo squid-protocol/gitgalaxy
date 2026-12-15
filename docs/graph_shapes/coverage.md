@@ -47,7 +47,7 @@ statuses are read from the catalogs at render time.
 | [lua](#lua) | 293 | 17 | 54 | 57.8% | 0.0% | 8.4% | 33.8% | 7 | 35.6% | 23.6% | 0.7% | 40.1% |
 | [matlab](#matlab) | 10,772 | 36 | 15 | 98.7% | 0.0% | 1.2% | 0.0% | 4 | 94.0% | 0.0% | 0.0% | 6.0% |
 | [nim](#nim) | 4,480 | 3 | 12 | 0.0% | 0.0% | 99.6% | 0.4% | 53 | 91.6% | 0.0% | 1.4% | 6.9% |
-| [objective-c](#objective-c) | 155,339 | 144 | 113 | 41.6% | 0.0% | 13.7% | 44.7% | 7 | 99.9% | 0.0% | 0.0% | 0.1% |
+| [objective-c](#objective-c) | 155,339 | 144 | 113 | 42.3% | 0.2% | 12.8% | 44.7% | 7 | 99.9% | 0.0% | 0.0% | 0.1% |
 | [ocaml](#ocaml) | 341 | 5 | 41 | 63.8% | 0.0% | 15.5% | 20.8% | 13 | 87.4% | 0.0% | 0.0% | 12.6% |
 | [perl](#perl) | 9,173 | 50 | 389 | 17.2% | 2.6% | 49.3% | 30.7% | 147 | 34.2% | 0.0% | 2.4% | 63.4% |
 | [php](#php) | 54,645 | 26 | 86 | 80.0% | 0.0% | 2.8% | 17.2% | 18 | 97.4% | 0.0% | 1.3% | 1.3% |
@@ -759,14 +759,8 @@ Known gaps by uses:
 |---|---:|---:|---|---|
 | `call:selector+dot+in-fn` | 216,383 | 64 | Known gap | CALL-OC-020 |
 | `call:selector+arrow+in-fn` | 141,920 | 59 | Known gap | CALL-OC-021 |
-| `call:send-name+in-fn` | 6,627 | 46 | Known gap | CALL-OC-008, CALL-OC-009, CALL-OC-024 |
-| `call:send-name+in-fn+keyword` | 5,912 | 30 | Known gap | CALL-OC-013 |
-| `call:send-class+in-fn` | 5,616 | 36 | Known gap | CALL-OC-007 |
-| `call:send-chained+in-fn` | 2,136 | 27 | Known gap | CALL-OC-010, CALL-OC-011 |
-| `call:send-other+in-fn` | 1,371 | 36 | Known gap | CALL-OC-023 |
-| `call:send-self+in-fn` | 1,309 | 23 | Partly supported | CALL-OC-004, CALL-OC-006, CALL-OC-015, CALL-OC-019 |
-| `call:send-class+in-fn+keyword+multiline` | 793 | 25 | Known gap | CALL-OC-014 |
-| `call:send-member+in-fn` | 759 | 20 | Known gap | CALL-OC-012 |
+| `call:send-name+in-fn` | 6,627 | 46 | Partly supported | CALL-OC-008, CALL-OC-009, CALL-OC-024 |
+| `import:module+submodule` | 8 | 2 | Known gap | IMP-OC-015 |
 
 Catalog shapes not seen in the mined sources: 1.
 

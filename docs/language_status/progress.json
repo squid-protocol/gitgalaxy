@@ -1,5 +1,5 @@
 {
- "commit": "44c25e14a",
+ "commit": "6fd5c5558",
  "components": {
   "capabilities": {
    "groups": [
@@ -1192,15 +1192,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-15T14:58:26Z",
+  "as_of": "2026-12-15T18:15:21Z",
   "core": {
    "closed": 281,
    "open": 13,
    "total": 294
   },
   "core_last_window": {
-   "closed": 9,
-   "net_closed": 5,
+   "closed": 8,
+   "net_closed": 4,
    "opened": 4
   },
   "core_milestone": {
@@ -1216,7 +1216,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "18 days",
+  "eta": "23 days",
   "frontier": {
    "closed": 162,
    "found_last_window": 0,
@@ -1231,8 +1231,8 @@
   },
   "infra": {
    "closed": 577,
-   "open": 38,
-   "total": 615
+   "open": 44,
+   "total": 621
   },
   "measured": true,
   "milestones": [
@@ -1316,9 +1316,9 @@
    {
     "closed": 117,
     "number": 14,
-    "open": 18,
+    "open": 19,
     "title": "Compiler call-graph comparison",
-    "total": 135
+    "total": 136
    },
    {
     "closed": 62,
@@ -1491,9 +1491,9 @@
    {
     "closed": 284,
     "number": 40,
-    "open": 10,
+    "open": 15,
     "title": "Eagle Eye \ud83e\udd85 \u2014 Structure Accuracy: Do the Signals Measure What They Say?",
-    "total": 294
+    "total": 299
    },
    {
     "closed": 0,

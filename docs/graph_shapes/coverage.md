@@ -22,7 +22,7 @@ statuses are read from the catalogs at render time.
 | language | files | repos | call shapes | calls supported | partly | known gap | untested | import shapes | imports supported | partly | known gap | untested |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | [ada](#ada) | 524 | 5 | 12 | 9.4% | 0.0% | 28.9% | 61.7% | 5 | 95.5% | 0.0% | 0.0% | 4.5% |
-| [apex](#apex) | 194 | 7 | 57 | 41.0% | 51.3% | 4.9% | 2.8% | 1 | 0.0% | 100% | 0.0% | 0.0% |
+| [apex](#apex) | 194 | 7 | 57 | 41.7% | 51.3% | 4.2% | 2.8% | 1 | 0.0% | 100% | 0.0% | 0.0% |
 | [bms](#bms) | 74 | 0 | 0 | - | - | - | - | 0 | - | - | - | - |
 | [c](#c) | 259,086 | 166 | 20 | 81.5% | 0.0% | 2.9% | 15.6% | 3 | 99.9% | 0.0% | 0.1% | 0.0% |
 | [cobol](#cobol) | 6,007 | 33 | 32 | 99.6% | 0.0% | 0.0% | 0.0% | 7 | 99.4% | 0.0% | 0.0% | 0.6% |
@@ -39,7 +39,7 @@ statuses are read from the catalogs at render time.
 | [groovy](#groovy) | 11,185 | 36 | 34 | 66.2% | 30.0% | 0.0% | 3.8% | 10 | 93.0% | 0.0% | 6.9% | 0.2% |
 | [haskell](#haskell) | 566 | 8 | 135 | 49.5% | 17.4% | 2.6% | 28.6% | 24 | 72.7% | 24.6% | 0.0% | 2.7% |
 | [hlasm](#hlasm) | 2,969 | 23 | 9 | 100% | 0.0% | 0.0% | 0.0% | 1 | 100% | 0.0% | 0.0% | 0.0% |
-| [java](#java) | 78,264 | 61 | 140 | 59.3% | 23.2% | 0.2% | 17.3% | 4 | 99.5% | 0.0% | 0.5% | 0.0% |
+| [java](#java) | 78,264 | 61 | 140 | 59.5% | 23.2% | 0.0% | 17.3% | 4 | 99.5% | 0.0% | 0.5% | 0.0% |
 | [javascript](#javascript) | 168,711 | 325 | 650 | 82.6% | 0.0% | 0.0% | 16.7% | 183 | 60.7% | 0.0% | 0.0% | 39.3% |
 | [jcl](#jcl) | 2,702 | 23 | 9 | 96.9% | 0.0% | 0.0% | 3.1% | 2 | 100% | 0.0% | 0.0% | 0.0% |
 | [julia](#julia) | 78 | 5 | 76 | 11.6% | 0.0% | 1.0% | 87.4% | 17 | 81.1% | 0.0% | 0.0% | 18.9% |
@@ -152,11 +152,10 @@ Known gaps by uses:
 | `call:super-ctor+in-ctor` | 39 | 2 | Known gap | CALL-APX-010 |
 | `call:new+in-field-init+type-args` | 36 | 2 | Known gap | CALL-APX-029 |
 | `call:this-ctor+in-ctor` | 16 | 1 | Known gap | CALL-APX-009 |
-| `call:name+in-accessor` | 13 | 2 | Known gap | CALL-APX-025 |
-| `call:selector+in-accessor` | 13 | 2 | Known gap | CALL-APX-023 |
-| `call:new+in-field-init` | 12 | 3 | Known gap | CALL-APX-028 |
 | `call:new+in-ctor+type-args` | 10 | 2 | Known gap | CALL-APX-022 |
-| `call:chained+in-accessor` | 5 | 2 | Known gap | CALL-APX-024 |
+| `call:super+in-method` | 5 | 1 | Known gap | CALL-APX-008 |
+| `call:new+in-accessor+type-args` | 1 | 1 | Known gap | CALL-APX-027 |
+| `import:forname` | 2 | 1 | Partly supported | IMP-APX-001, IMP-APX-002, IMP-APX-003, IMP-APX-004, IMP-APX-005, IMP-APX-009 |
 
 Catalog shapes not seen in the mined sources: 3.
 
@@ -544,8 +543,6 @@ Known gaps by uses:
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
 | `call:name+in-method` | 1,168,512 | 55 | Partly supported | CALL-JV-001, CALL-JV-015, CALL-JV-016, CALL-JV-017 |
-| `call:name+in-field-init` | 5,714 | 25 | Known gap | CALL-JV-012 |
-| `call:name+in-static-init` | 2,714 | 18 | Known gap | CALL-JV-011 |
 | `call:selector+in-method+type-args` | 1,259 | 17 | Known gap | CALL-JV-013 |
 | `import:decl+wildcard` | 4,413 | 36 | Known gap | IMP-JV-003 |
 

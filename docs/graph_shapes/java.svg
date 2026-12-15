@@ -23,12 +23,12 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 140 shapes, 5,045,876 uses. Supported 59.3%, partly 23.2%, known gap 0.2%, untested 17.3%</text>
-<rect x="64.0" y="104.0" width="527.3" height="16.0" rx="0" fill="#0aac23"><title>Supported: 2,993,978 of 5,045,876 uses (59.3%), 9 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">59.3%</text>
-<rect x="593.3" y="104.0" width="204.6" height="16.0" rx="0" fill="#fbb315"><title>Partly supported: 1,168,512 of 5,045,876 uses (23.2%), 1 shapes</title></rect>
-<text class="seg" x="597.3" y="116.0">23.2%</text>
-<rect x="799.8" y="104.0" width="0.5" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 9,687 of 5,045,876 uses (0.2%), 3 shapes</title></rect>
+<text class="head" x="20" y="96">Calls: 140 shapes, 5,045,876 uses. Supported 59.5%, partly 23.2%, known gap 0.0%, untested 17.3%</text>
+<rect x="64.0" y="104.0" width="528.8" height="16.0" rx="0" fill="#0aac23"><title>Supported: 3,002,406 of 5,045,876 uses (59.5%), 11 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">59.5%</text>
+<rect x="594.8" y="104.0" width="204.6" height="16.0" rx="0" fill="#fbb315"><title>Partly supported: 1,168,512 of 5,045,876 uses (23.2%), 1 shapes</title></rect>
+<text class="seg" x="598.8" y="116.0">23.2%</text>
+<rect x="801.3" y="104.0" width="0.5" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 1,259 of 5,045,876 uses (0.0%), 1 shapes</title></rect>
 <rect x="801.5" y="104.0" width="152.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 873,699 of 5,045,876 uses (17.3%), 127 shapes</title></rect>
 <text class="small" x="805.5" y="116.0">17.3%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
@@ -78,7 +78,7 @@
 <rect x="376.2" y="199.4" width="9.2" height="82.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-ctor: 7,150 uses in 31 repos (chained-call); Untested</title></rect>
 <rect x="387.4" y="199.7" width="9.2" height="82.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+anon-body+in-method: 6,902 uses in 38 repos (constructor-call); Untested</title></rect>
 <rect x="398.5" y="201.3" width="9.2" height="80.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-anon-class: 5,842 uses in 8 repos (bare-name-call); Untested</title></rect>
-<rect x="409.7" y="201.5" width="9.2" height="80.5" rx="2" fill="#f18a59"><title>call:name+in-field-init: 5,714 uses in 25 repos (bare-name-call); Known gap; CALL-JV-012</title></rect>
+<rect x="409.7" y="201.5" width="9.2" height="80.5" rx="2" fill="#0aac23"><title>call:name+in-field-init: 5,714 uses in 25 repos (bare-name-call); Supported; CALL-JV-012</title></rect>
 <rect x="420.8" y="203.4" width="9.2" height="78.6" rx="2" fill="#0aac23"><title>call:this-ctor+in-ctor: 4,637 uses in 29 repos (bare-name-call); Supported; CALL-JV-008</title></rect>
 <rect x="431.9" y="204.3" width="9.2" height="77.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-field-init+multiline: 4,211 uses in 25 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="443.1" y="204.9" width="9.2" height="77.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-lambda+multiline: 3,978 uses in 14 repos (constructor-call); Untested</title></rect>
@@ -87,7 +87,7 @@
 <rect x="476.6" y="206.0" width="9.2" height="76.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+anon-body+in-method+type-args: 3,538 uses in 25 repos (constructor-call); Untested</title></rect>
 <rect x="487.7" y="206.6" width="9.2" height="75.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-ctor+type-args: 3,313 uses in 28 repos (constructor-call); Untested</title></rect>
 <rect x="498.9" y="207.5" width="9.2" height="74.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-lambda+multiline: 2,995 uses in 14 repos (chained-call); Untested</title></rect>
-<rect x="510.0" y="208.4" width="9.2" height="73.6" rx="2" fill="#f18a59"><title>call:name+in-static-init: 2,714 uses in 18 repos (bare-name-call); Known gap; CALL-JV-011</title></rect>
+<rect x="510.0" y="208.4" width="9.2" height="73.6" rx="2" fill="#0aac23"><title>call:name+in-static-init: 2,714 uses in 18 repos (bare-name-call); Supported; CALL-JV-011</title></rect>
 <rect x="521.2" y="208.7" width="9.2" height="73.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+in-method+multiline: 2,629 uses in 24 repos (chained-call); Untested</title></rect>
 <rect x="532.3" y="209.5" width="9.2" height="72.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-field-init+multiline: 2,428 uses in 19 repos (constructor-call); Untested</title></rect>
 <rect x="543.5" y="209.7" width="9.2" height="72.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+in-field-init: 2,369 uses in 30 repos (receiver-qualified-call); Untested</title></rect>

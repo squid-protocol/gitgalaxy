@@ -23,12 +23,12 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 57 shapes, 7,309 uses. Supported 41.0%, partly 51.3%, known gap 4.9%, untested 2.8%</text>
-<rect x="64.0" y="104.0" width="363.9" height="16.0" rx="0" fill="#0aac23"><title>Supported: 2,998 of 7,309 uses (41.0%), 18 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">41.0%</text>
-<rect x="429.9" y="104.0" width="455.8" height="16.0" rx="0" fill="#fbb315"><title>Partly supported: 3,751 of 7,309 uses (51.3%), 1 shapes</title></rect>
-<text class="seg" x="433.9" y="116.0">51.3%</text>
-<rect x="887.7" y="104.0" width="41.3" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 355 of 7,309 uses (4.9%), 13 shapes</title></rect>
+<text class="head" x="20" y="96">Calls: 57 shapes, 7,309 uses. Supported 41.7%, partly 51.3%, known gap 4.2%, untested 2.8%</text>
+<rect x="64.0" y="104.0" width="370.0" height="16.0" rx="0" fill="#0aac23"><title>Supported: 3,048 of 7,309 uses (41.7%), 24 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">41.7%</text>
+<rect x="436.0" y="104.0" width="455.8" height="16.0" rx="0" fill="#fbb315"><title>Partly supported: 3,751 of 7,309 uses (51.3%), 1 shapes</title></rect>
+<text class="seg" x="440.0" y="116.0">51.3%</text>
+<rect x="893.8" y="104.0" width="35.2" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 305 of 7,309 uses (4.2%), 7 shapes</title></rect>
 <rect x="931.0" y="104.0" width="23.0" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 205 of 7,309 uses (2.8%), 25 shapes</title></rect>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
@@ -60,10 +60,10 @@
 <rect x="330.0" y="235.9" width="13.6" height="46.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-method+in-run-as: 17 uses in 2 repos (chained-call); Untested</title></rect>
 <rect x="345.7" y="236.8" width="13.6" height="45.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-field-init+multiline: 16 uses in 3 repos (constructor-call); Untested</title></rect>
 <rect x="361.3" y="236.8" width="13.6" height="45.2" rx="2" fill="#f18a59"><title>call:this-ctor+in-ctor: 16 uses in 1 repos (bare-name-call); Known gap; CALL-APX-009</title></rect>
-<rect x="377.0" y="240.2" width="13.6" height="41.8" rx="2" fill="#f18a59"><title>call:name+in-accessor: 13 uses in 2 repos (bare-name-call); Known gap; CALL-APX-025</title></rect>
-<rect x="392.6" y="240.2" width="13.6" height="41.8" rx="2" fill="#f18a59"><title>call:selector+in-accessor: 13 uses in 2 repos (receiver-qualified-call); Known gap; CALL-APX-023</title></rect>
+<rect x="377.0" y="240.2" width="13.6" height="41.8" rx="2" fill="#0aac23"><title>call:name+in-accessor: 13 uses in 2 repos (bare-name-call); Supported; CALL-APX-025</title></rect>
+<rect x="392.6" y="240.2" width="13.6" height="41.8" rx="2" fill="#0aac23"><title>call:selector+in-accessor: 13 uses in 2 repos (receiver-qualified-call); Supported; CALL-APX-023</title></rect>
 <rect x="408.3" y="240.2" width="13.6" height="41.8" rx="2" fill="#0aac23"><title>call:selector+in-method+safe-nav: 13 uses in 2 repos (receiver-qualified-call); Supported; CALL-APX-013</title></rect>
-<rect x="423.9" y="241.5" width="13.6" height="40.5" rx="2" fill="#f18a59"><title>call:new+in-field-init: 12 uses in 3 repos (constructor-call); Known gap; CALL-APX-028</title></rect>
+<rect x="423.9" y="241.5" width="13.6" height="40.5" rx="2" fill="#0aac23"><title>call:new+in-field-init: 12 uses in 3 repos (constructor-call); Supported; CALL-APX-028</title></rect>
 <rect x="439.6" y="241.5" width="13.6" height="40.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:this+in-ctor: 12 uses in 2 repos (self-receiver-call); Untested</title></rect>
 <rect x="455.2" y="244.5" width="13.6" height="37.5" rx="2" fill="#f18a59"><title>call:new+in-ctor+type-args: 10 uses in 2 repos (constructor-call); Known gap; CALL-APX-022</title></rect>
 <rect x="470.9" y="246.2" width="13.6" height="35.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+in-method+in-run-as: 9 uses in 1 repos (chained-call); Untested</title></rect>
@@ -72,11 +72,11 @@
 <rect x="517.8" y="248.1" width="13.6" height="33.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector: 8 uses in 1 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="533.5" y="252.8" width="13.6" height="29.2" rx="2" fill="#0aac23"><title>call:chained+in-method+safe-nav: 6 uses in 2 repos (chained-call); Supported; CALL-APX-012</title></rect>
 <rect x="549.1" y="252.8" width="13.6" height="29.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-ctor+multiline: 6 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="564.8" y="255.8" width="13.6" height="26.2" rx="2" fill="#f18a59"><title>call:chained+in-accessor: 5 uses in 2 repos (chained-call); Known gap; CALL-APX-024</title></rect>
+<rect x="564.8" y="255.8" width="13.6" height="26.2" rx="2" fill="#0aac23"><title>call:chained+in-accessor: 5 uses in 2 repos (chained-call); Supported; CALL-APX-024</title></rect>
 <rect x="580.4" y="255.8" width="13.6" height="26.2" rx="2" fill="#0aac23"><title>call:chained+in-method+in-run-as+multiline: 5 uses in 1 repos (bare-name-call); Supported; CALL-APX-033</title></rect>
 <rect x="596.1" y="255.8" width="13.6" height="26.2" rx="2" fill="#0aac23"><title>call:new+in-ctor: 5 uses in 2 repos (constructor-call); Supported; CALL-APX-021</title></rect>
 <rect x="611.7" y="255.8" width="13.6" height="26.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-method+multiline+type-args: 5 uses in 1 repos (bare-name-call); Untested</title></rect>
-<rect x="627.4" y="255.8" width="13.6" height="26.2" rx="2" fill="#f18a59"><title>call:new+in-static-init: 5 uses in 2 repos (constructor-call); Known gap; CALL-APX-030</title></rect>
+<rect x="627.4" y="255.8" width="13.6" height="26.2" rx="2" fill="#0aac23"><title>call:new+in-static-init: 5 uses in 2 repos (constructor-call); Supported; CALL-APX-030</title></rect>
 <rect x="643.0" y="255.8" width="13.6" height="26.2" rx="2" fill="#f18a59"><title>call:super+in-method: 5 uses in 1 repos (self-receiver-call); Known gap; CALL-APX-008</title></rect>
 <rect x="658.7" y="259.4" width="13.6" height="22.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-method+multiline: 4 uses in 1 repos (bare-name-call); Untested</title></rect>
 <rect x="674.3" y="259.4" width="13.6" height="22.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new: 4 uses in 1 repos (bare-name-call); Untested</title></rect>
@@ -87,7 +87,7 @@
 <rect x="752.6" y="264.1" width="13.6" height="17.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline: 3 uses in 1 repos (bare-name-call); Untested</title></rect>
 <rect x="768.2" y="264.1" width="13.6" height="17.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-field-init+multiline: 3 uses in 1 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="783.9" y="264.1" width="13.6" height="17.9" rx="2" fill="#0aac23"><title>call:selector+in-method+soql-bind: 3 uses in 2 repos (receiver-qualified-call); Supported; CALL-APX-034</title></rect>
-<rect x="799.5" y="270.7" width="13.6" height="11.3" rx="2" fill="#f18a59"><title>call:new+in-accessor: 2 uses in 1 repos (constructor-call); Known gap; CALL-APX-026</title></rect>
+<rect x="799.5" y="270.7" width="13.6" height="11.3" rx="2" fill="#0aac23"><title>call:new+in-accessor: 2 uses in 1 repos (constructor-call); Supported; CALL-APX-026</title></rect>
 <rect x="815.2" y="270.7" width="13.6" height="11.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-field-init: 2 uses in 1 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="830.8" y="270.7" width="13.6" height="11.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:this+in-ctor+multiline: 2 uses in 1 repos (self-receiver-call); Untested</title></rect>
 <rect x="846.5" y="280.5" width="13.6" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-field-init: 1 uses in 1 repos (bare-name-call); Untested</title></rect>

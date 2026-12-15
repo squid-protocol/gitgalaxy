@@ -205,7 +205,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | L5 | LE | CEELOCT: Lilian day, seconds and YYYYMMDDHHMISS999 from the pinned clock, feedback all zero; the unwritten tail of IBM's longer Gregorian field and the float's representation assumed | ASSUMED | yes (CBSA CRECUST, cbsa-crecust, #4952) |
 | L6 | LE | LE date/time services: Lilian date / seconds semantics and the documented feedback codes; GMT is the pinned clock; the VSTRING output layout assumed; open conditions refused by name | MATCHED / ASSUMED / REFUSED | no (CBSA BANKDATA, the caller of CEEGMT and CEEDATM, has no equivalence case: its CUSTOMER-FILE and its Db2 estate are not a case yet) |
 | L7 | LE | CEELOCT's one IBM-listed failure, CEE2F3 (severity 3, message 2531), can be planned in a scenario's fault plan: the 12-byte token is written, the three outputs are left untouched; what IBM leaves in the outputs and the exact token bytes are assumed | ASSUMED | yes (CBSA CRECUST, cbsa-crecust scenario ceeloct-local-time-unavailable, #6882) |
-| L8 | LE | tests/equivalence/le_conditions/ceecond.c (and its Java twin cobolrt/le/Ceecond.java) models user-written condition handlers (register, unregister, signal, result codes 10 / 20 / 21, the unhandled defaults) from the LE Programming Reference and Guide; it refuses everything else by name and, with no GnuCOBOL frame source yet, refuses every call, so no proof rests on it | ASSUMED | no (not linked; DBB epscsmrd, the one burned caller, stays refused by design, ladder rule 8) |
+| L8 | LE | tests/equivalence/le_conditions/ceecond.c (and its Java twin cobolrt/le/Ceecond.java) models user-written condition handlers (register, unregister, signal, result codes 10 / 20 / 21, the unhandled defaults) from the LE Programming Reference and Guide; it refuses everything else by name; the det port calls the Java twin (#11114), but no proof rests on it | ASSUMED | no (linked into the det port, not into the harness; DBB epscsmrd, the one burned caller, keeps holes and stays refused by design, ladder rule 8) |
 | A1 | assembler | CardDemo's COBDATFT, translated instruction for instruction; load-module-dependent paths refused | MATCHED / REFUSED | yes (CardDemo READACCT) |
 | A2 | z/OS control blocks | a batch program's PSA -> TCB -> TIOT walk reads stand-in blocks built from the stated step; no step stated is refused | ASSUMED | yes (CardDemo CBSTM03A; det and oracle modelled, equivalence case pending) |
 | Q1 | Db2 | Db2 for Linux runs the SQL, not Db2 for z/OS | ASSUMED | yes |
@@ -5180,6 +5180,8 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   pins the stub and `CicsTask` to one table (`-` is no INITIMG). The zero test of a numeric view of a pointer (#6876, CAGMZ's `IF WS-PTR2-N = 0`; `= | NOT =` with `0`, ZERO, ZEROS or ZEROES, either side) is the pointer's NULL test, a handle's zero being NULL; it holds in the oracle under row G (task storage in the low 2 GiB, so the low four bytes are zero only for NULL). Any other comparison of the view stays refused by name. The older census below stands: the one burned program
   that issues it (epscsmrd) is still blocked by SOAPFAULT and the sibling CALLs, and would now be refused at run time.
 
+- **epscsmrd's two GETMAINs (#11114, 2026-12-15).** ALLOCATE-DFH-BODY-WORK-AREA / ALLOCATE-DFH-DATA-WORK-AREA issue `GETMAIN SET FLENGTH` without INITIMG. The rule above stands: IBM gives no default contents, so no fill is invented and a valid length is refused at run time by name. Recorded with L8 (the program's other holes); no new rule.
+
 - **GETMAIN without INITIMG: the burned-estate census (#4270, 2026-10-17).** Over the burned corpora (baseline `cf0bcb927a5e`: 98 of 106 CICS
   programs translate whole) one program issues it, DBB MortgageApplication `epscsmrd.cbl` (ALLOCATE-DFH-BODY-WORK-AREA and
   ALLOCATE-DFH-DATA-WORK-AREA: `GETMAIN SET FLENGTH`, then `SET ADDRESS OF` the block). It stays REFUSED, and lifting it would move nothing: the
@@ -6879,7 +6881,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   lists none). Without a plan the call never fails (L5).
 - **Not calibrated on z/OS.** No run on z/OS has compared the token or the outputs; the oracle is GnuCOBOL plus our stub.
 
-### L8. CEEHDLR / CEEHDLU / CEESGL — a condition-handling model written from IBM's manuals, not yet linked into any program
+### L8. CEEHDLR / CEEHDLU / CEESGL — a condition-handling model written from IBM's manuals, linked into the det port, not yet into the harness
 - **What IBM documents** (z/OS 2.5 Language Environment Programming Reference, SA38-0683-50, "CEEHDLR--Register
   user-written condition handler", "CEEHDLU--Unregister user-written condition handler", "CEESGL--Signal a condition",
   "Invoking callable services", "ERRCOUNT"; Programming Guide, SA38-0682-50, "Handle cursor", "Resume cursor", Table 34
@@ -6924,17 +6926,35 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   chain the activation stack disagrees on and more than 4096 live activations. A handler is a COBOL entry reached by
   function pointer, so ceecond.c calls a hook with 4 (c_ctok, token, result_code, new_condition) before entering it
   and ggframes.c stores `cob_call_params = 4`; the handler reads `NUMBER-OF-CALL-PARAMETERS` 4 though the CEESGL CALL
-  carried 3. Pinned on the oracle image (GnuCOBOL 3.1.2) by `test_le_frames_8062.py`. Still linked into no program.
+  carried 3. Pinned on the oracle image (GnuCOBOL 3.1.2) by `test_le_frames_8062.py`. Not yet linked by the equivalence harness.
 - **Java twin** (`cobolrt/le/Ceecond.java`, rule `RT-LE-CONDITION-HANDLING`, #8062 slice 3). The det runtime's copy of the
   model: handlers are `Ceecond.Handler` objects (a null routine is the null entry, CEE081), the live frames come from a
   supplier (none: every call refused), an omitted fc or token is a null `Field`, and a refusal is an
   `UnsupportedOperationException` "... is not modelled". `test_le_condition_java_twin_8062.py` drives 33 scenarios of the C
-  test through both models and requires equal stdout, exit code (98 = refused) and refusal text. Reached by no program:
-  `det/dyncall.py` still refuses the three services.
-- **Remaining slices.** The harness link line (a new evidence component, so `oracle:le` records stay current); det
-  translator support for the three services and `SET ... TO ENTRY` (now
-  refused, `le-condition-handling` in `det/dyncall.py`); CEEMRCE / CEE3SRP (moving the resume cursor), CEEMGET,
-  promote and fix-up, nested conditions and ERRCOUNT.
+  test through both models and requires equal stdout, exit code (98 = refused) and refusal text. Linked into the det port by #11114 (below).
+- **Det port link** (#11114). A static `CALL 'CEEHDLR' / 'CEEHDLU' / 'CEESGL'` translates to `Ceecond.task().hdlr /
+  hdlu / sgl`, and `SET p TO ENTRY 'NAME'` to a `Ceecond.Handler` over the same-source program NAME's CALL entry (its
+  four items copied in and back, as a CALL BY REFERENCE). Frames: each entry of a program that calls one of the three
+  services pushes a frame on a per-thread stack (`Ceecond.enter`) and drops it on return or exception (`leave`), the
+  det counterpart of ggframes.c's serial per activation; a program that calls none of them pushes nothing, as it can
+  register no handler. Assumed, beyond (1) to (6): (7) the frame identity is one det activation, never reused, matching
+  ggframes.c; (8) the result_code a handler sets is read in that handler's COMP-5 byte order (big-endian under the
+  det port's default z/OS order, little-endian with the oracle's native order), so the 4-byte item must be COMP-5
+  (`PIC S9(9) COMP-5`). Pinned by `test_det_epscsmrd_holes_5106.py`: the det port and GnuCOBOL linked with ceecond.c and
+  ggframes.c print the same lines for an unhandled signal (CEE069), CEE080, resume, a percolate to an earlier handler
+  (last registered first), CEEHDLU and a percolate past every handler, in both byte orders. Refused at translation, by
+  name: a dynamic `CALL id`; an omitted condition token; `RETURNING`; a q_data argument; an item that is not the
+  documented size; a handler whose USING is not (12, 4, 4, 12) bytes or whose result_code is not COMP-5; a token held
+  as a POINTER (a GnuCOBOL pointer is 8 bytes, the model copies 4); a routine that is not a PROCEDURE-POINTER, or one
+  used outside SET TO ENTRY / CEEHDLR / CEEHDLU; `SET TO ENTRY` of an identifier or a program outside the source.
+  DBB epscsmrd keeps its handler holes: it passes `ADDRESS OF` a record as a POINTER token and its handler's result is
+  `BINARY`.
+- **Remaining slices.** The harness link line (ceecond.c and ggframes.c linked when a source calls the services, a new
+  evidence component, so `oracle:le` records stay current); a POINTER / `ADDRESS OF` token; CEEMRCE / CEE3SRP (moving
+  the resume cursor, and the resume into an XML PARSE processing procedure), CEEMGET (IGZ message text is IBM's),
+  dynamic calls of the services, promote and fix-up, nested conditions and ERRCOUNT.
+  Other epscsmrd holes, not LE: its two GETMAINs without INITIMG (X47: refused, IBM gives no default contents) and EPSCSMRI's
+  national text (refused at the source, #4462; C11). `SOAPFAULT CREATE` is modelled by #11071 (X84).
 - **CEENCOD** (#8062 slice 4; `cobolrt/le/Ceencod.java`, rule `RT-LE-CONDITION-TOKEN`, and its oracle twin
   `tests/equivalence/le/ceencod.c`). Unlike the three services above it reads no frame, so it is linked with the other
   `le/` models and the det translator calls it (`cics_common.LIBRARY`: nine items BY REFERENCE; an `OMITTED` argument

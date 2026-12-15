@@ -639,7 +639,12 @@ DEFINITION: dict[str, Any] = {
             + r"|\bnew\s+(?:[\w$]+\.)*(?:EventEmitter|EventTarget|BroadcastChannel|MessageChannel)\b"
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
-        "dependency_injection": re.compile(r"\b(Inject|Injectable|Container|resolve|register|inversify)\b"),
+        "dependency_injection": re.compile(
+            # #10697: an injection annotation, a DI library name, or a call on a container receiver. Bare `resolve` /
+            # `register` / `Container` are ordinary words (Promise resolvers, path.resolve, serviceWorker.register).
+            r"@\s*Inject(?:able)?\b|\b(?:inversify|tsyringe)\b|\bnew\s+Container\s*\("
+            r"|\b\w*[Cc]ontainer\s*\.\s*(?:register|resolve|bind|rebind|load)\w{0,20}\s*\("
+        ),
         # 34. macros
         "macros": None,
         # 35. pointers

@@ -83,13 +83,27 @@ def test_a_handler_registration_and_a_signal_translate_onto_the_le_model():
         assert want in r.java, want
 
 
+@pytest.mark.parametrize("usage", ["COMP-5", "COMP", "COMP-4", "BINARY", "COMPUTATIONAL", "COMPUTATIONAL-4"])
+def test_a_handler_result_code_of_any_4_byte_binary_usage_is_accepted(usage):
+    r = _translated(_with_sibling(_LE, _HANDLER.replace("COMP-5", usage), " USING A B C D", "MOVE 10 TO C."))
+    assert r.stats["holes"] == [], r.stats["holes"]
+    big = "false" if usage == "COMP-5" and "ZOS_COMP5=true" not in r.extra[0].stats["profile_fingerprint"] else "true"
+    assert f"Ceecond.handler(this::leHandlerSibCall, {big})" in r.java
+
+
+@pytest.mark.parametrize("result", ["PIC S9(9)", "PIC S9(7) COMP-3", "PIC S9(4) BINARY", "PIC X(4)"])
+def test_a_handler_result_code_that_is_no_4_byte_binary_item_is_refused(result):
+    linkage = _HANDLER.replace("PIC S9(9) COMP-5", result)
+    assert _translated(_with_sibling(_LE, linkage, " USING A B C D")).stats["holes"]
+
+
 @pytest.mark.parametrize(
     ("stmts", "linkage", "fragment"),
     [
         (("SET ROUTINE TO ENTRY 'SIB'", "CALL 'CEEHDLR' USING ROUTINE TOKEN FC"), _HANDLER, "token TOKEN is not"),
         (("CALL 'CEESGL' USING CND TOK FC",), _HANDLER, "q_data"),
         (("CALL 'CEEHDLU' USING ROUTINE FC RETURNING FC",), _HANDLER, "RETURNING"),
-        (_LE, _HANDLER.replace("COMP-5", "COMP"), "result code is"),  # ceecond.c passes a native int
+        (_LE, _HANDLER.replace("PIC S9(9) COMP-5", "PIC S9(7) COMP-3"), "result code is"),  # 4 bytes, not binary
         (_LE, "01 A PIC X(12).|01 B POINTER.|01 C PIC S9(9) COMP-5.|01 D PIC X(12).", "LE handler"),
         ((*_LE, "SET ROUTINE TO NULL"), _HANDLER, "used outside SET TO ENTRY"),
     ],
@@ -653,9 +667,10 @@ def test_a_dynamic_call_to_ceencod_refuses_a_native_order_argument_too():
     assert any("CALL CEENCOD: MSGNO holds " in h for h in holes), holes
 
 
-def _le_programs() -> dict[str, list[str]]:
+def _le_programs(usage: str = "COMP-5", last: int = 21) -> dict[str, list[str]]:
     """#11114: HNDL registers HAND (RESUME, 10) and PERCO (PERCOLATE, 20) and signals a user condition: unhandled, the
-    duplicate registration, LIFO dispatch through both, CEEHDLU twice and the percolation after it."""
+    duplicate registration, LIFO dispatch through both, CEEHDLU twice and the percolation after it, then PREV (`last`,
+    21: to the frame before) registered over PERCO. `usage` is the handlers' result_code."""
 
     def prog(name, ws, proc, using=""):
         return ["IDENTIFICATION DIVISION.", f"PROGRAM-ID. {name}.", "DATA DIVISION.", *ws, f"PROCEDURE DIVISION{using}.",
@@ -663,7 +678,7 @@ def _le_programs() -> dict[str, list[str]]:
 
     def handler(name, rc):
         ws = ["WORKING-STORAGE SECTION.", "01 H-SEV PIC 9(4).", "LINKAGE SECTION.", "01 A.", "   05 A-SEV PIC 9(4) COMP.",
-              "   05 FILLER PIC X(10).", "01 B PIC X(4).", "01 C PIC S9(9) COMP-5.", "01 D PIC X(12)."]  # fmt: skip
+              "   05 FILLER PIC X(10).", "01 B PIC X(4).", f"01 C PIC S9(9) {usage}.", "01 D PIC X(12)."]  # fmt: skip
         body = ["MOVE A-SEV TO H-SEV", f"DISPLAY '{name} tok=' B ' sev=' H-SEV", f"MOVE {rc} TO C", "GOBACK."]
         return prog(name, ws, body, " USING A B C D")
 
@@ -672,15 +687,17 @@ def _le_programs() -> dict[str, list[str]]:
 
     sgl = "CALL 'CEESGL' USING CND OMITTED FC"
     ws = ["WORKING-STORAGE SECTION.", "01 ROUTINE PROCEDURE-POINTER.", "01 PERC PROCEDURE-POINTER.",
-          "01 TOK PIC X(4) VALUE 'ABCD'.", "01 FC.", "   05 FC-SEV PIC 9(4) COMP.", "   05 FC-MSG PIC 9(4) COMP.",
+          "01 PREVIOUS PROCEDURE-POINTER.", "01 TOK PIC X(4) VALUE 'ABCD'.", "01 FC.", "   05 FC-SEV PIC 9(4) COMP.", "   05 FC-MSG PIC 9(4) COMP.",
           "   05 FILLER PIC X(8).", "01 CND PIC X(12).", "01 W-SEV PIC 9(4).", "01 W-MSG PIC 9(4)."]  # fmt: skip
     body = ["MOVE LOW-VALUES TO CND", "MOVE X'03' TO CND(2:1)", "MOVE X'1B' TO CND(5:1)", "MOVE 'USR' TO CND(6:3)",
             sgl, show("unhandled"), "SET ROUTINE TO ENTRY 'HAND'", "CALL 'CEEHDLR' USING ROUTINE TOK FC", show("reg"),
             "CALL 'CEEHDLR' USING ROUTINE TOK FC", show("dup"), sgl, show("resumed"),
             "SET PERC TO ENTRY 'PERCO'", "CALL 'CEEHDLR' USING PERC OMITTED FC", show("reg2"), sgl, show("lifo"),
             "CALL 'CEEHDLU' USING ROUTINE FC", show("unreg"), "CALL 'CEEHDLU' USING ROUTINE FC", show("unreg2"),
-            sgl, show("percolated"), "STOP RUN."]  # fmt: skip
-    return {"HNDL": prog("HNDL", ws, body), "HAND": handler("HAND", 10), "PERCO": handler("PERCO", 20)}
+            sgl, show("percolated"), "SET PREVIOUS TO ENTRY 'PREV'",
+            "CALL 'CEEHDLR' USING PREVIOUS OMITTED FC", sgl, show("previous"), "STOP RUN."]  # fmt: skip
+    handlers = {"HAND": handler("HAND", 10), "PERCO": handler("PERCO", 20), "PREV": handler("PREV", last)}
+    return {"HNDL": prog("HNDL", ws, body), **handlers}
 
 
 def _fixed(lines: list[str]) -> str:
@@ -688,10 +705,19 @@ def _fixed(lines: list[str]) -> str:
 
 
 @pytest.mark.slow(
-    reason="#11114: GnuCOBOL with the L8 C model in docker, then three det ports compiled and run on a JDK"
+    reason="#11114: GnuCOBOL with the L8 C model in docker, then four det ports compiled and run on a JDK"
 )
-@pytest.mark.parametrize("zos_comp5", [False, None])  # the handler's COMP-5 result little-endian, and as z/OS holds it
-def test_the_det_port_dispatches_le_conditions_as_the_l8_model_does_on_the_oracle(zos_comp5):
+@pytest.mark.parametrize(
+    ("usage", "zos_comp5", "last"),
+    [
+        ("COMP-5", False, 21),  # the handler's COMP-5 result little-endian, and as z/OS holds it
+        ("COMP-5", None, 21),
+        ("BINARY", False, 21),  # big-endian whatever the COMP-5 order
+        ("BINARY", None, 21),
+        ("BINARY", None, 99),  # no code of Table 40: both refuse it with the same text
+    ],
+)
+def test_the_det_port_dispatches_le_conditions_as_the_l8_model_does_on_the_oracle(usage, zos_comp5, last):
     """Register L8 (ASSUMED, IBM's text): the det port's Ceecond against GnuCOBOL linked with ceecond.c / ggframes.c on
     the same three programs: every feedback code and every handler run, in order."""
     import os
@@ -709,7 +735,7 @@ def test_the_det_port_dispatches_le_conditions_as_the_l8_model_does_on_the_oracl
     from javac_server import javac
     from gitgalaxy.tools.cobol_to_java.det import program as P
 
-    progs = _le_programs()
+    progs = _le_programs(usage, last)
     work = Path(tempfile.mkdtemp(prefix="t11114"))
     c = work / "c"
     c.mkdir()
@@ -717,13 +743,18 @@ def test_the_det_port_dispatches_le_conditions_as_the_l8_model_does_on_the_oracl
         shutil.copy(ROOT / "tests/equivalence/le_conditions" / n, c / n)
     for n, p in progs.items():
         (c / f"{n.lower()}.cbl").write_text(_fixed(p))
-    (c / "run.sh").write_text("cobc -x -std=ibm -o p hndl.cbl hand.cbl perco.cbl ceecond.c ggframes.c -ldl && ./p\n")
+    (c / "run.sh").write_text(
+        "cobc -x -std=ibm -o p hndl.cbl hand.cbl perco.cbl prev.cbl ceecond.c ggframes.c -ldl && ./p\n"
+    )
     uid = f"{os.getuid()}:{os.getgid()}" if hasattr(os, "getuid") else "0:0"
     run = subprocess.run(["docker", "run", "--rm", "--user", uid, "-v", f"{c}:/work", "-w", "/work", tdp.IMAGE, "sh",  # noqa: S607
                           "/work/run.sh"], capture_output=True, text=True, check=False)  # fmt: skip
-    assert run.returncode == 0, run.stdout + run.stderr
+    status = 0 if last == 21 else 98
+    assert run.returncode == status, run.stdout + run.stderr
     oracle = run.stdout
     assert "dup 0001,0256" in oracle and "percolated 0000,0201" in oracle, oracle  # the model, not a no-op
+    refusal = f"handler result_code {last} (only 10, 20 and 21 are)"
+    assert oracle.endswith("previous 0000,0201\n") if last == 21 else refusal in run.stderr, oracle + run.stderr
 
     j = work / "j"
     j.mkdir()
@@ -732,7 +763,8 @@ def test_the_det_port_dispatches_le_conditions_as_the_l8_model_does_on_the_oracl
     (project / "src/main/java" / PKG / "service").mkdir(parents=True)
     r = P.translate(j / "HNDL.cbl", [], "public class HndlService {\n}\n", PKG, None, project, zos_comp5=zos_comp5)
     assert r.stats["holes"] == [] and all(x.stats["holes"] == [] for x in r.extra)
-    order = "true" if zos_comp5 is None else "false"  # HAND holds COMP-5: big-endian under the default (z/OS) order
+    # COMP-5 is big-endian under the default (z/OS) order only; BINARY always
+    order = "true" if usage == "BINARY" or zos_comp5 is None else "false"
     assert f"Ceecond.handler(this::leHandlerHandCall, {order})" in r.java
 
     def plain(s: str) -> str:
@@ -757,7 +789,7 @@ def test_the_det_port_dispatches_le_conditions_as_the_l8_model_does_on_the_oracl
     )
     files["Main.java"] = (
         f"public class Main {{ public static void main(String[] a) {{ new {PKG}.service.HndlService("
-        f"() -> new {PKG}.service.HandService(), () -> new {PKG}.service.PercoService()).runProgram(); }} }}\n"
+        f"() -> new {PKG}.service.HandService(), () -> new {PKG}.service.PercoService(), () -> new {PKG}.service.PrevService()).runProgram(); }} }}\n"
     )
     for rel, text in files.items():
         (src / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -766,5 +798,7 @@ def test_the_det_port_dispatches_le_conditions_as_the_l8_model_does_on_the_oracl
            *sorted(str(f) for f in src.rglob("*.java"))], check=True)  # fmt: skip
     out = subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp",  # noqa: S603
                           str(j / "classes"), "Main"], capture_output=True, check=False)  # fmt: skip
-    assert out.returncode == 0, out.stderr.decode("utf-8", "backslashreplace")
+    err = out.stderr.decode("utf-8", "backslashreplace")
+    assert (out.returncode == 0) == (last == 21), err
+    assert last == 21 or refusal in err, err
     assert out.stdout.decode("utf-8") == oracle

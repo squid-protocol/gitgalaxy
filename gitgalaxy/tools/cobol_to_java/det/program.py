@@ -1345,8 +1345,8 @@ def _sibling_service(sib: str, source_lines: list, program: Path, copy_dirs: lis
 
 
 # #11114: an LE condition handler's four parameters as ceecond.c passes them: the 12-byte condition token, the 4-byte
-# token CEEHDLR copied, the result code (a native int: COMP-5, which the port holds in the oracle's order under the
-# CEE* retry, zos_comp5_refusal) and the 12-byte new condition
+# token CEEHDLR copied, the result code (a 4-byte binary: BINARY / COMP / COMP-4, always big-endian, or COMP-5, which the
+# port holds in the oracle's order under the CEE* retry, zos_comp5_refusal) and the 12-byte new condition
 _LE_HANDLER_SIZES = [12, 4, 4, 12]
 _PROC_POINTER = re.compile(
     r"(?i)(?<![\w-])\d\d?\s+([A-Z0-9][\w-]*)\s+(?:USAGE\s+(?:IS\s+)?)?PROCEDURE-POINTER(?![\w-])"
@@ -1357,8 +1357,8 @@ def _le_handler_why(c: _Contract) -> str | None:
     """#11114: why a sibling cannot be an LE condition handler SET TO ENTRY (register L8), or None."""
     if c.returns or c.sizes != _LE_HANDLER_SIZES:
         return "its USING items are not an LE handler's (12, 4, 4 and 12 bytes, no RETURNING)"
-    if c.shapes[2] != "COMP-5":
-        return f"its result code is {c.shapes[2]}, not a 4-byte COMP-5 item (ceecond.c passes a native int)"
+    if c.shapes[2] not in ("BINARY", "COMP-5"):
+        return f"its result code is {c.shapes[2]}, not a 4-byte binary item (BINARY, COMP, COMP-4 or COMP-5)"
     return None
 
 
@@ -1718,7 +1718,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             gen.callee_returns[sib] = done.returns
             if sib in entries and sib not in gen.le_entry_why:
                 gen.le_entries[sib] = fld
-                if "ZOS_COMP5=true" in res.stats.get("profile_fingerprint", ""):
+                if done.shapes[2] == "BINARY" or "ZOS_COMP5=true" in res.stats.get("profile_fingerprint", ""):
                     gen.le_entry_big.add(sib)  # its result_code is held big-endian, as LE reads it on z/OS
             providers.append((f"ObjectProvider<{res.service}>", fld))
             siblings_out += [res, *res.extra]

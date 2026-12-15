@@ -4,9 +4,9 @@
 
 > **Burned estate.** Its ports and the translator were developed against this estate, so its numbers describe a development estate, not a blind one.
 
-Translation measured by `cics_census.py survey` at translator commit `fbd873f8f58256fd1a550467e5e3a21f1f400430` (burned + local corpora (no census) + cics-crucible); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
+Translation measured by `cics_census.py survey` at translator commit `442745044f290bfceffe19725ac8e058e853b4fe` (burned + local corpora (no census) + cics-crucible); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
 
-The translation survey matches the translator in the tree (translator fingerprint `29153a3187dd`).
+The translation survey matches the translator in the tree (translator fingerprint `637e4478a523`).
 
 ## How to read this report
 
@@ -51,7 +51,7 @@ The translation survey matches the translator in the tree (translator fingerprin
 - L2+: 5 (0 awaiting re-check); L3+: 5 (0 awaiting re-check); L4+: 5 (0 awaiting re-check)
 
 - programs: 6 (with an EXEC CICS command: 3; source not read: 0)
-- translated whole: 5; refused whole: 0; holes left: 7
+- translated whole: 5; refused whole: 0; holes left: 5
 - with an equivalence case: 5; det port equal on its case: 5; with an evidence record: 0; record current at build: 0
 
 ## Options the estate compiles and runs under
@@ -89,7 +89,7 @@ From `tests/equivalence/estate_options/dbb-mortgage-application.json`: 9 values 
 | zBuilder/MortgageApplication/cobol/epsmlist.cbl | L4 | 51/51 | 0 | mortgage-mlist | equal | 10 | none | 6/6 (100.0%) | 15/15 (100.0%) | 15/15 (100.0%) | — | not measured (no det_mutation/ entry) | 3/6 |
 | zBuilder/MortgageApplication/cobol/epsmpmt.cbl | L4 | 27/27 | 0 | mortgage-mpmt | equal | None | none | 4/4 (100.0%) | 12/12 (100.0%) | 12/12 (100.0%) | 46% | raw 46% (124/268 caught; 273 of 273 mutants, seed 0); 140 of 144 survivors unaccounted | — |
 | zBuilder/MortgageApplication/cobol/epsnbrvl.cbl | L4 | 52/52 | 0 | mortgage-nbrvl | equal | None | none | 3/3 (100.0%) | 22/22 (100.0%) | 22/22 (100.0%) | 60% | raw 60% (180/300 caught; 303 of 303 mutants, seed 0); 118 of 120 survivors unaccounted | — |
-| zBuilder/MortgageApplication/cobol/epscsmrd.cbl | L0 | 52/59 | 7 | — | — | — | — | not measured | not measured | not measured | — | not measured (no det_mutation/ entry) | 2/9 |
+| zBuilder/MortgageApplication/cobol/epscsmrd.cbl | L0 | 54/59 | 5 | — | — | — | — | not measured | not measured | not measured | — | not measured (no det_mutation/ entry) | 2/9 |
 
 ## Per program
 
@@ -204,15 +204,13 @@ From `tests/equivalence/estate_options/dbb-mortgage-application.json`: 9 values 
 
 ### zBuilder/MortgageApplication/cobol/epscsmrd.cbl -- L0
 
-- **Next level needs:** translated whole (7 holes left)
-- **Translation:** 52/59 statements, 7 holes; whole: no
-  - hole: CALL CEEHDLR: registering an LE user condition handler is not modelled (the procedure pointer it takes (SET TO ENTRY), LE's dispatch of a raised condition to the handler and its RESUME / PERCOLATE result are missing, so a no-op registration would hide the handler's effect)
-  - hole: CALL CEEHDLU: unregistering an LE user condition handler is not modelled (the registration (CEEHDLR) is refused, so there is nothing to undo)
+- **Next level needs:** translated whole (5 holes left)
+- **Translation:** 54/59 statements, 5 holes; whole: no
+  - hole: CALL CALL CEEHDLR: the token TOKEN is not a 4-byte data item
   - hole: CALL EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:1266: the PICTURE N (a national / DBCS item) is not modelled (national / DBCS data, #4664): the translator reads one byte a character
   - hole: CALL EPSCSMRO: no service of its own, its translation is refused: LE recovery point: SERVICE LABEL (line 3332): the resume point after CEE3SRP, not BLL addressing: not modelled
-  - hole: EXEC EXEC CICS: EXEC CICS SOAPFAULT CREATE not modelled (web services (SOAP / WS-Addressing) are not modelled)
-  - hole: HOLE SET TO ENTRY: procedure / function pointers are not modelled
   - hole: SET-POINTER ADDRESS OF ERROR-RESPONSE: not an item of WORKING-STORAGE or LINKAGE (not modelled)
+  - hole: SETENTRY SET TO ENTRY: procedure / function pointers are modelled only as an LE handler; ROUTINE TO ENTRY 'EPSCSMRF': the sibling program's USING items are not plain data (a pointer, BY VALUE, OCCURS ...) (register L8)
 - **Not a translator gap:** refused by design (owner ruling: outside what the port proves) (#5106): its 7 holes are Language Environment condition handling (CEEHDLR / CEEHDLU and the CEE3SRP recovery point, refused by the owner's 2026-10-21 ruling) and CICS web services (SOAPFAULT CREATE), which no oracle backs, plus procedure pointers (SET TO ENTRY) and national / DBCS text, breadth work no ladder program needs (#5042, #4664); owner ruling 2026-11-03: no model built on assumptions alone, the program stays at L0
 - **Options in force** (compile options that change results; Enterprise COBOL 6.1; 3 found, 3 assumed): ARITH(EXTEND) [found at zBuilder/MortgageApplication/cobol/epscsmrd.cbl:3131]; INTDATE(ANSI) [assumed: IBM default]; NUMPROC(NOPFD) [assumed: IBM default]; TRUNC(STD) [assumed: IBM default]; CODEPAGE(1140) [found at zBuilder/MortgageApplication/cobol/epscsmrd.cbl:3130]; NSYMBOL(NATIONAL) [found at zBuilder/MortgageApplication/cobol/epscsmrd.cbl:3130]
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; db2.ccsid.SQLCCSID=NO [honoured; assumed: IBM default]; db2.format.DATE=ISO [honoured; assumed: IBM default]; db2.format.DEC=15 [honoured; assumed: IBM default]; db2.format.DECPT=. [honoured; assumed: IBM default]; db2.format.TIME=ISO [honoured; assumed: IBM default]; db2.precompile.coprocessor=integrated (compileParms CICS,SQL) [no effect; found at zBuilder/LanguageConfiguration/application/config/epscmort.cbl.yaml:3]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; found at zBuilder/LanguageConfiguration/application/config/epscsmrt.cbl.yaml:3]
@@ -229,13 +227,13 @@ From `tests/equivalence/estate_options/dbb-mortgage-application.json`: 9 values 
   | GETNEXT CONTAINER | full | none | no |
   | PUT CONTAINER | full | ca-channel-containers (yes / no) | no |
   | RETURN | full | ca-channel-containers (yes / no), ca-link-lengths (yes / yes), ca-xctl-versions (yes / yes), gt-assign-startcode (yes / no), gt-start-options (yes / no), gt-start-retrieve (yes / yes), gt-terminal-coalesce (yes / yes), hc-abend-link (yes / yes), hc-eoc-error (yes / no), hc-handle-aid (yes / no), hc-ignore-error (yes / no), hc-perform-range (yes / yes), hc-terminal-eoc (yes / no), hc-terminal-receive (yes / no), hx-attr-bytes (yes / yes), hx-extended-cursor (yes / yes), pc-aid-menu (yes / yes), pc-wizard (yes / yes) | yes |
-  | SOAPFAULT CREATE | name-only | none | no |
+  | SOAPFAULT CREATE | full | none | no |
   | STARTBROWSE CONTAINER | full | none | no |
 
-- **Assumptions relied on:** named by its commands' spec entries: X17 (ASSUMED (REFUSED where IBM is silent)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)), X47 (ASSUMED (REFUSED where IBM is silent)), X65 (REFUSED); reach: not measured
+- **Assumptions relied on:** named by its commands' spec entries: X17 (ASSUMED (REFUSED where IBM is silent)), X27 (ASSUMED (the STARTCODE; REFUSED where IBM is silent)), X42 (ASSUMED (REFUSED where IBM is silent)), X47 (ASSUMED (REFUSED where IBM is silent)), X84 (ASSUMED); reach: not measured
   - z/OS-calibrated: 0 of 5 named assumptions (none measured on z/OS)
 - **Det-port mutation:** not measured (no det_mutation/ entry)
-- **Residual risk:** 7 holes; ASSUMED / DIFFERS entries named: X17, X27, X42, X47; commands without oracle backing: FREEMAIN, GET CONTAINER, GETMAIN, GETNEXT CONTAINER, PUT CONTAINER, SOAPFAULT CREATE, STARTBROWSE CONTAINER; assumption reach (where not stated above) and the migration dimensions above: not measured
+- **Residual risk:** 5 holes; ASSUMED / DIFFERS entries named: X17, X27, X42, X47, X84; commands without oracle backing: FREEMAIN, GET CONTAINER, GETMAIN, GETNEXT CONTAINER, PUT CONTAINER, SOAPFAULT CREATE, STARTBROWSE CONTAINER; assumption reach (where not stated above) and the migration dimensions above: not measured
 
 ## Assumptions the estate's CICS commands name
 
@@ -250,13 +248,13 @@ From the spec entries of the commands the programs use, with the register's stat
 | X42 | CICS | ASSUMED (REFUSED where IBM is silent) | MOVE CONTAINER (rename across channels, TOCHANNEL made when absent, an existing AS overwritten) and STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER (the names of a channel's containers, in creation order, one token per browse) with IBM's RESP / RESP2: INVREQ 4, CHANNELERR 2, CONTAINERERR 10, END 2, TOKENERR 3; refused: a move onto itself or onto the other data type, a browse of a channel that changed, a browse with no channel, and the conditions no modelled state reaches (CHANNELERR 1 / 3, CONTAINERERR 18, INVREQ 30 / 31, ILLOGIC 1) |
 | X47 | CICS | ASSUMED (REFUSED where IBM is silent) | A USAGE POINTER item holds the handle of a block of task storage; GETMAIN SET(ptr) FLENGTH / LENGTH INITIMG(byte) acquires one (every byte the INITIMG value; LENGERR RESP2 1 for FLENGTH below 1 or LENGTH zero, the pointer then zero), FREEMAIN DATAPOINTER(ptr) releases it (INVREQ RESP2 1 for an address GETMAIN did not return: a null pointer, a record's address), WEB RECEIVE SET(ptr) LENGTH(area) [MAXLENGTH] puts the request body in a new block (MAXLENGTH optional: all of it; LENGERR RESP2 16 leaves the pointer as it was, RESP2 57 cuts the body and sets it), SET ADDRESS OF record TO pointer / TO ADDRESS OF record makes a LINKAGE 01 record's bytes the block's (a real alias), SET ADDRESS OF record TO ADDRESS OF item (a subordinate item or a WORKING-STORAGE record) makes the record a window onto that item's bytes (Storage.base), SET pointer TO ADDRESS OF record / item gives its handle (block plus offset); refused: a literal INITIMG, a GETMAIN without INITIMG that acquires storage (at run time, on the det port and the stub), SHARED, NOSUSPEND, FREEMAIN DATA, a length above 256 MiB (LENGTH above 65520), a second FREEMAIN of the same block, FREEMAIN of a WEB RECEIVE SET body, SET ADDRESS OF a freed / unknown pointer, ADDRESS OF a table element, a pointer table named without its subscripts, SET ADDRESS OF ... TO NULL, a pointer a REDEFINES overlays (pointer arithmetic) |
 | X52 | CICS | ASSUMED (REFUSED where IBM is silent) | READ NOTFND RESP2 80 and INVREQ 25 / 26 / 42 for a KEYLENGTH (#5092), READ UPDATE TOKEN(d) returns a fullword token for the record held; REWRITE / DELETE / UNLOCK TOKEN(t) act on that record, and a token that matches none in use (never issued, spent, another file's) is INVREQ RESP2 47; a SYNCPOINT ends every token. The token's value is ASSUMED (the task's 1, 2, 3, ...). Refused: READNEXT / READPREV UPDATE [TOKEN] (RLS only), DELETE TOKEN with RIDFLD or GENERIC, REWRITE TOKEN whose FROM has another key |
-| X65 | CICS | REFUSED | Every EXEC CICS command the det translator does not model is a hole named after the command, never a guess. This entry lists them by class with the reason: BTS (40 commands), APPC / DTP conversations (13) and GDS (14), batch data interchange ISSUE (13), security (12), terminal control beyond one 3270 display (8), SOAP / WS-Addressing (9), journals (5), JES spool (5), TRANSFORM (4), DOCUMENT INSERT / SET / DELETE (3), OpenTelemetry (3), 64-bit GETMAIN64 / FREEMAIN64 (2; GET64 / PUT64 CONTAINER are modelled, X17), partitions (2), trace and monitoring (2), and single commands (SUSPEND, ISSUE PASS, ROUTE, ADDRESS SET, RESETBR, INVOKE APPLICATION, BIF DIGEST, CHANGE TASK, CONVERTTIME, INQUIRE CONTAINER). Each command's own reason is its entry in gitgalaxy/standards/cics/commands/api.py (the translator's hole message); X46 (DUMP TRANSACTION), X59 and X63 keep their own entries |
+| X84 | CICS | ASSUMED | EXEC CICS SOAPFAULT CREATE {CLIENT|SERVER|SENDER|RECEIVER} FAULTSTRING(area) [FAULTSTRLEN(n)] [DETAIL(area) DETAILLENGTH(n)] lowers onto CicsTask.soapfaultCreate and records a SOAPFAULT-CREATE event (NORMAL 0/0, or LENGERR 22/1 on a negative length). GnuCOBOL has no CICS web-service pipeline, so this model is ASSUMED (oracle-unbacked, queued for z/OS calibration on #6492). FAULTCODE / FAULTCODESTR / NATLANG / ROLE / FAULTACTOR / FROMCCSID and SOAPFAULT ADD / DELETE stay refused by name |
 
 - z/OS-calibrated: 0 of 8 named assumptions (none measured on z/OS)
 
 ## Reproducibility
 
-- translator commit (the survey's): `fbd873f8f58256fd1a550467e5e3a21f1f400430`
+- translator commit (the survey's): `442745044f290bfceffe19725ac8e058e853b4fe`
 - corpus pin: `dbb-mortgage-application` at `ce2c1be58eb049e000c6627bd8273263fef0c606`
 - crucible pins: cics `v0.19.0`, estate `v0.11.0`, language `v1.9.0`; cics crucible baseline measured at `v0.19.0 (d0e7ebe9)`; crucible cases per command measured at `v0.5.0`
 - crucible pin manifest: tests/crucible_pins.toml
@@ -266,8 +264,8 @@ From the spec entries of the commands the programs use, with the register's stat
 Regenerate this report and re-run its proofs:
 
 ```sh
-python tests/tools/cics_census.py survey --baseline --sha fbd873f8f58256fd1a550467e5e3a21f1f400430
-python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha fbd873f8f58256fd1a550467e5e3a21f1f400430
+python tests/tools/cics_census.py survey --baseline --sha 442745044f290bfceffe19725ac8e058e853b4fe
+python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 442745044f290bfceffe19725ac8e058e853b4fe
 python tests/tools/evidence_report.py --refresh
 python tests/tools/proof_sweep.py --det-only --work DIR --cases mortgage-cmort,mortgage-csmrt,mortgage-mlist,mortgage-mlist-generated,mortgage-mpmt,mortgage-nbrvl  # Db2 cases (1) need the Db2 container
 python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin

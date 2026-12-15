@@ -44,9 +44,9 @@
   },
   {
    "area": "CICS",
-   "entry": "Every EXEC CICS command the det translator does not model is a hole named after the command, never a guess. This entry lists them by class with the reason: BTS (40 commands), APPC / DTP conversations (13) and GDS (14), batch data interchange ISSUE (13), security (12), terminal control beyond one 3270 display (8), SOAP / WS-Addressing (9), journals (5), JES spool (5), TRANSFORM (4), DOCUMENT INSERT / SET / DELETE (3), OpenTelemetry (3), 64-bit GETMAIN64 / FREEMAIN64 (2; GET64 / PUT64 CONTAINER are modelled, X17), partitions (2), trace and monitoring (2), and single commands (SUSPEND, ISSUE PASS, ROUTE, ADDRESS SET, RESETBR, INVOKE APPLICATION, BIF DIGEST, CHANGE TASK, CONVERTTIME, INQUIRE CONTAINER). Each command's own reason is its entry in gitgalaxy/standards/cics/commands/api.py (the translator's hole message); X46 (DUMP TRANSACTION), X59 and X63 keep their own entries",
-   "id": "X65",
-   "status": "REFUSED"
+   "entry": "EXEC CICS SOAPFAULT CREATE {CLIENT|SERVER|SENDER|RECEIVER} FAULTSTRING(area) [FAULTSTRLEN(n)] [DETAIL(area) DETAILLENGTH(n)] lowers onto CicsTask.soapfaultCreate and records a SOAPFAULT-CREATE event (NORMAL 0/0, or LENGERR 22/1 on a negative length). GnuCOBOL has no CICS web-service pipeline, so this model is ASSUMED (oracle-unbacked, queued for z/OS calibration on #6492). FAULTCODE / FAULTCODESTR / NATLANG / ROLE / FAULTACTOR / FROMCCSID and SOAPFAULT ADD / DELETE stay refused by name",
+   "id": "X84",
+   "status": "ASSUMED"
   }
  ],
  "bars": {
@@ -2177,17 +2177,15 @@
     "program": "zBuilder/MortgageApplication/cobol/epscsmrd.cbl",
     "row": {
      "holes": [
-      "line 276: EXEC EXEC CICS: EXEC CICS SOAPFAULT CREATE not modelled (web services (SOAP / WS-Addressing) are not modelled)",
       "line 282: CALL EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:1266: the PICTURE N (a national / DBCS item) is not modelled (national / DBCS data, #4664): the translator reads one byte a character",
       "line 293: CALL EPSCSMRO: no service of its own, its translation is refused: LE recovery point: SERVICE LABEL (line 3332): the resume point after CEE3SRP, not BLL addressing: not modelled",
-      "line 304: HOLE SET TO ENTRY: procedure / function pointers are not modelled",
+      "line 304: SETENTRY SET TO ENTRY: procedure / function pointers are modelled only as an LE handler; ROUTINE TO ENTRY 'EPSCSMRF': the sibling program's USING items are not plain data (a pointer, BY VALUE, OCCURS ...) (register L8)",
       "line 305: SET-POINTER ADDRESS OF ERROR-RESPONSE: not an item of WORKING-STORAGE or LINKAGE (not modelled)",
-      "line 306: CALL CEEHDLR: registering an LE user condition handler is not modelled (the procedure pointer it takes (SET TO ENTRY), LE's dispatch of a raised condition to the handler and its RESUME / PERCOLATE result are missing, so a no-op registration would hide the handler's effect)",
-      "line 310: CALL CEEHDLU: unregistering an LE user condition handler is not modelled (the registration (CEEHDLR) is refused, so there is nothing to undo)"
+      "line 306: CALL CALL CEEHDLR: the token TOKEN is not a 4-byte data item"
      ],
      "kind": "cics",
      "statements": 59,
-     "translated": 52
+     "translated": 54
     },
     "source_read": true
    },
@@ -2478,10 +2476,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "fbd873f8f58256fd1a550467e5e3a21f1f400430",
+   "sha": "442745044f290bfceffe19725ac8e058e853b4fe",
    "translator": {
-    "files": 223,
-    "sha256": "29153a3187dd0f53bc36e8f427f279265e05c04873a0d5807ae91ba0d64715f9"
+    "files": 225,
+    "sha256": "637e4478a5237b363ed2a6c68b22154700d5897ce22c8f04cb261b75e356f4bb"
    }
   },
   "sweeps": {}
@@ -4481,9 +4479,9 @@
      },
      {
       "area": "CICS",
-      "entry": "Every EXEC CICS command the det translator does not model is a hole named after the command, never a guess. This entry lists them by class with the reason: BTS (40 commands), APPC / DTP conversations (13) and GDS (14), batch data interchange ISSUE (13), security (12), terminal control beyond one 3270 display (8), SOAP / WS-Addressing (9), journals (5), JES spool (5), TRANSFORM (4), DOCUMENT INSERT / SET / DELETE (3), OpenTelemetry (3), 64-bit GETMAIN64 / FREEMAIN64 (2; GET64 / PUT64 CONTAINER are modelled, X17), partitions (2), trace and monitoring (2), and single commands (SUSPEND, ISSUE PASS, ROUTE, ADDRESS SET, RESETBR, INVOKE APPLICATION, BIF DIGEST, CHANGE TASK, CONVERTTIME, INQUIRE CONTAINER). Each command's own reason is its entry in gitgalaxy/standards/cics/commands/api.py (the translator's hole message); X46 (DUMP TRANSACTION), X59 and X63 keep their own entries",
-      "id": "X65",
-      "status": "REFUSED"
+      "entry": "EXEC CICS SOAPFAULT CREATE {CLIENT|SERVER|SENDER|RECEIVER} FAULTSTRING(area) [FAULTSTRLEN(n)] [DETAIL(area) DETAILLENGTH(n)] lowers onto CicsTask.soapfaultCreate and records a SOAPFAULT-CREATE event (NORMAL 0/0, or LENGERR 22/1 on a negative length). GnuCOBOL has no CICS web-service pipeline, so this model is ASSUMED (oracle-unbacked, queued for z/OS calibration on #6492). FAULTCODE / FAULTCODESTR / NATLANG / ROLE / FAULTACTOR / FROMCCSID and SOAPFAULT ADD / DELETE stay refused by name",
+      "id": "X84",
+      "status": "ASSUMED"
      }
     ],
     "reach": "not measured",
@@ -4526,7 +4524,7 @@
     "score": null
    },
    "next": [
-    "translated whole (7 holes left)"
+    "translated whole (5 holes left)"
    ],
    "options": {
     "assumed": 3,
@@ -4860,9 +4858,9 @@
      "crucible_cases": [],
      "facts_stated": [],
      "registers": [
-      "X65"
+      "X84"
      ],
-     "spec_entry": "name-only"
+     "spec_entry": "full"
     },
     {
      "backed": false,
@@ -4882,7 +4880,8 @@
      "X17",
      "X27",
      "X42",
-     "X47"
+     "X47",
+     "X84"
     ],
     "branch_outcomes_unrun": null,
     "commands": 9,
@@ -4897,7 +4896,7 @@
      "STARTBROWSE CONTAINER"
     ],
     "facts_unstated": 0,
-    "holes": 7,
+    "holes": 5,
     "paragraphs_unrun": null,
     "refused": null
    },
@@ -4907,35 +4906,31 @@
    "translation": {
     "gap_classes": [
      "<name> ADDRESS OF <name>: not an item of <name> or LINKAGE",
-     "CEEHDLR: registering an LE user condition handler is not modelled",
-     "CEEHDLU: unregistering an LE user condition handler is not modelled",
+     "CALL CEEHDLR: the token TOKEN is not a N-byte data item",
      "EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:N: the PICTURE N (\u2026) is not modelled (\u2026): the translator reads one byte a character",
      "EPSCSMRO: no service of its own, its translation is refused: LE recovery point: SERVICE LABEL (\u2026): the resume point after <name>, not BLL addressing: not modelled",
-     "EXEC CICS SOAPFAULT CREATE",
-     "SET TO ENTRY: procedure / function pointers are not modelled"
+     "SETENTRY SET TO ENTRY: procedure / function pointers are modelled only as an LE handler; ROUTINE TO ENTRY '\u2026': the sibling program's USING items are not plain data (\u2026)"
     ],
-    "hole_count": 7,
+    "hole_count": 5,
     "holes": [
-     "CALL CEEHDLR: registering an LE user condition handler is not modelled (the procedure pointer it takes (SET TO ENTRY), LE's dispatch of a raised condition to the handler and its RESUME / PERCOLATE result are missing, so a no-op registration would hide the handler's effect)",
-     "CALL CEEHDLU: unregistering an LE user condition handler is not modelled (the registration (CEEHDLR) is refused, so there is nothing to undo)",
+     "CALL CALL CEEHDLR: the token TOKEN is not a 4-byte data item",
      "CALL EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:1266: the PICTURE N (a national / DBCS item) is not modelled (national / DBCS data, #4664): the translator reads one byte a character",
      "CALL EPSCSMRO: no service of its own, its translation is refused: LE recovery point: SERVICE LABEL (line 3332): the resume point after CEE3SRP, not BLL addressing: not modelled",
-     "EXEC EXEC CICS: EXEC CICS SOAPFAULT CREATE not modelled (web services (SOAP / WS-Addressing) are not modelled)",
-     "HOLE SET TO ENTRY: procedure / function pointers are not modelled",
-     "SET-POINTER ADDRESS OF ERROR-RESPONSE: not an item of WORKING-STORAGE or LINKAGE (not modelled)"
+     "SET-POINTER ADDRESS OF ERROR-RESPONSE: not an item of WORKING-STORAGE or LINKAGE (not modelled)",
+     "SETENTRY SET TO ENTRY: procedure / function pointers are modelled only as an LE handler; ROUTINE TO ENTRY 'EPSCSMRF': the sibling program's USING items are not plain data (a pointer, BY VALUE, OCCURS ...) (register L8)"
     ],
     "refused": null,
     "source_defects": [],
     "statements": 59,
-    "translated": 52,
+    "translated": 54,
     "whole": false
    }
   }
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha fbd873f8f58256fd1a550467e5e3a21f1f400430",
-   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha fbd873f8f58256fd1a550467e5e3a21f1f400430",
+   "python tests/tools/cics_census.py survey --baseline --sha 442745044f290bfceffe19725ac8e058e853b4fe",
+   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 442745044f290bfceffe19725ac8e058e853b4fe",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases mortgage-cmort,mortgage-csmrt,mortgage-mlist,mortgage-mlist-generated,mortgage-mpmt,mortgage-nbrvl  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -4956,13 +4951,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "fbd873f8f58256fd1a550467e5e3a21f1f400430",
+   "sha": "442745044f290bfceffe19725ac8e058e853b4fe",
    "translator": {
-    "files": 223,
-    "sha256": "29153a3187dd0f53bc36e8f427f279265e05c04873a0d5807ae91ba0d64715f9"
+    "files": 225,
+    "sha256": "637e4478a5237b363ed2a6c68b22154700d5897ce22c8f04cb261b75e356f4bb"
    }
   },
-  "translator_commit": "fbd873f8f58256fd1a550467e5e3a21f1f400430",
+  "translator_commit": "442745044f290bfceffe19725ac8e058e853b4fe",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -4992,7 +4987,7 @@
    "L4": 0,
    "L5": 0
   },
-  "holes": 7,
+  "holes": 5,
   "levels_stale": 0,
   "levels_stale_survey": 0,
   "programs": 6,
@@ -5005,6 +5000,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "29153a3187dd0f53bc36e8f427f279265e05c04873a0d5807ae91ba0d64715f9"
+  "fingerprint": "637e4478a5237b363ed2a6c68b22154700d5897ce22c8f04cb261b75e356f4bb"
  }
 }

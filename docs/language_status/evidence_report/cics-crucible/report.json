@@ -3925,10 +3925,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "fbd873f8f58256fd1a550467e5e3a21f1f400430",
+   "sha": "442745044f290bfceffe19725ac8e058e853b4fe",
    "translator": {
-    "files": 223,
-    "sha256": "29153a3187dd0f53bc36e8f427f279265e05c04873a0d5807ae91ba0d64715f9"
+    "files": 225,
+    "sha256": "637e4478a5237b363ed2a6c68b22154700d5897ce22c8f04cb261b75e356f4bb"
    }
   },
   "sweeps": {}
@@ -4088,6 +4088,480 @@
   "what": "GnuCOBOL plus the gitgalaxy CICS stub and models (CICS, Db2 precompiler, Language Environment, DISPLAY), not IBM z/OS"
  },
  "programs": [
+  {
+   "assumptions": {
+    "facts_stated": [],
+    "facts_unstated": [],
+    "named_by_commands": [],
+    "reach": "not measured",
+    "source_read": false
+   },
+   "coverage": {
+    "branch_net_pct": 100.0,
+    "branch_pct": 100.0,
+    "branches": {
+     "covered": 4,
+     "total": 4
+    },
+    "branches_net": {
+     "covered": 4,
+     "total": 4
+    },
+    "current": true,
+    "infeasible_netted": [],
+    "infeasible_refuted": [],
+    "infeasible_stated": [],
+    "paragraph_pct": 100.0,
+    "paragraphs": {
+     "covered": 4,
+     "live": 4
+    },
+    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
+    "stale_inputs": [],
+    "stale_since": null,
+    "uncovered_branches": [],
+    "uncovered_paragraphs": "not recorded"
+   },
+   "equivalence": {
+    "cases": [
+     {
+      "case": "cruc-hc-abend-link",
+      "case_scenarios": 10,
+      "db2": false,
+      "det": {
+       "source": "CI det-sweep ratchet on main",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "program"
+     }
+    ],
+    "chosen": {
+     "case": "cruc-hc-abend-link",
+     "case_scenarios": 10,
+     "db2": false,
+     "det": {
+      "source": "CI det-sweep ratchet on main",
+      "state": "equal"
+     },
+     "record": null,
+     "role": "program"
+    }
+   },
+   "level": "L5",
+   "level_current": true,
+   "mutation": {
+    "accounted": 73,
+    "chosen": 128,
+    "current": true,
+    "det_port": "raw 43% (54/127 caught; 128 of 699 mutants, seed 0); every survivor accounted for (73)",
+    "killed": 54,
+    "l5": true,
+    "mutants": 699,
+    "score": 0.4252,
+    "stale_inputs": [],
+    "survived": 73,
+    "unaccounted": 0
+   },
+   "next": [],
+   "options": {
+    "assumed": 6,
+    "compiler": {
+     "product": "Enterprise COBOL",
+     "version": null
+    },
+    "deviations": [],
+    "estate_file": true,
+    "found": 0,
+    "record_differences": [],
+    "runtime": [
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.ABTERMENC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ABEND"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.STORAGE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NONE,NONE,NONE,0K"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.TRAP",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ON,SPIE"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.bind.packages",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "none"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.ccsid.SQLCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DATE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DEC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "15"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DECPT",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "."
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.TIME",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "honoured",
+      "option": "cics.region.LOCALCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "037"
+     },
+     {
+      "effect": "no effect",
+      "option": "cics.translator.options",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "CICS"
+     }
+    ],
+    "values": [
+     {
+      "option": "ARITH",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "COMPAT"
+     },
+     {
+      "option": "INTDATE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ANSI"
+     },
+     {
+      "option": "NUMPROC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NOPFD"
+     },
+     {
+      "option": "TRUNC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "STD"
+     },
+     {
+      "option": "CODEPAGE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "1140"
+     },
+     {
+      "option": "NSYMBOL",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NATIONAL"
+     }
+    ]
+   },
+   "oracle_backing": [],
+   "program": "cases/condition-handling/hc-abend-link/src/HCMAIN.cbl",
+   "residual": {
+    "assumed_or_differs_named": [],
+    "branch_outcomes_unrun": 0,
+    "commands": 0,
+    "commands_backed": 0,
+    "commands_not_backed": [],
+    "facts_unstated": 0,
+    "holes": 0,
+    "paragraphs_unrun": 0,
+    "refused": null
+   },
+   "stale_inputs": [],
+   "stale_since": null,
+   "survey_stale": false,
+   "translation": {
+    "gap_classes": [],
+    "hole_count": 0,
+    "holes": [],
+    "refused": null,
+    "source_defects": [],
+    "statements": 24,
+    "translated": 24,
+    "whole": true
+   }
+  },
+  {
+   "assumptions": {
+    "facts_stated": [],
+    "facts_unstated": [],
+    "named_by_commands": [],
+    "reach": "not measured",
+    "source_read": false
+   },
+   "coverage": {
+    "branch_net_pct": 100.0,
+    "branch_pct": 100.0,
+    "branches": {
+     "covered": 9,
+     "total": 9
+    },
+    "branches_net": {
+     "covered": 9,
+     "total": 9
+    },
+    "current": true,
+    "infeasible_netted": [],
+    "infeasible_refuted": [],
+    "infeasible_stated": [],
+    "paragraph_pct": 100.0,
+    "paragraphs": {
+     "covered": 8,
+     "live": 8
+    },
+    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
+    "stale_inputs": [],
+    "stale_since": null,
+    "uncovered_branches": [],
+    "uncovered_paragraphs": "not recorded"
+   },
+   "equivalence": {
+    "cases": [
+     {
+      "case": "cruc-hc-file-read-set",
+      "case_scenarios": 10,
+      "db2": false,
+      "det": {
+       "source": "CI det-sweep ratchet on main",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "program"
+     }
+    ],
+    "chosen": {
+     "case": "cruc-hc-file-read-set",
+     "case_scenarios": 10,
+     "db2": false,
+     "det": {
+      "source": "CI det-sweep ratchet on main",
+      "state": "equal"
+     },
+     "record": null,
+     "role": "program"
+    }
+   },
+   "level": "L5",
+   "level_current": true,
+   "mutation": {
+    "accounted": 56,
+    "chosen": 131,
+    "current": true,
+    "det_port": "raw 54% (66/122 caught; 131 of 580 mutants, seed 0); every survivor accounted for (56)",
+    "killed": 66,
+    "l5": true,
+    "mutants": 580,
+    "score": 0.541,
+    "stale_inputs": [],
+    "survived": 56,
+    "unaccounted": 0
+   },
+   "next": [],
+   "options": {
+    "assumed": 6,
+    "compiler": {
+     "product": "Enterprise COBOL",
+     "version": null
+    },
+    "deviations": [],
+    "estate_file": true,
+    "found": 0,
+    "record_differences": [],
+    "runtime": [
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.ABTERMENC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ABEND"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.STORAGE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NONE,NONE,NONE,0K"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.TRAP",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ON,SPIE"
+     },
+     {
+      "effect": "no effect",
+      "option": "db2.bind.packages",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "none"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.ccsid.SQLCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DATE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DEC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "15"
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.DECPT",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "."
+     },
+     {
+      "effect": "honoured",
+      "option": "db2.format.TIME",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ISO"
+     },
+     {
+      "effect": "honoured",
+      "option": "cics.region.LOCALCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "037"
+     },
+     {
+      "effect": "no effect",
+      "option": "cics.translator.options",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "CICS"
+     }
+    ],
+    "values": [
+     {
+      "option": "ARITH",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "COMPAT"
+     },
+     {
+      "option": "INTDATE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ANSI"
+     },
+     {
+      "option": "NUMPROC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NOPFD"
+     },
+     {
+      "option": "TRUNC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "STD"
+     },
+     {
+      "option": "CODEPAGE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "1140"
+     },
+     {
+      "option": "NSYMBOL",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NATIONAL"
+     }
+    ]
+   },
+   "oracle_backing": [],
+   "program": "cases/condition-handling/hc-file-read-set/src/HCRDST.cbl",
+   "residual": {
+    "assumed_or_differs_named": [],
+    "branch_outcomes_unrun": 0,
+    "commands": 0,
+    "commands_backed": 0,
+    "commands_not_backed": [],
+    "facts_unstated": 0,
+    "holes": 0,
+    "paragraphs_unrun": 0,
+    "refused": null
+   },
+   "stale_inputs": [],
+   "stale_since": null,
+   "survey_stale": false,
+   "translation": {
+    "gap_classes": [],
+    "hole_count": 0,
+    "holes": [],
+    "refused": null,
+    "source_defects": [],
+    "statements": 77,
+    "translated": 77,
+    "whole": true
+   }
+  },
   {
    "assumptions": {
     "facts_stated": [],
@@ -7614,7 +8088,7 @@
     "cases": [
      {
       "case": "cruc-ca-bll-cells",
-      "case_scenarios": 2,
+      "case_scenarios": 4,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -7626,7 +8100,7 @@
     ],
     "chosen": {
      "case": "cruc-ca-bll-cells",
-     "case_scenarios": 2,
+     "case_scenarios": 4,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -7639,20 +8113,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 6,
+    "accounted": 47,
     "chosen": 101,
     "current": true,
-    "det_port": "raw 40% (40/100 caught; 101 of 343 mutants, seed 0); 54 of 60 survivors unaccounted",
-    "killed": 40,
+    "det_port": "raw 44% (44/100 caught; 101 of 343 mutants, seed 0); 9 of 56 survivors unaccounted",
+    "killed": 44,
     "l5": false,
     "mutants": 343,
-    "score": 0.4,
+    "score": 0.44,
     "stale_inputs": [],
-    "survived": 60,
-    "unaccounted": 54
+    "survived": 56,
+    "unaccounted": 9
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 40% (40/100 caught; 101 of 343 mutants, seed 0); 54 of 60 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (44/100 caught; 101 of 343 mutants, seed 0); 9 of 56 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -13429,245 +13903,6 @@
     "branch_net_pct": 100.0,
     "branch_pct": 100.0,
     "branches": {
-     "covered": 4,
-     "total": 4
-    },
-    "branches_net": {
-     "covered": 4,
-     "total": 4
-    },
-    "current": true,
-    "infeasible_netted": [],
-    "infeasible_refuted": [],
-    "infeasible_stated": [],
-    "paragraph_pct": 100.0,
-    "paragraphs": {
-     "covered": 4,
-     "live": 4
-    },
-    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
-    "uncovered_branches": [],
-    "uncovered_paragraphs": "not recorded"
-   },
-   "equivalence": {
-    "cases": [
-     {
-      "case": "cruc-hc-abend-link",
-      "case_scenarios": 8,
-      "db2": false,
-      "det": {
-       "source": "CI det-sweep ratchet on main",
-       "state": "equal"
-      },
-      "record": null,
-      "role": "program"
-     }
-    ],
-    "chosen": {
-     "case": "cruc-hc-abend-link",
-     "case_scenarios": 8,
-     "db2": false,
-     "det": {
-      "source": "CI det-sweep ratchet on main",
-      "state": "equal"
-     },
-     "record": null,
-     "role": "program"
-    }
-   },
-   "level": "L4",
-   "level_current": true,
-   "mutation": {
-    "accounted": 22,
-    "chosen": 128,
-    "current": true,
-    "det_port": "raw 35% (45/127 caught; 128 of 699 mutants, seed 0); 60 of 82 survivors unaccounted",
-    "killed": 45,
-    "l5": false,
-    "mutants": 699,
-    "score": 0.3543,
-    "stale_inputs": [],
-    "survived": 82,
-    "unaccounted": 60
-   },
-   "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 35% (45/127 caught; 128 of 699 mutants, seed 0); 60 of 82 survivors unaccounted)"
-   ],
-   "options": {
-    "assumed": 6,
-    "compiler": {
-     "product": "Enterprise COBOL",
-     "version": null
-    },
-    "deviations": [],
-    "estate_file": true,
-    "found": 0,
-    "record_differences": [],
-    "runtime": [
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.ABTERMENC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ABEND"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.STORAGE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NONE,NONE,NONE,0K"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.TRAP",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ON,SPIE"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.bind.packages",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "none"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.ccsid.SQLCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DATE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DEC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "15"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DECPT",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "."
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.TIME",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "honoured",
-      "option": "cics.region.LOCALCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "037"
-     },
-     {
-      "effect": "no effect",
-      "option": "cics.translator.options",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "CICS"
-     }
-    ],
-    "values": [
-     {
-      "option": "ARITH",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "COMPAT"
-     },
-     {
-      "option": "INTDATE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ANSI"
-     },
-     {
-      "option": "NUMPROC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NOPFD"
-     },
-     {
-      "option": "TRUNC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "STD"
-     },
-     {
-      "option": "CODEPAGE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "1140"
-     },
-     {
-      "option": "NSYMBOL",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NATIONAL"
-     }
-    ]
-   },
-   "oracle_backing": [],
-   "program": "cases/condition-handling/hc-abend-link/src/HCMAIN.cbl",
-   "residual": {
-    "assumed_or_differs_named": [],
-    "branch_outcomes_unrun": 0,
-    "commands": 0,
-    "commands_backed": 0,
-    "commands_not_backed": [],
-    "facts_unstated": 0,
-    "holes": 0,
-    "paragraphs_unrun": 0,
-    "refused": null
-   },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
-   "translation": {
-    "gap_classes": [],
-    "hole_count": 0,
-    "holes": [],
-    "refused": null,
-    "source_defects": [],
-    "statements": 24,
-    "translated": 24,
-    "whole": true
-   }
-  },
-  {
-   "assumptions": {
-    "facts_stated": [],
-    "facts_unstated": [],
-    "named_by_commands": [],
-    "reach": "not measured",
-    "source_read": false
-   },
-   "coverage": {
-    "branch_net_pct": 100.0,
-    "branch_pct": 100.0,
-    "branches": {
      "covered": 5,
      "total": 5
     },
@@ -13694,7 +13929,7 @@
     "cases": [
      {
       "case": "cruc-hc-abend-link",
-      "case_scenarios": 8,
+      "case_scenarios": 10,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -13705,7 +13940,7 @@
      },
      {
       "case": "cruc-hc-abend-link-sub",
-      "case_scenarios": 5,
+      "case_scenarios": 21,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -13717,7 +13952,7 @@
     ],
     "chosen": {
      "case": "cruc-hc-abend-link-sub",
-     "case_scenarios": 5,
+     "case_scenarios": 21,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -13730,20 +13965,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 15,
+    "accounted": 40,
     "chosen": 100,
     "current": true,
-    "det_port": "raw 30% (30/99 caught; 100 of 243 mutants, seed 0); 54 of 69 survivors unaccounted",
-    "killed": 30,
+    "det_port": "raw 56% (55/99 caught; 100 of 243 mutants, seed 0); 4 of 44 survivors unaccounted",
+    "killed": 55,
     "l5": false,
     "mutants": 243,
-    "score": 0.303,
+    "score": 0.5556,
     "stale_inputs": [],
-    "survived": 69,
-    "unaccounted": 54
+    "survived": 44,
+    "unaccounted": 4
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 30% (30/99 caught; 100 of 243 mutants, seed 0); 54 of 69 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 56% (55/99 caught; 100 of 243 mutants, seed 0); 4 of 44 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -14422,7 +14657,7 @@
     "cases": [
      {
       "case": "cruc-hc-dcounters",
-      "case_scenarios": 3,
+      "case_scenarios": 6,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -14434,7 +14669,7 @@
     ],
     "chosen": {
      "case": "cruc-hc-dcounters",
-     "case_scenarios": 3,
+     "case_scenarios": 6,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -14447,20 +14682,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 13,
+    "accounted": 48,
     "chosen": 130,
     "current": true,
-    "det_port": "raw 47% (60/129 caught; 130 of 844 mutants, seed 0); 56 of 69 survivors unaccounted",
-    "killed": 60,
+    "det_port": "raw 50% (64/129 caught; 130 of 844 mutants, seed 0); 17 of 65 survivors unaccounted",
+    "killed": 64,
     "l5": false,
     "mutants": 844,
-    "score": 0.4651,
+    "score": 0.4961,
     "stale_inputs": [],
-    "survived": 69,
-    "unaccounted": 56
+    "survived": 65,
+    "unaccounted": 17
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 47% (60/129 caught; 130 of 844 mutants, seed 0); 56 of 69 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 50% (64/129 caught; 130 of 844 mutants, seed 0); 17 of 65 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -14661,7 +14896,7 @@
     "cases": [
      {
       "case": "cruc-hc-deedit-uctranst",
-      "case_scenarios": 4,
+      "case_scenarios": 9,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -14673,7 +14908,7 @@
     ],
     "chosen": {
      "case": "cruc-hc-deedit-uctranst",
-     "case_scenarios": 4,
+     "case_scenarios": 9,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -14686,20 +14921,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 19,
-    "chosen": 139,
+    "accounted": 77,
+    "chosen": 150,
     "current": true,
-    "det_port": "raw 42% (57/137 caught; 139 of 738 mutants, seed 0); 61 of 80 survivors unaccounted",
-    "killed": 57,
+    "det_port": "raw 47% (70/148 caught; 150 of 738 mutants, seed 0); 1 of 78 survivors unaccounted",
+    "killed": 70,
     "l5": false,
     "mutants": 738,
-    "score": 0.4161,
+    "score": 0.473,
     "stale_inputs": [],
-    "survived": 80,
-    "unaccounted": 61
+    "survived": 78,
+    "unaccounted": 1
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 42% (57/137 caught; 139 of 738 mutants, seed 0); 61 of 80 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 47% (70/148 caught; 150 of 738 mutants, seed 0); 1 of 78 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -15098,245 +15333,6 @@
     "source_defects": [],
     "statements": 15,
     "translated": 15,
-    "whole": true
-   }
-  },
-  {
-   "assumptions": {
-    "facts_stated": [],
-    "facts_unstated": [],
-    "named_by_commands": [],
-    "reach": "not measured",
-    "source_read": false
-   },
-   "coverage": {
-    "branch_net_pct": 100.0,
-    "branch_pct": 100.0,
-    "branches": {
-     "covered": 9,
-     "total": 9
-    },
-    "branches_net": {
-     "covered": 9,
-     "total": 9
-    },
-    "current": true,
-    "infeasible_netted": [],
-    "infeasible_refuted": [],
-    "infeasible_stated": [],
-    "paragraph_pct": 100.0,
-    "paragraphs": {
-     "covered": 8,
-     "live": 8
-    },
-    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
-    "uncovered_branches": [],
-    "uncovered_paragraphs": "not recorded"
-   },
-   "equivalence": {
-    "cases": [
-     {
-      "case": "cruc-hc-file-read-set",
-      "case_scenarios": 5,
-      "db2": false,
-      "det": {
-       "source": "CI det-sweep ratchet on main",
-       "state": "equal"
-      },
-      "record": null,
-      "role": "program"
-     }
-    ],
-    "chosen": {
-     "case": "cruc-hc-file-read-set",
-     "case_scenarios": 5,
-     "db2": false,
-     "det": {
-      "source": "CI det-sweep ratchet on main",
-      "state": "equal"
-     },
-     "record": null,
-     "role": "program"
-    }
-   },
-   "level": "L4",
-   "level_current": true,
-   "mutation": {
-    "accounted": 15,
-    "chosen": 131,
-    "current": true,
-    "det_port": "raw 49% (60/122 caught; 131 of 580 mutants, seed 0); 47 of 62 survivors unaccounted",
-    "killed": 60,
-    "l5": false,
-    "mutants": 580,
-    "score": 0.4918,
-    "stale_inputs": [],
-    "survived": 62,
-    "unaccounted": 47
-   },
-   "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 49% (60/122 caught; 131 of 580 mutants, seed 0); 47 of 62 survivors unaccounted)"
-   ],
-   "options": {
-    "assumed": 6,
-    "compiler": {
-     "product": "Enterprise COBOL",
-     "version": null
-    },
-    "deviations": [],
-    "estate_file": true,
-    "found": 0,
-    "record_differences": [],
-    "runtime": [
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.ABTERMENC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ABEND"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.STORAGE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NONE,NONE,NONE,0K"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.TRAP",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ON,SPIE"
-     },
-     {
-      "effect": "no effect",
-      "option": "db2.bind.packages",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "none"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.ccsid.SQLCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DATE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DEC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "15"
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.DECPT",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "."
-     },
-     {
-      "effect": "honoured",
-      "option": "db2.format.TIME",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ISO"
-     },
-     {
-      "effect": "honoured",
-      "option": "cics.region.LOCALCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "037"
-     },
-     {
-      "effect": "no effect",
-      "option": "cics.translator.options",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "CICS"
-     }
-    ],
-    "values": [
-     {
-      "option": "ARITH",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "COMPAT"
-     },
-     {
-      "option": "INTDATE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ANSI"
-     },
-     {
-      "option": "NUMPROC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NOPFD"
-     },
-     {
-      "option": "TRUNC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "STD"
-     },
-     {
-      "option": "CODEPAGE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "1140"
-     },
-     {
-      "option": "NSYMBOL",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NATIONAL"
-     }
-    ]
-   },
-   "oracle_backing": [],
-   "program": "cases/condition-handling/hc-file-read-set/src/HCRDST.cbl",
-   "residual": {
-    "assumed_or_differs_named": [],
-    "branch_outcomes_unrun": 0,
-    "commands": 0,
-    "commands_backed": 0,
-    "commands_not_backed": [],
-    "facts_unstated": 0,
-    "holes": 0,
-    "paragraphs_unrun": 0,
-    "refused": null
-   },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
-   "translation": {
-    "gap_classes": [],
-    "hole_count": 0,
-    "holes": [],
-    "refused": null,
-    "source_defects": [],
-    "statements": 77,
-    "translated": 77,
     "whole": true
    }
   },
@@ -17290,7 +17286,7 @@
     "cases": [
      {
       "case": "cruc-hc-terminal-eoc",
-      "case_scenarios": 3,
+      "case_scenarios": 8,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -17302,7 +17298,7 @@
     ],
     "chosen": {
      "case": "cruc-hc-terminal-eoc",
-     "case_scenarios": 3,
+     "case_scenarios": 8,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -17315,20 +17311,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 14,
+    "accounted": 68,
     "chosen": 112,
     "current": true,
-    "det_port": "raw 33% (36/110 caught; 112 of 291 mutants, seed 0); 60 of 74 survivors unaccounted",
-    "killed": 36,
+    "det_port": "raw 37% (41/110 caught; 112 of 291 mutants, seed 0); 1 of 69 survivors unaccounted",
+    "killed": 41,
     "l5": false,
     "mutants": 291,
-    "score": 0.3273,
+    "score": 0.3727,
     "stale_inputs": [],
-    "survived": 74,
-    "unaccounted": 60
+    "survived": 69,
+    "unaccounted": 1
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (36/110 caught; 112 of 291 mutants, seed 0); 60 of 74 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 37% (41/110 caught; 112 of 291 mutants, seed 0); 1 of 69 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -23931,18 +23927,20 @@
    "mutation": {
     "accounted": 162,
     "chosen": 538,
-    "current": true,
-    "det_port": "raw 30% (159/530 caught; 538 of 538 mutants, seed 0); 209 of 371 survivors unaccounted",
+    "current": false,
+    "det_port": "stale (sibling:cruc-pc-immediate-l moved), last measured: raw 30% (159/530 caught; 538 of 538 mutants, seed 0); 209 of 371 survivors unaccounted",
     "killed": 159,
     "l5": false,
     "mutants": 538,
     "score": 0.3,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "sibling:cruc-pc-immediate-l"
+    ],
     "survived": 371,
     "unaccounted": 209
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 30% (159/530 caught; 538 of 538 mutants, seed 0); 209 of 371 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (sibling:cruc-pc-immediate-l moved), last measured: raw 30% (159/530 caught; 538 of 538 mutants, seed 0); 209 of 371 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -24154,7 +24152,7 @@
      },
      {
       "case": "cruc-pc-immediate-l",
-      "case_scenarios": 15,
+      "case_scenarios": 19,
       "db2": false,
       "det": {
        "source": "CI det-sweep ratchet on main",
@@ -24166,7 +24164,7 @@
     ],
     "chosen": {
      "case": "cruc-pc-immediate-l",
-     "case_scenarios": 15,
+     "case_scenarios": 19,
      "db2": false,
      "det": {
       "source": "CI det-sweep ratchet on main",
@@ -24179,20 +24177,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 51,
+    "accounted": 85,
     "chosen": 161,
     "current": true,
-    "det_port": "raw 35% (56/159 caught; 161 of 161 mutants, seed 0); 52 of 103 survivors unaccounted",
-    "killed": 56,
+    "det_port": "raw 46% (73/159 caught; 161 of 161 mutants, seed 0); 1 of 86 survivors unaccounted",
+    "killed": 73,
     "l5": false,
     "mutants": 161,
-    "score": 0.3522,
+    "score": 0.4591,
     "stale_inputs": [],
-    "survived": 103,
-    "unaccounted": 52
+    "survived": 86,
+    "unaccounted": 1
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 35% (56/159 caught; 161 of 161 mutants, seed 0); 52 of 103 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 46% (73/159 caught; 161 of 161 mutants, seed 0); 1 of 86 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -35718,8 +35716,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha fbd873f8f58256fd1a550467e5e3a21f1f400430",
-   "python tests/tools/evidence_report.py cics-crucible --baseline --sha fbd873f8f58256fd1a550467e5e3a21f1f400430",
+   "python tests/tools/cics_census.py survey --baseline --sha 442745044f290bfceffe19725ac8e058e853b4fe",
+   "python tests/tools/evidence_report.py cics-crucible --baseline --sha 442745044f290bfceffe19725ac8e058e853b4fe",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases cruc-ca-address-commarea,cruc-ca-address-commarea-callee,cruc-ca-address-cwa,cruc-ca-address-cwa-callee,cruc-ca-address-eib-commarea,cruc-ca-address-eib-commarea-callee,cruc-ca-address-twa-callee,cruc-ca-address-twa-tctua,cruc-ca-bll-cells,cruc-ca-channel-browse,cruc-ca-channel-browse-err,cruc-ca-channel-containers,cruc-ca-channel-containers-callee,cruc-ca-channel-errors,cruc-ca-channel-xctl-target,cruc-ca-container-bit,cruc-ca-container-byteoffset,cruc-ca-container-byteoffset-past-end,cruc-ca-container-ccsid,cruc-ca-get-container-set,cruc-ca-get-container-set-errors,cruc-ca-getmain-pointer,cruc-ca-getmain-pointer-zero,cruc-ca-link-lengths,cruc-ca-link-lengths-callee,cruc-ca-load-set,cruc-ca-load-set-caldtg,cruc-ca-load-set-pgmiderr,cruc-ca-receive-retrieve-callee,cruc-ca-receive-retrieve-set,cruc-ca-xctl-versions,cruc-ca-xctl-versions-front,cruc-gt-asab,cruc-gt-asnt,cruc-gt-assign-startcode,cruc-gt-chld,cruc-gt-http-inbound,cruc-gt-post-wait-event,cruc-gt-read,cruc-gt-rtrn,cruc-gt-send-text-terminal,cruc-gt-show,cruc-gt-start-options,cruc-gt-start-retrieve,cruc-gt-stxs,cruc-gt-terminal-coalesce,cruc-gt-unext,cruc-gt-urimap-browse,cruc-gt-web-client,cruc-gt-web-parse-url,cruc-gt-web-server-receive,cruc-gt-web-server-send,cruc-gt-work,cruc-hc-abend-link,cruc-hc-abend-link-sub,cruc-hc-counter-increment-wrap,cruc-hc-counter-shared-namespace,cruc-hc-dcounters,cruc-hc-deedit-uctranst,cruc-hc-eoc-error,cruc-hc-file-read-set,cruc-hc-file-unlock,cruc-hc-handle-aid,cruc-hc-ignore-error,cruc-hc-inquire-deleteq,cruc-hc-map-not-in-mapset,cruc-hc-named-counters,cruc-hc-perform-range,cruc-hc-readq-td,cruc-hc-resp-options,cruc-hc-terminal-eoc,cruc-hc-terminal-receive,cruc-hx-attr-bytes,cruc-hx-attr-linked,cruc-hx-extended-cursor,cruc-hx-extended-linked,cruc-pc-aid-menu,cruc-pc-confirm,cruc-pc-detl,cruc-pc-detl-top,cruc-pc-immediate-a,cruc-pc-immediate-l,cruc-pc-immediate-s,cruc-pc-return-channel,cruc-pc-return-channel-b,cruc-pc-return-channel-l,cruc-pc-return-immediate-b,cruc-pc-wizard",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -35740,13 +35738,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "fbd873f8f58256fd1a550467e5e3a21f1f400430",
+   "sha": "442745044f290bfceffe19725ac8e058e853b4fe",
    "translator": {
-    "files": 223,
-    "sha256": "29153a3187dd0f53bc36e8f427f279265e05c04873a0d5807ae91ba0d64715f9"
+    "files": 225,
+    "sha256": "637e4478a5237b363ed2a6c68b22154700d5897ce22c8f04cb261b75e356f4bb"
    }
   },
-  "translator_commit": "fbd873f8f58256fd1a550467e5e3a21f1f400430",
+  "translator_commit": "442745044f290bfceffe19725ac8e058e853b4fe",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -35757,8 +35755,8 @@
    "L1": 51,
    "L2": 0,
    "L3": 0,
-   "L4": 79,
-   "L5": 6
+   "L4": 77,
+   "L5": 8
   },
   "histogram_stale": {
    "L0": 0,
@@ -35789,6 +35787,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "29153a3187dd0f53bc36e8f427f279265e05c04873a0d5807ae91ba0d64715f9"
+  "fingerprint": "637e4478a5237b363ed2a6c68b22154700d5897ce22c8f04cb261b75e356f4bb"
  }
 }

@@ -2850,10 +2850,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "fbd873f8f58256fd1a550467e5e3a21f1f400430",
+   "sha": "442745044f290bfceffe19725ac8e058e853b4fe",
    "translator": {
-    "files": 223,
-    "sha256": "29153a3187dd0f53bc36e8f427f279265e05c04873a0d5807ae91ba0d64715f9"
+    "files": 225,
+    "sha256": "637e4478a5237b363ed2a6c68b22154700d5897ce22c8f04cb261b75e356f4bb"
    }
   },
   "sweeps": {}
@@ -10088,630 +10088,6 @@
   },
   {
    "assumptions": {
-    "facts_stated": [
-     "facility",
-     "screen",
-     "startcode",
-     "userid"
-    ],
-    "facts_unstated": [],
-    "named_by_commands": [
-     {
-      "area": "CICS",
-      "entry": "Channels and containers: PUT / GET / DELETE CONTAINER, LINK / XCTL / RETURN CHANNEL (RETURN: the det port and the stub, carried to the next terminal task), ASSIGN CHANNEL; CHAR containers convert between CCSIDs 37, 500, 1140 and 1208 (1208 as real UTF-8) (FROMCCSID / INTOCCSID / CONVERTST / CCSID); GET CONTAINER BYTEOFFSET and PUT CONTAINER PREPEND on BIT containers; BYTEOFFSET / PREPEND on CHAR containers, other CCSIDs refused GET64 / PUT64 CONTAINER as GET / PUT with INTO / FROM an ordinary item (GET64 SET refused); MOVE and the browse: X42; DELETE CHANNEL and QUERY CHANNEL: X44)",
-      "id": "X17",
-      "status": "ASSUMED (REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "ASSIGN on the det port: STARTCODE (TD / S / SD / D), USERID (the default user), FACILITY / SCRNHT / SCRNWD (INVREQ RESP2 5 without a terminal) from facts the harness states; no data area written when ASSIGN raises INVREQ; OPID, NETNAME, TERMCODE, FCI, the other screen sizes, work-area lengths and the rest refused",
-      "id": "X19",
-      "status": "ASSUMED (REFUSED where the harness cannot decide)"
-     },
-     {
-      "area": "CICS",
-      "entry": "RETURN TRANSID ... IMMEDIATE: the task of TRANSID attached at once with the COMMAREA, ahead of any terminal input and any START request, the terminal's next operator step left alone; its EIBAID is not stated by IBM (the crucible runner gives none and a case never reads it), its STARTCODE TD; INVREQ RESP2 1 (no terminal), INVREQ RESP2 2 (below the highest level), LENGERR RESP2 11 return to the program; LINK ... SYNCONRETURN accepted and ignored (IBM: \"ignored if the link is local\"); IMMEDIATE without TRANSID, and both INVREQs at once (no terminal below level 1), refused",
-      "id": "X27",
-      "status": "ASSUMED (the STARTCODE; REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "MOVE CONTAINER (rename across channels, TOCHANNEL made when absent, an existing AS overwritten) and STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER (the names of a channel's containers, in creation order, one token per browse) with IBM's RESP / RESP2: INVREQ 4, CHANNELERR 2, CONTAINERERR 10, END 2, TOKENERR 3; refused: a move onto itself or onto the other data type, a browse of a channel that changed, a browse with no channel, and the conditions no modelled state reaches (CHANNELERR 1 / 3, CONTAINERERR 18, INVREQ 30 / 31, ILLOGIC 1)",
-      "id": "X42",
-      "status": "ASSUMED (REFUSED where IBM is silent)"
-     }
-    ],
-    "reach": "not measured",
-    "source_read": true
-   },
-   "coverage": {
-    "branch_net_pct": 100.0,
-    "branch_pct": 57.7,
-    "branches": {
-     "covered": 15,
-     "total": 26
-    },
-    "branches_net": {
-     "covered": 15,
-     "total": 15
-    },
-    "current": true,
-    "infeasible_netted": [
-     "MAIN-PROCESSING:101:false",
-     "MAIN-PROCESSING:101:true",
-     "INITIALISE-TEST:125:true"
-    ],
-    "infeasible_refuted": [],
-    "infeasible_stated": [
-     {
-      "family": "R",
-      "key": "MAIN-PROCESSING:101:false",
-      "kind": "IF",
-      "line": 101,
-      "outcome": "false",
-      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is false only if a NORMAL RETURN went on in the program; a NORMAL RETURN ends it. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT.",
-      "unit": "MAIN-PROCESSING"
-     },
-     {
-      "family": "R",
-      "key": "MAIN-PROCESSING:101:true",
-      "kind": "IF",
-      "line": 101,
-      "outcome": "true",
-      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is true only if RETURN fails. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT.",
-      "unit": "MAIN-PROCESSING"
-     },
-     {
-      "family": "R",
-      "key": "INITIALISE-TEST:125:true",
-      "kind": "IF",
-      "line": 125,
-      "outcome": "true",
-      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after EXEC CICS ASSIGN CHANNEL is true only if ASSIGN fails. ASSIGN CHANNEL returns the current channel name or blanks and names no condition: the only condition of ASSIGN is INVREQ, whose RESP2 causes are BMS, BDI, ATI, terminal / facility, BTS and DPL-restricted options, none of them CHANNEL (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-assign).",
-      "unit": "INITIALISE-TEST"
-     }
-    ],
-    "paragraph_net_pct": 100.0,
-    "paragraph_pct": 83.3,
-    "paragraphs": {
-     "covered": 10,
-     "live": 12
-    },
-    "paragraphs_net": {
-     "covered": 10,
-     "live": 10
-    },
-    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
-    "uncovered_branches": [],
-    "uncovered_paragraphs": "not recorded",
-    "undefined_by_ibm": [
-     "PUT-RESPONSE-ROOT-DATA:paragraph",
-     "WRITE-TSQ:paragraph",
-     "GET-DATA:187:true",
-     "POST-DATA:249:false",
-     "POST-DATA:249:true",
-     "PUT-DATA:299:false",
-     "PUT-DATA:299:true",
-     "GET-REQUEST-ROOT-DATA:319:false",
-     "PUT-RESPONSE-ROOT-DATA:335:false",
-     "PUT-RESPONSE-ROOT-DATA:335:true"
-    ],
-    "undefined_by_ibm_stated": [
-     {
-      "family": "U",
-      "key": "PUT-RESPONSE-ROOT-DATA:paragraph",
-      "kind": "PARAGRAPH",
-      "outcome": "entered",
-      "reason": "PUT-RESPONSE-ROOT-DATA is performed only at line 207, inside the unclosed `IF CA-NUM-MEDICATIONS > 0` of GET-DATA (line 187: the IF has no END-IF, so it runs to the period after the PERFORM at line 207), so it is entered only after a medication row was loaded. HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
-      "unit": "PUT-RESPONSE-ROOT-DATA"
-     },
-     {
-      "family": "U",
-      "key": "WRITE-TSQ:paragraph",
-      "kind": "PARAGRAPH",
-      "outcome": "entered",
-      "reason": "WRITE-TSQ is performed at lines 206, 257 and 307. Line 206 is inside GET-DATA's IF CA-NUM-MEDICATIONS > 0 (line 187, no END-IF), true only after HCIMDB01's store past the ODO count (see the 187:true entry, register X8). Lines 257 and 307 are reached only past lines 222 / 272. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
-      "unit": "WRITE-TSQ"
-     },
-     {
-      "family": "U",
-      "key": "GET-DATA:187:true",
-      "kind": "IF",
-      "line": 187,
-      "outcome": "true",
-      "reason": "`IF CA-NUM-MEDICATIONS > 0` after the LINK to HCM1BI01 is true only when a medication row was loaded. HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
-      "unit": "GET-DATA"
-     },
-     {
-      "family": "U",
-      "key": "POST-DATA:249:false",
-      "kind": "IF",
-      "line": 249,
-      "outcome": "false",
-      "reason": "The check after POST-DATA's PUT CONTAINER DFHRESPONSE is reached only past line 222. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
-      "unit": "POST-DATA"
-     },
-     {
-      "family": "U",
-      "key": "POST-DATA:249:true",
-      "kind": "IF",
-      "line": 249,
-      "outcome": "true",
-      "reason": "The check after POST-DATA's PUT CONTAINER DFHRESPONSE is reached only past line 222. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
-      "unit": "POST-DATA"
-     },
-     {
-      "family": "U",
-      "key": "PUT-DATA:299:false",
-      "kind": "IF",
-      "line": 299,
-      "outcome": "false",
-      "reason": "The check after PUT-DATA's PUT CONTAINER DFHRESPONSE is reached only past line 272. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
-      "unit": "PUT-DATA"
-     },
-     {
-      "family": "U",
-      "key": "PUT-DATA:299:true",
-      "kind": "IF",
-      "line": 299,
-      "outcome": "true",
-      "reason": "The check after PUT-DATA's PUT CONTAINER DFHRESPONSE is reached only past line 272. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
-      "unit": "PUT-DATA"
-     },
-     {
-      "family": "U",
-      "key": "GET-REQUEST-ROOT-DATA:319:false",
-      "kind": "IF",
-      "line": 319,
-      "outcome": "false",
-      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after GET CONTAINER DFHWS-DATA is false when the request has a body, and every task that takes the arm then makes the undefined reference. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
-      "unit": "GET-REQUEST-ROOT-DATA"
-     },
-     {
-      "family": "U",
-      "key": "PUT-RESPONSE-ROOT-DATA:335:false",
-      "kind": "IF",
-      "line": 335,
-      "outcome": "false",
-      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after PUT CONTAINER DFHWS-DATA sits in PUT-RESPONSE-ROOT-DATA, entered only after a medication row was loaded (line 207 inside the IF at line 187). HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
-      "unit": "PUT-RESPONSE-ROOT-DATA"
-     },
-     {
-      "family": "U",
-      "key": "PUT-RESPONSE-ROOT-DATA:335:true",
-      "kind": "IF",
-      "line": 335,
-      "outcome": "true",
-      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after PUT CONTAINER DFHWS-DATA sits in PUT-RESPONSE-ROOT-DATA, entered only after a medication row was loaded (line 207 inside the IF at line 187). HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
-      "unit": "PUT-RESPONSE-ROOT-DATA"
-     }
-    ]
-   },
-   "equivalence": {
-    "cases": [
-     {
-      "case": "health-hcmrestw",
-      "case_scenarios": 12,
-      "db2": true,
-      "det": {
-       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
-       "state": "equal"
-      },
-      "record": null,
-      "role": "program"
-     }
-    ],
-    "chosen": {
-     "case": "health-hcmrestw",
-     "case_scenarios": 12,
-     "db2": true,
-     "det": {
-      "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
-      "state": "equal"
-     },
-     "record": null,
-     "role": "program"
-    }
-   },
-   "level": "L4",
-   "level_current": true,
-   "mutation": {
-    "current": false,
-    "det_port": "not measured (no det_mutation/ entry)",
-    "l5": false,
-    "score": null
-   },
-   "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))"
-   ],
-   "options": {
-    "assumed": 6,
-    "compiler": {
-     "product": "Enterprise COBOL",
-     "version": "6.3"
-    },
-    "deviations": [],
-    "estate_file": true,
-    "found": 0,
-    "record_differences": [],
-    "runtime": [
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.ABTERMENC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ABEND"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.STORAGE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NONE,NONE,NONE,0K"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.TRAP",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ON,SPIE"
-     },
-     {
-      "effect": "honoured",
-      "option": "cics.region.LOCALCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "037"
-     },
-     {
-      "effect": "no effect",
-      "option": "cics.translator.options",
-      "provenance": "found",
-      "source": "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl:31",
-      "value": "CICS('SP') via the compile PARM"
-     }
-    ],
-    "values": [
-     {
-      "option": "ARITH",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "COMPAT"
-     },
-     {
-      "option": "INTDATE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ANSI"
-     },
-     {
-      "option": "NUMPROC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NOPFD"
-     },
-     {
-      "option": "TRUNC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "STD"
-     },
-     {
-      "option": "CODEPAGE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "1140"
-     },
-     {
-      "option": "NSYMBOL",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NATIONAL"
-     }
-    ]
-   },
-   "oracle_backing": [
-    {
-     "backed": true,
-     "command": "ABEND",
-     "crucible_cases": [
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "ASSIGN",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [
-      "startcode",
-      "userid",
-      "facility",
-      "screen"
-     ],
-     "registers": [
-      "X19"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": false,
-     "command": "GET CONTAINER",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X17"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "LINK",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X27",
-      "X42"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": false,
-     "command": "PUT CONTAINER",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X17",
-      "X42"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "RETURN",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-xctl-versions",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-terminal-coalesce",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-eoc-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-handle-aid",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-ignore-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-eoc",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-receive",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-attr-bytes",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-extended-cursor",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-aid-menu",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X27",
-      "X42"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "WRITEQ TS",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [],
-     "spec_entry": "full"
-    }
-   ],
-   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
-   "residual": {
-    "assumed_or_differs_named": [
-     "X17",
-     "X19",
-     "X27",
-     "X42"
-    ],
-    "branch_outcomes_unrun": 11,
-    "commands": 7,
-    "commands_backed": 5,
-    "commands_not_backed": [
-     "GET CONTAINER",
-     "PUT CONTAINER"
-    ],
-    "facts_unstated": 0,
-    "holes": 0,
-    "paragraphs_unrun": 2,
-    "refused": null
-   },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
-   "translation": {
-    "gap_classes": [],
-    "hole_count": 0,
-    "holes": [],
-    "refused": null,
-    "source_defects": [],
-    "statements": 120,
-    "translated": 120,
-    "whole": true
-   }
-  },
-  {
-   "assumptions": {
     "facts_stated": [],
     "facts_unstated": [],
     "named_by_commands": [
@@ -14809,6 +14185,630 @@
    },
    "coverage": {
     "branch_net_pct": 100.0,
+    "branch_pct": 57.7,
+    "branches": {
+     "covered": 15,
+     "total": 26
+    },
+    "branches_net": {
+     "covered": 15,
+     "total": 15
+    },
+    "current": true,
+    "infeasible_netted": [
+     "MAIN-PROCESSING:101:false",
+     "MAIN-PROCESSING:101:true",
+     "INITIALISE-TEST:125:true"
+    ],
+    "infeasible_refuted": [],
+    "infeasible_stated": [
+     {
+      "family": "R",
+      "key": "MAIN-PROCESSING:101:false",
+      "kind": "IF",
+      "line": 101,
+      "outcome": "false",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is false only if a NORMAL RETURN went on in the program; a NORMAL RETURN ends it. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT.",
+      "unit": "MAIN-PROCESSING"
+     },
+     {
+      "family": "R",
+      "key": "MAIN-PROCESSING:101:true",
+      "kind": "IF",
+      "line": 101,
+      "outcome": "true",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is true only if RETURN fails. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT.",
+      "unit": "MAIN-PROCESSING"
+     },
+     {
+      "family": "R",
+      "key": "INITIALISE-TEST:125:true",
+      "kind": "IF",
+      "line": 125,
+      "outcome": "true",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after EXEC CICS ASSIGN CHANNEL is true only if ASSIGN fails. ASSIGN CHANNEL returns the current channel name or blanks and names no condition: the only condition of ASSIGN is INVREQ, whose RESP2 causes are BMS, BDI, ATI, terminal / facility, BTS and DPL-restricted options, none of them CHANNEL (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-assign).",
+      "unit": "INITIALISE-TEST"
+     }
+    ],
+    "paragraph_net_pct": 100.0,
+    "paragraph_pct": 83.3,
+    "paragraphs": {
+     "covered": 10,
+     "live": 12
+    },
+    "paragraphs_net": {
+     "covered": 10,
+     "live": 10
+    },
+    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
+    "stale_inputs": [],
+    "stale_since": null,
+    "uncovered_branches": [],
+    "uncovered_paragraphs": "not recorded",
+    "undefined_by_ibm": [
+     "PUT-RESPONSE-ROOT-DATA:paragraph",
+     "WRITE-TSQ:paragraph",
+     "GET-DATA:187:true",
+     "POST-DATA:249:false",
+     "POST-DATA:249:true",
+     "PUT-DATA:299:false",
+     "PUT-DATA:299:true",
+     "GET-REQUEST-ROOT-DATA:319:false",
+     "PUT-RESPONSE-ROOT-DATA:335:false",
+     "PUT-RESPONSE-ROOT-DATA:335:true"
+    ],
+    "undefined_by_ibm_stated": [
+     {
+      "family": "U",
+      "key": "PUT-RESPONSE-ROOT-DATA:paragraph",
+      "kind": "PARAGRAPH",
+      "outcome": "entered",
+      "reason": "PUT-RESPONSE-ROOT-DATA is performed only at line 207, inside the unclosed `IF CA-NUM-MEDICATIONS > 0` of GET-DATA (line 187: the IF has no END-IF, so it runs to the period after the PERFORM at line 207), so it is entered only after a medication row was loaded. HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
+      "unit": "PUT-RESPONSE-ROOT-DATA"
+     },
+     {
+      "family": "U",
+      "key": "WRITE-TSQ:paragraph",
+      "kind": "PARAGRAPH",
+      "outcome": "entered",
+      "reason": "WRITE-TSQ is performed at lines 206, 257 and 307. Line 206 is inside GET-DATA's IF CA-NUM-MEDICATIONS > 0 (line 187, no END-IF), true only after HCIMDB01's store past the ODO count (see the 187:true entry, register X8). Lines 257 and 307 are reached only past lines 222 / 272. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
+      "unit": "WRITE-TSQ"
+     },
+     {
+      "family": "U",
+      "key": "GET-DATA:187:true",
+      "kind": "IF",
+      "line": 187,
+      "outcome": "true",
+      "reason": "`IF CA-NUM-MEDICATIONS > 0` after the LINK to HCM1BI01 is true only when a medication row was loaded. HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
+      "unit": "GET-DATA"
+     },
+     {
+      "family": "U",
+      "key": "POST-DATA:249:false",
+      "kind": "IF",
+      "line": 249,
+      "outcome": "false",
+      "reason": "The check after POST-DATA's PUT CONTAINER DFHRESPONSE is reached only past line 222. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
+      "unit": "POST-DATA"
+     },
+     {
+      "family": "U",
+      "key": "POST-DATA:249:true",
+      "kind": "IF",
+      "line": 249,
+      "outcome": "true",
+      "reason": "The check after POST-DATA's PUT CONTAINER DFHRESPONSE is reached only past line 222. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
+      "unit": "POST-DATA"
+     },
+     {
+      "family": "U",
+      "key": "PUT-DATA:299:false",
+      "kind": "IF",
+      "line": 299,
+      "outcome": "false",
+      "reason": "The check after PUT-DATA's PUT CONTAINER DFHRESPONSE is reached only past line 272. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
+      "unit": "PUT-DATA"
+     },
+     {
+      "family": "U",
+      "key": "PUT-DATA:299:true",
+      "kind": "IF",
+      "line": 299,
+      "outcome": "true",
+      "reason": "The check after PUT-DATA's PUT CONTAINER DFHRESPONSE is reached only past line 272. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
+      "unit": "PUT-DATA"
+     },
+     {
+      "family": "U",
+      "key": "GET-REQUEST-ROOT-DATA:319:false",
+      "kind": "IF",
+      "line": 319,
+      "outcome": "false",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after GET CONTAINER DFHWS-DATA is false when the request has a body, and every task that takes the arm then makes the undefined reference. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
+      "unit": "GET-REQUEST-ROOT-DATA"
+     },
+     {
+      "family": "U",
+      "key": "PUT-RESPONSE-ROOT-DATA:335:false",
+      "kind": "IF",
+      "line": 335,
+      "outcome": "false",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after PUT CONTAINER DFHWS-DATA sits in PUT-RESPONSE-ROOT-DATA, entered only after a medication row was loaded (line 207 inside the IF at line 187). HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
+      "unit": "PUT-RESPONSE-ROOT-DATA"
+     },
+     {
+      "family": "U",
+      "key": "PUT-RESPONSE-ROOT-DATA:335:true",
+      "kind": "IF",
+      "line": 335,
+      "outcome": "true",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after PUT CONTAINER DFHWS-DATA sits in PUT-RESPONSE-ROOT-DATA, entered only after a medication row was loaded (line 207 inside the IF at line 187). HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
+      "unit": "PUT-RESPONSE-ROOT-DATA"
+     }
+    ]
+   },
+   "equivalence": {
+    "cases": [
+     {
+      "case": "health-hcmrestw",
+      "case_scenarios": 12,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "program"
+     }
+    ],
+    "chosen": {
+     "case": "health-hcmrestw",
+     "case_scenarios": 12,
+     "db2": true,
+     "det": {
+      "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+      "state": "equal"
+     },
+     "record": null,
+     "role": "program"
+    }
+   },
+   "level": "L3",
+   "level_current": true,
+   "mutation": {
+    "current": false,
+    "det_port": "not measured (no det_mutation/ entry)",
+    "l5": false,
+    "score": null
+   },
+   "next": [
+    "held below L4 (evidence policy section 4, callee holes, #4803; #9631): it LINKs HCM1BA01 and HCM1BU01, which the estate does not hold, reached or not"
+   ],
+   "options": {
+    "assumed": 6,
+    "compiler": {
+     "product": "Enterprise COBOL",
+     "version": "6.3"
+    },
+    "deviations": [],
+    "estate_file": true,
+    "found": 0,
+    "record_differences": [],
+    "runtime": [
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.ABTERMENC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ABEND"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.STORAGE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NONE,NONE,NONE,0K"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.TRAP",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ON,SPIE"
+     },
+     {
+      "effect": "honoured",
+      "option": "cics.region.LOCALCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "037"
+     },
+     {
+      "effect": "no effect",
+      "option": "cics.translator.options",
+      "provenance": "found",
+      "source": "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl:31",
+      "value": "CICS('SP') via the compile PARM"
+     }
+    ],
+    "values": [
+     {
+      "option": "ARITH",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "COMPAT"
+     },
+     {
+      "option": "INTDATE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ANSI"
+     },
+     {
+      "option": "NUMPROC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NOPFD"
+     },
+     {
+      "option": "TRUNC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "STD"
+     },
+     {
+      "option": "CODEPAGE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "1140"
+     },
+     {
+      "option": "NSYMBOL",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NATIONAL"
+     }
+    ]
+   },
+   "oracle_backing": [
+    {
+     "backed": true,
+     "command": "ABEND",
+     "crucible_cases": [
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "ASSIGN",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [
+      "startcode",
+      "userid",
+      "facility",
+      "screen"
+     ],
+     "registers": [
+      "X19"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": false,
+     "command": "GET CONTAINER",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X17"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "LINK",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X27",
+      "X42"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": false,
+     "command": "PUT CONTAINER",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X17",
+      "X42"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "RETURN",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-xctl-versions",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-terminal-coalesce",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-eoc-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-handle-aid",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-ignore-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-eoc",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-receive",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-attr-bytes",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-extended-cursor",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-aid-menu",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X27",
+      "X42"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "WRITEQ TS",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [],
+     "spec_entry": "full"
+    }
+   ],
+   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+   "residual": {
+    "assumed_or_differs_named": [
+     "X17",
+     "X19",
+     "X27",
+     "X42"
+    ],
+    "branch_outcomes_unrun": 11,
+    "commands": 7,
+    "commands_backed": 5,
+    "commands_not_backed": [
+     "GET CONTAINER",
+     "PUT CONTAINER"
+    ],
+    "facts_unstated": 0,
+    "holes": 0,
+    "paragraphs_unrun": 2,
+    "refused": null
+   },
+   "stale_inputs": [],
+   "stale_since": null,
+   "survey_stale": false,
+   "translation": {
+    "gap_classes": [],
+    "hole_count": 0,
+    "holes": [],
+    "refused": null,
+    "source_defects": [],
+    "statements": 120,
+    "translated": 120,
+    "whole": true
+   }
+  },
+  {
+   "assumptions": {
+    "facts_stated": [
+     "facility",
+     "screen",
+     "startcode",
+     "userid"
+    ],
+    "facts_unstated": [],
+    "named_by_commands": [
+     {
+      "area": "CICS",
+      "entry": "Channels and containers: PUT / GET / DELETE CONTAINER, LINK / XCTL / RETURN CHANNEL (RETURN: the det port and the stub, carried to the next terminal task), ASSIGN CHANNEL; CHAR containers convert between CCSIDs 37, 500, 1140 and 1208 (1208 as real UTF-8) (FROMCCSID / INTOCCSID / CONVERTST / CCSID); GET CONTAINER BYTEOFFSET and PUT CONTAINER PREPEND on BIT containers; BYTEOFFSET / PREPEND on CHAR containers, other CCSIDs refused GET64 / PUT64 CONTAINER as GET / PUT with INTO / FROM an ordinary item (GET64 SET refused); MOVE and the browse: X42; DELETE CHANNEL and QUERY CHANNEL: X44)",
+      "id": "X17",
+      "status": "ASSUMED (REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "ASSIGN on the det port: STARTCODE (TD / S / SD / D), USERID (the default user), FACILITY / SCRNHT / SCRNWD (INVREQ RESP2 5 without a terminal) from facts the harness states; no data area written when ASSIGN raises INVREQ; OPID, NETNAME, TERMCODE, FCI, the other screen sizes, work-area lengths and the rest refused",
+      "id": "X19",
+      "status": "ASSUMED (REFUSED where the harness cannot decide)"
+     },
+     {
+      "area": "CICS",
+      "entry": "RETURN TRANSID ... IMMEDIATE: the task of TRANSID attached at once with the COMMAREA, ahead of any terminal input and any START request, the terminal's next operator step left alone; its EIBAID is not stated by IBM (the crucible runner gives none and a case never reads it), its STARTCODE TD; INVREQ RESP2 1 (no terminal), INVREQ RESP2 2 (below the highest level), LENGERR RESP2 11 return to the program; LINK ... SYNCONRETURN accepted and ignored (IBM: \"ignored if the link is local\"); IMMEDIATE without TRANSID, and both INVREQs at once (no terminal below level 1), refused",
+      "id": "X27",
+      "status": "ASSUMED (the STARTCODE; REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "MOVE CONTAINER (rename across channels, TOCHANNEL made when absent, an existing AS overwritten) and STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER (the names of a channel's containers, in creation order, one token per browse) with IBM's RESP / RESP2: INVREQ 4, CHANNELERR 2, CONTAINERERR 10, END 2, TOKENERR 3; refused: a move onto itself or onto the other data type, a browse of a channel that changed, a browse with no channel, and the conditions no modelled state reaches (CHANNELERR 1 / 3, CONTAINERERR 18, INVREQ 30 / 31, ILLOGIC 1)",
+      "id": "X42",
+      "status": "ASSUMED (REFUSED where IBM is silent)"
+     }
+    ],
+    "reach": "not measured",
+    "source_read": true
+   },
+   "coverage": {
+    "branch_net_pct": 100.0,
     "branch_pct": 87.5,
     "branches": {
      "covered": 21,
@@ -16189,8 +16189,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha fbd873f8f58256fd1a550467e5e3a21f1f400430",
-   "python tests/tools/evidence_report.py example-health-apis --baseline --sha fbd873f8f58256fd1a550467e5e3a21f1f400430",
+   "python tests/tools/cics_census.py survey --baseline --sha 442745044f290bfceffe19725ac8e058e853b4fe",
+   "python tests/tools/evidence_report.py example-health-apis --baseline --sha 442745044f290bfceffe19725ac8e058e853b4fe",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases health-hcapdb01,health-hcapdb02,health-hcatdb01,health-hcavdb01,health-hcazerrs,health-hcazmenu,health-hcimdb01,health-hcipdb01,health-hcitdb01,health-hcivdb01,health-hcm1bi01,health-hcm1pl01,health-hcmaba01,health-hcmadb01,health-hcmadb02,health-hcmapl01,health-hcmrestw,health-hcp1ba01,health-hcp1bi01,health-hcp1pl01,health-hcprestw,health-hct1ba01,health-hct1bi01,health-hct1pl01,health-hctrestw,health-hcv1ba01,health-hcv1bi01,health-hcv1pl01  # Db2 cases (26) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -16211,13 +16211,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "fbd873f8f58256fd1a550467e5e3a21f1f400430",
+   "sha": "442745044f290bfceffe19725ac8e058e853b4fe",
    "translator": {
-    "files": 223,
-    "sha256": "29153a3187dd0f53bc36e8f427f279265e05c04873a0d5807ae91ba0d64715f9"
+    "files": 225,
+    "sha256": "637e4478a5237b363ed2a6c68b22154700d5897ce22c8f04cb261b75e356f4bb"
    }
   },
-  "translator_commit": "fbd873f8f58256fd1a550467e5e3a21f1f400430",
+  "translator_commit": "442745044f290bfceffe19725ac8e058e853b4fe",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -16227,8 +16227,8 @@
    "L0": 1,
    "L1": 0,
    "L2": 0,
-   "L3": 2,
-   "L4": 26,
+   "L3": 3,
+   "L4": 25,
    "L5": 0
   },
   "histogram_stale": {
@@ -16260,6 +16260,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "29153a3187dd0f53bc36e8f427f279265e05c04873a0d5807ae91ba0d64715f9"
+  "fingerprint": "637e4478a5237b363ed2a6c68b22154700d5897ce22c8f04cb261b75e356f4bb"
  }
 }

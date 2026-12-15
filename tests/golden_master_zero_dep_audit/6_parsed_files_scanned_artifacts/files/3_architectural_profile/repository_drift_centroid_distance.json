@@ -1485,7 +1485,7 @@
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 4.144,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 3.847,
-      "dockerfile/moby/builder/dockerfile/builder.go": 5.86,
+      "dockerfile/moby/builder/dockerfile/builder.go": 5.856,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 6.231,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 5.521,
       "dockerfile/moby/builder/dockerfile/containerbackend.go": 5.586,
@@ -3567,7 +3567,7 @@
       "python/airflow/NOTICE": 0.0,
       "python/airflow/dag.py": 6.119,
       "python/airflow/s3.py": 6.488,
-      "python/airflow/scheduler_job_runner.py": 5.722
+      "python/airflow/scheduler_job_runner.py": 5.721
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0.0,
@@ -3613,7 +3613,7 @@
       "python/fastapi/fastapi/params.py": 6.73,
       "python/fastapi/fastapi/requests.py": 5.655,
       "python/fastapi/fastapi/responses.py": 6.361,
-      "python/fastapi/fastapi/routing.py": 7.634,
+      "python/fastapi/fastapi/routing.py": 7.625,
       "python/fastapi/fastapi/sse.py": 7.209,
       "python/fastapi/fastapi/staticfiles.py": 5.706,
       "python/fastapi/fastapi/templating.py": 5.706,
@@ -3643,7 +3643,7 @@
       "python/fastapi/tests/test_callable_endpoint.py": 4.792,
       "python/fastapi/tests/test_compat.py": 5.614,
       "python/fastapi/tests/test_computed_fields.py": 6.454,
-      "python/fastapi/tests/test_custom_middleware_exception.py": 6.18,
+      "python/fastapi/tests/test_custom_middleware_exception.py": 5.946,
       "python/fastapi/tests/test_custom_route_class.py": 5.874,
       "python/fastapi/tests/test_custom_schema_fields.py": 5.075,
       "python/fastapi/tests/test_custom_swagger_ui_redirect.py": 5.834,
@@ -3801,7 +3801,7 @@
       "python/fastapi/tests/test_starlette_exception.py": 4.977,
       "python/fastapi/tests/test_starlette_urlconvertors.py": 6.527,
       "python/fastapi/tests/test_stream_bare_type.py": 6.568,
-      "python/fastapi/tests/test_stream_cancellation.py": 7.157,
+      "python/fastapi/tests/test_stream_cancellation.py": 7.079,
       "python/fastapi/tests/test_stream_json_validation_error.py": 6.639,
       "python/fastapi/tests/test_strict_content_type_app_level.py": 6.044,
       "python/fastapi/tests/test_strict_content_type_nested.py": 5.789,
@@ -3826,7 +3826,7 @@
       "python/fastapi/tests/test_webhooks_security.py": 6.152,
       "python/fastapi/tests/test_wrapped_method_forward_reference.py": 5.995,
       "python/fastapi/tests/test_ws_dependencies.py": 7.441,
-      "python/fastapi/tests/test_ws_router.py": 6.959,
+      "python/fastapi/tests/test_ws_router.py": 6.841,
       "python/fastapi/tests/utils.py": 5.161
     },
     "python/homeassistant_anthropic": {

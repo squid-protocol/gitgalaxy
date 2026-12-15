@@ -144,7 +144,8 @@ def _elixir_file_calls(code: str, sats: list[Any]) -> None:
                 continue  # `@doc """` text, not the code of the function above it
             for hole in _holes(text):
                 found += _call_names(hole, own)
-        head = _DEFDELEGATE.match(code, _INDENT.match(code, start, end).end(), end)
+        blank = _INDENT.match(code, start, end)
+        head = _DEFDELEGATE.match(code, blank.end() if blank else start, end)
         if head:
             rest = code[head.end() : min(end, head.end() + 400)]
             rest = re.split(r"\n[ \t]*(?:@|def|end\b)", rest, maxsplit=1)[0]

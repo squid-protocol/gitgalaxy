@@ -595,7 +595,8 @@ _ELIXIR_DEFMODULE = re.compile(r"^([ \t]*)defmodule[ \t]+([A-Z][\w.]*)[ \t]+do\b
 def _enclosing_elixir_module(content: str, pos: int) -> str:
     """#10700: the module a `__MODULE__` at `pos` names: the `defmodule`s above it that are indented less than its
     line, joined (a nested `defmodule Inner` inside `Outer` is `Outer.Inner`). "" when none opens above it."""
-    pos = _LEADING_BLANK.match(content, pos).end()  # a match may open on the blank before its keyword
+    blank = _LEADING_BLANK.match(content, pos)
+    pos = blank.end() if blank else pos  # a match may open on the blank before its keyword
     line = content.rfind("\n", 0, pos) + 1
     here = len(content[line:pos].expandtabs())
     stack: list[tuple[int, str]] = []

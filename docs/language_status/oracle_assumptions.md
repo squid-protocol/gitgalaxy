@@ -234,7 +234,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W6 | MQ | MQCONN / MQCONNX (CNO v1) / MQDISC / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE / MQCMIT / MQBACK / MQINQ from CICS or batch; every other MQI call refused by name | REFUSED | yes (carddemo-codate01, #4892) |
 | W7 | MQ | CONVERT with the message's own CCSID and encoding (MQCCSI_Q_MGR: the queue manager's, stated, default 37) is a no-op; any conversion refused | REFUSED | yes (carddemo-codate01, #4892) |
 | W8 | MQ | DEFAULT_CONTEXT: PutApplType MQAT_CICS, PutDate / PutTime the case clock as GMT, UserIdentifier / AccountingToken / PutApplName placeholders; NO_CONTEXT blank | ASSUMED | yes (carddemo-codate01, #4892) |
-| W9 | MQ | estate-crucible MQSA / MQBR carry stand-in MQ copybooks (MQSMD, MQSOD, MQSGMO, MQSPMO, MQSCNO, MQSSD and the rest) written from public IBM MQ 9.3 / 9.4 documentation, with the planted MQI calls beyond OPEN / GET / PUT1 / CLOSE; MQBEGIN and MQSTAT are not planted (no z/OS statement); none of it is translator support | ASSUMED | no (level estate only: no engine or translator path reads these copybooks as MQ support; W1 / W6 stand for the translator) |
+| W9 | MQ | estate-crucible MQSA / MQBR carry stand-in MQ copybooks (MQSMD, MQSOD, MQSGMO, MQSPMO, MQSCNO, MQSSD and the rest) written from public IBM MQ 9.3 / 9.4 documentation, with the planted MQI calls beyond OPEN / GET / PUT1 / CLOSE; MQBEGIN is not planted (no z/OS statement) and MQSTAT is plantable on z/OS (stub rows, 2026-12-15) but not yet planted; none of it is translator support | ASSUMED | no (level estate only: no engine or translator path reads these copybooks as MQ support; W1 / W6 stand for the translator) |
 | W10 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java) and translator (det/mq.py) accept MQCONN and MQDISC as IBM documents them for a CICS application: MQCONN answers MQHC_DEF_HCONN, a repeat is MQCC_WARNING / MQRC_ALREADY_CONNECTED, MQDISC changes nothing; an Hconn other than 0 is MQRC_HCONN_ERROR on every call | ASSUMED | yes (translator and runtime models; no burned CICS program calls MQCONN / MQDISC) |
 | W11 | MQ | under MODE BATCH in mq.cfg, oracle (ggmq.c), runtime (QueueManager.java / BatchMq.java) and translator (det/mq.py) support batch MQCONN, MQDISC, MQOPEN, MQGET, MQPUT, MQPUT1, MQCLOSE, MQCMIT and MQBACK (2/2012 under CICS), normal-end commit and abnormal-end backout | ASSUMED | yes (translator and runtime models; no burned batch program calls MQ yet) |
 | W12 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java / BatchMq.java) and translator (det/mq.py) support MQCONNX with MQCNO v1 (MQCNO_NONE / MQCNO_STANDARD_BINDING only) and MQMD v2 with default grouping fields; stand-in copybooks CMQCNOV, CMQMD2V, CMQPDV, CMQSTSV, CMQCBDV and CMQSDV are shipped from IBM MQ 9.4 field tables | ASSUMED | yes (translator, runtime models and stand-in copybooks; no burned program calls MQCONNX yet) |
@@ -8357,8 +8357,24 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   The key asserts call shapes, the COPYs, handle widths and copybook field lengths only; no queue behaviour is modelled or proven.
 - **Per-call z/OS check, not a blanket.** A verb is planted only when an IBM page for it, or for its structure, documents z/OS
   use. Not planted, with the reason: MQPUT with a distribution list (MQPUT page: "Not supported on IBM MQ for z/OS"); MQSTAT
-  (the MQSTAT, MQSTS and copy-file pages give no z/OS statement, slices 8 and 10); **MQBEGIN** (slice 12: IBM MQ 9.4 *Developing applications*, "Sync point calls", read 2026-12-07: "IBM MQ for z/OS provides the MQCMIT and MQBACK calls", with RRS use "MQCMIT and MQBACK or SRRCMIT and SRRBACK"; MQ's own global unit of work started by MQBEGIN is described under "Global units of work on AIX, Linux, and Windows"; the z/OS unit-of-work calls are planted in `MQSARRS` / `MQSABKO`, H-0111 / H-0113). The MQBEGIN page's COBOL form,
+  (slices 8 and 10 found no z/OS statement; superseded by the 2026-12-15 check below: the call-names table lists z/OS stubs); **MQBEGIN** (slice 12: IBM MQ 9.4 *Developing applications*, "Sync point calls", read 2026-12-07: "IBM MQ for z/OS provides the MQCMIT and MQBACK calls", with RRS use "MQCMIT and MQBACK or SRRCMIT and SRRBACK"; MQ's own global unit of work started by MQBEGIN is described under "Global units of work on AIX, Linux, and Windows"; the z/OS unit-of-work calls are planted in `MQSARRS` / `MQSABKO`, H-0111 / H-0113). The MQBEGIN page's COBOL form,
   `CALL 'MQBEGIN' USING HCONN, BEGINOPTIONS, COMPCODE, REASON`, is the shape to plant when a z/OS release page confirms it.
+- **MQSTAT / MQBEGIN z/OS check, redone 2026-12-15 (slice 13, IBM MQ 9.4 *Developing applications* and *Developing
+  applications reference*, read from the IBM PDFs `mq94.develop` / `mq94.refdev`; the ibm.com/docs HTML is JS-only and no
+  rendering browser was available to this run, so the PDF text stands in for the page).**
+  - **MQSTAT: z/OS use is stated; plantable.** *Developing applications*, Table "Call names for dynamic linking": `MQSTAT` has a
+    batch stub `CSQBSTAT`, a CICS stub `CSQCSTAT` and an IMS entry `MQSTAT`; footnote 1: the CICS stub is available only with CICS TS
+    3.2 or later and the CICS-supplied stub. *Reference*, "MQSTAT - Retrieve status information": on z/OS for CICS applications
+    MQCONN can be omitted with `MQHC_DEF_HCONN`; `MQSTAT_TYPE_ASYNC_ERROR` has no platform limit; `MQSTAT_TYPE_RECONNECTION` and
+    `MQSTAT_TYPE_RECONNECTION_ERROR` are client-connection only (other connections fail `MQRC_ENVIRONMENT_ERROR`, 2012). So a
+    batch `CALL 'MQSTAT' USING HCONN, STSTYPE, MQSTS, COMPCODE, REASON` with `MQSTAT_TYPE_ASYNC_ERROR` is the shape to plant in
+    `MQSA`; the reconnection types stay unplanted. Planting it is an estate-crucible change (companion slice), not done here.
+  - **MQBEGIN: no z/OS statement; stays unplanted.** The same Table has no `MQBEGIN` row for batch, CICS or IMS; *Developing
+    applications*, "Sync point calls": "IBM MQ for z/OS provides the MQCMIT and MQBACK calls"; *Reference*, "MQBEGIN - Begin
+    unit of work", usage notes 1-6: the call names no z/OS behaviour (a queue-manager-coordinated global unit of work uses
+    resource managers "defined in the queue manager configuration file"; an externally coordinated unit fails with
+    `MQRC_ENVIRONMENT_ERROR`; usage 6 lists IBM i only). IBM never says "unsupported on z/OS": the case rests on absence from three
+    places and is **ASSUMED**, not stated.
 - **Sources.** https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqbegin-begin-unit-work (MQBEGIN; the COBOL form) and
   https://www.ibm.com/docs/en/ibm-mq/9.4?topic=reference-sync-point-calls (platform list); local copies `mq94.develop` and `mq94.refdev`.
 - **What we assume.** That a stand-in laid out from the reference's field tables has IBM's byte offsets (the key asserts field

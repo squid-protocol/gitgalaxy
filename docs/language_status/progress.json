@@ -1,5 +1,5 @@
 {
- "commit": "162d7405c",
+ "commit": "0cc3fb9a5",
  "components": {
   "capabilities": {
    "groups": [
@@ -848,7 +848,7 @@
      "closed": 6,
      "closed_caught": 838,
      "closed_survived": 941,
-     "equivalent": 4151,
+     "equivalent": 4182,
      "l5": 6,
      "measured": 69,
      "mutants": 32796,
@@ -858,7 +858,7 @@
      "sampled": 19866,
      "sampled_pct": 60.6,
      "survived": 13537,
-     "unreachable": 333
+     "unreachable": 337
     }
    },
    "total": {
@@ -1192,16 +1192,16 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-15T14:06:42Z",
+  "as_of": "2026-12-15T14:56:20Z",
   "core": {
    "closed": 281,
-   "open": 12,
-   "total": 293
+   "open": 13,
+   "total": 294
   },
   "core_last_window": {
    "closed": 9,
-   "net_closed": 6,
-   "opened": 3
+   "net_closed": 5,
+   "opened": 4
   },
   "core_milestone": {
    "closed": 51,
@@ -1216,7 +1216,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "14 days",
+  "eta": "18 days",
   "frontier": {
    "closed": 162,
    "found_last_window": 0,
@@ -1230,8 +1230,8 @@
    "total": 38
   },
   "infra": {
-   "closed": 576,
-   "open": 39,
+   "closed": 577,
+   "open": 38,
    "total": 615
   },
   "measured": true,
@@ -1314,9 +1314,9 @@
     "total": 13
    },
    {
-    "closed": 116,
+    "closed": 117,
     "number": 14,
-    "open": 19,
+    "open": 18,
     "title": "Compiler call-graph comparison",
     "total": 135
    },
@@ -1442,9 +1442,9 @@
    {
     "closed": 7,
     "number": 33,
-    "open": 5,
+    "open": 6,
     "title": "Training Montage 2 \ud83c\udfcb\ufe0f \u2014 Prepping for Blind Draw 2",
-    "total": 12
+    "total": 13
    },
    {
     "closed": 34,

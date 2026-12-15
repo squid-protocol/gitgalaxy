@@ -2255,6 +2255,41 @@ def _kotlin_apply_spans(text: str) -> list[tuple[int, int, str, str | None]]:
     return spans
 
 
+def _solidity_class_parents(stream: str, name_end: int, body_end: int) -> list[str]:
+    """#10707: the base contracts of a Solidity header (`contract C is A, B(1, x), ns.D {`), names only, leaf form.
+
+    The base list runs from `is` to the body's `{`; a base's constructor arguments are dropped by balancing parens.
+    """
+    limit = min(len(stream), body_end, name_end + 3000)
+    head = re.match(r"\s*is\b", stream[name_end:limit])
+    if not head:
+        return []
+    i = name_end + head.end()
+    depth = 0
+    start = i
+    parents: list[str] = []
+
+    def take(piece: str) -> None:
+        m = re.match(r"\s*([A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*)*)", piece)
+        if m:
+            parents.append(re.sub(r"\s+", "", m.group(1)).rsplit(".", 1)[-1])
+
+    while i < limit:
+        ch = stream[i]
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth = max(depth - 1, 0)
+        elif depth == 0 and ch == ",":
+            take(stream[start:i])
+            start = i + 1
+        elif depth == 0 and ch in "{;":
+            take(stream[start:i])
+            break
+        i += 1
+    return list(dict.fromkeys(parents))
+
+
 def _kotlin_class_parents(stream: str, name_end: int, body_end: int) -> list[str]:
     """Extract Kotlin supertype names from a class/interface/object header after the name,
     stepping over `<...>` type parameters and `(...)` primary constructors (`class ClassName(...) : TypeName(...), Comparable<ClassName> {`)."""
@@ -7373,6 +7408,8 @@ class StructuralExtractor:
                     classes[-1]["inheritance"] = _crystal_class_ancestors(
                         class_safe_stream, start_idx, match.end(), end_idx
                     )
+                elif self.primary_lang_id == "solidity" and not inheritance:
+                    classes[-1]["inheritance"] = _solidity_class_parents(class_safe_stream, match.end(), end_idx)
                 elif self.primary_lang_id == "kotlin" and not inheritance and name != "Anonymous_Class":
                     classes[-1]["inheritance"] = _kotlin_class_parents(class_safe_stream, match.end(), end_idx)
                 elif self.primary_lang_id == "cpp" and name != "Anonymous_Class":

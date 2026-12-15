@@ -229,7 +229,9 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   LOW-VALUES is `Cobol.text(item, CS).equals(...)`, the value padded or repeated to the item's width; of two `PIC X` items of one width it is
   `java.util.Arrays.equals` on their bytes (a lifted `String` operand keeps the runtime). SPACES and LOW-VALUES
   equality on any other operand (a group, a subscript, a reference modification, a zoned number) is
-  `Cobol.text(operand, CS).matches(...)`; an ordering keeps the runtime.
+  `Cobol.text(operand, CS).matches(...)`; an ordering keeps the runtime. Literal equality on those operands is the
+  same `equals` where the width is fixed (a subscript, a reference modification of constant length, a `--groups`
+  helper); a numeric comparison, a longer literal and a collating sequence keep the runtime.
 - **C. Cleanup-pass work** (det only if it falls out cheaply): #10907 domain records and enums, #10908
   constructors and lists, #10909 house idioms, #10911 inlining, #10915 naming and class boundaries.
 - **D. Det control-flow tail (low):** #10902, #10903, #10904 — the cleanup pass can restructure these under the proof.

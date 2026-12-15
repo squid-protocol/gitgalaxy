@@ -3766,7 +3766,9 @@
     "le/Ceecond.java:handler",
     "le/Ceecond.java:put",
     "le/Ceecond.java:get",
-    "le/Ceecond.java:call"
+    "le/Ceecond.java:call",
+    "le/Ceecond.java:hdlrAddress",
+    "le/Ceecond.java:register"
    ],
    "site": "le/Ceecond.java:hdlr",
    "ibm": {
@@ -5071,7 +5073,9 @@
     "setAddress",
     "advancePointer",
     "copyPointer",
-    "build"
+    "build",
+    "addressOf",
+    "ownBlock"
    ],
    "ibm": {
     "doc": "mvs-da",
@@ -5081,7 +5085,8 @@
    "options": [],
    "register": [
     "A2",
-    "C9"
+    "C9",
+    "L8"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"

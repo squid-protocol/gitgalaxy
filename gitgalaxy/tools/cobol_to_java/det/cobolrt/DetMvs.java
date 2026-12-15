@@ -63,7 +63,6 @@ public final class DetMvs {
 
     /** SET ptr TO ADDRESS OF item, for an LE handler's token (register L8, ASSUMED): a handle of the item's bytes, in
      *  a block range apart from the control blocks. It is no address: only SET ADDRESS OF reads it. */
-    // [rule RT-LE-CONDITION-HANDLING]
     public static synchronized void addressOf(Field ptr, Field item) {
         byte[] bytes = item.storage().bytes;
         Integer n = OWN_IDS.get(bytes);

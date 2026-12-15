@@ -468,7 +468,7 @@ class Gen:
         it = self.resolve(E.Ref(name.upper()))
         if getattr(it, "section", None) == "LINKAGE" and getattr(it, "level", None) == 1:
             return self.address_record(name), False
-        sections = ("WORKING-STORAGE", "LINKAGE")
+        sections: tuple[str, ...] = ("WORKING-STORAGE", "LINKAGE")
         if self.le_registers and self.cics is None:  # #11114: an LE token may point at the caller's LOCAL-STORAGE
             sections += ("LOCAL-STORAGE",)
         if getattr(it, "section", None) not in sections:
@@ -2345,10 +2345,10 @@ class Gen:
                 raise Untranslatable(f"CALL {prog}: the routine {r.name} is not a PROCEDURE-POINTER item")
             out_args.append(self.le_slot(ptr.name))
             if prog == "CEEHDLR":
-                token, address = self.le_token(ptr.name, args[1][1])
-                if address:
+                token = self.le_token(ptr.name, args[1][1])
+                if token:
                     meth = "hdlrAddress"
-                out_args.append(token if address else item(args[1][1], 4, "token"))
+                out_args.append(token or item(args[1][1], 4, "token"))
         else:
             out_args.append(item(args[0][1], 12, "condition token", omit=False))
             if args[1][1] is not None:
@@ -2357,9 +2357,9 @@ class Gen:
         self.le_frame = True
         return [f"{ind}__PACKAGE__.cobolrt.le.Ceecond.task().{meth}({', '.join(out_args)});"]
 
-    def le_token(self, routine: str, a) -> tuple[str | None, bool]:
-        """#11114 (register L8, ASSUMED): CEEHDLR's token that is a POINTER item of a batch unit: (its Field, True),
-        else (None, False). Its kind must be the one every handler SET TO ENTRY for this routine takes: the handler
+    def le_token(self, routine: str, a) -> str | None:
+        """#11114 (register L8, ASSUMED): CEEHDLR's token that is a POINTER item of a batch unit: its Field,
+        else None. Its kind must be the one every handler SET TO ENTRY for this routine takes: the handler
         reads the bytes as its own parameter says."""
         it = self.resolve(a) if isinstance(a, E.Ref) else None
         address = it is not None and it.usage == "POINTER" and not a.subscripts and a.refmod is None
@@ -2372,7 +2372,7 @@ class Gen:
                 raise Untranslatable(
                     f"CALL CEEHDLR: the token {name} is not what the LE handler {target} takes ({takes}; register L8)"
                 )
-        return (self.pointer_item(a.name, a) if address else None), address
+        return self.pointer_item(a.name, a) if address else None
 
     def _cond_body(self, cn: L.Item, subscripts=()) -> str:
         if cn.parent is not None and id(cn.parent) in self.lifted and not subscripts:

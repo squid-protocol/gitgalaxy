@@ -42,7 +42,7 @@ SCHEMA_VERSION = 6
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
                     "QUEUE", "QNAME", "ITEM", "ABCODE", "CHANNEL", "CONTAINER", "MAP", "MAPSET", "RESP")  # fmt: skip
 
-_EXEC = re.compile(r"\bEXEC\s+(CICS|SQL|DLI)\b(.*?)\bEND-EXEC\b", re.I | re.S)
+_EXEC = re.compile(r"\bEXEC\s+(CICS|SQL|DLI)\b((?:(?!\bEXEC\b).)*?)\bEND-EXEC\b", re.I | re.S)
 _SELECT = re.compile(
     r"(?<![A-Z0-9-])SELECT\s+(?:OPTIONAL\s+)?([A-Z0-9-]+)\s+ASSIGN\s+(?:TO\s+)?(\S+?)\s*(?:\.|\s)", re.I
 )

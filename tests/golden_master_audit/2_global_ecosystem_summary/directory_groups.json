@@ -2098,10 +2098,10 @@
       "avg_exposures": {
         "api_exposure": 1.76,
         "churn": 0.0,
-        "cognitive_load": 14.76,
+        "cognitive_load": 14.75,
         "concurrency": 9.24,
         "dead_code": 0.0,
-        "documentation": 88.54,
+        "documentation": 88.44,
         "safety_score": 5.99,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -2111,7 +2111,7 @@
         "verification": 50.9
       },
       "file_count": 16,
-      "total_mass": 3455.48
+      "total_mass": 3456.98
     },
     "elixir/elixir_tests": {
       "avg_exposures": {
@@ -3447,8 +3447,8 @@
       "avg_exposures": {
         "api_exposure": 4.16,
         "churn": 0.0,
-        "cognitive_load": 15.08,
-        "concurrency": 13.24,
+        "cognitive_load": 15.23,
+        "concurrency": 13.53,
         "dead_code": 0.0,
         "documentation": 59.72,
         "safety_score": 48.81,
@@ -3460,7 +3460,7 @@
         "verification": 50.59
       },
       "file_count": 8,
-      "total_mass": 1633.74
+      "total_mass": 1634.74
     },
     "javascript": {
       "avg_exposures": {

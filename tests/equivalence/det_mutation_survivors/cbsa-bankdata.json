@@ -162,9 +162,9 @@
    "before": "f233_NUMBER_OF_ACCOUNTS = Cobol.zoned(v36, 8, 0, false, false, CS);",
    "after": "f233_NUMBER_OF_ACCOUNTS = Cobol.zoned(v36, 9, 0, false, false, CS);",
    "verdict": "case-gap",
-   "reason": "a ninth digit of NUMBER-OF-ACCOUNTS shows only beyond 99999999 accounts, more customers than a test run can create",
+   "reason": "NUMBER-OF-ACCOUNTS (8 digits, ADD 1 ... GIVING with no ON SIZE ERROR, l.871) shows a ninth digit only after 100,000,000 accounts; each customer gets 1 to 4, so at least 25,000,000 customers in one run, each a VSAM write plus Db2 inserts: no test run can create them. PARM seeds 7 and 11 over 1-40 customers did not separate it. Open, not equivalent: a run of that size would show it",
    "tried": [
-    "parm-forty-customers"
+    "seed-11-forty-customers"
    ]
   },
   {
@@ -174,9 +174,9 @@
    "before": "if (true) return GOTO | 14;",
    "after": "if (!(true)) return GOTO | 14;",
    "verdict": "case-gap",
-   "reason": "skipping GO TO GOD999 shows only when the OPENED-DATE-ATTEMPTS > 100 test after it is true, which needs 100 failed date draws",
+   "reason": "skipping GO TO GOD999 (l.1101) shows only when the OPENED-DATE-ATTEMPTS > 100 test after it is true: 100 failed opened-date draws in a row, probability under 15^-100 (the GOD010:917:true outcome of mainframe-evidence-policy section 9, netted for branches, not mutants). PARM seeds 7 and 11 did not reach it. Open: needs an owner ruling to net it as practically unreachable",
    "tried": [
-    "parm-forty-customers"
+    "seed-11-forty-customers"
    ]
   },
   {
@@ -186,7 +186,10 @@
    "before": "if (f178_OPENED_DATE_ATTEMPTS.compareTo(D100) > 0) {",
    "after": "if (f178_OPENED_DATE_ATTEMPTS.compareTo(D100) >= 0) {",
    "verdict": "case-gap",
-   "reason": "> against >= 100 differs when exactly 100 draws fail in a row, which no seed found so far produces"
+   "reason": "> against >= 100 (l.1104) differs only when exactly 100 draws fail in a row, probability under 15^-100; PARM seeds 7 and 11 over 1-40 customers did not reach it (the section 9 path, which nets branches, not mutants). Open: needs an owner ruling to net it as practically unreachable",
+   "tried": [
+    "seed-11-forty-customers"
+   ]
   },
   {
    "id": "6f8ca132be",
@@ -195,7 +198,10 @@
    "before": "Cobol.move(f12_CUSTOMER_BIRTH_MONTH, f36_HV_ACCOUNT_OPENED_MONTH, CS);",
    "after": "/* Cobol.move(f12_CUSTOMER_BIRTH_MONTH, f36_HV_ACCOUNT_OPENED_MONTH, CS); */",
    "verdict": "case-gap",
-   "reason": "inside IF OPENED-DATE-ATTEMPTS > 100: needs 100 failed date draws in a row (practically unreachable; ruling section 9 nets branches, not mutants)"
+   "reason": "the MOVE of CUSTOMER-BIRTH-MONTH (l.1110) is inside IF OPENED-DATE-ATTEMPTS > 100: 100 failed opened-date draws in a row, probability under 15^-100 (section 9 nets the branch GOD010:917:true, not its mutants). PARM seeds 7 and 11 did not reach it. Open: needs an owner ruling to net it as practically unreachable",
+   "tried": [
+    "seed-11-forty-customers"
+   ]
   },
   {
    "id": "af51b4e783",

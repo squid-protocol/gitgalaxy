@@ -12,6 +12,175 @@
  "case": "cruc-hc-file-read-set",
  "survivors": [
   {
+   "id": "2d76d6d6ba",
+   "op": "LIT",
+   "line": 58,
+   "before": "\"MA==\"));",
+   "after": "\"XA==\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_WS_N follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "788cba5777",
+   "op": "LIT",
+   "line": 68,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE's initial image byte is read only by a store that precedes it: HCRDST never names RETURN-CODE, so another initial byte is never seen",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "0d96c0c24a",
+   "op": "CON",
+   "line": 92,
+   "before": "private final Field f24_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+   "after": "private final Field f24_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTASKN or bytes 12-19 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7ca157173b",
+   "op": "COR",
+   "line": 116,
+   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
+   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
+   "verdict": "equivalent",
+   "reason": "undefinableFile(name) is false for HCRS (a name with no blank before its last character) and undefinedInRegion(HCRS) is false as the file is defined, so || and && both give false on every input the program reaches",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "af4995601f",
+   "op": "LIT",
+   "line": 120,
+   "before": "case \"HCRS\" -> new DetCics.Store<LsRec>(lsRecRepository::findAll, e -> e.toRecord(CS), b -> LsRec.fromRecord(b, CS), e -> task.write(\"HCRS\", () -> lsRecRepository.save(e)), e -> task.write(\"HCRS\", () -> lsRecRepository.delete(e)), 0, 4, CS).withLengths(CicsTask.recordLengths(\"LsRec\"));",
+   "after": "case \"HCRS\" -> new DetCics.Store<LsRec>(lsRecRepository::findAll, e -> e.toRecord(CS), b -> LsRec.fromRecord(b, CS), e -> task.write(\"HCRS\", () -> lsRecRepository.save(e)), e -> task.write(\"HCRS\", () -> lsRecRepository.delete(e)), 0, 4, CS).withLengths(CicsTask.recordLengths(\"XsRec\"));",
+   "verdict": "equivalent",
+   "reason": "CicsTask.recordLengths(entity) returns null for an entity with no entry (a fixed-length file); the case's file is a fixed 16-byte KSDS and no command passes LENGTH, so a null map and a missing one answer alike",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "f633eec8b6",
+   "op": "LIT",
+   "line": 121,
+   "before": "default -> throw new Hole(\"CICS file \" + n + \": no store in the generated project\");",
+   "after": "default -> throw new Hole(\"XICS file \" + n + \": no store in the generated project\");",
+   "verdict": "unreachable",
+   "reason": "the default branch of the store switch is reached only for a file other than HCRS; HCRDST names only HCRS in every command, so the Hole text is never built",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "07a51f4c91",
+   "op": "CON",
+   "line": 126,
+   "before": "java.util.Map.entry(\"LOG-W\", 7),",
+   "after": "java.util.Map.entry(\"LOG-W\", 8),",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS map is read only through paragraph(name) from resolveCondition, which needs an abend label or a HANDLE label; HCRDST has no HANDLE CONDITION/ABEND, and its performs use literal numbers, so the LOG-W entry is never looked up",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "88e73817ea",
+   "op": "LIT",
+   "line": 126,
+   "before": "java.util.Map.entry(\"LOG-W\", 7),",
+   "after": "java.util.Map.entry(\"XOG-W\", 7),",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS map is read only through paragraph(name) from resolveCondition, which needs an abend label or a HANDLE label; HCRDST has no HANDLE CONDITION/ABEND, and its performs use literal numbers, so the LOG-W entry is never looked up",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "5001ef5820",
+   "op": "DEL",
+   "line": 159,
+   "before": "System.arraycopy(IMAGE_s_LS_REC, 0, s_LS_REC.bytes, 0, IMAGE_s_LS_REC.length);",
+   "after": "/* System.arraycopy(IMAGE_s_LS_REC, 0, s_LS_REC.bytes, 0, IMAGE_s_LS_REC.length); */",
+   "verdict": "equivalent",
+   "reason": "LS-REC is the SET target of every READ / READNEXT / READPREV SET: each re-points the block (setBlockAt) before LS-REC is read, and it is read only after a RESP=0 SET; the initial image copy is never seen",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "1587abc909",
+   "op": "CON",
+   "line": 203,
+   "before": "calen = DetCics.eibCalen(task, 20);",
+   "after": "calen = DetCics.eibCalen(task, 21);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "588cf39bb9",
    "op": "DEL",
    "line": 208,
@@ -21,6 +190,68 @@
    "reason": "heldKey is a map nothing puts into: clear() and get() see it empty (never-populated)",
    "tried": [
     "never-populated"
+   ]
+  },
+  {
+   "id": "2d5f6b1c8f",
+   "op": "DEL",
+   "line": 209,
+   "before": "calen = DetCics.eibCalen(task, 2);",
+   "after": "/* calen = DetCics.eibCalen(task, 2); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "c40e094db5",
+   "op": "NEG",
+   "line": 210,
+   "before": "} else if (ca instanceof CaboffWsSrc) {",
+   "after": "} else if (!(ca instanceof CaboffWsSrc)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds the store into EIBCALEN, which HCRDST never names and no output reads; DetCics.eibCalen has no side effect (the same shape as the eib-calen-unread entries stated for this program)",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "3c18abf4e7",
+   "op": "DEL",
+   "line": 211,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "/* calen = DetCics.eibCalen(task, 10); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "978959e5bb",
+   "op": "NEG",
+   "line": 214,
+   "before": "} else if (ca instanceof CaccsidWsAsc) {",
+   "after": "} else if (!(ca instanceof CaccsidWsAsc)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds the store into EIBCALEN, which HCRDST never names and no output reads; DetCics.eibCalen has no side effect (the same shape as the eib-calen-unread entries stated for this program)",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
    ]
   },
   {
@@ -57,6 +288,18 @@
    "reason": "f22_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "1682418148",
+   "op": "DEL",
+   "line": 215,
+   "before": "calen = DetCics.eibCalen(task, 6);",
+   "after": "/* calen = DetCics.eibCalen(task, 6); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
    ]
   },
   {
@@ -120,6 +363,185 @@
    ]
   },
   {
+   "id": "380e43be55",
+   "op": "CON",
+   "line": 217,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "calen = DetCics.eibCalen(task, 5);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "f76a8f3c21",
+   "op": "NEG",
+   "line": 220,
+   "before": "} else if (ca instanceof CachanWsReq) {",
+   "after": "} else if (!(ca instanceof CachanWsReq)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds the store into EIBCALEN, which HCRDST never names and no output reads; DetCics.eibCalen has no side effect (the same shape as the eib-calen-unread entries stated for this program)",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "0a94c5add3",
+   "op": "DEL",
+   "line": 225,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "d4570c1dfd",
+   "op": "NEG",
+   "line": 228,
+   "before": "} else if (ca instanceof CagcstWsPtr) {",
+   "after": "} else if (!(ca instanceof CagcstWsPtr)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds the store into EIBCALEN, which HCRDST never names and no output reads; DetCics.eibCalen has no side effect (the same shape as the eib-calen-unread entries stated for this program)",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "3363493fb1",
+   "op": "CON",
+   "line": 229,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "3b161edccc",
+   "op": "DEL",
+   "line": 233,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "3949dde7a7",
+   "op": "DEL",
+   "line": 237,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "/* calen = DetCics.eibCalen(task, 10); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "1e240efdf2",
+   "op": "NEG",
+   "line": 238,
+   "before": "} else if (ca instanceof PcconfWsState) {",
+   "after": "} else if (!(ca instanceof PcconfWsState)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds the store into EIBCALEN, which HCRDST never names and no output reads; DetCics.eibCalen has no side effect (the same shape as the eib-calen-unread entries stated for this program)",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "1c0ed5cc33",
+   "op": "CON",
+   "line": 243,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "0073a93804",
+   "op": "NEG",
+   "line": 246,
+   "before": "} else if (ca instanceof PcrcbWsNew1) {",
+   "after": "} else if (!(ca instanceof PcrcbWsNew1)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds the store into EIBCALEN, which HCRDST never names and no output reads; DetCics.eibCalen has no side effect (the same shape as the eib-calen-unread entries stated for this program)",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "1deae69d69",
+   "op": "DEL",
+   "line": 249,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "3fb2a2084d",
+   "op": "NEG",
+   "line": 250,
+   "before": "} else if (ca instanceof PcrclWsLinked) {",
+   "after": "} else if (!(ca instanceof PcrclWsLinked)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds the store into EIBCALEN, which HCRDST never names and no output reads; DetCics.eibCalen has no side effect (the same shape as the eib-calen-unread entries stated for this program)",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
    "id": "2ee771fc86",
    "op": "DEL",
    "line": 252,
@@ -129,6 +551,25 @@
    "reason": "local calen assigned at line 252 is never read in the rest of its method (local-unread)",
    "tried": [
     "local-unread"
+   ]
+  },
+  {
+   "id": "283c9a2879",
+   "op": "ROR",
+   "line": 253,
+   "before": "if (calen == 0 && task.linkArea() != null) {",
+   "after": "if (calen != 0 && task.linkArea() != null) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds the store into EIBCALEN, which HCRDST never names and no output reads; DetCics.eibCalen has no side effect (the same shape as the eib-calen-unread entries stated for this program)",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
    ]
   },
   {
@@ -153,6 +594,94 @@
    "reason": "local calen assigned at line 254 is never read in the rest of its method (local-unread)",
    "tried": [
     "local-unread"
+   ]
+  },
+  {
+   "id": "e253ab2313",
+   "op": "CON",
+   "line": 258,
+   "before": "perform(0, 7);",
+   "after": "perform(0, 8);",
+   "verdict": "equivalent",
+   "reason": "MAIN-PARA ends in an unconditional RETURN (throw Goback) after SEND TEXT, so perform(0, 8) cannot run past paragraph 7: the range's end is never reached",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "0d5ba46329",
+   "op": "DEL",
+   "line": 263,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
+   "id": "52f40a0f9b",
+   "op": "DEL",
+   "line": 267,
+   "before": "Cobol.swapTruncBinary(truncBefore);",
+   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
+   "verdict": "equivalent",
+   "reason": "the finally block restores the thread-local truncate-binary option: the run ends right after, every scan starts the option again, and no later task in the case reads it",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "197ba75bbc",
+   "op": "LIT",
+   "line": 275,
+   "before": "region.run(task, \"HCRDST\", this::runTask);",
+   "after": "region.run(task, \"XCRDST\", this::runTask);",
+   "verdict": "equivalent",
+   "reason": "the program name only labels the invoker of a LINK/XCTL event and the Programs.defined check, which compares it with itself; HCRDST issues no LINK, XCTL or ASSIGN PROGRAM, and abends (faulted SEND TEXT, WRITEQ TS) showed no difference",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "dbfdae086e",
+   "op": "DEL",
+   "line": 282,
+   "before": "lastAnswerBytes = task.returnedBytes();",
+   "after": "/* lastAnswerBytes = task.returnedBytes(); */",
+   "verdict": "equivalent",
+   "reason": "lastAnswerBytes is read only by the byte-carrying facade getter; no HCRDST scenario reads it and the COMMAREA of HCRDST is none",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
    ]
   },
   {
@@ -192,6 +721,75 @@
    ]
   },
   {
+   "id": "98656ebf2a",
+   "op": "ROR",
+   "line": 347,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "to >= 0 differs only when condition() returns -1, i.e. for a condition ignored by default (EOC, EXPIRED); IBM lists neither among SEND TEXT's conditions and the harness plans only TSIOERR/INVREQ/LENGERR/TERMERR on it (register X71), so condition() never returns -1 here",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "f6a8232b96",
+   "op": "NEG",
+   "line": 347,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "to >= 0 differs only when condition() returns -1, i.e. for a condition ignored by default (EOC, EXPIRED); IBM lists neither among SEND TEXT's conditions and the harness plans only TSIOERR/INVREQ/LENGERR/TERMERR on it (register X71), so condition() never returns -1 here",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "cdcd76b687",
+   "op": "CON",
+   "line": 353,
+   "before": "return 1;",
+   "after": "return 2;",
+   "verdict": "equivalent",
+   "reason": "line 353 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
+   "tried": [
+    "dead-after-throw"
+   ]
+  },
+  {
+   "id": "ebac556f2d",
+   "op": "LIT",
+   "line": 380,
+   "before": "DetCics.setBlockAt(task, f19_LS_REC, \"READ \" + \"HCRS\".stripTrailing(), read6.record(), false);",
+   "after": "DetCics.setBlockAt(task, f19_LS_REC, \"XEAD \" + \"HCRS\".stripTrailing(), read6.record(), false);",
+   "verdict": "equivalent",
+   "reason": "the key text only names the block setBlockAt installs for LS-REC; every later reader of LS-REC follows the SET that installs a block again under its own key, and a failing SET leaves LS-REC unread, so the label is never compared",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
    "id": "618c3ef592",
    "op": "CON",
    "line": 394,
@@ -216,27 +814,60 @@
    ]
   },
   {
-   "id": "a8537f5470",
-   "op": "NEG",
-   "line": 397,
-   "before": "if (to >= 0) return GOTO | to;",
-   "after": "if (!(to >= 0)) return GOTO | to;",
+   "id": "9f4ed3a93c",
+   "op": "CON",
+   "line": 400,
+   "before": "f4_WS_RESP = Cobol.binary(BigDecimal.valueOf(read8.resp()), 8, true, false, CS);",
+   "after": "f4_WS_RESP = Cobol.binary(BigDecimal.valueOf(read8.resp()), 9, true, false, CS);",
    "verdict": "equivalent",
-   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
+   "reason": "WS-RESP / WS-RESP2 hold a CICS response code (0..~130): the same value fits 8 or 9 binary digits, and no scenario or fault can produce a value of 10^8 or more (EIBRESP values are bounded by DFHRESP codes)",
    "tried": [
-    "flow-plumbing"
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
    ]
   },
   {
-   "id": "d639763d0c",
-   "op": "ROR",
-   "line": 397,
-   "before": "if (to >= 0) return GOTO | to;",
-   "after": "if (to < 0) return GOTO | to;",
+   "id": "e2cedec1c8",
+   "op": "LIT",
+   "line": 484,
+   "before": "if (rec21 != null) DetCics.setBlockAt(task, f19_LS_REC, \"BROWSE \" + \"HCRS\".stripTrailing(), rec21, true);",
+   "after": "if (rec21 != null) DetCics.setBlockAt(task, f19_LS_REC, \"BROWSE \" + \"XCRS\".stripTrailing(), rec21, true);",
    "verdict": "equivalent",
-   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
+   "reason": "the key text only names the block setBlockAt installs for LS-REC; every later reader of LS-REC follows the SET that installs a block again under its own key, and a failing SET leaves LS-REC unread, so the label is never compared",
    "tried": [
-    "flow-plumbing"
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "6aec059e50",
+   "op": "CON",
+   "line": 508,
+   "before": "return 4;",
+   "after": "return 5;",
+   "verdict": "unreachable",
+   "reason": "the return value 4 follows the unconditional RETURN's throw (or a GOTO) and is never delivered to the perform loop",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
    ]
   },
   {
@@ -261,6 +892,71 @@
    "reason": "f49_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "dec590c0bf",
+   "op": "CON",
+   "line": 534,
+   "before": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(task.resp2()), 8, true, false, CS);",
+   "after": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(task.resp2()), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-RESP / WS-RESP2 hold a CICS response code (0..~130): the same value fits 8 or 9 binary digits, and no scenario or fault can produce a value of 10^8 or more (EIBRESP values are bounded by DFHRESP codes)",
+   "tried": [
+    "back-faults",
+    "back-startbr-ioerr",
+    "back-startbr-notopen",
+    "fwd-endbr-ioerr-resp2",
+    "fwd-faults",
+    "nf-faults",
+    "nf-readnext-ok-endbr-ioerr",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "c6bb067fa1",
+   "op": "LIT",
+   "line": 558,
+   "before": "if (rec32 != null) DetCics.setBlockAt(task, f19_LS_REC, \"BROWSE \" + \"HCRS\".stripTrailing(), rec32, true);",
+   "after": "if (rec32 != null) DetCics.setBlockAt(task, f19_LS_REC, \"BROWSE \" + \"XCRS\".stripTrailing(), rec32, true);",
+   "verdict": "equivalent",
+   "reason": "the key text only names the block setBlockAt installs for LS-REC; every later reader of LS-REC follows the SET that installs a block again under its own key, and a failing SET leaves LS-REC unread, so the label is never compared",
+   "tried": [
+    "back-faults",
+    "fwd-faults",
+    "nf-faults",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "801ad64a9c",
+   "op": "CON",
+   "line": 573,
+   "before": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(task.resp2()), 8, true, false, CS);",
+   "after": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(task.resp2()), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-RESP / WS-RESP2 hold a CICS response code (0..~130): the same value fits 8 or 9 binary digits, and no scenario or fault can produce a value of 10^8 or more (EIBRESP values are bounded by DFHRESP codes)",
+   "tried": [
+    "back-faults",
+    "back-startbr-ioerr",
+    "back-startbr-notopen",
+    "fwd-endbr-ioerr-resp2",
+    "fwd-faults",
+    "nf-faults",
+    "nf-readnext-ok-endbr-ioerr",
+    "read-ioerr",
+    "send-text-invreq",
+    "send-text-ioerr",
+    "writeq-invreq",
+    "writeq-ioerr-browse"
    ]
   }
  ]

@@ -67,6 +67,8 @@ from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTI
 
 # #6266: the qualifier the detector gives a C++ constructor's bare initializer-list entry (`: Base(a)`, `: type(t)`)
 INIT_LIST_QUALIFIER = "<init>"
+# #10702: languages whose `Mod.f` qualifier names a module by its file's stem, with no import statement needed.
+_MODULE_PATH_LANGS = frozenset({"ocaml"})
 # #10128: the qualifier of a C++ `operator T()` call written in an expression.
 CONVERSION_CALL_QUALIFIER = "<conv>"
 # #8161 (X4): the `def_shape` of a C/C++ `static` free function (internal linkage: its own translation unit only)
@@ -1249,6 +1251,7 @@ _CONSTRUCTOR_NAMES: dict[str, tuple[str, ...]] = {
     "php": ("__construct",),
     "ruby": ("initialize",),
     "swift": ("init",),
+    "solidity": ("constructor",),
 }
 _CLASS_NAMED_CONSTRUCTOR_LANGS = frozenset({"java", "csharp", "cpp", "dart", "apex", "objective-c"})
 
@@ -2864,6 +2867,12 @@ def _resolve_one(
         via = list(firsts.values())
         if via:
             return "import", (_nearest_of(via, caller.parts) or min(via, key=lambda d: d.path))
+    if not local and caller.lang in _MODULE_PATH_LANGS:
+        # #10702: `Util.helper 1` names the module Util with no `open`: the file `util.ml` (its stem, case-folded).
+        # Only a free function of that one module answers; no such file in the scan is a library module (`List.map`).
+        via = [d for d in bucket.defs if d.owner_key is None and d.stem.casefold() == head.casefold()]
+        if via:
+            return "import", (_nearest_of(via, caller.parts) or min(via, key=lambda d: d.path))
     # #4991: `util.propertyKeyTypes.has(k)`: the receiver is a PROPERTY of the imported module (a
     # Set), not the module, so a built-in method name is the built-in, not `util.has`.
     member_builtin = (
@@ -4140,16 +4149,18 @@ def resolve_calls(
                     # so no bare call reaches the unit itself): recursion through the name, as before (#5699)
                     recursive.append(callee)
                     continue
-                if init_only and str(callee) in (foreign_aliases or {}).get(src_path, ()):
+                # #10707: a Solidity header entry is a base constructor or a modifier (`lock(2)`), never a data member
+                drop_init = init_only and lang != "solidity"
+                if drop_init and str(callee) in (foreign_aliases or {}).get(src_path, ()):
                     recursive.append(callee)  # `: Base(n)` of `using Base = std::vector<T>`: the library's constructor
                     continue
                 if (
-                    init_only
+                    drop_init
                     and str(callee) not in class_aliases
                     and not (bucket is not None and any(d.kind == "class" for d in bucket.defs))
                     and (dst is None or (dst.kind != "class" and dst.owner_key != _key(str(callee), lang)))
                 ) or (
-                    init_only
+                    drop_init
                     and bucket is not None
                     and _init_entry_not_a_base(
                         bucket, str(callee), lang, src_path, caller.dir, imports, closures, step, class_aliases
@@ -4160,7 +4171,12 @@ def resolve_calls(
                 cls = None
                 if dst is not None and dst.kind == "class":
                     # A constructor call reaches the class's constructor method.
-                    ctor = _constructor_of(index, dst, lang, imports=imports)
+                    # #10707: Solidity's `Helper(x)` is otherwise a cast; only a constructor-header entry runs the constructor
+                    ctor = (
+                        None
+                        if lang == "solidity" and not init_only
+                        else _constructor_of(index, dst, lang, imports=imports)
+                    )
                     if ctor is not None:
                         cls, dst = dst, ctor
                 if kind == "ctor" and (cls is None or dst is None):

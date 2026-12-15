@@ -60,6 +60,18 @@
    ]
   },
   {
+   "id": "ef2e3c4be1",
+   "op": "LIT",
+   "line": 43,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "b14107a7fd",
    "op": "LIT",
    "line": 45,
@@ -69,6 +81,32 @@
    "reason": "every read of image byte(s) [0] of s_DFHEIBLK follows a top-level Cobol.store in its own method (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "e05624cce8",
+   "op": "LIT",
+   "line": 49,
+   "before": "\"ICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"));",
+   "after": "\"XCAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"));",
+   "verdict": "equivalent",
+   "reason": "DFHCOMMAREA VALUE image: a run with a COMMAREA has the caller's bytes bound over it, and a run without one (EIBCALEN 0) never reads CA-STAGE or CA-TEXT, so the initial bytes are unobservable.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "251bc68075",
+   "op": "LIT",
+   "line": 53,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "unreachable",
+   "reason": "GG_RETURN_CODE is read only by the batch entry point runProgram(); PCIMML is a CICS program entered by a transaction or LINK, so no input of the program reaches that entry.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
    ]
   },
   {
@@ -327,6 +365,71 @@
    ]
   },
   {
+   "id": "4934ebcdfc",
+   "op": "CON",
+   "line": 68,
+   "before": "private final Field f21_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f21_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN scale in the EIB image: stored and read back consistently, only tested against 0.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "9aaf0d186b",
+   "op": "CON",
+   "line": 68,
+   "before": "private final Field f21_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f21_EIBCALEN = Field.binary(s_DFHEIBLK, 25, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN offset in the EIB image: the field is stored and read back consistently, and the program only tests it against 0.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "ecdcf95fda",
+   "op": "CON",
+   "line": 68,
+   "before": "private final Field f21_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f21_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN length in the EIB image: stored and read back consistently, only tested against 0.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "443b646b51",
+   "op": "CON",
+   "line": 71,
+   "before": "private final Field f45_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f45_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+   "verdict": "unreachable",
+   "reason": "GG_RETURN_CODE is read only by the batch entry point runProgram(); PCIMML is a CICS program entered by a transaction or LINK, so no input of the program reaches that entry.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "cdf971a1c9",
+   "op": "CON",
+   "line": 71,
+   "before": "private final Field f45_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f45_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
+   "verdict": "unreachable",
+   "reason": "GG_RETURN_CODE is read only by the batch entry point runProgram(); PCIMML is a CICS program entered by a transaction or LINK, so no input of the program reaches that entry.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
    "id": "18fbda77ba",
    "op": "ROR",
    "line": 80,
@@ -423,6 +526,32 @@
    ]
   },
   {
+   "id": "c8d4164474",
+   "op": "CON",
+   "line": 90,
+   "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
+   "after": "java.util.Map.entry(\"MAIN-PARA\", 1)",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS entry index: the map is used only to resolve HANDLE labels, and the program has no HANDLE.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "f104995348",
+   "op": "LIT",
+   "line": 90,
+   "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
+   "after": "java.util.Map.entry(\"XAIN-PARA\", 0)",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS entry name MAIN-PARA: the map is used only to resolve HANDLE labels, and the program has no HANDLE.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
    "id": "235a8e8d28",
    "op": "LIT",
    "line": 91,
@@ -473,19 +602,6 @@
    ]
   },
   {
-   "id": "0bcea7480f",
-   "op": "DEL",
-   "line": 98,
-   "before": "return;",
-   "after": "/* return; */",
-   "verdict": "harness-gap",
-   "reason": "DEL at line 98: removes the early return for a null DTO in in_PcimmlDfhcommarea. A null DTO then throws NullPointerException at the getCaStage call; only handleLink(null) gets there and the harness passes bytes or null COMMAREA through the byte[] path.",
-   "tried": [
-    "dto-ca-8-ff",
-    "dto-ca-9-text"
-   ]
-  },
-  {
    "id": "86dfc2609e",
    "op": "CON",
    "line": 100,
@@ -525,55 +641,18 @@
    ]
   },
   {
-   "id": "ed1c638c63",
-   "op": "CON",
-   "line": 100,
-   "before": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base + 0, 1, false), CS);",
-   "after": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base + 0, 2, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "CON at line 100: widens the CA-STAGE move to 2 bytes when a DTO is loaded, overwriting the first byte of CA-TEXT. DTO entry only; entered by no harness input (bytes only).",
+   "id": "0bcea7480f",
+   "op": "DEL",
+   "line": 104,
+   "before": "return;",
+   "after": "/* return; */",
+   "verdict": "unreachable",
+   "reason": "the `d == null` early return in in_PcimmlDfhcommarea: CommareaBinding.typed calls `in` only when type.isInstance(ca), which is false for null, so no input of the program reaches it.",
    "tried": [
-    "dto-ca-8-ff",
-    "dto-ca-9-text"
-   ]
-  },
-  {
-   "id": "1af526f89c",
-   "op": "CON",
-   "line": 101,
-   "before": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 7, false), CS);",
-   "after": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 8, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "CON at line 101: CA-TEXT copy widened to 8 bytes, running one past the 8-byte COMMAREA, when a DTO is loaded. DTO entry only; not compared.",
-   "tried": [
-    "dto-ca-8-ff",
-    "dto-ca-9-text"
-   ]
-  },
-  {
-   "id": "2022a0ae26",
-   "op": "ROR",
-   "line": 101,
-   "before": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 7, false), CS);",
-   "after": "Cobol.move(d.getCaText() != null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 7, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "ROR at line 101: the CA-TEXT null test is flipped when a DTO is loaded (non-null text replaced by \"\"). DTO entry only; harness never calls handleLink(PcimmlDfhcommarea).",
-   "tried": [
-    "dto-ca-8-ff",
-    "dto-ca-9-text"
-   ]
-  },
-  {
-   "id": "61920f7f99",
-   "op": "CON",
-   "line": 101,
-   "before": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 7, false), CS);",
-   "after": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 2, 7, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "CON at line 101: CA-TEXT copied to offset base+2 instead of +1 when a DTO is loaded. DTO entry only; not compared.",
-   "tried": [
-    "dto-ca-8-ff",
-    "dto-ca-9-text"
+    "dto-entry-empty-probe",
+    "dto-entry-overlong-probe",
+    "dto-entry-short-probe",
+    "dto-entry-stage-only-probe"
    ]
   },
   {
@@ -668,6 +747,66 @@
    ]
   },
   {
+   "id": "ed1c638c63",
+   "op": "CON",
+   "line": 106,
+   "before": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base + 0, 1, false), CS);",
+   "after": "Cobol.move(d.getCaStage() == null ? \"\" : d.getCaStage(), Field.alphanumeric(s, base + 0, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "the CA-STAGE copy-in widened to 2 bytes: the CA-TEXT copy-in at offset 1 follows at once and overwrites the second byte, and the program then moves 'LINKED!' over CA-TEXT.",
+   "tried": [
+    "dto-entry-empty-probe",
+    "dto-entry-overlong-probe",
+    "dto-entry-short-probe",
+    "dto-entry-stage-only-probe"
+   ]
+  },
+  {
+   "id": "1af526f89c",
+   "op": "CON",
+   "line": 107,
+   "before": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 7, false), CS);",
+   "after": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "the CA-TEXT copy-in length: the program's MOVE 'LINKED!' TO CA-TEXT overwrites the field before it is read or returned, and the 8-byte COMMAREA storage cuts a longer move.",
+   "tried": [
+    "dto-entry-empty-probe",
+    "dto-entry-overlong-probe",
+    "dto-entry-short-probe",
+    "dto-entry-stage-only-probe"
+   ]
+  },
+  {
+   "id": "2022a0ae26",
+   "op": "ROR",
+   "line": 107,
+   "before": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 7, false), CS);",
+   "after": "Cobol.move(d.getCaText() != null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 7, false), CS);",
+   "verdict": "equivalent",
+   "reason": "the CA-TEXT null test in the copy-in: the program's MOVE 'LINKED!' TO CA-TEXT overwrites CA-TEXT on every entry that has a COMMAREA, before it is read or returned.",
+   "tried": [
+    "dto-entry-empty-probe",
+    "dto-entry-overlong-probe",
+    "dto-entry-short-probe",
+    "dto-entry-stage-only-probe"
+   ]
+  },
+  {
+   "id": "61920f7f99",
+   "op": "CON",
+   "line": 107,
+   "before": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 1, 7, false), CS);",
+   "after": "Cobol.move(d.getCaText() == null ? \"\" : d.getCaText(), Field.alphanumeric(s, base + 2, 7, false), CS);",
+   "verdict": "equivalent",
+   "reason": "the CA-TEXT copy-in offset: the program's MOVE 'LINKED!' TO CA-TEXT overwrites the field before it is read or returned, so where the copied-in bytes landed is unobservable.",
+   "tried": [
+    "dto-entry-empty-probe",
+    "dto-entry-overlong-probe",
+    "dto-entry-short-probe",
+    "dto-entry-stage-only-probe"
+   ]
+  },
+  {
    "id": "55215c0929",
    "op": "DEL",
    "line": 126,
@@ -724,6 +863,32 @@
    ]
   },
   {
+   "id": "90ece66a04",
+   "op": "DEL",
+   "line": 129,
+   "before": "System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length); */",
+   "verdict": "equivalent",
+   "reason": "the arraycopy of the DFHCOMMAREA image: the same as its image bytes, overwritten by the bound COMMAREA or never read when EIBCALEN is 0.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "b4eb9420c2",
+   "op": "DEL",
+   "line": 130,
+   "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */",
+   "verdict": "equivalent",
+   "reason": "the arraycopy of the DFHEIBLK image: runTask stores every EIB field the program reads (EIBTRNID, EIBTRMID, EIBTASKN, EIBDATE, EIBTIME, EIBCALEN) before the program runs, and no other EIB byte is read.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
    "id": "d6c4e17c43",
    "op": "DEL",
    "line": 140,
@@ -777,6 +942,19 @@
     "nc-clear-ret-lengerr",
     "nc-pa2-ret-invreq2",
     "nc-pf12-ret-invreq9"
+   ]
+  },
+  {
+   "id": "44cdb6c1d2",
+   "op": "DEL",
+   "line": 157,
+   "before": "handlers.clear();",
+   "after": "/* handlers.clear(); */",
+   "verdict": "equivalent",
+   "reason": "handlers.clear: the program has no HANDLE verb, so handlers is always empty.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
    ]
   },
   {
@@ -920,6 +1098,19 @@
    ]
   },
   {
+   "id": "1b4f702baf",
+   "op": "ROR",
+   "line": 161,
+   "before": "Cobol.move(task.termid() == null ? \"\" : task.termid(), f18_EIBTRMID, CS);",
+   "after": "Cobol.move(task.termid() != null ? \"\" : task.termid(), f18_EIBTRMID, CS);",
+   "verdict": "equivalent",
+   "reason": "termid null guard: the program never reads EIBTRMID.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
    "id": "8e7c08f67e",
    "op": "DEL",
    "line": 166,
@@ -930,6 +1121,19 @@
    "tried": [
     "dto-ca-8-ff",
     "dto-ca-9-text"
+   ]
+  },
+  {
+   "id": "df675d2dfa",
+   "op": "ROR",
+   "line": 166,
+   "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
+   "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
+   "verdict": "equivalent",
+   "reason": "aid null guard: the program never reads EIBAID.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
    ]
   },
   {
@@ -997,6 +1201,83 @@
    ]
   },
   {
+   "id": "674c2c6b34",
+   "op": "CON",
+   "line": 170,
+   "before": ".typed(PcimmlDfhcommarea.class, 8, (dto, area) -> in_PcimmlDfhcommarea(dto, area, 0), (dto, area) -> fill_PcimmlDfhcommarea(dto, area, 0))",
+   "after": ".typed(PcimmlDfhcommarea.class, 9, (dto, area) -> in_PcimmlDfhcommarea(dto, area, 0), (dto, area) -> fill_PcimmlDfhcommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "typed() size 8 to 9: size only seeds EIBCALEN (an override wins) and EIBCALEN is only compared with 0, so 8 and 9 behave alike.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "6b122e41d5",
+   "op": "CON",
+   "line": 176,
+   "before": "perform(0, 0);",
+   "after": "perform(0, 1);",
+   "verdict": "equivalent",
+   "reason": "perform(0,1) for perform(0,0): p0 always ends in Goback, so run(1) is never called.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "f39119376b",
+   "op": "DEL",
+   "line": 182,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "case-gap",
+   "reason": "the tail caBack.run runs only when the task has not ended; the one input that could reach it (a failing RETURN under a DTO entry or LINK bytes) is judged port-differs on the harness, so no scenario separates it yet.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "c9c21852e2",
+   "op": "DEL",
+   "line": 186,
+   "before": "Cobol.swapTruncBinary(truncBefore);",
+   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
+   "verdict": "equivalent",
+   "reason": "swap restore: every runTask re-sets STD/NOPFD, and the case has no other program or caller to see the leftover.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "1412604331",
+   "op": "DEL",
+   "line": 187,
+   "before": "Cobol.swapNumprocPfd(pfdBefore);",
+   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
+   "verdict": "equivalent",
+   "reason": "swap restore: every runTask re-sets STD/NOPFD, and the case has no other program or caller to see the leftover.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "0fc168be22",
+   "op": "CON",
+   "line": 216,
+   "before": "protected int paragraphCount() { return 1; }",
+   "after": "protected int paragraphCount() { return 2; }",
+   "verdict": "equivalent",
+   "reason": "`next == 1` never reaches `next >= paragraphCount()`: no paragraph can end with `return 1;`, and every GO TO target is below 1 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "1f9e9a504d",
    "op": "LIT",
    "line": 217,
@@ -1021,6 +1302,97 @@
    ]
   },
   {
+   "id": "70e0c615ec",
+   "op": "CON",
+   "line": 232,
+   "before": "if (rr1[0] == 0) { caBack.run(); throw new Goback(); }",
+   "after": "if (rr1[1] == 0) { caBack.run(); throw new Goback(); }",
+   "verdict": "equivalent",
+   "reason": "rr1[1] for rr1[0]: RESP2 is one of IBM's 1/2/4/200 when RESP is non-zero (harness refusal X71) and 0 on success, far below the width the binary field truncates at.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "dd83047b8a",
+   "op": "CON",
+   "line": 235,
+   "before": "f1_WS_RESP = Cobol.binary(BigDecimal.valueOf(rr1[0]), 8, true, false, CS);",
+   "after": "f1_WS_RESP = Cobol.binary(BigDecimal.valueOf(rr1[0]), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "binary length 9 for the RESP2 field: RESP2 is at most 200 (X71), so the extra digit is never nonzero.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "1c78514062",
+   "op": "CON",
+   "line": 236,
+   "before": "f2_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(rr1[1]), 8, true, false, CS);",
+   "after": "f2_WS_RESP2 = Cobol.binary(BigDecimal.valueOf(rr1[1]), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "binary length 9 for the RESP field: RESP is a small condition number, so the extra digit is never nonzero.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "5d06059c6d",
+   "op": "LIT",
+   "line": 242,
+   "before": "CicsTask.TsResult ts2 = task.writeqTs(\"PCLOG\".strip(), DetCics.toRegion(DetCics.padded(f4_WS_LLOG, 13, \"WRITEQ TS\", CS), CS, REGION));",
+   "after": "CicsTask.TsResult ts2 = task.writeqTs(\"PCLOG\".strip(), DetCics.toRegion(DetCics.padded(f4_WS_LLOG, 13, \"XRITEQ TS\", CS), CS, REGION));",
+   "verdict": "equivalent",
+   "reason": "the WRITEQ TS label literal is used only in the padded-length error message, which no scenario reaches.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "425c28a39b",
+   "op": "DEL",
+   "line": 243,
+   "before": "Cobol.store(f42_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts2.resp())), false, CS);",
+   "after": "/* Cobol.store(f42_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts2.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "deleted EIBRESP store: the program never reads, compares or shows EIBRESP.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "451db5f032",
+   "op": "ROR",
+   "line": 247,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` ROR: the program has no HANDLE CONDITION, so `to` is never 0 or more and both branches reach Goback.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "aa64c9ab89",
+   "op": "NEG",
+   "line": 247,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` NEG: with no HANDLE CONDITION in the program `to` is never 0 or more; the GOTO path on -1 falls to Goback, and the runTask tail does the same caBack plus returnTransid.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
    "id": "f7f6175612",
    "op": "CON",
    "line": 252,
@@ -1030,6 +1402,32 @@
    "reason": "the PERFORM stack never holds more than 2 entries, so a capacity of 65 is never filled (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "ffe7dce062",
+   "op": "DEL",
+   "line": 255,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "deleted task.returnTransid before Goback: the runTask tail (`if (!task.ended())`) performs the same caBack and returnTransid.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
+   ]
+  },
+  {
+   "id": "b28318db92",
+   "op": "NEG",
+   "line": 256,
+   "before": "if (true) throw new Goback();",
+   "after": "if (!(true)) throw new Goback();",
+   "verdict": "equivalent",
+   "reason": "`if (!(true)) throw Goback`: DetProgram.perform returns normally when run(i) returns at i == thru, and the runTask tail does the same as Goback.",
+   "tried": [
+    "link-bytes-fault",
+    "link-bytes-no-commarea"
    ]
   },
   {

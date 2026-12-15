@@ -1030,9 +1030,10 @@ def test_julia_resolves_by_module_name_never_by_path(tmp_path):
         b'doc = """\nusing .Sub\n"""\n'
         b"c = '\"'\n"
         b"using .Sub\n"  # a char literal does not start a string
-        b'include("other/Sub.jl")\n'  # not an import statement
+        b'include("other/Sub.jl")\n'  # a file import (#10703): resolved by path, listed first
     )
     assert iga.julia_imports(src, "src/main.jl", g) == [
+        {"src/other/Sub.jl"},
         {"src/graphs/Local.jl"},
         {"src/Pkg.jl"},
         {"src/graphs/Local.jl"},

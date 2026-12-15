@@ -542,7 +542,7 @@ class ScopeParsingRegistry:
                 r"(?<![:.@$])\bfn\b(?![:?!])",
             ],
             "closers": [r"(?<![:.@$])\bend\b(?![:?!])"],
-            "function_opener": r"(?<![:.@$])\bdef(?:p|macrop?|guardp?)?\b(?![:?!])",
+            "function_opener": r"(?<![:.@$])\bdef(?:p|macrop?|guardp?|delegate)?\b(?![:?!])",
             # #8922: a head split before `when` / inside its parameter list / before `do:` is one head.
             "head_continuation": True,
             "class_opener": r"(?<![:.@$])\bdef(?:module|protocol|impl)\b(?![:?!])",
@@ -4743,6 +4743,49 @@ def _cpp_data_member_names(body: str) -> frozenset[str]:
                 if found and (n or len(decl.split()) > 1 or "*" in decl or "&" in decl):
                     names.add(found.group(1))
     return frozenset(names)
+
+
+def _solidity_ctor_header_span(text: str) -> tuple[int, int] | None:
+    """#10707: the `(start, end)` of a Solidity constructor's header after its parameter list: modifier and base-constructor
+    entries (`constructor(uint a) public Base(a) Mod {`), up to the body's `{`. Scanned by hand, linear."""
+    i = text.find("constructor")
+    if i < 0:
+        return None
+    i = text.find("(", i)
+    depth = 0
+    while 0 <= i < len(text):
+        ch = text[i]
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                break
+        i += 1
+    else:
+        return None
+    start = i + 1
+    end = start
+    parens = 0
+    while end < len(text) and (parens > 0 or text[end] not in "{;"):
+        parens += (text[end] == "(") - (text[end] == ")")
+        end += 1
+    return start, end
+
+
+_SOLIDITY_BASE_LIST = re.compile(r"(?:^|\n)[ \t]*+(?:abstract[ \t]++)?contract[ \t]++\w++[ \t\n]++is\b")
+
+
+def _solidity_base_list_spans(text: str) -> list[tuple[int, int]]:
+    """#10707: the `(start, end)` of each `contract C is A, B(1) {` base list, from after `is` to the body's `{`."""
+    spans: list[tuple[int, int]] = []
+    for m in _SOLIDITY_BASE_LIST.finditer(text):
+        end, parens = m.end(), 0
+        while end < len(text) and (parens > 0 or text[end] not in "{;"):
+            parens += (text[end] == "(") - (text[end] == ")")
+            end += 1
+        spans.append((m.end(), end))
+    return spans
 
 
 def _in_init_list_head(text: str, span: tuple[int, int] | None, pos: int) -> bool:
@@ -9555,7 +9598,7 @@ class StructuralExtractor:
                 return m.group(1)
         elif lang_key == "elixir":
             m = re.search(
-                r"\b(?:def|class|module|defmacro|defmodule|defp)\s+([a-zA-Z0-9_.:?!]+)",
+                r"\b(?:def|class|module|defmacrop?|defmodule|defp|defguardp?|defdelegate)\s+([a-zA-Z0-9_.:?!]+)",
                 line,
             )
             if m:
@@ -9884,7 +9927,8 @@ class StructuralExtractor:
                         sats, impact = self._slice_by_braces(code, lang_id, rules, offset, spatial_map)
                         # #10124 (CALL-JS-008): the code outside every unit calls too. JS/TS only: the module
                         # text filter reads their syntax.
-                        if lang_id in _JS_MODULE_LANGS:
+                        # #10707: Solidity too: `contract C is Base(1)` runs Base's constructor outside any function.
+                        if lang_id in _JS_MODULE_LANGS or lang_id == "solidity":
                             module_sat = self._module_level_unit(code, sats, rules, offset)
                             if module_sat is not None and module_sat["calls_out_to"]:  # only for its edges (#4302)
                                 sats.append(module_sat)
@@ -16555,6 +16599,7 @@ class StructuralExtractor:
                     else 0
                 )
                 init_span: tuple[int, int] | None = None
+                base_spans: list[tuple[int, int]] | None = None
                 kt_apply_spans = _kotlin_apply_spans(safe_block) if self.primary_lang_id == "kotlin" else []
                 default_spans: list[tuple[int, int]] | None = None
                 for m in invocation_pattern.finditer(safe_block):
@@ -16678,6 +16723,18 @@ class StructuralExtractor:
                     if self.primary_lang_id == "cpp" and not qualifier and callee_pos == m.start(1):
                         if init_span is None:
                             init_span = _ctor_init_span(safe_block) or (0, 0)
+                        if _in_init_list_head(safe_block, init_span, callee_pos):
+                            marked = INIT_LIST_QUALIFIER
+                    if self.primary_lang_id == "solidity" and name == "__global_context__" and not qualifier:
+                        # #10707: `contract C is Base(1) {` runs Base's constructor; only a base-list entry is one
+                        if base_spans is None:
+                            base_spans = _solidity_base_list_spans(safe_block)
+                        if any(_in_init_list_head(safe_block, sp, callee_pos) for sp in base_spans):
+                            marked = INIT_LIST_QUALIFIER
+                    if self.primary_lang_id == "solidity" and name == "constructor" and not qualifier:
+                        # #10707: `constructor() Base(1) {}` runs the base constructor; only a header entry is one
+                        if init_span is None:
+                            init_span = _solidity_ctor_header_span(safe_block) or (0, 0)
                         if _in_init_list_head(safe_block, init_span, callee_pos):
                             marked = INIT_LIST_QUALIFIER
                     if conversion:

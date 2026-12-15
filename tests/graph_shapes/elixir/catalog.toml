@@ -791,7 +791,7 @@ end
 id = "CALL-EX-026"
 kind = "call"
 title = "an escaped interpolation is text (decoy: string)"
-shape = "call:in-interpolation"
+decoy = "string"
 status = "supported"
 expect = []
 [case.files]

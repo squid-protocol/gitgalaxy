@@ -86,6 +86,13 @@ def stopped_by_cap(job_id: int) -> bool:
     return any("exceeded the maximum execution time" in str(n.get("message", "")) for n in notes)
 
 
+def is_hang(name: str, rows: dict[str, tuple[int, float, float]]) -> bool:
+    """True when a job cut at its cap otherwise finishes with the minimum headroom: a hung step, not a tight cap.
+
+    A job with no successful sample is never a hang (nothing says what a normal run costs)."""
+    return name in rows and not tight({name: rows[name]})
+
+
 def tight(rows: dict[str, tuple[int, float, float]], minimum: float = MIN_HEADROOM) -> list[str]:
     """Names whose cap is under `minimum` x the worst wall time (compared against the scaled bound, not a ratio)."""
     return sorted(n for n, (cap, wall, _r) in rows.items() if cap < wall * minimum)
@@ -124,6 +131,10 @@ def main(argv: list[str] | None = None) -> int:
             rows = headroom(jobs, caps)
         for name, (wall, job_id) in sorted(cut_at_cap(jobs, caps).items()):
             if stopped_by_cap(job_id):
+                if is_hang(name, rows):
+                    # #11083: every successful run is far under the cap, so raising it would not help
+                    print(f"{path.name}: {name}: cap {caps[name]} min, a run hung until the cap ({wall:.1f} min)  HUNG")
+                    continue
                 print(f"{path.name}: {name}: cap {caps[name]} min, a run was stopped at {wall:.1f} min  TIGHT")
                 bad += 1
         flagged = set(tight(rows))

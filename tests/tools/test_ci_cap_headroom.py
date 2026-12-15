@@ -86,6 +86,39 @@ def test_a_job_cut_at_its_cap_is_reported_not_lost():
     assert chr_.cut_at_cap(jobs, caps) == {"a": (10.0, 7)}
 
 
+def test_a_cut_job_with_ample_headroom_is_a_hang_not_a_tight_cap():  # #11083
+    caps = {"a": 40, "b": 40, "c": 40}
+    rows = chr_.headroom([_job("a", 7), _job("b", 30)], caps)
+    assert chr_.is_hang("a", rows) is True  # 5.6x: a hung step
+    assert chr_.is_hang("b", rows) is False  # cap within 1.5x of a normal run: really tight
+    assert chr_.is_hang("c", rows) is False  # no successful sample: unknown
+
+
+def test_main_fails_on_a_tight_cut_but_not_on_a_hang(monkeypatch, tmp_path, capsys):  # #11083
+    (tmp_path / "w.yml").write_text(
+        "jobs:\n  hung:\n    timeout-minutes: 40\n  tight:\n    timeout-minutes: 40\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(chr_, "WORKFLOWS", tmp_path)
+    cut = lambda n: {**_job(n, 40, "cancelled"), "id": 1}  # noqa: E731
+    jobs = [_job("hung", 7), _job("tight", 35), cut("hung")]
+    monkeypatch.setattr(chr_, "sample_jobs", lambda *_a: (jobs, []))
+    monkeypatch.setattr(chr_, "stopped_by_cap", lambda _id: True)
+    assert chr_.main(["--since", "2026-01-01", "--workflow", "w.yml"]) == 1
+    out = capsys.readouterr().out
+    assert "hung: cap 40 min, a run hung until the cap" in out and "HUNG" in out
+    jobs[:] = [_job("hung", 7), _job("tight", 20), cut("hung")]
+    assert chr_.main(["--since", "2026-01-01", "--workflow", "w.yml"]) == 0
+
+
+def test_java_compile_generate_steps_have_a_step_timeout_under_the_job_cap():  # #11083: a hang is cut early
+    wf = yaml.safe_load((chr_.WORKFLOWS / "java-compile.yml").read_text(encoding="utf-8"))
+    job = wf["jobs"]["compile"]
+    steps = [s for s in job["steps"] if str(s.get("name", "")).startswith("Generate and compile")]
+    assert len(steps) == 2
+    for s in steps:
+        assert 10 <= s["timeout-minutes"] < job["timeout-minutes"]
+
+
 def test_stopped_by_cap_reads_the_timeout_annotation(monkeypatch):
     notes = {
         1: [{"message": "The job has exceeded the maximum execution time of 1h0m0s"}],

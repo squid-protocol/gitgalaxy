@@ -147,6 +147,8 @@ DEFINITION: dict[str, Any] = {
     # #5639: `calls_out` groups are (C callee, receiver chain, selector); the detector keeps the receiver as the
     # send's qualifier (`self`, `super`, `obj.view`; a nested or call receiver is `<expr>`).
     "calls_out_message_receivers": True,
+    # #10706: a local or parameter declared `Helper *h` types the send `[h assist]` (receiver_types.objc_receiver_types).
+    "calls_out_receiver_types": True,
     # #10128: `(*fp)(x)` calls through a pointer (detector `_open_deref_calls`). A top-level helper flag.
     "calls_out_deref_callees": True,
     "rules": {

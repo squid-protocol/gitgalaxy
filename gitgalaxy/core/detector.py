@@ -60,7 +60,7 @@ from gitgalaxy.core.network_risk_sensor import CASE_INSENSITIVE_IMPORT_LANGS
 from gitgalaxy.core.pli_calls import blank_sequence_fields
 from gitgalaxy.core.preproc_toggles import toggle_condition_value
 from gitgalaxy.core.prism import CPP_CHAR_LITERAL_PATTERN, CPP_DIGIT_SEPARATED_NUMBER_PATTERN, CPP_LANG_IDS
-from gitgalaxy.core.receiver_types import TYPED_LANGS, cpp_const_receivers, file_field_types
+from gitgalaxy.core.receiver_types import TYPED_LANGS, cpp_const_receivers, file_field_types, objc_receiver_types
 from gitgalaxy.core.receiver_types import receiver_types as receiver_types_of
 from gitgalaxy.core.return_types import (
     extract_call_assigns,
@@ -16993,6 +16993,8 @@ class StructuralExtractor:
                 )
             elif receivers and self.primary_lang_id in _RUBYISH:
                 receiver_types = _ruby_receiver_types(receiver_text, receivers)
+            elif receivers and self.primary_lang_id == "objective-c":
+                receiver_types = objc_receiver_types(typing_text or receiver_text, receivers)  # #10706
             elif receivers:
                 receiver_types = _python_receiver_types(receiver_text, receivers)
             if self.primary_lang_id == "cpp":

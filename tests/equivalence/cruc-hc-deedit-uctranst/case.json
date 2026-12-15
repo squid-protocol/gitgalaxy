@@ -144,6 +144,31 @@
           "resp": "TERMIDERR"
         }
       ]
+    },
+    {
+      "name": "set1-fails-inq2-ok",
+      "commarea": null,
+      "terminal": "HC41 U",
+      "termid": "T001",
+      "uctranst": "UCTRAN",
+      "why": "SET number 1 fails and INQUIRE number 2 succeeds, so U3 logs the INQUIRE response, not the SET one",
+      "faults": [
+        {
+          "cmd": "SET-TERMINAL",
+          "nth": 1,
+          "resp": "TERMIDERR"
+        },
+        {
+          "cmd": "INQ-TERMINAL",
+          "nth": 4,
+          "resp": "TERMIDERR"
+        },
+        {
+          "cmd": "SET-TERMINAL",
+          "nth": 4,
+          "resp": "TERMIDERR"
+        }
+      ]
     }
   ]
 }

@@ -5,18 +5,18 @@
  "case": "cruc-hc-deedit-uctranst",
  "entry": {
   "program": "HCDEED",
-  "commit": "eb1164602cff4402ca1797efd22dd517bfe24598+uncommitted",
+  "commit": "2cc8ed081704cc9a114927c6a301ddc4c66c9638+uncommitted",
   "date": "2026-12-15",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 738,
   "out_of_scope": 5,
   "chosen": 150,
-  "coverage": "proven on 8 scenarios, covering 7/7 paragraphs and 4/4 branches",
+  "coverage": "proven on 9 scenarios, covering 7/7 paragraphs and 4/4 branches",
   "counts": {
-   "killed": 69,
+   "killed": 70,
    "timeout": 0,
-   "survived": 79,
+   "survived": 78,
    "stillborn": 2,
    "error": 0,
    "pending": 0
@@ -54,6 +54,7 @@
    "73d52610c1",
    "78ab687aca",
    "7974156024",
+   "7a82c7119b",
    "7d53d240fd",
    "87ce054e17",
    "8948272cb5",
@@ -594,14 +595,6 @@
     "after": "/* Cobol.store(f59_EIBRESP, BigDecimal.valueOf(term14[0]), false, CS); */"
    },
    {
-    "id": "7a82c7119b",
-    "op": "DEL",
-    "file": "service/HcdeedService.java",
-    "line": 523,
-    "before": "f4_WS_RESP = Cobol.binary(BigDecimal.valueOf(term14[0]), 8, true, false, CS);",
-    "after": "/* f4_WS_RESP = Cobol.binary(BigDecimal.valueOf(term14[0]), 8, true, false, CS); */"
-   },
-   {
     "id": "54dfb87be2",
     "op": "CON",
     "file": "service/HcdeedService.java",
@@ -734,11 +727,11 @@
    "port": "a06a817215622ac36bd0cdfd9a0651ac6cc9947f407c229c09a2c7f0e4500148",
    "runtime": "43ad8a3e9f39c5e0516061a7dd864fd5c0b299415b6a8e97b8ca3d2163e6f44f",
    "generator": "8628ec6916506848f77d4621886af77ba85bab705ea15344945d433fdef7feb5",
-   "case": "962bad9dde64e67d335996e8d0673e9ab94d0856b497d517a400b118ae1d80b5",
+   "case": "586777918d971a862da9edb2d47d6ad8901019345168a496451e28e05a40e10b",
    "corpus": "bfea00a9f77a5e777a0d6ffe75847c17e25a24c024b01404f0167fe059c233bf",
    "harness": "4587bb1b224f9f21999aecf208d3a4770e0bd96e4054cd3f171ab122f98f4117",
    "oracle": "a916a1ff4ce6184fe3c8e81cb44eee2c80cb146873afb2008c52ac5ce1e5a810",
-   "survivors": "8209192691fba45fb34e2833201099fe952e68c9e024bbce0cb543db78577ea7"
+   "survivors": "383ad5d44cb15290c4d279198f412af7f540607cae016143171f9c394e12530d"
   },
   "components": {
    "generator": {

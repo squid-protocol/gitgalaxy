@@ -12,6 +12,159 @@
  "case": "cruc-hc-deedit-uctranst",
  "survivors": [
   {
+   "id": "d7e167a9d6",
+   "op": "LIT",
+   "line": 54,
+   "before": "\"MDA=\"));",
+   "after": "\"XDA=\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_WS_R_D follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "fe9f02b43c",
+   "op": "LIT",
+   "line": 58,
+   "before": "\"JDI1LjY4ICAg\"));",
+   "after": "\"XDI1LjY4ICAg\"));",
+   "verdict": "equivalent",
+   "reason": "the changed byte is the leading '$' of WS-F2, which becomes another non-digit; BIF DEEDIT drops every non-digit left of the rightmost byte, and WS-F2 is read only after that call (IBM, BIF DEEDIT)",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "9a7edd8cee",
+   "op": "LIT",
+   "line": 64,
+   "before": "\"YWIxMmNkM0M=\"));",
+   "after": "\"XWIxMmNkM0M=\"));",
+   "verdict": "equivalent",
+   "reason": "the changed byte is the leading letter of WS-F5, which becomes another non-digit; BIF DEEDIT drops every non-digit left of the rightmost byte, and WS-F5 is read only after that call (IBM, BIF DEEDIT)",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "2dec78aa63",
+   "op": "LIT",
+   "line": 70,
+   "before": "\"ICAgICAgICAgICAgIFI9MDA=\"));",
+   "after": "\"XCAgICAgICAgICAgIFI9MDA=\"));",
+   "verdict": "equivalent",
+   "reason": "the changed image byte is the first byte of DLOG-TAG; every WRITEQ of WS-DLOG follows a MOVE of a literal to DLOG-TAG, which overwrites it",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "272264e349",
+   "op": "CON",
+   "line": 101,
+   "before": "private final Field f15_WS_F6 = Field.alphanumeric(s_WS_F6, 0, 9, false);",
+   "after": "private final Field f15_WS_F6 = Field.alphanumeric(s_WS_F6, 0, 10, false);",
+   "verdict": "equivalent",
+   "reason": "WS-F6 one byte longer: its only use is BIF DEEDIT with LENGTH(WS-ZERO), 0 bytes, which raises LENGERR before touching the field, and nothing else reads it",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "b096ea7019",
+   "op": "CON",
+   "line": 112,
+   "before": "private final Field f29_WS_LLOG = Field.alphanumeric(s_WS_LLOG, 0, 9, false);",
+   "after": "private final Field f29_WS_LLOG = Field.alphanumeric(s_WS_LLOG, 0, 10, false);",
+   "verdict": "equivalent",
+   "reason": "WS-LLOG one byte longer: both WRITEQ TS calls take 9 bytes of it, so the tenth byte is never read",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "121477f98d",
+   "op": "CON",
+   "line": 114,
+   "before": "private final Field f32_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+   "after": "private final Field f32_EIBDATE = Field.packed(s_DFHEIBLK, 4, 8, 0, true);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBDATE or bytes 4-11 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "765f17ae30",
+   "op": "CON",
+   "line": 114,
+   "before": "private final Field f32_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+   "after": "private final Field f32_EIBDATE = Field.packed(s_DFHEIBLK, 5, 7, 0, true);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBDATE or bytes 4-11 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f7f7c0e620",
+   "op": "CON",
+   "line": 121,
+   "before": "private final Field f62_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f62_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f62_GG_RETURN_CODE is only read, from s_GG_RETURN_CODE, which nothing writes after its all-zero image: any window inside it reads 0 (zero-image-read)",
+   "tried": [
+    "zero-image-read"
+   ]
+  },
+  {
    "id": "2cd0288f46",
    "op": "LIT",
    "line": 132,
@@ -45,6 +198,189 @@
    "reason": "paragraph() is reached from no entry point of the program (no-entry-path)",
    "tried": [
     "no-entry-path"
+   ]
+  },
+  {
+   "id": "497bc3cfa0",
+   "op": "DEL",
+   "line": 176,
+   "before": "System.arraycopy(IMAGE_s_WS_F6, 0, s_WS_F6.bytes, 0, IMAGE_s_WS_F6.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_F6, 0, s_WS_F6.bytes, 0, IMAGE_s_WS_F6.length); */",
+   "verdict": "equivalent",
+   "reason": "the initial image of WS-F6 is never read: the field reaches only BIF DEEDIT with length 0, which raises LENGERR without reading it",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "c4137d71f7",
+   "op": "DEL",
+   "line": 186,
+   "before": "f5_WS_RESP2 = 0L;",
+   "after": "/* f5_WS_RESP2 = 0L; */",
+   "verdict": "equivalent",
+   "reason": "the initial value of WS-RESP2 is read only by LOG-U-FAIL, which runs after an INQUIRE or SET TERMINAL has stored WS-RESP2",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "bfab98bb59",
+   "op": "DEL",
+   "line": 211,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "caBack is already the no-op lambda from its declaration and is only ever assigned that same lambda, so the deleted assignment changes nothing",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "326d830a0f",
+   "op": "DEL",
+   "line": 217,
+   "before": "Cobol.store(f34_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f34_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "the deleted store is into EIBTASKN, which no statement of HCDEED or its runtime calls reads",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "3d58d16637",
+   "op": "NEG",
+   "line": 226,
+   "before": "if (ca instanceof CaaddrWsArea) {",
+   "after": "if (!(ca instanceof CaaddrWsArea)) {",
+   "verdict": "equivalent",
+   "reason": "the negated `instanceof CaaddrWsArea` test only selects which length is assigned to calen; calen feeds the store into EIBCALEN, which nothing reads, and HCDEED declares no DFHCOMMAREA it could read",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "37f2248866",
+   "op": "DEL",
+   "line": 227,
+   "before": "calen = DetCics.eibCalen(task, 20);",
+   "after": "/* calen = DetCics.eibCalen(task, 20); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "272dd10ee4",
+   "op": "NEG",
+   "line": 228,
+   "before": "} else if (ca instanceof CabllDfhcommarea) {",
+   "after": "} else if (!(ca instanceof CabllDfhcommarea)) {",
+   "verdict": "equivalent",
+   "reason": "the negated `instanceof CabllDfhcommarea` test only selects which length is assigned to calen; calen feeds the store into EIBCALEN, which nothing reads, and HCDEED declares no DFHCOMMAREA it could read",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "fb6016a9f8",
+   "op": "DEL",
+   "line": 229,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "33da361f05",
+   "op": "NEG",
+   "line": 232,
+   "before": "} else if (ca instanceof CaboffWsPre) {",
+   "after": "} else if (!(ca instanceof CaboffWsPre)) {",
+   "verdict": "equivalent",
+   "reason": "the negated `instanceof CaboffWsPre` test only selects which length is assigned to calen; calen feeds the store into EIBCALEN, which nothing reads, and HCDEED declares no DFHCOMMAREA it could read",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "be390731d0",
+   "op": "DEL",
+   "line": 243,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "/* calen = DetCics.eibCalen(task, 3); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
    ]
   },
   {
@@ -120,6 +456,27 @@
    ]
   },
   {
+   "id": "d3dba69614",
+   "op": "NEG",
+   "line": 244,
+   "before": "} else if (ca instanceof CachanWsReq) {",
+   "after": "} else if (!(ca instanceof CachanWsReq)) {",
+   "verdict": "equivalent",
+   "reason": "the negated `instanceof CachanWsReq` test only selects which length is assigned to calen; calen feeds the store into EIBCALEN, which nothing reads, and HCDEED declares no DFHCOMMAREA it could read",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
    "id": "ebe71cface",
    "op": "AOR",
    "line": 244,
@@ -144,6 +501,249 @@
    ]
   },
   {
+   "id": "18888accee",
+   "op": "NEG",
+   "line": 248,
+   "before": "} else if (ca instanceof CachsubWsShort) {",
+   "after": "} else if (!(ca instanceof CachsubWsShort)) {",
+   "verdict": "equivalent",
+   "reason": "the negated `instanceof CachsubWsShort` test only selects which length is assigned to calen; calen feeds the store into EIBCALEN, which nothing reads, and HCDEED declares no DFHCOMMAREA it could read",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "596958dd72",
+   "op": "DEL",
+   "line": 253,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "239be01672",
+   "op": "NEG",
+   "line": 254,
+   "before": "} else if (ca instanceof CagcstWsSrc2) {",
+   "after": "} else if (!(ca instanceof CagcstWsSrc2)) {",
+   "verdict": "equivalent",
+   "reason": "the negated `instanceof CagcstWsSrc2` test only selects which length is assigned to calen; calen feeds the store into EIBCALEN, which nothing reads, and HCDEED declares no DFHCOMMAREA it could read",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "497065b059",
+   "op": "NEG",
+   "line": 256,
+   "before": "} else if (ca instanceof GtasgnWsCa) {",
+   "after": "} else if (!(ca instanceof GtasgnWsCa)) {",
+   "verdict": "equivalent",
+   "reason": "the negated `instanceof GtasgnWsCa` test only selects which length is assigned to calen; calen feeds the store into EIBCALEN, which nothing reads, and HCDEED declares no DFHCOMMAREA it could read",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "fc100f12c3",
+   "op": "NEG",
+   "line": 262,
+   "before": "} else if (ca instanceof PcconfWsState) {",
+   "after": "} else if (!(ca instanceof PcconfWsState)) {",
+   "verdict": "equivalent",
+   "reason": "the negated `instanceof PcconfWsState` test only selects which length is assigned to calen; calen feeds the store into EIBCALEN, which nothing reads, and HCDEED declares no DFHCOMMAREA it could read",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "6fd7f6136b",
+   "op": "CON",
+   "line": 265,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "f2e9495a26",
+   "op": "DEL",
+   "line": 267,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "88051e9740",
+   "op": "DEL",
+   "line": 269,
+   "before": "calen = DetCics.eibCalen(task, 5);",
+   "after": "/* calen = DetCics.eibCalen(task, 5); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "1afb1f05e3",
+   "op": "NEG",
+   "line": 270,
+   "before": "} else if (ca instanceof PcrcbWsNew1) {",
+   "after": "} else if (!(ca instanceof PcrcbWsNew1)) {",
+   "verdict": "equivalent",
+   "reason": "the negated `instanceof PcrcbWsNew1` test only selects which length is assigned to calen; calen feeds the store into EIBCALEN, which nothing reads, and HCDEED declares no DFHCOMMAREA it could read",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "d11b84c2a3",
+   "op": "DEL",
+   "line": 271,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "c06ea4d18c",
+   "op": "NEG",
+   "line": 272,
+   "before": "} else if (ca instanceof PcrcbWsNew2) {",
+   "after": "} else if (!(ca instanceof PcrcbWsNew2)) {",
+   "verdict": "equivalent",
+   "reason": "the negated `instanceof PcrcbWsNew2` test only selects which length is assigned to calen; calen feeds the store into EIBCALEN, which nothing reads, and HCDEED declares no DFHCOMMAREA it could read",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "a44aeb0f00",
+   "op": "DEL",
+   "line": 275,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "cbb30758fd",
+   "op": "ROR",
+   "line": 277,
+   "before": "if (calen == 0 && task.linkArea() != null) {",
+   "after": "if (calen != 0 && task.linkArea() != null) {",
+   "verdict": "equivalent",
+   "reason": "`calen == 0` negated only changes whether the link area length replaces calen; calen is read only to store EIBCALEN, which nothing reads",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "16d1edd156",
+   "op": "DEL",
+   "line": 280,
+   "before": "Cobol.store(f38_EIBCALEN, BigDecimal.valueOf(calen), false, CS);",
+   "after": "/* Cobol.store(f38_EIBCALEN, BigDecimal.valueOf(calen), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f38_EIBCALEN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "5a8b63bbec",
+   "op": "CON",
+   "line": 341,
+   "before": "Cobol.store(f60_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f60_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f60_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "8d4e852d69",
    "op": "AOR",
    "line": 369,
@@ -153,6 +753,111 @@
    "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 8 (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "a351f682ad",
+   "op": "ROR",
+   "line": 385,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "after BIF DEEDIT LENGTH(9) of WS-F1: condition() returns -1 only for the conditions ignored by default (EOC, EXPIRED), which this command cannot raise, and otherwise abends because HCDEED has no HANDLE; it never returns here, so the `to >= 0` test is never evaluated",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "a3b2bc1270",
+   "op": "NEG",
+   "line": 385,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "after BIF DEEDIT LENGTH(9) of WS-F1: condition() returns -1 only for the conditions ignored by default (EOC, EXPIRED), which this command cannot raise, and otherwise abends because HCDEED has no HANDLE; it never returns here, so the `to >= 0` test is never evaluated",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "eedbaf5d08",
+   "op": "ROR",
+   "line": 400,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "after BIF DEEDIT LENGTH(9) of WS-F2: condition() returns -1 only for the conditions ignored by default (EOC, EXPIRED), which this command cannot raise, and otherwise abends because HCDEED has no HANDLE; it never returns here, so the `to >= 0` test is never evaluated",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "5468771dbe",
+   "op": "ROR",
+   "line": 415,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "after BIF DEEDIT LENGTH(4) of WS-F3: condition() returns -1 only for the conditions ignored by default (EOC, EXPIRED), which this command cannot raise, and otherwise abends because HCDEED has no HANDLE; it never returns here, so the `to >= 0` test is never evaluated",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "a680ee78ae",
+   "op": "NEG",
+   "line": 415,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "after BIF DEEDIT LENGTH(4) of WS-F3: condition() returns -1 only for the conditions ignored by default (EOC, EXPIRED), which this command cannot raise, and otherwise abends because HCDEED has no HANDLE; it never returns here, so the `to >= 0` test is never evaluated",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
    ]
   },
   {
@@ -168,6 +873,207 @@
    ]
   },
   {
+   "id": "bf52f2ea20",
+   "op": "ROR",
+   "line": 425,
+   "before": "if (resp7 == 0) DetCics.deedit(f13_WS_F4, 1, CS, REGION);",
+   "after": "if (resp7 != 0) DetCics.deedit(f13_WS_F4, 1, CS, REGION);",
+   "verdict": "equivalent",
+   "reason": "the guarded call is DEEDIT of the one-byte field WS-F4 'A': the only byte is the rightmost one, whose zone and digit BIF DEEDIT keeps, so skipping the call leaves the same byte (IBM, BIF DEEDIT)",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "e5383a0269",
+   "op": "NEG",
+   "line": 425,
+   "before": "if (resp7 == 0) DetCics.deedit(f13_WS_F4, 1, CS, REGION);",
+   "after": "if (!(resp7 == 0)) DetCics.deedit(f13_WS_F4, 1, CS, REGION);",
+   "verdict": "equivalent",
+   "reason": "the guarded call is DEEDIT of the one-byte field WS-F4 'A': the only byte is the rightmost one, whose zone and digit BIF DEEDIT keeps, so skipping the call leaves the same byte (IBM, BIF DEEDIT)",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "685134712d",
+   "op": "ROR",
+   "line": 430,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "after BIF DEEDIT LENGTH(1) of WS-F4: condition() returns -1 only for the conditions ignored by default (EOC, EXPIRED), which this command cannot raise, and otherwise abends because HCDEED has no HANDLE; it never returns here, so the `to >= 0` test is never evaluated",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "fad747a01b",
+   "op": "NEG",
+   "line": 430,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "after BIF DEEDIT LENGTH(1) of WS-F4: condition() returns -1 only for the conditions ignored by default (EOC, EXPIRED), which this command cannot raise, and otherwise abends because HCDEED has no HANDLE; it never returns here, so the `to >= 0` test is never evaluated",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "c5abf7f579",
+   "op": "CON",
+   "line": 439,
+   "before": "int resp8 = CicsTask.deeditResp(8);",
+   "after": "int resp8 = CicsTask.deeditResp(9);",
+   "verdict": "equivalent",
+   "reason": "deeditResp answers LENGERR only for a length below 1, so 8 and 9 both answer NORMAL; the length passed to deedit itself is unchanged",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "6a3e712b67",
+   "op": "CON",
+   "line": 442,
+   "before": "Cobol.store(f60_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f60_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f60_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "cade907392",
+   "op": "ROR",
+   "line": 445,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "after BIF DEEDIT LENGTH(8) of WS-F5: condition() returns -1 only for the conditions ignored by default (EOC, EXPIRED), which this command cannot raise, and otherwise abends because HCDEED has no HANDLE; it never returns here, so the `to >= 0` test is never evaluated",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "244de9f548",
+   "op": "ROR",
+   "line": 471,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "after the WRITEQ TS of LOG-D: condition() returns -1 only for the conditions ignored by default (EOC, EXPIRED), which this command cannot raise, and otherwise abends because HCDEED has no HANDLE; it never returns here, so the `to >= 0` test is never evaluated",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "c705a9a41f",
+   "op": "DEL",
+   "line": 482,
+   "before": "Cobol.store(f59_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts11.resp())), false, CS);",
+   "after": "/* Cobol.store(f59_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts11.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "the deleted store is EIBRESP after the WRITEQ of LOG-D; HCDEED never reads EIBRESP (it uses the RESP option variables)",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "03e87d5b0c",
+   "op": "CON",
+   "line": 500,
+   "before": "f4_WS_RESP = Cobol.binary(BigDecimal.valueOf(term12[0]), 8, true, false, CS);",
+   "after": "f4_WS_RESP = Cobol.binary(BigDecimal.valueOf(term12[0]), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-RESP as 9 digits instead of 8: it receives only CICS response codes (0, 11, 16), which both pictures hold in the same fullword",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
    "id": "5370237b96",
    "op": "DEL",
    "line": 507,
@@ -177,6 +1083,42 @@
    "reason": "f59_EIBRESP at line 507 is unconditionally overwritten by f59_EIBRESP at line 515 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "f52183e8df",
+   "op": "CON",
+   "line": 519,
+   "before": "int[] term14 = task.planned(\"INQ-TERMINAL\", \"-\"); if (term14[0] == 0) term14 = task.inquireUctranst(Cobol.text(f35_EIBTRMID, CS).strip());",
+   "after": "int[] term14 = task.planned(\"INQ-TERMINAL\", \"-\"); if (term14[1] == 0) term14 = task.inquireUctranst(Cobol.text(f35_EIBTRMID, CS).strip());",
+   "verdict": "equivalent",
+   "reason": "INQUIRE number 2: the test of RESP becomes a test of RESP2; INQUIRE TERMINAL answers NORMAL with RESP2 0 or TERMIDERR with RESP2 1, so both tests choose the same branch (IBM, INQUIRE TERMINAL conditions)",
+   "tried": [
+    "bad-cvda-unplanned",
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "own-terminal-zzzz",
+    "own-terminal-zzzz-bad-cvda",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "91a6c13168",
+   "op": "DEL",
+   "line": 521,
+   "before": "Cobol.store(f59_EIBRESP, BigDecimal.valueOf(term14[0]), false, CS);",
+   "after": "/* Cobol.store(f59_EIBRESP, BigDecimal.valueOf(term14[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f59_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {
@@ -204,6 +1146,78 @@
    ]
   },
   {
+   "id": "54dfb87be2",
+   "op": "CON",
+   "line": 542,
+   "before": "int[] term16 = task.planned(\"INQ-TERMINAL\", \"-\"); if (term16[0] == 0) term16 = task.inquireUctranst(Cobol.text(f35_EIBTRMID, CS).strip());",
+   "after": "int[] term16 = task.planned(\"INQ-TERMINAL\", \"-\"); if (term16[1] == 0) term16 = task.inquireUctranst(Cobol.text(f35_EIBTRMID, CS).strip());",
+   "verdict": "equivalent",
+   "reason": "INQUIRE number 3: the test of RESP becomes a test of RESP2; INQUIRE TERMINAL answers NORMAL with RESP2 0 or TERMIDERR with RESP2 1, so both tests choose the same branch (IBM, INQUIRE TERMINAL conditions)",
+   "tried": [
+    "bad-cvda-unplanned",
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "own-terminal-zzzz",
+    "own-terminal-zzzz-bad-cvda",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "83f94daea4",
+   "op": "CON",
+   "line": 566,
+   "before": "if (term18[0] == 0) f8_WS_UCT = Cobol.binary(BigDecimal.valueOf(term18[2]), 8, true, false, CS);",
+   "after": "if (term18[1] == 0) f8_WS_UCT = Cobol.binary(BigDecimal.valueOf(term18[2]), 8, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "INQUIRE of 'ZZZZ': the test of RESP becomes a test of RESP2; INQUIRE TERMINAL answers NORMAL with RESP2 0 or TERMIDERR with RESP2 1, so both tests choose the same branch (IBM, INQUIRE TERMINAL conditions)",
+   "tried": [
+    "bad-cvda-unplanned",
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "own-terminal-zzzz",
+    "own-terminal-zzzz-bad-cvda",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "cf7868438a",
+   "op": "CON",
+   "line": 576,
+   "before": "int[] term19 = task.planned(\"SET-TERMINAL\", \"-\"); if (term19[0] == 0) term19 = task.setUctranst(\"ZZZZ\".strip(), 450);",
+   "after": "int[] term19 = task.planned(\"SET-TERMINAL\", \"-\"); if (term19[0] == 0) term19 = task.setUctranst(\"ZZZZ\".strip(), 451);",
+   "verdict": "harness-gap",
+   "reason": "SET TERMINAL('ZZZZ') UCTRANST 450 becomes 451: when the task's own terminal is ZZZZ this leaves another UCTRANST on the terminal, which the next task sees; the harness does not compare the terminal's final UCTRANST",
+   "tried": [
+    "bad-cvda-unplanned",
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "own-terminal-zzzz",
+    "own-terminal-zzzz-bad-cvda",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
    "id": "53932d351b",
    "op": "DEL",
    "line": 590,
@@ -213,6 +1227,111 @@
    "reason": "f60_EIBRESP2 at line 590 is unconditionally overwritten by f60_EIBRESP2 at line 593 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "53faff7861",
+   "op": "LIT",
+   "line": 597,
+   "before": "CicsTask.TsResult ts20 = task.writeqTs(\"HCLOG\".strip(), DetCics.toRegion(DetCics.padded(f22_WS_ULOG, 22, \"WRITEQ TS\", CS), CS, REGION));",
+   "after": "CicsTask.TsResult ts20 = task.writeqTs(\"HCLOG\".strip(), DetCics.toRegion(DetCics.padded(f22_WS_ULOG, 22, \"XRITEQ TS\", CS), CS, REGION));",
+   "verdict": "equivalent",
+   "reason": "the changed text is the command name padded() puts into its refusal message; the 22-byte record fits the 22-byte field, so the message is never built",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "24ca71d8c5",
+   "op": "DEL",
+   "line": 598,
+   "before": "Cobol.store(f59_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts20.resp())), false, CS);",
+   "after": "/* Cobol.store(f59_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts20.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "the deleted store is EIBRESP after the WRITEQ of LOG-U-OK; HCDEED never reads EIBRESP (it uses the RESP option variables)",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "c12c52ec62",
+   "op": "ROR",
+   "line": 602,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "after the WRITEQ TS of LOG-U-OK: condition() returns -1 only for the conditions ignored by default (EOC, EXPIRED), which this command cannot raise, and otherwise abends because HCDEED has no HANDLE; it never returns here, so the `to >= 0` test is never evaluated",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "079fb54e6e",
+   "op": "ROR",
+   "line": 623,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "after the first WRITEQ TS of LENGERR-PARA: condition() returns -1 only for the conditions ignored by default (EOC, EXPIRED), which this command cannot raise, and otherwise abends because HCDEED has no HANDLE; it never returns here, so the `to >= 0` test is never evaluated",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "6d6462e485",
+   "op": "NEG",
+   "line": 623,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "after the first WRITEQ TS of LENGERR-PARA: condition() returns -1 only for the conditions ignored by default (EOC, EXPIRED), which this command cannot raise, and otherwise abends because HCDEED has no HANDLE; it never returns here, so the `to >= 0` test is never evaluated",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
    ]
   },
   {
@@ -237,6 +1356,132 @@
    "reason": "f60_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "d01d1e9e85",
+   "op": "NEG",
+   "line": 636,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "the check after BIF DEEDIT LENGTH(WS-ZERO) in LENGERR-PARA: LENGERR is not ignored by default and HCDEED has no HANDLE, so condition() abends and never returns a `to` to test",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "62d63a67ad",
+   "op": "ROR",
+   "line": 645,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` against `to > 0` after that LENGERR DEEDIT: condition() abends for LENGERR with no HANDLE, so the comparison is never reached",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "10c6330424",
+   "op": "ROR",
+   "line": 651,
+   "before": "if (DetCics.resp(ts24.resp()) != 0) {",
+   "after": "if (DetCics.resp(ts24.resp()) == 0) {",
+   "verdict": "unreachable",
+   "reason": "the code follows BIF DEEDIT LENGTH(WS-ZERO): WS-ZERO is VALUE 0 and never stored to, so the command raises LENGERR, whose default action abends the task (IBM, BIF DEEDIT); no input reaches the statements after it",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "ef315b10c1",
+   "op": "NEG",
+   "line": 651,
+   "before": "if (DetCics.resp(ts24.resp()) != 0) {",
+   "after": "if (!(DetCics.resp(ts24.resp()) != 0)) {",
+   "verdict": "unreachable",
+   "reason": "the code follows BIF DEEDIT LENGTH(WS-ZERO): WS-ZERO is VALUE 0 and never stored to, so the command raises LENGERR, whose default action abends the task (IBM, BIF DEEDIT); no input reaches the statements after it",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "4a26e94994",
+   "op": "ROR",
+   "line": 653,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "the code follows BIF DEEDIT LENGTH(WS-ZERO): WS-ZERO is VALUE 0 and never stored to, so the command raises LENGERR, whose default action abends the task (IBM, BIF DEEDIT); no input reaches the statements after it",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "8593c9a61e",
+   "op": "NEG",
+   "line": 653,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "the code follows BIF DEEDIT LENGTH(WS-ZERO): WS-ZERO is VALUE 0 and never stored to, so the command raises LENGERR, whose default action abends the task (IBM, BIF DEEDIT); no input reaches the statements after it",
+   "tried": [
+    "bare-transid",
+    "deedit-last-log-ioerr",
+    "deedit-log-ioerr",
+    "entered-with-commarea",
+    "lengerr-log-ioerr",
+    "send-text-invreq",
+    "terminal-faults-early",
+    "terminal-nouctran",
+    "uctranst-fail-log-ioerr",
+    "uctranst-log-ioerr"
    ]
   },
   {

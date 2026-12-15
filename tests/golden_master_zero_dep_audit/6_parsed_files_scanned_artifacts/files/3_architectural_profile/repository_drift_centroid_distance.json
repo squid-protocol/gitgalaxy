@@ -2371,7 +2371,7 @@
       "java/springboot/Binder.java": 6.061,
       "java/springboot/JarLauncher.java": 5.04,
       "java/springboot/LICENSE.txt": 0.0,
-      "java/springboot/OnClassCondition.java": 7.48,
+      "java/springboot/OnClassCondition.java": 7.492,
       "java/springboot/ServletWebServerApplicationContext.java": 7.245,
       "java/springboot/SpringApplication.java": 6.929,
       "java/springboot/WebMvcAutoConfiguration.java": 7.193

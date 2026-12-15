@@ -32,7 +32,8 @@
  * Assumed (L8): the fc of a CEESGL whose condition a handler resumed is CEE000; COBOL's own handler between two
  *   frames percolates a condition CEESGL raised; the token bytes (case 1, control 1, facility "CEE" in EBCDIC, ISI
  *   zero, the L7 layout); ERRCOUNT is its default 0 (unlimited), so the error count never ends the enclave; of two
- *   registrations of one routine, CEEHDLU removes the later.
+ *   registrations of one routine, CEEHDLU removes the later. The result_code is a 4-byte binary item in either byte
+ *   order (GnuCOBOL holds BINARY / COMP big-endian, COMP-5 native), read as the smaller of its two readings.
  * Resume cursor (#11114, L8): CEE3SRP gives a token for the point after the call (COBOL: SERVICE LABEL; a per-frame serial,
  *   freed with the frame); CEEMRCE, called from a handler, moves the resume cursor to it (CEE07V, sev 2 msg 255, for a
  *   token CEE3SRP never gave), and the handler's result 10 resumes there: gg_le_resume_point() names it. Assumed: the
@@ -94,6 +95,15 @@ static void token(unsigned char *fc, int sev, int msg) {
     fc[3] = (unsigned char)(msg & 0xff);
     fc[4] = (unsigned char)(0x40 | (sev << 3) | 1);
     memcpy(fc + 5, cee, 3);
+}
+
+/* The handler's result_code item as a number. BINARY is big-endian under GnuCOBOL and COMP-5 the native int, and every
+ * code of IBM's Table 40 is small, so the smaller of the two readings is the one the handler wrote (L8). */
+static int handler_result(const unsigned char *rc) {
+    unsigned v;
+    memcpy(&v, rc, 4);
+    unsigned swapped = (v >> 24) | ((v >> 8) & 0xff00u) | ((v << 8) & 0xff0000u) | (v << 24);
+    return (int)(swapped < v ? swapped : v);
 }
 
 /* Write the outcome, or refuse when it is not CEE000 and the fc was omitted (IBM: the condition would be signalled). */
@@ -186,7 +196,7 @@ int CEESGL(unsigned char *cond, unsigned char *qdata, unsigned char *fc) {
             if (handler_hook) handler_hook(4);
             regs[i].fn(ctok, tok, rc, newc);
             dispatching = 0;
-            memcpy(&result, rc, 4);
+            result = handler_result(rc);
             if (result == 10) { /* resume at the resume cursor: after this CEESGL, or where CEEMRCE moved it */
                 if (cursor) {
                     int here = 0;

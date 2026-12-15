@@ -40,8 +40,8 @@ import java.util.function.Supplier;
  * activations of the programs that call these services, each pushed by {@link #enter()} on entry and popped by
  * {@link #leave(Object)} on return (one new object per activation: ggframes.c's serial per cob_module enter). A program
  * that calls none of them pushes no frame; it can hold no registration, so a CEESGL passes its frame by as an empty one.
- * A handler is a sibling program entered with the four items as bytes ({@link #handler(Entry)}); its result_code is a
- * 4-byte COMP-5 item in the order the oracle's native int has (little-endian), as ceecond.c reads it.
+ * A handler is a sibling program entered with the four items as bytes ({@link #handler(Entry, boolean)}); its
+ * result_code is a 4-byte binary item: BINARY (big-endian) or COMP-5 (in the order its program holds it).
  */
 public final class Ceecond {
     /** A user-written condition handler: handler(c_ctok, token, result_code, new_condition). */
@@ -77,7 +77,8 @@ public final class Ceecond {
 
     /**
      * `entry` as a handler: c_ctok, token and new_condition as their bytes, result_code as a 4-byte int held in the
-     * handler program's COMP-5 order (`bigEndian`: z/OS order, as LE reads it; else the oracle's little-endian).
+     * handler program's order (`bigEndian`: a BINARY item, or COMP-5 in z/OS order; else the oracle's little-endian
+     * COMP-5).
      */
     public static Handler handler(Entry entry, boolean bigEndian) {
         return (cCtok, token, resultCode, newCondition) -> {

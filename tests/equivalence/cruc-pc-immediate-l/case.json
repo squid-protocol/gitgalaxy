@@ -186,6 +186,47 @@
         }
       ],
       "why": "RETURN answers LENGERR and the PCLOG WRITEQ answers IOERR, under PF3"
+    },
+    {
+      "name": "dto-entry-text",
+      "aid": "DFHENTER",
+      "dto_entry": true,
+      "commarea": {
+        "CA-STAGE": "1",
+        "CA-TEXT": "LINK-A1"
+      },
+      "why": "the typed DTO entry: a COMMAREA object with both fields set, so the in_/out_ copies of CA-STAGE and CA-TEXT are compared"
+    },
+    {
+      "name": "dto-entry-overlong",
+      "aid": "DFHENTER",
+      "dto_entry": true,
+      "dto_raw": {
+        "CA-STAGE": "12",
+        "CA-TEXT": "ABCDEFGHIJ"
+      },
+      "why": "the typed DTO carries more text than the record holds: the cut text is what the program sees and what is written back",
+      "commarea": {
+        "CA-STAGE": "1",
+        "CA-TEXT": "LINK-A1"
+      }
+    },
+    {
+      "name": "link-bytes-8",
+      "aid": "DFHENTER",
+      "link_bytes": true,
+      "commarea": {
+        "CA-STAGE": "3",
+        "CA-TEXT": "LINK-B1"
+      },
+      "why": "the LINK caller passes the COMMAREA as bytes: the area it holds afterwards"
+    },
+    {
+      "name": "link-bytes-hex-3",
+      "aid": "DFHENTER",
+      "link_bytes": true,
+      "commarea_hex": "313233",
+      "why": "the LINK caller passes three bytes"
     }
   ]
 }

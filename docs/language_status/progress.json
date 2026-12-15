@@ -1,5 +1,5 @@
 {
- "commit": "702201231",
+ "commit": "0eb1ea1d5",
  "components": {
   "capabilities": {
    "groups": [
@@ -1192,16 +1192,16 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-14T22:31:38Z",
+  "as_of": "2026-12-15T03:30:41Z",
   "core": {
    "closed": 281,
    "open": 12,
    "total": 293
   },
   "core_last_window": {
-   "closed": 11,
-   "net_closed": 1,
-   "opened": 10
+   "closed": 10,
+   "net_closed": 6,
+   "opened": 4
   },
   "core_milestone": {
    "closed": 51,
@@ -1216,7 +1216,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "84 days",
+  "eta": "14 days",
   "frontier": {
    "closed": 162,
    "found_last_window": 0,
@@ -1230,8 +1230,8 @@
    "total": 38
   },
   "infra": {
-   "closed": 573,
-   "open": 42,
+   "closed": 575,
+   "open": 40,
    "total": 615
   },
   "measured": true,
@@ -1314,9 +1314,9 @@
     "total": 13
    },
    {
-    "closed": 114,
+    "closed": 116,
     "number": 14,
-    "open": 21,
+    "open": 19,
     "title": "Compiler call-graph comparison",
     "total": 135
    },

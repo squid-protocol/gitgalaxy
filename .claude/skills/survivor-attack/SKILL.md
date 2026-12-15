@@ -95,7 +95,7 @@ case re-judges its survivors. A stated verdict the new input kills makes `check`
 ## Traps
 
 **`try` inputs.** One refused input refuses the whole batch: read `attacks/<ts>/baseline.log` (and the `bg-job.sh` log).
-- `port-differs` also means an injected fault never fired: check the input first (#10984).
+- An injected fault that fired on neither side is `refused` (no information), not `port-differs`; one that fired on one side only is still `port-differs` (#10984, #9630).
 - A name is new, lowercase kebab-case (#9467). `"aid": null` is rejected, so a mutant that differs only on a null AID
   cannot be killed.
 - A fault's command is hyphenated (`RECEIVE-MAP`) and needs `map`; it takes no MAPFAIL. A fault needs an IBM RESP2 value,

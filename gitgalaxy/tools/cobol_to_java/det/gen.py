@@ -218,7 +218,7 @@ class Gen:
         # what the statements used (a procedure-pointer slot per item, an LE frame per activation of this program)
         self.le_entries: dict[str, str] = {}
         self.le_entry_why: dict[str, str] = {}
-        self.le_entry_big: set[str] = set()  # handler programs holding COMP-5 big-endian (zos_comp5): result_code order
+        self.le_entry_big: set[str] = set()  # handlers whose result_code is big-endian (BINARY, or zos_comp5)
         self.le_ptr_why: dict[str, str] = {}
         self.le_slots: dict[str, str] = {}
         self.le_proc_ptrs: set[str] = set()

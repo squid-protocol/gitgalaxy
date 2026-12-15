@@ -100,30 +100,6 @@ DEFINITION: dict[str, Any] = {
     # Receiver types for the call resolver's `typed` step: `Gson gson = ...` / a parameter
     # `JsonReader in` / a field types `gson.toJson()` / `in.peek()` (detector._java_receiver_types).
     "calls_out_receiver_types": True,
-    # #9938-#9950: a call whose meaning is the receiver's TYPE (`client.send(req, h)`, `t.start()`, `producer.send(rec)`) counts only on a receiver the
-    # file declares as that type (detector `typed_receiver` filter, `_receiver_declared_as`): per rule, the regex group that captures the receiver name ->
-    # the types (and, one level, their subclasses in the file). `socket.send(b)` and `task.start()` stay out.
-    "_typed_receivers": {
-        "io": {"r_http": ("HttpClient",)},
-        "concurrency": {"r_thread": ("Thread",)},
-        "events": {
-            "r_producer": (
-                "Producer",
-                "KafkaProducer",
-                "KafkaTemplate",
-                "ReactiveKafkaProducerTemplate",
-                "RabbitTemplate",
-                "AmqpTemplate",
-                "JmsTemplate",
-                "JmsMessagingTemplate",
-                "JMSProducer",
-                "MessageProducer",
-                "MessageChannel",
-                "MessagingTemplate",
-                "StreamBridge",
-            )
-        },
-    },
     # #9939 / #9940: the `doc` count of a Java file is read from the raw text by a scan that steps over what is not a doc comment -- a string, a text
     # block, a char literal, a `//` line, any plain block comment (comments do not nest, so a `/**` inside `/* ... */` is text) -- and yields one `hit` per
     # `/** ... */` block (not the `/**/`, `/***` banner and one-line `/*** t ***/` forms) and per bare doc tag outside any block (`@Operation`, `@Schema`,
@@ -139,6 +115,30 @@ DEFINITION: dict[str, Any] = {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a
         # decision. See branch_rule_contract.md, "Literals".
+        # #9938-#9950: a call whose meaning is the receiver's TYPE (`client.send(req, h)`, `t.start()`, `producer.send(rec)`) counts only on a receiver the
+        # file declares as that type (detector `typed_receiver` filter, `_receiver_declared_as`): per rule, the regex group that captures the receiver name ->
+        # the types (and, one level, their subclasses in the file). `socket.send(b)` and `task.start()` stay out.
+        "_typed_receivers": {
+            "io": {"r_http": ("HttpClient",)},
+            "concurrency": {"r_thread": ("Thread",)},
+            "events": {
+                "r_producer": (
+                    "Producer",
+                    "KafkaProducer",
+                    "KafkaTemplate",
+                    "ReactiveKafkaProducerTemplate",
+                    "RabbitTemplate",
+                    "AmqpTemplate",
+                    "JmsTemplate",
+                    "JmsMessagingTemplate",
+                    "JMSProducer",
+                    "MessageProducer",
+                    "MessageChannel",
+                    "MessagingTemplate",
+                    "StreamBridge",
+                )
+            },
+        },
         # #9941 / #9945 / #9947: io, concurrency and events read a call on a receiver of a declared type (`_typed_receivers` above): the literal shield first, then the typed-receiver test.
         "_scope_filters": {
             "branch": "outside_literals",
@@ -518,9 +518,9 @@ DEFINITION: dict[str, Any] = {
             r"|\bCompletableFuture\.(?:run|supply)Async\b|\bThread\.(?:ofVirtual|ofPlatform|startVirtualThread)\b"
             # #9945: a thread constructed (`new Thread(r)`, package-qualified, or an anonymous subclass) and a thread started (`t.start()` on a receiver the file
             # declares a `Thread`, the typed-receiver filter). Each form alone is a site; `new Thread(r).start()` is one hand-off (the `.start()` has no named
-            # receiver to type), as `producer.send(new ProducerRecord(..))` is one send. Owner Q16 (2026-12-02): awaiting a result (`future.join()` / `.get()`) is not a site.
+            # receiver to type), as `producer.send(new ProducerRecord(..))` is one send. Owner Q16 (2026-12-02): awaiting a result (`future.join()` / `.get()`) is not a site. #10894 (2026-12-11 ruling): an untimed `t.join()` on a declared Thread is one (`join(ms)` is timed).
             r"|\bnew[ \t]+(?:[a-z]\w*\.)*Thread[ \t]*\("
-            r"|(?:\bthis[ \t]*\.[ \t]*)?\b(?P<r_thread>[A-Za-z_$][\w$]*)[ \t\n]*\.[ \t]*start[ \t]*\([ \t]*\)"
+            r"|(?:\bthis[ \t]*\.[ \t]*)?\b(?P<r_thread>[A-Za-z_$][\w$]*)[ \t\n]*\.[ \t]*(?:start|join)[ \t]*\([ \t]*\)"
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX: `@ModelAttribute` starts with `@` (non-word), so the

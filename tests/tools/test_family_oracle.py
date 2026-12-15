@@ -92,6 +92,19 @@ def _counts(src: str) -> dict:
         ("def f(d):\n    return d.isoformat()", "time", 1),
         ("def f(c):\n    c.release(code)", "locks", 0),
         ("def f(c):\n    c.release()", "locks", 1),
+        # #11121 `test`: a site engages a framework; one per import line or dotted chain; bare assert is safety's
+        ("def test_a():\n    pass", "test", 1),
+        ("def helper():\n    assert x == 1", "test", 0),
+        ("def f(self):\n    self.assertEqual(a, b)\n    self.assertTrue(c)", "test", 2),
+        ("def f(self):\n    self.assert_called(a)", "test", 0),
+        ("def f(o):\n    o.assertEqual(a, b)", "test", 0),
+        ("def f():\n    with pytest.raises(ValueError):\n        g()", "test", 1),
+        ("def f():\n    return unittest.mock.patch('x')", "test", 1),
+        ("def f():\n    import pytest\n    from unittest import TestCase, mock", "test", 2),
+        ("def f():\n    import json, os", "test", 0),
+        ("def f():\n    return Mock()", "test", 1),
+        ("def f(x):\n    return x.test(1)", "test", 0),
+        ("def f():\n    s = 'pytest.raises'  # unittest", "test", 0),
     ],
 )
 def test_oracle_reads_one_construct(src, key, want):

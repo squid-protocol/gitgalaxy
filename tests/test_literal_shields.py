@@ -460,6 +460,15 @@ TRAPS: dict[str, dict[str, str]] = {
         "string marker in a comment": "⟦* IT'S⟧\nIF A = B",
         "unterminated string stays on its line": "WS-S = ⟦'ABC⟧\nIF A = B",
     },
+    "jcl": {
+        "doubled quote and comment marker in a value": "//S1 EXEC PGM=X,PARM=⟦'IT''S //* X'⟧",
+        "a comment statement is a whole line": "⟦//* IT'S TODO 'X'⟧\n//S1 EXEC PGM=X",
+        "a delimiter statement is not a comment": "//S1 EXEC PGM=X\n/*\n//S2 EXEC PGM=Y ⟦'Z'⟧",
+        "//* after column 1 is not a comment": "//S1 EXEC PGM=X,PARM=A //* NOT B",
+        "continued value, each piece quoted on its own line": "//S1 EXEC PGM=X,PARM=⟦'AB,⟧\n//  ⟦'CD'⟧",
+        "an SQL string in the instream data": "//SYSIN DD *\nSET X = ⟦'A,B'⟧;\n/*",
+        "unterminated string stays on its line": "//S1 EXEC PGM=X,PARM=⟦'ABC⟧\n//S2 EXEC PGM=Y",
+    },
     "clist": {
         "doubled quote and comment marker in a quoted string": "SET &S = ⟦'IT''S /* X */'⟧",
         "&STR is data, its variables stay code": "SET &A = ⟦&STR(IF (B) ⟧&VAR⟦ END)⟧",
@@ -1031,6 +1040,7 @@ _ENGINE_REST: dict[str, tuple[str, str, str]] = {
     "dockerfile": ("branch", "RUN echo 'if [ x ]; then y; fi'\n", "RUN if [ x ]; then y; fi\n"),
     "makefile": ("io", 'all:\n\techo "cat /etc/passwd > out.txt"\n', "all:\n\tcat /etc/passwd > out.txt\n"),
     "assembly": ("branch", 'msg: .ascii "jne done"\n', "    cmp eax, 1\n    jne done\n"),
+    "jcl": ("planned_debt", "//S1 EXEC PGM=X,PARM='TODO'\n", "//* TODO\n"),
 }  # fmt: skip
 
 

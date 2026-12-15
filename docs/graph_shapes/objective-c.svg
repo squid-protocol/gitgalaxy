@@ -23,10 +23,9 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 113 shapes, 2,790,248 uses. Supported 42.3%, partly 0.2%, known gap 12.8%, untested 44.7%</text>
-<rect x="64.0" y="104.0" width="375.0" height="16.0" rx="0" fill="#0aac23"><title>Supported: 1,179,179 of 2,790,248 uses (42.3%), 13 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">42.3%</text>
-<rect x="441.0" y="104.0" width="0.5" height="16.0" rx="0" fill="#fbb315"><title>Partly supported: 6,627 of 2,790,248 uses (0.2%), 1 shapes</title></rect>
+<text class="head" x="20" y="96">Calls: 113 shapes, 2,790,248 uses. Supported 42.5%, partly 0.0%, known gap 12.8%, untested 44.7%</text>
+<rect x="64.0" y="104.0" width="377.1" height="16.0" rx="0" fill="#0aac23"><title>Supported: 1,185,806 of 2,790,248 uses (42.5%), 14 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">42.5%</text>
 <rect x="443.1" y="104.0" width="112.5" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 358,303 of 2,790,248 uses (12.8%), 2 shapes</title></rect>
 <text class="seg" x="447.1" y="116.0">12.8%</text>
 <rect x="557.6" y="104.0" width="396.4" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 1,246,139 of 2,790,248 uses (44.7%), 97 shapes</title></rect>
@@ -62,7 +61,7 @@
 <rect x="197.8" y="193.6" width="9.2" height="88.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-fn: 13,413 uses in 52 repos (bare-name-call); Untested</title></rect>
 <rect x="209.0" y="193.7" width="9.2" height="88.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:send-other: 13,134 uses in 29 repos (other-call-shape); Untested</title></rect>
 <rect x="220.1" y="196.3" width="9.2" height="85.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:send-name: 9,965 uses in 31 repos (other-call-shape); Untested</title></rect>
-<rect x="231.2" y="200.1" width="9.2" height="81.9" rx="2" fill="#fbb315"><title>call:send-name+in-fn: 6,627 uses in 46 repos (other-call-shape); Partly supported; CALL-OC-008, CALL-OC-009, CALL-OC-024</title></rect>
+<rect x="231.2" y="200.1" width="9.2" height="81.9" rx="2" fill="#0aac23"><title>call:send-name+in-fn: 6,627 uses in 46 repos (other-call-shape); Supported; CALL-OC-008, CALL-OC-009, CALL-OC-024, CALL-OC-030, CALL-OC-031, CALL-OC-032, CALL-OC-033</title></rect>
 <rect x="242.4" y="201.2" width="9.2" height="80.8" rx="2" fill="#0aac23"><title>call:send-name+in-fn+keyword: 5,912 uses in 30 repos (other-call-shape); Supported; CALL-OC-013</title></rect>
 <rect x="253.6" y="201.7" width="9.2" height="80.3" rx="2" fill="#0aac23"><title>call:send-class+in-fn: 5,616 uses in 36 repos (other-call-shape); Supported; CALL-OC-007</title></rect>
 <rect x="264.7" y="201.9" width="9.2" height="80.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+dot+in-fn+multiline: 5,454 uses in 36 repos (receiver-qualified-call); Untested</title></rect>

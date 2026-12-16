@@ -2150,23 +2150,7 @@
       "fixed_by": null,
       "refused_by_name": true,
       "new_class": false,
-      "summary": "A RUN TRANSID child that writes a TS queue cannot be dispatched: the harness refuses a child's WRITEQ TS by name (register X18, ggcics.c child_may), although X18 runs the child to its end before the parent resumes. HCFPAR's child HCFCHD writes one, so no scenario can show a child completing: WS-TOK2 = WS-TOK true, COMPSTATUS NORMAL true and COMPSTATUS ABEND false stay untaken (cics-crucible hc-fetch-child)."
-    },
-    {
-      "id": "P143",
-      "estate": null,
-      "found_by": "sibling sweep",
-      "after_round": 9,
-      "side": "runtime",
-      "class": "cics-command",
-      "programs": [
-        "hcfpar"
-      ],
-      "issue": 11188,
-      "fixed_by": null,
-      "refused_by_name": false,
-      "new_class": false,
-      "summary": "CicsSpec has no default abend code for TRANSIDERR, so the port of a RUN TRANSID without RESP does not behave as a CICS abend when the planned TRANSIDERR is raised: Java throws IllegalArgumentException 'no abend code known for condition TRANSIDERR' (cics-crucible hc-fetch-child, HCFPAR mode N; the WHEN 'N' arm stays untaken)."
+      "summary": "A RUN TRANSID child that writes a TS queue cannot be dispatched: the harness refuses a child's WRITEQ TS by name (register X18, ggcics.c child_may), although X18 runs the child to its end before the parent resumes. HCFPAR's child HCFCHD writes one, so no scenario can show a child completing: WS-TOK2 = WS-TOK true, COMPSTATUS NORMAL true and COMPSTATUS ABEND false stay untaken (cics-crucible hc-fetch-child). A second gap on the same program, in the runtime: CicsSpec has no default abend code for TRANSIDERR, so a planned TRANSIDERR on a RUN TRANSID without RESP (mode N) makes Java throw IllegalArgumentException 'no abend code known for condition TRANSIDERR' instead of abending; the WHEN 'N' arm stays untaken."
     }
   ]
 }

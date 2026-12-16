@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -828,30 +828,6 @@
    ]
   },
   {
-   "id": "4bcef40590",
-   "op": "ROR",
-   "line": 112,
-   "before": "if (d == null) {",
-   "after": "if (d != null) {",
-   "verdict": "unreachable",
-   "reason": "out_PcimmlDfhcommarea() is reached from no entry point of the program (no-entry-path)",
-   "tried": [
-    "no-entry-path"
-   ]
-  },
-  {
-   "id": "bd223f5b23",
-   "op": "NEG",
-   "line": 112,
-   "before": "if (d == null) {",
-   "after": "if (!(d == null)) {",
-   "verdict": "unreachable",
-   "reason": "out_PcimmlDfhcommarea() is reached from no entry point of the program (no-entry-path)",
-   "tried": [
-    "no-entry-path"
-   ]
-  },
-  {
    "id": "0bcea7480f",
    "op": "DEL",
    "line": 113,
@@ -969,6 +945,19 @@
    "reason": "s_GG_RETURN_CODE is all X'00' and its items are only read: restoring it changes nothing (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "0519c5d303",
+   "op": "DEL",
+   "line": 156,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "runTask's `caBack = () -> { };` is overwritten by `caBack = ca::toCaller;` after CommareaBinding.bind(), and nothing between the two lines (handler and held-key clears, initialState, EIB moves, aid switch, bind) reads caBack.",
+   "tried": [
+    "immediate-again",
+    "link-again"
    ]
   },
   {

@@ -844,22 +844,6 @@ def _programs(body: list[str], **handlers: list[str]) -> dict[str, list[str]]:
     return {"HNDL": _le_program("HNDL", _PTR_DATA, body), **(handlers or {"HAND": _ptr_handler("HAND", 10)})}
 
 
-_PTR_DATA = ["WORKING-STORAGE SECTION.", "01 ROUTINE PROCEDURE-POINTER.", "01 PERC PROCEDURE-POINTER.",
-         "01 TOKEN POINTER.", "01 TOKEN2 POINTER.", "01 ERR-A.", "   05 A-TXT PIC X(8).", "   05 A-REST PIC X(4).",
-         "01 GRP.", "   05 G-HEAD PIC X(3).", "   05 ERR-B PIC X(8).", "01 TBL.", "   05 ELEM PIC X(8) OCCURS 3.",
-         "01 FC PIC X(12).", "01 CND PIC X(12).", "LOCAL-STORAGE SECTION.", "01 LOC-ERR.", "   05 L-TXT PIC X(8)."]  # fmt: skip
-_PTR_SIGNAL = "CALL 'CEESGL' USING CND OMITTED FC"
-_PTR_SHOW = "DISPLAY A-TXT '|' A-REST '|' GRP"
-
-
-def _programs(body: list[str], **handlers: list[str]) -> dict[str, list[str]]:
-    return {"HNDL": _le_program("HNDL", _PTR_DATA, body), **(handlers or {"HAND": _ptr_handler("HAND", 10)})}
-
-
-def _fixed(lines: list[str]) -> str:
-    return "".join(" " * 7 + ln + "\n" for ln in lines)
-
-
 _PTR_REGISTER = ["SET ROUTINE TO ENTRY 'HAND'", "CALL 'CEEHDLR' USING ROUTINE TOKEN FC"]
 
 

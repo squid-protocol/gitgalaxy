@@ -62,6 +62,14 @@ def test_dead_relative_link_and_dead_github_url(repo):
     assert _run(repo, text) == [("link", "docs/wiki/gone.md"), ("link", "docs/gone.md")]
 
 
+def test_a_root_link_in_a_site_page_is_a_site_url(repo):
+    repo.files = repo.files | {"site/blog/live-post/index.html"}
+    repo.dirs = repo.dirs | {"site", "site/blog", "site/blog/live-post"}
+    text = "[a](/blog/live-post/) and [b](/blog/gone/)\n"
+    assert _run(repo, text, doc="site/blog/posts/p.md") == [("link", "site/blog/gone")]
+    assert _run(repo, "[a](/blog/live-post/)\n") == [("link", "blog/live-post")]
+
+
 def test_a_link_inside_a_code_span_is_an_example(repo):
     assert _run(repo, "the syntax `[text](missing.md)` is a link\n") == []
 

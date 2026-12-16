@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structural Analysis of cics-async-api-credit-card-application-example | GitGalaxy</title>
+<meta name="description" content="IBM&#x27;s CICS async API demo writes one credit check twice, in parallel and in sequence, with error handling removed on purpose. A typo in the README&#x27;s setup makes the sequential version report SUCCESS with a blank field on every run.">
+<link rel="canonical" href="https://gitgalaxy.io/blog/structural-analysis-cics-async-api-credit-card-application-example/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="Structural Analysis of cics-async-api-credit-card-application-example | GitGalaxy">
+<meta property="og:description" content="IBM&#x27;s CICS async API demo writes one credit check twice, in parallel and in sequence, with error handling removed on purpose. A typo in the README&#x27;s setup makes the sequential version report SUCCESS with a blank field on every run.">
+<meta property="og:url" content="https://gitgalaxy.io/blog/structural-analysis-cics-async-api-credit-card-application-example/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Structural Analysis of cics-async-api-credit-card-application-example","datePublished":"2026-12-16","description":"IBM's CICS async API demo writes one credit check twice, in parallel and in sequence, with error handling removed on purpose. A typo in the README's setup makes the sequential version report SUCCESS with a blank field on every run.","mainEntityOfPage":"https://gitgalaxy.io/blog/structural-analysis-cics-async-api-credit-card-application-example/","author":{"@type":"Person","name":"Joe Esquibel"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/" aria-current="page">Blog</a>
+<a href="/about/">About</a>
+<a href="https://squid-protocol.github.io/gitgalaxy/">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<p class="track"><a href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples</a> &middot; 5 of 5</p>
+<h1>Structural Analysis of cics-async-api-credit-card-application-example</h1>
+<p class="meta"><time datetime="2026-12-16">2026-12-16</time> <span class="badge-draft">Draft</span></p>
+<div class="draft-banner">
+<strong>Draft.</strong> Estate: <a href="https://github.com/cicsdev/cics-async-api-credit-card-application-example/tree/c32c52fcfd8d587b352f67959a5dfb0d11dbd8bb"><code>cicsdev/cics-async-api-credit-card-application-example</code></a> at <code>c32c52f</code> (the current HEAD). The repository is archived, so nothing here can be filed.
+</div>
+
+<h2 id="what-we-scanned">What we scanned</h2>
+<p>We scanned the repository at commit c32c52f. It has 10 small COBOL programs, so we read all of them, plus the README, the companion article and the CICS bundle definitions. The passes flagged 8 of its 9 units. One was confirmed, and reading the two parent programs side by side turned up one more. The method is on the <a href="/blog/cics-structural-analysis/">series page</a>.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>The sample is IBM's worked example of the CICS asynchronous API, on GitHub since 2016 and archived after a last update in December 2025. It runs one credit-card application check two ways and shows that the parallel version finishes sooner. Both parents open with the same warning, "FOR SIMPLICITY OF EXPLANATION, ALL ERROR HANDLING IS REMOVED" (<a href="https://github.com/cicsdev/cics-async-api-credit-card-application-example/blob/c32c52fcfd8d587b352f67959a5dfb0d11dbd8bb/src/ASYNCPNT.cbl#L62">ASYNCPNT line 62</a>, <a href="https://github.com/cicsdev/cics-async-api-credit-card-application-example/blob/c32c52fcfd8d587b352f67959a5dfb0d11dbd8bb/src/SEQPNT.cbl#L63">SEQPNT line 63</a>). The <a href="https://github.com/cicsdev/cics-async-api-credit-card-application-example/blob/c32c52fcfd8d587b352f67959a5dfb0d11dbd8bb/doc/Async%20vs%20Sequential%20processing.md">companion article</a> says that leaving out the completion check "is very bad of us (don't try this at home, kids)".</p>
+<h2 id="architecture">Architecture</h2>
+<ul>
+<li><strong>SEQPNT</strong> calls each step in turn with LINK.</li>
+<li><strong>ASYNCPNT</strong> starts the same steps as child tasks with RUN TRANSID and collects each result with FETCH CHILD.</li>
+<li><strong>The children</strong> are stubs that wait a moment and return canned data. GETNAME and GETADDR look up the customer, CRDTCHK runs the credit check, CSSTATUS works out how important the customer is (by LINKing to GETPOL and GETSPND), and UPDCSDB updates a cache. CSSTATS2 is a parallel variant of CSSTATUS.</li>
+</ul>
+<p>Parents and children pass data in containers on a CICS channel instead of a COMMAREA.</p>
+<h2 id="what-could-be-improved-and-why">What could be improved, and why</h2>
+<h3 id="the-readmes-setup-breaks-the-sequential-version">The README's setup breaks the sequential version</h3>
+<p>The README's hand-written resource definitions define <code>PROGRAM(CSSTATS)</code> (<a href="https://github.com/cicsdev/cics-async-api-credit-card-application-example/blob/c32c52fcfd8d587b352f67959a5dfb0d11dbd8bb/README.md?plain=1#L35">README line 35</a>), but SEQPNT links to <code>CSSTATUS</code> (<a href="https://github.com/cicsdev/cics-async-api-credit-card-application-example/blob/c32c52fcfd8d587b352f67959a5dfb0d11dbd8bb/src/SEQPNT.cbl#L254-L292">lines 254-292</a>). The LINK has a RESP field, so a missing program doesn't abend, and nothing tests the RESP:</p>
+<pre><code class="language-cobol">           EXEC CICS LINK PROGRAM ( CSSTATUS )
+                          CHANNEL ( MYCHANNEL )
+                          RESP    ( COMMAND-RESP )
+                          RESP2   ( COMMAND-RESP2 )
+           END-EXEC
+</code></pre>
+<p>Anyone who sets the sample up from the README, with program autoinstall off, gets SUCCESS and a blank customer importance on every run of the sequential transaction. The CICS bundle in the repository spells the name correctly, so installing from the bundle works. The fix is to correct the README to CSSTATUS and test COMMAND-RESP after each LINK.</p>
+<h3 id="each-parent-hides-a-different-failure">Each parent hides a different failure</h3>
+<p>The parallel parent stores each child's completion status in CHILD-RETURN-STATUS and never reads it (<a href="https://github.com/cicsdev/cics-async-api-credit-card-application-example/blob/c32c52fcfd8d587b352f67959a5dfb0d11dbd8bb/src/ASYNCPNT.cbl#L246-L368">MAINLINE</a>). If a child abends before writing its result, FETCH CHILD still completes, the GET CONTAINER that follows fails unchecked, and the program reports SUCCESS with an empty field. The sequential parent is the mirror image. A child abend comes back through the LINK and is visible, but a LINK that can't run is silent.</p>
+<table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>ASYNCPNT (parallel)</th>
+<th>SEQPNT (sequential)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Child can't be started or linked to</td>
+<td>abends (visible)</td>
+<td>SUCCESS, blank field</td>
+</tr>
+<tr>
+<td>Child abends while running</td>
+<td>SUCCESS, blank field</td>
+<td>abend comes back through LINK (visible)</td>
+</tr>
+</tbody>
+</table>
+<p>The authors removed this handling on purpose and said so, and we count only the ASYNCPNT gap as confirmed. The companion article itself says to test the status that FETCH CHILD returns. Doing that would mean testing COMPSTATUS after each FETCH CHILD, testing RESP after each GET CONTAINER, and setting APPLICATION-FAILED, a field the program declares and never uses. Both findings were read twice.</p>
+<h3 id="what-we-read-and-left-alone">What we read and left alone</h3>
+<p>CSSTATS2 starts two children and never fetches them, which CICS allows, and the stub never uses their results. Account numbers are never validated, by design: every ID maps to the same stub customer, as the README says.</p>
+<aside class="made-with"><span>Made with GitGalaxy</span><br>Paragraph vectors from an existing GitGalaxy scan, compared with 990,624 functions in five languages and with sibling programs in the same estate. Leads read against the source by Claude agents; both findings read a second time. Method: <a href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples</a>.</aside>
+<nav class="pager" aria-label="Series"><a class="prev" href="/blog/structural-analysis-dbb-mortgageapplication/"><small>Previous</small>Structural Analysis of dbb MortgageApplication</a><a class="map" href="/blog/cics-structural-analysis/"><small>Series map</small>Structural Analysis of CICS Samples</a><span class="next"></span></nav>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

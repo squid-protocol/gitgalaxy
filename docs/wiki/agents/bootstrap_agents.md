@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `bootstrap`, the world's most popular CSS framework. The repository is a highly structured blend of CSS/SCSS (42.7%),..."
+description: "You are operating within bootstrap, the world's most popular CSS framework."
 ---
 # AGENTS.md: bootstrap Architectural Context & Engagement Rules
 

@@ -1,5 +1,5 @@
 ---
-description: "Hardcoded secrets (AWS keys, database passwords, API tokens) committed to Git stay in its history. Vault Sentinel fails a pre-commit hook or CI job when one is found..."
+description: "Hardcoded secrets (AWS keys, database passwords, API tokens) committed to Git stay in its history."
 ---
 # How to Block Hardcoded Secrets in CI/CD
 

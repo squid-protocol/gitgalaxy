@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `cpython`, the reference implementation of the Python programming language. The repository is a massive, highly optimized C..."
+description: "You are operating within cpython, the reference implementation of the Python programming language."
 ---
 # AGENTS.md: cpython Architectural Context & Engagement Rules
 

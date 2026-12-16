@@ -1,5 +1,5 @@
 ---
-description: "The scanned perimeter of the `BareMetal-OS` repository indicates a minimalist, highly specialized operating system environment. The visible operational..."
+description: "The scanned perimeter of the BareMetal-OS repository indicates a minimalist, highly specialized operating system environment."
 ---
 # Architectural Brief: BareMetal-OS
 

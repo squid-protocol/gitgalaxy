@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `curl`, the ubiquitous command-line tool and library for transferring data with URLs. The repository is primarily composed of..."
+description: "You are operating within curl, the ubiquitous command-line tool and library for transferring data with URLs."
 ---
 # AGENTS.md: curl Architectural Context & Engagement Rules
 

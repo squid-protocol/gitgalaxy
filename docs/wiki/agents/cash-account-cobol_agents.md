@@ -1,5 +1,5 @@
 ---
-description: "The `cash-account-cobol` repository represents a highly localized, monolithic financial transaction processor. Composed predominantly of COBOL (75%),..."
+description: "The cash-account-cobol repository represents a highly localized, monolithic financial transaction processor."
 ---
 # AGENTS.md: cash-account-cobol Architectural Context & Engagement Rules
 

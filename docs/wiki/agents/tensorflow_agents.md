@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `tensorflow` repository, an industry-standard, massive-scale machine learning and numerical computation framework. The..."
+description: "You are operating within the tensorflow repository, an industry-standard, massive-scale machine learning and numerical computation framework."
 ---
 # AGENTS.md: tensorflow Architectural Context & Engagement Rules
 

@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [gitgalaxy/security/security_auditor.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/security/security_auditor..."
+description: "The DevSecOps ecosystem is populated by static analysis and software composition analysis (SCA) platforms that traditionally rely on full source code…"
 ---
 # Security Architecture & Competitive Analysis
 

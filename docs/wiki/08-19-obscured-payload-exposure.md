@@ -1,5 +1,5 @@
 ---
-description: "> **Status:** This metric no longer exists. `obscured_payload` and its"
+description: "Status: This metric no longer exists. obscured_payload and its"
 ---
 # Obscured Payload Exposure — REMOVED (#1020)
 

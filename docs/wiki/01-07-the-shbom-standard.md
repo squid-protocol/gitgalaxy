@@ -1,5 +1,5 @@
 ---
-description: "> **The Illusion of the SBOM**"
+description: "The software industry has heavily adopted the SBOM (Software Bill of Materials)."
 ---
 # 01-07: The SHBOM Standard (Structural Health Bill of Materials)
 

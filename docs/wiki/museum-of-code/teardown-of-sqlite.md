@@ -1,5 +1,5 @@
 ---
-description: "**Executive Summary:** We performed a deep **static code analysis** on the SQLite repository. By mapping its structural physics, we uncover the extreme..."
+description: "We performed a deep static code analysis on the SQLite repository. By mapping its structural physics, we uncover the extreme…"
 ---
 # X-Raying SQLite: Technical Debt, God Nodes, and the Architecture of the World's Most Deployed Database
 

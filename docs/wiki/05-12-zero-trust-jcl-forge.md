@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [gitgalaxy/tools/cobol_to_cobol/cobol_jcl_forge.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobol_to..."
+description: "This subsystem converts physical file requirements and execution intent extracted from COBOL source code into streamlined Job Control Language (JCL)…"
 ---
 # Job Control Language (JCL) Generator
 

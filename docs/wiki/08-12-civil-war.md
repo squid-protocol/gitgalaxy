@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/metrics/signal_processor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/signal_processor..."
+description: "This subsystem measures the structural formatting consistency of source files by calculating the ratio of spaces to tabs."
 ---
 # Layout Uniformity (Indentation Consistency)
 

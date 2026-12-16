@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/core/network_risk_sensor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/core/network_risk_sensor..."
+description: "This subsystem constructs an -dimensional Directed Graph from raw import statements extracted across all scanned files."
 ---
 # Network Risk Sensor
 

@@ -1,5 +1,5 @@
 ---
-description: "Most language detectors answer one question — *'what language is this file?'* — and return one thing: a label. GitGalaxy answers a different question —..."
+description: "Most language detectors answer one question — 'what language is this file?' — and return one thing: a label."
 ---
 # Claim 11: Multi-Signal Language Detection (Inference With Provenance, Not a Waterfall)
 

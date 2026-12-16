@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `zig` repository, the core compiler and standard library for the Zig programming language. The codebase is overwhelmingly..."
+description: "You are operating within the zig repository, the core compiler and standard library for the Zig programming language."
 ---
 # AGENTS.md: zig Architectural Context & Engagement Rules
 

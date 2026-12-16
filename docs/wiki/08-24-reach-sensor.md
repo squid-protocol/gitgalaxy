@@ -1,5 +1,5 @@
 ---
-description: "> **Command:** `gitgalaxy reach SCAN_DB [--src ROOT]`. Who depends on a file: caller counts from the call graph, include counts for headers. Read-only, no change to scan output."
+description: "Command: gitgalaxy reach SCAN_DB [--src ROOT]. Who depends on a file: caller counts from the call graph, include counts for headers."
 ---
 # Reach Sensor (Who Depends on This)
 

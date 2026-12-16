@@ -1,5 +1,6 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/tools/cobol_to_cobol/cobol_dag_architect.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/co..."
+description: "Maps which COBOL programs read and write which datasets and computes a dependency-ordered run sequence for a batch estate (a directed acyclic graph)."
+title: "COBOL Batch Data Lineage: Job Order as a DAG"
 ---
 # DAG Architect (Data Lineage)
 

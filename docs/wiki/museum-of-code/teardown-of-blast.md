@@ -1,5 +1,5 @@
 ---
-description: "**Executive Summary:** We performed a deep **static code analysis** on the NCBI BLAST (Basic Local Alignment Search Tool) repository. By mapping its..."
+description: "We performed a deep static code analysis on the NCBI BLAST (Basic Local Alignment Search Tool) repository."
 ---
 # The Architecture of BLAST: A Structural Physics Teardown of Bioinformatics' Core Engine
 

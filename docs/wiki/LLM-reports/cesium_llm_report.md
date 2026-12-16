@@ -1,7 +1,6 @@
 ---
-description: "The `cesium` repository is a high-performance 3D geospatial visualization engine for the web. The codebase is heavily dominated by JavaScript (44.5%),..."
+description: "The cesium repository is a high-performance 3D geospatial visualization engine for the web."
 title: "Cesium Architectural Brief & LLM Report"
-
 ---
 # Architectural Brief: Cesium
 

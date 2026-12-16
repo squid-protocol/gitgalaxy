@@ -1,5 +1,6 @@
 ---
-description: "Apollo 11's guidance computer source, read by the current GitGalaxy engine: 171 AGC assembly files, two spacecraft, 4,786 labelled routines. A dated, reproducible teardown by Joe Esquibel."
+description: "Apollo 11's guidance computer source, read by the current GitGalaxy engine: 171 AGC assembly files, two spacecraft, 4,786 labelled routines."
+title: "Apollo Guidance Computer Software, Read Again"
 ---
 # The Architecture of Apollo: The Guidance Computer, Read Again
 

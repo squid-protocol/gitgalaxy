@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [gitgalaxy/tools/log_scanning/log_scanner.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/log_scanni..."
+description: "Static code analysis often flags legacy code as \"dead\" or unused, but removing it without runtime verification can cause production outages."
 ---
 # Log Scanner (Streaming Telemetry & Dead Code Validator)
 

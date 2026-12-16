@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `trpc` repository, an end-to-end typesafe API framework. The codebase is heavily dominated by TypeScript (70.1%),..."
+description: "You are operating within the trpc repository, an end-to-end typesafe API framework."
 ---
 # AGENTS.md: trpc Architectural Context & Engagement Rules
 

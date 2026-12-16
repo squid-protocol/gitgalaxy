@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/tools/cobol_to_java/cobol_to_java_spring_forge.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/to..."
+description: "This subsystem translates procedural memory layouts into relational database entity mappings."
 ---
 # Entity & Memory Mapping
 

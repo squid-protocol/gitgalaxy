@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/metrics/signal_processor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/signal_processor..."
+description: "This subsystem quantifies the public surface area of a given module. It solves the problem of structural ambiguity by algorithmically identifying whether…"
 ---
 # Connectivity (API Surface)
 

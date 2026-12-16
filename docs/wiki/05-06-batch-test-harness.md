@@ -1,5 +1,6 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/tools/cobol_to_java/batch_test_harness.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobo..."
+description: "Runs the whole COBOL-to-Java pipeline over several repositories and checks that the generated Spring Boot projects still compile, to catch regressions."
+title: "COBOL to Java Pipeline Test Harness"
 ---
 # Batch Test Harness
 

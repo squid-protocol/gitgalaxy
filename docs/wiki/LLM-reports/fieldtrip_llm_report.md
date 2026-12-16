@@ -1,5 +1,5 @@
 ---
-description: "The `fieldtrip` repository contains a comprehensive, open-source MATLAB toolbox for advanced analysis of MEG, EEG, iEEG, and NIRS data. The language..."
+description: "The fieldtrip repository contains a comprehensive, open-source MATLAB toolbox for advanced analysis of MEG, EEG, iEEG, and NIRS data."
 ---
 # Architectural Brief: FieldTrip
 

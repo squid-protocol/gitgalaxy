@@ -1,5 +1,5 @@
 ---
-description: "**Executive Summary:** We performed a deep **static code analysis** on the TensorFlow repository. By mapping its structural physics, we uncover the..."
+description: "We performed a deep static code analysis on the TensorFlow repository. By mapping its structural physics, we uncover the…"
 ---
 # The Architecture of TensorFlow: A Structural Physics Teardown of an AI Monolith
 

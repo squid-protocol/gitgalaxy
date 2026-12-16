@@ -1,5 +1,5 @@
 ---
-description: "Modernizing a 40-year-old Mainframe monolith is one of the most high-risk engineering operations an enterprise can undertake. The failure rate is..."
+description: "Modernizing a 40-year-old Mainframe monolith is one of the most high-risk engineering operations an enterprise can undertake."
 ---
 # 01-04: The Legacy Bridge (Mainframe Modernization Philosophy)
 

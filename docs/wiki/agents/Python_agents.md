@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `Python` repository (TheAlgorithms/Python), a comprehensive collection of mathematical algorithms, data structures, and..."
+description: "You are operating within the Python repository (TheAlgorithms/Python), a comprehensive collection of mathematical algorithms, data structures, and…"
 ---
 # AGENTS.md: Python Architectural Context & Engagement Rules
 

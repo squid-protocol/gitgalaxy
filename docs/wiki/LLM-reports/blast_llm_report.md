@@ -1,7 +1,6 @@
 ---
-description: "The `blast` repository is the core execution engine for the Basic Local Alignment Search Tool (BLAST) provided by NCBI. It is a highly optimized..."
+description: "The blast repository is the core execution engine for the Basic Local Alignment Search Tool (BLAST) provided by NCBI."
 title: "BLAST Architectural Brief & LLM Report"
-
 ---
 # Architectural Brief: blast
 

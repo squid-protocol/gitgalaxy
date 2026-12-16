@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `DOOM` repository, the foundational 1993 source code for id Software's Doom engine. The codebase is almost exclusively C..."
+description: "You are operating within the DOOM repository, the foundational 1993 source code for id Software's Doom engine."
 ---
 # AGENTS.md: DOOM Architectural Context & Engagement Rules
 

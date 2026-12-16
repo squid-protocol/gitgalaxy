@@ -1,5 +1,5 @@
 ---
-description: "Most legacy modernization efforts fail because they feed raw, monolithic COBOL directly into an LLM. This leads to architectural hallucinations, memory..."
+description: "Most legacy modernization efforts fail because they feed raw, monolithic COBOL directly into an LLM."
 ---
 # How to Scaffold Compilable Spring Boot from Legacy COBOL
 

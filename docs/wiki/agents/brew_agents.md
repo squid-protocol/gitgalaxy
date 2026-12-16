@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `brew`, the Homebrew package manager for macOS and Linux. The repository is a hybrid architecture consisting primarily of Ruby..."
+description: "You are operating within brew, the Homebrew package manager for macOS and Linux."
 ---
 # AGENTS.md: brew Architectural Context & Engagement Rules
 

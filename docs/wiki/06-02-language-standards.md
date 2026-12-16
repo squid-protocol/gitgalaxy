@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/standards/language_standards/`](https://github.com/squid-protocol/gitgalaxy/tree/main/gitgalaxy/standards/language_standards)"
+description: "A central dictionary maps programming languages to syntax schemas and extraction rules."
 ---
 # Language Standards Registry
 

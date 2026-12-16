@@ -1,5 +1,5 @@
 ---
-description: "In the context of legacy modernization, much of the industry's focus is spent on translating the business logic of COBOL monoliths. However, the most..."
+description: "In the context of legacy modernization, much of the industry's focus is spent on translating the business logic of COBOL monoliths."
 ---
 # Cookbook: Mainframe ETL Unpacking via Deterministic RAG Pipelines
 

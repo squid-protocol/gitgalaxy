@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/metrics/signal_processor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/signal_processor..."
+description: "This statistical analysis component calculates the Shannon Entropy of Git blame data to measure contribution dispersion across modules."
 ---
 # Authorship Distribution (Ownership Entropy)
 

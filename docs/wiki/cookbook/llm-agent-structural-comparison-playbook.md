@@ -1,5 +1,5 @@
 ---
-description: "Machine-readable playbook for LLM coding agents using sfs quality, sfs lattice-compare, sfs explain, and sfs twins to compare repositories and interpret structural homology."
+description: "Machine-readable playbook for LLM coding agents using sfs quality, sfs lattice-compare, sfs explain, and sfs twins to compare repositories and interpret…"
 ---
 # LLM Agent Playbook: Comparing Repositories & Explaining Structural Differences
 

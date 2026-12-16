@@ -1,5 +1,5 @@
 ---
-description: "If I have an engine that can scan and compare codebases across time and language, independent of compilation, I don't know about you, but I want to..."
+description: "If I have an engine that can scan and compare codebases across time and language, independent of compilation, I don't know about you, but I want to…"
 ---
 # Claim 4 (Comparing Languages)
 

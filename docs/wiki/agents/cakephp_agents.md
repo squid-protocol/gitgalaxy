@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `cakephp`, a mature, full-stack PHP web framework. The repository is predominantly PHP (94.1%) with heavy use of traits for..."
+description: "You are operating within cakephp, a mature, full-stack PHP web framework."
 ---
 # AGENTS.md: cakephp Architectural Context & Engagement Rules
 

@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/galaxyscope.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/galaxyscope.py)"
+description: "This subsystem is the primary execution engine and process manager for the static analysis framework."
 ---
 # Pipeline Orchestration Framework
 

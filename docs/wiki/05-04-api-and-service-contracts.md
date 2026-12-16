@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/tools/cobol_to_java/cobol_to_java_api_contract_forge.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgal..."
+description: "This subsystem constructs the network interfaces and dependency injection scaffolding for modernized microservices."
 ---
 # API & Service Contracts
 

@@ -1,5 +1,5 @@
 ---
-description: "**Executive Summary:** MediaWiki is the lifeblood of Wikipedia, operating at massive global scale. Our structural physics audit reveals a highly..."
+description: "MediaWiki is the lifeblood of Wikipedia, operating at massive global scale."
 ---
 # The Architecture of MediaWiki: A Structural Physics Teardown
 

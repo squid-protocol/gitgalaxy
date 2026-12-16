@@ -1,5 +1,5 @@
 ---
-description: "> **Topic:** What tends to follow a change to a function? A plain-language account of the repair radius: where later fixes land, what they change and how that depends on the size of the change. Measured on 3,000 to 24,000 named cause-and-fix pairs in each of the Linux kernel, DPDK and Mesa, and on curl, OpenSSL and FreeBSD, and checked on Python and Go projects; also around added and deleted functions, as a ranking test against size, and as a test of whether a change will need a fix."
+description: "Topic: What tends to follow a change to a function? A plain-language account of the repair radius: where later fixes land, what they change and how that…"
 ---
 # Repair Radius: What Tends to Follow a Change
 

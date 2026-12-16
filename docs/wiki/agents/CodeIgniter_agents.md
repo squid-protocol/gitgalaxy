@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `CodeIgniter` (specifically the 3.x branch), a legacy, lightweight PHP web framework. The repository is predominantly PHP..."
+description: "You are operating within CodeIgniter (specifically the 3.x branch), a legacy, lightweight PHP web framework."
 ---
 # AGENTS.md: CodeIgniter Architectural Context & Engagement Rules
 

@@ -1,5 +1,5 @@
 ---
-description: "**Executive Summary:** We performed a deep **static code analysis** on the original source code of Bitcoin v0.1.0. By mapping its structural physics,..."
+description: "We performed a deep static code analysis on the original source code of Bitcoin v0.1.0."
 ---
 # X-Raying Bitcoin 0.1.0: Technical Debt, God Nodes, and the Architecture of the Genesis Block
 

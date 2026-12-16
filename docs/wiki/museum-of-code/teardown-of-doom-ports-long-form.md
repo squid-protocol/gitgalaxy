@@ -1,6 +1,6 @@
 ---
 title: "Teardown of DOOM Ports (Long Form): What Survives in 53 DOOM Descendants"
-description: "The long-form teardown of 53 DOOM descendants in 17 languages: the claimed family tree, layer-by-layer survival, comments as a Rosetta stone, borrowing between cousins, progenitors per subsystem, and an interactive function finder."
+description: "The long-form teardown of 53 DOOM descendants in 17 languages: the claimed family tree, layer-by-layer survival, comments as a Rosetta stone, borrowing…"
 ---
 # Teardown of DOOM ports (long form)
 

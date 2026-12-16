@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `flutter` repository, a massive (1.3M+ LOC) UI toolkit and rendering engine. The codebase is heavily bifurcated between..."
+description: "You are operating within the flutter repository, a massive (1.3M+ LOC) UI toolkit and rendering engine."
 ---
 # AGENTS.md: flutter Architectural Context & Engagement Rules
 

@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/metrics/signal_processor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/signal_processor..."
+description: "This subsystem measures how frequently a source file is modified over time relative to the rest of the repository."
 ---
 # Deep Churn (Codebase Volatility)
 

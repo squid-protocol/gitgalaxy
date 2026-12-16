@@ -1,5 +1,5 @@
 ---
-description: "The XGBoost malware classifier was removed on 2026-11-19 (research pending, #8430). What the module does today: exact upstream/downstream reach counts and a manual shadow-patch alert. Git-ref shadow-patch comparison lives in shadow_patch.py."
+description: "The XGBoost malware classifier was removed on 2026-11-19 (research pending, #8430)."
 ---
 # Security Auditor
 

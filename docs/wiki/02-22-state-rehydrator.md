@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/core/state_rehydrator.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/core/state_rehydrator.py)"
+description: "This subsystem enables efficient incremental scans within Continuous Integration/Continuous Deployment (CI/CD) pipelines."
 ---
 # State Rehydrator
 

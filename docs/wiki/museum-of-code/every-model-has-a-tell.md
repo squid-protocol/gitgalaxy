@@ -1,5 +1,5 @@
 ---
-description: "Three AI coding models (Claude Sonnet, Claude Haiku and OpenAI Codex) built programs for the same ten jobs, 60 in all. Measured by structure alone, each model kept its own handwriting. An interactive study by Joe Esquibel, made with the GitGalaxy code-scanning engine."
+description: "Three AI coding models (Claude Sonnet, Claude Haiku and OpenAI Codex) built programs for the same ten jobs, 60 in all."
 ---
 # Every Model Has a Tell
 

@@ -1,5 +1,5 @@
 ---
-description: "Enterprise DevSecOps requires continuous monitoring. Every pull request must be audited for architectural drift, security leaks, and cognitive load..."
+description: "Enterprise DevSecOps requires continuous monitoring. Every pull request must be audited for architectural drift, security leaks, and cognitive load…"
 ---
 # How to Enable 24/7 Continuous Delta Monitoring
 

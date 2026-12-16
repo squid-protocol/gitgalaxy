@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/metrics/signal_processor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/signal_processor..."
+description: "This subsystem forms the analytical core that translates raw regex heuristic counts into a structured surface profile."
 ---
 # Overview of Methodology & the Structural Surface Profile
 

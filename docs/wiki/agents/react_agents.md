@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `react` repository (`facebook/react`), the foundational library for building user interfaces. The codebase encompasses the..."
+description: "You are operating within the react repository (facebook/react), the foundational library for building user interfaces."
 ---
 # AGENTS.md: react Architectural Context & Engagement Rules
 

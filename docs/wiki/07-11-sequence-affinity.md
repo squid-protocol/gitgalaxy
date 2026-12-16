@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/core/spatial_mapper.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/core/spatial_mapper.py)"
+description: "This spatial engine subsystem clusters related source files into 3D directory sectors using a deterministic sorting algorithm."
 ---
 # Spatial Layout & Directory Sector Clustering
 

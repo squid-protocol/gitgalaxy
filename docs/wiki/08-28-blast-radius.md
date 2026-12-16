@@ -1,5 +1,6 @@
 ---
-description: "> **Topic:** Where do later fixes land relative to an earlier change? An exploratory, replicated measurement across curl, OpenSSL, FreeBSD and the Linux kernel (and seven repositories without named causes): the fix is usually in the code that changed, and when it is elsewhere it is within one or two calls about 1.5 to 2 times as often as a function of similar size in the same file."
+description: "Measured on curl, OpenSSL, FreeBSD and Linux: after a change, the later fix is most often in a function it touched or a close neighbour in the call graph."
+title: "Blast Radius of a Change: Where Later Fixes Land"
 ---
 # Blast Radius of a Change
 

@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [gitgalaxy/tools/cobol_to_cobol/cobol_microservice_slicer.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tool..."
+description: "This subsystem isolates specific business rules from monolithic procedural programs by recursively tracking a target variable through data assignment and…"
 ---
 # Microservice Business Logic Extractor
 

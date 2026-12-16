@@ -1,5 +1,6 @@
 ---
-description: "**Executive Summary:** Platform_dalvik represents the legacy engine that powered the early Android ecosystem. Our static code analysis reveals a dense,..."
+description: "A static analysis of Android's legacy Dalvik repository and its dx dexer: 270,000 lines, a tightly coupled Java core, and its technical debt hotspots."
+title: "Android Dalvik VM Architecture: A Code Teardown"
 ---
 # X-Raying Android's Dalvik: A Structural Physics Teardown of the Legacy Dexer
 

@@ -1,5 +1,5 @@
 ---
-description: "The `AssemblyScript` repository is a specialized compiler infrastructure designed to compile a strict subset of TypeScript directly to WebAssembly. The..."
+description: "The AssemblyScript repository is a specialized compiler infrastructure designed to compile a strict subset of TypeScript directly to WebAssembly."
 ---
 # Architectural Brief: AssemblyScript
 

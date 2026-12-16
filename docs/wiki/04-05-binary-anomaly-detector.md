@@ -1,5 +1,5 @@
 ---
-description: "X-Ray (Binary Anomaly Detector): magic-byte mismatches, embedded executable headers, three entropy thresholds and an indexed-XOR trap; what it reads and what it skips."
+description: "X-Ray (Binary Anomaly Detector): magic-byte mismatches, embedded executable headers, three entropy thresholds and an indexed-XOR trap; what it reads and…"
 ---
 # Binary Anomaly Detector (Heuristic File Integrity Scanner)
 

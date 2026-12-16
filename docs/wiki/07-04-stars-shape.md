@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/recorders/gpu_recorder.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/recorders/gpu_recorder.py)"
+description: "A geometric classification system alters 3D mesh primitives based on the ratio of decision-making logic to structural data declarations within a file."
 ---
 # Node Geometry & Control Flow Ratio Mapping
 

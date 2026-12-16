@@ -1,7 +1,6 @@
 ---
-description: "**Code is art. Logic is art. Systems engineering is art.**"
-title: "GitGalaxy: Deterministic Structural Architecture"
-
+description: "Open-source engine that maps the structure, dependencies and risk of any repository in 50+ languages without compiling it, plus COBOL-to-Java tools."
+title: "Code Structure Analysis for 50+ Languages, No Build"
 ---
 # 🌌 GitGalaxy Documentation
 

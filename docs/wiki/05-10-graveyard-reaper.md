@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [gitgalaxy/tools/cobol_to_cobol/cobol_graveyard_finder.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/c..."
+description: "This subsystem performs static analysis on COBOL source files to isolate unused variable declarations in memory and unreachable execution logic in…"
 ---
 # Dead Code & Unused Data Analysis
 

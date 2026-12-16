@@ -1,5 +1,5 @@
 ---
-description: "Step-by-step LLM workflow for validating ctags/tree-sitter disagreement cells, filtering parser noise, and generating standard or PII-stripped GitGalaxy Epic issues."
+description: "Step-by-step LLM workflow for validating ctags/tree-sitter disagreement cells, filtering parser noise, and generating standard or PII-stripped GitGalaxy…"
 ---
 # LLM Agent Playbook: Triaging Parser Disagreements & Filing Privacy-Safe Epic Issues
 

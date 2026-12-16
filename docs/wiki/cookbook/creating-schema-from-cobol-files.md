@@ -1,5 +1,6 @@
 ---
-description: "In the trenches of enterprise legacy modernization, migrating the execution logic of a 40-year-old COBOL monolith is only half the battle. The true..."
+description: "Convert COBOL record layouts, including COMP-3 packed decimals and PIC X fields, into PostgreSQL DDL and JSON schemas without guessing field sizes."
+title: "COBOL Copybook to PostgreSQL Schema and JSON Schema"
 ---
 # Translating COBOL Memory into Cloud Schemas: A Deterministic RAG Stress Test
 

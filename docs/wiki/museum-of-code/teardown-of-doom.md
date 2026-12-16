@@ -1,6 +1,6 @@
 ---
 title: "DOOM's DNA: What Survives When Code Is Copied, Translated and Rebuilt"
-description: "53 programs descended from DOOM's 1997 source, in 17 languages: a function's identity comes in layers that come off in stages, borrowed code shows up between cousins, and each port's real parents show up part by part."
+description: "53 programs descended from DOOM's 1997 source, in 17 languages: a function's identity comes in layers that come off in stages, borrowed code shows up…"
 ---
 # DOOM's DNA
 

@@ -1,5 +1,5 @@
 ---
-description: "does this file's syntax physically resemble?' This page describes a second, complementary lens:"
+description: "does this file's syntax physically resemble?' This page describes a second, complementary lens"
 ---
 # Claim 5b — Composition Archetypes (the function → file → repo tower)
 

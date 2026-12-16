@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `linux` repository, the core source tree of the Linux operating system kernel. The codebase is staggering in scale (24.2M+..."
+description: "You are operating within the linux repository, the core source tree of the Linux operating system kernel."
 ---
 # AGENTS.md: linux Architectural Context & Engagement Rules
 

@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `jenkins`, a massive (1.25M+ LOC), highly mature continuous integration and delivery server. The repository is heavily..."
+description: "You are operating within jenkins, a massive (1.25M+ LOC), highly mature continuous integration and delivery server."
 ---
 # AGENTS.md: jenkins Architectural Context & Engagement Rules
 

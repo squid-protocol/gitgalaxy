@@ -1,5 +1,5 @@
 ---
-description: "GitGalaxy is, fundamentally, a high-velocity, **deterministic function-level knowledge graph engine** designed for very large codebases."
+description: "GitGalaxy is, fundamentally, a high-velocity, deterministic function-level knowledge graph engine designed for very large codebases."
 ---
 ## 1. Foundation & Architecture
 

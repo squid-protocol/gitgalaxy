@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `cytoscape.js`, a graph theory (a.k.e. network) library for analysis and visualization. The repository is predominantly..."
+description: "You are operating within cytoscape.js, a graph theory (a.k.e. network) library for analysis and visualization."
 ---
 # AGENTS.md: cytoscape.js Architectural Context & Engagement Rules
 

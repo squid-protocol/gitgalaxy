@@ -126,7 +126,7 @@ def test_cli_writes_the_mode_and_an_unreadable_diff_is_full(tmp_path):
     assert out.read_text() == "mode=none\n"
     out.write_text("")
     subprocess.run([*run, "--base", "no-such-ref-5164"], check=True, capture_output=True, cwd=ROOT)
-    assert out.read_text() == "mode=full\n"
+    assert out.read_text() == "mode=full\ninventory=true\n"  # #11156: an unreadable diff runs the inventory checks too
 
 
 # --- the allow-list never hides what the job reads ---------------------------------------------------------------
@@ -255,7 +255,15 @@ def test_the_deltas_cli_writes_its_output(tmp_path):
     import subprocess
 
     out = tmp_path / "out"
-    cmd = [sys.executable, str(Path(gp.__file__)), "--deltas", "--files", "docs/ci_experiments_log.md", "--github-output", str(out)]
+    cmd = [
+        sys.executable,
+        str(Path(gp.__file__)),
+        "--deltas",
+        "--files",
+        "docs/ci_experiments_log.md",
+        "--github-output",
+        str(out),
+    ]
     subprocess.run(cmd, check=True, capture_output=True)  # noqa: S603
     assert out.read_text() == "deltas=none\n"
 
@@ -266,3 +274,80 @@ def test_smoke_gates_the_deltas_and_runs_a_select_plan_in_one_part():
     assert "needs.suite-plan.outputs.deltas != 'none'" in wf
     assert "ground_truth_plan.py --deltas" in wf
     assert 'if [ "$SUITE_MODE" = "select" ]' in wf
+
+
+# --- #11156: a pull request that can move a committed feature inventory runs the nightly inventory checks --------
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "gitgalaxy/tools/readiness/inventory.py",
+        "gitgalaxy/tools/cobol_to_java/det/stmt.py",  # #11071 moved DBB's statements
+        "gitgalaxy/tools/cobol_to_java/det/copy/CMQV.cpy",  # #11035 moved CardDemo's data types
+        "gitgalaxy/tools/cobol_to_java/det/source.py",
+        "gitgalaxy/tools/cobol_to_java/det/layout.py",
+        "gitgalaxy/tools/cobol_to_java/det/cics_web.py",
+        "gitgalaxy/standards/cics/commands/web.py",
+        "gitgalaxy/core/cobol_preprocessor.py",
+        "gitgalaxy/core/copy_libraries.py",
+        "gitgalaxy/tools/cobol_to_cobol/galaxy_ir.py",
+        "tests/fixtures/feature_inventory/dbb-mortgage-application.json",
+        "tests/fixtures/feature_inventory_schema.json",
+        "tests/tools/feature_inventory.py",
+        "tests/cobol_mainframe/corpora.json",
+    ],
+)
+def test_an_inventory_input_runs_the_nightly_checks_on_its_pull_request(path, tmp_path):
+    assert gp.inventory_moves(["docs/ci.md", path], "pull_request")
+    out = tmp_path / "o"
+    cmd = [sys.executable, str(TOOLS / "ground_truth_plan.py"), "--github-output", str(out), "--files", path]
+    subprocess.run(cmd, check=True, capture_output=True)  # noqa: S603
+    assert out.read_text() == "mode=full\ninventory=true\n"
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "gitgalaxy/core/detector.py",
+        "gitgalaxy/tools/cobol_to_java/det/translator.py",
+        "tests/cobol_mainframe/test_batch_jobs.py",
+        "tests/equivalence/delta/case.json",
+        "docs/ci.md",
+    ],
+)
+def test_another_change_leaves_them_nightly(path):
+    assert not gp.inventory_moves([path], "pull_request")
+
+
+@pytest.mark.parametrize("event", ["push", "schedule", "workflow_dispatch", "merge_group"])
+def test_only_a_pull_request_is_planned_for_the_inventory(event):
+    assert not gp.inventory_moves(["gitgalaxy/tools/readiness/inventory.py"], event)
+
+
+def test_an_unreadable_diff_runs_them():
+    assert gp.inventory_moves([], "pull_request")
+
+
+def test_what_the_inventory_imports_is_an_inventory_input():
+    """A module inventory.py starts importing must be listed, or a change to it waits for the nightly again."""
+    text = read_source(ROOT / "gitgalaxy/tools/readiness/inventory.py").text
+    paths = []
+    for pkg, names in re.findall(r"^\s*from (gitgalaxy[\w.]*) import ([\w ,]+)", text, re.M):
+        for name in names.split(","):
+            module = ROOT / pkg.replace(".", "/") / f"{name.split()[0]}.py"
+            paths.append(module if module.is_file() else ROOT / f"{pkg.replace('.', '/')}.py")
+    assert len(paths) > 8
+    for p in paths:
+        assert gp.matches(p.relative_to(ROOT).as_posix(), gp.INVENTORY_INPUTS), p
+
+
+def test_the_workflow_turns_the_plan_into_the_nightly_flag():
+    jobs = yaml.safe_load((ROOT / ".github/workflows/mainframe-ground-truth.yml").read_text(encoding="utf-8"))["jobs"]
+    assert jobs["plan"]["outputs"]["inventory"] == "${{ steps.plan.outputs.inventory }}"
+    flags = [
+        s["env"]["GITGALAXY_NIGHTLY"]
+        for s in jobs["ground-truth-part"]["steps"]
+        if "GITGALAXY_NIGHTLY" in s.get("env", {})
+    ]
+    assert len(flags) == 1 and "needs.plan.outputs.inventory == 'true'" in flags[0]

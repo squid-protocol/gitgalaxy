@@ -457,7 +457,7 @@ def det_port(project: Path, ticket: dict[str, Any], source_root: Path, work: Pat
         stats["warnings"] = list(r.stats["warnings"])
     if r.stats.get("paragraph_methods"):
         stats["paragraph_methods"] = dict(r.stats["paragraph_methods"])
-    java, stores = beans.split(r.java)  # #10913 (proto `beans`): the file stores as a bean; a no-op otherwise
+    java, stores = beans.split(r.java, style == "structured")  # #10913 (`beans`): Spring wiring; dispatch: no-op
     return java, {**P.project_runtime(m.group(1), project), **stores}, stats
 
 

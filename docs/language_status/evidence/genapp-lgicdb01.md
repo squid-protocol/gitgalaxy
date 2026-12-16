@@ -8,8 +8,8 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-14T19:46:55Z, harness `fbd873f8f58256fd1a550467e5e3a21f1f400430` |
-| inputs digest | `ae716fd06905857931d874c6a90351d833a691cfe89a70aeeee48a11d3364b56` |
+| proof | proven at 2026-12-15T23:35:29Z, harness `442745044f290bfceffe19725ac8e058e853b4fe` |
+| inputs digest | `c2fbf68c61edaf9a4552fd714a6307e0e155006eff52490b398784dfafc8c48c` |
 | port | 3 files `ec3b78774cc3702d` |
 | case | 1 files `07ab3d379525dc48` |
 | corpus | cics-genapp @ `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` `c5e4d52071fad96b` |
@@ -17,11 +17,11 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | options |  `294b325426022875` |
 | runtime options | `95d95b29ee402f9e` (cics 3, db2 10, le 3): cics.region.DB2CONN=YES, cics.region.LOCALCCSID=037, cics.translator.options=CICS via the compile OPTFILE, db2.bind.CURRENTDATA=NO, db2.bind.DYNAMICRULES=BIND, db2.bind.ISOLATION=CS, db2.bind.VALIDATE=BIND, db2.ccsid.EBCDIC_CCSID=285, db2.format.DATE=ISO, db2.format.DEC=15, db2.format.DECPT=., db2.format.TIME=ISO, db2.precompile.coprocessor=integrated (SQL via the program's PROCESS SQL card), le.runtime_options.ABTERMENC=ABEND, le.runtime_options.STORAGE=NONE,NONE,NONE,0K, le.runtime_options.TRAP=ON,SPIE |
 | compiler options | `be1b93eb5a2f1d6c` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=STD |
-| harness | 27 files `4587bb1b224f9f21` |
-| oracle | 60 files `a916a1ff4ce6184f` |
-| generator | 185 files `54e4e85492080f85` |
-| rules |  `9a7a11f14b5b806c` |
-| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:ac838e34fe97` (matches pin: True) |
+| harness | 27 files `3b8374b6767888a6` |
+| oracle | 62 files `92f963322afef713` |
+| generator | 187 files `aecc5fd1022b3f65` |
+| rules |  `011dd8ec53121465` |
+| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:0867024d3f83` (matches pin: True) |
 | written by | the det translator (no committed port) |
 
 ## Proof outputs

@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import det_dispatch_reasons
 
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import program as P
@@ -215,6 +219,16 @@ def test_handle_aid_label_reaching_a_perform_end_is_refused(tmp_path: Path) -> N
 def test_handle_aid_to_a_missing_paragraph_is_refused(tmp_path: Path) -> None:
     proc, records = _parsed(tmp_path, _cobol(WS, AID.replace("PF3(QUIT-PARA)", "PF3(NOWHERE)")))
     assert P.handle_exits(proc, P.perform_ranges(proc), records) is None
+
+
+@pytest.mark.parametrize(
+    ("label", "expected"),
+    [("QUIT-PARA", {}), ("WORK-PARA", {"handle-exit-path": 1}), ("NOWHERE", {"handle-exit-path": 1})],
+)
+def test_dispatch_reasons_name_a_refused_handle_label(tmp_path: Path, label: str, expected: dict) -> None:
+    """det_dispatch_reasons: a HANDLE handle_exits refuses is counted, never an empty reason list."""
+    proc, records = _parsed(tmp_path, _cobol(WS, AID.replace("PF3(QUIT-PARA)", f"PF3({label})")))
+    assert det_dispatch_reasons.reasons(proc, records) == expected
 
 
 ABEND_PERFORM = """       MAIN-PARA.

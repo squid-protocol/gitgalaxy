@@ -107,7 +107,11 @@ one method per field shape ([stage map](../../tests/java_targets/carddemo-acctup
 | file stores as Spring beans (#10913, slice 1) | `beans` + `det/beans.py` | a CICS service's VSAM stores move into a constructor-injected `<Name>FileStores` `@Component`; a text pass over the port, off by default. A store that reads program state stays in the service |
 
 What still holds the dispatcher: no program for HANDLE AID / PUSH-POP HANDLE any more (#10960, #10903; the last HANDLE
-residue, a label whose path is a PERFORM of a paragraph that RETURNs, is taken too).
+residue, a label whose path is a PERFORM of a paragraph that RETURNs, is taken too). Measured 2026-12-16 with
+`det_dispatch_reasons.py` over all 325 equivalence cases (translate only): all 25 CardDemo, CBSA, GenApp, DBB, Health and
+zECS programs with a HANDLE ABEND / CONDITION / AID or PUSH / POP HANDLE have no dispatcher. The one program that
+still has one is the crucible's `HCQREAD` (two GO TOs, no HANDLE reason). The shapes `handle_exits` still refuses (a
+label that names no paragraph, or whose path can reach a PERFORM range's end) occur in none of them.
 A recursive PERFORM is structured (#10904 slice 3): each PERFORM is counted (`enterPerform` / `exitPerform`) so the
 port stops at the same 255 as the dispatcher (register C20). It still dispatches when the program also has a GO TO, ALTER
 or HANDLE, or when control can pass the end of an outer PERFORM range from inside a nested one.

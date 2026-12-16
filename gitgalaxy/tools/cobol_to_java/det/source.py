@@ -508,15 +508,19 @@ WIDE = "\x1d"
 _DECIMAL_COMMA = re.compile(r"\bDECIMAL-POINT\s+(?:IS\s+)?COMMA\b", re.I)
 # #4462: a PICTURE character-string (its `.` and `,` are editing symbols, never a literal's decimal point)
 _PICTURE = re.compile(r"(?<![\w-])PIC(?:TURE)?(?:\s+IS)?\s+\S+", re.I)
+# #4272: PIC / PICTURE [IS] at the end of a line whose character-string sits on the next line
+_PICTURE_DANGLE = re.compile(r"(?<![\w-])PIC(?:TURE)?(?:\s+IS)?\s*$", re.I)
 # #4462: under DECIMAL-POINT IS COMMA, a numeric literal's decimal point: a comma between digits (a separator comma
 # is followed by a space), and a point between digits (which the clause makes no decimal point)
 _COMMA_POINT = re.compile(r"(?<![\w.,-])[+-]?\d+(,)\d+(?![\w-]|[.,]\d)")
 _POINT_POINT = re.compile(r"(?<![\w.,-])[+-]?\d+\.\d+(?![\w-]|[.,]\d)")
 # #4462: an IDMS program (CA IDMS / IDMS-DC, the DMLC precompiler's input): its ENVIRONMENT DIVISION's IDMS-CONTROL
 # SECTION (PROTOCOL. MODE IS IDMS-...) or its DATA DIVISION's SCHEMA SECTION (DB subschema WITHIN schema)
-# #4664: national / DBCS data and literals, which the translator lays out and reads as one byte a character (a PIC N / G
-# item is two bytes a character, a N'..' / G'..' / NX'..' literal national data): refused by name, never read as text.
-_NATIONAL_USAGE = re.compile(r"(?<![\w-])(?:NATIONAL|DISPLAY-1)(?![\w-])", re.I)
+# #4664, #4272: national / DBCS / UTF-8 data and literals, which the translator lays out and reads as one byte a
+# character (a PIC N / G item is two bytes a character, PIC U is variable UTF-8, a N'..' / G'..' / NX'..' / U'..'
+# literal is national / DBCS / UTF-8 data): refused by name, never read as text.
+_NATIONAL_USAGE = re.compile(r"(?<![\w-])(?:NATIONAL|DISPLAY-1|UTF-8)(?![\w-])", re.I)
+_NATIONAL_CLASS = re.compile(r"(?<![\w-])IS\s+(?:NOT\s+)?(DBCS|KANJI)(?![\w-])", re.I)
 _NATIONAL_LITERAL = re.compile(r"(?<![\w-])(?:NX|GX|UX|N|G|U)(?=['\"])", re.I)
 _SO_SI = re.compile(
     "[\x0e\x0f]"
@@ -557,17 +561,31 @@ def ascii_for_grammar(src: bytes) -> bytes:
     return _NATIONAL_WORD.sub(word, src)
 
 
+def _national_pic(pic: str) -> str | None:
+    """#4664, #4272: whether `pic` (a PICTURE character-string) carries a national / DBCS (N, G) or UTF-8 (U) symbol."""
+    syms = set(re.sub(r"\(\d+\)", "", pic).upper())
+    if syms & set("NG"):
+        return f"the PICTURE {pic} (a national / DBCS item)"
+    if "U" in syms:
+        return f"the PICTURE {pic} (a UTF-8 / national item)"
+    return None
+
+
 def _national_data(bare: str) -> str | None:
-    """#4664: what national / DBCS data `bare` (a line without its literals' content or its comment) declares, or None:
-    a PICTURE with an N or G symbol, USAGE NATIONAL / DISPLAY-1, a N / NX / G / GX / U / UX literal."""
+    """#4664, #4272: what national / DBCS / UTF-8 data `bare` (a line without its literals' content or its comment)
+    declares, or None: a PICTURE with an N, G or U symbol, USAGE NATIONAL / DISPLAY-1 / UTF-8, IS [NOT] DBCS / KANJI,
+    or a N / NX / G / GX / U / UX literal."""
     for m in _PICTURE.finditer(bare):
-        pic = m.group(0).split()[-1].rstrip(".")
-        if set(re.sub(r"\(\d+\)", "", pic).upper()) & set("NG"):
-            return f"the PICTURE {pic} (a national / DBCS item)"
+        why = _national_pic(m.group(0).split()[-1].rstrip("."))
+        if why is not None:
+            return why
     bare = _PICTURE.sub(lambda m: " " * len(m.group(0)), bare)
     use = _NATIONAL_USAGE.search(bare)
     if use is not None:
         return f"USAGE {use.group(0).upper()}"
+    cls = _NATIONAL_CLASS.search(bare)
+    if cls is not None:
+        return f"the {cls.group(1).upper()} class condition (national / DBCS data)"
     lit = _NATIONAL_LITERAL.search(bare)
     if lit is not None:
         return f"the {lit.group(0).upper()} literal (national data)"
@@ -599,14 +617,14 @@ def unmodelled(lines: list[Line]) -> str | None:
     out) and a national / DBCS literal (N'...', G'...', NX'...', U'...': national data, #4272) stay refused here.
 
     The IDENTIFICATION DIVISION's paragraphs after PROGRAM-ID (AUTHOR, REMARKS ...) are free text no parser reads."""
-    in_id = in_proc = False
+    in_id = in_proc = pending_pic = False
     comma = decimal_comma(lines)
     for ln in lines:
         head = ln.text.lstrip().upper()
         if re.match(r"(?:IDENTIFICATION|ID)\s+DIVISION\b", head):
-            in_id, in_proc = True, False
+            in_id, in_proc, pending_pic = True, False, False
         elif re.match(r"(?:ENVIRONMENT|DATA|PROCEDURE)\s+DIVISION\b", head):
-            in_id, in_proc = False, head.startswith("PROCEDURE")
+            in_id, in_proc, pending_pic = False, head.startswith("PROCEDURE"), False
         elif in_id and not head.startswith("PROGRAM-ID"):
             continue
         ctl = next((c for c in (QQ, HX, WIDE) if c in ln.text), None)
@@ -621,9 +639,18 @@ def unmodelled(lines: list[Line]) -> str | None:
         if shift is not None:
             return (f"{Path(ln.file).name}:{ln.line}: shift-out / shift-in (U+{ord(shift.group(0)):04X}) delimits DBCS text in "
                     "a name or literal: not modelled (national / DBCS text, #4664)")  # fmt: skip
+        if pending_pic and bare.strip():  # #4272: PIC / PICTURE [IS] on the previous line, character-string on this one
+            rest = re.sub(r"^IS\s+", "", bare.lstrip(), flags=re.I)
+            tok = rest.split()[0].rstrip(".") if rest.split() else ""
+            pending_pic = False
+            why = _national_pic(tok)
+            if why is not None:
+                return f"{Path(ln.file).name}:{ln.line}: {why} is not modelled (national / DBCS data, #4664): the translator reads one byte a character"  # fmt: skip
         why = _national_data(bare)
         if why is not None:
             return f"{Path(ln.file).name}:{ln.line}: {why} is not modelled (national / DBCS data, #4664): the translator reads one byte a character"  # fmt: skip
+        if _PICTURE_DANGLE.search(bare):
+            pending_pic = True
         if _IDMS.search(bare):
             return f"{Path(ln.file).name}:{ln.line}: IDMS DML not supported (an IDMS-DC / DMLC program: {bare.strip()})"
         point = _POINT_POINT.search(_numeric_text(ln.text)) if comma else None

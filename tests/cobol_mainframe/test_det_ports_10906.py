@@ -70,9 +70,17 @@ def _translate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, proto: str | Non
 
 
 def test_switch_off_has_no_ports(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    for proto in (None, "", "variants"):
+    for proto in ("-ports", "ports,-ports", "variants,-ports"):  # (#10913: unset is on in the structured style)
         java = _translate(tmp_path, monkeypatch, proto)
         assert "CicsPorts" not in java and "ports." not in java
+
+
+def test_a_numbered_repeat_never_takes_the_name_of_a_target_spelled_so() -> None:
+    """#10913: containers ALPHA2, ALPHA, ALPHA gave two methods named getContainerAlpha2 (cruc-ca-channel-browse)."""
+    ports = ports_mod.Ports()
+    for target, line in (("ALPHA2", "  a();"), ("ALPHA", "  b();"), ("ALPHA", "  c();")):
+        ports.dli("GET CONTAINER", target, [line], "  ")
+    assert [n for n, _, _ in ports.methods] == ["getContainerAlpha2", "getContainerAlpha", "getContainerAlpha3"]
 
 
 def test_every_file_control_verb_and_link_is_a_port(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -109,7 +117,7 @@ def test_a_link_stays_a_real_link_and_returns_its_result(tmp_path: Path, monkeyp
 def test_the_adapter_holds_the_command_java_the_switch_off_output_has(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    off = _translate(tmp_path, monkeypatch, None)
+    off = _translate(tmp_path, monkeypatch, "-ports")
     on = _translate(tmp_path, monkeypatch, "ports")
     on_body = {ln.strip() for ln in on.splitlines()}
     # every statement line of the old method is still in the new class (moved into an adapter body, not dropped)
@@ -234,7 +242,7 @@ def _adapter_statements(java: str) -> set[str]:
 
 
 def test_every_sql_statement_is_a_port(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    off = _sql_translate(tmp_path, monkeypatch, None)
+    off = _sql_translate(tmp_path, monkeypatch, "-ports")
     on = _sql_translate(tmp_path, monkeypatch, "ports")
     assert "SqlPorts" not in off and "sqlPorts" not in off
     names = [n for _, _, n in SQL]
@@ -301,7 +309,7 @@ def _file_translate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, proto: str 
 def test_every_file_verb_is_a_port_and_a_phrase_reads_its_status(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    off = _file_translate(tmp_path, monkeypatch, None)
+    off = _file_translate(tmp_path, monkeypatch, "-ports")
     on = _file_translate(tmp_path, monkeypatch, "ports")
     assert "FilePorts" not in off and "filePorts" not in off
     assert _interface(on, "FilePorts") == [
@@ -394,7 +402,7 @@ def _commands(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, proto: str | None
 
 @pytest.mark.parametrize("resp", ["", "RESP(WS-RESP)", "NOHANDLE"])
 def test_every_other_cics_command_is_a_port(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, resp: str) -> None:
-    off = _commands(tmp_path, monkeypatch, None, resp)
+    off = _commands(tmp_path, monkeypatch, "-ports", resp)
     on = _commands(tmp_path, monkeypatch, "ports", resp)
     assert "CicsPorts" not in off and "ports." not in off
     rules = _rules(on, "Cics")
@@ -425,7 +433,7 @@ def test_dli_calls_and_exec_dli_are_ports(tmp_path: Path, monkeypatch: pytest.Mo
         (dli._translate, batch, ["cbltdliPcb1", "cbltdliPcb2"], "DetDli.call("),
         (dli._translate_cics, cics, ["dliSchd", "dliGuS1", "dliTerm"], "DetDli."),
     ):
-        monkeypatch.delenv("GITGALAXY_DET_PROTO", raising=False)
+        monkeypatch.setenv("GITGALAXY_DET_PROTO", "-ports")
         off = translate(tmp_path, src)
         monkeypatch.setenv("GITGALAXY_DET_PROTO", "ports")
         on = translate(tmp_path, src)

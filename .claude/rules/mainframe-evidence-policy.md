@@ -103,10 +103,12 @@ read that citation against the gap's shape.
 `health-hcprestw` takes `LGCMAREA` from `cics-genapp/base/src` through the LAST entry of its `copy_dirs`, so that HCPRESTW's
 PUT path can LINK HCP1BU01, whose source COPYs a member the health estate does not publish (register X81). It narrows the
 2026-11-08 ruling for this use only.
-* This member, this case. No other case, estate or member is borrowed without a new owner ruling
-  (`test_borrowed_copybook_9631.py` holds the list).
+* This member, this case and HCP1BU01's own translation survey (below). No other case, program, estate or member is
+  borrowed without a new owner ruling (`test_borrowed_copybook_9631.py` holds both lists).
 * Never copy GenApp text into the repo or into the health clone.
-* HCP1BU01 as a program stays out of the ladder: it does not build as published.
+* **Owner, 2026-12-16 (#11170):** HCP1BU01 is on the ladder with this member borrowed, superseding "out of the ladder".
+  The translation survey takes it for that program only (`det_survey.BORROWED_COPY_DIRS`, register X85). The program
+  still does not build as published.
 * **HCPRESTW stays below L4** under the callee-holes rule (section 4; owner, 2026-12-12): HCP1BU01 LINKs `LGUCDB01` and
   `LGSTSQ`, which the estate does not hold. No waiver, although neither LINK is reached and its own net branches are all
   taken.

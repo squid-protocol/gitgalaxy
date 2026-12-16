@@ -909,3 +909,9 @@ zig is covered there because its shield is per line.
 (triple quote, backtick, plain quote, C raw string, Lua `[[ ]]`, SQL `'`): 35 string-masked languages, each probe counting 0 on the default engine and at least 1 under
 `unmasked_engine()`. No engine change was needed. Seven masked languages have no valid probe and are stated: acs and zscript declare their quotes one-line in
 `literal_shields.py`, css / haskell / pli / yacc have no string that spans a raw newline, and embedded_python counts 0 either way. A PostgreSQL `$$` body is not masked (it holds code with real comments).
+
+### planned_debt on a multi-line string (#9640, 2026-12-16)
+
+`tests/test_string_mask_planned_debt_multiline_9640.py` is the `planned_debt` twin of the `fragile_debt` probe above, with the same 35 languages
+and the same stated absences (acs, zscript, css, haskell, pli, yacc, embedded_python). Each probe counts 0 on the default engine and at least 1 under
+`unmasked_engine()`. No engine change was needed.

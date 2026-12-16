@@ -344,6 +344,8 @@ def targets(gen, s: S.Stmt) -> list[str]:
             )
         if n in gen.siblings and n not in gen.callees:  # #5106
             raise Untranslatable(sibling_refusal(n, gen.sibling_why.get(n)))
-        if n != "CEE3ABD" and n not in gen.callees and n not in LIBRARY and n not in MQ_CALLS:  # (#4892: MQI)
+        if (
+            n not in ("CEE3ABD", "CEECMI") and n not in gen.callees and n not in LIBRARY and n not in MQ_CALLS
+        ):  # (#4892: MQI)
             raise Untranslatable(f"{n}: no program of that name with a CALL entry in the estate")
     return names

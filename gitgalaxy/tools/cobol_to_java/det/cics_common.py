@@ -143,8 +143,6 @@ LIBRARY = {
     "ZUIDSTCK": ("__PACKAGE__.cobolrt.le.Zuidstck.call", 1),
     # #8062 (register L8): builds a case-1 condition token (pure; no frame is read), the twin of le/ceencod.c
     "CEENCOD": ("__PACKAGE__.cobolrt.le.Ceencod.call", 9),
-    # #11114 (register L8, ASSUMED): the token is given an instance id; the insert data is checked, not kept.
-    "CEECMI": ("__PACKAGE__.cobolrt.le.Ceecond.cmi", 4),
 }
 LIBRARY_RC = {"DSNTIAC"}  # the routines whose int result is the CALL's RETURN-CODE
 LIBRARY_CLOCK = {

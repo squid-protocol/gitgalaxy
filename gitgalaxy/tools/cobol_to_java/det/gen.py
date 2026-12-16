@@ -2339,6 +2339,12 @@ class Gen:
         args = s.data["args"]
         if prog.startswith("GGC"):  # det/bll.py's lowering of SERVICE LABEL
             return self.le_resume(prog, args[0][1], ind)
+        if prog == "CEECMI":  # reads no handler frame; here so it sits with the other Ceecond services
+            if len(args) != 4 or any(m != "REFERENCE" or not isinstance(a, E.Ref) for m, a in args):
+                raise Untranslatable("CALL CEECMI: 4 items BY REFERENCE expected")
+            self.le_big_endian(prog, args)
+            refs = ", ".join(self.field_expr(a) for _, a in args)
+            return [f"{ind}__PACKAGE__.cobolrt.le.Ceecond.cmi({refs});"]
         want = {"CEEHDLR": 3, "CEEHDLU": 2, "CEESGL": 3, "CEE3SRP": 2, "CEEMRCE": 2}[prog]
         if len(args) != want or any(m != "REFERENCE" for m, _ in args):
             raise Untranslatable(f"CALL {prog}: {want} items BY REFERENCE expected (another form is not modelled)")
@@ -2390,6 +2396,14 @@ class Gen:
         out_args.append(item(args[-1][1], 12, "feedback code"))
         self.le_frame = True
         return [f"{ind}__PACKAGE__.cobolrt.le.Ceecond.task().{meth}({', '.join(out_args)});"]
+
+    def le_big_endian(self, prog: str, args) -> None:
+        """#8062, #11114: refuse an item whose bytes the twins (both big-endian) would not read as the oracle wrote them."""
+        for _, a in args:
+            for x in self.resolve(a).walk():
+                if x.usage in ("COMP-5", "INDEX") or not x.size:  # BINARY-SHORT and its kin lay out as nothing
+                    why = f"a {x.usage} item (native byte order on the oracle)" if x.size else "an item with no storage"
+                    raise Untranslatable(f"CALL {prog}: {a.name} holds {x.name}, {why}: not modelled")
 
     def le_resume(self, prog: str, a, ind: str) -> list[str]:
         """#11114: at a SERVICE LABEL, note the token CEE3SRP just gave; after a CEESGL, set `a` to the number of the
@@ -3756,7 +3770,7 @@ class Gen:
             target = self.field_expr(ret_ref)
             out.append(f"{ind}Cobol.store({target}, BigDecimal.valueOf({rc}), false, CS);")
             return out
-        if prog in ("CEEHDLR", "CEEHDLU", "CEESGL", "CEE3SRP", "CEEMRCE") or prog.startswith(
+        if prog in ("CEEHDLR", "CEEHDLU", "CEESGL", "CEE3SRP", "CEEMRCE", "CEECMI") or prog.startswith(
             ("GGCLESRP", "GGCLERES")
         ):  # #11114: LE condition handling (register L8, ASSUMED)
             return self.le_call(prog, s, ind)
@@ -3768,16 +3782,8 @@ class Gen:
         if lib is not None:
             if len(args) != lib[1] or any(m != "REFERENCE" or not isinstance(a, E.Ref) for m, a in args):
                 raise Untranslatable(f"CALL {prog}: {lib[1]} items BY REFERENCE expected")
-            if prog in ("CEENCOD", "CEECMI"):  # #8062, #11114: both twins read the bytes big-endian
-                for _, a in args:
-                    for x in self.resolve(a).walk():
-                        if x.usage in ("COMP-5", "INDEX") or not x.size:  # BINARY-SHORT and its kin lay out as nothing
-                            why = (
-                                f"a {x.usage} item (native byte order on the oracle)"
-                                if x.size
-                                else "an item with no storage"
-                            )
-                            raise Untranslatable(f"CALL {prog}: {a.name} holds {x.name}, {why}: not modelled")
+            if prog == "CEENCOD":  # #8062: both twins read the number's bytes big-endian
+                self.le_big_endian(prog, args)
             floats = LIBRARY_FLOATS.get(prog, ())
             refs = [self.value_field(a) if i in floats else self.field_expr(a)
                     for i, (_, a) in enumerate(args)]  # fmt: skip

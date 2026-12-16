@@ -4,7 +4,7 @@ tests/equivalence/le_conditions/ceecond.c.
 Each scenario is a list of calls made in one process, through a C driver linked with the oracle's model and through a
 Java probe that stands in for the translated program. After each call the token and fc bytes, and at the end the exit
 code (98 = refused by name) and refusal text, must be equal on both sides. Item widths are the Java side's alone (C sees
-addresses). The translator reaches the stand-in through its `cics_common.LIBRARY` entry."""
+addresses). The translator emits the call from `gen.le_call`, with the other Ceecond services."""
 
 from __future__ import annotations
 
@@ -199,7 +199,16 @@ def port(tmp_path_factory):
     def run(steps, width=None):
         opts = [f"-Dwidth={width}"] if width else []
         r = subprocess.run(
-            [str(jdk / "bin" / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", *opts, "-cp", str(classes), "p.Probe", *steps],
+            [
+                str(jdk / "bin" / "java"),
+                "-Dfile.encoding=UTF-8",
+                "-Dstdout.encoding=UTF-8",
+                *opts,
+                "-cp",
+                str(classes),
+                "p.Probe",
+                *steps,
+            ],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -267,7 +276,7 @@ def _cmi(call: str = "CALL 'CEECMI' USING CND SEQ-NO VSTRING FC", replaced: str 
     "call",
     ["CALL 'CEECMI' USING CND SEQ-NO VSTRING FC", "MOVE 'CEECMI' TO WS-PGM|CALL WS-PGM USING CND SEQ-NO VSTRING FC"],
 )
-def test_ceecmi_translates_to_the_library_stand_in(call):
+def test_ceecmi_translates_to_the_stand_in(call):
     res = _cmi(call)
     assert res.stats["holes"] == [], res.stats["holes"]
     assert "cobolrt.le.Ceecond.cmi(" in res.java

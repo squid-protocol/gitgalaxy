@@ -83,8 +83,10 @@ today: re-attack those). The rest it cannot see, so they are on you.
 
 ## After a kill
 
-Add the input to the case, then re-run the ledger with `det_mutation.py run CASE --work DIR --sample 0`, because a changed
-case re-judges its survivors. A stated verdict the new input kills makes `check` fail: remove that entry, the claim was wrong.
+Add the input to the case, then re-run the ledger with `det_mutation.py run CASE --work DIR`, because a changed
+case re-judges its survivors. Match the ledger's sample: `--sample 0` (every mutant) only for a full-sample ledger (`chosen`
+is every in-scope mutant), no flag for one cut at the default 150. The wrong choice rewrites the ledger at another sample
+(#11141, #11162, #11182). A stated verdict the new input kills makes `check` fail: remove that entry, the claim was wrong.
 
 - Hand-pruning a `det_mutation_survivors` file stales the ledger: run `det_mutation.py refresh CASE --work <run dir>` after (#8043).
 - An empty `commarea_hex` is refused by the harness (EIBCALEN 0 = no COMMAREA), and one refused input makes `survivor_attack.py try` report every mutant refused: read `baseline.log` in the attacks dir; delete `attempts.json` between `try` runs if batches should not merge (#8389).
@@ -103,12 +105,26 @@ case re-judges its survivors. A stated verdict the new input kills makes `check`
 - A fault fires only if its command is reached (RETURN IMMEDIATE with a terminal never runs WRITEQ TS): use a no-terminal
   scenario and check `faults fired` before reading `port-differs` (#9093).
 - One input that breaks the java-facade leg shows every mutant as `port-differs` (#9098).
+- A scenario's `"device"` overrides the case-level one: `"3270"` makes RECEIVE return NORMAL, not the LUTYPE2 EOC, and can
+  kill mutants the EOC path hides. A fault `resp` must be a name the harness knows (`ec.CICS_RESP`) (#11133).
+- HCDEED (`cruc-hc-deedit-uctranst`): a U-mode input on a terminal other than ZZZZ needs the `INQ-TERMINAL` 4 and
+  `SET-TERMINAL` 4 TERMIDERR faults, or the port refuses the whole batch and every mutant reads `port-differs` (#11141).
+- `--inputs` is a plain JSON array; a `{"scenarios": [...]}` object fails with `'str' object has no attribute 'get'`
+  (#11179).
+- A named-counter program needs a scenario whose `counters` already hold its names, or a mutated pool or counter name
+  survives every proof (#11182).
 - A CICS program with no named COMMAREA field refuses typed inputs: use a non-empty `commarea_hex` (#9110). A
   `commarea_length` above the layout or the COMMAREA is refused too: `commarea_hex` for long areas (#9615, #9669).
 - Avoid 0x85 bytes in link-area inputs while `DetCics.commareaIn` does not round-trip them (#9666).
 - `survivor_attack.py screen` fails the baseline Java build on the cruc-pc estate: use `try` (#9255).
 
 **Ledgers.**
+- `det_mutation.py state` adds verdicts and keeps stale ones for mutants that no longer survive: prune them (#11174).
+- A sister case's reason is matched by Java text, so it can cross programs (wrong class name, a false "no DFHCOMMAREA"):
+  restate it per file, re-check class names, literals and line numbers, and pair sister mutants on (file, operator,
+  normalised text, ordinal) (#11172, #11174).
+- `det_mutation.py sibling` judges only current survivors, so it cannot retract a recorded sibling kill: do a full `run`,
+  then `sibling` (#11162).
 - A new scenario that closes a harness gap can also kill mutants stated `equivalent`: `det_mutation.py run CASE
   --sample 0` and drop those entries (`record` exits 1 until you do, #10968). That run also drops a sibling case's kills:
   re-run `det_mutation.py sibling CASE SIBLING` after it (#10982).

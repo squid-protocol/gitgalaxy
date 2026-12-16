@@ -948,10 +948,14 @@ def used_words(lines: list, records: list) -> set[str]:
 
 
 # Prototype switches (java-likeness spike, branch proto/java-like): GITGALAXY_DET_PROTO=variants[,...]. Read at each
-# translation so a survey / det_port run sets them by environment (workers inherit it). Not a profile option yet: a
-# switch that proves out is harvested into one.
-def proto(name: str) -> bool:
-    return name in {w.strip() for w in os.environ.get("GITGALAXY_DET_PROTO", "").split(",")}
+# translation so a survey / det_port run sets them by environment (workers inherit it). A switch that proves out is
+# promoted: on by default where the structured (Java-like) style is asked for, `-name` turns it off.
+_PROMOTED = frozenset({"beans", "ports"})  # #10913
+
+
+def proto(name: str, structured: bool = False) -> bool:
+    words = {w.strip() for w in os.environ.get("GITGALAXY_DET_PROTO", "").split(",")}
+    return f"-{name}" not in words and (name in words or (structured and name in _PROMOTED))
 
 
 def record_variants(records: list, used: set[str] | None) -> dict[int, tuple[int, int]]:
@@ -1606,7 +1610,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     plan = jump_plan(proc, records) if style == "structured" else None
     structured = plan is not None
     gen = G.Gen(prog, structured)
-    gen.ports = ports_mod.for_program()  # #10906 (proto `ports`)
+    gen.ports = ports_mod.Ports() if proto("ports", style == "structured") else None  # #10906, default since #10913
     gen.comments = CM.read(program, engine)  # #10815
     if structured:
         gen.pruned_paras = _empty_structured_paras(proc)

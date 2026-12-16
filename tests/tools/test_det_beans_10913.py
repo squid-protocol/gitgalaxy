@@ -1,4 +1,4 @@
-"""#10913, proto `beans` (det/beans.py): a det service's file stores, CICS task region and ports as beans;
+"""#10913, `beans` (det/beans.py): a det service's file stores, CICS task region and ports as beans;
 datasets in application.yml; the SQL, file, DL/I and MQ ports."""
 
 import re
@@ -9,6 +9,7 @@ import pytest
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_batch_forge import _RUNTIME, BatchForge
 from gitgalaxy.tools.cobol_to_java.det import beans
 from gitgalaxy.tools.cobol_to_java.det.ports import Ports
+from gitgalaxy.tools.cobol_to_java.det.program import proto
 
 CUSTOMER = (
     '            case "CUSTOMER" -> new DetCics.Store<Customer>(customerRepository::findAll, e -> e.toRecord(CS), '
@@ -71,7 +72,7 @@ def on(monkeypatch):
 
 
 def test_the_switch_off_leaves_the_port_as_translated(monkeypatch):
-    monkeypatch.setenv("GITGALAXY_DET_PROTO", "ports")
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", "ports,-beans")
     java = service(CUSTOMER)
     assert beans.split(java) == (java, {})
 
@@ -250,7 +251,7 @@ DATASETS = ["A.B.CUSTOMER", "A.LIB(MEM1)", "A.$X.#Y.@Z"]
 
 
 def test_the_datasets_switch_off_leaves_the_resolver_and_yml(monkeypatch):
-    monkeypatch.delenv("GITGALAXY_DET_PROTO", raising=False)
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", "-beans")
     assert beans.resolver(_RUNTIME["DatasetResolver"]) == _RUNTIME["DatasetResolver"]
     assert beans.datasets_yml(CULTURE, DATASETS) == CULTURE
 
@@ -299,16 +300,16 @@ _BODY = ["        run();"]
 
 def ported(*families: str, params: str = "MainframeClock clock", cics: bool = False) -> str:
     """A service with the port members exactly as det/ports.py writes them."""
-    ports = Ports()
+    built = Ports()
     if "sql" in families:
-        ports.sql("EXEC SQL COMMIT END-EXEC", _BODY, 1, "        ")
+        built.sql("EXEC SQL COMMIT END-EXEC", _BODY, 1, "        ")
     if "file" in families:
-        ports.file("OPEN", "IN-FILE", _BODY, "        ")
+        built.file("OPEN", "IN-FILE", _BODY, "        ")
     if "dli" in families:
-        ports.dli("CBLTDLI", "PCB", _BODY, "        ")
+        built.dli("CBLTDLI", "PCB", _BODY, "        ")
     if "mq" in families:
-        ports.mq("MQOPEN", _BODY, "        ")
-    members = "\n".join(ports.members())
+        built.mq("MQOPEN", _BODY, "        ")
+    members = "\n".join(built.members())
     if cics:
         return online(params=params).replace(
             "    private final CicsPorts ports", f"{members}\n    private final CicsPorts ports"
@@ -367,7 +368,7 @@ def test_ports_without_an_anchor_are_as_translated(on, anchor):
     assert beans.split(java) == (java, {})
 
 
-@pytest.mark.parametrize("switch", ["", "ports"])
+@pytest.mark.parametrize("switch", ["", "ports", "-beans"])
 def test_beans_off_leaves_the_ports(monkeypatch, switch):
     monkeypatch.setenv("GITGALAXY_DET_PROTO", switch)
     java = ported(*_BOUND)
@@ -386,7 +387,7 @@ def test_apply_dir_writes_one_ports_factory_for_the_project(on, tmp_path):
     ]
 
 
-@pytest.mark.parametrize("switch", ["ports,beans", "ports"])
+@pytest.mark.parametrize("switch", ["ports,beans", "ports"])  # (a forged sort step is a dispatch translation)
 def test_the_det_sort_services_of_the_batch_forge_are_wired(monkeypatch, switch):
     monkeypatch.setenv("GITGALAXY_DET_PROTO", switch)
     steps = [SimpleNamespace(sort_service=n, sort_java=ported("file").replace("InqService", n)) for n in ("A", "B")]
@@ -397,3 +398,74 @@ def test_the_det_sort_services_of_the_batch_forge_are_wired(monkeypatch, switch)
         return
     assert sorted(services) == ["A", "B", "PortsFactory"]
     assert "public A(PortsFactory portsFactory, MainframeClock clock) {" in services["A"]
+
+
+# -- promotion: the structured style's default ------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("switch", "structured", "beans_on", "ports_on"),
+    [
+        (None, False, False, False),
+        (None, True, True, True),
+        ("jumps", True, True, True),
+        ("-beans", True, False, True),
+        ("-ports", True, True, False),
+        ("-beans, -ports", True, False, False),
+        ("beans", False, True, False),
+        ("beans,-beans", True, False, True),
+    ],
+)
+def test_beans_and_ports_are_the_structured_default(monkeypatch, switch, structured, beans_on, ports_on):
+    if switch is None:
+        monkeypatch.delenv("GITGALAXY_DET_PROTO", raising=False)
+    else:
+        monkeypatch.setenv("GITGALAXY_DET_PROTO", switch)
+    assert proto("beans", structured) is beans_on and proto("ports", structured) is ports_on
+    assert proto("variants", structured) is False  # a switch not yet promoted
+
+
+def _service_kinds():
+    """Every kind of det service (CICS, batch, called, forged DFSORT step) x every data port family."""
+    for family in _BOUND:
+        yield pytest.param(ported(family, cics=True), family, id=f"cics-{family}")
+        for kind in ("BatchService", "CalledService", "SortService"):
+            yield pytest.param(ported(family).replace("InqService", kind), family, id=f"{kind}-{family}")
+
+
+@pytest.mark.parametrize(("java", "family"), list(_service_kinds()))
+def test_by_default_every_service_kind_and_port_is_wired_when_structured(monkeypatch, java, family):
+    monkeypatch.delenv("GITGALAXY_DET_PROTO", raising=False)
+    out, files = beans.split(java, structured=True)
+    assert _BOUND[family] in out and "service/PortsFactory.java" in files
+    assert beans.split(java) == (java, {})  # dispatch: as translated
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", "-beans")
+    assert beans.split(java, structured=True) == (java, {})
+
+
+def test_by_default_a_store_that_reads_program_state_stays(monkeypatch):
+    monkeypatch.delenv("GITGALAXY_DET_PROTO", raising=False)
+    java = service(CUSTOMER.replace("0, 16, CS)", "0, f12_WS_KEY, CS)"))
+    assert beans.split(java, structured=True) == (java, {})
+
+
+def test_apply_dir_follows_the_style(monkeypatch, tmp_path):
+    monkeypatch.delenv("GITGALAXY_DET_PROTO", raising=False)
+    (tmp_path / "service").mkdir()
+    path = tmp_path / "service" / "InqService.java"
+    path.write_bytes(service(CUSTOMER).encode("utf-8"))
+    beans.apply_dir(tmp_path / "service")
+    assert path.read_text(encoding="utf-8") == service(CUSTOMER)
+    beans.apply_dir(tmp_path / "service", structured=True)
+    assert "fileStores.open(" in path.read_text(encoding="utf-8")
+
+
+def test_a_relocated_dataset_is_read_through_the_configuration_by_default(monkeypatch):
+    """PR #11039: every place the resolver locates a flat dataset reads application.yml first, and a generation of a
+    relocated group is refused."""
+    monkeypatch.delenv("GITGALAXY_DET_PROTO", raising=False)
+    java = beans.resolver(_RUNTIME["DatasetResolver"])
+    assert java.count("located(dd.dsn())") == 3 and "numbers(located(dsn))" in java
+    assert 'environment.getProperty("gitgalaxy.datasets.names[" + dsn + "]")' in java
+    assert java.index("if (configured(dd.dsn()) != null) {") > java.index("if (dd.generation() == null) {")
+    assert '"[A.B.CUSTOMER]": "A.B.CUSTOMER"' in beans.datasets_yml(CULTURE, DATASETS)

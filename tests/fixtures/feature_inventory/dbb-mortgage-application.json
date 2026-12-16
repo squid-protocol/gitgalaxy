@@ -897,7 +897,7 @@
       ]
     },
     "MOVE": {
-      "count": 437,
+      "count": 438,
       "programs": [
         "zBuilder/MortgageApplication/cobol/epscmort.cbl",
         "zBuilder/MortgageApplication/cobol/epscsmrd.cbl",
@@ -908,7 +908,7 @@
       ]
     },
     "PERFORM": {
-      "count": 145,
+      "count": 148,
       "programs": [
         "zBuilder/MortgageApplication/cobol/epscmort.cbl",
         "zBuilder/MortgageApplication/cobol/epscsmrd.cbl",
@@ -954,14 +954,26 @@
         "zBuilder/MortgageApplication/cobol/epscsmrd.cbl"
       ]
     },
+    "SETENTRY": {
+      "count": 3,
+      "programs": [
+        "zBuilder/MortgageApplication/cobol/epscsmrd.cbl"
+      ]
+    },
     "STOP": {
       "count": 7,
       "programs": [
         "zBuilder/MortgageApplication/cobol/epscsmrd.cbl"
       ]
     },
+    "XMLPARSE": {
+      "count": 1,
+      "programs": [
+        "zBuilder/MortgageApplication/cobol/epscsmrd.cbl"
+      ]
+    },
     "unknown": {
-      "count": 8,
+      "count": 4,
       "programs": [
         "zBuilder/MortgageApplication/cobol/epscsmrd.cbl"
       ]

@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Structural Analysis of cics-genapp | GitGalaxy</title>
-<meta name="description" content="In IBM&#x27;s CICS general insurance sample, seven paths report success after a failed step or leave Db2 and the VSAM copy out of step, and the VSAM files can&#x27;t be backed out. Filed as cicsdev/cics-genapp#24.">
+<meta name="description" content="IBM&#x27;s CICS general insurance sample has seven new error-handling defects: unchecked updates, a VSAM copy that drifts from Db2, a request that runs after being rejected, a loop that never ends. Filed as cicsdev/cics-genapp#24.">
 <link rel="canonical" href="https://gitgalaxy.io/blog/structural-analysis-cics-genapp/">
 <meta name="theme-color" content="#010103">
 <meta property="og:site_name" content="GitGalaxy">
 <meta property="og:title" content="Structural Analysis of cics-genapp | GitGalaxy">
-<meta property="og:description" content="In IBM&#x27;s CICS general insurance sample, seven paths report success after a failed step or leave Db2 and the VSAM copy out of step, and the VSAM files can&#x27;t be backed out. Filed as cicsdev/cics-genapp#24.">
+<meta property="og:description" content="IBM&#x27;s CICS general insurance sample has seven new error-handling defects: unchecked updates, a VSAM copy that drifts from Db2, a request that runs after being rejected, a loop that never ends. Filed as cicsdev/cics-genapp#24.">
 <meta property="og:url" content="https://gitgalaxy.io/blog/structural-analysis-cics-genapp/">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
 <link rel="stylesheet" href="/blog/blog.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Structural Analysis of cics-genapp","datePublished":"2026-12-16","description":"In IBM's CICS general insurance sample, seven paths report success after a failed step or leave Db2 and the VSAM copy out of step, and the VSAM files can't be backed out. Filed as cicsdev/cics-genapp#24.","mainEntityOfPage":"https://gitgalaxy.io/blog/structural-analysis-cics-genapp/","author":{"@type":"Person","name":"Joe Esquibel"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Structural Analysis of cics-genapp","datePublished":"2026-12-16","description":"IBM's CICS general insurance sample has seven new error-handling defects: unchecked updates, a VSAM copy that drifts from Db2, a request that runs after being rejected, a loop that never ends. Filed as cicsdev/cics-genapp#24.","mainEntityOfPage":"https://gitgalaxy.io/blog/structural-analysis-cics-genapp/","author":{"@type":"Person","name":"Joe Esquibel"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -37,96 +37,79 @@
 <strong>Draft.</strong> Estate: <a href="https://github.com/cicsdev/cics-genapp/tree/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa"><code>cicsdev/cics-genapp</code></a> at <code>f6f3f4b</code> (current HEAD). Upstream issue: <a href="https://github.com/cicsdev/cics-genapp/issues/24"><code>cicsdev/cics-genapp#24</code></a>. Related existing issue: <a href="https://github.com/cicsdev/cics-genapp/issues/21"><code>#21</code></a>.
 </div>
 
-<p>GenApp is IBM's general insurance sample. It keeps customers and policies (endowment, house, motor, commercial) in Db2, and keeps a copy of each in a VSAM file. It is built from families of near-identical programs:</p>
+<h2 id="what-we-scanned">What we scanned</h2>
+<p>We scanned GenApp at commit f6f3f4b, the current HEAD. The passes flagged 87 of its 92 units, and we read 51 lead rows (24 identical copies of one error-logging paragraph count as one row). Eighteen rows were confirmed. They come down to eight defects, one of which someone else had already reported as #21. The method is on the <a href="/blog/cics-structural-analysis/">series page</a>.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>GenApp, the general insurance application, simulates an insurer that keeps customers and four kinds of policy: endowment, house, motor and commercial. It began as an IBM SupportPac (the README still lists CICS TS 4.1 as the minimum) and has been on GitHub since 2020. IBM's documentation uses it as the base for scenarios on web services, workload simulation and CICSPlex SM. The README is frank that it "is designed to simulate the flow of an application, some aspects of the application architecture do not use best practices."</p>
+<h2 id="architecture">Architecture</h2>
+<p>The 31 programs follow one naming pattern, lgXYYnn, where X is a (add), i (inquire), u (update) or d (delete).</p>
 <ul>
-<li>front ends: lgXpol01 and lgXcus01;</li>
-<li>Db2 back ends: lgXpdb01 and lgXcdb01;</li>
-<li>VSAM back ends: lgXpvs01 and lgXcvs01.</li>
+<li><strong>Test screens.</strong> LGTESTC1 for customers and LGTESTP1 to 4 for policies, each a 3270 screen.</li>
+<li><strong>Front ends.</strong> Seven programs (LGACUS01, LGAPOL01 and so on) check the request and LINK onward. Several are also published as web services.</li>
+<li><strong>Db2 back ends.</strong> Eight programs write the CUSTOMER, CUSTOMER_SECURE and POLICY tables, plus one table per policy type.</li>
+<li><strong>VSAM back ends.</strong> Seven programs keep a copy of each customer and policy in two files, KSDSCUST and KSDSPOLY. Each Db2 program LINKs to its VSAM partner after its own work.</li>
+<li><strong>Support.</strong> LGSTSQ writes error messages to a queue; a few more handle setup and statistics.</li>
 </ul>
-<p>Here X is a (add), i (inquire), u (update) or d (delete). Several front ends are also published as SOAP web services.</p>
-<p>A sample built from siblings is ideal for this method: when two programs do the same job and only one checks for failure, the gap shows up on its own.</p>
-<h2 id="process">Process</h2>
-<p>The method is described in the <a href="/blog/cics-structural-analysis/">series landing page</a>. For GenApp:</p>
-<ul>
-<li>92 paragraphs were rich enough to compare, 83 of them under CICS, and 87 were flagged by at least one pass.</li>
-<li>We read 51 lead rows. The 24 identical WRITE-ERROR-MESSAGE copies count as one row.</li>
-<li>Result: 18 confirmed rows, which come down to 8 distinct defects; 5 by design, 3 handled elsewhere, 25 noise.</li>
-</ul>
-<p>The source counts made the Db2 back ends the first stop. None of the lg*db01 programs issues a rollback; lgapdb01 alone runs eight SQL statements. Two facts then decided most of the verdicts:</p>
-<ul>
-<li><strong>The VSAM files can't be backed out.</strong> KSDSCUST and KSDSPOLY are defined without a RECOVERY attribute (<a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/cntl/cdef121.jcl#L137-L148">cdef121.jcl lines 137-148</a>), and the CICS default is none. An abend or a rollback undoes Db2 changes, never VSAM changes.</li>
-<li><strong>The callers differ.</strong> The 3270 test screens roll back when an add or delete fails. The web services don't roll back at all.</li>
-</ul>
-<p>So "the program abends, CICS backs it out" protects Db2 only. A VSAM write done before the failure stays.</p>
-<h2 id="already-reported-21">Already reported: #21</h2>
-<p>Someone else had already filed <a href="https://github.com/cicsdev/cics-genapp/issues/21">#21</a>, the most visible GenApp bug. LGUPDB01's CLOSE-PCURSOR sets the return code to '00' whenever the cursor closes cleanly, wiping out the "someone else changed this policy" ('02') and "fetch failed" ('90') codes set before it (<a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/src/lgupdb01.cbl#L365-L380">lines 365-380</a>):</p>
-<pre><code class="language-cobol">       CLOSE-PCURSOR.
-           EXEC SQL
-             CLOSE POLICY_CURSOR
-           END-EXEC.
-
-           Evaluate SQLCODE
-             When 0
-               MOVE '00' TO CA-RETURN-CODE
-</code></pre>
-<p>Our pass found it too. We left it out of our issue and linked to #21 instead.</p>
-<h2 id="the-seven-new-defects-filed-as-24">The seven new defects (filed as #24)</h2>
+<p>Both files are defined with <code>LOG(UNDO)</code> in their <a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/cntl/adef121.jcl#L15-L52">install job</a>, so an abend or a rollback undoes VSAM changes as well as Db2 ones. Who rolls back matters. The test screens roll back when an add or delete fails. Nothing rolls back after an update, and the web services never roll back. A path that fails and then returns normally commits whatever it did.</p>
+<h2 id="what-could-be-improved-and-why">What could be improved, and why</h2>
+<h3 id="already-reported">Already reported</h3>
+<p><a href="https://github.com/cicsdev/cics-genapp/issues/21">#21</a>, filed in October 2026, describes the most visible bug. LGUPDB01's CLOSE-PCURSOR sets the return code to '00' whenever the cursor closes cleanly, which wipes out the return codes 02 and 01 set before it (<a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/src/lgupdb01.cbl#L365-L380">lines 365-380</a>). Our sibling pass found it too, and we linked to #21 instead of repeating it.</p>
+<h3 id="seven-new-defects-filed-as-24">Seven new defects (filed as #24)</h3>
 <table>
 <thead>
 <tr>
 <th>#</th>
 <th>Program</th>
 <th>What goes wrong</th>
-<th>What the caller sees</th>
+<th>Fix</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1</td>
-<td>LGUPDB01</td>
-<td>The UPDATE POLICY statement's SQLCODE is never tested</td>
-<td>Child table updated, POLICY row not, VSAM rewritten, '00'</td>
+<td><a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/src/lgupdb01.cbl#L318-L342">LGUPDB01</a></td>
+<td>The UPDATE POLICY result is never tested</td>
+<td>Test SQLCODE after the UPDATE</td>
 </tr>
 <tr>
 <td>2</td>
-<td>LGUCDB01</td>
-<td>Links to the VSAM update even after the Db2 update failed</td>
-<td>VSAM has the new customer details, Db2 the old</td>
+<td><a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/src/lgucdb01.cbl#L134-L139">LGUCDB01</a></td>
+<td>Updates the VSAM copy even after the Db2 update failed</td>
+<td>LINK only on '00'</td>
 </tr>
 <tr>
 <td>3</td>
-<td>LGAPVS01</td>
-<td>Returns '80' normally on a failed VSAM write; its sibling LGACVS01 abends</td>
-<td>Via the web service: Db2 policy with no VSAM record; a retry adds a duplicate policy</td>
+<td><a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/src/lgapvs01.cbl#L142-L147">LGAPVS01</a></td>
+<td>A failed VSAM write returns '80' quietly; the policy stays in Db2</td>
+<td>Abend, as LGACVS01 does</td>
 </tr>
 <tr>
 <td>4</td>
-<td>LGUPOL01</td>
-<td>Unknown request ID sets '99' but still runs the update</td>
-<td>'01UCOM' updates POLICY and VSAM, not COMMERCIAL, and returns '00'</td>
+<td><a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/src/lgupol01.cbl#L139-L143">LGUPOL01</a></td>
+<td>An unknown request is marked '99', then run anyway</td>
+<td>RETURN after setting '99'</td>
 </tr>
 <tr>
 <td>5</td>
-<td>LGIPDB01</td>
-<td>Cursor loops stop only on a positive SQLCODE</td>
-<td>After -911 the task loops until CICS purges it</td>
+<td><a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/src/lgipdb01.cbl#L849-L850">LGIPDB01</a></td>
+<td>Cursor loops end only on a positive SQLCODE</td>
+<td>Loop until SQLCODE is not 0</td>
 </tr>
 <tr>
 <td>6</td>
-<td>LGACDB01</td>
-<td>Password insert result ignored</td>
-<td>Customer created with no security row, success returned</td>
+<td><a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/src/lgacdb01.cbl#L186-L192">LGACDB01</a></td>
+<td>The password-row result is ignored</td>
+<td>Check the return code</td>
 </tr>
 <tr>
 <td>7</td>
-<td>LGDPDB01</td>
-<td>+100 (no row) treated as an error, against its own comment</td>
-<td>False error when deleting a policy that is already gone</td>
+<td><a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/src/lgdpdb01.cbl#L195-L201">LGDPDB01</a></td>
+<td>"No row" (+100) is treated as an error, against its own comment</td>
+<td>Accept +100</td>
 </tr>
 </tbody>
 </table>
-<h3 id="1-the-update-that-is-never-checked">1. The update that is never checked</h3>
-<p>In LGUPDB01, the UPDATE POLICY statement is followed directly by a SELECT that reads back the new timestamp. The only SQLCODE test comes after the SELECT (<a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/src/lgupdb01.cbl#L318-L342">lines 318-342</a>):</p>
+<p>The first is the plainest. In LGUPDB01 an UPDATE of the POLICY row is followed straight away by a SELECT that reads back the new timestamp, and the only SQLCODE test comes after the SELECT:</p>
 <pre><code class="language-cobol">               EXEC SQL
                  UPDATE POLICY
                    SET ISSUEDATE        = :CA-ISSUE-DATE,
@@ -143,45 +126,19 @@
 
                IF SQLCODE NOT EQUAL 0
 </code></pre>
-<p>An invalid issue or expiry date typed on the screen makes the UPDATE fail (SQLCODE -180 or -181). The SELECT still works, so the program carries on:</p>
-<ul>
-<li>the type-specific table has already been updated;</li>
-<li>the POLICY row is unchanged;</li>
-<li>LGUPVS01 rewrites the VSAM record;</li>
-<li>the caller gets '00'.</li>
-</ul>
-<p><strong>Fix:</strong> test SQLCODE straight after the UPDATE.</p>
-<h3 id="2-and-3-the-vsam-copy-drifts-from-db2">2 and 3. The VSAM copy drifts from Db2</h3>
-<p>LGUCDB01 updates the customer in Db2, then links to LGUCVS01 to update the VSAM copy, without checking whether the Db2 step worked (<a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/src/lgucdb01.cbl#L134-L139">lines 134-139</a>).</p>
-<p>LGAPVS01, the VSAM half of "add policy", reports a failed write by returning '80' normally (<a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/src/lgapvs01.cbl#L142-L147">lines 142-147</a>). Its sibling LGACVS01, the VSAM half of "add customer", abends in the same place (<a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/src/lgacvs01.cbl#L75-L81">lines 75-81</a>):</p>
+<p>An impossible issue date typed on the screen makes the UPDATE fail with SQLCODE -180 or -181. The SELECT still works, so the program carries on. The policy-type table has already been updated, the POLICY row hasn't, the VSAM record is rewritten with the new details, and the caller gets '00'.</p>
+<p>The third shows the sibling argument. LGAPVS01 writes the VSAM copy of a new policy, and LGACVS01 writes the copy of a new customer. Their error branches are identical down to the last line:</p>
 <pre><code class="language-cobol">      * lgapvs01                          * lgacvs01
            If WS-RESP Not = DFHRESP(NORMAL)   If WS-RESP Not = DFHRESP(NORMAL)
              MOVE '80' TO CA-RETURN-CODE         MOVE '80' TO CA-RETURN-CODE
              PERFORM WRITE-ERROR-MESSAGE         PERFORM WRITE-ERROR-MESSAGE
              EXEC CICS RETURN END-EXEC           EXEC CICS ABEND ABCODE('LGV0')
 </code></pre>
-<p>The abend backs out the customer's Db2 insert. The RETURN leaves the policy's Db2 insert to be committed, and LGAPDB01 never looks at the '80'. Through the add-policy web service, the client gets an error, the policy exists in Db2 with no VSAM record, and a retry creates a second policy.</p>
-<p><strong>Fix:</strong> link to the VSAM program only when the Db2 step returned '00', and make LGAPVS01 abend like LGACVS01.</p>
-<h3 id="4-to-7-briefly">4 to 7, briefly</h3>
-<ul>
-<li><strong>LGUPOL01</strong> (<a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/src/lgupol01.cbl#L139-L143">lines 139-143</a>) marks an unknown request '99' and then runs the update anyway. LGUPDB01 resets the code to '00' on entry.</li>
-<li><strong>Fix:</strong> RETURN right after setting '99'.</li>
-<li><strong>LGIPDB01</strong> (<a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/src/lgipdb01.cbl#L849-L850">lines 849-850 and 932-933</a>) loops <code>Until SQLCODE &gt; 0</code>. A negative code never ends the loop.</li>
-<li><strong>Fix:</strong> loop until <code>SQLCODE NOT = 0</code>.</li>
-<li><strong>LGACDB01</strong> (<a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/src/lgacdb01.cbl#L186-L192">lines 186-192</a>) links to LGACDB02 for the password row and ignores the result.</li>
-<li><strong>Fix:</strong> check the return code.</li>
-<li><strong>LGDPDB01</strong> (<a href="https://github.com/cicsdev/cics-genapp/blob/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa/base/src/lgdpdb01.cbl#L195-L201">lines 195-201</a>) says in a comment that +100 counts as success, then treats every non-zero code as an error.</li>
-<li><strong>Fix:</strong> accept +100.</li>
-</ul>
-<h2 id="what-we-read-and-left-alone">What we read and left alone</h2>
-<ul>
-<li><strong>lgapdb01, second insert:</strong> if the second insert fails (the endowment row after the policy row), the program abends LGSQ, which backs out the policy row. That is the question the source counts raised first, and it is fine.</li>
-<li><strong>Locks:</strong> every READ UPDATE in the VSAM programs is followed by a REWRITE or an abend. The ENQ/DEQ pairs in lgicvs01 and lgtestc1 are balanced, with RESP checked in between.</li>
-<li><strong>Held back:</strong> an endowment padding length that could overrun its field, but only under a non-default compiler option (TRUNC(BIN)).</li>
-</ul>
-<h2 id="counts">Counts</h2>
-<p>51 lead rows read → 18 confirmed rows (8 distinct defects) / 5 by design / 3 handled elsewhere / 25 noise → 1 already reported (<a href="https://github.com/cicsdev/cics-genapp/issues/21">#21</a>), 7 filed as <a href="https://github.com/cicsdev/cics-genapp/issues/24">#24</a>.</p>
-<aside class="made-with"><span>Made with GitGalaxy</span><br>Paragraph vectors from an existing GitGalaxy scan, compared with 990,624 functions in five languages and with sibling programs in the same estate; every finding traced by hand in the source. Method: <a href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples</a>.</aside>
+<p>The abend backs out the customer's Db2 row. The RETURN lets the policy's Db2 row commit, because LGAPDB01 never looks at the '80' and the web service doesn't roll back. The web client gets an error, the policy exists in Db2 with no VSAM copy, and a retry creates a second policy.</p>
+<p>The others in brief. In defect 4, LGUPDB01 resets the '99' to '00' on entry, so a request for an unknown policy type updates POLICY and VSAM and returns success. In defect 5, after a deadlock the rollback closes the cursor and every later FETCH returns -501, so the task loops until CICS purges it. In defect 6 the customer is created without its password row, though nothing in the sample reads that table. Defect 6, and the loop body in defect 5, were read only once; the rest were read twice.</p>
+<h3 id="what-we-read-and-left-alone">What we read and left alone</h3>
+<p>LGAPDB01 runs eight SQL statements with no rollback, which is why the source counts sent us there first. If its second insert fails it abends, and the abend backs out the first. LGUPDB01 rolls back when its read-back fails. Every READ UPDATE in the VSAM programs is followed by a REWRITE or an abend.</p>
+<aside class="made-with"><span>Made with GitGalaxy</span><br>Paragraph vectors from an existing GitGalaxy scan, compared with 990,624 functions in five languages and with sibling programs in the same estate. Leads read against the source by Claude agents; the filed findings read a second time before filing. Method: <a href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples</a>.</aside>
 <nav class="pager" aria-label="Series"><a class="prev" href="/blog/structural-analysis-cics-banking-sample-application-cbsa/"><small>Previous</small>Structural Analysis of cics-banking-sample-application-cbsa</a><a class="map" href="/blog/cics-structural-analysis/"><small>Series map</small>Structural Analysis of CICS Samples</a><a class="next" href="/blog/structural-analysis-zecs/"><small>Next</small>Structural Analysis of zECS</a></nav>
 </article>
 </main>

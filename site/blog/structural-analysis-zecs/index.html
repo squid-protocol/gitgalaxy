@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Structural Analysis of zECS | GitGalaxy</title>
-<meta name="description" content="Walmart&#x27;s CICS key/value cache never expires keys in a stand-alone install, can delete a value a client just stored, and never checks replication to its partner site. Eight defects, recorded but not filed: the repo takes no issues.">
+<meta name="description" content="The README of zECS, a key/value cache from walmartlabs that runs in CICS, promises keys never live more than 24 hours. In a stand-alone install the background expiry deletes nothing. Eight defects, recorded but not filed: the repo takes no issues.">
 <link rel="canonical" href="https://gitgalaxy.io/blog/structural-analysis-zecs/">
 <meta name="theme-color" content="#010103">
 <meta property="og:site_name" content="GitGalaxy">
 <meta property="og:title" content="Structural Analysis of zECS | GitGalaxy">
-<meta property="og:description" content="Walmart&#x27;s CICS key/value cache never expires keys in a stand-alone install, can delete a value a client just stored, and never checks replication to its partner site. Eight defects, recorded but not filed: the repo takes no issues.">
+<meta property="og:description" content="The README of zECS, a key/value cache from walmartlabs that runs in CICS, promises keys never live more than 24 hours. In a stand-alone install the background expiry deletes nothing. Eight defects, recorded but not filed: the repo takes no issues.">
 <meta property="og:url" content="https://gitgalaxy.io/blog/structural-analysis-zecs/">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
 <link rel="stylesheet" href="/blog/blog.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Structural Analysis of zECS","datePublished":"2026-12-16","description":"Walmart's CICS key/value cache never expires keys in a stand-alone install, can delete a value a client just stored, and never checks replication to its partner site. Eight defects, recorded but not filed: the repo takes no issues.","mainEntityOfPage":"https://gitgalaxy.io/blog/structural-analysis-zecs/","author":{"@type":"Person","name":"Joe Esquibel"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Structural Analysis of zECS","datePublished":"2026-12-16","description":"The README of zECS, a key/value cache from walmartlabs that runs in CICS, promises keys never live more than 24 hours. In a stand-alone install the background expiry deletes nothing. Eight defects, recorded but not filed: the repo takes no issues.","mainEntityOfPage":"https://gitgalaxy.io/blog/structural-analysis-zecs/","author":{"@type":"Person","name":"Joe Esquibel"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -37,19 +37,22 @@
 <strong>Draft.</strong> Estate: <a href="https://github.com/walmartlabs/zECS/tree/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02"><code>walmartlabs/zECS</code></a> at <code>6d6bcbb</code> (2017, the current HEAD). The repository has issues turned off, so nothing here has been filed.
 </div>
 
-<p>zECS (z/OS Enterprise Cache Service) is a key/value cache that runs inside CICS. Clients POST, GET and DELETE values over HTTP. Values live in two VSAM files: a key file, and a data file holding up to 32,000 bytes per segment. An expiry task (the "sweeper") deletes values whose time-to-live has passed. An optional replication mode copies every change to a partner site. The README promises keys never live longer than 24 hours.</p>
-<p>It is small (five COBOL programs and two Assembler ones), but it does real work: concurrent clients, timed expiry, two-site replication. That makes its error handling matter more than in a demo.</p>
-<h2 id="process">Process</h2>
-<p>The method is described in the <a href="/blog/cics-structural-analysis/">series landing page</a>. For zECS:</p>
+<h2 id="what-we-scanned">What we scanned</h2>
+<p>We scanned zECS at commit 6d6bcbb, its last commit, from 2017. The passes flagged 46 of its 52 units, and the estate is small enough that we read all 46. Eight were confirmed. The method is on the <a href="/blog/cics-structural-analysis/">series page</a>.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>zECS (z/OS Enterprise Caching System) is a key/value cache that runs inside CICS, published by Walmart Labs in 2016 and 2017. Clients store, read and delete values over HTTP. Keys run up to 255 bytes and values up to 3.2 MB. The <a href="https://github.com/walmartlabs/zECS/blob/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02/README.md">README</a> promises a background expiry process and says that "keys will never live more than 24 hours." An optional mode replicates every change to a partner site.</p>
+<h2 id="architecture">Architecture</h2>
+<p>There are five COBOL programs and two small Assembler ones.</p>
 <ul>
-<li>52 paragraphs were rich enough to compare, 49 of them under CICS, and 46 were flagged by at least one pass.</li>
-<li>We read all 46. Result: 8 confirmed, 4 by design, 5 handled elsewhere, 29 noise.</li>
+<li><strong>ZECS001</strong> is the HTTP service: GET, POST, PUT and DELETE.</li>
+<li><strong>ZECS000</strong> is the background expiry task, the sweeper. ZECSPLT starts it when CICS starts, and it restarts itself every 500 deletes.</li>
+<li><strong>ZECS003</strong> clears a whole instance, and <strong>ECS001</strong> is a terminal test program.</li>
 </ul>
-<p>The source counts made zECS stand out at once. Almost every CICS command uses NOHANDLE: 55 of 56 in ZECS001, and 32 of 34 in ZECS000. NOHANDLE tells CICS not to abend on an error, so the program must test EIBRESP itself, straight away, before the next command overwrites it. Most of the confirmed defects are places where that test is missing, or where an old response is tested by mistake.</p>
-<p>The files are also defined with RECOVERY(NONE). A rollback in zECS undoes nothing in the files.</p>
-<h2 id="finding-1-a-stand-alone-install-never-expires-anything">Finding 1: a stand-alone install never expires anything</h2>
-<p><strong>Where:</strong> ZECS000, <a href="https://github.com/walmartlabs/zECS/blob/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02/Source/ZECS000.cbl#L443-L467">7000-GET-URL and 3000-DEPLICATE</a>. <strong>Severity:</strong> high for stand-alone installs.</p>
-<p>Before deleting an expired value, the sweeper reads a document template, ZC##DC, to find out whether this instance replicates to a partner site:</p>
+<p>Each instance keeps three VSAM files: a key file, a data file of segments of up to 32,000 bytes, and an expiry control file. A large value spans several segments. Replication is configured by a CICS document template, ZC##DC, that names the partner site.</p>
+<p>Almost every CICS command uses NOHANDLE: 55 of 56 in ZECS001 and 32 of 34 in ZECS000. NOHANDLE tells CICS not to abend on an error, so the program must test EIBRESP itself before the next command overwrites it. Most of the defects are places where that test is missing, or where an old response is tested by mistake.</p>
+<h2 id="what-could-be-improved-and-why">What could be improved, and why</h2>
+<h3 id="in-a-stand-alone-install-the-sweeper-deletes-nothing">In a stand-alone install, the sweeper deletes nothing</h3>
+<p>Before deleting an expired value, the sweeper reads the ZC##DC template to find out whether to tell a partner site (<a href="https://github.com/walmartlabs/zECS/blob/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02/Source/ZECS000.cbl#L574-L612">7000-GET-URL</a>). If the template is missing, the code falls back to stand-alone mode, as it should:</p>
 <pre><code class="language-cobol">       7000-GET-URL.
            EXEC CICS DOCUMENT CREATE DOCTOKEN(DC-TOKEN)
                 TEMPLATE(ZECS-DC)
@@ -58,9 +61,10 @@
            ...
            IF  EIBRESP NOT EQUAL DFHRESP(NORMAL)
            OR  DC-LENGTH LESS THAN TEN
+           OR  DC-LENGTH EQUAL            TEN
                MOVE ACTIVE-SINGLE                 TO DC-TYPE.
 </code></pre>
-<p>If the template is missing, the code correctly falls back to stand-alone mode. But EIBRESP still holds the template error, and every step of 3000-DEPLICATE is gated on EIBRESP, including the final delete:</p>
+<p>EIBRESP still holds the template error, though, and the caller gates every step on it, including the final delete (<a href="https://github.com/walmartlabs/zECS/blob/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02/Source/ZECS000.cbl#L442-L469">3000-DEPLICATE</a>):</p>
 <pre><code class="language-cobol">           IF  EIBRESP EQUAL DFHRESP(NORMAL)
            OR  EIBRESP EQUAL DFHRESP(LENGERR)
            IF  WEB-STATUS-CODE EQUAL HTTP-STATUS-201
@@ -69,73 +73,57 @@
            ELSE
                PERFORM 3200-DELETE            THRU 3200-EXIT.
 </code></pre>
-<p>There is no END-IF, so the ELSE belongs to the inner IF. When the outer test fails, neither branch runs, and 3200-DELETE is never reached.</p>
-<p>The <a href="https://github.com/walmartlabs/zECS/blob/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02/Installation.md">installation guide</a> describes the ZC##DC job only under "Replication", although one of its settings (A1) means stand-alone. Someone setting up a single site has no reason to run it. Their expired keys are never deleted, the files slowly fill, and once they are full every POST and PUT fails with HTTP 507.</p>
-<p><strong>Fix:</strong> reset EIBRESP to NORMAL after falling back to stand-alone mode, or gate the delete on DC-TYPE rather than on the last response code. The install guide should also say the template is needed in every mode.</p>
-<h2 id="finding-2-the-sweeper-can-delete-a-value-a-client-just-stored">Finding 2: the sweeper can delete a value a client just stored</h2>
-<p><strong>Where:</strong> ZECS000, <a href="https://github.com/walmartlabs/zECS/blob/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02/Source/ZECS000.cbl#L518-L527">3200-DELETE</a>. <strong>Severity:</strong> medium (data loss after an HTTP 200).</p>
-<p>The sweeper reads an expired data segment without a lock. It then deletes the key record using the user key stored in that segment. It never checks that the key record still points at this segment. Meanwhile, a client can do the usual cache-aside dance: GET returns 204 (expired), so the client POSTs a fresh value, and ZECS001 points the key record at a new segment and answers 200. Then the sweeper deletes the key record, which now points at the fresh value. The next GET returns 204 for a value the cache had just accepted.</p>
-<p>The same thing happens without a race when a POST fails partway, because segments already written stay behind (the files are not recoverable). When those orphans expire, the sweeper deletes whatever value is live under that key.</p>
-<p><strong>Fix:</strong> before deleting the key record, read it for update and delete it only if it still points at the expired segment's id.</p>
-<h2 id="findings-3-to-8-briefly">Findings 3 to 8, briefly</h2>
+<p>There is no END-IF, so the ELSE belongs to the inner IF. When the outer test fails, neither branch runs.</p>
+<p>The <a href="https://github.com/walmartlabs/zECS/blob/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02/Installation.md#L214-L229">installation guide</a> describes the ZC##DC job only under "Replication", so a single-site install has no reason to create it. Expired keys still vanish when a client reads them, because ZECS001 checks the time-to-live on every GET and deletes an expired key there (<a href="https://github.com/walmartlabs/zECS/blob/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02/Source/ZECS001.cbl#L1064-L1081">3310-CHECK-TTL</a>). A key that is never read again stays forever. The files fill, and writes start to fail.</p>
+<p>The fix is to give DOCUMENT CREATE its own RESP field and to gate the delete on DC-TYPE. The install guide should say the template is needed in every mode.</p>
+<h3 id="the-sweeper-can-delete-a-value-a-client-just-stored">The sweeper can delete a value a client just stored</h3>
+<p>The sweeper reads an expired data segment without a lock, then deletes the key record named in that segment (<a href="https://github.com/walmartlabs/zECS/blob/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02/Source/ZECS000.cbl#L518-L539">3200-DELETE</a>). It never checks that the key record still points at this segment. In between, a client can GET the key, get 204 (expired), and POST a fresh value. ZECS001 points the key record at a new segment and answers 200. The sweeper then deletes the key record, and the next GET returns 204 for a value the cache had just accepted. The fix is to read the key record for update and delete it only if it still points at the expired segment.</p>
+<h3 id="six-smaller-ones">Six smaller ones</h3>
 <table>
 <thead>
 <tr>
 <th>#</th>
 <th>Where</th>
 <th>What goes wrong</th>
-<th>Severity</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>3</td>
-<td>ZECS001 3300-READ-FILE (lines 1010-1056)</td>
-<td>With last-access-time (LAT) mode on: the REWRITE's response hides the READ's "not found", so the client gets 507 instead of 204. The timestamp is refreshed before the expiry check, so an expired key is served and renewed.</td>
-<td>low to medium</td>
+<td>ZECS001 3300-READ-FILE</td>
+<td>With last-access-time mode on, the REWRITE's response hides the READ's "not found", so the client gets 507 instead of 204.</td>
 </tr>
 <tr>
 <td>4</td>
-<td>ZECS000 2000-READ-FILE (lines 411-431)</td>
-<td>LAT refreshes only the first segment, but the sweeper checks every segment. Values over 32,000 bytes expire one TTL after they were written, however often they are read.</td>
-<td>low to medium</td>
+<td>ZECS000 2000-READ-FILE</td>
+<td>Last-access-time refreshes only the first segment, so values over 32,000 bytes expire on schedule however often they are read.</td>
 </tr>
 <tr>
 <td>5</td>
-<td>ZECS001 8200 / 4600 / 5400</td>
-<td>Replication to the partner (WEB OPEN, CONVERSE, the HTTP status) is never checked or logged. The client gets 200 and the partner keeps serving the old or deleted value.</td>
-<td>medium in two-site mode</td>
+<td>ZECS001 8200, 4600, 5400</td>
+<td>Replication to the partner is never checked or logged. The client gets 200 and the partner keeps the old value.</td>
 </tr>
 <tr>
 <td>6</td>
-<td>ZECS000 7200 (lines 448-462)</td>
-<td>While the partner keeps failing, every expired record opens a web session that is never closed, and nothing is deleted locally.</td>
-<td>low</td>
+<td>ZECS000 7200-WEB-CONVERSE (lines 642-688)</td>
+<td>While the partner keeps failing, each expired record opens a web session that is never closed.</td>
 </tr>
 <tr>
 <td>7</td>
-<td>ZECS003 (lines 249-295)</td>
+<td>ZECS003</td>
 <td>A synchronous clear-all returns 200 after a scan error or failed deletes.</td>
-<td>low</td>
 </tr>
 <tr>
 <td>8</td>
-<td>ZECSPLT 2200-START (lines 126-143)</td>
-<td>The START of the sweeper is not checked, but "zECS start" is still written to the log and the console.</td>
-<td>low</td>
+<td>ZECSPLT 2200-START</td>
+<td>The START of the sweeper is unchecked, but "zECS start" is logged anyway.</td>
 </tr>
 </tbody>
 </table>
-<p>The fixes follow one pattern: test EIBRESP right after each NOHANDLE command and act on it (retry, log, or return an error status), and don't let a later command's response stand in for an earlier one.</p>
-<h2 id="what-we-read-and-left-alone">What we read and left alone</h2>
-<ul>
-<li><strong>ECS001</strong> looked like the replication client from its name and its unchecked WEB commands. It is a terminal test program, and it checks every response.</li>
-<li><strong>ENQ without DEQ in ZECS000:</strong> fine. The ENQ is task-scoped, so CICS releases it when the task ends.</li>
-<li><strong>9900-WRITE-CSSL and 9999-GET-URL:</strong> never called.</li>
-</ul>
-<h2 id="counts">Counts</h2>
-<p>46 leads read → 8 confirmed / 4 by design / 5 handled elsewhere / 29 noise → not filed (issues disabled; no commits since 2017).</p>
-<aside class="made-with"><span>Made with GitGalaxy</span><br>Paragraph vectors from an existing GitGalaxy scan, compared with 990,624 functions in five languages and with sibling programs in the same estate; every finding traced by hand in the source. Method: <a href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples</a>.</aside>
+<p>The fix is the same each time: give each command a RESP field, test it, and act on it. Only the first finding was read twice; the other seven were read once.</p>
+<h3 id="what-we-read-and-left-alone">What we read and left alone</h3>
+<p>ECS001 looked like the replication client, from its name and its unchecked web commands, but it is a terminal test program and checks every response. The sweeper's ENQ has no DEQ, which is fine, because a task-scoped ENQ is released when the task ends.</p>
+<aside class="made-with"><span>Made with GitGalaxy</span><br>Paragraph vectors from an existing GitGalaxy scan, compared with 990,624 functions in five languages and with sibling programs in the same estate. Leads read against the source by Claude agents; the first finding read a second time. Method: <a href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples</a>.</aside>
 <nav class="pager" aria-label="Series"><a class="prev" href="/blog/structural-analysis-cics-genapp/"><small>Previous</small>Structural Analysis of cics-genapp</a><a class="map" href="/blog/cics-structural-analysis/"><small>Series map</small>Structural Analysis of CICS Samples</a><a class="next" href="/blog/structural-analysis-dbb-mortgageapplication/"><small>Next</small>Structural Analysis of dbb MortgageApplication</a></nav>
 </article>
 </main>

@@ -8,26 +8,30 @@ series_order: 4
 ---
 
 <div class="draft-banner">
-<strong>Draft.</strong> Estate: the MortgageApplication sample in <a href="https://github.com/IBM/dbb/tree/ce2c1be58eb049e000c6627bd8273263fef0c606"><code>IBM/dbb</code></a> at <code>ce2c1be</code>, re-checked at <code>783f31e</code>. Not filed: display-only, in a build-tool repository.
+<strong>Draft.</strong> Estate: the MortgageApplication sample in <a href="https://github.com/IBM/dbb/tree/ce2c1be58eb049e000c6627bd8273263fef0c606"><code>IBM/dbb</code></a> at <code>ce2c1be</code>, re-checked at <code>783f31e</code>. Not filed: display only, in a build-tool repository.
 </div>
 
-[IBM Dependency Based Build](https://github.com/IBM/dbb) is a build tool for z/OS. Its repository carries a small CICS mortgage calculator, MortgageApplication, as the sample app the build scripts compile. The calculator has a menu screen, a payment calculation, a list of mortgage companies read from VSAM, and a web-service converter. It is the smallest estate in this series, and most of the repository is Groovy and shell build scripts, which we skipped.
+## What we scanned
 
-## Process
+We scanned the IBM/dbb repository at commit ce2c1be and re-checked the result at the current HEAD, 783f31e. Most of the repository is Groovy and shell build scripts, and we read only the COBOL leads: 33 of them. One was confirmed. Twenty-two of the leads that turned out to be noise sit in generated web-service code, which reports errors in its own way. The method is on the [series page](/blog/cics-structural-analysis/).
 
-The method is described in the [series landing page](/blog/cics-structural-analysis/). For the COBOL part of dbb:
+## What it does
 
-- We read 33 leads. Result: 1 confirmed, 6 by design, 26 noise.
-- 142 more leads were in build scripts and were not read.
-- 23 of the noise leads are in epscsmrd. That is IBM-generated web-service converter code, which reports errors as SOAP faults rather than through the checks the method looks for.
+[IBM Dependency Based Build](https://github.com/IBM/dbb) (DBB) is IBM's build tool for z/OS, on GitHub since 2018. MortgageApplication is the sample its build scripts compile: a small CICS mortgage calculator. Its README calls it "a copy of the MortgageApplication sample that ships with DBB v3.0.x", used to demonstrate building from an IDE. There are two copies at HEAD, one in zBuilder/MortgageApplication and one in the newer zBuilder/Cross-Application-Dependencies sample.
 
-The source counts flagged epscmort: 13 CICS commands and none with RESP. On reading, that is by design. Without RESP, a failing command abends the task, which is a visible failure, and the program holds no updates that need undoing.
+## Architecture
 
-## Finding: the loan amount check is ignored
+- **EPSCMORT** runs the 3270 screen. It reads the loan amount, term and rate, CALLs EPSNBRVL to turn each field into a number, and LINKs to EPSCSMRT, which CALLs EPSMPMT for the monthly payment. It can also LINK to EPSMLIST.
+- **EPSMLIST** browses a VSAM file of mortgage companies and lists them.
+- **EPSCSMRD** is generated code that exposes the calculator as a web service.
 
-**Where:** epscmort, [A400-RECEIVE-MAP](https://github.com/IBM/dbb/blob/783f31e4dd5b3fae21f144b59ff9bbd024ea864b/zBuilder/MortgageApplication/cobol/epscmort.cbl#L194-L214). **Severity:** low (display only).
+Nothing in the application updates anything. Its one SQL call is a read-only dummy, and EPSCMORT's 13 CICS commands have no RESP, so a failing command abends the task. That is the safe default for a program with nothing to undo.
 
-epscmort passes each screen field (loan amount, years, rate) to a validator, EPSNBRVL. The validator parses the number and sets EPSPARM-RETURN-ERROR when the input is not a valid number. epscmort never looks at that error and uses whatever was parsed:
+## What could be improved, and why
+
+### The loan amount check is ignored
+
+EPSNBRVL parses a field and sets EPSPARM-RETURN-ERROR when the input isn't a valid number. EPSCMORT never looks at that error and uses whatever was parsed ([A400-RECEIVE-MAP](https://github.com/IBM/dbb/blob/783f31e4dd5b3fae21f144b59ff9bbd024ea864b/zBuilder/MortgageApplication/cobol/epscmort.cbl#L194-L214)):
 
 ```cobol
            MOVE EPLOANI        TO EPSPARM-VALIDATE-DATA.
@@ -39,22 +43,12 @@ epscmort passes each screen field (loan amount, years, rate) to a validator, EPS
                 = EPSPARM-NUMBER + EPSPARM-DECIMAL.
 ```
 
-So typing `1 500` as the loan amount shows the payment for a $500 loan, with no error, and `1.500.00` is computed as 1.50. Letters after the decimal point are never flagged. Nothing is stored, so the damage is a wrong number on the screen.
+Typing `1 500` as the loan amount shows the payment for a $500 loan with no error, and `1.500.00` is computed as 1.50. Nothing is stored, so the damage is a wrong number on the screen. The fix is to check EPSPARM-RETURN-ERROR after each CALL and send the screen back with the message when it isn't blank.
 
-**Fix:** after each CALL, check EPSPARM-RETURN-ERROR and send the map back with the message if it is not spaces.
+Both copies at HEAD have the same code. We haven't filed it, because the app is a fixture for a build tool and the defect only affects a display. This finding was read twice.
 
-The same code is in both copies at the current HEAD: zBuilder/MortgageApplication, and the newer zBuilder/Cross-Application-Dependencies sample. We have not filed it. The app is a fixture for a build tool, and the defect only affects a screen. It is here for completeness.
+### What we read and left alone
 
-## What we read and left alone
+The menu can't really get MAPFAIL, because its input fields are defined with FSET and are always sent. EPSMLIST always pairs its end-of-browse with a successful start. A read error other than end-of-file never leaves its loop, but the worst case is a runaway-task abend, which is visible.
 
-- **MAPFAIL** on the menu can't really happen: the input fields are defined with FSET, so they are always sent.
-- **epsmlist** always pairs ENDBR with a successful STARTBR. A read error other than end-of-file never leaves its loop, but the worst case is a runaway-task abend, which is visible.
-- **The one SQL call** is a read-only dummy, and its SQLCODE is tested.
-- **Open, not counted:** epscmort copies the COMMAREA before it tests EIBCALEN. On first entry this either abends or copies junk harmlessly, depending on what CICS passes when there is no COMMAREA. That needs a runtime check before we call it a defect.
-- **Observation:** the payment routine divides by the number of years. A zero is never rejected, so it abends.
-
-## Counts
-
-33 COBOL leads read → 1 confirmed / 6 by design / 0 handled elsewhere / 26 noise → not filed.
-
-<aside class="made-with"><span>Made with GitGalaxy</span><br>Paragraph vectors from an existing GitGalaxy scan, compared with 990,624 functions in five languages and with sibling programs in the same estate; every finding traced by hand in the source. Method: <a href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples</a>.</aside>
+<aside class="made-with"><span>Made with GitGalaxy</span><br>Paragraph vectors from an existing GitGalaxy scan, compared with 990,624 functions in five languages and with sibling programs in the same estate. Leads read against the source by Claude agents; the finding read a second time. Method: <a href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples</a>.</aside>

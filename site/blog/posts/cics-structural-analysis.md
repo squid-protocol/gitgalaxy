@@ -1,7 +1,7 @@
 ---
 title: "Structural Analysis of CICS Samples: how we looked for missing error handling in five public estates"
 date: 2026-12-16
-description: "We took the comparison method from CardDemo Post 8 to five more public CICS samples. 165 leads read by hand, 22 defects confirmed, 2 issues filed. Here is the process, what worked, and what did not."
+description: "We took the comparison method from CardDemo Post 8 to five more public CICS samples. 165 leads read, 21 distinct defects confirmed, 2 issues filed. The process, which steps found what, and the mistake we corrected."
 status: draft
 series: "Structural Analysis of CICS Samples"
 series_order: 0
@@ -11,69 +11,91 @@ series_order: 0
 <strong>Draft.</strong> Landing page for the CICS structural analysis series. Each estate has its own post with line-level links to a pinned commit.
 </div>
 
-In [CardDemo Post 8](/blog/carddemo-08-architectural-comparisons/) we compared the structure of every CardDemo paragraph with similar functions in five modern languages, and used the differences to decide what to read. That led to four error-handling gaps, filed as [CardDemo #156](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/issues/156).
+Where does a mainframe program write to a database, hit a failure, and carry on as if nothing happened? We asked that of five public CICS sample applications from IBM and Walmart Labs. In IBM's banking sample, deleting a customer can report success while every one of their accounts stays in the database. That one is now [IBM/Bank-of-Z#381](https://github.com/IBM/Bank-of-Z/issues/381). Seven more, in IBM's insurance sample, are [cicsdev/cics-genapp#24](https://github.com/cicsdev/cics-genapp/issues/24).
 
-This series takes the same idea to the other public CICS samples we already had on disk. The question for each one was simple: where does a program do database or file work, hit a failure, and carry on as if nothing happened?
+The method comes from [CardDemo Post 8](/blog/carddemo-08-architectural-comparisons/), where it found four error-handling gaps in AWS CardDemo ([#156](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/issues/156)). This page covers what we changed, which steps found what, and what we got wrong on the way.
 
 ## The five estates
 
-| Estate | What it is | Post |
-|---|---|---|
-| [cicsdev/cics-banking-sample-application-cbsa](https://github.com/cicsdev/cics-banking-sample-application-cbsa) | IBM's CICS banking sample (CBSA): accounts and customers in Db2 and VSAM, 3270 screens and a web front end. Archived in 2026; its successor is [IBM/Bank-of-Z](https://github.com/IBM/Bank-of-Z). | [Structural Analysis of cics-banking-sample-application-cbsa](/blog/structural-analysis-cics-banking-sample-application-cbsa/) |
-| [cicsdev/cics-genapp](https://github.com/cicsdev/cics-genapp) | The general insurance application: customers and policies in Db2 with VSAM copies, 3270 and SOAP front ends. | [Structural Analysis of cics-genapp](/blog/structural-analysis-cics-genapp/) |
-| [walmartlabs/zECS](https://github.com/walmartlabs/zECS) | A key/value cache service that runs in CICS, with optional two-site replication. | [Structural Analysis of zECS](/blog/structural-analysis-zecs/) |
-| [IBM/dbb](https://github.com/IBM/dbb) (MortgageApplication) | The small CICS mortgage calculator used as the sample app for IBM's Dependency Based Build. | [Structural Analysis of dbb MortgageApplication](/blog/structural-analysis-dbb-mortgageapplication/) |
-| [cicsdev/cics-async-api-credit-card-application-example](https://github.com/cicsdev/cics-async-api-credit-card-application-example) | A demo of the CICS asynchronous API: one credit-card check written twice, in sequence and in parallel. | [Structural Analysis of cics-async-api-credit-card-application-example](/blog/structural-analysis-cics-async-api-credit-card-application-example/) |
+| Estate | What it is |
+|---|---|
+| [CBSA](/blog/structural-analysis-cics-banking-sample-application-cbsa/) | IBM's banking sample. Archived in 2026; its successor is [IBM/Bank-of-Z](https://github.com/IBM/Bank-of-Z). |
+| [GenApp](/blog/structural-analysis-cics-genapp/) | IBM's general insurance sample: customers and policies in Db2, with a VSAM copy. |
+| [zECS](/blog/structural-analysis-zecs/) | Walmart Labs' key/value cache that runs inside CICS. |
+| [dbb MortgageApplication](/blog/structural-analysis-dbb-mortgageapplication/) | A small mortgage calculator that ships with IBM's z/OS build tool. |
+| [async credit card](/blog/structural-analysis-cics-async-api-credit-card-application-example/) | IBM's demo of the CICS asynchronous API. |
+
+<details>
+<summary>Terms used in this series</summary>
+
+- *CICS* is IBM's transaction server for z/OS. A user request starts a *task*, which runs one or more COBOL programs.
+- One program calls another with *LINK* and passes data in a block of memory called the *COMMAREA*.
+- When a CICS command fails, CICS *abends* the task by default, which means it ends the task with an error code. A command coded with *RESP* or *NOHANDLE* doesn't abend. The program has to test the response code, *EIBRESP*, before the next command overwrites it.
+- *Db2* is IBM's relational database. Each SQL statement sets *SQLCODE*: 0 for success, +100 for "no row", negative for an error.
+- *VSAM* is the z/OS file system for keyed records.
+- A task's changes form one *unit of work*. *SYNCPOINT* commits them. An abend or *SYNCPOINT ROLLBACK* undoes the changes to Db2 and to any file defined as recoverable.
+- An *estate* is one repository's code. A *paragraph* is a named block of COBOL, the unit we compare.
+</details>
 
 ## The process
 
-Nothing here needs a mainframe, a compiler or a CICS region. Every step runs on files.
+Nothing here needs a mainframe. Every step runs on files.
 
-1. **Reuse the scan.** Each estate had already been scanned by GitGalaxy. The scan gives every COBOL paragraph a vector of 61 structural counts: branches, I/O, error checks, cleanup, locking, and so on. No new scan was needed.
-2. **Find cross-language twins.** As in Post 8, each paragraph is projected onto the 35 signals that mean the same thing in every language. Then we find its closest match among 990,624 functions in C/C++, Python, Go, Rust and JavaScript/TypeScript. A paragraph is flagged when it has none of some defensive signal (error checks, cleanup, locks, early exit, logging, auth) and twins in at least two other languages have it.
-3. **Mask the cure when searching.** New this round. If you search with the error-handling signals included, a paragraph with no error handling mostly matches other functions with no error handling, and nothing gets flagged. So the twin search hides those nine signals. It matches on the shape of the problem (the I/O, the branching), then compares what the twins do about failure.
-4. **Compare siblings in the same estate.** New this round. CICS samples are full of programs that do the same job: add, inquire, update and delete versions of one transaction. When one sibling checks a result and another does not, that is a far easier case to make than any cross-language comparison.
-5. **Count the error handling in the source.** A plain text pass over each program counts CICS commands with and without a RESP check, SQL statements against SQLCODE tests and rollbacks, READ UPDATE against REWRITE or UNLOCK, ENQ against DEQ, and EIBCALEN checks. It is crude, but it points straight at programs worth opening.
-6. **Read every lead.** Every flag was opened and traced line by line against CICS rules. CICS abends a task by default when a command fails without RESP, and an abend backs out recoverable changes, so a missing check is often harmless. A lead only became a defect when we could name the failing path and what the caller sees. Each lead got one of four verdicts: confirmed, by design, handled elsewhere, or noise.
-7. **Check upstream before writing anything.** For each confirmed defect we checked the live repository: is the code still there, is there already an issue, and does the repo still take issues?
+1. **Reuse the scan.** GitGalaxy had already scanned each estate. Every COBOL paragraph has 61 structural counts: branches, I/O, error checks, cleanup, locking and so on.
+2. **Find cross-language twins.** As in Post 8, each paragraph is reduced to the 35 of those counts that mean the same thing in any language. We then find its closest matches among 990,624 functions in C/C++, Python, Go, Rust and JavaScript/TypeScript. A paragraph is flagged when it lacks a defensive signal that twins in at least two other languages have.
+3. **Mask the cure.** Nine of the 35 signals measure defenses, such as error checks, cleanup, locks, early exit, logging and auth. With them included, a paragraph with no error handling matches other functions with none, and nothing gets flagged. So this round's twin search hides those nine, matches on the rest of the shape, and then compares the defenses.
+4. **Compare siblings.** CICS samples are full of programs that do the same job, such as the add, inquire, update and delete versions of one transaction. An automatic pass flags a paragraph when a near-identical paragraph in another file of the same estate has a defense it lacks.
+5. **Count the error handling in the source.** A text pass counts CICS commands with and without RESP, SQL statements against SQLCODE tests and rollbacks, READ UPDATE against REWRITE, and ENQ against DEQ.
+6. **Read the leads.** The flags are ranked, and we read from the top, along with every program the source counts singled out. A lead became a defect only when we could name the failing path and what the caller sees. Each got one of four verdicts: confirmed, by design, handled elsewhere, or noise.
+7. **Check upstream.** For each defect we checked the live repository for the same code, an existing issue, and whether it still takes issues.
 
-The whole automated part (steps 1 to 5, all five estates plus a CardDemo re-run as a check) takes about 25 seconds. The reading is the work.
+Steps 1 to 5 take about 25 seconds for all five estates, plus a CardDemo re-run that checks the passes still find the four CardDemo gaps.
+
+Claude agents did the first reading, one per estate. A second Claude pass checked the headline finding of each post, and every filed finding, against the source before anything was filed, and the owner approved each issue text. Findings read only once are marked in their posts.
 
 ## What we found
 
-| Estate | Leads read | Confirmed | By design | Handled elsewhere | Noise | Filed |
-|---|---:|---:|---:|---:|---:|---|
-| CBSA | 27 | 3 | 2 | 2 | 20 | [IBM/Bank-of-Z#381](https://github.com/IBM/Bank-of-Z/issues/381) |
-| GenApp | 51 | 18 rows, 8 distinct defects | 5 | 3 | 25 | [cicsdev/cics-genapp#24](https://github.com/cicsdev/cics-genapp/issues/24) (one more was already [#21](https://github.com/cicsdev/cics-genapp/issues/21)) |
-| zECS | 46 | 8 | 4 | 5 | 29 | not possible: issues are turned off |
-| dbb MortgageApplication | 33 | 1 | 6 | 0 | 26 | not filed (display only) |
-| async credit card | 8 | 1, plus 1 found while reading | 3 | 0 | 4 | not possible: archived |
+| Estate | Leads read | Confirmed | Distinct defects | Filed |
+|---|---:|---:|---:|---|
+| CBSA | 27 | 3 | 2 | [Bank-of-Z#381](https://github.com/IBM/Bank-of-Z/issues/381) |
+| GenApp | 51 | 18 | 8 | [#24](https://github.com/cicsdev/cics-genapp/issues/24); 1 was [#21](https://github.com/cicsdev/cics-genapp/issues/21) |
+| zECS | 46 | 8 | 8 | issues turned off |
+| dbb | 33 | 1 | 1 | not filed |
+| async | 8 | 1 | 2 | archived |
+| **Total** | **165** | **31** | **21** | |
 
-## What worked and what did not
+One confirmed row is one lead. Several GenApp rows are the same fault seen from different paragraphs, so 18 rows come down to 8 defects. The second async defect turned up while reading, outside the lead list. Of the 21, one had already been reported by someone else (GenApp #21).
 
-**The cross-language flags were mostly noise.** In every estate, most flagged paragraphs turned out to be fine on reading. That matches what our controls said before we started: cross-language twins are right about 41% of the time, so a flag is a reason to read, never a finding.
+## Which steps found what
 
-**Sibling comparison found the real defects.** The strongest findings in this series all came from two programs in the same estate doing the same job differently:
+The passes flag almost everything: 200 of 258 units in CBSA, 87 of 92 in GenApp, 46 of 52 in zECS. A flag alone filters little. The ranking and the source counts decided what got read, and 31 of the 165 leads read were confirmed (19%).
 
-- CBSA's customer delete ignores a lookup result that its own account-create program checks.
-- GenApp's policy-add VSAM program returns quietly on a failed write, while its customer-add sibling abends.
-- The async sample's parallel and sequential versions each fail silently, but on opposite failure cases.
+This is which passes had flagged each of the 21 defects:
 
-**The source counts were the best map.** "Six SQL statements, no rollback" or "almost every command uses NOHANDLE" told us which programs to open first, before any structural score did.
+| Pass | Defects |
+|---|---:|
+| Masked twin search (step 3), alone or with others | 13 |
+| Unmasked twin search (step 2) only | 1 |
+| Sibling pass (step 4) only | 5 |
+| No pass; found by reading (steps 5 and 6) | 2 |
 
-**Recoverability decides the damage.** Several GenApp and zECS defects matter only because the VSAM files are defined without recovery, so neither an abend nor a rollback can undo a half-done change. That is one line in a resource definition, and it changes the verdict on a dozen paths.
+The masked search did most of the listing. The sibling arguments in the posts are a different matter. When a post shows that CREACC checks a result DELCUS ignores, or that LGACVS01 abends where LGAPVS01 returns quietly, the reader picked that pair. The automatic sibling pass matched DELCUS to a screen program.
 
-**Archived samples still get copied.** Two of the five repositories no longer take issues. CBSA's code lives on in Bank-of-Z, so we checked the defect there and filed it there.
+## What we got wrong
+
+The first drafts said the GenApp and zECS files could not be backed out, because their CICS file definitions set no recovery. Two reviewers checked the install jobs. Both estates define the files with `LOG(UNDO)` in the VSAM catalog, and under CICS's default setting the catalog overrides the file definition ([IBM: FILE attributes](https://www.ibm.com/docs/SSGMCP_6.1.0/reference-system-management/resources/file/dfha4_attributes.html)). The files are recoverable.
+
+The GenApp defects still stand, because each failing path ends with a normal RETURN and CICS commits what was done. One zECS scenario (segments orphaned by a failed write) depended on the mistake, and we dropped it. Issue #24 repeats the wrong premise and needs a correction there.
+
+## Who can fix it
+
+Three of the five repositories no longer take issues. CBSA and the async sample are archived, and zECS has issues turned off. CBSA's code lives on in Bank-of-Z, so we checked the defect there and filed it there.
 
 ## The fixes, in one list
 
-Across all five estates, the fixes come down to a handful of habits:
-
-- Check the result of every LINK to a program that reports failure in the COMMAREA rather than by abending, and stop before doing the next write.
-- When a program updates Db2 and then a VSAM copy, update the copy only if the Db2 step worked, or make the file recoverable.
-- After a failed step in a multi-step update, roll back (SYNCPOINT ROLLBACK) or abend; don't RETURN normally.
-- If a command uses NOHANDLE or RESP, test the response straight away, before another command overwrites it.
-- End cursor loops on any non-zero SQLCODE, not just positive ones.
-- Don't let a cleanup step (closing a cursor) reset an error code set earlier.
-
-Each estate post shows where these apply, with the lines and the suggested change.
+- Check the success flag after every LINK to a program that reports failure in the COMMAREA, and stop before the next write.
+- When a program updates Db2 and then a VSAM copy, update the copy only if the Db2 step worked.
+- After a failed step in a multi-step update, roll back or abend instead of returning normally.
+- Give each command its own RESP field, and test it before the next command runs.
+- End cursor loops on any non-zero SQLCODE.
+- Don't let a cleanup step, such as closing a cursor, overwrite an error code set earlier.

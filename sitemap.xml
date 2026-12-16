@@ -1185,11 +1185,27 @@
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>
+         <loc>https://squid-protocol.github.io/gitgalaxy/cookbook/cics-bms-map-to-java/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
+         <loc>https://squid-protocol.github.io/gitgalaxy/cookbook/cics-commarea-to-java/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
+         <loc>https://squid-protocol.github.io/gitgalaxy/cookbook/cobol-comp-3-to-java-bigdecimal/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
          <loc>https://squid-protocol.github.io/gitgalaxy/cookbook/cobol-equivalence-testing/</loc>
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>
          <loc>https://squid-protocol.github.io/gitgalaxy/cookbook/cobol-microservice-slicing/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
+         <loc>https://squid-protocol.github.io/gitgalaxy/cookbook/cobol-redefines-to-java/</loc>
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>
@@ -1242,6 +1258,10 @@
     </url>
     <url>
          <loc>https://squid-protocol.github.io/gitgalaxy/cookbook/detect-binary-anomalies/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
+         <loc>https://squid-protocol.github.io/gitgalaxy/cookbook/ebcdic-code-page-in-java/</loc>
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>

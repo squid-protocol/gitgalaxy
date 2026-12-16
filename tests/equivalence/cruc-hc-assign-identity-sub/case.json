@@ -1,0 +1,26 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCIDB",
+  "program_source": "cases/condition-handling/hc-assign-identity/src/HCIDB.cbl",
+  "copy_dirs": [],
+  "transid": "HCID",
+  "clock": "2026/10/01 10:30:15.00",
+  "region": {
+    "applid": "CRUCAPP1",
+    "sysid": "CRU1"
+  },
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "linked": true,
+  "notes": "cics-crucible condition-handling / hc-assign-identity, HCIDB entered directly with no COMMAREA, as HCIDA LINKs it (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): each ASSIGN option alone, so its own paragraph coverage is measured; the oracle is GnuCOBOL plus the stub.",
+  "scenarios": [
+    {
+      "name": "each-alone",
+      "commarea": null,
+      "aid": "DFHENTER",
+      "why": "ASSIGN SYSID alone then APPLID alone: the option not asked for keeps its preset value"
+    }
+  ]
+}

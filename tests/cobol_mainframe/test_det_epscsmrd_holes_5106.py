@@ -532,9 +532,8 @@ def test_the_real_epscsmrd_resolves_its_translatable_sibling_and_names_the_other
     assert sorted(calls) == ["CALL EPSCSMRI"], calls
     owners = {k: [e["id"] for e in sm.classify(v, sm.load_map())] for k, v in calls.items()}
     assert owners == {"CALL EPSCSMRI": ["national-text"]}, owners
-    omitted = [h.split(": ", 1)[1] for h in holes if "a sibling program of this source" in h]
-    assert len(omitted) == 1 and "CALL EPSCSMRO:" in omitted[0], holes
-    assert [e["id"] for e in sm.classify(omitted[0], sm.load_map())] == ["multi-program-call"]
+    # #11114: CALL EPSCSMRO passes OMITTED (its null test guards the ELSE) and the DFH-BODY anchor
+    assert not [h for h in holes if "a sibling program of this source" in h], holes
 
 
 def _real_epscsmrd(unit: str | None = None) -> list[str]:

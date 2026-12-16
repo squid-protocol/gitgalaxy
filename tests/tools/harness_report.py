@@ -363,9 +363,105 @@ def pct(n: int, d: int) -> float | None:
     return round(100.0 * n / d, 1) if d else None
 
 
+def _job_case_corpus(data: dict[str, Any], cases_dir: Path) -> str | None:
+    if data.get("corpus"):
+        return str(data["corpus"])
+    steps = data.get("steps") or []
+    if steps:
+        first = load_case(cases_dir, str(steps[0].get("case") or ""))
+        if first.get("corpus"):
+            return str(first["corpus"])
+    return None
+
+
+def _job_case_inputs(data: dict[str, Any]) -> dict[str, int]:
+    gen = shipped = fed = 0
+    for s in data.get("steps") or []:
+        fed += len(s.get("feeds") or {}) + len(s.get("gdg_in") or {})
+        for v in (s.get("inputs") or {}).values():
+            if v == "@generate" or (isinstance(v, dict) and v.get("input") == "@generate"):
+                gen += 1
+            else:
+                shipped += 1
+    return {"generated": gen, "shipped": shipped, "fed": fed}
+
+
+def job_stream_report(
+    corpora: set[str], cases_dir: Path = CASES, s2_record: Path | None = None
+) -> dict[str, Any] | None:
+    """#4508 / #4493: JCL job-stream equivalence summary for the estate's burned corpora.
+    Returns None when `cases_dir / 'jobs'` holds no matching job cases (keeps synthetic tests unchanged)."""
+    jobs_dir = cases_dir / "jobs"
+    if not corpora or not jobs_dir.is_dir():
+        return None
+    record_path = s2_record if s2_record is not None else (
+        REPO / "tests" / "fixtures" / "s2_job_proofs.json" if cases_dir == CASES else None
+    )
+    verdicts: dict[str, dict[str, Any]] = {}
+    if record_path is not None and record_path.is_file():
+        s2 = json.loads(record_path.read_text(encoding="utf-8"))
+        verdicts = {str(r["case"]): r for r in s2.get("cases", []) if r.get("case")}
+
+    rows: list[dict[str, Any]] = []
+    counts = {"proven": 0, "assumed": 0, "failed": 0, "not_measured": 0}
+    for path in sorted(jobs_dir.glob("*.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if data.get("kind") != "job" or not data.get("steps"):
+            continue
+        corpus = _job_case_corpus(data, cases_dir)
+        if corpus not in corpora:
+            continue
+        name = path.stem
+        v = verdicts.get(name)
+        if v is None:
+            st = "not_measured"
+        elif v.get("passed"):
+            st = "proven"
+        elif v.get("assumed_jobs"):
+            st = "assumed"
+        else:
+            st = "failed"
+        counts[st] += 1
+        step_covs = [c for s in data["steps"] if (c := case_coverage(cases_dir, str(s.get("case") or "")))]
+        p_cov = sum(c["paragraphs_covered"] for c in step_covs)
+        p_live = sum(c["paragraphs_live"] for c in step_covs)
+        b_cov = sum(c["branches_covered"] for c in step_covs)
+        b_tot = sum(c["branches_total"] for c in step_covs)
+        restart = data.get("restart")
+        if isinstance(restart, dict):
+            restart = restart.get("step")
+        row: dict[str, Any] = {
+            "case": name,
+            "corpus": corpus,
+            "job": str(data.get("job") or name),
+            "steps": len(data["steps"]),
+            "status": st,
+            "inputs": _job_case_inputs(data),
+        }
+        if restart:
+            row["restart"] = str(restart)
+        if step_covs:
+            row["coverage"] = {
+                "steps_measured": len(step_covs),
+                "paragraphs": {"covered": p_cov, "live": p_live, "pct": pct(p_cov, p_live)},
+                "branches": {"covered": b_cov, "total": b_tot, "pct": pct(b_cov, b_tot)},
+            }
+        rows.append(row)
+    if not rows:
+        return None
+    return {"cases": len(rows), "status_counts": counts, "jobs": rows}
+
+
 # ---- the report ----------------------------------------------------------------------------------------------------
 def build(
-    res: dict[str, Any], estate: str = "estate", cases_dir: Path = CASES, roots: list[Path] | None = None
+    res: dict[str, Any],
+    estate: str = "estate",
+    cases_dir: Path = CASES,
+    roots: list[Path] | None = None,
+    s2_record: Path | None = None,
 ) -> dict[str, Any]:
     """The report data from `proof_blockers`' result. Burned, non-crucible programs only; others are counted."""
     from proof_blockers import is_crucible
@@ -443,6 +539,8 @@ def build(
         rep["input_blockers"] = in_blockers
     if untranslated := untranslated_blockers(res):
         rep["untranslated"] = untranslated
+    if jobs := job_stream_report({r["corpus"] for r in rows}, cases_dir, s2_record):
+        rep["jobs"] = jobs
     return rep
 
 
@@ -503,6 +601,27 @@ def markdown(rep: dict[str, Any]) -> str:
         for n, b in enumerate(rep["untranslated"], 1):
             out.append(f"{n}. {b['fix']} Frees {len(b['programs'])} programs to get a case.")
             out += [f"   - {it}" for it in b["items"]]
+    if rep.get("jobs"):
+        js = rep["jobs"]
+        sc = js["status_counts"]
+        out += [
+            "",
+            "## JCL job streams",
+            "",
+            (
+                f"- Job cases: {js['cases']} (proven {sc['proven']}, assumed {sc['assumed']}, "
+                f"failed {sc['failed']}, not measured {sc['not_measured']})"
+            ),
+            "",
+            "| case | job | steps | status | inputs (gen/ship/fed) | restart |",
+            "|---|---|---|---|---|---|",
+        ]
+        for j in js["jobs"]:
+            inp = j["inputs"]
+            out.append(
+                f"| {j['case']} | `{j['job']}` | {j['steps']} | {j['status']} | "
+                f"{inp['generated']}/{inp['shipped']}/{inp['fed']} | {j.get('restart') or '-'} |"
+            )
     nl = rep["not_listed"]
     out += ["", f"Not listed: {nl['non_burned_programs']} non-burned programs ({nl['note']}).", ""]
     return "\n".join(out)

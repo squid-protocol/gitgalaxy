@@ -1,0 +1,23 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCFMIV",
+  "program_source": "cases/condition-handling/hc-freemain-datapointer/src/HCFMIV.cbl",
+  "copy_dirs": [
+    "cases/condition-handling/hc-freemain-datapointer/copy"
+  ],
+  "transid": "HCFN",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible condition-handling / hc-freemain-datapointer (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): FREEMAIN DATAPOINTER of a WORKING-STORAGE address raises INVREQ RESP2 1; a GETMAIN and FREEMAIN DATAPOINTER then complete normally. Scenarios restate the crucible's terminal steps; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "invreq",
+      "commarea": null,
+      "terminal": "HCFN",
+      "why": "FREEMAIN DATAPOINTER of an address GETMAIN did not return (INVREQ), then GETMAIN and FREEMAIN"
+    }
+  ]
+}

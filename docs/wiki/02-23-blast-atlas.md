@@ -1,5 +1,5 @@
 ---
-description: "Offline `.npz` sidecar atlas builder, 61-signal L1 twin/patch-drift radar, and extreme-outlier audit triage via `gitgalaxy blast`."
+description: "Offline .npz sidecar atlas builder, 61-signal L1 twin/patch-drift radar, and extreme-outlier audit triage via gitgalaxy blast."
 ---
 # BLAST Atlas & Twin Radar (`gitgalaxy blast`)
 

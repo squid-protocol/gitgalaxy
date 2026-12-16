@@ -4206,3 +4206,93 @@ def test_read_dataset_name_keylength_of_an_alias_not_the_key_size_is_invreq(alia
         f"READ DATASET(WS-FILE) INTO(REC) RIDFLD({alias}) KEYLENGTH(LENGTH OF {alias}) RESP(R)", ""
     )
     assert out[0].endswith(f"{resp2});") and "readInvalid" in out[0]
+
+
+# #8331 (register X33): DOCUMENT CREATE DOCSIZE -- dropped only where nothing reads the receiving item
+def _docsize_program(entry="       01  WS-SIZE PIC S9(8) COMP VALUE 0.\n", more="", body="", linkage="", copy=None):
+    ws = linkage or entry
+    return (
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ZSIZE.\n"
+        "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n"
+        "       01  WS-TOKEN PIC X(16).\n       01  WS-TEXT  PIC X(20) VALUE 'HELLO'.\n"
+        + ("" if linkage else ws)
+        + more
+        + (f"       LINKAGE SECTION.\n{ws}" if linkage else "")
+        + "       PROCEDURE DIVISION.\n"
+        "      * WS-SIZE in a comment is not a read\n"
+        "           EXEC CICS DOCUMENT CREATE DOCTOKEN(WS-TOKEN)\n"
+        "                TEXT(WS-TEXT) LENGTH(5)\n"
+        "                DOCSIZE(WS-SIZE) NOHANDLE\n"
+        "           END-EXEC.\n" + body + "           EXEC CICS RETURN END-EXEC.\n"
+    )
+
+
+def _docsize_both(tmp_path, source):
+    """(the det translator's holes and Java, the oracle's translation or its refusal) of one program."""
+    import equivalence_cics as ec  # noqa: PLC0415 (tests/tools is on sys.path above)
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    prog = tmp_path / "ZSIZE.cbl"
+    prog.write_text(source, encoding="utf-8")
+    vsam = tmp_path / "proj/src/main/java/com/x/entity/vsam"
+    vsam.mkdir(parents=True)
+    (vsam / "CobolRecords.java").write_text("package com.x.entity.vsam; public class CobolRecords {}\n")
+    stub = ("package com.x.service;\nimport com.x.cics.CicsTask;\npublic class ZsizeService {\n"
+            "    public void runTask(CicsTask task) {}\n}\n")  # fmt: skip
+    r = P.translate(prog, [tmp_path], stub, "com.x", {}, tmp_path / "proj")
+    try:
+        oracle = ec.translate(source, [tmp_path])[0]
+    except ec.Unsupported as e:
+        oracle = e
+    return r, oracle
+
+
+@pytest.mark.parametrize(
+    "shape",
+    [
+        {},  # HCDOCU's
+        {"entry": "       77  WS-SIZE PIC S9(9) USAGE IS BINARY.\n"},
+        {"more": "       01  WS-SIZE-2 PIC S9(8) COMP.\n", "body": "           MOVE 1 TO WS-SIZE-2.\n"},
+        {"body": "           DISPLAY 'WS-SIZE'.\n"},  # a literal is not a read
+    ],
+)
+def test_document_create_docsize_that_nothing_reads_is_dropped_by_both_translators(tmp_path, shape):
+    pytest.importorskip("tree_sitter_language_pack")
+    r, oracle = _docsize_both(tmp_path, _docsize_program(**shape))
+    assert r.stats["holes"] == []
+    assert "task.documentCreateData(" in r.java
+    assert isinstance(oracle, str) and "GGCDOCC" in oracle and "DOCSIZE" not in oracle
+
+
+@pytest.mark.parametrize(
+    "shape",
+    [
+        {"body": "           MOVE WS-SIZE TO WS-TEXT.\n"},
+        {"body": "           DISPLAY WS-SIZE.\n"},
+        {"body": "           CALL 'X' USING WS-SIZE.\n"},
+        {"body": "           EXEC CICS LINK PROGRAM('X') COMMAREA(WS-SIZE) END-EXEC.\n"},
+        {"entry": "       01  WS-G.\n           05  WS-SIZE PIC S9(8) COMP.\n"},
+        {"more": "       01  WS-R REDEFINES WS-SIZE PIC X(4).\n"},
+        {"more": "           88  NO-SIZE VALUE 0.\n"},
+        {"more": "       66  WS-R RENAMES WS-SIZE.\n"},
+        {"linkage": "       01  WS-SIZE PIC S9(8) COMP.\n"},
+        {"entry": "       01  WS-SIZE PIC S9(8) COMP EXTERNAL.\n"},
+        {"entry": "       01  WS-SIZE PIC S9(8) COMP OCCURS 2.\n"},
+        {"entry": "       01  WS-SIZE PIC S9(4) COMP.\n"},
+        {"entry": "       01  WS-SIZE PIC S9(8).\n"},
+        {"entry": "       01  WS-SIZE PIC S9(8) COMP VALUE 7.\n"},
+    ],
+)
+def test_document_create_docsize_that_may_be_read_is_refused_by_name_by_both(tmp_path, shape):
+    pytest.importorskip("tree_sitter_language_pack")
+    r, oracle = _docsize_both(tmp_path, _docsize_program(**shape))
+    assert "DOCSIZE" in str(r.stats["holes"])
+    assert "upper bound" in str(oracle)
+
+
+def test_document_create_docsize_read_in_a_copy_member_is_refused(tmp_path):
+    pytest.importorskip("tree_sitter_language_pack")
+    (tmp_path / "ZREAD.cpy").write_text("           MOVE WS-SIZE TO WS-TEXT.\n", encoding="utf-8")
+    r, oracle = _docsize_both(tmp_path, _docsize_program(body="           COPY ZREAD.\n"))
+    assert "DOCSIZE" in str(r.stats["holes"])
+    assert "upper bound" in str(oracle)

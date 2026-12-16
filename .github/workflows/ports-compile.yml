@@ -56,7 +56,8 @@ jobs:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}  # #5104: draft PRs skip heavy CI
     name: committed ports compile
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # #11211: a slow run took 30.9 min (run 49802454047; typical 4-10 min), and ci_cap_headroom wants 1.5x that.
+    timeout-minutes: 50
     permissions:
       contents: read
       pull-requests: read  # #6672: the PR's changed files (with their status) plan the clean-install step

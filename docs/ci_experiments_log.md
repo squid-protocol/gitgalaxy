@@ -39,6 +39,20 @@ not an entry. Newest first within each section.
 
 ---
 
+## 2026-12-16 Ports Compile estate builds that take 8.5 min (#11211)
+
+### Fully qualified classpath goal, per-phase times, cap 40 -> 50 — `open PR`
+- **Problem:** CI cap report run 49868376212 failed on one row: `committed ports compile`, cap 40, worst 30.8 min (1.3x).
+- **Measurement:** the last 24 successful `ports-compile.yml` runs (2026-12-16 11:16-19:14 UTC): 3 took about 30 min
+  (runs 49802454047, 49845092817, 49874416841; three refs, the same runner image), the rest 3.9-10 min. In the slow
+  ones each of the 3 estate builds took 492-513 s against 10-48 s; the crucible builds (`mvn compile` only) were normal.
+- **Hypothesis (not proven, mvn runs `-q`):** the short form `dependency:build-classpath`, which only the estate builds
+  used, resolves the plugin prefix on every run and that can stall on the network.
+- **Change:** the fully qualified 3.6.1 goal (`maven_exe.DEPENDENCY_CLASSPATH_GOAL`); each estate build prints its
+  generate and maven seconds; cap 50 (1.5 x 30.9 = 46.4). No added runner; a hung run can now hold one 10 min longer.
+- **Follow-up:** if a run is slow again, the two times say which phase stalled. Once a week of runs shows no slow one,
+  the cap can go back to 40.
+
 ## 2026-11-04 Full Suite Gate red from unassigned macOS legs (#7719)
 
 ### Cancelled macOS legs that never got a runner — `measured, not built`

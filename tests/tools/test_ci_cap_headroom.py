@@ -142,6 +142,13 @@ def test_det_sweep_plan_cap_clears_its_port_diff_run():  # #9897: 23.7 min measu
     assert chr_.tight({"plan": (cap, 23.7, cap / 23.7)}) == []
 
 
+def test_ports_compile_cap_clears_its_slow_estate_builds():  # #11211: 30.9 min measured against a 40 min cap
+    text = (chr_.WORKFLOWS / "ports-compile.yml").read_text(encoding="utf-8")
+    name = "committed ports compile"
+    cap = chr_.literal_caps(text)[name]
+    assert chr_.tight({name: (cap, 30.9, cap / 30.9)}) == []
+
+
 def test_coverage_map_cap_clears_the_suite_under_coverage():  # #10723: 82.5 min measured against a 120 min cap
     text = (chr_.WORKFLOWS / "engine-coverage-map.yml").read_text(encoding="utf-8")
     name = "build the engine coverage map"

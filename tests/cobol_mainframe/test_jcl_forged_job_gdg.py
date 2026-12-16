@@ -53,6 +53,7 @@ REFUSED = {
     "delete-whole-group-then-plus-one-keeps-the-anchor": "deleting a whole group",
     "delete-whole-group-before-any-relative-reference-restarts-at-one": "deleting a whole group",
     "wraparound-after-9999-takes-generation-1": "wraparound",
+    "after-a-wraparound-zero-is-the-wrapped-generation": "wraparound",
     "gdg-all-reads-newest-first-by-default": "GDG ALL",
     "gdg-all-follows-a-fifo-catalog-entry": "GDG ALL",
     "absolute-name-names-its-own-generation": "absolute name",
@@ -69,7 +70,7 @@ NOT_DRIVEN_JOBS = {
         ("STPJOB", "STEP2JB", "STPLIM", "STPABN", "PRCSTP"), "GDGBIAS=STEP: the forge refuses the job by name"
     ),
 }
-NOT_DRIVEN_IDS = {"after-a-wraparound-zero-is-the-wrapped-generation": "wraparound"}
+NOT_DRIVEN_IDS: dict[str, str] = {}  # every unrefused scenario is driven; restart jobs are refused whole (below)
 
 
 def _not_driven(sc: dict) -> bool:
@@ -233,6 +234,7 @@ def driven(tmp_path_factory) -> dict[str, dict]:
 def test_every_scenario_is_driven_or_listed_with_its_reason():
     assert set(REFUSED) <= {sc["id"] for sc in DRIVEN}
     assert set(NOT_DRIVEN_IDS) <= set(BY_ID)
+    assert {sc["id"] for sc in DOC["scenarios"] if "restart" in sc} == {i for i in BY_ID if i.startswith("restart-")}
 
 
 @fixture.needs_javac
@@ -302,6 +304,14 @@ def test_the_abnormal_disposition_reaches_the_forged_dd(forged):
     dds = forge.BatchForge._dds(forged["ABNJOB"].steps[0])
     assert 'new Dd("EOUT", "PAY.GDG", "NEW", "CATLG", "+1").onAbend("DELETE")' in dds
     assert "onAbend" not in forge.BatchForge._dds(forged["ABNJOB"].steps[1])  # FOUT codes none
+
+
+def test_a_restart_job_is_refused_by_name(forged):
+    restarts = {sc["job"] for sc in DOC["scenarios"] if sc.get("restart")}
+    assert restarts == {"RSTEP", "RSTEPN", "RSTAR", "RCHK", "RCHKEP"}
+    for job in restarts:
+        assert all("RESTART=" in (st.job_refused or "") for st in forged[job].steps), job
+    assert not any("RESTART=" in (st.job_refused or "") for st in forged["ABNJOB"].steps)
 
 
 def test_a_gdgbias_step_job_is_refused_by_name(forged):

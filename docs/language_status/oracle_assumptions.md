@@ -6916,7 +6916,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
 - **Refused by name** (exit 98, "... is not modelled"): no frame source (every call, today); an omitted fc on a service
   that does not succeed; result codes 30 / 31 / 32 (promote), 60 (fix-up and resume) and any other value; a condition
   signalled, or a handler registered or unregistered, inside a handler; T_I_U; a case-1 token whose two severities
-  differ; CEEGQDT (the q_data_token is not stored). Conditions LE itself raises (a program check, a CICS abend) never
+  differ; a q_data_token that is not zero; CEEGQDT (no q_data_token is stored). Conditions LE itself raises (a program check, a CICS abend) never
   reach the model: the det port and GnuCOBOL do not signal them.
 - **GnuCOBOL frame source** (`tests/equivalence/le_conditions/ggframes.c`, #8062 slice 2). libcob keeps one
   `cob_module` per program, the same address for every activation, so the address is no identity. ggframes.c
@@ -6950,7 +6950,7 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   same lines for an unhandled signal (CEE069), CEE080, resume, a percolate to an earlier handler (last registered
   first), CEEHDLU, a percolate past every handler and result 21, with BINARY and COMP-5 results in both COMP-5 orders,
   and both refuse an invalid code. Refused at translation, by name: a dynamic `CALL id`; an omitted condition token;
-  `RETURNING`; a q_data argument; an item that is not the documented size; a handler whose USING is not (12, 4, 4, 12)
+  `RETURNING`; a q_data argument that is not a 4-byte binary item; an item that is not the documented size; a handler whose USING is not (12, 4, 4, 12)
   bytes or whose result_code is not a 4-byte binary item (DISPLAY, COMP-3, alphanumeric and group items); a routine
   that is not a PROCEDURE-POINTER, or one used outside SET TO ENTRY / CEEHDLR / CEEHDLU; `SET TO ENTRY` of an
   identifier or a program outside the source.
@@ -6987,6 +6987,16 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   `RETURNING` or `ON EXCEPTION` phrase beside a label; an omitted resume_token. A resume to a point of an earlier frame
   stays refused at runtime, and a dynamic call stays refused. GnuCOBOL has no `SERVICE LABEL`, so there is no oracle
   comparison: `test_le_resume_cursor_11114.py` compiles and runs the Java against IBM's text only, ASSUMED.
+- **CEESGL's q_data_token** (#11114, the Java only). Programming Reference, "CEESGL--Signal a condition": an optional
+  32-bit data object placed in the ISI to reach a condition's qualifying data, read back by CEEGQDT; IBM's COBOL
+  example moves 0 to it before the call. A 4-byte binary item translates. Assumed, beyond (1) to (14): (15) zero means
+  no qualifying data and the handler's token is as without it (IBM states no rule for zero); any other value is refused
+  at run time. The C model's CEESGL does not read the item.
+- **A re-addressed anchor passed to a sibling** (#11114). A LINKAGE 01 record the unit re-addresses with `SET ADDRESS
+  OF`, shorter than the sibling program's USING item (epscsmrd's `DFH-BODY PIC X` for a 758-byte buffer), passes the
+  sibling's length from that address, BY REFERENCE (Enterprise COBOL Language Reference, "PROCEDURE DIVISION USING": the
+  called program addresses the caller's storage). Assumed: (16) the bytes are copied in and back, not shared, and a run
+  whose storage behind the address is shorter than the item stops by name (z/OS would read and write past it).
 - **Harness link** (#11114). The three harness runners (batch `equivalence.py`, CICS `equivalence_cics.py`, CALL driver
   `equivalence_call.py`) link `le_conditions/ceecond.c` and `ggframes.c`, with `-ldl`, when the program or a program it
   CALLs holds a static `CALL 'CEEHDLR' / 'CEEHDLU' / 'CEESGL'` (`equivalence_common.le_condition_models`); a dynamic

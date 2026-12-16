@@ -1,0 +1,14 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "cruc-hc-freemain-datapointer",
+  "entries": [
+    {
+      "unit": "LOG-RESP",
+      "line": 68,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "`IF WS-RESP = 0` ELSE arm: the only commands it follows are two GETMAIN FLENGTH(8) INITIMG and FREEMAIN DATAPOINTER of the storage those GETMAINs returned. GETMAIN raises LENGERR/NOSTG/INVREQ for a bad length, exhausted storage or a bad option, FREEMAIN INVREQ for storage not obtained by GETMAIN; none applies to an 8-byte request the program frees itself. The program takes no input."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCFMRL",
+  "program_source": "cases/condition-handling/hc-freemain-datapointer/src/HCFMRL.cbl",
+  "copy_dirs": [
+    "cases/condition-handling/hc-freemain-datapointer/copy"
+  ],
+  "transid": "HCFM",
+  "clock": "2026/03/02 10:00:00.00",
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "notes": "cics-crucible condition-handling / hc-freemain-datapointer (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): GETMAIN SET(ptr) FLENGTH INITIMG twice, SET ADDRESS OF, FREEMAIN DATAPOINTER of each, the second block used after the first is freed. Scenarios restate the crucible's terminal steps; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "release",
+      "commarea": null,
+      "terminal": "HCFM",
+      "why": "two GETMAINs, FREEMAIN DATAPOINTER of the first, write the second, FREEMAIN DATAPOINTER of the second"
+    }
+  ]
+}

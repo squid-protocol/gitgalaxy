@@ -213,6 +213,23 @@ class Gen:
         self.arith_extend = False
         self.float_extents: dict[int, list] = {}  # storage root id -> [(item, first extent, full extent, tables)]
         self.zos_comp5 = False  # #7646: COMP-5 big-endian as z/OS does (declared difference)
+        # #11114 (register L8, ASSUMED): LE condition handlers. program.py fills le_entries (SET TO ENTRY target -> the
+        # sibling service field of a handler-shaped program of this source) and the refusals; le_slots / le_frame are
+        # what the statements used (a procedure-pointer slot per item, an LE frame per activation of this program)
+        self.le_entries: dict[str, str] = {}
+        self.le_entry_why: dict[str, str] = {}
+        self.le_entry_big: set[str] = set()  # handlers whose result_code is big-endian (BINARY, or zos_comp5)
+        self.le_ptr_why: dict[str, str] = {}
+        self.le_slots: dict[str, str] = {}
+        self.le_proc_ptrs: set[str] = set()
+        self.le_frame = False
+        self.le_labelled = 0  # #11114: the program's SERVICE LABELs (det/bll.py)
+        # #11114: the handler programs whose token is a POINTER, and whether this unit registers one (CALL 'CEEHDLR')
+        self.le_entry_pointer: set[str] = set()
+        self.le_registers = False
+        self.le_token_ptrs: dict[str, str | None] = {}  # CEEHDLR token -> why a POINTER one is refused
+        self.le_setentry: dict[str, set[str]] = {}  # PROCEDURE-POINTER -> the programs SET TO ENTRY it
+        self.le_handlers: dict[int, tuple[str, str]] = {}  # SETENTRY statement -> (target, pointer item)
         self.comp_sqlca = False  # #8121: the SQLCA is declared COMP (IBM copybook): DetSql writes it big-endian
         self.comp5_extents: dict[int, list] = {}  # the same for COMP-5 items of 2+ bytes (#4271, register C7)
         self.comp5_held: dict[
@@ -304,6 +321,8 @@ class Gen:
         self.callee_returns: dict[
             str, bool
         ] = {}  # #5106: a sibling whose entry returns its RETURNING item (not RETURN-CODE)
+        self.callee_sizes: dict[str, list[int]] = {}  # #5106: a sibling's USING item lengths
+        self.anchor_records: frozenset[str] = frozenset()  # #11114: the records SET ADDRESS OF re-addresses
         # the COMMAREA codec (det.cics.Cics) a DTO crosses storage with: the CICS one, or made on first use for a batch
         # program
         self.dto_codecs: Cics | None = None
@@ -445,7 +464,7 @@ class Gen:
             raise Untranslatable(f"ADDRESS OF {name}: not a LINKAGE 01 record (not modelled)")
         return self.field_expr(E.Ref(name.upper()))
 
-    def address_item(self, name: str) -> tuple[str, bool]:
+    def address_item(self, name: str, le_token: bool = False) -> tuple[str, bool]:
         """#4771 (X47): `ADDRESS OF name` as a source of SET: (the Field, whether it is a windowed item). A LINKAGE 01
         record is its own storage (address_record); any other single item of WORKING-STORAGE or LINKAGE (ZECS001's
         ZF-DATA, or a WORKING-STORAGE record) is an offset into its section's or record's storage, which a record set
@@ -453,7 +472,11 @@ class Gen:
         it = self.resolve(E.Ref(name.upper()))
         if getattr(it, "section", None) == "LINKAGE" and getattr(it, "level", None) == 1:
             return self.address_record(name), False
-        if getattr(it, "section", None) not in ("WORKING-STORAGE", "LINKAGE"):
+        sections: tuple[str, ...] = ("WORKING-STORAGE", "LINKAGE")
+        # #11114: an LE token may point at the caller's LOCAL-STORAGE; a batch program's own is a storage like any other
+        if le_token or self.cics is None:
+            sections += ("LOCAL-STORAGE",)
+        if getattr(it, "section", None) not in sections:
             raise Untranslatable(f"ADDRESS OF {name}: not an item of WORKING-STORAGE or LINKAGE (not modelled)")
         in_table = it.occurs > 1
         walker = it.parent
@@ -463,6 +486,26 @@ class Gen:
         if in_table:
             raise Untranslatable(f"ADDRESS OF {name}: a table element (not modelled)")
         return self.field_expr(E.Ref(name.upper())), True
+
+    def batch_set_address(self, record: str, of: str) -> str:
+        """#11114: `SET ADDRESS OF record TO ADDRESS OF item` in a batch program: the LINKAGE record views the item's
+        storage (DetMvs.setAddressOfItem) until initialState() undoes it. Refused: a LINKAGE item (no storage of its
+        own here), and a USING / RETURNING record as the target (the CALL entry writes its own bytes)."""
+        it = self.resolve(E.Ref(of.upper()))
+        if getattr(it, "section", None) == "LINKAGE":
+            raise Untranslatable(f"SET ADDRESS OF (pointers): {of} is a LINKAGE item (not modelled in a batch program)")
+        if record in self.p.proc.using or record == self.p.proc.returning:
+            raise Untranslatable(f"SET ADDRESS OF {record}: a USING or RETURNING item (not modelled)")
+        rec = self.address_record(record)
+        source, _ = self.address_item(of)
+        root = it
+        while root.parent is not None:
+            root = root.parent
+        for x in root.walk():  # the record views the storage after the item too: none of it can be a typed field
+            if id(x) in self.lifted:
+                self.violate(x)
+        self.uses_mvs = self.uses_set_address = True
+        return f"DetMvs.setAddressOfItem({rec}, {source});"
 
     def field_expr(self, ref: E.Ref) -> str:
         it = self.resolve(ref)
@@ -2246,7 +2289,167 @@ class Gen:
         for name, body, cn in self.cond_methods.values():
             parent = cn.parent.name if cn.parent is not None else "?"
             out += [f"    /** 88 {cn.name} of {parent}. */", f"    private boolean {name}() {{ return {body}; }}", ""]
+        return out + self.le_member_lines()
+
+    def le_member_lines(self) -> list[str]:
+        """#11114 (register L8, ASSUMED): one procedure-pointer slot per item SET TO ENTRY, and one handler per target
+        (one object, so CEEHDLR's twice-registered test and CEEHDLU's match see the same routine): the four handler
+        items cross to the sibling program as its BY REFERENCE byte items, and back."""
+        cee = "__PACKAGE__.cobolrt.le.Ceecond"
+        out = []
+        if self.le_labelled:
+            out += ["    /** The SERVICE LABEL each CEE3SRP token names, by its serial. */",
+                    "    private final java.util.Map<Integer, Integer> leLabels = new java.util.HashMap<>();", "",
+                    "    private void leResumeAt(Field token, int label) {",
+                    "        int serial = 0;",
+                    "        for (int k = 0; k < 4; k++) {",
+                    "            serial = (serial << 8) | (token.storage().bytes[token.offset() + k] & 0xFF);",
+                    "        }",
+                    "        leLabels.put(serial, label);",
+                    "    }", "",
+                    "    /** The label CEESGL resumed at, 0 for after the CALL; a point no label noted stops. */",
+                    "    private int leResumed() {",
+                    f"        int serial = {cee}.task().resumePoint();",
+                    "        Integer label = serial == 0 ? Integer.valueOf(0) : leLabels.get(serial);",
+                    "        if (label == null) {",
+                    '            throw new IllegalStateException("CEESGL: resumed at a point no SERVICE LABEL noted");',
+                    "        }",
+                    "        return label;",
+                    "    }", ""]  # fmt: skip
+        for ptr, slot in self.le_slots.items():
+            out += [f"    /** PROCEDURE-POINTER {ptr}: the handler SET TO ENTRY (null until then). */",
+                    f"    private {cee}.Handler {slot};", ""]  # fmt: skip
+        for target in sorted({t for t, _ in self.le_handlers.values()}):
+            fld = self.le_entries[target]
+            refs = ", ".join(f"a{k}" for k in range(4))
+            name = self.le_handler_name(target)
+            big = "true" if target in self.le_entry_big else "false"
+            out += [f"    /** ENTRY '{target}': the sibling program as an LE condition handler. */",
+                    f"    private final {cee}.Handler {name} = {cee}.handler(this::{name}Call, {big});", "",
+                    f"    private void {name}Call(byte[][] items) {{"]  # fmt: skip
+            out += [f"        CobolRef<byte[]> a{k} = CobolRef.of(items[{k}]);" for k in range(4)]
+            out.append(f"        this.{fld}.getObject().handleCall({refs});")
+            out += [f"        items[{k}] = a{k}.get();" for k in range(4)]
+            out += ["    }", ""]
         return out
+
+    @staticmethod
+    def le_handler_name(target: str) -> str:
+        return "leHandler" + re.sub(r"[^A-Za-z0-9]", "_", target.title().replace("-", ""))
+
+    # the head of every SET TO ENTRY refusal (refusal_map `procedure-pointer` matches it)
+    _ENTRY_HOLE = "SET TO ENTRY: procedure / function pointers are modelled only as an LE handler;"
+
+    def set_entry(self, s: S.Stmt, ind: str) -> list[str]:
+        """#11114: `SET p TO ENTRY 'NAME'`, NAME a handler-shaped sibling program (register L8, ASSUMED)."""
+        ptr, target = s.data["ptr"], s.data["target"]
+        if target not in self.le_entries:
+            why = self.le_entry_why.get(target, "only a sibling handler program of this source is modelled")
+            raise Untranslatable(f"{self._ENTRY_HOLE} {ptr} TO ENTRY '{target}': {why} (register L8)")
+        if ptr in self.le_ptr_why:
+            raise Untranslatable(f"{self._ENTRY_HOLE} {self.le_ptr_why[ptr]} (register L8)")
+        self.le_handlers[id(s)] = (target, ptr)
+        return [f"{ind}{self.le_slot(ptr)} = {self.le_handler_name(target)};"]
+
+    def le_slot(self, ptr: str) -> str:
+        return self.le_slots.setdefault(ptr, "lePtr" + re.sub(r"[^A-Za-z0-9]", "_", ptr.title().replace("-", "")))
+
+    def le_call(self, prog: str, s: S.Stmt, ind: str) -> list[str]:
+        """#11114: CEEHDLR / CEEHDLU / CEESGL on Ceecond (register L8, ASSUMED: IBM's text, the C model the twin of)."""
+        args = s.data["args"]
+        if prog.startswith("GGC"):  # det/bll.py's lowering of SERVICE LABEL
+            return self.le_resume(prog, args[0][1], ind)
+        if prog == "CEECMI":  # reads no handler frame; here so it sits with the other Ceecond services
+            if len(args) != 4 or any(m != "REFERENCE" or not isinstance(a, E.Ref) for m, a in args):
+                raise Untranslatable("CALL CEECMI: 4 items BY REFERENCE expected")
+            self.le_big_endian(prog, args)
+            refs = ", ".join(self.field_expr(a) for _, a in args)
+            return [f"{ind}__PACKAGE__.cobolrt.le.Ceecond.cmi({refs});"]
+        want = {"CEEHDLR": 3, "CEEHDLU": 2, "CEESGL": 3, "CEE3SRP": 2, "CEEMRCE": 2}[prog]
+        if len(args) != want or any(m != "REFERENCE" for m, _ in args):
+            raise Untranslatable(f"CALL {prog}: {want} items BY REFERENCE expected (another form is not modelled)")
+        if s.data.get("returning") is not None:
+            raise Untranslatable(f"CALL {prog}: RETURNING is not modelled")
+
+        def item(a, size: int, what: str, omit: bool = True) -> str:
+            if a is None:
+                if not omit:
+                    raise Untranslatable(f"CALL {prog}: an omitted {what} is not modelled")
+                return "null"
+            if not isinstance(a, E.Ref) or a.subscripts or a.refmod is not None:
+                raise Untranslatable(f"CALL {prog}: the {what} is not an unsubscripted data item")
+            it = self.resolve(a)
+            if it.usage in ("POINTER", "PROCEDURE-POINTER", "FUNCTION-POINTER") or (it.size or 0) < size:
+                raise Untranslatable(f"CALL {prog}: the {what} {a.name} is not a {size}-byte data item")
+            return self.field_expr(a)
+
+        out_args = []
+        meth = {"CEEHDLR": "hdlr", "CEEHDLU": "hdlu", "CEESGL": "sgl", "CEE3SRP": "srp", "CEEMRCE": "mrce"}[prog]
+        if prog in ("CEEHDLR", "CEEHDLU"):
+            r = args[0][1]
+            if not isinstance(r, E.Ref) or r.subscripts or r.refmod is not None:
+                raise Untranslatable(f"CALL {prog}: the routine is not a PROCEDURE-POINTER item")
+            ptr = self.resolve(r)
+            if ptr.name in self.le_ptr_why:
+                raise Untranslatable(f"CALL {prog}: {self.le_ptr_why[ptr.name]} (register L8)")
+            # (layout reads the usage as POINTER: program._le_pointers names them)
+            if ptr.name not in self.le_proc_ptrs:
+                raise Untranslatable(f"CALL {prog}: the routine {r.name} is not a PROCEDURE-POINTER item")
+            out_args.append(self.le_slot(ptr.name))
+            if prog == "CEEHDLR":
+                token = self.le_token(ptr.name, args[1][1])
+                if token:
+                    meth = "hdlrAddress"
+                out_args.append(token or item(args[1][1], 4, "token"))
+        elif prog in ("CEE3SRP", "CEEMRCE"):
+            if prog == "CEE3SRP" and not self.le_labelled:
+                raise Untranslatable("CALL CEE3SRP: no SERVICE LABEL follows it (where a resume goes is unknown)")
+            out_args.append(item(args[0][1], 4, "resume token", omit=False))
+        else:
+            out_args.append(item(args[0][1], 12, "condition token", omit=False))
+            q = args[1][1]
+            if q is not None:  # #11114 (L8): a 4-byte binary q_data_token; the runtime takes only zero
+                it = self.resolve(q) if isinstance(q, E.Ref) and not q.subscripts and q.refmod is None else None
+                if it is None or it.usage not in ("BINARY", "COMP-5") or it.size != 4 or it.children:
+                    raise Untranslatable("CALL CEESGL: q_data is not a 4-byte binary item (not modelled)")
+                out_args.append(self.field_expr(q))
+        out_args.append(item(args[-1][1], 12, "feedback code"))
+        self.le_frame = True
+        return [f"{ind}__PACKAGE__.cobolrt.le.Ceecond.task().{meth}({', '.join(out_args)});"]
+
+    def le_big_endian(self, prog: str, args) -> None:
+        """#8062, #11114: refuse an item whose bytes the twins (both big-endian) would not read as the oracle wrote them."""
+        for _, a in args:
+            for x in self.resolve(a).walk():
+                if x.usage in ("COMP-5", "INDEX") or not x.size:  # BINARY-SHORT and its kin lay out as nothing
+                    why = f"a {x.usage} item (native byte order on the oracle)" if x.size else "an item with no storage"
+                    raise Untranslatable(f"CALL {prog}: {a.name} holds {x.name}, {why}: not modelled")
+
+    def le_resume(self, prog: str, a, ind: str) -> list[str]:
+        """#11114: at a SERVICE LABEL, note the token CEE3SRP just gave; after a CEESGL, set `a` to the number of the
+        label a handler's CEEMRCE moved the resume cursor to (0: after the CEESGL). A point no label noted stops."""
+        field = self.field_expr(a)
+        if prog.startswith("GGCLESRP"):
+            return [f"{ind}leResumeAt({field}, {prog[len('GGCLESRP') :]});"]
+        return [f"{ind}Cobol.store({field}, BigDecimal.valueOf(leResumed()), false, CS);"]
+
+    def le_token(self, routine: str, a) -> str | None:
+        """#11114 (register L8, ASSUMED): CEEHDLR's token that is a POINTER item: its Field,
+        else None. Its kind must be the one every handler SET TO ENTRY for this routine takes: the handler
+        reads the bytes as its own parameter says."""
+        it = self.resolve(a) if isinstance(a, E.Ref) else None
+        address = it is not None and it.usage == "POINTER" and not a.subscripts and a.refmod is None
+        why = self.le_token_ptrs.get(a.name) if address else None
+        if why:
+            raise Untranslatable(f"CALL CEEHDLR: {why} (register L8)")
+        for target in sorted(self.le_setentry.get(routine, ())):
+            if target in self.le_entries and (target in self.le_entry_pointer) != address:
+                takes = "a POINTER" if target in self.le_entry_pointer else "a 4-byte item"
+                name = a.name if isinstance(a, E.Ref) else "OMITTED"
+                raise Untranslatable(
+                    f"CALL CEEHDLR: the token {name} is not what the LE handler {target} takes ({takes}; register L8)"
+                )
+        return self.pointer_item(a.name, a) if address else None
 
     def _cond_body(self, cn: L.Item, subscripts=()) -> str:
         if cn.parent is not None and id(cn.parent) in self.lifted and not subscripts:
@@ -2631,6 +2834,8 @@ class Gen:
         c = f"{ind}// {_comment(s.text)}"
         if k == "HOLE":
             raise Untranslatable(s.data.get("why", "not parsed"))
+        if k == "SETENTRY":
+            return [c, *self.set_entry(s, ind)]
         if _holds_wide(s):  # #4272: never translated with the stand-in byte (source.narrowed)
             raise Untranslatable(WIDE_WHY)
         if k in ("SORT", "MERGE"):
@@ -2775,17 +2980,26 @@ class Gen:
         if k == "SET-POINTER":
             if s.data["target"] in self.write_only_pointers:
                 return [c, f"{ind}// the pointer is never read (write_only_pointers): no effect any output can show"]
-            if self.cics is None:
+            if self.cics is None and not self.le_registers:
                 raise Untranslatable("SET ADDRESS OF (pointers)")
             ptr = self.pointer_item(s.data["target"], s.data.get("target_ref"))
-            of, windowed = self.address_item(s.data["of"])
+            target = s.data["target"]
+            token = target in self.le_token_ptrs and self.le_token_ptrs[target] is None
+            of, windowed = self.address_item(s.data["of"], le_token=token)
+            if token or self.cics is None:  # #11114 (L8): a handle of the item's bytes, for a handler to SET ADDRESS OF
+                self.uses_mvs = True
+                return [c, f"{ind}DetMvs.addressOf({ptr}, {of});"]
             return [c, f"{ind}DetCics.{'setPointerToItem' if windowed else 'setPointerToRecord'}(task, {ptr}, {of});"]
         if k == "SET-ADDRESS":  # #4771 (X47): the record's storage becomes the pointer's / another record's
             if self.cics is None and not s.data["pointer"]:
-                raise Untranslatable("SET ADDRESS OF (pointers)")
+                return [c, ind + self.batch_set_address(s.data["record"], s.data["of"])]
             rec = self.address_record(s.data["record"])
             if self.cics is None:  # #5856 (A2): the z/OS control block the pointer addresses (PSA / TCB / TIOT)
                 self.uses_mvs = True
+                # #11114: a pointer the caller handed in (an LE handler's token) aliases the record: initialState()
+                # undoes it, as for CICS
+                if self.resolve(E.Ref(s.data["pointer"])).section == "LINKAGE":
+                    self.uses_set_address = True
                 return [
                     c,
                     f"{ind}DetMvs.setAddress({rec}, {self.pointer_item(s.data['pointer'], s.data.get('pointer_ref'))}, CS);",
@@ -3003,6 +3217,12 @@ class Gen:
         if lo and lo[0] in ("NUM", "BIN") and self._family_of(lo[2]) is not None:
             self.view_shown.add(id(lo[2]))
             return f"Cobol.displayText({lo[1]}Field(), CS)"
+        if lo and lo[0] in ("NUM", "BIN") and not (lo[2].sign_separate or lo[2].sign_leading or lo[2].p_scaled):
+            # #10822: a typed number displays as its PICTURE's zoned digits (the sign overpunched), from its value:
+            # its bytes are never read, so the item stays typed
+            it = lo[2]
+            value = lo[1] if lo[0] == "NUM" else f"BigDecimal.valueOf({lo[1]})"
+            return f"Cobol.displayNumber({value}, {it.digits}, {it.scale}, {str(bool(it.signed)).lower()}, CS)"
         if isinstance(o, E.Ref):
             it = self.resolve(o)
             if it.p_scaled and o.refmod is None:  # GnuCOBOL: PIC 99PP VALUE 1200 as `0012`; IBM: its digits
@@ -3534,14 +3754,24 @@ class Gen:
                     continue
                 f = self.field_expr(a)
                 if typ == "CobolRef<byte[]>":  # #5106: a sibling's item: its bytes in and, BY REFERENCE, out again
+                    length = f"{f}.length()"
+                    size = self.callee_sizes[prog][k]
+                    if a.name in self.anchor_records and self.resolve(a).size < size:
+                        # #11114 (L8): a re-addressed anchor: the sibling's length from its address, never padded
+                        length = str(size)
+                        out.append(
+                            f"{ind}if ({f}.storage().bytes.length - {f}.offset() < {size}) {{ throw new "
+                            f'UnsupportedOperationException("CALL {prog}: fewer than {size} bytes of storage behind '
+                            f'{a.name}: not modelled"); }}'
+                        )
                     out.append(
                         f"{ind}CobolRef<byte[]> {v} = CobolRef.of(java.util.Arrays.copyOfRange({f}.storage().bytes, "
-                        f"{f}.offset(), {f}.offset() + {f}.length()));"
+                        f"{f}.offset(), {f}.offset() + {length}));"
                     )
                     if mode == "REFERENCE":  # BY CONTENT: the sibling changes its copy, never the caller's item
                         back.append(
                             f"{ind}System.arraycopy({v}.get(), 0, {f}.storage().bytes, {f}.offset(), "
-                            f"Math.min({v}.get().length, {f}.length()));"
+                            f"Math.min({v}.get().length, {length}));"
                         )
                     continue
                 if typ == "CobolRef<String>":
@@ -3560,6 +3790,10 @@ class Gen:
             target = self.field_expr(ret_ref)
             out.append(f"{ind}Cobol.store({target}, BigDecimal.valueOf({rc}), false, CS);")
             return out
+        if prog in ("CEEHDLR", "CEEHDLU", "CEESGL", "CEE3SRP", "CEEMRCE", "CEECMI") or prog.startswith(
+            ("GGCLESRP", "GGCLERES")
+        ):  # #11114: LE condition handling (register L8, ASSUMED)
+            return self.le_call(prog, s, ind)
         if prog in (*dli.CALLS, *dli.REFUSED_BY_NAME):  # #4893: IMS DL/I (det/dli.py, register family I)
             if prog not in dli.CALLS:
                 raise Untranslatable(dli.REFUSED_BY_NAME[prog])
@@ -3568,16 +3802,8 @@ class Gen:
         if lib is not None:
             if len(args) != lib[1] or any(m != "REFERENCE" or not isinstance(a, E.Ref) for m, a in args):
                 raise Untranslatable(f"CALL {prog}: {lib[1]} items BY REFERENCE expected")
-            if prog == "CEENCOD":  # #8062: Ceencod.java and ceencod.c read the bytes big-endian
-                for _, a in args:
-                    for x in self.resolve(a).walk():
-                        if x.usage in ("COMP-5", "INDEX") or not x.size:  # BINARY-SHORT and its kin lay out as nothing
-                            why = (
-                                f"a {x.usage} item (native byte order on the oracle)"
-                                if x.size
-                                else "an item with no storage"
-                            )
-                            raise Untranslatable(f"CALL CEENCOD: {a.name} holds {x.name}, {why}: not modelled")
+            if prog == "CEENCOD":  # #8062: both twins read the number's bytes big-endian
+                self.le_big_endian(prog, args)
             floats = LIBRARY_FLOATS.get(prog, ())
             refs = [self.value_field(a) if i in floats else self.field_expr(a)
                     for i, (_, a) in enumerate(args)]  # fmt: skip

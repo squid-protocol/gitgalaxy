@@ -481,3 +481,52 @@ def test_a_never_acquired_cancelled_leg_is_a_runner_loss_8673(monkeypatch):
     assert not mw.rerun_wanted(1, got)  # a real failure beside it: a person looks
     assert mw.rerun_wanted(1, got[:1])
     assert not mw.rerun_wanted(1, [])
+
+
+# --- #11156: a push run that skips the nightly tests does not end a red from the fuller run ------------------------
+
+MGT = "Mainframe Ground Truth"
+
+
+def green(event, text, wf=MGT):
+    return mw.decide(snap(wf=wf, conclusion="success", event=event, issue=issue(text)))
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"**{MGT}** failed on main (schedule) at `abc`: u",
+        f"**{MGT}** failed on main (workflow_dispatch) at `abc`: u",
+        f"**{MGT}** failed on main (push) at `abc`: u\nFailed again (schedule) at `def`: v",
+        f"**{MGT}** failed on main (schedule) at `abc`: u\nFailed again (push) at `def`: v",
+    ],
+)
+def test_a_push_green_leaves_a_nightly_red_open(text):
+    assert green("push", text) == []
+    for event in ("schedule", "workflow_dispatch"):
+        assert [a["op"] for a in green(event, text)] == ["close"]
+
+
+def test_a_push_green_still_ends_a_push_red():
+    text = f"**{MGT}** failed on main (push) at `abc`: u\nFailed again (push) at `def`: v"
+    assert [a["op"] for a in green("push", text)] == ["close"]
+
+
+def test_other_workflows_close_on_any_green():
+    assert [a["op"] for a in green("push", f"**{WF}** failed on main (schedule) at `abc`: u", wf=WF)] == ["close"]
+
+
+def test_the_issue_text_the_watcher_writes_is_recognised():
+    (opened,) = mw.decide(snap(wf=MGT, event="schedule"))
+    (again,) = mw.decide(snap(wf=MGT, event="schedule", issue=issue()))
+    assert green("push", opened["body"]) == [] and green("push", again["body"]) == []
+
+
+def test_the_push_runs_fewer_workflows_exist():
+    names = {
+        line.split(":", 1)[1].strip().strip("\"'")
+        for p in (REPO / ".github/workflows").glob("*.yml")
+        for line in p.read_text(encoding="utf-8").splitlines()
+        if line.startswith("name:")
+    }
+    assert set(mw.PUSH_RUNS_FEWER) <= names

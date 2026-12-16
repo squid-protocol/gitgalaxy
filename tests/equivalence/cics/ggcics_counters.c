@@ -148,10 +148,21 @@ static int counter_lengerr(int at_limit, unsigned long long v) {
     return (v >> 32) == 0 ? 1 : (v >> 32) == 1 ? 2 : 3;
 }
 
+/* #9630 (register X71): a condition the run plans on a named-counter command (`CMD - NTH RESP RESP2`, one key for COUNTER
+ * and DCOUNTER, counted on every call as CicsTask does). The command is not performed: no counter and no data area changes. */
+static int counter_fault(gg_cics *c, const char *cmd) {
+    int resp = 0, resp2 = 0;
+    if (!injected(cmd, "-", &resp, &resp2)) return 0;
+    c->resp = resp;
+    c->resp2 = resp2;
+    return 1;
+}
+
 /* GET COUNTER(qname) POOL(name1) VALUE(value) INCREMENT(inc) [WRAP] (IBM CICS TS, GET COUNTER; X30, #5039, X50): the
  * value before the increment is written big-endian (signed fullword) into `value`, after which the counter is the
  * increment more; `wrap` is WRAP. See counter_step for the limits. As CicsTask.getCounter(pool, name, increment, wrap). */
 int GGCGCNT(gg_cics *c, unsigned char *value, int valuelen, unsigned char *inc, int inclen, int wrap) {
+    if (counter_fault(c, "GET-COUNTER")) return 0;
     char want[17], pool[9], shown[9];
     counter_row rows[MAXCNT];
     unsigned long long incr = 0;
@@ -192,6 +203,7 @@ int GGCGCNT(gg_cics *c, unsigned char *value, int valuelen, unsigned char *inc, 
  * value before the increment is written big-endian (unsigned doubleword) into `value`, after which the counter is the
  * increment more; `wrap` is WRAP. See counter_step for the limits. As CicsTask.getCounter(pool, name, increment, wrap). */
 int GGCGDCN(gg_cics *c, unsigned char *value, int valuelen, unsigned char *inc, int inclen, int wrap) {
+    if (counter_fault(c, "GET-COUNTER")) return 0;
     char want[17], pool[9], shown[9];
     counter_row rows[MAXCNT];
     unsigned long long incr = 0;
@@ -238,6 +250,7 @@ static void put64(unsigned char *p, unsigned long long v) {
  * when the value handed out is out of range. As CicsTask.getCounter(pool, name, increment, wrap, reduce, cmpMin, cmpMax, fullword). */
 static int get_counter_x(gg_cics *c, int width, unsigned char *value, int valuelen, unsigned char *inc, int inclen, int wrap, int reduce,
                          unsigned char *cmin, int cminlen, unsigned char *cmax, int cmaxlen) {
+    if (counter_fault(c, "GET-COUNTER")) return 0;
     char want[17], pool[9], shown[9];
     counter_row rows[MAXCNT];
     counter_names(c, want, pool, shown);
@@ -289,6 +302,7 @@ int GGCGDCX(gg_cics *c, unsigned char *value, int valuelen, unsigned char *inc, 
  * that has not; INVREQ 406 for an INCREMENT beyond (maximum - minimum) + 1; 201 / 403 / 404. `inc` length 0: INCREMENT omitted (1).
  * Refused, as CicsTask.rewindCounter: an INCREMENT of zero or above 1 within the range, a counter with no limits. */
 static int rewind_counter(gg_cics *c, int width, unsigned char *inc, int inclen) {
+    if (counter_fault(c, "REWIND-COUNTER")) return 0;
     char want[17], pool[9], shown[9];
     counter_row rows[MAXCNT];
     counter_names(c, want, pool, shown);
@@ -336,6 +350,7 @@ int GGCRDCN(gg_cics *c, unsigned char *inc, int inclen) { return rewind_counter(
  * current value; INVREQ 406 for a VALUE below MINIMUM or above MAXIMUM + 1; 201 / 403 / 404. Refused, as CicsTask.updateCounter: a
  * negative fullword VALUE, a counter with no limits. */
 static int update_counter(gg_cics *c, int width, unsigned char *val, int vallen) {
+    if (counter_fault(c, "UPDATE-COUNTER")) return 0;
     char want[17], pool[9], shown[9];
     counter_row rows[MAXCNT];
     counter_names(c, want, pool, shown);
@@ -377,6 +392,7 @@ int GGCUDCN(gg_cics *c, unsigned char *val, int vallen) { return update_counter(
  * of X'FF', VALUE zero). INVREQ 407 when MAXIMUM is below MINIMUM, 406 when VALUE is below MINIMUM or above MAXIMUM + 1 (checked
  * before 202, 403 / 404 first: the page gives no order), 202 for a duplicate. As CicsTask.defineDcounter. */
 int GGCDDCN(gg_cics *c, unsigned char *val, int vallen, unsigned char *lo, int lolen, unsigned char *hi, int hilen) {
+    if (counter_fault(c, "DEFINE-COUNTER")) return 0;
     char want[17], pool[9], shown[9];
     counter_row rows[MAXCNT];
     counter_names(c, want, pool, shown);
@@ -417,6 +433,7 @@ int GGCDDCN(gg_cics *c, unsigned char *val, int vallen, unsigned char *lo, int l
  * written big-endian into the areas given (length 0: not asked for); the value is unchanged. MINIMUM / MAXIMUM of a counter with no
  * limits are refused. As CicsTask.queryDcounter. */
 int GGCQDCN(gg_cics *c, unsigned char *val, int vallen, unsigned char *lo, int lolen, unsigned char *hi, int hilen) {
+    if (counter_fault(c, "QUERY-COUNTER")) return 0;
     char want[17], pool[9], shown[9];
     counter_row rows[MAXCNT];
     counter_names(c, want, pool, shown);
@@ -449,6 +466,7 @@ int GGCQDCN(gg_cics *c, unsigned char *val, int vallen, unsigned char *lo, int l
  * no limits, and limits beyond a fullword, are refused; a value beyond a fullword is IBM's LENGERR (#4770, X30): RESP2 1 / 2 / 3, the
  * low 32 bits written. As CicsTask.queryCounter. */
 int GGCQCNT(gg_cics *c, unsigned char *val, int vallen, unsigned char *lo, int lolen, unsigned char *hi, int hilen) {
+    if (counter_fault(c, "QUERY-COUNTER")) return 0;
     char want[17], pool[9], shown[9];
     counter_row rows[MAXCNT];
     counter_names(c, want, pool, shown);
@@ -485,6 +503,7 @@ int GGCQCNT(gg_cics *c, unsigned char *val, int vallen, unsigned char *lo, int l
  * 202 for a duplicate, 403 / 404 for a name outside IBM's rules (407 / 406 checked first: the page gives no order). A VALUE or
  * MINIMUM below zero is refused. As CicsTask.defineCounter. */
 int GGCDCNT(gg_cics *c, unsigned char *val, int vallen, unsigned char *lo, int lolen, unsigned char *hi, int hilen) {
+    if (counter_fault(c, "DEFINE-COUNTER")) return 0;
     char want[17], pool[9], shown[9];
     counter_row rows[MAXCNT];
     counter_names(c, want, pool, shown);
@@ -530,6 +549,7 @@ int GGCDCNT(gg_cics *c, unsigned char *val, int vallen, unsigned char *lo, int l
 /* DELETE COUNTER(qname) POOL(name1) (#4270, register X30; IBM, EXEC CICS DELETE COUNTER): the counter removed; INVREQ
  * RESP2 201 "Named counter not found" (the page lists no NOTFND), 403 for a pool outside IBM's rules. */
 int GGCXCNT(gg_cics *c) {
+    if (counter_fault(c, "DELETE-COUNTER")) return 0;
     char want[17], pool[9], shown[9];
     counter_row rows[MAXCNT];
     counter_names(c, want, pool, shown);

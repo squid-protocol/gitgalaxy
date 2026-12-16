@@ -147,3 +147,210 @@ def test_go_decorators_are_pragmas_above_and_struct_tags_inside(src, want):
 def test_rust_io_reads_type_path_calls_inside_a_macro_argument_9340(src, want):
     """A macro's arguments are a token tree to the grammar; the call inside `assert_ok!(..)` still opens the socket."""
     assert _count("rust", src, "f", "io") == want
+
+
+_KT_IMPORTS = """
+import io.kotest.matchers.should
+import io.kotest.matchers.shouldBe
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import org.junit.Assert
+import org.junit.jupiter.api.Test
+import org.mockito.Mockito.`when` as whenever
+import org.mockito.BDDMockito.then
+"""
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("body", "want"),
+    [
+        ("@Test fun f() {}", 1),
+        ("@org.junit.Test fun f() {}", 1),
+        ("@[Test BeforeEach] fun f() {}", 2),
+        ("@Test(timeout = 5) fun `f`() {}", 1),
+        ("fun f(@Mock a: A) {}", 1),
+        ("fun f(@param:Mock a: A) {}", 1),
+        ('fun f() { x should startWith("a"); a?.shouldBe(1) }', 2),
+        ("fun f() { kotlin.test.assertEquals(1, a) }", 1),
+        ('fun f() { assertEquals(1, a); assertFailsWith<E> { g() }; Assert.fail("x") }', 3),
+        ("fun f() { org.junit.jupiter.api.assertThrows<E> { g() } }", 1),
+        ("fun f() { assertThat(a).isEqualTo(b).isNotNull() }", 1),
+        ("fun f() { val m = mockk<A>(); every { m.x() } returns 1; verify(exactly = 1) { m.x() } }", 3),
+        ("fun f() { x shouldBe 1; y.shouldBe(2) }", 2),
+        ("fun f() { whenever(a.b()).thenReturn(1); then(a).should().b() }", 2),
+        ("fun f() { Assert.assertEquals(any(), Matchers.eq(1)) }", 1),
+        # not sites
+        ('fun f() { assert(a); check(a) { "x" }; require(a) }', 0),
+        ("fun f() { assertLockNotHeld(); a.assertEquals(1); verifyThing() }", 0),
+        ('fun f() { fail("x"); given(1); x shouldNotBe 1 }', 0),
+        ('fun f() { /* @Test assertEquals( */ val s = "mockk() x shouldBe 1" }', 0),
+    ],
+)
+def test_kotlin_oracle_counts_test_sites(body, want):
+    name = "f"
+    assert _count("kotlin", _KT_IMPORTS + body, name if "`f`" not in body else "`f`", "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("src", "name", "want"),
+    [
+        ("class A : TestCase() { fun testOne() {} }", "testOne", 1),
+        ('class A : TestCase() { fun setUp() { fail("x") } }', "setUp", 1),
+        ("class A : TestCase() { fun testOne(a: Int) {} }", "testOne", 0),
+        ("class A : TestCase() { fun testimony() {} }", "testimony", 0),
+        ("class A { fun testOne() {} }", "testOne", 0),
+        ("import a.b.Test\n@Test fun f() {}", "f", 0),
+        ("fun assertEquals(a: Int) {}\nfun f() { assertEquals(1) }", "f", 0),
+        ("import my.util.assertThat\nfun f() { assertThat(1) }", "f", 0),
+        ('import org.junit.Assert.*\nfun f() { fail("x") }', "f", 1),
+    ],
+)
+def test_kotlin_oracle_reads_junit3_methods_and_the_files_own_helpers(src, name, want):
+    assert _count("kotlin", src, name, "test") == want
+
+
+_CS_SITES = [
+    # attributes: bare, qualified, suffixed, several in a list, with arguments
+    ("[Fact] void M() {}", 1),
+    ("[Xunit.Fact] void M() {}", 1),
+    ("[global::Xunit.FactAttribute] void M() {}", 1),
+    ("[Theory, InlineData(1), InlineData(2)] void M(int a) {}", 1),
+    ('[Fact(Skip = "x")] void M() {}', 1),
+    ("[TestCase(1)] [TestCase(2)] public void M(int a) {}", 2),
+    ("[SetUp] public void M() {}", 1),
+    ("[TestMethod] [DataRow(1)] public void M(int a) {}", 1),
+    # assertion classes
+    ("void M() { Assert.Equal(1, 1); Assert.Equal<int>(1, 1); }", 2),
+    ('void M() { StringAssert.Contains("a", "b"); CollectionAssert.IsEmpty(x); }', 2),
+    ("void M() { Xunit.Assert.True(true); NUnit.Framework.Assert.That(a, Is.EqualTo(1)); }", 2),
+    ("void M() { Run(() => Assert.True(true)); }", 1),
+    # mocks and the library words, one site per chain
+    ("void M() { var a = new Mock<IFoo>(); var b = new Moq.Mock<IFoo>(); }", 2),
+    ("void M() { var a = Mock.Of<IFoo>(); var b = Substitute.For<IFoo>(); }", 2),
+    ("void M() { m.Setup(x => x.A(It.IsAny<int>())).Returns(1); m.Verify(x => x.A(1), Times.Once()); }", 2),
+    ("void M() { m.SetupGet(x => x.P).Returns(1); }", 1),
+    ("void M() { new Mock<IFoo>().Setup(x => x.A()).Returns(1); }", 1),
+    ("void M() { x.Should().Be(1); x?.ShouldBe(1); }", 2),
+    ("void M() { sub.Received(1).A(); sub?.DidNotReceive().A(); }", 2),
+    # not sites
+    ("void M() { Debug.Assert(a); Trace.Assert(a); Contract.Assert(a); System.Diagnostics.Debug.Assert(a); }", 0),
+    ('void M() { var s = "Assert.True(x)"; // Assert.True(x)\n }', 0),
+    ("void M() { It.IsAny<int>(); Is.EqualTo(1); }", 0),
+    ("void M() { my.Assert.True(a); Assert(a); }", 0),
+    ("void M() { store.Setup(); store.Verify(token); var m = new Mock(); }", 0),
+    ("[Obsolete] [Other.Test] void M([Mock] int a) {}", 0),
+    ("void M() { fixture.Create<int>(); }", 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("member", "want"), _CS_SITES)
+def test_csharp_test_sites(member: str, want: int) -> None:
+    usings = "using FluentAssertions;\nusing Moq;\nusing NSubstitute;\nusing Shouldly;\nusing Xunit;\n"
+    assert _count("csharp", f"{usings}class C\n{{\n{member}\n}}\n", "M", "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("head", "body", "want"),
+    [
+        ("", "Assert.True(a);", 1),  # a `global using` in another file
+        ("", "x.Should().Be(1); m.Setup(x => x.A()); s.Received(1);", 0),  # no `using` binds the words
+        ("using A = Xunit.Assert;", "A.True(a);", 1),
+        ("using Assert = My.Checks;", "Assert.True(a);", 0),
+        ("class Assert { }", "Assert.True(a);", 0),
+        ("class Mock<T> { }", "var m = new Mock<int>();", 0),
+        ("class FactAttribute { }", "[Fact] void L() {}", 0),
+        ("using Shouldly;\nclass H { bool ShouldRetry() => true; }", "h.ShouldRetry();", 0),
+    ],
+)
+def test_csharp_test_sites_follow_the_files_usings_and_declarations(head: str, body: str, want: int) -> None:
+    assert _count("csharp", f"{head}\nclass C\n{{\nvoid M()\n{{\n{body}\n}}\n}}\n", "M", "test") == want
+
+
+_PHP_SITES = [
+    # assertions and expectations on the test class itself, one site per call
+    ("$this->assertSame(1, 1); self::assertTrue(true); static::assertEquals(1, 1);", 3),
+    ("$this->fail('x'); $this->markTestSkipped(); self::markTestIncomplete();", 3),
+    ("$this->expectException(E::class); $this->expectOutputString('x');", 2),
+    ("\\PHPUnit\\Framework\\Assert::assertTrue(true); Assert::fail();", 2),
+    # a matcher or a nested assertion argument is part of its chain
+    ("$m->expects($this->once())->method('a')->with($this->anything())->willReturn(1);", 1),
+    ("$this->assertThat($a, $this->equalTo(1));", 1),
+    # mocks: PHPUnit, Mockery, Prophecy; one site per chain
+    ("$a = $this->createMock(A::class); $b = $this->createStub(A::class);", 2),
+    ("$this->getMockBuilder(A::class)->disableOriginalConstructor()->getMock();", 1),
+    ("$m = Mockery::mock(A::class); $s = \\Mockery::spy(A::class);", 2),
+    ("Mockery::mock(A::class)->shouldReceive('a')->once();", 1),
+    ("$m->shouldReceive('a'); $m->shouldNotReceive('b'); $s->shouldHaveReceived('c');", 3),
+    ("$m->method('a')->willReturnSelf(); $p->a()->shouldBeCalled();", 2),
+    # the object under test and facades, closures inside the method
+    ("$response->assertStatus(200)->assertJson([]); Queue::assertPushed(J::class);", 2),
+    ("run(function () { $this->assertTrue(true); });", 1),
+    ("assertSame(1, 1);", 1),  # `use function PHPUnit\Framework\assertSame`
+    ("test('x', fn () => 1); it('y', fn () => 1); expect($a)->toBe(1); $b = mock(A::class);", 4),
+    # not sites
+    ("assert($a); \\assert($b);", 0),
+    ("$x->test('a'); $x->it('a'); test($a); mock($a); $mock = 1; $mock->run();", 0),
+    ("Webmozart::string($a); Other\\Assert::assertString($a); $this->once(); $this->equalTo(1);", 0),
+    ("$s = '$this->assertTrue(1)'; // $this->assertTrue(1)\n", 0),
+    ("$this->helper(); $this->assertMine(); parent::setUp(); $this->createView();", 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("body", "want"), _PHP_SITES)
+def test_php_test_sites(body: str, want: int) -> None:
+    src = (
+        "<?php\nuse PHPUnit\\Framework\\Assert;\nuse function PHPUnit\\Framework\\assertSame;\n"
+        "class ATest extends TestCase {\n  private function assertMine() {}\n  public function run() {\n"
+        f"{body}\n  }}\n}}\n"
+    )
+    assert _count("php", src, "run", "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("member", "want"),
+    [
+        ("public function testA() {}", 1),
+        ("#[Test] public function a() {}", 1),
+        ("#[\\PHPUnit\\Framework\\Attributes\\Before] public function a() {}", 1),
+        ("/** @test */\npublic function a() {}", 1),
+        ("/**\n * @test\n */\n#[Test]\npublic function testA() {}", 1),
+        ("protected function setUp(): void {}", 1),
+        ("public static function tearDownAfterClass(): void {}", 1),
+        ("#[DataProvider('p')] public static function p() {}", 0),
+        ("/** Not a @test. */\npublic function a() {}", 0),
+        ("public function contest() {}", 0),
+    ],
+)
+def test_php_test_declarations(member: str, want: int) -> None:
+    name = member.split("function ")[1].split("(")[0]
+    assert _count("php", f"<?php\nclass A extends IntegrationTestCase {{\n{member}\n}}\n", name, "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("head", "body", "want"),
+    [
+        ("class Job", "$this->fail($e); $this->assertOpen(); $this->expectsJson();", 0),  # production code
+        ("class Job", "$m->shouldReceive('a'); $r->assertValid(); $this->createMock(A::class);", 0),
+        ("class Job", "Assert::assertTrue(true);", 0),  # no `use`: not PHPUnit's
+        ("class Job", "\\PHPUnit\\Framework\\Assert::assertTrue(true);", 1),
+        ("class ATest", "$this->assertTrue(true);", 1),
+        ("trait ATestTrait", "$this->assertTrue(true);", 1),
+        ("class A extends ApiTestBase", "$this->assertTrue(true);", 1),
+        ("abstract class RecordTests", "$this->assertTrue(true);", 1),
+        ("class SerializationTestCases", "$this->assertTrue(true);", 1),
+        ("trait UpdateSpyTrait", "$m->expects($this->once());", 1),
+        ("trait MockHttpTrait", "TestCase::fail('x');", 1),
+        ("class Contest", "$this->assertTrue(true);", 0),
+    ],
+)
+def test_php_test_sites_need_a_test_class(head: str, body: str, want: int) -> None:
+    src = f"<?php\n{head} {{\n  public function testing_not() {{}}\n  public function run() {{ {body} }}\n}}\n"
+    assert _count("php", src, "run", "test") == want

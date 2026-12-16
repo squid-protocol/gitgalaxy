@@ -46,14 +46,71 @@ public final class DetMvs {
             throw new UnsupportedOperationException("SET ADDRESS OF an item that is not a whole 01 record: not modelled");
         }
         long handle = pointerValue(ptr);
-        byte[] block = block(handle, cs);
+        boolean own = handle >>> 32 >= OWN;
+        byte[] block = own ? ownBlock(handle) : block(handle, cs);
         int at = (int) handle;
         if (at < 0 || block.length - at < record.length()) {
             throw new UnsupportedOperationException("SET ADDRESS OF " + record.length() + " bytes at offset " + at
                 + " of a " + block.length + "-byte control block: past the fields the stand-in lays (register A2)");
         }
-        record.storage().bytes = block;
-        record.storage().base = at;
+        if (own) {
+            record.storage().alias(block, at);
+        } else {
+            record.storage().bytes = block;
+            record.storage().base = at;
+        }
+    }
+
+    /** SET ADDRESS OF record TO ADDRESS OF item (a batch program): the LINKAGE record views the item's storage from
+     *  the item on, until initialState() undoes it. A record longer than what is left of that storage is refused. */
+    // [rule RT-MVS-SET-ADDRESS-OF]
+    public static void setAddressOfItem(Field record, Field item) {
+        if (record.offset() != record.storage().base) {
+            throw new UnsupportedOperationException("SET ADDRESS OF an item that is not a whole 01 record: not modelled");
+        }
+        if (item.storage().bytes.length - item.offset() < record.length()) {
+            throw new UnsupportedOperationException(
+                "SET ADDRESS OF a record longer than the storage after the item: not modelled");
+        }
+        record.storage().alias(item.storage().bytes, item.offset());
+    }
+
+    /** SET ptr TO ADDRESS OF item, for an LE handler's token (register L8, ASSUMED): a handle of the item's bytes, in
+     *  a block range apart from the control blocks. It is no address: only SET ADDRESS OF reads it. It lasts until
+     *  this thread's outermost LE stack frame leaves; a number is never given twice, so a later use is refused. */
+    public static void addressOf(Field ptr, Field item) {
+        byte[] bytes = item.storage().bytes;
+        Own own = OWNED.get();
+        Long n = own.ids.get(bytes);
+        if (n == null) {
+            n = SERIAL.getAndIncrement();
+            own.ids.put(bytes, n);
+            own.blocks.put(n, bytes);
+        }
+        setPointer(ptr, n << 32 | item.offset());
+    }
+
+    private static byte[] ownBlock(long handle) {
+        byte[] block = OWNED.get().blocks.get(handle >>> 32);
+        if (block == null) {
+            throw new UnsupportedOperationException("a pointer to no item SET ADDRESS OF gave a handle (register L8)");
+        }
+        return block;
+    }
+
+    /** One thread's handles. */
+    private static final class Own {
+        final java.util.Map<byte[], Long> ids = new java.util.IdentityHashMap<>();
+        final java.util.Map<Long, byte[]> blocks = new java.util.HashMap<>();
+    }
+
+    private static final long OWN = 0x40000000L;
+    private static final java.util.concurrent.atomic.AtomicLong SERIAL = new java.util.concurrent.atomic.AtomicLong(OWN);
+    private static final ThreadLocal<Own> OWNED = ThreadLocal.withInitial(Own::new);
+
+    /** This thread's handles go: le/Ceecond calls it when the outermost LE stack frame leaves. */
+    public static void dropHandles() {
+        OWNED.remove();
     }
 
     /** `ADD n TO view` / `COMPUTE view = view + n` over a numeric item a POINTER shares bytes with: the pointer addresses

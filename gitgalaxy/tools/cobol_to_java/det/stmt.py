@@ -1847,6 +1847,13 @@ def _markup(text: str, line: int) -> Stmt:
     """JSON PARSE / JSON GENERATE (Enterprise COBOL 6.1+) and XML PARSE / XML GENERATE: a hole by name when outside
     the modelled slices (X76 / X77 / X82 / X83)."""
     if text.split()[0].upper() == "SET":
+        # #11114: `SET p TO ENTRY 'NAME'`, one procedure-pointer item and a literal: gen.set_entry takes it where NAME is a
+        # sibling handler program (register L8, ASSUMED); an identifier, several targets or a subscript stay a hole
+        m = re.fullmatch(r"(?is)SET\s+([A-Z0-9][\w-]*)\s+TO\s+ENTRY\s+(?:'([^']+)'|\"([^\"]+)\")\s*", text.strip())
+        if m:
+            return Stmt(
+                "SETENTRY", line, text, {"ptr": m.group(1).upper(), "target": (m.group(2) or m.group(3)).upper()}
+            )
         return Stmt("HOLE", line, text, {"why": "SET TO ENTRY: procedure / function pointers are not modelled"})
     verb = " ".join(text.split()[:2]).upper()
     era = "Enterprise COBOL 6.1+" if verb.startswith("JSON") else "Enterprise COBOL"

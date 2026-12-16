@@ -71,8 +71,8 @@ def test_an_estate_member_or_a_different_name_is_still_refused(tmp_path, member)
         _layouts(root).apply(records, lines)
 
 
-def test_hcprestw_is_held_below_l4_whatever_its_own_coverage_reaches(monkeypatch):
-    """Policy section 11: the report says L3 even when every bar of its own is met; no other program is held."""
+def test_hcprestw_and_hcmrestw_are_held_below_l4_whatever_their_own_coverage_reaches(monkeypatch):
+    """Policy sections 11 and 4: the report says L3 even when every bar of its own is met; no other program is held."""
     estate = "example-health-apis"
     monkeypatch.setattr(er, "level_of", lambda p, bars: ("L4", []))
     monkeypatch.setattr(
@@ -83,11 +83,12 @@ def test_hcprestw_is_held_below_l4_whatever_its_own_coverage_reaches(monkeypatch
     row = {"statements": 1, "translated": 1, "holes": []}
     measured = {
         "survey": {},
-        "programs": [{"program": f"{name}.cbl", "row": row} for name in ("HCPRESTW", "HCTRESTW")],
+        "programs": [{"program": f"{name}.cbl", "row": row} for name in ("HCPRESTW", "HCMRESTW", "HCTRESTW")],
     }
     built = er.build(measured, estate, {"paragraphs": 100, "branches": 100})
     rows = {Path(p["program"]).stem: p for p in built["programs"]}
     assert rows["HCPRESTW"]["level"] == "L3" and "LGUCDB01" in rows["HCPRESTW"]["next"][0]
+    assert rows["HCMRESTW"]["level"] == "L3" and "HCM1BA01" in rows["HCMRESTW"]["next"][0]
     assert rows["HCTRESTW"]["level"] == "L4"
 
 

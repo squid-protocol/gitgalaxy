@@ -1,17 +1,21 @@
 package __PACKAGE__.cobolrt.le;
 
+import __PACKAGE__.cobolrt.DetMvs;
 import __PACKAGE__.cobolrt.Field;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * LE condition handling -- CEEHDLR, CEEHDLU and CEESGL (IBM z/OS Language Environment Programming Reference, "CEEHDLR
+ * LE condition handling -- CEEHDLR, CEEHDLU, CEESGL and CEECMI (IBM z/OS Language Environment Programming Reference, "CEEHDLR
  * -- Register user-written condition handler", "CEEHDLU -- Unregister user-written condition handler", "CEESGL --
  * Signal a condition"; Programming Guide, "User-written condition handler interface"), the Java twin of the harness's
  * model tests/equivalence/le_conditions/ceecond.c (register L8). Written from IBM's manuals, ASSUMED, never z/OS-observed.
  *
  *   CALL "CEEHDLR" USING routine, token, fc      CALL "CEEHDLU" USING routine, fc      CALL "CEESGL" USING cond_rep, q_data, fc
+ *   CALL "CEECMI" USING cond_rep, insert_seq_num, insert_data, fc   ({@link #cmi})
  *
  * Handlers are queued per stack frame and driven last-registered first; a frame's queue goes when the frame leaves the
  * stack. CEEHDLR gives CEE000, or CEE080 (already registered for this frame; registered again) or CEE081 (a null
@@ -20,6 +24,12 @@ import java.util.function.Supplier;
  * the next handler, 21 to the first handler of the frame before. Unhandled, a CEESGL with a feedback code of severity
  * 0 to 3 gives CEE069 and resumes; severity 0 and 1 without one are ignored.
  *
+ * Resume cursor (#11114): {@link #srp} (CEE3SRP) gives a token for the point after the call (COBOL: SERVICE LABEL; freed
+ * with its frame); {@link #mrce} (CEEMRCE), from a handler, moves the cursor to it (CEE07V for a token CEE3SRP never gave),
+ * and a handler result of 10 resumes there: {@link #resumePoint()} names it. Assumed: the cursor is per CEESGL and survives
+ * percolation to a later handler. Refused by name: CEEMRCE outside a handler, a freed point, a point of an earlier frame,
+ * a moved cursor no handler resumed at, CEE3SRP inside a handler or with an omitted token, more than 64 live points.
+ *
  * Refused by name (UnsupportedOperationException "... is not modelled", exit 98 in the oracle): no frame source; an
  * omitted fc on a service that does not succeed; result codes 30 / 31 / 32 / 60 and any other than 10 / 20 / 21; a
  * condition signalled, or a handler (un)registered, inside a handler; T_I_U (severity 4, or an unhandled 2 / 3 with no
@@ -27,6 +37,13 @@ import java.util.function.Supplier;
  *
  * A routine is a {@link Handler} (null: a null entry), a frame is any object, one per live activation, innermost first
  * ({@code frames}); an omitted fc or token is a null Field.
+ *
+ * The det port (#11114) reaches it through {@link #task()}: one instance per thread (run unit), whose frames are the
+ * activations of the programs that call these services, each pushed by {@link #enter()} on entry and popped by
+ * {@link #leave(Object)} on return (one new object per activation: ggframes.c's serial per cob_module enter). A program
+ * that calls none of them pushes no frame; it can hold no registration, so a CEESGL passes its frame by as an empty one.
+ * A handler is a sibling program entered with the four items as bytes ({@link #handler(Entry, boolean)}); its
+ * result_code is a 4-byte binary item: BINARY (big-endian) or COMP-5 (in the order its program holds it).
  */
 public final class Ceecond {
     /** A user-written condition handler: handler(c_ctok, token, result_code, new_condition). */
@@ -34,17 +51,84 @@ public final class Ceecond {
         void handle(byte[] cCtok, byte[] token, int[] resultCode, byte[] newCondition);
     }
 
+    /** A handler program's CALL entry over its four items' bytes; each array holds what the program left there. */
+    public interface Entry {
+        void call(byte[][] items);
+    }
+
     private static final int MAX = 64;
+    private static final ThreadLocal<Deque<Object>> STACK = ThreadLocal.withInitial(ArrayDeque::new);
+    private static final ThreadLocal<Ceecond> TASK = ThreadLocal.withInitial(() -> new Ceecond(() -> STACK.get().toArray()));
+
+    /** The run unit's instance (this thread's), its frames the activations {@link #enter()} pushed. */
+    public static Ceecond task() {
+        return TASK.get();
+    }
+
+    /** A new activation of a program that calls these services: its frame, innermost from now on. */
+    public static Object enter() {
+        Object frame = new Object();
+        STACK.get().push(frame);
+        return frame;
+    }
+
+    /** The activation `frame` returns (or is left by an exception): its frame, and with it its registrations, go. */
+    public static void leave(Object frame) {
+        STACK.get().removeFirstOccurrence(frame);
+        if (STACK.get().isEmpty()) {
+            DetMvs.dropHandles(); // the outermost activation left: what lasted as long as its frames goes
+        }
+    }
+
+    /**
+     * `entry` as a handler: c_ctok, token and new_condition as their bytes, result_code as a 4-byte int held in the
+     * handler program's order (`bigEndian`: a BINARY item, or COMP-5 in z/OS order; else the oracle's little-endian
+     * COMP-5).
+     */
+    public static Handler handler(Entry entry, boolean bigEndian) {
+        return (cCtok, token, resultCode, newCondition) -> {
+            byte[] r = new byte[4];
+            put(r, resultCode[0], bigEndian);
+            byte[][] items = {cCtok, token, r, newCondition};
+            entry.call(items);
+            resultCode[0] = get(items[2], bigEndian);
+        };
+    }
+
+    private static void put(byte[] b, int v, boolean big) {
+        for (int k = 0; k < 4; k++) {
+            b[big ? 3 - k : k] = (byte) (v >> (8 * k));
+        }
+    }
+
+    private static int get(byte[] b, boolean big) {
+        int v = 0;
+        for (int k = 0; k < 4; k++) {
+            v |= (b[big ? 3 - k : k] & 0xFF) << (8 * k);
+        }
+        return v;
+    }
 
     private static final class Reg {
         Object frame;
         Handler fn;
-        final byte[] token = new byte[4];
+        byte[] token = new byte[4];
     }
 
+    private static final class Point {
+        Object frame;
+        int serial;
+    }
+
+    /** The instance ids this thread has issued are 1 to the value held. */
+    private static final ThreadLocal<int[]> ISSUED = ThreadLocal.withInitial(() -> new int[1]);
     private final Supplier<Object[]> frames;
     private final List<Reg> regs = new ArrayList<>();
+    private final List<Point> points = new ArrayList<>();
     private boolean dispatching;
+    private int nextSerial = 1;
+    private int cursor; // the resume point CEEMRCE named (0: after the CEESGL)
+    private int lastResume;
 
     /** `frames`: the live activations, innermost (the caller of the service) first; null: no frame source, all refused. */
     public Ceecond(Supplier<Object[]> frames) {
@@ -97,11 +181,33 @@ public final class Ceecond {
             }
             return true;
         });
+        points.removeIf(p -> {
+            for (Object f : chain) {
+                if (f == p.frame) {
+                    return false;
+                }
+            }
+            return true;
+        });
         return chain;
+    }
+
+    /** The recovery point the last CEESGL resumed at: a CEE3SRP token's serial, or 0 for after the CEESGL. */
+    public int resumePoint() {
+        return lastResume;
     }
 
     // [rule RT-LE-CONDITION-HANDLING]
     public void hdlr(Handler routine, Field token, Field fc) {
+        register(routine, token, 4, fc);
+    }
+
+    /** CEEHDLR whose token is a POINTER item: all its bytes reach the handler. */
+    public void hdlrAddress(Handler routine, Field token, Field fc) {
+        register(routine, token, token.length(), fc);
+    }
+
+    private void register(Handler routine, Field token, int width, Field fc) {
         if (dispatching) {
             throw refusal("CEEHDLR", "registering a handler inside a handler");
         }
@@ -120,8 +226,9 @@ public final class Ceecond {
         Reg r = new Reg();
         r.frame = chain[0];
         r.fn = routine;
+        r.token = new byte[width];
         if (token != null) {
-            System.arraycopy(token.storage().bytes, token.offset(), r.token, 0, 4);
+            System.arraycopy(token.storage().bytes, token.offset(), r.token, 0, width);
         }
         regs.add(r);
         feedback("CEEHDLR", fc, again ? 1 : 0, again ? 256 : 0); // CEE080 / CEE000
@@ -143,11 +250,21 @@ public final class Ceecond {
         feedback("CEEHDLU", fc, 1, 252); // CEE07S
     }
 
+    public void sgl(Field cond, Field qData, Field fc) {
+        for (int i = 0; i < 4; i++) {
+            if (qData.storage().bytes[qData.offset() + i] != 0) {
+                throw refusal("CEESGL", "qualifying data (a q_data_token that is not zero)");
+            }
+        }
+        sgl(cond, fc);
+    }
+
     public void sgl(Field cond, Field fc) {
         if (dispatching) {
             throw refusal("CEESGL", "a condition signalled inside a handler");
         }
         Object[] chain = live("CEESGL");
+        lastResume = cursor = 0;
         if (cond == null) {
             throw refusal("CEESGL", "an omitted cond_rep");
         }
@@ -174,7 +291,17 @@ public final class Ceecond {
                 } finally {
                     dispatching = false;
                 }
-                if (result[0] == 10) { // resume at the resume cursor: after this CEESGL
+                if (result[0] == 10) { // resume at the resume cursor: after this CEESGL, or where CEEMRCE moved it
+                    if (cursor != 0) {
+                        boolean here = false;
+                        for (Point p : points) {
+                            here |= p.serial == cursor && p.frame == chain[0];
+                        }
+                        if (!here) {
+                            throw refusal("CEESGL", "resuming at a recovery point of an earlier stack frame");
+                        }
+                    }
+                    lastResume = cursor;
                     feedback("CEESGL", fc, 0, 0);
                     return;
                 }
@@ -186,6 +313,9 @@ public final class Ceecond {
                 }
             }
         }
+        if (cursor != 0) {
+            throw refusal("CEESGL", "a moved resume cursor that no handler resumed at");
+        }
         if (fc != null && sev <= 3) {
             putToken(fc, 0, 201); // CEE069: an unhandled condition was returned in a feedback code
             return;
@@ -194,5 +324,128 @@ public final class Ceecond {
             return; // a safe condition, ignored
         }
         throw refusal("CEESGL", "an unhandled condition promoted to T_I_U (thread termination)");
+    }
+
+    // [rule RT-LE-CONDITION-HANDLING] (the resume-cursor pair, #11114)
+    /** CEE3SRP (Programming Reference, "CEE3SRP--Set resume point"): `token` (INT4, output) names the point after the call, here a serial in 4 big-endian bytes. */
+    public void srp(Field token, Field fc) {
+        if (dispatching) {
+            throw refusal("CEE3SRP", "setting a resume point inside a handler");
+        }
+        Object[] chain = live("CEE3SRP");
+        if (token == null) {
+            throw refusal("CEE3SRP", "an omitted resume_token");
+        }
+        if (points.size() == MAX) {
+            throw refusal("CEE3SRP", "more than 64 live resume points");
+        }
+        Point p = new Point();
+        p.frame = chain[0];
+        p.serial = nextSerial++;
+        points.add(p);
+        byte[] b = token.storage().bytes;
+        for (int k = 0; k < 4; k++) {
+            b[token.offset() + k] = (byte) (p.serial >> (8 * (3 - k)));
+        }
+        feedback("CEE3SRP", fc, 0, 0);
+    }
+
+    /**
+     * CEEMRCE (Programming Reference, "CEEMRCE--Move resume cursor explicit"): from a handler, move the resume cursor to
+     * the point CEE3SRP set; the handler's result_code 10 then resumes there ({@link #resumePoint()}). A token no CEE3SRP
+     * gave is CEE07V (severity 2, message 255).
+     */
+    public void mrce(Field token, Field fc) {
+        live("CEEMRCE");
+        if (!dispatching) {
+            throw refusal("CEEMRCE", "a call outside a condition handler");
+        }
+        if (token == null) {
+            throw refusal("CEEMRCE", "an omitted resume_token");
+        }
+        int serial = 0;
+        for (int k = 0; k < 4; k++) {
+            serial = (serial << 8) | (token.storage().bytes[token.offset() + k] & 0xFF);
+        }
+        for (Point p : points) {
+            if (p.serial == serial) {
+                cursor = serial;
+                feedback("CEEMRCE", fc, 0, 0);
+                return;
+            }
+        }
+        if (serial >= 1 && serial < nextSerial) {
+            throw refusal("CEEMRCE", "a resume point whose stack frame has returned (IBM: unpredictable)");
+        }
+        feedback("CEEMRCE", fc, 2, 255); // CEE07V
+    }
+
+    // CEECMI -- message insert data (#11114): reads no frame, so it is static
+    /** A binary item of IBM's documented width (2 or 4 bytes), big-endian and signed, read by its bytes. */
+    private static int binary(Field f, int at, int width) {
+        byte[] b = f.storage().bytes;
+        int v = b[f.offset() + at];
+        for (int i = 1; i < width; i++) {
+            v = (v << 8) | (b[f.offset() + at + i] & 0xFF);
+        }
+        return v;
+    }
+
+    /**
+     * CEECMI -- IBM Language Environment Programming Reference, "CEECMI--Store and load message insert data":
+     * {@code CALL "CEECMI" USING cond_rep insert_seq_num insert_data fc}, with cond_rep a condition token (12 bytes,
+     * input and output), insert_seq_num INT4, insert_data a halfword length and up to 254 bytes, and fc FEEDBACK. IBM
+     * copies the insert data and puts the address of its instance information into the token's I_S_info (bytes 9 to
+     * 12), allocating one if the token has none. Here a token with I_S_info zero is given a serial number as its
+     * instance id (never a z/OS address), a token holding an id this thread issued keeps it, and fc is CEE000. The
+     * insert data is checked and not kept: its readers (CEEMGET, CEEMSG) are not modelled, so neither is the reuse of
+     * the least recently used instance information (MSGQ). Refused by name: a token that is not case 1 (CEE000
+     * included), an I_S_info this thread did not issue, a sequence number below 1, a length below 0, above 254 or past
+     * the item, an argument that is not of IBM's documented width, and an omitted argument other than fc. ASSUMED from
+     * the manual, never z/OS-observed (register L8).
+     */
+    // [rule RT-LE-MESSAGE-INSERT]
+    public static void cmi(Field token, Field seq, Field data, Field fc) {
+        if (token == null || token.length() != 12) {
+            throw refusal("CEECMI", "an omitted or short condition token");
+        }
+        if (seq == null || seq.length() != 4) {
+            throw refusal("CEECMI", "a sequence number that is not a fullword binary item");
+        }
+        if (data == null || data.length() < 2) {
+            throw refusal("CEECMI", "omitted or short insert data");
+        }
+        if (fc != null && fc.length() != 12) {
+            throw refusal("CEECMI", "a feedback code that is not 12 bytes");
+        }
+        if ((token.storage().bytes[token.offset() + 4] & 0xC0) != 0x40) {
+            throw refusal("CEECMI", "a token that is not a case-1 condition token");
+        }
+        int[] issued = ISSUED.get();
+        int isi = binary(token, 8, 4);
+        if (isi < 0 || isi > issued[0]) {
+            throw refusal("CEECMI", "an instance information id this run did not issue");
+        }
+        if (binary(seq, 0, 4) < 1) {
+            throw refusal("CEECMI", "an insert sequence number below 1");
+        }
+        int length = binary(data, 0, 2);
+        if (length < 0 || length > 254) {
+            throw refusal("CEECMI", "insert data below 0 or above 254 bytes");
+        }
+        if (2 + length > data.length()) {
+            throw refusal("CEECMI", "insert data longer than its item");
+        }
+        if (isi == 0) {
+            int id = ++issued[0];
+            byte[] b = token.storage().bytes;
+            int o = token.offset();
+            for (int i = 0; i < 4; i++) {
+                b[o + 8 + i] = (byte) (id >> (24 - 8 * i));
+            }
+        }
+        if (fc != null) {
+            java.util.Arrays.fill(fc.storage().bytes, fc.offset(), fc.offset() + 12, (byte) 0);
+        }
     }
 }

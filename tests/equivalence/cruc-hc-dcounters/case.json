@@ -65,6 +65,37 @@
       "terminal": "HC72 L",
       "device": "LUTYPE2",
       "why": "RECEIVE on an LU2 terminal answers EOC, a condition ignored by default with no HANDLE CONDITION: the program carries on"
+    },
+    {
+      "name": "counter-get-query-invreq",
+      "commarea": null,
+      "terminal": "HC72 L",
+      "faults": [
+        { "cmd": "GET-COUNTER", "nth": 2, "resp": "INVREQ", "resp2": 301 },
+        { "cmd": "QUERY-COUNTER", "nth": 1, "resp": "INVREQ", "resp2": 303 }
+      ],
+      "why": "The counter server fails the first GET after DEFINE and the first QUERY (INVREQ): neither changes the counter or WS-DV, and each breadcrumb logs RESP and RESP2"
+    },
+    {
+      "name": "counter-delete-invreq",
+      "commarea": null,
+      "terminal": "HC72 L",
+      "faults": [
+        { "cmd": "QUERY-COUNTER", "nth": 2, "resp": "INVREQ", "resp2": 306 },
+        { "cmd": "DELETE-COUNTER", "nth": 2, "resp": "INVREQ", "resp2": 305 }
+      ],
+      "why": "The second QUERY and the DELETE at the end fail (INVREQ): the counter is still there, so the GET and QUERY after the DELETE succeed and store its value"
+    },
+    {
+      "name": "counter-define-invreq",
+      "commarea": null,
+      "terminal": "HC72 B",
+      "faults": [
+        { "cmd": "DEFINE-COUNTER", "nth": 1, "resp": "INVREQ", "resp2": 302 },
+        { "cmd": "GET-COUNTER", "nth": 5, "resp": "INVREQ", "resp2": 308 },
+        { "cmd": "QUERY-COUNTER", "nth": 3, "resp": "INVREQ", "resp2": 309 }
+      ],
+      "why": "DEFINE of the first counter (INVREQ, pool without space), the first big-INCREMENT GET and the last QUERY fail: the first counter is never made, the later commands on it answer 201"
     }
   ]
 }

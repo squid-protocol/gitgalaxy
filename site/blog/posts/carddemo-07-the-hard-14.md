@@ -47,5 +47,5 @@ Keeping both at L0 is intentional: **L1 means zero holes, no exceptions.** That 
 
 <nav class="series-nav" aria-label="Series navigation">
   <div><span>Previous</span><a href="/blog/carddemo-06-proving-equivalence/">&larr; 06. Proving Equivalence Without a Mainframe</a></div>
-  <div><span>Series</span><a href="/blog/">Back to GitGalaxy Blog</a></div>
+  <div><span>Next</span><a href="/blog/carddemo-08-architectural-comparisons/">08. Architectural Comparisons: 4 Novel Gaps in CardDemo &rarr;</a></div>
 </nav>

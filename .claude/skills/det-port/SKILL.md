@@ -244,9 +244,10 @@ A translator fix is never a hand edit of a port.
   det-sweep summary lists expected NOT PROVEN cases, the real failure is the `coverage ledger: unexpected` line (#6161). After
   merging main run `pr_gates --ratchets --only-ratchets det-mutation`; stale ledgers need `det_mutation.py run --sample 0`
   (refresh refuses) and dropping killed ids from the survivors file (#6024, #6165). `det_mutation.py run` defaults to
-  `--sample 150` and overwrites a full-sample ledger: pass `--sample 0`. A `refresh` after a survivors-text edit re-runs every
+  `--sample 150` and `--sample 0` means every mutant: match the ledger's own sample (the flag only for a full-sample one). A `refresh` after a survivors-text edit re-runs every
   survivor (~30 min/case): start it with `bg-job.sh`, since a foreground `heavy-run.sh` hits the 10-min cap (#8092).
 - **Never edit `tests/equivalence/det_sweep_durations.json`** (#8422): the nightly owns it and a case with no entry weighs the median in `proof_sweep.py --shard`; no test or gate fails on it, and an added line conflicts with sibling PRs.
+  Until the coverage ledger is updated after a case change, `pr_gates --fast` fails `derived` (#11177).
 - **Case-draw traps (2).** A new LINKed-program scenario with no COMMAREA or a stated `commarea_length` fails the java-facade
   side: run `evidence.py prove <case>` before the long mutation run (#6024). A case with run-time-built file names needs
   `install_symbols` incl. `ID`; a KeyError on a dataset name is a file-lineage fix in galaxy_ir, not the case (#5972). A port's
@@ -338,6 +339,15 @@ A translator fix is never a hand edit of a port.
   or a reason in `NOT_PROBED_IDS` (`tests/tools/test_zos_probes.py`; `pr_gates --fast` may not select it) (#10514, #10775).
 - To compile-check generated batch jobs run `cobol-refractor` with `--scan` or `--galaxy-db`; without one no JobConfig
   class is emitted and `mvn compile` still passes (#10528).
+
+- `cobolrt_api.py generate` leaves a new member internal: one that emitter code calls needs `--promote-used` (#11149). A
+  new `cobolrt` method changes `Cobol.java` in every port, so `check` lists nearly all: re-prove those with a Service diff
+  (#11097).
+- A root `cobolrt/*.java` must not import `cobolrt/le/`: tests javac the root classes alone or with only part of `le/`
+  (`test_cobolrt.py`). `le/` importing the root is safe (#11161).
+- `res.stats["lift_reasons"]` is absent when nothing lifts: read it with `.get` (#11097).
+- A `fact_crosscheck_ledger.json` id covers the whole refusal text: rewording what the translator refuses makes a new id and
+  `update` drops the old cause. `assign` it again and run `test_fact_crosscheck.py` (#11169).
 
 **JCL, IDCAMS and Db2 harness**
 - `Idcams.main` keeps its DD map across `STEP` lines (only `RESET` clears it): override earlier DDs with `DUMMY`.

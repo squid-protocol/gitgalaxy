@@ -735,12 +735,21 @@ def _container_comp5(gen: G.Gen, text: str, option: str) -> str | None:
     return None
 
 
-def with_trunc(java: str, trunc: bool | str, pfd: bool = False, extend: bool = False, zos_comp5: bool = False) -> str:
+def with_trunc(
+    java: str,
+    trunc: bool | str,
+    pfd: bool = False,
+    extend: bool = False,
+    zos_comp5: bool = False,
+    le_frame: bool = False,
+) -> str:
     """Each entry (runTask / runBatch / handleCall) run with this program's TRUNC (Cobol.swapTruncBinary) and NUMPROC
     (Cobol.swapNumprocPfd, #4271), the caller's restored after it -- a LINK or CALL into a program compiled otherwise
     leaves the caller's as it was. `trunc`: "STD" / "BIN" / "OPT" (True / False: STD / BIN). TRUNC(OPT) (#4706) runs
     as STD with Cobol.swapTruncOpt on: a value that would not fit a binary receiver's PICTURE stops by name.
-    ARITH(EXTEND) (`extend`, #4706) runs with Cobol.swapArithExtend on: an intermediate result past 30 digits stops."""
+    ARITH(EXTEND) (`extend`, #4706) runs with Cobol.swapArithExtend on: an intermediate result past 30 digits stops.
+    `le_frame` (#11114, register L8): the entry is an LE stack frame (Ceecond.enter / leave) for the condition handlers
+    it registers; only a program calling CEEHDLR / CEEHDLU / CEESGL has one, so no other port changes."""
     mode = ("STD" if trunc else "BIN") if isinstance(trunc, bool) else trunc.upper()
     std = mode != "BIN"
     opt_on = (
@@ -758,6 +767,9 @@ def with_trunc(java: str, trunc: bool | str, pfd: bool = False, extend: bool = F
     if zos_comp5:  # #7646 (C7): COMP-5 big-endian for this program's entries, the caller's order restored after
         ext_on += "\n        boolean comp5Before = Cobol.swapZosComp5(true);  // COMP-5 as z/OS holds it (big-endian)"
         ext_off += "            Cobol.swapZosComp5(comp5Before);\n"
+    if le_frame:
+        ext_on += "\n        Object leFrame = __PACKAGE__.cobolrt.le.Ceecond.enter();  // LE stack frame (register L8)"
+        ext_off += "            __PACKAGE__.cobolrt.le.Ceecond.leave(leFrame);\n"
     out, at = [], 0
     for m in _ENTRIES.finditer(java):
         end = _method_end(java, m.end())
@@ -1221,6 +1233,7 @@ class _Contract:
     sizes: list[int]
     named: list[bool]
     returns: bool
+    shapes: list[str] = field(default_factory=list)  # #11114: each USING item's usage ("GROUP" for a group)
 
 
 def _null_test(tok: list[str], i: int) -> tuple[int, bool] | None:
@@ -1244,10 +1257,12 @@ def _null_test(tok: list[str], i: int) -> tuple[int, bool] | None:
 
 def _names_item(body: str, name: str) -> bool:
     """#5106: whether a sibling's body names the item other than as a test of its address: the only references an OMITTED
-    item allows are `ADDRESS OF item NOT = NULL` and what sits inside the branch such an IF guards (an ELSE, a period
-    or an unrelated IF is not guarded). IBM leaves any other reference to an OMITTED item undefined."""
+    item allows are `ADDRESS OF item = / NOT = NULL` and what sits inside the branch such an IF guards (the THEN of the
+    not-null test, the ELSE of the null test; #11114). A period, an unrelated IF or the end of an enclosing statement
+    is not guarded. IBM leaves any other reference to an OMITTED item undefined."""
     tok = re.findall(r"[A-Za-z0-9_-]+|[^\sA-Za-z0-9_-]+", re.sub(r"'[^']*'|\"[^\"]*\"", " ", body).upper())
-    frames: list[bool] = []  # one per open IF: whether its THEN branch is guarded by this item's not-null test
+    # one per open IF: [THEN is guarded, ELSE is guarded, past its ELSE, the statements opened inside it]
+    frames: list[list] = []
     i = 0
     while i < len(tok):
         t = tok[i]
@@ -1257,31 +1272,47 @@ def _names_item(body: str, name: str) -> bool:
                 i = hit[0]
                 continue
         elif t == "IF":
-            guard = False
+            then = other = False
             hit = _null_test(tok, i + 1)
-            if hit is not None and hit[1] and tok[i + 3] == name and tok[hit[0] : hit[0] + 1] not in (["AND"], ["OR"]):
-                guard, i = True, hit[0] - 1
-            frames.append(guard)
-        elif t == "ELSE" and frames:
-            frames[-1] = False
+            if hit is not None and tok[i + 3] == name and tok[hit[0] : hit[0] + 1] not in (["AND"], ["OR"]):
+                then, other, i = hit[1], not hit[1], hit[0] - 1
+            frames.append([then, other, False, []])
+        elif t == "ELSE":
+            while frames and frames[-1][2]:  # ELSE binds to the innermost IF that has none yet
+                frames.pop()
+            if frames:
+                frames[-1][2] = True
         elif t == "END-IF" and frames:
             frames.pop()
         elif t == ".":
             frames.clear()
-        elif t == name and not any(frames):
+        elif t in ("WHEN", "END-PERFORM", "END-EVALUATE", "END-SEARCH"):
+            for f in frames:  # may end an IF that has no END-IF (an out-of-line PERFORM looks like an inline one)
+                f[0] = f[1] = False
+        elif t.startswith("END-"):
+            for f in reversed(frames):
+                if t[4:] in f[3]:
+                    f[3].remove(t[4:])
+                    break
+                f[0] = f[1] = False  # the statement around this IF ends here
+        elif t == name and not any(f[1] if f[2] else f[0] for f in frames):
             return True
+        elif frames:
+            frames[-1][3].append(t)
         i += 1
     return False
 
 
 def _sibling_service(sib: str, source_lines: list, program: Path, copy_dirs: list[Path], package: str,
                      estate: dict[str, str] | None, project: Path | None, style: str, typed: bool, groups: bool,
-                     options: list[str] | None, strict_copy: bool, own: str, layouts: Any = None) -> _Contract | str | None:  # fmt: skip
+                     options: list[str] | None, strict_copy: bool, own: str, layouts: Any = None,
+                     handler: bool = False) -> _Contract | str | None:  # fmt: skip
     """#5106: the service of a sibling program (a PROGRAM-ID of the same source), None where the CALL stays refused
     by name, or the reason the unit's own translation is refused (the CALL then names it). The forge makes no stub for it (D049), so the stub is made here: `<Name>Service` with the CALL entry
     `handleCall(CobolRef<byte[]> ...)`, one parameter per USING item. Only items whose bytes are the whole contract
     are taken: BY REFERENCE (the default), a record of fixed size with no OCCURS, REDEFINES, pointer or float; BY
     VALUE / BY CONTENT, a unit that CALLs back into the chain, or one that is itself a CICS program is left refused.
+    `handler` (#11114): SET TO ENTRY names it, so its second item may be an elementary POINTER (an LE token).
     RETURNING takes a whole-number item of at most 9 digits (the entry's int result is that item, not RETURN-CODE)."""
     from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
 
@@ -1301,9 +1332,10 @@ def _sibling_service(sib: str, source_lines: list, program: Path, copy_dirs: lis
         return str(e)
     linkage = {r.name: r for r in records if r.section == "LINKAGE" and r.level == 1}
     items = [linkage.get(u) for u in proc.using]
-    for i in items:
-        if i is None or i.occurs != 1 or any(d.redefines or d.depending or d.occurs != 1 or d.usage in ("POINTER", "INDEX", "COMP-1", "COMP-2")
-                                              for d in i.walk()):  # fmt: skip
+    for k, i in enumerate(items):
+        token = handler and k == 1 and i is not None and not i.children and i.usage == "POINTER"
+        if i is None or i.occurs != 1 or any(d.redefines or d.depending or d.occurs != 1 or d.usage in ("INDEX", "COMP-1", "COMP-2")
+                                              or (d.usage == "POINTER" and not token) for d in i.walk()):  # fmt: skip
             return None
     ret = linkage.get(proc.returning) if proc.returning else None
     if proc.returning and (ret is None or ret.children or ret.category != "NUMERIC" or ret.occurs != 1
@@ -1327,13 +1359,91 @@ def _sibling_service(sib: str, source_lines: list, program: Path, copy_dirs: lis
         return str(e)
     finally:
         del _SIBLING_CHAIN[-2 if seeded else -1 :]
-    return _Contract(res, [i.size for i in items if i], named, ret is not None)
+    shapes = [("GROUP" if i.children else i.usage) for i in items if i]
+    return _Contract(res, [i.size for i in items if i], named, ret is not None, shapes)
 
 
-def _fits(records: list, call: S.Stmt, c: _Contract) -> bool:
+# #11114: an LE condition handler's four parameters as ceecond.c passes them: the 12-byte condition token, the 4-byte
+# token CEEHDLR copied, the result code (a 4-byte binary: BINARY / COMP / COMP-4, always big-endian, or COMP-5, which the
+# port holds in the oracle's order under the CEE* retry, zos_comp5_refusal) and the 12-byte new condition
+_LE_HANDLER_SIZES = [12, 4, 4, 12]
+_PROC_POINTER = re.compile(
+    r"(?i)(?<![\w-])\d\d?\s+([A-Z0-9][\w-]*)\s+(?:USAGE\s+(?:IS\s+)?)?PROCEDURE-POINTER(?![\w-])"
+)
+
+
+def _le_handler_why(c: _Contract) -> str | None:
+    """#11114: why a sibling cannot be an LE condition handler SET TO ENTRY (register L8), or None."""
+    pointer = c.shapes[1:2] == ["POINTER"]  # the token handed to CEEHDLR may be an address
+    sizes = [12, 8, 4, 12] if pointer else _LE_HANDLER_SIZES
+    if c.returns or c.sizes != sizes:
+        return "its USING items are not an LE handler's (12, 4 or a POINTER, 4 and 12 bytes, no RETURNING)"
+    if c.shapes[2] not in ("BINARY", "COMP-5"):
+        return f"its result code is {c.shapes[2]}, not a 4-byte binary item (BINARY, COMP, COMP-4 or COMP-5)"
+    return None
+
+
+def _le_pointers(gen: G.Gen, lines: list, proc) -> None:
+    """#11114: the PROCEDURE-POINTER items, each refused (gen.le_ptr_why) when the procedure names it anywhere but as
+    the target of SET TO ENTRY or the routine of CEEHDLR / CEEHDLU: its slot holds a handler, never bytes."""
+    text = " ".join(ln.text for ln in lines)
+    head = re.search(r"(?i)\bPROCEDURE\s+DIVISION\b", text)
+    if head is None:
+        return
+    body = re.sub(r"'[^']*'|\"[^\"]*\"", "''", text[head.end() :])
+    stmts = [s for p in proc.paragraphs for s in S.walk(p.body)]
+    for name in {m.group(1).upper() for m in _PROC_POINTER.finditer(text[: head.start()])}:
+        uses = len(re.findall(rf"(?i)(?<![\w-]){re.escape(name)}(?![\w-])", body))
+        known = sum(s.kind == "SETENTRY" and s.data["ptr"] == name for s in stmts)
+        known += sum(
+            s.kind == "CALL"
+            and s.data.get("dynamic") is None
+            and s.data["program"] in ("CEEHDLR", "CEEHDLU")
+            and bool(s.data["args"])
+            and isinstance(s.data["args"][0][1], E.Ref)
+            and s.data["args"][0][1].name == name
+            for s in stmts
+        )
+        if uses != known:
+            gen.le_ptr_why[name] = (
+                f"PROCEDURE-POINTER {name} is used outside SET TO ENTRY and CEEHDLR / CEEHDLU (its bytes are not modelled)"
+            )
+        else:
+            gen.le_proc_ptrs.add(name)
+
+
+def _le_token_pointers(gen: G.Gen, lines: list, proc) -> None:
+    """#11114 (register L8): the items CEEHDLR takes as a token (gen.le_token_ptrs, a POINTER one holds an LE handle).
+    In a CICS unit the value says why not: the item is also named outside SET TO ADDRESS OF and CEEHDLR, where the
+    handle would reach the CICS pointer lane, which cannot read it."""
+    text = " ".join(ln.text for ln in lines)
+    head = re.search(r"(?i)\bPROCEDURE\s+DIVISION\b", text)
+    if head is None:
+        return
+    body = re.sub(r"'[^']*'|\"[^\"]*\"", "''", text[head.end() :])
+    stmts = [s for p in proc.paragraphs for s in S.walk(p.body)]
+    tokens = [
+        s.data["args"][1][1].name
+        for s in stmts
+        if s.kind == "CALL" and s.data.get("program") == "CEEHDLR" and len(s.data.get("args", ())) > 1
+        and isinstance(s.data["args"][1][1], E.Ref)
+    ]  # fmt: skip
+    for name in set(tokens):
+        uses = len(re.findall(rf"(?i)(?<![\w-]){re.escape(name)}(?![\w-])", body))
+        known = tokens.count(name) + sum(s.kind == "SET-POINTER" and s.data["target"] == name for s in stmts)
+        gen.le_token_ptrs[name] = (
+            f"the token {name} is a POINTER also used outside SET TO ADDRESS OF and CEEHDLR (an LE handle is no CICS "
+            "address)"
+            if gen.cics is not None and uses != known
+            else None
+        )
+
+
+def _fits(records: list, call: S.Stmt, c: _Contract, anchors: frozenset[str] = frozenset()) -> bool:
     """#5106: whether this CALL passes what the sibling's entry takes: as many items, each BY REFERENCE or BY CONTENT (a copy) to a whole data
     item at least as long as the sibling's (a shorter one would be read past its end; a longer one is exact, the
-    sibling sees its prefix), OMITTED only where the sibling never names the item, and RETURNING a whole-number item
+    sibling sees its prefix; #11114: a LINKAGE 01 record in `anchors`, re-addressed by SET ADDRESS OF, only names where
+    the data starts, so the sibling's length is passed from there and checked at run time), OMITTED only where the sibling never names the item, and RETURNING a whole-number item
     exactly when the sibling returns one."""
     args = call.data["args"]
     if len(args) != len(c.sizes):
@@ -1346,7 +1456,10 @@ def _fits(records: list, call: S.Stmt, c: _Contract) -> bool:
         if mode not in ("REFERENCE", "CONTENT") or not isinstance(a, E.Ref) or a.subscripts or a.refmod:
             return False
         it = next((x for r in records for x in r.walk() if x.name == a.name), None)
-        if it is None or it.size * it.occurs < c.sizes[k] or it.occurs != 1 or it.redefines:
+        if it is None or it.occurs != 1 or it.redefines:
+            return False
+        anchor = a.name in anchors and it.section == "LINKAGE" and it.level == 1
+        if it.size < c.sizes[k] and not anchor:
             return False
     ret = call.data.get("returning")
     if (ret is not None) != c.returns:
@@ -1626,21 +1739,52 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     # #5106: a CALLed program of this same source: its own service, translated here from a stub the forge never made
     siblings_out: list[Result] = []
     sib_done: set[str] = set()
+    # #11114: SET p TO ENTRY 'NAME' takes a handler-shaped sibling as an LE condition handler (register L8, ASSUMED)
+    entries = {s.data["target"] for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "SETENTRY"}
+    _le_pointers(gen, lines, proc)
+    _le_token_pointers(gen, lines, proc)
+    gen.le_labelled = sum((s.data.get("program") or "").startswith("GGCLESRP") for p in proc.paragraphs
+                          for s in S.walk(p.body) if s.kind == "CALL")  # fmt: skip
+    gen.le_registers = any(s.data.get("program") == "CEEHDLR" for p in proc.paragraphs for s in S.walk(p.body)
+                           if s.kind == "CALL")  # fmt: skip
+    for s in (s for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "SETENTRY"):
+        gen.le_setentry.setdefault(s.data["ptr"], set()).add(s.data["target"])
     if siblings:
-        for sib in sorted((called & siblings) - set(gen.callees)):
+        for sib in sorted(((called | entries) & siblings) - set(gen.callees)):
             done = _sibling_service(sib, source_lines, program, copy_dirs, package, estate, project, style, typed,
-                                    groups, options, strict_copy, own_name, layouts)  # fmt: skip
+                                    groups, options, strict_copy, own_name, layouts, sib in entries)  # fmt: skip
             if done is None or isinstance(done, str):
                 if done:
                     gen.sibling_why[sib] = done
+                if sib in entries:
+                    gen.le_entry_why[sib] = (
+                        f"the sibling program is refused ({done})" if done
+                        else "the sibling program's USING items are not plain data (a pointer, BY VALUE, OCCURS ...)"
+                    )  # fmt: skip
                 continue  # (refused at the CALL, by name)
+            if sib in entries:
+                why = _le_handler_why(done)
+                if why:
+                    gen.le_entry_why[sib] = f"the sibling program {sib}: {why}"
+                    if sib not in called:
+                        continue
             res = done.res
-            if not all(_fits(records, c, done) for c in calls if sib in _targets(gen, c)):
+            anchors = frozenset(s.data["record"].upper() for p in proc.paragraphs for s in S.walk(p.body)
+                                if s.kind == "SET-ADDRESS")  # fmt: skip
+            if not all(_fits(records, c, done, anchors) for c in calls if sib in _targets(gen, c)):
                 continue  # a CALL that does not pass the sibling's contract: refused at the CALL, by name
             fld = res.service[0].lower() + res.service[1:]
             gen.callees[sib] = fld
             gen.callee_types[sib] = ["CobolRef<byte[]>"] * len(done.sizes)
             gen.callee_returns[sib] = done.returns
+            gen.callee_sizes[sib] = done.sizes
+            gen.anchor_records = anchors
+            if sib in entries and sib not in gen.le_entry_why:
+                gen.le_entries[sib] = fld
+                if done.shapes[1] == "POINTER":
+                    gen.le_entry_pointer.add(sib)
+                if done.shapes[2] == "BINARY" or "ZOS_COMP5=true" in res.stats.get("profile_fingerprint", ""):
+                    gen.le_entry_big.add(sib)  # its result_code is held big-endian, as LE reads it on z/OS
             providers.append((f"ObjectProvider<{res.service}>", fld))
             siblings_out += [res, *res.extra]
             sib_done.add(sib)
@@ -2200,10 +2344,20 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         "    public int runProgram() {",
         "        initialState();",
         *([] if structured else ["        resetPerform();"]),
+        *(
+            ["        Object leFrame = __PACKAGE__.cobolrt.le.Ceecond.enter();  // LE stack frame (register L8)"]
+            if gen.le_frame
+            else []
+        ),
         "        try {",
         f"            {'runAll()' if structured else f'perform(0, {n_para - 1})'};",
         "        } catch (Goback g) {",
         "            // the program ended",
+        *(
+            ["        } finally {", "            __PACKAGE__.cobolrt.le.Ceecond.leave(leFrame);"]
+            if gen.le_frame
+            else []
+        ),
         "        }",
         f"        return Cobol.num({gen.ids[id(rc)]}, CS).intValue();",
         "    }",
@@ -2386,7 +2540,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         f'    private static final Charset CS = Cobol.recordCharset(CobolRecords.charset());\n    public static final String COBOLRT_VERSION = "0.1.0";\n{profile_const}',
         1,
     )
-    java = with_trunc(java, tmode, pfd, extend, gen.zos_comp5)
+    java = with_trunc(java, tmode, pfd, extend, gen.zos_comp5, gen.le_frame)
+    java = java.replace("__PACKAGE__", pkg)  # (#11114: the LE frame and handler members name the runtime's package)
     if lilian:
         java = with_intdate_lilian(java)
     record_layouts: tuple[COMP.RecordLayout, ...] = ()
@@ -2408,7 +2563,10 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                     if v.rec.section == "LINKAGE" and (lay := COMP.record_layout(v.type_name, v.rec, v.components))
                 )
             java, idiom_stats["literal_equals"] = IDIOM.plain_literal_equality(java)
+            java, idiom_stats["field_equals"] = IDIOM.plain_field_equality(java)
             java, idiom_stats["figurative_equals"] = IDIOM.plain_figurative_equality(java)
+            java, idiom_stats["byte_copies"] = IDIOM.plain_byte_copy(java)
+            java, idiom_stats["figurative_fills"] = IDIOM.plain_figurative_fill(java)
         if telemetry_counts is not None:
             java, rewrites = IDIOM.apply_exit_route(java, telemetry_counts)
             idiom_stats["exit_route_rewrites"] = len(rewrites)

@@ -84,6 +84,35 @@ def test_undefined_by_ibm_wants_a_kill_where_equivalent_refuses_one():
     assert dm.refuted(CASE, entry(), survivors) == ["k1"]
 
 
+def test_an_over_long_input_is_undefined_by_ibm_like_non_digit_data():
+    # owner ruling 2026-12-15 (#9630): a mutant only an over-long input catches (out-of-range field reads)
+    over = {"item": "COMM-LEN PIC S9(4) BINARY", "input": "over-long RECEIVE of 10001 bytes"}
+    survivors = {CASE: [claim(S1), claim(S2, dm.UNDEFINED, undefined=over)]}
+    assert not dm.problems_in_survivors(survivors)
+    s = dm.summary(CASE, entry(), survivors)
+    assert (s["unaccounted"], s["l5"]) == (0, True)
+    assert "over-long" in s["undefined_by_ibm"][0]
+    assert "2026-12-15" in dm.describe({**s, "current": True})
+    assert "over-long" in dm.VERDICTS[dm.UNDEFINED]
+    # the kill is still the evidence: a refused or survived attack on the over-long input accounts for nothing
+    for result in ("refused", "survived", "port-differs", "stillborn"):
+        assert "over-long" in dm.attempt_problems(dm.UNDEFINED, [{"result": result}])[0], result
+    assert dm.attempt_problems(dm.UNDEFINED, [])
+
+
+def test_hceoc_over_long_length_mutant_is_stated_undefined_and_none_is_open():
+    """#9630: e6421ebb5a (WS-INLEN keeps 5 digits) shows only for a RECEIVE of 10000 bytes or more."""
+    import json
+
+    path = dm.CASES / "det_mutation_survivors" / "cruc-hc-terminal-eoc.json"
+    ledger = json.loads(path.read_text(encoding="utf-8"))["survivors"]
+    (e,) = [s for s in ledger if s["id"] == "e6421ebb5a"]
+    assert e["verdict"] == dm.UNDEFINED and e["tried"] == ["over-long-10001"]
+    assert "over-long" in e["undefined"]["input"]
+    case = json.loads((dm.CASES / "cruc-hc-terminal-eoc" / "case.json").read_text(encoding="utf-8"))
+    assert all(len(s.get("terminal") or "") < 10000 for s in case["scenarios"])  # the input stays out of the case
+
+
 def test_a_killed_stated_mutant_fails():
     killed = {**claim(S1), "id": "k2"}
     survivors = {CASE: [killed, claim(S2)]}
@@ -537,6 +566,9 @@ def test_tranadd_survivors_are_all_stated_and_none_is_a_gap():
     assert len(survivors) >= 36
     assert {s["verdict"] for s in survivors} <= set(dm.ACCOUNTED)
     assert all(s["reason"].strip() for s in survivors)
+    # #11193: a re-run can bring in a survivor nothing states; the file alone does not show that
+    survived = dm.load()["carddemo-tranadd"]["survived"]
+    assert {m["id"] for m in survived} <= {s["id"] for s in survivors}
 
 
 DRIFT = {**FP, "generator": "g2"}  # a translated port or runtime only moves with the generator
@@ -1053,3 +1085,69 @@ def test_merging_shard_receipts_keeps_the_newest_and_prunes(monkeypatch, tmp_pat
     assert dm.main(["receipts", str(shard), str(older), str(tmp_path / "absent.json")]) == 0
     kept = dm.load_receipts()
     assert list(kept) == [CASE] and kept[CASE]["inputs"]["generator"] == "new"
+
+
+def sibling_refresh(monkeypatch, tmp_path, port_moved, sib_verdict, sib_case="same"):
+    """refresh() of an entry with one recorded sibling kill (k1); returns the entry written and the sibling runs."""
+    import mutation as mu
+
+    every = ["k1", "k2", "k3", "s1", S1["id"], S2["id"]]
+    if port_moved:
+        written, _ = carry_env(monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived")])
+    else:  # only the generator drifted: the port's bytes are the entry's
+        written, _ = refresh_env(monkeypatch, tmp_path, True, DRIFT, ("survived", "survived"))
+    dm.load()[CASE]["siblings"] = {"sib": {"case": "a" if sib_case == "same" else "old", "ran": 3, "killed": ["k1"]}}
+    ran = []
+    own = mu.run
+
+    def fake_run(case, *args, **kw):
+        if case != "sib":
+            return own(case, *args, **kw)
+        ran.append(case)
+        return {"results": [{"id": "k1", "verdict": sib_verdict}]}
+
+    monkeypatch.setattr(mu, "run", fake_run)
+    return written, ran
+
+
+def test_a_moved_port_rejudges_the_kills_of_an_unmoved_sibling(monkeypatch, tmp_path):
+    """#11153: the port moved and made a sibling-killed mutant equivalent; the claim was carried until the sibling
+    case next changed."""
+    written, ran = sibling_refresh(monkeypatch, tmp_path, True, "killed")
+    assert dm.refresh([CASE], tmp_path) == 0
+    assert ran == ["sib"] and written[CASE]["siblings"]["sib"]["killed"] == ["k1"]
+    assert dm.sibling_moved(written[CASE]) == []
+
+
+def test_a_kill_lost_to_a_moved_port_fails_and_stays_stale(monkeypatch, tmp_path, capsys):
+    written, _ = sibling_refresh(monkeypatch, tmp_path, True, "survived")
+    assert dm.refresh([CASE], tmp_path) == 1
+    assert "sibling kill sib:k1 no longer dies" in capsys.readouterr().out
+    assert dm.sibling_moved(written[CASE]) == ["sibling:sib"]  # though the sibling's case.json did not move
+
+
+def test_an_unmoved_port_leaves_an_unmoved_sibling_alone(monkeypatch, tmp_path):
+    _, ran = sibling_refresh(monkeypatch, tmp_path, False, "survived")
+    assert dm.refresh([CASE], tmp_path) == 0 and ran == []
+
+
+def test_an_unmoved_port_still_rejudges_a_moved_sibling(monkeypatch, tmp_path):
+    written, ran = sibling_refresh(monkeypatch, tmp_path, False, "killed", sib_case="moved")
+    assert dm.refresh([CASE], tmp_path) == 0 and ran == ["sib"]
+    assert written[CASE]["siblings"]["sib"]["case"] == "a"
+
+
+def test_a_port_not_proven_on_the_sibling_fails_the_case_only(monkeypatch, tmp_path, capsys):
+    import mutation as mu
+
+    written, _ = sibling_refresh(monkeypatch, tmp_path, True, "killed")
+    own = mu.run
+
+    def unproven(case, *args, **kw):
+        if case == "sib":
+            raise SystemExit("sib: the det port is not proven")
+        return own(case, *args, **kw)
+
+    monkeypatch.setattr(mu, "run", unproven)
+    assert dm.refresh([CASE], tmp_path) == 1
+    assert "not proven" in capsys.readouterr().out and CASE not in written

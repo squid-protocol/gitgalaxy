@@ -1,0 +1,20 @@
+{
+ "kind": "cics",
+ "corpus": "cics-crucible",
+ "program": "HCFCHD",
+ "program_source": "cases/condition-handling/hc-fetch-child/src/HCFCHD.cbl",
+ "copy_dirs": [],
+ "transid": "HCFD",
+ "clock": "2026/10/01 10:30:15.00",
+ "datasets": {},
+ "commarea": null,
+ "screens": {},
+ "notes": "cics-crucible condition-handling / hc-fetch-child (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): the HCFD child alone, entered directly: one TS write. The oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+ "scenarios": [
+  {
+   "name": "ran",
+   "commarea": null,
+   "why": "the child logs CHILD RAN and RETURNs"
+  }
+ ]
+}

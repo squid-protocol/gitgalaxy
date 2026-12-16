@@ -284,6 +284,21 @@ def test_below_l4_names_the_ruling_or_the_next_step(monkeypatch):
                           "kind": "open", "issue": None, "why": "paragraph coverage"}  # fmt: skip
 
 
+def test_below_l4_names_the_health_callees_that_were_never_published():
+    # #11192 (owner, 2026-12-16): HCMRESTW and HCTRESTW stop at L3 on callees no one published; the slide says so
+    reports = {"example-health-apis": {"programs": [
+        {"program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl", "level": "L3"},
+        {"program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl", "level": "L3"},
+        {"program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl", "level": "L3", "next": ["branch coverage"]},
+    ]}}  # fmt: skip
+    out = {b["program"]: b for b in pr.below_l4(reports)}
+    for name, callee in (("HCMRESTW", "HCM1BU01"), ("HCTRESTW", "HCT1BU01")):
+        assert (out[name]["kind"], out[name]["issue"]) == ("clone_defect", "#11192")
+        assert callee in out[name]["why"] and "never published" in out[name]["why"]
+    assert out["HCPRESTW"]["kind"] == "open"  # its callees are in cics-genapp: borrowed under #11192, not held
+    assert pr.ladder_exclusions.KIND_SHORT["clone_defect"] == "Missing file"
+
+
 def test_ladder_percentages_and_the_era_table():
     progs = [{"level": lv, "translation": {"whole": lv != "L0"}} for lv in ("L0", "L1", "L2", "L4", "L4", "L5")]
     out = pr.ladder(progs)

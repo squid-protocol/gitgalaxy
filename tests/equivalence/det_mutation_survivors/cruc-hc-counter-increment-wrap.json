@@ -12,6 +12,150 @@
  "case": "cruc-hc-counter-increment-wrap",
  "survivors": [
   {
+   "id": "0b109f39cc",
+   "op": "LIT",
+   "line": 46,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "8ee88feba0",
+   "op": "LIT",
+   "line": 60,
+   "before": "\"AAAAAAAAAAA=\"));",
+   "after": "\"XAAAAAAAAAA=\"));",
+   "verdict": "equivalent",
+   "reason": "WS-START's initial image is read only by DEF-C1's VALUE(WS-START), and every paragraph that calls DEF-C1 first MOVEs LOW-VALUES or HIGH-VALUES to WS-START, so the first image byte is overwritten before any read",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "332ba2cd5d",
+   "op": "LIT",
+   "line": 62,
+   "before": "\"AAAAAAAAAAA=\"));",
+   "after": "\"XAAAAAAAAAA=\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_WS_INC follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "a6aa2baf5f",
+   "op": "LIT",
+   "line": 70,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "equivalent",
+   "reason": "WS-LO's initial image is written by DIVIDE ... REMAINDER WS-LO in HEX-VAL before HEX-VAL reads it (WS-HEXDIG(WS-HI + 1:1) uses WS-HI, the quotient), so the image byte is never seen",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "46d1629710",
+   "op": "LIT",
+   "line": 72,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_WS_I follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "2bed2843d0",
+   "op": "CON",
+   "line": 111,
+   "before": "private final Field f36_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
+   "after": "private final Field f36_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 9, 4, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTRNID or bytes 8-12 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "6a020a5724",
+   "op": "CON",
+   "line": 112,
+   "before": "private final Field f37_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+   "after": "private final Field f37_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTASKN or bytes 12-19 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d568444bdd",
+   "op": "LIT",
+   "line": 142,
+   "before": "java.util.Map.entry(\"LOG-W\", 8),",
+   "after": "java.util.Map.entry(\"XOG-W\", 8),",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS map is read only through paragraph(name) or condition(), and the port never calls paragraph(); condition() consults the map only for a HANDLE label, and HCCWRP has no HANDLE CONDITION or ABEND LABEL, its PERFORMs use literal numbers, so the LOG-W entry is never looked up",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "0703e8ee7d",
+   "op": "CON",
+   "line": 144,
+   "before": "java.util.Map.entry(\"LOG-V\", 6),",
+   "after": "java.util.Map.entry(\"LOG-V\", 7),",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS map is read only through paragraph(name) or condition(), and the port never calls paragraph(); condition() consults the map only for a HANDLE label, and HCCWRP has no HANDLE CONDITION or ABEND LABEL, its PERFORMs use literal numbers, so the LOG-V (6 to 7) entry is never looked up",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
    "id": "d4d573d612",
    "op": "LIT",
    "line": 144,
@@ -21,6 +165,261 @@
    "reason": "paragraph() is reached from no entry point of the program (no-entry-path)",
    "tried": [
     "no-entry-path"
+   ]
+  },
+  {
+   "id": "7dc46296f4",
+   "op": "CON",
+   "line": 148,
+   "before": "java.util.Map.entry(\"WRAP-PARA\", 2),",
+   "after": "java.util.Map.entry(\"WRAP-PARA\", 3),",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS map is read only through paragraph(name) or condition(), and the port never calls paragraph(); condition() consults the map only for a HANDLE label, and HCCWRP has no HANDLE CONDITION or ABEND LABEL, its PERFORMs use literal numbers, so the WRAP-PARA (2 to 3) entry is never looked up",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "7dbf07dab2",
+   "op": "LIT",
+   "line": 149,
+   "before": "java.util.Map.entry(\"INCR-PARA\", 1),",
+   "after": "java.util.Map.entry(\"XNCR-PARA\", 1),",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS map is read only through paragraph(name) or condition(), and the port never calls paragraph(); condition() consults the map only for a HANDLE label, and HCCWRP has no HANDLE CONDITION or ABEND LABEL, its PERFORMs use literal numbers, so the INCR-PARA entry is never looked up",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "a687a76a98",
+   "op": "DEL",
+   "line": 176,
+   "before": "System.arraycopy(IMAGE_s_WS_LO, 0, s_WS_LO.bytes, 0, IMAGE_s_WS_LO.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_LO, 0, s_WS_LO.bytes, 0, IMAGE_s_WS_LO.length); */",
+   "verdict": "equivalent",
+   "reason": "the arraycopy of WS-LO's initial image is dropped: WS-LO is a DIVIDE REMAINDER target in HEX-VAL and nothing reads it earlier, so its start bytes cannot reach the log",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "c593b96298",
+   "op": "DEL",
+   "line": 184,
+   "before": "f5_WS_RESP2 = 0L;",
+   "after": "/* f5_WS_RESP2 = 0L; */",
+   "verdict": "equivalent",
+   "reason": "the initialState store of 0 to WS-RESP2 is dropped: every EXEC CICS in the program assigns WS-RESP2 itself, and LOG-W reads it only when WS-RESP is not 0, which only a command that has just set both can leave",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "f6bd281778",
+   "op": "LIT",
+   "line": 185,
+   "before": "f13_WS_POOL = \"HCPOOL  \";",
+   "after": "f13_WS_POOL = \"XCPOOL  \";",
+   "verdict": "equivalent",
+   "reason": "WS-POOL 'HCPOOL' renamed 'XCPOOL': every DEFINE and GET names the pool through WS-POOL, so the same key is used throughout, both are valid 8-character pool names (no 403/404), and the pool name appears in no log record",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "133c59f1e9",
+   "op": "DEL",
+   "line": 216,
+   "before": "Cobol.move(task.transid(), f36_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f36_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "the store of the transaction id into EIBTRNID is dropped: HCCWRP names no EIB field, and the port reads none (EIBCALEN and the others are only stored); runs with another transid (other-transid-wrap) logged the same",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "353abea43d",
+   "op": "DEL",
+   "line": 218,
+   "before": "Cobol.store(f37_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f37_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "the store of the task number into EIBTASKN is dropped: HCCWRP names no EIB field, so the task number reaches no output",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "8403838ed0",
+   "op": "NEG",
+   "line": 231,
+   "before": "} else if (ca instanceof CaboffWsOut) {",
+   "after": "} else if (!(ca instanceof CaboffWsOut)) {",
+   "verdict": "equivalent",
+   "reason": "the instanceof chain only picks which DFHCOMMAREA DTO sets EIBCALEN, and every scenario passes a null COMMAREA; HCCWRP never reads EIBCALEN (see 00c636319e), so negating this test changes only an EIB field nothing reads",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "1456b7ca10",
+   "op": "CON",
+   "line": 234,
+   "before": "calen = DetCics.eibCalen(task, 2);",
+   "after": "calen = DetCics.eibCalen(task, 3);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "15c93ee2a9",
+   "op": "CON",
+   "line": 236,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "calen = DetCics.eibCalen(task, 11);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "47a8d47b71",
+   "op": "NEG",
+   "line": 237,
+   "before": "} else if (ca instanceof CabrerrWsData) {",
+   "after": "} else if (!(ca instanceof CabrerrWsData)) {",
+   "verdict": "equivalent",
+   "reason": "negates one test of the COMMAREA instanceof chain, whose only effect is EIBCALEN; HCCWRP never names EIBCALEN and has no DFHCOMMAREA of its own, so the chosen DTO changes nothing it shows",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "17065bdec0",
+   "op": "NEG",
+   "line": 239,
+   "before": "} else if (ca instanceof CaccsidWsAsc) {",
+   "after": "} else if (!(ca instanceof CaccsidWsAsc)) {",
+   "verdict": "equivalent",
+   "reason": "negates the CaccsidWsAsc test of the COMMAREA instanceof chain: with a null COMMAREA the chain picks an EIBCALEN that HCCWRP never reads, and no scenario can hand it a DTO",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "029b0a18dd",
+   "op": "NEG",
+   "line": 241,
+   "before": "} else if (ca instanceof CachanWsBin) {",
+   "after": "} else if (!(ca instanceof CachanWsBin)) {",
+   "verdict": "equivalent",
+   "reason": "negates the CachanWsBin test of the COMMAREA instanceof chain: it sets only EIBCALEN, which HCCWRP does not read",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
    ]
   },
   {
@@ -120,6 +519,138 @@
    ]
   },
   {
+   "id": "1897d2bdea",
+   "op": "NEG",
+   "line": 253,
+   "before": "} else if (ca instanceof CagcstWsPtr) {",
+   "after": "} else if (!(ca instanceof CagcstWsPtr)) {",
+   "verdict": "equivalent",
+   "reason": "negates the CagcstWsPtr test of the COMMAREA instanceof chain: it sets only EIBCALEN, which HCCWRP does not read",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "00c636319e",
+   "op": "DEL",
+   "line": 254,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "e3c0316a7a",
+   "op": "NEG",
+   "line": 255,
+   "before": "} else if (ca instanceof CagcstWsSrc2) {",
+   "after": "} else if (!(ca instanceof CagcstWsSrc2)) {",
+   "verdict": "equivalent",
+   "reason": "negates the CagcstWsSrc2 test of the COMMAREA instanceof chain: it sets only EIBCALEN, which HCCWRP does not read",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "27f109b449",
+   "op": "CON",
+   "line": 266,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "908401bdca",
+   "op": "NEG",
+   "line": 267,
+   "before": "} else if (ca instanceof PcrcaWsModify) {",
+   "after": "} else if (!(ca instanceof PcrcaWsModify)) {",
+   "verdict": "equivalent",
+   "reason": "negates the PcrcaWsModify test of the COMMAREA instanceof chain: it sets only EIBCALEN, which HCCWRP does not read",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "2027a0ea62",
+   "op": "CON",
+   "line": 268,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "ffb72a3495",
+   "op": "NEG",
+   "line": 271,
+   "before": "} else if (ca instanceof PcrcbWsNew1) {",
+   "after": "} else if (!(ca instanceof PcrcbWsNew1)) {",
+   "verdict": "equivalent",
+   "reason": "negates the PcrcbWsNew1 test of the COMMAREA instanceof chain: it sets only EIBCALEN, which HCCWRP does not read",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "103b96bbd0",
+   "op": "CON",
+   "line": 272,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "147843200c",
    "op": "DEL",
    "line": 272,
@@ -129,6 +660,39 @@
    "reason": "local calen assigned at line 272 is never read in the rest of its method (local-unread)",
    "tried": [
     "local-unread"
+   ]
+  },
+  {
+   "id": "1c01ae7404",
+   "op": "CON",
+   "line": 276,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "25231167f1",
+   "op": "LIT",
+   "line": 300,
+   "before": "region.run(task, \"HCCWRP\", this::runTask);",
+   "after": "region.run(task, \"XCCWRP\", this::runTask);",
+   "verdict": "unreachable",
+   "reason": "handleTransaction is the Spring facade entry; the case drives runTask, so region.run(task, name, ...) never executes, and the name would only label the invoker of a LINK/XCTL or ASSIGN PROGRAM, none of which HCCWRP issues (faulted SEND TEXT abends showed no difference)",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
    ]
   },
   {
@@ -168,6 +732,48 @@
    ]
   },
   {
+   "id": "fd58572d17",
+   "op": "DEL",
+   "line": 403,
+   "before": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter4[1]), 8, true, false, CS);",
+   "after": "/* f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter4[1]), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "GET INCREMENT(5) in I2, which always succeeds (the counter is DEFINEd at 10 with the default maximum and no counter command can be faulted): the success path of this command: RESP is 0, and LOG-W moves WS-RESP2 to the log only when WS-RESP is not 0, so a different WS-RESP2 is never written; the command that can fail sets it again first",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "8d86225653",
+   "op": "CON",
+   "line": 416,
+   "before": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter5[1]), 8, true, false, CS);",
+   "after": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter5[2]), 8, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "RESP2 index 1 to 2 on the second INCREMENT GET (I3): the success path of this command: RESP is 0, and LOG-W moves WS-RESP2 to the log only when WS-RESP is not 0, so a different WS-RESP2 is never written; the command that can fail sets it again first",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
    "id": "b155325dbb",
    "op": "LIT",
    "line": 417,
@@ -180,6 +786,132 @@
    ]
   },
   {
+   "id": "35ac6d3545",
+   "op": "ROR",
+   "line": 423,
+   "before": "if (counter6[0] == 0 || counter6[0] == 22) {",
+   "after": "if (counter6[0] == 0 || counter6[0] != 22) {",
+   "verdict": "equivalent",
+   "reason": "QUERY I4 on a counter DEFINEd by DEF-C1 always returns RESP 0, so the first operand of 'RESP == 0 || RESP != 22' decides and the second is never evaluated differently from '== 22'",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "b879b0fa2e",
+   "op": "CON",
+   "line": 427,
+   "before": "Cobol.store(f63_EIBRESP2, BigDecimal.valueOf((int) counter6[1]), false, CS);",
+   "after": "Cobol.store(f63_EIBRESP2, BigDecimal.valueOf((int) counter6[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "QUERY stores RESP2 slot 2 (the value) into EIBRESP2 instead of slot 1: HCCWRP never names EIBRESP2, and the port stores it only",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "43bb91f5fe",
+   "op": "DEL",
+   "line": 429,
+   "before": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter6[1]), 8, true, false, CS);",
+   "after": "/* f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter6[1]), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "QUERY in I4 always succeeds, and LOG-W logs WS-RESP2 only when WS-RESP is not 0, so dropping the WS-RESP2 assignment is never seen; later failing commands set it first",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "18f4e04b85",
+   "op": "NEG",
+   "line": 436,
+   "before": "if (counter7[0] == 0) {",
+   "after": "if (!(counter7[0] == 0)) {",
+   "verdict": "equivalent",
+   "reason": "negated test on the default-increment GET of I5: it follows the QUERY of I4, which already put the counter's value in WS-DV, and GET without INCREMENT returns that same value, so skipping the DV store leaves the same bytes for LOG-V",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "99a912b05d",
+   "op": "ROR",
+   "line": 436,
+   "before": "if (counter7[0] == 0) {",
+   "after": "if (counter7[0] != 0) {",
+   "verdict": "equivalent",
+   "reason": "'RESP != 0' on the default-increment GET of I5 skips the DV store on success: WS-DV already holds the value the preceding QUERY returned, which is the value this GET hands out, so LOG-V logs the same bytes; a failure cannot occur here",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "ffb3ebba74",
+   "op": "CON",
+   "line": 436,
+   "before": "if (counter7[0] == 0) {",
+   "after": "if (counter7[0] == 1) {",
+   "verdict": "equivalent",
+   "reason": "'RESP == 1' instead of '== 0' on the default-increment GET of I5: RESP is 0 on success, so the DV store is skipped, but WS-DV already holds the value the QUERY before it returned, the same value this GET hands out",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
    "id": "db6a8c8b88",
    "op": "CON",
    "line": 483,
@@ -189,6 +921,174 @@
    "reason": "f63_EIBRESP2 at line 483 is unconditionally overwritten by f63_EIBRESP2 at line 489 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "20b6cc8a1f",
+   "op": "CON",
+   "line": 501,
+   "before": "Cobol.store(f63_EIBRESP2, BigDecimal.valueOf((int) counter9[1]), false, CS);",
+   "after": "Cobol.store(f63_EIBRESP2, BigDecimal.valueOf((int) counter9[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "GET WRAP in W5 stores RESP2 slot 2 (the value) into EIBRESP2 instead of slot 1: HCCWRP never names EIBRESP2",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "97f79849be",
+   "op": "DEL",
+   "line": 503,
+   "before": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter9[1]), 8, true, false, CS);",
+   "after": "/* f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter9[1]), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "GET WRAP in W5 succeeds at the limit (RESP 0): the success path of this command: RESP is 0, and LOG-W moves WS-RESP2 to the log only when WS-RESP is not 0, so a different WS-RESP2 is never written; the command that can fail sets it again first",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "8d2d3b9f53",
+   "op": "ROR",
+   "line": 510,
+   "before": "if (counter10[0] == 0 || counter10[0] == 22) {",
+   "after": "if (counter10[0] == 0 || counter10[0] != 22) {",
+   "verdict": "equivalent",
+   "reason": "QUERY in W6 on a counter DEFINEd by DEF-C1 always returns RESP 0, so the first operand of 'RESP == 0 || RESP != 22' decides, and the second operand is reached only for a failure that cannot happen",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "4b431ea587",
+   "op": "CON",
+   "line": 572,
+   "before": "if (counter11[0] == 0) {",
+   "after": "if (counter11[1] == 0) {",
+   "verdict": "equivalent",
+   "reason": "'RESP2 == 0' for 'RESP == 0' on the GET INCREMENT(5) of L5, which always runs at the limit and fails SUPPRESSED RESP2 101: both tests are false, so the DV store is skipped either way",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "f7a49a1855",
+   "op": "ROR",
+   "line": 572,
+   "before": "if (counter11[0] == 0) {",
+   "after": "if (counter11[0] != 0) {",
+   "verdict": "equivalent",
+   "reason": "'RESP != 0' on the GET INCREMENT(5) of L5 stores 0 into WS-DV when it fails at the limit: LOG-V logs zeros whenever WS-RESP is not 0 and never reads WS-DV, and the GET WRAP of L6 sets WS-DV before the next read",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "5f8ec294d3",
+   "op": "CON",
+   "line": 578,
+   "before": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter11[1]), 8, true, false, CS);",
+   "after": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter11[1]), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "the WS-RESP2 constructor digit count 8 to 9 on the GET INCREMENT(5) of L5: the value is 101 in both and a 4-byte binary item in both, and only a value of 10^8 or more would show the digit count",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "45932d9e73",
+   "op": "DEL",
+   "line": 591,
+   "before": "f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter12[1]), 8, true, false, CS);",
+   "after": "/* f5_WS_RESP2 = Cobol.binary(BigDecimal.valueOf((int) counter12[1]), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "GET WRAP in L6 rewinds and succeeds (RESP 0): the success path of this command: RESP is 0, and LOG-W moves WS-RESP2 to the log only when WS-RESP is not 0, so a different WS-RESP2 is never written; the command that can fail sets it again first",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
+   ]
+  },
+  {
+   "id": "5653830449",
+   "op": "DEL",
+   "line": 666,
+   "before": "Cobol.store(f62_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts15.resp())), false, CS);",
+   "after": "/* Cobol.store(f62_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts15.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "the EIBRESP store after the log WRITEQ TS is dropped: the command carries no RESP option, so a failure other than the ignored ones abends before the program could read it, and HCCWRP never names EIBRESP",
+   "tried": [
+    "log-write-expired",
+    "log-write-ioerr",
+    "lower-mode",
+    "lu2-eoc-receive",
+    "mode-limit-padded",
+    "mode-with-tail",
+    "other-transid-wrap",
+    "pf3-incr",
+    "send-text-invreq",
+    "short-input"
    ]
   },
   {

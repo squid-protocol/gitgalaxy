@@ -1123,6 +1123,10 @@ and the final RETURN's COMMAREA length (218 -> 219, the same reasoning as COADM0
 before -> after: 27 -> 0 (`det_mutation.py table`). Same class, still open: COTRN00C (carddemo-tranlist, 55), CBSTM03A (53), COUSR00C (37),
 COSGN00C (5), COUSR03C (1) and the CBSA ports ABNDPROC (34), UPDCUST (32), UPDACC (29), ACCTCTRL (21), GETCOMPY (19) and GETSCODE (19).
 
+**COTRN02C back to 0 unaccounted (2026-12-16, #11193).** One survivor had no stated reason: `02858ed027`, which deletes
+the per-task re-run of `WS-RESP-CD VALUE ZEROS`. It survived two attacks (a STARTBR file fault and a PF4 task that runs no
+file command) and is stated `equivalent`: every read of `WS-RESP-CD` follows an `EXEC CICS ... RESP(WS-RESP-CD)` that writes it.
+
 **#4628 slice 4 closes (2026-10-21): COCRDSLC and COTRN01C reach L5 with no new scenario.** Both ledgers predated the later scenarios and
 translator changes (`det_mutation.py refresh` reported "the det port changed"), so each was re-run from scratch at current main (seed 0,
 sample 150, fast mode). COCRDSLC (carddemo-cardview): 146 killed, 0 survived, 4 stillborn (before: 72 killed, 74 survived, 41 unaccounted).

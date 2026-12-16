@@ -9131,6 +9131,10 @@ class StructuralExtractor:
             # ran through the re-cache lookup once per segment)
             counts["indent_tabs"] += len(_INDENT_TABS_PATTERN.findall(seg_code))
             counts["indent_spaces"] += len(_INDENT_SPACES_PATTERN.findall(seg_code))
+            # #11125: the per-function step and the correlations bisect these lists, and the alias / typed-value hits
+            # above are appended after the rule's own. Sort every family, whichever step fed it.
+            for hits in spatial_map.values():
+                hits.sort()
             segment_spatial_maps.append(spatial_map)
 
         return counts, mitigations, segment_spatial_maps, extracted_parents, threat_locations

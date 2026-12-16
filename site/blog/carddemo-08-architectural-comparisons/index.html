@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08. Architectural Comparisons: 4 Novel Gaps in CardDemo Without Compiling COBOL | GitGalaxy</title>
+<meta name="description" content="Projecting AWS CardDemo into a Universal Basal Configuration against 990,624 functions across five modern languages surfaced 4 undocumented IMS, Db2, and MQ defects in 18 seconds.">
+<link rel="canonical" href="https://gitgalaxy.io/blog/carddemo-08-architectural-comparisons/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="08. Architectural Comparisons: 4 Novel Gaps in CardDemo Without Compiling COBOL | GitGalaxy">
+<meta property="og:description" content="Projecting AWS CardDemo into a Universal Basal Configuration against 990,624 functions across five modern languages surfaced 4 undocumented IMS, Db2, and MQ defects in 18 seconds.">
+<meta property="og:url" content="https://gitgalaxy.io/blog/carddemo-08-architectural-comparisons/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"08. Architectural Comparisons: 4 Novel Gaps in CardDemo Without Compiling COBOL","datePublished":"2026-12-15","description":"Projecting AWS CardDemo into a Universal Basal Configuration against 990,624 functions across five modern languages surfaced 4 undocumented IMS, Db2, and MQ defects in 18 seconds.","mainEntityOfPage":"https://gitgalaxy.io/blog/carddemo-08-architectural-comparisons/","author":{"@type":"Person","name":"Joe Esquibel"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/" aria-current="page">Blog</a>
+<a href="/about/">About</a>
+<a href="https://squid-protocol.github.io/gitgalaxy/">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<h1>08. Architectural Comparisons: 4 Novel Gaps in CardDemo Without Compiling COBOL</h1>
+<p class="meta"><time datetime="2026-12-15">2026-12-15</time> <span class="badge-draft">Draft</span></p>
+<div class="draft-banner">
+<strong>Draft.</strong> Post 8 of the CardDemo Modernization Series. Every file link and line number below points to <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> at live <code>HEAD</code> commit <code>59cc6c2</code>. Upstream tracking issue: <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/issues/156"><code>aws-samples/aws-mainframe-modernization-carddemo#156</code></a>.
+</div>
+
+<p>In <a href="/blog/carddemo-04-quirks-and-bugs/">Post 4</a>, we documented 12 quirks and edge-case bugs in AWS CardDemo. Finding those 12 took a heavy runtime stack: translating the COBOL to Java, compiling under GnuCOBOL, wiring up a CICS stub and a real Db2 instance, injecting CICS/VSAM faults, and running mutation testing. Every single one of those 12 findings lived in the base VSAM/CICS module (<code>app/cbl/</code>).</p>
+<p>Today we tried the opposite experiment: <strong>zero build, zero compiler, zero IMS/MQ/Db2 runtime, and zero COBOL in our reference database.</strong></p>
+<p>Instead, we projected CardDemo's <strong>417 rich paragraphs and JCL/BMS units</strong> (<code>236</code> <code>EXEC CICS</code> online paragraphs + <code>181</code> batch/other units) into a language-agnostic <strong>Universal Basal Configuration (UBC)</strong> and compared them against <strong>990,624 battle-tested functions</strong> from 927 open-source repositories across five modern languages (<code>C/C++</code>, <code>Python</code>, <code>Go</code>, <code>Rust</code>, and <code>JavaScript/TypeScript</code>).</p>
+<p>The scan and all-language structural alignment took <strong>18 seconds</strong> — and surfaced <strong>4 completely new, zero-overlap defects</strong> in CardDemo's hardest-to-run <strong>IMS + Db2 + MQ</strong> extension modules (<code>app-authorization-ims-db2-mq/</code> and <code>app-transaction-type-db2/</code>).</p>
+<h2 id="how-cross-language-architectural-comparison-works">How Cross-Language Architectural Comparison Works</h2>
+<p>Standalone complexity metrics cannot tell you whether a function is missing a safety check. A pure math routine with <code>def_safety = 0</code> is healthy; a database-writing transaction handler with <code>def_safety = 0</code> is a landmine.</p>
+<p>Comparative structural homology ("BLAST for Code") solves this by using the <strong>ecosystem itself as the baseline</strong>:</p>
+<ol>
+<li><strong>Universal Basal Configuration (UBC):</strong> Every function in GitGalaxy carries a 61-signal structural vector. To compare across languages without syntax noise (e.g., C pointers or Python comprehensions), we project onto the <strong>35 Rosetta Universal Semantic Signals</strong> calibrated with <code>keyword-rosetta</code> fidelity coefficients.</li>
+<li><strong>Basal Standardization:</strong> Each modern language (<code>C/C++</code>, <code>Python</code>, <code>Go</code>, <code>Rust</code>, <code>JS/TS</code>) is standardized to a shared neutral origin, while the target estate (COBOL/CICS) is projected against the <strong>grand basal reference</strong> so estate-wide systemic deficiencies are preserved rather than normalized away.</li>
+<li><strong>Multi-Language Consensus Flagging:</strong> We only flag a CardDemo paragraph when <strong>at least 2 different modern languages unanimously agree</strong> that structurally equivalent functions carry a defensive capability (<code>def_safety</code>, <code>def_cleanup</code>, <code>def_sync_locks</code>, <code>state_bailout_hits</code>) that the CardDemo paragraph lacks (<code>0</code> in CardDemo, <code>&gt; 0</code> in the closest twins).</li>
+</ol>
+<p>Across CardDemo's <strong>236 <code>EXEC CICS</code> online paragraphs</strong>, 23 were flagged by multi-language consensus on <code>def_safety</code> (<code>166/236</code> had <code>def_safety == 0</code>, and <code>230/236</code> had <code>def_cleanup == 0</code>). Opening the top four consensus-flagged paragraphs on disk immediately revealed four concrete, undocumented gaps.</p>
+<h2 id="the-4-novel-gaps-surfaced-in-18-seconds">The 4 Novel Gaps Surfaced in 18 Seconds</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Program &amp; Paragraph</th>
+<th>Extension Module</th>
+<th>Languages Flagging It</th>
+<th>Verified Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td><code>COPAUS1C.cbl</code> — <code>READ-AUTH-RECORD</code></td>
+<td>IMS + CICS</td>
+<td><code>python, go, js_ts, rust</code> (<code>def_safety</code>)</td>
+<td>Error-path fall-through into <code>EXEC DLI GNP</code> on failed PCB + no <code>EXEC DLI TERM</code> cleanup</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td><code>COTRTUPC.cbl</code> — <code>9100-GET-TRANSACTION-TYPE</code></td>
+<td>Db2 + CICS</td>
+<td><code>python, go, js_ts, rust</code> (<code>def_safety</code>)</td>
+<td>Missing <code>WHEN OTHER</code> on <code>SQLCODE</code> + raw <code>SQLERRM</code> leaked to terminal screen</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td><code>COPAUA0C.cbl</code> — <code>8400-UPDATE-SUMMARY</code></td>
+<td>IMS + MQ + CICS</td>
+<td><code>go, rust</code> (<code>def_safety</code>)</td>
+<td>Unchecked financial <code>ADD</code> overflow (<code>ON SIZE ERROR</code> missing) + no <code>SYNCPOINT ROLLBACK</code></td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td><code>COBTUPDT.cbl</code> — <code>10031-INSERT-DB</code></td>
+<td>Db2 Batch</td>
+<td><strong>All 5</strong> (<code>js_ts, rust</code> safety; <code>c_cpp, python, go</code> cleanup)</td>
+<td>Missing <code>WHEN OTHER</code> &amp; <code>-803</code> duplicate-key guard + <code>ABEND</code> without <code>EXEC SQL ROLLBACK</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="1-error-path-fall-through-into-an-unpositioned-ims-dli-call-copaus1ccbl">1. Error-path fall-through into an unpositioned IMS DLI call (<code>COPAUS1C.cbl</code>)</h3>
+<p>In Pending Authorization Details (<a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-authorization-ims-db2-mq/cbl/COPAUS1C.cbl#L431-L491"><code>app/app-authorization-ims-db2-mq/cbl/COPAUS1C.cbl#L431-L491</code></a>), <code>READ-AUTH-RECORD</code> schedules a PSB and runs <code>EXEC DLI GU</code> to position on the summary segment:</p>
+<pre><code class="language-cobol">           EVALUATE TRUE
+               WHEN STATUS-OK
+                  SET AUTHS-NOT-EOF              TO TRUE
+               WHEN SEGMENT-NOT-FOUND
+               WHEN END-OF-DB
+                  SET AUTHS-EOF                  TO TRUE
+               WHEN OTHER
+                  MOVE 'Y'     TO WS-ERR-FLG
+                  STRING
+                  ' System error while reading Auth Summary: Code:'
+                  IMS-RETURN-CODE
+                  DELIMITED BY SIZE
+                  INTO WS-MESSAGE
+                  END-STRING
+                  PERFORM SEND-AUTHVIEW-SCREEN
+           END-EVALUATE
+
+           IF AUTHS-NOT-EOF
+              EXEC DLI GNP USING PCB(PAUT-PCB-NUM)
+</code></pre>
+<p>In the <code>WHEN OTHER</code> error branch, the paragraph sets <code>WS-ERR-FLG = 'Y'</code> and sends the error screen — <strong>but never sets <code>AUTHS-EOF</code> to true and never returns.</strong> If <code>AUTHS-NOT-EOF</code> was true from a prior state, control falls straight through to line 464 and executes <code>EXEC DLI GNP</code> against a failed/unpositioned PCB. In addition, <code>PERFORM SCHEDULE-PSB</code> (line 433) has no matching error-path <code>EXEC DLI TERM</code> cleanup.</p>
+<h3 id="2-missing-when-other-on-db2-sqlcode-raw-sqlerrm-leak-cotrtupccbl">2. Missing <code>WHEN OTHER</code> on Db2 <code>SQLCODE</code> + raw <code>SQLERRM</code> leak (<code>COTRTUPC.cbl</code>)</h3>
+<p>In Transaction Type Update (<a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-transaction-type-db2/cbl/COTRTUPC.cbl#L1469-L1511"><code>app/app-transaction-type-db2/cbl/COTRTUPC.cbl#L1469-L1511</code></a>), <code>9100-GET-TRANSACTION-TYPE</code> evaluates <code>SQLCODE</code> after <code>EXEC SQL SELECT</code>:</p>
+<pre><code class="language-cobol">           EVALUATE TRUE
+               WHEN SQLCODE = ZERO
+                  SET FOUND-TRANTYPE-IN-TABLE     TO TRUE
+               WHEN SQLCODE = +100
+                  SET INPUT-ERROR                 TO TRUE
+                  ...
+               WHEN SQLCODE &lt; 0
+                  SET INPUT-ERROR                 TO TRUE
+                  ...
+                  SQLERRM OF SQLCA
+                  DELIMITED BY SIZE
+                  INTO WS-RETURN-MSG
+                  END-STRING
+           END-EVALUATE
+</code></pre>
+<p>There is <strong>no <code>WHEN OTHER</code> branch</strong>. Any positive Db2 warning code other than <code>+100</code> (for example, <code>+304</code>, <code>+445</code>, or <code>+802</code> truncation/arithmetic warnings) silently falls through without setting either <code>FOUND-TRANTYPE-IN-TABLE</code> or <code>INPUT-ERROR</code>, leaving downstream logic in an undefined state. On negative <code>SQLCODE</code>, line 1504 also concatenates raw <code>SQLERRM OF SQLCA</code> directly into the CICS terminal message <code>WS-RETURN-MSG</code>.</p>
+<h3 id="3-unchecked-financial-arithmetic-overflow-and-missing-rollback-copaua0ccbl">3. Unchecked financial arithmetic overflow and missing rollback (<code>COPAUA0C.cbl</code>)</h3>
+<p>In the MQ/IMS Authorization Processor (<a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-authorization-ims-db2-mq/cbl/COPAUA0C.cbl#L798-L848"><code>app/app-authorization-ims-db2-mq/cbl/COPAUA0C.cbl#L798-L848</code></a>), <code>8400-UPDATE-SUMMARY</code> updates running authorization counters and credit balances:</p>
+<pre><code class="language-cobol">           IF AUTH-RESP-APPROVED
+              ADD 1                         TO PA-APPROVED-AUTH-CNT
+              ADD WS-APPROVED-AMT           TO PA-APPROVED-AUTH-AMT
+
+              ADD WS-APPROVED-AMT           TO PA-CREDIT-BALANCE
+              MOVE 0                        TO PA-CASH-BALANCE
+           ELSE
+              ADD 1                         TO PA-DECLINED-AUTH-CNT
+              ADD PA-TRANSACTION-AMT        TO PA-DECLINED-AUTH-AMT
+           END-IF
+</code></pre>
+<p>None of these financial <code>ADD</code> statements carry an <code>ON SIZE ERROR</code> clause — in COBOL, fixed-width <code>PIC</code> overflow silently truncates high-order digits rather than raising an exception. Immediately below (lines 824–847), if <code>EXEC DLI REPL</code> or <code>EXEC DLI ISRT</code> returns a non-OK status, the paragraph logs the error (<code>9500-LOG-ERROR</code>) and returns without issuing <code>EXEC CICS SYNCPOINT ROLLBACK</code>, risking partial IMS/MQ/Db2 state on multi-resource updates.</p>
+<h3 id="4-missing-rollback-when-other-and-duplicate-key-handling-on-db2-insert-cobtupdtcbl">4. Missing <code>ROLLBACK</code>, <code>WHEN OTHER</code>, and duplicate-key handling on Db2 <code>INSERT</code> (<code>COBTUPDT.cbl</code>)</h3>
+<p>In the Db2 Transaction Type Batch Updater (<a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-transaction-type-db2/cbl/COBTUPDT.cbl#L132-L164"><code>app/app-transaction-type-db2/cbl/COBTUPDT.cbl#L132-L164</code></a>), <code>10031-INSERT-DB</code> was flagged by <strong>all five modern languages</strong> (<code>js_ts</code> and <code>rust</code> on <code>def_safety</code>; <code>c_cpp</code>, <code>python</code>, and <code>go</code> on <code>def_cleanup</code>):</p>
+<pre><code class="language-cobol">           EVALUATE TRUE
+               WHEN SQLCODE = ZERO
+                  DISPLAY 'RECORD INSERTED SUCCESSFULLY'
+               WHEN SQLCODE &lt; 0
+                  STRING ... INTO WS-RETURN-MSG END-STRING
+                  PERFORM 9999-ABEND
+           END-EVALUATE
+</code></pre>
+<p>Like <code>COTRTUPC</code>, it has no <code>WHEN OTHER</code> branch for positive <code>SQLCODE</code> warnings, no explicit handling for <code>SQLCODE = -803</code> (duplicate key on <code>INSERT</code>), and jumps straight to <code>9999-ABEND</code> on any negative <code>SQLCODE</code> without an explicit <code>EXEC SQL ROLLBACK</code> or cleanup step.</p>
+<h2 id="why-this-matters-for-real-cics-estates">Why This Matters for Real CICS Estates</h2>
+<p>In real enterprise mainframes, the modules that are hardest to spin up in a local test harness — the ones bridging <strong>CICS, IMS DL/I, MQ, and Db2</strong> — are the exact modules that accumulate silent error-handling gaps.</p>
+<p>Comparing a mainframe estate against a multi-language modern corpus in a <strong>Universal Basal Configuration</strong> gives modernization teams a zero-build, 20-second architectural x-ray on Day 1:</p>
+<ol>
+<li><strong>Audit every <code>EVALUATE SQLCODE</code> / <code>DIBSTAT</code> / <code>RESP</code></strong> for missing <code>WHEN OTHER</code> and missing error-path bailouts.</li>
+<li><strong>Audit every financial <code>ADD</code> / <code>SUBTRACT</code> / <code>COMPUTE</code></strong> for missing <code>ON SIZE ERROR</code> guards.</li>
+<li><strong>Audit every multi-resource <code>EXEC DLI</code> / <code>EXEC SQL</code> write</strong> for missing <code>EXEC CICS SYNCPOINT ROLLBACK</code> / <code>EXEC SQL ROLLBACK</code> / <code>EXEC DLI TERM</code> cleanup.</li>
+<li><strong>Separate operational telemetry from user-facing BMS map messages</strong> so internal <code>SQLERRM</code> diagnostics never leak onto CICS screens.</li>
+</ol>
+<p>Just as in <a href="/blog/carddemo-04-quirks-and-bugs/">Post 4</a>, <strong>preserve first, fix second</strong>: prove behavioral equivalence during translation, then land these four hardening improvements as clean, explicit, reviewable changes.</p>
+<nav class="series-nav" aria-label="Series navigation">
+  <div><span>Previous</span><a href="/blog/carddemo-07-the-hard-14/">&larr; 07. The Hard 14: Assembler, Control Blocks, IMS, and MQ</a></div>
+  <div><span>Series</span><a href="/blog/">Back to GitGalaxy Blog</a></div>
+</nav>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

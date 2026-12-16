@@ -1595,7 +1595,8 @@
    "family": "CBL",
    "title": "DISPLAY of an operand: a signed zoned item as its bytes, a binary or packed item as zoned digits of its PICTURE (signed: the last digit overpunched), any other item as its bytes",
    "methods": [
-    "displayText"
+    "displayText",
+    "displayNumber"
    ],
    "ibm": {
     "doc": "cobol-lr",
@@ -3745,18 +3746,50 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-LE-MESSAGE-INSERT",
+   "family": "LE",
+   "title": "CEECMI: a case-1 condition token is given an instance id and keeps it; the insert data is checked, not kept; other tokens, unissued ids, bad sequence numbers, lengths and widths refused by name",
+   "methods": [
+    "le/Ceecond.java:cmi",
+    "le/Ceecond.java:binary"
+   ],
+   "site": "le/Ceecond.java:cmi",
+   "ibm": {
+    "doc": "le-pr",
+    "section": "CEECMI--Store and load message insert data"
+   },
+   "options": [],
+   "register": [
+    "L8"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-LE-CONDITION-HANDLING",
    "family": "LE",
-   "title": "CEEHDLR / CEEHDLU / CEESGL: handlers queued per stack frame and driven last-registered first, result codes 10 / 20 / 21, CEE080 / CEE081 / CEE07S / CEE069 feedback; promote, fix-up, nested conditions, T_I_U and an omitted fc on a failing service refused by name",
+   "title": "CEEHDLR / CEEHDLU / CEESGL (and CEE3SRP / CEEMRCE, CEE07V): handlers queued per stack frame and driven last-registered first, result codes 10 / 20 / 21, CEE080 / CEE081 / CEE07S / CEE069 feedback; promote, fix-up, nested conditions, T_I_U and an omitted fc on a failing service refused by name",
    "methods": [
     "le/Ceecond.java:hdlr",
     "le/Ceecond.java:hdlu",
     "le/Ceecond.java:sgl",
+    "le/Ceecond.java:srp",
+    "le/Ceecond.java:mrce",
+    "le/Ceecond.java:resumePoint",
     "le/Ceecond.java:handle",
     "le/Ceecond.java:refusal",
     "le/Ceecond.java:putToken",
     "le/Ceecond.java:feedback",
-    "le/Ceecond.java:live"
+    "le/Ceecond.java:live",
+    "le/Ceecond.java:task",
+    "le/Ceecond.java:enter",
+    "le/Ceecond.java:leave",
+    "le/Ceecond.java:handler",
+    "le/Ceecond.java:put",
+    "le/Ceecond.java:get",
+    "le/Ceecond.java:call",
+    "le/Ceecond.java:hdlrAddress",
+    "le/Ceecond.java:register"
    ],
    "site": "le/Ceecond.java:hdlr",
    "ibm": {
@@ -5061,7 +5094,10 @@
     "setAddress",
     "advancePointer",
     "copyPointer",
-    "build"
+    "build",
+    "addressOf",
+    "dropHandles",
+    "ownBlock"
    ],
    "ibm": {
     "doc": "mvs-da",
@@ -5071,8 +5107,26 @@
    "options": [],
    "register": [
     "A2",
-    "C9"
+    "C9",
+    "L8"
    ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MVS-SET-ADDRESS-OF",
+   "family": "MVS",
+   "title": "A batch program's SET ADDRESS OF record TO ADDRESS OF item: the LINKAGE record and the item are one storage from the item on, until the program's initial state; a record longer than what is left of that storage is refused",
+   "methods": [
+    "setAddressOfItem"
+   ],
+   "ibm": {
+    "doc": "cobol-lr",
+    "section": "SET statement"
+   },
+   "ibm_note": "IBM (Enterprise COBOL Language Reference, SET statement, the ADDRESS OF special register formats). The manual text was not read for this rule. The behaviour is compared with GnuCOBOL (test_det_batch_set_address_11114.py). ASSUMED: the refusals (a LINKAGE source, a USING or RETURNING record, a record longer than the storage after the item) are the runtime's limits, not IBM's",
+   "options": [],
+   "register": [],
    "status": "ASSUMED",
    "calibration": "uncalibrated"
   },

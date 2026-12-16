@@ -1,5 +1,5 @@
 {
- "commit": "6bd709183",
+ "commit": "1174f04fe",
  "components": {
   "capabilities": {
    "groups": [
@@ -848,7 +848,7 @@
      "closed": 13,
      "closed_caught": 1301,
      "closed_survived": 1421,
-     "equivalent": 4380,
+     "equivalent": 4427,
      "l5": 13,
      "measured": 69,
      "mutants": 32796,
@@ -858,7 +858,7 @@
      "sampled": 19888,
      "sampled_pct": 60.6,
      "survived": 13421,
-     "unreachable": 364
+     "unreachable": 365
     }
    },
    "total": {
@@ -1192,15 +1192,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-16T16:03:23Z",
+  "as_of": "2026-12-16T18:26:31Z",
   "core": {
    "closed": 282,
    "open": 20,
    "total": 302
   },
   "core_last_window": {
-   "closed": 4,
-   "net_closed": -6,
+   "closed": 3,
+   "net_closed": -7,
    "opened": 10
   },
   "core_milestone": {
@@ -1545,9 +1545,9 @@
     "total": 25
    },
    {
-    "closed": 0,
+    "closed": 1,
     "number": 48,
-    "open": 5,
+    "open": 4,
     "title": "Cross-Language BLAST Architectural Hardening",
     "total": 5
    }

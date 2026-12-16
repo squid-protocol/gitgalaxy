@@ -13,11 +13,11 @@
 <rect class="surface" width="980" height="338"/>
 <text class="title" x="20" y="28">csd: call and import shapes in real code, and what the shape catalog covers</text>
 <text class="sub" x="20" y="46">23 files in 7 repositories. One bar per shape, most-written first (log scale); colour = the shape's status in tests/graph_shapes/csd/catalog.toml.</text>
-<rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#0aac23"></rect>
+<rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#4f9be8"></rect>
 <text class="small" x="34.0" y="68.0">Supported</text>
-<rect x="99.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#fbb315"></rect>
+<rect x="99.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2f6aa8"></rect>
 <text class="small" x="113.8" y="68.0">Partly supported</text>
-<rect x="223.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#f18a59"></rect>
+<rect x="223.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#e5534b"></rect>
 <text class="small" x="237.0" y="68.0">Known gap</text>
 <rect x="302.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#6b6f7b"></rect>
 <text class="small" x="316.8" y="68.0">Out of contract</text>
@@ -26,7 +26,7 @@
 <text class="head" x="20" y="96">Calls: 0 shapes, 0 uses. Supported -, partly -, known gap -, untested -</text>
 <text class="small" x="64" y="117">not written in the mined sources</text>
 <text class="head" x="20" y="156">Imports: 4 shapes, 335 uses. Supported 100%, partly 0.0%, known gap 0.0%, untested 0.0%</text>
-<rect x="64.0" y="164.0" width="890.0" height="16.0" rx="0" fill="#0aac23"><title>Supported: 335 of 335 uses (100%), 4 shapes</title></rect>
+<rect x="64.0" y="164.0" width="890.0" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 335 of 335 uses (100%), 4 shapes</title></rect>
 <text class="seg" x="68.0" y="176.0">100%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
@@ -36,10 +36,10 @@
 <text class="axis" x="60" y="225.0" text-anchor="end">100</text>
 <line class="grid" x1="64" x2="956" y1="192.0" y2="192.0"/>
 <text class="axis" x="60" y="195.0" text-anchor="end">1,000</text>
-<rect x="64.0" y="213.0" width="42.6" height="69.0" rx="2" fill="#0aac23"><title>import:define-program: 200 uses in 7 repos (resource-definition); Supported; IMP-CSD-001, IMP-CSD-004</title></rect>
-<rect x="108.6" y="219.0" width="42.6" height="63.0" rx="2" fill="#0aac23"><title>import:program-attribute+continued+transaction: 126 uses in 6 repos (resource-definition); Supported; IMP-CSD-003</title></rect>
-<rect x="153.2" y="258.7" width="42.6" height="23.3" rx="2" fill="#0aac23"><title>import:program-attribute+continued+urimap: 6 uses in 2 repos (resource-definition); Supported; IMP-CSD-005</title></rect>
-<rect x="197.8" y="267.7" width="42.6" height="14.3" rx="2" fill="#0aac23"><title>import:program-attribute+transaction: 3 uses in 1 repos (resource-definition); Supported; IMP-CSD-002</title></rect>
+<rect x="64.0" y="213.0" width="42.6" height="69.0" rx="2" fill="#4f9be8"><title>import:define-program: 200 uses in 7 repos (resource-definition); Supported; IMP-CSD-001, IMP-CSD-004</title></rect>
+<rect x="108.6" y="219.0" width="42.6" height="63.0" rx="2" fill="#4f9be8"><title>import:program-attribute+continued+transaction: 126 uses in 6 repos (resource-definition); Supported; IMP-CSD-003</title></rect>
+<rect x="153.2" y="258.7" width="42.6" height="23.3" rx="2" fill="#4f9be8"><title>import:program-attribute+continued+urimap: 6 uses in 2 repos (resource-definition); Supported; IMP-CSD-005</title></rect>
+<rect x="197.8" y="267.7" width="42.6" height="14.3" rx="2" fill="#4f9be8"><title>import:program-attribute+transaction: 3 uses in 1 repos (resource-definition); Supported; IMP-CSD-002</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">All 4 shapes drawn.</text>
 <text class="axis" x="20" y="326">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>

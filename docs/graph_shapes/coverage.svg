@@ -13,11 +13,11 @@
 <rect class="surface" width="980" height="1014"/>
 <text class="title" x="20" y="28">Graph shapes: the share of real calls and imports a catalog case covers</text>
 <text class="sub" x="20" y="46">Each bar is 100% of a language's mined uses, split by the status of the shape they are written in. Languages by uses, most first.</text>
-<rect x="20.0" y="57.0" width="10.0" height="10.0" rx="2" fill="#0aac23"></rect>
+<rect x="20.0" y="57.0" width="10.0" height="10.0" rx="2" fill="#4f9be8"></rect>
 <text class="small" x="34.0" y="66.0">Supported</text>
-<rect x="99.8" y="57.0" width="10.0" height="10.0" rx="2" fill="#fbb315"></rect>
+<rect x="99.8" y="57.0" width="10.0" height="10.0" rx="2" fill="#2f6aa8"></rect>
 <text class="small" x="113.8" y="66.0">Partly supported</text>
-<rect x="223.0" y="57.0" width="10.0" height="10.0" rx="2" fill="#f18a59"></rect>
+<rect x="223.0" y="57.0" width="10.0" height="10.0" rx="2" fill="#e5534b"></rect>
 <text class="small" x="237.0" y="66.0">Known gap</text>
 <rect x="302.8" y="57.0" width="10.0" height="10.0" rx="2" fill="#6b6f7b"></rect>
 <text class="small" x="316.8" y="66.0">Out of contract</text>
@@ -26,432 +26,431 @@
 <text class="head" x="130" y="86">Calls</text>
 <text class="head" x="557.0" y="86">Imports</text>
 <text class="small" x="20" y="104">c</text>
-<rect x="130.0" y="92.0" width="326.5" height="14.0" rx="0" fill="#0aac23"><title>Supported: 12,863,041 of 15,779,801 uses (81.5%), 2 shapes</title></rect>
+<rect x="130.0" y="92.0" width="326.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 12,863,041 of 15,779,801 uses (81.5%), 2 shapes</title></rect>
 <text class="seg" x="134.0" y="102.0">81.5%</text>
-<rect x="458.5" y="92.0" width="9.5" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 450,155 of 15,779,801 uses (2.9%), 3 shapes</title></rect>
+<rect x="458.5" y="92.0" width="9.5" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 450,155 of 15,779,801 uses (2.9%), 3 shapes</title></rect>
 <rect x="470.0" y="92.0" width="61.0" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 2,466,605 of 15,779,801 uses (15.6%), 15 shapes</title></rect>
 <text class="small" x="474.0" y="102.0">15.6%</text>
-<rect x="557.0" y="92.0" width="400.7" height="14.0" rx="0" fill="#0aac23"><title>Supported: 1,356,707 of 1,357,604 uses (99.9%), 2 shapes</title></rect>
+<rect x="557.0" y="92.0" width="400.7" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,356,707 of 1,357,604 uses (99.9%), 2 shapes</title></rect>
 <text class="seg" x="561.0" y="102.0">99.9%</text>
-<rect x="959.7" y="92.0" width="0.5" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 897 of 1,357,604 uses (0.1%), 1 shapes</title></rect>
+<rect x="959.7" y="92.0" width="0.5" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 897 of 1,357,604 uses (0.1%), 1 shapes</title></rect>
 <text class="small" x="20" y="124">cpp</text>
-<rect x="130.0" y="112.0" width="367.0" height="14.0" rx="0" fill="#0aac23"><title>Supported: 10,423,871 of 11,384,048 uses (91.6%), 6 shapes</title></rect>
+<rect x="130.0" y="112.0" width="367.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 10,423,871 of 11,384,048 uses (91.6%), 6 shapes</title></rect>
 <text class="seg" x="134.0" y="122.0">91.6%</text>
-<rect x="499.0" y="112.0" width="0.5" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 31,474 of 11,384,048 uses (0.3%), 1 shapes</title></rect>
+<rect x="499.0" y="112.0" width="0.5" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 31,474 of 11,384,048 uses (0.3%), 1 shapes</title></rect>
 <rect x="500.1" y="112.0" width="30.9" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 928,703 of 11,384,048 uses (8.2%), 29 shapes</title></rect>
-<rect x="557.0" y="112.0" width="401.0" height="14.0" rx="0" fill="#0aac23"><title>Supported: 613,379 of 613,447 uses (100%), 2 shapes</title></rect>
+<rect x="557.0" y="112.0" width="401.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 613,379 of 613,447 uses (100%), 2 shapes</title></rect>
 <text class="seg" x="561.0" y="122.0">100%</text>
-<rect x="960.0" y="112.0" width="0.5" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 68 of 613,447 uses (0.0%), 1 shapes</title></rect>
+<rect x="960.0" y="112.0" width="0.5" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 68 of 613,447 uses (0.0%), 1 shapes</title></rect>
 <text class="small" x="20" y="144">python</text>
-<rect x="130.0" y="132.0" width="393.6" height="14.0" rx="0" fill="#0aac23"><title>Supported: 7,701,313 of 7,845,985 uses (98.2%), 31 shapes</title></rect>
+<rect x="130.0" y="132.0" width="393.6" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 7,701,313 of 7,845,985 uses (98.2%), 31 shapes</title></rect>
 <text class="seg" x="134.0" y="142.0">98.2%</text>
 <rect x="525.6" y="132.0" width="5.4" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 144,672 of 7,845,985 uses (1.8%), 127 shapes</title></rect>
-<rect x="557.0" y="132.0" width="350.0" height="14.0" rx="0" fill="#0aac23"><title>Supported: 631,641 of 723,125 uses (87.3%), 27 shapes</title></rect>
+<rect x="557.0" y="132.0" width="350.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 631,641 of 723,125 uses (87.3%), 27 shapes</title></rect>
 <text class="seg" x="561.0" y="142.0">87.3%</text>
 <rect x="909.0" y="132.0" width="49.0" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 91,484 of 723,125 uses (12.7%), 229 shapes</title></rect>
 <text class="small" x="913.0" y="142.0">12.7%</text>
 <text class="small" x="20" y="164">java</text>
-<rect x="130.0" y="152.0" width="237.8" height="14.0" rx="0" fill="#0aac23"><title>Supported: 3,002,406 of 5,045,876 uses (59.5%), 11 shapes</title></rect>
+<rect x="130.0" y="152.0" width="237.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 3,002,406 of 5,045,876 uses (59.5%), 11 shapes</title></rect>
 <text class="seg" x="134.0" y="162.0">59.5%</text>
-<rect x="369.8" y="152.0" width="91.3" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 1,168,512 of 5,045,876 uses (23.2%), 1 shapes</title></rect>
+<rect x="369.8" y="152.0" width="91.3" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 1,168,512 of 5,045,876 uses (23.2%), 1 shapes</title></rect>
 <text class="seg" x="373.8" y="162.0">23.2%</text>
-<rect x="463.1" y="152.0" width="0.5" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 1,259 of 5,045,876 uses (0.0%), 1 shapes</title></rect>
+<rect x="463.1" y="152.0" width="0.5" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 1,259 of 5,045,876 uses (0.0%), 1 shapes</title></rect>
 <rect x="463.2" y="152.0" width="67.8" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 873,699 of 5,045,876 uses (17.3%), 127 shapes</title></rect>
 <text class="small" x="467.2" y="162.0">17.3%</text>
-<rect x="557.0" y="152.0" width="399.0" height="14.0" rx="0" fill="#0aac23"><title>Supported: 866,395 of 870,808 uses (99.5%), 3 shapes</title></rect>
+<rect x="557.0" y="152.0" width="399.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 866,395 of 870,808 uses (99.5%), 3 shapes</title></rect>
 <text class="seg" x="561.0" y="162.0">99.5%</text>
-<rect x="958.0" y="152.0" width="0.5" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 4,413 of 870,808 uses (0.5%), 1 shapes</title></rect>
+<rect x="958.0" y="152.0" width="0.5" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 4,413 of 870,808 uses (0.5%), 1 shapes</title></rect>
 <text class="small" x="20" y="184">typescript</text>
-<rect x="130.0" y="172.0" width="302.7" height="14.0" rx="0" fill="#0aac23"><title>Supported: 3,932,260 of 5,201,523 uses (75.6%), 44 shapes</title></rect>
+<rect x="130.0" y="172.0" width="302.7" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 3,932,260 of 5,201,523 uses (75.6%), 44 shapes</title></rect>
 <text class="seg" x="134.0" y="182.0">75.6%</text>
 <rect x="434.7" y="172.0" width="0.5" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 15,771 of 5,201,523 uses (0.3%), 2 shapes</title></rect>
 <rect x="435.9" y="172.0" width="95.1" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 1,253,492 of 5,201,523 uses (24.1%), 1032 shapes</title></rect>
 <text class="small" x="439.9" y="182.0">24.1%</text>
-<rect x="557.0" y="172.0" width="177.8" height="14.0" rx="0" fill="#0aac23"><title>Supported: 278,498 of 624,201 uses (44.6%), 16 shapes</title></rect>
+<rect x="557.0" y="172.0" width="177.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 278,498 of 624,201 uses (44.6%), 16 shapes</title></rect>
 <text class="seg" x="561.0" y="182.0">44.6%</text>
 <rect x="736.8" y="172.0" width="221.2" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 345,703 of 624,201 uses (55.4%), 231 shapes</title></rect>
 <text class="small" x="740.8" y="182.0">55.4%</text>
 <text class="small" x="20" y="204">javascript</text>
-<rect x="130.0" y="192.0" width="330.8" height="14.0" rx="0" fill="#0aac23"><title>Supported: 4,108,212 of 4,975,333 uses (82.6%), 44 shapes</title></rect>
+<rect x="130.0" y="192.0" width="330.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 4,108,212 of 4,975,333 uses (82.6%), 44 shapes</title></rect>
 <text class="seg" x="134.0" y="202.0">82.6%</text>
 <rect x="462.8" y="192.0" width="1.0" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 37,358 of 4,975,333 uses (0.8%), 3 shapes</title></rect>
 <rect x="465.8" y="192.0" width="65.2" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 829,763 of 4,975,333 uses (16.7%), 603 shapes</title></rect>
 <text class="small" x="469.8" y="202.0">16.7%</text>
-<rect x="557.0" y="192.0" width="242.6" height="14.0" rx="0" fill="#0aac23"><title>Supported: 187,335 of 308,673 uses (60.7%), 28 shapes</title></rect>
+<rect x="557.0" y="192.0" width="242.6" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 187,335 of 308,673 uses (60.7%), 28 shapes</title></rect>
 <text class="seg" x="561.0" y="202.0">60.7%</text>
 <rect x="801.6" y="192.0" width="156.4" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 121,338 of 308,673 uses (39.3%), 155 shapes</title></rect>
 <text class="small" x="805.6" y="202.0">39.3%</text>
 <text class="small" x="20" y="224">csharp</text>
-<rect x="130.0" y="212.0" width="322.8" height="14.0" rx="0" fill="#0aac23"><title>Supported: 2,866,082 of 3,555,897 uses (80.6%), 12 shapes</title></rect>
+<rect x="130.0" y="212.0" width="322.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 2,866,082 of 3,555,897 uses (80.6%), 12 shapes</title></rect>
 <text class="seg" x="134.0" y="222.0">80.6%</text>
 <rect x="454.8" y="212.0" width="76.2" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 689,815 of 3,555,897 uses (19.4%), 112 shapes</title></rect>
 <text class="small" x="458.8" y="222.0">19.4%</text>
-<rect x="557.0" y="212.0" width="400.9" height="14.0" rx="0" fill="#0aac23"><title>Supported: 218,692 of 218,721 uses (100%), 4 shapes</title></rect>
+<rect x="557.0" y="212.0" width="400.9" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 218,692 of 218,721 uses (100%), 4 shapes</title></rect>
 <text class="seg" x="561.0" y="222.0">100%</text>
 <rect x="959.9" y="212.0" width="0.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 29 of 218,721 uses (0.0%), 1 shapes</title></rect>
 <text class="small" x="20" y="244">rust</text>
-<rect x="130.0" y="232.0" width="322.2" height="14.0" rx="0" fill="#0aac23"><title>Supported: 2,674,318 of 3,324,404 uses (80.4%), 11 shapes</title></rect>
+<rect x="130.0" y="232.0" width="322.2" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 2,674,318 of 3,324,404 uses (80.4%), 11 shapes</title></rect>
 <text class="seg" x="134.0" y="242.0">80.4%</text>
-<rect x="454.2" y="232.0" width="0.5" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 5,787 of 3,324,404 uses (0.2%), 1 shapes</title></rect>
+<rect x="454.2" y="232.0" width="0.5" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 5,787 of 3,324,404 uses (0.2%), 1 shapes</title></rect>
 <rect x="454.9" y="232.0" width="76.1" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 644,299 of 3,324,404 uses (19.4%), 120 shapes</title></rect>
 <text class="small" x="458.9" y="242.0">19.4%</text>
-<rect x="557.0" y="232.0" width="255.9" height="14.0" rx="0" fill="#0aac23"><title>Supported: 148,737 of 232,443 uses (64.0%), 10 shapes</title></rect>
+<rect x="557.0" y="232.0" width="255.9" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 148,737 of 232,443 uses (64.0%), 10 shapes</title></rect>
 <text class="seg" x="561.0" y="242.0">64.0%</text>
-<rect x="814.9" y="232.0" width="5.8" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 4,509 of 232,443 uses (1.9%), 1 shapes</title></rect>
+<rect x="814.9" y="232.0" width="5.8" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 4,509 of 232,443 uses (1.9%), 1 shapes</title></rect>
 <rect x="822.7" y="232.0" width="135.3" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 79,197 of 232,443 uses (34.1%), 46 shapes</title></rect>
 <text class="small" x="826.7" y="242.0">34.1%</text>
 <text class="small" x="20" y="264">objective-c</text>
-<rect x="130.0" y="252.0" width="169.3" height="14.0" rx="0" fill="#0aac23"><title>Supported: 1,185,806 of 2,790,248 uses (42.5%), 14 shapes</title></rect>
+<rect x="130.0" y="252.0" width="169.3" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,185,806 of 2,790,248 uses (42.5%), 14 shapes</title></rect>
 <text class="seg" x="134.0" y="262.0">42.5%</text>
-<rect x="301.3" y="252.0" width="49.8" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 358,303 of 2,790,248 uses (12.8%), 2 shapes</title></rect>
+<rect x="301.3" y="252.0" width="49.8" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 358,303 of 2,790,248 uses (12.8%), 2 shapes</title></rect>
 <text class="seg" x="305.3" y="262.0">12.8%</text>
 <rect x="353.0" y="252.0" width="178.0" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 1,246,139 of 2,790,248 uses (44.7%), 97 shapes</title></rect>
 <text class="small" x="357.0" y="262.0">44.7%</text>
-<rect x="557.0" y="252.0" width="400.5" height="14.0" rx="0" fill="#0aac23"><title>Supported: 454,031 of 454,612 uses (99.9%), 5 shapes</title></rect>
+<rect x="557.0" y="252.0" width="400.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 454,031 of 454,612 uses (99.9%), 5 shapes</title></rect>
 <text class="seg" x="561.0" y="262.0">99.9%</text>
-<rect x="959.5" y="252.0" width="0.5" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 8 of 454,612 uses (0.0%), 1 shapes</title></rect>
+<rect x="959.5" y="252.0" width="0.5" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 8 of 454,612 uses (0.0%), 1 shapes</title></rect>
 <rect x="959.5" y="252.0" width="0.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 573 of 454,612 uses (0.1%), 1 shapes</title></rect>
 <text class="small" x="20" y="284">go</text>
-<rect x="130.0" y="272.0" width="275.1" height="14.0" rx="0" fill="#0aac23"><title>Supported: 2,106,215 of 3,062,729 uses (68.8%), 9 shapes</title></rect>
+<rect x="130.0" y="272.0" width="275.1" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 2,106,215 of 3,062,729 uses (68.8%), 9 shapes</title></rect>
 <text class="seg" x="134.0" y="282.0">68.8%</text>
-<rect x="407.1" y="272.0" width="1.6" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 27,344 of 3,062,729 uses (0.9%), 1 shapes</title></rect>
+<rect x="407.1" y="272.0" width="1.6" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 27,344 of 3,062,729 uses (0.9%), 1 shapes</title></rect>
 <rect x="410.7" y="272.0" width="120.3" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 929,170 of 3,062,729 uses (30.3%), 107 shapes</title></rect>
 <text class="small" x="414.7" y="282.0">30.3%</text>
-<rect x="557.0" y="272.0" width="386.0" height="14.0" rx="0" fill="#0aac23"><title>Supported: 37,528 of 38,979 uses (96.3%), 8 shapes</title></rect>
+<rect x="557.0" y="272.0" width="386.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 37,528 of 38,979 uses (96.3%), 8 shapes</title></rect>
 <text class="seg" x="561.0" y="282.0">96.3%</text>
 <rect x="945.0" y="272.0" width="13.0" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 1,451 of 38,979 uses (3.7%), 11 shapes</title></rect>
 <text class="small" x="20" y="304">ruby</text>
-<rect x="130.0" y="292.0" width="311.1" height="14.0" rx="0" fill="#0aac23"><title>Supported: 1,849,594 of 2,380,454 uses (77.7%), 57 shapes</title></rect>
+<rect x="130.0" y="292.0" width="311.1" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,849,594 of 2,380,454 uses (77.7%), 57 shapes</title></rect>
 <text class="seg" x="134.0" y="302.0">77.7%</text>
-<rect x="443.1" y="292.0" width="0.5" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 4,355 of 2,380,454 uses (0.2%), 1 shapes</title></rect>
-<rect x="443.9" y="292.0" width="0.5" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 1 of 2,380,454 uses (0.0%), 1 shapes</title></rect>
+<rect x="443.1" y="292.0" width="0.5" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 4,355 of 2,380,454 uses (0.2%), 1 shapes</title></rect>
+<rect x="443.9" y="292.0" width="0.5" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 1 of 2,380,454 uses (0.0%), 1 shapes</title></rect>
 <rect x="443.9" y="292.0" width="0.5" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 3,412 of 2,380,454 uses (0.1%), 2 shapes</title></rect>
 <rect x="444.4" y="292.0" width="86.6" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 523,092 of 2,380,454 uses (22.0%), 938 shapes</title></rect>
 <text class="small" x="448.4" y="302.0">22.0%</text>
-<rect x="557.0" y="292.0" width="367.2" height="14.0" rx="0" fill="#0aac23"><title>Supported: 22,477 of 24,532 uses (91.6%), 19 shapes</title></rect>
+<rect x="557.0" y="292.0" width="367.2" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 22,477 of 24,532 uses (91.6%), 19 shapes</title></rect>
 <text class="seg" x="561.0" y="302.0">91.6%</text>
 <rect x="926.2" y="292.0" width="0.5" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 41 of 24,532 uses (0.2%), 1 shapes</title></rect>
 <rect x="926.9" y="292.0" width="31.1" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 2,014 of 24,532 uses (8.2%), 93 shapes</title></rect>
 <text class="small" x="20" y="324">dart</text>
-<rect x="130.0" y="312.0" width="184.3" height="14.0" rx="0" fill="#0aac23"><title>Supported: 960,135 of 2,076,461 uses (46.2%), 10 shapes</title></rect>
+<rect x="130.0" y="312.0" width="184.3" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 960,135 of 2,076,461 uses (46.2%), 10 shapes</title></rect>
 <text class="seg" x="134.0" y="322.0">46.2%</text>
-<rect x="316.3" y="312.0" width="59.3" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 315,753 of 2,076,461 uses (15.2%), 1 shapes</title></rect>
+<rect x="316.3" y="312.0" width="59.3" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 315,753 of 2,076,461 uses (15.2%), 1 shapes</title></rect>
 <text class="seg" x="320.3" y="322.0">15.2%</text>
-<rect x="377.6" y="312.0" width="0.5" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 8,366 of 2,076,461 uses (0.4%), 1 shapes</title></rect>
+<rect x="377.6" y="312.0" width="0.5" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 8,366 of 2,076,461 uses (0.4%), 1 shapes</title></rect>
 <rect x="379.2" y="312.0" width="151.8" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 792,207 of 2,076,461 uses (38.2%), 132 shapes</title></rect>
 <text class="small" x="383.2" y="322.0">38.2%</text>
-<rect x="557.0" y="312.0" width="144.4" height="14.0" rx="0" fill="#0aac23"><title>Supported: 41,881 of 115,322 uses (36.3%), 9 shapes</title></rect>
+<rect x="557.0" y="312.0" width="144.4" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 41,881 of 115,322 uses (36.3%), 9 shapes</title></rect>
 <text class="seg" x="561.0" y="322.0">36.3%</text>
-<rect x="703.4" y="312.0" width="214.9" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 62,068 of 115,322 uses (53.8%), 1 shapes</title></rect>
+<rect x="703.4" y="312.0" width="214.9" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 62,068 of 115,322 uses (53.8%), 1 shapes</title></rect>
 <text class="seg" x="707.4" y="322.0">53.8%</text>
-<rect x="920.3" y="312.0" width="1.4" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 965 of 115,322 uses (0.8%), 1 shapes</title></rect>
+<rect x="920.3" y="312.0" width="1.4" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 965 of 115,322 uses (0.8%), 1 shapes</title></rect>
 <rect x="923.6" y="312.0" width="34.4" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 10,408 of 115,322 uses (9.0%), 27 shapes</title></rect>
 <text class="small" x="20" y="344">php</text>
-<rect x="130.0" y="332.0" width="320.5" height="14.0" rx="0" fill="#0aac23"><title>Supported: 1,561,166 of 1,950,812 uses (80.0%), 12 shapes</title></rect>
+<rect x="130.0" y="332.0" width="320.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,561,166 of 1,950,812 uses (80.0%), 12 shapes</title></rect>
 <text class="seg" x="134.0" y="342.0">80.0%</text>
-<rect x="452.5" y="332.0" width="9.2" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 54,234 of 1,950,812 uses (2.8%), 2 shapes</title></rect>
+<rect x="452.5" y="332.0" width="9.2" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 54,234 of 1,950,812 uses (2.8%), 2 shapes</title></rect>
 <rect x="463.7" y="332.0" width="67.3" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 335,412 of 1,950,812 uses (17.2%), 72 shapes</title></rect>
 <text class="small" x="467.7" y="342.0">17.2%</text>
-<rect x="557.0" y="332.0" width="390.4" height="14.0" rx="0" fill="#0aac23"><title>Supported: 210,546 of 216,220 uses (97.4%), 7 shapes</title></rect>
+<rect x="557.0" y="332.0" width="390.4" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 210,546 of 216,220 uses (97.4%), 7 shapes</title></rect>
 <text class="seg" x="561.0" y="342.0">97.4%</text>
-<rect x="949.4" y="332.0" width="3.3" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 2,859 of 216,220 uses (1.3%), 2 shapes</title></rect>
+<rect x="949.4" y="332.0" width="3.3" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 2,859 of 216,220 uses (1.3%), 2 shapes</title></rect>
 <rect x="954.8" y="332.0" width="3.2" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 2,815 of 216,220 uses (1.3%), 9 shapes</title></rect>
 <text class="small" x="20" y="364">kotlin</text>
-<rect x="130.0" y="352.0" width="236.8" height="14.0" rx="0" fill="#0aac23"><title>Supported: 739,118 of 1,247,284 uses (59.3%), 8 shapes</title></rect>
+<rect x="130.0" y="352.0" width="236.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 739,118 of 1,247,284 uses (59.3%), 8 shapes</title></rect>
 <text class="seg" x="134.0" y="362.0">59.3%</text>
-<rect x="368.8" y="352.0" width="6.1" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 24,995 of 1,247,284 uses (2.0%), 1 shapes</title></rect>
+<rect x="368.8" y="352.0" width="6.1" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 24,995 of 1,247,284 uses (2.0%), 1 shapes</title></rect>
 <rect x="376.9" y="352.0" width="154.1" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 483,171 of 1,247,284 uses (38.7%), 275 shapes</title></rect>
 <text class="small" x="380.9" y="362.0">38.7%</text>
-<rect x="557.0" y="352.0" width="39.6" height="14.0" rx="0" fill="#0aac23"><title>Supported: 18,757 of 181,725 uses (10.3%), 2 shapes</title></rect>
-<rect x="598.6" y="352.0" width="359.4" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 162,968 of 181,725 uses (89.7%), 1 shapes</title></rect>
+<rect x="557.0" y="352.0" width="39.6" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 18,757 of 181,725 uses (10.3%), 2 shapes</title></rect>
+<rect x="598.6" y="352.0" width="359.4" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 162,968 of 181,725 uses (89.7%), 1 shapes</title></rect>
 <text class="seg" x="602.6" y="362.0">89.7%</text>
 <text class="small" x="20" y="384">zig</text>
-<rect x="130.0" y="372.0" width="203.5" height="14.0" rx="0" fill="#0aac23"><title>Supported: 466,760 of 915,319 uses (51.0%), 8 shapes</title></rect>
+<rect x="130.0" y="372.0" width="203.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 466,760 of 915,319 uses (51.0%), 8 shapes</title></rect>
 <text class="seg" x="134.0" y="382.0">51.0%</text>
-<rect x="335.5" y="372.0" width="86.4" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 200,779 of 915,319 uses (21.9%), 6 shapes</title></rect>
+<rect x="335.5" y="372.0" width="86.4" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 200,779 of 915,319 uses (21.9%), 6 shapes</title></rect>
 <text class="seg" x="339.5" y="382.0">21.9%</text>
 <rect x="423.9" y="372.0" width="107.1" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 247,780 of 915,319 uses (27.1%), 67 shapes</title></rect>
 <text class="small" x="427.9" y="382.0">27.1%</text>
-<rect x="557.0" y="372.0" width="154.5" height="14.0" rx="0" fill="#0aac23"><title>Supported: 38,119 of 98,157 uses (38.8%), 8 shapes</title></rect>
+<rect x="557.0" y="372.0" width="154.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 38,119 of 98,157 uses (38.8%), 8 shapes</title></rect>
 <text class="seg" x="561.0" y="382.0">38.8%</text>
-<rect x="713.5" y="372.0" width="0.5" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 189 of 98,157 uses (0.2%), 1 shapes</title></rect>
+<rect x="713.5" y="372.0" width="0.5" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 189 of 98,157 uses (0.2%), 1 shapes</title></rect>
 <rect x="714.3" y="372.0" width="243.7" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 59,849 of 98,157 uses (61.0%), 18 shapes</title></rect>
 <text class="small" x="718.3" y="382.0">61.0%</text>
 <text class="small" x="20" y="404">matlab</text>
-<rect x="130.0" y="392.0" width="395.9" height="14.0" rx="0" fill="#0aac23"><title>Supported: 669,742 of 678,399 uses (98.7%), 6 shapes</title></rect>
+<rect x="130.0" y="392.0" width="395.9" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 669,742 of 678,399 uses (98.7%), 6 shapes</title></rect>
 <text class="seg" x="134.0" y="402.0">98.7%</text>
-<rect x="527.9" y="392.0" width="3.0" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 8,397 of 678,399 uses (1.2%), 1 shapes</title></rect>
+<rect x="527.9" y="392.0" width="3.0" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 8,397 of 678,399 uses (1.2%), 1 shapes</title></rect>
 <rect x="532.8" y="392.0" width="0.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 260 of 678,399 uses (0.0%), 8 shapes</title></rect>
-<rect x="557.0" y="392.0" width="377.0" height="14.0" rx="0" fill="#0aac23"><title>Supported: 836 of 889 uses (94.0%), 3 shapes</title></rect>
+<rect x="557.0" y="392.0" width="377.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 836 of 889 uses (94.0%), 3 shapes</title></rect>
 <text class="seg" x="561.0" y="402.0">94.0%</text>
 <rect x="936.0" y="392.0" width="22.0" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 53 of 889 uses (6.0%), 1 shapes</title></rect>
 <text class="small" x="20" y="424">perl</text>
-<rect x="130.0" y="412.0" width="67.3" height="14.0" rx="0" fill="#0aac23"><title>Supported: 94,370 of 549,093 uses (17.2%), 10 shapes</title></rect>
+<rect x="130.0" y="412.0" width="67.3" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 94,370 of 549,093 uses (17.2%), 10 shapes</title></rect>
 <text class="seg" x="134.0" y="422.0">17.2%</text>
-<rect x="199.3" y="412.0" width="8.6" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 14,414 of 549,093 uses (2.6%), 1 shapes</title></rect>
-<rect x="209.8" y="412.0" width="196.9" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 270,958 of 549,093 uses (49.3%), 12 shapes</title></rect>
+<rect x="199.3" y="412.0" width="8.6" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 14,414 of 549,093 uses (2.6%), 1 shapes</title></rect>
+<rect x="209.8" y="412.0" width="196.9" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 270,958 of 549,093 uses (49.3%), 12 shapes</title></rect>
 <text class="seg" x="213.8" y="422.0">49.3%</text>
 <rect x="408.7" y="412.0" width="0.5" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 865 of 549,093 uses (0.2%), 2 shapes</title></rect>
 <rect x="409.3" y="412.0" width="121.7" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 168,486 of 549,093 uses (30.7%), 364 shapes</title></rect>
 <text class="small" x="413.3" y="422.0">30.7%</text>
-<rect x="557.0" y="412.0" width="135.8" height="14.0" rx="0" fill="#0aac23"><title>Supported: 15,003 of 43,885 uses (34.2%), 7 shapes</title></rect>
+<rect x="557.0" y="412.0" width="135.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 15,003 of 43,885 uses (34.2%), 7 shapes</title></rect>
 <text class="seg" x="561.0" y="422.0">34.2%</text>
-<rect x="694.8" y="412.0" width="7.8" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 1,070 of 43,885 uses (2.4%), 4 shapes</title></rect>
+<rect x="694.8" y="412.0" width="7.8" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 1,070 of 43,885 uses (2.4%), 4 shapes</title></rect>
 <rect x="704.6" y="412.0" width="253.4" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 27,812 of 43,885 uses (63.4%), 136 shapes</title></rect>
 <text class="small" x="708.6" y="422.0">63.4%</text>
 <text class="small" x="20" y="444">swift</text>
-<rect x="130.0" y="432.0" width="289.2" height="14.0" rx="0" fill="#0aac23"><title>Supported: 317,347 of 439,121 uses (72.3%), 17 shapes</title></rect>
+<rect x="130.0" y="432.0" width="289.2" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 317,347 of 439,121 uses (72.3%), 17 shapes</title></rect>
 <text class="seg" x="134.0" y="442.0">72.3%</text>
-<rect x="421.2" y="432.0" width="4.1" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 6,593 of 439,121 uses (1.5%), 3 shapes</title></rect>
+<rect x="421.2" y="432.0" width="4.1" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 6,593 of 439,121 uses (1.5%), 3 shapes</title></rect>
 <rect x="427.3" y="432.0" width="103.7" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 115,181 of 439,121 uses (26.2%), 164 shapes</title></rect>
 <text class="small" x="431.3" y="442.0">26.2%</text>
-<rect x="557.0" y="432.0" width="399.8" height="14.0" rx="0" fill="#0aac23"><title>Supported: 16,111 of 16,161 uses (99.7%), 3 shapes</title></rect>
+<rect x="557.0" y="432.0" width="399.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 16,111 of 16,161 uses (99.7%), 3 shapes</title></rect>
 <text class="seg" x="561.0" y="442.0">99.7%</text>
 <rect x="958.8" y="432.0" width="0.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 50 of 16,161 uses (0.3%), 1 shapes</title></rect>
 <text class="small" x="20" y="464">groovy</text>
-<rect x="130.0" y="452.0" width="264.8" height="14.0" rx="0" fill="#0aac23"><title>Supported: 195,889 of 295,915 uses (66.2%), 8 shapes</title></rect>
+<rect x="130.0" y="452.0" width="264.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 195,889 of 295,915 uses (66.2%), 8 shapes</title></rect>
 <text class="seg" x="134.0" y="462.0">66.2%</text>
-<rect x="396.8" y="452.0" width="118.8" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 88,734 of 295,915 uses (30.0%), 1 shapes</title></rect>
+<rect x="396.8" y="452.0" width="118.8" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 88,734 of 295,915 uses (30.0%), 1 shapes</title></rect>
 <text class="seg" x="400.8" y="462.0">30.0%</text>
 <rect x="517.6" y="452.0" width="13.4" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 11,292 of 295,915 uses (3.8%), 25 shapes</title></rect>
-<rect x="557.0" y="452.0" width="372.7" height="14.0" rx="0" fill="#0aac23"><title>Supported: 37,490 of 40,325 uses (93.0%), 5 shapes</title></rect>
+<rect x="557.0" y="452.0" width="372.7" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 37,490 of 40,325 uses (93.0%), 5 shapes</title></rect>
 <text class="seg" x="561.0" y="462.0">93.0%</text>
-<rect x="931.7" y="452.0" width="25.6" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 2,763 of 40,325 uses (6.9%), 1 shapes</title></rect>
+<rect x="931.7" y="452.0" width="25.6" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 2,763 of 40,325 uses (6.9%), 1 shapes</title></rect>
 <rect x="959.3" y="452.0" width="0.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 72 of 40,325 uses (0.2%), 4 shapes</title></rect>
 <text class="small" x="20" y="484">shell</text>
-<rect x="130.0" y="472.0" width="336.5" height="14.0" rx="0" fill="#0aac23"><title>Supported: 256,784 of 305,693 uses (84.0%), 17 shapes</title></rect>
+<rect x="130.0" y="472.0" width="336.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 256,784 of 305,693 uses (84.0%), 17 shapes</title></rect>
 <text class="seg" x="134.0" y="482.0">84.0%</text>
-<rect x="468.5" y="472.0" width="10.2" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 9,290 of 305,693 uses (3.0%), 7 shapes</title></rect>
+<rect x="468.5" y="472.0" width="10.2" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 9,290 of 305,693 uses (3.0%), 7 shapes</title></rect>
 <rect x="480.8" y="472.0" width="0.5" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 18 of 305,693 uses (0.0%), 1 shapes</title></rect>
 <rect x="480.8" y="472.0" width="50.2" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 39,601 of 305,693 uses (13.0%), 310 shapes</title></rect>
 <text class="small" x="484.8" y="482.0">13.0%</text>
-<rect x="557.0" y="472.0" width="82.5" height="14.0" rx="0" fill="#0aac23"><title>Supported: 1,475 of 7,035 uses (21.0%), 12 shapes</title></rect>
+<rect x="557.0" y="472.0" width="82.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,475 of 7,035 uses (21.0%), 12 shapes</title></rect>
 <text class="seg" x="561.0" y="482.0">21.0%</text>
 <rect x="641.5" y="472.0" width="316.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 5,560 of 7,035 uses (79.0%), 85 shapes</title></rect>
 <text class="small" x="645.5" y="482.0">79.0%</text>
 <text class="small" x="20" y="504">crystal</text>
-<rect x="130.0" y="492.0" width="206.4" height="14.0" rx="0" fill="#0aac23"><title>Supported: 134,114 of 259,338 uses (51.7%), 16 shapes</title></rect>
+<rect x="130.0" y="492.0" width="206.4" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 134,114 of 259,338 uses (51.7%), 16 shapes</title></rect>
 <text class="seg" x="134.0" y="502.0">51.7%</text>
 <rect x="338.4" y="492.0" width="192.6" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 125,224 of 259,338 uses (48.3%), 67 shapes</title></rect>
 <text class="small" x="342.4" y="502.0">48.3%</text>
-<rect x="557.0" y="492.0" width="377.8" height="14.0" rx="0" fill="#0aac23"><title>Supported: 3,716 of 3,943 uses (94.2%), 6 shapes</title></rect>
+<rect x="557.0" y="492.0" width="377.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 3,716 of 3,943 uses (94.2%), 6 shapes</title></rect>
 <text class="seg" x="561.0" y="502.0">94.2%</text>
-<rect x="936.8" y="492.0" width="19.9" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 214 of 3,943 uses (5.4%), 2 shapes</title></rect>
+<rect x="936.8" y="492.0" width="19.9" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 214 of 3,943 uses (5.4%), 2 shapes</title></rect>
 <rect x="958.7" y="492.0" width="0.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 13 of 3,943 uses (0.3%), 3 shapes</title></rect>
 <text class="small" x="20" y="524">scheme</text>
-<rect x="130.0" y="512.0" width="166.2" height="14.0" rx="0" fill="#0aac23"><title>Supported: 101,605 of 243,439 uses (41.7%), 3 shapes</title></rect>
+<rect x="130.0" y="512.0" width="166.2" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 101,605 of 243,439 uses (41.7%), 3 shapes</title></rect>
 <text class="seg" x="134.0" y="522.0">41.7%</text>
-<rect x="298.2" y="512.0" width="88.0" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 54,390 of 243,439 uses (22.3%), 1 shapes</title></rect>
+<rect x="298.2" y="512.0" width="88.0" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 54,390 of 243,439 uses (22.3%), 1 shapes</title></rect>
 <text class="seg" x="302.2" y="522.0">22.3%</text>
-<rect x="388.2" y="512.0" width="78.9" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 48,872 of 243,439 uses (20.1%), 1 shapes</title></rect>
+<rect x="388.2" y="512.0" width="78.9" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 48,872 of 243,439 uses (20.1%), 1 shapes</title></rect>
 <text class="seg" x="392.2" y="522.0">20.1%</text>
 <rect x="469.1" y="512.0" width="61.9" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 38,572 of 243,439 uses (15.8%), 7 shapes</title></rect>
 <text class="small" x="473.1" y="522.0">15.8%</text>
-<rect x="557.0" y="512.0" width="375.8" height="14.0" rx="0" fill="#0aac23"><title>Supported: 494 of 527 uses (93.7%), 8 shapes</title></rect>
+<rect x="557.0" y="512.0" width="375.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 494 of 527 uses (93.7%), 8 shapes</title></rect>
 <text class="seg" x="561.0" y="522.0">93.7%</text>
 <rect x="934.8" y="512.0" width="23.2" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 33 of 527 uses (6.3%), 12 shapes</title></rect>
 <text class="small" x="20" y="544">tcl</text>
-<rect x="130.0" y="532.0" width="303.9" height="14.0" rx="0" fill="#0aac23"><title>Supported: 133,019 of 175,229 uses (75.9%), 14 shapes</title></rect>
+<rect x="130.0" y="532.0" width="303.9" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 133,019 of 175,229 uses (75.9%), 14 shapes</title></rect>
 <text class="seg" x="134.0" y="542.0">75.9%</text>
-<rect x="435.9" y="532.0" width="1.9" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 1,694 of 175,229 uses (1.0%), 1 shapes</title></rect>
-<rect x="439.8" y="532.0" width="25.6" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 12,008 of 175,229 uses (6.9%), 3 shapes</title></rect>
+<rect x="435.9" y="532.0" width="1.9" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 1,694 of 175,229 uses (1.0%), 1 shapes</title></rect>
+<rect x="439.8" y="532.0" width="25.6" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 12,008 of 175,229 uses (6.9%), 3 shapes</title></rect>
 <rect x="467.4" y="532.0" width="3.7" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 2,474 of 175,229 uses (1.4%), 1 shapes</title></rect>
 <rect x="473.1" y="532.0" width="57.9" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 26,034 of 175,229 uses (14.9%), 311 shapes</title></rect>
 <text class="small" x="477.1" y="542.0">14.9%</text>
-<rect x="557.0" y="532.0" width="360.7" height="14.0" rx="0" fill="#0aac23"><title>Supported: 1,862 of 2,069 uses (90.0%), 7 shapes</title></rect>
+<rect x="557.0" y="532.0" width="360.7" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,862 of 2,069 uses (90.0%), 7 shapes</title></rect>
 <text class="seg" x="561.0" y="542.0">90.0%</text>
-<rect x="919.7" y="532.0" width="8.3" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 53 of 2,069 uses (2.6%), 1 shapes</title></rect>
+<rect x="919.7" y="532.0" width="8.3" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 53 of 2,069 uses (2.6%), 1 shapes</title></rect>
 <rect x="930.0" y="532.0" width="28.0" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 154 of 2,069 uses (7.4%), 27 shapes</title></rect>
 <text class="small" x="20" y="564">cobol</text>
-<rect x="130.0" y="552.0" width="399.3" height="14.0" rx="0" fill="#0aac23"><title>Supported: 166,514 of 167,240 uses (99.6%), 24 shapes</title></rect>
+<rect x="130.0" y="552.0" width="399.3" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 166,514 of 167,240 uses (99.6%), 24 shapes</title></rect>
 <text class="seg" x="134.0" y="562.0">99.6%</text>
 <rect x="531.3" y="552.0" width="0.5" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 682 of 167,240 uses (0.4%), 5 shapes</title></rect>
 <rect x="532.9" y="552.0" width="0.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 44 of 167,240 uses (0.0%), 3 shapes</title></rect>
-<rect x="557.0" y="552.0" width="398.6" height="14.0" rx="0" fill="#0aac23"><title>Supported: 3,609 of 3,631 uses (99.4%), 6 shapes</title></rect>
+<rect x="557.0" y="552.0" width="398.6" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 3,609 of 3,631 uses (99.4%), 6 shapes</title></rect>
 <text class="seg" x="561.0" y="562.0">99.4%</text>
 <rect x="957.6" y="552.0" width="0.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 22 of 3,631 uses (0.6%), 1 shapes</title></rect>
 <text class="small" x="20" y="584">nim</text>
-<rect x="130.0" y="572.0" width="399.5" height="14.0" rx="0" fill="#0aac23"><title>Supported: 161,721 of 162,341 uses (99.6%), 8 shapes</title></rect>
+<rect x="130.0" y="572.0" width="399.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 161,721 of 162,341 uses (99.6%), 8 shapes</title></rect>
 <text class="seg" x="134.0" y="582.0">99.6%</text>
 <rect x="531.5" y="572.0" width="0.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 620 of 162,341 uses (0.4%), 4 shapes</title></rect>
-<rect x="557.0" y="572.0" width="367.3" height="14.0" rx="0" fill="#0aac23"><title>Supported: 4,003 of 4,368 uses (91.6%), 10 shapes</title></rect>
+<rect x="557.0" y="572.0" width="367.3" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 4,003 of 4,368 uses (91.6%), 10 shapes</title></rect>
 <text class="seg" x="561.0" y="582.0">91.6%</text>
-<rect x="926.3" y="572.0" width="3.8" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 63 of 4,368 uses (1.4%), 3 shapes</title></rect>
+<rect x="926.3" y="572.0" width="3.8" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 63 of 4,368 uses (1.4%), 3 shapes</title></rect>
 <rect x="932.1" y="572.0" width="25.9" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 302 of 4,368 uses (6.9%), 40 shapes</title></rect>
 <text class="small" x="20" y="604">fortran</text>
-<rect x="130.0" y="592.0" width="226.4" height="14.0" rx="0" fill="#0aac23"><title>Supported: 83,265 of 146,916 uses (56.7%), 10 shapes</title></rect>
+<rect x="130.0" y="592.0" width="226.4" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 83,265 of 146,916 uses (56.7%), 10 shapes</title></rect>
 <text class="seg" x="134.0" y="602.0">56.7%</text>
-<rect x="358.4" y="592.0" width="47.8" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 18,160 of 146,916 uses (12.4%), 1 shapes</title></rect>
+<rect x="358.4" y="592.0" width="47.8" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 18,160 of 146,916 uses (12.4%), 1 shapes</title></rect>
 <text class="seg" x="362.4" y="602.0">12.4%</text>
-<rect x="408.2" y="592.0" width="0.5" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 65 of 146,916 uses (0.0%), 3 shapes</title></rect>
+<rect x="408.2" y="592.0" width="0.5" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 65 of 146,916 uses (0.0%), 3 shapes</title></rect>
 <rect x="408.4" y="592.0" width="3.1" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 1,858 of 146,916 uses (1.3%), 1 shapes</title></rect>
 <rect x="413.5" y="592.0" width="117.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 43,568 of 146,916 uses (29.7%), 99 shapes</title></rect>
 <text class="small" x="417.5" y="602.0">29.7%</text>
-<rect x="557.0" y="592.0" width="234.8" height="14.0" rx="0" fill="#0aac23"><title>Supported: 9,248 of 15,738 uses (58.8%), 11 shapes</title></rect>
+<rect x="557.0" y="592.0" width="234.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 9,248 of 15,738 uses (58.8%), 11 shapes</title></rect>
 <text class="seg" x="561.0" y="602.0">58.8%</text>
-<rect x="793.8" y="592.0" width="34.7" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 1,434 of 15,738 uses (9.1%), 3 shapes</title></rect>
+<rect x="793.8" y="592.0" width="34.7" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 1,434 of 15,738 uses (9.1%), 3 shapes</title></rect>
 <rect x="830.5" y="592.0" width="127.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 5,056 of 15,738 uses (32.1%), 36 shapes</title></rect>
 <text class="small" x="834.5" y="602.0">32.1%</text>
 <text class="small" x="20" y="624">elixir</text>
-<rect x="130.0" y="612.0" width="145.6" height="14.0" rx="0" fill="#0aac23"><title>Supported: 48,821 of 133,328 uses (36.6%), 16 shapes</title></rect>
+<rect x="130.0" y="612.0" width="145.6" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 48,821 of 133,328 uses (36.6%), 16 shapes</title></rect>
 <text class="seg" x="134.0" y="622.0">36.6%</text>
-<rect x="277.6" y="612.0" width="0.5" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 109 of 133,328 uses (0.1%), 1 shapes</title></rect>
+<rect x="277.6" y="612.0" width="0.5" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 109 of 133,328 uses (0.1%), 1 shapes</title></rect>
 <rect x="277.9" y="612.0" width="253.1" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 84,398 of 133,328 uses (63.3%), 232 shapes</title></rect>
 <text class="small" x="281.9" y="622.0">63.3%</text>
-<rect x="557.0" y="612.0" width="361.7" height="14.0" rx="0" fill="#0aac23"><title>Supported: 1,388 of 1,538 uses (90.2%), 12 shapes</title></rect>
+<rect x="557.0" y="612.0" width="361.7" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,388 of 1,538 uses (90.2%), 12 shapes</title></rect>
 <text class="seg" x="561.0" y="622.0">90.2%</text>
 <rect x="920.7" y="612.0" width="37.3" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 150 of 1,538 uses (9.8%), 55 shapes</title></rect>
 <text class="small" x="20" y="644">scala</text>
-<rect x="130.0" y="632.0" width="268.9" height="14.0" rx="0" fill="#0aac23"><title>Supported: 76,183 of 113,323 uses (67.2%), 10 shapes</title></rect>
+<rect x="130.0" y="632.0" width="268.9" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 76,183 of 113,323 uses (67.2%), 10 shapes</title></rect>
 <text class="seg" x="134.0" y="642.0">67.2%</text>
-<rect x="400.9" y="632.0" width="0.5" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 644 of 113,323 uses (0.6%), 2 shapes</title></rect>
+<rect x="400.9" y="632.0" width="0.5" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 644 of 113,323 uses (0.6%), 2 shapes</title></rect>
 <rect x="403.2" y="632.0" width="127.8" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 36,496 of 113,323 uses (32.2%), 75 shapes</title></rect>
 <text class="small" x="407.2" y="642.0">32.2%</text>
-<rect x="557.0" y="632.0" width="400.9" height="14.0" rx="0" fill="#0aac23"><title>Supported: 7,186 of 7,187 uses (100%), 4 shapes</title></rect>
+<rect x="557.0" y="632.0" width="400.9" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 7,186 of 7,187 uses (100%), 4 shapes</title></rect>
 <text class="seg" x="561.0" y="642.0">100%</text>
 <rect x="959.9" y="632.0" width="0.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 1 of 7,187 uses (0.0%), 1 shapes</title></rect>
 <text class="small" x="20" y="664">haskell</text>
-<rect x="130.0" y="652.0" width="197.5" height="14.0" rx="0" fill="#0aac23"><title>Supported: 43,103 of 87,076 uses (49.5%), 13 shapes</title></rect>
+<rect x="130.0" y="652.0" width="197.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 43,103 of 87,076 uses (49.5%), 13 shapes</title></rect>
 <text class="seg" x="134.0" y="662.0">49.5%</text>
-<rect x="329.5" y="652.0" width="68.2" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 15,177 of 87,076 uses (17.4%), 1 shapes</title></rect>
+<rect x="329.5" y="652.0" width="68.2" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 15,177 of 87,076 uses (17.4%), 1 shapes</title></rect>
 <text class="seg" x="333.5" y="662.0">17.4%</text>
-<rect x="399.7" y="652.0" width="8.5" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 2,272 of 87,076 uses (2.6%), 3 shapes</title></rect>
+<rect x="399.7" y="652.0" width="8.5" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 2,272 of 87,076 uses (2.6%), 3 shapes</title></rect>
 <rect x="410.2" y="652.0" width="5.4" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 1,609 of 87,076 uses (1.8%), 1 shapes</title></rect>
 <rect x="417.7" y="652.0" width="113.3" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 24,915 of 87,076 uses (28.6%), 117 shapes</title></rect>
 <text class="small" x="421.7" y="662.0">28.6%</text>
-<rect x="557.0" y="652.0" width="291.1" height="14.0" rx="0" fill="#0aac23"><title>Supported: 5,211 of 7,166 uses (72.7%), 8 shapes</title></rect>
+<rect x="557.0" y="652.0" width="291.1" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 5,211 of 7,166 uses (72.7%), 8 shapes</title></rect>
 <text class="seg" x="561.0" y="662.0">72.7%</text>
-<rect x="850.1" y="652.0" width="97.2" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 1,764 of 7,166 uses (24.6%), 1 shapes</title></rect>
+<rect x="850.1" y="652.0" width="97.2" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 1,764 of 7,166 uses (24.6%), 1 shapes</title></rect>
 <text class="seg" x="854.1" y="662.0">24.6%</text>
 <rect x="949.3" y="652.0" width="8.7" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 191 of 7,166 uses (2.7%), 15 shapes</title></rect>
 <text class="small" x="20" y="684">pli</text>
-<rect x="130.0" y="672.0" width="134.7" height="14.0" rx="0" fill="#0aac23"><title>Supported: 23,292 of 68,687 uses (33.9%), 8 shapes</title></rect>
+<rect x="130.0" y="672.0" width="134.7" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 23,292 of 68,687 uses (33.9%), 8 shapes</title></rect>
 <text class="seg" x="134.0" y="682.0">33.9%</text>
 <rect x="266.7" y="672.0" width="264.3" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 45,395 of 68,687 uses (66.1%), 2 shapes</title></rect>
 <text class="small" x="270.7" y="682.0">66.1%</text>
-<rect x="557.0" y="672.0" width="401.0" height="14.0" rx="0" fill="#0aac23"><title>Supported: 7,746 of 7,746 uses (100%), 2 shapes</title></rect>
+<rect x="557.0" y="672.0" width="401.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 7,746 of 7,746 uses (100%), 2 shapes</title></rect>
 <text class="seg" x="561.0" y="682.0">100%</text>
 <text class="small" x="20" y="704">powershell</text>
-<rect x="130.0" y="692.0" width="309.1" height="14.0" rx="0" fill="#0aac23"><title>Supported: 56,758 of 73,525 uses (77.2%), 23 shapes</title></rect>
+<rect x="130.0" y="692.0" width="309.1" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 56,758 of 73,525 uses (77.2%), 23 shapes</title></rect>
 <text class="seg" x="134.0" y="702.0">77.2%</text>
-<rect x="441.1" y="692.0" width="10.5" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 2,285 of 73,525 uses (3.1%), 5 shapes</title></rect>
+<rect x="441.1" y="692.0" width="10.5" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 2,285 of 73,525 uses (3.1%), 5 shapes</title></rect>
 <rect x="453.6" y="692.0" width="77.4" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 14,482 of 73,525 uses (19.7%), 251 shapes</title></rect>
 <text class="small" x="457.6" y="702.0">19.7%</text>
-<rect x="557.0" y="692.0" width="91.5" height="14.0" rx="0" fill="#0aac23"><title>Supported: 100 of 431 uses (23.2%), 8 shapes</title></rect>
+<rect x="557.0" y="692.0" width="91.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 100 of 431 uses (23.2%), 8 shapes</title></rect>
 <text class="seg" x="561.0" y="702.0">23.2%</text>
-<rect x="650.5" y="692.0" width="183.1" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 198 of 431 uses (45.9%), 5 shapes</title></rect>
+<rect x="650.5" y="692.0" width="183.1" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 198 of 431 uses (45.9%), 5 shapes</title></rect>
 <text class="seg" x="654.5" y="702.0">45.9%</text>
 <rect x="835.6" y="692.0" width="122.4" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 133 of 431 uses (30.9%), 44 shapes</title></rect>
 <text class="small" x="839.6" y="702.0">30.9%</text>
 <text class="small" x="20" y="724">hlasm</text>
-<rect x="130.0" y="712.0" width="401.0" height="14.0" rx="0" fill="#0aac23"><title>Supported: 62,684 of 62,685 uses (100%), 8 shapes</title></rect>
+<rect x="130.0" y="712.0" width="401.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 62,684 of 62,685 uses (100%), 8 shapes</title></rect>
 <text class="seg" x="134.0" y="722.0">100%</text>
 <rect x="533.0" y="712.0" width="0.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 1 of 62,685 uses (0.0%), 1 shapes</title></rect>
-<rect x="557.0" y="712.0" width="401.0" height="14.0" rx="0" fill="#0aac23"><title>Supported: 7 of 7 uses (100%), 1 shapes</title></rect>
+<rect x="557.0" y="712.0" width="401.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 7 of 7 uses (100%), 1 shapes</title></rect>
 <text class="seg" x="561.0" y="722.0">100%</text>
 <text class="small" x="20" y="744">julia</text>
-<rect x="130.0" y="732.0" width="44.9" height="14.0" rx="0" fill="#0aac23"><title>Supported: 6,355 of 54,593 uses (11.6%), 7 shapes</title></rect>
-<text class="seg" x="134.0" y="742.0">11.6%</text>
-<rect x="176.9" y="732.0" width="1.9" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 530 of 54,593 uses (1.0%), 2 shapes</title></rect>
+<rect x="130.0" y="732.0" width="48.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 6,885 of 54,593 uses (12.6%), 9 shapes</title></rect>
+<text class="seg" x="134.0" y="742.0">12.6%</text>
 <rect x="180.8" y="732.0" width="350.2" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 47,708 of 54,593 uses (87.4%), 67 shapes</title></rect>
 <text class="small" x="184.8" y="742.0">87.4%</text>
-<rect x="557.0" y="732.0" width="324.8" height="14.0" rx="0" fill="#0aac23"><title>Supported: 90 of 111 uses (81.1%), 6 shapes</title></rect>
+<rect x="557.0" y="732.0" width="324.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 90 of 111 uses (81.1%), 6 shapes</title></rect>
 <text class="seg" x="561.0" y="742.0">81.1%</text>
 <rect x="883.8" y="732.0" width="74.2" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 21 of 111 uses (18.9%), 11 shapes</title></rect>
 <text class="small" x="887.8" y="742.0">18.9%</text>
 <text class="small" x="20" y="764">r</text>
-<rect x="130.0" y="752.0" width="322.4" height="14.0" rx="0" fill="#0aac23"><title>Supported: 41,823 of 51,954 uses (80.5%), 2 shapes</title></rect>
+<rect x="130.0" y="752.0" width="322.4" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 41,823 of 51,954 uses (80.5%), 2 shapes</title></rect>
 <text class="seg" x="134.0" y="762.0">80.5%</text>
 <rect x="454.4" y="752.0" width="76.6" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 10,131 of 51,954 uses (19.5%), 20 shapes</title></rect>
 <text class="small" x="458.4" y="762.0">19.5%</text>
-<rect x="557.0" y="752.0" width="235.5" height="14.0" rx="0" fill="#0aac23"><title>Supported: 33 of 56 uses (58.9%), 5 shapes</title></rect>
+<rect x="557.0" y="752.0" width="235.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 33 of 56 uses (58.9%), 5 shapes</title></rect>
 <text class="seg" x="561.0" y="762.0">58.9%</text>
 <rect x="794.5" y="752.0" width="163.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 23 of 56 uses (41.1%), 10 shapes</title></rect>
 <text class="small" x="798.5" y="762.0">41.1%</text>
 <text class="small" x="20" y="784">solidity</text>
-<rect x="130.0" y="772.0" width="378.5" height="14.0" rx="0" fill="#0aac23"><title>Supported: 31,974 of 33,867 uses (94.4%), 20 shapes</title></rect>
+<rect x="130.0" y="772.0" width="378.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 31,974 of 33,867 uses (94.4%), 20 shapes</title></rect>
 <text class="seg" x="134.0" y="782.0">94.4%</text>
-<rect x="510.5" y="772.0" width="0.9" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 246 of 33,867 uses (0.7%), 1 shapes</title></rect>
-<rect x="513.4" y="772.0" width="13.1" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 1,268 of 33,867 uses (3.7%), 2 shapes</title></rect>
+<rect x="510.5" y="772.0" width="0.9" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 246 of 33,867 uses (0.7%), 1 shapes</title></rect>
+<rect x="513.4" y="772.0" width="13.1" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 1,268 of 33,867 uses (3.7%), 2 shapes</title></rect>
 <rect x="528.5" y="772.0" width="2.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 379 of 33,867 uses (1.1%), 39 shapes</title></rect>
-<rect x="557.0" y="772.0" width="331.9" height="14.0" rx="0" fill="#0aac23"><title>Supported: 1,281 of 1,546 uses (82.9%), 8 shapes</title></rect>
+<rect x="557.0" y="772.0" width="331.9" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,281 of 1,546 uses (82.9%), 8 shapes</title></rect>
 <text class="seg" x="561.0" y="782.0">82.9%</text>
-<rect x="890.9" y="772.0" width="59.0" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 234 of 1,546 uses (15.1%), 1 shapes</title></rect>
+<rect x="890.9" y="772.0" width="59.0" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 234 of 1,546 uses (15.1%), 1 shapes</title></rect>
 <text class="seg" x="894.9" y="782.0">15.1%</text>
 <rect x="951.9" y="772.0" width="6.1" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 31 of 1,546 uses (2.0%), 5 shapes</title></rect>
 <text class="small" x="20" y="804">erlang</text>
-<rect x="130.0" y="792.0" width="352.5" height="14.0" rx="0" fill="#0aac23"><title>Supported: 25,176 of 28,619 uses (88.0%), 11 shapes</title></rect>
+<rect x="130.0" y="792.0" width="352.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 25,176 of 28,619 uses (88.0%), 11 shapes</title></rect>
 <text class="seg" x="134.0" y="802.0">88.0%</text>
 <rect x="484.5" y="792.0" width="7.7" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 692 of 28,619 uses (2.4%), 5 shapes</title></rect>
 <rect x="494.3" y="792.0" width="36.7" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 2,751 of 28,619 uses (9.6%), 54 shapes</title></rect>
-<rect x="557.0" y="792.0" width="401.0" height="14.0" rx="0" fill="#0aac23"><title>Supported: 338 of 338 uses (100%), 6 shapes</title></rect>
+<rect x="557.0" y="792.0" width="401.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 338 of 338 uses (100%), 6 shapes</title></rect>
 <text class="seg" x="561.0" y="802.0">100%</text>
 <text class="small" x="20" y="824">lua</text>
-<rect x="130.0" y="812.0" width="231.1" height="14.0" rx="0" fill="#0aac23"><title>Supported: 12,408 of 21,451 uses (57.8%), 7 shapes</title></rect>
+<rect x="130.0" y="812.0" width="231.1" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 12,408 of 21,451 uses (57.8%), 7 shapes</title></rect>
 <text class="seg" x="134.0" y="822.0">57.8%</text>
-<rect x="363.1" y="812.0" width="31.9" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 1,802 of 21,451 uses (8.4%), 3 shapes</title></rect>
+<rect x="363.1" y="812.0" width="31.9" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 1,802 of 21,451 uses (8.4%), 3 shapes</title></rect>
 <rect x="397.0" y="812.0" width="134.0" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 7,241 of 21,451 uses (33.8%), 44 shapes</title></rect>
 <text class="small" x="401.0" y="822.0">33.8%</text>
-<rect x="557.0" y="812.0" width="141.4" height="14.0" rx="0" fill="#0aac23"><title>Supported: 95 of 267 uses (35.6%), 3 shapes</title></rect>
+<rect x="557.0" y="812.0" width="141.4" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 95 of 267 uses (35.6%), 3 shapes</title></rect>
 <text class="seg" x="561.0" y="822.0">35.6%</text>
-<rect x="700.4" y="812.0" width="93.1" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 63 of 267 uses (23.6%), 1 shapes</title></rect>
+<rect x="700.4" y="812.0" width="93.1" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 63 of 267 uses (23.6%), 1 shapes</title></rect>
 <text class="seg" x="704.4" y="822.0">23.6%</text>
-<rect x="795.5" y="812.0" width="1.0" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 2 of 267 uses (0.7%), 1 shapes</title></rect>
+<rect x="795.5" y="812.0" width="1.0" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 2 of 267 uses (0.7%), 1 shapes</title></rect>
 <rect x="798.5" y="812.0" width="159.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 107 of 267 uses (40.1%), 2 shapes</title></rect>
 <text class="small" x="802.5" y="822.0">40.1%</text>
 <text class="small" x="20" y="844">ocaml</text>
-<rect x="130.0" y="832.0" width="327.1" height="14.0" rx="0" fill="#0aac23"><title>Supported: 11,014 of 13,487 uses (81.7%), 7 shapes</title></rect>
+<rect x="130.0" y="832.0" width="327.1" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 11,014 of 13,487 uses (81.7%), 7 shapes</title></rect>
 <text class="seg" x="134.0" y="842.0">81.7%</text>
 <rect x="459.1" y="832.0" width="71.9" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 2,473 of 13,487 uses (18.3%), 34 shapes</title></rect>
 <text class="small" x="463.1" y="842.0">18.3%</text>
-<rect x="557.0" y="832.0" width="350.3" height="14.0" rx="0" fill="#0aac23"><title>Supported: 868 of 993 uses (87.4%), 8 shapes</title></rect>
+<rect x="557.0" y="832.0" width="350.3" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 868 of 993 uses (87.4%), 8 shapes</title></rect>
 <text class="seg" x="561.0" y="842.0">87.4%</text>
 <rect x="909.3" y="832.0" width="48.7" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 125 of 993 uses (12.6%), 5 shapes</title></rect>
 <text class="small" x="913.3" y="842.0">12.6%</text>
 <text class="small" x="20" y="864">ada</text>
-<rect x="130.0" y="852.0" width="35.8" height="14.0" rx="0" fill="#0aac23"><title>Supported: 1,109 of 11,815 uses (9.4%), 2 shapes</title></rect>
-<rect x="167.8" y="852.0" width="114.4" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 3,413 of 11,815 uses (28.9%), 2 shapes</title></rect>
+<rect x="130.0" y="852.0" width="35.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,109 of 11,815 uses (9.4%), 2 shapes</title></rect>
+<rect x="167.8" y="852.0" width="114.4" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 3,413 of 11,815 uses (28.9%), 2 shapes</title></rect>
 <text class="seg" x="171.8" y="862.0">28.9%</text>
 <rect x="284.2" y="852.0" width="246.8" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 7,293 of 11,815 uses (61.7%), 8 shapes</title></rect>
 <text class="small" x="288.2" y="862.0">61.7%</text>
-<rect x="557.0" y="852.0" width="382.9" height="14.0" rx="0" fill="#0aac23"><title>Supported: 1,765 of 1,848 uses (95.5%), 3 shapes</title></rect>
+<rect x="557.0" y="852.0" width="382.9" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,765 of 1,848 uses (95.5%), 3 shapes</title></rect>
 <text class="seg" x="561.0" y="862.0">95.5%</text>
 <rect x="941.9" y="852.0" width="16.1" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 83 of 1,848 uses (4.5%), 2 shapes</title></rect>
 <text class="small" x="20" y="884">fsharp</text>
-<rect x="130.0" y="872.0" width="192.8" height="14.0" rx="0" fill="#0aac23"><title>Supported: 4,572 of 9,458 uses (48.3%), 4 shapes</title></rect>
+<rect x="130.0" y="872.0" width="192.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 4,572 of 9,458 uses (48.3%), 4 shapes</title></rect>
 <text class="seg" x="134.0" y="882.0">48.3%</text>
-<rect x="324.8" y="872.0" width="131.6" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 3,136 of 9,458 uses (33.2%), 5 shapes</title></rect>
+<rect x="324.8" y="872.0" width="131.6" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 3,136 of 9,458 uses (33.2%), 5 shapes</title></rect>
 <text class="seg" x="328.8" y="882.0">33.2%</text>
 <rect x="458.4" y="872.0" width="72.6" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 1,750 of 9,458 uses (18.5%), 21 shapes</title></rect>
 <text class="small" x="462.4" y="882.0">18.5%</text>
-<rect x="557.0" y="872.0" width="308.9" height="14.0" rx="0" fill="#0aac23"><title>Supported: 385 of 499 uses (77.2%), 3 shapes</title></rect>
+<rect x="557.0" y="872.0" width="308.9" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 385 of 499 uses (77.2%), 3 shapes</title></rect>
 <text class="seg" x="561.0" y="882.0">77.2%</text>
 <rect x="867.9" y="872.0" width="90.1" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 114 of 499 uses (22.8%), 1 shapes</title></rect>
 <text class="small" x="871.9" y="882.0">22.8%</text>
 <text class="small" x="20" y="904">rexx</text>
-<rect x="130.0" y="892.0" width="400.8" height="14.0" rx="0" fill="#0aac23"><title>Supported: 9,076 of 9,080 uses (100%), 12 shapes</title></rect>
+<rect x="130.0" y="892.0" width="400.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 9,076 of 9,080 uses (100%), 12 shapes</title></rect>
 <text class="seg" x="134.0" y="902.0">100%</text>
 <rect x="532.8" y="892.0" width="0.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 4 of 9,080 uses (0.0%), 1 shapes</title></rect>
-<rect x="557.0" y="892.0" width="401.0" height="14.0" rx="0" fill="#0aac23"><title>Supported: 6 of 6 uses (100%), 2 shapes</title></rect>
+<rect x="557.0" y="892.0" width="401.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 6 of 6 uses (100%), 2 shapes</title></rect>
 <text class="seg" x="561.0" y="902.0">100%</text>
 <text class="small" x="20" y="924">apex</text>
-<rect x="130.0" y="912.0" width="166.1" height="14.0" rx="0" fill="#0aac23"><title>Supported: 3,048 of 7,309 uses (41.7%), 24 shapes</title></rect>
+<rect x="130.0" y="912.0" width="166.1" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 3,048 of 7,309 uses (41.7%), 24 shapes</title></rect>
 <text class="seg" x="134.0" y="922.0">41.7%</text>
-<rect x="298.1" y="912.0" width="204.8" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 3,751 of 7,309 uses (51.3%), 1 shapes</title></rect>
+<rect x="298.1" y="912.0" width="204.8" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 3,751 of 7,309 uses (51.3%), 1 shapes</title></rect>
 <text class="seg" x="302.1" y="922.0">51.3%</text>
-<rect x="504.9" y="912.0" width="14.8" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 305 of 7,309 uses (4.2%), 7 shapes</title></rect>
+<rect x="504.9" y="912.0" width="14.8" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 305 of 7,309 uses (4.2%), 7 shapes</title></rect>
 <rect x="521.7" y="912.0" width="9.3" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 205 of 7,309 uses (2.8%), 25 shapes</title></rect>
-<rect x="557.0" y="912.0" width="401.0" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 2 of 2 uses (100%), 1 shapes</title></rect>
+<rect x="557.0" y="912.0" width="401.0" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 2 of 2 uses (100%), 1 shapes</title></rect>
 <text class="seg" x="561.0" y="922.0">100%</text>
 <text class="small" x="20" y="944">jcl</text>
-<rect x="130.0" y="932.0" width="388.6" height="14.0" rx="0" fill="#0aac23"><title>Supported: 3,440 of 3,549 uses (96.9%), 5 shapes</title></rect>
+<rect x="130.0" y="932.0" width="388.6" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 3,440 of 3,549 uses (96.9%), 5 shapes</title></rect>
 <text class="seg" x="134.0" y="942.0">96.9%</text>
 <rect x="520.6" y="932.0" width="10.4" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 109 of 3,549 uses (3.1%), 4 shapes</title></rect>
-<rect x="557.0" y="932.0" width="401.0" height="14.0" rx="0" fill="#0aac23"><title>Supported: 478 of 478 uses (100%), 2 shapes</title></rect>
+<rect x="557.0" y="932.0" width="401.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 478 of 478 uses (100%), 2 shapes</title></rect>
 <text class="seg" x="561.0" y="942.0">100%</text>
 <text class="small" x="20" y="964">csd</text>
 <text class="small" x="130" y="963">not written in the mined sources</text>
-<rect x="557.0" y="952.0" width="401.0" height="14.0" rx="0" fill="#0aac23"><title>Supported: 335 of 335 uses (100%), 4 shapes</title></rect>
+<rect x="557.0" y="952.0" width="401.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 335 of 335 uses (100%), 4 shapes</title></rect>
 <text class="seg" x="561.0" y="962.0">100%</text>
 <text class="small" x="20" y="984">bms</text>
 <text class="small" x="130" y="983">not written in the mined sources</text>

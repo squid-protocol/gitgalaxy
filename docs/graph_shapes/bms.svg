@@ -13,11 +13,11 @@
 <rect class="surface" width="980" height="222"/>
 <text class="title" x="20" y="28">bms: call and import shapes in real code, and what the shape catalog covers</text>
 <text class="sub" x="20" y="46">74 files in 0 repositories. One bar per shape, most-written first (log scale); colour = the shape's status in tests/graph_shapes/bms/catalog.toml.</text>
-<rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#0aac23"></rect>
+<rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#4f9be8"></rect>
 <text class="small" x="34.0" y="68.0">Supported</text>
-<rect x="99.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#fbb315"></rect>
+<rect x="99.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2f6aa8"></rect>
 <text class="small" x="113.8" y="68.0">Partly supported</text>
-<rect x="223.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#f18a59"></rect>
+<rect x="223.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#e5534b"></rect>
 <text class="small" x="237.0" y="68.0">Known gap</text>
 <rect x="302.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#6b6f7b"></rect>
 <text class="small" x="316.8" y="68.0">Out of contract</text>

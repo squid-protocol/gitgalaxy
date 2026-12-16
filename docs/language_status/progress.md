@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `6bd709183` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `1174f04fe` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -87,7 +87,7 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 4 | 0 | 52.2% (1109 of 2124) | 100.0% (2202 of 2202) | 859 | 325 |
 | **Total** | 158 | 75 | 29 | 0 | 46.3% (16525 of 35694) | 39.7% (36588 of 92212) | 8206 | 1465 |
-| `cics-crucible` (test estate, not in the total) | 139 | 69 | 13 | 0 | 31.8% (6265 of 19686) | 60.6% (19888 of 32796) | 4380 | 364 |
+| `cics-crucible` (test estate, not in the total) | 139 | 69 | 13 | 0 | 31.8% (6265 of 19686) | 60.6% (19888 of 32796) | 4427 | 365 |
 
 ## Capability ledger
 
@@ -163,11 +163,11 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-16T16:03:23Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-16T18:26:31Z.
 
 - `scope:core`: 20 open, 282 closed.
 - Milestone 28: 0 open, 51 closed.
-- Last 7 days: 10 opened, 4 closed, net -6 closed.
+- Last 7 days: 10 opened, 3 closed, net -7 closed.
 - ETA (open / net closure rate): **not converging**.
 
 ## 5. Gap Atlas

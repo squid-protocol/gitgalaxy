@@ -2135,6 +2135,38 @@
       "refused_by_name": false,
       "new_class": false,
       "summary": "HCSUB entered by a LINK that passes the COMMAREA as bytes, mode Q with no queue (the READQ TS without RESP abends AEYH): the GnuCOBOL oracle leaves the program's writes in the caller's bytes (CA-TRAIL(1:1) 's', CA-COUNT +1), the Java port leaves the caller's bytes as they were, so the bytes compare differs (inputs lb-hex-q-20 and lb-hex-q-23 of the survivor attack, not added to the case). The harness drops the final COMMAREA of a task with an ABEND event, so no case scenario sees it; IBM does not say what a LINK caller holds after the linked program abends, so which side is right is not settled. It keeps four HCSUB mutants (51e10481ed, 71f74902ce, 21093fb932, 0628907df3) stated harness-gap."
+    },
+    {
+      "id": "P142",
+      "estate": null,
+      "found_by": "sibling sweep",
+      "after_round": 9,
+      "side": "harness",
+      "class": "oracle-model",
+      "programs": [
+        "hcfpar"
+      ],
+      "issue": 11188,
+      "fixed_by": null,
+      "refused_by_name": true,
+      "new_class": false,
+      "summary": "A RUN TRANSID child that writes a TS queue cannot be dispatched: the harness refuses a child's WRITEQ TS by name (register X18, ggcics.c child_may), although X18 runs the child to its end before the parent resumes. HCFPAR's child HCFCHD writes one, so no scenario can show a child completing: WS-TOK2 = WS-TOK true, COMPSTATUS NORMAL true and COMPSTATUS ABEND false stay untaken (cics-crucible hc-fetch-child)."
+    },
+    {
+      "id": "P143",
+      "estate": null,
+      "found_by": "sibling sweep",
+      "after_round": 9,
+      "side": "runtime",
+      "class": "cics-command",
+      "programs": [
+        "hcfpar"
+      ],
+      "issue": 11188,
+      "fixed_by": null,
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "CicsSpec has no default abend code for TRANSIDERR, so the port of a RUN TRANSID without RESP does not behave as a CICS abend when the planned TRANSIDERR is raised: Java throws IllegalArgumentException 'no abend code known for condition TRANSIDERR' (cics-crucible hc-fetch-child, HCFPAR mode N; the WHEN 'N' arm stays untaken)."
     }
   ]
 }

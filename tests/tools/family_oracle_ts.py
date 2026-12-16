@@ -306,6 +306,86 @@ class _JavaTestFile(NamedTuple):
     declared: frozenset[str]  # the method names the file declares
 
 
+_RUST_TEST_FAMILY = (
+    "def_test",
+    "test",
+    (
+        "a site that engages a testing framework: a test, bench, fixture or mock attribute, a std assertion macro (not"
+        " debug_assert, the runtime guard), a framework macro or call the file imports or names by its crate"
+        " (matchers add none)"
+    ),
+    "test",
+)
+# Attribute names (the last path segment, so `#[tokio::test]` is `test`) that declare a test, a case, a fixture or a mock.
+_RUST_TEST_ATTRIBUTES = frozenset(
+    [
+        "test",
+        "bench",
+        "should_panic",
+        "rstest",
+        "fixture",
+        "case",
+        "test_case",
+        "wasm_bindgen_test",
+        "quickcheck",
+        "automock",
+    ]
+)
+_RUST_STD_ASSERTS = frozenset({"assert", "assert_eq", "assert_ne"})
+_RUST_TEST_CRATES = frozenset(
+    [
+        "tokio_test",
+        "serde_test",
+        "mockall",
+        "proptest",
+        "quickcheck",
+        "rstest",
+        "insta",
+        "assert_matches",
+        "claims",
+        "pretty_assertions",
+    ]
+)
+_RUST_TEST_MATCHER_MODULES = frozenset({"predicate", "predicates", "strategy"})
+# What a glob import of one of those crates (`use proptest::prelude::*`) can have brought in.
+_RUST_TEST_WORDS = frozenset(
+    [
+        "assert_ok",
+        "assert_err",
+        "assert_some",
+        "assert_none",
+        "assert_pending",
+        "assert_ready",
+        "assert_ready_eq",
+        "assert_ready_ok",
+        "assert_ready_err",
+        "assert_matches",
+        "assert_snapshot",
+        "assert_debug_snapshot",
+        "assert_json_snapshot",
+        "assert_yaml_snapshot",
+        "assert_tokens",
+        "assert_ser_tokens",
+        "assert_de_tokens",
+        "assert_ser_tokens_error",
+        "assert_de_tokens_error",
+        "prop_assert",
+        "prop_assert_eq",
+        "prop_assert_ne",
+        "prop_assume",
+        "proptest",
+        "quickcheck",
+        "mock",
+    ]
+)
+
+
+class _RustTestFile(NamedTuple):
+    bound: dict[str, bool]  # a `use`d name -> it is a testing framework's (and not a matcher)
+    wildcard: bool  # `use <framework>::*;` or `#[macro_use] extern crate <framework>;`
+    declared: frozenset[str]  # the functions and macros the file declares
+
+
 @dataclass(frozen=True)
 class Spec:
     ts_name: str
@@ -1207,6 +1287,149 @@ def _java_test_declaration(fn, file: _JavaTestFile) -> str | None:
     return None if any(_java_test_annotation(m, file) for m in annotations) else "testX()"
 
 
+def _rust_use_leaves(node, prefix: tuple[str, ...]):
+    """`(path segments, the name the `use` binds or None for a glob)` for every leaf of a use tree."""
+    t = node.type
+    if t == "scoped_use_list":
+        path = node.child_by_field_name("path")
+        if path is not None:
+            prefix += tuple(filter(None, _text(path).split("::")))
+        node, t = node.child_by_field_name("list"), "use_list"
+    if t == "use_list":
+        for child in node.named_children:
+            yield from _rust_use_leaves(child, prefix)
+    elif t == "use_wildcard":
+        yield prefix + tuple(filter(None, _text(node).rstrip("*").split("::"))), None
+    elif t == "use_as_clause":
+        path = prefix + tuple(filter(None, _text(node.child_by_field_name("path")).split("::")))
+        yield path, _text(node.child_by_field_name("alias"))
+    elif t in ("identifier", "scoped_identifier", "self", "crate"):
+        path = prefix + tuple(filter(None, _text(node).split("::")))
+        if len(path) > 1 and path[-1] == "self":
+            path = path[:-1]
+        yield path, path[-1]
+
+
+def _rust_test_file(root) -> _RustTestFile:
+    """What the file under `root` imports and declares, as far as a `test` site depends on it."""
+    bound: dict[str, bool] = {}
+    wildcard = False
+    declared: set[str] = set()
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node.type in ("function_item", "macro_definition"):
+            declared.add(_text(node.child_by_field_name("name")))
+        if node.type == "extern_crate_declaration":
+            name = _text(node.child_by_field_name("name"))
+            # `#[macro_use]` is the declaration's own child in newer packs, its preceding sibling in older ones
+            attrs = [c for c in (node.prev_named_sibling, node.child_by_field_name("attributes")) if c is not None]
+            wildcard |= name in _RUST_TEST_CRATES and any("macro_use" in _text(a) for a in attrs)
+        if node.type != "use_declaration":
+            stack.extend(node.children)
+            continue
+        for path, name in _rust_use_leaves(node.child_by_field_name("argument"), ()):
+            framework = bool(path) and path[0] in _RUST_TEST_CRATES
+            framework = framework and not _RUST_TEST_MATCHER_MODULES.intersection(path)
+            if name is None:
+                wildcard |= framework
+            else:
+                bound[name] = framework
+    return _RustTestFile(bound, wildcard, frozenset(declared))
+
+
+def _rust_cfg_test(tree) -> bool:
+    """A `cfg(...)` predicate names `test` outside a `not(...)`."""
+    negated = False
+    for child in tree.children:
+        if child.type == "identifier":
+            if _text(child) == "test":
+                return True
+            negated = _text(child) == "not"
+        elif child.type == "token_tree":
+            if not negated and _rust_cfg_test(child):
+                return True
+            negated = False
+    return False
+
+
+def _rust_test_attribute(item) -> str | None:
+    """The `test` token an `attribute_item` is a site of. A parameter's marker (`#[case] x: u8`) declares nothing."""
+    owner = item.parent
+    if owner is not None and owner.type == "attributes":  # the field wrapper newer packs add
+        owner = owner.parent
+    if owner is not None and owner.type in ("parameter", "parameters"):
+        return None
+    attr = next((c for c in item.named_children if c.type == "attribute"), None)
+    if attr is None or not attr.named_children:
+        return None
+    name = _text(attr.named_children[0]).rsplit("::", 1)[-1].strip()
+    if name == "cfg":
+        tree = next((c for c in attr.named_children if c.type == "token_tree"), None)
+        return "#[cfg(test)]" if tree is not None and _rust_cfg_test(tree) else None
+    return f"#[{name}]" if name in _RUST_TEST_ATTRIBUTES else None
+
+
+def _rust_test_name(path: list[str], file: _RustTestFile) -> str | None:
+    """The framework name a macro or function path `a::b::c` reaches: by its crate, or by what a `use` binds."""
+    path = [seg for seg in path if seg]
+    if not path or _RUST_TEST_MATCHER_MODULES.intersection(path) or path[-1][:1].isupper():
+        return None  # a matcher, or an enum variant (`Token::Str(..)` is data, not a call)
+    head = path[0]
+    if head in file.bound:
+        return path[-1] if file.bound[head] else None
+    if len(path) > 1:
+        return path[-1] if head in _RUST_TEST_CRATES else None
+    if head in file.declared:
+        return None
+    return head if file.wildcard and head in _RUST_TEST_WORDS else None
+
+
+def _rust_test_macro(path: list[str], file: _RustTestFile) -> str | None:
+    name = path[-1]
+    if name in _RUST_STD_ASSERTS and (len(path) == 1 or path[0] in ("std", "core")):
+        return f"{name}!"
+    hit = _rust_test_name(path, file)
+    return f"{hit}!" if hit else None
+
+
+def _rust_test_site(node, file: _RustTestFile) -> str | None:
+    t = node.type
+    if t == "attribute_item":
+        return _rust_test_attribute(node)
+    if t == "macro_invocation":
+        return _rust_test_macro(_text(node.child_by_field_name("macro")).split("::"), file)
+    if t == "call_expression":
+        fn = node.child_by_field_name("function")
+        if fn is None or fn.type not in ("identifier", "scoped_identifier", "generic_function"):
+            return None  # a method call: a chain's later calls add none
+        hit = _rust_test_name(re.sub(r"<.*>", "", "".join(_text(fn).split())).split("::"), file)
+        return f"{hit}(" if hit else None
+    if t == "identifier" and node.parent is not None and node.parent.type == "token_tree":
+        # inside another macro's token tree (`select!`) the grammar has only tokens: `name ! (..)`
+        bang = node.next_sibling
+        if bang is None or bang.type != "!" or bang.next_sibling is None or bang.next_sibling.type != "token_tree":
+            return None
+        path, prev = [_text(node)], node.prev_sibling
+        while prev is not None and prev.type == "::" and prev.prev_sibling is not None:
+            path.insert(0, _text(prev.prev_sibling))
+            prev = prev.prev_sibling.prev_sibling
+        return _rust_test_macro(path, file)
+    return None
+
+
+def _rust_test_declarations(fn, file: _RustTestFile) -> list[str]:
+    """The attributes above `fn` that are sites (the grammar's siblings; a newer pack's are children, which the walk reads)."""
+    sites: list[str] = []
+    prev = fn.prev_named_sibling
+    while prev is not None and (prev.type == "attribute_item" or "comment" in prev.type):
+        site = _rust_test_site(prev, file)
+        if site:
+            sites.append(site)
+        prev = prev.prev_named_sibling
+    return sites
+
+
 class TreeSitterOracle:
     def __init__(self, spec: Spec) -> None:
         self.spec = spec
@@ -1214,16 +1437,17 @@ class TreeSitterOracle:
         rows = _COMMON_FAMILIES + ((_JS_TEST_FAMILY,) if spec.ts_name in _JS_LANGS else ())
         rows += (_GO_TEST_FAMILY,) if spec.ts_name == "go" else ()
         rows += (_JAVA_TEST_FAMILY,) if spec.ts_name == "java" else ()
+        rows += (_RUST_TEST_FAMILY,) if spec.ts_name == "rust" else ()
         self.families = tuple(Family(*f) for f in rows if f[0] not in spec.skip_families)
         self._parser: Any = None
-        self._java_file: tuple[bytes, _JavaTestFile] | None = None  # the last file read, by its bytes
+        self._file: tuple[bytes, Any] | None = None  # the last file's test context, by its bytes
 
-    def _java_context(self, node) -> _JavaTestFile:
+    def _file_context(self, node, read):
         while node.parent is not None:
             node = node.parent
-        if self._java_file is None or self._java_file[0] != node.text:
-            self._java_file = (node.text, _java_test_file(node))
-        return self._java_file[1]
+        if self._file is None or self._file[0] != node.text:
+            self._file = (node.text, read(node))
+        return self._file[1]
 
     def index(self, text: str) -> dict:
         if self._parser is None:
@@ -1246,6 +1470,8 @@ class TreeSitterOracle:
                     while prev is not None and (prev.type in ("attribute_item", "decorator") or "comment" in prev.type):
                         index.setdefault((name, prev.start_point[0] + 1), node)
                         prev = prev.prev_named_sibling
+                    for own in _own_attributes(node):  # newer packs: those lines are inside the node
+                        index.setdefault((name, own.start_point[0] + 1), node)
             elif node.type in self.spec.closure_types and self.spec.ts_name in ("javascript", "typescript"):
                 name, lines = _assigned_name(node)
                 if not name:
@@ -1274,7 +1500,11 @@ class TreeSitterOracle:
             declared = _go_test_declaration(fn, go_packages)
             if declared:
                 add("test", declared)
-        java_file = self._java_context(fn) if spec.ts_name == "java" else None
+        java_file = self._file_context(fn, _java_test_file) if spec.ts_name == "java" else None
+        rust_file = self._file_context(fn, _rust_test_file) if spec.ts_name == "rust" else None
+        if rust_file is not None:
+            for declared in _rust_test_declarations(fn, rust_file):
+                add("test", declared)
         if java_file is not None:
             declared = _java_test_declaration(fn, java_file)
             if declared:
@@ -1294,6 +1524,8 @@ class TreeSitterOracle:
                 site = _java_test_call(node, java_file)
             elif java_file is not None and t in ("marker_annotation", "annotation"):
                 site = _java_test_annotation(node, java_file)
+            elif rust_file is not None:
+                site = _rust_test_site(node, rust_file)
             if site:
                 add("test", site)
             if t in spec.branch_types:

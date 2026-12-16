@@ -223,6 +223,15 @@ paths:
 * **A committed baseline keyed on a built regex embeds no `unicodedata` output** (the table differs by interpreter,
   #11042).
 
+## Attribution, fault and scratch traps (2026-12-16)
+
+* **A per-function count that disagrees with a direct run of the rule may be attribution, not the rule:** check the
+  neighbouring functions' counts before changing a regex or an oracle (#11152).
+* **A new `FAULT_COMMANDS` member also needs a row in `tests/cobol_mainframe/test_strengthen_loop.py`** (`_FAULT_RESP` /
+  `_NAMELESS`), or its parametrized test fails (#11177).
+* **A scratch script named like a stdlib module** (the `ast` or `dis` module, say) beside an import of `family_oracle_ts` fails with a
+  misleading "partially initialized module" error (#11180).
+
 ## Det port, cobolrt and CICS case traps (2026-12-14)
 
 * **Moving emitted code into the cobolrt runtime breaks tests** that pin `det/program.py` source text or list det helper

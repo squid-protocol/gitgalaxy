@@ -915,3 +915,10 @@ zig is covered there because its shield is per line.
 `tests/test_string_mask_planned_debt_multiline_9640.py` is the `planned_debt` twin of the `fragile_debt` probe above, with the same 35 languages
 and the same stated absences (acs, zscript, css, haskell, pli, yacc, embedded_python). Each probe counts 0 on the default engine and at least 1 under
 `unmasked_engine()`. No engine change was needed.
+
+### dead_code on a multi-line string (#9640, 2026-12-16)
+
+`tests/test_string_mask_dead_code_multiline_9640.py` is the `dead_code` twin of the `planned_debt` probe above, with a commented-out statement per language
+in that language's comment style (`// return x;`, `# def foo`, `-- SELECT 1;`, `(* let x = 1 in *)`). 35 languages; each probe counts 0 on the default engine
+and at least 1 under `unmasked_engine()`. No engine change was needed. Stated absences: the planned_debt set (acs, zscript, css, haskell, pli, yacc,
+embedded_python) plus python, where no tried payload counted on the unmasked engine, so a probe would be vacuous.

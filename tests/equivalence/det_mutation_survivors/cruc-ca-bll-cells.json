@@ -871,13 +871,27 @@
    "line": 255,
    "before": "caBack = ca::toCaller;",
    "after": "/* caBack = ca::toCaller; */",
-   "verdict": "equivalent",
-   "reason": "CABLL never names DFHCOMMAREA in its PROCEDURE DIVISION, so the hand-back returns the area the caller passed: the same 4 bytes (a typed DTO shorter than 4 is at most re-set space-padded, the same area)",
+   "verdict": "harness-gap",
+   "reason": "the typed COMMAREA (DTO) in/out path alters the DTO the caller holds (a short value is written back padded); typed-commarea runs on Java and facade compared equal because the harness reads no caller DTO after a RETURN with no COMMAREA; the linked sibling case's scenarios did not observe it either",
    "tried": [
+    "commarea-entry",
+    "dto-entry-text",
+    "entry-only-2",
+    "entry-only-4",
+    "link-bytes-2",
+    "link-bytes-4",
+    "link-bytes-6",
+    "lu2-eoc-receive",
+    "mode-other",
+    "mode-short",
+    "sendtext-invreq",
     "try-bytes-4",
     "try-dto-abend",
     "try-dto-two",
-    "try-hex-2"
+    "try-hex-2",
+    "typed-commarea-abcd",
+    "typed-commarea-short",
+    "writeq-expired"
    ]
   },
   {

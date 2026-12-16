@@ -548,8 +548,9 @@ class WebCommands:
         if form in ("READ", "STARTBROWSE") and (why := code_page_read_refusal(opts, key, kind)) is not None:
             raise CicsError(why)
         if form == "READ":
-            # #8058: IBM WEB READ QUERYPARM(data-value) takes a constant; WEB READ FORMFIELD(data-area) does not
-            name = self.value_text(req(kind)) if kind == "QUERYPARM" else text(kind)
+            # #8058: IBM WEB READ QUERYPARM(data-value) takes a constant. FORMFIELD's syntax says data-area; a constant
+            # there is ASSUMED accepted (#8263, register X38), as the HTTPHEADER name of #6876
+            name = self.value_text(req(kind))
             call = (f'task.webReadParam("{kind}", {name}, {self.int_(req("NAMELENGTH"))}, '
                     f"{self.int_(req('VALUELENGTH'))}, {self.size(req('VALUE'))})")  # fmt: skip
             return [f"{ind}CicsTask.WebParam {r} = {call};", ok,

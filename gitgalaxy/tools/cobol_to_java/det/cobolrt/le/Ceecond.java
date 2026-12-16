@@ -247,6 +247,15 @@ public final class Ceecond {
         feedback("CEEHDLU", fc, 1, 252); // CEE07S
     }
 
+    public void sgl(Field cond, Field qData, Field fc) {
+        for (int i = 0; i < 4; i++) {
+            if (qData.storage().bytes[qData.offset() + i] != 0) {
+                throw refusal("CEESGL", "qualifying data (a q_data_token that is not zero)");
+            }
+        }
+        sgl(cond, fc);
+    }
+
     public void sgl(Field cond, Field fc) {
         if (dispatching) {
             throw refusal("CEESGL", "a condition signalled inside a handler");

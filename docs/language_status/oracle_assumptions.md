@@ -107,6 +107,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | D2 | data | Hex literals that name EBCDIC characters (`X'40'`); a hex literal is its raw bytes under every single-byte record charset (refused by name in a multi-byte one where it is not text), the SYSOUT record separator a plain LF (#4698) | DIFFERS (oracle vs IBM, characters) / MATCHED (the bytes, the oracle = the port = IBM) | yes (batch Sysout byte test, 4 record charsets, X'00'..X'FF' against cobc) |
 | D3 | data | Zoned signs in ASCII data (`{`, `}`, A–R overpunch) | MATCHED | yes |
 | D4 | data | An alphanumeric literal holding a character no single-byte code page holds (a UTF-8 em dash): the statement is a hole by name, the program translates; in a VALUE, a national / DBCS literal or a name the program stays refused (#4272) | REFUSED (the statement) | no |
+| D5 | data | USAGE NATIONAL / DISPLAY-1 / UTF-8, PIC N / G / U, N / NX / G / GX / U / UX literals, IS DBCS / KANJI and EBCDIC shift-out / shift-in (X'0E' / X'0F') are refused by name; GnuCOBOL 3.1.2 marks USAGE NATIONAL unfinished and writes single-byte ASCII rather than UTF-16BE, and rejects PIC G / DISPLAY-1 / FUNCTION NATIONAL-OF | REFUSED | no (refused before translation; blocks DBB epscsmrd.cbl and estate-crucible KYUY) |
 | F1 | files | Natural FILE STATUS values come from GnuCOBOL's BDB files | ASSUMED | yes (00, 10, 23, 22) |
 | F2 | files | Fault FILE STATUS values are injected on both sides | MATCHED | yes |
 | F3 | files | RECFM=VB: records compared by content, framed as GnuCOBOL frames them, not as a z/OS RDW | ASSUMED | yes (CardDemo READACCT VBRCFILE) |
@@ -487,8 +488,8 @@ instrument). The rows below are rendered by one table in code (`compiler_options
 | `ZONEDATA(NOPFD\|MIG)` | yes: defines what invalid zone bits / digits do in MOVE, compare and arithmetic (APAR PI57769) | none | none | refused by name | C5 |
 | `INVDATA` (default `NOINVDATA`) | yes: supersedes ZONEDATA, defines what invalid DISPLAY / PACKED-DECIMAL data does | none | none | any `INVDATA` refused by name (its sub-option semantics are not read here; owner decision if ever needed) | C5 |
 | `CODEPAGE(ccsid)` (default 1140) | yes: compile-time and runtime character conversion (literals, collating, national) | none: the oracle runs the data in the case's `data_encoding` | the same data code page | honoured for 1140 / 37 (the IBM default, as every proof assumes) or the CCSID of the case's `data_encoding`; any other (GenApp's `CODEPAGE(285)`) is a declared difference | C5 |
-| `NSYMBOL(NATIONAL)` (IBM default) | only for PIC N | none needed | national text refused (#4272) | -- | C5 |
-| `NSYMBOL(DBCS)` | yes: N literals / PIC N are DBCS | none | none | refused by name | C5 |
+| `NSYMBOL(NATIONAL)` (IBM default) | only for PIC N | none needed | national text refused (D5 / #4272) | -- | D5 |
+| `NSYMBOL(DBCS)` | yes: N literals / PIC N are DBCS | none | none | refused by name | D5 |
 | `DISPSIGN(COMPAT)` (IBM default) | no | none needed | -- | -- | C5 |
 | `DISPSIGN(SEP)` | yes: DISPLAY of a signed numeric item | none | none | refused by name | C5 |
 | `FLOAT(HEX)` / `S390` | the det port models hexadecimal floating point | none needed | HFP (`Hfp`) | -- | C6 |
@@ -2070,7 +2071,7 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   DELIMITED BY (one part or several, with ON OVERFLOW) and in UNSTRING DELIMITED BY and INSPECT TALLYING
   (`test_a_wide_literal_in_string_unstring_inspect_is_a_hole_by_name_and_a_plain_one_translates`).
 - **Still refused whole** (`source.unmodelled`): the character in a VALUE (it lays the program's storage out), in a
-  national / DBCS literal (N'…', G'…', NX'…', U'…': national data is not modelled, #4272) or in a name. In a `*>`
+  national / DBCS literal (N'…', G'…', NX'…', U'…': national data is not modelled, D5 / #4272) or in a name. In a `*>`
   comment it is read (no parser reads a comment).
 - **Census accounting (#7526, #7709).** The statement stays a hole; the census ranking names the gap a source defect
   (`gap_prevalence.OWNERS`): no single-byte EBCDIC page holds the character, so the source as stored is no input an IBM
@@ -2078,6 +2079,23 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   and INSPECT; no bytes are chosen, no proof is claimed.
 - **To settle.** An estate that states how its source reached the compiler (its transfer code page, or GnuCOBOL with
   UTF-8 source) decides the bytes; then the literal can be translated to them.
+
+### D5. National, DBCS and UTF-8 data (USAGE NATIONAL, PIC N / G / U, DISPLAY-1, N / G / U literals) — REFUSED (#4272)
+- **What.** IBM Enterprise COBOL for z/OS 6.4 (SC27-8713-03) supports multi-byte character data in three
+  representations:
+  1. **National (`USAGE NATIONAL`, `GROUP-USAGE NATIONAL`, `PIC N` under the default `NSYMBOL(NATIONAL)`, `N"..."` / `NX"..."` literals):** UTF-16 big-endian (CCSID 1200), 2 bytes per character position, padded with `NX'0020'` (`U+0020`, bytes `00 20`), compared by UTF-16 code unit order; `LENGTH OF` returns the byte length (`2 * n`) while `FUNCTION LENGTH` returns the character count (`n`).
+  2. **DBCS (`USAGE DISPLAY-1`, `PIC G`, `PIC N` under `NSYMBOL(DBCS)`, `G"..."` literals, `IS DBCS` / `IS KANJI` class conditions):** EBCDIC double-byte character set (2 bytes per character, space `X'4040'`), delimited in source and mixed alphanumeric literals by shift-out (`X'0E'`) and shift-in (`X'0F'`).
+  3. **UTF-8 (`USAGE UTF-8`, `PIC U`, `U"..."` / `UX"..."` literals, Enterprise COBOL 6.3+):** variable-length UTF-8 encoding.
+- **What GnuCOBOL 3.1.2 (the oracle) does vs IBM z/OS.** Probed on `cobc (GnuCOBOL) 3.1.2.0` with `-std=ibm`:
+  - `PIC N(4) USAGE NATIONAL VALUE N"AB"` compiles only with `-Wunfinished` (`warning: handling of USAGE NATIONAL is unfinished; implementation is likely to be changed` and `warning: handling of national literal is unfinished`). Although `FUNCTION LENGTH` returns `4` and `FUNCTION BYTE-LENGTH` returns `8`, the stored bytes are single-byte ASCII padded with `0x20` (`41 42 20 20 20 20 20 20`) rather than UTF-16BE (`00 41 00 42 00 20 00 20`). Consequently `IF N1 = N2` against `VALUE NX"0041004200200020"` evaluates to **false** in GnuCOBOL (it is true on IBM z/OS), and `MOVE N"A" TO N3` writes `41 20 20 20 20 20 20 20`.
+  - `PIC G(4) USAGE DISPLAY-1 VALUE G"AB"` fails to compile (`error: invalid PICTURE character 'G'`; `'DISPLAY-1' is a reserved word, but isn't supported`).
+  - `FUNCTION NATIONAL-OF(...)` fails to compile (`error: syntax error, unexpected FUNCTION NATIONAL-OF`).
+  - Because the oracle either rejects DBCS / conversion intrinsics or silently stores single-byte ASCII for `USAGE NATIONAL`, GnuCOBOL 3.1.2 cannot serve as an equivalence oracle for national or DBCS data.
+- **What the det translator does.**
+  - **Refused whole by name (`source.unmodelled`, with defense-in-depth in `layout._item`):** any `PIC` / `PICTURE` containing `N`, `G` or `U` (including when `PIC` / `PICTURE [IS]` ends a line and the character-string is on the next line), `USAGE` / `GROUP-USAGE` of `NATIONAL`, `DISPLAY-1` or `UTF-8`, `N'...'` / `NX'...'` / `G'...'` / `GX'...'` / `U'...'` / `UX'...'` literals, `IS [NOT] DBCS` / `IS [NOT] KANJI` class conditions, shift-out / shift-in (`X'0E'` / `X'0F'`), and any character beyond Latin-1 in a name, `VALUE` or national literal. Single-byte European national letters in names and Latin-1 literals (`BETRÄGE`, `ÆØÅ`) are modelled (`source.ascii_for_grammar`, #4664). Wide characters in a `PROCEDURE DIVISION` alphanumeric literal are a per-statement hole (D4).
+  - **Named statement holes:** `FUNCTION NATIONAL-OF`, `FUNCTION DISPLAY-OF`, and national / DBCS special registers (`XML-NTEXT`, `SHIFT-OUT`, `SHIFT-IN`) become named `Hole` throws if encountered without a national data declaration.
+- **Reached.** Not reached by any proven case. In the corpus surveys it refuses `dbb-mortgage-application` `epscsmrd.cbl` (`PIC N USAGE NATIONAL`) and `estate-crucible` `KYUY` (Kanji names and literals), both recorded in `gap_prevalence` / `refusal_map.json` under `#4272`.
+- **To settle.** Modelling `USAGE NATIONAL` (UTF-16BE, 2 bytes/char, `MOVE`, compare, `INSPECT`, `LENGTH`) requires either a newer GnuCOBOL with complete UTF-16 `USAGE NATIONAL` support or z/OS calibration probes (#4702); DBCS (`DISPLAY-1`, `PIC G`, SO/SI) additionally requires the estate's EBCDIC DBCS code page.
 
 ## Files
 
@@ -8701,4 +8719,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 163 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 164 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

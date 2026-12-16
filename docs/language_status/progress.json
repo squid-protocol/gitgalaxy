@@ -1,5 +1,5 @@
 {
- "commit": "e77eb1aef",
+ "commit": "552ab25de",
  "components": {
   "capabilities": {
    "groups": [
@@ -1192,15 +1192,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-16T06:05:53Z",
+  "as_of": "2026-12-16T07:02:19Z",
   "core": {
-   "closed": 281,
-   "open": 13,
+   "closed": 282,
+   "open": 12,
    "total": 294
   },
   "core_last_window": {
-   "closed": 5,
-   "net_closed": 2,
+   "closed": 6,
+   "net_closed": 3,
    "opened": 3
   },
   "core_milestone": {
@@ -1216,7 +1216,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "46 days",
+  "eta": "28 days",
   "frontier": {
    "closed": 162,
    "found_last_window": 0,
@@ -1447,9 +1447,9 @@
     "total": 13
    },
    {
-    "closed": 34,
+    "closed": 35,
     "number": 34,
-    "open": 1,
+    "open": 0,
     "title": "Blind Playthrough 1 \ud83d\ude48 \u2014 example-health-apis",
     "total": 35
    },

@@ -1,0 +1,31 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HCIDA",
+  "program_source": "cases/condition-handling/hc-assign-identity/src/HCIDA.cbl",
+  "copy_dirs": [],
+  "transid": "HCID",
+  "clock": "2026/10/01 10:30:15.00",
+  "region": {
+    "applid": "CRUCAPP1",
+    "sysid": "CRU1"
+  },
+  "datasets": {},
+  "commarea": null,
+  "screens": {},
+  "programs": [
+    {
+      "program": "HCIDB",
+      "program_source": "cases/condition-handling/hc-assign-identity/src/HCIDB.cbl"
+    }
+  ],
+  "notes": "cics-crucible condition-handling / hc-assign-identity (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): ASSIGN APPLID and SYSID together, each alone and in either order, across a LINK. The region identity is the crucible case's; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "identity",
+      "commarea": null,
+      "terminal": "HCID",
+      "why": "ASSIGN both, LINK HCIDB, ASSIGN both again in the other order; values and RESP go to TS queue HCLOG"
+    }
+  ]
+}

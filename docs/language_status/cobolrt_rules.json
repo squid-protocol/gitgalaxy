@@ -5076,6 +5076,7 @@
     "copyPointer",
     "build",
     "addressOf",
+    "dropHandles",
     "ownBlock"
    ],
    "ibm": {

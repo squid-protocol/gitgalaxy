@@ -1396,6 +1396,33 @@ def _le_pointers(gen: G.Gen, lines: list, proc) -> None:
             gen.le_proc_ptrs.add(name)
 
 
+def _le_token_pointers(gen: G.Gen, lines: list, proc) -> None:
+    """#11114 (register L8): the items CEEHDLR takes as a token (gen.le_token_ptrs, a POINTER one holds an LE handle).
+    In a CICS unit the value says why not: the item is also named outside SET TO ADDRESS OF and CEEHDLR, where the
+    handle would reach the CICS pointer lane, which cannot read it."""
+    text = " ".join(ln.text for ln in lines)
+    head = re.search(r"(?i)\bPROCEDURE\s+DIVISION\b", text)
+    if head is None:
+        return
+    body = re.sub(r"'[^']*'|\"[^\"]*\"", "''", text[head.end() :])
+    stmts = [s for p in proc.paragraphs for s in S.walk(p.body)]
+    tokens = [
+        s.data["args"][1][1].name
+        for s in stmts
+        if s.kind == "CALL" and s.data.get("program") == "CEEHDLR" and len(s.data.get("args", ())) > 1
+        and isinstance(s.data["args"][1][1], E.Ref)
+    ]  # fmt: skip
+    for name in set(tokens):
+        uses = len(re.findall(rf"(?i)(?<![\w-]){re.escape(name)}(?![\w-])", body))
+        known = tokens.count(name) + sum(s.kind == "SET-POINTER" and s.data["target"] == name for s in stmts)
+        gen.le_token_ptrs[name] = (
+            f"the token {name} is a POINTER also used outside SET TO ADDRESS OF and CEEHDLR (an LE handle is no CICS "
+            "address)"
+            if gen.cics is not None and uses != known
+            else None
+        )
+
+
 def _fits(records: list, call: S.Stmt, c: _Contract) -> bool:
     """#5106: whether this CALL passes what the sibling's entry takes: as many items, each BY REFERENCE or BY CONTENT (a copy) to a whole data
     item at least as long as the sibling's (a shorter one would be read past its end; a longer one is exact, the
@@ -1695,6 +1722,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     # #11114: SET p TO ENTRY 'NAME' takes a handler-shaped sibling as an LE condition handler (register L8, ASSUMED)
     entries = {s.data["target"] for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "SETENTRY"}
     _le_pointers(gen, lines, proc)
+    _le_token_pointers(gen, lines, proc)
     gen.le_registers = any(s.data.get("program") == "CEEHDLR" for p in proc.paragraphs for s in S.walk(p.body)
                            if s.kind == "CALL")  # fmt: skip
     for s in (s for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "SETENTRY"):

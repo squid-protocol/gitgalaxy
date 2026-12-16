@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `32b9edaa4` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `4ad7b76ec` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -110,7 +110,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | CICS | Command options | Partial | 1000 of 1169 accepted | 169 refused by name |
 | CICS | Macro resource tables | Reads only | no denominator | FCT, PCT, PPT, DCT, TST, SIT, SRT, JCT, TCT, MCT, PLT, DSNCRCT (12 tables read into the resource map; not run) |
 | Data and messaging | Db2 embedded SQL | Partial | 12 of 14 rules match IBM | 8 verbs refused by name (18 more IBM statement keywords, beyond the modelled ones, each refused by name, never dropped) |
-| Data and messaging | LE callable services | Partial | 13 of 21 rules match IBM | date, time and condition services |
+| Data and messaging | LE callable services | Partial | 13 of 22 rules match IBM | date, time and condition services |
 | Data and messaging | VSAM KSDS | Works | no denominator | keyed read, write and browse, in 16 equivalence cases |
 | Data and messaging | VSAM alternate index | Partial | no denominator | keyed access through a path; IDCAMS DEFINE ALTERNATEINDEX, PATH & BLDINDEX |
 | Data and messaging | VSAM ESDS | Partial | no denominator | browse by relative byte address under CICS; IDCAMS DEFINE NONINDEXED & REPRO |
@@ -131,7 +131,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
 
-z/OS: 0 of 209 rules measured. Register of named limits: 163 entries, 74 refuse by name.
+z/OS: 0 of 210 rules measured. Register of named limits: 163 entries, 74 refuse by name.
 
 ## 2. Components
 
@@ -139,7 +139,7 @@ z/OS: 0 of 209 rules measured. Register of named limits: 163 entries, 74 refuse 
 |---|---|---|---|
 | Translator | 154 programs translated whole | 158 burned programs | docs/language_status/evidence_report/<estate>/report.json (evidence_report.py, generated branch) |
 | CICS commands | 60 modelled on both runtimes | 68 commands a burned program uses (7 unlisted or unparsed forms, counted as not modelled) | docs/language_status/cics_spec_status.json (cics_spec_status.py) |
-| COBOL runtime rules | 105 MATCHED, 29 DIFFERS, 61 ASSUMED, 14 REFUSED; 0 measured on z/OS | 209 rules | docs/language_status/cobolrt_rules.json |
+| COBOL runtime rules | 105 MATCHED, 29 DIFFERS, 62 ASSUMED, 14 REFUSED; 0 measured on z/OS | 210 rules | docs/language_status/cobolrt_rules.json |
 | Mutation, hand ports (not the translator) | 3559 killed = 86.8% adjusted (68.0% raw) | 4100 adjusted, 5232 raw mutants over 59 ports | docs/language_status/mutation_scores.json |
 | CICS crucible | 127 programs, 309 scenarios | pinned at `v0.19.0 (d0e7ebe9)` | tests/cics_crucible/coverage.json |
 | Estate crucible | 142 of 144 horrors pass | pinned at `v0.11.0` | tests/estate_crucible/baseline.json |
@@ -163,7 +163,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-16T14:45:03Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-16T14:48:14Z.
 
 - `scope:core`: 20 open, 282 closed.
 - Milestone 28: 0 open, 51 closed.

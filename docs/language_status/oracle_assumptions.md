@@ -7019,6 +7019,14 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   C7; `INDEX`; or one the layout gives no storage, such as `BINARY-SHORT`). No proof rests on it: DBB epscsmrd, the one
   burned caller,
   stays refused by design. ASSUMED from the manuals; `test_le_ceencod_twin_8062.py` pins the twins to each other.
+- **CEECMI** (#11114; `Ceecond.cmi` in `cobolrt/le/Ceecond.java`, rule `RT-LE-MESSAGE-INSERT`, twin in
+  `tests/equivalence/le_conditions/ceecond.c`; Programming Reference, "CEECMI--Store and load message insert data").
+  The det translator calls it (`gen.le_call`: four items BY REFERENCE, no native-order item). It returns
+  CEE000. Assumed: (17) a case-1 token with I_S_info zero gets a serial number as its instance id, and a token holding
+  an id so issued keeps it (IBM: an address of the instance information); (18) the insert data is not kept and the reuse
+  of the least recently used instance information (MSGQ) is not observable, because its readers (CEEMGET, CEEMSG) are
+  refused. Refused by name (exit 98): a token that is not case 1, an I_S_info not issued here, a sequence number below
+  1, insert data below 0, above 254 or past its item, a wrong argument width.
 - **Not calibrated on z/OS.** No z/OS run has compared any outcome; a proof that rested on this model would be
   labelled assumed (IBM-documented), never proven (mainframe evidence policy rule 8).
 

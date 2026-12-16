@@ -432,7 +432,7 @@ def test_web_forms_and_browses_become_stub_calls():
             "MOVE WS-VL TO GG-NUM",
             "CALL 'GGCWRNX' USING GG-CICS",
         ]
-        assert n[8:13] == ["IF GG-RESP = 0 OR (GG-RESP = 22 AND (GG-RESP2 = 4 OR GG-RESP2 = 5))",
+        assert n[8:14] == ["IF GG-RESP = 0", "    OR (GG-RESP = 22 AND (GG-RESP2 = 4 OR GG-RESP2 = 5))",
                            "    MOVE GG-LEN TO WS-NL", "    MOVE GG-NUM TO WS-VL", "END-IF", "MOVE GG-RESP TO EIBRESP"]  # fmt: skip
     named = ec.translate_command("WEB STARTBROWSE FORMFIELD(WS-N) NAMELENGTH(WS-NL) NOHANDLE")
     assert named[:4] == [
@@ -447,7 +447,7 @@ def test_web_forms_and_browses_become_stub_calls():
                      ("WEB READ QUERYPARM(WS-N) NAMELENGTH(WS-NL) VALUE(WS-V)", "VALUELENGTH"),
                      ("WEB READ FORMFIELD(WS-N) NAMELENGTH(WS-NL) VALUE(WS-V) VALUELENGTH(WS-VL) SET(WS-P)", "pointer lane"),
                      ("WEB READ QUERYPARM(WS-N) NAMELENGTH(WS-NL) VALUE(WS-V) VALUELENGTH(WS-VL) HOSTCODEPAGE(WS-C)", "code-page"),
-                     ("WEB READ FORMFIELD('A') NAMELENGTH(WS-NL) VALUE(WS-V) VALUELENGTH(WS-VL)", "literal"),
+                     ("WEB READ FORMFIELD(WS-N) NAMELENGTH(WS-NL) VALUE('A') VALUELENGTH(WS-VL)", "literal"),
                      ("WEB READNEXT QUERYPARM(WS-N) NAMELENGTH(WS-NL) VALUE(WS-V)", "VALUELENGTH"),
                      ("WEB READNEXT HTTPHEADER NAMELENGTH(WS-NL) VALUE(WS-V) VALUELENGTH(WS-VL)", "HTTPHEADER"),
                      ("WEB READNEXT HTTPHEADER(WS-N) NAMELENGTH(WS-NL) VALUE(WS-V) VALUELENGTH(WS-VL) SESSTOKEN(WS-T)", "client form"),

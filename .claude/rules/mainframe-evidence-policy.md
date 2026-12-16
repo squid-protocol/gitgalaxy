@@ -99,14 +99,15 @@ read that citation against the gap's shape.
 * A product dependency (rule 6) is never a source defect: it stays unaccounted frontier work.
 * The `estate-trial` skill carries the checklist.
 
-### 11. One borrowed GenApp copybook (owner, 2026-12-12, #9631)
+### 11. Borrowed GenApp members (owner, 2026-12-12, #9631; 2026-12-16, #11192)
 `health-hcprestw` takes `LGCMAREA` from `cics-genapp/base/src` through the LAST entry of its `copy_dirs`, so that HCPRESTW's
 PUT path can LINK HCP1BU01, whose source COPYs a member the health estate does not publish (register X81). It narrows the
 2026-11-08 ruling for this use only.
-* This member, this case. No other case, estate or member is borrowed without a new owner ruling
+* These members, this case. No other case, estate or member is borrowed without a new owner ruling
   (`test_borrowed_copybook_9631.py` holds the list).
 * Never copy GenApp text into the repo or into the health clone.
 * HCP1BU01 as a program stays out of the ladder: it does not build as published.
-* **HCPRESTW stays below L4** under the callee-holes rule (section 4; owner, 2026-12-12): HCP1BU01 LINKs `LGUCDB01` and
-  `LGSTSQ`, which the estate does not hold. No waiver, although neither LINK is reached and its own net branches are all
-  taken.
+* **Extended (owner, 2026-12-16, #11192, register X85):** a callee missing from the estate and held in a corpus we
+  already hold is borrowed. `health-hcprestw` takes `LGUCDB01`, `LGSTSQ`, and `LGUCVS01` and `LGPOLICY` which those need,
+  so HCPRESTW is no longer held below L4. They do not become ladder programs. Never clone a new repo to find a callee
+  without asking the owner. HCMRESTW and HCTRESTW stay at L3: their callees were never published.

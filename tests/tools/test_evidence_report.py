@@ -885,6 +885,9 @@ def test_a_report_surveyed_before_the_fingerprint_stays_as_committed_while_its_c
 def test_a_survey_run_stores_the_translator_fingerprint(tmp_path, monkeypatch):
     pytest.importorskip("tree_sitter_language_pack")
     monkeypatch.setattr(er, "translator_now", lambda: {"sha256": "STORED", "files": 3})
+    # #11211: these two hash every committed evidence record (13 s here, over the 15 s limit on CI); not under test
+    monkeypatch.setattr(er, "det_coverage", dict)
+    monkeypatch.setattr(er, "record_status", dict)
     src = tmp_path / "src" / "zecs" / "Source"
     src.mkdir(parents=True)
     (src / "P1.cbl").write_text("000100 PROCEDURE DIVISION.\n")

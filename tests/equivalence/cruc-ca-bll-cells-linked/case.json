@@ -1,0 +1,61 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "CABLL",
+  "program_source": "cases/commarea-mismatch/ca-bll-cells/src/CABLL.cbl",
+  "transid": "CA0N",
+  "clock": "2026/10/01 10:30:15.00",
+  "datasets": {},
+  "commarea": {
+    "segments": [
+      {
+        "copybook": "cases/commarea-mismatch/ca-bll-cells/src/CABLL.cbl",
+        "record": "DFHCOMMAREA"
+      }
+    ]
+  },
+  "screens": {},
+  "programs": [],
+  "notes": "cics-crucible commarea-mismatch / ca-bll-cells (Apache-2.0 corpus): CABLL entered as a LINKed program, so the det port's typed COMMAREA entry is compared (#6166 sibling of cruc-ca-bll-cells, #9630). The program never reads DFHCOMMAREA. The oracle is GnuCOBOL plus the stub, not z/OS.",
+  "scenarios": [
+    {
+      "name": "dto-entry-full",
+      "aid": "DFHENTER",
+      "terminal": "CA0N R",
+      "commarea": {
+        "DFHCOMMAREA": "LNK1"
+      },
+      "dto_entry": true,
+      "why": "the typed DTO entry with a full 4-byte area: in_ and out_ copy it"
+    },
+    {
+      "name": "dto-entry-short",
+      "aid": "DFHENTER",
+      "terminal": "CA0N R",
+      "commarea": {
+        "DFHCOMMAREA": "A"
+      },
+      "dto_entry": true,
+      "why": "the typed DTO entry with a shorter text, space padded"
+    },
+    {
+      "name": "dto-entry-none",
+      "aid": "DFHENTER",
+      "terminal": "CA0N R",
+      "commarea": null,
+      "dto_entry": true,
+      "why": "the typed entry given a null DTO: EIBCALEN 0"
+    },
+    {
+      "name": "no-terminal",
+      "aid": "DFHENTER",
+      "terminal": "CA0N R",
+      "commarea": null,
+      "termid": "",
+      "no_aid": true,
+      "why": "LINKed from a task with no terminal and no AID"
+    }
+  ],
+  "termid": "T001",
+  "linked": true
+}

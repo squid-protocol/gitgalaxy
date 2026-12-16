@@ -102,6 +102,16 @@ def test_peer_check_compares_status_media_type_and_body():
     assert "states no response #2" in runner.http_peer_log(_case("ECHO:HELLO"), sc, ok)["http_peer"]
 
 
+def test_a_failed_send_or_header_write_delivers_nothing():
+    """#8329: the failed command's event stays in the task's log, the peer sees only what was sent."""
+    case = _case("ECHO:HELLO")
+    refused = {"event": "WEB-SEND", "status": 200, "statustext": "OK", "mediatype": "text/plain", "from": None,
+               "resp": "NOTFND", "resp2": 1}  # fmt: skip
+    header = {"event": "WEB-WRITE-HTTPHEADER", "name": "X-Note", "value": "ok", "resp": "LENGERR", "resp2": 35}
+    task = _task(0, "ECHO:HELLO", extra=[refused, header])
+    assert runner.http_peer_log(case, {"requests": [_req(0)]}, [task]) == {}
+
+
 def test_an_eventual_send_is_logged_before_the_return_it_trails():
     t = _task(0, "ECHO:HELLO")
     assert [e["event"] for e in runner.http_order([t])[0]["events"]] == ["WEB-SEND", "RETURN"]

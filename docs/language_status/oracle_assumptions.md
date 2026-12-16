@@ -199,6 +199,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X82 | COBOL | XML GENERATE identifier-1 FROM group [COUNT IN] [WITH [XML-DECLARATION] [ATTRIBUTES]] [NAME OF ... IS literal] [TYPE OF ... IS ATTRIBUTE | ELEMENT | CONTENT] [SUPPRESS item [WHEN ...] | EVERY [NUMERIC | NONNUMERIC] WHEN ...] [ON EXCEPTION / NOT ON EXCEPTION] over DISPLAY alphanumeric, fixed-point numeric (DISPLAY, COMP, COMP-3, COMP-5, COMP-1) items and fixed / OCCURS DEPENDING ON tables is generated as a runtime call that writes IBM's XML text (names as written, XML 1.0 entity escaping, trailing blanks trimmed, numbers as edited). GnuCOBOL 3.1.2 has no XML GENERATE statement, so nothing backs it: no L2+ claim until calibrated on z/OS (#6492). ENCODING, NAMESPACE, NAMESPACE-PREFIX, COMP-2, elementary sources, and non-ASCII or XML 1.0 illegal control characters stay holes or runtime Holes | ASSUMED | no (fixture tests/cobol_mainframe/test_det_xml_generate.py) |
 | X83 | COBOL | XML PARSE identifier-1 PROCESSING PROCEDURE proc-1 [THRU proc-2] [ON EXCEPTION / NOT ON EXCEPTION] [END-XML] drives the COBOL processing procedure for each XML 1.0 event in document order (START-OF-DOCUMENT, VERSION-INFORMATION, ENCODING-DECLARATION, START-OF-ELEMENT, ATTRIBUTE-NAME, ATTRIBUTE-CHARACTERS, CONTENT-CHARACTERS, END-OF-ELEMENT, COMMENT, PROCESSING-INSTRUCTION-TARGET/DATA, END-OF-DOCUMENT, EXCEPTION), setting XML-EVENT (PIC X(30)), XML-TEXT (PIC X(256)), and XML-CODE (S9(9) BINARY; -1 terminates parsing, 100 on malformed XML). GnuCOBOL 3.1.2 has no XML PARSE statement, so nothing backs it: no L2+ claim until calibrated on z/OS (#6492). ENCODING, RETURNING NATIONAL, VALIDATING, DOCTYPE, CDATA, XML namespaces, custom entities, and non-ASCII text stay holes or runtime Holes | ASSUMED | no (fixture tests/cobol_mainframe/test_det_xml_parse.py) |
 | X84 | CICS | EXEC CICS SOAPFAULT CREATE {CLIENT|SERVER|SENDER|RECEIVER} FAULTSTRING(area) [FAULTSTRLEN(n)] [DETAIL(area) DETAILLENGTH(n)] lowers onto CicsTask.soapfaultCreate and records a SOAPFAULT-CREATE event (NORMAL 0/0, or LENGERR 22/1 on a negative length). GnuCOBOL has no CICS web-service pipeline, so this model is ASSUMED (oracle-unbacked, queued for z/OS calibration on #6492). FAULTCODE / FAULTCODESTR / NATLANG / ROLE / FAULTACTOR / FROMCCSID and SOAPFAULT ADD / DELETE stay refused by name | ASSUMED | DBB MortgageApplication epscsmrd (SEND-SOAP-FAULT, line 276) and fixture tests/cobol_mainframe/test_det_cics_soapfault.py |
+| X85 | CICS | example-health-apis does not ship LGCMAREA; the translation survey takes cics-genapp's member for HCP1BU01 only, so the program is measured on the ladder | ASSUMED | — |
 | L1 | LE | CEEDAYS: numeric date pictures (YYYY MM DD in any order, YYYY DDD) read as their span; date characters past the span ignored (documented), an all-blank picture tail ignored (assumed), the slack past a picture item blank (assumed, CRECUST), a non-blank tail refused; open conditions refused by name | MATCHED / ASSUMED / REFUSED | yes (CardDemo carddemo-dateutil; CBSA cbsa-crecust, cbsa-bnk1ccs, #4952, #5089) |
 | L2 | LE | CEE3ABD abend codes | MATCHED | yes |
 | L3 | LE | WORKING-STORAGE with no VALUE clause: GnuCOBOL's spaces vs LE's STORAGE option on z/OS | ASSUMED | yes (CardDemo READACCT OUTFILE, 2 bytes; CBSA CRDTAGY1-5 container-short, WS-CONT-IN past a short container) |
@@ -6641,6 +6642,20 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
 - **What we assume (queued for z/OS calibration on #6492).** (1) Records the API event rather than generating a CICS pipeline SOAP XML envelope on the wire; pipeline-context `INVREQ` conditions (calling `SOAPFAULT CREATE` outside a CICS web-service provider pipeline) are not enforced. (2) `FAULTCODE`, `FAULTCODESTR`, `FAULTCODELEN`, `NATLANG`, `ROLE`, `ROLELENGTH`, `FAULTACTOR`, `FAULTACTLEN`, and `FROMCCSID` stay refused by name (`X84`), and `SOAPFAULT ADD` / `SOAPFAULT DELETE` stay refused whole (`X65`).
 - **Status:** ASSUMED, **oracle-unbacked**. No L2+ claim rests on this entry until calibrated on z/OS (#6492).
 
+### X85. The ladder survey builds HCP1BU01 with GenApp's LGCMAREA (#11170)
+- **What.** HCP1BU01 declares its COMMAREA with `COPY LGCMAREA`, which the health estate does not publish. By the owner's
+  ruling of 2026-12-16 (#11170) it joins the ladder with the member borrowed: `det_survey.BORROWED_COPY_DIRS` searches
+  `cics-genapp/base/src` after the estate's own directories, for this program only. X81 is the same borrow in the case
+  `health-hcprestw`.
+- **Source.** `base/src/lgcmarea.cpy` of github.com/cicsdev/cics-genapp at `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa`,
+  Eclipse Public License 2.0. Read from the sibling checkout at run time, never copied into this repo.
+- **Not proven.** That the health estate's own `LGCMAREA` has this layout. The level says the program translates and
+  runs with GenApp's member, not that it builds as published: it does not.
+- **IBM (document).** Enterprise COBOL, COPY statement: the text comes from the library searched at compile time, so the
+  member is part of the program that was compiled, not of its source.
+- **Declared difference.** The engine's scan of the estate never saw the member, so the translator lays that record out
+  itself, with no engine layout to check it against.
+
 ## Language Environment
 
 ### L1. CEEDAYS — MATCHED where documented, a blank picture tail and the slack past an item ASSUMED, REFUSED otherwise
@@ -8719,4 +8734,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 164 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 165 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

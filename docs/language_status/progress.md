@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `b03c84bda` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `232b5cb63` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -8,13 +8,12 @@ claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
 Fixed denominator: the 158 programs of the 7 burned estates. Source: docs/language_status/evidence_report/<estate>/report.json (evidence_report.py, generated branch).
 
-Reachable denominator: 154 programs (158 - 2 - 1 - 1). These programs stay in the fixed denominator and in the table; each is reported apart because its blocker is not a translator gap.
+Reachable denominator: 155 programs (158 - 2 - 1). These programs stay in the fixed denominator and in the table; each is reported apart because its blocker is not a translator gap.
 
 | Not reachable for a non-translator reason | Programs | Issue | Reason |
 |---|---|---|---|
 | source defect (source IBM rejects) | 2: `aws-mainframe-modernization-carddemo/app/cbl/CBEXPORT.cbl`, `aws-mainframe-modernization-carddemo/app/cbl/CBIMPORT.cbl` | #5866 | RECORD KEY names an item defined in WORKING-STORAGE, not in a record of the file; IBM requires it in a record description of that file (Enterprise COBOL Language Reference, RECORD KEY clause) |
 | refused by design (owner ruling: outside what the port proves) | 1: `dbb-mortgage-application/zBuilder/MortgageApplication/cobol/epscsmrd.cbl` | #5106 | its 7 holes are Language Environment condition handling (CEEHDLR / CEEHDLU and the CEE3SRP recovery point, refused by the owner's 2026-10-21 ruling) and CICS web services (SOAPFAULT CREATE), which no oracle backs, plus procedure pointers (SET TO ENTRY) and national / DBCS text, breadth work no ladder program needs (#5042, #4664); owner ruling 2026-11-03: no model built on assumptions alone, the program stays at L0 |
-| clone defect (a member the published repository does not hold) | 1: `example-health-apis/HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl` | #8073 | its COPY member LGCMAREA is not in the published repository: a plain case-insensitive file search of the pinned clone, any extension, finds no member (docs/language_status/blind1_remeasure.md), so no compiler can build it as published; out of scope since trial-001 started (tests/cobol_mainframe/trials.json) |
 
 Entries that no longer hold (the program is above L0): dbb-mortgage-application/zBuilder/MortgageApplication/cobol/epsmpmt.cbl, zecs/Source/ZECS002.asm.
 
@@ -131,7 +130,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
 
-z/OS: 0 of 211 rules measured. Register of named limits: 164 entries, 75 refuse by name.
+z/OS: 0 of 211 rules measured. Register of named limits: 165 entries, 75 refuse by name.
 
 ## 2. Components
 
@@ -163,7 +162,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-16T18:50:40Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-16T19:43:53Z.
 
 - `scope:core`: 20 open, 282 closed.
 - Milestone 28: 0 open, 51 closed.

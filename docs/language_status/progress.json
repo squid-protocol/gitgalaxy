@@ -1,5 +1,5 @@
 {
- "commit": "b03c84bda",
+ "commit": "232b5cb63",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 164,
+    "entries": 165,
     "refused": 75
    },
    "rows": [
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-16T18:50:40Z",
+  "as_of": "2026-12-16T19:43:53Z",
   "core": {
    "closed": 282,
    "open": 20,
@@ -1621,11 +1621,11 @@
    },
    {
     "estate": "example-health-apis",
-    "issue": "#8073",
-    "kind": "clone_defect",
+    "issue": null,
+    "kind": "open",
     "level": "L0",
     "program": "HCP1BU01",
-    "why": "COPY member LGCMAREA is not in the published repository"
+    "why": "translated whole (refused whole by the translator)"
    }
   ],
   "estates": {
@@ -2366,7 +2366,7 @@
     "undefined_by_ibm": 20
    },
    "programs": 158,
-   "reachable": 154,
+   "reachable": 155,
    "size": {
     "copybook_lines": 12172,
     "copybooks": 125,
@@ -2379,20 +2379,8 @@
    "stale": 0,
    "translated_whole": 154,
    "unreachable": {
-    "count": 4,
+    "count": 3,
     "kinds": {
-     "clone_defect": {
-      "count": 1,
-      "issues": [
-       "#8073"
-      ],
-      "programs": [
-       "example-health-apis/HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BU01.cbl"
-      ],
-      "reasons": [
-       "its COPY member LGCMAREA is not in the published repository: a plain case-insensitive file search of the pinned clone, any extension, finds no member (docs/language_status/blind1_remeasure.md), so no compiler can build it as published; out of scope since trial-001 started (tests/cobol_mainframe/trials.json)"
-      ]
-     },
      "refused_by_design": {
       "count": 1,
       "issues": [

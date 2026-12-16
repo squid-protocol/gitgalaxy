@@ -267,7 +267,10 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
   EXEC SQL statements with their host variables, EXEC DLI commands, CALL statements (literal or identifier target, USING
   arguments with their BY modes, RETURNING, the condition phrase), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the
   item and its FROM source, such as SYSIN, DATE, DAY or TIME), CANCEL (one per program named) and FUNCTION CURRENT-DATE
-  (a clock read); no CALL, ACCEPT, CANCEL or FUNCTION from Assembler sources. Effects are read from the program as the translator expands it, so those inside COPY and SQL INCLUDE members are listed, with the member's file
+  (a clock read), the file verbs (OPEN and CLOSE one per file, with the open mode; READ, WRITE, REWRITE, DELETE, START),
+  SORT / MERGE with their keys, files and procedures and their RELEASE / RETURN (not an in-memory table SORT), how the
+  program ends (STOP RUN, GOBACK, EXIT PROGRAM; STOP literal as an operator message) and every statement that names
+  RETURN-CODE; none of these COBOL statements is read from Assembler sources. Effects are read from the program as the translator expands it, so those inside COPY and SQL INCLUDE members are listed, with the member's file
   and line (an Assembler source is read as written);
 - **quirks**: byte-exact behaviour to reproduce on purpose, each with its COBOL line and a case that compares it,
   curated in `tests/equivalence/contract/quirks.json`. A quoted line that no longer matches the source stops the run;
@@ -284,6 +287,7 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 - **BMS screens**: each `dto/screen` view model the service names: mapset, map, and each named field's position, length,
   attributes, OCCURS, JUSTIFY, INITIAL and Java property.
 
-Not yet in it: IMS segment, MQ message and TS / TD queue or container record layouts, and contracts for sibling
+Not yet in it: a file verb's condition phrases (AT END, INVALID KEY, END-OF-PAGE) and FILE STATUS items, the implicit
+end at the last line of a PROCEDURE DIVISION, IMS segment, MQ message and TS / TD queue or container record layouts, and contracts for sibling
 programs of one source file.
 - The archetype mix in `tests/tools/java_likeness_score.py` reads an interface-only file (a companion Port) as "Interface Declarations Files" and reports the count as `interface_remapped`; the engine labels such a file "State Mutators" (#10916).

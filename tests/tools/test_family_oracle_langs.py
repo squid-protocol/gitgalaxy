@@ -210,3 +210,62 @@ def test_kotlin_oracle_counts_test_sites(body, want):
 )
 def test_kotlin_oracle_reads_junit3_methods_and_the_files_own_helpers(src, name, want):
     assert _count("kotlin", src, name, "test") == want
+
+
+_CS_SITES = [
+    # attributes: bare, qualified, suffixed, several in a list, with arguments
+    ("[Fact] void M() {}", 1),
+    ("[Xunit.Fact] void M() {}", 1),
+    ("[global::Xunit.FactAttribute] void M() {}", 1),
+    ("[Theory, InlineData(1), InlineData(2)] void M(int a) {}", 1),
+    ('[Fact(Skip = "x")] void M() {}', 1),
+    ("[TestCase(1)] [TestCase(2)] public void M(int a) {}", 2),
+    ("[SetUp] public void M() {}", 1),
+    ("[TestMethod] [DataRow(1)] public void M(int a) {}", 1),
+    # assertion classes
+    ("void M() { Assert.Equal(1, 1); Assert.Equal<int>(1, 1); }", 2),
+    ('void M() { StringAssert.Contains("a", "b"); CollectionAssert.IsEmpty(x); }', 2),
+    ("void M() { Xunit.Assert.True(true); NUnit.Framework.Assert.That(a, Is.EqualTo(1)); }", 2),
+    ("void M() { Run(() => Assert.True(true)); }", 1),
+    # mocks and the library words, one site per chain
+    ("void M() { var a = new Mock<IFoo>(); var b = new Moq.Mock<IFoo>(); }", 2),
+    ("void M() { var a = Mock.Of<IFoo>(); var b = Substitute.For<IFoo>(); }", 2),
+    ("void M() { m.Setup(x => x.A(It.IsAny<int>())).Returns(1); m.Verify(x => x.A(1), Times.Once()); }", 2),
+    ("void M() { m.SetupGet(x => x.P).Returns(1); }", 1),
+    ("void M() { new Mock<IFoo>().Setup(x => x.A()).Returns(1); }", 1),
+    ("void M() { x.Should().Be(1); x?.ShouldBe(1); }", 2),
+    ("void M() { sub.Received(1).A(); sub?.DidNotReceive().A(); }", 2),
+    # not sites
+    ("void M() { Debug.Assert(a); Trace.Assert(a); Contract.Assert(a); System.Diagnostics.Debug.Assert(a); }", 0),
+    ('void M() { var s = "Assert.True(x)"; // Assert.True(x)\n }', 0),
+    ("void M() { It.IsAny<int>(); Is.EqualTo(1); }", 0),
+    ("void M() { my.Assert.True(a); Assert(a); }", 0),
+    ("void M() { store.Setup(); store.Verify(token); var m = new Mock(); }", 0),
+    ("[Obsolete] [Other.Test] void M([Mock] int a) {}", 0),
+    ("void M() { fixture.Create<int>(); }", 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("member", "want"), _CS_SITES)
+def test_csharp_test_sites(member: str, want: int) -> None:
+    usings = "using FluentAssertions;\nusing Moq;\nusing NSubstitute;\nusing Shouldly;\nusing Xunit;\n"
+    assert _count("csharp", f"{usings}class C\n{{\n{member}\n}}\n", "M", "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("head", "body", "want"),
+    [
+        ("", "Assert.True(a);", 1),  # a `global using` in another file
+        ("", "x.Should().Be(1); m.Setup(x => x.A()); s.Received(1);", 0),  # no `using` binds the words
+        ("using A = Xunit.Assert;", "A.True(a);", 1),
+        ("using Assert = My.Checks;", "Assert.True(a);", 0),
+        ("class Assert { }", "Assert.True(a);", 0),
+        ("class Mock<T> { }", "var m = new Mock<int>();", 0),
+        ("class FactAttribute { }", "[Fact] void L() {}", 0),
+        ("using Shouldly;\nclass H { bool ShouldRetry() => true; }", "h.ShouldRetry();", 0),
+    ],
+)
+def test_csharp_test_sites_follow_the_files_usings_and_declarations(head: str, body: str, want: int) -> None:
+    assert _count("csharp", f"{head}\nclass C\n{{\nvoid M()\n{{\n{body}\n}}\n}}\n", "M", "test") == want

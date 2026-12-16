@@ -1595,7 +1595,8 @@
    "family": "CBL",
    "title": "DISPLAY of an operand: a signed zoned item as its bytes, a binary or packed item as zoned digits of its PICTURE (signed: the last digit overpunched), any other item as its bytes",
    "methods": [
-    "displayText"
+    "displayText",
+    "displayNumber"
    ],
    "ibm": {
     "doc": "cobol-lr",

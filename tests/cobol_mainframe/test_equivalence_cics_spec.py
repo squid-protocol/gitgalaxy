@@ -733,3 +733,28 @@ def test_the_task_number_is_the_scenarios_else_the_cases_else_zero():
     for bad in (-1, 10_000_000, "34", True, 1.5):
         with pytest.raises(ec.Unsupported, match="not a task number"):
             ec.task_number({}, {"name": "s", "taskn": bad})
+
+
+def test_a_web_read_takes_its_name_as_a_constant() -> None:
+    """#8263 (register X38): READ QUERYPARM(data-value) takes a constant; on FORMFIELD a constant is ASSUMED accepted.
+    The stub gets the constant's own length. VALUE, and READNEXT's areas, are written to, so they are data areas."""
+    for kind in ("FORMFIELD", "QUERYPARM"):
+        rest = "NAMELENGTH(N) VALUE(V) VALUELENGTH(L) NOHANDLE"
+        got = ec.translate_command(f"WEB READ {kind}('name') {rest}")
+        assert "    BY CONTENT 'name'" in got and "    BY VALUE 4" in got
+        assert "    BY REFERENCE K" in ec.translate_command(f"WEB READ {kind}(K) {rest}")
+        for bad in (
+            f"WEB READ {kind}(K) NAMELENGTH(N) VALUE('v') VALUELENGTH(L)",
+            f"WEB READNEXT {kind}('k') {rest}",
+            f"WEB STARTBROWSE {kind}('k') NAMELENGTH(N)",
+        ):
+            with pytest.raises(ec.Unsupported, match="as a literal"):
+                ec.translate_command(bad)
+
+
+@pytest.mark.parametrize("kind", ["HTTPHEADER", "FORMFIELD", "QUERYPARM"])
+def test_a_web_browse_fits_the_fixed_format_line(kind: str) -> None:
+    """#8263: READNEXT's outcome test ran past column 72, so no program browsing these pairs built on the stub."""
+    for cmd in ("STARTBROWSE {}", "READNEXT {}(K) NAMELENGTH(N) VALUE(V) VALUELENGTH(L)", "ENDBROWSE {}"):
+        got = ec.translate_command(f"WEB {cmd.format(kind)} RESP(R) RESP2(R2)")
+        assert max(len(ec._AREA_B + ln) for ln in got) <= 72, got

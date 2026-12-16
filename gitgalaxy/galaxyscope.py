@@ -88,6 +88,7 @@ from gitgalaxy.standards.analysis_lens import (
 from gitgalaxy.standards.config_resolver import resolve_config
 from gitgalaxy.standards.gitgalaxy_config import (
     LEXICAL_FAMILY_HEURISTICS,
+    VENDOR_IGNORED_DIRECTORIES,
 )
 from gitgalaxy.standards.language_lens import LanguageDetector
 from gitgalaxy.standards.language_standards import (
@@ -5072,6 +5073,16 @@ def main():
         default=None,
         help="Profile the macro lifecycle phases of file processing",
     )
+    parser.add_argument(
+        "--include-vendor",
+        action="store_true",
+        default=None,
+        help=(
+            "Include vendored/third-party source directories (vendor/, third_party/, thirdparty/, "
+            "and VendorDirectoryDetector matches) in the scan while still ignoring build, VCS, "
+            "virtualenv, and package-manager trees (node_modules, .git, venv, dist, build)."
+        ),
+    )
 
     # The real default for each flag above once the YAML merge runs and it's
     # still unset -- kept as one table so adding a new overridable flag means
@@ -5097,6 +5108,7 @@ def main():
         "dependency_scan_budget": 25,
         "splicing_speed": False,
         "file_speed": False,
+        "include_vendor": False,
     }
 
     args = parser.parse_args()
@@ -5249,6 +5261,23 @@ def main():
                 "🔒 PARANOID MODE: stricter credential-exposure thresholds only; other Security Lens thresholds unchanged."
             )
         # -------------------------------
+
+        if args.include_vendor:
+            merged_aperture["INCLUDE_VENDOR"] = True
+            merged_aperture["IGNORED_DIRECTORIES"] = {
+                d
+                for d in merged_aperture.get("IGNORED_DIRECTORIES", set())
+                if d.lower() not in VENDOR_IGNORED_DIRECTORIES
+            }
+            merged_aperture["VENDOR_MINIFICATION_PATHS"] = [
+                p for p in merged_aperture.get("VENDOR_MINIFICATION_PATHS", []) if p != "/vendor/"
+            ]
+            if isinstance(resolved.GUIDESTAR_CONFIG, dict):
+                resolved.GUIDESTAR_CONFIG["INCLUDE_VENDOR"] = True
+                resolved.GUIDESTAR_CONFIG["IGNORED_DIRECTORIES"] = merged_aperture["IGNORED_DIRECTORIES"]
+            logging.getLogger("GalaxyScope").info(
+                "📦 INCLUDE-VENDOR MODE: scanning vendored/third-party source directories."
+            )
 
         # ---------------------------------------------------------
         # 3. Assemble the Final Configuration

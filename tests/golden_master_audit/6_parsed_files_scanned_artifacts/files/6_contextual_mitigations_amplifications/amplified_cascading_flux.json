@@ -717,9 +717,9 @@
     },
     "go/core": {
       "go/core/main.go": "30 instances",
-      "go/core/mgc.go": "91 instances",
-      "go/core/proc.go": "486 instances",
-      "go/core/server.go": "209 instances",
+      "go/core/mgc.go": "94 instances",
+      "go/core/proc.go": "489 instances",
+      "go/core/server.go": "211 instances",
       "go/core/syscall_linux.go": "107 instances",
       "go/core/value.go": "151 instances"
     },

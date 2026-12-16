@@ -389,6 +389,7 @@ nav:
         - 'Claim 11 (Multi-Signal Language Detection)': "03-11-claim-11-multi-signal-detection.md"
         - 'Claim 12 (Seed-Extend & Keyword Lattices)': "03-12-seed-extend-and-keyword-lattices.md"
         - 'Claim 13 (Open Copy & Clean-Room Questions)': "03-13-open-copy-and-clean-room-questions.md"
+        - 'Claim 14 (BLAST-for-Code & UBC Lattice Evolution)': "03-14-blast-for-code-ubc-lattice-evolution.md"
         - 'Future Outlooks': "03-20-future-outlooks.md"
     - '4. Security Tools & Spokes':
         - 'Competitive Landscape': "04-00-security_landscape.md"
@@ -399,6 +400,7 @@ nav:
         - 'Binary Anomaly Detector': "04-05-binary-anomaly-detector.md"
         - 'PII Leak Hunter': "04-06-pii-leak-hunter.md"
         - 'Log Scanner': "04-07-log-scanner.md"
+        - 'Structural Fingerprint Search': "04-08-structural-fingerprint-search.md"
     - '5. Legacy Modernization':
         - 'Legacy Refraction Controller': "05-01-legacy-refraction-controller.md"
         - 'Spring Boot Scaffolding': "05-02-spring-boot-scaffolding.md"

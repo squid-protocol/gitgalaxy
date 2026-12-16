@@ -1745,10 +1745,10 @@
     "go/core": {
       "go/core/PATENTS": 1.0,
       "go/core/main.go": 215.36,
-      "go/core/mgc.go": 710.88,
+      "go/core/mgc.go": 716.88,
       "go/core/mutex.go": 8.72,
-      "go/core/proc.go": 3678.46,
-      "go/core/server.go": 1992.22,
+      "go/core/proc.go": 3684.46,
+      "go/core/server.go": 2006.22,
       "go/core/syscall_linux.go": 975.34,
       "go/core/value.go": 2107.14
     },

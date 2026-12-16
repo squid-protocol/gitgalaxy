@@ -1507,7 +1507,7 @@
       "dockerfile/moby/builder/dockerfile/internals.go": "Large Core Modules",
       "dockerfile/moby/builder/dockerfile/internals_linux.go": "Defensive Guards Files",
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": "Many-Argument Workhorses Files",
-      "dockerfile/moby/builder/dockerfile/internals_test.go": "Large Core Modules",
+      "dockerfile/moby/builder/dockerfile/internals_test.go": "Test Methods Files",
       "dockerfile/moby/builder/dockerfile/internals_windows.go": "Many-Argument Workhorses Files",
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": "Test Methods Files",
       "dockerfile/moby/builder/dockerfile/metrics.go": "Compute Cores Files",
@@ -1524,8 +1524,8 @@
       "dockerfile/moby/builder/remotecontext/mimetype.go": "Defensive Guards Files",
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": "Test Methods Files",
       "dockerfile/moby/builder/remotecontext/remote.go": "Defensive Guards Files",
-      "dockerfile/moby/builder/remotecontext/remote_test.go": "Large Core Modules",
-      "dockerfile/moby/builder/remotecontext/tarsum_test.go": "Test Methods Files",
+      "dockerfile/moby/builder/remotecontext/remote_test.go": "Test Methods Files",
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": "Defensive Guards Files",
       "dockerfile/moby/builder/remotecontext/utils_test.go": "Defensive Guards Files"
     },
     "dockerfile/moby/builder/remotecontext/git": {

@@ -115,7 +115,7 @@
       "ada/functional/test_try_map_to_result.adb": 1592.97
     },
     "agc_assembly": {
-      "agc_assembly/SOURCES.md": -11881.76
+      "agc_assembly/SOURCES.md": -11881.83
     },
     "agc_assembly/apollo-11": {
       "agc_assembly/apollo-11/AGC_BLOCK_TWO_SELF-CHECK.agc": -6600.38,
@@ -460,7 +460,7 @@
       "batch/SOURCES.md": 3.22
     },
     "batch/cpython/Tools/buildbot": {
-      "batch/cpython/Tools/buildbot/clean.bat": -12186.08
+      "batch/cpython/Tools/buildbot/clean.bat": -12186.15
     },
     "batch/cpython/Tools/msi": {
       "batch/cpython/Tools/msi/build.bat": -7612.02,
@@ -1743,14 +1743,14 @@
       "go/SOURCES.md": -9181.06
     },
     "go/core": {
-      "go/core/PATENTS": -10645.6,
+      "go/core/PATENTS": -10645.64,
       "go/core/main.go": -9889.6,
-      "go/core/mgc.go": -10879.7,
-      "go/core/mutex.go": -10536.12,
-      "go/core/proc.go": -10339.0,
-      "go/core/server.go": -10364.2,
-      "go/core/syscall_linux.go": -10062.15,
-      "go/core/value.go": -10655.26
+      "go/core/mgc.go": -10879.87,
+      "go/core/mutex.go": -10536.16,
+      "go/core/proc.go": -10339.03,
+      "go/core/server.go": -10364.21,
+      "go/core/syscall_linux.go": -10062.16,
+      "go/core/value.go": -10655.31
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": -3468.88
@@ -3005,7 +3005,7 @@
       "m4/nasm_autoconf_macros/configure.ac": 445.45
     },
     "makefile": {
-      "makefile/SOURCES.md": -11898.58
+      "makefile/SOURCES.md": -11898.63
     },
     "makefile/cosmopolitan_build_mk": {
       "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": 5777.69,
@@ -4815,8 +4815,8 @@
       "td/SOURCES.md": -7595.86
     },
     "td/tensorflow/compiler/mlir/tfrt": {
-      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": -11390.77,
-      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": -11601.07
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": -11390.82,
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": -11601.12
     },
     "td/tensorflow/core/ir": {
       "td/tensorflow/core/ir/dialect.td": -4274.53,
@@ -4972,10 +4972,10 @@
       "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": -4004.16
     },
     "yacc/gnucobol_cobc": {
-      "yacc/gnucobol_cobc/COPYING": -10918.15,
-      "yacc/gnucobol_cobc/cobc_pplex.l": -11144.01,
-      "yacc/gnucobol_cobc/cobc_ppparse.y": -11151.66,
-      "yacc/gnucobol_cobc/cobc_scanner.l": -11446.67
+      "yacc/gnucobol_cobc/COPYING": -10918.22,
+      "yacc/gnucobol_cobc/cobc_pplex.l": -11144.08,
+      "yacc/gnucobol_cobc/cobc_ppparse.y": -11151.73,
+      "yacc/gnucobol_cobc/cobc_scanner.l": -11446.74
     },
     "yacc/prometheus_goyacc": {
       "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": -10745.05,
@@ -5030,9 +5030,9 @@
       "yaml/moby_workflows/windows-2025.yml": 6796.37
     },
     "yaml/serenity_composite_actions": {
-      "yaml/serenity_composite_actions/cache-restore_action.yml": -11561.53,
-      "yaml/serenity_composite_actions/cache-save_action.yml": -11352.89,
-      "yaml/serenity_composite_actions/setup_action.yml": -11389.39
+      "yaml/serenity_composite_actions/cache-restore_action.yml": -11561.59,
+      "yaml/serenity_composite_actions/cache-save_action.yml": -11352.95,
+      "yaml/serenity_composite_actions/setup_action.yml": -11389.45
     },
     "yaml/sqlmap_openapi": {
       "yaml/sqlmap_openapi/sqlmapapi.yaml": 13080.19
@@ -5096,7 +5096,7 @@
       "zig/zig/main.zig": -9880.16
     },
     "zig/zig_std_linux_mips": {
-      "zig/zig_std_linux_mips/mips.zig": -11839.09
+      "zig/zig_std_linux_mips/mips.zig": -11839.16
     },
     "zig/zls": {
       "zig/zls/DocumentScope.zig": 11063.13,

@@ -19,6 +19,21 @@ out noise before the heavy static analysis engines are loaded into memory.
 
 from typing import Any
 
+# Directory names stripped from IGNORED_DIRECTORIES when --include-vendor is active.
+# Package-manager install trees (node_modules, bower_components, Pods, Carthage, venv) stay ignored.
+VENDOR_IGNORED_DIRECTORIES = frozenset(
+    {
+        "vendor",
+        "vendored",
+        "third_party",
+        "third-party",
+        "thirdparty",
+        "3rdparty",
+        "3rd_party",
+        "3rd-party",
+    }
+)
+
 # ------------------------------------------------------------------
 # IMPORT ALLOW/DENY CONTROL (Import Policy Gate)
 # Defines allowed and banned external dependencies (NPM, PyPI, Composer)

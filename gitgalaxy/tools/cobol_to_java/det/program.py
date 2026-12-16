@@ -34,6 +34,7 @@ from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
+from gitgalaxy.tools.cobol_to_java.det.cics_web import drop_unread_docsize
 from gitgalaxy.tools.cobol_to_java.det.jumps import (  # noqa: F401 -- re-exported: tests read the family as program.<name>
     _HANDLE_LABELS,
     _NO_RAISE,
@@ -1489,7 +1490,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     own_name = (unit or units[0].name).upper()
     siblings = {u.name for u in units} - {own_name}
     # #5119 (X56): OS/VS COBOL's BLL cells and SERVICE RELOAD, lowered onto the pointer lane by IBM's own conversion
-    lines = B.lower(lines, str(program))
+    lines = drop_unread_docsize(B.lower(lines, str(program)))  # #8331 (X33): a DOCSIZE nothing reads
     records = L.parse(lines)
     laid = None
     if layouts is not None:  # #5649: the engine's layouts, at the translator's POINTER width

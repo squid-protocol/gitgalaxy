@@ -19,10 +19,11 @@ zero, LENGTH not returned) and 2 (the buffer too short: the document is truncate
 return the whole document").
 
 What the translator does NOT model is refused by name, and says why: FROM and FROMDOC (the retrieved-document format and its
-embedded tags, which IBM does not lay out), SYMBOLLIST / LISTLENGTH / DELIMITER / UNESCAPED (the symbol table), DOCSIZE (the size
-CICS counts, tags included, is not stated), HOSTCODEPAGE / CHARACTERSET / CLNTCODEPAGE (code-page conversion), a RETRIEVE without
-DATAONLY (the tags CICS embeds are not laid out) and without MAXLENGTH, a CREATE of TEXT / BINARY without LENGTH (IBM states no
-default). DOCUMENT INSERT / SET / DELETE stay refused whole: no corpus program uses them."""
+embedded tags, which IBM does not lay out), SYMBOLLIST / LISTLENGTH / DELIMITER / UNESCAPED (the symbol table), DOCSIZE (IBM
+states only an upper bound: dropped only where nothing reads the item, det/cics_web.py), HOSTCODEPAGE / CHARACTERSET /
+CLNTCODEPAGE (code-page conversion), a RETRIEVE without DATAONLY (the tags CICS embeds are not laid out) and without
+MAXLENGTH, a CREATE of TEXT / BINARY without LENGTH (IBM states no default). DOCUMENT INSERT / SET / DELETE stay refused
+whole: no corpus program uses them."""
 
 from __future__ import annotations
 
@@ -52,7 +53,11 @@ _CREATE_REFUSED = {
     "LISTLENGTH": Refusal("the document's symbol table is not modelled", "X33"),
     "DELIMITER": Refusal("the document's symbol table is not modelled", "X33"),
     "UNESCAPED": Refusal("the document's symbol table is not modelled", "X33"),
-    "DOCSIZE": Refusal("the size CICS counts for a document (embedded tags included) is not stated by IBM", "X33"),
+    "DOCSIZE": Refusal(
+        "IBM gives only an upper bound for a document's size (the buffer a copy needs, control information included), "
+        "not its value: accepted only when nothing reads the receiving item",
+        "X33",
+    ),
     "HOSTCODEPAGE": Refusal("code-page conversion of a document is not modelled", "X33"),
 }
 

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taking Apart AWS CardDemo: start here | GitGalaxy</title>
+<meta name="description" content="A guide to the eight-part CardDemo series: what is in AWS&#x27;s mainframe sample, how GitGalaxy maps it without a compiler, how it was translated to Java and proved equivalent, and what the comparisons turned up.">
+<link rel="canonical" href="https://gitgalaxy.io/blog/carddemo/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="Taking Apart AWS CardDemo: start here | GitGalaxy">
+<meta property="og:description" content="A guide to the eight-part CardDemo series: what is in AWS&#x27;s mainframe sample, how GitGalaxy maps it without a compiler, how it was translated to Java and proved equivalent, and what the comparisons turned up.">
+<meta property="og:url" content="https://gitgalaxy.io/blog/carddemo/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Taking Apart AWS CardDemo: start here","datePublished":"2026-12-16","description":"A guide to the eight-part CardDemo series: what is in AWS's mainframe sample, how GitGalaxy maps it without a compiler, how it was translated to Java and proved equivalent, and what the comparisons turned up.","mainEntityOfPage":"https://gitgalaxy.io/blog/carddemo/","author":{"@type":"Person","name":"Joe Esquibel"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/" aria-current="page">Blog</a>
+<a href="/about/">About</a>
+<a href="https://squid-protocol.github.io/gitgalaxy/">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<p class="track"><a href="/blog/carddemo/">Taking Apart AWS CardDemo</a> &middot; start here</p>
+<h1>Taking Apart AWS CardDemo: start here</h1>
+<p class="meta"><time datetime="2026-12-16">2026-12-16</time> <span class="badge-draft">Draft</span></p>
+<div class="draft-banner">
+<strong>Draft.</strong> Landing page for the CardDemo series. Every post points at <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/tree/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e"><code>aws-samples/aws-mainframe-modernization-carddemo</code></a> at commit <code>59cc6c2</code>.
+</div>
+
+<p><a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo">AWS CardDemo</a> is a credit-card application written for the mainframe: COBOL programs, CICS screens, nightly JCL batch, VSAM files, plus optional IMS, Db2 and MQ modules. AWS publishes it so modernization tools have something realistic to practise on. We used it the same way, and this series is the record of what we did with it, in the order we did it.</p>
+<h2 id="the-series">The series</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Post</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="/blog/carddemo-01-teardown/">CardDemo Teardown</a></td>
+<td>What is in the estate: 329 files in 9 languages, online versus batch, and what a 2.4-second scan recovers with no compiler.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="/blog/carddemo-02-day1-assessment/">Day 1 on a Mainframe Estate</a></td>
+<td>The six questions a modernization lead asks in week one, answered from one scan.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="/blog/carddemo-03-mapping-dependencies/">Mapping Mainframe Dependencies</a></td>
+<td>Calls, copybooks, JCL-to-dataset wiring, orphans and dynamic dispatch, with CardDemo examples.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="/blog/carddemo-04-quirks-and-bugs/">12 Quirks and Edge-Case Bugs</a></td>
+<td>The defects and odd behaviours a translator has to keep, found by running the code.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="/blog/carddemo-05-translating-to-java/">Translating CardDemo to Java</a></td>
+<td>Deterministic translation, then readability work under proof, and the L0 to L5 evidence ladder.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="/blog/carddemo-06-proving-equivalence/">Proving Equivalence Without a Mainframe</a></td>
+<td>GnuCOBOL and Db2 containers, a CICS stub, fault injection and mutation testing.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="/blog/carddemo-07-the-hard-14/">The Hard 14</a></td>
+<td>The programs still at L0: IMS, MQ, Assembler and control blocks.</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="/blog/carddemo-08-architectural-comparisons/">Architectural Comparisons</a></td>
+<td>Comparing CardDemo's structure with 990,624 functions in five modern languages, and the 4 gaps it led to (<a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/issues/156">issue #156</a>).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-to-read-it">How to read it</h2>
+<p>If you only want the estate and what a scan shows, read posts 1 to 3. If you are planning a COBOL-to-Java move, posts 4 to 7 are the translation and proof work. Post 8 is the comparison method that we then took to five more CICS samples: that work has its own series, <a href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples</a>.</p>
+<nav class="pager" aria-label="Series"><span class="prev"></span><a class="map" href="/blog/"><small>All posts</small>GitGalaxy blog</a><a class="next" href="/blog/carddemo-01-teardown/"><small>Next</small>01. CardDemo Teardown: Inside AWS&#x27;s Mainframe Sample App</a></nav>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

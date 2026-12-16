@@ -354,3 +354,79 @@ def test_php_test_declarations(member: str, want: int) -> None:
 def test_php_test_sites_need_a_test_class(head: str, body: str, want: int) -> None:
     src = f"<?php\n{head} {{\n  public function testing_not() {{}}\n  public function run() {{ {body} }}\n}}\n"
     assert _count("php", src, "run", "test") == want
+
+
+_RUBY_SITES = [
+    # Minitest and Rails assertions, with and without parentheses
+    ("assert x; assert_equal(1, 1); refute y; refute_nil z; flunk", 5),
+    ("assert_difference('A.count') do\n assert_response :ok\n end", 2),
+    ("_(a).must_equal 1; b.wont_be_nil", 2),
+    # RSpec: one site per chain; matchers are part of it
+    ("expect(a).to eq(1); expect { b }.to raise_error(E); is_expected.to be_nil", 3),
+    ("allow(a).to receive(:b).and_return(1); d = double('x'); e = instance_double(A)", 3),
+    # Mocha and Minitest mocks
+    ("A.any_instance.stubs(:b).returns(1); c.expects(:d).once", 2),
+    ("m = Minitest::Mock.new; m.expect(:a, 1); $stdout.stub(:puts, nil) { run_it }", 3),
+    ("mock().expects(:a); stub(b: 1)", 2),
+    # DSL calls that open a block
+    ("it 'x' do\n end\n describe A do\n end\n setup { 1 }", 3),
+    ("RSpec.describe(A)", 1),
+    # not sites
+    ("test; it = 1; context(a); subject.call; mock_path", 0),
+    ("skip 'x'; eq(1); raise_error; a.assert_valid_keys(:b); x.run", 0),
+    ("s = 'assert x' # assert y\n", 0),
+    ("assert_mine; helper", 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("body", "want"), _RUBY_SITES)
+def test_ruby_test_sites(body: str, want: int) -> None:
+    src = f"class ATest < ActiveSupport::TestCase\n  def assert_mine; end\n  def run\n{body}\n  end\nend\n"
+    assert _count("ruby", src, "run", "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("head", "body", "want"),
+    [
+        ("class Job", "assert x; expect(a); a.stubs(:b); it 'x' do\n end", 0),  # production code
+        ("class Job", "m = Minitest::Mock.new", 1),  # the framework named
+        ("class A < Minitest::Test", "assert x", 1),
+        ("class A < ActionDispatch::IntegrationTest", "assert x", 1),
+        ("module ActiveSupport::Testing::Assertions", "assert x", 1),
+        ("module TestHelper", "assert x", 1),
+        ("RSpec.describe A do", "expect(1)", 1),
+        ("class Contest", "assert x", 0),
+    ],
+)
+def test_ruby_test_sites_need_a_test_context(head: str, body: str, want: int) -> None:
+    assert _count("ruby", f"{head}\n  def run\n{body}\n  end\nend\n", "run", "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("head", "name", "want"),
+    [
+        ("class ATest < TestCase", "test_a", 1),
+        ("class ATest < TestCase", "setup", 1),
+        ("class ATest < TestCase", "teardown", 1),
+        ("class ATest < TestCase", "testament", 0),
+        ("class ATest < TestCase", "helper", 0),
+        ("class Job", "test_connection", 0),
+        ("class Job", "setup", 0),
+    ],
+)
+def test_ruby_test_declarations(head: str, name: str, want: int) -> None:
+    assert _count("ruby", f"{head}\n  def {name}\n  end\nend\n", name, "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("body", "want"),
+    [("assert x", 1), ("x.assert_valid_keys(:a)", 0), ("x", 0)],
+)
+def test_ruby_shared_test_module(body: str, want: int) -> None:
+    """A module of shared tests is named for the behaviour, not `*Test`: its asserting `test_*` methods mark it."""
+    src = f"module CacheStoreBehavior\n  def test_read\n    {body}\n  end\nend\n"
+    assert _count("ruby", src, "test_read", "test") == (2 if want else 0)

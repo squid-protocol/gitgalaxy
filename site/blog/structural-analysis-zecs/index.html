@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structural Analysis of zECS | GitGalaxy</title>
+<meta name="description" content="The README of zECS, a key/value cache from walmartlabs that runs in CICS, promises keys never live more than 24 hours. In a stand-alone install the background expiry deletes nothing. Eight defects, recorded but not filed: the repo takes no issues.">
+<link rel="canonical" href="https://gitgalaxy.io/blog/structural-analysis-zecs/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="Structural Analysis of zECS | GitGalaxy">
+<meta property="og:description" content="The README of zECS, a key/value cache from walmartlabs that runs in CICS, promises keys never live more than 24 hours. In a stand-alone install the background expiry deletes nothing. Eight defects, recorded but not filed: the repo takes no issues.">
+<meta property="og:url" content="https://gitgalaxy.io/blog/structural-analysis-zecs/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Structural Analysis of zECS","datePublished":"2026-12-16","description":"The README of zECS, a key/value cache from walmartlabs that runs in CICS, promises keys never live more than 24 hours. In a stand-alone install the background expiry deletes nothing. Eight defects, recorded but not filed: the repo takes no issues.","mainEntityOfPage":"https://gitgalaxy.io/blog/structural-analysis-zecs/","author":{"@type":"Person","name":"Joe Esquibel"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/" aria-current="page">Blog</a>
+<a href="/about/">About</a>
+<a href="https://squid-protocol.github.io/gitgalaxy/">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<p class="track"><a href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples</a> &middot; 3 of 5</p>
+<h1>Structural Analysis of zECS</h1>
+<p class="meta"><time datetime="2026-12-16">2026-12-16</time> <span class="badge-draft">Draft</span></p>
+<div class="draft-banner">
+<strong>Draft.</strong> Estate: <a href="https://github.com/walmartlabs/zECS/tree/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02"><code>walmartlabs/zECS</code></a> at <code>6d6bcbb</code> (2017, the current HEAD). The repository has issues turned off, so nothing here has been filed.
+</div>
+
+<h2 id="what-we-scanned">What we scanned</h2>
+<p>We scanned zECS at commit 6d6bcbb, its last commit, from 2017. The passes flagged 46 of its 52 units, and the estate is small enough that we read all 46. Eight were confirmed. The method is on the <a href="/blog/cics-structural-analysis/">series page</a>.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>zECS (z/OS Enterprise Caching System) is a key/value cache that runs inside CICS, published by Walmart Labs in 2016 and 2017. Clients store, read and delete values over HTTP. Keys run up to 255 bytes and values up to 3.2 MB. The <a href="https://github.com/walmartlabs/zECS/blob/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02/README.md">README</a> promises a background expiry process and says that "keys will never live more than 24 hours." An optional mode replicates every change to a partner site.</p>
+<h2 id="architecture">Architecture</h2>
+<p>There are five COBOL programs and two small Assembler ones.</p>
+<ul>
+<li><strong>ZECS001</strong> is the HTTP service: GET, POST, PUT and DELETE.</li>
+<li><strong>ZECS000</strong> is the background expiry task, the sweeper. ZECSPLT starts it when CICS starts, and it restarts itself every 500 deletes.</li>
+<li><strong>ZECS003</strong> clears a whole instance, and <strong>ECS001</strong> is a terminal test program.</li>
+</ul>
+<p>Each instance keeps three VSAM files: a key file, a data file of segments of up to 32,000 bytes, and an expiry control file. A large value spans several segments. Replication is configured by a CICS document template, ZC##DC, that names the partner site.</p>
+<p>Almost every CICS command uses NOHANDLE: 55 of 56 in ZECS001 and 32 of 34 in ZECS000. NOHANDLE tells CICS not to abend on an error, so the program must test EIBRESP itself before the next command overwrites it. Most of the defects are places where that test is missing, or where an old response is tested by mistake.</p>
+<h2 id="what-could-be-improved-and-why">What could be improved, and why</h2>
+<h3 id="in-a-stand-alone-install-the-sweeper-deletes-nothing">In a stand-alone install, the sweeper deletes nothing</h3>
+<p>Before deleting an expired value, the sweeper reads the ZC##DC template to find out whether to tell a partner site (<a href="https://github.com/walmartlabs/zECS/blob/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02/Source/ZECS000.cbl#L574-L612">7000-GET-URL</a>). If the template is missing, the code falls back to stand-alone mode, as it should:</p>
+<pre><code class="language-cobol">       7000-GET-URL.
+           EXEC CICS DOCUMENT CREATE DOCTOKEN(DC-TOKEN)
+                TEMPLATE(ZECS-DC)
+                NOHANDLE
+           END-EXEC.
+           ...
+           IF  EIBRESP NOT EQUAL DFHRESP(NORMAL)
+           OR  DC-LENGTH LESS THAN TEN
+           OR  DC-LENGTH EQUAL            TEN
+               MOVE ACTIVE-SINGLE                 TO DC-TYPE.
+</code></pre>
+<p>EIBRESP still holds the template error, though, and the caller gates every step on it, including the final delete (<a href="https://github.com/walmartlabs/zECS/blob/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02/Source/ZECS000.cbl#L442-L469">3000-DEPLICATE</a>):</p>
+<pre><code class="language-cobol">           IF  EIBRESP EQUAL DFHRESP(NORMAL)
+           OR  EIBRESP EQUAL DFHRESP(LENGERR)
+           IF  WEB-STATUS-CODE EQUAL HTTP-STATUS-201
+           AND WEB-STATUS-ABSTIME NUMERIC
+               PERFORM 3100-UPDATE-ABS        THRU 3100-EXIT
+           ELSE
+               PERFORM 3200-DELETE            THRU 3200-EXIT.
+</code></pre>
+<p>There is no END-IF, so the ELSE belongs to the inner IF. When the outer test fails, neither branch runs.</p>
+<p>The <a href="https://github.com/walmartlabs/zECS/blob/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02/Installation.md#L214-L229">installation guide</a> describes the ZC##DC job only under "Replication", so a single-site install has no reason to create it. Expired keys still vanish when a client reads them, because ZECS001 checks the time-to-live on every GET and deletes an expired key there (<a href="https://github.com/walmartlabs/zECS/blob/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02/Source/ZECS001.cbl#L1064-L1081">3310-CHECK-TTL</a>). A key that is never read again stays forever. The files fill, and writes start to fail.</p>
+<p>The fix is to give DOCUMENT CREATE its own RESP field and to gate the delete on DC-TYPE. The install guide should say the template is needed in every mode.</p>
+<h3 id="the-sweeper-can-delete-a-value-a-client-just-stored">The sweeper can delete a value a client just stored</h3>
+<p>The sweeper reads an expired data segment without a lock, then deletes the key record named in that segment (<a href="https://github.com/walmartlabs/zECS/blob/6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02/Source/ZECS000.cbl#L518-L539">3200-DELETE</a>). It never checks that the key record still points at this segment. In between, a client can GET the key, get 204 (expired), and POST a fresh value. ZECS001 points the key record at a new segment and answers 200. The sweeper then deletes the key record, and the next GET returns 204 for a value the cache had just accepted.</p>
+<figure>
+<svg viewBox="0 0 690 340" width="100%" role="img" aria-label="Race in zECS: the sweeper reads an expired segment without a lock; a client gets 204, posts a new value and gets 200; the sweeper then deletes the key record, so the next GET returns 204." font-family="system-ui,sans-serif"><defs><marker id="Z" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b7c1ca"/></marker><marker id="ZM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffb020"/></marker><marker id="ZA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00f3ff"/></marker></defs><rect x="20" y="10" width="120" height="48" rx="6" fill="#0d1018" stroke="#00f3ff" stroke-width="1.2"/><text x="80.0" y="30" text-anchor="middle" fill="#e8eef2" font-size="14" font-family="ui-monospace,Menlo,monospace">Client</text><text x="80.0" y="47" text-anchor="middle" fill="#8a97a3" font-size="12">HTTP</text><line x1="80" y1="58" x2="80" y2="330" stroke="#8a97a3" stroke-width="1" stroke-dasharray="3 4"/><rect x="190" y="10" width="120" height="48" rx="6" fill="#0d1018" stroke="#00f3ff" stroke-width="1.2"/><text x="250.0" y="30" text-anchor="middle" fill="#e8eef2" font-size="14" font-family="ui-monospace,Menlo,monospace">ZECS001</text><text x="250.0" y="47" text-anchor="middle" fill="#8a97a3" font-size="12">service</text><line x1="250" y1="58" x2="250" y2="330" stroke="#8a97a3" stroke-width="1" stroke-dasharray="3 4"/><rect x="370" y="10" width="120" height="48" rx="6" fill="#0d1018" stroke="#00f3ff" stroke-width="1.2"/><text x="430.0" y="30" text-anchor="middle" fill="#e8eef2" font-size="14" font-family="ui-monospace,Menlo,monospace">Files</text><text x="430.0" y="47" text-anchor="middle" fill="#8a97a3" font-size="12">key + data</text><line x1="430" y1="58" x2="430" y2="330" stroke="#8a97a3" stroke-width="1" stroke-dasharray="3 4"/><rect x="550" y="10" width="120" height="48" rx="6" fill="#0d1018" stroke="#ffb020" stroke-width="1.2"/><text x="610.0" y="30" text-anchor="middle" fill="#e8eef2" font-size="14" font-family="ui-monospace,Menlo,monospace">ZECS000</text><text x="610.0" y="47" text-anchor="middle" fill="#8a97a3" font-size="12">sweeper</text><line x1="610" y1="58" x2="610" y2="330" stroke="#8a97a3" stroke-width="1" stroke-dasharray="3 4"/><line x1="610" y1="92" x2="434" y2="92" stroke="#ffb020" stroke-width="1.4" marker-end="url(#ZM)"/><text x="520.0" y="86" text-anchor="middle" fill="#ffb020" font-size="12">1. read expired A (no lock)</text><line x1="80" y1="130" x2="246" y2="130" stroke="#b7c1ca" stroke-width="1.4" marker-end="url(#Z)"/><text x="165.0" y="124" text-anchor="middle" fill="#b7c1ca" font-size="12">2. GET key</text><line x1="250" y1="160" x2="84" y2="160" stroke="#b7c1ca" stroke-width="1.4" marker-end="url(#Z)"/><text x="165.0" y="154" text-anchor="middle" fill="#b7c1ca" font-size="12">204, expired</text><line x1="80" y1="200" x2="246" y2="200" stroke="#b7c1ca" stroke-width="1.4" marker-end="url(#Z)"/><text x="165.0" y="194" text-anchor="middle" fill="#b7c1ca" font-size="12">3. POST new value</text><line x1="250" y1="225" x2="426" y2="225" stroke="#b7c1ca" stroke-width="1.4" marker-end="url(#Z)"/><text x="340.0" y="219" text-anchor="middle" fill="#b7c1ca" font-size="12">key now points at segment B</text><line x1="250" y1="250" x2="84" y2="250" stroke="#b7c1ca" stroke-width="1.4" marker-end="url(#Z)"/><text x="165.0" y="244" text-anchor="middle" fill="#b7c1ca" font-size="12">200 OK</text><line x1="610" y1="285" x2="434" y2="285" stroke="#ffb020" stroke-width="1.4" marker-end="url(#ZM)"/><text x="520.0" y="279" text-anchor="middle" fill="#ffb020" font-size="12">4. delete key from A</text><line x1="80" y1="320" x2="246" y2="320" stroke="#ffb020" stroke-width="1.4" marker-end="url(#ZM)"/><text x="165.0" y="314" text-anchor="middle" fill="#ffb020" font-size="12">5. GET key: 204, value gone</text></svg>
+<figcaption>The race between the sweeper and a client. Step 4 deletes the key record even though it now points at the value stored in step 3.</figcaption>
+</figure>
+
+<p>The fix is to read the key record for update and delete it only if it still points at the expired segment.</p>
+<h3 id="six-smaller-ones">Six smaller ones</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Where</th>
+<th>What goes wrong</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>ZECS001 3300-READ-FILE</td>
+<td>With last-access-time mode on, the REWRITE's response hides the READ's "not found", so the client gets 507 instead of 204.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ZECS000 2000-READ-FILE</td>
+<td>Last-access-time refreshes only the first segment, so values over 32,000 bytes expire on schedule however often they are read.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ZECS001 8200, 4600, 5400</td>
+<td>Replication to the partner is never checked or logged. The client gets 200 and the partner keeps the old value.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ZECS000 7200-WEB-CONVERSE (lines 642-688)</td>
+<td>While the partner keeps failing, each expired record opens a web session that is never closed.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ZECS003</td>
+<td>A synchronous clear-all returns 200 after a scan error or failed deletes.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ZECSPLT 2200-START</td>
+<td>The START of the sweeper is unchecked, but "zECS start" is logged anyway.</td>
+</tr>
+</tbody>
+</table>
+<p>The fix is the same each time: give each command a RESP field, test it, and act on it. Only the first finding was read twice; the other seven were read once.</p>
+<h3 id="what-we-read-and-left-alone">What we read and left alone</h3>
+<p>ECS001 looked like the replication client, from its name and its unchecked web commands, but it is a terminal test program and checks every response. The sweeper's ENQ has no DEQ, which is fine, because a task-scoped ENQ is released when the task ends.</p>
+<aside class="made-with"><span>Made with GitGalaxy</span><br>Paragraph vectors from an existing GitGalaxy scan, compared with 990,624 functions in five languages and with sibling programs in the same estate. Leads read against the source by Claude agents; the first finding read a second time. Method: <a href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples</a>.</aside>
+<nav class="pager" aria-label="Series"><a class="prev" href="/blog/structural-analysis-cics-genapp/"><small>Previous</small>Structural Analysis of cics-genapp</a><a class="map" href="/blog/cics-structural-analysis/"><small>Series map</small>Structural Analysis of CICS Samples</a><a class="next" href="/blog/structural-analysis-dbb-mortgageapplication/"><small>Next</small>Structural Analysis of dbb MortgageApplication</a></nav>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

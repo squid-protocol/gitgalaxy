@@ -276,7 +276,13 @@ def _check_link(repo: Repo, doc: str, lineno: int, target: str, out: list[Findin
         if not target or PLACEHOLDER.search(target):
             return
         base = Path(doc).parent
-        path = (base / target).as_posix() if not target.startswith("/") else target.lstrip("/")
+        if not target.startswith("/"):
+            path = (base / target).as_posix()
+        elif doc.startswith("site/"):
+            # A root link in a site page (/blog/<slug>/) is a URL on the served site, rooted at site/.
+            path = "site/" + target.lstrip("/")
+        else:
+            path = target.lstrip("/")
         parts: list[str] = []
         for part in path.split("/"):
             if part == "..":

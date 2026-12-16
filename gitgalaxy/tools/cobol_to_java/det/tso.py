@@ -14,6 +14,13 @@ command"):
   PARMS reach the program. A step with Db2 statements in the program still needs the Db2 oracle (a separate case).
 * One RUN only. Every other subcommand (BIND, REBIND, FREE, RETRY, SPUFI, ...), any other RUN keyword (CP, NOCP,
   IOSTAT ...), a PARMS that is not one quoted string and a second DSN is refused by name.
+* BIND / REBIND / FREE and a second RUN stay refused (#4890 checklist [c:dceb5ec5]) because executing one needs IBM
+  text this repo does not hold: the oracle has no Db2 catalog, so what a subcommand leaves behind (SYSIBM.SYSPLAN /
+  SYSPACKAGE rows, authorizations) can be read only by a later step, and IBM's Command Reference states the catalog
+  effect but not how a later RUN PLAN(x) of a freed or rebound plan fails (that is in the Messages book, -805 and
+  DSNE codes, not modelled). Each refusal names the chapter and the missing text (`_MISSING`). A burned program needs
+  them: GenApp `db2del.jcl` (RUN DSNTIAD, then FREE PACKAGE / FREE PLAN), CBSA `DB2BIND.jcl` (BIND PACKAGE / PLAN),
+  CardDemo `DB2FREE.ctl` and `CREADB21.jcl` (FREE PLAN / PACKAGE).
 """
 
 from __future__ import annotations
@@ -29,6 +36,23 @@ _PARMS = re.compile(r"\bPARMS\s*\(\s*'((?:[^']|'')*)'\s*\)", re.IGNORECASE)
 _QUOTED = re.compile(r"'(?:[^']|'')*'")
 _ALLOWED = {"PROGRAM": "PROGRAM", "PROG": "PROGRAM", "PLAN": "PLAN", "LIB": "LIB", "PARMS": "PARMS"}
 _OTHER = "a TSO / DSN subcommand the oracle has no model of"
+_NOT_MODELLED = "the oracle has no Db2 catalog, and IBM does not say how a later RUN of the plan fails (Messages book)"
+# verb -> the IBM text that is cited and the text that is missing (Db2 13 for z/OS Command Reference, 2026-11-09).
+_MISSING = {
+    "BIND": (
+        "BIND PACKAGE / BIND PLAN (DSN) build packages and plans in the catalog; the catalog rows, their "
+        "authorizations and the access paths chosen are not modelled, and " + _NOT_MODELLED
+    ),
+    "REBIND": (
+        "REBIND PACKAGE / REBIND PLAN (DSN) replace the plan's or package's catalog entries; which copy a later "
+        "RUN uses (PLANMGMT) and the access path change are not modelled, and " + _NOT_MODELLED
+    ),
+    "FREE": (
+        "FREE PLAN (DSN) deletes the plan's SYSIBM.SYSPLAN rows and drops its authorization, and FREE PACKAGE "
+        "deletes the package's catalog rows; the text for what a later RUN PLAN of the freed name does is missing, and "
+        + _NOT_MODELLED
+    ),
+}
 
 
 @dataclass(frozen=True)
@@ -95,7 +119,10 @@ def parse(systsin: str) -> Run:
             ssid = m.group(1).upper() if m else None
         elif verb == "RUN":
             if run is not None:
-                raise Refused("more than one RUN PROGRAM")
+                raise Refused(
+                    "more than one RUN PROGRAM (IBM's RUN (DSN) text does not say what the first program leaves "
+                    "for the second: open datasets, the Db2 thread, the plan allocation)"
+                )
             if not seen_dsn:
                 raise Refused("a RUN without a DSN command before it")
             ops = _operands(rest, "RUN")
@@ -115,7 +142,7 @@ def parse(systsin: str) -> Run:
             if rest.strip():
                 raise Refused("an END with operands")
         else:
-            raise Refused(f"the {verb} command ({_OTHER})")
+            raise Refused(f"the {verb} command ({_MISSING.get(verb, _OTHER)})")
     if run is None:
         raise Refused("no RUN PROGRAM")
     return run

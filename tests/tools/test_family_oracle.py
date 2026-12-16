@@ -493,11 +493,62 @@ def test_java_oracle_reads_junit3_methods_and_the_files_own_helpers(src, name, w
     assert _ts_counts("java", src, name).get("test", 0) == want
 
 
-def test_only_go_java_javascript_and_typescript_have_a_tree_sitter_test_family():
+_RUST_TEST_CASES = [
+    # (imports and file items, the items holding `fn f`, sites)
+    ("", "#[test]\nfn f() {}", 1),
+    ("", '/// doc\n#[tokio::test(flavor = "x")]\n#[should_panic]\nasync fn f() {}', 2),
+    ("", "#[cfg(test)]\nfn f() {}", 1),
+    ("", "#[cfg(all(test, unix))]\nfn f() {}", 1),
+    ("", "#[cfg(not(test))]\nfn f() {}", 0),
+    ("", "#[bench]\nfn f(b: &mut Bencher) {}", 1),
+    ("", "#[rstest]\n#[case(1)]\n#[case(2)]\nfn f(#[case] x: u8) {}", 3),
+    ("", '#[inline]\n#[cfg(feature = "test")]\nfn f() {}', 0),
+    ("", "fn f() { #[test] fn inner() {} }", 1),
+    # std assertion macros, and the runtime guard that is safety's
+    ("", "fn f() { assert!(a); assert_eq!(a, b); assert_ne!(a, b); std::assert_eq!(a, b); }", 4),
+    ("", "fn f() { debug_assert!(a); debug_assert_eq!(a, b); panic!(); unreachable!(); }", 0),
+    # framework macros and calls: by crate path or by what a `use` binds
+    (
+        "use tokio_test::{assert_pending, assert_ready_ok, task};",
+        "fn f() { assert_pending!(a); assert_ready_ok!(b); }",
+        2,
+    ),
+    ("use tokio_test::task;", "fn f() { task::spawn(x).enter(|| ()); }", 1),
+    ("", "fn f() { tokio_test::task::spawn(x); tokio_test::assert_ok!(y); }", 2),
+    ("use proptest::prelude::*;", "fn f() { prop_assert!(a); proptest!(|(x in 0..1)| {}); }", 2),
+    ("#[macro_use]\nextern crate claims;", "fn f() { assert_some!(a); }", 1),
+    ("use serde_test::{\n    assert_tokens,\n    Token,\n};", 'fn f() { assert_tokens(&v, &[Token::Str("a")]); }', 1),
+    ("use mockall::{predicate::eq, Sequence};", "fn f() { let s = Sequence::new(); m.expect_get().with(eq(1)); }", 1),
+    # a macro inside another macro's token tree
+    ("use tokio_test::assert_ok;", "fn f() { select! { _ = g() => { assert!(true); assert_ok!(r) } } }", 2),
+    # not the framework's
+    ("", "fn f() { assert_pending!(a); task::spawn(x); tokio::task::spawn(x); }", 0),
+    ("use crate::util::assert_ok;", "fn f() { assert_ok!(a); }", 0),
+    ("use proptest::prelude::*;\nmacro_rules! assert_ok { () => {} }", "fn f() { assert_ok!(); }", 0),
+    ("", 'fn f() { x.expect("boom"); y.unwrap(); m.expect_get(); test(1); }', 0),
+    ("", 'fn f() { // assert!(a) #[test]\n let s = "assert_eq!(a, b)"; }', 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("imports", "items", "want"), _RUST_TEST_CASES)
+def test_rust_oracle_counts_test_sites(imports, items, want):
+    assert _ts_counts("rust", f"{imports}\n{items}\n", "f").get("test", 0) == want
+
+
+@needs_ts
+def test_rust_function_is_indexed_by_every_attribute_and_doc_comment_line():
+    """A scan may key a function by any of these lines; the grammar packs hang them as siblings or as children."""
+    oracle = ts_oracle.get_oracle("rust")
+    keys = oracle.index("/// doc\n#[inline]\n#[must_use]\nfn f() {}\n")
+    assert {("f", line) for line in (1, 2, 3, 4)} <= set(keys)
+
+
+def test_only_go_java_javascript_rust_and_typescript_have_a_tree_sitter_test_family():
     have = {
         lang for lang in ts_oracle.languages() if "def_test" in {f.column for f in ts_oracle.get_oracle(lang).families}
     }
-    assert have == {"go", "java", "javascript", "typescript"}
+    assert have == {"go", "java", "javascript", "rust", "typescript"}
 
 
 def test_every_spec_lists_families_the_tool_can_score():

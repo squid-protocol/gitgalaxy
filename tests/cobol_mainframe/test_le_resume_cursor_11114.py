@@ -7,13 +7,18 @@ IBM documents are also pinned to its text: CEE3SRP gives CEE000 and a token; CEE
 message 255) for a token CEE3SRP never gave; a handler's result 10 resumes where the cursor was moved. Everything else
 (CEEMRCE outside a handler, a freed point, a point of an earlier frame, a moved cursor nobody resumed at, CEE3SRP in a
 handler, no frame source, omitted arguments) is refused by name. ASSUMED from the manuals; z/OS was not run.
-The det translator does not reach the pair yet (SERVICE LABEL is the `le-recovery-point` refusal)."""
+The det-port rows at the end translate `CALL 'CEE3SRP'` / `SERVICE LABEL` / `CALL 'CEEMRCE'` (DBB epscsmrd's EPSCSMRO
+shape), compile the Java and run it; GnuCOBOL has no SERVICE LABEL, so their expected output is IBM's text (ASSUMED)."""
 
 from __future__ import annotations
 
+import atexit
 import os
+import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -27,6 +32,7 @@ from test_le_condition_oracle_8062 import CC, MODEL, tok  # noqa: E402 -- the C 
 
 RT = ROOT / "gitgalaxy/tools/cobol_to_java/det/cobolrt"
 CEE000 = "00" * 12
+PKG = "t"
 
 # argv after the scenario name: hN=R handler N sets result_code R; mN=K it calls CEEMRCE on token slot K; sN=1 it calls CEE3SRP
 SCENARIOS = [
@@ -336,8 +342,177 @@ def test_everything_else_is_refused_by_name(both):
     assert refused(java[("set-in-handler", "h1=10", "s1=1")], "CEE3SRP: setting a resume point inside a handler")
 
 
-def test_the_translator_still_refuses_the_pair_by_name():
-    """No SERVICE LABEL lowering exists: a translated program would resume after the CEESGL, not at the label."""
-    from gitgalaxy.tools.cobol_to_java.det import dyncall
+# -- the det port: CEE3SRP + SERVICE LABEL as a paragraph a CEESGL goes to when a handler resumed there -------------
+# The class: every way a resume can reach a label (same paragraph, a PERFORMed one, two labels, after a percolation),
+# every way it does not (no CEEMRCE, a token CEE3SRP never gave) and every shape that is refused by name.
 
-    assert all(n in dyncall.REFUSED_BY_NAME for n in ("CEEMRCE", "CEE3SRP"))
+_DATA = ["WORKING-STORAGE SECTION.", "01 ROUTINE PROCEDURE-POINTER.", "01 PERC PROCEDURE-POINTER.",
+         "01 TOK PIC X(4).", "01 TOK1 PIC X(4).", "01 TOK2 PIC X(4).", "01 FC PIC X(12).", "01 CND PIC X(12).",
+         "01 N1 PIC 9 VALUE 0.", "01 N2 PIC 9 VALUE 0."]  # fmt: skip
+_SIGNAL = "CALL 'CEESGL' USING CND OMITTED FC"
+
+
+_PARAGRAPHS = ("MAIN-PARA.", "RAISE-IT.", "SETIT.")
+
+
+def _point(n: int) -> list[str]:
+    """Recovery point n, then a count of the times control has stood there; the second time ends the run."""
+    return [f"CALL 'CEE3SRP' USING TOK{n} FC", "SERVICE LABEL", f"ADD 1 TO N{n}", f"DISPLAY 'P{n}=' N{n}",
+            f"IF N{n} > 1 STOP RUN END-IF"]  # fmt: skip
+
+
+def _register(token: str = "TOK1", routine: str = "ROUTINE", entry: str = "HAND") -> list[str]:
+    return [f"SET {routine} TO ENTRY '{entry}'", f"CALL 'CEEHDLR' USING {routine} {token} FC"]
+
+
+def _source(name: str, data: list[str], body: list[str], using: str = "") -> list[str]:
+    lines = ["IDENTIFICATION DIVISION.", f"PROGRAM-ID. {name}.", "DATA DIVISION.", *data,
+             f"PROCEDURE DIVISION{using}."]  # fmt: skip
+    lines += [s if s in _PARAGRAPHS else f"    {s}" for s in body]
+    assert all(len(ln) <= 65 for ln in lines), [ln for ln in lines if len(ln) > 65]  # fixed form: column 72
+    return [*lines, f"END PROGRAM {name}."]
+
+
+def _handler(name: str, result: int, move_cursor: bool) -> list[str]:
+    data = ["WORKING-STORAGE SECTION.", "01 MFC PIC X(12).", "LINKAGE SECTION.", "01 A PIC X(12).",
+            "01 B PIC X(4).", "01 C PIC S9(9) BINARY.", "01 D PIC X(12)."]  # fmt: skip
+    body = [f"DISPLAY '{name}'"]
+    if move_cursor:
+        body += ["CALL 'CEEMRCE' USING B MFC", "IF MFC = LOW-VALUES", "DISPLAY 'MOVED'", "ELSE",
+                 "DISPLAY 'CEE07V'", "END-IF"]  # fmt: skip
+    return _source(name, data, [*body, f"MOVE {result} TO C", "GOBACK."], " USING A B C D")
+
+
+def _translate(progs: list[list[str]], style: str = "dispatch"):
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    tmp = Path(tempfile.mkdtemp(prefix="t11114r"))
+    atexit.register(shutil.rmtree, tmp, True)
+    (tmp / "HNDL.cbl").write_text("".join(" " * 7 + ln + "\n" for prog in progs for ln in prog))
+    project = tmp / "project"
+    (project / "src/main/java" / PKG / "service").mkdir(parents=True)
+    r = P.translate(tmp / "HNDL.cbl", [], "public class HndlService {\n}\n", PKG, None, project, style=style)
+    return r, tmp
+
+
+def _holes(progs: list[list[str]]) -> list[str]:
+    from gitgalaxy.tools.cobol_to_java.det.bll import Refused
+
+    try:
+        r, _ = _translate(progs)
+    except Refused as e:  # the program the recovery point is in is refused whole
+        return [str(e)]
+    return [h for x in (r, *r.extra) for h in x.stats["holes"]]
+
+
+def _run_port(progs: list[list[str]], style: str) -> subprocess.CompletedProcess:
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    r, work = _translate(progs, style)
+    assert [h for x in (r, *r.extra) for h in x.stats["holes"]] == []
+    src = work / "java"
+    files = {f"{PKG}/service/{x.service}.java": x.java.replace("import org.springframework.stereotype.Service;\n", "")
+             .replace("@Service\n", "") for x in (r, *r.extra)}  # fmt: skip
+    files |= {f"{PKG}/{k}": v for k, v in P.runtime_files(PKG, batch=False).items()
+              if not k.startswith("cobolrt/cics/")}  # fmt: skip
+    files["org/springframework/beans/factory/ObjectProvider.java"] = (
+        "package org.springframework.beans.factory;\npublic interface ObjectProvider<T> { T getObject(); }\n")  # fmt: skip
+    files.setdefault(f"{PKG}/call/CobolRef.java", (
+        f"package {PKG}.call;\npublic final class CobolRef<T> {{ private T v; public CobolRef(T v) {{ this.v = v; }}"
+        " public static <T> CobolRef<T> of(T v) { return new CobolRef<>(v); } public T get() { return v; }"
+        " public void set(T v) { this.v = v; } }\n"))  # fmt: skip
+    files[f"{PKG}/entity/vsam/CobolRecords.java"] = (
+        f"package {PKG}.entity.vsam;\npublic final class CobolRecords {{ public static java.nio.charset.Charset "
+        "charset() { return java.nio.charset.StandardCharsets.ISO_8859_1; } }\n")  # fmt: skip
+    wired = re.search(r"public HndlService\(([^)]*)\)", r.java)
+    args = ", ".join(f"() -> new {PKG}.service.{cls}()"
+                     for cls in re.findall(r"ObjectProvider<(\w+)>", wired.group(1) if wired else ""))  # fmt: skip
+    files["Main.java"] = (f"public class Main {{ public static void main(String[] a) {{ "
+                          f"new {PKG}.service.HndlService({args}).runProgram(); }} }}\n")  # fmt: skip
+    for rel, text in files.items():
+        (src / rel).parent.mkdir(parents=True, exist_ok=True)
+        (src / rel).write_text(text, encoding="utf-8")
+    jdk = _jdk()
+    javac_run([str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(work / "classes"),
+               *sorted(str(f) for f in src.rglob("*.java"))], check=True)  # fmt: skip
+    return subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp",  # noqa: S603
+                           str(work / "classes"), "Main"], capture_output=True, text=True, encoding="utf-8", check=False)  # fmt: skip
+
+
+_MOVES = [_handler("HAND", 10, True)]
+_PORT = {
+    # signalled in the recovery point's own paragraph; signalled in a PERFORMed one (the GO TO leaves the PERFORM)
+    "same_paragraph": (["MAIN-PARA.", *_point(1), *_register(), _SIGNAL, "DISPLAY 'AFTER'", "STOP RUN."], _MOVES,
+                       ["P1=1", "HAND", "MOVED", "P1=2"]),
+    "performed": (["MAIN-PARA.", *_point(1), *_register(), "PERFORM RAISE-IT", "DISPLAY 'AFTER'", "STOP RUN.",
+                   "RAISE-IT.", f"{_SIGNAL}.", "DISPLAY 'NEVER'."], _MOVES, ["P1=1", "HAND", "MOVED", "P1=2"]),
+    # two points: the handler resumes at the one whose token CEEHDLR was given
+    "first_of_two": (["MAIN-PARA.", *_point(1), *_point(2), *_register("TOK1"), _SIGNAL, "STOP RUN."], _MOVES,
+                     ["P1=1", "P2=1", "HAND", "MOVED", "P1=2"]),
+    "second_of_two": (["MAIN-PARA.", *_point(1), *_point(2), *_register("TOK2"), _SIGNAL, "STOP RUN."], _MOVES,
+                      ["P1=1", "P2=1", "HAND", "MOVED", "P2=2"]),
+    # the newest handler percolates (20); the one below moves the cursor
+    "percolated": (["MAIN-PARA.", *_point(1), *_register(), *_register("TOK1", "PERC", "PERCO"), _SIGNAL,
+                    "STOP RUN."], [*_MOVES, _handler("PERCO", 20, False)], ["P1=1", "PERCO", "HAND", "MOVED", "P1=2"]),
+    # result 10 with the cursor unmoved resumes after the CEESGL
+    "not_moved": (["MAIN-PARA.", *_point(1), *_register(), _SIGNAL, "DISPLAY 'AFTER'", "STOP RUN."],
+                  [_handler("HAND", 10, False)], ["P1=1", "HAND", "AFTER"]),
+    # a token CEE3SRP never gave (registered before any point wrote it): CEE07V, cursor unmoved
+    "no_such_token": (["MAIN-PARA.", "MOVE 'ZZZZ' TO TOK", *_register("TOK"), *_point(1), _SIGNAL,
+                       "DISPLAY 'AFTER'", "STOP RUN."], _MOVES, ["P1=1", "HAND", "CEE07V", "AFTER"]),
+}  # fmt: skip
+
+
+@pytest.mark.slow(reason="translates, javac-compiles and runs a program per case (#11114)")
+@pytest.mark.parametrize("style", ["dispatch", "structured"])
+@pytest.mark.parametrize("name", list(_PORT))
+def test_the_det_port_resumes_where_the_handler_moved_the_cursor(name, style):
+    body, handlers, want = _PORT[name]
+    run = _run_port([_source("HNDL", _DATA, body), *handlers], style)
+    assert run.returncode == 0, run.stderr
+    assert run.stdout.split() == want
+
+
+@pytest.mark.slow(reason="translates, javac-compiles and runs a program (#11114)")
+def test_a_signal_in_a_called_program_cannot_resume_in_its_caller():
+    """The recovery point belongs to HNDL's frame, the CEESGL to RAISER's: refused by name at run time (L8)."""
+    raiser = _source("RAISER", ["WORKING-STORAGE SECTION.", "01 CND PIC X(12).", "01 FC PIC X(12)."],
+                     [_SIGNAL, "GOBACK."])  # fmt: skip
+    body = ["MAIN-PARA.", *_point(1), *_register(), "CALL 'RAISER'", "STOP RUN."]
+    run = _run_port([_source("HNDL", _DATA, body), *_MOVES, raiser], "dispatch")
+    assert run.returncode != 0
+    assert "resuming at a recovery point of an earlier stack frame is not modelled" in run.stderr, run.stderr
+
+
+_SRP = "CALL 'CEE3SRP' USING TOK1 FC"
+_REFUSED = {
+    "nested_if": (["IF N1 = 0", _SRP, "SERVICE LABEL", "END-IF"], "inside a conditional or iterated statement"),
+    "nested_evaluate": (["EVALUATE N1", "WHEN 0", _SRP, "SERVICE LABEL", "END-EVALUATE"],
+                        "inside a conditional or iterated statement"),
+    "inline_perform": (["PERFORM UNTIL N1 > 0", _SRP, "SERVICE LABEL", "ADD 1 TO N1", "END-PERFORM"],
+                       "inside a conditional or iterated statement"),
+    "performed_paragraph": (["PERFORM SETIT", "STOP RUN.", "SETIT.", _SRP, "SERVICE LABEL", "CONTINUE"],
+                            "its paragraph SETIT is named by a PERFORM"),
+    "label_alone": (["SERVICE LABEL", "CONTINUE"], "the resume point after CEE3SRP, not BLL addressing"),
+    "call_alone": ([_SRP], "no SERVICE LABEL follows it"),
+    "one_of_two_unlabelled": ([_SRP, "SERVICE LABEL", "CALL 'CEE3SRP' USING TOK2 FC"],
+                              "without its own SERVICE LABEL"),
+    "signal_with_a_phrase": ([_SRP, "SERVICE LABEL", _SIGNAL, "ON EXCEPTION CONTINUE", "END-CALL"],
+                             "which a resume could not be taken after"),
+    "omitted_token": (["CALL 'CEE3SRP' USING OMITTED FC", "SERVICE LABEL"], "an omitted resume_token"),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("name", list(_REFUSED))
+def test_what_the_resume_link_does_not_cover_is_refused_by_name(name):
+    stmts, why = _REFUSED[name]
+    holes = _holes([_source("HNDL", _DATA, ["MAIN-PARA.", *stmts, "STOP RUN."])])
+    assert holes and any(why in h for h in holes), holes
+
+
+@pytest.mark.parametrize("service", ["CEE3SRP", "CEEMRCE"])
+def test_a_dynamic_call_of_the_pair_stays_refused_by_name(service):
+    data = [*_DATA, f"01 PGM PIC X(8) VALUE '{service}'."]
+    holes = _holes([_source("HNDL", data, ["MAIN-PARA.", "CALL PGM USING TOK1 FC", "STOP RUN."])])
+    assert len(holes) == 1 and f"{service}:" in holes[0] and "only a literal one is" in holes[0], holes

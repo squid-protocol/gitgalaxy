@@ -1723,6 +1723,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     entries = {s.data["target"] for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "SETENTRY"}
     _le_pointers(gen, lines, proc)
     _le_token_pointers(gen, lines, proc)
+    gen.le_labelled = sum((s.data.get("program") or "").startswith("GGCLESRP") for p in proc.paragraphs
+                          for s in S.walk(p.body) if s.kind == "CALL")  # fmt: skip
     gen.le_registers = any(s.data.get("program") == "CEEHDLR" for p in proc.paragraphs for s in S.walk(p.body)
                            if s.kind == "CALL")  # fmt: skip
     for s in (s for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "SETENTRY"):

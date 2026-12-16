@@ -68,6 +68,12 @@ FAULT_COMMANDS = (
     "WEB-OPEN",  # #9630 (register X35): nameless; a stated peer's connection fails (IOERR 42 / NOTFND 20)
     "WEB-SEND",  # #9630 (register X37): nameless; the client's connection fails under the response (IOERR 42)
     "WEB-CLOSE",  # #9630 (register X35): nameless; the session token is not valid (NOTOPEN 27)
+    "GET-COUNTER",  # #9630 (register X71): nameless; COUNTER and DCOUNTER alike, see UI_FAULT_CONDITIONS
+    "QUERY-COUNTER",
+    "DEFINE-COUNTER",
+    "DELETE-COUNTER",
+    "REWIND-COUNTER",
+    "UPDATE-COUNTER",
 )  # a file command (FILE), an INQUIRE PROGRAM (the program's name in `file`)
 
 # #4986 (register X43): IBM's LINK conditions the region does not raise and that have no sourced abend code
@@ -267,6 +273,18 @@ UI_FAULT_CONDITIONS: dict[str, dict[str, tuple[int, ...]]] = {
     # more of the Web command parameters is invalid." is the program's operand: not planned). IBM lists no other condition. The
     # close is not performed: the token is not valid, so no session is closed
     "WEB-CLOSE": {"NOTOPEN": (27,)},
+    # #9630 (X71): the named-counter commands, COUNTER and DCOUNTER alike (CICS TS 6.x, "Conditions" of GET / QUERY / DEFINE /
+    # DELETE / REWIND / UPDATE COUNTER): the INVREQ RESP2 values that come from the counter server or its options table, not
+    # from the command's data. 301 an error code the interface does not understand, 303 a coupling-facility macro error, 304
+    # the POOL resolves to no pool, 305 no connection to the server, 306 the server abended, 308 / 309 / 310 the options table
+    # cannot be loaded, has an unknown format or its exit cannot be loaded, 311 rebuild in progress; 302 "pool lacks space" is
+    # DEFINE's alone. The data conditions (INVREQ 201 / 202 / 403 / 404 / 406 / 407, SUPPRESSED, LENGERR) come from the state
+    # the scenario gives. BUSY 500 needs NOSUSPEND and a rebuild: refused
+    **{
+        f"{verb}-COUNTER": {"INVREQ": (301, 303, 304, 305, 306, 308, 309, 310, 311)}
+        for verb in ("GET", "QUERY", "DELETE", "REWIND", "UPDATE")
+    },
+    "DEFINE-COUNTER": {"INVREQ": (301, 302, 303, 304, 305, 306, 308, 309, 310, 311)},
 }
 # #6882: a planned LE feedback code's message number, the plan line's RESP field; #6967: SECERROR, COMPSTATUS's CVDA
 LE_FEEDBACK = {"CEE2F3": 2531, "SECERROR": 1214}
@@ -287,6 +305,12 @@ UI_NAMELESS = (
     "WEB-OPEN",
     "WEB-SEND",
     "WEB-CLOSE",
+    "GET-COUNTER",
+    "QUERY-COUNTER",
+    "DEFINE-COUNTER",
+    "DELETE-COUNTER",
+    "REWIND-COUNTER",
+    "UPDATE-COUNTER",
 )
 
 

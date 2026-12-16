@@ -111,6 +111,10 @@ COUNTERS_JAVA = """\
      *  limit (101 or 103 first, REDUCE with nothing left to reduce: not stated). */
     public long[] getCounter(String pool, String name, long increment, boolean wrap, boolean reduce, Long cmpMin, Long cmpMax,
             boolean fullword) {
+        int[] planned = root().injected("GET-COUNTER", "-");
+        if (planned != null) {
+            return new long[] {planned[0], planned[1], 0};
+        }
         int bad = counterNameResp2(pool, name);
         if (bad != 0) {
             return new long[] {16, bad, 0};
@@ -199,6 +203,10 @@ COUNTERS_JAVA = """\
      *  minimum) + 1 (stated), 201 / 403 / 404 as GET. Refused: an INCREMENT of zero or above 1 within the range (how the limit
      *  test applies it is not stated), a counter with no limits entry. */
     public int[] rewindCounter(String pool, String name, long increment) {
+        int[] planned = root().injected("REWIND-COUNTER", "-");
+        if (planned != null) {
+            return planned;
+        }
         int bad = counterNameResp2(pool, name);
         if (bad != 0) {
             return new int[] {16, bad};
@@ -235,6 +243,10 @@ COUNTERS_JAVA = """\
      *  new current value. INVREQ 406 for a VALUE below MINIMUM or above MAXIMUM + 1, 201 / 403 / 404 as GET. `fullword` (a
      *  COUNTER): a VALUE below zero is refused, as DEFINE's; a counter with no limits entry is refused. */
     public int[] updateCounter(String pool, String name, long value, boolean fullword) {
+        int[] planned = root().injected("UPDATE-COUNTER", "-");
+        if (planned != null) {
+            return planned;
+        }
         int bad = counterNameResp2(pool, name);
         if (bad != 0) {
             return new int[] {16, bad};
@@ -263,6 +275,10 @@ COUNTERS_JAVA = """\
      *  omits. INVREQ 407 when MAXIMUM is below MINIMUM, 406 when VALUE is below MINIMUM or above MAXIMUM + 1, 202 for a
      *  duplicate, 403 / 404 for a name outside IBM's rules (407 / 406 are checked first: the page gives no order). */
     public int[] defineDcounter(String pool, String name, long value, long min, long max) {
+        int[] planned = root().injected("DEFINE-COUNTER", "-");
+        if (planned != null) {
+            return planned;
+        }
         int bad = counterNameResp2(pool, name);
         if (bad != 0) {
             return new int[] {16, bad};
@@ -287,6 +303,10 @@ COUNTERS_JAVA = """\
      *  limits (unsigned doublewords). `limits`: the command asks for MINIMUM or MAXIMUM, which a counter with no limits entry
      *  (DEFINE COUNTER's, or a scenario's) has none the run states for: refused. */
     public long[] queryDcounter(String pool, String name, boolean limits) {
+        int[] planned = root().injected("QUERY-COUNTER", "-");
+        if (planned != null) {
+            return new long[] {planned[0], planned[1], 0, 0, 0};
+        }
         int bad = counterNameResp2(pool, name);
         if (bad != 0) {
             return new long[] {16, bad, 0, 0, 0};
@@ -315,6 +335,10 @@ COUNTERS_JAVA = """\
      *  when MAXIMUM is below MINIMUM or beyond X'7FFFFFFF', 406 when VALUE is below MINIMUM or above MAXIMUM + 1,
      *  202 for a duplicate, 403 / 404 for a name outside IBM's rules. A VALUE or MINIMUM below zero is refused. */
     public int[] defineCounter(String pool, String name, long value, long min, long max) {
+        int[] planned = root().injected("DEFINE-COUNTER", "-");
+        if (planned != null) {
+            return planned;
+        }
         int bad = counterNameResp2(pool, name);
         if (bad != 0) {
             return new int[] {16, bad};
@@ -348,6 +372,10 @@ COUNTERS_JAVA = """\
     /** DELETE COUNTER (IBM CICS TS, DELETE COUNTER; X30): {RESP, RESP2} -- INVREQ 201 "Named counter not found"
      *  (the page lists no NOTFND), 403 for a pool outside IBM's rules. */
     public int[] deleteCounter(String pool, String name) {
+        int[] planned = root().injected("DELETE-COUNTER", "-");
+        if (planned != null) {
+            return planned;
+        }
         int bad = counterNameResp2(pool, name);
         if (bad == 403) {
             return new int[] {16, bad};
@@ -362,6 +390,10 @@ COUNTERS_JAVA = """\
      *  the counter's value, which stays, and its limits (fullwords). `limits`: the command asks for MINIMUM or MAXIMUM, which a
      *  counter with no limits entry has none the run states for: refused. */
     public int[] queryCounter(String pool, String name, boolean limits) {
+        int[] planned = root().injected("QUERY-COUNTER", "-");
+        if (planned != null) {
+            return new int[] {planned[0], planned[1], 0, 0, 0};
+        }
         int bad = counterNameResp2(pool, name);
         if (bad != 0) {
             return new int[] {16, bad, 0, 0, 0};

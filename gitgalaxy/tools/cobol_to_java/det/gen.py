@@ -321,6 +321,8 @@ class Gen:
         self.callee_returns: dict[
             str, bool
         ] = {}  # #5106: a sibling whose entry returns its RETURNING item (not RETURN-CODE)
+        self.callee_sizes: dict[str, list[int]] = {}  # #5106: a sibling's USING item lengths
+        self.anchor_records: frozenset[str] = frozenset()  # #11114: the records SET ADDRESS OF re-addresses
         # the COMMAREA codec (det.cics.Cics) a DTO crosses storage with: the CICS one, or made on first use for a batch
         # program
         self.dto_codecs: Cics | None = None
@@ -2379,8 +2381,12 @@ class Gen:
             out_args.append(item(args[0][1], 4, "resume token", omit=False))
         else:
             out_args.append(item(args[0][1], 12, "condition token", omit=False))
-            if args[1][1] is not None:
-                raise Untranslatable("CALL CEESGL: q_data (a qualifying-data area) is not modelled")
+            q = args[1][1]
+            if q is not None:  # #11114 (L8): a 4-byte binary q_data_token; the runtime takes only zero
+                it = self.resolve(q) if isinstance(q, E.Ref) and not q.subscripts and q.refmod is None else None
+                if it is None or it.usage not in ("BINARY", "COMP-5") or it.size != 4 or it.children:
+                    raise Untranslatable("CALL CEESGL: q_data is not a 4-byte binary item (not modelled)")
+                out_args.append(self.field_expr(q))
         out_args.append(item(args[-1][1], 12, "feedback code"))
         self.le_frame = True
         return [f"{ind}__PACKAGE__.cobolrt.le.Ceecond.task().{meth}({', '.join(out_args)});"]
@@ -3714,14 +3720,24 @@ class Gen:
                     continue
                 f = self.field_expr(a)
                 if typ == "CobolRef<byte[]>":  # #5106: a sibling's item: its bytes in and, BY REFERENCE, out again
+                    length = f"{f}.length()"
+                    size = self.callee_sizes[prog][k]
+                    if a.name in self.anchor_records and self.resolve(a).size < size:
+                        # #11114 (L8): a re-addressed anchor: the sibling's length from its address, never padded
+                        length = str(size)
+                        out.append(
+                            f"{ind}if ({f}.storage().bytes.length - {f}.offset() < {size}) {{ throw new "
+                            f'UnsupportedOperationException("CALL {prog}: fewer than {size} bytes of storage behind '
+                            f'{a.name}: not modelled"); }}'
+                        )
                     out.append(
                         f"{ind}CobolRef<byte[]> {v} = CobolRef.of(java.util.Arrays.copyOfRange({f}.storage().bytes, "
-                        f"{f}.offset(), {f}.offset() + {f}.length()));"
+                        f"{f}.offset(), {f}.offset() + {length}));"
                     )
                     if mode == "REFERENCE":  # BY CONTENT: the sibling changes its copy, never the caller's item
                         back.append(
                             f"{ind}System.arraycopy({v}.get(), 0, {f}.storage().bytes, {f}.offset(), "
-                            f"Math.min({v}.get().length, {f}.length()));"
+                            f"Math.min({v}.get().length, {length}));"
                         )
                     continue
                 if typ == "CobolRef<String>":

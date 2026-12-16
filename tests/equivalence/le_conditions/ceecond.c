@@ -19,7 +19,7 @@
  *   CALL "CEEHDLU" USING routine, fc
  *   CALL "CEESGL"  USING cond_rep, q_data_token, fc
  *   handler(c_ctok, token, result_code, new_condition)
- *   CALL "CEECMI"  USING cond_rep, insert_seq_num, insert_data, fc      (reads no frame; twin of Ceecmi.java)
+ *   CALL "CEECMI"  USING cond_rep, insert_seq_num, insert_data, fc      (reads no frame; twin of Ceecond.cmi)
  *
  * Modelled (IBM-documented):
  *   - handlers are queued per stack frame and driven LIFO; a frame's queue goes when the frame leaves the stack.

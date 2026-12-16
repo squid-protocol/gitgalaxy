@@ -1,4 +1,4 @@
-"""#11114 (register L8): CEECMI, the det runtime's cobolrt/le/Ceecmi.java against the oracle's twin in
+"""#11114 (register L8): CEECMI, the det runtime's cobolrt/le/Ceecond.java against the oracle's twin in
 tests/equivalence/le_conditions/ceecond.c.
 
 Each scenario is a list of calls made in one process, through a C driver linked with the oracle's model and through a
@@ -99,7 +99,7 @@ int main(int argc, char **argv) {
 PROBE = r"""
 package p;
 import p.cobolrt.*;
-import p.cobolrt.le.Ceecmi;
+import p.cobolrt.le.Ceecond;
 
 public class Probe {
     static Field item(Storage s) { return Field.alphanumeric(s, 0, s.bytes.length, false); }
@@ -131,7 +131,7 @@ public class Probe {
             if (data.bytes.length > 1) { data.bytes[0] = (byte) (len >> 8); data.bytes[1] = (byte) len; }
             java.util.Arrays.fill(fc.bytes, (byte) 0xAA);
             try {
-                Ceecmi.call(opt.equals("omit-token") ? null : item(slot[cur]), opt.equals("omit-seq") ? null : item(seq),
+                Ceecond.cmi(opt.equals("omit-token") ? null : item(slot[cur]), opt.equals("omit-seq") ? null : item(seq),
                         opt.equals("omit-data") ? null : item(data), opt.equals("omit-fc") ? null : item(fc));
             } catch (UnsupportedOperationException e) {
                 System.out.println("@@rc=98\n@@err=" + e.getMessage());
@@ -178,7 +178,7 @@ def port(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("cmij")
     pkg = tmp / "src" / "p"
     (pkg / "cobolrt" / "le").mkdir(parents=True)
-    for src in [*RT.glob("*.java"), RT / "le" / "Ceecmi.java"]:
+    for src in [*RT.glob("*.java"), RT / "le" / "Ceecond.java"]:
         text = src.read_text(encoding="utf-8").replace("__PACKAGE__", "p")
         (pkg / src.relative_to(RT.parent)).write_text(text, encoding="utf-8")
     (pkg / "Probe.java").write_text(PROBE, encoding="utf-8")
@@ -197,9 +197,9 @@ def port(tmp_path_factory):
     )
 
     def run(steps, width=None):
-        opts = ["-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", *([f"-Dwidth={width}"] if width else [])]
+        opts = [f"-Dwidth={width}"] if width else []
         r = subprocess.run(
-            [str(jdk / "bin" / "java"), *opts, "-cp", str(classes), "p.Probe", *steps],
+            [str(jdk / "bin" / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", *opts, "-cp", str(classes), "p.Probe", *steps],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -270,7 +270,7 @@ def _cmi(call: str = "CALL 'CEECMI' USING CND SEQ-NO VSTRING FC", replaced: str 
 def test_ceecmi_translates_to_the_library_stand_in(call):
     res = _cmi(call)
     assert res.stats["holes"] == [], res.stats["holes"]
-    assert "cobolrt.le.Ceecmi.call(" in res.java
+    assert "cobolrt.le.Ceecond.cmi(" in res.java
 
 
 @pytest.mark.parametrize(

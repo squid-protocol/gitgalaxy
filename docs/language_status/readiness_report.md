@@ -126,8 +126,8 @@ era 0: 0, era 1: 0, era 2: 0, era 3: 0, era 4: 7, era none: 3
 | L1 translated whole | 0 |
 | L2 executed equivalent | 0 |
 | L3 paragraph coverage | 0 |
-| L4 branch coverage | 25 |
-| L5 mutants accounted for | 6 |
+| L4 branch coverage | 19 |
+| L5 mutants accounted for | 12 |
 
 - translated whole: 31 / 31 (100%); with holes: 0; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0
@@ -261,15 +261,11 @@ Era evidence (programs by latest era a tell reaches):
 
 era 0: 0, era 1: 0, era 2: 2, era 3: 0, era 4: 1, era none: 3
 
-### Rules to land (5 gap classes; top 5, the `cics_census.py blockers` order)
+### Rules to land (1 gap classes; top 1, the `cics_census.py blockers` order)
 
 | rank | rule (gap class) | makes whole alone | one rule away | touched | era mix of the alone-set |
 |---|---|---|---|---|---|
-| 1 | <name> ADDRESS OF <name>: not an item of <name> or LINKAGE | 0 | 0 | 1 | - |
-| 2 | CALL CEEHDLR: the token TOKEN is not a N-byte data item | 0 | 0 | 1 | - |
-| 3 | EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:N: the PICTURE N (…) is not modelled | 0 | 0 | 1 | - |
-| 4 | EPSCSMRO: no service of its own, its translation is refused: LE recovery point: SERVICE LABEL (…): the resume  | 0 | 0 | 1 | - |
-| 5 | SETENTRY SET TO ENTRY: procedure / function pointers are modelled only as an LE handler; ROUTINE TO ENTRY '…': | 0 | 0 | 1 | - |
+| 1 | EPSCSMRI: no service of its own, its translation is refused: epscsmrd.cbl:N: the PICTURE N (…) is not modelled | 1 | 0 | 1 | era 4: 1 |
 
 ### Proof blockers (5 programs translated whole, 5 with no proof gap; top 0 of 0 classes, `proof_blockers.py` statistics)
 

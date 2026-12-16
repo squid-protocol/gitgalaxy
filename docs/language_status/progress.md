@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `4ad7b76ec` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `a1b757407` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -22,12 +22,12 @@ Entries that no longer hold (the program is above L0): dbb-mortgage-application/
 |---|---|---|---|---|---|---|---|---|---|---|
 | `aws-mainframe-modernization-carddemo` | 44 | 2 | 0 | 0 | 0 | 36 | 6 | 42 (95.5%) | 42 (95.5%) | 6 |
 | `cics-async-api-credit-card-application-example` | 10 | 0 | 0 | 0 | 0 | 3 | 7 | 10 (100.0%) | 10 (100.0%) | 7 |
-| `cics-banking-sample-application-cbsa` | 31 | 0 | 0 | 0 | 0 | 25 | 6 | 31 (100.0%) | 31 (100.0%) | 6 |
+| `cics-banking-sample-application-cbsa` | 31 | 0 | 0 | 0 | 0 | 19 | 12 | 31 (100.0%) | 31 (100.0%) | 12 |
 | `cics-genapp` | 31 | 0 | 0 | 0 | 0 | 31 | 0 | 31 (100.0%) | 31 (100.0%) | 0 |
 | `dbb-mortgage-application` | 6 | 1 | 0 | 0 | 0 | 5 | 0 | 5 (83.3%) | 5 (83.3%) | 0 |
 | `example-health-apis` | 29 | 1 | 0 | 0 | 3 | 25 | 0 | 28 (96.6%) | 25 (86.2%) | 0 |
 | `zecs` | 7 | 0 | 0 | 0 | 0 | 3 | 4 | 7 (100.0%) | 7 (100.0%) | 4 |
-| **Total** | 158 | 4 | 0 | 0 | 3 | 128 | 23 | 154 (97.5%) | 151 (95.6%) | 23 |
+| **Total** | 158 | 4 | 0 | 0 | 3 | 122 | 29 | 154 (97.5%) | 151 (95.6%) | 29 |
 
 L0 inventoried, L1 translated whole, L2 executed equal, L3 every paragraph, L4 every net branch, L5 every
 surviving translator mutant accounted for (`definition_of_done.md`).
@@ -36,7 +36,7 @@ Test estates, written to break the translator and so never in the denominator ab
 
 | Test estate | Programs | L0 | L1 | L2 | L3 | L4 | L5 |
 |---|---|---|---|---|---|---|---|
-| `cics-crucible` | 139 | 3 | 51 | 0 | 0 | 75 | 10 |
+| `cics-crucible` | 139 | 3 | 51 | 0 | 0 | 72 | 13 |
 
 ## System ladder (S0-S4)
 
@@ -79,15 +79,15 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 25 | 6 | 0 | 52.9% (5933 of 11225) | 40.5% (11649 of 28781) | 2211 | 208 |
+| `aws-mainframe-modernization-carddemo` | 44 | 25 | 6 | 0 | 52.8% (5933 of 11247) | 40.5% (11671 of 28803) | 2212 | 208 |
 | `cics-async-api-credit-card-application-example` | 10 | 10 | 7 | 0 | 71.7% (3282 of 4575) | 100.0% (4605 of 4605) | 787 | 69 |
-| `cics-banking-sample-application-cbsa` | 31 | 23 | 6 | 0 | 42.1% (3376 of 8010) | 17.7% (8251 of 46743) | 3328 | 863 |
+| `cics-banking-sample-application-cbsa` | 31 | 23 | 12 | 0 | 42.8% (3430 of 8010) | 17.7% (8251 of 46743) | 3328 | 863 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 26.9% (2468 of 9172) | 100.0% (9285 of 9285) | 1014 | 0 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 53.5% (303 of 566) | 100.0% (574 of 574) | 6 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 4 | 0 | 52.2% (1109 of 2124) | 100.0% (2202 of 2202) | 859 | 325 |
-| **Total** | 158 | 75 | 23 | 0 | 46.2% (16471 of 35672) | 39.7% (36566 of 92190) | 8205 | 1465 |
-| `cics-crucible` (test estate, not in the total) | 139 | 69 | 10 | 0 | 31.6% (6224 of 19674) | 60.6% (19888 of 32796) | 4380 | 364 |
+| **Total** | 158 | 75 | 29 | 0 | 46.3% (16525 of 35694) | 39.7% (36588 of 92212) | 8206 | 1465 |
+| `cics-crucible` (test estate, not in the total) | 139 | 69 | 13 | 0 | 31.8% (6265 of 19686) | 60.6% (19888 of 32796) | 4380 | 364 |
 
 ## Capability ledger
 
@@ -163,11 +163,11 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-16T14:48:14Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-16T15:57:41Z.
 
 - `scope:core`: 20 open, 282 closed.
 - Milestone 28: 0 open, 51 closed.
-- Last 7 days: 11 opened, 4 closed, net -7 closed.
+- Last 7 days: 10 opened, 4 closed, net -6 closed.
 - ETA (open / net closure rate): **not converging**.
 
 ## 5. Gap Atlas

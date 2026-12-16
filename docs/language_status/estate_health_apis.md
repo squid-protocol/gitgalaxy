@@ -39,7 +39,7 @@ followed by a comma is missed (D057 in `field_testing.json`, draft tier, not fix
 
 *2026-11-11.* The L2 goal is the 28 eligible programs (owner ruling 2026-11-08: HCP1BU01 COPYs `LGCMAREA`, which the
 clone does not ship, so it is out of scope by the missing-source rule; the owner reversed that on 2026-12-15 for HCP1BU01
-only, as HCPRESTW's LINK target, see "Not here"). Each program has a case under
+only, as HCPRESTW's LINK target, and on 2026-12-16 put it on the ladder, see "Not here"). Each program has a case under
 `tests/equivalence/health-<program>/`, landed one family per PR. Levels are read from the evidence report on the
 `generated` branch, never from this page. Read it with:
 `python tests/tools/generated_branch.py show docs/language_status/evidence_report/example-health-apis/report.md`.
@@ -104,11 +104,16 @@ The reasons are set out under "Not here".
 
 ## Not here
 
-* **HCP1BU01** (patient update): out of scope as a program in the ladder (it does not build as published: `LGCMAREA` is
-  absent from the clone). Owner ruling 2026-12-15 reversed the 2026-11-08 out-of-scope ruling for this use only: HCPRESTW's
-  case borrows `LGCMAREA` from cics-genapp (Eclipse Public License 2.0, checked 2026-12-15) through the last `copy_dirs`
-  entry, read from the sibling checkout at run time and never copied into this repo. Nothing else is borrowed
-  (`test_borrowed_copybook_9631.py`).
+* **HCP1BU01** (patient update): on the ladder with a borrowed member (owner ruling 2026-12-16, #11170; it still does not
+  build as published, because `LGCMAREA` is absent from the clone). The borrowing:
+
+  | member | source repo | commit | path | licence | used by |
+  |---|---|---|---|---|---|
+  | `LGCMAREA` | github.com/cicsdev/cics-genapp | `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` | `base/src/lgcmarea.cpy` | EPL-2.0 (checked 2026-12-15) | case `health-hcprestw` (last `copy_dirs` entry, register X81); the translation survey of HCP1BU01 (register X85) |
+
+  It is read from the sibling checkout at run time and never copied into this repo. Nothing else is borrowed
+  (`test_borrowed_copybook_9631.py`). With it the survey translates HCP1BU01 whole and the port compiles. Its LINKs
+  (`LGUCDB01`, `LGSTSQ`, neither in the estate) are open under #11192. The "L4 count" above predates this.
 * **REST wrapper PUT paths** (HCPRESTW, HCTRESTW): GET and POST succeed against the seeded tables and both programs run
   every paragraph (three arms each are stated infeasible, family R: the `IF` after the closing `RETURN` and after
   `ASSIGN CHANNEL`). HCPRESTW's case now runs the PUT update too and takes all 21 net branch outcomes: HCP1BU01 builds

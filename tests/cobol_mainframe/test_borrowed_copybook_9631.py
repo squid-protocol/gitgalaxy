@@ -14,14 +14,18 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "tests" / "tools"))
-import equivalence_cics  # noqa: E402  (bare import: tests/ has no __init__.py)
+import det_survey  # noqa: E402  (bare import: tests/ has no __init__.py)
+import equivalence_cics  # noqa: E402
 import evidence_report as er  # noqa: E402
+import ladder_exclusions as lx  # noqa: E402
 
 from gitgalaxy.tools.cobol_to_java.det.engine_layout import EngineLayouts, LayoutDisagrees  # noqa: E402
 from gitgalaxy.tools.cobol_to_java.det.layout import Item  # noqa: E402
 
 # the owner's rulings: a new borrow needs one, and a line here
 RULED = {"health-hcprestw": ["../cics-genapp/base/src"]}
+# the same for the ladder's translation survey (#11170)
+RULED_SURVEY = {("example-health-apis", "hcp1bu01.cbl"): ("../cics-genapp/base/src",)}
 
 
 def test_only_the_ruled_cases_borrow_and_the_borrowed_library_is_searched_last():
@@ -34,6 +38,40 @@ def test_only_the_ruled_cases_borrow_and_the_borrowed_library_is_searched_last()
                 assert dirs[-len(out) :] == out, f"{path.parent.name}: the estate's own members must win"
                 borrows.setdefault(path.parent.name, []).extend(out)
     assert borrows == RULED
+
+
+def test_only_the_ruled_programs_borrow_in_the_survey_and_are_no_longer_excluded():
+    assert det_survey.BORROWED_COPY_DIRS == RULED_SURVEY
+    assert lx.lookup("example-health-apis", "x/HCP1BU01.cbl") is None
+
+
+@pytest.mark.parametrize(
+    "estate, name, borrows",
+    [
+        ("example-health-apis", "HCP1BU01.cbl", True),
+        ("example-health-apis", "HCPRESTW.cbl", False),
+        ("another-estate", "HCP1BU01.cbl", False),
+    ],
+)
+def test_the_survey_searches_a_borrowed_library_last_and_resolved(tmp_path, monkeypatch, estate, name, borrows):
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    seen: list[list[Path]] = []
+
+    def translate(program, dirs, *args, **kwargs):
+        seen.append(dirs)
+        raise ValueError("stop here: only the search order is under test")
+
+    monkeypatch.setattr(P, "translate", translate)
+    corpus = tmp_path / estate
+    src, lib = corpus / "src", corpus / "copylib"
+    det_survey.survey_program(
+        src / name, corpus, tmp_path / "project", [lib, src], tmp_path / "work", layouts=None,
+        estate_files={}, source_text="",
+    )  # fmt: skip
+    borrowed = [tmp_path.resolve() / "cics-genapp" / "base" / "src"] if borrows else []
+    assert seen == [[src, lib, *borrowed]]
 
 
 @pytest.mark.parametrize("clause", ["PROGRAM-ID. LGUCUS01.", "PROGRAM-ID LGUCUS01.", "PROGRAM-ID. 'LGUCUS01'."])

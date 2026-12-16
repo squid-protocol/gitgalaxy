@@ -1364,18 +1364,60 @@ def test_command_code_l_on_a_lower_ssa_after_c_of_a_gnp_answers_the_same_on_both
     assert cobol_db == java_db
 
 
-# #4893: U or V on a lower SSA after C stays refused by name on both runtimes (only the C SSA itself takes them: it is
-# qualified, so IBM ignores them there; a lower SSA beside C is not modelled).
+# #4893: U and V on a lower SSA after the C SSA of a get (`EMP *C(key)`, `SKILL *U` / `SKILL *V`), calls appended to DLICMD (so
+# after Q82). IBM IMS 15.4 Application Programming APIs, Table 57 marks U and V for every get; "U command code": the search
+# is restricted to the dependents of the segment at the level of the U SSA that the current position is on; "V command code":
+# the same for that level and every level above it; "C command code": the SSAs after the C SSA keep their own codes (the C
+# key is the qualification of the levels it names, so V on top of it only adds the position test). The position is S2JAVA
+# (E001's second skill), so without U the GU would answer S1COBOL, the first twin. Written from that text before either runtime ran it. An ISRT keeps U / V refused.
+CUV_LOW_STEPS = [
+    ("GU", "C-CE1 S-SKL", "IOA", "SHOW1", "[  ] S1COBOL"),  # no U / V: the first twin
+    ("GN", "C-CE1 S-SKL", "IOA", "SHOW1", "[  ] S2JAVA"),  # position is now S2JAVA
+    ("GU", "C-CE1 S-SKU", "IOA", "SHOW1", "[  ] S2JAVA"),  # U: only the skill the position is on
+    (
+        "GU",
+        "C-CE1 S-SKV",
+        "IOA",
+        "SHOW1",
+        "[  ] S2JAVA",
+    ),  # V: that skill, and the EMP / DEPT above it are the position's too
+]
+CUV_LOW_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CUV_LOW_STEPS, 83)]
+CUV_LOW_ITEMS = """       01  S-SKU.
+           05 FILLER             PIC X(11) VALUE 'SKILL   *U '.
+       01  S-SKV.
+           05 FILLER             PIC X(11) VALUE 'SKILL   *V '.
+"""
+
+
+@E2E
+def test_command_code_u_v_on_a_lower_ssa_after_c_answers_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(CUV_LOW_STEPS)
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", CUV_LOW_ITEMS + "       LINKAGE SECTION.")(base(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CUV_LOW_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CUV_LOW_EXPECTED
+    assert cobol_db == java_db
+
+
+# #4893: U or V on a lower SSA after an ISRT's C SSA stays refused by name on both runtimes (an insert's SSAs below the C SSA
+# are path SSAs; U / V are modelled only on a get's).
 @E2E
 @pytest.mark.parametrize("code", ["U", "V"])
-def test_command_code_u_v_on_a_lower_ssa_after_c_is_refused_by_name_on_both_runtimes(tmp_path, code):
-    cpath = _cpath([("GU", "C-CE1 S-SKX", "IOA", "SHOW1", "[  ] S1COBOL")])
+def test_command_code_u_v_on_a_lower_ssa_after_an_isrts_c_is_refused_by_name_on_both_runtimes(tmp_path, code):
+    cpath = _cpath([("ISRT", "C-DC1 S-EMPF S-SKX", "N-CDS", "SHOWC", "[  ]")])
     item = f"""       01  S-SKX.
            05 FILLER             PIC X(11) VALUE 'SKILL   *{code} '.
 """
 
     def edit(s: str) -> str:
-        return cpath(_swap("       LINKAGE SECTION.", item + "       LINKAGE SECTION.")(s))
+        return cpath(
+            _swap("       LINKAGE SECTION.", CD_ISRT_ITEMS + CF_LOW_ISRT_ITEM + item + "       LINKAGE SECTION.")(s)
+        )
 
     why = "the command code C beside another SSA with a command code"
     with pytest.raises(AssertionError, match=re.escape(why)):

@@ -84,6 +84,35 @@ def test_undefined_by_ibm_wants_a_kill_where_equivalent_refuses_one():
     assert dm.refuted(CASE, entry(), survivors) == ["k1"]
 
 
+def test_an_over_long_input_is_undefined_by_ibm_like_non_digit_data():
+    # owner ruling 2026-12-15 (#9630): a mutant only an over-long input catches (out-of-range field reads)
+    over = {"item": "COMM-LEN PIC S9(4) BINARY", "input": "over-long RECEIVE of 10001 bytes"}
+    survivors = {CASE: [claim(S1), claim(S2, dm.UNDEFINED, undefined=over)]}
+    assert not dm.problems_in_survivors(survivors)
+    s = dm.summary(CASE, entry(), survivors)
+    assert (s["unaccounted"], s["l5"]) == (0, True)
+    assert "over-long" in s["undefined_by_ibm"][0]
+    assert "2026-12-15" in dm.describe({**s, "current": True})
+    assert "over-long" in dm.VERDICTS[dm.UNDEFINED]
+    # the kill is still the evidence: a refused or survived attack on the over-long input accounts for nothing
+    for result in ("refused", "survived", "port-differs", "stillborn"):
+        assert "over-long" in dm.attempt_problems(dm.UNDEFINED, [{"result": result}])[0], result
+    assert dm.attempt_problems(dm.UNDEFINED, [])
+
+
+def test_hceoc_over_long_length_mutant_is_stated_undefined_and_none_is_open():
+    """#9630: e6421ebb5a (WS-INLEN keeps 5 digits) shows only for a RECEIVE of 10000 bytes or more."""
+    import json
+
+    path = dm.CASES / "det_mutation_survivors" / "cruc-hc-terminal-eoc.json"
+    ledger = json.loads(path.read_text(encoding="utf-8"))["survivors"]
+    (e,) = [s for s in ledger if s["id"] == "e6421ebb5a"]
+    assert e["verdict"] == dm.UNDEFINED and e["tried"] == ["over-long-10001"]
+    assert "over-long" in e["undefined"]["input"]
+    case = json.loads((dm.CASES / "cruc-hc-terminal-eoc" / "case.json").read_text(encoding="utf-8"))
+    assert all(len(s.get("terminal") or "") < 10000 for s in case["scenarios"])  # the input stays out of the case
+
+
 def test_a_killed_stated_mutant_fails():
     killed = {**claim(S1), "id": "k2"}
     survivors = {CASE: [killed, claim(S2)]}

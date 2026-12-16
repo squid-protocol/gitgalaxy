@@ -57,6 +57,9 @@ in `tests/equivalence/infeasible_outcomes/<case>.json`.
   numeric USAGE DISPLAY item is `undefined-by-ibm` in `det_mutation_survivors/`: accounted, never killed and never
   `equivalent`, each entry citing the item and the input (`undefined.item`, `undefined.input`). The ledger line names each
   with counts. The input stays out of the case; the mutant's old `equivalent` verdict stays removed (the oracle refuted it).
+  **Over-long input (owner, 2026-12-15, #9630):** a mutant only an over-long input can catch (out-of-range field reads) is
+  the same class. The entry cites the item and the input, with the oracle's kill on record. First member: cics-crucible
+  HCEOC `e6421ebb5a`.
   First members: CBSA UPDCUST `ab6f13f763`, `0e4d7d1e73`; UPDACC `eb7aa72523`, `bee9666e07`.
 * Report it by name with counts (the evidence report's "undefined by IBM" line). Never as proven, never as infeasible: an
   input does reach it, and IBM does not say what happens.

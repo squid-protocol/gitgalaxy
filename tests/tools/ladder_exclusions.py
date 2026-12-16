@@ -72,14 +72,6 @@ EXCLUSIONS: dict[tuple[str, str], dict[str, str]] = {
         "backs, plus procedure pointers (SET TO ENTRY) and national / DBCS text, breadth work no ladder program "
         "needs (#5042, #4664); owner ruling 2026-11-03: no model built on assumptions alone, the program stays at L0",
     },
-    ("example-health-apis", "hcp1bu01.cbl"): {
-        "kind": "clone_defect",
-        "issue": "#8073",
-        "short": "COPY member LGCMAREA is not in the published repository",
-        "reason": "its COPY member LGCMAREA is not in the published repository: a plain case-insensitive file search of "
-        "the pinned clone, any extension, finds no member (docs/language_status/blind1_remeasure.md), so no compiler "
-        "can build it as published; out of scope since trial-001 started (tests/cobol_mainframe/trials.json)",
-    },
     ("dbb-mortgage-application", "epsmpmt.cbl"): {
         "kind": "owner_held",
         "issue": "#5867",

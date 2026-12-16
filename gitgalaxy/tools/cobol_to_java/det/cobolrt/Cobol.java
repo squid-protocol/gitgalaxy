@@ -1505,6 +1505,19 @@ public final class Cobol {
         }
     }
 
+    /**
+     * A typed number (det-port typed profile, #10822) as {@link #displayText} writes the item it was lifted from: zoned
+     * digits of its PICTURE (scale: no decimal point; signed: the last digit overpunched), the value stored the way
+     * a binary or packed item's number is.
+     */
+    // [rule RT-CBL-DISPLAY-OPERAND]
+    public static String displayNumber(BigDecimal value, int digits, int scale, boolean signed, Charset cs) {
+        Storage s = new Storage(digits);
+        Field z = Field.zoned(s, 0, digits, scale, signed, false, false);
+        store(z, value, false, cs);
+        return new String(s.bytes, cs);
+    }
+
     // ------------------------------------------------------------------------------------------------ STRING
 
     /** One sending item of a STRING statement. */

@@ -225,6 +225,11 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   alias (`pack_` before a use, `unpack_` after a write). An 88 on an alias or a synced group packs before its test. A
   pair with no `X` view, or with a signed DISPLAY view (reading it rewrites the sign byte), stays bytes, and so do
   the bytes under a signed DISPLAY alias of a group.
+  DISPLAY of a typed number (`NUM` or `BIN`, not sign-separate, sign-leading or P-scaled) is `Cobol.displayNumber(value,
+  digits, scale, signed, CS)`, the PICTURE's zoned digits with the sign overpunched, from the value: the item stays
+  typed, where it used to fall back to bytes. Measured over the burned estates before the change: DISPLAY of a typed
+  BIN or NUM was the largest same-mechanism lift violation after a written group's typed NUM (`WS-RESP-CD S9(4) COMP`
+  141 times, `SQLCODE-DISPLAY` 34; counts are per translate attempt, so inflated).
   #10912 progress: under `--idiomatic`, (in)equality of an elementary `PIC X` item with a literal, SPACES, ZEROS or
   LOW-VALUES is `Cobol.text(item, CS).equals(...)`, the value padded or repeated to the item's width; of two `PIC X` items of one width it is
   `java.util.Arrays.equals` on their bytes (a lifted `String` operand keeps the runtime). SPACES and LOW-VALUES

@@ -3104,6 +3104,12 @@ class Gen:
         if lo and lo[0] in ("NUM", "BIN") and self._family_of(lo[2]) is not None:
             self.view_shown.add(id(lo[2]))
             return f"Cobol.displayText({lo[1]}Field(), CS)"
+        if lo and lo[0] in ("NUM", "BIN") and not (lo[2].sign_separate or lo[2].sign_leading or lo[2].p_scaled):
+            # #10822: a typed number displays as its PICTURE's zoned digits (the sign overpunched), from its value:
+            # its bytes are never read, so the item stays typed
+            it = lo[2]
+            value = lo[1] if lo[0] == "NUM" else f"BigDecimal.valueOf({lo[1]})"
+            return f"Cobol.displayNumber({value}, {it.digits}, {it.scale}, {str(bool(it.signed)).lower()}, CS)"
         if isinstance(o, E.Ref):
             it = self.resolve(o)
             if it.p_scaled and o.refmod is None:  # GnuCOBOL: PIC 99PP VALUE 1200 as `0012`; IBM: its digits

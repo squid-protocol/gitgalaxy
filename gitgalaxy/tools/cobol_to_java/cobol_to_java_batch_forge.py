@@ -2279,6 +2279,11 @@ public class DatasetResolver {
         if (dd.generation() == null) {
             return base;
         }
+        List<Integer> held = numbers(base);
+        if (held.size() > 1 && held.get(held.size() - 1) - held.get(0) > 998) {  // a group holds at most 999
+            throw refused(dd, "(" + dd.generation() + ") names a group that wraps past G9999V00 (its numbers span "
+                    + "more than 998), and the order its generations were made in is not recorded: not modelled");
+        }
         int current = job.get() == null ? latest(base) : newest.get().computeIfAbsent(base, this::latest);
         int relative = relative(dd);
         int g = current + relative;

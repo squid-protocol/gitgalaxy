@@ -89,9 +89,30 @@ EXCLUSIONS: dict[tuple[str, str], dict[str, str]] = {
 }
 
 
+_NEVER_PUBLISHED = (
+    "not published anywhere: a search on 2026-12-16 (GitHub code search by content and by file name, the web, every "
+    "corpus on this box, and a public fork of the repository) found no copy; the estate's own CSD definitions "
+    "(@CDEF121) and compile JCL (@COBOL) list the sibling programs but not this callee, and the only references are "
+    "the LINK statements, so nothing can be borrowed (owner, 2026-12-16, #11192)"
+)
+
 # Programs above L0 that stop below L4 by an owner decision. They are not unreachable (summarize() never counts
 # them); the status slide names them beside the ladder so a reader sees a ruling, not a dropped program.
-HELD_BELOW_L4: dict[tuple[str, str], dict[str, str]] = {}  # empty: BANKDATA, its first member, is netted by #7700
+# BANKDATA, the first member, is netted by #7700.
+HELD_BELOW_L4: dict[tuple[str, str], dict[str, str]] = {
+    ("example-health-apis", "hcmrestw.cbl"): {
+        "kind": "clone_defect",
+        "issue": "#11192",
+        "short": "LINKs HCM1BA01 and HCM1BU01, which were never published",
+        "reason": "it LINKs HCM1BA01 and HCM1BU01, " + _NEVER_PUBLISHED,
+    },
+    ("example-health-apis", "hctrestw.cbl"): {
+        "kind": "clone_defect",
+        "issue": "#11192",
+        "short": "LINKs HCT1BU01, which was never published",
+        "reason": "it LINKs HCT1BU01 (2 of 21 net branch outcomes wait on it), " + _NEVER_PUBLISHED,
+    },
+}
 
 
 def _key(estate: str, program: str) -> tuple[str, str]:

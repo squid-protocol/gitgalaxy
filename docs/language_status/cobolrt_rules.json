@@ -362,6 +362,7 @@
    "prefix": "LE",
    "title": "Language Environment callable services",
    "files": [
+    "le/Ceecmi.java",
     "le/Ceecond.java",
     "le/Ceencod.java",
     "le/Ceedate.java",
@@ -3737,6 +3738,27 @@
    "ibm": {
     "doc": "le-pr",
     "section": "CEENCOD--Construct a condition token"
+   },
+   "options": [],
+   "register": [
+    "L8"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-LE-MESSAGE-INSERT",
+   "family": "LE",
+   "title": "CEECMI: a case-1 condition token is given an instance id and keeps it; the insert data is checked, not kept; other tokens, unissued ids, bad sequence numbers, lengths and widths refused by name",
+   "methods": [
+    "le/Ceecmi.java:call",
+    "le/Ceecmi.java:binary",
+    "le/Ceecmi.java:refuse"
+   ],
+   "site": "le/Ceecmi.java:call",
+   "ibm": {
+    "doc": "le-pr",
+    "section": "CEECMI--Store and load message insert data"
    },
    "options": [],
    "register": [

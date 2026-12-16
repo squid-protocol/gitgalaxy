@@ -3752,7 +3752,7 @@ class Gen:
         if lib is not None:
             if len(args) != lib[1] or any(m != "REFERENCE" or not isinstance(a, E.Ref) for m, a in args):
                 raise Untranslatable(f"CALL {prog}: {lib[1]} items BY REFERENCE expected")
-            if prog == "CEENCOD":  # #8062: Ceencod.java and ceencod.c read the bytes big-endian
+            if prog in ("CEENCOD", "CEECMI"):  # #8062, #11114: both twins read the bytes big-endian
                 for _, a in args:
                     for x in self.resolve(a).walk():
                         if x.usage in ("COMP-5", "INDEX") or not x.size:  # BINARY-SHORT and its kin lay out as nothing
@@ -3761,7 +3761,7 @@ class Gen:
                                 if x.size
                                 else "an item with no storage"
                             )
-                            raise Untranslatable(f"CALL CEENCOD: {a.name} holds {x.name}, {why}: not modelled")
+                            raise Untranslatable(f"CALL {prog}: {a.name} holds {x.name}, {why}: not modelled")
             floats = LIBRARY_FLOATS.get(prog, ())
             refs = [self.value_field(a) if i in floats else self.field_expr(a)
                     for i, (_, a) in enumerate(args)]  # fmt: skip

@@ -5,7 +5,7 @@
  *
  * Not yet linked into any program: tests/equivalence/le/ is linked into every batch, call and CICS program, this
  * directory is not. The GnuCOBOL frame source is ggframes.c (same directory); the harness link line is the next slice
- * (L8, "Remaining slices"). Until a frame source is installed every entry point refuses (exit 98), so a stray link
+ * (L8, "Remaining slices"). Until a frame source is installed every entry point that reads a frame refuses (exit 98), so a stray link
  * proves nothing.
  *
  * IBM references (z/OS 2.5):
@@ -19,6 +19,7 @@
  *   CALL "CEEHDLU" USING routine, fc
  *   CALL "CEESGL"  USING cond_rep, q_data_token, fc
  *   handler(c_ctok, token, result_code, new_condition)
+ *   CALL "CEECMI"  USING cond_rep, insert_seq_num, insert_data, fc      (reads no frame; twin of Ceecmi.java)
  *
  * Modelled (IBM-documented):
  *   - handlers are queued per stack frame and driven LIFO; a frame's queue goes when the frame leaves the stack.
@@ -267,5 +268,29 @@ int CEEMRCE(unsigned char *resume_token, unsigned char *fc) {
     }
     if (serial >= 1 && serial < next_serial) refuse("CEEMRCE", "a resume point whose stack frame has returned (IBM: unpredictable)");
     feedback("CEEMRCE", fc, 2, 255); /* CEE07V */
+    return 0;
+}
+
+/* CEECMI (IBM: "CEECMI--Store and load message insert data"; #11114, register L8): give a case-1 token whose I_S_info
+ * is zero an instance id (a serial, never a z/OS address); a token holding an id issued here keeps it. The insert data
+ * is checked and not kept (CEEMGET / CEEMSG, its readers, are not modelled). The item widths are the translator's to
+ * check: C sees only addresses. */
+int CEECMI(unsigned char *cond, unsigned char *seq, unsigned char *data, unsigned char *fc) {
+    static unsigned long issued;
+    if (!cond) refuse("CEECMI", "an omitted or short condition token");
+    if (!seq) refuse("CEECMI", "a sequence number that is not a fullword binary item");
+    if (!data) refuse("CEECMI", "omitted or short insert data");
+    if ((cond[4] & 0xC0) != 0x40) refuse("CEECMI", "a token that is not a case-1 condition token");
+    unsigned long isi = ((unsigned long)cond[8] << 24) | ((unsigned long)cond[9] << 16)
+                        | ((unsigned long)cond[10] << 8) | cond[11];
+    if (isi > issued) refuse("CEECMI", "an instance information id this run did not issue");
+    if ((seq[0] & 0x80) || !(seq[0] | seq[1] | seq[2] | seq[3])) refuse("CEECMI", "an insert sequence number below 1");
+    int length = (data[0] << 8) | data[1]; /* a negative halfword reads above 254 */
+    if (length > 254) refuse("CEECMI", "insert data below 0 or above 254 bytes");
+    if (!isi) {
+        issued++;
+        for (int i = 0; i < 4; i++) cond[8 + i] = (unsigned char)(issued >> (24 - 8 * i));
+    }
+    if (fc) token(fc, 0, 0);
     return 0;
 }

@@ -9,12 +9,13 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * LE condition handling -- CEEHDLR, CEEHDLU and CEESGL (IBM z/OS Language Environment Programming Reference, "CEEHDLR
+ * LE condition handling -- CEEHDLR, CEEHDLU, CEESGL and CEECMI (IBM z/OS Language Environment Programming Reference, "CEEHDLR
  * -- Register user-written condition handler", "CEEHDLU -- Unregister user-written condition handler", "CEESGL --
  * Signal a condition"; Programming Guide, "User-written condition handler interface"), the Java twin of the harness's
  * model tests/equivalence/le_conditions/ceecond.c (register L8). Written from IBM's manuals, ASSUMED, never z/OS-observed.
  *
  *   CALL "CEEHDLR" USING routine, token, fc      CALL "CEEHDLU" USING routine, fc      CALL "CEESGL" USING cond_rep, q_data, fc
+ *   CALL "CEECMI" USING cond_rep, insert_seq_num, insert_data, fc   ({@link #cmi})
  *
  * Handlers are queued per stack frame and driven last-registered first; a frame's queue goes when the frame leaves the
  * stack. CEEHDLR gives CEE000, or CEE080 (already registered for this frame; registered again) or CEE081 (a null
@@ -119,6 +120,8 @@ public final class Ceecond {
         int serial;
     }
 
+    /** The instance ids this thread has issued are 1 to the value held. */
+    private static final ThreadLocal<int[]> ISSUED = ThreadLocal.withInitial(() -> new int[1]);
     private final Supplier<Object[]> frames;
     private final List<Reg> regs = new ArrayList<>();
     private final List<Point> points = new ArrayList<>();
@@ -375,5 +378,74 @@ public final class Ceecond {
             throw refusal("CEEMRCE", "a resume point whose stack frame has returned (IBM: unpredictable)");
         }
         feedback("CEEMRCE", fc, 2, 255); // CEE07V
+    }
+
+    // CEECMI -- message insert data (#11114): reads no frame, so it is static
+    /** A binary item of IBM's documented width (2 or 4 bytes), big-endian and signed, read by its bytes. */
+    private static int binary(Field f, int at, int width) {
+        byte[] b = f.storage().bytes;
+        int v = b[f.offset() + at];
+        for (int i = 1; i < width; i++) {
+            v = (v << 8) | (b[f.offset() + at + i] & 0xFF);
+        }
+        return v;
+    }
+
+    /**
+     * CEECMI -- IBM Language Environment Programming Reference, "CEECMI--Store and load message insert data":
+     * {@code CALL "CEECMI" USING cond_rep insert_seq_num insert_data fc}, with cond_rep a condition token (12 bytes,
+     * input and output), insert_seq_num INT4, insert_data a halfword length and up to 254 bytes, and fc FEEDBACK. IBM
+     * copies the insert data and puts the address of its instance information into the token's I_S_info (bytes 9 to
+     * 12), allocating one if the token has none. Here a token with I_S_info zero is given a serial number as its
+     * instance id (never a z/OS address), a token holding an id this thread issued keeps it, and fc is CEE000. The
+     * insert data is checked and not kept: its readers (CEEMGET, CEEMSG) are not modelled, so neither is the reuse of
+     * the least recently used instance information (MSGQ). Refused by name: a token that is not case 1 (CEE000
+     * included), an I_S_info this thread did not issue, a sequence number below 1, a length below 0, above 254 or past
+     * the item, an argument that is not of IBM's documented width, and an omitted argument other than fc. ASSUMED from
+     * the manual, never z/OS-observed (register L8).
+     */
+    // [rule RT-LE-MESSAGE-INSERT]
+    public static void cmi(Field token, Field seq, Field data, Field fc) {
+        if (token == null || token.length() != 12) {
+            throw refusal("CEECMI", "an omitted or short condition token");
+        }
+        if (seq == null || seq.length() != 4) {
+            throw refusal("CEECMI", "a sequence number that is not a fullword binary item");
+        }
+        if (data == null || data.length() < 2) {
+            throw refusal("CEECMI", "omitted or short insert data");
+        }
+        if (fc != null && fc.length() != 12) {
+            throw refusal("CEECMI", "a feedback code that is not 12 bytes");
+        }
+        if ((token.storage().bytes[token.offset() + 4] & 0xC0) != 0x40) {
+            throw refusal("CEECMI", "a token that is not a case-1 condition token");
+        }
+        int[] issued = ISSUED.get();
+        int isi = binary(token, 8, 4);
+        if (isi < 0 || isi > issued[0]) {
+            throw refusal("CEECMI", "an instance information id this run did not issue");
+        }
+        if (binary(seq, 0, 4) < 1) {
+            throw refusal("CEECMI", "an insert sequence number below 1");
+        }
+        int length = binary(data, 0, 2);
+        if (length < 0 || length > 254) {
+            throw refusal("CEECMI", "insert data below 0 or above 254 bytes");
+        }
+        if (2 + length > data.length()) {
+            throw refusal("CEECMI", "insert data longer than its item");
+        }
+        if (isi == 0) {
+            int id = ++issued[0];
+            byte[] b = token.storage().bytes;
+            int o = token.offset();
+            for (int i = 0; i < 4; i++) {
+                b[o + 8 + i] = (byte) (id >> (24 - 8 * i));
+            }
+        }
+        if (fc != null) {
+            java.util.Arrays.fill(fc.storage().bytes, fc.offset(), fc.offset() + 12, (byte) 0);
+        }
     }
 }

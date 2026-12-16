@@ -116,7 +116,11 @@ The reasons are set out under "Not here".
   register X81). That program accepts only request id `01UCUS` and HCPRESTW sends `01UPAT`, so the update returns a code
   HCPRESTW ignores and changes no row; its own LINKs (`LGUCDB01`, `LGSTSQ`, neither in the estate) are not reached.
   **HCPRESTW stays below L4** even so: the callee-holes rule (evidence policy section 4) counts those two absent programs,
-  reached or not, and the owner gave no waiver (2026-12-12).
+  reached or not, and the owner gave no waiver (2026-12-12). The owner ruled on 2026-12-16 (#11192) that a callee held in
+  a corpus we already hold is borrowed. Tried on 2026-12-16 with cics-genapp's `LGUCDB01`, `LGUCVS01` (which LGUCDB01
+  LINKs) and `LGSTSQ`: every event of the 18 scenarios was equal, but two borrowed programs have one hole each, so the case
+  is not proven with them and nothing is borrowed yet. LGUCDB01's `UPDATE CUSTOMER` gets no Db2 repository method and
+  LGUCVS01's `KEYLENGTH(10)` read has no known `KSDSCUST` file, because the forge scans only this estate.
   HCTRESTW LINKs HCT1BU01, whose source is in no corpus, so nothing can be borrowed: 19 of 21 net branches, a stated
   L3 boundary (#9631). HCMRESTW now
   has every net branch outcome taken, but the net bar leaves out two paragraphs and 8 branch outcomes stated undefined by

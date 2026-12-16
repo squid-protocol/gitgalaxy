@@ -3746,6 +3746,26 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-LE-MESSAGE-INSERT",
+   "family": "LE",
+   "title": "CEECMI: a case-1 condition token is given an instance id and keeps it; the insert data is checked, not kept; other tokens, unissued ids, bad sequence numbers, lengths and widths refused by name",
+   "methods": [
+    "le/Ceecond.java:cmi",
+    "le/Ceecond.java:binary"
+   ],
+   "site": "le/Ceecond.java:cmi",
+   "ibm": {
+    "doc": "le-pr",
+    "section": "CEECMI--Store and load message insert data"
+   },
+   "options": [],
+   "register": [
+    "L8"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-LE-CONDITION-HANDLING",
    "family": "LE",
    "title": "CEEHDLR / CEEHDLU / CEESGL (and CEE3SRP / CEEMRCE, CEE07V): handlers queued per stack frame and driven last-registered first, result codes 10 / 20 / 21, CEE080 / CEE081 / CEE07S / CEE069 feedback; promote, fix-up, nested conditions, T_I_U and an omitted fc on a failing service refused by name",
@@ -5090,6 +5110,23 @@
     "C9",
     "L8"
    ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MVS-SET-ADDRESS-OF",
+   "family": "MVS",
+   "title": "A batch program's SET ADDRESS OF record TO ADDRESS OF item: the LINKAGE record and the item are one storage from the item on, until the program's initial state; a record longer than what is left of that storage is refused",
+   "methods": [
+    "setAddressOfItem"
+   ],
+   "ibm": {
+    "doc": "cobol-lr",
+    "section": "SET statement"
+   },
+   "ibm_note": "IBM (Enterprise COBOL Language Reference, SET statement, the ADDRESS OF special register formats). The manual text was not read for this rule. The behaviour is compared with GnuCOBOL (test_det_batch_set_address_11114.py). ASSUMED: the refusals (a LINKAGE source, a USING or RETURNING record, a record longer than the storage after the item) are the runtime's limits, not IBM's",
+   "options": [],
+   "register": [],
    "status": "ASSUMED",
    "calibration": "uncalibrated"
   },

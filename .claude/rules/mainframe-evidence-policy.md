@@ -110,3 +110,7 @@ PUT path can LINK HCP1BU01, whose source COPYs a member the health estate does n
 * **HCPRESTW stays below L4** under the callee-holes rule (section 4; owner, 2026-12-12): HCP1BU01 LINKs `LGUCDB01` and
   `LGSTSQ`, which the estate does not hold. No waiver, although neither LINK is reached and its own net branches are all
   taken.
+* **Owner, 2026-12-16 (#11192):** a callee the estate does not hold and a corpus we already hold does is borrowed, and
+  each borrowed member is recorded (source repo, commit, path, licence, case) in `estate_health_apis.md` and the register.
+  Borrowed members do not become ladder programs. Ask before cloning a new repo to find a callee. HCPRESTW's chain is not
+  borrowed yet: two of GenApp's programs have holes until the forge sees them (`estate_health_apis.md`, "Not here").

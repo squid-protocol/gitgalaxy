@@ -473,8 +473,8 @@ class Gen:
         if getattr(it, "section", None) == "LINKAGE" and getattr(it, "level", None) == 1:
             return self.address_record(name), False
         sections: tuple[str, ...] = ("WORKING-STORAGE", "LINKAGE")
-        # #11114: an LE token may point at the caller's LOCAL-STORAGE
-        if le_token or (self.le_registers and self.cics is None):
+        # #11114: an LE token may point at the caller's LOCAL-STORAGE; a batch program's own is a storage like any other
+        if le_token or self.cics is None:
             sections += ("LOCAL-STORAGE",)
         if getattr(it, "section", None) not in sections:
             raise Untranslatable(f"ADDRESS OF {name}: not an item of WORKING-STORAGE or LINKAGE (not modelled)")
@@ -486,6 +486,26 @@ class Gen:
         if in_table:
             raise Untranslatable(f"ADDRESS OF {name}: a table element (not modelled)")
         return self.field_expr(E.Ref(name.upper())), True
+
+    def batch_set_address(self, record: str, of: str) -> str:
+        """#11114: `SET ADDRESS OF record TO ADDRESS OF item` in a batch program: the LINKAGE record views the item's
+        storage (DetMvs.setAddressOfItem) until initialState() undoes it. Refused: a LINKAGE item (no storage of its
+        own here), and a USING / RETURNING record as the target (the CALL entry writes its own bytes)."""
+        it = self.resolve(E.Ref(of.upper()))
+        if getattr(it, "section", None) == "LINKAGE":
+            raise Untranslatable(f"SET ADDRESS OF (pointers): {of} is a LINKAGE item (not modelled in a batch program)")
+        if record in self.p.proc.using or record == self.p.proc.returning:
+            raise Untranslatable(f"SET ADDRESS OF {record}: a USING or RETURNING item (not modelled)")
+        rec = self.address_record(record)
+        source, _ = self.address_item(of)
+        root = it
+        while root.parent is not None:
+            root = root.parent
+        for x in root.walk():  # the record views the storage after the item too: none of it can be a typed field
+            if id(x) in self.lifted:
+                self.violate(x)
+        self.uses_mvs = self.uses_set_address = True
+        return f"DetMvs.setAddressOfItem({rec}, {source});"
 
     def field_expr(self, ref: E.Ref) -> str:
         it = self.resolve(ref)
@@ -2339,6 +2359,12 @@ class Gen:
         args = s.data["args"]
         if prog.startswith("GGC"):  # det/bll.py's lowering of SERVICE LABEL
             return self.le_resume(prog, args[0][1], ind)
+        if prog == "CEECMI":  # reads no handler frame; here so it sits with the other Ceecond services
+            if len(args) != 4 or any(m != "REFERENCE" or not isinstance(a, E.Ref) for m, a in args):
+                raise Untranslatable("CALL CEECMI: 4 items BY REFERENCE expected")
+            self.le_big_endian(prog, args)
+            refs = ", ".join(self.field_expr(a) for _, a in args)
+            return [f"{ind}__PACKAGE__.cobolrt.le.Ceecond.cmi({refs});"]
         want = {"CEEHDLR": 3, "CEEHDLU": 2, "CEESGL": 3, "CEE3SRP": 2, "CEEMRCE": 2}[prog]
         if len(args) != want or any(m != "REFERENCE" for m, _ in args):
             raise Untranslatable(f"CALL {prog}: {want} items BY REFERENCE expected (another form is not modelled)")
@@ -2390,6 +2416,14 @@ class Gen:
         out_args.append(item(args[-1][1], 12, "feedback code"))
         self.le_frame = True
         return [f"{ind}__PACKAGE__.cobolrt.le.Ceecond.task().{meth}({', '.join(out_args)});"]
+
+    def le_big_endian(self, prog: str, args) -> None:
+        """#8062, #11114: refuse an item whose bytes the twins (both big-endian) would not read as the oracle wrote them."""
+        for _, a in args:
+            for x in self.resolve(a).walk():
+                if x.usage in ("COMP-5", "INDEX") or not x.size:  # BINARY-SHORT and its kin lay out as nothing
+                    why = f"a {x.usage} item (native byte order on the oracle)" if x.size else "an item with no storage"
+                    raise Untranslatable(f"CALL {prog}: {a.name} holds {x.name}, {why}: not modelled")
 
     def le_resume(self, prog: str, a, ind: str) -> list[str]:
         """#11114: at a SERVICE LABEL, note the token CEE3SRP just gave; after a CEESGL, set `a` to the number of the
@@ -2958,7 +2992,7 @@ class Gen:
             return [c, f"{ind}DetCics.{'setPointerToItem' if windowed else 'setPointerToRecord'}(task, {ptr}, {of});"]
         if k == "SET-ADDRESS":  # #4771 (X47): the record's storage becomes the pointer's / another record's
             if self.cics is None and not s.data["pointer"]:
-                raise Untranslatable("SET ADDRESS OF (pointers)")
+                return [c, ind + self.batch_set_address(s.data["record"], s.data["of"])]
             rec = self.address_record(s.data["record"])
             if self.cics is None:  # #5856 (A2): the z/OS control block the pointer addresses (PSA / TCB / TIOT)
                 self.uses_mvs = True
@@ -3756,7 +3790,7 @@ class Gen:
             target = self.field_expr(ret_ref)
             out.append(f"{ind}Cobol.store({target}, BigDecimal.valueOf({rc}), false, CS);")
             return out
-        if prog in ("CEEHDLR", "CEEHDLU", "CEESGL", "CEE3SRP", "CEEMRCE") or prog.startswith(
+        if prog in ("CEEHDLR", "CEEHDLU", "CEESGL", "CEE3SRP", "CEEMRCE", "CEECMI") or prog.startswith(
             ("GGCLESRP", "GGCLERES")
         ):  # #11114: LE condition handling (register L8, ASSUMED)
             return self.le_call(prog, s, ind)
@@ -3768,16 +3802,8 @@ class Gen:
         if lib is not None:
             if len(args) != lib[1] or any(m != "REFERENCE" or not isinstance(a, E.Ref) for m, a in args):
                 raise Untranslatable(f"CALL {prog}: {lib[1]} items BY REFERENCE expected")
-            if prog == "CEENCOD":  # #8062: Ceencod.java and ceencod.c read the bytes big-endian
-                for _, a in args:
-                    for x in self.resolve(a).walk():
-                        if x.usage in ("COMP-5", "INDEX") or not x.size:  # BINARY-SHORT and its kin lay out as nothing
-                            why = (
-                                f"a {x.usage} item (native byte order on the oracle)"
-                                if x.size
-                                else "an item with no storage"
-                            )
-                            raise Untranslatable(f"CALL CEENCOD: {a.name} holds {x.name}, {why}: not modelled")
+            if prog == "CEENCOD":  # #8062: both twins read the number's bytes big-endian
+                self.le_big_endian(prog, args)
             floats = LIBRARY_FLOATS.get(prog, ())
             refs = [self.value_field(a) if i in floats else self.field_expr(a)
                     for i, (_, a) in enumerate(args)]  # fmt: skip

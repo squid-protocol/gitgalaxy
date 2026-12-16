@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -122,6 +122,19 @@
    "after": "System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 1, s_DFHCOMMAREA.bytes.length);",
    "verdict": "equivalent",
    "reason": "caWhole restores the full DFHCOMMAREA area from the EIBCALEN-narrowed copy at the end of a task. COTRN02C reads DFHCOMMAREA only as DFHCOMMAREA(1:EIBCALEN) (COTRN02C.cbl line 119, before anything here runs), and the RETURN / XCTL COMMAREA is built from CARDDEMO-COMMAREA, so the restored area's contents (a one-byte shift of them included) are not observable for a terminal task"
+  },
+  {
+   "id": "02858ed027",
+   "op": "DEL",
+   "line": 651,
+   "before": "f10_WS_RESP_CD = 0L;",
+   "after": "/* f10_WS_RESP_CD = 0L; */",
+   "verdict": "equivalent",
+   "reason": "initialState's WS-RESP-CD = ZEROS (COTRN02C.cbl line 47): every read of WS-RESP-CD (the EVALUATE and the WHEN OTHER DISPLAY after lines 584, 617, 648, 681 and 719) directly follows an EXEC CICS with RESP(WS-RESP-CD) that writes it, and the RECEIVE at line 545 only writes it, so neither VALUE ZEROS nor an earlier task's value is ever seen",
+   "tried": [
+    "attack-respcd-no-file-command",
+    "attack-respcd-startbr-fault"
+   ]
   },
   {
    "id": "1218912823",

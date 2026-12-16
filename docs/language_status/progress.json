@@ -1,5 +1,5 @@
 {
- "commit": "dfa44f840",
+ "commit": "527480c78",
  "components": {
   "capabilities": {
    "groups": [
@@ -848,17 +848,17 @@
      "closed": 10,
      "closed_caught": 1070,
      "closed_survived": 1216,
-     "equivalent": 4345,
+     "equivalent": 4378,
      "l5": 10,
      "measured": 69,
      "mutants": 32796,
      "programs": 139,
      "raw_pct": 31.6,
      "ready": 0,
-     "sampled": 19877,
+     "sampled": 19888,
      "sampled_pct": 60.6,
      "survived": 13450,
-     "unreachable": 352
+     "unreachable": 363
     }
    },
    "total": {
@@ -1192,16 +1192,16 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-16T13:13:05Z",
+  "as_of": "2026-12-16T13:16:00Z",
   "core": {
    "closed": 282,
-   "open": 12,
-   "total": 294
+   "open": 20,
+   "total": 302
   },
   "core_last_window": {
    "closed": 4,
-   "net_closed": 1,
-   "opened": 3
+   "net_closed": -7,
+   "opened": 11
   },
   "core_milestone": {
    "closed": 51,
@@ -1216,7 +1216,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "84 days",
+  "eta": "not converging",
   "frontier": {
    "closed": 162,
    "found_last_window": 1,
@@ -1560,7 +1560,7 @@
   "title_counts": {
    "cics": {
     "closed": 142,
-    "total": 155
+    "total": 161
    },
    "cobol": {
     "closed": 162,

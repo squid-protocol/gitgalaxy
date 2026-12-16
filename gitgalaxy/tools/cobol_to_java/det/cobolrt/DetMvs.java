@@ -61,6 +61,20 @@ public final class DetMvs {
         }
     }
 
+    /** SET ADDRESS OF record TO ADDRESS OF item (a batch program): the LINKAGE record views the item's storage from
+     *  the item on, until initialState() undoes it. A record longer than what is left of that storage is refused. */
+    // [rule RT-MVS-SET-ADDRESS-OF]
+    public static void setAddressOfItem(Field record, Field item) {
+        if (record.offset() != record.storage().base) {
+            throw new UnsupportedOperationException("SET ADDRESS OF an item that is not a whole 01 record: not modelled");
+        }
+        if (item.storage().bytes.length - item.offset() < record.length()) {
+            throw new UnsupportedOperationException(
+                "SET ADDRESS OF a record longer than the storage after the item: not modelled");
+        }
+        record.storage().alias(item.storage().bytes, item.offset());
+    }
+
     /** SET ptr TO ADDRESS OF item, for an LE handler's token (register L8, ASSUMED): a handle of the item's bytes, in
      *  a block range apart from the control blocks. It is no address: only SET ADDRESS OF reads it. It lasts until
      *  this thread's outermost LE stack frame leaves; a number is never given twice, so a later use is refused. */

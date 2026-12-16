@@ -473,8 +473,8 @@ class Gen:
         if getattr(it, "section", None) == "LINKAGE" and getattr(it, "level", None) == 1:
             return self.address_record(name), False
         sections: tuple[str, ...] = ("WORKING-STORAGE", "LINKAGE")
-        # #11114: an LE token may point at the caller's LOCAL-STORAGE
-        if le_token or (self.le_registers and self.cics is None):
+        # #11114: an LE token may point at the caller's LOCAL-STORAGE; a batch program's own is a storage like any other
+        if le_token or self.cics is None:
             sections += ("LOCAL-STORAGE",)
         if getattr(it, "section", None) not in sections:
             raise Untranslatable(f"ADDRESS OF {name}: not an item of WORKING-STORAGE or LINKAGE (not modelled)")
@@ -486,6 +486,26 @@ class Gen:
         if in_table:
             raise Untranslatable(f"ADDRESS OF {name}: a table element (not modelled)")
         return self.field_expr(E.Ref(name.upper())), True
+
+    def batch_set_address(self, record: str, of: str) -> str:
+        """#11114: `SET ADDRESS OF record TO ADDRESS OF item` in a batch program: the LINKAGE record views the item's
+        storage (DetMvs.setAddressOfItem) until initialState() undoes it. Refused: a LINKAGE item (no storage of its
+        own here), and a USING / RETURNING record as the target (the CALL entry writes its own bytes)."""
+        it = self.resolve(E.Ref(of.upper()))
+        if getattr(it, "section", None) == "LINKAGE":
+            raise Untranslatable(f"SET ADDRESS OF (pointers): {of} is a LINKAGE item (not modelled in a batch program)")
+        if record in self.p.proc.using or record == self.p.proc.returning:
+            raise Untranslatable(f"SET ADDRESS OF {record}: a USING or RETURNING item (not modelled)")
+        rec = self.address_record(record)
+        source, _ = self.address_item(of)
+        root = it
+        while root.parent is not None:
+            root = root.parent
+        for x in root.walk():  # the record views the storage after the item too: none of it can be a typed field
+            if id(x) in self.lifted:
+                self.violate(x)
+        self.uses_mvs = self.uses_set_address = True
+        return f"DetMvs.setAddressOfItem({rec}, {source});"
 
     def field_expr(self, ref: E.Ref) -> str:
         it = self.resolve(ref)
@@ -2958,7 +2978,7 @@ class Gen:
             return [c, f"{ind}DetCics.{'setPointerToItem' if windowed else 'setPointerToRecord'}(task, {ptr}, {of});"]
         if k == "SET-ADDRESS":  # #4771 (X47): the record's storage becomes the pointer's / another record's
             if self.cics is None and not s.data["pointer"]:
-                raise Untranslatable("SET ADDRESS OF (pointers)")
+                return [c, ind + self.batch_set_address(s.data["record"], s.data["of"])]
             rec = self.address_record(s.data["record"])
             if self.cics is None:  # #5856 (A2): the z/OS control block the pointer addresses (PSA / TCB / TIOT)
                 self.uses_mvs = True

@@ -5380,8 +5380,14 @@ class GalaxyIR:
                             here = {(o.name or "").upper() for o in pjf if o.kind == "OUTPUT" and o.name
                                     and (o.in_proc or "").upper() == (r.in_proc or "").upper()
                                     and o.line < r.line}  # fmt: skip
-                            none = [x for x in r.output_refs if x.startswith("*.") and x.count(".") == 1
-                                    and x[2:].upper() not in here]  # fmt: skip
+                            qual = {((o.step_name or "").upper(), (o.name or "").upper()) for o in pjf
+                                    if o.kind == "OUTPUT" and o.name and (o.in_proc or "").upper() == (r.in_proc or "").upper()
+                                    and o.line < r.line}  # fmt: skip
+                            # `*.STEP.NAME` from a procedure DD: an earlier OUTPUT statement of one of the procedure's
+                            # steps (JCL Reference, DD OUTPUT "Subparameter definition" and "Location in the JCL")
+                            none = [x for x in r.output_refs if x.startswith("*.")
+                                    and ((x.count(".") == 1 and x[2:].upper() not in here)
+                                         or (x.count(".") == 2 and tuple(x[2:].upper().split(".")) not in qual))]  # fmt: skip
                             if none:
                                 d_["output_unresolved"] = none
 

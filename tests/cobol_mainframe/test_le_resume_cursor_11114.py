@@ -437,7 +437,7 @@ def _run_port(progs: list[list[str]], style: str) -> subprocess.CompletedProcess
     javac_run([str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(work / "classes"),
                *sorted(str(f) for f in src.rglob("*.java"))], check=True)  # fmt: skip
     return subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp",  # noqa: S603
-                           str(work / "classes"), "Main"], capture_output=True, text=True, check=False)  # fmt: skip
+                           str(work / "classes"), "Main"], capture_output=True, text=True, encoding="utf-8", check=False)  # fmt: skip
 
 
 _MOVES = [_handler("HAND", 10, True)]

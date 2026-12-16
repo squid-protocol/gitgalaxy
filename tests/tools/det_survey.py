@@ -43,6 +43,12 @@ PKG = "com.gitgalaxy.modernized"
 PKG_DIR = PKG.replace(".", "/")
 EXTS = {".cbl", ".cob", ".cobol"}
 COPY_EXTS = {".cpy", ".copy", ".cbl", ".cob", ""}
+# (estate, program basename lower-cased) -> copy libraries borrowed from another corpus, relative to the estate's root,
+# searched after the estate's own. Each entry is an owner ruling (evidence policy section 11).
+BORROWED_COPY_DIRS: dict[tuple[str, str], tuple[str, ...]] = {
+    # #11170, owner 2026-12-16, register X85: LGCMAREA, which example-health-apis does not publish
+    ("example-health-apis", "hcp1bu01.cbl"): ("../cics-genapp/base/src",),
+}
 
 
 def is_program_path(rel_parts: tuple[str, ...]) -> bool:
@@ -241,7 +247,9 @@ def survey_program(
     row["stub"] = stub_file.is_file()
     if not row["stub"] and program.suffix.lower() in ASSEMBLER_SUFFIXES:
         stub = hlasm.service_stub(program.stem, PKG)  # #5859: the forge makes none for an HLASM program
-    own = [program.parent, *[d for d in dirs if d != program.parent]]
+    borrowed = BORROWED_COPY_DIRS.get((corpus.name, program.name.lower()), ())
+    # resolved: the engine's layouts must read a borrowed member as outside the estate
+    own = [program.parent, *[d for d in dirs if d != program.parent], *[(corpus / d).resolve() for d in borrowed]]
     what_if = S.survey_unmask(unmask) if unmask else contextlib.nullcontext()
     cics_links: list[str] = []
     if program.suffix.lower() in EXTS:

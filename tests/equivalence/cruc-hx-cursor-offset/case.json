@@ -1,0 +1,63 @@
+{
+  "kind": "cics",
+  "corpus": "cics-crucible",
+  "program": "HXCUR",
+  "program_source": "cases/hex-attributes/hx-cursor-offset/src/HXCUR.cbl",
+  "copy_dirs": [
+    "cases/hex-attributes/hx-cursor-offset/copy"
+  ],
+  "transid": "HX05",
+  "clock": "2026/10/01 10:30:15.00",
+  "datasets": {},
+  "commarea": {
+    "segments": [
+      {
+        "copybook": "cases/hex-attributes/hx-cursor-offset/src/HXCUR.cbl",
+        "record": "WS-CA"
+      }
+    ]
+  },
+  "screens": {
+    "HXM5": {
+      "copybook": "cases/hex-attributes/hx-cursor-offset/copy/HXSET5.cpy",
+      "input": "HXM5I",
+      "output": "HXM5O"
+    }
+  },
+  "notes": "cics-crucible hex-attributes / hx-cursor-offset (Apache-2.0 corpus, owner OK 2026-10-31 for the ladder, #6072): SEND MAP CURSOR(n) as a zero-based screen offset, on a full send and under DATAONLY. Scenarios restate the crucible's terminal steps; the oracle is GnuCOBOL plus the stub, not the crucible's hand-written logs.",
+  "scenarios": [
+    {
+      "name": "first-display",
+      "commarea": null,
+      "terminal": "HX05 A",
+      "why": "EIBCALEN 0: SEND MAP ERASE with no CURSOR (the map's IC field), RETURN TRANSID"
+    },
+    {
+      "name": "pf1-fixed-offset",
+      "commarea": {
+        "WS-CA": "S"
+      },
+      "terminal": "HX05 A",
+      "aid": "DFHPF1",
+      "why": "FIXED-OFFSET: SEND MAP DATAONLY CURSOR(165)"
+    },
+    {
+      "name": "pf2-beats-ic",
+      "commarea": {
+        "WS-CA": "S"
+      },
+      "terminal": "HX05 A",
+      "aid": "DFHPF2",
+      "why": "BEATS-IC: a full SEND MAP with CURSOR(81), which beats the map's IC field"
+    },
+    {
+      "name": "enter-computed-offset",
+      "commarea": {
+        "WS-CA": "S"
+      },
+      "terminal": "HX05 A",
+      "aid": "DFHENTER",
+      "why": "WHEN OTHER, COMPUTED-OFFSET: (6 - 1) * 80 + (8 - 1) = 407, DATAONLY"
+    }
+  ]
+}

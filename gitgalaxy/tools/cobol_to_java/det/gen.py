@@ -223,6 +223,10 @@ class Gen:
         self.le_slots: dict[str, str] = {}
         self.le_proc_ptrs: set[str] = set()
         self.le_frame = False
+        # #11114: the handler programs whose token is a POINTER, and whether this unit registers one (CALL 'CEEHDLR')
+        self.le_entry_pointer: set[str] = set()
+        self.le_registers = False
+        self.le_setentry: dict[str, set[str]] = {}  # PROCEDURE-POINTER -> the programs SET TO ENTRY it
         self.le_handlers: dict[int, tuple[str, str]] = {}  # SETENTRY statement -> (target, pointer item)
         self.comp_sqlca = False  # #8121: the SQLCA is declared COMP (IBM copybook): DetSql writes it big-endian
         self.comp5_extents: dict[int, list] = {}  # the same for COMP-5 items of 2+ bytes (#4271, register C7)
@@ -464,7 +468,10 @@ class Gen:
         it = self.resolve(E.Ref(name.upper()))
         if getattr(it, "section", None) == "LINKAGE" and getattr(it, "level", None) == 1:
             return self.address_record(name), False
-        if getattr(it, "section", None) not in ("WORKING-STORAGE", "LINKAGE"):
+        sections: tuple[str, ...] = ("WORKING-STORAGE", "LINKAGE")
+        if self.le_registers and self.cics is None:  # #11114: an LE token may point at the caller's LOCAL-STORAGE
+            sections += ("LOCAL-STORAGE",)
+        if getattr(it, "section", None) not in sections:
             raise Untranslatable(f"ADDRESS OF {name}: not an item of WORKING-STORAGE or LINKAGE (not modelled)")
         in_table = it.occurs > 1
         walker = it.parent
@@ -2325,6 +2332,7 @@ class Gen:
             return self.field_expr(a)
 
         out_args = []
+        meth = {"CEEHDLR": "hdlr", "CEEHDLU": "hdlu", "CEESGL": "sgl"}[prog]
         if prog in ("CEEHDLR", "CEEHDLU"):
             r = args[0][1]
             if not isinstance(r, E.Ref) or r.subscripts or r.refmod is not None:
@@ -2337,15 +2345,34 @@ class Gen:
                 raise Untranslatable(f"CALL {prog}: the routine {r.name} is not a PROCEDURE-POINTER item")
             out_args.append(self.le_slot(ptr.name))
             if prog == "CEEHDLR":
-                out_args.append(item(args[1][1], 4, "token"))
+                token = self.le_token(ptr.name, args[1][1])
+                if token:
+                    meth = "hdlrAddress"
+                out_args.append(token or item(args[1][1], 4, "token"))
         else:
             out_args.append(item(args[0][1], 12, "condition token", omit=False))
             if args[1][1] is not None:
                 raise Untranslatable("CALL CEESGL: q_data (a qualifying-data area) is not modelled")
         out_args.append(item(args[-1][1], 12, "feedback code"))
         self.le_frame = True
-        meth = {"CEEHDLR": "hdlr", "CEEHDLU": "hdlu", "CEESGL": "sgl"}[prog]
         return [f"{ind}__PACKAGE__.cobolrt.le.Ceecond.task().{meth}({', '.join(out_args)});"]
+
+    def le_token(self, routine: str, a) -> str | None:
+        """#11114 (register L8, ASSUMED): CEEHDLR's token that is a POINTER item of a batch unit: its Field,
+        else None. Its kind must be the one every handler SET TO ENTRY for this routine takes: the handler
+        reads the bytes as its own parameter says."""
+        it = self.resolve(a) if isinstance(a, E.Ref) else None
+        address = it is not None and it.usage == "POINTER" and not a.subscripts and a.refmod is None
+        if address and self.cics is not None:
+            raise Untranslatable(f"CALL CEEHDLR: a POINTER token {a.name} in a CICS unit is not modelled (register L8)")
+        for target in sorted(self.le_setentry.get(routine, ())):
+            if target in self.le_entries and (target in self.le_entry_pointer) != address:
+                takes = "a POINTER" if target in self.le_entry_pointer else "a 4-byte item"
+                name = a.name if isinstance(a, E.Ref) else "OMITTED"
+                raise Untranslatable(
+                    f"CALL CEEHDLR: the token {name} is not what the LE handler {target} takes ({takes}; register L8)"
+                )
+        return self.pointer_item(a.name, a) if address else None
 
     def _cond_body(self, cn: L.Item, subscripts=()) -> str:
         if cn.parent is not None and id(cn.parent) in self.lifted and not subscripts:
@@ -2876,10 +2903,13 @@ class Gen:
         if k == "SET-POINTER":
             if s.data["target"] in self.write_only_pointers:
                 return [c, f"{ind}// the pointer is never read (write_only_pointers): no effect any output can show"]
-            if self.cics is None:
+            if self.cics is None and not self.le_registers:
                 raise Untranslatable("SET ADDRESS OF (pointers)")
             ptr = self.pointer_item(s.data["target"], s.data.get("target_ref"))
             of, windowed = self.address_item(s.data["of"])
+            if self.cics is None:  # #11114 (L8): a handle of the item's bytes, for a handler to SET ADDRESS OF
+                self.uses_mvs = True
+                return [c, f"{ind}DetMvs.addressOf({ptr}, {of});"]
             return [c, f"{ind}DetCics.{'setPointerToItem' if windowed else 'setPointerToRecord'}(task, {ptr}, {of});"]
         if k == "SET-ADDRESS":  # #4771 (X47): the record's storage becomes the pointer's / another record's
             if self.cics is None and not s.data["pointer"]:
@@ -2887,6 +2917,10 @@ class Gen:
             rec = self.address_record(s.data["record"])
             if self.cics is None:  # #5856 (A2): the z/OS control block the pointer addresses (PSA / TCB / TIOT)
                 self.uses_mvs = True
+                # #11114: a pointer the caller handed in (an LE handler's token) aliases the record: initialState()
+                # undoes it, as for CICS
+                if self.resolve(E.Ref(s.data["pointer"])).section == "LINKAGE":
+                    self.uses_set_address = True
                 return [
                     c,
                     f"{ind}DetMvs.setAddress({rec}, {self.pointer_item(s.data['pointer'], s.data.get('pointer_ref'))}, CS);",

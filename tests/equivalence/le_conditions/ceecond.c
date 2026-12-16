@@ -59,7 +59,7 @@ static gg_le_frames_fn frames_fn;
 static struct reg {
     void *frame;
     gg_le_handler fn;
-    unsigned char token[4];
+    unsigned char token[8];
 } regs[GG_LE_MAX];
 static int nregs, dispatching;
 /* Recovery points (CEE3SRP, #11114): the token is a serial that is never reused; a frame's points go with the frame. */
@@ -73,6 +73,10 @@ static unsigned next_serial = 1, cursor, last_resume; /* cursor: the resume poin
 /* Called with 4 (c_ctok, token, result_code, new_condition) just before a handler is entered: a runtime whose entry
  * reached through a pointer reads its argument count from global state (GnuCOBOL's cob_call_params) sets it here. */
 static void (*handler_hook)(int nparams);
+/* CEEHDLR's token is 4 bytes, or a POINTER: a runtime that knows the size of the item it was passed says so (GnuCOBOL's
+ * pointer is 8 bytes). NULL: 4. */
+static int (*token_size_hook)(void);
+void gg_le_set_token_size_hook(int (*hook)(void)) { token_size_hook = hook; }
 
 void gg_le_set_frames(gg_le_frames_fn fn) { frames_fn = fn; nregs = 0; dispatching = 0; npoints = 0; cursor = 0; last_resume = 0; }
 /* The recovery point the last CEESGL resumed at: a CEE3SRP token's serial, or 0 for after the CEESGL. */
@@ -149,8 +153,10 @@ int CEEHDLR(unsigned char *routine, unsigned char *tok, unsigned char *fc) {
     if (nregs == GG_LE_MAX) refuse("CEEHDLR", "more than 64 registered handlers");
     regs[nregs].frame = chain[0];
     regs[nregs].fn = fn;
-    memset(regs[nregs].token, 0, 4);
-    if (tok) memcpy(regs[nregs].token, tok, 4);
+    memset(regs[nregs].token, 0, sizeof regs[nregs].token);
+    int width = token_size_hook ? token_size_hook() : 4;
+    if (width < 0 || width > (int)sizeof regs[nregs].token) width = sizeof regs[nregs].token;
+    if (tok) memcpy(regs[nregs].token, tok, (size_t)width);
     nregs++;
     feedback("CEEHDLR", fc, again ? 1 : 0, again ? 256 : 0); /* CEE080 / CEE000 */
     return 0;
@@ -186,10 +192,10 @@ int CEESGL(unsigned char *cond, unsigned char *qdata, unsigned char *fc) {
     for (int f = 0; f < n; f++) {
         for (int i = nregs - 1; i >= 0; i--) {
             if (regs[i].frame != chain[f]) continue;
-            unsigned char ctok[12], tok[4], newc[12], rc[4];
+            unsigned char ctok[12], tok[8], newc[12], rc[4];
             int result = 20; /* IBM: percolate when the handler sets no result_code */
             memcpy(ctok, cond, 12);
-            memcpy(tok, regs[i].token, 4);
+            memcpy(tok, regs[i].token, sizeof tok);
             memset(newc, 0, sizeof newc);
             memcpy(rc, &result, 4);
             dispatching = 1;

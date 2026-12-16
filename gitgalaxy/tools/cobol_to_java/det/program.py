@@ -1289,12 +1289,14 @@ def _names_item(body: str, name: str) -> bool:
 
 def _sibling_service(sib: str, source_lines: list, program: Path, copy_dirs: list[Path], package: str,
                      estate: dict[str, str] | None, project: Path | None, style: str, typed: bool, groups: bool,
-                     options: list[str] | None, strict_copy: bool, own: str, layouts: Any = None) -> _Contract | str | None:  # fmt: skip
+                     options: list[str] | None, strict_copy: bool, own: str, layouts: Any = None,
+                     handler: bool = False) -> _Contract | str | None:  # fmt: skip
     """#5106: the service of a sibling program (a PROGRAM-ID of the same source), None where the CALL stays refused
     by name, or the reason the unit's own translation is refused (the CALL then names it). The forge makes no stub for it (D049), so the stub is made here: `<Name>Service` with the CALL entry
     `handleCall(CobolRef<byte[]> ...)`, one parameter per USING item. Only items whose bytes are the whole contract
     are taken: BY REFERENCE (the default), a record of fixed size with no OCCURS, REDEFINES, pointer or float; BY
     VALUE / BY CONTENT, a unit that CALLs back into the chain, or one that is itself a CICS program is left refused.
+    `handler` (#11114): SET TO ENTRY names it, so its second item may be an elementary POINTER (an LE token).
     RETURNING takes a whole-number item of at most 9 digits (the entry's int result is that item, not RETURN-CODE)."""
     from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
 
@@ -1314,9 +1316,10 @@ def _sibling_service(sib: str, source_lines: list, program: Path, copy_dirs: lis
         return str(e)
     linkage = {r.name: r for r in records if r.section == "LINKAGE" and r.level == 1}
     items = [linkage.get(u) for u in proc.using]
-    for i in items:
-        if i is None or i.occurs != 1 or any(d.redefines or d.depending or d.occurs != 1 or d.usage in ("POINTER", "INDEX", "COMP-1", "COMP-2")
-                                              for d in i.walk()):  # fmt: skip
+    for k, i in enumerate(items):
+        token = handler and k == 1 and i is not None and not i.children and i.usage == "POINTER"
+        if i is None or i.occurs != 1 or any(d.redefines or d.depending or d.occurs != 1 or d.usage in ("INDEX", "COMP-1", "COMP-2")
+                                              or (d.usage == "POINTER" and not token) for d in i.walk()):  # fmt: skip
             return None
     ret = linkage.get(proc.returning) if proc.returning else None
     if proc.returning and (ret is None or ret.children or ret.category != "NUMERIC" or ret.occurs != 1
@@ -1355,8 +1358,10 @@ _PROC_POINTER = re.compile(
 
 def _le_handler_why(c: _Contract) -> str | None:
     """#11114: why a sibling cannot be an LE condition handler SET TO ENTRY (register L8), or None."""
-    if c.returns or c.sizes != _LE_HANDLER_SIZES:
-        return "its USING items are not an LE handler's (12, 4, 4 and 12 bytes, no RETURNING)"
+    pointer = c.shapes[1:2] == ["POINTER"]  # the token handed to CEEHDLR may be an address
+    sizes = [12, 8, 4, 12] if pointer else _LE_HANDLER_SIZES
+    if c.returns or c.sizes != sizes:
+        return "its USING items are not an LE handler's (12, 4 or a POINTER, 4 and 12 bytes, no RETURNING)"
     if c.shapes[2] not in ("BINARY", "COMP-5"):
         return f"its result code is {c.shapes[2]}, not a 4-byte binary item (BINARY, COMP, COMP-4 or COMP-5)"
     return None
@@ -1690,10 +1695,14 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     # #11114: SET p TO ENTRY 'NAME' takes a handler-shaped sibling as an LE condition handler (register L8, ASSUMED)
     entries = {s.data["target"] for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "SETENTRY"}
     _le_pointers(gen, lines, proc)
+    gen.le_registers = any(s.data.get("program") == "CEEHDLR" for p in proc.paragraphs for s in S.walk(p.body)
+                           if s.kind == "CALL")  # fmt: skip
+    for s in (s for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "SETENTRY"):
+        gen.le_setentry.setdefault(s.data["ptr"], set()).add(s.data["target"])
     if siblings:
         for sib in sorted(((called | entries) & siblings) - set(gen.callees)):
             done = _sibling_service(sib, source_lines, program, copy_dirs, package, estate, project, style, typed,
-                                    groups, options, strict_copy, own_name, layouts)  # fmt: skip
+                                    groups, options, strict_copy, own_name, layouts, sib in entries)  # fmt: skip
             if done is None or isinstance(done, str):
                 if done:
                     gen.sibling_why[sib] = done
@@ -1718,6 +1727,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             gen.callee_returns[sib] = done.returns
             if sib in entries and sib not in gen.le_entry_why:
                 gen.le_entries[sib] = fld
+                if done.shapes[1] == "POINTER":
+                    gen.le_entry_pointer.add(sib)
                 if done.shapes[2] == "BINARY" or "ZOS_COMP5=true" in res.stats.get("profile_fingerprint", ""):
                     gen.le_entry_big.add(sib)  # its result_code is held big-endian, as LE reads it on z/OS
             providers.append((f"ObjectProvider<{res.service}>", fld))

@@ -8,8 +8,8 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-15T23:33:27Z, harness `442745044f290bfceffe19725ac8e058e853b4fe` |
-| inputs digest | `39ec5e7d13c602b0ab68e0218239841981f72d785e4aac5d0e9e4436639b2023` |
+| proof | proven at 2026-12-16T14:43:51Z, harness `0cd2d311e9f4ac071c3422429ce4645d2ebbabd5` |
+| inputs digest | `3b211672909b93899922138e6dd6040e32acbce9611cd3f581b043292f6477ee` |
 | port | 2 files `79755803d19000ce` |
 | case | 3 files `efd54996573f9c4f` |
 | corpus | cics-banking-sample-application-cbsa @ `417334533178ab6e753cc64b0e0e5cf0b4952704` `7a4c86e6d6688f15` |
@@ -17,11 +17,11 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | options |  `8ca112619bacfa8a` |
 | runtime options | `150386a124b56e8e` (cics 5, db2 8, le 3): cics.program_definition.CONCURRENCY=THREADSAFE, cics.program_definition.EXECKEY=USER, cics.region.DB2CONN=YES, cics.region.LOCALCCSID=037, cics.translator.options=CICS('SP,EDF') via the program's CBL card, db2.bind.ACTION=REPLACE, db2.bind.ISOLATION=UR, db2.ccsid.SQLCCSID=NO, db2.format.DATE=ISO, db2.format.DEC=15, db2.format.DECPT=., db2.format.TIME=ISO, db2.precompile.coprocessor=integrated (CICS + SQL on the compile PARM / CBL cards), le.runtime_options.ABTERMENC=ABEND, le.runtime_options.STORAGE=NONE,NONE,NONE,0K, le.runtime_options.TRAP=ON,SPIE |
 | compiler options | `3fb9a52d3da63e71` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=OPT |
-| harness | 27 files `3b8374b6767888a6` |
-| oracle | 62 files `92f963322afef713` |
-| generator | 187 files `aecc5fd1022b3f65` |
-| rules |  `011dd8ec53121465` |
-| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:0867024d3f83` (matches pin: True) |
+| harness | 27 files `bb3a780b237bb0a1` |
+| oracle | 62 files `c8634b2789de14a1` |
+| generator | 187 files `139fd5edc9433256` |
+| rules |  `be975f1ee7b7764d` |
+| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:49af3d474fe5` (matches pin: True) |
 | written by | the det translator (no committed port) |
 
 ## Proof outputs

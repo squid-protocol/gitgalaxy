@@ -117,7 +117,6 @@ CURE_AXES: tuple[str, ...] = (
     "state_bailout_hits",
     "def_sync_locks",
 )
-CURE_IDX: tuple[int, ...] = tuple(IDX[c] for c in CURE_AXES)
 _MASKED_EXCLUSIONS = frozenset(CURE_AXES) | {
     "bitwise_ops",
     "def_auth",

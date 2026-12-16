@@ -553,8 +553,7 @@ def _real_epscsmrd(unit: str | None = None) -> list[str]:
 
 def test_the_real_epscsmrd_registration_translates_on_the_batch_lane():
     """The main program: SET TO ENTRY (line 304), SET TOKEN TO ADDRESS OF a LOCAL-STORAGE record (305), CEEHDLR with
-    that POINTER (306) and CEEHDLU (310) translate onto the L8 model (#11114, ASSUMED). In a CICS unit the POINTER
-    token stays refused, so epscsmrd stays refused_by_design."""
+    that POINTER (306) and CEEHDLU (310) translate onto the L8 model (#11114, ASSUMED)."""
     holes = _real_epscsmrd()
     assert not [h for h in holes if re.search(r"CEEHDL[RU]|SET TO ENTRY|SET-POINTER", h)], holes
 
@@ -594,6 +593,8 @@ def test_the_real_epscsmrd_soapfault_hole_is_owned_by_soap_only():
     holes = P.translate(src, [], stub, "com.x", {}, project).stats["holes"]
     soap = [h for h in holes if "SOAPFAULT" in h]
     assert soap == [], holes
+    # #11114: ... and the handler registration (304-306) and CEEHDLU (310) translate in this, its real, lane
+    assert not [h for h in holes if re.search(r"CEEHDL[RU]|SET TO ENTRY|SET-POINTER|ADDRESS OF", h)], holes
 
 
 # ---- #8062 (register L8): CEENCOD is a library stand-in (le/Ceencod.java, le/ceencod.c) and is no longer refused -----
@@ -862,15 +863,104 @@ def test_a_pointer_token_translates_to_handles_and_owns_no_hole():
         (["SET TOKEN TO ADDRESS OF ELEM", *_PTR_REGISTER], "01 B POINTER.", "a table element"),
         ([*_PTR_REGISTER, "CALL 'CEESGL' USING CND OMITTED TOKEN"], "01 B POINTER.", "feedback code TOKEN"),
         ([*_PTR_REGISTER, "CALL 'CEESGL' USING TOKEN OMITTED FC"], "01 B POINTER.", "condition token TOKEN"),
-        ([*_PTR_REGISTER, "EXEC CICS RETURN END-EXEC"], "01 B POINTER.", "in a CICS unit"),
     ],
 )
 def test_what_a_pointer_token_does_not_cover_stays_refused_by_name(body, token, fragment):
     progs = _programs([*body, "STOP RUN."], HAND=_ptr_handler("HAND", 10, token))
-    cics = "public class HndlService {\n    public void runTask(CicsTask task) {}\n}\n"
-    stub = {"stub": cics} if "EXEC CICS" in " ".join(body) else {}
-    holes = _translated_program(progs, **stub).stats["holes"]
+    holes = _translated_program(progs).stats["holes"]
     assert any(fragment in h for h in holes), holes
+
+
+_CICS_STUB = "public class HndlService {\n    public void runTask(CicsTask task) {}\n}\n"
+
+
+@pytest.mark.parametrize(
+    "item", ["ERR-A", "ERR-B", "LOC-ERR"], ids=["record", "subordinate", "local-storage"]
+)  # fmt: skip
+def test_a_cics_unit_s_pointer_token_is_an_le_handle_too(item):
+    body = [f"SET TOKEN TO ADDRESS OF {item}", *_PTR_REGISTER, _PTR_SIGNAL, "EXEC CICS RETURN END-EXEC."]
+    r = _translated_program(_programs(body), stub=_CICS_STUB)
+    assert r.stats["holes"] == [] and r.extra[0].stats["holes"] == [], (r.stats["holes"], r.extra[0].stats["holes"])
+    assert "DetMvs.addressOf(" in r.java and "Ceecond.task().hdlrAddress(" in r.java
+    assert "DetCics.setPointer" not in r.java and "Ceecond.enter()" in r.java
+
+
+@pytest.mark.parametrize(
+    "other",
+    ["SET ADDRESS OF R TO TOKEN", "EXEC CICS FREEMAIN DATAPOINTER(TOKEN) END-EXEC", "SET TOKEN2 TO TOKEN"],
+)
+def test_a_cics_token_pointer_used_elsewhere_is_refused_by_name(other):
+    data = [*_PTR_DATA[: _PTR_DATA.index("LOCAL-STORAGE SECTION.")], "LINKAGE SECTION.", "01 R PIC X(8)."]
+    body = ["SET TOKEN TO ADDRESS OF ERR-A", *_PTR_REGISTER, other, "EXEC CICS RETURN END-EXEC."]
+    progs = {"HNDL": _le_program("HNDL", data, body), "HAND": _ptr_handler("HAND", 10)}
+    holes = _translated_program(progs, stub=_CICS_STUB).stats["holes"]
+    assert any("also used outside SET TO ADDRESS OF and CEEHDLR" in h for h in holes), holes
+
+
+_HANDLES = """import t.cobolrt.DetMvs;
+import t.cobolrt.Field;
+import t.cobolrt.Storage;
+import t.cobolrt.le.Ceecond;
+import java.nio.charset.StandardCharsets;
+
+public class Main {
+    static final Storage ITEM = new Storage(8), PTR = new Storage(8), REC = new Storage(8);
+
+    static String read() {
+        REC.unalias();
+        try {
+            DetMvs.setAddress(Field.group(REC, 0, 8), Field.group(PTR, 0, 8), StandardCharsets.ISO_8859_1);
+            return "read " + REC.bytes[REC.base];
+        } catch (UnsupportedOperationException e) {
+            return "refused " + e.getMessage();
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        ITEM.bytes[0] = 7;
+        Object outer = Ceecond.enter();
+        DetMvs.addressOf(Field.group(PTR, 0, 8), Field.group(ITEM, 0, 8));
+        Object inner = Ceecond.enter();
+        Ceecond.leave(inner);
+        System.out.println(read());
+        Thread other = new Thread(() -> System.out.println(read()));
+        other.start();
+        other.join();
+        Ceecond.leave(outer);
+        System.out.println(read());
+        Ceecond.enter();
+        DetMvs.addressOf(Field.group(REC, 0, 8), Field.group(ITEM, 0, 8));
+        System.out.println(read());
+    }
+}
+"""
+
+
+@pytest.mark.slow(reason="#11114: compiles the det runtime and runs it on a JDK")
+def test_a_pointer_token_s_handle_lasts_as_long_as_the_outermost_le_frame():
+    import test_det_programs as tdp
+
+    jdk = tdp._java()
+    if jdk is None:
+        pytest.skip("needs a JDK 17")
+    from javac_server import javac
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    work = Path(tempfile.mkdtemp(prefix="t11114h"))
+    files = {f"{PKG}/{k}": v for k, v in P.runtime_files(PKG, batch=False).items() if not k.startswith("cobolrt/cics/")}
+    files["Main.java"] = _HANDLES
+    for rel, text in files.items():
+        (work / rel).parent.mkdir(parents=True, exist_ok=True)
+        (work / rel).write_text(text, encoding="utf-8")
+    javac([str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(work / "classes"),
+           *sorted(str(f) for f in work.rglob("*.java"))], check=True)  # fmt: skip
+    out = subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp",  # noqa: S603
+                          str(work / "classes"), "Main"], capture_output=True, check=False)  # fmt: skip
+    assert out.returncode == 0, out.stderr.decode("utf-8", "backslashreplace")
+    inside, elsewhere, after, *_ = out.stdout.decode("utf-8").splitlines()
+    assert inside == "read 7", inside
+    assert elsewhere.startswith("refused a pointer to no item"), elsewhere
+    assert after.startswith("refused a pointer to no item"), after
 
 
 def test_a_batch_unit_that_registers_no_handler_still_refuses_set_pointer():

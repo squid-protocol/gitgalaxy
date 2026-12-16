@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -869,6 +869,19 @@
    ]
   },
   {
+   "id": "05a7564e71",
+   "op": "DEL",
+   "line": 234,
+   "before": "f20_WS_CICS_RESP2 = 0L;",
+   "after": "/* f20_WS_CICS_RESP2 = 0L; */",
+   "verdict": "equivalent",
+   "reason": "WS-CICS-RESP2's initial zero deleted: the DELAY's RESP2 store assigns it before any statement reads it (its only reads are the two DISPLAYs in the GET and PUT CONTAINER failure paths, each after that command's store; the DELAY failure path's ABNDINFO move reads EIBRESP2), and a Java long field starts at 0 anyway.",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "get-container-invreq"
+   ]
+  },
+  {
    "id": "e90cd7ad33",
    "op": "DEL",
    "line": 234,
@@ -1491,6 +1504,19 @@
    ]
   },
   {
+   "id": "11ce913b0b",
+   "op": "CON",
+   "line": 403,
+   "before": "f20_WS_CICS_RESP2 = Cobol.binary(BigDecimal.valueOf(planned2[1]), 8, true, false, CS);",
+   "after": "f20_WS_CICS_RESP2 = Cobol.binary(BigDecimal.valueOf(planned2[1]), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "Width 8 to 9 on the store of DELAY's RESP2 into WS-CICS-RESP2: binary truncation differs only from 100000000 up, and DELAY's RESP2 values are IBM's small reason codes (4, 5, 6, 22, 23). The planned INVREQ RESP2 6 and 22 inputs end the same.",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "get-container-invreq"
+   ]
+  },
+  {
    "id": "81aebe0cde",
    "op": "AOR",
    "line": 414,
@@ -1570,6 +1596,19 @@
     "atk-wr-disabled",
     "atk-wr-nospace",
     "atk-wr-notopen"
+   ]
+  },
+  {
+   "id": "05148e7213",
+   "op": "CON",
+   "line": 484,
+   "before": "f20_WS_CICS_RESP2 = Cobol.binary(BigDecimal.valueOf(cont9.resp2()), 8, true, false, CS);",
+   "after": "f20_WS_CICS_RESP2 = Cobol.binary(BigDecimal.valueOf(cont9.resp2()), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "Width 8 to 9 on the store of GET CONTAINER's RESP2 into WS-CICS-RESP2: binary truncation to 8 or 9 digits differs only from 100000000 up, and IBM's RESP2 values for GET CONTAINER (CHANNEL) run from 1 to 12 (CCSIDERR and CODEPAGEERR 1-5, CHANNELERR 2, CONTAINERERR 10, INVREQ 2, 4, 5, LENGERR 11, 12; CICS TS 6.x, GET CONTAINER (CHANNEL)). The planned GET-CONTAINER INVREQ and the case's missing-container inputs end the same.",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "get-container-invreq"
    ]
   },
   {

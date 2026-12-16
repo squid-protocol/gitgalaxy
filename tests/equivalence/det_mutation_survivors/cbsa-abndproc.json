@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -1137,6 +1137,32 @@
    "reason": "task.exactCommarea() is false for ABNDPROC's task (the LINK area is its full 681 bytes, calen == 681): caWhole is never called and this block is unreachable"
   },
   {
+   "id": "8c116aa7ad",
+   "op": "DEL",
+   "line": 245,
+   "before": "f2_WS_CICS_RESP = 0L;",
+   "after": "/* f2_WS_CICS_RESP = 0L; */",
+   "verdict": "equivalent",
+   "reason": "WS-CICS-RESP's initial zero deleted: the field is a Java long, which starts at 0, and the only paragraph stores the WRITE's RESP into it before any read. Faulted and unfaulted WRITEs end the same.",
+   "tried": [
+    "write-disabled",
+    "write-ioerr"
+   ]
+  },
+  {
+   "id": "2f02342d85",
+   "op": "DEL",
+   "line": 246,
+   "before": "f3_WS_CICS_RESP2 = 0L;",
+   "after": "/* f3_WS_CICS_RESP2 = 0L; */",
+   "verdict": "equivalent",
+   "reason": "WS-CICS-RESP2's initial zero deleted: the field is a Java long, which starts at 0, and the only paragraph stores the WRITE's RESP2 into it before any read. Faulted and unfaulted WRITEs end the same.",
+   "tried": [
+    "write-disabled",
+    "write-ioerr"
+   ]
+  },
+  {
    "id": "0bae8f7f15",
    "op": "LIT",
    "line": 247,
@@ -1895,6 +1921,32 @@
    "after": "/* super(null, null, false, false); */",
    "verdict": "equivalent",
    "reason": "Goback's super(null, null, false, false) only turns off the stack trace and message; the exception is caught by type"
+  },
+  {
+   "id": "ce05d6adcc",
+   "op": "CON",
+   "line": 407,
+   "before": "f2_WS_CICS_RESP = Cobol.binary(BigDecimal.valueOf(resp1), 8, true, false, CS);",
+   "after": "f2_WS_CICS_RESP = Cobol.binary(BigDecimal.valueOf(resp1), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "Width 8 to 9 on the store of the WRITE's RESP: binary truncation differs only from 100000000 up, and the value is a CICS condition number (0, DUPREC 14, NOSPACE 18, NOTOPEN 19 and the other small WRITE conditions). IOERR, DISABLED, NOSPACE, NOTOPEN and DUPREC inputs end the same.",
+   "tried": [
+    "write-disabled",
+    "write-ioerr"
+   ]
+  },
+  {
+   "id": "a1967af258",
+   "op": "CON",
+   "line": 408,
+   "before": "f3_WS_CICS_RESP2 = Cobol.binary(BigDecimal.valueOf(task.resp2()), 8, true, false, CS);",
+   "after": "f3_WS_CICS_RESP2 = Cobol.binary(BigDecimal.valueOf(task.resp2()), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "Width 8 to 9 on the store of the WRITE's RESP2: binary truncation differs only from 100000000 up, and the WRITE's RESP2 values are IBM's small reason codes or 0. IOERR, DISABLED, NOSPACE, NOTOPEN and DUPREC inputs end the same.",
+   "tried": [
+    "write-disabled",
+    "write-ioerr"
+   ]
   },
   {
    "id": "dea28ba180",

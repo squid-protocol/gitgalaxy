@@ -62,29 +62,42 @@ public final class DetMvs {
     }
 
     /** SET ptr TO ADDRESS OF item, for an LE handler's token (register L8, ASSUMED): a handle of the item's bytes, in
-     *  a block range apart from the control blocks. It is no address: only SET ADDRESS OF reads it. */
-    public static synchronized void addressOf(Field ptr, Field item) {
+     *  a block range apart from the control blocks. It is no address: only SET ADDRESS OF reads it. It lasts until
+     *  this thread's outermost LE stack frame leaves; a number is never given twice, so a later use is refused. */
+    public static void addressOf(Field ptr, Field item) {
         byte[] bytes = item.storage().bytes;
-        Integer n = OWN_IDS.get(bytes);
+        Own own = OWNED.get();
+        Long n = own.ids.get(bytes);
         if (n == null) {
-            n = OWN_BLOCKS.size();
-            OWN_BLOCKS.add(bytes);
-            OWN_IDS.put(bytes, n);
+            n = SERIAL.getAndIncrement();
+            own.ids.put(bytes, n);
+            own.blocks.put(n, bytes);
         }
-        setPointer(ptr, (OWN + n) << 32 | item.offset());
+        setPointer(ptr, n << 32 | item.offset());
     }
 
-    private static synchronized byte[] ownBlock(long handle) {
-        long n = (handle >>> 32) - OWN;
-        if (n >= OWN_BLOCKS.size()) {
+    private static byte[] ownBlock(long handle) {
+        byte[] block = OWNED.get().blocks.get(handle >>> 32);
+        if (block == null) {
             throw new UnsupportedOperationException("a pointer to no item SET ADDRESS OF gave a handle (register L8)");
         }
-        return OWN_BLOCKS.get((int) n);
+        return block;
+    }
+
+    /** One thread's handles. */
+    private static final class Own {
+        final java.util.Map<byte[], Long> ids = new java.util.IdentityHashMap<>();
+        final java.util.Map<Long, byte[]> blocks = new java.util.HashMap<>();
     }
 
     private static final long OWN = 0x40000000L;
-    private static final List<byte[]> OWN_BLOCKS = new java.util.ArrayList<>();
-    private static final java.util.Map<byte[], Integer> OWN_IDS = new java.util.IdentityHashMap<>();
+    private static final java.util.concurrent.atomic.AtomicLong SERIAL = new java.util.concurrent.atomic.AtomicLong(OWN);
+    private static final ThreadLocal<Own> OWNED = ThreadLocal.withInitial(Own::new);
+
+    /** This thread's handles go: le/Ceecond calls it when the outermost LE stack frame leaves. */
+    public static void dropHandles() {
+        OWNED.remove();
+    }
 
     /** `ADD n TO view` / `COMPUTE view = view + n` over a numeric item a POINTER shares bytes with: the pointer addresses
      *  the same control block n bytes further on (or back). Refused: a result outside the block. */

@@ -269,3 +269,88 @@ def test_csharp_test_sites(member: str, want: int) -> None:
 )
 def test_csharp_test_sites_follow_the_files_usings_and_declarations(head: str, body: str, want: int) -> None:
     assert _count("csharp", f"{head}\nclass C\n{{\nvoid M()\n{{\n{body}\n}}\n}}\n", "M", "test") == want
+
+
+_PHP_SITES = [
+    # assertions and expectations on the test class itself, one site per call
+    ("$this->assertSame(1, 1); self::assertTrue(true); static::assertEquals(1, 1);", 3),
+    ("$this->fail('x'); $this->markTestSkipped(); self::markTestIncomplete();", 3),
+    ("$this->expectException(E::class); $this->expectOutputString('x');", 2),
+    ("\\PHPUnit\\Framework\\Assert::assertTrue(true); Assert::fail();", 2),
+    # a matcher or a nested assertion argument is part of its chain
+    ("$m->expects($this->once())->method('a')->with($this->anything())->willReturn(1);", 1),
+    ("$this->assertThat($a, $this->equalTo(1));", 1),
+    # mocks: PHPUnit, Mockery, Prophecy; one site per chain
+    ("$a = $this->createMock(A::class); $b = $this->createStub(A::class);", 2),
+    ("$this->getMockBuilder(A::class)->disableOriginalConstructor()->getMock();", 1),
+    ("$m = Mockery::mock(A::class); $s = \\Mockery::spy(A::class);", 2),
+    ("Mockery::mock(A::class)->shouldReceive('a')->once();", 1),
+    ("$m->shouldReceive('a'); $m->shouldNotReceive('b'); $s->shouldHaveReceived('c');", 3),
+    ("$m->method('a')->willReturnSelf(); $p->a()->shouldBeCalled();", 2),
+    # the object under test and facades, closures inside the method
+    ("$response->assertStatus(200)->assertJson([]); Queue::assertPushed(J::class);", 2),
+    ("run(function () { $this->assertTrue(true); });", 1),
+    ("assertSame(1, 1);", 1),  # `use function PHPUnit\Framework\assertSame`
+    ("test('x', fn () => 1); it('y', fn () => 1); expect($a)->toBe(1); $b = mock(A::class);", 4),
+    # not sites
+    ("assert($a); \\assert($b);", 0),
+    ("$x->test('a'); $x->it('a'); test($a); mock($a); $mock = 1; $mock->run();", 0),
+    ("Webmozart::string($a); Other\\Assert::assertString($a); $this->once(); $this->equalTo(1);", 0),
+    ("$s = '$this->assertTrue(1)'; // $this->assertTrue(1)\n", 0),
+    ("$this->helper(); $this->assertMine(); parent::setUp(); $this->createView();", 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("body", "want"), _PHP_SITES)
+def test_php_test_sites(body: str, want: int) -> None:
+    src = (
+        "<?php\nuse PHPUnit\\Framework\\Assert;\nuse function PHPUnit\\Framework\\assertSame;\n"
+        "class ATest extends TestCase {\n  private function assertMine() {}\n  public function run() {\n"
+        f"{body}\n  }}\n}}\n"
+    )
+    assert _count("php", src, "run", "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("member", "want"),
+    [
+        ("public function testA() {}", 1),
+        ("#[Test] public function a() {}", 1),
+        ("#[\\PHPUnit\\Framework\\Attributes\\Before] public function a() {}", 1),
+        ("/** @test */\npublic function a() {}", 1),
+        ("/**\n * @test\n */\n#[Test]\npublic function testA() {}", 1),
+        ("protected function setUp(): void {}", 1),
+        ("public static function tearDownAfterClass(): void {}", 1),
+        ("#[DataProvider('p')] public static function p() {}", 0),
+        ("/** Not a @test. */\npublic function a() {}", 0),
+        ("public function contest() {}", 0),
+    ],
+)
+def test_php_test_declarations(member: str, want: int) -> None:
+    name = member.split("function ")[1].split("(")[0]
+    assert _count("php", f"<?php\nclass A extends IntegrationTestCase {{\n{member}\n}}\n", name, "test") == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("head", "body", "want"),
+    [
+        ("class Job", "$this->fail($e); $this->assertOpen(); $this->expectsJson();", 0),  # production code
+        ("class Job", "$m->shouldReceive('a'); $r->assertValid(); $this->createMock(A::class);", 0),
+        ("class Job", "Assert::assertTrue(true);", 0),  # no `use`: not PHPUnit's
+        ("class Job", "\\PHPUnit\\Framework\\Assert::assertTrue(true);", 1),
+        ("class ATest", "$this->assertTrue(true);", 1),
+        ("trait ATestTrait", "$this->assertTrue(true);", 1),
+        ("class A extends ApiTestBase", "$this->assertTrue(true);", 1),
+        ("abstract class RecordTests", "$this->assertTrue(true);", 1),
+        ("class SerializationTestCases", "$this->assertTrue(true);", 1),
+        ("trait UpdateSpyTrait", "$m->expects($this->once());", 1),
+        ("trait MockHttpTrait", "TestCase::fail('x');", 1),
+        ("class Contest", "$this->assertTrue(true);", 0),
+    ],
+)
+def test_php_test_sites_need_a_test_class(head: str, body: str, want: int) -> None:
+    src = f"<?php\n{head} {{\n  public function testing_not() {{}}\n  public function run() {{ {body} }}\n}}\n"
+    assert _count("php", src, "run", "test") == want

@@ -544,11 +544,11 @@ def test_rust_function_is_indexed_by_every_attribute_and_doc_comment_line():
     assert {("f", line) for line in (1, 2, 3, 4)} <= set(keys)
 
 
-def test_only_csharp_go_java_javascript_kotlin_rust_and_typescript_have_a_tree_sitter_test_family():
+def test_only_csharp_go_java_javascript_kotlin_php_rust_and_typescript_have_a_tree_sitter_test_family():
     have = {
         lang for lang in ts_oracle.languages() if "def_test" in {f.column for f in ts_oracle.get_oracle(lang).families}
     }
-    assert have == {"csharp", "go", "java", "javascript", "kotlin", "rust", "typescript"}
+    assert have == {"csharp", "go", "java", "javascript", "kotlin", "php", "rust", "typescript"}
 
 
 def test_every_spec_lists_families_the_tool_can_score():

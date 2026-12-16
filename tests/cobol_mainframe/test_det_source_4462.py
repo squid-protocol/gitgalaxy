@@ -191,6 +191,16 @@ def test_ascii_for_grammar_keeps_every_column_and_every_ascii_byte():
         # mixed: a single-byte national name, then a Kanji name -- the Kanji line is the one named
         (("01  BETRÄGE PIC X(4).", "01  顧客 PIC X(4).", "PROCEDURE DIVISION.", "    GOBACK."), r"PROG\.cbl:6: national / DBCS text"),
         (("01  BETRÄGE PIC X(4).", "01  F PIC N(4).", "PROCEDURE DIVISION.", "    GOBACK."), r"PROG\.cbl:6: the PICTURE N"),
+        # #4272: split-line PIC N/G/U, UTF-8 data, GROUP-USAGE NATIONAL, and DBCS / KANJI class conditions
+        (("01  F PIC", "    N(4).", "PROCEDURE DIVISION.", "    GOBACK."), r"PROG\.cbl:6: the PICTURE N\(4\) \(a national / DBCS item\)"),
+        (("01  F PIC IS", "    N(4).", "PROCEDURE DIVISION.", "    GOBACK."), r"PROG\.cbl:6: the PICTURE N\(4\)"),
+        (("01  F PIC", "    IS N(4).", "PROCEDURE DIVISION.", "    GOBACK."), r"PROG\.cbl:6: the PICTURE N\(4\)"),
+        (("01  F PIC", "    G(4).", "PROCEDURE DIVISION.", "    GOBACK."), r"PROG\.cbl:6: the PICTURE G\(4\)"),
+        (("01  F PIC U(4).", "PROCEDURE DIVISION.", "    GOBACK."), r"PROG\.cbl:5: the PICTURE U\(4\) \(a UTF-8 / national item\)"),
+        (("01  F PIC X(4) USAGE UTF-8.", "PROCEDURE DIVISION.", "    GOBACK."), r"PROG\.cbl:5: USAGE UTF-8"),
+        (("01  G GROUP-USAGE IS NATIONAL.", "    05 F PIC X(4).", "PROCEDURE DIVISION.", "    GOBACK."), r"USAGE NATIONAL"),
+        (("01  F PIC X(4).", "PROCEDURE DIVISION.", "    IF F IS DBCS DISPLAY 'Y' END-IF", "    GOBACK."), r"the DBCS class condition"),
+        (("01  F PIC X(4).", "PROCEDURE DIVISION.", "    IF F IS NOT KANJI DISPLAY 'Y' END-IF", "    GOBACK."), r"the KANJI class condition"),
     ],
 )  # fmt: skip
 def test_national_and_dbcs_data_is_refused_by_name_not_laid_out_as_single_byte_text(body, why):
@@ -213,6 +223,9 @@ def test_national_and_dbcs_data_is_refused_by_name_not_laid_out_as_single_byte_t
         ("01  F PIC X(4).", "PROCEDURE DIVISION.", "    GOBACK. *> 顧客 N'x' PIC N(4) NATIONAL"),  # in a comment: no parser reads it
         ("01  NATIONAL-ID PIC X(4).", "01  G-U PIC X.", "01  DISPLAY-1X PIC X.", "PROCEDURE DIVISION.", "    MOVE 'N' TO G-U",
          "    GOBACK."),  # names that merely contain the words; a literal's content is no keyword
+        ("01  F PIC", "    X(4).", "PROCEDURE DIVISION.", "    GOBACK."),  # split-line plain PIC X is still read
+        ("01  DBCS-FLAG PIC X.", "01  UTF-8-NAME PIC X(4).", "PROCEDURE DIVISION.", "    MOVE 'UTF-8' TO UTF-8-NAME",
+         "    GOBACK."),  # names containing DBCS / UTF-8 or a literal holding UTF-8
     ],
 )  # fmt: skip
 def test_text_that_only_looks_like_national_data_is_still_read(body):
@@ -223,6 +236,16 @@ def test_text_that_only_looks_like_national_data_is_still_read(body):
     assert SRC.unmodelled(_lines(*body)) is None
     L.parse(_lines(*body))
     ST.parse(_lines(*body))
+
+
+def test_layout_refuses_pic_n_as_defense_in_depth(monkeypatch):
+    """#4272: even if source.refusal is bypassed, layout._item never lays out PIC N as 1-byte ALPHANUMERIC-EDITED."""
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import layout as L
+
+    monkeypatch.setattr(L, "refusal", lambda _lines: None)
+    with pytest.raises(L.LayoutError, match=r"the PICTURE N\(4\) \(a national / DBCS item\) is not modelled"):
+        L.parse(_lines("01  F PIC N(4).", "PROCEDURE DIVISION.", "    GOBACK."))
 
 
 def test_a_kanji_alphanumeric_literal_in_the_procedure_division_is_not_refused_whole_but_a_name_or_value_is():

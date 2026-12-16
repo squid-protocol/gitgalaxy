@@ -417,6 +417,11 @@ def _item(node, src: bytes, section: str, fd: str | None) -> Item:
         elif t == "picture_clause":
             pic = next((g for g in c.children if g.type.startswith("picture")), c)
             it.pic = _txt(pic, src).upper().rstrip(".")
+            if it.symbols() & set("NGU"):  # #4272: defense in depth -- never lay out PIC N / G / U as 1-byte text
+                raise LayoutError(
+                    f"the PICTURE {it.pic} (a national / DBCS item) is not modelled (national / DBCS data, #4272): "
+                    "the translator reads one byte a character"
+                )
         elif t == "usage_clause":
             kinds = [g.type for g in c.children if g.type.upper() in _USAGE]
             if kinds:

@@ -12,6 +12,10 @@ Four semantics-preserving passes that make generated Java read and classify like
    the item's text ``equals`` the literal padded to the item's width.
 6. ``plain_figurative_equality`` (#10912): the same for SPACES, ZEROS and LOW-VALUES, the character repeated to the
    item's width.
+7. ``plain_byte_copy`` (#10912): a MOVE between alphanumeric, alphabetic or group items of one width is ``putRaw`` of
+   the sender's bytes.
+8. ``plain_figurative_fill`` (#10912): a MOVE of SPACES, ZEROS or LOW-VALUES into such an item is ``putRaw`` of that
+   byte, repeated to its width.
 """
 
 from __future__ import annotations
@@ -478,6 +482,11 @@ _SIZED_DECL = re.compile(
     r"^    private final Field (\w+) = Field\.(?:group|alphanumeric|alphabetic|numericEdited|alphanumericEdited)"
     r"\([\w.]+(?:\(\))?, \d+, (\d+)(?:, .*)?\);"
 )
+# The items a MOVE treats as plain bytes: never a number, nor an edited item.
+_BYTE_DECL = re.compile(
+    r"^    private final Field (\w+) = Field\.(?:group|alphanumeric|alphabetic)"
+    r"\([\w.]+(?:\(\))?, \d+, (\d+)(?:, .*)?\);"
+)
 _ZONED_DECL = re.compile(
     r"^    private final Field (\w+) = Field\.zoned\([\w.]+(?:\(\))?, \d+, (\d+), \d+, "
     r"(true|false), (?:true|false), (true|false)\);"
@@ -521,13 +530,14 @@ def _rewrite_zero_tests(java: str, call: str, plain: Callable[[list[str]], str |
     return "\n".join(out) + ("\n" if java.endswith("\n") else ""), count
 
 
-def _byte_widths(java: str) -> dict[str, int]:
-    """The byte width of each declared item, and of each ``pack_x()`` group helper, by the operand that names it."""
+def _byte_widths(java: str, sized: re.Pattern[str] = _SIZED_DECL, zoned: bool = True) -> dict[str, int]:
+    """The byte width of each declared item (those ``sized`` matches, and zoned numbers if ``zoned``), and of each
+    ``pack_x()`` group helper, by the operand that names it."""
     widths: dict[str, int] = {}
     for line in java.splitlines():
-        if m := _SIZED_DECL.match(line):
+        if m := sized.match(line):
             widths[m[1]] = int(m[2])
-        elif m := _ZONED_DECL.match(line):
+        elif zoned and (m := _ZONED_DECL.match(line)):
             widths[m[1]] = int(m[2]) + (m[3] == "true" and m[4] == "true")
     for m in _PACK_HELPER.finditer(java):
         if m[2] in widths:
@@ -614,6 +624,82 @@ def plain_figurative_equality(java: str) -> tuple[str, int]:
         return f'Cobol.text({operand}, CS).matches("{char}*")'
 
     return _rewrite_zero_tests(java, "Cobol.compareFigurative(", plain)
+
+
+def _rewrite_statements(java: str, call: str, plain: Callable[[list[str]], str | None]) -> tuple[str, int]:
+    """Replace each statement ``call(a, b, CS);`` with ``plain([a, b, CS]);`` wherever ``plain`` returns a text.
+    Comment lines and other argument counts are kept."""
+    count = 0
+    out: list[str] = []
+    for line in java.splitlines():
+        pos = 0 if not line.lstrip().startswith(("//", "*", "/*")) else len(line)
+        while (idx := line.find(call, pos)) >= 0:
+            start = idx + len(call)
+            pos = start
+            end = _past_closing_paren(line, start)
+            if end is None:
+                break
+            args = _split_top_level_args(line[start : end - 1])
+            if args is None or len(args) != 3 or args[2] != "CS" or not line.startswith(";", end):
+                continue
+            repl = plain(args)
+            if repl is None:
+                continue
+            line = line[:idx] + repl + line[end:]
+            pos = idx + len(repl)
+            count += 1
+        out.append(line)
+    return "\n".join(out) + ("\n" if java.endswith("\n") else ""), count
+
+
+def _receiver_width(receiver: str, sender: str, widths: dict[str, int]) -> int | None:
+    """The receiver's fixed width, where ``receiver.putRaw(...)`` may stand for the MOVE. ``putRaw`` evaluates the
+    receiver first and the runtime call the sender first, so a ``pack_x()`` helper (it writes bytes) is kept as a
+    receiver, and as a sender unless the receiver is a bare name."""
+    if "pack_" in receiver or ("pack_" in sender and not receiver.isidentifier()):
+        return None
+    width = _operand_width(receiver, widths)
+    return width if width is not None and width > 0 else None
+
+
+def plain_byte_copy(java: str) -> tuple[str, int]:
+    """Rewrite ``Cobol.move(a, b, CS);`` to ``b.putRaw(a.raw());`` where both are alphanumeric, alphabetic or group
+    operands of one fixed width (named, subscripted, or reference-modified with a constant length).
+
+    The runtime moves such a pair as bytes, padding or cutting to the receiver, so at equal widths it is the copy
+    (JUSTIFIED does not show). ``raw()`` copies first, so overlapping operands behave as before. A subscript outside
+    the storage, which IBM leaves undefined, may throw without the runtime's part copy. Exact from the code alone, so
+    it needs no rule telemetry. Anything else (a literal, a numeric or edited item, unequal or unknown widths) is
+    kept."""
+    widths = _byte_widths(java, _BYTE_DECL, zoned=False)
+
+    def plain(args: list[str]) -> str | None:
+        sender, receiver = args[0], args[1]
+        width = _receiver_width(receiver, sender, widths)
+        if width is None or _operand_width(sender, widths) != width:
+            return None
+        return f"{receiver}.putRaw({sender}.raw())"
+
+    return _rewrite_statements(java, "Cobol.move(", plain)
+
+
+def plain_figurative_fill(java: str) -> tuple[str, int]:
+    """Rewrite ``Cobol.moveFigurative(Figurative.SPACES, b, CS);`` (also ZEROS and LOW_VALUES) to ``b.putRaw(...)`` of
+    that byte repeated to the width, where ``b`` is an alphanumeric, alphabetic or group operand of fixed width: the
+    runtime fills such a receiver with the byte. HIGH-VALUES, QUOTES and every other receiver are kept."""
+    widths = _byte_widths(java, _BYTE_DECL, zoned=False)
+
+    def plain(args: list[str]) -> str | None:
+        char = _FIGURATIVE_CHARS.get(args[0].removeprefix("Figurative."))
+        width = _receiver_width(args[1], "", widths)
+        if char is None or width is None:
+            return None
+        if char == "\\0":
+            return f"{args[1]}.putRaw(new byte[{width}])"
+        value = f'"{char}"' if width == 1 else f'"{char}".repeat({width})'
+        return f"{args[1]}.putRaw({value}.getBytes(CS))"
+
+    return _rewrite_statements(java, "Cobol.moveFigurative(", plain)
 
 
 # Two items by name: `CS)` right after the second, so no PROGRAM COLLATING SEQUENCE argument.

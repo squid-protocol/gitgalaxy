@@ -237,6 +237,9 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   `Cobol.text(operand, CS).matches(...)`; an ordering keeps the runtime. Literal equality on those operands is the
   same `equals` where the width is fixed (a subscript, a reference modification of constant length, a `--groups`
   helper); a numeric comparison, a longer literal and a collating sequence keep the runtime.
+  A MOVE between alphanumeric, alphabetic or group operands of one fixed width is `b.putRaw(a.raw())`, and a MOVE of
+  SPACES, ZEROS or LOW-VALUES into one fills it with `putRaw` too. Unequal widths, a literal sender, a numeric or
+  edited item on either side, HIGH-VALUES and QUOTES keep the runtime.
 - **C. Cleanup-pass work** (det only if it falls out cheaply): #10907 domain records and enums, #10908
   constructors and lists, #10909 house idioms, #10911 inlining, #10915 naming and class boundaries.
 - **D. Det control-flow tail (low):** #10902, #10903, #10904 — the cleanup pass can restructure these under the proof.

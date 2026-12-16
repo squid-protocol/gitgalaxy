@@ -34,6 +34,51 @@
       "commarea": null,
       "terminal": "HC73 Z",
       "why": "a mode no WHEN names: the EVALUATE falls through"
+    },
+    {
+      "name": "send-text-invreq",
+      "commarea": null,
+      "terminal": "HC73 I",
+      "faults": [
+        {
+          "cmd": "SEND-TEXT",
+          "nth": 1,
+          "resp": "INVREQ",
+          "resp2": 200
+        }
+      ],
+      "targets": [
+        "378be55b44"
+      ],
+      "why": "the first SEND TEXT fails INVREQ: the abend names the command"
+    },
+    {
+      "name": "lu2-eoc-receive",
+      "commarea": null,
+      "terminal": "HC73 I",
+      "device": "LUTYPE2",
+      "targets": [
+        "400de7d763"
+      ],
+      "why": "an LU2 terminal: RECEIVE raises EOC, which is ignored by default, and the mode is read from the empty input"
+    },
+    {
+      "name": "log-write-expired",
+      "commarea": null,
+      "terminal": "HC73 I",
+      "faults": [
+        {
+          "cmd": "WRITEQ-TS",
+          "nth": 1,
+          "file": "HCLOG",
+          "resp": "EXPIRED"
+        }
+      ],
+      "targets": [
+        "067f6c3f8e",
+        "a0cd59df31"
+      ],
+      "why": "the first log WRITEQ TS fails EXPIRED, which is ignored by default"
     }
   ]
 }

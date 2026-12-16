@@ -435,11 +435,69 @@ def test_go_oracle_reads_no_log_skip_or_timer_call_on_a_testing_value():
     assert _ts_counts("go", f"package m\n{src}\n", "TestA")["test"] == 1
 
 
-def test_only_go_javascript_and_typescript_have_a_tree_sitter_test_family():
+# #11121 `test`, Java: annotations, JUnit 3 methods, assertions, statically imported words, framework class calls
+_JAVA_MOCKITO = "import static org.mockito.Mockito.*;\n"
+_JAVA_TEST_CASES = [
+    # annotations, on the method or a parameter, simple or qualified
+    ("", "@Test void t() {}", 1),
+    ("", "@Before @After @BeforeEach @AfterEach @BeforeClass @AfterClass @BeforeAll @AfterAll void t() {}", 8),
+    ("", "@ParameterizedTest @RepeatedTest(3) @TestFactory @TestTemplate void t() {}", 4),
+    ("", '@BeforeMethod @AfterSuite @DataProvider(name = "x") void t() {}', 3),
+    ("", "void t(@Mock Foo a, @Spy Foo b, @InjectMocks Foo c, @Captor Foo d) {}", 4),
+    ("", "@org.junit.Test(expected = E.class) void t() {}", 1),
+    # assertion calls, bare or on the framework's class; one per chain
+    ("", "void t() { assertEquals(a, b); assertThrows(E.class, r); assertThat(x).isNotNull().isEqualTo(y); }", 3),
+    ("import static org.junit.Assert.assertTrue;\n", "void t() { assertTrue(x); }", 1),
+    ("import org.junit.Assert;\n", "void t() { Assert.assertEquals(a, b); Assert.fail(); }", 2),
+    ("import org.junit.*;\n", "void t() { Assert.assertNull(a); }", 1),
+    ("", "void t() { org.junit.jupiter.api.Assertions.assertAll(x); }", 1),
+    # everyday words, bound by a framework static import
+    (_JAVA_MOCKITO, "void t() { Foo f = mock(Foo.class); spy(f); verify(f, times(1)).go(eq(1), any()); }", 3),
+    (_JAVA_MOCKITO, "void t() { when(f.go()).thenReturn(1); doReturn(2).when(f).go(); }", 2),
+    ("import static org.junit.Assert.fail;\n", 'void t() { fail("x"); }', 1),
+    # framework classes: mock set-up and captors; matchers engage nothing
+    ("import org.mockito.ArgumentCaptor;\n", "void t() { ArgumentCaptor.forClass(Foo.class); }", 1),
+    ("import org.mockito.Mockito;\n", "void t() { Mockito.verify(f, Mockito.never()).go(Mockito.anyInt()); }", 1),
+    # negatives
+    ("", 'void t() { assert x : "m"; assert(y); }', 0),
+    ("", "void t() { verify(x); when(y); mock(z); fail(); job.verify(); given(a); }", 0),
+    ("", 'void t() { assertEagerContext("x"); Objects.requireNonNull(x); Assert.notNull(x); }', 0),
+    ("import org.springframework.util.Assert;\n", "void t() { Assert.isTrue(x); }", 0),
+    ("import org.aspectj.lang.annotation.Before;\n", '@Before("x()") void t() {}', 0),
+    ("import static com.acme.Checks.assertTrue;\n", "void t() { assertTrue(x); }", 0),
+    ("", '@Override public String toString() { return "@Test assertEquals(a, b)"; /* verify(x) */ }', 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("imports", "method", "want"), _JAVA_TEST_CASES)
+def test_java_oracle_counts_test_sites(imports, method, want):
+    name = "toString" if "toString" in method else "t"
+    assert _ts_counts("java", f"{imports}class C {{\n {method} \n}}\n", name).get("test", 0) == want
+
+
+@needs_ts
+@pytest.mark.parametrize(
+    ("src", "name", "want"),
+    [
+        ("class C extends TestCase { public void testGo() {} }", "testGo", 1),
+        ("class C extends AndroidTestCase { public void testGo() { fail(); } }", "testGo", 2),
+        ("class C extends TestCase { @Test public void testGo() {} }", "testGo", 1),
+        ("class C extends TestCase { public void testify() {} }", "testify", 0),
+        ("class C extends TestCase { public void testGo(int a) {} }", "testGo", 0),
+        ("class C { public void testGo() {} }", "testGo", 0),
+        ("class C { void assertEquals(int a) {} void t() { assertEquals(1); } }", "t", 0),
+    ],
+)
+def test_java_oracle_reads_junit3_methods_and_the_files_own_helpers(src, name, want):
+    assert _ts_counts("java", src, name).get("test", 0) == want
+
+
+def test_only_go_java_javascript_and_typescript_have_a_tree_sitter_test_family():
     have = {
         lang for lang in ts_oracle.languages() if "def_test" in {f.column for f in ts_oracle.get_oracle(lang).families}
     }
-    assert have == {"go", "javascript", "typescript"}
+    assert have == {"go", "java", "javascript", "typescript"}
 
 
 def test_every_spec_lists_families_the_tool_can_score():

@@ -227,6 +227,7 @@ class Gen:
         # #11114: the handler programs whose token is a POINTER, and whether this unit registers one (CALL 'CEEHDLR')
         self.le_entry_pointer: set[str] = set()
         self.le_registers = False
+        self.le_token_ptrs: dict[str, str | None] = {}  # CEEHDLR token -> why a POINTER one is refused
         self.le_setentry: dict[str, set[str]] = {}  # PROCEDURE-POINTER -> the programs SET TO ENTRY it
         self.le_handlers: dict[int, tuple[str, str]] = {}  # SETENTRY statement -> (target, pointer item)
         self.comp_sqlca = False  # #8121: the SQLCA is declared COMP (IBM copybook): DetSql writes it big-endian
@@ -461,7 +462,7 @@ class Gen:
             raise Untranslatable(f"ADDRESS OF {name}: not a LINKAGE 01 record (not modelled)")
         return self.field_expr(E.Ref(name.upper()))
 
-    def address_item(self, name: str) -> tuple[str, bool]:
+    def address_item(self, name: str, le_token: bool = False) -> tuple[str, bool]:
         """#4771 (X47): `ADDRESS OF name` as a source of SET: (the Field, whether it is a windowed item). A LINKAGE 01
         record is its own storage (address_record); any other single item of WORKING-STORAGE or LINKAGE (ZECS001's
         ZF-DATA, or a WORKING-STORAGE record) is an offset into its section's or record's storage, which a record set
@@ -470,7 +471,8 @@ class Gen:
         if getattr(it, "section", None) == "LINKAGE" and getattr(it, "level", None) == 1:
             return self.address_record(name), False
         sections: tuple[str, ...] = ("WORKING-STORAGE", "LINKAGE")
-        if self.le_registers and self.cics is None:  # #11114: an LE token may point at the caller's LOCAL-STORAGE
+        # #11114: an LE token may point at the caller's LOCAL-STORAGE
+        if le_token or (self.le_registers and self.cics is None):
             sections += ("LOCAL-STORAGE",)
         if getattr(it, "section", None) not in sections:
             raise Untranslatable(f"ADDRESS OF {name}: not an item of WORKING-STORAGE or LINKAGE (not modelled)")
@@ -2392,13 +2394,14 @@ class Gen:
         return [f"{ind}Cobol.store({field}, BigDecimal.valueOf(leResumed()), false, CS);"]
 
     def le_token(self, routine: str, a) -> str | None:
-        """#11114 (register L8, ASSUMED): CEEHDLR's token that is a POINTER item of a batch unit: its Field,
+        """#11114 (register L8, ASSUMED): CEEHDLR's token that is a POINTER item: its Field,
         else None. Its kind must be the one every handler SET TO ENTRY for this routine takes: the handler
         reads the bytes as its own parameter says."""
         it = self.resolve(a) if isinstance(a, E.Ref) else None
         address = it is not None and it.usage == "POINTER" and not a.subscripts and a.refmod is None
-        if address and self.cics is not None:
-            raise Untranslatable(f"CALL CEEHDLR: a POINTER token {a.name} in a CICS unit is not modelled (register L8)")
+        why = self.le_token_ptrs.get(a.name) if address else None
+        if why:
+            raise Untranslatable(f"CALL CEEHDLR: {why} (register L8)")
         for target in sorted(self.le_setentry.get(routine, ())):
             if target in self.le_entries and (target in self.le_entry_pointer) != address:
                 takes = "a POINTER" if target in self.le_entry_pointer else "a 4-byte item"
@@ -2940,8 +2943,10 @@ class Gen:
             if self.cics is None and not self.le_registers:
                 raise Untranslatable("SET ADDRESS OF (pointers)")
             ptr = self.pointer_item(s.data["target"], s.data.get("target_ref"))
-            of, windowed = self.address_item(s.data["of"])
-            if self.cics is None:  # #11114 (L8): a handle of the item's bytes, for a handler to SET ADDRESS OF
+            target = s.data["target"]
+            token = target in self.le_token_ptrs and self.le_token_ptrs[target] is None
+            of, windowed = self.address_item(s.data["of"], le_token=token)
+            if token or self.cics is None:  # #11114 (L8): a handle of the item's bytes, for a handler to SET ADDRESS OF
                 self.uses_mvs = True
                 return [c, f"{ind}DetMvs.addressOf({ptr}, {of});"]
             return [c, f"{ind}DetCics.{'setPointerToItem' if windowed else 'setPointerToRecord'}(task, {ptr}, {of});"]

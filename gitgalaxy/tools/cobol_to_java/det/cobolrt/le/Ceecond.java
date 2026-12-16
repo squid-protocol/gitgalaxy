@@ -1,5 +1,6 @@
 package __PACKAGE__.cobolrt.le;
 
+import __PACKAGE__.cobolrt.DetMvs;
 import __PACKAGE__.cobolrt.Field;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -73,6 +74,9 @@ public final class Ceecond {
     /** The activation `frame` returns (or is left by an exception): its frame, and with it its registrations, go. */
     public static void leave(Object frame) {
         STACK.get().removeFirstOccurrence(frame);
+        if (STACK.get().isEmpty()) {
+            DetMvs.dropHandles(); // the outermost activation left: what lasted as long as its frames goes
+        }
     }
 
     /**

@@ -154,6 +154,157 @@ _GO_TEST_PACKAGES = frozenset(
     }
 )
 
+# The `test` family, Java: JUnit 3 / 4 / 5, TestNG, Mockito (PowerMock), AssertJ, Hamcrest, EasyMock and Spring's test support.
+_JAVA_TEST_FAMILY = (
+    "def_test",
+    "test",
+    (
+        "a site that engages a testing framework: a test, fixture or mock annotation, a JUnit 3 `testX()` method of a `TestCase` "
+        "subclass, a framework assertion call, an expectation or stubbing word bound by a framework static import (`verify`, "
+        "`when`, `mock`, `fail`), or a call on a framework class, one site per chain (not the `assert` statement: safety's, "
+        "corollary 1; not argument matchers)"
+    ),
+    "test",
+)
+_JAVA_TEST_PACKAGES = (
+    "org.junit.",
+    "junit.",
+    "org.testng.",
+    "org.mockito.",
+    "org.powermock.",
+    "org.assertj.",
+    "org.hamcrest.",
+    "org.easymock.",
+    "org.springframework.test.",
+    "org.springframework.boot.test.",
+)
+_JAVA_TEST_ANNOTATIONS = frozenset(
+    [
+        "Test",
+        "ParameterizedTest",
+        "RepeatedTest",
+        "TestFactory",
+        "TestTemplate",
+        "Before",
+        "After",
+        "BeforeEach",
+        "AfterEach",
+        "BeforeClass",
+        "AfterClass",
+        "BeforeAll",
+        "AfterAll",
+        "BeforeMethod",
+        "AfterMethod",
+        "BeforeTest",
+        "AfterTest",
+        "BeforeSuite",
+        "AfterSuite",
+        "BeforeGroups",
+        "AfterGroups",
+        "DataProvider",
+        "Rule",
+        "ClassRule",
+        "Mock",
+        "Spy",
+        "InjectMocks",
+        "Captor",
+        "MockBean",
+        "SpyBean",
+    ]
+)
+# Names no ordinary identifier matches by accident: a bare call is the framework's unless the file declares or imports its own.
+_JAVA_TEST_ASSERTS = frozenset(
+    [
+        "assertEquals",
+        "assertNotEquals",
+        "assertEqualsNoOrder",
+        "assertTrue",
+        "assertFalse",
+        "assertNull",
+        "assertNotNull",
+        "assertSame",
+        "assertNotSame",
+        "assertArrayEquals",
+        "assertIterableEquals",
+        "assertLinesMatch",
+        "assertThrows",
+        "assertThrowsExactly",
+        "assertDoesNotThrow",
+        "assertTimeout",
+        "assertTimeoutPreemptively",
+        "assertAll",
+        "assertInstanceOf",
+        "assertNotInstanceOf",
+        "assertThat",
+        "assertThatThrownBy",
+        "assertThatCode",
+        "assertThatObject",
+        "assertThatExceptionOfType",
+        "assertThatNullPointerException",
+        "assertThatIllegalArgumentException",
+        "assertThatIllegalStateException",
+        "assertThatIOException",
+    ]
+)
+# Everyday words (corollary 3): the framework's only when a static import binds them.
+_JAVA_TEST_WORDS = frozenset(
+    [
+        "fail",
+        "verify",
+        "verifyNoInteractions",
+        "verifyNoMoreInteractions",
+        "verifyZeroInteractions",
+        "verifyAll",
+        "when",
+        "given",
+        "then",
+        "mock",
+        "spy",
+        "mockStatic",
+        "mockConstruction",
+        "doReturn",
+        "doThrow",
+        "doAnswer",
+        "doNothing",
+        "doCallRealMethod",
+        "inOrder",
+        "expect",
+        "expectLastCall",
+        "replay",
+        "replayAll",
+        "assumeTrue",
+        "assumeFalse",
+        "assumeThat",
+        "assumeNotNull",
+    ]
+)
+_JAVA_TEST_CLASSES = frozenset(
+    [
+        "Assert",
+        "Assertions",
+        "Assume",
+        "Assumptions",
+        "Mockito",
+        "BDDMockito",
+        "MockitoAnnotations",
+        "MockitoJUnit",
+        "ArgumentCaptor",
+        "EasyMock",
+        "PowerMockito",
+    ]
+)
+_JAVA_TEST_MATCHER_CLASSES = frozenset({"ArgumentMatchers", "Matchers", "AdditionalMatchers"})
+_JAVA_TEST_MATCHERS = frozenset(
+    ["eq", "same", "isNull", "notNull", "times", "never", "atLeast", "atLeastOnce", "atMost", "only", "timeout"]
+)
+
+
+class _JavaTestFile(NamedTuple):
+    bound: dict[str, bool]  # an imported simple name (class or static member) -> it is a testing framework's
+    static_wildcard: bool  # `import static <framework>.*;`
+    wildcard: bool  # `import <framework>.*;`
+    declared: frozenset[str]  # the method names the file declares
+
 
 @dataclass(frozen=True)
 class Spec:
@@ -976,14 +1127,103 @@ def _go_test_call(node, packages: dict[str, str], values: set[str]) -> str | Non
     return f"{name}." if name in packages else None
 
 
+def _java_test_file(root) -> _JavaTestFile:
+    """What the file under `root` imports and declares, as far as a `test` site depends on it."""
+    bound: dict[str, bool] = {}
+    static_wildcard = wildcard = False
+    declared: set[str] = set()
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node.type == "method_declaration":
+            declared.add(_text(node.child_by_field_name("name")))
+        if node.type != "import_declaration":
+            stack.extend(node.children)
+            continue
+        path = next((_text(c) for c in node.named_children if c.type in ("scoped_identifier", "identifier")), "")
+        static = any(c.type == "static" for c in node.children)
+        star = any(c.type == "asterisk" for c in node.children)
+        framework = f"{path}.".startswith(_JAVA_TEST_PACKAGES)
+        if star:
+            static_wildcard |= static and framework
+            wildcard |= framework and not static
+        elif path:
+            bound[path.rsplit(".", 1)[-1]] = framework
+    return _JavaTestFile(bound, static_wildcard, wildcard, frozenset(declared))
+
+
+def _java_test_case_class(node) -> bool:
+    """`node` sits in a class that extends a JUnit 3 (or Android) `TestCase`."""
+    while node is not None:
+        if node.type == "class_declaration":
+            parent = node.child_by_field_name("superclass")
+            return parent is not None and re.search(r"TestCase2?(?:<.*>)?$", _text(parent)) is not None
+        node = node.parent
+    return False
+
+
+def _java_test_annotation(node, file: _JavaTestFile) -> str | None:
+    full = _text(node.child_by_field_name("name"))
+    name = full.rsplit(".", 1)[-1]
+    if name not in _JAVA_TEST_ANNOTATIONS:
+        return None
+    framework = full.startswith(_JAVA_TEST_PACKAGES) if "." in full else file.bound.get(name, True)
+    return f"@{name}" if framework else None
+
+
+def _java_test_call(node, file: _JavaTestFile) -> str | None:
+    """The `test` token a method invocation is a site of. A chain's later calls have a call as their object, so they add none."""
+    name, obj = _text(node.child_by_field_name("name")), node.child_by_field_name("object")
+    if obj is None:
+        bound = file.bound.get(name)
+        if bound is False or name in file.declared:
+            return None
+        if name in _JAVA_TEST_ASSERTS:
+            return name
+        if name not in _JAVA_TEST_WORDS:
+            return None
+        inherited = name == "fail" and _java_test_case_class(node)
+        return name if bound or file.static_wildcard or inherited else None
+    if obj.type not in ("identifier", "field_access"):
+        return None
+    full = _text(obj)
+    owner = full.rsplit(".", 1)[-1]
+    if "." in full:
+        framework = full.startswith(_JAVA_TEST_PACKAGES)
+    else:
+        framework = file.bound.get(owner, file.wildcard and owner in _JAVA_TEST_CLASSES)
+    matcher = owner in _JAVA_TEST_MATCHER_CLASSES or name in _JAVA_TEST_MATCHERS or name.startswith("any")
+    return f"{owner}." if framework and not matcher else None
+
+
+def _java_test_declaration(fn, file: _JavaTestFile) -> str | None:
+    """A JUnit 3 case: an un-annotated no-argument `testX()` of a `TestCase` subclass (an annotated one is its annotation)."""
+    if fn.type != "method_declaration" or not re.match(r"test(?![a-z])", _text(fn.child_by_field_name("name"))):
+        return None
+    params = fn.child_by_field_name("parameters")
+    if (params is not None and params.named_children) or not _java_test_case_class(fn):
+        return None
+    annotations = (m for c in fn.children if c.type == "modifiers" for m in c.named_children if "annotation" in m.type)
+    return None if any(_java_test_annotation(m, file) for m in annotations) else "testX()"
+
+
 class TreeSitterOracle:
     def __init__(self, spec: Spec) -> None:
         self.spec = spec
         self.exts = spec.exts
         rows = _COMMON_FAMILIES + ((_JS_TEST_FAMILY,) if spec.ts_name in _JS_LANGS else ())
         rows += (_GO_TEST_FAMILY,) if spec.ts_name == "go" else ()
+        rows += (_JAVA_TEST_FAMILY,) if spec.ts_name == "java" else ()
         self.families = tuple(Family(*f) for f in rows if f[0] not in spec.skip_families)
         self._parser: Any = None
+        self._java_file: tuple[bytes, _JavaTestFile] | None = None  # the last file read, by its bytes
+
+    def _java_context(self, node) -> _JavaTestFile:
+        while node.parent is not None:
+            node = node.parent
+        if self._java_file is None or self._java_file[0] != node.text:
+            self._java_file = (node.text, _java_test_file(node))
+        return self._java_file[1]
 
     def index(self, text: str) -> dict:
         if self._parser is None:
@@ -1034,6 +1274,11 @@ class TreeSitterOracle:
             declared = _go_test_declaration(fn, go_packages)
             if declared:
                 add("test", declared)
+        java_file = self._java_context(fn) if spec.ts_name == "java" else None
+        if java_file is not None:
+            declared = _java_test_declaration(fn, java_file)
+            if declared:
+                add("test", declared)
 
         stack = list(fn.children)
         while stack:
@@ -1045,6 +1290,10 @@ class TreeSitterOracle:
             site = _js_test_site(node) if spec.ts_name in _JS_LANGS else None
             if spec.ts_name == "go" and t == "call_expression":
                 site = _go_test_call(node, go_packages, go_values)
+            elif java_file is not None and t == "method_invocation":
+                site = _java_test_call(node, java_file)
+            elif java_file is not None and t in ("marker_annotation", "annotation"):
+                site = _java_test_annotation(node, java_file)
             if site:
                 add("test", site)
             if t in spec.branch_types:

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import collections
 import re
+from typing import NamedTuple
 
 import family_oracle_ts as fts
 from family_oracle_ts import Spec, TreeSitterOracle, _fs, _text
@@ -494,12 +495,209 @@ def _contiguous_comments(node, comment_types=("comment",)) -> list:
     return out
 
 
+# --------------------------------------------------------------------------------------------------------------------------
+# PHP `test` (docs/test_rule_contract.md): PHPUnit, Mockery, Prophecy and Pest. One site per declaration or call chain (#11121)
+# --------------------------------------------------------------------------------------------------------------------------
+_PHP_TEST_FAMILY = (
+    "def_test",
+    "test",
+    (
+        "a site that engages a testing framework: a PHPUnit test or fixture method of a test class (`testX`, `#[Test]`, `@test`, "
+        "`setUp`), a framework assertion or expectation call, a PHPUnit, Mockery or Prophecy mock or stubbing word, or a bare Pest "
+        "call, one site per chain (not the `assert()` statement: safety's, corollary 1; not argument matchers or data providers)"
+    ),
+    "test",
+)
+_PHP_TEST_BASE = re.compile(r"(TestCase|TestBase)$")
+_PHP_TEST_NAME = re.compile(r"(Tests?|TestCases?|TestBase)$|(Test|Mock|Spy)\w*Trait$")
+_PHP_FIXTURES = _fs("setup", "teardown", "setupbeforeclass", "teardownafterclass")
+_PHP_TEST_ATTRIBUTES = _fs("test", "before", "after", "beforeclass", "afterclass")
+_PHP_TEST_DOCTAG = re.compile(r"(?m)^\s*(?:/\*\*|\*)\s*@(test|before|after|beforeClass|afterClass)\b")
+_PHP_OWN_RECEIVERS = _fs("this", "self", "static")
+_PHP_MOCKS = _fs(
+    "createmock",
+    "createstub",
+    "createpartialmock",
+    "createconfiguredmock",
+    "createconfiguredstub",
+    "createmockforintersectionofinterfaces",
+    "createstubforintersectionofinterfaces",
+    "createtestproxy",
+    "getmockbuilder",
+    "getmockforabstractclass",
+    "getmockfortrait",
+    "getmockfromwsdl",
+    "prophesize",
+)
+_PHP_OWN_WORDS = re.compile(r"assert(?!$)|expect(?!$)|fail$|marktestskipped$|marktestincomplete$")
+# said on a mock, whatever variable holds it
+_PHP_MOCK_WORDS = re.compile(
+    r"expects$|will(?:return\w*|throwexception)$|should(?:not)?(?:receive|havereceived)$|should(?:not)?be(?:en)?called\w*$"
+)
+_PHP_PEST = _fs("test", "it", "expect", "beforeeach", "aftereach", "beforeall", "afterall")
+_PHP_CHAIN_LINKS = _fs(
+    "function_call_expression",
+    "member_call_expression",
+    "nullsafe_member_call_expression",
+    "scoped_call_expression",
+)
+
+
+class _PhpTestFile(NamedTuple):
+    classes: dict[str, str]  # lowercased local alias -> the imported name (`use A\\B as C;`)
+    functions: dict[str, str]  # the same for `use function`
+    methods: frozenset[str]  # lowercased method and function names the file declares
+
+
+def _php_test_file(root) -> _PhpTestFile:
+    """What the file under `root` imports and declares, as far as a `test` site depends on it."""
+    classes: dict[str, str] = {}
+    functions: dict[str, str] = {}
+    methods: set[str] = set()
+    for node in _walk(root):
+        if node.type in ("method_declaration", "function_definition"):
+            methods.add(_text(node.child_by_field_name("name")).lower())
+        elif node.type == "namespace_use_declaration":
+            prefix = next((_text(c) + "\\" for c in node.named_children if c.type == "namespace_name"), "")
+            for clause in (c for c in _walk(node) if c.type == "namespace_use_clause"):
+                # `use function A\\b;` carries the word on the clause, `use function A\\{b, c};` on the declaration
+                into = functions if any(c.type == "function" for c in (*node.children, *clause.children)) else classes
+                names = [_text(c) for c in clause.named_children if c.type != "function"]
+                full = (prefix + names[0]).lstrip("\\")
+                alias = names[1] if len(names) > 1 else full.rsplit("\\", 1)[-1]
+                into[alias.lower()] = full
+    return _PhpTestFile(classes, functions, frozenset(methods))
+
+
+def _php_in_test_class(fn) -> bool:
+    """`fn` is a method of a test class: one that extends a `*TestCase` / `*TestBase`, or a class or trait named as a test."""
+    node = fn.parent
+    while node is not None:
+        if node.type in ("class_declaration", "trait_declaration"):
+            base = next((c for c in node.children if c.type == "base_clause"), None)
+            if base is not None and _PHP_TEST_BASE.search(_text(base).strip()):
+                return True
+            return bool(_PHP_TEST_NAME.search(_text(node.child_by_field_name("name"))))
+        node = node.parent
+    return False
+
+
+def _php_declaration(fn) -> str | None:
+    """The token of a test or fixture declaration: once per method, however many marks say so."""
+    if fn.type != "method_declaration" or not _php_in_test_class(fn):
+        return None
+    name = _text(fn.child_by_field_name("name")).lower()
+    if name.startswith("test"):
+        return "testX()"
+    if name in _PHP_FIXTURES:
+        return name
+    for attributes in (c for c in fn.children if c.type == "attribute_list"):
+        for attribute in (a for a in _walk(attributes) if a.type == "attribute"):
+            mark = _text(attribute.named_children[0]).rsplit("\\", 1)[-1].lower()
+            if mark in _PHP_TEST_ATTRIBUTES:
+                return f"#[{mark}]"
+    for comment in _contiguous_comments(fn):
+        found = _PHP_TEST_DOCTAG.search(_text(comment)) if _text(comment).startswith("/**") else None
+        if found:
+            return f"@{found.group(1)}"
+    return None
+
+
+def _php_class_is(node, file: _PhpTestFile, full: str) -> bool:
+    """`node` names the class `full`: written whole, or imported by a `use`."""
+    text = _text(node)
+    if text.lstrip("\\").lower() == full.lower():
+        return True
+    head, sep, rest = text.partition("\\")
+    return (file.classes.get(head.lower(), "") + sep + rest).lower() == full.lower()
+
+
+def _php_test_link(node, file: _PhpTestFile, in_test: bool) -> str | None:
+    """The `test` token one call of a chain would be a site of."""
+    if node.type == "function_call_expression":
+        function = node.child_by_field_name("function")
+        if function is None or function.type not in ("name", "qualified_name"):
+            return None
+        path = _text(function).lstrip("\\")
+        path = file.functions.get(path.lower(), path)
+        name = path.rsplit("\\", 1)[-1]
+        if path.lower().startswith("phpunit\\framework\\"):
+            return name if name.startswith("assert") else None
+        low = name.lower()
+        if "\\" in path or low in file.methods:
+            return None
+        args = node.child_by_field_name("arguments")
+        first = args.named_children[0] if args is not None and args.named_children else None
+        first_text = _text(first)
+        if low in ("test", "it"):
+            return low if first_text.startswith(("'", '"')) else None
+        if low in ("mock", "spy"):
+            return low if first_text.endswith("::class") else None
+        return low if low in _PHP_PEST else None
+    if node.type == "scoped_call_expression":
+        scope = node.child_by_field_name("scope")
+        name = _text(node.child_by_field_name("name")).lower()
+        if _text(scope).lower() in _PHP_OWN_RECEIVERS:
+            return _php_own_word(name, file, in_test)
+        if _php_class_is(scope, file, "PHPUnit\\Framework\\Assert"):
+            return f"Assert::{name}" if name.startswith(("assert", "fail", "marktest")) else None
+        if _php_class_is(scope, file, "Mockery"):
+            return f"Mockery::{name}" if name in ("mock", "spy", "namedmock") else None
+        # `TestCase::fail()`: the framework's assertions, inherited by a test case
+        if _text(scope).endswith("TestCase") and name.startswith(("assert", "fail", "marktest")):
+            return f"TestCase::{name}"
+        # a facade's fake (`Queue::assertPushed`); any other `Assert` class is a runtime guard
+        if in_test and name.startswith("assert") and not _text(scope).endswith("Assert"):
+            return name
+        return None
+    if node.type not in ("member_call_expression", "nullsafe_member_call_expression"):
+        return None
+    receiver = node.child_by_field_name("object")
+    name = _text(node.child_by_field_name("name")).lower()
+    if _text(receiver) == "$this":
+        site = _php_own_word(name, file, in_test)
+        if site:
+            return site
+    if not in_test:
+        return None
+    # `$response->assertStatus(200)`: a framework's own assertion on the object under test
+    if _PHP_MOCK_WORDS.match(name) or (name.startswith("assert") and name != "assert" and _text(receiver) != "$this"):
+        return name
+    return None
+
+
+def _php_own_word(name: str, file: _PhpTestFile, in_test: bool) -> str | None:
+    """`$this->X()` / `self::X()` / `static::X()` of a test class, unless the file declares `X` itself."""
+    if not in_test or name in file.methods:
+        return None
+    return name if name in _PHP_MOCKS or _PHP_OWN_WORDS.match(name) else None
+
+
+def _php_test_call(node, file: _PhpTestFile, in_test: bool) -> str | None:
+    """`_php_test_link`, once per chain: a link whose receiver already holds a site is not a second one."""
+    site = _php_test_link(node, file, in_test)
+    inner = node
+    while site is not None:
+        if inner.type in ("member_call_expression", "nullsafe_member_call_expression", "member_access_expression"):
+            inner = inner.child_by_field_name("object")
+        elif inner.type == "parenthesized_expression":
+            inner = inner.named_children[0]
+        else:
+            break
+        if _php_test_link(inner, file, in_test):
+            return None
+    return site
+
+
 class BOracle(TreeSitterOracle):
     """Per-language oracle for ruby / php / lua / bash."""
 
     def __init__(self, spec: Spec) -> None:
         super().__init__(spec)
         self.lang = spec.ts_name
+        if self.lang == "php":
+            self.families += (fts.Family(*_PHP_TEST_FAMILY),)
+        self._php_file: tuple[bytes, _PhpTestFile] | None = None  # the last file read, by its bytes
         self.stmt_parents = {
             "ruby": {
                 "body_statement",
@@ -521,6 +719,13 @@ class BOracle(TreeSitterOracle):
                 "until_modifier",
             },
         }.get(self.lang, set())
+
+    def _php_context(self, node) -> _PhpTestFile:
+        while node.parent is not None:
+            node = node.parent
+        if self._php_file is None or self._php_file[0] != node.text:
+            self._php_file = (node.text, _php_test_file(node))
+        return self._php_file[1]
 
     # ---------------------------------------------------------------- index
     def _names(self, node) -> list[str]:
@@ -760,6 +965,12 @@ class BOracle(TreeSitterOracle):
             if tok:
                 tokens[key][tok] += 1
 
+        php_file = self._php_context(fn) if lang == "php" else None
+        in_test = php_file is not None and _php_in_test_class(fn)
+        declared = _php_declaration(fn) if php_file is not None else None
+        if declared:
+            add("test", declared)
+
         stack = list(fn.children)
         while stack:
             node = stack.pop()
@@ -767,6 +978,10 @@ class BOracle(TreeSitterOracle):
             if not node.is_named:
                 continue
             t = node.type
+            if php_file is not None and t in _PHP_CHAIN_LINKS:
+                site = _php_test_call(node, php_file, in_test)
+                if site:
+                    add("test", site)
             if t in spec.branch_types:
                 add("branch", t)
             if t in spec.closure_types and not (

@@ -22,11 +22,11 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | SORT: SORT / MERGE and collating sequences | `Sort.java`, `SortSpec.java` | 7 | yes |
 | FILE: batch files | `batch/DetFiles.java` | 3 | yes |
 | SYS: standalone SYSOUT and abends | `standalone/CobolAbend.java`, `standalone/Sysout.java` | 2 | yes |
-| MVS: z/OS control blocks a batch program reads | `DetMvs.java` | 1 | yes |
+| MVS: z/OS control blocks a batch program reads | `DetMvs.java` | 2 | yes |
 | IDC: IDCAMS step (job harness) | `job/Idcams.java` | 6 | yes |
 | DSNT: DSNTIAUL unload step (job harness) | `job/Dsntiaul.java` | 2 | yes |
 
-210 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 62 ASSUMED; 0 measured on z/OS (#4702).
+211 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 63 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -369,6 +369,7 @@ The PSA -> TCB -> TIOT a batch program walks through pointers to read its own jo
 | id | rule | IBM | options | register (its status) | status | calibration |
 |---|---|---|---|---|---|---|
 | RT-MVS-CONTROL-BLOCKS | SET ADDRESS OF a record TO a pointer into the PSA (a NULL pointer is address 0), the TCB (PSATNEW) or the TIOT (TCBTIO), and the pointer moved along its block through a numeric item it REDEFINES: the blocks laid from the stated job step at IBM's offsets; a record or an advance past what is laid is refused | `mvs-da` PSA (Vol. 3 Table 763), TCB (Vol. 4), TIOT (Vol. 4 Table 541) | - | A2 (ASSUMED); C9 (DIFFERS (declared: each side's fields read by its own layout, compared by name; a POINTER only as NULL or not)); L8 (ASSUMED) | ASSUMED | uncalibrated |
+| RT-MVS-SET-ADDRESS-OF | A batch program's SET ADDRESS OF record TO ADDRESS OF item: the LINKAGE record and the item are one storage from the item on, until the program's initial state; a record longer than what is left of that storage is refused | `cobol-lr` SET statement | - | - | ASSUMED | uncalibrated |
 
 ## IDC: IDCAMS step (job harness)
 

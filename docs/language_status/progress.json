@@ -1,5 +1,5 @@
 {
- "commit": "a1b757407",
+ "commit": "6bd709183",
  "components": {
   "capabilities": {
    "groups": [
@@ -392,7 +392,7 @@
    ],
    "zos": {
     "measured": 0,
-    "of": 210
+    "of": 211
    }
   },
   "cics": {
@@ -477,7 +477,7 @@
      "REFUSED": 1
     },
     "MVS": {
-     "ASSUMED": 1
+     "ASSUMED": 2
     },
     "NUM": {
      "DIFFERS": 5,
@@ -497,9 +497,9 @@
     }
    },
    "measured_on_zos": 0,
-   "rules": 210,
+   "rules": 211,
    "status": {
-    "ASSUMED": 62,
+    "ASSUMED": 63,
     "DIFFERS": 29,
     "MATCHED": 105,
     "REFUSED": 14
@@ -1192,7 +1192,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-16T15:57:41Z",
+  "as_of": "2026-12-16T16:03:23Z",
   "core": {
    "closed": 282,
    "open": 20,

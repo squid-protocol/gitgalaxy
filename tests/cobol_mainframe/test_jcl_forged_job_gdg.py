@@ -183,6 +183,14 @@ public final class Drive {
                                     .map(p -> String.valueOf(Integer.parseInt(p.getFileName().toString().substring(1, 5))))
                                     .sorted(Comparator.comparingInt(Integer::parseInt)).toList()));
                         }
+                        Path off = root.resolve("_ROLLEDOFF").resolve(base);  // rolled off, not scratched
+                        if (Files.isDirectory(off)) {
+                            try (var files = Files.list(off)) {
+                                System.out.println(id + "|O|" + base + "|" + String.join(",", files
+                                        .map(p -> String.valueOf(Integer.parseInt(p.getFileName().toString().substring(1, 5))))
+                                        .sorted(Comparator.comparingInt(Integer::parseInt)).toList()));
+                            }
+                        }
                     }
                 }
             }
@@ -215,7 +223,7 @@ def driven(tmp_path_factory) -> dict[str, dict]:
         check=False,
     )
     assert done.returncode == 0, done.stderr
-    out: dict[str, dict] = {sc["id"]: {"resolved": {}, "refused": None, "catalog": {}} for sc in DRIVEN}
+    out: dict[str, dict] = {sc["id"]: {"resolved": {}, "refused": None, "catalog": {}, "kept_off": {}} for sc in DRIVEN}
     for line in done.stdout.splitlines():
         if "|" not in line:
             continue
@@ -226,6 +234,8 @@ def driven(tmp_path_factory) -> dict[str, dict]:
             out[sid]["refused"] = rest[0]
         elif kind == "R":
             out[sid]["resolved"].setdefault(rest[0], []).append(int(rest[1][1:5]))
+        elif kind == "O":
+            out[sid]["kept_off"][rest[0]] = [int(g) for g in rest[1].split(",") if g]
         else:
             out[sid]["catalog"][rest[0]] = [int(g) for g in rest[1].split(",") if g]
     return out
@@ -255,6 +265,27 @@ def test_the_generated_resolver_matches_the_answers_or_refuses_by_name(driven):
         if got["refused"] or catalog != after or resolved != expect:
             wrong.append((sid, got["refused"], resolved, expect, catalog, after))
     assert not wrong, "\n".join(map(str, wrong))
+
+
+@fixture.needs_javac
+@pytest.mark.skipif(shutil.which("java") is None, reason="no JDK")
+def test_a_rolled_off_generation_has_the_fate_the_answer_names(driven):
+    """SCRATCH deletes it, NOSCRATCH keeps it uncatalogued; where an answer names no fate it is not checked."""
+    wrong, checked = [], 0
+    for sc in DRIVEN:
+        if sc["id"] in REFUSED:
+            continue
+        got = driven[sc["id"]]
+        for base, entry in sc["catalog_after"].items():
+            fate = entry.get("rolled_off", {})
+            checked += bool(fate)
+            scratched, recataloged = fate.get("scratched", []), fate.get("recataloged", [])
+            if fate and got["kept_off"].get(base, []) != recataloged:  # silent answers (no SCRATCH given) name no fate
+                wrong.append((sc["id"], base, "set aside", got["kept_off"].get(base), recataloged))
+            if set(scratched) & set(got["catalog"].get(base, []) + got["kept_off"].get(base, [])):
+                wrong.append((sc["id"], base, "scratched generation still on disk", scratched))
+    assert not wrong, "\n".join(map(str, wrong))
+    assert checked >= 3  # limit-roll-off-(no)scratch, empty-roll-off-scratch (step-bias ones are refused whole)
 
 
 def test_a_define_gdg_deck_gives_the_limit_and_roll_off_options():

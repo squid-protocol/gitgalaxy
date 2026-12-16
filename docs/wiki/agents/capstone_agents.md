@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `capstone`, a multi-architecture disassembly framework. The execution core is heavily dominated by C (368k+ LOC), complemented..."
+description: "You are operating within capstone, a multi-architecture disassembly framework."
 ---
 # AGENTS.md: capstone Architectural Context & Engagement Rules
 

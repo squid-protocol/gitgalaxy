@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `darwin-xnu`, the core kernel for Apple's macOS, iOS, and related operating systems. This is an immense, deeply complex..."
+description: "You are operating within darwin-xnu, the core kernel for Apple's macOS, iOS, and related operating systems."
 ---
 # AGENTS.md: darwin-xnu Architectural Context & Engagement Rules
 

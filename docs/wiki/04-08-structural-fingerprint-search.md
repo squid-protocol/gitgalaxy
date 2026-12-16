@@ -1,5 +1,5 @@
 ---
-description: "BLAST-style Structural Fingerprint Search (SFS) with variation: finding unpatched vendored and copy-pasted code across multi-million-function corpora with zero build."
+description: "BLAST-style Structural Fingerprint Search (SFS) with variation: finding unpatched vendored and copy-pasted code across multi-million-function corpora…"
 ---
 # Structural Fingerprint Search (Finding Unpatched Vendored Code)
 

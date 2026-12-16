@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/core/detector.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/core/detector.py)"
+description: "This geometry processing subsystem calculates the visual scale of function nodes based on their input parameter count."
 ---
 # Function Component Node Scaling
 

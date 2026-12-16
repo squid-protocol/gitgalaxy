@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/metrics/signal_processor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/signal_processor..."
+description: "This metric normalization subsystem, known as the Universal Exposure Framework (UEF), recalibrates raw static regex counts into stable architectural…"
 ---
 # Transforming Regex Counts (Universal Exposure Framework)
 

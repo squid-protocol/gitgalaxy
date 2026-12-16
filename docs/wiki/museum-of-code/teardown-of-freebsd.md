@@ -1,5 +1,5 @@
 ---
-description: "**Executive Summary:** We performed a deep **static code analysis** on the FreeBSD operating system source code. By mapping its structural physics, we..."
+description: "We performed a deep static code analysis on the FreeBSD operating system source code."
 ---
 # The Architecture of FreeBSD: A Structural Physics Teardown of an OS Monolith
 

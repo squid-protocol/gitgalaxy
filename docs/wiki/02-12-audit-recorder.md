@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/recorders/audit_recorder.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/recorders/audit_recorder..."
+description: "This subsystem is the final compliance and reporting module of the static analysis pipeline."
 ---
 # Audit Recorder
 

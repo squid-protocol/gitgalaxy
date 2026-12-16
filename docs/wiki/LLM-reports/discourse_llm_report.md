@@ -1,5 +1,5 @@
 ---
-description: "The `discourse` repository is a robust, open-source discussion platform functioning as both a mailing list and a modern forum. The codebase is a..."
+description: "The discourse repository is a robust, open-source discussion platform functioning as both a mailing list and a modern forum."
 ---
 # Architectural Brief: Discourse
 

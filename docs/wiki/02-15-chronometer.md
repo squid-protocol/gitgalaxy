@@ -1,5 +1,6 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/metrics/chronometer.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/chronometer.py)"
+description: "How GitGalaxy reads Git history in one batch to measure code churn and file stability, skipping formatting-only commits listed in .git-blame-ignore-revs."
+title: "Chronometer: Code Churn and File Stability from Git History"
 ---
 # Chronometer (Git History Analysis)
 

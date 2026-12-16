@@ -1,5 +1,5 @@
 ---
-description: "> **Command:** `gitgalaxy libsurface SCAN_DB [SCAN_DB_AFTER] [--lib NAME]`. Which libraries a repository leans on, which files lean hardest, and how the surface changes between two scans. Read-only, no change to scan output."
+description: "Command: gitgalaxy libsurface SCAN_DB [SCAN_DB_AFTER] [--lib NAME]. Which libraries a repository leans on, which files lean hardest, and how the surface…"
 ---
 # Library Surface
 

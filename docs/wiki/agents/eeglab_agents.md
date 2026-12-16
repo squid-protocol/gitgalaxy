@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `eeglab`, a widely used open-source environment for electrophysiological signal processing. The repository is overwhelmingly..."
+description: "You are operating within eeglab, a widely used open-source environment for electrophysiological signal processing."
 ---
 # AGENTS.md: eeglab Architectural Context & Engagement Rules
 

@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `BareMetal-OS`, an operating system repository. Based on the visible architectural scan, the structural footprint is entirely..."
+description: "You are operating within BareMetal-OS, an operating system repository. Based on the visible architectural scan, the structural footprint is entirely…"
 ---
 # AGENTS.md: BareMetal-OS Architectural Context & Engagement Rules
 

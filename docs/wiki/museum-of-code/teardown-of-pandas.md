@@ -1,5 +1,5 @@
 ---
-description: "**Executive Summary:** We performed a deep **static code analysis** on the Pandas repository. By mapping its structural physics, we uncover the hidden..."
+description: "We performed a deep static code analysis on the Pandas repository. By mapping its structural physics, we uncover the hidden…"
 ---
 # X-Raying Pandas: Technical Debt and God Nodes in the Data Science Monolith
 

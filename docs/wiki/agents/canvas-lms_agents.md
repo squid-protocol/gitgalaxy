@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `canvas-lms`, a massive Learning Management System monolith comprising over 1 million lines of code. The architecture is a..."
+description: "You are operating within canvas-lms, a massive Learning Management System monolith comprising over 1 million lines of code."
 ---
 # AGENTS.md: canvas-lms Architectural Context & Engagement Rules
 

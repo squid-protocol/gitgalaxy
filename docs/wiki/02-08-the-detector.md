@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/core/detector.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/core/detector.py)"
+description: "This subsystem is the structural code analyzer and spatial cartography module."
 ---
 # Structural Code Analyzer & Spatial Cartographer
 

@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `diff-so-fancy`, a highly focused CLI utility designed to parse and format `git diff` output. The execution logic of the..."
+description: "You are operating within diff-so-fancy, a highly focused CLI utility designed to parse and format git diff output."
 ---
 # AGENTS.md: diff-so-fancy Architectural Context & Engagement Rules
 

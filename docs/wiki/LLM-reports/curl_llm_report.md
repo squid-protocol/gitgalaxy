@@ -1,5 +1,5 @@
 ---
-description: "The `curl` repository is the ubiquitous command-line tool and library (libcurl) for transferring data with URLs. Written predominantly in C (69.8%)..."
+description: "The curl repository is the ubiquitous command-line tool and library (libcurl) for transferring data with URLs."
 ---
 # Architectural Brief: curl
 

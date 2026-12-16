@@ -1,7 +1,6 @@
 ---
-description: "**Code is art. Logic is art. Systems engineering is art.**"
-title: "GitGalaxy: Deterministic Structural Architecture"
-
+description: "Open-source engine that maps the structure, dependencies and risk of any repository in 50+ languages without compiling it, plus COBOL-to-Java tools."
+title: "Code Structure Analysis for 50+ Languages, No Build"
 ---
 # 🌌 GitGalaxy Documentation
 
@@ -189,6 +188,11 @@ This is a curated subset for first-time visitors, not the complete page list -- 
 * [Unpacking ETL from CBL Files](cookbook/unpacking-etl-from-cbl-files.md)
 * [COBOL to Java: Automated Spring Boot Build System](cookbook/cobol-to-java-automated-spring-boot-build-system.md)
 * [COBOL to Java: Mainframe Data Serialization Forge](cookbook/cobol-to-java-mainframe-data-serialization-forge.md)
+* [COBOL COMP-3 to Java BigDecimal](cookbook/cobol-comp-3-to-java-bigdecimal.md)
+* [COBOL REDEFINES to Java](cookbook/cobol-redefines-to-java.md)
+* [EBCDIC to Java: Picking the Right Code Page](cookbook/ebcdic-code-page-in-java.md)
+* [CICS COMMAREA to Java](cookbook/cics-commarea-to-java.md)
+* [CICS BMS Map to Java](cookbook/cics-bms-map-to-java.md)
 * [COBOL to Java: REST API Generation](cookbook/cobol-to-java-REST-API-generation.md)
 * [COBOL to Java: Spring Boot Entity Forge](cookbook/cobol-to-java-spring-boot-entity-forge.md)
 * [COBOL to Java: Spring Boot Service Forge](cookbook/cobol-to-java-spring-boot-service-forge.md)

@@ -1,5 +1,5 @@
 ---
-description: "The `cyber` repository represents a compiler and virtual machine runtime implemented predominantly in Zig (61.2%), with supporting lower-level..."
+description: "The cyber repository represents a compiler and virtual machine runtime implemented predominantly in Zig (61.2%), with supporting lower-level…"
 ---
 # Architectural Brief: cyber
 

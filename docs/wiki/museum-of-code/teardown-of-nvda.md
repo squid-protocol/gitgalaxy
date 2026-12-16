@@ -1,5 +1,5 @@
 ---
-description: "**Executive Summary:** We performed a deep **static code analysis** on the NVDA (NonVisual Desktop Access) repository. By mapping its structural..."
+description: "We performed a deep static code analysis on the NVDA (NonVisual Desktop Access) repository."
 ---
 # X-Raying NVDA: Technical Debt and God Nodes in an Accessibility Monolith
 

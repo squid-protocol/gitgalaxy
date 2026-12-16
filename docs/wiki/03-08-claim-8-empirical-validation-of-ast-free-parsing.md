@@ -1,5 +1,5 @@
 ---
-description: "The software engineering industry operates on a long-held axiom: *you cannot reliably parse code with regular expressions*. Traditional wisdom dictates..."
+description: "The software engineering industry operates on a long-held axiom: you cannot reliably parse code with regular expressions."
 ---
 # Claim 8: Empirical Validation of AST-Free Parsing
 

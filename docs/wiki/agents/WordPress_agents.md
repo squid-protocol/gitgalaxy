@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `WordPress`, the highly mature, massive (960k+ LOC) PHP-based content management system. The codebase is heavily dominated by..."
+description: "You are operating within WordPress, the highly mature, massive (960k+ LOC) PHP-based content management system."
 ---
 # AGENTS.md: WordPress Architectural Context & Engagement Rules
 

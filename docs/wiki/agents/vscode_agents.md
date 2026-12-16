@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `vscode` repository, the core codebase for Microsoft's Visual Studio Code editor. The architecture is overwhelmingly..."
+description: "You are operating within the vscode repository, the core codebase for Microsoft's Visual Studio Code editor."
 ---
 # AGENTS.md: vscode Architectural Context & Engagement Rules
 

@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [gitgalaxy/tools/log_scanning/pii_leak_hunter.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/log_sca..."
+description: "Server logs and database dumps often inadvertently capture Personally Identifiable Information (PII) such as credit cards, national identifiers (US SSN…"
 ---
 # PII Leak Hunter (Log Privacy & Incident Responder)
 

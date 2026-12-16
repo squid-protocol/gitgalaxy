@@ -1,5 +1,5 @@
 ---
-description: "The `Alamofire` repository is a robust, protocol-oriented HTTP networking library for Apple platforms, written predominantly in Swift (67.4% of the..."
+description: "The Alamofire repository is a robust, protocol-oriented HTTP networking library for Apple platforms, written predominantly in Swift (67.4% of the…"
 ---
 # Architectural Brief: Alamofire
 

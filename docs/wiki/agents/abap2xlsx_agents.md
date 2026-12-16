@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `abap2xlsx`, a heavily coupled ecosystem designed for Excel document generation and parsing."
+description: "You are operating within abap2xlsx, a heavily coupled ecosystem designed for Excel document generation and parsing."
 ---
 # AGENTS.md
 

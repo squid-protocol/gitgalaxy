@@ -1,5 +1,6 @@
 ---
-description: "When tasked with mapping the architecture, dependencies, and risk of a massive software repository, the industry traditionally relies on two..."
+description: "Why AST parsers and LLMs break down on multi-million-line, many-language repositories, and how a heuristic engine maps them without compiling."
+title: "The blAST Paradigm: Heuristics vs ASTs vs LLMs"
 ---
 # The blAST Paradigm: Heuristics vs. ASTs vs. LLMs
 

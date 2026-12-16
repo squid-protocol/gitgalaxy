@@ -1,5 +1,5 @@
 ---
-description: "The `docker-py` repository serves as the official Python library for the Docker Engine API. Written predominantly in Python (81.1%), the system's..."
+description: "The docker-py repository serves as the official Python library for the Docker Engine API."
 ---
 # Architectural Brief: docker-py
 

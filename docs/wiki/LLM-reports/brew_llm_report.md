@@ -1,5 +1,5 @@
 ---
-description: "The `brew` repository acts as the core package manager logic for Homebrew, predominantly written in Ruby (65.0%) with emerging components in Rust..."
+description: "The brew repository acts as the core package manager logic for Homebrew, predominantly written in Ruby (65.0%) with emerging components in Rust…"
 ---
 # Architectural Brief: brew
 

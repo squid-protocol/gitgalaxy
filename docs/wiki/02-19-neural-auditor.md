@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/metrics/tensor_scanner.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/tensor_scanner.py)"
+description: "This subsystem inspects large Machine Learning model weights (.safetensors, .gguf) stored within repositories without loading multi-gigabyte files into…"
 ---
 # Tensor Model Scanner
 

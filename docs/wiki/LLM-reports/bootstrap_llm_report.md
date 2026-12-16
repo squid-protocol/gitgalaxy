@@ -1,5 +1,5 @@
 ---
-description: "The `bootstrap` repository houses the core styling and interaction logic for the widely used Bootstrap frontend framework. The codebase is heavily..."
+description: "The bootstrap repository houses the core styling and interaction logic for the widely used Bootstrap frontend framework."
 ---
 # Architectural Brief: Bootstrap
 

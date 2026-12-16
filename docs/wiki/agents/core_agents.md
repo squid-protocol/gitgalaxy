@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `vuejs/core` repository, the foundational implementation of the Vue 3 framework. The codebase is heavily dominated by..."
+description: "You are operating within the vuejs/core repository, the foundational implementation of the Vue 3 framework."
 ---
 # AGENTS.md: vuejs/core Architectural Context & Engagement Rules
 

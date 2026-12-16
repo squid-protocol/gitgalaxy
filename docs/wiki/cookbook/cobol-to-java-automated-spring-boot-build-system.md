@@ -1,5 +1,6 @@
 ---
-description: "Translating legacy COBOL logic into modern Java syntax solves only a fraction of the mainframe modernization challenge. An isolated `.java` file..."
+description: "Turn translated COBOL into a buildable Spring Boot project: generate the Maven build and project layout deterministically from the scanned estate."
+title: "COBOL to Java: Generate the Spring Boot Build (Maven)"
 ---
 # Cookbook: Spring Boot Build System Forge via Deterministic RAG Pipelines
 

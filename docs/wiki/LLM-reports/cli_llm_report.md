@@ -1,5 +1,5 @@
 ---
-description: "The `cli` repository constitutes the core of npm, the default package manager for Node.js. Written predominantly in JavaScript, the system's primary..."
+description: "The cli repository constitutes the core of npm, the default package manager for Node.js."
 ---
 # Architectural Brief: npm/cli
 

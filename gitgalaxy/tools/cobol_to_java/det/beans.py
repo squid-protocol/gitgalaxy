@@ -17,7 +17,10 @@ SQL, file, DL/I and MQ ports (slices 4 and 5, batch, called and CICS programs): 
 `PortsFactory` by constructor and binds `SqlPorts` / `FilePorts` / `DliPorts` / `MqPorts` to its own adapter through it.
 
 A text pass over the finished Java. The harness facades (runTask / handleLink / handleTransaction) keep their
-signatures."""
+signatures.
+
+`beans` and `ports` are the structured style's defaults; GITGALAXY_DET_PROTO=-beans / -ports turns one off. The
+project's DatasetResolver and application.yml have no style: they are on unless `-beans`."""
 
 from __future__ import annotations
 
@@ -114,8 +117,8 @@ _RESOLVER = (
 
 
 def resolver(java: str) -> str:
-    """The batch runtime's DatasetResolver reading configured dataset locations; as it is when the switch is off."""
-    if not proto("beans"):
+    """The batch runtime's DatasetResolver reading configured dataset locations; as it is under `-beans`."""
+    if not proto("beans", structured=True):  # project generation: no style
         return java
     for old, new, count in _RESOLVER:
         if java.count(old) != count:
@@ -125,9 +128,9 @@ def resolver(java: str) -> str:
 
 
 def datasets_yml(yml: str, names: list[str]) -> str:
-    """application.yml with `gitgalaxy.datasets.names`; as it is when the switch is off or no dataset is named.
+    """application.yml with `gitgalaxy.datasets.names`; as it is under `-beans` or when no dataset is named.
     Keys are in brackets, so that Spring keeps `$ # @ ( )` and the dots of a DSN."""
-    if not proto("beans") or not names:
+    if not proto("beans", structured=True) or not names:
         return yml
     block = "  # Where each dataset is: a path under gitgalaxy.datasets.directory, or an absolute one.\n"
     block += "  datasets:\n    names:\n"
@@ -138,9 +141,9 @@ def datasets_yml(yml: str, names: list[str]) -> str:
     return yml[: top.end()] + block + yml[top.end() :]
 
 
-def split(java: str) -> tuple[str, dict[str, str]]:
+def split(java: str, structured: bool = False) -> tuple[str, dict[str, str]]:
     """(the service, {relative path: bean Java}); the text as it is and {} when the switch is off or nothing moves."""
-    if not proto("beans"):
+    if not proto("beans", structured):
         return java, {}
     java, stores = _stores(java)
     java, factory = _task(java)
@@ -351,10 +354,10 @@ def _component(
     return "\n".join(header) + "\n" + code + "\n"
 
 
-def apply_dir(service_dir: Path) -> None:
+def apply_dir(service_dir: Path, structured: bool = False) -> None:
     """`split` over a port's service directory, in place."""
     for path in sorted(service_dir.glob("*.java")):
-        java, beans = split(path.read_text(encoding="utf-8"))
+        java, beans = split(path.read_text(encoding="utf-8"), structured)
         if not beans:
             continue
         path.write_text(java, encoding="utf-8")

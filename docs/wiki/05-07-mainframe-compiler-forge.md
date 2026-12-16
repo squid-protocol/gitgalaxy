@@ -1,5 +1,6 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/tools/cobol_to_cobol/cobol_compiler_forge.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/c..."
+description: "Builds the JCL that compiles COBOL modules on MVS and z/OS, detecting the dialect and choosing a compatible compile procedure (COBUCL or IGYWCL)."
+title: "Generate JCL to Compile COBOL on z/OS"
 ---
 # Mainframe Compiler Generator
 

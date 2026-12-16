@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `Alamofire`, an ecosystem primarily composed of Swift (67.4%)."
+description: "You are operating within Alamofire, an ecosystem primarily composed of Swift (67.4%)."
 ---
 # AGENTS.md: Alamofire Architectural Context & Engagement Rules
 

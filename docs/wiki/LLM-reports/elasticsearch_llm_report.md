@@ -1,5 +1,5 @@
 ---
-description: "The `elasticsearch` repository contains the source code for the distributed, RESTful search and analytics engine. The codebase is heavily dominated by..."
+description: "The elasticsearch repository contains the source code for the distributed, RESTful search and analytics engine."
 ---
 # Architectural Brief: elasticsearch
 

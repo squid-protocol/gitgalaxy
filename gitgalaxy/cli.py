@@ -15,6 +15,7 @@
     gitgalaxy libsurface SCAN_DB [...] which libraries a repository leans on, and how that moves (gitgalaxy/tools/sensors/libsurface.py)
     gitgalaxy activity REPO [...]      how active each file is, how long settled, who looks after it, from git history (gitgalaxy/tools/sensors/activity.py)
     gitgalaxy change REPO [...]        what a change did: repeated renames, debt markers, functions touched and who calls them (gitgalaxy/tools/sensors/change.py)
+    gitgalaxy blast build|twins|outliers  compact .npz sidecar atlas builder, L1 twin/patch radar, and outlier triage (gitgalaxy/tools/sensors/blast_atlas.py)
 
 The scan engine itself stays `galaxyscope` / `blast`.
 """
@@ -28,7 +29,7 @@ import sys
 def main(argv: list[str] | None = None) -> int:
     from gitgalaxy.tools.readiness import aggregate, assess
     from gitgalaxy.tools.readiness.offline import add_flag, enforce
-    from gitgalaxy.tools.sensors import activity, change, libsurface, reach
+    from gitgalaxy.tools.sensors import activity, blast_atlas, change, libsurface, reach
 
     p = argparse.ArgumentParser(prog="gitgalaxy")
     sub = p.add_subparsers(dest="command", required=True)
@@ -50,7 +51,12 @@ def main(argv: list[str] | None = None) -> int:
     change.add_arguments(c)
     ac = sub.add_parser("activity", help="how active each file is and who looks after it, from git history (read-only)")
     activity.add_arguments(ac)
-    for sensor in (r, ls, c, ac):
+    bl = sub.add_parser(
+        "blast",
+        help="compact .npz sidecar atlas builder, L1 twin/patch radar, and extreme-outlier triage (offline, read-only)",
+    )
+    blast_atlas.add_arguments(bl)
+    for sensor in (r, ls, c, ac, bl):
         add_flag(sensor)  # #8624
     args = p.parse_args(argv)
     if args.command not in ("assess", "aggregate"):
@@ -63,6 +69,8 @@ def main(argv: list[str] | None = None) -> int:
         return activity.run(args)
     if args.command == "change":
         return change.run(args)
+    if args.command == "blast":
+        return blast_atlas.run(args)
     return libsurface.run(args) if args.command == "libsurface" else assess.run(args)
 
 

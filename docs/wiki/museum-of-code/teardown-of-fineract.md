@@ -1,5 +1,6 @@
 ---
-description: "**Executive Summary:** We performed a deep **static code analysis** on Apache Fineract. By mapping its structural physics, we uncover the extreme..."
+description: "A static analysis of Apache Fineract's 594,000 lines of Java: coupling between loans and savings, its largest hub classes, and where the technical debt sits."
+title: "Apache Fineract Architecture: A Code Structure Teardown"
 ---
 # The Architecture of Apache Fineract: A Structural Physics Teardown of a Core Banking Monolith
 

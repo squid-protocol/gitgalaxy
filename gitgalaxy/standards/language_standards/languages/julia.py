@@ -51,14 +51,14 @@ _TYPE_PARAMS = r"\{(?:[^{}]|" + _BRACES_3 + r"){0,2000}\}"
 _FUNC_START = re.compile(
     r"^[ \t]*"
     + _MACROS
-    + r"(?:function[ \t]+(?:[\w.]*\.)?("
+    + r"(?:(?:function|macro)[ \t]+(?:[\w.]*\.)?("
     + _NAME
     + r")(?=[ \t({;]|$)"
     + r"|(?:(?:[A-Za-z_]\w*\.)*)("
     + _NAME
     + r")(?:\{[^}\n]*\})?\("
     + _PARAMS
-    + r"\)[ \t]*(?:::[^=\n]+?)?[ \t]*(?:where[ \t]+[^=\n]+?[ \t]*)?=(?![=>]))",
+    + r"\)[ \t]*(?:(?:::|where[ \t])[^=\n]+)?=(?![=>]))",
     re.M,
 )
 
@@ -72,12 +72,48 @@ _CALLS_OUT_KEYWORDS = frozenset(
 )  # fmt: skip
 
 # A parenthesised call: a bare name (not after `.`, `@`, `$`, `:` or a name character), or the name after `Mod.` /
-# `x.`. A broadcast `f.(xs)` reads as the call of `f`. The `!` suffix belongs to the name. A pipe `x |> f` and a
-# macro `@m x` have no `(` and draw nothing yet.
+# `x.`. A broadcast `f.(xs)` reads as the call of `f`. The `!` suffix belongs to the name. #10703: a macro call
+# `@m x` / `@m(x)` is the call of `@m` (the `@` stays in the callee, so a function `m` is never its target and a
+# `macro m` unit is named `@m`), and a pipe `x |> f` / `x |> Mod.f` calls `f` (`|> f(a)` is the call of `f`, read
+# by the parenthesis rule).
 CALLS_OUT_JULIA = re.compile(
     r"(?<![" + ID_CONTINUE + r".@$:!])(" + _NAME + r")(?=\.?\()"
     r"|(?<=[" + ID_CONTINUE + r"]\.)(" + _NAME + r")(?=\()"
+    r"|(?<![" + ID_CONTINUE + r".@$:!])(@" + _NAME + r")(?![" + ID_CONTINUE + r"])"
+    r"|\|>[ \t]*(?:[^\W\d][" + ID_CONTINUE + r"]*\.)*(" + _NAME + r")(?![" + ID_CONTINUE + r".(!\"])(?![ \t]*->)"
 )
+
+# The head of a `macro name` definition: its unit is named `@name`, the way a call writes it.
+_MACRO_HEAD = re.compile(r"macro[ \t]")
+
+
+def _skip_blanks(code: str, i: int) -> int:
+    """Index of the first character at or after `i` that is not a space or tab (linear, unlike a `[ \\t]*` regex head)."""
+    while i < len(code) and code[i] in " \t":
+        i += 1
+    return i
+
+
+def _julia_file_calls(code: str, sats: list[Any]) -> None:
+    """`_calls_out_file_pass`: name each `macro m` unit `@m`, so only a macro call `@m` reaches it."""
+    for sat in sats:
+        start = sat.get("start_idx")
+        name = sat.get("name")
+        if (
+            isinstance(start, int)
+            and isinstance(name, str)
+            and not name.startswith("@")
+            and _MACRO_HEAD.match(code, _skip_blanks(code, start))
+        ):
+            sat["name"] = "@" + name
+
+
+def _julia_pre_shield(text: str) -> str:
+    """`_calls_out_pre_shield`: the literal lexer's view of the unit, which keeps a string's interpolation holes
+    (`"v=$(f(1))"`, `"$x"`) as code, so the call in a hole is read; the legacy shield blanks the whole string."""
+    from gitgalaxy.core import literal_shields
+
+    return literal_shields.shield_literals(text, "julia")
 
 
 def _julia_calls_out_rewrite(text: str) -> str:
@@ -126,11 +162,13 @@ DEFINITION: dict[str, Any] = {
         # #9200: both `args` groups capture the bare parameter list (no wrapping paren), so a nested call in a default
         # (`x=f(a)`) is not mistaken for the wrapper.
         "_args_bare_body_groups": {1, 2},
-        # #10703: a parenthesised call, bare, `Mod.fun(` or broadcast `f.(`; macros, pipes and calls inside a
-        # string interpolation come later.
+        # #10703: a parenthesised call, bare, `Mod.fun(` or broadcast `f.(`, a macro call `@m` (callee
+        # named `@m`), a `|> f` pipe target and a call inside a string interpolation hole (pre-shield keeps the hole).
         "calls_out": CALLS_OUT_JULIA,
         "_calls_out_rewrite": _julia_calls_out_rewrite,
         "_calls_out_ignore": _CALLS_OUT_KEYWORDS,
+        "_calls_out_pre_shield": _julia_pre_shield,
+        "_calls_out_file_pass": _julia_file_calls,
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         "branch": re.compile(r"\b(?:if|elseif|else|for|while|try|catch|finally)\b|[ \t]\?[ \t]"),
         "short_circuit": re.compile(r"&&|\|\|"),

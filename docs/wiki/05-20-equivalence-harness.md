@@ -1,5 +1,5 @@
 ---
-description: "How the equivalence harness proves a COBOL port behaves like the original: recorded outputs as the answer key, generated inputs, field-by-field comparison, coverage, mutation testing and hashed evidence records."
+description: "How the equivalence harness proves a COBOL port behaves like the original: recorded outputs as the answer key, generated inputs, field-by-field…"
 ---
 # The Equivalence Harness
 

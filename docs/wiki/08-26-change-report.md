@@ -1,5 +1,5 @@
 ---
-description: "> **Command:** `gitgalaxy change REPO [--rev REV] [--base REV] [--scan-db DB] [--base-db DB]`. What a git change did: the lines that are one rename repeated, the TODO/FIXME markers it added and removed, and with a scan the functions it touched and who calls them. Read-only."
+description: "Command: gitgalaxy change REPO [--rev REV] [--base REV] [--scan-db DB] [--base-db DB]."
 ---
 # Change Report
 

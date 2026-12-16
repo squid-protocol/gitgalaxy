@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `discourse`, a massive, widely-adopted community discussion platform. The repository is a heavily intertwined monolith..."
+description: "You are operating within discourse, a massive, widely-adopted community discussion platform."
 ---
 # AGENTS.md: discourse Architectural Context & Engagement Rules
 

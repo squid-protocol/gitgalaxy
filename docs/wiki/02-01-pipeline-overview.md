@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/galaxyscope.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/galaxyscope.py)"
+description: "This subsystem is the main orchestration engine for automated, deterministic static analysis and dependency mapping of multi-language software…"
 ---
 # Static Analysis Pipeline Overview
 

@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [gitgalaxy/tools/supply_chain_security/import_policy_gate.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/t..."
+description: "The Import Policy Gate is a gate over the scanned repository's own files."
 ---
 # Import Policy Gate (Import and Secrets-Risk Gate)
 

@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/standards/gitgalaxy_config.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/standards/gitgalaxy_co..."
+description: "A centralized configuration module manages global constants and dynamic overrides for static analysis."
 ---
 # GitGalaxy Configuration Registry
 

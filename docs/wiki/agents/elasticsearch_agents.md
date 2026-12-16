@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `elasticsearch`, a highly complex, distributed search and analytics engine. The repository is massively scaled (4.4M+ LOC) and..."
+description: "You are operating within elasticsearch, a highly complex, distributed search and analytics engine."
 ---
 # AGENTS.md: elasticsearch Architectural Context & Engagement Rules
 

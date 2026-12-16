@@ -1,5 +1,5 @@
 ---
-description: "The `CICS-Cobol` repository is a collection of educational or reference COBOL programs (100% of the scanned codebase). The information flow is entirely..."
+description: "The CICS-Cobol repository is a collection of educational or reference COBOL programs (100% of the scanned codebase)."
 ---
 # Architectural Brief: CICS-Cobol
 

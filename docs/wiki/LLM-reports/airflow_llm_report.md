@@ -1,5 +1,5 @@
 ---
-description: "The `airflow` repository is a massive, enterprise-grade data orchestration and pipeline execution platform. Comprising over 1 million lines of code..."
+description: "The airflow repository is a massive, enterprise-grade data orchestration and pipeline execution platform."
 ---
 # Architectural Brief: airflow
 

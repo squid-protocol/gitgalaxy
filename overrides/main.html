@@ -1,0 +1,34 @@
+{#- Site-wide additions to the Material theme (docs_dir pages only).
+    1. Author / publisher structured data, so search engines tie these pages to their author and to gitgalaxy.io.
+    2. A short box under each page pointing readers at the gitgalaxy.io viewer (most search visitors land here,
+       on the docs site, and never see the main site). -#}
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  {% if page and page.title %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": {{ (page.meta.title or page.title) | striptags | tojson }},
+    {% if page.meta.description %}"description": {{ page.meta.description | tojson }},{% endif %}
+    "url": {{ page.canonical_url | tojson }},
+    "author": {"@type": "Person", "name": "Joe Esquibel", "url": "https://gitgalaxy.io/about/",
+               "sameAs": ["https://github.com/squid-protocol"]},
+    "publisher": {"@type": "Organization", "name": "GitGalaxy", "url": "https://gitgalaxy.io/"}
+  }
+  </script>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  {{ super() }}
+  {% if page and not page.is_homepage %}
+  <aside class="gg-cta" style="margin-top:2.5rem;padding:.9rem 1.1rem;border:1px solid var(--md-accent-fg-color--transparent);border-left:3px solid var(--md-accent-fg-color);border-radius:4px;font-size:.78rem">
+    See any repository as an interactive 3D galaxy at <a href="https://gitgalaxy.io/">gitgalaxy.io</a>,
+    or scan your own with the free <a href="https://github.com/squid-protocol/gitgalaxy">gitgalaxy engine</a>.
+    <br>Written by <a href="https://gitgalaxy.io/about/">Joe Esquibel</a>.
+  </aside>
+  {% endif %}
+{% endblock %}

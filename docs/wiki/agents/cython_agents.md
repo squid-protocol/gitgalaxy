@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `cython`, a highly complex compiler that translates Python-like code into highly optimized C/C++ extensions. The repository is..."
+description: "You are operating within cython, a highly complex compiler that translates Python-like code into highly optimized C/C++ extensions."
 ---
 # AGENTS.md: cython Architectural Context & Engagement Rules
 

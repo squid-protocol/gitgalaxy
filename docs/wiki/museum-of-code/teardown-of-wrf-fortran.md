@@ -1,5 +1,5 @@
 ---
-description: "**Executive Summary:** The Weather Research and Forecasting (WRF) model is a computational titan. Our **Static Code Analysis** reveals a massive 1.2..."
+description: "The Weather Research and Forecasting (WRF) model is a computational titan."
 ---
 # X-Raying WRF-Fortran: Technical Debt and God Nodes in a Legacy Weather Monolith
 

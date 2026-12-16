@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/core/aperture.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/core/aperture.py)"
+description: "This subsystem acts as the primary perimeter security gate and ingestion filter prior to heavy analysis."
 ---
 # File Filtering and Ingestion Shield
 

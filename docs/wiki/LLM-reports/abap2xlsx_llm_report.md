@@ -1,5 +1,5 @@
 ---
-description: "The `abap2xlsx` repository is a data serialization and translation layer designed to convert SAP/ABAP data structures into Microsoft Excel formats..."
+description: "The abap2xlsx repository is a data serialization and translation layer designed to convert SAP/ABAP data structures into Microsoft Excel formats…"
 ---
 # Architectural Brief: abap2xlsx
 

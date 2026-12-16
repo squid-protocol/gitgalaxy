@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `solana` repository, the high-performance blockchain node, validator, and core SDK implementation. The codebase is heavily..."
+description: "You are operating within the solana repository, the high-performance blockchain node, validator, and core SDK implementation."
 ---
 # AGENTS.md: solana Architectural Context & Engagement Rules
 

@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/core/guidestar_lens.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/core/guidestar_lens.py)"
+description: "This subsystem acts as the project metadata parser and contextual intelligence engine."
 ---
 # Project Manifest and Metadata Resolution
 

@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/metrics/signal_processor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/signal_processor..."
+description: "This subsystem evaluates the relative age of source files based on modification timestamps."
 ---
 # File Stability (Commit Age & Timestamp Heat)
 

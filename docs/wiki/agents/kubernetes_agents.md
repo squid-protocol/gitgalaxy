@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `kubernetes`, a massive (1.9M+ LOC) and highly complex container orchestration platform. The repository is predominantly Go..."
+description: "You are operating within kubernetes, a massive (1.9M+ LOC) and highly complex container orchestration platform."
 ---
 # AGENTS.md: kubernetes Architectural Context & Engagement Rules
 

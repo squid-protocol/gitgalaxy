@@ -1,5 +1,5 @@
 ---
-description: "The `CodeIgniter` repository contains a lightweight, legacy-compatible PHP web framework. The codebase is heavily dominated by PHP (74.0%) and HTML..."
+description: "The CodeIgniter repository contains a lightweight, legacy-compatible PHP web framework."
 ---
 # Architectural Brief: CodeIgniter
 

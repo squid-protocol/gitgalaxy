@@ -1,5 +1,5 @@
 ---
-description: "The `fastapi` repository contains the source code for the high-performance Python web framework of the same name. Written predominantly in Python..."
+description: "The fastapi repository contains the source code for the high-performance Python web framework of the same name."
 ---
 # Architectural Brief: fastapi
 

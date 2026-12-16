@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/core/prism.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/core/prism.py)"
+description: "This subsystem is the source code tokenizer and stream separator. It solves the problem of metric distortion caused by commented-out code blocks or…"
 ---
 # Lexical Stream Splicer
 

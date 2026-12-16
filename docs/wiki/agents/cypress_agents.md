@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `cypress` monorepo, a massive End-to-End (E2E) testing framework composed of dozens of interdependent packages. The..."
+description: "You are operating within the cypress monorepo, a massive End-to-End (E2E) testing framework composed of dozens of interdependent packages."
 ---
 # AGENTS.md: cypress Architectural Context & Engagement Rules
 

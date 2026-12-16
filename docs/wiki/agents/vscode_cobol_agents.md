@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `vscode_cobol`, a Visual Studio Code extension designed for COBOL language support. The codebase is primarily composed of..."
+description: "You are operating within vscode_cobol, a Visual Studio Code extension designed for COBOL language support."
 ---
 # AGENTS.md: vscode_cobol Architectural Context & Engagement Rules
 

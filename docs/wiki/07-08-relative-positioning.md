@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/core/spatial_mapper.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/core/spatial_mapper.py)"
+description: "This spatial configuration subsystem distributes sub-nodes within a function unit based on its control flow ratio."
 ---
 # Angular Positioning of Child Nodes
 

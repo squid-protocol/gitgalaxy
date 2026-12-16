@@ -1,5 +1,5 @@
 ---
-description: "You are operating within `AppFlowy`, a hybrid local-first workspace application. The architecture is distinctly bifurcated: a high-performance Rust..."
+description: "You are operating within AppFlowy, a hybrid local-first workspace application."
 ---
 # AGENTS.md: AppFlowy Architectural Context & Engagement Rules
 

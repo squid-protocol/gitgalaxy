@@ -1,5 +1,5 @@
 ---
-description: "You are operating within the `rails` repository, the core codebase for the Ruby on Rails web-application framework. The architecture is primarily..."
+description: "You are operating within the rails repository, the core codebase for the Ruby on Rails web-application framework."
 ---
 # AGENTS.md: rails Architectural Context & Engagement Rules
 

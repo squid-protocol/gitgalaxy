@@ -1,5 +1,5 @@
 ---
-description: "> **File Reference:** [`gitgalaxy/metrics/signal_processor.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/metrics/signal_processor..."
+description: "This subsystem quantifies the density of commented-out programmatic logic."
 ---
 # Graveyard Exposure (Dead & Commented-Out Code)
 

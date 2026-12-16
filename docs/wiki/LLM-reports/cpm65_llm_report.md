@@ -1,5 +1,5 @@
 ---
-description: "The `cpm65` repository implements an operating system designed for the 6502 microprocessor architecture, heavily inspired by CP/M. The codebase is..."
+description: "The cpm65 repository implements an operating system designed for the 6502 microprocessor architecture, heavily inspired by CP/M."
 ---
 # Architectural Brief: cpm65
 

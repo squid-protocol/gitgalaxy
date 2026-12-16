@@ -1,5 +1,5 @@
 ---
-description: "**Executive Summary:** We performed a deep **static code analysis** on the Linux kernel repository. By mapping its structural physics, we uncover the..."
+description: "We performed a deep static code analysis on the Linux kernel repository."
 ---
 # The Architecture of Linux: A Structural Physics Teardown of the Kernel Monolith
 

@@ -140,3 +140,27 @@ def test_a_nested_procedures_sysout_dd_is_judged_like_a_simple_calls(tmp_path):
     ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
     got = {d["dd"]: d.get("output_unresolved") for d in ir.job_dds()}
     assert got == {"A": None, "B": ["*.JOBOUT"], "C": None, "D": ["*.JOBOUT"]}
+
+
+def test_a_procedures_step_qualified_output_reference_names_an_earlier_output_of_a_procedure_step(tmp_path):
+    # JCL Reference (DD OUTPUT, "Subparameter definition": *.stepname.name is an earlier OUTPUT statement in this step
+    # or an earlier step; "Location in the JCL": in a procedure it must precede the DD, inside the procedure)
+    jcl = [
+        "//J        JOB 1",
+        "//JOBOUT   OUTPUT DEST=X",
+        "//P        PROC",
+        "//R        EXEC PGM=RPT",
+        "//ROUT     OUTPUT DEST=Z",
+        "//A        DD SYSOUT=*,OUTPUT=*.R.ROUT",
+        "//B        DD SYSOUT=*,OUTPUT=*.R.NOPE",
+        "//C        DD SYSOUT=*,OUTPUT=*.OTHER.ROUT",
+        "//D        DD SYSOUT=*,OUTPUT=*.S1.JOBOUT",
+        "//         PEND",
+        "//S1       EXEC PROC=P",
+    ]
+    repo = tmp_path / "repo"
+    (repo / "jcl").mkdir(parents=True)
+    (repo / "jcl/J.jcl").write_text("\n".join(jcl) + "\n")
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    got = {d["dd"]: d.get("output_unresolved") for d in ir.job_dds() if d["step"] == "S1"}
+    assert got == {"A": None, "B": ["*.R.NOPE"], "C": ["*.OTHER.ROUT"], "D": ["*.S1.JOBOUT"]}

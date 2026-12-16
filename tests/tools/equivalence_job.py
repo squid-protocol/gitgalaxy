@@ -119,6 +119,7 @@ JOBS = Path(__file__).resolve().parents[1] / "equivalence" / "jobs"
 
 
 CORPUS_PREFIX = "@corpus/"
+GENERATE_INPUT = "@generate"
 
 UTILITIES = ("IEFBR14", "IEBGENER")  # the programs a file-load job may run ahead of its IDCAMS steps (#10497)
 _DD_KEYS = {
@@ -162,6 +163,84 @@ DFSORT_SHORT_OUTREC = (
 
 def step_names(job: dict[str, Any]) -> list[str]:
     return [s["case"] for s in job.get("steps", [])]
+
+
+def is_generated_input(val: Any) -> bool:
+    """True when a step `inputs` entry asks for layout-driven record generation (#3804, #4508)."""
+    return val == GENERATE_INPUT or (isinstance(val, dict) and val.get("input") == GENERATE_INPUT)
+
+
+def restart_step(job: dict[str, Any]) -> int | None:
+    """The index of the step the job restarts at (`"restart": step_case` or `{"step": step_case}` or `"*"`, #4508).
+    Steps before it are skipped in the restarted run (matching `jcl_restart.py`)."""
+    spec = job.get("restart")
+    if spec is None:
+        return None
+    target = spec if isinstance(spec, str) else spec.get("step") if isinstance(spec, dict) else None
+    if not isinstance(target, str) or not target.strip():
+        raise Unsupported(f"restart {spec!r}: needs a step case name, '*', or {{'step': step_case}}")
+    names = step_names(job)
+    if target == "*":
+        return 0 if names else None
+    if target not in names:
+        raise Unsupported(f"restart {target!r} is not a step of job {job.get('job') or job.get('name')}")
+    return names.index(target)
+
+
+def _pre_restart_needed(job: dict[str, Any], restart_idx: int) -> set[int]:
+    """Indices of pre-restart steps whose outputs or GDG generations are consumed at or after `restart_idx`
+    (transitively). Those run on the oracle once to materialize the prior run's cataloged datasets before restart."""
+    steps = job.get("steps", [])
+    names = step_names(job)
+    idx_of = {n: i for i, n in enumerate(names)}
+    needed: set[int] = set()
+    gdg_bases: set[str] = set()
+    frontier: list[int] = list(range(restart_idx, len(steps)))
+    while frontier:
+        cur = frontier.pop()
+        s = steps[cur]
+        for feed in s.get("feeds", {}).values():
+            src = idx_of.get(feed.get("step", ""))
+            if src is not None and src < restart_idx and src not in needed:
+                needed.add(src)
+                frontier.append(src)
+        for ref in s.get("gdg_in", {}).values():
+            if ref.get("base"):
+                gdg_bases.add(ref["base"])
+        for i in range(restart_idx):
+            if i not in needed and any(b in gdg_bases for b in steps[i].get("gdg_out", {}).values()):
+                needed.add(i)
+                frontier.append(i)
+    return needed
+
+
+def _aggregate_coverage(per_step: dict[str, dict[str, Any]], batch_steps_ran: int) -> dict[str, Any] | None:
+    """Aggregate COBOL paragraph and branch coverage across a job's measured batch steps (#4508)."""
+    if not per_step:
+        return None
+    p_cov = p_live = b_cov = b_tot = 0
+    for c in per_step.values():
+        para = c.get("paragraphs") or {}
+        br = c.get("branches") or {}
+        p_cov += int(para.get("covered", 0))
+        p_live += int(para.get("live", 0))
+        b_cov += int(br.get("covered", 0))
+        b_tot += int(br.get("total", 0))
+    return {
+        "steps_measured": len(per_step),
+        "steps_total": batch_steps_ran,
+        "paragraphs": {"covered": p_cov, "live": p_live, "pct": round(100.0 * p_cov / p_live, 1) if p_live else None},
+        "branches": {"covered": b_cov, "total": b_tot, "pct": round(100.0 * b_cov / b_tot, 1) if b_tot else None},
+        "per_step": per_step,
+    }
+
+
+def _load_reused_outputs(reuse: Path, name: str) -> dict[str, bytes] | None:
+    """Load a step's exported COBOL output bytes from a baseline job work dir (`--reuse`, #4508)."""
+    out_dir = reuse / "outputs" / name
+    if not out_dir.is_dir():
+        return None
+    return {p.name: p.read_bytes() for p in sorted(out_dir.iterdir()) if p.is_file()}
 
 
 def ibm_stop(job: dict[str, Any]) -> int | None:
@@ -612,6 +691,9 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     stop = ibm_stop(job)
     if stop is not None and stop == len(steps) - 1:
         raise Unsupported("ibm_stops names the last step: nothing follows it to be stopped")
+    r_idx = restart_step(job)
+    if r_idx is not None and stop is not None and stop < r_idx:
+        raise Unsupported(f"restart step {names[r_idx]} comes after ibm_stops {names[stop]}")
     stopped_join = False
     jnames = gdg.job_names(job) if stop is not None else []
     skipped = [names[k] for k in range(stop + 1, len(steps)) if jnames[k] == jnames[stop]] if stop is not None else []
@@ -659,11 +741,20 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     if stop is not None and not stopped_join:
         raise Unsupported(f"ibm_stops {job['ibm_stops']['step']}: no later step reads a DFSORT output shorter than its "
                           "own LRECL, so IBM does not end the job there (nothing is declared stopped that is not)")  # fmt: skip
-    for step in steps:  # a dataset the JCL gives the step its own input for (the job's shared parameter card)
+    for step in steps:  # a dataset the JCL gives the step its own input for (the job's shared parameter card or @generate)
         for dd, rel in step.get("inputs", {}).items():
             if dd not in cases[step["case"]]["datasets"] or dd in step.get("feeds", {}):
                 raise Unsupported(f"step {step['case']}: input {dd} is not one of its datasets, or is also fed")
-            if not rel.startswith(CORPUS_PREFIX) and not (JOBS / rel).is_file():
+            if is_generated_input(rel):
+                if "idcams" in step:
+                    raise Unsupported(f"step {step['case']}: input {dd} @generate is not supported on an IDCAMS step")
+                ds = cases[step["case"]]["datasets"][dd]
+                has_gen = bool(ds.get("layout") or ds.get("generate") or (isinstance(rel, dict) and rel.get("generate")))
+                if not has_gen:
+                    raise Unsupported(
+                        f"step {step['case']}: input {dd} @generate needs a record layout or generate spec"
+                    )
+            elif not isinstance(rel, str) or (not rel.startswith(CORPUS_PREFIX) and not (JOBS / rel).is_file()):
                 raise Unsupported(f"step {step['case']}: input {dd}: no file {rel} beside the job case")
     unknown = {k for s in steps for k in s} - {
         "case",
@@ -731,6 +822,7 @@ def _check_idcams(step: dict[str, Any], case: dict[str, Any]) -> None:
             or "cluster" in d
             or "path" in d
             or dd in step.get("gdg_in", {})
+            or not isinstance(rel, str)
             or not (rel.startswith(CORPUS_PREFIX) or (JOBS / rel).is_file())
         ):
             raise Unsupported(
@@ -904,9 +996,19 @@ def _prepare_db2(case: dict[str, Any], corpus: Path) -> None:
     equivalence_db2.create(case, corpus)
 
 
-def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol_only: bool = False) -> int:
+def run_case(
+    api: Any,
+    job: dict[str, Any],
+    work: Path,
+    port: bool = True,
+    cobol_only: bool = False,
+    *,
+    step_ports: dict[str, Path] | None = None,
+    reuse: Path | None = None,
+) -> int:
     """Prove the job. `api` is the `equivalence` module (its run_cobol, compare_run, load_case, ... -- passed in so
-    the script run as __main__ and this module share one set of globals)."""
+    the script run as __main__ and this module share one set of globals).
+    `step_ports` ({step_case: port_dir}) and `reuse` (baseline work dir) support job-level mutation runs (#4508)."""
     import equivalence_java as ej
     import mainframe_corpus as mc
 
@@ -915,7 +1017,8 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
         check_job(job, cases)
     except Unsupported as e:
         raise SystemExit(f"{job['name']}: not runnable faithfully: {e}") from e
-    api.build_image()
+    if reuse is None:
+        api.build_image()
     report: dict[str, Any] = {"case": job["name"], "kind": "job", "job": job.get("job"), "steps": [],
                               "java": "ported" if port else "generated"}  # fmt: skip
     outputs: dict[str, dict[str, bytes]] = {}  # step case -> {dd: COBOL output bytes}
@@ -937,13 +1040,65 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
             print(f"{job['name']} utility step {line}")
     ok = True
     stop = ibm_stop(job)
+    r_idx = restart_step(job)
+    pre_needed = _pre_restart_needed(job, r_idx) if r_idx else set()
+    if r_idx is not None:
+        report["restart"] = {"step": step_names(job)[r_idx], "skipped": step_names(job)[:r_idx]}
     stopped_job: str | None = None  # #8885: the JCL job IBM ended; its later steps are not reached, other jobs run
     not_reached: list[str] = []
+    step_coverage: dict[str, dict[str, Any]] = {}
+    batch_steps_ran = 0
     for i, step in enumerate(job["steps"]):
         name = step["case"]
         case = cases[name]
         if stopped_job is not None and jobs[i] == stopped_job:
             not_reached.append(name)
+            continue
+        if r_idx is not None and i < r_idx:
+            # #4508 step restart: steps before the restart step are skipped in the restarted run; when a later
+            # step feeds from one or reads its GDG, seed the prior run's cataloged datasets on the oracle only.
+            if i in pre_needed:
+                catalog.begin_step(jobs[i])
+                if "idcams" in step:
+                    seed_rep: dict[str, Any] = {"steps": []}
+                    _idcams_step(step, outputs, seed_rep, catalog, utility_corpus)
+                elif "dsntiaul" not in step:
+                    enc = api.data_encoding(case)
+                    for dd, ref in step.get("gdg_in", {}).items():
+                        _, parts = catalog.read(ref["base"], ref["gen"])
+                        data = b"".join(parts)
+                        p = work / "feeds" / f"prior-{i + 1}-{name}-{dd}.txt"
+                        p.parent.mkdir(parents=True, exist_ok=True)
+                        p.write_bytes(records_as_lines(data, case["datasets"][dd]["reclen"], enc))
+                        case["datasets"][dd] = {**case["datasets"][dd], "input": str(p.resolve())}
+                    for dd, rel in step.get("inputs", {}).items():
+                        if is_generated_input(rel):
+                            gen = {**(case["datasets"][dd].get("generate") or {}), **(rel.get("generate") or {})} if isinstance(rel, dict) else case["datasets"][dd].get("generate")
+                            case["datasets"][dd] = {**case["datasets"][dd], "input": GENERATE_INPUT, **({"generate": gen} if gen else {})}
+                        else:
+                            path = rel[len(CORPUS_PREFIX) :] if rel.startswith(CORPUS_PREFIX) else str((JOBS / rel).resolve())
+                            case["datasets"][dd] = {**case["datasets"][dd], "input": path}
+                    for dd, feed in step.get("feeds", {}).items():
+                        src = outputs.get(feed["step"], {}).get(feed["dd"])
+                        if src is not None:
+                            p = work / "feeds" / f"prior-{i + 1}-{name}-{dd}.txt"
+                            p.parent.mkdir(parents=True, exist_ok=True)
+                            p.write_bytes(records_as_lines(src, case["datasets"][dd]["reclen"], enc))
+                            case["datasets"][dd] = {**case["datasets"][dd], "input": str(p.resolve())}
+                    reused = _load_reused_outputs(reuse, name) if reuse is not None else None
+                    if reused is not None:
+                        cobol = reused
+                    else:
+                        (entry,) = mc.select([case["corpus"]])
+                        corpus = mc.require_clone(entry)
+                        cobol = api.run_cobol(case, corpus, work / f"prior-step{i + 1}-{name}" / "cobol")
+                    outputs[name] = cobol
+                    if "ABEND" not in cobol:
+                        for dd, base in step.get("gdg_out", {}).items():
+                            catalog.create(base, cobol[dd])
+            report["steps"].append(
+                {"case": name, "program": case.get("program"), "ok": True, "status": "skipped", "restart_skipped": True}
+            )
             continue
         if "idcams" in step:
             catalog.begin_step(jobs[i])
@@ -970,8 +1125,21 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
             case["datasets"][dd] = {**case["datasets"][dd], "input": str(path.resolve())}
             fed[dd] = f"{what} ({len(data) // case['datasets'][dd]['reclen']} records)"
         for dd, rel in step.get("inputs", {}).items():
-            path = rel[len(CORPUS_PREFIX) :] if rel.startswith(CORPUS_PREFIX) else str((JOBS / rel).resolve())
-            case["datasets"][dd] = {**case["datasets"][dd], "input": path}
+            if is_generated_input(rel):
+                gen = (
+                    {**(case["datasets"][dd].get("generate") or {}), **(rel.get("generate") or {})}
+                    if isinstance(rel, dict)
+                    else case["datasets"][dd].get("generate")
+                )
+                case["datasets"][dd] = {
+                    **case["datasets"][dd],
+                    "input": GENERATE_INPUT,
+                    **({"generate": gen} if gen else {}),
+                }
+                fed[dd] = "@generate (layout)"
+            else:
+                path = rel[len(CORPUS_PREFIX) :] if rel.startswith(CORPUS_PREFIX) else str((JOBS / rel).resolve())
+                case["datasets"][dd] = {**case["datasets"][dd], "input": path}
         for dd, feed in step.get("feeds", {}).items():
             src = outputs.get(feed["step"], {}).get(feed["dd"])
             if src is None:
@@ -987,9 +1155,23 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
             (entry,) = mc.select([case["corpus"]])
             corpus = mc.require_clone(entry)
             sw = work / f"step{i + 1}-{name}"
-            _prepare_db2(case, corpus)
-            cobol = api.run_cobol(case, corpus, sw / "cobol")
+            batch_steps_ran += 1
+            reused = _load_reused_outputs(reuse, name) if reuse is not None else None
+            if reused is not None:
+                cobol = reused
+                cobol_dir = reuse / f"step{i + 1}-{name}" / "cobol"
+            else:
+                _prepare_db2(case, corpus)
+                cobol_dir = sw / "cobol"
+                cobol = api.run_cobol(case, corpus, cobol_dir)
             outputs[name] = cobol
+            step_cov = None
+            if hasattr(api, "cobol_coverage"):
+                trace = cobol_dir / "trace.txt"
+                if trace.is_file():
+                    step_cov = api.cobol_coverage(case, corpus, [trace], sw / "coverage.json")
+                    if step_cov is not None:
+                        step_coverage[name] = step_cov
             gdg_created: dict[
                 str, dict[str, Any]
             ] = {}  # base -> size and digest of the generation this step catalogued
@@ -998,10 +1180,19 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
                     fed[f"{dd} (out)"] = catalog.create(base, cobol[dd])
                     gdg_created.setdefault(base, _digest(cobol[dd]))
             if cobol_only:
-                report["steps"].append({"case": name, "ok": True, "cobol_only": True, "fed": fed})
+                report["steps"].append({
+                    "case": name,
+                    "ok": True,
+                    "cobol_only": True,
+                    "fed": fed,
+                    **({"coverage": step_cov} if step_cov is not None else {}),
+                })
                 continue
-            det_dir = det_port_dir(name, case, corpus, sw) if port else None
-            runs = ej.run_java_environments(case, corpus, sw / "java", sw / "cobol", [ej.environment("default")],
+            if step_ports and name in step_ports:
+                det_dir: Path | None = step_ports[name]
+            else:
+                det_dir = det_port_dir(name, case, corpus, sw) if port else None
+            runs = ej.run_java_environments(case, corpus, sw / "java", cobol_dir, [ej.environment("default")],
                                             port=port, port_dir=det_dir)  # fmt: skip
             held_to_ibm = i == stop and "forged_job" in step
             if held_to_ibm:
@@ -1014,6 +1205,7 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
                                     **assumed_note(name, case, step),
                                     "return_code": run["return_code"], "abend": run["abend"],
                                     "outputs": run["outputs"],
+                                    **({"coverage": step_cov} if step_cov is not None else {}),
                                     **({"held_against": "IBM ICE043A, not the COBOL stand-in",
                                         "written": run["written"]} if held_to_ibm else {}),
                                     **({"gdg_created": gdg_created} if gdg_created else {}),
@@ -1034,6 +1226,8 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
     ran = len(job["steps"]) - len(not_reached)
     report["proven"] = (ok and not cobol_only and len(report["steps"]) == ran
                         and not any(s.get("model_only") or s.get("assumed") for s in report["steps"]))  # fmt: skip
+    if agg_cov := _aggregate_coverage(step_coverage, batch_steps_ran):
+        report["coverage"] = agg_cov
     work.mkdir(parents=True, exist_ok=True)
     if _export_generations(catalog, work / "generations"):  # #8886 slice 18: the Spring harness seeds from these bytes
         report["generations_dir"] = str(work / "generations")
@@ -1045,6 +1239,9 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
     for s in report["steps"]:
         for note in s.get("assumed", []):
             print(f"{job['name']} step {s['case']}: {note}")
+        if s.get("restart_skipped"):
+            print(f"{job['name']} step {s['case']}: skipped (before RESTART={report['restart']['step']})")
+            continue
         if s.get("model_only"):
             print(f"{job['name']} step {s['case']}: {s['program']} model only, rc {s.get('rc')} (Java not compared)")
             continue
@@ -1058,6 +1255,13 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
     if report.get("ibm_stop"):
         print(f"{job['name']}: IBM ends the job at {report['ibm_stop']['step']} (ICE043A); "
               f"not reached: {', '.join(report['ibm_stop']['not_reached'])}")  # fmt: skip
+    if report.get("coverage"):
+        c = report["coverage"]
+        print(
+            f"{job['name']} COBOL coverage: paragraphs {c['paragraphs']['covered']}/{c['paragraphs']['live']}"
+            f" ({c['paragraphs']['pct']}%), branches {c['branches']['covered']}/{c['branches']['total']}"
+            f" ({c['branches']['pct']}%) across {c['steps_measured']}/{c['steps_total']} batch steps"
+        )
     print(f"{job['name']}: {'proven' if report['proven'] else 'NOT proven'} over {ran} of {len(job['steps'])} steps")
     print(f"report: {work / 'report.json'}")
     return 0 if report["proven"] or cobol_only else 1

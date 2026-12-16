@@ -387,11 +387,59 @@ def test_js_oracle_reads_a_framework_import_line_once(lang):
     assert oracle.count(root)[0]["test"] == 1
 
 
-def test_only_javascript_and_typescript_have_a_tree_sitter_test_family():
+# #11121 `test`, Go: one site per declaration, testing-value call or framework package call
+_GO_TEST_CASES = [
+    # declarations, one per function whatever else it names
+    ("func TestA(t *testing.T) {}", 1),
+    ("func BenchmarkA(b *testing.B) {}", 1),
+    ("func FuzzA(f *testing.F) {}", 1),
+    ("func TestMain(m *testing.M) { os.Exit(m.Run()) }", 1),
+    ("func helper(tb testing.TB, t, u *testing.T) {}", 1),
+    ("func (s *Suite) TestA() {}", 1),
+    ("func (s *Suite) Test_a() {}", 1),
+    # testing-value calls: assertions, cases, fixtures; a literal's parameter binds, and the literal is no second site
+    ("func TestA(t *testing.T) { t.Error(); t.Errorf(f); t.Fatal(); t.Fatalf(f); t.Fail(); t.FailNow() }", 7),
+    ('func TestA(t *testing.T) { t.Run("x", func(u *testing.T) { u.Fatal() }) }', 3),
+    ("func FuzzA(f *testing.F) { f.Add(1); f.Fuzz(g) }", 3),
+    ('func TestA(t *testing.T) { t.Cleanup(g); t.Setenv("a", "b"); t.TempDir(); t.Chdir(d) }', 5),
+    ("func run() { http.HandleFunc(p, func(t *testing.T) { t.Fatal() }) }", 1),
+    # framework packages by import binding, one per chain
+    ("func f() { testing.AllocsPerRun(1, g) }", 1),
+    ('import "github.com/stretchr/testify/assert"\nfunc f() { assert.Equal(t, a, b) }', 1),
+    ('import is "github.com/stretchr/testify/require"\nfunc f() { is.NoError(t, err); is.New(t).True(ok) }', 2),
+    ('import "github.com/onsi/gomega"\nfunc f() { gomega.Expect(a).To(gomega.Equal(b)) }', 2),
+    ('import "github.com/onsi/ginkgo/v2"\nfunc f() { ginkgo.By("x") }', 1),
+    ('import "gopkg.in/check.v1"\nfunc f() { check.Suite(&s{}) }', 1),
+    ('import tt "testing"\nfunc TestA(t *tt.T) { t.Fatal() }', 2),
+    # negatives
+    ("func TestConnection() {}", 0),
+    ("func (c *Client) TestConnection(ctx context.Context) {}", 0),
+    ("func (s *Suite) Testify() {}", 0),
+    ("func f(contest *Contest) { contest.Run(); contest.Error() }", 0),
+    ('func f() { assert.Equal(a, b); mock.On("x") }', 0),
+    ('func f() { // t.Fatal() func(t *testing.T)\n s := "assert.Equal(t, a)" }', 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("src", "want"), _GO_TEST_CASES)
+def test_go_oracle_counts_test_sites(src, want):
+    oracle = ts_oracle.get_oracle("go")
+    (node,) = oracle.index(f"package m\n{src}\n").values()
+    assert oracle.count(node)[0]["test"] == want
+
+
+@needs_ts
+def test_go_oracle_reads_no_log_skip_or_timer_call_on_a_testing_value():
+    src = "func TestA(t *testing.T) { t.Helper(); t.Parallel(); t.Log(); t.Skip(); t.Name() }"
+    assert _ts_counts("go", f"package m\n{src}\n", "TestA")["test"] == 1
+
+
+def test_only_go_javascript_and_typescript_have_a_tree_sitter_test_family():
     have = {
         lang for lang in ts_oracle.languages() if "def_test" in {f.column for f in ts_oracle.get_oracle(lang).families}
     }
-    assert have == {"javascript", "typescript"}
+    assert have == {"go", "javascript", "typescript"}
 
 
 def test_every_spec_lists_families_the_tool_can_score():

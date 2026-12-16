@@ -8,7 +8,8 @@ Runs `det_port.py run --translate-only` in the Java-like profile and, for every 
 
 A GO TO that the `jumps` prototype takes (a return, a forward skip, a path that ends the task, a terminal target) is
 not listed; the rest are classed `goto-<back|fwd>-ends` (the target's path ends the task, but something else blocks)
-or `goto-<back|fwd>-loop` (it does not: a loop or a jump out of a PERFORM). Set GITGALAXY_DET_PROTO as for the spot
+or `goto-<back|fwd>-loop` (it does not: a loop or a jump out of a PERFORM). `handle-<words>` is a HANDLE form
+`handle_exits` does not read; `handle-exit-path` is one whose label it cannot prove ends the task. Set GITGALAXY_DET_PROTO as for the spot
 loop (e.g. `variants,jumps`); without `jumps` every non-terminal GO TO is a reason.
 
     python3 tests/tools/det_dispatch_reasons.py WORK_DIR [case ...]
@@ -72,6 +73,12 @@ def reasons(proc: S.Procedure, records: list) -> dict[str, int]:
                 add("handle-" + "-".join(s.text.split()[2:4]).lower())
             elif s.kind == "EXEC" and re.search(r"(?is)\bWHENEVER\b.*\bGO\s*TO\b", s.text):
                 add("sql-whenever-goto")
+    # a HANDLE whose forms are all read, but one label's path is not proved to end the task (or names no paragraph)
+    handles = any(
+        s.kind == "EXEC" and re.search(r"(?is)\bHANDLE\b", s.text) for p in proc.paragraphs for s in S.walk(p.body)
+    )
+    if handles and not any(k.startswith("handle-") for k in out) and P.handle_exits(proc, ranges, records) is None:
+        add("handle-exit-path")
     if skips and not P.skips_nest(skips, [*ranges, (0, len(proc.paragraphs) - 1)]):
         add("skips-cross")
     return out

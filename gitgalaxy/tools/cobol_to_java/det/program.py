@@ -1257,10 +1257,12 @@ def _null_test(tok: list[str], i: int) -> tuple[int, bool] | None:
 
 def _names_item(body: str, name: str) -> bool:
     """#5106: whether a sibling's body names the item other than as a test of its address: the only references an OMITTED
-    item allows are `ADDRESS OF item NOT = NULL` and what sits inside the branch such an IF guards (an ELSE, a period
-    or an unrelated IF is not guarded). IBM leaves any other reference to an OMITTED item undefined."""
+    item allows are `ADDRESS OF item = / NOT = NULL` and what sits inside the branch such an IF guards (the THEN of the
+    not-null test, the ELSE of the null test; #11114). A period, an unrelated IF or the end of an enclosing statement
+    is not guarded. IBM leaves any other reference to an OMITTED item undefined."""
     tok = re.findall(r"[A-Za-z0-9_-]+|[^\sA-Za-z0-9_-]+", re.sub(r"'[^']*'|\"[^\"]*\"", " ", body).upper())
-    frames: list[bool] = []  # one per open IF: whether its THEN branch is guarded by this item's not-null test
+    # one per open IF: [THEN is guarded, ELSE is guarded, past its ELSE, the statements opened inside it]
+    frames: list[list] = []
     i = 0
     while i < len(tok):
         t = tok[i]
@@ -1270,19 +1272,33 @@ def _names_item(body: str, name: str) -> bool:
                 i = hit[0]
                 continue
         elif t == "IF":
-            guard = False
+            then = other = False
             hit = _null_test(tok, i + 1)
-            if hit is not None and hit[1] and tok[i + 3] == name and tok[hit[0] : hit[0] + 1] not in (["AND"], ["OR"]):
-                guard, i = True, hit[0] - 1
-            frames.append(guard)
-        elif t == "ELSE" and frames:
-            frames[-1] = False
+            if hit is not None and tok[i + 3] == name and tok[hit[0] : hit[0] + 1] not in (["AND"], ["OR"]):
+                then, other, i = hit[1], not hit[1], hit[0] - 1
+            frames.append([then, other, False, []])
+        elif t == "ELSE":
+            while frames and frames[-1][2]:  # ELSE binds to the innermost IF that has none yet
+                frames.pop()
+            if frames:
+                frames[-1][2] = True
         elif t == "END-IF" and frames:
             frames.pop()
         elif t == ".":
             frames.clear()
-        elif t == name and not any(frames):
+        elif t in ("WHEN", "END-PERFORM", "END-EVALUATE", "END-SEARCH"):
+            for f in frames:  # may end an IF that has no END-IF (an out-of-line PERFORM looks like an inline one)
+                f[0] = f[1] = False
+        elif t.startswith("END-"):
+            for f in reversed(frames):
+                if t[4:] in f[3]:
+                    f[3].remove(t[4:])
+                    break
+                f[0] = f[1] = False  # the statement around this IF ends here
+        elif t == name and not any(f[1] if f[2] else f[0] for f in frames):
             return True
+        elif frames:
+            frames[-1][3].append(t)
         i += 1
     return False
 
@@ -1423,10 +1439,11 @@ def _le_token_pointers(gen: G.Gen, lines: list, proc) -> None:
         )
 
 
-def _fits(records: list, call: S.Stmt, c: _Contract) -> bool:
+def _fits(records: list, call: S.Stmt, c: _Contract, anchors: frozenset[str] = frozenset()) -> bool:
     """#5106: whether this CALL passes what the sibling's entry takes: as many items, each BY REFERENCE or BY CONTENT (a copy) to a whole data
     item at least as long as the sibling's (a shorter one would be read past its end; a longer one is exact, the
-    sibling sees its prefix), OMITTED only where the sibling never names the item, and RETURNING a whole-number item
+    sibling sees its prefix; #11114: a LINKAGE 01 record in `anchors`, re-addressed by SET ADDRESS OF, only names where
+    the data starts, so the sibling's length is passed from there and checked at run time), OMITTED only where the sibling never names the item, and RETURNING a whole-number item
     exactly when the sibling returns one."""
     args = call.data["args"]
     if len(args) != len(c.sizes):
@@ -1439,7 +1456,10 @@ def _fits(records: list, call: S.Stmt, c: _Contract) -> bool:
         if mode not in ("REFERENCE", "CONTENT") or not isinstance(a, E.Ref) or a.subscripts or a.refmod:
             return False
         it = next((x for r in records for x in r.walk() if x.name == a.name), None)
-        if it is None or it.size * it.occurs < c.sizes[k] or it.occurs != 1 or it.redefines:
+        if it is None or it.occurs != 1 or it.redefines:
+            return False
+        anchor = a.name in anchors and it.section == "LINKAGE" and it.level == 1
+        if it.size < c.sizes[k] and not anchor:
             return False
     ret = call.data.get("returning")
     if (ret is not None) != c.returns:
@@ -1749,12 +1769,16 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                     if sib not in called:
                         continue
             res = done.res
-            if not all(_fits(records, c, done) for c in calls if sib in _targets(gen, c)):
+            anchors = frozenset(s.data["record"].upper() for p in proc.paragraphs for s in S.walk(p.body)
+                                if s.kind == "SET-ADDRESS")  # fmt: skip
+            if not all(_fits(records, c, done, anchors) for c in calls if sib in _targets(gen, c)):
                 continue  # a CALL that does not pass the sibling's contract: refused at the CALL, by name
             fld = res.service[0].lower() + res.service[1:]
             gen.callees[sib] = fld
             gen.callee_types[sib] = ["CobolRef<byte[]>"] * len(done.sizes)
             gen.callee_returns[sib] = done.returns
+            gen.callee_sizes[sib] = done.sizes
+            gen.anchor_records = anchors
             if sib in entries and sib not in gen.le_entry_why:
                 gen.le_entries[sib] = fld
                 if done.shapes[1] == "POINTER":

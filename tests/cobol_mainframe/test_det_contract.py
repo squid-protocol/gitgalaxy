@@ -828,3 +828,115 @@ def test_calls_of_a_pinned_program_are_listed() -> None:
     calls = [e for e in K.source_effects(read_source(path).text) if e["kind"] == "call"]
     assert [e["program"] for e in calls] == ["CBLTDLI", "CBLTDLI"]  # "GNP CALL FAILED" is a literal
     assert [a["item"] for a in calls[0]["using"]][0] == "FUNC-GN"
+
+
+def _statements_of(body: str, kind: str) -> list[dict]:
+    src = "       PROCEDURE DIVISION.\n" + "".join(f"           {line}\n" for line in body.split("\n"))
+    return [e for e in K.source_effects(src) if e["kind"] == kind]
+
+
+@pytest.mark.parametrize(
+    "statement, target, source",
+    [
+        ("ACCEPT WS-A.", "WS-A", None),
+        ("ACCEPT WS-A FROM SYSIN.", "WS-A", "SYSIN"),
+        ("accept ws-a from console.", "ws-a", "CONSOLE"),
+        ("ACCEPT WS-A FROM SYSIPT END-ACCEPT.", "WS-A", "SYSIPT"),
+        ("ACCEPT WS-A FROM DATE.", "WS-A", "DATE"),
+        ("ACCEPT WS-A FROM DATE YYYYMMDD.", "WS-A", "DATE YYYYMMDD"),
+        ("ACCEPT WS-A FROM DAY.", "WS-A", "DAY"),
+        ("ACCEPT WS-A FROM DAY YYYYDDD.", "WS-A", "DAY YYYYDDD"),
+        ("ACCEPT WS-A FROM DAY-OF-WEEK.", "WS-A", "DAY-OF-WEEK"),
+        ("ACCEPT WS-A FROM TIME", "WS-A", "TIME"),
+        ("ACCEPT WS-A\n    FROM\n    TIME.", "WS-A", "TIME"),
+        ("ACCEPT WS-A OF WS-B (WS-I) (1:4) FROM SYSIN.", "WS-A OF WS-B(WS-I)(1:4)", "SYSIN"),
+        ("ACCEPT WS-A MOVE 1 TO X.", "WS-A", None),
+    ],
+)
+def test_accept_names_its_item_and_source(statement: str, target: str, source: str | None) -> None:
+    (e,) = _statements_of(statement, "accept")
+    assert (e["target"], e["from"], e["line"]) == (target, source, 2)
+
+
+@pytest.mark.parametrize(
+    "statement, named",
+    [
+        ("CANCEL 'SUB1'.", ["SUB1"]),
+        ('CANCEL "SUB1"', ["SUB1"]),
+        ("CANCEL WS-PGM.", ["=WS-PGM"]),
+        ("CANCEL WS-PGM OF WS-TAB (WS-I).", ["=WS-PGM OF WS-TAB(WS-I)"]),
+        ("CANCEL 'A' WS-B, 'C'.", ["A", "=WS-B", "C"]),
+        ("CANCEL 'A' MOVE 1 TO X.", ["A"]),
+        ("IF X = 1 CANCEL 'A' ELSE CANCEL 'B' END-IF.", ["A", "B"]),
+        ("CANCEL 'A'\n    EXEC CICS RETURN END-EXEC.", ["A"]),
+    ],
+)
+def test_cancel_lists_every_program_named(statement: str, named: list[str]) -> None:
+    effects = _statements_of(statement, "cancel")
+    assert [e["program"] if "program" in e else "=" + e["identifier"] for e in effects] == named
+
+
+def test_every_current_date_function_is_a_clock_read() -> None:
+    body = (
+        "MOVE FUNCTION CURRENT-DATE TO WS-A.\n"
+        "MOVE function current-date(1:4) TO WS-B.\n"
+        "DISPLAY FUNCTION CURRENT-DATE FUNCTION CURRENT-DATE.\n"
+        "MOVE CURRENT-DATE TO WS-C.\n"
+        "MOVE FUNCTION UPPER-CASE(FUNCTION\n    CURRENT-DATE) TO WS-D."
+    )
+    assert [e["line"] for e in _statements_of(body, "clock")] == [2, 3, 4, 4, 6]
+
+
+def test_accept_cancel_and_clock_words_that_are_no_statement() -> None:
+    src = (
+        "       IDENTIFICATION DIVISION.\n"
+        "       REMARKS. WE ACCEPT AND CANCEL ORDERS.\n"
+        "       PROCEDURE DIVISION.\n"
+        "      * ACCEPT NO1. CANCEL NO2.\n"
+        "           DISPLAY 'ACCEPT NO3 CANCEL NO4 FUNCTION CURRENT-DATE'.  *> ACCEPT NO5\n"
+        "           PERFORM 100-ACCEPT-ORDER.\n"
+        "           PERFORM 200-CANCEL.\n"
+        "           EXEC CICS HANDLE ABEND CANCEL END-EXEC.\n"
+        "           EXEC CICS CANCEL REQID('R') END-EXEC.\n"
+    )
+    assert [e["kind"] for e in K.source_effects(src)] == ["sysout", "cics", "cics"]
+    asm = "         ACCEPT WS-A\n         CANCEL SUBPGM\n         MVC   A,FUNCTION CURRENT-DATE\n"
+    assert K.build_contract("Demo", JAVA, asm, "X.ASM")["effects"] == []
+
+
+def test_input_effects_from_a_member_keep_order_and_render(tmp_path: Path) -> None:
+    program = (
+        HEAD
+        + """\
+       PROCEDURE DIVISION.
+           ACCEPT WS-A FROM SYSIN.
+           COPY PROCS.
+           MOVE FUNCTION CURRENT-DATE TO WS-A.
+"""
+    )
+    member = "           CANCEL 'SUB' WS-P.\n           ACCEPT WS-A.\n"
+    effects = _expanded(tmp_path, program, {"PROCS.cpy": member})
+    assert _where(effects) == [
+        ("accept", None, 7),
+        ("cancel", "PROCS.cpy", 1),
+        ("cancel", "PROCS.cpy", 1),
+        ("accept", "PROCS.cpy", 2),
+        ("clock", None, 9),
+    ]
+    md = K.render_markdown({**K.build_contract("Demo", JAVA, "", "x.cbl"), "effects": effects})
+    assert "- line 7: input `ACCEPT WS-A FROM SYSIN`" in md
+    assert "- line 1 of `PROCS.cpy`: CANCEL `'SUB'` (its next CALL starts it in its initial state)" in md
+    assert "CANCEL the program named in `WS-P`" in md
+    assert "- line 2 of `PROCS.cpy`: input `ACCEPT WS-A`" in md
+    assert "- line 9: reads the run's clock (`FUNCTION CURRENT-DATE`)" in md
+
+
+def test_accepts_of_a_pinned_program_are_listed() -> None:
+    root = _corpus("aws-mainframe-modernization-carddemo")
+    path = root / "app/app-authorization-ims-db2-mq/cbl/CBPAUP0C.cbl"
+    accepts = [e for e in K.source_effects(read_source(path).text) if e["kind"] == "accept"]
+    assert [(e["target"], e["from"]) for e in accepts] == [
+        ("CURRENT-DATE", "DATE"),
+        ("CURRENT-YYDDD", "DAY"),
+        ("PRM-INFO", "SYSIN"),
+    ]
